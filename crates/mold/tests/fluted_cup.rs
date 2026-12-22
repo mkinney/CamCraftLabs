@@ -184,9 +184,8 @@ fn the_rows_stay_at_the_angles_that_failed_before() {
     same_rows_turned(&[3.0, 5.0, 21.0, 41.0, 45.0, 49.0, 69.0, 11.25]);
 }
 
-/// The cup made `k` times larger, with its parting plane, as far as a check reads it.
-fn scaled(k: f64) -> (Brep, Settings) {
-    let mut b = check_cup().0.clone();
+/// The part `b` made `k` times larger about the origin, areas, radii and places too.
+fn scale_part(b: &mut Brep, k: f64) {
     b.volume *= k.powi(3);
     for f in &mut b.faces {
         f.area *= k * k;
@@ -201,6 +200,12 @@ fn scaled(k: f64) -> (Brep, Settings) {
             *p = p.map(|x| x * k);
         }
     }
+}
+
+/// The cup made `k` times larger, with its parting plane, as far as a check reads it.
+fn scaled(k: f64) -> (Brep, Settings) {
+    let mut b = check_cup().0.clone();
+    scale_part(&mut b, k);
     let s = Settings {
         parting: Some(1.3 * k),
         ..settings()
@@ -208,19 +213,23 @@ fn scaled(k: f64) -> (Brep, Settings) {
     (b, s)
 }
 
+/// The faces of every row of the check, the rows sorted by their faces (CamCraftLabs#1059
+/// compares the rows by their faces: the measured millimetres come from where the samples fall,
+/// and they move with the order of the triangles).
+fn face_sets(c: &mold::Check) -> Vec<Vec<usize>> {
+    let mut all: Vec<Vec<usize>> = rows(c).into_iter().map(|r| r.1).collect();
+    all.sort();
+    all
+}
+
 /// A review of CamCraftLabs#977 found 24 rows on single flutes at 1.75 and 25 at 2.
 #[test]
 fn a_smaller_or_larger_cup_gives_the_same_rows() {
-    let faces = |c: &mold::Check| -> Vec<Vec<usize>> {
-        let mut all: Vec<_> = rows(c).into_iter().map(|r| r.1).collect();
-        all.sort();
-        all
-    };
-    let want = faces(&check_cup().1);
+    let want = face_sets(&check_cup().1);
     for k in [0.85, 1.5, 1.75, 2.0, 3.0] {
         let (b, s) = scaled(k);
         let c = mold::check("cup", &b, &s).expect("the cup checks");
-        assert_eq!(faces(&c), want, "{k} times: {:#?}", rows(&c));
+        assert_eq!(face_sets(&c), want, "{k} times: {:#?}", rows(&c));
         let flutes = rows(&c).into_iter().find(|r| r.1.len() == 16);
         assert!(flutes.expect("the flutes").0.contains("16 places"), "{k}");
     }
@@ -230,7 +239,7 @@ fn a_smaller_or_larger_cup_gives_the_same_rows() {
 /// rows when only the triangles of face 62 (a flute) were in the reverse order.
 #[test]
 fn the_order_of_the_triangles_does_not_split_the_flutes() {
-    let want: Vec<Vec<usize>> = rows(&check_cup().1).into_iter().map(|r| r.1).collect();
+    let want = face_sets(&check_cup().1);
     for only in [Some(62), Some(2), None] {
         let mut b = check_cup().0.clone();
         for f in &mut b.faces {
@@ -239,7 +248,141 @@ fn the_order_of_the_triangles_does_not_split_the_flutes() {
             }
         }
         let c = mold::check("cup", &b, &settings()).expect("the cup checks");
-        let got: Vec<Vec<usize>> = rows(&c).into_iter().map(|r| r.1).collect();
-        assert_eq!(got, want, "{only:?} reversed: {:#?}", rows(&c));
+        assert_eq!(face_sets(&c), want, "{only:?} reversed: {:#?}", rows(&c));
     }
+}
+
+/// A deterministic shuffle with no dependency: Fisher-Yates driven by a linear congruential
+/// generator (CamCraftLabs#1059).
+fn shuffled<T>(v: &mut [T], seed: u64) {
+    let mut x = seed
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
+    for i in (1..v.len()).rev() {
+        x = x
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        let j = (x >> 33) as usize % (i + 1);
+        v.swap(i, j);
+    }
+}
+
+/// The cup with its faces in another order (`turn` shuffles the faces themselves) and the
+/// triangles of every face shuffled by a seed from `seed` (CamCraftLabs#1059).
+fn reordered(turn: bool, seed: u64) -> Brep {
+    let mut b = check_cup().0.clone();
+    if turn {
+        shuffled(&mut b.faces, seed);
+    }
+    for (n, f) in b.faces.iter_mut().enumerate() {
+        let seed = seed ^ ((n as u64) + 1).wrapping_mul(0x9E3779B97F4A7C15);
+        shuffled(&mut f.triangles, seed);
+    }
+    b
+}
+
+/// The order of the faces and of the triangles of each face says nothing about the shape
+/// (CamCraftLabs#1059): shuffling the triangles of every face, reversing the order of the faces,
+/// and shuffling both give the faces of every row of the stored cup.
+#[test]
+fn the_order_of_the_faces_and_their_triangles_does_not_split_the_rows() {
+    let want = face_sets(&check_cup().1);
+    assert_eq!(want.len(), 4);
+    let mut orders: Vec<(String, Brep)> = vec![
+        ("faces reversed".into(), {
+            let mut b = check_cup().0.clone();
+            b.faces.reverse();
+            b
+        }),
+        (
+            "faces and triangles shuffled, seed 9".into(),
+            reordered(true, 9),
+        ),
+    ];
+    for seed in 1..=4u64 {
+        orders.push((
+            format!("triangles shuffled, seed {seed}"),
+            reordered(false, seed),
+        ));
+    }
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let jobs: Vec<_> = orders
+            .chunks(orders.len().div_ceil(4))
+            .map(|part| {
+                s.spawn(|| {
+                    part.iter()
+                        .filter_map(|(name, b)| {
+                            let c = mold::check("cup", b, &settings()).expect("the cup checks");
+                            (face_sets(&c) != want).then(|| format!("{name}: {:#?}", rows(&c)))
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        jobs.into_iter()
+            .flat_map(|j| j.join().expect("a reordered cup"))
+            .collect()
+    });
+    assert!(bad.is_empty(), "{} failed: {bad:#?}", bad.len());
+}
+
+/// The sizes between the ones the reviews of CamCraftLabs#977 tried: the cup gives the same rows
+/// from 0.85 to 2 (CamCraftLabs#1059).
+#[test]
+fn the_cup_gives_the_same_rows_at_the_sizes_between() {
+    let want = face_sets(&check_cup().1);
+    for k in [0.95, 1.1, 1.25, 1.9] {
+        let (b, s) = scaled(k);
+        let c = mold::check("cup", &b, &s).expect("the cup checks");
+        assert_eq!(face_sets(&c), want, "{k} times: {:#?}", rows(&c));
+        let flutes = rows(&c).into_iter().find(|r| r.1.len() == 16);
+        assert!(flutes.expect("the flutes").0.contains("16 places"), "{k}");
+    }
+}
+
+/// The orders of the triangles at the sizes where the reviews of CamCraftLabs#977 found a split
+/// and the audit of CamCraftLabs#1059 found the flutes joined to the inner wall across from them
+/// (CamCraftLabs#1059): the faces of every row stay, at 0.85, 1.75 and 2.
+#[test]
+fn the_orders_hold_at_the_sizes_that_failed() {
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let jobs: Vec<_> = [0.85, 1.75, 2.0]
+            .iter()
+            .map(|k| {
+                s.spawn(move || {
+                    let (b0, st) = scaled(*k);
+                    let want = face_sets(&mold::check("cup", &b0, &st).expect("the cup checks"));
+                    let mut orders: Vec<(String, Brep)> = Vec::new();
+                    for only in [Some(2), None] {
+                        let mut b = check_cup().0.clone();
+                        for f in &mut b.faces {
+                            if only.is_none_or(|id| id == f.id) {
+                                f.triangles.reverse();
+                            }
+                        }
+                        orders.push((format!("{only:?} reversed at {k}"), b));
+                    }
+                    for seed in 1..=2u64 {
+                        orders.push((
+                            format!("shuffled, seed {seed} at {k}"),
+                            reordered(false, seed),
+                        ));
+                    }
+                    let mut bad = Vec::new();
+                    for (name, mut b) in orders {
+                        scale_part(&mut b, *k);
+                        let c = mold::check("cup", &b, &st).expect("the cup checks");
+                        if face_sets(&c) != want {
+                            bad.push(format!("{name}: {:#?}", rows(&c)));
+                        }
+                    }
+                    bad
+                })
+            })
+            .collect();
+        jobs.into_iter()
+            .flat_map(|j| j.join().expect("a scaled cup"))
+            .collect()
+    });
+    assert!(bad.is_empty(), "{} failed: {bad:#?}", bad.len());
 }
