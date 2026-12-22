@@ -59,8 +59,9 @@ asked for *correctie* where the glossary's *lengtecorrectie* is tool length only
 
 - Row 31: *broodtekst* is not a calque. It is the normal Dutch typographer's word for body copy. *Hoofdtekst* stays
   because Dutch office programs use it for a body text style.
-- Row 24: *beitelhouder* is the holder of a turning tool, and this segment has a drill. The word stays only because
-  the glossary enforces it (proposal 8).
+- Row 24: *beitelhouder* is the holder of a turning tool, and this segment has a drill. The final pass kept the
+  glossary word; the review of the pull request had it changed. Now this segment and seven labels of the themes page
+  say *gereedschapshouder*, with `holder` declared another sense (proposal 8).
 
 **Corrections.** The flags missed real faults in the same segments. 22 segments were corrected: 15 flagged ones and 7
 others with the same fault.
@@ -94,7 +95,7 @@ glossary's books nor the termbases has the word in this sense.
 | Term | Dutch in the pages | Source |
 |---|---|---|
 | setup | opspanning | NL-INDPROD-5E p. 13 (high) |
-| holder | beitelhouder | MARKOV-1984 p. 327 (high) |
+| holder (of a drill, or of any tool in a preview) | gereedschapshouder | no source (proposal 8); *beitelhouder* (MARKOV-1984 p. 327, high) is the holder of a turning tool |
 | vise | bankschroef | MARKOV-1984 p. 344 (high); the termbase row is *machine-bankschroef* (IATE 1629183) |
 | WCS | coördinatenstelsel | MARKOV-1984 p. 75 (medium) |
 | work origin | werkoorsprong | no row; the page's word (origin: *oorsprong*, IATE 1425865) |
@@ -149,7 +150,7 @@ Decision per segment (a segment can have flags of both passes); "partly": some o
 | 21 | vendor-fixtures | `6bb8bd6a` | meaning/meaning | disagree | the flag note describes *in the air above the part*; that text is in work-origin `c7fade81899dc8ed`, not in this vendor-fixtures segment; nothing to change here |
 | 22 | brother-hs70a-first-test | `45aaacba` | meaning/untranslated | disagree | the flag is factually wrong: *Option* is translated, *Optie* |
 | 23 | solidcraft-camcraft-mcp | `e66ce275` | meaning/meaning | disagree | *dikke plaat* is the glossary word for plate (IATE 789462); the reviewer's *plaat* would drop it (proposal 1) |
-| 24 | solidcraft-camcraft-mcp | `d40cdfbd` | meaning/number,meaning | partly | *feeds* -> *voedingssnelheden* (IATE 1558465, high); *beitelhouder* and *coördinatenstelsel* stay: the glossary words (MARKOV-1984 pp. 327, 75) |
+| 24 | solidcraft-camcraft-mcp | `d40cdfbd` | meaning/number,meaning | partly | *feeds* -> *voedingssnelheden* (IATE 1558465, high); *coördinatenstelsel* stays: the glossary word (MARKOV-1984 p. 75); *beitelhouder* became *gereedschapshouder* in the review |
 | 25 | solidcraft-camcraft-mcp | `ae5df8bf` | meaning/ | disagree | an empty flag: no note, no content |
 | 26 | solidcraft-camcraft-mcp | `fe7ba3a7` | meaning/meaning | disagree | *stale path* is ambiguous English (a toolpath no longer current, or a file path); *verouderde baan* keeps the page's word for path (HEIDENHAIN-TNC640-CYC-NL p. 60); noted for a native reader |
 | 27 | solidcraft-camcraft-mcp | `d1a7359d` | meaning/meaning | disagree | *post* is the standard loanword in Dutch CAM speech and the page uses it consistently (proposal 6) |

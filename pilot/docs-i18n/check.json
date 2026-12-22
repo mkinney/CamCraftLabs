@@ -245,8 +245,8 @@
    "missing": 0,
    "glossary": {
     "uses": 546,
-    "ok": 421,
-    "other_sense": 121,
+    "ok": 413,
+    "other_sense": 129,
     "violations": [
      {
       "page": "agie-wire-edm.md",

@@ -60,20 +60,20 @@ De lader weigert een bestand op naam wanneer een kleur niet `#rrggbb` of `#rrggb
 | `plate_hole` | Gatkruizen en rij- en kolomnamen van een opspanplaat |
 | `plate_dowel` | Paspenruiten van een opspanplaat |
 | `gcode_line` | De beweging van de geselecteerde G-code-regel, in de 3D-weergave |
-| `tool_ground` | Achtergrond van de voorbeelden van snijgereedschap, beitelhouder en profiel |
+| `tool_ground` | Achtergrond van de voorbeelden van snijgereedschap, gereedschapshouder en profiel |
 | `tool_axis` | Hartlijn van een voorbeeld van het snijgereedschap |
 | `tool_grid` | Niveaulijnen van het voorbeeld van het profiel van het snijgereedschap |
 | `tool_flute` | Snijband van een voorbeeld van het snijgereedschap |
 | `tool_shank` | Schacht van een voorbeeld van het snijgereedschap en van een bibliotheekminiatuur |
-| `tool_body` | Lichaam van de beitelhouder in een voorbeeld van een snijgereedschap of beitelhouder |
-| `tool_edge` | Omtrek van een voorbeeld van een snijgereedschap of beitelhouder |
-| `tool_holder` | Omtrek van de beitelhouder in het profiel van het snijgereedschap en in het voorbeeld van het snijgereedschap; de vulling is deze kleur, deels transparant |
-| `tool_note` | Notities en labels in de voorbeelden van het snijgereedschap en de beitelhouder |
-| `tool_dim` | Maatlijnen van de beitelhouder en de zijaanzichten |
+| `tool_body` | Lichaam van de gereedschapshouder in een voorbeeld van een snijgereedschap of gereedschapshouder |
+| `tool_edge` | Omtrek van een voorbeeld van een snijgereedschap of gereedschapshouder |
+| `tool_holder` | Omtrek van de gereedschapshouder in het profiel van het snijgereedschap en in het voorbeeld van het snijgereedschap; de vulling is deze kleur, deels transparant |
+| `tool_note` | Notities en labels in de voorbeelden van het snijgereedschap en de gereedschapshouder |
+| `tool_dim` | Maatlijnen van de gereedschapshouder en de zijaanzichten |
 | `thumb_flute` | Snijdend deel van een miniatuur in de bibliotheek van snijgereedschap |
 | `tool_model_flute` | Snijdend deel (spaangroeven) van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
 | `tool_model_shank` | Schacht van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
-| `tool_model_holder` | Beitelhouder van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
+| `tool_model_holder` | Gereedschapshouder van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
 | `bad_ink` | Een geweigerde waarde of een frees die niet kan werken: tekst en omtrek |
 | `warn_ink` | Een waarschuwing van de samenstelling van het snijgereedschap |
 | `mount_axis` | Spilas van de pagina van het lichaam van het snijgereedschap, en de langspijl van de draaibank |
