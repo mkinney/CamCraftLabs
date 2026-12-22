@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` requires a ball-filled ray somewhere in each main wall region, keeping a solid block's height or a bottle's length out of the wall comparison (CamCraftLabs#1034). See `docs/tools/mold-main-wall.md` for the example and sampling limits.

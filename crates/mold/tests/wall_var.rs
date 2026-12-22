@@ -1,6 +1,7 @@
 //! MOLD-WALL-VAR (CamCraftLabs#649): the issue's boxes (60 x 40 x 20, side walls and floor of
 //! two thicknesses), and plates 60 x 40 whose top follows a profile along X: a taper, a small
 //! pad, a flow leader.
+//! Provenance: our own analytic shapes and regression cases (CamCraftLabs#649, #1034).
 
 #[path = "support/open_box.rs"]
 mod open_box;
@@ -339,4 +340,26 @@ fn the_tools_take_the_flow_leader_mark() {
         Ok(true)
     );
     assert_eq!(s.flow_leaders, [3, 4]);
+}
+
+#[test]
+fn a_solid_blocks_height_is_not_another_main_wall() {
+    let mut b = plate(&[[-30.0, 13.0], [30.0, 13.0]]);
+    for face in &mut b.faces {
+        for v in &mut face.vertices {
+            v[0] *= 2.0 / 3.0;
+            v[1] *= 0.25;
+        }
+        face.area = face
+            .triangles
+            .iter()
+            .map(|t| {
+                let [a, b, c] = t.map(|i| face.vertices[i]);
+                len(cross(sub(b, a), sub(c, a))) / 2.0
+            })
+            .sum();
+    }
+    for pull in [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]] {
+        assert_eq!(variation(&b, &Settings { pull, ..with("pp") }), None);
+    }
 }

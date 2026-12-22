@@ -166,6 +166,12 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     Ok(groups
         .into_iter()
         .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
+        // A length through a solid can pass the permissive local wall test. A main
+        // wall needs a sample where the inside ball fills the ray (roundoff only).
+        .filter(|g| {
+            g.iter()
+                .any(|&k| field.ball[walls[k].0] + 1e-6 >= walls[k].1)
+        })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
             let mut most: Vec<f64> = walls.iter().map(|w| w.hi).collect();
