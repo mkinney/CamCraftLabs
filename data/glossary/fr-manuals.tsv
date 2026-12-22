@@ -1,0 +1,39 @@
+# provenance: shop-term glossary (CamCraftLabs#1001), the pass over the French control and machine manuals of the local knowledge base (ids in book-sources.tsv): one native term and the manual page per row, each read on its page for the shop sense; no manual text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+81	chip load	material thickness removed by each tooth per revolution	fr	avance par dent	NUM-1020-1040-1060M-FR p. 134	high	agrees with WFT-2-2004 p. 13 (fr-books.tsv); sense: feed per tooth of the cutter
+112	start hole	pre-drilled hole the wire is threaded through	fr	avant-trou	ANILAM-5300-FR p. 110	high	agrees with WFT-2-2004 p. 113 (fr-books.tsv); sense: pilot hole drilled before the cycle; the wire-threading sense is not in these manuals
+117	through	going all the way through the part	fr	débouchant	SINUMERIK-ISO-TOURNAGE-FR p. 202	medium	sense: going through; used of blind threads (taraudages non débouchants) in the manual's function list
+177	plunge	straight axial move of the tool into the material	fr	plongée	ANILAM-5300-FR p. 91	high	agrees with WFT-2-2004 p. 231 (fr-books.tsv); also outil à plonger (SINUMERIK-840D-FM-NC-FR p. 210)
+220	soft jaws	machinable jaws cut to fit the part	fr	mors doux	MANURHIN-EUROTURN-FR p. 20	medium	chuck parts list, against Mors durs reversibles; the book pass found no source
+240	thread mill	cutter that makes a thread by helical interpolation	fr	fraise à fileter	SINUMERIK-840D-FM-NC-FR p. 209	medium	tool-type list no. 145; also outil à fileter for turning (same manual p. 210); the book pass found no source
+307	surface finish	roughness requirement of a surface	fr	état de surface	FANUC-16I-FR p. 89	high	agrees with SINUMERIK-840D-FM-NC-FR p. 191; also FANUC-16I-FR p. 94 and p. 130
+314	sharp corner	corner without a radius	fr	angle vif	ANILAM-5300-FR p. 89	medium	also arête vive (same manual p. 331 and p. 366); angle vif théorique p. 89 and p. 96
+320	casting	part made by pouring metal into a mould	fr	fonderie	FANUC-16I-FR p. 1006	high	agrees with SINUMERIK-ISO-TOURNAGE-FR p. 83; differs from the agent word pièce moulée
+389	5-axis	machining with five simultaneous axes	fr	usinage à 5 axes	ANILAM-5300-FR p. 320	medium	section 16 title, Programmation à quatre et cinq axes (same manual p. 319)
+478	thread depth	length of full thread measured into the hole	fr	profondeur de filetage	ANILAM-4200-FR p. 132	high	agrees with SINUMERIK-ISO-TOURNAGE-FR p. 91; also profondeur de taraudage for tapping (SINUMERIK-840D-FM-NC-FR p. 114)
+486	blind hole	hole that ends inside the material	fr	trou borgne	SINUMERIK-840D-FM-NC-FR p. 343	medium	sense: hole that ends inside the material; the page uses the plural (trous borgnes) only
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	fr	lamage	EMCO-M1-PROGR-FR p. 8	high	agrees with ANILAM-5300-FR p. 44 (G82 cycle de lamage, described p. 79); EMCO G88 for circular spot faces (contents p. 3-7)
+490	cap screw	screw with a formed head, often with a hex socket	fr	vis à tête cylindrique	EMCO-VMC100-FR p. 85	medium	chuck mounting screws; also p. 20, p. 21 and p. 24
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	fr	poche profonde	ANILAM-5300-FR p. 100	medium	sense: pocket deep against its width or the tool diameter; single source
+492	deep hole	hole that is long compared with its diameter	fr	trou profond	ANILAM-4200-FR p. 72	high	agrees with FANUC-16I-FR p. 266
+494	inside corner	concave corner, which a round cutter cannot leave sharp	fr	angle intérieur	EMCO-M1-PROGR-FR p. 159	high	definition for G41/G42, angle under 180 degrees; agrees with FANUC-16I-FR p. 130
+495	outside corner	convex corner of a part	fr	angle extérieur	EMCO-M1-PROGR-FR p. 161	medium	definition for G40, angle over 180 degrees; single source
+498	material left	material still standing above the model surface after cutting	fr	matière restante	NUM-1020-1040-1060M-FR p. 229	high	agrees with ANILAM-4200-FR p. 290 (macro example)
+501	ball end mill	end mill whose tip is a half sphere	fr	fraise à pointe hémisphérique	ANILAM-5300-FR p. 251	medium	also fraise à pointe en boule (same page) and frais boule (p. 323)
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	fr	rainure en T	HERMLE-UWF900E-FR p. 106	medium	also the rotary-table spec table, Rainures en T (p. 52)
+506	tool table	list of tools and their sizes that a program or control uses	fr	table d'outils	REALMECA-C300V-FR p. 8	high	agrees with ANILAM-3300-FR p. 9; the book pass (HAAS) and the pilot pages use tableau d'outils
+511	rotary table	table that turns the work about an axis, by hand or under control	fr	plateau tournant	SINUMERIK-840D-FM-NC-FR p. 200	high	agrees with REALMECA-C300H-FR p. 8; conflict: table rotative (ANILAM-5300-FR p. 321)
+512	flood coolant	generous stream of cutting fluid over the cut	fr	arrosage	EMCO-M1-PROGR-FR p. 77	medium	M08 arrosage en / M09 arrosage hors; coolant function in general, no flood-versus-mist distinction; also ANILAM-4200-FR p. 115
+516	quench	cool hot steel quickly to harden it	fr	trempe	ALCERA-GAMBIN50C-FR p. 97	medium	collet heat treatment, air quench and temper; single source
+517	hardening	heat treatment that makes a metal harder	fr	trempe	ALCERA-GAMBIN50C-FR p. 97	medium	same page as quench; also trempées rectifiées (same manual p. 5)
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	fr	cycle fixe	ANILAM-5300-FR p. 77	high	agrees with SINUMERIK-ISO-TOURNAGE-FR p. 95
+534	subprogram	separate block of program that the main program calls	fr	sous-programme	NUM-1020-1040-1060M-FR p. 369	high	agrees with ANILAM-3300-FR p. 104 and EMCO-M1-PROGR-FR p. 41
+535	macro	control program that uses variables, arithmetic and conditions	fr	macro	ANILAM-4200-FR p. 53	high	agrees with FANUC-16I-FR p. 60 (G65); the manual tells a macro from a sous-programme by its variables
+537	word	one letter and its number in an NC program	fr	mot	FANUC-16I-FR p. 429	high	agrees with EMCO-M1-PROGR-FR p. 85 (section Les mots: address letter + number); also effacement d'un mot (FANUC-16I-FR p. 836)
+538	decimal point	the separator in a number, which some controls require to read a length in full units	fr	point décimal	EMCO-M1-PROGR-FR p. 86	high	agrees with ANILAM-5300-FR p. 25 (key legend) and MANURHIN-EUROTURN-FR p. 40; conflict: virgule décimale (ANILAM-4200-FR p. 15)
+539	machine position	position measured from the machine's own zero	fr	position machine	FANUC-16I-FR p. 869	high	agrees with ANILAM-4200-FR p. 208
+540	incremental	positions given as a distance from the previous position	fr	incrémental	ANILAM-4200-FR p. 35	high	agrees with EMCO-M1-PROGR-FR p. 10; conflict: relatif (FANUC-16I-FR p. 60, mode relatif for G91)
+541	coordinate rotation	control function that turns the programmed coordinates about a point	fr	rotation des coordonnées	FANUC-16I-FR p. 60	medium	G68; ANILAM-4200-FR p. 35 reads rotation de système
+542	polar coordinates	positions given as a radius and an angle	fr	coordonnées polaires	ANILAM-5300-FR p. 17	high	agrees with FANUC-16I-FR p. 289
+543	air cut	trial run with the tool clear of the material	fr	usinage à vide	ANILAM-5300-FR p. 257	medium	also passages à vide (p. 353) and essai à vide (p. 380); EUROTURN-NUM1040-FR p. 18 enregistrés à vide
+545	stock block	rectangular piece of raw material that a simulation starts from	fr	brut	REALMECA-C300V-FR p. 20	medium	simulation error message on the stock definition (error 872, same page); same word as stock (WFT-3-2004)
