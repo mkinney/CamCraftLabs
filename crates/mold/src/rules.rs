@@ -3,6 +3,7 @@
 //! source registry that the other data files point to, and the open source questions.
 //! Provenance: our own rule texts and checks; the sources are named in the data.
 
+use crate::catalog::{t, tr};
 use crate::collected;
 use findings::Severity;
 use machinability::rules::fill;
@@ -150,7 +151,7 @@ impl Rule {
     /// The source as a finding shows it: each source with its page once checked.
     pub fn document(&self) -> String {
         if !self.source_checked {
-            return format!("{} (page not yet checked)", self.source);
+            return tr!("rules.page.pending", source = self.source);
         }
         if self.is_own() || self.pages.len() != self.sources().len() {
             return self.source.clone();
@@ -162,11 +163,11 @@ impl Rule {
                 let page = page.trim();
                 // A copy with no fixed pages (a Word file) is cited by its section.
                 if is_web(src) || page.starts_with("PDF") || page.starts_with("section ") {
-                    format!("{src}, {page}")
+                    tr!("rules.cite.raw", src = src, page = page)
                 } else if page.contains(',') || (page.contains('-') && !chapter_page(page)) {
-                    format!("{src}, pp. {page}")
+                    tr!("rules.cite.pages", src = src, page = page)
                 } else {
-                    format!("{src}, p. {page}")
+                    tr!("rules.cite.page", src = src, page = page)
                 }
             })
             .collect::<Vec<_>>()
@@ -198,20 +199,20 @@ impl Rules {
             .get(rule)
             .and_then(|r| r.limits.get(key))
             .copied()
-            .ok_or(format!("mold rules.json: {rule} has no limit '{key}'"))
+            .ok_or(tr!("rules.limit.missing", rule = rule, key = key))
     }
 }
 
 pub fn parse_rules(json: &str) -> Result<Rules, String> {
-    serde_json::from_str(json).map_err(|e| format!("mold rules.json: {e}"))
+    serde_json::from_str(json).map_err(|e| tr!("rules.parse", e = e))
 }
 
 pub fn rules() -> Result<Rules, String> {
     let mut r = parse_rules(crate::RULES_JSON)?;
-    fill("mold rules", &mut r.rules, collected::RULES)?;
-    fill("mold sources", &mut r.sources, collected::SOURCES)?;
+    fill(t("rules.table.rules"), &mut r.rules, collected::RULES)?;
+    fill(t("rules.table.sources"), &mut r.sources, collected::SOURCES)?;
     fill(
-        "mold open_questions",
+        t("rules.table.open_questions"),
         &mut r.open_questions,
         collected::OPEN_QUESTIONS,
     )?;
@@ -250,76 +251,73 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, s) in &rules.sources {
         if !SOURCE_KINDS.contains(&s.kind.as_str()) {
-            out.push(format!("source {id}: unknown kind {}", s.kind));
+            out.push(tr!("rules.source.kind", value = s.kind, id = id));
         }
         if (s.kind == "web") != is_web(&s.cite) {
-            out.push(format!(
-                "source {id}: kind {} does not match its cite",
-                s.kind
-            ));
+            out.push(tr!("rules.source.cite", value = s.kind, id = id));
         }
     }
     for (id, q) in &rules.open_questions {
         if q.source_checked {
-            out.push(format!("{id}: an open question cannot be checked"));
+            out.push(tr!("rules.question.checked", id = id));
         }
         if !["source", "owner", "test"].contains(&q.needs.as_str()) {
-            out.push(format!("{id}: unknown need {}", q.needs));
+            out.push(tr!("rules.question.need", value = q.needs, id = id));
         }
     }
     for (id, t) in &rules.service_tips {
         if !is_web(&t.source) {
-            out.push(format!("{id}: a service tip cites a web page"));
+            out.push(tr!("rules.tip.source", id = id));
         }
         if !t.page.contains("read 20") {
-            out.push(format!(
-                "{id}: a web page needs its section and the date it was read"
-            ));
+            out.push(tr!("rules.tip.page", id = id));
         }
         if t.rules.is_empty() {
-            out.push(format!("{id}: a service tip names the rules it informs"));
+            out.push(tr!("rules.tip.rules", id = id));
         }
         for r in &t.rules {
             if !rules.rules.contains_key(r) {
-                out.push(format!("{id}: unknown rule {r}"));
+                out.push(tr!("rules.tip.unknown_rule", id = id, r = r));
             }
         }
     }
     for (id, r) in &rules.rules {
         for s in r.sources() {
             if !is_web(s) && !r.is_own() && !in_registry(rules, s) {
-                out.push(format!("{id}: source not in the registry: {s}"));
+                out.push(tr!("rules.source.unregistered", id = id, s = s));
             }
         }
         for q in &r.open {
             if !rules.open_questions.contains_key(q) {
-                out.push(format!("{id}: unknown open question {q}"));
+                out.push(tr!("rules.question.unknown", id = id, q = q));
             }
         }
         if r.limits.values().any(|v| !v.is_finite() || *v <= 0.0) {
-            out.push(format!("{id}: a limit that is not a number above 0"));
+            out.push(tr!("rules.limit.invalid", id = id));
         }
         if !r.limits.is_empty() && r.suggestions.is_empty() {
-            out.push(format!("{id}: a rule of the part check has no suggestion"));
+            out.push(tr!("rules.suggestion.missing", id = id));
         }
         if r.source.trim().is_empty() {
-            out.push(format!("{id}: no source"));
+            out.push(tr!("rules.source.missing", id = id));
             continue;
         }
         if r.is_own() {
             if !r.pages.is_empty() {
-                out.push(format!("{id}: own rule with pages"));
+                out.push(tr!("rules.own.pages", id = id));
             }
             continue;
         }
         let n = r.sources().len();
         if r.pages.iter().any(|p| p.trim().is_empty()) {
-            out.push(format!("{id}: empty page"));
+            out.push(tr!("rules.page.empty", id = id));
         }
         for (src, page) in r.sources().iter().zip(&r.pages) {
             if is_web(src) != page.contains("read 20") {
-                out.push(format!(
-                    "{id}: page {page:?} does not fit its source (a web page gives its section and the date it was read, a book its page)"
+                out.push(tr!(
+                    "rules.page.source",
+                    id = id,
+                    page = format!("{page:?}")
                 ));
             }
         }
@@ -327,23 +325,26 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
         if let Some((_, q)) = unread
             && (r.source_checked || !r.open.iter().any(|o| o == q))
         {
-            out.push(format!(
-                "{id}: in PAGES_NOT_READ, so it must be unchecked and name {q}"
-            ));
+            out.push(tr!("rules.page.unread", id = id, q = q));
         }
         // An unchecked book rule is allowed only while it names an open question that says so.
         if r.cites_a_book() && !r.source_checked && !pages_open(rules, r) {
-            out.push(format!(
-                "{id}: cites a book but source_checked is false, and no open question asks for its pages"
-            ));
+            out.push(tr!("rules.page.unchecked", id = id));
         }
         if r.source_checked && r.pages.len() != n {
-            out.push(format!(
-                "{id}: source_checked is true but it gives {} page(s) for {n} source(s)",
-                r.pages.len()
+            out.push(tr!(
+                "rules.page.checked_count",
+                count = r.pages.len(),
+                id = id,
+                n = n
             ));
         } else if !r.pages.is_empty() && r.pages.len() != n {
-            out.push(format!("{id}: {} page(s) for {n} source(s)", r.pages.len()));
+            out.push(tr!(
+                "rules.page.count",
+                count = r.pages.len(),
+                id = id,
+                n = n
+            ));
         }
     }
     out

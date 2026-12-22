@@ -147,7 +147,7 @@ def text_errors(source: str, target: str, *kinds: str) -> list[str]:
     if not target.strip():
         return ['empty translation']
     errors = []
-    if '\n' in target or target != target.strip():
+    if '\n' in target or '\r' in target or target != target.strip():
         errors.append('line break or space at an end')
     a, b = drop_spans(source), drop_spans(target)
     errors += diff('numbers', numbers(a), numbers(b))
@@ -193,6 +193,7 @@ def outline(text: str) -> dict:
         'links': Counter(LINK.findall(body)),
         'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
         'numbers': each(lambda t: numbers(drop_spans(t))),
+        'names': each(lambda t: NAME.findall(drop_spans(t))),
         'markup': each(markup),
         'escapes': each(escapes),
         'crossed': sum(not nested(t) for t in texts),
@@ -207,7 +208,7 @@ def page_errors(source: str, target: str) -> list[str]:
     if a['code'] != b['code']:
         errors.append('code blocks: %d in the source, %d here, or a changed line' % (len(a['code']), len(b['code'])))
     for key, what in (('inline', 'inline code'), ('files', 'file names'), ('links', 'links'),
-                      ('issues', 'issue numbers'), ('numbers', 'numbers'), ('markup', 'HTML or template'),
+                      ('issues', 'issue numbers'), ('numbers', 'numbers'), ('names', 'names'), ('markup', 'HTML or template'),
                       ('escapes', 'backslashes or image marks')):
         errors += diff(what, a[key], b[key])
     if a['crossed'] != b['crossed']:

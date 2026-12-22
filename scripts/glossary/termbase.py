@@ -125,9 +125,18 @@ def meanings(gdir):
 def show(term, rows, gdir=GLOSSARY):
     meaning = meanings(gdir).get(term, rows[0]['meaning'])
     lines = ['%s: %s' % (term, meaning)]
+    product = next((r for r in tsv(os.path.join(gdir, 'terms-products.tsv'))
+                    if r['term'] == term), None)
+    if product:
+        lines.append('  Context: %s; products: %s; translation risk: %s' %
+                     (product['domain'], product['projects'], product['risk']))
+        if product['confused_with']:
+            lines.append('  Distinguish from: ' + product['confused_with'])
     for r in rows:
         line = '  %-6s %s  [%s, %s]' % (r['language'], r['native_term'] or '-', r['confidence'], r['source'] or 'none')
         lines.append(line + (' ' + r['note'] if r['note'] else ''))
+        if r['meaning'] != meaning:
+            lines.append('    Source meaning: ' + r['meaning'])
     return '\n'.join(lines)
 
 

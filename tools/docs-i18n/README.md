@@ -80,7 +80,7 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
 ## Memory
 
-`<memory>/<lang>/<page>.jsonl`, one JSON object per segment: `hash` (of the English text), `source`, `text`, `model`,
+`<memory>/<lang>/<page>.jsonl`, one JSON object per segment (duplicate field names are refused, including escaped spellings of the same name; diagnostics quote and escape the field name): `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; `apply` never replaces such a segment. A page with an unreviewed segment has a "machine translation"
 notice.
@@ -179,3 +179,9 @@ YAML front matter and underlined headings (an error names them); text inside HTM
 comment without an end (an error).
 
 Tests: `python3 -I -m unittest discover -s tools/docs-i18n/tests -p 'test_*.py'`
+
+SolidCraft JSON catalogues must have unique keys in every object, including locale
+objects in pending catalogues. Duplicate keys are refused instead of silently
+selecting the last translation. Separate catalogue files keep their existing
+precedence (main, pending, then shared). Pending catalogue filenames may contain
+non-ASCII characters, quotes or newlines; they are read as complete Git paths.
