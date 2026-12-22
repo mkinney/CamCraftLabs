@@ -8,7 +8,9 @@ use super::craft::plugin::ui::{
     ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec,
     UiEvent, Widget,
 };
-use crate::panel::{BUTTONS, COLUMNS, GROUPS, ON_EDIT, ON_SELECT, PANEL, STATUS, STATUS_COLUMN};
+use crate::panel::{
+    BUTTONS, COLUMNS, GROUPS, ON_EDIT, ON_SELECT, PANEL, STATUS, STATUS_COLUMN, TIDY, TIDY_COLUMNS,
+};
 use crate::text::t;
 
 fn column((key, label): (&str, &str)) -> Column {
@@ -46,13 +48,18 @@ impl super::exports::craft::plugin::ui_provider::Guest for Plugin {
             })
             .collect();
         let nodes = vec![
-            Widget::Group(vec![1, 2, 3]),
+            Widget::Group(vec![1, 2, 3, 4]),
             Widget::Toolbar(toolbar),
             table(STATUS, vec![column(STATUS_COLUMN)], None),
             table(
                 GROUPS,
                 COLUMNS.iter().map(|c| column(*c)).collect(),
                 Some((ON_SELECT, ON_EDIT)),
+            ),
+            table(
+                TIDY,
+                TIDY_COLUMNS.iter().map(|c| column(*c)).collect(),
+                None,
             ),
         ];
         Declarations {

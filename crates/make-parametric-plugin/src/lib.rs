@@ -25,6 +25,8 @@ pub mod scan;
 pub mod skip;
 pub mod state;
 pub mod text;
+pub mod tidy;
+pub mod tidy_check;
 
 #[cfg(target_arch = "wasm32")]
 mod component;

@@ -1,0 +1,53 @@
+//! German buttons, choices and headings; agent translation, not natively reviewed.
+//! Corrections welcome. Untranslated ids fall back to English (CamCraftLabs#711).
+//! Provenance: our wording using data/glossary/de-products-agent.tsv shop terms.
+
+use plugin_panel::text::Entries;
+
+#[rustfmt::skip]
+pub const ENTRIES: Entries = &[
+    ("button.check", "Neu prüfen"),
+    ("button.export-report", "Bericht exportieren"),
+    ("button.fix-corners", "Ecken abrunden"),
+    ("button.fix-draft", "Formschräge ergänzen"),
+    ("button.make-mold", "Form erzeugen"),
+    ("button.settings", "Einstellungen"),
+    ("choice.gate.edge", "Seitlicher Anschnitt (Standard)"),
+    ("choice.gate.fan", "Fächeranschnitt"),
+    ("choice.gate.pin", "Punktanschnitt (Dreiplattenwerkzeug)"),
+    ("choice.gate.tab", "Laschenanschnitt"),
+    ("choice.gate.tunnel", "Tunnelanschnitt"),
+    ("choice.hinge.none", "Keines"),
+    ("choice.hinge.pick", "Gewählte Flächen"),
+    ("choice.machine.none", "Keine gewählt"),
+    ("choice.material.casting", "{name} (Gießen)"),
+    ("choice.material.injection", "{name} (Spritzgießen)"),
+    ("choice.material.rotational", "{name} (Spritzgießen, Rotationsformen)"),
+    ("choice.material.rubber", "{name} (Gummi)"),
+    ("choice.process.casting", "Schwerkraftgießen: {process}"),
+    ("choice.process.injection", "Spritzgießen"),
+    ("choice.process.rotational", "Rotationsformen (Hohlteile, HDPE oder LDPE)"),
+    ("choice.process.rubber", "Gummiformteile (Dichtungen, Tüllen, Lippendichtungen)"),
+    ("choice.pull.pick", "Aus gewählter Fläche oder Kante"),
+    ("choice.pull.x_minus", "-X"),
+    ("choice.pull.x_plus", "+X"),
+    ("choice.pull.xyz", "Eingabe x,y,z"),
+    ("choice.pull.y_minus", "-Y"),
+    ("choice.pull.y_plus", "+Y"),
+    ("choice.pull.z_minus", "-Z (unten)"),
+    ("choice.pull.z_plus", "+Z (oben)"),
+    ("panel.findings", "Befunde, schwerwiegendste zuerst: einen anklicken"),
+    ("panel.hints", "Hinweise, nur Empfehlungen (Anschnitt, Bindenähte, Entlüftung): einen anklicken"),
+    ("panel.summary", "Zusammenfassung"),
+    ("panel.title", "Prüfergebnisse"),
+    ("section.finish", "Oberflächengüte"),
+    ("section.hinge", "Filmscharnier"),
+    ("section.mold", "Form"),
+    ("section.parting", "Trennebene"),
+    ("section.rubber", "Gummi"),
+    ("section.side_actions", "Seitenschieber"),
+    ("section.snap_arms", "Schnapparme"),
+    ("section.texture", "Narbung"),
+    ("section.threads", "Gewinde"),
+    ("section.walls", "Wände"),
+];
