@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM reports a wall step that is the same on every copy of its faces around the pull axis as one finding, with the number of places and all the faces. On a large part it also looks at the faces with a step with finer samples.

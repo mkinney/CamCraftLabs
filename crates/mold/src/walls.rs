@@ -2,22 +2,24 @@
 //! from the wall measures and sections of `sample::Field`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json and materials.json.
 
-use crate::catalog::{f2, faces_near, tr};
+use crate::abrupt;
+use crate::axis::Axis;
+use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
+use crate::refine;
+use crate::repeat::{rows, same_change, same_faces};
+use crate::ring;
 use crate::rules::Rules;
-use crate::sample::{Field, dist};
-use crate::topo::{adjacency, cluster, connected, middle};
+use crate::sample::Field;
+use crate::topo::{adjacency, connected, middle};
 use findings::Severity;
 use machinability::brep::Brep;
-use machinability::geom::{dot, scale};
+use machinability::geom::{Mesh, V, add, scale};
 use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
 const THICK_SHARE: f64 = 0.25;
-/// Two wall measures differ when they differ by more than this (mm) plus a tenth of the
-/// thinner one (our measuring tolerance, not a design limit).
-const STEP_TOL_MM: f64 = 0.1;
 /// Step pairs closer than this (mm) are one place in the part.
 const STEP_JOIN_MM: f64 = 5.0;
 
@@ -210,39 +212,64 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+/// MOLD-WALL-UNIFORM, on samples of its own (`refine`, CamCraftLabs#967). On a large part, whose
+/// samples are wider apart than the caller asked for, finer samples of the faces with a step decide.
+/// A step that only `field` shows counts too, with none found within reach, or (without finer samples)
+/// with only smaller ones there (`abrupt`).
+pub fn uniform(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+    asked: f64,
+) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
+    // One limit for both looks, the one of MOLD-THICK: a lower one for the finer samples would
+    // leave a step to a section between the two limits to neither rule.
     let top = thick_limit(rules, field, nominal)?;
-    let walls: Vec<(usize, f64)> = (0..field.samples.len())
-        .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
+    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper);
+    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &mut found);
+    let (field, pairs) = found;
+    let mids: Vec<V> = pairs
+        .iter()
+        .map(|&(i, j, _, _)| scale(add(field.samples[i].p, field.samples[j].p), 0.5))
         .collect();
-    // (i, j, change, distance): the steepest change seen from each sample
-    let mut pairs: Vec<(usize, usize, f64, f64)> = Vec::new();
-    for (a, &(i, ti)) in walls.iter().enumerate() {
-        let (pi, ni) = (field.samples[i].p, field.samples[i].n);
-        let mut best: Option<(usize, usize, f64, f64)> = None;
-        for &(j, tj) in &walls[a + 1..] {
-            let change = (ti - tj).abs();
-            if change <= STEP_TOL_MM + 0.1 * ti.min(tj) || dot(ni, field.samples[j].n) < 0.99 {
-                continue;
-            }
-            let d = dist(pi, field.samples[j].p);
-            if d < taper * change && best.is_none_or(|b| change / d.max(1e-9) > b.2 / b.3.max(1e-9))
-            {
-                best = Some((i, j, change, d));
-            }
-        }
-        pairs.extend(best);
+    // One cluster of step pairs: one place of the part, with the numbers of its steepest pair.
+    struct Place {
+        faces: Vec<usize>,
+        at: V,
+        thick: f64,
+        thin: f64,
+        change: f64,
+        d: f64,
     }
-    let mid = |k: usize| {
-        let (i, j, _, _) = pairs[k];
-        scale(
-            machinability::geom::add(field.samples[i].p, field.samples[j].p),
-            0.5,
-        )
+    // The place `at`, on these faces, with the numbers of the pair `w`.
+    let place = |faces: Vec<usize>, at: V, w: usize| {
+        let (i, j, change, d) = pairs[w];
+        let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
+        Place {
+            faces,
+            at,
+            thick: ti.max(tj),
+            thin: ti.min(tj),
+            change,
+            d,
+        }
     };
-    let mut out = Vec::new();
-    for group in cluster(pairs.len(), |a, b| dist(mid(a), mid(b)) <= STEP_JOIN_MM) {
+    let steepest = |group: &[usize]| {
+        let all = group.iter().copied();
+        all.max_by(|&a, &b| pairs[a].2.total_cmp(&pairs[b].2))
+    };
+    let mut places = Vec::new();
+    // First the steps that are there on every copy of their faces about the pull axis; the other
+    // ones by the places where the samples found them.
+    let axis = Axis::of(mesh, pull);
+    let (repeats, rest) = ring::repeats((brep, mesh, &axis), &field, &pairs, STEP_JOIN_MM);
+    let rest_mids: Vec<V> = rest.iter().map(|&k| mids[k]).collect();
+    for group in refine::near_groups(&rest_mids, STEP_JOIN_MM) {
+        let group: Vec<usize> = group.into_iter().map(|k| rest[k]).collect();
         let faces: BTreeSet<usize> = group
             .iter()
             .flat_map(|&k| {
@@ -252,36 +279,85 @@ pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, S
                 ]
             })
             .collect();
-        let faces: Vec<usize> = faces.into_iter().collect();
-        let Some(&w) = group
-            .iter()
-            .max_by(|&&a, &&b| pairs[a].2.total_cmp(&pairs[b].2))
-        else {
+        let Some(w) = steepest(&group) else {
             continue;
         };
-        let (i, j, change, d) = pairs[w];
-        let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
-        let at = middle(&group.iter().map(|&k| mid(k)).collect::<Vec<_>>());
+        let at = middle(&group.iter().map(|&k| mids[k]).collect::<Vec<_>>());
+        places.push(place(faces.into_iter().collect(), at, w));
+    }
+    // The places that repeat over a regular pattern about the pull axis are one row
+    // (CamCraftLabs#967): the worst value, the number of places and all the faces.
+    let polars: Vec<_> = places.iter().map(|p| axis.polar(p.at)).collect();
+    // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
+    let shapes = |x: usize| -> Vec<(&str, f64)> {
+        let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
+        faces.map(|f| (f.kind.as_str(), f.area)).collect()
+    };
+    let alike = |x: usize, y: usize| {
+        same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
+    };
+    // Each row: its place with the largest change and all the faces, and the number of places.
+    let mut found: Vec<(Place, usize)> = Vec::new();
+    for repeat in repeats {
+        if let Some(w) = steepest(&repeat.steps) {
+            found.push((place(repeat.faces, mids[w], w), repeat.count));
+        }
+    }
+    for group in rows(&polars, alike) {
+        let largest = |x: &&usize, y: &&usize| places[**x].change.total_cmp(&places[**y].change);
+        let Some(&w) = group.iter().max_by(largest) else {
+            continue;
+        };
+        let faces = group.iter().flat_map(|&x| places[x].faces.iter().copied());
+        let faces: BTreeSet<usize> = faces.collect();
+        let place = Place {
+            faces: faces.into_iter().collect(),
+            ..places[w]
+        };
+        found.push((place, group.len()));
+    }
+    let mut out = Vec::new();
+    for (place, count) in found {
+        let faces = place.faces;
+        let base = tr!(
+            "uniform.what",
+            thick = f2(place.thick),
+            thin = f2(place.thin),
+            d = f2(place.d)
+        );
+        let what = if count < 2 {
+            base
+        } else {
+            let repeat = tr!(
+                "uniform.repeat.every",
+                n = count,
+                gap = f1(std::f64::consts::TAU.to_degrees() / count as f64)
+            );
+            format!("{base}. {repeat}")
+        };
         out.push(hit(
             rules,
             HitSpec {
                 rule: "MOLD-WALL-UNIFORM",
                 severity: None,
-                what: tr!(
-                    "uniform.what",
-                    thick = f2(ti.max(tj)),
-                    thin = f2(ti.min(tj)),
-                    d = f2(d)
-                ),
-                detail: faces_near(&faces, at),
+                what,
+                detail: faces_near(&faces, place.at),
                 measure: Some((
-                    tr!("uniform.measure", change = f2(change), d = f2(d)),
-                    tr!("uniform.limit", min = f2(taper * change), ratio = taper),
+                    tr!(
+                        "uniform.measure",
+                        change = f2(place.change),
+                        d = f2(place.d)
+                    ),
+                    tr!(
+                        "uniform.limit",
+                        min = f2(taper * place.change),
+                        ratio = taper
+                    ),
                 )),
                 extra: String::new(),
                 first_fix: None,
                 faces,
-                at,
+                at: place.at,
             },
         ));
     }
