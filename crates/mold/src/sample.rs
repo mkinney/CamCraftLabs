@@ -155,6 +155,59 @@ pub fn ball_fits(mesh: &Mesh, p: V, n: V, d: f64) -> bool {
         .all(|t| dist(centre, closest_on_triangle(centre, t.a, t.b, t.c)) >= 0.99 * r)
 }
 
+/// A ball that meets a side is moved at most this many times (our own choice).
+const SETTLE: usize = 16;
+
+/// True when the ball of diameter `d` that touches the surface at `p` (outward normal `n`) from
+/// inside fits, or fits after it was moved along the skin by at most `reach`: the centre keeps
+/// its depth `d / 2` below the skin and steps away from what it meets, so a ball that a narrow
+/// edge keeps out of its own samples can still sit under a taper beside them (CamCraftLabs#1053).
+/// A ball outside the part meets no skin either: the way to it must not cross one. The sample
+/// points do not decide here, the mesh does. Returns the centre the ball fits at.
+pub fn ball_fits_slid(mesh: &Mesh, p: V, n: V, d: f64, reach: f64) -> Option<V> {
+    let r = d / 2.0;
+    let start = sub(p, scale(n, r));
+    let mut c = start;
+    for _ in 0..SETTLE {
+        let mut nearest: Option<(V, f64)> = None;
+        for t in &mesh.tris {
+            let q = closest_on_triangle(c, t.a, t.b, t.c);
+            let d = dist(c, q);
+            if nearest.is_none_or(|(_, g)| d < g) {
+                nearest = Some((q, d));
+            }
+        }
+        let Some((q, gap)) = nearest else {
+            // No skin at all: the ball meets nothing.
+            return Some(c);
+        };
+        if gap >= 0.99 * r {
+            let (way, far) = (sub(c, start), dist(c, start));
+            return if far <= 1e-9
+                || mesh
+                    .hit(start, scale(way, 1.0 / far))
+                    .is_none_or(|(t, _)| t > far)
+            {
+                Some(c)
+            } else {
+                None
+            };
+        }
+        // Away from what it meets, along the skin only: the ball keeps its depth.
+        let away = sub(c, q);
+        let side = sub(away, scale(n, dot(away, n)));
+        let share = dot(side, side);
+        if share <= 1e-6 * r * r {
+            return None;
+        }
+        c = add(c, scale(side, (r - gap) * gap / share));
+        if dist(c, start) > reach {
+            return None;
+        }
+    }
+    None
+}
+
 /// Distance between two points.
 pub fn dist(a: V, b: V) -> f64 {
     len(sub(a, b))

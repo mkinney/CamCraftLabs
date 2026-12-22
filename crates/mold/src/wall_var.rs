@@ -148,10 +148,26 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
+    // The thickness each face carries back to the face its rays meet, for the pair measure.
+    let mut pairs: solid::Pairs = BTreeMap::new();
+    for (i, sm) in field.samples.iter().enumerate() {
+        if let Some((t, f)) = field.ray[i] {
+            pairs.entry((f, sm.face)).or_default().push(t);
+        }
+    }
+    for list in pairs.values_mut() {
+        list.sort_by(|a, b| a.total_cmp(b));
+    }
     // (sample, thickness, the point across the wall)
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))
-        .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
+        .filter_map(|i| {
+            let t = field
+                .wall(i)
+                .or_else(|| solid::wall_measure(p, i))
+                .or_else(|| solid::pair_measure(field, i, &pairs))?;
+            (t <= top).then_some((i, t))
+        })
         .map(|(i, t)| {
             let s = &field.samples[i];
             (i, t, sub(s.p, scale(s.n, t)))

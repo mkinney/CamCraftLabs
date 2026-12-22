@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer misses a very narrow thick edge behind a taper at fine sample spacings: the edge's samples measure their wall when the point ball shrinks at the corner where the taper meets the edge, and the ball that fills the region's thickness may sit on the skin opposite the edge, slid along the skin within half the thickness.

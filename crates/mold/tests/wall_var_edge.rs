@@ -1,5 +1,7 @@
 //! Provenance: our own regression for the review of CamCraftLabs#1035: a thick edge behind a taper
-//! is a main wall, a length through a solid part beside a thin wall is not.
+//! is a main wall, a length through a solid part beside a thin wall is not; and for
+//! CamCraftLabs#1053: a very narrow thick edge behind a taper is a main wall at any sample
+//! spacing.
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, len, sub};
 use mold::Settings;
@@ -174,6 +176,56 @@ fn a_thick_bar_near_a_lip_does_not_make_its_height_a_wall() {
         for spacing in [1.0, 0.5, 0.25] {
             let found = findings(&top, m, spacing);
             assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+#[test]
+fn a_very_narrow_thick_edge_behind_a_taper_is_a_main_wall_at_any_spacing() {
+    // The example of CamCraftLabs#1053: 2 mm rising to 3.2 mm at 3.1:1, with an edge 0.96 mm
+    // wide -- at most half as wide as it is thick, and the largest ball inside is 91 to 97 % of
+    // the edge thickness. The earlier rule found it at 1.0 mm spacing but lost most of it at
+    // 0.5 and 0.25 mm; the same answer comes back at every spacing, and at any offset along Y.
+    let top = [[0.0, 2.0], [8.0, 2.0], [11.72, 3.2], [12.68, 3.2]];
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            let found = findings(&top, m, spacing);
+            assert_eq!(
+                found,
+                vec!["variation 60.0 % (2.00 to 3.20 mm, nominal wall 2.00 mm)".to_string()],
+                "{m} at {spacing}: {found:?}"
+            );
+        }
+    }
+    // The same edge on a 3 mm strip at offsets along Y: the sample grid moves with the plate,
+    // and the nominal wall (the median of the wall measures) shifts with it.
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            for y in [0.0, 0.25, 0.5, 0.75] {
+                let found = measured(&plate(&top, (y, y + 3.0)), m, spacing);
+                assert_eq!(found.len(), 1, "{m} at {spacing}, y {y}: {found:?}");
+                assert!(
+                    found[0].contains("2.00 to 3.20 mm"),
+                    "{m} at y {y}: {found:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn edges_at_most_half_as_wide_as_they_are_thick_are_main_walls() {
+    // The class of CamCraftLabs#1053: edges at 0.3, 0.5 and 0.6 times their thickness behind
+    // the same 3.1:1 taper. The audit of the issue found every one of them on `main`; the
+    // narrow ones were lost at #1035 at wide sample spacings.
+    for width in [0.96, 1.6, 1.92] {
+        let top = [[0.0, 2.0], [8.0, 2.0], [11.72, 3.2], [11.72 + width, 3.2]];
+        for m in ["pp", "abs"] {
+            for spacing in [1.0, 0.5, 0.25] {
+                let found = findings(&top, m, spacing);
+                assert_eq!(found.len(), 1, "w {width}, {m} at {spacing}: {found:?}");
+                assert!(found[0].contains("2.00 to 3.20 mm"), "w {width}: {found:?}");
+            }
         }
     }
 }
