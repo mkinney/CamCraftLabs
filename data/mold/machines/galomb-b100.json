@@ -1,0 +1,66 @@
+{
+  "name": "Galomb B-100",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 16,
+      "unit": "cm3",
+      "text": "1 in3, about 17 g polystyrene",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "clamp": {
+      "text": "vise",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "2.50 W x 2.63 H x 4.00 L in",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_box_a": {
+      "max": 2.5,
+      "unit": "in",
+      "text": "W",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_box_b": {
+      "max": 2.63,
+      "unit": "in",
+      "text": "H",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_box_c": {
+      "max": 4.0,
+      "unit": "in",
+      "text": "L",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "orifice": {
+      "max": 0.125,
+      "unit": "in",
+      "text": "sprue 1.25 in from the back plate",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "heat": {
+      "max": 600,
+      "unit": "F",
+      "text": "400 W",
+      "src": "galomb",
+      "page": "PDF p. 5",
+      "checked": true
+    }
+  }
+}
