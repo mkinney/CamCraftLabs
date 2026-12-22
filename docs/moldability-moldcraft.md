@@ -69,19 +69,19 @@ solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec plugin.inst
 MOLD=$(cat mold-approval) CRAFT=$(cat craft-approval)
 # check a part (the approval hash of each plugin, as installed)
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc plugin.run \
-  '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
+  '{"path":"'"$PLUGINS"'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
 # fix the draft, saving the fixed design (--save writes the design the run leaves)
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc --save part-fixed.sc plugin.run \
-  '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"fix-draft","params":{}}'
+  '{"path":"'"$PLUGINS"'/moldability","approval":"'$MOLD'","entry":"fix-draft","params":{}}'
 # check the fixed design again
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part-fixed.sc plugin.run \
-  '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
+  '{"path":"'"$PLUGINS"'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
 # the same pull and parting in MoldCraft: pull Z, flat parting at the part's base, on the part
 # and on the fixed design
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc plugin.run \
-  '{"path":"'$PLUGINS'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
+  '{"path":"'"$PLUGINS"'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part-fixed.sc plugin.run \
-  '{"path":"'$PLUGINS'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
+  '{"path":"'"$PLUGINS"'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
 ```
 
 On a machine whose SolidCraft user folder (`~/Library/Application Support` on the Mac) is not
@@ -209,7 +209,7 @@ The values that map, for a part Moldability has checked and fixed:
 |---|---|---|
 | pull `+z`, or any direction (`pull_xyz`) or a picked face (`pull_pick`) | `pull` | MoldCraft opens along one axis only: `Z`, `Y` or `X`. An axis-aligned pull maps; an arbitrary direction has no field, and for those MoldCraft is the wrong tool. |
 | parting, mm along the pull (default the part's lowest point) | `parting`: `height`, `parting_height` (mm from the part's base) | Moldability's parting is a coordinate along the pull (mm); MoldCraft's `parting_height` is the height above the part's base. Pass the check's parting minus the part's lowest point along the pull (for +Z: the plane's z minus the part's lowest z — a part starting at z 10 with the plane at z 15 takes 5, not 15). The subtraction is the right conversion for a positive-axis pull; we ran +Z only, so other axes, signs and directions are untested. At 0 (the base) MoldCraft puts its plane 0.05 mm below it. Moldability's default (the lowest point) is `parting_height` 0. MoldCraft's other modes (`follow`, `widest`, `middle`, `face`) have no Moldability equivalent — `follow` is their curved parting. |
-| gate: edge, fan, tab, tunnel or pin, at a point (`gate`, `gate_at`) | `gate`: `edge` or `direct`; `gate_side`: `auto`, ±X, ±Y, ±Z | Only our edge gate maps: their gate goes in from a side across the opening direction, perpendicular to the pull — with pull Z, `gate_side` ±Z is refused (we ran it: "the gate goes in from a side across the opening direction (Z)"), so only `auto`, ±X and ±Y go at a Z pull. Our fan, tab, tunnel and pin (the three-plate cases) have no field, and their `direct` (a sprue straight down into the part's top) is not one of ours. |
+| gate: edge, fan, tab, tunnel or pin, at a point (`gate`, `gate_at`) | `gate`: `edge` or `direct`; `gate_side`: `auto`, ±X, ±Y, ±Z | Only our edge gate maps: their gate goes in from a side across the opening direction, perpendicular to the pull — with pull Z, `gate_side` ±Z is refused (we ran it), so only `auto`, ±X and ±Y go at a Z pull. Our fan, tab, tunnel and pin (the three-plate cases) have no field, and their `direct` (a sprue straight down into the part's top) is not one of ours. |
 | the material's shrinkage (`data/mold/materials.json`; PP 1.0-2.5 %, rees pp. 216, 218; Make mold scales the part by it) | `shrink`, per cent (default 0.5) | Pass the material's value: their default 0.5 % suits ABS-like resins; their own guidance puts PP and PE at 1.5-2 % and nylon at 1.5 %. |
 | side actions `+y` or `+y;-x` (a direction you name; MOLD-SIDE-ACTION costs it) | `side_actions` (on or off; `lifter_angle`, default 8 deg) | MoldCraft finds where an insert would lock and builds the slide or lifter itself; there is no direction field, so our named direction has nothing to map to. |
 | process (injection, gravity casting, rotational, rubber) and material | separate entries: `injection-mold`, `casting-mold`, `silicone-box`; `density` and `cavity_pressure` for the shot and clamp estimates | No rotational or rubber entry — as in our Make mold, which refuses both. |
