@@ -129,3 +129,8 @@ its [README](../tools/mold-examples/pipe-spool/README.md) for the sources and wh
 (sprue, runner, gates, risers, vents). The material table has no cast iron yet, so the spool is a
 worked example of the build rather than a checked part; `flanged-pipe` is the sand casting part of
 the table.
+
+`crates/mold/tests/pipe_spool_970.rs` checks the three generated scripts in every CI: they match
+what `make_pipe_spool.py` writes byte for byte, and they stay within the known SolidCraft commands.
+With SolidCraft headless (`MOLD_SOLIDCRAFT_TESTS=1`, the lane of the eight parts) the same test
+builds all three and checks the casting against the published 983.6 cm3.
