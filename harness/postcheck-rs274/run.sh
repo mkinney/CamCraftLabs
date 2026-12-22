@@ -63,11 +63,19 @@ except OSError as error:
 if ! out=$(python3 -I -c 'import os, sys
 try:
     os.mkdir(sys.argv[1])
-except OSError:
-    sys.exit(1)
+except FileExistsError:
+    print("postcheck: output must be a new directory; choose a fresh output path",
+          file=sys.stderr)
+    sys.exit(2)
+except OSError as error:
+    from pathlib import Path
+    parent = Path(sys.argv[1]).parent
+    print(f"postcheck: cannot create output in parent {parent}: {error.strerror}; "
+          "choose a writable directory and retry "
+          "(docs/tools/postcheck-output-parent.md)", file=sys.stderr)
+    sys.exit(2)
 sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$3"); then
-  echo "postcheck: output must be a new directory; choose a fresh output path" >&2
   exit 2
 fi
 out=${out%/}
