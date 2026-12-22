@@ -20,6 +20,8 @@ first.
 | 9 | `wire guide` | no row | trådstyrning | wire EDM: the upper or lower guide that holds the wire. clearer than styrning alone; source: none | **trådstyrning** on the brother page (the draft had *styrning*) |
 | 10 | `offcut` | no row | kapbit | the piece cut off from the stock. source: none | **kapbit** (the final pass keeps the draft's word) |
 | 11 | `reentrant` | no row | inåtgående | geometry: a corner, notch or contour that turns into the solid or the opening. as in inåtgående hörn; source: none | **inåtgående** (inåtgående hack, inåtgående konturer) |
+| 12 | `holder` | *stålhållare* (enforced) | keep it for turning tools; add verktygshållare | the holder of a drill, a mill or any tool in a preview; source: none | **verktygshållare** (8 segments, declared another sense) |
+| 13 | `gouge` | no row | a native reader decides | the tool cuts into the part where it should not; *kollision* is another fault; source: none | described: **inskärning i detaljen** (1 segment) |
 
 Also for the tool, not the glossary: the check cannot match inflected Swedish compounds (for example *dynöppningar*
 to a hypothetical *die* row); if a row is added for one of these words, the check should learn the compound forms.

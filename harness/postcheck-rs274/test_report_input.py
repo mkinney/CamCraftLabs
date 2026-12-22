@@ -25,7 +25,7 @@ class ReportInputTests(unittest.TestCase):
         self.listing.write_text("first.nc\nlast.nc\n")
         for name in ("first.nc", "last.nc"):
             (self.root / name).write_text("G0 X0\nG1 X1\n")
-            (self.canon / (name + ".canon")).write_text("")
+            (self.canon / (name + ".canon")).write_text("executing\n")
             (self.pc / (name + ".json")).write_text('{"findings": []}')
         self.input = self.pc / "last.nc.json"
         self.output = self.pc / "compare.json"
@@ -102,7 +102,7 @@ class ReportInputTests(unittest.TestCase):
         for missing_canon, missing_report in ((True, False), (False, True), (True, True)):
             with self.subTest(canon=missing_canon, report=missing_report):
                 canon_path = self.canon / "last.nc.canon"
-                canon_path.write_text("")
+                canon_path.write_text("executing\n")
                 self.input.write_text(json.dumps({"findings": [FINDING]}))
                 if missing_canon:
                     canon_path.unlink()
@@ -162,7 +162,7 @@ class ReportInputTests(unittest.TestCase):
         self.assertEqual(results[1]["both"][0]["line"], 1)
         self.assertEqual(results[1]["checked"], report["checked"])
         # A real difference still completes successfully and preserves Unicode text.
-        (self.canon / "last.nc.canon").write_text("")
+        (self.canon / "last.nc.canon").write_text("executing\n")
         run = self.run_cli()
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("synthetic fault: α 😀", run.stdout)

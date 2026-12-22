@@ -21,8 +21,9 @@ TYPE_KINDS = {"mill (VMC)": ["mill"], "router": ["mill"], "mill-turn": ["lathe",
               "lathe": ["lathe"], "wire EDM": ["wire EDM"], "sinker EDM": ["sinker EDM"],
               "plasma": ["plasma"], "laser": ["laser"]}
 # A post that names its kind: the words of its name, first match wins.
+# "mill" is last, so a more specific word wins.
 NAME_KINDS = [("wire edm", "wire EDM"), ("sinker edm", "sinker EDM"), ("lathe", "lathe"),
-              ("plasma", "plasma"), ("laser", "laser")]
+              ("plasma", "plasma"), ("laser", "laser"), ("mill", "mill")]
 
 
 def repo_url():

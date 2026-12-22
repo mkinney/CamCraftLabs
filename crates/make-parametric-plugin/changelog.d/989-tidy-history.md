@@ -1,1 +1,0 @@
-- Tidy history: a preview, then Apply tidy, gives the steps with a default name a name from their body ("Table, cut 3"), puts each run of steps of one body in a folder, and explains the warnings, in one undo step; every body keeps its shape (CamCraftLabs#989).

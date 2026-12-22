@@ -80,12 +80,35 @@ class OfferedTests(unittest.TestCase):
         self.assertEqual(kinds["Grbl 1.1 Laser"], ["laser"])
         self.assertIn("mill", kinds["Tormach PathPilot"])
 
+    def test_no_post_of_a_known_other_kind_is_offered_under_show_all(self):
+        # Over every machine and post of the data (CamCraftLabs#995). A machine's own post and a
+        # post of no known kind fit any machine.
+        rd = data()
+        own = dict(rd["machines"])
+        for label, machine_kinds in rd["kinds"].items():
+            if not machine_kinds:
+                continue  # a machine of no known kind is offered every post
+            for name in rf.offered(rd, label, True)[0]:
+                kinds = rd["postkinds"].get(name)
+                if kinds and name != own.get(label):
+                    self.assertTrue(set(kinds) & set(machine_kinds),
+                                    f"{name} of kind {kinds} is offered to {label} of kind {machine_kinds}")
+
+    def test_a_mill_post_that_no_machine_names_takes_its_kind_from_its_name(self):
+        rd = data()
+        post = "Centroid CNC12 Mill"
+        self.assertNotIn(post, [p for _, p in rd["machines"]])
+        self.assertEqual(rd["postkinds"][post], ["mill"])
+        for label, kinds in rd["kinds"].items():
+            if kinds:
+                self.assertEqual(post in rf.offered(rd, label, True)[0], "mill" in kinds, label)
+
     def test_the_page_lists_machines_first_and_the_dates_of_the_lists(self):
         html = rf.report_section(data())
         self.assertLess(html.index('id="rp-machine"'), html.index('id="rp-post"'))
         self.assertIn('<option value="">Choose your machine</option>', html)
         self.assertIn('id="rp-all"', html)
-        self.assertIn("of 2026-12-06", html)
+        self.assertIn("of " + data()["lists"]["posts_date"], html)
 
 
 PAGE = """
@@ -179,6 +202,8 @@ class RefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             repo, out = Path(t) / "cc", Path(t) / "data"
             shutil.copytree(DATA, out)
+            p = out / "support.toml"
+            p.write_text(p.read_text().replace("older_post = true\n", ""))
             for rel, text in {
                 "crates/app/src/posting_files.rs": 'pub const BUILTINS: &[(&str, AssetFile)] = &[\n    ("Tormach PathPilot", AssetFile("tormach.cps")),\n];\n',
                 "assets/posts/tormach.cps": "// a post\n",

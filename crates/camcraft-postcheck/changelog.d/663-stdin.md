@@ -1,0 +1,1 @@
+- The command-line checker reads a piped UTF-8 program with `-`, supports `--` before option-like filenames, and refuses duplicate stream selectors and unknown options before the terminator (CamCraftLabs#663).

@@ -6,7 +6,7 @@
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Fiecare amplasare are o origine de lucru (WCS). Acesta este punctul pe care programul îl numește X0 Y0 Z0 și punctul pe care îl setați prin atingere pe mașină. Dacă punctul zero al mașinii și originea din CamCraft nu sunt același punct, programul așchiază într-un loc greșit, de exemplu în gol, deasupra piesei. Verificați-o înainte de prima așchiere.
+Fiecare amplasare are o origine de lucru (WCS). Acesta este punctul pe care programul îl numește X0 Y0 Z0 și punctul pe care îl setați prin atingere pe mașină. Dacă punctul zero setat pe mașină și originea din CamCraft nu sunt același punct, programul așchiază într-un loc greșit, de exemplu în gol, deasupra piesei. Verificați-o înainte de prima așchiere.
 
 ## Unde indică CamCraft că se află originea
 

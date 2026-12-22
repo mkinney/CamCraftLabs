@@ -13,7 +13,7 @@
 {"hash": "dd30fdb705e0fe7b", "source": "Choose the interface. Only `egui` exists.", "text": "Choisit l'interface. Seul `egui` existe.", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "e084807fbefafb81", "source": "`dx12`, `metal`, `vulkan` or `gl`", "text": "`dx12`, `metal`, `vulkan` ou `gl`", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "53e0ff348c9be93a", "source": "automatic", "text": "automatique", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
-{"hash": "671eea44f2f50dfa", "source": "Try this graphics system first.", "text": "Essayez d'abord ce système graphique.", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
+{"hash": "671eea44f2f50dfa", "source": "Try this graphics system first.", "text": "Essaie d'abord ce système graphique.", "model": "claude-sonnet-5-5, claude-opus-5-6 review fix", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "1c97de78dd254cb0", "source": "part of an adapter name", "text": "partie d'un nom d'adaptateur", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": ["part"]}
 {"hash": "5698cee557f8e51c", "source": "Use the graphics card whose name holds this text.", "text": "Utilise la carte graphique dont le nom contient ce texte.", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}
 {"hash": "9dd4a05fb4b0f62f", "source": "port number", "text": "numéro de port", "model": "claude-sonnet-5-5", "date": "2026-12-19", "reviewed": "no", "other_sense": []}

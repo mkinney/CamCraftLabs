@@ -54,8 +54,10 @@ class ProductAgentTerms(unittest.TestCase):
             agent = {'origin': 'agent', 'confidence': 'agent'}
             self.assertEqual(sorted([agent, sourced], key=tb.order), [sourced, agent])
         rows = tb.language_rows(tb.GLOSSARY, 'de')
-        gate = [r for r in tb.best_rows(rows) if r['term'] == 'gate']
-        self.assertEqual([(r['native_term'], r['origin']) for r in gate], [('Anschnitt', 'agent')])
+        gate = [r for r in rows if r['term'] == 'gate']
+        self.assertTrue(gate)
+        self.assertEqual((gate[-1]['native_term'], gate[-1]['origin']), ('Anschnitt', 'agent'))
+        self.assertTrue(all(r['origin'] != 'agent' for r in gate[:-1]))
 
     def test_no_agent_term_reaches_a_camcraft_proposal(self):
         own = {t['term'] for t in self.terms}
