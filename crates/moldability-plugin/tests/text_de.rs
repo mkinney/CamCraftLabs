@@ -4,7 +4,7 @@
 use moldability_plugin::text::{CATALOGS, language, t};
 
 #[test]
-fn german_covers_the_buttons_choices_and_headings() {
+fn german_covers_the_controls_and_result_panel() {
     let german = CATALOGS
         .others
         .iter()
@@ -15,9 +15,20 @@ fn german_covers_the_buttons_choices_and_headings() {
         .english
         .iter()
         .filter(|(id, _)| {
-            ["button.", "choice.", "panel.", "section."]
-                .iter()
-                .any(|p| id.starts_with(p))
+            [
+                "button.",
+                "choice.",
+                "finding.",
+                "hint.",
+                "panel.",
+                "progress.",
+                "section.",
+                "severity.",
+                "status.",
+                "summary.",
+            ]
+            .iter()
+            .any(|p| id.starts_with(p))
         })
         .map(|(id, _)| *id)
         .collect();
@@ -34,8 +45,8 @@ fn regional_tags_use_german_and_missing_text_uses_english() {
     for tag in ["de", "DE", "de-CH", "de_AT"] {
         assert_eq!(CATALOGS.text(tag, "button.check"), "Neu prüfen");
         assert_eq!(
-            CATALOGS.text(tag, "status.not_checked"),
-            CATALOGS.text("en", "status.not_checked")
+            CATALOGS.text(tag, "error.no_body"),
+            CATALOGS.text("en", "error.no_body")
         );
     }
     assert_eq!(CATALOGS.text("xx", "button.check"), "Check again");
