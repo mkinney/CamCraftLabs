@@ -12,8 +12,8 @@ report). An rs274 error is a message line followed by the text of the block it n
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
-malformed checker findings or non-UTF-8 evidence exit 2 without replacing compare.json;
-missing evidence exits 2.
+malformed checker findings, blank rs274 output or non-UTF-8 evidence exit 2 without
+replacing compare.json; missing evidence exits 2.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
 """
@@ -147,7 +147,10 @@ def compare(root, rel, canon_dir, pc_dir):
     report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
     if not canon_path.exists() or report is None:
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
-    errs = rs274_errors(read_evidence(canon_path, "rs274 output"))
+    canon = read_evidence(canon_path, "rs274 output")
+    if not canon.strip():
+        raise ValueError(f"invalid rs274 output {canon_path}: empty evidence; rerun the interpreter")
+    errs = rs274_errors(canon)
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
     index = source_index(program)
