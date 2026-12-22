@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#989 test design 'tidy': two bodies, Table (a 60 x 40 x 5 plate) and Leg (a 10 x 10 x 30 block), whose steps jump between them, every step with SolidCraft's default name: Box1, Fillet1 (Table), Box2, Chamfer1 (Leg), Fillet2, Fillet3 (Table). Tidy history names them from their body and makes three folders: Table, Leg, Table (2).",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 5, "corner": [0, 0, 0], "body_name": "Table" } },
+    { "command": "solid.fillet", "params": { "body": "Table", "edges": [[30, 0, 5]], "radius": 1 } },
+    { "command": "solid.box", "params": { "length": 10, "width": 10, "height": 30, "corner": [100, 0, 0], "body_name": "Leg" } },
+    { "command": "solid.chamfer", "params": { "body": "Leg", "edges": [[105, 0, 30]], "distance": 1 } },
+    { "command": "solid.fillet", "params": { "body": "Table", "edges": [[0, 20, 5]], "radius": 1 } },
+    { "command": "solid.fillet", "params": { "body": "Table", "edges": [[60, 20, 5]], "radius": 1 } }
+  ]
+}

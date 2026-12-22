@@ -163,6 +163,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 gate_at: None,
                 cosmetic_faces: Vec::new(),
                 gate: Default::default(),
+                open_mold: false,
             };
             let made = make(&file, &brep, &ms)?;
             Ok(page::html(&brep, &made.check, Some(&made)))

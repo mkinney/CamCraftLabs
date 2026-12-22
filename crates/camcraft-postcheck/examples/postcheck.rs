@@ -7,6 +7,7 @@
 //! Exit code: 0 no errors, 1 at least one program has an error, 2 usage or input error.
 
 use std::collections::BTreeMap;
+use std::io::{self, Read};
 use std::process::ExitCode;
 
 use camcraft_postcheck::{Binding, Limits, Report, check};
@@ -19,7 +20,7 @@ struct Args {
     files: Vec<String>,
 }
 
-fn parse() -> Result<Args, String> {
+fn parse(mut it: impl Iterator<Item = String>) -> Result<Args, String> {
     let mut a = Args {
         control: String::new(),
         limits: None,
@@ -27,7 +28,6 @@ fn parse() -> Result<Args, String> {
         max: 5,
         files: Vec::new(),
     };
-    let mut it = std::env::args().skip(1);
     while let Some(x) = it.next() {
         match x.as_str() {
             "--control" => a.control = it.next().ok_or("--control needs a value")?,
@@ -39,13 +39,36 @@ fn parse() -> Result<Args, String> {
                     .and_then(|v| v.parse().ok())
                     .ok_or("--max needs a number")?;
             }
-            f => a.files.push(f.to_string()),
+            "--" => {
+                a.files.extend(it);
+                break;
+            }
+            "-" => a.files.push(x),
+            f if f.starts_with('-') => {
+                return Err(format!(
+                    "unknown option: {f}; use -- before filenames starting with -"
+                ));
+            }
+            _ => a.files.push(x),
         }
     }
+    if a.files.iter().filter(|f| f.as_str() == "-").count() > 1 {
+        return Err("standard input (-) may be selected only once".into());
+    }
     if a.control.is_empty() || a.files.is_empty() {
-        return Err("usage: postcheck --control <control> [--limits f.json] [--json] [--max N] <program>...".into());
+        return Err("usage: postcheck --control <control> [--limits f.json] [--json] [--max N] [--] <program|->...".into());
     }
     Ok(a)
+}
+
+/// Reads the selected program; a lone dash is the entire UTF-8 standard input stream.
+fn read_program(path: &str, stdin: &mut impl Read) -> io::Result<String> {
+    if path != "-" {
+        return std::fs::read_to_string(path);
+    }
+    let mut text = String::new();
+    stdin.read_to_string(&mut text)?;
+    Ok(text)
 }
 
 fn print(path: &str, r: &Report, max: usize) {
@@ -101,7 +124,7 @@ fn print(path: &str, r: &Report, max: usize) {
 }
 
 fn main() -> ExitCode {
-    let args = match parse() {
+    let args = match parse(std::env::args().skip(1)) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("{e}");
@@ -130,11 +153,14 @@ fn main() -> ExitCode {
         }
     };
     let mut failed = false;
+    let stdin = io::stdin();
+    let mut input = stdin.lock();
     for path in &args.files {
-        let text = match std::fs::read_to_string(path) {
+        let label = if path == "-" { "<stdin>" } else { path };
+        let text = match read_program(path, &mut input) {
             Ok(t) => t,
             Err(e) => {
-                eprintln!("{path}: {e}");
+                eprintln!("{label}: {e}");
                 return ExitCode::from(2);
             }
         };
@@ -152,12 +178,82 @@ fn main() -> ExitCode {
                 Err(e) => eprintln!("{path}: {e}"),
             }
         } else {
-            print(path, &report, args.max);
+            print(label, &report, args.max);
         }
     }
     if failed {
         ExitCode::from(1)
     } else {
         ExitCode::SUCCESS
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(words: &[&str]) -> Result<Args, String> {
+        parse(words.iter().map(|w| (*w).into()))
+    }
+
+    #[test]
+    fn stdin_can_be_mixed_with_named_programs() {
+        let a = args(&["--control", "linuxcnc", "first.nc", "-", "last.nc"]).expect("mixed inputs");
+        assert_eq!(a.files, ["first.nc", "-", "last.nc"]);
+        assert!(!a.json);
+    }
+
+    #[test]
+    fn stdin_is_selected_at_most_once_even_after_option_terminator() {
+        for words in [
+            vec!["--control", "linuxcnc", "-", "-"],
+            vec!["--control", "linuxcnc", "-", "--", "-"],
+        ] {
+            assert!(args(&words).err().is_some_and(|e| e.contains("only once")));
+        }
+    }
+
+    #[test]
+    fn option_terminator_preserves_literal_filenames() {
+        let a = args(&[
+            "--control",
+            "linuxcnc",
+            "--json",
+            "--",
+            "--limits",
+            "--json",
+        ])
+        .expect("literal filenames");
+        assert_eq!(a.files, ["--limits", "--json"]);
+        assert!(a.json);
+        for option in ["--limtis", "--jsoon", "-x"] {
+            assert!(
+                args(&["--control", "linuxcnc", option])
+                    .err()
+                    .is_some_and(|e| e.contains("unknown option"))
+            );
+        }
+    }
+
+    #[test]
+    fn stdin_keeps_unicode_and_line_endings_and_reports_read_errors() {
+        let source = "(ébauche)\r\nG21\nG0 X1";
+        let mut input = source.as_bytes();
+        assert_eq!(read_program("-", &mut input).expect("UTF-8"), source);
+        let mut invalid = &[0xff][..];
+        assert_eq!(
+            read_program("-", &mut invalid)
+                .expect_err("invalid UTF-8")
+                .kind(),
+            io::ErrorKind::InvalidData
+        );
+        let mut closed = io::Error::other("stream failed");
+        struct Broken<'a>(&'a mut io::Error);
+        impl Read for Broken<'_> {
+            fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+                Err(io::Error::new(self.0.kind(), self.0.to_string()))
+            }
+        }
+        assert!(read_program("-", &mut Broken(&mut closed)).is_err());
     }
 }

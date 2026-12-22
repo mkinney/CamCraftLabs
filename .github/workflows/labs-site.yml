@@ -433,13 +433,13 @@ jobs:
           BASE: ${{ steps.project.outputs.base }}
         run: |
           for _ in $(seq 60); do
-            if curl -fsS -H 'Cache-Control: no-cache' "$BASE" | grep -q "$GITHUB_SHA"; then
-              echo "$BASE serves $GITHUB_SHA"
+            if curl -fsS -H 'Cache-Control: no-cache' "${BASE}status/" | grep -q "$GITHUB_SHA"; then
+              echo "${BASE}status/ serves $GITHUB_SHA"
               exit 0
             fi
             sleep 5
           done
-          echo "$BASE does not serve $GITHUB_SHA after 5 minutes" >&2
+          echo "${BASE}status/ does not serve $GITHUB_SHA after 5 minutes" >&2
           exit 1
       # The index can be new while another path still comes from the build before it, for some seconds
       # after a deploy. --settle asks again, at most 5 minutes, until one whole pass is this build.
