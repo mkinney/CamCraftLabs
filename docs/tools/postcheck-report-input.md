@@ -33,6 +33,10 @@ line numbers are also refused. Additional report and finding fields remain
 accepted; this validates the fields used for comparison, not the complete
 Rust report schema. Coverage and citation contents are not validated here.
 
+Present checker reports are validated even when interpreter output is missing.
+A missing checker report, or a valid report with missing interpreter output,
+retains the existing missing-input result and status 0.
+
 An invalid checker report returns status 2 and names its path and, for finding
 errors, its 1-based array position and invalid field. No program comparison
 summary is printed and `compare.json` is neither created nor replaced. An

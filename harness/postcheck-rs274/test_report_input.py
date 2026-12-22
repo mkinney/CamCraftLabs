@@ -75,24 +75,45 @@ class ReportInputTests(unittest.TestCase):
         report = {"findings": [dict(FINDING, severity="warning", line=True)]}
         cases.append((json.dumps(report).encode(), "finding 1: line"))
         old = b'{"results": [{"program": "previous.nc"}]}\n'
-        for data, diagnostic in cases:
-            for existing in (False, True):
-                with self.subTest(data=data, existing=existing):
-                    self.output.unlink(missing_ok=True)
-                    if existing:
-                        self.output.write_bytes(old)
-                    self.input.write_bytes(data)
-                    run = self.run_cli()
-                    self.assertEqual(run.returncode, 2, run.stderr)
-                    self.assertIn("last.nc.json", run.stderr)
-                    self.assertIn(diagnostic, run.stderr)
-                    self.assertNotIn("Traceback", run.stderr)
-                    self.assertEqual(run.stdout, "")
-                    self.assertEqual(self.input.read_bytes(), data)
-                    if existing:
-                        self.assertEqual(self.output.read_bytes(), old)
-                    else:
-                        self.assertFalse(self.output.exists())
+        canon_path = self.canon / "last.nc.canon"
+        for missing_canon in (False, True):
+            if missing_canon:
+                canon_path.unlink()
+            for data, diagnostic in cases:
+                for existing in (False, True):
+                    with self.subTest(data=data, existing=existing, missing_canon=missing_canon):
+                        self.output.unlink(missing_ok=True)
+                        if existing:
+                            self.output.write_bytes(old)
+                        self.input.write_bytes(data)
+                        run = self.run_cli()
+                        self.assertEqual(run.returncode, 2, run.stderr)
+                        self.assertIn("last.nc.json", run.stderr)
+                        self.assertIn(diagnostic, run.stderr)
+                        self.assertNotIn("Traceback", run.stderr)
+                        self.assertEqual(run.stdout, "")
+                        self.assertEqual(self.input.read_bytes(), data)
+                        if existing:
+                            self.assertEqual(self.output.read_bytes(), old)
+                        else:
+                            self.assertFalse(self.output.exists())
+
+    def test_missing_inputs_keep_existing_missing_result(self):
+        for missing_canon, missing_report in ((True, False), (False, True), (True, True)):
+            with self.subTest(canon=missing_canon, report=missing_report):
+                canon_path = self.canon / "last.nc.canon"
+                canon_path.write_text("")
+                self.input.write_text(json.dumps({"findings": [FINDING]}))
+                if missing_canon:
+                    canon_path.unlink()
+                if missing_report:
+                    self.input.unlink()
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn("last.nc: missing", run.stdout)
+                result = json.loads(self.output.read_text())["results"][1]
+                expected = [str(path) for path in (canon_path, self.input) if not path.exists()]
+                self.assertEqual(result, {"program": "last.nc", "missing": expected})
 
     def test_source_line_numbers_follow_rust_lf_and_crlf_boundaries(self):
         for separator in ("\f", "\v", "\r", "\x85", "\u2028", "\u2029"):

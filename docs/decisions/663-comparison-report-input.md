@@ -28,7 +28,10 @@ Malformed JSON, invalid UTF-8 and invalid finding fields produce a named input
 error and status 2. All selected comparisons are calculated before summaries
 or `compare.json` are written, so a malformed later report does not publish
 partial comparisons or replace the previous output. Existing missing-report
-handling and valid comparison differences retain their current behavior.
+handling and valid comparison differences retain their current behavior. A
+present checker report is validated before returning missing-input results,
+even if its interpreter output is absent; otherwise missing interpreter output
+would bypass the refusal guarantee.
 
 **Why.** The previous comparison selected only rows whose severity equaled
 `error`. A malformed saved finding with severity `Error` or `fatal` was

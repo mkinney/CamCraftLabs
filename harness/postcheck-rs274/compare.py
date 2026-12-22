@@ -125,11 +125,11 @@ def compare(root, rel, canon_dir, pc_dir):
         program = source.read()
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
-    if not canon_path.exists() or not pc_path.exists():
+    report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
+    if not canon_path.exists() or report is None:
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
     with canon_path.open(encoding="utf-8", errors="replace", newline="") as canon:
         errs = rs274_errors(canon.read())
-    report = read_report(pc_path, len(source_lines(program)))
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
     both, rs_only, unlocated, matched = [], [], [], set()
