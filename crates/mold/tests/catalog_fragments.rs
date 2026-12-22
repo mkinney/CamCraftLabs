@@ -69,3 +69,38 @@ fn ordering_keeps_duplicates_for_catalog_validation() {
     };
     assert_eq!(catalog.problems().len(), 1);
 }
+
+// Const evaluation must stay below rustc's default lint budget for misplaced fragments.
+static REVERSED: [(&str, &str); 2048] = {
+    let mut entries = [("", ""); 2048];
+    let mut i = 0;
+    while i < entries.len() {
+        entries[i] = if i < 1024 {
+            ("z.last", "last")
+        } else {
+            ("a.first", "first")
+        };
+        i += 1;
+    }
+    order::sorted(entries)
+};
+
+#[test]
+fn large_misplaced_fragments_sort_in_const_evaluation() {
+    assert!(
+        REVERSED[..1024]
+            .iter()
+            .all(|entry| *entry == ("a.first", "first"))
+    );
+    assert!(
+        REVERSED[1024..]
+            .iter()
+            .all(|entry| *entry == ("z.last", "last"))
+    );
+    assert_eq!(order::sorted([]), []);
+    assert_eq!(order::sorted([("one", "value")]), [("one", "value")]);
+    assert_eq!(
+        order::sorted([("c", "3"), ("b", "2"), ("a", "1")]),
+        [("a", "1"), ("b", "2"), ("c", "3")]
+    );
+}

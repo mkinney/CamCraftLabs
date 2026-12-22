@@ -17,7 +17,8 @@ does not approve translations or change the host language API.
 
 Each Rust file in `src/catalog/en/` exports `ENTRIES`. The build collects the
 files automatically; the combined catalog is sorted at compile time before its
-binary-search lookup. The catalog tests reject duplicate keys, missing texts,
+binary-search lookup. A stable bottom-up merge sort keeps compile-time work
+bounded by O(N log N) comparisons even when filenames and keys sort differently. The catalog tests reject duplicate keys, missing texts,
 unfilled placeholders and unused entries. A new fragment needs no registry line.
 Catalog files contain our wording, not copied source passages.
 

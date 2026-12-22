@@ -26,3 +26,8 @@ acceptance rules and geometry are unchanged. Fold-in carries the collector,
 ordering helper, fragment and regressions into CamCraft's mold checker; the
 maintainer decides its destination. Native review and host locale integration
 remain separate work under CamCraftLabs#711.
+
+The collected catalog uses a stable bottom-up merge sort in const evaluation,
+with O(N log N) comparisons and an N-entry scratch array. Fragment filenames
+need not follow key order. A 2,048-entry misplaced-key const regression keeps
+compilation under the default long-running-const-evaluation lint budget.
