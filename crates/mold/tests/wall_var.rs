@@ -363,3 +363,25 @@ fn a_solid_blocks_height_is_not_another_main_wall() {
         assert_eq!(variation(&b, &Settings { pull, ..with("pp") }), None);
     }
 }
+
+#[test]
+fn tapered_main_walls_keep_variation_at_finer_spacing() {
+    for (length, low, high, spacing) in [
+        (22.0, 8.0, 12.0, 1.0),
+        (20.0, 8.0, 12.0, 1.0),
+        (30.0, 10.0, 15.0, 1.0),
+        (30.0, 12.0, 17.0, 1.0),
+        (12.0, 4.0, 6.0, 0.5),
+        (20.0, 6.0, 9.0, 0.5),
+    ] {
+        let b = plate(&[[-length / 2.0, low], [length / 2.0, high]]);
+        let s = Settings {
+            spacing,
+            ..with("pp")
+        };
+        assert!(
+            variation(&b, &s).is_some(),
+            "{length} {low} {high} {spacing}"
+        );
+    }
+}
