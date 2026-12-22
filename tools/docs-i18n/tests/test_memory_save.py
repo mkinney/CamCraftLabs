@@ -1,6 +1,7 @@
 # Provenance: translation-memory save failure regressions; synthetic fixtures (CamCraftLabs#768).
 import os
 import pathlib
+import stat
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,34 @@ class MemorySave(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), original)
                 self.assertEqual(list(path.parent.iterdir()), [path])
                 self.assertEqual(Memory(folder, 'de').get('Feed.')['text'], 'Vorschub.')
+
+    def test_readonly_temporary_is_removed_without_masking_replace_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            memory, path = self.seed(folder)
+            original = path.read_bytes()
+            path.chmod(stat.S_IREAD)
+            mode = path.stat().st_mode
+            memory.records[key('Feed.')]['text'] = 'Neu.'
+            real_unlink = os.unlink
+            failure = PermissionError('destination is read-only')
+
+            def windows_unlink(source, *args, **kwargs):
+                if not os.stat(source).st_mode & stat.S_IWUSR:
+                    raise PermissionError('temporary is read-only')
+                return real_unlink(source, *args, **kwargs)
+
+            try:
+                with patch('memory.os.replace', side_effect=failure), \
+                        patch('memory.os.unlink', side_effect=windows_unlink):
+                    with self.assertRaises(PermissionError) as caught:
+                        memory.save([])
+                self.assertIs(caught.exception, failure)
+                self.assertEqual(path.read_bytes(), original)
+                self.assertEqual(path.stat().st_mode, mode)
+                self.assertEqual(list(path.parent.iterdir()), [path])
+            finally:
+                for entry in path.parent.iterdir():
+                    entry.chmod(stat.S_IREAD | stat.S_IWRITE)
 
     def test_success_replaces_complete_file_preserves_mode_and_skips_unchanged(self):
         with tempfile.TemporaryDirectory() as folder:
