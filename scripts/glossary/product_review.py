@@ -22,11 +22,22 @@ def rows(glossary, language, high_risk=False, domains=None):
     if not terms:
         raise ValueError('no product terms in ' + source)
     required = set(COLUMNS[:7])
-    for term in terms:
+    seen = set()
+    for number, term in enumerate(terms, 1):  # before the domain check, which reads these cells
         missing = required - term.keys()
         if missing:
             raise ValueError('missing product terms columns in %s: %s' %
                              (source, ', '.join(sorted(missing))))
+        blank = [key for key in COLUMNS[:6] if not term[key].strip()]
+        if blank:
+            raise ValueError('%s: product row %d has blank context: %s' %
+                             (source, number, ', '.join(blank)))
+        if term['risk'] not in ('high', 'medium', 'low'):
+            raise ValueError('invalid product risk in %s for %r: %r (use high, medium or low)' %
+                             (source, term['term'], term['risk']))
+        if term['term'] in seen:
+            raise ValueError('duplicate product term in %s: %s' % (source, term['term']))
+        seen.add(term['term'])
     unknown = set(domains or []) - {term['domain'] for term in terms}
     if unknown:
         raise ValueError('unknown product domain: ' + ', '.join(sorted(unknown)))
@@ -39,6 +50,8 @@ def rows(glossary, language, high_risk=False, domains=None):
             continue
         candidate = best.get(term['term'], {})
         row = {key: term.get(key, '') for key in COLUMNS}
+        for field in ('verdict', 'reviewer_term', 'reviewer_source', 'reviewer_note'):
+            row[field] = ''
         row.update(language=language, candidate=candidate.get('native_term', ''),
                    source=candidate.get('source', ''), confidence=candidate.get('confidence', ''),
                    origin=candidate.get('origin', ''), candidate_note=candidate.get('note', ''))

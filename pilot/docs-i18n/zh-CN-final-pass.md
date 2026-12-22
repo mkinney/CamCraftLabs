@@ -12,12 +12,17 @@
    the work) read every segment against the English (numbers, lost or added facts, untranslated text), 2026-12-21,
    page by page in batches.
 3. **Page review:** the same model read whole pages against the glossary (term consistency, fluency, keep-English
-   terms). Passes 2 and 3 flagged 62 segments.
+   terms). Passes 2 and 3 gave 62 flags on 58 segments.
 4. **Final pass (Claude Opus 5.5):** each flag agreed, disagreed or partly, with a reason (table below); the agreed
    and partly-agreed corrections went through the tool: the segment was opened again (its memory line deleted), the
    corrected text was an answer to `plan`/`apply` with the same token, link and number checks as a draft, and `model`
    of such a segment is `claude-sonnet-5-5, claude-opus-5-5 final pass`; `reviewed` stays `no`. 28 segments were
    corrected.
+5. **Correction after the PR review (Claude Opus 5.6, 2026-12-22):** the pass had made *plate* neutral in two segments
+   only. Five more said 钢板 (steel plate) where the page names no material: `e66ce275`, `d40cdfbd` and `a2b31a73`
+   (solidcraft-camcraft-mcp), `334b2957` and `ea2929e5` (brother-hs70a-first-test). They went through `plan`/`apply`
+   the same way, and their `model` ends with `claude-opus-5-6 review fix`. `334b2957` is one of the 28, so 32
+   segments differ from the draft.
 
 The review model is not a native speaker. Some of its batches collapsed into a placeholder answer; those batches were
 asked again with a stricter prompt (zh-CN start-options batch 2 was clean on re-ask). Flags that name a segment the model could not check were dropped
@@ -50,14 +55,14 @@ All of them are proposed, not applied, in [zh-CN-glossary-proposals.md](zh-CN-gl
 
 | Term | The word in the pages | Source |
 |---|---|---|
-| plate | 板 (neutral, for a plate whose material the text does not name); 钢板 stays where the text means steel | glossary row plate allows 板 (SolidCraft catalogue row); the source names no material (2 segments corrected) |
+| plate | 板 (neutral, for a plate whose material the text does not name); 钢板 stays on the agie-wire-edm page, which is about cold die steel | glossary row plate allows 板 (SolidCraft catalogue row); the source names no material (2 segments corrected by the pass, 5 after the PR review) |
 | contour | the operation name **2D Contour** stays English as the app shows it; the heading now matches the label | not in `assets/i18n/zh-CN.toml`; declared as another sense of contour (as the ro pass did) |
 | trim | 修刀 (a finishing, skim cut after the main cut) stays; the glossary word 修剪 is the CAD sense (cutting back to an intersection) | wire EDM fact of the ro and nl final passes |
 
 ## The 62 flags
 
 Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed ones are stored in the memory
-(28 segments corrected; the disagreed ones keep the draft text).
+(28 segments corrected; the disagreed ones keep the draft text, except that `d40cdfbd` got the neutral 板 after the PR review).
 
 | # | page | segment | kind | verdict | reason |
 |---:|---|---|---|---|---|
@@ -70,7 +75,7 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 | 7 | work-origin | `60da027b` | untranslated | disagree | "X / Y / Z origin" is not in assets/i18n/zh-CN.toml, so the app shows it in English and the label must stay English. Close (关闭) and Set origin (设置原点) are catalogue rows, so the mix faithfully follows the catalogue. |
 | 8 | work-origin | `993b7436` | untranslated | disagree | "Level" is not in assets/i18n/zh-CN.toml, so the app shows it in English and the label must stay English. "Origin not applied" is translated only because the catalogue has the row 原点未应用. |
 | 9 | agie-wire-edm | `18ff8b96` | term | disagree | **rough** is the bold value of the role field in the machine editor. It is not in the zh-CN catalogue, so the app shows it in English. The glossary word 粗加工 applies to running text only. |
-| 10 | agie-wire-edm | `35732026` | keep-english | partly | Dropped: this segment has no "角色为 **rough**", and its running-text rough is already 粗加工. Taken from the related flag 10: the bold cross-references name headings on this page, not app labels, so the two with a known translated heading now match it. The translated heading of "Group two die openings in one plate" is not shown here, so that reference stays English and should be aligned with its heading. |
+| 10 | agie-wire-edm | `35732026` | keep-english | partly | Dropped: this segment has no "角色为 **rough**", and its running-text rough is already 粗加工. Taken from the related flag 10: the bold cross-references name headings on this page, not app labels, so the two with a known translated heading now match it. The third reference, "Group two die openings in one plate", is translated too: the stored text, the page and the heading all read 在一块钢板上将两个凹模开口分组. |
 | 11 | agie-wire-edm | `a45a6149` | consistency | disagree | 工件脚本 is right here: the piece is the Agie Piece object, and the glossary gives 工件 for the part being machined. The inconsistency is fixed in the other segment (flag 4). |
 | 12 | agie-wire-edm | `ae977f00` | consistency | agree | The piece is the same Agie object that is called 工件 in "工件脚本", so 零件 is inconsistent. The English also says "the piece", not "the piece script", so 脚本 is dropped. |
 | 13 | agie-wire-edm | `dd3c71d2` | term | disagree | In wire EDM a trim is a finishing (skim) cut after the main cut, so 修刀 is right. The glossary row 修剪 means cutting curves or surfaces back to an intersection, which would be false here. |

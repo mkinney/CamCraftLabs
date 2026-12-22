@@ -1,0 +1,1 @@
+- CAST-JUNCTION finding descriptions, measurements and suggested fixes use the English language catalog. Existing wording and precision are preserved; missing languages fall back to English.

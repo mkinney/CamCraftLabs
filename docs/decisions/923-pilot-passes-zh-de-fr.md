@@ -24,7 +24,8 @@ answer to `plan`/`apply`, with the token, link and number checks of a draft. The
   was asked again with a stricter prompt; the two flags the agent added itself (de themes, fr themes, both marked
   in the flag files and in the final-pass documents) are in the verdict tables as such.
 - **The draft stands.** The #773 translations had 0 page errors and the final pass changed 66 of 1506 segments
-  (28 zh-CN, 21 de, 17 fr); no draft was redone.
+  (28 zh-CN, 21 de, 17 fr); no draft was redone. The PR review then found *plate* still translated as steel plate in
+  zh-CN; five segments were corrected the same way (four of them new), so 70 segments differ from the draft.
 
 **Why.** The issue asks that every pilot language can go to a native reader in the same shape: banners, notices,
 verdicts, explanations of the remaining violations and proposals for the glossary. Corrections through the tool

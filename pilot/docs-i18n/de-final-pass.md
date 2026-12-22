@@ -12,7 +12,7 @@
    the work) read every segment against the English (numbers, lost or added facts, untranslated text), 2026-12-21,
    page by page in batches.
 3. **Page review:** the same model read whole pages against the glossary (term consistency, fluency, keep-English
-   terms). Passes 2 and 3 flagged 63 segments.
+   terms). Passes 2 and 3 gave 63 flags on 58 segments.
 4. **Final pass (Claude Opus 5.5):** each flag agreed, disagreed or partly, with a reason (table below); the agreed
    and partly-agreed corrections went through the tool: the segment was opened again (its memory line deleted), the
    corrected text was an answer to `plan`/`apply` with the same token, link and number checks as a draft, and `model`

@@ -44,6 +44,12 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
+    /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
+    #[allow(dead_code)] // each test file compiles this module for itself
+    pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
+    }
     pub fn vertex(&mut self, p: P) -> (usize, P) {
         let q = self.pt(p);
         (self.add(format!("VERTEX_POINT('',#{q})")), p)

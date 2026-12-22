@@ -380,7 +380,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             Err(e) => return Err(e),
         };
-        Ok(reply.to_string())
+        Ok(crate::reply::for_entry(&entry, reply).to_string())
     }
 }
 

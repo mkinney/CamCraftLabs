@@ -219,6 +219,16 @@
      }
     ]
    }
+  },
+  "ja": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 744,
+    "ok": 636,
+    "other_sense": 108,
+    "violations": []
+   }
   }
  }
 }

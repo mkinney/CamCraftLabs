@@ -1,0 +1,1 @@
+- Preserve trailing newlines in comparison harness list-file paths so the selected program list cannot be replaced by a sibling with a shortened name.
