@@ -7,8 +7,11 @@
 use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
-/// At most about this many samples; a large part gets a wider spacing.
-pub const MAX_SAMPLES: f64 = 6000.0;
+/// At most about this many samples; a large part gets a wider spacing. 24000 (CamCraftLabs#967):
+/// at 6000 the fluted cup of CamCraftLabs#966 was sampled at 2.2 mm and the check reported wall
+/// steps that vanish at 1.1 mm; 24000 keeps a part of that size near 1.1 mm, where the reported
+/// steps are the part's own.
+pub const MAX_SAMPLES: f64 = 24000.0;
 /// A ray counts as a wall measure when the ball is at least this share of it (our own choice:
 /// along a rib or near an outside edge the ball is much smaller than the ray).
 pub const WALL_BALL_SHARE: f64 = 0.5;

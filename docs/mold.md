@@ -113,7 +113,7 @@ cargo run -p mold -- check data/mold/test-parts/floor_note.brep.json --material 
 
 ### How the thickness is measured
 
-The part is sampled on its surface (one sample per cell of the spacing; spacing at least 1 mm, coarser on big parts so that there are about 6000 samples). At each sample:
+The part is sampled on its surface (one sample per cell of the spacing; spacing at least 1 mm, coarser on big parts so that there are about 24000 samples). At each sample:
 
 - the **ray** thickness is the length of the ray into the part, along the inward normal, to the first face that faces back;
 - the **ball** thickness is the diameter of the largest ball that touches the sample and holds no other sample.

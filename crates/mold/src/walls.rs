@@ -2,7 +2,7 @@
 //! from the wall measures and sections of `sample::Field`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json and materials.json.
 
-use crate::catalog::{f2, faces_near, tr};
+use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::rules::Rules;
@@ -10,7 +10,7 @@ use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
 use findings::Severity;
 use machinability::brep::Brep;
-use machinability::geom::{dot, scale};
+use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
@@ -210,7 +210,25 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+/// Findings of this rule that repeat over a regular pattern about the pull axis are one row
+/// (CamCraftLabs#967): the worst value, the number of places and all the faces. Two findings are
+/// the same repeated feature when they stand at the same distance from the pull axis and within
+/// this many mm of each other along it: the sampled places of one step can be a few spacings
+/// apart along the pull, and the window keeps steps at other heights apart.
+const REPEAT_JOIN_MM: f64 = 7.5;
+/// A group of at least three findings is a regular pattern when its angles about the pull axis
+/// are equally spaced within this share of the mean gap (our own choice: the 16 places of the
+/// fluted cup of CamCraftLabs#966 are within 18 % of 22.5 degrees, which is the sampling noise
+/// on the places of one step).
+const REGULAR_SHARE: f64 = 0.25;
+
+pub fn uniform(
+    rules: &Rules,
+    brep: &Brep,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
     let top = thick_limit(rules, field, nominal)?;
     let walls: Vec<(usize, f64)> = (0..field.samples.len())
@@ -236,12 +254,18 @@ pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, S
     }
     let mid = |k: usize| {
         let (i, j, _, _) = pairs[k];
-        scale(
-            machinability::geom::add(field.samples[i].p, field.samples[j].p),
-            0.5,
-        )
+        scale(add(field.samples[i].p, field.samples[j].p), 0.5)
     };
-    let mut out = Vec::new();
+    // One cluster of step pairs: one place of the part, with the numbers of its steepest pair.
+    struct Place {
+        faces: Vec<usize>,
+        at: V,
+        thick: f64,
+        thin: f64,
+        change: f64,
+        d: f64,
+    }
+    let mut places = Vec::new();
     for group in cluster(pairs.len(), |a, b| dist(mid(a), mid(b)) <= STEP_JOIN_MM) {
         let faces: BTreeSet<usize> = group
             .iter()
@@ -252,7 +276,6 @@ pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, S
                 ]
             })
             .collect();
-        let faces: Vec<usize> = faces.into_iter().collect();
         let Some(&w) = group
             .iter()
             .max_by(|&&a, &&b| pairs[a].2.total_cmp(&pairs[b].2))
@@ -262,28 +285,117 @@ pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, S
         let (i, j, change, d) = pairs[w];
         let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
         let at = middle(&group.iter().map(|&k| mid(k)).collect::<Vec<_>>());
+        places.push(Place {
+            faces: faces.into_iter().collect(),
+            at,
+            thick: ti.max(tj),
+            thin: ti.min(tj),
+            change,
+            d,
+        });
+    }
+    // The places that repeat over a regular pattern about the pull axis are one row
+    // (CamCraftLabs#967): the worst value, the number of places and all the faces.
+    let (lo, hi) = brep.bbox();
+    let axis = scale(add(lo, hi), 0.5);
+    let e0 = if dot(pull, [1.0, 0.0, 0.0]).abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let e1 = unit(sub(e0, scale(pull, dot(e0, pull))));
+    let e2 = cross(pull, e1);
+    // A place in polar form about the pull axis: (distance from the axis, height along it,
+    // angle around it).
+    let polar = |p: V| {
+        let v = sub(p, axis);
+        let h = dot(v, pull);
+        let w = sub(v, scale(pull, h));
+        (len(w), h, f64::atan2(dot(w, e2), dot(w, e1)))
+    };
+    let mut out = Vec::new();
+    for group in cluster(places.len(), |x, y| {
+        let (rx, _, hx) = polar(places[x].at);
+        let (ry, _, hy) = polar(places[y].at);
+        (rx - ry).abs() <= REPEAT_JOIN_MM && (hx - hy).abs() <= REPEAT_JOIN_MM
+    }) {
+        let Some(&w) = group
+            .iter()
+            .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))
+        else {
+            continue;
+        };
+        let place = &places[w];
+        let faces: Vec<usize> = group
+            .iter()
+            .flat_map(|&x| places[x].faces.iter().copied())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let base = tr!(
+            "uniform.what",
+            thick = f2(place.thick),
+            thin = f2(place.thin),
+            d = f2(place.d)
+        );
+        let what = if group.len() < 2 {
+            base
+        } else {
+            let mut angles: Vec<f64> = group.iter().map(|&x| polar(places[x].at).2).collect();
+            angles.sort_by(f64::total_cmp);
+            let repeat = if group.len() >= 3 && regular(&angles) {
+                tr!(
+                    "uniform.repeat.every",
+                    n = group.len(),
+                    gap = f1(std::f64::consts::TAU.to_degrees() / group.len() as f64)
+                )
+            } else {
+                tr!("uniform.repeat", n = group.len())
+            };
+            format!("{base}. {repeat}")
+        };
         out.push(hit(
             rules,
             HitSpec {
                 rule: "MOLD-WALL-UNIFORM",
                 severity: None,
-                what: tr!(
-                    "uniform.what",
-                    thick = f2(ti.max(tj)),
-                    thin = f2(ti.min(tj)),
-                    d = f2(d)
-                ),
-                detail: faces_near(&faces, at),
+                what,
+                detail: faces_near(&faces, place.at),
                 measure: Some((
-                    tr!("uniform.measure", change = f2(change), d = f2(d)),
-                    tr!("uniform.limit", min = f2(taper * change), ratio = taper),
+                    tr!(
+                        "uniform.measure",
+                        change = f2(place.change),
+                        d = f2(place.d)
+                    ),
+                    tr!(
+                        "uniform.limit",
+                        min = f2(taper * place.change),
+                        ratio = taper
+                    ),
                 )),
                 extra: String::new(),
                 first_fix: None,
                 faces,
-                at,
+                at: place.at,
             },
         ));
     }
     Ok(out)
+}
+
+/// True when the angles of the places of one group, sorted, are equally spaced around the pull
+/// axis (CamCraftLabs#967): every gap is within REGULAR_SHARE of the mean gap.
+fn regular(angles: &[f64]) -> bool {
+    let mean = std::f64::consts::TAU / angles.len() as f64;
+    let mut gaps: Vec<f64> = Vec::new();
+    for k in 0..angles.len() {
+        let next = if k + 1 < angles.len() {
+            angles[k + 1]
+        } else {
+            angles[0] + std::f64::consts::TAU
+        };
+        gaps.push(next - angles[k]);
+    }
+    gaps.iter()
+        .all(|g| (g - mean).abs() <= REGULAR_SHARE * mean)
 }
