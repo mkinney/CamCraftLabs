@@ -1,0 +1,6 @@
+# Home page entry (CamCraftLabs#997).
+group = "formulas"
+order = 10
+name = "Formulas"
+line = "Published machining formulas as a calculator, each with its source and page. It suggests no cutting values."
+tool = "formulas-web"

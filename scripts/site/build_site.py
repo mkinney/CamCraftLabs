@@ -22,6 +22,7 @@ from urllib.parse import quote_plus
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
+import home  # noqa: E402
 import tool_registry  # noqa: E402
 import sitelib as sl  # noqa: E402
 import status as stt  # noqa: E402
@@ -146,13 +147,12 @@ def remains_html(e: dict, repo: str) -> str:
     return f'<p class="remains">Work remains: {what}</p>'
 
 
-def index_html(entries: list[dict], repo: str, commit: str) -> str:
-    """The index: the web tools only, in the three groups of the live hand-made index."""
+def status_html(entries: list[dict], repo: str, commit: str) -> str:
+    """status/: the computed status of each web tool and the issue and PR numbers behind it
+    (CamCraftLabs#997 moved them off the home page). The rules are unchanged (status.py)."""
     head = (
-        "<p>The CamCraft Labs tools that run in the browser.</p>\n"
-        '<p class="docs-link"><a href="docs/">Translated docs (unofficial preview)</a>: some pages of the CamCraft '
-        "user guide and the SolidCraft book in Chinese (zh-CN), German and French, machine translated and not "
-        "reviewed (CamCraftLabs#768).</p>"
+        "<p>The status of each CamCraft Labs web tool, computed from its issues and merged pull requests. "
+        'For what each tool does, see <a href="../">the home page</a>.</p>'
     )
     sections = []
     for key, title in GROUPS:
@@ -160,7 +160,7 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
         for e in (e for e in entries if e["group"] == key):
             label = LABELS.get(e["status"], e["status"])
             rows.append(
-                f'<tr><td><a href="{escape(e.get("url", e["id"] + "/"), quote=True)}">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
+                f'<tr id="{escape(e["id"])}"><td><a href="{escape(e.get("url", "../" + e["id"] + "/"), quote=True)}">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
                 f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains_html(e, repo)}{evidence(e, repo)}</td></tr>'
             )
         if rows:
@@ -178,7 +178,7 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
         f'<a href="https://github.com/{escape(repo)}">the repository</a>.</p></footer>'
     )
     body = head + "\n".join(sections) + "\n" + foot
-    return sl.page("CamCraft Labs: tools under evaluation", body, commit, depth=0)
+    return sl.page("Tool status and evidence", body, commit, depth=1)
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
@@ -226,7 +226,12 @@ def main(argv: list[str]) -> int:
     for page_id, folder in a.live:
         add_live_page(folder, a.out / page_id, commit)
     entries = compute_entries(readme, registry, data)
-    (a.out / "index.html").write_text(index_html(entries, data["repo"], commit), encoding="utf-8")
+    (a.out / "status").mkdir()
+    (a.out / "status" / "index.html").write_text(status_html(entries, data["repo"], commit), encoding="utf-8")
+    statuses = {e["id"]: e["status"] for e in entries}
+    page = home.render(home.entries(), registry, statuses, data.get("releases", {}), home.languages(a.root),
+                       data["repo"], commit, a.root)
+    (a.out / "index.html").write_text(page, encoding="utf-8")
     print(f"built {a.out}: {len(entries)} web tools")
     return 0
 

@@ -6,7 +6,8 @@ Provenance: our own design. Run by CI after the build, and by the unit tests.
 
 Checks: the index and the nclint-web page exist, every link of every page resolves inside the
 output (external links go to github.com only; a script never loads from outside), every page has the
-evaluation banner and the same build commit (not "unknown"), and no text file has a home path, an
+evaluation banner and the same build commit (not "unknown"; a short one of at least 7
+characters is a prefix of the full one), and no text file has a home path, an
 e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
 A bare dotted name in a page or other text file is a host name unless its last label is a known file
 extension or it is exactly the file name of a CamCraft post or machine (`data/support/posts.toml`,
@@ -206,7 +207,9 @@ def check(out: Path) -> list[str]:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
                 errs.append(f"{rel}: link does not resolve inside the output: {link}")
-    if len(commits) > 1:
+    # The home page names the commit short (CamCraftLabs#997): a prefix of the full one is the same commit.
+    full = max(commits, key=len, default="")
+    if any(len(c) < 7 or not full.startswith(c) for c in commits):
         errs.append(f"pages name different build commits: {sorted(commits)}")
 
     for f in sorted(out.rglob("*")):
