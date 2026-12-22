@@ -2,7 +2,7 @@
 //! ball inside the part that touches both skins.
 //! Provenance: our own geometry; the shares are our own choices.
 
-use super::{NEAR, PARALLEL, Part};
+use super::{PARALLEL, Part};
 use crate::sample::{ball_fits, dist};
 use machinability::geom::dot;
 
@@ -25,10 +25,10 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 }
 
 /// True when a ball that fills the thickness of the region touches the same skin beside it, not
-/// farther than its own radius. A thick edge behind a taper is such a wall: its end face keeps
-/// the ball out of the narrow edge, and the ball sits under the taper. The ball must fill the
-/// region's thickness and not only the wall where it is: a thin wall beside a solid length does
-/// not make the length a wall.
+/// farther than its own radius, at any sample spacing. A thick edge behind a taper is such a wall:
+/// its end face keeps the ball out of the narrow edge, and the ball sits under the taper. The ball
+/// must fill the region's thickness and not only the wall where it is: a thin wall beside a solid
+/// length does not make the length a wall.
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
@@ -41,7 +41,7 @@ fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
                 .iter()
                 .filter(|&&(i, t)| {
                     let o = &f.samples[i];
-                    dot(o.n, s.n) >= -PARALLEL && dist(o.p, s.p) <= (NEAR * f.spacing).max(t / 2.0)
+                    dot(o.n, s.n) >= -PARALLEL && dist(o.p, s.p) <= t / 2.0
                 })
                 .map(|r| r.1)
                 .fold(f64::MAX, f64::min);

@@ -154,3 +154,26 @@ fn a_part_about_as_wide_as_it_is_thick_varies_wherever_it_is() {
         }
     }
 }
+
+#[test]
+fn a_thick_bar_near_a_lip_does_not_make_its_height_a_wall() {
+    // A lip 2 mm wide and 3 mm high, 1 mm beside a bar 4 mm thick. With 1 mm samples the ball
+    // under the bar, 1.9 mm away, passed for one beside the lip (review of CamCraftLabs#1035 at
+    // b6a9fa32); its own radius is 1.5 mm.
+    let top = [
+        [-12.0, 2.0],
+        [0.0, 2.0],
+        [0.0, 4.0],
+        [4.0, 4.0],
+        [4.0, 2.0],
+        [5.0, 2.0],
+        [5.0, 3.0],
+        [7.0, 3.0],
+    ];
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            let found = findings(&top, m, spacing);
+            assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+        }
+    }
+}
