@@ -90,8 +90,12 @@ def commands_of(script):
             data = json.load(fh)
     except (OSError, ValueError) as e:
         raise CheckError(f"{script}: {e}") from e
+    if not isinstance(data, dict):
+        raise CheckError(f"{script}: expected a JSON object with a command list")
     for key in ("commands", "design"):
         if isinstance(data.get(key), list) and data[key]:
+            if not all(isinstance(command, dict) for command in data[key]):
+                raise CheckError(f'{script}: "{key}" must be a list of command objects')
             return data[key]
     raise CheckError(f"{script}: no \"commands\" or \"design\" list of commands")
 
