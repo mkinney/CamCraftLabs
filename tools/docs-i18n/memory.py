@@ -27,7 +27,7 @@ def unique_fields(pairs: list[tuple[str, object]]) -> dict:
     record = {}
     for name, value in pairs:
         if name in record:
-            raise ValueError('duplicate memory field: %s' % name)
+            raise ValueError('duplicate memory field: %r' % name)
         record[name] = value
     return record
 
