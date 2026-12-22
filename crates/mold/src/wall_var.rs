@@ -164,7 +164,6 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .filter_map(|i| {
             let t = field
                 .wall(i)
-                .or_else(|| solid::wall_measure(p, i))
                 .or_else(|| solid::pair_measure(field, i, &pairs))?;
             (t <= top).then_some((i, t))
         })

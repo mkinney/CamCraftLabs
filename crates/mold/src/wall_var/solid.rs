@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::{LIKE_MOST, PARALLEL, Part};
-use crate::sample::{Field, WALL_BALL_SHARE, ball_fits, ball_fits_slid, dist};
+use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, dot, len, scale, sub};
 use std::collections::BTreeMap;
 
@@ -11,8 +11,7 @@ use std::collections::BTreeMap;
 /// thickness: the two skins of a wall face each other across it (CamCraftLabs#1053).
 pub(super) type Pairs = BTreeMap<(usize, usize), Vec<f64>>;
 
-/// The wall measure of sample `i` when the ball of the field does not measure it and the mesh
-/// ball does not fit either: every ray of the face the ray meets meets the face of `i` back at
+/// The wall measure of sample `i` when the ball of the field does not measure it: every ray of the face the ray meets meets the face of `i` back at
 /// the same thickness, within LIKE_MOST, so the two skins face each other across a wall of that
 /// one thickness (CamCraftLabs#1053). The point ball shrinks near a convex corner where a taper
 /// meets an edge as the samples get finer, and a narrow thick edge behind a taper then stops
@@ -31,16 +30,6 @@ pub(super) fn pair_measure(field: &Field, i: usize, pairs: &Pairs) -> Option<f64
 /// In a main wall the inside ball reaches at least this share of the ray: it touches both skins.
 /// Where it nowhere does, the ray is a length through a solid part (our own choice).
 const FILLS: f64 = 0.9;
-
-/// The wall measure of sample `i` when the point ball of the field does not measure it: the mesh
-/// ball of half the ray fits at the sample (CamCraftLabs#1053). The point ball shrinks near a
-/// convex corner where a taper meets an edge as the samples get finer, so a narrow thick edge
-/// behind a taper stops measuring its own wall; the mesh does not shrink with the samples.
-pub(super) fn wall_measure(p: &Part, i: usize) -> Option<f64> {
-    let (field, s) = (p.field, &p.field.samples[i]);
-    let (t, _) = field.ray[i]?;
-    ball_fits(p.mesh, s.p, s.n, WALL_BALL_SHARE * t).then_some(t)
-}
 
 /// True when the region of (sample, thickness) is a wall: the inside ball fills it at one
 /// sample or more, or fills the part right beside it. One is enough: in a part about as wide as
@@ -61,7 +50,9 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 /// is such a wall: its end face keeps the ball out of the narrow edge, and the ball sits on the
 /// skin opposite the edge, under the taper, slid within the region's own radius. The ball must
 /// fill the region's thickness and not only the wall where it is: a thin wall beside a solid
-/// length does not make the length a wall.
+/// length does not make the length a wall. The part must also be about that thick at the ball: the
+/// end face of a plate holds a ball as wide as a low rim on it, but the part goes on behind the
+/// ball, so it touches no second skin and says nothing about the rim (reviews of CamCraftLabs#1063).
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
     (0..f.samples.len())
@@ -88,6 +79,7 @@ fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
             // centre below the skin of `j` is the ball's own radius, not reach
             // (CamCraftLabs#1053).
             t < f64::MAX
+                && f.ray[j].is_some_and(|(r, _)| r <= (1.0 + LIKE_MOST) * t)
                 && ball_fits_slid(p.mesh, s.p, s.n, FILLS * t, t / 2.0).is_some_and(|c| {
                     let along = |q: V| {
                         let v = sub(c, q);
