@@ -13,7 +13,7 @@
 3. Wijzig de waarden die u wilt. Verwijder de instellingen die u niet wilt wijzigen: een instelling die het bestand weglaat behoudt de waarde van `base`. Er is één uitzondering: de kleuren van de weergavekubus, de markering, de as en de hover (`cube_edge` tot `viewport_hover`) volgen `viewport`. Als `viewport` de 3D-weergave licht maakt op een donkere basis, of donker op een lichte basis, krijgt elk van deze kleuren die het bestand weglaat de waarde van het andere ingebouwde thema.
 4. Selecteer het thema in de themaschakelaar.
 
-De lader weigert een bestand op naam wanneer een kleur niet `#rrggbb` of `#rrggbbaa` is, wanneer een instellingsnaam niet bekend is, of wanneer de tekst niet leesbaar is tegen zijn ondergrond. Een geometriewaarde buiten zijn bereik wordt tot het bereik afgeklemd.
+De lader weigert het bestand en noemt de naam ervan wanneer een kleur niet `#rrggbb` of `#rrggbbaa` is, wanneer een instellingsnaam niet bekend is, of wanneer de tekst niet leesbaar is tegen zijn ondergrond. Een geometriewaarde buiten zijn bereik wordt tot het bereik afgeklemd.
 
 ## Kleuren (`colors`)
 

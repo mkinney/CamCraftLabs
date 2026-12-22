@@ -40,8 +40,8 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
 }
 
 /// The block has a word for exactly this code. [`Block::has_code`] rounds to tenths, so `M66.99`
-/// would count as M67; an I/O rule applies only to the code as written.
-fn has_exact_code(b: &Block, code: Code) -> bool {
+/// would count as M67; a rule on the words of a code applies only to the code as written.
+pub(crate) fn has_exact_code(b: &Block, code: Code) -> bool {
     let number = code.1 as f64 / 10.0;
     b.words
         .iter()

@@ -196,3 +196,6 @@ Decision per segment (a segment can have flags of both passes); "partly": some o
 | 58 | brother-hs70a-first-test | `448ae1b8` | page/term | disagree | the note concludes *Pons* is acceptable; *pons* is the Dutch word for the punch (the agent row has *stempel* for the tool, *ponsen* for the verb) |
 | 59 | brother-hs70a-first-test | `0f2c382e` | page/grammar, page/term | disagree | the notes conclude the terms are fine (*okay*, *fine*); no change |
 | 60 | brother-hs70a-first-test | `dd7da52e` | page/term | disagree | *prop* for the slug is consistent on the page; the glossary has only the agent hint *uitvalstuk* (agent-doubt, not enforced); a question for a native reader (proposal 4) |
+
+**Compared with the other languages (2026-12-22).** The segments that went wrong in two or more of the seven languages were
+read once more here. 3 more were corrected: the exact file read, "refuses a file by name", the wire guides. "2,048" is now also in words, because a comma is the decimal mark.

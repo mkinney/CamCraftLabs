@@ -309,10 +309,10 @@ pub(crate) fn reads_axes_in_active_mode(c: Code) -> bool {
 }
 
 /// The block calls a subprogram or a macro (M97, M98, G65, G66); its words are arguments.
+pub(crate) const CALL_CODES: [Code; 4] = [('M', 970), ('M', 980), g(650), g(660)];
+
 pub fn is_call(b: &Block) -> bool {
-    [('M', 970), ('M', 980), g(650), g(660)]
-        .iter()
-        .any(|c| b.has_code(*c))
+    CALL_CODES.iter().any(|c| b.has_code(*c))
 }
 
 /// The block has a probe move (G38.2 to G38.5, G31).

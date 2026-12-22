@@ -80,7 +80,7 @@ Om den nativa importen avvisas, använd **SolidCraft** `export` med `{"path":"/h
 
 ### 2. Importera och granska länken i CamCraft
 
-Skicka dessa anrop till **CamCraft**. Tillåt den exakta filläsningen i fönstret när du uppmanas:
+Skicka dessa anrop till **CamCraft**. Tillåt bara läsningen av just den filen i fönstret när du uppmanas:
 
 | Verktyg | Argument |
 |---|---|

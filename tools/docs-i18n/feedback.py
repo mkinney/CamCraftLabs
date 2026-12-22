@@ -49,8 +49,14 @@ def read_issue(path: str) -> tuple[str, dict[str, str]]:
             fields[name] = value
         return fields
 
-    with open(path, encoding='utf-8') as fh:
-        data = json.load(fh, object_pairs_hook=unique_fields)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            data = json.load(fh, object_pairs_hook=unique_fields)
+    except json.JSONDecodeError as e:
+        raise ValueError('%s: invalid feedback JSON at line %d column %d: %s' %
+                         (path, e.lineno, e.colno, e.msg)) from e
+    except UnicodeDecodeError as e:
+        raise ValueError('%s: feedback file is not valid UTF-8' % path) from e
     if not isinstance(data, dict) or not isinstance(data.get('body'), str) or type(data.get('number')) is not int:
         raise ValueError('%s: expected a string body and a positive integer issue number from '
                          '`gh issue view N --json number,body`' % path)

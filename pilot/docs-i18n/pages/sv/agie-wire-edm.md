@@ -167,7 +167,7 @@ En sluten DXF-kedja av `LINE`- och `ARC`-entiteter som inte är en cirkel eller 
 - Alla skarvar och bågcentrum måste ligga på det femdecimaliga ISO-rutnätet. Postprocessorn kontrollerar den exakta kvadrerade radien i båda ändarna av varje båge och den tangerande riktningen vid varje skarv i rutnätsenheter.
 - Detaljämnet måste ha minst 0.4 mm bortom varje extrempunkt på slingan, och det fullständiga hålet måste ligga inuti detaljämnet. Resten av ritningen måste förbli utanför samma område.
 
-Generatorn och trådlagarna använder en polygon med upp till 2,048 hörn som innesluter varje verklig båge inom 0.000025 mm. AgieVision-ISO-objektet behåller varje nominell ändpunkt och varje bågcentrum. Styrsystemet tillämpar sitt eget trådoffset på varje båge och varje raksträcka.
+Generatorn och trådlagarna använder en polygon med upp till 2,048 (tvåtusenfyrtioåtta) hörn som innesluter varje verklig båge inom 0.000025 mm. AgieVision-ISO-objektet behåller varje nominell ändpunkt och varje bågcentrum. Styrsystemet tillämpar sitt eget trådoffset på varje båge och varje raksträcka.
 
 Kör originalexemplen från repositoriets rot, vart och ett med en ny destination:
 

@@ -1,0 +1,9 @@
+{
+  "control": "haas-ngc-mill",
+  "rules": [
+    {"check": "word", "word": {"codes": ["G72"], "letters": "I", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G72", "qualifier": "", "predicate": "requires_word", "object": "I", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 402}},
+    {"check": "word", "word": {"codes": ["G72"], "letters": "L", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G72", "qualifier": "", "predicate": "requires_word", "object": "L", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 402}}
+  ]
+}
