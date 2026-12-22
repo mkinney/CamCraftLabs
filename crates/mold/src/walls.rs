@@ -8,8 +8,8 @@ use crate::material::Material;
 use crate::refine;
 use crate::repeat::{rows, same_change, same_faces};
 use crate::rules::Rules;
-use crate::sample::{Field, dist};
-use crate::topo::{adjacency, cluster, connected, middle};
+use crate::sample::Field;
+use crate::topo::{adjacency, connected, middle};
 use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
@@ -17,9 +17,6 @@ use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
 const THICK_SHARE: f64 = 0.25;
-/// Two wall measures differ when they differ by more than this (mm) plus a tenth of the
-/// thinner one (our measuring tolerance, not a design limit).
-const STEP_TOL_MM: f64 = 0.1;
 /// Step pairs closer than this (mm) are one place in the part.
 const STEP_JOIN_MM: f64 = 5.0;
 
@@ -212,36 +209,6 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-/// Two samples with a step in the wall between them: (i, j, change, distance).
-type Step = (usize, usize, f64, f64);
-
-/// The steepest change of the wall seen from each sample of `field`, where it is too steep.
-fn steps(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Step>, String> {
-    let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
-    let top = thick_limit(rules, field, nominal)?;
-    let walls: Vec<(usize, f64)> = (0..field.samples.len())
-        .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
-        .collect();
-    let mut pairs: Vec<Step> = Vec::new();
-    for (a, &(i, ti)) in walls.iter().enumerate() {
-        let (pi, ni) = (field.samples[i].p, field.samples[i].n);
-        let mut best: Option<Step> = None;
-        for &(j, tj) in &walls[a + 1..] {
-            let change = (ti - tj).abs();
-            if change <= STEP_TOL_MM + 0.1 * ti.min(tj) || dot(ni, field.samples[j].n) < 0.99 {
-                continue;
-            }
-            let d = dist(pi, field.samples[j].p);
-            if d < taper * change && best.is_none_or(|b| change / d.max(1e-9) > b.2 / b.3.max(1e-9))
-            {
-                best = Some((i, j, change, d));
-            }
-        }
-        pairs.extend(best);
-    }
-    Ok(pairs)
-}
-
 /// MOLD-WALL-UNIFORM. On a large part, whose samples are wider apart than the caller asked for,
 /// a step counts only when finer samples of its faces find it too (`refine`, CamCraftLabs#967).
 pub fn uniform(
@@ -254,20 +221,23 @@ pub fn uniform(
     asked: f64,
 ) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
-    let mut pairs = steps(rules, field, nominal)?;
+    let steps =
+        |f: &Field| Ok::<_, String>(refine::steps(f, taper, thick_limit(rules, f, nominal)?));
+    let top = thick_limit(rules, field, nominal)?;
+    let mut pairs = steps(field)?;
     let stepped: BTreeSet<usize> = pairs
         .iter()
         .flat_map(|&(i, j, _, _)| [field.samples[i].face, field.samples[j].face])
         .collect();
-    let fine = refine::on_faces(brep, mesh, field, asked, &stepped);
+    let fine = refine::on_faces(brep, mesh, field, (asked, top), &stepped);
     if let Some(fine) = &fine {
-        pairs = steps(rules, fine, nominal)?;
+        pairs = steps(fine)?;
     }
     let field = fine.as_ref().unwrap_or(field);
-    let mid = |k: usize| {
-        let (i, j, _, _) = pairs[k];
-        scale(add(field.samples[i].p, field.samples[j].p), 0.5)
-    };
+    let mids: Vec<V> = pairs
+        .iter()
+        .map(|&(i, j, _, _)| scale(add(field.samples[i].p, field.samples[j].p), 0.5))
+        .collect();
     // One cluster of step pairs: one place of the part, with the numbers of its steepest pair.
     struct Place {
         faces: Vec<usize>,
@@ -278,7 +248,7 @@ pub fn uniform(
         d: f64,
     }
     let mut places = Vec::new();
-    for group in cluster(pairs.len(), |a, b| dist(mid(a), mid(b)) <= STEP_JOIN_MM) {
+    for group in refine::near_groups(&mids, STEP_JOIN_MM) {
         let faces: BTreeSet<usize> = group
             .iter()
             .flat_map(|&k| {
@@ -296,7 +266,7 @@ pub fn uniform(
         };
         let (i, j, change, d) = pairs[w];
         let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
-        let at = middle(&group.iter().map(|&k| mid(k)).collect::<Vec<_>>());
+        let at = middle(&group.iter().map(|&k| mids[k]).collect::<Vec<_>>());
         places.push(Place {
             faces: faces.into_iter().collect(),
             at,

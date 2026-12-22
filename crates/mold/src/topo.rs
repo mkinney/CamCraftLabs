@@ -245,6 +245,11 @@ pub fn connected(ids: &[usize], adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
 
 /// Groups of items that are joined when `joined(i, j)` holds (union-find).
 pub fn cluster(n: usize, joined: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize>> {
+    cluster_later(n, |i| (i + 1..n).filter(|&j| joined(i, j)).collect())
+}
+
+/// [`cluster`] from the items after `i`, in order, that `i` is joined to.
+pub(crate) fn cluster_later(n: usize, later: impl Fn(usize) -> Vec<usize>) -> Vec<Vec<usize>> {
     let mut root: Vec<usize> = (0..n).collect();
     fn find(root: &mut [usize], mut i: usize) -> usize {
         while root[i] != i {
@@ -254,11 +259,9 @@ pub fn cluster(n: usize, joined: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize
         i
     }
     for i in 0..n {
-        for j in (i + 1)..n {
-            if joined(i, j) {
-                let (a, b) = (find(&mut root, i), find(&mut root, j));
-                root[a] = b;
-            }
+        for j in later(i) {
+            let (a, b) = (find(&mut root, i), find(&mut root, j));
+            root[a] = b;
         }
     }
     let mut groups: std::collections::BTreeMap<usize, Vec<usize>> = Default::default();
