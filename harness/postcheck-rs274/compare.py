@@ -12,9 +12,9 @@ report). An rs274 error is a message line followed by the text of the block it n
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
-malformed checker findings exit 2 without replacing compare.json;
-completed comparisons exit 0: differences remain non-blocking until their results have been
-reviewed (docs/decisions/663-post-checker.md).
+malformed checker findings exit 2 without replacing compare.json; missing evidence exits 2.
+Completed comparisons exit 0 even on differences, which remain non-blocking
+(docs/decisions/663-post-checker.md).
 """
 
 import json
@@ -42,12 +42,6 @@ def rs274_errors(text):
     if pending is not None:
         out.append((pending, ""))
     return out
-
-
-def lines_of(program, block):
-    """1-based lines of the program whose text (trimmed, upper case) is the block."""
-    want = block.strip().upper()
-    return [i + 1 for i, l in enumerate(source_lines(program)) if want and l.strip().upper() == want]
 
 
 def source_lines(program):
@@ -120,6 +114,16 @@ def read_report(path, line_count):
     return report
 
 
+def source_index(program):
+    """Index normalized nonempty blocks, preserving every 1-based candidate line."""
+    index = {}
+    for number, line in enumerate(source_lines(program), 1):
+        block = line.strip().upper()
+        if block:
+            index.setdefault(block, []).append(number)
+    return index
+
+
 def compare(root, rel, canon_dir, pc_dir):
     with (root / rel).open(encoding="utf-8", errors="replace", newline="") as source:
         program = source.read()
@@ -132,9 +136,10 @@ def compare(root, rel, canon_dir, pc_dir):
         errs = rs274_errors(canon.read())
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
+    index = source_index(program)
     both, rs_only, unlocated, matched = [], [], [], set()
     for message, block in errs:
-        lines = lines_of(program, block)
+        lines = index.get(block.strip().upper(), [])
         if len(lines) != 1:
             unlocated.append({
                 "lines": lines[:5],
@@ -170,7 +175,8 @@ def main(argv):
         print("usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>", file=sys.stderr)
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
-    rels = [l.strip() for l in lst.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
+    rels = [l for l in lst.read_text().splitlines() if l and not l.startswith("#")]
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
@@ -199,7 +205,7 @@ def main(argv):
             print(f"  postcheck only, line {e['line']}: {e['check']}: {e['message']}")
     pc_dir.mkdir(parents=True, exist_ok=True)
     (pc_dir / "compare.json").write_text(json.dumps({"results": results}) + "\n")
-    return 0
+    return 2 if any("missing" in result for result in results) else 0
 
 
 if __name__ == "__main__":

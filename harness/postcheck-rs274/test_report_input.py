@@ -98,7 +98,7 @@ class ReportInputTests(unittest.TestCase):
                         else:
                             self.assertFalse(self.output.exists())
 
-    def test_missing_inputs_keep_existing_missing_result(self):
+    def test_missing_inputs_keep_missing_result_and_fail(self):
         for missing_canon, missing_report in ((True, False), (False, True), (True, True)):
             with self.subTest(canon=missing_canon, report=missing_report):
                 canon_path = self.canon / "last.nc.canon"
@@ -109,7 +109,7 @@ class ReportInputTests(unittest.TestCase):
                 if missing_report:
                     self.input.unlink()
                 run = self.run_cli()
-                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.returncode, 2, run.stderr)
                 self.assertIn("last.nc: missing", run.stdout)
                 result = json.loads(self.output.read_text())["results"][1]
                 expected = [str(path) for path in (canon_path, self.input) if not path.exists()]

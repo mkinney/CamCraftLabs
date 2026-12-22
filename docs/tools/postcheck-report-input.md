@@ -35,7 +35,8 @@ Rust report schema. Coverage and citation contents are not validated here.
 
 Present checker reports are validated even when interpreter output is missing.
 A missing checker report, or a valid report with missing interpreter output,
-retains the existing missing-input result and status 0.
+retains the missing-input result and returns status 2, following the
+[missing-evidence policy](postcheck-missing-evidence.md).
 
 An invalid checker report returns status 2 and names its path and, for finding
 errors, its 1-based array position and invalid field. No program comparison
