@@ -35,6 +35,13 @@ names are `cam`, `casting`, `cutting`, `edm`, `gcode`, `machining`, `molding`,
 refused before creating a worksheet. Rows retain glossary order and the same
 columns, candidate provenance and blank review cells.
 
+Rows with blank or whitespace-only `rank`, `term`, `meaning`, `domain`,
+`projects` or `risk` are refused before a worksheet is created, including rows
+outside the selected batch. The error names `terms-products.tsv`, the product
+row number (starting at 1 after the header) and the blank fields. Restore the
+English context in that source table, then export again. `confused_with` may
+remain empty for terms without a listed sense confusion.
+
 Open the UTF-8 TSV as a tab-separated spreadsheet. Each row carries the English
 meaning, product, domain, risk and confused-with terms. `candidate` is the
 termbase's preferred translation, accompanied by its source, confidence, origin
