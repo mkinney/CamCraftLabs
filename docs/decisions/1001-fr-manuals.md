@@ -29,7 +29,11 @@ were not reused. Near-misses were left out: *soufflage* (air blast) appears only
 taper cleaning, Anilam's *marquage* means highlighting a block, and *paramètre* in these manuals is a
 machine parameter, not a design parameter. The agent word *pièce moulée* for casting is not used:
 the manuals name the cast part *pièce de fonderie* (see the review fixes below), and *fonderie*
-alone is the foundry or the process.
+alone is the foundry or the process. The row for *flood coolant* (512) is taken out in the second
+review round: no cited page gives the flood sense — EMCO p. 77 (M08/M09) and Anilam 4200T p. 115
+(M8/M9) give the coolant function in general, with no flood-versus-mist distinction — so the
+manuals offer no word for the term, and the sense stays with *arrosage abondant*
+(fr-products-agent.tsv, rank 512).
 
 **Review fixes.** The review of the first commit found sense errors of the kind this pass exists to
 avoid: a page carries the same words as the English term but not the same sense. Every row was read
@@ -52,8 +56,9 @@ again on its page for the sense, with these results:
   for the axial length. The axial length is another word, *longueur de filetage* (FANUC-16I p. 113)
   or *longueur du filet*, so the term gets no row here rather than a row for the wrong sense.
 - *flood coolant* (512) drops to low. EMCO p. 77 (M08/M09) and Anilam 4200T p. 115 (M8/M9) give the
-  coolant function in general, with no flood-versus-mist distinction; the note says so and points to
-  *arrosage abondant* (fr-products-agent.tsv, rank 512), which keeps the flood sense.
+  coolant function in general, with no flood-versus-mist distinction; the second review round takes
+  the row out entirely, because a low row would still offer *arrosage* where no cited page gives the
+  flood sense (see Dropped).
 - *air cut* (543) is re-cited. The page the row cited, Anilam 5300 p. 257, uses *usinage à vide* for
   the tool cutting air at sharp corners during radius compensation, the other sense of the English
   word; the trial-run sense the term asks for is *essai à vide* (p. 380, the run before producing
@@ -64,6 +69,22 @@ again on its page for the sense, with these results:
 The other 32 rows were read again on their pages: each page uses its word in the shop sense of the
 English term, and each *agrees with* claim was checked on the cited page (the WFT pages are the
 printed pages the book pass cites; the term stands on them).
+
+**Review fixes, second round.** The review of the fix round found two more points; both are answered
+here, and every row was compared once more with the other fr-*.tsv files of the folder:
+
+- *flood coolant* (512) gets no row: the row is taken out, because no cited page gives the flood
+  sense (see Dropped).
+- The notes of *ball end mill* (501), *quench* (516) and *stock block* (545) now name the word
+  fr-products-agent.tsv already holds for the rank — *fraise hémisphérique*, *tremper* and *bloc
+  brut* — as the issue asks where the files disagree. The note of 501 also stops offering *frais
+  boule*: read on the page itself, Anilam 5300 p. 323 prints the tool name FRAIS BOULE inside a
+  program example, a misprint of the manual; the page's own well-formed names are *fraise à pointe
+  en boule* and *fraise à pointe hémisphérique* (p. 251), and those are what the note offers.
+- Where another file has a different French term for the same rank, the note now names it: *pièce
+  moulée* and *usinage 5 axes* (fr-gaps-agent.tsv, ranks 320 and 389), *relatif* (540), *usinage à
+  vide* (543), *fraise hémisphérique* (501), *tremper* (516) and *bloc brut* (545)
+  (fr-products-agent.tsv). The file now holds 34 rows.
 
 **Cost to change.** `scripts/glossary/termbase.py` does not read `fr-manuals.tsv` yet; folding it
 into `lookup` and `export` needs a new file kind there and a test for it. The rows copy `rank`,
