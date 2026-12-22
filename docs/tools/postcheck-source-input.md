@@ -1,11 +1,13 @@
 # Repair a harness source input
 
 Run `harness/postcheck-rs274/run.sh` with a readable UTF-8 program for every
-selected list entry. Missing files, directories and invalid UTF-8 stop the run
-with status 2 before output reservation, Cargo or the interpreter. The message
-names the source and gives the OS reason or `expected UTF-8`.
+selected list entry. Missing files, directories, paths containing NUL and invalid
+UTF-8 stop the run with status 2 before output reservation, Cargo or the
+interpreter. The message
+names the source and gives the OS reason, `embedded null byte` or `expected UTF-8`.
 
-Correct the path in the list, restore file access, or save the program as UTF-8.
+Remove NUL bytes or correct the path in the list, restore file access, or save
+the program as UTF-8.
 Retry with the same output path: this preflight refusal creates no output parent
 or run directory. Spaces and tabs in entries remain part of the filename;
 comments begin with `#` in the first column.

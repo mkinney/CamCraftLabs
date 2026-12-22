@@ -55,8 +55,9 @@ for name in names:
         with path.open(encoding="utf-8", newline="") as program:
             for chunk in iter(lambda: program.read(65536), ""):
                 pass
-    except (OSError, UnicodeError) as error:
-        reason = "expected UTF-8" if isinstance(error, UnicodeError) else error.strerror
+    except (OSError, UnicodeError, ValueError) as error:
+        reason = ("expected UTF-8" if isinstance(error, UnicodeError) else
+                  error.strerror if isinstance(error, OSError) else str(error))
         print(f"postcheck: cannot read program {path}: {reason}; "
               "fix the source and retry; see docs/tools/postcheck-source-input.md",
               file=sys.stderr)

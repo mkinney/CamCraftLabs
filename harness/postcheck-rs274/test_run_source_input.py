@@ -17,6 +17,28 @@ class SourceInputTests(unittest.TestCase):
     setUp = test_run.FreshOutputTests.setUp
     run_harness = test_run.FreshOutputTests.run_harness
 
+    def test_nul_path_refused_before_output_and_tools_then_retry(self):
+        for shell in ("sh", "bash"):
+            if not shutil.which(shell):
+                continue
+            with self.subTest(shell=shell):
+                self.calls.unlink(missing_ok=True)
+                (self.root / "list.txt").write_bytes(b"part\x00.nc\n")
+                output = self.root / f"nul-{shell}" / "run"
+                result = self.run_harness(output, shell)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("cannot read program", result.stderr)
+                self.assertIn("embedded null byte", result.stderr)
+                self.assertIn("postcheck-source-input.md", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(output.parent.exists())
+                self.assertFalse(self.calls.exists())
+                (self.root / "list.txt").write_text("part.nc\n")
+                result = self.run_harness(output, shell)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.calls.read_text().splitlines(),
+                                 ["cargo", "checker", "interpreter"])
+
     def test_bad_source_refused_before_output_and_tools_then_retry(self):
         for shell in ("sh", "bash"):
             if not shutil.which(shell):
