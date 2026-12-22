@@ -39,7 +39,7 @@ class ExternalTools(unittest.TestCase):
     def test_index_lists_external_tool_without_local_page(self):
         entries = bs.compute_entries('', registry.load(), {'issues': [], 'prs': []})
         entry = next(e for e in entries if e['id'] == 'nc2sc')
-        html = bs.index_html([entry], 'mkinney/CamCraftLabs', 'abc1234')
+        html = bs.status_html([entry], 'mkinney/CamCraftLabs', 'abc1234')
         self.assertIn('href="https://mkinney.github.io/nc2sc/"', html)
         self.assertIn('independent of Tangency Labs', html)
         self.assertNotIn('href="nc2sc/"', html)

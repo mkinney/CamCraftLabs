@@ -10,6 +10,10 @@ Provenance: our own script over the public GitHub CLI.
 import json
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` drops the script folder from the path
+import home  # noqa: E402
 
 
 def gh(*args: str) -> object:
@@ -27,7 +31,19 @@ def fetch() -> dict:
         "pr", "list", "--state", "merged", "--limit", "1000",
         "--json", "number,title,body,mergedAt",
     )
-    return {"repo": repo, "issues": issues, "pulls": pulls}
+    return {"repo": repo, "issues": issues, "pulls": pulls, "releases": releases(home.plugin_repos())}
+
+
+def releases(repos: list[str]) -> dict[str, str]:
+    """owner/repo -> the tag of its latest release, for the plugin versions of the home page
+    (CamCraftLabs#997). A plugin with no release yet is left out, with a warning."""
+    out = {}
+    for repo in repos:
+        try:
+            out[repo] = gh("release", "view", "--repo", repo, "--json", "tagName")["tagName"]
+        except subprocess.CalledProcessError as e:
+            print(f"fetch_gh: warning: no latest release of {repo}: {e.stderr.strip()}", file=sys.stderr)
+    return out
 
 
 def main() -> int:
@@ -36,7 +52,7 @@ def main() -> int:
         return 2
     try:
         data = fetch()
-    except (subprocess.CalledProcessError, FileNotFoundError, KeyError, ValueError) as e:
+    except (subprocess.CalledProcessError, FileNotFoundError, KeyError, ValueError, home.HomeError) as e:
         print(f"fetch_gh: cannot read issues with gh: {e}", file=sys.stderr)
         return 1
     with open(sys.argv[1], "w", encoding="utf-8") as f:
