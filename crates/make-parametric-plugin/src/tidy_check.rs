@@ -114,14 +114,16 @@ fn hash<'a>(parts: impl Iterator<Item = Cow<'a, str>>) -> String {
     format!("{h:016x}")
 }
 
-/// The signature of a design's timeline in a `document.inspect` reply: each step's id, name and
-/// type, and each folder's id, name and steps. A plan is applied only to the timeline it was made
-/// for.
+/// The signature of a design's timeline in a `document.inspect` reply: each step's id, name, type
+/// and whether it is after the timeline marker, and each folder's id, name and steps. A plan is
+/// applied only to the timeline it was made for, so moving the marker after the preview refuses it.
 pub fn signature(doc: &Value) -> String {
     let rows = doc.get("timeline").and_then(Value::as_array);
     let steps = rows.into_iter().flatten().flat_map(|r| {
-        ["id", "name", "type"]
-            .map(|k| Cow::Owned(r.get(k).map(Value::to_string).unwrap_or_default()))
+        let back = r.get("rolled_back").and_then(Value::as_bool) == Some(true);
+        let [id, name, kind] =
+            ["id", "name", "type"].map(|k| r.get(k).map(Value::to_string).unwrap_or_default());
+        [id, name, kind, if back { "1" } else { "0" }.to_string()].map(Cow::Owned)
     });
     let folders = doc.get("timeline_folders").and_then(Value::as_array);
     let folders = folders.into_iter().flatten().flat_map(|f| {

@@ -1,5 +1,5 @@
 //! The glue to SolidCraft's plugin contract: the entries `scan`, `apply`, `tick` and `rename`,
-//! Tidy history's `tidy` and `tidy_apply` (component/tidy.rs), and the panel's declarations
+//! Tidy history's `tidy` and `tidy-apply` (component/tidy.rs), and the panel's declarations
 //! (component/describe.rs). Only the WebAssembly build has it;
 //! everything it calls is tested natively in the other modules. The WIT file is the
 //! machinability plugin's copy of SolidCraft's (crates/machinability-plugin/wit), world
@@ -298,7 +298,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "tick" => tick(&p, document),
             "rename" => rename(&p, document),
             "tidy" => tidy::preview(document),
-            "tidy_apply" => tidy::apply(document),
+            "tidy-apply" => tidy::apply(document),
             _ => return Err(invalid("entry", entry)),
         }?;
         Ok(reply.to_string())

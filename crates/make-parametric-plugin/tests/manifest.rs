@@ -22,8 +22,16 @@ fn the_manifest_names_each_entry_and_the_commands_it_calls() {
         .collect();
     assert_eq!(
         names,
-        ["scan", "apply", "tick", "rename", "tidy", "tidy_apply"]
+        ["scan", "apply", "tick", "rename", "tidy", "tidy-apply"]
     );
+    // SolidCraft's `plugin check` takes 1 to 64 lowercase letters, digits and dashes (#1007).
+    for name in &names {
+        let ok = (1..=64).contains(&name.len())
+            && name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        assert!(ok, "entry name `{name}`");
+    }
     assert_eq!(
         m["runtime"]["commands"],
         json!([

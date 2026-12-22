@@ -25,7 +25,7 @@ panel buttons tidy it (CamCraftLabs#989; the decisions are in `docs/decisions/98
 
 Steps after the timeline marker and linked or imported parts are left alone. One run reads at
 most 230 steps and makes at most 230 changes (SolidCraft allows a plugin 256 calls per run); a
-larger design is refused with its count. Agents can call the entries `tidy` and `tidy_apply`
+larger design is refused with its count. Agents can call the entries `tidy` and `tidy-apply`
 directly; the reply of `tidy` lists every rename, folder and warning.
 
 CI runs both buttons in SolidCraft on three designs (`designs/tidy.json`, `plate.json`,

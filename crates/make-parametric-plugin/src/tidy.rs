@@ -224,7 +224,9 @@ pub fn type_words(kind: &str) -> String {
 }
 
 /// Whether `name` is SolidCraft's default name for a step of type `kind`: its default prefix (the
-/// type without `Feature`, or its last word, such as `Plane` of `ConstructionPlane`) and a number.
+/// type without `Feature`, or its first or last CamelCase word, such as `Plane` of
+/// `ConstructionPlane`) and a number. A part of a word (`E1` for an extrude) is a name the user
+/// gave, so it stays.
 pub fn is_default_name(name: &str, kind: &str) -> bool {
     let letters = name.trim_end_matches(|c: char| c.is_ascii_digit());
     if letters.len() == name.len() || letters.is_empty() {
@@ -233,12 +235,17 @@ pub fn is_default_name(name: &str, kind: &str) -> bool {
     if !letters.chars().all(|c| c.is_ascii_alphabetic()) {
         return false;
     }
-    let stem = kind
-        .strip_suffix("Feature")
-        .unwrap_or(kind)
-        .to_ascii_lowercase();
-    let letters = letters.to_ascii_lowercase();
-    stem == letters || stem.ends_with(&letters) || stem.starts_with(&letters)
+    let stem = kind.strip_suffix("Feature").unwrap_or(kind);
+    let upper = || {
+        stem.char_indices()
+            .filter(|(_, c)| c.is_uppercase())
+            .map(|(i, _)| i)
+    };
+    let first_end = upper().find(|i| *i > 0).unwrap_or(stem.len());
+    let last_start = upper().next_back().unwrap_or(0);
+    [stem, &stem[..first_end], &stem[last_start..]]
+        .iter()
+        .any(|w| w.eq_ignore_ascii_case(letters))
 }
 
 /// The word of a step in its new name: "cut" for an extrude or revolve that cuts, else its type.
@@ -316,8 +323,9 @@ fn renames(
 
 /// The folders: each run of two or more steps of one body that follow each other and that the
 /// plan may move, when the design has steps of more than one body. A body with more than one run
-/// gets "<body> (2)", "<body> (3)".
-fn folders(steps: &[Step], body: &HashMap<u64, String>) -> Vec<Folder> {
+/// gets "<body> (2)", "<body> (3)". A name of a folder the user has (`users`, lower case) is
+/// skipped the same way.
+fn folders(steps: &[Step], body: &HashMap<u64, String>, users: &HashSet<String>) -> Vec<Folder> {
     let distinct: HashSet<&String> = steps.iter().filter_map(|s| body.get(&s.id)).collect();
     if distinct.len() < 2 {
         return Vec::new();
@@ -340,14 +348,30 @@ fn folders(steps: &[Step], body: &HashMap<u64, String>) -> Vec<Folder> {
         .filter(|(_, ids)| ids.len() >= 2)
         .map(|(b, features)| {
             let k = seen.entry(b.clone()).or_insert(0);
-            *k += 1;
-            let name = if *k == 1 {
-                clip(&b, MAX_NAME)
-            } else {
-                format!("{} ({k})", clip(&b, BODY_CHARS))
+            let name = loop {
+                *k += 1;
+                let name = if *k == 1 {
+                    clip(&b, MAX_NAME)
+                } else {
+                    format!("{} ({k})", clip(&b, BODY_CHARS))
+                };
+                if !users.contains(&name.to_lowercase()) {
+                    break name;
+                }
             };
             Folder { name, features }
         })
+        .collect()
+}
+
+/// The names of the folders the design has, in lower case.
+fn user_folders(doc: &Value) -> HashSet<String> {
+    let folders = doc.get("timeline_folders").and_then(Value::as_array);
+    folders
+        .into_iter()
+        .flatten()
+        .filter_map(|f| f.get("name").and_then(Value::as_str))
+        .map(str::to_lowercase)
         .collect()
 }
 
@@ -366,7 +390,7 @@ pub fn plan(doc: &Value, details: &[Value]) -> Plan {
         .collect();
     Plan {
         renames: renames(&steps, &body, &defs),
-        folders: folders(&steps, &body),
+        folders: folders(&steps, &body, &user_folders(doc)),
         warnings,
     }
 }

@@ -56,7 +56,7 @@ pub const ENTRIES: [(&str, &str, &str); 6] = [
     ("rename", "entry.rename.title", "entry.rename.text"),
     ("tidy", "entry.tidy.title", "entry.tidy.text"),
     (
-        "tidy_apply",
+        "tidy-apply",
         "entry.tidy_apply.title",
         "entry.tidy_apply.text",
     ),
@@ -105,8 +105,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "rename", "effect": "edit",
          "input_schema": named("rename", rename_schema())?}),
         json!({"name": "tidy", "effect": "edit", "input_schema": named("tidy", event_schema())?}),
-        json!({"name": "tidy_apply", "effect": "edit",
-         "input_schema": named("tidy_apply", event_schema())?}),
+        json!({"name": "tidy-apply", "effect": "edit",
+         "input_schema": named("tidy-apply", event_schema())?}),
     ];
     Ok(json!({
         "id": ID,

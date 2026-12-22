@@ -3,7 +3,7 @@
   "design": "plate.sc",
   "steps": [
     {"entry": "tidy", "params": {}, "expect": {"applied": false, "folders": []}},
-    {"entry": "tidy_apply", "params": {}, "expect": {"applied": true, "renamed": 6, "folders": 0}},
+    {"entry": "tidy-apply", "params": {}, "expect": {"applied": true, "renamed": 6, "folders": 0}},
     {"command": "inspect.measure", "same_as": "plate.sc"},
     {"command": "timeline.inspect", "params": {"feature": "Pocket"}, "expect": {"name": "Pocket"}},
     {"command": "timeline.inspect", "params": {"feature": "PlateSketch"}, "expect": {"name": "PlateSketch"}}

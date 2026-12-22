@@ -1,5 +1,5 @@
 //! The entries of Tidy history (CamCraftLabs#989): `tidy` reads the design, keeps the plan and
-//! shows it in the panel without changing anything; `tidy_apply` applies the kept plan when the
+//! shows it in the panel without changing anything; `tidy-apply` applies the kept plan when the
 //! timeline is still the one it was made for, then checks that every body is as it was. A run is
 //! one undo step, and a run that fails is taken back whole. Everything it calls is tested
 //! natively in tidy.rs and tidy_check.rs.
@@ -35,7 +35,7 @@ fn refused(status: String) -> Result<Value, PluginError> {
     Ok(json!({"done": false, "status": status}))
 }
 
-/// The preview: reads the design, keeps the plan for `tidy_apply` and shows it.
+/// The preview: reads the design, keeps the plan for `tidy-apply` and shows it.
 pub fn preview(document: Option<&str>) -> Result<Value, PluginError> {
     let doc = inspect(false)?;
     let steps = tidy::steps(&doc);

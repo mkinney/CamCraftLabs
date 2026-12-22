@@ -50,6 +50,20 @@ fn default_names_are_recognised_and_given_names_stay() {
     assert!(!tidy::is_default_name("Lid2", "ExtrudeFeature"));
     assert!(!tidy::is_default_name("Extrude", "ExtrudeFeature"));
     assert!(!tidy::is_default_name("Extrude 7", "ExtrudeFeature"));
+    // Short names a user types are a part of a word, not the default: they stay (#1007 review).
+    assert!(!tidy::is_default_name("E1", "ExtrudeFeature"));
+    assert!(!tidy::is_default_name("S2", "Sketch"));
+    assert!(!tidy::is_default_name("Ch1", "ChamferFeature"));
+    assert!(!tidy::is_default_name("Fill2", "FilletFeature"));
+    assert!(!tidy::is_default_name("Pla1", "ConstructionPlane"));
+    assert!(tidy::is_default_name(
+        "Rectangular1",
+        "RectangularPatternFeature"
+    ));
+    assert!(tidy::is_default_name(
+        "pattern3",
+        "RectangularPatternFeature"
+    ));
     assert_eq!(
         tidy::type_words("RectangularPatternFeature"),
         "rectangular pattern"
@@ -117,6 +131,21 @@ fn a_design_with_folders_keeps_them_and_no_folder_spans_one() {
     assert_eq!(plan.folders[0].features, [1, 2]);
     // Renames still apply inside the user's folder.
     assert!(plan.renames.iter().any(|r| r.feature == 3));
+}
+
+#[test]
+fn a_new_folder_does_not_take_the_name_of_a_folder_the_user_has() {
+    let (mut doc, details) = design();
+    // The user's folder `table` holds a step outside the runs, so the runs are unchanged.
+    doc["timeline"]
+        .as_array_mut()
+        .expect("timeline")
+        .push(json!({"id": 11, "name": "Notes", "type": "Sketch"}));
+    doc["timeline_folders"] = json!([{"id": 99, "name": "table", "parent": null,
+                                      "features": [11], "joints": []}]);
+    let plan = tidy::plan(&doc, &details);
+    let names: Vec<&str> = plan.folders.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["Table (2)", "Leg", "Table (3)"]);
 }
 
 #[test]
@@ -227,6 +256,14 @@ fn the_record_is_for_one_design_and_one_timeline() {
     let mut changed = doc.clone();
     changed["timeline"][0]["name"] = json!("Top");
     assert!(tidy_check::load(&kept, &signature(&changed), Some("doc-1")).is_none());
+    // Moving the timeline marker after the preview refuses the plan too (#1007 review).
+    let mut marker = doc.clone();
+    marker["timeline"][0]["rolled_back"] = json!(true);
+    assert!(tidy_check::load(&kept, &signature(&marker), Some("doc-1")).is_none());
+    // A step without the field is the same as one with `false`.
+    let mut explicit = doc.clone();
+    explicit["timeline"][0]["rolled_back"] = json!(false);
+    assert_eq!(signature(&explicit), sig);
 }
 
 #[test]

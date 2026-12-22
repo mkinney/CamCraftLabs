@@ -26,7 +26,7 @@ pub const BUTTONS: [(&str, &str); 5] = [
     ("apply", "panel.button.apply"),
     ("rename", "panel.button.rename"),
     ("tidy", "panel.button.tidy"),
-    ("tidy_apply", "panel.button.tidy_apply"),
+    ("tidy-apply", "panel.button.tidy_apply"),
 ];
 /// The data path of Tidy history's table.
 pub const TIDY: &str = "/tidy";

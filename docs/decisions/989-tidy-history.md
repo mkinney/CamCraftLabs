@@ -10,7 +10,7 @@ summary: "Make Parametric: Tidy history, a preview then Apply tidy in one undo s
 is not a sketch) and shows the plan in a new panel table: new names, new folders and the warnings.
 It changes nothing in the design and keeps the plan in the plugin's user storage, with the
 design's id and a signature of its timeline (each step's id, name and type, each folder's id,
-name and steps). **Apply tidy** (`tidy_apply`) applies the kept plan when the signature still
+name and steps). **Apply tidy** (`tidy-apply`) applies the kept plan when the signature still
 matches, with `timeline.rename` and `timeline.group`, in one plugin run, which is one undo step.
 It measures every body before and after (`document.inspect` with `measure`); a changed body
 count, name, volume (relative 1e-9) or box (1e-6 mm) fails the run, so SolidCraft takes it back.

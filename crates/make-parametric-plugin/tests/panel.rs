@@ -29,7 +29,7 @@ fn the_panel_has_a_toolbar_a_status_line_and_the_groups_table() {
         .iter()
         .filter_map(|b| b["entry"].as_str())
         .collect();
-    assert_eq!(buttons, ["scan", "apply", "rename", "tidy", "tidy_apply"]);
+    assert_eq!(buttons, ["scan", "apply", "rename", "tidy", "tidy-apply"]);
     // Tidy history's table (CamCraftLabs#989): Step and Change, nothing to click.
     let tidy = &nodes[4]["widget"]["table"];
     assert_eq!(tidy["bind"], panel::TIDY);

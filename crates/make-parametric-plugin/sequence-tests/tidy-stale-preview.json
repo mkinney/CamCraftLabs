@@ -4,7 +4,7 @@
   "steps": [
     {"entry": "tidy", "params": {}, "expect": {"applied": false}},
     {"command": "timeline.rename", "params": {"feature": "Box2", "name": "Leg block"}},
-    {"entry": "tidy_apply", "params": {}, "expect": {"done": false}},
+    {"entry": "tidy-apply", "params": {}, "expect": {"done": false}},
     {"command": "timeline.inspect", "params": {"feature": "Leg block"}, "expect": {"name": "Leg block"}},
     {"command": "document.inspect", "params": {"timeline": "summary", "bodies": false},
      "expect": {"timeline_folders": []}},
