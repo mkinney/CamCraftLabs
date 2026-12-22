@@ -50,6 +50,7 @@ pub mod corners;
 pub mod data;
 pub mod draft;
 pub mod epoxy;
+mod faceids;
 pub mod fit;
 mod fit_checks;
 pub mod flow;
