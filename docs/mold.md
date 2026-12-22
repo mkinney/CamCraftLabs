@@ -118,7 +118,7 @@ The part is sampled on its surface (one sample per cell of the spacing; spacing 
 - the **ray** thickness is the length of the ray into the part, along the inward normal, to the first face that faces back;
 - the **ball** thickness is the diameter of the largest ball that touches the sample and holds no other sample.
 
-On a part with a wider spacing, `MOLD-WALL-UNIFORM` measures again before it reports a step: the faces with a step, and the faces of the same kind and size, get finer samples (spaced as if the part had about 24000, never finer than the spacing you ask for). Only a step that the finer samples find is reported.
+`MOLD-WALL-UNIFORM` takes samples of its own at the same spacing, which stay on the part when it moves or turns. On a part with a wider spacing, it measures again before it reports a step: the faces with a step, and the faces of the same kind and size, get finer samples (spaced as if the part had about 24000, never finer than the spacing you ask for). A step is reported when the finer samples find it. A step that only the samples of the other rules show is reported when the wall still jumps within 0.5 mm.
 
 A wall measure counts where the hit face faces back (the two normals oppose by 0.7 or more) and the ball is at least half the ray. The section is the smaller of the two. The **nominal wall** is the median of the wall measures. Near drafted or sloped edges the ray meets a slanted face and reads a wedge; the faces-back test keeps those samples from reading as a thickness change.
 

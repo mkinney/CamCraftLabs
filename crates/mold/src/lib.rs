@@ -29,6 +29,8 @@ mod collected {
     include!(concat!(env!("OUT_DIR"), "/collected.rs"));
 }
 
+mod abrupt;
+mod axis;
 pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
@@ -121,11 +123,11 @@ pub mod silicone_script;
 pub mod silicone_vents;
 pub mod snap;
 pub mod snap_root;
+mod spread;
 pub mod text;
 pub mod text_find;
 pub mod thread;
 pub mod topo;
-mod turned;
 pub mod undercut;
 pub mod voxels;
 pub mod wall_var;

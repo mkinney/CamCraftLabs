@@ -2,18 +2,19 @@
 //! from the wall measures and sections of `sample::Field`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json and materials.json.
 
+use crate::abrupt;
+use crate::axis::Axis;
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::refine;
-use crate::repeat::{centre, rows, same_faces};
+use crate::repeat::{rows, same_change, same_faces};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
-use crate::turned::Axis;
 use findings::Severity;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, Sample, V, add, scale};
+use machinability::geom::{Mesh, V, add, scale};
 use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
@@ -210,8 +211,9 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-/// MOLD-WALL-UNIFORM. On a large part, whose samples are wider apart than the caller asked for,
-/// a step counts only when finer samples of its faces find it too (`refine`, CamCraftLabs#967).
+/// MOLD-WALL-UNIFORM, on samples of its own (`refine`, CamCraftLabs#967). On a large part, whose
+/// samples are wider apart than the caller asked for, finer samples of the faces with a step decide.
+/// A step that only `field` shows counts when the wall jumps there (`abrupt`).
 pub fn uniform(
     rules: &Rules,
     brep: &Brep,
@@ -222,19 +224,12 @@ pub fn uniform(
     asked: f64,
 ) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
-    // One cutoff for both looks: with the finer spacing's own, lower one the second look would
-    // drop a real step to a wall between the two.
+    // One limit for both looks, the one of MOLD-THICK: a lower one for the finer samples would
+    // leave a step to a section between the two limits to neither rule.
     let top = thick_limit(rules, field, nominal)?;
-    let mut pairs = refine::steps(field, taper, top);
-    let stepped: BTreeSet<usize> = pairs
-        .iter()
-        .flat_map(|&(i, j, _, _)| [field.samples[i].face, field.samples[j].face])
-        .collect();
-    let fine = refine::on_faces(brep, mesh, field, (asked, top), &stepped);
-    if let Some(fine) = &fine {
-        pairs = refine::steps(fine, taper, top);
-    }
-    let field = fine.as_ref().unwrap_or(field);
+    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper);
+    abrupt::add_missed(mesh, field, (taper, top, STEP_JOIN_MM), &mut found);
+    let (field, pairs) = found;
     let mids: Vec<V> = pairs
         .iter()
         .map(|&(i, j, _, _)| scale(add(field.samples[i].p, field.samples[j].p), 0.5))
@@ -243,7 +238,8 @@ pub fn uniform(
     struct Place {
         faces: Vec<usize>,
         at: V,
-        ends: [(Sample, f64); 2],
+        thick: f64,
+        thin: f64,
         change: f64,
         d: f64,
     }
@@ -270,15 +266,15 @@ pub fn uniform(
         places.push(Place {
             faces: faces.into_iter().collect(),
             at,
-            ends: [(field.samples[i], ti), (field.samples[j], tj)],
+            thick: ti.max(tj),
+            thin: ti.min(tj),
             change,
             d,
         });
     }
     // The places that repeat over a regular pattern about the pull axis are one row
     // (CamCraftLabs#967): the worst value, the number of places and all the faces.
-    let (lo, hi) = brep.bbox();
-    let axis = Axis::new(scale(add(lo, hi), 0.5), pull);
+    let axis = Axis::of(mesh, pull);
     let mut out = Vec::new();
     let polars: Vec<_> = places.iter().map(|p| axis.polar(p.at)).collect();
     // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
@@ -286,17 +282,10 @@ pub fn uniform(
         let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
         faces.map(|f| (f.kind.as_str(), f.area)).collect()
     };
-    let alike = |x: usize, y: usize| same_faces(shapes(x), shapes(y));
-    let changes: Vec<f64> = places.iter().map(|p| p.change).collect();
-    let middles = places.iter().map(|p| axis.polar(centre(mesh, &p.faces)));
-    let centres: Vec<_> = middles.collect();
-    // The step of place `x`, turned onto the faces of place `y`.
-    let on = |x: usize, y: usize| {
-        let angle = centres[y].2 - centres[x].2;
-        axis.repeats(mesh, &places[x].ends, angle, &places[y].faces)
+    let alike = |x: usize, y: usize| {
+        same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
-    let both = |x: usize, y: usize| on(x, y) && on(y, x);
-    for group in rows(&polars, &centres, &changes, alike, both) {
+    for group in rows(&polars, alike) {
         let Some(&w) = group
             .iter()
             .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))
@@ -304,7 +293,6 @@ pub fn uniform(
             continue;
         };
         let place = &places[w];
-        let [a, b] = place.ends.map(|(_, wall)| wall);
         let faces: Vec<usize> = group
             .iter()
             .flat_map(|&x| places[x].faces.iter().copied())
@@ -313,8 +301,8 @@ pub fn uniform(
             .collect();
         let base = tr!(
             "uniform.what",
-            thick = f2(a.max(b)),
-            thin = f2(a.min(b)),
+            thick = f2(place.thick),
+            thin = f2(place.thin),
             d = f2(place.d)
         );
         let what = if group.len() < 2 {

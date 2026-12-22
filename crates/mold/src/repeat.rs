@@ -1,7 +1,6 @@
 //! When two places of MOLD-WALL-UNIFORM are the same feature repeated about the pull axis
 //! (CamCraftLabs#967). Provenance: our own rule; no outside source.
 
-use machinability::geom::{Mesh, V, add, scale};
 use std::f64::consts::TAU;
 
 /// Findings of this rule that repeat over a regular pattern about the pull axis are one row
@@ -26,36 +25,22 @@ const AREA_SHARE: f64 = 0.02;
 /// fluted cup of CamCraftLabs#966 are within 18 % of 22.5 degrees, which is the sampling noise
 /// on the places of one step).
 const REGULAR_SHARE: f64 = 0.25;
-/// Copies of one face stand on one circle about the pull axis, evenly spaced, within this many mm
-/// (our own choice, for the tolerance of the mesh of a curved face).
-pub(crate) const COPY_MM: f64 = 0.5;
-/// A point about the pull axis: (distance from the axis, height along it, angle around it).
-pub(crate) type Polar = (f64, f64, f64);
 
-/// The middle of the surface of these faces.
-pub(crate) fn centre(mesh: &Mesh, faces: &[usize]) -> V {
-    let (mut sum, mut area) = ([0.0; 3], 0.0);
-    for t in mesh.tris.iter().filter(|t| faces.contains(&t.face)) {
-        sum = add(sum, scale(add(t.a, add(t.b, t.c)), t.area / 3.0));
-        area += t.area;
-    }
-    scale(sum, 1.0 / f64::max(area, 1e-12))
-}
+/// Heights this near to each other (mm) are equal: rounding must not order the places.
+const SAME_MM: f64 = 1e-6;
 
 /// True when two places, each as (distance from the axis, height along it, angle around it),
 /// stand on one ring: the same distance and the same height, at two angles.
-fn same_ring(a: Polar, b: Polar) -> bool {
-    (a.0 - b.0).abs() <= REPEAT_JOIN_MM && (a.1 - b.1).abs() <= REPEAT_SPAN_MM && apart(a, b)
-}
-
-/// True when two places are far enough from each other around the axis to be a repeat about it.
-fn apart(a: Polar, b: Polar) -> bool {
+fn same_ring(a: (f64, f64, f64), b: (f64, f64, f64)) -> bool {
     let turn = (a.2 - b.2).rem_euclid(TAU);
-    a.0.min(b.0) * turn.min(TAU - turn) >= REPEAT_ARC_MM
+    let arc = a.0.min(b.0) * turn.min(TAU - turn);
+    (a.0 - b.0).abs() <= REPEAT_JOIN_MM
+        && (a.1 - b.1).abs() <= REPEAT_SPAN_MM
+        && arc >= REPEAT_ARC_MM
 }
 
-/// True when the smaller of two wall changes (mm) is at least CHANGE_SHARE of the larger one.
-fn same_change(a: f64, b: f64) -> bool {
+/// True when two wall changes (mm) are near enough to be the same step.
+pub(crate) fn same_change(a: f64, b: f64) -> bool {
     a.min(b) >= CHANGE_SHARE * a.max(b)
 }
 
@@ -71,14 +56,9 @@ pub(crate) fn same_faces(mut a: Vec<(&str, f64)>, mut b: Vec<(&str, f64)>) -> bo
             .all(|(f, g)| f.0 == g.0 && (f.1 - g.1).abs() <= AREA_SHARE * f.1.max(g.1))
 }
 
-/// True when the `group` of `places` has at least three, equally spaced around the pull axis
-/// (CamCraftLabs#967): every gap is within `off(mean gap)` of the mean gap.
-fn regular(places: &[Polar], group: &[usize], off: impl Fn(f64) -> f64) -> bool {
-    if group.len() < 3 {
-        return false;
-    }
-    let mut angles: Vec<f64> = group.iter().map(|&x| places[x].2).collect();
-    angles.sort_by(f64::total_cmp);
+/// True when the angles of the places of one group, sorted, are equally spaced around the pull
+/// axis (CamCraftLabs#967): every gap is within REGULAR_SHARE of the mean gap.
+fn regular(angles: &[f64]) -> bool {
     let mean = TAU / angles.len() as f64;
     let mut gaps: Vec<f64> = Vec::new();
     for k in 0..angles.len() {
@@ -89,15 +69,26 @@ fn regular(places: &[Polar], group: &[usize], off: impl Fn(f64) -> f64) -> bool 
         };
         gaps.push(next - angles[k]);
     }
-    gaps.iter().all(|g| (g - mean).abs() <= off(mean))
+    gaps.iter()
+        .all(|g| (g - mean).abs() <= REGULAR_SHARE * mean)
 }
 
-/// The places, by index, in groups where `same` holds for every pair, so near steps cannot chain
-/// into a tall one. They join in the order given.
-fn rings(order: Vec<usize>, same: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize>> {
+/// The places, by index, in groups that each stand on one ring and are the same step (`alike`,
+/// by index). This holds for every pair of a group, so near steps cannot chain into a tall one.
+fn rings(places: &[(f64, f64, f64)], alike: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize>> {
+    let mut order: Vec<usize> = (0..places.len()).collect();
+    order.sort_by(|&x, &y| {
+        let (a, b) = (places[x], places[y]);
+        let near = |v: f64| (v / SAME_MM).round();
+        let by_height = near(a.1).total_cmp(&near(b.1));
+        by_height.then(near(a.0).total_cmp(&near(b.0)))
+    });
     let mut out: Vec<Vec<usize>> = Vec::new();
     for x in order {
-        match out.iter_mut().find(|g| g.iter().all(|&y| same(x, y))) {
+        match out.iter_mut().find(|g| {
+            g.iter()
+                .all(|&y| same_ring(places[x], places[y]) && alike(x, y))
+        }) {
             Some(g) => g.push(x),
             None => out.push(vec![x]),
         }
@@ -105,48 +96,18 @@ fn rings(order: Vec<usize>, same: impl Fn(usize, usize) -> bool) -> Vec<Vec<usiz
     out
 }
 
-/// The places, by index, in rows. A group is one row only when it has at least three places, evenly
-/// spaced around the axis. The count and the gap then give every place, so the row loses none. The
-/// places of any other group are a row each. `centres` has the middle of the faces of each place,
-/// `change` its wall change, `alike` tells if the faces of two places match, and `both` if each
-/// of two places on copies of one face has the step of the other too (`turned`).
-///
-/// First the places on evenly spaced copies of one face: there the faces tell that the step
-/// repeats, and `both` that it is the same step, wherever the samples found it on each copy. Then the others, by the places themselves.
+/// The places, by index, in rows: a group of `rings` is one row only when it has at least three
+/// places, evenly spaced around the axis. The count and the gap then give every place, so the row
+/// loses none. The places of any other group are a row each.
 pub(crate) fn rows(
-    places: &[Polar],
-    centres: &[Polar],
-    change: &[f64],
+    places: &[(f64, f64, f64)],
     alike: impl Fn(usize, usize) -> bool,
-    both: impl Fn(usize, usize) -> bool,
 ) -> Vec<Vec<usize>> {
-    let copies = |x: usize, y: usize| {
-        let (a, b) = (centres[x], centres[y]);
-        (a.0 - b.0).abs() <= COPY_MM
-            && (a.1 - b.1).abs() <= COPY_MM
-            && apart(a, b)
-            && alike(x, y)
-            && both(x, y)
-    };
-    // The largest change first: a copy with more than one place gives its main one.
-    let mut order: Vec<usize> = (0..places.len()).collect();
-    order.sort_by(|&x, &y| change[y].total_cmp(&change[x]));
-    let (mut out, rest): (Vec<_>, Vec<_>) = rings(order, copies)
-        .into_iter()
-        .partition(|g| regular(centres, g, |_| COPY_MM / centres[g[0]].0));
-    // The lower places first.
-    let mut rest = rest.concat();
-    rest.sort_by(|&x, &y| {
-        let (a, b) = (places[x], places[y]);
-        a.1.total_cmp(&b.1)
-            .then(a.0.total_cmp(&b.0))
-            .then(x.cmp(&y))
-    });
-    let same = |x: usize, y: usize| {
-        same_ring(places[x], places[y]) && same_change(change[x], change[y]) && alike(x, y)
-    };
-    for group in rings(rest, same) {
-        if regular(places, &group, |mean| REGULAR_SHARE * mean) {
+    let mut out = Vec::new();
+    for group in rings(places, alike) {
+        let mut angles: Vec<f64> = group.iter().map(|&x| places[x].2).collect();
+        angles.sort_by(f64::total_cmp);
+        if group.len() >= 3 && regular(&angles) {
             out.push(group);
         } else {
             out.extend(group.into_iter().map(|x| vec![x]));
@@ -157,17 +118,10 @@ pub(crate) fn rows(
 
 #[cfg(test)]
 mod tests {
-    use super::{Polar, rings, rows, same_change, same_faces, same_ring};
-
-    /// The rows of equal steps on one turned surface, whose middle is on the axis.
-    fn turned(places: &[Polar]) -> Vec<Vec<usize>> {
-        let n = places.len();
-        let middle = vec![(0.0, 10.0, 0.0); n];
-        rows(places, &middle, &vec![1.0; n], |_, _| true, |_, _| true)
-    }
+    use super::{rings, rows, same_change, same_faces, same_ring};
 
     /// Places at one height and radius, at these angles in degrees.
-    fn at(degrees: &[f64]) -> Vec<Polar> {
+    fn at(degrees: &[f64]) -> Vec<(f64, f64, f64)> {
         let place = |d: &f64| (20.0, 10.0, d.to_radians());
         degrees.iter().map(place).collect()
     }
@@ -175,40 +129,21 @@ mod tests {
     #[test]
     fn three_even_places_are_one_row() {
         let three = at(&[-120.0, 0.0, 120.0]);
-        assert_eq!(turned(&three), vec![vec![0, 1, 2]]);
+        assert_eq!(rows(&three, |_, _| true), vec![vec![0, 1, 2]]);
     }
 
     #[test]
     fn two_places_keep_their_rows() {
-        assert_eq!(turned(&at(&[0.0, 180.0])), vec![vec![0], vec![1]]);
+        assert_eq!(
+            rows(&at(&[0.0, 180.0]), |_, _| true),
+            vec![vec![0], vec![1]]
+        );
     }
 
     #[test]
     fn uneven_places_keep_their_rows() {
         let uneven = at(&[0.0, 60.0, 180.0]);
-        assert_eq!(turned(&uneven), vec![vec![0], vec![1], vec![2]]);
-    }
-
-    /// Even copies of one face are one row although the samples find the step at uneven spots.
-    #[test]
-    fn even_copies_of_a_face_are_one_row_wherever_the_step_is_found() {
-        let centres = at(&[0.0, 90.0, 180.0, 270.0]);
-        let found = [
-            (20.0, 4.0, 0.3),
-            (20.0, 18.0, 1.1),
-            (20.0, 9.0, 3.1),
-            (20.0, 10.0, -1.6),
-        ];
-        let change = [2.2, 1.0, 2.0, 1.9];
-        let count = |centres: &[Polar], both: fn(usize, usize) -> bool| {
-            rows(&found, centres, &change, |_, _| true, both).len()
-        };
-        assert_eq!(turned(&found).len(), 4);
-        assert_eq!(count(&centres, |_, _| true), 1);
-        // A copy without the step of the others, and uneven copies, do not repeat.
-        assert_eq!(count(&centres, |x, y| x != 1 && y != 1), 4);
-        let uneven = at(&[0.0, 80.0, 180.0, 270.0]);
-        assert_eq!(count(&uneven, |_, _| true), 4);
+        assert_eq!(rows(&uneven, |_, _| true), vec![vec![0], vec![1], vec![2]]);
     }
 
     #[test]
@@ -224,15 +159,13 @@ mod tests {
     #[test]
     fn near_steps_do_not_chain_into_one_ring() {
         let steps = [(20.0, 10.0, 0.0), (20.0, 17.0, 3.1), (20.0, 24.0, 1.6)];
-        let same = |x: usize, y: usize| same_ring(steps[x], steps[y]);
-        assert_eq!(rings(vec![0, 1, 2], same), vec![vec![0, 1], vec![2]]);
+        assert_eq!(rings(&steps, |_, _| true), vec![vec![0, 1], vec![2]]);
     }
 
     #[test]
     fn steps_on_other_faces_stay_apart() {
-        let three = at(&[-120.0, 0.0, 120.0]);
-        let apart = rows(&three, &three, &[1.0; 3], |_, _| false, |_, _| true);
-        assert_eq!(apart, vec![vec![0], vec![1], vec![2]]);
+        let steps = [(20.0, 10.0, 0.0), (20.0, 11.0, 3.1)];
+        assert_eq!(rings(&steps, |_, _| false), vec![vec![0], vec![1]]);
     }
 
     #[test]

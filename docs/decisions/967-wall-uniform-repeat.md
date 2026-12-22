@@ -1,6 +1,6 @@
 ---
 issue: 967
-summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, and on a large part a step counts only when finer samples of its faces find it too"
+summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, on a large part a step counts when finer samples of its faces find it or the wall jumps there, and the samples and the pull axis come from the part, not from the world"
 ---
 
 ## CamCraftLabs#967 - mold check: one MOLD-WALL-UNIFORM row for a repeated feature
@@ -8,7 +8,7 @@ summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pul
 **Decided.** Two changes, in the order the issue asks for them.
 
 The sampling first. The normal cap stays at 6000 samples (`sample::MAX_SAMPLES`), so every other
-measure and rule is as before. When MOLD-WALL-UNIFORM finds a step on a part whose samples are wider
+measure and rule is as before ("Second review change" says which samples this rule takes). When MOLD-WALL-UNIFORM finds a step on a part whose samples are wider
 apart than the caller asked for, `refine.rs` samples the faces of the step again, spaced as if the
 whole part had 24000 samples, and the rule reports only what the finer samples show. Faces of the
 same kind and size as a face with a step are sampled again too. The fluted cup of CamCraftLabs#966
@@ -25,7 +25,7 @@ faces. Only three or more places whose angles about the pull axis are equally sp
 axis": the count and the gap then give every place, so nothing is lost. Two places, or uneven ones,
 keep a row each. The cup goes from 44 MOLD-WALL-UNIFORM rows to 8: the step that repeats at the 16
 flutes, six places on the bottom face that are not evenly spaced, and the steepest transition of
-the inner wall (9 since the second review change, below).
+the inner wall.
 
 The cup is a dedicated test part: its SolidCraft script (`tools/mold-parts/fluted_cup.json`) and
 stored output (`data/mold/solidcraft/fluted_cup.{step,brep.json}`, SolidCraft 0.68.0, read at
@@ -82,39 +82,31 @@ rule's hits with the same polar signature.
 - matching faces: the faces pair up by kind and area (2 %), in any order. The face numbers do not
   count, so the same shape gives the same rows from any export.
 
-**Second review change.** Two findings of the review at ad66f228.
+**Second review change.** Two faults of the finer samples and of the grouping.
 
-- *One thickness cutoff for both looks.* The cutoff is the thick limit plus half the sample spacing.
-  The second look used its own, finer spacing, so its cutoff was lower and a real step up to a wall
-  between the two was lost (a 2 mm plate that steps to 4.05 mm). Both looks now use the cutoff of
-  the normal samples (`tests/wall_step_plate.rs`).
-- *The rows do not depend on where the part is.* The cup moved 2 mm gave 24 rows. Where the samples
-  find the steepest spot of a smooth flute is chance, but the flutes themselves are evenly spaced.
-  So the places on copies of one face are grouped first, by the middle of the faces: evenly spaced
-  within 0.5 mm, in place of 25 % of the gap. If they are the same step is measured (third review
-  change, below). The other places are grouped by the rules above. The cubes of the finer samples
-  are counted from the middle of the part and not from zero.
+One limit for both looks. The thickest wall that counts was nominal / 0.6 plus half the spacing of
+the samples in use, so the finer samples had a lower limit than MOLD-THICK. On a plate 2 mm thick
+with a part 3.85 to 4.25 mm thick, neither rule said anything. Both looks now use the limit of
+MOLD-THICK, from the normal spacing.
 
-The cup now gives the same 9 rows at each of the 8 places we tried: the inner wall gives two places
-in place of one (the second, 2.05 mm within 4.39 mm, is the step of the flutes seen from inside). A turned cup gets other samples, so the count of its other rows differs (4 to 11
-over four angles), with one row for the 16 flutes each time. The normal samples, which choose the
-faces for the second look, are still counted from zero, as on main; so on another part a move can
-still change which faces get the second look.
+No real step is lost to the luck of the samples. A step only a little over the measuring tolerance
+counts from two samples very near to each other. When the normal samples of the other rules show a
+step and this rule's own samples show none within 5 mm, the wall is measured between the two
+points. The step is reported when the wall still changes by more than the tolerance within 0.5 mm
+(`abrupt.rs`; the 0.5 mm is our own choice, half of the default spacing). On a slope it does not.
 
-**Third review change.** The review at 8f592399 turned the cup by other angles: at 13 of 90 whole
-degrees one flute was outside a limit (the smaller change at least 60 % of the larger, within 20 mm
-along the axis), and then all 16 flutes had their own row. No limit on the found places is safe,
-because where the samples find the step on each copy is chance. So the step itself is compared
-(`turned.rs`): its two points are turned about the pull axis onto the other copy, and the wall is
-measured there. Two copies are one row when each has the step of the other, with both walls within
-0.1 mm plus an eighth of the change. Both limits on the found places are gone. On the cup, over 40
-angles, a wall at a turned point differs by less than 0.2 mm; its flutes are one row at each of 184
-angles from 0 to 92 degrees. A copy with half the change, or with a step that the others do not
-have, is still not joined.
+The result stays on the part. The samples were the first point in each cube of a grid that stands
+still in the world, so the cup moved 2 mm had other samples on each flute, and the flutes no longer
+measured the same step. This rule now takes its own samples, for both looks (`spread.rs`): only the
+distances between the points decide which ones are kept. The samples of the other rules stay as
+they are. The pull axis is the axis of the largest face that turns about the pull and goes round the
+middle of the surface, or else that middle (`axis.rs`), and no longer the middle of the box.
 
-The second measure does not ask that the surface behind faces back within 45 degrees, as
-`Field::wall` does: the step that is compared passed that test, and near its limit the flat
-triangles of each copy decide by chance.
+Dropped: a better axis alone (the cup in the origin already had the right one; the samples made the
+rows differ), a grid that turns with the part (a part with 16 equal flutes has no one direction to
+turn it by, and the flutes still get different samples), and wider limits for one row (the row rule
+stays).
 
-When the samples find a second place on some of the flutes, that place keeps its own row (42 of
-the 184 angles).
+Still open: the limit of MOLD-THICK comes from the nominal wall, whose samples stand in the world as
+on main, so a wall just at that limit can still come and go when the part moves. In the two halves
+of a mold, which touch, a ray can end on either half by rounding, with the same effect.

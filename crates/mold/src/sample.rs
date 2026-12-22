@@ -4,7 +4,7 @@
 //! across an edge, and measures thick sections.
 //! Provenance: our own geometry; the ray test is machinability's.
 
-use machinability::geom::{Mesh, Sample, Tri, V, add, dot, len, sample_surface, scale, sub};
+use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
 /// At most about this many samples; a large part gets a wider spacing.
@@ -43,32 +43,11 @@ pub(crate) fn spacing_at(mesh: &Mesh, spacing: f64, count: f64) -> f64 {
 
 /// Samples of every face, at most one in each cube of side `s` for each face.
 pub fn samples(mesh: &Mesh, s: f64) -> Vec<Sample> {
-    thin(sample_surface(mesh, s / 2.0).into_iter(), s, [0.0; 3])
-}
-
-/// The samples of [`samples`] for cubes counted from `origin`, made one triangle at a time: slower,
-/// but without the list of all the points, which is the largest memory of a check
-/// (moldability-plugin's `memory`).
-pub(crate) fn samples_lean(mesh: &Mesh, s: f64, origin: V) -> Vec<Sample> {
-    let of = |t: &Tri| {
-        let one = Mesh {
-            tris: vec![*t],
-            ..Mesh::default()
-        };
-        sample_surface(&one, s / 2.0)
-    };
-    thin(mesh.tris.iter().flat_map(of), s, origin)
-}
-
-/// The first of `points` in each cube of side `s`, counted from `origin`, for each face.
-fn thin(points: impl Iterator<Item = Sample>, s: f64, origin: V) -> Vec<Sample> {
     let mut seen: BTreeSet<(usize, i64, i64, i64)> = BTreeSet::new();
     let cell = |x: f64| (x / s).floor() as i64;
-    points
-        .filter(|sm| {
-            let p = sub(sm.p, origin);
-            seen.insert((sm.face, cell(p[0]), cell(p[1]), cell(p[2])))
-        })
+    sample_surface(mesh, s / 2.0)
+        .into_iter()
+        .filter(|sm| seen.insert((sm.face, cell(sm.p[0]), cell(sm.p[1]), cell(sm.p[2]))))
         .collect()
 }
 
