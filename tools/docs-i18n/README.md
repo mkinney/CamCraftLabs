@@ -185,3 +185,6 @@ objects in pending catalogues. Duplicate keys are refused instead of silently
 selecting the last translation. Separate catalogue files keep their existing
 precedence (main, pending, then shared). Pending catalogue filenames may contain
 non-ASCII characters, quotes or newlines; they are read as complete Git paths.
+
+If loading a translation memory reports `memory file is not valid UTF-8`, use the
+[named-file recovery guide](../../docs/tools/docs-i18n-memory-encoding.md).
