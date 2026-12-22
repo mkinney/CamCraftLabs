@@ -63,6 +63,8 @@ class Memory:
                 where = '%s line %d' % (name, n)
                 try:
                     r = json.loads(line, object_pairs_hook=unique_fields)
+                except RecursionError as e:
+                    raise ValueError('%s: memory JSON is nested too deeply' % where) from e
                 except json.JSONDecodeError as e:
                     raise ValueError('%s: invalid memory JSON' % where) from e
                 except ValueError as e:
