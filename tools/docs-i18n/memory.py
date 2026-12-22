@@ -35,6 +35,16 @@ def unique_fields(pairs: list[tuple[str, object]]) -> dict:
 class Memory:
     def __init__(self, folder: str, lang: str):
         self.folder = os.path.join(folder, lang)
+        for path in (folder, self.folder):
+            try:
+                directory = stat.S_ISDIR(os.stat(path).st_mode)
+            except FileNotFoundError:
+                directory = not os.path.lexists(path.rstrip(os.sep) or os.sep)
+            except NotADirectoryError:
+                directory = False
+            if not directory:
+                raise ValueError('%s: translation memory must be a directory; '
+                                 'use --memory for the parent of the language folders' % path)
         self.records: dict[str, dict] = {}
         self.home: dict[str, str] = {}
         for name in sorted(os.listdir(self.folder)) if os.path.isdir(self.folder) else []:
