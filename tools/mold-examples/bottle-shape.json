@@ -1,0 +1,95 @@
+{
+ "note": "CamCraftLabs#970 mold example part 'bottle-shape': a bottle turned from a spline profile; an undercut along Z at the neck, none when the split runs along X or Y. Known volume 97.83 cm3. Mold: two-part silicone or casting mold, split through the axis.",
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Half outline"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      16,
+      0
+     ],
+     [
+      22,
+      -8
+     ],
+     [
+      26,
+      -18
+     ],
+     [
+      27,
+      -27
+     ],
+     [
+      25,
+      -37
+     ],
+     [
+      19,
+      -47
+     ],
+     [
+      12,
+      -55
+     ],
+     [
+      9.5,
+      -61
+     ],
+     [
+      10.5,
+      -67
+     ],
+     [
+      14,
+      -72
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      14,
+      -72
+     ],
+     [
+      0,
+      -72
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      16,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "y",
+    "angle": 360,
+    "name": "Turned",
+    "body_name": "Bottle"
+   }
+  }
+ ]
+}

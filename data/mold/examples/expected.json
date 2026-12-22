@@ -1,0 +1,13 @@
+{
+  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. The mold check findings and the pictures need the STEP reader output (.brep.json), which make.sh writes when a reader is available; until then they are not stored here (docs/mold-examples.md).",
+  "parts": {
+    "medallion": { "volume_cm3": 13.07, "mold": "open-face mold (plaster, resin, wax)" },
+    "fluted-cup": { "volume_cm3": 93.77, "mold": "one-piece silicone with a core" },
+    "bottle-shape": { "volume_cm3": 97.83, "mold": "two-part silicone or casting mold, split through the axis" },
+    "flanged-pipe": { "volume_cm3": 54.16, "mold": "sand casting with a core" },
+    "float": { "volume_cm3": 138.75, "mold": "cold rotocasting" },
+    "housing-side-hole": { "volume_cm3": 11.18, "mold": "injection mold with a side action" },
+    "grooved-ring": { "volume_cm3": 34.08, "mold": "demolding a silicone sleeve" },
+    "blind-pocket": { "volume_cm3": 56.40, "mold": "trapped air" }
+  }
+}
