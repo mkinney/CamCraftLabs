@@ -1,3 +1,8 @@
+---
+issue: 234
+summary: "`mold make`: a SolidCraft 0.58 command script (only section 6.1 commands of the research file) for the chosen machine: part scaled by the middle of the material's shrinkage about the parting plane (optional `solid.draft` first), block cut by the part and by sprue with nozzle seat, full-round runner, cold-slug well, edge gate, vents, ejector pins and two offset dowels, then split at the parting plane; sizes from `rules.json` and `machines.json` with book pages; an opt-in lane runs the scripts under SolidCraft 0.58.0 and its STEP output is stored in `data/mold/make/`, where a test checks that the halves leave exactly the scaled part and the feed as void"
+---
+
 ## CamCraftLabs#234 - mold: make a two-plate injection mold with a flat parting plane
 
 **Decided.** `mold make <part> --machine <id> --out mold.json` writes the mold as a SolidCraft command script (`{"note", "commands"}`, as `tools/solidcraft-parts/*.json`). The script runs on the part: `solidcraft-cli run mold.json --in part.step --out halves.step`. It holds only the commands of section 6.1 of [226-mold-research.md](226-mold-research.md): `solid.draft` (the optional draft step), `solid.scale`, `solid.box`, `solid.combine`, `solid.cylinder`, `solid.sphere`, `solid.extrude` (a tapered extrude from a cylinder's face) and `solid.split_body`. A test reads section 6.1 and fails on any other command, sketches included. The steps:

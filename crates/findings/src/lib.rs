@@ -1,6 +1,7 @@
 //! Shared finding form (CamCraftLabs#34): what, why it matters, severity,
 //! suggestions and a stable rule id. Original design; no outside source.
 
+pub mod catalog;
 mod markdown;
 mod shop;
 mod text;

@@ -4,6 +4,7 @@
 //! Provenance: our own layout; the sizes are the MOLD-* rules of data/mold/rules.json; our own
 //! picks are in docs/decisions/608-three-plate.md.
 
+use crate::catalog::{f1, f2, t, tr};
 use crate::make_cavities::{Base, cut};
 use crate::make_pin::{Drop, PinPlace};
 use crate::make_plan::{Cut, r4, r4v};
@@ -47,7 +48,7 @@ pub(crate) fn stack(b: &Base, drop: &Drop, gate_z: f64, low: f64) -> Result<Stac
     let ratio = rules.limit("MOLD-COLD-SLUG", "length_runner_diameters")?;
     let r = |key: &str| rules.limit("MOLD-RUNNER", key);
     let sizes = make_runner::diameters(b.wall, r("last_over_wall_mm")?, r("last_min_mm")?, 1)?;
-    let mut d = sizes.first().copied().ok_or("mold make: no runner size")?;
+    let mut d = sizes.first().copied().ok_or(t("make.runner.none"))?;
     let seat = b.sprue.seat.depth();
     let tan = b.sprue.taper_per_side_deg.to_radians().tan();
     for _ in 0..make_runner::BALL_IN.len() {
@@ -68,7 +69,7 @@ pub(crate) fn stack(b: &Base, drop: &Drop, gate_z: f64, low: f64) -> Result<Stac
         }
         d = ball_up(foot)?;
     }
-    Err("mold make: no runner is as wide as the foot of the drop (MOLD-GATE-PIN)".into())
+    Err(t("make.three_plate.no_runner").into())
 }
 
 /// The moves of the cavities and the sprue's axis. Two cavities lie side by side along the part's
@@ -125,55 +126,59 @@ pub(crate) fn vent(
 }
 
 /// The notes of the three-plate mold.
-pub(crate) fn words(b: &Base, t: &ThreePlate, drop: &Drop, st: &Stack, flow: f64) -> Vec<String> {
-    let at = t.gate_place.at;
+pub(crate) fn words(
+    b: &Base,
+    three: &ThreePlate,
+    drop: &Drop,
+    st: &Stack,
+    flow: f64,
+) -> Vec<String> {
+    let at = three.gate_place.at;
+    let gate_z = three.gates.first().map_or(0.0, |g| g[2]);
     let mut out = vec![
-        format!(
-            "MOLD-GATE-PIN: a pin gate of {:.2} mm with a {:.2} mm land on F{} at ({:.2}, {:.2}): {}. Its drop widens {} deg per side to {:.2} mm at the runner (the sprue's taper, our own pick: OPEN-PIN-DROP).",
-            drop.orifice,
-            drop.land,
-            t.gate_place.face,
-            at[0],
-            at[1],
-            t.gate_place.reason,
-            drop.taper_deg,
-            2.0 * drop.radius((t.gates.first().map_or(0.0, |g| g[2])) - st.plane)
+        tr!(
+            "make.three_plate.gate",
+            d = f2(drop.orifice),
+            land = f2(drop.land),
+            face = three.gate_place.face,
+            x = f2(at[0]),
+            y = f2(at[1]),
+            reason = three.gate_place.reason,
+            deg = drop.taper_deg,
+            foot = f2(2.0 * drop.radius(gate_z - st.plane))
         ),
-        format!(
-            "MOLD-GATE-PIN: three plates: the sprue plate {:.1} mm, the floating plate {:.1} mm and the moving half {:.1} mm. Open the parting plane first, by at least {:.1} mm, with the sprue plate and the floating plate held together: the part leaves with the moving half and the gate breaks off. Then open the runner plane at Z {:.2} by at least {:.1} mm and take the runner out by hand. The plan draws no latch, stop bolts or puller pins (OPEN-PIN-DROP).",
-            t.sprue_plate_mm,
-            t.floating_plate_mm,
-            t.moving_plate_mm,
-            t.parting_stroke_mm,
-            t.runner_plane,
-            t.runner_stroke_mm
+        tr!(
+            "make.three_plate.plates",
+            sprue = f1(three.sprue_plate_mm),
+            floating = f1(three.floating_plate_mm),
+            moving = f1(three.moving_plate_mm),
+            parting_stroke = f1(three.parting_stroke_mm),
+            height = f2(three.runner_plane),
+            runner_stroke = f1(three.runner_stroke_mm)
         ),
-        format!(
-            "MOLD-RUNNER: a {:.2} mm full-round runner on the runner plane, {flow:.1} mm from the sprue to each drop, and on past it as a cold-slug well (MOLD-COLD-SLUG).",
-            st.d
-        ),
-        "MOLD-VENT: a cavity vent on each side of the part that has no other cavity behind it, and one at each runner's end. Move them if the last place to fill is elsewhere.".into(),
-        "MOLD-CLAMP: the runner and the cavities push on different planes, so the clamp is checked against the larger of the two areas.".into(),
+        tr!("make.three_plate.runner", d = f2(st.d), flow = f1(flow)),
+        t("make.three_plate.vents").into(),
+        t("make.three_plate.clamp").into(),
     ];
     let holes = crate::gate_weld::weld_lines(
         &crate::make_checks::tris(b.brep),
-        at[2] + t.gate_place.thickness_mm.min(b.wall) / 2.0,
+        at[2] + three.gate_place.thickness_mm.min(b.wall) / 2.0,
         at,
         b.wall,
     );
     for h in holes {
-        out.push(format!(
-            "MOLD-WELD: the melt meets again behind the {:.1} mm hole at ({:.1}, {:.1}): a weld-line risk (an estimate from straight flow paths).",
-            h.hole_mm,
-            h.hole[0],
-            h.hole[1]
+        out.push(tr!(
+            "make.weld",
+            d = f1(h.hole_mm),
+            x = f1(h.hole[0]),
+            y = f1(h.hole[1])
         ));
     }
     if 2.0 * st.r_foot < st.d {
-        out.push(format!(
-            "MOLD-SPRUE: the sprue foot ({:.2} mm) is narrower than the runner ({:.2} mm); a larger taper opens it",
-            2.0 * st.r_foot,
-            st.d
+        out.push(tr!(
+            "make.sprue_foot.runner",
+            foot = f2(2.0 * st.r_foot),
+            d = f2(st.d)
         ));
     }
     out

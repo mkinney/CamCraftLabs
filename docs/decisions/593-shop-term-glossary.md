@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "shop-term glossary in `data/glossary/`: 398 terms from both projects' English UI strings, ranked by count and literal-translation risk; first fill for the top 300 from IATE and TERMIUM Plus only, native term and entry id only, each entry read and accepted for the shop sense; one TSV per language; empty cells say `needs book source`; second source: the native terms that SolidCraft's ja/zh/ar/de/ko catalogs and CamCraft's zh-CN catalog use, one cited message per term, in separate files, disagreeing sources both kept; exact-match SolidCraft UI strings for 31 catalogs (MIT OR Apache-2.0) as `app UI string` rows below book rows; a native Romanian review in `ro-review.tsv` and a `keep-english` status"
+---
+
 <!-- provenance: decision record for the shop-term glossary (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary: terms from both projects, first termbase pass
 

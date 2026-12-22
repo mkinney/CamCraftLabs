@@ -1,3 +1,8 @@
+---
+issue: 27
+summary: "nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run"
+---
+
 ## CamCraftLabs#27 - nc-lint web: a browser linter (WebAssembly)
 
 **Decided.** A new crate `nclint-web` builds `camcraft-nclint` to `wasm32-unknown-unknown` as a `cdylib` with a plain C interface (shared input buffer, `controls()`, `lint()`, `output_ptr()`), and returns JSON. The page is plain HTML, CSS and ES modules, no framework and no npm. The rule data is the engine's built-in JSON rule sets, so the page has every merged rule set (Fanuc 0i-F, Grbl, Haas, LinuxCNC, Mach4, PathPilot). The "link to the rule's fact" is a link to the control's rule file in the repository. Privacy is held by a Content-Security-Policy and by a Node test that scans the page for any other request. The build and the page test run in CI (`nclint-web.yml`); nothing is deployed, and the steps for craftydevs.org are in `docs/nclint-web.md`.

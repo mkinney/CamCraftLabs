@@ -62,6 +62,33 @@ fn the_shipped_tables_have_no_source_problem() {
 }
 
 #[test]
+fn every_glass_filled_plastic_names_both_shrinkage_directions() {
+    // CamCraftLabs#645: the along-flow share (a ratio of the across-flow shrinkage) and the
+    // across-flow note, each from a checked source.
+    let (_r, _p, m, _x) = all();
+    let mut filled = 0;
+    for (id, row) in m.rows.iter().filter(|(_, r)| r.glass_filled) {
+        filled += 1;
+        let mat = mold::material::from_row(id, row).expect("row");
+        let share = mat.shrink_flow.and_then(|c| c.text).expect("share");
+        // Both shares of the source, the lower one only for some cases, and no limit.
+        assert!(
+            share.contains("0.2") && share.contains("in some cases") && share.contains("0.06"),
+            "{id}: {share}"
+        );
+        assert!(row.values["shrink_flow"].max.is_none(), "{id}: a limit");
+        assert!(
+            mat.shrink_cross.and_then(|c| c.text).is_some(),
+            "{id}: no shrink_cross"
+        );
+    }
+    assert!(
+        filled >= 2,
+        "expected the glass-filled nylons, found {filled}"
+    );
+}
+
+#[test]
 fn a_value_without_a_page_or_not_checked_fails() {
     let (r, ..) = all();
     let no_page = table_with(r#"{"max": 1, "unit": "C", "src": "rees", "checked": true}"#);

@@ -1,3 +1,8 @@
+---
+issue: 93
+summary: "camcraft-audit: ten more project rules from data that CamCraft's project file now carries (posted rapids through solid stock, fixture strikes, a path longer than an axis stroke, post against machine, hole depth against stick-out, a plunge with a tool that does not cut at its centre, the same cut twice, spot/drill/tap order, and the exported setup sheet and its run time against the project through a new `sheet` argument); each reports only what is certain, so a clean answer is not a proof; suppressed operations and the certified links of a 3D finish are no longer reported; the in-CamCraft run stays open in CamCraftLabs#162"
+---
+
 ## CamCraftLabs#93 - the rest of the audit rules: the path, the fixture, the machine and the setup sheet
 
 **Decided.** Ten rules for the parts of the owner's table that had none, each with a seeded fault in `crates/camcraft-audit/tests/every_rule.rs` and its near, clean cases in `tests/path_rules.rs`:

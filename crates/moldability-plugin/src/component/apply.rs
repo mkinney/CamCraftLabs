@@ -7,16 +7,17 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
-    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, run, say,
+    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, limits, run, say,
     settings_for, status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
+use crate::text::{t, tf};
 use serde_json::{Value, json};
 
 /// A fix that changes nothing: the panel says why.
 pub(super) fn refuse(why: &str) -> Result<Value, PluginError> {
-    let text = format!("Nothing was changed. {why}");
+    let text = tf("fix.nothing", &[("why", &why)]);
     status(&text)?;
     ui::show_panel(PANEL, true)?;
     say(log::Level::Warn, &format!("moldability: {text}"));
@@ -30,7 +31,7 @@ pub(super) fn take_back(made: &[Value]) -> Result<(), PluginError> {
         let id = reply
             .get("feature")
             .filter(|id| !id.is_null())
-            .ok_or_else(|| invalid("timeline.delete", "a command's reply names no feature"))?;
+            .ok_or_else(|| invalid("timeline.delete", t("error.no_feature")))?;
         run("timeline.delete", &json!({ "features": [id] }))?;
     }
     Ok(())
@@ -42,34 +43,34 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
     let bodies = bodies()?;
     if bodies.len() != 1 {
-        return refuse(&format!(
-            "The fix takes a design with one body; this one has {}.",
-            bodies.len()
-        ));
+        return refuse(&tf("fix.one_body", &[("n", &bodies.len())]));
     }
-    control::progress(0.1, "checking the part");
+    control::progress(0.1, t("progress.checking"));
     let text = export()?;
-    let before = checked(&text, &s, &marks, &bodies)?.check;
+    // The second check uses the memory of the first again: WebAssembly memory never shrinks, so
+    // asked again it would look used up.
+    let memory = limits::memory();
+    let before = checked(&text, &s, &marks, &bodies, memory)?.check;
     let brep = machinability_web::step::read(&text).map_err(PluginError::Unsupported)?;
     let plan = match fix::plan(&before, &brep, kind, finding) {
         Ok(plan) => plan,
         Err(why) => return refuse(&why),
     };
     drop((brep, text));
-    control::progress(0.4, "changing the design");
+    control::progress(0.4, t("progress.changing"));
     let mut made = Vec::new();
     for (command, args) in &plan.commands {
         match run(command, args) {
             Ok(reply) => made.push(reply),
             Err(PluginError::CommandFailed(c)) => {
                 take_back(&made)?;
-                return refuse(&format!("SolidCraft could not do it: {}", c.reason));
+                return refuse(&tf("fix.failed", &[("reason", &c.reason)]));
             }
             Err(e) => return Err(e),
         }
     }
-    control::progress(0.6, "checking the changed design");
-    let after = export().and_then(|text| checked(&text, &s, &marks, &bodies));
+    control::progress(0.6, t("progress.checking_again"));
+    let after = export().and_then(|text| checked(&text, &s, &marks, &bodies, memory));
     let after = match after {
         Ok(after) => after,
         Err(e @ PluginError::Cancelled) => return Err(e),
@@ -80,7 +81,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     };
     if let Err(why) = fix::judge(&before, &after.check, &plan) {
         take_back(&made)?;
-        return refuse(&format!("After the change, {why}."));
+        return refuse(&tf("fix.after", &[("why", &why)]));
     }
     let text = fix::status(&plan);
     draw(after.cells)?;

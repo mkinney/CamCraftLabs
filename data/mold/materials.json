@@ -95,6 +95,8 @@
       "kind": "plastic",
       "family": "amorphous",
       "values": {
+        "rib_minimal": { "min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.6, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "melt": { "min": 195, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 190, "max": 290, "unit": "C", "src": "jones", "page": "43", "checked": true },
         "mold_temp": { "min": 38, "max": 93, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
@@ -128,6 +130,8 @@
       "kind": "plastic",
       "family": "semicrystalline",
       "values": {
+        "rib_minimal": { "min": 0.3, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
         "strip_undercut": { "open": "OPEN-PA66-STRIP", "checked": false },
@@ -140,14 +144,16 @@
       "glass_filled": true,
       "family": "filled",
       "values": {
+        "rib_minimal": { "min": 0.33, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.5, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "melt": { "min": 285, "max": 305, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "mold_temp": { "min": 70, "max": 120, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 3, "unit": "%", "text": "not over, glass-filled nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
         "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
-        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
-        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_flow": { "text": "commonly about 0.2, and in some cases of strongly linear flow under 0.06", "src": "beaumont", "page": "PDF p. 42", "checked": true },
+        "shrink_cross": { "text": "across the flow is the direction that shrinks more; Table 3.1 lists PA66 with 30-35 % glass at an average linear shrinkage of 0.0070 in/in, not a number for each direction", "src": "beaumont", "page": "PDF p. 43 (Table 3.1)", "checked": true },
         "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
       }
@@ -157,6 +163,8 @@
       "kind": "plastic",
       "family": "semicrystalline",
       "values": {
+        "rib_minimal": { "min": 0.3, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 5, "unit": "%", "text": "unfilled PA6", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
@@ -169,12 +177,14 @@
       "glass_filled": true,
       "family": "filled",
       "values": {
+        "rib_minimal": { "min": 0.33, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.5, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
         "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
-        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
-        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_flow": { "text": "commonly about 0.2, and in some cases of strongly linear flow under 0.06", "src": "beaumont", "page": "PDF p. 42", "checked": true },
+        "shrink_cross": { "text": "across the flow is the direction that shrinks more; the polyamides shrink more transverse to flow, and the table gives no glass-filled PA6 row nor a number for each direction", "src": "beaumont", "page": "PDF p. 44", "checked": true },
         "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
       }
@@ -184,6 +194,8 @@
       "kind": "plastic",
       "family": "amorphous",
       "values": {
+        "rib_minimal": { "min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
+        "rib_slight": { "min": 0.66, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit." },
         "strip_undercut": { "max": 2, "unit": "%", "text": "PC and PC blends: best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }

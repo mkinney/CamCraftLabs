@@ -6,8 +6,8 @@ use crate::mesh::{Chart, CylinderChart, Layout, PlaneChart, steps_for};
 use crate::step::p;
 use machinability::geom::{V, cross, dot, len, scale, sub, unit};
 use monstertruck_io::step::load::step_geometry::{
-    CylindricalSurface, InnerSpace, ParametricSurface, ParametricSurface3D, Plane, Point3,
-    SearchNearestParameter, Surface, SurfaceParameter, Transform,
+    CylindricalSurface, ElementarySurface, InnerSpace, ParametricSurface, ParametricSurface3D,
+    Plane, Point3, SearchNearestParameter, Surface, SurfaceParameter, Transform,
 };
 
 fn w(x: monstertruck_io::step::load::step_geometry::Vector3) -> V {
@@ -118,6 +118,22 @@ impl<'a> GenericChart<'a> {
         best.map(|(uv, _)| uv)
     }
 
+    /// The (u, v) of a cone's tip: every u is right there, so it takes the hint's. The point search
+    /// finds nothing at the tip, where the surface has no derivative along u, and the tip can be
+    /// far outside the range of v that the coarse search covers (mkinney/nc2sc#47). The lines of
+    /// the cone at u and half a turn on are straight in v and meet at the tip.
+    fn apex(&self, hint: Option<(f64, f64)>) -> Option<(f64, f64)> {
+        let Surface::ElementarySurface(ElementarySurface::ConicalSurface(_)) = self.s else {
+            return None;
+        };
+        let u = hint.map_or(0.0, |h| h.0);
+        let across = |v: f64| sub(self.point(u, v), self.point(u + std::f64::consts::PI, v));
+        let (d0, d1) = (across(0.0), across(1.0));
+        let slope = sub(d1, d0);
+        let v = -dot(d0, slope) / dot(slope, slope);
+        v.is_finite().then_some((u, v))
+    }
+
     /// The largest distance between the surface and the two triangles of each cell of an
     /// `nu` x `nv` grid over the box, at the centroids of the triangles of either diagonal, and
     /// at the middle of the cell edges along u and along v: (along u, along v, across).
@@ -176,8 +192,10 @@ impl Chart for GenericChart<'_> {
         if let Some(uv) = near(search(hint)) {
             return Some(uv);
         }
-        let start = self.presearch(q)?;
-        near(search(Some(start))).or_else(|| near(Some(start)))
+        let start = self.presearch(q);
+        near(start.and_then(|s| search(Some(s))))
+            .or_else(|| near(start))
+            .or_else(|| near(self.apex(hint)))
     }
     fn point(&self, u: f64, v: f64) -> V {
         p(self.s.subs(u, v))

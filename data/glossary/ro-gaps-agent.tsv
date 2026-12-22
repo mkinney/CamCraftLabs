@@ -1,0 +1,28 @@
+# provenance: agent translation into ro of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+75	scallop	ridge left between neighbouring ball-end passes	ro	creastă	agent claude-opus-5-5 2026-12-19	agent	
+80	stepover	sideways distance between neighbouring passes	ro	pas lateral	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	ro	avans pe dinte	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	ro	contraînclinare	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
+144	core	mould half forming the inside shape	ro	miez	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages
+151	solid	closed volume body	ro	corp solid	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	ro	înclinare	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	ro	angajarea frezei	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+210	workholding	everything that holds the work on the machine	ro	prinderea piesei	agent claude-opus-5-5 2026-12-19	agent	
+213	gusset	triangular stiffening plate in a corner	ro	guseu	agent claude-opus-5-5 2026-12-19	agent	
+220	soft jaws	machinable jaws cut to fit the part	ro	bacuri moi	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ro	burghiu de punctat	agent claude-opus-5-5 2026-12-19	agent-doubt	
+240	thread mill	cutter that makes a thread by helical interpolation	ro	freză de filetat	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ro	prelucrare 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ro	freză de teșit	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ro	placă de prindere	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	ro	placă de bază	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	ro	rază la colț	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
+307	surface finish	roughness requirement of a surface	ro	calitatea suprafeței	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	ro	colț ascuțit	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	ro	piesă turnată	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	ro	bavură	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	ro	unghi de demulare	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	ro	oțel inoxidabil	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	ro	gaură filetată	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	ro	prelucrare în 5 axe	agent claude-opus-5-5 2026-12-19	agent	

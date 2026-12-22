@@ -1,6 +1,7 @@
 //! Coordinate transforms that stay active until a code cancels them: polar coordinates, scaling,
 //! mirror image, rotation, tilted plane, dynamic work offset, cylinder and polar interpolation,
-//! lathe diameter mode, and the rotation kept in a work offset. The walk does not compute them:
+//! lathe diameter mode, tool centre point control, and the rotation kept in a work offset. The walk
+//! does not compute them:
 //! while one is active, no position is known.
 //! Which code starts and cancels each one is from the ncfacts of the four controls
 //! (G68.1, G68.3 and G68.4 have no fact there: decision file); our own code.
@@ -16,8 +17,10 @@ use crate::unread::{repeated, unread_g};
 
 /// The transforms that are active independently of each other. The first three are the mirror
 /// image of X, Y and Z, because a cancel can name one axis only.
-const KINDS: usize = 11;
+const KINDS: usize = 12;
 const MIRROR: usize = 0;
+const SCALING: usize = 4;
+const ROTATION: usize = 5;
 
 /// Every work offset may be rotated: bits 0 to 9 of `Transforms::rotated`.
 const ANY_OFFSET: u16 = 0x3FF;
@@ -33,6 +36,10 @@ pub(crate) struct Transforms {
     rotated: u16,
     /// The program has a line that rotates a work offset.
     rotates: bool,
+    /// The last G68 had an I, J or K word: on FANUC a conversion in space, not in the plane.
+    in_space: bool,
+    /// A G69 has ended a rotation in the plane, and no absolute move has followed.
+    pub(crate) cancelled: Mode<()>,
 }
 
 /// The transform that a code starts (`true`) or cancels (`false`). A code that has this meaning
@@ -46,10 +53,10 @@ fn switch(c: Code) -> Option<(usize, bool)> {
         501 | 1000 => (MIRROR, false),
         160 => (3, true),
         150 => (3, false),
-        510 => (4, true),
-        500 => (4, false),
-        680..=684 => (5, true),
-        690 => (5, false),
+        510 => (SCALING, true),
+        500 => (SCALING, false),
+        680..=684 => (ROTATION, true),
+        690 => (ROTATION, false),
         2680 => (6, true),
         2690 => (6, false),
         2540 => (7, true),
@@ -60,6 +67,10 @@ fn switch(c: Code) -> Option<(usize, bool)> {
         80 => (9, false),
         // Cylinder mapping: the same code ends it, with words that differ. It is not followed.
         71 | 1070 => (10, true),
+        // Tool centre point control: the words give the tool tip, and the axes go elsewhere when the
+        // tool or the table is tilted. Any plain length offset, or its cancel, ends it.
+        434 | 435 | 2340 => (11, true),
+        430 | 440 | 490 => (11, false),
         _ => return None,
     })
 }
@@ -138,6 +149,14 @@ impl Transforms {
             return false;
         };
         let before = self.active;
+        if kind == ROTATION {
+            self.cancelled = match self.plane_rotation() {
+                _ if on => Mode::Unset,
+                Mode::Set(true) => Mode::Set(()),
+                Mode::Unknown => Mode::Unknown,
+                _ => self.cancelled,
+            };
+        }
         let to = if on { Mode::Set(c) } else { Mode::Unset };
         if kind == MIRROR {
             // The axes that the block names; with no axis word, all of them.
@@ -149,6 +168,9 @@ impl Transforms {
             }
         } else {
             self.active[kind] = to;
+        }
+        if c == g(680) {
+            self.in_space = ['I', 'J', 'K'].iter().any(|l| b.has(*l));
         }
         on || self.active != before
     }
@@ -216,6 +238,14 @@ impl Transforms {
         if self.rotates || self.rotated != 0 {
             self.rotated = ANY_OFFSET;
         }
+        self.doubt_cancelled();
+    }
+
+    /// After a block that may have made the absolute move that a G69 needs.
+    pub fn doubt_cancelled(&mut self) {
+        if !self.cancelled.is_unset() {
+            self.cancelled = Mode::Unknown;
+        }
     }
 
     /// The state after lines that may or may not have run.
@@ -224,7 +254,29 @@ impl Transforms {
             *slot = slot.merge(other);
         }
         self.rotated |= ran.rotated;
+        self.in_space |= ran.in_space;
+        self.cancelled = self.cancelled.merge(ran.cancelled);
         self
+    }
+
+    /// Whether a G68 rotation in the plane is active. A G68 in space is not known to be one, and
+    /// G68.1 to G68.4 are other functions.
+    pub fn plane_rotation(&self) -> Mode<bool> {
+        match self.active[ROTATION] {
+            Mode::Set(c) if c == g(680) && !self.in_space => Mode::Set(true),
+            Mode::Set(c) if c == g(680) => Mode::Unknown,
+            Mode::Unknown => Mode::Unknown,
+            Mode::Set(_) | Mode::Unset => Mode::Set(false),
+        }
+    }
+
+    /// Whether scaling (G51) is active.
+    pub fn scaling(&self) -> Mode<bool> {
+        match self.active[SCALING] {
+            Mode::Set(_) => Mode::Set(true),
+            Mode::Unknown => Mode::Unknown,
+            Mode::Unset => Mode::Set(false),
+        }
     }
 
     /// Whether a transform is active or may be.

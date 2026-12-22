@@ -8,7 +8,9 @@
 //! docs/decisions/576-make-mold-action.md).
 
 use crate::report;
+use crate::text::{t, tf};
 use findings::{Report, Severity};
+use machinability_plugin::Memory;
 use machinability_plugin::report::Cell;
 use mold::make::{Made, MakeSettings, Plan};
 use mold::make_gate::GateKind;
@@ -31,16 +33,14 @@ pub fn settings(
     // Molded rubber has no mold of `mold make` (CamCraftLabs#619).
     mold::rubber::refuse_make(&check.process)?;
     let gate = match gate {
-        Some(g) => GateKind::parse(g).map_err(|e| format!("Gate type: {e}"))?,
+        Some(g) => GateKind::parse(g).map_err(|e| tf("error.gate", &[("reason", &e)]))?,
         None => GateKind::default(),
     };
     let machine = match (mold::cast::is_casting(&check.process), machine) {
         (true, _) => String::new(),
         (false, Some(m)) => m.to_string(),
         (false, None) => {
-            return Err(
-                "Choose the injection machine in Settings: the mold is sized for its nozzle, shot and clamp, and there is no default machine.".into(),
-            );
+            return Err(t("error.machine").into());
         }
     };
     Ok(MakeSettings {
@@ -70,7 +70,7 @@ pub fn refusal(report: &Report) -> Option<String> {
             FIT_RULES.contains(&f.rule_id.as_str())
                 && matches!(f.severity, Severity::Unsafe | Severity::WillFail)
         })
-        .map(|f| format!("The mold does not fit ({}): {}", f.rule_id, f.what))
+        .map(|f| tf("make.refused", &[("rule", &f.rule_id), ("what", &f.what)]))
 }
 
 /// The SolidCraft commands of the plan, in order: the CLI's script without the offered draft
@@ -98,6 +98,11 @@ pub struct Planned {
     pub cells: Vec<(String, Cell)>,
 }
 
+/// Why a design with none or several `bodies` is refused.
+pub fn one_body(bodies: &[String]) -> String {
+    tf("make.one_body", &[("n", &bodies.len())])
+}
+
 /// The block's size, mm.
 pub fn block_mm(plan: &Plan) -> [f64; 3] {
     [0, 1, 2].map(|k| plan.block_max[k] - plan.block_min[k])
@@ -106,15 +111,13 @@ pub fn block_mm(plan: &Plan) -> [f64; 3] {
 /// The panel's status after the mold is made.
 pub fn status(plan: &Plan) -> String {
     let [x, y, z] = block_mm(plan).map(machinability_plugin::panel::mm);
-    let split = if plan.three_plate.is_some() {
-        "split into three plates"
+    let id = if plan.three_plate.is_some() {
+        "make.three_plate"
     } else {
-        "split at the parting plane"
+        "make.two_plate"
     };
-    format!(
-        "Made the mold: block {x} x {y} x {z} mm, {} cuts, {split}. Undo to go back.",
-        plan.cuts.len()
-    )
+    let cuts = plan.cuts.len();
+    tf(id, &[("x", &x), ("y", &y), ("z", &z), ("cuts", &cuts)])
 }
 
 /// Plans the mold of the exported design (one body) with `s`, `machine` and `gate`, and names
@@ -136,17 +139,29 @@ pub fn plan_marked(
     step_text: &str,
     s: &mold::Settings,
     marks: &[Value],
-    (machine, gate): (Option<&str>, Option<&str>),
+    choice: (Option<&str>, Option<&str>),
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Planned, String> {
+    plan_within(step_text, s, marks, choice, bodies, model_faces, None)
+}
+
+/// [`plan_marked`], refused before the plan when it would need more than `memory` has left
+/// (CamCraftLabs#760).
+pub fn plan_within(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
+    (machine, gate): (Option<&str>, Option<&str>),
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Planned, String> {
     let [body] = bodies else {
-        return Err(format!(
-            "Make mold takes a design with one body; this one has {}.",
-            bodies.len()
-        ));
+        return Err(one_body(bodies));
     };
     let brep = crate::read_step(step_text)?;
+    crate::memory::check(&brep, s, memory)?;
     let s = &crate::hinge::with_marks(s, &brep, marks)?;
     let made = mold::make::make(body, &brep, &settings(s, machine, gate, body)?)?;
     let refusal = refusal(&made.report);

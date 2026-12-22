@@ -5,6 +5,7 @@
 //! JSON way cost about 700,000 of the listener's fixed 1,000,000 fuel in #389's mock harness.
 //! Provenance: our own code against SolidCraft's panel declarations (Apache-2.0), v0.60.2.
 
+use crate::text::Lookup;
 use serde_json::{Map, Value, json};
 
 /// One node of the panel's layout.
@@ -34,23 +35,23 @@ pub const fn table(bind: &'static str, label: &'static str) -> Widget {
 }
 
 /// One layout node as plugin.json's JSON.
-fn node(w: &Widget) -> Value {
+fn node(w: &Widget, text: Lookup) -> Value {
     match w {
         Widget::Group(children) => json!({"widget": {"group": children}}),
         Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
             .iter()
-            .map(|(label, child)| json!({"label": label, "child": child}))
+            .map(|(label, child)| json!({"label": text(label), "child": child}))
             .collect::<Vec<_>>()}}),
         Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
             .iter()
-            .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+            .map(|(entry, label)| json!({"label": text(label), "icon": null, "entry": entry}))
             .collect::<Vec<_>>()}}),
         Widget::Table {
             bind,
             label,
             on_select,
         } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
-            "columns": [{"key": "text", "label": label, "unit": null}],
+            "columns": [{"key": "text", "label": text(label), "unit": null}],
             "select": if on_select.is_none() { "none" } else { "single" },
             "on_select": on_select, "on_edit": null}}}),
     }
@@ -60,12 +61,18 @@ fn node(w: &Widget) -> Value {
 /// points tall (a manifest hint the WIT records do not carry), with `layout`'s nodes (node 0 is
 /// the root), as `runtime.ui` in plugin.json holds them. Every table has one text column:
 /// SolidCraft 0.60.2 gives each column the same width and cuts a cell's text at its edge
-/// (CamCraftLabs#309).
-pub fn declarations(id: &str, title: &str, height: f64, layout: &[Widget]) -> Value {
-    let nodes: Vec<Value> = layout.iter().map(node).collect();
+/// (CamCraftLabs#309). `text` gives the text of the title and of each label ([`crate::text`]).
+pub fn declarations(
+    id: &str,
+    title: &'static str,
+    height: f64,
+    layout: &[Widget],
+    text: Lookup,
+) -> Value {
+    let nodes: Vec<Value> = layout.iter().map(|w| node(w, text)).collect();
     let mut panel = Map::new();
     panel.insert("id".into(), json!(id));
-    panel.insert("title".into(), json!(title));
+    panel.insert("title".into(), json!(text(title)));
     panel.insert("zones".into(), json!(["right", "bottom"]));
     panel.insert("default_height".into(), json!(height));
     panel.insert("layout".into(), json!({"root": 0, "nodes": nodes}));

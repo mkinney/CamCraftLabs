@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim collision in machine coordinates: `[geometry] frame = \"machine\"` (G53, Z at the spindle nose), the job's `--work-offset` and `--tool-envelope`, every axis of the path placed by what it is measured from and \"not simulated\" where that is not known; the solids that a file has are checked and their hits reported though others are missing; the 770MX table placed from UM10587 and TD10627 (`calibration`, to be measured); the cycle time holds feed moves to the per-axis feed limits"
+---
+
 ## CamCraftLabs#121 - nc-sim collision in machine coordinates, with the job's work offset and tool
 
 **Decided.**

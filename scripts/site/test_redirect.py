@@ -200,7 +200,7 @@ class RedirectCheckTests(unittest.TestCase):
             write_site(site)
             (site / "nclint-web" / "examples").mkdir()
             (site / "nclint-web" / "examples" / "index.html").write_text("x")
-            self.assertEqual(rc.paths(site), [".", "nclint-web/", "nclint-web/examples/", "r1/"])
+            self.assertEqual(rc.paths(site), [".", "docs/", "nclint-web/", "nclint-web/examples/", "r1/"])
             self.assertEqual(rc.main(["paths", t]), 0)
         self.assertEqual(rc.main(["moved", "x"]), 2)
         self.assertEqual(rc.main([]), 2)
@@ -214,7 +214,11 @@ class SwitchTests(unittest.TestCase):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
         self.deploy = self.code[self.code.index("\n  deploy:"):self.code.index("\n  redirect:")]
-        self.redirect = self.code[self.code.index("\n  redirect:"):]
+        # The redirect job ends at the next job key (the `pages` job follows it since CamCraftLabs#860).
+        start = self.code.index("\n  redirect:")
+        mark = re.search(r"(?m)^  [a-z][\w-]*:\n", self.code[start + len("\n  redirect:"):])
+        end = start + len("\n  redirect:") + mark.start() if mark else len(self.code)
+        self.redirect = self.code[start:end]
 
     def test_the_two_jobs_exclude_each_other_on_one_variable(self):
         self.assertIn("if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT != 'on'", self.deploy)

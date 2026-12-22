@@ -10,6 +10,7 @@
 //! Elastomers and Thermoplastics Engineering Design Guide, 2011) are in data/mold/ and
 //! docs/decisions/619-rubber-molding.md.
 
+use crate::catalog::{t, tr};
 use crate::check::{Check, Mark};
 use crate::data::{Row, materials, processes};
 use crate::hit::{Hit, HitSpec, face_list, hit};
@@ -41,7 +42,9 @@ pub const PART_RULES: [&str; 6] = [
 ];
 
 /// Why `mold make` makes no mold for this process.
-pub const MAKE_REFUSED: &str = "process rubber: mold make does not make a rubber mold. A rubber mold is a compression, transfer or injection mold for an elastomer, with its own cavity, flash and vent practice, so the injection, casting and silicone molds of mold make do not apply. Run mold check with --process rubber for the part rules.";
+pub fn make_refused() -> &'static str {
+    t("rubber.make_refused")
+}
 
 /// The open question that holds the strippable undercut of rubber.
 const OPEN_UNDERCUT: &str = "OPEN-RUBBER-UNDERCUT";
@@ -53,7 +56,7 @@ pub fn is_rubber(process: &str) -> bool {
 /// `mold make` refuses rubber with the reason.
 pub fn refuse_make(process: &str) -> Result<(), String> {
     if is_rubber(process) {
-        return Err(MAKE_REFUSED.into());
+        return Err(make_refused().into());
     }
     Ok(())
 }
@@ -63,7 +66,7 @@ pub fn row() -> Result<Row, String> {
     processes()?
         .rows
         .remove(PROCESS)
-        .ok_or(format!("processes.json has no row {PROCESS}"))
+        .ok_or_else(|| tr!("rubber.no_row", process = PROCESS))
 }
 
 /// The materials that the process takes.
@@ -78,9 +81,11 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
     let ids = materials_of()?;
     let key = id.trim().to_ascii_lowercase();
     if !ids.contains(&key) {
-        return Err(format!(
-            "material '{id}': process {PROCESS} takes {}",
-            ids.join(", ")
+        return Err(tr!(
+            "rubber.takes",
+            id = id,
+            process = PROCESS,
+            list = ids.join(", ")
         ));
     }
     let table = materials()?;
@@ -88,9 +93,7 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
         .rows
         .get(&key)
         .filter(|r| r.kind == "elastomer")
-        .ok_or(format!(
-            "material '{id}' is not an elastomer of materials.json"
-        ))?;
+        .ok_or_else(|| tr!("rubber.not_elastomer", id = id))?;
     Ok((
         key,
         Material {
@@ -102,8 +105,12 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
             strip_open: Some(OPEN_UNDERCUT.into()),
             draft_min: None,
             bend: None,
+            rib_minimal: None,
+            rib_slight: None,
             glass_filled: false,
             glass: None,
+            shrink_flow: None,
+            shrink_cross: None,
         },
     ))
 }
@@ -113,17 +120,14 @@ pub fn valid_hardness(h: f64) -> Result<f64, String> {
     if h.is_finite() && h > 0.0 && h <= 100.0 {
         Ok(h)
     } else {
-        Err("hardness: give Shore A as a number above 0 and at most 100".into())
+        Err(t("rubber.hardness.invalid").into())
     }
 }
 
 /// A hardness given for a process that does not read it is refused, so it is not silently ignored.
 pub fn refuse_hardness(s: &Settings) -> Result<(), String> {
     if s.hardness.is_some() && !is_rubber(&s.process) {
-        return Err(format!(
-            "hardness: it applies to the rubber process only, not to {}",
-            s.process
-        ));
+        return Err(tr!("rubber.hardness.process", process = s.process));
     }
     Ok(())
 }
@@ -139,9 +143,13 @@ fn undercuts(rules: &Rules, hits: Vec<Hit>) -> Vec<Hit> {
                 HitSpec {
                     rule: "RUBBER-UNDERCUT",
                     severity: None,
-                    what: format!("faces {} hold the part by {measured}", face_list(&h.faces)),
+                    what: tr!(
+                        "rubber.undercut.what",
+                        faces = face_list(&h.faces),
+                        measured = measured
+                    ),
                     detail: h.finding.location.detail.clone().unwrap_or_default(),
-                    measure: Some((measured, format!("no limit cited ({OPEN_UNDERCUT})"))),
+                    measure: Some((measured, tr!("rubber.undercut.limit", open = OPEN_UNDERCUT))),
                     extra: String::new(),
                     first_fix: None,
                     faces: h.faces,
@@ -171,14 +179,11 @@ fn hardness(rules: &Rules, shore: Option<f64>, under: &[Hit]) -> Result<Option<H
         HitSpec {
             rule: "RUBBER-HARDNESS",
             severity: None,
-            what: format!(
-                "{h} Shore A with an undercut at faces {}",
-                face_list(&faces)
-            ),
-            detail: format!("faces {}", face_list(&faces)),
+            what: tr!("rubber.hardness.what", h = h, faces = face_list(&faces)),
+            detail: tr!("rubber.hardness.place", faces = face_list(&faces)),
             measure: Some((
-                format!("hardness {h} Shore A"),
-                format!("{lo}-{hi} Shore A for a part with an undercut"),
+                tr!("rubber.hardness.measure", h = h),
+                tr!("rubber.hardness.limit", lo = lo, hi = hi),
             )),
             extra: String::new(),
             first_fix: None,
@@ -192,20 +197,20 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let rules = rules()?;
     let (mat_id, mat) = material(&s.material)?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
-        return Err("the pull direction must not be zero".into());
+        return Err(t("check.no_pull").into());
     }
     if !(s.spacing.is_finite() && s.spacing > 0.0) {
-        return Err("the sample spacing must be above 0".into());
+        return Err(t("check.no_spacing").into());
     }
     if !s.side_actions.is_empty() || s.texture_depth.is_some() {
-        return Err("process rubber: a side action or a texture does not apply (the rubber stretches off the core, and the guide gives no texture rule)".into());
+        return Err(t("rubber.no_options").into());
     }
     let shore = s.hardness.map(valid_hardness).transpose()?;
     let mut s = s.clone();
     s.pull = unit(s.pull);
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
-        return Err(format!("{file}: the part has no surface mesh"));
+        return Err(tr!("check.no_mesh", file = file));
     }
     let low = brep
         .faces

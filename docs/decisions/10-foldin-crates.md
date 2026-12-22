@@ -1,3 +1,8 @@
+---
+issue: 10
+summary: "Fold-in crates `camcraft-nclint` and `camcraft-ncfacts`: JSON rules generated from TOML with a parity test, only CamCraft's workspace dependencies, a CI job that copies the crates into a CamCraft clone"
+---
+
 ## CamCraftLabs#10 - Fold-in-ready crates camcraft-nclint and camcraft-ncfacts, checked inside a CamCraft workspace
 
 **Decided.** Two new crates sit next to the Labs crates: `crates/camcraft-nclint` and `crates/camcraft-ncfacts`. They are the fold-in form: the same engines, with CamCraft's conventions. Edition 2024 and MSRV 1.95 come from the workspace. The only dependencies are `serde`, `serde_json` and `thiserror`, written as `{ workspace = true }`; the Labs root manifest now has a `[workspace.dependencies]` table with the same three entries as CamCraft's, so one manifest is valid in both workspaces. Errors are `thiserror` enums (`camcraft_nclint::Error`, `camcraft_ncfacts::Error`). The API is `camcraft_ncfacts::FactSet::{load, query}` (with a `Query` builder) and `camcraft_nclint::{RuleSet::load, RuleSet::builtin, lint}`; a `Finding` has the line, the rule id, and the cited fact (`doc`, `page`, `fact`).

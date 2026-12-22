@@ -12,6 +12,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 7	sheet	one page of an engineering drawing, or sheet metal stock	ro	tablă	RO-DROBOTA-1989 pp. 32-33	medium	sense: sheet metal
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ro	trecere	RO-VOICU-1989 pp. 6-7	medium	also: pp. 52-53
 9	fixture	custom device that locates and clamps the work	ro	dispozitiv de prindere	RO-VOICU-1989 pp. 74-75	high	also: dispozitiv de fixare (RO-BELCIN-2011 p. 286)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro	compensarea lungimii sculei	HEIDENHAIN-TNC640-RO p. 144	medium	sense: tool length offset; first pass 2026-12-19
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro	finisare	RO-VOICU-1989 pp. 28-29	medium	sense: the finishing pass, opposite of degroșare
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro	ajustaj	RO-BELCIN-2011 p. 39	high	also in RO-HUSEIN-1989 pp. 4-5
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ro	desen de execuție	RO-BELCIN-2011 p. 303	high	also: desen tehnic; RO-NEGOMIREANU-1984 pp. 4-5
@@ -19,6 +20,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ro	plăcuță din carburi metalice	RO-VOICU-1989 pp. 68-69	medium	sense: carbide tip on a turning tool; short form plăcuță
 19	joint	relation that places components and allows motion between them; also a weld joint	ro	îmbinare	RO-BELCIN-2011 p. 319	high	sense: weld or fixed joint (îmbinare sudată); also RO-DROBOTA-1989 pp. 32-33
 19	joint	relation that places components and allows motion between them; also a weld joint	ro	articulație	RO-BELCIN-2011 p. 40	medium	sense: a joint that allows motion
+19	joint	relation that places components and allows motion between them; also a weld joint	ro	articulație cilindrică	RO-DICT-MECH-METAL p. 115	low	sense: revolute joint; third pass 2026-12-19; dictionary entry cylindrical hinge
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	ro	racordare	RO-BELCIN-2011 p. 24	high	also: rază de racordare; RO-NEGOMIREANU-1984 pp. 32-33; covers concave and convex
 21	control	the CNC control unit of the machine (also UI: a control widget)	ro	comandă numerică	RO-VOICU-1989 pp. 22-23	medium	sense: numerical control as a method; the control unit itself is not named
 24	floor	flat bottom of a pocket or step	ro	fund	RO-VOICU-1989 pp. 8-9	medium	sense: fundul canalului (bottom of a slot); also pp. 54-55
@@ -55,7 +57,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 61	blank	pre-cut piece of stock ready for machining	ro	semifabricat	RO-BELCIN-2011 p. 36	high	also RO-HUSEIN-1989 pp. 100-101; same word as stock
 65	facing	cutting a flat surface across the end or top of the work	ro	strunjire plană	RO-VOICU-1989 pp. 84-85	medium	also: strunjire frontală (pp. 78-79)
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ro	racordare	RO-BELCIN-2011 p. 24	high	also: rază de racordare; RO-NEGOMIREANU-1984 pp. 32-33
+68	datum	reference feature or point that dimensions are measured from	ro	punct de referință	RO-DICT-MECH-METAL p. 117	medium	first pass 2026-12-19
 69	gauge	measuring tool or fixed size check	ro	calibru	RO-BELCIN-2011 p. 28	high	also: calibru-inel, calibru-tampon (RO-VOICU-1989 pp. 68-69)
+71	lead-in	approach move that brings the tool onto the cut smoothly	ro	apropiere	HEIDENHAIN-TNC640-RO p. 158	high	first pass 2026-12-19; word read in 4 documents
 72	tap	tool that cuts an internal thread in a drilled hole	ro	tarod	RO-BELCIN-2011 p. 59	high	also RO-VOICU-1989 pp. 42-43
 73	allowance	material left on a surface for a later operation	ro	adaos de prelucrare	RO-BELCIN-2011 p. 25	high	also RO-HUSEIN-1989 pp. 100-101
 74	finishing	final cutting to size with a light cut	ro	finisare	RO-VOICU-1989 pp. 28-29	medium	
@@ -69,20 +73,25 @@ rank	term	meaning	language	native_term	source	confidence	note
 91	cavity	mould half or recess that forms the part shape	ro	matriță	RO-HUSEIN-1989 pp. 82-83	low	sense: the die or mould as a whole, not the cavity half
 93	profile	outline of a part or the operation that cuts along that outline	ro	profil	RO-VOICU-1989 pp. 196-197	medium	sense: profile of a tool or a cut shape
 94	cut	one cutting action or the material removed by it	ro	așchiere	RO-BELCIN-2011 p. 5	medium	sense: cutting as a process (prelucrare prin așchiere); also: tăiere
+96	lead-out	exit move that takes the tool off the cut smoothly	ro	îndepărtare	HEIDENHAIN-TNC640-RO p. 158	medium	third pass 2026-12-19; leaving a contour
 98	plane	flat infinite reference surface	ro	plan	RO-BELCIN-2011 p. 26	medium	sense: plan de proiecție
 99	surface	zero-thickness face geometry	ro	suprafață	RO-BELCIN-2011 p. 16	high	also RO-VOICU-1989 pp. 6-7
+100	dwell	pause of the tool at a position (G4)	ro	durată de temporizare	HEIDENHAIN-TNC640-RO PDF p. 465	medium	second pass 2026-12-19; FUNCTION FEED DWELL; Romanian edition of the TNC 640 manual
 101	rapids	rapid (G0) positioning moves	ro	deplasări rapide	RO-VOICU-1989 pp. 150-151	medium	same source as rapid
 103	stepdown	depth cut in one pass (axial depth per layer)	ro	adâncime de așchiere	RO-VOICU-1989 pp. 52-53	medium	old spelling adîncime
 106	origin	zero point of a coordinate system	ro	origine	RO-DROBOTA-1989 pp. 36-37	medium	sense: origin of the coordinate axes
+107	balloon	circled item number pointing to a part	ro	număr de poziție	RO-HUSEIN-1989 PDF p. 39	medium	first pass 2026-12-19
 108	flush	flow of dielectric fluid through the cut	ro	lichid dielectric	RO-VOICU-1989 pp. 194-195	low	sense: the dielectric fluid itself; the flushing flow is not named
 109	flutes	number of cutting edges (helical grooves) of a cutter	ro	canale elicoidale	RO-VOICU-1989 pp. 32-33	medium	same source as flute
 110	rib	thin wall added to stiffen a part	ro	nervură	RO-BELCIN-2011 p. 223	medium	also p. 209 (carcasă nervurată)
 113	undercut	region a tool cannot reach from straight above; also a relief groove	ro	degajare	RO-BELCIN-2011 p. 6	medium	sense: relief groove (degajarea filetului); the CAM sense is not in the books
 114	material	workpiece material (steel, aluminium)	ro	material	RO-BELCIN-2011 p. 36	medium	
+116	component	one part or subassembly placed in an assembly	ro	element component	RO-HUSEIN-1989 PDF p. 43	high	first pass 2026-12-19; word read in 8 documents
 117	through	going all the way through the part	ro	străpuns	RO-BELCIN-2011 p. 133	high	gaură străpunsă; also RO-VOICU-1989 pp. 44-45
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ro	portsculă	RO-VOICU-1989 pp. 126-127	medium	lathe: portcuțit (pp. 18-19)
 119	program	the NC program the machine runs	ro	program	RO-VOICU-1989 pp. 18-19	medium	
 120	collet	slotted sleeve that grips a tool or bar when tightened	ro	bucșă elastică	RO-VOICU-1989 pp. 46-47	medium	also pp. 44-45
+121	flat pattern	unfolded flat shape of a sheet metal part	ro	lungime desfășurată	RO-DICT-MECH-METAL p. 126	low	third pass 2026-12-19; sense: developed length
 125	roughing	fast bulk removal of material, leaving some for finishing	ro	degroșare	RO-VOICU-1989 pp. 8-9	high	also RO-ORGANE-1973 pp. 116-117
 126	title block	box on a drawing with part name, scale, author	ro	indicator	RO-BELCIN-2011 p. 18	high	SR ISO 7200; also RO-NEGOMIREANU-1984 pp. 86-87
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ro	arbore principal	RO-VOICU-1989 pp. 32-33	medium	also pp. 50-51
@@ -96,6 +105,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 141	outline	outer boundary curve of a shape	ro	contur	RO-NEGOMIREANU-1984 pp. 12-13	medium	also RO-DROBOTA-1989 pp. 72-73
 142	boring	enlarging a hole with a single-point tool	ro	alezare	RO-BELCIN-2011 p. 27	high	also RO-VOICU-1989 pp. 44-45
 145	hatch	pattern of lines filling a cut area	ro	hașură	RO-NEGOMIREANU-1984 pp. 12-13	high	also RO-DROBOTA-1989 pp. 34-35 (suprafață hașurată)
+152	contour	operation that follows a profile wall with the tool side	ro	contur	RO-DICT-MECH-METAL p. 96	high	first pass 2026-12-19; word read in 12 documents
 155	mill	milling machine, or to cut with a rotating cutter	ro	mașină de frezat	RO-VOICU-1989 pp. 34-35	medium	sense: milling machine
 157	vise	machine vise: two jaws that clamp the work on the table	ro	menghină	RO-BELCIN-2011 p. 283	medium	
 158	chamfer	small angled cut that replaces a sharp edge	ro	teșitură	RO-BELCIN-2011 p. 25	high	also RO-VOICU-1989 pp. 44-45
@@ -105,7 +115,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 171	rotary	rotary axis or table that turns the work	ro	masă rotativă	RO-VOICU-1989 pp. 6-7	medium	also pp. 24-25
 172	assembly	design made of several placed parts	ro	ansamblu	RO-BELCIN-2011 p. 35	medium	also p. 4
 175	scale	ratio of drawing size to real size	ro	scară	RO-BELCIN-2011 p. 18	medium	SR EN ISO 5455
+177	plunge	straight axial move of the tool into the material	ro	pătrundere	HEIDENHAIN-TNC640-RO p. 246	high	first pass 2026-12-19; word read in 6 documents
 181	projection	method of placing views (first or third angle)	ro	proiecție	RO-BELCIN-2011 p. 26	medium	plan de proiecție
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ro	frezare în sensul avansului	RO-DICT-MECH-METAL p. 77	medium	first pass 2026-12-19
 188	turret	indexing tool carrier on a lathe	ro	revolver	RO-VOICU-1989 pp. 132-133	medium	strung revolver (turret lathe)
 189	electrode	the tool that sparks the shape in EDM	ro	electrod	RO-BELCIN-2011 p. 319	low	sense: welding electrode; the EDM electrode is not named
 190	clamp	device that presses the work down or together	ro	bridă	RO-BELCIN-2011 p. 287	medium	in a clamping fixture
@@ -118,7 +130,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 204	sheet metal	parts made by bending flat sheet	ro	tablă	RO-DROBOTA-1989 pp. 32-33	medium	
 205	groove	narrow recess cut around or into a part	ro	canal	RO-BELCIN-2011 p. 14	high	also RO-VOICU-1989 pp. 2-4
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ro	dinte	RO-DROBOTA-1989 pp. 90-91	medium	
+209	helix	spiral entry path that ramps the tool down into the material	ro	elice	RO-DICT-MECH-METAL p. 232	high	first pass 2026-12-19; word read in 8 documents
 211	blind	hole or pocket that does not go through	ro	gaură înfundată	RO-BELCIN-2011 p. 133	high	also RO-VOICU-1989 pp. 44-45
+217	peck	drilling in steps, backing out to clear chips	ro	găurire în trepte	RO-DICT-MECH-METAL p. 487	medium	second pass 2026-12-19; dictionary: step-by-step drilling
+217	peck	drilling in steps, backing out to clear chips	ro	ciocănire	HEIDENHAIN-TNC640-RO p. 700	medium	third pass 2026-12-19
 219	shop	machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	
 226	kerf	width of material removed by a saw, laser, plasma or wire	ro	tăietură	RO-VOICU-1989 pp. 200-201	low	sense: the cut made by a jet; the kerf width is not named
 227	workshop	the machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	
@@ -130,6 +145,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 236	threading	cutting a screw thread	ro	filetare	RO-BELCIN-2011 p. 62	high	also RO-VOICU-1989 pp. 42-43
 238	workpiece	the part being machined	ro	piesă de prelucrat	EURLEX-2023-1230-RO p. L 165/64	high	also: piesa prelucrată, RO-VOICU-1989 pp. 14-15
 241	ID	inside diameter	ro	diametru interior	RO-BELCIN-2011 p. 43	medium	
+242	pipe	tubular routed body	ro	țeavă	RO-DICT-MECH-METAL p. 367	high	third pass 2026-12-19; dictionary entry pipe extension
 243	cutting data	recommended speeds and feeds for a tool and material	ro	regim de așchiere	RO-VOICU-1989 pp. 8-9	medium	
 245	axial	along the cutter axis (axial depth, stepdown)	ro	axial	RO-BELCIN-2011 p. 10	medium	
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ro	lamaj	RO-BELCIN-2011 p. 95	medium	
@@ -138,6 +154,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 254	spindle axis	axis about which the spindle turns	ro	axa arborelui principal	RO-VOICU-1989 pp. 90-91	medium	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	ro	viteză de așchiere	RO-VOICU-1989 pp. 44-45	high	also RO-HUSEIN-1989 pp. 92-93
 261	wire EDM	electrical discharge machining with a moving wire electrode	ro	electroeroziune	RO-VOICU-1989 pp. 194-195	low	sense: EDM in general; wire EDM is not named
+263	conventional	conventional (up) milling direction	ro	frezare contra avansului	RO-DICT-MECH-METAL p. 98	medium	first pass 2026-12-19
 265	indicator	dial test indicator for aligning the work	ro	ceas comparator	RO-VOICU-1989 pp. 10-11	medium	also: comparator (pp. 6-7)
 273	pitch circle	reference circle of a gear where teeth mesh	ro	cerc de divizare	RO-BELCIN-2011 p. 194	high	also RO-DROBOTA-1989 pp. 144-145
 283	minor diameter	smallest diameter of a thread	ro	diametru interior	RO-BELCIN-2011 p. 43	medium	of a screw thread
@@ -149,3 +166,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 293	section view	view of the part cut by a plane	ro	secțiune	RO-NEGOMIREANU-1984 pp. 10-11	medium	
 295	absolute	positions measured from the zero (G90)	ro	coordonate absolute	RO-VOICU-1989 pp. 152-153	medium	G90
 297	boring bar	single-point tool for enlarging and truing a hole	ro	bară de alezat	RO-VOICU-1989 pp. 126-127	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro	zencuitor	RO-DICT-MECH-METAL p. 104	medium	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	ro	debavurare	RO-DICT-MECH-METAL p. 182	high	first pass 2026-12-19; word read in 7 documents

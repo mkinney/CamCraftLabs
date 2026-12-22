@@ -19,6 +19,8 @@ CamCraftLabs#256 and CamCraftLabs#428 show). Links (href, src) still go to githu
 an <a href> with rel="noopener" to an https URL on one of those hosts: the source links of the
 finding cards (CamCraftLabs#269). The script link.js, which gets a part from a link
 (CamCraftLabs#429), may name the two public sites it knows (LINK_HOSTS); no other file may.
+The translated docs under docs/ (CamCraftLabs#768) have their own lists: DOCS_LINK_HOSTS, DOCS_TEXT_HOSTS and
+DOCS_HOME_PATH, and no bare-name rule (docs_check.py checks their banner, footer and links).
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -62,6 +64,16 @@ CODE_TLDS = {
 }
 CODE_SUFFIXES = {".js", ".mjs", ".css"}
 SUPPORT_DATA = Path(__file__).resolve().parent.parent.parent / "data" / "support"
+# The translated docs previews (CamCraftLabs#768, docs_site.py) under docs/: public text of the CamCraft and SolidCraft
+# docs, full of command names (`solid.box`) and file names, so the bare-name rule does not apply there. Their links
+# may go to the official SolidCraft book and the sites the pages link (https only), and their text may name the
+# hosts of the pages and of the SolidCraft licences, and the placeholder home folders of the install steps. A new
+# host in a later pilot fails the build until it is added here.
+DOCS = "docs"
+DOCS_LINK_HOSTS = {"docs.solidcraft.io", "rustup.rs", "bugzilla.mozilla.org", "discord.gg"}
+DOCS_TEXT_HOSTS = DOCS_LINK_HOSTS | {"apt.solidcraft.io", "dl.flathub.org", "example.com", "example.org", "localhost",
+                                     "www.apache.org"}
+DOCS_HOME_PATH = re.compile(r"/home/USER(?![\w.-])|~/\.")
 
 
 def known_files(data: Path = SUPPORT_DATA) -> set[str]:
@@ -81,17 +93,16 @@ KNOWN_FILES = known_files()
 # The machinability and mold report pages (CamCraftLabs#256, #428) cite public web pages as sources of the rules, in
 # text (never as a link). Those hosts, and only those, may appear in a URL in the text of a page.
 MACH_DATA = SUPPORT_DATA.parent / "machinability"
-MACH_SOURCE_FILES = ("rules.json", "materials.json", "threads.json")
+MACH_SOURCE_FILES = ("rules/*.json", "materials.json", "threads.json")
 MOLD_DATA = SUPPORT_DATA.parent / "mold"
-MOLD_SOURCE_FILES = ("rules.json", "materials.json", "processes.json")
+MOLD_SOURCE_FILES = ("rules.json", "rules/*.json", "sources/*.json", "open_questions/*.json", "materials.json", "processes.json")
 
 
 def source_hosts(data: Path = MACH_DATA, files: tuple[str, ...] = MACH_SOURCE_FILES) -> set[str]:
-    """The hosts of the source URLs in the files of one data folder (public pages the rules cite)."""
+    """The hosts of the source URLs in the files (glob patterns) of one data folder (public pages the rules cite)."""
     hosts = set()
-    for f in files:
-        path = data / f
-        if path.is_file():
+    for pattern in files:
+        for path in data.glob(pattern):
             hosts |= {h.lower() for h in URL.findall(path.read_text(encoding="utf-8"))}
     return hosts
 
@@ -175,6 +186,7 @@ def check(out: Path) -> list[str]:
             if urlsplit(src).scheme or src.startswith("//"):
                 errs.append(f"{rel}: external script not allowed: {src}")
         source_links = source_anchor_links(text)
+        docs = rel.parts[0] == DOCS
         for link in LINK.findall(text):
             if not link or link.startswith("#"):
                 continue
@@ -182,7 +194,8 @@ def check(out: Path) -> list[str]:
             if parts.scheme or link.startswith("//"):
                 if link in source_links:
                     continue
-                if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+                allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
+                if parts.scheme != "https" or parts.hostname not in allowed:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
                 errs.append(f"{rel}: link does not resolve inside the output: {link}")
@@ -193,23 +206,25 @@ def check(out: Path) -> list[str]:
         if not f.is_file() or f.suffix not in TEXT_SUFFIXES:
             continue
         rel = f.relative_to(out)
+        docs = rel.parts[0] == DOCS
         try:
             text = f.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             errs.append(f"{rel}: not UTF-8 text")
             continue
         for rx, what in ((HOME_PATH, "home path"), (EMAIL, "e-mail address")):
-            m = rx.search(text)
-            if m:
-                errs.append(f"{rel}: {what}: {m.group(0)!r}")
-        known = LINK_HOSTS if f.name == LINK_SCRIPT else set()
+            for m in rx.finditer(text):
+                if not (docs and rx is HOME_PATH and DOCS_HOME_PATH.match(m.group(0))):
+                    errs.append(f"{rel}: {what}: {m.group(0)!r}")
+                    break
+        known = LINK_HOSTS if f.name == LINK_SCRIPT else DOCS_TEXT_HOSTS if docs else set()
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:
             if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS | known:
                 errs.append(f"{rel}: host name {host!r}")
         for m in SSH_TARGET.finditer(text):
             errs.append(f"{rel}: user@host target: {m.group(0)!r}")
-        for name in bare_hosts(text, f.suffix):
+        for name in [] if docs else bare_hosts(text, f.suffix):
             if name.lower() not in known:
                 errs.append(f"{rel}: host name {name!r}")
     return errs

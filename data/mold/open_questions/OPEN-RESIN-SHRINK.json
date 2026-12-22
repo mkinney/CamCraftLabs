@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage that mold make uses (Delrin guide p. 31). Unfilled nylon 66, nylon 6, polycarbonate and TPU have no value approved for scaling a cavity, and mold make refuses these resins until then. Published reference averages are a different thing: Beaumont Table 3.1 (PDF p. 43) gives an average linear shrinkage for unfilled nylon 6 and 6-6, PC, PET glass filled, PA66 with 30-35 % glass (0.0070 in/in) and others, but its note says the data are for reference only. For the glass-filled grades, the along-flow share is now cited (CamCraftLabs#645): Beaumont, PDF p. 42, commonly about a fifth of the across-flow shrinkage and, in some cases of strongly linear flow, under 6 % of it; it is in shrink_flow of materials.json. Still missing: a number for each direction in per cent, and a value for the resins that mold make refuses. Whether a reference average of Table 3.1 may scale a cavity is a decision for the owner."
+}

@@ -8,9 +8,10 @@
 //! docs/decisions/226-mold-research.md section 2.3 and docs/decisions/235-mold-casting.md.
 
 use crate::cast_part;
+use crate::catalog::{faces_near, tr};
 use crate::check::{Check, Mark};
 use crate::data::{Row, materials, processes};
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::material::Material;
 use crate::rules::rules;
 use crate::sample::Field;
@@ -85,9 +86,10 @@ pub fn metals(process: &str) -> Result<Vec<String>, String> {
         .rows
         .get(process)
         .filter(|_| is_casting(process))
-        .ok_or(format!(
-            "process '{process}': use injection or one of {}",
-            CASTING.join(", ")
+        .ok_or(tr!(
+            "cast_check.process_choices",
+            process = process,
+            choices = CASTING.join(", ")
         ))?;
     Ok(row.materials.clone())
 }
@@ -98,9 +100,11 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
     let ids = metals(process)?;
     let key = id.trim().to_ascii_lowercase();
     if !ids.contains(&key) {
-        return Err(format!(
-            "material '{id}': process {process} takes {}",
-            ids.join(", ")
+        return Err(tr!(
+            "cast_check.material_choices",
+            id = id,
+            process = process,
+            choices = ids.join(", ")
         ));
     }
     let m = materials()?;
@@ -108,7 +112,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
         .rows
         .get(&key)
         .filter(|r| r.kind == "metal")
-        .ok_or(format!("material '{id}' is not a metal of materials.json"))?;
+        .ok_or(tr!("cast_check.not_metal", id = id))?;
     Ok((
         key,
         Material {
@@ -120,8 +124,12 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             strip_open: None,
             draft_min: None,
             bend: None,
+            rib_minimal: None,
+            rib_slight: None,
             glass_filled: false,
             glass: None,
+            shrink_flow: None,
+            shrink_cross: None,
         },
     ))
 }
@@ -132,7 +140,7 @@ pub fn process_row(process: &str) -> Result<Row, String> {
     p.rows
         .remove(process)
         .filter(|_| is_casting(process))
-        .ok_or(format!("process '{process}' is not a casting process"))
+        .ok_or(tr!("cast_check.not_casting", process = process))
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
@@ -143,12 +151,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let mrow = mats
         .rows
         .get(&mat_id)
-        .ok_or(format!("no material {mat_id}"))?;
+        .ok_or(tr!("cast_check.no_material", id = mat_id))?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
-        return Err("the pull direction must not be zero".into());
+        return Err(tr!("cast_check.pull"));
     }
     if !(s.spacing.is_finite() && s.spacing > 0.0) {
-        return Err("the sample spacing must be above 0".into());
+        return Err(tr!("cast_check.spacing"));
     }
     let on = |r: &str| prow.rules.iter().any(|x| x == r);
     let mut s = s.clone();
@@ -156,7 +164,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
-        return Err(format!("{file}: the part has no surface mesh"));
+        return Err(tr!("cast_check.mesh", file = file));
     }
     let low = brep
         .faces
@@ -195,7 +203,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(cast_part::cored_holes(&rules, &field, &holes, &s, parting)?);
     }
     if on("MOLD-CORE-PIN") {
-        hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+        hits.extend(crate::checks::core_pins::check(
+            &rules, brep, &holes, s.pull,
+        )?);
     }
     let sand = on("CAST-DRAFT-SAND");
     let (draft_hits, steps) = if on("CAST-DRAFT") || sand {
@@ -285,7 +295,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .collect();
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
-            "note": format!("Draft offered by mold check for {file} (casting by {}, pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", s.process, label(s.pull)),
+            "note": tr!("cast_check.draft", file = file, process = s.process, pull = label(s.pull), parting = format!("{parting:.3}")),
             "commands": steps
         })
     });
@@ -342,11 +352,12 @@ fn riser_note(rules: &crate::rules::Rules, h: &Hit, section: f64) -> Hit {
         HitSpec {
             rule: "CAST-RISER",
             severity: Some(Severity::Note),
-            what: format!(
-                "the thick section at faces {} ({section:.2} mm across) freezes last and needs a feeder; mold make stands an open riser on it",
-                face_list(&h.faces)
+            what: tr!(
+                "cast_check.riser",
+                faces = face_list(&h.faces),
+                section = format!("{section:.2}")
             ),
-            detail: format!("faces {} near {}", face_list(&h.faces), p3(h.at)),
+            detail: faces_near(&h.faces, h.at),
             measure: h
                 .finding
                 .why
@@ -367,19 +378,15 @@ fn unfed_hit(rules: &crate::rules::Rules, h: &Hit) -> Hit {
         HitSpec {
             rule: "CAST-RISER",
             severity: None,
-            what: format!(
-                "the thick section at faces {} has no face that looks up the pull free of the part, so no open riser can stand on it",
-                face_list(&h.faces)
-            ),
-            detail: format!("faces {} near {}", face_list(&h.faces), p3(h.at)),
+            what: tr!("cast_check.unfed", faces = face_list(&h.faces)),
+            detail: faces_near(&h.faces, h.at),
             measure: h
                 .finding
                 .why
                 .measured
                 .clone()
                 .zip(h.finding.why.limit.clone()),
-            extra: "Feed it with a side or blind feeder placed by hand, or core the section out."
-                .into(),
+            extra: tr!("cast_check.unfed_fix"),
             first_fix: None,
             faces: h.faces.clone(),
             at: h.at,

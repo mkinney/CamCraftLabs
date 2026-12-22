@@ -1,0 +1,82 @@
+<!-- provenance: how the translated docs previews are built into the Labs site (CamCraftLabs#768); our own text. -->
+# Translated docs previews on the Labs site (CamCraftLabs#768)
+
+The pages of the two translation pilots are on the evaluation site as static HTML, next to the tools, so that readers of
+these languages can find mistakes. They are unofficial, machine translated and not reviewed. Decisions:
+[768-docs-site.md](decisions/768-docs-site.md).
+
+| Address | What |
+|---|---|
+| `/docs/` | the index: the two projects, the languages, what this is; the front page links it |
+| `/docs/camcraft/`, `/docs/solidcraft/` | each pilot's `index.md`: the pages of every language |
+| `/docs/<project>/<lang>/` | the pages of one language |
+| `/docs/camcraft/<lang>/<page>/` | a page of CamCraft's `docs/user-guide` (`work-origin.md` -> `/docs/camcraft/de/work-origin/`) |
+| `/docs/solidcraft/<lang>/<page>/` | a page of the SolidCraft book (`guide/parameters.md` -> `/docs/solidcraft/fr/guide/parameters/`) |
+| `/docs/solidcraft/licence/` | NOTICE, LICENSE-MIT, LICENSE-APACHE and LICENSE-BRAND of `pilot/scbook`, linked from each SolidCraft page |
+
+Languages: zh-CN, de, fr. The sources are the committed pages: `pilot/docs-i18n/pages` (8 pages) and `pilot/scbook`
+(4 pages), made by [tools/docs-i18n](../tools/docs-i18n/README.md). The site build translates nothing and reads no
+other repository.
+
+## Build
+
+`scripts/site/build.sh` runs `python3 -I scripts/site/docs_site.py OUT --commit SHA` after the other pages and before
+the top bar, and `python3 -I scripts/site/docs_check.py OUT` at the end. Alone:
+
+```sh
+python3 -I scripts/site/docs_site.py target/docs-only --commit "$(git rev-parse HEAD)"
+python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
+```
+
+| File | Does |
+|---|---|
+| `scripts/site/docs_md.py`, `docs_inline.py` | Markdown to HTML, Python standard library only (no new dependency) |
+| `scripts/site/docs_lib.py` | the projects, the official addresses, banner and footer, where a link goes |
+| `scripts/site/docs_site.py` | writes the pages and `docs/docs.css` |
+| `scripts/site/docs_check.py` | checks the output |
+
+## What each page has
+
+- **First**, the work-in-progress banner of the pilot page, in the page's language and English, with a link to the same
+  page of the official docs (the index: to both projects' docs). The build stops when a pilot page has no banner, one
+  that names another page or has no English line, or one whose other line is not the text of the pilot's translation
+  memory (`memory/<lang>/*.jsonl`): so the warning cannot get lost and leave only the link.
+- Under it, in English: unofficial, a machine translation, not reviewed, the English page is right; for SolidCraft
+  "not affiliated with Tangency Labs", the licence (MIT OR Apache-2.0) and a link to the licences and notices.
+- **Last**, "Suggest a change": the pilot page's two links to the Labs issue form (`docs-feedback`). The build stops
+  when a page has none, or when a field of a link (form, title, page, language) is not the one that tools/docs-i18n
+  writes for that page, or its commit is not the one of the English pages that the pilot translated (`commit` of the
+  pilot's `check.json`), or when its text is not the one of the translation memory. Index and licence pages
+  get the same two links, in English.
+- `<meta name="robots" content="noindex">`, and `X-Robots-Tag: noindex` for `/docs/*` (`scripts/site/pages_headers`).
+- A canonical link to the official page (CamCraft: the file on GitHub; SolidCraft: docs.solidcraft.io). `/docs/` has
+  none: it stands for two projects.
+- `lang` on `<html>`, and on each line in another language. System fonts only; Chinese takes the system's (PingFang
+  SC, Microsoft YaHei, Noto Sans CJK SC). Tables and code scroll sideways on a phone.
+
+## Links, pictures, HTML
+
+- A link to another page goes to the translated page of the same language when the pilot has it (and has the
+  `#part`, if any), else to the official English page. A link to another file of the repository goes to it on GitHub
+  (CamCraft) or on docs.solidcraft.io (files of the book) or GitHub (SolidCraft, outside the book).
+- Pictures and videos are never shown: each becomes a note with a link to the file on the official site. The CSP of
+  the site (`img-src 'self'`) would block them anyway.
+- Everything is escaped. Of raw HTML only `<a id="x"></a>` (the anchors that tools/docs-i18n writes) becomes an id;
+  a block of `<img>`/`<video>` tags becomes the picture note; any other tag is shown as text. Links are https only.
+- No script, font, picture or style from outside; the site's CSP is unchanged.
+
+## Checks
+
+`docs_check.py`: on every page under `docs/`, the banner first and the footer last (on a translated page also: the
+banner has words in both languages and the canonical link, and the footer names this page and language), noindex,
+canonical (but `/docs/`), `lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no
+script but the top bar's, and every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
+on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
+may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
+install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
+
+## Add a language or a page
+
+Commit the pilot pages (tools/docs-i18n `build --target labs`); the next build of `main` publishes them. A new
+language needs its name in `LANGS` of `docs_lib.py` (the build stops otherwise) and in `docs_check.py`. A new project
+needs a `Project` in `docs_lib.py`.

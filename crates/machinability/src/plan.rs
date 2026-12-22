@@ -8,6 +8,7 @@ use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::geom::{V, cross, dot, unit};
 use crate::settings::{Settings, label};
+use crate::text::{faces, t, tr};
 use serde::Serialize;
 
 /// Normals within about 1 degree count as the same direction.
@@ -188,35 +189,36 @@ fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
 }
 
 /// `face 3`, `faces 0, 3 and 9`, `faces 0, 1, ... and 4 more`.
-pub fn faces_text(faces: &[usize]) -> String {
-    let ids: Vec<String> = faces.iter().take(LIST).map(|f| f.to_string()).collect();
-    let more = faces.len().saturating_sub(LIST);
-    match (ids.len(), more) {
-        (0, _) => "no faces".into(),
-        (1, _) => format!("face {}", ids[0]),
-        (n, 0) => format!("faces {} and {}", ids[..n - 1].join(", "), ids[n - 1]),
-        (_, m) => format!("faces {} and {m} more", ids.join(", ")),
+pub fn faces_text(cut: &[usize]) -> String {
+    let ids: Vec<String> = cut.iter().take(LIST).map(|f| f.to_string()).collect();
+    let more = cut.len().saturating_sub(LIST);
+    match ids.as_slice() {
+        [] => t("plan.faces.none").into(),
+        [_] => faces(&ids),
+        all if more > 0 => tr!("plan.faces.more", list = all.join(", "), n = more),
+        [list @ .., last] => {
+            let list = tr!("list.and", list = list.join(", "), last = last);
+            tr!("faces.other", faces = list)
+        }
     }
 }
 
 /// How a setup is held, in words.
 pub fn hold_text(h: &Hold) -> String {
     match h {
-        Hold::Vise { faces } => format!("held in a vise on faces {} and {}", faces[0], faces[1]),
-        Hold::Seat { face } => format!(
-            "no vise pair; sits on face {face}: a fixture plate with screws through the part's own holes, double-sided tape or glue, or a vacuum table"
-        ),
-        Hold::None => "no clamp pair and no flat face to sit on".into(),
+        Hold::Vise { faces: [a, b] } => tr!("plan.hold.vise", a = a, b = b),
+        Hold::Seat { face } => tr!("plan.hold.seat", face = face),
+        Hold::None => t("plan.hold.none").into(),
     }
 }
 
 /// One line of the plan: `top: cuts faces 0 and 3; held in a vise on faces 1 and 2`.
 pub fn setup_text(p: &Setup) -> String {
-    format!(
-        "{}: cuts {}; {}",
-        p.side,
-        faces_text(&p.faces),
-        hold_text(&p.hold)
+    tr!(
+        "plan.setup",
+        side = p.side,
+        faces = faces_text(&p.faces),
+        hold = hold_text(&p.hold)
     )
 }
 

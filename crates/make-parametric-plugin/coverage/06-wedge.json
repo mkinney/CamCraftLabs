@@ -1,0 +1,86 @@
+{
+ "kind": "solid.wedge",
+ "description": "solid.wedge: every size is a parameter; one changed, the part is the solid.wedge drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.wedge",
+   "params": {
+    "name": "Ramp",
+    "body_name": "Part",
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "top_x_min": 5,
+    "top_x_max": 35,
+    "top_z_min": 2,
+    "top_z_max": 8,
+    "corner": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "inputs": {
+  "Ramp": [
+   {
+    "field": "Length",
+    "quantity": "length"
+   },
+   {
+    "field": "Width",
+    "quantity": "length"
+   },
+   {
+    "field": "Height",
+    "quantity": "length"
+   },
+   {
+    "field": "Top x min",
+    "quantity": "length"
+   },
+   {
+    "field": "Top x max",
+    "quantity": "length"
+   },
+   {
+    "field": "Top z min",
+    "quantity": "length"
+   },
+   {
+    "field": "Top z max",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_top_x_max",
+   "owner": "Ramp",
+   "field": "Top x max",
+   "to": "30 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.wedge",
+   "params": {
+    "name": "Ramp",
+    "body_name": "Part",
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "top_x_min": 5,
+    "top_x_max": 30,
+    "top_z_min": 2,
+    "top_z_max": 8,
+    "corner": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

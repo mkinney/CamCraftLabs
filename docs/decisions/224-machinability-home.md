@@ -1,3 +1,8 @@
+---
+issue: 224
+summary: "machinability stays in CamCraftLabs: the plugin repository keeps only the release workflow (CamCraftLabs#222, owner-approved), and the CamCraft fold-in waits for the maintainer (CamCraftLabs#223 recommends the outside program; NeoTech/Camcraft#6513 open), so the web page (craftydevs.org/camcraft/labs/machinability/), the Discord bot command, the MCP server and `data/machinability/` stay with the code and their git history; the issue's removal steps apply only at a later fold-in move"
+---
+
 ## CamCraftLabs#224 - machinability: where the code, the web page, the bot command, the MCP server and the data live
 
 **Decided.** Machinability stays in CamCraftLabs. The issue asks to decide whether machinability leaves this repository after the plugin repository (CamCraftLabs#222) and the CamCraft evaluation (CamCraftLabs#223), and to move it if that makes sense. On the evidence it does not: the plugin repository keeps only the release workflow, and the CamCraft fold-in is a decision the CamCraft maintainer has not made. The four choices of the issue:

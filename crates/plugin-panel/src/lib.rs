@@ -9,6 +9,9 @@ pub mod layout;
 pub mod rows;
 mod wit;
 
+/// The text catalogs, shared with the analysis crates (CamCraftLabs#711).
+pub use findings::catalog as text;
+
 pub use layout::{Widget, declarations, table};
 pub use rows::{
     RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status,

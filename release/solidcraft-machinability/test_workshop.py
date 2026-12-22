@@ -1,6 +1,7 @@
 """Tests of workshop.py: the solidcraft-workshop.json that each release writes (CamCraftLabs#558).
 The expected texts have the layout of the files the owner added by hand (commits 4a66fe4 and 3ea625e in
-the plugin repositories), with the listing text of CamCraftLabs#708. Original tests.
+the plugin repositories), with the listing text of CamCraftLabs#708 and the Workshop page and tags of
+the listing study (CamCraftLabs#708, #742). Original tests.
 """
 
 import contextlib
@@ -29,7 +30,13 @@ PLUGIN_JSON = {
         "runtime": {"permissions": {"command_groups": ["file"],
                                     "files": [{"name": "work", "read": True, "write": True}]}},
     },
+    # CamCraftLabs#742: no `permissions` at all.
+    "make-parametric": {"id": "make-parametric", "name": "Make Parametric", "version": "0.1.0",
+                        "min_host_version": "0.67.0", "runtime": {}},
 }
+# Each plugin and its release folder.
+FOLDERS = (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability"),
+           ("make-parametric", "solidcraft-make-parametric"))
 HAND = {
     "machinability": """{
   "schema": 1,
@@ -40,9 +47,9 @@ HAND = {
   "licence": "Apache-2.0",
   "min_app_version": "0.60.2",
   "summary": "Rates how easy a part is to mill on a 3-axis mill: setups, walls, corners, holes, threads and bent sheet, with findings on the faces and one-click fixes.",
-  "description": "README.md",
+  "description": "docs/workshop.md",
   "category": "productivity",
-  "tags": ["machining", "cnc", "milling", "dfm", "manufacturability"],
+  "tags": ["machining", "cnc", "milling", "dfm", "manufacturability", "3-axis", "cam", "design-check", "aluminum", "fillet"],
   "permissions": ["commands:file", "files:read", "files:write", "clock"],
   "files": [
     { "asset": "machinability-0.2.2.zip", "role": "package" }
@@ -58,9 +65,9 @@ HAND = {
   "licence": "Apache-2.0",
   "min_app_version": "0.60.2",
   "summary": "Checks injection, rotational, rubber and cast parts: draft, undercuts, walls, corners, ribs, bosses, holes, threads, snap fits, living hinges.",
-  "description": "README.md",
+  "description": "docs/workshop.md",
   "category": "productivity",
-  "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm"],
+  "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm", "mold-design", "parting-line", "undercut"],
   "permissions": ["commands:file", "files:read", "files:write"],
   "files": [
     { "asset": "moldability-0.1.0.zip", "role": "package" }
@@ -74,6 +81,14 @@ def sample(plugin_id, tag, pictures=()):
     """The manifest of a release of `plugin_id` at `tag`, from a plugin.json of that version."""
     plugin_json = dict(PLUGIN_JSON[plugin_id], version=tag.lstrip("v"))
     return workshop.build(plugin_id, plugin_json, tag, f"{plugin_id}-{tag.lstrip('v')}.zip", pictures)
+
+
+def page(repo, pictures=(), extra=""):
+    """A Workshop page (docs/workshop.md) in `repo` that shows `pictures`, in that order."""
+    os.makedirs(os.path.join(repo, "docs"), exist_ok=True)
+    shown = "".join(f"\n![A picture of the part.]({rel})\n" for rel in pictures)
+    with open(os.path.join(repo, workshop.DESCRIPTION), "w", encoding="utf-8") as f:
+        f.write(f"# A plugin\n{shown}\n## Install\n\nSee [the README](https://github.com/o/r#readme).\n{extra}")
 
 
 def add_to(repo, plugin_id="machinability", tag="v1.0.0"):
@@ -228,21 +243,24 @@ class InARepository(unittest.TestCase):
 
     def test_a_listed_picture_must_be_in_the_repository_and_the_right_size(self):
         workshop.write(self.repo, sample("machinability", "v1.0.0", [workshop.COVER]))
+        page(self.repo, [workshop.COVER])
         with self.assertRaisesRegex(SystemExit, "docs/cover.png is listed .* not in the repository"):
             workshop.check_repo(self.repo, "v1.0.0")
-        os.makedirs(os.path.join(self.repo, "docs"))
         path = os.path.join(self.repo, workshop.COVER)
         with open(path, "wb") as f:
             f.write(b"not a picture")
-        with self.assertRaisesRegex(SystemExit, "1200 x 900 PNG"):
+        with self.assertRaisesRegex(SystemExit, SIZE):
             workshop.check_repo(self.repo, "v1.0.0")
-        with open(path, "wb") as f:
-            f.write(png_header(1200, 900))
-        self.assertEqual(workshop.check_repo(self.repo, "v1.0.0")["version"], "1.0.0")
-        with open(path, "wb") as f:
-            f.write(png_header(1200, 901))
-        with self.assertRaisesRegex(SystemExit, "1200 x 900 PNG"):
-            workshop.check_repo(self.repo, "v1.0.0")
+        # 4:3 and at least 1200 x 900 (the publishing guide); larger pictures are fine.
+        for width, height in ((1200, 900), (1600, 1200), (2400, 1800)):
+            with open(path, "wb") as f:
+                f.write(png_header(width, height))
+            self.assertEqual(workshop.check_repo(self.repo, "v1.0.0")["version"], "1.0.0", (width, height))
+        for width, height in ((1200, 901), (800, 600), (1600, 1199), (1600, 900), (900, 1200)):
+            with open(path, "wb") as f:
+                f.write(png_header(width, height))
+            with self.assertRaisesRegex(SystemExit, SIZE, msg=(width, height)):
+                workshop.check_repo(self.repo, "v1.0.0")
 
     def test_only_the_pictures_the_repository_has_are_listed_each_1200_by_900(self):
         gallery = workshop.GALLERY["machinability"]
@@ -252,11 +270,12 @@ class InARepository(unittest.TestCase):
                 f.write(png_header(1200, 900))
         self.assertEqual(workshop.pictures_in(self.repo, "machinability"), [workshop.COVER, gallery[1]])
         add_to(self.repo)
+        page(self.repo, [workshop.COVER, gallery[1]])
         self.assertEqual(workshop.check_repo(self.repo, "v1.0.0")["files"][1:],
                          [{"path": workshop.COVER, "role": "image"}, {"path": gallery[1], "role": "image"}])
         with open(os.path.join(self.repo, gallery[1]), "wb") as f:
             f.write(png_header(1600, 1312))
-        with self.assertRaisesRegex(SystemExit, f"{gallery[1]} must be a 1200 x 900 PNG"):
+        with self.assertRaisesRegex(SystemExit, f"{gallery[1]} {SIZE}"):
             workshop.check_repo(self.repo, "v1.0.0")
 
     def test_the_version_must_be_the_tag(self):
@@ -281,6 +300,7 @@ class InARepository(unittest.TestCase):
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("plugin.json", json.dumps(PLUGIN_JSON["moldability"]))
         args = ["--repo", self.repo, "--zip", zip_path, "--tag"]
+        page(self.repo)
         with self.assertRaisesRegex(SystemExit, "version 0.1.0, not the tag v0.1.1"):
             workshop.main([*args, "v0.1.1"])
         self.assertFalse(os.path.exists(os.path.join(self.repo, workshop.FILE)))
@@ -291,6 +311,9 @@ class InARepository(unittest.TestCase):
             self.assertEqual(f.read(), HAND["moldability"])
 
 
+SIZE = "must be a 4:3 PNG of 1200 x 900 or larger"
+
+
 def png_header(width, height):
     """The first bytes of a PNG: its signature and IHDR (enough for the size check)."""
     return (b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + width.to_bytes(4, "big")
@@ -298,25 +321,25 @@ def png_header(width, height):
 
 
 class Template(unittest.TestCase):
-    def test_the_machinability_cover_is_a_1200_by_900_png(self):
+    def test_the_machinability_cover_is_a_4_by_3_png(self):
         path = os.path.join(HERE, "repo", workshop.COVER)
-        self.assertEqual(workshop.png_size(path), workshop.COVER_SIZE)
+        self.assertTrue(workshop.card_sized(workshop.png_size(path)))
 
-    def test_each_template_ships_its_cover_and_whole_gallery_at_1200_by_900(self):
+    def test_each_template_ships_its_cover_and_whole_gallery_at_4_by_3(self):
         import repo_files
 
-        for plugin_id, folder in (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability")):
+        for plugin_id, folder in FOLDERS:
             repo = os.path.join(HERE, "..", folder, "repo")
             self.assertEqual(workshop.pictures_in(repo, plugin_id), [workshop.COVER, *workshop.GALLERY[plugin_id]])
             for rel in workshop.pictures_in(repo, plugin_id):
                 self.assertIn(rel, repo_files.EXTRAS[plugin_id], rel)
-                self.assertEqual(workshop.png_size(os.path.join(repo, rel)), workshop.COVER_SIZE, rel)
+                self.assertTrue(workshop.card_sized(workshop.png_size(os.path.join(repo, rel))), rel)
 
     def test_the_cover_ships_only_where_the_template_has_it(self):
         import repo_files
 
         self.assertIn(workshop.COVER, repo_files.EXTRAS["machinability"])
-        for plugin_id, folder in (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability")):
+        for plugin_id, folder in FOLDERS:
             shipped = os.path.isfile(os.path.join(HERE, "..", folder, "repo", workshop.COVER))
             self.assertEqual(workshop.COVER in repo_files.EXTRAS[plugin_id], shipped, plugin_id)
         self.assertIn(workshop.FILE, repo_files.CORE)

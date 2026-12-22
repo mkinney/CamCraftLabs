@@ -1,3 +1,8 @@
+---
+issue: 640
+summary: "MACH-CBORE (note): a counterbore over a clearance hole that fits a socket head cap screw (close fit - 0.1 to normal fit + 0.1 mm, our own slack) must be that screw's counterbore diameter within 0.25 mm and at least its head height deep; one finding per counterbore, \"if this is for a cap screw\"; `counterbores.json` with the metric (MH 31 p. 1744) and 1960 series (p. 1815) tables, head height = nominal diameter; pages from the issue, rows other than M6 and M8 `checked: false`"
+---
+
 ## CamCraftLabs#640 - machinability: a counterbore that does not fit a standard cap screw (MACH-CBORE)
 
 **Decided.**

@@ -1,0 +1,17 @@
+{
+  "severity": "will_fail",
+  "title": "Closed fold or hem that no tool can enter",
+  "why": "The inside of a fold that comes back on itself (a hem) is a gap closed on one side by the fold. It is narrower than the smallest tool, and a tool as narrow as the gap could not reach its depth either. No end mill can cut it: the fold is made by bending, not by milling.",
+  "source": "Own rule: a gap closed by a fold and narrower than the smallest tool cannot be milled (CamCraftLabs#314)",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Make the part from sheet and fold the hem on a press brake.",
+      "trade_off": "A sheet-metal process instead of milling."
+    },
+    {
+      "fix": "For a milled part, fill the gap (a solid lip of the full thickness) or open it to at least the smallest tool's diameter.",
+      "trade_off": "The shape changes: a solid lip is heavier, an open gap is wider."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # provenance: shop-term glossary (CamCraftLabs#593), pl terms from the SolidCraft UI catalog assets/locales/pl.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	pl	Ściana	SolidCraft assets/locales/pl.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pl	USTAWIENIA	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pl	USTAWIENIA	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: settings screen word; suggested: mocowanie
 4	stock	the raw block, bar or plate that the part is cut from	pl	PÓŁFABRYKAT	SolidCraft assets/locales/pl.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
 5	body	one solid or surface object in a design (also the body of a tool holder)	pl	Bryła	SolidCraft assets/locales/pl.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
 7	sheet	one page of an engineering drawing, or sheet metal stock	pl	Arkusz	SolidCraft assets/locales/pl.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
@@ -76,10 +76,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	pl	Kierunek	SolidCraft assets/locales/pl.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	pl	Łuk	SolidCraft assets/locales/pl.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	pl	Widok szczegółu	SolidCraft assets/locales/pl.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	pl	GD&T	SolidCraft assets/locales/pl.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	pl	GD&T	SolidCraft assets/locales/pl.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the discipline, not the frame; suggested: Ramka tolerancji geometrycznej
 359	first angle	projection method used mainly in Europe	pl	Rzutowanie europejskie	SolidCraft assets/locales/pl.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 384	steel	iron-carbon alloy	pl	Stal	SolidCraft assets/locales/pl.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
 385	inch	inch units (G20)	pl	Calowy	SolidCraft assets/locales/pl.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	pl	Zgodnie z ruchem wskazówek zegara	SolidCraft assets/locales/pl.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
 388	simulation	replay of the machining to check for errors	pl	Symulacja	SolidCraft assets/locales/pl.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	pl	PRZEKŁADNIA ZĘBATA	SolidCraft assets/locales/pl.json@cd69142937 GEAR	app UI string	CAD sense; not shop-reviewed; also: Przekładnia zębata
+390	gear	toothed wheel	pl	PRZEKŁADNIA ZĘBATA	SolidCraft assets/locales/pl.json@cd69142937 GEAR	app UI string	CAD sense; not shop-reviewed; also: Przekładnia zębata; x-check 2026-12-19: a transmission, not one wheel; suggested: KOŁO ZĘBATE

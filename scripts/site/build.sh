@@ -10,9 +10,10 @@ root=$(cd "$here/../.." && pwd)
 out=${1:-$root/target/site}
 cd "$root"
 
-# The browser pages: nc-lint, the formulas, machinability and moldability as WebAssembly (and the
+# The browser pages: nc-lint, the post checker, the formulas, machinability and moldability as WebAssembly (and the
 # example reports of the last two, below).
 sh crates/nclint-web/build.sh "$root/target/nclint-web"
+sh crates/postcheck-web/build.sh "$root/target/postcheck-web"
 sh crates/formulas-web/build.sh "$root/target/formulas-web"
 sh crates/machinability-web/build.sh "$root/target/machinability-web"
 sh crates/moldability-web/build.sh "$root/target/moldability-web"
@@ -27,6 +28,7 @@ fi
 # One build commit for every page ("unknown" fails the check).
 commit=$(git rev-parse HEAD 2>/dev/null || echo unknown)
 python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "nclint-web=$root/target/nclint-web" \
+  --live "postcheck-web=$root/target/postcheck-web" \
   --live "formulas-web=$root/target/formulas-web" --live "machinability=$root/target/machinability-web" \
   --live "moldability=$root/target/moldability-web" --commit "$commit"
 # The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.
@@ -41,6 +43,9 @@ python3 -I "$here/machinability_examples.py" --out "$out/machinability/examples"
 cargo build -p mold --release --locked
 python3 -I "$here/moldability_examples.py" --out "$out/moldability/examples" \
   --cli "$root/target/release/mold" --commit "$commit"
+# The translation previews of the CamCraft and SolidCraft docs (CamCraftLabs#768): <out>/docs/, from the
+# committed pages of pilot/docs-i18n and pilot/scbook. It stops when a page has no work-in-progress banner or footer.
+python3 -I "$here/docs_site.py" "$out" --commit "$commit"
 # The shared top bar (CamCraftLabs#427) on every page, from scripts/site/topbar.*: after the last page
 # is written, before the content hashes (it adds labs-bar.css and labs-bar.js at the site root).
 python3 -I "$here/topbar.py" "$out"
@@ -50,3 +55,4 @@ python3 -I "$here/versions.py" "$out"
 python3 -I "$here/versions.py" --check "$out"
 python3 -I "$here/topbar.py" --check "$out"
 python3 -I "$here/check_site.py" "$out"
+python3 -I "$here/docs_check.py" "$out"

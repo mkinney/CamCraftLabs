@@ -3,6 +3,7 @@
 //! weld-line hints (CamCraftLabs#571) apart from them.
 //! Provenance: our own code.
 
+use crate::catalog::{t, tr};
 use crate::hit::Hit;
 use crate::rules::rules;
 use crate::sample::Field;
@@ -67,15 +68,13 @@ pub struct Check {
 /// unchecked.
 fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
     if !s.shutoff_faces.is_empty() {
-        return Err("shut-off faces are checked for injection molding only".into());
+        return Err(tr!("check.shutoff"));
     }
     if !s.hinges.is_empty() {
-        return Err(format!(
-            "hinge marks are for injection molding; {part} has no living hinge"
-        ));
+        return Err(tr!("check.hinge", part = part));
     }
     if !s.threads.is_empty() {
-        return Err("threads: MOLD-THREAD checks injection molding only".into());
+        return Err(tr!("check.threads"));
     }
     Ok(())
 }
@@ -83,40 +82,40 @@ fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     crate::rubber::refuse_hardness(s)?;
     if crate::cast::is_casting(&s.process) {
-        refuse_injection_marks(s, "a casting")?;
+        refuse_injection_marks(s, t("check.part.casting"))?;
         return crate::cast::check(file, brep, s);
     }
     if crate::rotational::is_rotational(&s.process) {
-        refuse_injection_marks(s, "a rotational part")?;
+        refuse_injection_marks(s, t("check.part.rotational"))?;
         return crate::rotational::check(file, brep, s);
     }
     if crate::rubber::is_rubber(&s.process) {
-        refuse_injection_marks(s, "a rubber part")?;
+        refuse_injection_marks(s, t("check.part.rubber"))?;
         return crate::rubber::check(file, brep, s);
     }
     if s.process != "injection" {
-        return Err(format!(
-            "process '{}': mold check runs injection, {}, {} and {}",
-            s.process,
-            crate::cast::CASTING.join(", "),
-            crate::rotational::PROCESS,
-            crate::rubber::PROCESS
+        return Err(tr!(
+            "check.process",
+            process = s.process,
+            casting = crate::cast::CASTING.join(", "),
+            rotational = crate::rotational::PROCESS,
+            rubber = crate::rubber::PROCESS
         ));
     }
     let rules = rules()?;
     let (mat_id, mat) = material::lookup(&s.material)?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
-        return Err("the pull direction must not be zero".into());
+        return Err(tr!("check.no_pull"));
     }
     if !(s.spacing.is_finite() && s.spacing > 0.0) {
-        return Err("the sample spacing must be above 0".into());
+        return Err(tr!("check.no_spacing"));
     }
     let mut s = s.clone();
     s.pull = unit(s.pull);
     s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
-        return Err(format!("{file}: the part has no surface mesh"));
+        return Err(tr!("check.no_mesh", file = file));
     }
     let low = brep
         .faces
@@ -213,16 +212,28 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     // A glass-filled grade closes an L or U section inward at a tight inside bend
     // (CamCraftLabs#609): its note goes with each sharp inside corner.
     if let Some(b) = &mat.bend {
-        let note = format!(
-            " {}: {} ({}).",
-            mat.name,
-            b.text.as_deref().unwrap_or_default(),
-            b.cite(&rules)
+        let note = tr!(
+            "check.bend",
+            material = mat.name,
+            text = b.text.as_deref().unwrap_or_default(),
+            source = b.cite(&rules)
         );
         for h in &mut corner_hits {
             h.finding.why.text.push_str(&note);
         }
     }
+    hits.extend(crate::checks::run(&crate::checks::Part {
+        rules: &rules,
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        settings: &s,
+        parting,
+        material: (&mat_id, &mat),
+        hints: &hints,
+    })?);
     // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
@@ -237,11 +248,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &lim,
         &boss_holes,
     ));
-    let holes: Vec<_> = machinability::cyl::groups(brep)
-        .into_iter()
-        .filter(|g| g.is_hole())
-        .collect();
-    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     hits.extend(crate::snap::check(&rules, brep, &s.snap_arms, &mat_id)?);
     let gating = crate::warp::Gating {
         set: &s.gates,
@@ -295,14 +301,44 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             parting,
         };
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
-        hits.extend(bosses::check(&rules, &found, t)?);
-        hits.extend(bosses::joints(&rules, &field, &found, t)?);
+        let limits = crate::rib_limits::Limits {
+            material: &mat,
+            settings: &s,
+            field: &field,
+        };
+        hits.extend(bosses::check(&rules, &found, t, brep, &limits)?);
+        hits.extend(bosses::joints(&rules, &field, &found, t, &limits, brep)?);
         // The round strokes of lettering are MOLD-TEXT's, not bosses with a deep blade between.
         let apart = boss_gaps::outside_lettering(&found, &lettering);
         hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
-        hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
+        hits.extend(ribs::check(&rules, brep, &field, t, s.pull, &limits)?);
+        hits.extend(crate::rib_tip::check(
+            &rules,
+            (brep, &mesh, &field),
+            s.pull,
+            (&mat_id, &mat),
+        )?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
+    let holes: Vec<_> = machinability::cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    crate::hole_floors::check(
+        &rules,
+        brep,
+        &mesh,
+        &holes,
+        &crate::hole_floors::Context {
+            pull: s.pull,
+            nominal,
+            spacing: s.spacing,
+            material: &mat,
+        },
+        &mut hits,
+    )?;
+    let roots = crate::snap_root::check(&rules, brep, &mesh, &s.snap_arms, &hits)?;
+    hits.extend(roots);
     let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
     hits.extend(hinge_hits);
     // The score is taken as if no note stood for anything: a folded finding never makes it
@@ -325,7 +361,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let rating = rate(&scored, &weights()?);
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
-            "note": format!("Draft offered by mold check for {file} (pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
+            "note": tr!("check.draft", file = file, pull = label(s.pull), parting = format!("{parting:.3}")),
             "commands": steps
         })
     });

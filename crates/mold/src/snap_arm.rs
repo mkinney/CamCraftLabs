@@ -2,9 +2,10 @@
 //! Provenance: our own code and our own method (docs/decisions/615-snap-fit.md); what L, h and Y
 //! mean is from Ticona TDM-1 p. 67, Fig. 9.01.
 
+use crate::catalog::{f2, t, tr};
 use crate::hit::face_list;
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, dot, len, scale, unit};
+use machinability::geom::{V, add, cross, dot, len, scale, unit};
 
 /// Two plane normals within this cosine are one direction (about 0.8 degree).
 const SAME: f64 = 0.9999;
@@ -22,6 +23,12 @@ pub struct Arm {
     pub overlap: f64,
     /// The middle of the arm's side outline (where a picture marks it).
     pub at: V,
+    /// The middle of the root: half way across the thickness and the width, at the wall's face.
+    pub root: V,
+    /// From the root toward the hook.
+    pub out: V,
+    /// The direction the arm bends in (across its broad faces).
+    pub across: V,
 }
 
 impl Arm {
@@ -35,7 +42,7 @@ fn face(brep: &Brep, id: usize) -> Result<&Face, String> {
     brep.faces
         .iter()
         .find(|f| f.id == id)
-        .ok_or(format!("snap arm: the part has no face F{id}"))
+        .ok_or_else(|| tr!("snap.arm.no_face", face = id))
 }
 
 fn extent(points: &[V], d: V) -> (f64, f64) {
@@ -95,9 +102,9 @@ fn offset(f: &Face, d: V) -> f64 {
 /// this way (no pair, no hook, hooks on both sides, a hook in the middle of the outline) is
 /// refused with its reason.
 pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
-    let picked = format!("snap arm {}", face_list(ids));
+    let list = face_list(ids);
     if ids.is_empty() {
-        return Err("snap arm: pick the faces of the arm".into());
+        return Err(t("snap.arm.empty").into());
     }
     let faces = ids
         .iter()
@@ -119,7 +126,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         .iter()
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(d, _)| *d)
-        .ok_or(format!("{picked}: no flat side; pick the arm's flat faces"))?;
+        .ok_or_else(|| tr!("snap.arm.no_flat", faces = list))?;
     let points: Vec<V> = faces.iter().flat_map(|f| finite_vertices(f)).collect();
     let along = dirs
         .iter()
@@ -128,9 +135,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         .map(|d| (d, extent(&points, d)))
         .max_by(|a, b| (a.1.1 - a.1.0).total_cmp(&(b.1.1 - b.1.0)));
     let Some((along, _)) = along else {
-        return Err(format!(
-            "{picked}: no flat face across the arm's sides; pick its sides, its end and its hook"
-        ));
+        return Err(tr!("snap.arm.no_across", faces = list));
     };
     // The side outline: the plane faces that lie across both the bend and the length.
     let side: Vec<V> = faces
@@ -144,9 +149,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         .flat_map(|f| finite_vertices(f))
         .collect();
     if side.is_empty() {
-        return Err(format!(
-            "{picked}: no side face; pick the two faces on the sides of the arm (across its width). The check takes the broadest picked flat faces as the faces the arm bends across, so pick the arm's two broad faces too"
-        ));
+        return Err(tr!("snap.arm.no_side", faces = list));
     }
     let (lo, hi) = extent(&side, along);
     let tol = 1e-6 + 1e-4 * (hi - lo);
@@ -170,15 +173,15 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         .filter(|(a, b)| b - a > 1e-6)
         .min_by(|x, y| (x.1 - x.0).total_cmp(&(y.1 - y.0)));
     let Some((below, above)) = body else {
-        return Err(format!(
-            "{picked}: no pair of broad faces that face away from each other, so no arm thickness; pick the arm's two broad faces (with outward normals)"
-        ));
+        return Err(tr!("snap.arm.no_pair", faces = list));
     };
     let thickness = above - below;
     if hi - lo <= 1e-6 {
-        return Err(format!(
-            "{picked}: the faces do not span an arm (length {:.3} mm, thickness {thickness:.3} mm)",
-            hi - lo
+        return Err(tr!(
+            "snap.arm.no_span",
+            faces = list,
+            l = format!("{:.3}", hi - lo),
+            h = format!("{thickness:.3}")
         ));
     }
     // The hook: picked faces across the length that stand fully outside the arm's thickness.
@@ -194,14 +197,10 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         }
     }
     if hooks.is_empty() {
-        return Err(format!(
-            "{picked}: no hook found; no picked face across the arm's length stands out past its thickness. The check takes the broadest picked flat faces as the faces the arm bends across, so the arm must be wider than it is thick, and its hook must be in the pick, with a contact face square to the arm"
-        ));
+        return Err(tr!("snap.arm.no_hook", faces = list));
     }
     if hooks.iter().any(|h| h.2 != hooks[0].2) {
-        return Err(format!(
-            "{picked}: hooks stand out on both sides of the arm; pick one arm with one hook"
-        ));
+        return Err(tr!("snap.arm.two_hooks", faces = list));
     }
     // The contact face looks toward the root (the catch faces the wall), so the root is the end
     // of the outline that the hook faces. If its faces look both ways (a bump), the root is the
@@ -216,9 +215,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         } else if gap < -tol {
             hi
         } else {
-            return Err(format!(
-                "{picked}: the hook is in the middle of the outline, so the root end is not clear"
-            ));
+            return Err(tr!("snap.arm.hook_middle", faces = list));
         }
     };
     let length = hooks
@@ -226,8 +223,10 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         .map(|h| (h.0 - root).abs())
         .fold(f64::INFINITY, f64::min);
     if !(length.is_finite() && length > 1e-6) {
-        return Err(format!(
-            "{picked}: the hook starts at the root, so there is no arm length (L {length:.3} mm)"
+        return Err(tr!(
+            "snap.arm.no_length",
+            faces = list,
+            l = format!("{length:.3}")
         ));
     }
     let way = if hooks[0].0 < root { -1.0 } else { 1.0 };
@@ -241,9 +240,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
         tol,
     };
     if !(stretch.is_level(&down, below) && stretch.is_level(&up, above)) {
-        return Err(format!(
-            "{picked}: the arm's thickness is not one value from its root to its hook (a thick root, a step, a taper, or a root radius larger than h {thickness:.2} mm); the check measures a straight arm of constant section, with its two broad faces picked over the whole length"
-        ));
+        return Err(tr!("snap.arm.uneven", faces = list, h = f2(thickness)));
     }
     let overlap = points
         .iter()
@@ -260,11 +257,20 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
     let sum = side
         .iter()
         .fold([0.0; 3], |s, p| [s[0] + p[0], s[1] + p[1], s[2] + p[2]]);
+    let width = cross(along, across);
+    let (near, far) = extent(&side, width);
+    let root_middle = add(
+        add(scale(along, root), scale(across, (below + above) / 2.0)),
+        scale(width, (near + far) / 2.0),
+    );
     Ok(Arm {
         length,
         thickness,
         overlap,
         at: scale(sum, 1.0 / side.len().max(1) as f64),
+        root: root_middle,
+        out: scale(along, way),
+        across,
     })
 }
 

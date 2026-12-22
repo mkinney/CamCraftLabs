@@ -1,3 +1,8 @@
+---
+issue: 310
+summary: "machinability plugin: a rating is current while the design's shape (each body's volume, area and bounding box from `inspect.measure`) is the rated one, not while the token is (a row click or a rating is an edit call with a new token); after a fix the stored rating is the fixed design's; a panel fix button takes the row of its own event; a bulk fix rounds all or none: a wall narrower than k x R refuses before any change, a refusal of SolidCraft's `solid.fillet` changes nothing, and the panel's status line and the reply name each corner and why; a click-through CI lane with the installed zip; plugin 0.1.1; replaces item 11 of 264"
+---
+
 ## CamCraftLabs#310 - machinability plugin: a rating is current while the shape is; bulk fixes apply all or none
 
 **Decided.**

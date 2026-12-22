@@ -4,22 +4,25 @@
 
 use crate::rules::Rules;
 use crate::settings::Settings;
+use crate::text::{one_or, sentences, t, tr};
 
 /// The end of the summary. The page links "the notes below" to its notes on what is not checked.
-pub const NOT_CHECKED: &str = "Not checked: see the notes below.";
+pub fn not_checked() -> &'static str {
+    t("summary.not_checked")
+}
 
 /// The one-line headline of a report with no findings (CamCraftLabs#337) on the page, the live
 /// page and the plugin panel: the score and the setups already show above it, and the checks
 /// that ran are a closed list under it ([`checks_label`]).
-pub const NO_PROBLEMS: &str = "No problems found.";
+pub fn no_problems() -> &'static str {
+    t("summary.no_problems")
+}
 
 /// The label of the closed list of the checks that ran (CamCraftLabs#337):
 /// `What was checked (17 checks)`.
 pub fn checks_label(n: usize) -> String {
-    format!(
-        "What was checked ({n} check{})",
-        if n == 1 { "" } else { "s" }
-    )
+    let id = one_or(n, "summary.checks.one", "summary.checks.other");
+    tr!(id, n = n)
 }
 
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
@@ -65,10 +68,9 @@ fn lower_first(t: &str) -> String {
 
 /// `1 setup (top)`, `2 setups (top, bottom)`.
 fn setups_words(sides: &[String]) -> String {
-    match sides.len() {
-        1 => format!("1 setup ({})", sides[0]),
-        n => format!("{n} setups ({})", sides.join(", ")),
-    }
+    let n = sides.len();
+    let id = one_or(n, "summary.setups.one", "summary.setups.other");
+    tr!(id, n = n, sides = sides.join(", "))
 }
 
 /// The summary line: for no findings `No problems found: all faces reachable in 1 setup (top).
@@ -76,74 +78,14 @@ fn setups_words(sides: &[String]) -> String {
 /// their places (CamCraftLabs#263): `2 problems in 73 places. Checked: ...`.
 pub fn summary(findings: usize, problems: &str, sides: &[String], checks: &[String]) -> String {
     let head = match (findings, sides.is_empty()) {
-        (0, false) => format!(
-            "No problems found: all faces reachable in {}.",
-            setups_words(sides)
-        ),
-        (0, true) => "No problems found: no face needs a tool.".to_string(),
+        (0, false) => tr!("summary.clean", setups = setups_words(sides)),
+        (0, true) => t("summary.clean_no_face").to_string(),
         _ => format!("{}.", crate::groups::capital(problems)),
     };
-    format!("{head} Checked: {}. {NOT_CHECKED}", checks.join(", "))
+    let checked = tr!("summary.checked", checks = checks.join(", "));
+    sentences(&[head, checked, not_checked().to_string()])
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::rules::rules;
-
-    #[test]
-    fn no_findings_names_the_setups_and_the_checks() {
-        let s = summary(
-            0,
-            "no findings",
-            &["top".into()],
-            &["a".into(), "b c".into()],
-        );
-        assert_eq!(
-            s,
-            "No problems found: all faces reachable in 1 setup (top). Checked: a, b c. Not checked: see the notes below."
-        );
-        let two = summary(0, "", &["top".into(), "bottom".into()], &["a".into()]);
-        assert!(
-            two.starts_with("No problems found: all faces reachable in 2 setups (top, bottom).")
-        );
-        assert!(
-            summary(0, "", &[], &["a".into()])
-                .starts_with("No problems found: no face needs a tool.")
-        );
-        // With findings, the problems and their places lead (CamCraftLabs#263).
-        assert!(
-            summary(3, "1 problem in 3 places", &["top".into()], &["a".into()])
-                .starts_with("1 problem in 3 places. Checked: a.")
-        );
-    }
-
-    #[test]
-    fn the_clean_headline_is_one_line_and_the_label_counts_the_checks() {
-        assert_eq!(NO_PROBLEMS, "No problems found.");
-        assert_eq!(checks_label(17), "What was checked (17 checks)");
-        assert_eq!(checks_label(1), "What was checked (1 check)");
-    }
-
-    #[test]
-    fn the_checks_come_from_the_rules_table() {
-        let r = rules().expect("rules");
-        let s = Settings::default();
-        let c = checks(&r, &s);
-        // every rule but stock, travel, near travel, the two thread rules, finish, spindle
-        // speed, sheet bend and harden, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 9);
-        let fine = Settings {
-            finish_ra: 0.8,
-            ..Settings::default()
-        };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 8);
-        assert!(c.contains(&"sharp inside corner".to_string()));
-        assert!(!c.contains(&"part is larger than the stock".to_string()));
-        let with_stock = Settings {
-            stock: Some([10.0, 10.0, 10.0]),
-            ..Settings::default()
-        };
-        assert!(checks(&r, &with_stock).contains(&"part is larger than the stock".to_string()));
-    }
-}
+#[path = "summary_tests.rs"]
+mod tests;

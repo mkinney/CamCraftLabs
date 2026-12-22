@@ -1,3 +1,8 @@
+---
+issue: 663
+summary: "Post checker `camcraft-postcheck`: a stateful walk in Rust with per-control JSON bindings whose every citation (key, object, source, page) a test checks against `data/ncfacts`; no fact means \"not covered\", never a borrowed or guessed rule; errors for alarms and setting-dependent state, warnings for recommendations and PathPilot's 24R arc tolerance; one own rule (feed with the spindle stopped, warning, not for probes); soft limits only from user-given limits; rs274 as an external program through `lane/nc-sim-rs274.sh`, non-blocking lane over public goldens; fold-in plan with no new dependency"
+---
+
 ## CamCraftLabs#663 - Post checker: posted G-code against cited control facts, with an rs274 cross-check
 
 Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tools/postcheck.md).
@@ -144,6 +149,18 @@ The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68
 **Dropped.** Reading an unset mode as a refusal: no fact bound here says which mode these controls start in.
 
 **What it can miss.** A G53 move on Haas or FANUC with cutter compensation on gets no line; the category shows as not covered. The travel of a G53, G28 or G30 move is not compared with the limits, which are in work coordinates.
+
+**Cost to change.** One rule in the binding.
+
+### The words of every block in a cycle run
+
+**Decided.** `cycle_words.rs` checks each block while the motion mode is a canned cycle and the block has a cycle code or an axis word (X, Y, Z, A, B, C, U, V, W); a dwell block (G4) is not a cycle block. Four rules cite an alarm of the canned-cycle facts: a repeat count L that is not a positive integer (`cycle-repeat-count`: LinuxCNC p. 963, PathPilot Programming - 1100MX p. 16), a negative dwell P in G82, G86, G88 or G89 (`cycle-dwell-negative`: the same pages), an A, B or C word (`cycle-rotary-axis`: LinuxCNC p. 963) and X, Y or Z words with U, V or W words in one block (`cycle-mixed-axes`: LinuxCNC p. 963). A block that has only a rotary word in the run counts: it would move that axis in a cycle.
+
+**Why.** These facts were in `data/ncfacts` and no rule used them. `L0` from a post that writes a repeat count of zero, or a dwell computed below zero, passed with an empty report.
+
+**Dropped.** The rotary rule for PathPilot: its own facts list A among the words of the cycles (p. 15, p. 18) and also say that rotary motion in a cycle is an alarm (p. 16). With two facts that disagree, the check does not run there. A dwell rule for every cycle: the fact speaks of the P that a cycle needs, and G81, G73 and G83 take none (G84 takes it as an option).
+
+**What it can miss.** A negative P in G84. Haas and FANUC: their facts have no alarm for L (FANUC repeats with K) or for P, so nothing is reported there.
 
 **Cost to change.** One rule in the binding.
 

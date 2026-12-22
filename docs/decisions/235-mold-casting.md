@@ -1,3 +1,8 @@
+---
+issue: 235
+summary: "mold gravity casting: `mold check --process` runs the ten CAST-* part rules of the process row (draft by length of draw, sand draft, cored holes, wall, fillets, feeders on thick sections, notes on shrink, machining stock, coating and the dry preheated mold); `mold make --process gravity-permanent` or `zamak-gravity` cuts basin, tapered sprue, well, square runner 2/3 above the parting plane, ingates at 1:2:5, runner extensions, open risers at 1.2 x the modulus and parting-plane vents, with the choke from Chastain's formula for aluminium and the 1/2 in small-foundry sprue where no pour rate is known; the feed rules and CAST-MELT (crew lift, new `crucibles.json` or a given volume) are checked on the mold; the Zamak pour temperature and preheat are reported as not known (OPEN-ZAMAK-GRAVITY); two lane cases"
+---
+
 ## CamCraftLabs#235 - mold: gravity casting molds (permanent mold, Zamak from a kiln; sand and plaster as reference)
 
 **Decided.** The CAST-* rules of [rules.json](../../data/mold/rules.json) run as checks, and `mold make --process gravity-permanent|zamak-gravity` writes a permanent mold for gravity pouring as a SolidCraft command script, with the same commands, block, shrink scaling, dowels and split as the injection mold of [234-mold-make.md](234-mold-make.md). Every number is a `limits` value of its rule (source and page in the rule) or a value of materials.json or crucibles.json. The few numbers that no source gives are named below and in the plan's notes.

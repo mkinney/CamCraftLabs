@@ -1,0 +1,52 @@
+# provenance: agent translation into pl of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	pl	przejście	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	pl	uchwyt obróbkowy	agent claude-opus-5-5 2026-12-19	agent	also: przyrząd
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	pl	przejście wykańczające	agent claude-opus-5-5 2026-12-19	agent	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	pl	mostek	agent claude-opus-5-5 2026-12-19	agent	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	pl	płytka skrawająca	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+23	reach	usable length of a necked tool; also how far a tool or axis can get	pl	zasięg	agent claude-opus-5-5 2026-12-19	agent	
+25	jaw	gripping part of a vise or chuck	pl	szczęka	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	pl	stół maszyny	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	pl	pochylenie	agent claude-opus-5-5 2026-12-19	agent	
+43	travel	how far an axis can move	pl	przesuw osi	agent claude-opus-5-5 2026-12-19	agent	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	pl	zaokrąglenie	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	pl	gwintownik	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	pl	grzbiet	agent claude-opus-5-5 2026-12-19	agent-doubt	
+81	chip load	material thickness removed by each tooth per revolution	pl	posuw na ostrze	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+88	sketch	2D drawing on a plane that features are built from	pl	szkic	agent claude-opus-5-5 2026-12-19	agent	
+90	operation	one machining step with one tool and one strategy	pl	operacja	agent claude-opus-5-5 2026-12-19	agent	the same word as feature
+91	cavity	mould half or recess that forms the part shape	pl	gniazdo formujące	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	pl	podcięcie	agent claude-opus-5-5 2026-12-19	agent	the molding sense
+115	feature	one modelling step (extrude, hole, fillet)	pl	operacja	agent claude-opus-5-5 2026-12-19	agent	the same word as operation
+117	through	going all the way through the part	pl	przelotowy	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	pl	oprawka narzędziowa	agent claude-opus-5-5 2026-12-19	agent	
+131	plate	flat stock or a flat part	pl	płyta	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	pl	wytaczanie	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	pl	rdzeń	agent claude-opus-5-5 2026-12-19	agent-doubt	the mold half; a sand core in casting is another word in some languages; also: stempel
+151	solid	closed volume body	pl	bryła	agent claude-opus-5-5 2026-12-19	agent	
+157	vise	machine vise: two jaws that clamp the work on the table	pl	imadło	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	pl	wychylenie	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	pl	opasanie	agent claude-opus-5-5 2026-12-19	agent	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	pl	docisk	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	pl	chwyt	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	pl	mocowanie przedmiotu	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	pl	nieprzelotowy	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+213	gusset	triangular stiffening plate in a corner	pl	żebro narożne	agent claude-opus-5-5 2026-12-19	agent-doubt	in steelwork: blacha węzłowa
+220	soft jaws	machinable jaws cut to fit the part	pl	szczęki miękkie	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	pl	frez do gwintów	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	pl	jaskółczy ogon	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	pl	prędkość skrawania	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	pl	obróbka 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	pl	frez do fazowania	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	pl	płyta mocująca	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	pl	płyta podstawowa	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	pl	wytaczadło	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	pl	jakość powierzchni	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	pl	ostre naroże	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	pl	odlew	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	pl	zadzior	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	pl	kąt pochylenia	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	pl	stal nierdzewna	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	pl	otwór gwintowany	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	pl	obróbka pięcioosiowa	agent claude-opus-5-5 2026-12-19	agent	

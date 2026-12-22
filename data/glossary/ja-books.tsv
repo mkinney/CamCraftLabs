@@ -11,6 +11,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 9	fixture	custom device that locates and clamps the work	ja	治具	TW-DEJ-2002 p. 38	high	also: ジグ; 組付け治具 p. 36
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ja	オフセット	TW-DEJ-2002 p. 149	high	confirms catalog
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ja	オフセット	FANUC-B-63944JA PDF p. 239	high	confirms catalog; tool geometry and wear offset
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ja	工具長補正	JA-M01-NCLATHE p. 53	high	sense: tool length offset; first pass 2026-12-19; word read in 4 documents
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ja	仕上げ	SIEMENS-SHOPTURN-JA PDF p. 489	high	roughing then finishing passes
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ja	仕上削り	TW-DEJ-2002 p. 48	high	also: 仕上加工
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ja	はめあい	TW-DEJ-2002 p. 48	high	confirms catalog; entry spelt 締り嵌め (interference fit); also 滑りばめ p. 61
@@ -67,6 +68,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 64	true	running without wobble; to make concentric	ja	芯出し	TW-DEJ-2002 p. 8	medium	sense: centering; also: 心立て
 65	facing	cutting a flat surface across the end or top of the work	ja	正面削り	TW-DEJ-2002 p. 20	high	also: 面削り; 正面フライス削り p. 135
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ja	フィレット	TW-DEJ-2002 p. 68	high	confirms catalog; also: 丸み, アール
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja	揺動切り込み	SIEMENS-SHOPMILL-JA-2011 p. 105	low	third pass 2026-12-19; sense: oscillating (back-and-forth ramped) plunge
 68	datum	reference feature or point that dimensions are measured from	ja	基準	TW-DEJ-2002 p. 63	medium	confirms catalog
 68	datum	reference feature or point that dimensions are measured from	ja	データム	TW-DEJ-2002 p. 30	medium	
 69	gauge	measuring tool or fixed size check	ja	ゲージ	TW-DEJ-2002 p. 35	high	隙間ゲージ; also: 検具 p. 3
@@ -115,6 +117,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 105	path	the toolpath of an operation	ja	工具経路	FANUC-B-63944JA-2 PDF p. 143	high	
 106	origin	zero point of a coordinate system	ja	原点	TW-DEJ-2002 p. 108	high	confirms catalog
 106	origin	zero point of a coordinate system	ja	プログラム原点	FANUC-B-63944JA PDF p. 47	high	confirms catalog
+107	balloon	circled item number pointing to a part	ja	照合番号	JA-M01-NCLATHE p. 68	medium	first pass 2026-12-19
 109	flutes	number of cutting edges (helical grooves) of a cutter	ja	刃数	SIEMENS-SHOPMILL-TM-JA PDF p. 29	high	
 109	flutes	number of cutting edges (helical grooves) of a cutter	ja	刃数	SIEMENS-SHOPTURN-JA PDF p. 878	high	index entry
 110	rib	thin wall added to stiffen a part	ja	リブ	TW-DEJ-2002 p. 112	high	confirms catalog
@@ -133,6 +136,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 124	parting	cutting off the part from the bar on a lathe	ja	突切り	SIEMENS-SHOPTURN-JA PDF p. 569	high	
 125	roughing	fast bulk removal of material, leaving some for finishing	ja	荒加工	FANUC-B-63944JA-2 PDF p. 227	high	
 125	roughing	fast bulk removal of material, leaving some for finishing	ja	荒加工	TW-DEJ-2002 p. 152	high	
+126	title block	box on a drawing with part name, scale, author	ja	表題欄	JA-M01-NCLATHE p. 66	medium	first pass 2026-12-19
 127	trunnion	tilting rotary table supported on both sides	ja	トラニオン	TW-DEJ-2002 p. 132	medium	sense: trunnion pin; tilting table not seen
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ja	主軸	TW-DEJ-2002 p. 131	high	also: スピンドル
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ja	主軸	FANUC-B-63944JA PDF p. 236	high	spindle function chapter
@@ -152,7 +156,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 144	core	mould half forming the inside shape	ja	中子	TW-DEJ-2002 p. 74	medium	also: コア
 145	hatch	pattern of lines filling a cut area	ja	ハッチング	TW-DEJ-2002 p. 122	high	confirms catalog
 146	optional stop	program stop active only when switched on (M1)	ja	オプショナルストップ	FANUC-B-63944JA PDF p. 923	medium	
-151	solid	closed volume body	ja	中実	TW-DEJ-2002 p. 65	medium	differs from catalog: ソリッド; also: 立体
+151	solid	closed volume body	ja	中実	TW-DEJ-2002 p. 65	medium	differs from catalog: ソリッド; also: 立体; x-check 2026-12-19: 中実 is solid-not-hollow; CAD solid is ソリッド (catalog); suggested: ソリッド
 152	contour	operation that follows a profile wall with the tool side	ja	輪郭	TW-DEJ-2002 p. 77	high	
 152	contour	operation that follows a profile wall with the tool side	ja	輪郭	SIEMENS-SHOPTURN-JA PDF p. 471	high	輪郭旋削 cycle
 154	entry	how the tool enters the material	ja	アプローチ	SIEMENS-SHOPTURN-JA PDF p. 660	medium	
@@ -182,6 +186,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 173	op	short for operation	ja	加工ステップ	SIEMENS-SHOPTURN-JA PDF p. 175	medium	as rank 90
 174	exit	how the tool leaves the material	ja	後退	SIEMENS-SHOPTURN-JA PDF p. 660	medium	
 175	scale	ratio of drawing size to real size	ja	尺度	TW-DEJ-2002 p. 66	low	confirms catalog spelling; entry is a measuring scale (硬度尺度)
+177	plunge	straight axial move of the tool into the material	ja	垂直切り込み	SIEMENS-SHOPMILL-JA-2011 p. 105	medium	third pass 2026-12-19
 179	order	sequence in which cuts are made	ja	順序	TW-DEJ-2002 p. 11	medium	from 操作順序
 180	parallel	toolpath of straight parallel passes (raster)	ja	平行	TW-DEJ-2002 p. 100	medium	geometric sense only
 181	projection	method of placing views (first or third angle)	ja	投影	TW-DEJ-2002 p. 100	medium	confirms catalog (投影法); from 正射投影
@@ -254,7 +259,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 252	dovetail	angled locating form used to grip the work	ja	あり溝	TW-DEJ-2002 p. 119	high	also: ダブテール p. 124
 258	revolve	turn a sketch profile around an axis to make a solid	ja	回転	TW-DEJ-2002 p. 113	medium	confirms catalog
 259	spiral	path winding out from or into a centre	ja	螺旋	TW-DEJ-2002 p. 131	high	confirms catalog (らせん)
-260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	周速一定制御	FANUC-B-63944JA PDF p. 1565	high	constant surface speed
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	周速一定制御	FANUC-B-63944JA PDF p. 1565	high	constant surface speed; x-check 2026-12-19: the control mode (G96), not the speed; 切削速度 row exists; suggested: 切削速度
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	切削速度	FANUC-B-63944JA PDF p. 51	high	
 262	callout	note with a symbol or value pointing to a feature	ja	注記	TW-DEJ-2002 p. 21	high	confirms catalog
 263	conventional	conventional (up) milling direction	ja	アップカット	SIEMENS-SHOPTURN-JA PDF p. 448	medium	
@@ -264,6 +269,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ja	ベース板	TW-DEJ-2002 p. 63	low	sense: base plate in general
 280	cut-off	parting the part from the bar	ja	突切り	TW-DEJ-2002 p. 4	high	also: 切断
 282	mill-turn	machine that both mills and turns	ja	複合工作機械	TW-DEJ-2002 p. 19	low	entry groups it with マシニング･センタ
+283	minor diameter	smallest diameter of a thread	ja	谷径	JA-EN-GLOSSARY PDF p. 31	high	third pass 2026-12-19; dictionary entry root, bottom
+283	minor diameter	smallest diameter of a thread	ja	ねじ谷径	SIEMENS-840D-TURN-JA p. 458	medium	third pass 2026-12-19
 284	nose radius	corner radius at the tip of a turning insert	ja	刃先R	FANUC-B-63944JA-1 PDF p. 164	high	
 284	nose radius	corner radius at the tip of a turning insert	ja	刃先R	FANUC-B-63944JA-2 PDF p. 139	high	
 285	roughness	measure of fine surface texture (Ra)	ja	表面粗さ	TW-DEJ-2002 p. 99	high	confirms catalog (粗さ p. 109)

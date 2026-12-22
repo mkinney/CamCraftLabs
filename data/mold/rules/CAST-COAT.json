@@ -1,0 +1,22 @@
+{
+  "severity": "costly",
+  "title": "Mold coating missing, too thick or wet",
+  "why": "The coating insulates, stops soldering and lets air out; a wet coat makes steam.",
+  "numbers": "Cavity 0.076-0.15 mm (0.003-0.006 in), at most 0.8 mm; thicker on sprue, runners and risers; sprayed on a mold at about 205 C; fully dry before the pour (ASM 15); rough coatings fill better (DOE).",
+  "processes": [
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), mold coatings and dimensional variation; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), conclusions on coatings",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 601-603, 608",
+    "vi, 77"
+  ],
+  "suggestions": [
+    {
+      "fix": "Spray a thin dry coat on the cavity and a thicker one on the feed system, on a hot mold.",
+      "trade_off": "Coating upkeep between runs."
+    }
+  ]
+}

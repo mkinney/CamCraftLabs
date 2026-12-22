@@ -17,6 +17,8 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+mod choices;
+mod dialog;
 pub mod failure;
 pub mod fix;
 mod fix_out;
@@ -25,18 +27,22 @@ pub mod hints;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;
+pub mod memory;
 pub mod options;
 pub mod pick;
 pub mod report;
 pub mod stale;
+pub mod text;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
 
 use machinability::brep::Brep;
-use machinability_plugin::faces;
+use machinability_plugin::{Memory, faces};
+use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
 use plugin_panel::Cell;
 use serde_json::Value;
+use text::{t, tf};
 
 /// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
 pub const STEP_FILE: &str = "moldability-plugin.step";
@@ -49,21 +55,13 @@ pub const MAX_NAMED_BODIES: usize = 64;
 /// The shop report the panel's Export report button writes, in the approved folder
 /// (CamCraftLabs#574; SolidCraft 0.60.2 gives a plugin no save dialog and no clipboard).
 pub const REPORT_FILE: &str = "moldability-report.md";
-/// The status after Export report.
-pub const EXPORTED: &str =
-    "Checked, and saved the shop report to moldability-report.md in the plugin's work folder.";
 
 /// Reads the STEP text SolidCraft exported, up to the size the plugin takes.
 pub fn read_step(step_text: &str) -> Result<Brep, String> {
-    let brep = machinability_web::step::read(step_text)?;
-    let tris = machinability_web::step::triangle_count(&brep);
-    if tris > machinability_web::step::MAX_TRIANGLES {
-        return Err(format!(
-            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the mold command-line tool",
-            machinability_web::step::MAX_TRIANGLES
-        ));
-    }
-    Ok(brep)
+    read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
+        ReadError::Other(e) => e,
+    })
 }
 
 /// The SolidCraft faces of the `model.faces` replies, and the one each face of `brep` matches.
@@ -106,11 +104,25 @@ pub fn check_marked(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Checked, String> {
+    check_within(step_text, s, marks, bodies, model_faces, None)
+}
+
+/// [`check_marked`], refused before the check when it would need more than `memory` has left
+/// (CamCraftLabs#760): running out of memory stops the plugin with no word in its panel.
+pub fn check_within(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Checked, String> {
     let brep = read_step(step_text)?;
+    memory::check(&brep, s, memory)?;
     let s = &hinge::with_marks(s, &brep, marks)?;
     let name = match bodies {
         [one] => one.clone(),
-        _ => "design".to_string(),
+        _ => t("report.design").to_string(),
     };
     let check = mold::check(&name, &brep, s)?;
     let (sc, matched) = named_faces(&brep, model_faces);
@@ -135,16 +147,12 @@ pub fn check_marked(
 pub fn select_params(row: &str, bodies: &[String]) -> Result<Value, String> {
     let picks = report::parse_row(row)?;
     if picks.is_empty() {
-        return Err(
-            "SolidCraft found none of this finding's faces; its row names them instead".into(),
-        );
+        return Err(t("error.no_faces").into());
     }
     let items: Result<Vec<Value>, String> = picks
         .iter()
         .map(|(b, i)| {
-            let body = bodies
-                .get(*b)
-                .ok_or("the design has changed since it was checked; check it again")?;
+            let body = bodies.get(*b).ok_or(t("error.design_changed"))?;
             Ok(serde_json::json!({"type": "face", "body": body, "index": i}))
         })
         .collect();

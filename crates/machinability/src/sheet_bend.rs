@@ -1,8 +1,8 @@
 //! The bend radius of a bent sheet part against the least one its material takes (MACH-SHEET-BEND,
 //! CamCraftLabs#642), and the bends with no inside radius, which have no inside cylinder face.
 //! Provenance: our own geometry on the reader's faces; the least radius is k x the thickness, with
-//! k from Bralla, Design for Manufacturability Handbook, and Bowman, Sheet Metal Work
-//! (data/machinability/materials.json, `bend_k`).
+//! k from Bralla, Design for Manufacturability Handbook, 2nd ed., Table 3.4.1, p. 3.62, and Bowman,
+//! Sheet Metal Work, Table 10 (data/machinability/materials.json, `bend_k`).
 
 use crate::brep::{Brep, Edge, Face, edge_dir};
 use crate::corners::is_concave;
@@ -11,6 +11,7 @@ use crate::machines::short;
 use crate::material::{BendK, Material};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::sheet::Sheet;
+use crate::text::{f2, sentences, tr};
 use findings::Severity;
 
 /// An inside radius under this is no radius (our own choice: CAD stand-ins for a sharp bend).
@@ -100,15 +101,11 @@ pub fn not_checked(m: &Material, t: f64) -> Option<String> {
     if row(m, t).is_some() {
         return None;
     }
-    let why = if m.bend_k.is_empty() {
-        format!("{} is not in the table of least bend radii", m.name)
+    Some(if m.bend_k.is_empty() {
+        tr!("bend.unchecked.material", material = m.name)
     } else {
-        format!(
-            "the table of least bend radii has no value for {} at {t:.2} mm",
-            m.name
-        )
-    };
-    Some(format!(" The bend radius is not checked: {why}."))
+        tr!("bend.unchecked.thickness", material = m.name, t = f2(t))
+    })
 }
 
 /// The findings of a bent sheet part: the sheet finding (with a note when the bend radius has no
@@ -116,7 +113,8 @@ pub fn not_checked(m: &Material, t: f64) -> Option<String> {
 pub fn sheet_hits(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet, m: &Material) -> Vec<Hit> {
     let mut h = crate::sheet::sheet_hit(rules, brep, sh);
     if let Some(note) = not_checked(m, sh.thickness) {
-        h.finding.why.text.push_str(&note);
+        let why = &mut h.finding.why.text;
+        *why = sentences(&[std::mem::take(why), note]);
     }
     let mut hits = vec![h];
     hits.extend(check(rules, brep, sh, m));
@@ -142,21 +140,27 @@ pub fn check(rules: &Rules, brep: &Brep, sh: &Sheet, m: &Material) -> Vec<Hit> {
         .filter(|(r, _, _)| *r < need - SLACK)
         .map(|(r, faces, at)| {
             let none = r < SHARP;
-            let along = match k.along {
-                Some(a) => format!("{:.2} mm ({} x)", a * t, short(a)),
-                None => "higher, and the table gives no number for it".into(),
-            };
-            let mut extra = format!(
-                "{} {t:.2} mm thick takes an inside radius of {:.2} mm or more ({} x the thickness) with the bend across the rolling grain; along the grain the limit is {along}.",
-                m.name,
-                need,
-                short(k.across)
-            );
+            let mut extra = vec![match k.along {
+                Some(a) => tr!(
+                    "bend.why.given",
+                    material = m.name,
+                    t = f2(t),
+                    r = f2(need),
+                    k = short(k.across),
+                    along = f2(a * t),
+                    k_along = short(a)
+                ),
+                None => tr!(
+                    "bend.why.no_along",
+                    material = m.name,
+                    t = f2(t),
+                    r = f2(need),
+                    k = short(k.across)
+                ),
+            }];
             for text in [&m.bend_source, &m.bend_note].into_iter().flatten() {
-                extra.push_str(&format!(" {text}"));
-                if !text.ends_with('.') {
-                    extra.push('.');
-                }
+                let stop = if text.ends_with('.') { "" } else { "." };
+                extra.push(format!("{text}{stop}"));
             }
             hit(
                 rules,
@@ -164,16 +168,16 @@ pub fn check(rules: &Rules, brep: &Brep, sh: &Sheet, m: &Material) -> Vec<Hit> {
                     rule: "MACH-SHEET-BEND",
                     severity: none.then_some(Severity::WillFail),
                     what: if none {
-                        format!("the {t:.2} mm sheet is bent with no inside radius")
+                        tr!("bend.none.what", t = f2(t))
                     } else {
-                        format!("the {t:.2} mm sheet is bent to an inside radius of {r:.2} mm")
+                        tr!("bend.what", t = f2(t), r = f2(r))
                     },
-                    detail: format!("bend faces {faces:?} near {}", p3(at)),
+                    detail: tr!("bend.at", faces = format!("{faces:?}"), at = p3(at)),
                     measure: Some((
-                        format!("inside radius {r:.2} mm"),
-                        format!("{need:.2} mm or more ({} x {t:.2} mm)", short(k.across)),
+                        tr!("bend.measure", r = f2(r)),
+                        tr!("bend.limit", r = f2(need), k = short(k.across), t = f2(t)),
                     )),
-                    extra,
+                    extra: sentences(&extra),
                     faces,
                     at,
                 },

@@ -1,0 +1,30 @@
+{
+  "severity": "costly",
+  "title": "Permanent-mold face without enough draft",
+  "why": "The casting shrinks onto cores; sticking wears the mold. Less draft means fewer pours between repairs.",
+  "numbers": "5 deg desirable, 2 deg outside and 3 deg inside workable (ASM 15); aluminium at least 1 deg for mechanical ejection (ASM 15); minimum by length of draw (Batesville): to 0.125 in 10 deg, to 0.5 in 7, to 1 in 5, to 5 in 3, to 12 in 2 deg. Batesville says outside walls need slightly more than inside ones, ASM 15 the opposite: the tool takes the larger of the two for both.",
+  "processes": [
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold casting: draft, ejection; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), draft",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 600, 606",
+    "4"
+  ],
+  "limits": {
+    "workable_deg": 3.0,
+    "draw_0_125in_deg": 10.0,
+    "draw_0_5in_deg": 7.0,
+    "draw_1in_deg": 5.0,
+    "draw_5in_deg": 3.0,
+    "draw_12in_deg": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Add the draft of the table for each wall's length of draw.",
+      "trade_off": "Thicker sections at the base of the walls."
+    }
+  ]
+}

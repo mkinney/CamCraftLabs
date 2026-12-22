@@ -5,6 +5,7 @@
 //! Provenance: our own geometry on the B-rep of machinability's reader; the numbers and their
 //! source (Minnesota Rubber and Plastics, 2011, pp. 2-4 and 2-5) are in data/mold/rules.json.
 
+use crate::catalog::{f1, f2, t, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rubber_round::rings;
 use crate::rules::Rules;
@@ -37,7 +38,11 @@ pub fn holes(rules: &Rules, holes: &[CylGroup]) -> Result<Vec<Hit>, String> {
             continue;
         }
         let deep = g.depth / d;
-        let place = format!("faces {} near {}", face_list(&g.faces), p3(g.centre));
+        let place = tr!(
+            "rubber.part.place.faces",
+            faces = face_list(&g.faces),
+            at = p3(g.centre)
+        );
         let mut push = |what: String, measure: (String, String)| {
             out.push(hit(
                 rules,
@@ -56,26 +61,29 @@ pub fn holes(rules: &Rules, holes: &[CylGroup]) -> Result<Vec<Hit>, String> {
         };
         if deep > ratio + SLACK {
             push(
-                format!(
-                    "hole D{d:.2} x {:.1} mm deep at faces {}: {deep:.1} x its diameter",
-                    g.depth,
-                    face_list(&g.faces)
+                tr!(
+                    "rubber.part.hole.deep.what",
+                    d = f2(d),
+                    depth = f1(g.depth),
+                    faces = face_list(&g.faces),
+                    deep = f1(deep)
                 ),
                 (
-                    format!("depth {deep:.1} x diameter"),
-                    format!("at most {ratio} x diameter"),
+                    tr!("rubber.part.hole.deep.measure", deep = f1(deep)),
+                    tr!("rubber.part.hole.deep.limit", ratio = ratio),
                 ),
             );
         }
         if d < least - SLACK {
             push(
-                format!(
-                    "hole D{d:.2} mm at faces {} is narrower than the core pin can be",
-                    face_list(&g.faces)
+                tr!(
+                    "rubber.part.hole.narrow.what",
+                    d = f2(d),
+                    faces = face_list(&g.faces)
                 ),
                 (
-                    format!("diameter {d:.2} mm"),
-                    format!("at least {least} mm"),
+                    tr!("rubber.part.hole.narrow.measure", d = f2(d)),
+                    tr!("rubber.part.hole.narrow.limit", least = least),
                 ),
             );
         }
@@ -149,7 +157,7 @@ pub fn corners(
 ) -> Result<Vec<Hit>, String> {
     let least = rules.limit("RUBBER-CORNER", "radius_min_mm")?;
     let better = rules.limit("RUBBER-CORNER", "radius_better_mm")?;
-    let need = format!("corner radius at least {least} mm, over {better} mm is better");
+    let need = tr!("rubber.part.corner.limit", least = least, better = better);
     let mut out = Vec::new();
     for group in sharp_corners(brep, pull, skip_edges) {
         let faces: BTreeSet<usize> = group.iter().flat_map(|e| e.faces.clone()).collect();
@@ -160,13 +168,17 @@ pub fn corners(
             HitSpec {
                 rule: "RUBBER-CORNER",
                 severity: None,
-                what: format!(
-                    "{} sharp corner(s) between faces {}, seen along the pull",
-                    group.len(),
-                    face_list(&faces)
+                what: tr!(
+                    "rubber.part.corner.sharp.what",
+                    count = group.len(),
+                    faces = face_list(&faces)
                 ),
-                detail: format!("edges between faces {} near {}", face_list(&faces), p3(at)),
-                measure: Some(("corner radius 0 mm".into(), need.clone())),
+                detail: tr!(
+                    "rubber.part.place.edges",
+                    faces = face_list(&faces),
+                    at = p3(at)
+                ),
+                measure: Some((t("rubber.part.corner.sharp.measure").into(), need.clone())),
                 extra: String::new(),
                 first_fix: None,
                 faces,
@@ -207,9 +219,20 @@ pub fn corners(
             HitSpec {
                 rule: "RUBBER-CORNER",
                 severity: Some(severity),
-                what: format!("corner radius R{r:.2} at faces {}", face_list(&faces)),
-                detail: format!("faces {} near {}", face_list(&faces), p3(at)),
-                measure: Some((format!("corner radius {r:.2} mm"), need.clone())),
+                what: tr!(
+                    "rubber.part.corner.round.what",
+                    r = f2(r),
+                    faces = face_list(&faces)
+                ),
+                detail: tr!(
+                    "rubber.part.place.faces",
+                    faces = face_list(&faces),
+                    at = p3(at)
+                ),
+                measure: Some((
+                    tr!("rubber.part.corner.round.measure", r = f2(r)),
+                    need.clone(),
+                )),
                 extra: String::new(),
                 first_fix: None,
                 faces,
@@ -257,13 +280,11 @@ pub fn parting_edges(rules: &Rules, brep: &Brep, pull: V, parting: f64) -> Vec<H
                 HitSpec {
                     rule: "RUBBER-PARTING-EDGE",
                     severity: None,
-                    what: format!(
-                        "the edge of R{r:.2} at face {list} lies on the parting line and is rounded"
-                    ),
-                    detail: format!("face {list} near {}", p3(at)),
+                    what: tr!("rubber.part.parting.what", r = f2(r), faces = list),
+                    detail: tr!("rubber.part.place.face", face = list, at = p3(at)),
                     measure: Some((
-                        format!("radius {r:.2} mm on the parting line"),
-                        "square edge on the parting line".into(),
+                        tr!("rubber.part.parting.measure", r = f2(r)),
+                        t("rubber.part.parting.limit").into(),
                     )),
                     extra: String::new(),
                     first_fix: None,

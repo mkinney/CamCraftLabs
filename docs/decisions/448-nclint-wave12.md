@@ -1,3 +1,8 @@
+---
+issue: 448
+summary: "nc-lint wave 12: generated rule sets for all ten controls (KND K100Ti, KSE PCA, LNC-MILL, MatCam waterjet, Mazak PREVIEW laser, SmoothG lathe and SmoothX, Milltronics Centurion 7, Mitsubishi M700V lathe and machining center; 68 rules, none skipped); errors only where a claim states the need, an alarm or alone-in-block, same-group codes and address ranges are warnings; SmoothX leaves G90/G91 out of the group rule"
+---
+
 ## CamCraftLabs#448 - nc-lint rule sets, wave 12
 
 **Decided.** All ten controls of the issue get a generated rule set, 68 rules in all; none is skipped. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.

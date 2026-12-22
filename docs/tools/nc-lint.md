@@ -21,7 +21,7 @@ part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlie
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-The workflow [`nclint-release.yml`](../../.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27). It publishes only a tag on a commit of `main`, from the `release` environment (CamCraftLabs#376).
+The [`plugin-release.yml`](../../.github/workflows/plugin-release.yml) workflow builds these on a tag `nc-lint-v*` (the `build` and `release` jobs; CamCraftLabs#860 folded them from `nclint-release.yml`); a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27). It publishes only a tag on a commit of `main`, from the `release` environment (CamCraftLabs#376).
 
 **Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each control, in [`rules/generated/`](../../rules/generated). The files in [`rules/`](../../rules) remain as empty pointers that keep the family table stable.
 
@@ -57,7 +57,7 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults. Results: [docs/pilot-report.md](../pilot-report.md).
 
-**Lane.** `nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated` lints every posted program and catalog example of a CamCraft checkout with the generated rule set of its post family (`lane/families.toml`). It fails on an `error` finding; every generated rule also has a clean and faulty program in its spec, and tests check that the rule fires only on the faulty program. The workflow [`nclint-lane.yml`](../../.github/workflows/nclint-lane.yml) runs it every night. When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](../nclint-lane.md).
+**Lane.** `nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated` lints every posted program and catalog example of a CamCraft checkout with the generated rule set of its post family (`lane/families.toml`). It fails on an `error` finding; every generated rule also has a clean and faulty program in its spec, and tests check that the rule fires only on the faulty program. The [`nightly.yml`](../../.github/workflows/nightly.yml) workflow runs it every night (the `lint` job; CamCraftLabs#860 folded it from `nclint-lane.yml`). When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](../nclint-lane.md).
 
 ```sh
 target/release/nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated --report lane-report.md

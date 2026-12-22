@@ -1,16 +1,22 @@
 //! The public plugin repositories' files (release/solidcraft-machinability,
-//! CamCraftLabs#222, and release/solidcraft-moldability, CamCraftLabs#371):
+//! CamCraftLabs#222, release/solidcraft-moldability, CamCraftLabs#371, and
+//! release/solidcraft-make-parametric, CamCraftLabs#742):
 //! one repository name and plugin id everywhere, the release workflow keeps
 //! its gates (plugin test before publishing, version from the tag, the
 //! published release checked), and the repository holds only what the owner
-//! allowed. Each test runs on both. Original tests.
+//! allowed. Each test runs on all of them. Original tests.
 
 use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "template/moldability_readme.rs"]
+mod moldability_readme;
+#[path = "template/part_rules.rs"]
+mod part_rules;
+
 /// Each plugin: its release folder, its repository and its id.
-const PLUGINS: [(&str, &str, &str); 2] = [
+const PLUGINS: [(&str, &str, &str); 3] = [
     (
         "solidcraft-machinability",
         "mkinney/solidcraft-machinability",
@@ -20,6 +26,11 @@ const PLUGINS: [(&str, &str, &str); 2] = [
         "solidcraft-moldability",
         "mkinney/solidcraft-moldability",
         "moldability",
+    ),
+    (
+        "solidcraft-make-parametric",
+        "mkinney/solidcraft-make-parametric",
+        "make-parametric",
     ),
 ];
 
@@ -75,20 +86,23 @@ fn the_repository_holds_only_the_release_files() {
         let mut list = Vec::new();
         files(&release_dir().join("repo"), "", &mut list);
         // The README's install screenshots (CamCraftLabs#319) may go public too;
-        // repo_files.py checks each one (test_readme.py).
+        // repo_files.py checks each one (test_screenshots.py).
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
         // The template holds no LICENSE (make-repo.sh copies ours) and no
         // solidcraft-workshop.json (publish.py makes it, CamCraftLabs#558).
+        // Each ships the Workshop's own page, docs/workshop.md (the listing study, #708).
         let mut expected: Vec<&str> = vec![
             ".github/workflows/release.yml",
             "CHANGELOG.md",
             "README.md",
             "ci/install-tools.sh",
+            "docs/workshop.md",
             "source.toml",
         ];
         // Machinability also ships README screenshots and issue forms (#222), and
-        // its Workshop cover and gallery (#558); repo_files.py allows the same set.
+        // its Workshop cover and gallery (#558), which the README shows under the
+        // same names; repo_files.py allows the same set.
         if id == "machinability" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",
@@ -98,12 +112,30 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/02-install-from-github.png",
                 "docs/images/03-permission-screen.png",
                 "docs/images/05-rated-score-and-findings.png",
-                "docs/images/06-findings-marked-on-model.png",
                 "docs/images/07-apply-fix-result.png",
                 "docs/images/08-clean-part-no-problems.png",
-                "docs/images/workshop-05-rated-score-and-findings.png",
-                "docs/images/workshop-07-apply-fix-result.png",
-                "docs/images/workshop-08-clean-part-no-problems.png",
+            ]);
+        }
+        // Make Parametric: the issue forms, the cover, the two headless pictures (#742) and
+        // the three desk pictures of the panel (#708).
+        if id == "make-parametric" {
+            expected.extend_from_slice(&[
+                ".github/ISSUE_TEMPLATE/bug.yml",
+                ".github/ISSUE_TEMPLATE/config.yml",
+                ".github/ISSUE_TEMPLATE/idea.yml",
+                "docs/cover.png",
+                "docs/images/01-plate-as-drawn.png",
+                "docs/images/02-plate-after-the-change.png",
+                "docs/images/03-scanned-rows.png",
+                "docs/images/04-rename-a-row.png",
+            ]);
+        }
+        // Moldability: the issue forms (#834).
+        if id == "moldability" {
+            expected.extend_from_slice(&[
+                ".github/ISSUE_TEMPLATE/bug.yml",
+                ".github/ISSUE_TEMPLATE/config.yml",
+                ".github/ISSUE_TEMPLATE/idea.yml",
             ]);
         }
         // CamCraftLabs#431: the moldability README's screenshots, all or none
@@ -112,15 +144,14 @@ fn the_repository_holds_only_the_release_files() {
             expected.extend_from_slice(&[
                 "docs/images/02-install-from-github.png",
                 "docs/images/03-permission-screen.png",
-                "docs/images/05-checked-count-and-findings.png",
                 "docs/images/06-draft-marked-on-model.png",
                 "docs/images/07-undercut-marked-on-model.png",
                 "docs/images/08-thin-wall-marked-on-model.png",
                 "docs/images/09-clean-part-no-problems.png",
             ]);
         }
-        // Its Workshop cover, when taken (test_workshop.py: in EXTRAS only if it ships).
-        if id == "moldability" && list.iter().any(|f| f == "docs/cover.png") {
+        // Its Workshop cover, which the README and docs/workshop.md show.
+        if id == "moldability" {
             expected.push("docs/cover.png");
         }
         expected.sort();
@@ -129,6 +160,34 @@ fn the_repository_holds_only_the_release_files() {
         assert!(make.contains(r#"cp "$root/LICENSE" "$out/LICENSE""#));
         let license = fs::read_to_string(release_dir().join("../../LICENSE")).unwrap();
         assert!(license.contains("Apache License") && license.contains("Version 2.0"));
+    });
+}
+
+#[test]
+fn the_workshop_page_is_short_and_links_the_manual() {
+    each(|repo, id| {
+        let page = read("repo/docs/workshop.md");
+        assert!(page.starts_with("# "), "{repo}");
+        assert!(page.lines().count() < 100, "{repo}");
+        assert!(page.contains("\n## Install\n"), "{repo}");
+        // The full manual and the issues, by absolute address: the Workshop
+        // resolves no relative link (workshop.py's check_page checks every
+        // link and picture; this only catches the obvious ones).
+        assert!(
+            page.contains(&format!("https://github.com/{repo}#readme")),
+            "{repo}"
+        );
+        let flat = page.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(flat.contains(&format!("paste `{repo}`")), "{repo}");
+        assert!(!page.contains("](./") && !page.contains("](../"), "{repo}");
+        // No claim of other languages: SolidCraft does not yet tell a plugin
+        // the interface language.
+        let lower = page.to_lowercase();
+        assert!(
+            !lower.contains("translat") && !lower.contains("language"),
+            "{repo}"
+        );
+        assert!(page.contains(&format!("/solidcraft-{id}/issues")), "{repo}");
     });
 }
 
@@ -268,7 +327,7 @@ fn workflow_tests_before_it_publishes() {
 #[test]
 fn the_tools_are_pinned_with_their_digests() {
     each(|_, _| tools_are_pinned_with_their_digests());
-    // Both releases are tested with the same SolidCraft and wasm-tools.
+    // These two are tested with the same SolidCraft and wasm-tools; make-parametric needs a newer one.
     let pins = |dir: &str| -> Vec<String> {
         read_root(&format!("release/{dir}/repo/ci/install-tools.sh"))
             .lines()
@@ -320,80 +379,4 @@ fn the_changelog_rules_are_the_tools_rules() {
             assert!(plugin_release::changelog::notes(&log, v).is_err());
         }
     });
-}
-
-#[test]
-fn the_moldability_readme_has_what_the_issue_asks() {
-    // CamCraftLabs#371: install steps, what each check means, limits, and an About section.
-    AT.with(|a| a.set(1));
-    let readme = read("repo/README.md");
-    for heading in [
-        "## Install",
-        "## Use it",
-        "## What each check means",
-        "## Limits",
-        "## About",
-    ] {
-        assert!(readme.contains(&format!("\n{heading}\n")), "{heading}");
-    }
-    assert!(readme.contains("**Preferences > Plugins**"));
-    // The button's name in every SolidCraft build the plugin supports except the Mac App
-    // Store build (CamCraftLabs#307), and that minimum (CamCraftLabs#431: the words stand
-    // beside the screenshots).
-    assert!(readme.contains("**Install from URL…**"));
-    // The Mac App Store exception carries its source, as the machinability guide's does
-    // (CamCraftLabs#307): the moldability guide has no Install section, so the README, the
-    // plugin's only install guide, carries the exception (CamCraftLabs#431).
-    for source in ["Mac App Store", "2.5.2", "from_addresses()", "0.52.0"] {
-        assert!(readme.contains(source), "{source}");
-    }
-    let manifest = read_root("crates/moldability-plugin/src/manifest.rs");
-    let min = manifest
-        .split_once("MIN_HOST_VERSION: &str = \"")
-        .and_then(|(_, rest)| rest.split('"').next())
-        .expect("MIN_HOST_VERSION");
-    assert!(
-        readme.contains(&format!("You need SolidCraft {min} or later")),
-        "{min}"
-    );
-    // Every rule the injection check fires, and every CAST-* part rule, is explained.
-    for rule in mold_part_rules() {
-        assert!(readme.contains(&format!("`{rule}`")), "{rule}");
-    }
-    for name in [
-        "github.com/NeoTech/Camcraft",
-        "NeoTech",
-        "solidcraft.io",
-        "Tangency",
-        "independent",
-        "https://labs.craftydevs.org/moldability/",
-    ] {
-        assert!(readme.contains(name), "{name}");
-    }
-    // Make mold (CamCraftLabs#576) makes the simple mold of `mold make` only.
-    assert!(readme.contains("**Make\nmold**"));
-    assert!(readme.contains("It does not make a mold with slides"));
-}
-
-/// The rules the part checks can fire, from the mold crate's sources: the MOLD-* rules of
-/// docs/mold.md's table and the CAST-* part rules of `cast::PART_RULES`.
-fn mold_part_rules() -> Vec<String> {
-    let guide = read_root("docs/mold.md");
-    let mut rules: Vec<String> = guide
-        .lines()
-        .filter_map(|l| l.strip_prefix("| `MOLD-"))
-        .filter_map(|l| l.split('`').next())
-        .map(|r| format!("MOLD-{r}"))
-        .collect();
-    let cast = read_root("crates/mold/src/cast.rs");
-    let at = cast.find("pub const PART_RULES").expect("PART_RULES");
-    let end = at + cast[at..].find("];").expect("end");
-    rules.extend(
-        cast[at..end]
-            .split('"')
-            .filter(|s| s.starts_with("CAST-"))
-            .map(String::from),
-    );
-    assert!(rules.len() >= 20, "{rules:?}");
-    rules
 }

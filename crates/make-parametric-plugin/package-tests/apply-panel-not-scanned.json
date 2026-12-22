@@ -1,0 +1,10 @@
+{
+  "entry": "apply",
+  "description": "Apply pressed in the panel before any Scan says to press Scan first, and changes nothing.",
+  "design": "plate.sc",
+  "params": {"panel": "make-parametric", "event": "press", "path": "apply", "row": null, "value": null},
+  "expect": {
+    "reply": {"result": {"done": false, "status": "Press Scan first."}},
+    "model": {"body_count": 1}
+  }
+}

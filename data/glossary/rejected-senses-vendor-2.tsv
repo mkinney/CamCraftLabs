@@ -1,0 +1,280 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 readings that are not offered: at the cited place the maker uses the word in another sense than the glossary term. Word, edition id (vendor-sources.tsv or book-sources.tsv), printed page and sense only, no manual text. A record of the page, not a ban on the word: another source may give it.
+rank	term	language	rejected_word	source	actual_sense
+43	travel	cs	posuv	SIEMENS-840D-PGF-CS-2018 p. 185	§ 10.3; motion sense (travel command = příkaz posuvu), not axis range
+76	chuck	cs	hlavička	SIEMENS-840D-PGF-CS-2018 p. 253	§ 10.11.1; compensating tap holder sense; in: vyrovnávací hlavička
+86	view	cs	náhled	HEIDENHAIN-TNC640-ISO-CS p. 391	contents entry 398; UI view sense (table/form view); differs from Zobrazit/Pohled (SolidCraft UI)
+142	boring	cs	zahloubení	HEIDENHAIN-TNC640-CYC-CS p. 43	§ 4.6; back counterboring sense (zpětné zahloubení p. 43), not boring
+155	mill	cs	fréza	HEIDENHAIN-TNC640-ISO-CS p. 338	contents entry 335; cutter sense, other than the machine; in: stopková fréza
+167	limits	cs	hranice	HEIDENHAIN-TNC640-CYC-CS p. 567	Q479; machining region limits, not axis travel; differs from Meze (SolidCraft UI)
+170	job	cs	práce	HEIDENHAIN-TNC640-ISO-CS p. 507	contents entry 488; batch job list (seznam prací), other than a CAM job
+181	projection	cs	průmět	HEIDENHAIN-TNC640-ISO-CS p. 415	contents entry 423; projection angle of a plane; in: průmětový úhel
+190	clamp	cs	svěrka	HYPERTHERM-PMX-CS p. 64	contents entry 65; ground clamp sense; in: Svěrka obrobku
+232	overlap	cs	překrytí	HEIDENHAIN-TNC640-CYC-CS p. 105	Q2; stepover path overlap, not overlap past the start
+233	adaptive	cs	adaptivní	HEIDENHAIN-TNC640-ISO-CS p. 350	§ 10.4; adaptive feed control, other than a roughing strategy
+298	corner radius	cs	rádius rohu	HEIDENHAIN-TNC640-CYC-CS p. 175	Q220; pocket corner radius, not tool corner; label RADIUS V ROHU; body rádius rohu p. 175
+368	probing	cs	dotyková sonda	HEIDENHAIN-TNC640-CYC-CS p. 61	contents entry 43; names the device (funkce dotykové sondy), other than the action
+377	rpm	cs	otáčky	HEIDENHAIN-TNC640-CYC-CS p. 139	Q403; speed in general
+378	cutting	cs	řezání	HYPERTHERM-PMX-CS p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	cs	ISO	HEIDENHAIN-TNC640-ISO-CS p. 362	§ 10.6; ISO programming format (DIN/ISO), other than the organisation
+32	table	da	tabel	HEIDENHAIN-TNC640-ISO-DA p. 115	contents entry 78; data-table sense only; no machine-table anchor; differs from bordplade (IATE 1627668)
+34	condition	da	betingelse	HEIDENHAIN-TNC640-ISO-DA p. 275	contents entry 286; rule-condition sense only, not EDM generator setting; in: Springbetingelse
+68	datum	da	nulpunkt	HEIDENHAIN-TNC640-CYC-DA p. 235	§ 7.2; workpiece zero point of the control, other than a drawing datum feature; heading in capitals; differs from referencelinje
+167	limits	da	grænser	HEIDENHAIN-TNC640-CYC-DA p. 564	Q479; machining limits, not axis travel limits; in: Bearbejdningsgrænser
+170	job	da	job	HEIDENHAIN-TNC640-ISO-DA p. 496	contents entry 488; batch job list of NC programs; in: jobliste; anchors drift by one
+175	scale	da	skalering	HEIDENHAIN-TNC640-KT-DA p. 404	contents entry 388; scaling transform (factor), not drawing scale
+179	order	da	rækkefølge	HEIDENHAIN-TNC640-ISO-DA p. 316	contents entry 315; lexical sort order, not cut sequence
+185	lead angle	da	stigningsvinkel	HEIDENHAIN-TNC640-CYC-DA p. 475	Q545; helix lead angle of a skiving tool, not forward tilt; in: Værktøj-stigningsvinkel
+190	clamp	da	klemme	HYPERTHERM-PMX-DA p. 64	contents entry 65; work (earth) clamp for the work lead; differs from spændejern (IATE 1629174)
+233	adaptive	da	adaptiv	HEIDENHAIN-TNC640-ISO-DA p. 343	§ 10.4; adaptive feed control (AFC), not adaptive clearing strategy
+377	rpm	da	omdrejningstal	HEIDENHAIN-TNC640-CYC-DA p. 137	Q403; rotational speed (abbrev. omdr.tal), other than the unit rpm
+378	cutting	da	skæring	HYPERTHERM-PMX-DA p. 56	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	da	ISO	HEIDENHAIN-TNC640-ISO-DA p. 66	contents entry 37; ISO code format sense, other than the organisation; HEIDENHAIN writes DIN/ISO
+17	chain	de	Kette	SIEMENS-840D-MILL-DE-2018 p. 576	§ 10.4.7; chain of thread sections (in: Gewindekette), other than a picked edge chain
+24	floor	de	Tiefe	HEIDENHAIN-TNC640-CYC-DE p. 299	§ 9.7; HEIDENHAIN labels floor finishing as depth; body says Boden der Tasche p.179
+32	table	de	Tabelle	SIEMENS-840D-PGF-DE-2018 p. 415	§ 17; data-table sense only; no machine-table anchor; differs from Maschinentisch (books)
+34	condition	de	Bedingung	HEIDENHAIN-TNC640-ISO-DE p. 289	contents entry 286; rule-condition sense (in: Sprungbedingungen); no EDM anchor
+116	component	de	Komponente	HYPERTHERM-PMX-DE p. 112	contents entry 116; physical parts of the plasma system, other than an assembly component
+170	job	de	Job	SIEMENS-840D-MILL-DE-2018 p. 778	§ 14.4; in: Jobliste, a batch list of programs, not setups+operations for one part
+175	scale	de	Maßstab	SIEMENS-840D-PGF-DE-2018 p. 342	§ 13.7; program scale factor (in: Maßstabsfaktor), not drawing scale
+179	order	de	Reihenfolge	HEIDENHAIN-TNC640-ISO-DE p. 331	contents entry 315; lexical order of strings, not cut order
+181	projection	de	Projektion	HEIDENHAIN-TNC640-ISO-DE p. 430	contents entry 423; projection angles for the working plane (in: Projektionswinkel), not view projection
+185	lead angle	de	Steigungswinkel	HEIDENHAIN-TNC640-CYC-DE p. 496	Q545; tool lead (helix) angle in gear skiving, not multi-axis forward tilt; in: Werkzeug-Steigungswinkel
+229	tool number	de	Werkzeugnummer	HEIDENHAIN-TNC640-CYC-DE p. 793	Q330; tool-table number, other than a pocket/station number
+233	adaptive	de	adaptiv	HEIDENHAIN-TNC640-ISO-DE p. 361	§ 10.4; adaptive feed control (AFC), other than an adaptive roughing strategy
+273	pitch circle	de	Teilkreis	HEIDENHAIN-TNC640-CYC-DE p. 266	Q244; bolt-hole pitch circle, not gear pitch circle
+273	pitch circle	de	Teilkreis	SIEMENS-840D-MILL-DE-2018 p. 425	§ 10.1.14; hole-pattern pitch circle, not gear
+299	countersink	de	Senkvorgang	HEIDENHAIN-TNC640-CYC-DE p. 167	Q360; the countersinking step, other than the feature or tool
+365	outside diameter	de	Kopfkreisdurchmesser	HEIDENHAIN-TNC640-CYC-DE p. 491	Q542; gear tip diameter, not outside diameter of a turned part
+377	rpm	de	Drehzahl	HEIDENHAIN-TNC640-CYC-DE p. 143	Q403; speed itself, other than the rev/min unit; in: Drehzahländerung
+382	ISO	de	ISO	HEIDENHAIN-TNC640-ISO-DE p. 68	contents entry 37; ISO code format (DIN/ISO programming), other than the organisation
+24	floor	es	profundidad	HEIDENHAIN-TNC640-CYC-ES p. 294	Q4; HEIDENHAIN renders floor finishing as acabado profundidad (depth); differs from fondo (ES-KRAR-2002)
+114	material	es	material	HEIDENHAIN-TNC640-CYC-ES p. 315	Q446; residual material (stock left), other than the workpiece material grade
+167	limits	es	límites	HEIDENHAIN-TNC640-CYC-ES p. 599	Q479; machining limits of a cycle, not axis travel; in: límites mecanizado
+170	job	es	trabajo	SIEMENS-840D-MILL-ES-2018 p. 778	§ 14.4; Siemens job list (batch of programs); in: lista de trabajos
+233	adaptive	es	adaptativo	HEIDENHAIN-TNC640-ISO-ES p. 365	§ 10.4; adaptive feed control (AFC), other than an adaptive roughing strategy
+298	corner radius	es	radio de esquina	HEIDENHAIN-TNC640-CYC-ES p. 182	Q220; pocket corner radius, not tool corner; anchor radio esquina
+377	rpm	es	revoluciones	HEIDENHAIN-TNC640-CYC-ES p. 143	Q403; speed factor, abbrev revoluc.; other than the unit r.p.m.
+382	ISO	es	ISO	HEIDENHAIN-TNC640-ISO-ES p. 70	contents entry 37; ISO programming format (DIN/ISO), other than the organisation itself
+385	inch	es	imperial	SIEMENS-840D-PGF-ES-2018 p. 168	§ 9.3.5; imperial unit system, other than the word pulgada; differs from Pulgadas (SolidCraft)
+34	condition	fi	ehto	HEIDENHAIN-TNC640-ISO-FI p. 283	contents entry 286; rule-condition sense only (in: hyppyehto); no EDM setting-set anchor
+68	datum	fi	nollapiste	HEIDENHAIN-TNC640-ISO-FI p. 370	contents entry 366; control zero point (nollapistetaulukko, nollapistesiirto); not drawing datum; differs from perusviiva
+86	view	fi	näkymä	HEIDENHAIN-TNC640-ISO-FI p. 393	contents entry 398; UI view (lomakenäkymä), not drawing projection
+116	component	fi	komponentti	HEIDENHAIN-TNC640-ISO-FI p. 383	§ 10.11; in: konekomponentti; machine parts
+116	component	fi	komponentti	HYPERTHERM-PMX-FI p. 108	contents entry 116; physical system parts, not assembly component
+166	radial	fi	säteittäinen	HEIDENHAIN-TNC640-CYC-FI p. 531	§ 14 (cycle table); radial to the turning axis (radial recess), not across cutter axis; headings abbreviate SAT.
+167	limits	fi	raja	HEIDENHAIN-TNC640-CYC-FI p. 584	Q479; in: koneistusrajat; machining-area limits, not axis travel; differs from Raja-arvot (solidcraft)
+170	job	fi	tehtävä	HEIDENHAIN-TNC640-ISO-FI p. 508	contents entry 487; in: tehtävälista; batch job queue of programs
+175	scale	fi	skaalaus	HEIDENHAIN-TNC640-KT-FI p. 415	contents entry 388; scaling transform, not drawing scale ratio
+179	order	fi	järjestys	HEIDENHAIN-TNC640-ISO-FI p. 323	contents entry 315; lexical order of strings, not cut sequence
+180	parallel	fi	yhdensuuntainen	HEIDENHAIN-TNC640-CYC-FI p. 54	contents entry 33; in: yhdensuuntaisakseli; parallel axis U/V/W, not raster path
+181	projection	fi	projektio	HEIDENHAIN-TNC640-ISO-FI p. 417	contents entry 423; in: projektiokulma; plane projection angle, not view-placement method
+185	lead angle	fi	nousukulma	HEIDENHAIN-TNC640-CYC-FI p. 491	Q545; hob lead (helix) angle in gear cycles, not forward tilt
+233	adaptive	fi	adaptiivinen	HEIDENHAIN-TNC640-ISO-FI p. 351	§ 10.4; adaptive feed control (AFC), not engagement-constant roughing
+245	axial	fi	aksiaalinen	HEIDENHAIN-TNC640-CYC-FI p. 531	§ 14 (cycle table); axial to the turning axis (axial recess), not cutter axis
+273	pitch circle	fi	osaympyrä	HEIDENHAIN-TNC640-CYC-FI p. 71	contents entry 53; bolt-hole pattern circle, not gear pitch circle
+298	corner radius	fi	nurkan säde	HEIDENHAIN-TNC640-CYC-FI p. 180	Q220; pocket corner radius, not tool corner radius; heading in capitals; differs from kulman pyöristyssäde
+323	edge	fi	reuna	HEIDENHAIN-TNC640-CYC-FI p. 778	Q1006; grinding-wheel edge; matches solidcraft alt Reuna
+323	edge	fi	reuna	HYPERTHERM-PMX-FI p. 98	contents entry 109; workpiece edge (border), not B-rep edge; matches solidcraft alt Reuna
+365	outside diameter	fi	ulkohalkaisija	HEIDENHAIN-TNC640-CYC-FI p. 486	Q542; gear tip (outside) diameter, not turned-part OD
+369	reference point	fi	peruspiste	HEIDENHAIN-TNC640-ISO-FI p. 453	contents entry 449; tool reference point, not machine reference point
+382	ISO	fi	ISO	HEIDENHAIN-TNC640-ISO-FI p. 364	§ 10.6; used as DIN/ISO programming format, other than the organisation
+24	floor	fr	profondeur	HEIDENHAIN-TNC640-CYC-FR p. 290	Q4; HEIDENHAIN renders floor finishing as finition en profondeur (depth); differs from fond (FR-BARBEY-1979); variant: fond
+68	datum	fr	point zéro	HEIDENHAIN-TNC640-CYC-FR p. 241	§ 7.2; NC work-zero sense (datum shift, datum table), other than a drawing datum feature; heading in capitals
+167	limits	fr	limites	HEIDENHAIN-TNC640-CYC-FR p. 591	Q479; machining limits of a cycle, not axis travel; in: limites d'usinage; variant: limites de course
+170	job	fr	tâche	SIEMENS-840D-MILL-FR-2018 p. 780	§ 14.4; Siemens job list (batch of programs); in: liste de tâches; differs from tâche d'usinage (HAAS-FR-MILL-2023)
+233	adaptive	fr	adaptatif	HEIDENHAIN-TNC640-ISO-FR p. 361	§ 10.4; adaptive feed control (AFC), other than an adaptive roughing strategy; in: asservissement adaptatif
+273	pitch circle	fr	cercle primitif	HEIDENHAIN-TNC640-CYC-FR p. 266	Q244; bolt-hole circle of a polar pattern, not gear pitch circle
+298	corner radius	fr	rayon d'angle	HEIDENHAIN-TNC640-CYC-FR p. 182	Q220; pocket corner radius, not tool corner radius
+365	outside diameter	fr	diamètre du cercle de tête	HEIDENHAIN-TNC640-CYC-FR p. 491	Q542; gear tip-circle diameter, not turned-part OD; differs from Diamètre extérieur (SolidCraft)
+377	rpm	fr	vitesse de rotation	HEIDENHAIN-TNC640-CYC-FR p. 143	Q403; rotational speed, abbreviated vit. rot.; other than the unit tr/min
+378	cutting	fr	coupe	HYPERTHERM-PMX-FR p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	fr	ISO	HEIDENHAIN-TNC640-ISO-FR p. 66	contents entry 37; ISO programming format (DIN/ISO), other than the organisation itself
+32	table	hu	táblázat	HEIDENHAIN-TNC640-ISO-HU p. 360	§ 10.8; data-table sense only (in: nullaponttáblázat); other than the machine table
+76	chuck	hu	tokmány	SIEMENS-840D-PGF-HU-2018 p. 250	§ 10.11.1; sense: compensating tapping chuck; in: kiegyenlítő tokmány
+86	view	hu	nézet	HEIDENHAIN-TNC640-ISO-HU p. 384	contents entry 398; UI view sense (form view), other than a drawing view
+155	mill	hu	maró	HEIDENHAIN-TNC640-ISO-HU p. 330	contents entry 335; sense: milling cutter; in: szármaró
+166	radial	hu	radiális	HEIDENHAIN-TNC640-CYC-HU p. 763	§ 14.22; relative to turning axis (recess cycles); capitals RAD.; spelling from index p. 763
+167	limits	hu	határ	HEIDENHAIN-TNC640-CYC-HU p. 555	Q479; sense: machining limits of a cycle, not axis travel; differs from Korlátok (solidcraft)
+175	scale	hu	mértéktényező	SIEMENS-840D-PGF-HU-2018 p. 344	§ 13.7; sense: program scaling factor, not drawing scale
+232	overlap	hu	átfedés	HEIDENHAIN-TNC640-ISO-HU p. 318	contents entry 323; sense: path overlap (stepover) factor; in: átfedési tényező
+233	adaptive	hu	adaptív	HEIDENHAIN-TNC640-ISO-HU p. 343	§ 10.4; sense: adaptive feed control, not adaptive roughing
+245	axial	hu	axiális	HEIDENHAIN-TNC640-CYC-HU p. 763	§ 14.23; relative to turning axis (recess cycles); capitals AXIAL; spelling from index p. 763
+265	indicator	hu	jelző	HYPERTHERM-PMX-HU p. 86	contents entry 98; sense: panel/pressure indicator, not dial test indicator
+298	corner radius	hu	saroksugár	HEIDENHAIN-TNC640-CYC-HU p. 169	Q220; sense: pocket corner radius, not tool corner radius
+365	outside diameter	hu	fejkör átmérő	HEIDENHAIN-TNC640-CYC-HU p. 460	Q542; sense: gear tip diameter only
+382	ISO	hu	DIN/ISO	HEIDENHAIN-TNC640-ISO-HU p. 66	contents entry 37; sense: DIN/ISO programming format, other than the organisation
+21	control	id	Kendali	HYPERTHERM-PMX-ID p. 84	contents entry 95; UI sense: controls on the power supply panel; other than the CNC unit
+34	condition	id	kondisi	HYPERTHERM-PMX-ID p. 81	contents entry 91; circumstance/rule-condition sense, not EDM setting set
+152	contour	id	kontur	HYPERTHERM-PMX-ID p. 116	contents entry 126; sense: shape of the gouge groove, other than a contour operation
+190	clamp	id	klem	HYPERTHERM-PMX-ID p. 64	contents entry 65; sense: electrical work (ground) clamp; in: klem kerja
+323	edge	id	tepi	HYPERTHERM-PMX-ID p. 97	contents entry 109; sense: physical edge of the workpiece, not CAD edge
+378	cutting	id	pemotongan	HYPERTHERM-PMX-ID p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+39	bore	it	foro	HEIDENHAIN-TNC640-CYC-IT p. 104	§ 4.8; generic hole (in: fresatura foro, bore milling); not precise single-point boring
+68	datum	it	origine	HEIDENHAIN-TNC640-KT-IT p. 403	contents entry 385; NC work-zero sense (datum shift, datum table), other than a drawing datum feature; cyc 7.2 uses PUNTO ZERO
+155	mill	it	fresa	HEIDENHAIN-TNC640-ISO-IT p. 338	contents entry 335; the cutter (fresa a candela), other than the milling machine
+167	limits	it	limiti	HEIDENHAIN-TNC640-CYC-IT p. 587	Q479; machining limits of a cycle, not axis travel; in: limiti di lavorazione
+170	job	it	commessa	HEIDENHAIN-TNC640-ISO-IT p. 512	contents entry 488; job list of programs (batch); in: lista commesse; Siemens uses elenco ordini
+175	scale	it	scala	SIEMENS-840D-PGF-IT-2018 p. 349	§ 13.7; NC scaling factor (fattore di scala), not drawing scale ratio
+181	projection	it	proiezione	HEIDENHAIN-TNC640-ISO-IT p. 418	contents entry 423; projection angles defining a working plane, not drawing view projection
+233	adaptive	it	adattativo	HEIDENHAIN-TNC640-ISO-IT p. 351	§ 10.4; adaptive feed control (AFC), other than an adaptive roughing strategy
+377	rpm	it	numero di giri	HEIDENHAIN-TNC640-CYC-IT p. 141	Q403; speed in revolutions, abbrev n. giri; other than the unit giri/min
+382	ISO	it	ISO	HEIDENHAIN-TNC640-ISO-IT p. 66	contents entry 37; ISO programming format (DIN/ISO), other than the organisation itself
+34	condition	ja	条件	HYPERTHERM-PMX-JA p. 81	contents entry 91; circumstance/rule-condition sense, not EDM setting set; differs from 加工条件 (SIEMENS-SHOPTURN-JA)
+151	solid	ja	立体	SIEMENS-840D-PGF-JA-2018 p. 378	§ 13.6; sense: solid angle (in: 立体角), other than a solid body; matches 'also: 立体' in existing rows
+175	scale	ja	スケーリング	SIEMENS-840D-PGF-JA-2018 p. 382	§ 13.7; sense: programmable scaling of geometry, not drawing scale; differs from 尺度 (SolidCraft ja.json)
+390	gear	ja	ギヤ	SIEMENS-840D-PGF-JA-2018 p. 280	§ 10.11.1.3; sense: spindle gear stage (in: ギヤ選択), other than the toothed wheel itself
+17	chain	ko	체인	SIEMENS-840D-MILL-KO-2018 p. 636	§ 10.4.7; sense: thread chain (sequence of thread sections)
+18	insert	ko	삽입	HEIDENHAIN-TNC640-ISO-KO p. 187	contents entry 176; sense: insert a character into program text; not cutting insert
+21	control	ko	컨트롤	SIEMENS-840D-MILL-KO-2018 p. 96	§ 3.6.3; UI sense: operator controls (in: 조작 컨트롤)
+32	table	ko	테이블	HEIDENHAIN-TNC640-ISO-KO p. 343	§ 10.8; data-table sense (datum table)
+32	table	ko	테이블	SIEMENS-840D-PGF-KO-2018 p. 455	§ 17; data-table sense
+34	condition	ko	조건	HEIDENHAIN-TNC640-ISO-KO p. 261	contents entry 286; rule-condition sense (jump condition), not EDM setting set
+43	travel	ko	이동	SIEMENS-840D-PGF-KO-2018 p. 195	§ 10.1; sense: travel (move) command, not axis travel range; 10.3 uses 이송
+86	view	ko	보기	SIEMENS-840D-MILL-KO-2018 p. 313	§ 7.5.3; sense: simulation display view (side/plan view), not drawing view; catalog also lists 보기
+151	solid	ko	입체	SIEMENS-840D-PGF-KO-2018 p. 371	§ 13.6; sense: solid angle (in: 입체각), other than a solid body; differs from 솔리드
+154	entry	ko	시작	HEIDENHAIN-TNC640-CYC-KO-P4 p. 108	Q427; entry rendered as start (시작/종료); other than a true entry word
+155	mill	ko	밀	HEIDENHAIN-TNC640-ISO-KO p. 316	contents entry 335; sense: the cutter (in: 엔드밀), other than the machine or the verb
+167	limits	ko	한계	HEIDENHAIN-TNC640-CYC-KO-P4 p. 539	Q479; sense: machining limits of a cycle, not axis travel
+170	job	ko	작업	HEIDENHAIN-TNC640-ISO-KO p. 477	contents entry 488; batch list of programs (in: 작업 목록), not the setups and operations for one part
+170	job	ko	작업	SIEMENS-840D-MILL-KO-2018 p. 859	§ 14.4; batch list of programs (in: 작업 목록), not the setups and operations for one part
+174	exit	ko	종료	HEIDENHAIN-TNC640-CYC-KO-P4 p. 108	Q427; exit rendered as end (시작/종료); other than a true exit word
+175	scale	ko	배율	SIEMENS-840D-PGF-KO-2018 p. 375	§ 13.7; sense: programmable scaling factor, not drawing scale; differs from 축척
+181	projection	ko	투영	HEIDENHAIN-TNC640-ISO-KO p. 389	contents entry 423; sense: projection angles for tilted plane; differs from 투상법 (SolidCraft)
+185	lead angle	ko	리드 각도	HEIDENHAIN-TNC640-CYC-KO-P4 p. 455	Q545; sense: gear-tool lead angle, not multi-axis forward tilt
+190	clamp	ko	클램프	HYPERTHERM-PMX-KO p. 64	contents entry 65; sense: electrical work (ground) clamp; in: 워크 클램프
+232	overlap	ko	중첩	HEIDENHAIN-TNC640-CYC-KO-P4 p. 57	Q2; sense: stepover/overlap factor between passes, not closed-cut overlap
+233	adaptive	ko	적응	HEIDENHAIN-TNC640-ISO-KO p. 327	§ 10.4; sense: adaptive feed control (in: 이송 적응 제어), not adaptive roughing
+298	corner radius	ko	모서리 반경	HEIDENHAIN-TNC640-CYC-KO-P4 p. 169	Q220; sense: pocket corner radius, not tool corner radius
+323	edge	ko	에지	SIEMENS-840D-MILL-KO-2018 p. 133	§ 4.6.4; sense: workpiece edge for probing, not CAD edge; cyc Q1006 spells 엣지
+382	ISO	ko	ISO	HEIDENHAIN-TNC640-ISO-KO p. 585	§ 17.3; name of the program format (DIN/ISO), not the organisation
+24	floor	nl	diepte	HEIDENHAIN-TNC640-CYC-NL p. 294	Q4; floor rendered as depth (in: dieptenabewerking); body text uses bodem for pocket floor
+32	table	nl	tabel	HEIDENHAIN-TNC640-ISO-NL p. 121	contents entry 78; data-table sense only; anchors give no machine table (tafel, MARKOV-1984)
+116	component	nl	component	HYPERTHERM-PMX-NL p. 114	contents entry 116; hardware part of the plasma system, not assembly component
+138	dimension	nl	afmeting	HYPERTHERM-PMX-NL p. 115	contents entry 117; physical size of the unit, other than a drawing dimension; differs from Maat (solidcraft)
+175	scale	nl	schalen	HEIDENHAIN-TNC640-KT-NL p. 422	contents entry 388; scaling a contour (verb), not drawing scale ratio; existing schaal (MARKOV-1984)
+179	order	nl	volgorde	HEIDENHAIN-TNC640-ISO-NL p. 336	contents entry 315; lexical order of strings, not cut sequence
+229	tool number	nl	gereedschapsnummer	HEIDENHAIN-TNC640-ISO-NL p. 132	contents entry 93; tool table number; pocket/station number not shown
+233	adaptive	nl	adaptief	HEIDENHAIN-TNC640-ISO-NL p. 364	§ 10.4; adaptive feed control (AFC), not adaptive roughing; in: adaptieve aanzetregeling
+298	corner radius	nl	hoekradius	HEIDENHAIN-TNC640-CYC-NL p. 184	Q220; pocket corner radius, not tool corner radius; differs from afrondingsstraal (termbase)
+365	outside diameter	nl	kopcirkeldiameter	HEIDENHAIN-TNC640-CYC-NL p. 496	Q542; gear tip-circle diameter, not turned-part OD
+377	rpm	nl	toerental	HEIDENHAIN-TNC640-CYC-NL p. 144	Q403; speed (abbr. toerent.), other than the unit rpm
+382	ISO	nl	ISO	HEIDENHAIN-TNC640-ISO-NL p. 103	contents entry 62; ISO program format (DIN/ISO), other than the organisation
+167	limits	no	grense	HEIDENHAIN-TNC640-CYC-NO p. 566	Q479; machining limits of a cycle, not axis travel; in: Bearbeidingsgrenser
+175	scale	no	skalering	HEIDENHAIN-TNC640-KT-NO p. 408	contents entry 388; program scaling, not drawing scale
+177	plunge	no	senkning	HEIDENHAIN-TNC640-CYC-NO p. 581	§ 14.15; plunge turning cycle (descending contour), heading in capitals; other than an axial plunge
+181	projection	no	projeksjon	HEIDENHAIN-TNC640-ISO-NO p. 417	contents entry 423; projection angle of working plane, not drawing projection; in: projeksjonsvinkler
+185	lead angle	no	stigningsvinkel	HEIDENHAIN-TNC640-CYC-NO p. 474	Q545; gear skiving tool tilt; literally helix angle; in: Verktøy-stigningsvinkel
+232	overlap	no	overlapping	HEIDENHAIN-TNC640-ISO-NO p. 325	contents entry 323; stepover overlap factor, not overrun past start; also Q2 Baneoverlapping
+233	adaptive	no	adaptiv	HEIDENHAIN-TNC640-ISO-NO p. 351	§ 10.4; adaptive feed control, not adaptive clearing
+273	pitch circle	no	delesirkel	HEIDENHAIN-TNC640-CYC-NO p. 251	Q244; used for a bolt/hole circle here, other than a gear pitch circle; in: Delesirkeldiameter
+298	corner radius	no	hjørneradius	HEIDENHAIN-TNC640-CYC-NO p. 172	Q220; corner radius of the pocket, not of the tool
+365	outside diameter	no	toppsirkeldiameter	HEIDENHAIN-TNC640-CYC-NO p. 470	Q542; tip circle of gear/thread, not turned outer diameter
+378	cutting	no	skjæring	HYPERTHERM-PMX-NO p. 57	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	no	ISO	HEIDENHAIN-TNC640-ISO-NO p. 64	contents entry 37; name of the program format (DIN/ISO), not the organisation
+43	travel	pl	ruch	SIEMENS-840D-PGF-PL-2018 p. 392	§ 15.6; motion/move sense (travel command), not axis range
+76	chuck	pl	oprawka	SIEMENS-840D-PGF-PL-2018 p. 252	§ 10.11.1; compensating tap holder sense, other than a lathe chuck; in: oprawka kompensacyjna
+86	view	pl	widok	HEIDENHAIN-TNC640-ISO-PL p. 391	contents entry 398; UI view sense (table/form view), other than a drawing view; WIDOK (SolidCraft UI)
+142	boring	pl	pogłębianie wsteczne	HEIDENHAIN-TNC640-CYC-PL p. 92	§ 4.6; back counterboring with a back boring bar (wytaczadło p. 92); heading abbreviated
+155	mill	pl	frez	HEIDENHAIN-TNC640-ISO-PL p. 338	contents entry 335; cutter sense, other than the machine; in: frez trzpieniowy
+167	limits	pl	limit	HEIDENHAIN-TNC640-CYC-PL p. 575	Q479; machining region limits, not axis travel; Limity (SolidCraft UI)
+170	job	pl	zlecenie	HEIDENHAIN-TNC640-ISO-PL p. 509	contents entry 488; batch job list (lista zleceń), other than a CAM job of setups
+175	scale	pl	skala	SIEMENS-840D-PGF-PL-2018 p. 348	§ 13.7; scaling factor sense; in: współczynnik skali
+181	projection	pl	projekcja	HEIDENHAIN-TNC640-ISO-PL p. 416	contents entry 423; projection angle of a plane, not view projection method
+185	lead angle	pl	kąt wzniosu	HEIDENHAIN-TNC640-CYC-PL p. 483	Q545; skiving tool lead angle; not clearly the multi-axis tilt
+190	clamp	pl	zacisk	HYPERTHERM-PMX-PL p. 64	contents entry 65; ground (work) clamp sense; in: Zacisk roboczy
+232	overlap	pl	zachodzenie	HEIDENHAIN-TNC640-CYC-PL p. 59	Q2; stepover path overlap, not overlap past the start
+233	adaptive	pl	adaptacyjny	HEIDENHAIN-TNC640-ISO-PL p. 350	§ 10.4; adaptive feed control, other than a roughing strategy
+365	outside diameter	pl	średnica koła wierzchołkowego	HEIDENHAIN-TNC640-CYC-PL p. 478	Q542; gear tip diameter, other than a turned part OD
+377	rpm	pl	obroty	HEIDENHAIN-TNC640-CYC-PL p. 140	Q403; speed in general; label abbreviated obr.
+382	ISO	pl	ISO	HEIDENHAIN-TNC640-ISO-PL p. 362	§ 10.6; ISO programming format (DIN/ISO), other than the organisation
+43	travel	pt	deslocamento	SIEMENS-840D-PGF-PT-BR-2018 p. 183	§ 10.3; pt-BR; travel as motion (comandos de deslocamento), not axis range
+76	chuck	pt	mandril	SIEMENS-840D-PGF-PT-BR-2018 p. 252	§ 10.11.1; pt-BR; compensating tap chuck, not lathe chuck; differs from bucha de aperto (termbase)
+138	dimension	pt	dimensão	HYPERTHERM-PMX-PT p. 109	contents entry 117; physical size of the torch, not drawing dimension; differs from Cota
+138	dimension	pt	dimensão	SIEMENS-840D-PGF-PT-BR-2018 p. 21	§ 2.1.4; pt-BR; coordinate dimension (absolute/incremental), not drawing dimension; differs from Cota
+155	mill	pt	fresa	HEIDENHAIN-TNC640-ISO-PT p. 346	contents entry 335; cutter (fresa cónica = end mill), other than the machine or the verb
+166	radial	pt	radial	HEIDENHAIN-TNC640-CYC-PT p. 641	§ 14.22; turning recess direction across lathe axis; heading abbreviated RAD
+167	limits	pt	limite	HEIDENHAIN-TNC640-CYC-PT p. 593	Q479; machining area limits, not axis travel limits
+170	job	pt	tarefa	SIEMENS-840D-MILL-PT-BR-2018 p. 774	§ 14.4; pt-BR; in: lista de tarefas (job list of programs)
+175	scale	pt	escala	SIEMENS-840D-PGF-PT-BR-2018 p. 349	§ 13.7; pt-BR; in: fator de escala (program scaling), not drawing scale
+181	projection	pt	projeção	HEIDENHAIN-TNC640-ISO-PT p. 428	contents entry 423; in: ângulo de projeção (plane definition), not view projection
+185	lead angle	pt	ângulo de inclinação	HEIDENHAIN-TNC640-CYC-PT p. 499	Q545; gear skiving tool tilt, not general multi-axis lead
+190	clamp	pt	grampo	HYPERTHERM-PMX-PT p. 64	contents entry 65; in: grampo-obra (plasma work/ground clamp)
+229	tool number	pt	número de ferramenta	HEIDENHAIN-TNC640-ISO-PT p. 132	contents entry 93; tool table number, not pocket/station number
+232	overlap	pt	sobreposição	HEIDENHAIN-TNC640-CYC-PT p. 60	Q2; stepover overlap factor, not past-start overlap; prompt ASCII, body sobreposição
+233	adaptive	pt	adaptativo	HEIDENHAIN-TNC640-ISO-PT p. 359	§ 10.4; adaptive feed control, not adaptive roughing
+245	axial	pt	axial	HEIDENHAIN-TNC640-CYC-PT p. 648	§ 14.23; turning recess along lathe axis, not axial depth of cut
+273	pitch circle	pt	círculo teórico	HEIDENHAIN-TNC640-CYC-PT p. 71	contents entry 53; bolt-hole pattern circle, not gear pitch circle
+298	corner radius	pt	raio de arredondamento	HEIDENHAIN-TNC640-CYC-PT p. 182	Q220; pocket corner rounding radius, not tool corner radius; differs from ângulo do canto
+365	outside diameter	pt	diâmetro do círculo de cabeça	HEIDENHAIN-TNC640-CYC-PT p. 494	Q542; gear tip circle diameter, not turned outside diameter
+378	cutting	pt	corte	HYPERTHERM-PMX-PT p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	pt	DIN/ISO	HEIDENHAIN-TNC640-ISO-PT p. 371	§ 10.6; programming format name, other than the standards body
+138	dimension	ro	dimensiune	HYPERTHERM-PMX-RO p. 111	contents entry 117; overall size sense, other than a drawing dimension; existing cotă (RO-NEGOMIREANU-1984)
+167	limits	ro	limită	HEIDENHAIN-TNC640-CYC-RO p. 589	Q479; machining limits (Limitele prelucrării), not axis travel limits
+170	job	ro	sarcină	HEIDENHAIN-TNC640-ISO-RO p. 524	contents entry 487; in: listă de sarcini (job list of programs to run), other than a CAM job
+185	lead angle	ro	unghi de așezare	HEIDENHAIN-TNC640-CYC-RO p. 495	Q545; tool setting angle in gear skiving (Q545); close to multi-axis lead angle
+190	clamp	ro	clemă	HYPERTHERM-PMX-RO p. 64	contents entry 65; plasma work (ground) clamp, other than a workholding clamp; existing bridă (RO-BELCIN-2011)
+232	overlap	ro	suprapunere	HEIDENHAIN-TNC640-CYC-RO p. 60	Q2; stepover overlap factor, not closed-cut overrun
+233	adaptive	ro	adaptiv	HEIDENHAIN-TNC640-ISO-RO p. 361	§ 10.4; Adaptive Feed Control (feed override), not adaptive roughing strategy
+298	corner radius	ro	rază colț	HEIDENHAIN-TNC640-CYC-RO p. 184	Q220; pocket corner radius, not tool corner radius
+323	edge	ro	muchie	HEIDENHAIN-TNC640-CYC-RO p. 788	Q1006; edge of grinding wheel, not CAD edge; tool edge = margine
+382	ISO	ro	ISO	HEIDENHAIN-TNC640-ISO-RO p. 643	§ 17.3; used as program format (DIN/ISO), other than the organisation
+43	travel	ru	перемещение	SIEMENS-840D-PGF-RU-2018 p. 181	§ 10.1; motion sense (travel command), not axis range
+142	boring	ru	зенкерование	HEIDENHAIN-TNC640-CYC-RU p. 100	§ 4.6; back counterboring sense (обратное зенкерование), not boring
+167	limits	ru	граница	HEIDENHAIN-TNC640-CYC-RU p. 612	Q479; machining region limits, not axis travel
+170	job	ru	задание	HEIDENHAIN-TNC640-ISO-RU p. 549	contents entry 488; batch job list (список заданий), other than a CAM job
+175	scale	ru	масштабирование	SIEMENS-840D-PGF-RU-2018 p. 351	§ 13.7; scaling sense; in: коэффициент масштабирования
+185	lead angle	ru	угол установки	HEIDENHAIN-TNC640-CYC-RU p. 514	Q545; skiving tool setting angle; in: Угол установки инструмента
+190	clamp	ru	зажим	HYPERTHERM-PMX-RU p. 66	contents entry 65; ground clamp sense; in: Рабочий зажим
+232	overlap	ru	перекрытие	HEIDENHAIN-TNC640-CYC-RU p. 682	Q510; stepover/recess overlap, not overlap past the start
+233	adaptive	ru	адаптивный	HEIDENHAIN-TNC640-ISO-RU p. 375	§ 10.4; adaptive feed control, other than a roughing strategy
+298	corner radius	ru	радиус закругления	HEIDENHAIN-TNC640-CYC-RU p. 188	Q220; pocket corner radius, not tool corner
+365	outside diameter	ru	диаметр внешней окружности	HEIDENHAIN-TNC640-CYC-RU p. 509	Q542; gear tip diameter, other than a turned part OD
+377	rpm	ru	скорость вращения	HEIDENHAIN-TNC640-CYC-RU p. 156	Q403; rotation speed in general; label abbreviated
+382	ISO	ru	ISO	HEIDENHAIN-TNC640-ISO-RU p. 387	§ 10.6; ISO programming format (DIN/ISO), other than the organisation
+24	floor	sv	djup	HEIDENHAIN-TNC640-CYC-SV p. 291	§ 9.7; HEIDENHAIN calls floor finishing depth finishing; heading in capitals (FINSKAER DJUP)
+155	mill	sv	fräs	HEIDENHAIN-TNC640-ISO-SV p. 346	contents entry 335; here the cutter (in: cylindrisk fräs), other than the machine; HAAS fräs = machine
+167	limits	sv	gräns	HEIDENHAIN-TNC640-CYC-SV p. 578	Q479; machining limits of a cycle, not axis travel; in: Bearbetningsgränser
+175	scale	sv	skalning	HEIDENHAIN-TNC640-KT-SV p. 417	contents entry 388; program scaling, not drawing scale
+181	projection	sv	projektion	HEIDENHAIN-TNC640-ISO-SV p. 423	contents entry 423; projection angle of working plane, not drawing projection; in: projektionsvinkel
+185	lead angle	sv	stigningsvinkel	HEIDENHAIN-TNC640-CYC-SV p. 485	Q545; gear skiving tool tilt; literally helix angle
+233	adaptive	sv	adaptiv	HEIDENHAIN-TNC640-ISO-SV p. 358	§ 10.4; adaptive feed control, not adaptive clearing
+365	outside diameter	sv	toppdiameter	HEIDENHAIN-TNC640-CYC-SV p. 480	Q542; tip diameter of thread/gear, other than a turned outer diameter
+378	cutting	sv	skärning	HYPERTHERM-PMX-SV p. 57	contents entry 55; plasma cutting, not cutting with a tool edge
+382	ISO	sv	ISO	HEIDENHAIN-TNC640-ISO-SV p. 68	contents entry 37; name of the program format (DIN/ISO), not the organisation
+21	control	th	ส่วนควบคุม	HYPERTHERM-PMX-TH p. 84	contents entry 95; UI sense: controls on the power supply panel; other than the CNC unit
+190	clamp	th	แคลมป์	HYPERTHERM-PMX-TH p. 64	contents entry 65; sense: electrical work (ground) clamp; in: แคลมป์จับยึดชิ้นงาน
+323	edge	th	ขอบ	HYPERTHERM-PMX-TH p. 97	contents entry 109; sense: physical edge of the workpiece, not CAD edge
+378	cutting	th	การตัด	HYPERTHERM-PMX-TH p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+24	floor	tr	derinlik	HEIDENHAIN-TNC640-CYC-TR p. 293	§ 9.7; floor finishing rendered as depth finishing; in: derinlik perdahlama (heading PERDAHLAMA DERINLIGI in capitals)
+34	condition	tr	koşul	HEIDENHAIN-TNC640-ISO-TR p. 279	contents entry 286; rule condition sense only (jump conditions), not EDM condition
+68	datum	tr	sıfır noktası	HEIDENHAIN-TNC640-CYC-TR p. 237	§ 7.2; control zero point / datum shift sense, not drawing datum; differs from referans (MEGEP-TR-TORNALAMA-CEVRIM)
+86	view	tr	görünüm	HEIDENHAIN-TNC640-ISO-TR p. 388	contents entry 398; UI form view, not drawing view
+105	path	tr	hat	HEIDENHAIN-TNC640-ISO-TR p. 142	contents entry 106; programmed path contour (hat fonksiyonları), not CAM toolpath
+138	dimension	tr	ölçülendirme	HEIDENHAIN-TNC640-CYC-TR p. 464	Q592; dimensioning type (abs/incr), not drawing dimension; matches also-row Ölçülendirme (solidcraft); hyp boyut = physical size
+167	limits	tr	sınır	HEIDENHAIN-TNC640-CYC-TR p. 582	Q479; machining limits, not axis travel limits; same root as Sınırlar (solidcraft)
+175	scale	tr	ölçekleme	HEIDENHAIN-TNC640-KT-TR p. 414	contents entry 388; scaling transform, not drawing scale ratio
+181	projection	tr	projeksiyon	HEIDENHAIN-TNC640-ISO-TR p. 413	contents entry 423; projection angle for tilted plane, not view projection method
+185	lead angle	tr	eğim açısı	HEIDENHAIN-TNC640-CYC-TR p. 491	Q545; tool angle in gear skiving (in: takım eğim açısı), not multi-axis forward tilt
+232	overlap	tr	bindirme	HEIDENHAIN-TNC640-CYC-TR p. 60	Q2; stepover overlap factor, not closed-cut overrun
+233	adaptive	tr	adaptif	HEIDENHAIN-TNC640-ISO-TR p. 348	§ 10.4; adaptive feed control, not adaptive roughing
+248	counterbore	tr	girinti	HEIDENHAIN-TNC640-CYC-TR p. 95	Q249; recess/indent word used for counterbore depth; other than a fixed counterbore term; differs from Düz havşa (solidcraft)
+298	corner radius	tr	köşe yarıçapı	HEIDENHAIN-TNC640-CYC-TR p. 178	Q220; pocket corner radius, as the notes of the other editions say, not a tool corner
+365	outside diameter	tr	uç daire çapı	HEIDENHAIN-TNC640-CYC-TR p. 486	Q542; gear tip circle diameter, not turned outside diameter; differs from Dış çap (solidcraft)
+382	ISO	tr	ISO	HEIDENHAIN-TNC640-ISO-TR p. 66	contents entry 37; ISO programming format (DIN/ISO), other than the organisation
+21	control	uk	елемент керування	HYPERTHERM-PMX-UK p. 84	contents entry 96; UI/panel control sense (controls on the power supply), other than the CNC unit
+190	clamp	uk	затискач	HYPERTHERM-PMX-UK p. 64	contents entry 65; ground (work) clamp sense; in: Робочий затискач
+378	cutting	uk	різання	HYPERTHERM-PMX-UK p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+21	control	vi	Điều khiển	HYPERTHERM-PMX-VI p. 84	contents entry 95; UI sense: controls on the power supply panel (knobs/buttons); other than the CNC unit
+190	clamp	vi	Khóa kẹp	HYPERTHERM-PMX-VI p. 64	contents entry 65; sense: electrical work (ground) clamp, not work-holding
+323	edge	vi	Mép	HYPERTHERM-PMX-VI p. 97	contents entry 109; sense: physical edge of the sheet, not CAD edge; differs from Cạnh (SolidCraft vi.json)
+378	cutting	vi	Cắt	HYPERTHERM-PMX-VI p. 58	contents entry 55; plasma cutting, not cutting with a tool edge
+17	chain	zh-CN	链	SIEMENS-840D-MILL-ZH-2018 p. 612	§ 10.4.7; sense: thread chain (sequence of thread sections)
+18	insert	zh-CN	插入	HEIDENHAIN-TNC640-ISO-ZH-CN p. 175	contents entry 176; sense: insert a character/block into program text; not cutting insert; differs from 刀片
+167	limits	zh-CN	极限	HEIDENHAIN-TNC640-CYC-ZH-CN p. 498	Q479; sense: machining limits of a cycle, not axis travel; differs from 限制
+170	job	zh-CN	任务	HEIDENHAIN-TNC640-ISO-ZH-CN p. 440	contents entry 488; job list = batch of NC programs; entry drift (text under #488 matches #487); Siemens 工作列表
+175	scale	zh-CN	比例	SIEMENS-840D-PGF-ZH-2018 p. 359	§ 13.7; sense: programmable scaling factor (in: 比例系数), not drawing scale
+185	lead angle	zh-CN	螺旋角	HEIDENHAIN-TNC640-CYC-ZH-CN p. 420	Q545; sense: gear-tool helix/lead angle (in: 刀具螺旋角), not multi-axis tilt; differs from 前倾角
+323	edge	zh-CN	边	HEIDENHAIN-TNC640-CYC-ZH-CN p. 658	Q1006; sense: grinding-wheel edge (in: 砂轮边)
+323	edge	zh-CN	边	SIEMENS-840D-MILL-ZH-2018 p. 128	§ 4.6.4; sense: workpiece edge for probing, not CAD edge
+377	rpm	zh-CN	转速	HEIDENHAIN-TNC640-CYC-ZH-CN p. 126	Q403; sense: rotational speed (in: 转速系数), other than the rev/min unit
+382	ISO	zh-CN	ISO	HEIDENHAIN-TNC640-ISO-ZH-CN p. 541	§ 17.3; name of the program format (DIN/ISO), not the organisation

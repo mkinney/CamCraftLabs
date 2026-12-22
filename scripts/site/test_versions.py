@@ -222,6 +222,7 @@ class VersionTests(unittest.TestCase):
         # Each Labs tool page links its style sheet and scripts in the forms the patterns know.
         root = HERE.parent.parent
         for page in ("crates/nclint-web/web/index.html", "crates/formulas-web/web/index.html",
+                     "crates/postcheck-web/web/index.html",
                      "crates/machinability-web/web/index.html"):
             refs = [m.group(3) for m in vs.HTML_REF.finditer((root / page).read_text(encoding="utf-8"))]
             with self.subTest(page=page):

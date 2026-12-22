@@ -4,26 +4,54 @@
 # as an external program in its own throwaway container (lane/nc-sim-rs274.sh; nothing is
 # linked, vendored or installed on the host), and compares the two (compare.py).
 #
-# usage: harness/postcheck-rs274/run.sh <programs-root> <list-file> <out-dir> <control> [<ssh-host>|-]
+# usage: harness/postcheck-rs274/run.sh <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|-]
 #
 # <list-file>: one program path per line, relative to <programs-root>.
 # <control>: a built-in binding of camcraft-postcheck (linuxcnc, tormach-pathpilot, ...).
-# Writes <out-dir>/canon/<path>.canon, <out-dir>/postcheck/<path>.json and
-# <out-dir>/postcheck/compare.json, and prints the comparison. Needs Docker on the host.
+# Writes <fresh-out-dir>/canon/<path>.canon, <fresh-out-dir>/postcheck/<path>.json and
+# <fresh-out-dir>/postcheck/compare.json, and prints the comparison. Needs Docker on the host.
 set -eu
 
 if [ $# -lt 4 ] || [ $# -gt 5 ]; then
-  echo "usage: $0 <programs-root> <list-file> <out-dir> <control> [<ssh-host>|-]" >&2
+  echo "usage: $0 <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|-]" >&2
   exit 2
 fi
-here=$(cd "$(dirname "$0")" && pwd)
-repo=$(cd "$here/../.." && pwd)
-root=$(cd "$1" && pwd)
-list=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
-mkdir -p "$3/postcheck"
-out=$(cd "$3" && pwd)
+# Physical paths throughout (cd -P, pwd -P): a logical `..` after a symlink would name a
+# different directory than the one the kernel created.
+here=$(cd -P "$(dirname "$0")" && pwd -P)
+repo=$(cd -P "$here/../.." && pwd -P)
+root=$(cd -P "$1" && pwd -P)
+list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
+# Reserve a new run directory atomically. Reusing one can mix earlier interpreter
+# evidence with a failed or incomplete run; even an empty existing directory is refused.
+mkdir -p -- "$(dirname -- "$3")"
+# Use the syscall via Python (already needed for compare.py): some mkdir utilities
+# accept an existing directory when concurrent callers race to create it. Python prints
+# the physical path of the directory it created, as raw bytes, and every later write goes
+# there. A `/` after it keeps a path that ends in a line break whole: command substitution
+# strips trailing line breaks, and the `/` is removed after it.
+if ! out=$(python3 -I -c 'import os, sys
+try:
+    os.mkdir(sys.argv[1])
+except OSError:
+    sys.exit(1)
+sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
+' "$3"); then
+  echo "postcheck: output must be a new directory; choose a fresh output path" >&2
+  exit 2
+fi
+out=${out%/}
+mkdir -- "$out/postcheck"
 control=$4
 host=${5:--}
+
+# Give every consumer the same program-only list, including the strict lane.
+programs=$out/programs.txt
+while IFS= read -r f || [ -n "$f" ]; do
+  case $f in '' | '#'*) continue ;; esac
+  printf '%s\n' "$f"
+done < "$list" > "$programs"
+list=$programs
 
 (cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck)
 bin=$repo/target/release/examples/postcheck

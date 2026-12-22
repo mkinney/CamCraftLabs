@@ -3,13 +3,17 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	snijgereedschap	MARKOV-1984 p. 327	high	entry T265; also: beitel (turning tool), werktuigmachine (machine tool sense)
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	gereedschap	EURLEX-2023-1230-NL p. 47	medium	general sense
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	nl	vlakdraaien	MARKOV-1984 p. 122	high	sense: facing operation on a lathe (entry F7 facing); CAD face sense not found
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	nl	opspanning	NL-INDPROD-5E p. 13	high	first pass 2026-12-19; sense: clamping; word read in 25 documents
 5	body	one solid or surface object in a design (also the body of a tool holder)	nl	lichaam	MARKOV-1984 p. 43	low	sense: physical body (entry B207); CAD body sense not confirmed
 7	sheet	one page of an engineering drawing, or sheet metal stock	nl	plaatijzer	MARKOV-1984 p. 291	medium	sense: thin sheet metal (entry S217, (dun) plaatijzer)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	nl	gereedschapslengtecorrectie	SIEMENS-840D-PGA-NL-2012 p. 504	high	sense: tool length offset; first pass 2026-12-19; word read in 12 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	nl	lengtecorrectie	SIEMENS-840D-PGA-NL-2012 p. 448	high	sense: tool length offset; first pass 2026-12-19; word read in 11 documents
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	nl	eindbewerking	MARKOV-1984 p. 126	high	entry F129 finishing; also: nabewerking
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	nl	passing	MARKOV-1984 p. 127	high	confirms termbase; entry F165; also: losse passing = clearance fit (p. 61)
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	nl	tekening	MARKOV-1984 p. 101	high	confirms termbase; entry D415 sense 3; also EURLEX-2023-1230-NL p. 60
 16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	MARKOV-1984 p. 123	medium	entry F49; also: aanvoer, toevoer; general feed/supply sense, termbase empty
 16	feed	the speed at which the tool moves through the material while cutting	nl	toevoer	EURLEX-2023-1230-NL p. 40	medium	manual feed of the workpiece
+16	feed	the speed at which the tool moves through the material while cutting	nl	aanzet	HEIDENHAIN-TNC640-SETUP-NL p. 208	medium	third pass 2026-12-19
 19	joint	relation that places components and allows motion between them; also a weld joint	nl	scharnier	MARKOV-1984 p. 178	medium	entry J23 sense 2 (Gelenk); also: verbinding, koppeling (sense 1); differs from termbase: gewricht
 21	control	the CNC control unit of the machine (also UI: a control widget)	nl	besturingssysteem	EURLEX-2023-1230-NL p. 48	medium	machine control system
 25	jaw	gripping part of a vise or chuck	nl	bek	SCHLOMANN-I-NL-1921 PDF p. 26	low	jaw of the vice (bek van de bankschroef); old; differs from termbase: klem
@@ -20,35 +24,48 @@ rank	term	meaning	language	native_term	source	confidence	note
 31	pitch	distance between neighbouring thread crests or teeth	nl	tandsteek	SCHLOMANN-I-NL-1921 PDF p. 17	low	gear pitch; old; supports termbase steek
 32	table	machine table the work is mounted on (also a data table or plasma table)	nl	tafel	MARKOV-1984 p. 281	medium	from draaitafel (rotary table, R484); also EURLEX-2023-1230-NL p. 40 (tafelblad); termbase has opspantafel
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	nl	spoed	MARKOV-1984 p. 244	medium	sense: thread lead (entry P294, Steigung); lead-in sense not found
+37	work offset	stored zero point of the work on the machine (G54 and others)	nl	nulpuntverschuiving	SIEMENS-828D-UNIV-NL-2025 p. 111	high	first pass 2026-12-19; word read in 15 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	nl	werkstuknulpunt	SIEMENS-840D-TURN-NL-2018 p. 116	high	first pass 2026-12-19; word read in 18 documents
 38	turning	lathe work, where the part spins and a fixed tool cuts it	nl	draaien	MARKOV-1984 p. 122	medium	confirms termbase; from vlakdraaien / plandraaien entries; lathe = draaibank (p. 182)
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	nl	boring	MARKOV-1984 p. 44	high	entry B234 (bore = hole); also: uitboring = boring (p. 44)
 41	index	to rotate the work to a fixed angle	nl	indextafel	MARKOV-1984 p. 162	medium	indexing table (entry I127)
+44	pocket	closed recess cut down into a face; also the operation that clears it	nl	pocket	SIEMENS-840D-PGA-NL-2012 p. 761	high	first pass 2026-12-19; word read in 13 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	nl	kamer	HEIDENHAIN-TNC7-SETUP-NL p. 680	high	first pass 2026-12-19; word read in 11 documents
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	nl	kegel	MARKOV-1984 p. 69	medium	entry C515 cone; also: conus; differs from termbase: coniciteit
+48	rapid	fastest non-cutting move (G0)	nl	ijlgang	SIEMENS-840D-PG-NL-2011 p. 210	medium	third pass 2026-12-19
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	nl	groef	MARKOV-1984 p. 130	medium	entry F242 sense 1; termbase has spaangroef
 55	flank	side surface of a cutting edge or tooth	nl	tandflank	MARKOV-1984 p. 128	high	entry F187 sense 1; sense 2 (tool) = hulpvrijloopvlak; termbase vrijloopvlak
-56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508 roughing-out
+56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508 roughing-out; x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	nl	flens	MARKOV-1984 p. 128	high	confirms termbase; also SCHLOMANN-I-NL-1921 PDF p. 21
 59	jaws	the gripping parts of a vise or chuck	nl	bekken	SCHLOMANN-I-NL-1921 PDF p. 26	low	old; differs from termbase: klauw
 60	chip	piece of material removed by the cutting edge	nl	spaan	MARKOV-1984 p. 59	high	entry C239; termbase has spaander; also: spaanbreker = chip breaker
 61	blank	pre-cut piece of stock ready for machining	nl	werkstuk	MARKOV-1984 pp. 42-43	high	entry B189 sense 1 (Rohteil)
 65	facing	cutting a flat surface across the end or top of the work	nl	vlakdraaien	MARKOV-1984 p. 122	high	entry F7; also: plandraaien (MARKOV-1984 p. 315)
 68	datum	reference feature or point that dimensions are measured from	nl	referentie-oppervlakte	MARKOV-1984 p. 85	high	datum plane (entry D23); differs from termbase: referentielijn
+71	lead-in	approach move that brings the tool onto the cut smoothly	nl	inloop	SIEMENS-840D-TURN-NL-2018 p. 419	low	first pass 2026-12-19; sense: run-in or run-out of the tool
+71	lead-in	approach move that brings the tool onto the cut smoothly	nl	contour benaderen	HEIDENHAIN-TNC7-PROG-NL p. 113	medium	third pass 2026-12-19
 72	tap	tool that cuts an internal thread in a drilled hole	nl	tap	MARKOV-1984 p. 318	high	entry T18 sense 1; tapping = tappen (entry T27)
 73	allowance	material left on a surface for a later operation	nl	toegave	MARKOV-1984 p. 23	high	entry A223; differs from termbase: overmaat
 74	finishing	final cutting to size with a light cut	nl	eindbewerking	MARKOV-1984 p. 126	high	entry F129; also: nabewerking; differs from termbase: afwerking
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	nl	klauwplaat	MARKOV-1984 p. 59	high	entry C262; termbase has spanklauwplaat
+80	stepover	sideways distance between neighbouring passes	nl	zijdelingse aanzet	SIEMENS-840D-MILL-NL-2021 p. 465	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	nl	zijdelingse verplaatsing	HEIDENHAIN-TNC640-CYC-NL p. 212	medium	third pass 2026-12-19
 82	wear	small correction entered on the control for tool wear	nl	slijtage	MARKOV-1984 p. 349	high	confirms termbase; entry W51
 89	axis	straight reference line, or a machine axis	nl	as	MARKOV-1984 p. 35	high	confirms termbase; entry A583
 93	profile	outline of a part or the operation that cuts along that outline	nl	profiel	MARKOV-1984 p. 255	high	entry P594
 94	cut	one cutting action or the material removed by it	nl	snede	MARKOV-1984 p. 83	high	entry C878; also: snijding; differs from termbase: snijden
+96	lead-out	exit move that takes the tool off the cut smoothly	nl	contour verlaten	HEIDENHAIN-TNC7-PROG-NL p. 113	medium	third pass 2026-12-19
 99	surface	zero-thickness face geometry	nl	oppervlakte	MARKOV-1984 p. 314	high	also: vlak
+100	dwell	pause of the tool at a position (G4)	nl	stilstandtijd	HEIDENHAIN-ITNC530-KT-NL p. 507	medium	third pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	nl	snijdiepte	HAAS-NL-LATHE-96-NL8910 p. 305	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 16 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	nl	snedediepte	NL-HSS-PROJECT p. 40	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 8 documents
 105	path	the toolpath of an operation	nl	baan	MARKOV-1984 p. 236	low	entry P75 general path; toolpath sense not stated
 114	material	workpiece material (steel, aluminium)	nl	materiaal	EURLEX-2023-1230-NL p. 16	medium	confirms termbase
 116	component	one part or subassembly placed in an assembly	nl	component	MARKOV-1984 p. 67	medium	entry C452; also: bestanddeel; differs from termbase: stuk
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	nl	beitelhouder	MARKOV-1984 p. 327	high	tool post / tool holder (entry T276, T267)
 119	program	the NC program the machine runs	nl	programma	MARKOV-1984 p. 256	high	confirms termbase; entry P604
 120	collet	slotted sleeve that grips a tool or bar when tightened	nl	tangvormige klauwplaat	MARKOV-1984 p. 64	medium	collet chuck (entry C370); termbase spantang
-125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508; also: voorschaafdraaibank = roughing lathe (R507)
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508; also: voorschaafdraaibank = roughing lathe (R507); x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
 127	trunnion	tilting rotary table supported on both sides	nl	tap	MARKOV-1984 p. 334	medium	entry T452; also: taats; pivot sense, not tilting table
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spil	EURLEX-2023-1230-NL p. 41	medium	spillen; termbase has hoofdspil
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spindel	MARKOV-1984 p. 290	medium	under shaft (entry S188: as, spindel)
@@ -57,11 +74,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 137	rack	straight toothed bar meshing with a pinion	nl	tandstang	MARKOV-1984 p. 262	high	entry R3; differs from termbase: heugel
 140	thread	helical ridge of a screw or the cut that makes it	nl	schroefdraad	MARKOV-1984 p. 286	high	entry S76 screw thread; termbase has draad; also SCHLOMANN-I-NL-1921 PDF p. 11
 142	boring	enlarging a hole with a single-point tool	nl	uitboring	MARKOV-1984 p. 44	high	entry B238; differs from termbase: uitdraaien
+145	hatch	pattern of lines filling a cut area	nl	arcering	HEIDENHAIN-TNC640-CYC-NL p. 543	low	first pass 2026-12-19; uncertain sense, one weak context
 152	contour	operation that follows a profile wall with the tool side	nl	contour	MARKOV-1984 p. 73	high	entry C604
 154	entry	how the tool enters the material	nl	ingang	MARKOV-1984 p. 115	low	entry E294; program entry sense, not tool entry
 155	mill	milling machine, or to cut with a rotating cutter	nl	freesmachine	MARKOV-1984 p. 206	high	entry M350; also: freesbank; also EURLEX-2023-1230-NL p. 41 (freesmachines)
 155	mill	milling machine, or to cut with a rotating cutter	nl	frees	MARKOV-1984 p. 206	high	milling cutter (entry M348)
 157	vise	machine vise: two jaws that clamp the work on the table	nl	bankschroef	MARKOV-1984 p. 344	high	entry V105; also SCHLOMANN-I-NL-1921 PDF p. 26
+158	chamfer	small angled cut that replaces a sharp edge	nl	afschuining	NL-INDPROD-5E p. 1	high	first pass 2026-12-19; word read in 16 documents
 159	weld	joint made by fusing metal, or weldment features	nl	lasnaad	MARKOV-1984 p. 349	high	entry W60; termbase has las
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	nl	boor	MARKOV-1984 p. 101	high	confirms termbase; entry D420; also: boormachine
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	nl	spiraalboor	SCHLOMANN-I-NL-1921 PDF p. 29	low	twist drill; old
@@ -74,6 +93,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 172	assembly	design made of several placed parts	nl	samenstelling	MARKOV-1984 p. 30	medium	entry A442; also: samenvoeging, montage; sense: assembling
 174	exit	how the tool leaves the material	nl	uitgang	MARKOV-1984 p. 119	low	entry E407, program exit
 175	scale	ratio of drawing size to real size	nl	schaal	MARKOV-1984 p. 284	medium	from schaalfactor (entry S40)
+177	plunge	straight axial move of the tool into the material	nl	insteken	HEIDENHAIN-TNC640-CYC-NL p. 188	medium	third pass 2026-12-19; Q366, plunging strategy in the English edition
 181	projection	method of placing views (first or third angle)	nl	projectie	MARKOV-1984 p. 256	high	confirms termbase; entry P610
 188	turret	indexing tool carrier on a lathe	nl	revolverkop	MARKOV-1984 p. 327	high	confirms termbase; tool turret (entry T280)
 190	clamp	device that presses the work down or together	nl	klem	MARKOV-1984 p. 60	high	entry C290; also: klamp; differs from termbase: kikkerplaat
@@ -89,6 +109,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 207	collision	the tool, holder or machine hitting the part, clamps or itself	nl	botsing	MARKOV-1984 p. 64	high	entry C375; also EURLEX-2023-1230-NL p. 73
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	nl	tand	MARKOV-1984 p. 327	medium	confirms termbase; from tandprofiel / tandpunt entries
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	nl	freestand	SCHLOMANN-I-NL-1921 PDF p. 29	low	tooth of a milling cutter; old
+217	peck	drilling in steps, backing out to clear chips	nl	universeel-diepboren	HEIDENHAIN-ITNC530-KT-NL p. 346	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	nl	centreerboor	MARKOV-1984 p. 54	medium	centre drill (entry C121); spot drill not listed
 228	dowel	precision pin for locating parts	nl	paspen	MARKOV-1984 p. 101	high	entry D409; also: deuvel; termbase pasbout / opsluitpen
 231	coolant	cutting fluid or air that cools and clears chips	nl	koelvloeistof	MARKOV-1984 p. 327	high	tool coolant (entry T269); also: koelemulsie
@@ -97,7 +118,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 238	workpiece	the part being machined	nl	werkstuk	MARKOV-1984 p. 350	high	entry W98; also EURLEX-2023-1230-NL p. 40
 241	ID	inside diameter	nl	binnendiameter	MARKOV-1984 p. 207	medium	from minor diameter entry (M370)
 242	pipe	tubular routed body	nl	buis	MARKOV-1984 p. 244	high	confirms termbase; entry P279; also: pijp
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	verzinkboor	MARKOV-1984 p. 78	high	entry C730
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	verzinkboor	MARKOV-1984 p. 78	high	entry C730; x-check 2026-12-19: the tool, not the feature; suggested: cilindrische verzinking
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	vlakverzinkboor	SIEMENS-840D-PG-NL-2011 p. 75	medium	third pass 2026-12-19; sense: the tool (tool type 231)
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	nl	spiltoerental	SIEMENS-840D-PG-NL-2011 p. 111	medium	third pass 2026-12-19
 252	dovetail	angled locating form used to grip the work	nl	zwaluwstaart	MARKOV-1984 p. 101	high	confirms termbase; entry D408
 259	spiral	path winding out from or into a centre	nl	spiraal	MARKOV-1984 p. 302	medium	entry S512 (adjective spiral)
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	nl	snijsnelheid	MARKOV-1984 p. 84	high	cutting speed (entry C893)

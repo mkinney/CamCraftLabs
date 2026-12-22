@@ -10,6 +10,7 @@ use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::sheet_bend::{self, SharpBend};
+use crate::text::{f0, f1, f2, one_or, tr};
 use crate::walls::samples_of;
 
 /// Least share of the surface area whose thickness is the sheet thickness: the rest are the
@@ -157,25 +158,22 @@ pub fn sheet_hit(rules: &Rules, brep: &Brep, sh: &Sheet) -> Hit {
         HitSpec {
             rule: "MACH-SHEET-PART",
             severity: None,
-            what: format!(
-                "the part is a {:.2} mm sheet with {n} bend{}",
-                sh.thickness,
-                if n == 1 { "" } else { "s" }
+            what: tr!(
+                one_or(n, "sheet.what.one", "sheet.what.other"),
+                t = f2(sh.thickness),
+                n = n
             ),
-            detail: format!("bend faces {faces:?} near {}", p3(at)),
+            detail: tr!("bend.at", faces = format!("{faces:?}"), at = p3(at)),
             measure: Some((
-                format!(
-                    "{:.0}% of the surface {:.2} mm thick, {n} bend{}",
-                    sh.share * 100.0,
-                    sh.thickness,
-                    if n == 1 { "" } else { "s" }
+                tr!(
+                    one_or(n, "sheet.measure.one", "sheet.measure.other"),
+                    percent = f0(sh.share * 100.0),
+                    t = f2(sh.thickness),
+                    n = n
                 ),
-                format!(
-                    "a part of one thickness under {:.0}% of its size, with bends, is sheet metal",
-                    SHEET_THIN * 100.0
-                ),
+                tr!("sheet.limit", percent = f0(SHEET_THIN * 100.0)),
             )),
-            extra: "This looks like a bent sheet-metal part. Make it from flat stock by cutting and bending, not by milling.".into(),
+            extra: tr!("sheet.why"),
             faces,
             at,
         },
@@ -364,20 +362,25 @@ pub fn fold_hits(rules: &Rules, brep: &Brep, folds: &[Fold], s: &Settings) -> Ve
                 HitSpec {
                     rule: "MACH-CLOSED-FOLD",
                     severity: None,
-                    what: format!(
-                        "the gap between faces {} and {} is {:.2} mm wide and {:.1} mm deep, closed by the fold (face {})",
-                        f.walls[0], f.walls[1], f.gap, f.depth, f.fold
+                    what: tr!(
+                        "fold.what",
+                        a = f.walls[0],
+                        b = f.walls[1],
+                        gap = f2(f.gap),
+                        depth = f1(f.depth),
+                        fold = f.fold
                     ),
-                    detail: format!("fold face {} near {}", f.fold, p3(at)),
+                    detail: tr!("fold.at", face = f.fold, at = p3(at)),
                     measure: Some((
-                        format!("gap {:.2} mm, {:.1} mm deep", f.gap, f.depth),
-                        format!("{tool} mm or more (the smallest tool), or open on both sides"),
+                        tr!("fold.measure", gap = f2(f.gap), depth = f1(f.depth)),
+                        tr!("fold.limit", tool = tool),
                     )),
-                    extra: format!(
-                        "The smallest tool in the set is {tool} mm in diameter; a tool narrow enough for this {:.2} mm gap would have to reach {:.1} mm, more than {} times its width.",
-                        f.gap,
-                        f.depth.min(f.length),
-                        s.max_depth_ratio
+                    extra: tr!(
+                        "fold.why",
+                        tool = tool,
+                        gap = f2(f.gap),
+                        reach = f1(f.depth.min(f.length)),
+                        ratio = s.max_depth_ratio
                     ),
                     faces: f.faces.clone(),
                     at,

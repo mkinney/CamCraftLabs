@@ -34,17 +34,41 @@ pub struct Limits {
 impl Limits {
     pub fn from_json(text: &str) -> Result<Self, Error> {
         let l: Self = serde_json::from_str(text).map_err(|e| Error::Limits(e.to_string()))?;
-        l.unit()?;
-        for (name, r) in [("x", l.x), ("y", l.y), ("z", l.z)] {
+        l.validate()?;
+        Ok(l)
+    }
+
+    /// Validates numeric limits, including values constructed directly by Rust callers.
+    /// Zero maxima and equal travel endpoints are allowed; negative maxima are not.
+    pub fn validate(&self) -> Result<(), Error> {
+        self.unit()?;
+        if self.source.trim().is_empty() {
+            return Err(Error::Limits(
+                "source: need a nonempty description of where the machine limits come from".into(),
+            ));
+        }
+        for (name, r) in [("x", self.x), ("y", self.y), ("z", self.z)] {
             if let Some([lo, hi]) = r
                 && !(lo.is_finite() && hi.is_finite() && lo <= hi)
             {
                 return Err(Error::Limits(format!(
-                    "{name}: need [min, max] with min <= max"
+                    "{name}: need finite [min, max] with min <= max"
                 )));
             }
         }
-        Ok(l)
+        for (name, max) in [
+            ("spindle_max", self.spindle_max),
+            ("feed_max", self.feed_max),
+        ] {
+            if let Some(max) = max
+                && !(max.is_finite() && max >= 0.0)
+            {
+                return Err(Error::Limits(format!(
+                    "{name}: need a finite, nonnegative maximum"
+                )));
+            }
+        }
+        Ok(())
     }
 
     pub fn unit(&self) -> Result<Units, Error> {

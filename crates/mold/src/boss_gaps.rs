@@ -1,18 +1,18 @@
 //! Boss gaps (MOLD-BOSS-GAP): a boss that stands close to a side wall without touching it, or
 //! close to another boss, leaves a thin blade of mold steel that is hard to cool and a mass of
 //! plastic that sinks (CamCraftLabs#625). The gap is measured clear, from the outside of the boss
-//! to the inside face of the wall, or to the outside of the other boss (our own reading: the
-//! sources do not say whether the distance runs to the boss side or to its centre). A wall that
+//! to the inside face of the wall, or to the outside of the other boss (the sources
+//! measure the wall gap from the boss outside, and draw the boss gap that way). A wall that
 //! the boss runs into (a gap of 0) is reported by MOLD-BOSS already, and a wall that a rib ties
 //! to the boss passes; every other wall near the same boss is still measured.
 //! A round stroke of molded lettering (a dot, an O) is no boss here: MOLD-TEXT judges it.
 //! Provenance: our own geometry; the limits and the sources are in data/mold/rules.json.
 
 use crate::bosses::Boss;
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f2, faces_near, sure, tr};
+use crate::hit::{Hit, HitSpec, hit};
 use crate::rules::Rules;
 use crate::text_find::Lettering;
-use findings::{Confidence, Suggestion};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, len, scale, sub, unit};
 
@@ -111,18 +111,7 @@ fn tied(brep: &Brep, b: &Boss, f: &Face, gap: f64) -> bool {
 }
 
 fn kind(b: &Boss) -> String {
-    format!("D{:.2} boss", 2.0 * b.radius)
-}
-
-fn fix_rib(rib: f64, nominal: f64, limit: f64, what: &str) -> Suggestion {
-    Suggestion {
-        fix: format!(
-            "Join the boss to the {what} with a rib about {:.2} mm thick ({rib} x the wall), or move it out to a gap of {limit:.2} mm or more.",
-            rib * nominal
-        ),
-        trade_off: "A rib adds a thin strip of steel and a little plastic.".into(),
-        confidence: Confidence::Sure,
-    }
+    tr!("boss_gap.boss", d = f2(2.0 * b.radius))
 }
 
 pub fn check(
@@ -153,20 +142,27 @@ pub fn check(
             HitSpec {
                 rule: "MOLD-BOSS-GAP",
                 severity: None,
-                what: format!(
-                    "{} stands {gap:.2} mm from the wall F{}, without touching it",
-                    kind(b),
-                    f.id
+                what: tr!(
+                    "boss_gap.wall.what",
+                    boss = kind(b),
+                    gap = f2(gap),
+                    face = f.id
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(b.at)),
+                detail: faces_near(&faces, b.at),
                 measure: Some((
-                    format!("boss to wall gap {gap:.2} mm"),
-                    format!("at least {wall_limit:.2} mm, or joined to the wall by a rib"),
+                    tr!("boss_gap.wall.measure", gap = f2(gap)),
+                    tr!("boss_gap.wall.limit", min = f2(wall_limit)),
                 )),
-                extra: format!(
-                    "The gap is clear, from the outside of the boss to the inside face of the wall (our own reading; the sources do not say if it runs to the side or the centre of the boss). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal:.2} mm."
-                ),
-                first_fix: Some(fix_rib(rib, nominal, wall_limit, "wall")),
+                extra: tr!("boss_gap.wall.why", nominal = f2(nominal)),
+                first_fix: Some(sure(
+                    tr!(
+                        "boss_gap.wall.fix",
+                        t = f2(rib * nominal),
+                        ratio = rib,
+                        min = f2(wall_limit)
+                    ),
+                    tr!("boss_gap.wall.cost"),
+                )),
                 faces,
                 at: b.at,
             },
@@ -193,26 +189,27 @@ pub fn check(
                 HitSpec {
                     rule: "MOLD-BOSS-GAP",
                     severity: None,
-                    what: format!(
-                        "{} and {} stand {gap:.2} mm apart",
-                        kind(a),
-                        kind(c)
+                    what: tr!(
+                        "boss_gap.bosses.what",
+                        boss = kind(a),
+                        other = kind(c),
+                        gap = f2(gap)
                     ),
-                    detail: format!("faces {} near {}", face_list(&faces), p3(a.at)),
+                    detail: faces_near(&faces, a.at),
                     measure: Some((
-                        format!("boss to boss gap {gap:.2} mm"),
-                        format!("at least {boss_limit:.2} mm ({ratio} x the nominal wall {nominal:.2} mm)"),
-                    )),
-                    extra: format!(
-                        "The gap is clear, from outside to outside. The blade of steel between the bosses is hard to cool and the plastic round it sinks. The nominal wall of the part is {nominal:.2} mm."
-                    ),
-                    first_fix: Some(Suggestion {
-                        fix: format!(
-                            "Join the two bosses into one cored boss, or move them apart to a gap of {boss_limit:.2} mm or more."
+                        tr!("boss_gap.bosses.measure", gap = f2(gap)),
+                        tr!(
+                            "boss_gap.bosses.limit",
+                            min = f2(boss_limit),
+                            ratio = ratio,
+                            nominal = f2(nominal)
                         ),
-                        trade_off: "One larger boss needs a thin core and ribs to stay thin.".into(),
-                        confidence: Confidence::Sure,
-                    }),
+                    )),
+                    extra: tr!("boss_gap.bosses.why", nominal = f2(nominal)),
+                    first_fix: Some(sure(
+                        tr!("boss_gap.bosses.fix", min = f2(boss_limit)),
+                        tr!("boss_gap.bosses.cost"),
+                    )),
                     faces,
                     at: a.at,
                 },

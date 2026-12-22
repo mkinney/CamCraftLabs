@@ -2,12 +2,37 @@
 
 What changed for users of the moldability SolidCraft plugin. Each release's section is also the
 section of `CHANGELOG.md` in `mkinney/solidcraft-moldability`, which the release workflow
-publishes as the release notes.
+publishes as the release notes. An entry that waits for a release is a file in `changelog.d/`
+(`docs/layout.md`); nobody adds one under [Unreleased].
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-21
+
+- A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
+- Behind the scenes, the texts of the gravity casting checks and notes, the feeder sizing, and the casting mold layout and creation moved into the plugin's English text catalog, ready for translations later. The plugin is still in English only, and the checks, limits and wording are the same (CamCraftLabs#711).
+- The same move for the rubber hole, corner and parting-edge messages. It was already in the 0.3.2 download but not in its notes (CamCraftLabs#711).
+- The update needs no new SolidCraft permission.
+
+## [0.3.2] - 2026-12-21
+
+- Behind the scenes, the texts of the rubber checks (hardness, undercuts, knife edges and the refusal to make a rubber mold) moved into the plugin's English text catalog, ready for translations later. The plugin is still in English only, and the checks, limits and wording are the same (CamCraftLabs#711).
+- The update needs no new SolidCraft permission.
+
+## [0.3.1] - 2026-12-20
+
+- The MOLD-SHRINK card and the MOLD-SHRINK-ANISO finding now show both cavity scale factors of a glass-filled resin where the flow runs one way: (1 + s) across the flow and (1 + f s) along it, with f commonly about 0.2 and in some cases of strongly linear flow under 0.06 (Beaumont's handbook, PDF p. 42) (CamCraftLabs#645).
+- A hot spot at a wall junction of a casting (`CAST-JUNCTION`) no longer says "page not yet checked" after its source: the two cited pages were read against the rule (CamCraftLabs#646).
+- A texture depth that no draft can allow, such as 25 for 0.025 mm, is refused with a message that names the largest depth. Before, it could crash the check (CamCraftLabs#711).
+- A design that is too large is refused sooner and with a clear message. The plugin stops reading at 200,000 mesh triangles, and it estimates the memory of a check, a fix or **Make mold** before it starts; before, such a design could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).
+- The update needs no new SolidCraft permission.
+
 ## [0.3.0] - 2026-12-19
 
+- New check, MOLD-RIB-TIP: draft makes a rib thinner towards its edge. A rib that thins to less than the material's least wall is reported as costly, for example a rib 1.2 mm at its base, 15 mm high with 1.5 degrees per side, which ends at 0.41 mm. A rib taller than 3 x its base thickness is a note: consider two shorter ribs. The thin edge is checked only for plastics with a known wall range, so not for acetal, nylon, polycarbonate or TPU. The book pages behind the rule are not checked yet (CamCraftLabs#643).
+- New check, MOLD-HOLE-FLOOR: the floor under a round blind hole along the pull. A floor thinner than 0.2 x the hole's diameter is costly, and one thinner than the nominal wall is a note. A floor under the material's least wall is reported as a thin wall (MOLD-WALL) instead (CamCraftLabs#627).
+- The thickness limit of ribs and boss walls now depends on the plastic and on the finish. ABS, polycarbonate and nylon have their own limits, and a stricter one for a rib or boss behind a show face; other plastics keep 0.6 x the wall. Name the show faces in the dialog's new **Cosmetic (show) faces** field, as `F0,F7`; a textured face is not counted as one. **Make mold** does not use this field yet, so look at where it puts the gate. At a nominal wall of 1 mm or less the thickness is not checked (CamCraftLabs#648).
+- A picked snap-fit arm is checked where it joins its wall too (MOLD-SNAP-ROOT): an arm thicker than 2/3 of the wall it stands on is costly, from 1/2 to 2/3 a note says that a sink may show, and an inside corner at its root that is sharp or under 0.38 mm gets a note. Use the **Snap-fit arms** field as before. The book pages behind the rule are not checked yet (CamCraftLabs#615).
 - The dialog takes the shut-off faces of a stepped parting line (`F3,F7`, in the Parting plane section). Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF): under 3 deg costly, from 3 to 5 deg a note (it molds but wears and flashes), and the fix designs to about 7 deg. The panel marks the face and shows its angle and limit; a marked face is no longer also reported as a draft finding (MOLD-DRAFT), but a textured one keeps its texture draft finding (MOLD-DRAFT-TEXTURE). Making the mold refuses shut-off faces, because it splits the mold at one flat plane (CamCraftLabs#623).
 - A new process, **Rotational molding**, for large hollow parts (tanks, bins, floats, cases) in HDPE or LDPE. The part's outside skin is checked for corners tighter than 4.8 mm, corners narrower than 90 degrees, walls under 1.3 mm, hollow ribs or passages narrower than 4 x the wall, solid bosses, and large flat panels (a note), with draft and undercuts as before; no gate, runner, shot or clamp advice. The numbers are from the 1975 Engineering Design Handbook on rotational molding (AMCP 706-312). An open part (a bin, a shallow tray, an open case) is checked on the outside of each wall, not on the inside of the bin. The panel names the process that was checked. **Make mold** refuses this process with the reason (CamCraftLabs#618).
 - Molded threads are checked (MOLD-THREAD). Name each thread in the dialog's new **Molded threads** field by the face of its cylinder and its pitch, as `F8:1.5`: an internal thread needs an unscrewing or collapsible core, an external one off the parting line needs slides, a pitch under 0.8 mm is costly, and a thread that runs into a flat face gets a note. A named thread is not reported again as an undercut or for draft. Threads are not found by themselves (CamCraftLabs#644).

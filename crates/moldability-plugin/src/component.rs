@@ -9,6 +9,7 @@ wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plug
 use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
 use crate::stale::{self, Last};
+use crate::text::{t, tf};
 use crate::{hinge, pick};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
@@ -27,7 +28,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
     let reply = commands::run(command, &args.to_string())?;
-    serde_json::from_str(&reply).map_err(|e| invalid(command, format!("reply: {e}")))
+    serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 
 fn stored(key: &str) -> Result<Option<Value>, PluginError> {
@@ -53,12 +54,12 @@ fn note_shown(text: &str) -> Result<(), PluginError> {
     user_storage::set(SHOWN_KEY, &json!(text).to_string())
 }
 
-/// Clears the panel and draws `cells`, a check's, with its status `CHECKED` (`set-data` cannot
+/// Clears the panel and draws `cells`, a check's, with its status (`set-data` cannot
 /// take a row away).
 fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(cells))?;
-    note_shown(crate::report::CHECKED)?;
+    note_shown(t("status.checked"))?;
     ui::show_panel(PANEL, true)
 }
 
@@ -160,7 +161,7 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
         ),
     );
     draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
-    note_shown(crate::report::NOT_CHECKED)?;
+    note_shown(t("status.not_checked"))?;
     keep(None)?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
@@ -250,8 +251,9 @@ fn checked(
     s: &mold::Settings,
     marks: &[Value],
     bodies: &[String],
+    memory: machinability_plugin::Memory,
 ) -> Result<crate::Checked, PluginError> {
-    crate::check_marked(text, s, marks, bodies, &model_faces(bodies))
+    crate::check_within(text, s, marks, bodies, &model_faces(bodies), Some(memory))
         .map_err(PluginError::Unsupported)
 }
 
@@ -268,7 +270,7 @@ fn export_report(params: &Value) -> Result<Value, PluginError> {
         crate::REPORT_FILE,
         checked.report.as_bytes(),
     )?;
-    status(crate::EXPORTED)?;
+    status(t("status.exported"))?;
     let mut reply = checked.reply;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)
@@ -283,21 +285,19 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
         user_storage::set("settings", &save.to_string())?;
         user_storage::set(hinge::KEY, &json!(marks).to_string())?;
     }
-    control::progress(0.05, "reading the bodies");
+    control::progress(0.05, t("progress.reading"));
     let bodies = bodies()?;
     if bodies.is_empty() {
-        return Err(PluginError::Unsupported(
-            "the design has no body to check".into(),
-        ));
+        return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
     let (token, shape) = (token()?, fingerprint());
-    control::progress(0.1, "exporting the design to STEP");
+    control::progress(0.1, t("progress.exporting"));
     let text = export()?;
-    control::progress(0.3, "checking the part");
-    let mut checked = checked(&text, &s, &marks, &bodies)?;
+    control::progress(0.3, t("progress.checking"));
+    let mut checked = checked(&text, &s, &marks, &bodies, limits::memory())?;
     drop(text);
     draw(std::mem::take(&mut checked.cells))?;
-    keep(Last::new(&token, shape, crate::report::CHECKED))?;
+    keep(Last::new(&token, shape, t("status.checked")))?;
     Ok(checked)
 }
 
@@ -305,7 +305,7 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let row = params
         .get("row")
         .and_then(Value::as_str)
-        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
+        .ok_or_else(|| invalid("row", t("error.click_first")))?;
     // The "no problems" sentence names no faces: the click changes nothing.
     if crate::report::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
@@ -317,17 +317,17 @@ fn show(params: &Value) -> Result<Value, PluginError> {
         .as_ref()
         .is_some_and(|l| !l.is_of_shape(shape.as_deref()))
     {
-        status(stale::STALE)?;
+        status(t("status.stale"))?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
     let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
     let reply = run("select.set", &args)?;
     run("view.fit", &json!({}))?;
-    status(crate::report::CLICKED)?;
+    status(t("status.clicked"))?;
     // The record follows the design the click was on (the same shape, perhaps reopened), so
     // that the listener keeps this status.
     if last.is_some() {
-        keep(Last::new(&now, shape, crate::report::CLICKED))?;
+        keep(Last::new(&now, shape, t("status.clicked")))?;
     }
     Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
 }
@@ -365,7 +365,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
             "make-mold" => make::entry(&p),
             "changed" => changed(&p),
-            _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+            _ => return Err(invalid("entry", tf("error.no_entry", &[("entry", &entry)]))),
         };
         let reply = match result {
             Ok(reply) => reply,
@@ -385,6 +385,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod limits;
 mod make;
 mod panel;
 

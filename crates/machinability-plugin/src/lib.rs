@@ -34,6 +34,7 @@ pub mod room;
 pub mod runlog;
 pub mod saved;
 pub mod tapped;
+pub mod text;
 pub mod update;
 
 #[cfg(all(target_arch = "wasm32", feature = "component"))]
@@ -41,7 +42,9 @@ mod component;
 
 use machinability::Analysis;
 use machinability::brep::Brep;
+use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
 use serde_json::Value;
+use text::{t, tf};
 
 /// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
 pub const STEP_FILE: &str = "machinability-plugin.step";
@@ -117,20 +120,16 @@ pub fn rate_within(
     model_faces: &[Value],
     memory: Option<Memory>,
 ) -> Result<Rated, String> {
-    let brep: Brep = machinability_web::step::read(step_text)?;
-    let tris = machinability_web::step::triangle_count(&brep);
-    if tris > machinability_web::step::MAX_TRIANGLES {
-        return Err(format!(
-            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the command-line tool",
-            machinability_web::step::MAX_TRIANGLES
-        ));
-    }
+    let brep: Brep = read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
+        ReadError::Other(e) => e,
+    })?;
     if let Some(m) = memory {
         failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
     }
     let name = match bodies {
         [one] => one.clone(),
-        _ => "design".to_string(),
+        _ => t("report.design").to_string(),
     };
     let sc: Vec<faces::ScFace> = model_faces
         .iter()
@@ -195,16 +194,12 @@ pub fn rate_within(
 pub fn select_params(row: &str, bodies: &[String]) -> Result<Value, String> {
     let picks = report::parse_row(row)?;
     if picks.is_empty() {
-        return Err(
-            "SolidCraft found none of this finding's faces; its row names them instead".into(),
-        );
+        return Err(t("error.no_faces").into());
     }
     let items: Result<Vec<Value>, String> = picks
         .iter()
         .map(|(b, i)| {
-            let body = bodies
-                .get(*b)
-                .ok_or("the design has changed since it was rated; rate it again")?;
+            let body = bodies.get(*b).ok_or(t("error.design_changed"))?;
             Ok(serde_json::json!({"type": "face", "body": body, "index": i}))
         })
         .collect();

@@ -1,3 +1,8 @@
+---
+issue: 34
+summary: "Formula checks emit the shared form: `formulas::check` with 8 `FORMULA-*` rules, built in CI, sources tied to the formula records by a test, harness prints findings and writes JSON"
+---
+
 ## CamCraftLabs#34 - Formula checks emit the shared finding form
 
 **Decided.**

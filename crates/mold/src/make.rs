@@ -16,6 +16,7 @@
 //! Provenance: our own code; the numbers and their sources are in data/mold/ and
 //! docs/decisions/234-mold-make.md and 236-mold-silicone-epoxy.md.
 
+use crate::catalog::{f2, t, tr};
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
 use crate::make_feed::{self, Sprue};
@@ -44,12 +45,12 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     if check.cast.is_some() {
         crate::make_gate::refuse_gravity(s.gate)?;
         if *run != Runner::default() {
-            return Err("mold make: --runner is for an injection mold".into());
+            return Err(t("make.injection_runner").into());
         }
         return crate::cast_make::make(file, brep, s, check);
     }
     if s.crucible.is_some() || s.crucible_cm3.is_some() {
-        return Err("mold make: a crucible is for a gravity mold (--process)".into());
+        return Err(t("make.gravity_crucible").into());
     }
     let rules = rules()?;
     let (mats, machs, procs) = (materials()?, machines()?, processes()?);
@@ -58,21 +59,18 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let mat = mats
         .rows
         .get(&check.material)
-        .ok_or(format!("mold make: no material {}", check.material))?;
+        .ok_or_else(|| tr!("make.no_material", id = check.material))?;
     let machine = machs
         .rows
         .get(&s.machine)
         .filter(|r| r.kind == "machine")
-        .ok_or(format!(
-            "mold make: machine '{}': use one of {}",
-            s.machine,
-            machs.rows.keys().cloned().collect::<Vec<_>>().join(", ")
-        ))?;
+        .ok_or_else(|| {
+            let list = machs.rows.keys().cloned().collect::<Vec<_>>().join(", ");
+            tr!("make.machine", id = s.machine, list = list)
+        })?;
     let cure = epoxy.as_ref().map_or(0.0, |e| e.1);
     let (plastic_pct, shrink_pct) = crate::make_checks::shrinkage(s, mat, &check.material, cure)?;
-    let wall = check.nominal_wall.ok_or(
-        "mold make: the part check measured no wall, so the gate cannot be sized".to_string(),
-    )?;
+    let wall = check.nominal_wall.ok_or(t("make.no_wall"))?;
     let k = 1.0 + shrink_pct / 100.0;
     let p = check.parting;
     let (lo, hi) = brep.bbox();
@@ -106,7 +104,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     // has the three-plate mold of a pin gate (CamCraftLabs#608).
     let pin = s.gate == crate::make_gate::GateKind::Pin;
     if s.cavities != 1 || pin {
-        let t = Tables {
+        let tables = Tables {
             rules,
             processes: procs,
             materials: mats,
@@ -118,7 +116,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
             brep,
             s,
             check,
-            t,
+            t: tables,
             epoxy,
             shrink,
             wall,
@@ -153,7 +151,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     })?;
     let (fr, at_gate) = (gp.chosen.side, gp.chosen.at);
     let at_vent = crate::gate_place::vent(brep, &part_tris, p, p + gd, fr.opposite())
-        .ok_or("mold make: the part has no surface at the parting plane")?;
+        .ok_or(t("make.no_surface"))?;
     let (g, v) = (fr.local(sc(at_gate)), fr.local(sc(at_vent)));
     let (wlo, whi) = (clo, chi);
     let (clo, chi) = fr.local_box(wlo, whi);
@@ -206,7 +204,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     // Full round in both halves, or a one-half section of the same flow (CamCraftLabs#580).
     let section = make_runner_shape::section(run, d_r)?;
     let runner = make_runner_shape::cut(section.as_ref(), d_r, x_we, x_re, g[1], p)?;
-    cut("Runner and cold-slug well", "MOLD-RUNNER", runner, None);
+    cut(t("make.piece.runner"), "MOLD-RUNNER", runner, None);
     notes.extend(section.iter().flat_map(make_runner_shape::notes));
     // The gate is in the half of the runner, so that the two meet (CamCraftLabs#580): a runner in
     // the fixed half has its edge gate below the parting plane (a one-half runner takes the edge
@@ -221,20 +219,19 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         }
         cut(&c.piece, &c.rule, c.shape, c.start);
     }
+    let (land, back) = ("make.piece.vent.land", "make.piece.vent.relief");
+    let (well_land, well_back) = (
+        "make.piece.runner_vent.land",
+        "make.piece.runner_vent.relief",
+    );
     for (piece, x0, x1, y, depth) in [
-        ("Cavity vent land", v[0] - 0.5, v[0] + vl, v[1], vent_c),
-        ("Cavity vent relief", v[0] + vl, bmax[0] + 1.0, v[1], relief),
-        (
-            "Runner vent land",
-            x_we - vl,
-            x_we + d_r / 4.0,
-            g[1],
-            vent_r,
-        ),
-        ("Runner vent relief", bmin[0] - 1.0, x_we - vl, g[1], relief),
+        (land, v[0] - 0.5, v[0] + vl, v[1], vent_c),
+        (back, v[0] + vl, bmax[0] + 1.0, v[1], relief),
+        (well_land, x_we - vl, x_we + d_r / 4.0, g[1], vent_r),
+        (well_back, bmin[0] - 1.0, x_we - vl, g[1], relief),
     ] {
         cut(
-            piece,
+            t(piece),
             "MOLD-VENT",
             Shape::Box {
                 min: r4v([x0, y - vw / 2.0, p]),
@@ -245,12 +242,12 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     }
     let pins = make_feed::ejectors(&rules, brep, p)?;
     if pins.is_empty() {
-        notes.push("MOLD-EJECT: no flat face of the part that faces the moving half has room for a pin of the smallest size; the part is taken out by hand".into());
+        notes.push(t("make.no_pin").into());
     }
     for pin in &pins {
         let at = fr.local(sc(pin.at));
         cut(
-            &format!("Ejector pin on F{}", pin.face),
+            &tr!("make.piece.pin", face = pin.face),
             "MOLD-EJECT",
             Shape::Cylinder {
                 base: r4v(at),
@@ -265,7 +262,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let well_pin = (d_r * 2.0).floor() / 2.0;
     if well_pin >= rules.limit("MOLD-EJECT", "pin_min_mm")? {
         cut(
-            "Ejector pin under the cold-slug well",
+            t("make.piece.pin.well"),
             "MOLD-COLD-SLUG",
             Shape::Cylinder {
                 base: r4v([x_s - well / 2.0, g[1], p]),
@@ -283,7 +280,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         (bmin[0] + 2.0 * dowel_mm, bmin[1] + dowel_mm),
     ] {
         cut(
-            "Dowel hole",
+            t("make.piece.dowel"),
             "MOLD-ALIGN",
             Shape::Cylinder {
                 base: r4v([x, y, z_b - 1.0]),
@@ -296,13 +293,13 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     }
     crate::make_checks::dowels_clear(&cuts, (wlo, whi))?;
     if 2.0 * r_foot < wall + rules.limit("MOLD-SPRUE", "foot_over_wall_mm")? {
-        notes.push(format!(
-            "MOLD-SPRUE: the sprue foot ({:.2} mm) is less than the wall + 1 mm ({:.2} mm); a longer fixed half or a larger taper opens it",
-            2.0 * r_foot,
-            wall + 1.0
+        notes.push(tr!(
+            "make.sprue_foot",
+            foot = f2(2.0 * r_foot),
+            min = f2(wall + 1.0)
         ));
     }
-    notes.push(format!("MOLD-VENT: one cavity vent at the {} side, across from the gate (its place and why are in gate_place and the MOLD-GATE note), and one at the runner end; move them if the last place to fill is elsewhere.", fr.opposite().label()));
+    notes.push(tr!("make.vents", side = fr.opposite().label()));
     notes.push(lay.note);
     // The feed: sprue, runner and well, and the gate of each type (MOLD-GATE, MOLD-GATE-*).
     let feed: Vec<&Cut> = cuts
@@ -315,7 +312,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let feed_volume_mm3 = feed.iter().map(|c| c.shape.volume()).sum();
     let feed_area: f64 = feed
         .iter()
-        .filter(|c| c.piece != "Nozzle seat")
+        .filter(|c| !make_feed::is_seat(c))
         .map(|c| c.shape.shadow_z())
         .sum();
     // The file name only: a script or a stored plan carries no local folder.

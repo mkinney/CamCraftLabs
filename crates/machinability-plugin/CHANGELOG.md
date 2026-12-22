@@ -2,9 +2,21 @@
 
 What changed for users of the machinability SolidCraft plugin. Each release's section is also the
 section of `CHANGELOG.md` in `mkinney/solidcraft-machinability`, which the release workflow
-publishes as the release notes.
+publishes as the release notes. An entry that waits for a release is a file in `changelog.d/`
+(`docs/layout.md`); nobody adds one under [Unreleased].
 
 ## [Unreleased]
+
+## [0.4.2] - 2026-12-21
+
+- A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
+- The update needs no new SolidCraft permission.
+
+## [0.4.1] - 2026-12-21
+
+- A design with more than 200,000 mesh triangles is refused as soon as the reader passes that number. Before, every face was meshed first, which could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).
+- The book pages cited by six rules (bored holes, crossing holes, small holes, slot depth, sheet-metal features and sheet bends) have been read and checked, so their findings no longer count as unverified. No limit changed; some notes on finishing methods and aluminium ratings are worded more exactly (CamCraftLabs#589).
+- The update needs no new SolidCraft permission.
 
 ## [0.4.0] - 2026-12-19
 

@@ -1,10 +1,11 @@
-//! Bored-hole reach and axial chip room; provenance: Bralla 2nd ed., pp. 4.47, 4.52-4.53,
-//! as given in CamCraftLabs#638 (pages not re-read); our own geometry and severity choices.
+//! Bored-hole reach and axial chip room; provenance: Bralla, Design for Manufacturability Handbook,
+//! 2nd ed., pp. 4.47, 4.52-4.53 (read in CamCraftLabs#589); our own geometry and severity choices.
 
 use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit_with, p3};
+use crate::text::{f2, sentences, tr};
 use crate::{holes, settings::Settings, through};
 use findings::Severity;
 
@@ -28,9 +29,7 @@ pub fn validate(b: &Brep, s: &Settings) -> Result<(), String> {
     let groups = crate::cyl::groups(b);
     for id in &s.bored_holes {
         if !groups.iter().any(|g| g.is_hole() && g.faces.contains(id)) {
-            return Err(format!(
-                "bored_holes: face {id} is not the wall of a round hole"
-            ));
+            return Err(tr!("bore.not_a_hole", face = id));
         }
     }
     Ok(())
@@ -76,6 +75,21 @@ fn bottoms(b: &Brep, g: &CylGroup) -> Vec<(usize, f64)> {
     out
 }
 
+/// True when the finding offers the rule's through-hole fix: the check found a square exit for it.
+/// The fix is known by its condition, not by its words, which a language may change.
+pub fn offers_through(f: &findings::Finding) -> Result<bool, String> {
+    let Some((_, json)) = crate::collected::RULES.iter().find(|(id, _)| *id == RULE) else {
+        return Ok(false);
+    };
+    let rule: crate::rules::Rule =
+        serde_json::from_str(json).map_err(|e| tr!("data.rule", rule = RULE, error = e))?;
+    Ok(rule
+        .suggestions
+        .iter()
+        .filter(|g| g.when.as_deref() == Some(THROUGH_HOLE))
+        .any(|g| f.suggestions.iter().any(|s| s.fix == g.fix)))
+}
+
 pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Vec<Hit> {
     let d = 2.0 * g.radius;
     if !applies(g, s) {
@@ -86,7 +100,7 @@ pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Ve
         rule: RULE,
         severity: Some(severity),
         what,
-        detail: format!("hole D{d:.2} at {}", p3(g.centre)),
+        detail: tr!("hole.at", d = f2(d), at = p3(g.centre)),
         measure: Some(measure),
         extra,
         faces,
@@ -97,9 +111,9 @@ pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Ve
             r,
             spec(
                 Severity::Costly,
-                format!("D{d:.2} bore, {:.2} mm long", g.depth),
+                tr!("bore.long.what", d = f2(d), length = f2(g.depth)),
                 (format!("{:.2} x D", g.depth / d), "5 x D".into()),
-                "Conventional boring bars reach about 5 x D; solid carbide bars about 8 x D. Circular milling needs an end mill with enough reach instead. Only this diameter's wall length is measured, not the smaller bore below a step.".into(),
+                tr!("bore.long.why"),
                 g.faces.clone(),
             ),
             &[],
@@ -126,19 +140,23 @@ pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Ve
             vec![]
         };
         let measured = room.map_or_else(
-            || "axial chip room could not be measured".into(),
-            |x| format!("{x:.2} mm axial chip room"),
+            || tr!("bore.blind.no_measure"),
+            |x| tr!("bore.blind.measure", room = f2(x)),
         );
-        let extra = exit.map_or_else(String::new, |e| format!(
-            " A through hole would exit square on outside face {} through {:.2} mm of material.", e.face, e.floor
-        ));
+        let extra = exit.map_or_else(String::new, |e| {
+            tr!("bore.through", face = e.face, floor = f2(e.floor))
+        });
         out.push(hit_with(
             r,
             spec(
-                if declared(g, s) { Severity::Costly } else { Severity::Note },
-                format!("D{d:.2} blind bore needs chip room if bored"),
-                (measured, format!("{:.2} mm (D / 4) if bored", ROOM * d)),
-                format!("Boring needs a drilled or roughed recess below the full-diameter wall. When the machining method is unknown, this is a note because circular milling does not need the D / 4 allowance; check the end mill's reach instead. Only axial depth is measured, not chip volume.{extra}"),
+                if declared(g, s) {
+                    Severity::Costly
+                } else {
+                    Severity::Note
+                },
+                tr!("bore.blind.what", d = f2(d)),
+                (measured, tr!("bore.blind.limit", room = f2(ROOM * d))),
+                sentences(&[tr!("bore.blind.why"), extra]),
                 g.faces.iter().copied().chain([floor]).collect(),
             ),
             &met,

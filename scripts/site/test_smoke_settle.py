@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 
 import smoke  # noqa: E402
 
-CI = ROOT / ".github" / "workflows" / "ci.yml"
+CI = ROOT / ".github" / "workflows" / "labs-site.yml"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".wasm": "application/wasm", ".bin": "application/octet-stream"}
 
 

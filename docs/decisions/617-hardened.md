@@ -1,3 +1,8 @@
+---
+issue: 617
+summary: "MACH-HARDEN: a setting `hardened` (off by default; CLI, MCP, page, plugin dialog and design intent) checks a steel (ISO group P) for sharp inside edges with floor edges (costly), blind holes (note) and a face section under a quarter of a neighbour's (costly; our own 4 x and section measure); cites MIL-HDBK-727 p. 4-37 and Leed pp. 92-93 (read by the reviewer); curved inside edges are not counted; the page offers the box for steels only, the plugin's fixed dialog says \"steels only\" in the field's title"
+---
+
 ## CamCraftLabs#617 - MACH-HARDEN: a part hardened after machining
 
 **Decided.** A new setting `hardened` (off by default; CLI `--hardened`, MCP `hardened`, the web page's "Hardened after machining" box, the plugin's rate dialog and the design's machining intent as `hardened`) turns on MACH-HARDEN for a steel (ISO group P of `materials.json`: carbon, alloy and tool steels). For any other material the check does not run. It gives at most three findings, one for each cause, each with its own fix and the air-hardening steel fix:

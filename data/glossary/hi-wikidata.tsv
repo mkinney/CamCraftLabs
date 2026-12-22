@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for hi: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+# no row: the only label found (the burr, for deburr) is in rejected-senses.tsv.
+rank	term	meaning	language	native_term	source	confidence	note

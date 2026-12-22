@@ -1,3 +1,8 @@
+---
+issue: 267
+summary: "machinability demo part: one 120 x 80 x 40 block with every kind of finding, the issue's timeline as the committed `solid.*` script built with `make.sh` (volume and bounding box of the owner session's build); its `expected.json` entry at the six sides and the 3 mm tool (11 sharp corners, 8 undercuts, 2 small features and the rest); the page-vs-CLI counts of the issue's note shown to follow the tool radius, not the reader (11/8/2 at 3 mm, 19/7/1 at 1 mm), pinned by a test and by the existing page-vs-CLI design tests; the page's second example button loads the part's STEP (the page reads STEP only since CamCraftLabs#330); the part is one of the example report pages; the docs say no rule gives the `unsafe` severity today"
+---
+
 ## CamCraftLabs#267 - machinability demo part: every kind of finding as the page's second example
 
 **Decided.**

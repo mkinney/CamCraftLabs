@@ -7,12 +7,12 @@
 use crate::panel::{self, WIDTH};
 
 /// The list's headline when the rating found nothing.
-pub const NONE_FOUND: &str = machinability::summary::NO_PROBLEMS;
+pub fn none_found() -> &'static str {
+    machinability::summary::no_problems()
+}
 /// The row id of the closed list of the checks that ran: a click opens it, a second click closes
 /// it (`list::clicked`).
 pub const CHECKS_ROW: &str = "checks";
-/// The last row: where the things that are not checked are listed (the page's notes).
-pub const NOT_CHECKED: &str = "Not checked: see docs/machinability.md, section Limits.";
 /// The id prefix of the rows of a sentence in the list (the headline, a check, "Not checked"),
 /// which name no finding.
 pub const INFO_ROW: &str = "none";
@@ -35,7 +35,7 @@ pub fn rows(checks: &[String], view: &crate::list::View, add: &mut dyn FnMut(&st
             info += 1;
         }
     };
-    sentence(add, NONE_FOUND, 0);
+    sentence(add, none_found(), 0);
     if !checks.is_empty() {
         add(
             CHECKS_ROW,
@@ -48,5 +48,6 @@ pub fn rows(checks: &[String], view: &crate::list::View, add: &mut dyn FnMut(&st
             }
         }
     }
-    sentence(add, NOT_CHECKED, 0);
+    // The last row: where the things that are not checked are listed (the page's notes).
+    sentence(add, crate::text::t("list.not_checked"), 0);
 }

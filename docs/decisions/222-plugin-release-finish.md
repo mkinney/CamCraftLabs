@@ -1,3 +1,8 @@
+---
+issue: 222
+summary: "the plugin release, all but two items: `mkinney/solidcraft-machinability` created (pre-approved, only the six allowed files) and the first real release `v0.1.0` published from CamCraftLabs main `8e4848b`, tested headless before and after the push, install-from-URL checked; GitHub lists the sha256 digest on a draft asset (throwaway draft, deleted), so the draft check keeps it; `publish.py` finishes a published-but-uncatched release instead of refusing with \"raise the version\", and its local `plugin test` runs on the zip's unpacked files plus `tests/`, as the workflow does; the update dry run and the screenshots wait for a reviewed version bump and the desktop app"
+---
+
 ## CamCraftLabs#222 - finishing the plugin release: the first real release and the #257 review fixes
 
 Parent decision: [222-plugin-release.md](222-plugin-release.md). This PR does the remaining work of the issue that an agent can do; two items stay open (see "What remains" below). It creates the repository, publishes the first release, and fixes the findings the review of #257 left open. One PR, one file: the decisions of this PR are here, not in the file of an earlier PR.

@@ -1,0 +1,164 @@
+//! The `check` dialog as the input schema SolidCraft draws it from: the fields, choices and
+//! headings, with their texts from the catalog (text.rs). What a value means is in options.rs.
+//! Provenance: our own form; the `x-solidcraft-` keys are SolidCraft's documented dialog schema
+//! (Apache-2.0), v0.60.2.
+
+use crate::options::{GATES, PARTING_LOWEST, PULLS, machines, materials};
+use crate::text::{t, tf};
+use crate::{hinge, pick};
+use serde_json::{Map, Value, json};
+
+/// One choice of a list in the dialog: its value and its title.
+fn choice(id: &str, title: &str) -> Value {
+    json!({"const": id, "title": title})
+}
+
+/// The choices of `list`, given as `(value, text id of the title)`.
+fn choices(list: &[(&str, &'static str)]) -> Vec<Value> {
+    list.iter().map(|(id, text)| choice(id, t(text))).collect()
+}
+
+/// The choices of `list`, given as `(value, title)`.
+fn named(list: Vec<(String, String)>) -> impl Iterator<Item = Value> {
+    list.into_iter().map(|(id, title)| choice(&id, &title))
+}
+
+/// Adds the field `key` to the dialog: its title, the heading it is under, if any (text ids),
+/// and the rest of its schema.
+fn add(
+    props: &mut Map<String, Value>,
+    (key, title): (&str, &'static str),
+    section: Option<&'static str>,
+    mut schema: Value,
+) {
+    schema["title"] = json!(t(title));
+    if let Some(s) = section {
+        schema["x-solidcraft-section"] = json!(t(s));
+    }
+    props.insert(key.into(), schema);
+}
+
+/// The `check` entry's input schema: the dialog. `additionalProperties` lets the panel's
+/// **Check again** button send its click event to the same entry.
+pub fn check_schema() -> Result<Value, String> {
+    let mut processes = choices(&[("injection", "choice.process.injection")]);
+    processes.extend(
+        mold::cast::CASTING
+            .iter()
+            .map(|p| choice(p, &tf("choice.process.casting", &[("process", p)]))),
+    );
+    processes.extend(choices(&[
+        (mold::rotational::PROCESS, "choice.process.rotational"),
+        (mold::rubber::PROCESS, "choice.process.rubber"),
+    ]));
+    let materials: Vec<Value> = named(materials()?).collect();
+    let mut pulls = choices(&PULLS);
+    pulls.extend(choices(&[
+        (pick::PICK, "choice.pull.pick"),
+        (pick::XYZ, "choice.pull.xyz"),
+    ]));
+    let mut machine_list = choices(&[("", "choice.machine.none")]);
+    machine_list.extend(named(machines()?));
+    let hinges = choices(&[
+        (hinge::NONE, "choice.hinge.none"),
+        (hinge::PICK, "choice.hinge.pick"),
+    ]);
+    let faces = |accept: &[&str]| json!({"version": 1, "accept": accept});
+    let when = |field: &str, eq: &str| json!({"field": field, "eq": eq});
+    let text = || json!({"type": "string", "default": ""});
+
+    let mut props = Map::new();
+    let p = &mut props;
+    add(
+        p,
+        ("process", "field.process"),
+        None,
+        json!({"type": "string", "default": "injection", "oneOf": processes}),
+    );
+    add(
+        p,
+        ("material", "field.material"),
+        None,
+        json!({"type": "string", "default": mold::material::DEFAULT, "oneOf": materials}),
+    );
+    add(
+        p,
+        ("pull", "field.pull"),
+        None,
+        json!({"type": "string", "default": "+z", "oneOf": pulls}),
+    );
+    add(
+        p,
+        ("pull_pick", "field.pull_pick"),
+        None,
+        json!({"type": "array", "maxItems": 1,
+               "x-solidcraft-selection": faces(&["face", "edge"]),
+               "x-solidcraft-visible-when": when("pull", pick::PICK)}),
+    );
+    add(
+        p,
+        ("pull_xyz", "field.pull_xyz"),
+        None,
+        json!({"type": "string", "default": "",
+               "x-solidcraft-visible-when": when("pull", pick::XYZ)}),
+    );
+    let parting = Some("section.parting");
+    add(
+        p,
+        ("parting", "field.parting"),
+        parting,
+        json!({"type": "number", "default": PARTING_LOWEST, "unit": "mm"}),
+    );
+    add(p, ("shutoff_faces", "field.shutoff_faces"), parting, text());
+    let mold = Some("section.mold");
+    add(
+        p,
+        ("machine", "field.machine"),
+        mold,
+        json!({"type": "string", "default": "", "oneOf": machine_list}),
+    );
+    add(
+        p,
+        ("gate", "field.gate"),
+        mold,
+        json!({"type": "string", "default": "edge", "oneOf": choices(&GATES)}),
+    );
+    let hinge = Some("section.hinge");
+    add(p, ("gate_at", "field.gate_at"), hinge, text());
+    add(
+        p,
+        ("hinge", "field.hinge"),
+        hinge,
+        json!({"type": "string", "default": hinge::NONE, "oneOf": hinges}),
+    );
+    add(
+        p,
+        ("hinge_faces", "field.hinge_faces"),
+        hinge,
+        json!({"type": "array", "x-solidcraft-selection": faces(&["face"]),
+               "x-solidcraft-visible-when": when("hinge", hinge::PICK)}),
+    );
+    add(
+        p,
+        ("hardness", "field.hardness"),
+        Some("section.rubber"),
+        json!({"type": "number", "default": 0, "minimum": 0, "maximum": 100}),
+    );
+    for (key, title, section) in [
+        ("side_actions", "field.side_actions", "section.side_actions"),
+        ("snap_arms", "field.snap_arms", "section.snap_arms"),
+        ("flow_leaders", "field.flow_leaders", "section.walls"),
+        ("texture_faces", "field.texture_faces", "section.texture"),
+        ("cosmetic_faces", "field.cosmetic_faces", "section.finish"),
+        ("threads", "field.threads", "section.threads"),
+    ] {
+        add(p, (key, title), Some(section), text());
+    }
+    add(
+        p,
+        ("texture_depth", "field.texture_depth"),
+        Some("section.texture"),
+        json!({"type": "number", "default": 0, "minimum": 0, "unit": "mm"}),
+    );
+    Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
+}

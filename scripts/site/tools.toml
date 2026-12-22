@@ -28,6 +28,17 @@ web = true
 search = "nc-lint web"
 issues = [27]
 
+# The post checker in the browser (crates/postcheck-web). Its own row, as nclint-web has its own row
+# next to nc-lint.
+[[tool]]
+id = "postcheck-web"
+row = "postcheck-web"
+label = "post checker"
+group = "check"
+web = true
+search = "post checker"
+issues = [663]
+
 [[tool]]
 id = "findings"
 row = "findings"

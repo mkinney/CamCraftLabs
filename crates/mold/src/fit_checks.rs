@@ -2,6 +2,7 @@
 //! MOLD-SIZE, each against the machine, material and process rows of data/mold/.
 //! Provenance: our own code; the limits and their sources are in the data.
 
+use crate::catalog::{f0, f1, f2, t, tr};
 use crate::data::Value;
 use crate::fit::{Ctx, Fit, MM_PER_IN, finding, known, mm, mm3};
 use crate::mesh::Tri;
@@ -26,13 +27,11 @@ pub(crate) fn shot(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
                 .get("injection")
                 .and_then(|p| known(p, "shot_fraction"))
         })
-        .ok_or("mold fit: no shot fraction from a source in processes.json")?;
-    let (lo, hi) = range(frac).ok_or("mold fit: the shot fraction has no number")?;
+        .ok_or(t("fit.shot.no_fraction"))?;
+    let (lo, hi) = range(frac).ok_or(t("fit.shot.fraction_number"))?;
     let Some(cap) = known(c.machine, "shot") else {
-        fit.notes.push(format!(
-            "MOLD-SHOT: the {} has no shot size from a source",
-            c.machine.name
-        ));
+        fit.notes
+            .push(tr!("fit.shot.no_size", machine = c.machine.name));
         return Ok(());
     };
     let shot_cm3 = fit.shot_mm3 / 1000.0;
@@ -42,13 +41,16 @@ pub(crate) fn shot(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
             cap.max.or(cap.min).unwrap_or(0.0),
             cap.unit.as_deref().unwrap_or("")
         );
-        let what = format!(
-            "The {} gives its shot as a mass ({size}{}); materials.json has no density for {}, so the shot of {shot_cm3:.2} cm3 is not compared with it",
-            c.machine.name,
-            cap.text
+        let what = tr!(
+            "fit.shot.mass",
+            machine = c.machine.name,
+            size = size,
+            note = cap
+                .text
                 .as_deref()
-                .map_or(String::new(), |t| format!(", {t}")),
-            c.material.name
+                .map_or(String::new(), |words| format!(", {words}")),
+            material = c.material.name,
+            shot = f2(shot_cm3)
         );
         fit.findings.push(finding(
             c,
@@ -68,11 +70,19 @@ pub(crate) fn shot(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
     fit.shot_fraction = Some(share / 100.0);
     fit.shot_over = share > hi;
     if share < lo || share > hi {
-        let side = if share < lo { "below" } else { "above" };
-        let what = format!(
-            "The shot of {shot_cm3:.2} cm3 is {share:.1} % of the {}'s {:.2} cm3, {side} the {lo}-{hi} % range",
-            c.machine.name,
-            cap_mm3 / 1000.0
+        let id = if share < lo {
+            "fit.shot.below"
+        } else {
+            "fit.shot.above"
+        };
+        let what = tr!(
+            id,
+            shot = f2(shot_cm3),
+            share = f1(share),
+            machine = c.machine.name,
+            capacity = f2(cap_mm3 / 1000.0),
+            lo = lo,
+            hi = hi
         );
         fit.findings.push(finding(
             c,
@@ -80,7 +90,7 @@ pub(crate) fn shot(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
             rule,
             rule.severity,
             what,
-            Some(format!("{share:.1} % of the shot capacity")),
+            Some(tr!("fit.shot.measure", share = f1(share))),
             Some(format!("{lo}-{hi} %")),
             &[cap, frac],
             true,
@@ -98,8 +108,8 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
     };
     let tpa = known(c.material, "clamp")
         .filter(|v| v.unit.as_deref() == Some("t/in2"))
-        .ok_or_else(|| format!("mold fit: {} has no clamp in t/in2", c.material.name))?;
-    let (lo, hi) = range(tpa).ok_or("mold fit: the clamp tonnage has no number")?;
+        .ok_or_else(|| tr!("fit.clamp.no_tonnage", material = c.material.name))?;
+    let (lo, hi) = range(tpa).ok_or(t("fit.clamp.tonnage_number"))?;
     let area_in2 = fit.projected_mm2 / MM_PER_IN.powi(2);
     let need = (area_in2 * lo, area_in2 * hi);
     fit.clamp_needed_t = Some(need);
@@ -108,9 +118,11 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
             && let Some(max) = v.max
             && area_in2 > max
         {
-            let what = format!(
-                "The projected area of {area_in2:.2} in2 is above the {}'s {max} in2",
-                c.machine.name
+            let what = tr!(
+                "fit.clamp.area",
+                area = f2(area_in2),
+                machine = c.machine.name,
+                max = max
             );
             fit.findings.push(finding(
                 c,
@@ -118,8 +130,8 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
                 rule,
                 rule.severity,
                 what,
-                Some(format!("{area_in2:.2} in2")),
-                Some(format!("{max} in2")),
+                Some(tr!("fit.in2", area = f2(area_in2))),
+                Some(tr!("fit.in2", area = max)),
                 &[v],
                 true,
             ));
@@ -133,9 +145,13 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
     }) {
         Some((v, max)) => {
             if need.1 > max {
-                let what = format!(
-                    "{} on {area_in2:.2} in2 needs up to {:.1} t of clamp; the {} gives {max} t",
-                    c.material.name, need.1, c.machine.name
+                let what = tr!(
+                    "fit.clamp.force",
+                    material = c.material.name,
+                    area = f2(area_in2),
+                    need = f1(need.1),
+                    machine = c.machine.name,
+                    max = max
                 );
                 fit.findings.push(finding(
                     c,
@@ -143,7 +159,7 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
                     rule,
                     rule.severity,
                     what,
-                    Some(format!("{:.1}-{:.1} t needed", need.0, need.1)),
+                    Some(tr!("fit.clamp.needed", lo = f1(need.0), hi = f1(need.1))),
                     Some(format!("{max} t")),
                     &[v, tpa],
                     true,
@@ -153,10 +169,15 @@ pub(crate) fn clamp(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
         None => {
             let how = force
                 .and_then(|v| v.text.clone())
-                .unwrap_or_else(|| "not given".into());
-            let what = format!(
-                "No source gives the clamp force of the {} ({how}); {} on {area_in2:.2} in2 needs {:.1}-{:.1} t, so check that the clamp holds it",
-                c.machine.name, c.material.name, need.0, need.1
+                .unwrap_or_else(|| t("fit.clamp.not_given").into());
+            let what = tr!(
+                "fit.clamp.unknown",
+                machine = c.machine.name,
+                how = how,
+                material = c.material.name,
+                area = f2(area_in2),
+                lo = f1(need.0),
+                hi = f1(need.1)
             );
             let mut values = vec![tpa];
             values.extend(force);
@@ -185,12 +206,11 @@ pub(crate) fn flow(c: &Ctx, tris: &[Tri], fit: &mut Fit) -> Result<(), String> {
         return Ok(());
     };
     let Some(f) = c.job.flow else {
-        fit.notes
-            .push("MOLD-FLOW: not run, no gate and wall given".into());
+        fit.notes.push(t("fit.flow.no_gate").into());
         return Ok(());
     };
     if !(f.wall_mm.is_finite() && f.wall_mm > 0.0) {
-        return Err("mold fit: the wall is a number above zero".into());
+        return Err(t("fit.flow.wall").into());
     }
     let len = tris
         .iter()
@@ -203,39 +223,42 @@ pub(crate) fn flow(c: &Ctx, tris: &[Tri], fit: &mut Fit) -> Result<(), String> {
     let ratio = len / f.wall_mm;
     fit.flow_ratio = Some(ratio);
     let Some(lim_v) = known(c.material, "flow_ratio") else {
-        fit.notes.push(format!(
-            "MOLD-FLOW: {} has no flow ratio from a source",
-            c.material.name
-        ));
+        fit.notes
+            .push(tr!("fit.flow.no_ratio", material = c.material.name));
         return Ok(());
     };
     let Some(lim) = lim_v.max.or(lim_v.min) else {
-        fit.notes.push(format!(
-            "MOLD-FLOW: the flow ratio of {} is a text with no number, so the path is not compared",
-            c.material.name
-        ));
+        fit.notes
+            .push(tr!("fit.flow.ratio_text", material = c.material.name));
         return Ok(());
     };
-    let path = format!(
-        "The flow path is at least {len:.1} mm (straight from the gate) on a {} mm wall, {ratio:.0}:1",
-        f.wall_mm
+    let path = tr!(
+        "fit.flow.path",
+        len = f1(len),
+        wall = f.wall_mm,
+        ratio = f0(ratio)
     );
     let open = rule.open.join(", ");
     let (severity, what, sure) = if ratio > lim {
         (
             rule.severity,
-            format!(
-                "{path}, above the {lim}:1 that {} reaches at production pressure (ratio at 1 mm wall)",
-                c.material.name
+            tr!(
+                "fit.flow.above",
+                path = path,
+                lim = lim,
+                material = c.material.name
             ),
             true,
         )
     } else {
         (
             Severity::Note,
-            format!(
-                "{path}, within the production limit of {lim}:1; no source gives the ratio for the {} ({open}), so a fill test decides",
-                c.machine.name
+            tr!(
+                "fit.flow.within",
+                path = path,
+                lim = lim,
+                machine = c.machine.name,
+                open = open
             ),
             false,
         )
@@ -271,7 +294,8 @@ pub(crate) fn size(c: &Ctx, block: [f64; 3], fit: &mut Fit) {
         return;
     };
     let get = |k: &str| known(c.machine, k).and_then(|v| mm(v).map(|x| (v, x)));
-    let shown = format!("{:.1} x {:.1} x {:.1} mm", block[0], block[1], block[2]);
+    let boxed = |x: f64, y: f64, z: f64| tr!("fit.size.box", a = f1(x), b = f1(y), c = f1(z));
+    let shown = boxed(block[0], block[1], block[2]);
     let mut found = Vec::new();
     let mut miss = |what: String, room: String, values: &[&Value], sev: Severity, sure: bool| {
         found.push(finding(
@@ -290,11 +314,15 @@ pub(crate) fn size(c: &Ctx, block: [f64; 3], fit: &mut Fit) {
     if let (Some((va, a)), Some((vb, b))) = (get("mold_plan_a"), get("mold_plan_b")) {
         if !fits([block[0], block[1]], [a, b]) {
             miss(
-                format!(
-                    "The block's plan of {:.1} x {:.1} mm does not fit the {name}'s {a:.1} x {b:.1} mm",
-                    block[0], block[1]
+                tr!(
+                    "fit.size.plan",
+                    a = f1(block[0]),
+                    b = f1(block[1]),
+                    machine = name,
+                    room_a = f1(a),
+                    room_b = f1(b)
                 ),
-                format!("{a:.1} x {b:.1} mm plan"),
+                tr!("fit.size.plan.limit", a = f1(a), b = f1(b)),
                 &[va, vb],
                 rule.severity,
                 true,
@@ -302,30 +330,34 @@ pub(crate) fn size(c: &Ctx, block: [f64; 3], fit: &mut Fit) {
         }
         match get("mold_stack") {
             Some((vs, s)) if block[2] > s => miss(
-                format!("The block is {:.1} mm along the pull; the {name} takes {s:.1} mm", block[2]),
-                format!("{s:.1} mm stack"),
+                tr!(
+                    "fit.size.stack",
+                    height = f1(block[2]),
+                    machine = name,
+                    max = f1(s)
+                ),
+                tr!("fit.size.stack.limit", max = f1(s)),
                 &[vs],
                 rule.severity,
                 true,
             ),
             Some(_) => {}
-            None => fit.notes.push(format!(
-                "MOLD-SIZE: no source gives the {name}'s height along the pull; only the plan is checked"
-            )),
+            None => fit.notes.push(tr!("fit.size.no_stack", machine = name)),
         }
     } else if let (Some((va, a)), Some((vb, b)), Some((vc, cc))) =
         (get("mold_box_a"), get("mold_box_b"), get("mold_box_c"))
     {
         if fits(block, [a, b, cc]) {
-            fit.notes.push(format!(
-                "MOLD-SIZE: the source does not say which of the {name}'s sizes lies along the pull; the block fits in at least one orientation"
-            ));
+            fit.notes.push(tr!("fit.size.box_fits", machine = name));
         } else {
             miss(
-                format!(
-                    "The block of {shown} does not fit the {name}'s {a:.1} x {b:.1} x {cc:.1} mm in any orientation"
+                tr!(
+                    "fit.size.no_box",
+                    block = shown,
+                    machine = name,
+                    room = boxed(a, b, cc)
                 ),
-                format!("{a:.1} x {b:.1} x {cc:.1} mm"),
+                boxed(a, b, cc),
                 &[va, vb, vc],
                 rule.severity,
                 true,
@@ -333,9 +365,7 @@ pub(crate) fn size(c: &Ctx, block: [f64; 3], fit: &mut Fit) {
         }
     } else {
         miss(
-            format!(
-                "No source gives the {name}'s mold size as numbers; check the block of {shown} by hand"
-            ),
+            tr!("fit.size.unknown", machine = name, block = shown),
             String::new(),
             &[],
             Severity::Note,

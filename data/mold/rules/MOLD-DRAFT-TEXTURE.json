@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "limits": {
+    "deg_per_0_025_mm": 1.5
+  },
+  "title": "Textured face without extra draft",
+  "why": "A texture grips the steel as the part shrinks; without extra draft the texture scuffs or the part sticks.",
+  "numbers": "About 1-1.5 deg per side for each 0.025 mm (0.001 in) of texture depth (Malloy), 1 deg per 0.001 in (Bryce), 1.5 deg per 0.001 in (Fictiv); keep texture off cores.",
+  "processes": [
+    "injection",
+    "rotational"
+  ],
+  "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), surface textures and draft; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), textured side walls; Fictiv, Injection Molding Design Guide (2021), draft and texture",
+  "source_checked": true,
+  "pages": [
+    "97",
+    "267",
+    "15"
+  ],
+  "suggestions": [
+    {
+      "fix": "Add about 1-1.5 deg of draft for each 0.025 mm of texture depth, or use a lighter texture.",
+      "trade_off": "More taper on the textured walls, or a smoother look."
+    }
+  ],
+  "part_check": true
+}

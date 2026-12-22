@@ -44,6 +44,12 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
+    /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
+    #[allow(dead_code)] // each test file compiles this module for itself
+    pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
+    }
     pub fn vertex(&mut self, p: P) -> (usize, P) {
         let q = self.pt(p);
         (self.add(format!("VERTEX_POINT('',#{q})")), p)
@@ -188,6 +194,44 @@ pub fn saddle_block(top: [f64; 4], lift: f64) -> String {
             true,
             &[(eb[i], true), (ev[j], true), (et[i], false), (ev[i], false)],
         ));
+    }
+    s.text(&faces)
+}
+
+/// `n` domes in a row: each a flat square of `side` mm under a bicubic patch with straight edges
+/// and its four inner control points `rise` mm up, so a large one takes many triangles and few
+/// bytes (CamCraftLabs#760). `broken` adds one whose patch is 3 mm off its edges.
+#[allow(dead_code)] // each test file compiles this module for itself
+pub fn domes(n: usize, side: f64, rise: f64, broken: bool) -> String {
+    let mut s = Step::new();
+    let mut faces = Vec::new();
+    for k in 0..n + usize::from(broken) {
+        let (x0, off) = (2.0 * side * k as f64, if k < n { 0.0 } else { 3.0 });
+        let xy = [[0.0, 0.0], [side, 0.0], [side, side], [0.0, side]];
+        let v: Vec<(usize, P)> = xy
+            .iter()
+            .map(|q| s.vertex([x0 + q[0], q[1], 0.0]))
+            .collect();
+        let e: Vec<usize> = (0..4).map(|i| s.line(v[i], v[(i + 1) % 4])).collect();
+        let inner = |i: usize| i == 1 || i == 2;
+        let at = |i: usize| side * i as f64 / 3.0;
+        // u along x, v along y: the patch normal points up.
+        let rows: Vec<Vec<P>> = (0..4)
+            .map(|i| {
+                (0..4)
+                    .map(|j| {
+                        let up = if inner(i) && inner(j) { rise } else { 0.0 };
+                        [x0 + at(i), at(j), up + off]
+                    })
+                    .collect()
+            })
+            .collect();
+        let top = s.bspline((3, 3), &rows, None);
+        let round: Vec<(usize, bool)> = e.iter().map(|e| (*e, true)).collect();
+        faces.push(s.face(top, true, &round));
+        let bottom = s.plane([x0, 0.0, 0.0], [0.0, 0.0, -1.0], X);
+        let back: Vec<(usize, bool)> = e.iter().rev().map(|e| (*e, false)).collect();
+        faces.push(s.face(bottom, true, &back));
     }
     s.text(&faces)
 }

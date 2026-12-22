@@ -8,6 +8,7 @@ use crate::analysis::Analysis;
 use crate::brep::{Brep, edge_len};
 use crate::geom::{V, dot, len, sub};
 use crate::settings::Settings;
+use crate::text::{f0, tr};
 use findings::Finding;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -60,18 +61,16 @@ pub struct Target {
 /// number of another rule and a pick that takes nothing.
 pub fn targets(brep: &Brep, a: &Analysis, rule: &str, pick: &Pick) -> Result<Vec<Target>, String> {
     if rule != SHARP_CORNER {
-        return Err(format!(
-            "{rule}: no Apply fix for this rule; only {SHARP_CORNER} has one"
-        ));
+        return Err(tr!("fix.no_fix", rule = rule, only = SHARP_CORNER));
     }
     let list = &a.report.findings;
     let of_rule = |n: usize| -> Result<&Finding, String> {
         let f = n
             .checked_sub(1)
             .and_then(|i| list.get(i))
-            .ok_or_else(|| format!("finding {n}: the part has findings 1 to {}", list.len()))?;
+            .ok_or_else(|| tr!("fix.no_finding", n = n, last = list.len()))?;
         if f.rule_id != rule {
-            return Err(format!("finding {n} is {}, not {rule}", f.rule_id));
+            return Err(tr!("fix.other_rule", n = n, found = f.rule_id, rule = rule));
         }
         Ok(f)
     };
@@ -96,15 +95,22 @@ pub fn targets(brep: &Brep, a: &Analysis, rule: &str, pick: &Pick) -> Result<Vec
         }
     };
     if numbers.is_empty() {
-        return Err(format!("the part has no {rule} finding to fix"));
+        return Err(tr!("fix.none", rule = rule));
     }
     numbers
         .into_iter()
         .map(|n| {
-            let mark = a.marks.get(n - 1).ok_or("a finding without a mark")?;
+            let mark = a.marks.get(n - 1).ok_or_else(|| tr!("fix.no_mark"))?;
             corner(brep, n, mark.at, &mark.faces)
         })
         .collect()
+}
+
+/// True when `error` is the one of [`targets`] for a finding of a rule without a fix, in the
+/// user's language.
+pub fn is_other_rule(error: &str) -> bool {
+    let text = tr!("fix.other_rule", rule = SHARP_CORNER);
+    findings::catalog::is_filled(&text, error)
 }
 
 /// The corner edge of a finding: the edge of its two faces at its point.
@@ -117,7 +123,7 @@ fn corner(brep: &Brep, number: usize, at: V, faces: &[usize]) -> Result<Target, 
                 && faces.iter().all(|f| e.faces.contains(f))
                 && len(sub(e.mid, at)) < 1e-3
         })
-        .ok_or_else(|| format!("finding {number}: its corner edge is not in the part"))?;
+        .ok_or_else(|| tr!("fix.no_edge", n = number))?;
     let normal = |f: usize| brep.faces.get(f).map(|x| x.normal).unwrap_or([0.0; 3]);
     let (na, nb) = (normal(e.faces[0]), normal(e.faces[1]));
     // The void between two walls: their outward normals are pi minus the corner's angle apart.
@@ -153,7 +159,7 @@ pub fn solidcraft_script(targets: &[Target], r: f64) -> Value {
         .map(|t| json!([t.at[0], t.at[1], t.at[2]]))
         .collect();
     json!({
-        "note": format!("machinability Apply fix (CamCraftLabs#264): {} sharp inside corner(s) rounded with R{r}", targets.len()),
+        "note": tr!("fix.script_note", n = targets.len(), r = r),
         "commands": [{ "command": "solid.fillet", "params": { "edges": edges, "radius": r } }]
     })
 }
@@ -263,6 +269,12 @@ pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) 
     }
 }
 
+/// The end of an error of [`accept`]. A caller that changes the open design instead of writing a
+/// file puts its own words there.
+pub fn nothing_written() -> &'static str {
+    crate::text::t("fix.nothing_written")
+}
+
 /// The checks a changed part must pass before it is written: every target corner is gone (its
 /// own finding of before is not among the kept ones), and the volume grew by the fillets within
 /// `slack` mm^3.
@@ -277,36 +289,50 @@ pub fn accept(o: &Outcome, targets: &[Target], slack: f64) -> Result<(), String>
         .map(|t| t.number.to_string())
         .collect();
     if !still.is_empty() {
-        return Err(format!(
-            "after the fix the check still finds sharp corners at finding(s) {}; nothing was written",
-            still.join(", ")
+        return Err(tr!(
+            "fix.corners_left",
+            list = still.join(", "),
+            nothing = nothing_written()
         ));
     }
     let grown = o.volume_after - o.volume_before;
     if (grown - o.volume_expected).abs() > slack {
-        return Err(format!(
-            "the changed part's volume grew by {grown:.3} mm^3, not the {:.3} mm^3 of the fillets; nothing was written",
-            o.volume_expected
+        return Err(tr!(
+            "fix.volume_grew",
+            grown = f3(grown),
+            want = f3(o.volume_expected),
+            nothing = nothing_written()
         ));
     }
     Ok(())
 }
 
+/// A number with three decimals.
+pub(crate) fn f3(x: f64) -> String {
+    format!("{x:.3}")
+}
+
 /// The fix as text for the CLI: what changed and the findings that are gone.
 pub fn text(o: &Outcome) -> String {
-    let mut out = format!(
-        "{} corner(s) rounded with R{}: score {:.0} -> {:.0} ({}), volume +{:.3} mm^3 (fillets {:.3})\n",
-        o.corners,
-        o.radius,
-        o.score_before,
-        o.score_after,
-        o.verdict_after,
-        o.volume_after - o.volume_before,
-        o.volume_expected
+    let mut out = tr!(
+        "fix.done",
+        n = o.corners,
+        r = o.radius,
+        before = f0(o.score_before),
+        after = f0(o.score_after),
+        verdict = o.verdict_after,
+        grown = f3(o.volume_after - o.volume_before),
+        want = f3(o.volume_expected)
     );
-    for (head, list) in [("gone", &o.gone), ("still there", &o.kept), ("new", &o.new)] {
+    out.push('\n');
+    for (head, list) in [
+        ("fix.list.gone", &o.gone),
+        ("fix.list.kept", &o.kept),
+        ("fix.list.new", &o.new),
+    ] {
         if !list.is_empty() {
-            out.push_str(&format!("{head} ({}):\n", list.len()));
+            out.push_str(&tr!(head, n = list.len()));
+            out.push('\n');
             for l in list {
                 out.push_str(&format!("  {} {}\n", l.rule_id, l.what));
             }

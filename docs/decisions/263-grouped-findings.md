@@ -1,3 +1,8 @@
+---
+issue: 263
+summary: "machinability groups findings of one rule with the same severity, measured value, limit and reason into one problem (one card, its places in a collapsed list) in the page, CLI text and Markdown; the JSON and MCP keep every finding and add `groups`, `marks[].group`, `problems` (the count, for example `2 problems in 73 places`, which also leads the `summary` of CamCraftLabs#261 when there are findings) and `deductions[].problems`; score: a further place of one problem costs 5 % of its weight, at most 25 % for the problem, a further problem of the rule 25 % as before, the rule capped at twice its weight"
+---
+
 ## CamCraftLabs#263 - machinability: repeated findings as one problem, and what repeats cost
 
 **Decided.** Findings of one rule with the same severity, measured value, limit and reason are one **group** (one problem in several places). Every output shows a group once: its count, the measured value and limit, the reason, the sources and the fixes, and then the list of its places (collapsed by default on the web page and the HTML page, `<details>` in Markdown, a numbered list in text). A finding that differs in any of these stays its own group. The summary line counts groups and places ("1 problem in 72 places", "2 problems in 73 places", "no findings").

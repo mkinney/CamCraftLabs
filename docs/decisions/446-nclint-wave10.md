@@ -1,3 +1,8 @@
+---
+issue: 446
+summary: "nc-lint wave 10: generated rule sets for seven controls from verified ncfacts (FANUC 0i-MA 5 rules, FANUC 15i-MB 10, DynaPath Delta 3, Doosan PUMA lathe 5, EMCO WinNC Sinumerik Operate mill 4, Doosan PUMA MX TT 2 and PUMA TT 31i 1; 30 rules); Cincinnati Acramatic 2100E and EMCO WinNC 810 T are skipped (operator-panel tables; conversational cycle parameters); Fadal CNC88 already has its set from CamCraftLabs#363; group bundles are errors on the two Fanuc sets, warnings elsewhere, and a rule is a warning where the claim is inferred or states no reaction"
+---
+
 ## CamCraftLabs#446 - nc-lint rule sets, wave 10
 
 **Decided.** Seven controls get a generated rule set, 30 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.

@@ -1,0 +1,47 @@
+{
+ "kind": "solid.cylinder",
+ "description": "solid.cylinder: every size is a parameter; one changed, the part is the solid.cylinder drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Rod",
+    "body_name": "Part",
+    "radius": 10,
+    "height": 25
+   }
+  }
+ ],
+ "inputs": {
+  "Rod": [
+   {
+    "field": "Radius",
+    "quantity": "length"
+   },
+   {
+    "field": "Height",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_radius",
+   "owner": "Rod",
+   "field": "Radius",
+   "to": "12 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Rod",
+    "body_name": "Part",
+    "radius": 12,
+    "height": 25
+   }
+  }
+ ],
+ "radii": "Part"
+}

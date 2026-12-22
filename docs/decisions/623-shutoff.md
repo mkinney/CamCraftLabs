@@ -1,3 +1,8 @@
+---
+issue: 623
+summary: "MOLD-DRAFT-SHUTOFF checks the shut-off faces of a stepped parting line that the user names (`--shutoff`, `shutoff_faces`): least angle to the pull under 3 deg costly, 3 to 5 deg a note (our own severity), design to 7 deg; named faces leave MOLD-DRAFT; two design notes added as sources with the pages of the issue's library pass, not re-read"
+---
+
 ## CamCraftLabs#623 - MOLD-DRAFT-SHUTOFF on the shut-off faces the user names
 
 **Decided.** The mold check measures the shut-off faces of a stepped parting line that the user

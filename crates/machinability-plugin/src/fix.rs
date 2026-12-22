@@ -6,6 +6,7 @@
 //! Provenance: our own code on the machinability crate's fix module (docs/decisions/264-apply-fix.md).
 
 pub use crate::room::{Blocked, room};
+use crate::text::{field_error, t, tf, tn};
 use machinability::brep::Brep;
 use machinability::fix::{self, Outcome, Pick, Target};
 use machinability::geom::{V, len, sub};
@@ -35,8 +36,8 @@ fn positive(params: &Value, key: &str) -> Result<Option<usize>, String> {
             Some(0) => Ok(None),
             Some(n) => usize::try_from(n)
                 .map(Some)
-                .map_err(|_| format!("{key}: too large")),
-            None => Err(format!("{key}: give a finding number (1, 2, ...)")),
+                .map_err(|_| field_error(key, t("error.number_large"))),
+            None => Err(field_error(key, t("error.finding_number"))),
         },
     }
 }
@@ -45,7 +46,7 @@ fn positive(params: &Value, key: &str) -> Result<Option<usize>, String> {
 /// finding of that one's group, CamCraftLabs#263) or neither (all). 0 counts as not given.
 pub fn pick(params: &Value) -> Result<Pick, String> {
     match (positive(params, "finding")?, positive(params, "like")?) {
-        (Some(_), Some(_)) => Err("give finding or like, not both".into()),
+        (Some(_), Some(_)) => Err(tf("error.not_both", &[("a", &"finding"), ("b", &"like")])),
         (Some(n), None) => Ok(Pick::Numbers(vec![n])),
         (None, Some(n)) => Ok(Pick::Like(n)),
         (None, None) => Ok(Pick::All),
@@ -60,11 +61,14 @@ pub fn radius(params: &Value, s: &Settings) -> Result<f64, String> {
         Some(v) => match v.as_f64() {
             Some(0.0) => fix::default_radius(s),
             Some(x) => x,
-            None => return Err("radius: give a number in mm".into()),
+            None => return Err(field_error("radius", t("error.number_mm"))),
         },
     };
     if !(r.is_finite() && r > 0.0 && r <= 100.0) {
-        return Err("radius: give a number above 0 and at most 100 mm".into());
+        return Err(field_error(
+            "radius",
+            &tf("error.above_zero", &[("max", &100)]),
+        ));
     }
     Ok(r)
 }
@@ -74,7 +78,7 @@ pub fn radius(params: &Value, s: &Settings) -> Result<f64, String> {
 pub fn row_number(row: &str) -> Result<usize, String> {
     crate::list::kind(row)
         .map(|(_, n)| n)
-        .ok_or_else(|| format!("row `{row}` is not a finding of this panel; rate the design again"))
+        .ok_or_else(|| tf("error.row", &[("row", &row)]))
 }
 
 /// What a panel fix button takes for the chosen row (CamCraftLabs#309): a finding alone (or its
@@ -102,13 +106,7 @@ pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Res
 /// The status when the chosen row is a finding with no automatic fix: the fix area above the
 /// list shows the rule's suggested changes instead (CamCraftLabs#309).
 pub fn no_fix_status(plan_error: &str) -> Option<String> {
-    plan_error
-        .contains(&format!(", not {}", fix::SHARP_CORNER))
-        .then(|| {
-            format!(
-                "No automatic fix for the chosen finding ({plan_error}); its suggested changes are above the findings list."
-            )
-        })
+    fix::is_other_rule(plan_error).then(|| tf("status.no_fix", &[("reason", &plan_error)]))
 }
 
 /// Reads the exported design, rates it and finds the corners the pick takes.
@@ -142,33 +140,45 @@ pub fn slack(before: &Brep, after: &Brep) -> f64 {
 /// the fillets. On an error the plugin takes the fillet back.
 pub fn check(p: &Plan, after_text: &str, s: &Settings) -> Result<Outcome, String> {
     let after_brep = machinability_web::step::read(after_text)
-        .map_err(|e| format!("the changed design does not read back: {e}; nothing was changed"))?;
+        .map_err(|e| tf("fix.unreadable", &[("reason", &e)]))?;
     let after = machinability::analyze("design", &after_brep, s)?;
     let o = fix::compare(&p.before, &after, &p.targets, p.radius);
     fix::accept(&o, &p.targets, slack(&p.brep, &after_brep))
-        .map_err(|e| e.replace("nothing was written", "nothing was changed"))?;
+        .map_err(|e| e.replace(fix::nothing_written(), t("fix.nothing_changed")))?;
     Ok(o)
 }
 
 /// The panel's status line after a fix, as the issue's example (CamCraftLabs#309): "Rounded 72
 /// corners with R4. Score 39 → 91. Undo to go back."
 pub fn status(o: &Outcome) -> String {
-    let new = if o.new.is_empty() {
-        String::new()
-    } else {
-        format!(" {} new finding(s).", o.new.len())
-    };
-    format!(
-        "Rounded {} corner{} with R{}. Score {:.0} → {:.0}.{new} Undo to go back.",
+    tn(
+        ("fix.rounded.one", "fix.rounded.other"),
         o.corners,
-        if o.corners == 1 { "" } else { "s" },
-        crate::panel::mm(o.radius),
-        o.score_before,
-        o.score_after,
+        &[
+            ("radius", &crate::panel::mm(o.radius)),
+            ("score", &score(o)),
+        ],
     )
 }
 
-fn at_text(at: V) -> String {
+/// The end of a fix's status line: the score before and after, the new findings, and Undo.
+pub(crate) fn score(o: &Outcome) -> String {
+    let id = if o.new.is_empty() {
+        "fix.score"
+    } else {
+        "fix.score_new"
+    };
+    tf(
+        id,
+        &[
+            ("before", &format!("{:.0}", o.score_before)),
+            ("after", &format!("{:.0}", o.score_after)),
+            ("n", &o.new.len()),
+        ],
+    )
+}
+
+pub(crate) fn at_text(at: V) -> String {
     format!("({:.1}, {:.1}, {:.1})", at[0], at[1], at[2])
 }
 
@@ -220,7 +230,7 @@ pub fn clip(text: &str, max: usize) -> String {
 pub(crate) fn numbers(list: &[usize]) -> String {
     let shown: Vec<String> = list.iter().take(LISTED).map(|n| n.to_string()).collect();
     match list.len().checked_sub(LISTED) {
-        Some(more) if more > 0 => format!("{} and {more} more", shown.join(", ")),
+        Some(more) if more > 0 => tf("corner.more", &[("list", &shown.join(", ")), ("n", &more)]),
         _ => shown.join(", "),
     }
 }
@@ -237,30 +247,38 @@ pub fn refusal(radius: f64, blocked: &[Blocked]) -> (Value, String) {
         .take(SHOWN)
         .map(|b| {
             let why = clip(&b.why, REASON_BYTES);
-            format!("finding {} at {}: {why}", b.number, at_text(b.at))
+            tf(
+                "corner.refused",
+                &[("n", &b.number), ("place", &at_text(b.at)), ("why", &why)],
+            )
         })
         .collect();
     if blocked.len() > SHOWN {
         let rest: Vec<usize> = blocked[SHOWN..].iter().map(|b| b.number).collect();
-        parts.push(format!(
-            "{} more do not fit (findings {})",
-            rest.len(),
-            numbers(&rest)
+        parts.push(tf(
+            "corner.more_refused",
+            &[("n", &rest.len()), ("list", &numbers(&rest))],
         ));
     }
     let (head, details) = (
-        format!(
-            "Rounded none of the {n} corner(s) with R{}",
-            crate::room::short(radius)
+        tf(
+            "fix.none",
+            &[("n", &n), ("radius", &crate::room::short(radius))],
         ),
         parts.join("; "),
     );
     // The panel shows only the first rows: what to do about narrow walls comes first.
     let status = if blocked.iter().any(|b| b.wall.is_some()) {
         let what = crate::partial::left_text(blocked);
-        format!("{head}: {what}. The design is as it was. Details: {details}.")
+        tf(
+            "fix.none_walls",
+            &[("head", &head), ("what", &what), ("details", &details)],
+        )
     } else {
-        format!("{head}: {details}. The design is as it was.")
+        tf(
+            "fix.none_details",
+            &[("head", &head), ("details", &details)],
+        )
     };
     let reply = json!({
         "applied": false,

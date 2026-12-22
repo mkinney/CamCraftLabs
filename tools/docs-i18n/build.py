@@ -1,0 +1,183 @@
+# Provenance: writes the translated pages from the memory and checks them against the English pages; our own code (CamCraftLabs#768).
+"""Layouts: `folder` gives `<out>/<lang>/<path>.md`, `suffix` gives `<out>/<path>.<lang>.md`.
+
+Heading ids: a link to `#english-heading` must still find its heading. In the `suffix` layout (Zola) each heading gets
+`{#id}`; in the `folder` layout (GitHub) a linked heading gets `<a id>` on the line above it.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections import Counter
+
+import checks
+import mdbook
+import segment
+from additions import INDEX, Additions, index_errors, index_page, target_path
+from glossary import Glossary
+from links import linked_ids
+from memory import Memory
+from protect import has_words, hide, labels, show_labels, ui_label
+
+
+def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
+    """True when a segment of the page with words has no reviewed translation: the page needs the notice."""
+    found = (memory.get(s.text) for s in segment.segments(text) if has_words(hide(s.text, ui)[0]))
+    return any(r is None or r['reviewed'] != 'yes' for r in found)
+
+
+def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, str]:
+    """English heading -> translated heading, for bold references such as `see **Select a die opening** below`.
+
+    A heading that is also an app label is left out: the bold text can be the label."""
+    out = {}
+    for s in segment.segments(text):
+        r = memory.get(s.text) if s.kind == 'heading' and ui_label(s.text, ui) is None else None
+        if r:
+            out[s.text] = r['text']
+    return out
+
+
+def reference_errors(text: str, built: str, memory: Memory, ui: dict[str, str]) -> list[str]:
+    """Bold references to a section of the page that do not give the translated heading."""
+    errors = []
+    for name, native in section_names(text, memory, ui).items():
+        want = len(re.findall(re.escape('**%s**' % name), ' '.join(s.text for s in segment.segments(text))))
+        if built.count('**%s**' % native) < want:
+            errors.append('the reference to the section "%s" does not give its translated heading' % name)
+    return errors
+
+
+def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
+    """App labels that the built page does not give as the app shows them."""
+    shown = Counter(ui_label(label, ui) for s in segment.segments(text) for label in labels(s.text))
+    return ['the app label "%s" is there %d times, not %d' % (label, built.count('**%s**' % label), n)
+            for label, n in shown.items() if label and built.count('**%s**' % label) < n]
+
+
+def shown_text(source: str, text: str, ui: dict[str, str], names: dict[str, str]) -> str:
+    """The translation `text` of `source` as the page shows it: app labels and names of sections in the language."""
+    # Only the labels of the English text: a translated word can be spelled like another English label
+    shown = {label: ui_label(label, ui) for label in labels(source)}
+    return show_labels(text, {k: v for k, v in shown.items() if v is not None}, names)
+
+
+def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
+                   path: str, adds: Additions) -> tuple[str, dict]:
+    """(translated page, counts). A segment with no record stays English and is counted as missing."""
+    if isinstance(text, segment.Summary):
+        return mdbook.translate_summary(text, memory, ui)
+    count = {'segments': 0, 'missing': 0, 'reviewed': 0}
+    names = section_names(text, memory, ui)
+
+    def one(s: segment.Seg) -> str:
+        hidden, _ = hide(s.text, ui)
+        if not has_words(hidden):
+            # only code, numbers and app labels: the labels still change with the language
+            return show_labels(s.text, ui)
+        count['segments'] += 1
+        r = memory.get(s.text)
+        if r is None:
+            count['missing'] += 1
+            return show_labels(s.text, ui)
+        count['reviewed'] += r['reviewed'] == 'yes'
+        return shown_text(s.text, r['text'], ui, names)
+
+    page = _with_ids(text, one, layout, linked)
+    return adds.add(page, path, _unreviewed(text, memory, ui)), count
+
+
+def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
+    """The page with its segments translated and the ids of the English headings added."""
+    out: list[str] = []
+    parts = segment.parse(text)
+    ids = iter(checks.heading_ids(parts))
+    for p in parts:
+        if not isinstance(p, segment.Seg):
+            out.append(p)
+            continue
+        done = translate(p)
+        if p.kind == 'heading':
+            anchor, own = next(ids)
+            if layout == 'suffix':
+                done += '' if own else ' {#%s}' % anchor
+            elif anchor in linked and not own:
+                out.insert(len(out) - 1, '<a id="%s"></a>\n\n' % anchor)
+        out.append(done)
+    return ''.join(out)
+
+
+def shown(pages: dict[str, str]) -> dict[str, str]:
+    """The pages that a reader opens: all but the menu of a book."""
+    return {p: t for p, t in pages.items() if not isinstance(t, segment.Summary)}
+
+
+def write_index(folder: str, pages: dict[str, str], all_adds: list[Additions]) -> None:
+    """The first page of a preview, with the translated title of each page."""
+    titles: dict[str, dict[str, str]] = {}
+    for a in all_adds:
+        for path, text in shown(pages).items():
+            title = next((s.text for s in segment.segments(text) if s.kind in ('front', 'heading')), path)
+            r = a.memory.get(title)
+            titles.setdefault(a.lang, {})[path] = r['text'] if r else title
+    with open(os.path.join(folder, INDEX), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(index_page(all_adds, titles))
+
+
+def check_index(folder: str, pages: dict[str, str], adds: Additions) -> list[str]:
+    try:
+        with open(os.path.join(folder, INDEX), encoding='utf-8') as fh:
+            return index_errors(fh.read(), adds, list(shown(pages)))
+    except FileNotFoundError:
+        return ['%s: the index is not there' % INDEX]
+
+
+def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], glossary: Glossary) -> dict:
+    """Uses of enforced terms: ok, declared as another sense, and the violations with their segment."""
+    out: dict = {'uses': 0, 'ok': 0, 'other_sense': 0, 'violations': []}
+    seen = set()
+    for path, text in pages.items():
+        for s in segment.segments(text):
+            r = memory.get(s.text)
+            if r is None or r['hash'] in seen:
+                continue
+            seen.add(r['hash'])
+            hidden, _ = hide(s.text, ui)
+            english, native = checks.without_kept_labels(hidden, r['text'])
+            terms = glossary.enforced(english)
+            bad = glossary.violations(english, checks.drop_spans(native), r['other_sense'])
+            declared = [t for t in terms if t in r['other_sense']]
+            out['uses'] += len(terms)
+            out['other_sense'] += len(declared)
+            out['ok'] += len(terms) - len(declared) - len(bad)
+            out['violations'] += [{'page': path, 'hash': r['hash'], 'term': t} for t in bad]
+    return out
+
+
+def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory,
+                ui: dict[str, str], adds: Additions) -> list[str]:
+    """Reads the built files again and compares each with its English page."""
+    errors, linked = [], linked_ids(pages)
+    for path, text in pages.items():
+        name = target_path(path, lang, layout)
+        try:
+            with open(os.path.join(folder, name), encoding='utf-8') as fh:
+                built = fh.read()
+        except FileNotFoundError:
+            errors.append('%s: the page is not there' % name)
+            continue
+        if isinstance(text, segment.Summary):
+            errors += ['%s: %s' % (name, e) for e in mdbook.summary_errors(text, built, ui)]
+            continue
+        try:
+            segment.parse(built)
+        except segment.SegmentError as e:
+            errors.append('%s: %s' % (name, e))
+            continue
+        english = _with_ids(text, lambda s: show_labels(s.text, ui), layout, linked)
+        bare, found = adds.take_off(built, path, _unreviewed(text, memory, ui))
+        found += checks.page_errors(english, bare) + checks.anchor_errors(built)
+        found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
+        errors += ['%s: %s' % (name, e) for e in found]
+    return errors + (check_index(folder, pages, adds) if adds.target == 'labs' else [])

@@ -2,34 +2,13 @@
 //! mold rule table (data/mold/rules.json) and the numbers of one case (CamCraftLabs#232).
 //! Provenance: our own code; the rule texts and sources are in the data.
 
+use crate::catalog::t;
 use crate::rules::Rules;
 use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why};
 use machinability::geom::V;
 
 /// The tool name in every finding.
 pub const TOOL: &str = "mold";
-
-/// The rules of the table that the part check runs (CamCraftLabs#232). The other rules of the
-/// table (CamCraftLabs#231) are data for later checks.
-pub const PART_RULES: [&str; 17] = [
-    "MOLD-DRAFT",
-    "MOLD-DRAFT-TEXTURE",
-    "MOLD-UNDERCUT",
-    "MOLD-STRIP",
-    "MOLD-SIDE-ACTION",
-    "MOLD-THREAD",
-    "MOLD-WALL",
-    "MOLD-WALL-UNIFORM",
-    "MOLD-WALL-VAR",
-    "MOLD-THICK",
-    "MOLD-CORNER",
-    "MOLD-RIB",
-    "MOLD-GUSSET",
-    "MOLD-BOSS",
-    "MOLD-HOLE-EDGE",
-    "MOLD-BOSS-GAP",
-    "MOLD-HINGE",
-];
 
 /// A finding with the faces and the point that it marks.
 #[derive(Debug, Clone)]
@@ -72,7 +51,14 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
                 })
                 .collect::<Vec<_>>(),
         ),
-        None => ("unknown rule", "", None, None, Severity::Note, Vec::new()),
+        None => (
+            t("rule.unknown"),
+            "",
+            None,
+            None,
+            Severity::Note,
+            Vec::new(),
+        ),
     };
     if let Some(f) = s.first_fix {
         sugg.insert(0, f);
@@ -105,9 +91,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
                 ncfact: None,
             },
         },
-        no_safe_suggestion: sugg
-            .is_empty()
-            .then(|| "no suggestion in the rule table".to_string()),
+        no_safe_suggestion: sugg.is_empty().then(|| t("rule.no_fix").to_string()),
         suggestions: sugg,
     };
     Hit {

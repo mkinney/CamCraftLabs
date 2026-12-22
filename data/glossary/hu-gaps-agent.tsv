@@ -1,0 +1,48 @@
+# provenance: agent translation into hu of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+7	sheet	one page of an engineering drawing, or sheet metal stock	hu	lemez	agent claude-opus-5-5 2026-12-19	agent	the material; a drawing page is another word in some languages; a drawing page is lap; the same word as plate
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	hu	fogás	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	hu	befogókészülék	agent claude-opus-5-5 2026-12-19	agent	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	hu	simító fogás	agent claude-opus-5-5 2026-12-19	agent	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	hu	tartófül	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	hu	váltólapka	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+23	reach	usable length of a necked tool; also how far a tool or axis can get	hu	elérés	agent claude-opus-5-5 2026-12-19	agent-doubt	
+25	jaw	gripping part of a vise or chuck	hu	pofa	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	hu	gépasztal	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+43	travel	how far an axis can move	hu	mozgástartomány	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	hu	menetfúró	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	hu	barázdacsúcs	agent claude-opus-5-5 2026-12-19	agent-doubt	
+81	chip load	material thickness removed by each tooth per revolution	hu	fogankénti előtolás	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+91	cavity	mould half or recess that forms the part shape	hu	formaüreg	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	hu	alámetszés	agent claude-opus-5-5 2026-12-19	agent	the molding sense; the sourced word is the turned relief groove
+117	through	going all the way through the part	hu	átmenő	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	hu	szerszámtartó	agent claude-opus-5-5 2026-12-19	agent	
+131	plate	flat stock or a flat part	hu	lemez	agent claude-opus-5-5 2026-12-19	agent	the same word as sheet
+142	boring	enlarging a hole with a single-point tool	hu	kiesztergálás	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	hu	mag	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages
+157	vise	machine vise: two jaws that clamp the work on the table	hu	satu	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	hu	billentés	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	hu	szerszámkapcsolódás	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	hu	leszorító	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	hu	szár	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	hu	munkadarab-befogás	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	hu	nem átmenő	agent claude-opus-5-5 2026-12-19	agent	said of a hole; a blind hole is zsákfurat
+213	gusset	triangular stiffening plate in a corner	hu	merevítő lemez	agent claude-opus-5-5 2026-12-19	agent-doubt	
+220	soft jaws	machinable jaws cut to fit the part	hu	puha pofák	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	hu	menetmaró	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	hu	fecskefark	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	hu	forgácsolási sebesség	agent claude-opus-5-5 2026-12-19	agent	also: vágósebesség
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	hu	3+2 tengelyes megmunkálás	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	hu	élletörő maró	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	hu	felfogólap	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	hu	alaplap	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	hu	kiesztergáló rúd	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	hu	sarokrádiusz	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
+307	surface finish	roughness requirement of a surface	hu	felületi minőség	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	hu	éles sarok	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	hu	öntvény	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	hu	sorja	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	hu	formázási ferdeség	agent claude-opus-5-5 2026-12-19	agent-doubt	
+370	stainless	corrosion-resistant steel	hu	rozsdamentes acél	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	hu	menetes furat	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	hu	öttengelyes megmunkálás	agent claude-opus-5-5 2026-12-19	agent	

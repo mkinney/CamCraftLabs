@@ -3,6 +3,7 @@
 //! Provenance: our own code (the layout is the `findings` crate's).
 
 use crate::Check;
+use crate::catalog::{f2, t, tr, without_step};
 use findings::ShopReport;
 
 /// The process of the check: the casting process, else injection.
@@ -23,27 +24,35 @@ pub fn face_numbers(c: &Check) -> Vec<Vec<String>> {
             c.marks
                 .get(n)
                 .filter(|m| m.rule_id == f.rule_id)
-                .map(|m| m.faces.iter().map(|k| format!("face {k}")).collect())
+                .map(|m| m.faces.iter().map(|k| tr!("report.face", id = k)).collect())
                 .unwrap_or_default()
         })
         .collect()
 }
 
+/// The nominal wall of the check in words: `2.00 mm`, or that it was not measured.
+pub fn wall(c: &Check) -> String {
+    c.nominal_wall.map_or_else(
+        || t("report.wall.none").into(),
+        |x| tr!("report.mm", x = f2(x)),
+    )
+}
+
 /// The report of `c`; `faces[n]` names the faces of finding `n`. The part is the file name of
 /// the check without its folder: a report goes to a shop, the folder does not.
 pub fn report(c: &Check, faces: &[Vec<String>]) -> ShopReport {
-    let wall = c
-        .nominal_wall
-        .map_or_else(|| "not measured".to_string(), |t| format!("{t:.2} mm"));
-    let settings = vec![
-        ("Process".to_string(), process(c)),
-        ("Material".to_string(), c.material.clone()),
-        ("Pull".to_string(), c.pull_label.clone()),
-        ("Parting plane".to_string(), format!("{:.2} mm", c.parting)),
-        ("Nominal wall".to_string(), wall),
+    let settings = [
+        ("report.process", process(c)),
+        ("report.material", c.material.clone()),
+        ("report.pull", c.pull_label.clone()),
+        ("report.parting", tr!("report.mm", x = f2(c.parting))),
+        ("report.wall", wall(c)),
     ];
+    let settings = settings
+        .map(|(id, value)| (t(id).to_string(), value))
+        .into();
     let mut r = ShopReport::new(
-        "Moldability",
+        t("report.title"),
         &findings::part_name(&c.file),
         &c.rating.text,
         settings,
@@ -59,8 +68,9 @@ pub fn report(c: &Check, faces: &[Vec<String>]) -> ShopReport {
 /// A draft fix ends with the SolidCraft step's JSON, which is for a script or an agent (the
 /// panel cuts it off too); a shop reads the sentence before it.
 fn for_people(fix: &str) -> String {
-    match fix.split_once("; SolidCraft step:") {
-        Some((sentence, _)) => format!("{}.", sentence.trim_end_matches('.')),
-        None => fix.to_string(),
+    let sentence = without_step(fix);
+    if sentence == fix {
+        return fix.to_string();
     }
+    format!("{}.", sentence.trim_end_matches('.'))
 }

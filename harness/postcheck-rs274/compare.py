@@ -9,9 +9,11 @@ usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>
 <list-file> has one program path (relative to <programs-root>) per line. For each program it
 reads <canon-dir>/<path>.canon (rs274 output) and <postcheck-dir>/<path>.json (one postcheck
 report). An rs274 error is a message line followed by the text of the block it names; the block
-is found in the program by its text. Prints, per program, the errors both found on the same
-line, those only rs274 found and those only postcheck found. Exit 0 always: the lane is
-non-blocking until its results have been reviewed (docs/decisions/663-post-checker.md).
+is found in the program by its text. Agreement requires exactly one matching source line.
+Missing or repeated block text leaves the rs274 error unlocated and does not hide any
+postcheck finding. Prints agreement, differences and unlocated errors. Empty selections exit 2;
+completed comparisons exit 0: differences remain non-blocking until their results have been
+reviewed (docs/decisions/663-post-checker.md).
 """
 
 import json
@@ -55,13 +57,20 @@ def compare(root, rel, canon_dir, pc_dir):
     report = json.loads(pc_path.read_text())
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
-    both, rs_only, matched = [], [], set()
+    both, rs_only, unlocated, matched = [], [], [], set()
     for message, block in errs:
         lines = lines_of(program, block)
-        hit = [n for n in lines if n in pc_lines]
-        if hit:
-            both.append({"line": hit[0], "rs274": message, "block": block})
-            matched.update(hit)
+        if len(lines) != 1:
+            unlocated.append({
+                "lines": lines[:5],
+                "candidate_count": len(lines),
+                "reason": "ambiguous-block" if lines else "block-not-found",
+                "rs274": message,
+                "block": block,
+            })
+        elif lines[0] in pc_lines:
+            both.append({"line": lines[0], "rs274": message, "block": block})
+            matched.add(lines[0])
         else:
             rs_only.append({"lines": lines[:5], "rs274": message, "block": block})
     pc_only = [
@@ -75,6 +84,7 @@ def compare(root, rel, canon_dir, pc_dir):
         "postcheck_errors": len(pc),
         "both": both,
         "rs274_only": rs_only,
+        "rs274_unlocated": unlocated,
         "postcheck_only": pc_only,
         "checked": report.get("checked"),
     }
@@ -86,6 +96,9 @@ def main(argv):
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     rels = [l.strip() for l in lst.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    if not rels:
+        print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
+        return 2
     results = [compare(root, r, canon_dir, pc_dir) for r in rels]
     for r in results:
         if "missing" in r:
@@ -93,10 +106,16 @@ def main(argv):
             continue
         print(
             f"== {r['program']}: rs274 {r['rs274_errors']} errors, postcheck {r['postcheck_errors']}; "
-            f"both {len(r['both'])}, rs274 only {len(r['rs274_only'])}, postcheck only {len(r['postcheck_only'])}"
+            f"both {len(r['both'])}, rs274 only {len(r['rs274_only'])}, "
+            f"rs274 unlocated {len(r['rs274_unlocated'])}, postcheck only {len(r['postcheck_only'])}"
         )
         for e in r["rs274_only"][:10]:
             print(f"  rs274 only, lines {e['lines']}: {e['rs274']} | {e['block']}")
+        for e in r["rs274_unlocated"][:10]:
+            print(
+                f"  rs274 unlocated ({e['reason']}, {e['candidate_count']} candidates), "
+                f"lines {e['lines']}: {e['rs274']} | {e['block']}"
+            )
         for e in r["postcheck_only"][:10]:
             print(f"  postcheck only, line {e['line']}: {e['check']}: {e['message']}")
     pc_dir.mkdir(parents=True, exist_ok=True)

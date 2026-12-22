@@ -5,6 +5,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Binding;
+use crate::comp::Lead;
 use crate::known::{FeedMode, Mode, Spindle, is_setting, reads_axes_in_active_mode};
 use crate::transform::Transforms;
 
@@ -97,12 +98,23 @@ pub struct CycleWords {
 pub struct State {
     pub units: Mode<Units>,
     pub plane: Mode<Plane>,
+    /// The last plane code, also one that the walk does not follow (G17.1, G18.1, G19.1).
+    pub(crate) plane_code: Mode<Code>,
     pub absolute: Mode<bool>,
     /// The work offset code, e.g. 540 for G54.
     pub offset: Mode<i64>,
     pub arc_absolute: Mode<bool>,
     pub motion: Mode<Code>,
-    pub comp: bool,
+    /// The last motion code is G5: the next G5 goes on with its series.
+    pub(crate) spline: Mode<bool>,
+    /// Cutter radius compensation is on.
+    pub comp: Mode<bool>,
+    /// The switch of the compensation that no move has carried out yet.
+    pub(crate) lead: Lead,
+    /// The last of G40, G41 and G42 (and G41.1, G42.1 where they are compensation).
+    pub comp_side: Mode<Code>,
+    /// The last D word: the offset of the cutter radius.
+    pub comp_d: Mode<f64>,
     pub feed_mode: Mode<FeedMode>,
     pub css: Mode<bool>,
     /// A switch of the feed mode (G93, G94, G95) happened and no F has followed it.
@@ -127,6 +139,8 @@ pub struct State {
     pub(crate) cycle_follows_plane: bool,
     /// The control has a fact that the axis words of G43.1 are offset values.
     pub(crate) length_takes_axes: bool,
+    /// The control has a fact that G41.1 and G42.1 turn cutter radius compensation on.
+    pub(crate) dynamic_comp: bool,
 }
 
 /// What a block does besides the motion of the active mode.
@@ -180,6 +194,7 @@ impl State {
             arc_absolute: Mode::Set(binding.arc_centre_absolute_at_start),
             change_stops_spindle: binding.tool_change_stops_spindle.is_some(),
             cycle_follows_plane: binding.cycle_follows_plane.is_some(),
+            dynamic_comp: binding.dynamic_comp.is_some(),
             length_takes_axes: binding.length_offset_takes_axes.is_some(),
             cycle_keeps: CYCLE_WORDS.map(|l| kept.iter().any(|k| k.words.contains(l))),
             ..Self::default()
@@ -238,6 +253,9 @@ impl State {
             self.feed_switched = false;
             fx.has_f = true;
         }
+        if block.has('D') {
+            self.comp_d = value(block, 'D').map_or(Mode::Unknown, Mode::Set);
+        }
         if block.has('T') {
             let t = value(block, 'T').map(|t| t.round() as i64);
             self.tool_selected = t.map_or(Mode::Unknown, Mode::Set);
@@ -267,6 +285,9 @@ impl State {
                 // The same point has other coordinates now.
                 self.pos = [None; 3];
             }
+            if matches!(c.1, 170 | 171 | 180 | 181 | 190 | 191) {
+                self.plane_code = Mode::Set(c);
+            }
             match c.1 {
                 40 => fx.dwell = true,
                 170 => self.plane = Mode::Set(Plane::Xy),
@@ -274,8 +295,9 @@ impl State {
                 190 => self.plane = Mode::Set(Plane::Yz),
                 200 => self.set_units(Units::Inch),
                 210 => self.set_units(Units::Mm),
-                400 => self.comp = false,
-                410 | 411 | 420 | 421 => self.comp = true,
+                400 | 410 | 420 => self.set_comp(c),
+                411 | 421 if self.dynamic_comp => self.set_comp(c),
+                411 | 421 => fx.note_unread(c),
                 430 | 431 | 434 => {
                     self.length_pending = false;
                     self.pos[2] = None;
@@ -320,9 +342,11 @@ impl State {
 
     /// Resets at program end (M2/M30): comp off, spindle off (RS-274/NGC 3.6.1).
     pub fn end_program(&mut self) {
-        self.comp = false;
+        self.comp = Mode::Set(false);
+        self.lead = Lead::None;
         self.spindle = Spindle::Off;
         self.motion = Mode::Unset;
+        self.spline = Mode::Unset;
     }
 
     fn set_units(&mut self, u: Units) {

@@ -1,0 +1,29 @@
+{
+  "severity": "costly",
+  "title": "Thick section",
+  "limits": {
+    "wall_ratio": 0.6
+  },
+  "why": "A section thicker than the wall around it keeps shrinking after the gate freezes, which leaves a sink or a void. The part check counts a section as thick when the nominal wall is less than 60 % of it. The 60 % is our own choice, not a number of the books cited here: it is the upper end of the Protolabs service guide's neighbouring walls 40-60 % of each other (docs/decisions/226-mold-research.md, section 2.1, MOLD-WALL-UNIFORM row).",
+  "numbers": "Melt to solid volume change about 25 %; packing makes up about 15 %. Core out or use ribs.",
+  "processes": [
+    "injection",
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity"
+  ],
+  "source": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), sink marks; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), avoiding thick wall sections",
+  "source_checked": true,
+  "pages": [
+    "727",
+    "66"
+  ],
+  "suggestions": [
+    {
+      "fix": "Core out the thick section to the nominal wall.",
+      "trade_off": "A new pocket or core in the mold."
+    }
+  ],
+  "part_check": true
+}

@@ -4,9 +4,10 @@
 
 use machinability::Settings;
 use machinability::fix::Pick;
-use machinability_plugin::list::{self, Kind, NONE_FOUND, Saved, View};
+use machinability_plugin::list::{self, Kind, Saved, View, none_found};
 use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
 use machinability_plugin::report::{Cell, screen};
+use machinability_plugin::text::severity;
 use machinability_plugin::{fix, rate, runlog};
 
 fn read(rel: &str) -> String {
@@ -132,11 +133,8 @@ fn the_status_has_a_fixed_number_of_rows() {
 
 #[test]
 fn the_page_severity_words_and_short_places() {
-    assert_eq!(
-        panel::severity_word("will_fail"),
-        "Cannot be made as designed"
-    );
-    assert_eq!(panel::severity_word("costly"), "Costly");
+    assert_eq!(severity("will_fail"), "Cannot be made as designed");
+    assert_eq!(severity("costly"), "Costly");
     assert_eq!(
         panel::short_place("edge between face 10 and face 13 at (18.0, 26.0, 2.0)"),
         "faces 10 and 13 at (18, 26, 2)"
@@ -329,7 +327,7 @@ fn a_clean_part_says_so() {
     assert_eq!(
         shown[..2],
         [
-            ("none0".to_string(), NONE_FOUND.to_string(), 0),
+            ("none0".to_string(), none_found().to_string(), 0),
             (list::CHECKS_ROW.to_string(), label.clone(), 0),
         ]
     );
@@ -340,8 +338,11 @@ fn a_clean_part_says_so() {
             .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
     );
     let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
-    assert_eq!(text.join(" "), list::NOT_CHECKED);
-    assert_eq!(NONE_FOUND, "No problems found.");
+    assert_eq!(
+        text.join(" "),
+        "Not checked: see docs/machinability.md, section Limits."
+    );
+    assert_eq!(none_found(), "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
     assert_eq!(list::chosen(&r.model, None), ["Nothing to fix."]);
 
@@ -383,11 +384,9 @@ fn a_rating_with_findings_has_no_clean_rows() {
     let m = slot_plate();
     let shown = rows(&list::rows(&m, &View::default()));
     assert!(!shown.is_empty());
-    assert!(
-        shown.iter().all(|(id, t, _)| {
-            id != list::CHECKS_ROW && !list::is_info_row(id) && t != NONE_FOUND
-        })
-    );
+    assert!(shown.iter().all(|(id, t, _)| {
+        id != list::CHECKS_ROW && !list::is_info_row(id) && t != none_found()
+    }));
 }
 
 /// A click draws the whole panel again from what the work folder keeps.

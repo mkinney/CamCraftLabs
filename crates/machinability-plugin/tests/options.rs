@@ -3,8 +3,8 @@
 use machinability::Settings;
 use machinability::settings::DEFAULT_TOOL_MIN_RADIUS;
 use machinability_plugin::options::{
-    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, SPECS_MARK, dialog_values, event_design, is_panel_event,
-    rate_schema, settings, settings_to_save, verbose,
+    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, dialog_values, event_design, is_panel_event, rate_schema,
+    settings, settings_to_save, verbose,
 };
 use serde_json::json;
 
@@ -148,10 +148,17 @@ fn the_picker_lists_the_machines_with_specs_first_and_picks_their_facts() {
     assert_eq!(first["const"], "tormach-770mx");
     let title = first["title"].as_str().expect("title");
     assert!(title.starts_with("Tormach 770MX ("), "{title}");
-    assert!(title.ends_with(SPECS_MARK), "{title}");
+    assert!(
+        title.ends_with(", limits from the operator manual"),
+        "{title}"
+    );
     let marked = list
         .iter()
-        .filter(|m| m["title"].as_str().is_some_and(|t| t.ends_with(SPECS_MARK)))
+        .filter(|m| {
+            m["title"]
+                .as_str()
+                .is_some_and(|t| t.ends_with(", limits from the operator manual"))
+        })
         .count();
     assert_eq!(marked, machinability::specs::all().expect("specs").len());
     assert!(

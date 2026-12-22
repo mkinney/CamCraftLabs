@@ -1,0 +1,26 @@
+{
+  "severity": "note",
+  "title": "No runner extension",
+  "why": "A short extension past the last ingate traps the first, dirty metal.",
+  "numbers": "A small, squared extension past the last ingate (DOE); a few inches is usually enough, and the end of the runner is vented (Chastain). The tool cuts 2 in, the low end of a few inches.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "zamak-gravity"
+  ],
+  "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), conclusions on the runner extension; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), runner extensions",
+  "source_checked": true,
+  "pages": [
+    "76",
+    "82"
+  ],
+  "limits": {
+    "length_in": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Extend the runner past the last ingate with a small square end.",
+      "trade_off": "A little more metal."
+    }
+  ]
+}

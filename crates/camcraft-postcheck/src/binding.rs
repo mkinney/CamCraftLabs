@@ -3,7 +3,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Error;
+use crate::{block_words::WordForm, words::WordRule};
+
+pub use crate::builtin::BUILTIN;
 
 /// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
 /// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
@@ -60,6 +62,16 @@ pub enum Item {
     WorkOffset,
 }
 
+/// Which switch of the cutter radius compensation a move carries out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Switch {
+    /// G41 or G42.
+    Start,
+    /// G40.
+    Cancel,
+}
+
 /// Arc end-radius tolerance: a centre-format arc fails when the start and end radii differ by
 /// more than `max`, or by more than `small` and more than `fraction` of the radius. Values per
 /// unit system, as the cited fact gives them.
@@ -77,6 +89,15 @@ pub struct ArcTolerance {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "check", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Rule {
+    /// These I/O codes require words in their own block. With `any`, one listed word suffices.
+    IoWords {
+        codes: Vec<String>,
+        words: String,
+        #[serde(default)]
+        any: bool,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// At most one code of each listed modal group in one block.
     ModalGroup {
         /// The group as the fact names it, e.g. `Group 1 (Motion)`.
@@ -110,6 +131,24 @@ pub enum Rule {
     CycleUnderComp { severity: Severity, fact: FactRef },
     /// No canned cycle in inverse-time feed mode (G93).
     CycleInverseTime { severity: Severity, fact: FactRef },
+    /// The repeat count L of a cycle block is a positive integer.
+    CycleRepeatCount { severity: Severity, fact: FactRef },
+    /// The dwell P of these cycles is not negative.
+    CycleDwellNegative {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A cycle block has no rotary axis word (A, B, C).
+    CycleRotaryAxis { severity: Severity, fact: FactRef },
+    /// A cycle block does not mix X, Y, Z words with U, V, W words.
+    CycleMixedAxes { severity: Severity, fact: FactRef },
+    /// None of these codes while a drilling cycle is active (no G80 before them).
+    CodeInCycle {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Axis words after G80 with no new motion code.
     AxisAfterCancel { severity: Severity, fact: FactRef },
     /// The program sets this state before its first motion.
@@ -142,6 +181,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A word that some codes need, or the values that the control takes for it.
+    Word {
+        word: WordRule,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Centre-format arc: start and end radius agree within the tolerance.
     ArcRadius {
         tolerance: ArcTolerance,
@@ -156,80 +201,118 @@ pub enum Rule {
     ArcRadiusAndCentre { severity: Severity, fact: FactRef },
     /// An arc gives only the centre offsets of its plane.
     ArcOffPlaneCentre { severity: Severity, fact: FactRef },
+    /// A probe move with one of these codes is at least this long. With both numbers zero, it
+    /// must not end where it starts.
+    ProbeLength {
+        codes: Vec<String>,
+        #[serde(default)]
+        min_in: f64,
+        #[serde(default)]
+        min_mm: f64,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No probe move in inverse-time feed mode (G93).
+    ProbeInverseTime { severity: Severity, fact: FactRef },
+    /// A probe move does not turn a rotary axis (A, B, C).
+    ProbeRotary { severity: Severity, fact: FactRef },
+    /// A probe move names X, Y or Z.
+    ProbeLinearAxis { severity: Severity, fact: FactRef },
+    /// A skip move (G31) has an F word in its own block.
+    SkipFeed { severity: Severity, fact: FactRef },
+    /// A skip move (G31) names at least one axis.
+    SkipAxis { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
     MachineMoveUnderComp { severity: Severity, fact: FactRef },
-}
-
-impl Rule {
-    /// The cited fact of the rule.
-    pub fn fact(&self) -> &FactRef {
-        self.parts().0
-    }
-
-    /// The severity of a finding of the rule.
-    pub fn severity(&self) -> Severity {
-        self.parts().1
-    }
-
-    fn parts(&self) -> (&FactRef, Severity) {
-        match self {
-            Rule::ModalGroup { fact, severity, .. }
-            | Rule::CycleWords { fact, severity, .. }
-            | Rule::PeckPositive { fact, severity, .. }
-            | Rule::CycleRBelowZ { fact, severity }
-            | Rule::CycleAxisWord { fact, severity }
-            | Rule::CycleUnderComp { fact, severity }
-            | Rule::CycleInverseTime { fact, severity }
-            | Rule::AxisAfterCancel { fact, severity }
-            | Rule::SetBeforeMotion { fact, severity, .. }
-            | Rule::ToolChangeNoTool { fact, severity }
-            | Rule::ToolChangeUnderComp { fact, severity }
-            | Rule::LengthAfterChange { fact, severity }
-            | Rule::SpindleForCycle { fact, severity, .. }
-            | Rule::SpindleInCss { fact, severity }
-            | Rule::FeedSet { fact, severity }
-            | Rule::InverseTimeEveryBlock { fact, severity }
-            | Rule::NewFeedAfterSwitch { fact, severity, .. }
-            | Rule::ArcRadius { fact, severity, .. }
-            | Rule::ArcRadiusEndpoint { fact, severity }
-            | Rule::ArcNoSize { fact, severity }
-            | Rule::ArcRadiusAndCentre { fact, severity }
-            | Rule::ArcOffPlaneCentre { fact, severity }
-            | Rule::MachineMoveMode { fact, severity }
-            | Rule::MachineMoveUnderComp { fact, severity } => (fact, *severity),
-        }
-    }
-
-    /// The category of the rule, for the coverage table.
-    pub fn category(&self) -> crate::Category {
-        use crate::Category as C;
-        match self {
-            Rule::ModalGroup { .. } => C::ModalGroups,
-            Rule::CycleWords { .. }
-            | Rule::PeckPositive { .. }
-            | Rule::CycleRBelowZ { .. }
-            | Rule::CycleAxisWord { .. }
-            | Rule::CycleUnderComp { .. }
-            | Rule::CycleInverseTime { .. }
-            | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } => C::SetupState,
-            Rule::ToolChangeNoTool { .. }
-            | Rule::ToolChangeUnderComp { .. }
-            | Rule::LengthAfterChange { .. } => C::ToolChange,
-            Rule::SpindleForCycle { .. } | Rule::SpindleInCss { .. } => C::Spindle,
-            Rule::FeedSet { .. }
-            | Rule::InverseTimeEveryBlock { .. }
-            | Rule::NewFeedAfterSwitch { .. } => C::Feed,
-            Rule::ArcRadius { .. }
-            | Rule::ArcRadiusEndpoint { .. }
-            | Rule::ArcNoSize { .. }
-            | Rule::ArcRadiusAndCentre { .. }
-            | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
-            Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
-        }
-    }
+    /// These codes do not turn cutter radius compensation on while it is on.
+    CompAlreadyOn {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These codes need these words in their block.
+    CompWords {
+        codes: Vec<String>,
+        words: String,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// At one of these codes, compensation is not on in one of these planes (G17, G18, G19).
+    CompPlane {
+        codes: Vec<String>,
+        planes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while compensation is on.
+    PlaneUnderComp {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// None of these codes while compensation is on. With `l`, only a block whose L word is one
+    /// of these numbers (G10 L1, L10 and L11 change the tool table; G10 L2 does not).
+    CodeUnderComp {
+        codes: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        l: Vec<u32>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// The words of a block with one of these codes have this form.
+    BlockWords {
+        codes: Vec<String>,
+        form: WordForm,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A block with one of these codes has at least one axis word (G92 sets the offset from them).
+    AxisWordRequired {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A G10 block whose L word is one of these numbers (L2, L20: a work offset) has a P word that
+    /// is an integer from `min` to `max`.
+    OffsetNumber {
+        l: Vec<u32>,
+        min: u32,
+        max: u32,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These codes do not switch compensation while the motion mode is G2 or G3.
+    CompInArcMode {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// The move that starts or ends compensation is not an arc.
+    CompArc {
+        at: Switch,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// While compensation stays on, an arc block does not change the D word or the side.
+    CompChangeInArc { severity: Severity, fact: FactRef },
+    /// None of these codes while a G68 rotation is active (no G69 before them).
+    CodeInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while a G68 rotation is active.
+    PlaneInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No G68 while scaling (G51) and cutter radius compensation are both on.
+    RotationInScaledComp { severity: Severity, fact: FactRef },
+    /// The first move after the G69 that ends a rotation is absolute (G90).
+    AbsoluteAfterRotation { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.
@@ -266,6 +349,10 @@ pub struct Binding {
     /// block with axis words is listed as not checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub length_offset_takes_axes: Option<FactRef>,
+    /// The fact that G41.1 and G42.1 turn cutter radius compensation on. Without one they can be
+    /// another function (normal direction control on FANUC), and the walk does not follow them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dynamic_comp: Option<FactRef>,
     /// The fact that `;` ends a block, so that text after it is the next block. Without one, `;`
     /// starts a comment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -274,54 +361,4 @@ pub struct Binding {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cycle_words_kept: Vec<KeptWords>,
     pub rules: Vec<Rule>,
-}
-
-/// The controls with a built-in binding.
-pub const BUILTIN: [&str; 4] = [
-    "tormach-pathpilot",
-    "linuxcnc",
-    "haas-ngc-mill",
-    "fanuc-0if-mc",
-];
-
-impl Binding {
-    /// Every fact that the binding cites outside its rules.
-    pub fn behaviour_facts(&self) -> impl Iterator<Item = &FactRef> {
-        self.tool_change_stops_spindle
-            .iter()
-            .chain(&self.dwell_takes_x)
-            .chain(&self.cycle_follows_plane)
-            .chain(&self.length_offset_takes_axes)
-            .chain(&self.semicolon_ends_block)
-            .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
-    }
-
-    /// Reads a binding from JSON text.
-    pub fn from_json(text: &str) -> Result<Self, Error> {
-        serde_json::from_str(text).map_err(|e| Error::Binding(e.to_string()))
-    }
-
-    /// The built-in binding of a control (see [`BUILTIN`]).
-    pub fn builtin(control: &str) -> Result<Self, Error> {
-        let text = match control {
-            "tormach-pathpilot" => include_str!("../bindings/tormach-pathpilot.json"),
-            "linuxcnc" => include_str!("../bindings/linuxcnc.json"),
-            "haas-ngc-mill" => include_str!("../bindings/haas-ngc-mill.json"),
-            "fanuc-0if-mc" => include_str!("../bindings/fanuc-0if-mc.json"),
-            other => {
-                return Err(Error::UnknownControl(format!(
-                    "{other} (built in: {})",
-                    BUILTIN.join(", ")
-                )));
-            }
-        };
-        let b = Self::from_json(text)?;
-        if b.control != control {
-            return Err(Error::Binding(format!(
-                "built-in binding for {control} names control {}",
-                b.control
-            )));
-        }
-        Ok(b)
-    }
 }

@@ -59,7 +59,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 168	bend	curved fold in sheet metal	ru	Гиб	SolidCraft assets/locales/ru.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
 172	assembly	design made of several placed parts	ru	Сборка	SolidCraft assets/locales/ru.json@cd69142937 Assembly	app UI string	CAD sense; not shop-reviewed
 192	tolerance	allowed deviation of the computed path or of a dimension	ru	Допуск	SolidCraft assets/locales/ru.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
-193	sweep	move a profile along a path to make a solid	ru	Сдвиг	SolidCraft assets/locales/ru.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	ru	Сдвиг	SolidCraft assets/locales/ru.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: shift/shear; Russian CAD calls the sweep кинематическая операция; suggested: Кинематическая операция
 194	extrude	sweep a sketch profile straight to make a solid	ru	Выдавливание	SolidCraft assets/locales/ru.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
 196	teeth	cutting edges of a tool, or the teeth of a gear	ru	Зубья	SolidCraft assets/locales/ru.json@cd69142937 shaft_spline.show_teeth	app UI string	CAD sense; not shop-reviewed
 197	hub	central boss of a wheel or gear mounted on a shaft	ru	Ступица	SolidCraft assets/locales/ru.json@cd69142937 shaft_spline.hub	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Ступицу
@@ -108,7 +108,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	ru	Направление	SolidCraft assets/locales/ru.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	ru	Дуга	SolidCraft assets/locales/ru.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	ru	Выносной вид	SolidCraft assets/locales/ru.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	ru	Допуски формы (GD&T)	SolidCraft assets/locales/ru.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	ru	Допуски формы (GD&T)	SolidCraft assets/locales/ru.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names tolerances generally, not the frame; suggested: Рамка геометрического допуска
 359	first angle	projection method used mainly in Europe	ru	Первый угол	SolidCraft assets/locales/ru.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	ru	Наружный диаметр	SolidCraft assets/locales/ru.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	ru	Толщина	SolidCraft assets/locales/ru.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
@@ -117,5 +117,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 385	inch	inch units (G20)	ru	Дюймовая	SolidCraft assets/locales/ru.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	ru	По часовой стрелке	SolidCraft assets/locales/ru.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
 388	simulation	replay of the machining to check for errors	ru	Симуляция	SolidCraft assets/locales/ru.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	ru	Зубчатая передача	SolidCraft assets/locales/ru.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	ru	Зубчатая передача	SolidCraft assets/locales/ru.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a transmission, not one wheel; suggested: Зубчатое колесо
 393	metric	millimetre units (G21)	ru	Метрическая	SolidCraft assets/locales/ru.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Метрические

@@ -6,12 +6,12 @@
 //! the joint is a thick section, the finding asks for a thin connecting rib instead.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, faces_near, sure, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{is_concave, is_sharp, pair};
 use crate::walls::thick_limit;
-use findings::{Confidence, Suggestion};
 use machinability::brep::Brep;
 use machinability::cyl;
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
@@ -171,35 +171,69 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
     out
 }
 
-pub fn check(rules: &Rules, bosses: &[Boss], nominal: f64) -> Result<Vec<Hit>, String> {
+fn supporting_faces(brep: &Brep, b: &Boss) -> Vec<usize> {
+    brep.edges
+        .iter()
+        .filter_map(|e| {
+            let (a, c) = pair(brep, e)?;
+            let other = if b.faces.contains(&a.id) {
+                c
+            } else if b.faces.contains(&c.id) {
+                a
+            } else {
+                return None;
+            };
+            (other.kind == "plane"
+                && dot(other.normal, b.axis).abs() > 0.99
+                && is_concave(a, c, e.mid))
+            .then_some(other.id)
+        })
+        .collect()
+}
+
+pub fn check(
+    rules: &Rules,
+    bosses: &[Boss],
+    nominal: f64,
+    brep: &Brep,
+    limits: &crate::rib_limits::Limits,
+) -> Result<Vec<Hit>, String> {
     let ratio = rules.limit("MOLD-BOSS", "wall_ratio")?;
+    if nominal <= 1.0 + 1e-6 {
+        return Ok(Vec::new());
+    }
     let mut out = Vec::new();
     for b in bosses {
+        let bases = supporting_faces(brep, b);
+        let (ratio, source) = limits.ratio(&bases, ratio, rules);
         let wall = b.wall();
         if wall <= ratio * nominal + 1e-6 {
             continue;
         }
         let mut faces = b.faces.clone();
         faces.extend(&b.hole_faces);
-        let kind = match b.hole {
-            Some(h) => format!("D{:.2} boss with a D{:.2} hole", 2.0 * b.radius, 2.0 * h),
-            None => format!("solid D{:.2} boss", 2.0 * b.radius),
-        };
         out.push(hit(
             rules,
             HitSpec {
                 rule: "MOLD-BOSS",
                 severity: None,
-                what: format!("{kind}, {:.1} mm high, has a {wall:.2} mm wall", b.height),
-                detail: format!("faces {} near {}", face_list(&faces), p3(b.at)),
+                what: tr!(
+                    "boss.wall.what",
+                    boss = name(b),
+                    height = f1(b.height),
+                    t = f2(wall)
+                ),
+                detail: faces_near(&faces, b.at),
                 measure: Some((
-                    format!("boss wall {wall:.2} mm"),
-                    format!(
-                        "at most {:.2} mm ({ratio} x the nominal wall {nominal:.2} mm)",
-                        ratio * nominal
+                    tr!("boss.wall.measure", t = f2(wall)),
+                    tr!(
+                        "boss.wall.limit",
+                        max = f2(ratio * nominal),
+                        ratio = ratio,
+                        nominal = f2(nominal)
                     ),
                 )),
-                extra: String::new(),
+                extra: source,
                 first_fix: None,
                 faces,
                 at: b.at,
@@ -207,6 +241,14 @@ pub fn check(rules: &Rules, bosses: &[Boss], nominal: f64) -> Result<Vec<Hit>, S
         ));
     }
     Ok(out)
+}
+
+/// What the findings call the boss.
+fn name(b: &Boss) -> String {
+    match b.hole {
+        Some(h) => tr!("boss.cored", d = f2(2.0 * b.radius), hole = f2(2.0 * h)),
+        None => tr!("boss.solid", d = f2(2.0 * b.radius)),
+    }
 }
 
 /// The distance of `p` from the axis of `b`.
@@ -225,12 +267,15 @@ pub fn joints(
     field: &Field,
     bosses: &[Boss],
     nominal: f64,
+    limits: &crate::rib_limits::Limits,
+    brep: &Brep,
 ) -> Result<Vec<Hit>, String> {
     let limit = thick_limit(rules, field, nominal)?;
     let ratio = rules.limit("MOLD-THICK", "wall_ratio")?;
     let rib = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let mut out = Vec::new();
     for b in bosses.iter().filter(|b| !b.joined.is_empty()) {
+        let (rib, _) = limits.ratio(&supporting_faces(brep, b), rib, rules);
         let mut faces = b.faces.clone();
         faces.extend(&b.hole_faces);
         faces.extend(&b.joined);
@@ -245,39 +290,32 @@ pub fn joints(
         if most <= limit {
             continue;
         }
-        let kind = match b.hole {
-            Some(h) => format!("D{:.2} boss with a D{:.2} hole", 2.0 * b.radius, 2.0 * h),
-            None => format!("solid D{:.2} boss", 2.0 * b.radius),
-        };
         out.push(hit(
             rules,
             HitSpec {
                 rule: "MOLD-BOSS",
                 severity: None,
-                what: format!(
-                    "{kind} merges into faces {} as a section {most:.2} mm across",
-                    face_list(&b.joined)
+                what: tr!(
+                    "boss.joint.what",
+                    boss = name(b),
+                    faces = face_list(&b.joined),
+                    section = f2(most)
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(b.at)),
+                detail: faces_near(&faces, b.at),
                 measure: Some((
-                    format!("joint section {most:.2} mm"),
-                    format!(
-                        "at most {:.2} mm (nominal wall {nominal:.2} mm / {ratio})",
-                        nominal / ratio
+                    tr!("boss.joint.measure", section = f2(most)),
+                    tr!(
+                        "boss.joint.limit",
+                        max = f2(nominal / ratio),
+                        nominal = f2(nominal),
+                        ratio = ratio
                     ),
                 )),
-                extra: format!(
-                    "The boss is joined to the wall or rib as one thick lump. The joint is our own measure: the thickest section within {reach:.2} mm of the boss axis. The nominal wall of the part is {nominal:.2} mm."
-                ),
-                first_fix: Some(Suggestion {
-                    fix: format!(
-                        "Stand the boss free of the wall and join the two with a rib about {:.2} mm thick ({rib} x the wall, the MOLD-RIB thickness limit).",
-                        rib * nominal
-                    ),
-                    trade_off: "A thin rib and a strip of mold steel between boss and wall."
-                        .into(),
-                    confidence: Confidence::Sure,
-                }),
+                extra: tr!("boss.joint.why", reach = f2(reach), nominal = f2(nominal)),
+                first_fix: Some(sure(
+                    tr!("boss.joint.fix", t = f2(rib * nominal), ratio = rib),
+                    tr!("boss.joint.cost"),
+                )),
                 faces,
                 at: b.at,
             },

@@ -1,0 +1,239 @@
+{
+ "commit": "1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98",
+ "languages": {
+  "zh-CN": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 873,
+    "ok": 723,
+    "other_sense": 148,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "187069b579a311ee",
+      "term": "blind"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     }
+    ]
+   }
+  },
+  "de": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 801,
+    "ok": 648,
+    "other_sense": 147,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "456c9322df9052c4",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "8ba0b3ab03ab7293",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "342e0e9c1cc37236",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c3a7830bf48d2110",
+      "term": "entry"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "849f6610982eeb54",
+      "term": "boundary"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "boundary"
+     }
+    ]
+   }
+  },
+  "fr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 739,
+    "ok": 627,
+    "other_sense": 105,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "air"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "air"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "e0f66aec6e1f04d4",
+      "term": "exit"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "4b9a4878130d0c4a",
+      "term": "exit"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c7fade81899dc8ed",
+      "term": "air"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "ad0fb9ef517178c7",
+      "term": "WCS"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "bb36ee7ddf7b804a",
+      "term": "WCS"
+     }
+    ]
+   }
+  },
+  "ro": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 745,
+    "ok": 623,
+    "other_sense": 101,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "187069b579a311ee",
+      "term": "blind"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "dimension"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "face"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "ba4a2a7be288ed41",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9708b171f12178e0",
+      "term": "control"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fbd5ef4180f00a78",
+      "term": "dimension"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ee913ef8fe3e08c9",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "9bb4417fd14435ca",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "7d7cf728d7193e8f",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "6ceb46b9a8ba48f5",
+      "term": "dimension"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8b46a37539fe3287",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "cc2777d4ce3d7af0",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ccac00cea347bf09",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "50df7041f5ad5d84",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "806a8a44ef7f98a2",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "288fc90393d9db5d",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ec72a5e77982d090",
+      "term": "tab"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     }
+    ]
+   }
+  },
+  "ja": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 744,
+    "ok": 636,
+    "other_sense": 108,
+    "violations": []
+   }
+  }
+ }
+}

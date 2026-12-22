@@ -76,6 +76,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `src/text/en.rs` ([Texts and languages](#texts-and-languages)) |
 | Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
@@ -85,6 +86,34 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
 | Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
 
+## Texts and languages
+
+Each text that the plugin itself shows (buttons, dialog, status, summary, errors, the name and text of
+each command) is in the catalog `src/text/en.rs`, under a stable id (CamCraftLabs#711). The code asks
+for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders. `tests/text.rs` fails
+when a text is written in the code, an id has no text, or a text has no use.
+
+- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it
+  does not have, or an unknown language, gives the English text. We ship our own
+  translations, made with the terms of `data/glossary/`; a catalog that no native reader has
+  reviewed says so.
+- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
+  `src/text.rs` is the one place to read it.
+- **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
+  checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
+  snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, the
+  findings of rotational molding, the silicone molds and the epoxy tool of Make mold, the pieces and
+  notes of its injection mold with one cavity, why it puts its gate where it does, the MCP tool with
+  its inputs and errors, the score, the shop report, the page with its pictures, the errors of a
+  setting, and the command line, are in its own catalog, `crates/mold/src/catalog/en.rs` (and `en/`,
+  by the first letter of the id); the code asks with
+  `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files whose texts
+  are still in the code, and refuses a text in the code of any other file.
+- **Still English in the code:** the other findings (casting, rubber, the fit of a mold to its
+  machine), the rest of the molds that Make mold plans (several cavities, three plates, gravity
+  casting), the steps of its SolidCraft script, the rule titles and reasons in `data/mold/rules/`, the
+  material and machine names, and the reader's errors.
+
 ## Tests
 
 - `cargo test -p moldability-plugin`: every case of `data/mold/expected.json` on the part as SolidCraft
@@ -93,7 +122,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   selection; the dialog; the panel rows and the failed check; Make mold plans the same mold as
   `mold make` on the make tests' sample parts and refuses one that does not fit; the manifest (id, repository, entries,
   commands, a package case per entry).
-- `.github/workflows/moldability-plugin.yml`: the above; the same parts test again on fresh exports
+- The `moldability_plugin` job of `.github/workflows/ci.yml` (CamCraftLabs#860 folded it from `moldability-plugin.yml`): the above; the same parts test again on fresh exports
   of every `tools/mold-parts/*.json` from the pinned SolidCraft (`MOLD_PARTS_STEP_DIR`, kept in the
   `moldability-plugin` artifact under `out/step`), so an older committed export cannot hide a wrong
   count; clippy on the wasm32 glue, the release
@@ -166,21 +195,26 @@ text for the Workshop (`summary`, `category`, `tags`) is `META["moldability"]` i
 `release/solidcraft-machinability/workshop.py`, and its permissions come from `plugin.json`
 (`commands:file`, `files:read`, `files:write`; no clock).
 
-**Cover and gallery.** `release/solidcraft-moldability/repo/docs/cover.png` is the panel on the
-sample part below (the count and the first rows in view), 1200 x 900, cropped to the window below
-SolidCraft's top bar (no logo, no account name, no path); `workshop.COVER` is in
-`EXTRAS["moldability"]`. The gallery after it is `workshop.GALLERY["moldability"]`: the README's
-pictures 07, 06, 08 and 09, which are 1200 x 900 too. The release lists the cover first, then the
-gallery, each as an `image`; the tests refuse a listed picture of another size, a cover without its
-`EXTRAS` entry and a damaged PNG (`test_workshop.py`, `test_publish_plugins.py`).
+**Cover, gallery and page.** `release/solidcraft-moldability/repo/docs/cover.png` is the panel on
+the sample part below (the count and the first rows in view), 1200 x 900, cropped to the window
+below SolidCraft's top bar (no logo, no account name, no path); it is also the README's first
+picture (it was `05-checked-count-and-findings.png`, a byte-for-byte copy, until the Workshop page
+of the listing study). The gallery after it is `workshop.GALLERY["moldability"]`: the README's
+pictures 07, 06, 08 and 09, which are 1200 x 900 too. The Workshop's About tab is
+`repo/docs/workshop.md` (`workshop.DESCRIPTION`): the cover, then one section and one picture per
+feature, in the gallery's order. The release lists the cover first, then the gallery, each as an
+`image`; the tests refuse a listed picture that is not 4:3 and at least 1200 x 900, a picture of the
+page that is not listed or out of order, a relative link on the page, a cover without its `EXTRAS`
+entry and a damaged PNG (`test_workshop.py`, `test_publish_plugins.py`).
 SolidCraft is opened only from a desk session or with the owner's leave for the job (see below).
 
 ## README screenshots
 
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
-They were taken on 2026-12-16 in SolidCraft 0.65.0 (macOS) with the plugin installed from its
-`v0.1.0` release through **Install from URL…**, a work folder with a neutral name, and the dialog's
-defaults (injection, PP, pull +Z). The window was 1392 x 1200 points with the Browser folded and
+Picture 02 was taken on 2026-12-16 in SolidCraft 0.65.0. The other six were taken again on
+2026-12-19 in SolidCraft 0.68.0 (macOS) with the plugin's `v0.3.0` release (CamCraftLabs#708), an
+empty work folder, and the dialog's defaults (injection, PP, pull +Z). The window was 1600 x 1366
+points with the Browser folded, the origin hidden, the plugin's panel floating at 600 x 1184 points and
 the machinability panel off, so the panel header names Moldability; the five model pictures are the
 window below the top bar and ribbon, scaled to 1200 x 900, and the two install pictures are cropped
 to their dialog. Open the SolidCraft window only from a desk session with a screen, or from a job
@@ -188,24 +222,23 @@ the owner allowed to, never from another background job (it crashed SolidCraft t
 them in a build that offers **Install from URL…**: every build this plugin supports does, except the
 Mac App Store build (CamCraftLabs#307), and the picture `02` is that dialog.
 
-The sample part of 05, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
+The sample part of the cover, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
 (-40, -25, 0), a `cut` box 76 x 46 x 21 at (-38, -23, 2) (2 mm walls, open top), a `join` cylinder
 D12 x 15 at (22, 0, 1) with a `cut` D3 x 20 at (22, 0, -1) (a boss), a `join` box 36 x 2 x 15 at
-(-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 8
+(-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 10
 findings. 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`.
 
 | File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
 |---|---|---|
 | `02-install-from-github.png` | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-moldability` |
 | `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
-| `05-checked-count-and-findings.png` | The sample part, **Moldability** | The panel with the count (8 findings) and the first rows |
+| `../cover.png` (the README's first picture, the Workshop cover) | The sample part, **Moldability** | The panel with the count (10 findings) and the first rows |
 | `06-draft-marked-on-model.png` | The sample part, click the inside draft finding | Its faces selected |
 | `07-undercut-marked-on-model.png` | The sample part, click the undercut finding | Its faces selected (the sides of the window in the wall) |
 | `08-thin-wall-marked-on-model.png` | `wall.json`, click the wall finding | The finding's faces selected |
 | `09-clean-part-no-problems.png` | `clean.json` | "No problems found for this process, material and pull." |
 
-The panel gives a count of findings and no score, so there is no score picture to take; the list
-has no "fix applied" picture yet. Save PNGs at most 1600 pixels wide (the machinability
+The list has no "fix applied" picture yet. Save PNGs at most 1600 pixels wide (the machinability
 set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
 their dialog.
 
@@ -217,7 +250,7 @@ that the README does not show, and one without alt text.
 In the README, before `## Install`:
 
 ```markdown
-![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
 | | |
 |---|---|

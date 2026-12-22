@@ -1,4 +1,4 @@
-"""Tests of the two token steps of ci.yml's `pages` job (CamCraftLabs#338, review of PR #406): they
+"""Tests of the two token steps of the `pages` job (in labs-site.yml since CamCraftLabs#860; it was in ci.yml) (CamCraftLabs#338, review of PR #406): they
 run outside the checkout, and a bad wrangler project list stops with its own message.
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CI = HERE.parent.parent / ".github" / "workflows" / "ci.yml"
+CI = HERE.parent.parent / ".github" / "workflows" / "labs-site.yml"
 
 
 def pages_steps() -> list[str]:
@@ -23,7 +23,7 @@ def pages_steps() -> list[str]:
     text = CI.read_text(encoding="utf-8")
     m = re.search(r"(?ms)^  pages:\n(.*?)(?=^  [a-z][\w-]*:\n|\Z)", text)
     if not m:
-        raise AssertionError("ci.yml has no pages job")
+        raise AssertionError("labs-site.yml has no pages job")
     job = "\n".join(line for line in m.group(1).splitlines() if not line.lstrip().startswith("#"))
     return re.split(r"(?m)^      - ", job)[1:]
 

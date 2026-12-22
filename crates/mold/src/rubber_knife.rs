@@ -7,7 +7,8 @@
 //! Provenance: our own geometry on the B-rep of machinability's reader; the limits and their
 //! source (Minnesota Rubber and Plastics, 2011, p. 2-5) are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f0, f2, faces_near, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rubber_flat::strip_under;
 use crate::rubber_tip::tips;
 use crate::rules::Rules;
@@ -219,24 +220,24 @@ pub fn check(rules: &Rules, knives: &[Knife]) -> Result<Vec<Hit>, String> {
         .iter()
         .map(|k| {
             let what = if k.round {
-                format!(
-                    "faces {} end in a rounded tip {:.2} mm across, on a {:.0} degree wedge",
-                    face_list(&k.faces),
-                    k.flat,
-                    k.wedge
+                tr!(
+                    "rubber.knife.round.what",
+                    faces = face_list(&k.faces),
+                    width = f2(k.flat),
+                    deg = f0(k.wedge)
                 )
             } else if k.flat > 0.0 {
-                format!(
-                    "faces {} end in a flat {:.2} mm wide, on a {:.0} degree wedge",
-                    face_list(&k.faces),
-                    k.flat,
-                    k.wedge
+                tr!(
+                    "rubber.knife.flat.what",
+                    faces = face_list(&k.faces),
+                    width = f2(k.flat),
+                    deg = f0(k.wedge)
                 )
             } else {
-                format!(
-                    "faces {} meet in a {:.0} degree wedge that runs out to 0 mm",
-                    face_list(&k.faces),
-                    k.wedge
+                tr!(
+                    "rubber.knife.sharp.what",
+                    faces = face_list(&k.faces),
+                    deg = f0(k.wedge)
                 )
             };
             hit(
@@ -245,14 +246,14 @@ pub fn check(rules: &Rules, knives: &[Knife]) -> Result<Vec<Hit>, String> {
                     rule: "RUBBER-KNIFE-EDGE",
                     severity: None,
                     what,
-                    detail: format!("faces {} near {}", face_list(&k.faces), p3(k.at)),
+                    detail: faces_near(&k.faces, k.at),
                     measure: Some((
                         if k.round {
-                            format!("rounded tip {:.2} mm across", k.flat)
+                            tr!("rubber.knife.round.measure", width = f2(k.flat))
                         } else {
-                            format!("flat {:.2} mm", k.flat)
+                            tr!("rubber.knife.flat.measure", width = f2(k.flat))
                         },
-                        format!("flat at least {least} mm"),
+                        tr!("rubber.knife.limit", min = least),
                     )),
                     extra: String::new(),
                     first_fix: None,
@@ -263,3 +264,7 @@ pub fn check(rules: &Rules, knives: &[Knife]) -> Result<Vec<Hit>, String> {
         })
         .collect())
 }
+
+#[cfg(test)]
+#[path = "rubber_knife_tests.rs"]
+mod tests;

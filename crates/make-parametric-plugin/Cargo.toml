@@ -1,0 +1,27 @@
+[package]
+name = "make-parametric-plugin"
+description = "Make Parametric: a SolidCraft plugin that finds the plain numbers in a design's features and sketch dimensions, groups the repeated ones and turns them into named parameters (CamCraftLabs#742)"
+version = "0.1.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# `cdylib` is the core module that package.sh wraps as a WebAssembly component; `rlib` lets the
+# tests call the same code natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No new outside dependency. serde_json is the workspace's; machinability is our own crate, used
+# only for its cited clearance-drill and tap-drill tables (cbore_table, tapdrills) that name a
+# hole `m6_clearance` or `m5_tap`; plugin-panel is our own crate for the panel's cell type and
+# its WIT glue; wit-bindgen is the version the machinability plugin already uses
+# (docs/decisions/220-machinability-plugin.md).
+[dependencies]
+machinability = { path = "../machinability" }
+plugin-panel = { path = "../plugin-panel" }
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen = "0.64"
