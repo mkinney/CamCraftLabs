@@ -26,7 +26,8 @@ the book pass and the product catalogue.
    `plan` and `apply` too; `model` of such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`.
 
 The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr, ro and ja). All their segments are in the
-memory, so nothing is translated for that commit alone; `memory/nl/probe.jsonl` is for a later run.
+memory, so nothing is translated for that commit alone; the translated `probe.md` is left out: it waits
+for native sign-off, as CamCraftLabs#921 says.
 
 ## Result
 
