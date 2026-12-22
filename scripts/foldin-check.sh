@@ -31,9 +31,11 @@ git clone --quiet --depth 1 --branch "$ref" "$url" "$dest"
 echo "foldin-check: CamCraft $(git -C "$dest" rev-parse HEAD) ($ref)"
 
 # A crate that CamCraft already has would give cargo two packages of one name.
+theirs=$(cd "$dest" && cargo metadata --no-deps --format-version 1 |
+  python3 -c 'import json, sys; print("\n".join(p["name"] for p in json.load(sys.stdin)["packages"]))')
 for c in "${crates[@]}"; do
-  if have=$(grep -lE "^name = \"$c\"" "$dest"/crates/*/Cargo.toml); then
-    echo "foldin-check: CamCraft already has $c (${have#"$dest"/}); take it off the crates list in $0" >&2
+  if grep -qxF "$c" <<<"$theirs"; then
+    echo "foldin-check: CamCraft already has a package $c; take it off the crates list in $0" >&2
     exit 2
   fi
 done
