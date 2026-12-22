@@ -19,6 +19,7 @@ import json
 import os
 import subprocess
 import sys
+from collections import Counter
 
 REPLAY_PREFIX = "replay__"
 
@@ -143,7 +144,8 @@ def replayed_bodies(sc, cmds, work):
 
 def imported_bodies(sc, cmds, names, step, work):
     """Replays, renames and imports like the compare run, then measures the design: every body
-    name the STEP import leaves in it, in order."""
+    name the STEP import adds to it, in order. The design also holds the renamed replayed bodies;
+    each of those is left out once."""
     steps = [dict(c) for c in cmds]
     for name in names:
         steps.append({"command": "body.rename",
@@ -159,20 +161,33 @@ def imported_bodies(sc, cmds, names, step, work):
     run_quiet(sc + ["eval", design, "--json-out", measured, "--quiet"], "measure-imported")
     with open(measured, encoding="utf-8") as f:
         data = json.load(f)
-    return [b["name"] for b in data.get("bodies", [])]
+    return imported_only([b["name"] for b in data.get("bodies", [])], names)
+
+
+def imported_only(found, names):
+    """`found` without the replayed bodies, which stand in the design under their replay name."""
+    left = Counter(REPLAY_PREFIX + name for name in names)
+    imported = []
+    for name in found:
+        if left[name] > 0:
+            left[name] -= 1
+        else:
+            imported.append(name)
+    missing = sorted(left.elements())
+    if missing:
+        raise CheckError(f"import: the replayed bodies {missing} are no longer in the design")
+    return imported
 
 
 def coverage_fails(imported, names):
     """Failures when the STEP's imported bodies are not exactly the replayed bodies, name by
     name: a body in the STEP that the script does not rebuild, or a body the script rebuilds that
     the STEP does not carry, both fail."""
-    fails = []
-    for name in imported:
-        if name not in names:
-            fails.append(f"{name}: in the STEP but the script does not rebuild it")
-    for name in names:
-        if name not in imported:
-            fails.append(f"{name}: the script rebuilds it but the STEP does not carry it")
+    have, want = Counter(imported), Counter(names)
+    fails = [f"{name}: in the STEP but the script does not rebuild it"
+             for name in (have - want).elements()]
+    fails += [f"{name}: the script rebuilds it but the STEP does not carry it"
+              for name in (want - have).elements()]
     return fails
 
 

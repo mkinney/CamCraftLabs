@@ -131,7 +131,9 @@ class CheckPair(unittest.TestCase):
                 if what == "measure":
                     path, payload = "measured.json", {"bodies": [{"name": n} for n in replayed]}
                 elif what == "measure-imported":
-                    path, payload = "imported-measured.json", {"bodies": [{"name": n} for n in imported]}
+                    # as the real program: the renamed replayed bodies stay in the design
+                    found = [rc.REPLAY_PREFIX + n for n in replayed] + imported
+                    path, payload = "imported-measured.json", {"bodies": [{"name": n} for n in found]}
                 else:
                     path, payload = "compare-out.json", results
                 with open(os.path.join(work, path), "w", encoding="utf-8") as f:
@@ -146,6 +148,15 @@ class CheckPair(unittest.TestCase):
     def test_a_step_carrying_a_body_the_script_does_not_rebuild_fails(self):
         _, fails = self._check_pair(["Part"], ["Part", "Omitted"], [result_for("Part")])
         self.assertTrue(any("Omitted" in f for f in fails), fails)
+
+    def test_a_step_carrying_the_same_body_twice_fails(self):
+        _, fails = self._check_pair(["Part"], ["Part", "Part"], [result_for("Part")])
+        self.assertEqual(len(fails), 1, fails)
+
+    def test_a_replayed_body_lost_by_the_import_is_an_error(self):
+        with self.assertRaises(rc.CheckError) as e:
+            rc.imported_only(["replay__Part", "Part"], ["Part", "Part (2)"])
+        self.assertIn("replay__Part (2)", str(e.exception))
 
     def test_a_body_the_step_does_not_carry_fails(self):
         _, fails = self._check_pair(["Part", "Part (2)"], ["Part"],
