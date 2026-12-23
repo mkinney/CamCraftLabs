@@ -5,7 +5,8 @@
 //! against the way out where the true surface is drafted (the letter walls of the keychain of
 //! #971). A distance does not tell that noise from a small real hook, so the lean itself is
 //! judged: on a curved face the triangle and the surface through its corners must both lean
-//! against the way out, each corner's normal being the mean of the face's triangles around it.
+//! against the way out, each corner's normal being the mean of the face's triangles around it; a
+//! triangle that leans far more than such noise counts by itself.
 //! The same test judges the triangles of the sample's own face that its ray meets.
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
@@ -17,6 +18,12 @@ use std::collections::BTreeMap;
 /// How far against the way out a normal must lean to be held at once (about 1 degree; closer to
 /// the way out, a ray decides).
 const FACING: f64 = 0.02;
+/// A triangle of a curved face that leans more than this against the way out is a hook whatever
+/// the triangles beside it do: on a hook one mesh row high the mean of the corner normals cancels
+/// the lean (CamCraftLabs#1071). The sine of the angle, about 11.5 degrees; our own choice, over
+/// the mesh noise of the stored parts (letter walls of the keychain lean by more than 0.1, none
+/// by more than 0.15).
+const STEEP: f64 = 0.2;
 /// The most hits a ray steps past before it gives up: held.
 const STEPS: usize = 16;
 
@@ -76,16 +83,18 @@ impl<'a> Release<'a> {
     /// True when the true surface at a triangle (normal `n`) of face `f` leans against `out`.
     /// A plane's own normal is exact. On a curved face the face's normal is that of one point
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
-    /// surface through the triangle's corners decides. A lean of `least` or less does not count.
+    /// surface through the triangle's corners decides, unless the triangle leans by more than
+    /// [`STEEP`]. A lean of `least` or less does not count.
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
         leans(n)
             && (leans(f.normal)
                 || f.kind != "plane"
-                    && self
-                        .smooth
-                        .get(&(id, bits(n)))
-                        .is_none_or(|m| leans(unit(*m))))
+                    && (dot(n, out) < -STEEP
+                        || self
+                            .smooth
+                            .get(&(id, bits(n)))
+                            .is_none_or(|m| leans(unit(*m)))))
     }
 
     /// True when the ray from `o` along `out` meets the part. A triangle of the sample's own

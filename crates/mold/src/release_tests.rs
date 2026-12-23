@@ -103,4 +103,7 @@ fn a_chord_leans_only_when_the_surface_through_its_corners_does() {
     // A surface that really leans against the pull: the next chord does too.
     assert!(held(-0.03, -0.03));
     assert!(held(-0.5, -0.3));
+    // A hook one mesh row high: the triangles beside it cancel its lean, and it still counts.
+    assert!(held(-0.24, 0.24));
+    assert!(!held(-0.15, 0.15));
 }

@@ -37,9 +37,9 @@ The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parti
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
 
-With no `--parting`, the plane stands at the part's lowest point; when the only thing under the
-first vertical wall is an edge rounding or chamfer that holds the part there, the plane is raised
-to the top of that rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
+With no `--parting`, the plane stands at the part's lowest point; when an edge rounding or chamfer
+holds the part there and a plane at its top frees it, the plane is raised to the top of that
+rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). A side hole above the rounding and a straight through hole do not stop the raise; a hole or a wall that the raised plane would hold does (CamCraftLabs#1071, [decisions/1071-default-parting-holes.md](decisions/1071-default-parting-holes.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
 
 Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
 
@@ -136,6 +136,8 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
 - `MOLD-WALL-VAR` takes no main wall from a region under 5 % of the wall area, so a part made only of many small panels of different thickness gets no finding. Nor does a deep wall that tapers far by its required draft alone. The web page has no field for flow leaders.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
+- A hook on a curved face that is one mesh row high is found when the row leans more than 11.5 degrees against the way out and a sample lands on it; a smaller lean there reads as mesh noise, and a row lower than the spacing can fall between the samples (CamCraftLabs#1071).
+- A face within its file's own tolerance of the parting plane counts as on the plane, up to 0.0001 mm; anything higher is judged as a hook.
 
 The SolidCraft features that would lift some of these limits (a stepped or curved parting surface, parting-line and split draft, draft and projected area as numbers, shrinkage as a parameter) and where each is filed: [mold-solidcraft-features.md](mold-solidcraft-features.md) (CamCraftLabs#238).
 
