@@ -4,7 +4,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::axis::Axis;
-use crate::copies::{Place, copies, counts, fit, step_changes};
+use crate::copies::{Place, copies, counts, fit, row_places};
 use crate::refine::{Grid, Step};
 use crate::repeat::same_kinds;
 use crate::repeat::{closes, copy, related, same_change, steps_of_one, stood, turned_from, widen};
@@ -197,25 +197,8 @@ pub(crate) fn repeats(
                 .into_iter()
                 .flat_map(|f| (0..n).map(move |k| (f, k)));
             let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
-            // The row's step is the steepest change, the worst value its text shows; the places it
-            // claims are those where that step is measured over the tolerance, and the range is the
-            // change measured at them (CamCraftLabs#1061).
-            let (count, range) = match gsteps
-                .iter()
-                .copied()
-                .max_by(|&a, &b| steps[a].2.total_cmp(&steps[b].2))
-            {
-                Some(w) => {
-                    let mut ch = step_changes(part, &steps[w], n);
-                    ch.sort_by(f64::total_cmp);
-                    let range = match (ch.first(), ch.last()) {
-                        (Some(&lo), Some(&hi)) => (lo, hi),
-                        _ => (0.0, 0.0),
-                    };
-                    (ch.len(), range)
-                }
-                None => (0, (0.0, 0.0)),
-            };
+            // The places the row claims, and the change measured at them (CamCraftLabs#1061).
+            let (count, range) = row_places(part, steps, &gsteps, n);
             out.push(Repeat {
                 count,
                 turns: n,

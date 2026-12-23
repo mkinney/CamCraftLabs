@@ -4,7 +4,7 @@
 
 use crate::axis::Axis;
 use crate::refine::{Step, tolerance};
-use crate::repeat::{Copies, copy, same_faces};
+use crate::repeat::{Copies, copy, same_change, same_faces};
 use crate::sample::{Field, dist};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, scale};
@@ -203,11 +203,7 @@ pub(crate) fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, 
 /// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim. The
 /// first place is where the step was found, so it keeps the change it was found with: the ray of
 /// `wall_at` starts outside the part and can meet a near body there that the first measure passed.
-pub(crate) fn step_changes(
-    part: (&Mesh, &Axis, &Field, &Copies),
-    step: &Step,
-    n: usize,
-) -> Vec<f64> {
+fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Vec<f64> {
     let change = |k: usize| match place(part, step, k, n) {
         Place::Step(c) => Some(c),
         _ => None,
@@ -215,6 +211,36 @@ pub(crate) fn step_changes(
     std::iter::once(step.2)
         .chain((1..n).filter_map(change))
         .collect()
+}
+
+/// The number of places a row of the steps `row` claims, and the least and the greatest change at
+/// them (CamCraftLabs#1061). A row holds many samples of one step, and some of them miss it on a
+/// copy: a ramp that starts 0.1 mm further out puts one end on another face there. So the row
+/// claims the places of the step that is measured at the most of them, among the steps that are
+/// like the largest change; of equal ones, the largest change. The order of the steps does not
+/// count. The largest change is in the range too: the row shows it.
+pub(crate) fn row_places(
+    part: (&Mesh, &Axis, &Field, &Copies),
+    steps: &[Step],
+    row: &[usize],
+    n: usize,
+) -> (usize, (f64, f64)) {
+    let mut like: Vec<&Step> = row.iter().filter_map(|&s| steps.get(s)).collect();
+    like.sort_by(|a, b| b.2.total_cmp(&a.2));
+    let largest = like.first().map_or(0.0, |s| s.2);
+    let mut most: Vec<f64> = Vec::new();
+    for step in like.into_iter().filter(|s| same_change(s.2, largest)) {
+        let changes = step_changes(part, step, n);
+        if changes.len() > most.len() {
+            most = changes;
+        }
+        if most.len() == n {
+            break;
+        }
+    }
+    let least = most.iter().copied().fold(largest, f64::min);
+    let greatest = most.iter().copied().fold(largest, f64::max);
+    (most.len(), (least, greatest))
 }
 
 #[cfg(test)]

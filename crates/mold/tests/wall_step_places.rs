@@ -19,11 +19,12 @@ fn uniform(c: &mold::Check) -> Vec<String> {
         .collect()
 }
 
-/// The undercut of CamCraftLabs#1061: the step that goes round the axis stands over the tolerance
-/// at only 8 of the 36 turns, so the row says 8 places and not 36. The change it measures is the
-/// same at all of them, so the text still says "the same step".
+/// The undercut of CamCraftLabs#1061 has its step in every direction from the axis: the cavity
+/// under the pocket covers all points nearer than 8 mm (a wall of 5 mm) and none farther than
+/// 15.1 mm, and the block reaches 20 mm (a wall of 20 mm). A sample pair near the long side of the
+/// cavity misses it at the turns to the short side, so a row that counted one arbitrary pair said 8.
 #[test]
-fn the_undercut_row_counts_the_places_that_have_the_step() {
+fn the_undercut_row_counts_every_turn_that_has_the_step() {
     let path = format!(
         "{}/../../data/machinability/solidcraft/undercut.brep.json",
         env!("CARGO_MANIFEST_DIR")
@@ -33,10 +34,8 @@ fn the_undercut_row_counts_the_places_that_have_the_step() {
     let places: Vec<&String> = rows.iter().filter(|w| w.contains("places")).collect();
     assert_eq!(places.len(), 1, "{rows:#?}");
     let what = places[0];
-    assert!(what.contains("8 places"), "{what}");
-    assert!(!what.contains("36 places"), "{what}");
     assert!(
-        what.contains("The same step is found at 8 places"),
+        what.contains("The same step is found at 36 places, every 10.0 degrees"),
         "{what}"
     );
 }
@@ -66,19 +65,15 @@ fn the_flutes_of_the_cup_give_a_like_step_with_the_range() {
 }
 
 /// A row whose step is at only some turns of its pattern claims no spacing (review of
-/// CamCraftLabs#1061): the 8 places of the undercut are 8 of 36 turns, not evenly spaced.
+/// CamCraftLabs#1061): no step of the row on the relief of the medallion is at all 36 turns.
 #[test]
 fn a_partial_pattern_claims_no_spacing() {
-    let path = format!(
-        "{}/../../data/machinability/solidcraft/undercut.brep.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let c = mold::check_file(&path, &Settings::default()).expect("the undercut checks");
+    let path = common::data("examples/medallion.brep.json");
+    let c = mold::check_file(&path, &Settings::default()).expect("the medallion checks");
     let rows = uniform(&c);
-    let what = rows
-        .iter()
-        .find(|w| w.contains("8 places"))
-        .expect("the row of 8");
-    assert!(what.contains("8 places around the pull axis"), "{what}");
-    assert!(!what.contains("degrees"), "{what}");
+    let some = rows.iter().filter(|w| w.contains("places around the pull"));
+    let some: Vec<&String> = some.collect();
+    assert_eq!(some.len(), 1, "{rows:#?}");
+    assert!(!some[0].contains("36 places"), "{}", some[0]);
+    assert!(!some[0].contains("degrees"), "{}", some[0]);
 }

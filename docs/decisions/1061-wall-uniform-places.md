@@ -19,9 +19,21 @@ measures the step at every turn of its pattern and counts a place only when the 
 `copies::place` turns the step's two samples onto the turn, asks `copies::wall_at` for the wall
 at each, and returns the change measured there when both ends stand on the same walls as at the
 first turn and that change is over `refine::tolerance`, the same test `refine::find` holds a step
-to. A row claims the number of those measured places, `copies::step_changes` of its steepest step,
-the worst value its text shows. The undercut of the issue's example claims 8 places now, the 8 of
-the 36 turns that have the step over the tolerance, and not 36.
+to. A row claims the number of those measured places (`copies::row_places`).
+
+A row holds many samples of one step, and they do not all pass at the same turns: where one of four
+arms has its ramp 0.1 mm further out, some samples beside the ramp meet another face there. So the
+row claims the places of the step that is measured at the most of them, among its steps like the
+largest change (`repeat::same_change`), and of equal ones the largest change. Each claimed place is
+still measured with one step of the row. Before the review of 18cd40b6 the row took the last of its equal steps,
+which depends on the order of the samples: four arms that all have the step gave "2 places" or none.
+
+**The undercut has the step at 36 turns, not 8.** The issue names `undercut` as 36 claimed and 8
+real, and an earlier head said 8. That was the count of one arbitrary step: the steps of 15.00 mm
+in the row pass at 2 to 36 turns. The part shows which is right. Its cavity under the pocket covers
+every point nearer than 8 mm to the axis (a wall of 5 mm) and none farther than 15.1 mm, and the
+block reaches 20 mm (a wall of 20 mm). So each direction has the change of 15 mm. A pair of samples
+at the long side of the cavity, turned to the short side, stands on one wall with both ends.
 
 The first turn is not measured again: the step was found there, by the stricter measure of
 `refine::find`, so the place counts with the change it was found with. The ray of `wall_at` starts
@@ -33,17 +45,17 @@ of one kind (`repeat::same_change`, `repeat::same_kinds`), so their changes can 
 about a third and still be one row, yet the row said "The same step" whatever the spread. `walls::uniform`
 now shows the range the changes measured at the row's places run to when they do not show the same
 change at two decimals: "A like step of 2.09 to 2.15 mm is found at 16 places, every 22.5 degrees
-around the pull axis" for the flutes of the cup, while the undercut, whose 8 places all measure
-15.00 mm, keeps "The same step is found at 8 places". The new text is the catalog key
+around the pull axis" for the flutes of the cup, while the undercut, whose 36 places all measure
+15.00 mm, keeps "The same step is found at 36 places". The range always holds the largest change
+of the row, as the row shows it. The new text is the catalog key
 `uniform.repeat.like`; `uniform.repeat.every` stays for the rows whose changes show the same.
 
 The turns stay apart from the places: `ring::Repeat::turns` is the turns of the pattern and
 `ring::Repeat::count` the measured places. A row names a spacing, "every {gap} degrees" with
 `360 / turns`, only when its step is at every turn of the pattern (`count == turns`). A partial
-pattern names none: the undercut's 8 places are 8 of the 36 turns, not evenly spaced,
-and not 8 places every 10 degrees, and `360 / count` would be an average, not a spacing. Its text is
-`uniform.repeat.some` ("The same step is found at 8 places around the pull axis.") or
-`uniform.repeat.like.some` with the range.
+pattern names none: its places are not evenly spaced, and `360 / count` would be an average, not a
+spacing. Its text is `uniform.repeat.some` ("The same step is found at {n} places around the pull
+axis.") or `uniform.repeat.like.some` with the range.
 
 With the smaller patterns of CamCraftLabs#1062 (`copies::counts` tries every divisor of the
 copies, largest first) the two rules meet: a step whose ends stand on the same walls at every copy
@@ -60,12 +72,14 @@ and `Differs` with the 0.27 and 0.65 mm pads swapped).
 
 **Why.** The issue's audit found 11 of the 54 such rows on the stored parts (pull +Z) claiming
 more places than have the step, all of them on milling parts and mold halves, while the 22 rows on
-the molded parts were right; `machinability/solidcraft/undercut` claimed 36 and has 8, and a disc
+the molded parts were right; for `machinability/solidcraft/undercut` it found
+8 where the row claimed 36 (with one step of the row, see above), and a disc
 with three pads of +0.4 mm and one of +0.25 mm, under the tolerance, gave "4 places". The count was
 the pattern's turns and the step was not over the tolerance at every one of them, and the text said
-"the same step" whatever the spread of the row's changes. The probe over the 172 stored B-reps,
-pull +Z, after the change: no row claims more places than it measures, the cup keeps its 36, 36, 16
-and 16 place rows, and the undercut keeps its row at 8.
+"the same step" whatever the spread of the row's changes. Of the 177 stored
+B-reps, pull +Z and +X, two rows are partial now: the relief of the medallion (11 places)
+and one of the draft-tormach mold halves (3 places). `main` claimed 36 for both. The other rows that
+`main` gives 36 places have one step that is measured at all 36 turns.
 
 **Dropped.** Not letting a larger failed step join a row, the issue's own trial: it gives 9 of the
 54 rows and not the measured count the Done means ask for, and a failed step within reach of a
