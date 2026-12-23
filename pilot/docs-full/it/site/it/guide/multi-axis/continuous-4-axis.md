@@ -76,7 +76,7 @@ Per sgrossare da barra un pezzo non rotondo (un ovale, un pezzo a lobi, una pala
 
 ## Rotary Guided
 
-Scegliere **Rotary Guided** nel gruppo **Multi-axis** dell'applicazione desktop, accanto a Rotary Flow, oppure creare una lavorazione `rotary_guided` tramite MCP. Usare un utensile a testa sferica e selezionare sul modello una o più catene guida, ad esempio uno spigolo di una gola di una barra ritorta. Ogni passata percorre la lunghezza del pezzo in un solo verso, piegata come le guide: le guide orientano le passate e non delimitano l'area. Le passate coprono il pezzo su tutto il giro; una **Axial window** nella scheda Passes le limita lungo l'asse.
+Scegliere **Rotary Guided** nel gruppo **Multi-axis** dell'applicazione desktop, accanto a Rotary Flow, oppure creare una lavorazione `rotary_guided` tramite MCP. Usare un utensile a fresa sferica e selezionare sul modello una o più catene guida, ad esempio uno spigolo di una gola di una barra ritorta. Ogni passata percorre la lunghezza del pezzo in un solo verso, piegata come le guide: le guide orientano le passate e non delimitano l'area. Le passate coprono il pezzo su tutto il giro; una **Axial window** nella scheda Passes le limita lungo l'asse.
 
 Un procedimento completo per una barra la cui torsione cambia verso:
 

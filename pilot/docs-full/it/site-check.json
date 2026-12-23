@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 9189,
-    "ok": 7724,
+    "ok": 7726,
     "other_sense": 1445,
     "violations": [
      {
@@ -45,19 +45,9 @@
       "term": "axis"
      },
      {
-      "page": "guide/multi-axis/continuous-4-axis.md",
-      "hash": "71f76d16046ada99",
-      "term": "ball-nose"
-     },
-     {
       "page": "guide/multi-axis/machines-and-tcp.md",
       "hash": "dd92410f91d7e322",
       "term": "axis"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d807fd4767e3158d",
-      "term": "ball-nose"
      },
      {
       "page": "guide/operations/operations-edm.md",

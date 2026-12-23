@@ -31,12 +31,12 @@ The first version of this report counted 26 segments of `site/content` as still 
 
 **Two passes.** In the first pass each part had 4 planted errors (a lost "not", a changed side or limit and the like): the readers found 167 of 172. But many readers stopped after about 4 findings, so the planted errors hid real ones. All 43 parts were then read again with the true text, and the readers were asked to name doubts too. The counts below are both passes together, without the planted errors.
 
-| Part | Named: A / B | Applied: A / B | Same error found by search in other segments |
+| Part | Named: A / B | Applied: A / B | Same errors found by search in other segments |
 |---|---|---|---:|
 | docs/user-guide | 3 / 4 | 3 / 4 | 2 |
 | site/content | 47 / 114 | 46 / 112 | 115 |
 
-Each correction was checked by the job before it was applied, and some have other words than the reader proposed. What was wrong, in groups:
+Each correction was checked before it was applied, and some have other words than the reader proposed. What was wrong, in groups:
 
 - The clearance height was "distanza di sicurezza", a gap. It is now "altezza / piano / raggio di sicurezza".
 - The chuck was only "mandrino", which is also the spindle, beside rpm limits. It is now "mandrino autocentrante".
@@ -51,12 +51,12 @@ Each correction was checked by the job before it was applied, and some have othe
 
 Read 3 has 50 of class A, more than 10. So new readers read every segment, chosen by the script or not, of the 24 pages with a class A error, and the segments that read 3 changed on other pages: 2657 segments (161 user guide, 2496 website) in 33 parts, with no planted errors.
 
-| Part | Named: A / B | Applied: A / B | Same error found by search in other segments |
+| Part | Named: A / B | Applied: A / B | Same errors found by search in other segments |
 |---|---|---|---:|
 | docs/user-guide | 0 / 4 | 0 / 4 | 2 |
 | site/content | 12 / 47 | 11 / 47 | 25 |
 
-**Read 4 still named 12 of class A.** Most are marked by the reader as a doubt (the text can be misread), not as a wrong instruction. There was no fifth read. The clearest one, `941f496d21483923`: "a 4-axis wire cut requires tabs" stood where the English refuses them. Others: default heights that read as "above the model top", tool flutes named as slots, thread lead named as pitch, spring passes named as rest passes, a "source" that read as the zero point.
+**Read 4 still named 12 of class A, and there was no fifth read.** The readers marked most of them as a doubt: the text can be misread. The clearest error was `941f496d21483923`: "a 4-axis wire cut requires tabs" stood where the English names a refused request for tabs. Others: default heights that read as "above the model top", tool flutes named as slots, thread lead named as pitch. In class B: spring passes named as rest passes, and a "source" that read as the zero point.
 
 **Not applied.** `31735ad502e81d7f` ("a vertical milling rapid"): read 4 asks for the opposite of what read 3 asked for. The English can be read both ways, and so can the text that stands.
 
@@ -64,11 +64,13 @@ Read 3 has 50 of class A, more than 10. So new readers read every segment, chose
 
 **Open for the native reader.**
 
-- UNREAD segments had neither read 3 nor read 4. They hold none of the words above.
+- 1084 segments had neither read 3 nor read 4.
 - "Work offset" is "origine pezzo" in some segments and "spostamento origine" in others; links to the posting page have several names. The form of address changes between pages.
 - Turning, 2D and 5-axis operation names are often in Italian although the app shows them in English.
 
 ## Glossary flags kept, with the reason
+
+Reads 3 and 4 and the review declared another sense in more segments, for the words named above (clearance, chuck, exit, peck, drill, boundary, plate and a few single ones). They are in the memory (`other_sense`), not in this list.
 
 - `docs/user-guide` e56744d6c29ea158: The text already uses "assi", the correct plural of the glossary word "asse", for both "axis-aligned" and "axis travel"; the checker missed the inflection.
 - `docs/user-guide` 0a6aaadf6b265acc: "Contour" occurs only in "Wire Contour", the name of an app operation, which stays in English. (other sense: contour)
@@ -176,14 +178,12 @@ Read 3 has 50 of class A, more than 10. So new readers read every segment, chose
 - `site/content` 7fe68f312a9c0328: datum here is a placement frame (X, Y, Z and three turns), not a reference line; 'linea di riferimento' would be wrong, 'riferimento' is right (other sense: datum)
 - `site/content` f7635e4d2c9944d3: face here is a surface of the part or fixture used for mating, not the facing operation; 'faccia' is right (other sense: face)
 - `site/content` ddd1a197cbbc5645: 'turning work' is the workpiece rotating about X on a 4th axis, not lathe work, and face is the surface the rotary is bolted to, not the facing operation (other sense: turning, face)
-- `site/content` 71f76d16046ada99, d807fd4767e3158d: a ball-nose tool is "utensile a testa sferica"; the glossary has the word for the end mill only.
-- Reads 3 and 4 and the review added more declared senses, for the words named in "Read 3" and "Read 4": clearance, chuck, exit, peck, drill, boundary, plate and a few single ones. The memory has them for each segment.
 - `site/content` 91d701a2e5ab766d: sheet here is flat stock of any material on a router with a spoilboard; 'lamiera' means sheet metal only, so 'lastra' is right (other sense: sheet)
 
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 664 uses, 500 ok, 161 other sense, 3 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9189 uses, 7724 ok, 1445 other sense, 20 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9189 uses, 7726 ok, 1445 other sense, 18 violations.
 
 ## Time and tokens (without reads 3 and 4)
 
