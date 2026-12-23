@@ -1,0 +1,26 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "zh-CN": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 1042,
+    "ok": 874,
+    "other_sense": 166,
+    "violations": [
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "afc23801e6f72d92",
+      "term": "body"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "be58d834fb1bd072",
+      "term": "body"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -22,10 +22,16 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
+
+import docs_lib as dl  # noqa: E402
+
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
 LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es"}
 ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
+LANGS |= {*dl.LANGS}  # each language with a name (CamCraftLabs#1155)
 TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")
 BANNER_P = re.compile(r'<p lang="([^"]+)"><strong>[^<]+</strong>([^<]+)<a href="([^"]*)">')  # bold start, words, link
 MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)

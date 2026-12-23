@@ -1,0 +1,51 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "ja": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 11463,
+    "ok": 10174,
+    "other_sense": 1282,
+    "violations": [
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "e45153e9d581773b",
+      "term": "chip load"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "b3d7b7a0fe5f2d96",
+      "term": "chip load"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "79219c0b5625672a",
+      "term": "chip load"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f2b4bd1ed5050751",
+      "term": "cut"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "20bcfd556dedf075",
+      "term": "chip load"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "2430f37edf53a132",
+      "term": "chip load"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "22b7d1bcd80f58ac",
+      "term": "chip load"
+     }
+    ]
+   }
+  }
+ }
+}

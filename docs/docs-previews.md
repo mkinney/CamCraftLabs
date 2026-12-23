@@ -74,9 +74,12 @@ script but the top bar's, and every link inside the site goes to a page that exi
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
+The full guide under `docs/guide/` has three more lists (`GUIDE_LINK_HOSTS`, `GUIDE_TEXT_HOSTS`, `GUIDE_HOME_PATH`): what
+CamCraft's own English guide links and names. No other page may use them.
 
 ## Add a language or a page
 
 Commit the pilot pages (tools/docs-i18n `build --target labs`); the next build of `main` publishes them. A new
-language needs its name in `LANGS` of `docs_lib.py` (the build stops otherwise) and in `docs_check.py`. A new project
+language needs its name in `LANGS` of `docs_lib.py` (`test_docs_languages.py` and the build fail otherwise), and a
+place in `RTL` there when it is written from right to left. A new project
 needs a `Project` in `docs_lib.py`.

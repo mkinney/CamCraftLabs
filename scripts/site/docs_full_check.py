@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
 import docs_full_lib as fl  # noqa: E402
+import docs_lib as dl  # noqa: E402
 
 PAGE = re.compile(r"docs/guide/([^/]+)/(site|user-guide)/(?:(.+)/)?index\.html")
 SOURCE = re.compile(r'<p class="docs-full-source" lang="en"><a href="([^"]+)" hreflang="en">English original</a>'
@@ -66,7 +67,7 @@ def check_page(out: Path, page: Path) -> list[str]:
     for link in links or [""]:
         q = parse_qs(urlsplit(link).query)
         page_field = (q.get("page") or [""])[0].removeprefix("camcraft: ")
-        if (q.get("language") != [lang] or not page_field.startswith(root)
+        if (q.get("language") != [dl.tool_tag(lang)] or not page_field.startswith(root)
                 or fl.url_path(part, page_field[len(root):]) != where.lstrip("/")):
             errs.append(f'{rel}: a "Suggest a change" link that is not for this page and language: {link}')
     return errs
