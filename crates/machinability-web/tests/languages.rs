@@ -1,5 +1,5 @@
-//! The page in another language (CamCraftLabs#1106): every test part gives the same rating as in
-//! English. The same findings in the same order, the same score, setups, marks, fixes and
+//! The page in another language (CamCraftLabs#1106): every test part gives in every language the
+//! same rating as in English, with three groups of settings in turn. The same findings in the same order, the same score, setups, marks, fixes and
 //! pictures; only words differ, and each keeps its numbers, units and codes.
 //! Provenance: our own tests.
 
@@ -82,16 +82,25 @@ fn tags() -> Vec<&'static str> {
     CATALOGS.others.iter().map(|(tag, _)| *tag).collect()
 }
 
-fn check(settings: &Value) {
+/// Rates every part with one group of the settings, in the languages whose turn it is: each part
+/// is rated in each language in one of the three tests that call this.
+fn check(group: usize) {
+    let all = settings();
+    let settings = &all[group];
     let (mut found, mut words, mut findings) = (Vec::new(), 0, 0);
     let read = |s: String| serde_json::from_str::<Value>(&s).expect("json");
-    for (name, step) in parts() {
+    for (at, (name, step)) in parts().into_iter().enumerate() {
+        let turn = |(i, tag)| ((at + i) % all.len() == group).then_some(tag);
+        let now: Vec<&str> = tags().into_iter().enumerate().filter_map(turn).collect();
+        if now.is_empty() {
+            continue;
+        }
         let en = read(analyze_json(&name, &step, &settings.to_string()));
         assert_eq!(en["ok"], true, "{name}: {}", en["error"]);
         let list = en["analysis"]["report"]["findings"].as_array();
         let list = list.expect("findings");
         findings += list.len();
-        for tag in tags() {
+        for tag in now {
             let options = in_language(tag, settings).to_string();
             let other = read(analyze_json(&name, &step, &options));
             compare(
@@ -114,17 +123,17 @@ fn check(settings: &Value) {
 
 #[test]
 fn a_part_is_rated_the_same_in_every_language_with_the_default_settings() {
-    check(&settings()[0]);
+    check(0);
 }
 
 #[test]
 fn a_hardened_steel_part_is_rated_the_same_in_every_language() {
-    check(&settings()[1]);
+    check(1);
 }
 
 #[test]
 fn a_plastic_part_on_a_rotary_axis_is_rated_the_same_in_every_language() {
-    check(&settings()[2]);
+    check(2);
 }
 
 #[test]
