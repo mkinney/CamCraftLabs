@@ -4,6 +4,7 @@
 //! Provenance: our own geometry, on the measures of `sample`.
 
 use crate::repeat::same_faces;
+use crate::rounds::Rounds;
 use crate::sample::{Field, WALL_BALL_SHARE, ball_radius, dist, spacing_at};
 use crate::spread::samples_spread;
 use crate::topo::cluster_later;
@@ -22,7 +23,7 @@ const CELL_MM: f64 = 5.0;
 /// The step search takes the samples in blocks about this many spacings wide (speed only).
 const BLOCK_SAMPLES: f64 = 4.0;
 /// Two samples of one wall have normals within this cosine of each other (about 8 degrees).
-const ONE_WALL: f64 = 0.99;
+pub(crate) const ONE_WALL: f64 = 0.99;
 /// Unit vectors within ONE_WALL differ by at most sqrt(2 - 2 x 0.99) = 0.1415.
 const NORMAL_REACH: f64 = 0.1415;
 
@@ -253,22 +254,24 @@ fn on_faces(
 
 /// The steps of the part, with the measures that show them. The first look has samples `normal` mm
 /// apart, as the other rules have, but its own ones, which stay on the part when it moves
-/// (`samples_spread`). On a large part the second look, on finer samples, decides.
+/// (`samples_spread`). On a large part the second look, on finer samples, decides. A step that is
+/// only there on the flats of a turned face does not count (`rounds`).
 pub(crate) fn find(
     brep: &Brep,
     mesh: &Mesh,
     (normal, asked, top): (f64, f64, f64),
     taper: f64,
+    rounds: &Rounds,
 ) -> (Field, Vec<Step>) {
     let first = look(mesh, normal, top, |_| true);
-    let found = steps(&first, taper, top);
+    let found = rounds.real(&first, steps(&first, taper, top), taper, top);
     let stepped: BTreeSet<usize> = found
         .iter()
         .flat_map(|&(i, j, _, _)| [first.samples[i].face, first.samples[j].face])
         .collect();
     match on_faces(brep, mesh, (normal, asked, top), &stepped) {
         Some(fine) => {
-            let found = steps(&fine, taper, top);
+            let found = rounds.real(&fine, steps(&fine, taper, top), taper, top);
             (fine, found)
         }
         None => (first, found),

@@ -1,0 +1,17 @@
+# provenance: product-term glossary (CamCraftLabs#756), book pass for de: native words read in native mold books and rules (ids in book-sources.tsv and book-sources-products.tsv) for the sense of terms-products.tsv; one word and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	de	Formwerkzeug	DE-SW-SPRITZGUSS-2008 p. 174	medium	book pass 2026-12-23; also: Gussform p. 39
+400	injection molding	forming a part by forcing molten plastic into a closed mold	de	Spritzgießen	DE-DGUV-113-606 p. 94	medium	book pass 2026-12-23
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	de	Zwei-Platten-Werkzeug	DE-SW-SPRITZGUSS-2008 p. 174	medium	book pass 2026-12-23; also: 2-Plattenwerkzeug p. 74
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	de	feste Seite	DE-SW-SPRITZGUSS-2008 p. 75	medium	book pass 2026-12-23
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	de	bewegliche Seite	DE-SW-SPRITZGUSS-2008 p. 75	medium	book pass 2026-12-23
+409	parting line	line on the part where the mold halves meet and leave a mark	de	Trennlinie	DE-SW-SPRITZGUSS-2008 p. 39	medium	book pass 2026-12-23; also: Trennfuge p. 39
+410	parting plane	flat surface along which the mold halves separate	de	Trennebene	DE-DGUV-113-606 p. 47	medium	book pass 2026-12-23
+410	parting plane	flat surface along which the mold halves separate	de	Trennfläche	DE-SW-SPRITZGUSS-2008 p. 39	medium	book pass 2026-12-23; also: Formtrennung p. 39
+411	pull direction	direction in which a mold half or slide moves away from the part	de	Entformungsrichtung	DE-SW-SPRITZGUSS-2008 p. 16	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	de	Auswerfer	DE-DGUV-113-606 p. 19	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	de	Auswerfersystem	DE-SW-SPRITZGUSS-2008 p. 75	medium	book pass 2026-12-23
+418	ejector pin	pin that pushes the part or runner out of the opened mold	de	Auswerferstift	DE-SW-SPRITZGUSS-2008 p. 87	medium	book pass 2026-12-23
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	de	Schwindung	DE-SW-SPRITZGUSS-2008 p. 29	medium	book pass 2026-12-23
+451	demold	take the cured or cooled part out of the mold	de	entformen	DE-SW-SPRITZGUSS-2008 p. 24	high	book pass 2026-12-23; agrees with DE-DGUV-113-606 p. 92
+453	cure	set into a solid by chemical reaction	de	aushärten	DE-DGUV-113-606 p. 92	medium	book pass 2026-12-23
