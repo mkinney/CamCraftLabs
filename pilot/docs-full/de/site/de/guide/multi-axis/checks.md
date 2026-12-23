@@ -32,13 +32,13 @@ Die Regeln zur Erreichbarkeit behandeln ein Werkzeug als aufrecht, wenn sein Sch
 
 ## Kollision von Schaft, Werkzeughalter und Vorrichtung
 
-Entlang geschwenkter Bewegungen prüft der Verifizierer Schaft und Werkzeughalter des Werkzeugs gegen das Restmaterial und das Bauteil sowie die Bänder der Vorrichtung gegen das Werkzeug, jeweils in der Stellung jeder Bewegung. Ein Treffer wird als Schafttreffer gemeldet (einmal pro Bewegung). Shank avoid bei den 5-Achs-Arbeitsgängen bewegt die Stellung innerhalb des Schwenkkegels Max tilt von einem solchen Treffer weg, bevor er gemeldet wird.
+Entlang geschwenkter Bewegungen prüft der Verifizierer Schaft und Werkzeughalter des Werkzeugs gegen das noch nicht zerspante Rohteil und das Bauteil sowie die Bänder der Vorrichtung gegen das Werkzeug, jeweils in der Stellung jeder Bewegung. Ein Treffer wird als Schafttreffer gemeldet (einmal pro Bewegung). Shank avoid bei den 5-Achs-Arbeitsgängen bewegt die Stellung innerhalb des Schwenkkegels Max tilt von einem solchen Treffer weg, bevor er gemeldet wird.
 
 Ein Rotary Flow auf einer sich drehenden A-Achse erhält keine falsche Ablehnung "spindle housing strikes a fixture" (das Gehäuse der Arbeitsspindel stößt an eine Vorrichtung) mehr, wenn die radiale Stellung den Äquator der A-Linie kreuzt.
 
 ## Wiedergabe bei einem Rundtisch, der das Werkstück dreht
 
-Auf einer Maschine mit einem Rundtisch, der das Werkstück dreht (zum Beispiel ein Maschinentisch A), zeichnet die Wiedergabe der Simulation die tatsächliche Kinematik. Das Bauteil, das Rohteil und die Spannmittel drehen sich um die angegebene Linie der Rundtischachse. Das Werkzeug bleibt aufrecht. Frühere Versionen zeichneten das Werkzeug um seine eigene Spitze geschwenkt. Dies ist nur eine Änderung der Darstellung: Keine Prüfung liest sie. Das nachgeführte Rohteil, das die Wiedergabe anstelle des einfachen Rohteilquaders zeigt, dreht sich ebenfalls mit dem Werkstück, sodass der Quader, das Bauteil und das nachgeführte Rohteil mit den Schnitten in einem gemeinsamen Bezugssystem stehen, statt dass das Rohteil an seinem Platz bleibt, während sich das Bauteil dreht.
+Auf einer Maschine mit einem Rundtisch, der das Werkstück dreht (zum Beispiel ein Rundtisch A), zeichnet die Wiedergabe der Simulation die tatsächliche Kinematik. Das Bauteil, das Rohteil und die Spannmittel drehen sich um die angegebene Linie der Rundtischachse. Das Werkzeug bleibt aufrecht. Frühere Versionen zeichneten das Werkzeug um seine eigene Spitze geschwenkt. Dies ist nur eine Änderung der Darstellung: Keine Prüfung liest sie. Das nachgeführte Rohteil, das die Wiedergabe anstelle des einfachen Rohteilquaders zeigt, dreht sich ebenfalls mit dem Werkstück, sodass der Quader, das Bauteil und das nachgeführte Rohteil mit den Schnitten in einem gemeinsamen Bezugssystem stehen, statt dass das Rohteil an seinem Platz bleibt, während sich das Bauteil dreht.
 
 ## Wiedergabe auf einer Maschine mit Schwenkkopf
 
@@ -48,7 +48,7 @@ Auf einer Maschine mit Schwenkkopf, bei der eine Drehachse die andere trägt, sc
 
 ## Ausschwenken beim Teilen
 
-Bevor ein Rundtisch, der das Werkstück dreht (ein Maschinentisch A oder B), zum Teilen dreht, zieht der Postprozessor das Werkzeug mit einem Rückzug auf die sichere Z-Höhe der Maschine zurück. Die Freigabeprüfung des Postprozessors prüft dann, ob die Werkzeugspitze in dieser Höhe den Radius, den das Rohteil, die Bauteile und die Spannmittel, die sich mit dem Rundtisch drehen, um die Linie des Rundtischs überstreichen, mit einer Reserve von 5 mm freihält. Ist der Sicherheitsabstand zu klein, wird die Ausgabe durch den Postprozessor mit namentlicher Nennung abgelehnt.
+Bevor ein Rundtisch, der das Werkstück dreht (ein Rundtisch A oder B), zum Teilen dreht, zieht der Postprozessor das Werkzeug mit einem Rückzug auf die sichere Z-Höhe der Maschine zurück. Die Freigabeprüfung des Postprozessors prüft dann, ob die Werkzeugspitze in dieser Höhe den Radius, den das Rohteil, die Bauteile und die Spannmittel, die sich mit dem Rundtisch drehen, um die Linie des Rundtischs überstreichen, mit einer Reserve von 5 mm freihält. Ist der Sicherheitsabstand zu klein, wird die Ausgabe durch den Postprozessor mit namentlicher Nennung abgelehnt.
 
 - Sie benötigt das `nose_to_axis` des Rundtischs (den Abstand von der Nase der Arbeitsspindel zur Mittellinie bei sicherem Z) in der Maschinendatei. Ein nicht angegebener oder ungültiger Wert führt zur Ablehnung, weil die Freigabeprüfung nicht zeigen kann, dass die Drehung kollisionsfrei ist.
 - Sie misst den überstrichenen Bereich vom Drehpunkt der Aufspannung aus: einem Punkt der Linie des Rundtischs (bei zwei Rundtischen, die das Werkstück drehen, dem Punkt, an dem sich ihre Linien treffen). Eine Aufspannung gibt an, wo ihr WCS-Ursprung (Werkstückkoordinatensystem) von diesem Drehpunkt aus liegt: WCS-Ursprung minus Drehpunkt, in mm entlang der Dokumentachsen. `[0, 0, 0]` gibt an, dass der Ursprung auf dem Drehpunkt liegt.

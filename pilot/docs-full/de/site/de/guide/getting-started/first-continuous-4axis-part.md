@@ -90,7 +90,7 @@ Klicken Sie auf {{ <icon name="tools" /> }} **Tools**, dann auf **New tool…**.
 
 Wählen Sie **Add tool**. Die Drehzahl und die Vorschübe in diesem Projekt sind die Zahlen des Beispiels. Sie sind keine Empfehlung für Ihre Maschine, Ihr Werkzeug oder Ihren Werkstoff.
 
-Die Spannut ist länger als der Radius der Stange, 0.375 in, weil das Werkzeug an der Stirnfläche am freien Ende bis zur A-Mittellinie hinunterfährt. Siehe [Prüfen](#check-it).
+Die Schneidenlänge ist größer als der Radius der Stange, 0.375 in, weil das Werkzeug an der Stirnfläche am freien Ende bis zur A-Mittellinie hinunterfährt. Siehe [Prüfen](#check-it).
 
 ## Der Arbeitsgang
 
@@ -114,7 +114,7 @@ Klicken Sie auf {{ <icon name="act-generate" /> }} **Generate**.
 
 Diese Punkte erklären die Zahlen:
 
-- **Der Sicherheitsabstand ist ein Radius.** Rotary Parallel liest **Clearance Z** als Abstand von der Achse der Stange. 0.875 in liegt 1/2 in außerhalb der Mantelfläche der Stange. Das Werkzeug fährt auf diesen Radius hinaus, bevor sich A zwischen zwei Durchgängen dreht.
+- **Die Sicherheitshöhe ist ein Radius.** Rotary Parallel liest **Clearance Z** als Abstand von der Achse der Stange. 0.875 in liegt 1/2 in außerhalb der Mantelfläche der Stange. Das Werkzeug fährt auf diesen Radius hinaus, bevor sich A zwischen zwei Durchgängen dreht.
 - **Die obere und die untere Höhe erfassen die ganze Stange.** **Bottom Z** ist der tiefste Punkt, an dem das Werkzeug die Stange in ihrer Lage berührt. Bei -0.375 laufen die Durchgänge ganz um die Stange herum. Ein Bottom Z oberhalb der Achse beschränkt den Schnitt auf den oberen Bogen der Stange.
 - **Die Toleranz und der Zeilenabstand sind grob.** Sie halten das Programm für einen ersten Lauf kurz (2871 Zeilen). Sie ergeben keine gute Oberfläche.
 
@@ -132,7 +132,7 @@ Klicken Sie auf {{ <icon name="act-show-paths" /> }} **Paths** und sehen Sie sic
 
 ![Jede Bewegung des Programms, abgewickelt: Durchgänge im Vorschub, die bei einem A-Winkel entlang der Stange laufen, A über die freie Stirnfläche drehen und bei einem anderen Winkel zurücklaufen, mit Eilgangbewegungen am futterseitigen Ende.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Die Vorschubbewegungen führen Durchgänge entlang der Stange aus. Ein Durchgang läuft bei einem A-Winkel entlang der Stange. Am freien Ende fährt er über das Ende des Modells hinaus, dreht A über die Stirnfläche und läuft bei einem anderen Winkel zurück. Am futterseitigen Ende hält das Werkzeug bei X-1.25 an, fährt auf den Radius des Sicherheitsabstands hinaus, dreht dort A mit Eilgangbewegungen in kleinen Schritten und fährt wieder hinein.
+Die Vorschubbewegungen führen Durchgänge entlang der Stange aus. Ein Durchgang läuft bei einem A-Winkel entlang der Stange. Am freien Ende fährt er über das Ende des Modells hinaus, dreht A über die Stirnfläche und läuft bei einem anderen Winkel zurück. Am futterseitigen Ende hält das Werkzeug bei X-1.25 an, fährt auf den Radius der Sicherheitshöhe hinaus, dreht dort A mit Eilgangbewegungen in kleinen Schritten und fährt wieder hinein.
 
 **Die freie Stirnfläche.** Am freien Ende fahren die Durchgänge 1/16 in (den Werkzeugradius) über das Modell hinaus, und dort fährt das Werkzeug die Stirnfläche hinunter bis zur A-Mittellinie: Das Programm hat Vorschubbewegungen bei X0.0625 mit Z unter 0. Das ist ein Luftschnitt, weil das Rohteil bei X0 endet.
 

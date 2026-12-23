@@ -55,18 +55,18 @@ Ein fehlerhaftes Rezept wird mit Nennung des Werkzeugnamens abgelehnt. Dicke, Sc
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Schnittfugenbreite | Brenner: der Durchmesser des Brenners |
-| Geometrie | Korrektur | Im Computer (Werkzeugbahn mit Versatz); oder In der CNC-Steuerung (G41/G42) |
-| Geometrie | Richtung | Außen CW, Löcher CCW; oder Umgekehrt: außen CCW, Löcher CW |
-| Höhen | Sicherheitsabstand (Brenner aus) | 25 über der Oberseite des Rohteils |
-| Höhen | Oberseite der Platte / Unterseite der Platte | Modelloberseite / Modellunterseite |
-| Höhen | Lochstechhöhe / Schnitthöhe | Steuerung (leer) |
-| Durchgänge | Kleines Loch unter | 32 |
-| Durchgänge | Vorschub für kleine Löcher | 65 % |
-| Durchgänge | Überbrennen | 0 |
-| Durchgänge | Mit Stegen halten | aus |
-| Anfahrweg / Abfahrweg | Länge des Anfahrwegs / Länge des Abfahrwegs | 5 / 3 |
-| Vorschübe | Schnittvorschub / Lochstechverzögerung | AutoFS (leer: die Werkstofftabelle der Steuerung) |
+| Geometrie | Kerf width (Schnittfugenbreite) | Brenner: der Durchmesser des Brenners |
+| Geometrie | Compensation (Korrektur) | In computer (im Computer, Werkzeugbahn mit Versatz); oder In control (in der CNC-Steuerung, G41/G42) |
+| Geometrie | Direction (Richtung) | Outer CW, holes CCW (außen CW, Löcher CCW); oder Reversed (umgekehrt): außen CCW, Löcher CW |
+| Höhen | Clearance (Sicherheitshöhe, Brenner aus) | 25 über der Oberseite des Rohteils |
+| Höhen | Top of plate (Oberseite der Platte) / Bottom of plate (Unterseite der Platte) | Modelloberseite / Modellunterseite |
+| Höhen | Pierce height / Cut height (Lochstechhöhe / Schnitthöhe) | Steuerung (leer) |
+| Durchgänge | Small hole below (kleines Loch unter) | 32 |
+| Durchgänge | Small hole feed (Vorschub für kleine Löcher) | 65 % |
+| Durchgänge | Overburn (Überbrennen) | 0 |
+| Durchgänge | Hold with tabs (mit Stegen halten) | aus |
+| Anfahrweg / Abfahrweg | Lead-in length / Lead-out length (Länge des Anfahrwegs / Länge des Abfahrwegs) | 5 / 3 |
+| Feeds (Vorschübe) | Cut feed (Schnittvorschub) / Pierce delay (Lochstechverzögerung) | AutoFS (leer: die Werkstofftabelle der Steuerung) |
 
 **Schnittfuge.** Die Werkzeugbahn ist die Brennermitte: Jede Bewegung mit gezündetem Brenner verläuft um die halbe Schnittfugenbreite neben dem Bauteil auf der Abfallseite. Bei **In control** gibt der Postprozessor den Umriss des Bauteils mit G41/G42 aus und überlässt der CNC-Steuerung den Versatz; dafür sind gerade Anfahrwege und Abfahrwege nötig, die mindestens so lang wie der Schnittfugenradius sind.
 
@@ -107,7 +107,7 @@ Die Regeln benötigen den vom Computer berechneten Schnittfugenversatz, nicht G4
 
 Die beiden Warnungen halten den Postprozessor nicht an. Verify führt jede als Befund der Art `plasma_kerf_crossing` oder `plasma_tip_up` auf, mit `blocks_post: false`. Derselbe Text steht in den Warnungen des Arbeitsgangs. Lesen Sie sie, bevor Sie den Postprozessor ausführen: Ein fehlerfreies Verify-Ergebnis bedeutet nicht, dass es keine Plasmawarnungen gibt.
 
-**Häufige Ablehnungen:** "plasma profile: no contour to cut" (Plasmaprofil: keine Kontur zu schneiden); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (die gewählte Kontur kreuzt sich selbst - eine Werkzeugbahn für den Schnitt kann ihre eigene Schnittfuge nicht kreuzen); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (die gewählte Kontur hat keine Fläche (ein Ring mit der Länge null oder mit kollinearen Punkten) - es gibt nichts zu umschneiden); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (die Korrektur in der CNC-Steuerung braucht einen geraden Anfahrweg von mindestens dem Schnittfugenradius - die CNC-Steuerung baut den Versatz darauf auf; der Anfahrweg ist kürzer); "the clearance plane (...) must stand above the cut plane (...)" (die Ebene für den Sicherheitsabstand muss über der Schnittebene liegen); "plasma profile: the plate's bottom (...) stands above its top (...)" (Plasmaprofil: Die Unterseite der Platte liegt über ihrer Oberseite).
+**Häufige Ablehnungen:** "plasma profile: no contour to cut" (Plasmaprofil: keine Kontur zu schneiden); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (die gewählte Kontur kreuzt sich selbst - eine Werkzeugbahn für den Schnitt kann ihre eigene Schnittfuge nicht kreuzen); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (die gewählte Kontur hat keine Fläche (ein Ring mit der Länge null oder mit kollinearen Punkten) - es gibt nichts zu umschneiden); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (die Korrektur in der CNC-Steuerung braucht einen geraden Anfahrweg von mindestens dem Schnittfugenradius - die CNC-Steuerung baut den Versatz darauf auf; der Anfahrweg ist kürzer); "the clearance plane (...) must stand above the cut plane (...)" (die Sicherheitsebene muss über der Schnittebene liegen); "plasma profile: the plate's bottom (...) stands above its top (...)" (Plasmaprofil: Die Unterseite der Platte liegt über ihrer Oberseite).
 
 ## Center Punch
 

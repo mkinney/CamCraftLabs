@@ -14,7 +14,7 @@ Bei der simultanen 5-Achs-Bearbeitung **bewegt sich die Werkzeugachse relativ zu
 
 ## Voraussetzungen
 
-- Eine Maschine mit Schwenken in zwei Richtungen: `tilthead.mch` ist die einzige mitgelieferte Datei mit zwei schwenkenden Drehachsen. Der Beispiel-Dreh-Schwenktisch `ac-trunnion-mach4.mch` schwenkt mit A und dreht das Bauteil mit C, aber sein Postprozessor `mach4.cps` lehnt eine simultane Bewegung ab. Die Dateien für Doosan und microARC 4 haben einen einzelnen A-Maschinentisch, der eine Stellung nur in der Ebene quer zu A erreichen kann; die Maschinenprüfung lehnt eine Stellung ab, die er nicht erreichen kann.
+- Eine Maschine mit Schwenken in zwei Richtungen: `tilthead.mch` ist die einzige mitgelieferte Datei mit zwei schwenkenden Drehachsen. Der Beispiel-Dreh-Schwenktisch `ac-trunnion-mach4.mch` schwenkt mit A und dreht das Bauteil mit C, aber sein Postprozessor `mach4.cps` lehnt eine simultane Bewegung ab. Die Dateien für Doosan und microARC 4 haben einen einzelnen A-Drehtisch, der eine Stellung nur in der Ebene quer zu A erreichen kann; die Maschinenprüfung lehnt eine Stellung ab, die er nicht erreichen kann.
 - Ein Postprozessor, der TCP ausgibt: `fanuc.cps` oder `doosan-dnm.cps`. Allen anderen mitgelieferten Postprozessoren fehlt dieser simultane 5-Achs-Modus. Die Postprozessoren für Tormach und Haas unterstützen die kontinuierliche Bearbeitung mit A um X, was ein anderer Modus ist. Der Postprozessor für Mach4 unterstützt nur indexierte AC-Bearbeitung. Der Postprozessor für Haas gibt auf einem Dreh-Schwenktisch mit A B auch einen Simultanabschnitt ohne TCP aus: Er berechnet die Gelenkstellungen selbst und schreibt sie in G93 mit inverser Zeit (siehe [Ausgabe mit dem Postprozessor](@/guide/check-and-post/posting.md)).
 
 ## Checks

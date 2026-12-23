@@ -87,12 +87,12 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 
 | Option | Standard | Versuchen Sie das, wenn |
 |---|---|---|
-| Zahlenformat | Dezimalpunkt (`X12.5`) | Das Quadrat ist 1000-mal zu klein oder die CNC-Steuerung lehnt den Punkt ab: Wählen Sie Ganzzahl µm (`X12500`) |
-| Startpunkt | `G92 X Y` | Die CNC-Steuerung lehnt `G92` ab: Wählen Sie Werkstückversatz, setzen Sie den Werkstücknullpunkt an der CNC-Steuerung |
-| G21 / G20 schreiben | ein | Die CNC-Steuerung lehnt `G21` ab |
-| O-Zeile schreiben | ein | Die CNC-Steuerung lehnt die `O`-Zeile in einer Datei ab |
-| Bedingungsaufruf | `M00`-Halt und ein Hinweis | Sie bestätigen, dass `G210 U<n>` eine gespeicherte Bedingung aufruft |
-| Zeilenende | LF | Die Übertragung benötigt CR LF |
+| Number format (Zahlenformat) | Dezimalpunkt (`X12.5`) | Das Quadrat ist 1000-mal zu klein oder die CNC-Steuerung lehnt den Punkt ab: Wählen Sie Integer um (`X12500`) |
+| Startpunkt | `G92 X Y` | Die CNC-Steuerung lehnt `G92` ab: Wählen Sie Work offset, setzen Sie den Werkstücknullpunkt an der CNC-Steuerung |
+| Write G21 / G20 (schreiben) | ein | Die CNC-Steuerung lehnt `G21` ab |
+| Write the O line (O-Zeile schreiben) | ein | Die CNC-Steuerung lehnt die `O`-Zeile in einer Datei ab |
+| Condition call (Bedingungsaufruf) | `M00`-Halt und ein Hinweis | Sie bestätigen, dass `G210 U<n>` eine gespeicherte Bedingung aufruft |
+| Line ending (Zeilenende) | LF | Die Übertragung benötigt CR LF |
 
 ## Offene Fragen
 

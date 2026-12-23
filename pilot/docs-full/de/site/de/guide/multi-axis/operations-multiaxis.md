@@ -13,7 +13,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 Diese Seite ist die Referenz für die Arten in der Gruppe **Multi-axis** des Menübands [Arbeitsgänge](@/guide/operations/_index.md): 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Multi-Axis Contour, Swarf, Advanced Swarf, Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided, Multi-Axis Rough und Multi-Axis Deburr. Zu den Registerkarten selbst und dazu, was ein Klick auswählt, siehe jene Seite; was eine Ablehnung im Allgemeinen bedeutet, siehe [Eine Ablehnung lesen](@/guide/reference/refusals.md).
 
-Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min), Winkel in Grad. Mit den folgenden Vorgaben beginnt ein neu erstellter Arbeitsgang: Vorschub 1200, Vorschub beim Eintauchen 300, Gleichlauffräsen ein, Sicherheitsabstand 25 über der Oberkante des Rohteils, Oberkante an der Oberkante des Modells, Unterkante an der Unterkante des Modells, Schnitttiefe 5, seitliche Zustellung 3 und Toleranz 0.05. Ein Arbeitsgang, dessen Typ geändert wurde, behält die Zahlen, die er schon hatte; bei einem Typwechsel von einem indexierten (3+2) Arbeitsgang entfällt dessen Schwenken.
+Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min), Winkel in Grad. Mit den folgenden Vorgaben beginnt ein neu erstellter Arbeitsgang: Vorschub 1200, Vorschub beim Eintauchen 300, Gleichlauffräsen ein, Sicherheitshöhe 25 über der Oberkante des Rohteils, Oberkante an der Oberkante des Modells, Unterkante an der Unterkante des Modells, Schnitttiefe 5, seitliche Zustellung 3 und Toleranz 0.05. Ein Arbeitsgang, dessen Typ geändert wurde, behält die Zahlen, die er schon hatte; bei einem Typwechsel von einem indexierten (3+2) Arbeitsgang entfällt dessen Schwenken.
 
 Blau zeigt den Verfahrweg des Arbeitsgangs; gestricheltes Orange zeigt Anfahrt und Rückzug; Grau zeigt das Werkstück. Diese Schemazeichnungen sind keine erzeugten NC-Werkzeugbahnen und haben keinen Maßstab.
 
@@ -25,9 +25,9 @@ Blau zeigt den Verfahrweg des Arbeitsgangs; gestricheltes Orange zeigt Anfahrt u
 
 | Einstellung | Was sie bewirkt |
 |---|---|
-| Voreilwinkel des Werkzeugs | mit Vorzeichen, entlang des Vorschubs: Eine positive Voreilung neigt das Werkzeug mit dem Vorschub nach vorn, weg von der Flächennormalen (bei den Rundtisch-Arten weg von der radialen Richtung). Eine negative Voreilung neigt es nach hinten, sodass es dem Schnitt nachläuft: Das nennen Zerspaner eine Nacheilung |
-| Winkel für seitliches Schwenken | quer zum Vorschub: Ein positiver Wert neigt das Ende an der Arbeitsspindel nach rechts zur Vorschubrichtung, von der Arbeitsspindel aus gesehen; ein negativer Wert neigt es nach links |
-| Maximales Schwenken | der Kegel, in dem sich die Arbeitsspindel von der Normalen weg öffnen darf; wo die Fläche mehr verlangt, wird die Neigung auf den Rand des Kegels gelegt |
+| Tool lead angle (Voreilwinkel des Werkzeugs) | mit Vorzeichen, entlang des Vorschubs: Eine positive Voreilung neigt das Werkzeug mit dem Vorschub nach vorn, weg von der Flächennormalen (bei den Rundtisch-Arten weg von der radialen Richtung). Eine negative Voreilung neigt es nach hinten, sodass es dem Schnitt nachläuft: Das nennen Zerspaner eine Nacheilung |
+| Side tilt angle (Winkel für seitliches Schwenken) | quer zum Vorschub: Ein positiver Wert neigt das Ende an der Arbeitsspindel nach rechts zur Vorschubrichtung, von der Arbeitsspindel aus gesehen; ein negativer Wert neigt es nach links |
+| Max tilt (maximales Schwenken) | der Kegel, in dem sich die Arbeitsspindel von der Normalen weg öffnen darf; wo die Fläche mehr verlangt, wird die Neigung auf den Rand des Kegels gelegt |
 
 Die Projektdatei und MCP behalten für das seitliche Schwenken den gespeicherten Namen `lag_deg`, sodass ältere Projekte und Skripte ihre Werte behalten. Multi-Axis Deburr ist anders: Seine Voreilung und **Tool lag angle** neigen beide entlang der Bewegung, und die Fahrt neigt sich um die Voreilung minus die Nacheilung ([Multi-Axis Deburr](#multi-axis-deburr)).
 
@@ -37,7 +37,7 @@ Der Mittelpunkt der Kugel bewegt sich nicht, wenn sich das Werkzeug neigt: Die W
 
 **Avoid shank collisions** (5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Multi-Axis Contour und Multi-Axis Rough; standardmäßig aus). Wo der Schaft des gestellten Werkzeugs das Bauteil berühren würde, schwenkt die Arbeitsspindel auf den nächstgelegenen freien Winkel innerhalb des Kegels des maximalen Schwenkens; die Positionen verschieben sich nie. Wo kein Winkel im Kegel frei ist, bricht die Erzeugung ab: "the shank of the tool touches the part at move ... of the posed path, and no pose inside the max-tilt cone (... deg) clears it - widen the cone, shorten the tool, or turn shank avoidance off" (der Schaft des Werkzeugs berührt das Bauteil bei Bewegung ... der Werkzeugbahn mit gestellter Werkzeugachse, und keine Werkzeugstellung innerhalb des Kegels des maximalen Schwenkens von ... Grad geht frei; vergrößern Sie den Kegel, kürzen Sie das Werkzeug oder schalten Sie die Schaftvermeidung aus). Ist der Schalter aus, wird ein berührender Schaft trotzdem von der Prüfung an der Sperre vor dem Postprozessor erkannt.
 
-**Große Schwenkbewegungen der Werkzeugstellung erfolgen in der Luft.** Ein Stellungswechsel von mehr als 30 Grad zwischen Bewegungen unterhalb der Ebene des Sicherheitsabstands wird abgelehnt ("... pose swing ... deg at move ... - refused: a pose turn past 30 deg happens in air, never on a cut"; abgelehnt, weil ein Stellungswechsel über diesem Grenzwert in der Luft erfolgt, nie im Schnitt); die Leerwege führen stattdessen Rückzug, Schwenken und Eintauchen aus.
+**Große Schwenkbewegungen der Werkzeugstellung erfolgen in der Luft.** Ein Stellungswechsel von mehr als 30 Grad zwischen Bewegungen unterhalb der Sicherheitsebene wird abgelehnt ("... pose swing ... deg at move ... - refused: a pose turn past 30 deg happens in air, never on a cut"; abgelehnt, weil ein Stellungswechsel über diesem Grenzwert in der Luft erfolgt, nie im Schnitt); die Leerwege führen stattdessen Rückzug, Schwenken und Eintauchen aus.
 
 **Die Maschine muss die Werkzeugstellung erreichen können.** Eine Bewegung mit Neigung braucht eine Maschine mit schwenkenden Drehachsen. Die Maschinenprüfung lehnt jede Bewegung, die die montierte Maschine nicht halten kann, ab und nennt sie beim Namen: "move ... tilts the tool; <machine> states no tilting rotary", "move ... commands B ... deg; <machine> states no B axis", "move ... commands A ... deg, the travel is ...". Eine Maschine, deren einzige Drehachse um X dreht (ein Rundtisch als 4. Achse), wird über diese eine Achse beurteilt: "<machine>'s only rotary, A about X, cannot reach that pose". Die eingebaute Maschine **Tilt-head 5-axis** kann die Werkzeugstellungen halten; die einfache VMC kann es nicht. Verwenden Sie daher für den Postprozessorlauf von Mehrachsbearbeitungen eine Maschine, die ihre Drehachsen angibt.
 
@@ -59,12 +59,12 @@ Es fährt nur die Außenseite des Modells ab. Wo sein Z-Band auf eine Innenwand 
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Top Z / Bottom Z | Top ist die Ebene des ersten Rings, Bottom die des letzten Niveaus |
-| Höhen | Sprung unterhalb des Sicherheitsabstands (Rückzug Z) | aus |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Kollisionen des Schafts vermeiden | aus |
-| Durchgänge | Rautiefe | 0.05: Die Niveaus sinken um 2 x sqrt(Werkzeugradius x Rautiefe) |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Höhen | Clearance Z (Sicherheitshöhe) / Top Z / Bottom Z | Top ist die Ebene des ersten Rings, Bottom die des letzten Niveaus |
+| Höhen | Hop below clearance (Retract Z): Sprung unterhalb der Sicherheitshöhe (Rückzug Z) | aus |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Avoid shank collisions (Kollisionen des Schafts vermeiden) | aus |
+| Durchgänge | Cusp height (Rautiefe) | 0.05: Die Niveaus sinken um 2 x sqrt(Werkzeugradius x Rautiefe) |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 ## 5-Axis Parallel
 
@@ -82,11 +82,11 @@ Noch kein Katalogfall.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Durchgänge | Zeilenabstand | Auto: aus Rautiefe und Werkzeug nach dem Rautiefengesetz, multipliziert mit dem Kosinus der Neigung |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Kollisionen des Schafts vermeiden | aus |
-| Durchgänge | Rautiefe | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Durchgänge | Stepover (Zeilenabstand) | Auto: aus Rautiefe und Werkzeug nach dem Rautiefengesetz, multipliziert mit dem Kosinus der Neigung |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Avoid shank collisions (Kollisionen des Schafts vermeiden) | aus |
+| Durchgänge | Cusp height (Rautiefe) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 Ein angegebener Zeilenabstand ist der Abstand auf ebenem Gelände; an einer Schräge folgt er dem Kosinus des Geländes.
 
@@ -120,11 +120,11 @@ Noch kein Katalogfall.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Top Z / Bottom Z | das Bearbeitungsfenster; eine Kette außerhalb davon wird abgelehnt, nie beschnitten |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Kollisionen des Schafts vermeiden | aus |
-| Durchgänge | Toleranz | 0.05 (nur das Budget der Prüfung; es erzeugt nichts) |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Höhen | Clearance Z (Sicherheitshöhe) / Top Z / Bottom Z | das Bearbeitungsfenster; eine Kette außerhalb davon wird abgelehnt, nie beschnitten |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Avoid shank collisions (Kollisionen des Schafts vermeiden) | aus |
+| Durchgänge | Tolerance (Toleranz) | 0.05 (nur das Budget der Prüfung; es erzeugt nichts) |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 **Häufige Ablehnungen:** "Multi-Axis Contour needs a ball-nose tool, '...' is a ..."; "picked chain ... stands at z ..., outside the window [..., ...]
 - widen Top/Bottom of Part Z or re-pick"; "multi-axis contour found no model to ride".
@@ -145,15 +145,15 @@ Noch kein Katalogfall.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Top Z / Bottom Z | Top ist die Ebene der ersten Linie, Bottom die der letzten |
-| Durchgänge | Zeilenabstand | Auto: nach dem Rautiefengesetz, quer zur Erzeugenden |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Rautiefe | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Höhen | Clearance Z (Sicherheitshöhe) / Top Z / Bottom Z | Top ist die Ebene der ersten Linie, Bottom die der letzten |
+| Durchgänge | Stepover (Zeilenabstand) | Auto: nach dem Rautiefengesetz, quer zur Erzeugenden |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Cusp height (Rautiefe) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 ![Unsicheres CamCraft-Beispiel für fünfachsiges Swarf mit roten Kollisions-Werkzeugbahnen entlang einer zylindrischen Schaufel](../../../images/guide/op-multiaxis-swarf.png)
 
-**Unsicheres Beispiel — weder mit dem Postprozessor ausgeben noch bearbeiten.** In `examples/guide-multiaxis.camproj` hat `Swarf1` **1197 Warnungen zu Schafttreffern** (der Schaft oder der Werkzeughalter schneidet in Material ein), **19 Warnungen zu Treffern beim Schwenken** (die Werkzeugbaugruppe schneidet während eines Stellungswechsels in Material ein), **9 Warnungen zu Eilgängen im Rohteil** (Eilgangbewegungen fahren in verbliebenes Material) und **6 Warnungen zu Eilgängen im Bauteil** (das Werkzeug trifft bei einer Eilgangbewegung auf das Bauteil). Die roten Werkzeugbahnen zeigen diesen unsicheren Zustand; dies ist keine geprüfte Swarf-Vorlage. Der Postprozessor lehnt das Projekt ab und benennt diese Kollisionen. Diese Ablehnung ist richtig. Bevor Sie diese Aufspannung verwenden, entfernen Sie störendes Rohteilmaterial durch Schruppen und wählen Sie eine Werkzeugbaugruppe mit ausreichender Auskraglänge, um am Bauteil freizugehen. Korrigieren Sie die Voreilung oder das seitliche Schwenken, oder teilen Sie die Durchgänge und richten Sie sie neu aus, wo die Baugruppe an der Flanke nicht freigehen kann. Stellen Sie die Höhen für Sicherheitsabstand und Rückzug so ein, dass Eilgangbewegungen und Stellungswechsel frei vom verbliebenen Rohteil, vom Bauteil und von den Spannvorrichtungen erfolgen. Erzeugen Sie die Werkzeugbahn neu und überprüfen Sie vor dem Postprozessorlauf oder der Bearbeitung, dass der korrigierte Arbeitsgang keine Warnungen zu Schafttreffern, Eilgängen im Rohteil, Treffern beim Schwenken oder Konturverletzungen aufweist. Ein Programm mit gestellter Werkzeugachse, das die Rohteilsimulation als "not judged" meldet, hat damit keine Sicherheitsprüfung bestanden; siehe [Checks](@/guide/multi-axis/checks.md).
+**Unsicheres Beispiel — weder mit dem Postprozessor ausgeben noch bearbeiten.** In `examples/guide-multiaxis.camproj` hat `Swarf1` **1197 Warnungen zu Schafttreffern** (der Schaft oder der Werkzeughalter schneidet in Material ein), **19 Warnungen zu Treffern beim Schwenken** (die Werkzeugbaugruppe schneidet während eines Stellungswechsels in Material ein), **9 Warnungen zu Eilgängen im Rohteil** (Eilgangbewegungen fahren in verbliebenes Material) und **6 Warnungen zu Eilgängen im Bauteil** (das Werkzeug trifft bei einer Eilgangbewegung auf das Bauteil). Die roten Werkzeugbahnen zeigen diesen unsicheren Zustand; dies ist keine geprüfte Swarf-Vorlage. Der Postprozessor lehnt das Projekt ab und benennt diese Kollisionen. Diese Ablehnung ist richtig. Bevor Sie diese Aufspannung verwenden, entfernen Sie störendes Rohteilmaterial durch Schruppen und wählen Sie eine Werkzeugbaugruppe mit ausreichender Reichweite, um am Bauteil freizugehen. Korrigieren Sie die Voreilung oder das seitliche Schwenken, oder teilen Sie die Durchgänge und richten Sie sie neu aus, wo die Baugruppe an der Flanke nicht freigehen kann. Stellen Sie die Sicherheitshöhe und die Rückzugshöhe so ein, dass Eilgangbewegungen und Stellungswechsel frei vom verbliebenen Rohteil, vom Bauteil und von den Spannvorrichtungen erfolgen. Erzeugen Sie die Werkzeugbahn neu und überprüfen Sie vor dem Postprozessorlauf oder der Bearbeitung, dass der korrigierte Arbeitsgang keine Warnungen zu Schafttreffern, Eilgängen im Rohteil, Treffern beim Schwenken oder Konturverletzungen aufweist. Ein Programm mit gestellter Werkzeugachse, das die Rohteilsimulation als "not judged" meldet, hat damit keine Sicherheitsprüfung bestanden; siehe [Checks](@/guide/multi-axis/checks.md).
 
 **Häufige Ablehnungen:** "swarf found no ruling to follow - this surface curves about the same in every direction; doubly-curved ground is 5-Axis Parallel or Scallop work"; "this model's ruling runs along Z (vertical walls): its flanks belong to the waterline rings, which is 5-Axis Contour work"; "the ruling turns across the region - no single straight pass direction follows it; split the ruled faces or finish with 5-Axis Parallel"; "the mesh is too coarse for the ruling to be seen anywhere: refine it or finish with 5-Axis Parallel".
 
@@ -189,11 +189,11 @@ Einstellungen wie bei Swarf, zusätzlich **Pass count** auf der Registerkarte Pa
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Top Z / Bottom Z | auf Stationen entlang der angepassten Achse abgebildet: Top dort, wo der Lauf beginnt, Bottom dort, wo er endet |
-| Höhen | Radius des Sicherheitsabstands | aus; solange er eingeschaltet ist, legt der Radius die Eilgangbewegungen und die Leerwege fest, und bei Clearance Z (Sicherheitsabstand) bleibt ein Hinweis stehen. Halten Sie Clearance Z über dem Werkstück: Ein Wert darunter kann das Programm verändern. Top Z und Bottom Z bleiben: Sie sind Stationen entlang der Achse |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90, ausgehend von der radialen Richtung |
-| Durchgänge | Rautiefe | 0.05: Die Stationen rücken nach dem Rautiefengesetz nach unten |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Höhen | Clearance Z (Sicherheitshöhe) / Top Z / Bottom Z | auf Stationen entlang der angepassten Achse abgebildet: Top dort, wo der Lauf beginnt, Bottom dort, wo er endet |
+| Höhen | Clearance radius (Radius der Sicherheitshöhe) | aus; solange er eingeschaltet ist, legt der Radius die Eilgangbewegungen und die Leerwege fest, und bei Clearance Z (Sicherheitshöhe) bleibt ein Hinweis stehen. Halten Sie Clearance Z über dem Werkstück: Ein Wert darunter kann das Programm verändern. Top Z und Bottom Z bleiben: Sie sind Stationen entlang der Achse |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90, ausgehend von der radialen Richtung |
+| Durchgänge | Cusp height (Rautiefe) | 0.05: Die Stationen rücken nach dem Rautiefengesetz nach unten |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 **Resolved rotation axis.** Auf der Registerkarte **Passes** zeigen Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow und Rotary Guided **Resolved rotation axis** mit ihrer Quelle (**Stated by operation**, **Stated by machine** oder **Fitted from model**), den **Axis point (setup frame)** und die **Axis direction**. Die Zeilen lesen den aktuellen Entwurf und verwenden denselben Resolver wie die Erzeugung. Sie zeigen **Unavailable**, wenn der Resolver keine Linie liefern kann.
 
@@ -205,12 +205,12 @@ Einstellungen wie bei Swarf, zusätzlich **Pass count** auf der Registerkarte Pa
 
 ### Höhenzylinder der Drehtisch-Bearbeitungsarten
 
-Eine Höhe, die ein Radius um die Rotationsachse ist, erscheint in der 3D-Ansicht als durchsichtiger Zylinder um diese Achse. Er hat die Farbe seiner Höhe (Sicherheitsabstand, Rückzug, Oben, Unten), einen Kreis an jedem Ende, Linien entlang seiner Länge, eine helle Füllung und ein Namensschild. Er beginnt kurz vor dem Rohteil und endet kurz danach. Ohne Rohteil erstreckt er sich über das Modell.
+Eine Höhe, die ein Radius um die Rotationsachse ist, erscheint in der 3D-Ansicht als durchsichtiger Zylinder um diese Achse. Er hat die Farbe seiner Höhe (Clearance, Retract, Top, Bottom), einen Kreis an jedem Ende, Linien entlang seiner Länge, eine helle Füllung und ein Namensschild. Er beginnt kurz vor dem Rohteil und endet kurz danach. Ohne Rohteil erstreckt er sich über das Modell.
 
-- Bei Rotary Contour, Rotary Parallel und Rotary Offset steht der Zylinder dort, wohin die **Werkzeugspitze** fährt. Eine Höhe ohne Radius ist ein Z-Wert und wird als flache Ebene dargestellt. Solange **Clearance radius** eingeschaltet ist, verwenden die Eilgangbewegungen diesen Radius und nicht das darüber auf der Seite stehende Clearance Z (Sicherheitsabstand).
-- Bei Rotary Parallel mit **Stock to leave** liegen die Eilgangbewegungen und die Leerwege um das Aufmaß weiter außen als der Zylinder. Beispiel: Bei 0.5 mm Aufmaß hat ein Zylinder für den Sicherheitsabstand bei 16.2 mm seine Eilgangbewegungen bei 16.7 mm.
+- Bei Rotary Contour, Rotary Parallel und Rotary Offset steht der Zylinder dort, wohin die **Werkzeugspitze** fährt. Eine Höhe ohne Radius ist ein Z-Wert und wird als flache Ebene dargestellt. Solange **Clearance radius** eingeschaltet ist, verwenden die Eilgangbewegungen diesen Radius und nicht das darüber auf der Seite stehende Clearance Z (Sicherheitshöhe).
+- Bei Rotary Parallel mit **Stock to leave** liegen die Eilgangbewegungen und die Leerwege um das Aufmaß weiter außen als der Zylinder. Beispiel: Bei 0.5 mm Aufmaß hat ein Clearance-Zylinder (Sicherheitshöhe) bei 16.2 mm seine Eilgangbewegungen bei 16.7 mm.
 - Bei Rotary Flow und Rotary Guided steht der Zylinder dort, wohin die **Kugelmitte** fährt. Das Namensschild und die Legende der Höhen zeigen "(ball center)" (Kugelmitte).
-- Bei Rotary Contour und Rotary Parallel springen die Leerwege auf dem kleineren der beiden Radien. Wenn Sie dort den Rückzug über den Sicherheitsabstand setzen, erscheint sein Zylinder beim Radius des Sicherheitsabstands.
+- Bei Rotary Contour und Rotary Parallel springen die Leerwege auf dem kleineren der beiden Radien. Wenn Sie dort Retract (Rückzugshöhe) über Clearance (Sicherheitshöhe) setzen, erscheint sein Zylinder beim Clearance-Radius.
 - Der Zylinder folgt einem Wert, während Sie ihn bearbeiten. Die Legende der Höhen gibt den Wert mit einem "R" an.
 - Ein Klick geht durch den Zylinder hindurch zum Bauteil. Der Zylinder verändert keine Werkzeugbahn.
 - Wenn die Ansicht keinen Zylinder zeigt, kann die Achse oder der Radius nicht gelesen werden. Beispielsweise benötigt "Stock OD" (Außendurchmesser des Rohteils) ein Rohteil.
@@ -230,7 +230,7 @@ Eine Höhe, die ein Radius um die Rotationsachse ist, erscheint in der 3D-Ansich
 
 **Für:** das Schlichten einer gedrehten Stange mit Durchgängen entlang ihrer angepassten Achse, über die Umdrehung verteilt. Wählen Sie es für eine Stange, die auf dem Maschinentisch liegt.
 
-Einstellungen wie bei Rotary Contour (einschließlich des Hinweises zu **Clearance radius** (Sicherheitsabstand) auf der Registerkarte Heights), zusätzlich **Stepover** (Auto: nach dem Rautiefengesetz, über die Umdrehung; ein angegebener Wert ist der Abstand über die Umdrehung). Die Höhen werden als Radien um die Achse der Stange gelesen. Die 3D-Ansicht zeigt einen gesetzten Radius als durchsichtigen Zylinder (siehe [Höhenzylinder](#height-cylinders-of-the-rotary-kinds)).
+Einstellungen wie bei Rotary Contour (einschließlich des Hinweises zu **Clearance radius** (Radius der Sicherheitshöhe) auf der Registerkarte Heights), zusätzlich **Stepover** (Auto: nach dem Rautiefengesetz, über die Umdrehung; ein angegebener Wert ist der Abstand über die Umdrehung). Die Höhen werden als Radien um die Achse der Stange gelesen. Die 3D-Ansicht zeigt einen gesetzten Radius als durchsichtigen Zylinder (siehe [Höhenzylinder](#height-cylinders-of-the-rotary-kinds)).
 
 **Das Werkzeug.** Ein Kugelkopffräser, ein flacher Schaftfräser oder ein Torusfräser. Die beiden letzten folgen den Durchgängen der Kugel, wobei jeder Punkt so weit nach außen verschoben wird, bis der echte Fräser auf dem Bauteil aufliegt.
 
@@ -245,7 +245,7 @@ Mit diesen beiden Werkzeugen lehnt der Arbeitsgang Folgendes ab und nennt es bei
 - gewählte Flächen;
 - eine radiale obere oder untere Höhe;
 - Rohteil, das über ein Ende des Modells hinausgeht;
-- ein Werkzeug, das in seiner Mitte nicht schneidet (kein Schnitt in der Mitte), an Stellen, an denen es ein Eintauchen über eine Rampe benötigen würde.
+- ein Werkzeug, das in seiner Mitte nicht schneidet, an Stellen, an denen es ein Eintauchen über eine Rampe benötigen würde.
 
 **Stock to leave** auf der Registerkarte Passes (mm, standardmäßig 0) lässt wie bei Rotary Flow ein radiales Aufmaß auf dem Bauteil stehen (siehe dort [Aufmaß](#stock-to-leave-on-the-rotary-ball-kinds)).
 
@@ -281,20 +281,20 @@ Mit diesen beiden Werkzeugen lehnt der Arbeitsgang Folgendes ab und nennt es bei
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Top Z / Bottom Z | Stationen entlang der angepassten Achse; die Höhenstaffel lässt nur zwischen ihnen schruppen |
-| Höhen | Radius des Sicherheitsabstands | aus; solange er eingeschaltet ist, ist die Zeile Clearance Z ausgeblendet: Rotary Offset liest Clearance Z nicht, und dessen Wert kehrt zurück, wenn der Radius ausgeschaltet ist. Top Z bleibt: Es ist eine Station entlang der Achse |
-| Höhen | Schnitttiefe (radial) | 5 |
-| Durchgänge | Zeilenabstand | 3, als abgewickelte Bogenlänge um die Stange |
-| Durchgänge | Aufmaß | 0 |
-| Durchgänge | Strategie | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Toleranz | 0.05 (das Budget der Prüfung) |
-| Anfahrweg / Abfahrweg | Eintauchen | Eintauchen, radial nach unten (auch Rampe, Helix, Bogen) |
-| Anfahrweg / Abfahrweg | Ebenenende | Gerades Abheben (auch Bogen) |
+| Höhen | Clearance Z (Sicherheitshöhe) / Top Z / Bottom Z | Stationen entlang der angepassten Achse; die Höhenstaffel lässt nur zwischen ihnen schruppen |
+| Höhen | Clearance radius (Radius der Sicherheitshöhe) | aus; solange er eingeschaltet ist, ist die Zeile Clearance Z ausgeblendet: Rotary Offset liest Clearance Z nicht, und dessen Wert kehrt zurück, wenn der Radius ausgeschaltet ist. Top Z bleibt: Es ist eine Station entlang der Achse |
+| Höhen | Stepdown (radial) (Schnitttiefe (radial)) | 5 |
+| Durchgänge | Stepover (Zeilenabstand) | 3, als abgewickelte Bogenlänge um die Stange |
+| Durchgänge | Stock to leave (Aufmaß) | 0 |
+| Durchgänge | Strategy (Strategie) | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Tolerance (Toleranz) | 0.05 (das Budget der Prüfung) |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Plunge (Eintauchen), radial nach unten (auch Ramp (Rampe), Helix, Arc (Bogen)) |
+| Anfahrweg / Abfahrweg | Level end (Ebenenende) | Gerades Abheben (auch Bogen) |
 
 **Eintauchen und Ebenenende.** Ist **Entry** auf **Plunge** gesetzt, beginnt jede Ebene mit einem radialen Abtauchen in das Rohteil. **Ramp** und **Helix** führen entlang des Schnitts oder um eine Bohrung herum in jede Ebene hinab. Der Rampenwinkel und der Helixwinkel sind wahre Winkel an der Werkzeugspitze, beim Radius der jeweiligen Ebene, nicht auf dem abgewickelten Blatt. Daher ist kein Teil eines Eintauchens steiler als der eingestellte Winkel (der Kugelmittelpunkt, weiter außen, verläuft flacher). Eine über ihre Steigung festgelegte Helix behält diesen Abstieg pro Umdrehung bei. Eine Ramp ohne eigenen Winkel verläuft im Zickzack mit dem Rampenwinkel von Ebene zu Ebene. Ist **Entry** auf **Plunge** gesetzt, wird nichts abgebildet: Eine Keep down-Verbindung zwischen Ebenen, die entlang eines Rings rampenförmig verläuft, behält ihren Rampenwinkel von Ebene zu Ebene so, wie er auf dem abgewickelten Blatt gemessen wird. Ist **Level end** auf **Arc** gesetzt, endet jede Ebene statt mit einem geraden Abheben mit einem Viertelbogen, der entlang ihres letzten Schnitts ansteigt. Sein Radius ist der Bogenradius oder, wenn kein Bogenradius gesetzt ist, der Werkzeugdurchmesser.
 
-Jede Eintauchbewegung und jeder Abfahrweg muss in den Bereich passen, den die Ebene freigeräumt hat, unterhalb des Radius für den Sicherheitsabstand liegen und im Programm mit den Werkzeuglagen frei vom Bauteil bleiben. Wo eines davon nicht passt, behält diese Ebene das direkte radiale Eintauchen (Plunge) bzw. das gerade Abheben. Die Statuszeile benennt die Ebene nach ihrem Radius und nennt den Grund, zum Beispiel "level R 12.000: lead-out: the arc's lead room is blocked - a straight lift instead" (Ebene, Abfahrweg: Der Platz für den Bogen ist blockiert, stattdessen gerades Abheben). Kommt eine Eintauchbewegung oder ein Abfahrweg im Programm mit den Werkzeuglagen dem Bauteil zu nahe (mit der Kugel oder mit dem Werkzeug darüber entlang seiner Lage, geneigt durch eine etwaige Voreilung oder ein seitliches Schwenken: mit seinen Schneiden, seinem Schaft und seinem Werkzeughalter mit ihren jeweiligen Durchmessern oder mit dem gezeichneten Hals und dem modellierten Körper des Werkzeughalters, sofern vorhanden), verwendet jede Ebene das direkte radiale Eintauchen (Plunge) und das gerade Abheben, und die Statuszeile nennt den Grund. Dieses Programm wird auf dieselbe Weise geprüft; fällt auch diese Prüfung negativ aus, wird der Arbeitsgang mit beiden Gründen abgelehnt. **Level end: Arc** ist nur bei Rotary Offset verfügbar. Über MCP ist es der Arbeitsgangparameter `links.approach.level_exit_arc` (`true` für den Bogen). Die Projektdatei schreibt diesen Schlüssel nur, wenn der Bogen eingeschaltet ist.
+Jede Eintauchbewegung und jeder Abfahrweg muss in den Bereich passen, den die Ebene freigeräumt hat, unterhalb des Clearance radius (Radius der Sicherheitshöhe) liegen und im Programm mit den Werkzeuglagen frei vom Bauteil bleiben. Wo eines davon nicht passt, behält diese Ebene das direkte radiale Eintauchen (Plunge) bzw. das gerade Abheben. Die Statuszeile benennt die Ebene nach ihrem Radius und nennt den Grund, zum Beispiel "level R 12.000: lead-out: the arc's lead room is blocked - a straight lift instead" (Ebene, Abfahrweg: Der Platz für den Bogen ist blockiert, stattdessen gerades Abheben). Kommt eine Eintauchbewegung oder ein Abfahrweg im Programm mit den Werkzeuglagen dem Bauteil zu nahe (mit der Kugel oder mit dem Werkzeug darüber entlang seiner Lage, geneigt durch eine etwaige Voreilung oder ein seitliches Schwenken: mit seinen Schneiden, seinem Schaft und seinem Werkzeughalter mit ihren jeweiligen Durchmessern oder mit dem gezeichneten Hals und dem modellierten Körper des Werkzeughalters, sofern vorhanden), verwendet jede Ebene das direkte radiale Eintauchen (Plunge) und das gerade Abheben, und die Statuszeile nennt den Grund. Dieses Programm wird auf dieselbe Weise geprüft; fällt auch diese Prüfung negativ aus, wird der Arbeitsgang mit beiden Gründen abgelehnt. **Level end: Arc** ist nur bei Rotary Offset verfügbar. Über MCP ist es der Arbeitsgangparameter `links.approach.level_exit_arc` (`true` für den Bogen). Die Projektdatei schreibt diesen Schlüssel nur, wenn der Bogen eingeschaltet ist.
 
 Ist **Strategy** auf **Zigzag** gesetzt, schlichtet jede Ebene ihre Wände mit einem abschließenden Ring. Das entfernt die Restgrate zwischen den Zeilenenden an Abflachungen und anderen Wänden, die senkrecht zu den Zeilen stehen. Ein Ring, der um die volle Umdrehung läuft, überspringt die doppelten Kanten der Naht, sodass er dieselbe Nahtlinie nicht zweimal schneidet. Eine Begrenzung, die nicht über die Naht läuft, schließt normal. Prüfen Sie die erzeugte Werkzeugbahn; an den unten beschriebenen Ablehnungen bei Adaptive wegen der Naht ändert dies nichts.
 
@@ -335,19 +335,19 @@ Eine vorgegebene Achse erfordert keine Rotationsform. Ein auf Gehrung geschnitte
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Radius des Sicherheitsabstands | 25 über der Oberseite des Rohteils, gelesen als Radius des Kugelmittelpunkts um die Achse; wird als [Zylinder](#height-cylinders-of-the-rotary-kinds) angezeigt |
-| Höhen | Rückzugsradius | aus: Leerwege auf dem Radius des Sicherheitsabstands |
-| Durchgänge | Drehachse | folgt der Maschine |
-| Durchgänge | Seitlicher Versatz | 0: die Kugel steht über der Achse |
-| Durchgänge | Aufmaß | 0: die Kugel läuft auf dem Bauteil |
-| Durchgänge | Schnitttiefe (radial) | Ein Durchgang: die ganze Tiefe in einer Stufe (siehe [Schnitttiefe bei Rotary Flow](#stepdown-on-rotary-flow)) |
-| Durchgänge | Max. Durchgänge | Keine Obergrenze; wird angezeigt, sobald eine Schnitttiefe gesetzt ist |
-| Durchgänge | Zeilenabstand | Auto: nach dem Gesetz der Rautiefe; ein angegebener Wert ist der Abstand am äußersten Radius des Bands |
-| Durchgänge | Art der Leerwege | Lift |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Rautiefe | 0.05: die zulässige Rautiefe zwischen den Durchgängen |
+| Höhen | Clearance radius (Radius der Sicherheitshöhe) | 25 über der Oberseite des Rohteils, gelesen als Radius des Kugelmittelpunkts um die Achse; wird als [Zylinder](#height-cylinders-of-the-rotary-kinds) angezeigt |
+| Höhen | Retract radius (Rückzugsradius) | aus: Leerwege auf dem Clearance radius (Radius der Sicherheitshöhe) |
+| Durchgänge | Rotation axis (Drehachse) | folgt der Maschine |
+| Durchgänge | Lateral shift (Seitlicher Versatz) | 0: die Kugel steht über der Achse |
+| Durchgänge | Stock to leave (Aufmaß) | 0: die Kugel läuft auf dem Bauteil |
+| Durchgänge | Stepdown (radial) (Schnitttiefe (radial)) | Ein Durchgang: die ganze Tiefe in einer Stufe (siehe [Schnitttiefe bei Rotary Flow](#stepdown-on-rotary-flow)) |
+| Durchgänge | Max passes (max. Durchgänge) | Keine Obergrenze; wird angezeigt, sobald eine Schnitttiefe gesetzt ist |
+| Durchgänge | Stepover (Zeilenabstand) | Auto: nach dem Gesetz der Rautiefe; ein angegebener Wert ist der Abstand am äußersten Radius des Bands |
+| Durchgänge | Link style (Art der Leerwege) | Lift |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Cusp height (Rautiefe) | 0.05: die zulässige Rautiefe zwischen den Durchgängen |
 | Anfahrweg / Abfahrweg | Tangentialer An- und Abfahrweg | aus: das radiale Eintauchen auf jeden Durchgang und das radiale Abheben davon; ein: ein Radius in mm (2 beim Aktivieren) |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 <a id="stock-to-leave-on-the-rotary-ball-kinds"></a>
 
@@ -361,7 +361,7 @@ Eine vorgegebene Achse erfordert keine Rotationsform. Ein auf Gehrung geschnitte
 - 0 ergibt dasselbe Programm wie zuvor, und die Projektdatei schreibt den Schlüssel nicht.
 - Ein negativer Wert wird abgelehnt, wenn Sie ihn anwenden oder die Datei öffnen. Ein Wert, der so groß ist, dass die vergrößerte Kugel keine endliche Größe hat, wird beim Generieren abgelehnt.
 - Die Notes geben das Aufmaß an.
-- Die Radien für Sicherheitsabstand und Rückzug sind Radien des Kugelmittelpunkts und ändern sich daher nicht. Bei Rotary Parallel sind sie Radien der Werkzeugspitze: Die Eilgangbewegungen und die Leerwege liegen dann um das Aufmaß weiter außen.
+- Die Radien für Sicherheitshöhe und Rückzug sind Radien des Kugelmittelpunkts und ändern sich daher nicht. Bei Rotary Parallel sind sie Radien der Werkzeugspitze: Die Eilgangbewegungen und die Leerwege liegen dann um das Aufmaß weiter außen.
 - Bei Rotary Parallel begrenzt ein angegebenes radiales Band den Schnitt: Die Durchgänge bleiben mit dem Aufmaß zwischen den angegebenen Werten Top R und Bottom R. Kann ein Durchgang nicht im Band bleiben, wird der Arbeitsgang abgelehnt und die Bewegung genannt. Bei Rotary Guided ist das Band in Radien des Kugelmittelpunkts angegeben, sodass das Aufmaß es nicht ändert.
 - Der nächste Arbeitsgang wird gegen das deklarierte Rohteil beurteilt, nicht gegen das Rohteil, das der Durchgang mit Aufmaß hinterlassen hat. Das ist sicher, aber der nächste Arbeitsgang kann einen Leerweg oder einen Werkzeughalter in Rohteilmaterial melden, das bereits abgetragen ist.
 
@@ -384,7 +384,7 @@ Eine vorgegebene Achse erfordert keine Rotationsform. Ein auf Gehrung geschnitte
   - Bearbeitungszyklen für Bohrungen, Drehen, Wendeplattenwerkzeuge, unterdrückte Arbeitsgänge, Mitglieder eines Muster-Ordners und Werkzeugbahnen mit Korrektur in der CNC-Steuerung werden nicht gelesen. Ein Arbeitsgang, der noch nicht generiert ist, wird ebenfalls nicht gelesen. Eine Schnitttiefe in einem Muster-Ordner liest keinen früheren Arbeitsgang.
   - Es wird nichts gelesen, wenn das Programm die CNC-Steuerung die Werkzeugbahn glätten oder verschleifen lässt: **Smoothing** eingeschaltet in den Postprozessor-Optionen der aktiven Aufspannung oder der eigenen Aufspannung der Schnitttiefe (unabhängig von der Art des früheren Arbeitsgangs); Fanuc mit AI-Konturregelung; LinuxCNC mit der Werkzeugbahn-Steuerung G64 P (dessen Standard); Tormach PathPilot, Mach3, Mach4 und TinyG, deren Programmköpfe immer G64 schreiben; eine Postprozessor-Skriptdatei oder ein hier nicht genannter Postprozessor oder eine bearbeitete Kopie eines mitgelieferten Postprozessors. Verwenden Sie LinuxCNC mit der Werkzeugbahn-Steuerung G61 oder einen Postprozessor, der kein Wort zum Verschleifen schreibt, damit die Schnitttiefe die früheren Schnitte liest.
   - Ein Postprozessor oder Postprozessor-Optionen, die Sie erst bei der Ausgabe wählen (`cam.post` eines Skripts oder `--cps` und `--post-option` auf der Befehlszeile), werden dann geprüft. Wenn sie die Werkzeugbahn verschleifen und die Schnitttiefe frühere Schnitte gelesen hat, wird der Postprozessor-Lauf abgelehnt und die Meldung nennt die Schnitttiefe. Wählen Sie diesen Postprozessor und diese Optionen für die Aufspannung und erzeugen Sie die Schnitttiefe neu: Sie fährt dann auch diesen Luftschnitt.
-  - Kein Schnitt vor einem Messtaster, der einen Werkstücknullpunkt setzt, wird gelesen: Der Messtaster verschiebt das Koordinatensystem. Ein unterdrückter Messtaster wird nicht ausgegeben und verschiebt nichts.
+  - Kein Schnitt vor einem Messtaster-Arbeitsgang, der einen Werkstücknullpunkt setzt, wird gelesen: Der Messtaster-Arbeitsgang verschiebt das Koordinatensystem. Ein unterdrückter Messtaster-Arbeitsgang wird nicht ausgegeben und verschiebt nichts.
   - Werkzeuglängenkorrektur und Verschleißkorrektur sowie die Glättung, die die CNC-Steuerung nach ihren eigenen Einstellungen anwendet, gelten als vom Bediener eingestellt, wie bei jedem anderen Arbeitsgang. Bei einer CNC-Steuerung, die standardmäßig glättet (zum Beispiel eine Haas, bei der G187 standardmäßig aktiv ist, oder eine Fanuc, deren AI-Konturregelung über einen Parameter eingestellt ist), schalten Sie dies aus, oder verwenden Sie keine Schnitttiefe hinter früheren Arbeitsgängen.
   - Luftschnitt, der tiefer liegt, als die Spannuten des Kugelfräsers reichen, wird nicht übersprungen.
   - Wenn sich ein früherer Arbeitsgang ändert, im Programm verschoben oder unterdrückt wird oder wenn sich der Postprozessor, seine Optionen oder **Smoothing** ändern, ist die Schnitttiefe veraltet: Erzeugen Sie sie neu.
@@ -402,7 +402,7 @@ Eine vorgegebene Achse erfordert keine Rotationsform. Ein auf Gehrung geschnitte
 
 **Grenzen der Schnitttiefe.**
 
-- Die Stufen führen nur im Band einen Schnitt aus. Rohteilmaterial neben einem Band, das nicht das ganze Teil umschließt, bleibt in voller Höhe stehen. Der Schaft oder die Werkzeugaufnahme einer tiefen Stufe kann an diese Wand stoßen. Verify meldet dann eine Kollision von Schaft oder Werkzeugaufnahme und blockiert den Postprozessor. Verwenden Sie ein Band, das das Rohteil abdeckt, eine längere Spannut, oder führen Sie zuerst ein Schruppen des Restmaterials durch.
+- Die Stufen führen nur im Band einen Schnitt aus. Rohteilmaterial neben einem Band, das nicht das ganze Teil umschließt, bleibt in voller Höhe stehen. Der Schaft oder die Werkzeugaufnahme einer tiefen Stufe kann an diese Wand stoßen. Verify meldet dann eine Kollision von Schaft oder Werkzeugaufnahme und blockiert den Postprozessor. Verwenden Sie ein Band, das das Rohteil abdeckt, eine längere Schneidenlänge, oder führen Sie zuerst ein Schruppen des übrigen Rohteils durch.
 - Die Schnitttiefe begrenzt die radiale Tiefe jeder Stufe. An einer Wand, die quer zum Durchgang geneigt ist, macht die Kugel auch einen seitlichen Schnitt, wie bei jedem Durchgang der Schlichtbearbeitung. Die Schnittlast wird nicht geprüft.
 - Ein Voreilwinkel oder ein seitliches Schwenken, das der Durchgang der Schlichtbearbeitung nicht nachweisen kann, wird auf jeder Stufe abgelehnt, und die Meldung nennt es beim Namen.
 
@@ -410,7 +410,7 @@ Eine vorgegebene Achse erfordert keine Rotationsform. Ein auf Gehrung geschnitte
 
 **Tangential lead.** Die Registerkarte Lead in / Lead out hat denselben Anfahrweg wie Rotary Guided. Bei eingeschaltetem Anfahrweg führt das Werkzeug nicht mehr ein gerades Eintauchen auf den Anfang jedes Durchgangs aus und hebt nicht mehr gerade von dessen Ende ab, wo diese Spuren auf dem fertigen Band zurückbleiben würden. Es fährt auf einem Halbkreis mit dem angegebenen Radius ein, der tangential in der Fahrtrichtung in den Durchgang übergeht, und fährt auf dem gespiegelten Halbkreis ab. Der Kreis liegt in der Ebene aus dem Durchgang und der radialen Richtung von der Achse, und das Werkzeug behält darin seine Stellung bei: Der Rundtisch dreht während eines Anfahr- oder Abfahrwegs nicht. Bei einem Voreil- oder Nacheilwinkel oder einem seitlichen Versatz behält der Anfahrweg auch diese Stellung bei. Ein Anfahr- oder Abfahrweg wird überall verwendet, wo das Werkzeug abhebt: auf den ersten Durchgang, zwischen Durchgängen mit der Verbindung **Lift**, zwischen Bändern und vom letzten Durchgang weg. Eine **Spiral**-Verbindung, die im Schnitt bleibt, erhält keinen Anfahrweg: Die Spirale bekommt einen Anfahrweg auf sie und einen Abfahrweg von ihr weg. Wo eine **Spiral**-Verbindung auf den **Lift**-Sprung zurückfällt, erhält dieser Sprung den Anfahr- und Abfahrweg. Jeder Anfahr- und Abfahrweg wird geprüft, bevor er geschrieben wird, wie bei Rotary Guided: Er muss unter dem Rückzugsradius (oder dem Sicherheitsabstandsradius) bleiben, und kein Teil des Werkzeugs – die Kugel, die Spannut, der Schaft und die Werkzeugaufnahme, jeweils mit eigenem Durchmesser und eigenem flachem Ende – darf das Bauteil irgendwo beim Eintauchen oder Abheben, auf dem Halbkreis oder beim Drehen eines geneigten Werkzeugs in der Luft berühren. Die Anfahr- und Abfahrwege werden gegen das Modell geprüft, nicht gegen das Rohteil. Ein Anfahr- oder Abfahrweg, der die Prüfung nicht besteht, wird weggelassen: Dieser Durchgang behält sein Eintauchen oder Abheben, und die Hinweise nennen den Durchgang (Durchgang 3 von Band 1) und den Grund. Der letzte Hinweis zählt die geschriebenen Anfahr- und Abfahrwege. Ein Radius, der nicht über 0 liegt, wird abgelehnt, und die Meldung nennt ihn beim Namen. Der Anfahrweg kann noch nicht mit einer **Stepdown** oder einem **Stock to leave** über 0 kombiniert werden: Beides wird abgelehnt, und die Meldung nennt es beim Namen ("the tangential lead is not proved on a stepdown level" (der tangentiale Anfahrweg ist auf einer Stufe der Schnitttiefe nicht nachgewiesen), "... with a stock to leave" (... mit einem Aufmaß)), weil der Anfahrweg einer Stufe noch nicht gegen das Rohteilmaterial geprüft wird, das die darüberliegende Stufe stehen lässt, und ein Anfahrweg mit Aufmaß noch nicht durchgängig durch den Arbeitsgang nachgewiesen ist. Schalten Sie den Anfahrweg für diese Durchgänge aus.
 
-**Häufige Ablehnungen:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band" (mindestens eine Führungskette muss gewählt sein: eine schraubenförmige Kante für eine volle Umdrehung oder die beiden Kanten, die das Band begrenzen); "Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface" (die Bänder zwischen den Ketten laufen in entgegengesetzte Richtungen; die Führungsketten in der Reihenfolge der Bänder entlang der Fläche wählen); "Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it" (die Höhe des Sicherheitsabstands wird als Radius des Kugelmittelpunkts um die angegebene Achse gelesen; diese Höhe vergrößern); "Rotary Flow needs a ball-nose tool, ..." (als Werkzeug ist ein Kugelkopffräser erforderlich); "Rotary Flow: a stepdown needs the setup's stock ..." (eine Schnitttiefe benötigt das Rohteil der Aufspannung); "Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown" (es sind N Ebenen erforderlich, aber die maximale Anzahl der Durchgänge ist M; diese Anzahl oder die Schnitttiefe erhöhen); "max_passes caps the stepdown's levels - set stepdown, or clear max_passes" (max_passes begrenzt die Ebenen der Schnitttiefe; stepdown setzen oder max_passes löschen); "Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty" (eine Ebene der Schnitttiefe kann die Spirale hier nicht außerhalb ihrer Bodenfläche halten, weil die Kurve die Drehachse kreuzt; die Verbindungsart Lift verwenden oder die Schnitttiefe leer lassen).
+**Häufige Ablehnungen:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band" (mindestens eine Führungskette muss gewählt sein: eine schraubenförmige Kante für eine volle Umdrehung oder die beiden Kanten, die das Band begrenzen); "Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface" (die Bänder zwischen den Ketten laufen in entgegengesetzte Richtungen; die Führungsketten in der Reihenfolge der Bänder entlang der Fläche wählen); "Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it" (die Sicherheitshöhe wird als Radius des Kugelmittelpunkts um die angegebene Achse gelesen; diese Höhe vergrößern); "Rotary Flow needs a ball-nose tool, ..." (als Werkzeug ist ein Kugelkopffräser erforderlich); "Rotary Flow: a stepdown needs the setup's stock ..." (eine Schnitttiefe benötigt das Rohteil der Aufspannung); "Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown" (es sind N Ebenen erforderlich, aber die maximale Anzahl der Durchgänge ist M; diese Anzahl oder die Schnitttiefe erhöhen); "max_passes caps the stepdown's levels - set stepdown, or clear max_passes" (max_passes begrenzt die Ebenen der Schnitttiefe; stepdown setzen oder max_passes löschen); "Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty" (eine Ebene der Schnitttiefe kann die Spirale hier nicht außerhalb ihrer Bodenfläche halten, weil die Kurve die Drehachse kreuzt; die Verbindungsart Lift verwenden oder die Schnitttiefe leer lassen).
 
 <a id="rotary-guided"></a>
 
@@ -432,7 +432,7 @@ Ketten mit einem gemeinsamen Ende werden zu einer Führung verbunden, und die Re
 
 **Die Führungen lenken; sie begrenzen nicht.** Anders als bei Rotary Flow markieren die Führungen nicht die Ränder des Bereichs. Die Durchgänge decken das ganze Bauteil ab, rundherum und von Ende zu Ende entlang der Achse. Zwischen zwei Führungen geht der Drall jedes Durchgangs fließend von einer Führung zur nächsten über. Um nur einen Teil der Länge zu bearbeiten, geben Sie ein **Axial window** an.
 
-- Jeder Durchgang läuft in einer Richtung entlang der Achse und schneidet stets gleich im Gleichlauffräsen (oder Gegenlauffräsen). Zwischen den Durchgängen hebt das Werkzeug auf den Rückzugsradius (oder den Radius des Sicherheitsabstands) ab und kehrt zur Startseite zurück.
+- Jeder Durchgang läuft in einer Richtung entlang der Achse und schneidet stets gleich im Gleichlauffräsen (oder Gegenlauffräsen). Zwischen den Durchgängen hebt das Werkzeug auf den Rückzugsradius (oder den Radius der Sicherheitshöhe) ab und kehrt zur Startseite zurück.
 - Wo die Drallrichtung wechselt, folgen die Durchgänge ihr, und die A-Achse kehrt dort um; die Hinweise geben an, an welcher Station.
 - Eine Führung, die entlang der Achse umkehrt (zum Beispiel eine Stirnschleife), wird abgelehnt und dabei beim Namen genannt: Ein Durchgang kann ihr nicht von Ende zu Ende folgen. Eine Führung, die entlang der Achse kürzer als ein Kugeldurchmesser ist (ein senkrecht zur Achse stehender Stirnrand hat entlang der Achse keine Ausdehnung), wird ebenfalls abgelehnt. Beide Ablehnungen sagen, was stattdessen zu wählen ist.
 
@@ -442,18 +442,18 @@ Ketten mit einem gemeinsamen Ende werden zu einer Führung verbunden, und die Re
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Radius des Sicherheitsabstands | 25 über der Oberseite des Rohteils, gelesen als Radius des Kugelmittelpunkts um die Achse; wird als [Zylinder](#height-cylinders-of-the-rotary-kinds) angezeigt |
-| Höhen | Rückzugsradius | aus: Leerwege auf dem Radius des Sicherheitsabstands |
-| Durchgänge | Drehachse | folgt der Maschine |
-| Durchgänge | Seitlicher Versatz | 0: die Kugel steht über der Achse |
-| Durchgänge | Aufmaß | 0: Die Kugel läuft auf dem Bauteil (wie bei [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)) |
-| Durchgänge | Schnitttiefe (radial) | Ein Durchgang: die ganze Tiefe in einer Ebene (siehe [Schnitttiefe bei Rotary Guided](#stepdown-on-rotary-guided)) |
-| Durchgänge | Max. Durchgänge | Keine Obergrenze; wird angezeigt, sobald eine Schnitttiefe gesetzt ist |
-| Durchgänge | Zeilenabstand | Auto: nach dem Rautiefengesetz; ein angegebener Wert ist der größte Abstand zwischen den Kugelmittelpunkten benachbarter Durchgänge, an jeder Station (die Durchgänge sind ungleichmäßig verteilt) |
-| Durchgänge | Rautiefe | 0.05: die zulässige Rautiefe zwischen den Durchgängen |
+| Höhen | Clearance radius (Radius der Sicherheitshöhe) | 25 über der Oberseite des Rohteils, gelesen als Radius des Kugelmittelpunkts um die Achse; wird als [Zylinder](#height-cylinders-of-the-rotary-kinds) angezeigt |
+| Höhen | Retract radius (Rückzugsradius) | aus: Leerwege auf dem Clearance radius (Radius der Sicherheitshöhe) |
+| Durchgänge | Rotation axis (Drehachse) | folgt der Maschine |
+| Durchgänge | Lateral shift (Seitlicher Versatz) | 0: die Kugel steht über der Achse |
+| Durchgänge | Stock to leave (Aufmaß) | 0: Die Kugel läuft auf dem Bauteil (wie bei [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)) |
+| Durchgänge | Stepdown (radial) (Schnitttiefe (radial)) | Ein Durchgang: die ganze Tiefe in einer Ebene (siehe [Schnitttiefe bei Rotary Guided](#stepdown-on-rotary-guided)) |
+| Durchgänge | Max passes (max. Durchgänge) | Keine Obergrenze; wird angezeigt, sobald eine Schnitttiefe gesetzt ist |
+| Durchgänge | Stepover (Zeilenabstand) | Auto: nach dem Rautiefengesetz; ein angegebener Wert ist der größte Abstand zwischen den Kugelmittelpunkten benachbarter Durchgänge, an jeder Station (die Durchgänge sind ungleichmäßig verteilt) |
+| Durchgänge | Cusp height (Rautiefe) | 0.05: die zulässige Rautiefe zwischen den Durchgängen |
 | Durchgänge | Axiales Fenster | aus: das ganze Bauteil entlang der Achse; von und bis in mm entlang der Achse ab dem Ursprung des Werkstücknullpunkts |
 | Anfahrweg / Abfahrweg | Tangentialer An- und Abfahrweg | aus: das radiale Eintauchen auf jeden Durchgang und das radiale Abheben davon; ein: ein Radius in mm (2 beim Aktivieren) |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen / Gleichlauffräsen | 1200 / 300 / ein |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) / Climb milling (Gleichlauffräsen) | 1200 / 300 / ein |
 
 **Das Werkzeug.** Ein Kugelkopffräser oder ein flacher Schaftfräser. Der flache Schaftfräser folgt den Durchgängen der Kugel, wobei jeder Punkt entlang seiner radialen Linie nach außen verschoben wird, bis der reale Fräser (seine flache Stirnfläche oder sein Rand) auf dem Bauteil aufliegt. Jede Bewegung zwischen zwei solchen Punkten wird mit dem realen Fräser geprüft und, wo nötig, in kürzere Stücke unterteilt. Wo ein Durchgang bei festgehaltenem Drehtisch eine ebene Stelle überquert, werden die Stücke auf einer Linie wieder zusammengefügt, sodass der Durchgang eine lange Bewegung bleibt. Ein Torusfräser ist bei dieser Art noch nicht verfügbar: Die Prüfung kann seinen Eckenradius bei einem Durchgang, der sich dreht, noch nicht lesen.
 
@@ -463,7 +463,7 @@ Mit einem flachen Schaftfräser lehnt der Arbeitsgang Folgendes ab und nennt es 
 
 - eine seitliche Verschiebung;
 - ein Aufmaß;
-- eine Schnitttiefe oder eine maximale Anzahl der Durchgänge;
+- eine Schnitttiefe oder ein Wert für Max passes (maximale Anzahl der Durchgänge);
 - den tangentialen Anfahrweg;
 - **Do not touch**-Elemente;
 - Rohteil, das über ein Ende des Modells hinausgeht, außer wenn das axiale Fenster mindestens um den Werkzeugdurchmesser plus die Toleranz vor diesem Ende endet;
@@ -471,7 +471,7 @@ Mit einem flachen Schaftfräser lehnt der Arbeitsgang Folgendes ab und nennt es 
 
 Das Werkzeug steht auf der radialen Linie von der Achse aus. Voreilwinkel und seitliches Schwenken sind bei dieser Art noch nicht verfügbar; ein Projekt, das sie angibt, wird abgelehnt, wobei sie beim Namen genannt werden, und die Registerkarte Passes zeigt dann die beiden Winkel an, damit Sie sie auf 0 setzen können.
 
-**Tangential lead.** Bei eingeschaltetem Anfahrweg taucht das Werkzeug nicht mehr senkrecht nach unten auf den Anfang jedes Durchgangs ein und hebt nicht mehr gerade von dessen Ende ab, wo solche Marken auf der fertigen Oberfläche bleiben würden. Es fährt auf einem Halbkreis mit dem angegebenen Radius ein, der in Bewegungsrichtung des Durchgangs in diesen übergeht, und fährt auf dem gespiegelten Halbkreis aus. Der Kreis liegt in der Ebene, die der Durchgang und die radiale Linie von der Achse aus bilden, sodass er sich wie das Eintauchen vom Bauteil abhebt, und das Werkzeug behält dabei seine Ausrichtung: Der Drehtisch dreht sich während eines Anfahrwegs nicht. Ein Anfahrweg wird überall verwendet, wo das Werkzeug abhebt: zum ersten Durchgang, zwischen den Durchgängen, außerdem an jeder Stelle, an der eine Luftlücke einen Durchgang teilt, und vom letzten Durchgang weg. Jeder Anfahrweg wird geprüft, bevor er geschrieben wird: Er muss unter dem Rückzugsradius (oder dem Radius des Sicherheitsabstands) bleiben, und kein Teil des Werkzeugs - die Kugel, die Spannut, der Schaft und der Werkzeughalter, jeweils mit eigenem Durchmesser und eigenem flachem Ende, allseitig um ein etwaiges Aufmaß vergrößert (auch am flachen Ende) - darf das Bauteil an irgendeiner Stelle entlang des Eintauchens oder Abhebens, des Halbkreises oder der Drehung eines geneigten Werkzeugs in der Luft berühren. Die Anfahrwege werden gegen das Modell geprüft, nicht gegen das Rohteil: Ein Anfahrweg in eine Lücke, in der noch Rohteil steht, fährt im Vorschub hindurch, so wie es das Eintauchen täte. Ein Anfahrweg, der die Prüfung nicht besteht, wird weggelassen: Der betreffende Durchgang behält sein Eintauchen oder Abheben, und die Hinweise nennen den Durchgang und den Grund. Der letzte Hinweis zählt die geschriebenen Anfahrwege. Ein Radius, der nicht über 0 liegt, wird abgelehnt und dabei beim Namen genannt.
+**Tangential lead.** Bei eingeschaltetem Anfahrweg taucht das Werkzeug nicht mehr senkrecht nach unten auf den Anfang jedes Durchgangs ein und hebt nicht mehr gerade von dessen Ende ab, wo solche Marken auf der fertigen Oberfläche bleiben würden. Es fährt auf einem Halbkreis mit dem angegebenen Radius ein, der in Bewegungsrichtung des Durchgangs in diesen übergeht, und fährt auf dem gespiegelten Halbkreis aus. Der Kreis liegt in der Ebene, die der Durchgang und die radiale Linie von der Achse aus bilden, sodass er sich wie das Eintauchen vom Bauteil abhebt, und das Werkzeug behält dabei seine Ausrichtung: Der Drehtisch dreht sich während eines Anfahrwegs nicht. Ein Anfahrweg wird überall verwendet, wo das Werkzeug abhebt: zum ersten Durchgang, zwischen den Durchgängen, außerdem an jeder Stelle, an der eine Luftlücke einen Durchgang teilt, und vom letzten Durchgang weg. Jeder Anfahrweg wird geprüft, bevor er geschrieben wird: Er muss unter dem Rückzugsradius (oder dem Radius der Sicherheitshöhe) bleiben, und kein Teil des Werkzeugs - die Kugel, die Spannut, der Schaft und der Werkzeughalter, jeweils mit eigenem Durchmesser und eigenem flachem Ende, allseitig um ein etwaiges Aufmaß vergrößert (auch am flachen Ende) - darf das Bauteil an irgendeiner Stelle entlang des Eintauchens oder Abhebens, des Halbkreises oder der Drehung eines geneigten Werkzeugs in der Luft berühren. Die Anfahrwege werden gegen das Modell geprüft, nicht gegen das Rohteil: Ein Anfahrweg in eine Lücke, in der noch Rohteil steht, fährt im Vorschub hindurch, so wie es das Eintauchen täte. Ein Anfahrweg, der die Prüfung nicht besteht, wird weggelassen: Der betreffende Durchgang behält sein Eintauchen oder Abheben, und die Hinweise nennen den Durchgang und den Grund. Der letzte Hinweis zählt die geschriebenen Anfahrwege. Ein Radius, der nicht über 0 liegt, wird abgelehnt und dabei beim Namen genannt.
 
 <a id="stepdown-on-rotary-guided"></a>
 
@@ -509,13 +509,13 @@ Noch kein Katalogfall.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Schnitttiefe | 5 |
-| Durchgänge | Seitliche Zustellung / Aufmaß | 3 / 0 |
-| Durchgänge | Strategie | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
-| Durchgänge | Voreilung / seitliches Schwenken / maximales Schwenken | 0 / 0 / 90 |
-| Durchgänge | Kollisionen des Schafts vermeiden | aus |
-| Durchgänge | Toleranz | 0.05 (das Budget der Prüfung) |
-| Anfahrweg / Abfahrweg | Eintauchen | Eintauchen |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Durchgänge | Stepover / Stock to leave (Seitliche Zustellung / Aufmaß) | 3 / 0 |
+| Durchgänge | Strategy (Strategie) | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
+| Durchgänge | Lead (Voreilung) / Side tilt (seitliches Schwenken) / Max tilt (maximales Schwenken) | 0 / 0 / 90 |
+| Durchgänge | Avoid shank collisions (Kollisionen des Schafts vermeiden) | aus |
+| Durchgänge | Tolerance (Toleranz) | 0.05 (das Budget der Prüfung) |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Plunge (Eintauchen) |
 
 Die Ablehnungen sind die der 3D-Tasche, zuzüglich der oben genannten Prüfungen der Werkzeugstellung.
 
@@ -537,16 +537,16 @@ Noch kein Katalogfall.
 
 Eine geschlossene Kantenschleife, die sich zum Werkzeug hin wendet, etwa die Öffnung eines Fensters oder der Rand einer Tasche, erhält ringsum in einem Stück ihren Schnitt. An jeder Ecke dreht das Werkzeug dort, wo sich die Spitzenlinien der beiden Kanten treffen (die Gehrung), nicht am Eckpunkt, sodass die Ecke und beide Enden jeder geraden Kante die Brechung erhalten.
 
-**Werkzeug:** ein Winkelfräser. Eine andere Werkzeugart wird abgelehnt ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ..." (Mehrachsiges Entgraten legt eine Flanke des Kegels auf die Brechung und benötigt einen Winkelfräser)).
+**Werkzeug:** ein Fasenfräser. Eine andere Werkzeugart wird abgelehnt ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ..." (Mehrachsiges Entgraten legt eine Flanke des Kegels auf die Brechung und benötigt einen Fasenfräser)).
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Brechungsbreite | 0.5 |
-| Geometrie | Minimaler Kantenwinkel | 40 |
-| Geometrie | Unerreichbare Kanten | Mit Hinweis überspringen (oder ablehnen) |
-| Durchgänge | Achsmodus | 5-Achs-Schwenken (oder 4-Achs-Drehtisch, A um X) |
-| Durchgänge | Voreilung / Nacheilung / max. Schwenken | 0 / 0 / 30 |
-| Durchgänge | Schutz für Schaft und Werkzeughalter | Immer aktiv |
+| Geometrie | Break width (Brechungsbreite) | 0.5 |
+| Geometrie | Minimum edge angle (minimaler Kantenwinkel) | 40 |
+| Geometrie | Unreachable edges (Unerreichbare Kanten) | Skip with note (mit Hinweis überspringen) oder Refuse (ablehnen) |
+| Durchgänge | Axis mode (Achsmodus) | 5-axis tilt (Schwenken) oder 4-axis rotary, A about X (Drehtisch, A um X) |
+| Durchgänge | Lead / lag / max tilt (Voreilung / Nacheilung / max. Schwenken) | 0 / 0 / 30 |
+| Durchgänge | Shank and holder guard (Schutz für Schaft und Werkzeughalter) | Immer aktiv |
 
 Die Obergrenze für das Schwenken, die Voreilung und die Nacheilung sind jeweils auf 0 bis 85 Grad begrenzt, und 0 ist zulässig. Ein Wert außerhalb des Bereichs wird mit Angabe von Feldname, Bereich und Wert abgelehnt, zum Beispiel "max_tilt_deg must be from 0 to 85 degrees (got 86)". Eine Schräglage, also die Differenz zwischen Voreilung und Nacheilung, die über der Obergrenze für das Schwenken liegt, wird mit Angabe der drei Werte abgelehnt. MCP `list_operation_types` nennt den Bereich der drei Felder.
 

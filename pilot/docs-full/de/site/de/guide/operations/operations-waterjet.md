@@ -34,17 +34,17 @@ Blau zeigt den Verfahrweg des Arbeitsgangs; gestricheltes Orange zeigt Anfahrt u
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Schnittfugenbreite | Nozzle: Durchmesser der Düse |
-| Geometrie | Korrektur | Im Computer (Werkzeugbahn mit Versatz); oder In der CNC-Steuerung (G41/G42) |
-| Geometrie | Richtung | Außen CW, Löcher CCW; oder Umgekehrt: außen CCW, Löcher CW |
-| Geometrie | Seite bei offenem Linienzug | Auf der Mittellinie |
-| Geometrie | Bögen als Linien ausgeben | aus (Linientoleranz 0.01, wenn eingeschaltet) |
-| Höhen | Sicherheitsabstand (Strahl aus) / Blechoberseite / Blechunterseite | aus der Aufspannung |
-| Durchgänge | Mit Stegen halten | aus |
-| Anfahrweg / Abfahrweg | Form von Anfahrweg und Abfahrweg | Bogen |
-| Anfahrweg / Abfahrweg | Länge des Anfahrwegs / Länge des Abfahrwegs | 3 / 2 |
-| Vorschübe | Schnittvorschub | 100 |
-| Vorschübe | Zeit für das Lochstechen / Abrasivverzögerung | 1 / 0 |
+| Geometrie | Kerf width (Schnittfugenbreite) | Nozzle: Durchmesser der Düse |
+| Geometrie | Compensation (Korrektur) | In computer (im Computer, Werkzeugbahn mit Versatz); oder In control (in der CNC-Steuerung, G41/G42) |
+| Geometrie | Direction (Richtung) | Outer CW, holes CCW (außen CW, Löcher CCW); oder Reversed (umgekehrt): außen CCW, Löcher CW |
+| Geometrie | Open run side (Seite bei offenem Linienzug) | Auf der Mittellinie |
+| Geometrie | Send arcs as lines (Bögen als Linien ausgeben) | aus (Linientoleranz 0.01, wenn eingeschaltet) |
+| Höhen | Clearance (jet off) (Sicherheitshöhe, Strahl aus) / Top of sheet (Blechoberseite) / Bottom of sheet (Blechunterseite) | aus der Aufspannung |
+| Durchgänge | Hold with tabs (mit Stegen halten) | aus |
+| Anfahrweg / Abfahrweg | Lead shape (Form von Anfahrweg und Abfahrweg) | Bogen |
+| Anfahrweg / Abfahrweg | Lead-in length / Lead-out length (Länge des Anfahrwegs / Länge des Abfahrwegs) | 3 / 2 |
+| Feeds (Vorschübe) | Cut feed (Schnittvorschub) | 100 |
+| Feeds (Vorschübe) | Pierce time / Abrasive delay (Zeit für das Lochstechen / Abrasivverzögerung) | 1 / 0 |
 
 **Schnittfuge.** Die Werkzeugbahn ist die Strahlmitte: Jede Schnittbewegung verläuft um die halbe Schnittfugenbreite vom Teil entfernt auf der Abfallseite. An der Blechoberseite wird ein durchgehender Schnitt ausgeführt; es gibt keine Tiefenzustellungen.
 

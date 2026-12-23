@@ -125,7 +125,7 @@ Unter macOS ist Cmd (die Befehlstaste der Plattform) die Zusatztaste zum Auswäh
 
 ## Flächen oder Kanten mit einem Rahmen auswählen
 
-Öffnen Sie einen Arbeitsgang und wählen Sie den Flächen- oder Kantenauswahlmodus. Halten Sie Ctrl oder Shift (Cmd oder Shift unter macOS) gedrückt und ziehen Sie mit der linken Taste, um Merkmale zu seiner Geometrie hinzuzufügen. In einer mit SolidCraft gemeinsamen Mausbelegung (jede außer CamCrafts eigener und OpenSCAD) zieht auch einfaches Linksziehen auf einer leeren Stelle den Rahmen auf, und die linke Taste bewegt keine Kamera, wie in SolidCraft. In CamCrafts eigener Belegung dreht einfaches Linksziehen. Diese Geste ist nicht verfügbar, solange eine andere Geometrieauswahl aktiv ist: Solange die Auswahl eines Startpunkts oder Werkzeugaustrittspunkts oder eine andere Auswahl läuft, zieht das Ziehen keinen Rahmen auf und ersetzt nie die Bearbeitungsgeometrie des Arbeitsgangs.
+Öffnen Sie einen Arbeitsgang und wählen Sie den Auswahlmodus Face (Flächen) oder Edge (Kanten). Halten Sie Ctrl oder Shift (Cmd oder Shift unter macOS) gedrückt und ziehen Sie mit der linken Taste, um Merkmale zu seiner Geometrie hinzuzufügen. In einer mit SolidCraft gemeinsamen Mausbelegung (jede außer CamCrafts eigener und OpenSCAD) zieht auch einfaches Linksziehen auf einer leeren Stelle den Rahmen auf, und die linke Taste bewegt keine Kamera, wie in SolidCraft. In CamCrafts eigener Belegung dreht einfaches Linksziehen. Diese Geste ist nicht verfügbar, solange eine andere Geometrieauswahl aktiv ist: Solange die Auswahl eines Startpunkts oder Werkzeugaustrittspunkts oder eine andere Auswahl läuft, zieht das Ziehen keinen Rahmen auf und ersetzt nie die Bearbeitungsgeometrie des Arbeitsgangs.
 
 Ziehen Sie nach rechts, um Merkmale auszuwählen, die vollständig im Rahmen liegen. Ziehen Sie nach links, um Merkmale auszuwählen, die im Rahmen liegen oder ihn berühren. Verdeckte Merkmale sind ausgeschlossen, außer **Pick through** ist eingeschaltet. Die Auswahl fügt einen Rückgängig-Schritt hinzu.
 
@@ -135,7 +135,7 @@ Ziehen Sie nach rechts, um Merkmale auszuwählen, die vollständig im Rahmen lie
 |---|---|---|
 | Arbeitsgang im Browser: sein Menü (Befehle und die Liste zum Ändern des Typs) | Rechtsklick auf die Zeile | Control-Klick oder Klick mit zwei Fingern |
 | Modell im Browser: als Spannvorrichtung verwenden oder nicht mehr verwenden | Rechtsklick auf die Zeile | Ebenso |
-| Zeile der Arbeitsgänge einer Aufspannung: Einfügen | Rechtsklick auf die Zeile | Ebenso |
+| Zeile Operations (Arbeitsgänge) einer Aufspannung: Paste (Einfügen) | Rechtsklick auf die Zeile | Ebenso |
 | Schaltfläche eines Arbeitsgangs im Menüband: anheften oder lösen | Rechtsklick auf die Schaltfläche | Ebenso |
 | Eine Zeile mit einer Fehlermeldung auf einer Seite oder in einem Dialog: Copy message | Rechtsklick auf die Zeile | Ebenso |
 

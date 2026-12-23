@@ -30,24 +30,24 @@ Der Postprozessor lehnt Folgendes ab und nennt es dabei beim Namen: einen Schnit
 
 {{ <icon name="op-laser-profile" /> }} ![Ansicht von oben: Der Strahl schneidet zuerst das Loch ab einem Lochstechen innerhalb des Lochs, dann den Umriss der Platte ab einem Lochstechen im Abfall.](../../../operation-paths.svg#LaserProfile)
 
-**Zweck:** Teile mit einem Laserstrahl aus flachem Blech ausschneiden: ein durchgehender Schnitt je Kontur, mit dem Versatz um die Schnittfuge zur Abfallseite, Anfahrwegen und Abfahrwegen, die im Abfall beginnen, und Löchern, die vor dem Umriss geschnitten werden, der das Teil freischneidet. Der Schnitt folgt denselben Regeln wie [Waterjet Profile](@/guide/operations/operations-waterjet.md).
+**Zweck:** Teile mit einem Laserstrahl aus flachem Blech ausschneiden: ein durchgehender Schnitt je Kontur, mit dem Schnittfugenversatz zur Abfallseite, Anfahrwegen und Abfahrwegen, die im Abfall beginnen, und Löchern, die vor dem Umriss geschnitten werden, der das Teil freischneidet. Der Schnitt folgt denselben Regeln wie [Waterjet Profile](@/guide/operations/operations-waterjet.md).
 
 **Auswahl:** die zu schneidenden geschlossenen Konturen und offenen Linienzüge, auf der Registerkarte Geometry. Ohne Auswahl wird die durchgehende Silhouette des Modells geschnitten. Auch ein ganzes platziertes DXF-Profil dient als Quelle: Jede Kette der Skizze wird über ihre Platzierung gelesen, die Schnittfuge liegt auf der Abfallseite (außerhalb des Umrisses, innerhalb eines Lochs), und die Löcher werden zuerst geschnitten. Ein ungültiger Ring wird abgelehnt, und die Meldung nennt ihn beim Namen. Ausgewählte Ketten eines DXF-Profils werden weiterhin abgelehnt, und die Meldung nennt sie beim Namen.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Schnittfugenbreite | Laserkopf: der Durchmesser des Laserkopfs |
-| Geometrie | Korrektur | Im Computer (Werkzeugbahn mit Versatz); oder In der CNC-Steuerung (G41/G42) |
-| Geometrie | Richtung | Außen CW, Löcher CCW; oder Umgekehrt: außen CCW, Löcher CW |
-| Geometrie | Seite bei offenem Linienzug | Auf der Mittellinie |
-| Geometrie | Bögen als Linien ausgeben | aus (Linientoleranz 0.01, wenn eingeschaltet) |
-| Höhen | Sicherheitsabstand (Strahl aus) / Oberseite des Blechs / Unterseite des Blechs | aus der Aufspannung |
-| Durchgänge | Mit Stegen halten | aus |
-| Anfahrweg / Abfahrweg | Form von Anfahrweg und Abfahrweg | Bogen |
-| Anfahrweg / Abfahrweg | Länge des Anfahrwegs / Länge des Abfahrwegs | 2 / 1 |
-| Vorschübe | Schnittvorschub | 600 |
-| Vorschübe | Leistung | 50 % |
-| Vorschübe | Zeit für das Lochstechen | 0.5 |
+| Geometrie | Kerf width (Schnittfugenbreite) | Laserkopf: der Durchmesser des Laserkopfs |
+| Geometrie | Compensation (Korrektur) | In computer (im Computer, Werkzeugbahn mit Versatz); oder In control (in der CNC-Steuerung, G41/G42) |
+| Geometrie | Direction (Richtung) | Outer CW, holes CCW (außen CW, Löcher CCW); oder Reversed (umgekehrt): außen CCW, Löcher CW |
+| Geometrie | Open run side (Seite bei offenem Linienzug) | Auf der Mittellinie |
+| Geometrie | Send arcs as lines (Bögen als Linien ausgeben) | aus (Linientoleranz 0.01, wenn eingeschaltet) |
+| Höhen | Clearance (Sicherheitshöhe, Strahl aus) / Top of sheet (Oberseite des Blechs) / Bottom of sheet (Unterseite des Blechs) | aus der Aufspannung |
+| Durchgänge | Hold with tabs (mit Stegen halten) | aus |
+| Anfahrweg / Abfahrweg | Lead shape (Form von Anfahrweg und Abfahrweg) | Bogen |
+| Anfahrweg / Abfahrweg | Lead-in length / Lead-out length (Länge des Anfahrwegs / Länge des Abfahrwegs) | 2 / 1 |
+| Feeds (Vorschübe) | Cut feed (Schnittvorschub) | 600 |
+| Feeds (Vorschübe) | Power (Leistung) | 50 % |
+| Feeds (Vorschübe) | Pierce time (Zeit für das Lochstechen) | 0.5 |
 
 **Schnittfuge.** Die Werkzeugbahn ist die Strahlmitte: Jede Schnittbewegung liegt um die halbe Schnittfuge vom Teil entfernt auf der Abfallseite. Es wird ein durchgehender Schnitt an der Oberseite des Blechs ausgeführt; es gibt keine Tiefenzustellungen.
 

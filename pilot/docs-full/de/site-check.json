@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 13174,
-    "ok": 11213,
-    "other_sense": 1947,
+    "ok": 11087,
+    "other_sense": 2073,
     "violations": [
      {
       "page": "guide/multi-axis/continuous-4-axis.md",

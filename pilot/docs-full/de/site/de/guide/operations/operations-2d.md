@@ -13,9 +13,9 @@ aliases = ["guide/operations-2d/"]
 
 Diese Seite ist die Referenz für die Arten in den Gruppen **Milling 2D** und **Drilling** des Menübands [Arbeitsgänge](@/guide/operations/_index.md) (für Probe siehe [Antasten](@/guide/operations/operations-probing.md)). Zu den Registerkarten selbst und dazu, was ein Klick auswählt, siehe jene Seite; was eine Ablehnung allgemein bedeutet, steht unter [Eine Ablehnung lesen](@/guide/reference/refusals.md).
 
-Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min). Die folgenden Standardwerte sind die, mit denen ein neu erstellter Arbeitsgang beginnt: Vorschub 1200, Vorschub beim Eintauchen 300, Gleichlauffräsen eingeschaltet, Sicherheitsabstand 25 über der Oberseite des Rohteils, Oberkante an der Oberseite des Modells, Unterkante an der Unterseite des Modells, Schnitttiefe 5, seitliche Zustellung 3 und, wo eine Art eine hat, eine Rückzugsebene 10 über der Oberseite des Rohteils. Ein Arbeitsgang, dessen Art geändert wurde, behält die Zahlen, die er bereits hatte. Pocket, 2D Adaptive und 2D Offset legen ihre Helix zum Eintauchen auf 0.4 x den Werkzeugradius aus, wenn sie mit einem Werkzeug erstellt werden.
+Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min). Die folgenden Standardwerte sind die, mit denen ein neu erstellter Arbeitsgang beginnt: Vorschub 1200, Vorschub beim Eintauchen 300, Gleichlauffräsen eingeschaltet, Sicherheitshöhe 25 über der Oberseite des Rohteils, Oberkante an der Oberseite des Modells, Unterkante an der Unterseite des Modells, Schnitttiefe 5, seitliche Zustellung 3 und, wo eine Art eine hat, eine Rückzugsebene 10 über der Oberseite des Rohteils. Ein Arbeitsgang, dessen Art geändert wurde, behält die Zahlen, die er bereits hatte. Pocket, 2D Adaptive und 2D Offset legen ihre Helix zum Eintauchen auf 0.4 x den Werkzeugradius aus, wenn sie mit einem Werkzeug erstellt werden.
 
-Jede Art prüft ihr Werkzeug. Face, Contour, Pocket, Adaptive, Offset, Slot, Trochoidal slot, Circular und Bore schneiden mit einem flachen Schaftfräser oder Torusfräser; ein Slot mit einem **Floor radius** (eine Nut mit rundem Boden) schneidet mit einem Kugelfräser; Trace und Engrave akzeptieren jeden Fräser oder ein Kegelwerkzeug; V-Carve akzeptiert nur einen Winkelfräser (V-bit); Slot Undercut akzeptiert nur einen T-Nutenfräser, Scheibenfedernutfräser, Schwalbenschwanzfräser oder Lollipop-Fräser. Ein falsches Werkzeug wird abgelehnt, und die Meldung nennt es beim Namen ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), und bei einem Dokument ohne geeignetes Werkzeug werden Sie aufgefordert, eines zur Werkzeugbibliothek hinzuzufügen.
+Jede Art prüft ihr Werkzeug. Face, Contour, Pocket, Adaptive, Offset, Slot, Trochoidal slot, Circular und Bore schneiden mit einem flachen Schaftfräser oder Torusfräser; ein Slot mit einem **Floor radius** (eine Nut mit rundem Boden) schneidet mit einem Kugelfräser; Trace und Engrave akzeptieren jeden Fräser oder ein Kegelwerkzeug; V-Carve akzeptiert nur einen Fasenfräser (V-bit); Slot Undercut akzeptiert nur einen T-Nutenfräser, Scheibenfedernutfräser, Schwalbenschwanzfräser oder Lollipop-Fräser. Ein falsches Werkzeug wird abgelehnt, und die Meldung nennt es beim Namen ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), und bei einem Dokument ohne geeignetes Werkzeug werden Sie aufgefordert, eines zur Werkzeugbibliothek hinzuzufügen.
 
 Verwenden Sie Ctrl+click, um eine Feature-Auswahl aus mehreren Kanten aufzubauen. CamCraft akzeptiert die erste Kante, auch wenn diese Kante allein keinen Bereich definieren kann; **Generate** prüft die fertige Auswahl. Eine scharfgeschaltete Zeile Boundary akzeptiert Flächen und Kanten unabhängig vom Auswahlmodus der Symbolleiste. Ihre offene Begrenzung kann getrennte Ketten enthalten, zwischen denen der Bereich erhalten bleibt. Sich kreuzende, berührende oder mehrdeutige Ketten werden abgelehnt; Contour fährt weiterhin an einer einzigen offenen Begrenzungskette entlang. Include- und Exclude-Begrenzungen müssen geschlossen bleiben. Eine Include- oder Exclude-Begrenzung kann auch eine geschlossene Kette oder ein ganzer Layer einer platzierten DXF-Skizze sein. Eine offene Kette wird dort abgelehnt, und die Meldung nennt sie beim Namen ("an include / exclude boundary must close - its picks spell an open chain; use it as the open boundary instead").
 
@@ -50,7 +50,7 @@ Stellen Sie unter **Heights** in **Face**, **2D-Kontur** oder **2D-Tasche** die 
 
 {{ <icon name="op-face" /> }} ![Ansicht von oben auf parallele Durchgänge beim Planfräsen über die Rohteiloberseite.](../../../operation-paths.svg#Face)
 
-**Zweck:** das Rohteil über dem Bauteil abtragen, meist als erster Arbeitsgang. Ein neues Planfräsen schneidet stufenweise von der Rohteiloberseite bis zur Oberseite des Bauteils. Auf der Registerkarte **Geometry** haben die Gruppen Startpunkt und Werkzeugaustrittspunkt jeweils eine Schaltfläche **Pick**: Ein Klick auf das Bauteil oder das Rohteil trägt den Punkt ein, und der Generator fängt ihn auf eine Ecke der Fläche. Die Auswahl ist nur auf dieser Registerkarte aktiv. Wählen Sie diesen Arbeitsgang statt einer Tasche, wenn die zu räumende Fläche die gesamte Rohteiloberseite ist und nicht ein Bereich innerhalb des Bauteils.
+**Zweck:** das Rohteil über dem Bauteil abtragen, meist als erster Arbeitsgang. Ein neues Planfräsen schneidet stufenweise von der Rohteiloberseite bis zur Oberseite des Bauteils. Auf der Registerkarte **Geometry** haben die Gruppen Start point (Startpunkt) und Exit point (Werkzeugaustrittspunkt) jeweils eine Schaltfläche **Pick**: Ein Klick auf das Bauteil oder das Rohteil trägt den Punkt ein, und der Generator fängt ihn auf eine Ecke der Fläche. Die Auswahl ist nur auf dieser Registerkarte aktiv. Wählen Sie diesen Arbeitsgang statt einer Tasche, wenn die zu räumende Fläche die gesamte Rohteiloberseite ist und nicht ein Bereich innerhalb des Bauteils.
 
 **Auswahl:** keine erforderlich. Standardmäßig wird der gesamte Rohteilumriss plangefräst (Planfräsen); eine Auswahl begrenzt die Bearbeitung auf einen kleineren Bereich.
 
@@ -59,11 +59,11 @@ Wenn Sie eine Fläche auswählen, zeigt die Höhenlegende im Ansichtsfenster unt
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
 | Höhen | Cut Z | Modelloberseite + 0 (Rohteiloberseite + 0, wenn kein Bauteil geladen ist) |
-| Höhen | Stufenweise bis Cut Z (Top Z, Schnitttiefe) | ein: Top Z leer (ab Rohteiloberseite), Schnitttiefe 0.5 mm |
+| Höhen | Stage down to Cut Z (Top Z, Stepdown) (stufenweise bis Cut Z; Schnitttiefe) | ein: Top Z leer (ab Rohteiloberseite), Stepdown (Schnitttiefe) 0.5 mm |
 | Höhen | Aufmaß an der Bodenfläche | 0 |
-| Durchgänge | Arbeitseingriff (Y-Abstand) | 3 |
-| Durchgänge | Löcher | Darüber heben (oder Im Leerschnitt queren, über Inseln heben; Gerade durchschneiden) |
-| Durchgänge | Durchgang beginnt bei | Auto, nicht verwendet: Die Zeilen verlaufen von Kante zu Kante, daher gibt es keine Reihenfolge von innen oder von außen |
+| Durchgänge | Stepover (Y spacing) (Arbeitseingriff, Y-Abstand) | 3 |
+| Durchgänge | Holes (Löcher) | Lift over (or Cut across air, lift over islands; Cut straight through) (darüber heben; im Leerschnitt queren, über Inseln heben; gerade durchschneiden) |
+| Durchgänge | Pass starts at (Durchgang beginnt bei) | Auto, nicht verwendet: Die Zeilen verlaufen von Kante zu Kante, daher gibt es keine Reihenfolge von innen oder von außen |
 
 Aktivieren Sie unter **Passes** die Option **Arc turns at row ends**, um die Wenden zwischen den Planfräszeilen abzurunden. Mit **Arc radius = half the row spacing** ist die Wende ein Halbkreis, wo dieser Platz hat. Um einen kleineren Wert für **Arc radius** einzustellen, deaktivieren Sie dieses Kontrollkästchen. Wo Platz ist, verbindet CamCraft zwei Viertelbögen mit einer geraden Bewegung außerhalb des Planfräsbereichs.
 
@@ -71,7 +71,7 @@ Aktivieren Sie unter **Passes** die Option **Arc turns at row ends**, um die Wen
 
 **Der größte Arbeitseingriff.** Ein Planfräsen lehnt einen Arbeitseingriff ab, der breiter ist als das, was sein Werkzeug in einer Zeile räumt: Zwischen zwei Zeilen bliebe eine Rippe stehen. Ein Schaftfräser räumt seinen Durchmesser. Ein Torusfräser räumt seine ebene Stirnfläche, also den Durchmesser abzüglich zweier Eckenradien: Ein Torusfräser mit 10 mm und 1 mm Eckenradius erlaubt höchstens 8 mm. Ein Planfräser mit Wendeschneidplatten räumt seinen Schnittdurchmesser an der Spitze (DC) abzüglich zweier Schneideneckenradien, nicht den größeren Durchmesser am oberen Ende seiner Schneide: Ein 45-Grad-Fräser mit DC 50 und einer Schneidenecke von 0.8 mm erlaubt höchstens 48.4 mm. Neben einer Wand lässt ein solcher Fräser einen Streifen stehen, den er nicht erreichen kann, und der Arbeitsgang weist darauf hin. Ein neues Planfräsen beginnt bei jedem Werkzeug mit 3 mm, stellen Sie daher für einen 2-mm-Schaftfräser einen kleineren Arbeitseingriff ein. Ein Planfräsen, das nur eine Zeile benötigt, liest keinen Arbeitseingriff.
 
-**Häufige Ablehnungen:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (Arbeitseingriff lässt Streifen, die das Werkzeug nicht erreicht); "staged facing needs a positive stepdown" (stufenweises Planfräsen braucht eine positive Schnitttiefe); "Top Z (first cut level) is below Cut Z" (erste Schnittebene liegt unter Cut Z); "clearance plane not above the first cut level" (Ebene des Sicherheitsabstands nicht über der ersten Schnittebene); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (Planfräsen bis Cut Z mit Abstand zu geschützten Elementen nicht möglich).
+**Häufige Ablehnungen:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (Arbeitseingriff lässt Streifen, die das Werkzeug nicht erreicht); "staged facing needs a positive stepdown" (stufenweises Planfräsen braucht eine positive Schnitttiefe); "Top Z (first cut level) is below Cut Z" (erste Schnittebene liegt unter Cut Z); "clearance plane not above the first cut level" (Sicherheitsebene nicht über der ersten Schnittebene); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (Planfräsen bis Cut Z mit Abstand zu geschützten Elementen nicht möglich).
 
 <a id="2d-contour"></a>
 
@@ -95,7 +95,7 @@ Aktivieren Sie unter **Passes** die Option **Arc turns at row ends**, um die Wen
 
 - **Radiale Bänder:** Das Band zum Schruppen schneidet bei `S + A`, jeder Durchgang `i` (`1..=N`) zum Schlichten schneidet bei `S + A * ((N - i) / N)`, sodass der letzte Schlichtdurchgang bei `S` liegt, und jeder Leerschnitt wiederholt diese letzte Werkzeugbahn an der Wand bei `S`. Das endgültige **Stock to leave** (`S`) bleibt an Wand und Bodenfläche stehen. Zum Beispiel ergeben `S = 0` mm, `A = 0.30` mm, `N = 2` und `1` Leerschnitt die Aufmaße der Bänder von `0.30, 0.15, 0, 0` mm: Das Band zum Schruppen lässt `0.30` mm stehen, Schlichtdurchgang 1 lässt `0.15` mm stehen, Schlichtdurchgang 2 schneidet auf `0` mm (`S`), und der Leerschnitt wiederholt diese Werkzeugbahn an der Wand bei `0` mm. Mit `S = 0.10` mm und denselben Werten für `A`, `N` und Leerschnitt ist jedes Band um `0.10` mm größer (`0.40, 0.25, 0.10, 0.10`), und es bleiben `0.10` mm Aufmaß stehen; das Aufmaß zum Schlichten `A` ist das Material zwischen dem Band zum Schruppen und `S`, nicht das endgültige Restmaterial.
 - **Schlichtvorschub:** **Override finish feed** (Gruppe Tool and cutting data) kopiert beim Aktivieren den aktuellen Wert von **Feed** in **Finish feed** und hält ihn dann unabhängig von späteren Änderungen an **Feed**; wird die Option deaktiviert, übernehmen die Durchgänge zum Schlichten und die Leerschnitte wieder **Feed**. Die Überschreibung bleibt im Arbeitsgang gespeichert, während die Sequenz ausgeschaltet ist.
-- **An- und Abfahrwege, Rückzüge und Ablehnungen:** Jedes Band verwendet die Einstellungen für die An- und Abfahrwege des Arbeitsgangs erneut und fährt zwischen radialen Bändern auf die Ebene für den Sicherheitsabstand zurück (Rückzug). Die bestehenden Einschränkungen der Fräserradiuskorrektur (G41/G42) gelten, und wenn ein späteres Band nicht sauber geschnitten werden kann (kein sauberer Schnitt), wird der Arbeitsgang abgelehnt, und die Meldung nennt ihn beim Namen.
+- **An- und Abfahrwege, Rückzüge und Ablehnungen:** Jedes Band verwendet die Einstellungen für die An- und Abfahrwege des Arbeitsgangs erneut und fährt zwischen radialen Bändern auf die Sicherheitsebene zurück (Rückzug). Die bestehenden Einschränkungen der Fräserradiuskorrektur (G41/G42) gelten, und wenn ein späteres Band nicht sauber geschnitten werden kann (kein sauberer Schnitt), wird der Arbeitsgang abgelehnt, und die Meldung nennt ihn beim Namen.
 - **Wann ein separater Arbeitsgang sinnvoll ist:** Verwenden Sie getrennte Arbeitsgänge zum Schruppen und Schlichten, wenn das Schlichten ein anderes Werkzeug oder eine andere Strategie zum Eintauchen erfordert, und verwenden Sie zum Ausräumen einer Taschenfläche einen separaten Durchgang zum Schlichten mit **2D-Tasche**, anstatt eine flächenräumende Werkzeugbahn zu wiederholen. Apply sendet die Werte über dieselbe rückgängig machbare Bearbeitung wie MCP, und ein ungültiger Wert wird abgelehnt, wobei die Meldung ihn benennt.
 
 Bei einem platzierten DXF-Profil hat jede offene Kette einer Skizze unter **Per-chain overrides** die Auswahl **Centerline**, **Left** oder **Right**. Left und Right setzen die Werkzeugmitte um einen Fräserradius plus **Stock to leave** von der Kette ab. Das in der Importreihenfolge erste Grundelement, das zur Kette gehört, legt deren Richtung fest. Direkte Elemente kommen vor aufgelösten INSERTs; die eigenen Elemente eines Blocks kommen vor verschachtelten INSERTs. Die Spiegelung wird vor dieser Auswahl angewendet. Grundelemente mit gemischten Richtungen haben keine einheitliche Zeichenrichtung, prüfen Sie daher die gemeldeten Endpunkte und die Vorschau. Left und Right verwenden diese Richtung nach **Reverse**; eine Änderung der Einstellung für Gleichlauffräsen im Arbeitsgang ändert die Schnittrichtung, nicht die gewählte physische Seite. Centerline behält die bestehende Fahrt auf der Kette (Mittellinie) bei. Eine ausdrückliche Wahl von Left/Right hat für diese Kette Vorrang vor der Einstellung Side des Arbeitsgangs. Geschlossene Ketten einer Skizze behalten ihre Auswahl Auto, Inside und Outside.
@@ -114,17 +114,17 @@ Mit **Do not touch** zeigt die Vorschau weiterhin die nominelle Fahrt. Sie liest
 
 | Gruppe | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Seite | Auto (Inside, Outside); Auto kann sich aufgrund der gewählten Ringe zu Inside auflösen und meldet dies |
-| Höhen | Rückzug (zwischen Durchgängen) | Rohteiloberkante + 10 |
-| Höhen | Schnitttiefe | 5 |
+| Geometrie | Side (Seite) | Auto (Inside, Outside); Auto kann sich aufgrund der gewählten Ringe zu Inside auflösen und meldet dies |
+| Höhen | Retract (Rückzug zwischen Durchgängen) | Rohteiloberkante + 10 |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
 | Höhen | Aufmaß an der Bodenfläche | 0 |
-| Durchgänge | Aufmaß | 0 |
-| Durchgänge | Steg: Anzahl / Breite / Höhe | 0 / 5 / 1 |
-| Anfahrweg / Abfahrweg | Anfahrweg/Abfahrweg | Linear, Länge 8 (None, Arc, Tangential, Perpendicular) |
-| Anfahrweg / Abfahrweg | Eintauchen | Plunge (Eintauchen), Helixradius 1 |
-| Genauigkeit und Ausgabe | Toleranz | 0.01 |
+| Durchgänge | Stock to leave (Aufmaß) | 0 |
+| Durchgänge | Tab count / width / height (Steg: Anzahl / Breite / Höhe) | 0 / 5 / 1 |
+| Anfahrweg / Abfahrweg | Lead in/out (Anfahrweg/Abfahrweg) | Linear, Länge 8 (None, Arc, Tangential, Perpendicular) |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Plunge (Eintauchen), Helixradius 1 |
+| Genauigkeit und Ausgabe | Tolerance (Toleranz) | 0.01 |
 
-Ein Steg darf nicht höher als der Schnitt sein. Bei eingeschalteten Stegen wird eine Steghöhe über der Schnitttiefe (Top Z minus Bottom Z) abgelehnt, wobei die Meldung sie benennt, zum Beispiel "tab height 14.7 mm is more than the cut depth 5 mm (top minus bottom)" (Steghöhe größer als die Schnitttiefe), sodass ein Sprung über einen Steg nie über die Ebene für den Sicherheitsabstand hinaus ansteigen kann.
+Ein Steg darf nicht höher als der Schnitt sein. Bei eingeschalteten Stegen wird eine Steghöhe über der Schnitttiefe (Top Z minus Bottom Z) abgelehnt, wobei die Meldung sie benennt, zum Beispiel "tab height 14.7 mm is more than the cut depth 5 mm (top minus bottom)" (Steghöhe größer als die Schnitttiefe), sodass ein Sprung über einen Steg nie über die Sicherheitsebene hinaus ansteigen kann.
 
 **Stegpositionen.** Standardmäßig werden die Stege gleichmäßig um jeden geschlossenen Ring verteilt. Um jeden Steg dort zu platzieren, wo der Auftrag ihn braucht, geben Sie seine Position als X/Y-Punkt im Modell an: über MCP mit `edit_operation` und `"params": { "tab_count": 2, "picks": { "tabs": [[10, -20], [30, 5]] } }` (die Anzahl muss der Zahl der Positionen entsprechen); die Projektdatei speichert sie unter `picks.tabs`, und eine solche Datei wird als Version 104 gespeichert, sodass ein älteres CamCraft sie ablehnt, anstatt die Stege gleichmäßig zu verteilen. Die Seite Contour zeigt vorerst nur die Steganzahl. Jede Position gehört zu dem geschlossenen Ring, der ihr am nächsten liegt – wählen Sie auf der Wand oder daneben, innerhalb von anderthalb Werkzeugdurchmessern plus dem Aufmaß von der Werkzeugbahn des Fräsers – und dort wird ein Steg zentriert. Jeder Ring, den die Steganzahl mit Stegen versehen würde – jeder unterhalb der Stegoberkante geschnittene Ring, bei einer Kontur über das ganze Modell die Ringe jedes Tiefenbands –, braucht mindestens eine Position: Ein Ring ohne Position könnte sein Teil freischneiden, daher wird die Kontur abgelehnt, und der in der Ablehnung angegebene Ort markiert diesen Ring. Nur ein Ring, auf den kein Steg passt, bleibt unterhalb der Stegoberkante ganz stehen, so wie bei der Steganzahl. Eine Ablehnung benennt einen Steg mit seiner Nummer in der Liste. Für den Steg gilt dieselbe Regel wie für einen gezählten Steg: Unterhalb der Stegoberkante bleiben seine Breite plus der Werkzeugdurchmesser ungeschnitten, breiter, wo eine Ecke oder ein An- oder Abfahrweg dies erfordert, um die Breite zu halten; verschoben wird er nie. Eine Position, an der die Regel nicht eingehalten werden kann, wird abgelehnt, wobei die Meldung sie benennt, und nichts wird geschnitten: außerhalb aller Ringe, zwei Stege, die sich überschneiden oder zu einem zusammenwachsen, ein Steg, der länger als sein Ring ist, ein Ring, der nicht unterhalb der Stegoberkante geschnitten wird, ein Steg, in den ein anderer Schnitt hineinschneidet. Ein Startpunkt neben angegebenen Positionen, eine geschwenkte Kontur (3+2), eine DXF-Skizze als Quelle, offene Züge und Elemente unter **Do not touch** führen vorerst dazu, dass angegebene Positionen abgelehnt werden; die Auswahl im Ansichtsfenster und eine Liste auf der Seite Contour folgen im nächsten Ausbauschritt.
 
@@ -160,13 +160,13 @@ Bei Korrektur in der CNC-Steuerung oder Verschleißkorrektur (**In control (G41/
 
 2D Contour akzeptiert Flächen und Kanten für **Do not touch** (Gruppe Geometry, **Boundaries**). Das ganze Werkzeug bleibt bei Schnitten, An- und Abfahrwegen, Leerwegen und beim Eintauchen von ihnen frei. Ein Schnitt, der nicht frei bleiben kann, wird abgelehnt, und die Meldung nennt ihn beim Namen.
 
-**Schlichtfolge.** Ist **Finish in this operation** aktiviert (Gruppe Passes), schneidet die Kontur eine Schlichtfolge an gewählten geschlossenen Ringen, an gewählten offenen Kantenzügen und bei Quellen vom gesamten Modell und vom Rohteil. Das Band zum Schruppen schneidet mit dem Aufmaß plus **Finish allowance**. Die Durchgänge zum Schlichten stellen dann in gleichen Teilen bis auf das Aufmaß zu, und jeder Leerschnitt schneidet mit dem Aufmaß. Die Bodenfläche bleibt in jedem Band auf dem Aufmaß. Das Band zum Schruppen schneidet mit **Feed**; die Bänder zum Schlichten und für den Leerschnitt schneiden mit **Finish feed** oder, wenn kein eigener Wert gesetzt ist, mit Feed, und die Vorschübe der An- und Abfahrwege folgen dem Vorschub ihres Bandes. Jedes Band wird neu geplant, mit eigenen An- und Abfahrwegen und Tiefenebenen, und das Werkzeug fährt zwischen den Bändern auf die Ebene des Sicherheitsabstands hoch. Ein radiales Band wird vollständig geschnitten, mit jedem Ring, Kantenzug und jeder Tiefenebene darin, bevor das nächste Band beginnt. Kann ein Band nicht geschnitten werden, wird der Arbeitsgang abgelehnt, und die Meldung nennt das Band und seinen Abstand zur Wand, zum Beispiel `rough band 1 of 2 at 6.0000 mm from the wall`.
+**Schlichtfolge.** Ist **Finish in this operation** aktiviert (Gruppe Passes), schneidet die Kontur eine Schlichtfolge an gewählten geschlossenen Ringen, an gewählten offenen Kantenzügen und bei Quellen vom gesamten Modell und vom Rohteil. Das Band zum Schruppen schneidet mit dem Aufmaß plus **Finish allowance**. Die Durchgänge zum Schlichten stellen dann in gleichen Teilen bis auf das Aufmaß zu, und jeder Leerschnitt schneidet mit dem Aufmaß. Die Bodenfläche bleibt in jedem Band auf dem Aufmaß. Das Band zum Schruppen schneidet mit **Feed**; die Bänder zum Schlichten und für den Leerschnitt schneiden mit **Finish feed** oder, wenn kein eigener Wert gesetzt ist, mit Feed, und die Vorschübe der An- und Abfahrwege folgen dem Vorschub ihres Bandes. Jedes Band wird neu geplant, mit eigenen An- und Abfahrwegen und Tiefenebenen, und das Werkzeug fährt zwischen den Bändern auf die Sicherheitsebene hoch. Ein radiales Band wird vollständig geschnitten, mit jedem Ring, Kantenzug und jeder Tiefenebene darin, bevor das nächste Band beginnt. Kann ein Band nicht geschnitten werden, wird der Arbeitsgang abgelehnt, und die Meldung nennt das Band und seinen Abstand zur Wand, zum Beispiel `rough band 1 of 2 at 6.0000 mm from the wall`.
 
-Eine Auswahlliste kann geschlossene Ringe zusammen mit offenen Kantenzügen enthalten. Jedes radiale Band schneidet dann zuerst seine Ringe und danach seine Kantenzüge, und das Werkzeug fährt zwischen beiden auf die Ebene des Sicherheitsabstands hoch. Stege, Elemente für **Do not touch**, Korrektur in der CNC-Steuerung oder Verschleißkorrektur, ein 3+2-Schwenken und eine DXF-Skizze als Quelle werden zusammen mit der Schlichtfolge abgelehnt, mit Nennung beim Namen, und nicht als einzelner Durchgang geschnitten.
+Eine Auswahlliste kann geschlossene Ringe zusammen mit offenen Kantenzügen enthalten. Jedes radiale Band schneidet dann zuerst seine Ringe und danach seine Kantenzüge, und das Werkzeug fährt zwischen beiden auf die Sicherheitsebene hoch. Stege, Elemente für **Do not touch**, Korrektur in der CNC-Steuerung oder Verschleißkorrektur, ein 3+2-Schwenken und eine DXF-Skizze als Quelle werden zusammen mit der Schlichtfolge abgelehnt, mit Nennung beim Namen, und nicht als einzelner Durchgang geschnitten.
 
 **Startpunkt auf einem offenen Kantenzug.** Ein Startpunkt, den Sie auf einem offenen Kantenzug des Bauteils oder des Rohteils wählen, wird an dem Ende des Kantenzugs übernommen, an dem der Schnitt beginnt. Der Punkt ist ein Punkt des Kantenzugs, nicht der Werkzeugbahn. Eine Auswahl am anderen Ende, entlang des Kantenzugs oder an einem Start, der zu zwei Enden gehören könnte, wird abgelehnt, und die Meldung nennt das Ende, das Sie wählen müssen.
 
-**Nicht lesbare Bauteile werden abgelehnt.** Eine Kontur meldet keinen Schnitt und kein "the part is solid below it" (das Bauteil ist darunter massiv) mehr, wenn ein Tiefenquerschnitt des Bauteils nicht gelesen werden kann. Werkzeugbahnen für das gesamte Modell, für Bauteile, zum Vermeiden und für ausgewählte Elemente lehnen ab und melden ausdrücklich, dass der Querschnitt nicht gelesen werden kann (zum Beispiel bei einer offenen oder nicht-mannigfaltigen Wandung). Ein Außenumriss, der sich beim Normalisieren zu nichts auflöst, wird nicht mehr als frei gelesen. Reparieren Sie das Modell oder importieren Sie es neu und generieren Sie dann erneut.
+**Nicht lesbare Bauteile werden abgelehnt.** Eine Kontur meldet keinen Schnitt und kein "the part is solid below it" (das Bauteil ist darunter massiv) mehr, wenn ein Tiefenquerschnitt des Bauteils nicht gelesen werden kann. Werkzeugbahnen für das gesamte Modell, für Bauteile, zum Vermeiden und für ausgewählte Elemente lehnen ab und melden ausdrücklich, dass der Querschnitt nicht gelesen werden kann (zum Beispiel bei einer offenen oder nicht-mannigfaltigen Hülle). Ein Außenumriss, der sich beim Normalisieren zu nichts auflöst, wird nicht mehr als frei gelesen. Reparieren Sie das Modell oder importieren Sie es neu und generieren Sie dann erneut.
 
 **Nicht über Mitte schneidende Werkzeuge.** Ein Werkzeug, das nicht über Mitte schneidet, taucht an einem Anfahrweg oder von Ebene zu Ebene nur dort ein, wo seine gesamte Kreisfläche frei vom deklarierten Rohteil der Aufspannung ist. CamCraft weist dies gegen eine konservative Hülle des Rohteils nach, die um den Netzfehler des Rohteils vergrößert ist (bei einem Rundstab ist die echte Rundung zwischen den Sehnen des Netzes eingeschlossen). Ohne deklariertes Rohteil oder wenn es eine Überlappung der Kreisfläche mit der Hülle gibt, wird das Eintauchen mit namentlicher Meldung abgelehnt, ebenso ein Rohteil, dessen Netzgenauigkeit unbekannt ist.
 
@@ -192,14 +192,14 @@ Wählen Sie bei einem DXF-Profil geschlossene Ketten oder einen Layer des Profil
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Durchgänge | Strategie | Auto (Zigzag, Waterline, Versatzringe); Auto verwendet Waterline bei einem runden Umriss, sonst Zigzag |
-| Durchgänge | Zeilenabstand | 3 |
-| Durchgänge | Aufmaß | 0 |
+| Durchgänge | Strategy (Strategie) | Auto (Zigzag, Waterline, Versatzringe); Auto verwendet Waterline bei einem runden Umriss, sonst Zigzag |
+| Durchgänge | Stepover (Zeilenabstand) | 3 |
+| Durchgänge | Stock to leave (Aufmaß) | 0 |
 | Durchgänge | Optimale Last (% von D) | etwa 14.6 (von den Versatzringen verwendet) |
-| Durchgänge | Durchgang beginnt bei | Auto (Inside, Outside); von Waterline und Versatzringen verwendet |
-| Höhen | Schnitttiefe | 5 |
+| Durchgänge | Pass starts at (Durchgang beginnt bei) | Auto (Inside, Outside); von Waterline und Offset rings (Versatzringen) verwendet |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
 | Höhen | Aufmaß an der Bodenfläche | 0 |
-| Anfahrweg / Abfahrweg | Eintauchen | Helix, Radius 1 (Eintauchen, Rampe, Bogen) |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Helix, Radius 1 (Plunge (Eintauchen), Ramp (Rampe), Arc (Bogen)) |
 
 **Ein für den Postprozessor zu kleiner Schritt.** Der Abstand der Durchgänge (die seitliche Zustellung oder der Schritt, den **Optimal load** ergibt) muss mindestens 0.001 mm betragen, das ist der kleinste Schritt, den eine vom Postprozessor ausgegebene Koordinate darstellen kann. Ein kleinerer Schritt würde Bewegungen ausgeben, die auf dasselbe Wort gerundet werden. Deshalb wird er mit namentlicher Meldung abgelehnt, bevor irgendeine Geometrie aufgebaut wird ("stepover ... mm is below the 0.001 mm posting lattice" (seitliche Zustellung liegt unter dem Ausgaberaster) oder "optimal-load step ..." (Schritt aus optimaler Last)).
 
@@ -229,9 +229,9 @@ Wählen Sie bei einem DXF-Profil geschlossene Ketten oder einen Layer des Profil
 - **Outside** beginnt am Außenrand des Bereichs und arbeitet nach innen. Bei einer Begrenzung Outside ist der Außenrand die Rohteilkante.
 - **Inside** beginnt an der Insel oder an der Wand des Bauteils und arbeitet nach außen.
 
-Nur die Ringstrategien (Waterline, Versatzringe) haben eine Reihenfolge der Ringe. Bei Ringdurchgängen um ein Bauteil hebt ein Leerweg zwischen Ringen, der nicht auf Tiefe bleiben kann, auf die Ebene **Between passes** ab (**Lead in / Lead out > Linking > Between passes**): **Clearance plane** hebt auf die Höhe des Sicherheitsabstands ab, und **Retract plane** oder **Keep down** hebt auf die Ebene für den Rückzug ab, wobei der gruppierte Abhebe-Hinweis die Ebene nennt. Wenn Sie bei Waterline oder Versatzringen **Helix**, **Ramp** oder **Plunge** zusammen mit **Inside** oder **Outside** wählen, bleibt diese Art des Eintauchens erhalten, und es wird eine beratende Warnung (`entry_not_recommended`) ausgegeben, die **Arc** empfiehlt. Zigzag-Zeilen und die Restmaterialbearbeitung behalten ihre eigene Reihenfolge und ihre früheren Leerwege. Wenn Sie dort Inside oder Outside einstellen, weisen die Hinweise zur Werkzeugbahn darauf hin, dass die Option nicht verwendet wird.
+Nur die Ringstrategien (Waterline, Offset rings (Versatzringe)) haben eine Reihenfolge der Ringe. Bei Ringdurchgängen um ein Bauteil hebt ein Leerweg zwischen Ringen, der nicht auf Tiefe bleiben kann, auf die Ebene **Between passes** ab (**Lead in / Lead out > Linking > Between passes**): **Clearance plane** hebt auf die Sicherheitshöhe ab, und **Retract plane** oder **Keep down** hebt auf die Ebene für den Rückzug ab, wobei der gruppierte Abhebe-Hinweis die Ebene nennt. Wenn Sie bei Waterline oder Offset rings **Helix**, **Ramp** oder **Plunge** zusammen mit **Inside** oder **Outside** wählen, bleibt diese Art des Eintauchens erhalten, und es wird eine beratende Warnung (`entry_not_recommended`) ausgegeben, die **Arc** empfiehlt. Zigzag-Zeilen und die Restmaterialbearbeitung behalten ihre eigene Reihenfolge und ihre früheren Leerwege. Wenn Sie dort Inside oder Outside einstellen, weisen die Hinweise zur Werkzeugbahn darauf hin, dass die Option nicht verwendet wird.
 
-**Do not touch** gilt auch für die 2D-Tasche, einschließlich der Restmaterialbearbeitung. Wählen Sie unter **Geometry > Boundary > Boundaries** (Begrenzungen) **Pick protected** und wählen Sie Flächen des Modells oder Kantenketten aus. Wählen Sie **Done**, stellen Sie **Clearance** (Sicherheitsabstand) ein und wählen Sie **Apply**. Der Sperrbereich schützt die Schneiden, den Schaft und den Werkzeughalter bei Schnitten, beim Eintauchen, bei Leerwegen mit Keep-down, bei Leerwegen im Eilgang und beim abschließenden Abheben auf den Sicherheitsabstand. Der Sicherheitsabstand kommt als zusätzlicher Abstand zu **Stock to leave** hinzu. Ein Schnitt, für den kein sicherer Platz vorhanden ist, wird mit namentlicher Meldung abgelehnt; prüfen Sie das verbleibende Rohteil um die geschützten Elemente. Das MCP-Werkzeug `set_operation_do_not_touch` setzt denselben Schutz.
+**Do not touch** gilt auch für die 2D-Tasche, einschließlich der Restmaterialbearbeitung. Wählen Sie unter **Geometry > Boundary > Boundaries** (Begrenzungen) **Pick protected** und wählen Sie Flächen des Modells oder Kantenketten aus. Wählen Sie **Done**, stellen Sie **Clearance** (Sicherheitsabstand) ein und wählen Sie **Apply**. Der Sperrbereich schützt die Schneiden, den Schaft und den Werkzeughalter bei Schnitten, beim Eintauchen, bei Leerwegen mit Keep-down, bei Leerwegen im Eilgang und beim abschließenden Abheben auf die Sicherheitshöhe. Der Sicherheitsabstand kommt als zusätzlicher Abstand zu **Stock to leave** hinzu. Ein Schnitt, für den kein sicherer Platz vorhanden ist, wird mit namentlicher Meldung abgelehnt; prüfen Sie das verbleibende Rohteil um die geschützten Elemente. Das MCP-Werkzeug `set_operation_do_not_touch` setzt denselben Schutz.
 
 Eine geplante Eckenentlastung, die kein Durchgang erreichen kann, ist kein ausgeführter Schnitt. Die Hinweise zum Arbeitsgang bezeichnen die Ecke der Begrenzung: `corner relief at (x, y) is not cut: no pass vertex reaches the relief spur`. Jede ausgelassene Ecke wird einmal genannt, auch über mehrere Ebenen hinweg. Das Material bleibt an dieser Ecke stehen. Prüfen Sie die Werkzeugbahn und ändern Sie bei Bedarf das Werkzeug, die Begrenzung oder die Wahl der Entlastung; generieren Sie neu und prüfen Sie das Ergebnis, bevor Sie es mit dem Postprozessor ausgeben.
 
@@ -291,9 +291,9 @@ Eine nicht nachgewiesene Bohrung wird nie als Luft gewertet. Wo keine Bohrung na
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
 | Durchgänge | Optimale Last (% von D) | etwa 14.6 |
-| Durchgänge | Aufmaß | 0 |
-| Höhen | Schnitttiefe | 5 |
-| Anfahrweg / Abfahrweg | Eintauchen | Helix, Radius 1 |
+| Durchgänge | Stock to leave (Aufmaß) | 0 |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Helix, Radius 1 |
 
 Adaptive und Offset rings legen den Abstand ihrer Durchgänge durch **Optimal load** x Werkzeugdurchmesser fest, nicht durch eine seitliche Zustellung. Ein MCP- oder Skriptaufruf, der ein `stepover` für 2D Adaptive oder für eine 2D- oder 3D-Tasche (Pocket) mit Adaptive oder Offset rings angibt, wird abgelehnt, und die Meldung nennt den Parameter: Setzen Sie `optimal_load` (seitliche Zustellung / Werkzeugdurchmesser, höchstens 0.5) und lassen Sie `stepover` weg. Eine seitliche Zustellung, die ein früherer Aufruf gespeichert hat, wird nicht abgelehnt.
 
@@ -307,13 +307,13 @@ Ist **Entry positions (pre-drilled)** eingeschaltet, kann der Plan Spiral an ein
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Durchgänge | Maximaler Eingriff | 90 Grad; der Vorwärtsschritt wird verkleinert, um diese Grenze einzuhalten |
-| Durchgänge | Schleifenbreite | Der gesamte verfügbare Platz; optional den von den Schleifenmitten überstrichenen Streifen begrenzen |
-| Durchgänge | Rückweg | Auto: ein Microlift von 0.3 mm, wenn der Sicherheitsabstand es zulässt, sonst Retract (Rückzug) |
+| Durchgänge | Max engagement (maximaler Eingriff) | 90 Grad; der Vorwärtsschritt wird verkleinert, um diese Grenze einzuhalten |
+| Durchgänge | Loop width (Schleifenbreite) | Der gesamte verfügbare Platz; optional den von den Schleifenmitten überstrichenen Streifen begrenzen |
+| Durchgänge | Return (Rückweg) | Auto: ein Microlift von 0.3 mm, wenn die Sicherheitshöhe es zulässt, sonst Retract (Rückzug) |
 | Durchgänge | Microlift-Höhe | 0.3 mm, wenn Microlift gewählt ist |
-| Vorschübe | Vorschub für den Rückweg | Schnittvorschub; optional einen anderen Vorschub angeben |
+| Feeds (Vorschübe) | Return feed (Vorschub für den Rückweg) | Schnittvorschub; optional einen anderen Vorschub angeben |
 
-Der maximale Eingriff muss über 0 liegen und darf höchstens 180 Grad betragen. Eine angegebene Schleifenbreite muss positiv sein; der verfügbare Kanal begrenzt ihre tatsächliche Breite. Ein Microlift oberhalb der Sicherheitshöhe wird abgelehnt. Wählen Sie Retract (Rückzug), wenn der Rückweg höher ansteigen muss. Diese Bedienelemente gelten nicht für Spiral.
+Max engagement (maximaler Eingriff) muss über 0 liegen und darf höchstens 180 Grad betragen. Eine angegebene Schleifenbreite muss positiv sein; der verfügbare Kanal begrenzt ihre tatsächliche Breite. Ein Microlift oberhalb der Sicherheitshöhe wird abgelehnt. Wählen Sie Retract (Rückzug), wenn der Rückweg höher ansteigen muss. Diese Bedienelemente gelten nicht für Spiral.
 
 **Pass starts at** (Registerkarte Passes) legt fest, wo jede Ebene beginnt. Es ist dieselbe Option wie bei 2D Offset:
 
@@ -323,7 +323,7 @@ Der maximale Eingriff muss über 0 liegen und darf höchstens 180 Grad betragen.
 
 Die Methode Trochoidal (trochoidal) hat keine Reihenfolge der Ringe: Sie lehnt Inside und Outside ab.
 
-**Do not touch** (Registerkarte Geometry, **Boundaries**): wie bei 2D Offset, bei beiden Methoden. 2D Adaptive plant einen Bereich für alle Ebenen, daher deckt seine Sperrzone jede Ebene von der Bodenfläche bis zur Höhe des Sicherheitsabstands ab. Neben einem geschützten Objekt, das niedriger ist als die Oberkante des Schnitts, lässt es mehr Rohteil stehen als 2D Offset, das Ebene für Ebene sperrt.
+**Do not touch** (Registerkarte Geometry, **Boundaries**): wie bei 2D Offset, bei beiden Methoden. 2D Adaptive plant einen Bereich für alle Ebenen, daher deckt seine Sperrzone jede Ebene von der Bodenfläche bis zur Sicherheitshöhe ab. Neben einem geschützten Objekt, das niedriger ist als die Oberkante des Schnitts, lässt es mehr Rohteil stehen als 2D Offset, das Ebene für Ebene sperrt.
 
 **Häufige Ablehnungen:** wie bei Pocket. Bei **Method = Trochoidal** (trochoidal) ein anderer Wert von **Pass starts at** als Auto.
 
@@ -376,7 +376,7 @@ Jeder Schnitt in voller Werkzeugbreite wird an der Werkzeugbahn benannt. Lesen S
 
 **Approach distance** (Registerkarte **Lead in / Lead out**, Gruppe **Approach**) gilt, wenn **Pass starts at** auf **Inside** oder **Outside** steht. Es ist der Abstand außerhalb der Rohteilkante, in dem das Werkzeug im Leerschnitt auf die Schnitttiefe nach unten geht, bevor es zum ersten Schnitt hineinfährt. Der Standardwert ist 2 mm, und null ist zulässig. Die Zeile ist bei Auto ausgeblendet. 2D Pocket und 2D Adaptive haben dieselbe Zeile. Eine Änderung ist ein einzelner Rückgängig-Schritt, und die Projektdatei behält den Wert. Agenten setzen ihn als `links.approach.approach_distance` mit `edit_operation` oder `add_operation`. Ein negativer Wert wird abgelehnt, und die Meldung nennt ihn beim Namen: "the approach distance outside the stock must be zero or a positive length in mm" (der Anfahrabstand außerhalb des Rohteils muss null oder eine positive Länge in mm sein).
 
-**Ringverbindungen in der Ebene und benannte Abhebebewegungen:** Bei Durchgängen mit Waterline und Offset rings um ein Bauteil herum (bei 2D Offset, 2D Pocket und dem Rückfall von 2D Adaptive auf Ringe), bei denen **Pass starts at** auf **Inside**, **Outside** oder **Auto** steht, bleiben die Ringe auf Tiefe und werden in der Schnittebene verbunden. Wo bei **Inside** und **Outside** die Rohteilkante nahe an einer gekrümmten Wand des Bauteils liegt, liest CamCraft die Wand des Bauteils als eine einzige Wand (mit einer Begrenzungstoleranz von 10 um, die Unterschiede beim Abflachen von Bögen auf beiden Seiten abdeckt), statt winzige Wandstücke abzuspalten; so wird vermieden, dass das Werkzeug über das Bauteil hinweg zu winzigen Stücken abhebt und dort in Material eintaucht. CamCraft weist entweder eine gerade Sehne im Vorschub durch Leerschnitt oder bereits zerspantes Material nach oder einen Weg entlang der Kante des Bereichs innerhalb von **Max stay-down distance**, der nicht in voller Werkzeugbreite schneidet. Das Werkzeug hebt nur ab, wenn keine Verbindung in der Ebene nachgewiesen werden kann, und folgt dabei **Lead in / Lead out > Linking > Between passes**: Es hebt auf die Höhe des Sicherheitsabstands ab, wenn **Between passes** auf **Clearance plane** steht, oder auf die Rückzugsebene, wenn **Between passes** auf **Retract plane** oder **Keep down** steht. Die Abhebebewegungen werden nach Grund und Ebene gruppiert. Jede Gruppe fügt einen Hinweis hinzu, der die Ebene (`the tool lifted to the clearance height` oder `the tool lifted to the retract plane`), die Anzahl der Abhebebewegungen, die Position der ersten Abhebebewegung und den Grund nennt (Verlassen des freien Bereichs, Treffen einer Spannvorrichtung Do not touch, Kreuzen eines geplanten Schnitts, Schneiden von Restmaterial in voller Werkzeugbreite, Überschreiten des maximalen Abstands beim Untenbleiben oder kein zertifizierter Bereich). Geschlossene Taschen, Zigzag-Zeilen und Spiralen von Adaptive behalten ihre bisherigen Verbindungen.
+**Ringverbindungen in der Ebene und benannte Abhebebewegungen:** Bei Durchgängen mit Waterline und Offset rings um ein Bauteil herum (bei 2D Offset, 2D Pocket und dem Rückfall von 2D Adaptive auf Ringe), bei denen **Pass starts at** auf **Inside**, **Outside** oder **Auto** steht, bleiben die Ringe auf Tiefe und werden in der Schnittebene verbunden. Wo bei **Inside** und **Outside** die Rohteilkante nahe an einer gekrümmten Wand des Bauteils liegt, liest CamCraft die Wand des Bauteils als eine einzige Wand (mit einer Begrenzungstoleranz von 10 um, die Unterschiede beim Abflachen von Bögen auf beiden Seiten abdeckt), statt winzige Wandstücke abzuspalten; so wird vermieden, dass das Werkzeug über das Bauteil hinweg zu winzigen Stücken abhebt und dort in Material eintaucht. CamCraft weist entweder eine gerade Sehne im Vorschub durch Leerschnitt oder bereits zerspantes Material nach oder einen Weg entlang der Kante des Bereichs innerhalb von **Max stay-down distance**, der nicht in voller Werkzeugbreite schneidet. Das Werkzeug hebt nur ab, wenn keine Verbindung in der Ebene nachgewiesen werden kann, und folgt dabei **Lead in / Lead out > Linking > Between passes**: Es hebt auf die Sicherheitshöhe ab, wenn **Between passes** auf **Clearance plane** steht, oder auf die Rückzugsebene, wenn **Between passes** auf **Retract plane** oder **Keep down** steht. Die Abhebebewegungen werden nach Grund und Ebene gruppiert. Jede Gruppe fügt einen Hinweis hinzu, der die Ebene (`the tool lifted to the clearance height` oder `the tool lifted to the retract plane`), die Anzahl der Abhebebewegungen, die Position der ersten Abhebebewegung und den Grund nennt (Verlassen des freien Bereichs, Treffen einer Spannvorrichtung Do not touch, Kreuzen eines geplanten Schnitts, Schneiden von noch nicht zerspantem Rohteil in voller Werkzeugbreite, Überschreiten des maximalen Abstands beim Untenbleiben oder kein zertifizierter Bereich). Geschlossene Taschen, Zigzag-Zeilen und Spiralen von Adaptive behalten ihre bisherigen Verbindungen.
 
 **Arc-Eintauchen im Leerschnitt:** Bei Ringdurchgängen um ein Bauteil mit **Pass starts at** auf **Inside** oder **Outside** (oder **Auto**, sobald aufgelöst) ergibt die Wahl **Entry > Type = Arc** ein **Arc**-Eintauchen, das im Leerschnitt um Werkzeugradius plus **Approach distance** außerhalb des Rohteilquaders eintaucht, im Vorschub auf Schnitttiefe fährt und sich in der Schnittebene mit einem tangentialen G17-Bogen auf den ersten Ring bewegt. **Arc radius** ist standardmäßig der Werkzeugdurchmesser (`Auto`) und **Arc sweep** standardmäßig 90 Grad (`Auto`, bis zu 90 Grad); passt der Nennradius nicht, versucht CamCraft bis zu vier aufeinanderfolgende Halbierungen und fügt einen Hinweis hinzu, wenn es einen kleineren Radius verwendet. Der Nennradius und diese vier kleineren Radien ergeben höchstens fünf Versuche. Passt bei **Outside** mit **Arc** kein Eintauchen im Leerschnitt, lehnt die Erzeugung ab und nennt den Fall in der Meldung (`entry refused: no air room for an Outside entry...`), statt auf eine Helix oder Rampe auszuweichen; beim Wiedereintritt nach einem Abheben auf Material versucht sie zuerst einen Anfahrweg im Leerschnitt, dann das Eintauchen auf die in dieser Tiefe bereits geschnittene Bodenfläche, und lehnt mit Nennung des Falls ab, wenn beides nicht passt. Der Platz für den Leerschnitt richtet sich nach der gesamten Silhouette des Rohteils in Werkzeugrichtung, sodass auch ein dünner Flansch eines Modell-Rohteils zählt: 2D Offset und ein 2D Adaptive, das auf seine Ringe zurückfällt, fahren nie durch ihn hindurch nach unten. Wo kein Anfahrweg aus dem Leerschnitt das Bauteil hinter dem Flansch erreicht, wird die Ebene abgelehnt, und die Meldung nennt dies ("no air room for an Outside entry"). Ein einseitiger Flansch, der breiter als der Körper ist, wird für **Outside** abgelehnt, und ein 2D Offset auf **Auto** nahe einem solchen Flansch lehnt ebenfalls ab, ohne auf Inside auszuweichen. Passt bei **Inside** mit **Arc** kein Eintauchen im Leerschnitt, verwendet CamCraft ersatzweise eine benannte Helix oder Rampe (Hinweiswarnung `entry_stand_in`) oder lehnt mit Nennung des Falls ab, wenn beides nicht passt.
 
@@ -407,13 +407,13 @@ Jeder Schnitt in voller Werkzeugbreite wird an der Werkzeugbahn benannt. Lesen S
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
 | Geometrie | A X, A Y / B X, B Y | (-20, 0) / (20, 0) |
-| Geometrie | Nutbreite | 4 |
-| Geometrie | Über A hinaus verlängern / Über B hinaus verlängern | 0 / 0 |
-| Geometrie | Bodenflächenradius | 0 (ebene Bodenfläche) |
-| Durchgänge | Seitliche Zustellung / Aufmaß | 3 / 0 |
-| Durchgänge | Durchgang beginnt bei | Auto (fest) |
-| Höhen | Schnitttiefe | 5 |
-| Anfahrweg / Abfahrweg | Eintauchen | Plunge (Eintauchen), Helixradius 1 |
+| Geometrie | Slot width (Nutbreite) | 4 |
+| Geometrie | Extend past A (über A hinaus verlängern) / Extend past B (über B hinaus verlängern) | 0 / 0 |
+| Geometrie | Floor radius (Bodenflächenradius) | 0 (ebene Bodenfläche) |
+| Durchgänge | Stepover / Stock to leave (Seitliche Zustellung / Aufmaß) | 3 / 0 |
+| Durchgänge | Pass starts at (Durchgang beginnt bei) | Auto (fest) |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Plunge (Eintauchen), Helixradius 1 |
 
 Slot schneidet in jeder Tiefe einen durchgehenden Durchgang. Er folgt der Mittellinie der Nut, wenn die Schnittbreite dem Werkzeugdurchmesser entspricht. Ein breiterer Schnitt verbindet die Zeilen und endet mit einem Umlauf entlang der Wände.
 
@@ -423,19 +423,19 @@ Aktivieren Sie auf **Passes** die Option **Arc turns at row ends**, um die Ecken
 
 Bei Face, 2D Contour und Slot sind Bogenwenden standardmäßig deaktiviert. Ein ausdrücklich angegebener Radius muss mindestens 0.01 mm und darf höchstens so groß wie der Werkzeugradius sein.
 
-Die Felder A und B befinden sich auf der Registerkarte Geometry in einem eigenen Abschnitt **Manual**; die Nutbreite und die Zeilen für die Verlängerungen liegen außerhalb davon. Solange die Registerkarte Geometry des Arbeitsgangs geöffnet ist, nichts ausgewählt ist und Properties sichtbar ist, markiert das Ansichtsfenster A und B mit Kreuzen und zeichnet die Linie zwischen ihnen. Die Markierungen folgen jeder Änderung, noch bevor Sie Apply wählen. Sie dienen nur der Anzeige; die übernommene Änderung ist die Parameteränderung, die rückgängig gemacht werden kann.
+Die Felder A und B befinden sich auf der Registerkarte Geometry in einem eigenen Abschnitt **Manual**; Slot width (Nutbreite) und die Zeilen für die Verlängerungen liegen außerhalb davon. Solange die Registerkarte Geometry des Arbeitsgangs geöffnet ist, nichts ausgewählt ist und Properties sichtbar ist, markiert das Ansichtsfenster A und B mit Kreuzen und zeichnet die Linie zwischen ihnen. Die Markierungen folgen jeder Änderung, noch bevor Sie Apply wählen. Sie dienen nur der Anzeige; die übernommene Änderung ist die Parameteränderung, die rückgängig gemacht werden kann.
 
 **Prüfung von Breite und Aufmaß beim Bearbeiten:** Eine Änderung von **Slot width**, **Stock to leave** oder **Floor radius** prüft beim Übernehmen der Änderung (in der App mit **Apply** und über MCP `edit_operation`), ob das Werkzeug passt, und lässt das Dokument unverändert, wenn das Werkzeug nicht passen kann. Der verfügbare Platz ist `width - 2 * stock_to_leave`; ein Schnitt über die volle Breite auf der Mittellinie, bei dem der Werkzeugdurchmesser diesem Platz entspricht, ist zulässig, und jedes breitere Werkzeug wird mit einer Meldung abgelehnt, die es benennt (`the tool '<tool>' is <d> wide and the slot is <w> wide[ with <leave> left on each wall]: choose a tool of <room> or less` oder `no tool fits - make the stock to leave smaller`, wenn `width - 2 * stock_to_leave <= 0`). Das Bearbeiten nicht damit zusammenhängender Felder wie Vorschübe oder Höhen einer vorhandenen schmalen Nut gelingt weiterhin, sodass ältere Arbeitsgänge bearbeitbar bleiben.
 
 **Häufige Ablehnungen:** "slot is narrower than the tool" (die Nut ist schmaler als das Werkzeug); "slot width must be positive" (die Nutbreite muss positiv sein); "the tool '...' is ... wide and the slot is ... wide: choose a tool of ... or less" (das Werkzeug ist zu breit für die Nut: ein schmaleres wählen).
 
-**Floor radius** erzeugt eine Nut mit rundem Grund (eine Radiusnut), deren Schnitt mit einem Kugelkopf-Schaftfräser erfolgt. Null bedeutet eine ebene Bodenfläche. Bottom Z ist der tiefste Punkt der runden Bodenfläche: Die Kugelspitze erreicht ihn auf der Mittellinie, und der Kugelmittelpunkt liegt einen Kugelradius darüber. Ein Bodenflächenradius gleich dem Kugelradius ergibt in jeder Tiefe einen Durchgang entlang der Mittellinie. Ein größerer Bodenflächenradius ergibt Zeilen, deren Abstand höchstens **Stepover** beträgt. Eine Zeile liegt immer auf der Mittellinie, und die Zeilen auf beiden Seiten sind spiegelbildlich dazu. Der Schnitt jeder Zeile reicht bis zu der Tiefe, in der die Kugel die Bodenfläche berührt, und zwischen den Zeilen hebt das Werkzeug auf die Höhe des Sicherheitsabstands ab. Eine kleinere seitliche Zustellung hinterlässt eine geringere Rautiefe auf der Bodenfläche. **Stock to leave** bleibt an den Wänden und auf der runden Bodenfläche stehen, gemessen senkrecht zur Bodenfläche.
+**Floor radius** erzeugt eine Nut mit rundem Grund (eine Radiusnut), deren Schnitt mit einem Kugelkopf-Schaftfräser erfolgt. Null bedeutet eine ebene Bodenfläche. Bottom Z ist der tiefste Punkt der runden Bodenfläche: Die Kugelspitze erreicht ihn auf der Mittellinie, und der Kugelmittelpunkt liegt einen Kugelradius darüber. Ein Bodenflächenradius gleich dem Kugelradius ergibt in jeder Tiefe einen Durchgang entlang der Mittellinie. Ein größerer Bodenflächenradius ergibt Zeilen, deren Abstand höchstens **Stepover** beträgt. Eine Zeile liegt immer auf der Mittellinie, und die Zeilen auf beiden Seiten sind spiegelbildlich dazu. Der Schnitt jeder Zeile reicht bis zu der Tiefe, in der die Kugel die Bodenfläche berührt, und zwischen den Zeilen hebt das Werkzeug auf die Sicherheitshöhe ab. Eine kleinere seitliche Zustellung hinterlässt eine geringere Rautiefe auf der Bodenfläche. **Stock to leave** bleibt an den Wänden und auf der runden Bodenfläche stehen, gemessen senkrecht zur Bodenfläche.
 
 An den beiden Enden läuft jede Zeile in ihrer vollen Tiefe bis zur runden Stirnwand. Der runde Querschnitt setzt sich daher bis zur Stirnwand fort: Das Ende der Bodenfläche ist keine rotierte (kugelförmige) Form. Verwenden Sie einen 3D-Arbeitsgang, wenn das Bauteil ein kugelförmiges Ende benötigt.
 
 Abgelehnt, wobei die Meldung den Fall benennt: ein Kugelkopf-Schaftfräser auf einer ebenen Bodenfläche (die Ecken der Bodenfläche bleiben ungeschnitten), ein flacher Schaftfräser oder Torusfräser auf einer runden Bodenfläche, ein Bodenflächenradius, der kleiner als der Kugelradius ist, ein Bodenflächenradius, der kleiner als die halbe Nutbreite ist, und eine Nut, die für ihre runde Bodenfläche zu flach ist.
 
-Ist **Entry positions (pre-drilled)** eingeschaltet, erfolgt bei Nut das Eintauchen in eine Bohrung, die ein in derselben Aufspannung davor liegender Arbeitsgang mit dem Bohrer nachweislich offen gemacht hat; andernfalls bleibt die von Ihnen verlangte Methode zum Eintauchen bestehen, und ein Hinweis nennt den Grund. Siehe [Vorgebohrtes Eintauchen](#pre-drilled-entry).
+Ist **Entry positions (pre-drilled)** eingeschaltet, erfolgt bei Nut das Eintauchen in eine Bohrung, die ein in derselben Aufspannung davor liegender Arbeitsgang mit dem Bohrer nachweislich offen gemacht hat; andernfalls bleibt die von Ihnen unter Entry (Eintauchen) verlangte Methode bestehen, und ein Hinweis nennt den Grund. Siehe [Vorgebohrtes Eintauchen](#pre-drilled-entry).
 
 **Extend past A** und **Extend past B** führen den Durchgang über das jeweilige Ende hinaus, entlang der Länge der Nut. Die Werte müssen endlich und dürfen nicht negativ sein. Die Verlängerungen durchlaufen weiterhin die Bauteilprüfungen. Eine Verlängerung in Material, das stehen bleiben soll, blockiert die Ausgabe durch den Postprozessor.
 
@@ -456,19 +456,19 @@ Ist **Entry positions (pre-drilled)** eingeschaltet, erfolgt bei Nut das Eintauc
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
 | Geometrie | A / B | (-20, 0) / (20, 0) |
-| Geometrie | Nutbreite | 16 |
-| Geometrie | Schleifenbreite | Der gesamte Platz (die Breite abzüglich des Werkzeugs) |
-| Höhen | Schnitttiefe | 5 |
-| Durchgänge | Vorwärtsschritt | 1 |
-| Durchgänge | Maximaler Eingriff | 90 deg |
-| Durchgänge | Rückweg | Microlift, Höhe 0.3 (oder Rückzug) |
-| Durchgänge | Glättungsradius | 1 |
-| Durchgänge | Durchgang beginnt bei | Auto (fest) |
-| Vorschübe | Vorschub für den Rückweg | 2 x der Schnittvorschub |
+| Geometrie | Slot width (Nutbreite) | 16 |
+| Geometrie | Loop width (Schleifenbreite) | Der gesamte Platz (die Breite abzüglich des Werkzeugs) |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Durchgänge | Forward step (Vorwärtsschritt) | 1 |
+| Durchgänge | Max engagement (maximaler Eingriff) | 90 deg |
+| Durchgänge | Return (Rückweg) | Microlift, Höhe 0.3 (oder Retract (Rückzug)) |
+| Durchgänge | Smoothing radius (Glättungsradius) | 1 |
+| Durchgänge | Pass starts at (Durchgang beginnt bei) | Auto (fest) |
+| Feeds (Vorschübe) | Return feed (Vorschub für den Rückweg) | 2 x der Schnittvorschub |
 
 In jeder Tiefe stellt das Werkzeug eine Bohrung zum Eintauchen her und führt überlappende Schleifen als Schnitt entlang der Nut aus. Bei einem Microlift-Rücklauf fährt das Werkzeug den soeben geschnittenen Bogen auf einem etwas höheren Z zurück. Der Schnitt schreitet in dieser Abfolge voran, sodass jede Schleife von Material aus beginnt, das der vorhergehende Schnitt ausgeräumt hat.
 
-**Häufige Ablehnungen:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (der Kanal ist zu schmal, als dass das Werkzeug darin Schleifen fahren kann; stellen Sie den Schnitt als einfache Nut her); "a loop width of ... leaves the channel" (die Schleifenbreite führt aus dem Kanal hinaus); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (der Microlift würde den Rücklauf im Vorschub oberhalb der Ebene für den Sicherheitsabstand fahren; verwenden Sie den Rücklauf mit Rückzug, um höher abzuheben).
+**Häufige Ablehnungen:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (der Kanal ist zu schmal, als dass das Werkzeug darin Schleifen fahren kann; stellen Sie den Schnitt als einfache Nut her); "a loop width of ... leaves the channel" (die Schleifenbreite führt aus dem Kanal hinaus); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (der Microlift würde den Rücklauf im Vorschub oberhalb der Sicherheitsebene fahren; verwenden Sie den Rücklauf mit Rückzug, um höher abzuheben).
 
 <a id="slot-undercut"></a>
 
@@ -486,25 +486,25 @@ Noch kein Katalogfall.
 
 **Werkzeug:** ein T-Nuten-, Scheibenfedernut-, Schwalbenschwanz- oder Lollipop-Fräser. In der Werkzeugbibliothek ist der Durchmesser der des Kopfes, die Span-Nutlänge ist die Höhe des Kopfes, und Durchmesser und Länge des Schafts sind die des Halses. Der Spitzenwinkel eines Schwalbenschwanzfräsers ist der Winkel zwischen seiner unteren Fläche und seiner Flanke (60 bei einem 60-Grad-Schwalbenschwanz). Die Span-Nutlänge eines Lollipop-Fräsers reicht bis dorthin, wo der Hals von der Kugel abgeht.
 
-**Geometrie:** wird eingetippt. A und B sind die Enden der Mittellinie der Nut. Wölbung 0 ergibt eine gerade Nut; jeder andere Wert macht die Mittellinie zu einem Bogen von A nach B (der Tangens eines Viertels seines Winkels, positiv gegen den Uhrzeigersinn).
+**Geometrie:** wird eingetippt. A und B sind die Enden der Mittellinie der Nut. Bulge (Wölbung) 0 ergibt eine gerade Nut; jeder andere Wert macht die Mittellinie zu einem Bogen von A nach B (der Tangens eines Viertels seines Winkels, positiv gegen den Uhrzeigersinn).
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
 | Geometrie | A / B | (-20, 0) / (20, 0) |
-| Geometrie | Wölbung | 0 (gerade) |
-| Geometrie | Breite der Hinterschneidung | 20 |
-| Geometrie | Anlauf zum Eintauchen | 15 |
-| Geometrie | Breite der Nut für den Hals | 0 (nichts über dem Hals) |
+| Geometrie | Bulge (Wölbung) | 0 (gerade) |
+| Geometrie | Undercut width (Breite der Hinterschneidung) | 20 |
+| Geometrie | Entry run-in (Anlauf zum Eintauchen) | 15 |
+| Geometrie | Neck slot width (Breite der Nut für den Hals) | 0 (nichts über dem Hals) |
 | Höhen | Bottom Z | die Bodenfläche der Hinterschneidung (die Spitze des Fräsers) |
-| Durchgänge | Zeilenabstand | 3 |
+| Durchgänge | Stepover (Zeilenabstand) | 3 |
 
 Die Breite der Hinterschneidung wird an der breitesten Stelle des Fräsers gemessen: am Rand eines T-Nuten- oder Scheibenfedernutfräsers, an der Spitzenecke eines Schwalbenschwanzfräsers, am Äquator eines Lollipop-Fräsers. Der erste Durchgang läuft auf der Mittellinie. Jedes darauf folgende Paar von Durchgängen verbreitert die Hinterschneidung um die seitliche Zustellung.
 
-Der Anlauf zum Eintauchen ist der Abstand von A, entlang der Linie der Nut zurück, bis zu dem Punkt, an dem der Fräser nach unten und wieder nach oben fährt. Legen Sie diesen Punkt außerhalb des Rohteils oder in eine Tasche, die ein früherer Arbeitsgang mit einem Schnitt hergestellt hat.
+Entry run-in (Anlauf zum Eintauchen) ist der Abstand von A, entlang der Linie der Nut zurück, bis zu dem Punkt, an dem der Fräser nach unten und wieder nach oben fährt. Legen Sie diesen Punkt außerhalb des Rohteils oder in eine Tasche, die ein früherer Arbeitsgang mit einem Schnitt hergestellt hat.
 
-Stellen Sie zuerst mit einem Arbeitsgang Nut den Schnitt der Nut für den Hals her und geben Sie deren Breite als Breite der Nut für den Hals an. Ein Schwalbenschwanz oder eine Scheibenfedernut, die nach oben offen sind, brauchen keine Nut für den Hals.
+Stellen Sie zuerst mit einem Arbeitsgang Nut den Schnitt der Nut für den Hals her und geben Sie deren Breite als Neck slot width (Breite der Nut für den Hals) an. Ein Schwalbenschwanz oder eine Scheibenfedernut, die nach oben offen sind, brauchen keine Nut für den Hals.
 
-**Prüfungen, die die Ausgabe durch den Postprozessor verhindern:** eine Z-Bewegung, während Material im Bereich des Fräserkopfs oder darüber steht ("moves the undercut cutter in Z with material in or over its head", bewegt den Fräser für die Hinterschneidung in Z, mit Material im oder über dem Kopf); der Hals oder der Werkzeughalter im Material oberhalb des Kopfes ("shank/ holder ... collides with the uncut stock", Schaft bzw. Werkzeughalter kollidiert mit dem Restmaterial), was bei fehlender oder zu schmaler Nut für den Hals auftritt; der Kopf oder der Hals im Bauteil.
+**Prüfungen, die die Ausgabe durch den Postprozessor verhindern:** eine Z-Bewegung, während Material im Bereich des Fräserkopfs oder darüber steht ("moves the undercut cutter in Z with material in or over its head", bewegt den Fräser für die Hinterschneidung in Z, mit Material im oder über dem Kopf); der Hals oder der Werkzeughalter im Material oberhalb des Kopfes ("shank/ holder ... collides with the uncut stock", Schaft bzw. Werkzeughalter kollidiert mit dem noch nicht zerspanten Rohteil), was bei fehlender oder zu schmaler Nut für den Hals auftritt; der Kopf oder der Hals im Bauteil.
 
 **Häufige Ablehnungen:** "entry slot ... mm is too narrow for the ... mm cutter neck" (die Nut zum Eintauchen ist zu schmal für den Hals des Fräsers); "undercut width ... mm is narrower than the ... mm cutter head" (die Breite der Hinterschneidung ist kleiner als der Fräserkopf); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Nut-Hinterschneidung führt den Schnitt mit einem T-Nuten-, Scheibenfedernut-, Schwalbenschwanz- oder Lollipop-Fräser aus).
 
@@ -572,7 +572,7 @@ Noch kein Katalogfall.
 
 Die Mittellinie ist die **Mittelachse**: die Mittelpunkte der Kreise, die in den Umriss passen und seine Wände berühren. Ihr jeweiliger Radius und der eingeschlossene Winkel des V-Fräsers bestimmen die Tiefe der Spitze unter Top Z. Zum Beispiel benötigt ein 90-degree V-Fräser in einem geraden, 2 mm breiten Strich etwa 1 mm Tiefe (die Werkzeugbahn lässt ein kleines Aufmaß an der Wand); ein schmalerer Strich steigt zur Oberfläche hin an. **Bottom Z** auf **Heights** begrenzt diese Tiefe. Liegt Bottom Z nur 0.5 mm unter Top Z, behält dieser Strich eine nicht ausgeräumte Bodenfläche, sofern nicht **Flat clearing** auf **Passes** aktiviert ist. Wählen Sie geschlossene Umrisse und einen V-Fräser; die unten genannten Ablehnungen wegen des Werkzeugs und fehlender Höhen nennen, was korrigiert werden muss.
 
-**Werkzeug:** ein Winkelfräser (V-Fräser). Sein Spitzenwinkel bestimmt den Kegel, und seine Schneidenlänge muss den tiefsten Schnitt abdecken.
+**Werkzeug:** ein Fasenfräser (V-Fräser). Sein Spitzenwinkel bestimmt den Kegel, und seine Schneidenlänge muss den tiefsten Schnitt abdecken.
 
 **Auswahl:** geschlossene Umrisse. Der V-Fräser führt den Schnitt innerhalb davon aus.
 
@@ -580,13 +580,13 @@ Die Mittellinie ist die **Mittelachse**: die Mittelpunkte der Kreise, die in den
 |---|---|---|
 | Höhen | Top Z | die Oberseite des Modells (die Starttiefe) |
 | Höhen | Bottom Z | 2 unter Top Z (die maximale Tiefe der Spitze) |
-| Höhen | Schnitttiefe | 5 |
-| Durchgänge | Ebenes Ausräumen | aus |
-| Durchgänge | Seitliche Zustellung auf der Bodenfläche | 0.25 (nur bei eingeschaltetem ebenem Ausräumen angezeigt) |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Durchgänge | Flat clearing (ebenes Ausräumen) | aus |
+| Durchgänge | Floor stepover (Seitliche Zustellung auf der Bodenfläche) | 0.25 (nur bei eingeschaltetem ebenem Ausräumen angezeigt) |
 
 Wo die Form bei maximaler Tiefe breiter als der Kegel ist, hält die Spitze bei Bottom Z an. Das ebene Ausräumen führt dann einen ebenen Schnitt dieser Bodenfläche mit der zugehörigen seitlichen Zustellung aus; ist es ausgeschaltet, bleibt an den breiten Stellen das Material stehen, das der Kegel nicht erreicht.
 
-**Häufige Ablehnungen:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve führt den Schnitt mit dem Kegel eines V-Fräsers aus und benötigt einen Winkelfräser); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (die Schneidenlänge am Kegel des Werkzeugs ist kürzer als die maximale Tiefe); "V-Carve needs Top of Part Z: set the height" (V-Carve benötigt die Z-Höhe der Bauteiloberseite: Höhe einstellen).
+**Häufige Ablehnungen:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve führt den Schnitt mit dem Kegel eines V-Fräsers aus und benötigt einen Fasenfräser); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (die Schneidenlänge am Kegel des Werkzeugs ist kürzer als die maximale Tiefe); "V-Carve needs Top of Part Z: set the height" (V-Carve benötigt die Z-Höhe der Bauteiloberseite: Höhe einstellen).
 
 <a id="2d-chamfer"></a>
 
@@ -600,7 +600,7 @@ Wo die Form bei maximaler Tiefe breiter als der Kegel ist, hält die Spitze bei 
 
 {{ <icon name="op-chamfer2d" /> }} ![Schnittansicht: Der Kegel des Werkzeugs zum Anfasen liegt an der Fasenfläche an.](../../../operation-paths.svg#Chamfer2D)
 
-**Zweck:** eine Oberkante mit einem Winkelfräser in einem Durchgang brechen: Der Kegel des Werkzeugs liegt auf der Fasenfläche. Wählen Sie diesen Arbeitsgang statt Entgraten für eine Fase mit festgelegter Breite an 2D-Kanten.
+**Zweck:** eine Oberkante mit einem Fasenfräser in einem Durchgang brechen: Der Kegel des Werkzeugs liegt auf der Fasenfläche. Wählen Sie diesen Arbeitsgang statt Entgraten für eine Fase mit festgelegter Breite an 2D-Kanten.
 
 **Auswahl:** die Kanten oder die Flächen, deren Oberkante die Fase erhält. Erfordert ein Werkzeug mit Kegel (Fasenwerkzeug), dessen Kegel zum Winkel passt.
 
@@ -625,7 +625,7 @@ Die Rasterkontrollfälle mit gerader Wand, innen bleibender schräger Kante, get
 
 Bei einem Spitzenversatz ungleich null wird eine versetzte Fahrt, die eine benachbarte ausgewählte Fahrt überlappt, ebenfalls abgelehnt, und die Meldung nennt die Kette beim Namen; die bestehende Prüfung des Sicherheitsabstands wird durch die Abtasttoleranz nicht gelockert. Die bestehende Prüfung der Versatzbänder hat ebenfalls eine Rastergrenze: Eine Überlappung oder ein Spalt der Bänder unterhalb des Rasters kann beim Runden verschwinden. Bei Wänden bei X=0 und X=2 und einem minimalen Kegelradius von 1.0000002 mm liegt eine ideale Bandüberlappung von 0.0000004 mm unterhalb dieses Rasters. Die neue Auswahlprüfung ändert diese bestehende Grenze nicht. Belassen Sie die Einstellungen unter **Boundary** auf ihren Standardwerten: Der Kegel beim Anfasen liegt an der ausgewählten Wand an, daher kann seine Fahrt weder versetzt noch beschnitten werden. Diese bestehende Ablehnung gilt für Quellen aus Modell und Skizze gleichermaßen; wählen Sie stattdessen andere Ketten.
 
-Geben Sie über MCP das Profil als Quelle von `add_operation` an, oder verwenden Sie `list_features` und `set_operation_geometry`, um seine Ketten- oder Layer-IDs auszuwählen. Seite und Richtung bleiben Parameter des Arbeitsgangs. Erzeugen Sie die Werkzeugbahn und prüfen Sie sie per Simulation, bevor Sie den Postprozessor ausführen. Speichern und erneutes Öffnen erhalten die ausgewählten Ketten und die Werkzeugbahn. Der neue, nur für das Anfasen aus einer Skizze geltende Bestandteil des Stempels macht Werkzeugbahnen, die mit früheren PR-Builds gespeichert wurden, veraltet, sodass eine alte überlappende Werkzeugbahn nicht allein deshalb vom Postprozessor ausgegeben werden kann, weil ihre Eingaben unverändert sind. Erzeugen Sie sie unter den neuen Auswahlprüfungen neu. Das Anfasen aus einer Skizze erfasst außerdem die exakte Primitivgeometrie jeder verwendeten Zeichnung einmal in einem Fingerabdruck. Wird eine Zeichnung unter demselben Namen ersetzt, kann die alte Werkzeugbahn nicht mehr allein deshalb aktuell bleiben, weil ihre Ketten-IDs unverändert sind. Auch das Bearbeiten eines anderen Teils derselben Zeichnung kann den Arbeitsgang veralten lassen; erzeugen Sie ihn neu. Die für die Auswahl verwendeten Ketten-IDs bleiben stabil. Die Stempel für das Anfasen am Modell, das Entgraten und andere Arbeitsgänge sind unverändert.
+Geben Sie über MCP das Profil als Quelle von `add_operation` an, oder verwenden Sie `list_features` und `set_operation_geometry`, um seine Ketten- oder Layer-IDs auszuwählen. Seite und Richtung bleiben Parameter des Arbeitsgangs. Erzeugen und verifizieren Sie die Werkzeugbahn, bevor Sie den Postprozessor ausführen. Speichern und erneutes Öffnen erhalten die ausgewählten Ketten und die Werkzeugbahn. Der neue, nur für das Anfasen aus einer Skizze geltende Bestandteil des Stempels macht Werkzeugbahnen, die mit früheren PR-Builds gespeichert wurden, veraltet, sodass eine alte überlappende Werkzeugbahn nicht allein deshalb vom Postprozessor ausgegeben werden kann, weil ihre Eingaben unverändert sind. Erzeugen Sie sie unter den neuen Auswahlprüfungen neu. Das Anfasen aus einer Skizze erfasst außerdem die exakte Primitivgeometrie jeder verwendeten Zeichnung einmal in einem Fingerabdruck. Wird eine Zeichnung unter demselben Namen ersetzt, kann die alte Werkzeugbahn nicht mehr allein deshalb aktuell bleiben, weil ihre Ketten-IDs unverändert sind. Auch das Bearbeiten eines anderen Teils derselben Zeichnung kann den Arbeitsgang veralten lassen; erzeugen Sie ihn neu. Die für die Auswahl verwendeten Ketten-IDs bleiben stabil. Die Stempel für das Anfasen am Modell, das Entgraten und andere Arbeitsgänge sind unverändert.
 
 Um nur einen Teil der Kantenschleife eines Volumenkörper-Modells anzufasen, wählen Sie eine oder mehrere offene Ketten. Verbundene Auswahlen ergeben einen Lauf. Getrennte Ketten erhalten getrennte Läufe. Der Fräser fährt in jeden Lauf auf der Leerschnittseite ein und aus. Jeder Lauf braucht eine Modellwand in der Fasentiefe. Wenn **Top of Part Z** über der gewählten Kante liegt und darunter in der Fasentiefe keine Wand gefunden wird, liest der Lauf stattdessen die Wand knapp unter der gewählten Kante, und der Kegel arbeitet von der eigenen Höhe der Kante aus. Ein Lauf, der an keiner der beiden Stellen eine Wand hat, wird abgelehnt: "the selected open chamfer edge has no model wall at the programmed chamfer depth". Lassen Sie bei offenen Ketten die **Boundary**-Einstellungen, die den Bereich durch eine Begrenzung formen, ausgeschaltet.
 
@@ -633,14 +633,14 @@ Um nur einen Teil der Kantenschleife eines Volumenkörper-Modells anzufasen, wä
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Fasenbreite | 0.8 |
-| Geometrie | Fasenwinkel | 45° |
-| Geometrie | Seite | Auto |
-| Geometrie | Toleranz | 0.01 |
+| Geometrie | Chamfer width (Fasenbreite) | 0.8 |
+| Geometrie | Chamfer angle (Fasenwinkel) | 45° |
+| Geometrie | Side (Seite) | Auto |
+| Geometrie | Tolerance (Toleranz) | 0.01 |
 
 Die Bodenfläche wird nicht eingestellt: Sie ergibt sich aus Breite und Winkel. Eine Registerkarte Passes gibt es nicht.
 
-**Häufige Ablehnungen:** "2D Chamfer rides its face on a cone - it needs a chamfer mill" (die Fasenbearbeitung führt ihre Fläche auf einem Kegel und braucht einen Winkelfräser); "a 45-degree chamfer takes a 90-degree cone; 'T5' has ... degrees" (die Fase braucht einen Kegel mit passendem Winkel; das genannte Werkzeug hat einen anderen); "the cone of ... is ... mm of flute, short of the ... mm depth this face stands at" (die Nut am Kegel ist kürzer als die Tiefe, in der diese Fläche liegt).
+**Häufige Ablehnungen:** "2D Chamfer rides its face on a cone - it needs a chamfer mill" (die Fasenbearbeitung führt ihre Fläche auf einem Kegel und braucht einen Fasenfräser); "a 45-degree chamfer takes a 90-degree cone; 'T5' has ... degrees" (die Fase braucht einen Kegel mit passendem Winkel; das genannte Werkzeug hat einen anderen); "the cone of ... is ... mm of flute, short of the ... mm depth this face stands at" (die Schneidenlänge am Kegel ist kürzer als die Tiefe, in der diese Fläche liegt).
 
 Bei einem geschlossenen Durchgang aus einer Modellquelle schreibt die Fasenbearbeitung 2D Chamfer Bögen mit Kreisinterpolation (G2/G3), wo die Anpassung innerhalb der Toleranz bleibt.
 
@@ -658,12 +658,12 @@ Bei einem geschlossenen Durchgang aus einer Modellquelle schreibt die Fasenbearb
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Mittelpunkt X / Mittelpunkt Y | 0 / 0 |
+| Geometrie | Center X / Center Y (Mittelpunkt X / Mittelpunkt Y) | 0 / 0 |
 | Geometrie | Radius | 25 |
 | Geometrie | Vault - gewölbte Bodenfläche | aus |
-| Durchgänge | Seitliche Zustellung / Aufmaß | 3 / 0 |
-| Höhen | Schnitttiefe | 5 |
-| Anfahrweg / Abfahrweg | Eintauchen | Plunge (Eintauchen), Helixradius 1 |
+| Durchgänge | Stepover / Stock to leave (Seitliche Zustellung / Aufmaß) | 3 / 0 |
+| Höhen | Stepdown (Schnitttiefe) | 5 |
+| Anfahrweg / Abfahrweg | Entry (Eintauchen) | Plunge (Eintauchen), Helixradius 1 |
 
 Circular mit ebenem Boden schneidet alle Ringe einer Tiefenstufe in einem Zug auf Tiefe, mit einem Eintauchen je Tiefenstufe am ersten Ring der Reihenfolge **Pass starts at**. Die Verbindung von einem Ring zum nächsten ist ein radialer Vorschub in der Schnittebene, nach dem Ringgesetz nachweislich frei, sodass das Werkzeug nicht an jedem Ring hochfährt und neu eintaucht. Eine Verbindung, deren Freiheit sich nicht nachweisen lässt, hebt stattdessen ab, und ein Hinweis an der Werkzeugbahn nennt den Grund. Die Ringradien und die Bögen jedes Rings ändern sich nicht.
 
@@ -671,7 +671,7 @@ Mit einem Abfahrweg **Perpendicular** verlässt der letzte Ring jeder Tiefenstuf
 
 Eine abgehobene Verbindung kommt über die von Ihnen gewählte Rampe oder Helix wieder nach unten. Wo das nicht möglich ist, führt das Werkzeug stattdessen ein Eintauchen aus. Führt dieses Eintauchen in eine Säule, die kein früherer Schnitt ausgeräumt hat, warnt die Werkzeugbahn mit `EntryStandIn` (und zählt jedes solche Eintauchen), und der Hinweis lautet "plunged into material at the plunge feed" (mit Eintauchvorschub in den Werkstoff eingetaucht). Die Warnung ist nur ein Hinweis: Die Ausgabe über den Postprozessor wird nicht zurückgehalten. Ein Werkzeug, das nicht über die Mitte schneidet, erhält dieses Eintauchen nie; seine abgehobenen Verbindungen kommen über eine Helix wieder nach unten. Ein Mittelpunkt, der um den Bruchteil eines Mikrometers neben dem Mikrometerraster liegt, verbindet seine Ringe wie jeder andere in der Ebene.
 
-Eine **Vault**-Bodenfläche behält die Reihenfolge Ring für Ring bei: Jeder Ring hat seine eigene Tiefenstaffelung, und Circular fährt senkrecht zur **Clearance**-Ebene hoch, die unter **Heights** eingestellt ist, quert dort und taucht in den nächsten Ring ein. Zum Beispiel quert bei Top Z 0 und Clearance Z 10 mm die Überfahrt zwischen den Vault-Ringen bei Z 10, auch wenn die Ringe unterhalb von Z 0 schneiden. Eine "clearance plane below the first cut level" (Ebene des Sicherheitsabstands unter der ersten Schnittebene) wird abgelehnt; erhöhen Sie vor dem Generieren den Sicherheitsabstand (Clearance).
+Eine **Vault**-Bodenfläche behält die Reihenfolge Ring für Ring bei: Jeder Ring hat seine eigene Tiefenstaffelung, und Circular fährt senkrecht zur **Clearance**-Ebene hoch, die unter **Heights** eingestellt ist, quert dort und taucht in den nächsten Ring ein. Zum Beispiel quert bei Top Z 0 und Clearance Z 10 mm die Überfahrt zwischen den Vault-Ringen bei Z 10, auch wenn die Ringe unterhalb von Z 0 schneiden. Eine "clearance plane below the first cut level" (Ebene der Sicherheitshöhe unter der ersten Schnittebene) wird abgelehnt; erhöhen Sie vor dem Generieren die Sicherheitshöhe (Clearance).
 
 **Häufige Ablehnungen:** "circle radius must be positive" (der Kreisradius muss positiv sein); "stepover must stay within the cutter radius - the last ring could leave an uncut core" (die seitliche Zustellung muss innerhalb des Fräserradius bleiben; der letzte Ring könnte einen unzerspanten Kern stehen lassen).
 
@@ -693,7 +693,7 @@ Eine **Vault**-Bodenfläche behält die Reihenfolge Ring für Ring bei: Jeder Ri
 |---|---|---|
 | Höhen | Bottom Z | eigene Bodenfläche jeder Bohrung (Überschreiben optional) |
 | Durchgänge | Radiale Zustellung pro Durchgang | 0.1 |
-| Vorschübe | Gleichlauffräsen | ein (ein Rechtsgewinde) |
+| Feeds (Vorschübe) | Climb milling (Gleichlauffräsen) | ein (ein Rechtsgewinde) |
 
 **Ein Gewinde unter einer Zylindersenkung** wird von der Bodenfläche der Senkung abwärts in der engeren Bohrung darunter geschnitten. Drei Fälle werden abgelehnt, und die Meldung nennt den Fall mit X Y der Bohrung: eine Bohrung, die nicht ununterbrochen bis zur Bodenfläche des Gewindes hinabreicht ("thread milling cuts only a bore it can see"); ein Gewinde, das in die Stufe hineinreicht, wobei die enge Bohrung über der Bodenfläche des Gewindes weniger als eine Gewindesteigung tief ist; und eine Stufe, die innerhalb des Außendurchmessers des Gewindes steht, wo die Zähne des Fräsers in sie schneiden würden.
 
@@ -715,11 +715,11 @@ Eine **Vault**-Bodenfläche behält die Reihenfolge Ring für Ring bei: Jeder Ri
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | R-Ebene (hier beginnt der Vorschub) (`top_z` in MCP) | Modelloberseite + 2 mm |
+| Höhen | R plane (feed starts here) (R-Ebene, hier beginnt der Vorschub) (`top_z` in MCP) | Modelloberseite + 2 mm |
 | Höhen | Bottom Z | eigene Bodenfläche jeder Bohrung; **Override the hole floors**, um eine festzulegen |
-| Durchgänge | Bearbeitungszyklus | Auto: Das Werkzeug entscheidet (ein Gewindebohrer schneidet Gewinde, eine Bohrstange übernimmt das Aufbohren, ein Bohrer wählt nach der Tiefe im Werkstoff im Verhältnis zu seinem Durchmesser); oder Spot, Drill, Peck, Tap (rigid), Bore, Back bore, Tap (floating holder), Ream, Fine bore, Deep peck (full retract), Tap (rigid, chip break) |
-| Durchgänge | Tiefe je Bohrhub | Auto (nach dem Bearbeitungszyklus) |
-| Durchgänge | Verweilzeit am Grund | 0 s |
+| Durchgänge | Cycle (Bearbeitungszyklus) | Auto: Das Werkzeug entscheidet (ein Gewindebohrer schneidet Gewinde, eine Bohrstange übernimmt das Aufbohren, ein Bohrer wählt nach der Tiefe im Werkstoff im Verhältnis zu seinem Durchmesser); oder Spot, Drill, Peck, Tap (rigid), Bore, Back bore, Tap (floating holder), Ream, Fine bore, Deep peck (full retract), Tap (rigid, chip break) |
+| Durchgänge | Peck depth (Tiefe je Bohrhub) | Auto (nach dem Bearbeitungszyklus) |
+| Durchgänge | Dwell at bottom (Verweilzeit am Grund) | 0 s |
 
 Werkzeuge: Bohrer, Gewindebohrer oder Bohrstange.
 
@@ -739,7 +739,7 @@ Der Bearbeitungszyklus **Bore** (ein erweitertes Aufbohren: im Vorschub hinein, 
 
 Die Bohrungserkennung hält koaxiale Löcher in getrennten Platten auseinander. Zwei Bohrungen, die über eine geschlossene Kavität hinweg fluchten (eine Wand, die breiter ist als die Wände auf beiden Seiten, sodass kein gerades Werkzeug sie von einem der beiden Enden erreicht), sind zwei Löcher, jedes eine Sacklochbohrung an der Kavität, und nicht eine abgesetzte Durchgangsbohrung quer durch die Luft.
 
-Bei den Arbeitsgängen für Bohrer, Aufbohren und Gewinde hat jede Gruppe für den Startpunkt und für den Punkt des Werkzeugaustritts eine Schaltfläche **Pick**: Ein Klick auf eine Bohrung trägt den Mittelpunkt dieser Bohrung ein. Ein Klick, der keine Bohrung trifft, trägt nichts ein, und die Statuszeile meldet dies. Ein Bohrer-Arbeitsgang, der Gewinde schneidet (**Tap (rigid)**, **Tap (floating holder)** oder Auto mit einem Gewindebohrer), lehnt eine Bohrung ab, die noch nicht gebohrt wurde. CamCraft liest das unbearbeitete Rohteil innerhalb des Kernkreises des Gewindes von oben bis zum tiefsten Punkt des Gewindebohrers und, wo das unbearbeitete Rohteil im Weg ist, das Rohteil, das die früheren Arbeitsgänge der Aufspannung übrig lassen. Eine noch geschlossene Bohrung wird abgelehnt und dabei benannt, mit ihrer Position, der Höhe, die im Weg steht, und dem zu bohrenden Kerndurchmesser: "add a drilling operation of at least the ... mm minor diameter, deeper than the tap, before the tap" (fügen Sie vor dem Gewindebohren einen Bohr-Arbeitsgang mit mindestens dem Kerndurchmesser ein, tiefer als der Gewindebohrer). Wenn vorher kein Schnitt erfolgt ist oder ein vorangehendes Programm nicht gelesen werden kann, gilt die Bohrung als nicht offen. Eine Aufspannung ohne Rohteil gilt nie als leerer Raum (Luft), daher kann dort nur das vorangehende Programm die Bohrung öffnen. Wird der Bohrer-Arbeitsgang hinter den Gewindebohrer verschoben, wird der Gewindebohr-Arbeitsgang als veraltet markiert.
+Bei den Arbeitsgängen für Bohrer, Aufbohren und Gewinde hat jede Gruppe Start point (Startpunkt) und Exit point (Punkt des Werkzeugaustritts) eine Schaltfläche **Pick**: Ein Klick auf eine Bohrung trägt den Mittelpunkt dieser Bohrung ein. Ein Klick, der keine Bohrung trifft, trägt nichts ein, und die Statuszeile meldet dies. Ein Bohrer-Arbeitsgang, der Gewinde schneidet (**Tap (rigid)**, **Tap (floating holder)** oder Auto mit einem Gewindebohrer), lehnt eine Bohrung ab, die noch nicht gebohrt wurde. CamCraft liest das unbearbeitete Rohteil innerhalb des Kernkreises des Gewindes von oben bis zum tiefsten Punkt des Gewindebohrers und, wo das unbearbeitete Rohteil im Weg ist, das Rohteil, das die früheren Arbeitsgänge der Aufspannung übrig lassen. Eine noch geschlossene Bohrung wird abgelehnt und dabei benannt, mit ihrer Position, der Höhe, die im Weg steht, und dem zu bohrenden Kerndurchmesser: "add a drilling operation of at least the ... mm minor diameter, deeper than the tap, before the tap" (fügen Sie vor dem Gewindebohren einen Bohr-Arbeitsgang mit mindestens dem Kerndurchmesser ein, tiefer als der Gewindebohrer). Wenn vorher kein Schnitt erfolgt ist oder ein vorangehendes Programm nicht gelesen werden kann, gilt die Bohrung als nicht offen. Eine Aufspannung ohne Rohteil gilt nie als leerer Raum (Luft), daher kann dort nur das vorangehende Programm die Bohrung öffnen. Wird der Bohrer-Arbeitsgang hinter den Gewindebohrer verschoben, wird der Gewindebohr-Arbeitsgang als veraltet markiert.
 
 Die Arbeitsgänge für Bohrer, Aufbohren und Gewinde melden nicht mehr bei jeder Bewegung eine Konturverletzung, wenn eine Sacklochbohrung eine dünne Bodenfläche hat, die über einer darunterliegenden Öffnung liegt, und das Werkzeug in die Bohrung passt. Die dünne Bodenfläche lässt die darunterliegende Öffnung nicht mehr als Wand der Bohrung erscheinen. Eine Wand, die in der Bohrung steht, etwa die Abflachung einer D-Bohrung, oder eine Bohrung im Modell, die enger als die deklarierte ist, hält den Postprozessor weiterhin an.
 
@@ -761,19 +761,19 @@ Die Arbeitsgänge für Bohrer, Aufbohren und Gewinde melden nicht mehr bei jeder
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Schnitttiefe (Helix-Steigung bei Helical) | 5 |
+| Höhen | Stepdown (Helix pitch for Helical) (Schnitttiefe (Helix-Steigung bei Helical)) | 5 |
 | Höhen | Bottom Z | eigene Bodenfläche jeder Bohrung |
-| Durchgänge | Strategie | Rings (Ebene für Ebene) |
-| Durchgänge | Leerschnitt (nur Helical) | aus |
-| Durchgänge | Durchgang beginnt bei (nur Rings) | Auto |
-| Durchgänge | Aufmaß | 0 |
-| Durchgänge | Toleranz | 0.01 |
+| Durchgänge | Strategy (Strategie) | Rings (Ebene für Ebene) |
+| Durchgänge | Spring pass (Leerschnitt, nur Helical) | aus |
+| Durchgänge | Pass starts at (Durchgang beginnt bei; nur Rings) | Auto |
+| Durchgänge | Stock to leave (Aufmaß) | 0 |
+| Durchgänge | Tolerance (Toleranz) | 0.01 |
 
 **Pass starts at** legt die Reihenfolge der Ringe auf jeder Ebene fest. **Auto** führt den Schnitt von der Mitte nach außen aus und endet an der Wand. Eine Bohrung hat keine Innenwand, daher ergibt **Inside** dieselbe Reihenfolge. **Outside** führt zuerst den Schnitt des Wandrings aus und arbeitet sich dann zur Mitte vor. Jede Ebene beginnt trotzdem mit dem Eintauchen in der Mitte.
 
-**Häufige Ablehnungen:** "boring needs at least one hole" (das Ausdrehen erfordert mindestens eine Bohrung); "clearance plane below a hole entry" (Ebene des Sicherheitsabstands unter einem Bohrungseintritt).
+**Häufige Ablehnungen:** "boring needs at least one hole" (das Ausdrehen erfordert mindestens eine Bohrung); "clearance plane below a hole entry" (Sicherheitsebene unter einem Bohrungseintritt).
 
-Bei einer Sacklochbohrung richtet sich der Ringabstand nach der Reichweite des Fräsers an der Bodenfläche, sodass ein Torusfräser keinen inneren Materialsteg auf der Bodenfläche stehen lässt. Kleine Bohrungen behalten einen einzigen Ring, wenn sich dessen Bänder auf der Bodenfläche treffen. Eine Planung, die mehr als 4,096 (viertausendsechsundneunzig) Ringe benötigt, wird vor der Erzeugung abgelehnt; prüfen Sie die Größen von Bohrung und Werkzeug.
+Bei einer Sacklochbohrung richtet sich der Ringabstand nach der Reichweite des Fräsers an der Bodenfläche, sodass ein Torusfräser keinen inneren Materialsteg auf der Bodenfläche stehen lässt. Kleine Bohrungen behalten einen einzigen Ring, wenn sich dessen Bänder auf der Bodenfläche treffen. Eine Planung, die mehr als 4,096 Ringe benötigt, wird vor der Erzeugung abgelehnt; prüfen Sie die Größen von Bohrung und Werkzeug.
 
 Die Seite Bore (Aufbohren) hat eine Gruppe **Entry**: senkrechtes Eintauchen (Standard), **Ramp** oder **Helix**. Die Winkel für Anfahrrampe und Helix begrenzen jede Abwärtsbewegung. Ein Eintauchen über Rampe oder Helix funktioniert bis hinunter zu einer Bohrung, die 0.025 mm weiter als das Werkzeug ist. Ein Arc-Eintauchen wird abgelehnt und dabei beim Namen genannt.
 
@@ -781,7 +781,7 @@ Ein **Ramp**-Eintauchen beim Aufbohren verläuft im Zickzack entlang der ersten 
 
 ### Strategie Helical
 
-Setzen Sie **Strategy** auf der Registerkarte Passes auf **Helical**. Bei jeder Bohrung fährt das Werkzeug in der Höhe des Sicherheitsabstands über die Bohrung und dann nach unten bis zur Eintauchhöhe über dem Werkstoff. Dann führt es den Schnitt als eine durchgehende Helix aus, mit der Schneide des Fräsers auf der fertigen Wand, von dort bis zur Bodenfläche der Bohrung. An der Bodenfläche fährt es einen vollen ebenen Kreis, um die Rampenstufe zu entfernen. Danach fährt es von der Wand weg zur Mitte und führt den Rückzug aus. **Spring pass** fügt einen zweiten Kreis an der Bodenfläche ohne zusätzliche Tiefe hinzu. Bei einer Durchgangsbohrung läuft die Helix um das Durchbruchmaß über die Bodenfläche hinaus weiter.
+Setzen Sie **Strategy** auf der Registerkarte Passes auf **Helical**. Bei jeder Bohrung fährt das Werkzeug in der Sicherheitshöhe über die Bohrung und dann nach unten bis zur Eintauchhöhe über dem Werkstoff. Dann führt es den Schnitt als eine durchgehende Helix aus, mit der Schneide des Fräsers auf der fertigen Wand, von dort bis zur Bodenfläche der Bohrung. An der Bodenfläche fährt es einen vollen ebenen Kreis, um die Rampenstufe zu entfernen. Danach fährt es von der Wand weg zur Mitte und führt den Rückzug aus. **Spring pass** fügt einen zweiten Kreis an der Bodenfläche ohne zusätzliche Tiefe hinzu. Bei einer Durchgangsbohrung läuft die Helix um das Durchbruchmaß über die Bodenfläche hinaus weiter.
 
 Die Registerkarte Heights nennt die Schnitttiefe **Helix pitch**: den Höhenverlust je Umdrehung der Helix. **Climb milling** auf der Registerkarte Feeds legt die Richtung fest (Gleichlauffräsen ist gegen den Uhrzeigersinn, G3). Die Helix verwendet den Rampenvorschub der Registerkarte für den Anfahrweg (Lead-in), wenn Sie einen festlegen, andernfalls den Schnittvorschub. Wenn die Begrenzung **Engagement** der Registerkarte für den Anfahrweg eingeschaltet ist, werden der Vorschub der Helix und der Vorschub des ersten Kreises an der Bodenfläche auf die Begrenzung skaliert, und die Hinweise zur Werkzeugbahn geben dies an. Der Leerschnitt behält den Schnittvorschub. Die Leerwege zwischen den Ebenen aus der Registerkarte für den Anfahrweg gelten nicht, weil die Helix keine Ebenen hat.
 

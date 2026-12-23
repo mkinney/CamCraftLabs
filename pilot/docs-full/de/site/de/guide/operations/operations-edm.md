@@ -57,21 +57,21 @@ Noch kein Katalogfall.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Seite | Matrize - der Draht läuft innerhalb der Kontur; oder Stempel - der Draht läuft außerhalb der Kontur |
+| Geometrie | Side (Seite) | Die (Matrize) - der Draht läuft innerhalb der Kontur; oder Punch (Stempel) - der Draht läuft außerhalb der Kontur |
 | Geometrie | Startbohrung angegeben | aus |
-| Geometrie | Startbohrung X / Startbohrung Y | 0 / 0 beim ersten Aktivieren |
-| Geometrie | Scharfe Innenecken am Drahtradius | standardmäßig aus |
-| Geometrie | Kegelwinkel | 0 Grad (senkrecht) |
-| Geometrie | 4-Achs (obere und untere Kontur) | aus |
-| Höhen | Oberseite des Werkstücks | Modelloberseite |
-| Höhen | Unterseite des Werkstücks | Modellunterseite |
+| Geometrie | Start hole X / Start hole Y (Startbohrung) | 0 / 0 beim ersten Aktivieren |
+| Geometrie | Sharp inside corners at the wire radius (scharfe Innenecken am Drahtradius) | standardmäßig aus |
+| Geometrie | Taper angle (Kegelwinkel) | 0 Grad (senkrecht) |
+| Geometrie | 4-axis (upper and lower profiles), also mit oberer und unterer Kontur | aus |
+| Höhen | Top of workpiece (Oberseite des Werkstücks) | Modelloberseite |
+| Höhen | Bottom of workpiece (Unterseite des Werkstücks) | Modellunterseite |
 | Durchgänge | Bedingung | (keine gewählt) |
 
 Es gibt keine Registerkarte für Anfahrweg und Abfahrweg (Lead in / Lead out) und keine Registerkarte für Vorschübe (Feeds): Der Anfahrweg ist die gerade Linie von der Startbohrung aus, und der Generator der CNC-Steuerung legt die Schnittrate anhand der Bedingung fest.
 
 **Schnittfuge.** Die Werkzeugbahn ist die Drahtmitte: Sie liegt um Drahtradius + Arbeitsspalt neben der Kontur, auf der von Ihnen angegebenen Seite. Die Seite wird nie aus der Geometrie erraten. Die Hinweise zur erzeugten Werkzeugbahn nennen die Seite, den Versatz und seine beiden Summanden, die Schnittfugenbreite (das Doppelte des Versatzes) und die Startbohrung.
 
-**Korrektur.** Wire Contour (Drahtkontur) hat einen Korrekturmodus: Computer, CNC-Steuerung oder Verschleiß. Bei Computerkorrektur schreibt der Postprozessor die Werkzeugbahn der Drahtmitte. Bei Steuerungskorrektur schreibt ein Postprozessor, der sie unterstützt (der Sodick-LN2W-Postprozessor), die Kontur des Teils und lässt die CNC-Steuerung den Drahtversatz unter G41 / G42 anwenden. Die Drahtregeln beurteilen in jedem Modus weiterhin die Werkzeugbahn der Drahtmitte. Ein Postprozessor, der den Versatz der CNC-Steuerung nicht schreiben kann, lehnt ihn ab und nennt ihn dabei beim Namen.
+**Korrektur.** Wire Contour (Drahtkontur) hat einen Korrekturmodus: computer (Computer), control (CNC-Steuerung) oder wear (Verschleiß). Bei Computerkorrektur schreibt der Postprozessor die Werkzeugbahn der Drahtmitte. Bei Steuerungskorrektur schreibt ein Postprozessor, der sie unterstützt (der Sodick-LN2W-Postprozessor), die Kontur des Teils und lässt die CNC-Steuerung den Drahtversatz unter G41 / G42 anwenden. Die Drahtregeln beurteilen in jedem Modus weiterhin die Werkzeugbahn der Drahtmitte. Ein Postprozessor, der den Versatz der CNC-Steuerung nicht schreiben kann, lehnt ihn ab und nennt ihn dabei beim Namen.
 
 **Reichweite der Führungen.** Ein Teil, dessen Nullpunkt an der Teilunterseite liegt, lässt sich mit dem Postprozessor ausgeben, wenn die untere Führung auf Z0 steht. Die Prüfung der Führungsreichweite wertet Rundungsfehler der Gleitkommarechnung nicht als Lücke, und ihre Meldungen geben nie "-0.000" aus.
 
@@ -103,7 +103,7 @@ Der Hinweis nennt auch die schmalen Kerben: Eine flache Kerbe oder ein Schlitz, 
 
 ## Agie Drahterosion (AgieVision)
 
-Montieren Sie die **AGIECUT Classic 2S (template)** und konfigurieren Sie sie für die installierte Maschine. Fügen Sie in den **EDM**-Einstellungen der Maschine die Technologie `AGIE_QN2` zum Schruppen für Kaltarbeitsstahl (Werkstoff 0001) und Draht Berco Cut 0.25 mm hinzu. Stellen Sie den Vorschauspalt auf 0.005 mm ein. Verwenden Sie ein rechteckiges Rohteil innerhalb der XY-Spanne von 350 × 250 mm, mit dem ersten, nicht gedrehten Werkstücknullpunkt auf der Oberseite des Rohteils. Der Vorschauspalt positioniert den Draht in CamCraft. Die CNC-Steuerung berechnet den Versatz zur Nennkontur mit ihrer eigenen Technologie.
+Montieren Sie die **AGIECUT Classic 2S (template)** und konfigurieren Sie sie für die installierte Maschine. Fügen Sie in den **EDM**-Einstellungen der Maschine die Bedingung `AGIE_QN2` zum Schruppen für Kaltarbeitsstahl (Werkstoff 0001) und Draht Berco Cut 0.25 mm hinzu. Stellen Sie den Vorschauspalt auf 0.005 mm ein. Verwenden Sie ein rechteckiges Rohteil innerhalb der XY-Spanne von 350 × 250 mm, mit dem ersten, nicht gedrehten Werkstücknullpunkt auf der Oberseite des Rohteils. Der Vorschauspalt positioniert den Draht in CamCraft. Die CNC-Steuerung berechnet den Versatz zur Nennkontur mit ihrer eigenen Technologie.
 
 Erzeugen Sie eine vertikale **Wire Contour** und wählen Sie unter **Post** **Agie Drahterosion (AgieVision)** aus. Wählen Sie **One program** und ein neues Jobverzeichnis. Setzen Sie **Separation cut length (mm)** bei geschlossenen Schnitten auf 1.0 und bei einem offenen Abtrennschnitt auf 0. Der Job wird mit null Erosionsschritten geöffnet. Bewahren Sie seine ISO-, SBR- und SBL-Dateien zusammen auf. Überprüfen Sie die wirksame Qualität und weisen Sie an der CNC-Steuerung die passende TECCUT-Technologie zu. Prüfen Sie vor dem Schneiden in FORMALCHECK und GRAFICHECK den tatsächlichen Bezugspunkt, den Verfahrweg und die Versatzwerte des Drahts. Prüfen Sie bei geschlossenen Schnitten für jedes freigeschnittene Teil das Abtrennen und die Abstützung.
 
@@ -199,10 +199,10 @@ Eine Senkerodiermaschine (die-sink) erodiert eine Kavität, indem sie eine gefor
 
 | Werkzeugfeld | Bedeutung |
 |---|---|
-| X-Maß der Elektrode | das Maß der erodierenden Fläche entlang X |
-| Y-Maß der Elektrode | das Maß der erodierenden Fläche entlang Y |
-| Span-Nutlänge | die Länge der Elektrode unterhalb der Werkzeugaufnahme: die größte Tiefe, die sie erodieren kann, ohne dass ihre Werkzeugaufnahme mit eintaucht |
-| Schaftlänge | der Pickup-Versatz, von der oberen Fläche der Elektrode hinauf bis zum Pickup, von dem aus die CNC-Steuerung ihn misst |
+| Electrode X size (X-Maß der Elektrode) | das Maß der erodierenden Fläche entlang X |
+| Electrode Y size (Y-Maß der Elektrode) | das Maß der erodierenden Fläche entlang Y |
+| Flute length (Span-Nutlänge) | die Länge der Elektrode unterhalb der Werkzeugaufnahme: die größte Tiefe, die sie erodieren kann, ohne dass ihre Werkzeugaufnahme mit eintaucht |
+| Shank length (Schaftlänge) | der Pickup-Versatz, von der oberen Fläche der Elektrode hinauf bis zum Pickup, von dem aus die CNC-Steuerung ihn misst |
 
 Bei einer Elektrode aus einem Volumenkörper sind X und Y die Ausdehnungen der Kontur. Das Projekt und die Werkzeugbibliothek behalten diese Kontur; die Änderung eines Maßes ohne passende Kontur wird abgelehnt. Die Werkzeugvorschau bleibt rechteckig und zeigt daher nicht den tatsächlichen Querschnitt des Volumenkörpers.
 
@@ -238,20 +238,20 @@ Ein Arbeitsgang zum Senkerodieren nimmt nur eine Elektrode zum Senkerodieren auf
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Erodieren bei X / Erodieren bei Y | 0 / 0 |
+| Geometrie | Burn at X / Burn at Y (Erodieren bei X / Erodieren bei Y) | 0 / 0 |
 | Geometrie | EDM-Bedingung | (leer) - die Bedingungs-ID der Maschine eingeben |
-| Höhen | Anfahrebene | die Sicherheitsabstandsebene des Entwurfs |
-| Höhen | Werkstückoberseite | Modelloberseite |
-| Höhen | Bezugsfläche Bodenfläche der Kavität | Modellunterseite |
-| Durchgänge | Tiefe ab | Werkstückoberseite (Tiefe nach unten); oder Bodenfläche der Kavität (Abstand nach oben); oder Spitze der Elektrode (von der Anfahrebene nach unten) |
-| Durchgänge | Tiefe | 5 mm |
-| Durchgänge | Drehen | Keine (einfaches Eintauchen); oder kreisförmig, vektoriell, planetär |
+| Höhen | Approach plane (Anfahrebene) | die Sicherheitsebene des Entwurfs |
+| Höhen | Work top (Werkstückoberseite) | Modelloberseite |
+| Höhen | Cavity floor datum (Bezugsfläche an der Bodenfläche der Kavität) | Modellunterseite |
+| Durchgänge | Depth from (Tiefe ab) | Work top (depth down) (Werkstückoberseite, Tiefe nach unten); oder Cavity floor (stand-off up) (Bodenfläche der Kavität, Abstand nach oben); oder Electrode tip (down from approach) (Spitze der Elektrode, von der Anfahrebene nach unten) |
+| Durchgänge | Depth (Tiefe) | 5 mm |
+| Durchgänge | Drehen | None (plain plunge) (keine, einfaches Eintauchen); oder Circular (kreisförmig), Vector (vektoriell), Planetary (planetär) |
 | Durchgänge | Radius der Orbitalbewegung (Orbit) | 0.1 mm, wenn erstmals ein Muster gewählt wird |
-| Durchgänge | Vektoren (nur vektoriell) | 4, von 1 bis 72 |
-| Durchgänge | Umläufe (nur planetär) | 1, von 1 bis 20 |
-| Vorschübe | Servovorschub | 50 mm/min |
+| Durchgänge | Vectors (Vektoren; nur bei Vector) | 4, von 1 bis 72 |
+| Durchgänge | Turns (Umläufe; nur bei Planetary) | 1, von 1 bis 20 |
+| Feeds (Vorschübe) | Servo feed (Servovorschub) | 50 mm/min |
 
-Es gibt keine Registerkarte für Anfahrweg / Abfahrweg: Die Elektrode taucht senkrecht nach unten ein.
+Es gibt keine Registerkarte Lead in / Lead out (Anfahrweg / Abfahrweg): Die Elektrode taucht senkrecht nach unten ein.
 
 **Tiefe.** Die Tiefe wird von dem Bezug aus gemessen, den Sie wählen: von der Werkstückoberseite nach unten, von der Bezugsfläche an der Bodenfläche der Kavität nach oben (ein darüber verbleibender Abstand; 0 erodiert genau bis dorthin) oder von der Anfahrebene nach unten. Unabhängig von der Wahl darf die Bodenfläche der Erosion nicht unter die Bezugsfläche an der Bodenfläche der Kavität oder unter den tiefsten Punkt des Modells reichen, und sie muss unter der Werkstückoberseite liegen.
 
@@ -259,7 +259,7 @@ Es gibt keine Registerkarte für Anfahrweg / Abfahrweg: Die Elektrode taucht sen
 
 Die Hinweise zur erzeugten Werkzeugbahn nennen die Tiefe und den Bezug, die Bodenfläche der Erosion und das Z der Spitze, den Arbeitsspalt und die Bezugsfläche an der Bodenfläche der Kavität sowie Muster, Radius und Anzahl der Bewegungen der Orbitalbewegung (Orbit).
 
-**Maßauslegung für Schruppen und Schlichten.** **Electrode pass** wählt Einzelelektrode, Schruppen (mit Untermaß) oder Schlichten (auf Maß). Bei Schruppen und Schlichten wird außerdem **Finished cavity X/Y** angegeben. Das Untermaß der Bedingung legt die Größe der Elektrode fest. Die Maßprüfung berücksichtigt das Doppelte der Summe aus Arbeitsspalt und XY-Radius der Orbitalbewegung (Orbit). Ein Schruppen muss innerhalb der fertigen Kavität bleiben; ein Schlichten muss deren Maß erreichen. Der Abstand der Spitze zur Bodenfläche ist das Untermaß minus den Radius der Orbitalbewegung. Eine vektorielle Orbitalbewegung zum Schlichten braucht eine durch vier teilbare Anzahl von Richtungen, um alle vier Wände zu erreichen. Eine Orbitalbewegung, die zu viel erodiert oder beim Schlichten unter dem Maß bleibt, wird abgelehnt.
+**Maßauslegung für Schruppen und Schlichten.** **Electrode pass** wählt Single electrode (Einzelelektrode), Rough (undersized) (Schruppen, mit Untermaß) oder Finish (to size) (Schlichten, auf Maß). Bei Rough und Finish wird außerdem **Finished cavity X/Y** angegeben. Das Untermaß der Bedingung legt die Größe der Elektrode fest. Die Maßprüfung berücksichtigt das Doppelte der Summe aus Arbeitsspalt und XY-Radius der Orbitalbewegung (Orbit). Ein Schruppen muss innerhalb der fertigen Kavität bleiben; ein Schlichten muss deren Maß erreichen. Der Abstand der Spitze zur Bodenfläche ist das Untermaß minus den Radius der Orbitalbewegung. Eine vektorielle Orbitalbewegung zum Schlichten braucht eine durch vier teilbare Anzahl von Richtungen, um alle vier Wände zu erreichen. Eine Orbitalbewegung, die zu viel erodiert oder beim Schlichten unter dem Maß bleibt, wird abgelehnt.
 
 **Schichten und Verschleiß.** **Layer step** kann das Eintauchen in Schichten aufteilen. **Measured wear** und **Measured over** geben den Längenverlust über die erodierte Tiefe an. Beide Werte sind zusammen erforderlich. Der gemessene Verschleiß hat Vorrang vor der Rate der Bedingung; ohne beides wird ohne Korrektur erodiert. Die Hinweise zur Werkzeugbahn nennen die Rate, die Schichthöhe, die tiefste befohlene Spitzenposition und die verbleibende Länge der Elektrode. Die Korrektur unterliegt weiterhin den Prüfungen zur Bodenfläche und zur Länge der Elektrode.
 
@@ -279,9 +279,9 @@ Die Registerkarten Geometry, Heights und Feeds (Vorschübe) sowie **Depth from**
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Durchgänge | Zu erodierende Wand | +X-Wand; oder -X-Wand, +Y-Wand, -Y-Wand |
-| Durchgänge | Versatz der Wand | 0.1 mm |
-| Durchgänge | Untermaß der Elektrode | 0.2 mm (je Seite) |
+| Durchgänge | Burn wall (Zu erodierende Wand) | +X-Wand; oder -X-Wand, +Y-Wand, -Y-Wand |
+| Durchgänge | Wall moves by (Versatz der Wand) | 0.1 mm |
+| Durchgänge | Electrode undersize (Untermaß der Elektrode) | 0.2 mm (je Seite) |
 
 **Zulässiger Versatz.** Die Elektrode ist auf jeder Seite um ihr Untermaß kleiner als die fertige Kavität; der Arbeitsspalt nutzt bereits einen Teil davon. Die Wand darf daher höchstens um das Untermaß abzüglich des Arbeitsspalts der Bedingung versetzt werden. Eine größere Bewegung würde in das Bauteil einbrennen; sie wird abgelehnt, wobei die Meldung sie beim Namen nennt, und niemals für Sie gekürzt. Die vorgegebenen Zahlen sind ein Entwurf zum Bearbeiten, keine Werte für Ihre Maschine.
 

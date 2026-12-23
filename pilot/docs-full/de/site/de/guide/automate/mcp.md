@@ -234,7 +234,7 @@ Der übliche Ablauf ist `import_model`, `set_stock`, `add_tool`, `add_operation`
 | Lochmuster aus Zahlenwerten (ohne Modell) | `add_hole_pattern` |
 | Verschachteln auf Blech (zustandsloses Layout) | `nest_sheet` |
 | Eine ausgewählte Bohrung in eine Bohrungsliste aufnehmen oder daraus entfernen | `add_picked_hole`, `remove_picked_hole` |
-| Die geschwenkte Ebene (3+2) eines planaren Arbeitsgangs aus einer ausgewählten ebenen Fläche | `set_tilt_from_face` |
+| Die Einstellung Tilted plane (3+2) (geschwenkte Ebene) eines planaren Arbeitsgangs aus einer ausgewählten ebenen Fläche | `set_tilt_from_face` |
 | Geometrie auswählen | `list_features`, `get_operation_geometry`, `set_operation_geometry`, `set_operation_area`, `get_operation_do_not_touch`, `set_operation_do_not_touch`, `detect_holes`, `detect_pockets`, `pick_in_box`, `measure`, `pick_sheet_tab`, `list_sheet_tabs` |
 | Generieren, Prüfen, Postprozessor | `generate`, `verify`, `get_sheet_report`, `render_stock`, `get_post_options`, `set_post_options`, `list_posts`, `select_post`, `preview_post`, `save_post_script`, `post`, `get_readback` |
 | Agie-Sollmaßprüfung | `create_agie_inspection`, `export_agie_inspection` |

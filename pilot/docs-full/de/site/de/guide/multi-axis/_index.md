@@ -1,6 +1,6 @@
 +++
 title = "Mehrachsbearbeitung"
-description = "Mehrachsbearbeitung mit Teilen und simultan: was CamCraft für jede Art tut, wie Sie sie einrichten und was geprüft wird."
+description = "Indexierte und simultane Mehrachsbearbeitung: was CamCraft für jede Art tut, wie Sie sie einrichten und was geprüft wird."
 sort_by = "weight"
 weight = 5
 +++
@@ -35,7 +35,7 @@ Von den Maschinendateien in `assets/machines/` geben sechs eine Drehachse an. Je
 | `ac-trunnion-mach4.mch` (5-Achs mit AC-Dreh-Schwenktisch (Mach4, Beispiel)) | A um X, -120 bis 30 Grad, trägt C um Z, -720 bis 720 Grad | Dreh-Schwenktisch in Tisch-Tisch-Bauweise für `mach4.cps`, ohne Werkzeugspitzenführung. Ein Beispiel: Jede Zahl ist erfunden. Ersetzen Sie daher die Verfahrwege, den A-Drehpunkt und den C-Versatz durch die gemessenen Werte Ihrer Maschine. |
 | `millturn.mch` (5-Achs-Komplettbearbeitung) | C um Z, -360 bis 360 Grad | Dreh-Fräsen (angetriebene Werkzeuge); eine C-Achse schwenkt nichts. |
 
-Um Ihrer eigenen Maschinendatei eine Drehachse hinzuzufügen, folgen Sie [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): Geben Sie das Drehachsenteil mit seiner Richtung `axis`, seinem `travel` in Grad und (bei einem Maschinentisch, der das Werkstück dreht) seinem `nose_to_axis` an.
+Um Ihrer eigenen Maschinendatei eine Drehachse hinzuzufügen, folgen Sie [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): Geben Sie das Drehachsenteil mit seiner Richtung `axis`, seinem `travel` in Grad und (bei einem Rundtisch, der das Werkstück dreht) seinem `nose_to_axis` an.
 
 ## Verwandte Seiten
 

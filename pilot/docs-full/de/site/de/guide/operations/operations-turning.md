@@ -20,13 +20,13 @@ Diese Seite ist die Referenz für die Arten in der Gruppe **Turning** des Menüb
 >
 > In dieser Anleitung bedeutet „Mill-turn“ immer die Art mit angetriebenen Werkzeugen.
 
-Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min). Mit den folgenden Standardwerten beginnt ein neu angelegter Arbeitsgang: Vorschub 1200, Vorschub beim Eintauchen 300, Sicherheitsabstand 25 über der Oberseite des Rohteils, Oberkante Bauteil Z an der Modelloberseite, die untere Höhe (Unterkante Bauteil Z oder Abstechebene Z) an der Modellunterseite und Toleranz 0.05. Plandrehen ist die Ausnahme: Es beginnt an der Oberseite des Rohteils und dreht bis zur Modelloberseite plan. Ein Arbeitsgang, dessen Art geändert wurde, behält die Zahlen, die er bereits hatte.
+Längen sind in mm angegeben (Zoll in einem Zoll-Dokument), Vorschübe in mm/min (in/min). Mit den folgenden Standardwerten beginnt ein neu angelegter Arbeitsgang: Vorschub 1200, Vorschub beim Eintauchen 300, Sicherheitshöhe 25 über der Oberseite des Rohteils, Top of Part Z (Oberkante Bauteil Z) an der Modelloberseite, die untere Höhe (Bottom of Part Z, Unterkante Bauteil Z, oder Parting Plane Z, Abstechebene Z) an der Modellunterseite und Toleranz 0.05. Plandrehen ist die Ausnahme: Es beginnt an der Oberseite des Rohteils und dreht bis zur Modelloberseite plan. Ein Arbeitsgang, dessen Art geändert wurde, behält die Zahlen, die er bereits hatte.
 
 Blau zeigt den Verfahrweg des Arbeitsgangs; gestricheltes Orange zeigt Anfahrt und Rückzug; Grau zeigt das Werkstück. Diese Schemazeichnungen sind keine erzeugten NC-Werkzeugbahnen und haben keinen Maßstab.
 
 ## Was allen Arten des Drehens gemeinsam ist
 
-**Startpunkt und Punkt für den Werkzeugaustritt.** Eine Art des Drehens arbeitet mit dem um seine Achse gedrehten Modell: Ihre Grenze ist die Silhouette des gedrehten Profils selbst, gelesen zwischen den beiden Höhen, und die Einstellungen zur Begrenzung gelten nicht. Jede Art außer Gewindedrehen nimmt auf der Registerkarte Geometry einen **Start point** und einen **Exit point** an, jeweils ein Punkt in der (Z, X)-Ebene der Drehmaschine (MCP: `picks`, wobei jeder Auswahlpunkt sein `z` angibt und der Radius um die Drehachse gelesen wird). Der erste Durchgang beginnt am Startpunkt, und der letzte Durchgang endet mit dem Werkzeugaustritt am Austrittspunkt. Ist kein Punkt angegeben, ist die Werkzeugbahn dieselbe wie zuvor. Gewindedrehen behält seine eigene Regel für den Start. Ein Punkt, der nicht verwendet werden kann, wird abgelehnt, und die Meldung nennt den Arbeitsgang und den Punkt:
+**Startpunkt und Punkt für den Werkzeugaustritt.** Eine Art des Drehens arbeitet mit dem um seine Achse gedrehten Modell: Ihre Grenze ist die Silhouette des gedrehten Profils selbst, gelesen zwischen den beiden Höhen, und die Einstellungen zur Begrenzung (Boundary) gelten nicht. Jede Art außer Gewindedrehen nimmt auf der Registerkarte Geometry einen **Start point** und einen **Exit point** an, jeweils ein Punkt in der (Z, X)-Ebene der Drehmaschine (MCP: `picks`, wobei jeder Auswahlpunkt sein `z` angibt und der Radius um die Drehachse gelesen wird). Der erste Durchgang beginnt am Startpunkt, und der letzte Durchgang endet mit dem Werkzeugaustritt am Austrittspunkt. Ist kein Punkt angegeben, ist die Werkzeugbahn dieselbe wie zuvor. Gewindedrehen behält seine eigene Regel für den Start. Ein Punkt, der nicht verwendet werden kann, wird abgelehnt, und die Meldung nennt den Arbeitsgang und den Punkt:
 
 - Plandrehen, Profil-Schruppen, Profil-Schlichten, Fase, Kegel und Multi-Pass (die Arten mit Schneidenecke an einer Wendeschneidplatte): Der Punkt muss in der Luft liegen (Leerschnitt), der Eilgang zu ihm und von ihm weg darf die Stange nicht kreuzen, und der Vorschub zwischen dem Punkt und dem Schnitt muss die Schneidenecke vom Bauteil fernhalten. Ein unmöglicher Punkt wird abgelehnt, und die Meldung nennt ihn.
 - Einstich-Schruppen und Einstich-Schlichten: Die Klingenregel prüft die Breite der Klinge, nicht einen einzelnen Kreis. Abgelehnt werden: ein Punkt innerhalb des Stangenradius oder um die halbe Klingenbreite vor dem freien Ende der Stange, ein Eilgang, der die Stange kreuzt, ein Vorschub, dessen Band das Bauteil samt Aufmaß berührt (sodass eine Seite der Klinge durch eine Wand des Einstichs fahren würde), ein Vorschub, der nicht in Längsrichtung der Klinge ankommt, und ein Punkt auf einer Werkzeugbahn der Klinge, die einen Bogen enthält.
@@ -59,10 +59,10 @@ Blau zeigt den Verfahrweg des Arbeitsgangs; gestricheltes Orange zeigt Anfahrt u
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Bauteil Z / Plandrehebene Z | 25 über der Oberseite des Rohteils / Oberseite des Rohteils / Modelloberseite |
-| Höhen | Schnitttiefe (axiale Zustellung je Stufe) | 0.5 |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z / Top of Part Z / Facing Plane Z (Sicherheitshöhe Z / Oberkante Bauteil Z / Plandrehebene Z) | 25 über der Oberseite des Rohteils / Oberseite des Rohteils / Modelloberseite |
+| Höhen | Stepdown (axial infeed per rung) (Schnitttiefe (axiale Zustellung je Stufe)) | 0.5 |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Die Schnitttiefe muss unter dem doppelten Eckenradius der Wendeschneidplatte bleiben, sonst bliebe der Grat zwischen den Stufen stehen.
 
@@ -82,11 +82,11 @@ Die Schnitttiefe muss unter dem doppelten Eckenradius der Wendeschneidplatte ble
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Höhen | Schnitttiefe (radiale Schicht je Stufe) | 0.5 |
-| Höhen | Aufmaß | 0.25 |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Höhen | Stepdown (radial shell per rung) (Schnitttiefe (radiale Schicht je Stufe)) | 0.5 |
+| Höhen | Stock to leave (Aufmaß) | 0.25 |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Das Werkzeug taucht an einem Ende des Fensters ein (Eintauchen) und fährt am anderen Ende heraus.
 
@@ -108,9 +108,9 @@ Das Werkzeug taucht an einem Ende des Fensters ein (Eintauchen) und fährt am an
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Es gibt keine Schnitttiefe: Eine einzige Fahrt ist das Muster.
 
@@ -130,11 +130,11 @@ Es gibt keine Schnitttiefe: Eine einzige Fahrt ist das Muster.
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Höhen | Schnitttiefe | 0.5 |
-| Höhen | Aufmaß | 0.25 |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Eintauchvorschub | 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Höhen | Stepdown (Schnitttiefe) | 0.5 |
+| Höhen | Stock to leave (Aufmaß) | 0.25 |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Plunge feed (Eintauchvorschub) | 300 |
 
 Die Breite des Stechschwerts ist die Schnittfuge: Der Einstich wird durch Schnitte an Mittelpositionen über das Fenster hinweg hergestellt.
 
@@ -155,9 +155,9 @@ Die Breite des Stechschwerts ist die Schnittfuge: Der Einstich wird durch Schnit
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Eintauchvorschub | 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Plunge feed (Eintauchvorschub) | 300 |
 
 **Häufige Ablehnungen:** die Ablehnungen zu Fenster und Stechschwert von „Einstich schruppen“ sowie "nothing to groove - the height window holds no length of the bar" (nichts einzustechen – das Höhenfenster enthält keine Länge der Stange).
 
@@ -176,21 +176,21 @@ Die Breite des Stechschwerts ist die Schnittfuge: Der Einstich wird durch Schnit
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Abstechebene Z | 25 über Rohteil-Oberkante / Modellunterkante |
-| Höhen | Schnitttiefe (radiale Zustellung je Stufe) | 0.5 |
-| Durchgänge | Toleranz | 0.05 |
-| Durchgänge | Das Teil ist | Abgetrenntes Stück |
-| Durchgänge | Rohteilzugabe hinten | 0 |
-| Vorschübe | Eintauchvorschub | 300 |
-| Stangenlader | Stange vor dem Schnitt laden / Stangenvorschub | aus / Anschlag des Stangenladers |
-| Stangenlader | Teil nach dem Schnitt entladen / An die Gegenspindel übergeben | aus / aus |
-| Stangenlader | Messtaster-Budget | Aus |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Parting Plane Z (Abstechebene Z) | 25 über Rohteil-Oberkante / Modellunterkante |
+| Höhen | Stepdown (radial infeed per rung) (Schnitttiefe (radiale Zustellung je Stufe)) | 0.5 |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Durchgänge | The part is (Das Teil ist) | Abgetrenntes Stück |
+| Durchgänge | Back stock (Rohteilzugabe hinten) | 0 |
+| Feeds (Vorschübe) | Plunge feed (Eintauchvorschub) | 300 |
+| Bar feeder (Stangenlader) | Load bar before the cut (Stange vor dem Schnitt laden) / Bar advance (Stangenvorschub) | off (aus) / Feeder stop (Anschlag des Stangenladers) |
+| Bar feeder (Stangenlader) | Unload part after the cut (Teil nach dem Schnitt entladen) / Transfer to sub-spindle (an die Gegenspindel übergeben) | aus / aus |
+| Bar feeder (Stangenlader) | Probe budget (Messtaster-Budget) | Aus |
 
 **The part is** legt fest, welches Stück das fertige Teil ist. **Cut-off piece** behält das Stück, das vom freien Ende abgetrennt wird. **Chuck piece** behält das Stück im Spannfutter und sticht einen Stummel vom freien Ende ab. Die gesamte Schnittfuge bleibt auf der Abfallseite der Abstechebene.
 
 **Back stock** verschiebt die gesamte Schnittfuge von der Abstechebene weg. Das Teil behält so viel Material an seiner Stirnfläche für ein späteres Plandrehen in einem Durchgang. Der Wert null legt die Flanke des Stechschwerts auf die Ebene.
 
-Die Registerkarte Stangenlader formt keine Werkzeugbahn: Sie legt fest, was das vom Postprozessor ausgegebene Programm rund um den Schnitt signalisiert. **Transfer to sub-spindle** wird bei der Programmfreigabe auf einer Maschine abgelehnt, für die keine zweite Arbeitsspindel angegeben ist. Ein **Probe budget** lässt den Postprozessor eine Messung des fertigen Teils ausgeben und hält die Ausgabe zurück, wenn Material um mehr als dieses Budget über dem Modell steht.
+Die Registerkarte Bar feeder (Stangenlader) formt keine Werkzeugbahn: Sie legt fest, was das vom Postprozessor ausgegebene Programm rund um den Schnitt signalisiert. **Transfer to sub-spindle** wird bei der Programmfreigabe auf einer Maschine abgelehnt, für die keine zweite Arbeitsspindel angegeben ist. Ein **Probe budget** lässt den Postprozessor eine Messung des fertigen Teils ausgeben und hält die Ausgabe zurück, wenn Material um mehr als dieses Budget über dem Modell steht.
 
 **Häufige Ablehnungen:** "nothing to part - the parting plane stands off the end of the bar" (nichts abzustechen – die Abstechebene liegt außerhalb des Endes der Stange); "nothing to part - the parting plane stands in the air past the bar's top" (nichts abzustechen – die Abstechebene liegt in der Luft oberhalb der Oberkante der Stange); "parting needs a positive stepdown" (das Abstechen braucht eine positive Schnitttiefe).
 
@@ -208,17 +208,17 @@ Die Registerkarte Stangenlader formt keine Werkzeugbahn: Sie legt fest, was das 
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Durchgänge | Steigung | 2 |
-| Durchgänge | Tiefe | 1.08 |
-| Durchgänge | Zustellung | 0.4 |
-| Durchgänge | Gangrichtung | Rechtsgewinde |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Durchgänge | Pitch (Steigung) | 2 |
+| Durchgänge | Depth (Tiefe) | 1.08 |
+| Durchgänge | Infeed (Zustellung) | 0.4 |
+| Durchgänge | Hand (Gangrichtung) | Right hand (Rechtsgewinde) |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Der Winkel des V kommt vom Werkzeug (dessen Formwinkel), nicht vom Arbeitsgang. Der Postprozessor gibt Rechtsgewinde unter M03 aus, Linksgewinde unter M04, wobei die Wendeschneidplatte für die umgekehrte Drehrichtung montiert ist. Beim Gewindedrehen gibt der Postprozessor eine konstante Drehzahl (G97) aus.
 
-**Repeat each depth**, unter „Durchgänge“ standardmäßig ausgeschaltet, wiederholt jeden Schruppdurchgang mit derselben Tiefe, Flanke und Helixphase. Die Schlichtdurchgänge und die Leerschnitte am Gewindegrund werden damit nicht wiederholt. Die G32/G33-Ausgabe enthält diese wiederholten Durchgänge; die G76-Bearbeitungszyklen von Fanuc und Tormach PathPilot lehnen die Option ab, weil ihre Bearbeitungszyklen jede Schrupp-Schnitttiefe nur einmal schneiden.
+**Repeat each depth**, unter „Passes“ (Durchgänge) standardmäßig ausgeschaltet, wiederholt jeden Schruppdurchgang mit derselben Tiefe, Flanke und Helixphase. Die Schlichtdurchgänge und die Leerschnitte am Gewindegrund werden damit nicht wiederholt. Die G32/G33-Ausgabe enthält diese wiederholten Durchgänge; die G76-Bearbeitungszyklen von Fanuc und Tormach PathPilot lehnen die Option ab, weil ihre Bearbeitungszyklen jede Schrupp-Schnitttiefe nur einmal schneiden.
 
 Mit der Postprozessor-Option **G76** für Fanuc beschreiben das Schlichtaufmaß und die Anzahl der Leerschnitte die geprüften Durchgänge. Das metrische Standardgewinde schreibt jetzt `R0.4` statt `R0`, um einen zusätzlichen Durchgang auf voller Tiefe zu vermeiden. G32 bleibt die Standardausgabe. G76 lehnt eine wechselnde Zustellung, ein Gewinde mit nur einem Durchgang oder einen verdoppelten Flankenwinkel außerhalb von 0, 29, 30, 55, 60 oder 80 Grad ab. Ebenso lehnt es eine Zustellfolge mit gerundeten Wörtern ab, die nicht zur geprüften Anzahl der Durchgänge passen kann. Dies sind Softwareprüfungen; das Verhalten der Fanuc-Flankenzustellung mit G76 muss noch durch einen Lauf auf der CNC-Steuerung geprüft werden. Lesen Sie vor der Bearbeitung das Programm und bestätigen Sie den Bearbeitungszyklus der CNC-Steuerung.
 
@@ -240,10 +240,10 @@ Der Gewindekern lehnt eine Steigung, Tiefe oder Zustellung ab, die nicht endlich
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Durchgänge | Winkel zum Zylinder | 45° |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Durchgänge | Angle from cylinder (Winkel zum Zylinder) | 45° |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 **Häufige Ablehnungen:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (das Modell ist in diesem Fenster keine ...-Grad-Fase – seine Außenhaut weicht an der Station ... um ... vom vorgegebenen Kegel ab; die Fläche modellieren oder das Fenster auf sie eingrenzen); "a chamfer of ... degrees is a face - facing is its own kind" (eine Fase von ... Grad ist eine Planfläche – Plandrehen ist eine eigene Arbeitsgangart); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (eine Fase von ... Grad ist ein Zylinder – diese Arbeitsgangart kennt nur einen Kegel ...).
 
@@ -261,10 +261,10 @@ Der Gewindekern lehnt eine Steigung, Tiefe oder Zustellung ab, die nicht endlich
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Durchgänge | Unterer Durchmesser / Oberer Durchmesser | 20 / 16 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Durchgänge | Bottom Diameter (unterer Durchmesser) / Top Diameter (oberer Durchmesser) | 20 / 16 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Die Durchmesser sind eine Zusage, die das Modell innerhalb der Toleranz einhalten muss.
 
@@ -284,12 +284,12 @@ Die Durchmesser sind eine Zusage, die das Modell innerhalb der Toleranz einhalte
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Durchgänge | Schnitttiefe | 0.5 |
-| Durchgänge | Aufmaß | 0.25 |
-| Durchgänge | Schlichtdurchgänge | 3 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Durchgänge | Stepdown (Schnitttiefe) | 0.5 |
+| Durchgänge | Stock to leave (Aufmaß) | 0.25 |
+| Durchgänge | Finishing passes (Schlichtdurchgänge) | 3 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 **Häufige Ablehnungen:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (Drehen mit Mehrfachdurchgang ohne Schlichtfahrt lässt das Rohteilmaterial stehen – die Kontur gehört dem Schlichten); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (... Schlichtfahrten sind eine Polierfolge, kein Programm zum Drehen – diese Arbeitsgangart begrenzt die Stufenfolgen auf vierundsechzig); die Ablehnungen zu Schnitttiefe und Aufmaß von „Kontur schruppen“.
 
@@ -307,13 +307,13 @@ Die Durchmesser sind eine Zusage, die das Modell innerhalb der Toleranz einhalte
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Es ist keine Tiefe einzustellen: Das Modell gibt sie vor, und die Wölbung kommt vom Werkzeug.
 
-**Häufige Ablehnungen:** "nothing to form - no surface stands ... down from the bar in this window ..." (nichts zu formen – in diesem Fenster liegt keine Fläche ... unterhalb der Stange ...); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (eine Wölbung mit dem Radius ... ist gar kein Bogen – eine ebene Bodenfläche ist Sache einer breiten Schneide ...); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (ein ... breites Band ist über die Reichweite seiner eigenen ... Wölbung hinaus geschliffen ... schmaler schleifen oder flacher wölben); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (das Fenster enthält ... Formflächen – mehr, als dieser Kernel in einem Arbeitsgang programmiert; teilen Sie das Fenster); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (die Wölbung, die in das Tal an der Station ... passt, liegt auf der Achse oder reicht über sie hinaus – das ist eine Bohrung, und Bohrungen sind Sache des Ausdrehens).
+**Häufige Ablehnungen:** "nothing to form - no surface stands ... down from the bar in this window ..." (nichts zu formen – in diesem Fenster liegt keine Fläche ... unter der Oberfläche der Stange ...); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (eine Wölbung mit dem Radius ... ist gar kein Bogen – eine ebene Bodenfläche ist Sache einer breiten Schneide ...); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (ein ... breites Band ist über die Reichweite seiner eigenen ... Wölbung hinaus geschliffen ... schmaler schleifen oder flacher wölben); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (das Fenster enthält ... Formflächen – mehr, als dieser Kernel in einem Arbeitsgang programmiert; teilen Sie das Fenster); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (die Wölbung, die in das Tal an der Station ... passt, liegt auf der Achse oder reicht über sie hinaus – das ist eine Bohrung, und Bohrungen sind Sache des Ausdrehens).
 
 ## Aufbohren
 
@@ -329,9 +329,9 @@ Es ist keine Tiefe einzustellen: Das Modell gibt sie vor, und die Wölbung kommt
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Höhen | Sicherheitsabstand Z / Oberkante Teil Z / Unterkante Teil Z | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
-| Durchgänge | Toleranz | 0.05 |
-| Vorschübe | Vorschub / Vorschub beim Eintauchen | 1200 / 300 |
+| Höhen | Clearance Z (Sicherheitshöhe Z) / Top of Part Z (Oberkante Teil Z) / Bottom of Part Z (Unterkante Teil Z) | 25 über Rohteil-Oberkante / Modelloberkante / Modellunterkante |
+| Durchgänge | Tolerance (Toleranz) | 0.05 |
+| Feeds (Vorschübe) | Feed (Vorschub) / Plunge feed (Vorschub beim Eintauchen) | 1200 / 300 |
 
 Das Maß, das die Bohrung einhält, ergibt sich aus dem Eckenradius der Bohrstange, der am Werkzeug eingestellt wird.
 

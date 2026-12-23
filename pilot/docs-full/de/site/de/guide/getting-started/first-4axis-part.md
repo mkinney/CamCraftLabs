@@ -148,7 +148,7 @@ Das ist eine Aussage, dass das Rohteil nicht beurteilt wurde. Es bedeutet nicht,
 
 ## Das Programm mit dem Postprozessor ausgeben
 
-Klicken Sie auf {{ <icon name="act-post" /> }} **Post** und speichern Sie `first-4axis-part.nc`. Die Statuszeile meldet die fünf Arbeitsgänge und wiederholt die Warnung "did not judge" (nicht beurteilt). Um zu jedem Satz einen Kommentar zu erhalten, aktivieren Sie zuerst auf der Seite des Postprozessors **Explain G-code (add a comment to each block)**.
+Klicken Sie auf {{ <icon name="act-post" /> }} **Post** und speichern Sie `first-4axis-part.nc`. Die Statuszeile meldet die fünf Arbeitsgänge und wiederholt die Warnung "did not judge" (nicht beurteilt). Um zu jedem Satz einen Kommentar zu erhalten, aktivieren Sie zuerst auf der Seite Post (Postprozessor) **Explain G-code (add a comment to each block)**.
 
 Das Programm beginnt in Zoll, wechselt auf T1 und führt das erste Teilen aus:
 

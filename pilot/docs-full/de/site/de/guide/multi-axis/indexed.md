@@ -50,15 +50,15 @@ Wenn eine zweite Aufspannung das Rohteil aus dem Modell übernimmt und es mit ei
 
 ![Unsicheres CamCraft-Beispiel für indexiertes Planfräsen mit Warnungen vor Konturverletzungen über einem rechteckigen Werkstück](../../../images/guide/op-indexed-3plus2.png)
 
-**Unsicheres Beispiel. Nicht mit dem Postprozessor ausgeben und nicht bearbeiten.** Der Screenshot zeigt eine frühere Werkzeugbahn für `Indexed Face1` in `examples/guide-multiaxis.camproj`. Er zeigt **30 Warnungen vor Konturverletzungen**, bei denen der Fräser in die geschützte Schlichtfläche eindringt, und **1 Warnung wegen zu niedriger erster Eilgangbewegung**. Nach einem Werkzeugwechsel kann die erste Eilgangbewegung jede Stelle des Rohteils queren. Im Screenshot liegt die höchste Ecke entlang der geschwenkten Werkzeugachse 11.114 mm (etwas mehr als elf Millimeter) vom Nullpunkt der Ebene entfernt, und die Höhe für den Sicherheitsabstand beträgt entlang dieser Achse nur 10 mm.
+**Unsicheres Beispiel. Nicht mit dem Postprozessor ausgeben und nicht bearbeiten.** Der Screenshot zeigt eine frühere Werkzeugbahn für `Indexed Face1` in `examples/guide-multiaxis.camproj`. Er zeigt **30 Warnungen vor Konturverletzungen**, bei denen der Fräser in die geschützte Schlichtfläche eindringt, und **1 Warnung wegen zu niedriger erster Eilgangbewegung**. Nach einem Werkzeugwechsel kann die erste Eilgangbewegung jede Stelle des Rohteils queren. Im Screenshot liegt die höchste Ecke entlang der geschwenkten Werkzeugachse 11.114 mm (etwas mehr als elf Millimeter) vom Nullpunkt der Ebene entfernt, und die Sicherheitshöhe beträgt entlang dieser Achse nur 10 mm.
 
-Der gespeicherte Arbeitsgang setzt jetzt die Höhe des Sicherheitsabstands auf 34 mm und Top Z auf 30 mm, mit einer Schnitttiefe von 1.5 mm. Im Höhenbezug des Arbeitsgangs liegt die höchste Ecke des Rohteils bei 31.114 mm. Der erste Schnitt trägt höchstens 1.114 mm vom Rohteil ab, und die Höhe des Sicherheitsabstands liegt über dieser Ecke. Die neu erzeugte Werkzeugbahn hat dort, wo sie die geschützte Fertigfläche kreuzt, immer noch **51 Warnungen wegen Konturverletzung**. Der Postprozessor lehnt das Projekt ab, solange diese Warnungen bestehen.
+Der gespeicherte Arbeitsgang setzt jetzt die Sicherheitshöhe auf 34 mm und Top Z auf 30 mm, mit einer Schnitttiefe von 1.5 mm. Im Höhenbezug des Arbeitsgangs liegt die höchste Ecke des Rohteils bei 31.114 mm. Der erste Schnitt trägt höchstens 1.114 mm vom Rohteil ab, und die Sicherheitshöhe liegt über dieser Ecke. Die neu erzeugte Werkzeugbahn hat dort, wo sie die geschützte Fertigfläche kreuzt, immer noch **51 Warnungen wegen Konturverletzung**. Der Postprozessor lehnt das Projekt ab, solange diese Warnungen bestehen.
 
-Legen Sie für eine Aufspannung zur Bearbeitung die Höhe des Sicherheitsabstands über das Rohteil und alle Spannvorrichtungen. Richten Sie die geschwenkte Ebene und ihren Nullpunkt an der vorgesehenen Fläche aus und korrigieren Sie dann die Schnitttiefe und die Begrenzung des Schnitts, sodass der Fräser das geschützte fertige Modell nicht berührt. Erzeugen Sie die Werkzeugbahn neu und prüfen Sie, dass keine Warnungen wegen Konturverletzung oder Kollision vorliegen, bevor Sie den Postprozessor ausführen oder bearbeiten. Ein Programm mit angestelltem Werkzeug, das die Rohteilsimulation als "not judged" (nicht beurteilt) meldet, hat keine Sicherheitsprüfung bestanden. Siehe [Prüfungen](@/guide/multi-axis/checks.md).
+Legen Sie für eine Aufspannung zur Bearbeitung die Sicherheitshöhe über das Rohteil und alle Spannvorrichtungen. Richten Sie die geschwenkte Ebene und ihren Nullpunkt an der vorgesehenen Fläche aus und korrigieren Sie dann die Schnitttiefe und die Begrenzung des Schnitts, sodass der Fräser das geschützte fertige Modell nicht berührt. Erzeugen Sie die Werkzeugbahn neu und prüfen Sie, dass keine Warnungen wegen Konturverletzung oder Kollision vorliegen, bevor Sie den Postprozessor ausführen oder bearbeiten. Ein Programm mit angestelltem Werkzeug, das die Rohteilsimulation als "not judged" (nicht beurteilt) meldet, hat keine Sicherheitsprüfung bestanden. Siehe [Prüfungen](@/guide/multi-axis/checks.md).
 
 ## Anleitung: ein dreiseitiger Block, 3+1
 
-An einer Maschine mit A-Maschinentisch (zum Beispiel mit der Datei Tormach microARC 4).
+An einer Maschine mit A-Rundtisch (zum Beispiel mit der Datei Tormach microARC 4).
 
 1. Spannen Sie den Block auf den Rundtisch und legen Sie den Werkstücknullpunkt auf dessen Mittellinie.
 2. Arbeitsgang 1: 2D-Tasche oder Planfräsen auf der Oberseite, ohne Schwenken (A0).
@@ -66,7 +66,7 @@ An einer Maschine mit A-Maschinentisch (zum Beispiel mit der Datei Tormach micro
 4. Arbeitsgang 3: dasselbe mit A = -90.
 5. Führen Sie jeden Arbeitsgang aus und dann den Postprozessor (Post).
 
-Auf einem Maschinentisch mit einer A-Achse erreicht diese Einstellung für die geschwenkte Ebene A-Winkel von -90 bis 90 Grad. Um die gegenüberliegende Fläche zu erreichen, verwenden Sie eine zweite Aufspannung mit der Teileausrichtung **Flip over X**. Verwenden Sie in dieser ausgerichteten Aufspannung ebene Arbeitsgänge ohne geschwenkte Ebene; die Kombination aus der Ausrichtung der Aufspannung und einer geschwenkten Ebene wird abgelehnt.
+Auf einem Rundtisch mit einer A-Achse erreicht diese Einstellung für die geschwenkte Ebene A-Winkel von -90 bis 90 Grad. Um die gegenüberliegende Fläche zu erreichen, verwenden Sie eine zweite Aufspannung mit der Teileausrichtung **Flip over X**. Verwenden Sie in dieser ausgerichteten Aufspannung ebene Arbeitsgänge ohne geschwenkte Ebene; die Kombination aus der Ausrichtung der Aufspannung und einer geschwenkten Ebene wird abgelehnt.
 
 ## Anleitung: eine schräge Bohrung, 3+2
 

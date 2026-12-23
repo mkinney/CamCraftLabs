@@ -42,19 +42,19 @@ Was der Messtaster nicht zuverlässig antasten kann, wird abgelehnt: "the picked
 
 | Registerkarte | Einstellung | Standard |
 |---|---|---|
-| Geometrie | Suchen | Fläche (Kante, Außenecke, Bohrungsmitte, Zapfenmitte, Rechteckzapfen / Rippe, Rechtecktasche / Nut) |
-| Geometrie | Antasten in Richtung | -Z (Ecke: Antastrichtungen in X und Y, +Y für Y) |
+| Geometrie | Find (Suchen) | Face (Edge, Outside corner, Bore centre, Boss centre, Rectangular boss / web, Rectangular pocket / slot): Fläche (Kante, Außenecke, Bohrungsmitte, Zapfenmitte, Rechteckzapfen / Rippe, Rechtecktasche / Nut) |
+| Geometrie | Touch toward (Antasten in Richtung) | -Z (Ecke: Antastrichtungen in X und Y, +Y für Y) |
 | Geometrie | Radius (Bohrung / Zapfen) | 10 |
-| Geometrie | Länge in X / Breite in Y (Rechteck) | 0 / 0 (0 überspringt diese Achse) |
-| Geometrie | Erwarteter Kontakt X / Y / Z | 0, 0, 0 (die Auswahl setzt ihn) |
-| Höhen | Sicherheitsabstand (sichere Ebene) | 25 über der Oberseite des Rohteils |
-| Durchgänge | Sicherheitsabstand beim Anfahren | 5 |
-| Durchgänge | Messtasterweg | 1 |
-| Durchgänge | Rückzug | 1 |
-| Durchgänge | Tiefe unter der Kante / Einrückung von der Ecke | 3 / 5 |
-| Vorschübe | Suchvorschub / Messvorschub | 300 / 30 |
+| Geometrie | Length in X / Width in Y: Länge in X / Breite in Y (Rechteck) | 0 / 0 (0 überspringt diese Achse) |
+| Geometrie | Expected contact X / Y / Z: Erwarteter Kontakt X / Y / Z | 0, 0, 0 (die Auswahl setzt ihn) |
+| Höhen | Clearance (safe plane): Sicherheitshöhe (sichere Ebene) | 25 über der Oberseite des Rohteils |
+| Durchgänge | Approach clearance (Sicherheitsabstand beim Anfahren) | 5 |
+| Durchgänge | Probe distance (Messtasterweg) | 1 |
+| Durchgänge | Back-off (Rückzug) | 1 |
+| Durchgänge | Depth below edge / Corner inset (Tiefe unter der Kante / Einrückung von der Ecke) | 3 / 5 |
+| Feeds (Vorschübe) | Seek feed / Measure feed (Suchvorschub / Messvorschub) | 300 / 30 |
 | Maschine | Ergebnis | Set G54 (Report and stop, Set G54 bis G59) |
-| Maschine | Toleranz | 0.5 |
+| Maschine | Tolerance (Toleranz) | 0.5 |
 
 Jede Antastung besteht aus einer schnellen Suchfahrt, einem Rückzug und einem erneuten, langsamen Antasten zum Messen; eine Mitte ist der Mittelwert der Antastungen an gegenüberliegenden Wänden. Ein **rechteckiger Zapfen** (oder eine Rippe) wird von außen nach innen angetastet, mit zwei Antastungen in X und zwei in Y; eine **rechteckige Tasche** (oder eine Nut) wird in ihrer Mitte angefahren und nach außen angetastet. Ein Maß von 0 überspringt seine Achse, sodass eine Rippe oder eine Nut nur in einer Achse angetastet wird. Ein Rechteck liefert außerdem den Maßfehler in jeder angetasteten Achse: den Abstand zwischen den beiden Schaltpunkten abzüglich des Nennabstands (die Tastkugel hebt sich heraus). Ein positiver Wert bedeutet ein größeres Merkmal. Der Maßfehler wird nur gemeldet; **Tolerance** gilt für die Mitte. **Probe distance** ist eine Suchgrenze hinter dem erwarteten Kontakt, kein Ziel: Der Messtaster hält dort an, wo er berührt, und löst einen Alarm aus, wenn bis dahin nichts schaltet.
 
@@ -62,11 +62,11 @@ Jede Antastung besteht aus einer schnellen Suchfahrt, einem Rückzug und einem e
 
 **Die Werte, die ein Tormach-Programm (PathPilot) meldet.** Alle Werte stehen in der Einheit des Programms (Zoll in einem G20-Programm, mm in einem G21-Programm). Jeder Wert hat in der Statusanzeige eine `DEBUG`-Zeile, die die Einheit nennt; das Programm hält dafür nicht an.
 
-| Parameter | Suchen | Wert |
+| Parameter | Find (Suchen) | Wert |
 |---|---|---|
 | `#190`, `#191` | jeder Modus | die Abweichung jeder gefundenen Achse, in der Reihenfolge X, Y, Z: die gefundene Position minus die erwartete Position. Eine Bohrung oder ein Zapfen liefert den Mittenfehler in X (`#190`) und in Y (`#191`) |
-| `#192` | Bohrungsmitte, Zapfenmitte, ein in X und Y angetastetes Rechteck | der Durchmesserfehler (oder Maßfehler) in X: der über die Antastungen in X gemessene Durchmesser minus das Doppelte von **Radius**, oder bei einem Rechteck die gemessene Länge minus **Length in X** |
-| `#193` | Bohrungsmitte, Zapfenmitte, ein in X und Y angetastetes Rechteck | der Durchmesserfehler (oder Maßfehler) in Y, ebenso über die Antastungen in Y |
+| `#192` | Bore centre (Bohrungsmitte), Boss centre (Zapfenmitte), ein in X und Y angetastetes Rechteck | der Durchmesserfehler (oder Maßfehler) in X: der über die Antastungen in X gemessene Durchmesser minus das Doppelte von **Radius**, oder bei einem Rechteck die gemessene Länge minus **Length in X** |
+| `#193` | Bore centre (Bohrungsmitte), Boss centre (Zapfenmitte), ein in X und Y angetastetes Rechteck | der Durchmesserfehler (oder Maßfehler) in Y, ebenso über die Antastungen in Y |
 
 Ein positiver Durchmesserfehler bedeutet eine Bohrung oder einen Zapfen, die bzw. der größer als das Nennmaß ist. Der Durchmesser ist der Abstand zwischen den beiden gegenüberliegenden Schaltpunkten plus den Durchmesser der Tastkugel (Bohrung) oder minus diesen (Zapfen). Der Kugeldurchmesser ist der Durchmesser des Messtaster-Werkzeugs. Der Durchmesserfehler wird nur gemeldet: Für ihn gilt keine Toleranz, und er ändert nie einen Werkstücknullpunkt. Der Maßfehler eines Rechtecks ist derselbe Wert über seine beiden gegenüberliegenden Antastungen, und seine `DEBUG`-Zeile lautet ebenfalls `DIA ERROR`. Ein nur in einer Achse angetastetes Rechteck (eine Rippe oder eine Nut) hat eine gefundene Achse: Seine Abweichung ist `#190` und sein Maßfehler ist `#191`.
 

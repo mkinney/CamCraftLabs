@@ -37,7 +37,7 @@ Die folgenden Abschnitte erläutern das Bauteil des Begleitprojekts im Detail. D
 
 Öffnen Sie **Setup > Tools** und fügen Sie zwei Katalogwerkzeuge hinzu:
 
-- **Flacher Schaftfräser (`EM-0600-4FL`):** Durchmesser `6 mm`, Eckenradius `0 mm`, Span-Nutlänge `15 mm`, Schaftdurchmesser `8 mm`, `9500 RPM`, Vorschub `1800 mm/min`. Die flache Stirn schneidet die Bodenfläche der Tasche und das Außenprofil mit demselben Werkzeug. Vergleichen Sie vor dem Konturfräsen immer die nutzbare Span-Nutlänge mit der Plattendicke: Hier überragen die `15 mm` langen Schneiden die `12 mm` dicke Platte mit Reserve, während eine `18 mm` dicke Platte den breiteren `8 mm`-Schaft gegen die Wand aus Restmaterial drücken und eine Ablehnung wegen der Auskraglänge auslösen würde.
+- **Flacher Schaftfräser (`EM-0600-4FL`):** Durchmesser `6 mm`, Eckenradius `0 mm`, Span-Nutlänge `15 mm`, Schaftdurchmesser `8 mm`, `9500 RPM`, Vorschub `1800 mm/min`. Die flache Stirn schneidet die Bodenfläche der Tasche und das Außenprofil mit demselben Werkzeug. Vergleichen Sie vor dem Konturfräsen immer die nutzbare Span-Nutlänge mit der Plattendicke: Hier überragen die `15 mm` langen Schneiden die `12 mm` dicke Platte mit Reserve, während eine `18 mm` dicke Platte den breiteren `8 mm`-Schaft gegen die noch nicht geschnittene Wand des Rohteils drücken und eine Ablehnung wegen der nutzbaren Reichweite des Werkzeugs auslösen würde.
 - **Bohrer (`DR-0600`):** `6 mm`-Spiralbohrer (Span-Nutlänge `18 mm`, `7500 RPM`, Vorschub `620 mm/min`) für die vier `Ø6.2 mm`-Befestigungsbohrungen an den Ecken. Der Spiralbohrer stellt die Durchgangsbohrungen her, bevor die Schnitte beim Fräsen das Bauteil lösen.
 
 Bei trockenem Holz, MDF oder Sperrholz stellen Sie in jedem Arbeitsgang **Coolant = Off** ein, damit der Postprozessor die Kühlmittel-Überflutung (`M8`) nicht einschaltet. Siehe [Werkzeuge](@/guide/set-up/tools.md) und [Aufspannungen](@/guide/set-up/setups.md).
@@ -79,12 +79,12 @@ S7500 M3
 
 Mehrere Sicherheitssperren schützen Portalfräsen-Aufträge, bevor eine `.nc`-Datei geschrieben wird (siehe [Ausgabe per Postprozessor und Verifikation](@/guide/check-and-post/posting.md) und [Referenz der Ablehnungen](@/guide/reference/refusals.md)):
 
-- **Fräserradiuskorrektur `G41` / `G42`:** `grblhal.cps` lehnt eine Korrektur in der CNC-Steuerung oder eine Verschleißkorrektur ab und nennt sie dabei beim Namen (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Lassen Sie **In computer** ausgewählt.
+- **Fräserradiuskorrektur `G41` / `G42`:** `grblhal.cps` lehnt die Korrektur Control (in der CNC-Steuerung) oder Wear (Verschleiß) ab und nennt sie dabei beim Namen (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Lassen Sie **In computer** ausgewählt.
 - **Synchrongewindebohren (`G84`):** `grblhal.cps` lehnt `G84`-Bearbeitungszyklen zum Gewindebohren ab (`rigid tapping (G84) is not in grblHAL's G-code set`).
-- **Fehlende Höhen für Sicherheitsabstand oder Rückzug / `AfterOperation::Home`:** `grblhal.cps` lehnt einen Arbeitsgang ohne angegebene Sicherheitsabstands- oder Rückzugsebene ab und lehnt eine `Home`-Aktion nach einem Arbeitsgang ab.
+- **Fehlende Sicherheitshöhe oder Rückzugshöhe / `AfterOperation::Home`:** `grblhal.cps` lehnt einen Arbeitsgang ohne angegebene Sicherheits- oder Rückzugsebene ab und lehnt eine `Home`-Aktion nach einem Arbeitsgang ab.
 - **Grenzen der Spindeldrehzahl:** Drehzahlwerte über `24000` (oder negative/nicht endliche Werte) werden anhand des Drehzahlbereichs der Arbeitsspindel von `Sienci AltMill 4x4` abgelehnt.
 - **Antasten mit grblHAL:** Antast-Arbeitsgänge werden von `grblhal.cps` abgelehnt.
-- **Auskraglänge am Schaft und Kollisionen mit Maschinentisch / Spannvorrichtungen:** Tiefe Ausschnitte, die bei größerem Schaft die nutzbare `flute_len` überschreiten, oder Werkzeugbahnen, die mit Spannvorrichtungen oder Z-Grenzen kollidieren, bestehen die Verifikation nicht und blockieren die Ausgabe per Postprozessor.
+- **Nutzbare Reichweite bis zum Schaft und Kollisionen mit Maschinentisch / Spannvorrichtungen:** Tiefe Ausschnitte, die bei größerem Schaft die nutzbare `flute_len` überschreiten, oder Werkzeugbahnen, die mit Spannvorrichtungen oder Z-Grenzen kollidieren, bestehen die Verifikation nicht und blockieren die Ausgabe per Postprozessor.
 
 ## Werkstatt-Portalfräsen mit RichAuto DSP A11
 

@@ -14,13 +14,47 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third read of the segments with a warning, a limit, a direction and the like, and a fourth read of the pages where it found a class A error: see "Read 3 and read 4".
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|
 | docs/user-guide | 81 | 81 | 0 | 1 / 3 (4) | 0 / 0 (0) | 0 / 1 |
-| site/content | 4692 | 4682 | 10 | 67 / 120 (187) | 10 / 25 (35) | 18 / 167 |
+| site/content | 4692 | 4692 | 0 | 67 / 120 (187) | 10 / 25 (35) | 18 / 167 |
+
+## Read 3 and read 4
+
+**Read 3.** A script listed each segment whose English holds a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3,611 of the 5,227 segments. Fresh Claude Opus readers read them beside the English in 45 parts of about 80, for changed meaning only. Each reader wrote the critical English words and their German words for each segment; a script checked that no segment was left out and that the German words are in the text. Each correction was then judged by the agent that ran the read, and the accepted ones went through `apply`. The readers were subagents of that agent, not separate `claude -p` runs. Parts 1 to 5 were read twice, and some of the second readers could see the first answers.
+
+**Read 4.** The readers gave the same error (`Winkelfräser` for a chamfer mill) class A in two segments and class B in nine. Counted evenly, read 3 has 15 of class A, more than 10. So the selected segments of the five pages with a class A error (2D, 3D and multi-axis operations, first router part, SolidCraft-CamCraft MCP) got a fourth read by new readers, in the same way.
+
+| Read | Part | Segments read | Reported: A / B | Applied: A / B | Rejected: A / B |
+|---|---|---:|---|---|---|
+| 3 | docs/user-guide | 318 | 1 / 15 | 1 / 14 | 0 / 1 |
+| 3 | site/content | 3293 | 6 / 225 | 5 / 214 | 1 / 11 |
+| 4 | docs/user-guide | 38 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 4 | site/content | 651 | 0 / 14 | 0 / 14 | 0 / 0 |
+
+What was wrong, most frequent first:
+
+- Setting and option names that the app shows in English stood only in German. They are now "English (German)".
+- The clearance height was `Sicherheitsabstand`, a distance. It is now `Sicherheitshöhe`.
+- The table of an A, B or C axis was `Maschinentisch`, which does not turn. It is now `Rundtisch` or `Drehtisch`.
+- A chamfer mill was `Winkelfräser`, another tool. It is now `Fasenfräser`.
+- Stock that is not cut yet was `Restmaterial`; the reach of a tool was `Auskraglänge` (stick-out), in four of the class A segments.
+
+**The same errors in other segments.** A script then looked for these errors in all segments, also those that no reader had: 107 more were corrected after read 3 and 4 after read 4 (setting names, clearance height, one table, words in brackets that the English does not have).
+
+**Rejected.** All 13 changed `Span-Nutlänge` to `Schneidenlänge` for "flute length". The glossary has `Span-Nutlänge` from two sources with the meaning of the English, so the text stays. Whether a German shop prefers `Schneidenlänge` for an end mill is a question for the native reader.
+
+**Refused segments.** The first version of this report counted 10 segments as still refused. `status` finds none open, before and after these reads, and no segment is left in English.
+
+**Open for the native reader and the glossary.**
+
+- The glossary row "chamfer mill" gives `Winkelfräser` and says itself that the sense is only close. It was not changed here; the segments declare another sense.
+- A rotary is `Rundachse`, `Drehachse`, `Rundtisch` or `Drehtisch`, and some operation names are German in one place and English in another. The meaning is right, the words are not uniform.
+- The segments outside the selection had no third read.
 
 ## Glossary flags kept, with the reason
 
@@ -195,10 +229,10 @@
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 964 uses, 794 ok, 167 other sense, 3 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 13174 uses, 11213 ok, 1947 other sense, 14 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 964 uses, 783 ok, 178 other sense, 3 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 13174 uses, 11087 ok, 2073 other sense, 14 violations.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

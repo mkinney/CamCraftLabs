@@ -53,7 +53,7 @@ Jeder Eintrag sagt, wie CamCraft den Begriff verwendet, und verweist auf die Han
 
 **Post.** Ein Postprozessor: ein `.cps`-Skript, das die Arbeitsgänge in das NC-Programm einer bestimmten Steuerung umwandelt. Eine Aufspannung wählt ihren Postprozessor auf der Seite Post oder lädt mit **Load post (.cps)** einen eigenen. Siehe [NC-Ausgabe](@/guide/check-and-post/posting.md#post-processors).
 
-**Verringerte Modelltreue.** Ein STEP-Modell, das mit einem gröberen Netz importiert wurde, als der Importer zusagt. Die Modellseite kennzeichnet es, und die Programmfreigabe verweigert die Ausgabe über den Postprozessor auf der Grundlage von Prüfergebnissen, für die sie nicht einstehen kann, bis das Modell erneut mit einem höheren Schrittbudget importiert wird. Siehe [Erster Start](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Verringerte Modelltreue.** Ein STEP-Modell, das mit einem gröberen Netz importiert wurde, als der Importer zusagt. Die Modellseite kennzeichnet es, und die Programmfreigabe verweigert die Ausgabe über den Postprozessor auf der Grundlage von Prüfergebnissen, für die sie nicht einstehen kann, bis das Modell erneut mit einem höheren STEP-Budget importiert wird. Siehe [Erster Start](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Ablehnung.** CamCraft lehnt eine Aktion ab, die es nicht sicher machen kann. Eine abgelehnte Postprozessor-Ausgabe, Änderung oder Erzeugung schreibt nichts und nennt ihren Grund; sie ist kein Absturz. Siehe [Eine Ablehnung lesen](@/guide/reference/refusals.md).
 
