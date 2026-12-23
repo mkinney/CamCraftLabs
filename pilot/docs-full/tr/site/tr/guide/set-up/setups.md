@@ -117,7 +117,7 @@ Satıh frezeleme, Kontur, Cep ve 2D Adaptive, hizalanmış bir frezeleme kurulum
 
 **Carry stock and WCS over** işaretliyken **New setup**, yeni kurulumu etkin kurulumun ham parça ve iş parçası sıfır noktası yerleşiminin bir kopyasından başlatır; parçanın nasıl yeniden bağlandığını tanımlamak için kopyayı yeniden konumlandırın.
 
-Kopya bir kez oluşturulur. İlk kurulumun ham parçası sonradan büyütülürse ve yeni kurulum hâlâ kendi düzenlenmemiş kopyasını kullanıyorsa post bekletilir: ileti her iki kurulumun adını ve büyük ham parçanın kopyanın ne kadar dışına taştığını belirtir. Yeni kurulumun ham parçasını yeniden ayarlayın veya önceki kurulumun geride bıraktığını almasına izin verin. Bir kopyanın kopyası, kaynaklandığı ilk ham parçayla karşılaştırılır. Kendiniz ayarladığınız bir ham parça karşılaştırılmaz.
+Kopya bir kez oluşturulur. İlk kurulumun ham parçası sonradan büyütülürse ve yeni kurulum hâlâ kendi düzenlenmemiş kopyasını kullanıyorsa post engellenir: ileti her iki kurulumun adını ve büyük ham parçanın kopyanın ne kadar dışına taştığını belirtir. Yeni kurulumun ham parçasını yeniden ayarlayın veya önceki kurulumun geride bıraktığını almasına izin verin. Bir kopyanın kopyası, kaynaklandığı ilk ham parçayla karşılaştırılır. Kendiniz ayarladığınız bir ham parça karşılaştırılmaz.
 
 İlk kurulumdan sonraki herhangi bir kurulumun Settings sayfasında, ham parça kaynağı bunun yerine önceki kurulumun geride bıraktığı şey olabilir. Bu durumda o kurulumun doğrulaması, artık malzeme işlemesi ve bağlama aparatı denetimleri, işlenmemiş ham parçayı değil, önceki kurulumdan kalan malzemeyi görür. CamCraft, örneğin farklı makinelerdeki kurulumlar arasında olduğu gibi aktarımı doğrulayamadığında bu seçimi reddeder ve reddedileni adıyla belirtir.
 

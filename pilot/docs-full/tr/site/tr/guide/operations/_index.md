@@ -43,7 +43,7 @@ Bir operasyonun sayfası, ayarlarını sekmelerde gruplar. Bir tür yalnızca ay
 Sekmeler şunlardır:
 
 - **Geometry:** alet ve neyin kesileceği. Görünüm alanında yüzleri, kenarları veya kenar halkalarını seçin, ardından türün bir alanı varsa sınır içinde tutma, öteleme, uzatma ve ek veya açık sınırlamaları ayarlayın. **Source** Selection olarak ayarlandığında **Align WCS (3-2-1)** düğmesi yalnızca referans seçimi alan türlerde (düz bir yüz, düz bir kenar zinciri ve bir köşe noktası veya delik) görünür. Döner akış, Döner güdümlü, Çok eksenli kontur, Tel kontur, Dalma yakma ve Dalma yan yakma böyle seçimler almaz, bu yüzden düğme göstermez.
-- **Heights:** güvenlik mesafesi, geri çekme, üst ve alt yükseklikler ve her birinin nereden ölçüldüğü.
+- **Heights:** güvenlik mesafesi yüksekliği, geri çekme yüksekliği, üst ve alt yükseklikler ve her birinin nereden ölçüldüğü.
 - **Passes:** yanal adım, talaş derinliği, finiş payı ve türün kendi strateji ayarları.
 - **Lead in / Lead out:** aletin kesime nasıl girdiği, seviyeler arasında nasıl geçtiği ve kesimden nasıl çıktığı ile kesimler arasındaki bağlantılar.
 - **Feeds:** devir sayısı ve ilerleme hızları.

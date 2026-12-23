@@ -20,7 +20,7 @@ Bu sayfa, [operasyonlar](@/guide/operations/_index.md) şeridindeki **Turning** 
 >
 > Bu kılavuzda "mill-turn" her zaman tahrikli aletli türü ifade eder.
 
-Uzunluklar mm (inç belgesinde inç), ilerlemeler mm/min (in/min) cinsindendir. Aşağıdaki varsayılanlar, yeni oluşturulan bir operasyonun başlangıç değerleridir: ilerleme 1200, dalma ilerlemesi 300, güvenlik mesafesi ham parça üstünün 25 üzerinde, Parça Üstü Z modelin en üst seviyesinde, alt yükseklik (Parça Altı Z veya Kesip Ayırma Düzlemi Z) modelin en alt seviyesinde ve tolerans 0.05. Alın Tornalama istisnadır: ham parçanın en üst seviyesinden başlar ve aşağıya, modelin en üst seviyesine kadar alın tornalar. Türü değiştirilen bir operasyon, önceden sahip olduğu sayıları korur.
+Uzunluklar mm (inç belgesinde inç), ilerlemeler mm/min (in/min) cinsindendir. Aşağıdaki varsayılanlar, yeni oluşturulan bir operasyonun başlangıç değerleridir: ilerleme 1200, dalma ilerlemesi 300, güvenlik mesafesi yüksekliği ham parça üstünün 25 üzerinde, Parça Üstü Z modelin en üst seviyesinde, alt yükseklik (Parça Altı Z veya Kesip Ayırma Düzlemi Z) modelin en alt seviyesinde ve tolerans 0.05. Alın Tornalama istisnadır: ham parçanın en üst seviyesinden başlar ve aşağıya, modelin en üst seviyesine kadar alın tornalar. Türü değiştirilen bir operasyon, önceden sahip olduğu sayıları korur.
 
 Mavi, operasyonun hareketini; kesikli turuncu, yaklaşma ve geri çekmeyi; gri ise çalışma parçasını gösterir. Bu şemalar üretilmiş NC yolları değildir ve ölçekli değildir.
 
@@ -90,7 +90,7 @@ Talaş derinliği, kesici ucun uç radyüsünün iki katının altında kalmalı
 
 Alet pencerenin bir ucunda dalma yapar ve diğer ucundan kayarak çıkar.
 
-Profil Kaba Talaş, konisi ve dik faturaları olan döner bir parçayı kabul eder. Normalleri ortak bir dönme ekseni paylaşmadığı için böyle bir modeli reddeden üretim, artık faset normallerinin ortak noktasını olağan mesafe toleransı içinde yeniden uydurur ve bu yeni uydurmayı yalnızca her özgün temas bu tolerans içinde kaldığında kullanır. Yön ve ret denetimleri sınırlarını korur; eksen dışında büyük bir çıkıntısı olan parça yine reddedilir ve ret iletisinde adı belirtilir.
+Profil Kaba Talaş, konisi ve dik faturaları olan dönel bir parçayı kabul eder. Normalleri ortak bir dönme ekseni paylaşmadığı için böyle bir modeli reddeden üretim, artık faset normallerinin ortak noktasını olağan mesafe toleransı içinde yeniden uydurur ve bu yeni uydurmayı yalnızca her özgün temas bu tolerans içinde kaldığında kullanır. Yön ve ret denetimleri sınırlarını korur; eksen dışında büyük bir çıkıntısı olan parça yine reddedilir ve ret iletisinde adı belirtilir.
 
 **Sık görülen retler:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (talaş derinliği uç burnunun erişimini aşıyor; talaş derinliğini azaltın); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (bu finiş payı, kaldırılacak ham parça malzemesi demektir; profilin kendisi finiş pasoya aittir); "nothing to turn - the height window holds no length of the bar" (tornalanacak bir şey yok; yükseklik penceresi çubuğun hiçbir uzunluğunu içermiyor); "the roughing ladder holds no rung" (kaba talaş merdiveninde hiç basamak yok); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (kaba talaş merdiveni çok fazla radyal basamak oluşturur; talaş derinliği aşırı küçük).
 

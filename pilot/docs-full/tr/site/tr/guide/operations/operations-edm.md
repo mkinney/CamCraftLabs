@@ -105,7 +105,7 @@ Not, dar çentikleri de belirtir: tel yarıçapı + aralık değerinin iki katı
 
 **AGIECUT Classic 2S (template)** makinesini bağlayın ve kurulu makineye göre yapılandırın. Makinenin **EDM** ayarlarında, soğuk iş kalıp çeliği (malzeme 0001) ve Berco Cut 0.25 mm tel için `AGIE_QN2` kaba koşulunu ekleyin. Önizleme aralığını 0.005 mm olarak ayarlayın. 350 × 250 mm XY açıklığının içinde kalan dikdörtgen bir ham parça kullanın; ilk, döndürülmemiş iş orijini ham parçanın üst yüzeyinde olsun. Önizleme aralığı, teli CamCraft içinde konumlandırır. Kumanda, nominal konturu ofsetlemek için kendi teknolojisini kullanır.
 
-Dikey bir **Wire Contour** oluşturun ve **Post** bölümünde **Agie Tel Erozyon (AgieVision)** seçin. **One program** seçeneğini ve yeni bir iş dizini seçin. **Separation cut length (mm)** değerini kapalı kesimler için 1.0, açık bir kesip ayırma için 0 olarak ayarlayın. İş, sıfır erozyon adımıyla açılır. ISO, SBR ve SBL dosyalarını bir arada tutun. Geçerli kaliteyi gözden geçirin ve kumandada uygun TECCUT teknolojisini atayın. Kesmeden önce FORMALCHECK ve GRAFICHECK içinde gerçek iş sıfırını, eksen hareketlerini ve ofsetleri kontrol edin. Kapalı kesimlerde, serbest kalan her parçanın ayrılmasını ve desteklenmesini kontrol edin.
+Dikey bir **Wire Contour** oluşturun ve **Post** bölümünde **Agie Tel Erozyon (AgieVision)** seçin. **One program** seçeneğini ve yeni bir iş dizini seçin. **Separation cut length (mm)** değerini kapalı kesimler için 1.0, açık bir kesip ayırma için 0 olarak ayarlayın. İş, sıfır erozyon adımıyla açılır. ISO, SBR ve SBL dosyalarını bir arada tutun. Geçerli kaliteyi gözden geçirin ve kumandada uygun TECCUT teknolojisini atayın. Kesmeden önce FORMALCHECK ve GRAFICHECK içinde gerçek iş sıfırını, eksen hareket mesafesini ve ofsetleri kontrol edin. Kapalı kesimlerde, serbest kalan her parçanın ayrılmasını ve desteklenmesini kontrol edin.
 
 ### QN2 ham parça kalınlığı ve ofsetler
 
@@ -130,7 +130,7 @@ Kaba kesim ofseti her nominal köşeye 0.002 mm içinde ulaşıyorsa içe doğru
 
 **Geometry** üzerinde, 20 mm kalınlığındaki dikey bir plakadaki tek bir dışbükey boydan boya açıklığın üst kenarının tamamını seçin ve **Side** ayarını **Die** yapın. Bağlama düzeni kesilen çekirdek parçayı tutuyorsa **Freed piece captured** seçeneğini onaylayın. CamCraft seçilen kenarı tam yükseklikteki açıklıkla karşılaştırarak kontrol eder ve kör bir tabanı, eksik bir kenarı veya plakanın dış kenarını reddeder.
 
-2 mm tel geçirme deliğinin tamamını açıklığın içine yerleştirin. Giriş yolu, açıklığın içinden düz bir cidara ulaşmalı ve diğer cidarlara değmemelidir. CamCraft tutulan plakayı ve köşelere erişimi 0.245 mm kaba kesim ofsetiyle kontrol eder. Keskin dik bir köşe erişim kontrolünden geçemez. İş, dişi kalıp tarafını belirtir; bu nedenle kumanda ofseti açıklığın içine doğru uygular.
+2 mm tel geçirme deliğinin tamamını açıklığın içine yerleştirin. Giriş yolu, açıklığın içinden düz bir cidara ulaşmalı ve diğer cidarlara değmemelidir. CamCraft parça olarak kalan plakayı ve köşelere erişimi 0.245 mm kaba kesim ofsetiyle kontrol eder. Keskin dik bir köşe erişim kontrolünden geçemez. İş, dişi kalıp tarafını belirtir; bu nedenle kumanda ofseti açıklığın içine doğru uygular.
 
 ### Düz açık ayırma kesimi
 
