@@ -1,0 +1,126 @@
+{
+ "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "languages": {
+  "da": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 8585,
+    "ok": 7331,
+    "other_sense": 1232,
+    "violations": [
+     {
+      "page": "developers/commands.md",
+      "hash": "574458eb5fb0fcb9",
+      "term": "mesh"
+     },
+     {
+      "page": "developers/crates.md",
+      "hash": "461431e0e036c1fc",
+      "term": "mesh"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "8a6281f3048d23e4",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ab0483f88f0c5313",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ab0483f88f0c5313",
+      "term": "milling"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4b9e69583c095ae9",
+      "term": "coolant"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "fee08868596de756",
+      "term": "coolant"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "ee5b89d40b1538c0",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "7269d179f362709b",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "1173da20513b4e68",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b2fe61fa92c81757",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "646bb1dd6b5c1727",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "7448d566858b953e",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "fc9bf8d3a87d5763",
+      "term": "turning"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "2da9c4bf37c09ea1",
+      "term": "mesh"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "afae7d95f25a8c21",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "9c2251283e5712a8",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "ccd7e78983ff28b8",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b604ab5ca5c5dbeb",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b2437dc0a686bd92",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "4fcf5f959fd61298",
+      "term": "tool number"
+     }
+    ]
+   }
+  }
+ }
+}
