@@ -12,6 +12,7 @@ import re
 import unittest
 
 from lanes import LANES, decide, glob_to_regex, group_lanes, matches, union
+from scope import FLAGS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
@@ -158,6 +159,10 @@ class ChangesJobCoversTheLanes(unittest.TestCase):
             keys = set(group_lanes(group))
             for key in keys:
                 self.assertIn(f"      {key}: ${{{{ steps.lanes.outputs.{key} }}}}", text, (name, key))
+            if group == "ci":  # the two flags of scope.py (CamCraftLabs#1125)
+                for key in FLAGS:
+                    self.assertIn(f"      {key}: ${{{{ steps.scope.outputs.{key} }}}}", text, key)
+                keys |= set(FLAGS)
             used = set(re.findall(r"needs\.changes\.outputs\.([a-z0-9_]+)", text))
             self.assertEqual(used, keys, name)
 

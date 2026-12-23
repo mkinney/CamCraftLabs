@@ -58,6 +58,10 @@ on:
       - ".github/workflows/nightly.yml"
 permissions:
   contents: read
+# As in ci.yml (CamCraftLabs#1125): only the run of an older head of a pull request is cancelled.
+concurrency:
+  group: nightly-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
@@ -97,10 +101,6 @@ jobs:
     timeout-minutes: 180
     env:
       CARGO_TERM_COLOR: never
-      # The geometry sweeps are long without optimization. Debug assertions and overflow
-      # checks stay on.
-      CARGO_PROFILE_DEV_OPT_LEVEL: "1"
-      CARGO_PROFILE_DEV_DEBUG: "0"
       PRODUCT: >-
         mold machinability findings formulas nc-lint ncfacts camcraft-postcheck
         formulas-web machinability-web moldability-web nclint-web postcheck-web

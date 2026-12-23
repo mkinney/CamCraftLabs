@@ -96,14 +96,18 @@ def decide(group: str, *, event: str, ref: str, changed: list[str] | None,
     no diff, e.g. a new branch). A lane runs when its own workflow ran it:
     schedule and dispatch start every lane of the group; a pull request or a
     push starts only the lanes whose triggers include it and whose paths the
-    event changed. `only` is the lane that a run by hand asks for ("" or "all":
-    every lane); a name that is no lane of the group is an error, not an empty run.
+    event changed. A push to main starts every lane of ci.yml (CamCraftLabs#1125):
+    pull requests skip what they cannot affect, so main is where all of it runs.
+    `only` is the lane that a run by hand asks for ("" or "all": every lane); a
+    name that is no lane of the group is an error, not an empty run.
     """
     if event == "workflow_dispatch" and only not in ("", "all"):
         keys = group_lanes(group)
         if only not in keys:
             raise ValueError(f"no lane {only!r} in {group}, only: all, {', '.join(sorted(keys))}")
         return {key: key == only for key in keys}
+    if group == "ci" and event == "push" and ref == "refs/heads/main":
+        return {key: True for key in group_lanes(group)}
     result: dict[str, bool] = {}
     for key, lane in group_lanes(group).items():
         if event == "workflow_dispatch" or event == "schedule":
@@ -129,10 +133,11 @@ def decide(group: str, *, event: str, ref: str, changed: list[str] | None,
 
 
 def git_diff(root: str, base: str, head: str, dots: int) -> list[str]:
-    """The names of the files `base` and `head` differ in (1 or 2 or 3 dots)."""
+    """The names of the files `base` and `head` differ in (1 or 2 or 3 dots), a moved file
+    with its old name too: a crate file moved to a text folder is a change of the crate."""
     rev = "." * dots
     proc = subprocess.run(
-        ["git", "-C", root, "diff", "--name-only", f"{base}{rev}{head}"],
+        ["git", "-C", root, "diff", "--no-renames", "--name-only", f"{base}{rev}{head}"],
         check=True, capture_output=True, text=True,
     )
     return [line for line in proc.stdout.splitlines() if line]
