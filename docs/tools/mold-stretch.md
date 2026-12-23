@@ -21,12 +21,12 @@ faces F0, F3, F4 near (12.3, 10.1, 15.1): note [RESIN-STRETCH] ... at least 25.0
 | `--elongation` | your own silicone's elongation at break, in per cent | the table's value |
 | `--format` | `text` or `json` | `text` |
 
-**What it measures.** The part is cut across the way out. A loop of silicone round the part at one height must let every section behind it pass. It can never be shorter than the convex hull of that section, so the ratio of the two hulls is the least stretch. For round parts it is exact: (D - d) / d.
+**What it measures.** The part is cut across the way out. A loop of silicone round the part at one height must let every section behind it pass. It can never be shorter than the convex hull of that section, so the ratio of the two hulls is the least stretch. For round parts it is exact: (D - d) / d. Where the part stands in separate legs or posts, the silicone round each of them is measured on its own.
 
 **What it says.**
 
 - Each undercut round the outside: its faces, its depth and its least stretch. At or over the elongation at break it is `will fail`, below it a note.
-- Faces that hold silicone in a hole, a pocket or a hollow, as a costly finding: the stretch there is not measured.
+- Faces that hold silicone in a hole, a pocket or a hollow, as a costly finding: the stretch there is not measured. This also holds for a groove in a bore beside a deeper groove outside, and for a slot between two arms.
 - A silicone with no elongation in the table: the value is missing, and you can type yours.
 
 **What it does not say.** Elongation at break is where a test strip tears. It is not a safe stretch, and no source gives a margin, so the two numbers stand side by side. A hook on one side, a sharp edge or friction asks for more than the least stretch. A mold that is cut open along one side stretches less. An undercut under 0.4 mm deep may not be seen.

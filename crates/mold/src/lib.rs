@@ -137,6 +137,8 @@ pub mod snap_root;
 mod spread;
 pub mod stretch;
 pub mod stretch_cli;
+mod stretch_loops;
+mod stretch_section;
 #[cfg(test)]
 mod tangent_round_tests;
 pub mod text;
