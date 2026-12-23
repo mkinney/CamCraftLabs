@@ -159,6 +159,7 @@ print(json.dumps(out))
 "#;
 
 #[test]
+#[cfg_attr(windows, ignore = "needs python3: the bot runs on Linux only")]
 fn every_machine_has_the_tiers_of_the_support_page() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let (mut app, _) = app_with(b"");

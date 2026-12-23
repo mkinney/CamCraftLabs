@@ -7,7 +7,7 @@
 
 mod common;
 
-use common::data;
+use common::{data, sh};
 use machinability::reader;
 use std::sync::Mutex;
 
@@ -17,7 +17,7 @@ static ENV: Mutex<()> = Mutex::new(());
 /// The command MACHINABILITY_SOLIDCRAFT is set to: the stand-in, given the stored STEP to copy.
 fn stub_cmd(stored: &str) -> String {
     let stub = format!("{}/tests/solidcraft_stub.sh", env!("CARGO_MANIFEST_DIR"));
-    format!("sh {stub} {stored}")
+    format!("{} \"{stub}\" \"{stored}\"", sh())
 }
 
 fn stub_log(tag: &str) -> std::path::PathBuf {
@@ -130,7 +130,7 @@ fn a_command_in_a_folder_with_a_space_runs() {
     unsafe {
         std::env::set_var(
             "MACHINABILITY_SOLIDCRAFT",
-            format!("sh \"{}\" \"{stored}\"", stub.display()),
+            format!("{} \"{}\" \"{stored}\"", sh(), stub.display()),
         );
     }
     let out = reader::solidcraft_to_step("part.json", b"x");
@@ -220,7 +220,7 @@ fn a_design_loads_through_solidcraft_and_the_reader() {
     use_stub(&stored, &log, false, None);
     let reader = format!("{}/tests/reader_stub.sh", env!("CARGO_MANIFEST_DIR"));
     unsafe {
-        std::env::set_var("MACHINABILITY_READER", format!("sh {reader}"));
+        std::env::set_var("MACHINABILITY_READER", format!("{} \"{reader}\"", sh()));
         std::env::set_var("READER_BREP", data("solidcraft/clean.brep.json"));
     }
     let design = std::env::temp_dir().join(format!(
@@ -269,7 +269,7 @@ fn a_design_upload_loads_through_solidcraft_and_the_reader() {
     use_stub(&stored, &log, false, None);
     let reader = format!("{}/tests/reader_stub.sh", env!("CARGO_MANIFEST_DIR"));
     unsafe {
-        std::env::set_var("MACHINABILITY_READER", format!("sh {reader}"));
+        std::env::set_var("MACHINABILITY_READER", format!("{} \"{reader}\"", sh()));
         std::env::set_var("READER_BREP", data("solidcraft/clean.brep.json"));
     }
     let b = reader::load_upload("part.sc", b"stub design").unwrap_or_else(|e| panic!("{e}"));

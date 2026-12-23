@@ -104,9 +104,6 @@ jobs:
       PRODUCT: >-
         mold machinability findings formulas nc-lint ncfacts camcraft-postcheck
         formulas-web machinability-web moldability-web nclint-web postcheck-web
-    defaults:
-      run:
-        shell: bash
     steps:
       - name: Git's default for Windows, so that .gitattributes is what keeps the line ends
         run: git config --global core.autocrlf true
@@ -114,6 +111,7 @@ jobs:
         with:
           persist-credentials: false
       - name: No text file has CRLF
+        shell: bash
         run: |
           git ls-files --eol > "$RUNNER_TEMP/eol.txt"
           if grep -E 'w/(crlf|mixed)' "$RUNNER_TEMP/eol.txt"; then
@@ -121,11 +119,20 @@ jobs:
           fi
       # No cache: a Windows target folder would push the pull requests' caches out.
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: No sh on the PATH, as on an ordinary Windows with Git
+        run: |
+          $path = $env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'sh.exe')) }
+          "PATH=$($path -join ';')" >> $env:GITHUB_ENV
       - name: The product crates
-        run: cargo test --locked --no-fail-fast $(printf -- '-p %s ' $PRODUCT)
+        run: |
+          if (Get-Command sh -ErrorAction SilentlyContinue) { throw 'sh is still on the PATH' }
+          $crates = -split $env:PRODUCT | ForEach-Object { '-p', $_ }
+          cargo test --locked --no-fail-fast @crates
       - name: The rest of the workspace (by hand only)
         if: always() && github.event_name == 'workflow_dispatch'
-        run: cargo test --locked --no-fail-fast --workspace $(printf -- '--exclude %s ' $PRODUCT)
+        run: |
+          $crates = -split $env:PRODUCT | ForEach-Object { '--exclude', $_ }
+          cargo test --locked --no-fail-fast --workspace @crates
   lint:
     needs: changes
     if: needs.changes.outputs.nclint_lane == 'true'
