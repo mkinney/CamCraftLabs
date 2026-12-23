@@ -29,6 +29,7 @@ OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/"
 LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es"}
 ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
 NO_CANONICAL = {"docs/index.html", "docs/review/index.html"}
+LANGS |= {"uk", "cs", "ko", "ru", "pt", "tr"}  # the full guide only (CamCraftLabs#1150)
 TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")
 BANNER_P = re.compile(r'<p lang="([^"]+)"><strong>[^<]+</strong>([^<]+)<a href="([^"]*)">')  # bold start, words, link
 MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)

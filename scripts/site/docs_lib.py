@@ -31,6 +31,9 @@ FOOTER_EN = "**Suggest a change:** [fix the translation]({t}) or [fix the Englis
 LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français", "ro": "Română", "ja": "日本語",
          "sv": "Svenska", "nl": "Nederlands", "es": "Español"}
 SITE = "docs"
+# The languages of the full guide only (CamCraftLabs#1150).
+LANGS |= {"uk": "Українська", "cs": "Čeština", "ko": "한국어", "ru": "Русский", "pt": "Português (Brasil)",
+          "tr": "Türkçe"}
 
 
 class DocsError(Exception):
