@@ -349,9 +349,9 @@ fn the_stored_undercuts_are_the_known_ones() {
 }
 
 /// The stored reader output matches a fresh read of each part's STEP (faces, edges, volume). The
-/// reader lane runs by hand where a reader is available (docker with tools/step-reader built, or
-/// MACHINABILITY_READER naming a host reader, as for tools/mold-examples/make.sh). CI does not run it:
-/// its machinability-step job runs only the step_reader test, so CI checks the stored output alone.
+/// reader lane runs where a reader is available: the CI machinability-step job, with the image of
+/// tools/step-reader built there, and a host reader (MACHINABILITY_READER naming a program, as for
+/// tools/mold-examples/make.sh).
 #[test]
 fn stored_reader_output_matches_the_step() {
     if !std::env::var("MOLD_DOCKER_TESTS").is_ok_and(|v| v == "1") {

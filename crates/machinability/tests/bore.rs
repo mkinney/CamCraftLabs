@@ -2,6 +2,7 @@
 //! triangulated turned parts, with lengths and expected limits calculated by hand.
 
 mod common;
+mod data_ids;
 
 use findings::Severity;
 use machinability::brep::Brep;
@@ -259,6 +260,46 @@ fn cli_and_mcp_report_the_marked_example_with_its_pages_and_through_fix() {
     assert_eq!(reply["result"]["isError"], false);
     assert!(reply.to_string().contains(bore::RULE));
     std::fs::remove_file(path).expect("remove");
+}
+
+/// A language that translates the through-hole fix keeps its action (CamCraftLabs#711): the
+/// finding carries the translated fix, and the plan must still know it.
+#[test]
+fn a_translated_through_fix_is_still_offered() {
+    let b = part(30.0, 40.0, 0.0, false, false);
+    let analysis = analyze("test", &b, &settings()).expect("analyze");
+    let english = analysis
+        .report
+        .findings
+        .iter()
+        .find(|f| f.rule_id == bore::RULE)
+        .expect("bore");
+    assert!(bore::offers_through(english).expect("english"));
+    let r = rules().expect("rules");
+    let through = r.rules[bore::RULE]
+        .suggestions
+        .iter()
+        .find(|g| g.when.as_deref() == Some(machinability::rules::THROUGH_HOLE))
+        .expect("through fix");
+    let prefix = format!("machinability.rule.{}.", bore::RULE);
+    let (id, _) = data_ids::all()
+        .into_iter()
+        .find(|(id, en)| id.starts_with(&prefix) && id.ends_with(".fix") && *en == through.fix)
+        .expect("through fix id");
+    let texts = machinability::data_texts::RULE;
+    let texts = findings::data_text::DataTexts {
+        catalogs: data_ids::with_language("zz", &id, "Durchgangsloch machen."),
+        ..texts
+    };
+    let mut translated = english.clone();
+    for s in &mut translated.suggestions {
+        if s.fix == through.fix {
+            s.fix = "Durchgangsloch machen.".into();
+        }
+    }
+    assert!(bore::offers_through_in(&texts, "zz", &translated).expect("zz"));
+    // The English fix is not the zz finding's fix: the words must be the finding's language.
+    assert!(!bore::offers_through_in(&texts, "zz", english).expect("zz"));
 }
 
 #[test]
