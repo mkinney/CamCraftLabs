@@ -199,6 +199,7 @@ fn block(r: f64, hole: &[[f64; 2]]) -> Brep {
                 a: p,
                 b: q,
                 mid,
+                normals: None,
             });
         }
     }
