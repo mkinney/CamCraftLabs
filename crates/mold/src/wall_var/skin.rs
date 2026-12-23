@@ -33,7 +33,10 @@ pub(super) struct Skins {
     beside: BTreeMap<usize, BTreeSet<usize>>,
 }
 
-fn key(v: V) -> [i64; 3] {
+/// A mesh vertex, in steps of SAME_POINT.
+type Key = [i64; 3];
+
+fn key(v: V) -> Key {
     v.map(|x| (x / SAME_POINT).round() as i64)
 }
 
@@ -126,7 +129,7 @@ impl Skins {
             skins.tris.entry(skin).or_default().push(k);
         }
         for (&skin, tris) in &skins.tris {
-            let mut edges: BTreeMap<([i64; 3], [i64; 3]), (usize, V, V)> = BTreeMap::new();
+            let mut edges: BTreeMap<(Key, Key), (usize, V, V)> = BTreeMap::new();
             for t in tris.iter().filter_map(|&k| mesh.tris.get(k)) {
                 for (u, v) in [(t.a, t.b), (t.b, t.c), (t.c, t.a)] {
                     let (ku, kv) = (key(u), key(v));
