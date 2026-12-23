@@ -24,7 +24,7 @@
 {"hash": "a8e941bce0e91415", "source": "Outline of a selection", "text": "選択の輪郭", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "77c14933fa7c2acc", "source": "Ground of the 3D view", "text": "3Dビューの下地", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "07b5137ff7a9aae9", "source": "Ink of a plain ribbon glyph", "text": "単純なリボングリフのインク", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
-{"hash": "ffcc46321f6f9b78", "source": "Shadow under a move or turn handle, its readout, and the origin triads", "text": "移動または回転のハンドルの下の影、その読み出し、原点トライアド", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
+{"hash": "ffcc46321f6f9b78", "source": "Shadow under a move or turn handle, its readout, and the origin triads", "text": "移動または回転のハンドル、その読み出し、原点トライアドの下の影", "model": "grok-4.7, claude-opus-5-6 read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "5c62b5386dc20d6c", "source": "Readout text of a move or turn handle in the 3D view", "text": "3Dビュー内の、移動または回転のハンドルの読み出しテキスト", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "0037311facc2c445", "source": "Rim of a picked point in the 3D view", "text": "3Dビュー内でピックした点の縁", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "8b46a37539fe3287", "source": "Outline of a view cube face and of a nav button", "text": "ビューキューブの面とナビボタンの輪郭", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
