@@ -50,10 +50,16 @@ pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
 /// (mm; the same scale as [`way_out`]'s own step).
 const PLANE_EPS: f64 = 1e-6;
 
-/// True when sample `p` lies on the parting plane within the model's tolerance of its face: the
-/// plane is flush with the steel of both halves, so neither half hooks it (CamCraftLabs#971).
+/// The most of a face's own tolerance that counts, in mm (our own bound, CamCraftLabs#1071): a
+/// file may give a tolerance of 0.1 mm or more, and a hook that high is a hook. At this bound a
+/// small rounding at the plane reads the same per cent as with an exact face.
+const PLANE_MOST: f64 = 1e-4;
+
+/// True when sample `p` lies on the parting plane within the model's tolerance of its face, up to
+/// [`PLANE_MOST`]: the plane is flush with the steel of both halves, so neither half hooks it
+/// (CamCraftLabs#971).
 fn on_plane(p: V, pull: V, parting: f64, tolerance: f64) -> bool {
-    (dot(p, pull) - parting).abs() <= tolerance.max(PLANE_EPS)
+    (dot(p, pull) - parting).abs() <= tolerance.clamp(PLANE_EPS, PLANE_MOST)
 }
 
 /// The way out of a sample as its draft is measured: [`way_out`], but a sample on the parting
@@ -111,6 +117,11 @@ mod tests {
         assert!(on_plane([0.0, 0.0, 0.0], UP, 0.0, 1e-7));
         assert!(on_plane([0.0, 0.0, 1e-6], UP, 0.0, 0.0));
         assert!(!on_plane([0.0, 0.0, 2e-6], UP, 0.0, 0.0));
+        // A coarse face tolerance counts up to 0.0001 mm.
+        for tolerance in [1e-4, 0.01, 1.0, f64::INFINITY] {
+            assert!(on_plane([0.0, 0.0, 0.9e-4], UP, 0.0, tolerance));
+            assert!(!on_plane([0.0, 0.0, 1.1e-4], UP, 0.0, tolerance));
+        }
     }
 
     #[test]
