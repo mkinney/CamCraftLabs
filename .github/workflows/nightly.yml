@@ -54,6 +54,10 @@ on:
       - ".github/workflows/nightly.yml"
 permissions:
   contents: read
+# As in ci.yml (CamCraftLabs#1125): only the run of an older head of a pull request is cancelled.
+concurrency:
+  group: nightly-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
