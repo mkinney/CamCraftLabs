@@ -146,6 +146,10 @@ def cmd_feedback(a, src, pages) -> int:
     hits = [p for p in found if p.record['hash'] == (a.segment or f.get('segment'))]
     if not hits and not a.segment:  # no id in the issue, or the English text of the segment changed after the issue
         hits = feedback.find(f['paragraph'], found)
+    if not hits and not f['paragraph'] and not a.segment:
+        raise ValueError('segment %s is not on %s (%s) now, and the issue has no sentence to look for: the English text '
+                         'changed after the issue. Ask which text is wrong, or name it with --segment' % (
+                             show(f.get('segment', '')), path, lang))
     if len(hits) != 1:
         near = feedback.nearest(f['paragraph'], found)
         for p in hits[:10] or ([near] if near else []):

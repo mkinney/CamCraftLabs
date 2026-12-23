@@ -1,7 +1,7 @@
 """The language switch, "Report a wrong translation" and the reviewers' page of the translated docs (CamCraftLabs#1108).
 
 Provenance: our own code. Which segment of the translation memory a text of a page comes from, the issue form and
-its links are in tools/docs-i18n/report.py; this module puts them on the pages that docs_site.py builds.
+its links are in tools/docs-i18n/report.py; this module puts them on the pages of docs_site.py and docs_full.py.
 
 The links are plain links: no script, and nothing is sent before the reader sends the form on GitHub.
 """
@@ -26,13 +26,19 @@ from memory import key  # noqa: E402
 from projects import PROJECTS as I18N  # noqa: E402
 from protect import has_words, hide  # noqa: E402
 
-FLAG = "⚑"
+FLAG = report.FLAG
 REVIEW = f"{dl.SITE}/review"
 # One private character per segment stands for its link while the page is rendered: no letter, so a heading keeps its id
 FIRST, LAST = 0xF0000, 0xFFFFD
 MARK = re.compile(f"[{chr(FIRST)}-{chr(LAST)}]")
+IN_HEADING = re.compile(f"({MARK.pattern})(</h[1-6]>)")
 
-CSS = """.docs-report{text-decoration:none;font-size:.8em;padding:.35rem .4rem}
+# A flag is no text of the page: a reader who copies a sentence must not get it (feedback removes one that is copied).
+# It stands after its heading, not in it, so that the name of a heading stays the title alone.
+CSS = """.docs-report{text-decoration:none;font-size:.8rem;display:inline-block;min-width:1.7rem;line-height:1.7rem;
+text-align:center}
+.docs-report,.docs-report-page{-webkit-user-select:none;user-select:none}
+.docs :is(h1,h2,h3,h4,h5,h6):has(+.docs-report){display:inline-block}
 .docs-report-page{white-space:nowrap}
 .docs-langs strong{white-space:nowrap}
 @media print{.docs-report,.docs-report-page{display:none}}
@@ -62,6 +68,13 @@ def records(root: Path, p: dl.Project, lang: str) -> list[dict]:
     return out
 
 
+def front_texts(text: str) -> list[tuple[str, str]]:
+    """(key, text) of the texts in the front matter of a website page: its title and its description."""
+    parts = segment.parse(text)
+    return [(before.split("=")[0].strip(), p.text) for before, p in zip(parts, parts[1:])
+            if isinstance(p, segment.Seg) and p.kind == "front"]
+
+
 def page_link(pg: dl.Page) -> str:
     """The link of the whole page: the reader copies the sentence into the form."""
     text, lang = report.label(pg.lang)
@@ -78,30 +91,41 @@ def segment_link(pg: dl.Page, h: str) -> str:
 
 class Links:
     """The report links of one page: `text` is its Markdown with a mark after each segment, `put` turns the marks of the
-    rendered page into links. The machine translation notice gets the link of the page; without a notice it is on top."""
+    rendered page into links. The machine translation notice gets the link of the page; without a notice it is on top.
+    ELSEWHERE: the caller puts the link of the page beside a notice that is not in BODY. FRONT: texts of the page that
+    are not in BODY either (front_texts); `front` has the link of each key that has a segment."""
 
-    def __init__(self, pg: dl.Page, body: str, memory: list[dict]):
-        self.page, self.links, self.on_top = pg, [], True
+    def __init__(self, pg: dl.Page, body: str, memory: list[dict], front=(), elsewhere: bool = False):
+        self.page, self.links, self.on_top = pg, [], not elsewhere
         self.segments: dict[str, bool] = {}
         self.text = body
         if MARK.search(body):
             raise dl.DocsError(f"{pg.project.pages}/{pg.lang}/{pg.path}: a private character that the links need")
-        parts = segment.parse(body)
-        texts = [p.text for p in parts if isinstance(p, segment.Seg)]
-        ids = iter(report.match(texts, memory, pg.project.official(pg.path)))
-        reviewed = {r["hash"]: r["reviewed"] for r in memory}
+        try:
+            parts = segment.parse(body)
+        except segment.SegmentError as e:
+            raise dl.DocsError(f"{pg.project.pages}/{pg.lang}/{pg.path}: {e}") from e
+        texts = [text for _, text in front] + [p.text for p in parts if isinstance(p, segment.Seg)]
+        found = iter(report.candidates(texts, memory, pg.project.official(pg.path)))
         notice = key(I18N[pg.project.name].notice)
 
+        def known(text: str) -> str:
+            """The id of the segment, "" when it would be a guess; the segment is counted in both cases."""
+            fits = next(found)
+            h = fits[0]["hash"] if len(fits) == 1 else ""
+            if h or has_words(hide(text, {})[0]):
+                self.segments[h or text] = bool(fits) and all(r["reviewed"] for r in fits)
+            return h
+
         def one(s: segment.Seg) -> str:
-            h = next(ids)
-            if h or has_words(hide(s.text, {})[0]):
-                self.segments[h or s.text] = reviewed.get(h, False)
+            h = known(s.text)
             if h == notice and self.on_top:
                 self.on_top = False
                 return s.text + self._mark(" " + page_link(pg))
             # A line that starts with a tag can be a picture or an anchor, which the renderer reads as a whole
             return s.text + self._mark(segment_link(pg, h)) if h and not s.text.startswith("<") else s.text
 
+        self.front = {name: segment_link(pg, h) for name, text in front if (h := known(text))}
         self.text = segment.render(parts, one)
 
     def _mark(self, html: str) -> str:
@@ -109,6 +133,7 @@ class Links:
         return chr(FIRST + len(self.links) - 1)
 
     def put(self, article: str) -> str:
+        article = IN_HEADING.sub(r"\2\1", article)
         article = MARK.sub(lambda m: self.links[ord(m.group(0)) - FIRST], article)
         return f"<p>{page_link(self.page)}</p>\n{article}" if self.on_top else article
 
@@ -126,40 +151,52 @@ def switch(pg: dl.Page, pages: dict, here: str) -> str:
     return f'<nav class="docs-nav docs-langs" lang="en" aria-label="Language">Language: {" · ".join(out)}</nav>'
 
 
-def open_reports(gh: Path) -> dict[tuple[str, str], list[int]]:
-    """(project, language) -> the open issues about a wrong translation, from the file of fetch_gh.py."""
-    out: dict[tuple[str, str], list[int]] = {}
+def open_reports(gh: Path) -> list[tuple[str, str, str, int]]:
+    """(project, page, language, number) of each open issue about a wrong translation, from the file of fetch_gh.py."""
+    out = []
     try:
         for issue in json.loads(gh.read_text(encoding="utf-8"))["issues"]:
             about = report.about(issue["body"] or "") if issue["state"] == "OPEN" else None
             if about:
-                out.setdefault(about, []).append(int(issue["number"]))
+                out.append((*about, int(issue["number"])))
     except (ValueError, KeyError, TypeError) as e:
         raise dl.DocsError(f"{gh.name}: not the issues of fetch_gh.py ({e})") from e
-    return {k: sorted(v) for k, v in out.items()}
+    return out
+
+
+def reports_of(found: list[tuple[str, str, str, int]], projects, lang: str) -> list[int]:
+    """The numbers of the reports FOUND about the pages of PROJECTS in LANG."""
+    return sorted({n for name, page, of, n in found
+                   if of == lang and any(name == p.name and page.startswith(p.root + "/") for p in projects)})
+
+
+def table(name: str, title: str, states: dict[str, State], known: bool) -> str:
+    """The state of each language of /docs/<NAME>/. KNOWN: the build had the issues of the repository; else the reports
+    are not known."""
+    rows = []
+    for lang in (lang for lang in dl.LANGS if lang in states):
+        s = states[lang]
+        reports = " ".join(f'<a href="{dl.LABS}/issues/{n}">#{n}</a>' for n in s.reports)
+        count = (f"{len(s.reports)}" + (f" ({reports})" if reports else "")) if known else "not known"
+        rows.append(f'<tr><td><a href="../{name}/{lang}/" lang="{lang}" hreflang="{lang}">'
+                    f'{escape(dl.LANGS[lang])}</a> ({lang})</td><td class="al-right">{s.pages}</td>'
+                    f'<td class="al-right">{sum(s.segments.values())} of {len(s.segments)}</td><td>{count}</td></tr>')
+    return (f'<h2 id="{name}">{escape(title)}</h2>\n<div class="docs-table"><table><thead><tr>'
+            "<th>Language</th><th>Pages</th><th>Segments reviewed by a native speaker</th><th>Open reports</th>"
+            "</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>")
 
 
 def review_article(projects, states: dict[tuple[str, str], State], known: bool) -> str:
-    """The reviewers' page. KNOWN: the build had the issues of the repository; else the reports are not known."""
+    """The reviewers' page for the pilots; docs_full.py adds the table of the full guide."""
     how = f"{dl.LABS}/blob/main/tools/docs-i18n/README.md#feedback-from-a-reader"
     out = ["<h1>Translated docs: the state for reviewers</h1>",
            "<p>A model translated these pages. If one of these languages is yours, read a page and press "
            f"{FLAG} after a sentence that is wrong: it opens an issue form in the Labs repository with the page, the "
-           "language and the segment filled in, and you add the better wording. You need a GitHub account, and the issue is public. This site sends nothing "
-           "itself.</p>",
+           "language and the segment filled in, and you add the better wording. You need a GitHub account, and the "
+           "issue is public. This site sends nothing itself.</p>",
            "<p>A <strong>segment</strong> is a paragraph, a heading, a list item or a table cell. It counts as reviewed "
            "when a native speaker has read it and it is stored so. "
            f'<a href="{how}">How a report gets into the pages</a>.</p>']
-    for p in projects:
-        rows = []
-        for lang in (lang for lang in dl.LANGS if (p.name, lang) in states):
-            s = states[p.name, lang]
-            reports = " ".join(f'<a href="{dl.LABS}/issues/{n}">#{n}</a>' for n in s.reports)
-            count = (f"{len(s.reports)}" + (f" ({reports})" if reports else "")) if known else "not known"
-            rows.append(f'<tr><td><a href="../{p.name}/{lang}/" lang="{lang}" hreflang="{lang}">'
-                        f'{escape(dl.LANGS[lang])}</a> ({lang})</td><td class="al-right">{s.pages}</td>'
-                        f'<td class="al-right">{sum(s.segments.values())} of {len(s.segments)}</td><td>{count}</td></tr>')
-        out.append(f'<h2 id="{p.name}">{escape(p.title)}</h2>\n<div class="docs-table"><table><thead><tr>'
-                   "<th>Language</th><th>Pages</th><th>Segments reviewed by a native speaker</th><th>Open reports</th>"
-                   "</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>")
+    out += [table(p.name, p.title, {lang: s for (name, lang), s in states.items() if name == p.name}, known)
+            for p in projects]
     return "\n".join(out)

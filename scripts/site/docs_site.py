@@ -17,8 +17,8 @@ writes OUT/docs/:
 FILE: the issues of this repository (fetch_gh.py), for the open reports of /docs/review/.
 
 Each page starts with the work-in-progress banner in its language and English with a link to the
-official page, has a language switch and "Report a wrong translation", and ends with "Suggest a change" (both links open the Labs issue form). Exit 1 when a
-pilot page has no banner or footer, or one with another text or page; docs_check.py checks the output.
+official page, has a language switch and "Report a wrong translation", and ends with "Suggest a change" (both links
+open the Labs issue form). Exit 1 when a pilot page has no banner or footer, or one with another text or page; docs_check.py checks the output.
 Exit 2: bad arguments.
 """
 
@@ -83,7 +83,8 @@ def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str, links: dr.Li
     p, here = pg.project, pg.site
     article = links.put(dl.render(pg, links.text, pages, here)[0])
     html = "\n".join([dl.banner_html(paras, [pg.lang], here), dl.unofficial([p], commit, len(here.split("/"))),
-                      nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here), f"<article>\n{article}\n</article>", footer(foot, here)])
+                      nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here),
+                      f"<article>\n{article}\n</article>", footer(foot, here)])
     return dl.shell(pg.lang, f"{pg.title} ({p.title}, {pg.lang}, unofficial translation)", p.official(pg.path),
                     here, html)
 
@@ -166,8 +167,8 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
            "<p>CamCraft Labs tries a translation pipeline "
            f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on a few pages of the CamCraft user '
            "guide and of the SolidCraft book. A model translated them into the languages below; no one has reviewed "
-           "them yet. They are here so that readers of these languages can say what is wrong: a flag after each sentence "
-           "or paragraph opens an issue form in the Labs repository. "
+           "them yet. They are here so that readers of these languages can say what is wrong: a flag after each "
+           "paragraph opens an issue form in the Labs repository. "
            '<a href="review/">The state of each language, for reviewers</a>.</p>',
            "<p>The official documentation is in English: "
            + ", ".join(f'<a href="{escape(p.home)}">{escape(p.title)}</a>' for p in projects)
@@ -188,7 +189,6 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
     html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial(list(projects), commit, 1), "\n".join(out),
                       footer(dl.labs_footer("docs index", commit), here)])
     return dl.shell("en", "Translated docs: an unofficial preview", "", here, html)
-
 
 
 def review_page(projects, states: dict, banners: dict, known: bool, commit: str) -> str:
@@ -218,9 +218,10 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
         pg.ids, pg.title = frozenset(r.ids), r.title or pg.path
         parsed[id(pg)] = (paras, body, foot)
         sources.setdefault(pg.project.name, foot)
-    written, reports = [], dr.open_reports(gh) if gh else {}
+    written, reports = [], dr.open_reports(gh) if gh else []
     memory = {(p.name, lang): dr.records(root, p, lang) for p in projects for lang in langs_of[p.name]}
-    states = {k: dr.State(reports=reports.get(k, [])) for k in memory}
+    states = {(p.name, lang): dr.State(reports=dr.reports_of(reports, [p], lang)) for p in projects
+              for lang in langs_of[p.name]}
     for pg in pages:
         links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
         dl.write(out, pg.site, translated(pg, parsed, by_key, commit, links))

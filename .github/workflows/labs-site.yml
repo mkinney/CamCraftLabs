@@ -33,6 +33,11 @@ on:
       - "build-support/**"
       - "tools/solidcraft-parts/**"
       - "scripts/site/**"
+      # The translated docs: their pages and memory, and the tool whose modules and labels the build reads.
+      - "tools/docs-i18n/**"
+      - "pilot/docs-i18n/**"
+      - "pilot/scbook/**"
+      - "pilot/docs-full/**"
       - "support/**"
       - "data/support/**"
   workflow_dispatch:

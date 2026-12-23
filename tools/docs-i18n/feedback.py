@@ -79,6 +79,8 @@ def read_issue(path: str) -> tuple[str, dict[str, str]]:
     ends = [m.start() for m in starts[1:]] + [len(body)]
     found = {name: body[m.end():end].strip() for name, m, end in zip(fields, starts, ends)}
     given = {name: '' if text == EMPTY else text for name, text in found.items()}
+    for name in ('paragraph', 'suggestion'):  # both are copied from the page, in both forms
+        given[name] = report.without_flags(given[name]).strip()
     if flagged:
         if given['segment'] and not report.SEGMENT.fullmatch(given['segment']):
             raise ValueError('issue %d: "%s" is not the id of a segment' % (data['number'], printable(given['segment'])))

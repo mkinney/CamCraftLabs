@@ -108,6 +108,14 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(rows["camcraft/ja"][3], "0")
         self.assertIn('href="review/"', self.html("docs"))
 
+    def test_a_flag_is_no_part_of_a_copied_text_or_of_a_heading(self):
+        css = (self.out / "docs/docs.css").read_text(encoding="utf-8")
+        self.assertIn(".docs-report,.docs-report-page{-webkit-user-select:none;user-select:none}", css)
+        for pg in self.pages:
+            html = self.html(pg.site)
+            self.assertNotRegex(html, r"<h[1-6][^>]*>(?:(?!</h[1-6]>).)*docs-report")
+            self.assertRegex(html, r'</h[1-6]><a class="docs-report"')
+
     def test_no_script_is_needed(self):
         for site in ("docs/camcraft/de/work-origin", dr.REVIEW):
             self.assertNotIn("<script", self.html(site))
@@ -159,6 +167,12 @@ class SmallPilotTests(unittest.TestCase):
         html = self.build(lambda root: self.add(root, ("Title", "Titel", "yes"), ("Text.", "Text.", "no")))
         self.assertIn('<td class="al-right">1 of 2</td>', html)
         self.assertEqual(len(re.findall(r'<a class="docs-report" ', html)), 2)
+
+    def test_two_reviewed_segments_with_one_translation_are_reviewed(self):
+        rows = [("Title", "Titel", "yes"), ("Text.", "Text.", "yes"), ("The text.", "Text.", "yes")]
+        self.assertIn('<td class="al-right">2 of 2</td>', self.build(lambda root: self.add(root, *rows)))
+        rows[2] = ("The text.", "Text.", "no")  # one of the two is not reviewed, and the page does not say which it has
+        self.assertIn('<td class="al-right">1 of 2</td>', self.build(lambda root: self.add(root, *rows)))
 
     def test_a_file_that_is_not_from_fetch_gh_is_an_error(self):
         with tempfile.TemporaryDirectory() as t:

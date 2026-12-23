@@ -81,6 +81,11 @@ def check_report(rel: str, body: str, canonical: list[str]) -> list[str]:
     if not m or m.group(1) not in ROOTS:
         return []
     project, lang, path = m.groups()
+    return report_errors(rel, body, canonical, project, ROOTS[project], path + ".md", lang)
+
+
+def report_errors(rel: str, body: str, canonical: list[str], project: str, root: str, path: str, lang: str) -> list[str]:
+    """The same for the page PATH below ROOT, the folder of the English pages; docs_full_check.py uses it too."""
     errs = []
     nav = SWITCH.search(body)
     if not nav or not canonical or f'<a href="{canonical[0]}" hreflang="en"' not in nav.group(1) or (
@@ -89,8 +94,8 @@ def check_report(rel: str, body: str, canonical: list[str]) -> list[str]:
     found = REPORT.findall(body)
     if sum(bool(page) for page, _ in found) != 1:
         errs.append(f'{rel}: not one link "Report a wrong translation" for the page')
-    want = {"template": ["docs-wrong-translation.yml"], "title": [f"docs translation: {project} {path}.md ({lang})"],
-            "page": [f"{project}: {ROOTS[project]}/{path}.md"], "language": [lang]}
+    want = {"template": ["docs-wrong-translation.yml"], "title": [f"docs translation: {project} {path} ({lang})"],
+            "page": [f"{project}: {root}/{path}"], "language": [lang]}
     for page, link in found:
         link = unescape_attr(link)
         got = parse_qs(urlsplit(link).query)

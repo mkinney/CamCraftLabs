@@ -47,8 +47,8 @@ class Link(unittest.TestCase):
 
     def test_the_issues_about_a_translation(self):
         page = '### Page\r\n\r\ncamcraft: docs/a.md\r\n\r\n### Language\r\n\r\nzh-CN\r\n\r\n### Segment\r\n\r\nx'
-        self.assertEqual(report.about(page), ('camcraft', 'zh-CN'))
-        self.assertEqual(report.about('### What to fix\n\ntranslation\n\n' + page), ('camcraft', 'zh-CN'))
+        self.assertEqual(report.about(page), ('camcraft', 'docs/a.md', 'zh-CN'))
+        self.assertEqual(report.about('### What to fix\n\ntranslation\n\n' + page), ('camcraft', 'docs/a.md', 'zh-CN'))
         self.assertIsNone(report.about('### What to fix\n\nEnglish text\n\n' + page))
         self.assertIsNone(report.about('Page: camcraft, Language: de'))
 
@@ -86,6 +86,18 @@ class Report(test_feedback.Feedback):
         self.assertEqual(code, 0, out)
         self.assertEqual(self.record(LEAVE)['text'], BETTER)
 
+    def test_a_flag_that_was_copied_with_the_text_is_removed(self):
+        for paragraph in ('0.4 mm Rohteil lassen.' + report.FLAG, '0.4 mm Rohteil lassen. %s\ufe0e' % report.FLAG):
+            for segment in (key(LEAVE), ''):
+                code, out = self.report(BETTER, segment=segment, paragraph=paragraph)
+                self.assertEqual(code, 0, out)
+        body = {'what': 'translation', 'page': 'camcraft: docs/a.md', 'language': 'de', 'commit': 'x',
+                'paragraph': '0.4 mm Rohteil lassen.' + report.FLAG, 'suggestion': BETTER + report.FLAG}
+        code, out = self.run_body('\n\n'.join('### %s\n\n%s' % (label, body[name])  # the "Suggest a change" form
+                                              for name, label in test_feedback.feedback.FIELDS.items()), '--accept')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.record(LEAVE)['text'], BETTER)
+
     def test_a_much_shorter_proposal_is_pointed_out(self):
         self.assertIn('much shorter', self.report('Öffnen.', segment=key(LEAVE))[1])
         self.assertNotIn('much shorter', self.report(BETTER, segment=key(LEAVE))[1])
@@ -94,7 +106,10 @@ class Report(test_feedback.Feedback):
         code, out = self.report(BETTER, segment='0' * 16, paragraph='0.4 mm Rohteil lassen.')
         self.assertEqual(code, 0, out)
         self.assertIn('segment %s' % key(LEAVE), out)
-        self.assertEqual(self.report(BETTER, '--accept', segment='0' * 16)[0], 2)
+        code, out = self.report(BETTER, '--accept', segment='0' * 16)
+        self.assertEqual(code, 2, out)
+        self.assertIn('the issue has no sentence to look for', out)
+        self.assertNotIn('most similar', out)
 
     def test_a_wrong_or_empty_segment_is_an_error(self):
         for fields, why in (({'segment': '../x\x1b[2J'}, 'is not the id of a segment'), ({}, 'names no segment and no sentence'),

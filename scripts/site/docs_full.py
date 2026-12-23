@@ -3,7 +3,7 @@
 Provenance: our own code. It renders the committed pages of pilot/docs-full (tools/docs-i18n, the
 `labs/docs-<lang>` PRs of CamCraftLabs#768; read by docs_full_lib.py) into static HTML. Nothing is translated here.
 
-    python3 -I scripts/site/docs_full.py OUT --commit SHA
+    python3 -I scripts/site/docs_full.py OUT --commit SHA [--gh FILE]
 
 writes OUT/docs/guide/ (nothing when pilot/docs-full has no page):
     /docs/guide/                          the start page: the languages, in their own names, and how much each has
@@ -11,9 +11,11 @@ writes OUT/docs/guide/ (nothing when pilot/docs-full has no page):
     /docs/guide/<lang>/site/<address>/    a page of the site (`guide/set-up/tools.md` -> `site/guide/set-up/tools/`)
     /docs/guide/<lang>/user-guide/<page>/ a page of CamCraft's docs/user-guide
     /docs/guide/guide.css                 the style of these pages, on top of docs/docs.css
+and the guide's part of /docs/ and of /docs/review/, which docs_site.py wrote before. FILE: as for docs_site.py.
 
 Each page: the work-in-progress banner first, "not natively reviewed" in its language, the English original and the
-CamCraft commit, previous and next, and its "Suggest a change" line last. Exit 1 when a page has no banner or footer
+CamCraft commit, the language switch and "Report a wrong translation" (docs_report.py), previous and next, and its
+"Suggest a change" line last. Exit 1 when a page has no banner or footer
 (or one for another page, or in other words than the translation memory), 2 for bad arguments. docs_check.py and docs_full_check.py check the output.
 """
 
@@ -31,6 +33,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
+import docs_report as dr  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 SITE = fl.SITE
@@ -54,10 +57,11 @@ html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:"PingFang SC","Hiragino S
 """
 PART_NAMES = {"site": "website", "user-guide": "user guide"}
 PART_TITLES = {"site": "CamCraft website", "user-guide": "CamCraft user guide (docs/user-guide)"}
-# CamCraftLabs#1108 (the language switch and "Report a wrong translation") puts its HTML here: each function takes
-# the page and the pages of the same part and path in all languages, and returns HTML for the head of the page,
-# beside the notice. This build adds nothing to it.
+# More HTML for the head of a page, after the notice, "Report a wrong translation" and the English original: each
+# function takes the page and the pages of the same part and path in all languages. This build adds nothing to it.
 EXTRAS: list[Callable[[fl.FullPage, list[fl.FullPage]], str]] = []
+REVIEW_NOTE = ("\n<p>CamCraft's user guide is in both CamCraft tables, as a preview and in the full guide. A report "
+               "about one of its pages does not say which one, so it is counted in both.</p>\n")
 UNOFFICIAL = ("This is CamCraft Labs' translation of CamCraft's documentation, not a page of the CamCraft project, "
               "and CamCraft does not endorse it. A model translated it; the English page is right where they differ.")
 
@@ -95,16 +99,18 @@ def home_banner(pages: list[fl.FullPage], langs: list[str], here: str) -> str:
     return dl.banner_html(lines + [dl.BANNER_EN.format(url=fl.REPO)], langs, here)
 
 
-def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str) -> str:
-    """One translated page. SEQ: the pages of its language in the order of the contents (previous and next)."""
+def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str, links: dr.Links) -> str:
+    """One translated page. SEQ: the pages of its language in the order of the contents (previous and next). LINKS: its
+    report links (docs_report.py)."""
     here = pg.site
     r = docs_md.Renderer(lambda u: rel(fl.resolve(pg, u, by_key), here), lambda s, a: media(pg, s, a, by_key))
-    article = r.render(pg.body)
+    article = links.put(r.render(links.text))
     title = pg.title
     if not r.title:  # a website page has its title in the front matter; a user-guide page in its text (`# Title`)
-        article = f"<h1>{escape(pg.title)}</h1>\n{article}"
+        article = f"<h1>{escape(pg.title)}</h1>{links.front.get('title', '')}\n{article}"
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
+    notice += f"<p>{dr.page_link(pg)}</p>"
     source = (f'<p class="docs-full-source" lang="en"><a href="{escape(pg.english)}" hreflang="en">English original</a>'
               f' · translated from CamCraft at <a href="{fl.REPO}/tree/{pg.commit}"><code>{pg.commit[:10]}</code></a>'
               "</p>")
@@ -120,7 +126,8 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     pager = f'<nav class="docs-pager" aria-label="Pages">{prev}{contents}{nxt}</nav>'
     foot = docs_md.Renderer(lambda u: u if u.startswith(dl.FORM) else None, dl.media_html).inline(pg.foot)
     html = "\n".join([dl.banner_html(pg.banner, [pg.lang], here), unofficial(commit), head,
-                      crumbs(here, top(pg.lang)), f"<article>\n{article}\n</article>", pager,
+                      crumbs(here, top(pg.lang)), dr.switch(pg, {p.lang: p for p in same}, here),
+                      f"<article>\n{article}\n</article>", pager,
                       f'<footer class="docs-suggest"><p>{foot}</p></footer>'])
     return shell(pg.lang, f"{title} (CamCraft guide, {pg.lang}, unofficial translation)", pg.english, here, html)
 
@@ -223,8 +230,14 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
     return shell("en", "The CamCraft guide in other languages", fl.REPO, here, html)
 
 
-def build(out: Path, commit: str, root: Path = dl.ROOT) -> list[str]:
-    """Write OUT/docs/guide/. Returns the site folders written; [] when pilot/docs-full has no page."""
+def memory(root: Path, lang: str) -> list[dict]:
+    """The translation memory of LANG, with its texts as fl.parse leaves them on a page: without CamCraft's icons."""
+    return [{**r, "text": fl.ICON.sub("", r["text"])} for r in dr.records(root, fl.PARTS["site"], lang)]
+
+
+def build(out: Path, commit: str, root: Path = dl.ROOT, gh: Path | None = None) -> list[str]:
+    """Write OUT/docs/guide/. Returns the site folders written; [] when pilot/docs-full has no page. GH: the file of
+    fetch_gh.py, for the open reports."""
     pages = fl.collect(root)
     if not pages:
         return []
@@ -236,30 +249,41 @@ def build(out: Path, commit: str, root: Path = dl.ROOT) -> list[str]:
         pg.ids, pg.title = frozenset(r.ids), pg.title or r.title or pg.path
     entries = fl.order(pages)
     langs = [lang for lang in dl.LANGS if any(pg.lang == lang for pg in pages)]
-    written = []
+    written, states, reports = [], {}, dr.open_reports(gh) if gh else []
     for lang in langs:
+        state = states[lang] = dr.State(reports=dr.reports_of(reports, fl.PARTS.values(), lang))
+        records = memory(root, lang)
         seq = [by_key[(lang, *k)] for k, _ in entries if (lang, *k) in by_key]
         for pg in seq:
-            dl.write(out, pg.site, page_html(pg, seq, by_key, commit))
+            links = dr.Links(pg, pg.body, records, dr.front_texts(pg.text) if pg.front else (), elsewhere=True)
+            dl.write(out, pg.site, page_html(pg, seq, by_key, commit, links))
+            state.pages += 1
+            state.segments.update(links.segments)
             written.append(pg.site)
         dl.write(out, f"{SITE}/{lang}", lang_page(lang, pages, entries, by_key, commit))
         written.append(f"{SITE}/{lang}")
     dl.write(out, SITE, start_page(pages, langs, len(entries), commit))
     (out / SITE / "guide.css").write_text(CSS, encoding="utf-8")
     link_from_docs_index(out, pages, langs, len(entries))
+    review = dr.table("guide", "The CamCraft guide (website and user guide)", states, gh is not None)
+    add_above_footer(out / dr.REVIEW / "index.html", review + REVIEW_NOTE)
     return [SITE, *written]
 
 
 def link_from_docs_index(out: Path, pages: list[fl.FullPage], langs: list[str], total: int) -> None:
-    """A part for the guide on /docs/ (docs_site.py wrote it before), above its footer."""
-    index = out / dl.SITE / "index.html"
-    if not index.is_file():
-        return
+    """A part for the guide on /docs/."""
     absent = absent_parts(pages)
     names = "; ".join(f'<span lang="{lang}">{escape(dl.LANGS[lang])}</span> '
                       f"({amount(sum(pg.lang == lang for pg in pages), total, absent)})" for lang in langs)
     part = (f'<h2 id="guide"><a href="guide/">The CamCraft guide</a></h2>\n'
             f"<p>CamCraft's website and user guide, translated the same way: {names}.</p>\n")
+    add_above_footer(out / dl.SITE / "index.html", part)
+
+
+def add_above_footer(index: Path, part: str) -> None:
+    """PART as the last part of a page that docs_site.py wrote before; nothing when it did not run."""
+    if not index.is_file():
+        return
     text = index.read_text(encoding="utf-8")
     at = text.rfind('<footer class="docs-suggest">')
     if at < 0:
@@ -269,16 +293,18 @@ def link_from_docs_index(out: Path, pages: list[fl.FullPage], langs: list[str], 
 
 def main(argv: list[str]) -> int:
     args = list(argv)
-    commit = ""
-    if "--commit" in args:
-        i = args.index("--commit")
-        commit = args[i + 1] if i + 1 < len(args) else ""
-        del args[i:i + 2]
+    given = {"--commit": "", "--gh": ""}
+    for name in given:
+        if name in args:
+            i = args.index(name)
+            given[name] = args[i + 1] if i + 1 < len(args) else ""
+            del args[i:i + 2]
+    commit, gh = given.values()
     if len(args) != 1 or not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         print(__doc__, file=sys.stderr)
         return 2
     try:
-        done = build(Path(args[0]), commit)
+        done = build(Path(args[0]), commit, gh=Path(gh) if gh else None)
     except (dl.DocsError, OSError, UnicodeDecodeError) as e:
         print(f"docs_full: {e}", file=sys.stderr)
         return 1

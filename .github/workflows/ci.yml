@@ -354,6 +354,15 @@ jobs:
           name: labs-home-screenshot
           path: ${{ runner.temp }}/labs-home.png
           if-no-files-found: error
+      # CamCraftLabs#1108: the translated docs at phone size, with scripts off.
+      - name: The translated docs on a phone in headless Chrome (switch, report links, copied text)
+        run: node scripts/site/docs-phone-test.mjs target/site "$RUNNER_TEMP/docs-phone"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: docs-phone-screenshots
+          path: ${{ runner.temp }}/docs-phone
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-site

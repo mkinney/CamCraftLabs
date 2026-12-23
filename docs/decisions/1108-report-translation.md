@@ -6,6 +6,7 @@ summary: "Report a wrong translation: plain links to a public issue form with pa
 ## CamCraftLabs#1108 - Report a wrong translation on each translated page
 
 **Decided.**
+- This holds for the two pilots (`/docs/camcraft/`, `/docs/solidcraft/`) and for the full guide (`/docs/guide/`).
 - Each translated text on the Labs site has a flag, a plain link to the form `docs-wrong-translation.yml`. The link fills
   in the page, the language and the segment id (and a title made of the page and the language). The link beside the
   machine translation notice fills in the page and the language; the reader copies the sentence.
@@ -14,13 +15,20 @@ summary: "Report a wrong translation: plain links to a public issue form with pa
 - The segment id is the `hash` of the translation memory. The site build finds it by comparing the text of the page with
   the memory. When two English texts have one translation, there is no flag.
 - An issue changes nothing by itself: `feedback` shows the texts, and stores one only with `--accept`, as before.
-- `/docs/review/` counts a segment as reviewed only when its record has `reviewed: yes`. Open reports come from the
+- The flag is no text of the page: the style keeps it out of a selection, and `feedback` removes one that was copied from
+  both forms. Else a copied sentence is not found, or the flag is stored in a translation.
+- `/docs/review/` counts a segment as reviewed only when its record has `reviewed: yes` (when two records fit, both). Open reports come from the
   issues that the site build reads already; without them the page says "not known", not 0.
 
 **Why.** The id names the segment exactly, where a copied sentence can be in two places. Finding it in the memory leaves
 the Markdown pages as they are: CI builds the pages again and compares them, and the pages of the full translation need
 no second build. The ids were compared with the English pages at the pilot commit: 3,514 texts in 7 languages, 3,505
-right, 9 with no id, 0 wrong.
+right, 9 with no id, 0 wrong. For the full guide (600 pages in 8 languages) 51,232 texts were compared in the same way:
+50,192 right, 1,040 with no id, 0 wrong.
+
+**Known limit.** CamCraft's user guide is on the site twice, as a pilot and in the full guide, with one memory each. A
+report about one of its pages does not say which one, so `/docs/review/` counts it for both, and the person who decides
+gives `feedback` the memory (`--memory`) whose text is wrong.
 
 **Dropped.**
 - Preferring the record of the page's own memory file when two fit: 3 of the 3,514 ids were then wrong, and the person who

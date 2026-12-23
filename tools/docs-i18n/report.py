@@ -19,9 +19,10 @@ TEMPLATE = 'docs-wrong-translation.yml'  # in .github/ISSUE_TEMPLATE
 FIELDS = {'page': 'Page', 'language': 'Language', 'segment': 'Segment', 'paragraph': 'The wrong sentence, as it is now',
           'suggestion': 'The better wording'}
 LABEL = 'Report a wrong translation'
+FLAG = '⚑'  # the text of a link; no page has it in its own text
 LABELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report.d')  # <lang>.txt: LABEL in the language
 SEGMENT = re.compile(r'[0-9a-f]{16}')
-ABOUT = re.compile(r'^### Page\n+([a-z]+): [^\n]+\n+### Language\n+([A-Za-z]+(?:-[A-Za-z]+)*)[ \t]*$', re.MULTILINE)
+ABOUT = re.compile(r'^### Page\n+([a-z]+): ([^\n]+?)[ \t]*\n+### Language\n+([A-Za-z]+(?:-[A-Za-z]+)*)[ \t]*$', re.MULTILINE)
 WHAT = re.compile(r'\s*### What to fix\n+([^\n]*)')  # the first field of docs-feedback.yml
 
 
@@ -42,13 +43,20 @@ def link(project: str, root: str, path: str, lang: str, h: str = '') -> str:
     return NEW_ISSUE + urlencode(fields | ({'segment': h} if h else {}), quote_via=quote, safe='')
 
 
-def about(body: str) -> tuple[str, str] | None:
-    """(project, language) of an issue about a translation, from either docs form; None for any other issue."""
+def without_flags(text: str) -> str:
+    """Text that a reader copied from a page, without the flags. The style of the pages asks the browser to leave them
+    out of a selection, but not every browser and not every way to copy does so."""
+    return re.sub(r'[ \t]*%s\ufe0e?' % FLAG, '', text)
+
+
+def about(body: str) -> tuple[str, str, str] | None:
+    """(project, page, language) of an issue about a translation, from either docs form; None for any other issue. The
+    page starts with the folder of the English pages (`docs/user-guide/themes.md`)."""
     body = body.replace('\r\n', '\n')
     found, what = ABOUT.search(body), WHAT.match(body)
     if not found or (what and what.group(1).strip().casefold() != 'translation'):
         return None
-    return found.group(1), found.group(2)
+    return found.group(1), found.group(2), found.group(3)
 
 
 @lru_cache(maxsize=None)  # the pages of a language share its records
@@ -57,13 +65,12 @@ def _shape(text: str) -> str:
     return SPANS.sub(lambda m: '**\x00**' if m.group('label') is not None else m.group(0), text)
 
 
-def match(texts: list[str], records: Iterable[dict], url: str = '') -> list[str]:
-    """The segment id for each text of a built page, in its order; '' when no record or more than one fits.
+def candidates(texts: list[str], records: Iterable[dict], url: str = '') -> list[list[dict]]:
+    """The records that each text of a built page can come from, in the order of the texts.
 
-    `records`: those of the language. When several fit, those with the very same text come first; two English texts with
-    one translation (Option, Options) give no id, because a wrong id would show a wrong English text to the person who
-    decides. `url`: the official page, for `{{url}}` in a record. Code and numbers alone are copied and have no record. A translation can be one letter
-    (`是` for "yes"), so the words of the text say nothing here."""
+    `records`: those of the language. When several fit, only those with the very same text count. `url`: the official
+    page, for `{{url}}` in a record. Code and numbers alone are copied and have no record. A translation can be one
+    letter (`是` for "yes"), so the words of the text say nothing here."""
     by_shape: dict[str, list[dict]] = {}
     for r in records:
         r = {**r, 'text': r['text'].replace('{{url}}', url)}
@@ -71,6 +78,11 @@ def match(texts: list[str], records: Iterable[dict], url: str = '') -> list[str]
     out = []
     for text in texts:
         fits = by_shape.get(_shape(text), [])
-        fits = [r for r in fits if r['text'] == text] or fits
-        out.append(fits[0]['hash'] if len(fits) == 1 else '')
+        out.append([r for r in fits if r['text'] == text] or fits)
     return out
+
+
+def match(texts: list[str], records: Iterable[dict], url: str = '') -> list[str]:
+    """The segment id for each text; '' when no record or more than one fits: two English texts can have one translation
+    (Option, Options), and a wrong id would show a wrong English text to the person who decides."""
+    return [fits[0]['hash'] if len(fits) == 1 else '' for fits in candidates(texts, records, url)]
