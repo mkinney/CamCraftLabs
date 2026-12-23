@@ -30,6 +30,8 @@ cargo build --release -p nc-lint
 target/release/nc-lint lint --rules rules/generated/haas-ngc-mill.toml program.nc
 ```
 
+For a wire EDM program, `--machine`, `--thickness` and `--setup` add a check of the taper angle against the limit of that machine: [wire-taper-check.md](../wire-taper-check.md).
+
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the first 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.

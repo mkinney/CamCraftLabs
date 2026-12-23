@@ -13,7 +13,9 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+mod embedded;
 mod text;
+pub use embedded::{builtin, builtin_all, is_wire_control};
 use text::{is_id, positive, text_ok};
 
 /// One wire EDM machine model.
@@ -26,6 +28,9 @@ pub struct WireMachine {
     /// The ncfacts control id of its control (`data/ncfacts/<control>.jsonl`), when Labs has one.
     #[serde(default)]
     pub control: Option<String>,
+    /// How a program gives the taper angle; absent when no source says it for this model.
+    #[serde(default)]
+    pub taper_word: Option<TaperWord>,
     /// Unit of every length in the file: `mm` or `inch`.
     pub units: String,
     /// The documents the values come from, by a short key that the values name in `doc`.
@@ -55,6 +60,18 @@ pub enum DocKind {
     Manual,
     /// A maker's brochure, catalogue or technical data sheet.
     MakerSpec,
+}
+
+/// The word that gives the taper angle in a program (`data/ncfacts/<control>.jsonl`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TaperWord {
+    /// `T`, with G51 and G52: the ROBOFIL 240 to X90 and the FI X40.
+    RobofilT,
+    /// `A`, with G28, G29 and G30: the ROBOFIL 190 to 510P.
+    RobofilA,
+    /// `A`, with G51 and G52: Sodick Mark 21/25 and LN1W/LN2W.
+    SodickA,
 }
 
 /// The five axes. Every axis is written, with a value or as "no source found".

@@ -1789,6 +1789,7 @@ name = "nclint-web"
 version = "0.1.0"
 dependencies = [
  "camcraft-nclint",
+ "nc-lint",
  "serde_json",
 ]
 
