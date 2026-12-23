@@ -136,9 +136,9 @@ fn open(cuts: &[(f64, Vec<Piece>)], links: &[Vec<(usize, usize)>]) -> Vec<Vec<Op
                 sets.join(j, next + i);
             }
         }
-        for i in 0..here {
+        for (i, o) in out[k - 1].iter_mut().enumerate() {
             // A root is the lowest number of its set: a piece of the next cut, or `i` alone.
-            out[k - 1][i] = Some(sets.root(next + i)).filter(|r| *r < next);
+            *o = Some(sets.root(next + i)).filter(|r| *r < next);
         }
     }
     out
