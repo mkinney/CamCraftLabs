@@ -3,6 +3,7 @@
 //! system cuts a plane into faces, or how the part is turned, changes no answer of the rule.
 //! Provenance: our own geometry; the tolerances are our own choices.
 
+use super::{ALONG, PARALLEL};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +32,10 @@ pub(super) struct Skins {
     outline: BTreeMap<usize, Vec<(V, V)>>,
     /// The skins that share an edge with each skin.
     beside: BTreeMap<usize, BTreeSet<usize>>,
+    /// The skins with a triangle that is neither along the pull nor across it: a taper, or the
+    /// rounding at an end of one. The mesh decides, not the samples: a rounding may be too small to
+    /// have one that says so.
+    sloped: BTreeSet<usize>,
 }
 
 /// A mesh vertex, in steps of SAME_POINT.
@@ -87,7 +92,7 @@ fn flat(mesh: &Mesh) -> BTreeMap<usize, V> {
 }
 
 impl Skins {
-    pub(super) fn new(brep: &Brep, mesh: &Mesh) -> Skins {
+    pub(super) fn new(brep: &Brep, mesh: &Mesh, pull: V) -> Skins {
         let touch = touching(brep);
         let normal = flat(mesh);
         // Join the flat faces that share an edge and have one normal: they lie in one plane.
@@ -116,6 +121,7 @@ impl Skins {
             tris: BTreeMap::new(),
             outline: BTreeMap::new(),
             beside: BTreeMap::new(),
+            sloped: BTreeSet::new(),
         };
         for (a, b) in touch {
             let (a, b) = (skins.of(a), skins.of(b));
@@ -126,6 +132,10 @@ impl Skins {
         }
         for (k, t) in mesh.tris.iter().enumerate() {
             let skin = skins.of(t.face);
+            let lean = dot(t.n, pull).abs();
+            if lean > ALONG && lean < -PARALLEL {
+                skins.sloped.insert(skin);
+            }
             skins.tris.entry(skin).or_default().push(k);
         }
         for (&skin, tris) in &skins.tris {
@@ -152,6 +162,26 @@ impl Skins {
     /// The skins that share an edge with `skin`.
     pub(super) fn beside(&self, skin: usize) -> impl Iterator<Item = usize> + '_ {
         self.beside.get(&skin).into_iter().flatten().copied()
+    }
+
+    /// True when `skin` is a taper, or the rounding at an end of one.
+    pub(super) fn is_sloped(&self, skin: usize) -> bool {
+        self.sloped.contains(&skin)
+    }
+
+    /// The sloped skins reached from `first` over shared edges, without passing `across`: a taper
+    /// with the roundings at its ends, or one of two slopes.
+    pub(super) fn slope_run(&self, first: usize, across: usize) -> BTreeSet<usize> {
+        let mut run = BTreeSet::new();
+        let mut todo = vec![first];
+        while let Some(at) = todo.pop() {
+            for h in self.beside(at) {
+                if h != first && h != across && self.is_sloped(h) && run.insert(h) {
+                    todo.push(h);
+                }
+            }
+        }
+        run
     }
 
     /// The direction in the plane square to `n` of the outline edge of `skin` nearest to `p`; None

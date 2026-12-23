@@ -1,6 +1,6 @@
 ---
 issue: 1068
-summary: "MOLD-WALL-VAR keeps a small tapered edge at every spacing by the pair of its skins and the taper that joins it to the thinner wall, takes the nominal wall as the median of the measures whose skins face each other nearly parallel, and leaves out the height of a rim narrower than the nominal wall while a rim at least as wide as it is a wall of its own"
+summary: "MOLD-WALL-VAR keeps a small tapered edge at every spacing by the pair of its skins and the taper that joins it to the thinner wall, takes the nominal wall as the median of the measures whose skins face each other nearly parallel, and leaves out the height of a rim narrower than the nominal wall while a rim at least as wide as it, or a thin flange more than 1.5 times as wide as it is thick, is a wall of its own"
 ---
 
 ## CamCraftLabs#1068 - small tapered edges at every spacing, and the rims of boxes and cups
@@ -93,6 +93,29 @@ degree taper from 2 to 2.4 mm with a 1 mm land had lost main's 20.0 %
 changes on the stored parts of `data` (1,062 runs), and of 864 runs on stepped and tapered plates
 only the three of that taper change, back to main's text; no plate run loses a finding of main.
 
+**The ruling at 1c085261** (https://github.com/mkinney/CamCraftLabs/pull/1080#issuecomment-7995928970)
+changed four points.
+
+1. The taper is the run of sloped skins reached from the land over shared edges (`Skins::slope_run`),
+   so a rounding between the taper and the land, or at the foot, does not cut it off. A skin is sloped
+   when one of its mesh triangles has |normal . pull| between `ALONG` (0.25) and 0.97: the mesh
+   decides, because a small rounding may have no sample that says so. Any skin of the run may carry
+   the ray of the land's thickness, and any may touch the thinner wall
+   (`a_taper_with_rounded_ends_leads_to_a_main_wall`).
+2. The wall that the taper joins must be thinner than the land by more than `LIKE_MOST` (10 %). A flat
+   after a bevel, about as thick as the lip, is no such wall
+   (`a_bevel_and_a_flat_do_not_make_a_lip_a_wall`).
+3. When the measure is thinner than the nominal wall, a skin counts as narrow only if it is also at
+   most 1.5 times as wide as the measure is high (`rim::FLANGE`). A flange 1 mm thick and 2.5 mm wide
+   on a 3 mm wall is a wall, and gives main's 66.7 % again (`a_flat_thin_flange_is_a_wall`). **The 1.5
+   is our own choice**, proposed by the ruling, with no source: the flattest rim of the sweep is 1.6 x
+   1.2 mm, 1.33 times. The owner or a reviewer can change it.
+4. The text of the finding says that the least area of 5 % does not hold for the end of a wall behind
+   a taper.
+
+Still open, in CamCraftLabs#1100: the width is read per skin, so a land that goes on past a
+small bevel, and a wide lip with a bevel, can still get another answer than on main.
+
 **Why.** The issue's three Done means. Items 1 and 2 give the same finding at 1, 0.5 and 0.25 mm
 (`a_small_tapered_edge_is_a_wall_at_every_spacing` and
 `a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing` in
@@ -138,7 +161,7 @@ the wall and the floor, so the ends of the range, the issue's criterion, do not 
 the same nominal on the closed mesh.
 
 **Cost to change.** The shares -- `ACROSS` (0.95), the twelve width directions, `LIKE_MOST` for
-the taper pair, and the chord against the nominal wall -- are single constants of `wall_var/rim.rs`
+the taper pair, the chord against the nominal wall, and `FLANGE` (1.5) -- are single constants of `wall_var/rim.rs`
 and `wall_var/solid.rs`; changing one re-runs the sweep of `crates/mold/tests/wall_var_rim.rs`.
 The nominal change touches this rule only: `sample::Field::nominal` serves the other rules as
 before, so a later change of the nominal for them is separate.

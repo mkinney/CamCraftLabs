@@ -11,6 +11,10 @@ use machinability::geom::{Mesh, V, add, dot, scale, sub, unit};
 /// A face runs across the pull when its normal is within about 18 degrees of the pull axis (our
 /// own choice): its wall measures run along the pull, and a narrow one of them is a rim or a ledge.
 pub(super) const ACROSS: f64 = 0.95;
+/// A skin of a measure thinner than the nominal wall is the narrow side of a rim only when it is at
+/// most this many times as wide as the measure is high (our own choice, from the ruling on
+/// CamCraftLabs#1080): a wider one is a thin flange, whose thickness is a wall.
+const FLANGE: f64 = 1.5;
 
 /// The nominal wall of this rule: the median of the wall measures whose two skins face each other
 /// nearly parallel across the pull (CamCraftLabs#1068). The measures of a taper transition are left
@@ -46,6 +50,7 @@ pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) 
 
 /// True when one of the two skins of the measure at sample `i` is narrower than the nominal wall
 /// and stands out of the part: past one end of its narrowest chord the part ends (`stands_out`).
+/// The skin of a thin flange is not narrow (`FLANGE`).
 pub(super) fn is_narrow(p: &Part, i: usize, nominal: f64, skins: &Skins) -> bool {
     let (f, s) = (p.field, &p.field.samples[i]);
     let Some((t, g)) = f.ray[i] else {
@@ -56,7 +61,8 @@ pub(super) fn is_narrow(p: &Part, i: usize, nominal: f64, skins: &Skins) -> bool
         .into_iter()
         .filter_map(|(face, at, n)| {
             let (w, d, ends) = skins.width(p.mesh, skins.of(face), at, n)?;
-            (w < nominal - SAME_LENGTH).then_some((at, n, d, ends))
+            let flange = t < nominal - SAME_LENGTH && w > FLANGE * t + SAME_LENGTH;
+            (w < nominal - SAME_LENGTH && !flange).then_some((at, n, d, ends))
         })
         .any(|(at, n, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(ends.1 - ends.0)))
 }
