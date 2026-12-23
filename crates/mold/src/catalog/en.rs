@@ -243,7 +243,7 @@ const S_TO_W: Entries = &[
     ("wall_var.place.thicker", "the thicker walls, faces {faces} near {at}"),
     ("wall_var.place.thinner", "the thinner walls, faces {faces} near {at}"),
     ("wall_var.what", "the main walls go from {thin} to {thick} mm, {percent} % of the nominal wall"),
-    ("wall_var.why", "{material} is {family}. The main walls are measured without ribs, bosses, thick sections, marked flow leaders and regions under {percent} % of the wall area (our own choice). The taper that the required draft gives a wall along the pull does not count."),
+    ("wall_var.why", "{material} is {family}. The main walls are measured without ribs, bosses, thick sections, marked flow leaders and regions under {percent} % of the wall area (our own choice), except the end of a wall behind a taper. The taper that the required draft gives a wall along the pull does not count."),
     // Warp of a glass-filled resin. `{glass}` and `{share}` are the resin's own notes in
     // data/mold/materials.json. `s` and `f` are symbols and stay as they are.
     ("warp.factors", "The cavity takes (1 + s) across the flow and (1 + f s) along it: s is the shrinkage across the flow, f is {share} ({source}). Confirm s and f with the resin maker or a trial."),
