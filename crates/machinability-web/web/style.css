@@ -146,6 +146,8 @@ main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
 a { color: var(--link); }
 header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
 h1 { margin-bottom: 0.25rem; }
+.language { font-size: 0.85rem; }
+.language label { display: inline; font-weight: 400; margin: 0 0.25rem 0 0; }
 #theme { display: flex; gap: 0; font-size: 0.85rem; }
 #theme button { padding: 0.15rem 0.6rem; border-radius: 0; }
 #theme button:first-child { border-radius: 4px 0 0 4px; }
