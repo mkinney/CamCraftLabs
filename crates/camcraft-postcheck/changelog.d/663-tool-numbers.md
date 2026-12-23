@@ -1,0 +1,1 @@
+- Refuse a G10 L1, L10 or L11 that names no tool (LinuxCNC, PathPilot) and G41 or G42 D0 (PathPilot), and check T, H, D and P against an optional list of the tools in the machine's tool table (LinuxCNC).
