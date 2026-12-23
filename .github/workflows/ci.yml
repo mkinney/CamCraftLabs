@@ -1,7 +1,10 @@
-# The continuous integration of this repository (CamCraftLabs#860): one Rust job
-# (the required check `rust`) and the jobs that run on every pull request and
-# push, then the per-tool jobs, each started only when its own paths changed
-# (the `changes` job; the lists are in scripts/workflows/lanes.py). The nightly
+# The continuous integration of this repository (CamCraftLabs#860): the Rust jobs,
+# the jobs that run on every pull request and push, then the per-tool jobs, each
+# started only when its own paths changed (the `changes` job; the lists are in
+# scripts/workflows/lanes.py). A pull request that changes only text starts no
+# Rust test job (scripts/workflows/scope.py); a push to main starts every job
+# (CamCraftLabs#1125). The last job, `rust`, is the required check: it is green
+# only when every needed job is (scripts/workflows/gate.py). The nightly
 # lanes are in nightly.yml, the site deploy in labs-site.yml, the releases in
 # plugin-release.yml. Every job here ran, before the fold, in a workflow file of
 # its own; the mapping is in docs/decisions/860-ci-workflow-fold.md.
@@ -18,6 +21,11 @@ on:
         default: main
 permissions:
   contents: read
+# CamCraftLabs#1125: a new push to a pull request cancels the run of its older head. A run of main
+# (and one by hand) has a group of its own, so nothing cancels it and it waits for no other run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
@@ -30,6 +38,7 @@ jobs:
       cl_check_indexed: ${{ steps.lanes.outputs.cl_check_indexed }}
       docs_i18n: ${{ steps.lanes.outputs.docs_i18n }}
       docs_i18n_pilot: ${{ steps.lanes.outputs.docs_i18n_pilot }}
+      glossary_terms: ${{ steps.scope.outputs.glossary_terms }}
       interpreter_isolation: ${{ steps.lanes.outputs.interpreter_isolation }}
       machinability_plugin: ${{ steps.lanes.outputs.machinability_plugin }}
       machinability_web: ${{ steps.lanes.outputs.machinability_web }}
@@ -40,6 +49,7 @@ jobs:
       nclint_web: ${{ steps.lanes.outputs.nclint_web }}
       postcheck_lane: ${{ steps.lanes.outputs.postcheck_lane }}
       postcheck_web: ${{ steps.lanes.outputs.postcheck_web }}
+      rust: ${{ steps.scope.outputs.rust }}
       schema_fingerprint: ${{ steps.lanes.outputs.schema_fingerprint }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,11 +63,21 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: python3 -I scripts/workflows/lanes.py decide --group ci --out "$GITHUB_OUTPUT"
-  rust:
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 -I scripts/workflows/scope.py decide --out "$GITHUB_OUTPUT"
+  rust_tests:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/rust-cache
+        id: cache
       - name: Skip when there is no Rust workspace yet
         id: ws
         run: test -f Cargo.toml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
@@ -80,8 +100,36 @@ jobs:
           for f in data/refs/*.jsonl; do
             cargo run -q -p refs -- audit "$f"
           done
+      # The cache that every job of every pull request restores (.github/actions/rust-cache): saved
+      # here only, as this job builds every dependency, and without the workspace's own crates.
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.hit != 'true'
+        name: Leave only the dependencies in target/
+        run: |
+          cargo clean --workspace
+          rm -rf target/debug/incremental
+          du -sh target
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ steps.cache.outputs.key }}
+  glossary_terms:
+    # A change of the glossary alone starts only the Rust test that reads it (scope.py).
+    needs: changes
+    if: needs.changes.outputs.glossary_terms == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo test -p make-parametric-plugin --test translations
   machinability-step:
     # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,6 +154,8 @@ jobs:
         env:
           MOLD_DOCKER_TESTS: "1"
   ncfacts-extract:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -528,7 +578,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/rust-cache
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
@@ -755,7 +804,8 @@ jobs:
       - run: cargo clippy -p moldability-plugin --all-targets -- -D warnings
       - name: Clippy on the component glue (built for wasm32 only)
         run: cargo clippy -p moldability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p moldability-plugin -p mold
+      # The tests of `mold` run in rust_tests, which every change that starts this job starts too.
+      - run: cargo test -p moldability-plugin
       - name: CI helper tests
         run: python3 -I -m unittest discover -s crates/moldability-plugin/ci -p 'test_*.py' -v
       - name: Release script tests for both plugins (fake shell; nothing is pushed)
@@ -1416,3 +1466,48 @@ jobs:
           name: schema-fingerprint-lane
           path: schema-fingerprint-out
           if-no-files-found: ignore
+  rust:
+    # The required check of main. Its name is older than its work: it was the one Rust job, and the
+    # branch protection knows the name. always(): a skipped required check would count as passed.
+    if: always()
+    needs:
+      - changes
+      - rust_tests
+      - glossary_terms
+      - machinability-step
+      - ncfacts-extract
+      - camcraft-audit-pilot
+      - mutation
+      - release-guard
+      - workflow-pins
+      - support
+      - site
+      - hygiene
+      - machinability_plugin
+      - machinability_reader
+      - machinability_page
+      - machinability_browsers
+      - make_parametric_plugin
+      - parameter-return
+      - corpus
+      - moldability_plugin
+      - moldability_page
+      - nclint_page
+      - postcheck_page
+      - docs-i18n
+      - pilot
+      - indexed
+      - mold_make
+      - postcheck_lane
+      - isolation
+      - schema_fingerprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every needed job is green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I scripts/workflows/gate.py
