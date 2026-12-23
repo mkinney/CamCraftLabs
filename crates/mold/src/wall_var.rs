@@ -15,12 +15,13 @@ use crate::material::{Family, Material};
 use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::settings::Settings;
-use crate::topo::{cluster, middle};
+use crate::topo::middle;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod leader;
+mod near;
 mod solid;
 
 const RULE: &str = "MOLD-WALL-VAR";
@@ -153,10 +154,32 @@ enum By {
 /// the earlier rule judges rightly and lose it, such as a short thick end of a plate; a wall that
 /// the earlier rule finds rightly is kept (review of CamCraftLabs#1063).
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
-    let earlier = regions_by(rules, p, leaders, By::Earlier)?;
-    let mut out = regions_by(rules, p, leaders, By::Added)?;
+    // What both rules leave out and their limits, found once.
+    let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
+    for b in p.bosses {
+        out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
+    }
+    for r in crate::ribs::find(p.brep, p.field, p.settings.pull) {
+        out_of_it.extend(r.sides);
+    }
+    let common = Common {
+        top: crate::walls::thick_limit(rules, p.field, p.nominal)?,
+        pad: rules.limit(RULE, "pad_area_share")?,
+        out_of_it,
+    };
+    let earlier = regions_by(p, &common, By::Earlier);
+    let mut out = regions_by(p, &common, By::Added);
     out.extend(earlier);
     Ok(out)
+}
+
+/// What both rules that pick the main walls use: the thickest a main wall may be, the share of
+/// the wall measures that a main wall has at least, and the faces left out (marked flow leaders,
+/// bosses and ribs).
+struct Common {
+    top: f64,
+    pad: f64,
+    out_of_it: BTreeSet<usize>,
 }
 
 /// The thinnest and thickest of `regions`, when they vary by more than `limit` of the nominal wall.
@@ -167,17 +190,10 @@ fn varies(p: &Part, regions: &[Region], limit: f64) -> Option<(f64, f64)> {
 }
 
 /// The main wall regions of the part by the rule `by`.
-fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<Region>, String> {
+fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
     let field = p.field;
-    let top = crate::walls::thick_limit(rules, field, p.nominal)?;
-    let pad = rules.limit(RULE, "pad_area_share")?;
-    let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
-    for b in p.bosses {
-        out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
-    }
-    for r in crate::ribs::find(p.brep, field, p.settings.pull) {
-        out_of_it.extend(r.sides);
-    }
+    let (top, pad) = (common.top, common.pad);
+    let mut out_of_it = common.out_of_it.clone();
     // Molded lettering is no main wall: the added measure fills the part under the strokes of a
     // raised label and made the label a wall at some spacings (keychain test part, review of
     // CamCraftLabs#1063). The earlier rule never did, and stays as it was.
@@ -209,7 +225,8 @@ fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<
         .collect();
     let measures = drafted(p, &walls);
     let near = NEAR * field.spacing;
-    let groups = cluster(walls.len(), |a, b| {
+    let points: Vec<(V, V)> = walls.iter().map(|w| (field.samples[w.0].p, w.2)).collect();
+    let groups = near::cluster_near(&points, near, |a, b| {
         let ((i, ti, across), (j, tj, _)) = (walls[a], walls[b]);
         let q = field.samples[j].p;
         let d = dist(field.samples[i].p, q).min(dist(across, q));
@@ -221,7 +238,7 @@ fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<
         By::Added => solid::weights(field, &all),
     };
     let total: f64 = weight.iter().sum();
-    Ok(groups
+    groups
         .into_iter()
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
@@ -246,7 +263,7 @@ fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<
                 walls,
             })
         })
-        .collect())
+        .collect()
 }
 
 /// The gates to judge: those the user set, else the one the hints suggest.

@@ -5,7 +5,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::topo::closest_on_triangle;
-use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
+use machinability::geom::{Mesh, Sample, Tri, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
 /// At most about this many samples; a large part gets a wider spacing.
@@ -195,20 +195,29 @@ pub fn ball_fits_slid(mesh: &Mesh, p: V, n: V, d: f64, reach: f64) -> Option<V> 
         return None;
     }
     let mut c = start;
+    // The triangle the ball met last, often the nearest again (CamCraftLabs#1063).
+    let mut last: Option<usize> = None;
     for _ in 0..SETTLE {
-        let mut nearest: Option<(V, f64)> = None;
-        for t in &mesh.tris {
-            let q = closest_on_triangle(c, t.a, t.b, t.c);
-            let d = dist(c, q);
-            if nearest.is_none_or(|(_, g)| d < g) {
-                nearest = Some((q, d));
+        // The nearest triangle that the ball meets, the first of equal ones, from the mesh's
+        // index of boxes; none when the ball fits here (or the mesh has no skin at all). A
+        // triangle whose plane is farther than the nearest so far is not nearer.
+        let gap_to = |t: &Tri, most: f64| {
+            let (a, n) = (t.a, t.n);
+            let plane = (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] + (c[2] - a[2]) * n[2];
+            if plane.abs() > most + 1e-9 {
+                f64::INFINITY
+            } else {
+                dist(c, closest_on_triangle(c, t.a, t.b, t.c))
             }
-        }
-        let Some((q, gap)) = nearest else {
-            // No skin at all: the ball meets nothing.
-            return Some(c);
         };
-        if gap >= 0.99 * r {
+        let meets = mesh
+            .nearest(c, 0.99 * r, last, gap_to)
+            .and_then(|(k, gap)| {
+                last = Some(k);
+                let t = mesh.tris.get(k)?;
+                Some((closest_on_triangle(c, t.a, t.b, t.c), gap))
+            });
+        let Some((q, gap)) = meets else {
             let (way, far) = (sub(c, start), dist(c, start));
             return if far <= 1e-9
                 || mesh
@@ -219,7 +228,7 @@ pub fn ball_fits_slid(mesh: &Mesh, p: V, n: V, d: f64, reach: f64) -> Option<V> 
             } else {
                 None
             };
-        }
+        };
         // Away from what it meets, along the skin only: the ball keeps its depth.
         let away = sub(c, q);
         let side = sub(away, scale(n, dot(away, n)));

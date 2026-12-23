@@ -2,6 +2,7 @@
 //! ball inside the part that touches both skins.
 //! Provenance: our own geometry; the shares are our own choices.
 
+use super::near::Round;
 use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
@@ -183,28 +184,35 @@ fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
-    region.iter().any(|&(i, t)| fills(p, i, t))
-        || (0..f.samples.len())
-            .filter(|&j| f.ball[j] >= FILLS * least && region.iter().all(|r| r.0 != j))
-            .any(|j| {
-                let s = &f.samples[j];
-                // The thinnest measure of the region that the ball at `j` is beside.
-                let t = region
-                    .iter()
-                    .filter(|&&(i, t)| {
-                        let o = &f.samples[i];
-                        dot(o.n, s.n) >= -PARALLEL && dist(o.p, s.p) <= t / 2.0
-                    })
-                    .map(|r| r.1)
-                    .fold(f64::MAX, f64::min);
-                t < f64::MAX && fills(p, j, t) && {
-                    let c = sub(s.p, scale(s.n, FILLS * t / 2.0));
-                    // The thinnest section across: not thinner than the region, whose width is
-                    // then the long side of a block, and not much thicker, as under a low rim.
-                    let least = least_across(p, c, s.n);
-                    least >= (1.0 - LIKE_SHARE) * t && least <= END_SECTION * t
-                }
-            })
+    if region.iter().any(|&(i, t)| fills(p, i, t)) {
+        return true;
+    }
+    // A measure is beside a sample only within half its thickness: samples outside the box of
+    // the region grown by that are not looked at (CamCraftLabs#1063, for speed).
+    let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
+    let round = Round::new(region.iter().map(|r| f.samples[r.0].p), most / 2.0);
+    let in_region = member(f.samples.len(), region);
+    (0..f.samples.len())
+        .filter(|&j| f.ball[j] >= FILLS * least && !in_region[j] && round.holds(f.samples[j].p))
+        .any(|j| {
+            let s = &f.samples[j];
+            // The thinnest measure of the region that the ball at `j` is beside.
+            let t = region
+                .iter()
+                .filter(|&&(i, t)| {
+                    let o = &f.samples[i];
+                    dot(o.n, s.n) >= -PARALLEL && dist(o.p, s.p) <= t / 2.0
+                })
+                .map(|r| r.1)
+                .fold(f64::MAX, f64::min);
+            t < f64::MAX && fills(p, j, t) && {
+                let c = sub(s.p, scale(s.n, FILLS * t / 2.0));
+                // The thinnest section across: not thinner than the region, whose width is
+                // then the long side of a block, and not much thicker, as under a low rim.
+                let least = least_across(p, c, s.n);
+                least >= (1.0 - LIKE_SHARE) * t && least <= END_SECTION * t
+            }
+        })
 }
 
 /// The length of the part through `c` along `n`, from skin to skin.
@@ -236,6 +244,17 @@ fn across(n: V) -> impl Iterator<Item = V> {
     })
 }
 
+/// Which of `count` samples are in the region.
+fn member(count: usize, region: &[(usize, f64)]) -> Vec<bool> {
+    let mut out = vec![false; count];
+    for r in region {
+        if let Some(x) = out.get_mut(r.0) {
+            *x = true;
+        }
+    }
+    out
+}
+
 /// True when the ball at sample `i` reaches the share FILLS of the thickness `t`.
 fn fills(p: &Part, i: usize, t: f64) -> bool {
     let s = &p.field.samples[i];
@@ -254,23 +273,35 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 /// plate (reviews of CamCraftLabs#1063).
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
+    // A measure is beside a sample only within its own thickness of its sample or of the point
+    // across: samples outside the box of those points grown by the largest thickness are not
+    // looked at (CamCraftLabs#1063, for speed).
+    let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
+    // (sample point, point across, normal, thickness) of each measure of the region.
+    let marks: Vec<(V, V, V, f64)> = region
+        .iter()
+        .map(|&(i, t)| {
+            let o = &f.samples[i];
+            (o.p, sub(o.p, scale(o.n, t)), o.n, t)
+        })
+        .collect();
+    let round = Round::new(marks.iter().flat_map(|m| [m.0, m.1]), most);
+    let in_region = member(f.samples.len(), region);
     (0..f.samples.len())
-        .filter(|&j| region.iter().all(|r| r.0 != j))
+        .filter(|&j| !in_region[j] && round.holds(f.samples[j].p))
         .any(|j| {
             let s = &f.samples[j];
             // A region sample whose skin the ball at `j` may touch: parallel or opposite to the
             // skin of `j`, within the region's own diameter of the sample or of the point across
             // the wall from it.
-            let beside = |i: usize, t: f64| {
-                let o = &f.samples[i];
-                dot(o.n, s.n).abs() >= -PARALLEL
-                    && dist(s.p, o.p).min(dist(s.p, sub(o.p, scale(o.n, t)))) <= t
+            let beside = |&(at, across, n, t): &(V, V, V, f64)| {
+                dot(n, s.n).abs() >= -PARALLEL && dist(s.p, at).min(dist(s.p, across)) <= t
             };
             // The thinnest measure of the region that the ball at `j` is beside.
-            let t = region
+            let t = marks
                 .iter()
-                .filter(|&&(i, t)| beside(i, t))
-                .map(|&(_, t)| t)
+                .filter(|m| beside(m))
+                .map(|m| m.3)
                 .fold(f64::MAX, f64::min);
             // The ball of the region's thickness fits at `j`, slid along its own skin by at
             // most the region's radius; its centre stays within that radius of the region, or of
