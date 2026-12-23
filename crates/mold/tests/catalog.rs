@@ -5,6 +5,7 @@
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
 mod code_text;
 mod common;
+mod data_ids;
 mod filled;
 mod make_common;
 mod markup;
@@ -131,7 +132,8 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
 
 #[test]
 fn the_catalogs_are_well_formed() {
-    let problems = CATALOGS.problems();
+    // Another language's catalog may also hold the texts of the data files (CamCraftLabs#711).
+    let problems = data_ids::catalog_problems(&CATALOGS);
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 

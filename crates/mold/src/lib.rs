@@ -49,6 +49,7 @@ mod copies;
 pub mod corner_out;
 pub mod corners;
 pub mod data;
+pub mod data_texts;
 pub mod draft;
 pub mod epoxy;
 mod faceids;
