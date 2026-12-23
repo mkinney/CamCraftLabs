@@ -25,6 +25,9 @@ const SPREAD: f64 = 0.02;
 /// A point of the next ring that lies off the circle by more than this share of its distance
 /// shows a bend that is not even (CamCraftLabs#1078).
 const ON: f64 = 1e-3;
+/// The point of the next ring lies at least this many times as far from the edge as the
+/// furthest one of the first: closer, the cubic through them says little.
+const NEXT: f64 = 1.25;
 /// How often the cubic is fitted again along the direction of the fit before.
 const FITS: usize = 4;
 
@@ -202,12 +205,19 @@ fn profile(f: &Face, i: usize, n: V, mid: V) -> Option<Profile> {
         Some(c) => (len(sub(p, c)) - len(c)).abs(),
         None => from_line(p, far),
     };
+    // The points of this ring all lie on that circle (or line) when the face is turned round the
+    // edge or runs along it; when they do not, the plane across the edge shows no single curve,
+    // and the circle is kept as it is.
+    let on_curve = points
+        .iter()
+        .filter(|p| len(**p) > SPREAD * l)
+        .all(|p| off(*p) <= ON * len(*p));
     // The furthest point of the next ring: when it leaves that circle (or line), the face bends
     // unevenly, and the curve through all four points says more (CamCraftLabs#1078).
     let next = in_plane(&ring(&near_ring))
         .into_iter()
         .max_by(|a, b| len(*a).total_cmp(&len(*b)))
-        .filter(|p| len(*p) > (1.0 + SPREAD) * l && off(*p) > ON * len(*p));
+        .filter(|p| on_curve && len(*p) > NEXT * l && off(*p) > ON * len(*p));
     let (along, radius) = match (next, half) {
         (Some(p), Some(&h)) => cubic([h, far, p], rim.t).unwrap_or((along, radius)),
         _ => (along, radius),

@@ -103,6 +103,23 @@ fn a_freeform_rounding_that_bends_more_further_on_is_still_tangent() {
 }
 
 #[test]
+fn the_fluted_cup_keeps_no_sharp_edge() {
+    // Its corner patches (spheres) meet tori whose points, turned round the edge, show no single
+    // curve: there the next row says nothing, and a cubic through it made one tangent edge sharp.
+    let path = format!(
+        "{}/../../data/mold/examples/fluted-cup.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).expect("the fluted cup");
+    let brep = machinability::brep::Brep::from_json(&text).expect("a part");
+    for e in &brep.edges {
+        if let Some((a, b)) = crate::topo::pair(&brep, e) {
+            assert!(!is_sharp(a, b, e.mid), "F{} F{} at {:?}", a.id, b.id, e.mid);
+        }
+    }
+}
+
+#[test]
 fn roundings_of_any_radius_and_rows_read_as_before() {
     // A circle keeps its next row on the circle, so the cubic never comes in: a tangent end is
     // no corner and keeps its radius, and a crease of 5 or 10 degrees either way stays sharp.
