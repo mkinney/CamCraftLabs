@@ -59,6 +59,42 @@ fn a_crease_into_a_face_that_bends_more_further_on_is_sharp() {
 }
 
 #[test]
+fn a_crease_whose_refits_swing_round_the_edge_is_sharp() {
+    // z = -0.04x - 0.04x^2 - 0.08x^3: an inside crease of 2.29 degrees. Refitted four times along
+    // each new direction, the cubic swings 2.86, 0.43, 1.96, 0.94 degrees and stopped at a
+    // tangent one; along the bottom it reads the 2.29 degrees.
+    let z = |x: f64| -0.04 * x - 0.04 * x * x - 0.08 * x * x * x;
+    let slope = |x: f64| -0.04 - 0.08 * x - 0.24 * x * x;
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
+fn a_crease_into_a_steep_freeform_face_is_judged_against_the_bottom() {
+    // z = -tan(2 deg) x + 0.1x^2 + 0.12x^3: an outside crease of 2 degrees into a face that rises
+    // steeply. Fitted in the frame in which the cubic leaves the edge flat, it reads 0.65 degrees
+    // and is lost; along the bottom it reads its 2 degrees, as the circle of main finds it.
+    let k = 2.0_f64.to_radians().tan();
+    let z = move |x: f64| -k * x + 0.1 * x * x + 0.12 * x * x * x;
+    let slope = move |x: f64| -k + 0.2 * x + 0.36 * x * x;
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
+fn a_smooth_face_with_a_fourth_order_bend_is_still_tangent() {
+    // z = -0.04x^2 + 0.015x^3 - 0.005x^4 starts flat on the bottom. The cubic through its rows
+    // leans 1.69 degrees at the edge, but only by bending back between the rows.
+    let z = |x: f64| -0.04 * x * x + 0.015 * x * x * x - 0.005 * x * x * x * x;
+    let slope = |x: f64| -0.08 * x + 0.045 * x * x - 0.02 * x * x * x;
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(!is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(!is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
 fn creases_into_freeform_faces_of_any_bend_are_found_and_tangent_ones_are_not() {
     // z = -tan(crease) x - b x^2 - c x^3, rows 1 mm apart: bends from none to the 2.29 degree
     // case of the issue, growing or shrinking away from the edge, to either side.

@@ -121,6 +121,7 @@ pub mod settings;
 pub mod shape;
 mod shape_turn;
 mod sharp;
+mod sharp_cubic;
 pub mod shop;
 pub mod shutoff;
 pub mod side_action;
