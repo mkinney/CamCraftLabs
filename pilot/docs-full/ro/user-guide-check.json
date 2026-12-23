@@ -1,0 +1,161 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "ro": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 894,
+    "ok": 744,
+    "other_sense": 121,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "dimension"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "ba4a2a7be288ed41",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9708b171f12178e0",
+      "term": "control"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "c34b671e8f098525",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "0ecfffbf0a256114",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "2ecd4e6451e0a9cb",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "9ac7972612c87e0c",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "abdf394378bddfc7",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "afc23801e6f72d92",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "table"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fbd5ef4180f00a78",
+      "term": "dimension"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ee913ef8fe3e08c9",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "9bb4417fd14435ca",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "7d7cf728d7193e8f",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "6ceb46b9a8ba48f5",
+      "term": "dimension"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8b46a37539fe3287",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "cc2777d4ce3d7af0",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ccac00cea347bf09",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "50df7041f5ad5d84",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "806a8a44ef7f98a2",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "288fc90393d9db5d",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ec72a5e77982d090",
+      "term": "tab"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     }
+    ]
+   }
+  }
+ }
+}
