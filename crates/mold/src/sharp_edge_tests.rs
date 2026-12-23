@@ -3,7 +3,7 @@
 //! the soundness gate on the normals. Provenance: our own test geometry; the normals are the
 //! exact ones of the reproductions' polynomials at the edge.
 
-use crate::sharp::is_sharp_edge;
+use crate::edge_normals::is_sharp_edge;
 use crate::tangent_round_tests::{bottom_and_rows, face};
 use crate::topo::is_sharp;
 use machinability::brep::{Edge, Face};

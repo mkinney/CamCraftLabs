@@ -158,7 +158,8 @@ fn fit_sphere(points: &[V]) -> Option<V> {
     Some(add(first, q))
 }
 
-pub use crate::sharp::{is_sharp, is_sharp_edge};
+pub use crate::edge_normals::{is_concave_edge, is_sharp_edge};
+pub use crate::sharp::is_sharp;
 
 /// The two faces of an edge, when it has two.
 pub fn pair<'a>(brep: &'a Brep, e: &Edge) -> Option<(&'a Face, &'a Face)> {

@@ -11,7 +11,7 @@ use crate::text::{t, tf, tn};
 use machinability::brep::{Brep, Edge};
 use machinability::geom::V;
 use mold::Check;
-use mold::topo::{is_concave, is_sharp_edge, pair};
+use mold::topo::{is_concave_edge, is_sharp_edge, pair};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -123,7 +123,7 @@ fn sharp_edges<'a>(brep: &'a Brep, faces: &[usize]) -> Vec<&'a Edge> {
         .iter()
         .filter(|e| e.faces.iter().all(|f| faces.contains(f)))
         .filter(|e| {
-            pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b) && is_concave(a, b, e.mid))
+            pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b) && is_concave_edge(e, a, b))
         })
         .collect()
 }

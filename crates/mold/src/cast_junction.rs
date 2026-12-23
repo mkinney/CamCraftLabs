@@ -13,7 +13,7 @@ use crate::corner_out::bisector;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::section::{Arm, P, Section, square_to};
-use crate::topo::{cluster, is_concave, is_sharp_edge, near, pair};
+use crate::topo::{cluster, is_concave_edge, is_sharp_edge, near, pair};
 use findings::{Confidence, Suggestion};
 use machinability::brep::Brep;
 use machinability::cyl::{self, CylGroup};
@@ -99,7 +99,7 @@ fn corners(brep: &Brep) -> Vec<Corner> {
         let Some((a, b)) = pair(brep, e) else {
             continue;
         };
-        if !is_sharp_edge(e, a, b) || !is_concave(a, b, e.mid) {
+        if !is_sharp_edge(e, a, b) || !is_concave_edge(e, a, b) {
             continue;
         }
         if let (Some((_, na)), Some((_, nb))) = (near(a, e.mid), near(b, e.mid)) {

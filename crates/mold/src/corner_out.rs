@@ -7,7 +7,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::ribs;
 use crate::rules::Rules;
 use crate::sample::Field;
-use crate::topo::{adjacency, cluster, is_concave, is_sharp_edge, middle, near, pair};
+use crate::topo::{adjacency, cluster, is_concave_edge, is_sharp_edge, middle, near, pair};
 use machinability::brep::{Brep, Edge};
 use machinability::cyl::{self, CylGroup};
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
@@ -124,7 +124,7 @@ fn facing(brep: &Brep, mesh: &Mesh, from: V, d: V, along: V, f: &Frame) -> Optio
         .iter()
         .filter(|e| parallel(sub(e.b, e.a)) && segment_dist(q, e.a, e.b) <= reach)
         .filter(|e| {
-            pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b) && !is_concave(a, b, e.mid))
+            pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b) && !is_concave_edge(e, a, b))
         })
         .min_by(|a, b| segment_dist(q, a.a, a.b).total_cmp(&segment_dist(q, b.a, b.b)))?;
     let on_parting = |p: V| (dot(p, unit(f.pull)) - f.parting).abs() < PARTING_TOL;

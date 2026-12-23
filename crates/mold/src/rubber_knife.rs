@@ -13,7 +13,7 @@ use crate::rubber_flat::strip_under;
 use crate::rubber_tip::tips;
 use crate::rules::Rules;
 use crate::sample::dist;
-use crate::topo::{cluster, is_concave, is_sharp_edge, middle, near, pair};
+use crate::topo::{cluster, is_concave_edge, is_sharp_edge, middle, near, pair};
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, dot, len, unit};
 
@@ -57,7 +57,7 @@ fn wedge_deg(a: &Face, b: &Face, p: V) -> Option<f64> {
 
 /// True when `a` and `b` meet at an angle at `p` and form an outside (convex) edge.
 fn outside_edge(e: &Edge, a: &Face, b: &Face) -> bool {
-    is_sharp_edge(e, a, b) && !is_concave(a, b, e.mid)
+    is_sharp_edge(e, a, b) && !is_concave_edge(e, a, b)
 }
 
 /// The knife edges of the part: `flat_min` is the least flat in mm, `wedge_max` the widest wedge

@@ -10,12 +10,12 @@
 
 use crate::sharp_cubic::{MOST, fit_curve};
 use crate::topo::{near, near_tri, sphere_centre};
-use machinability::brep::{Edge, Face};
+use machinability::brep::Face;
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The sine of the least angle between the normals of a sharp edge (about 1.1 degrees).
-const SHARP: f64 = 0.02;
+pub(crate) const SHARP: f64 = 0.02;
 /// The curves through the rows with and without the furthest one leave the edge within this
 /// sine of each other (about 0.57 degrees, half of [`SHARP`]), or neither is taken.
 pub(crate) const AGREE: f64 = SHARP / 2.0;
@@ -357,19 +357,5 @@ pub fn is_sharp(a: &Face, b: &Face, mid: V) -> bool {
             len(cross(na, nb)) > SHARP && (differ(ta, tb) || differ(ca, cb))
         }
         _ => false,
-    }
-}
-
-/// True when the two faces meet at an angle at the edge, from the readers' exact surface normals
-/// at its middle (CamCraftLabs#1081): the B-rep carries the normal of each owner face at `e.mid`
-/// when the file gives the surfaces, and the verdict then does not depend on the mesh. A file
-/// without them falls back to the mesh fit of [`is_sharp`].
-pub fn is_sharp_edge(e: &Edge, a: &Face, b: &Face) -> bool {
-    let sound = |n: V| n.iter().all(|x| x.is_finite()) && len(n) > 0.5;
-    match e.normals {
-        // The direction of the two normals is what settles the edge; a file may write them of
-        // any length, so both are turned to unit before the comparison (CamCraftLabs#1081).
-        Some([na, nb]) if sound(na) && sound(nb) => len(cross(unit(na), unit(nb))) > SHARP,
-        _ => is_sharp(a, b, e.mid),
     }
 }

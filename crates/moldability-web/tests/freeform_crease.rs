@@ -69,7 +69,7 @@ fn the_three_reproductions_give_the_right_answer_in_both_orders() {
     );
 }
 
-/// CamCraftLabs#1081 item 4: the 8.77 and 2.59 degree inside creases that the mesh rows on their
+/// CamCraftLabs#1081 item 4: the 8.77 and 2.59 degree creases that the mesh rows on their
 /// chords hid from the fits are found through the reader, in both orders; the rows reproduction is
 /// flat into its Bezier and reads as tangent.
 #[test]

@@ -280,19 +280,12 @@ fn add_shell(
         };
         let (t0, t1) = e.curve.range_tuple();
         let mid = p(e.curve.subs((t0 + t1) / 2.0));
-        // The exact normals of the two faces at the middle of the edge (CamCraftLabs#1081): the
-        // verdict on the edge then does not depend on the mesh of either face.
-        let normals = {
-            let at = |fi: usize| {
-                cs.faces
-                    .get(fi.checked_sub(base)?)
-                    .and_then(|f| normal_at(&f.surface, f.orientation, mid, DEFLECTION / k))
-            };
-            match (at(o[0]), at(o[1])) {
-                (Some(x), Some(y)) => Some([x, y]),
-                _ => None,
-            }
+        // The exact normals of its two faces there (CamCraftLabs#1081).
+        let at = |i: &usize| {
+            let f = cs.faces.get(i.checked_sub(base)?)?;
+            normal_at(&f.surface, f.orientation, mid, DEFLECTION / k)
         };
+        let normals = at(&o[0]).zip(at(&o[1])).map(|(x, y)| [x, y]);
         b.edges.push(Edge {
             faces: o,
             line: line.len() == 2,
@@ -385,6 +378,9 @@ fn finish(b: &mut Brep) {
             if let Some(c) = f.concave {
                 f.concave = Some(!c);
             }
+        }
+        for n in b.edges.iter_mut().filter_map(|e| e.normals.as_mut()) {
+            *n = n.map(|x| scale(x, -1.0));
         }
     }
     b.volume = vol.abs();

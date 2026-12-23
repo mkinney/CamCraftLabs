@@ -51,6 +51,9 @@ pub mod corners;
 pub mod data;
 pub mod data_texts;
 pub mod draft;
+mod edge_normals;
+#[cfg(test)]
+mod edge_normals_tests;
 pub mod epoxy;
 mod faceids;
 pub mod fit;

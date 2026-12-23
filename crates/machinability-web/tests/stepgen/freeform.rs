@@ -102,90 +102,64 @@ pub fn extruded(y0: f64, y1: f64, profile: &[Edge]) -> String {
     s.text(&faces)
 }
 
-/// CamCraftLabs#1081 item 1: a crease of 2.29 degrees between two freeform faces, five rows
-/// each. Left z = -0.03u^2 - 0.03u^3 (flat at the edge), right z = -0.04u + 0.03u^2 + 0.03u^3
-/// (slope -0.04 at the edge).
+/// The Bezier control points of z = c[0] u + c[1] u^2 + ... from u = 0 to `l`, along x on
+/// `side` (-1 or 1): the curve is that polynomial exactly. A control point of a polynomial in
+/// s = u / l is b_i = sum over k <= i of C(i, k) / C(n, k) a_k.
+fn polynomial(c: &[f64], l: f64, side: f64) -> Vec<P> {
+    let n = c.len();
+    let choose = |n: usize, k: usize| (0..k).fold(1.0, |x, j| x * (n - j) as f64 / (j + 1) as f64);
+    (0..=n)
+        .map(|i| {
+            let z = (1..=i)
+                .map(|k| choose(i, k) / choose(n, k) * c[k - 1] * l.powi(k as i32))
+                .sum();
+            [side * l * i as f64 / n as f64, 0.0, z]
+        })
+        .collect()
+}
+
+/// The solid under two tops that meet at the origin: `left` out along -x and `right` out along
+/// x, both from the origin, down to z = -3 and 10 mm along y.
+fn two_tops(left: Edge, right: Vec<P>) -> String {
+    let end = *right.last().expect("a curve has points");
+    let far = left.end();
+    extruded(
+        -5.0,
+        5.0,
+        &[
+            left,
+            Edge::Line(far, [far[0], 0.0, -3.0]),
+            Edge::Line([far[0], 0.0, -3.0], [end[0], 0.0, -3.0]),
+            Edge::Line([end[0], 0.0, -3.0], end),
+            Edge::Curve(right.into_iter().rev().collect()),
+        ],
+    )
+}
+
+/// CamCraftLabs#1081 item 1: a crease of 2.29 degrees between two freeform faces. Left
+/// z = -0.03u^2 - 0.03u^3 (flat at the edge), right z = -0.04u + 0.03u^2 + 0.03u^3.
 pub fn crease_5x5() -> String {
-    let zl = |u: f64| -0.03 * u * u - 0.03 * u * u * u;
-    let zr = |u: f64| -0.04 * u + 0.03 * u * u + 0.03 * u * u * u;
-    let left: Vec<P> = vec![
-        [0.0, 0.0, 0.0],
-        [-1.0, 0.0, 0.0],
-        [-2.0, 0.0, zl(2.0)],
-        [-3.0, 0.0, zl(3.0)],
-        [-4.0, 0.0, zl(4.0)],
-    ];
-    let right: Vec<P> = vec![
-        [4.0, 0.0, zr(4.0)],
-        [3.0, 0.0, zr(3.0)],
-        [2.0, 0.0, zr(2.0)],
-        [1.0, 0.0, -0.04],
-        [0.0, 0.0, 0.0],
-    ];
-    extruded(
-        -5.0,
-        5.0,
-        &[
-            Edge::Curve(left),
-            Edge::Line([-4.0, 0.0, zl(4.0)], [-4.0, 0.0, -3.0]),
-            Edge::Line([-4.0, 0.0, -3.0], [4.0, 0.0, -3.0]),
-            Edge::Line([4.0, 0.0, -3.0], [4.0, 0.0, zr(4.0)]),
-            Edge::Curve(right),
-        ],
+    two_tops(
+        Edge::Curve(polynomial(&[0.0, -0.03, -0.03], 4.0, -1.0)),
+        polynomial(&[-0.04, 0.03, 0.03], 4.0, 1.0),
     )
 }
 
-/// CamCraftLabs#1081 item 2: two tangent faces with different row counts. Left z = 0.03u^2 +
-/// 0.02u^3 with five rows, right z = -0.1u^2 - 0.02u^3 with four; both flat at the edge.
+/// CamCraftLabs#1081 item 2: two tangent faces of different length. Left z = 0.03u^2 + 0.02u^3
+/// for 4 mm, right z = -0.1u^2 - 0.02u^3 for 3 mm; both flat at the edge.
 pub fn tangent_5x4() -> String {
-    let zl = |u: f64| 0.03 * u * u + 0.02 * u * u * u;
-    let zr = |u: f64| -0.1 * u * u - 0.02 * u * u * u;
-    let left: Vec<P> = vec![
-        [0.0, 0.0, 0.0],
-        [-1.0, 0.0, 0.0],
-        [-2.0, 0.0, zl(2.0)],
-        [-3.0, 0.0, zl(3.0)],
-        [-4.0, 0.0, zl(4.0)],
-    ];
-    let right: Vec<P> = vec![
-        [3.0, 0.0, zr(3.0)],
-        [2.0, 0.0, zr(2.0)],
-        [1.0, 0.0, 0.0],
-        [0.0, 0.0, 0.0],
-    ];
-    extruded(
-        -5.0,
-        5.0,
-        &[
-            Edge::Curve(left),
-            Edge::Line([-4.0, 0.0, zl(4.0)], [-4.0, 0.0, -3.0]),
-            Edge::Line([-4.0, 0.0, -3.0], [3.0, 0.0, -3.0]),
-            Edge::Line([3.0, 0.0, -3.0], [3.0, 0.0, zr(3.0)]),
-            Edge::Curve(right),
-        ],
+    two_tops(
+        Edge::Curve(polynomial(&[0.0, 0.03, 0.02], 4.0, -1.0)),
+        polynomial(&[0.0, -0.1, -0.02], 3.0, 1.0),
     )
 }
 
-/// CamCraftLabs#1081 item 3: a flat into a fourth-order face with four rows, z = -0.08u^2 +
-/// 0.022u^3 - 0.005u^4, flat at the edge.
+/// CamCraftLabs#1081 item 3: a flat into a fourth-order face, z = -0.08u^2 + 0.022u^3 -
+/// 0.005u^4, flat at the edge.
 pub fn fourth_order() -> String {
-    let z = |u: f64| -0.08 * u * u + 0.022 * u * u * u - 0.005 * u * u * u * u;
-    let curve: Vec<P> = vec![
-        [3.0, 0.0, z(3.0)],
-        [2.0, 0.0, z(2.0)],
-        [1.0, 0.0, 0.0],
-        [0.0, 0.0, 0.0],
-    ];
-    extruded(
-        -5.0,
-        5.0,
-        &[
-            Edge::Line([0.0, 0.0, 0.0], [-8.0, 0.0, 0.0]),
-            Edge::Line([-8.0, 0.0, 0.0], [-8.0, 0.0, -3.0]),
-            Edge::Line([-8.0, 0.0, -3.0], [3.0, 0.0, -3.0]),
-            Edge::Line([3.0, 0.0, -3.0], [3.0, 0.0, z(3.0)]),
-            Edge::Curve(curve),
-        ],
+    two_tops(
+        Edge::Line([0.0, 0.0, 0.0], [-8.0, 0.0, 0.0]),
+        polynomial(&[0.0, -0.08, 0.022, -0.005], 3.0, 1.0),
     )
 }
 
@@ -222,7 +196,7 @@ pub fn bezier_877() -> String {
     )
 }
 
-/// CamCraftLabs#1081 item 4: an inside crease of 2.59 degrees, the flat into the Bezier
+/// CamCraftLabs#1081 item 4: a crease of 2.59 degrees (an outside one here), the flat into the Bezier
 /// (0, 0), (16.863, -0.763), (32.488, 0.802), (39.730, -4.794), pulled 47.56 mm.
 pub fn bezier_259() -> String {
     bezier_flat(
@@ -238,8 +212,9 @@ pub fn bezier_259() -> String {
 }
 
 /// CamCraftLabs#1081 item 4: the rows reproduction, the flat into the Bezier (0, 0), (3.667, 0),
-/// (7.751, 0.449), (10.775, -0.28), pulled 20 mm; before the fix its mesh rows at x = 1.876,
-/// 5.602 and 9.114 lay off the surface.
+/// (7.751, 0.449), (10.775, -0.28), pulled 20 mm. Its mesh rows at x = 1.876, 5.602 and 9.114 lie
+/// on the chords of the boundary, off the surface: a boundary step there is 4/3 of a grid step, so
+/// `densify` splits it in two for a real fraction, not for rounding noise.
 pub fn bezier_rows() -> String {
     bezier_flat(
         &[
@@ -253,6 +228,28 @@ pub fn bezier_rows() -> String {
     )
 }
 
+/// A lip that runs out to a feather edge at the origin: under it the flat z = 0, over it a Bezier
+/// face that leaves the edge at `rise` mm in 3 mm, so a wedge of 0 degrees for 0 and of 0.57
+/// degrees for 0.03. The two normals there are opposite, or nearly.
+fn feather(rise: f64, high: f64) -> String {
+    let over = vec![
+        [0.0, 0.0, 0.0],
+        [-3.0, 0.0, rise],
+        [-6.0, 0.0, high - 1.0],
+        [-8.0, 0.0, high],
+    ];
+    extruded(
+        -10.0,
+        10.0,
+        &[
+            Edge::Curve(over),
+            Edge::Line([-8.0, 0.0, high], [-12.0, 0.0, high]),
+            Edge::Line([-12.0, 0.0, high], [-12.0, 0.0, 0.0]),
+            Edge::Line([-12.0, 0.0, 0.0], [0.0, 0.0, 0.0]),
+        ],
+    )
+}
+
 /// Every reproduction solid, by its file stem under data/mold/freeform.
 pub fn solids() -> Vec<(&'static str, String)> {
     vec![
@@ -262,5 +259,7 @@ pub fn solids() -> Vec<(&'static str, String)> {
         ("q1081_bezier_877", bezier_877()),
         ("q1081_bezier_259", bezier_259()),
         ("q1081_bezier_rows", bezier_rows()),
+        ("q1081_feather_0", feather(0.0, 4.0)),
+        ("q1081_feather_057", feather(0.03, 2.0)),
     ]
 }
