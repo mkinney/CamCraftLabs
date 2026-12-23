@@ -8,6 +8,7 @@
 //! Provenance: our own code.
 
 use findings::catalog::{Catalogs, fill};
+use findings::plural;
 use std::cell::Cell;
 use std::fmt::Display;
 
@@ -47,7 +48,7 @@ pub fn with_language<T>(language: &str, f: impl FnOnce() -> T) -> T {
 
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
-    fill(CATALOGS.text(language(), id), args)
+    fill(&plural::counted(language(), id, t(id), args), args)
 }
 
 /// The text `id` as it is, for one without placeholders that must be `'static`.
@@ -63,10 +64,14 @@ macro_rules! tr {
 }
 pub(crate) use tr;
 
-/// The id of the text for the number `n`. Two forms are enough for English; a language with more
-/// needs its rule here before its catalog.
+/// The id of the text for the number `n`. A language that needs more than these two forms has its
+/// rule in `findings::plural`.
 pub(crate) fn one_or(n: usize, one: &'static str, other: &'static str) -> &'static str {
-    if n == 1 { one } else { other }
+    if plural::is_one(language(), n) {
+        one
+    } else {
+        other
+    }
 }
 
 /// `face 3` or `faces 3, 4`.
