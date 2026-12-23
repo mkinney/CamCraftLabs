@@ -2,8 +2,9 @@
 # docs/digest.md, "The rules"). coor reads this file from the default branch
 # at `.coor/digest.toml`. Labs is not CamCraft: it has no maintainer word, no
 # P labels, no audits, no safety list and no quick gate. Only these are used:
-# `coor digest --help-wanted --kind review` (the next review) and
-# `--kind takeover` (a conflicting PR).
+# `coor digest --repo mkinney/CamCraftLabs --help-wanted --kind review` (the
+# next review) and `--kind takeover` (a conflicting PR). Always give `--repo`:
+# without it coor reads NeoTech/Camcraft, also in a checkout of Labs.
 #
 # A review counts when its first line is `<!-- pr-reviewer: <full head> -->`,
 # it has an `Agent: <id> · ...` line whose id is not the `Agent:` id of the PR
