@@ -13,7 +13,7 @@ kind = "maker-spec"
 [travel]
 x = { value = 400.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
 y = { value = 300.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
-z = { value = 255.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7, note = "standard Z; a longer Z is an option" }
+z = { value = 255.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
 u = { plus_minus = 60.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
 v = { plus_minus = 60.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
 
