@@ -84,7 +84,8 @@ pub struct Table {
 }
 
 pub fn table() -> Result<Table, String> {
-    serde_json::from_str(FINISH_JSON).map_err(|e| tr!("data.finish", error = e))
+    crate::data_texts::parse(&crate::data_texts::FINISH, "", FINISH_JSON)
+        .map_err(|e| tr!("data.finish", error = e))
 }
 
 /// The Ra choices of the setting, from the roughest to the finest.

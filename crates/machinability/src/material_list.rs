@@ -117,7 +117,7 @@ pub fn text(list: &[Entry]) -> String {
 /// default in the list, and each source of a rating or a note named by the MACH-MATERIAL rule
 /// (a book with its printed page). Empty when the table is good.
 pub fn check_table(rules: &Rules) -> Vec<String> {
-    match crate::material::table() {
+    match crate::material::table_as_written() {
         Ok(t) => check(&t, rules),
         Err(e) => vec![e],
     }

@@ -76,13 +76,24 @@ fn bottoms(b: &Brep, g: &CylGroup) -> Vec<(usize, f64)> {
 }
 
 /// True when the finding offers the rule's through-hole fix: the check found a square exit for it.
-/// The fix is known by its condition, not by its words, which a language may change.
+/// The fix is known by its condition, and its words are read in the user's language, as the
+/// finding has them.
 pub fn offers_through(f: &findings::Finding) -> Result<bool, String> {
+    offers_through_in(&crate::data_texts::RULE, crate::text::language(), f)
+}
+
+/// [`offers_through`] for a finding whose texts are in `language` of `texts`' catalogs.
+pub fn offers_through_in(
+    texts: &findings::data_text::DataTexts,
+    language: &str,
+    f: &findings::Finding,
+) -> Result<bool, String> {
     let Some((_, json)) = crate::collected::RULES.iter().find(|(id, _)| *id == RULE) else {
         return Ok(false);
     };
-    let rule: crate::rules::Rule =
-        serde_json::from_str(json).map_err(|e| tr!("data.rule", rule = RULE, error = e))?;
+    let rule: crate::rules::Rule = texts
+        .parse(language, RULE, json)
+        .map_err(|e| tr!("data.rule", rule = RULE, error = e))?;
     Ok(rule
         .suggestions
         .iter()
