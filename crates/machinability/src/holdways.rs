@@ -167,7 +167,10 @@ pub fn advices(
     Ok(plan
         .iter()
         .enumerate()
-        .map(|(i, p)| ways_for(&holdgeo::facts(brep, mesh, &plan[..i], p, s), s, &rows))
+        .map(|(i, p)| {
+            let facts = holdgeo::facts(brep, mesh, plan.split_at(i), p, s);
+            ways_for(&facts, s, &rows)
+        })
         .collect())
 }
 

@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the smallest width of a convex outline lies square to one of its
 //! edges (a known property, used in rotating calipers).
 
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::geom::{V, cross, dot, unit};
 
 /// Distances within this (mm) count as the same.
@@ -67,11 +67,16 @@ pub fn extent(brep: &Brep, d: V) -> f64 {
     if lo > hi { 0.0 } else { hi - lo }
 }
 
-/// The part's smallest width in the plane of `u` and `v`: the smallest distance between two
-/// parallel lines with the whole part between them. One of them lies on an edge of the convex
-/// outline, so each edge is tried.
+/// The part's smallest width in the plane of `u` and `v`.
 pub fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
-    let hull = hull(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v);
+    width(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v)
+}
+
+/// The smallest width of the points in the plane of `u` and `v`: the smallest distance between two
+/// parallel lines with all of them between. One of the lines lies on an edge of the convex
+/// outline, so each edge is tried.
+pub fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
+    let hull = hull(of, u, v);
     let width = hull
         .windows(2)
         .filter_map(|e| {
@@ -100,6 +105,28 @@ pub fn covers(brep: &Brep, id: usize, u: V, v: V) -> bool {
         (long > TOL).then_some((e[0], e[1], long))
     });
     hull.len() > 3 && edges.all(|(a, b, long)| points.iter().all(|q| turn(a, b, *q) / long >= -TOL))
+}
+
+/// The whole part, seen square to `u` and `v`, lies in a box round the face that is drawn along one
+/// of the edges of the face's convex outline. For a rectangular face this is the face itself.
+pub fn boxed(brep: &Brep, face: &Face, u: V, v: V) -> bool {
+    let own = hull(face.vertices.iter(), u, v);
+    let part = hull(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v);
+    let range = |of: &[[f64; 2]], a: [f64; 2]| {
+        of.iter()
+            .map(|q| q[0] * a[0] + q[1] * a[1])
+            .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
+    };
+    own.windows(2).any(|e| {
+        let (x, y) = (e[1][0] - e[0][0], e[1][1] - e[0][1]);
+        let long = x.hypot(y);
+        let along = [x / long, y / long];
+        long > TOL
+            && [along, [-along[1], along[0]]].iter().all(|a| {
+                let (face, all) = (range(&own, *a), range(&part, *a));
+                all.0 >= face.0 - TOL && all.1 <= face.1 + TOL
+            })
+    })
 }
 
 /// Twice the area of the triangle `a`, `b`, `c`; positive when `c` lies left of `a` to `b`.

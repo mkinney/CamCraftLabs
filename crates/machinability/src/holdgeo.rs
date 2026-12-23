@@ -42,13 +42,20 @@ pub struct Facts {
     outline: Outline,
     /// The flat face under the whole part.
     seat: Option<usize>,
-    /// Through holes along the tool that a setup before this one cut, with a face for the screw
-    /// heads that this setup leaves.
+    /// Through holes along the tool that the setups before this one finished, with a face for the
+    /// screw heads that this setup leaves.
     holes: usize,
 }
 
-/// The facts of the setup `p`, which comes after the setups `before`.
-pub fn facts(brep: &Brep, mesh: &Mesh, before: &[Setup], p: &Setup, s: &Settings) -> Facts {
+/// The facts of the setup `p`, which comes after the setups `before`; `rest` is `p` and the setups
+/// after it.
+pub fn facts(
+    brep: &Brep,
+    mesh: &Mesh,
+    (before, rest): (&[Setup], &[Setup]),
+    p: &Setup,
+    s: &Settings,
+) -> Facts {
     let d = p.direction;
     let (u, v) = square_to(d);
     let pair = plan::narrowest_pair(brep, d, &p.faces, s.min_grip).map(|pair| {
@@ -63,7 +70,7 @@ pub fn facts(brep: &Brep, mesh: &Mesh, before: &[Setup], p: &Setup, s: &Settings
         round: round_stock(brep, p, s.min_grip),
         outline: outline(brep, mesh, d, &p.faces, s.min_grip),
         seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|f| covers(brep, *f, u, v)),
-        holes: earlier_holes(brep, before, p),
+        holes: earlier_holes(brep, before, rest, p),
     }
 }
 
@@ -181,16 +188,19 @@ fn round_stock(brep: &Brep, p: &Setup, grip: f64) -> Option<Round> {
     })
 }
 
-/// The through holes along the tool of `p` whose walls the setups `before` cut: there is a hole to
-/// put a screw through only when an earlier setup made it. The head of the screw lies on a flat
-/// face round the hole on the tool side: a hole counts only when `p` does not cut that face, or
-/// the tool would meet the head.
-fn earlier_holes(brep: &Brep, before: &[Setup], p: &Setup) -> usize {
+/// The through holes along the tool of `p` whose walls the setups `before` finished: there is a hole
+/// to put a screw through only when an earlier setup made it. Several setups can share a wall, so
+/// `p` and the setups after it (`rest`) must have nothing left to cut in it: `p` would run the tool
+/// into the screw, and a hole that a later setup finishes does not go through yet. The head of the
+/// screw lies on a flat face round the hole on the tool side: a hole counts only when `p` does not
+/// cut that face, or the tool would meet the head.
+fn earlier_holes(brep: &Brep, before: &[Setup], rest: &[Setup], p: &Setup) -> usize {
     let d = p.direction;
     if before.is_empty() {
         return 0;
     }
-    let made = |f: &usize| before.iter().any(|p| p.faces.contains(f));
+    let cuts = |of: &[Setup], f: &usize| of.iter().any(|p| p.faces.contains(f));
+    let made = |f: &usize| cuts(before, f) && !cuts(rest, f);
     crate::cyl::groups(brep)
         .iter()
         .filter(|g| g.is_hole() && dot(unit(g.axis), d).abs() > 0.99)

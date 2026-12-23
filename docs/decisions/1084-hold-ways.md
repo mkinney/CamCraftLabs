@@ -58,11 +58,21 @@ The conditions, with the choices that no book numbers:
   offered the vise, with its ends named.
 - `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"
   without a number). A comparison with the part's width made almost every block "low".
+- The face to sit on is at least `min_grip` wide at its narrowest, and the part does not overhang a
+  box drawn round it along one of its own edges. The plan's line, MACH-HOLD and the advice share
+  this check (`plan::seat`). Before, both were read along the file's axes: a strip 2 mm wide passed
+  for 3 mm of grip when it lay at 45 degrees, and MACH-HOLD was silent. A turned part
+  now gets the MACH-HOLD of the same part lying straight: it can gain one, and it loses one that
+  only the turn had caused. The advice also wants the whole part inside the
+  convex outline of the face; MACH-HOLD does not, because a corner that stands out is no reason to
+  say that a part cannot be held.
 - `v_jaw`, `chuck_collet`: the cylinder goes round about 300 degrees or more (`cyl`'s own reading) and
   is at least `min_grip` long. The setup must not cut it.
 - `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
   it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
-- `own_holes`: at least two holes, because one screw lets the part turn, all cut by an earlier setup.
+- `own_holes`: at least two holes, because one screw lets the part turn, all finished by earlier setups.
+  When this setup or a later one still cuts the wall of a hole, that hole does not count: the tool
+  would meet the screw, or the hole does not go through yet.
   The flat face round each hole on the tool side must stay: the screw heads stand on it, and a
   setup that faces it would run the tool into them.
 - Jaws and edge clamps meet the outermost points of the part: an uncut boss behind the cut sides

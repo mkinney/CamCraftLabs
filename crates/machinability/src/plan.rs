@@ -9,6 +9,7 @@ use crate::brep::{Brep, Face};
 use crate::geom::{V, cross, dot, unit};
 use crate::roundstock;
 use crate::settings::{Settings, label};
+use crate::sizes::{boxed, square_to, width};
 use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
 
@@ -245,31 +246,18 @@ fn clear(brep: &Brep, d: V, p: &Pair) -> bool {
 }
 
 /// A plane face at the bottom (normal `-d`, on the lowest level of the part along `d`), not cut
-/// in this setup, at least `grip` by `grip`, under the whole part (the part does not overhang
-/// it).
+/// in this setup, at least `grip` wide at its narrowest, under the whole part (the part does not
+/// overhang a box round the face). Both are measured along the face's own edges, so they do not
+/// depend on how the part is turned in the file (CamCraftLabs#1084).
 pub fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
     let low = all_vertices(brep)
         .map(|p| dot(*p, d))
         .fold(f64::MAX, f64::min);
-    let r = if d[0].abs() < 0.9 {
-        [1.0, 0.0, 0.0]
-    } else {
-        [0.0, 1.0, 0.0]
-    };
-    let u = unit(cross(d, r));
-    let v = cross(d, u);
+    let (u, v) = square_to(d);
     planes(brep)
         .filter(|f| dot(f.normal, d) <= -ALIGN && !cut.contains(&f.id))
         .filter(|f| (range(f, d).0 - low).abs() < TOL)
-        .find(|f| {
-            let (fu, fv) = (range(f, u), range(f, v));
-            fu.1 - fu.0 >= grip - TOL
-                && fv.1 - fv.0 >= grip - TOL
-                && all_vertices(brep).all(|p| {
-                    let (pu, pv) = (dot(*p, u), dot(*p, v));
-                    pu >= fu.0 - TOL && pu <= fu.1 + TOL && pv >= fv.0 - TOL && pv <= fv.1 + TOL
-                })
-        })
+        .find(|f| width(f.vertices.iter(), u, v) >= grip - TOL && boxed(brep, f, u, v))
         .map(|f| f.id)
 }
 
