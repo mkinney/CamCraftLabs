@@ -278,6 +278,8 @@ jobs:
       # the commits after this one change none of them, no newer run exists, so this run deploys
       # (the head builds the same site). scripts/site/site_newer.py reads GitHub's comparison of
       # this commit with the head; an answer it cannot be sure of stops the job.
+      # CamCraftLabs#1148: GitHub lists at most 300 files of a comparison. When the list is full
+      # and names no site input, the answer is `cut`, and the two git trees give the whole list.
       - name: Only the newest commit is deployed
         id: newest
         env:
@@ -294,6 +296,11 @@ jobs:
           if [ "$head" != "$COMMIT" ]; then
             gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$head" > "$RUNNER_TEMP/compare.json"
             newer=$(python3 -I scripts/site/site_newer.py .github/workflows/labs-site.yml "$RUNNER_TEMP/compare.json")
+            if [ "$newer" = cut ]; then
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$COMMIT?recursive=1" > "$RUNNER_TEMP/this-tree.json"
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$head?recursive=1" > "$RUNNER_TEMP/head-tree.json"
+              newer=$(python3 -I scripts/site/site_newer.py .github/workflows/labs-site.yml "$RUNNER_TEMP/compare.json" "$RUNNER_TEMP/this-tree.json" "$RUNNER_TEMP/head-tree.json")
+            fi
           fi
           if [ "$newer" = same ]; then
             if [ "$head" != "$COMMIT" ]; then

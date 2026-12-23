@@ -28,13 +28,17 @@ ONLY_NEWEST = "steps.newest.outputs.deploy == 'true'"
 ROOT = HERE.parent.parent
 
 # A stub of `gh api <path> ...`: it notes the path. The ref lookup prints $STUB_HEAD; the
-# comparison (review of PR #875) prints the file $STUB_COMPARE.
+# comparison (review of PR #875) prints the file $STUB_COMPARE, and a git tree (CamCraftLabs#1148)
+# prints the file <commit>.json of the folder $STUB_TREES (no such file: the lookup fails).
 STUB_GH = """#!/bin/sh
 printf '%s\\n' "$2" >> "$STUB_ASKED"
 case "$2" in
   */compare/*)
     [ "$STUB_COMPARE_FAIL" = yes ] && { echo '{"message":"Not Found"}'; exit 1; }
     cat "$STUB_COMPARE" ;;
+  */git/trees/*)
+    commit=${2##*/}
+    cat "$STUB_TREES/${commit%%\\?*}.json" ;;
   *)
     [ "$STUB_FAIL" = yes ] && { echo '{"message":"Not Found"}'; exit 1; }
     printf '%s\\n' "$STUB_HEAD" ;;
@@ -45,6 +49,12 @@ esac
 def compare(*files: str, status: str = "ahead") -> dict:
     """GitHub's answer to a comparison, with the files it lists."""
     return {"status": status, "files": [{"filename": f} for f in files]}
+
+
+def tree(*files: str, truncated: bool = False) -> dict:
+    """GitHub's recursive tree answer with these files."""
+    entries = [{"path": f, "mode": "100644", "type": "blob", "sha": "1"} for f in files]
+    return {"truncated": truncated, "tree": entries}
 
 
 def order_step() -> str:
@@ -89,7 +99,7 @@ class OrderRunTests(unittest.TestCase):
     """The order step's own script, run as GitHub runs it (`bash -e {0}`)."""
 
     def run_step(self, commit: str, head: str, ref: str = "heads/main", fail: str = "no",
-                 answer: object = None, compare_fail: str = "no"):
+                 answer: object = None, compare_fail: str = "no", trees: dict | None = None):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             (tmp / "bin").mkdir()
@@ -99,6 +109,9 @@ class OrderRunTests(unittest.TestCase):
             (tmp / "script.sh").write_text(run_script(order_step()), encoding="utf-8")
             (tmp / "compare-answer.json").write_text(json.dumps(answer), encoding="utf-8")
             (tmp / "runner").mkdir()
+            (tmp / "trees").mkdir()
+            for sha, answer_tree in (trees or {}).items():
+                (tmp / "trees" / f"{sha}.json").write_text(json.dumps(answer_tree), encoding="utf-8")
             env = {
                 "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}",
                 "GITHUB_REPOSITORY": "owner/repo",
@@ -111,6 +124,7 @@ class OrderRunTests(unittest.TestCase):
                 "STUB_FAIL": fail,
                 "STUB_COMPARE": str(tmp / "compare-answer.json"),
                 "STUB_COMPARE_FAIL": compare_fail,
+                "STUB_TREES": str(tmp / "trees"),
                 "STUB_ASKED": str(tmp / "asked"),
             }
             # The step runs in the checkout (it reads scripts/site and labs-site.yml from it).
@@ -162,12 +176,35 @@ class OrderRunTests(unittest.TestCase):
         code, output, log = self.run_step(OLDER, NEWER, answer=answer)
         self.assertEqual((code, output), (0, "deploy=false\n"), log)
 
+    def test_a_cut_comparison_is_decided_from_the_trees(self):
+        # CamCraftLabs#1148: 300 docs files fill GitHub's list, so what comes after them is not in it.
+        docs = [f"docs/n{i}.md" for i in range(400)]
+        cut = compare(*docs[:300])
+        asked = [f"repos/owner/repo/compare/{OLDER}...{NEWER}",
+                 f"repos/owner/repo/git/trees/{OLDER}?recursive=1",
+                 f"repos/owner/repo/git/trees/{NEWER}?recursive=1"]
+        for name, new, want in (("docs only", docs, "deploy=true\n"),
+                                ("a site input too", [*docs, "scripts/site/new.py"], "deploy=false\n")):
+            with self.subTest(name):
+                trees = {OLDER: tree("README.md"), NEWER: tree("README.md", *new)}
+                code, output, log = self.run_step(OLDER, NEWER, answer=cut, trees=trees)
+                self.assertEqual((code, output), (0, want), log)
+                self.assertEqual(self.asked[1:], asked)
+
+    def test_a_cut_comparison_without_sure_trees_deploys_nothing(self):
+        cut = compare(*[f"docs/n{i}.md" for i in range(300)])
+        good = tree("README.md")
+        for name, trees in (("no tree of this commit", {NEWER: good}), ("no tree of the head", {OLDER: good}),
+                            ("a cut tree", {OLDER: good, NEWER: tree("README.md", truncated=True)})):
+            with self.subTest(name):
+                code, output, log = self.run_step(OLDER, NEWER, answer=cut, trees=trees)
+                self.assertNotEqual(code, 0, log)
+                self.assertEqual(output, "")
+
     def test_an_unsure_comparison_deploys_nothing(self):
-        cut = {"status": "ahead", "files": [{"filename": f"docs/n{i}.md"} for i in range(300)]}
         for name, answer, fail in (("lookup error", compare("docs/fold-in.md"), "yes"),
                                    ("diverged", compare("docs/fold-in.md", status="diverged"), "no"),
                                    ("no file list", {"status": "ahead"}, "no"),
-                                   ("cut at 300 files", cut, "no"),
                                    ("not JSON", None, "no")):
             with self.subTest(name):
                 code, output, log = self.run_step(OLDER, NEWER, answer=answer, compare_fail=fail)
