@@ -16,7 +16,7 @@
     {
       "below_um": 3.2,
       "severity": "note",
-      "work": "Plan a finishing pass after roughing: a light last cut with a sharp tool, a higher speed and a slower feed (63 µin takes one extra cut). On face-milled flats a wiper insert helps: its long flat land, set just below the other inserts, smooths the feed marks; it works best in short-chipping materials and not always in steel. A 63 µin face costs about 440 % of a rough-machined one, against 200 % for 125 µin.",
+      "work": "Plan a finishing pass after roughing: one extra cut, with a sharp tool and a slower feed (63 µin takes one extra cut). On face-milled flats a wiper insert helps: its long flat land, set just below the other inserts, smooths the feed marks; it works best in short-chipping materials and not always in steel. A 63 µin face costs about 440 % of a rough-machined one, against 200 % for 125 µin.",
       "source": "Fitzpatrick 3rd ed. pp. 208, 210; Sandvik Coromant, Modern Metal Cutting pp. X-51, X-54; Bralla 2nd ed. p. 1.18"
     },
     {
@@ -46,7 +46,7 @@
       "name": "honing",
       "kinds": ["bore"],
       "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "plastic": 0.1, "S": 0.25 },
-      "does": "abrasive stones stroked and turned in the bore; any material that cutting tools machine can be honed; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel, while in other materials the grain of the material limits how fine it gets; its usual range is 0.8 to 0.1 µm; Bralla gives no figure for titanium or nickel alloys, so they get its general 0.25 µm (our own reading)",
+      "does": "abrasive stones stroked and turned in the bore; any material that cutting tools machine can be honed; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel, while in other materials the grain of the material limits how fine it gets; its usual range is 0.8 to 0.1 µm (Machinery's Handbook p. 739, for honing in general: it names no material, so the 0.1 µm of each material here is that general figure, our own reading); Bralla gives no figure for titanium or nickel alloys, so they get its general 0.25 µm (our own reading)",
       "not_for": "any material that cutting tools machine can be honed (Bralla p. 4.189), but neither source gives a finish that honing reaches in this material",
       "source": "Bralla 2nd ed. pp. 4.187, 4.189-4.190; Machinery's Handbook 29th ed. p. 739"
     },
@@ -70,7 +70,7 @@
       "name": "polishing (final abrasive work)",
       "kinds": ["3d"],
       "reaches": { "P": 0.1, "M": 0.1 },
-      "does": "after a fine finishing cut with a ball-nose cutter, hand or machine polishing, as a steel plastic-mould surface gets; its usual range is 0.4 to 0.1 µm",
+      "does": "after a fine finishing cut with a ball-nose cutter, hand or machine polishing, as a steel plastic-mould surface gets; its usual range is 0.4 to 0.1 µm (Machinery's Handbook p. 739, for polishing in general: it names no material, so the 0.1 µm for steel and stainless is that general figure, our own reading; Fitzpatrick p. 210 puts plastic mould surfaces at 16 µin)",
       "not_for": "the sources name it for steel mould surfaces only",
       "source": "Fitzpatrick 3rd ed. p. 210; Machinery's Handbook 29th ed. p. 739; Sandvik Coromant, Modern Metal Cutting p. X-59"
     }

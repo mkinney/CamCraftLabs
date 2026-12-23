@@ -57,9 +57,20 @@ pub struct Material {
     pub bend_source: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bend_note: Option<String>,
+    /// Sheet metals: the least pierced hole, in sheet thicknesses, when it is more than the one
+    /// thickness of every other sheet (MACH-SHEET-HOLE, CamCraftLabs#589: 2 for alloy and
+    /// stainless steel, Bralla, Design for Manufacturability Handbook, 2nd ed., Fig. 3.2.16, p. 3.29).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pierce_k: Option<f64>,
 }
 
 impl Material {
+    /// The least pierced hole of a sheet of this material, in sheet thicknesses (1 unless the
+    /// material names more).
+    pub fn pierce(&self) -> f64 {
+        self.pierce_k.unwrap_or(1.0).max(1.0)
+    }
+
     /// Stainless steel (ISO M), titanium and nickel alloys (ISO S): they work-harden or are
     /// tough, so small drills and taps break more easily in them.
     pub fn is_tough(&self) -> bool {
