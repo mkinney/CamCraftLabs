@@ -14,13 +14,65 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|
-| docs/user-guide | 81 | 81 | 0 | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 |
-| site/content | 4707 | 4697 | 10 | 43 / 85 (127) | 6 / 16 (22) | 14 / 148 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|
+| docs/user-guide | 81 | 81 | 0 | 0 / 0 (0) | 0 / 0 (0) | 0 / 1 (1) | 0 / 0 |
+| site/content | 4707 | 4707 | 0 | 43 / 85 (127) | 6 / 16 (22) | 0 / 34 (34) | 14 / 148 |
+
+The first version of this table had 4697 accepted and 10 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English: the refused ones had been answered later in the run. No segment is open.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning or a prohibition, `only`, `not`, `never`, `must`,
+  `no`, `without`, `unless`, `until`, an order word, a step, an axis, a direction, a side, a sign, a limit, a clamp, a
+  spindle, a rapid, a plunge, a retract, a collision or a gouge. That is 3416 of the 5227 segments with words (291 of the
+  user guide, 3125 of the site), in 43 parts of 44 to 113 segments, one reader for each part. Each reader had the translator
+  rules and a list of 20 errors that came back in earlier languages, and logged for each segment the English words that carry
+  the instruction and the Japanese words that carry the same. All segments are in the logs.
+- **Test of the readers:** each part had 4 planted errors (a side, a limit, an order, a "not" or an "only"), only in the
+  reader's copy. The readers found 159 of 172. Of the 13 that they missed, 10 drop *だけ* or *のみ*, and 3 are turned round
+  (*外側* to *内側*, and two lost negatives). So a plain error can still be in a segment that was read. The true text of the
+  172 segments was read in 2 more parts.
+- **Change on the way:** after part 10 the readers' brief got a stronger request to look past the planted errors. Parts 1 to 10
+  were read with the first brief.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 0 | 35 | 35 |
+| Same faults in other segments, found by a search after read 3 | 0 | 23 | 23 |
+| Read again after the correction (the 58 segments above) | 0 | 1 | 1 |
+
+Each correction was compared with the English before it was applied; some got other words than the reader proposed. All went
+through `plan` and `apply`. Class A is not above 10, so there was no read 4.
+
+- **Flute as a groove:** *溝部*, *溝長*, *溝数* for the cutting part of a mill read as a slot in the part. Now *刃部*, *刃長*, *刃数*.
+  Drills keep *溝長*, and a flute of the part (a twisted bar) stays *溝*.
+- **Chord as its length:** *弦長*, *弦長公差*, *弦長誤差*. Now *弦*, *弦公差*, *弦誤差*. *弦長* stays where the English gives the
+  size of a chord (`f7917fff48a3dc54`).
+- **Ramp as an oscillation:** *揺動切り込み* for a ramp entry. Now *ランプ*, as in the other segments. *揺動* stays for the orbit of
+  sinker EDM.
+- **The side of a cone** as *歯面* (the tooth face of a gear). Now *側面*.
+- **Single ones:** a shadow tied to the wrong object (`ffcc46321f6f9b78`), stick-out of a part as a tool overhang
+  (`139d21daccf29ec8`), a roll-over of A as an unwinding (`07f0ae624c14a94b`), a plasma tip-up as something about a tip
+  (`a9e1b8ebe996fa19`), a statement that read as an order to the reader (`6e075a15e660a388`), "also" that the English does not
+  have (`a7ad96ad8459bb32`), and two additions (`6ee07675cce83566`, `33a3f19557ca7206`).
+- **Glossary:** the glossary words for `flute`, `flank` and `chord` are *溝*, *歯面* and *弦長*, so the corrected segments declare
+  another sense. The rows need a native reader.
+
+**Bold marks, not part of the read.** 99 bold marks in the memory (the banner is one of them) did not close: after a
+punctuation mark, `**` needs a space before a Japanese letter. They have one now, and a script finds none left on the pages.
+
+**Still open, from the review of the first version:** names of operations are English in some segments and Japanese in others,
+and some things have two words (*段取り* / *セットアップ*, *素材* / *ストック*). A native reader decides.
+
+Not read a third time: the 1811 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -176,7 +228,7 @@
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 890 uses, 776 ok, 114 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 11463 uses, 10208 ok, 1248 other sense, 7 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 11463 uses, 10174 ok, 1282 other sense, 7 violations.
 
 ## Time and tokens
 
@@ -187,5 +239,7 @@
 | read1 | 95 | 380 | 2077958 | 2685116 | 144060 | 20.04 | 21 |
 | read2 | 95 | 380 | 2000198 | 2672697 | 104043 | 18.62 | 17 |
 | retry | 43 | 172 | 370870 | 678451 | 73020 | 2.28 | 8 |
+
+Without read 3: its tokens were not recorded.
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:36 PST. List price is what the tokens would cost on the API; the run used a subscription.

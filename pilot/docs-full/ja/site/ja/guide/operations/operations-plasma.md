@@ -5,7 +5,7 @@ weight = 5
 aliases = ["guide/operations-plasma/"]
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-plasma.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-plasma.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-plasma.md>.
 
@@ -72,7 +72,7 @@ aliases = ["guide/operations-plasma/"]
 
 **方向。** 既定では、外側の輪郭を時計回り、穴を反時計回りに切削するため、アークによる直角の縁が部品側に、斜めの縁がスクラップ側になります。**Reversed** は両方を入れ替え、工具経路にその旨が示されます。
 
-**リード。** スクラップ側の円弧です。部品の脇に余地がないリードは短縮され、工具経路にその内容が示されます("lead-in shortened to ... mm - the stated ... mm found no room beside the part")。余地は弦長ごとにリード全体にわたって調べるため、リード上の二点の間にある隣の細い部品を横切ることはありません。リードは短縮されるか、どの長さも収まらない場合は拒否され、メッセージにその名前が示されます。ウォータージェットとレーザのリード、小径穴のアプローチ、ピアシング線にも同じ検査が適用されます。
+**リード。** スクラップ側の円弧です。部品の脇に余地がないリードは短縮され、工具経路にその内容が示されます("lead-in shortened to ... mm - the stated ... mm found no room beside the part")。余地は弦ごとにリード全体にわたって調べるため、リード上の二点の間にある隣の細い部品を横切ることはありません。リードは短縮されるか、どの長さも収まらない場合は拒否され、メッセージにその名前が示されます。ウォータージェットとレーザのリード、小径穴のアプローチ、ピアシング線にも同じ検査が適用されます。
 
 **小径穴。** 直径が **Small hole below** 未満、またはプレート厚の1.5x未満の穴は、中心付近からリードを開始し、後退は行わず(代わりに **Overburn** が出発点を越えて進みます)、切削送りに対する **Small hole feed** で切削します。
 
@@ -96,7 +96,7 @@ aliases = ["guide/operations-plasma/"]
 
 **高さと送り。** プレート上面で貫通切削を一回行います。深さ方向のステップはありません。空欄の高さ、送り、ピアシング遅延は制御装置（AutoFS）に任されます。指定する場合は正の値でなければなりません ("a stated feed must be positive - leave it blank for the controller's"（指定する送りは正の値でなければなりません。制御装置の値を使う場合は空欄にしてください）)。
 
-**プラズマの規則。** 生成時には、カーフが部品に達する点火移動と、カーフが決して届かないエッジは、すべて拒否されます。ポストゲートでは、切削順序と切削の交差は拒否となり、カーフの交差とチップアップは警告となり、該当する行に名前が示されます。
+**プラズマの規則。** 生成時には、カーフが部品に達する点火移動と、カーフが決して届かないエッジは、すべて拒否されます。ポストゲートでは、切削順序と切削の交差は拒否となり、カーフの交差と部品の傾き上がりは警告となり、該当する行に名前が示されます。
 
 - "contour C...: move ... would carry the kerf into the part near X... Y...
   - refused"（輪郭の移動によって、カーフが指定位置付近で部品に入り込むため拒否されます）;

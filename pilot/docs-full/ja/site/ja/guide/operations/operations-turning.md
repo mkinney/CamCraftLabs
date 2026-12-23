@@ -5,7 +5,7 @@ weight = 4
 aliases = ["guide/operations-turning/"]
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-turning.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-turning.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/operations/operations-turning.md>.
 
@@ -43,7 +43,7 @@ aliases = ["guide/operations-turning/"]
 **ホルダ。** 旋盤で保持する工具のボディは、すべての移動で、その瞬間の状態の素材に対してチェックされます。材料に触れてよいのは、切削する部分の範囲だけです。
 
 **ワーク主軸で行わないもの。** 旋盤ポストは、旋削の種類と、主軸の軸上のドリルではワークを回転させます。旋盤ポストに送られたフライス加工の種類の加工ステップは拒否されます（"a <kind> operation would be posted on the work spindle
-- ..."）。ただし、その工具経路に C 角度が指定されている場合は除きます。これは回転工具による加工で、工具が回転し、ワークは C 軸で保持されます（旋削ではありません）。
+- ..."）。ただし、その工具経路に C 角度が指定されている場合は除きます。これは回転工具による加工で、工具が回転し、ワークは C 軸で保持されます。
 
 ## 正面削り
 

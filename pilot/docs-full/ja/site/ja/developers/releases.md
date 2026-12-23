@@ -4,7 +4,7 @@ description = "バージョン、issue、プルリクエスト、リリースカ
 weight = 4
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/developers/releases.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/developers/releases.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/developers/releases.md>.
 
@@ -40,8 +40,8 @@ weight = 4
 
 カットは、分割、ゲート、タグ付け、マージバックの順に進みます。その実行中も、`main` へのマージは続きます。
 
-1. **カットリスト。**メンテナーは、どの未解決の issue とプルリクエストをカットに含めるかを決めます。リストに載っていて、カットが待つ対象となるプルリクエストは、破壊的変更を含むものも含め、先に `main` にマージします。
-2. **分割点。**ブランチ `release/vX.Y.0` は、`main` のある一つのコミットから始まります。このブランチには、リリース用コミットと、カット対象の修正のコピーが入ります。リリース用コミットは次のとおりです。`cargo xtask decisions --version X.Y.0` が決定ファイルを `RECOMMENDED.md` にまとめます。リリースノート、`CHANGELOG.md` の行、コントリビューターのマニフェスト、スナップショットのゴールデンを書き出します。次に、`cargo xtask release --version X.Y.0 --no-tag --skip-gate` がバージョン番号の引き上げをコミットします。カットに必要な修正は、先に `main` にマージしてから、`git cherry-pick -x` でコピーします。
+1. **カットリスト。** メンテナーは、どの未解決の issue とプルリクエストをカットに含めるかを決めます。リストに載っていて、カットが待つ対象となるプルリクエストは、破壊的変更を含むものも含め、先に `main` にマージします。
+2. **分割点。** ブランチ `release/vX.Y.0` は、`main` のある一つのコミットから始まります。このブランチには、リリース用コミットと、カット対象の修正のコピーが入ります。リリース用コミットは次のとおりです。`cargo xtask decisions --version X.Y.0` が決定ファイルを `RECOMMENDED.md` にまとめます。リリースノート、`CHANGELOG.md` の行、コントリビューターのマニフェスト、スナップショットのゴールデンを書き出します。次に、`cargo xtask release --version X.Y.0 --no-tag --skip-gate` がバージョン番号の引き上げをコミットします。カットに必要な修正は、先に `main` にマージしてから、`git cherry-pick -x` でコピーします。
 3. **リリースゲート。**`cut.yml` ワークフローの `gate` ステージが、セルフホストランナー上で、リリースブランチに対してリリースゲートティアを実行します。
 4. **リリース PR** `chore(release): X.Y.0` は、リリースブランチから `main` への PR です。タグ付けの前にレビューし、タグができるまで保留します。
 5. **タグ。**`cut.yml` の `tag` ステージが、ゲートを通ったリリースブランチの先端に `vX.Y.0` タグを、分割点に `split/vX.Y.0` タグを付け、`release.yml` を開始します。このワークフローは、リリースパッケージをビルドし、GitHub リリースをアセットとともに公開し、同じタグ付きツリーからこのサイトをビルドして公開します。

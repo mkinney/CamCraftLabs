@@ -5,7 +5,7 @@ weight = 4
 aliases = ["guide/troubleshooting/"]
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/troubleshooting.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/troubleshooting.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/troubleshooting.md>.
 
@@ -365,7 +365,7 @@ one. Never write a message here that was not copied from the code. -->
 
 ### 加工用メッシュが拒否される、または再試行される
 
-加工用メッシュは、切り込み過ぎチェックが参照する表面です。モデルからの偏差の測定値が要求公差を超える場合、CamCraft はすべての合格判定を維持したまま、弦長を半分にして一度だけ再試行し、より細かい弦長をメッシュレポートに記録します。スプライン面と回転面の偏差は直交投影で測定され、その上限値はサンプル点だけでなく、サンプル点の間の表面も対象とします。上限値がなお公差を超えるメッシュは拒否され、メッセージにその名前が示されます。面がより単純なモデルをもう一度エクスポートするか、部品で許容される場合に限り、より緩い公差を受け入れてください。
+加工用メッシュは、切り込み過ぎチェックが参照する表面です。モデルからの偏差の測定値が要求公差を超える場合、CamCraft はすべての合格判定を維持したまま、弦を半分にして一度だけ再試行し、より細かい弦をメッシュレポートに記録します。スプライン面と回転面の偏差は直交投影で測定され、その上限値はサンプル点だけでなく、サンプル点の間の表面も対象とします。上限値がなお公差を超えるメッシュは拒否され、メッセージにその名前が示されます。面がより単純なモデルをもう一度エクスポートするか、部品で許容される場合に限り、より緩い公差を受け入れてください。
 
 ### `Reduced fidelity: surfaces are approximated to within <tolerance>`
 

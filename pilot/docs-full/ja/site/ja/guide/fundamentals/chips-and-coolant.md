@@ -4,7 +4,7 @@ description = "深い切削で切粉を排出する方法と、CamCraft が書�
 weight = 5
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/fundamentals/chips-and-coolant.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/fundamentals/chips-and-coolant.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/fundamentals/chips-and-coolant.md>.
 
@@ -14,7 +14,7 @@ weight = 5
 
 **切粉は切削部から排出しなければなりません。** 深いポケットやスロットに残った切粉は、再び切削されます。その結果、刃先が発熱し、表面に傷が付き、工具が詰まることもあります。このリスクは、深さが増すほど、スロットが狭い場合（切粉の逃げ場がない）、また粘り気のある材料ほど大きくなります。
 
-**深いポケットとスロット。** 溝長全体を一度に使わず、深さを抑えて段階的に切削します。スロットでは切粉の逃げ道が工具の溝しかないため、切削を軽くするか、切込み深さを小さくするか、刃数の少ない工具を使います。
+**深いポケットとスロット。** 刃長全体を一度に使わず、深さを抑えて段階的に切削します。スロットでは切粉の逃げ道が工具の溝しかないため、切削を軽くするか、切込み深さを小さくするか、刃数の少ない工具を使います。
 
 **ペックドリル加工。** 深穴では、切粉を排出してクーラントが先端に届くように、ドリルはペックの間に途中まで、または完全に退避します。直径の数倍を超える深さの穴では、通常これが必要です。
 

@@ -4,7 +4,7 @@ description = "Tormach 770MXとmicroARC 4を使い、割り出した面を一度
 weight = 6
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-4axis-part.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-4axis-part.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-4axis-part.md>.
 
@@ -306,7 +306,7 @@ microARC 4向けの連続4軸出力に対応しています。PathPilotシミュ
 ヘッドレスUIキャプチャは利用できます。このガイドの次の画像は、まだキャプチャと確認が必要です。
 
 - 棒材、素材のボックス、A中心線上のワーク原点オフセット。
-- Flat A90で**Tilted plane (3+2)**にチェックを入れた状態のHeightsタブ。
+- Flat A90で**Tilted plane (3+2)** にチェックを入れた状態のHeightsタブ。
 - **Paths**をオンにした状態の五つの工具経路。
 
 ---

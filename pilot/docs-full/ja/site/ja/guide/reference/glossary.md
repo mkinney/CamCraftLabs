@@ -5,7 +5,7 @@ weight = 2
 aliases = ["guide/glossary/"]
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/glossary.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/glossary.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/reference/glossary.md>.
 
@@ -71,7 +71,7 @@ aliases = ["guide/glossary/"]
 
 **ピックフィード**。隣り合うパス間の横方向の距離で、Passes タブの設定です。Auto は、その種類で利用できる場合にカスプの法則を適用します。[加工ステップ](@/guide/operations/_index.md#the-settings-tabs)を参照してください。
 
-**オーバハング**。工具先端からホルダ先端面までの長さです。溝部とシャンクを合わせた長さで、工具のホルダ輪郭に表示されます。[工具と工具管理](@/guide/set-up/tools.md#holders-and-profiles)を参照してください。
+**オーバハング**。工具先端からホルダ先端面までの長さです。刃部とシャンクを合わせた長さで、工具のホルダ輪郭に表示されます。[工具と工具管理](@/guide/set-up/tools.md#holders-and-profiles)を参照してください。
 
 **素材**。部品を削り出す元のブロックです。直方体、円柱、またはモデルのコピーで、Setup グループの **Stock** で設定します。Verify とシミュレーションは、この素材を切削します。[段取り](@/guide/set-up/setups.md)を参照してください。
 

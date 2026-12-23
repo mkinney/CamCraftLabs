@@ -4,7 +4,7 @@ description = "Rotary Contour、Rotary Parallel、Rotary Offset、Rotary Flow、
 weight = 3
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/continuous-4-axis.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/continuous-4-axis.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/continuous-4-axis.md>.
 
@@ -28,7 +28,7 @@ Passes タブの **Rotation axis** で、加工ステップの軸方向を指定
 
 ## 回転軸の連続移動に対応するポスト
 
-TCP 出力に対応するポスト `fanuc.cps` と `doosan-dnm.cps` は、切削中に変化する回転軸を出力します。`tormach.cps` は、加工ステップ内で変化する X まわりの A を TCP なしで出力します。このポストは各点を自身でテーブルの座標系に変換し、A を 360 を超えてもそのまま数え続け（PathPilot は A を巻き戻しません）、A を回す移動をインバースタイム（`G93`）で出力して、送り速度と機械に指定された A の速度の範囲内に抑えます。`haas.cps` も、上記の送りの規則に従って、X まわりの A の連続移動を TCP なしでポスト出力します。このモードに対応していないポストは拒否します。[機械、キネマティクスと TCP](@/guide/multi-axis/machines-and-tcp.md) を参照してください。
+TCP 出力に対応するポスト `fanuc.cps` と `doosan-dnm.cps` は、切削中に変化する回転軸を出力します。`tormach.cps` は、加工ステップ内で変化する X まわりの A を TCP なしで出力します。このポストは各点を自身でテーブルの座標系に変換し、A を 360 を超えてもそのまま数え続け（PathPilot は A をロールオーバーしません）、A を回す移動をインバースタイム（`G93`）で出力して、送り速度と機械に指定された A の速度の範囲内に抑えます。`haas.cps` も、上記の送りの規則に従って、X まわりの A の連続移動を TCP なしでポスト出力します。このモードに対応していないポストは拒否します。[機械、キネマティクスと TCP](@/guide/multi-axis/machines-and-tcp.md) を参照してください。
 
 ## Checks
 
@@ -46,7 +46,7 @@ Rotary Offset では、切削のある各レベルで回転テーブルが二回
 
 ウォークスルー（[割り出し](@/guide/getting-started/first-4axis-part.md) と [連続](@/guide/getting-started/first-continuous-4axis-part.md)）では、チャックを -X 側の端に置いています。X0 は棒材の自由端面にあり、棒材は -X 方向に延びます。microARC 4 はテーブルの右側に置くこともできます。その場合、チャックは +X 側の端にあり、棒材は X0 から +X 方向に延びます。変わる点は次のとおりです。
 
-1. **機械ファイル。**回転軸の `axis` ベクトルの符号が、A の回転の向きを表します（`assets/machines/AGENTS.md`）。右側では装置の左右の向きが逆になるため、正の A は部品を機械の +X まわりに逆向きに回します。**Tormach 770MX + microARC 4 (right side)**（`tormach-770mx-microarc4-right.mch`）を取り付けてください。これは左側用ファイル `tormach-770mx-microarc4.mch` の `arc4` パーツに `"axis": [-1.0, 0.0, 0.0]` を指定したものです。Tormach のポストは、このファイルでは A ワードの符号を反転します。90 度の傾斜は `G0 A-90` とポスト出力されます（`crates/app/tests/tormach_fourth_axis.rs` の `a_reversed_a_vector_posts_the_angle_negated` で固定されています）。テーブルのどちら側かだけで判断せず、下記の MDI チェックで判断してください。
+1. **機械ファイル。** 回転軸の `axis` ベクトルの符号が、A の回転の向きを表します（`assets/machines/AGENTS.md`）。右側では装置の左右の向きが逆になるため、正の A は部品を機械の +X まわりに逆向きに回します。**Tormach 770MX + microARC 4 (right side)**（`tormach-770mx-microarc4-right.mch`）を取り付けてください。これは左側用ファイル `tormach-770mx-microarc4.mch` の `arc4` パーツに `"axis": [-1.0, 0.0, 0.0]` を指定したものです。Tormach のポストは、このファイルでは A ワードの符号を反転します。90 度の傾斜は `G0 A-90` とポスト出力されます（`crates/app/tests/tormach_fourth_axis.rs` の `a_reversed_a_vector_posts_the_angle_negated` で固定されています）。テーブルのどちら側かだけで判断せず、下記の MDI チェックで判断してください。
 2. **部品の向き。** 棒材の自由端の端面をG54 X0に置き、チャック側の端を+X側にします。Y0とZ0は、これまでどおりA軸の中心線上のままです。機械に載せたときと同じように、棒材がX0から+X方向に伸びるようにモデルと素材を配置します。素材がモデルのチャック側の端面（ここでは+X側の端）を越えて工具直径一つ分より長く続く場合、Rotary Parallelはその端面を加工せずに残します。加工ステップの注記に、どちらの端かが示されます。素材は実際の棒材と同じ長さにします。
 3. **機械でA軸の回転方向を確認します。** MDIで、工具を十分に逃がした状態で、A0から`G0 A90`を実行します。機械の正面（-Y）を向いていた面が上に来る場合は、`tormach-770mx-microarc4.mch`を使います。背面（+Y）が上に来る場合は、右側用のファイルを使います。変更した後は、もう一度ポスト出力します。この確認に合格するまで、プログラムを実行しないでください。
 
@@ -62,7 +62,7 @@ Rotary Offset では、切削のある各レベルで回転テーブルが二回
 4. ボール工具で**Rotary Parallel**を追加します。Cusp heightは0.05、リードとサイドの傾斜はゼロにします。
 5. 両方を実行し、拒否があれば内容を読みます。Doosanのポストでポスト出力します。
 
-部品を仕上げるのと同じパスで荒削りするには、Rotary Offsetの代わりに、Rotary ParallelのPassesタブで**Stepdown (radial)**を設定し、仕上げ用の**Stock to leave**も指定します。すると、素材の外径の半径から仕上げ代まで、パスを段に分けて切削し、空を切るだけの動きは省きます。切込み深さを設定しない二つ目のRotary Parallelで仕上げます。[Rotary Parallelの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel)を参照してください。
+部品を仕上げるのと同じパスで荒削りするには、Rotary Offsetの代わりに、Rotary ParallelのPassesタブで**Stepdown (radial)** を設定し、仕上げ用の**Stock to leave**も指定します。すると、素材の外径の半径から仕上げ代まで、パスを段に分けて切削し、空を切るだけの動きは省きます。切込み深さを設定しない二つ目のRotary Parallelで仕上げます。[Rotary Parallelの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel)を参照してください。
 
 <a id="rotary-flow"></a>
 
@@ -70,7 +70,7 @@ Rotary Offset では、切削のある各レベルで回転テーブルが二回
 
 デスクトップ版の**Multi-axis**グループで**Rotary Flow**を選ぶか、MCP経由で`rotary_flow`の加工ステップを作成します。ボールエンドミル工具を使い、モデル上のガイドチェーンを選択します。二本のチェーンで一つの帯状領域の境目を定め、三本以上では連続する複数の帯状領域を加工します。らせん状の一本のチェーンで、全周の回転を定義できます。この加工ステップは、ボールの掃引形状を部品に対してチェックします。軸の操作項目、設定、拒否条件は[Rotary Flowのリファレンス](@/guide/multi-axis/operations-multiaxis.md#rotary-flow)にあります。
 
-丸くない部品（楕円形、ローブ形状の部品、ブレードなど）を棒素材から荒削りするには、Passesタブで**Stepdown (radial)**を設定します。すると、この加工ステップは同じパターンを段に分けて切削します。素材の外径の半径から仕上げ代まで、各段は上の段より切込み深さ一つ分内側に保たれ、空を切るだけの動きは省かれます。素材全体を覆わない帯状領域では、その脇に壁が残り、深い段ではシャンクがその壁に当たることがあります。その場合は検証でポスト出力がブロックされます。その後、切込み深さを設定しない二つ目のRotary Flowで仕上げます。[Rotary Flowの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow)を参照してください。
+丸くない部品（楕円形、ローブ形状の部品、ブレードなど）を棒素材から荒削りするには、Passesタブで**Stepdown (radial)** を設定します。すると、この加工ステップは同じパターンを段に分けて切削します。素材の外径の半径から仕上げ代まで、各段は上の段より切込み深さ一つ分内側に保たれ、空を切るだけの動きは省かれます。素材全体を覆わない帯状領域では、その脇に壁が残り、深い段ではシャンクがその壁に当たることがあります。その場合は検証でポスト出力がブロックされます。その後、切込み深さを設定しない二つ目のRotary Flowで仕上げます。[Rotary Flowの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow)を参照してください。
 
 <a id="rotary-guided"></a>
 
@@ -86,7 +86,7 @@ Rotary Offset では、切削のある各レベルで回転テーブルが二回
 4. **Cusp height**（または指定値の**Stepover**）を設定し、長さの一部だけを加工する場合は**Axial window**も設定します。
 5. 生成します。ねじれの向きが変わる場所は注記に示され、A軸はそこで反転します。Tormach PathPilotのポストでポスト出力します。この種類の基準プログラム（golden）とカタログのケースは、このポストを前提に固定されています。
 
-仕上げの前に同じパスで棒材を荒削りするには、一つ目のRotary GuidedのPassesタブで**Stepdown (radial)**を設定し、仕上げ用の**Stock to leave**も指定します。素材の外径の半径から下へ、パスを段に分けて切削し、各段は上の段より切込み深さ一つ分内側に保たれ、空を切る動きは省かれます。これには、段取りの素材と、中心まで切削できるボールエンドミルが必要です。その後、切込み深さを設定しない二つ目のRotary Guidedで仕上げます。[Rotary Guidedの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided)を参照してください。
+仕上げの前に同じパスで棒材を荒削りするには、一つ目のRotary GuidedのPassesタブで**Stepdown (radial)** を設定し、仕上げ用の**Stock to leave**も指定します。素材の外径の半径から下へ、パスを段に分けて切削し、各段は上の段より切込み深さ一つ分内側に保たれ、空を切る動きは省かれます。これには、段取りの素材と、中心まで切削できるボールエンドミルが必要です。その後、切込み深さを設定しない二つ目のRotary Guidedで仕上げます。[Rotary Guidedの切込み深さ](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided)を参照してください。
 
 端部のループなど軸方向に折り返すガイド、同じ位置で食い違う二本のガイド、フラットな工具、指定されたリードまたはサイドの傾斜は、該当する項目の名前を示して拒否されます。設定と全一覧は[Rotary Guidedのリファレンス](@/guide/multi-axis/operations-multiaxis.md#rotary-guided)にあります。
 

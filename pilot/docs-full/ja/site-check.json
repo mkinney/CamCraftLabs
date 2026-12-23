@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 11463,
-    "ok": 10208,
-    "other_sense": 1248,
+    "ok": 10174,
+    "other_sense": 1282,
     "violations": [
      {
       "page": "guide/fundamentals/feeds-and-speeds.md",

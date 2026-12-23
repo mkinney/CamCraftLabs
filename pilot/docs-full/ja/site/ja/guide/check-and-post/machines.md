@@ -5,7 +5,7 @@ weight = 3
 aliases = ["guide/machines/"]
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/check-and-post/machines.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/check-and-post/machines.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/check-and-post/machines.md>.
 
@@ -118,13 +118,13 @@ Tormach 8L、15L Slant-PRO、15LX Slant-PRO のファイルは（各オペレー
 
 ワーク主軸での旋削と、工具主軸（C 軸）のライブツールによるフライス加工の両方の系統が許可されます。使用できるポストは、Heidenhain Klartext を除くすべてのフライス加工用と旋盤用のポストです。ライブツールの移動では機械の C 軸の速度が判定され、ワークのチャック回転数上限はワーク主軸で実行されるセクションに適用されます。同梱の各ポストスクリプトは、`capabilities` で方言を宣言します（1 = フライス加工、2 = 旋削）。
 
-機械は、`.mch` ファイルで C 回転軸が -Z 方向であると指定できます。その場合、CamCraft は正の C を +Z まわりの時計回りとして読み取ります。機械チェックでは非対称な C 軸のストローク範囲を反転し、Fanuc Lathe ポストは C の符号を反転して出力します。段取りシートの MACHINE AXES には次のように記載されます: "C rotary turns clockwise about +Z (-Z axis) - posted C is negated for this machine"（C 回転軸は +Z まわりに時計回り（-Z 軸）。この機械ではポスト出力される C の符号を反転）。Z に沿っていない C 軸、または軸が有限ベクトルでない C 軸は、名前を示して拒否されます。曲線（円弧）移動は C 軸の旋回に乗せられるようになりました。CamCraft はこれを許容差内の短い弦長に分割します。
+機械は、`.mch` ファイルで C 回転軸が -Z 方向であると指定できます。その場合、CamCraft は正の C を +Z まわりの時計回りとして読み取ります。機械チェックでは非対称な C 軸のストローク範囲を反転し、Fanuc Lathe ポストは C の符号を反転して出力します。段取りシートの MACHINE AXES には次のように記載されます: "C rotary turns clockwise about +Z (-Z axis) - posted C is negated for this machine"（C 回転軸は +Z まわりに時計回り（-Z 軸）。この機械ではポスト出力される C の符号を反転）。Z に沿っていない C 軸、または軸が有限ベクトルでない C 軸は、名前を示して拒否されます。曲線（円弧）移動は C 軸の旋回に乗せられるようになりました。CamCraft はこれを許容差内の短い弦に分割します。
 
 よくある拒否メッセージ: `<post> is not a turning post - on <machine>, a mill-turning machine, these sections turn the work`（旋削セクションをフライス加工用ポストで出力する場合）、旋盤と同じ軸外の Drill（ドリル）の拒否、および `turns the work on the C axis at up to <rpm> rpm ... over setup '<name>''s workholding maximum`。
 
 ## プラズマ
 
-工具を使わない切り取りです。主軸がないため回転数と主軸動力は判定されず、主軸または回転軸を指定したプラズマの機械ファイルは拒否されます。Z はトーチの昇降装置で、制御装置が管理します（ピアシング高さと切断高さ）。そのため Z 深さと Z ストロークのチェックは省略され、その旨が名前を挙げた注記で示されます。XY ストローク、XY 送り、チェンジャーの本数はチェックされます。存在する加工ステップはプロファイル切断の Plasma Profile のみで、プラズマテーブルでのみ許可されます（ミルターン機では許可されません）。主軸のワード、傾けた移動や旋回を伴う移動は拒否され、プラズマの規則（切削順序、交差、カーフ、チップアップ）はポストのゲートで実行されます。3D 素材シミュレーションはトーチでは実行されません。
+工具を使わない切り取りです。主軸がないため回転数と主軸動力は判定されず、主軸または回転軸を指定したプラズマの機械ファイルは拒否されます。Z はトーチの昇降装置で、制御装置が管理します（ピアシング高さと切断高さ）。そのため Z 深さと Z ストロークのチェックは省略され、その旨が名前を挙げた注記で示されます。XY ストローク、XY 送り、チェンジャーの本数はチェックされます。存在する加工ステップはプロファイル切断の Plasma Profile のみで、プラズマテーブルでのみ許可されます（ミルターン機では許可されません）。主軸のワード、傾けた移動や旋回を伴う移動は拒否され、プラズマの規則（切削順序、交差、カーフ、部品の傾き上がり）はポストのゲートで実行されます。3D 素材シミュレーションはトーチでは実行されません。
 
 ポスト: Tormach PathPilot Plasma。これが既定であり、プラズマに対応する唯一のポストです。機械ファイル: `tormach-1300pl`。
 

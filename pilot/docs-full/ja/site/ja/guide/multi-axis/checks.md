@@ -4,7 +4,7 @@ description = "到達範囲とストローク、傾斜の許容差、工具と�
 weight = 5
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/checks.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/checks.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/multi-axis/checks.md>.
 
@@ -52,7 +52,7 @@ AC機でのストロークによる拒否では、プログラムの元の移動
 
 - 機械ファイルに回転軸の `nose_to_axis`（安全Zでの主軸端から中心線までの距離）が必要です。値が指定されていないか無効な場合は拒否します。回転しても当たらないことをゲートが示せないためです。
 - スイープは、段取りのピボットから測定します。ピボットは回転軸線上の一点です（ワークを回す回転軸が二つの場合は、両方の軸線が交わる点）。段取りでは、そのピボットから見たワーク座標系の原点の位置を指定します。これはワーク座標系の原点からピボットを引いた値で、ドキュメントの軸方向に沿った mm 単位です。`[0, 0, 0]` は、原点がピボット上にあることを示します。
-  - **段取りページの場合。**段取りの **Machine** 行をクリックします。回転テーブル中心線の行の下にある **WCS origin from the rotary pivot** には、段取りでこの値を指定するまで `not stated` と表示されます。**This setup states its WCS origin from the rotary pivot** にチェックを入れると、値は X 0、Y 0、Z 0（原点がピボット上にある状態）から始まり、ページにもそのことが表示されます。各欄には、ドキュメントの単位で別の X、Y、Z を入力します。変更はそれぞれが元に戻す操作の一ステップになり、チェックを外すと値は消去されます。欄は、有限の数値でない文字列と 100000 mm を超える値を受け付けず、その理由を表示します。このとき値は変わりません。
+  - **段取りページの場合。** 段取りの **Machine** 行をクリックします。回転テーブル中心線の行の下にある **WCS origin from the rotary pivot** には、段取りでこの値を指定するまで `not stated` と表示されます。**This setup states its WCS origin from the rotary pivot** にチェックを入れると、値は X 0、Y 0、Z 0（原点がピボット上にある状態）から始まり、ページにもそのことが表示されます。各欄には、ドキュメントの単位で別の X、Y、Z を入力します。変更はそれぞれが元に戻す操作の一ステップになり、チェックを外すと値は消去されます。欄は、有限の数値でない文字列と 100000 mm を超える値を受け付けず、その理由を表示します。このとき値は変わりません。
   - **MCP で設定する場合。**`set_setup_wcs_from_pivot` は `[x, y, z]` を受け取り、`null` を指定すると値が消去されます。有限でない座標や 100000 mm を超える座標、および何も変更しない呼び出しは拒否されます。`get_rotary_stack` は、この値を `stated_wcs_from_pivot` として読み返します。
 
   旋回するワークを取付面および固定治具に対して調べるチェック（下記）でも、同じピボットを使います。何も指定していない段取りは、ポストが拒否します（`rotary pivot not stated`）。ワーク原点が素材の上面やプレート上にある場合、ワーク座標系の原点を基準にした読み値は、大きすぎることも小さすぎることもあるためです。

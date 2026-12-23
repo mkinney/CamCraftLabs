@@ -4,7 +4,7 @@ description = "Tormach 770MXとmicroARC 4で、送り移動中にA軸が回転�
 weight = 7
 +++
 
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-continuous-4axis-part.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-continuous-4axis-part.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/getting-started/first-continuous-4axis-part.md>.
 
@@ -90,7 +90,7 @@ Aの速度360度毎分は、テスト移動でPathPilotシミュレーターが�
 
 **Add tool** を選びます。このプロジェクトの回転数と送りは、この例で使う数値です。お使いの機械、工具、材料に対する推奨値ではありません。
 
-工具が自由端の端面を A の中心線まで下りるため、溝の長さは棒の半径 0.375 in より長くなっています。[確認する](#check-it)を参照してください。
+工具が自由端の端面を A の中心線まで下りるため、工具の刃長は棒の半径 0.375 in より長くなっています。[確認する](#check-it)を参照してください。
 
 ## 加工ステップ
 

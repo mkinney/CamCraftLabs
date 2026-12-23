@@ -1,4 +1,4 @@
-> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>へ移動してください。
+> **作業中です。** これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>へ移動してください。
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
 
@@ -35,7 +35,7 @@
 | `selection_stroke` | 選択の輪郭 |
 | `viewport` | 3Dビューの下地 |
 | `ribbon_ink` | 単純なリボングリフのインク |
-| `handle_shade` | 移動または回転のハンドルの下の影、その読み出し、原点トライアド |
+| `handle_shade` | 移動または回転のハンドル、その読み出し、原点トライアドの下の影 |
 | `handle_text` | 3Dビュー内の、移動または回転のハンドルの読み出しテキスト |
 | `pick_rim` | 3Dビュー内でピックした点の縁 |
 | `cube_edge` | ビューキューブの面とナビボタンの輪郭 |
