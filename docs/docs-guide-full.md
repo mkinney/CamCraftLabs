@@ -1,0 +1,78 @@
+<!-- provenance: how the full translated CamCraft guide (pilot/docs-full) is built into the Labs site (CamCraftLabs#1114); our own text. -->
+# The full translated CamCraft guide on the Labs site (CamCraftLabs#1114)
+
+The `labs/docs-<lang>` PRs of CamCraftLabs#768 translate all of CamCraft's documentation into
+`pilot/docs-full/<lang>/site/` (CamCraft's website, `site/content`) and `pilot/docs-full/<lang>/user-guide/`
+(`docs/user-guide`). The site build shows them under `/docs/guide/`, next to the pilot previews of
+[docs-previews.md](docs-previews.md). Decision: [1114-docs-full.md](decisions/1114-docs-full.md).
+
+| Address | What |
+|---|---|
+| `/docs/guide/` | start page: each language in its own name, and how many pages it has |
+| `/docs/guide/<lang>/` | the contents of one language, in the order of the original |
+| `/docs/guide/<lang>/site/<address>/` | a page of the website, at its Zola address (`guide/set-up/tools.md` -> `site/guide/set-up/tools/`, `guide/set-up/_index.md` -> `site/guide/set-up/`) |
+| `/docs/guide/<lang>/user-guide/<page>/` | a page of `docs/user-guide` |
+
+`/docs/` gets a part that links the guide. Without `pilot/docs-full` the build writes nothing.
+
+## Build and test
+
+`scripts/site/build.sh` runs `docs_full.py OUT --commit SHA` after `docs_site.py`, and `docs_full_check.py OUT` after
+`docs_check.py`. Alone:
+
+```sh
+python3 -I scripts/site/docs_full.py target/site --commit "$(git rev-parse HEAD)"
+python3 -I -m unittest discover -s scripts/site -p 'test_docs_full.py'
+```
+
+| File | Does |
+|---|---|
+| `scripts/site/docs_full_lib.py` | reads the pages: front matter, banner, notice, footer, order, where a link goes |
+| `scripts/site/docs_full.py` | writes the pages and `docs/guide/guide.css` |
+| `scripts/site/docs_full_check.py` | checks what a guide page needs beyond `docs_check.py` |
+| `scripts/site/docs_full_sample.py` | a small sample in the layout of `pilot/docs-full` for the tests, made with tools/docs-i18n's own banner, notice and footer |
+
+The tests also build the committed pilot pages (CamCraft's user guide in 7 languages) in the `pilot/docs-full`
+layout, and run `docs_check.py` (every link inside the site) and `docs_full_check.py` over all built pages.
+
+## What each page has
+
+- First the work-in-progress banner of the page (its language and English). The build stops when it is missing, or
+  names another page than the English original.
+- "This is CamCraft Labs' translation of CamCraft's documentation, not a page of the CamCraft project", with a link to
+  the project.
+- The notice "machine translation, not checked by a native speaker" in the page's language. tools/docs-i18n puts it
+  at the start of a page while a segment is unreviewed; the build takes it out of the text into the head of the page.
+  A page with no notice is reviewed and shows none. Only the language's own notice text counts, so a page whose text
+  starts with another quote keeps that quote.
+- The English original (the file in CamCraft's repository, also the canonical link) and the CamCraft commit that the
+  page was translated from (`commit` of its footer links).
+- Previous and next in the order of the contents, and a link to the contents.
+- Last, the page's "Suggest a change" line. The build stops when its links do not open the Labs form for this page
+  and language at one 40-digit commit.
+- `lang` on `<html>`. Japanese and Chinese name their own system fonts before `system-ui`, because the same code
+  points have other glyphs in each. No script; the contents wrap on a phone.
+
+**The place for CamCraftLabs#1108.** `docs_full.EXTRAS` is a list of functions `(page, same page in all languages)
+-> HTML`. Their HTML goes into the head of each page, beside the notice and the English original. The language switch
+and "Report a wrong translation" go there; this build adds nothing to it.
+
+## Order
+
+The website follows Zola: a section's `_index.md` first, then its pages and subsections by `weight`, then by name.
+The user guide has no menu, so its pages are in the order of the folder (by name). The website comes first.
+
+## Links and pictures
+
+- `@/path.md#part` and a relative address of a website page go to the translated page of the same language when it
+  exists and has the `#part`; else to the English file on GitHub.
+- A link of a user-guide page to another `docs/user-guide` or `site/content` page does the same; to any other file of
+  the repository, it goes to the file on GitHub.
+- Pictures are not copied: each becomes a note with a link to the file in CamCraft's repository
+  (`site/static/...`), as on the pilot pages. CamCraft's ribbon icons (`{{ <icon name="..." /> }}`) are left out.
+
+## A language that is partly there
+
+The full set of pages is every page that any language has. A language with fewer shows "Partly translated: N of M
+pages" on its contents and on the start page, and lists the missing pages with a link to the English page. When no
+language has a page yet, nobody can see that it is missing: Labs has no list of CamCraft's English pages.
