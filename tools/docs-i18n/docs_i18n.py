@@ -19,6 +19,7 @@ import jobs  # noqa: E402
 import links  # noqa: E402
 import mdbook  # noqa: E402
 import segment  # noqa: E402
+import terms as term_uses  # noqa: E402
 from glossary import REPO, Glossary  # noqa: E402
 from memory import Memory  # noqa: E402
 from pages import Source  # noqa: E402
@@ -38,8 +39,16 @@ def cmd_status(a, src, pages) -> int:
     print('%s at %s: %d pages, %d words, %d segments' % (
         a.path, src.commit[:10], len(pages), words, sum(len(segment.segments(t)) for t in pages.values())))
     for lang in a.lang:
-        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), _extra(a, src))
+        memory, ui = Memory(a.memory, lang), src.ui(lang)
+        todo = jobs.pending(pages, memory, ui, _extra(a, src))
         print('%s: %d segments to translate, %d words' % (lang, len(todo), sum(len(s['text'].split()) for s in todo)))
+        glossary = Glossary(a.glossary, lang, src.project.skip_origins) if a.term else None
+        for term in a.term:
+            found = term_uses.segments(term, pages, memory, ui, glossary, _extra(a, src))
+            print('%s: "%s" (%s) is in %d segments' % (
+                lang, term, '; '.join(glossary.entries[term].words) or 'no enforced word', len(found)))
+            for h, on, state, text in found:
+                print('%s %s  %s  %s\n    %s' % (lang, h, ', '.join(on), state, feedback.printable(text)))
     return 0
 
 
@@ -134,9 +143,8 @@ def cmd_feedback(a, src, pages) -> int:
     glossary = Glossary(a.glossary, lang, src.project.skip_origins)
     memory, ui, url = Memory(a.memory, lang), src.ui(lang), src.project.official(src.path, path)
     found = feedback.places(path, pages, memory, ui, _extra(a, src), url)
-    if a.segment:
-        hits = [p for p in found if p.record['hash'] == a.segment]
-    else:
+    hits = [p for p in found if p.record['hash'] == (a.segment or f.get('segment'))]
+    if not hits and not a.segment:  # no id in the issue, or the English text of the segment changed after the issue
         hits = feedback.find(f['paragraph'], found)
     if len(hits) != 1:
         near = feedback.nearest(f['paragraph'], found)
@@ -166,10 +174,16 @@ def cmd_feedback(a, src, pages) -> int:
     else:
         text = feedback.whole(f['paragraph'], f['suggestion'], place)
     print('new      %s' % show(text))
+    if 2 * len(text) < len(place.text):
+        print('note     the new text is much shorter than the text of now: if it is for one sentence only, use --text')
     new, terms = feedback.stored(text, place, url), glossary.enforced(feedback.hide(place.seg.text, ui)[0])
     other = sorted(set(old['other_sense']) | set(a.other_sense))
     bad = feedback.errors(place, new, kinds, ui)
     bad += ['--other-sense: the segment does not have the term %s' % t for t in a.other_sense if t not in terms]
+    if terms and not a.accept:
+        for t in terms:
+            print('term     "%s": %s' % (t, '; '.join(glossary.entries[t].words)))
+        print('         A wrong word here: correct data/glossary first, then `status --term` lists its segments.')
     for e in bad:
         print('refused  %s' % show(e))
     for t in feedback.violations(place, new, other, ui, glossary):
@@ -219,7 +233,7 @@ def main(argv=None) -> int:
     for name, text in (('status', 'count what is left to translate'), ('plan', 'write the job files'),
                        ('apply', 'check the answers and store them'), ('build', 'write the translated pages'),
                        ('check', 'compare the built pages with the English pages'),
-                       ('feedback', 'take a "Suggest a change" issue into the memory')):
+                       ('feedback', 'take a "Suggest a change" or "wrong translation" issue into the memory')):
         p = sub.add_parser(name, help=text)
         p.add_argument('--repo', required=True, help='a CamCraft or SolidCraft checkout (read with git only)')
         p.add_argument('--ref', required=True, help='the commit or branch to translate')
@@ -232,7 +246,10 @@ def main(argv=None) -> int:
                        help='whose docs: the notice and the app label catalogue')
         p.add_argument('--target', choices=additions.TARGETS, default='labs',
                        help='labs: a preview with the banner, feedback to Labs; project: for the project\'s own repository')
-        if name in ('plan', 'apply', 'check', 'feedback'):
+        if name == 'status':
+            p.add_argument('--term', action='append', default=[],
+                           help='list each segment that uses this glossary term (English); repeat for more')
+        if name in ('status', 'plan', 'apply', 'check', 'feedback'):
             p.add_argument('--glossary', default=os.path.join(REPO, 'data', 'glossary'))
         if name in ('plan', 'apply'):
             p.add_argument('--jobs', required=True, help='the folder of the job files')

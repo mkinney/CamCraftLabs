@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 
 import build
 import checks
+import report
 import segment
 from glossary import Glossary
 from jobs import walk
@@ -40,7 +41,8 @@ class Place:
 
 
 def read_issue(path: str) -> tuple[str, dict[str, str]]:
-    """(issue number, field id -> text) of a file that `gh issue view N --json number,body` wrote."""
+    """(issue number, field id -> text) of a file that `gh issue view N --json number,body` wrote, from either form:
+    docs-feedback.yml, or docs-wrong-translation.yml (report.py), which has a field for the id of the segment."""
     def unique_fields(pairs):
         fields = {}
         for name, value in pairs:
@@ -66,15 +68,24 @@ def read_issue(path: str) -> tuple[str, dict[str, str]]:
     if data['number'] <= 0:
         raise ValueError('%s: expected a positive integer issue number' % path)
     body, at, starts = data['body'].replace('\r\n', '\n'), 0, []
-    for label in FIELDS.values():
+    flagged = body.lstrip().startswith('### %s\n' % report.FIELDS['page'])  # each form has its own first field
+    fields = report.FIELDS if flagged else FIELDS
+    for label in fields.values():
         m = re.compile(r'^### %s[ \t]*$' % re.escape(label), re.MULTILINE).search(body, at)
         if not m:
             raise ValueError('issue %d: no field "%s"; it is not from the docs feedback form' % (data['number'], label))
         starts.append(m)
         at = m.end()
     ends = [m.start() for m in starts[1:]] + [len(body)]
-    found = {name: body[m.end():end].strip() for name, m, end in zip(FIELDS, starts, ends)}
-    return str(data['number']), {name: '' if text == EMPTY else text for name, text in found.items()}
+    found = {name: body[m.end():end].strip() for name, m, end in zip(fields, starts, ends)}
+    given = {name: '' if text == EMPTY else text for name, text in found.items()}
+    if flagged:
+        if given['segment'] and not report.SEGMENT.fullmatch(given['segment']):
+            raise ValueError('issue %d: "%s" is not the id of a segment' % (data['number'], printable(given['segment'])))
+        if not given['segment'] and not given['paragraph']:
+            raise ValueError('issue %d names no segment and no sentence: ask which text is wrong' % data['number'])
+        given = {'what': 'translation', 'commit': '', **given}
+    return str(data['number']), given
 
 
 def page_of(field: str, project: str, root: str, pages: dict[str, str]) -> str:
@@ -159,7 +170,7 @@ def whole(paragraph: str, suggestion: str, place: Place) -> str:
     suggestion = suggestion.strip()
     if MARKER.match(suggestion) and not MARKER.match(place.text):
         suggestion = MARKER.sub('', suggestion, count=1)
-    if plain(paragraph) == plain(place.text):
+    if plain(paragraph) in ('', plain(place.text)):  # '': the issue names the segment by its id
         return suggestion
     if place.text.count(paragraph.strip()) != 1:
         raise ValueError('the issue has only a part of the paragraph; write the whole new paragraph to a file and give '

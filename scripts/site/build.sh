@@ -45,7 +45,7 @@ python3 -I "$here/moldability_examples.py" --out "$out/moldability/examples" \
   --cli "$root/target/release/mold" --commit "$commit"
 # The translation previews of the CamCraft and SolidCraft docs (CamCraftLabs#768): <out>/docs/, from the
 # committed pages of pilot/docs-i18n and pilot/scbook. It stops when a page has no work-in-progress banner or footer.
-python3 -I "$here/docs_site.py" "$out" --commit "$commit"
+python3 -I "$here/docs_site.py" "$out" --commit "$commit" --gh "$gh_json"
 # The shared top bar (CamCraftLabs#427) on every page, from scripts/site/topbar.*: after the last page
 # is written, before the content hashes (it adds labs-bar.css and labs-bar.js at the site root).
 python3 -I "$here/topbar.py" "$out"
