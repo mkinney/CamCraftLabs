@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 12398,
-    "ok": 11114,
+    "ok": 11126,
     "other_sense": 1264,
     "violations": [
      {
@@ -18,66 +18,6 @@
       "page": "guide/multi-axis/_index.md",
       "hash": "3356ff806ff80681",
       "term": "air"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "ball-nose"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "tool"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "end mill"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stock to leave"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "bull nose"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "axis"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "part"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "flute"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "setup"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stock"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "plunge"
      },
      {
       "page": "guide/operations/operations-plasma.md",

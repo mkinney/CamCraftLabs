@@ -89,7 +89,7 @@ Il n'y a ni onglet d'approche du contour / sortie du contour ni onglet d'avances
 
 **Profils 4 axes.** Sélectionnez un profil supérieur sur le plan supérieur et un profil inférieur sur le plan inférieur. Choisissez l'appariement par longueur d'arc ou **By sync points**, et réglez **Twist tolerance**. Les paires de synchronisation peuvent être saisies ou collectées avec **Pick sync points in the viewport** : cliquez sur un sommet du profil supérieur, puis sur un sommet du profil inférieur. **Apply** enregistre les paires. Un éventail peut maintenir une extrémité immobile pendant que l'autre parcourt une portion. Un ordre de paires croisé, des génératrices identiques et un tour complet ambigu à une extrémité sont refusés. Les tracés ouverts séparés ne sont pas raccordés en un profil ; sélectionnez une face ou une chaîne d'arêtes fermée.
 
-Là où les deux profils vrillent l'un par rapport à l'autre, un fil droit ne peut pas reposer dans la surface qui les relie : il s'en écarte au maximum de la tolérance de vrillage. **Stand off** indique où. **Only where the surface twists** (réglage par défaut) coupe chaque tronçon droit à la cote et n'écarte le fil qu'au niveau du vrillage. **The same all round** écarte chaque tronçon autant que le plus défavorable l'exige. Un vrillage qui demande plus que la tolérance est refusé à l'endroit où il se trouve.
+Là où les deux profils vrillent l'un par rapport à l'autre, un fil droit ne peut pas reposer dans la surface qui les relie : il s'en écarte au maximum de la tolérance de vrillage. **Stand off** indique où. **Only where the surface twists** (réglage par défaut) coupe chaque tronçon rectiligne à la cote et n'écarte le fil qu'au niveau du vrillage. **The same all round** écarte chaque tronçon autant que le plus défavorable l'exige. Un vrillage qui demande plus que la tolérance est refusé à l'endroit où il se trouve.
 
 **Verify tolerance.** La vérification avant le post-traitement lit les facettes du modèle. Les facettes d'un modèle lissé dépassent de sa surface réelle jusqu'à la tolérance de corde avec laquelle le modèle a été facettisé, si bien qu'une coupe 4 axes correcte peut être lue comme une surcoupe de quelques microns. Indiquez cette tolérance dans le champ **Verify tolerance** de la coupe : la vérification laisse alors la saignée pénétrer dans les facettes de cette valeur et pas davantage, et le rapport indique la pénétration la plus profonde qu'elle a admise. 0 (valeur par défaut) vérifie les facettes telles quelles. Une surcoupe est toujours refusée avec la valeur la plus profonde, à toute hauteur, afin que vous puissiez voir si la tolérance du modèle l'explique. La valeur doit être inférieure au décalage de saignée et ne pas dépasser 0.25 mm.
 
@@ -109,7 +109,7 @@ Générez un **Wire Contour** vertical et sélectionnez **Électro-érosion à f
 
 ### Épaisseur du brut et décalages QN2
 
-Pour un poinçon modélisé, QN2 accepte les épaisseurs de brut mesurées ci-dessous. La matrice, la coupe de séparation droite, le groupe de deux poinçons et le poinçon à arcs DXF exigent chacun un brut de 20 mm. Les cotes du tableau sont en millimètres.
+Pour un poinçon modélisé, QN2 accepte les épaisseurs de brut mesurées ci-dessous. La matrice, la coupe de séparation rectiligne, le groupe de deux poinçons et le poinçon à arcs DXF exigent chacun un brut de 20 mm. Les cotes du tableau sont en millimètres.
 
 | Épaisseur du brut | Ébauche | Reprise 1 | Reprise 2 | Reprise 3 |
 |---:|---:|---:|---:|---:|
@@ -118,11 +118,11 @@ Pour un poinçon modélisé, QN2 accepte les épaisseurs de brut mesurées ci-de
 | 40 | 0.260 | 0.170 | 0.140 | 0.130 |
 | 80 | 0.266 | 0.176 | 0.143 | 0.133 |
 
-CamCraft utilise le décalage d'ébauche mesuré pour l'épaisseur choisie afin de vérifier les angles. La marge de face droite inclut le rayon du fil et est arrondie au supérieur à 0.4 mm pour ces épaisseurs. Les angles extérieurs vifs peuvent exiger plus de place. Le post-processeur refuse les épaisseurs qui ne figurent pas dans le tableau.
+CamCraft utilise le décalage d'ébauche mesuré pour l'épaisseur choisie afin de vérifier les angles. La marge de face plane inclut le rayon du fil et est arrondie au supérieur à 0.4 mm pour ces épaisseurs. Les angles extérieurs vifs peuvent exiger plus de place. Le post-processeur refuse les épaisseurs qui ne figurent pas dans le tableau.
 
 ### Poinçon modélisé avec angles intérieurs
 
-Utilisez un seul solide fermé et vertical, à extrémités planes situées dans les plans du brut. Sélectionnez le poinçon complet et réglez **Side** sur **Punch**. Confirmez **Freed piece captured**. Placez le trou d'enfilage de 2 mm en entier dans la chute, à l'intérieur du brut. L'approche du contour perpendiculaire exige au moins 3 mm à partir du trou et au moins 3 mm de face droite de chaque côté de l'entrée.
+Utilisez un seul solide fermé et vertical, à extrémités planes situées dans les plans du brut. Sélectionnez le poinçon complet et réglez **Side** sur **Punch**. Confirmez **Freed piece captured**. Placez le trou d'enfilage de 2 mm en entier dans la chute, à l'intérieur du brut. L'approche du contour perpendiculaire exige au moins 3 mm à partir du trou et au moins 3 mm de face plane de chaque côté de l'entrée.
 
 Une encoche rentrante peut être acceptée si le décalage d'ébauche atteint chaque coin nominal à 0.002 mm près. CamCraft vérifie aussi que chaque segment peut s'ajuster à ses raccords de coin et que le fil, sur tout son balayage, ne touche pas les faces non adjacentes. Il refuse une encoche trop étroite ou un poinçon sans amorce dégagée depuis une face extérieure.
 
@@ -130,11 +130,11 @@ Une encoche rentrante peut être acceptée si le décalage d'ébauche atteint ch
 
 Dans **Geometry**, sélectionnez tout le bord supérieur d'une ouverture débouchante convexe dans une plaque verticale de 20 mm et réglez **Side** sur **Die**. Confirmez **Freed piece captured** lorsque le réglage retient la débouchure. CamCraft compare le bord sélectionné à l'ouverture sur toute la hauteur et refuse un fond borgne, un bord incomplet ou le bord extérieur de la plaque.
 
-Placez le trou d'enfilage de 2 mm entièrement à l'intérieur de l'ouverture. L'amorce doit atteindre une paroi droite depuis l'intérieur de l'ouverture sans toucher les autres parois. CamCraft vérifie la plaque conservée et la portée dans les coins avec le décalage d'ébauche de 0.245 mm. Un coin d'équerre échoue au contrôle de portée. La tâche d'usinage indique le côté matrice, de sorte que la commande applique le décalage vers l'intérieur de l'ouverture.
+Placez le trou d'enfilage de 2 mm entièrement à l'intérieur de l'ouverture. L'amorce doit atteindre une paroi plane depuis l'intérieur de l'ouverture sans toucher les autres parois. CamCraft vérifie la plaque conservée et la portée dans les coins avec le décalage d'ébauche de 0.245 mm. Un coin d'équerre échoue au contrôle de portée. La tâche d'usinage indique le côté matrice, de sorte que la commande applique le décalage vers l'intérieur de l'ouverture.
 
-### Coupe de séparation droite ouverte
+### Coupe de séparation rectiligne ouverte
 
-Dans **Geometry**, sélectionnez une arête droite, parallèle à X ou à Y, du solide conservé sur toute la hauteur, qui va jusqu'aux faces opposées du brut de 20 mm. Choisissez **Left** ou **Right** pour placer la saignée du côté de la chute et décochez **Start hole stated**. Réglez **Run-out clearance** à 3.6 mm au maximum.
+Dans **Geometry**, sélectionnez une arête rectiligne, parallèle à X ou à Y, du solide conservé sur toute la hauteur, qui va jusqu'aux faces opposées du brut de 20 mm. Choisissez **Left** ou **Right** pour placer la saignée du côté de la chute et décochez **Start hole stated**. Réglez **Run-out clearance** à 3.6 mm au maximum.
 
 Dans **Passes**, confirmez **Both pieces clamped through all passes** et **Stock centered in installed XY travel**. Le post-processeur prolonge la coupe de 4 mm en passe à vide à chaque extrémité et place des points d'entrée et de sortie distincts, décalés de 3 mm vers le côté de la chute. Il vérifie les coins du brut et la course avec le décalage d'ébauche et le rayon du fil. Le réglage enregistre le côté choisi et deux points d'extrémité en passe à vide, avec une séparation nulle.
 
@@ -146,7 +146,7 @@ Utilisez un nom de tâche d'usinage de sept lettres majuscules ou chiffres au ma
 
 ### Poinçon en cercle ou en piste oblongue à partir d'un DXF
 
-Importez un DXF, placez-le sur le dessus du brut et sélectionnez une chaîne fermée dans **Geometry** pour un **Punch** vertical avec pièce retenue. Utilisez un brut de 20 mm et QN2. Un cercle exige un rayon de 6 à 15 mm et une amorce radiale horizontale ou verticale. Une piste oblongue exige deux demi-cercles tangents égaux et deux côtés droits parallèles à X ou à Y, chacun d'au moins 6 mm de long. Placez le trou à au moins 3 mm du profil et entrez dans la piste oblongue par un côté droit, avec au moins 3 mm de paroi droite de chaque côté de l'entrée.
+Importez un DXF, placez-le sur le dessus du brut et sélectionnez une chaîne fermée dans **Geometry** pour un **Punch** vertical avec pièce retenue. Utilisez un brut de 20 mm et QN2. Un cercle exige un rayon de 6 à 15 mm et une amorce radiale horizontale ou verticale. Une piste oblongue exige deux demi-cercles tangents égaux et deux côtés rectilignes parallèles à X ou à Y, chacun d'au moins 6 mm de long. Placez le trou à au moins 3 mm du profil et entrez dans la piste oblongue par un côté rectiligne, avec au moins 3 mm de paroi rectiligne de chaque côté de l'entrée.
 
 Le post-processeur exige que les centres, les rayons et les points d'extrémité soient sur la grille ISO à cinq décimales. Il vérifie que la coupe d'ébauche ne touche pas le reste du dessin et reste dans les limites du brut. L'aperçu utilise un polygone autour des arcs. L'objet ISO AgieVision écrit des arcs nominaux `G03` en sens antihoraire avec des centres incrémentaux `I` et `J`.
 

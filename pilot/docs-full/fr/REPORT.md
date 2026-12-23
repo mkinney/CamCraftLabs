@@ -20,7 +20,43 @@
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|
 | docs/user-guide | 81 | 81 | 0 | 1 / 0 (1) | 0 / 1 (1) | 0 / 2 |
-| site/content | 4707 | 4697 | 10 | 70 / 159 (228) | 14 / 41 (55) | 19 / 167 |
+| site/content | 4707 | 4707 | 0 | 70 / 159 (228) | 14 / 41 (55) | 19 / 167 |
+
+The first version of this table had 4697 accepted and 10 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English: the refused ones had been answered later in the run.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has one of these: a warning word, `only`, `not`, `never`,
+  `cannot`, `must`, `no`, `without`, `unless`, `except`, `until`; an order word (`before`, `after`, `first`, `then`,
+  `last`, `next`); an axis or an axis with a sign; a direction or side (`climb`, `conventional`, `clockwise`, `left`,
+  `right`, `inside`, `outside`, `above`, `below`, `toward`); a sign; a limit (`limit`, `max`, `min`, `at least`,
+  `at most`, `more than`, `less than`); `clamp`, `spindle`, `rapid`, `collision`, `crash`, `gouge`, `wrong`. That is
+  2903 of the 5227 segments with words, in 36 parts of about 80, one reader for each part.
+- **Test of the reader:** 23 faults (a lost "not", before/after, above/below, at least/at most, can/must and so on) were
+  put into a copy of 4 parts. The same reader found 23 of 23. These faults are plainer than some real ones.
+
+| Read 3 | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 5 | 10 | 15 |
+| Same faults in other segments, found by a search after the read | 4 | 14 | 18 |
+
+Each correction was compared with the English before it was applied; one got other words than the reader proposed. All went
+through `plan` and `apply`. A fresh reader then read the changed segments again and found nothing. Class A is not above 10,
+so there was no fourth read.
+
+- **A, "straight":** the singular *droit, droite* reads as the right-hand side ("enter through a straight side", "a
+  straight edge" before a Left/Right choice, the lead-in for G41/G42). Now *rectiligne* or *plane*.
+- **A, overrides:** "at a low feed and rapid override" said "a small correction", which can mean nearly full speed. Now the
+  overrides are set low, as on the other pages.
+- **B:** two additions that the English does not have; "gouges" as normal engagement; "step budget" (STEP facets) as a
+  budget of steps or pitch; "nine" left in English.
+- **Not a finding of the read:** `e2525274ecc70619` (the refusals of Rotary Guided) had its 12 whole messages in English
+  only. Each now has the French after it in parentheses. This closes 12 of the glossary flags.
+
+Not read a third time: the 2324 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -107,7 +143,6 @@
 - `site/content` af51598d694ffbdf: "round bar" is the adjective (circular section), correctly "barre ronde"; "arrondi" is a convex edge fillet and would be wrong here. (other sense: round)
 - `site/content` 52a29dd0ac8e3318: The tool library here is the CAM program's own library, in French "bibliothèque d'outils"; "tableau d'outils" is the tool table of a CNC control, the wrong technical sense. (other sense: tool library)
 - `site/content` 0f859b1308eb6589: "round bar" and "round blank" use the adjective (circular section), correctly "barre ronde" and "flan rond"; "arrondi" is a convex edge fillet and would be wrong here. (other sense: round)
-- `site/content` e2525274ecc70619: All flagged terms occur only inside quoted program messages, which stay in English by rule, so no French glossary word is due; 'Rotary' is also part of the operation name Rotary Guided, not a rotary table. (other sense: rotary)
 - `site/content` 0d11a70f37a4c3f7: "Joint positions" are the positions of the machine axes (kinematics), not an assembly relation or a weld joint; "positions des axes de la machine" is right. (other sense: joint)
 - `site/content` bc8c1491c7791cb8: "Rotary travel" is the travel of the rotary axes, which can also be in the head; "table rotative" would wrongly limit it to a table. (other sense: rotary)
 - `site/content` 9bcdafae32b08022: "Joint solver" solves the A/B machine axis positions, not an assembly or weld joint; "rotary dynamics" is that of the rotary axes, not only of a rotary table. (other sense: joint, rotary)
@@ -197,7 +232,7 @@
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 886 uses, 758 ok, 122 other sense, 6 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 12398 uses, 11114 ok, 1264 other sense, 20 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 12398 uses, 11126 ok, 1264 other sense, 8 violations.
 
 ## Time and tokens
 
@@ -207,6 +242,7 @@
 | glossary | 76 | 306 | 382513 | 960748 | 51011 | 4.27 | 11 |
 | read1 | 95 | 380 | 2149074 | 2727645 | 191588 | 21.57 | 27 |
 | read2 | 95 | 380 | 2049207 | 2706444 | 120701 | 19.35 | 21 |
+| read3 | 36 | 72 | 1071655 | 90355 | 56701 | 9.73 | 9 |
 | retry | 19 | 76 | 136170 | 288068 | 16328 | 0.74 | 2 |
 
 Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.

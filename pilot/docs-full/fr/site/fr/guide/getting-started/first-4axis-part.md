@@ -277,7 +277,7 @@ Le simulateur ne montre ni votre mandrin, ni vos longueurs d'outil, ni le sens d
 2. **Vérifiez l'écrou de pince par rapport au mandrin.** Le méplat A90 est celui qui demande la plus grande portée vers le mandrin. Le centre de l'outil y atteint X-1 à Z0.357. Vérifiez le dégagement de l'écrou à cette position avec 1.5 in de barre hors des mors.
 3. **Vérifiez le balayage avec Z en haut.** Déplacez Z en manuel jusqu'en haut (`G53 G0 Z0`) et assurez-vous que la pointe de l'outil et l'écrou ne touchent ni la barre, ni le mandrin, ni les mors pendant un tour complet de A. Le contrôle du balayage à l'indexage ne connaît que le brut et la pièce.
 4. **Connaissez votre position G30.** Chaque changement d'outil va à la position G30 mémorisée, et A peut y tourner. Gardez le Z G30 mémorisé au sommet de la course, et assurez-vous que l'outil est dégagé de la pièce à la position A mémorisée.
-5. **Faites d'abord une passe à vide.** Remontez G54 Z de 1 in et exécutez le programme avec une correction faible de l'avance et de l'avance rapide, en mode bloc par bloc. Surveillez chaque ligne `G0 A`.
+5. **Faites d'abord une passe à vide.** Remontez G54 Z de 1 in et exécutez le programme avec les correcteurs d'avance et d'avance rapide réglés à une valeur basse, en mode bloc par bloc. Surveillez chaque ligne `G0 A`.
 6. **Coupez.** Remettez ensuite G54 Z à sa valeur et coupez la pièce. Gardez une main sur l'arrêt d'avance (feed hold). À X-0.68 in, mesurez 0.712 in entre les méplats A-90 et A90. À X-0.35 in, mesurez 0.714 in entre les méplats A0 et A180.
 
 <a id="what-the-post-refuses"></a>

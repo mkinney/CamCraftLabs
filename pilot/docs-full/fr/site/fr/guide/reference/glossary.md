@@ -53,7 +53,7 @@ Chaque entrée indique comment CamCraft emploie le terme et renvoie à la page d
 
 **Post.** Un post-processeur : un script `.cps` qui transforme les opérations en programme CN pour une commande donnée. Un réglage choisit son post-processeur sur la page Post, ou charge le sien avec **Load post (.cps)**. Voir [Post-traitement](@/guide/check-and-post/posting.md#post-processors).
 
-**Fidélité réduite.** Un modèle STEP importé avec un maillage plus grossier que celui que promet l'importateur. La page du modèle le signale, et le verrou du programme refuse de post-traiter en se fiant à des verdicts qu'il ne peut pas garantir, tant que le modèle n'a pas été réimporté avec un budget de pas plus élevé. Voir [Première utilisation](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Fidélité réduite.** Un modèle STEP importé avec un maillage plus grossier que celui que promet l'importateur. La page du modèle le signale, et le verrou du programme refuse de post-traiter en se fiant à des verdicts qu'il ne peut pas garantir, tant que le modèle n'a pas été réimporté avec un budget de facettes STEP plus élevé. Voir [Première utilisation](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Refus.** CamCraft refuse une action qu'il ne peut pas rendre sûre. Un post-traitement, une modification ou une génération refusés n'écrivent rien et indiquent la raison du refus ; ce n'est pas un plantage. Voir [Lire un refus](@/guide/reference/refusals.md).
 

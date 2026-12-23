@@ -32,7 +32,7 @@ Les post-processeurs avec sortie TCP écrivent une table rotative qui change de 
 
 ## Checks
 
-Les opérations sur table rotative effectuent un contrôle de champ radial : la bande de la fraise par rapport à la peau ajustée, au brut et à la pièce, pour détecter les attaques de matière. L'excédent d'un maillage importé plus grossier qu'annoncé est repris sur la surépaisseur, et au-delà, l'opération est refusée. Le brut est le solide de brut du réglage.
+Les opérations sur table rotative effectuent un contrôle de champ radial : la bande de la fraise par rapport à la peau ajustée, au brut et à la pièce, pour détecter les entailles non voulues dans la pièce. L'excédent d'un maillage importé plus grossier qu'annoncé est repris sur la surépaisseur, et au-delà, l'opération est refusée. Le brut est le solide de brut du réglage.
 
 ## Faces d'extrémité et mandrin
 

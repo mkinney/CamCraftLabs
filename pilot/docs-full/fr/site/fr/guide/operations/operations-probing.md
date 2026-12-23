@@ -34,7 +34,7 @@ Le bleu montre la course de l'opération ; l'orange en tirets montre l'approche 
 **Sélections.** Un élément sélectionné dans l'onglet Geometry initialise l'opération ; la sélection écrit le mode, les directions et le contact attendu, et une seule annulation la défait :
 
 - une face plane : un palpage **Face** contre sa normale sortante ;
-- une arête droite : un palpage **Edge** sur la face latérale située sous elle ;
+- une arête rectiligne : un palpage **Edge** sur la face latérale située sous elle ;
 - un coin : un **Outside corner**, avec un palpage en X et un palpage en Y ;
 - une paroi verticale ronde ou un bord rond : un **Bore centre** ou un **Boss centre**.
 

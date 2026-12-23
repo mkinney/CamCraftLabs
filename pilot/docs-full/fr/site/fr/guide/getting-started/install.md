@@ -11,7 +11,7 @@ aliases = ["guide/install/"]
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
 
-CamCraft est un logiciel de version antérieure à la 1.0, destiné aux essais. Avant de couper du métal, vérifiez chaque programme dans la simulation propre à votre machine (et non dans celle de CamCraft) et exécutez-le à blanc avec la broche arrêtée et Z relevé.
+CamCraft est un logiciel de version antérieure à la 1.0, destiné aux essais. Avant de couper du métal, vérifiez chaque programme dans la simulation propre à votre machine et exécutez-le à blanc avec la broche arrêtée et Z relevé.
 
 Vous n'avez pas besoin d'un compte GitHub pour télécharger. Ouvrez la [dernière version publiée](https://github.com/NeoTech/Camcraft/releases/latest), faites défiler jusqu'à la liste **Assets** et cliquez sur un fichier. Ignorez les deux fichiers nommés **Source code** : ils sont destinés aux programmeurs.
 
