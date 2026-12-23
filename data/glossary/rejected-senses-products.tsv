@@ -1,0 +1,60 @@
+# provenance: product-term glossary (CamCraftLabs#756), book pass 2026-12-23: words read on a page in another sense than the product term wants; a record of the page, not offered, no script exports it.
+rank	term	language	rejected_word	source	actual_sense
+416	lifter	ar	lifter	AR-MOLD-TOPIC1 p. 5	the book keeps the English term; this pass has no Arabic word from a book, so the agent word stays the best row
+420	edge gate	ar	البوابة الجانبية المستطيلة	AR-DAMASCUS-SOLIDWORKS p. 391	near sense: the rectangular edge gate only; the general edge gate is wanted
+423	tab gate	ar	البوابة الصنبورية	AR-DAMASCUS-SOLIDWORKS p. 393	a tap gate rendered as a faucet gate
+427	sprue	ar	جلبة الحقن	AR-DAMASCUS-SOLIDWORKS p. 392	sprue bush, the steel bushing
+430	vent	ar	تهوية	AR-MOLD-TOPIC1 p. 6	near sense: venting, the venting system as a whole
+430	vent	ar	ثقب الصمام	AR-DAMASCUS-SOLIDWORKS p. 381	near sense: a term-list gloss, literally valve hole; doubtful
+434	weld line	ar	لحام	AR-DAMASCUS-SOLIDWORKS p. 381	weld (a term-list entry), not a flow seam
+435	short shot	ar	عدم إملاء للطبعة	AR-DAMASCUS-SOLIDWORKS p. 22	near sense: a phrase describing a cavity that does not fill (a description; the defect name is wanted)
+452	draw	ar	الاستدقاق	AR-DAMASCUS-SOLIDWORKS p. 60	near sense: draft taper only; the draw depth is wanted too; also: زوايا ميول p. 384
+455	elastomer	ar	Elastomers	AR-MOLD-TOPIC1 p. 2	the book keeps the English term (plural on the page); this pass has no Arabic word from a book, so the agent word stays the best row
+457	melt temperature	ar	درجة حرارة الخامة	AR-MOLD-TOPIC1 p. 8	near sense: material temperature in a list of process settings
+457	melt temperature	ar	درجة حرارة انصهار المادة	AR-DAMASCUS-SOLIDWORKS p. 70	near sense: melt temperature in a cooling calculation; p. 47 uses a similar wording for the melting point
+457	melt temperature	ar	درجة حرارة الانصهار	AR-DAMASCUS-SOLIDWORKS p. 47	melting point of the material (table column)
+463	gating system	ar	نظام التغذية	AR-DAMASCUS-SOLIDWORKS p. 386	near sense: plastics feed system; the casting gating system is wanted; also in AR-MOLD-TOPIC1 p. 6
+471	feeder	ar	المغذي	AR-IMM-PARTS PDF p. 8	hopper feeder that moves pellets to the barrel
+399	mold	de	Spritzgießwerkzeug	DE-DGUV-113-606 p. 52	near sense: injection mold only; the general mold is wanted
+412	shut-off	de	Touchierfläche	DE-SW-SPRITZGUSS-2008 p. 39	near sense: strip along the parting line where the halves touch and seal; the face that closes a hole is wanted
+412	shut-off	de	Verschlussoberfläche	DE-SW-SPRITZGUSS-2008 p. 31	near sense: only a CAD command name, never explained
+413	core pin	de	Kern	DE-SW-SPRITZGUSS-2008 p. 41	the core half (core-side insert) of the mold, not a pin that forms a hole
+414	side action	de	Kernzug	DE-DGUV-113-606 p. 19	near sense: core pull, only listed as a moving machine part, no definition
+419	gate	de	Anspritzpunkt	DE-SW-SPRITZGUSS-2008 p. 173	near sense: injection point position in the flow simulation; the gate opening itself is wanted
+425	runner	de	Kaltkanal	DE-DGUV-113-606 p. 93	near sense: cold runner (runner system type) only
+427	sprue	de	Anguss	DE-DGUV-113-606 p. 51	near sense: the solidified sprue and runner waste taken off the parts; the channel is wanted
+429	nozzle seat	de	Düsenmund	DE-DGUV-113-606 p. 20	tip of the machine nozzle, not the recess in the mold
+429	nozzle seat	de	Düse	DE-SW-SPRITZGUSS-2008 p. 92	heated hot-runner nozzle installed in the mold
+431	flash	de	Überspritzung	DE-DGUV-113-606 p. 92	doubtful: may name the overpacking fault and not the skin of material it leaves; not settled, check the page before it is offered
+432	ejection	de	Entformung	DE-SW-SPRITZGUSS-2008 p. 13	near sense: release of the part from the mold in general (demolding), not specifically pushing it out
+438	shrinkage	de	Volumenschwund	DE-SW-SPRITZGUSS-2008 p. 28	near sense: shrinkage in volume only; the general reduction in size is wanted (Schwindung p. 29)
+442	flow path	de	Fließweg	DE-SW-SPRITZGUSS-2014 p. 157	near sense: only inside a compound (flow path lengths) in a simulation caption
+452	draw	de	Formschräge	DE-SW-SPRITZGUSS-2008 p. 24	near sense: draft taper only; the draw depth is wanted too
+462	gravity casting	de	Gusswerkzeuge	DE-SW-SPRITZGUSS-2008 p. 23	CAD toolbar name for mold-design tools, no metal casting
+411	pull direction	id	arah opening mold	ID-IMDIA-MOLD p. 58	near sense: direction in which the mold opens, used only in the undercut definition
+414	side action	id	slide core	ID-IMDIA-MOLD p. 58	the book keeps the English term; near sense: the book has only slide core, no general word for a side action
+416	lifter	id	loose core	ID-IMDIA-MOLD p. 60	the book keeps the English term; near sense: on the page it is the lifter, but in English a loose core is a hand-loaded insert
+417	ejector	id	papan pengeluaran produk	ID-IMDIA-MOLD p. 28	the ejector plate only
+419	gate	id	pintu masuk	ID-IMDIA-MOLD p. 50	near sense: general entrance; the book uses it for the sprue too (p. 22)
+425	runner	id	saluran	ID-IMDIA-MOLD p. 22	near sense: general channel, only inside the definition of runner
+427	sprue	id	pintu masuk	ID-IMDIA-MOLD p. 22	general entrance; used for the sprue, the gate and the sprue bush alike
+429	nozzle seat	id	dudukan	ID-IMDIA-MOLD p. 26	near sense: seat; the sprue bush is described as the seat where the nozzle meets the sprue hole
+430	vent	id	lubang pembuangan udara	ID-IMDIA-MOLD PDF p. 6	suction holes in a vacuum-forming mold
+436	void	id	gelembung	ID-IMDIA-MOLD p. 96	near sense: bubble; the page does not say whether it is inside the wall or on the surface
+436	void	id	hampa udara	ID-IMDIA-MOLD p. 66	vacuum between the core and the part during ejection
+437	warpage	id	cekungan	ID-IMDIA-MOLD PDF p. 16	glossed as a curve on this page; elsewhere the book's word for sink mark (p. 96)
+439	wall thickness	id	ketebalan produk	ID-IMDIA-MOLD p. 100	near sense: product thickness, used for the wall
+442	flow path	id	jarak aliran cairan plastik	ID-IMDIA-MOLD PDF p. 100	near sense: flow length from the gate; the route is wanted
+446	living hinge	id	engsel	ID-IMDIA-MOLD p. 14	near sense: hinge, described as an area of a PP part bent again and again
+450	master	id	master	ID-IMDIA-MOLD p. 120	the book keeps the English term; near sense: master for a pressure-cast metal cavity, not for a flexible mold
+452	draw	id	sudut miring	ID-IMDIA-MOLD p. 98	near sense: draft angle (the taper) only; the draw depth is wanted too
+453	cure	id	pengerasan	ID-IMDIA-MOLD p. 52	near sense: hardening in general; the page uses it for both cooling and thermoset hardening
+456	glass-filled	id	fiber glass	ID-IMDIA-MOLD p. 18	the book keeps the English term; near sense: the filler named in a table, no word for glass-filled plastic
+457	melt temperature	id	temperatur material plastik	ID-IMDIA-MOLD p. 86	near sense: temperature of the plastic material; the molten plastic is wanted (temperatur cairan plastik p. 16)
+409	parting line	ja	パーテング	JA-MHLW-PLASTIC p. 29	near sense: only in a blow-molding defect name (appearance defect at the parting); line or plane not stated
+412	shut-off	ja	ピンチオフ	JA-MHLW-PLASTIC p. 29	pinch-off of a blow mold, where the mold halves nip the parison shut
+414	side action	ja	コアー抜き装置	JA-MHLW-PLASTIC p. 23	near sense: core-pull attachment of the molding machine, the drive for a moving core; the mold piece is wanted
+414	side action	ja	中子抜き装置	JA-MHLW-KANAGATA p. 17	near sense: core-pull attachment of the molding machine, the drive for a moving core; the mold piece is wanted
+452	draw	ja	絞り加工	JA-MHLW-KANAGATA p. 15	deep drawing of sheet metal in a press
+457	melt temperature	ja	樹脂温度	JA-MHLW-PLASTIC p. 29	near sense: resin temperature as a blow-molding setting, not stated as the temperature at entry to the mold
+457	melt temperature	ja	溶融温度	JA-MHLW-KANAGATA p. 17	near sense: listed as a moldability property of the material, which may mean the melting point

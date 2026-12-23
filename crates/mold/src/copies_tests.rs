@@ -98,7 +98,8 @@ fn the_place_a_step_was_found_at_counts_beside_a_near_plate() {
     }
     let mesh = Mesh::from_brep(&brep);
     let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
-    let (field, steps) = find(&brep, &mesh, (1.0, 0.5, 5.0), 3.0);
+    let rounds = crate::rounds::Rounds::of(&brep, &mesh);
+    let (field, steps) = find(&brep, &mesh, (1.0, 0.5, 5.0), 3.0, &rounds);
     // The steps of the pad over the first plate, the faces 56 to 63, whose ray `wall_at` loses.
     let lost = |i: usize| {
         let sm = &field.samples[i];

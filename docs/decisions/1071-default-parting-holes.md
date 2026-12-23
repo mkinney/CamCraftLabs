@@ -19,6 +19,11 @@ summary: "mold check: the default parting plane rises over a lower-edge rounding
   - and, when there is such a face or a vertical wall starts under the new plane, no sample that was
     free at the lowest point is held at the new plane. A straight through hole passes. A hole that
     opens upward does not: the plane would hold its lower end.
+
+  A rounding that the file cuts into faces one above the other counts as one, also when the wall of
+  a hole starts lower than its upper slices: a slice belongs to the rounding when it is nowhere
+  flatter than the end of the slice below it (within 3 degrees, `CARRY` in `parting.rs`, our own
+  choice). A side that flares out again over the rounding is no slice, and is reported as before.
 - **A face tolerance counts up to 0.0001 mm at the parting plane.** A file can give 0.1 mm, and then
   an R0.4 edge at the plane was not reported at all. At this bound it reads 2.03 % for every
   tolerance, against 2.04 % with an exact face.
