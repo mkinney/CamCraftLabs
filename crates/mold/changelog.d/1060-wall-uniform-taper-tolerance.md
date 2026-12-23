@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM no longer reports a taper that the rule permits, such as 3.05 : 1 in the bore of a small tube: a step on a cylinder or cone is measured on the true round surface, not on the flat triangles of the mesh. A taper over the limit, also one just over it, keeps its finding (CamCraftLabs#1060).
