@@ -7,7 +7,8 @@
 //! judged: on a curved face the triangle and the surface through its corners must both lean
 //! against the way out, each corner's normal being the mean of the face's triangles around it; a
 //! triangle that leans far more than such noise counts by itself.
-//! The same test judges the triangles of the sample's own face that its ray meets.
+//! The same test judges the triangles of the sample's own face that its ray meets, and those of
+//! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
 use crate::undercut::{ALONG, runs_along};
@@ -26,6 +27,22 @@ const FACING: f64 = 0.02;
 const STEEP: f64 = 0.2;
 /// The most hits a ray steps past before it gives up: held.
 const STEPS: usize = 16;
+
+/// A point this far or less past a cylinder's radius counts as on it (mm, rounding only).
+const ROUND_EPS: f64 = 1e-6;
+
+/// True when a point of `points` lies further from the axis of cylinder `f` than its radius, or
+/// the part file does not give the cylinder.
+fn stands_out(f: &Face, mut points: impl Iterator<Item = V>) -> bool {
+    let (Some(a), Some(o), Some(r)) = (f.axis, f.origin, f.radius) else {
+        return true;
+    };
+    let a = unit(a);
+    points.any(|p| {
+        let d = sub(p, o);
+        len(sub(d, scale(a, dot(d, a)))) > r + ROUND_EPS
+    })
+}
 
 /// A point or a normal by its bits, so that it can be a key (-0 and 0 are the same).
 type Bits = [u64; 3];
@@ -97,12 +114,34 @@ impl<'a> Release<'a> {
                             .is_none_or(|m| leans(unit(*m)))))
     }
 
+    /// True when triangle `tri` of another face than `f`, which faces against `out`, is only the
+    /// mesh of a rounding that is tangent to the outside cylinder `f` along `out`: at its rim
+    /// such a rounding has a triangle with two corners on the circle and one just inside it, and
+    /// the chord between the two makes it lean against `out` by up to about a degree, over the
+    /// chord of the cylinder (CamCraftLabs#1064). Both must hold: the surface through the
+    /// triangle's corners does not lean against `out` ([`Self::against`]), and no point of the
+    /// face stands out past the cylinder's true radius, so a real hook, however small, holds.
+    fn tangent_noise(&self, f: &Face, tri: &Tri, out: V) -> bool {
+        f.kind == "cylinder"
+            && f.concave == Some(false)
+            && self.brep.faces.get(tri.face).is_some_and(|g| {
+                !self.against(g, tri.face, tri.n, out, 0.0)
+                    && !stands_out(
+                        f,
+                        [tri.a, tri.b, tri.c]
+                            .into_iter()
+                            .chain(g.vertices.iter().copied()),
+                    )
+            })
+    }
+
     /// True when the ray from `o` along `out` meets the part. A triangle of the sample's own
     /// face `id` is the part when it leans against `out` ([`Self::against`], by more than a face
     /// that runs along it: a wall of 1 degree is met here, close by) or is at least the sampling
     /// spacing away, and is stepped past otherwise; a face that runs along `out` never holds its
     /// own points. A triangle of another face blocks when it faces against `out`: one that faces
-    /// along it is met from behind, by a ray that starts inside a chord.
+    /// along it is met from behind, by a ray that starts inside a chord. The one exception is
+    /// [`Self::tangent_noise`].
     fn blocked(&self, o: V, out: V, f: &Face, id: usize) -> bool {
         let along = runs_along(f, out);
         let (mut from, mut walked) = (o, 0.0);
@@ -116,7 +155,7 @@ impl<'a> Release<'a> {
             let holds = if tri.face == id {
                 !along && (walked + t >= self.spacing || self.against(f, id, tri.n, out, ALONG))
             } else {
-                dot(tri.n, out) < 0.0
+                dot(tri.n, out) < 0.0 && !(along && self.tangent_noise(f, tri, out))
             };
             if holds {
                 return true;
