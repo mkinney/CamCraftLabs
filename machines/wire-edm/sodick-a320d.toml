@@ -1,0 +1,34 @@
+# Wire EDM machine limits of the Sodick A320D (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+model = "Sodick A320D"
+maker = "Sodick"
+control = "sodick-edm"
+units = "inch"
+
+[documents.mark]
+title = "Sodick Wire EDM Machine Operation (Mark 21 and Mark 25 controls)"
+edition = "June 1998"
+kind = "manual"
+
+[travel]
+x = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+y = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+z = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+u = { plus_minus = 0.98, doc = "mark", page = "8-2", note = "U travel per side" }
+v = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+
+[taper]
+standard = [
+    { deg = 10.0, doc = "mark", page = "8-14", note = "the standard 6 mm flush cups; page 1-3 gives 12 deg for them, the stricter 10 deg of page 8-14 is kept" },
+]
+other = [
+    { deg = 20.0, setup = "10 mm flushing nozzle", doc = "mark", page = "8-14" },
+    { deg = 30.0, setup = "12 mm flushing nozzle", doc = "mark", page = "8-14", note = "30 deg is the machine's ceiling (p. 8-2); the formula gives less for a thick part" },
+]
+
+[taper.formula]
+offset = 0.8
+doc = "mark"
+page = "8-2"
+note = "the largest angle is atan(U travel each way / (part thickness + 0.800 in)), and never over 30 deg"

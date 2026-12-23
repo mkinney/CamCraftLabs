@@ -1,0 +1,23 @@
+# Wire EDM machine limits of the AgieCharmilles FI X40 (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+# The programming manual of the FI X40 was searched; it gives the control's word ranges only.
+model = "AgieCharmilles FI X40"
+maker = "Charmilles"
+control = "charmilles-wedm"
+units = "mm"
+
+[documents.fix40]
+title = "GF AgieCharmilles FI X40 CC/SL/SLP Programming manual 205 976 210"
+edition = "01.2008"
+kind = "manual"
+
+[travel]
+x = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+y = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+z = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+u = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+v = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+
+[taper]
+standard_no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)"
