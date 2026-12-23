@@ -121,7 +121,7 @@ class TheWorkflow(unittest.TestCase):
         action = (ROOT / ".github/actions/rust-cache/action.yml").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"uses: (actions/cache\S*)@", action), ["actions/cache/restore"])
         saves = [(job, body) for job, body in jobs().items() if "actions/cache/save@" in body]
-        self.assertEqual([job for job, _ in saves], ["rust_tests"])
+        self.assertEqual([job for job, _ in saves], ["rust_lint"])
         for step in re.split(r"(?m)^      - ", saves[0][1]):
             if "actions/cache/save@" in step:
                 self.assertTrue(step.startswith("if: github.ref == 'refs/heads/main' &&"), step)

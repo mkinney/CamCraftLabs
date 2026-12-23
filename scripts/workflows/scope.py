@@ -6,7 +6,7 @@ tests read files all over the repository, so for them the list is the other way
 round: they start on every change, except when each changed file is TEXT that no
 crate reads. Two flags:
 
-- `rust`: the workspace jobs (`rust_tests`, `machinability-step`, `ncfacts-extract`).
+- `rust`: the workspace jobs (`rust_lint`, `rust_tests`, `machinability-step`, `ncfacts-extract`).
 - `glossary_terms`: the one Rust test that reads `data/glossary/`, for a pull request
   that changes only text and the glossary (with `rust` on, that test runs there).
 

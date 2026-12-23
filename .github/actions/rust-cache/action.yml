@@ -1,6 +1,6 @@
 # One shared cache for the Rust builds (CamCraftLabs#860, #1125): every job that builds the
 # workspace restores the dependencies that `main` built. This action never saves. One job does,
-# on main only: `rust_tests` of ci.yml, which builds the whole workspace with its tests. A cache
+# on main only: `rust_lint` of ci.yml, which then builds the whole workspace with its tests. A cache
 # is never changed once it is saved, so before #1125 a small job that ended first kept one with
 # little in it; and the caches that pull requests saved, which no other pull request can read,
 # pushed the caches of main out of the 10 GB that GitHub keeps.
