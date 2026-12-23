@@ -90,7 +90,7 @@ A fogásmélységnek a lapka csúcssugarának kétszerese alatt kell maradnia, k
 
 A szerszám az ablak egyik végén bemerüléssel lép be, a másik végén pedig kicsúszik.
 
-A Profil nagyolás elfogad kúpos és derékszögű vállakkal rendelkező forgásalkatrészt. Az a generálás, amely egy ilyen modellt azért utasított el, mert a normálisainak nem volt közös forgástengelye, most a szokásos távolságtűrésen belül újrailleszti a lapnormálisok közös pontját, és csak akkor használja az újraillesztést, ha minden eredeti érintkezés a tűrésen belül marad. Az irányellenőrzés és az elutasítási ellenőrzés megtartja a határértékeit, és a nagy, tengelyen kívüli kitüremkedést tartalmazó alkatrészt a program továbbra is elutasítja, az üzenetben megnevezve.
+A Profil nagyolás elfogadja az olyan forgásalkatrészt, amelyen kúp és derékszögű vállak vannak. Az a generálás, amely egy ilyen modellt azért utasított el, mert a normálisainak nem volt közös forgástengelye, most a szokásos távolságtűrésen belül újrailleszti a lapnormálisok közös pontját, és csak akkor használja az újraillesztést, ha minden eredeti érintkezés a tűrésen belül marad. Az irányellenőrzés és az elutasítási ellenőrzés megtartja a határértékeit, és a nagy, tengelyen kívüli kitüremkedést tartalmazó alkatrészt a program továbbra is elutasítja, az üzenetben megnevezve.
 
 **Gyakori elutasítások:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 

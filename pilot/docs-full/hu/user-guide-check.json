@@ -2,16 +2,12 @@
  "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
  "languages": {
   "hu": {
-   "page_errors": [
-    "hu/agie-wire-edm.md: the reference to the section \"Request Ra 0.35 µm for one 20 mm punch\" does not give its translated heading",
-    "hu/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading",
-    "hu/agie-wire-edm.md: the reference to the section \"Post a straight open cutoff\" does not give its translated heading"
-   ],
+   "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 539,
-    "ok": 431,
-    "other_sense": 107,
+    "ok": 429,
+    "other_sense": 109,
     "violations": [
      {
       "page": "solidcraft-camcraft-mcp.md",

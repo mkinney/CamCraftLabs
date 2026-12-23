@@ -11,7 +11,7 @@ aliases = ["guide/operations-plasma/"]
 
 > Ez az oldal gépi fordítás. Anyanyelvi beszélő még nem ellenőrizte. Ha eltér az angol oldaltól, az angol oldal a helyes.
 
-Ez az oldal a **Plasma Profile** és a **Center Punch** referenciája a [műveletek](@/guide/operations/_index.md) szalag **Plasma** csoportjában. Magukról a tartófülekről és arról, hogy egy kattintás mit választ ki, lásd azt az oldalt; arról, hogy általában mit jelent egy elutasítás, lásd: [Az elutasítások értelmezése](@/guide/reference/refusals.md).
+Ez az oldal a **Plasma Profile** és a **Center Punch** referenciája a [műveletek](@/guide/operations/_index.md) szalag **Plasma** csoportjában. Magukról a lapokról és arról, hogy egy kattintás mit választ ki, lásd azt az oldalt; arról, hogy általában mit jelent egy elutasítás, lásd: [Az elutasítások értelmezése](@/guide/reference/refusals.md).
 
 A hosszak mm-ben (hüvelykes dokumentumban hüvelykben), az előtolások mm/min (in/min) egységben értendők.
 

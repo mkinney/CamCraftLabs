@@ -193,13 +193,13 @@ A posztolás és a **Verify** újragenerálás nélkül is újra elvégzi ezt a 
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
-**Jelentés.** Az Envelope ellenőrző a sík végű szármaró vagy a sarokrádiuszos maró egyenes, álló tengelyű forgácsoló mozgásait belemarás szempontjából a tömörtest-modellhez képest ellenőrizte (az íves vagy billentett mozgások a biztonság érdekében belemarásnak számítanak), de ezeknél a maróknál nem mérte a megmaradó ráhagyást. A 3D Finish Waterline esetében a megadott Stepdown fogásmélységnél méri; ott is megjelenik ez a figyelmeztetés, ha a modellnek több lapja van, mint amennyit a vizsgálat mintavételez, vagy ha a szinteken belül lefelé néző lap van. Az MCP `verify` ezt `rest_unjudged` típusként jelenti.
+**Jelentés.** Az Envelope ellenőrző a sík végű szármaró vagy a sarokrádiuszos maró egyenes, álló tengelyű forgácsoló mozgásait belemarás szempontjából a tömörtest-modellhez képest ellenőrizte (az íves vagy billentett mozgások a biztonság érdekében belemarásnak számítanak), de ezeknél a maróknál nem mérte a megmaradó anyagot. A 3D Finish Waterline esetében a megadott Stepdown fogásmélységnél méri; ott is megjelenik ez a figyelmeztetés, ha a modellnek több lapja van, mint amennyit a vizsgálat mintavételez, vagy ha a szinteken belül lefelé néző lap van. Az MCP `verify` ezt `rest_unjudged` típusként jelenti.
 
-**Megoldás.** Mivel a nem mért megmaradó ráhagyást a rendszer soha nem tekinti nullának, ez a figyelmeztetés visszatartja a posztolást. Az Envelope simítási műveletekhez használjon gömbvégű marót, vagy posztolás előtt ellenőrizze a művelet módját és a szerszám típusát.
+**Megoldás.** Mivel a nem mért megmaradó anyagot a rendszer soha nem tekinti nullának, ez a figyelmeztetés visszatartja a posztolást. Az Envelope simítási műveletekhez használjon gömbvégű marót, vagy posztolás előtt ellenőrizze a művelet módját és a szerszám típusát.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
-**Jelentés.** A sík végű szármaróval vagy sarokrádiuszos maróval végzett 3D Finish Waterline olyan ráhagyást hagy, amelyet a maró nem ér el: ha úgy állna be, hogy ott érintse a modellt, belevágna egy szomszédos lapba. A szokásos ok egy belső sarok, amelynek sugara kisebb a szerszám sugaránál. A szám a legnagyobb megmaradt ráhagyás, a művelet fogásai alapján mérve. Az MCP `verify` ezt `rest_unformed` típusként jelenti.
+**Jelentés.** A sík végű szármaróval vagy sarokrádiuszos maróval végzett 3D Finish Waterline olyan anyagot hagy meg, amelyet a maró nem ér el: ha úgy állna be, hogy ott érintse a modellt, belevágna egy szomszédos lapba. A szokásos ok egy belső sarok, amelynek sugara kisebb a szerszám sugaránál. A szám a legnagyobb megmaradt anyagvastagság, a művelet fogásai alapján mérve. Az MCP `verify` ezt `rest_unformed` típusként jelenti.
 
 **Megoldás.** A figyelmeztetés akkor is visszatartja a posztolást, ha egy későbbi művelet kimunkálná a sarkot. Használjon olyan szerszámot, amelynek sugara nem nagyobb a sarok sugaránál.
 

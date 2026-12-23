@@ -14,15 +14,30 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 9 class A in 5125 warning segments (0.18 in 100).
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 11 (13) | 1 / 2 (3) | not run | 0 / 4 |
-| site/content | 4738 | 4709 | 29 | 38 / 71 (108) | 8 / 22 (30) | not run | 8 / 87 |
+| docs/user-guide | 530 | 530 | 0 | 2 / 11 (13) | 1 / 2 (3) | 0 / 2 (2) | 0 / 4 |
+| site/content | 4738 | 4738 | 0 (29 in the first report) | 38 / 71 (108) | 8 / 22 (30) | 1 / 7 (7) | 8 / 87 |
+
+No segment is open: `status` and `check` find a translation for each segment of both parts, also for the 29 that the first report counted as refused.
+
+## Read 3
+
+A script listed every segment whose English holds a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3447 of the 5239 different segments (303 of the user guide, 3144 of the site). They were read in 43 parts of about 80, each by a fresh Claude Opus reader with the translator rules and a list of errors that came back in earlier reads. The readers were subagents of the job's own session, not separate `claude -p` runs; their tokens are not in the table below.
+
+- **How the read was controlled.** Each reader wrote down, for each segment, the English words that carry the instruction and the Hungarian words that carry the same; all segments are in these logs. Each part also had 4 planted errors (a "not" or "only" dropped, a side, an order or a limit turned round), which were only in the readers' copies. The readers found 164 of 172. Of the 8 that they missed, 4 drop the word *csak*, 3 drop a *nem* (in two of these the meaning stays the same) and 1 has *minden* for *egyetlen*. The true text of the 172 planted segments was read in 2 more parts.
+- **A word count for "only" and "not".** Because the readers missed *csak* most often, a script compared the number of these words in the English and the Hungarian of each listed segment. It found no lost word: the segments that it listed are program messages that stay in English, or say the same in other words.
+- **Result.** 1 segment of class A and 9 of class B. Each was checked beside the English; 9 were corrected. One of class B was not applied: `c39cab9d39277395` calls feed moves past the end of the stock *üresjárat*, which is the glossary word for that. Because class A is not above 10, there was no read 4.
+- **Class A.** `f179920751f54150` (command line page): the collision check of the machine parts was limited to collisions between the machine's own parts. The English has no such limit.
+- **Class B.** `dd74d35f1867fe1e` and `2175b17b72b9872a` (the ends of the wire cut are clear of the material, not idle moves), `a43bcce1468e054a` (a body as a spindle or a lathe body, not placed like one), `51ebf73846597ecb` (tabs of the program, not holding tabs), `4e082cb9ebe9c70f` (does not reset the tool life, not "does not restore"), `2cf3eb8651d20a38` (take the finishing cut, not complete the job), `e8231c48e2f66858` (a cone and square shoulders, not conical shoulders), `16b775f54dd06156` (material left over, not an allowance).
+- **The same errors in other segments, corrected too and not counted above.** Material left over: `1c7d38110b0481f6`, `4f07c066e2a3126e`. The finishing cut: `e94dd814fe9dd6fb`, `b80d8b611b6182ae`.
+- **Page errors.** Three references on the Agie page did not have the words of their headings. The headings `6e541e7705d8f899` and `2c427be828a44350` and the reference in `85791cf4a8324cc6` agree now.
+
+This is still a machine read. It does not replace the native review.
 
 ## Glossary flags kept, with the reason
 
@@ -120,7 +135,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 3 page errors, 0 segments missing; glossary: 539 uses, 431 ok, 107 other sense, 1 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 539 uses, 429 ok, 109 other sense, 1 violations.
 - `site/content`: 0 page errors, 0 segments missing; glossary: 7890 uses, 6776 ok, 1078 other sense, 36 violations.
 
 ## Time and tokens
