@@ -27,7 +27,7 @@ the rows, and `ring.rs` at 424 lines was over the 400-line limit of the reposito
 flat face under it) have the same shape on all ten arms, so both rings are 10 and the greatest
 common divisor is 10; the step is not the same on every arm, so 10 fails and no smaller pattern is
 tried: the issue's part gave 6 rows, five of them one step each. The divisors of 10 include 5, and
-on every fifth arm the step is the same, so the part gives 2 rows of 5 places every 72 degrees,
+on every second arm the step is the same, so the part gives 2 rows of 5 places every 72 degrees,
 each with the faces of all five of its arms (`ten_arms_of_two_thicknesses_give_a_row_each`). The
 fluted cup still tries 16 first and keeps its 4 rows; trying a smaller number can only merge steps
 that are the same on every copy, never drop a step, because a step that fails every number stays
