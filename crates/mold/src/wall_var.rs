@@ -152,7 +152,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
-    let pairs = solid::pairs(field);
+    let pairs = solid::pairs(field, p.brep);
     // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))

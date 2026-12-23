@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the height of a rim or a bead narrower than the wall for a main wall, and keeps a small tapered edge at every sample spacing; only a taper next to the edge counts for it, not one elsewhere on the part.

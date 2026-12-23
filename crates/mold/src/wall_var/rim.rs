@@ -33,10 +33,13 @@ pub(super) fn nominal(field: &Field) -> Option<f64> {
 }
 
 /// True when the measure at sample `i` (thickness `t`) is the height of a rim or a ledge, not a
-/// wall of the part (CamCraftLabs#1068): the ray runs along the pull, the two skins of the measure
-/// are narrower than the nominal wall, and either the measure is thinner than the nominal wall or
-/// no taper leads the region up from the wall it belongs to. A rim at least as wide as the nominal
-/// wall is a wall of its own -- a shelf the part stands on -- and is not a ledge.
+/// wall of the part (CamCraftLabs#1068): the ray runs along the pull, one of the two skins of the
+/// measure is narrower than the nominal wall and stands out of the part -- past one end of its
+/// narrowest chord the part ends (`stands_out`) -- and either the measure is thinner than the
+/// nominal wall or no taper leads the region up from the wall it belongs to. A rim at least as
+/// wide as the nominal wall is a wall of its own -- a shelf the part stands on -- and is not a
+/// ledge. The floor of a hole, a pocket or a groove is narrow too, but the part goes on past its
+/// edges under the walls round it: its measure is a wall (review of CamCraftLabs#1080).
 pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) -> bool {
     let f = p.field;
     let s = &f.samples[i];
@@ -47,39 +50,70 @@ pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) 
         return false;
     };
     let across = sub(s.p, scale(s.n, t));
-    let width = face_width(p.mesh, s.face, s.p, s.n).min(face_width(p.mesh, g, across, f.back[i]));
-    if width >= nominal {
-        return false;
-    }
-    t < nominal || !super::solid::behind_a_taper(p, i, t, pairs)
+    let narrow = [(s.face, s.p, s.n), (g, across, f.back[i])]
+        .into_iter()
+        .filter_map(|(face, at, n)| {
+            let (w, d, ends) = face_width(p.mesh, face, at, n)?;
+            (w < nominal).then_some((at, n, d, ends))
+        })
+        .any(|(at, n, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(ends.1 - ends.0)));
+    narrow && (t < nominal || !super::solid::behind_a_taper(p, i, t, pairs))
+}
+
+/// True when the part ends past one end of the chord `lo..hi` of a face through `at` along `d`
+/// (outward normal `n`): a point just past that end, a quarter of `depth` into the part, is
+/// outside it. A rim's face ends at the rim's outer side; a floor's ends at the walls round it,
+/// and the part goes on under them.
+fn stands_out(mesh: &Mesh, (at, n, d): (V, V, V), (lo, hi): (f64, f64), depth: f64) -> bool {
+    let past = 0.05 * (hi - lo) + 1e-3;
+    [(lo - past, -1.0), (hi + past, 1.0)]
+        .into_iter()
+        .any(|(x, way)| {
+            let q = sub(add(at, scale(d, x)), scale(n, depth / 4.0));
+            !inside(mesh, q, scale(d, way))
+        })
+}
+
+/// True when `q` is inside the closed mesh: the first surface that a ray from `q` along `u`,
+/// tilted a little off the axes, meets faces along the ray (the ray leaves the part there).
+fn inside(mesh: &Mesh, q: V, u: V) -> bool {
+    let u = unit(add(u, [0.000_123_7, 0.000_271_3, 0.000_191_9]));
+    mesh.hit(q, u)
+        .and_then(|(_, k)| mesh.tris.get(k))
+        .is_some_and(|t| dot(t.n, u) > 0.0)
 }
 
 /// The least width of face `f` through the point `p` (outward normal `n`): the shortest chord of
-/// the face over `WIDTH_DIRECTIONS` directions in the face at `p` (our own choice). A direction
-/// whose line leaves the face at once (a curved face met across the grain) does not narrow it.
-fn face_width(mesh: &Mesh, f: usize, p: V, n: V) -> f64 {
+/// the face over `WIDTH_DIRECTIONS` directions in the face at `p` (our own choice), with its
+/// direction and its ends along it from `p`. A direction whose line leaves the face at once (a
+/// curved face met across the grain) does not narrow it; None when no direction meets the face.
+fn face_width(mesh: &Mesh, f: usize, p: V, n: V) -> Option<(f64, V, (f64, f64))> {
     let e1 = if n[0].abs() < 0.9 {
         unit(cross(n, [1.0, 0.0, 0.0]))
     } else {
         unit(cross(n, [0.0, 1.0, 0.0]))
     };
     let e2 = cross(n, e1);
-    let mut least = f64::MAX;
+    let mut least: Option<(f64, V, (f64, f64))> = None;
     for k in 0..WIDTH_DIRECTIONS {
         let a = (k as f64) * std::f64::consts::PI / WIDTH_DIRECTIONS as f64;
         let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
-        least = least.min(chord(mesh, f, p, d));
+        if let Some((lo, hi)) = chord(mesh, f, p, d)
+            && least.is_none_or(|l| hi - lo < l.0)
+        {
+            least = Some((hi - lo, d, (lo, hi)));
+        }
     }
     least
 }
 
-/// The length of the part of the line through `p` along `d` that lies inside face `f`: the piece
-/// of the line the face covers at `p`, or all of it when the line leaves the face's plane at once
-/// and the face is met across the grain. The point may lie a little off the plane (the ray's hit
+/// The ends along `d`, from `p`, of the part of the line through `p` along `d` that lies inside
+/// face `f`: the piece of the line the face covers at `p`; None when the line leaves the face's
+/// plane at once and the face is met across the grain. The point may lie a little off the plane (the ray's hit
 /// point): each triangle is met in the plane through `p` parallel to it. A face with a hole -- a
 /// rim ring -- has its far side in another piece of the line, and the hole keeps the two apart:
 /// the width of the ring at `p` is the piece at `p`, not the whole line (CamCraftLabs#1068).
-fn chord(mesh: &Mesh, f: usize, p: V, d: V) -> f64 {
+fn chord(mesh: &Mesh, f: usize, p: V, d: V) -> Option<(f64, f64)> {
     let tol = 1e-6;
     // The pieces of the line inside the face: one interval per triangle the line meets.
     let mut pieces: Vec<(f64, f64)> = Vec::new();
@@ -110,7 +144,7 @@ fn chord(mesh: &Mesh, f: usize, p: V, d: V) -> f64 {
         }
     }
     if pieces.is_empty() {
-        return f64::MAX;
+        return None;
     }
     // The piece at `p`: grow from it through the pieces it joins, the triangles tiling the face.
     let (mut lo, mut hi) = (0.0, 0.0);
@@ -125,5 +159,5 @@ fn chord(mesh: &Mesh, f: usize, p: V, d: V) -> f64 {
             }
         }
     }
-    (hi - lo).max(0.0)
+    Some((lo, hi.max(lo)))
 }

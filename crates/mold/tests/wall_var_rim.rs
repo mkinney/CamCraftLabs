@@ -2,9 +2,11 @@
 //! a rim at least as wide as the nominal wall is a wall of its own. The sweep counts the runs whose
 //! reported range ends outside the wall and the floor.
 //! Provenance: our own test geometry; the issue's example box is CamCraftLabs#1068's.
-use machinability::brep::{Brep, Face};
-use machinability::geom::{V, cross, dot, len, sub};
+mod rim_parts;
+
+use machinability::brep::Brep;
 use mold::Settings;
+use rim_parts::{rimmed_box, rimmed_cup};
 
 /// The measured texts of the MOLD-WALL-VAR findings of a part.
 fn measured(part: &Brep, material: &str, spacing: f64) -> Vec<String> {
@@ -20,292 +22,6 @@ fn measured(part: &Brep, material: &str, spacing: f64) -> Vec<String> {
         .filter(|f| f.rule_id == "MOLD-WALL-VAR")
         .map(|f| f.why.measured.clone().unwrap_or_default())
         .collect()
-}
-
-#[derive(Default)]
-struct Builder {
-    faces: Vec<Face>,
-}
-
-impl Builder {
-    fn face(&mut self, normal: V, quads: Vec<[V; 4]>) {
-        let id = self.faces.len();
-        let mut f = Face {
-            tolerance: 0.0,
-            id,
-            kind: "plane".into(),
-            area: 0.0,
-            normal,
-            origin: None,
-            axis: None,
-            radius: None,
-            concave: None,
-            vertices: Vec::new(),
-            triangles: Vec::new(),
-        };
-        for q in quads {
-            // Wind the quad so its normal agrees with the intended one.
-            let q = if dot(cross(sub(q[1], q[0]), sub(q[2], q[0])), normal) < 0.0 {
-                [q[0], q[2], q[1], q[3]]
-            } else {
-                q
-            };
-            let at = f.vertices.len();
-            f.vertices.extend(q);
-            f.triangles.push([at, at + 1, at + 2]);
-            f.triangles.push([at, at + 2, at + 3]);
-            f.area += len(cross(sub(q[2], q[0]), sub(q[3], q[1]))) / 2.0;
-        }
-        self.faces.push(f);
-    }
-
-    /// A quad with the given normal.
-    fn quad(&mut self, normal: V, q: [V; 4]) {
-        self.face(normal, vec![q]);
-    }
-
-    /// A disk of radius `rad` at height `z`: facing down when `down`.
-    fn fan(&mut self, rad: f64, z: f64, down: bool) {
-        let k = 96;
-        let id = self.faces.len();
-        let mut f = Face {
-            tolerance: 0.0,
-            id,
-            kind: "plane".into(),
-            area: 0.0,
-            normal: [0.0, 0.0, if down { -1.0 } else { 1.0 }],
-            origin: None,
-            axis: None,
-            radius: None,
-            concave: None,
-            vertices: vec![[0.0, 0.0, z]],
-            triangles: Vec::new(),
-        };
-        for i in 0..k {
-            let t = (if down { -(i as f64) } else { i as f64 }) * std::f64::consts::TAU / k as f64;
-            let at = f.vertices.len();
-            f.vertices.push([rad * t.cos(), rad * t.sin(), z]);
-            f.triangles
-                .push([0, at, if down { (at + 1) % k + 1 } else { (at % k) + 1 }]);
-            f.area += rad * rad * std::f64::consts::PI / k as f64;
-        }
-        self.faces.push(f);
-    }
-
-    /// A cylindrical shell of radius `rad` from z0 to z1: facing in when `inner`.
-    fn shell(&mut self, rad: f64, z0: f64, z1: f64, inner: bool) {
-        let k = 96;
-        let id = self.faces.len();
-        let mut f = Face {
-            tolerance: 0.0,
-            id,
-            kind: "cylinder".into(),
-            area: 0.0,
-            normal: [0.0; 3],
-            origin: Some([0.0, 0.0, z0]),
-            axis: Some([0.0, 0.0, 1.0]),
-            radius: Some(rad),
-            concave: Some(inner),
-            vertices: Vec::new(),
-            triangles: Vec::new(),
-        };
-        for i in 0..k {
-            let t0 = i as f64 * std::f64::consts::TAU / k as f64;
-            let t1 = (i + 1) as f64 * std::f64::consts::TAU / k as f64;
-            let p = |t: f64, z: f64| [rad * t.cos(), rad * t.sin(), z];
-            let (a, b, c, d) = (p(t0, z0), p(t1, z0), p(t1, z1), p(t0, z1));
-            let at = f.vertices.len();
-            f.vertices.extend([a, b, c, d]);
-            if inner {
-                f.triangles.push([at, at + 2, at + 1]);
-                f.triangles.push([at, at + 3, at + 2]);
-            } else {
-                f.triangles.push([at, at + 1, at + 2]);
-                f.triangles.push([at, at + 2, at + 3]);
-            }
-            f.area += rad * (t1 - t0) * (z1 - z0);
-        }
-        self.faces.push(f);
-    }
-
-    /// A flat annulus from `r0` to `r1` at height `z`: facing down when `down`.
-    fn annulus(&mut self, r0: f64, r1: f64, z: f64, down: bool) {
-        let k = 96;
-        let id = self.faces.len();
-        let mut f = Face {
-            tolerance: 0.0,
-            id,
-            kind: "plane".into(),
-            area: 0.0,
-            normal: [0.0, 0.0, if down { -1.0 } else { 1.0 }],
-            origin: None,
-            axis: None,
-            radius: None,
-            concave: None,
-            vertices: Vec::new(),
-            triangles: Vec::new(),
-        };
-        let pt = |rad: f64, i: usize| {
-            let t = (if down { -(i as f64) } else { i as f64 }) * std::f64::consts::TAU / k as f64;
-            [rad * t.cos(), rad * t.sin(), z]
-        };
-        for i in 0..k {
-            let j = (i + 1) % k;
-            let (a, b, c, d) = (pt(r0, i), pt(r1, i), pt(r1, j), pt(r0, j));
-            let at = f.vertices.len();
-            f.vertices.extend([a, b, c, d]);
-            f.triangles.push([at, at + 1, at + 2]);
-            f.triangles.push([at, at + 2, at + 3]);
-            f.area += (r1 * r1 - r0 * r0) * std::f64::consts::PI / k as f64;
-        }
-        self.faces.push(f);
-    }
-}
-
-impl From<Builder> for Brep {
-    fn from(b: Builder) -> Brep {
-        Brep {
-            volume: 1.0,
-            faces: b.faces,
-            edges: Vec::new(),
-        }
-    }
-}
-
-/// A square open box `s` x `s` x `h` high, walls `w`, floor `f`, with a rim around the outside of
-/// the top edge: `rw` wide (outward) and `rh` high (down from the top).
-fn rimmed_box(s: f64, h: f64, w: f64, f: f64, rw: f64, rh: f64) -> Brep {
-    let (ro, ri) = (s / 2.0 + rw, s / 2.0 - w);
-    let hs = s / 2.0;
-    let zb = h - rh;
-    let mut b = Builder::default();
-    b.quad(
-        [0.0, 0.0, -1.0],
-        [
-            [-hs, -hs, 0.0],
-            [hs, -hs, 0.0],
-            [hs, hs, 0.0],
-            [-hs, hs, 0.0],
-        ],
-    );
-    b.quad(
-        [0.0, 0.0, 1.0],
-        [[-ri, -ri, f], [ri, -ri, f], [ri, ri, f], [-ri, ri, f]],
-    );
-    // Cavity sides, facing in.
-    b.quad(
-        [-1.0, 0.0, 0.0],
-        [[ri, -ri, f], [ri, ri, f], [ri, ri, h], [ri, -ri, h]],
-    );
-    b.quad(
-        [1.0, 0.0, 0.0],
-        [[-ri, -ri, f], [-ri, ri, f], [-ri, ri, h], [-ri, -ri, h]],
-    );
-    b.quad(
-        [0.0, -1.0, 0.0],
-        [[-ri, ri, f], [ri, ri, f], [ri, ri, h], [-ri, ri, h]],
-    );
-    b.quad(
-        [0.0, 1.0, 0.0],
-        [[-ri, -ri, f], [ri, -ri, f], [ri, -ri, h], [-ri, -ri, h]],
-    );
-    // Outer wall sides below the rim, facing out.
-    b.quad(
-        [0.0, -1.0, 0.0],
-        [
-            [-hs, -hs, 0.0],
-            [hs, -hs, 0.0],
-            [hs, -hs, zb],
-            [-hs, -hs, zb],
-        ],
-    );
-    b.quad(
-        [0.0, 1.0, 0.0],
-        [[-hs, hs, 0.0], [hs, hs, 0.0], [hs, hs, zb], [-hs, hs, zb]],
-    );
-    b.quad(
-        [-1.0, 0.0, 0.0],
-        [
-            [-hs, -hs, 0.0],
-            [-hs, hs, 0.0],
-            [-hs, hs, zb],
-            [-hs, -hs, zb],
-        ],
-    );
-    b.quad(
-        [1.0, 0.0, 0.0],
-        [[hs, -hs, 0.0], [hs, hs, 0.0], [hs, hs, zb], [hs, -hs, zb]],
-    );
-    // Rim underside, z = zb, facing down: four bands under the rim only (outside the wall).
-    b.quad(
-        [0.0, 0.0, -1.0],
-        [[-ro, hs, zb], [ro, hs, zb], [ro, ro, zb], [-ro, ro, zb]],
-    );
-    b.quad(
-        [0.0, 0.0, -1.0],
-        [[-ro, -ro, zb], [ro, -ro, zb], [ro, -hs, zb], [-ro, -hs, zb]],
-    );
-    b.quad(
-        [0.0, 0.0, -1.0],
-        [[hs, -ro, zb], [ro, -ro, zb], [ro, ro, zb], [hs, ro, zb]],
-    );
-    b.quad(
-        [0.0, 0.0, -1.0],
-        [[-ro, -ro, zb], [-hs, -ro, zb], [-hs, ro, zb], [-ro, ro, zb]],
-    );
-    // Rim outer sides, facing out.
-    b.quad(
-        [0.0, -1.0, 0.0],
-        [[-ro, -ro, zb], [ro, -ro, zb], [ro, -ro, h], [-ro, -ro, h]],
-    );
-    b.quad(
-        [0.0, 1.0, 0.0],
-        [[-ro, ro, zb], [ro, ro, zb], [ro, ro, h], [-ro, ro, h]],
-    );
-    b.quad(
-        [-1.0, 0.0, 0.0],
-        [[-ro, -ro, zb], [-ro, ro, zb], [-ro, ro, h], [-ro, -ro, h]],
-    );
-    b.quad(
-        [1.0, 0.0, 0.0],
-        [[ro, -ro, zb], [ro, ro, zb], [ro, ro, h], [ro, -ro, h]],
-    );
-    // Top ring, z = h, facing up: from the cavity to the rim outer.
-    b.quad(
-        [0.0, 0.0, 1.0],
-        [[-ro, ri, h], [ro, ri, h], [ro, ro, h], [-ro, ro, h]],
-    );
-    b.quad(
-        [0.0, 0.0, 1.0],
-        [[-ro, -ro, h], [ro, -ro, h], [ro, -ri, h], [-ro, -ri, h]],
-    );
-    b.quad(
-        [0.0, 0.0, 1.0],
-        [[ri, -hs, h], [ro, -hs, h], [ro, hs, h], [ri, hs, h]],
-    );
-    b.quad(
-        [0.0, 0.0, 1.0],
-        [[-ro, -hs, h], [-ri, -hs, h], [-ri, hs, h], [-ro, hs, h]],
-    );
-    b.into()
-}
-
-/// A cup: outside radius `r`, height `h`, walls and floor `w` and `f`, with a bead around the
-/// outside near the top: `bw` wide and `bh` high.
-fn rimmed_cup(r: f64, h: f64, w: f64, f: f64, bw: f64, bh: f64) -> Brep {
-    let (ri, rb, zb) = (r - w, r + bw, h - bh);
-    let mut b = Builder::default();
-    // Bottom disk, facing down; floor top, facing up.
-    b.fan(r, 0.0, true);
-    b.fan(ri, f, false);
-    // Cavity wall at ri, facing in; outer wall at r below the bead; bead outer at rb.
-    b.shell(ri, f, h, true);
-    b.shell(r, 0.0, zb, false);
-    b.shell(rb, zb, h, false);
-    // Bead underside, facing down; top ring, facing up.
-    b.annulus(r, rb, zb, true);
-    b.annulus(ri, rb, h, false);
-    b.into()
 }
 
 /// The two ends of a measured text: "variation 30.1 % (1.50 to 1.95 mm, nominal wall 1.50 mm)".
@@ -334,21 +50,61 @@ fn wrong(found: &[String], wall: f64, floor: f64, spacing: f64) -> bool {
 
 #[test]
 fn the_rim_of_the_issue_box_is_not_a_wall() {
-    // The issue's example: 45 x 45 x 15, wall 3.3, floor 5, rim 1.4 wide and 2.45 high. At 2 mm
-    // main gives 77.3 % (2.45 to 5.00 mm): the height of the rim for a wall. The right answer is
-    // 3.30 to 5.00, the wall and the floor.
-    let found = measured(&rimmed_box(45.0, 15.0, 3.3, 5.0, 1.4, 2.45), "pp", 2.0);
-    assert_eq!(
-        found,
-        vec!["variation 51.5 % (3.30 to 5.00 mm, nominal wall 3.30 mm)".to_string()],
-        "{found:?}"
+    // The issue's example: 45 x 45 x 15, wall 3.3, floor 5, rim 1.4 wide and 2.45 high. On the
+    // closed mesh main gives 54.3 % (2.45 to 5.00 mm) at 1, 0.5 and 0.25 mm: the height of the rim
+    // for a wall. The right answer is 3.30 to 5.00, the wall and the floor, at every spacing. The
+    // nominal is the median wall measure, as on main: the floor has more samples than the walls,
+    // so the median lands on the rim-and-wall measure, 4.70 mm, between them (main gives the same
+    // nominal; the 3.30 mm of the older test mesh came from its inverted and missing triangles).
+    let part = rimmed_box(45.0, 15.0, 3.3, 5.0, 1.4, 2.45);
+    for spacing in [2.0, 1.0, 0.5, 0.25] {
+        let found = measured(&part, "pp", spacing);
+        assert_eq!(
+            found,
+            vec!["variation 36.2 % (3.30 to 5.00 mm, nominal wall 4.70 mm)".to_string()],
+            "{spacing}"
+        );
+    }
+}
+
+#[test]
+fn the_mesh_check_finds_a_hole_an_overlap_and_a_turned_triangle() {
+    // The parts above are checked closed when they are built; the check itself must refuse the
+    // faults of the older test meshes (review of CamCraftLabs#1080).
+    let good = rimmed_box(45.0, 15.0, 3.3, 5.0, 1.4, 2.45);
+    let volume = 45.0 * 45.0 * 12.55 + 4.0 * 23.9 * 23.9 * 2.45 - 4.0 * 19.2 * 19.2 * 10.0;
+    let refused =
+        |b: Brep| std::panic::catch_unwind(|| rim_parts::assert_closed(&b, volume)).is_err();
+    let mut hole = good.clone();
+    hole.faces.pop();
+    assert!(refused(hole), "a hole");
+    let mut overlap = good.clone();
+    let mut again = overlap.faces[0].clone();
+    again.id = overlap.faces.len();
+    overlap.faces.push(again);
+    assert!(refused(overlap), "an overlap");
+    let mut turned = good.clone();
+    // The old winding fix: the quad (0, 2, 1, 3), two triangles that overlap and leave a hole.
+    turned.faces[0].triangles = vec![[0, 2, 1], [0, 1, 3]];
+    assert!(refused(turned), "a turned quad");
+}
+
+#[test]
+fn the_floor_of_a_blind_hole_is_a_wall() {
+    // A block 16 x 16 x 14 with a blind hole 4 mm across and 12 deep (the MOLD-CORE-PIN test part
+    // of CamCraftLabs#610): the floor of the hole is narrower than the 6 mm walls round it, but the
+    // part goes on past its edge under them, so its 2 mm is a wall, not the height of a ledge. Main
+    // reports 2.00 mm to the walls; the first rim rule lost it (review of CamCraftLabs#1080).
+    let path = format!(
+        "{}/../../data/mold/test-parts/pin_blind_deep.brep.json",
+        env!("CARGO_MANIFEST_DIR")
     );
-    // At finer samples the ends stay the wall and the floor; the nominal text may land on the
-    // rim-and-wall measure (4.70 mm), which lies between them (CamCraftLabs#1068).
-    for spacing in [1.0, 0.5, 0.25] {
-        let found = measured(&rimmed_box(45.0, 15.0, 3.3, 5.0, 1.4, 2.45), "pp", spacing);
+    let text = std::fs::read_to_string(path).expect("the part reads");
+    let part = Brep::from_json(&text).expect("the part parses");
+    for spacing in [2.0, 1.0, 0.5] {
+        let found = measured(&part, "pp", spacing);
         assert_eq!(found.len(), 1, "{spacing}: {found:?}");
-        assert!(found[0].contains("3.30 to 5.00 mm"), "{spacing}: {found:?}");
+        assert!(found[0].contains("(2.00 to 6."), "{spacing}: {found:?}");
     }
 }
 
@@ -384,9 +140,10 @@ fn sweep(
 ) -> Vec<String> {
     let mut bad = Vec::new();
     for &(s, h, w, f, rw, rh) in boxes {
+        let part = rimmed_box(s, h, w, f, rw, rh);
         for m in materials {
             for &sp in spacings {
-                let found = measured(&rimmed_box(s, h, w, f, rw, rh), m, sp);
+                let found = measured(&part, m, sp);
                 if wrong(&found, w, f, sp) {
                     bad.push(format!(
                         "box {s}x{s}x{h} w{w} f{f} rim {rw}x{rh} {m} at {sp}: {found:?}"
@@ -396,9 +153,10 @@ fn sweep(
         }
     }
     for &(r, w, bw, bh) in cups {
+        let part = rimmed_cup(r, r, w, w, bw, bh);
         for m in materials {
             for &sp in spacings {
-                let found = measured(&rimmed_cup(r, r, w, w, bw, bh), m, sp);
+                let found = measured(&part, m, sp);
                 if wrong(&found, w, w, sp) {
                     bad.push(format!(
                         "cup r{r} w{w} bead {bw}x{bh} {m} at {sp}: {found:?}"

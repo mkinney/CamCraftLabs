@@ -195,6 +195,30 @@ fn a_small_tapered_edge_is_a_wall_at_every_spacing() {
 }
 
 #[test]
+fn a_taper_far_away_does_not_make_a_lip_a_wall() {
+    // A plate 2 mm thick with a lip 1.8 mm wide and 3 mm high at one end, and a small taper up to
+    // 2.2 mm 30 mm away at the other (review of CamCraftLabs#1080 at 1a49ec17). The taper's rays
+    // meet the bottom at about 3 mm too, but it leads no wall up to the lip: 3 mm is the height of
+    // the lip, as with the 2.01 mm peak, and the plate gives nothing.
+    for peak in [2.2, 2.01] {
+        let top = [
+            [-20.0, 2.0],
+            [-19.75, peak],
+            [-19.75, 2.0],
+            [10.0, 2.0],
+            [10.0, 3.0],
+            [11.8, 3.0],
+        ];
+        for m in ["pp", "abs"] {
+            for spacing in [1.0, 0.5, 0.25] {
+                let found = findings(&top, m, spacing);
+                assert!(found.is_empty(), "{peak}, {m} at {spacing}: {found:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing() {
     // CamCraftLabs#1068: a plate 0.7 mm thick with an edge 1.05 mm thick; at 0.25 mm the edge
     // falls into groups each under the 5 % share. The nominal is the median of the wall measures
