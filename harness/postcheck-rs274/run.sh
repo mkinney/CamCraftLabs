@@ -4,16 +4,18 @@
 # as an external program in its own throwaway container (lane/nc-sim-rs274.sh; nothing is
 # linked, vendored or installed on the host), and compares the two (compare.py).
 #
-# usage: harness/postcheck-rs274/run.sh <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|-]
+# usage: harness/postcheck-rs274/run.sh <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|- [<limits.json>]]
 #
 # <list-file>: one program path per line, relative to <programs-root>.
 # <control>: a built-in binding of camcraft-postcheck (linuxcnc, tormach-pathpilot, ...).
+# <limits.json>: machine limits for the checker (--limits). rs274 has tools 1 to 1000 in its table, so
+# limits with "tools": [[1, 1000]] make the two read the same tool table.
 # Writes <fresh-out-dir>/canon/<path>.canon, <fresh-out-dir>/postcheck/<path>.json and
 # <fresh-out-dir>/postcheck/compare.json, and prints the comparison. Needs Docker on the host.
 set -eu
 
-if [ $# -lt 4 ] || [ $# -gt 5 ]; then
-  echo "usage: $0 <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|-]" >&2
+if [ $# -lt 4 ] || [ $# -gt 6 ]; then
+  echo "usage: $0 <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|- [<limits.json>]]" >&2
   exit 2
 fi
 # Physical paths throughout (cd -P, pwd -P): a logical `..` after a symlink would name a
@@ -71,6 +73,12 @@ for name in names:
               file=sys.stderr)
         sys.exit(2)
 ' "$root" "$list"
+# Refuse limits that cannot be read before reserving output; the checker reads what is in them.
+limits=${6:-}
+if [ -n "$limits" ] && { [ ! -f "$limits" ] || [ ! -r "$limits" ]; }; then
+  printf 'postcheck: cannot read machine limits %s; fix the path and retry\n' "$limits" >&2
+  exit 2
+fi
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 # Name inaccessible parents before output reservation or tool startup.
@@ -138,7 +146,7 @@ while IFS= read -r f; do
   status=0
   # Open the report for the group separately: a shell redirection failure can
   # return 1 too, but only a checker process may report completed findings.
-  if { "$bin" --control "$control" --json "$root/$f" || status=$?; } > "$out/postcheck/$f.json"; then
+  if { "$bin" --control "$control" ${limits:+--limits "$limits"} --json "$root/$f" || status=$?; } > "$out/postcheck/$f.json"; then
     :
   else
     echo "postcheck: cannot write checker report for $f; comparison not run" >&2

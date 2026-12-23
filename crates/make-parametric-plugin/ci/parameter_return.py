@@ -15,7 +15,8 @@ After each step the bodies, the failing features and every point of the sketch a
 case does not run. Where "typed" and "by hand" differ, SolidCraft does it; that is only reported.
 SolidCraft 0.67.0 does: a dimension whose own number is typed keeps its first point, and one that
 names a parameter is left to the solver, which may move both ends (its
-crates/engine/src/cmd/parameters.rs, `keep_dimension_start`; Apache-2.0).
+crates/engine/src/cmd/parameters.rs, `keep_dimension_start`; Apache-2.0). SolidCraft 0.68.0 and
+0.70.0 do the same. Reported: https://github.com/tangency-labs/solidcraft/issues/38040
 A design of the config is a path in the checkout of SolidCraft (--solidcraft-repo, only read), or,
 with "own": true, beside the config. Commands run as argument lists, never through a shell.
 Original code, against SolidCraft 0.67.0's `sketch.inspect`, `parameters.add` and `parameters.change`.
