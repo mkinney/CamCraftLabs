@@ -1,0 +1,43 @@
+# provenance: product-term glossary (CamCraftLabs#756), book pass for id: native words read in native mold books and rules (ids in book-sources.tsv and book-sources-products.tsv) for the sense of terms-products.tsv; one word and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	id	cetakan	ID-IMDIA-MOLD p. 2	medium	book pass 2026-12-23
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	id	mold	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term
+400	injection molding	forming a part by forcing molten plastic into a closed mold	id	proses injeksi	ID-IMDIA-MOLD p. 6	medium	book pass 2026-12-23; also: proses injeksi plastik p. 10
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	id	compress process	ID-IMDIA-MOLD p. 2	medium	book pass 2026-12-23; the book keeps the English term
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	id	transfer process	ID-IMDIA-MOLD p. 6	medium	book pass 2026-12-23; the book keeps the English term
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	id	2 plate	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term; also: 2 plate mold p. 24
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	id	3 plate	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	id	fixed side	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	id	movable side	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term
+409	parting line	line on the part where the mold halves meet and leave a mark	id	parting line	ID-IMDIA-MOLD p. 22	medium	book pass 2026-12-23; the book keeps the English term; also: PL p. 22
+415	slider	block that slides across the pull direction to form and then release an undercut	id	slide core	ID-IMDIA-MOLD p. 58	medium	book pass 2026-12-23; the book keeps the English term
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	id	slide miring	ID-IMDIA-MOLD p. 60	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	id	instalasi pengeluaran produk	ID-IMDIA-MOLD p. 28	medium	book pass 2026-12-23; also: perangkat pengeluaran produk PDF p. 30
+417	ejector	mechanism that pushes the finished part out of the mold	id	alat ejector	ID-IMDIA-MOLD PDF p. 8	medium	book pass 2026-12-23; the book keeps the English term
+418	ejector pin	pin that pushes the part or runner out of the opened mold	id	pin untuk mengeluarkan	ID-IMDIA-MOLD p. 28	medium	book pass 2026-12-23
+418	ejector pin	pin that pushes the part or runner out of the opened mold	id	ejector pin	ID-IMDIA-MOLD p. 28	medium	book pass 2026-12-23; the book keeps the English term
+419	gate	narrow opening where the material passes from the runner into the cavity	id	gate	ID-IMDIA-MOLD p. 50	medium	book pass 2026-12-23; the book keeps the English term
+420	edge gate	gate in the side of the part at the parting plane	id	side gate	ID-IMDIA-MOLD p. 54	medium	book pass 2026-12-23; the book keeps the English term
+421	fan gate	wide, thin gate that spreads out from the runner into the part	id	fan gate	ID-IMDIA-MOLD PDF p. 56	medium	book pass 2026-12-23; the book keeps the English term
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	id	submarine gate	ID-IMDIA-MOLD p. 54	medium	book pass 2026-12-23; the book keeps the English term; also: tunnel gate p. 54
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	id	pin point gate	ID-IMDIA-MOLD p. 14	medium	book pass 2026-12-23; the book keeps the English term; also: pinpoint gate PDF p. 56
+425	runner	channel that carries material from the sprue to the gates	id	runner	ID-IMDIA-MOLD p. 50	medium	book pass 2026-12-23; the book keeps the English term
+427	sprue	main channel from the nozzle or pouring point to the runners	id	sprue	ID-IMDIA-MOLD p. 50	medium	book pass 2026-12-23; the book keeps the English term
+430	vent	very shallow gap that lets trapped air leave the cavity	id	alur pembuangan gas dan udara	ID-IMDIA-MOLD PDF p. 76	medium	book pass 2026-12-23; also: alur pembuangan gas/udara p. 102
+430	vent	very shallow gap that lets trapped air leave the cavity	id	ventilasi	ID-IMDIA-MOLD PDF p. 86	medium	book pass 2026-12-23
+431	flash	thin unwanted skin of material that leaks out between mold faces	id	flash	ID-IMDIA-MOLD p. 102	medium	book pass 2026-12-23; the book keeps the English term
+432	ejection	pushing the finished part out of the mold	id	pengeluaran produk	ID-IMDIA-MOLD PDF p. 64	medium	book pass 2026-12-23
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	id	tanda cekung	ID-IMDIA-MOLD p. 100	medium	book pass 2026-12-23
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	id	cekungan	ID-IMDIA-MOLD p. 96	medium	book pass 2026-12-23
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	id	sink mark	ID-IMDIA-MOLD p. 96	medium	book pass 2026-12-23; the book keeps the English term
+434	weld line	visible and often weaker seam where two flow fronts meet	id	weld line	ID-IMDIA-MOLD PDF p. 102	medium	book pass 2026-12-23; the book keeps the English term
+435	short shot	part that is incomplete because the material did not fill the whole cavity	id	kekurangan pengisian	ID-IMDIA-MOLD p. 102	medium	book pass 2026-12-23
+435	short shot	part that is incomplete because the material did not fill the whole cavity	id	short shot	ID-IMDIA-MOLD p. 102	medium	book pass 2026-12-23; the book keeps the English term
+437	warpage	distortion of a part out of its intended shape as it cools or cures	id	melengkung	ID-IMDIA-MOLD p. 100	medium	book pass 2026-12-23
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	id	penyusutan	ID-IMDIA-MOLD p. 96	medium	book pass 2026-12-23; also: susut p. 8
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	id	land	ID-IMDIA-MOLD PDF p. 76	medium	book pass 2026-12-23; the book keeps the English term
+451	demold	take the cured or cooled part out of the mold	id	pelepasan produk	ID-IMDIA-MOLD PDF p. 88	medium	book pass 2026-12-23
+454	resin	liquid or raw polymer that is cured or molded into a part	id	resin	ID-IMDIA-MOLD p. 2	medium	book pass 2026-12-23; the book keeps the English term
+457	melt temperature	temperature of the molten plastic as it enters the mold	id	temperatur material plastik	ID-IMDIA-MOLD p. 86	medium	book pass 2026-12-23; also: temperatur cairan plastik p. 16
+458	mold temperature	temperature the mold surface is held at	id	temperatur mold	ID-IMDIA-MOLD p. 16	medium	book pass 2026-12-23; also: suhu mold PDF p. 74
+461	clamp force	force that holds the mold shut against the filling pressure	id	clamping force	ID-IMDIA-MOLD p. 90	medium	book pass 2026-12-23; the book keeps the English term; also: tenaga clamping p. 90
