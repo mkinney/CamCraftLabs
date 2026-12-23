@@ -62,6 +62,18 @@ test("many calls in a row, with a large program, stay correct", () => {
   assert.equal(linter.lint("fanuc-0if-mc", example).findings.length > 0, true);
 });
 
+// CamCraftLabs#1086: the taper of a wire EDM program against the limit of its machine.
+test("the taper check compares a program with the machine, or says that it was skipped", () => {
+  const program = "G51 T40.\nG01 X10.\nM02\n";
+  const inputs = { control: "charmilles-wedm", machine: "robofil-240", thickness: "50", setup: "standard" };
+  const levels = (more) => linter.taper({ ...inputs, ...more }, program).items.map((i) => i.severity);
+  assert.deepEqual(levels({}), ["error"]);
+  const { setups } = linter.machines().find((m) => m.id === "robofil-240");
+  assert.deepEqual(levels({ setup: setups.find((s) => s.includes("kit")) }), []);
+  assert.deepEqual(levels({ machine: "" }), ["note"]);
+  assert.equal(linter.taper({ ...inputs, control: "grbl" }, program).wire, false);
+});
+
 // CamCraftLabs#379: the size limit, by the file's size on the page and again in the module.
 test("a file over 64 MB is refused by its size; one of exactly 64 MB is taken", async () => {
   const { MAX_FILE_MB, tooLarge } = await import(pathToFileURL(join(dir, "files.js")).href);
@@ -93,7 +105,7 @@ test("the page makes no request except to its own files", async () => {
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js", "files.js"]) {
+  for (const name of ["app.js", "glue.js", "files.js", "taper.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
