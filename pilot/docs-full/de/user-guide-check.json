@@ -1,0 +1,31 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "de": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 964,
+    "ok": 794,
+    "other_sense": 167,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "342e0e9c1cc37236",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c3a7830bf48d2110",
+      "term": "entry"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "849f6610982eeb54",
+      "term": "boundary"
+     }
+    ]
+   }
+  }
+ }
+}
