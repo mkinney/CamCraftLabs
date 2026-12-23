@@ -41,9 +41,11 @@ pub struct Round {
 struct Outline {
     /// The setup cuts some of them.
     cut: bool,
-    /// Two opposite sides stay uncut: any at all, and enough for jaws (`grip` by `grip`).
+    /// Two opposite sides stay uncut, of any size.
     opposite: bool,
-    jaws: bool,
+    /// Two opposite sides stay uncut with enough area for jaws (`grip` by `grip`): how far the
+    /// jaws must open for the closest two, square to those sides.
+    jaws: Option<f64>,
 }
 
 /// The geometry of one setup that the ways are matched against.
@@ -52,7 +54,7 @@ pub struct Facts {
     height: f64,
     /// The part's smallest box size.
     min_size: f64,
-    /// The part's smaller extent square to the tool: what jaws must open to.
+    /// The part's smallest width square to the tool, however the part is turned.
     across: f64,
     /// The vise pair with the smallest opening, and the part's extent along those jaws.
     pair: Option<(Pair, f64)>,
@@ -92,10 +94,10 @@ pub fn facts(brep: &Brep, mesh: &Mesh, before: &[Setup], p: &Setup, s: &Settings
     Facts {
         height: extent(brep, d),
         min_size: size[0].min(size[1]).min(size[2]),
-        across: extent(brep, u).min(extent(brep, v)),
+        across: narrowest(brep, u, v),
         pair,
         round,
-        outline: outline(mesh, d, (u, v), &cut, s.min_grip),
+        outline: outline(brep, mesh, d, (u, v), &cut, s.min_grip),
         seat: plan::seat(brep, d, &p.faces, s.min_grip),
         holes: earlier_holes(brep, before, d),
     }
@@ -163,24 +165,32 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
             .seat
             .filter(|_| f.holes >= HOLES)
             .map(|face| tr!("holdways.reason.own_holes", n = f.holes, face = face)),
-        ways::PLATE_CLAMPS => f
-            .seat
-            .filter(|_| gripped.is_none() && f.across > limit)
-            .map(|face| {
+        ways::PLATE_CLAMPS => f.seat.filter(|_| gripped.is_none()).and_then(|face| {
+            if f.across > limit {
                 let w = f1(f.across);
-                tr!(
+                return Some(tr!(
                     "holdways.reason.plate_clamps",
                     face = face,
                     w = w,
                     vise = vise
-                )
-            }),
-        ways::SOFT_JAWS => {
-            let fits = gripped.is_none() && !thin && f.outline.jaws && f.across <= limit;
-            fits.then(|| tr!("holdways.reason.soft_jaws", w = f1(f.across), vise = vise))
-        }
+                ));
+            }
+            // Narrow enough, but the setup cuts the near sides and leaves the far ones.
+            let w = f1(f.outline.jaws.filter(|w| *w > limit)?);
+            Some(tr!(
+                "holdways.reason.plate_sides",
+                face = face,
+                w = w,
+                vise = vise
+            ))
+        }),
+        ways::SOFT_JAWS => f
+            .outline
+            .jaws
+            .filter(|w| gripped.is_none() && !thin && *w <= limit)
+            .map(|w| tr!("holdways.reason.soft_jaws", w = f1(w), vise = vise)),
         ways::STOCK_LEFT => {
-            let none = f.outline.cut && !f.outline.jaws && f.pair.is_none();
+            let none = f.outline.cut && f.outline.jaws.is_none() && f.pair.is_none();
             none.then(|| tr!("holdways.reason.stock_left"))
         }
         ways::TABS_FRAME => {
@@ -246,7 +256,7 @@ fn round_stock(brep: &Brep, p: &Setup, s: &Settings) -> Option<Round> {
 /// The sides of the part square to `d`: whether the setup cuts some, and whether two opposite
 /// ones stay for jaws. A side counts when nothing of the part lies in front of it, and jaws reach
 /// it only when the outermost surface on that side stays (not the floor of a pocket behind it).
-fn outline(mesh: &Mesh, d: V, (u, v): (V, V), cut: &[usize], grip: f64) -> Outline {
+fn outline(brep: &Brep, mesh: &Mesh, d: V, (u, v): (V, V), cut: &[usize], grip: f64) -> Outline {
     struct Side {
         normal: V,
         middle: V,
@@ -270,9 +280,10 @@ fn outline(mesh: &Mesh, d: V, (u, v): (V, V), cut: &[usize], grip: f64) -> Outli
             });
         }
     }
-    // The uncut area that a jaw closing against `c` can press on.
-    let free = |c: V| -> f64 {
+    // The uncut area that a jaw closing against `c` can press on, and the sum of its normals.
+    let free = |c: V| -> (f64, V) {
         let (mut outer, mut inner, mut area) = (f64::MIN, f64::MIN, 0.0);
+        let mut facing = [0.0; 3];
         for x in sides.iter().filter(|x| dot(x.normal, c) >= FACING) {
             let t = dot(x.middle, c);
             if x.cut {
@@ -280,9 +291,14 @@ fn outline(mesh: &Mesh, d: V, (u, v): (V, V), cut: &[usize], grip: f64) -> Outli
             } else {
                 inner = inner.max(t);
                 area += x.area;
+                facing = add(facing, scale(x.normal, x.area));
             }
         }
-        if inner > outer - TOL { area } else { 0.0 }
+        if inner > outer - TOL {
+            (area, facing)
+        } else {
+            (0.0, [0.0; 3])
+        }
     };
     let mut out = Outline {
         cut: sides.iter().any(|x| x.cut),
@@ -291,9 +307,14 @@ fn outline(mesh: &Mesh, d: V, (u, v): (V, V), cut: &[usize], grip: f64) -> Outli
     for k in 0..TURNS {
         let a = std::f64::consts::PI * k as f64 / TURNS as f64;
         let c = add(scale(u, a.cos()), scale(v, a.sin()));
-        let least = free(c).min(free(scale(c, -1.0)));
+        let ((one, n), (other, m)) = (free(c), free(scale(c, -1.0)));
+        let least = one.min(other);
         out.opposite |= least > 0.0;
-        out.jaws |= least > 0.0 && least >= grip * grip - TOL;
+        if least > 0.0 && least >= grip * grip - TOL {
+            // The jaws stand square to the sides they press on, not to the direction tried.
+            let open = extent(brep, unit(sub(n, m)));
+            out.jaws = Some(out.jaws.map_or(open, |w| w.min(open)));
+        }
     }
     out
 }
@@ -321,4 +342,46 @@ fn extent(brep: &Brep, d: V) -> f64 {
         .map(|v| dot(*v, d))
         .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)));
     if lo > hi { 0.0 } else { hi - lo }
+}
+
+/// The part's smallest width in the plane of `u` and `v`: the smallest distance between two
+/// parallel lines with the whole part between them. One of them lies on an edge of the convex
+/// outline, so each edge is tried.
+fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
+    let turn = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| {
+        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    };
+    let mut points: Vec<[f64; 2]> = brep
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter())
+        .map(|q| [dot(*q, u), dot(*q, v)])
+        .collect();
+    points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    // The lower half of the outline from left to right, then the upper half back.
+    let mut hull: Vec<[f64; 2]> = Vec::new();
+    for back in [false, true] {
+        let start = hull.len();
+        for i in 0..points.len() {
+            let q = points[if back { points.len() - 1 - i } else { i }];
+            while hull.len() >= start + 2
+                && turn(hull[hull.len() - 2], hull[hull.len() - 1], q) <= 0.0
+            {
+                hull.pop();
+            }
+            hull.push(q);
+        }
+    }
+    let width = hull
+        .windows(2)
+        .filter_map(|e| {
+            let long = (e[1][0] - e[0][0]).hypot(e[1][1] - e[0][1]);
+            let far = hull
+                .iter()
+                .map(|q| turn(e[0], e[1], *q))
+                .fold(0.0, f64::max);
+            (long > TOL).then_some(far / long)
+        })
+        .fold(f64::MAX, f64::min);
+    if width == f64::MAX { 0.0 } else { width }
 }

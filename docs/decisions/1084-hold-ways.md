@@ -50,7 +50,9 @@ The conditions, with the choices that no book numbers:
 - `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
   it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
 - `own_holes`: at least two holes, because one screw lets the part turn, all cut by an earlier setup.
-- `plate_clamps`: the part is wider than the vise both ways square to the tool.
+- `soft_jaws`: the opening is measured square to the two uncut sides, not across the narrowest part.
+- `plate_clamps`: the part is wider than the vise at its narrowest (however it is turned), or the
+  closest two opposite sides that stay uncut are farther apart than the vise.
 - `tabs_frame`: the part's smallest size is under `min_grip`. It ranks last, because a frame of stock
   is decided before the part is cut.
 

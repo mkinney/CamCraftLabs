@@ -83,8 +83,8 @@ Before this, `loft_overhang` with `--directions 6` had 3 setups (right, back, fr
 | tape, glue or a vacuum table | a flat face under the whole part, and the part is thinner than `min_grip` | Fitzpatrick 662-663; Hoffman 54-58; Saunders items 7-8 |
 | toe or side clamps at the edges | the same thin part, and two opposite edges that this setup does not cut | Carr Lane 51, 53-54 |
 | a plate with the part's own holes | a flat face under the whole part, and at least two through holes along the tool that an earlier setup made | Hoffman 218; Carr Lane 53-54 |
-| clamps on a plate | a flat face under the whole part, which is wider than the vise both ways | Fitzpatrick 662; Hoffman 156 |
-| soft jaws cut to the outline | no pair for plain jaws, but two opposite sides that this setup does not cut, and the part is at least `min_grip` tall and no wider than the vise | Carr Lane 55, 332; Hoffman 53, 218, 285; Fitzpatrick 347-348, 660-661 |
+| clamps on a plate | a flat face under the whole part, which is wider than the vise at its narrowest, however it is turned; or the closest two opposite sides that this setup does not cut are farther apart than the vise | Fitzpatrick 662; Hoffman 156 |
+| soft jaws cut to the outline | no pair for plain jaws, but two opposite sides that this setup does not cut, and the part is at least `min_grip` tall and, measured across those two sides, no wider than the vise | Carr Lane 55, 332; Hoffman 53, 218, 285; Fitzpatrick 347-348, 660-661 |
 | grip stock left on, cut off last | the setup cuts sides of the part and leaves no two opposite ones for jaws | our own rule (the plinth or tab fix of MACH-HOLD) |
 | tabs, or a frame of stock left round the part | the part's smallest size is under `min_grip` | Saunders item 9 |
 

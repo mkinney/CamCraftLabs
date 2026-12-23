@@ -11,6 +11,10 @@
 //! - A long bar (300 x 40 x 20): a vise across the 40 mm, never across the 300 mm; the ends stick
 //!   out of the jaws and want support.
 //! - A large plate (300 x 250 x 20): no 4 in vise takes it: clamps on a plate, no soft jaws.
+//! - A bar whose long sides lean in towards the top (150 x 80 x 20, 4 mm each): the top setup cuts
+//!   those sides and leaves the ends, 150 mm apart: clamps on a plate. Turned over, with the sides
+//!   done: soft jaws across the 80 mm.
+//! - A block (95 x 95 x 20) that lies turned in the file is still 95 mm wide: no plate for it.
 //! - `machinability_demo` (120 x 80 x 40 with an R6 boss) and `thin_tube` (a block with an R8
 //!   tube on it): blocks, held in a vise. The boss is cut, and it is not the part's outline.
 //! - `round_bar` (R15 x 60): standing, a chuck or collet first, V jaws next, soft jaws bored to
@@ -123,6 +127,96 @@ fn a_long_bar_is_held_across_and_a_large_plate_is_clamped_down() {
     );
     let a = analyze("plate", &block([300.0, 250.0, 20.0]), &s).expect("analyze");
     assert_eq!(ids(&a, 0), ["plate_clamps"]);
+}
+
+/// Every point of the part moved by `to`; the normals stay.
+fn moved(b: &mut Brep, to: impl Fn(&mut V)) {
+    for f in &mut b.faces {
+        f.vertices.iter_mut().for_each(&to);
+        f.origin.iter_mut().for_each(&to);
+    }
+    for e in &mut b.edges {
+        [&mut e.a, &mut e.b, &mut e.mid].into_iter().for_each(&to);
+    }
+}
+
+/// `block(size)` with its two long sides leaning in by `lean` at the top.
+fn leaning(size: V, lean: f64) -> Brep {
+    let mut b = block(size);
+    moved(&mut b, |p| {
+        if p[2] > size[2] / 2.0 {
+            p[1] -= lean * p[1].signum();
+        }
+    });
+    let l = size[2].hypot(lean);
+    for f in b.faces.iter_mut().filter(|f| f.normal[1].abs() > 0.5) {
+        f.normal = [0.0, f.normal[1] * size[2] / l, lean / l];
+        f.area *= l / size[2];
+    }
+    b
+}
+
+/// The part turned about the vertical axis.
+fn turned(mut b: Brep, degrees: f64) -> Brep {
+    let (sin, cos) = degrees.to_radians().sin_cos();
+    let to = |p: &mut V| *p = [p[0] * cos - p[1] * sin, p[0] * sin + p[1] * cos, p[2]];
+    moved(&mut b, to);
+    b.faces.iter_mut().for_each(|f| to(&mut f.normal));
+    b
+}
+
+#[test]
+fn soft_jaws_close_on_the_sides_that_stay_not_on_the_narrow_ones_being_cut() {
+    let s = Settings::default();
+    let bars = [
+        ([150.0, 80.0, 20.0], 4.0),
+        ([300.0, 60.0, 20.0], 5.0),
+        ([300.0, 60.0, 20.0], 1.0),
+    ];
+    for (size, lean) in bars {
+        let a = analyze("bar", &leaning(size, lean), &s).expect("analyze");
+        assert_eq!(a.setup_plan[0].faces, [2, 3]);
+        assert_eq!(ids(&a, 0), ["plate_clamps"], "{size:?}");
+        let (why, apart) = (reason(&a, 0, 0), format!("{:.1} mm apart", size[0]));
+        assert!(why.contains(&apart), "{why}");
+    }
+    // The first bar from the top, then turned over with the sides done; also turned in the file.
+    let setup = |side: &str, z: f64, faces: &[usize], face: usize| Setup {
+        side: side.into(),
+        direction: [0.0, 0.0, z],
+        faces: faces.to_vec(),
+        hold: Hold::Seat { face },
+    };
+    let plan = [
+        setup("top", 1.0, &[2, 3, 5], 4),
+        setup("bottom", -1.0, &[4], 5),
+    ];
+    for angle in [0.0, 7.0, 45.0] {
+        let b = turned(leaning(bars[0].0, bars[0].1), angle);
+        let ways = holdways::advices(&b, &Mesh::from_brep(&b), &plan, &s).expect("advices");
+        let ids: Vec<Vec<&str>> = ways
+            .iter()
+            .map(|w| w.iter().map(|w| w.id.as_str()).collect())
+            .collect();
+        assert_eq!(ids, [["plate_clamps"], ["soft_jaws"]], "at {angle}");
+        assert!(ways[0][0].reason.contains("150.0 mm apart"), "{ways:?}");
+        assert!(ways[1][0].reason.contains("80.0 mm across"), "{ways:?}");
+    }
+}
+
+#[test]
+fn the_width_of_a_part_does_not_depend_on_how_it_lies_in_the_file() {
+    let s = Settings::default();
+    for angle in [0.0, 7.0, 30.0, 45.0] {
+        let a = analyze("block", &turned(block([95.0, 95.0, 20.0]), angle), &s);
+        let a = a.expect("analyze");
+        assert!(!ids(&a, 0).contains(&"plate_clamps"), "{:?}", ids(&a, 0));
+        let a = analyze("block", &turned(block([110.0, 105.0, 20.0]), angle), &s);
+        let a = a.expect("analyze");
+        assert_eq!(ids(&a, 0)[0], "plate_clamps", "at {angle}");
+        let why = reason(&a, 0, 0);
+        assert!(why.contains("105.0 mm across"), "at {angle}: {why}");
+    }
 }
 
 #[test]
