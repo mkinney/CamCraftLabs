@@ -21,7 +21,7 @@ All are ranges that the control accepts. The manual says that its table of word 
 | `X`, `Y`, `U`, `V`, `Z` | -9999.999 to +9999.999 mm | programming manual p. 1.5 | agrees; control range, not a travel |
 | wire offset | up to 999.999 mm, either sign | programming manual p. 2.16 | agrees |
 | smallest angle step | 0.00001 deg | programming manual p. 1.6 | agrees; p. 2.22 gives 0.001 deg for the taper angle, and p. 1.6 has a setting that coarsens the step to 0.001 |
-| taper extension kit | up to 45 deg | options manual, section "Extension for taper angle", p. 3 | agrees; ROBOFIL 240, 440, 240cc, 440cc only, and only with the kit |
+| taper extension kit | up to 45 deg | options manual, section "Extension for taper angle", p. 3 | agrees; ROBOFIL 240, 440, 240cc, 440cc only, and only with the kit (the option table on p. 0.6 marks it for the 240SL and 440SL too: `1090-robofil-sl-taper-kit.md`) |
 
 `sodick-edm` has no taper or travel limit among its facts.
 
