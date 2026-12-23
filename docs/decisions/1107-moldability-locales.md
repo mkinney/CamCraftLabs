@@ -43,6 +43,10 @@ the stem check would demand wrong German. The finding, hint and data texts of th
 not in these catalogs yet: they are one catalog of their own, in English, and the next PRs translate
 them with the rest of the languages (the issue's own split).
 
+The `glossary_terms` CI lane (CamCraftLabs#1125) runs the Rust tests that read `data/glossary/`
+when a pull request changes the glossary alone; `tests/translations.rs` reads it (the shop terms),
+so the lane runs it beside Make Parametric's, and `scripts/workflows/test_scope.py` holds the list.
+
 **Cost to change.** A later change of the loading way touches `build.rs`, `src/text.rs` and
 `tests/translations.rs` only; the ids and the JSON files stay. Dropping the leak would mean a
 `String`-returning catalog and a new `declarations` variant in `plugin-panel` and the WIT glue.
