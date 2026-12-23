@@ -30,4 +30,9 @@ that is a guess, and it could put an older build over a newer one.
 6,000 entries and 1.6 MB there is room for about four times the files. After
 that the job stops red again and a run by hand deploys.
 
+GitHub's own `paths:` filter of the workflow also reads at most 300 files of a
+push. One push of more than 300 files with a site input behind them may start
+no run. An older run then answers `newer` and ends green without a deploy,
+although no newer run exists. A run by hand on `main` deploys it.
+
 **Cost to change.** One function in `site_newer.py` and three lines of the step.
