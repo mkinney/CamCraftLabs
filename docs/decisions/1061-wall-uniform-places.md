@@ -69,7 +69,10 @@ CamCraftLabs#1098 such a step tries the smaller patterns after the steps of the 
 grouped, and only when none of those is near: the cup keeps its rows, and arms over and under the
 tolerance in turn give one row. The range takes the largest change found at each place. Two samples of one
 flat ramp over a flat face count with the cosine of its slope when a row chooses the sample it shows,
-as their rays are longer than the wall: `copies::square_change`.) `copies::fit`
+as their rays are longer than the wall: `copies::square_change`. A row can hold two steps, one above the
+other, as the flat between them is a face of both: the places and the range are those of the step that
+the row shows, and a turn that this step misses is a place when the samples of that copy show it with
+the same walls.) `copies::fit`
 looks at every turn before it answers, and a turn where the copies differ wins over one under the
 tolerance: stopping at the first turn that is not a step made the answer hang on the order of the
 copies (nine pads with steps of 0.40, 0.27 and 0.65 mm in turn gave `Under` for the 0.40 mm step,

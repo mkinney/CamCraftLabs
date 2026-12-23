@@ -4,7 +4,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::axis::Axis;
-use crate::copies::{Place, copies, counts, fit, row_places};
+use crate::copies::{Place, copies, counts, fit, row_places, shown};
 use crate::refine::{Grid, Step};
 use crate::repeat::same_kinds;
 use crate::repeat::{closes, copy, related, same_change, steps_of_one, stood, turned_from, widen};
@@ -24,6 +24,8 @@ pub(crate) struct Repeat {
     pub turns: usize,
     /// The steps found on any of the copies.
     pub steps: Vec<usize>,
+    /// The one of them that the row shows.
+    pub shown: usize,
     /// The faces of the steps, with all their copies.
     pub faces: Vec<usize>,
     /// The step's change at the places it is measured, least and greatest (CamCraftLabs#1061).
@@ -205,11 +207,15 @@ pub(crate) fn repeats(
                 .flat_map(|f| (0..n).map(move |k| (f, k)));
             let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
             // The places the row claims, and the change measured at them (CamCraftLabs#1061).
-            let (count, range) = row_places(part, steps, &gsteps, n, reach);
+            let Some(shown) = shown(field, steps, &gsteps) else {
+                continue;
+            };
+            let (count, range) = row_places(part, steps, (&gsteps, shown), n, reach);
             out.push(Repeat {
                 count,
                 turns: n,
                 steps: gsteps,
+                shown,
                 faces: faces.into_iter().collect(),
                 range,
             });

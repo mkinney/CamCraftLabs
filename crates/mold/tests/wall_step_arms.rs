@@ -19,24 +19,32 @@ fn rows(arms: &[(f64, f64)]) -> Vec<String> {
 
 /// The rows of `rows`, with ramps `ramp` mm long.
 fn rows_with_ramp(arms: &[(f64, f64)], ramp: f64) -> Vec<String> {
-    let empty = || Brep {
-        volume: 0.0,
-        faces: Vec::new(),
-        edges: Vec::new(),
-    };
-    let mut part = empty();
-    for (k, &(height, out)) in arms.iter().enumerate() {
+    let outline = |&(height, out): &(f64, f64)| {
         let t = 2.0 + height;
-        let outline = [
+        vec![
             [0.0, 0.0],
             [10.0, 0.0],
             [10.0, t],
             [2.0 + ramp + out, t],
             [2.0 + out, 2.0],
             [0.0, 2.0],
-        ];
+        ]
+    };
+    rows_of(&arms.iter().map(outline).collect::<Vec<_>>())
+}
+
+/// The rows of a part with an arm for each outline (along the arm, up), evenly spaced about Z.
+fn rows_of(arms: &[Vec<[f64; 2]>]) -> Vec<String> {
+    let empty = || Brep {
+        volume: 0.0,
+        faces: Vec::new(),
+        edges: Vec::new(),
+    };
+    let mut part = empty();
+    for (k, outline) in arms.iter().enumerate() {
         let mut arm = empty();
-        let plate = prism(&outline.map(|p| (p, 0.0)), 10.0);
+        let outline: Vec<_> = outline.iter().map(|&p| (p, 0.0)).collect();
+        let plate = prism(&outline, 10.0);
         add_moved(&mut arm, &plate, [20.0, 0.0, 0.0]);
         let turn = 360.0 / arms.len() as f64 * k as f64;
         add_moved(&mut part, &turned(&arm, turn, 0.0), [0.0, 0.0, 0.0]);
@@ -186,6 +194,63 @@ fn arms_over_and_under_the_tolerance_in_turn_are_one_row() {
             assert_eq!(rows.len(), 1, "{n} {over} {under}: {rows:#?}");
             let places = format!("at {} places, every {:.1} degrees", n / 2, 720.0 / n as f64);
             assert!(rows[0].contains(&places), "{places}: {}", rows[0]);
+        }
+    }
+}
+
+/// Arms with a second step of `second` mm that starts `flat` mm after the ramp of the first one
+/// (review of CamCraftLabs#1102). Returns the rows with places that go down to the 2 mm wall.
+fn first_step_of_two(arms: &[(f64, f64)], second: f64, flat: f64) -> Vec<String> {
+    let outline = |&(height, out): &(f64, f64)| {
+        let (t, x) = (2.0 + height, 3.4 + flat);
+        vec![
+            [0.0, 0.0],
+            [16.0, 0.0],
+            [16.0, t + second],
+            [x + 0.4, t + second],
+            [x, t],
+            [3.4 + out, t],
+            [3.0 + out, 2.0],
+            [0.0, 2.0],
+        ]
+    };
+    let rows = rows_of(&arms.iter().map(outline).collect::<Vec<_>>());
+    let first = |r: &String| r.contains("to 2.00 mm within") && r.contains("places");
+    rows.into_iter().filter(first).collect()
+}
+
+/// The flat between two steps is a face of both, and one row can hold samples of both: the range is
+/// still that of the step the row names, wherever the lower arm is. It said "the same step".
+#[test]
+fn a_second_step_does_not_hide_the_lower_arm() {
+    // (With 2 mm between them the two steps of the other parts are found as one.)
+    for (n, height, low, flats) in [
+        (4, 0.6, 0.5, vec![2.0, 4.0]),
+        (4, 0.8, 0.65, vec![4.0]),
+        (6, 0.6, 0.5, vec![4.0]),
+    ] {
+        for flat in flats {
+            for odd in 0..n {
+                let rows = first_step_of_two(&one_odd(n, height, odd, (low, 0.0)), 0.6, flat);
+                let want =
+                    format!("A like step of {low:.2} to {height:.2} mm is found at {n} places");
+                assert!(!rows.is_empty(), "{height} {flat} {odd}");
+                let right = |r: &String| r.contains(&want);
+                assert!(rows.iter().all(right), "{height} {flat} {odd}: {rows:#?}");
+            }
+        }
+    }
+}
+
+/// The lower arm also has a later ramp, so the first step turned onto it misses its thick wall. The
+/// samples of that arm show the step, so it is a place. It counted only by the second step.
+#[test]
+fn an_arm_whose_own_samples_show_the_step_is_a_place() {
+    for n in [3, 4] {
+        for odd in 0..n {
+            let rows = first_step_of_two(&one_odd(n, 0.5, odd, (0.4, 0.15)), 0.5, 2.0);
+            let places = format!("is found at {n} places");
+            assert!(rows.iter().any(|r| r.contains(&places)), "{odd}: {rows:#?}");
         }
     }
 }
