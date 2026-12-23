@@ -24,6 +24,9 @@ class TextOnly(unittest.TestCase):
         self.assertEqual(pull_request("docs/evaluation-site-new-page.md"), NONE)
         self.assertEqual(pull_request("pilot/docs-full/ja/site/ja/guide/reference/cycles.md",
                                       "tools/docs-i18n/report.d/ja.txt", "scripts/site/docs_site.py"), NONE)
+        # The names of these occur in the crates, for files of other folders.
+        self.assertEqual(pull_request("pilot/docs-full/ja/site/ja/guide/fundamentals/surface-finish.md",
+                                      "scripts/site/build.sh"), NONE)
 
     def test_one_other_file_starts_them(self):
         for path in ("crates/mold/src/lib.rs", "Cargo.lock", "Cargo.toml", "data/mold/expected.json",
@@ -73,7 +76,9 @@ class NoCrateReadsTheText(unittest.TestCase):
 
     def test_a_common_name_is_searched_with_its_folder(self):
         self.assertEqual(needle("tools/docs-i18n/README.md"), b"docs-i18n/README.md")
+        self.assertEqual(needle("docs/README.md"), b"docs/README.md")
         self.assertEqual(needle("docs/mold.md"), b"mold.md")
+        self.assertEqual(needle("scripts/site/build.sh"), b"site/build.sh")
         self.assertTrue(all(matches([glob.replace("**", "x")], TEXT) for glob in READ_WHOLE))
 
 
