@@ -16,7 +16,7 @@ CamCraft má pro oba druhy jeden ovládací prvek: skupinu **Tilted plane (3+2)*
 
 ## Nastavení
 
-1. Připojte soubor stroje s rotační osou, kterou potřebujete (viz [seznam dodávaných strojů](@/guide/multi-axis/_index.md)).
+1. Nasaďte soubor stroje s rotační osou, kterou potřebujete (viz [seznam dodávaných strojů](@/guide/multi-axis/_index.md)).
 2. Přidejte rovinnou operaci. Naklopení přijímají: Face, 2D Contour, 2D Pocket, Slot, Trace, 2D Adaptive, Offset 2D, Engrave, 2D Chamfer a Circular. Vrtání, 3D operace a operace víceosového obrábění, soustružení, Trochoidal Slot, Probe a Plasma naklopení nemají.
 3. V jejích vlastnostech zaškrtněte **Tilted plane (3+2)**. Nastavte **Tool axis A** a **Tool axis B** (ve stupních) a **Plane origin** X, Y a Z (bod, ve kterém je ukotvena rovina řezu, ve světových souřadnicích v mm). A je při vytvoření příkazu omezena na -90..90 a B na -180..180; vše ostatní je odmítnuto. C se ponechává na stroji.
 4. Každý pohyb operace drží tuto jednu polohu. Výběry, ofsety a hranice operace se čtou v naklopené rovině s vlastními osami X a Y této roviny.

@@ -15,17 +15,88 @@
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 9 class A in 5113 warning segments (0.18 in 100).
+6. A third meaning read of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
+
+The rule of the run did not ask for read 3 (read 2: 9 class A in 5113 warning segments, 0.18 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 1 / 4 (5) | 1 / 3 (4) | not run | 2 / 15 |
-| site/content | 4726 | 4697 | 29 | 34 / 63 (97) | 8 / 14 (22) | not run | 3 / 271 |
+| docs/user-guide | 530 | 530 | 0 | 1 / 4 (5) | 1 / 3 (4) | 0 / 1 (1) | 2 / 16 |
+| site/content | 4726 | 4726 | 0 | 34 / 63 (97) | 8 / 14 (22) | 6 / 23 (29) | 3 / 273 |
+
+The first version of this table had 4697 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English, so no segment was open before read 3. The column "Read 3" has
+only what the readers named; the repeats found by a search are below.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs: that command was not permitted in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a failure word; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side (`climb`,
+  `conventional`, `left`, `right`, `inside`, `outside`, `above`, `below`); a sign; a limit; a clamp, a jaw, a spindle, a
+  rapid, a plunge, a retract, a clearance, an offset, a collision or a gouge. That is 3505 of the 5227 segments with words
+  (295 of `docs/user-guide`, 3210 of `site/content`), in 44 parts of about 80, one reader for each part.
+- **The readers' log:** each reader had `rules.md` and a list of 21 returning errors (from the reports of the other
+  languages, and usual mix-ups of shop terms), and wrote for each segment the critical English words and the Czech words
+  that carry them. A script checked that no segment is missing and that the Czech words are in the text. For four parts the
+  closing messages of the reader did not agree with each other, so a second reader read them: one more finding, of class B.
+- **Test of the readers:** a script put 24 faults (a lost "jen", before/after, above/below, must/can, at least/at most and so
+  on) into copies of 2 parts in which the readers had found nothing. The readers found 23 and named nothing else. Missed: a
+  lost "jen" in a text about file names. These faults are plainer than some real ones.
+
+| Read 3 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 6 | 24 | 30 |
+| Same faults in other segments, found by a search | 6 | 23 | 29 |
+
+Each correction was compared with the English before it was applied. None was rejected; some got other words than the reader
+proposed. All went through `plan` and `apply`, and none was refused by the checks. With the search, class A is 12, more
+than 10, so there was a fourth read.
+
+- **A, overrides (6):** feed and rapid overrides set low were *nízké korekce*, small corrections, which can mean nearly full
+  speed. Now the override is on a low percentage.
+- **A, dry run (5):** *zkušební běh* is a trial run and can be a test cut. Now *běh naprázdno*, also on the glossary page.
+- **Clearance as a height (28, one of them A by its reader):** the clearance height was *bezpečná vzdálenost*, a distance. Now
+  *výška bezpečné vzdálenosti*, the words that most pages already had. Real distances (holder, clamps, protected items) stay.
+- **B, "holds the post" (13):** *pozastaví* and *zadrží* read as a delay. Now *blokuje*.
+- **B, clamp codes of a rotary axis (2):** *upnutí*, which reads as clamping the part. Now *zpevnění (zablokování brzdou)*.
+- **B, single ones (5):** a spindle encoder as a speed sensor; air as an air cut; a square rim as a rectangular one; the general
+  form of a message as a shape; a SolidCraft component as a part.
+
+**The review comment on the pull request** is answered too, in 32 more segments that are not counted above: the page error of
+`agie-wire-edm.md` (a heading and the reference to it have the same words now); the English names of the turning operations,
+2D Contour, 2D Chamfer, the multi-axis kinds and Deburr stand beside the Czech in 27 segments; flutes of a tool are *břity*; a
+component of a tool assembly is *díl*.
+
+## Read 4
+
+New readers read the 474 listed segments of the 8 pages with a class A fault (AI agents, MCP, proving out, first continuous
+4-axis part, install, model to machine, laser, glossary) and the 79 segments that read 3 had changed on other pages. That is
+553 segments in 7 parts, after the corrections of read 3, with the same log and check.
+
+| Read 4 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 0 | 1 | 1 |
+| Same fault in other segments, found by a search | 0 | 17 | 17 |
+
+The fault: the machine that is mounted in the project was *připojený stroj*, a connected machine. Now *nasazený stroj*, which
+other pages already had. These 18 corrections were checked by the tool and by the agent that ran the read, not by one more
+reader.
+
+**Not read a third time:** the 1722 segments that the script did not list. This is not a native review. **For the native
+reader:** a mounted machine is also *namontovaný*, *osazený* or *načtený* on some pages, and the lead angle is *předstih* or
+*předklon*; the words are not uniform.
 
 ## Glossary flags kept, with the reason
 
+- `docs/user-guide` f92855f84ac8181f: "component" is an element of a SolidCraft design here, apart from "part"; the glossary word "součást" is the part on this page, so "komponenta" stands.
+- `site/content` c39cab9d39277395: "air" is the space outside the stock here, not an air cut (řez naprázdno), which on this page is the test run. (other sense: air)
+- `site/content` 400c6ff9d28f031e: "component" is a piece of the tool assembly; "součást" is the workpiece on these pages, so "díl" stands. (other sense: component)
+- `site/content` 11ea814649d84283 (new flag, multi-axis): a list of operation names with the English name first; "víceosové hrubování" and "víceosý obrys" say the same as the glossary word.
 - `docs/user-guide` 0a6aaadf6b265acc: "Contour" occurs only in "Wire Contour", the name of a CamCraft operation, which stays in English; the segment has no generic contour to translate as "obrys". (other sense: contour)
 - `docs/user-guide` cb966ab62d2d3a45: Already uses the glossary word: "v dráze" is the locative singular of "dráha" (h changes to z); the checker missed the inflection.
 - `docs/user-guide` 1a69306e02bb8a5b: Already uses the glossary word: "úroveň dna" has "dna", the genitive singular of "dno"; the checker missed the inflection.
@@ -315,10 +386,10 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 530 uses, 420 ok, 96 other sense, 14 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7638 uses, 6420 ok, 942 other sense, 276 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 530 uses, 419 ok, 96 other sense, 15 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7638 uses, 6417 ok, 944 other sense, 277 violations.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

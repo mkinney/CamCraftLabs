@@ -58,7 +58,7 @@ Chybná receptura se odmítne s uvedením názvu nástroje. Tloušťka, šířka
 | Geometrie | Šířka řezné spáry | Hořák: průměr hořáku |
 | Geometrie | Korekce | In computer (ofsetovaná dráha); nebo In control (v řídicím systému, G41/G42) |
 | Geometrie | Směr | Vnější CW, otvory CCW; nebo Reversed: vnější CCW, otvory CW |
-| Výšky | Bezpečná vzdálenost (hořák vypnutý) | 25 nad horní plochou polotovaru |
+| Výšky | Výška bezpečné vzdálenosti (hořák vypnutý) | 25 nad horní plochou polotovaru |
 | Výšky | Horní strana desky / Spodní strana desky | horní plocha modelu / spodní plocha modelu |
 | Výšky | Výška propálení / Výška řezu | Řídicí systém (prázdné) |
 | Průchody | Malý otvor pod | 32 |
@@ -105,7 +105,7 @@ Pravidla vyžadují ofset řezné spáry počítaný počítačem, nikoli G41/G4
 - "cut crossing: contour C...'s cut crosses contour C...'s - the kerf runs through a part already cut" (křížení řezů: řez obrysu C... kříží řez obrysu C... – řezná spára prochází již vyříznutou součástí);
 - "kerf crossing: contour C... comes within a kerf of contour C...'s cut - the torch height control can dive into the open kerf" (křížení řezné spáry: obrys C... se na šířku řezné spáry přibližuje k řezu obrysu C... – regulace výšky hořáku může hořák stáhnout dolů do otevřené řezné spáry).
 
-Tato dvě varování postprocesing nezadrží. Verify uvede každé z nich jako nález druhu `plasma_kerf_crossing` nebo `plasma_tip_up` s `blocks_post: false`. Stejný text je ve varováních operace. Přečtěte si je před postprocesingem: čistý výsledek ověření neznamená, že žádná plazmová varování nejsou.
+Tato dvě varování postprocesing nezablokují. Verify uvede každé z nich jako nález druhu `plasma_kerf_crossing` nebo `plasma_tip_up` s `blocks_post: false`. Stejný text je ve varováních operace. Přečtěte si je před postprocesingem: čistý výsledek ověření neznamená, že žádná plazmová varování nejsou.
 
 **Častá odmítnutí:** "plasma profile: no contour to cut" (plazmový profil: žádný obrys k řezu); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (vybraný obrys kříží sám sebe – dráha řezu nemůže křížit vlastní řeznou spáru); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (vybraný obrys nemá žádnou plochu (smyčka nulové délky nebo s body v přímce) – není co obříznout); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (korekce v řídicím systému vyžaduje přímý náběh dlouhý alespoň jako poloměr řezné spáry – řídicí systém na něm vytvoří ofset; uvádí se i délka náběhu); "the clearance plane (...) must stand above the cut plane (...)" (rovina bezpečné vzdálenosti musí ležet nad rovinou řezu); "plasma profile: the plate's bottom (...) stands above its top (...)" (plazmový profil: spodní strana desky leží nad její horní stranou).
 

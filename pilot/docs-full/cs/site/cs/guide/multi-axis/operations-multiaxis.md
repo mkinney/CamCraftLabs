@@ -13,7 +13,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 Tato stránka je referencí pro druhy ve skupině **Multi-axis** na pásu karet [operací](@/guide/operations/_index.md): 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Multi-Axis Contour, Swarf, Advanced Swarf, Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided, Multi-Axis Rough a Multi-Axis Deburr. Informace o samotných kartách a o tom, co se vybírá kliknutím, najdete na odkazované stránce operací; co obecně znamená odmítnutí, popisuje [Jak číst odmítnutí](@/guide/reference/refusals.md).
 
-Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min), úhly ve stupních. Níže uvedené výchozí hodnoty má nově vytvořená operace: posuvová rychlost 1200, posuvová rychlost zanoření 300, sousledné frézování zapnuto, bezpečná vzdálenost 25 nad horní plochou polotovaru, horní mez na vrchu modelu, dolní mez na spodku modelu, hloubka řezu 5, boční krok 3 a tolerance 0.05. Operace se změněným typem si ponechá čísla, která už měla; změna typu z indexované operace (3+2) zruší její naklopení.
+Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min), úhly ve stupních. Níže uvedené výchozí hodnoty má nově vytvořená operace: posuvová rychlost 1200, posuvová rychlost zanoření 300, sousledné frézování zapnuto, výška bezpečné vzdálenosti 25 nad horní plochou polotovaru, horní mez na vrchu modelu, dolní mez na spodku modelu, hloubka řezu 5, boční krok 3 a tolerance 0.05. Operace se změněným typem si ponechá čísla, která už měla; změna typu z indexované operace (3+2) zruší její naklopení.
 
 Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; šedá ukazuje obrobek. Tato schémata nejsou vygenerované NC dráhy a nemají žádné měřítko.
 
@@ -59,8 +59,8 @@ Operace jede pouze po vnějšku modelu. Kde její pásmo Z narazí na vnitřní 
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Horní Z / Dolní Z | Horní mez je rovina prvního prstence, dolní mez rovina poslední úrovně |
-| Výšky | Přeskok pod bezpečnou vzdáleností (odskok Z) | vypnuto |
+| Výšky | Výška bezpečné vzdálenosti Z / Horní Z / Dolní Z | Horní mez je rovina prvního prstence, dolní mez rovina poslední úrovně |
+| Výšky | Přeskok pod výškou bezpečné vzdálenosti (výška odskoku Z) | vypnuto |
 | Průchody | Předstih / boční naklopení / max. naklopení | 0 / 0 / 90 |
 | Průchody | Zabránit kolizím stopky | vypnuto |
 | Průchody | Výška hřebínku | 0.05: úrovně klesají o 2 x sqrt(poloměr nástroje x výška hřebínku) |
@@ -120,7 +120,7 @@ V katalogu zatím není žádný příklad.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Horní Z / Dolní Z | obráběcí okno; řetězec mimo něj je odmítnut, nikdy se neořízne |
+| Výšky | Výška bezpečné vzdálenosti Z / Horní Z / Dolní Z | obráběcí okno; řetězec mimo něj je odmítnut, nikdy se neořízne |
 | Průchody | Předstih / boční naklopení / max. naklopení | 0 / 0 / 90 |
 | Průchody | Zabránit kolizím stopky | vypnuto |
 | Průchody | Tolerance | 0.05 (pouze mez pro ověření; nic nevytváří) |
@@ -145,7 +145,7 @@ V katalogu zatím není žádný příklad.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Horní Z / Dolní Z | Top je rovina první přímky, Bottom rovina poslední |
+| Výšky | Výška bezpečné vzdálenosti Z / Horní Z / Dolní Z | Top je rovina první přímky, Bottom rovina poslední |
 | Průchody | Boční krok | Auto: podle zákona hřebínků, napříč tvořicími přímkami |
 | Průchody | Předstih / boční naklopení / max. naklopení | 0 / 0 / 90 |
 | Průchody | Výška hřebínku | 0.05 |
@@ -189,8 +189,8 @@ Nastavení jako u operace Swarf a navíc **Pass count** na kartě Passes: 2 u no
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Horní Z / Dolní Z | mapuje se na polohy podél proložené osy: Top, kde běh začíná, Bottom, kde končí |
-| Výšky | Poloměr bezpečné vzdálenosti (Clearance radius) | vypnuto; když je zapnuto, poloměr určuje rychloposuvy a přejezdy a u pole bezpečné vzdálenosti Clearance Z zůstane poznámka. Clearance Z ponechte nad obrobkem: hodnota pod ním může změnit program. Top Z a Bottom Z zůstávají: jsou to polohy podél osy |
+| Výšky | Výška bezpečné vzdálenosti Z / Horní Z / Dolní Z | mapuje se na polohy podél proložené osy: Top, kde běh začíná, Bottom, kde končí |
+| Výšky | Poloměr bezpečné vzdálenosti (Clearance radius) | vypnuto; když je zapnuto, poloměr určuje rychloposuvy a přejezdy a u pole výšky bezpečné vzdálenosti Clearance Z zůstane poznámka. Clearance Z ponechte nad obrobkem: hodnota pod ním může změnit program. Top Z a Bottom Z zůstávají: jsou to polohy podél osy |
 | Průchody | Předstih / boční naklopení / max. naklopení | 0 / 0 / 90, od radiálního směru |
 | Průchody | Výška hřebínku | 0.05: polohy klesají podle zákona hřebínků |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření / Sousledné frézování | 1200 / 300 / zapnuto |
@@ -205,12 +205,12 @@ Nastavení jako u operace Swarf a navíc **Pass count** na kartě Passes: 2 u no
 
 ### Výškové válce operací s rotační osou
 
-Výška, která je poloměrem kolem osy otáčení, se ve 3D pohledu zobrazuje jako průhledný válec kolem této osy. Má barvu své výšky (Clearance – bezpečná vzdálenost, Retract – odskok, Top, Bottom), na každém konci kružnici, čáry po délce, světlou výplň a jmenovku. Začíná kousek před polotovarem a končí kousek za ním. Bez polotovaru sahá přes celý model.
+Výška, která je poloměrem kolem osy otáčení, se ve 3D pohledu zobrazuje jako průhledný válec kolem této osy. Má barvu své výšky (Clearance – výška bezpečné vzdálenosti, Retract – odskok, Top, Bottom), na každém konci kružnici, čáry po délce, světlou výplň a jmenovku. Začíná kousek před polotovarem a končí kousek za ním. Bez polotovaru sahá přes celý model.
 
-- U operací s rotační osou Rotary Contour, Rotary Parallel a Rotary Offset stojí válec tam, kam jde **hrot nástroje**. Výška bez poloměru je souřadnice Z a zobrazuje se jako rovina. Když je zapnuto **Clearance radius**, pohyby rychloposuvem používají tento poloměr, a ne bezpečnou vzdálenost Clearance Z, která je na stránce nad ním.
+- U operací s rotační osou Rotary Contour, Rotary Parallel a Rotary Offset stojí válec tam, kam jde **hrot nástroje**. Výška bez poloměru je souřadnice Z a zobrazuje se jako rovina. Když je zapnuto **Clearance radius**, pohyby rychloposuvem používají tento poloměr, a ne výšku bezpečné vzdálenosti Clearance Z, která je na stránce nad ním.
 - U operace s rotační osou Rotary Parallel s nastavením **Stock to leave** leží pohyby rychloposuvem a přejezdy o přídavek dále od osy než válec. Například při přídavku 0.5 mm má válec bezpečné vzdálenosti (Clearance) na 16.2 mm pohyby rychloposuvem na 16.7 mm.
 - U operací s rotační osou Rotary Flow a Rotary Guided stojí válec tam, kam jde **střed koule**. Jmenovka i legenda výšek uvádějí "(ball center)" (střed koule).
-- U operací s rotační osou Rotary Contour a Rotary Parallel přeskakují přejezdy na menším z obou poloměrů. Pokud tam nastavíte výšku odskoku (Retract) nad bezpečnou vzdálenost (Clearance), zobrazí se její válec na poloměru bezpečné vzdálenosti.
+- U operací s rotační osou Rotary Contour a Rotary Parallel přeskakují přejezdy na menším z obou poloměrů. Pokud tam nastavíte výšku odskoku (Retract) nad výšku bezpečné vzdálenosti (Clearance), zobrazí se její válec na poloměru bezpečné vzdálenosti.
 - Válec sleduje hodnotu, zatímco ji upravujete. Legenda výšek udává hodnotu s písmenem "R".
 - Kliknutí projde válcem až na součást. Válec nemění žádnou dráhu nástroje.
 - Pokud pohled neukazuje žádný válec, nelze načíst osu nebo poloměr. Například "Stock OD" (vnější průměr polotovaru) vyžaduje polotovar.
@@ -281,7 +281,7 @@ S těmito dvěma nástroji operace odmítne následující a v hlášení to jme
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Horní Z / Dolní Z | polohy podél proložené osy; posloupnost úrovní hrubuje pouze mezi nimi |
+| Výšky | Výška bezpečné vzdálenosti Z / Horní Z / Dolní Z | polohy podél proložené osy; posloupnost úrovní hrubuje pouze mezi nimi |
 | Výšky | Poloměr bezpečné vzdálenosti (Clearance radius) | vypnuto; když je zapnuto, řádek Clearance Z je skrytý: Rotary Offset nečte Clearance Z a jeho hodnota se vrátí, když je poloměr vypnutý. Top Z zůstává: je to poloha podél osy |
 | Výšky | Hloubka řezu (radiální) | 5 |
 | Průchody | Boční krok | 3, v rozvinuté délce oblouku po obvodu tyče |
@@ -397,7 +397,7 @@ Zadaná osa nevyžaduje rotační tvar. Válec se šikmým řezem (jeden konec k
   - Řezy naprázdno se vynechávají jen před prvním řezem úrovně a po jejím posledním řezu. Mezi nimi zůstává nástroj dole a jede řeznou posuvovou rychlostí, i tam, kde už plochu dokončila vyšší úroveň. Notes uvádějí, kolik pohybů každé úrovně a kolik milimetrů se projíždí posuvem, aniž by tam zbýval polotovar.
   - **Lift** tyto řezy naprázdno vynechává, ale u každé mezery provede odskok a zanoření. U kulaté tyče v kulatém polotovaru se dá vynechat jen málo nebo nic a spirála je kratší program. U oválu nebo plošky v kulatém polotovaru řežou hluboké úrovně jen část každé otáčky a spirála projíždí zbytek posuvovou rychlostí.
   - Každá úroveň otáčí rotační osu stejným směrem, takže úhel osy od úrovně k úrovni stále roste.
-  - Tam, kde spirála sestupuje radiálně dolů po stěně, například do prstencové drážky, zanořuje se každá úroveň na stejném místě hlouběji než úroveň nad ní a hlouběji zanořená kulová špička zabírá v širším úhlu. Bok kulové špičky tam může zabírat více než jednu hloubku řezu polotovaru, v tenkém proužku podél stěny, a její střed o něco více. U drážky 3 mm řezané kulovým nástrojem 2.5 mm s hloubkou řezu 1 mm jsme naměřili až 1.06 mm na středu a 2.56 mm na boku se **Spiral** a 1.13 mm a 2.68 mm se **Spiral lap**. Každá úroveň, která takto sestupuje, vyvolá varování: operace zobrazí **Review**, její stránka a seznam Issues úroveň uvedou a postprocesing se nezadrží. Varování čte jen dráhu nástroje, ne polotovar vedle sestupu, a proto je opatrné: může uvést i úroveň, jejíž bok nepřekročí jednu hloubku řezu. Kde na tomto zatížení záleží, použijte **Lift**: jeho průchody takto nesestupují.
+  - Tam, kde spirála sestupuje radiálně dolů po stěně, například do prstencové drážky, zanořuje se každá úroveň na stejném místě hlouběji než úroveň nad ní a hlouběji zanořená kulová špička zabírá v širším úhlu. Bok kulové špičky tam může zabírat více než jednu hloubku řezu polotovaru, v tenkém proužku podél stěny, a její střed o něco více. U drážky 3 mm řezané kulovým nástrojem 2.5 mm s hloubkou řezu 1 mm jsme naměřili až 1.06 mm na středu a 2.56 mm na boku se **Spiral** a 1.13 mm a 2.68 mm se **Spiral lap**. Každá úroveň, která takto sestupuje, vyvolá varování: operace zobrazí **Review**, její stránka a seznam Issues úroveň uvedou a postprocesing se nezablokuje. Varování čte jen dráhu nástroje, ne polotovar vedle sestupu, a proto je opatrné: může uvést i úroveň, jejíž bok nepřekročí jednu hloubku řezu. Kde na tomto zatížení záleží, použijte **Lift**: jeho průchody takto nesestupují.
 - Hloubka řezu vyžaduje polotovar daného upnutí. Hloubka řezu, která není větší než 0, Max passes menší než 1 nebo Max passes bez hloubky řezu se odmítne, když ji použijete nebo otevřete soubor.
 
 **Omezení hloubky řezu.**
@@ -434,7 +434,7 @@ Zadaná osa nevyžaduje rotační tvar. Válec se šikmým řezem (jeden konec k
 
 - Každý průchod vede jedním směrem podél osy a řez je vždy stejný: sousledný (nebo jde o nesousledné frézování). Mezi průchody se nástroj zvedne na poloměr odskoku (nebo poloměr bezpečné vzdálenosti) a vrátí se na počáteční stranu.
 - Kde se mění smysl zkroucení, průchody ho sledují a osa A se tam obrací; poznámky uvádějí, na které pozici.
-- Vodítko, které se podél osy vrací zpět (například koncová smyčka), se odmítne s uvedením názvu: průchod ho nemůže sledovat od konce ke konci. Odmítne se i vodítko, které je podél osy kratší než jeden průměr kulového konce (pravoúhlý koncový okraj podél ní nezabírá žádnou délku). Obě odmítnutí uvádějí, co vybrat místo toho.
+- Vodítko, které se podél osy vrací zpět (například koncová smyčka), se odmítne s uvedením názvu: průchod ho nemůže sledovat od konce ke konci. Odmítne se i vodítko, které je podél osy kratší než jeden průměr kulového konce (koncový okraj kolmý k ose podél ní nezabírá žádnou délku). Obě odmítnutí uvádějí, co vybrat místo toho.
 
 **Osa rotace.** Stejně jako u Rotary Flow: vlastní zadaná osa operace, jinak rotační osa stroje procházející posunutím počátku, jinak osa proložená modelem. **Lateral shift** vyžaduje zadanou osu.
 
@@ -521,7 +521,7 @@ Důvody odmítnutí jsou stejné jako u operace 3D Pocket, navíc s výše uvede
 
 <a id="multi-axis-deburr"></a>
 
-## Víceosové obrábění: odstranění otřepů
+## Multi-Axis Deburr (víceosové obrábění: odjehlení)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -533,7 +533,7 @@ V katalogu zatím není žádný příklad.
 
 **Určení:** sražení hran jako u operace [Deburr](@/guide/operations/operations-3d.md#deburr), s osou nástroje naklopenou na každé sražení. Jeden bok kužele leží v rovině zkosení, takže hrany, na které svislý kužel nedosáhne, dostanou stejné sražení.
 
-**Výběr:** žádný; stejně jako operace Odjehlení najde volně přístupné hrany modelu, se stejnými filtry hran a stejnou velikostí sražení. Polotovarem musí být samotný zdrojový model. Upnutí může obsahovat i další součásti. Každý pohyb se proti nim kontroluje při svém vlastním naklopení a také během změny naklopení. Nástroj se jiné součásti nevyhýbá: dráha, která do některé zasahuje, se přesto vytvoří, ale ověření ji označí a postprocesor ji odmítne. Stejná kontrola proběhne znovu při postprocesingu, takže se najde i součást, kterou přidáte nebo přesunete později.
+**Výběr:** žádný; stejně jako operace Deburr (odjehlení) najde volně přístupné hrany modelu, se stejnými filtry hran a stejnou velikostí sražení. Polotovarem musí být samotný zdrojový model. Upnutí může obsahovat i další součásti. Každý pohyb se proti nim kontroluje při svém vlastním naklopení a také během změny naklopení. Nástroj se jiné součásti nevyhýbá: dráha, která do některé zasahuje, se přesto vytvoří, ale ověření ji označí a postprocesor ji odmítne. Stejná kontrola proběhne znovu při postprocesingu, takže se najde i součást, kterou přidáte nebo přesunete později.
 
 Uzavřená smyčka hran obrácená k nástroji, například ústí okna nebo okraj kapsy, se obrobí jedním řezem po celém obvodu. V každém rohu se nástroj otáčí v místě, kde se protínají linie špičky obou hran (na pokosu), a ne ve vrcholu, takže sražení dostane roh i oba konce každé přímé hrany.
 

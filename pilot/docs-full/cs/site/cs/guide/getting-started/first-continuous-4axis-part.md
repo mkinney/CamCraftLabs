@@ -134,7 +134,7 @@ Klikněte na {{ <icon name="act-show-paths" /> }} **Paths** a prohlédněte si d
 
 Pohyby posuvovou rychlostí tvoří průchody podél tyče. Průchod vede podél tyče při jednom úhlu A. Na volném konci přejede za konec modelu, otočí osu A přes čelo a vrací se při jiném úhlu. Na konci u sklíčidla se nástroj zastaví v X-1.25, vyjede na poloměr bezpečné vzdálenosti, tam otočí osu A rychloposuvy po malých krocích a vrátí se zpět dovnitř.
 
-**Čelo na volném konci.** Na volném konci vedou průchody 1/16 in (poloměr nástroje) za model a tam nástroj sjíždí po čele dolů k ose A: program má pohyby posuvovou rychlostí v X0.0625 se Z pod 0. Jde o řez naprázdno, protože polotovar končí v X0.
+**Čelo na volném konci.** Na volném konci vedou průchody 1/16 in (poloměr nástroje) za model a tam nástroj sjíždí po čele dolů k ose A: program má pohyby posuvovou rychlostí v X0.0625 se Z pod 0. Je tam prázdný prostor, protože polotovar končí v X0.
 
 <a id="the-chuck-side-end-face"></a>
 
@@ -306,8 +306,8 @@ Simulátor neukazuje vaše sklíčidlo, délku vašeho nástroje ani směr, kter
 1. **Zkontrolujte směr osy A.** Pouze pro tento krok upněte do sklíčidla tyč nebo ukazatel. V režimu MDI, s nástrojem v bezpečné vzdálenosti, spusťte z polohy A0 příkaz `G0 A90`. Strana, která směřovala k vám (přední), se musí dostat nahoru. Pokud se nahoru dostane zadní strana, zastavte: směr je pro tento postprocesor obrácený. Program nespouštějte.
 2. **Vyprázdněte sklíčidlo.** Program jede na X-1.25 a čelisti jsou na X-2. Ujistěte se, že matice kleštiny na tomto X s nástrojem na poloměru tyče mine těleso sklíčidla i čelisti.
 3. **Znejte svou polohu G30.** Výměna nástroje probíhá v uložené poloze G30 a osa A se tam může otáčet. Uloženou hodnotu Z pro G30 ponechte na horním konci pojezdu.
-4. **Začátek spusťte blok po bloku.** Nastavte nízké korekce posuvové rychlosti a rychloposuvu. Krokujte po řádcích až k prvnímu řádku `G93` (řádek 255). Sledujte, že `G53 G0 Z0` zvedne osu Z před `G0 A44.604` a že každý rychloposuv mezi dvěma průchody je na Z0.875.
-5. **Proveďte celý program jako řez naprázdno.** Sklíčidlo nechte prázdné, korekce nízké a ruku mějte na tlačítku pro zastavení posuvu (feed hold). Sledujte, že poloha osy A poblíž řádku 2686 projde přes 180 bez skoku.
+4. **Začátek spusťte blok po bloku.** Nastavte override posuvové rychlosti a rychloposuvu na nízkou procentní hodnotu. Krokujte po řádcích až k prvnímu řádku `G93` (řádek 255). Sledujte, že `G53 G0 Z0` zvedne osu Z před `G0 A44.604` a že každý rychloposuv mezi dvěma průchody je na Z0.875.
+5. **Proveďte celý program jako řez naprázdno.** Sklíčidlo nechte prázdné, override posuvové rychlosti a rychloposuvu na nízké procentní hodnotě a ruku mějte na tlačítku pro zastavení posuvu (feed hold). Sledujte, že poloha osy A poblíž řádku 2686 projde přes 180 bez skoku.
 6. **Do řezu jděte až po úspěšném řezu naprázdno.** Pokud některý z výše uvedených kroků neproběhl podle popisu, zastavte: pro tento program neupínejte do sklíčidla tyč.
 
 Pokud každý krok proběhne podle popisu, váš stroj čte spojitou osu A, `G93` a `G94` tak, jak je zapisuje postprocesor. Zaznamenejte prosím do nového issue verzi PathPilot a výsledek, spolu s verzí CamCraft a použitým programem.
@@ -319,7 +319,7 @@ Program ponechává koncovou plochu na straně sklíčidla, takže neprovede ře
 - Polotovar v projektu musí odpovídat tyči, která je ve sklíčidle: průměr 3/4 in, vyložení 2 in z čelistí, volný konec na G54 X0. U delší nebo tlustší tyče změňte polotovar a znovu vygenerujte.
 - Průchod odebere jedním řezem 0.035 in z poloměru tyče. Průchod, který začíná na X-1.25, začíná zanořením do povrchové vrstvy tyče.
 - Otáčky a posuvové rychlosti jsou hodnoty z tohoto příkladu. Nejsou to doporučení.
-- První řez proveďte s nízkými korekcemi a s rukou na tlačítku pro zastavení posuvu (feed hold).
+- První řez proveďte s overridem posuvové rychlosti a rychloposuvu na nízké procentní hodnotě a s rukou na tlačítku pro zastavení posuvu (feed hold).
 
 ---
 

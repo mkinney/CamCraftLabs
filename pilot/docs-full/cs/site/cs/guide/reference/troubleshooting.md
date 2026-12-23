@@ -165,7 +165,7 @@ NC simulace postprocesovaného nebo externího programu provádí řezy do polot
 
 **Náprava.** Na kartě Heights dané operace zvyšte výšku bezpečné vzdálenosti nad `Z<t>` a znovu vygenerujte. To platí i pro operaci v kapse, jejíž řez již provedla dřívější operace: její výška bezpečné vzdálenosti musí stále být nad vrchem polotovaru ve stavu, v jakém byl na začátku, a nad vrchem každého upínacího přípravku.
 
-Postprocesing a **Verify** provádějí tuto kontrolu znovu vůči upínacím přípravkům a polotovaru v jejich aktuálním stavu, bez nového generování. Upínací přípravek, který po Generate přidáte nebo zvýšíte, se zachytí při postprocesingu, a upínací přípravek, který odsunete z dráhy prvního pohybu, ho už nezadržuje. Pokud toto nové vyhodnocení nelze dokončit nebo nelze posoudit stůl stroje, zůstávají v platnosti verdikty z posledního Generate a řádek postprocesingu to uvede. Stránka operace zobrazuje verdikt z posledního Generate, dokud se operace nevygeneruje znovu.
+Postprocesing a **Verify** provádějí tuto kontrolu znovu vůči upínacím přípravkům a polotovaru v jejich aktuálním stavu, bez nového generování. Upínací přípravek, který po Generate přidáte nebo zvýšíte, se zachytí při postprocesingu, a upínací přípravek, který odsunete z dráhy prvního pohybu, ho už neblokuje. Pokud toto nové vyhodnocení nelze dokončit nebo nelze posoudit stůl stroje, zůstávají v platnosti verdikty z posledního Generate a řádek postprocesingu to uvede. Stránka operace zobrazuje verdikt z posledního Generate, dokud se operace nevygeneruje znovu.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
@@ -181,9 +181,9 @@ Postprocesing a **Verify** provádějí tuto kontrolu znovu vůči upínacím p�
 
 ### `spindle housing not checked against the workholding: <machine '<model>'> states no spindle body diameter and length (<operations>) - only the tool, shank and holder were checked`
 
-**Význam.** Upnutí obsahuje upínání obrobku a kontrola upínacích přípravků proběhla bez tělesa vřetena, protože soubor stroje pro něj neuvádí žádný rozměr (nebo není připojen žádný stroj: řádek pak hlásí "no machine is mounted"). Nástroj, stopka a držák zkontrolovány byly. CamCraft nikdy rozměr tělesa vřetena nepředpokládá. Tento řádek uvádí jak zpráva o ověření, tak NC simulace. Je to řádek "not judged" (neposouzeno), neznamená, že kontrola prošla.
+**Význam.** Upnutí obsahuje upínání obrobku a kontrola upínacích přípravků proběhla bez tělesa vřetena, protože soubor stroje pro něj neuvádí žádný rozměr (nebo není nasazen žádný stroj: řádek pak hlásí "no machine is mounted"). Nástroj, stopka a držák zkontrolovány byly. CamCraft nikdy rozměr tělesa vřetena nepředpokládá. Tento řádek uvádí jak zpráva o ověření, tak NC simulace. Je to řádek "not judged" (neposouzeno), neznamená, že kontrola prošla.
 
-**Náprava.** Uveďte průměr a délku tělesa vřetena u hlavy stroje (`body_diameter` a `body_length` v souboru `.mch`), nebo připojte stroj, který je uvádí, a proveďte ověření znovu. Do té doby kontrolujte bezpečnou vzdálenost mezi tělesem vřetena a upínáním obrobku přímo na stroji.
+**Náprava.** Uveďte průměr a délku tělesa vřetena u hlavy stroje (`body_diameter` a `body_length` v souboru `.mch`), nebo nasaďte stroj, který je uvádí, a proveďte ověření znovu. Do té doby kontrolujte bezpečnou vzdálenost mezi tělesem vřetena a upínáním obrobku přímo na stroji.
 
 ### `spindle head above the nose not checked against the workholding: <machine '<model>'> states the spindle nose only (<operations>) - the tool, shank, holder and spindle nose were checked`
 
@@ -195,19 +195,19 @@ Postprocesing a **Verify** provádějí tuto kontrolu znovu vůči upínacím p�
 
 **Význam.** Ověřovač Envelope zkontroloval přímé řezné pohyby svisle stojící stopkové frézy s plochým čelem nebo s rohovým rádiusem vůči tělesu modelu na zaříznutí (obloukové nebo nakloněné pohyby se pro jistotu hodnotí jako zaříznutí), ale materiál zbývající na polotovaru u těchto fréz neměřil. Měří ho u operace 3D Finish Waterline při zadané hloubce řezu (Stepdown); i tam se toto varování zobrazí, když má model více ploch, než kontrola vzorkuje, nebo plochu směřující dolů uvnitř úrovní. MCP `verify` to hlásí jako druh `rest_unjudged`.
 
-**Náprava.** Protože se nezměřený materiál zbývající na polotovaru nikdy nepovažuje za nulový, toto varování zadržuje postprocesing. Pro dokončování v operacích Envelope použijte kulový nástroj, nebo před postprocesingem zkontrolujte režim operace a druh nástroje.
+**Náprava.** Protože se nezměřený materiál zbývající na polotovaru nikdy nepovažuje za nulový, toto varování blokuje postprocesing. Pro dokončování v operacích Envelope použijte kulový nástroj, nebo před postprocesingem zkontrolujte režim operace a druh nástroje.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
 **Význam.** Operace 3D Finish Waterline se stopkovou frézou s plochým čelem nebo s rohovým rádiusem ponechává na polotovaru materiál, na který fréza nedosáhne: kdyby se ustavila tak, aby se tam dotýkala modelu, provedla by řez do sousední plochy. Obvyklou příčinou je vnitřní roh s menším rádiusem, než má nástroj. Uvedené číslo je největší zbylý přídavek, měřený z řezů této operace. MCP `verify` to hlásí jako druh `rest_unformed`.
 
-**Náprava.** Toto varování zadržuje postprocesing, i když by roh obrobila pozdější operace. Použijte nástroj, jehož rádius není větší než rádius rohu.
+**Náprava.** Toto varování blokuje postprocesing, i když by roh obrobila pozdější operace. Použijte nástroj, jehož rádius není větší než rádius rohu.
 
 ## Meze stroje
 
 ### `machine <name>: <n> limit problem(s): ...`
 
-**Význam.** Program požaduje více, než kolik podle svých údajů dokáže připojený stroj. Každý problém je pojmenován. Dva z nich uvidíte často:
+**Význam.** Program požaduje více, než kolik podle svých údajů dokáže nasazený stroj. Každý problém je pojmenován. Dva z nich uvidíte často:
 
 - `<operation>: tool <n> runs <rpm> rpm, above the machine's <max>` (nebo `below`): otáčky vřetena jsou mimo rozsah stroje.
 - `<operation>: move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`: pohyb přejíždí za konec osy.
@@ -377,7 +377,7 @@ Síť pro obrábění je povrch, který čtou kontroly zaříznutí. Pokud její
 
 **Význam.** Bezpečnostní kontroly operace potřebují jemnější model, než je ten importovaný, takže postprocesing se zablokuje, místo aby prošel bez posouzení. Příbuzné hlášení končí `imported too coarsely to verify; re-import with a larger STEP facet budget`. Dvě další hlášení uvádějí svou příčinu: `imported too coarsely to verify because a face hit the refinement evaluation cap` a `imported too coarsely to verify because a curved face could not be measured`. Příčina se uchovává s modelem při úpravách, vrácení zpět i v souboru projektu.
 
-**Řešení.** Udělejte, co říká hlášení. U obecného tvaru importujte model znovu s větším **STEP facet budget** a potom znovu vygenerujte operaci. Při dosažení limitu vyhodnocení nebo u nezměřené zakřivené plochy větší rozpočet nepomůže: exportujte model znovu ze svého CAD programu, nebo importujte STL, a potom znovu vygenerujte operaci.
+**Řešení.** Udělejte, co říká hlášení. U obecného znění hlášení importujte model znovu s větším **STEP facet budget** a potom znovu vygenerujte operaci. Při dosažení limitu vyhodnocení nebo u nezměřené zakřivené plochy větší rozpočet nepomůže: exportujte model znovu ze svého CAD programu, nebo importujte STL, a potom znovu vygenerujte operaci.
 
 ## Soustružení
 

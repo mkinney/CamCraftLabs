@@ -56,7 +56,7 @@ Tato stránka zatím nemá žádný odečet ze simulátoru pro program pro pravo
 
 ## Postup: dokončování hřídele na stole A
 
-1. Připojte stroj Doosan DNM nebo microARC 4 a jeho postprocesor.
+1. Nasaďte stroj Doosan DNM nebo microARC 4 a jeho postprocesor.
 2. Importujte hřídel s osou podél X a umístěte posunutí počátku na osu otáčení rotační osy.
 3. Pro hrubování přidejte **Rotary Offset**: nastavte radiální **Stepdown** a horní a dolní stanici.
 4. Přidejte **Rotary Parallel** s kulovým nástrojem, Cusp height 0.05, s nulovým předklonem i bočním naklopením.

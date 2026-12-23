@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-Tato stránka je referencí pro druhy operací ve skupině **Turning** na pásu karet [operací](@/guide/operations/_index.md): Čelní soustružení, Hrubování profilu, Dokončení profilu, Hrubování drážky, Dokončení drážky, Upíchnutí, Řezání závitu, Zkosení, Kužel, Víceprůchodové soustružení, Tvarové soustružení a Soustružení otvoru. Pás karet je zobrazuje v dokumentu pro soustruh nebo mill-turn (poháněné nástroje). Samotné karty popisuje uvedená stránka; co odmítnutí znamená obecně, najdete v části [Jak číst odmítnutí](@/guide/reference/refusals.md).
+Tato stránka je referencí pro druhy operací ve skupině **Turning** na pásu karet [operací](@/guide/operations/_index.md): Facing (čelní soustružení), Profile Rough (hrubování profilu), Profile Finish (dokončování profilu), Groove Rough (hrubování drážky), Groove Finish (dokončování drážky), Part (upíchnutí), Threading (řezání závitu), Chamfer (zkosení), Taper (kužel), Multi-Pass (víceprůchodové soustružení), Form (tvarové soustružení) a Bore (soustružení otvoru). Pás karet je zobrazuje v dokumentu pro soustruh nebo mill-turn (poháněné nástroje). Samotné karty popisuje uvedená stránka; co odmítnutí znamená obecně, najdete v části [Jak číst odmítnutí](@/guide/reference/refusals.md).
 
 > **Dva významy pojmu „mill-turn“.**
 >
@@ -20,7 +20,7 @@ Tato stránka je referencí pro druhy operací ve skupině **Turning** na pásu 
 >
 > V této příručce znamená „mill-turn“ vždy druh s poháněnými nástroji.
 
-Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min). Níže uvedené výchozí hodnoty má nově vytvořená operace: posuvová rychlost 1200, posuvová rychlost zanoření 300, bezpečná vzdálenost 25 nad horní plochou polotovaru, Top of Part Z na horní úrovni modelu, spodní výška (Bottom of Part Z nebo rovina upíchnutí Parting Plane Z) na spodní úrovni modelu a tolerance 0.05. Výjimkou je čelní soustružení: začíná na horní ploše polotovaru a soustruží čelo dolů až k horní úrovni modelu. Operace, u které byl změněn druh, si ponechá čísla, která už měla.
+Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min). Níže uvedené výchozí hodnoty má nově vytvořená operace: posuvová rychlost 1200, posuvová rychlost zanoření 300, výška bezpečné vzdálenosti 25 nad horní plochou polotovaru, Top of Part Z na horní úrovni modelu, spodní výška (Bottom of Part Z nebo rovina upíchnutí Parting Plane Z) na spodní úrovni modelu a tolerance 0.05. Výjimkou je čelní soustružení: začíná na horní ploše polotovaru a soustruží čelo dolů až k horní úrovni modelu. Operace, u které byl změněn druh, si ponechá čísla, která už měla.
 
 Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; šedá ukazuje obrobek. Tato schémata nejsou vygenerované NC dráhy a nemají žádné měřítko.
 
@@ -28,11 +28,11 @@ Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; 
 
 **Počáteční a výjezdové body.** Druh soustružení pracuje s modelem orotovaným kolem jeho osy: jeho mezí je vlastní silueta soustruženého profilu, odečtená mezi oběma výškami, a nastavení hranice (Boundary) neplatí. Každý druh kromě Řezání závitu má na kartě Geometry volby **Start point** a **Exit point**, z nichž každá je bod v rovině (Z, X) soustruhu (MCP: `picks`, kde každý vybraný bod uvádí své `z` a poloměr se odečítá kolem osy soustružení). První průchod začíná v počátečním bodě a poslední průchod odjíždí ve výjezdovém bodě. Pokud žádný bod není zadán, dráha je stejná jako dříve. Řezání závitu si ponechává vlastní pravidlo pro počátek. Bod, který nelze použít, je odmítnut s uvedením názvu operace a bodu:
 
-- Čelní soustružení, Hrubování profilu, Dokončení profilu, Zkosení, Kužel a Víceprůchodové soustružení (druhy s břitovou destičkou se špičkou): bod musí být mimo materiál, rychloposuv k němu a od něj nesmí křížit tyč a pohyb posuvovou rychlostí mezi bodem a řezem musí držet špičku mimo součást. Nemožný bod je odmítnut s uvedením jeho názvu.
-- Hrubování drážky a Dokončení drážky: pravidlo pro nůž testuje šířku nože, ne jednu kružnici. Odmítnuty jsou všechny tyto případy: bod uvnitř poloměru tyče nebo před volným koncem tyče o polovinu šířky nože; rychloposuv, který kříží tyč; pohyb posuvovou rychlostí, jehož pás se dotýká součásti zvětšené o přídavek (takže by některá strana nože prošla stěnou drážky); pohyb posuvovou rychlostí, který nepřichází po délce nože; a bod na dráze nože, která obsahuje oblouk.
+- Facing (čelní soustružení), Profile Rough (hrubování profilu), Profile Finish (dokončování profilu), Chamfer (zkosení), Taper (kužel) a Multi-Pass (víceprůchodové soustružení) (druhy s břitovou destičkou se špičkou): bod musí být mimo materiál, rychloposuv k němu a od něj nesmí křížit tyč a pohyb posuvovou rychlostí mezi bodem a řezem musí držet špičku mimo součást. Nemožný bod je odmítnut s uvedením jeho názvu.
+- Groove Rough (hrubování drážky) a Groove Finish (dokončování drážky): pravidlo pro nůž testuje šířku nože, ne jednu kružnici. Odmítnuty jsou všechny tyto případy: bod uvnitř poloměru tyče nebo před volným koncem tyče o polovinu šířky nože; rychloposuv, který kříží tyč; pohyb posuvovou rychlostí, jehož pás se dotýká součásti zvětšené o přídavek (takže by některá strana nože prošla stěnou drážky); pohyb posuvovou rychlostí, který nepřichází po délce nože; a bod na dráze nože, která obsahuje oblouk.
 - Upíchnutí zachovává střed řezné spáry, obě boční strany nože a vybraný kus; závěrečná kontrola řezné spáry probíhá po celé dráze. Tvarové soustružení zachovává profil vypuklého břitu a radiální řez v každé prohlubni a změna v Z probíhá mimo materiál na zvoleném poloměru. Soustružení otvoru přijímá poloměr na radiálním nájezdu nebo odjezdu mezi vystředěnou špičkou a stěnou a na poloměru vystředěné špičky souřadnici Z podél osové trasy. Soustružení otvoru kontroluje špičku, hlavu a stopku vůči součásti, surovému polotovaru a dokončeným řezům a odmítá diagonální trasu, kterou nedokáže prověřit. Kontrola celé břitové destičky zahrnuje pevné upínací přípravky a rotující čelisti a při postprocesování se opakuje vůči aktuálnímu umístění přípravku. Vybraný bod vedle místního osazení může být odmítnut, protože obálka bezpečné vzdálenosti u vnějších druhů je konzervativní.
 
-**Nástroj.** Každý druh operace kontroluje druh svého nástroje: Čelní soustružení, Hrubování profilu, Dokončení profilu, Zkosení, Kužel a Víceprůchodové soustružení používají soustružnickou břitovou destičku; Hrubování drážky, Dokončení drážky a Upíchnutí zapichovací nůž; Řezání závitu závitovou břitovou destičku; Tvarové soustružení tvarový nůž; Soustružení otvoru vyvrtávací tyč. Nesprávný nástroj je odmítnut s uvedením jeho názvu ("'<tool>' is a <kind>; a <operation> operation cuts with a ...") (nástroj je jiného druhu, než jakým daná operace provádí řez). Poloměr špičky destičky, šířka nože, šířka a úhel profilu závitové destičky a šířka pásu a poloměr vypuklého břitu tvarového nože se nastavují u nástroje, ne u operace.
+**Nástroj.** Každý druh operace kontroluje druh svého nástroje: Facing (čelní soustružení), Profile Rough (hrubování profilu), Profile Finish (dokončování profilu), Chamfer (zkosení), Taper (kužel) a Multi-Pass (víceprůchodové soustružení) používají soustružnickou břitovou destičku; Groove Rough (hrubování drážky), Groove Finish (dokončování drážky) a Part (upíchnutí) zapichovací nůž; Threading (řezání závitu) závitovou břitovou destičku; Form (tvarové soustružení) tvarový nůž; Bore (soustružení otvoru) vyvrtávací tyč. Nesprávný nástroj je odmítnut s uvedením jeho názvu ("'<tool>' is a <kind>; a <operation> operation cuts with a ...") (nástroj je jiného druhu, než jakým daná operace provádí řez). Poloměr špičky destičky, šířka nože, šířka a úhel profilu závitové destičky a šířka pásu a poloměr vypuklého břitu tvarového nože se nastavují u nástroje, ne u operace.
 
 **Osa vřetena.** Program pro soustruh vztahuje každý průměr k ose Z světového souřadného systému prostřednictvím posunutí počátku. Součást, jejíž osa je od světové osy Z odkloněna nebo je mimo počátek o víc, než dokáže postprocesor zapsat, je odmítnuta, a to před generováním i znovu v postprocesoru: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (osa rotace součásti není vřeteno soustruhu; srovnejte osu součásti se světovou osou Z a přesuňte na ni posunutí počátku).
 
@@ -59,7 +59,7 @@ Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; 
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Rovina čelního soustružení Z | 25 nad vrchem polotovaru / vrch polotovaru / vrch modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Rovina čelního soustružení Z | 25 nad vrchem polotovaru / vrch polotovaru / vrch modelu |
 | Výšky | Hloubka řezu (osový přísuv na stupeň) | 0.5 |
 | Průchody | Tolerance | 0.05 |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
@@ -68,7 +68,7 @@ Hloubka řezu musí zůstat menší než dvojnásobek poloměru špičky destič
 
 **Běžná odmítnutí:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown"; "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face"; "nothing to face - the facing plane stands at or above the top of both the part and its stock"; "the facing ladder would run ... stations - the stepdown is far too fine ...".
 
-## Hrubování profilu
+## Profile Rough (hrubování profilu)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -78,11 +78,11 @@ Hloubka řezu musí zůstat menší než dvojnásobek poloměru špičky destič
 
 {{ <icon name="op-profile-rough" /> }} ![Boční pohled na po sobě jdoucí průchody hrubování vně soustruženého profilu.](../../../operation-paths.svg#ProfileRough)
 
-**Účel:** hrubování vnějšího profilu po radiálních stupních směrem dolů s ponecháním vrstvy pro dokončovací průchod. Zvolte je před operací Dokončování profilu; pro hrubování a dokončování v jedné operaci zvolte Multi-Pass.
+**Účel:** hrubování vnějšího profilu po radiálních stupních směrem dolů s ponecháním vrstvy pro dokončovací průchod. Zvolte je před operací Profile Finish (dokončování profilu); pro hrubování a dokončování v jedné operaci zvolte Multi-Pass.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Výšky | Hloubka řezu (radiální vrstva na stupeň) | 0.5 |
 | Výšky | Přídavek k ponechání | 0.25 |
 | Průchody | Tolerance | 0.05 |
@@ -90,11 +90,11 @@ Hloubka řezu musí zůstat menší než dvojnásobek poloměru špičky destič
 
 Nástroj provede zanoření na jednom konci okna a na druhém vyjede ven.
 
-Hrubování profilu přijímá rotační součást s kuželem a pravoúhlými osazeními. Generování, které takový model odmítlo, protože jeho normály neměly společnou osu rotace, nyní znovu proloží společný bod normál faset v rámci obvyklé tolerance vzdálenosti a nové proložení použije jen tehdy, když každý původní kontakt zůstane v této toleranci. Kontroly dosedání a odmítnutí si zachovávají své meze a součást s velkým výstupkem mimo osu se nadále odmítne hlášením, které ji jmenuje.
+Profile Rough (hrubování profilu) přijímá rotační součást s kuželem a pravoúhlými osazeními. Generování, které takový model odmítlo, protože jeho normály neměly společnou osu rotace, nyní znovu proloží společný bod normál faset v rámci obvyklé tolerance vzdálenosti a nové proložení použije jen tehdy, když každý původní kontakt zůstane v této toleranci. Kontroly dosedání a odmítnutí si zachovávají své meze a součást s velkým výstupkem mimo osu se nadále odmítne hlášením, které ji jmenuje.
 
 **Běžná odmítnutí:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 
-## Dokončování profilu
+## Profile Finish (dokončování profilu)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -104,11 +104,11 @@ Hrubování profilu přijímá rotační součást s kuželem a pravoúhlými os
 
 {{ <icon name="op-profile-finish" /> }} ![Boční pohled na jeden průchod dokončování podél soustruženého profilu.](../../../operation-paths.svg#ProfileFinish)
 
-**Účel:** jeden přejezd špičky destičky podél hotového profilu. Zvolte je po operaci Hrubování profilu (nebo u polotovaru, který se již blíží výslednému tvaru).
+**Účel:** jeden přejezd špičky destičky podél hotového profilu. Zvolte je po operaci Profile Rough (hrubování profilu) (nebo u polotovaru, který se již blíží výslednému tvaru).
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
 
@@ -116,7 +116,7 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 **Běžná odmítnutí:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile"; "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
 
-## Hrubování drážky
+## Groove Rough (hrubování drážky)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -126,11 +126,11 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 {{ <icon name="op-groove-rough" /> }} ![Boční pohled na po sobě jdoucí zanoření nože napříč drážkou.](../../../operation-paths.svg#GrooveRough)
 
-**Účel:** zhotovení drážky zapichovacím nožem, zanoření po zanoření, s vrstvou ponechanou na stěnách a dně. Zvolte je místo operace Hrubování profilu tam, kde má profil vybrání (drážku, na kterou destička se špičkou nedosáhne); dokončete operací Dokončování drážky.
+**Účel:** zhotovení drážky zapichovacím nožem, zanoření po zanoření, s vrstvou ponechanou na stěnách a dně. Zvolte je místo operace Profile Rough (hrubování profilu) tam, kde má profil vybrání (drážku, na kterou destička se špičkou nedosáhne); dokončete operací Groove Finish (dokončování drážky).
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Výšky | Hloubka řezu | 0.5 |
 | Výšky | Přídavek k ponechání | 0.25 |
 | Průchody | Tolerance | 0.05 |
@@ -140,7 +140,7 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 **Běžná odmítnutí:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked"; "a blade of width ... cuts no band ..."; "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing"; "grooving needs a positive stepdown"; "the center sweep would run more than ... passes - the blade is far too narrow for the window ...".
 
-## Dokončování drážky
+## Groove Finish (dokončování drážky)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -151,15 +151,15 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 {{ <icon name="op-groove-finish" /> }} ![Boční pohled na zanoření nože až na hotové dno drážky.](../../../operation-paths.svg#GrooveFinish)
 
-**Účel:** jedno zanoření na každý střed až na dno drážky, bez ponechaného přídavku. Zvolte je po operaci Hrubování drážky.
+**Účel:** jedno zanoření na každý střed až na dno drážky, bez ponechaného přídavku. Zvolte je po operaci Groove Rough (hrubování drážky).
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Posuvové rychlosti | Posuvová rychlost zanoření | 300 |
 
-**Běžná odmítnutí:** odmítnutí kvůli oknu a noži jako u operace Hrubování drážky a "nothing to groove - the height window holds no length of the bar".
+**Běžná odmítnutí:** odmítnutí kvůli oknu a noži jako u operace Groove Rough (hrubování drážky) a "nothing to groove - the height window holds no length of the bar".
 
 ## Upíchnutí
 
@@ -176,7 +176,7 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Rovina upíchnutí Z | 25 nad vrchem polotovaru / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Rovina upíchnutí Z | 25 nad vrchem polotovaru / spodek modelu |
 | Výšky | Hloubka řezu (radiální přísuv na stupeň) | 0.5 |
 | Průchody | Tolerance | 0.05 |
 | Průchody | Součástí je | Odříznutý kus |
@@ -190,7 +190,7 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 **Back stock** posune celý prořez dál od roviny upíchnutí. Součást si na svém čele ponechá toto množství materiálu pro pozdější čelní soustružení. Při nule leží bok nože na rovině.
 
-Karta Podavač tyčí netvaruje žádnou dráhu nástroje: určuje, co postprocesovaný program signalizuje kolem řezu. **Transfer to sub-spindle** se odmítne při kontrole programu u stroje, který neuvádí druhé vřeteno. **Probe budget** zařadí do výstupu měření hotové součásti a zadrží postprocesing, když materiál nad modelem tento rozpočet překračuje.
+Karta Podavač tyčí netvaruje žádnou dráhu nástroje: určuje, co postprocesovaný program signalizuje kolem řezu. **Transfer to sub-spindle** se odmítne při kontrole programu u stroje, který neuvádí druhé vřeteno. **Probe budget** zařadí do výstupu měření hotové součásti a zablokuje postprocesing, když materiál nad modelem tento rozpočet překračuje.
 
 **Běžná odmítnutí:** "nothing to part - the parting plane stands off the end of the bar"; "nothing to part - the parting plane stands in the air past the bar's top"; "parting needs a positive stepdown".
 
@@ -208,7 +208,7 @@ Karta Podavač tyčí netvaruje žádnou dráhu nástroje: určuje, co postproce
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Průchody | Stoupání | 2 |
 | Průchody | Hloubka | 1.08 |
@@ -240,7 +240,7 @@ Jádro pro závity odmítne stoupání, hloubku nebo přísuv, které nejsou kon
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Průchody | Úhel od válce | 45° |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
@@ -261,7 +261,7 @@ Jádro pro závity odmítne stoupání, hloubku nebo přísuv, které nejsou kon
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Průchody | Spodní průměr / Horní průměr | 20 / 16 |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
@@ -284,7 +284,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Průchody | Hloubka řezu | 0.5 |
 | Průchody | Přídavek k ponechání | 0.25 |
@@ -307,7 +307,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
 
@@ -329,7 +329,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 | Karta | Nastavení | Výchozí hodnota |
 |---|---|---|
-| Výšky | Bezpečná vzdálenost Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
+| Výšky | Výška bezpečné vzdálenosti Z / Vrch součásti Z / Spodek součásti Z | 25 nad vrchem polotovaru / vrch modelu / spodek modelu |
 | Průchody | Tolerance | 0.05 |
 | Posuvové rychlosti | Posuvová rychlost / Posuvová rychlost zanoření | 1200 / 300 |
 

@@ -235,7 +235,7 @@ Aplikace před spuštěním postprocesoru zkontroluje dokument. Odmítne také j
 | `post engine:` / chyba skriptu / chyba při parsování | Opravte uvedený řádek zdrojového kódu, vstupní záznam, volbu nebo údaje stroje. |
 | `post output line limit exceeded` / limit smyčky nebo rekurze | Odstraňte nekontrolovaně narůstající rozvoj nebo rekurzi. Nepoužívejte neúplný výstup. |
 
-Postprocesory mohou odmítnout také na základě limitů specifických pro daný řídicí systém: otáčky vřetena, bezpečný odskok, bezpečná vzdálenost, posuvová rychlost pevného cyklu, podpora řezání závitů závitníkem nebo podmínky EDM. Podle uvedeného údaje opravte stroj nebo operaci. Dokud chování řídicího systému není potvrzeno, odmítnutí ponechte.
+Postprocesory mohou odmítnout také na základě limitů specifických pro daný řídicí systém: otáčky vřetena, bezpečný odskok, výška bezpečné vzdálenosti, posuvová rychlost pevného cyklu, podpora řezání závitů závitníkem nebo podmínky EDM. Podle uvedeného údaje opravte stroj nebo operaci. Dokud chování řídicího systému není potvrzeno, odmítnutí ponechte.
 
 ## Samostatné spuštění postprocesoru
 

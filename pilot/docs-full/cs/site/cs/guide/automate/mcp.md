@@ -383,7 +383,7 @@ Některé úpravy se místo odmítnutí provedou úspěšně s polem `warning` n
 
 ## Bezpečnost
 
-Pro agenta platí stejná pravidla jako pro vás. `verify` hlásí, co by zablokovalo postprocesing, a `post` odmítne s uvedením důvodů, když je některá operace zastaralá, vlastní kontroly operace zjistily něco nebezpečného, simulace najde zaříznutí do obrobku nebo je překročena mez stroje. Agent nemá žádný způsob, jak tyto kontroly přeskočit. Vygenerovaný program se i nadále ověřuje obvyklým způsobem: zkontrolujte ho v prohlížeči G-kódu a před řezáním materiálu ho ověřte na stroji (řez naprázdno, blok po bloku, snížená korekce posuvové rychlosti). Viz [Postprocesing](@/guide/check-and-post/posting.md).
+Pro agenta platí stejná pravidla jako pro vás. `verify` hlásí, co by zablokovalo postprocesing, a `post` odmítne s uvedením důvodů, když je některá operace zastaralá, vlastní kontroly operace zjistily něco nebezpečného, simulace najde zaříznutí do obrobku nebo je překročena mez stroje. Agent nemá žádný způsob, jak tyto kontroly přeskočit. Vygenerovaný program se i nadále ověřuje obvyklým způsobem: zkontrolujte ho v prohlížeči G-kódu a před řezáním materiálu ho ověřte na stroji (řez naprázdno, blok po bloku, override posuvové rychlosti stažený na nízkou procentní hodnotu). Viz [Postprocesing](@/guide/check-and-post/posting.md).
 
 <a id="first-check"></a>
 

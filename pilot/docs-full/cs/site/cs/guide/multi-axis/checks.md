@@ -14,7 +14,7 @@ Cokoli, co kontrola označí jako nebezpečné, zablokuje postprocesing. Níže 
 
 ## Kontrola stroje: dosah a pojezd pro každou osu
 
-Než se program vygeneruje postprocesorem, kontrola stroje posoudí uložené pohyby každé operace podle souboru připojeného stroje, jednou větou na každý problém. U pohybů s naklopením a s rotační osou hlásí:
+Než se program vygeneruje postprocesorem, kontrola stroje posoudí uložené pohyby každé operace podle souboru nasazeného stroje, jednou větou na každý problém. U pohybů s naklopením a s rotační osou hlásí:
 
 - pohyb naklápí nástroj, ale stroj neuvádí žádnou naklápěcí rotační osu;
 - pohyb zadává písmeno rotační osy, pro které stroj neuvádí žádnou osu;

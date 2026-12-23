@@ -139,7 +139,7 @@ Na stránce postprocesoru dokumentu nebo upnutí zaškrtněte **Explain G-code (
 
 ### Zastavení mezi upnutími
 
-Při zastavení pro změnu upnutí postprocesory Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL a TinyG zvednou osu Z a před M0 nebo M1 uvedou název následujícího upnutí. Běžná zastavení operací se chovají jako dosud. Heidenhain používá pracovní bezpečnou vzdálenost dané sekce a odmítne chybějící nebo nebezpečnou bezpečnou vzdálenost; hrot, který je již nad touto výškou, ponechá v jeho stávající vyšší poloze. Carvera zastavení pro změnu upnutí odmítá, protože sériový firmware Makera neprovádí jako zastavení ani M0, ani M1: v nabídce **Between setups** zvolte **One file per setup** nebo **Run straight on**. Sinumerik odmítne chybějící strojní odskok. Tím není zaručena bezpečná výchozí poloha pro každý stroj: před spuštěním zkontrolujte odskok a upnutí.
+Při zastavení pro změnu upnutí postprocesory Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL a TinyG zvednou osu Z a před M0 nebo M1 uvedou název následujícího upnutí. Běžná zastavení operací se chovají jako dosud. Heidenhain používá pracovní výšku bezpečné vzdálenosti dané sekce a odmítne, když tato výška chybí nebo není bezpečná; hrot, který je již nad touto výškou, ponechá v jeho stávající vyšší poloze. Carvera zastavení pro změnu upnutí odmítá, protože sériový firmware Makera neprovádí jako zastavení ani M0, ani M1: v nabídce **Between setups** zvolte **One file per setup** nebo **Run straight on**. Sinumerik odmítne chybějící strojní odskok. Tím není zaručena bezpečná výchozí poloha pro každý stroj: před spuštěním zkontrolujte odskok a upnutí.
 
 ### Heidenhain DIN/ISO a Klartext
 

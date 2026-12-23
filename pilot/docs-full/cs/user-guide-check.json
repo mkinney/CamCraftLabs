@@ -2,13 +2,11 @@
  "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
  "languages": {
   "cs": {
-   "page_errors": [
-    "cs/agie-wire-edm.md: the reference to the section \"Post a straight open cutoff\" does not give its translated heading"
-   ],
+   "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 530,
-    "ok": 420,
+    "ok": 419,
     "other_sense": 96,
     "violations": [
      {
@@ -65,6 +63,11 @@
       "page": "probe.md",
       "hash": "ea95bc3366c1cd12",
       "term": "axis"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "f92855f84ac8181f",
+      "term": "component"
      },
      {
       "page": "solidcraft-camcraft-mcp.md",

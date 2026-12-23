@@ -192,7 +192,7 @@ Program je napsaný. Než uděláte první řez do kovu, musí se na řídicím 
    - **Posunutí počátku** (`G54` a další) určuje, kde je počátek součásti. Najděte jej hledačem hran nebo dotykovou sondou.
    - **Délky nástrojů** se zjistí dotykem nebo změří nástrojovou sondou a uloží se v tabulce nástrojů řídicího systému pod jednotlivými čísly nástrojů.
    - Seřizovací list CamCraft uvádí, který počátek a které nástroje program očekává. Viz [Seřizovací listy](@/guide/set-up/setups.md#setup-sheets).
-3. **Ověřte program.** Proveďte **řez naprázdno** nad součástí (zkušební běh). Potom spusťte program v režimu **blok po bloku** se sníženou **korekcí posuvové rychlosti** pro první pohyby a mějte ruku poblíž tlačítka pro zastavení posuvu (feed hold). Než necháte program běžet, zkontrolujte první zanoření a každou výměnu nástroje. Viz [Ověřování programu](@/guide/fundamentals/proving-out.md).
+3. **Ověřte program.** Proveďte **řez naprázdno** nad součástí (běh naprázdno). Potom spusťte program v režimu **blok po bloku** s **overridem posuvové rychlosti** staženým na nízkou procentní hodnotu pro první pohyby a mějte ruku poblíž tlačítka pro zastavení posuvu (feed hold). Než necháte program běžet, zkontrolujte první zanoření a každou výměnu nástroje. Viz [Ověřování programu](@/guide/fundamentals/proving-out.md).
 
 ## Jak můžete CamCraft pomoci s podporou vašeho stroje
 
@@ -204,7 +204,7 @@ Většina nových strojů a postprocesorů vzniká díky majitelům, kteří ná
 - **Příručky výrobce:** programovací nebo provozní příručky a seznamy kódů G, M a T od výrobce stroje nebo řídicího systému, jako PDF nebo odkaz.
 - **Co váš řídicí systém přijímá**, vlastními slovy. Například: „na G21 vyhlásí alarm“, „před řezáním závitu chce Z0“, „oblouky vyžadují R, ne I/J“.
 - **Přesná znění alarmových hlášení** a řádek, který každé z nich způsobil.
-- **Výsledky řezu naprázdno a zkušebního běhu** programů CamCraft, které vám pošleme.
+- **Výsledky řezu naprázdno a běhu naprázdno** programů CamCraft, které vám pošleme.
 - **Údaje o vašem stroji:** pojezdy, rozsah otáček vřetena, velikost výměníku nástrojů, uspořádání rotačních os, výšky vedení.
 
 **Neposílejte prosím:**
@@ -235,7 +235,7 @@ Tyto pojmy najdete také ve [slovníčku](@/guide/reference/glossary.md).
 | **Ofset nástroje** (`H`, `D`) | Naměřená délka a poloměr nástroje, uložené v řídicím systému pod číslem nástroje. |
 | **Číslo kapsy zásobníku nebo číslo nástroje** | Číslo `T`, které volá program. Musí odpovídat nástroji vloženému na daném místě stroje. |
 | **Blok po bloku** | Řídicí systém provede jeden řádek a pak čeká. Je to bezpečný způsob, jak krokovat nový program. |
-| **Zkušební běh nebo řez naprázdno** | Spuštění programu bez obrábění, aby se bezpečně odhalily alarmy a chybné pohyby. |
+| **Běh naprázdno nebo řez naprázdno** | Spuštění programu bez obrábění, aby se bezpečně odhalily alarmy a chybné pohyby. |
 
 ---
 

@@ -117,7 +117,7 @@ Face, Contour, Pocket a 2D Adaptive umí generovat z vybraných prvků ve vyrovn
 
 **New setup** se zaškrtnutou volbou **Carry stock and WCS over** založí nové upnutí z kopie polotovaru a umístění posunutí počátku aktivního upnutí; kopii znovu umístěte tak, aby popisovala, jak je součást znovu upnuta.
 
-Kopie se vytvoří jednorázově. Pokud se polotovar prvního upnutí později zvětší a nové upnutí stále používá vlastní, neupravenou kopii, postprocesování je pozastaveno: hlášení jmenuje obě upnutí a uvádí, o kolik větší polotovar přesahuje kopii. Nastavte polotovar nového upnutí znovu, nebo je nechte převzít to, co po sobě zanechá předchozí upnutí. Kopie kopie se porovnává s prvním polotovarem, ze kterého pochází. Polotovar, který nastavíte sami, se neporovnává.
+Kopie se vytvoří jednorázově. Pokud se polotovar prvního upnutí později zvětší a nové upnutí stále používá vlastní, neupravenou kopii, postprocesování je zablokováno: hlášení jmenuje obě upnutí a uvádí, o kolik větší polotovar přesahuje kopii. Nastavte polotovar nového upnutí znovu, nebo je nechte převzít to, co po sobě zanechá předchozí upnutí. Kopie kopie se porovnává s prvním polotovarem, ze kterého pochází. Polotovar, který nastavíte sami, se neporovnává.
 
 Na stránce Settings kteréhokoli upnutí po prvním může být zdrojem polotovaru místo toho to, co po sobě zanechá předchozí upnutí. Ověření, zbytkové obrábění a kontroly upínacích přípravků daného upnutí pak vidí materiál, který zanechalo dřívější upnutí, nikoli surový polotovar. CamCraft tuto volbu odmítne a jmenuje ji, když nemůže přenesení ověřit, například mezi upnutími na různých strojích.
 

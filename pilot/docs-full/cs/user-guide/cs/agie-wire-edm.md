@@ -117,7 +117,7 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch-trio.
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch-grid.camscript
 ```
 
-## Postprocesování přímého otevřeného odříznutí
+## Postprocesing přímého otevřeného odříznutí
 
 Použijte 20 mm nástrojovou ocel pro práci za studena, drát Berco Cut 0.25 mm a AGIE_QN2. Zachovávané těleso vymodelujte jako jeden hranol v plné výšce. Vyberte přímou hranu stěny rovnoběžnou s X nebo Y, která sahá k protilehlým plochám obdélníkového polotovaru. V **Geometry** zvolte **Left** nebo **Right** tak, aby při průchodu vybraným řetězcem ležela řezná spára na straně odpadu. Zrušte zaškrtnutí **Start hole stated**. Postprocesor pro AgieVision prodlouží každý konec jmenovitého řezu o 4 mm mimo materiál. Na každém konci používá samostatný kolmý příjezd.
 

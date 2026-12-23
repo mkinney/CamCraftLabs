@@ -18,10 +18,10 @@ Operace je jeden obráběcí krok: nástroj, oblast řezu a způsob řezu. Pás 
 | Skupina | Operace |
 |---|---|
 | 2D frézování | Čelní frézování, Obrys, Kapsa, Drážka, Trochoidální drážka, Vybrání drážky, Obkreslení, Adaptivní, Ofset, Gravírování, V-Carve, Zkosení, Kruhové, Závit |
-| 3D frézování | 3D kapsa, 3D dokončování, Odjehlení |
+| 3D frézování | 3D Pocket (kapsa), 3D Finish (dokončování), Deburr (odjehlení) |
 | Vrtání | Vrtání, Vyvrtávání, Dotyková sonda |
-| Víceosové obrábění | 5osý obrys, 5osé paralelní, Swarf, Pokroč. Swarf, Obrys s rotační osou, Paralelní s rotační osou, Ofset s rotační osou, Flow s rotační osou, Vedené s rotační osou, Víceosové obrábění – hrubování, 5osý Flow, Víceosové obrábění – obrys, Víceosové obrábění – odjehlení |
-| Soustružení | Čelní soustružení, Hrubování profilu, Dokončování profilu, Hrubování drážky, Dokončování drážky, Upíchnutí, Řezání závitu, Zkosení, Kužel, Víceprůchodové, Tvarové, Vyvrtávání |
+| Víceosové obrábění | 5-Axis Contour (obrys), 5-Axis Parallel (paralelní), Swarf, Adv. Swarf (pokročilý Swarf), Rotary Contour (obrys s rotační osou), Rotary Parallel (paralelní s rotační osou), Rotary Offset (ofset s rotační osou), Rotary Flow (Flow s rotační osou), Rotary Guided (vedené s rotační osou), Multi-Axis Rough (víceosové hrubování), 5-Axis Flow, Multi-Axis Contour (víceosý obrys), Multi-Axis Deburr (víceosé odjehlení) |
+| Soustružení | Facing (čelní soustružení), Profile Rough (hrubování profilu), Profile Finish (dokončování profilu), Groove Rough (hrubování drážky), Groove Finish (dokončování drážky), Part (upíchnutí), Threading (řezání závitu), Chamfer (zkosení), Taper (kužel), Multi-Pass (víceprůchodové), Form (tvarové), Bore (vyvrtávání) |
 | Plazma | Plazmový profil, Důlčíkování |
 | Drátová EDM | Drátový obrys |
 | Hloubicí EDM | Hloubení, Boční hloubení |
@@ -38,7 +38,7 @@ Každý druh 2D frézování a obrábění děr má vlastní oddíl s nastavení
 
 ## Karty nastavení
 
-Stránka operace seskupuje její nastavení na kartách. Každý druh zobrazuje jen ty karty, pro které má nastavení. Výjimkou je 2D obrys: jeho stránka je jeden sloupec sbalitelných skupin se stavovým pruhem nahoře (viz [2D obrys](@/guide/operations/operations-2d.md#2d-contour)).
+Stránka operace seskupuje její nastavení na kartách. Každý druh zobrazuje jen ty karty, pro které má nastavení. Výjimkou je 2D Contour (obrys): jeho stránka je jeden sloupec sbalitelných skupin se stavovým pruhem nahoře (viz [2D Contour (obrys)](@/guide/operations/operations-2d.md#2d-contour)).
 
 Karty jsou tyto:
 

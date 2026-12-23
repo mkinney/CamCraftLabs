@@ -47,7 +47,7 @@ Co dotyková sonda nemůže spolehlivě sejmout, je odmítnuto: "the picked face
 | Geometrie | Poloměr (otvor / nálitek) | 10 |
 | Geometrie | Délka v X / šířka v Y (obdélník) | 0 / 0 (0 tuto osu přeskočí) |
 | Geometrie | Očekávaný kontakt X / Y / Z | 0, 0, 0 (nastaví ho výběr) |
-| Výšky | Bezpečná vzdálenost (bezpečná rovina) | 25 nad horní plochou polotovaru |
+| Výšky | Výška bezpečné vzdálenosti (bezpečná rovina) | 25 nad horní plochou polotovaru |
 | Průchody | Bezpečná vzdálenost pro nájezd | 5 |
 | Průchody | Vzdálenost hledání dotykovou sondou | 1 |
 | Průchody | Odjezd | 1 |
@@ -74,7 +74,7 @@ Postprocesory Fanuc, Haas, Sinumerik, Mazak, Doosan DNM a Tormach zapisují sní
 
 **Ochranné kontroly.**
 
-- Každý pohyb snímacího hrotu se posuzuje vůči modelu: kulička, která se kdekoli před očekávaným kontaktem nebo po něm přiblíží k součásti na méně než svůj poloměr, znamená snímací hrot projíždějící materiálem; to se označí jako zaříznutí a postprocesování se zadrží. Nad snímacím hrotem se posuzuje také namodelované těleso dotykové sondy.
+- Každý pohyb snímacího hrotu se posuzuje vůči modelu: kulička, která se kdekoli před očekávaným kontaktem nebo po něm přiblíží k součásti na méně než svůj poloměr, znamená snímací hrot projíždějící materiálem; to se označí jako zaříznutí a postprocesování se zablokuje. Nad snímacím hrotem se posuzuje také namodelované těleso dotykové sondy.
 - Vzdálenost snímání dotykovou sondou větší než 2 mm je označena ("probe distance ... mm at move ...: the search may run that far past the expected contact, beyond the 2.000 mm a stylus is trusted to overtravel (the post is not held)").
 
 **Častá odmítnutí:** "the back-off must not exceed the approach clearance" (odjezd nesmí překročit bezpečnou vzdálenost pro nájezd); "probe feeds must be positive and the measuring feed no faster than the seek" (posuvové rychlosti dotykové sondy musí být kladné a měřicí posuvová rychlost nesmí být vyšší než vyhledávací); "an edge is probed along X or Y, not Z" (hrana se snímá podél osy X nebo Y, ne Z); "a corner takes one X touch and one Y touch" (roh vyžaduje jeden dotyk v X a jeden v Y); "a bore of radius ... mm has no room for a ... mm stylus ball and its back-off" (v otvoru není místo pro kuličku snímacího hrotu a její odjezd); "a rectangular boss or pocket needs a size in X or in Y (0 skips an axis)" (obdélníkový nálitek nebo kapsa potřebuje rozměr v X nebo v Y; nula osu vynechá); "a pocket ... mm wide in X has no room for a ... mm stylus ball and its back-off" (v kapse této šířky v X není místo pro kuličku snímacího hrotu a její odjezd); "the safe plane Z ... does not clear the probed feature (top ...) by the stylus ball and the approach" (bezpečná rovina není nad snímaným prvkem dost vysoko pro kuličku snímacího hrotu a nájezd); "the probe tolerance must be positive" (tolerance dotykové sondy musí být kladná); "the work offset to set must be one of G54..G59" (nastavované posunutí počátku musí být jedno z uvedených).

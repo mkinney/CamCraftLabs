@@ -162,7 +162,7 @@ Každý zde dává svůj vlastní čas a každý kousek pomáhá: komentář, te
 
 **Můj počítač je malý nebo pomalý.** Pracujte vždy jen na jednom issue v jednom pracovním stromu (worktree), nainstalujte sccache a po sloučení příslušných PR pracovní stromy odstraňte. Testování a hlášení chyb pomáhá stejně jako kód.
 
-**Mám CNC stroj, ale žádné vývojové prostředí.** Majitelé CNC strojů patří k nejužitečnějším pomocníkům: skutečné řídicí systémy zachytí to, co testy nedokážou. Viz „Mám CNC stroj“ výše a napište na Discord, co máte; posíláme malé programy k ověření (vždy nejprve jako řez naprázdno nebo zkušební běh).
+**Mám CNC stroj, ale žádné vývojové prostředí.** Majitelé CNC strojů patří k nejužitečnějším pomocníkům: skutečné řídicí systémy zachytí to, co testy nedokážou. Viz „Mám CNC stroj“ výše a napište na Discord, co máte; posíláme malé programy k ověření (vždy nejprve jako řez naprázdno nebo běh naprázdno).
 
 **Je toho na mě moc. Kde vůbec začít?** Pozdravte na Discordu a napište nám, co máte a co vás baví. Někdo vás nasměruje na jednu malou věc. Každý přispěvatel zde začínal jedním malým issue.
 

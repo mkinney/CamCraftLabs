@@ -39,7 +39,7 @@ Postprocesor čte `machine.rtcp` ze souboru stroje (hodnota je true, když někt
 | Postprocesor | Naklopené pohyby |
 |---|---|
 | `fanuc.cps` | Když je `machine.rtcp` true, aktivuje `G43.4 H<tool>` jednou pro každý nástroj a modálně zapisuje slova rotačních os. Odmítne (započítané varování, výstup postprocesoru je zablokován) naklopení na stroji bez naklápěcí rotační osy, písmeno, pro které stroj neuvádí žádnou rotační osu, naklopení uvnitř skupiny pevného cyklu a jedinou rotační osu zadanou podél -X. |
-| `doosan-dnm.cps` | Stejná větev `G43.4`, když je `machine.rtcp` true. Když je false, větev bez TCP indexuje pouze stůl A: vyžaduje kódy pro upnutí a uvolnění rotační osy deklarované ve stroji nebo ve volbách postprocesoru a odmítá slova B nebo C. |
+| `doosan-dnm.cps` | Stejná větev `G43.4`, když je `machine.rtcp` true. Když je false, větev bez TCP indexuje pouze stůl A: vyžaduje kódy pro zpevnění (zablokování brzdou) a uvolnění rotační osy deklarované ve stroji nebo ve volbách postprocesoru a odmítá slova B nebo C. |
 | `tormach.cps` | Bez TCP. Stůl kolem X se indexuje mezi operacemi; osa A, která se otáčí uvnitř operace, se zapisuje v `G93` s pohyby X Y Z, které vypočítá postprocesor. Viz [Indexované obrábění](@/guide/multi-axis/indexed.md) a [Souvislé 4osé obrábění](@/guide/multi-axis/continuous-4-axis.md). |
 | `haas.cps` | Bez TCP. Stůl A kolem X se indexuje mezi operacemi; osa A, která se otáčí uvnitř operace, se zapisuje v `G93` s pohyby X Y Z, které vypočítá postprocesor; jakékoli jiné naklopení je odmítnuto. Viz [Indexované obrábění](@/guide/multi-axis/indexed.md) a [Souvislé 4osé obrábění](@/guide/multi-axis/continuous-4-axis.md). |
 | `mach4.cps` | Bez TCP. Indexuje kolébku AC typu stůl-stůl se změřenými údaji o středech otáčení. Odmítá současný pohyb rotačních os. |
@@ -53,7 +53,7 @@ Odmítnuté naklopení je započítané varování, které zablokuje výstup pos
 
 Použijte postprocesor, který podporuje skutečnou konfiguraci stroje. Bez TCP podporují `tormach.cps` a `haas.cps` souvislé obrábění s osou A kolem X, zatímco `mach4.cps` podporuje pouze indexované obrábění AC. Nerozšiřujte tyto režimy na jiné uspořádání rotačních os.
 
-Ve větvi bez TCP postprocesoru `doosan-dnm.cps` se první indexování zapíše explicitně, i když jde o A0, a to i po výměně nástroje. Postprocesor vyžaduje deklarované kódy pro upnutí a uvolnění rotační osy. Před použitím výstupu zkontrolujte požadavky zvoleného postprocesoru.
+Ve větvi bez TCP postprocesoru `doosan-dnm.cps` se první indexování zapíše explicitně, i když jde o A0, a to i po výměně nástroje. Postprocesor vyžaduje deklarované kódy pro zpevnění (zablokování brzdou) a uvolnění rotační osy. Před použitím výstupu zkontrolujte požadavky zvoleného postprocesoru.
 
 ---
 

@@ -25,7 +25,7 @@ Každé heslo uvádí, jak CamCraft daný pojem používá, a odkazuje na strán
 
 **Dialekt.** Vlastní varianta G-kódu daného řídicího systému, kterou zapisuje skript postprocesoru. Stránka Post nabízí dialekty podle názvu. Viz [Postprocesing](@/guide/check-and-post/posting.md#post-processors).
 
-**Zkušební běh.** Spuštění programu bez řezu (řez naprázdno), aby se bezpečně odhalily alarmy a chybné pohyby. Viz [Od modelu ke stroji](@/guide/model-to-machine.md#at-the-machine).
+**Běh naprázdno.** Spuštění programu bez řezu (řez naprázdno), aby se bezpečně odhalily alarmy a chybné pohyby. Viz [Od modelu ke stroji](@/guide/model-to-machine.md#at-the-machine).
 
 **Dutchman.** Samostatný převodník z nativních souborů CAD na návrhy SolidCraft (`.sc`). Není součástí CamCraft. Viz [Od modelu ke stroji](@/guide/model-to-machine.md#design-files-native-and-neutral).
 

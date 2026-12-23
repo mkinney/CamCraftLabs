@@ -39,7 +39,7 @@ Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; 
 | Geometrie | Směr | Vnější CW, otvory CCW; nebo Reversed: vnější CCW, otvory CW |
 | Geometrie | Strana otevřeného úseku | Na středové čáře |
 | Geometrie | Posílat oblouky jako úsečky | vypnuto (při zapnutí tolerance úseček 0.01) |
-| Výšky | Bezpečná vzdálenost (paprsek vypnutý) / Vršek plechu / Spodek plechu | z upnutí |
+| Výšky | Výška bezpečné vzdálenosti (paprsek vypnutý) / Vršek plechu / Spodek plechu | z upnutí |
 | Průchody | Držet přídržnými můstky | vypnuto |
 | Náběh / výjezd | Tvar náběhu a výběhu | Oblouk |
 | Náběh / výjezd | Délka náběhu / Délka výběhu | 3 / 2 |

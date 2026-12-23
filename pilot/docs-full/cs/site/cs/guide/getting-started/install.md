@@ -11,7 +11,7 @@ aliases = ["guide/install/"]
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-CamCraft je software ve verzi před 1.0 určený k testování. Než začnete obrábět kov, zkontrolujte každý program v simulaci, kterou má přímo váš stroj, a proveďte jeho zkušební běh s vypnutým vřetenem a zvednutou osou Z.
+CamCraft je software ve verzi před 1.0 určený k testování. Než začnete obrábět kov, zkontrolujte každý program v simulaci, kterou má přímo váš stroj, a proveďte jeho běh naprázdno s vypnutým vřetenem a zvednutou osou Z.
 
 Ke stažení nepotřebujete účet na GitHubu. Otevřete [nejnovější vydání](https://github.com/NeoTech/Camcraft/releases/latest), přejděte dolů k seznamu **Assets** a klikněte na jeden soubor. Dva soubory s názvem **Source code** ignorujte: jsou pro programátory.
 

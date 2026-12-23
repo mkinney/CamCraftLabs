@@ -69,7 +69,7 @@ Kvádr začíná ve svém dolním rohu, ne ve svém středu. Díra bez `depth` p
 CamCraft čte kontejnery `.sc` a `.solidcraft`, ale jen jejich konečnou geometrii uloženou v mezipaměti. Nepřehrává parametry, náčrty ani historii prvků ze SolidCraft. Současná čtečka vyžaduje:
 
 - jedno konečné těleso B-rep, ne více těles, síťové těleso ani instanci v sestavě;
-- těleso z kořene návrhu, ne těleso v součásti. CamCraft odmítne těleso propojeného návrhu, umístěné kopie nebo přesunuté součásti a v hlášení ho jmenuje. Umístění součásti zatím neuplatňuje (#6707).
+- těleso z kořene návrhu, ne těleso v komponentě. CamCraft odmítne těleso propojeného návrhu, umístěné kopie nebo přesunuté komponenty a v hlášení ho jmenuje. Umístění komponenty zatím neuplatňuje (#6707).
 - jednotky dokumentu `mm`, `cm`, `m`, `in` nebo `ft` (model má v každé z nich svou skutečnou velikost);
 - platnou mezipaměť, jejíž kontrolní součty SHA-256 dokumentu a datového obsahu souhlasí;
 - podporované uspořádání kontejneru a mezipaměti a kódování těles `SCBREP05`.

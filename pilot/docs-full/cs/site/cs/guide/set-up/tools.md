@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Vytvoření a úprava nástroje
 
-Otevřete {{ <icon name="tools" /> }} **Tools** ve skupině Setup na pásu karet. Zvolte **New tool…**, zadejte jedinečný název nástroje a vyberte jeho typ. Zadejte hodnoty řezné části, drážek, stopky, držáku, otáček a posuvové rychlosti. Uložte nástroj volbou **Add tool**.
+Otevřete {{ <icon name="tools" /> }} **Tools** ve skupině Setup na pásu karet. Zvolte **New tool…**, zadejte jedinečný název nástroje a vyberte jeho typ. Zadejte hodnoty řezné části, břitů, stopky, držáku, otáček a posuvové rychlosti. Uložte nástroj volbou **Add tool**.
 
 **Tools** otevírá samostatné okno **Tool library**, nikoli ukotvený panel. Můžete ho nechat otevřené vedle grafického okna, zatímco Properties zobrazuje jiný objekt. Stará ukotvená karta Tool library byla odstraněna. Okno otevírá také **View > Tool library…**. Na stránce **Cutting tools** zvolte **Document** pro nástroje zakázky nebo **Catalog** pro vestavěné nástroje. Filtry podle typu a názvu nástroje platí pro oba zdroje. **My library** zobrazuje vaše vlastní součásti nástrojů (viz [Součásti a sestavy nástrojů](#tool-components-and-stacks)).
 
@@ -41,7 +41,7 @@ Nakreslený profil a importované těleso neudávají žádnou měrnou délku a 
 
 Chcete-li v tomto okně změnit nástroj z dokumentu, zvolte **Edit** v seznamu Document. Seznam se změní na postranní pruh s nástroji; **All tools** vrací zpět na seznam. Karta **Tool** slouží k úpravě typu, geometrie a čísla nástroje. Karta **Details** slouží k úpravě skupiny materiálu a katalogových údajů. Změňte pole a zvolte **Apply**. Úprava geometrie a katalogových údajů je jeden krok Undo. Okno si uchovává vlastní koncept; psaní v něm nepřepíše samostatný koncept v Properties. Výběr nástroje v okně nepřepne Properties na tento nástroj.
 
-Karta **Tool** zobrazuje název, číslo nástroje, drážky, úhel šroubovice, materiál nástroje a řezání středem. Zobrazuje také vyložení a měrnou délku, která z něj vyplývá. Kontrola upínacího rozsahu vás upozorní, když je stopka mimo upínací rozsah držáku. Výchozím zobrazením je boční výkres nástroje v měřítku.
+Karta **Tool** zobrazuje název, číslo nástroje, břity, úhel šroubovice, materiál nástroje a řezání středem. Zobrazuje také vyložení a měrnou délku, která z něj vyplývá. Kontrola upínacího rozsahu vás upozorní, když je stopka mimo upínací rozsah držáku. Výchozím zobrazením je boční výkres nástroje v měřítku.
 
 Když přidáváte nástroj na stroji s rezervovanými pozicemi, okno ukazuje stejné další číslo nástroje, jaké přidělí **Add tool**. U stroje, jehož pozice pro dotykové sondy jsou všechny obsazené, se zobrazí odmítnutí, které říká, co dělat. Pokud jsou otáčky nástroje mimo rozsah otáček vřetena nasazeného stroje, okno i nástroj MCP `add_tool` na to ihned upozorní. Kontrola stroje uvádí, jak to napravit: upravte otáčky nástroje, nebo použijte řezné podmínky.
 

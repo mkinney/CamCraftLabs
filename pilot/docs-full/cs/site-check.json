@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 7638,
-    "ok": 6420,
-    "other_sense": 942,
+    "ok": 6417,
+    "other_sense": 944,
     "violations": [
      {
       "page": "guide/automate/cli.md",
@@ -853,6 +853,11 @@
       "page": "guide/operations/_index.md",
       "hash": "11ea814649d84283",
       "term": "rotary"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "11ea814649d84283",
+      "term": "multi-axis"
      },
      {
       "page": "guide/operations/_index.md",

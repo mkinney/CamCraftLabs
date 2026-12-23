@@ -71,7 +71,7 @@ Zavaděč odmítne soubor a uvede jeho název, když některá barva není ve tv
 | `tool_note` | Poznámky a popisky v náhledech nástroje a držáku |
 | `tool_dim` | Kótovací čáry rozměrů v zobrazení držáku a v bočním zobrazení |
 | `thumb_flute` | Řezná část v miniatuře knihovny nástrojů |
-| `tool_model_flute` | Řezná část (drážky) ve 3D náhledu nástroje, stínovaná světlem |
+| `tool_model_flute` | Řezná část (břity) ve 3D náhledu nástroje, stínovaná světlem |
 | `tool_model_shank` | Stopka ve 3D náhledu nástroje, stínovaná světlem |
 | `tool_model_holder` | Držák ve 3D náhledu nástroje, stínovaný světlem |
 | `bad_ink` | Odmítnutá hodnota nebo řezný nástroj, který nemůže pracovat: text a obrys |

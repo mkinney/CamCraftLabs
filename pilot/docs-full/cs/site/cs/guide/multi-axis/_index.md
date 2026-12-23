@@ -20,7 +20,7 @@ Víceosové obrábění přidává ke třem lineárním osám rotační osy. Ten
 | 4osé plynulé | Jedna rotační osa se otáčí během obrábění | Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided | [Plynulé 4osé obrábění](@/guide/multi-axis/continuous-4-axis.md) |
 | 5osé simultánní | Všechny osy se pohybují současně | 5-Axis Contour, 5-Axis Parallel, Swarf, Advanced Swarf, 5-Axis Flow, Multi-Axis Rough, Multi-Axis Contour, Multi-Axis Deburr | [Simultánní 5osé obrábění](@/guide/multi-axis/simultaneous-5-axis.md) |
 
-Nejprve si přečtěte [Stroje, kinematika a TCP](@/guide/multi-axis/machines-and-tcp.md): který soubor stroje připojíte, rozhoduje o tom, co je dovoleno, a zvolený postprocesor rozhoduje o tom, zda se naklopené pohyby vůbec vygenerují. Seznam [kontrol](@/guide/multi-axis/checks.md) uvádí, co se odmítne a co jen vyvolá varování.
+Nejprve si přečtěte [Stroje, kinematika a TCP](@/guide/multi-axis/machines-and-tcp.md): který soubor stroje nasadíte, rozhoduje o tom, co je dovoleno, a zvolený postprocesor rozhoduje o tom, zda se naklopené pohyby vůbec vygenerují. Seznam [kontrol](@/guide/multi-axis/checks.md) uvádí, co se odmítne a co jen vyvolá varování.
 
 ## Stroje dodávané s rotační osou
 
