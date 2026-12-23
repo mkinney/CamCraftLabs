@@ -32,7 +32,7 @@ from lanes import group_lanes  # noqa: E402
 
 # The jobs of the flags of scope.py; those of the lanes are in the registry (lanes_ci.py).
 SCOPE_JOBS = {
-    "rust": ("rust_tests", "machinability-step", "ncfacts-extract"),
+    "rust": ("rust_lint", "rust_tests", "machinability-step", "ncfacts-extract"),
     "glossary_terms": ("glossary_terms",),
 }
 
