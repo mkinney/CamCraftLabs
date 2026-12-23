@@ -1,5 +1,7 @@
 //! A language changes the words of a check and nothing else (CamCraftLabs#1107): each stored test
-//! part, in each process, gives the same findings, faces, numbers and verdict as in English.
+//! part gives the same findings, faces, numbers and verdict as in English. A normal run takes each
+//! part in two settings and two languages, in turn, so that a new language adds no time; with
+//! `MOLD_LANGUAGES=all` it takes each part in each setting and each language (run it in release).
 //! Provenance: our own tests on our own parts (data/mold/parts and data/mold/test-parts).
 
 use machinability::brep::Brep;
@@ -74,38 +76,63 @@ fn facts(brep: &Brep, name: &str, s: &Settings) -> (Value, Vec<String>) {
     (facts, whys.collect())
 }
 
+/// What part number `i` is checked with, as (setting, language) by their numbers.
+fn turns(i: usize, settings: usize, all: bool) -> Vec<(usize, usize)> {
+    let tags = LANGUAGES.len();
+    if all {
+        return (0..settings)
+            .flat_map(|s| (0..tags).map(move |t| (s, t)))
+            .collect();
+    }
+    vec![(0, i % tags), (1 + i % (settings - 1), (i + 1) % tags)]
+}
+
 #[test]
 fn a_language_changes_no_finding() {
     let (parts, settings) = (parts(), settings());
     assert!(parts.len() >= 90, "{} parts", parts.len());
     assert!(LANGUAGES.len() >= 2, "{LANGUAGES:?}");
+    let all = std::env::var("MOLD_LANGUAGES").is_ok_and(|v| v == "all");
     let threads = std::thread::available_parallelism().map_or(2, |n| n.get().min(6));
-    let count: usize = std::thread::scope(|scope| {
+    let counts: Vec<[usize; 2]> = std::thread::scope(|scope| {
         let work: Vec<_> = (0..threads)
             .map(|t| {
                 let (parts, settings) = (&parts, &settings);
                 scope.spawn(move || {
-                    let mut count = 0;
-                    for (name, brep) in parts.iter().skip(t).step_by(threads) {
-                        for s in settings {
-                            set_language("en");
-                            let (want, english) = facts(brep, name, s);
-                            for (tag, _) in LANGUAGES {
-                                set_language(tag);
-                                let (got, whys) = facts(brep, name, s);
-                                assert_eq!(got, want, "{name}, {}, {tag}", s.process);
-                                for (own, en) in whys.iter().zip(&english) {
-                                    assert_ne!(own, en, "{name}, {}, {tag}: English", s.process);
-                                }
-                                count += whys.len();
+                    let mut counts = vec![[0, 0]; LANGUAGES.len()];
+                    for (i, (name, brep)) in parts.iter().enumerate().skip(t).step_by(threads) {
+                        let mut english = (usize::MAX, (Value::Null, Vec::new()));
+                        for (n, language) in turns(i, settings.len(), all) {
+                            let (s, (tag, _)) = (&settings[n], LANGUAGES[language]);
+                            if english.0 != n {
+                                set_language("en");
+                                english = (n, facts(brep, name, s));
                             }
+                            let (want, whys_en) = &english.1;
+                            set_language(tag);
+                            let (got, whys) = facts(brep, name, s);
+                            assert_eq!(&got, want, "{name}, {}, {tag}", s.process);
+                            for (own, en) in whys.iter().zip(whys_en) {
+                                assert_ne!(own, en, "{name}, {}, {tag}: English", s.process);
+                            }
+                            counts[language][0] += 1;
+                            counts[language][1] += whys.len();
                         }
                     }
-                    count
+                    counts
                 })
             })
             .collect();
-        work.into_iter().map(|w| w.join().expect("a thread")).sum()
+        work.into_iter()
+            .map(|w| w.join().expect("a thread"))
+            .reduce(|a, b| {
+                let add = |(x, y): (&[usize; 2], &[usize; 2])| [x[0] + y[0], x[1] + y[1]];
+                a.iter().zip(&b).map(add).collect()
+            })
+            .expect("a thread")
     });
-    assert!(count > 500, "only {count} findings compared");
+    for ((tag, _), [checks, findings]) in LANGUAGES.iter().zip(&counts) {
+        println!("{tag}: {checks} checks, {findings} findings");
+        assert!(*findings > 50, "{tag}: only {findings} findings compared");
+    }
 }

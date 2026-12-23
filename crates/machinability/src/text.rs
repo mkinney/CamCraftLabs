@@ -24,21 +24,21 @@ pub const CATALOGS: Catalogs = Catalogs {
 /// The languages of locales/, as (tag, the language's own name).
 pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
 
-/// The texts that the mold tool shows too, by the start of their ids: the cards, the pictures, the
-/// places, the count of problems and the errors of the part readers.
+/// The texts that the mold tool shows too, by their ids or by the first word of their ids: the cards,
+/// the pictures, the places, the count of problems and the errors of the part readers.
 pub const MOLD_SHARED: &[&str] = &[
-    "card.",
+    "card",
     "data.brep",
     "data.file",
     "data.own_file",
-    "faces.",
-    "picture.",
+    "faces",
+    "picture",
     "place.near",
-    "problems.",
-    "reader.",
-    "severity.",
-    "solidcraft.",
-    "view.",
+    "problems",
+    "reader",
+    "severity",
+    "solidcraft",
+    "view",
 ];
 
 thread_local! {

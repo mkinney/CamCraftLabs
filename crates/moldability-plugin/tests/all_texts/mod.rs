@@ -22,7 +22,12 @@ pub fn all() -> Vec<(&'static str, Texts)> {
     let mut mold = owned(mold::catalog::CATALOGS.english);
     mold.extend(mold::data_texts::english().expect("the data files"));
     let mut shared = owned(machinability::text::CATALOGS.english);
-    shared.retain(|id, _| MOLD_SHARED.iter().any(|start| id.starts_with(start)));
+    shared.retain(|id, _| {
+        let group = id.split('.').next().unwrap_or_default();
+        MOLD_SHARED
+            .iter()
+            .any(|of| *of == id.as_str() || *of == group)
+    });
     vec![
         ("machinability", shared),
         ("mold", mold),
