@@ -1,0 +1,13 @@
+{
+  "control": "linuxcnc",
+  "rules": [
+    {"check": "modal-group", "group": "M4 (stopping)", "codes": ["M0", "M1", "M2", "M30", "M60"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M5 (I/O pins)", "codes": ["M62", "M63", "M64", "M65", "M66", "M67", "M68"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M6 (toolchange)", "codes": ["M6"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M7 (spindle)", "codes": ["M3", "M4", "M5"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M8 (coolant)", "codes": ["M7", "M9"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M8 (coolant)", "codes": ["M8", "M9"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "modal-group", "group": "M9 (override switches)", "codes": ["M48", "M49"], "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
+    {"check": "m-words", "limit": {"max": 4}, "severity": "error", "fact": {"subject": "M", "qualifier": "", "predicate": "limit", "object": "zero to four M words per line", "source": "LinuxCNC Documentation (PDF)", "page": 920}}
+  ]
+}

@@ -1,0 +1,11 @@
+(Our own program: what rs274 says to mist and flood coolant in one block; the checker has no rule for it)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+M7 M8
+G0 X0 Y0 Z5
+M9
+M5
+M30

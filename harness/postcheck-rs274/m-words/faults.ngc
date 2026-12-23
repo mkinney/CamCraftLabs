@@ -1,0 +1,22 @@
+(Our own program: each block after the head has M codes that cannot share a block)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+M3 M4
+M3 M5
+M4 M5
+M7 M9
+M8 M9
+M48 M49
+T2 M6 M6
+M62 M63 P0
+M64 M65 P1
+M0 M1
+M1 M60
+T3 M6 M3 M8 M48 M64 P2
+M0 M30
+M5
+M30
