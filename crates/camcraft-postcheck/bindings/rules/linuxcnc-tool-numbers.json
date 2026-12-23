@@ -1,0 +1,21 @@
+{
+  "control": "linuxcnc",
+  "rules": [
+    {"check": "tool-number", "tool": {"letter": "T", "zero": "by_changer", "in_table": true}, "severity": "error",
+     "fact": {"subject": "T", "qualifier": "", "predicate": "alarm_if", "object": "T number is absent from tool table", "source": "LinuxCNC Documentation (PDF)", "page": 996}},
+    {"check": "tool-number", "tool": {"codes": ["G43"], "letter": "H", "zero": "by_changer", "in_table": true}, "severity": "error",
+     "fact": {"subject": "G43", "qualifier": "", "predicate": "alarm_if", "object": "H is negative, non-integer, or invalid tool number", "source": "LinuxCNC Documentation (PDF)", "page": 952}},
+    {"check": "tool-number", "tool": {"codes": ["G43.2"], "letter": "H", "zero": "by_changer", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G43.2", "qualifier": "", "predicate": "alarm_if", "object": "H tool number is not in tool table", "source": "LinuxCNC Documentation (PDF)", "page": 953}},
+    {"check": "tool-number", "tool": {"codes": ["G41"], "letter": "D", "zero": "allowed", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "", "predicate": "alarm_if", "object": "D is neither 0 nor a valid tool number", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "tool-number", "tool": {"codes": ["G42"], "letter": "D", "zero": "allowed", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "", "predicate": "alarm_if", "object": "D is neither 0 nor a valid tool number", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [1], "letter": "P", "needed": true, "zero": "refused", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G10 L1", "qualifier": "", "predicate": "alarm_if", "object": "P is omitted, zero, or not in tool table", "source": "LinuxCNC Documentation (PDF)", "page": 941}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [10], "letter": "P", "needed": true, "zero": "refused", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G10 L10", "qualifier": "", "predicate": "alarm_if", "object": "P is omitted, zero, or not in tool table", "source": "LinuxCNC Documentation (PDF)", "page": 943}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [11], "letter": "P", "needed": true, "zero": "refused", "whole": true, "in_table": true}, "severity": "error",
+     "fact": {"subject": "G10 L11", "qualifier": "", "predicate": "alarm_if", "object": "P is omitted, zero, or not in tool table", "source": "LinuxCNC Documentation (PDF)", "page": 944}}
+  ]
+}

@@ -1336,6 +1336,11 @@ jobs:
       - name: LinuxCNC programs against rs274
         if: ${{ !cancelled() }}
         run: sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc linuxcnc.txt out/linuxcnc linuxcnc -
+      - name: Our own tool-number faults against rs274, both with tools 1 to 1000
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/postcheck-rs274/tool-numbers
+          sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/tool-numbers" linuxcnc - limits.json
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

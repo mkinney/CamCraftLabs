@@ -37,6 +37,7 @@ impl Rule {
             | Rule::PlaneInRotation { codes, .. }
             | Rule::AxisWordRequired { codes, .. } => codes,
             Rule::Word { word, .. } => &word.codes,
+            Rule::ToolNumber { tool, .. } => &tool.codes,
             _ => &[],
         }
     }
@@ -69,6 +70,7 @@ impl Rule {
             | Rule::InverseTimeEveryBlock { fact, severity }
             | Rule::NewFeedAfterSwitch { fact, severity, .. }
             | Rule::Word { fact, severity, .. }
+            | Rule::ToolNumber { fact, severity, .. }
             | Rule::ArcRadius { fact, severity, .. }
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }
@@ -127,6 +129,7 @@ impl Rule {
             | Rule::InverseTimeEveryBlock { .. }
             | Rule::NewFeedAfterSwitch { .. } => C::Feed,
             Rule::Word { .. } => C::Words,
+            Rule::ToolNumber { .. } => C::ToolNumbers,
             Rule::ArcRadius { .. }
             | Rule::ArcRadiusEndpoint { .. }
             | Rule::ArcNoSize { .. }
