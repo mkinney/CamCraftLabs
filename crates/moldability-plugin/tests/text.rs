@@ -1,12 +1,12 @@
-//! The text catalog (CamCraftLabs#711): no user-visible text is written in the code, every id in
-//! the code is in the catalog and every text of the catalog is used.
+//! The text catalog (CamCraftLabs#711, #1107): no user-visible text is written in the code, every
+//! id in the code is in the catalog and every text of the catalog is used.
 //! Provenance: our own tests.
 
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
 mod code_text;
 
 use code_text::{literals, reads_as_text, sources};
-use moldability_plugin::text::{CATALOGS, language, t, tf, tn};
+use moldability_plugin::text::{self, language, t, tf, tn};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -54,7 +54,7 @@ fn no_user_visible_text_is_written_in_the_code() {
         .collect();
     assert!(
         wrong.is_empty(),
-        "move these texts to src/text/en.rs:\n{}",
+        "move these texts to locales/en.json:\n{}",
         wrong.join("\n")
     );
     for (known, _) in NOT_SHOWN {
@@ -64,7 +64,7 @@ fn no_user_visible_text_is_written_in_the_code() {
 
 #[test]
 fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
-    let ids: BTreeSet<&str> = CATALOGS.english.iter().map(|(id, _)| *id).collect();
+    let ids: BTreeSet<&str> = text::catalog("en").keys().copied().collect();
     let group = |id: &str| id.split('.').next().unwrap_or_default().to_string();
     let groups: BTreeSet<String> = ids.iter().map(|id| group(id)).collect();
     let code = code();
@@ -81,17 +81,31 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     assert!(unused.is_empty(), "no code uses {unused:?}");
 }
 
+/// Every catalog is an object of non-empty texts under ids of the catalog's shape; the ids are
+/// the same in every catalog but the translations' [`text::NOTE`].
 #[test]
 fn the_catalogs_are_well_formed() {
-    let problems = CATALOGS.problems();
-    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    for (lang, json) in text::CATALOGS {
+        let catalog = text::catalog(lang);
+        assert!(json.starts_with('{'), "{lang}.json is not an object");
+        for (id, text) in catalog {
+            assert!(!text.trim().is_empty(), "{lang}.json: {id} has no text");
+            assert!(
+                *id == text::NOTE
+                    || id
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || ".-_".contains(c)),
+                "{lang}.json: `{id}` is no id"
+            );
+        }
+    }
 }
 
 #[test]
 fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(language(), "en");
     assert_eq!(t("button.check"), "Check again");
-    assert_eq!(CATALOGS.text("xx", "button.check"), "Check again");
+    assert_eq!(text::text_in("xx", "button.check"), "Check again");
     let forms = ("summary.hints.one", "summary.hints.other");
     assert_eq!(tn(forms, 1, &[]), "1 hint, advice only: see Hints.");
     assert_eq!(tn(forms, 3, &[]), "3 hints, advice only: see Hints.");
