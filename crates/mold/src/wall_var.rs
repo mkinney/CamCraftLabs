@@ -2,7 +2,8 @@
 //! (thickest - thinnest) / nominal, against the limit of the resin's family. The main walls are
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
 //! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
-//! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`).
+//! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`),
+//! or the width of a bar that is thinner the other way (`bar`).
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -16,11 +17,12 @@ use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::settings::Settings;
 use crate::topo::{cluster, middle};
-use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod bar;
+mod leader;
 mod rim;
 mod skin;
 mod solid;
@@ -76,6 +78,32 @@ pub struct Region {
     pub walls: Vec<Wall>,
     pub lo: f64,
     pub hi: f64,
+}
+
+impl Region {
+    /// The region of `walls`; None when there are none.
+    fn of(walls: Vec<Wall>) -> Option<Region> {
+        let mut most: Vec<f64> = walls.iter().map(|w| w.hi).collect();
+        let mut least: Vec<f64> = walls.iter().map(|w| w.lo).collect();
+        most.sort_by(f64::total_cmp);
+        least.sort_by(f64::total_cmp);
+        let stray = (STRAY * walls.len() as f64) as usize;
+        Some(Region {
+            lo: *most.get(stray)?,
+            hi: *least.get(walls.len().checked_sub(1 + stray)?)?,
+            walls,
+        })
+    }
+
+    /// The region without the measures that are the width of a bar (`bar`); None when it has no
+    /// others.
+    fn without_widths(mut self, p: &Part) -> Option<Region> {
+        self.walls.retain(|w| {
+            let t = p.field.wall(w.sample);
+            !t.is_some_and(|t| bar::is_width(p, w.sample, t))
+        });
+        Region::of(self.walls)
+    }
 }
 
 /// True when sample `i`, or the face across the wall from it, is on one of `faces`.
@@ -188,20 +216,15 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
             (share && solid::is_wall(p, &region))
                 || (g.len() >= 2 && solid::led_to_the_end(p, &region, &pairs))
         })
-        .filter_map(|g| {
-            let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
-            let mut most: Vec<f64> = walls.iter().map(|w| w.hi).collect();
-            let mut least: Vec<f64> = walls.iter().map(|w| w.lo).collect();
-            most.sort_by(f64::total_cmp);
-            least.sort_by(f64::total_cmp);
-            let stray = (STRAY * walls.len() as f64) as usize;
-            Some(Region {
-                lo: *most.get(stray)?,
-                hi: *least.get(walls.len() - 1 - stray)?,
-                walls,
-            })
-        })
+        .filter_map(|g| Region::of(g.iter().map(|&k| measures[k]).collect()))
         .collect())
+}
+
+/// The thinnest and the thickest of the main walls in mm; None when there is none.
+fn range(regions: &[Region]) -> Option<(f64, f64)> {
+    let lo = regions.iter().map(|r| r.lo).min_by(f64::total_cmp)?;
+    let hi = regions.iter().map(|r| r.hi).max_by(f64::total_cmp)?;
+    Some((lo, hi))
 }
 
 /// The gates to judge: those the user set, else the one the hints suggest.
@@ -243,7 +266,8 @@ pub fn check(
         .family
         .ok_or_else(|| tr!("wall_var.no_family", material = id))?;
     let nominal = rim::nominal(p.field).unwrap_or(p.nominal);
-    let mut out = leader_notes(rules, p, (id, family), leaders, nominal)?;
+    let most = rules.limit(RULE, "leader_ratio")?;
+    let mut out = leader::notes(rules, p, (id, family), leaders, (nominal, most))?;
     let limit = rules.limit(
         RULE,
         match family {
@@ -251,17 +275,21 @@ pub fn check(
             Family::Semicrystalline => "crystalline_ratio",
         },
     )?;
-    let regions = regions(rules, p, leaders)?;
-    let thin = regions.iter().min_by(|a, b| a.lo.total_cmp(&b.lo));
-    let thick = regions.iter().max_by(|a, b| a.hi.total_cmp(&b.hi));
-    let (Some(thin), Some(thick)) = (thin, thick) else {
-        return Ok(out);
-    };
-    let (lo, hi) = (thin.lo, thick.hi);
-    let ratio = (hi - lo) / nominal;
-    if ratio <= limit + 1e-6 {
+    let mut regions = regions(rules, p, leaders)?;
+    let over = |r: &[Region]| range(r).filter(|(lo, hi)| (hi - lo) / nominal > limit + 1e-6);
+    if over(&regions).is_none() {
         return Ok(out);
     }
+    // Only a part with a finding is asked for the widths of its bars: leaving them out can take a
+    // finding away or correct its range, and gives none to a part that had none. The regions are
+    // made with them: the ball that shows a wall may sit at a sample on the side of the bar.
+    regions = (regions.into_iter())
+        .filter_map(|r| r.without_widths(p))
+        .collect();
+    let Some((lo, hi)) = over(&regions) else {
+        return Ok(out);
+    };
+    let ratio = (hi - lo) / nominal;
     // The marks go on the walls that are farther from the nominal one.
     let half = (lo + hi) / 2.0;
     let thicker = hi - nominal >= nominal - lo;
@@ -335,64 +363,5 @@ pub fn check(
             at,
         },
     ));
-    Ok(out)
-}
-
-/// A note for each marked flow leader thicker than the nominal wall by more than the source's
-/// limit. A marked face that measures no wall is refused: the mark would do nothing.
-fn leader_notes(
-    rules: &Rules,
-    p: &Part,
-    (id, family): (&str, Family),
-    leaders: &[usize],
-    nominal: f64,
-) -> Result<Vec<Hit>, String> {
-    let most = rules.limit(RULE, "leader_ratio")?;
-    let mut out = Vec::new();
-    for &f in leaders {
-        let t = crate::walls::face_wall(p.field, f).ok_or_else(|| tr!("wall.no_face", face = f))?;
-        let over = t / nominal - 1.0;
-        if over <= most + 1e-6 {
-            continue;
-        }
-        let points: Vec<V> = p
-            .field
-            .of_face(f)
-            .into_iter()
-            .map(|i| p.field.samples[i].p)
-            .collect();
-        let at = middle(&points);
-        out.push(hit(
-            rules,
-            HitSpec {
-                rule: RULE,
-                severity: Some(Severity::Note),
-                what: tr!(
-                    "wall_var.leader.what",
-                    face = f,
-                    t = f2(t),
-                    percent = f0(100.0 * over)
-                ),
-                detail: tr!("place.face", face = f, at = p3(at)),
-                measure: Some((
-                    tr!("wall_var.leader.measure", t = f2(t)),
-                    tr!(
-                        "wall_var.leader.limit",
-                        max = f2(nominal * (1.0 + most)),
-                        nominal = f2(nominal),
-                        percent = 100.0 * most
-                    ),
-                )),
-                extra: if family == Family::Semicrystalline {
-                    tr!("wall_var.leader.why", material = id)
-                } else {
-                    String::new()
-                },
-                first_fix: None,
-                faces: vec![f],
-                at,
-            },
-        ));
-    }
     Ok(out)
 }
