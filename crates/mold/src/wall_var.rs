@@ -22,9 +22,8 @@ use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod rim;
+mod skin;
 mod solid;
-
-use rim::nominal;
 
 const RULE: &str = "MOLD-WALL-VAR";
 /// The two skins of a main wall are within about 14 degrees of parallel (our own choice: a
@@ -147,7 +146,7 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
 /// The main wall regions of the part.
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
     let field = p.field;
-    let nominal = nominal(field).unwrap_or(p.nominal);
+    let nominal = rim::nominal(field).unwrap_or(p.nominal);
     let top = crate::walls::thick_limit(rules, field, nominal)?;
     let pad = rules.limit(RULE, "pad_area_share")?;
     let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
@@ -157,7 +156,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
-    let pairs = solid::pairs(field, p.brep);
+    let pairs = solid::pairs(p, nominal);
     // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))
@@ -243,7 +242,7 @@ pub fn check(
     let family = mat
         .family
         .ok_or_else(|| tr!("wall_var.no_family", material = id))?;
-    let nominal = nominal(p.field).unwrap_or(p.nominal);
+    let nominal = rim::nominal(p.field).unwrap_or(p.nominal);
     let mut out = leader_notes(rules, p, (id, family), leaders, nominal)?;
     let limit = rules.limit(
         RULE,

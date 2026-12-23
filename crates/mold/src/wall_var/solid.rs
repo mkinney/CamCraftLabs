@@ -5,115 +5,131 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::rim::ACROSS;
+use super::skin::Skins;
 use super::{ALONG, LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
-use crate::sample::{Field, WALL_OPPOSITE, ball_fits, dist};
-use machinability::brep::Brep;
+use crate::sample::{WALL_OPPOSITE, ball_fits, dist};
 use machinability::geom::{V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The thicknesses each face carries back to the face its rays meet, sorted: the two skins of a
-/// wall face each other across it (CamCraftLabs#1053); the thinnest wall each face carries to the
-/// face across, by the rays whose two skins face each other nearly parallel; and the pairs of faces
-/// that share an edge.
+/// The skins of the part (`super::skin`) and what the field's rays say of them.
 pub(super) struct Pairs {
+    skins: Skins,
+    /// The skin of each sample.
+    own: Vec<usize>,
+    /// The skin that each sample's ray meets.
+    far: Vec<Option<usize>>,
+    /// The thicknesses each skin carries back to the skin its rays meet, sorted: the two skins of a
+    /// wall face each other across it (CamCraftLabs#1053).
     rays: BTreeMap<(usize, usize), Vec<f64>>,
+    /// The thinnest wall each skin carries to the skin across: a wall measure whose two skins face
+    /// each other nearly parallel, and not the height of a narrow end of the part (`narrow`).
     thinnest: BTreeMap<(usize, usize), f64>,
-    touch: BTreeSet<(usize, usize)>,
+    /// The skins with a ray that meets the skin across at an angle: a taper, or a part of one.
+    leaning: BTreeSet<(usize, usize)>,
+    /// For each sample with a wall measure between nearly parallel skins, across the pull or beside
+    /// a taper: one of the two is narrower than the nominal wall and stands out of the part
+    /// (`super::rim::is_narrow`). False for the others: nothing asks for them.
+    pub(super) narrow: Vec<bool>,
 }
 
-/// Two mesh vertices within this many mm are one point (our own choice: far below a sample).
-const SAME_POINT: f64 = 1e-4;
-
-/// The pairs of the field's rays, by the face they come from and the face they meet; and the
-/// faces that share an edge: an edge of the B-rep, or two vertices of the mesh.
-pub(super) fn pairs(field: &Field, brep: &Brep) -> Pairs {
-    let mut rays: BTreeMap<(usize, usize), Vec<f64>> = BTreeMap::new();
-    let mut thinnest: BTreeMap<(usize, usize), f64> = BTreeMap::new();
-    for (i, sm) in field.samples.iter().enumerate() {
-        if let Some((t, f)) = field.ray[i] {
-            rays.entry((sm.face, f)).or_default().push(t);
-            if field.facing[i] <= PARALLEL {
-                let least = thinnest.entry((sm.face, f)).or_insert(t);
-                *least = least.min(t);
+/// The pairs of the field's rays, by the skin they come from and the skin they meet.
+pub(super) fn pairs(p: &Part, nominal: f64) -> Pairs {
+    let field = p.field;
+    let skins = Skins::new(p.brep, p.mesh);
+    let mut all = Pairs {
+        own: field.samples.iter().map(|s| skins.of(s.face)).collect(),
+        far: field.ray.iter().map(|r| r.map(|r| skins.of(r.1))).collect(),
+        rays: BTreeMap::new(),
+        thinnest: BTreeMap::new(),
+        leaning: BTreeSet::new(),
+        narrow: vec![false; field.samples.len()],
+        skins,
+    };
+    for i in 0..field.samples.len() {
+        if let (Some((t, _)), Some(g)) = (field.ray[i], all.far[i]) {
+            all.rays.entry((all.own[i], g)).or_default().push(t);
+            if field.facing[i] > PARALLEL && field.facing[i] < -ALONG {
+                all.leaning.insert((all.own[i], g));
             }
         }
     }
-    for list in rays.values_mut() {
+    // The skins that a taper to the same skin across may join: only these need their width, and
+    // the skins across the pull, for the ledges.
+    let joined: BTreeSet<(usize, usize)> = all
+        .leaning
+        .iter()
+        .flat_map(|&(x, g)| all.skins.beside(x).map(move |h| (h, g)))
+        .collect();
+    for i in 0..field.samples.len() {
+        let (Some(t), Some(g)) = (field.wall(i), all.far[i]) else {
+            continue;
+        };
+        let pair = (all.own[i], g);
+        let across = dot(field.samples[i].n, p.settings.pull).abs() >= ACROSS;
+        if field.facing[i] > PARALLEL || !(across || joined.contains(&pair)) {
+            continue;
+        }
+        all.narrow[i] = super::rim::is_narrow(p, i, nominal, &all.skins);
+        if !all.narrow[i] {
+            let least = all.thinnest.entry(pair).or_insert(t);
+            *least = least.min(t);
+        }
+    }
+    for list in all.rays.values_mut() {
         list.sort_by(f64::total_cmp);
     }
-    let key = |v: V| v.map(|x| (x / SAME_POINT).round() as i64);
-    let mut at: BTreeMap<[i64; 3], BTreeSet<usize>> = BTreeMap::new();
-    for f in &brep.faces {
-        for &v in &f.vertices {
-            at.entry(key(v)).or_default().insert(f.id);
-        }
-    }
-    let mut shared: BTreeMap<(usize, usize), usize> = BTreeMap::new();
-    for faces in at.values() {
-        for &a in faces {
-            for &b in faces.range(a + 1..) {
-                *shared.entry((a, b)).or_default() += 1;
-            }
-        }
-    }
-    let mut touch: BTreeSet<(usize, usize)> = shared
-        .into_iter()
-        .filter(|&(_, n)| n >= 2)
-        .map(|(k, _)| k)
-        .collect();
-    for e in &brep.edges {
-        for &a in &e.faces {
-            for &b in e.faces.iter().filter(|&&b| b > a) {
-                touch.insert((a, b));
-            }
-        }
-    }
-    Pairs {
-        rays,
-        thinnest,
-        touch,
-    }
+    all
 }
 
 impl Pairs {
-    /// True when faces `a` and `b` share an edge.
-    fn touch(&self, a: usize, b: usize) -> bool {
-        self.touch.contains(&(a.min(b), a.max(b)))
-    }
-
-    /// True when the taper face `taper` joins the face `top` of a wall `t` thick to the wall it
-    /// rises from: a face other than `top` that shares an edge with the taper carries a wall to
-    /// the same face `g` across, thinner than `t`. A bevel that slopes away from `top` to the end
-    /// of the part joins it to no thinner wall and does not count (review of CamCraftLabs#1080 at
-    /// fd60e8eb).
+    /// True when the taper `taper` joins the skin `top` of a wall `t` thick to the wall it rises
+    /// from: past the taper, or past more leaning skins that carry it on (a taper of two slopes, a
+    /// rounding at its foot), a skin carries a wall to the same skin `g` across, thinner than `t`.
+    /// A bevel that slopes away from `top` to the end of the part joins it to no thinner wall and
+    /// does not count (review of CamCraftLabs#1080 at fd60e8eb), also with a short flat after it:
+    /// that flat is a narrow end of the part, not a wall (the same review at 1c085261).
     fn joins(&self, taper: usize, top: usize, g: usize, t: f64) -> bool {
-        self.thinnest.iter().any(|(&(h, across), &least)| {
-            across == g && h != top && h != taper && least < t - SAME_LENGTH && self.touch(h, taper)
-        })
+        let mut seen = BTreeSet::from([taper, top, g]);
+        let mut todo = vec![taper];
+        while let Some(at) = todo.pop() {
+            for h in self.skins.beside(at) {
+                if !seen.insert(h) {
+                    continue;
+                }
+                let least = self.thinnest.get(&(h, g));
+                if least.is_some_and(|&least| least < t - SAME_LENGTH) {
+                    return true;
+                }
+                if self.leaning.contains(&(h, g)) {
+                    todo.push(h);
+                }
+            }
+        }
+        false
     }
 }
 
 /// True when the measure at sample `i` (thickness `t`) is the thick end of a wall that rises
 /// behind a taper (CamCraftLabs#1068), seen from either of its two skins (`led`): the sample's
-/// face may be the land of the edge, or the skin across from it, whose far face is the land (the
+/// skin may be the land of the edge, or the skin across from it, whose far skin is the land (the
 /// bottom under a tapered edge; review of CamCraftLabs#1080). `steep` lets a taper too steep for a
 /// wall measure count by its lean alone (`rim::is_ledge`).
 pub(super) fn behind_a_taper(p: &Part, i: usize, t: f64, pairs: &Pairs, steep: bool) -> bool {
-    let Some((_, g)) = p.field.ray[i] else {
+    let Some(g) = pairs.far[i] else {
         return false;
     };
-    let face = p.field.samples[i].face;
-    led(p, (face, g), t, pairs, steep) || led(p, (g, face), t, pairs, steep)
+    let own = pairs.own[i];
+    led(p, (own, g), t, pairs, steep) || led(p, (g, own), t, pairs, steep)
 }
 
-/// True when the face `top` is the land of a wall `t` thick to the face `across` that rises behind
+/// True when the skin `top` is the land of a wall `t` thick to the skin `across` that rises behind
 /// a taper: every ray of `top` meets `across` at this one thickness, within LIKE_MOST, so the two
-/// skins face each other across a wall of it; and a leaning face next to `top` -- a taper, whose
+/// skins face each other across a wall of it; and a leaning skin next to `top` -- a taper, whose
 /// own rays are too angled for the wall list, sharing an edge with it -- carries a ray of about the
 /// same thickness back to `across`, and on its other side joins a thinner wall to it
 /// (`Pairs::joins`). The pair is the wall; the taper says the region is the end of the wall it
 /// rises from, not a length through a solid part. A taper elsewhere on the part leads no wall up
-/// to this face and certifies nothing (review of CamCraftLabs#1080), and neither does a bevel that
+/// to this skin and certifies nothing (review of CamCraftLabs#1080), and neither does a bevel that
 /// slopes away from it to the end of the part (the same review at fd60e8eb).
 pub(super) fn led(
     p: &Part,
@@ -127,7 +143,10 @@ pub(super) fn led(
     let one = pairs.rays.get(&(top, across)).is_some_and(|list| {
         list.first().is_some_and(|&t_o| near(t_o)) && list.last().is_some_and(|&t_o| near(t_o))
     });
-    // A steep taper's rays meet the face across too far off opposite for the window below; its
+    if !one {
+        return false;
+    }
+    // A steep taper's rays meet the skin across too far off opposite for the window below; its
     // lean -- neither along the pull nor across it -- and the thinner wall it joins are the
     // evidence then (a 45 degree taper from 5 to 6 mm lost main's finding, review of
     // CamCraftLabs#1080).
@@ -135,16 +154,33 @@ pub(super) fn led(
         let a = dot(n, p.settings.pull).abs();
         a > ALONG && a < ACROSS
     };
-    one && (0..f.samples.len()).any(|j| {
-        let sm = &f.samples[j];
-        let measures_t = f.facing[j] > PARALLEL
-            && f.facing[j] <= WALL_OPPOSITE
-            && f.ray[j].is_some_and(|(tj, gj)| gj == across && near(tj));
-        (sm.face != top && sm.face != across)
-            && (measures_t || (steep && leans(sm.n)))
-            && pairs.touch(sm.face, top)
-            && pairs.joins(sm.face, top, across, t)
-    })
+    let beside: BTreeSet<usize> = pairs.skins.beside(top).filter(|&h| h != across).collect();
+    // A taper too gentle to lean is in the wall list itself: its own measures rise to `t` (an 11
+    // degree taper from 2 to 2.4 mm lost main's finding).
+    let rises = |h: usize| {
+        pairs.rays.get(&(h, across)).is_some_and(|list| {
+            list.first().is_some_and(|&a| a < t - SAME_LENGTH)
+                && list.last().is_some_and(|&b| near(b))
+        })
+    };
+    if steep
+        && beside
+            .iter()
+            .any(|&h| rises(h) && pairs.joins(h, top, across, t))
+    {
+        return true;
+    }
+    let tapers: BTreeSet<usize> = (0..f.samples.len())
+        .filter(|&j| {
+            let measures_t = f.facing[j] > PARALLEL
+                && f.facing[j] <= WALL_OPPOSITE
+                && pairs.far[j] == Some(across)
+                && f.ray[j].is_some_and(|(tj, _)| near(tj));
+            (measures_t || (steep && leans(f.samples[j].n))) && beside.contains(&pairs.own[j])
+        })
+        .map(|j| pairs.own[j])
+        .collect();
+    tapers.into_iter().any(|h| pairs.joins(h, top, across, t))
 }
 
 /// True when a taper leads the region up from a thinner wall at an end of the part: most of the
@@ -152,7 +188,7 @@ pub(super) fn led(
 /// the end (`super::rim::at_the_end`), the land being the skin that the taper leads up to. A ridge with
 /// sloped sides has a few such samples, where a corner of its top gives a short chord to its own
 /// end; the land of a tapered edge has them all (review of CamCraftLabs#1080). The taper test is
-/// the same for every sample of one face, one face across and one thickness.
+/// the same for every sample of one skin, one skin across and one thickness.
 pub(super) fn led_to_the_end(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -> bool {
     let f = p.field;
     let mut behind: BTreeMap<(usize, usize, u64), bool> = BTreeMap::new();
@@ -163,19 +199,19 @@ pub(super) fn led_to_the_end(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -
     };
     let (mut count, mut ends) = (0usize, 0usize);
     for &(i, t) in region {
-        let Some((_, g)) = f.ray[i] else {
+        let Some(g) = pairs.far[i] else {
             continue;
         };
-        let s = &f.samples[i];
-        let land = if led(s.face, g, t) {
-            (s.face, s.p, s.n)
-        } else if led(g, s.face, t) {
-            (g, sub(s.p, scale(s.n, t)), f.back[i])
+        let (own, s) = (pairs.own[i], &f.samples[i]);
+        let (land, at) = if led(own, g, t) {
+            (own, (s.p, s.n))
+        } else if led(g, own, t) {
+            (g, (sub(s.p, scale(s.n, t)), f.back[i]))
         } else {
             continue;
         };
         count += 1;
-        ends += usize::from(super::rim::at_the_end(p, land.0, land.1, land.2, t));
+        ends += usize::from(super::rim::at_the_end(p, &pairs.skins, land, at, t));
     }
     count > 0 && 2 * ends >= count
 }

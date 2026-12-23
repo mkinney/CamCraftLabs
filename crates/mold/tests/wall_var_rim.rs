@@ -141,6 +141,28 @@ fn a_rim_exactly_as_wide_as_the_wall_is_a_wall_of_its_own() {
     }
 }
 
+#[test]
+fn the_width_of_a_rim_does_not_depend_on_how_the_part_is_turned() {
+    // A rim 1.99 mm wide on a 2 mm wall is narrower than the wall, so its height is no wall. The
+    // width was measured in directions fixed to the axes, up to 0.9 % too wide on a turned part
+    // (review of CamCraftLabs#1080 at 1c085261).
+    for degrees in [0.0_f64, 7.5, 20.0, 41.0] {
+        let (s, c) = degrees.to_radians().sin_cos();
+        let turn = |v: [f64; 3]| [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]];
+        let mut part = rimmed_box(30.0, 15.0, 2.0, 2.0, 1.99, 1.5);
+        for f in &mut part.faces {
+            f.normal = turn(f.normal);
+            for v in &mut f.vertices {
+                *v = turn(*v);
+            }
+        }
+        for spacing in [1.0, 0.5] {
+            let found = measured(&part, "pp", spacing);
+            assert!(found.is_empty(), "{degrees} at {spacing}: {found:?}");
+        }
+    }
+}
+
 /// A sweep of the runs that were wrong on main: boxes and cups with a rim narrower than the wall,
 /// two resins and three spacings. A run is wrong when its range ends outside the wall and the
 /// floor, or when the wall and the floor differ and there is no finding.

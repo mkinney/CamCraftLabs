@@ -78,6 +78,21 @@ All the width and thickness comparisons of the rims and tapers allow one toleran
 (`a_rim_exactly_as_wide_as_the_wall_is_a_wall_of_its_own`; its least chord came out a hair under
 2 mm and the 25.0 % of main was lost).
 
+The rule works on skins, not on faces (`wall_var/skin.rs`; the review at 1c085261,
+https://github.com/mkinney/CamCraftLabs/pull/1080#issuecomment-7994505918): faces that share an edge and
+lie in one plane are one skin, so a taper, a land or a plate that the CAD system cut into several
+faces gives the same answer as the uncut one. The taper may also reach the thinner wall over more
+leaning skins (a taper of two slopes, a rounding at its foot). The thinner wall must be a wall: its
+inside ball passes `Field::wall`, and it is not itself a narrow end of the part (narrower than the
+nominal wall and standing out). A short flat after a bevel is such an end, and certifies no lip. The
+twelve width directions start at the nearest edge of the skin's outline and not at an axis, so the
+width of a band is exact and does not change when the part is turned. In the ledge test a taper too
+gentle to lean (under about 14 degrees) counts too, when its own measures rise to the land's: an 11
+degree taper from 2 to 2.4 mm with a 1 mm land had lost main's 20.0 %
+(`a_gentle_taper_to_a_narrow_edge_keeps_the_edge`). Against the head of that review, no answer
+changes on the stored parts of `data` (1,062 runs), and of 864 runs on stepped and tapered plates
+only the three of that taper change, back to main's text; no plate run loses a finding of main.
+
 **Why.** The issue's three Done means. Items 1 and 2 give the same finding at 1, 0.5 and 0.25 mm
 (`a_small_tapered_edge_is_a_wall_at_every_spacing` and
 `a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing` in

@@ -231,10 +231,15 @@ fn a_bevel_that_slopes_away_from_a_lip_does_not_make_it_a_wall() {
         [11.5, 3.0],
         [11.8, 2.9],
     ];
+    // A short flat after the bevel is a narrow end of the part, not the thinner wall that a taper
+    // rises from (the same review at 1c085261).
+    let flat = [&top[..], &[[12.0, 2.9]]].concat();
     for m in ["pp", "abs"] {
         for spacing in [1.0, 0.5, 0.25] {
-            let found = findings(&top, m, spacing);
-            assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+            for top in [&top[..], &flat] {
+                let found = findings(top, m, spacing);
+                assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+            }
         }
     }
 }
@@ -247,12 +252,45 @@ fn a_steep_tapered_edge_is_a_wall() {
     // for a ledge (review of CamCraftLabs#1080).
     let top = [[-20.0, 5.0], [5.0, 5.0], [6.0, 6.0], [10.0, 6.0]];
     let want = "variation 20.0 % (5.00 to 6.00 mm, nominal wall 5.00 mm)".to_string();
+    // The same wall with the taper cut into two faces of one plane, with a taper of two slopes, and
+    // with the plate and the land each cut in two (the same review at 1c085261).
+    let slope = |x: f64, z: f64| [[-20.0, 5.0], [5.0, 5.0], [x, z], [6.0, 6.0], [10.0, 6.0]];
+    let (cut, kinked) = (slope(5.5, 5.5), slope(5.5, 5.4));
+    let halves = [
+        [-20.0, 5.0],
+        [2.0, 5.0],
+        [5.0, 5.0],
+        [6.0, 6.0],
+        [8.0, 6.0],
+        [10.0, 6.0],
+    ];
     for spacing in [1.0, 0.5, 0.25] {
-        assert_eq!(
-            findings(&top, "pp", spacing),
-            vec![want.clone()],
-            "{spacing}"
-        );
+        for top in [&top[..], &cut, &kinked, &halves] {
+            let found = findings(top, "pp", spacing);
+            assert_eq!(found, vec![want.clone()], "{top:?} at {spacing}");
+        }
+    }
+}
+
+#[test]
+fn a_gentle_taper_to_a_narrow_edge_keeps_the_edge() {
+    // A plate 2 mm thick that rises at 11 degrees to an edge 2.4 mm thick and 1 mm wide. The taper
+    // is nearly parallel to the bottom, so it does not lean, and the edge was taken for a ledge;
+    // main reports 20.0 %. A gentle bevel on the outside of a lip still makes it no wall.
+    let top = [[-20.0, 2.0], [10.0, 2.0], [12.0, 2.4], [13.0, 2.4]];
+    let want = "variation 20.0 % (2.00 to 2.40 mm, nominal wall 2.00 mm)".to_string();
+    let lip = [
+        [-20.0, 2.0],
+        [10.0, 2.0],
+        [10.0, 3.0],
+        [11.2, 3.0],
+        [11.8, 2.9],
+    ];
+    for spacing in [1.0, 0.5, 0.25] {
+        let found = findings(&top, "pp", spacing);
+        assert_eq!(found, vec![want.clone()], "{spacing}");
+        let found = findings(&lip, "pp", spacing);
+        assert!(found.is_empty(), "lip at {spacing}: {found:?}");
     }
 }
 
