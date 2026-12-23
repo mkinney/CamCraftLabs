@@ -1,0 +1,26 @@
+# Wire EDM machine limits of the FANUC ROBOCUT alpha-C600iC (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+model = "FANUC ROBOCUT alpha-C600iC"
+maker = "FANUC"
+units = "mm"
+
+[documents.cic]
+title = "FANUC ROBOCUT alpha-CiC series catalogue RCUT-CiC(E)-07"
+edition = "2026.6"
+kind = "maker-spec"
+
+[travel]
+x = { value = 600.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
+y = { value = 400.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
+z = { value = 310.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7, note = "standard Z; a longer Z is an option" }
+u = { plus_minus = 100.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
+v = { plus_minus = 100.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 }
+
+[taper]
+standard = [
+    { deg = 30.0, height = 150.0, doc = "cic", page = "specifications, no printed number", pdf_page = 7 },
+]
+other = [
+    { deg = 45.0, height = 70.0, setup = "45 deg taper kit (option, can be retrofitted)", doc = "cic", page = "specifications, no printed number", pdf_page = 7 },
+]

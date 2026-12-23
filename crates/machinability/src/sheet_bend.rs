@@ -109,7 +109,8 @@ pub fn not_checked(m: &Material, t: f64) -> Option<String> {
 }
 
 /// The findings of a bent sheet part: the sheet finding (with a note when the bend radius has no
-/// limit for this material, CamCraftLabs#642), MACH-SHEET-BEND and MACH-SHEET-HOLE.
+/// limit for this material, CamCraftLabs#642), MACH-SHEET-BEND and MACH-SHEET-HOLE (whose least
+/// pierced hole is the material's, CamCraftLabs#589).
 pub fn sheet_hits(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet, m: &Material) -> Vec<Hit> {
     let mut h = crate::sheet::sheet_hit(rules, brep, sh);
     if let Some(note) = not_checked(m, sh.thickness) {
@@ -118,7 +119,7 @@ pub fn sheet_hits(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet, m: &Mater
     }
     let mut hits = vec![h];
     hits.extend(check(rules, brep, sh, m));
-    hits.extend(crate::sheet_holes::check(rules, brep, mesh, sh));
+    hits.extend(crate::sheet_holes::check(rules, brep, mesh, sh, m));
     hits
 }
 
