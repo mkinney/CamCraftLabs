@@ -13,6 +13,9 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+mod text;
+use text::{is_id, positive, text_ok};
+
 /// One wire EDM machine model.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -121,6 +124,10 @@ pub struct Taper {
 #[serde(deny_unknown_fields)]
 pub struct TaperLimit {
     pub deg: f64,
+    /// The page gives the angle as one that is not reached ("taper < 10°"): only a smaller
+    /// angle holds. Without it, the angle itself holds ("up to 30°").
+    #[serde(default)]
+    pub below: bool,
     /// The part height at which the angle holds, in the file's unit, when the page gives one.
     #[serde(default)]
     pub height: Option<f64>,
@@ -133,6 +140,17 @@ pub struct TaperLimit {
     pub pdf_page: Option<u32>,
     #[serde(default)]
     pub note: Option<String>,
+}
+
+impl TaperLimit {
+    /// Whether a taper of `deg` either way from vertical is within this limit.
+    pub fn allows(&self, deg: f64) -> bool {
+        if self.below {
+            deg.abs() < self.deg
+        } else {
+            deg.abs() <= self.deg
+        }
+    }
 }
 
 /// The taper limit by part thickness that the Sodick manuals give.
@@ -206,7 +224,8 @@ impl WireMachine {
         self.taper_ok()?;
         if let Some(h) = &self.max_part_height {
             positive("max_part_height", h.value)?;
-            self.cite_ok("max_part_height", &h.doc, &h.page, h.note.as_deref())?;
+            let at = "max_part_height";
+            self.cite_ok(at, (&h.doc, &h.page, h.pdf_page), h.note.as_deref())?;
         }
         Ok(())
     }
@@ -235,7 +254,9 @@ impl WireMachine {
         }
         positive(&at, a.stroke().unwrap_or(0.0))?;
         match (&a.doc, &a.page) {
-            (Some(doc), Some(page)) => self.cite_ok(&at, doc, page, a.note.as_deref()),
+            (Some(doc), Some(page)) => {
+                self.cite_ok(&at, (doc, page, a.pdf_page), a.note.as_deref())
+            }
             _ => Err(format!("{at}: a value needs `doc` and `page`")),
         }
     }
@@ -271,7 +292,8 @@ impl WireMachine {
         }
         if let Some(f) = &t.formula {
             positive("taper.formula.offset", f.offset)?;
-            self.cite_ok("taper.formula", &f.doc, &f.page, f.note.as_deref())?;
+            let at = "taper.formula";
+            self.cite_ok(at, (&f.doc, &f.page, None), f.note.as_deref())?;
         }
         Ok(())
     }
@@ -283,14 +305,30 @@ impl WireMachine {
         if let Some(h) = l.height {
             positive(&format!("{at}.height"), h)?;
         }
-        self.cite_ok(at, &l.doc, &l.page, l.note.as_deref())
+        self.cite_ok(at, (&l.doc, &l.page, l.pdf_page), l.note.as_deref())
     }
 
-    fn cite_ok(&self, at: &str, doc: &str, page: &str, note: Option<&str>) -> Result<(), String> {
+    /// A known document and a usable page: the printed page, and the PDF page (from 1) when
+    /// the printed page has no number.
+    fn cite_ok(
+        &self,
+        at: &str,
+        (doc, page, pdf_page): (&str, &str, Option<u32>),
+        note: Option<&str>,
+    ) -> Result<(), String> {
         if !self.documents.contains_key(doc) {
             return Err(format!("{at}: unknown document `{doc}`"));
         }
         text_ok(&format!("{at}.page"), page)?;
+        match pdf_page {
+            Some(0) => return Err(format!("{at}.pdf_page: PDF pages count from 1")),
+            None if !page.chars().any(|c| c.is_ascii_digit()) => {
+                return Err(format!(
+                    "{at}: page `{page}` has no number, so `pdf_page` is needed"
+                ));
+            }
+            _ => {}
+        }
         if let Some(n) = note {
             text_ok(&format!("{at}.note"), n)?;
         }
@@ -327,32 +365,4 @@ pub fn load_dir(dir: &Path) -> Result<Vec<(String, WireMachine)>, String> {
         out.push((id, m));
     }
     Ok(out)
-}
-
-fn is_id(s: &str) -> bool {
-    let mut chars = s.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-}
-
-fn positive(at: &str, v: f64) -> Result<(), String> {
-    if v > 0.0 && v.is_finite() {
-        Ok(())
-    } else {
-        Err(format!("{at}: {v} is not a positive length"))
-    }
-}
-
-/// A text is not empty, has no outer space, and is not a file name or a path.
-fn text_ok(at: &str, s: &str) -> Result<(), String> {
-    if s.trim().is_empty() || s.trim() != s {
-        return Err(format!("{at}: empty text or outer space"));
-    }
-    let lower = s.to_ascii_lowercase();
-    if lower.contains(".pdf") || lower.contains("~/") || lower.contains("/users/") {
-        return Err(format!("{at}: `{s}` looks like a file name or a path"));
-    }
-    Ok(())
 }

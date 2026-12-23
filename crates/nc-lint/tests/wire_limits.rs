@@ -287,3 +287,61 @@ fn every_text_is_checked_for_paths() {
         .contains("travel.v.note")
     );
 }
+
+#[test]
+fn an_angle_the_page_gives_as_under_is_not_allowed_at_the_limit() {
+    // ROBOFIL 240/440 p. 2.19: "Taper < 10°" with the 6 mm nozzles of the basic equipment.
+    for id in ["robofil-240", "robofil-440"] {
+        let s = &get(id).taper.standard[0];
+        assert!(s.below, "{id}: p. 2.19 gives under 10 deg");
+        assert!(s.allows(9.99) && !s.allows(10.0), "{id}");
+    }
+    // A page that gives "up to" allows the angle itself.
+    let s = &get("robofil-290p").taper.standard[0];
+    assert!(!s.below && s.allows(30.0) && !s.allows(30.01));
+    let under = GOOD.replace("deg = 30.0", "deg = 30.0, below = true");
+    assert!(WireMachine::from_toml(&under).is_ok());
+}
+
+#[test]
+fn a_page_with_no_printed_number_needs_its_pdf_page() {
+    let two = r#"doc = "m", page = "2""#;
+    let none = r#"doc = "m", page = "specifications, no printed number""#;
+    assert!(bad(two, none).contains("pdf_page"));
+    let with = GOOD.replace(two, &format!("{none}, pdf_page = 7"));
+    assert!(WireMachine::from_toml(&with).is_ok());
+    assert!(bad(two, &format!("{two}, pdf_page = 0")).contains("pdf_page"));
+    let x = r#"x = { value = 100.0, doc = "m", page = "1" }"#;
+    let x0 = r#"x = { value = 100.0, doc = "m", page = "1", pdf_page = 0 }"#;
+    assert!(bad(x, x0).contains("pdf_page"));
+    // The FANUC catalogue page has no printed number: the file gives its PDF page.
+    let m = get("fanuc-robocut-c400ic");
+    assert!(m.travel.x.pdf_page.is_some_and(|p| p > 0));
+}
+
+#[test]
+fn a_relative_or_folder_path_is_refused() {
+    for p in [
+        "../library/manual",
+        "library/manual",
+        "./manual",
+        "lib\\shop\\manual",
+        "/etc/manual",
+        "see ~/lib",
+        "manual.txt",
+    ] {
+        let text = bad(r#"maker = "Test""#, &format!("maker = {p:?}"));
+        assert!(text.contains("path"), "{p}: {text}");
+    }
+    // Model lists, dates and a formula with a slash are not paths.
+    for ok in [
+        "ROBOFIL 240/440",
+        "190/290P/310P/510P",
+        "CC/SL/SLP",
+        "10/2026",
+        "U travel / (part thickness + 0.800 in)",
+    ] {
+        let t = GOOD.replace(r#"maker = "Test""#, &format!("maker = {ok:?}"));
+        assert!(WireMachine::from_toml(&t).is_ok(), "{ok}");
+    }
+}

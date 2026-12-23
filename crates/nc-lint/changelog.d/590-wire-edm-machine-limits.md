@@ -1,1 +1,1 @@
-- Wire EDM machine limits as data: `machines/wire-edm/`, one file per model (41), with travel and taper, each with document and page or written as no source found; read and checked by `nc_lint::wire_limits` (CamCraftLabs#590).
+- Wire EDM machine limits as data: `machines/wire-edm/`, one file per model (41), with travel and taper, each with document and page or written as no source found; read and checked by `nc_lint::wire_limits`, with `TaperLimit::allows` for a limit the page gives as "under" (CamCraftLabs#590).
