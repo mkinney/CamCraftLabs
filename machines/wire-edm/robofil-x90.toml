@@ -1,0 +1,23 @@
+# Wire EDM machine limits of the Charmilles ROBOFIL X90 (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+# The options manual names this model; it gives no travel and no taper angle for it.
+model = "Charmilles ROBOFIL X90"
+maker = "Charmilles"
+control = "charmilles-wedm"
+units = "mm"
+
+[documents.options]
+title = "Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Options manual 140 000 392"
+edition = "Ver. H, 07.2004"
+kind = "manual"
+
+[travel]
+x = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+y = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+z = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+u = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+v = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+
+[taper]
+standard_no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)"
