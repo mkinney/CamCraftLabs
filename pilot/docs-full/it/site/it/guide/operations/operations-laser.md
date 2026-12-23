@@ -28,11 +28,11 @@ Il post processor rifiuta, con un messaggio che ne riporta il nome, una sezione 
 
 ## Profilo laser
 
-{{ <icon name="op-laser-profile" /> }} ![Vista dall'alto del raggio che taglia prima il foro partendo da uno sfondamento al suo interno, poi il perimetro della lamiera grossa da uno sfondamento nello sfrido.](../../../operation-paths.svg#LaserProfile)
+{{ <icon name="op-laser-profile" /> }} ![Vista dall'alto del raggio che taglia prima il foro partendo da uno sfondamento al suo interno, poi il perimetro della piastra da uno sfondamento nello sfrido.](../../../operation-paths.svg#LaserProfile)
 
 **A cosa serve:** ritagliare pezzi da lamiera piana con un raggio laser: un taglio passante per ogni contorno, con il solco di taglio spostato verso il lato dello sfrido, avvicinamenti che iniziano nello sfrido e i fori tagliati prima del perimetro che libera il pezzo. Il taglio segue le stesse regole del [Waterjet Profile](@/guide/operations/operations-waterjet.md).
 
-**Selezioni:** i contorni chiusi e i tratti aperti da tagliare, nella scheda Geometry. Senza selezioni taglia la silhouette passante del modello. Anche un intero profilo DXF posizionato può fare da origine: ogni catena dello schizzo viene letta secondo il suo posizionamento, il solco di taglio sta sul lato dello sfrido (all'esterno del perimetro, all'interno di un foro) e i fori vengono tagliati per primi. Un anello non valido viene rifiutato con un messaggio che lo nomina. Le catene selezionate di un profilo DXF vengono ancora rifiutate con un messaggio che le nomina.
+**Selezioni:** i contorni chiusi e i tratti aperti da tagliare, nella scheda Geometry. Senza selezioni taglia la silhouette passante del modello. Anche un intero profilo DXF posizionato può essere usato come geometria sorgente: ogni catena dello schizzo viene letta secondo il suo posizionamento, il solco di taglio sta sul lato dello sfrido (all'esterno del perimetro, all'interno di un foro) e i fori vengono tagliati per primi. Un anello non valido viene rifiutato con un messaggio che lo nomina. Le catene selezionate di un profilo DXF vengono ancora rifiutate con un messaggio che le nomina.
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
@@ -41,7 +41,7 @@ Il post processor rifiuta, con un messaggio che ne riporta il nome, una sezione 
 | Geometria | Direzione | Esterni CW, fori CCW; oppure Reversed: esterni CCW, fori CW |
 | Geometria | Lato dei tratti aperti | Sulla linea centrale |
 | Geometria | Invia gli archi come segmenti | disattivato (tolleranza dei segmenti 0.01 quando è attivato) |
-| Altezze | Distanza di sicurezza (raggio spento) / Faccia superiore della lamiera / Faccia inferiore della lamiera | dal piazzamento |
+| Altezze | Altezza di sicurezza (raggio spento) / Faccia superiore della lamiera / Faccia inferiore della lamiera | dal piazzamento |
 | Passate | Trattieni con ponticelli | disattivato |
 | Avvicinamento / Allontanamento | Forma di avvicinamento e allontanamento | Arco |
 | Avvicinamento / Allontanamento | Lunghezza di avvicinamento / Lunghezza di allontanamento | 2 / 1 |

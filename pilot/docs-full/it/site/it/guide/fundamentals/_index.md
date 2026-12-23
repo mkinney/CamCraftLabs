@@ -13,7 +13,7 @@ weight = 8
 
 Un percorso dell'utensile è valido solo quanto le decisioni di lavorazione che ne stanno alla base. Queste pagine spiegano le sfide che ogni lavoro CAM incontra, in termini generali di lavorazione meccanica, e poi dicono chiaramente che cosa fa CamCraft per ciascuna: quale impostazione la gestisce, che cosa verifica la barriera del programma e che cosa resta a carico dell'operatore in macchina.
 
-I principi sono conoscenze generali di lavorazione meccanica: le formule standard e le abitudini che un'officina tramanda. Non sono tabelle di avanzamenti e velocità. CamCraft non conosce la propria macchina, il proprio lotto di materiale né il proprio dispositivo portapezzo, quindi dove una pagina dice "check" (verificare), la verifica spetta a chi legge. Dove CamCraft non ha una funzione per qualcosa, la pagina lo dice.
+I principi sono conoscenze generali di lavorazione meccanica: le formule standard e le abitudini che un'officina tramanda. Non sono tabelle di avanzamenti e velocità. CamCraft non conosce la macchina, il lotto di materiale né il dispositivo portapezzo dell'utente, quindi dove una pagina dice "check" (verificare), la verifica spetta a chi legge. Dove CamCraft non ha una funzione per qualcosa, la pagina lo dice.
 
 1. [Avanzamenti e velocità](@/guide/fundamentals/feeds-and-speeds.md)
 2. [Scelta dell'utensile e lunghezza utile](@/guide/fundamentals/tool-selection.md)

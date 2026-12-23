@@ -16,21 +16,21 @@ Questa pagina è il riferimento per i tipi del gruppo **Turning** della barra mu
 > **Due significati di "mill-turn".**
 >
 > - **Mill-turn (utensili motorizzati)**: un tornio, o un centro di tornitura multitasking, che esegue anche fresature con utensili motorizzati nella torretta portautensili, di solito con un asse C e talvolta un asse Y. Questo è il tipo di macchina che CamCraft chiama **Mill-turn**: il file integrato `millturn.mch` (Multitasking a 5 assi) e la scheda **Mill-turning** sulla barra multifunzione.
-> - **Tornitura su fresatrice**: una fresatrice usata come tornio. Il pezzo ruota nel mandrino della fresatrice, gli utensili da tornio sono fissati sulla tavola della macchina e ogni utensile ha il proprio spostamento origine. La modalità di piazzamento è disponibile tramite MCP, in seguito alla ricerca in #2580. Consente la tornitura e una lavorazione Drill in centro con punta da trapano, ma rifiuta la fresatura e la foratura trasversale. Il flusso di lavoro completo per l'interfaccia utente e la post-elaborazione non è ancora disponibile.
+> - **Tornitura su fresatrice**: una fresatrice usata come tornio. Il pezzo ruota nel mandrino della fresatrice, gli utensili da tornio sono fissati sulla tavola della macchina e ogni utensile ha il proprio spostamento origine. La modalità di piazzamento è disponibile tramite MCP, in seguito alla ricerca in #2580. Consente la tornitura e una lavorazione Drill sull'asse, ma rifiuta la fresatura e la foratura trasversale. Il flusso di lavoro completo per l'interfaccia utente e la post-elaborazione non è ancora disponibile.
 >
 > In questa guida, "mill-turn" indica sempre il tipo con utensili motorizzati.
 
-Le lunghezze sono in mm (pollici in un documento in pollici), gli avanzamenti in mm/min (in/min). I valori predefiniti qui sotto sono quelli con cui parte una lavorazione appena creata: avanzamento 1200, avanzamento di penetrazione 300, distanza di sicurezza 25 sopra la sommità del grezzo, Z della sommità del pezzo alla sommità del modello, l'altezza inferiore (Z del fondo del pezzo o Z del piano di troncatura) al fondo del modello e tolleranza 0.05. La Sfacciatura è l'eccezione: parte dalla sommità del grezzo e sfaccia fino alla sommità del modello. Una lavorazione di cui è stato cambiato il tipo mantiene i numeri che aveva già.
+Le lunghezze sono in mm (pollici in un documento in pollici), gli avanzamenti in mm/min (in/min). I valori predefiniti qui sotto sono quelli con cui parte una lavorazione appena creata: avanzamento 1200, avanzamento di penetrazione 300, altezza di sicurezza 25 sopra la sommità del grezzo, Z della sommità del pezzo alla sommità del modello, l'altezza inferiore (Z del fondo del pezzo o Z del piano di troncatura) al fondo del modello e tolleranza 0.05. La Sfacciatura è l'eccezione: parte dalla sommità del grezzo e sfaccia fino alla sommità del modello. Una lavorazione di cui è stato cambiato il tipo mantiene i numeri che aveva già.
 
 Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvicinamento e il ritiro; il grigio mostra il pezzo. Questi schemi non sono traiettorie NC generate e non sono in scala.
 
 ## Ciò che hanno in comune tutti i tipi di tornitura
 
-**Punti iniziali e di estrazione.** Un tipo di tornitura lavora a partire dal modello ruotato attorno al proprio asse: il suo limite è la sagoma del profilo tornito, letta tra le due altezze, e le impostazioni del contorno di delimitazione (Boundary) non si applicano. Ogni tipo tranne la Filettatura accetta un **Start point** e un **Exit point** nella scheda Geometry, ciascuno un punto nel piano (Z, X) del tornio (MCP: `picks`, dove ogni selezione indica la propria `z`, e il raggio è letto rispetto all'asse di tornitura). La prima passata parte dal punto iniziale e l'ultima passata esce al punto di estrazione. Se non è indicato alcun punto, la traiettoria è la stessa di prima. La Filettatura mantiene la propria regola di partenza. Un punto che non può essere usato viene rifiutato indicando il nome, con la lavorazione e il punto:
+**Punti iniziali e di uscita.** Un tipo di tornitura lavora a partire dal modello ruotato attorno al proprio asse: il suo limite è la sagoma del profilo tornito, letta tra le due altezze, e le impostazioni del contorno di delimitazione (Boundary) non si applicano. Ogni tipo tranne la Filettatura accetta un **Start point** e un **Exit point** nella scheda Geometry, ciascuno un punto nel piano (Z, X) del tornio (MCP: `picks`, dove ogni selezione indica la propria `z`, e il raggio è letto rispetto all'asse di tornitura). La prima passata parte dal punto iniziale e l'ultima passata esce al punto di uscita. Se non è indicato alcun punto, la traiettoria è la stessa di prima. La Filettatura mantiene la propria regola di partenza. Un punto che non può essere usato viene rifiutato indicando il nome, con la lavorazione e il punto:
 
 - Sfacciatura, Sgrossatura del profilo, Finitura del profilo, Smusso, Conicità e Multi-passata (i tipi con inserto a naso): il punto deve trovarsi nel vuoto, il movimento in rapido verso il punto e dal punto non deve attraversare la barra, e l'avanzamento tra il punto e il taglio deve tenere il naso fuori dal pezzo. Un punto impossibile viene rifiutato indicando il nome.
 - Sgrossatura della scanalatura e Finitura della scanalatura: la regola della lama verifica la larghezza della lama, non un solo cerchio. Vengono tutti rifiutati: un punto all'interno del raggio della barra o prima dell'estremità libera della barra di metà della larghezza della lama, un movimento in rapido che attraversa la barra, un avanzamento la cui fascia tocca il pezzo più il sovrametallo (così che un lato della lama attraverserebbe una parete della scanalatura), un avanzamento che non arriva lungo la lunghezza della lama e un punto su una traiettoria della lama che contiene un arco.
-- La Troncatura conserva il centro del solco di taglio, entrambi i fianchi della lama e il pezzo selezionato; la verifica finale del solco di taglio viene eseguita sull'intera traiettoria. La Tornitura di forma conserva il profilo della bombatura e il taglio radiale in ogni gola, e una variazione in Z si sposta nel vuoto al raggio selezionato. L'Alesatura accetta un raggio sull'avvicinamento o sul ritiro radiale tra il naso centrato e la parete e, al raggio del naso centrato, una Z lungo il percorso assiale. L'Alesatura verifica il naso, la testa e il gambo rispetto al pezzo, al grezzo e ai tagli completati, e rifiuta un percorso diagonale che non può dimostrare valido. La verifica dell'inserto completo include i dispositivi portapezzo fissi e le ganasce in rotazione, e la post-elaborazione la ripete rispetto alla posizione attuale del dispositivo portapezzo. Una selezione può essere rifiutata accanto a un gradino locale perché l'inviluppo della distanza di sicurezza dei tipi esterni è conservativo.
+- La Troncatura conserva il centro del solco di taglio, entrambi i fianchi della lama e il pezzo selezionato; la verifica finale del solco di taglio viene eseguita sull'intera traiettoria. La Tornitura di forma conserva il profilo della bombatura e il taglio radiale in ogni avvallamento, e una variazione in Z si sposta nel vuoto al raggio selezionato. L'Alesatura accetta un raggio sull'avvicinamento o sul ritiro radiale tra il naso centrato e la parete e, al raggio del naso centrato, una Z lungo il percorso assiale. L'Alesatura verifica il naso, la testa e il gambo rispetto al pezzo, al grezzo e ai tagli completati, e rifiuta un percorso diagonale che non può dimostrare valido. La verifica dell'inserto completo include i dispositivi portapezzo fissi e le ganasce in rotazione, e la post-elaborazione la ripete rispetto alla posizione attuale del dispositivo portapezzo. Una selezione può essere rifiutata accanto a un gradino locale perché l'inviluppo della distanza di sicurezza dei tipi esterni è conservativo.
 
 **L'utensile.** Ogni tipo verifica il proprio tipo di utensile: Sfacciatura, Sgrossatura del profilo, Finitura del profilo, Smusso, Conicità e Multi-passata richiedono un inserto di tornitura; Sgrossatura della scanalatura, Finitura della scanalatura e Troncatura una lama per scanalatura; la Filettatura un inserto per filettatura; la Forma un utensile di forma (form gauge); l'Alesatura una sbarra di alesaggio. Un utensile errato viene rifiutato indicando il nome ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Il raggio di punta dell'inserto, la larghezza della lama, la larghezza e l'angolo del profilo dell'inserto per filettatura, e la larghezza della fascia e il raggio di bombatura dell'utensile di forma si impostano sull'utensile, non sulla lavorazione.
 
@@ -42,7 +42,7 @@ Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvi
 
 **Il portautensile.** Il corpo di un utensile montato sul tornio viene verificato a ogni movimento rispetto al grezzo com'è in quell'istante; solo l'impronta di taglio può toccare il materiale.
 
-**Non sul mandrino portapezzo.** Un post processor per tornio fa ruotare il pezzo per i tipi di tornitura e per una lavorazione Drill con punta da trapano sull'asse del mandrino. Un tipo di lavorazione di fresatura inviato a un post processor per tornio viene rifiutato ("a <kind> operation would be posted on the work spindle
+**Non sul mandrino portapezzo.** Un post processor per tornio fa ruotare il pezzo per i tipi di tornitura e per una lavorazione Drill sull'asse del mandrino. Un tipo di lavorazione di fresatura inviato a un post processor per tornio viene rifiutato ("a <kind> operation would be posted on the work spindle
 - ..."), a meno che la sua traiettoria non indichi un angolo C: si tratta di lavoro con utensile motorizzato, con l'utensile in rotazione e il pezzo tenuto su C.
 
 ## Sfacciatura
@@ -59,7 +59,7 @@ Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvi
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Z della distanza di sicurezza / Z della sommità del pezzo / Z del piano di sfacciatura | 25 sopra la sommità del grezzo / sommità del grezzo / sommità del modello |
+| Altezze | Altezza di sicurezza Z / Z della sommità del pezzo / Z del piano di sfacciatura | 25 sopra la sommità del grezzo / sommità del grezzo / sommità del modello |
 | Altezze | Profondità di passata (incremento assiale per gradino) | 0.5 |
 | Passate | Tolleranza | 0.05 |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
@@ -82,7 +82,7 @@ La profondità di passata deve restare inferiore al doppio del raggio di punta d
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Altezze | Profondità di passata (strato radiale per gradino) | 0.5 |
 | Altezze | Sovrametallo | 0.25 |
 | Passate | Tolleranza | 0.05 |
@@ -90,7 +90,7 @@ La profondità di passata deve restare inferiore al doppio del raggio di punta d
 
 L'utensile entra in penetrazione a un'estremità della finestra ed esce scorrendo dall'altra.
 
-La Sgrossatura profilo accetta un pezzo di rivoluzione con un cono e spallamenti a squadra. Una generazione che rifiutava un modello di questo tipo perché le sue normali non avevano un asse di rotazione comune ora ricalcola il punto comune delle normali delle faccette entro la consueta tolleranza sulla distanza e usa il nuovo calcolo solo quando ogni contatto originale resta entro tale tolleranza. Le verifiche di appoggio e di rifiuto mantengono i loro limiti, e un pezzo con una grossa protuberanza fuori asse viene ancora rifiutato con un messaggio che la indica per nome.
+La Sgrossatura profilo accetta un pezzo di rivoluzione con un cono e spallamenti a squadra. Una generazione che rifiutava un modello di questo tipo perché le sue normali non avevano un asse di rotazione comune ora ricalcola il punto comune delle normali delle faccette entro la consueta tolleranza sulla distanza e usa il nuovo calcolo solo quando ogni contatto originale resta entro tale tolleranza. Le verifiche di appoggio e di rifiuto mantengono i loro limiti, e un pezzo con una grossa protuberanza fuori asse viene ancora rifiutato indicando il nome.
 
 **Rifiuti comuni:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (la profondità di passata supera la portata della punta: ridurre la profondità di passata); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (il sovrametallo indicato è materiale da asportare: il profilo vero e proprio spetta alla passata di finitura); "nothing to turn - the height window holds no length of the bar" (niente da tornire: la finestra di altezza non contiene alcun tratto della barra); "the roughing ladder holds no rung" (la scala di sgrossatura non contiene alcun gradino); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (la scala di sgrossatura avrebbe troppi gradini radiali: la profondità di passata è di gran lunga troppo ...).
 
@@ -108,7 +108,7 @@ La Sgrossatura profilo accetta un pezzo di rivoluzione con un cono e spallamenti
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
 
@@ -126,11 +126,11 @@ Non c'è profondità di passata: lo schema è una sola passata.
 
 {{ <icon name="op-groove-rough" /> }} ![Vista laterale di penetrazioni successive della lama attraverso una scanalatura.](../../../operation-paths.svg#GrooveRough)
 
-**A cosa serve:** eseguire una scanalatura con una lama per scanalature, una penetrazione dopo l'altra, lasciando un sottile strato sulle pareti e sul fondo. Sceglierla al posto della Sgrossatura profilo dove il profilo è in sottosquadro (una scanalatura che un inserto a punta non può raggiungere); completare con la Finitura scanalatura.
+**A cosa serve:** eseguire una scanalatura con una lama per scanalature, una penetrazione dopo l'altra, lasciando un sottile strato sulle pareti e sul fondo. Sceglierla al posto della Sgrossatura profilo dove il profilo è in sottosquadro (una scanalatura che un inserto con raggio di punta non può raggiungere); completare con la Finitura scanalatura.
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Altezze | Profondità di passata | 0.5 |
 | Altezze | Sovrametallo | 0.25 |
 | Passate | Tolleranza | 0.05 |
@@ -155,7 +155,7 @@ La larghezza della lama è il solco di taglio: la scanalatura viene eseguita con
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Avanzamenti | Avanzamento di penetrazione | 300 |
 
@@ -176,17 +176,17 @@ La larghezza della lama è il solco di taglio: la scanalatura viene eseguita con
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z del piano di troncatura | 25 sopra la sommità del grezzo / base del modello |
-| Altezze | Profondità di passata (avanzamento in profondità radiale per gradino) | 0.5 |
+| Altezze | Altezza di sicurezza Z / Z del piano di troncatura | 25 sopra la sommità del grezzo / base del modello |
+| Altezze | Profondità di passata (incremento radiale per gradino) | 0.5 |
 | Passate | Tolleranza | 0.05 |
-| Passate | Il pezzo è | Pezzo di troncatura |
+| Passate | Il pezzo è | Pezzo troncato |
 | Passate | Materiale sul retro | 0 |
 | Avanzamenti | Avanzamento di penetrazione | 300 |
-| Alimentatore di barre | Caricare la barra prima del taglio / Avanzamento barra | disattivato / Arresto dell'alimentatore |
+| Alimentatore di barre | Caricare la barra prima del taglio / Avanzamento barra | disattivato / Battuta dell'alimentatore |
 | Alimentatore di barre | Scaricare il pezzo dopo il taglio / Trasferire al contromandrino | disattivato / disattivato |
 | Alimentatore di barre | Budget del tastatore | Disattivato |
 
-**The part is** seleziona quale parte è il pezzo finito. **Cut-off piece** conserva il pezzo di troncatura staccato dall'estremità libera. **Chuck piece** conserva il pezzo nel mandrino e taglia uno spezzone dall'estremità libera. L'intero solco di taglio resta sul lato dello scarto rispetto al piano di troncatura.
+**The part is** seleziona quale parte è il pezzo finito. **Cut-off piece** conserva il pezzo di troncatura staccato dall'estremità libera. **Chuck piece** conserva il pezzo nel mandrino autocentrante e taglia uno spezzone dall'estremità libera. L'intero solco di taglio resta sul lato dello scarto rispetto al piano di troncatura.
 
 **Back stock** allontana l'intero solco di taglio dal piano di troncatura. Il pezzo conserva questa quantità di materiale sulla faccia di estremità per una successiva passata di sfacciatura. Con il valore zero la faccia laterale della lama si trova sul piano.
 
@@ -204,15 +204,15 @@ La scheda Alimentatore di barre non modifica alcun percorso dell'utensile: stabi
 
 {{ <icon name="op-threading" /> }} ![Vista delle passate di filettatura elicoidali sincronizzate su una barra in rotazione.](../../../operation-paths.svg#Threading)
 
-**A cosa serve:** filettatura a punta singola di una filettatura modellata (una sezione a V di rivoluzione) con un inserto per filettare, in passate di profondità crescente. Ogni passata procede verso il mandrino.
+**A cosa serve:** filettatura a punta singola di una filettatura modellata (una sezione a V di rivoluzione) con un inserto per filettare, in passate di profondità crescente. Ogni passata procede verso il mandrino autocentrante.
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Passate | Passo | 2 |
 | Passate | Profondità | 1.08 |
-| Passate | Avanzamento in profondità | 0.4 |
+| Passate | Incremento per passata | 0.4 |
 | Passate | Senso | Destro |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
 
@@ -220,11 +220,11 @@ L'angolo della V deriva dall'utensile (il suo angolo di forma), non dalla lavora
 
 **Repeat each depth**, disattivata per impostazione predefinita in Passes, ripete ogni passata di sgrossatura alla stessa profondità, sullo stesso fianco del filetto e con la stessa fase dell'elica. Non ripete le passate di finitura né le passate a vuoto sul fondo del filetto. L'uscita G32/G33 contiene le passate ripetute; i cicli G76 di Fanuc e Tormach PathPilot rifiutano l'opzione perché i loro cicli tagliano ogni profondità di sgrossatura una sola volta.
 
-Con l'opzione del post Fanuc **G76**, il sovrametallo di finitura e il numero di passate a vuoto descrivono le passate verificate. La filettatura metrica predefinita ora scrive `R0.4`, invece di `R0`, per evitare una passata supplementare a piena profondità. G32 resta l'uscita predefinita. G76 rifiuta l'avanzamento in profondità alternato, una filettatura in una sola passata o un valore doppio dell'angolo del fianco del filetto diverso da 0, 29, 30, 55, 60 o 80 gradi. Rifiuta inoltre una sequenza di passate con parole arrotondate che non può corrispondere al numero di passate verificato. Si tratta di verifiche software; il comportamento del G76 Fanuc sul fianco del filetto richiede ancora una prova sul controllo numerico. Leggere il programma e confermare il ciclo del controllo numerico prima della lavorazione.
+Con l'opzione del post Fanuc **G76**, il sovrametallo di finitura e il numero di passate a vuoto descrivono le passate verificate. La filettatura metrica predefinita ora scrive `R0.4`, invece di `R0`, per evitare una passata supplementare a piena profondità. G32 resta l'uscita predefinita. G76 rifiuta la penetrazione alternata, una filettatura in una sola passata o un valore doppio dell'angolo del fianco del filetto diverso da 0, 29, 30, 55, 60 o 80 gradi. Rifiuta inoltre una sequenza di passate con parole arrotondate che non può corrispondere al numero di passate verificato. Si tratta di verifiche software; il comportamento del G76 Fanuc sul fianco del filetto richiede ancora una prova sul controllo numerico. Leggere il programma e confermare il ciclo del controllo numerico prima della lavorazione.
 
-Il kernel di filettatura rifiuta, indicandone il nome, un passo, una profondità o un avanzamento in profondità che non sia finito e positivo, e un avanzamento o un avanzamento di penetrazione che non sia finito. Non scrive movimenti per questi valori.
+Il kernel di filettatura rifiuta, indicandone il nome, un passo, una profondità o un incremento in profondità per passata che non sia finito e positivo, e un avanzamento o un avanzamento di penetrazione che non sia finito. Non scrive movimenti per questi valori.
 
-**Rifiuti comuni:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (niente da filettare: nella finestra non c'è alcuna gola sotto la superficie della barra; la filettatura taglia un filetto MODELLATO); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (l'inserto è troppo largo per il passo: la V è più larga della scanalatura richiesta); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (una filettatura così profonda, su una barra con quel raggio di cresta, oltrepassa l'asse); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (la profondità della filettatura rientra nella sua tolleranza e la gola non si distingue dalla cresta: aumentare la profondità della filettatura o restringere la tolleranza); "the bar's axis stands ... degrees off the spindle ..." (l'asse della barra è inclinato rispetto al mandrino); "the thread would run more than ... turns ..." (la filettatura avrebbe troppi giri); "threading needs a positive pitch" (la filettatura richiede un passo positivo), oppure una profondità o un avanzamento in profondità positivi.
+**Rifiuti comuni:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (niente da filettare: nella finestra non c'è alcuna gola sotto la superficie della barra; la filettatura taglia un filetto MODELLATO); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (l'inserto è troppo largo per il passo: la V è più larga della scanalatura richiesta); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (una filettatura così profonda, su una barra con quel raggio di cresta, oltrepassa l'asse); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (la profondità della filettatura rientra nella sua tolleranza e la gola non si distingue dalla cresta: aumentare la profondità della filettatura o restringere la tolleranza); "the bar's axis stands ... degrees off the spindle ..." (l'asse della barra è inclinato rispetto al mandrino); "the thread would run more than ... turns ..." (la filettatura avrebbe troppi giri); "threading needs a positive pitch" (la filettatura richiede un passo positivo), oppure una profondità o un incremento in profondità per passata positivi.
 
 ## Smusso
 
@@ -240,7 +240,7 @@ Il kernel di filettatura rifiuta, indicandone il nome, un passo, una profondità
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Passate | Angolo rispetto al cilindro | 45° |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
@@ -261,14 +261,14 @@ Il kernel di filettatura rifiuta, indicandone il nome, un passo, una profondità
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Passate | Diametro inferiore / Diametro superiore | 20 / 16 |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
 
 I diametri sono un impegno che il modello deve rispettare entro la tolleranza.
 
-**Rifiuti comuni:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (il modello non è il cono definito: la sua superficie si scosta dalla linea della conicità; sgrossare la barra in prossimità del cono o inserire il profilo del cono nel modello); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (quel diametro non è una misura valida: le estremità del cono stanno sull'asse o ...); "a taper that stands on the axis at both ends is a line, not a part ..." (un cono con entrambe le estremità sull'asse è una linea, non un pezzo).
+**Rifiuti comuni:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (il modello non è il cono definito: la sua superficie si scosta dalla linea della conicità; sgrossare la barra fino ad avvicinarsi al cono o inserire il profilo del cono nel modello); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (quel diametro non è una misura valida: le estremità del cono stanno sull'asse o ...); "a taper that stands on the axis at both ends is a line, not a part ..." (un cono con entrambe le estremità sull'asse è una linea, non un pezzo).
 
 ## Multipassata
 
@@ -284,7 +284,7 @@ I diametri sono un impegno che il modello deve rispettare entro la tolleranza.
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Passate | Profondità di passata | 0.5 |
 | Passate | Sovrametallo | 0.25 |
@@ -307,13 +307,13 @@ I diametri sono un impegno che il modello deve rispettare entro la tolleranza.
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
 
 Non c'è nessuna profondità da impostare: la definisce il modello, e la bombatura viene dall'utensile.
 
-**Rifiuti comuni:** "nothing to form - no surface stands ... down from the bar in this window ..." (niente da sagomare: nessuna superficie si trova ... sotto la barra in questa finestra ...); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (una bombatura di raggio ... non è affatto un arco: un fondo piatto richiede una lama larga ...); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (una fascia larga ... è rettificata oltre la portata della propria bombatura ...: rettificare più stretto o con una bombatura meno profonda); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (la finestra contiene ... superfici sagomate: più di quante questo kernel ne programmi in una sola lavorazione; dividere la finestra); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (la bombatura in accoppiamento con l'avvallamento alla stazione ... si trova sull'asse o lo attraversa: è un foro, e i fori sono lavoro di barenatura).
+**Rifiuti comuni:** "nothing to form - no surface stands ... down from the bar in this window ..." (niente da sagomare: nessuna superficie si trova ... sotto la superficie della barra in questa finestra ...); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (una bombatura di raggio ... non è affatto un arco: un fondo piatto richiede una lama larga ...); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (una fascia larga ... è rettificata oltre la portata della propria bombatura ...: rettificare più stretto o con una bombatura meno profonda); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (la finestra contiene ... superfici sagomate: più di quante questo kernel ne programmi in una sola lavorazione; dividere la finestra); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (la bombatura in accoppiamento con l'avvallamento alla stazione ... si trova sull'asse o lo attraversa: è un foro, e i fori sono lavoro di barenatura).
 
 ## Alesatura
 
@@ -329,13 +329,13 @@ Non c'è nessuna profondità da impostare: la definisce il modello, e la bombatu
 
 | Scheda | Impostazione | Predefinito |
 |---|---|---|
-| Altezze | Distanza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
+| Altezze | Altezza di sicurezza Z / Z superiore del pezzo / Z inferiore del pezzo | 25 sopra la sommità del grezzo / sommità del modello / base del modello |
 | Passate | Tolleranza | 0.05 |
 | Avanzamenti | Avanzamento / Avanzamento di penetrazione | 1200 / 300 |
 
-La misura che il foro mantiene dipende dal raggio di punta della barra, impostato sull'utensile.
+La misura che il foro mantiene dipende dal raggio di punta della sbarra di alesaggio, impostato sull'utensile.
 
-**Rifiuti comuni:** "nothing to bore - no hole's air stands open in the window: at station ... the axis is solid metal, and drilling is not this op's promise" (niente da alesare: nella finestra non c'è il vuoto aperto di nessun foro: alla stazione ... l'asse è metallo pieno, e la foratura non è compito di questa lavorazione); "the window's bottom stands within the nose's reach of the hole's floor ..." (il limite inferiore della finestra si trova entro la portata della punta dal fondo del foro ...); "the window's top stands within the nose's reach of a ceiling ... lower top Z to at most ..." (il limite superiore della finestra si trova entro la portata della punta da un soffitto ...; abbassare la Z superiore al massimo a ...); "nothing to bore - the window holds no wall off the axis" (niente da alesare: la finestra non contiene nessuna parete distante dall'asse).
+**Rifiuti comuni:** "nothing to bore - no hole's air stands open in the window: at station ... the axis is solid metal, and drilling is not this op's promise" (niente da alesare: nella finestra non c'è il vuoto aperto di nessun foro: alla stazione ... l'asse è metallo pieno, e la foratura non è compito di questa lavorazione); "the window's bottom stands within the nose's reach of the hole's floor ..." (il limite inferiore della finestra si trova entro la portata della punta dal fondo del foro ...); "the window's top stands within the nose's reach of a ceiling ... lower top Z to at most ..." (il limite superiore della finestra si trova entro la portata della punta da un soffitto ...; abbassare la Z superiore a un valore non superiore a ...); "nothing to bore - the window holds no wall off the axis" (niente da alesare: la finestra non contiene nessuna parete distante dall'asse).
 
 ---
 

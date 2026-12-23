@@ -18,7 +18,7 @@ L'ordine di un programma è una decisione di lavorazione ed è una delle princip
 - **Prima la fresatura a spianare.** La spianatura crea un unico riferimento piano e una Z nota. Ogni profondità successiva viene misurata da una superficie ottenuta con il proprio taglio, non da un taglio grezzo di sega.
 - **Sgrossare prima di finire.** La sgrossatura asporta la maggior parte del materiale e lascia un sovrametallo uniforme. La passata di finitura esegue poi un taglio con un carico leggero e costante, che mantiene stabili la flessione e l'usura dell'utensile e uniforme la superficie.
 - **Tagli pesanti finché il pezzo è rigido.** Asportare il grosso del materiale finché il grezzo è ancora un blocco pieno. Le pareti sottili, le nervature alte e i piccoli risalti si lavorano per ultimi, perché una volta isolati flettono, vibrano e possono spostarsi sotto il taglio.
-- **Prima gli utensili grandi, poi quelli piccoli per ciò che hanno lasciato.** Una fresa grande sgombera rapidamente, ma non può entrare negli spigoli stretti. Una più piccola ripulisce poi solo ciò che resta, quindi passa poco tempo a tagliare e si usura meno.
+- **Prima gli utensili grandi, poi quelli piccoli per ciò che hanno lasciato.** Una fresa grande sgombera rapidamente, ma non può entrare negli angoli interni stretti. Una più piccola ripulisce poi solo ciò che resta, quindi passa poco tempo a tagliare e si usura meno.
 - **Fori a fasi.** Eseguire prima la centratura o la puntinatura, così la punta da trapano parte correttamente, poi forare, poi alesare, barenare, maschiare o fresare la filettatura. Se forare prima o dopo una tasca nello stesso punto dipende dall'evacuazione del truciolo e dallo sfondamento: forando prima, la fresa per la tasca ha un foro di partenza; forando dopo, la punta da trapano incontra un fondo piano anziché uno interrotto.
 - **Smussi e sbavature per ultimi.** Rompere uno spigolo solo dopo aver finito le facce che lo formano, altrimenti la passata successiva lascia una nuova bava o asporta lo smusso.
 - **Cambi utensile o raggruppamento per elemento.** Eseguire insieme tutte le lavorazioni di un utensile riduce i cambi utensile. Eseguire insieme tutte le lavorazioni di un elemento può evitare riposizionamenti e mantiene la sgrossatura e la finitura dell'elemento vicine nel tempo. Nessuno dei due criteri vince sempre: preferire meno cambi, a meno che il pezzo non si muova o non si raffreddi tra le passate che devono corrispondere.
@@ -28,7 +28,7 @@ L'ordine di un programma è una decisione di lavorazione ed è una delle princip
 
 Queste sono consuetudini, non leggi. Un pezzo sottile e lungo può riuscire meglio se finito a metà del programma, per mantenerlo rigido, e un materiale tenero può non richiedere affatto una finitura separata. Scegliere in base al pezzo che si ha davanti.
 
-## Come CamCraft gestisce l'ordine
+## Come CamCraft aiuta a gestire l'ordine
 
 ### Riordinare
 
@@ -42,7 +42,7 @@ Per i tipi di lavorazione veri e propri, vedere [Lavorazioni](@/guide/operations
 
 CamCraft esegue il taglio del grezzo procedendo nell'ordine del programma, quindi una lavorazione vede il materiale lasciato da quelle precedenti:
 
-- **3D Pocket** ha un'opzione **Rest roughing**: una serie di passate di chiusura a scalare che esegue il taglio di ciò che le passate di livello hanno lasciato in piedi, a metà del passo.
+- **3D Pocket** ha un'opzione **Rest roughing**: una serie di passate di chiusura a scalare che, con un passo dimezzato, esegue il taglio di ciò che le passate di livello hanno lasciato in piedi.
 - I controlli della lunghezza utile e del portautensile di **Drill** leggono la superficie lasciata dalle lavorazioni precedenti del piazzamento. Una foratura dopo una tasca viene valutata rispetto al fondo della tasca, non alla sommità originale del grezzo.
 - Un nuovo piazzamento può prendere il proprio grezzo da ciò che lascia il piazzamento precedente, così la verifica, la lavorazione del materiale residuo e i controlli del dispositivo portapezzo di quel piazzamento vedono il pezzo lavorato. Vedere [Trasferire il grezzo al piazzamento successivo](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
@@ -94,7 +94,7 @@ Perché il secondo ordine è migliore:
 - Lo smusso si esegue per ultimo, dopo la finitura della faccia superiore e dei bordi della tasca che esso smussa, così nessuna passata successiva vi lascia una bava.
 - Gli utensili grandi lavorano per primi e la finitura delicata si esegue per ultima.
 
-Per passare dal primo elenco al secondo, spostare in cima "Face top" (fresatura a spianare della parte superiore) e la sgrossatura della tasca, poi la finitura della tasca e la lavorazione con la punta da trapano, e spostare in fondo "Chamfer outer edge" (smusso del bordo esterno). Poi simulare e controllare il risultato prima di eseguire il post.
+Per passare dal primo elenco al secondo, spostare in cima "Face top" (fresatura a spianare della parte superiore) e la sgrossatura della tasca, poi la finitura della tasca e la lavorazione Drill, e spostare in fondo "Chamfer outer edge" (smusso del bordo esterno). Poi simulare e controllare il risultato prima di eseguire il post.
 
 ---
 

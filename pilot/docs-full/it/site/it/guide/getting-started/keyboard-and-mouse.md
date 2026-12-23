@@ -102,7 +102,7 @@ Uno strumento del mouse mantenuto attivo non cambia queste azioni tattili e del 
 
 Con le maniglie Move o Rotate attive, tenere premuto **Shift** mentre si trascina una maniglia per agganciarsi al passo **Snap** della barra. Il passo di spostamento iniziale è 1 mm; il passo di rotazione iniziale è 90 gradi. Modificare Snap in base al lavoro. Le distanze di spostamento seguono le unità visualizzate del documento; gli angoli sono in gradi.
 
-Per un valore digitato, scegliere X, Y o Z nella barra della finestra grafica, immettere una distanza o un angolo con segno, quindi premere **Enter** o scegliere **Set**. Con entrambe le serie di maniglie visibili, scegliere prima **Move value** o **Rotate value**. Il valore è uno spostamento o una rotazione relativi, non una coordinata in assoluto. Un valore immesso valido usa lo stesso comando annullabile del trascinamento di una maniglia. Un input non valido o non finito viene rifiutato senza spostare il pezzo.
+Per un valore digitato, scegliere X, Y o Z nella barra della finestra grafica, immettere una distanza o un angolo con segno, quindi premere **Enter** o scegliere **Set**. Con entrambe le serie di maniglie visibili, scegliere prima **Move value** o **Rotate value**. Il valore è uno spostamento o una rotazione relativi, non una coordinata assoluta. Un valore immesso valido usa lo stesso comando annullabile del trascinamento di una maniglia. Un input non valido o non numericamente finito viene rifiutato senza spostare il pezzo.
 
 ## Tasti modificatori per la selezione
 
@@ -114,12 +114,12 @@ Nelle modalità Face, Edge e Vertex, le selezioni nella finestra grafica si aggi
 | Aggiungere una faccia, un vertice o uno spigolo alle selezioni | Ctrl+clic o Shift+clic | Cmd+clic o Shift+clic |
 | Aggiungere uno spigolo, o rimuoverlo se è già selezionato (modalità Edge) | Ctrl+clic o Shift+clic | Cmd+clic o Shift+clic |
 | Selezionare l'intero anello di faccia su cui giace lo spigolo (modalità Edge) | Doppio clic sullo spigolo | Doppio clic sullo spigolo |
-| Selezionare un solo segmento di mesh invece dell'intera catena (modalità Edge, limitazioni) | Alt+clic | Option+clic |
+| Selezionare un solo segmento di mesh invece dell'intera catena (modalità Edge, contorni di limitazione) | Alt+clic | Option+clic |
 | Rimuovere uno spigolo dalle selezioni | Ctrl+clic o Shift+clic sullo spigolo selezionato | Cmd+clic o Shift+clic sullo spigolo selezionato |
 
 Questi sono i gesti di selezione di SolidCraft.
 
-In una limitazione, Ctrl o Shift (Cmd o Shift su macOS) attiva o disattiva una selezione, un doppio clic su uno spigolo chiude le selezioni lungo il loro anello di faccia e Alt prende un solo segmento, con gli stessi tasti indicati sopra. Un doppio clic su una faccia prende le facce tangenti. Ctrl+clic, Cmd+clic o Shift+clic su una faccia o un vertice già selezionato lo rimuove di nuovo dalla selezione, come per uno spigolo.
+In un contorno di limitazione, Ctrl o Shift (Cmd o Shift su macOS) attiva o disattiva una selezione, un doppio clic su uno spigolo chiude le selezioni lungo il loro anello di faccia e Alt prende un solo segmento, con gli stessi tasti indicati sopra. Un doppio clic su una faccia prende le facce tangenti. Ctrl+clic, Cmd+clic o Shift+clic su una faccia o un vertice già selezionato lo rimuove di nuovo dalla selezione, come per uno spigolo.
 
 Su macOS il modificatore di selezione è Cmd (il tasto comando della piattaforma), quindi Control resta libero per la sua funzione di clic secondario.
 

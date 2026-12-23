@@ -10,16 +10,16 @@ weight = 4
 
 > Questa pagina è una traduzione automatica. Nessun madrelingua l'ha ancora controllata. Se differisce dalla pagina inglese, è corretta la pagina inglese.
 
-Nella lavorazione simultanea a 5 assi l'**asse utensile si muove rispetto al pezzo** mentre gli assi lineari seguono. La macchina può ruotare la testa, il pezzo o entrambi. CamCraft ha otto lavorazioni per questo: Contornatura a 5 assi, Parallela a 5 assi, Flusso a 5 assi, Swarf, Swarf avanzato, Sgrossatura a più assi, Contornatura a più assi e Sbavatura a più assi, tutte nel gruppo **Multi-axis**. Le impostazioni, i valori predefiniti, l'anticipo, l'inclinazione laterale, l'inclinazione massima, la funzione per evitare le collisioni del gambo e i rifiuti di ogni lavorazione sono nel riferimento [Lavorazioni a più assi](@/guide/multi-axis/operations-multiaxis.md). Questa pagina tratta ciò che quel riferimento non comprende: che cosa devono offrire la macchina e il post, i controlli e una procedura.
+Nella lavorazione simultanea a 5 assi l'**asse utensile si muove rispetto al pezzo** mentre gli assi lineari seguono. La macchina può ruotare la testa, il pezzo o entrambi. CamCraft ha otto lavorazioni per questo: Contornatura a 5 assi, Parallela a 5 assi, Flusso a 5 assi, Swarf, Advanced Swarf, Sgrossatura a più assi, Contornatura a più assi e Sbavatura a più assi, tutte nel gruppo **Multi-axis**. Le impostazioni, i valori predefiniti, l'anticipo, l'inclinazione laterale, l'inclinazione massima, la funzione per evitare le collisioni del gambo e i rifiuti di ogni lavorazione sono nel riferimento [Lavorazioni a più assi](@/guide/multi-axis/operations-multiaxis.md). Questa pagina tratta ciò che quel riferimento non comprende: che cosa devono offrire la macchina e il post, i controlli e una procedura.
 
 ## Che cosa serve
 
-- Una macchina che inclina in due direzioni: `tilthead.mch` è l'unico file fornito con due assi rotativi di inclinazione. La tavola basculante di esempio `ac-trunnion-mach4.mch` inclina con A e ruota il pezzo con C, ma il suo post `mach4.cps` rifiuta un movimento simultaneo. I file Doosan e microARC 4 hanno una sola tavola A, che può raggiungere un orientamento solo nel piano trasversale ad A; il controllo macchina rifiuta un orientamento che non può raggiungere.
+- Una macchina che inclina in due direzioni: `tilthead.mch` è l'unico file fornito con due assi rotativi di inclinazione. La tavola basculante di esempio `ac-trunnion-mach4.mch` inclina con A e ruota il pezzo con C, ma il suo post `mach4.cps` rifiuta un movimento simultaneo. I file Doosan e microARC 4 hanno una sola tavola A, che può raggiungere un orientamento solo nel piano trasversale ad A; la verifica della macchina rifiuta un orientamento che non può raggiungere.
 - Un post che scriva in TCP: `fanuc.cps` o `doosan-dnm.cps`. Tutti gli altri post forniti sono privi di questa modalità a 5 assi simultanei. I post Tormach e Haas supportano la lavorazione continua con l'asse A attorno a X, che è una modalità diversa. Il post Mach4 supporta solo la lavorazione AC indexata. Il post Haas scrive inoltre una sezione simultanea su una culla A B senza TCP: risolve autonomamente le posizioni dei giunti e le scrive in tempo inverso G93 (vedere [Postprocessing](@/guide/check-and-post/posting.md)).
 
 ## Checks
 
-Vedere [Controlli](@/guide/multi-axis/checks.md). In breve: il controllo macchina valuta i movimenti con assi orientati rispetto alla corsa degli assi rotativi, le regole di raggiungibilità con utensile inclinato valutano il gambo e il portautensile rispetto al pezzo e ai dispositivi portapezzo, e la simulazione del grezzo non valuta i programmi con assi orientati.
+Vedere [Controlli](@/guide/multi-axis/checks.md). In breve: la verifica della macchina valuta i movimenti con assi orientati rispetto alla corsa degli assi rotativi, le regole di raggiungibilità con utensile inclinato valutano il gambo e il portautensile rispetto al pezzo e ai dispositivi portapezzo, e la simulazione del grezzo non valuta i programmi con assi orientati.
 
 ## Ricetta: finitura di una parete rigata con Swarf
 
@@ -27,7 +27,7 @@ Vedere [Controlli](@/guide/multi-axis/checks.md). In breve: il controllo macchin
 2. Importare un pezzo con una parete rigata (la parete laterale di una pala o una parete laterale conica).
 3. Aggiungere **Swarf** con una fresa sferica come utensile. Lasciare a zero l'angolo di anticipo e l'inclinazione laterale, impostare Max tilt su 90 e lasciare **Stepover** vuoto, in modo che sia Cusp height a determinarlo.
 4. Eseguirla. Se il modello è a doppia curvatura, il messaggio di rifiuto lo dichiara; usare invece **5-Axis Parallel**.
-5. Eseguire il postprocessing, quindi leggere l'esito del controllo macchina eseguito da CamCraft e le eventuali avvertenze prima di tagliare.
+5. Eseguire il postprocessing, quindi leggere l'esito della verifica della macchina eseguita da CamCraft e le eventuali avvertenze prima di tagliare.
 
 ## Non implementato
 

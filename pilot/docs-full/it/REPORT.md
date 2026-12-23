@@ -14,15 +14,59 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 13 class A in 5054 warning segments (0.26 in 100).
+6. A third read of the segments that hold an instruction or a limit, and a fourth read of every segment on the pages where it found a class A error: see "Read 3" and "Read 4".
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 527 | 527 | 0 | 6 / 4 (10) | 0 / 1 (1) | not run | 0 / 6 |
-| site/content | 4670 | 4644 | 26 | 44 / 121 (165) | 13 / 18 (31) | not run | 15 / 101 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 527 | 527 | 0 | 6 / 4 (10) | 0 / 1 (1) | 3 / 4 (7) | 0 / 4 (4) | 0 / 6 |
+| site/content | 4670 | 4670 | 0 | 44 / 121 (165) | 13 / 18 (31) | 47 / 114 (158) | 12 / 47 (58) | 15 / 101 |
+
+The first version of this report counted 26 segments of `site/content` as still refused. `status` finds 0 segments to translate in both parts, before and after reads 3 and 4, and no page has a segment left in English.
+
+## Read 3
+
+**What was read.** A script chose every segment whose English holds a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3408 of the 5227 different segments (286 user guide, 3122 website), in 43 parts of about 80. Fresh Claude Opus readers, with the translator rules and a list of 24 errors that came back in the other languages, compared each with the English for changed meaning only.
+
+**Two passes.** In the first pass each part had 4 planted errors (a lost "not", a changed side or limit and the like): the readers found 167 of 172. But many readers stopped after about 4 findings, so the planted errors hid real ones. All 43 parts were then read again with the true text, and the readers were asked to name doubts too. The counts below are both passes together, without the planted errors.
+
+| Part | Named: A / B | Applied: A / B | Same error found by search in other segments |
+|---|---|---|---:|
+| docs/user-guide | 3 / 4 | 3 / 4 | 2 |
+| site/content | 47 / 114 | 46 / 112 | 115 |
+
+Each correction was checked by the job before it was applied, and some have other words than the reader proposed. What was wrong, in groups:
+
+- The clearance height was "distanza di sicurezza", a gap. It is now "altezza / piano / raggio di sicurezza".
+- The chuck was only "mandrino", which is also the spindle, beside rpm limits. It is now "mandrino autocentrante".
+- The exit point was "punto di estrazione" (now "uscita"); a captured punch was "acquisito" (now "trattenuto"); a collet was "bussola di chiusura" (now "pinza").
+- Peck drilling had the name of one control cycle, "foratura profonda universale". It is now "foratura a tratti (peck)".
+- The Drill operation was named as the drill bit; rotary operation names were in Italian although the app shows them in English.
+- The STEP import budget was a "budget di passi"; the machine check read as the machine's control; a boundary was a "limitazione"; an edge break was a "rottura".
+
+**Not applied.** `ccd0ce8c45eb86b3`: the English can be read both ways. `2660aead6476bbfe`: "router" is the word of the whole guide; a question for the native reader. `738ce2be64b73f2a`: the text has the glossary word for the corner radius.
+
+## Read 4
+
+Read 3 has 50 of class A, more than 10. So new readers read every segment, chosen by the script or not, of the 24 pages with a class A error, and the segments that read 3 changed on other pages: 2657 segments (161 user guide, 2496 website) in 33 parts, with no planted errors.
+
+| Part | Named: A / B | Applied: A / B | Same error found by search in other segments |
+|---|---|---|---:|
+| docs/user-guide | 0 / 4 | 0 / 4 | 2 |
+| site/content | 12 / 47 | 11 / 47 | 25 |
+
+**Read 4 still named 12 of class A.** Most are marked by the reader as a doubt (the text can be misread), not as a wrong instruction. There was no fifth read. The clearest one, `941f496d21483923`: "a 4-axis wire cut requires tabs" stood where the English refuses them. Others: default heights that read as "above the model top", tool flutes named as slots, thread lead named as pitch, spring passes named as rest passes, a "source" that read as the zero point.
+
+**Not applied.** `31735ad502e81d7f` ("a vertical milling rapid"): read 4 asks for the opposite of what read 3 asked for. The English can be read both ways, and so can the text that stands.
+
+**After the review of the pull request.** 33 more segments changed: "gouge" had six words and now has one, "sovrataglio", the word of the guide's own glossary page; the small plate of the SolidCraft example is "piastra".
+
+**Open for the native reader.**
+
+- UNREAD segments had neither read 3 nor read 4. They hold none of the words above.
+- "Work offset" is "origine pezzo" in some segments and "spostamento origine" in others; links to the posting page have several names. The form of address changes between pages.
+- Turning, 2D and 5-axis operation names are often in Italian although the app shows them in English.
 
 ## Glossary flags kept, with the reason
 
@@ -132,14 +176,16 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 7fe68f312a9c0328: datum here is a placement frame (X, Y, Z and three turns), not a reference line; 'linea di riferimento' would be wrong, 'riferimento' is right (other sense: datum)
 - `site/content` f7635e4d2c9944d3: face here is a surface of the part or fixture used for mating, not the facing operation; 'faccia' is right (other sense: face)
 - `site/content` ddd1a197cbbc5645: 'turning work' is the workpiece rotating about X on a 4th axis, not lathe work, and face is the surface the rotary is bolted to, not the facing operation (other sense: turning, face)
+- `site/content` 71f76d16046ada99, d807fd4767e3158d: a ball-nose tool is "utensile a testa sferica"; the glossary has the word for the end mill only.
+- Reads 3 and 4 and the review added more declared senses, for the words named in "Read 3" and "Read 4": clearance, chuck, exit, peck, drill, boundary, plate and a few single ones. The memory has them for each segment.
 - `site/content` 91d701a2e5ab766d: sheet here is flat stock of any material on a router with a spoilboard; 'lamiera' means sheet metal only, so 'lastra' is right (other sense: sheet)
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 664 uses, 509 ok, 152 other sense, 3 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9189 uses, 7893 ok, 1276 other sense, 20 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 664 uses, 500 ok, 161 other sense, 3 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9189 uses, 7724 ok, 1445 other sense, 20 violations.
 
-## Time and tokens
+## Time and tokens (without reads 3 and 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

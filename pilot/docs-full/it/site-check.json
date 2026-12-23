@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 9189,
-    "ok": 7893,
-    "other_sense": 1276,
+    "ok": 7724,
+    "other_sense": 1445,
     "violations": [
      {
       "page": "guide/automate/cli.md",

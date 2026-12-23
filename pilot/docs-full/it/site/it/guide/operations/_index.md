@@ -20,7 +20,7 @@ Una lavorazione è un singolo passo di lavoro: un utensile, un'area da sottoporr
 | Fresatura 2D | Fresatura a spianare, Contornatura, Tasca, Scanalatura, Scanalatura trocoidale, Scanalatura in sottosquadro, Tracciatura, Adattativa, Offset, Incisione, Incisione a V, Smusso, Circolare, Filettatura |
 | Fresatura 3D | Tasca 3D, Finitura 3D, Sbavatura |
 | Foratura | Foratura, Alesatura, Tastatore |
-| Lavorazioni a più assi | Contornatura a 5 assi, Parallela a 5 assi, Swarf, Swarf avanz., Contornatura rotativa, Parallela rotativa, Offset rotativo, Flusso rotativo, Rotativa guidata, Sgrossatura a più assi, Flusso a 5 assi, Contornatura a più assi, Sbavatura a più assi |
+| Lavorazioni a più assi | 5-Axis Contour, 5-Axis Parallel, Swarf, Adv. Swarf, Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided, Multi-Axis Rough, 5-Axis Flow, Multi-Axis Contour, Multi-Axis Deburr |
 | Tornitura | Sfacciatura, Sgrossatura profilo, Finitura profilo, Sgrossatura scanalatura, Finitura scanalatura, Troncatura, Filettatura, Smusso, Conicità, Multipassata, Forma, Alesatura |
 | Plasma | Profilo al plasma, Bulinatura dei centri |
 | EDM a filo | Contornatura a filo |
@@ -42,8 +42,8 @@ La pagina di una lavorazione raggruppa le impostazioni in schede. Ogni tipo most
 
 Le schede sono:
 
-- **Geometry:** l'utensile e l'oggetto del taglio. Selezionare facce, bordi o loop nel viewport, quindi impostare contenimento, offset, estensione e limitazioni aggiuntive o aperte nei tipi che hanno un'area. Con **Source** impostato su Selection, il pulsante **Align WCS (3-2-1)** compare solo per i tipi che accettano la selezione di elementi di riferimento (una faccia piana, una catena rettilinea di bordi e un vertice o un foro). Flusso rotativo, Rotativa guidata, Contornatura a più assi, Contornatura a filo, Elettroerosione a tuffo ed Elettroerosione laterale a tuffo non accettano tali selezioni, quindi non mostrano alcun pulsante.
-- **Heights:** le altezze della distanza di sicurezza, di ritiro, superiore e inferiore, e il riferimento da cui ciascuna è misurata.
+- **Geometry:** l'utensile e l'oggetto del taglio. Selezionare facce, bordi o loop nel viewport, quindi impostare contenimento, offset, estensione e contorni di limitazione aggiuntivi o aperti nei tipi che hanno un'area. Con **Source** impostato su Selection, il pulsante **Align WCS (3-2-1)** compare solo per i tipi che accettano la selezione di elementi di riferimento (una faccia piana, una catena rettilinea di bordi e un vertice o un foro). Rotary Flow, Rotary Guided, Multi-Axis Contour, Wire Contour, Sinker Burn e Sinker Side Burn non accettano tali selezioni, quindi non mostrano alcun pulsante.
+- **Heights:** le altezze di sicurezza, di ritiro, superiore e inferiore, e il riferimento da cui ciascuna è misurata.
 - **Passes:** passo laterale, profondità di passata, sovrametallo e le impostazioni di strategia proprie del tipo.
 - **Lead in / Lead out:** come l'utensile esegue l'avvicinamento, si sposta tra i livelli ed esegue l'allontanamento dal taglio, e i collegamenti tra i tagli.
 - **Feeds:** numero di giri del mandrino e velocità di avanzamento.
@@ -57,7 +57,7 @@ Ogni tipo di tornitura ha la propria sezione, con le impostazioni, i valori pred
 
 I pulsanti **Pick** hanno una leggera tinta di selezione quando sono inattivi. Un pulsante attivato usa il colore di selezione pieno e un contorno. Questo indica la destinazione di selezione attiva. Passare il puntatore su una faccia, un bordo o un angolo selezionato nel viewport per evidenziarne la riga nella scheda Geometry.
 
-Tutte le pagine che accettano una selezione dal viewport (geometria della lavorazione, limitazioni, allineamento del piazzamento, accoppiamenti del dispositivo portapezzo, origine pezzo) seguono la stessa regola:
+Tutte le pagine che accettano una selezione dal viewport (geometria della lavorazione, contorni di limitazione, allineamento del piazzamento, accoppiamenti del dispositivo portapezzo, origine pezzo) seguono la stessa regola:
 
 - **Una faccia è la faccia intera.** Un clic in un punto qualsiasi di una faccia piana, o di una parete curva liscia, la seleziona tutta, mai uno dei triangoli con cui il modello è disegnato.
 - **Un clic prende una faccia; un doppio clic prende le facce tangenti.** Un clic semplice seleziona la sola faccia sotto il cursore. Un doppio clic aggiunge le facce che la proseguono senza spigoli vivi (un raccordo e le pareti che unisce), nello stesso passo di annullamento del primo clic. Il suggerimento della modalità Face lo dice: "Click: one face · Double-click: tangent faces" (clic: una faccia · doppio clic: facce tangenti). Una selezione a riquadro prende un elemento per ogni faccia piana o curva. **Do not touch** segue la stessa regola: un clic protegge una faccia e un doppio clic protegge la fascia tangente.

@@ -147,31 +147,31 @@ Anche la simulazione NC di un programma esterno (un programma non generato da Ca
 
 ### `rapid move <n> travels through stock (below the clearance plane, or at it below the stock top)`
 
-**Significato.** Un movimento rapido attraverserebbe il grezzo invece di passarvi sopra. Il movimento è sotto il piano della distanza di sicurezza, oppure è su tale piano e il piano stesso si trova all'interno del grezzo. Nel secondo caso la lavorazione riporta anche la nota `Clearance in stock: ...` con le altezze.
+**Significato.** Un movimento rapido attraverserebbe il grezzo invece di passarvi sopra. Il movimento è sotto il piano di sicurezza, oppure è su tale piano e il piano stesso si trova all'interno del grezzo. Nel secondo caso la lavorazione riporta anche la nota `Clearance in stock: ...` con le altezze.
 
-**Soluzione.** Nella scheda Heights della lavorazione, alzare l'altezza della distanza di sicurezza fino alla faccia superiore del grezzo o più in alto, e rigenerare. La spianatura del grezzo in una lavorazione precedente non risolve il caso di un piano della distanza di sicurezza interno al grezzo: il primo movimento della lavorazione deve comunque superare il grezzo com'era all'inizio (vedere più avanti la voce sul primo movimento rapido).
+**Soluzione.** Nella scheda Heights della lavorazione, alzare l'altezza di sicurezza fino alla faccia superiore del grezzo o più in alto, e rigenerare. La spianatura del grezzo in una lavorazione precedente non risolve il caso di un piano di sicurezza interno al grezzo: il primo movimento della lavorazione deve comunque superare il grezzo com'era all'inizio (vedere più avanti la voce sul primo movimento rapido).
 
 La simulazione NC di un programma generato dal post o esterno esegue il taglio del grezzo nell'ordine del programma e valuta ogni movimento rapido rispetto al grezzo lasciato dai movimenti precedenti, quindi vi viene rilevato anche un rapido nel grezzo non ancora tagliato. Un rapido che il controllo non è riuscito a raggiungere entro il proprio budget riporta "rapid move <n> was not judged (station budget spent)" (movimento rapido non valutato: budget di stazioni esaurito). Questo non significa che il controllo sia superato.
 
 ### `tool meets the part on rapid move <n>`
 
-**Significato.** L'utensile, il suo gambo o il suo portautensile tocca il pezzo finito durante un movimento veloce. Il movimento può essere una salita o una discesa, non solo uno spostamento trasversale. Non si tratta del messaggio sul grezzo riportato sopra: il piano della distanza di sicurezza può essere corretto. La diagnostica mostra i rapidi sul pezzo in un gruppo a sé, separati dai rapidi nel grezzo, ciascuno con il proprio numero di movimento. Il comando MCP `verify` riporta il tipo `rapid_in_part`. Questo rilevamento blocca il post.
+**Significato.** L'utensile, il suo gambo o il suo portautensile tocca il pezzo finito durante un movimento veloce. Il movimento può essere una salita o una discesa, non solo uno spostamento trasversale. Non si tratta del messaggio sul grezzo riportato sopra: il piano di sicurezza può essere corretto. La diagnostica mostra i rapidi sul pezzo in un gruppo a sé, separati dai rapidi nel grezzo, ciascuno con il proprio numero di movimento. Il comando MCP `verify` riporta il tipo `rapid_in_part`. Questo rilevamento blocca il post.
 
-**Soluzione.** Selezionare nella vista il movimento indicato. Allontanare dal pezzo l'inserimento o il collegamento, aumentare l'altezza di ritiro o della distanza di sicurezza, oppure usare un complesso utensile più corto o più sottile. Quindi rigenerare.
+**Soluzione.** Selezionare nella vista il movimento indicato. Allontanare dal pezzo l'inserimento o il collegamento, aumentare l'altezza di ritiro o l'altezza di sicurezza, oppure usare un complesso utensile più corto o più sottile. Quindi rigenerare.
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Significato.** Dopo un cambio utensile la macchina non sa dove si trovi l'utensile rispetto alla tavola. Prima sale o scende fino all'altezza della distanza di sicurezza, poi a tale altezza si sposta lateralmente fino al punto iniziale della lavorazione. Questo movimento può passare sopra qualsiasi parte del grezzo o qualsiasi dispositivo portapezzo. (Il post Haas sale invece all'altezza sicura della macchina, quando il file macchina la dichiara, e scende al punto iniziale della lavorazione. Il controllo è lo stesso.) Qui l'altezza della distanza di sicurezza `Z<h>` è inferiore alla sommità del grezzo o di un dispositivo portapezzo (`Z<t>`), quindi il movimento potrebbe urtarlo. Il controllo considera l'intero grezzo com'era all'inizio e tutti i dispositivi portapezzo del piazzamento, ovunque si trovino, perché il punto da cui arriva l'utensile non è noto. In una lavorazione inclinata (3+2) le altezze sono misurate lungo l'utensile inclinato, a partire dall'origine del piano inclinato.
+**Significato.** Dopo un cambio utensile la macchina non sa in quale punto sopra la tavola, in X/Y, si trovi l'utensile. Prima sale o scende fino all'altezza di sicurezza, poi a tale altezza si sposta lateralmente fino al punto iniziale della lavorazione. Questo movimento può passare sopra qualsiasi parte del grezzo o qualsiasi dispositivo portapezzo. (Il post Haas sale invece all'altezza sicura della macchina, quando il file macchina la dichiara, e scende al punto iniziale della lavorazione. Il controllo è lo stesso.) Qui l'altezza di sicurezza `Z<h>` è inferiore alla sommità del grezzo o di un dispositivo portapezzo (`Z<t>`), quindi il movimento potrebbe urtarlo. Il controllo considera l'intero grezzo com'era all'inizio e tutti i dispositivi portapezzo del piazzamento, ovunque si trovino, perché il punto da cui arriva l'utensile non è noto. In una lavorazione inclinata (3+2) le altezze sono misurate lungo l'utensile inclinato, a partire dall'origine del piano inclinato.
 
-**Soluzione.** Nella scheda Heights della lavorazione, alzare l'altezza della distanza di sicurezza sopra `Z<t>` e rigenerare. Questo vale anche per una lavorazione in una tasca in cui una lavorazione precedente ha già eseguito il taglio: la sua altezza della distanza di sicurezza deve comunque superare la sommità del grezzo com'era all'inizio e la sommità di ogni dispositivo portapezzo.
+**Soluzione.** Nella scheda Heights della lavorazione, alzare l'altezza di sicurezza sopra `Z<t>` e rigenerare. Questo vale anche per una lavorazione in una tasca in cui una lavorazione precedente ha già eseguito il taglio: la sua altezza di sicurezza deve comunque superare la sommità del grezzo com'era all'inizio e la sommità di ogni dispositivo portapezzo.
 
 La postprocessazione e **Verify** ripetono questo controllo rispetto ai dispositivi portapezzo e al grezzo nello stato attuale, senza rigenerare. Un dispositivo portapezzo aggiunto o alzato dopo Generate viene rilevato alla postprocessazione, e un dispositivo portapezzo allontanato dal primo movimento non blocca più il post. Se questa nuova lettura non può terminare, o non può giudicare la tavola della macchina, restano validi gli esiti dell'ultimo Generate e la riga del post lo indica. La pagina della lavorazione mostra l'esito dell'ultimo Generate finché la lavorazione non viene generata di nuovo.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
-**Significato.** Lo stesso controllo della voce precedente, su una lavorazione inclinata (3+2). Le quote sono misurate lungo l'utensile inclinato. `<h>` è la quota della distanza di sicurezza impostata dalla lavorazione e `<t>` è il vertice più alto del grezzo o di un dispositivo portapezzo, misurato allo stesso modo. Il vertice più alto si trova sul lato sollevato dall'inclinazione, quindi può essere più alto della parte superiore del grezzo quando il grezzo è diritto.
+**Significato.** Lo stesso controllo della voce precedente, su una lavorazione inclinata (3+2). Le quote sono misurate lungo l'utensile inclinato. `<h>` è l'altezza di sicurezza impostata dalla lavorazione e `<t>` è il vertice più alto del grezzo o di un dispositivo portapezzo, misurato allo stesso modo. Il vertice più alto si trova sul lato sollevato dall'inclinazione, quindi può essere più alto della parte superiore del grezzo quando il grezzo è diritto.
 
-**Soluzione.** Alzare di almeno `<d>` mm la quota della distanza di sicurezza nella scheda Heights della lavorazione, quindi rigenerare.
+**Soluzione.** Alzare di almeno `<d>` mm l'altezza di sicurezza nella scheda Heights della lavorazione, quindi rigenerare.
 
 ### `<shank|holder|spindle housing|rapid|flute> at move <n> strikes a fixture`
 
@@ -201,7 +201,7 @@ La postprocessazione e **Verify** ripetono questo controllo rispetto ai disposit
 
 **Significato.** Un 3D Finish Waterline con una fresa a candela piana o toroidale lascia materiale che la fresa non può raggiungere: se posizionata in modo da toccare il modello in quel punto, taglierebbe una faccia adiacente. La causa abituale è un angolo interno con un raggio minore di quello dell'utensile. Il numero indica il massimo materiale rimasto, misurato dai tagli di questa lavorazione. MCP `verify` lo segnala come tipo `rest_unformed`.
 
-**Soluzione.** L'avviso blocca il post, anche quando una lavorazione successiva asporterebbe l'angolo. Usare un utensile con un raggio non superiore a quello dell'angolo.
+**Soluzione.** L'avviso blocca il post, anche quando una lavorazione successiva asporterebbe il materiale rimasto nell'angolo. Usare un utensile con un raggio non superiore a quello dell'angolo.
 
 ## Limiti della macchina
 
@@ -235,7 +235,7 @@ La postprocessazione e **Verify** ripetono questo controllo rispetto ai disposit
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Significato.** Una tasca 2D Pocket, un 2D Adaptive o un 2D Offset con origine dal grezzo, attorno al materiale del pezzo da conservare, non riesce a posizionare la fresa in nessun punto della fascia di grezzo dopo l'applicazione dei comandi dell'area e del sovrametallo. In una fascia rettangolare tra grezzo e pezzo, il messaggio include `(minimum side width <w>)`; per le fasce curve, concave o con più isole questa larghezza è omessa. Tutte le lunghezze sono in unità del documento.
+**Significato.** Una tasca 2D Pocket, un 2D Adaptive o un 2D Offset con il grezzo come sorgente, attorno al materiale del pezzo da conservare, non riesce a posizionare la fresa in nessun punto della fascia di grezzo dopo l'applicazione dei comandi dell'area e del sovrametallo. In una fascia rettangolare tra grezzo e pezzo, il messaggio include `(minimum side width <w>)`; per le fasce curve, concave o con più isole questa larghezza è omessa. Tutte le lunghezze sono in unità del documento.
 
 **Soluzione.** Usare un utensile più piccolo, aumentare il margine del grezzo in Setup > Stock, ridurre il sovrametallo, oppure eseguire invece il taglio dell'esterno del pezzo con una contornatura **2D Contour**.
 
@@ -323,7 +323,7 @@ Alcuni file vengono letti con meno problemi di prima. Un solido non viene più r
 
 ### il modello '<model>' è stato `imported incomplete - <hole> - so it has walls missing and no gouge check against it can be trusted; ...`
 
-**Significato.** Il modello è stato caricato per l'ispezione, ma a una shell STEP chiusa mancano delle pareti dopo la conversione in mesh. La pagina del modello e lo stato dell'importazione indicano il buco nella mesh. Ogni lavorazione sul modello viene rifiutata al momento del post, perché nessun controllo delle sovraincisioni rispetto a esso è affidabile.
+**Significato.** Il modello è stato caricato per l'ispezione, ma a una shell STEP chiusa mancano delle pareti dopo la conversione in mesh. La pagina del modello e lo stato dell'importazione indicano il buco nella mesh. Ogni lavorazione sul modello viene rifiutata al momento del post, perché nessun controllo dei sovratagli rispetto a esso è affidabile.
 
 **Soluzione.** Riesportare il modello o importare un STL integro. Un budget di faccette più alto risolve il problema delle superfici grossolane, non quello di queste pareti mancanti. Le importazioni del corpo utensile e del dispositivo portapezzo continuano a rifiutare tali shell anziché caricarle incomplete.
 
@@ -365,19 +365,19 @@ Alcuni file vengono letti con meno problemi di prima. Un solido non viene più r
 
 ### Una mesh di lavorazione viene rifiutata o ricalcolata
 
-Una mesh di lavorazione è la superficie letta dai controlli delle sovraincisioni. Se il suo scostamento misurato dal modello supera la tolleranza richiesta, CamCraft la ricalcola una sola volta con metà della corda, mantenendo ogni controllo di accettazione, e registra la corda più fine nel rapporto della mesh. Lo scostamento sulle facce spline e di rivoluzione è misurato mediante proiezione ortogonale, e il limite calcolato copre la superficie tra i punti di campionamento, non solo i punti di campionamento. Una mesh il cui limite calcolato supera ancora la tolleranza viene rifiutata con un messaggio che la nomina. Riesportare un modello con facce più semplici, oppure accettare una tolleranza più ampia solo se il pezzo lo consente.
+Una mesh di lavorazione è la superficie letta dai controlli dei sovratagli. Se il suo scostamento misurato dal modello supera la tolleranza richiesta, CamCraft la ricalcola una sola volta con metà della corda, mantenendo ogni controllo di accettazione, e registra la corda più fine nel rapporto della mesh. Lo scostamento sulle facce spline e di rivoluzione è misurato mediante proiezione ortogonale, e il limite calcolato copre la superficie tra i punti di campionamento, non solo i punti di campionamento. Una mesh il cui limite calcolato supera ancora la tolleranza viene rifiutata con un messaggio che la nomina. Riesportare un modello con facce più semplici, oppure accettare una tolleranza più ampia solo se il pezzo lo consente.
 
 ### `Reduced fidelity: surfaces are approximated to within <tolerance>`
 
 **Significato.** Il modello STEP è stato tassellato in modo più grossolano rispetto al limite abituale per restare entro il budget di faccette, e la pagina del modello lo segnala.
 
-**Soluzione.** Se servono controlli più stretti, aumentare **STEP facet budget** nella pagina del modello e importare di nuovo. Se una faccia ha raggiunto il limite massimo di valutazioni del raffinamento, o non è stato possibile misurare una faccia curva, un budget maggiore non serve: esportare di nuovo il modello, oppure importare un STL.
+**Soluzione.** Se servono controlli più stretti, aumentare **STEP facet budget** nella pagina del modello e importare di nuovo. Se una faccia ha raggiunto il limite massimo di valutazioni del raffinamento, o non è stato possibile misurare una faccia curva, un budget maggiore non risolve il problema: esportare di nuovo il modello, oppure importare un STL.
 
 ### `<operation>: model '<model>' was imported at reduced fidelity (...) and this kind of operation cannot be verified against it; ...`
 
 **Significato.** I controlli di sicurezza della lavorazione richiedono un modello più fine di quello importato, quindi il post viene bloccato anziché superato senza valutazione. Una forma correlata termina con `imported too coarsely to verify; re-import with a larger STEP facet budget`. Altre due forme ne indicano la causa: `imported too coarsely to verify because a face hit the refinement evaluation cap` e `imported too coarsely to verify because a curved face could not be measured`. La causa viene conservata con il modello attraverso le modifiche, l'annullamento e il file di progetto.
 
-**Soluzione.** Fare ciò che indica il messaggio. Per la forma generale, importare di nuovo il modello con un valore di **STEP facet budget** più alto, quindi rigenerare. Per il limite massimo di valutazioni o per una faccia curva non misurata, un budget maggiore non serve: esportare di nuovo il modello dal programma CAD, oppure importare un STL, quindi rigenerare.
+**Soluzione.** Fare ciò che indica il messaggio. Per la forma generale, importare di nuovo il modello con un valore di **STEP facet budget** più alto, quindi rigenerare. Per il limite massimo di valutazioni o per una faccia curva non misurata, un budget maggiore non risolve il problema: esportare di nuovo il modello dal programma CAD, oppure importare un STL, quindi rigenerare.
 
 ## Tornitura
 
@@ -397,7 +397,7 @@ Una mesh di lavorazione è la superficie letta dai controlli delle sovraincision
 
 **Significato.** Un post per tornio fa ruotare il pezzo alla velocità dell'utensile; una lavorazione che non è di tornitura verrebbe scritta in modo errato. Un messaggio che inizia con `a <kind> operation would be posted on the work spindle` è lo stesso rifiuto per una lavorazione di fresatura.
 
-**Soluzione.** Postprocessarla con il post della macchina a cui è destinata, eseguirla con utensili motorizzati sull'asse C dove la macchina ne dispone, oppure sopprimere la lavorazione.
+**Soluzione.** Postprocessarla con il post della macchina a cui è destinata, eseguirla con utensili motorizzati e asse C dove la macchina ne dispone, oppure sopprimere la lavorazione.
 
 ## Plasma
 

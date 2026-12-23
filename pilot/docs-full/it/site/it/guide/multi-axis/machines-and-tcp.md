@@ -40,12 +40,12 @@ Il post legge `machine.rtcp` dal file macchina (true quando un asse rotativo dic
 |---|---|
 | `fanuc.cps` | Con `machine.rtcp` true, attiva `G43.4 H<tool>` una volta per ogni utensile e scrive le parole degli assi rotativi in modo modale. Rifiuta (avviso conteggiato, post bloccato) un'inclinazione su una macchina senza assi rotativi inclinanti, una lettera per la quale la macchina non dichiara alcun asse rotativo, un'inclinazione all'interno di un gruppo di cicli fissi e un unico asse rotativo dichiarato lungo -X. |
 | `doosan-dnm.cps` | La stessa modalità di elaborazione `G43.4` quando `machine.rtcp` è true. Quando è false, una modalità di elaborazione senza TCP indicizza solo una tavola A: richiede codici di bloccaggio e sbloccaggio dell'asse rotativo dichiarati dalla macchina o dalle opzioni del post, e rifiuta le parole B o C. |
-| `tormach.cps` | Senza TCP. La tavola A attorno a X viene indicizzata tra le lavorazioni; un asse A che ruota all'interno di una lavorazione viene scritto in `G93` con i movimenti X Y Z calcolati dal post. Vedere [Lavorazione indicizzata](@/guide/multi-axis/indexed.md) e [4 assi continui](@/guide/multi-axis/continuous-4-axis.md). |
+| `tormach.cps` | Senza TCP. Una tavola che ruota attorno a X viene indicizzata tra le lavorazioni; un asse A che ruota all'interno di una lavorazione viene scritto in `G93` con i movimenti X Y Z calcolati dal post. Vedere [Lavorazione indicizzata](@/guide/multi-axis/indexed.md) e [4 assi continui](@/guide/multi-axis/continuous-4-axis.md). |
 | `haas.cps` | Senza TCP. Una tavola A attorno a X viene indicizzata tra le lavorazioni; un asse A che ruota all'interno di una lavorazione viene scritto in `G93` con i movimenti X Y Z calcolati dal post; qualsiasi altra inclinazione viene rifiutata. Vedere [Lavorazione indicizzata](@/guide/multi-axis/indexed.md) e [4 assi continui](@/guide/multi-axis/continuous-4-axis.md). |
 | `mach4.cps` | Senza TCP. Indicizza una tavola basculante AC tavola-tavola con dati del centro di rotazione misurati. Rifiuta il movimento rotativo simultaneo. |
 | `heidenhain.cps`, `mazak.cps`, `sinumerik.cps` | Rifiutano ogni movimento inclinato: questi post non hanno output RTCP. |
 | `carvera.cps` | Rifiuta ogni movimento inclinato: il post è a 3 assi. |
-| `fanuc-lathe.cps`, `tormach-lathe.cps` | Post per tornio; `fanuc-lathe.cps` gestisce le sezioni con utensile motorizzato sull'asse C e rifiuta le parole A/B. |
+| `fanuc-lathe.cps`, `tormach-lathe.cps` | Post per tornio; `fanuc-lathe.cps` gestisce le sezioni con asse C e utensile motorizzato e rifiuta le parole A/B. |
 
 Un'inclinazione rifiutata è un avviso conteggiato che blocca il post, quindi non può finire in un file senza essere segnalata.
 

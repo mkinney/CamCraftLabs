@@ -73,7 +73,7 @@ La documentazione mancante (screenshot, `Process change:`, `Changelog:`) è il m
 - **Comandi lunghi.** Le compilazioni e i gate richiedono minuti. Eseguili in background (o in un subagente) invece di bloccare la sessione.
 - **Errori non causati da te.** Se un test pesante fallisce, controllalo prima su `main` senza modifiche: un errore che si verifica anche su `main` non blocca la tua PR.
 - **Windows.** Il repository impone le terminazioni di riga LF (`.gitattributes`). I test dell'interfaccia utente con GPU possono dare risultati instabili sui portatili con GPU ibrida (due schede grafiche).
-- **macOS.** Il volume APFS predefinito non distingue tra maiuscole e minuscole: i test che creano file i cui nomi differiscono solo per maiuscole e minuscole si comportano diversamente.
+- **macOS.** Il volume APFS predefinito non distingue tra maiuscole e minuscole: i test che creano file i cui nomi differiscono solo per maiuscole e minuscole lì si comportano diversamente.
 
 ## Più di un computer
 
@@ -158,7 +158,7 @@ Qui ognuno dona il proprio tempo, e ogni contributo aiuta: un commento, una prov
 
 **Il mio agente è andato nella direzione sbagliata.** Fermalo, guarda che cosa ha modificato (`git diff`), e poi riportalo sulla strada giusta oppure ricomincia su un nuovo branch. Mantieni piccole le issue: un bug, una PR.
 
-**Quanto costa, e quanto tempo richiede?** Una piccola correzione richiede di solito una sessione dell'agente e un'ora o due della tua attenzione distribuite nell'arco di una giornata (la revisione avviene mentre fai altro). All'inizio scegli issue `effort:low` o `effort:medium`; sono quelle che consumano meno del tuo piano IA.
+**Quanto costa, e quanto tempo richiede?** Una piccola correzione richiede di solito una sessione dell'agente e un'ora o due della tua attenzione distribuite nell'arco di una giornata (la revisione avviene mentre fai altro). All'inizio scegli issue `effort:low` o `effort:medium`; sono quelle che consumano la parte più piccola del tuo piano IA.
 
 **Il mio computer è piccolo o lento.** Lavora a una issue alla volta in un solo worktree, installa sccache e rimuovi i worktree dopo il merge delle relative PR. Provare e segnalare aiuta tanto quanto scrivere codice.
 

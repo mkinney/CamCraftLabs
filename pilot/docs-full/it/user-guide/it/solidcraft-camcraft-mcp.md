@@ -46,11 +46,11 @@ Usare l'elenco degli strumenti del client per confermare entrambe le connessioni
 
 Senza `--connect`, CamCraft crea un documento headless separato. La sua finestra non mostrerà quelle modifiche. Il suo server headless registra i collegamenti ai modelli, ma non esegue il monitoraggio dei file proprio della finestra.
 
-## Esempio: una lamiera grossa con un foro passante
+## Esempio: una piastra con un foro passante
 
 Usare documenti di esempio vuoti, non un lavoro esistente. Prima di iniziare, salvare l'eventuale lavoro esistente. Dire all'agente:
 
-> Usa SolidCraft per creare una lamiera grossa in millimetri, 40 per 30 per 10, con un foro passante da 6 mm in X20 Y15. Salvala in locale. Importala in CamCraft e prepara una lavorazione con punta da trapano su un pezzo grezzo già dimensionato. Genera e verifica, ma non eseguire il post. Chiedi prima di modificare la macchina o il post. Fermati a ogni errore o quota inattesa. Non inviare schermate o dati CAD a un fornitore cloud senza il mio consenso esplicito.
+> Usa SolidCraft per creare una piastra in millimetri, 40 per 30 per 10, con un foro passante da 6 mm in X20 Y15. Salvala in locale. Importala in CamCraft e prepara una lavorazione Drill su un pezzo grezzo già dimensionato. Genera e verifica, ma non eseguire il post. Chiedi prima di modificare la macchina o il post. Fermati a ogni errore o quota inattesa. Non inviare schermate o dati CAD a un fornitore cloud senza il mio consenso esplicito.
 
 ### 1. Creare e salvare il pezzo in SolidCraft
 
@@ -92,9 +92,9 @@ L'importazione da un file collega già il modello. In `get_job`, ispezionare `mo
 
 Per collegare esplicitamente un modello esistente, usare in **CamCraft** `set_model_link` con `{"model":"Plate","path":"/home/USER/cad-cam-demo/plate.sc"}`. In questo modo viene registrato il digest attuale del file; il file **non** viene importato. Per sincronizzare una geometria diversa prima di impostare un collegamento, usare `import_model`. Per interrompere il monitoraggio, usare `{"model":"Plate","path":null}` con lo stesso strumento. `set_model_link` si trova nel registro assemblato da `tools.rs::all()`. `LinkWatch` è un servizio interno della finestra, non uno strumento MCP da chiamare.
 
-### 3. Creare la lavorazione con punta da trapano in CamCraft
+### 3. Creare la lavorazione Drill in CamCraft
 
-Questo esempio parte da un pezzo grezzo già dimensionato secondo il parallelepipedo esterno della lamiera grossa. Non esegue la fresatura a spianare del grezzo e non ne fresa l'esterno. Ispezionare e approvare prima manualmente la selezione della macchina di esempio. È un modello software, non una definizione confermata della macchina fisica.
+Questo esempio parte da un pezzo grezzo già dimensionato secondo il parallelepipedo esterno della piastra. Non esegue la fresatura a spianare del grezzo e non ne fresa l'esterno. Ispezionare e approvare prima manualmente la selezione della macchina di esempio. È un modello software, non una definizione confermata della macchina fisica.
 
 | Strumento | Argomenti |
 |---|---|
@@ -109,9 +109,9 @@ Questo esempio parte da un pezzo grezzo già dimensionato secondo il parallelepi
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Confermare che `DR-0600` sia una punta da trapano da 6 mm nel catalogo installato. Prima della generazione, controllare la sua lunghezza utile, il portautensile, gli avanzamenti, il numero di giri del mandrino, le coordinate dei fori, le profondità, lo sfondamento, il grezzo e il sistema di coordinate pezzo. Qui il sistema di coordinate pezzo è nell'angolo superiore della lamiera grossa. `detect_holes` compila una lavorazione Drill, Bore o Thread esistente; il suo argomento è il `name` della lavorazione, non il modello. Controllare che abbia trovato esattamente il foro previsto. Non continuare se l'elenco dei fori è vuoto o inatteso.
+Confermare che `DR-0600` sia una punta da trapano da 6 mm nel catalogo installato. Prima della generazione, controllare la sua lunghezza utile, il portautensile, gli avanzamenti, il numero di giri del mandrino, le coordinate dei fori, le profondità, lo sfondamento, il grezzo e il sistema di coordinate pezzo. Qui il sistema di coordinate pezzo è nell'angolo superiore della piastra. `detect_holes` compila una lavorazione Drill, Bore o Thread esistente; il suo argomento è il `name` della lavorazione, non il modello. Controllare che abbia trovato esattamente il foro previsto. Non continuare se l'elenco dei fori è vuoto o inatteso.
 
-Per un pezzo con tasche, invece, in **CamCraft** `detect_pockets` con `{"model":"Plate"}` elenca le tasche e le scanalature riconosciute senza creare una lavorazione. Dopo l'ispezione, chiamarlo passando l'`index` della feature restituito come `create`, un `tool` compatibile del documento e un `name` per la lavorazione. Per esempio, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` è valido solo dopo che quell'utensile è stato aggiunto e la feature 0 è stata confermata. La lamiera grossa con foro passante non richiede una lavorazione di tasca. Il riconoscimento usa la geometria; non garantisce che ogni feature CAD corrisponda a una lavorazione CAM.
+Per un pezzo con tasche, invece, in **CamCraft** `detect_pockets` con `{"model":"Plate"}` elenca le tasche e le scanalature riconosciute senza creare una lavorazione. Dopo l'ispezione, chiamarlo passando l'`index` della feature restituito come `create`, un `tool` compatibile del documento e un `name` per la lavorazione. Per esempio, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` è valido solo dopo che quell'utensile è stato aggiunto e la feature 0 è stata confermata. La piastra con foro passante non richiede una lavorazione di tasca. Il riconoscimento usa la geometria; non garantisce che ogni feature CAD corrisponda a una lavorazione CAM.
 
 ### 4. Generare, verificare e salvare in CamCraft
 
@@ -145,14 +145,14 @@ Una lavorazione con una selezione che ha seguito la faccia riceve una riga di re
 - **I file sono separati:** l'annullamento di un'importazione non annulla un salvataggio di SolidCraft. Dopo un annullamento, il monitoraggio della finestra non riapplica subito lo stesso digest del file; un'altra modifica del file può avviare un'altra importazione. Salvare esplicitamente la geometria CAD ripristinata, se questo è lo stato condiviso desiderato.
 - **Conferma manuale:** mantenere attivi i meccanismi di approvazione del client esterno. Richiedere una conferma esplicita per `post`, `load_machine` e `edit_machine`, con gli argomenti esatti visibili. Il filtro di approvazione della finestra aperta di CamCraft non approva mai automaticamente queste chiamate. Anche le modifiche ai file e ai limiti possono richiedere conferma. Quando una chiamata soggetta ad approvazione viene eseguita sulla finestra aperta, CamCraft apre una finestra di dialogo `"Approve <tool>?"` nella finestra di CamCraft e rifiuta la chiamata finché non la si approva lì; dopodiché il client deve inviare di nuovo la stessa chiamata con gli stessi argomenti (se è aperta un'altra finestra di dialogo di CamCraft, chiuderla prima e riprovare). Un server headless non fornisce questa interfaccia di approvazione a finestra; non presumere che la fornisca. Questa procedura guidata non effettua alcuna chiamata `post`. Prima di qualsiasi post successivo, una persona deve confermare la macchina, il controllo numerico, il post, il bloccaggio del pezzo, gli utensili, gli offset e il percorso di uscita. La verifica software non può certificare una macchina.
 - **Riservatezza nel cloud:** una connessione MCP locale non rende locale l'agente esterno. Gli argomenti e le risposte degli strumenti possono inviare parametri CAD, nomi, quote, percorsi dei file e schermate al fornitore del suo modello. Ottenere un'autorizzazione esplicita per questi dati prima di usare un modello cloud. In caso contrario, usare un agente e un modello realmente locali/offline. Controllare le impostazioni di rete, di registrazione dei log e di conservazione dei dati di quel client. Tenere i file di scambio CAD sul disco locale; non incollarne i byte grezzi nella conversazione.
-- **Nessun filtro di riservatezza ereditato:** l'impostazione `ai_offline_only` interna di CamCraft, gli interruttori per selezione/schermate e i limiti sulle risposte del fornitore non controllano un client esterno. Non presumere che il client rimuova i blocchi immagine o che applichi una politica cloud proposta per ogni singolo server. Disattivare nel client esterno gli strumenti che restituiscono immagini, a meno che non siano approvati. Esaminare anche le chiamate in sola lettura: la lettura di un progetto può divulgarlo anche quando nessun file viene modificato.
+- **Nessun filtro di riservatezza ereditato:** l'impostazione `ai_offline_only` interna di CamCraft, gli interruttori per selezione/schermate e i limiti sulle risposte del fornitore non controllano un client esterno. Non presumere che i blocchi immagine vengano rimossi o che venga applicata una politica cloud proposta per ogni singolo server. Disattivare nel client esterno gli strumenti che restituiscono immagini, a meno che non siano approvati. Esaminare anche le chiamate in sola lettura: la lettura di un progetto può divulgarlo anche quando nessun file viene modificato.
 
 ## Fonti e approfondimenti
 
 Contratti di CamCraft verificati al commit `034e91b8b78fa64989d18e1d5d17344531c4762c`:
 
 - [Registro e schemi degli strumenti](../../crates/app/src/mcp/tools.rs), il relativo [strumento di collegamento al modello](../../crates/app/src/mcp/model_link_tools.rs) e il [riferimento generato degli strumenti](../agents/mcp-tools.md).
-- [Bridge CLI](../../crates/app/src/mcp/bridge.rs), [opzioni di avvio](start-options.md) e [filtro di approvazione in tempo reale](../../crates/app/src/mcp/live.rs).
+- [Bridge CLI](../../crates/app/src/mcp/bridge.rs), [opzioni di avvio](start-options.md) e [filtro di approvazione della finestra aperta](../../crates/app/src/mcp/live.rs).
 - [Lettore nativo SolidCraft](../../crates/kernel/src/solidcraft/mod.rs), [restrizioni della cache](../../crates/kernel/src/solidcraft/cache.rs) e [monitoraggio dei collegamenti della finestra](../../crates/ui/src/model_link_watch.rs).
 
 La documentazione MCP pubblica e il riferimento di modellazione di SolidCraft sono collegati più sopra al commit `69ac4646de58dc64befd804157e95120a1622803`. Leggerli per conoscere le modifiche della versione installata. Si tratta di riferimenti sulle interfacce, non di una prova che questa procedura guidata sia stata eseguita su entrambe le applicazioni.

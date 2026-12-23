@@ -57,7 +57,7 @@ La `definition` di un utensile contiene questi campi. Ogni campo è obbligatorio
 | `corner_r` | Raggio di arrotondamento sugli spigoli, mm. `0` per una fresa a candela piana; al massimo metà del diametro. |
 | `tip_angle` | Angolo di punta incluso in gradi, letto dalle punte da trapano (per esempio `118`). Facoltativo, il valore predefinito è `0`. |
 | `pitch` | Passo della filettatura in mm per giro, letto dai maschi per filettare. Facoltativo, il valore predefinito è `0`. |
-| `flute_len` | Lunghezza delle scanalature taglienti, mm. |
+| `flute_len` | Lunghezza dei taglienti, mm. |
 | `shank_d`, `shank_len` | Diametro e lunghezza del gambo, mm. |
 | `holder_d`, `holder_len` | Diametro e lunghezza del cilindro del portautensile, mm: il corpo semplificato del portautensile usato dai controlli di collisione. |
 | `material_group` | Etichetta di testo del materiale a cui si riferiscono le velocità suggerite. |

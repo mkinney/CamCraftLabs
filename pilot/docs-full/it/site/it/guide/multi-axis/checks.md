@@ -12,9 +12,9 @@ weight = 5
 
 Tutto ciò che un controllo segnala come non sicuro blocca il post. I controlli seguenti vengono eseguiti per le lavorazioni a più assi. Ognuno dice che cosa copre e che cosa no.
 
-## Controllo macchina: raggiungibilità e corsa per ciascun asse
+## Verifica della macchina: raggiungibilità e corsa per ciascun asse
 
-Prima che il post generi un programma, il controllo macchina valuta i movimenti in cache di ogni lavorazione rispetto al file della macchina montata, con una frase per ogni problema. Per i movimenti inclinati e rotativi dice:
+Prima che il post generi un programma, la verifica della macchina valuta i movimenti in cache di ogni lavorazione rispetto al file della macchina montata, con una frase per ogni problema. Per i movimenti inclinati e rotativi dice:
 
 - il movimento inclina l'utensile, ma la macchina non dichiara alcun rotativo di inclinazione;
 - il movimento comanda una lettera di rotativo per la quale la macchina non dichiara alcun asse;
@@ -65,12 +65,12 @@ La verifica controlla anche il volume spazzato dal pezzo in lavorazione rispetto
 
 | Condizione | Risultato |
 |---|---|
-| Inclinazione su una macchina senza rotativo di inclinazione | Rifiutato dal controllo macchina e dal post |
+| Inclinazione su una macchina senza rotativo di inclinazione | Rifiutato dalla verifica della macchina e dal post |
 | Angolo del rotativo fuori dalla corsa della macchina | Rifiutato |
 | Inclinazione al di fuori delle modalità indicizzate o simultanee supportate dal post selezionato | Rifiutato dal post; un avviso conteggiato blocca il post |
 | Distanza di sicurezza insufficiente per la rotazione in indicizzazione, o `nose_to_axis` non dichiarato | Rifiutato, con indicazione del nome |
 | Gambo o portautensile dentro il pezzo o il grezzo | Avviso che blocca il post |
-| Simulazione del grezzo di un programma con pose | "Not judged" (non valutato), indicato con questo nome: il motore a colonne non può valutare un utensile inclinato, quindi non si dichiara alcun esito positivo |
+| Simulazione del grezzo di un programma con pose | "Not judged" (non valutato), con indicazione del nome: il motore a colonne non può valutare un utensile inclinato, quindi non si dichiara alcun esito positivo |
 | Volume spazzato dal pezzo in lavorazione rispetto a una superficie di montaggio dichiarata o a un dispositivo portapezzo fisso che la verifica può valutare | Una collisione fa rifiutare il post; una geometria sconosciuta dà "not judged" (non valutato) |
 | Corpo del mandrino dichiarato rispetto alla geometria del dispositivo portapezzo | Una collisione rilevata blocca il post |
 | Mandrino o corpo completo della macchina rispetto al pezzo e al grezzo | Non verificato dal controllo tra mandrino e dispositivo portapezzo |

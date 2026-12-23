@@ -1,6 +1,6 @@
 +++
 title = "Bloccaggio del pezzo e dispositivi portapezzo"
-description = "Morse da macchina utensile, piastre, accessori, mandrini e dispositivi portapezzo importati, e come li trattano i controlli."
+description = "Morse da macchina utensile, piastre, accessori, mandrini autocentranti e dispositivi portapezzo importati, e come li trattano i controlli."
 weight = 2
 aliases = ["guide/workholding/"]
 +++
@@ -11,7 +11,7 @@ aliases = ["guide/workholding/"]
 
 > Questa pagina è una traduzione automatica. Nessun madrelingua l'ha ancora controllata. Se differisce dalla pagina inglese, è corretta la pagina inglese.
 
-Un dispositivo portapezzo è acciaio che la macchina non deve urtare. CamCraft lo include nei controlli di collisione: il controllo che precede il post legge in tempo reale i dispositivi portapezzo, quindi un utensile o un portautensile che urterebbe una ganascia della morsa da macchina utensile o una brida viene rifiutato, indicandone il nome, prima che venga emesso qualsiasi programma. Modellare il bloccaggio del pezzo è ciò che rende una verifica degna di fiducia. Un dispositivo portapezzo non viene mai lavorato; una lavorazione la cui origine è un dispositivo portapezzo viene rifiutata.
+Un dispositivo portapezzo è acciaio che la macchina non deve urtare. CamCraft lo include nei controlli di collisione: il controllo che precede il post legge in tempo reale i dispositivi portapezzo, quindi un utensile o un portautensile che urterebbe una ganascia della morsa da macchina utensile o una brida viene rifiutato, indicandone il nome, prima che venga emesso qualsiasi programma. Modellare il bloccaggio del pezzo è ciò che rende una verifica degna di fiducia. Un dispositivo portapezzo non viene mai lavorato; una lavorazione la cui sorgente è un dispositivo portapezzo viene rifiutata.
 
 Tutto ciò che segue si aggiunge nel nodo {{ <icon name="tree-fixture" /> }} **Fixtures** del piazzamento nel browser (ogni piazzamento contiene i propri) e ogni posizionamento o modifica è un unico passaggio di annullamento. Ogni azione ha anche uno strumento MCP, indicato sotto ciascun tipo.
 
@@ -23,7 +23,7 @@ Nella riga della morsa da macchina utensile, **Jaw opening** con **Set opening**
 
 ## Accessori
 
-**Add accessory…** aggiunge paralleli, un blocco 1-2-3, un blocco a gradini, una brida a staffa o una ganascia tenera, ciascuno generato da poche quote che si possono modificare in seguito. MCP: `add_accessory`, `set_accessory`.
+**Add accessory…** aggiunge parallele, un blocco 1-2-3, un blocco a gradini, una brida a staffa o una ganascia tenera, ciascuno generato da poche quote che si possono modificare in seguito. MCP: `add_accessory`, `set_accessory`.
 
 Una ganascia tenera può partire da una di nove preimpostazioni standard: ganasce da 4 in di 4 x 2 x 1 e 4 x 1.5 x 1, una ganascia da 5 in di 5.2 x 2 x 1, ganasce da 6 in di 6 x 2 x 0.75, 6 x 2 x 1, 6 x 2 x 1.5 e 6 x 2.5 x 1, e ganasce da 8 in di 8 x 3 x 1 e 8 x 3 x 1.5 (lunghezza x altezza x spessore, in pollici). L'elenco è una comodità, non un catalogo di un fornitore. Una ganascia registra anche gli interassi dei suoi bulloni, la sua vite (testo semplice di non più di 40 caratteri) e il suo materiale, `aluminum` o `steel`. Gli interassi dei bulloni devono essere positivi e minori della larghezza della ganascia. Nulla legge ancora il materiale. Lo strumento MCP `add_accessory` accetta `preset`; `add_accessory` e `set_accessory` accettano `bolt_centres`, `screw` e `material`. I progetti meno recenti si caricano senza modifiche.
 
@@ -32,7 +32,7 @@ Una ganascia tenera può partire da una di nove preimpostazioni standard: ganasc
 La stessa finestra di dialogo aggiunge un mandrino da tornio: un mandrino a 3 ganasce, un mandrino a 4 ganasce o un mandrino a pinza. Con **Fit to the stock** selezionata, il mandrino si chiude sul grezzo tondo del piazzamento, con la sua faccia sul lato inferiore del grezzo; la casella risulta già selezionata all'apertura quando il grezzo è tondo. Un mandrino a ganasce ha due scelte in più:
 
 - **Grip**: **Outside** (le ganasce si chiudono sul pezzo) o **Inside (in a bore)** (le ganasce si aprono nell'alesaggio del pezzo; il diametro di presa è quello dell'alesaggio e le ganasce si estendono verso l'interno a partire da esso). Una presa interna viene collocata indicando la posizione, perché il grezzo non dichiara il proprio alesaggio.
-- **Step height** e **Step depth**: ganasce a gradino. Il pezzo poggia sul gradino, quindi la faccia di un mandrino adattato si trova sotto il grezzo di una distanza pari all'altezza del gradino. Lasciare entrambi a 0 per ganasce lisce.
+- **Step height** e **Step depth**: ganasce a gradino. Il pezzo poggia sul gradino, quindi la faccia di un mandrino autocentrante adattato si trova sotto il grezzo di una distanza pari all'altezza del gradino. Lasciare entrambi a 0 per ganasce senza gradino.
 
 ## Piastre di fissaggio e morse da macchina utensile modulari
 
@@ -48,9 +48,9 @@ Collocare un dispositivo portapezzo dalla sua riga con **Place…** (X, Y, Z e i
 
 ## Bloccaggio del pezzo in tornitura
 
-Un mandrino è un accessorio integrato (vedere sopra) oppure un dispositivo portapezzo importato o della libreria. Per un mandrino, che ruota con il pezzo, lasciare deselezionata **Fixed (does not turn with the part)**. Selezionarla per una contropunta o una tavola, che resta ferma mentre un asse rotativo ruota il pezzo e viene controllata nel sistema di riferimento della macchina.
+Un mandrino autocentrante è un accessorio integrato (vedere sopra) oppure un dispositivo portapezzo importato o della libreria. Per un mandrino autocentrante, che ruota con il pezzo, lasciare deselezionata **Fixed (does not turn with the part)**. Selezionarla per una contropunta o una tavola, che resta ferma mentre un asse rotativo ruota il pezzo e viene controllata nel sistema di riferimento della macchina.
 
-Un piazzamento per tornio o di fresatornitura (utensili motorizzati) ha anche **Workholding max rpm** nella pagina Setups (**Apply rpm** / **Clear rpm**), ossia il numero di giri massimo nominale del mandrino o della pinza. Viene fatto rispettare in questo modo:
+Un piazzamento per tornio o di fresatornitura (utensili motorizzati) ha anche **Workholding max rpm** nella pagina Setups (**Apply rpm** / **Clear rpm**), ossia il numero di giri massimo nominale del mandrino autocentrante o della pinza. Viene fatto rispettare in questo modo:
 
 - La velocità di taglio costante (G96) è limitata al più basso tra i massimi della macchina, dell'utensile e del bloccaggio del pezzo.
 - Una lavorazione a giri costanti (G97) che supera tale massimo viene rifiutata dal post, mai limitata senza avviso: il taglio è stato pianificato a quel numero di giri, quindi la correzione spetta all'utente.
@@ -58,7 +58,7 @@ Un piazzamento per tornio o di fresatornitura (utensili motorizzati) ha anche **
 
 MCP: `set_workholding_max_rpm`.
 
-Anche il corpo di un portautensile da tornio viene valutato rispetto al bloccaggio del pezzo del piazzamento: le ganasce del mandrino, che ruotano con il pezzo, e le parti in acciaio che restano ferme, come una contropunta o una lunetta fissa. Quando un asse 4 che ruota il pezzo attorno a X esegue un'indicizzazione, il post controlla che il pezzo in rotazione non urti la faccia a cui è imbullonato il rotativo né i dispositivi portapezzo fissi lungo di essa. In caso di urto il post viene rifiutato indicando per nome l'elemento urtato, e le parti in acciaio ferme che il controllo di rotazione non riesce a leggere vengono indicate per nome come non valutate.
+Anche il corpo di un portautensile da tornio viene valutato rispetto al bloccaggio del pezzo del piazzamento: le ganasce del mandrino autocentrante, che ruotano con il pezzo, e le parti in acciaio che restano ferme, come una contropunta o una lunetta fissa. Quando un asse 4 che ruota il pezzo attorno a X esegue un'indicizzazione, il post controlla che il pezzo in rotazione non urti la faccia a cui è imbullonato il rotativo né i dispositivi portapezzo fissi lungo di essa. In caso di urto il post viene rifiutato indicando per nome l'elemento urtato, e le parti in acciaio ferme che il controllo di rotazione non riesce a leggere vengono indicate per nome come non valutate.
 
 ## Router e plasma
 
@@ -66,24 +66,24 @@ CamCraft non ha un modello di tavola a vuoto o a doghe. Per una lastra piana su 
 
 ## Secondi piazzamenti
 
-**New setup** con **Carry stock and WCS over** selezionata copia il grezzo e l'origine pezzo; riposizionare la copia per descrivere il nuovo bloccaggio. Un piazzamento la cui origine del grezzo è ciò che ha lasciato il piazzamento precedente legge i propri dispositivi portapezzo rispetto a quel corpo riportato. Una ganascia della morsa da macchina utensile o una brida che si trova dentro il materiale lasciato in piedi dal piazzamento precedente viene rifiutata: il dispositivo portapezzo del piazzamento "stands inside the stock carried from" (si trova dentro il grezzo riportato dal) piazzamento precedente, quindi spostare il dispositivo portapezzo o ricontrollare la presa. Le ganasce tenere per op 2 sono un accessorio nel secondo piazzamento. Vedere [Setups](@/guide/set-up/setups.md).
+**New setup** con **Carry stock and WCS over** selezionata copia il grezzo e l'origine pezzo; riposizionare la copia per descrivere il nuovo bloccaggio. Un piazzamento la cui sorgente del grezzo è ciò che ha lasciato il piazzamento precedente legge i propri dispositivi portapezzo rispetto a quel corpo riportato. Una ganascia della morsa da macchina utensile o una brida che si trova dentro il materiale lasciato in piedi dal piazzamento precedente viene rifiutata: il dispositivo portapezzo del piazzamento "stands inside the stock carried from" (si trova dentro il grezzo riportato dal) piazzamento precedente, quindi spostare il dispositivo portapezzo o ricontrollare la presa. Le ganasce tenere per op 2 sono un accessorio nel secondo piazzamento. Vedere [Setups](@/guide/set-up/setups.md).
 
 ## Rifiuti comuni
 
 | Azione eseguita | Cosa compare | Rimedio |
 |---|---|---|
-| Un utensile o un portautensile raggiunge un dispositivo portapezzo | la riga di errore del controllo, `<operation>: <hit>`, che indica il movimento e la parte in acciaio urtata | spostare il dispositivo portapezzo, oppure cambiare il percorso dell'utensile o l'utensile |
+| Un utensile o un portautensile raggiunge un dispositivo portapezzo | la riga di errore della verifica, `<operation>: <hit>`, che indica il movimento e la parte in acciaio urtata | spostare il dispositivo portapezzo, oppure cambiare il percorso dell'utensile o l'utensile |
 | Un dispositivo portapezzo non può essere valutato (una mesh aperta) | il dispositivo portapezzo viene valutato in base al suo parallelepipedo di ingombro, che in caso di errore tende a segnalare un urto | riparare la mesh, oppure accettare il parallelepipedo di ingombro |
 | È stato collocato un dispositivo portapezzo all'interno del pezzo o del grezzo | avviso: il pezzo "would sit inside the fixture" (si troverebbe dentro il dispositivo portapezzo), oppure il grezzo "would sink into the fixture" (affonderebbe nel dispositivo portapezzo) | ricollocarlo o rifare l'accoppiamento |
-| Ganascia del mandrino dentro il grezzo di un piazzamento riportato | il dispositivo portapezzo "stands inside the stock carried from" (si trova dentro il grezzo riportato dal) piazzamento precedente | spostare il dispositivo portapezzo |
-| G97 oltre il valore nominale del mandrino | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm" (fa ruotare il pezzo a N giri, oltre il massimo di M del bloccaggio del pezzo del piazzamento 'NAME') | ridurre il numero di giri dell'utensile, oppure indicare il valore nominale reale del mandrino |
-| Rotazione sull'asse C oltre il valore nominale, o nessuna velocità C indicata | "turns the work on the C axis ... over setup 'NAME''s workholding maximum" (fa ruotare il pezzo sull'asse C oltre il massimo del bloccaggio del pezzo del piazzamento 'NAME'), oppure "the machine states no C rate" (la macchina non indica alcuna velocità C) | indicare il valore nominale reale del mandrino o la velocità C della macchina |
+| Ganascia del mandrino autocentrante dentro il grezzo di un piazzamento riportato | il dispositivo portapezzo "stands inside the stock carried from" (si trova dentro il grezzo riportato dal) piazzamento precedente | spostare il dispositivo portapezzo |
+| G97 oltre il valore nominale del mandrino autocentrante | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm" (fa ruotare il pezzo a N giri, oltre il massimo di M del bloccaggio del pezzo del piazzamento 'NAME') | ridurre il numero di giri dell'utensile, oppure indicare il valore nominale reale del mandrino autocentrante |
+| Rotazione sull'asse C oltre il valore nominale, o nessuna velocità C indicata | "turns the work on the C axis ... over setup 'NAME''s workholding maximum" (fa ruotare il pezzo sull'asse C oltre il massimo del bloccaggio del pezzo del piazzamento 'NAME'), oppure "the machine states no C rate" (la macchina non indica alcuna velocità C) | indicare il valore nominale reale del mandrino autocentrante o la velocità C della macchina |
 | È stata modificata l'apertura di un dispositivo portapezzo importato | "is not a built-in vise (an imported fixture has a fixed shape)" (non è una morsa da macchina utensile integrata: un dispositivo portapezzo importato ha una forma fissa) | modellare l'apertura che si userà, oppure usare una morsa da macchina utensile integrata |
 | Un limite inferiore a 1 rpm o superiore al tetto massimo | "a workholding maximum must be at least 1 rpm" (il massimo del bloccaggio del pezzo deve essere di almeno un giro al minuto) | digitare un valore nominale reale |
 
 ## Omesso
 
-La fresatura delle ganasce tenere e le punte della contropunta non hanno un proprio modello in CamCraft. Una sporgenza inferiore alla profondità di una morsa da macchina utensile si manifesta solo come urto del portautensile o dell'utensile contro la ganascia, non con un messaggio specifico.
+La lavorazione delle ganasce tenere e le punte della contropunta non hanno un proprio modello in CamCraft. Una sporgenza inferiore alla profondità di una morsa da macchina utensile si manifesta solo come urto del portautensile o dell'utensile contro la ganascia, non con un messaggio specifico.
 
 ---
 

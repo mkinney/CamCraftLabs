@@ -12,9 +12,9 @@ weight = 7
 
 Questa guida segue un piccolo lavoro dall'inizio alla fine su una **Tormach 770MX** con una tavola rotativa **microARC 4**: una passata Rotary Parallel lungo una barra tonda. Il lavoro è a 4 assi *continui*: l'asse A ruota durante la lavorazione, e in alcuni movimenti in avanzamento ruota insieme a X, Y e Z. Per il lavoro *indicizzato*, in cui A si ferma prima di ogni taglio, vedere [Il primo pezzo a 4 assi](@/guide/getting-started/first-4axis-part.md).
 
-**Eseguire un taglio a vuoto di questo programma prima di usarlo per il taglio di una barra.** La guida prevede una prova nel simulatore PathPilot e un taglio a vuoto senza barra nel mandrino, e solo dopo un taglio. Queste due prove dimostrano ciò che un programma continuo deve dimostrare per primo: che il controllo numerico legge le parole A, gli avanzamenti `G93` e il ritorno a `G94` così come li ha scritti il postprocessore.
+**Eseguire un taglio a vuoto di questo programma prima di usarlo per il taglio di una barra.** La guida prevede una prova nel simulatore PathPilot e un taglio a vuoto senza barra nel mandrino autocentrante, e solo dopo un taglio. Queste due prove dimostrano ciò che un programma continuo deve dimostrare per prima cosa: che il controllo numerico legge le parole A, gli avanzamenti `G93` e il ritorno a `G94` così come li ha scritti il postprocessore.
 
-La barra prosegue oltre il modello fin dentro le ganasce del mandrino. Rotary Parallel lascia quindi non lavorata la faccia di estremità del modello sul lato mandrino: una passata che scende lungo quella faccia sarebbe un taglio che attraversa la barra. Vedere [La faccia di estremità sul lato mandrino](#the-chuck-side-end-face).
+La barra prosegue oltre il modello fin dentro le ganasce del mandrino autocentrante. Rotary Parallel lascia quindi non lavorata la faccia di estremità del modello sul lato mandrino autocentrante: una passata che scende lungo quella faccia sarebbe un taglio che attraversa la barra. Vedere [La faccia di estremità sul lato mandrino autocentrante](#the-chuck-side-end-face).
 
 L'uscita continua di `tormach.cps` è stata scritta a partire da quattro movimenti di prova nel simulatore PathPilot. Nessun programma completo è stato ancora eseguito nel simulatore o su una macchina.
 
@@ -36,9 +36,9 @@ La procedura guidata colloca il mandrino autocentrante (a ganasce) sul lato sini
 
 ## Il lavoro e il bloccaggio della barra
 
-Il grezzo è una barra tonda da 3/4 in serrata nel mandrino del microARC 4, con 2 in fuori dalle ganasce. Il modello è un semplice cilindro, di 0.680 in di diametro e 1.25 in di lunghezza, all'estremità libera della barra. Una sola lavorazione, una passata Rotary Parallel con una fresa a candela (fresa sferica) da 1/8 in, esegue la finitura del modello.
+Il grezzo è una barra tonda da 3/4 in serrata nel mandrino autocentrante del microARC 4, con 2 in fuori dalle ganasce. Il modello è un semplice cilindro, di 0.680 in di diametro e 1.25 in di lunghezza, all'estremità libera della barra. Una sola lavorazione, una passata Rotary Parallel con una fresa a candela (fresa sferica) da 1/8 in, esegue la finitura del modello.
 
-![Viste laterale e di estremità della barra nel mandrino: G54 X0 sulla faccia di estremità libera, Y0 e Z0 sulla linea di mezzeria di A, e il modello come contorno tratteggiato.](../../../guide-pictures/first-continuous-4axis-setup.svg)
+![Viste laterale e di estremità della barra nel mandrino autocentrante: G54 X0 sulla faccia di estremità libera, Y0 e Z0 sulla linea di mezzeria di A, e il modello come contorno tratteggiato.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
 L'asse della barra è l'asse X, perché il microARC 4 ruota attorno a X. L'origine pezzo G54 si trova all'estremità libera della barra, sulla linea di mezzeria di A.
 
@@ -68,9 +68,9 @@ La velocità di A di 360 gradi al minuto è quella che il simulatore PathPilot h
 Non si indica a CamCraft dove si trova il dispositivo rotativo. Una lavorazione rotativa ricava dal modello l'asse di rivoluzione, e quell'asse deve trovarsi sulla linea dell'asse A della macchina. Il postprocessore ruota poi ogni punto attorno all'origine pezzo. Quindi G54 Y0 e Z0 devono trovarsi sulla linea attorno a cui ruota la tavola. Sulla macchina:
 
 - Impostare G54 X0 sulla faccia dell'estremità libera della barra.
-- Trovare la linea di mezzeria di A in Y: tastare con il comparatore i due lati di una barra tonda nel mandrino e prendere il punto medio. Impostare lì G54 Y0.
+- Trovare la linea di mezzeria di A in Y: tastare con il comparatore i due lati di una barra tonda nel mandrino autocentrante e prendere il punto medio. Impostare lì G54 Y0.
 - Trovare la linea di mezzeria di A in Z: toccare la sommità della barra e sottrarre il suo raggio, 0.375 in. Impostare lì G54 Z0. Z0 è il centro della barra, non la sua sommità.
-- Verificare: ruotare A di 180 gradi e misurare di nuovo la barra con il comparatore. Se le due letture sono diverse, la barra non gira centrata nel mandrino, e metà della differenza è l'errore della linea di mezzeria.
+- Verificare: ruotare A di 180 gradi e misurare di nuovo la barra con il comparatore. Se le due letture sono diverse, la barra non gira centrata nel mandrino autocentrante, e metà della differenza è l'errore della linea di mezzeria.
 - Impostare A a 0 dove si desidera. Questo lavoro non ha alcun elemento che richieda un angolo preciso, ma il primo movimento di A del programma è assoluto.
 
 ## L'utensile
@@ -114,7 +114,7 @@ Fare clic su {{ <icon name="act-generate" /> }} **Generate**.
 
 I seguenti punti spiegano i numeri:
 
-- **La distanza di sicurezza è un raggio.** Rotary Parallel legge **Clearance Z** come una distanza dall'asse della barra. 0.875 in è 1/2 in all'esterno della superficie della barra. L'utensile esce fino a questo raggio prima che A ruoti tra due passate.
+- **L'altezza di sicurezza è un raggio.** Rotary Parallel legge **Clearance Z** come una distanza dall'asse della barra. 0.875 in è 1/2 in all'esterno della superficie della barra. L'utensile esce fino a questo raggio prima che A ruoti tra due passate.
 - **I limiti superiore e inferiore comprendono l'intera barra.** **Bottom Z** è il punto più basso in cui l'utensile tocca la barra così come è posizionata. A -0.375 le passate girano tutto attorno alla barra. Un valore di Bottom Z sopra l'asse limita il taglio all'arco superiore della barra.
 - **La tolleranza e il passo laterale sono grossolani.** Mantengono il programma corto (2871 righe) per una prima esecuzione. Non danno una buona superficie.
 
@@ -126,21 +126,21 @@ I punti seguenti distinguono le altre lavorazioni continue:
 
 <a id="check-it"></a>
 
-## Controllo
+## Controllare il lavoro
 
 Fare clic su {{ <icon name="act-show-paths" /> }} **Paths** e osservare il percorso dell'utensile. L'immagine seguente mostra ogni movimento del programma generato dal post processor, con X lungo la barra e l'angolo A verso l'alto della pagina.
 
-![Ogni movimento del programma, sviluppato in piano: passate in avanzamento che corrono lungo la barra a un angolo A, ruotano A attraverso la faccia dell'estremità libera e tornano indietro a un altro angolo, con movimenti in rapido all'estremità lato mandrino.](../../../guide-pictures/first-continuous-4axis-paths.svg)
+![Ogni movimento del programma, sviluppato in piano: passate in avanzamento che corrono lungo la barra a un angolo A, ruotano A attraverso la faccia dell'estremità libera e tornano indietro a un altro angolo, con movimenti in rapido all'estremità lato mandrino autocentrante.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-I movimenti in avanzamento eseguono passate lungo la barra. Una passata corre lungo la barra a un angolo A. All'estremità libera va oltre la fine del modello, ruota A attraverso la faccia di estremità e torna indietro a un altro angolo. All'estremità lato mandrino l'utensile si ferma a X-1.25, esce fino al raggio della distanza di sicurezza, lì ruota A con movimenti in rapido a piccoli passi e rientra.
+I movimenti in avanzamento eseguono passate lungo la barra. Una passata corre lungo la barra a un angolo A. All'estremità libera va oltre la fine del modello, ruota A attraverso la faccia di estremità e torna indietro a un altro angolo. All'estremità lato mandrino autocentrante l'utensile si ferma a X-1.25, esce fino al raggio di sicurezza, lì ruota A con movimenti in rapido a piccoli passi e rientra.
 
-**La faccia dell'estremità libera.** All'estremità libera le passate vanno 1/16 in (il raggio dell'utensile) oltre il modello, e lì l'utensile scende lungo la faccia di estremità fino alla linea d'asse di A: il programma ha movimenti in avanzamento a X0.0625 con Z sotto 0. Questo è un taglio a vuoto, perché il grezzo termina a X0.
+**La faccia dell'estremità libera.** All'estremità libera le passate vanno 1/16 in (il raggio dell'utensile) oltre il modello, e lì l'utensile scende lungo la faccia di estremità fino alla linea d'asse di A: il programma ha movimenti in avanzamento a X0.0625 con Z sotto 0. Qui c'è solo aria, perché il grezzo termina a X0.
 
 <a id="the-chuck-side-end-face"></a>
 
-### La faccia di estremità lato mandrino
+### La faccia di estremità lato mandrino autocentrante
 
-All'estremità lato mandrino il grezzo prosegue per 3/4 in oltre il modello, dentro le ganasce. Una passata che scendesse lungo quella faccia di estremità produrrebbe una scanalatura larga 1/8 in dalla superficie esterna della barra fino al suo centro, e il pezzo si staccherebbe dalla barra. Rotary Parallel legge il grezzo e lascia quella faccia di estremità. Il programma non ha movimenti in avanzamento oltre X-1.25, e a X-1.25 l'utensile resta al raggio del modello. La lavorazione lo indica in una nota, in millimetri:
+All'estremità lato mandrino autocentrante il grezzo prosegue per 3/4 in oltre il modello, dentro le ganasce. Una passata che scendesse lungo quella faccia di estremità produrrebbe una scanalatura larga 1/8 in dalla superficie esterna della barra fino al suo centro, e il pezzo si staccherebbe dalla barra. Rotary Parallel legge il grezzo e lascia non lavorata quella faccia di estremità. Il programma non ha movimenti in avanzamento oltre X-1.25, e a X-1.25 l'utensile resta al raggio del modello. La lavorazione lo indica in una nota, in millimetri:
 
 ```text
 Rotary Parallel: the stock goes on 19.050 mm past the end of the model at (-31.750, 0.000, 0.000) - that end face is left, and the tool stops at its plane
@@ -158,10 +158,10 @@ CamCraft conosce solo il grezzo impostato. Fare il grezzo lungo quanto la parte 
 
 Quando si esegue il post, CamCraft effettua anche questi controlli:
 
-- **Il controllo macchina.** Se un file macchina indica la corsa di A, ogni angolo A deve rientrare in quella corsa. Il file fornito e questo esempio non indicano alcuna corsa di A, quindi questo controllo non fornisce alcun limite di posizione di A.
-- **Il controllo radiale.** La fresa viene controllata rispetto al modello per rilevare intaccature quando la lavorazione viene generata.
+- **La verifica della macchina.** Se un file macchina indica la corsa di A, ogni angolo A deve rientrare in quella corsa. Il file fornito e questo esempio non indicano alcuna corsa di A, quindi questo controllo non fornisce alcun limite di posizione di A.
+- **Il controllo radiale.** La fresa viene controllata rispetto al modello per rilevare sovratagli quando la lavorazione viene generata.
 
-La visualizzazione del grezzo può mostrare l'asportazione del materiale mentre il pezzo ruota. Il verdetto sul grezzo non valuta un programma rotativo. Un'immagine da {{ <icon name="act-simulate" /> }} **Simulate** non è un controllo delle intaccature. **Deviate** e il risultato del post riferiscono che il grezzo non è stato valutato. Il risultato del post inizia così:
+La visualizzazione del grezzo può mostrare l'asportazione del materiale mentre il pezzo ruota. Il verdetto sul grezzo non valuta un programma rotativo. Un'immagine da {{ <icon name="act-simulate" /> }} **Simulate** non è un controllo dei sovratagli. **Deviate** e il risultato del post riferiscono che il grezzo non è stato valutato. Il risultato del post inizia così:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool
@@ -216,7 +216,7 @@ Il post scrive `G93` sul primo movimento in avanzamento che ruota A insieme a X,
 - `F7.347` è 1/7.347 di minuto, circa 8.2 secondi, per un movimento di 1.089 in. È l'avanzamento di 8 in/min della lavorazione.
 - Un movimento breve ha una parola F grande. `F812.641` è un movimento di 0.07 secondi. Una parola F grande in `G93` non è una velocità elevata.
 
-Il post usa `G93` a causa di ciò che il simulatore PathPilot ha fatto con l'altro modo. In `G94`, `G1 X4 A180 F20` ha richiesto 12 secondi: il controllo numerico ha applicato F solo alla distanza X, Y, Z, e A si è mosso nello stesso tempo (lettura Hub 2). Un movimento con una piccola distanza X, Y, Z e una grande rotazione di A farebbe quindi ruotare A alla velocità consentita dalla breve distanza. Con `G93` il post indica il tempo di ogni movimento. Il simulatore ha accettato `G93` ed eseguito `G93 G1 X4 A180 F5` in 12 secondi, cioè 1/5 di minuto (lettura Hub 3).
+Il post usa `G93` a causa di ciò che il simulatore PathPilot ha fatto con l'altro modo. In `G94`, `G1 X4 A180 F20` ha richiesto 12 secondi: il controllo numerico ha applicato F solo alla distanza X, Y, Z, e A si è mosso nello stesso tempo (lettura Hub 2). Un movimento con una piccola distanza X, Y, Z e una grande rotazione di A farebbe quindi ruotare A tanto velocemente quanto la breve distanza consente. Con `G93` il post indica il tempo di ogni movimento. Il simulatore ha accettato `G93` ed eseguito `G93 G1 X4 A180 F5` in 12 secondi, cioè 1/5 di minuto (lettura Hub 3).
 
 ### Il limite di velocità di A e un movimento che ruota solo A
 

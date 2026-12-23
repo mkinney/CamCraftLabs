@@ -16,7 +16,7 @@ Nelle lavorazioni a 4 assi in continuo, il rotativo ruota mentre l'utensile eseg
 
 Nella scheda Passes, **Rotation axis** dichiara la direzione dell'asse della lavorazione. Senza un asse della lavorazione, CamCraft usa la linea del rotativo della macchina montata passante per l'origine pezzo. Se nessuno dei due è dichiarato, ricava l'asse adattandolo alla mesh. Il modello deve concordare con l'asse risultante. Una discordanza viene rifiutata, con un messaggio che la indica per nome.
 
-Posizionate l'origine pezzo sulla linea d'asse del rotativo. Su una tavola A attorno a X, l'asse corre lungo X. La lettera scritta dal post dipende dalla macchina montata: A sulla Doosan DNM, sul microARC 4 o sull'HRT210, e C su `millturn.mch`. Il controllo macchina al momento del post valuta comunque raggiungibilità e corsa.
+Posizionate l'origine pezzo sulla linea d'asse del rotativo. Su una tavola A attorno a X, l'asse corre lungo X. La lettera scritta dal post dipende dalla macchina montata: A sulla Doosan DNM, sul microARC 4 o sull'HRT210, e C su `millturn.mch`. La verifica della macchina al momento del post valuta comunque raggiungibilità e corsa.
 
 ## Avanzamento in un movimento rotativo
 
@@ -24,7 +24,7 @@ Posizionate l'origine pezzo sulla linea d'asse del rotativo. Su una tavola A att
 
 `haas.cps` usa la stessa legge dei tempi per un asse A attorno a X, con tre differenze che derivano dai manuali Haas. Anche un movimento che ruota soltanto A è un movimento `G93`: in `G94` il controllo numerico trasforma F in una velocità di A tramite Setting 34 (il diametro del pezzo), che il post processor non può conoscere. Un rapido che ruota A è un `G93 G1` al massimo avanzamento lineare dichiarato per la macchina, non un `G0`: in rapido, gli assi Haas arrivano in tempi diversi. La parola F è al massimo 45000, il più grande valore F in `G93` consentito dal manuale Haas NGC. Con l'opzione **Use rotary brake codes**, M11 precede il primo movimento `G93` e M10 segue `G94`.
 
-Gli altri post processor forniti scrivono una semplice parola F, senza conversione a tempo inverso o in gradi al minuto per un movimento di rotazione. Se il file macchina dichiara la velocità di un asse rotativo, il controllo macchina valuta il movimento rispetto a essa, e `fanuc-lathe.cps` rifiuta un rapido dell'asse C quando la macchina non dichiara la velocità di C. Per questi post processor, un controllo numerico che richiede l'avanzamento a tempo inverso per i movimenti simultanei non può usare il programma generato così com'è.
+Gli altri post processor forniti scrivono una semplice parola F, senza conversione a tempo inverso o in gradi al minuto per un movimento di rotazione. Se il file macchina dichiara la velocità di un asse rotativo, la verifica della macchina valuta il movimento rispetto a essa, e `fanuc-lathe.cps` rifiuta un rapido dell'asse C quando la macchina non dichiara la velocità di C. Per questi post processor, un controllo numerico che richiede l'avanzamento a tempo inverso per i movimenti simultanei non può usare il programma generato così com'è.
 
 ## Post processor per i movimenti rotativi continui
 
@@ -32,7 +32,7 @@ I post processor con uscita TCP scrivono un asse rotativo che cambia durante il 
 
 ## Checks
 
-Le lavorazioni rotative eseguono un controllo del campo radiale: la fascia della fresa rispetto alla superficie approssimata, al grezzo e al pezzo, per rilevare eventuali sovraincisioni. Se una mesh è importata più grossolana di quanto promesso, l'eccesso viene detratto dal margine ammesso dal controllo; oltre questo limite la lavorazione viene rifiutata. Il grezzo è il solido del grezzo del piazzamento.
+Le lavorazioni rotative eseguono un controllo del campo radiale: la fascia della fresa rispetto alla superficie approssimata, al grezzo e al pezzo, per rilevare eventuali sovratagli. Se una mesh è importata più grossolana di quanto promesso, l'eccesso viene detratto dal margine ammesso; oltre questo limite la lavorazione viene rifiutata. Il grezzo è il solido del grezzo del piazzamento.
 
 ## Facce di estremità e mandrino autocentrante
 

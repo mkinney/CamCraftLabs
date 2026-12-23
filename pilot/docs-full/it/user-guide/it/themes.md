@@ -84,7 +84,7 @@ Il caricatore rifiuta un file, indicandone il nome, quando un colore non è `#rr
 | `close_hover` | Riempimento al passaggio del mouse del pulsante di chiusura di una finestra mobile |
 | `close_ink` | La croce su un pulsante di chiusura quando il mouse vi passa sopra |
 
-Un tema non imposta i colori che hanno un significato: i colori dell'esito di una simulazione (pulito, materiale residuo, sovrataglio, non valutato), i tipi di movimento (avanzamento, rapido, penetrazione), la selezione, i ruoli delle limitazioni e il testo di avvisi, errori ed elementi mancanti delle pagine. Ogni modalità di visione dei colori (preferenze di vista) ha un proprio insieme fisso, e ogni insieme è verificato affinché questi colori restino distinguibili per quel tipo di visione. Un file di tema con una chiave di questo tipo viene rifiutato con "unknown token".
+Un tema non imposta i colori che hanno un significato: i colori dell'esito di una simulazione (pulito, materiale residuo, sovrataglio, non valutato), i tipi di movimento (avanzamento, rapido, penetrazione), la selezione, i ruoli dei contorni di limitazione e il testo di avvisi, errori ed elementi mancanti delle pagine. Ogni modalità di visione dei colori (preferenze di vista) ha un proprio insieme fisso, e ogni insieme è verificato affinché questi colori restino distinguibili per quel tipo di visione. Un file di tema con una chiave di questo tipo viene rifiutato con "unknown token".
 
 ## Geometria (`geometry`, in punti)
 

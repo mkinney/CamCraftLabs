@@ -32,7 +32,7 @@ La procedura guidata colloca il mandrino autocentrante (a ganasce) sul lato sini
 
 ## Il pezzo e come viene bloccato
 
-Il grezzo è una barra tonda da 3/4 in di alluminio 6061, lunga almeno 2.5 in. Bloccarla nel mandrino microARC 4 con 1.5 in che sporgono dalle ganasce. Ogni taglio è poco profondo, perciò una prima esecuzione comporta un rischio ridotto.
+Il grezzo è una barra tonda da 3/4 in di alluminio 6061, lunga almeno 2.5 in. Bloccarla nel mandrino autocentrante della microARC 4 con 1.5 in che sporgono dalle ganasce. Ogni taglio è poco profondo, perciò una prima esecuzione comporta un rischio ridotto.
 
 | Lavorazione | Indicizzazione | Strumento | Taglio |
 |---|---|---|---|
@@ -122,23 +122,23 @@ Tre fatti spiegano questi numeri:
 
 - **La sommità del grezzo è la stessa su ogni faccia.** Una lavorazione inclinata misura le proprie altezze lungo l'asse utensile a partire dall'origine del piano. L'origine del piano è sulla linea d'asse A e il parallelepipedo del grezzo è centrato su di essa, quindi la sommità del grezzo è a 0.375 in dalla linea d'asse su tutte e quattro le facce. Ogni spianatura usa un diverso offset di fondo.
 - **Le estremità della scanalatura si digitano nel piano inclinato.** Per A-90, A90 e A 0 B 180 la X del piano è la X della macchina, lungo la barra. Usare l'intervallo in X di quella faccia con Y impostata a zero a entrambe le estremità.
-- **La faccia opposta a quella superiore è A 0, B 180.** La pagina accetta **Tool axis A** solo da -90 a 90; un angolo fuori da `-90..90` viene rifiutato con un messaggio che lo nomina e rimanda ad A 0, B 180. Per quella faccia, digitare A 0 e B 180. Il controllo macchina e il postprocessore leggono questa posizione come A180.
+- **La faccia opposta a quella superiore è A 0, B 180.** La pagina accetta **Tool axis A** solo da -90 a 90; un angolo fuori da `-90..90` viene rifiutato con un messaggio che lo nomina e rimanda ad A 0, B 180. Per quella faccia, digitare A 0 e B 180. La verifica della macchina e il postprocessore leggono questa posizione come A180.
 
 Una lavorazione inclinata accetta una geometria digitata o un intero modello. Rifiuta una faccia o uno spigolo selezionati: "a tilted plane cannot yet index a picked selection - pick a whole model instead" (un piano inclinato non può ancora indicizzare una selezione: selezionare invece un intero modello). Per questo il pezzo usa scanalature digitate.
 
 <a id="check-it"></a>
 
-## Controllo
+## Controllare il lavoro
 
 Fare clic su {{ <icon name="act-show-paths" /> }} **Paths** e osservare ogni percorso dell'utensile: una passata lungo ciascuna delle quattro facce e una passata trasversale sulla sommità.
 
 Quando si esegue il postprocessore, CamCraft effettua questi controlli sul programma indicizzato:
 
-- **Il controllo macchina.** Ogni angolo A deve rientrare nella corsa dichiarata dal file macchina.
-- **L'ingombro in rotazione all'indicizzazione.** Prima di ogni indicizzazione il programma alza Z al limite superiore della corsa. Il controllo verifica che la punta dell'utensile resti fuori dal raggio spazzato dal grezzo e dal pezzo quando A ruota, con un margine di 5 mm. Usa il valore `nose_to_axis` del file macchina. Non conosce il mandrino autocentrante né le sue ganasce. Deve inoltre sapere dove si trova G54 rispetto alla linea d'asse A. Fare clic sulla riga **Machine** del piazzamento e spuntare **This setup states its WCS origin from the rotary pivot**. X, Y e Z partono da 0: in questo lavoro G54 Y0 Z0 è sulla linea d'asse A, quindi mantenerli. Senza questa opzione il postprocessore rifiuta il programma (`rotary pivot not stated`).
+- **La verifica della macchina.** Ogni angolo A deve rientrare nella corsa dichiarata dal file macchina.
+- **L'ingombro in rotazione all'indicizzazione.** Prima di ogni indicizzazione il programma alza Z al limite superiore della corsa. Il controllo verifica che la punta dell'utensile resti fuori dal raggio spazzato dal grezzo e dal pezzo quando A ruota, con un margine di 5 mm. Usa il valore `nose_to_axis` del file macchina. Non conosce il mandrino autocentrante né le sue ganasce. Deve inoltre sapere dove si trova G54 rispetto alla linea d'asse A. Fare clic sulla riga **Machine** del piazzamento e spuntare **This setup states its WCS origin from the rotary pivot**. X, Y e Z partono da 0: in questo lavoro G54 Y0 Z0 è sulla linea d'asse A, quindi mantenerli. Senza questa opzione il post viene rifiutato (`rotary pivot not stated`).
 - **Gambo e portautensile.** Il gambo e il portautensile dell'utensile vengono controllati rispetto al grezzo e al pezzo lungo i movimenti inclinati.
 
-La visualizzazione del grezzo può mostrare l'asportazione di materiale da parte dell'utensile inclinato. L'esito sul grezzo non giudica un programma inclinato. Un'immagine ottenuta con {{ <icon name="act-simulate" /> }} **Simulate** non è un controllo delle incisioni indesiderate nel pezzo. **Deviate** e il risultato del postprocessore segnalano che il grezzo non è stato giudicato. Il risultato del postprocessore dice:
+La visualizzazione del grezzo può mostrare l'asportazione di materiale da parte dell'utensile inclinato. L'esito sul grezzo non giudica un programma inclinato. Un'immagine ottenuta con {{ <icon name="act-simulate" /> }} **Simulate** non è un controllo dei sovratagli. **Deviate** e il risultato del postprocessore segnalano che il grezzo non è stato giudicato. Il risultato del postprocessore dice:
 
 ```text
 stock sim did not judge this program: Flat A-90: move 2: posed moves are not modelled by the column engine (its atoms stand upright on +Z; a tilted tool cut upright is a wrong verdict)
@@ -275,7 +275,7 @@ Il simulatore non mostra il mandrino autocentrante, le lunghezze utensile né il
 
 1. **Controllare il verso di A.** In MDI, con l'utensile ben lontano, eseguire `G0 A90` partendo da A0. Il lato della barra che era rivolto verso l'operatore (il davanti) deve portarsi in alto. Se sale il lato posteriore, fermarsi: il verso è invertito per questo postprocessore. Non eseguire il programma.
 2. **Controllare la ghiera della pinza rispetto al mandrino autocentrante.** La spianatura A90 è quella che arriva più vicino al mandrino autocentrante. Il centro del suo utensile raggiunge X-1 a Z0.357. Controllare la distanza di sicurezza della ghiera in quella posizione con la barra che sporge di 1.5 in dalle ganasce.
-3. **Controllare l'ingombro in rotazione con Z in alto.** Portare Z in jog fino in alto (`G53 G0 Z0`) e assicurarsi che la punta dell'utensile e la ghiera non tocchino la barra, il mandrino e le ganasce durante un giro completo di A. La verifica dell'ingombro in indicizzazione conosce solo il grezzo e il pezzo.
+3. **Controllare l'ingombro in rotazione con Z in alto.** Portare Z in jog fino in alto (`G53 G0 Z0`) e assicurarsi che la punta dell'utensile e la ghiera non tocchino la barra, il mandrino autocentrante e le ganasce durante un giro completo di A. La verifica dell'ingombro in indicizzazione conosce solo il grezzo e il pezzo.
 4. **Conoscere la propria posizione G30.** Ogni cambio utensile va alla posizione G30 memorizzata, e lì A può ruotare. Mantenere la Z G30 memorizzata al limite superiore della corsa e assicurarsi che l'utensile non tocchi il pezzo con l'asse A nella posizione memorizzata.
 5. **Prima il taglio a vuoto.** Spostare G54 Z in su di 1 in ed eseguire il programma con override bassi di avanzamento e rapido, in blocco singolo. Osservare ogni riga `G0 A`.
 6. **Taglio.** Poi riportare G54 Z al valore di prima ed eseguire il taglio del pezzo. Tenere una mano sull'arresto avanzamento (feed hold). A X-0.68 in, misurare 0.712 in tra le spianature A-90 e A90. A X-0.35 in, misurare 0.714 in tra le spianature A0 e A180.
@@ -298,14 +298,14 @@ L'uscita a 4 assi continui per il microARC 4 è supportata. Quattro prove di mov
 
 Altri limiti attuali della lavorazione indicizzata:
 
-- La lavorazione Drill, con punta da trapano, non accetta un'inclinazione, quindi un foro su una faccia laterale non è un ciclo di foratura. Vedere [Lavorazione indicizzata](@/guide/multi-axis/indexed.md).
+- La lavorazione Drill non accetta un'inclinazione, quindi un foro su una faccia laterale non è un ciclo di foratura. Vedere [Lavorazione indicizzata](@/guide/multi-axis/indexed.md).
 - La simulazione del grezzo non valuta un programma con inclinazione (vedere sopra).
 
 ## Immagini da aggiungere
 
 La cattura headless dell'interfaccia è disponibile. Le seguenti immagini della guida devono ancora essere catturate e controllate:
 
-- La barra, il riquadro del grezzo e l'origine pezzo sulla linea di mezzeria di A.
+- La barra, il parallelepipedo del grezzo e l'origine pezzo sulla linea di mezzeria di A.
 - La scheda Heights con **Tilted plane (3+2)** spuntato per Flat A90.
 - I cinque percorsi dell'utensile con **Paths** attivo.
 

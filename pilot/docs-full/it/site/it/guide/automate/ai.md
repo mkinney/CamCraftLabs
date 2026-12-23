@@ -144,7 +144,7 @@ camcraft-cli mcp
 
 Il server legge dallo standard input un messaggio JSON-RPC per riga. Scrive le risposte del protocollo sullo standard output. Uno script deve mantenere attivo il processo per tutto il job, inviare le richieste in ordine e controllare ogni risposta prima di inviare una richiesta che ne dipende.
 
-Inizializzare la sessione, inviare la notifica initialized, quindi richiedere lo schema in tempo reale:
+Inizializzare la sessione, inviare la notifica initialized, quindi richiedere lo schema attuale del server in esecuzione:
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"cam-job","version":"1"}}}
@@ -240,7 +240,7 @@ Copia **model** e **id** della faccia selezionata da **geometry_picks**. In alte
 {"jsonrpc":"2.0","id":28,"method":"tools/call","params":{"name":"verify","arguments":{"name":"Pocket floor"}}}
 ```
 
-Leggi ogni voce di **findings**: **op**, **move**, **kind**, **message** e **blocks_post**. Le segnalazioni a livello di programma possono non avere una lavorazione o un movimento. Una chiamata a uno strumento MCP completata con successo non dimostra che il programma sia sicuro. Risolvi le segnalazioni bloccanti ed esamina la traiettoria generata sopra il pezzo. Vedi [Leggere un rifiuto](@/guide/reference/refusals.md).
+Leggi ogni voce di **findings**: **op**, **move**, **kind**, **message** e **blocks_post**. Le segnalazioni a livello di programma possono non avere una lavorazione o un movimento. Una chiamata a uno strumento MCP completata con successo non dimostra che il programma sia sicuro. Risolvi le segnalazioni bloccanti ed esamina la traiettoria generata, visualizzata in sovrapposizione al pezzo. Vedi [Leggere un rifiuto](@/guide/reference/refusals.md).
 
 ## 3. Modificare un parametro e annullare il turno
 
@@ -284,7 +284,7 @@ Controlla il risultato **ok** dell'intero programma, i problemi di **gate** e **
 {"jsonrpc":"2.0","id":42,"method":"tools/call","params":{"name":"post","arguments":{"output":"/absolute/output/bracket.nc","post":"Fanuc"}}}
 ```
 
-Il pannello mostra **Confirmation required**, lo strumento MCP richiesto e i suoi argomenti. Esamina la destinazione e il post. **Allow** consente questa richiesta; **Deny** la rifiuta. L'esecuzione del post richiede sempre l'approvazione nell'app live. L'approvazione non aggira il filtro del post. Una lavorazione non aggiornata, un'incisione indesiderata nel pezzo, una collisione o il superamento di un limite della macchina fanno comunque rifiutare l'output.
+Il pannello mostra **Confirmation required**, lo strumento MCP richiesto e i suoi argomenti. Esamina la destinazione e il post. **Allow** consente questa richiesta; **Deny** la rifiuta. L'esecuzione del post richiede sempre l'approvazione nell'app live. L'approvazione non aggira il filtro del post. Una lavorazione non aggiornata, un sovrataglio, una collisione o il superamento di un limite della macchina fanno comunque rifiutare l'output.
 
 Controlla i percorsi dei file restituiti. Esamina il programma NC nel visualizzatore G-code e collaudalo sulla macchina con la normale procedura d'officina prima di tagliare. Vedi [Esecuzione del post](@/guide/check-and-post/posting.md).
 

@@ -21,7 +21,7 @@ Un pezzo passa attraverso cinque fasi. Ogni fase consegna una cosa alla successi
 | Fase | Che cosa fa | Esempi | Consegna |
 |---|---|---|---|
 | 1. **CAD** | Disegna la forma. Non sa nulla di utensili o macchine. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Definisce grezzo, bloccaggio del pezzo, utensili e lavorazioni. Genera il percorso dell'utensile, quindi vi cerca eventuali intaccature del pezzo e collisioni. | CamCraft | Dati CL (all'interno del progetto), salvati come `.cc` |
+| 2. **CAM** | Definisce grezzo, bloccaggio del pezzo, utensili e lavorazioni. Genera il percorso dell'utensile, quindi vi cerca eventuali sovratagli e collisioni. | CamCraft | Dati CL (all'interno del progetto), salvati come `.cc` |
 | 3. **Post** | Trasforma il percorso dell'utensile neutro nel dialetto G-code di un solo controllo numerico: parole, formato dei numeri, intestazione, cambio utensile, refrigerante. | I postprocessori `.cps` forniti con CamCraft | G-code (`.nc` e altre estensioni) |
 | 4. **Controllo numerico** | Legge il G-code riga per riga e comanda i motori. Ogni marca parla il proprio dialetto e rifiuta ciò che non conosce. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Il programma in esecuzione, con le origini pezzo e i correttori utensile impostati dall'operatore |
 | 5. **Machine** | Assi, mandrino o filo, cambio utensile, tavola rotativa. Le sue dimensioni e i suoi limiti determinano che cosa è possibile. | Tormach, Sienci AltMill, Haas | Trucioli (o scintille) |
@@ -35,7 +35,7 @@ Il postprocessore è un traduttore e nulla più. Se il percorso dell'utensile è
 **La programmazione conversazionale** salta le fasi da 1 a 3. Al controllo numerico l'operatore compila un modulo per un lavoro semplice (fresatura a spianare di un blocco, svuotamento di una tasca rettangolare, foratura di fori su una circonferenza, taglio di una filettatura) e il controllo numerico scrive da sé il G-code. Non ci sono modello CAD, CAM né postprocessore.
 
 - **Adatta per:** pezzi unici veloci e forme semplici. È rapida in macchina e non serve alcun computer.
-- **Usare invece CAD e CAM per:** forme 3D vere e proprie, molte lavorazioni, pezzi ripetitivi e tutto ciò che si vuole simulare e controllare per individuare intaccature del pezzo prima del taglio.
+- **Usare invece CAD e CAM per:** forme 3D vere e proprie, molte lavorazioni, pezzi ripetitivi e tutto ciò che si vuole simulare e controllare per individuare sovratagli prima del taglio.
 
 Esempi di controlli numerici conversazionali sono PathPilot conversazionale (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS e la parte conversazionale di un controllo numerico Sodick per EDM a filo. Molte officine usano entrambi i metodi: il conversazionale per i lavori veloci, il CAM per il resto. CamCraft non sostituisce un controllo numerico conversazionale.
 

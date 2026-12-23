@@ -24,7 +24,7 @@ CamCraft è un workspace Cargo. Ogni crate si occupa di un solo ambito.
 | `crates/kernel` | `camcraft-kernel` | L'interfaccia verso il kernel B-rep: un trait `Kernel` snello (primitive, operazioni booleane, offset, raccordi, misure) e il banco di prova che confronta i motori candidati |
 | `crates/gcode` | `camcraft-gcode` | Parser del G-code di fresatura a 3 assi (RS-274/NGC, ISO 6983) in percorsi dell'utensile CL |
 | `crates/nclint` | `camcraft-nclint` | Controlla il G-code generato dal post in base alle regole dei dialetti del controllo numerico (dati JSON che citano i manuali dei controlli numerici); comandi di lint tipizzati e il binario CLI `nclint` |
-| `crates/pathkernel` | `camcraft-pathkernel` | I tipi delle fasi di un pianificatore di traiettoria 2D (regione, curve guida, gestione del carico, ordine, collegamento, inserimento ed estrazione) e le loro leggi |
+| `crates/pathkernel` | `camcraft-pathkernel` | I tipi delle fasi di un pianificatore di traiettoria 2D (regione, curve guida, gestione del carico, ordine, collegamento, entrata e uscita) e le loro leggi |
 | `crates/gpu` | `camcraft-gpu` | L'interfaccia di calcolo GPU headless: criteri di scelta del dispositivo, rilevamento delle capacità, ripiego sulla CPU |
 | `crates/i18n` | `camcraft-i18n` | Lingue dell'interfaccia: il catalogo, il suo parser e il punto di accesso per la ricerca `tr!` |
 | `crates/ui-kit` | `camcraft-ui-kit` | Il sistema di design della shell: token e file dei temi, verifiche del contrasto, il binario `ui-kit-gallery` |

@@ -25,7 +25,7 @@ Per le procedure relative a compiti specifici (spianatura, squadratura in due pi
 
 [Usare l'IA con CamCraft](@/guide/automate/ai.md) spiega la configurazione del provider, gli agenti esterni, gli esempi svolti di attività CAM, l'annullamento di un turno di chat e la conferma della post-elaborazione.
 
-Il [glossario](@/guide/reference/glossary.md) definisce i termini usati da CamCraft, come piazzamento, spostamento origine, obsoleto, intaccatura del pezzo (gouge) e rifiuto, e collega ciascuno alla sua pagina.
+Il [glossario](@/guide/reference/glossary.md) definisce i termini usati da CamCraft, come piazzamento, spostamento origine, obsoleto, sovrataglio (gouge) e rifiuto, e collega ciascuno alla sua pagina.
 
 La sezione [Lavorazioni a più assi](@/guide/multi-axis/_index.md) tratta le lavorazioni indexate 3+1 e 3+2, la lavorazione continua a 4 assi, quella simultanea a 5 assi, il TCP e le relative verifiche.
 

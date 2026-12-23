@@ -53,7 +53,7 @@ Ogni voce spiega come CamCraft usa il termine e rimanda alla pagina della guida 
 
 **Post.** Un post-processore: uno script `.cps` che trasforma le lavorazioni nel programma NC di un determinato controllo numerico. Un piazzamento sceglie il proprio post nella pagina Post, oppure ne carica uno proprio con **Load post (.cps)**. Vedere [Post-elaborazione](@/guide/check-and-post/posting.md#post-processors).
 
-**Fedeltà ridotta.** Un modello STEP importato con una mesh più grossolana di quella che l'importatore promette. La pagina del modello lo segnala, e il filtro di controllo del programma rifiuta di eseguire il post sulla base di esiti che non può garantire, finché il modello non viene importato di nuovo con un budget di passi più alto. Vedere [Primo avvio](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Fedeltà ridotta.** Un modello STEP importato con una mesh più grossolana di quella che l'importatore promette. La pagina del modello lo segnala, e il filtro di controllo del programma rifiuta di eseguire il post sulla base di esiti che non può garantire, finché il modello non viene importato di nuovo con un budget STEP più alto. Vedere [Primo avvio](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Rifiuto.** CamCraft che non esegue un'azione che non può rendere sicura. Un post, una modifica o una generazione rifiutati non scrivono nulla e indicano il motivo; non si tratta di un crash. Vedere [Leggere un rifiuto](@/guide/reference/refusals.md).
 
@@ -85,7 +85,7 @@ Ogni voce spiega come CamCraft usa il termine e rimanda alla pagina della guida 
 
 **Percorso dell'utensile.** I movimenti della fresa che una lavorazione genera e conserva in cache nella lavorazione stessa. **Paths** mostra contemporaneamente tutti i percorsi dell'utensile in cache. Vedere [Lavorazioni](@/guide/operations/_index.md#generating).
 
-**Tornitura su fresatrice.** Una fresatrice usata come tornio: il pezzo ruota nel mandrino della fresatrice, gli utensili da tornio sono fissati sulla tavola e ogni utensile ha il proprio spostamento origine. Alcune officine chiamano anche questo "mill-turn", ma non è il tipo Mill-turn di CamCraft (utensili motorizzati su un tornio). Per questo CamCraft ha una modalità con il pezzo nel mandrino in un piazzamento di fresatura, impostabile solo tramite MCP. Il naso della pinza e gli utensili vicini sulla tavola non vengono ancora controllati per le collisioni: controllare di persona quelle distanze di sicurezza.
+**Tornitura su fresatrice.** Una fresatrice usata come tornio: il pezzo ruota nel mandrino della fresatrice, gli utensili da tornio sono fissati sulla tavola e ogni utensile ha il proprio spostamento origine. Alcune officine chiamano anche questo "mill-turn", ma non è il tipo Mill-turn di CamCraft (utensili motorizzati su un tornio). Per questo tipo di tornitura CamCraft ha una modalità con il pezzo nel mandrino in un piazzamento di fresatura, impostabile solo tramite MCP. Il naso della pinza e gli utensili vicini sulla tavola non vengono ancora controllati per le collisioni: controllare di persona quelle distanze di sicurezza.
 
 **Verify.** Il controllo dell'intero programma prima che venga scritto: il grezzo simulato non presenta sovratagli, nessun movimento urta un dispositivo portapezzo e nessun movimento supera un limite dichiarato dalla macchina montata. Vedere [Post-elaborazione](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 

@@ -1,6 +1,6 @@
 +++
 title = "Taglio a getto d'acqua"
-description = "La lavorazione Waterjet Profile: solco di taglio, direzione di taglio, passi di entrata e di uscita, ponticelli, la macchina waterjet e il post che richiede, e i rifiuti che è più probabile incontrare."
+description = "La lavorazione Waterjet Profile: solco di taglio, direzione di taglio, tratti di entrata e di uscita, ponticelli, la macchina waterjet e il post che richiede, e i rifiuti che è più probabile incontrare."
 weight = 7
 +++
 
@@ -26,9 +26,9 @@ Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvi
 
 ## Profilo a getto d'acqua
 
-{{ <icon name="op-waterjet-profile" /> }} ![Vista dall'alto della corsa del getto da un punto di sfondamento nello sfrido, lungo un passo di entrata ad arco e attorno al profilo esterno della lamiera.](../../../operation-paths.svg#WaterjetProfile)
+{{ <icon name="op-waterjet-profile" /> }} ![Vista dall'alto della corsa del getto da un punto di sfondamento nello sfrido, lungo un tratto di entrata ad arco e attorno al profilo esterno della lamiera.](../../../operation-paths.svg#WaterjetProfile)
 
-**Per:** ritagliare pezzi da lamiera piana: un taglio passante per ogni contorno, con il solco di taglio spostato verso il lato dello sfrido, passi di entrata che partono nello sfrido e fori tagliati prima del contorno esterno che libera il pezzo.
+**Per:** ritagliare pezzi da lamiera piana: un taglio passante per ogni contorno, con il solco di taglio spostato verso il lato dello sfrido, tratti di entrata che partono nello sfrido e fori tagliati prima del contorno esterno che libera il pezzo.
 
 **Selezioni:** i contorni chiusi e i tratti aperti da tagliare, nella scheda Geometry. Senza selezioni, esegue il taglio della silhouette passante del modello.
 
@@ -39,7 +39,7 @@ Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvi
 | Geometria | Direzione | Esterni CW, fori CCW; oppure Reversed: esterni CCW, fori CW |
 | Geometria | Lato dei tratti aperti | Sulla linea centrale |
 | Geometria | Invia gli archi come segmenti | disattivato (tolleranza dei segmenti 0.01 quando è attivato) |
-| Altezze | Distanza di sicurezza (getto spento) / Sommità della lamiera / Fondo della lamiera | dal piazzamento |
+| Altezze | Altezza di sicurezza (getto spento) / Sommità della lamiera / Fondo della lamiera | dal piazzamento |
 | Passate | Trattieni con ponticelli | disattivato |
 | Avvicinamento / Allontanamento | Forma di avvicinamento e allontanamento | Arco |
 | Avvicinamento / Allontanamento | Lunghezza di avvicinamento / Lunghezza di allontanamento | 3 / 2 |
@@ -52,7 +52,7 @@ Il blu mostra la corsa della lavorazione; l'arancione tratteggiato mostra l'avvi
 
 **Anelli agli spigoli e sovrataglio.** Come in [Plasma Profile](@/guide/operations/operations-plasma.md), uno spigolo esterno che devia il taglio di un angolo pari o superiore a quello indicato può ricevere nello sfrido un anello triangolare o ad arco, e il **sovrataglio** prolunga il taglio di ogni contorno chiuso oltre il suo punto iniziale. Si impostano tramite MCP (`corner_loops` e `overcut`), vengono rifiutati con la compensazione **In control** e sono verificati rispetto al pezzo e ai pezzi vicini tenendo conto del solco di taglio. Un anello per cui non c'è spazio viene accorciato, oppure rifiutato con un messaggio che lo nomina.
 
-**Passi di entrata e di uscita.** Lo sfondamento viene eseguito nello sfrido. Un passo di entrata o di uscita senza spazio accanto al pezzo viene accorciato, e un foro stretto viene sfondato al centro.
+**Tratti di entrata e di uscita.** Lo sfondamento viene eseguito nello sfrido. Un tratto di entrata o di uscita senza spazio accanto al pezzo viene accorciato, e un foro stretto viene sfondato al centro.
 
 **Avanzamenti.** Indicare i dati di taglio per il materiale e lo spessore della lamiera secondo la ricetta dell'ugello. L'avanzamento e il tempo di sfondamento predefiniti sono solo un punto di partenza sicuro.
 
