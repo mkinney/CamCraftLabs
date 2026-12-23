@@ -18,7 +18,7 @@ pub const ENTRIES: Entries = &[
     ("cli.air.closed.fill", "note: {volume} of the part is not joined to the mold's opening, so the filling cannot reach it"),
     ("cli.air.closed.silicone", "note: the part has {volume} of closed space inside that no silicone reaches"),
     ("cli.air.fill", "{file}: filling the mold, {up} up: {n} pocket(s), {volume} of trapped air"),
-    ("cli.air.limits", "The shape alone is checked, with the mold open at its highest point and the master clear of the board. Small bubbles, viscosity and slow filling are not. A pocket that lies flat on the board gets no silicone at all."),
+    ("cli.air.limits", "The shape alone is checked, with the mold open at its highest point (and at each one up to 0.1 mm lower) and the master clear of the board. Small bubbles, viscosity and slow filling are not. A pocket that lies flat on the board gets no silicone at all."),
     ("cli.air.pressure", "--pressure: a number of bar above the atmosphere, 0 or more"),
     ("cli.air.silicone", "{file}: silicone over the master, {up} up: {n} pocket(s), {volume} of trapped air"),
     ("cli.air.small", "note: with {up} up, {n} more high point(s) with a pocket under 0.1 mm high or narrower than the grid ({step} mm), the first near {at}"),

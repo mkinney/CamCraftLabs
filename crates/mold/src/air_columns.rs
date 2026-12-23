@@ -19,7 +19,7 @@ const SAME_MM: f64 = 1e-7;
 const BAD_SHARE: f64 = 0.005;
 
 /// Vertices are one across faces on a grid of this size, mm.
-const WELD_MM: f64 = 1e-4;
+pub(crate) const WELD_MM: f64 = 1e-4;
 
 /// The share of the mesh's edge length that has a triangle on one side only: 0 when it is closed.
 pub(crate) fn open_share(brep: &Brep) -> f64 {
@@ -240,8 +240,7 @@ impl Columns {
 
     /// The highest level at which two spans of neighbouring columns meet, when they do: under
     /// both roofs, above both floors, and clear of the surface between the columns.
-    fn level(&self, a: usize, b: usize, walls: &[(f64, f64)]) -> Option<f64> {
-        let (a, b) = (&self.spans[a], &self.spans[b]);
+    pub fn level(a: &Span, b: &Span, walls: &[(f64, f64)]) -> Option<f64> {
         let floor = a.lo.max(b.lo);
         let mut z = a.hi.min(b.hi);
         // Highest range first: each one that reaches up to the level pushes it down.
@@ -273,17 +272,20 @@ impl Columns {
         }
         near.iter()
             .flat_map(|(c, w)| (self.first[*c]..self.first[*c + 1]).map(move |o| (o, *w)))
-            .filter_map(|(o, w)| Some((o, self.level(s, o, w)?)))
+            .filter_map(|(o, w)| Some((o, Self::level(&self.spans[s], &self.spans[o], w)?)))
             .collect()
     }
 
-    /// Finds the way out of every span, from the spans that are open at their top.
-    pub fn open_from(&mut self, open: &[usize]) {
+    /// Finds the way out of every span, from the spans that meet the open, each with the height
+    /// down to which it does.
+    pub fn open_from(&mut self, open: &[(usize, f64)]) {
         let mut heap = BinaryHeap::new();
-        for &s in open {
-            self.spans[s].out = self.spans[s].hi;
-            // `Item` gives the smallest first, so the heights go in with their sign turned.
-            heap.push(Item(-self.spans[s].out, s));
+        for &(s, level) in open {
+            if level > self.spans[s].out {
+                self.spans[s].out = level;
+                // `Item` gives the smallest first, so the heights go in with their sign turned.
+                heap.push(Item(-level, s));
+            }
         }
         while let Some(Item(turned, s)) = heap.pop() {
             let out = -turned;
@@ -318,30 +320,16 @@ impl Columns {
         round.len() == 4 && round.iter().all(|(o, _)| near(*o).len() >= 3)
     }
 
-    /// Where the next span of the same column starts: the top of the part above span `s`.
-    pub fn above(&self, s: usize) -> f64 {
-        match self.spans.get(s + 1) {
-            Some(next) if self.column[s] == self.column[s + 1] => next.lo,
-            _ => f64::NEG_INFINITY,
-        }
-    }
-
-    /// The span under the point `p` of a roof: of the columns within one and a half steps, the
-    /// highest span that ends at or below the point and starts below it.
-    pub fn under(&self, p: V) -> Option<usize> {
-        let r = 1.5 * self.step;
-        let mut best: Option<usize> = None;
+    /// The columns within `r` of the point along X and along Y: where each one stands, and its spans.
+    pub fn columns_near(&self, p: V, r: f64) -> Vec<([f64; 2], std::ops::Range<usize>)> {
+        let mut near = Vec::new();
         for i in self.lines(0, p[0] - r, p[0] + r) {
             for j in self.lines(1, p[1] - r, p[1] + r) {
                 let k = i * self.n[1] + j;
-                for s in self.first[k]..self.first[k + 1] {
-                    let hi = self.spans[s].hi;
-                    if hi <= p[2] + SAME_MM && best.is_none_or(|b| hi > self.spans[b].hi) {
-                        best = Some(s);
-                    }
-                }
+                let at = [self.line(0, i), self.line(1, j)];
+                near.push((at, self.first[k]..self.first[k + 1]));
             }
         }
-        best
+        near
     }
 }

@@ -6,6 +6,7 @@
 //! Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
 
 use crate::air_columns::{Columns, Side, open_share};
+use crate::air_crowns::{Crown, crowns};
 use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{HitSpec, hit};
 use crate::mesh::frame;
@@ -23,8 +24,9 @@ pub const RULE: &str = "RESIN-AIR";
 const LEAST_HEIGHT_MM: f64 = 0.1;
 /// Air lower than this is round-off, mm.
 const ROUND_MM: f64 = 1e-6;
-/// High points this close to the highest one are at the mold's opening, mm.
-const OPEN_MM: f64 = 1e-3;
+/// High points this close to the highest one are at the mold's opening, mm: two crests of one
+/// height differ by as much in the reader's mesh (0.1 mm deflection).
+const OPEN_MM: f64 = 0.1;
 /// A mesh with more than this share of its edge length open is not closed.
 const OPEN_SHARE: f64 = 0.001;
 /// Standard atmosphere, bar.
@@ -105,17 +107,23 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
     let mut c = Columns::new(&mesh, side).ok_or_else(|| t("air.not_closed"))?;
     let tops = facing_plateaus(&b, side == Side::Inside);
     let is_open = |p: &V| side == Side::Inside && p[2] >= mesh.hi[2] - OPEN_MM;
-    let mut open: Vec<usize> = match side {
+    let mut open: Vec<(usize, f64)> = match side {
         Side::Outside => (0..c.spans.len())
             .filter(|s| c.spans[*s].hi == f64::INFINITY)
+            .map(|s| (s, f64::INFINITY))
             .collect(),
         Side::Inside => (0..c.spans.len())
             .filter(|s| c.spans[*s].hi >= mesh.hi[2] - OPEN_MM)
+            .map(|s| (s, c.spans[s].hi))
             .collect(),
     };
-    // A crown or a tip at the very top lies between the columns.
-    let crowns = tops.iter().flatten().filter(|p| is_open(p));
-    open.extend(crowns.filter_map(|p| c.under(*p)));
+    // A crown, a tip or a thin rib at the very top can lie between the columns.
+    let crowns = crowns(&c, &mesh, side, &tops);
+    for (top, crowns) in tops.iter().zip(&crowns) {
+        if top.iter().any(is_open) {
+            open.extend(crowns.iter().flat_map(|k| k.joins.iter().copied()));
+        }
+    }
     c.open_from(&open);
 
     // The rooms: spans with air left, joined where their air meets.
@@ -149,26 +157,36 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
     // The mesh alone is not enough: where two bodies touch along an edge, it hides a high point.
     let mut peaks: Vec<Option<V>> = vec![None; rooms.len()];
     let mut small = Vec::new();
-    for top in &tops {
+    for (top, crowns) in tops.iter().zip(&crowns) {
         if top.iter().any(is_open) {
             continue;
         }
         let mid = middle(top);
-        // The rim of an overhang has nothing of the part above it: the air slips past it.
-        let roof = |s: &usize, p: &V| side == Side::Inside || c.above(*s) > p[2] + OPEN_MM;
-        let mut under = Vec::new();
-        for p in top {
-            under.extend(c.under(*p).filter(|s| roof(s, p)).map(|s| (s, p[2])));
-        }
-        let deep = under
-            .iter()
-            .find(|(s, z)| room[*s] != usize::MAX && z - c.spans[*s].out >= LEAST_HEIGHT_MM);
+        // The room whose air reaches up to this high point.
+        let deep = crowns.iter().find_map(|k| {
+            let mut joins = k.joins.iter();
+            joins.find(|(s, level)| {
+                let out = c.spans[*s].out;
+                room[*s] != usize::MAX && *level > out + ROUND_MM && k.top - out >= LEAST_HEIGHT_MM
+            })
+        });
         if let Some((s, _)) = deep {
             let peak = &mut peaks[room[*s]];
             if peak.is_none_or(|p| mid[2] > p[2]) {
                 *peak = Some(mid);
             }
-        } else if under.iter().any(|(s, _)| !shut(*s)) {
+            continue;
+        }
+        // Down to where its own air gets out. At the rim of an overhang the air slips past.
+        let out = |k: &Crown| {
+            let ways = k.joins.iter().map(|(s, level)| level.min(c.spans[*s].out));
+            ways.fold(f64::NEG_INFINITY, f64::max)
+        };
+        let closed = |k: &Crown| !k.joins.is_empty() && out(k) == f64::NEG_INFINITY;
+        if !crowns
+            .iter()
+            .any(|k| closed(k) || k.top - out(k) <= ROUND_MM)
+        {
             small.push(back(mid));
         }
     }

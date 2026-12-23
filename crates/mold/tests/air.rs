@@ -166,6 +166,112 @@ fn a_wall_thinner_than_the_grid_still_parts_two_rooms() {
     assert!(a.silicone.pockets.is_empty(), "{:?}", a.silicone);
 }
 
+/// A plate 200 x 60 x 5 mm with a rib across it from `x` on, `rib` thick and 25 mm high, and a
+/// boss 20 x 20 mm, 20 mm high, `gap` beside the rib.
+fn rib_and_boss(x: f64, rib: f64, gap: f64) -> Brep {
+    let (a, b) = (x + rib + gap, x + rib + gap + 20.0);
+    let mut cuts = vec![
+        ([0.0, 0.0, 5.0], [x, 60.0, 25.0]),
+        ([b, 0.0, 5.0], [200.0, 60.0, 25.0]),
+        ([a, 0.0, 5.0], [b, 20.0, 25.0]),
+        ([a, 40.0, 5.0], [b, 60.0, 25.0]),
+        ([a, 20.0, 20.0], [b, 40.0, 25.0]),
+    ];
+    if gap > 0.0 {
+        cuts.push(([x + rib, 0.0, 5.0], [a, 60.0, 25.0]));
+    }
+    cut_box([200.0, 60.0, 25.0], &cuts)
+}
+
+#[test]
+fn a_thin_rib_opens_only_what_it_joins() {
+    // The grid's step is 1 mm. The rib is the opening, and the boss beside it is joined to it by
+    // the plate only: its 20 x 20 x 15 mm stay, wherever the rib lies between the grid lines.
+    for (rib, gap) in [(0.8, 1.0), (0.5, 0.6), (0.3, 0.2)] {
+        for k in 0..10 {
+            let x = 60.0 + 0.1 * f64::from(k);
+            let a = check(&rib_and_boss(x, rib, gap), UP, Some(UP));
+            assert_one(&a.fill.pockets, 6.0, 15.0);
+            assert!(a.fill.small.is_empty(), "{x} {rib} {gap}: {:?}", a.fill);
+            // A boss that touches the rib lets its air out through it.
+            let a = check(&rib_and_boss(x, rib, 0.0), UP, Some(UP));
+            assert!(a.fill.pockets.is_empty(), "{x} {rib}: {:?}", a.fill);
+        }
+    }
+}
+
+/// A plate 60 x 30 x 5 mm with two round-topped ribs along Y, radius 10 and 6 mm, both 15 mm
+/// high, their half circles in `facets` flat pieces.
+fn two_crests(facets: [usize; 2]) -> Brep {
+    let mut line = vec![[0.0, 5.0]];
+    for (x, r, n) in [(15.0, 10.0, facets[0]), (45.0, 6.0, facets[1])] {
+        line.push([x - r, 5.0]);
+        line.extend((0..=n).map(|i| {
+            let a = PI * i as f64 / n as f64;
+            [x - r * a.cos(), 15.0 - r + r * a.sin()]
+        }));
+        line.push([x + r, 5.0]);
+    }
+    line.push([60.0, 5.0]);
+    let mut faces = Vec::new();
+    let mut quad = |q: [P; 4]| {
+        faces.push(face(faces.len(), q.to_vec(), vec![[0, 1, 2], [0, 2, 3]]));
+    };
+    for w in line.windows(2) {
+        let ([x0, z0], [x1, z1]) = (w[0], w[1]);
+        if (x0, z0) == (x1, z1) {
+            continue;
+        }
+        let at = |x: f64, y: f64, z: f64| [x, y, z];
+        quad([
+            at(x0, 0.0, z0),
+            at(x1, 0.0, z1),
+            at(x1, 30.0, z1),
+            at(x0, 30.0, z0),
+        ]);
+        if x1 - x0 > 1e-9 {
+            quad([
+                at(x0, 0.0, 0.0),
+                at(x0, 30.0, 0.0),
+                at(x1, 30.0, 0.0),
+                at(x1, 0.0, 0.0),
+            ]);
+            // The two ends, cut at the plate's top so that their edges meet those next to them.
+            for [a, b, c, d] in [[0.0, 0.0, 5.0, 5.0], [5.0, 5.0, z1, z0]] {
+                quad([
+                    at(x0, 0.0, a),
+                    at(x1, 0.0, b),
+                    at(x1, 0.0, c),
+                    at(x0, 0.0, d),
+                ]);
+                quad([
+                    at(x0, 30.0, d),
+                    at(x1, 30.0, c),
+                    at(x1, 30.0, b),
+                    at(x0, 30.0, a),
+                ]);
+            }
+        }
+    }
+    for (x, out) in [(0.0, false), (60.0, true)] {
+        let mut q = [[x, 0.0, 0.0], [x, 0.0, 5.0], [x, 30.0, 5.0], [x, 30.0, 0.0]];
+        if out {
+            q.reverse();
+        }
+        quad(q);
+    }
+    brep(faces)
+}
+
+#[test]
+fn two_crests_of_one_height_are_both_the_opening() {
+    // An odd number of facets leaves the crest short: 0.033 mm for 15 of them on 6 mm.
+    for facets in [[16, 16], [16, 15], [15, 16], [17, 12], [24, 11]] {
+        let a = check(&two_crests(facets), UP, Some(UP));
+        assert!(a.fill.pockets.is_empty(), "{facets:?}: {:?}", a.fill);
+    }
+}
+
 #[test]
 fn a_part_turned_with_its_pour_keeps_its_pocket() {
     let b = example("blind-pocket");
