@@ -49,7 +49,7 @@ def write(path, catalog):
 def comments(root=ROOT):
     """The comment above each group of texts in the English catalogs: what the texts are for."""
     out = {}
-    for folder in ("mold/src/catalog", "moldability-plugin/src/text", "machinability/src/text"):
+    for folder in ("mold/src/catalog", "moldability-plugin/src/text"):
         for path in sorted((root / "crates" / folder).rglob("*.rs")):
             block, fresh = [], False
             for line in path.read_text(encoding="utf-8").splitlines():

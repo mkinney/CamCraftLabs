@@ -307,14 +307,13 @@ pub fn uniform(
     // (CamCraftLabs#1061).
     let mut found: Vec<(Place, usize, usize, (f64, f64))> = Vec::new();
     for repeat in repeats {
-        if let Some(w) = steepest(&repeat.steps) {
-            found.push((
-                place(repeat.faces, mids[w], w),
-                repeat.count,
-                repeat.turns,
-                repeat.range,
-            ));
-        }
+        let w = repeat.shown;
+        found.push((
+            place(repeat.faces, mids[w], w),
+            repeat.count,
+            repeat.turns,
+            repeat.range,
+        ));
     }
     for group in rows(&polars, alike) {
         let largest = |x: &&usize, y: &&usize| places[**x].change.total_cmp(&places[**y].change);

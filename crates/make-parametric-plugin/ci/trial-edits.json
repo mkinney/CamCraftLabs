@@ -1,0 +1,35 @@
+[
+ {
+  "step": "../replay/plate.step",
+  "script": "../replay/plate.json",
+  "edits": [
+   {
+    "edit": {"command": "timeline.edit", "params": {"feature": "Corner", "set": {"radius": 5}}},
+    "holds": ["envelope", {"through": [12, 12, 0], "radius": 3}],
+    "gives": [{"through": [35, 19, 0], "radius": 5}]
+   },
+   {
+    "edit": {"command": "timeline.edit", "params": {"feature": "Bore", "set": {"diameter": 8}}},
+    "holds": ["envelope", {"through": [37, 21, 0], "radius": 3}],
+    "gives": [{"through": [12, 12, 0], "radius": 4}]
+   }
+  ]
+ },
+ {
+  "step": "../replay/plate.step",
+  "script": "../replay/plate-bore-moved.json",
+  "expect": "wrong_shape"
+ },
+ {
+  "step": "../replay/plate.step",
+  "script": "../replay/plate-width-drifts.json",
+  "expect": "wrong_on_edit",
+  "edits": [
+   {
+    "edit": {"command": "parameters.change", "params": {"name": "corner_r", "expression": "5 mm"}},
+    "holds": ["envelope", {"through": [12, 12, 0], "radius": 3}],
+    "gives": [{"through": [37, 19, 0], "radius": 5}]
+   }
+  ]
+ }
+]

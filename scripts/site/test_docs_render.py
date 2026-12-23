@@ -80,9 +80,21 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(html, '<p><strong>bold</strong> <em>em</em> <em>em</em> snake_case_name <code>a*b*c</code> '
                                '<a href="u">t</a> <a href="https://x.example/">https://x.example/</a> a*b</p>')
 
+    def test_bold_right_after_bold(self):
+        self.assertEqual(self.render("**走刀。****光刀**在后。\n"), "<p><strong>走刀。</strong><strong>光刀</strong>在后。</p>")
+        self.assertEqual(self.render("a **** b **c**\n"), "<p>a **** b <strong>c</strong></p>")
+
     def test_table_alignment_and_pipes_in_code(self):
         html = self.render("| a | b |\n|:--|--:|\n| `x|y` | 2 |\n")
         self.assertIn('<td class="al-left"><code>x|y</code></td><td class="al-right">2</td>', html)
+
+    def test_a_comment_ends_at_its_last_mark_not_at_the_next_blank_line(self):
+        self.assertEqual(self.render("<!-- x:start -->\n**Bold** [a](https://a.example/)\n<!-- x:end -->\n\nText.\n"),
+                         '\n<p><strong>Bold</strong> <a href="https://a.example/">a</a></p>\n\n<p>Text.</p>')
+        self.assertEqual(self.render("<!-- one\n\ntwo -->\n**Bold**\n").strip(), "<p><strong>Bold</strong></p>")
+        self.assertEqual(self.render("<!-- x --> <b>\nText.\n"), "<p>&lt;b&gt;</p>\n<p>Text.</p>")
+        # A comment that never ends does not hide the rest of the page.
+        self.assertEqual(self.render("<!-- x\n\nText.\n"), "<p>&lt;!-- x</p>\n<p>Text.</p>")
 
     def test_heading_ids_like_github(self):
         r = docs_md.Renderer(lambda u: u, lambda s, a: a)

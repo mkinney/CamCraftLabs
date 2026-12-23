@@ -1,6 +1,6 @@
 //! Makes the tables of the translated texts (CamCraftLabs#1107). Provenance: our own code.
 
-#[path = "../../build-support/locales.rs"]
+#[path = "../../build-support/keyed_locales.rs"]
 mod locales;
 
 use std::path::PathBuf;

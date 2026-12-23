@@ -6,7 +6,7 @@
 use crate::stl;
 use machinability::brep::Brep;
 use machinability::groups;
-use machinability::text::set_language;
+use machinability::text::with_language;
 use machinability_web::abi::step_text;
 use machinability_web::report::{error, faces, reader};
 use machinability_web::step;
@@ -52,26 +52,15 @@ pub fn languages() -> impl Iterator<Item = (&'static str, &'static str)> {
     std::iter::once(("en", "English")).chain(catalog::LANGUAGES.iter().copied())
 }
 
-/// The language of this thread's texts while an answer is made; English again when it is dropped.
-struct Language;
-
-impl Language {
-    fn of(options: &str) -> Result<Language, String> {
-        let want = parse(options)?.language.unwrap_or_default();
-        let want = if want.is_empty() { "en" } else { &want };
-        let (tag, _) = languages().find(|(tag, _)| *tag == want).ok_or_else(|| {
-            let tags: Vec<&str> = languages().map(|(tag, _)| tag).collect();
-            format!("language '{want}': use one of {}", tags.join(", "))
-        })?;
-        set_language(tag);
-        Ok(Language)
-    }
-}
-
-impl Drop for Language {
-    fn drop(&mut self) {
-        set_language("en");
-    }
+/// The language of the options, the tag of one of [`languages`].
+fn language_of(options: &str) -> Result<&'static str, String> {
+    let want = parse(options)?.language.unwrap_or_default();
+    let want = if want.is_empty() { "en" } else { &want };
+    let (tag, _) = languages().find(|(tag, _)| *tag == want).ok_or_else(|| {
+        let tags: Vec<&str> = languages().map(|(tag, _)| tag).collect();
+        format!("language '{want}': use one of {}", tags.join(", "))
+    })?;
+    Ok(tag)
 }
 
 /// The check settings of the options, and the millimetres for each unit of an STL file.
@@ -170,7 +159,6 @@ fn checks(process: &str) -> Result<Vec<String>, String> {
 /// bad input.
 pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
     let run = || -> Result<Value, String> {
-        let _language = Language::of(options)?;
         let (s, stl_unit) = settings(options)?;
         let (brep, unit) = read(name, file, stl_unit)?;
         let (c, press) = match machine(options)? {
@@ -204,7 +192,7 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
             "reader": reader(&brep, unit),
         }))
     };
-    match run() {
+    match language_of(options).and_then(|tag| with_language(tag, run)) {
         Ok(v) => v.to_string(),
         Err(e) => error(&e),
     }
@@ -221,7 +209,6 @@ pub fn choices_json() -> String {
 /// [`choices_json`] with the names in the `language` of the options (CamCraftLabs#1107).
 pub fn choices_in_json(options: &str) -> String {
     let run = || -> Result<Value, String> {
-        let _language = Language::of(options)?;
         let (processes, materials) = (data::processes()?, data::materials()?);
         let row = |id: &String| {
             let name = materials.rows.get(id).map_or(id, |r| &r.name);
@@ -264,7 +251,7 @@ pub fn choices_in_json(options: &str) -> String {
                    "machines": presses, "languages": languages }),
         )
     };
-    match run() {
+    match language_of(options).and_then(|tag| with_language(tag, run)) {
         Ok(v) => v.to_string(),
         Err(e) => error(&e),
     }

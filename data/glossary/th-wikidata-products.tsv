@@ -1,0 +1,6 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for th: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+455	elastomer	rubber-like material that returns to shape after stretching	th	อีลาสโตเมอร์	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; no other source has a word
+467	crucible	vessel in which metal is melted and from which it is poured	th	เบ้า	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; no other source has a word
+534	subprogram	separate block of program that the main program calls	th	ซับรูทีน	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; no other source has a word
+542	polar coordinates	positions given as a radius and an angle	th	พิกัดเชิงขั้ว	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; no other source has a word

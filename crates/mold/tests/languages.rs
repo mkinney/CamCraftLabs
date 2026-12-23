@@ -5,7 +5,7 @@
 //! Provenance: our own tests on our own parts (data/mold/parts and data/mold/test-parts).
 
 use machinability::brep::Brep;
-use machinability::text::set_language;
+use machinability::text::with_language;
 use mold::catalog::LANGUAGES;
 use mold::settings::process_and_material;
 use mold::{Settings, cards, cast};
@@ -105,12 +105,10 @@ fn a_language_changes_no_finding() {
                         for (n, language) in turns(i, settings.len(), all) {
                             let (s, (tag, _)) = (&settings[n], LANGUAGES[language]);
                             if english.0 != n {
-                                set_language("en");
                                 english = (n, facts(brep, name, s));
                             }
                             let (want, whys_en) = &english.1;
-                            set_language(tag);
-                            let (got, whys) = facts(brep, name, s);
+                            let (got, whys) = with_language(tag, || facts(brep, name, s));
                             assert_eq!(&got, want, "{name}, {}, {tag}", s.process);
                             for (own, en) in whys.iter().zip(whys_en) {
                                 assert_ne!(own, en, "{name}, {}, {tag}: English", s.process);

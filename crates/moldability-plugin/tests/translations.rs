@@ -51,7 +51,7 @@ fn each(mut f: impl FnMut(&str, &str, &str, &Value)) {
 }
 
 #[test]
-fn the_three_crates_have_the_same_languages_and_the_first_two_are_there() {
+fn the_crates_have_the_same_languages_and_the_first_two_are_there() {
     let tags: BTreeSet<&str> = LANGUAGES.iter().map(|(tag, _)| *tag).collect();
     assert!(tags.contains("de") && tags.contains("nl"), "{tags:?}");
     for (name, _) in all_texts::all() {
@@ -71,7 +71,12 @@ fn the_three_crates_have_the_same_languages_and_the_first_two_are_there() {
         );
     }
     assert_eq!(LANGUAGES, mold::catalog::LANGUAGES);
-    assert_eq!(LANGUAGES, machinability::text::LANGUAGES);
+    // A mold report also shows texts of the machinability crate, which sets the language: without
+    // its catalog a language would stay English.
+    for tag in tags {
+        let own = machinability::text::CATALOGS.tag(tag);
+        assert_eq!(own, tag.to_ascii_lowercase(), "machinability");
+    }
 }
 
 #[test]
@@ -165,12 +170,6 @@ fn the_compiled_catalogs_are_the_files_and_a_missing_text_is_english() {
         let about = CATALOGS.text(tag, "plugin.description");
         assert!(about.chars().count() <= 240, "{tag}: {about}");
     }
-    // Machinability's own findings are not translated: a German mold report never asks for them.
-    let texts = machinability::text::CATALOGS;
-    assert_eq!(
-        texts.text("de", "corner.sharp.measure"),
-        texts.text("en", "corner.sharp.measure")
-    );
 }
 
 /// A message that tells the user to press a button names it by the label of that button.

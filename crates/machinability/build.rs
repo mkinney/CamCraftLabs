@@ -1,4 +1,5 @@
-//! Collects the rule files, the sketches and the checks (CamCraftLabs#695, docs/layout.md).
+//! Collects the rule files, the sketches and the checks (CamCraftLabs#695, docs/layout.md), and the
+//! translated texts (CamCraftLabs#1106).
 //! Provenance: our own code.
 
 #[path = "../../build-support/collect.rs"]
@@ -20,6 +21,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         out.join("checks.rs"),
         collect::checks(&here.join("src/checks"))?,
     )?;
-    locales::write(&here.join("locales"), &out.join("locales.rs"))?;
+    std::fs::write(
+        out.join("locales.rs"),
+        locales::tables(&here.join("locales"))?,
+    )?;
     Ok(())
 }

@@ -1,8 +1,10 @@
 # Translate Moldability
 
-The texts of a language are in `locales/<tag>.json` of `crates/mold`,
-`crates/moldability-plugin` and `crates/machinability` (only the texts that a mold
-report shares). One line is one text:
+The texts of a language are in `locales/<tag>.json` of `crates/mold` and
+`crates/moldability-plugin`. The texts that a mold report shares with machinability
+(cards, pictures, part readers) are in `crates/machinability/locales/<tag>/`, in another
+form: [catalog-translation.md](catalog-translation.md). A language needs both. One line
+is one text:
 
 ```json
 "draft.limit": {"from": "9d0e5a1c", "text": "mindestens {deg} deg"}

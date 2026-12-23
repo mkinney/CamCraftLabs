@@ -4,7 +4,7 @@
 mod build_catalog;
 #[path = "../../build-support/collect.rs"]
 mod collect;
-#[path = "../../build-support/locales.rs"]
+#[path = "../../build-support/keyed_locales.rs"]
 mod locales;
 
 use std::path::PathBuf;
