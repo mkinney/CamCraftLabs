@@ -151,6 +151,12 @@ catalogue of the two projects). One of these words, or an inflection, must be in
 name a term in `other_sense` when the English word means something else there; the report counts these apart. The check
 compares words, not senses, so read both lists.
 
+An inflection counts when it starts as the glossary word does (all but the last two letters, at least four), or when it is
+one of the regular forms of [inflect.py](inflect.py): `spanen` for `spaan`, `teruggetrokken` for `terugtrekken`, `осей` for
+`ось`, `cebi` for `cep`. These forms are closed lists for nl, de, fr, it, pl, cs, ru, uk, tr and sv, and are compared with
+whole words. Spanish and Portuguese need none. Romanian has the same fault (`axă`, `axe`) and has no list yet. A compound
+that is not listed (Swedish `ytnormalen` for `yta`) is still reported.
+
 ## Projects and pages
 
 `--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets these things:
