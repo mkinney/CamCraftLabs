@@ -8,14 +8,17 @@
 //! edge's own circle into one plane, and the circle through the edge and two of them.
 //! Provenance: our own geometry on the B-rep of machinability's reader.
 
-use crate::sharp_cubic::cubic;
+use crate::sharp_cubic::{MOST, fit_curve};
 use crate::topo::{near, near_tri, sphere_centre};
 use machinability::brep::Face;
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The sine of the least angle between the normals of a sharp edge (about 1.1 degrees).
 const SHARP: f64 = 0.02;
+/// The curves through the rows with and without the furthest one leave the edge within this
+/// sine of each other (about 0.57 degrees, half of [`SHARP`]), or neither is taken.
+pub(crate) const AGREE: f64 = SHARP / 2.0;
 /// Points closer than this are the same point (mm).
 const SAME: f64 = 1e-6;
 /// The sine of the angle under which three points count as on one line.
@@ -27,7 +30,7 @@ const SPREAD: f64 = 0.02;
 /// shows a bend that is not even (CamCraftLabs#1078).
 const ON: f64 = 1e-3;
 /// The point of the next ring lies at least this many times as far from the edge as the
-/// furthest one of the first: closer, the cubic through them says little.
+/// one before: closer, the curve through them says little.
 const NEXT: f64 = 1.25;
 
 /// The edge of a face near one of its points: a circle (its centre and unit axis), or a line.
@@ -145,6 +148,10 @@ struct Profile {
     normal: V,
     /// The radius of the surface across the edge, in mm; None when it runs straight there.
     radius: Option<f64>,
+    /// The normal by the circle, when the cubic through three rows replaced it: three points
+    /// cannot tell a tangent cubic from a crease into a face of a higher order, so a crease that
+    /// the circle shows stays ([`is_sharp`]).
+    circle: Option<V>,
 }
 
 /// The [`Profile`] of `f` at `mid`, a point of its edge, from triangle `i` next to it (unit
@@ -154,11 +161,11 @@ struct Profile {
 /// the direction and the radius at the edge, whatever the widths of the rows are. That is exact
 /// for a rounding of constant radius along a line or a circle, and for a cone at its rim. With
 /// one row of points only, the chord to it. `other`, the true normal of the face across the edge,
-/// gives the frame of the cubic ([`cubic`]). None without a boundary or such a point.
+/// gives the frame of the curve ([`fit_curve`]). None without a boundary or such a point.
 fn profile(f: &Face, i: usize, n: V, mid: V, other: Option<V>) -> Option<Profile> {
     let rim = rim_at(f, mid)?;
     let tri = f.triangles.get(i)?;
-    let ring = |corners: &[usize]| -> Vec<usize> {
+    let ring = |corners: &BTreeSet<usize>| -> BTreeSet<usize> {
         f.triangles
             .iter()
             .filter(|u| u.iter().any(|v| corners.contains(v)))
@@ -166,8 +173,8 @@ fn profile(f: &Face, i: usize, n: V, mid: V, other: Option<V>) -> Option<Profile
             .copied()
             .collect()
     };
-    let near_ring = ring(tri);
-    let in_plane = |ks: &[usize]| -> Vec<V> {
+    let near_ring = ring(&tri.iter().copied().collect());
+    let in_plane = |ks: &BTreeSet<usize>| -> Vec<V> {
         ks.iter()
             .filter_map(|k| f.vertices.get(*k))
             .map(|p| rim.to_plane(*p, mid))
@@ -212,34 +219,60 @@ fn profile(f: &Face, i: usize, n: V, mid: V, other: Option<V>) -> Option<Profile
         .iter()
         .filter(|p| len(**p) > SPREAD * l)
         .all(|p| off(*p) <= ON * len(*p));
-    // The furthest point of the next ring: when it leaves that circle (or line), the face bends
-    // unevenly, and the curve through all four points says more (CamCraftLabs#1078).
-    let next = in_plane(&ring(&near_ring))
-        .into_iter()
-        .max_by(|a, b| len(*a).total_cmp(&len(*b)))
-        .filter(|p| on_curve && len(*p) > NEXT * l && off(*p) > ON * len(*p));
-    let (along, radius) = match (next, half) {
-        (Some(p), Some(&h)) => {
-            // The edge's direction on the other face, in the plane across the edge.
-            let frame = other
-                .map(|o| cross(rim.t, o))
-                .filter(|d| len(*d) > 0.5)
-                .map(unit);
-            cubic([h, far, p], rim.t, frame).unwrap_or((along, radius))
+    // The furthest point of each next ring, while each lies [`NEXT`] times as far as the one
+    // before (up to [`MOST`] points in all). When the first of them leaves that circle (or
+    // line), the face bends unevenly, and the curve through all the points says more
+    // (CamCraftLabs#1078).
+    let mut rows = half.map_or_else(Vec::new, |h| vec![*h, far]);
+    let mut corners = near_ring;
+    while on_curve && (2..MOST).contains(&rows.len()) {
+        corners = ring(&corners);
+        let Some(p) = in_plane(&corners)
+            .into_iter()
+            .max_by(|a, b| len(*a).total_cmp(&len(*b)))
+        else {
+            break;
+        };
+        let last = rows.last().map_or(l, |q| len(*q));
+        if len(p) <= NEXT * last || (rows.len() == 2 && off(p) <= ON * len(p)) {
+            break;
         }
-        _ => (along, radius),
-    };
-    let normal = unit(cross(along, rim.t));
-    // The mesh says which side is outward.
-    let side = dot(normal, n);
-    (len(normal) > 0.5).then(|| Profile {
-        normal: if side < 0.0 {
+        rows.push(p);
+    }
+    // The edge's direction on the other face, in the plane across the edge.
+    let frame = other
+        .map(|o| cross(rim.t, o))
+        .filter(|d| len(*d) > 0.5)
+        .map(unit);
+    let fitted = (rows.len() > 2)
+        .then(|| fit_curve(&rows, rim.t, frame))
+        .flatten();
+    // The normal square to `along`; the mesh says which side is outward.
+    let outward = |along: V| {
+        let normal = unit(cross(along, rim.t));
+        let normal = if dot(normal, n) < 0.0 {
             scale(normal, -1.0)
         } else {
             normal
-        },
-        radius,
-    })
+        };
+        (len(normal) > 0.5).then_some(normal)
+    };
+    match fitted {
+        Some((curve, bend)) => Some(Profile {
+            normal: outward(curve)?,
+            radius: bend,
+            circle: if rows.len() == 3 {
+                outward(along)
+            } else {
+                None
+            },
+        }),
+        None => Some(Profile {
+            normal: outward(along)?,
+            radius,
+            circle: None,
+        }),
+    }
 }
 
 /// The distance of `p` from the line through the origin along `d`.
@@ -290,16 +323,20 @@ pub(crate) fn radius_across(f: &Face, mid: V) -> Option<f64> {
 
 /// The normal of `f` at `mid`, a point of its edge, by its nearest triangle and by its true
 /// surface ([`exact_normal`], a plane's own, or [`Profile`] against `other`, the true normal of
-/// the face across the edge); the same one when the mesh shows no more.
-fn normals_at(f: &Face, mid: V, other: Option<V>) -> Option<(V, V)> {
+/// the face across the edge), and by its circle ([`Profile::circle`]); the same one when the
+/// mesh shows no more.
+fn normals_at(f: &Face, mid: V, other: Option<V>) -> Option<(V, V, V)> {
     if let Some(n) = exact_normal(f, mid) {
-        return Some((n, n));
+        return Some((n, n, n));
     }
     let (i, _, n) = near_tri(f, mid)?;
     if f.kind == "plane" {
-        return Some((n, n));
+        return Some((n, n, n));
     }
-    Some((n, profile(f, i, n, mid, other).map_or(n, |p| p.normal)))
+    Some(match profile(f, i, n, mid, other) {
+        Some(p) => (n, p.normal, p.circle.unwrap_or(p.normal)),
+        None => (n, n, n),
+    })
 }
 
 /// True when the two faces meet at an angle at `mid` (not tangent): both the triangles next to
@@ -307,15 +344,18 @@ fn normals_at(f: &Face, mid: V, other: Option<V>) -> Option<(V, V)> {
 /// The triangles alone made a tangent rounding sharp (CamCraftLabs#1064); nothing is allowed for
 /// their lean, so a crease next to a rounding stays, to either side. Each face is judged against
 /// the other's true normal, so that a freeform face is fitted in the frame of the edge's
-/// direction on the other face (CamCraftLabs#1078).
+/// direction on the other face (CamCraftLabs#1078). Where a cubic through three rows replaced
+/// the circle, a crease that the circles show stays too.
 pub fn is_sharp(a: &Face, b: &Face, mid: V) -> bool {
     let differ = |a: V, b: V| dot(a, b) < 0.0 || len(cross(a, b)) > SHARP;
-    let (Some((_, ta)), Some((_, tb))) = (normals_at(a, mid, None), normals_at(b, mid, None))
+    let (Some((_, ta, _)), Some((_, tb, _))) = (normals_at(a, mid, None), normals_at(b, mid, None))
     else {
         return false;
     };
     match (normals_at(a, mid, Some(tb)), normals_at(b, mid, Some(ta))) {
-        (Some((na, ta)), Some((nb, tb))) => len(cross(na, nb)) > SHARP && differ(ta, tb),
+        (Some((na, ta, ca)), Some((nb, tb, cb))) => {
+            len(cross(na, nb)) > SHARP && (differ(ta, tb) || differ(ca, cb))
+        }
         _ => false,
     }
 }

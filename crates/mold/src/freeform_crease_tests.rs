@@ -95,10 +95,39 @@ fn a_smooth_face_with_a_fourth_order_bend_is_still_tangent() {
 }
 
 #[test]
+fn a_crease_into_a_fourth_order_face_with_five_rows_is_sharp() {
+    // z = -0.04x - 0.1x^2 - 0.03x^3 + 0.005x^4: an inside crease of 2.29 degrees. The cubic
+    // through the rows at x = 1, 2 and 3 leans 0.57 degrees; the row at x = 4 shows the rest.
+    let z = |x: f64| -0.04 * x - 0.1 * x * x - 0.03 * x.powi(3) + 0.005 * x.powi(4);
+    let slope = |x: f64| -0.04 - 0.2 * x - 0.09 * x * x + 0.02 * x.powi(3);
+    let (bottom, curve) = bottom_and_curve(5, z, slope);
+    assert!(is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
+fn a_smooth_fourth_order_face_with_five_rows_is_still_tangent() {
+    // z = -0.08x^2 + 0.022x^3 - 0.005x^4 starts flat on the bottom. The cubic through the rows
+    // at x = 1, 2 and 3 leans 1.7 degrees there and bends one way only; the row at x = 4 shows
+    // that it is flat.
+    let z = |x: f64| -0.08 * x * x + 0.022 * x.powi(3) - 0.005 * x.powi(4);
+    let slope = |x: f64| -0.16 * x + 0.066 * x * x - 0.02 * x.powi(3);
+    let (bottom, curve) = bottom_and_curve(5, z, slope);
+    assert!(!is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(!is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
 fn creases_into_freeform_faces_of_any_bend_are_found_and_tangent_ones_are_not() {
     // z = -tan(crease) x - b x^2 - c x^3, rows 1 mm apart: bends from none to the 2.29 degree
-    // case of the issue, growing or shrinking away from the edge, to either side.
-    for crease in [-5.0_f64, -3.0, -2.0, -1.5, 0.0, 1.5, 2.0, 3.0, 5.0] {
+    // case of the issue, growing or shrinking away from the edge, to either side. With four rows
+    // (three points) a tangent end of a bend that grows may keep the corner that main gives it:
+    // the three points cannot tell it from a crease into a fourth-order face, and such a crease
+    // that main finds must stay. With five rows the quartic tells them apart.
+    for (crease, rows) in [-5.0_f64, -3.0, -2.0, -1.5, 0.0, 1.5, 2.0, 3.0, 5.0]
+        .into_iter()
+        .flat_map(|crease| [(crease, 4), (crease, 5)])
+    {
         for (b, c) in [
             (0.0, 0.0),
             (0.03, 0.02),
@@ -109,16 +138,16 @@ fn creases_into_freeform_faces_of_any_bend_are_found_and_tangent_ones_are_not() 
             let k = crease.to_radians().tan();
             let z = move |x: f64| -k * x - b * x * x - c * x * x * x;
             let slope = move |x: f64| -k - 2.0 * b * x - 3.0 * c * x * x;
-            let (bottom, curve) = bottom_and_curve(4, z, slope);
+            let (bottom, curve) = bottom_and_curve(rows, z, slope);
             let sharp = is_sharp(&bottom, &curve, [0.0; 3]);
             // Main before CamCraftLabs#1075 judged the triangles of the first row: a crease that
             // they show stays sharp. One that the bend lays flat in the first row, as main
             // before it, is not found (to the inside 1.5 to 3 degrees here).
             let row = z(1.0).atan().sin().abs() > 0.02;
-            let what = format!("crease {crease} deg, b {b}, c {c}");
-            if crease == 0.0 {
+            let what = format!("crease {crease} deg, b {b}, c {c}, {rows} rows");
+            if crease == 0.0 && rows == 5 {
                 assert!(!sharp, "{what}");
-            } else if row {
+            } else if crease != 0.0 && row {
                 assert!(sharp, "{what}");
             }
         }
@@ -127,15 +156,33 @@ fn creases_into_freeform_faces_of_any_bend_are_found_and_tangent_ones_are_not() 
 
 #[test]
 fn a_freeform_rounding_that_bends_more_further_on_is_still_tangent() {
-    // The same bend with no crease: z = -0.03x^2 - 0.02x^3 starts flat on the bottom.
+    // The same bend with no crease: z = -0.03x^2 - 0.02x^3 starts flat on the bottom. With five
+    // rows the quartic and the cubic through them agree that it is tangent. (With four, the circle
+    // makes it a corner, as on main: see the test below.)
     let z = |x: f64| -0.03 * x * x - 0.02 * x * x * x;
     let slope = |x: f64| -0.06 * x - 0.06 * x * x;
-    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    let (bottom, curve) = bottom_and_curve(5, z, slope);
     assert!(!is_sharp(&bottom, &curve, [0.0; 3]));
     assert!(!is_sharp(&curve, &bottom, [0.0; 3]));
-    // Its bend at the edge: z'' = -0.06, a radius of 16.7 mm.
-    let got = radius_across(&curve, [0.0; 3]).expect("a radius");
-    assert!((got - 1.0 / 0.06).abs() < 0.5, "{got} mm");
+    // Its bend at the edge: z'' = -0.06, a radius of 16.7 mm, with four rows or five.
+    for rows in [4, 5] {
+        let (_, curve) = bottom_and_curve(rows, z, slope);
+        let got = radius_across(&curve, [0.0; 3]).expect("a radius");
+        assert!((got - 1.0 / 0.06).abs() < 0.5, "{rows} rows: {got} mm");
+    }
+}
+
+#[test]
+fn a_crease_that_the_circle_finds_through_four_rows_stays() {
+    // z = -tan(2 deg) x + 0.1x^2 + 0.005x^4: an outside crease of 2 degrees. The cubic through
+    // the rows at x = 1, 2 and 3 reads less than 1.1 degrees, the circle more: three points cannot
+    // tell this face from a tangent cubic, and main finds the crease, so it stays.
+    let k = 2.0_f64.to_radians().tan();
+    let z = move |x: f64| -k * x + 0.1 * x * x + 0.005 * x.powi(4);
+    let slope = move |x: f64| -k + 0.2 * x + 0.02 * x.powi(3);
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(is_sharp(&curve, &bottom, [0.0; 3]));
 }
 
 #[test]
