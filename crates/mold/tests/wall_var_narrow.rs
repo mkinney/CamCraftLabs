@@ -126,31 +126,37 @@ fn the_width_of_a_low_rim_is_not_a_main_wall() {
     // (reviews of CamCraftLabs#1063). The plate varies by 10 or 17.5 %, never down to the width.
     // A width close to the 2 mm must not join the region of the plate either.
     let near = [(1.85, 0.2), (1.9, 0.2), (2.4, 0.2)];
-    for (wide, high) in [(1.6, 0.2), (1.2, 0.2), (1.6, 0.35)]
-        .into_iter()
-        .chain(near)
-    {
-        let top = [
-            [0.0, 2.0],
-            [15.0, 2.0],
-            [15.0, 2.0 + high],
-            [15.0 + wide, 2.0 + high],
-        ];
-        for long in [6.0, 20.0, 40.0] {
-            for m in ["pp", "abs"] {
-                for spacing in [1.0, 0.5, 0.25] {
-                    let found = measured(&plate(&top, (-long / 2.0, long / 2.0)), m, spacing);
-                    let width = format!("({wide:.2} to");
+    let low = [(1.6, 0.2), (1.2, 0.2), (1.6, 0.35)];
+    // Each rim in a thread of its own: this was the slowest test of the file.
+    std::thread::scope(|threads| {
+        for (wide, high) in low.into_iter().chain(near) {
+            threads.spawn(move || a_low_rim_is_not_a_main_wall(wide, high));
+        }
+    });
+}
+
+/// A plate 2 mm thick whose end rises by `high` over `wide`: its width is never the thin wall.
+fn a_low_rim_is_not_a_main_wall(wide: f64, high: f64) {
+    let top = [
+        [0.0, 2.0],
+        [15.0, 2.0],
+        [15.0, 2.0 + high],
+        [15.0 + wide, 2.0 + high],
+    ];
+    for long in [6.0, 20.0, 40.0] {
+        for m in ["pp", "abs"] {
+            for spacing in [1.0, 0.5, 0.25] {
+                let found = measured(&plate(&top, (-long / 2.0, long / 2.0)), m, spacing);
+                let width = format!("({wide:.2} to");
+                assert!(
+                    found.iter().all(|f| !f.contains(&width)),
+                    "{wide} x {high}, {long} long, {m} at {spacing}: {found:?}"
+                );
+                if high < 0.3 {
                     assert!(
-                        found.iter().all(|f| !f.contains(&width)),
-                        "{wide} x {high}, {long} long, {m} at {spacing}: {found:?}"
+                        found.is_empty(),
+                        "{wide}, {long}, {m}, {spacing}: {found:?}"
                     );
-                    if high < 0.3 {
-                        assert!(
-                            found.is_empty(),
-                            "{wide}, {long}, {m}, {spacing}: {found:?}"
-                        );
-                    }
                 }
             }
         }
