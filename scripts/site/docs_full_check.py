@@ -9,7 +9,8 @@ Provenance: our own code; the "Done means" of CamCraftLabs#1114. docs_check.py a
 Each page under OUT/docs/guide/: it says that it is not a page of the CamCraft project and links the project. A
 translated page (/docs/guide/<lang>/<part>/...): `lang` of its folder on <html>; its English original (the canonical
 page) and the CamCraft commit it was translated from; previous and next; and both "Suggest a change" links name this
-page and language; and one title (`<h1>`), not two. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
+page and language; one title (`<h1>`), not two; and no Markdown or HTML mark that is shown to the reader as text
+(`**`, `<div>`, `<!--`), outside code. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
 bad arguments.
 """
 
@@ -29,6 +30,8 @@ import docs_full_lib as fl  # noqa: E402
 PAGE = re.compile(r"docs/guide/([^/]+)/(site|user-guide)/(?:(.+)/)?index\.html")
 SOURCE = re.compile(r'<p class="docs-full-source" lang="en"><a href="([^"]+)" hreflang="en">English original</a>'
                     r'.*?<a href="https://github\.com/NeoTech/Camcraft/tree/([0-9a-f]{40})">')
+CODE = re.compile(r"<(pre|code)\b.*?</\1>", re.S)
+MARKS = re.compile(r"\*\*|&lt;/?div\b|&lt;!--|--&gt;")
 FOOT = re.compile(r'<footer class="docs-suggest"><p>(.*?)</p></footer>\s*</main>', re.S)
 
 
@@ -51,6 +54,10 @@ def check_page(out: Path, page: Path) -> list[str]:
     titles = len(re.findall(r"<h1[ >]", text))
     if titles != 1:
         errs.append(f"{rel}: {titles} titles (<h1>), not one")
+    article = re.search(r"<article>\n(.*)\n</article>", text, re.S)
+    marks = MARKS.findall(CODE.sub("", article.group(1))) if article else []
+    if marks:
+        errs.append(f"{rel}: {len(marks)} mark(s) shown as text: {', '.join(sorted(map(html.unescape, set(marks))))}")
     if '<nav class="docs-pager"' not in text:
         errs.append(f"{rel}: no previous and next")
     foot = FOOT.search(text)

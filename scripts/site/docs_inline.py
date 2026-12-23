@@ -150,11 +150,13 @@ class Inline:
             if s[k] == c:
                 got = len(re.match(r"\%s+" % c, s[k:]).group(0))
                 nxt = s[k + got] if k + got < len(s) else " "
-                if got == run and not s[k - 1].isspace() and (c == "*" or not nxt.isalnum()):
+                # `**a****b**`, bold after bold with no space (Chinese and Japanese pages): the end and a new start.
+                pair = c == "*" and run == 2 and got == 4 and not nxt.isspace()
+                if (got == run or pair) and not s[k - 1].isspace() and (c == "*" or not nxt.isalnum()):
                     inner = self.inline(s[i + run:k])
                     out.append({1: f"<em>{inner}</em>", 2: f"<strong>{inner}</strong>",
                                 3: f"<em><strong>{inner}</strong></em>"}[run])
-                    return k + got
+                    return k + run
                 k += got
                 continue
             k += 1

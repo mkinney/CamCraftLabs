@@ -1,9 +1,11 @@
 """Read the full translated CamCraft guide (pilot/docs-full) for the Labs site (CamCraftLabs#1114).
 
 Provenance: our own code. The pages are the output of tools/docs-i18n `build --target labs --layout folder` (the
-`labs/docs-<lang>` PRs of CamCraftLabs#768): pilot/docs-full/<lang>/site/ holds the pages of CamCraft's Zola site
-(`site/content`, TOML front matter, `@/` links; Zola's documentation, "Content" and "Internal links"), and
-pilot/docs-full/<lang>/user-guide/ the pages of `docs/user-guide`. docs_full.py writes the HTML.
+`labs/docs-<lang>` PRs of CamCraftLabs#768): pilot/docs-full/<lang>/site/<lang>/ holds the pages of CamCraft's Zola
+site (`site/content`, TOML front matter, `@/` links; Zola's documentation, "Content" and "Internal links"), and
+pilot/docs-full/<lang>/user-guide/<lang>/ the pages of `docs/user-guide`. Beside them are the pipeline's own files,
+which are no pages: `index.md` of each part, `REPORT.md`, `<part>-check.json` and the translation memory
+(pilot/docs-full/memory/<lang>/). docs_full.py writes the HTML.
 """
 
 from __future__ import annotations
@@ -23,15 +25,19 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_lib as dl  # noqa: E402
 
 SOURCE = "pilot/docs-full"
+MEMORY = f"{SOURCE}/memory"
+INDEX = "index.md"  # the pipeline's own list of the pages of a part (additions.py INDEX)
 SITE = f"{dl.SITE}/guide"  # the full guide in the Labs site: /docs/guide/
 REPO = "https://github.com/NeoTech/Camcraft"
 # The two parts of the guide, in the order of the table of contents: CamCraft's site, then its user guide.
 PARTS = {
-    "site": dl.Project("camcraft", "CamCraft", SOURCE, "site/content", "NeoTech/Camcraft", REPO, ""),
-    "user-guide": dl.Project("camcraft", "CamCraft", SOURCE, "docs/user-guide", "NeoTech/Camcraft", REPO, ""),
+    "site": dl.Project("camcraft", "CamCraft", SOURCE, "site/content", "NeoTech/Camcraft", REPO, MEMORY),
+    "user-guide": dl.Project("camcraft", "CamCraft", SOURCE, "docs/user-guide", "NeoTech/Camcraft", REPO, MEMORY),
 }
+BESIDE = {*PARTS, "REPORT.md", *(f"{part}-check.json" for part in PARTS)}  # what the folder of a language holds
 FRONT = re.compile(r"\+\+\+\n(.*?)\n\+\+\+\n\n?", re.S)  # Zola's TOML front matter, as additions.py FRONT
 ICON = re.compile(r"\{\{\s*<icon\s+name=\"[\w-]*\"\s*/>\s*\}\}[ \t]?")  # CamCraft's ribbon icon, a picture
+PAIR = re.compile(r'^ {0,3}<div class="guide-pair">[ \t]*\n((?:(?!</?div\b).)*?)^ {0,3}</div>[ \t]*$', re.M | re.S)
 HEADING_ID = re.compile(r"(?m)^(#{1,6} .*?)[ \t]*\{#([\w-]+)\}[ \t]*$")  # `## Title {#id}` (the suffix layout)
 NOTICE = re.compile(r"\A(?:(#[^\n]*)\n\n?)?> ([^\n]+)\n\n?")  # (the title of a user-guide page) and the notice
 
@@ -97,19 +103,24 @@ def collect(root: Path) -> list[FullPage]:
     folder = root / SOURCE
     if not folder.is_dir():
         return []
-    langs = sorted(d.name for d in folder.iterdir() if d.is_dir() and any(d.rglob("*.md")))
+    langs = sorted(d.name for d in folder.iterdir()
+                   if d.is_dir() and d.name != Path(MEMORY).name and any(d.rglob("*.md")))
     unknown = [lang for lang in langs if lang not in dl.LANGS]
     if unknown:
         raise dl.DocsError(f"{SOURCE}: no language name for {', '.join(unknown)} (LANGS in docs_lib.py)")
-    extra = sorted({f.relative_to(folder).as_posix() for lang in langs for f in (folder / lang).iterdir()
-                    if f.name not in PARTS})
+    # A page at another place would be left out without a word, so anything else than the known files stops the build.
+    found = [(f, BESIDE) for lang in langs for f in (folder / lang).iterdir()]
+    found += [(f, (INDEX, lang)) for lang in langs for part in PARTS if (folder / lang / part).is_dir()
+              for f in (folder / lang / part).iterdir()]
+    extra = sorted(f.relative_to(folder).as_posix() for f, known in found if f.name not in known)
     if extra:
-        raise dl.DocsError(f"{SOURCE}: not a part of the guide ({', '.join(PARTS)}): {', '.join(extra)}")
+        raise dl.DocsError(f"{SOURCE}: not a part of the guide (<lang>/<part>/<lang>/, <part>: {', '.join(PARTS)}): "
+                           f"{', '.join(extra)}")
     pages = []
     for lang in (lang for lang in dl.LANGS if lang in langs):
         for part in PARTS:
-            for f in sorted((folder / lang / part).rglob("*.md")):
-                path = f.relative_to(folder / lang / part).as_posix()
+            for f in sorted((folder / lang / part / lang).rglob("*.md")):
+                path = f.relative_to(folder / lang / part / lang).as_posix()
                 pages.append(FullPage(lang, part, path, f.read_text(encoding="utf-8")))
     return pages
 
@@ -124,36 +135,41 @@ def split_front(text: str, where: str) -> tuple[dict, str]:
         raise dl.DocsError(f"{where}: the front matter is not TOML ({e})") from e
 
 
-def split_footer(pg: FullPage, text: str, where: str) -> tuple[str, str, str]:
+def split_footer(pg: FullPage, text: str, natives: dict[str, str], where: str) -> tuple[str, str, str]:
     """(the page without its footer, the footer line, the source commit). Both links must open the Labs form for
-    this page and language, at one commit of the English pages."""
-    m = re.search(r"\n---\n\n([^\n]+)\n*\Z", text)
-    links = re.findall(r"\]\(([^)\s]+)\)", m.group(1)) if m else []
-    fields = [dl.form_fields(u) for u in links]
-    commit = (fields[0] or {}).get("commit", "") if fields else ""
-    page = dl.Page(pg.project, pg.lang, pg.path, "")
-    if not m or not re.fullmatch(r"[0-9a-f]{40}", commit) or fields != [
-            dl.page_fields(page, w, commit) for w in ("translation", "English text")]:
+    this page and language, at one commit of the English pages; the words are those of the translation memory."""
+    links = re.findall(r"\]\(([^)\s]+)\)", text.rstrip("\n").rpartition("\n")[2])
+    commit = (dl.form_fields(links[0]) or {}).get("commit", "") if links else ""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise dl.DocsError(f'{where}: the page does not end with its "Suggest a change" footer: two links to the '
                            "Labs form for this page and language, at one 40-digit commit of the English pages")
-    return text[:m.start()], m.group(1), commit
+    rest, foot = dl.split_footer(text, dl.Page(pg.project, pg.lang, pg.path, ""), commit, natives, where)
+    return rest, foot, commit
 
 
-def parse(pg: FullPage) -> None:
-    """Banner, notice, footer, title and weight of PG; DocsError when the banner or the footer is not right."""
-    where = f"{SOURCE}/{pg.lang}/{pg.part}/{pg.path}"
+def parse_all(pages: list[FullPage], root: Path) -> None:
+    """parse() for each page, with the banner and footer that the translation memory has for each language."""
+    langs = sorted({pg.lang for pg in pages})
+    project = PARTS["site"]  # both parts have one memory
+    banners, footers = dl.native_banners(root, project, langs), dl.native_footers(root, project, langs)
+    for pg in pages:
+        parse(pg, banners, footers)
+    settle_notices(pages, root)
+
+
+def parse(pg: FullPage, banners: dict[str, str], footers: dict[str, str]) -> None:
+    """Banner, notice, footer, title and weight of PG; DocsError when the banner or the footer is not the one of the
+    translation memory (BANNERS and FOOTERS: language -> text) for this page."""
+    where = f"{SOURCE}/{pg.lang}/{pg.part}/{pg.lang}/{pg.path}"
     pg.front, rest = split_front(pg.text, where)
     pg.site = site_dir(pg.lang, pg.part, pg.path, pg.front)
     pg.banner, rest = dl.split_banner(rest.lstrip("\n"), where)
-    url = pg.english
-    if len(pg.banner) != 2 or pg.banner[1] != dl.BANNER_EN.format(url=url) or pg.banner[0].count(f"<{url}>") != 1 \
-            or pg.banner[0] == pg.banner[1]:
-        raise dl.DocsError(f"{where}: the work-in-progress banner is not one line in {pg.lang} and one in English, "
-                           f"each with a link to {url}")
-    rest, pg.foot, pg.commit = split_footer(pg, rest.lstrip("\n"), where)
+    dl.check_banner(pg.banner, pg.english, [pg.lang], banners, where)
+    rest, pg.foot, pg.commit = split_footer(pg, rest.lstrip("\n"), footers, where)
     m = NOTICE.match(rest.lstrip("\n"))
     pg.notice = m.group(2).strip() if m else ""  # a candidate: settle_notices keeps it or gives it back
-    pg.body = HEADING_ID.sub(lambda h: f'<a id="{h.group(2)}"></a>\n\n{h.group(1)}', ICON.sub("", rest.lstrip("\n")))
+    body = PAIR.sub(r"\n\1\n", ICON.sub("", rest.lstrip("\n")))  # a pair of pictures: its two links, no `<div>`
+    pg.body = HEADING_ID.sub(lambda h: f'<a id="{h.group(2)}"></a>\n\n{h.group(1)}', body)
     title = pg.front.get("title")
     pg.title = title.strip() if isinstance(title, str) and title.strip() else ""
     weight = pg.front.get("weight", 0)
@@ -162,11 +178,11 @@ def parse(pg: FullPage) -> None:
 
 def settle_notices(pages: list[FullPage], root: Path) -> None:
     """The notice is the quote that tools/docs-i18n puts at the start of a page (CamCraft: under its title) while a
-    segment is not reviewed. It is the same text on each page of a language: the one in the translation memory of the
-    pilot, when a page has that; else the first quote that most pages share, and at least two. Any other quote stays in
+    segment is not reviewed. It is the same text on each page of a language: the one in the translation memory,
+    when a page has that; else the first quote that most pages share, and at least two. Any other quote stays in
     the page, so a warning at the start of a reviewed page is never taken out of the text."""
     langs = sorted({pg.lang for pg in pages})
-    known = dl.native_texts(root, dl.CAMCRAFT, langs, NOTICE_EN, ())
+    known = dl.native_texts(root, PARTS["site"], langs, NOTICE_EN, ())
     common: dict[str, str] = {}
     for lang in langs:
         found = Counter(pg.notice for pg in pages if pg.lang == lang and pg.notice)

@@ -1,13 +1,15 @@
 """A small sample of pilot/docs-full for the tests of docs_full.py (CamCraftLabs#1114).
 
-Provenance: our own code and text. The `labs/docs-<lang>` PRs of CamCraftLabs#768 are not merged yet, so the tests
-write pages in their layout here: pilot/docs-full/<lang>/site/ (CamCraft's Zola site) and .../user-guide/. Banner,
-notice and footer come from tools/docs-i18n itself (additions.py, target `labs`, layout `folder`), so the sample has
-the form that the pipeline writes. The German and Japanese sentences are ours, short, and not CamCraft's text.
+Provenance: our own code and text. The tests write pages in the layout of the `labs/docs-<lang>` PRs of
+CamCraftLabs#768: pilot/docs-full/<lang>/site/<lang>/ (CamCraft's Zola site) and .../user-guide/<lang>/, with the
+pipeline's own files beside them (index.md of each part, REPORT.md, <part>-check.json, and memory/<lang>/). Banner,
+notice, footer and index come from tools/docs-i18n itself (additions.py, target `labs`, layout `folder`), so the
+sample has the form that the pipeline writes. The German and Japanese sentences are ours, short, and not CamCraft's text.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -75,17 +77,36 @@ class _Memory:
         return {"source": text, "text": native} if native else None
 
 
+def adds(lang: str, part: str, commit: str = SOURCE_COMMIT) -> additions.Additions:
+    return additions.Additions(projects.CAMCRAFT, "labs", ROOTS[part], commit, lang, "folder", _Memory(lang))
+
+
 def page(lang: str, part: str, path: str, body: str, notice: bool = True, commit: str = SOURCE_COMMIT) -> str:
     """BODY with what tools/docs-i18n adds for the Labs preview."""
-    adds = additions.Additions(projects.CAMCRAFT, "labs", ROOTS[part], commit, lang, "folder", _Memory(lang))
-    return adds.add(body, path, notice)
+    return adds(lang, part, commit).add(body, path, notice)
+
+
+def write_memory(root: Path, lang: str) -> None:
+    """The three texts that each page has from the translation memory: banner, footer and notice."""
+    f = root / "pilot" / "docs-full" / "memory" / lang / "_index.jsonl"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text("".join(json.dumps({"source": source, "text": text}, ensure_ascii=False) + "\n"
+                         for source, text in NATIVE[lang].items()), encoding="utf-8")
 
 
 def write(root: Path, pages: dict | None = None) -> Path:
     """Write the sample (or PAGES: (lang, part, path) -> body) to ROOT/pilot/docs-full; returns that folder."""
     folder = root / "pilot" / "docs-full"
-    for (lang, part, path), body in (PAGES if pages is None else pages).items():
-        f = folder / lang / part / path
+    pages = PAGES if pages is None else pages
+    for (lang, part, path), body in pages.items():
+        f = folder / lang / part / lang / path
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(page(lang, part, path, body), encoding="utf-8")
+    for lang, part in sorted({(lang, part) for lang, part, _ in pages}):
+        titles = {path: path for la, pa, path in pages if (la, pa) == (lang, part)}
+        (folder / lang / part / "index.md").write_text(
+            additions.index_page([adds(lang, part)], {lang: titles}), encoding="utf-8")
+        (folder / lang / f"{part}-check.json").write_text(json.dumps({"commit": SOURCE_COMMIT}), encoding="utf-8")
+        (folder / lang / "REPORT.md").write_text("# Report of the run\n", encoding="utf-8")
+        write_memory(root, lang)
     return folder

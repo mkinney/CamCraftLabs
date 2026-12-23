@@ -2,8 +2,8 @@
 # The full translated CamCraft guide on the Labs site (CamCraftLabs#1114)
 
 The `labs/docs-<lang>` PRs of CamCraftLabs#768 translate all of CamCraft's documentation into
-`pilot/docs-full/<lang>/site/` (CamCraft's website, `site/content`) and `pilot/docs-full/<lang>/user-guide/`
-(`docs/user-guide`). The site build shows them under `/docs/guide/`, next to the pilot previews of
+`pilot/docs-full/<lang>/site/<lang>/` (CamCraft's website, `site/content`) and
+`pilot/docs-full/<lang>/user-guide/<lang>/` (`docs/user-guide`). The site build shows them under `/docs/guide/`, next to the pilot previews of
 [docs-previews.md](docs-previews.md). Decision: [1114-docs-full.md](decisions/1114-docs-full.md).
 
 | Address | What |
@@ -14,6 +14,11 @@ The `labs/docs-<lang>` PRs of CamCraftLabs#768 translate all of CamCraft's docum
 | `/docs/guide/<lang>/user-guide/<page>/` | a page of `docs/user-guide` |
 
 `/docs/` gets a part that links the guide. Without `pilot/docs-full` the build writes nothing.
+
+Beside the pages, a language has files of the pipeline that are no pages, and the build leaves them out:
+`<lang>/REPORT.md`, `<lang>/site-check.json`, `<lang>/user-guide-check.json` and the `index.md` of each part (the
+pipeline's own list of its pages). `pilot/docs-full/memory/<lang>/` is the translation memory. Any other file or
+folder at these levels stops the build, because a page at a wrong place would be missing without a word.
 
 ## Build and test
 
@@ -30,28 +35,29 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_full.py'
 | `scripts/site/docs_full_lib.py` | reads the pages: front matter, banner, notice, footer, order, where a link goes |
 | `scripts/site/docs_full.py` | writes the pages and `docs/guide/guide.css` |
 | `scripts/site/docs_full_check.py` | checks what a guide page needs beyond `docs_check.py` |
-| `scripts/site/docs_full_sample.py` | a small sample in the layout of `pilot/docs-full` for the tests, made with tools/docs-i18n's own banner, notice and footer |
+| `scripts/site/docs_full_sample.py` | a small sample in the layout of `pilot/docs-full` for the tests, made with tools/docs-i18n's own banner, notice, footer and index |
 
-The tests also build the committed pilot pages (CamCraft's user guide in 7 languages) in the `pilot/docs-full`
+When `pilot/docs-full` is in the repository, the tests build and check its real pages. The tests also build the committed pilot pages (CamCraft's user guide in 7 languages) in the `pilot/docs-full`
 layout, and run `docs_check.py` (every link inside the site) and `docs_full_check.py` over all built pages.
 
 ## What each page has
 
-- First the work-in-progress banner of the page (its language and English). The build stops when it is missing, or
-  names another page than the English original.
+- First the work-in-progress banner of the page (its language and English). The build stops when it is missing,
+  names another page than the English original, or has other words than the translation memory.
 - "This is CamCraft Labs' translation of CamCraft's documentation, not a page of the CamCraft project", with a link to
   the project.
 - The notice "machine translation, not checked by a native speaker" in the page's language. tools/docs-i18n puts it
   at the start of a page while a segment is unreviewed; the build takes it out of the text into the head of the page.
-  A page with no notice is reviewed and shows none. The notice is the text that the pilot's translation memory has for
+  A page with no notice is reviewed and shows none. The notice is the text that the translation memory has for
   the language, or else the first quote that at least two pages share. Any other quote at the start of a page stays in
   the text. The start and contents pages say "No native speaker has reviewed it" only when every page has the notice.
 - Its title once: from the front matter (website) or from its `# Title` (user guide). `docs_full_check.py` counts it.
+- No Markdown or HTML mark shown as text: `docs_full_check.py` names each `**`, `<div>` and `<!--` outside code.
 - The English original (the file in CamCraft's repository, also the canonical link) and the CamCraft commit that the
   page was translated from (`commit` of its footer links).
 - Previous and next in the order of the contents, and a link to the contents.
 - Last, the page's "Suggest a change" line. The build stops when its links do not open the Labs form for this page
-  and language at one 40-digit commit.
+  and language at one 40-digit commit, or its words are not those of the translation memory.
 - `lang` on `<html>`. Japanese and Chinese name their own system fonts before `system-ui`, because the same code
   points have other glyphs in each. No script; the contents wrap on a phone.
 
@@ -73,7 +79,8 @@ The user guide has no menu, so its pages are in the order of the folder (by name
 - A link of a user-guide page to another `docs/user-guide` or `site/content` page does the same; to any other file of
   the repository, it goes to the file on GitHub.
 - Pictures are not copied: each becomes a note with a link to the file in CamCraft's repository
-  (`site/static/...`), as on the pilot pages. CamCraft's ribbon icons (`{{ <icon name="..." /> }}`) are left out.
+  (`site/static/...`), as on the pilot pages. CamCraft's ribbon icons (`{{ <icon name="..." /> }}`) are left out,
+  and so is the frame of a before and after pair (`<div class="guide-pair">`): its two links stay.
 
 ## A language that is partly there
 
@@ -81,5 +88,6 @@ The full set of pages is every page that any language has. A language with fewer
 pages" on its contents and on the start page, and lists the missing pages with a link to the English page. A missing
 page is named by its place in CamCraft's docs (`guide/set-up/tools`), because the pages do not hold the English titles.
 `/docs/` gives the same numbers. When no language has any page of the website, or of the user guide, the pages say so.
-When no language has one single page yet, nobody can see that it is missing: Labs has no list of CamCraft's English
-pages.
+When no language has one single page yet, the build cannot see that it is missing: Labs has no list of CamCraft's
+English pages. So no page says that a language has "all pages": it gives the number, and the contents says that
+CamCraft may have more.

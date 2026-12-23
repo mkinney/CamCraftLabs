@@ -5,7 +5,6 @@ Provenance: our own tests, from the "Done means" of CamCraftLabs#1114 and the ow
 CamCraftLabs#768 (banner first, "Suggest a change" last, noindex, no broken link).
 """
 
-import json
 import re
 import shutil
 import sys
@@ -68,8 +67,7 @@ class SampleTests(unittest.TestCase):
 
     def test_the_contents_follow_the_original(self):
         pages = fl.collect(self.root)
-        for pg in pages:
-            fl.parse(pg)
+        fl.parse_all(pages, self.root)
         self.assertEqual(fl.order(pages), ORDER)
         toc = self.page(f"{G}/de")
         titles = re.findall(r'<li[^>]*><a href="[^"]*"[^>]*>([^<]+)</a>', toc)
@@ -194,7 +192,9 @@ class RefusalTests(unittest.TestCase):
         return df.build(self.root / "out", COMMIT, self.root)
 
     def one(self, text: str, lang: str = "de", part: str = "site", path: str = "a.md") -> None:
-        f = self.root / fl.SOURCE / lang / part / path
+        if lang in sample.NATIVE:
+            sample.write_memory(self.root, lang)
+        f = self.root / fl.SOURCE / lang / part / lang / path
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8")
 
@@ -263,10 +263,7 @@ class RefusalTests(unittest.TestCase):
 
     def test_the_notice_of_a_language_with_one_page_is_the_one_of_the_memory(self):
         self.assertEqual(fl.NOTICE_EN, sample.projects.CAMCRAFT.notice)
-        memory = self.root / dl.CAMCRAFT.memory / "de" / "a.jsonl"
-        memory.parent.mkdir(parents=True)
         notice = sample.NATIVE["de"][fl.NOTICE_EN]
-        memory.write_text(json.dumps({"source": fl.NOTICE_EN, "text": notice}) + "\n", encoding="utf-8")
         sample.write(self.root, {("de", "user-guide", "a.md"): "# A\n\nText.\n"})
         self.build()
         self.assertIn(f'<p class="docs-full-review" lang="de">{notice}</p>', self.html("de/user-guide/a"))
@@ -307,6 +304,7 @@ class RefusalTests(unittest.TestCase):
                 ('<html lang="de">', '<html lang="ja">', "lang"),
                 ("<article>\n", "<article>\n<h1>Handbuch</h1>\n", "titles"),
                 ("guide%2F_index.md", "guide%2Fother.md", "Suggest a change"),
+                ("<article>\n", "<article>\n<p>**Fett** &lt;div&gt;</p>\n", "3 mark(s) shown as text: **, <div"),
                 ('<nav class="docs-pager"', '<nav class="x"', "previous and next")):
             f.write_text(good.replace(old, new), encoding="utf-8")
             errs = dfc.check(out)
@@ -323,7 +321,8 @@ class PilotPagesTests(unittest.TestCase):
             root, out = Path(tmp) / "root", Path(tmp) / "out"
             src = dl.ROOT / dl.CAMCRAFT.pages
             for lang in (d for d in src.iterdir() if d.is_dir()):
-                shutil.copytree(lang, root / fl.SOURCE / lang.name / "user-guide")
+                shutil.copytree(lang, root / fl.SOURCE / lang.name / "user-guide" / lang.name)
+            shutil.copytree(dl.ROOT / dl.CAMCRAFT.memory, root / fl.MEMORY)
             written = site(out, root)
             self.assertEqual(len(written), 1 + 7 + 7 * 8)
             self.assertEqual(dc.check(out), [])
@@ -338,8 +337,9 @@ class PilotPagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root, out = Path(tmp) / "root", Path(tmp) / "out"
             for lang in ("zh-CN", "sv"):
-                shutil.copytree(dl.ROOT / dl.CAMCRAFT.pages / lang, root / fl.SOURCE / lang / "user-guide")
-            (root / fl.SOURCE / "sv/user-guide/themes.md").unlink()
+                shutil.copytree(dl.ROOT / dl.CAMCRAFT.pages / lang, root / fl.SOURCE / lang / "user-guide" / lang)
+            shutil.copytree(dl.ROOT / dl.CAMCRAFT.memory, root / fl.MEMORY)
+            (root / fl.SOURCE / "sv/user-guide/sv/themes.md").unlink()
             site(out, root)
             toc = (out / G / "sv/index.html").read_text(encoding="utf-8")
             self.assertRegex(toc, r'<li lang="en"><a href="[^"]*/docs/user-guide/themes\.md" hreflang="en">themes</a>')
