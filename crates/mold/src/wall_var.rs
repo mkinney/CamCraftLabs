@@ -38,6 +38,11 @@ const NEAR: f64 = 2.5;
 const LIKE_SHARE: f64 = 0.05;
 const LIKE_SLOPE: f64 = 0.05;
 const LIKE_MOST: f64 = 0.1;
+/// Two lengths within this many mm are the same length (our own choice, far below any wall): every
+/// comparison of a width or a thickness with another in the rims and tapers of this rule allows
+/// it, so that a rim exactly as wide as the nominal wall is not narrower than it by a rounding
+/// error (review of CamCraftLabs#1080).
+const SAME_LENGTH: f64 = 1e-3;
 /// This share of a region's samples at each end is left out of its range (stray measures).
 const STRAY: f64 = 0.02;
 /// A skin within about 14 degrees of the pull is the side of a wall along it (our own choice).
@@ -176,13 +181,13 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .into_iter()
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
-            // A region behind a taper is a wall at any share: the pair of its skins and the taper
-            // are the evidence, not its area (CamCraftLabs#1068).
+            // A region behind a taper at an end of the part is a wall at any share: the pair of
+            // its skins and the taper are the evidence, not its area (CamCraftLabs#1068). A pad or
+            // a ridge with sloped sides in the middle of a plate is the end of no wall and keeps
+            // the share (review of CamCraftLabs#1080).
             let share = g.len() as f64 >= pad * walls.len() as f64;
             (share && solid::is_wall(p, &region))
-                || (g.len() >= 2
-                    && g.iter()
-                        .any(|&k| solid::behind_a_taper(p, walls[k].0, walls[k].1, &pairs)))
+                || (g.len() >= 2 && solid::led_to_the_end(p, &region, &pairs))
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();

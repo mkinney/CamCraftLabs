@@ -219,6 +219,126 @@ fn a_taper_far_away_does_not_make_a_lip_a_wall() {
 }
 
 #[test]
+fn a_bevel_that_slopes_away_from_a_lip_does_not_make_it_a_wall() {
+    // A plate 2 mm thick with a lip 1.5 mm wide and 3 mm high, and a bevel on the outside of the
+    // lip down to 2.9 mm (review of CamCraftLabs#1080 at fd60e8eb). The bevel leans and meets the
+    // bottom at about 3 mm, but it slopes away from the lip to the end of the part: it does not
+    // join the lip to the plate under it, so 3 mm is still the height of the lip, as on main.
+    let top = [
+        [-20.0, 2.0],
+        [10.0, 2.0],
+        [10.0, 3.0],
+        [11.5, 3.0],
+        [11.8, 2.9],
+    ];
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            let found = findings(&top, m, spacing);
+            assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+#[test]
+fn a_steep_tapered_edge_is_a_wall() {
+    // A plate 5 mm thick that rises at 45 degrees to an edge 6 mm thick and 4 mm wide: narrower
+    // than the nominal wall, and the taper's rays meet the bottom too far off opposite to be a
+    // wall measure. Main reports 20.0 % (5.00 to 6.00 mm) for pp; the first rim rule took the edge
+    // for a ledge (review of CamCraftLabs#1080).
+    let top = [[-20.0, 5.0], [5.0, 5.0], [6.0, 6.0], [10.0, 6.0]];
+    let want = "variation 20.0 % (5.00 to 6.00 mm, nominal wall 5.00 mm)".to_string();
+    for spacing in [1.0, 0.5, 0.25] {
+        assert_eq!(
+            findings(&top, "pp", spacing),
+            vec![want.clone()],
+            "{spacing}"
+        );
+    }
+}
+
+#[test]
+fn a_pad_with_sloped_sides_is_no_main_wall() {
+    // A plate 2 mm thick with a pad 3 mm thick in its middle whose sides slope: a ridge 40 mm
+    // along Y, and a square pad 5 x 5 mm on top, 8 x 8 mm at its foot. The pad is under the 5 %
+    // share and is the end of no wall; main gives nothing (review of CamCraftLabs#1080 at
+    // fd60e8eb).
+    let ridge = [
+        [-40.0, 2.0],
+        [0.0, 2.0],
+        [1.5, 3.0],
+        [4.0, 3.0],
+        [5.5, 2.0],
+        [40.0, 2.0],
+    ];
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            let found = findings(&ridge, m, spacing);
+            assert!(found.is_empty(), "ridge, {m} at {spacing}: {found:?}");
+        }
+        for spacing in [2.0, 1.0, 0.5] {
+            let found = measured(&square_pad(), m, spacing);
+            assert!(found.is_empty(), "pad, {m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+/// A plate 60 x 60 x 2 mm with a pad 3 mm thick in its middle, 5 x 5 mm on top and 8 x 8 mm at its
+/// foot: a frustum with four sloped sides.
+fn square_pad() -> Brep {
+    let (h, a, b, z) = (30.0, 4.0, 2.5, 2.0);
+    let mut faces: Vec<Face> = Vec::new();
+    let mut face = |quads: &[[V; 4]]| {
+        let mut f = Face {
+            id: faces.len(),
+            kind: "plane".into(),
+            area: 0.0,
+            normal: [0.0, 0.0, 1.0],
+            origin: None,
+            axis: None,
+            radius: None,
+            concave: None,
+            tolerance: 0.0,
+            vertices: Vec::new(),
+            triangles: Vec::new(),
+        };
+        for q in quads {
+            let at = f.vertices.len();
+            f.vertices.extend(q);
+            f.triangles.push([at, at + 1, at + 2]);
+            f.triangles.push([at, at + 2, at + 3]);
+            f.area += len(cross(sub(q[2], q[0]), sub(q[3], q[1]))) / 2.0;
+        }
+        faces.push(f);
+    };
+    // Bottom, seen from below.
+    face(&[[[-h, -h, 0.0], [-h, h, 0.0], [h, h, 0.0], [h, -h, 0.0]]]);
+    // The top of the plate round the pad's foot, four quads.
+    face(&[
+        [[-h, -h, z], [h, -h, z], [h, -a, z], [-h, -a, z]],
+        [[-h, a, z], [h, a, z], [h, h, z], [-h, h, z]],
+        [[-h, -a, z], [-a, -a, z], [-a, a, z], [-h, a, z]],
+        [[a, -a, z], [h, -a, z], [h, a, z], [a, a, z]],
+    ]);
+    // The pad's top and its four sloped sides.
+    let t = z + 1.0;
+    face(&[[[-b, -b, t], [b, -b, t], [b, b, t], [-b, b, t]]]);
+    face(&[[[-a, -a, z], [a, -a, z], [b, -b, t], [-b, -b, t]]]);
+    face(&[[[a, -a, z], [a, a, z], [b, b, t], [b, -b, t]]]);
+    face(&[[[a, a, z], [-a, a, z], [-b, b, t], [b, b, t]]]);
+    face(&[[[-a, a, z], [-a, -a, z], [-b, -b, t], [-b, b, t]]]);
+    // The four sides of the plate.
+    face(&[[[-h, -h, 0.0], [h, -h, 0.0], [h, -h, z], [-h, -h, z]]]);
+    face(&[[[h, -h, 0.0], [h, h, 0.0], [h, h, z], [h, -h, z]]]);
+    face(&[[[h, h, 0.0], [-h, h, 0.0], [-h, h, z], [h, h, z]]]);
+    face(&[[[-h, h, 0.0], [-h, -h, 0.0], [-h, -h, z], [-h, h, z]]]);
+    Brep {
+        volume: 1.0,
+        faces,
+        edges: Vec::new(),
+    }
+}
+
+#[test]
 fn a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing() {
     // CamCraftLabs#1068: a plate 0.7 mm thick with an edge 1.05 mm thick; at 0.25 mm the edge
     // falls into groups each under the 5 % share. The nominal is the median of the wall measures

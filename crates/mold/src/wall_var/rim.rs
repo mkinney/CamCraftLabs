@@ -3,13 +3,13 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::solid::Pairs;
-use super::{PARALLEL, Part};
+use super::{PARALLEL, Part, SAME_LENGTH};
 use crate::sample::Field;
 use machinability::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 
 /// A face runs across the pull when its normal is within about 18 degrees of the pull axis (our
 /// own choice): its wall measures run along the pull, and a narrow one of them is a rim or a ledge.
-const ACROSS: f64 = 0.95;
+pub(super) const ACROSS: f64 = 0.95;
 /// The width of a face is the least of its chords through the point, over this many directions in
 /// the face (our own choice: 15 degrees apart, so a chord is at most 0.9 % off the true width).
 const WIDTH_DIRECTIONS: usize = 12;
@@ -54,10 +54,19 @@ pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) 
         .into_iter()
         .filter_map(|(face, at, n)| {
             let (w, d, ends) = face_width(p.mesh, face, at, n)?;
-            (w < nominal).then_some((at, n, d, ends))
+            (w < nominal - SAME_LENGTH).then_some((at, n, d, ends))
         })
         .any(|(at, n, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(ends.1 - ends.0)));
-    narrow && (t < nominal || !super::solid::behind_a_taper(p, i, t, pairs))
+    narrow && (t < nominal - SAME_LENGTH || !super::solid::behind_a_taper(p, i, t, pairs, true))
+}
+
+/// True when face `face` through the point `at` (outward normal `n`, measure `t`) is at an end of
+/// the part: past one end of its narrowest chord through the point the part ends, as at the land
+/// of a tapered edge. A pad or a ridge in the middle of a plate has the part on both sides (review
+/// of CamCraftLabs#1080).
+pub(super) fn at_the_end(p: &Part, face: usize, at: V, n: V, t: f64) -> bool {
+    face_width(p.mesh, face, at, n)
+        .is_some_and(|(w, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(w)))
 }
 
 /// True when the part ends past one end of the chord `lo..hi` of a face through `at` along `d`

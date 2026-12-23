@@ -1,6 +1,6 @@
 ---
 issue: 1068
-summary: "MOLD-WALL-VAR keeps a small tapered edge at every spacing by the pair of its skins and the taper next to it, takes the nominal wall as the median of the measures whose skins face each other nearly parallel, and leaves out the height of a rim narrower than the nominal wall while a rim at least as wide as it is a wall of its own"
+summary: "MOLD-WALL-VAR keeps a small tapered edge at every spacing by the pair of its skins and the taper that joins it to the thinner wall, takes the nominal wall as the median of the measures whose skins face each other nearly parallel, and leaves out the height of a rim narrower than the nominal wall while a rim at least as wide as it is a wall of its own"
 ---
 
 ## CamCraftLabs#1068 - small tapered edges at every spacing, and the rims of boxes and cups
@@ -56,6 +56,28 @@ as main does (`a_taper_far_away_does_not_make_a_lip_a_wall` in `wall_var_edge.rs
 the evidence, not its area. This is what keeps the small tapered edge of the issue at every
 spacing, and the edge that falls into groups each under the 5 % share at 0.25 mm.
 
+The taper must join the land to the wall it rises from (the reviews at fd60e8eb,
+https://github.com/mkinney/CamCraftLabs/pull/1080#issuecomment-7991158770 and
+https://github.com/mkinney/CamCraftLabs/pull/1080#issuecomment-7990591789): a face other than the land that shares an edge with the taper carries a wall to the same face
+across, thinner than the land's measure (`Pairs::joins`). A bevel on the outside of a lip that
+slopes away from it to the end of the part joins it to no thinner wall and does not count
+(`a_bevel_that_slopes_away_from_a_lip_does_not_make_it_a_wall`). Without this, the taper test
+also passed on the beads and rims of `cup`, `cup-down`, `cup966`, `fluted-cup`, `fluted_cup`,
+`draft-tormach.halves`, `rubber_grommet_2_5x`, `keychain` and `sheet_holes_ok`, 49 stored-part
+runs that main reports nothing on, or less. The taper is looked for from both skins of the
+measure: the skin under a tapered edge has the land as its far face, and its measures were all
+left out as ledges, so a 45 degree taper from 5 to 6 mm with a 4 mm land fell under the 5 % share
+and lost main's 20.0 % (`a_steep_tapered_edge_is_a_wall`). There, and only in the ledge test, a
+taper too steep for a wall measure counts by its lean alone (a face neither along the pull, nor
+across it); in the region test it would add findings on `keychain`. The region kept at any share
+must reach the end of the part: for most of its samples behind a taper the land's narrowest chord
+ends at the end of the part. A pad or a ridge with sloped sides in the middle of a plate is the
+end of no wall and keeps the 5 % share, as on main (`a_pad_with_sloped_sides_is_no_main_wall`).
+All the width and thickness comparisons of the rims and tapers allow one tolerance, 0.001 mm
+(`SAME_LENGTH`): a rim exactly as wide as the nominal wall is a wall of its own, as the rule says
+(`a_rim_exactly_as_wide_as_the_wall_is_a_wall_of_its_own`; its least chord came out a hair under
+2 mm and the 25.0 % of main was lost).
+
 **Why.** The issue's three Done means. Items 1 and 2 give the same finding at 1, 0.5 and 0.25 mm
 (`a_small_tapered_edge_is_a_wall_at_every_spacing` and
 `a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing` in
@@ -76,7 +98,15 @@ on main, 0 on this rule. On the stored parts of `data/mold` (127 parts at 2, 1 a
 runs, pp) only `grooved-ring` loses main's finding (63.3 %, 11.00 to 30.00 mm): a solid bar 30 mm
 high whose 11 mm is the height of the flange below its groove and whose 30 mm is the bar's whole
 length, no wall of a plastic part (CamCraftLabs#1068 lists it as such; `MOLD-WALL` still reports
-it). No existing `wall_var*` test part changes its answer: the 16 tests of
+it). Over every stored part of `data` (177 parts, pp and abs, 2, 1 and 0.5 mm, 1,062 runs; the
+review at fd60e8eb) the rule also loses main's finding on `clean`, a solid machining block 60 x 40 x 20 with
+pockets, at pp (13.0 %, 10.00 to 12.00 mm, against the 12.5 % limit; the nominal of this rule is
+a little over main's 15.43 mm, so the ratio falls under the limit), and the solid block
+`deep_hole` gets 40.2 % (6.00 to 18.07 mm, nominal 30 mm) at 1 and 0.5 mm: both are lengths
+through a solid block, not walls of a plastic part, and are left for the review. Taking the 5 %
+share of all measures, ledges included, takes `deep_hole` back to nothing but loses main's
+finding on `three_setups` at 2 mm, so it is not done. No existing `wall_var*` test part changes
+its answer: the 16 tests of
 `crates/mold/tests/wall_var.rs` pass, among them the 8-to-12 mm tapered plate at 29.7 % and the
 thick edge behind a taper in `wall_var_edge.rs`.
 

@@ -129,6 +129,18 @@ fn a_rim_as_wide_as_the_wall_is_a_wall_of_its_own() {
     assert!(found[0].contains("1.50 to 3.00 mm"), "{found:?}");
 }
 
+#[test]
+fn a_rim_exactly_as_wide_as_the_wall_is_a_wall_of_its_own() {
+    // A rim 2 mm wide on a 2 mm wall and floor: exactly the nominal wall, so a wall of its own by
+    // the rule, though its least chord comes out a hair under 2 mm in floating point (review of
+    // CamCraftLabs#1080 at fd60e8eb). Main and the rule give 25.0 % (1.50 to 2.00 mm).
+    for spacing in [1.0, 0.5] {
+        let found = measured(&rimmed_box(30.0, 15.0, 2.0, 2.0, 2.0, 1.5), "pp", spacing);
+        assert_eq!(found.len(), 1, "{spacing}: {found:?}");
+        assert!(found[0].contains("1.50 to 2.00 mm"), "{spacing}: {found:?}");
+    }
+}
+
 /// A sweep of the runs that were wrong on main: boxes and cups with a rim narrower than the wall,
 /// two resins and three spacings. A run is wrong when its range ends outside the wall and the
 /// floor, or when the wall and the floor differ and there is no finding.
