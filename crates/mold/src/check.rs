@@ -11,11 +11,11 @@ use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
     boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
-    ribs, text, text_find, thread, undercut, wall_var, walls,
+    parting, ribs, text, text_find, thread, undercut, wall_var, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, dot, len, unit};
+use machinability::geom::{Mesh, V, len, unit};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -34,6 +34,10 @@ pub struct Check {
     pub pull_label: String,
     /// Height of the flat parting plane along the pull, in mm.
     pub parting: f64,
+    /// The default parting plane was raised over the part's lower edge rounding or chamfer
+    /// (CamCraftLabs#971); None when the plane stands where the settings or the part put it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parting_raised: Option<parting::Raised>,
     /// The process that was checked: injection, rotational or a casting process
     /// (CamCraftLabs#618).
     pub process: String,
@@ -117,14 +121,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if mesh.tris.is_empty() {
         return Err(tr!("check.no_mesh", file = file));
     }
-    let low = brep
-        .faces
-        .iter()
-        .flat_map(|f| f.vertices.iter())
-        .map(|v| dot(*v, s.pull))
-        .fold(f64::MAX, f64::min);
-    let parting = s.parting_at(low);
     let field = Field::compute(&mesh, s.spacing);
+    // The parting the user gave, or the default (CamCraftLabs#971).
+    let (parting, parting_raised) = parting::of(brep, &mesh, &field, s.pull, s.parting);
     let nominal = field.nominal();
     let mut held = undercut::held(brep, &mesh, &field, s.pull, parting);
     // A marked thread has its own rule (MOLD-THREAD): its faces are not judged as an undercut
@@ -372,6 +371,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        parting_raised,
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,

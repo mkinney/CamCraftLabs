@@ -42,6 +42,7 @@ impl Build {
             }
         }
         self.faces.push(Face {
+            tolerance: 0.0,
             id,
             kind: kind.into(),
             area,

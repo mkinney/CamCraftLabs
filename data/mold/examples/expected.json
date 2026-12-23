@@ -1,0 +1,60 @@
+{
+  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step, the reader output <name>.brep.json and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. settings and rules are the mold check of the part (docs/mold-examples.md): the process mapping is a proposal until a person or a second reviewer has compared the findings with the table of CamCraftLabs#970; the reader volume is within half a per cent of volume_cm3 (the reader tessellates). also lists further checks of the same part, each with its own settings and rules (bottle-shape: the splits through the axis, along X and Y, with no undercut). A rule that is not listed must not fire. held names where the undercut of a check is: every undercut finding (MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION) holds exactly these faces, and its middle lies in this range of Z in mm; each check with an undercut has it, because a count alone cannot tell the right undercut from another one. known_wrong lists findings of today's check that are wrong for the part, with the issue that holds the fault: they are not a known answer, and the test passes with or without them, but not with more of them. check names the issue a part's check comes from: the silicone, trapped air and stretch rheology is CamCraftLabs#961.",
+  "parts": {
+    "medallion": {
+      "volume_cm3": 13.07,
+      "mold": "open-face mold (plaster, resin, wax)",
+      "settings": { "pull": "+z" },
+      "rules": { "MOLD-BOSS": 1, "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-WALL-UNIFORM": 4, "MOLD-WALL-VAR": 1 }
+    },
+    "fluted-cup": { "volume_cm3": 93.77, "mold": "one-piece silicone with a core", "check": "CamCraftLabs#961" },
+    "bottle-shape": {
+      "volume_cm3": 97.83,
+      "mold": "two-part silicone or casting mold, split through the axis",
+      "settings": { "pull": "+z", "parting": 26.2 },
+      "rules": { "MOLD-UNDERCUT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 2 },
+      "held": { "faces": [0], "z": [52, 72] },
+      "also": [
+        {
+          "settings": { "pull": "+x", "parting": 0 },
+          "rules": { "MOLD-DRAFT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 5 }
+        },
+        {
+          "settings": { "pull": "+y", "parting": 0 },
+          "rules": { "MOLD-DRAFT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 5 }
+        }
+      ]
+    },
+    "flanged-pipe": {
+      "volume_cm3": 54.16,
+      "mold": "sand casting with a core",
+      "settings": { "process": "gravity-sand", "material": "aluminium-a356" },
+      "rules": { "CAST-DRAFT-SAND": 2, "CAST-DRY": 1, "CAST-MACHINING": 1, "CAST-SHRINK": 1, "MOLD-CORNER": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 6 },
+      "held": { "faces": [3, 4, 6], "z": [8, 52] }
+    },
+    "float": {
+      "volume_cm3": 138.75,
+      "mold": "cold rotocasting",
+      "settings": { "process": "rotational", "material": "hdpe", "parting": 40 },
+      "rules": { "MOLD-DRAFT": 1 }
+    },
+    "housing-side-hole": {
+      "volume_cm3": 11.18,
+      "mold": "injection mold with a side action",
+      "settings": { "pull": "-z" },
+      "rules": { "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-HOLE-EDGE": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 4 },
+      "held": { "faces": [15], "z": [6, 14] },
+      "nominal_wall": [1.95, 2.05],
+      "also": [
+        {
+          "settings": { "pull": "-z", "side_actions": "-y" },
+          "rules": { "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-HOLE-EDGE": 1, "MOLD-SIDE-ACTION": 1, "MOLD-WALL-UNIFORM": 4 },
+          "held": { "faces": [15], "z": [6, 14] },
+          "nominal_wall": [1.95, 2.05]
+        }
+      ]
+    },
+    "grooved-ring": { "volume_cm3": 34.08, "mold": "demolding a silicone sleeve", "check": "CamCraftLabs#961" },
+    "blind-pocket": { "volume_cm3": 56.40, "mold": "trapped air", "check": "CamCraftLabs#961" }
+  }
+}

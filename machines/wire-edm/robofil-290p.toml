@@ -1,0 +1,26 @@
+# Wire EDM machine limits of the Charmilles ROBOFIL 290P (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+# On this control G29 and G30 tilt the wire more in a corner than the programmed angle
+# (NC manual 205 952 110, part 2, p. 7.2.9): a check of the programmed angle alone misses that.
+model = "Charmilles ROBOFIL 290P"
+maker = "Charmilles"
+control = "charmilles-wedm"
+units = "mm"
+
+[documents.maint]
+title = "Charmilles ROBOFIL 190/290P/310P/510P Maintenance manual 205 964 540"
+edition = "Ver. B, 08.2000"
+kind = "manual"
+
+[travel]
+x = { value = 400.0, doc = "maint", page = "6.17" }
+y = { value = 250.0, doc = "maint", page = "6.17" }
+z = { value = 200.0, doc = "maint", page = "6.17" }
+u = { value = 400.0, doc = "maint", page = "6.17" }
+v = { value = 250.0, doc = "maint", page = "6.17" }
+
+[taper]
+standard = [
+    { deg = 30.0, height = 200.0, doc = "maint", page = "6.17" },
+]

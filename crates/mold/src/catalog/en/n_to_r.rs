@@ -62,6 +62,7 @@ pub const ENTRIES: Entries = &[
     ("report.material", "Material"),
     ("report.mm", "{x} mm"),
     ("report.parting", "Parting plane"),
+    ("report.parting.why", "Why this parting plane"),
     ("report.process", "Process"),
     ("report.pull", "Pull"),
     ("report.title", "Moldability"),

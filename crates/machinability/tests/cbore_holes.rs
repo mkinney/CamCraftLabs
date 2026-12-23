@@ -24,6 +24,7 @@ fn arc(r: f64, z: f64, from: i32, to: i32) -> Vec<[f64; 3]> {
 
 fn face(id: usize, kind: &str, normal: [f64; 3], vertices: Vec<[f64; 3]>) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: kind.into(),
         area: 1.0,

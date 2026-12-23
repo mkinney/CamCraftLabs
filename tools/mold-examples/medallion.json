@@ -1,0 +1,90 @@
+{
+ "note": "CamCraftLabs#970 mold example part 'medallion': a plaster/resin/wax open-face medallion: a flat-back disc with a rim and a raised centre, cast face up, no undercut along +Z. Known volume 13.07 cm3. Mold: open-face mold (plaster, resin, wax).",
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 30,
+    "height": 4,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Disc",
+    "body_name": "Medallion"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 30,
+    "height": 2,
+    "base": [
+     0,
+     0,
+     4
+    ],
+    "operation": "join",
+    "name": "Rim"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 27,
+    "height": 2,
+    "base": [
+     0,
+     0,
+     4
+    ],
+    "operation": "cut",
+    "name": "Rim inside"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 12,
+    "height": 1.6,
+    "base": [
+     0,
+     0,
+     4
+    ],
+    "operation": "join",
+    "name": "Raised center"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      30,
+      0,
+      6
+     ]
+    ],
+    "radius": 0.8,
+    "name": "Rim edge"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      12,
+      0,
+      5.6
+     ]
+    ],
+    "radius": 1,
+    "name": "Center edge"
+   }
+  }
+ ]
+}

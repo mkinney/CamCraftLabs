@@ -1,0 +1,81 @@
+{
+  "note": "CamCraftLabs#971 mold test part 'tray971_low': the 'tray971' with the D8 side hole low (z = 3), so its rim cuts into the R2 bottom rounding and out of the bottom face: the hole edge lands on the rounding, to check the 0.00 mm wall reading there.",
+  "commands": [
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 60,
+        "width": 40,
+        "height": 20,
+        "corner": [
+          -30,
+          -20,
+          0
+        ],
+        "name": "Tray"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 56,
+        "width": 36,
+        "height": 19,
+        "corner": [
+          -28,
+          -18,
+          2
+        ],
+        "operation": "cut",
+        "name": "Pocket"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            0,
+            -20,
+            0
+          ],
+          [
+            0,
+            20,
+            0
+          ],
+          [
+            -30,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
+        ],
+        "radius": 2
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 4,
+        "height": 60,
+        "base": [
+          0,
+          -30,
+          3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "operation": "cut",
+        "name": "SideHole"
+      }
+    }
+  ]
+}

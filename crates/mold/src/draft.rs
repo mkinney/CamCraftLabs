@@ -13,7 +13,7 @@ use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label, plane_origin};
 use crate::topo::{face_point, middle};
-use crate::undercut::way_out;
+use crate::undercut::draft_way;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, dot, len, scale, sub, unit};
 use serde_json::{Value, json};
@@ -25,12 +25,12 @@ const TEXTURE_STEP_MM: f64 = 0.025;
 const SIDE_PROBES: usize = 25;
 
 /// Draft of a face in degrees: the median over its samples of the angle against the way out.
-pub fn face_draft(field: &Field, idx: &[usize], pull: V, parting: f64) -> Option<f64> {
+pub fn face_draft(brep: &Brep, field: &Field, idx: &[usize], pull: V, parting: f64) -> Option<f64> {
     let mut a: Vec<f64> = idx
         .iter()
         .map(|&i| {
             let sm = &field.samples[i];
-            dot(sm.n, way_out(sm.p, pull, parting))
+            dot(sm.n, draft_way(brep, sm, pull, parting))
                 .clamp(-1.0, 1.0)
                 .asin()
                 .to_degrees()
@@ -156,7 +156,7 @@ pub fn check(
             continue;
         }
         let idx = field.of_face(f.id);
-        let Some(a) = face_draft(field, &idx, s.pull, parting) else {
+        let Some(a) = face_draft(brep, field, &idx, s.pull, parting) else {
             continue;
         };
         let textured = s.textured(f.id);

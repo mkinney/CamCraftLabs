@@ -245,6 +245,7 @@ fn faces(s: &Solid, face: &[usize], shapes: &[Shape]) -> Vec<Face> {
                 .max_by(|a, b| s.area[*a].total_cmp(&s.area[*b]))
                 .map_or([0.0; 3], |t| s.n[t]);
             let mut f = Face {
+                tolerance: 0.0,
                 id,
                 kind: "other".into(),
                 area: tris.iter().map(|&t| s.area[t]).sum(),

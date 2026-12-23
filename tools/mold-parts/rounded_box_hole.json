@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#971 mold test part 'rounded_box_hole': the 'rounded_box' with a D8 hole along Y through its side walls at mid height (z = 12): a real undercut that the raised parting plane does not hold away, still found by the check. The issue's 'same box with a hole in the side'.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box" } },
+    { "command": "solid.fillet", "params": { "edges": [[0, -20, 0], [0, 20, 0], [-30, 0, 0], [30, 0, 0]], "radius": 2 } },
+    { "command": "solid.cylinder", "params": { "radius": 4, "height": 60, "base": [0, -30, 12], "axis": [0, 1, 0], "operation": "cut", "name": "SideHole" } }
+  ]
+}

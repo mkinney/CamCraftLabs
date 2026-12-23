@@ -289,8 +289,12 @@ pub fn uniform(
     // (CamCraftLabs#967): the worst value, the number of places and all the faces.
     let polars: Vec<_> = places.iter().map(|p| axis.polar(p.at)).collect();
     // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
+    let face_places = crate::faceids::places(brep);
     let shapes = |x: usize| -> Vec<(&str, f64)> {
-        let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
+        let faces = places[x]
+            .faces
+            .iter()
+            .filter_map(|&id| crate::faceids::face(brep, &face_places, id));
         faces.map(|f| (f.kind.as_str(), f.area)).collect()
     };
     let alike = |x: usize, y: usize| {

@@ -8,6 +8,7 @@ use crate::catalog::{f0, f1, f2, faces_near, tr};
 use crate::fit::MM_PER_IN;
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
+use crate::sharp::radius_across;
 use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, dot, unit};
@@ -69,7 +70,8 @@ fn outside_pair<'a>(
 }
 
 /// ROTO-CORNER: sharp edges and round faces of the outside skin with a radius under 3/16 in.
-/// Sphere and torus faces carry no radius in the reader's data and are not measured.
+/// Sphere faces carry no radius in the reader's data and are not measured; a torus or freeform
+/// rounding is measured across its tangent edges from the mesh (`radius_across`).
 pub fn corners(
     rules: &Rules,
     brep: &Brep,
@@ -79,10 +81,21 @@ pub fn corners(
     let limit = rules.limit("ROTO-CORNER", "radius_min_in")? * MM_PER_IN;
     let mut places: Vec<Place> = Vec::new();
     for e in &brep.edges {
-        if let Some((a, b)) = outside_pair(brep, e, out)
-            && is_sharp(a, b, e.mid)
-        {
+        let Some((a, b)) = outside_pair(brep, e, out) else {
+            continue;
+        };
+        if is_sharp(a, b, e.mid) {
             places.push((vec![a.id, b.id], 0.0, e.mid));
+            continue;
+        }
+        // A tangent edge of a rounding whose radius the file does not give (a torus, a
+        // freeform round): its radius across the edge, from the mesh (CamCraftLabs#1064).
+        let r = [a, b]
+            .into_iter()
+            .filter_map(|f| radius_across(f, e.mid))
+            .fold(f64::MAX, f64::min);
+        if r < limit - 1e-6 {
+            places.push((vec![a.id, b.id], r, e.mid));
         }
     }
     for f in brep.faces.iter().filter(|f| out.contains(&f.id)) {

@@ -1,0 +1,36 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 346.075,
+   "width": 102.2615,
+   "height": 51.1307,
+   "corner": [
+    -173.0375,
+    -51.1307,
+    -51.1307
+   ],
+   "operation": "new",
+   "name": "Core box",
+   "body_name": "Core box"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 31.9781,
+   "height": 307.4617,
+   "base": [
+    -153.7309,
+    0,
+    0
+   ],
+   "axis": "X",
+   "operation": "cut",
+   "name": "Core cavity",
+   "targets": [
+    "Core box"
+   ]
+  }
+ }
+]

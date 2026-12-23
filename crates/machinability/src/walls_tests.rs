@@ -13,6 +13,7 @@ fn rib_side(deg: f64) -> Face {
     let half = 10.0 * r.tan(); // half the thickness change from mid-height to an end
     let (xb, xt) = (1.5 + half, 1.5 - half);
     Face {
+        tolerance: 0.0,
         id: 0,
         kind: "plane".to_string(),
         area: 98.0 * 20.0,
@@ -84,6 +85,7 @@ fn a_drafted_wall_is_measured_along_its_height() {
 #[test]
 fn a_vertical_wall_is_unchanged() {
     let face = Face {
+        tolerance: 0.0,
         id: 0,
         kind: "plane".to_string(),
         area: 98.0 * 20.0,
@@ -110,6 +112,7 @@ fn a_vertical_wall_is_unchanged() {
 #[test]
 fn a_horizontal_face_keeps_its_span() {
     let face = Face {
+        tolerance: 0.0,
         id: 0,
         kind: "plane".to_string(),
         area: 100.0 * 100.0,

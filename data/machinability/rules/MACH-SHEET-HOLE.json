@@ -14,9 +14,19 @@
       "when": "sheet_small_hole"
     },
     {
+      "fix": "Make the hole at least twice as wide as the sheet is thick, the least pierced hole in alloy and stainless steel.",
+      "trade_off": "A larger hole; check the screw or pin that goes in it.",
+      "when": "sheet_small_hole_2t"
+    },
+    {
       "fix": "Have the small hole drilled or laser cut instead of punched.",
       "trade_off": "A second operation, or a laser instead of a punch press.",
       "when": "sheet_small_hole"
+    },
+    {
+      "fix": "Have the small hole drilled or laser cut instead of punched.",
+      "trade_off": "A second operation, or a laser instead of a punch press.",
+      "when": "sheet_small_hole_2t"
     },
     {
       "fix": "Move the hole away from the edge or the other hole, or make it smaller.",

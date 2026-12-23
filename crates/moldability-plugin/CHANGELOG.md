@@ -7,6 +7,24 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-22
+
+- In most cases, a part with a rounded or chamfered lower edge is no longer called "cannot be made as designed" only because of that edge. For injection molding, with the parting plane height left at -1, the plane now goes to the top of the rounding or chamfer when that is the only thing under the first vertical wall. The summary in the panel gives the new height and the reason. A test box with a 2 mm rounding had an undercut finding and no score; now it has no undercut and a score of 84. A side hole above the rounding is still reported (CamCraftLabs#971).
+- **Make mold** uses the same raised plane. Before, it refused such a part with "no side of the part at the parting plane has a wall to gate into" unless you typed a height (CamCraftLabs#971).
+- The plane is not raised when a vertical face reaches the bottom of the part, for example a straight hole through it, or when all walls are drafted and there is also a side hole. The rounding is then still reported as an undercut. Type the height of the top of the rounding as the parting plane height (CamCraftLabs#1071).
+- Some small false undercuts on curved faces are gone, for example one of 0.12 % on a test cup checked for gravity casting. The other side of this change: a very small hook on a curved face, less than 0.1 mm, can now be missed (CamCraftLabs#971, CamCraftLabs#1071).
+- An undercut finding no longer shows a value of 1000 % or more, such as "6140.00 % undercut". It says "no sideways move frees it" (CamCraftLabs#971).
+- Two different changes of wall thickness near each other (MOLD-WALL-UNIFORM) are now kept apart in more cases. Before, they could be joined into one finding that showed only the larger one. So a part can have more of these findings than in 0.3.5, and a slightly lower score: a test medallion goes from 2 to 4 findings, and from 56 to 52 points (CamCraftLabs#1059).
+- For scripts and other tools that call the plugin: the check reply has a new field `parting_raised`, with the old height, the new height and the faces, or null when the plane was not raised (CamCraftLabs#971).
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
+## [0.3.5] - 2026-12-22
+
+- The length of a solid part is no longer taken for a main wall (MOLD-WALL-VAR). Before, a solid block 10 mm thick and 13 mm high was reported as "variation 30.0 % (10.00 to 13.00 mm)"; now it has one wall thickness and no such finding (CamCraftLabs#1034).
+- An abrupt change of wall thickness (MOLD-WALL-UNIFORM) that is the same on every copy of a feature round the pull direction, such as the flutes of a cup, is now one finding instead of one for each spot. It gives the largest change, the number of places and the angle between them, and a click on it selects the faces of all the places. A test cup with 16 flutes goes from 46 of these findings to 7. Where the copies differ, for example arms of two thicknesses in turn, equal steps can still be listed one by one (CamCraftLabs#967).
+- On a large part, the faces with such a step are now measured again at more points before it is reported. So a finding of 0.3.4 can be gone, or show other numbers, on the same part. With fewer findings the score can be higher (CamCraftLabs#967).
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.3.4] - 2026-12-22
 
 - The machine picker has four more small injection presses: the EMCO Model 999 and the Buster Beagle MK1, MK2 and MK3. The Buster Beagle shot capacities come from the designer's FAQ. A limit that no source gives is shown as unknown, not guessed: the EMCO 999 has no volume capacity, and the Buster Beagle presses have no clamp force or mold size (CamCraftLabs#972).
