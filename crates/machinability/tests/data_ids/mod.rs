@@ -7,9 +7,9 @@
 pub mod check;
 
 use findings::catalog::Catalogs;
-use machinability::data_texts::{FINISH, MATERIALS, RULE};
+use machinability::data_texts::{FINISH, FREEFORM, MATERIALS, RULE};
 
-/// The texts of the rules, the materials and the surface finish table.
+/// The texts of the rules, the materials, the surface finish table and the 3D finishing feeds.
 pub fn all() -> Vec<(String, String)> {
     let mut data = check::english_of(&RULE, &check::files_of("data/machinability/rules"));
     data.extend(check::english_of(
@@ -19,6 +19,10 @@ pub fn all() -> Vec<(String, String)> {
     data.extend(check::english_of(
         &FINISH,
         &check::file("data/machinability/finish.json"),
+    ));
+    data.extend(check::english_of(
+        &FREEFORM,
+        &check::file("data/machinability/freeform.json"),
     ));
     data
 }
