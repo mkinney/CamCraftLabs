@@ -1,0 +1,1 @@
+- With no parting height given, the parting plane now also rises over a rounded or chamfered lower edge when the part has a side hole in drafted walls, a straight through hole, a recess in the bottom no deeper than the rounding is high, or a sharp vertical edge that reaches the bottom. Before, the rounding was reported as an undercut there.
