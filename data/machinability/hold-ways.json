@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "note": "The ways to hold a part, one row per way (CamCraftLabs#1084), in the order the advice offers them: the best first. Each row names its source like the rules do: the books by name and edition with the printed page of each (read from the book, in our own words), or a web page with its URL and the date read. `when` is the condition of the geometry that offers the way (crates/machinability/src/holdways.rs); `suits` says when the way fits in general words, `watch` is the one thing to check. The advice is information, not a finding: the score does not change.",
+  "ways": [
+    {
+      "id": "vise",
+      "name": "a vise with plain jaws on parallels",
+      "when": "vise_pair",
+      "suits": "two parallel faces, enough grip, nothing past the jaws",
+      "watch": "the milling force presses the part down and out; short parts can lift in the jaws",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.); Hoffman, Jig and Fixture Design (5th ed.)",
+      "source_checked": true,
+      "pages": ["328, 332", "150"]
+    },
+    {
+      "id": "step_jaws",
+      "name": "step jaws in the vise",
+      "when": "step_jaws",
+      "suits": "the same as a vise, but the part is low and the tool must pass beside it",
+      "watch": "step jaws come in pairs and raise the part; check the tool clears them",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.)",
+      "source_checked": true,
+      "pages": ["334"]
+    },
+    {
+      "id": "v_jaw",
+      "name": "V jaws",
+      "when": "v_jaw",
+      "suits": "round bar, lying or standing, with a standard flat jaw beside the V",
+      "watch": "the bar can roll in the V; the flat jaw squares it",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.)",
+      "source_checked": true,
+      "pages": ["334"]
+    },
+    {
+      "id": "chuck_collet",
+      "name": "a chuck or a collet on the table",
+      "when": "chuck_collet",
+      "suits": "round stock held round, without marks on the finished surface",
+      "watch": "the clamping pressure can squeeze a thin part out of round",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.); Hoffman, Jig and Fixture Design (5th ed.); Saunders Machine Works, Fixturing Recap Series (2021), https://www.nyccnc.com/fixturing-recap/",
+      "source_checked": true,
+      "pages": ["315-316, 325", "269, 274-275", "item 3, read 2026-12-23"]
+    },
+    {
+      "id": "tape_glue_vacuum",
+      "name": "tape, glue or a vacuum table",
+      "when": "tape_glue_vacuum",
+      "suits": "a thin, flat part with a large face: hold it with no clamping pressure",
+      "watch": "heat and coolant weaken tape and glue; a vacuum needs enough flat area and an exact height",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed.); Hoffman, Jig and Fixture Design (5th ed.); Saunders Machine Works, Fixturing Recap Series (2021), https://www.nyccnc.com/fixturing-recap/",
+      "source_checked": true,
+      "pages": ["662-663", "54-58", "items 7 and 8, read 2026-12-23"]
+    },
+    {
+      "id": "toe_clamps",
+      "name": "toe clamps over the edges",
+      "when": "toe_clamps",
+      "suits": "a thin, flat part the jaws cannot grip, with the top free for the clamps",
+      "watch": "the clamps must bear over supports under the part, or they bend it",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.)",
+      "source_checked": true,
+      "pages": ["51, 53-54"]
+    },
+    {
+      "id": "own_holes",
+      "name": "a plate with the part's own holes",
+      "when": "own_holes",
+      "suits": "through holes made in an earlier setup: screws and locator pins through them hold the part to a plate",
+      "watch": "the part needs the holes in the right places, and a plate to make",
+      "source": "Hoffman, Jig and Fixture Design (5th ed.); Carr Lane, Jig and Fixture Handbook (4th ed.)",
+      "source_checked": true,
+      "pages": ["218", "53-54"]
+    },
+    {
+      "id": "plate_clamps",
+      "name": "clamps on a plate",
+      "when": "plate_clamps",
+      "suits": "a flat bottom on a plate, for a part wider than the vise",
+      "watch": "the plate must be large enough, and the clamps over supports",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed.); Hoffman, Jig and Fixture Design (5th ed.)",
+      "source_checked": true,
+      "pages": ["662", "156"]
+    },
+    {
+      "id": "soft_jaws",
+      "name": "soft jaws cut to the outline",
+      "when": "soft_jaws",
+      "suits": "no two parallel faces for plain jaws, or a part wider than the vise; the jaws are machined to the part",
+      "watch": "soft jaws are made for one part and they wear; the centring is lost if they are removed and remounted",
+      "source": "Carr Lane, Jig and Fixture Handbook (4th ed.); Hoffman, Jig and Fixture Design (5th ed.); Fitzpatrick, Machining and CNC Technology (3rd ed.)",
+      "source_checked": true,
+      "pages": ["55, 332", "53, 218, 285", "347-348, 660-661"]
+    },
+    {
+      "id": "stock_left",
+      "name": "grip stock left on, cut off last",
+      "when": "stock_left",
+      "suits": "the whole outline is cut in this setup: nothing is left to hold by",
+      "watch": "more material and one more operation",
+      "source": "Own rule (the plinth or tab fix of MACH-HOLD)",
+      "source_checked": true,
+      "pages": []
+    },
+    {
+      "id": "tabs_frame",
+      "name": "tabs, or a frame of stock left round the part",
+      "when": "tabs_frame",
+      "suits": "a thin part kept stiff to the end by the stock left round it",
+      "watch": "it leaves a tab or burr to clean up, and the slotting needs tuning",
+      "source": "Saunders Machine Works, Fixturing Recap Series (2021), https://www.nyccnc.com/fixturing-recap/",
+      "source_checked": true,
+      "pages": ["item 9, read 2026-12-23"]
+    }
+  ]
+}

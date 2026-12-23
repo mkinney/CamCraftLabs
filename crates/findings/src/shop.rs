@@ -36,6 +36,15 @@ impl ShopItem {
     }
 }
 
+/// A named block of lines between the settings and the findings (CamCraftLabs#1084): the
+/// machinability report uses it for the ways to hold each setup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Section {
+    pub title: String,
+    /// One line per entry, shown as a Markdown list.
+    pub lines: Vec<String>,
+}
+
 /// One check of one part.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShopReport {
@@ -46,6 +55,8 @@ pub struct ShopReport {
     pub verdict: String,
     /// (name, value), in the order shown.
     pub settings: Vec<(String, String)>,
+    /// Blocks between the settings and the findings, in order (CamCraftLabs#1084).
+    pub sections: Vec<Section>,
     pub items: Vec<ShopItem>,
 }
 
@@ -69,8 +80,17 @@ impl ShopReport {
             part: part.to_string(),
             verdict: verdict.to_string(),
             settings,
+            sections: Vec::new(),
             items,
         }
+    }
+
+    /// A block of lines between the settings and the findings (CamCraftLabs#1084).
+    pub fn add_section(&mut self, title: &str, lines: Vec<String>) {
+        self.sections.push(Section {
+            title: title.to_string(),
+            lines,
+        });
     }
 
     /// The report as Markdown, the most serious findings first.
@@ -83,6 +103,12 @@ impl ShopReport {
         );
         for (name, value) in &self.settings {
             s.push_str(&format!("| {} | {} |\n", cell(name), cell(value)));
+        }
+        for sec in &self.sections {
+            s.push_str(&format!("\n## {}\n\n", one_line(&sec.title)));
+            for line in &sec.lines {
+                s.push_str(&format!("- {}\n", one_line(line)));
+            }
         }
         s.push_str("\n## Findings\n\n");
         let mut sorted: Vec<&ShopItem> = self.items.iter().collect();

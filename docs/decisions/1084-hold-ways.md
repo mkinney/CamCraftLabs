@@ -1,0 +1,51 @@
+---
+issue: 1084
+summary: "The ways to hold each setup are a data file with a source per row, matched against the plan's geometry; the vise width is a setting"
+---
+
+## CamCraftLabs#1084 - ways to hold each setup
+
+**Decided.** The table of holding methods is one data file, `data/machinability/hold-ways.json`,
+one row per way (`id`, `name`, `when`, `suits`, `watch`, `source`, `source_checked`, `pages`), in
+the order the advice offers them, and `src/holdways.rs` checks it like the rules check their
+sources (a unique id, a known condition, a source whose pages line up with its books). Each setup
+of the plan is offered at most three ways (`MAX`): the first matching rows in table order, each
+with a reason from this part's geometry and the row's one watch. A round part (a full convex
+cylindrical face) is offered the round ways first: a chuck or collet before V jaws when the axis
+points along the tool, V jaws before the chuck when the part lies across the jaws. The advice is
+information, not a finding: the score, the verdict and MACH-HOLD do not change. The vise size is
+the new setting `vise_width` (default 101.6 mm, 4 in; a 6 in vise is 152.4 mm): a setup is offered
+a vise while the part spans no more than it along the jaws. The ways show in the CLI text and
+Markdown, the page, the shop report (a *How to hold* section between the settings and the
+findings), the plugin panel and JSON (`hold_ways`). The four test parts
+(`plain_block`, `low_plate`, `round_bar`, `through_holes`) are written by
+`tools/step-reader/make_parts_hold_ways.py`, are not in `expected.json`, and
+`crates/machinability/tests/hold_ways.rs` writes the machinist's answer for each before the code
+that computes it.
+
+**Why.** The issue asks for a short "How to hold it" per setup, from the geometry the plan already
+has, with no new claim about holding force: no number without a source that was opened. The rows
+carry the pages read in Carr Lane, Hoffman and Fitzpatrick (and the Saunders *Fixturing Recap
+Series* items the owner named, with the series link in the docs); the thresholds that no book
+prints are ours and are named below. One file (not one file per row like `rules/`) because the
+table has no weights and no second half to split it from, and `rules::fill` has nothing to fill.
+
+**Dropped.** Changing `plan::vise_pair` or the findings for `vise_width` (the issue says the
+advice does not change the score, so the plan keeps its own geometry and only the advice checks
+the width). A finding for a part with no way to hold beyond MACH-HOLD (the advice repeats it
+otherwise, and MACH-HOLD already fires). The web page's options (`vise_width` is CLI, MCP and the
+plugin dialog; the page keeps its current options until the owner asks). `suits` is the row's
+general "when it suits" text and is shown in the docs table, not in the panel (the panel shows the
+reason from this part, which is shorter).
+
+The conditions, with the choices that no book numbers: `step_jaws` wants the part lower than it
+is wide along the jaws (Carr Lane p. 334 says "short workpieces" without a number; the comparison
+is ours); `stock_left` wants the setup to cut every face but the holding ones ("the whole outline
+is cut in this setup"); `tabs_frame` wants the part's smallest size under `min_grip` and ranks
+last, because a frame of stock is a design decision made before the part is cut; `plate_clamps`
+wants a seat wider than the vise; the round ways need a face that goes round about 300 degrees or
+more (`cyl`'s own reading of a full cylinder).
+
+**Cost to change.** Another way is one row in the data file and, if its condition is new, one
+constant and one arm in `offer()`. Another surface (the web page) is one option field and one
+render call. Raising `MAX` or the round-first order is one function each.

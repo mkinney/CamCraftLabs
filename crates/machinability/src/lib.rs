@@ -37,6 +37,7 @@ pub mod geom;
 pub mod groups;
 pub mod harden;
 pub mod hold;
+pub mod holdways;
 pub mod hole_cross;
 pub mod hole_edge;
 pub mod hole_open;

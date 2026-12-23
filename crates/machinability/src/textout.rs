@@ -140,11 +140,22 @@ fn facts(a: &Analysis) -> String {
 }
 
 /// The setup plan, one line per setup (CamCraftLabs#336): `setup top: cuts face 0; held in a
-/// vise on faces 1 and 3`.
+/// vise on faces 1 and 3`, and the ways to hold it (CamCraftLabs#1084) under it.
 fn plan_lines(a: &Analysis) -> Vec<String> {
     a.setup_plan
         .iter()
-        .map(|p| tr!("report.setup", setup = crate::plan::setup_text(p)))
+        .zip(&a.hold_ways)
+        .flat_map(|(p, ways)| {
+            let line = tr!("report.setup", setup = crate::plan::setup_text(p));
+            if ways.is_empty() {
+                vec![line]
+            } else {
+                vec![
+                    line,
+                    tr!("holdways.line", ways = crate::holdways::lines(ways)),
+                ]
+            }
+        })
         .collect()
 }
 

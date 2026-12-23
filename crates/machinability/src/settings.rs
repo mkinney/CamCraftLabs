@@ -51,6 +51,11 @@ pub struct Settings {
     /// Least depth of part that a vise must grip, in mm (MACH-THIN-PART, MACH-CLAMP).
     #[serde(default = "default_grip")]
     pub min_grip: f64,
+    /// Width of the vise jaws in mm (CamCraftLabs#1084): the ways to hold a setup offer a vise
+    /// only while the part spans no more than this along the jaws. The default is 101.6 mm
+    /// (4 in); a 6 in vise is 152.4 mm. It is a setting because "fits the vise" depends on it.
+    #[serde(default = "default_vise_width")]
+    pub vise_width: f64,
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
@@ -178,6 +183,13 @@ fn default_material() -> String {
     crate::material::DEFAULT.to_string()
 }
 
+/// The default vise width in mm: a 4 in vise (docs/machinability.md, the ways to hold).
+pub const DEFAULT_VISE_WIDTH: f64 = 101.6;
+
+fn default_vise_width() -> f64 {
+    DEFAULT_VISE_WIDTH
+}
+
 fn default_grip() -> f64 {
     // At least 1/8 inch (3.2 mm) in the jaws (MIT LEAP machining FAQ); a 3 mm clamping depth
     // (LANG Technik Makro-Grip). See rules.json, MACH-THIN-PART.
@@ -222,6 +234,7 @@ impl Default for Settings {
             material: default_material(),
             coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),
+            vise_width: default_vise_width(),
             threads: Vec::new(),
             tapped: Vec::new(),
             hole_threads: Vec::new(),

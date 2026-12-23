@@ -241,8 +241,11 @@ fn the_plan_shows_in_the_text_and_the_page() {
     let md = machinability::textout::markdown(&a, Default::default());
     assert!(md.contains(&format!("- {line}")), "{md}");
     let page = machinability::page::html(&b, &a);
+    // The plan on the page, and the ways to hold under it (CamCraftLabs#1084).
     assert!(
-        page.contains(&format!("<li>S{}</li>", &line[1..])),
+        page.contains(&format!("<li>S{}</li>", &line[1..]))
+            || page.contains(&format!("<li>S{}", &line[1..])),
         "plan on the page"
     );
+    assert!(page.contains("How to hold it:"), "ways on the page");
 }
