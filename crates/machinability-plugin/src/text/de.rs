@@ -184,7 +184,7 @@ pub const ENTRIES: Entries = &[
     ("field.travel.axis", "Verfahrweg {axis}"),
     ("field.verbose", "Debug: den Speicherbedarf jedes Laufs ins SolidCraft-Protokoll schreiben"),
     ("field.vise_width", "Schraubstock-Breite"),
-    ("field.vise_width.help", "Die Breite der Schraubstock-Backen, gegen die die Haltevorschläge das Teil prüfen: 101,6 mm sind 4 in, 152,4 mm sind 6 in. Ein Setup bekommt einen Schraubstock angeboten, solange das Teil entlang der Backen nicht weiter spannt als dieser Wert."),
+    ("field.vise_width.help", "Die Breite der Schraubstock-Backen, gegen die die Haltevorschläge das Teil prüfen: 101,6 mm sind 4 in, 152,4 mm sind 6 in. Ein Setup bekommt einen Schraubstock angeboten, solange die beiden gespannten Flächen nicht weiter auseinander liegen als dieser Wert."),
     ("fillet.chamfer_faces", "das Verrundungsmerkmal „{name}“ wählt Flächen, nicht Kanten, also kann eine Fase sie nicht übernehmen; legen Sie die Fase von Hand an"),
     ("fillet.chamfer_not_constant", "das Verrundungsmerkmal „{name}“ hat keinen konstanten Radius; legen Sie die Fase dort von Hand an"),
     ("fillet.no_faces", "SolidCraft hat keine Fläche der Rundung gefunden"),

@@ -31,7 +31,7 @@ fn the_rating_rows_show_the_stock_chamfer_tool() {
 #[test]
 fn the_rating_rows_show_the_ways_to_hold() {
     let path = format!(
-        "{}/../../data/machinability/parts/plain_block.brep.json",
+        "{}/../../data/machinability/parts/low_plate.brep.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let a = analyze_file(&path, &Settings::default()).expect("analyze");

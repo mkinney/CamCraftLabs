@@ -120,49 +120,93 @@ pub fn hold(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Hold {
     }
 }
 
+/// Two faces that vise jaws could close on.
+#[derive(Debug, Clone)]
+pub struct Pair {
+    pub faces: [usize; 2],
+    /// The distance between the two faces: how far the vise must open.
+    pub gap: f64,
+    /// The outward normal of the first face: the jaws' closing direction.
+    pub normal: V,
+    /// The length that the two faces share along the jaws.
+    long: f64,
+    /// The two faces along `normal` (second, first), and the top of the band they share.
+    ends: [f64; 2],
+    top: f64,
+}
+
 /// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
 /// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
 /// with no part of the part beside the jaws in that band (the part does not overhang them).
 fn vise_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<[usize; 2]> {
-    let ps: Vec<&Face> = planes(brep)
+    let sides = jaw_faces(brep, d, cut);
+    pairs(&sides, d, grip)
+        .find(|p| clear(brep, d, p))
+        .map(|p| p.faces)
+}
+
+/// The vise pair that needs the smallest opening, and of equal ones the longest: the one a
+/// machinist closes the vise on (the ways to hold, CamCraftLabs#1084). There is one exactly when
+/// [`hold`] finds a vise pair.
+pub fn narrowest_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<Pair> {
+    let sides = jaw_faces(brep, d, cut);
+    let mut all: Vec<Pair> = pairs(&sides, d, grip).collect();
+    all.sort_by(|a, b| a.gap.total_cmp(&b.gap).then(b.long.total_cmp(&a.long)));
+    all.into_iter().find(|p| clear(brep, d, p))
+}
+
+/// The uncut plane faces that stand along the tool.
+fn jaw_faces<'a>(brep: &'a Brep, d: V, cut: &[usize]) -> Vec<&'a Face> {
+    planes(brep)
         .filter(|f| dot(f.normal, d).abs() < 1.0 - ALIGN && !cut.contains(&f.id))
-        .collect();
-    for (i, a) in ps.iter().enumerate() {
-        for b in &ps[i + 1..] {
-            if dot(a.normal, b.normal) > -ALIGN {
-                continue;
-            }
-            let (ta, tb) = (dot(a.vertices[0], a.normal), dot(b.vertices[0], a.normal));
-            if tb > ta - TOL {
-                continue; // b must lie behind a: the two sides of a block
-            }
-            let along = unit(cross(a.normal, d));
-            let (ha, hb) = (range(a, d), range(b, d));
-            let (la, lb) = (range(a, along), range(b, along));
-            let (h0, h1) = (ha.0.max(hb.0), ha.1.min(hb.1));
-            let long = la.1.min(lb.1) - la.0.max(lb.0);
-            if h1 - h0 < grip - TOL || long < grip - TOL {
-                continue;
-            }
-            // Below the top of the gripped band, nothing sticks out past the jaws.
-            let clear = all_vertices(brep)
-                .filter(|p| dot(**p, d) <= h1 + TOL)
-                .all(|p| {
-                    let t = dot(*p, a.normal);
-                    t <= ta + TOL && t >= tb - TOL
-                });
-            if clear {
-                return Some([a.id, b.id]);
-            }
-        }
+        .collect()
+}
+
+fn pairs<'a>(sides: &'a [&'a Face], d: V, grip: f64) -> impl Iterator<Item = Pair> + 'a {
+    sides
+        .iter()
+        .enumerate()
+        .flat_map(|(i, a)| sides[i + 1..].iter().map(move |b| (*a, *b)))
+        .filter_map(move |(a, b)| pair(a, b, d, grip))
+}
+
+fn pair(a: &Face, b: &Face, d: V, grip: f64) -> Option<Pair> {
+    if dot(a.normal, b.normal) > -ALIGN {
+        return None;
     }
-    None
+    let (ta, tb) = (dot(a.vertices[0], a.normal), dot(b.vertices[0], a.normal));
+    if tb > ta - TOL {
+        return None; // b must lie behind a: the two sides of a block
+    }
+    let along = unit(cross(a.normal, d));
+    let (ha, hb) = (range(a, d), range(b, d));
+    let (la, lb) = (range(a, along), range(b, along));
+    let (h0, h1) = (ha.0.max(hb.0), ha.1.min(hb.1));
+    let long = la.1.min(lb.1) - la.0.max(lb.0);
+    (h1 - h0 >= grip - TOL && long >= grip - TOL).then_some(Pair {
+        faces: [a.id, b.id],
+        gap: ta - tb,
+        normal: a.normal,
+        long,
+        ends: [tb, ta],
+        top: h1,
+    })
+}
+
+/// Below the top of the gripped band, nothing sticks out past the jaws.
+fn clear(brep: &Brep, d: V, p: &Pair) -> bool {
+    all_vertices(brep)
+        .filter(|v| dot(**v, d) <= p.top + TOL)
+        .all(|v| {
+            let t = dot(*v, p.normal);
+            t <= p.ends[1] + TOL && t >= p.ends[0] - TOL
+        })
 }
 
 /// A plane face at the bottom (normal `-d`, on the lowest level of the part along `d`), not cut
 /// in this setup, at least `grip` by `grip`, under the whole part (the part does not overhang
 /// it).
-fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
+pub fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
     let low = all_vertices(brep)
         .map(|p| dot(*p, d))
         .fold(f64::MAX, f64::min);

@@ -191,7 +191,7 @@ pub const ENTRIES: Entries = &[
     ("field.travel.axis", "Travel {axis}"),
     ("field.verbose", "Debug: write each run's memory use to SolidCraft's log"),
     ("field.vise_width", "Vise width"),
-    ("field.vise_width.help", "The width of the vise jaws the ways to hold check the part against: 101.6 mm is 4 in, 152.4 mm is 6 in. A setup is offered a vise while the part spans no more than this along the jaws."),
+    ("field.vise_width.help", "The width of the vise jaws the ways to hold check the part against: 101.6 mm is 4 in, 152.4 mm is 6 in. A setup is offered a vise while the two gripped faces are no farther apart than this."),
     // Why the feature of a radius cannot be edited; `{name}` is the feature's name.
     ("fillet.chamfer_faces", "the Fillet feature \"{name}\" picks faces, not edges, so a Chamfer cannot take them; make the chamfer by hand"),
     ("fillet.chamfer_not_constant", "the Fillet feature \"{name}\" is not a constant-radius fillet; make the chamfer there by hand"),

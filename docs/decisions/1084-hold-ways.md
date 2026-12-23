@@ -10,12 +10,12 @@ one row per way (`id`, `name`, `when`, `suits`, `watch`, `source`, `source_check
 the order the advice offers them, and `src/holdways.rs` checks it like the rules check their
 sources (a unique id, a known condition, a source whose pages line up with its books). Each setup
 of the plan is offered at most three ways (`MAX`): the first matching rows in table order, each
-with a reason from this part's geometry and the row's one watch. A round part (a full convex
-cylindrical face) is offered the round ways first: a chuck or collet before V jaws when the axis
-points along the tool, V jaws before the chuck when the part lies across the jaws. The advice is
+with a reason from this part's geometry and the row's one watch. Round stock (a cylinder with the
+whole part inside it, not a boss) is offered the round ways first: a chuck or collet before V jaws
+when the axis points along the tool, V jaws before the chuck when the part lies across it. The advice is
 information, not a finding: the score, the verdict and MACH-HOLD do not change. The vise size is
 the new setting `vise_width` (default 101.6 mm, 4 in; a 6 in vise is 152.4 mm): a setup is offered
-a vise while the part spans no more than it along the jaws. The ways show in the CLI text and
+a vise while the two gripped faces are no farther apart than it. The ways show in the CLI text and
 Markdown, the page, the shop report (a *How to hold* section between the settings and the
 findings), the plugin panel and JSON (`hold_ways`). The four test parts
 (`plain_block`, `low_plate`, `round_bar`, `through_holes`) are written by
@@ -31,21 +31,29 @@ prints are ours and are named below. One file (not one file per row like `rules/
 table has no weights and no second half to split it from, and `rules::fill` has nothing to fill.
 
 **Dropped.** Changing `plan::vise_pair` or the findings for `vise_width` (the issue says the
-advice does not change the score, so the plan keeps its own geometry and only the advice checks
-the width). A finding for a part with no way to hold beyond MACH-HOLD (the advice repeats it
+advice does not change the score, so the plan keeps the first pair that works, and only the advice
+takes the narrowest pair and checks the width). A setting for the opening of the vise (no source
+gives one; the advice takes it as at least the jaw width, states the distance and says to check it). A finding for a part with no way to hold beyond MACH-HOLD (the advice repeats it
 otherwise, and MACH-HOLD already fires). The web page's options (`vise_width` is CLI, MCP and the
 plugin dialog; the page keeps its current options until the owner asks). `suits` is the row's
 general "when it suits" text and is shown in the docs table, not in the panel (the panel shows the
 reason from this part, which is shorter).
 
-The conditions, with the choices that no book numbers: `step_jaws` wants the part lower than it
-is wide along the jaws (Carr Lane p. 334 says "short workpieces" without a number; the comparison
-is ours); `stock_left` wants the setup to cut every face but the holding ones ("the whole outline
-is cut in this setup"); `tabs_frame` wants the part's smallest size under `min_grip` and ranks
-last, because a frame of stock is a design decision made before the part is cut; `plate_clamps`
-wants a seat wider than the vise; the round ways need a face that goes round about 300 degrees or
-more (`cyl`'s own reading of a full cylinder).
+The conditions, with the choices that no book numbers:
+
+- `vise_pair`: of all pairs, the one with the smallest opening. A part longer than the jaws is still
+  offered the vise, with its ends named.
+- `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"
+  without a number). A comparison with the part's width made almost every block "low".
+- `v_jaw`, `chuck_collet`: the cylinder goes round about 300 degrees or more (`cyl`'s own reading) and
+  is at least `min_grip` long. Its surface is that of the stock, so by default it counts as uncut.
+- `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
+  it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
+- `own_holes`: at least two holes, because one screw lets the part turn, all cut by an earlier setup.
+- `plate_clamps`: the part is wider than the vise both ways square to the tool.
+- `tabs_frame`: the part's smallest size is under `min_grip`. It ranks last, because a frame of stock
+  is decided before the part is cut.
 
 **Cost to change.** Another way is one row in the data file and, if its condition is new, one
-constant and one arm in `offer()`. Another surface (the web page) is one option field and one
+constant and one arm in `holdgeo::offer()`. Another surface (the web page) is one option field and one
 render call. Raising `MAX` or the round-first order is one function each.

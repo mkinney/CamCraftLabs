@@ -136,7 +136,7 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | stock | No limit | Stock size: **No limit**, or **Enter the stock size** for the X, Y and Z fields |
 | travel (Machine) | No limit | Machine travel: **No limit**, a machine from the shared list (its travel and coolant), or **Enter the travel** for the X, Y and Z fields |
 | verbose (Debug) | off | Writes each run's memory use to SolidCraft's plugin log (the Log tab has it always) |
-| vise_width | 101.6 mm (4 in) | Width of the vise jaws the ways to hold check the part against (1 < w ≤ 10000 mm); a 6 in vise is 152.4 mm (CamCraftLabs#1084) |
+| vise_width | 101.6 mm (4 in) | Width of the vise jaws; the ways to hold offer a vise while the two gripped faces are no farther apart (1 < w ≤ 10000 mm); a 6 in vise is 152.4 mm (CamCraftLabs#1084) |
 | requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
 The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock, hardened; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
