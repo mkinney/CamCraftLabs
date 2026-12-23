@@ -70,7 +70,7 @@
   "ribbon.fix-finding": "指摘事項を修正",
   "ribbon.intent-edit": "加工意図",
   "ribbon.rate": "評価",
-  "row.places.one": "{n}箇所",
-  "row.places.other": "{n}箇所",
+  "row.places.one": "{n} か所",
+  "row.places.other": "{n} か所",
   "row.points": "、-{points}点"
 }

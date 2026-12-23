@@ -32,5 +32,9 @@ writes job files and checks answers; it calls no model (CamCraftLabs#1106).
    cargo test --release -p machinability-web --test languages
    ```
 
+An action has the same name in both crates (`fix.action.*` and the title of its `entry.fix-*`), and the tests check it. A
+language that ends a sentence with another mark than "." has it in `findings::catalog::full_stop`, and one with its own
+rule for counts in `findings::plural`.
+
 A native speaker who has read a text adds its id to `_reviewed` at the top of its file:
 `"_reviewed": ["wall.what", "wall.why"]`. The tool never replaces such a text.

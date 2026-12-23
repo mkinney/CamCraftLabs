@@ -102,7 +102,7 @@
   "error.reply": "răspuns: {reason}",
   "error.requirement.character": "`{text}` nu face parte dintr-o cerință; scrieți {example}",
   "error.requirement.compare": "indicați >=, >, <=, < sau = și un număr, ca în {example}",
-  "error.requirement.long": "o cerință are cel mult {max} caractere",
+  "error.requirement.long": "o cerință are cel mult {max} de caractere",
   "error.requirement.no": "no {text}: indicați findings, \"cannot be made\", costly, note sau un id de regulă, de exemplu MACH-STOCK",
   "error.requirement.no_what": "no: precizați ce anume, ca în no costly",
   "error.requirement.rule": "no {rule}: nu există o astfel de regulă",

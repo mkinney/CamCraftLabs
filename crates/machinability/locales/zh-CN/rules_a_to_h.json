@@ -22,7 +22,7 @@
   "machinability.rule.MACH-CLOSED-FOLD.why": "折回自身的折边（卷边），其内侧是一个一端被折弯处封闭的间隙。它比最小的刀具还窄，而与间隙一样窄的刀具，其可达长度也够不到间隙深处。任何立铣刀都无法切削它：这种折边靠折弯成形，而不是靠铣削。",
   "machinability.rule.MACH-COOLANT.suggestions.0eb6802c.fix": "对深孔采用啄钻，并清除深型腔中的切屑（吹气或退刀），使切屑不会被二次切削。",
   "machinability.rule.MACH-COOLANT.suggestions.0eb6802c.trade_off": "循环时间更长；吹气会把切屑吹得机床周围到处都是。",
-  "machinability.rule.MACH-COOLANT.suggestions.4a7d4784.fix": "为机床加装喷雾或浇注冷却（带泵和液箱的喷雾套件或浇注套件），并在此处将其设为机床的切削液。",
+  "machinability.rule.MACH-COOLANT.suggestions.4a7d4784.fix": "为机床加装喷雾或浇注冷却（喷雾套件，或带泵和液箱的浇注套件），并在此处将其设为机床的切削液。",
   "machinability.rule.MACH-COOLANT.suggestions.4a7d4784.trade_off": "需要套件费用；采用浇注冷却的机床需要防护罩，切削液必须保持清洁。",
   "machinability.rule.MACH-COOLANT.suggestions.5f20f3b9.fix": "使用专为干式切削这种材料制造的涂层硬质合金刀具。",
   "machinability.rule.MACH-COOLANT.suggestions.5f20f3b9.trade_off": "刀具更贵；涂层不能把切屑带出深孔。",

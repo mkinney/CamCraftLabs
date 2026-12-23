@@ -50,7 +50,7 @@
   "machine.fact.why": "Limita mașinii: {facts}.",
   "machine.file.speeds": "fișierul de mașină {id}: turația minimă este peste cea maximă",
   "machine.file.units": "fișierul de mașină {id}: unități '{units}', nu inch sau mm",
-  "machine.many": "mașina '{query}': {n} mașini corespund, indicați un singur id: {ids}",
+  "machine.many": "mașina '{query}': {n} de mașini corespund, indicați un singur id: {ids}",
   "machine.missing.largest_tool": "diametrul maxim al sculei",
   "machine.missing.longest_tool": "lungimea maximă a sculei",
   "machine.missing.lowest_speed": "turația minimă a arborelui principal",

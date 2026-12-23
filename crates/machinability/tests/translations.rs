@@ -107,4 +107,25 @@ fn a_language_holds_for_one_call_and_then_goes_back() {
 fn a_romanian_count_has_its_de_from_20() {
     let places = |n: &str| with_language("ro", || tf("problems.place.other", &[("n", &n)]));
     assert_eq!([places("2"), places("20")], ["2 locuri", "20 de locuri"]);
+    let machines = |n: &str| {
+        let args: [(&str, &dyn std::fmt::Display); 3] = [("query", &"x"), ("n", &n), ("ids", &"")];
+        with_language("ro", || tf("machine.many", &args))
+    };
+    assert!(machines("2").contains(" 2 mașini"), "{}", machines("2"));
+    assert!(machines("20").contains(" 20 de mașini"));
+}
+
+/// The summary of a part with problems has no Latin full stop in Chinese and Japanese.
+#[test]
+fn a_summary_has_the_full_stop_of_its_language() {
+    let of = |tag: &str| {
+        with_language(tag, || {
+            machinability::summary::summary(1, "x", &["top".to_string()], &["y".to_string()])
+        })
+    };
+    for tag in ["zh-CN", "ja"] {
+        assert!(of(tag).starts_with("X。 "), "{}", of(tag));
+        assert!(!of(tag).contains('.'), "{}", of(tag));
+    }
+    assert!(of("en").starts_with("X. "), "{}", of("en"));
 }

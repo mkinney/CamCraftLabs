@@ -32,6 +32,11 @@ pub fn language() -> &'static str {
     LANGUAGE.get()
 }
 
+/// The full stop of the user's language, for a sentence that the code ends.
+pub fn full_stop() -> char {
+    findings::catalog::full_stop(language())
+}
+
 /// Runs `f` with the texts in `language` (`de`, `de-CH`, `zh_CN`), or in English when no catalog
 /// serves it. The language before it comes back when `f` ends, in a panic too. It holds for this
 /// thread only. The web page gives a language; SolidCraft's plugin API does not say it yet.
