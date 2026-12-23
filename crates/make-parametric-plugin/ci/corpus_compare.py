@@ -157,7 +157,8 @@ def verdict(base, mine, hand, sketch=False):
     - "moves": a sketch dimension (`sketch`) that gives the part the size that the typed number
       gives, in another place. SolidCraft does that, also without the plugin: a typed dimension
       keeps its first point, and one that names a parameter may move both ends (its
-      crates/engine/src/cmd/parameters.rs, `keep_dimension_start`). Listed, not counted as follows;
+      crates/engine/src/cmd/parameters.rs, `keep_dimension_start`; reported:
+      https://github.com/tangency-labs/solidcraft/issues/38040). Listed, not counted as follows;
     - "fail": the parameter does something else than the typed numbers, or nothing when they do
       something."""
     if "up" not in mine:
