@@ -10,19 +10,54 @@
 ## Steps
 
 1. Draft: one Claude Sonnet agent per job of about 1,500 words, with the translator rules, the glossary rows of the job, the errors that came back in earlier languages, and the English page text around the segments.
-2. Refused answers went back to Sonnet once with the reason; what was still refused went to Claude Opus. What Opus could not fix stays open (counted below).
+2. Refused answers went back to Sonnet once with the reason; what was still refused went to Claude Opus. The 29 segments that were open after that were answered later in the same run, so none is refused now.
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 13 class A in 5113 warning segments (0.25 in 100).
+6. Third meaning read, by fresh readers that had no part in the steps above: see [Read 3](#read-3). Then `build` and `check` again.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 5 (7) | 5 / 0 (5) | not run | 1 / 7 |
-| site/content | 4726 | 4697 | 29 | 33 / 72 (104) | 8 / 17 (24) | not run | 6 / 131 |
+| docs/user-guide | 530 | 530 | 0 | 2 / 5 (7) | 5 / 0 (5) | 1 / 2 (3) | 1 / 7 |
+| site/content | 4697 | 4697 | 0 | 33 / 72 (104) | 8 / 17 (24) | 1 / 84 (85) | 6 / 136 |
+
+## Read 3
+
+A third meaning read (2026-12-23) by 43 Claude Opus readers with an empty context.
+
+- **What was read:** a script listed each segment whose English has a warning or a prohibition, `only`, `not`, `never`,
+  `must`, an order word, an axis, a direction, a side, a sign, a limit, `clamp`, `spindle` or `collision`. That is 3269 of
+  the 5227 segments (286 of the user guide, 2983 of the website), in 41 parts of about 80.
+- **Test of the readers:** 164 faults (for example a lost "not" or "only", before/after, above/below, "must" turned into "may") were
+  put into the readers' copies. They found 161. The 3 that they missed all drop "tylko" (only), so a lost "only" is the fault
+  that this read is most likely to have passed. Two more parts gave the true text of these 164 segments to other readers.
+- **How the readers ran:** as subagents of the job, at most 5 at a time, and not as separate command-line calls. Their
+  tokens were not recorded, so the table at the end leaves them out.
+
+| Read 3 | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 2 | 86 | 88 |
+| Same faults in other segments, found by a search after the read | not classed | not classed | 264 |
+
+Each correction was compared with the English before it was applied; some got other words than the reader proposed. All 352
+went through the tool's checks with no refusal. Four fresh readers then read the changed segments again, with 16 planted
+faults: they found 15 (the missed one again drops "tylko") and one real class B fault, which was fixed and not read again.
+Class A is not above 10, so there was no fourth read.
+
+- **A, the first cut (39be0503):** the text said "through the whole program", which the English does not, and called the
+  overrides only "korekcje", the word for tool compensation. Now "z nisko ustawionymi korekcjami (override)".
+- **A, offsets (c85144cd):** "offsets" was only the tool compensation. Now the work offsets are named too.
+- **B, one word for one thing:** gouge is "wcięcie w część" (was also "podcięcie", which is an undercut); infeed is
+  "dosuw"; the setup is "zamocowanie"; wear is "zużycie"; the swing of an index is "przestrzeń obrotu przy indeksowaniu".
+- **B, names on the screen:** operation names stay in English, as the app shows them. Headings and the names of settings are
+  "English (Polish)". Clearance is a height where the English means a height.
+
+Open for the native reader: the words for wood routers, for EDM skim passes and for flutes; "ball-nose", "viewport" and
+"trunnion"; some variants of link names on the posting page.
+
+Not read a third time: the 1958 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -44,7 +79,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 6af3e681a9b8eb9f: 'datum face' is already 'ściankę bazową': 'bazowa' is the adjective of the glossary word 'baza' and the normal shop form for a datum face.
 - `site/content` 56c1106e17fc2006: 'pocket floor' is already 'dna kieszeni': 'dna' is the genitive of the glossary word 'dno'.
 - `site/content` ddbe3116657b9a0b: The text already uses the glossary word: "ustawia tam bazę" has "bazę", the accusative singular of "baza", for "sets a datum there"; the checker missed the inflection.
-- `site/content` db748af1d1c0a5d8: "slot" is already "rowku" and "rowkach", correct inflections of "rowek" that the checker missed. Not flagged, but worth a review: "strefę przejścia" for "the cut" can read as "transition zone"; "strefę skrawania" is the usual term.
+- `site/content` db748af1d1c0a5d8: "slot" is already "rowku" and "rowkach", correct inflections of "rowek" that the checker missed.
 - `site/content` dfd02a7d435df612: "slots" is already "rowkach", the correct locative plural of "rowek" that the checker missed.
 - `site/content` 70cd58ef387d6b3c: The text already uses the glossary word: "dnie" in "Na płaskim dnie" is the locative of "dno"; the checker missed the inflection.
 - `site/content` cc942d8b7b79fb31: The text already uses the glossary word: "bazy" in "od wspólnej bazy" is the genitive of "baza"; the checker missed the inflection.
@@ -56,7 +91,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` c30b537f2f585d18: The text already uses the glossary word: "rowków" is the genitive plural of "rowek" (fleeting e), missed by the checker.
 - `site/content` b9215ba549e3dfb6: The text already uses the glossary word: "rowków" is the genitive plural of "rowek"; the checker missed the inflection.
 - `site/content` e8ea866d679caef3: "air" here means that CamCraft assumes there is no material past the end of the stock, not a tool move at feed in empty space; "puste przejście" (air cut) would be the wrong sense. (other sense: air)
-- `site/content` 39be050325f4c6a1: "First cut" here is the first run of the program in material, not one pass; "pierwsze przejście" would limit the low overrides and the hand on feed hold to the first pass, so "pierwsze skrawanie" stands ("przez cały program" is not in the English words, it only spells out this sense). (other sense: cut)
+- `site/content` 39be050325f4c6a1: "First cut" here is the first run of the program in material, not one pass; "pierwsze przejście" would limit the low overrides and the hand on feed hold to the first pass, so "pierwsze skrawanie" stands. (other sense: cut)
 - `site/content` 596c2903ef5b1a9e: "floor" is already translated with the glossary word: "na dnie kieszeni" has "dnie", the locative of "dno", which the checker missed.
 - `site/content` 0549d9af614034b6: "floor" is already translated with the glossary word: "powierzchnię dna" has "dna", the genitive of "dno". "Pocket" occurs only in the menu path "2D tab > Pocket", an app label that stays in English; the feature itself is called "recess" (zagłębienie) in the English. (other sense: pocket)
 - `site/content` 6339ad1dab6691ea: Already uses the glossary word: "dna" is the genitive singular of "dno" (ścianę dna kieszeni = the pocket's floor face); the checker missed the inflection.
@@ -75,11 +110,8 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` cc140053f71804bd: "datum face" is already "ścianę bazową": "bazowa" is the adjective of the glossary word "baza" and the normal Polish shop term for a datum face; the checker missed the form.
 - `site/content` 0d11a70f37a4c3f7: joint: here the 'joint positions' are the positions of all machine axes (linear and rotary) that the post solves without TCP, not an assembly joint; 'połączenie' would be wrong and 'para obrotowa' would leave out the linear axes, so 'położenia osi maszyny' stands. (other sense: joint)
 - `site/content` 9bcdafae32b08022: joint: the text already uses the glossary word 'para obrotowa' in the genitive plural ('solver par obrotowych A/B'); the checker missed the inflection.
-- `site/content` 162ced82b6bf8fa1: offset: here it is the name of a milling operation with parallel shifted passes; 'korekcja' is the stored tool correction on the control and would be wrong, so 'Odsunięcie' stands. (other sense: offset)
-- `site/content` 11ea814649d84283: offset: 'Rotary Offset' is the name of an operation with shifted passes; 'korekcja' is the stored tool correction on the control and would be wrong, so 'Odsunięcie' stands. (other sense: offset)
 - `site/content` 0c359ef074ba9030: offset: here it is the geometric shift of the machining boundary, not a stored correction on the control, so 'korekcja' would be wrong and 'odsunięcie' stands. datum: the text already uses 'baza' in the genitive ('wskazania bazy'); the checker missed the inflection. (other sense: offset)
 - `site/content` 9b112e2358d46e30: slot is already translated with the glossary word: "rowka" (three times) is the genitive singular of "rowek"; the other Slot words are operation names that stay in English.
-- `site/content` 4ebb8076181e1867: floor is already translated with the glossary word: "dnie" is the locative singular of "dno".
 - `site/content` c65bfb27ff80baa9: "floor" is already translated with the glossary word: "dnie" in "na ściance i dnie" is the locative singular of "dno"; the checker missed the inflection.
 - `site/content` e30c999bba5ccdc1: "Tool and cutting data" is the name of a parameter group in the app, so it stays in English as the user sees it on screen; neither term is used as running text here. Separate from the flag: "po wyłączeniu przejścia" can be misread as switching off the passes; "po wyłączeniu tej opcji przejścia" woul (other sense: tool, cutting data)
 - `site/content` a5883648d8468020: The text already uses the glossary word: "rowka" is the genitive of "rowek" ("do wąskiego otwartego rowka").
@@ -164,13 +196,23 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 9614796f3ebdbd8a: 'parts that fit the selected part' is a verb for compatibility; 'części pasujące do' says this, while the noun 'pasowanie' means a tolerance fit between mating parts. (other sense: fit)
 - `site/content` 1f9a359655ce069d: "stock presets" means ready-made standard size presets, not the raw block the part is cut from; "półfabrykat" would be wrong, and "gotowych, standardowych zestawów wymiarów" says it correctly. (other sense: stock)
 - `site/content` 7fe68f312a9c0328: The text already uses the glossary word: "bazę" is the accusative singular of "baza"; the checker missed the inflection.
+- `site/content` 38b88ec3eac4b0dc: "rowka" is a form of the word "rowek"; the checker missed the inflection.
+- `site/content` 5e0c664ecd958491: "rowka" is a form of the word "rowek"; the checker missed the inflection.
+- `site/content` 9b1846462a67d98e: "rowka" is a form of the word "rowek"; the checker missed the inflection.
+- `site/content` ccfc566e4c2b7b4d: "rowka" is a form of the word "rowek"; the checker missed the inflection.
+- `site/content` f5eed098e6576b1d: "rowków" is a form of the word "rowek"; the checker missed the inflection.
+- `site/content` 4a211dffd50d9858: "narzędzia kulkowego" is a form of the word "narzędzie kulkowe"; the checker missed the inflection.
+- `site/content` 71f76d16046ada99: "narzędzia kulkowego" is a form of the word "narzędzie kulkowe"; the checker missed the inflection.
+- `site/content` baf43ca403d5ff95: "zagłębia się" is a form of the word "zagłębianie"; the checker missed the inflection.
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 542 uses, 446 ok, 90 other sense, 6 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7597 uses, 6349 ok, 1146 other sense, 102 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 543 uses, 446 ok, 91 other sense, 6 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7597 uses, 6249 ok, 1242 other sense, 106 violations.
 
 ## Time and tokens
+
+Without read 3.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

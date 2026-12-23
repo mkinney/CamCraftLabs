@@ -42,7 +42,7 @@
 - [Klawiatura i mysz](pl/guide/getting-started/keyboard-and-mouse.md)
 - [Typowe przebiegi pracy](pl/guide/getting-started/workflows.md)
 - [Od modelu do maszyny](pl/guide/model-to-machine.md)
-- [Obróbka wieloosiowa](pl/guide/multi-axis/_index.md)
+- [Multi-axis (obróbka wieloosiowa)](pl/guide/multi-axis/_index.md)
 - [Kontrole w obróbce wieloosiowej](pl/guide/multi-axis/checks.md)
 - [Ciągła obróbka 4-osiowa: operacje na osi obrotowej](pl/guide/multi-axis/continuous-4-axis.md)
 - [Obróbka indeksowana: 3+1 i 3+2](pl/guide/multi-axis/indexed.md)

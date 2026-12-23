@@ -34,17 +34,17 @@ Kolor niebieski pokazuje ruch w operacji; przerywany pomarańczowy pokazuje doj�
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Szerokość szczeliny cięcia | Dysza: średnica dyszy |
-| Geometry | Korekcja | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
-| Geometry | Kierunek | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
-| Geometry | Strona otwartego ciągu | Na linii środkowej |
-| Geometry | Wysyłaj łuki jako odcinki | wył. (tolerancja odcinków 0.01 po włączeniu) |
-| Wysokości | Odstęp bezpieczeństwa (strumień wyłączony) / Góra arkusza / Dół arkusza | z zamocowania |
-| Przejścia | Przytrzymanie mostkami | wyłączona |
-| Dobieg / wybieg | Kształt dobiegu i wybiegu | Łuk |
-| Dobieg / wybieg | Długość dobiegu / Długość wybiegu | 3 / 2 |
-| Posuwy | Posuw cięcia | 100 |
-| Posuwy | Czas przebijania / Opóźnienie ścierniwa | 1 / 0 |
+| Geometry | Kerf width (szerokość szczeliny cięcia) | Dysza: średnica dyszy |
+| Geometry | Compensation (korekcja) | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
+| Geometry | Direction (kierunek) | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
+| Geometry | Open run side (strona otwartego ciągu) | Na linii środkowej |
+| Geometry | Send arcs as lines (wysyłaj łuki jako odcinki) | wył. (tolerancja odcinków 0.01 po włączeniu) |
+| Heights (wysokości) | Clearance (wysokość bezpieczna, strumień wyłączony) / Top of sheet (góra arkusza) / Bottom of sheet (dół arkusza) | z zamocowania |
+| Passes (przejścia) | Hold with tabs (przytrzymanie mostkami) | wyłączona |
+| Lead in (dobieg) / Lead out (wybieg) | Lead shape (kształt dobiegu i wybiegu) | Łuk |
+| Lead in (dobieg) / Lead out (wybieg) | Lead-in length (długość dobiegu) / Lead-out length (długość wybiegu) | 3 / 2 |
+| Feeds (posuwy) | Cut feed (posuw cięcia) | 100 |
+| Feeds (posuwy) | Pierce time (czas przebijania) / Abrasive delay (opóźnienie ścierniwa) | 1 / 0 |
 
 **Szczelina cięcia.** Torem jest środek strumienia: każdy ruch tnący przebiega po stronie odpadu, w odległości połowy szerokości szczeliny od części. Na górze arkusza wykonywane jest jedno przejście na wylot; nie ma stopni głębokości.
 

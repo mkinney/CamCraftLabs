@@ -1,5 +1,5 @@
 +++
-title = "Obróbka wieloosiowa"
+title = "Multi-axis (obróbka wieloosiowa)"
 description = "Indeksowana i symultaniczna obróbka wieloosiowa: co CamCraft robi dla każdego rodzaju, jak go skonfigurować i co jest sprawdzane."
 sort_by = "weight"
 weight = 5

@@ -32,7 +32,7 @@ Postprocesory z wyjściem TCP zapisują oś obrotową, która zmienia położeni
 
 ## Checks
 
-Operacje na osi obrotowej wykonują radialną kontrolę pola: pas roboczy frezu względem dopasowanej powłoki, półfabrykatu i części, pod kątem podcięć. W przypadku siatki zaimportowanej mniej dokładnie, niż zapewniano, nadwyżka jest odejmowana od odchyłki dopuszczalnej w tej kontroli, a gdy ją przekracza, operacja jest odrzucana. Półfabrykat to bryła półfabrykatu z zamocowania.
+Operacje na osi obrotowej wykonują radialną kontrolę pola: pas roboczy frezu względem dopasowanej powłoki, półfabrykatu i części, pod kątem wcięć w część. W przypadku siatki zaimportowanej mniej dokładnie, niż zapewniano, nadwyżka jest odejmowana od odchyłki dopuszczalnej w tej kontroli, a gdy ją przekracza, operacja jest odrzucana. Półfabrykat to bryła półfabrykatu z zamocowania.
 
 ## Powierzchnie czołowe i uchwyt tokarski
 

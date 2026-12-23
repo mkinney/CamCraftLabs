@@ -10,9 +10,9 @@ Każde zamocowanie ma jeden początek układu współrzędnych obrabianego przed
 
 ## Gdzie CamCraft podaje położenie początku układu
 
-- **The WCS page** (kliknij w przeglądarce wiersz **WCS** danego zamocowania). Linia pod nagłówkiem podaje słownie, gdzie znajduje się początek układu współrzędnych obrabianego przedmiotu, na przykład `G54 origin: top of stock, front-left corner - the program's zero point`.
+- **Strona WCS** (kliknij w przeglądarce wiersz **WCS** danego zamocowania). Linia pod nagłówkiem podaje słownie, gdzie znajduje się początek układu współrzędnych obrabianego przedmiotu, na przykład `G54 origin: top of stock, front-left corner - the program's zero point`.
 - **The setup sheet** ma te same słowa w swojej linii `origin:`, pod numerami układu współrzędnych obrabianego przedmiotu.
-- **The viewport** rysuje początek układu jako trójkę osi układu współrzędnych obrabianego przedmiotu.
+- **Okno widoku** rysuje początek układu jako trójkę osi układu współrzędnych obrabianego przedmiotu.
 
 Te słowa określają położenie początku układu względem bryły półfabrykatu, a gdy nie ma półfabrykatu, względem obrysu modelu. Lewo i prawo biegną wzdłuż X, przód i tył wzdłuż Y (stoisz z przodu, przy -Y), a dół i góra wzdłuż Z. Początek, który nie leży w narożniku, w środku krawędzi ani w środku bryły, jest zamiast tego podawany jako odległości od lewego boku, przodu i góry bryły.
 

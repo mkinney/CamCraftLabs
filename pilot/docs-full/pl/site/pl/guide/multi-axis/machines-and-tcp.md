@@ -15,7 +15,7 @@ weight = 1
 Drzewo `parts` w pliku maszyny podaje każdą oś w kolejności, w jakiej się porusza. Część będąca osią obrotową ma kierunek `axis` (linię, wokół której się obraca), `travel` w stopniach oraz części poniżej niej. Wynikają z tego trzy rzeczy:
 
 - **Czy maszyna wychyla narzędzie?** CamCraft odpowiada na to geometrycznie. Maszyna może wychylać, jeśli któraś oś obrotowa podaje kierunek, który nie jest kolumną Z. Stół C (oś wzdłuż Z) niczego nie wychyla. Oś obrotowa bez podanego kierunku jest traktowana jako niewychylająca niczego: możliwość musi być zadeklarowana, nigdy nie jest zakładana.
-- **Czy oś obrotowa obraca przedmiot obrabiany, czy narzędzie?** Oś obrotowa, pod którą w drzewie znajduje się głowica, obraca narzędzie; oś bez głowicy obraca przedmiot obrabiany. [Kontrola zataczania przy indeksowaniu](@/guide/multi-axis/checks.md) dotyczy tylko osi obrotowych obracających przedmiot obrabiany.
+- **Czy oś obrotowa obraca przedmiot obrabiany, czy narzędzie?** Oś obrotowa, pod którą w drzewie znajduje się głowica, obraca narzędzie; oś bez głowicy obraca przedmiot obrabiany. [Kontrola przestrzeni obrotu przy indeksowaniu](@/guide/multi-axis/checks.md) dotyczy tylko osi obrotowych obracających przedmiot obrabiany.
 - **Które limity obowiązują?** Zakres przesuwu każdej osi obrotowej jest oceniany dla każdego ruchu, a osie liniowe są oceniane względem własnych skoków.
 
 ## Maszyny ze stołem, z głowicą i z głowicą wychylną

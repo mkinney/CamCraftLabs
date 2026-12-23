@@ -83,9 +83,9 @@ Podczas inicjalizacji wczytywany jest skrypt, sprawdzane są opcje i obsługiwan
 | `TOOL` | `onToolChange(number, name)`, wewnątrz ewentualnych makr wymiany narzędzia. |
 | Granice sekcji | `onSection()` i `onSectionEnd()`. Etykieta nie jest argumentem. |
 | Ruch | Najpierw `onCommand(name)`: `Rapid`, `Linear` lub `Circular`; następnie `onRapid()`, `onLinear()` lub `onCircular()`. Zagłębianie używa `onPlunge()`, jeśli jest zdefiniowane, a w przeciwnym razie `onLinear()`. |
-| Cykl | `onCommand("Drilling")`, następnie `onCycle()`, `onCyclePoint()`, `onDwell(seconds)` dla dodatniej przerwy czasowej oraz `onCycleEnd()`. |
+| Cycle (cykl) | `onCommand("Drilling")`, następnie `onCycle()`, `onCyclePoint()`, `onDwell(seconds)` dla dodatniej przerwy czasowej oraz `onCycleEnd()`. |
 | Ostrzeżenie | `onComment(text)`. Pozostaje to liczonym ostrzeżeniem, nawet jeśli hook niczego nie wyprowadza. |
-| Korekcja | `onRadiusCompensation(side)`, gdzie strona to `left`, `right` lub `off`. |
+| Compensation (korekcja) | `onRadiusCompensation(side)`, gdzie strona to `left`, `right` lub `off`. |
 | Granice cyklu gwintowania | `onThreadCycle()` i `onThreadCycleEnd()`. Jawne przejścia ruchu nadal następują; postprocesor używający natywnego cyklu musi sam odfiltrować te przejścia. |
 | Obsługa części | `onPartLoading()`, `onPartUnloading()`, `onPartTransfer()`. |
 | Żądanie pomiaru | `onProbe()`. To coś innego niż ruch sondowania. |
@@ -133,7 +133,7 @@ Strumień `.cnc` zaczyna się od `; HSMW-CNC v1`. Bez tego nagłówka parser prz
 | `JET ON Cid OUTER` / `INNER` / `OPEN`, `JET OFF Cid` | Otwarcie lub zamknięcie strumienia dla jednego zarysu. |
 | `START X i Y i Z i` / `END` | Starsze znaczniki pozycji, przetwarzane bez hooka. |
 
-Typy cykli to `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` i `FINEBORE`. Parser przyjmuje też słowa z kluczem zapisane łącznie lub rozdzielnie, takie jak `X1000`, `X 1000`, `X:1000` lub `X=1000`. Rekordy gwintu wymagają `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; opcjonalne flagi to `ALT 1`, `REP 1`, `DIP 1` i `AIR 1` (szybki ruch wcięcia w cyklu odbywa się w wolnej przestrzeni, poza materiałem). LEAD to dziesiętna wartość skoku w milimetrach; ANGLE jest w stopniach. Pozostałe słowa geometryczne są w mikrometrach. HAND to `right` lub `left`.
+Typy cykli to `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` i `FINEBORE`. Parser przyjmuje też słowa z kluczem zapisane łącznie lub rozdzielnie, takie jak `X1000`, `X 1000`, `X:1000` lub `X=1000`. Rekordy gwintu wymagają `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; opcjonalne flagi to `ALT 1`, `REP 1`, `DIP 1` i `AIR 1` (szybki ruch dosuwu w cyklu odbywa się w wolnej przestrzeni, poza materiałem). LEAD to dziesiętna wartość skoku w milimetrach; ANGLE jest w stopniach. Pozostałe słowa geometryczne są w mikrometrach. HAND to `right` lub `left`.
 
 ## Właściwości dostępne dla hooków
 

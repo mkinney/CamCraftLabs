@@ -73,7 +73,7 @@
 {"hash": "9edcd3f21a93a99f", "source": "Ctrl+0", "text": "Ctrl+0", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "f58311f3b3e88db9", "source": "Cmd+0", "text": "Cmd+0", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "85eeb5a735d4a71c", "source": "Viewport mouse", "text": "Mysz w oknie widoku", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "29ac7e56b3b4654f", "source": "Orbit", "text": "Obracanie widoku", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "29ac7e56b3b4654f", "source": "Orbit", "text": "Orbit (ruch orbitalny)", "model": "Claude Sonnet draft, Claude Opus read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "1fb2109a4a19df8c", "source": "Drag with the left button (past a 4 px travel), or drag with the middle button", "text": "Przeciągnij lewym przyciskiem (po przesunięciu o więcej niż 4 px) albo przeciągnij środkowym przyciskiem", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "d6871ade004e635c", "source": "Same. Middle-drag needs a middle button", "text": "Tak samo. Przeciąganie środkowym przyciskiem wymaga myszy ze środkowym przyciskiem", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "fd92d952db92eff5", "source": "Pan", "text": "Przesuwanie widoku", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}

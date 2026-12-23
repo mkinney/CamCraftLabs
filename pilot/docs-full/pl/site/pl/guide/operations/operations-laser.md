@@ -36,18 +36,18 @@ Postprocesor odrzuca, wskazując z nazwy: sekcję bez mocy lasera (tor frezowani
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Szerokość szczeliny cięcia | Głowica laserowa: średnica głowicy laserowej |
-| Geometry | Korekcja | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
-| Geometry | Kierunek | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
-| Geometry | Strona otwartego ciągu | Na linii środkowej |
-| Geometry | Wysyłaj łuki jako odcinki | wył. (tolerancja odcinków 0.01 po włączeniu) |
-| Wysokości | Odstęp bezpieczeństwa (wiązka wyłączona) / Góra arkusza / Dół arkusza | z zamocowania |
-| Przejścia | Przytrzymanie mostkami | wyłączona |
-| Dobieg / wybieg | Kształt dobiegu i wybiegu | Łuk |
-| Dobieg / wybieg | Długość dobiegu / Długość wybiegu | 2 / 1 |
-| Posuwy | Posuw cięcia | 600 |
-| Posuwy | Moc | 50 % |
-| Posuwy | Czas przebijania | 0.5 |
+| Geometry | Kerf width (szerokość szczeliny cięcia) | Głowica laserowa: średnica głowicy laserowej |
+| Geometry | Compensation (korekcja) | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
+| Geometry | Direction (kierunek) | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
+| Geometry | Open run side (strona otwartego ciągu) | Na linii środkowej |
+| Geometry | Send arcs as lines (wysyłaj łuki jako odcinki) | wył. (tolerancja odcinków 0.01 po włączeniu) |
+| Heights (wysokości) | Clearance (wysokość bezpieczna, wiązka wyłączona) / Top of sheet (góra arkusza) / Bottom of sheet (dół arkusza) | z zamocowania |
+| Passes (przejścia) | Hold with tabs (przytrzymanie mostkami) | wyłączona |
+| Lead in (dobieg) / Lead out (wybieg) | Lead shape (kształt dobiegu i wybiegu) | Łuk |
+| Lead in (dobieg) / Lead out (wybieg) | Lead-in length (długość dobiegu) / Lead-out length (długość wybiegu) | 2 / 1 |
+| Feeds (posuwy) | Cut feed (posuw cięcia) | 600 |
+| Feeds (posuwy) | Power (moc) | 50 % |
+| Feeds (posuwy) | Pierce time (czas przebijania) | 0.5 |
 
 **Szczelina cięcia.** Tor to środek wiązki: każdy ruch tnący przebiega w odległości połowy szczeliny cięcia od części, po stronie odpadu. Wykonywane jest jedno przejście na wylot, na wysokości góry arkusza; nie ma kroków głębokości.
 

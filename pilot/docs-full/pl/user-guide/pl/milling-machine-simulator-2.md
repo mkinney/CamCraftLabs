@@ -23,7 +23,7 @@ Wartości, które nie są znane, są oznaczone w pliku maszyny jako EXAMPLE albo
 ## Przygotowanie zadania w CamCraft
 
 1. **Maszyna:** wybierz `Horizontal 5-axis A/B (G550-style, MMS2)` dla zamocowania. Postprocesor tej maszyny to `Fanuc`.
-2. **Opcja postprocesora:** w opcjach postprocesora Fanuc (grupa "Behavior") ustaw **Tool offset words** na **Mounted tool**. Gra pobiera długość i promień narzędzia znajdującego się we wrzecionie, więc postprocesor zapisuje wtedy `G43`, `G43.4` i `G41`/`G42` bez słowa `H` i bez słowa `D`. Przy tej opcji postprocesor odrzuca korekcję zużywania: gra stosuje pełny promień narzędzia. Z wiersza poleceń: `--option toolOffsetWords=mounted`.
+2. **Opcja postprocesora:** w opcjach postprocesora Fanuc (grupa "Behavior") ustaw **Tool offset words** na **Mounted tool**. Gra pobiera długość i promień narzędzia znajdującego się we wrzecionie, więc postprocesor zapisuje wtedy `G43`, `G43.4` i `G41`/`G42` bez słowa `H` i bez słowa `D`. Przy tej opcji postprocesor odrzuca korekcję zużycia: gra stosuje pełny promień narzędzia. Z wiersza poleceń: `--option toolOffsetWords=mounted`.
 3. **Przesunięcie punktu zerowego (WCS):** X, Y i Z programu muszą przy A0 B0 być takie same jak w grze. Obróć układ współrzędnych obrabianego przedmiotu (WCS) danego zamocowania w następujący sposób:
    - oś X układu współrzędnych obrabianego przedmiotu biegnie wzdłuż osi X maszyny (od lewej do prawej, gdy stoisz przodem do stołu);
    - oś Y układu współrzędnych obrabianego przedmiotu jest skierowana w górę, od powierzchni stołu (dla części zamodelowanej z osią Z w górę oś Y tego układu to +Z modelu);

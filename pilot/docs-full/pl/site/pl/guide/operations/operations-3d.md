@@ -46,19 +46,19 @@ Tor obróbki zgrubnej całego modelu czyści obszar aż do konturu półfabrykat
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Głębokość skrawania | 5 |
-| Wysokości | Przeskok poniżej odstępu bezpieczeństwa (Z powrotu) | wyłączone: każde połączenie wznosi się na wysokość odstępu bezpieczeństwa Clearance Z |
-| Przejścia | Szerokość frezowania | 3 |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Przejścia | Strategia | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
-| Przejścia | Początek przejść | Auto (Inside, Outside: odczytywane przez Waterline, Offset rings i poziomy zastępcze Adaptive) |
-| Przejścia | Optimal load (% D) | około 14.6 (używane przez Adaptive i Offset rings) |
-| Przejścia | Metoda (tylko Adaptive) | Spiral (Trochoidal) |
-| Przejścia | Powłoki odsunięte | wyłączona |
-| Przejścia | Obróbka zgrubna resztek | wyłączona |
-| Przejścia | Optymalizacja posuwu | wyłączona |
-| Dobieg / wybieg | Wejście | Helix, promień dobrany do narzędzia (1 bez narzędzia); dostępne są także Plunge (zagłębianie), Ramp i Arc |
-| Dobieg / wybieg | Między przejściami / Między poziomami | Pozostań na dole / Płaszczyzna odstępu bezpieczeństwa |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Heights (wysokości) | Hop below clearance (przeskok poniżej bezpiecznej wysokości; Retract Z) | wyłączone: każde połączenie wznosi się na wysokość odstępu bezpieczeństwa Clearance Z |
+| Passes (przejścia) | Stepover (szerokość frezowania) | 3 |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Passes (przejścia) | Strategy (strategia) | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
+| Passes (przejścia) | Pass starts at (początek przejść) | Auto (Inside, Outside: odczytywane przez Waterline, Offset rings i poziomy zastępcze Adaptive) |
+| Passes (przejścia) | Optimal load (% D) | około 14.6 (używane przez Adaptive i Offset rings) |
+| Passes (przejścia) | Method (metoda, tylko Adaptive) | Spiral (Trochoidal) |
+| Passes (przejścia) | Offset shells (powłoki odsunięte) | wyłączona |
+| Passes (przejścia) | Rest roughing (obróbka zgrubna resztek) | wyłączona |
+| Passes (przejścia) | Feed optimization (optymalizacja posuwu) | wyłączona |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Helix, promień dobrany do narzędzia (1 bez narzędzia); dostępne są także Plunge (zagłębianie), Ramp i Arc |
+| Lead in (dobieg) / Lead out (wybieg) | Between passes (między przejściami) / Between levels (między poziomami) | Keep down (pozostań na dole) / Clearance plane (płaszczyzna odstępu bezpieczeństwa) |
 
 Adaptive planuje każdy poziom przy stałym obciążeniu; poziom, którego planer nie przyjmie, jest obrabiany strategią Offset rings, a tor o tym informuje. Taki poziom zaczyna pierścienie tam, gdzie wskazuje **Pass starts at** (Inside lub Outside); przy ustawieniu Auto zachowuje kolejność Offset rings, a uwaga do toru podaje stronę. W Adaptive ustawienie **Method** wybiera Spiral lub Trochoidal. Trochoidal czyści każdy poziom pętlami, które pozostają wewnątrz obszaru tego poziomu. Pętle wchodzą w materiał własną linią śrubową wytaczania i łączą się po płaszczyźnie powrotu, więc na poziomie trochoidalnym ustawienia wejścia i połączeń nie są odczytywane. Poziom, którego pętle nie mogą obrobić, jest obrabiany według planu Spiral, a tor podaje jego Z. Powłoki odsunięte i obróbka zgrubna resztek zachowują Offset rings. **Offset shells** pozwala pierścieniom podążać za powierzchnią modelu między poziomami, więc stroma ścianka jest obrabiana jak przy strategii Waterline, a nie schodkowo. **Rest roughing** dodaje końcową serię poziomów o połowie kroku dla tego, co poziomy pozostawiają. **Feed optimization** przy cięższym skrawaniu zmniejsza posuw poniżej zaprogramowanego (nigdy nie zwiększa go powyżej).
 
@@ -110,19 +110,19 @@ Gdy opcja **Entry positions (pre-drilled)** jest włączona, na każdym poziomie
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Górne Z / Dolne Z | góra modelu / dół modelu: płaszczyzna pierwszego pierścienia i płaszczyzna ostatniego poziomu |
-| Wysokości | Przeskok poniżej odstępu bezpieczeństwa (Z powrotu) | wyłączona |
-| Przejścia | Wzór | Parallel |
-| Przejścia | Wysokość grzbietu | 0.05 |
-| Przejścia | Tolerancja cięciwy | Auto: jedna czwarta wysokości grzbietu |
-| Przejścia | Szerokość frezowania | Auto: z wysokości grzbietu i narzędzia według zależności dla grzbietów |
-| Przejścia | Minimalny krok | Auto |
-| Przejścia | Rampa między liniami / Wejścia rampą na pierścienie | wył. / wył. |
-| Przejścia | Kąt rampy (przy wejściu rampą) | 45° |
-| Przejścia | Szerokość frezowania na stromych obszarach (tylko Steep and shallow) | Auto |
-| Przejścia | Kula odniesienia (tylko Pencil) | Brak: każdy wklęsły narożnik |
-| Posuwy | Najpierw przejście po granicy (tylko Parallel) | wyłączona |
-| Posuwy | Posuw na granicy (przy przejściu po granicy) | Auto: posuw operacji |
+| Heights (wysokości) | Top Z (górne Z) / Bottom Z (dolne Z) | góra modelu / dół modelu: płaszczyzna pierwszego pierścienia i płaszczyzna ostatniego poziomu |
+| Heights (wysokości) | Hop below clearance (przeskok poniżej bezpiecznej wysokości; Retract Z) | wyłączona |
+| Passes (przejścia) | Pattern (wzór) | Parallel |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05 |
+| Passes (przejścia) | Chord tolerance (tolerancja cięciwy) | Auto: jedna czwarta wysokości grzbietu |
+| Passes (przejścia) | Stepover (szerokość frezowania) | Auto: z wysokości grzbietu i narzędzia według zależności dla grzbietów |
+| Passes (przejścia) | Minimum step (minimalny krok) | Auto |
+| Passes (przejścia) | Ramp between lines (rampa między liniami) / Ramp ring entries (wejścia rampą na pierścienie) | wył. / wył. |
+| Passes (przejścia) | Ramp angle (kąt rampy, przy wejściu rampą) | 45° |
+| Passes (przejścia) | Steep stepover (szerokość frezowania na stromych obszarach, tylko Steep and shallow) | Auto |
+| Passes (przejścia) | Reference ball (kula odniesienia, tylko Pencil) | Brak: każdy wklęsły narożnik |
+| Feeds (posuwy) | Boundary pass first (najpierw przejście po granicy, tylko Parallel) | wyłączona |
+| Feeds (posuwy) | Boundary feed (posuw na granicy, przy przejściu po granicy) | Auto: posuw operacji |
 
 **Boundary pass first** wykonuje jedno przejście wzdłuż krawędzi rastra Parallel przed jego liniami, z posuwem **Boundary feed**. Każda linia zaczyna się wtedy w materiale, który to przejście już obrobiło, więc zbiera tylko swoją szerokość frezowania. Przejście biegnie po prostokącie otaczającym linie rastra. Ma następujące ograniczenia:
 
@@ -172,7 +172,7 @@ Wzory, w kolejności z listy Pattern:
 
 <a id="deburr"></a>
 
-## Gratowanie
+## Deburr (gratowanie)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -188,16 +188,16 @@ Wzory, w kolejności z listy Pattern:
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Tryb łamania krawędzi | Constant width (lub Constant depth) |
-| Geometry | Szerokość załamania | 0.5; widoczne w trybie Constant width |
-| Geometry | Głębokość łamania krawędzi | 0.25; widoczne w trybie Constant depth |
-| Geometry | Profil łamania krawędzi | Chamfer (fazowanie; Round jest odrzucane przy obecnym frezie do fazowania) |
-| Geometry | Liczba przejść | 1 (od 1 do 100) |
-| Geometry | Minimalny kąt krawędzi | 40 stopni dla nowej operacji |
-| Geometry | Pomijanie okrągłych otworów | wyłączone; opcjonalnie minimalna i maksymalna średnica otworu |
-| Geometry | Nieosiągalne krawędzie | Pomiń z uwagą (lub Odmów) |
-| Wysokości | Window Top Z / Window Bottom Z | góra modelu / dół modelu |
-| Posuwy | Posuw / posuw zagłębiania | 1200 / 300 |
+| Geometry | Break mode (tryb łamania krawędzi) | Constant width (lub Constant depth) |
+| Geometry | Break width (szerokość załamania) | 0.5; widoczne w trybie Constant width |
+| Geometry | Break depth (głębokość łamania krawędzi) | 0.25; widoczne w trybie Constant depth |
+| Geometry | Break profile (profil łamania krawędzi) | Chamfer (fazowanie; Round jest odrzucane przy obecnym frezie do fazowania) |
+| Geometry | Number of passes (liczba przejść) | 1 (od 1 do 100) |
+| Geometry | Minimum edge angle (minimalny kąt krawędzi) | 40 stopni dla nowej operacji |
+| Geometry | Skip round holes (pomijanie okrągłych otworów) | wyłączone; opcjonalnie minimalna i maksymalna średnica otworu |
+| Geometry | Unreachable edges (nieosiągalne krawędzie) | Pomiń z uwagą (lub Odmów) |
+| Heights (wysokości) | Window Top Z / Window Bottom Z | góra modelu / dół modelu |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) | 1200 / 300 |
 
 Na karcie **Geometry** opcja **Constant width** utrzymuje stałą **szerokość cięciwy** fazowania w poprzek krawędzi. **Constant depth** utrzymuje stałą głębokość mierzoną prostopadle od pierwotnej krawędzi do powierzchni fazowania. Żadna z tych wartości nie jest bezpośrednim przesunięciem wierzchołka narzędzia w Z: CamCraft wyznacza styki stożka z obiema przyległymi ścianami. Obrzeże otwartego modelu korzysta z prostopadłej, wirtualnej drugiej ściany. Ściana bez prawidłowego styku ze stożkiem jest odrzucana, zamiast otrzymać przybliżone przejście.
 

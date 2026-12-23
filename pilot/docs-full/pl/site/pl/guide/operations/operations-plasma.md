@@ -19,7 +19,7 @@ Kolor niebieski pokazuje ruch w operacji; przerywany pomarańczowy pokazuje doj�
 
 ## Maszyna, narzędzie i postprocesor
 
-**Stół plazmowy.** Plasma Profile wymaga ustawienia, w którym maszyną jest stół plazmowy, na przykład wbudowany **Tormach 1300PL**; frezarka, tokarka lub tokarko-frezarka (z napędzanymi narzędziami) są odrzucane ("a Plasma Profile operation is plasma cutting work; the setup's machine is a ... - mount a plasma table first"). Z kolei stół plazmowy nie przyjmuje operacji innego rodzaju ("... the setup's machine is a plasma table, which cuts only plasma operations (a Plasma Profile)").
+**Stół plazmowy.** Plasma Profile wymaga zamocowania, w którym maszyną jest stół plazmowy, na przykład wbudowany **Tormach 1300PL**; frezarka, tokarka lub tokarko-frezarka (z napędzanymi narzędziami) są odrzucane ("a Plasma Profile operation is plasma cutting work; the setup's machine is a ... - mount a plasma table first"). Z kolei stół plazmowy nie przyjmuje operacji innego rodzaju ("... the setup's machine is a plasma table, which cuts only plasma operations (a Plasma Profile)").
 
 **Palnik.** Narzędziem jest palnik plazmowy, a jego średnica to szerokość szczeliny cięcia. Wszystko inne jest odrzucane ("a plasma profile mounts a plasma torch, not a ... - its diameter is the kerf width"); palnik nie ma podanych obrotów ("a plasma torch turns no spindle - its rpm must be 0 ...").
 
@@ -55,18 +55,18 @@ Błędna receptura jest odrzucana, a komunikat podaje nazwę narzędzia. Gruboś
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Szerokość szczeliny cięcia | Palnik: średnica palnika |
-| Geometry | Korekcja | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
-| Geometry | Kierunek | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
-| Wysokości | Odstęp bezpieczeństwa (palnik wyłączony) | 25 nad górną powierzchnią półfabrykatu |
-| Wysokości | Góra płyty / Dół płyty | góra modelu / dół modelu |
-| Wysokości | Wysokość przebijania / Wysokość przejścia | Sterownik (puste) |
-| Przejścia | Mały otwór poniżej | 32 |
-| Przejścia | Posuw dla małych otworów | 65 % |
-| Przejścia | Przepalenie za start | 0 |
-| Przejścia | Przytrzymanie mostkami | wyłączona |
-| Dobieg / wybieg | Długość dobiegu / Długość wybiegu | 5 / 3 |
-| Posuwy | Posuw przejścia / Opóźnienie przebijania | AutoFS (puste: tabela materiałów sterownika) |
+| Geometry | Kerf width (szerokość szczeliny cięcia) | Palnik: średnica palnika |
+| Geometry | Compensation (korekcja) | W komputerze (tor z korekcją); lub W sterowaniu (G41/G42) |
+| Geometry | Direction (kierunek) | Zewnętrzne CW, otwory CCW; lub Odwrotnie: zewnętrzne CCW, otwory CW |
+| Heights (wysokości) | Clearance (wysokość bezpieczna, palnik wyłączony) | 25 nad górną powierzchnią półfabrykatu |
+| Heights (wysokości) | Top of plate (góra płyty) / Bottom of plate (dół płyty) | góra modelu / dół modelu |
+| Heights (wysokości) | Pierce height (wysokość przebijania) / Cut height (wysokość cięcia) | Sterownik (puste) |
+| Passes (przejścia) | Small hole below (mały otwór poniżej) | 32 |
+| Passes (przejścia) | Small hole feed (posuw dla małych otworów) | 65 % |
+| Passes (przejścia) | Overburn (przepalenie za start) | 0 |
+| Passes (przejścia) | Hold with tabs (przytrzymanie mostkami) | wyłączona |
+| Lead in (dobieg) / Lead out (wybieg) | Lead-in length (długość dobiegu) / Lead-out length (długość wybiegu) | 5 / 3 |
+| Feeds (posuwy) | Cut feed (posuw cięcia) / Pierce delay (opóźnienie przebijania) | AutoFS (puste: tabela materiałów sterownika) |
 
 **Szczelina cięcia.** Tor to środek palnika: każdy ruch z zapalonym łukiem przebiega w odległości połowy szczeliny od części, po stronie odpadu. **In control** wyprowadza kontur części z G41/G42 i pozwala, aby sterowanie wykonało odsunięcie; wymaga to prostych dobiegów i wybiegów o długości co najmniej promienia szczeliny.
 

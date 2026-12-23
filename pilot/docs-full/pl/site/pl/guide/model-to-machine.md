@@ -21,7 +21,7 @@ Część przechodzi przez pięć etapów. Każdy etap przekazuje jedną rzecz na
 | Etap | Działanie | Przykłady | Przekazuje dalej |
 |---|---|---|---|
 | 1. **CAD** | Rysuje kształt. Nie wie nic o narzędziach ani maszynach. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Ustawia półfabrykat, mocowanie przedmiotu, narzędzia i operacje. Generuje ścieżkę narzędzia, a następnie sprawdza ją pod kątem podcięć i kolizji. | CamCraft | Dane CL (wewnątrz projektu), zapisane jako `.cc` |
+| 2. **CAM** | Ustawia półfabrykat, mocowanie przedmiotu, narzędzia i operacje. Generuje ścieżkę narzędzia, a następnie sprawdza ją pod kątem wcięć w część i kolizji. | CamCraft | Dane CL (wewnątrz projektu), zapisane jako `.cc` |
 | 3. **Post** | Zamienia neutralną ścieżkę narzędzia na dialekt kodu G jednego sterowania: słowa, format liczb, nagłówek, wymiana narzędzia, chłodziwo. | Postprocesory `.cps` dostarczane z CamCraft | Kod G (`.nc` i inne rozszerzenia) |
 | 4. **Sterowanie** | Czyta kod G wiersz po wierszu i napędza silniki. Każda marka mówi własnym dialektem i odrzuca to, czego nie zna. | PathPilot, Mach3 i Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Wykonywany program wraz z przesunięciami punktu zerowego i korekcjami narzędzi operatora |
 | 5. **Machine** | Osie, wrzeciono lub drut, zmieniacz narzędzi, stół z osią obrotową. Jej rozmiar i limity decydują o tym, co jest możliwe. | Tormach, Sienci AltMill, Haas | Wióry (lub iskry) |
@@ -35,7 +35,7 @@ Postprocesor jest tłumaczem i niczym więcej. Jeśli ścieżka narzędzia jest 
 **Programowanie konwersacyjne** pomija etapy od 1 do 3. Na sterowaniu operator wypełnia formularz prostego zadania (frezowanie planowe bloku, prostokątna kieszeń, wiercenie otworów na okręgu, nacięcie gwintu), a sterowanie samo zapisuje kod G. Nie ma modelu CAD, nie ma CAM ani postprocesora.
 
 - **Sprawdza się przy:** szybkich pojedynczych sztukach i prostych kształtach. Przy maszynie idzie to szybko i nie jest potrzebny komputer.
-- **Zamiast tego użyj CAD i CAM przy:** prawdziwych kształtach 3D, wielu operacjach, częściach powtarzalnych i wszystkim, co przed obróbką chcesz zasymulować i sprawdzić pod kątem podcięć.
+- **Zamiast tego użyj CAD i CAM przy:** prawdziwych kształtach 3D, wielu operacjach, częściach powtarzalnych i wszystkim, co przed obróbką chcesz zasymulować i sprawdzić pod kątem wcięć w część.
 
 Przykłady sterowań konwersacyjnych to PathPilot conversational (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS oraz część konwersacyjna sterowania wycinarki drutowej Sodick. Wiele warsztatów korzysta z obu metod: z programowania konwersacyjnego do szybkich prac, a z CAM do pozostałych. CamCraft nie zastępuje sterowania konwersacyjnego.
 
@@ -50,7 +50,7 @@ Pięć etapów jest takich samych dla każdego rodzaju maszyny. Zmienia się spo
 | Ploter frezujący | szybkiego wrzeciona nad dużym płaskim stołem | Sienci AltMill, Tormach 24R | Tak |
 | Tokarka | nieruchomego narzędzia, część się obraca | Tormach 8L, 15L, 15LX | Tak: toczenie (zobacz [Toczenie](@/guide/operations/operations-turning.md)) |
 | Plazma | łuku elektrycznego przez blachę | Tormach 1300PL | Tak (zobacz [Plazma](@/guide/operations/operations-plasma.md)) |
-| Wycinarka wodna | strumienia wody pod wysokim ciśnieniem ze ścierniwem | Pliki maszyn do cięcia strumieniem wody, które piszesz samodzielnie | Operacja profilu Waterjet Profile i postprocesor `waterjet-iso.cps`. Żaden plik maszyny do cięcia strumieniem wody nie jest dostarczany. Zobacz [Cięcie strumieniem wody](@/guide/operations/operations-waterjet.md). |
+| Waterjet (wycinarka wodna) | strumienia wody pod wysokim ciśnieniem ze ścierniwem | Pliki maszyn do cięcia strumieniem wody, które piszesz samodzielnie | Operacja profilu Waterjet Profile i postprocesor `waterjet-iso.cps`. Żaden plik maszyny do cięcia strumieniem wody nie jest dostarczany. Zobacz [Cięcie strumieniem wody](@/guide/operations/operations-waterjet.md). |
 | Elektroerozja drutowa (Wire EDM) | iskier z cienkiego drutu, część w wodzie | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Tak: zarys drutem (Wire Contour). Postprocesory do cięcia drutem są wymienione w [Przetwarzanie postprocesorem](@/guide/check-and-post/posting.md#post-processors). Zobacz [EDM](@/guide/operations/operations-edm.md). |
 | Elektroerozja wgłębna (Sinker EDM) | iskier z kształtowej elektrody | Dowolna drążarka wgłębna ze słowami w stylu ISO | Ogólny szablon `sinker-edm.mch` i postprocesor `sinker-iso.cps`. Jego kody EDM uzupełniasz samodzielnie. |
 

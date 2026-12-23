@@ -17,15 +17,15 @@ Operacja to jeden etap obróbki: narzędzie, obszar do obrobienia i sposób jego
 
 | Grupa | Operacje |
 |---|---|
-| Frezowanie 2D | Frezowanie planowe, Zarys, Kieszeń, Rowek, Rowek trochoidalny, Podcięcie rowka, Śledzenie, Adaptacyjna, Odsunięcie, Grawerowanie, V-Carve, Fazowanie, Kołowa, Gwint |
-| Frezowanie 3D | Kieszeń 3D, Obróbka wykańczająca 3D, Gratowanie |
-| Wiercenie | Wiercenie, Wytaczanie, Sonda impulsowa |
-| Obróbka wieloosiowa | Zarys 5-osiowy, Równoległa 5-osiowa, Swarf, Zaaw. Swarf, Zarys z osią obrotową, Równoległa z osią obrotową, Odsunięcie z osią obrotową, Flow z osią obrotową, Prowadzona z osią obrotową, Obróbka zgrubna wieloosiowa, Flow 5-osiowy, Zarys w obróbce wieloosiowej, Gratowanie w obróbce wieloosiowej |
-| Toczenie | Toczenie czołowe, Profil zgrubnie, Profil wykańczająco, Rowek zgrubnie, Rowek wykańczająco, Odcinanie, Gwintowanie, Fazowanie, Stożek, Wieloprzejściowa, Kształtowa, Wytaczanie |
-| Plazma | Profil plazmowy, Punktowanie |
+| Milling 2D (frezowanie) | Face (frezowanie planowe), Contour (zarys), Pocket (kieszeń), Slot (rowek), Trochoidal slot (rowek trochoidalny), Slot Undercut (podcięcie rowka), Trace (prowadzenie po linii), Adaptive (adaptacyjna), Offset (odsunięcie), Engrave (grawerowanie), V-Carve, Chamfer (fazowanie), Circular (kołowa), Thread (gwint) |
+| Milling 3D (frezowanie) | 3D Pocket (kieszeń), 3D Finish (obróbka wykańczająca), Deburr (gratowanie) |
+| Drilling (wiercenie) | Wiercenie, Wytaczanie, Sonda impulsowa |
+| Multi-axis (obróbka wieloosiowa) | 5-Axis Contour, 5-Axis Parallel, Swarf, Adv. Swarf, Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided, Multi-Axis Rough, 5-Axis Flow, Multi-Axis Contour, Multi-Axis Deburr |
+| Turning (toczenie) | Facing (toczenie czołowe), Profile Rough (profil zgrubnie), Profile Finish (profil wykańczająco), Groove Rough (rowek zgrubnie), Groove Finish (rowek wykańczająco), Part (odcinanie), Threading (gwintowanie), Chamfer (fazowanie), Taper (stożek), Multi-Pass (wiele przejść), Form (kształtowanie), Bore (wytaczanie) |
+| Plazma | Plasma Profile (profil plazmowy), Center Punch (punktowanie) |
 | Elektroerozja drutowa (Wire EDM) | Zarys drutowy |
 | Elektroerozja wgłębna (Sinker EDM) | Drążenie wgłębne, Drążenie boczne |
-| Wycinarka wodna | Profil strumieniem wody |
+| Waterjet (wycinarka wodna) | Profil strumieniem wody |
 | Laser | Profil laserowy |
 
 Każdy rodzaj frezowania 3D ma własną sekcję z ustawieniami, wartościami domyślnymi i typowymi odmowami na stronie [Operacje frezowania 3D](@/guide/operations/operations-3d.md).
@@ -38,11 +38,11 @@ Każdy rodzaj frezowania 2D i obróbki otworów ma własną sekcję z ustawienia
 
 ## Karty ustawień
 
-Strona operacji grupuje jej ustawienia na kartach. Dany rodzaj pokazuje tylko te karty, dla których ma ustawienia. Wyjątkiem jest Zarys 2D: jego strona to jedna kolumna zwijanych grup z paskiem stanu u góry (zobacz [Zarys 2D](@/guide/operations/operations-2d.md#2d-contour)).
+Strona operacji grupuje jej ustawienia na kartach. Dany rodzaj pokazuje tylko te karty, dla których ma ustawienia. Wyjątkiem jest 2D Contour: jego strona to jedna kolumna zwijanych grup z paskiem stanu u góry (zobacz [2D Contour](@/guide/operations/operations-2d.md#2d-contour)).
 
 Dostępne są karty:
 
-- **Geometry:** narzędzie i to, co ma być obrabiane. Wskaż ściany, krawędzie lub pętle w oknie widoku, a następnie ustaw ograniczenie obszaru, odsunięcie, wydłużenie oraz dodatkowe lub otwarte granice, jeśli dany rodzaj ma obszar. Gdy **Source** jest ustawione na Selection, przycisk **Align WCS (3-2-1)** pojawia się tylko dla rodzajów, które przyjmują wskazania bazy (płaska ściana, prostoliniowy łańcuch krawędzi oraz wierzchołek lub otwór). Flow z osią obrotową, Prowadzona z osią obrotową, Zarys w obróbce wieloosiowej, Zarys drutowy, Drążenie wgłębne i Drążenie boczne wgłębne nie przyjmują takich wskazań, więc nie pokazują przycisku.
+- **Geometry:** narzędzie i to, co ma być obrabiane. Wskaż ściany, krawędzie lub pętle w oknie widoku, a następnie ustaw ograniczenie obszaru, odsunięcie, wydłużenie oraz dodatkowe lub otwarte granice, jeśli dany rodzaj ma obszar. Gdy **Source** jest ustawione na Selection, przycisk **Align WCS (3-2-1)** pojawia się tylko dla rodzajów, które przyjmują wskazania bazy (płaska ściana, prostoliniowy łańcuch krawędzi oraz wierzchołek lub otwór). Rotary Flow, Rotary Guided, Multi-Axis Contour, Wire Contour, Sinker Burn i Sinker Side Burn nie przyjmują takich wskazań, więc nie pokazują przycisku.
 - **Heights:** wysokości: odstępu bezpieczeństwa, powrotu, górna i dolna, oraz to, od czego każda z nich jest mierzona.
 - **Passes:** szerokość frezowania, głębokość skrawania, naddatek na wykończenie i ustawienia strategii właściwe dla danego rodzaju.
 - **Lead in / Lead out:** sposób, w jaki narzędzie wchodzi w przejście, przemieszcza się między poziomami i z niego wychodzi, oraz połączenia między przejściami.

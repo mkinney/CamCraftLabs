@@ -21,13 +21,13 @@ Kolor niebieski pokazuje ruch w operacji; przerywany pomarańczowy pokazuje doj�
 
 **Narzędzie.** Wymienione niżej rodzaje obróbki wykańczającej i zgrubnej używają frezu kulkowego. Rotary Parallel przyjmuje też płaski frez trzpieniowy lub frez z zaokrąglonymi narożami, a Rotary Guided przyjmuje płaski frez trzpieniowy, ale programu z jednym z tych narzędzi nie można jeszcze przetworzyć postprocesorem (zobacz [Rotary Parallel](#rotary-parallel) i [Rotary Guided](#rotary-guided)). Multi-Axis Deburr używa zamiast tego frezu do fazowania. Niewłaściwe narzędzie jest odrzucane, a komunikat podaje jego nazwę.
 
-**Orientacja: wyprzedzenie, wychylenie boczne i maksymalne wychylenie.** Każdy rodzaj obróbki ma te same trzy kąty na swojej karcie Przejścia. Wartości domyślne to 0 / 0 / 90, z wyjątkiem Multi-Axis Deburr, gdzie maksymalne wychylenie ma na początku 30 stopni:
+**Orientacja: wyprzedzenie, wychylenie boczne i maksymalne wychylenie.** Każdy rodzaj obróbki ma te same trzy kąty na swojej karcie Passes. Wartości domyślne to 0 / 0 / 90, z wyjątkiem Multi-Axis Deburr, gdzie maksymalne wychylenie ma na początku 30 stopni:
 
 | Ustawienie | Działanie |
 |---|---|
-| Kąt wyprzedzenia narzędzia | ze znakiem, wzdłuż kierunku posuwu: dodatnie wyprzedzenie pochyla narzędzie do przodu zgodnie z posuwem, od normalnej do powierzchni (dla rodzajów obrotowych: od kierunku radialnego). Ujemne wyprzedzenie pochyla je do tyłu, tak że ciągnie się za przejściem: mechanicy nazywają to opóźnieniem |
-| Kąt wychylenia bocznego | w poprzek kierunku posuwu: wartość dodatnia pochyla koniec wrzeciona na prawo od kierunku posuwu, patrząc od strony wrzeciona; wartość ujemna pochyla go na lewo |
-| Maksymalne wychylenie | stożek, w obrębie którego wrzeciono może odchylać się od normalnej; gdy powierzchnia wymaga więcej, wychylenie zostaje ograniczone do krawędzi stożka |
+| Tool lead angle (kąt wyprzedzenia narzędzia) | ze znakiem, wzdłuż kierunku posuwu: dodatnie wyprzedzenie pochyla narzędzie do przodu zgodnie z posuwem, od normalnej do powierzchni (dla rodzajów obrotowych: od kierunku radialnego). Ujemne wyprzedzenie pochyla je do tyłu, tak że ciągnie się za przejściem: mechanicy nazywają to opóźnieniem |
+| Side tilt angle (kąt wychylenia bocznego) | w poprzek kierunku posuwu: wartość dodatnia pochyla koniec wrzeciona na prawo od kierunku posuwu, patrząc od strony wrzeciona; wartość ujemna pochyla go na lewo |
+| Max tilt (maksymalne wychylenie) | stożek, w obrębie którego wrzeciono może odchylać się od normalnej; gdy powierzchnia wymaga więcej, wychylenie zostaje ograniczone do krawędzi stożka |
 
 Plik projektu i MCP zachowują zapisaną nazwę `lag_deg` dla wychylenia bocznego, więc starsze projekty i skrypty zachowują swoje wartości. Multi-Axis Deburr działa inaczej: jego wyprzedzenie i **Tool lag angle** pochylają narzędzie wzdłuż kierunku ruchu, a podczas prowadzenia narzędzie pochyla się o wyprzedzenie pomniejszone o opóźnienie ([Multi-Axis Deburr](#multi-axis-deburr)).
 
@@ -55,16 +55,16 @@ Plik projektu i MCP zachowują zapisaną nazwę `lag_deg` dla wychylenia boczneg
 
 **Wskazania:** brak; pierścienie obejmują cały model.
 
-Operacja prowadzi narzędzie tylko po zewnętrznej stronie modelu. Gdy jej zakres Z napotyka ściankę wewnętrzną otwartą od góry (przelotowe okno, otwór lub kieszeń), ta ścianka zostałaby nieobrobiona, dlatego operacja odrzuca ten poziom i wskazuje go w komunikacie wraz z Z oraz X Y otworu: "5-Axis Contour rides the outside of the model only: at Z ... its band meets an inside wall ...". Przesuń zakres (górne Z i dolne Z) poza otwór albo obrób ściankę wewnętrzną operacją 2D Contour lub 2D Pocket. Otwór, do którego narzędzie nie może wejść od góry (kieszeń otwarta tylko od dołu), nie jest odrzucany.
+Operacja prowadzi narzędzie tylko po zewnętrznej stronie modelu. Gdy jej zakres Z napotyka ściankę wewnętrzną otwartą od góry (przelotowe okno, otwór lub kieszeń), ta ścianka zostałaby nieobrobiona, dlatego operacja odrzuca ten poziom i wskazuje go w komunikacie wraz z Z oraz X Y otworu: "5-Axis Contour rides the outside of the model only: at Z ... its band meets an inside wall ...". Przesuń zakres (Top Z i Bottom Z) poza otwór albo obrób ściankę wewnętrzną operacją 2D Contour lub 2D Pocket. Otwór, do którego narzędzie nie może wejść od góry (kieszeń otwarta tylko od dołu), nie jest odrzucany.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Z odstępu bezpieczeństwa / górne Z / dolne Z | Góra to płaszczyzna pierwszego pierścienia, dół to płaszczyzna ostatniego poziomu |
-| Wysokości | Przeskok poniżej odstępu bezpieczeństwa (Z powrotu) | wyłączona |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Unikaj kolizji chwytu | wyłączona |
-| Przejścia | Wysokość grzbietu | 0.05: poziomy obniżają się o 2 x sqrt(promień narzędzia x wysokość grzbietu) |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance Z (bezpieczna wysokość Z) / Top Z (górne Z) / Bottom Z (dolne Z) | Góra to płaszczyzna pierwszego pierścienia, dół to płaszczyzna ostatniego poziomu |
+| Heights (wysokości) | Hop below clearance (przeskok poniżej bezpiecznej wysokości; Retract Z) | wyłączona |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Avoid shank collisions (unikaj kolizji chwytu) | wyłączona |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05: poziomy obniżają się o 2 x sqrt(promień narzędzia x wysokość grzbietu) |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 ## 5-Axis Parallel
 
@@ -82,17 +82,17 @@ Brak jeszcze przykładu w katalogu.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Przejścia | Szerokość frezowania | Auto: z wysokości grzbietu i narzędzia według zależności dla grzbietów, razy cosinus nachylenia |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Unikaj kolizji chwytu | wyłączona |
-| Przejścia | Wysokość grzbietu | 0.05 |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Passes (przejścia) | Stepover (szerokość frezowania) | Auto: z wysokości grzbietu i narzędzia według zależności dla grzbietów, razy cosinus nachylenia |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Avoid shank collisions (unikaj kolizji chwytu) | wyłączona |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05 |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 Podana szerokość frezowania to odstęp na płaskim obszarze; na pochyłości jest ona dostosowywana według cosinusa nachylenia terenu.
 
-Obróbka równoległa 5-osiowa przyjmuje punkt początkowy i punkt wyjścia. Przejście zaczyna się w narożniku rastra najbliższym punktowi początkowemu. Ostatnie przejście kończy się w narożniku najbliższym punktowi wyjścia. Wskazanie, w pobliżu którego nie ma żadnego narożnika, jest odrzucane z komunikatem, który je wymienia.
+5-Axis Parallel przyjmuje punkt początkowy i punkt wyjścia. Przejście zaczyna się w narożniku rastra najbliższym punktowi początkowemu. Ostatnie przejście kończy się w narożniku najbliższym punktowi wyjścia. Wskazanie, w pobliżu którego nie ma żadnego narożnika, jest odrzucane z komunikatem, który je wymienia.
 
-## Obróbka przepływowa 5-osiowa
+## 5-Axis Flow (obróbka przepływowa)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -102,9 +102,9 @@ Obróbka równoległa 5-osiowa przyjmuje punkt początkowy i punkt wyjścia. Prz
 
 {{ <icon name="op-flow5d" /> }} ![Widok przejść po zakrzywionej powierzchni, biegnących zgodnie z kierunkiem powierzchni.](../../../operation-paths.svg#Flow5D)
 
-**Zastosowanie:** linie jak w obróbce równoległej 5-osiowej, ale biegnące w kierunku najmniejszej krzywizny samej powierzchni zamiast prostego rastra. Wybierz ją na płynnie przechodzących, rozciągniętych powierzchniach, gdzie proste linie przecinają ich przebieg; płaskie obszary są obrabiane prostymi przejściami. Ustawienia i wartości domyślne są takie jak w obróbce równoległej 5-osiowej; kierunek jest odczytywany z modelu, nie ustawia się go.
+**Zastosowanie:** linie jak w 5-Axis Parallel, ale biegnące w kierunku najmniejszej krzywizny samej powierzchni zamiast prostego rastra. Wybierz ją na płynnie przechodzących, rozciągniętych powierzchniach, gdzie proste linie przecinają ich przebieg; płaskie obszary są obrabiane prostymi przejściami. Ustawienia i wartości domyślne są takie jak w 5-Axis Parallel; kierunek jest odczytywany z modelu, nie ustawia się go.
 
-## Zarys w obróbce wieloosiowej
+## Multi-Axis Contour (zarys)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -120,11 +120,11 @@ Brak jeszcze przykładu w katalogu.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Z odstępu bezpieczeństwa / górne Z / dolne Z | okno obróbki; łańcuch poza nim jest odrzucany, nigdy nie jest przycinany |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Unikaj kolizji chwytu | wyłączona |
-| Przejścia | Tolerancja | 0.05 (tylko limit dla weryfikacji; niczego nie tworzy) |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance Z (bezpieczna wysokość Z) / Top Z (górne Z) / Bottom Z (dolne Z) | okno obróbki; łańcuch poza nim jest odrzucany, nigdy nie jest przycinany |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Avoid shank collisions (unikaj kolizji chwytu) | wyłączona |
+| Passes (przejścia) | Tolerance (tolerancja) | 0.05 (tylko limit dla weryfikacji; niczego nie tworzy) |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 **Typowe odmowy:** "Multi-Axis Contour needs a ball-nose tool, '...' is a ..." (zarys w obróbce wieloosiowej wymaga narzędzia typu frez kulkowy); "picked chain ... stands at z ..., outside the window [..., ...]
 - widen Top/Bottom of Part Z or re-pick" (poszerz Top/Bottom zakresu Z części lub wskaż ponownie); "multi-axis contour found no model to ride" (zarys w obróbce wieloosiowej nie znalazł modelu, po którym mógłby prowadzić narzędzie).
@@ -139,27 +139,27 @@ Brak jeszcze przykładu w katalogu.
 
 {{ <icon name="op-swarf" /> }} ![Widok przejść po prostokreślnej powierzchni bocznej wykonywanych pochylonym narzędziem.](../../../operation-paths.svg#Swarf)
 
-**Zastosowanie:** obróbka wykańczająca prostokreślnych powierzchni bocznych (powierzchni prostych w jednym kierunku, takich jak ściana z pochyleniem) przejściami wzdłuż tworzących. Wybierz ją dla ścian prostokreślnych; powierzchnie o podwójnej krzywiźnie to zadanie dla obróbki równoległej 5-osiowej.
+**Zastosowanie:** obróbka wykańczająca prostokreślnych powierzchni bocznych (powierzchni prostych w jednym kierunku, takich jak ściana z pochyleniem) przejściami wzdłuż tworzących. Wybierz ją dla ścian prostokreślnych; powierzchnie o podwójnej krzywiźnie to zadanie dla 5-Axis Parallel.
 
 **Wskazania:** brak; tworzące są odczytywane z modelu.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Z odstępu bezpieczeństwa / górne Z / dolne Z | Top to płaszczyzna pierwszej linii, Bottom – ostatniej |
-| Przejścia | Szerokość frezowania | Auto: według zależności na wysokość grzbietu, w poprzek tworzących |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Wysokość grzbietu | 0.05 |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance Z (bezpieczna wysokość Z) / Top Z (górne Z) / Bottom Z (dolne Z) | Top to płaszczyzna pierwszej linii, Bottom – ostatniej |
+| Passes (przejścia) | Stepover (szerokość frezowania) | Auto: według zależności na wysokość grzbietu, w poprzek tworzących |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05 |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 ![Niebezpieczny przykład pięcioosiowej operacji Swarf w CamCraft z czerwonymi torami kolizyjnymi wzdłuż cylindrycznej łopatki](../../../images/guide/op-multiaxis-swarf.png)
 
-**Niebezpieczny przykład – nie generuj z niego programu i nie obrabiaj według niego.** W pliku `examples/guide-multiaxis.camproj` operacja `Swarf1` ma **1197 ostrzeżeń o uderzeniu chwytem** (chwyt lub oprawka przenika materiał), **19 ostrzeżeń o uderzeniu w ruchu zmiany orientacji** (zespół narzędziowy przenika materiał podczas zmiany orientacji), **9 ostrzeżeń o szybkim ruchu w półfabrykacie** (szybkie ruchy wchodzą w pozostały materiał) oraz **6 ostrzeżeń o szybkim ruchu w części** (narzędzie styka się z częścią podczas szybkiego ruchu). Czerwone tory pokazują ten niebezpieczny stan; to nie jest zweryfikowana receptura obróbki Swarf. Postprocesor odrzuca projekt i wymienia te kolizje. Ta odmowa jest prawidłowa. Przed użyciem tego zamocowania usuń obróbką zgrubną przeszkadzający materiał półfabrykatu i dobierz zespół narzędziowy o zasięgu wystarczającym, aby ominąć część. Skoryguj kąt wyprzedzenia lub pochylenie boczne albo podziel i zorientuj na nowo przejścia tam, gdzie zespół nie może ominąć powierzchni bocznej. Ustaw wysokości odstępu bezpieczeństwa i powrotu tak, aby szybkie ruchy i zmiany orientacji odbywały się z dala od pozostałego półfabrykatu, części i uchwytów. Przed wygenerowaniem programu postprocesorem lub obróbką wygeneruj ponownie tor narzędzia i sprawdź, że poprawiona operacja nie ma ostrzeżeń o uderzeniu chwytem, szybkim ruchu w półfabrykacie, uderzeniu w ruchu zmiany orientacji ani o podcięciu. Program ze zmienną orientacją narzędzia zgłoszony przez symulację półfabrykatu jako "not judged" (nieoceniony) nie oznacza pozytywnego wyniku kontroli bezpieczeństwa; zobacz [Kontrole](@/guide/multi-axis/checks.md).
+**Niebezpieczny przykład – nie generuj z niego programu i nie obrabiaj według niego.** W pliku `examples/guide-multiaxis.camproj` operacja `Swarf1` ma **1197 ostrzeżeń o uderzeniu chwytem** (chwyt lub oprawka przenika materiał), **19 ostrzeżeń o uderzeniu w ruchu zmiany orientacji** (zespół narzędziowy przenika materiał podczas zmiany orientacji), **9 ostrzeżeń o szybkim ruchu w półfabrykacie** (szybkie ruchy wchodzą w pozostały materiał) oraz **6 ostrzeżeń o szybkim ruchu w części** (narzędzie styka się z częścią podczas szybkiego ruchu). Czerwone tory pokazują ten niebezpieczny stan; to nie jest zweryfikowana receptura obróbki Swarf. Postprocesor odrzuca projekt i wymienia te kolizje. Ta odmowa jest prawidłowa. Przed użyciem tego zamocowania usuń obróbką zgrubną przeszkadzający materiał półfabrykatu i dobierz zespół narzędziowy o zasięgu wystarczającym, aby ominąć część. Skoryguj kąt wyprzedzenia lub pochylenie boczne albo podziel i zorientuj na nowo przejścia tam, gdzie zespół nie może ominąć powierzchni bocznej. Ustaw wysokości odstępu bezpieczeństwa i powrotu tak, aby szybkie ruchy i zmiany orientacji odbywały się z dala od pozostałego półfabrykatu, części i uchwytów. Przed wygenerowaniem programu postprocesorem lub obróbką wygeneruj ponownie tor narzędzia i sprawdź, że poprawiona operacja nie ma ostrzeżeń o uderzeniu chwytem, szybkim ruchu w półfabrykacie, uderzeniu w ruchu zmiany orientacji ani o wcięciu w część. Program ze zmienną orientacją narzędzia zgłoszony przez symulację półfabrykatu jako "not judged" (nieoceniony) nie oznacza pozytywnego wyniku kontroli bezpieczeństwa; zobacz [Kontrole](@/guide/multi-axis/checks.md).
 
 **Typowe odmowy:** "swarf found no ruling to follow - this surface curves about the same in every direction; doubly-curved ground is 5-Axis Parallel or Scallop work" (Swarf nie znalazł tworzącej, za którą mógłby podążać – ta powierzchnia jest zakrzywiona mniej więcej tak samo w każdym kierunku; obszary o podwójnej krzywiźnie to zadanie dla pięcioosiowych operacji Parallel lub Scallop); "this model's ruling runs along Z (vertical walls): its flanks belong to the waterline rings, which is 5-Axis Contour work" (tworząca tego modelu biegnie wzdłuż Z (ścianki pionowe): jego boki należą do pierścieni warstwicowych, a to zadanie dla pięcioosiowej operacji zarysu Contour); "the ruling turns across the region - no single straight pass direction follows it; split the ruled faces or finish with 5-Axis Parallel" (tworząca obraca się w obrębie obszaru – żaden pojedynczy prostoliniowy kierunek przejść za nią nie podąża; podziel ściany prostokreślne lub wykończ pięcioosiową operacją Parallel); "the mesh is too coarse for the ruling to be seen anywhere: refine it or finish with 5-Axis Parallel" (siatka jest zbyt zgrubna, aby tworząca była gdziekolwiek widoczna: zagęść siatkę lub wykończ pięcioosiową operacją Parallel).
 
 Każde uniesienie na wyjściu przy leżącym narzędziu jest sprawdzane na podstawie dokładnej odległości od bryły zakreślanej przez narzędzie. Szybki ruch powrotu, który nie może unieść się prosto w górę, najpierw odsuwa się wzdłuż normalnej w punkcie styku.
 
-## Zaawansowany Swarf
+## Advanced Swarf (zaawansowany)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -173,7 +173,7 @@ Brak jeszcze przykładu w katalogu.
 
 Ustawienia jak w Swarf, a dodatkowo **Pass count** na karcie Passes: 2 w nowej operacji, od 1 do 4 (panel ogranicza wartość do tego zakresu). Odmowy jak w Swarf.
 
-## Zarys z osią obrotową
+## Rotary Contour (zarys z osią obrotową)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -183,23 +183,23 @@ Ustawienia jak w Swarf, a dodatkowo **Pass count** na karcie Passes: 2 w nowej o
 
 {{ <icon name="op-rotary-contour" /> }} ![Widok przejść pierścieniowych wokół dopasowanej osi obrotu.](../../../operation-paths.svg#RotaryContour)
 
-**Zastosowanie:** obróbka wykańczająca toczonego przedmiotu obrabianego pierścieniami wokół jego osi, z narzędziem ustawianym względem kierunku radialnego. Oś wynika z ustawienia **Rotation axis** operacji, w przeciwnym razie z zamontowanej maszyny, a w przeciwnym razie z dopasowania do modelu. Wybierz ją dla części stojącej na swojej osi; leżący płasko pręt to zadanie dla obróbki równoległej z osią obrotową. Ikony paska narzędzi dla zarysu z osią obrotową i obróbki równoległej z osią obrotową pokazują tę różnicę: pionową oś Z części i poziomą oś X części.
+**Zastosowanie:** obróbka wykańczająca toczonego przedmiotu obrabianego pierścieniami wokół jego osi, z narzędziem ustawianym względem kierunku radialnego. Oś wynika z ustawienia **Rotation axis** operacji, w przeciwnym razie z zamontowanej maszyny, a w przeciwnym razie z dopasowania do modelu. Wybierz ją dla części stojącej na swojej osi; leżący płasko pręt to zadanie dla Rotary Parallel. Ikony paska narzędzi dla Rotary Contour i Rotary Parallel pokazują tę różnicę: pionową oś Z części i poziomą oś X części.
 
 **Wskazania:** brak.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Z odstępu bezpieczeństwa / górne Z / dolne Z | odwzorowane na pozycje wzdłuż dopasowanej osi: Top tam, gdzie przebieg się zaczyna, Bottom tam, gdzie się kończy |
-| Wysokości | Promień odstępu bezpieczeństwa | wyłączony; gdy jest włączony, ten promień odstępu bezpieczeństwa wyznacza szybkie ruchy i łączniki, a przy Clearance Z pozostaje uwaga. Utrzymuj Clearance Z powyżej przedmiotu: wartość poniżej niego może zmienić program. Top Z i Bottom Z pozostają: są to pozycje wzdłuż osi |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90, liczone od kierunku radialnego |
-| Przejścia | Wysokość grzbietu | 0.05: odstępy kolejnych pozycji wynikają z zależności na wysokość grzbietu |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance Z (bezpieczna wysokość Z) / Top Z (górne Z) / Bottom Z (dolne Z) | odwzorowane na pozycje wzdłuż dopasowanej osi: Top tam, gdzie przebieg się zaczyna, Bottom tam, gdzie się kończy |
+| Heights (wysokości) | Clearance radius (promień odstępu bezpieczeństwa) | wyłączony; gdy jest włączony, ten promień odstępu bezpieczeństwa wyznacza szybkie ruchy i łączniki, a przy Clearance Z pozostaje uwaga. Utrzymuj Clearance Z powyżej przedmiotu: wartość poniżej niego może zmienić program. Top Z i Bottom Z pozostają: są to pozycje wzdłuż osi |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90, liczone od kierunku radialnego |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05: odstępy kolejnych pozycji wynikają z zależności na wysokość grzbietu |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
-**Wyznaczona oś obrotu.** Na karcie **Passes** operacje: zarys z osią obrotową oraz obróbka równoległa, offsetowa, przepływowa i prowadzona z osią obrotową pokazują **Resolved rotation axis** wraz ze źródłem (**Stated by operation**, **Stated by machine** lub **Fitted from model**), **Axis point (setup frame)** (punkt osi w układzie zamocowania) oraz **Axis direction**. Wiersze odczytują bieżącą wersję roboczą i korzystają z tego samego mechanizmu wyznaczania co generowanie. Pokazują **Unavailable**, gdy mechanizm ten nie może wyznaczyć prostej.
+**Wyznaczona oś obrotu.** Na karcie **Passes** operacje Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow i Rotary Guided pokazują **Resolved rotation axis** wraz ze źródłem (**Stated by operation**, **Stated by machine** lub **Fitted from model**), **Axis point (setup frame)** (punkt osi w układzie zamocowania) oraz **Axis direction**. Wiersze odczytują bieżącą wersję roboczą i korzystają z tego samego mechanizmu wyznaczania co generowanie. Pokazują **Unavailable**, gdy mechanizm ten nie może wyznaczyć prostej.
 
 **Typowe odmowy:** "the model's normals share no rotation axis - a turned workpiece is rotary work; finish a freeform with the 5-Axis kinds" (normalne modelu nie mają wspólnej osi obrotu – toczony przedmiot obrabiany to zadanie dla osi obrotowej; kształt swobodny wykończ operacjami pięcioosiowymi); "every axis fits this model equally - it curves the same the world around; domed ground is 5-Axis Contour or Parallel work" (każda oś odpowiada temu modelowi jednakowo – jest on zakrzywiony tak samo dookoła; obszary kopułowe to zadanie dla pięcioosiowej operacji zarysu Contour lub operacji Parallel); "the work's axis lies flat on the table - a laid bar is finished with passes along it: Rotary Parallel" (oś przedmiotu obrabianego leży płasko na stole – leżący pręt wykańcza się przejściami wzdłuż niego: Rotary Parallel).
 
-**Część, która nie jest bryłą obrotową.** Na zadanej prostej obrotu (własnej osi operacji lub osi maszyny) zarys z osią obrotową wykańcza pierścieniami część owalną, z garbami lub ze spłaszczeniami. W każdej pozycji osiowej kulka obiega część raz dookoła, opuszczona na nią wzdłuż kierunku radialnego, a kontrola zakreślanej przez kulkę bryły sprawdza każdy ruch. Pierścień zatrzymuje się tam, gdzie kulka prowadzona radialnie nie może wykończyć powierzchni: na ścianie przy równiku kulki, na obszarze węższym niż kulka albo tam, gdzie zadany chwyt lub oprawka znalazłyby się w odległości do 0.5 mm od części. Uwaga wymienia każdy rodzaj zatrzymania wraz z jego pozycjami osiowymi i pozostawionym tam materiałem półfabrykatu. Weryfikacja nie zgłasza brakującego przejścia, więc wykończ ten materiał inną operacją. W przypadku takiej części kąt wyprzedzenia, pochylenie boczne, pas radialny, wskazane ściany i elementy Do not touch są odrzucane z komunikatem, który je wymienia. Każdy zamknięty pierścień obraca oś A o jeden pełny obrót w tym samym kierunku, więc A nawija się pierścień po pierścieniu, a następna operacja ją odwija. Kosztuje to czas cyklu: przy prędkości osi A równej 360 stopni na minutę każdy pierścień trwa co najmniej jedną minutę. Uwaga w programie podaje liczbę obrotów.
+**Część, która nie jest bryłą obrotową.** Na zadanej prostej obrotu (własnej osi operacji lub osi maszyny) Rotary Contour wykańcza pierścieniami część owalną, z garbami lub ze spłaszczeniami. W każdej pozycji osiowej kulka obiega część raz dookoła, opuszczona na nią wzdłuż kierunku radialnego, a kontrola zakreślanej przez kulkę bryły sprawdza każdy ruch. Pierścień zatrzymuje się tam, gdzie kulka prowadzona radialnie nie może wykończyć powierzchni: na ścianie przy równiku kulki, na obszarze węższym niż kulka albo tam, gdzie zadany chwyt lub oprawka znalazłyby się w odległości do 0.5 mm od części. Uwaga wymienia każdy rodzaj zatrzymania wraz z jego pozycjami osiowymi i pozostawionym tam materiałem półfabrykatu. Weryfikacja nie zgłasza brakującego przejścia, więc wykończ ten materiał inną operacją. W przypadku takiej części kąt wyprzedzenia, pochylenie boczne, pas radialny, wskazane ściany i elementy Do not touch są odrzucane z komunikatem, który je wymienia. Każdy zamknięty pierścień obraca oś A o jeden pełny obrót w tym samym kierunku, więc A nawija się pierścień po pierścieniu, a następna operacja ją odwija. Kosztuje to czas cyklu: przy prędkości osi A równej 360 stopni na minutę każdy pierścień trwa co najmniej jedną minutę. Uwaga w programie podaje liczbę obrotów.
 
 <a id="height-cylinders-of-the-rotary-kinds"></a>
 
@@ -207,17 +207,17 @@ Ustawienia jak w Swarf, a dodatkowo **Pass count** na karcie Passes: 2 w nowej o
 
 Wysokość będąca promieniem względem osi obrotu jest pokazywana w widoku 3D jako przezroczysty walec wokół tej osi. Ma kolor swojej wysokości (odstęp bezpieczeństwa, powrót, góra, dół), okrąg na każdym końcu, linie wzdłuż długości, lekkie wypełnienie i etykietę z nazwą. Zaczyna się nieco przed półfabrykatem i kończy nieco za nim. Bez półfabrykatu obejmuje długość modelu.
 
-- W operacjach: zarys z osią obrotową, obróbka równoległa z osią obrotową i obróbka offsetowa z osią obrotową walec stoi tam, gdzie porusza się **wierzchołek narzędzia**. Wysokość bez promienia jest wartością Z i jest pokazywana jako płaska płaszczyzna. Gdy **Clearance radius** jest włączony, szybkie ruchy używają tego promienia odstępu bezpieczeństwa, a nie wartości Clearance Z znajdującej się nad nim na stronie.
-- W obróbce równoległej z osią obrotową z ustawieniem **Stock to leave** szybkie ruchy i łączniki przebiegają o wartość naddatku dalej na zewnątrz niż walec. Na przykład przy naddatku 0.5 mm do pozostawienia walec odstępu bezpieczeństwa o promieniu 16.2 mm ma szybkie ruchy na promieniu 16.7 mm.
-- W operacjach: obróbka przepływowa z osią obrotową i obróbka prowadzona z osią obrotową walec stoi tam, gdzie porusza się **środek kulki**. Etykieta z nazwą i legenda wysokości zawierają napis "(ball center)" (środek kulki).
-- W operacjach: zarys z osią obrotową i obróbka równoległa z osią obrotową łączniki przeskakują na mniejszym z dwóch promieni. Jeśli ustawisz tam wysokość powrotu (Retract) powyżej odstępu bezpieczeństwa (Clearance), jej walec jest pokazywany na promieniu odstępu bezpieczeństwa.
+- W operacjach Rotary Contour, Rotary Parallel i Rotary Offset walec stoi tam, gdzie porusza się **wierzchołek narzędzia**. Wysokość bez promienia jest wartością Z i jest pokazywana jako płaska płaszczyzna. Gdy **Clearance radius** jest włączony, szybkie ruchy używają tego promienia odstępu bezpieczeństwa, a nie wartości Clearance Z znajdującej się nad nim na stronie.
+- W Rotary Parallel z ustawieniem **Stock to leave** szybkie ruchy i łączniki przebiegają o wartość naddatku dalej na zewnątrz niż walec. Na przykład przy naddatku 0.5 mm do pozostawienia walec odstępu bezpieczeństwa o promieniu 16.2 mm ma szybkie ruchy na promieniu 16.7 mm.
+- W operacjach Rotary Flow i Rotary Guided walec stoi tam, gdzie porusza się **środek kulki**. Etykieta z nazwą i legenda wysokości zawierają napis "(ball center)" (środek kulki).
+- W operacjach Rotary Contour i Rotary Parallel łączniki przeskakują na mniejszym z dwóch promieni. Jeśli ustawisz tam wysokość powrotu (Retract) powyżej odstępu bezpieczeństwa (Clearance), jej walec jest pokazywany na promieniu odstępu bezpieczeństwa.
 - Walec podąża za wartością podczas jej edycji. Legenda wysokości podaje wartość z literą "R".
 - Kliknięcie przechodzi przez walec do części. Walec nie zmienia żadnego toru narzędzia.
 - Jeśli widok nie pokazuje walca, nie można odczytać osi lub promienia. Na przykład "Stock OD" (średnica zewnętrzna półfabrykatu) wymaga półfabrykatu.
 
 <a id="rotary-parallel"></a>
 
-## Obróbka równoległa z osią obrotową
+## Rotary Parallel (obróbka równoległa z osią obrotową)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -234,7 +234,7 @@ Ustawienia jak w Rotary Contour (wraz z uwagą o **Clearance radius** na karcie 
 
 **Narzędzie.** Frez kulkowy, płaski frez trzpieniowy lub frez z promieniem naroża. Dwa ostatnie prowadzone są po przejściach freza kulkowego, a każdy punkt jest odsuwany, aż rzeczywisty frez oprze się o część.
 
-> Programu z płaskim frezem trzpieniowym lub frezem z promieniem naroża **nie można jeszcze przetworzyć postprocesorem**. Sprawdzenie wykrywa podcięcie przez rzeczywisty frez, ale nie mierzy półfabrykatu, który frez pozostawia, dlatego przetwarzanie postprocesorem jest odrzucane. Do części, którą chcesz obrobić, użyj narzędzia typu frez kulkowy.
+> Programu z płaskim frezem trzpieniowym lub frezem z promieniem naroża **nie można jeszcze przetworzyć postprocesorem**. Sprawdzenie wykrywa wcięcie w część przez rzeczywisty frez, ale nie mierzy materiału, który frez pozostawia, dlatego przetwarzanie postprocesorem jest odrzucane. Do części, którą chcesz obrobić, użyj narzędzia typu frez kulkowy.
 
 Z tymi dwoma narzędziami operacja odrzuca, wymieniając w komunikacie z nazwy:
 
@@ -281,16 +281,16 @@ Z tymi dwoma narzędziami operacja odrzuca, wymieniając w komunikacie z nazwy:
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Z odstępu bezpieczeństwa / górne Z / dolne Z | pozycje wzdłuż dopasowanej osi; drabinka poziomów wykonuje obróbkę zgrubną tylko między nimi |
-| Wysokości | Promień odstępu bezpieczeństwa | wyłączone; gdy jest włączone, wiersz Clearance Z jest ukryty: Rotary Offset nie odczytuje Clearance Z, a jego wartość wraca po wyłączeniu promienia. Top Z pozostaje: to pozycja wzdłuż osi |
-| Wysokości | Głębokość skrawania (radialna) | 5 |
-| Przejścia | Szerokość frezowania | 3, jako długość łuku w rozwinięciu wokół pręta |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Przejścia | Strategia | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Tolerancja | 0.05 (budżet weryfikacji) |
-| Dobieg / wybieg | Wejście | Zagłębianie (Plunge), w dół w kierunku radialnym (także Ramp, Helix, Arc) |
-| Dobieg / wybieg | Koniec poziomu | Proste uniesienie (także Arc) |
+| Heights (wysokości) | Clearance Z (bezpieczna wysokość Z) / Top Z (górne Z) / Bottom Z (dolne Z) | pozycje wzdłuż dopasowanej osi; drabinka poziomów wykonuje obróbkę zgrubną tylko między nimi |
+| Heights (wysokości) | Clearance radius (promień odstępu bezpieczeństwa) | wyłączone; gdy jest włączone, wiersz Clearance Z jest ukryty: Rotary Offset nie odczytuje Clearance Z, a jego wartość wraca po wyłączeniu promienia. Top Z pozostaje: to pozycja wzdłuż osi |
+| Heights (wysokości) | Stepdown (głębokość skrawania, radialna) | 5 |
+| Passes (przejścia) | Stepover (szerokość frezowania) | 3, jako długość łuku w rozwinięciu wokół pręta |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Passes (przejścia) | Strategy (strategia) | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Tolerance (tolerancja) | 0.05 (budżet weryfikacji) |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Zagłębianie (Plunge), w dół w kierunku radialnym (także Ramp, Helix, Arc) |
+| Lead in (dobieg) / Lead out (wybieg) | Level end (koniec poziomu) | Proste uniesienie (także Arc) |
 
 **Wejście i koniec poziomu.** Gdy **Entry** ma wartość **Plunge**, każdy poziom zaczyna się zanurzeniem w półfabrykat w dół w kierunku radialnym. **Ramp** i **Helix** schodzą na każdy poziom wzdłuż przejścia lub wokół otworu. Kąt pochylni i kąt linii śrubowej to rzeczywiste kąty na końcówce narzędzia, przy promieniu danego poziomu, a nie na rozwiniętym arkuszu, więc żaden fragment wejścia nie jest bardziej stromy niż ustawiony kąt (w środku kuli, położonym dalej na zewnątrz, jest łagodniejszy). Linia śrubowa zadana podziałką zachowuje to obniżenie na obrót. Ramp bez własnego kąta porusza się zygzakiem pod kątem pochylni między poziomami. Gdy **Entry** ma wartość **Plunge**, nic nie jest odwzorowywane: łącznik poziomów Keep down, który schodzi po pochylni wzdłuż pierścienia, zachowuje swój kąt pochylni między poziomami mierzony na rozwiniętym arkuszu. Gdy **Level end** ma wartość **Arc**, każdy poziom kończy się łukiem ćwierćkołowym wznoszącym się wzdłuż ostatniego przejścia zamiast prostego uniesienia. Jego promieniem jest promień łuku, a jeśli nie ustawiono promienia łuku, średnica narzędzia.
 
@@ -335,19 +335,19 @@ Podana oś nie wymaga bryły obrotowej. Walec ścięty ukośnie (jeden koniec pr
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Promień odstępu bezpieczeństwa | 25 nad wierzchem półfabrykatu, odczytywane jako promień do środka kuli względem osi; wyświetlane jako [walec](#height-cylinders-of-the-rotary-kinds) |
-| Wysokości | Promień powrotu | wył.: połączenia na promieniu odstępu bezpieczeństwa |
-| Przejścia | Oś obrotu | zgodnie z maszyną |
-| Przejścia | Przesunięcie boczne | 0: kula stoi nad osią |
-| Przejścia | Naddatek na wykończenie | 0: kula prowadzona po części |
-| Przejścia | Głębokość skrawania (radialna) | Jedno przejście: cała głębokość na jednym poziomie (zobacz [Głębokość skrawania w Rotary Flow](#stepdown-on-rotary-flow)) |
-| Przejścia | Maks. liczba przejść | Bez limitu; pokazywane po ustawieniu głębokości skrawania |
-| Przejścia | Szerokość frezowania | Auto: według zależności na wysokość grzbietu; podana wartość to odstęp na największym promieniu pasa |
-| Przejścia | Styl łączenia | Lift |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Wysokość grzbietu | 0.05: dopuszczalna wysokość grzbietu między przejściami |
-| Dobieg / wybieg | Styczne wejście i wyjście | wył.: radialne zagłębianie na początek każdego przejścia i radialne uniesienie z jego końca; wł.: promień w mm (2 po włączeniu) |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance radius (promień odstępu bezpieczeństwa) | 25 nad wierzchem półfabrykatu, odczytywane jako promień do środka kuli względem osi; wyświetlane jako [walec](#height-cylinders-of-the-rotary-kinds) |
+| Heights (wysokości) | Retract radius (promień powrotu) | wył.: połączenia na promieniu odstępu bezpieczeństwa |
+| Passes (przejścia) | Rotation axis (oś obrotu) | zgodnie z maszyną |
+| Passes (przejścia) | Lateral shift (przesunięcie boczne) | 0: kula stoi nad osią |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0: kula prowadzona po części |
+| Passes (przejścia) | Stepdown (głębokość skrawania, radialna) | Jedno przejście: cała głębokość na jednym poziomie (zobacz [Głębokość skrawania w Rotary Flow](#stepdown-on-rotary-flow)) |
+| Passes (przejścia) | Max passes (maks. liczba przejść) | Bez limitu; pokazywane po ustawieniu głębokości skrawania |
+| Passes (przejścia) | Stepover (szerokość frezowania) | Auto: według zależności na wysokość grzbietu; podana wartość to odstęp na największym promieniu pasa |
+| Passes (przejścia) | Link style (styl łączenia) | Lift |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05: dopuszczalna wysokość grzbietu między przejściami |
+| Lead in (dobieg) / Lead out (wybieg) | Tangential lead (styczne wejście i wyjście) | wył.: radialne zagłębianie na początek każdego przejścia i radialne uniesienie z jego końca; wł.: promień w mm (2 po włączeniu) |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 <a id="stock-to-leave-on-the-rotary-ball-kinds"></a>
 
@@ -356,7 +356,7 @@ Podana oś nie wymaga bryły obrotowej. Walec ścięty ukośnie (jeden koniec pr
 **Stock to leave** na karcie Passes (mm, domyślnie 0) pozostawia materiał na części dla późniejszego przejścia. Działa tak samo w Rotary Flow, Rotary Guided i Rotary Parallel. Środek kuli stoi o tyle dalej od części, wzdłuż normalnej do powierzchni: operacja planuje na części kulę o promieniu `r + stock to leave`. Ograniczniki stromego końca, ograniczniki cienkiego końca i zabezpieczenia przestrzeni zakreślanej przez kulę są obliczane dla tej większej kuli, więc każdy ruch zachowuje naddatek. Program NC nadal podaje wierzchołek rzeczywistej kuli.
 
 - Użyj go do obróbki zgrubnej lub półwykańczającej dużą kulą, a następnie wykończ tym samym rodzajem operacji i mniejszą kulą przy wartości 0.
-- Verify ocenia program względem części powiększonej o naddatek. Naddatek nie jest zgłaszany jako materiał resztkowy. Kula wchodząca w naddatek oznacza podcięcie. Grzbiet między przejściami jest mierzony dla rzeczywistej kuli na powiększonej powierzchni, więc jest to grzbiet, który pozostawia rzeczywista kula.
+- Verify ocenia program względem części powiększonej o naddatek. Naddatek nie jest zgłaszany jako materiał resztkowy. Kula wchodząca w naddatek oznacza wcięcie w część. Grzbiet między przejściami jest mierzony dla rzeczywistej kuli na powiększonej powierzchni, więc jest to grzbiet, który pozostawia rzeczywista kula.
 - Limit odstępu między przejściami wynika z rzeczywistej kuli. Odstęp zbyt duży dla rzeczywistej kuli przy wartości 0 jest odrzucany także z naddatkiem.
 - 0 daje ten sam program co wcześniej, a plik projektu nie zapisuje tego klucza.
 - Wartość ujemna jest odrzucana przy jej zastosowaniu lub otwarciu pliku. Wartość tak duża, że powiększona kula nie ma skończonego rozmiaru, jest odrzucana przy generowaniu.
@@ -385,7 +385,7 @@ Podana oś nie wymaga bryły obrotowej. Walec ścięty ukośnie (jeden koniec pr
   - Nic nie jest odczytywane, gdy program pozwala sterowaniu wygładzać lub zaokrąglać tor: **Smoothing** włączone w opcjach postprocesora aktywnego zamocowania lub własnego zamocowania operacji z głębokością skrawania (niezależnie od rodzaju wcześniejszej operacji); Fanuc ze sterowaniem zarysem AI (AI contour control); LinuxCNC ze sterowaniem torem G64 P (ustawienie domyślne); Tormach PathPilot, Mach3, Mach4 i TinyG, których nagłówki zawsze zapisują G64; plik skryptu postprocesora albo postprocesor niewymieniony tutaj, albo zmodyfikowana kopia dostarczonego postprocesora. Aby operacja z głębokością skrawania odczytała wcześniejsze przejścia, użyj LinuxCNC ze sterowaniem torem G61 albo postprocesora, który nie zapisuje żadnego słowa wygładzania toru.
   - Postprocesor lub opcje postprocesora wybrane dopiero przy generowaniu kodu (`cam.post` w skrypcie albo `--cps` i `--post-option` w wierszu poleceń) są sprawdzane w tym momencie. Jeśli wygładzają tor, a operacja z głębokością skrawania odczytała wcześniejsze przejścia, program odmawia postprocesowania, a komunikat wymienia tę operację. Wybierz ten postprocesor i te opcje dla zamocowania i ponownie wygeneruj operację z głębokością skrawania: wtedy wykona ona także te puste przejścia.
   - Żadne przejście wykonane przed cyklem sondy impulsowej, który ustawia przesunięcie punktu zerowego, nie jest odczytywane: sonda przesuwa układ współrzędnych. Wyłączona operacja sondowania nie trafia do programu i niczego nie przesuwa.
-  - Przyjmuje się, że korekcje długości i zużywania narzędzia oraz wygładzanie, które sterowanie stosuje zgodnie z własnymi ustawieniami, są ustawione przez operatora, tak jak przy każdej innej operacji. Na sterowaniu, które domyślnie wygładza (na przykład Haas z domyślnie włączonym G187 albo Fanuc, którego sterowanie zarysem AI (AI contour control) ustawia się parametrem), wyłącz tę funkcję albo nie stosuj głębokości skrawania po wcześniejszych operacjach.
+  - Przyjmuje się, że korekcje długości i zużycia narzędzia oraz wygładzanie, które sterowanie stosuje zgodnie z własnymi ustawieniami, są ustawione przez operatora, tak jak przy każdej innej operacji. Na sterowaniu, które domyślnie wygładza (na przykład Haas z domyślnie włączonym G187 albo Fanuc, którego sterowanie zarysem AI (AI contour control) ustawia się parametrem), wyłącz tę funkcję albo nie stosuj głębokości skrawania po wcześniejszych operacjach.
   - Puste przejścia położone głębiej, niż mogą sięgnąć ostrza kuli, nie są pomijane.
   - Gdy wcześniejsza operacja się zmieni, zostanie przeniesiona w inne miejsce programu lub wyłączona albo gdy zmieni się postprocesor, jego opcje lub **Smoothing**, operacja z głębokością skrawania staje się nieaktualna: wygeneruj ją ponownie.
   - Jeśli po wcześniejszych operacjach nie zostało nic do skrawania (żadne przejście), głębokość skrawania jest planowana tak, jakby nie wykonały żadnego przejścia, a Notes o tym informują.
@@ -442,18 +442,18 @@ Podana oś nie wymaga bryły obrotowej. Walec ścięty ukośnie (jeden koniec pr
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Promień odstępu bezpieczeństwa | 25 nad wierzchem półfabrykatu, odczytywane jako promień do środka kuli względem osi; wyświetlane jako [walec](#height-cylinders-of-the-rotary-kinds) |
-| Wysokości | Promień powrotu | wył.: połączenia na promieniu odstępu bezpieczeństwa |
-| Przejścia | Oś obrotu | zgodnie z maszyną |
-| Przejścia | Przesunięcie boczne | 0: kula stoi nad osią |
-| Przejścia | Naddatek na wykończenie | 0: kulka styka się bezpośrednio z powierzchnią części (tak jak w [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)) |
-| Przejścia | Głębokość skrawania (radialna) | Jedno przejście: cała głębokość na jednym poziomie (zob. [Głębokość skrawania w Rotary Guided](#stepdown-on-rotary-guided)) |
-| Przejścia | Maks. liczba przejść | Bez limitu; pokazywane po ustawieniu głębokości skrawania |
-| Przejścia | Szerokość frezowania | Auto: według prawa wysokości grzbietu; podana wartość to największa odległość między środkami kulki w sąsiednich przejściach, w każdym położeniu wzdłuż osi (przejścia są rozmieszczone nierównomiernie) |
-| Przejścia | Wysokość grzbietu | 0.05: dopuszczalna wysokość grzbietu między przejściami |
-| Przejścia | Okno osiowe | wył.: cała część wzdłuż osi; od i do w mm wzdłuż osi od początku układu przesunięcia punktu zerowego |
-| Dobieg / wybieg | Styczne wejście i wyjście | wył.: radialne zagłębianie na początek każdego przejścia i radialne uniesienie z jego końca; wł.: promień w mm (2 po włączeniu) |
-| Posuwy | Posuw / posuw zagłębiania / frezowanie współbieżne | 1200 / 300 / wł. |
+| Heights (wysokości) | Clearance radius (promień odstępu bezpieczeństwa) | 25 nad wierzchem półfabrykatu, odczytywane jako promień do środka kuli względem osi; wyświetlane jako [walec](#height-cylinders-of-the-rotary-kinds) |
+| Heights (wysokości) | Retract radius (promień powrotu) | wył.: połączenia na promieniu odstępu bezpieczeństwa |
+| Passes (przejścia) | Rotation axis (oś obrotu) | zgodnie z maszyną |
+| Passes (przejścia) | Lateral shift (przesunięcie boczne) | 0: kula stoi nad osią |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0: kulka styka się bezpośrednio z powierzchnią części (tak jak w [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)) |
+| Passes (przejścia) | Stepdown (głębokość skrawania, radialna) | Jedno przejście: cała głębokość na jednym poziomie (zob. [Głębokość skrawania w Rotary Guided](#stepdown-on-rotary-guided)) |
+| Passes (przejścia) | Max passes (maks. liczba przejść) | Bez limitu; pokazywane po ustawieniu głębokości skrawania |
+| Passes (przejścia) | Stepover (szerokość frezowania) | Auto: według prawa wysokości grzbietu; podana wartość to największa odległość między środkami kulki w sąsiednich przejściach, w każdym położeniu wzdłuż osi (przejścia są rozmieszczone nierównomiernie) |
+| Passes (przejścia) | Cusp height (wysokość grzbietu) | 0.05: dopuszczalna wysokość grzbietu między przejściami |
+| Passes (przejścia) | Axial window (okno osiowe) | wył.: cała część wzdłuż osi; od i do w mm wzdłuż osi od początku układu przesunięcia punktu zerowego |
+| Lead in (dobieg) / Lead out (wybieg) | Tangential lead (styczne wejście i wyjście) | wył.: radialne zagłębianie na początek każdego przejścia i radialne uniesienie z jego końca; wł.: promień w mm (2 po włączeniu) |
+| Feeds (posuwy) | Feed (posuw) / Plunge feed (posuw zagłębiania) / Climb milling (frezowanie współbieżne) | 1200 / 300 / wł. |
 
 **Narzędzie.** Frez kulkowy albo płaski frez trzpieniowy. Płaski frez trzpieniowy podąża po przejściach freza kulkowego, a każdy punkt jest odsuwany na zewnątrz wzdłuż swojego kierunku radialnego, aż rzeczywisty frez (jego płaskie czoło lub krawędź) oprze się na części. Każdy ruch między dwoma takimi punktami jest sprawdzany z rzeczywistym frezem i tam, gdzie to konieczne, dzielony na krótsze odcinki. Tam, gdzie przejście przecina płaską powierzchnię przy nieruchomej osi obrotowej, odcinki leżące na jednej linii są ponownie łączone, więc przejście pozostaje jednym długim ruchem. Frez z promieniem naroża (bull-nose) nie jest jeszcze dostępny w tym rodzaju operacji: kontrola nie potrafi jeszcze odczytać jego naroża na przejściu, podczas którego oś obrotowa się obraca.
 
@@ -493,7 +493,7 @@ Narzędzie stoi na kierunku radialnym od osi. Wyprzedzenie i wychylenie boczne n
 **Częste odmowy:** "Rotary Guided machines picked edge chains - pick them in the Geometry section, ..." (operacja obrabia wskazane łańcuchy krawędzi – wskaż je w sekcji Geometry); "Rotary Guided needs a ball-nose tool or a flat end mill, ..." (wymagany frez kulkowy lub płaski frez trzpieniowy jako narzędzie); "Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..." (naddatek nie jest jeszcze sprawdzony dla freza płaskiego ani z promieniem naroża); "Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim" (łańcuch prowadzący zawraca wzdłuż osi – wskaż krawędź biegnącą wzdłuż części w kierunku przejścia); "Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim" (łańcuch prowadzący jest osiowo krótszy niż jedna średnica kulki – wskaż dłuższą krawędź prowadzącą); "Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations" (łańcuchy prowadzące są niezgodne w danym położeniu osiowym); "Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball" (kulka przecięłaby oś obrotu – użyj mniejszej); "Rotary Guided: a lateral shift needs a stated rotation axis ..." (przesunięcie boczne wymaga podanej osi obrotu); "Rotary Guided: a stepdown needs the setup's stock ..." (głębokość skrawania wymaga półfabrykatu zamocowania); "Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..." (wejście w każdy zakres to zagłębianie wzdłuż kierunku radialnego, a ta kulka nie tnie przez środek); "Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty" (wyłącz styczny najazd i zjazd albo zostaw głębokość skrawania pustą); "Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown" (potrzeba więcej poziomów, niż pozwala maksymalna liczba przejść); "max_passes caps the stepdown's levels
 - set stepdown, or clear max_passes" (max_passes ogranicza liczbę poziomów głębokości skrawania – ustaw stepdown albo wyczyść max_passes). Na maszynie z ograniczonym zakresem ruchu osi obrotowej przejście, które obraca się poza ten zakres, zostaje odrzucone, a postprocesor zostaje zablokowany z podaniem nazwy.
 
-## Obróbka wieloosiowa zgrubna
+## Multi-Axis Rough (obróbka zgrubna)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -509,19 +509,19 @@ Brak jeszcze przykładu w katalogu.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Głębokość skrawania | 5 |
-| Przejścia | Szerokość frezowania / Naddatek | 3 / 0 |
-| Przejścia | Strategia | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
-| Przejścia | Wyprzedzenie / wychylenie boczne / maksymalne wychylenie | 0 / 0 / 90 |
-| Przejścia | Unikaj kolizji chwytu | wyłączona |
-| Przejścia | Tolerancja | 0.05 (budżet weryfikacji) |
-| Dobieg / wybieg | Wejście | Zagłębianie |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Passes (przejścia) | Stepover (szerokość frezowania) / Stock to leave (naddatek) | 3 / 0 |
+| Passes (przejścia) | Strategy (strategia) | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
+| Passes (przejścia) | Lead / side tilt / max tilt (wyprzedzenie / wychylenie boczne / maksymalne wychylenie) | 0 / 0 / 90 |
+| Passes (przejścia) | Avoid shank collisions (unikaj kolizji chwytu) | wyłączona |
+| Passes (przejścia) | Tolerance (tolerancja) | 0.05 (budżet weryfikacji) |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Zagłębianie |
 
 Odmowy są takie same jak w operacji kieszeni 3D Pocket, a do tego dochodzą opisane wyżej kontrole orientacji.
 
 <a id="multi-axis-deburr"></a>
 
-## Obróbka wieloosiowa: usuwanie zadziorów
+## Multi-Axis Deburr (usuwanie zadziorów)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -541,12 +541,12 @@ Zamknięta pętla krawędzi zwrócona w stronę narzędzia, taka jak obrys otwor
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Szerokość załamania | 0.5 |
-| Geometry | Minimalny kąt krawędzi | 40 |
-| Geometry | Nieosiągalne krawędzie | Pomiń z uwagą (lub Odmów) |
-| Przejścia | Tryb osi | Wychylenie 5-osiowe (lub 4-osiowo z osią obrotową, A wokół X) |
-| Przejścia | Wyprzedzenie / opóźnienie / maks. wychylenie | 0 / 0 / 30 |
-| Przejścia | Ochrona chwytu i oprawki | Zawsze włączona |
+| Geometry | Break width (szerokość załamania) | 0.5 |
+| Geometry | Minimum edge angle (minimalny kąt krawędzi) | 40 |
+| Geometry | Unreachable edges (nieosiągalne krawędzie) | Pomiń z uwagą (lub Odmów) |
+| Passes (przejścia) | Axis mode (tryb osi) | Wychylenie 5-osiowe (lub 4-osiowo z osią obrotową, A wokół X) |
+| Passes (przejścia) | Lead / lag / max tilt (wyprzedzenie / opóźnienie / maks. wychylenie) | 0 / 0 / 30 |
+| Passes (przejścia) | Shank and holder guard (ochrona chwytu i oprawki) | Zawsze włączona |
 
 Limit wychylenia, wyprzedzenie i opóźnienie są ograniczone, każde z nich, do zakresu od 0 do 85 stopni, a wartość 0 jest dozwolona. Wartość spoza zakresu jest odrzucana z podaniem nazwy pola, zakresu i wartości, na przykład "max_tilt_deg must be from 0 to 85 degrees (got 86)". Pochylenie, czyli różnica między wyprzedzeniem a opóźnieniem, większe niż limit wychylenia jest odrzucane z podaniem tych trzech wartości. MCP `list_operation_types` podaje zakres tych trzech pól.
 

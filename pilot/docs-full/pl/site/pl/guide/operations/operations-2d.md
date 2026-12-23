@@ -33,13 +33,13 @@ Profil DXF należy do półfabrykatu danego zamocowania; nie jest modelem bryło
 
 W przypadku operacji [2D Chamfer](#2d-chamfer) narysowany łańcuch nie daje przyzwolenia na fazowanie części, która ma zostać zachowana. Kontrola nakładania się, obejmująca cały wybór, korzysta z próbkowanych obszarów, z opisaną niżej tolerancją dla krzywych i siatki. Nie jest to dokładny test przecięć pierwotnych krzywych. Odrzucane są również łańcuchy identyczne oraz zagnieżdżone łańcuchy o wspólnej granicy. Kontrole te są wykonywane przed generowaniem przy każdej korekcji wierzchołka i dla każdej strony materiału, w tym Auto. Próbkowane obszary rozłączne, ściśle zagnieżdżone, stykające się krawędzią i stykające się w punkcie pozostają dopuszczalne, z zastrzeżeniem opisanych niżej kontroli strony, narzędzia i miejsca na korekcję. Krzywe analitycznie zagnieżdżone, leżące bliżej siebie niż błąd ich próbkowania, mogą mieć przecinające się próbkowane granice i zostać odrzucone. Drobne artefakty siatki mogą też zmienić rzeczywiste zetknięcie w odmowę z powodu pokrywających się granic; nie ma gwarancji, że dla każdego rzeczywistego zetknięcia lub każdej zagnieżdżonej krzywej tor zostanie wygenerowany.
 
-## Naddatek na dnie
+## Floor stock (naddatek na dnie)
 
-W **Heights** w operacji **Face**, **Zarys 2D** lub **2D Pocket** można ustawić **Naddatek na dnie**, aby skorygować ostatni poziom skrawania. Wartość dodatnia pozostawia materiał powyżej **Bottom Z** lub **Cut Z**. Wartość ujemna powoduje skrawanie poniżej tej wysokości tam, gdzie pozwalają na to kontrole części, półfabrykatu i uchwytu obróbkowego. Wartość zero zachowuje zwykłe poziomy skrawania. **Stock to leave** nadal określa radialny naddatek na ściance. CamCraft odrzuca ostatni poziom leżący na wysokości **Top Z** operacji lub powyżej niej. Przy niezerowym naddatku w operacji **Face** należy włączyć **Stage down to Cut Z** oraz ustawić **Top Z** i **Stepdown**. **Top Z** daje programowi CamCraft jednoznaczną granicę dla ostatniego przejścia. W operacji **Face** na jednej płaszczyźnie, bez **Top Z**, należy pozostawić **Naddatek na dnie** równe zero.
+W **Heights** w operacji **Face**, **2D Contour (zarys)** lub **2D Pocket** można ustawić **Floor stock (naddatek na dnie)**, aby skorygować ostatni poziom skrawania. Wartość dodatnia pozostawia materiał powyżej **Bottom Z** lub **Cut Z**. Wartość ujemna powoduje skrawanie poniżej tej wysokości tam, gdzie pozwalają na to kontrole części, półfabrykatu i uchwytu obróbkowego. Wartość zero zachowuje zwykłe poziomy skrawania. **Stock to leave** nadal określa radialny naddatek na ściance. CamCraft odrzuca ostatni poziom leżący na wysokości **Top Z** operacji lub powyżej niej. Przy niezerowym naddatku w operacji **Face** należy włączyć **Stage down to Cut Z** oraz ustawić **Top Z** i **Stepdown**. **Top Z** daje programowi CamCraft jednoznaczną granicę dla ostatniego przejścia. W operacji **Face** na jednej płaszczyźnie, bez **Top Z**, należy pozostawić **Floor stock (naddatek na dnie)** równe zero.
 
-Starsze projekty i receptury skrawania bez zapisanego **Naddatek na dnie** wczytują się z wartością zero. Biblioteka zawierająca jakikolwiek niezerowy naddatek używa receptur skrawania w wersji 2. Starszy CamCraft odrzuca całą bibliotekę, dopóki którakolwiek receptura w niej ma niezerowy naddatek. Biblioteka wyłącznie z zerowymi naddatkami używa wersji 1.
+Starsze projekty i receptury skrawania bez zapisanego **Floor stock (naddatek na dnie)** wczytują się z wartością zero. Biblioteka zawierająca jakikolwiek niezerowy naddatek używa receptur skrawania w wersji 2. Starszy CamCraft odrzuca całą bibliotekę, dopóki którakolwiek receptura w niej ma niezerowy naddatek. Biblioteka wyłącznie z zerowymi naddatkami używa wersji 1.
 
-## Frezowanie planowe
+## Face (frezowanie planowe)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -58,12 +58,12 @@ Po wskazaniu ściany legenda wysokości w oknie widoku pokazuje wiersz **Picked 
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Cut Z | góra modelu + 0 (góra półfabrykatu + 0, gdy nie wczytano części) |
-| Wysokości | Stage down to Cut Z (Top Z, Stepdown) | włączone: Top Z puste (od góry półfabrykatu), głębokość skrawania 0.5 mm |
-| Wysokości | Naddatek na dnie | 0 |
-| Przejścia | Szerokość frezowania (odstęp w Y) | 3 |
-| Przejścia | Otwory | Lift over (lub Cut across air, lift over islands; Cut straight through) |
-| Przejścia | Początek przejść | Auto, nieużywane: rzędy biegną od krawędzi do krawędzi, więc nie ma kolejności od wewnątrz ani od zewnątrz |
+| Heights (wysokości) | Cut Z | góra modelu + 0 (góra półfabrykatu + 0, gdy nie wczytano części) |
+| Heights (wysokości) | Stage down to Cut Z (Top Z, Stepdown) | włączone: Top Z puste (od góry półfabrykatu), głębokość skrawania 0.5 mm |
+| Heights (wysokości) | Floor stock (naddatek na dnie) | 0 |
+| Passes (przejścia) | Stepover (szerokość frezowania, odstęp w Y) | 3 |
+| Passes (przejścia) | Holes (otwory) | Lift over (lub Cut across air, lift over islands; Cut straight through) |
+| Passes (przejścia) | Pass starts at (początek przejść) | Auto, nieużywane: rzędy biegną od krawędzi do krawędzi, więc nie ma kolejności od wewnątrz ani od zewnątrz |
 
 Na karcie **Passes** należy włączyć **Arc turns at row ends**, aby zaokrąglić nawroty między rzędami frezowania planowego. Przy **Arc radius = half the row spacing** nawrót jest półokręgiem tam, gdzie się on mieści. Aby ustawić mniejszy **Arc radius**, należy odznaczyć to pole wyboru. Tam, gdzie jest miejsce, CamCraft łączy dwa ćwierćłuki ruchem prostym poza obszarem frezowania planowego.
 
@@ -75,7 +75,7 @@ Opcja **Do not touch** znajduje się w **Geometry > Boundary > Boundaries**. Wyb
 
 <a id="2d-contour"></a>
 
-## Zarys 2D
+## 2D Contour (zarys)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -104,7 +104,7 @@ Ponowne wskazanie geometrii lub zmiana źródła usuwa odziedziczone wybory Left
 
 MCP używa tego samego ustawienia w `set_operation_geometry`: wskazanie `sketch_chain` może zawierać `"side":"left"` lub `"side":"right"`, z opcjonalnym `"reverse":true`. Dla otwartej linii osiowej pomiń `side` lub podaj `null`. Dla otwartego łańcucha szkicu `list_features` zwraca `drawn_start` i `drawn_end` we współrzędnych globalnych. Wybierz Left/Right, patrząc od `drawn_start` w stronę `drawn_end`, a następnie zastosuj Reverse. Dla zamkniętego łańcucha oba pola mają wartość null. Starsze pola `start` i `end` zachowują swoją kanoniczną kolejność dla istniejących klientów oraz niezmienionego przejazdu po linii osiowej bez ustawionej strony; nie określają kierunku rysowania na rysunku. Inside/Outside dla otwartego łańcucha i Left/Right dla zamkniętego łańcucha są odrzucane z podaniem nazwy łańcucha. Te wybory dla poszczególnych łańcuchów nie zmieniają ustawień strony materiału w **Boundaries** i nie dotyczą operacji fazowania 2D Chamfer.
 
-Łańcuch szkicu z wybraną stroną, który sam się styka, wraca po własnym śladzie lub ma załamaną korekcję, zostaje odrzucony z podaniem nazwy łańcucha. Jego główny przejazd, zagłębianie, dojścia, odejścia i ich przedłużenia muszą na głębokości przejścia omijać wybrane zamknięte ścianki i otwarte ścianki z wybraną stroną o promień frezu plus **Stock to leave**. Dopuszczalne odchylenie przy muśnięciu to mniejsza z dwóch wartości: 0.01 mm lub połowa tej korekcji; rzeczywisty kontakt nadal powoduje odmowę. Dojście lub odejście, które przecina inny odcinek tej ścianki, zostaje odrzucone nawet w zadaniach z samym półfabrykatem. Tory łańcuchów zamkniętych są również sprawdzane względem otwartych ścianek z wybraną stroną, z uwzględnieniem wysokości góry ich źródła, gdy jest ona przenoszona do przejścia. Komunikat odmowy podaje nazwę ścianki i obrabianego łańcucha albo informuje, że chodzi o grupę, gdy kilka zamkniętych pętli jest obrabianych w jednym przejściu. Otwarte linie osiowe bez ustawionej strony nie są ściankami i zachowują zadany ruch, ale ich końcowe przejścia również muszą omijać ściankę z wybraną stroną w tej samej operacji. Do zamierzonego przecięcia użyj osobnej operacji po linii osiowej. Bez otwartego łańcucha z wybraną stroną dotychczasowe działanie się nie zmienia. Linie osiowe bez ustawionej strony zachowują też dotychczasowe komunikaty odmowy. Dla takiego przejazdu odrzucane są również mostki oraz wskazania punktów startu i wyjścia na źródle. Nadal obowiązują dotychczasowe sprawdzenia korekcji w sterowaniu i korekcji na zużywanie dla otwartych łańcuchów; dojścia, odejścia, poziomy głębokości, wejścia i połączenia działają jak dotychczas. Przed postprocesowaniem sprawdź podgląd i wygenerowany tor.
+Łańcuch szkicu z wybraną stroną, który sam się styka, wraca po własnym śladzie lub ma zapętlone odsunięcie, zostaje odrzucony z podaniem nazwy łańcucha. Jego główny przejazd, zagłębianie, dojścia, odejścia i ich przedłużenia muszą na głębokości przejścia omijać wybrane zamknięte ścianki i otwarte ścianki z wybraną stroną o promień frezu plus **Stock to leave**. Dopuszczalne odchylenie przy muśnięciu to mniejsza z dwóch wartości: 0.01 mm lub połowa tego odsunięcia; rzeczywisty kontakt nadal powoduje odmowę. Dojście lub odejście, które przecina inny odcinek tej ścianki, zostaje odrzucone nawet w zadaniach z samym półfabrykatem. Tory łańcuchów zamkniętych są również sprawdzane względem otwartych ścianek z wybraną stroną, z uwzględnieniem wysokości góry ich źródła, gdy jest ona przenoszona do przejścia. Komunikat odmowy podaje nazwę ścianki i obrabianego łańcucha albo informuje, że chodzi o grupę, gdy kilka zamkniętych pętli jest obrabianych w jednym przejściu. Otwarte linie osiowe bez ustawionej strony nie są ściankami i zachowują zadany ruch, ale ich końcowe przejścia również muszą omijać ściankę z wybraną stroną w tej samej operacji. Do zamierzonego przecięcia użyj osobnej operacji po linii osiowej. Bez otwartego łańcucha z wybraną stroną dotychczasowe działanie się nie zmienia. Linie osiowe bez ustawionej strony zachowują też dotychczasowe komunikaty odmowy. Dla takiego przejazdu odrzucane są również mostki oraz wskazania punktów startu i wyjścia na źródle. Nadal obowiązują dotychczasowe sprawdzenia korekcji w sterowaniu i korekcji zużycia dla otwartych łańcuchów; dojścia, odejścia, poziomy głębokości, wejścia i połączenia działają jak dotychczas. Przed postprocesowaniem sprawdź podgląd i wygenerowany tor.
 
 Te dodatkowe kontrole ścianek korzystają z przybliżenia cięciwami, a nie z dokładnej odległości od krzywej. Dla łuków CL wymagana strzałka cięciwy wynosi 0.001 mm; dla próbek łańcuchów DXF wymagane jest 0.0001-0.0005 mm, zależnie od tolerancji operacji. Każdy mechanizm próbkowania ogranicza łuk do 1024 segmentów. Gdy te wymagane błędy są osiągnięte, rzeczywisty odstęp bezpieczeństwa może być o około 0.0015 mm mniejszy niż wynik z próbkowania, poza dopuszczalnym muśnięciem ścianki. Na bardzo dużym łuku ograniczenia próbkowania mogą sprawić, że cięciwy będą mniej dokładne. Kontrola wymaga wtedy większego odstępu bezpieczeństwa, więc ta granica nadal obowiązuje. Pionowy (XZ lub YZ) łuk wejścia może zostać odrzucony tuż nad materiałem, w zakresie dwukrotności jego własnego błędu cięciwy. Jeśli cięciwy otwartego łańcucha z wybraną stroną odbiegają zbyt mocno, aby sprawdzić jego własny przejazd, łańcuch zostaje odrzucony, a komunikat podaje jego nazwę. Należy wtedy podzielić tę krzywą na krótsze łuki. Zamknięty łańcuch nie jest odrzucany tylko z tego powodu, lecz dopiero wtedy, gdy w jego pobliżu znajdzie się przejście z wybraną stroną.
 
@@ -114,15 +114,15 @@ Przy opcji **Do not touch** podgląd nadal pokazuje nominalny przejazd. Odczytuj
 
 | Grupa | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Strona | Auto (Inside, Outside); Auto może przyjąć Inside na podstawie wskazanych pierścieni i informuje o tym |
-| Wysokości | Powrót (między przejściami) | góra półfabrykatu + 10 |
-| Wysokości | Głębokość skrawania | 5 |
-| Wysokości | Naddatek na dnie | 0 |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Przejścia | Liczba / szerokość / wysokość mostków | 0 / 5 / 1 |
-| Dobieg / wybieg | Dobieg/wybieg | Linear, długość 8 (None, Arc, Tangential, Perpendicular) |
-| Dobieg / wybieg | Wejście | Zagłębianie, promień linii śrubowej 1 |
-| Dokładność i dane wyjściowe | Tolerancja | 0.01 |
+| Geometry | Side (strona) | Auto (Inside, Outside); Auto może przyjąć Inside na podstawie wskazanych pierścieni i informuje o tym |
+| Heights (wysokości) | Retract (powrót, między przejściami) | góra półfabrykatu + 10 |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Heights (wysokości) | Floor stock (naddatek na dnie) | 0 |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Passes (przejścia) | Tab count / width / height (liczba / szerokość / wysokość mostków) | 0 / 5 / 1 |
+| Lead in (dobieg) / Lead out (wybieg) | Lead in/out (dobieg/wybieg) | Linear, długość 8 (None, Arc, Tangential, Perpendicular) |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Zagłębianie, promień linii śrubowej 1 |
+| Accuracy and output (dokładność i dane wyjściowe) | Tolerance (tolerancja) | 0.01 |
 
 Mostek nie może być wyższy niż przejście. Przy włączonych mostkach wysokość mostka większa niż głębokość przejścia (Top Z minus Bottom Z) zostaje odrzucona, a komunikat ją wskazuje, na przykład "tab height 14.7 mm is more than the cut depth 5 mm (top minus bottom)", dzięki czemu przeskok nad mostkiem nigdy nie wzniesie się ponad płaszczyznę odstępu bezpieczeństwa.
 
@@ -144,9 +144,9 @@ Wejście **Arc** na zarysie zewnętrznym schodzi obok ścianki po łuku, który 
 
 Rampa na zakrzywionym lub łukowym dobiegu pozostaje w powietrzu wzdłuż dobiegu, gdy opadanie się tam mieści, a na pierścień przechodzi tylko wtedy, gdy dobieg jest pusty lub zbyt krótki. Łukowe odcinki rampy są zapisywane jako łuki śrubowe z tolerancją operacji, a nie jako wiele krótkich prostych cięciw; kąt rampy jest zachowany na obu. Zastępuje to wcześniejszą rampę, która biegła dalej aż na ściankę.
 
-Przy korekcji w sterowaniu lub korekcji zużywania (**In control (G41/G42)** lub **Wear (G41/G42)** w **Accuracy and output > Cutter compensation > Compensation**) wejścia Ramp i Helix (**Entry > Type**) lub przejścia między poziomami (**Linking > Level to level**) są odrzucane z podaniem ich nazwy (`<control|wear> compensation does not ride a <Ramp|Helix> <entry|level transition> - its descent runs on the lead-in and the ring before G41/G42 engages, so the register does not apply to it; pick the Plunge or Arc <entry|level transition>, or Computer compensation`). Ponieważ rampa schodzi wzdłuż dobiegu i pierścienia, zanim zadziała G41/G42, rejestr promienia freza lub zużywania w sterowaniu nie ma zastosowania do tego zejścia, które mogłoby wciąć się w gotową ściankę. Należy użyć wejścia i przejścia między poziomami **Plunge** lub **Arc** albo przełączyć na korekcję **In computer**; nie należy usuwać kontroli korekcji po to, aby uzyskać tor.
+Przy korekcji w sterowaniu lub korekcji zużycia (**In control (G41/G42)** lub **Wear (G41/G42)** w **Accuracy and output > Cutter compensation > Compensation**) wejścia Ramp i Helix (**Entry > Type**) lub przejścia między poziomami (**Linking > Level to level**) są odrzucane z podaniem ich nazwy (`<control|wear> compensation does not ride a <Ramp|Helix> <entry|level transition> - its descent runs on the lead-in and the ring before G41/G42 engages, so the register does not apply to it; pick the Plunge or Arc <entry|level transition>, or Computer compensation`). Ponieważ rampa schodzi wzdłuż dobiegu i pierścienia, zanim zadziała G41/G42, rejestr promienia freza lub zużycia w sterowaniu nie ma zastosowania do tego zejścia, które mogłoby wciąć się w gotową ściankę. Należy użyć wejścia i przejścia między poziomami **Plunge** lub **Arc** albo przełączyć na korekcję **In computer**; nie należy usuwać kontroli korekcji po to, aby uzyskać tor.
 
-**Korekcja w sterowaniu i korekcja zużywania na otwartym zarysie.** **In control** i **Wear** działają także na otwartym zarysie, którego strona materiału jest znana: na łańcuchu szkicu ustawionym na Left lub Right, na otwartej granicy z ograniczeniem Inside lub Outside oraz na otwartym ciągu krawędzi wskazanym na części, obok którego jest materiał. Otwarta linia środkowa nie ma ścianki, od której można by wyznaczyć korekcję, i nadal jest odrzucana z komunikatem, który ją wymienia: łańcuch szkicu bez ustawionej strony, otwarta granica na swojej linii środkowej (ograniczenie On) lub ciąg, obok którego nie ma materiału części. Dla nich należy wybrać **In computer**. G41/G42 włącza się przy wejściu, a G40 anuluje korekcję przy wyjściu, dlatego dobiegi i wybiegi potrzebują miejsca: dobieg lub wybieg Perpendicular albo Linear o długości co najmniej równej promieniowi narzędzia lub, przy dobiegu lub wybiegu Arc albo Tangential, przedłużenie **Before lead-in** i **After lead-out** (**Lead in / Lead out > Extensions**), każde co najmniej równe promieniowi narzędzia. Dobieg lub wybieg Linear wychodzi poza otwarte końce w wolną przestrzeń, więc do wąskiego otwartego rowka nadal można wejść i z niego wyjść po równoległych liniach. Mostki, zaokrąglenia narożników, **Overlap past the start**, połączenia bez wycofania narzędzia, wejścia Ramp i Helix oraz pochylone (3+2) zamocowania są nadal odrzucane przy korekcji w sterowaniu i korekcji zużywania, podobnie jak przycięcie przez **Do not touch** oraz narożnik wewnętrzny lub łuk zbyt ciasny dla frezu w trybie korekcji w sterowaniu.
+**Korekcja w sterowaniu i korekcja zużycia na otwartym zarysie.** **In control** i **Wear** działają także na otwartym zarysie, którego strona materiału jest znana: na łańcuchu szkicu ustawionym na Left lub Right, na otwartej granicy z ograniczeniem Inside lub Outside oraz na otwartym ciągu krawędzi wskazanym na części, obok którego jest materiał. Otwarta linia środkowa nie ma ścianki, od której można by wyznaczyć korekcję, i nadal jest odrzucana z komunikatem, który ją wymienia: łańcuch szkicu bez ustawionej strony, otwarta granica na swojej linii środkowej (ograniczenie On) lub ciąg, obok którego nie ma materiału części. Dla nich należy wybrać **In computer**. G41/G42 włącza się przy wejściu, a G40 anuluje korekcję przy wyjściu, dlatego dobiegi i wybiegi potrzebują miejsca: dobieg lub wybieg Perpendicular albo Linear o długości co najmniej równej promieniowi narzędzia lub, przy dobiegu lub wybiegu Arc albo Tangential, przedłużenie **Before lead-in** i **After lead-out** (**Lead in / Lead out > Extensions**), każde co najmniej równe promieniowi narzędzia. Dobieg lub wybieg Linear wychodzi poza otwarte końce w wolną przestrzeń, więc do wąskiego otwartego rowka nadal można wejść i z niego wyjść po równoległych liniach. Mostki, zaokrąglenia narożników, **Overlap past the start**, połączenia bez wycofania narzędzia, wejścia Ramp i Helix oraz pochylone (3+2) zamocowania są nadal odrzucane przy korekcji w sterowaniu i korekcji zużycia, podobnie jak przycięcie przez **Do not touch** oraz narożnik wewnętrzny lub łuk zbyt ciasny dla frezu w trybie korekcji w sterowaniu.
 
 <div class="guide-pair">
 
@@ -162,7 +162,7 @@ Operacja zarysu 2D Contour przyjmuje powierzchnie i krawędzie **Do not touch** 
 
 **Sekwencja wykańczająca.** Przy włączonym **Finish in this operation** (grupa Passes) operacja zarysu Contour wykonuje sekwencję wykańczającą na wskazanych zamkniętych pierścieniach, na wskazanych otwartych ciągach oraz dla źródeł obejmujących cały model i półfabrykat. Przejście w paśmie zgrubnym pozostawia naddatek na wykończenie powiększony o **Finish allowance**. Następnie przejścia obróbki wykańczającej schodzą w równych częściach do naddatku na wykończenie, a każde przejście wygładzające skrawa przy tym naddatku. Dno w każdym paśmie pozostaje z naddatkiem na wykończenie. Pasmo zgrubne jest skrawane z **Feed**; pasma wykańczające i wygładzające są skrawane z **Finish feed** lub z Feed, gdy nie ustawiono osobnej wartości, a posuwy dobiegów i wybiegów są zgodne z posuwem swojego pasma. Każde pasmo jest planowane od nowa, z własnymi dobiegami, wybiegami i poziomami głębokości, a między pasmami narzędzie podnosi się na płaszczyznę odstępu bezpieczeństwa. Jedno pasmo radialne jest obrabiane w całości, ze wszystkimi swoimi pierścieniami, ciągami i poziomami głębokości, zanim rozpocznie się następne. Pasmo, którego nie można obrobić, powoduje odrzucenie operacji z komunikatem, który podaje to pasmo i jego odległość od ścianki części, na przykład `rough band 1 of 2 at 6.0000 mm from the wall`.
 
-Jedna lista wskazań może zawierać zamknięte pierścienie razem z otwartymi ciągami. Każde pasmo radialne wykonuje wtedy przejścia najpierw po swoich pierścieniach, a potem po ciągach, a między nimi narzędzie podnosi się na płaszczyznę odstępu bezpieczeństwa. Mostki, elementy **Do not touch**, korekcja w sterowaniu lub korekcja zużywania, pochylenie 3+2 oraz źródło w postaci szkicu DXF są w tej sekwencji odrzucane z komunikatem, który je wymienia, i nie są obrabiane jako pojedyncze przejście.
+Jedna lista wskazań może zawierać zamknięte pierścienie razem z otwartymi ciągami. Każde pasmo radialne wykonuje wtedy przejścia najpierw po swoich pierścieniach, a potem po ciągach, a między nimi narzędzie podnosi się na płaszczyznę odstępu bezpieczeństwa. Mostki, elementy **Do not touch**, korekcja w sterowaniu lub korekcja zużycia, pochylenie 3+2 oraz źródło w postaci szkicu DXF są w tej sekwencji odrzucane z komunikatem, który je wymienia, i nie są obrabiane jako pojedyncze przejście.
 
 **Punkt startowy na otwartym ciągu.** Punkt startowy wskazany na otwartym ciągu części lub półfabrykatu jest przyjmowany na tym końcu ciągu, na którym zaczyna się przejście. Jest to punkt ciągu, a nie punkt toru narzędzia. Wskazanie na drugim końcu, wzdłuż ciągu lub w punkcie startowym, który mógłby należeć do dwóch końców, jest odrzucane z komunikatem, który podaje koniec do wskazania.
 
@@ -192,14 +192,14 @@ Na profilu DXF wskaż zamknięte łańcuchy lub warstwę profilu. Łańcuch wewn
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Przejścia | Strategia | Auto (Zigzag, Waterline, Offset rings); Auto wybiera Waterline dla okrągłego konturu, a w pozostałych przypadkach Zigzag |
-| Przejścia | Szerokość frezowania | 3 |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Przejścia | Optimal load (% D) | około 14.6 (używane przez Offset rings) |
-| Przejścia | Początek przejść | Auto (Inside, Outside); używane przez Waterline i Offset rings |
-| Wysokości | Głębokość skrawania | 5 |
-| Wysokości | Naddatek na dnie | 0 |
-| Dobieg / wybieg | Wejście | Helix, promień 1 (Plunge, Ramp, Arc) |
+| Passes (przejścia) | Strategy (strategia) | Auto (Zigzag, Waterline, Offset rings); Auto wybiera Waterline dla okrągłego konturu, a w pozostałych przypadkach Zigzag |
+| Passes (przejścia) | Stepover (szerokość frezowania) | 3 |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Passes (przejścia) | Optimal load (% D) | około 14.6 (używane przez Offset rings) |
+| Passes (przejścia) | Pass starts at (początek przejść) | Auto (Inside, Outside); używane przez Waterline i Offset rings |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Heights (wysokości) | Floor stock (naddatek na dnie) | 0 |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Helix, promień 1 (Plunge, Ramp, Arc) |
 
 **Krok zbyt mały, aby zapisać go w programie.** Odstęp przejść (szerokość frezowania lub krok wynikający z **Optimal load**) musi wynosić co najmniej 0.001 mm, czyli tyle, ile najmniejszy krok, jaki może pokazać współrzędna zapisana przez postprocesor. Mniejszy krok dałby w programie ruchy, które zaokrąglają się do tego samego słowa, dlatego jest odrzucany z komunikatem, który go wymienia, zanim powstanie jakakolwiek geometria ("stepover ... mm is below the 0.001 mm posting lattice" lub "optimal-load step ...").
 
@@ -272,7 +272,7 @@ Niepotwierdzony otwór nigdy nie jest traktowany jako pusta przestrzeń. Gdy ża
 - **2D Adaptive:** plan Spiral rozrasta się od otworu, przyjmując tarczę narzędzia jako swój otwór początkowy, a każdy poziom zagłębia się w nim bez linii śrubowej i bez rampy. Wymaga to otworu potwierdzonego jako otwarty aż do poziomu ostatniego przejścia, środka leżącego co najmniej 0.05 mm w głąb obszaru środka frezu, narzędzia skrawającego przez środek i ustawienia **Pass starts at** na Auto. Obróbka resztek, metoda Trochoidal i elementy **Do not touch** jeszcze nie odczytują otworów i każde z nich informuje o tym w uwadze.
 - **3D Pocket:** w zwykłym układzie poziomów każdy poziom zagłębia się w otwór, który jest otwarty do płaszczyzny tego poziomu, którego środek leży wewnątrz obszaru środka frezu na tym poziomie i z którego jedna cięciwa w tym obszarze dochodzi do planu bez przecinania zaplanowanego przejścia. **Pass starts at** ustawione na Inside lub Outside oraz poziomy obsługiwane przez plan HSM zachowują własne wejście.
 
-**Ręcznie wpisany punkt wejścia (kieszeń 2D).** Otwór, którego nie wykonała żadna operacja Drill, można podać ręcznie przez MCP `edit_operation` z parametrem `links.approach.predrilled_point` (`x`, `y`, `diameter`, `bottom_z` i `hole_exists`). Punkt jest przyjmowany tylko przy jawnym wyborze `hole_exists: true`, który oznacza, że otwór naprawdę tam jest, i tylko w operacji kieszeni 2D z włączonym wejściem przez wstępnie wywiercony otwór. Bez tego wyboru, w operacji innego rodzaju lub z liczbą nienadającą się do użycia punkt jest odrzucany komunikatem, który wymienia go z nazwy. Podczas generowania punkt jest odrzucany z podaniem liczb, gdy średnica jest mniejsza niż średnica narzędzia powiększona o 0.1 mm z każdej strony, gdy jego środek leży poza obszarem, w którym kieszeń wykonuje przejścia, gdy `bottom_z` leży powyżej najgłębszego przejścia, gdy kieszeń jest ustawiona w 3+2 lub gdy kolumna zagłębiania tego punktu wchodzi w strefę wykluczoną **Do not touch**. Punkt, który przejdzie tę kontrolę, dołącza do otworów z wcześniejszych operacji Drill; tor ma jedną uwagę, która wymienia ten punkt i mówi, że opiera się on na wyborze użytkownika, ponieważ żadna operacja go nie potwierdza. Po edycji punktu tor staje się nieaktualny.
+**Ręcznie wpisany punkt wejścia (2D Pocket).** Otwór, którego nie wykonała żadna operacja Drill, można podać ręcznie przez MCP `edit_operation` z parametrem `links.approach.predrilled_point` (`x`, `y`, `diameter`, `bottom_z` i `hole_exists`). Punkt jest przyjmowany tylko przy jawnym wyborze `hole_exists: true`, który oznacza, że otwór naprawdę tam jest, i tylko w operacji 2D Pocket z włączonym wejściem przez wstępnie wywiercony otwór. Bez tego wyboru, w operacji innego rodzaju lub z liczbą nienadającą się do użycia punkt jest odrzucany komunikatem, który wymienia go z nazwy. Podczas generowania punkt jest odrzucany z podaniem liczb, gdy średnica jest mniejsza niż średnica narzędzia powiększona o 0.1 mm z każdej strony, gdy jego środek leży poza obszarem, w którym kieszeń wykonuje przejścia, gdy `bottom_z` leży powyżej najgłębszego przejścia, gdy kieszeń jest ustawiona w 3+2 lub gdy kolumna zagłębiania tego punktu wchodzi w strefę wykluczoną **Do not touch**. Punkt, który przejdzie tę kontrolę, dołącza do otworów z wcześniejszych operacji Drill; tor ma jedną uwagę, która wymienia ten punkt i mówi, że opiera się on na wyborze użytkownika, ponieważ żadna operacja go nie potwierdza. Po edycji punktu tor staje się nieaktualny.
 
 ## 2D Adaptive
 
@@ -284,16 +284,16 @@ Niepotwierdzony otwór nigdy nie jest traktowany jako pusta przestrzeń. Gdy ża
 
 {{ <icon name="op-adaptive2d" /> }} ![Widok z góry zapętlonych przejść w kieszeni z małym opasaniem radialnym.](../../../operation-paths.svg#Adaptive2D)
 
-**Zastosowanie:** obróbka zgrubna kieszeni ze stałym obciążeniem bocznym narzędzia, dzięki czemu może ono pracować głębiej i szybciej, niż pozwala na to stała szerokość frezowania. Wybierz tę operację zamiast operacji Kieszeń do twardych materiałów lub głębokiej obróbki zgrubnej; to mechanizm operacji Kieszeń, w którym odstęp przejść wynika z obciążenia.
+**Zastosowanie:** obróbka zgrubna kieszeni ze stałym obciążeniem bocznym narzędzia, dzięki czemu może ono pracować głębiej i szybciej, niż pozwala na to stała szerokość frezowania. Wybierz tę operację zamiast operacji Pocket do twardych materiałów lub głębokiej obróbki zgrubnej; to mechanizm operacji Pocket, w którym odstęp przejść wynika z obciążenia.
 
-**Wybór geometrii:** jak w operacji Kieszeń. Na profilu DXF obowiązują zasady wyboru i odmowy operacji kieszeni 2D.
+**Wybór geometrii:** jak w operacji Pocket. Na profilu DXF obowiązują zasady wyboru i odmowy operacji 2D Pocket.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Przejścia | Optimal load (% D) | około 14.6 |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Wysokości | Głębokość skrawania | 5 |
-| Dobieg / wybieg | Wejście | Linia śrubowa, promień 1 |
+| Passes (przejścia) | Optimal load (% D) | około 14.6 |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Linia śrubowa, promień 1 |
 
 Pierścienie Adaptive i Offset rozstawiają przejścia według wartości **Optimal load** x średnica narzędzia, a nie według szerokości frezowania. Wywołanie MCP lub skryptu, które podaje `stepover` dla 2D Adaptive albo dla operacji kieszeni 2D lub 3D z pierścieniami Adaptive lub Offset, jest odrzucane komunikatem, który wymienia ten parametr z nazwy: ustaw `optimal_load` (szerokość frezowania / średnica narzędzia, najwyżej 0.5) i pomiń `stepover`. Szerokość frezowania zapisana przez wcześniejsze wywołanie nie jest odrzucana.
 
@@ -307,11 +307,11 @@ Przy włączonej opcji **Entry positions (pre-drilled)** plan Spiral może zaczy
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Przejścia | Maks. opasanie | 90 stopni; krok do przodu zmniejsza się, aby utrzymać ten limit |
-| Przejścia | Szerokość pętli | Całe dostępne miejsce; opcjonalnie można ograniczyć pas, po którym przemieszczają się środki pętli |
-| Przejścia | Powrót | Auto: mikrouniesienie 0.3 mm, jeśli pozwala na to odstęp bezpieczeństwa, w przeciwnym razie powrót (Retract) |
-| Przejścia | Wysokość mikrouniesienia | 0.3 mm, gdy wybrano mikrouniesienie |
-| Posuwy | Posuw powrotny | Posuw roboczy; opcjonalnie można podać inny posuw |
+| Passes (przejścia) | Max engagement (maks. opasanie) | 90 stopni; krok do przodu zmniejsza się, aby utrzymać ten limit |
+| Passes (przejścia) | Loop width (szerokość pętli) | Całe dostępne miejsce; opcjonalnie można ograniczyć pas, po którym przemieszczają się środki pętli |
+| Passes (przejścia) | Return (powrót) | Auto: mikrouniesienie 0.3 mm, jeśli pozwala na to odstęp bezpieczeństwa, w przeciwnym razie powrót (Retract) |
+| Passes (przejścia) | Microlift height (wysokość mikrouniesienia) | 0.3 mm, gdy wybrano mikrouniesienie |
+| Feeds (posuwy) | Return feed (posuw powrotny) | Posuw roboczy; opcjonalnie można podać inny posuw |
 
 Maks. opasanie musi być większe niż 0 i nie większe niż 180 stopni. Podana szerokość pętli musi być dodatnia; dostępny kanał ogranicza jej rzeczywistą szerokość. Mikrouniesienie powyżej wysokości odstępu bezpieczeństwa jest odrzucane. Wybierz wycofanie (Retract), gdy ruch powrotny musi unieść się wyżej. Te ustawienia nie dotyczą Spiral.
 
@@ -325,7 +325,7 @@ Metoda Trochoidal nie ma kolejności pierścieni: odrzuca opcje Inside i Outside
 
 **Do not touch** (karta Geometry, **Boundaries**): jak w 2D Offset, przy obu metodach. 2D Adaptive planuje jeden obszar dla wszystkich poziomów, więc jego strefa wykluczona obejmuje każdy poziom od dna aż do wysokości odstępu bezpieczeństwa. Obok chronionego elementu, który jest niższy niż góra przejścia, zostawia więcej półfabrykatu niż 2D Offset, które wyznacza strefę wykluczoną poziom po poziomie.
 
-**Typowe odmowy:** jak w operacji Kieszeń. Przy **Method = Trochoidal** także ustawienie **Pass starts at** inne niż Auto.
+**Typowe odmowy:** jak w operacji Pocket. Przy **Method = Trochoidal** także ustawienie **Pass starts at** inne niż Auto.
 
 ## 2D Offset
 
@@ -339,9 +339,9 @@ Brak jeszcze przykładu w katalogu.
 
 **Zastosowanie:** obróbka zgrubna kieszeni koncentrycznymi pierścieniami od granicy do wewnątrz ze stałą szerokością frezowania. Wybierz tę operację zamiast Adaptive, gdy zamiast stałego obciążenia potrzebny jest równomierny wzór odsuniętych torów.
 
-**Wybór geometrii:** jak w operacji Kieszeń. **Ustawienia:** szerokość frezowania 3, głębokość skrawania 5, naddatek 0, wejście po linii śrubowej o promieniu 1.
+**Wybór geometrii:** jak w operacji Pocket. **Ustawienia:** Stepover (szerokość frezowania) 3, Stepdown (głębokość skrawania) 5, Stock to leave (naddatek) 0, Entry (wejście) Helix o promieniu 1.
 
-Na profilu DXF operacja 2D Offset przyjmuje ten sam wybór geometrii co operacja kieszeni 2D.
+Na profilu DXF operacja 2D Offset przyjmuje ten sam wybór geometrii co operacja 2D Pocket.
 
 **Znany problem w 0.26.0:** **Inside** i **Outside** w 2D Offset mogą tworzyć liniowe przejścia po rampie i uniesienia zamiast zamierzonych pierścieni na stałym poziomie. Sprawdź te tory przed uruchomieniem postprocesora; użyj **Auto**, jeśli problem dotyczy zadania. Ta informacja o wydaniu obowiązuje do czasu udostępnienia kompilacji z poprawkami.
 
@@ -390,9 +390,9 @@ Każde przejście na pełnej szerokości narzędzia jest wymienione w uwagach do
 
 **Zmiana formatu pliku niezgodna wstecz:** operacje z ochroną wymagają formatu projektu w wersji 73. Starsza kompilacja, która obsługuje tylko wersję 72 lub wcześniejszą, odrzuca nowszy plik. Nie może go otworzyć i zignorować ochrony. Starsze projekty wczytują się bez wybranych elementów chronionych. Zachowaj starszą kopię, jeśli musisz wrócić do starszej kompilacji.
 
-**Typowe odmowy:** jak w operacji Kieszeń; wybranie elementu, który już należy do geometrii obrabianej tej operacji lub do granicy Include; albo brak miejsca na bezpieczne przejście wokół chronionego elementu.
+**Typowe odmowy:** jak w operacji Pocket; wybranie elementu, który już należy do geometrii obrabianej tej operacji lub do granicy Include; albo brak miejsca na bezpieczne przejście wokół chronionego elementu.
 
-## Rowek
+## Slot (rowek)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -407,21 +407,21 @@ Każde przejście na pełnej szerokości narzędzia jest wymienione w uwagach do
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
 | Geometry | A X, A Y / B X, B Y | (-20, 0) / (20, 0) |
-| Geometry | Szerokość rowka | 4 |
-| Geometry | Przedłużenie za A / Przedłużenie za B | 0 / 0 |
-| Geometry | Promień dna | 0 (płaskie dno) |
-| Przejścia | Szerokość frezowania / Naddatek | 3 / 0 |
-| Przejścia | Początek przejść | Auto (stałe) |
-| Wysokości | Głębokość skrawania | 5 |
-| Dobieg / wybieg | Wejście | Zagłębianie, promień linii śrubowej 1 |
+| Geometry | Slot width (szerokość rowka) | 4 |
+| Geometry | Extend past A (przedłużenie za A) / Extend past B (przedłużenie za B) | 0 / 0 |
+| Geometry | Floor radius (promień dna) | 0 (płaskie dno) |
+| Passes (przejścia) | Stepover (szerokość frezowania) / Stock to leave (naddatek) | 3 / 0 |
+| Passes (przejścia) | Pass starts at (początek przejść) | Auto (stałe) |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Zagłębianie, promień linii śrubowej 1 |
 
-Operacja Rowek wykonuje jedno ciągłe przejście na każdej głębokości. Biegnie po linii osiowej, gdy szerokość skrawania jest równa średnicy narzędzia. Szersze przejście łączy rzędy i kończy się okrążeniem wzdłuż ścianek.
+Operacja Slot wykonuje jedno ciągłe przejście na każdej głębokości. Biegnie po linii osiowej, gdy szerokość skrawania jest równa średnicy narzędzia. Szersze przejście łączy rzędy i kończy się okrążeniem wzdłuż ścianek.
 
-**Zakrzywiona linia osiowa z profilu DXF.** Wybierz jeden otwarty łańcuch linii i stycznych łuków. Końce rowka są przejmowane z końców łańcucha, a wpisana szerokość zostaje zachowana. Operacje Rowek i Rowek trochoidalny podążają za łańcuchem, a obszarem obróbki jest kanał, który szerokość zakreśla wzdłuż niego. Następujące przypadki są odrzucane, a komunikat wymienia je z nazwy: ostre naroże w łańcuchu ("the picked centerline has a sharp corner" – wybrana linia osiowa ma ostre naroże), łuk ciaśniejszy niż połowa szerokości rowka ("the picked centerline bends at a radius of ..." – wybrana linia osiowa zakrzywia się promieniem ...) oraz rowek węższy niż narzędzie. Na zakrzywionej linii osiowej nie są jeszcze dostępne: przedłużenia na końcach, zaokrąglone dno, wybieranie punktu początkowego lub punktu wyjścia, wejście w nawiercony wcześniej otwór ani łukowe nawroty na końcach rzędów. Na łuku operacja Rowek trochoidalny może odrzucić pętle wypełniające cały kanał ("the centre line turns too tightly for loops this wide" – linia osiowa skręca zbyt ciasno dla tak szerokich pętli): ustaw szerokość pętli nieco mniejszą niż kanał.
+**Zakrzywiona linia osiowa z profilu DXF.** Wybierz jeden otwarty łańcuch linii i stycznych łuków. Końce rowka są przejmowane z końców łańcucha, a wpisana szerokość zostaje zachowana. Operacje Slot i Trochoidal slot podążają za łańcuchem, a obszarem obróbki jest kanał, który szerokość zakreśla wzdłuż niego. Następujące przypadki są odrzucane, a komunikat wymienia je z nazwy: ostre naroże w łańcuchu ("the picked centerline has a sharp corner" – wybrana linia osiowa ma ostre naroże), łuk ciaśniejszy niż połowa szerokości rowka ("the picked centerline bends at a radius of ..." – wybrana linia osiowa zakrzywia się promieniem ...) oraz rowek węższy niż narzędzie. Na zakrzywionej linii osiowej nie są jeszcze dostępne: przedłużenia na końcach, zaokrąglone dno, wybieranie punktu początkowego lub punktu wyjścia, wejście w nawiercony wcześniej otwór ani łukowe nawroty na końcach rzędów. Na łuku operacja Trochoidal slot może odrzucić pętle wypełniające cały kanał ("the centre line turns too tightly for loops this wide" – linia osiowa skręca zbyt ciasno dla tak szerokich pętli): ustaw szerokość pętli nieco mniejszą niż kanał.
 
 Na karcie **Passes** włącz **Arc turns at row ends**, aby zaokrąglić naroża w miejscach łączenia rzędów rowka. **Arc radius = tool radius** to ustawienie automatyczne. Wyłącz je, aby wpisać **Arc radius**. Rowek z jednym rzędem nie ma nawrotu do zaokrąglenia. W szerszych rowkach przeczytaj uwagi do toru o materiale pozostawionym przez zaokrąglanie.
 
-W operacjach Frezowanie planowe, 2D Contour i Rowek łukowe nawroty są domyślnie wyłączone. Jawnie podany promień musi wynosić co najmniej 0.01 mm i najwyżej tyle, ile promień narzędzia.
+W operacjach Face, 2D Contour i Slot łukowe nawroty są domyślnie wyłączone. Jawnie podany promień musi wynosić co najmniej 0.01 mm i najwyżej tyle, ile promień narzędzia.
 
 Pola A i B znajdują się w osobnej sekcji **Manual** na karcie Geometry; pole Slot width (szerokość rowka) i wiersze przedłużeń pozostają poza nią. Gdy w operacji otwarta jest karta Geometry, nic nie jest wskazane, a panel Properties jest widoczny, okno widoku oznacza A i B krzyżykami i rysuje linię między nimi. Znaczniki podążają za każdą edycją, zanim wybierzesz Apply. Służą tylko do wyświetlania; dopiero zatwierdzona edycja jest zmianą parametru, którą można cofnąć.
 
@@ -435,11 +435,11 @@ Na obu końcach każdy rząd biegnie na pełnej głębokości aż do zaokrąglon
 
 Odrzucane z komunikatem, który wymienia przyczynę po nazwie: kulisty frez trzpieniowy na płaskim dnie (naroża dna pozostają nieobrobione), płaski frez trzpieniowy lub frez torusowy na zaokrąglonym dnie, promień dna mniejszy niż promień kuli, promień dna mniejszy niż połowa szerokości rowka oraz rowek zbyt płytki dla swojego zaokrąglonego dna.
 
-Gdy włączone jest **Entry positions (pre-drilled)**, operacja Rowek wykonuje zagłębianie w otwór, którego drożność potwierdza operacja wiercenia wykonywana przed nią w tym samym zamocowaniu; w przeciwnym razie obowiązuje wybrany przez Ciebie sposób wejścia (Entry), a uwaga wyjaśnia dlaczego. Zobacz [Wejście we wstępnie nawiercony otwór](#pre-drilled-entry).
+Gdy włączone jest **Entry positions (pre-drilled)**, operacja Slot wykonuje zagłębianie w otwór, którego drożność potwierdza operacja wiercenia wykonywana przed nią w tym samym zamocowaniu; w przeciwnym razie obowiązuje wybrany przez Ciebie sposób wejścia (Entry), a uwaga wyjaśnia dlaczego. Zobacz [Wejście we wstępnie nawiercony otwór](#pre-drilled-entry).
 
 **Extend past A** i **Extend past B** wydłużają przejście poza każdy z końców, wzdłuż długości rowka. Wartości muszą być skończone i nieujemne. Przedłużenia nadal podlegają kontrolom części. Przedłużenie wchodzące w materiał, który ma pozostać, blokuje postprocesowanie.
 
-## Rowek trochoidalny
+## Trochoidal slot (rowek trochoidalny)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -449,30 +449,30 @@ Gdy włączone jest **Entry positions (pre-drilled)**, operacja Rowek wykonuje z
 
 {{ <icon name="op-trochoidal-slot" /> }} ![Widok z góry nakładających się pętli przesuwających się wzdłuż rowka.](../../../operation-paths.svg#TrochoidalSlot)
 
-**Zastosowanie:** rowek szerszy niż narzędzie, wybierany małymi przejściami pętlowymi, które utrzymują małe opasanie narzędzia. Wybierz tę operację zamiast operacji Rowek w twardym materiale lub wtedy, gdy przejście rowkujące na pełną szerokość przeciążyłoby narzędzie.
+**Zastosowanie:** rowek szerszy niż narzędzie, wybierany małymi przejściami pętlowymi, które utrzymują małe opasanie narzędzia. Wybierz tę operację zamiast operacji Slot w twardym materiale lub wtedy, gdy przejście rowkujące na pełną szerokość przeciążyłoby narzędzie.
 
-**Geometria:** wpisywana tak jak w operacji Rowek.
+**Geometria:** wpisywana tak jak w operacji Slot.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
 | Geometry | A / B | (-20, 0) / (20, 0) |
-| Geometry | Szerokość rowka | 16 |
-| Geometry | Szerokość pętli | Całe dostępne miejsce (szerokość pomniejszona o narzędzie) |
-| Wysokości | Głębokość skrawania | 5 |
-| Przejścia | Krok do przodu | 1 |
-| Przejścia | Maks. opasanie | 90 deg |
-| Przejścia | Powrót | Microlift, wysokość 0.3 (lub powrót Retract) |
-| Przejścia | Promień wygładzania | 1 |
-| Przejścia | Początek przejść | Auto (stałe) |
-| Posuwy | Posuw powrotny | 2 x posuw skrawania |
+| Geometry | Slot width (szerokość rowka) | 16 |
+| Geometry | Loop width (szerokość pętli) | Całe dostępne miejsce (szerokość pomniejszona o narzędzie) |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Passes (przejścia) | Forward step (krok do przodu) | 1 |
+| Passes (przejścia) | Max engagement (maks. opasanie) | 90 deg |
+| Passes (przejścia) | Return (powrót) | Microlift, wysokość 0.3 (lub powrót Retract) |
+| Passes (przejścia) | Smoothing radius (promień wygładzania) | 1 |
+| Passes (przejścia) | Pass starts at (początek przejść) | Auto (stałe) |
+| Feeds (posuwy) | Return feed (posuw powrotny) | 2 x posuw skrawania |
 
 Na każdej głębokości narzędzie wykonuje otwór wejściowy, a następnie skrawa nakładające się pętle wzdłuż rowka. Powrót Microlift przebiega z powrotem po właśnie wykonanym łuku na nieco wyższym Z. Przejście postępuje w tej kolejności, dzięki czemu każda pętla zaczyna się od materiału usuniętego przez poprzednie przejście.
 
-**Częste odmowy:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanał jest zbyt wąski, aby narzędzie mogło wykonywać w nim pętle – wykonaj go jako przejście zwykłą operacją Rowek); "a loop width of ... leaves the channel" (pętla o tej szerokości wychodzi poza kanał); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (przy takim mikrouniesieniu powrót odbywałby się posuwem powyżej płaszczyzny odstępu bezpieczeństwa – aby przeskoczyć wyżej, użyj powrotu Retract).
+**Częste odmowy:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanał jest zbyt wąski, aby narzędzie mogło wykonywać w nim pętle – wykonaj go jako przejście zwykłą operacją Slot); "a loop width of ... leaves the channel" (pętla o tej szerokości wychodzi poza kanał); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (przy takim mikrouniesieniu powrót odbywałby się posuwem powyżej płaszczyzny odstępu bezpieczeństwa – aby przeskoczyć wyżej, użyj powrotu Retract).
 
 <a id="slot-undercut"></a>
 
-## Podcięcie rowka
+## Slot Undercut (podcięcie rowka)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -491,18 +491,18 @@ Brak jeszcze przykładu w katalogu.
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
 | Geometry | A / B | (-20, 0) / (20, 0) |
-| Geometry | Wybrzuszenie | 0 (prosty) |
-| Geometry | Szerokość podcięcia | 20 |
-| Geometry | Dobieg wejścia | 15 |
-| Geometry | Szerokość rowka pod szyjkę | 0 (nic powyżej szyjki) |
-| Wysokości | Dolne Z | dno podcięcia (wierzchołek frezu) |
-| Przejścia | Szerokość frezowania | 3 |
+| Geometry | Bulge (wybrzuszenie) | 0 (prosty) |
+| Geometry | Undercut width (szerokość podcięcia) | 20 |
+| Geometry | Entry run-in (dobieg wejścia) | 15 |
+| Geometry | Neck slot width (szerokość rowka pod szyjkę) | 0 (nic powyżej szyjki) |
+| Heights (wysokości) | Bottom Z (dolne Z) | dno podcięcia (wierzchołek frezu) |
+| Passes (przejścia) | Stepover (szerokość frezowania) | 3 |
 
 Szerokość podcięcia mierzy się w najszerszym punkcie frezu: na obwodzie frezu do rowków teowych lub pod wpust, na narożu wierzchołkowym frezu do jaskółczego ogona, na równiku frezu lizakowego. Pierwsze przejście biegnie po linii środkowej. Każda kolejna para przejść poszerza podcięcie o wartość Stepover.
 
 Dobieg wejścia to odległość od A, wstecz wzdłuż linii rowka, do punktu, w którym frez schodzi w dół i wychodzi w górę. Umieść ten punkt poza półfabrykatem albo w kieszeni wykonanej przez wcześniejszą operację.
 
-Najpierw wykonaj rowek pod szyjkę operacją Rowek i podaj jego szerokość jako szerokość rowka pod szyjkę. Jaskółczy ogon lub rowek pod wpust otwarty od góry nie wymaga rowka pod szyjkę.
+Najpierw wykonaj rowek pod szyjkę operacją Slot i podaj jego szerokość jako szerokość rowka pod szyjkę. Jaskółczy ogon lub rowek pod wpust otwarty od góry nie wymaga rowka pod szyjkę.
 
 **Kontrole wstrzymujące postprocesowanie:** ruch w Z, gdy materiał znajduje się w głowicy frezu lub nad nią ("moves the undercut cutter in Z with material in or over its head" – ruch frezu do podcięć w Z z materiałem w głowicy lub nad nią); szyjka lub oprawka w materiale powyżej głowicy ("shank/ holder ... collides with the uncut stock" – chwyt lub oprawka koliduje z nieobrobionym półfabrykatem), co jest skutkiem braku rowka pod szyjkę lub zbyt wąskiego rowka; głowica lub szyjka wewnątrz części.
 
@@ -528,9 +528,9 @@ Aby oznaczyć półfabrykat bez części 3D, umieść szkic na półfabrykacie i
 
 **Do not touch** na **Geometry > Boundary > Boundaries** (granice) chroni ściany modelu lub łańcuchy krawędzi. Wybierz **Pick protected**, zakończ wskazywanie i naciśnij **Apply**. Trace dzieli przejścia robocze wokół elementów chronionych i sprawdza wejścia, uniesienia oraz połączenia posuwem szybkim względem całego zespołu narzędziowego. **Clearance** (odstęp bezpieczeństwa) zwiększa dystans; całkowicie zablokowane przejście jest odrzucane z komunikatem, który wymienia je z nazwy. Odmowa wymienia z nazwy każdy element chroniony, z którym styka się narzędzie, a nie tylko pierwszy, więc można poprawić je wszystkie za jednym razem. Nie umieszczaj tego samego elementu jednocześnie w wyborze do obróbki i w wyborze chronionym.
 
-Trasowanie ma **Start point** i **Exit point**, wpisywane we współrzędnych X i Y modelu (te same wiersze co w operacji Zarys 2D) albo ustawiane przez `edit_operation` w MCP. Pętla najbliższa punktowi początkowemu jest trasowana jako pierwsza, od miejsca, w którym punkt się z nią styka; pętla najbliższa punktowi wyjścia jest trasowana jako ostatnia i kończy się tam, gdzie styka się z nią punkt wyjścia. Wskazanie przesuwa tylko punkty początkowe pętli zamkniętych i zmienia kolejność pętli, więc przejście jest takie samo jak bez wskazań. Wskazanie zostaje odrzucone z podaniem jego nazwy, gdy jest poza zasięgiem (dalej od pętli niż 1.5 średnicy narzędzia), gdy leży w tej samej odległości od dwóch miejsc, gdy jedna pętla zamknięta nie może pomieścić zarówno początku, jak i wyjścia, oraz w Trasowaniu pochylonym lub wskazanym ze szkicu.
+Operacja Trace ma **Start point** i **Exit point**, wpisywane we współrzędnych X i Y modelu (te same wiersze co w operacji 2D Contour) albo ustawiane przez `edit_operation` w MCP. Pętla najbliższa punktowi początkowemu jest trasowana jako pierwsza, od miejsca, w którym punkt się z nią styka; pętla najbliższa punktowi wyjścia jest trasowana jako ostatnia i kończy się tam, gdzie styka się z nią punkt wyjścia. Wskazanie przesuwa tylko punkty początkowe pętli zamkniętych i zmienia kolejność pętli, więc przejście jest takie samo jak bez wskazań. Wskazanie zostaje odrzucone z podaniem jego nazwy, gdy jest poza zasięgiem (dalej od pętli niż 1.5 średnicy narzędzia), gdy leży w tej samej odległości od dwóch miejsc, gdy jedna pętla zamknięta nie może pomieścić zarówno początku, jak i wyjścia, oraz w operacji Trace pochylonej lub wskazanej ze szkicu.
 
-## Grawerowanie
+## Engrave (grawerowanie)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -540,19 +540,19 @@ Trasowanie ma **Start point** i **Exit point**, wpisywane we współrzędnych X 
 
 {{ <icon name="op-engrave" /> }} ![Widok z góry na tor grawerowania biegnący po linii środkowej znakowania.](../../../operation-paths.svg#Engrave)
 
-**Zastosowanie:** takie samo prowadzenie po linii środkowej jak w Trasowaniu, pod nazwą przeznaczoną do grawerowania tekstów i oznaczeń frezem V. Grawerowanie należy wybrać, gdy zadaniem jest znakowanie, a Trasowanie, gdy jest to rowek funkcjonalny; tor jest taki sam.
+**Zastosowanie:** takie samo prowadzenie po linii środkowej jak w operacji Trace, pod nazwą przeznaczoną do grawerowania tekstów i oznaczeń frezem V. Operację Engrave należy wybrać, gdy zadaniem jest znakowanie, a Trace, gdy jest to rowek funkcjonalny; tor jest taki sam.
 
-**Wskazania i ustawienia:** jak w Trasowaniu.
+**Wskazania i ustawienia:** jak w operacji Trace.
 
-Opcja **Do not touch** w **Geometry > Boundary > Boundaries** (granice) działa także w Grawerowaniu. Należy wskazać chronione powierzchnie modelu lub łańcuchy krawędzi i ustawić odstęp bezpieczeństwa **Clearance** tak jak w Trasowaniu. Tor zostawia wokół nich przerwy i utrzymuje ostrza, chwyt i oprawkę z dala od nich, także przy wejściach, podniesieniach i przejazdach łączących wykonywanych szybkim ruchem. Przejście, dla którego brak bezpiecznego miejsca, zostaje odrzucone. Aby zatwierdzić wskazania, należy wybrać **Apply**.
+Opcja **Do not touch** w **Geometry > Boundary > Boundaries** (granice) działa także w operacji Engrave. Należy wskazać chronione powierzchnie modelu lub łańcuchy krawędzi i ustawić odstęp bezpieczeństwa **Clearance** tak jak w operacji Trace. Tor zostawia wokół nich przerwy i utrzymuje ostrza, chwyt i oprawkę z dala od nich, także przy wejściach, podniesieniach i przejazdach łączących wykonywanych szybkim ruchem. Przejście, dla którego brak bezpiecznego miejsca, zostaje odrzucone. Aby zatwierdzić wskazania, należy wybrać **Apply**.
 
-Grawerowanie ma **Start point** i **Exit point** takie jak Trasowanie, z tym samym zasięgiem 1.5 średnicy narzędzia i tymi samymi odmowami: pętla najbliższa punktowi początkowemu jest wykonywana jako pierwsza, od miejsca, w którym punkt się z nią styka, a pętla najbliższa punktowi wyjścia jako ostatnia. Wskazanie użyte razem z elementami **Do not touch**, w Grawerowaniu z kresek szkicu lub w Grawerowaniu pochylonym (3+2) zostaje odrzucone z podaniem nazwy, a nie pominięte. Bez wskazania tor pozostaje bez zmian.
+Operacja Engrave ma **Start point** i **Exit point** takie jak Trace, z tym samym zasięgiem 1.5 średnicy narzędzia i tymi samymi odmowami: pętla najbliższa punktowi początkowemu jest wykonywana jako pierwsza, od miejsca, w którym punkt się z nią styka, a pętla najbliższa punktowi wyjścia jako ostatnia. Wskazanie użyte razem z elementami **Do not touch**, w operacji Engrave z kresek szkicu lub w operacji Engrave pochylonej (3+2) zostaje odrzucone z podaniem nazwy, a nie pominięte. Bez wskazania tor pozostaje bez zmian.
 
 <a id="typed-text"></a>
 
 ### Tekst wpisywany
 
-Aby wygrawerować numer części lub etykietę, należy wpisać ten tekst na stronie Grawerowania. Na liście **Source** należy wybrać **New text…**. Pod wierszem Source otwiera się formularz: tekst, wysokość wielkich liter, odstęp między literami, współrzędne X i Y na półfabrykacie oraz kąt. **Pick on stock** wypełnia X i Y na podstawie punktu na wierzchu półfabrykatu. **Engrave this text** umieszcza tekst jako profil na wierzchu półfabrykatu i ustawia go jako Source tej operacji, w jednym kroku cofania.
+Aby wygrawerować numer części lub etykietę, należy wpisać ten tekst na stronie operacji Engrave. Na liście **Source** należy wybrać **New text…**. Pod wierszem Source otwiera się formularz: tekst, wysokość wielkich liter, odstęp między literami, współrzędne X i Y na półfabrykacie oraz kąt. **Pick on stock** wypełnia X i Y na podstawie punktu na wierzchu półfabrykatu. **Engrave this text** umieszcza tekst jako profil na wierzchu półfabrykatu i ustawia go jako Source tej operacji, w jednym kroku cofania.
 
 Formularz odrzuca te same dane co strona Stock i wskazuje każdą z nich: pusty tekst, znak bez glifu (także małe litery), wysokość lub odstęp poza zakresem albo brak półfabrykatu. Odrzucony tekst pozostaje w formularzu do poprawienia.
 
@@ -568,7 +568,7 @@ Brak jeszcze przykładu w katalogu.
 
 {{ <icon name="op-v-carve" /> }} ![Widok z góry na wierzchołek freza V biegnący po linii środkowej wskazanego konturu.](../../../operation-paths.svg#VCarve)
 
-**Zastosowanie:** wycinanie liter, logo i innych zamkniętych kształtów stożkiem freza V. Wierzchołek biegnie po linii środkowej każdego wskazanego konturu i schodzi tym głębiej, im szerszy jest kształt w danym miejscu, tak że stożek dotyka obu ścianek jednocześnie. Należy wybrać tę operację zamiast Grawerowania, gdy kształt ma szerokość, a nie jest tylko pojedynczą kreską.
+**Zastosowanie:** wycinanie liter, logo i innych zamkniętych kształtów stożkiem freza V. Wierzchołek biegnie po linii środkowej każdego wskazanego konturu i schodzi tym głębiej, im szerszy jest kształt w danym miejscu, tak że stożek dotyka obu ścianek jednocześnie. Należy wybrać tę operację zamiast Engrave, gdy kształt ma szerokość, a nie jest tylko pojedynczą kreską.
 
 Linia środkowa to **oś środkowa**: środki okręgów, które mieszczą się wewnątrz konturu i dotykają jego ścianek. Ich lokalny promień i kąt wierzchołkowy freza V wyznaczają głębokość wierzchołka poniżej Top Z. Na przykład frez V 90 stopni w prostej kresce o szerokości 2 mm wymaga około 1 mm głębokości (tor zostawia mały naddatek na ściance); w węższej kresce narzędzie podnosi się ku powierzchni. **Bottom Z** na karcie **Heights** ogranicza tę głębokość. Jeśli Bottom Z leży tylko 0.5 mm poniżej Top Z, w tej kresce zostaje nieoczyszczone dno, chyba że włączona jest opcja **Flat clearing** na karcie **Passes**. Należy wskazać zamknięte kontury i frez V; poniższe odmowy dotyczące narzędzia i brakującej wysokości określają, co trzeba poprawić.
 
@@ -578,11 +578,11 @@ Linia środkowa to **oś środkowa**: środki okręgów, które mieszczą się w
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Top Z | wierzch modelu (głębokość początkowa) |
-| Wysokości | Dolne Z | 2 poniżej Top Z (maksymalna głębokość wierzchołka) |
-| Wysokości | Głębokość skrawania | 5 |
-| Przejścia | Czyszczenie płaskie | wyłączona |
-| Przejścia | Szerokość frezowania dna | 0.25 (widoczne tylko przy włączonym czyszczeniu płaskim) |
+| Heights (wysokości) | Top Z | wierzch modelu (głębokość początkowa) |
+| Heights (wysokości) | Bottom Z (dolne Z) | 2 poniżej Top Z (maksymalna głębokość wierzchołka) |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Passes (przejścia) | Flat clearing (czyszczenie płaskie) | wyłączona |
+| Passes (przejścia) | Floor stepover (szerokość frezowania dna) | 0.25 (widoczne tylko przy włączonym czyszczeniu płaskim) |
 
 Tam, gdzie kształt jest szerszy niż stożek na maksymalnej głębokości, wierzchołek zatrzymuje się na Bottom Z. Czyszczenie płaskie wykonuje wtedy przejścia wyrównujące to dno na płasko, z szerokością frezowania dna; gdy jest wyłączone, w szerokich miejscach zostaje materiał, do którego stożek nie sięga.
 
@@ -590,7 +590,7 @@ Tam, gdzie kształt jest szerszy niż stożek na maksymalnej głębokości, wier
 
 <a id="2d-chamfer"></a>
 
-## Fazowanie 2D
+## 2D Chamfer (fazowanie)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -604,9 +604,9 @@ Tam, gdzie kształt jest szerszy niż stożek na maksymalnej głębokości, wier
 
 **Wskazania:** krawędzie lub ściany, których górna krawędź ma być poddana fazowaniu. Potrzebne jest narzędzie ze stożkiem (do fazowania), którego stożek odpowiada kątowi.
 
-Fazowanie 2D z pionowym narzędziem na pętlach zamkniętych, z korekcją wierzchołka równą zero, ma **Start point** i **Exit point**, na stronie operacji i przez MCP. Każda pętla nadal jest obrabiana przejściem po pełnym obwodzie, we własnym kierunku, z wejściem i wyjściem we wskazanym miejscu styku. Gdy oba wskazania trafiają na różne pętle, pętla początkowa jest wykonywana jako pierwsza, a pętla wyjścia jako ostatnia. Dwa oddzielne miejsca na jednej pętli, przebiegi otwarte lub mieszane, dane ze szkicu, pochylone narzędzie i korekcja wierzchołka są odrzucane z podaniem nazwy.
+Operacja 2D Chamfer z pionowym narzędziem na pętlach zamkniętych, z korekcją wierzchołka równą zero, ma **Start point** i **Exit point**, na stronie operacji i przez MCP. Każda pętla nadal jest obrabiana przejściem po pełnym obwodzie, we własnym kierunku, z wejściem i wyjściem we wskazanym miejscu styku. Gdy oba wskazania trafiają na różne pętle, pętla początkowa jest wykonywana jako pierwsza, a pętla wyjścia jako ostatnia. Dwa oddzielne miejsca na jednej pętli, przebiegi otwarte lub mieszane, dane ze szkicu, pochylone narzędzie i korekcja wierzchołka są odrzucane z podaniem nazwy.
 
-W pionowym ustawieniu z półfabrykatem operację można oprzeć na umieszczonym profilu DXF lub wybranych zamkniętych łańcuchach ze szkicu, bez modelu części. **Auto** odczytuje zagnieżdżenie w każdym profilu: pętle zewnętrzne to krawędzie nadlewów, a otwory to krawędzie otworów. **Inside** i **Outside** używają określonej strony materiału. Każdy wybrany łańcuch musi być zamknięty i zachowywać niepusty obszar na siatce 0.000001 mm. Łańcuch otwarty lub zapadnięty na siatce powoduje odrzucenie całego wyboru z podaniem nazwy, zamiast po cichu zniknąć obok innego łańcucha.
+W pionowym zamocowaniu z półfabrykatem operację można oprzeć na umieszczonym profilu DXF lub wybranych zamkniętych łańcuchach ze szkicu, bez modelu części. **Auto** odczytuje zagnieżdżenie w każdym profilu: pętle zewnętrzne to krawędzie nadlewów, a otwory to krawędzie otworów. **Inside** i **Outside** używają określonej strony materiału. Każdy wybrany łańcuch musi być zamknięty i zachowywać niepusty obszar na siatce 0.000001 mm. Łańcuch otwarty lub zapadnięty na siatce powoduje odrzucenie całego wyboru z podaniem nazwy, zamiast po cichu zniknąć obok innego łańcucha.
 
 Szkic nie daje zgody na przejście wcinające się w część, która ma zostać zachowana. Obowiązują dotychczasowe kontrole stożka, zasięgu, korekcji wierzchołka, odstępu bezpieczeństwa i postprocesu. Kołowe łańcuchy ze szkicu korzystają z dopasowania łuków XY ograniczonego tolerancją i mogą dawać w postprocesie G2/G3; boki proste pozostają liniowe. Przed wygenerowaniem jakiegokolwiek toru każda wybrana para jest sprawdzana dla wszystkich korekcji wierzchołka i stron materiału. Łańcuchy pokrywające się, kolidujące próbkowane granice oraz zawarte w sobie łańcuchy o wspólnej krawędzi są odrzucane z podaniem obu nazw. Wybór innej strony nie omija tej kontroli.
 
@@ -633,10 +633,10 @@ Aby wykonać fazowanie tylko części pętli krawędzi bryły modelu, należy ws
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Szerokość fazowania | 0.8 |
-| Geometry | Kąt fazowania | 45° |
-| Geometry | Strona | Auto |
-| Geometry | Tolerancja | 0.01 |
+| Geometry | Chamfer width (szerokość fazowania) | 0.8 |
+| Geometry | Chamfer angle (kąt fazowania) | 45° |
+| Geometry | Side (strona) | Auto |
+| Geometry | Tolerance (tolerancja) | 0.01 |
 
 Dna nie ustawia się: wynika ono z szerokości i kąta. Nie ma karty Passes.
 
@@ -658,12 +658,12 @@ Przy zamkniętym przejściu ze źródła z modelu operacja 2D Chamfer (fazowanie
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Środek X / Środek Y | 0 / 0 |
-| Geometry | Promień | 25 |
-| Geometry | Vault - dno kopulaste | wyłączona |
-| Przejścia | Szerokość frezowania / Naddatek | 3 / 0 |
-| Wysokości | Głębokość skrawania | 5 |
-| Dobieg / wybieg | Wejście | Zagłębianie, promień linii śrubowej 1 |
+| Geometry | Center X (środek X) / Center Y (środek Y) | 0 / 0 |
+| Geometry | Radius (promień) | 25 |
+| Geometry | Vault - dome floor (dno kopulaste) | wyłączona |
+| Passes (przejścia) | Stepover (szerokość frezowania) / Stock to leave (naddatek) | 3 / 0 |
+| Heights (wysokości) | Stepdown (głębokość skrawania) | 5 |
+| Lead in (dobieg) / Lead out (wybieg) | Entry (wejście) | Zagłębianie, promień linii śrubowej 1 |
 
 Płaska operacja Circular wykonuje wszystkie pierścienie jednego poziomu w jednym przejściu na głębokości, z jednym wejściem na każdy poziom, na pierwszym pierścieniu w kolejności ustawionej w **Pass starts at**. Łącznik z jednego pierścienia do następnego to posuw radialny w płaszczyźnie przejścia, którego bezpieczeństwo potwierdza reguła pierścieni, więc narzędzie nie unosi się i nie wchodzi ponownie przy każdym pierścieniu. Łącznik, którego bezpieczeństwa nie można potwierdzić, jest zamiast tego wykonywany z uniesieniem, a uwaga przy torze podaje przyczynę. Promienie pierścieni i łuki każdego pierścienia nie zmieniają się.
 
@@ -691,13 +691,13 @@ Dno **Vault** zachowuje kolejność pierścień po pierścieniu: każdy pierści
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Dolne Z | własne dno każdego otworu (nadpisanie opcjonalne) |
-| Przejścia | Wcięcie radialne na przejście | 0.1 |
-| Posuwy | Frezowanie współbieżne | włączone (gwint prawy) |
+| Heights (wysokości) | Bottom Z (dolne Z) | własne dno każdego otworu (nadpisanie opcjonalne) |
+| Passes (przejścia) | Radial infeed per pass (dosuw radialny na przejście) | 0.1 |
+| Feeds (posuwy) | Climb milling (frezowanie współbieżne) | włączone (gwint prawy) |
 
 **Gwint pod pogłębianiem walcowym** jest wykonywany od dna pogłębiania walcowego w dół, w węższym otworze pod nim. Trzy przypadki są odrzucane komunikatem z nazwą i współrzędnymi X Y otworu: otwór, który nie biegnie nieprzerwanie w dół aż do dna gwintu ("thread milling cuts only a bore it can see" - frezowanie gwintu obrabia tylko otwór, który widzi); gwint sięgający do stopnia, gdy wąski otwór ma nad dnem gwintu głębokość mniejszą niż jeden skok gwintu; oraz stopień wchodzący do wnętrza średnicy zewnętrznej gwintu, gdzie zęby frezu by go skrawały.
 
-**Częste odmowy:** "thread milling needs at least one hole" (frezowanie gwintu wymaga co najmniej jednego otworu); "a thread mill needs a positive pitch to time its helix against" (frez do gwintów wymaga dodatniego skoku gwintu, aby zsynchronizować ruch śrubowy); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (wcięcie musi mieścić się między zerem a głębokością gwintu wynikającą z tego skoku gwintu); "the thread at (...) reaches into the step ..." (gwint sięga do stopnia); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (stopień nad gwintem wchodzi do wnętrza jego średnicy zewnętrznej).
+**Częste odmowy:** "thread milling needs at least one hole" (frezowanie gwintu wymaga co najmniej jednego otworu); "a thread mill needs a positive pitch to time its helix against" (frez do gwintów wymaga dodatniego skoku gwintu, aby zsynchronizować ruch śrubowy); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (dosuw musi mieścić się między zerem a głębokością gwintu wynikającą z tego skoku gwintu); "the thread at (...) reaches into the step ..." (gwint sięga do stopnia); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (stopień nad gwintem wchodzi do wnętrza jego średnicy zewnętrznej).
 
 ## Wiercenie (Drill)
 
@@ -715,11 +715,11 @@ Dno **Vault** zachowuje kolejność pierścień po pierścieniu: każdy pierści
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Płaszczyzna R (tu zaczyna się posuw) (`top_z` w MCP) | góra modelu + 2 mm |
-| Wysokości | Dolne Z | własne dno każdego otworu; **Override the hole floors**, aby ustawić dno samodzielnie |
-| Przejścia | Cykl | Auto: decyduje narzędzie (gwintownik gwintuje, wytaczadło wytacza, wiertło dobiera cykl według głębokości w materiale w stosunku do swojej średnicy); albo Nawiercanie, Wiercenie, Dziobanie, Gwintowanie (sztywne), Wytaczanie, Wytaczanie wsteczne, Gwintowanie (oprawka pływająca), Rozwiercanie, Wytaczanie dokładne, Głębokie dziobanie (pełny powrót), Gwintowanie (sztywne, z łamaniem wióra) |
-| Przejścia | Głębokość dziobania | Auto (według cyklu) |
-| Przejścia | Przerwa czasowa na dnie | 0 s |
+| Heights (wysokości) | R plane (płaszczyzna R, tu zaczyna się posuw) (`top_z` w MCP) | góra modelu + 2 mm |
+| Heights (wysokości) | Bottom Z (dolne Z) | własne dno każdego otworu; **Override the hole floors**, aby ustawić dno samodzielnie |
+| Passes (przejścia) | Cycle (cykl) | Auto: decyduje narzędzie (gwintownik gwintuje, wytaczadło wytacza, wiertło dobiera cykl według głębokości w materiale w stosunku do swojej średnicy); albo Spot (nawiercanie), Drill (wiercenie), Peck (dziobanie), Tap (rigid) (gwintowanie sztywne), Bore (wytaczanie), Back bore (wytaczanie wsteczne), Tap (floating holder) (gwintowanie, oprawka pływająca), Ream (rozwiercanie), Fine bore (wytaczanie dokładne), Deep peck (full retract) (głębokie dziobanie, pełny powrót), Tap (rigid, chip break) (gwintowanie sztywne, z łamaniem wióra) |
+| Passes (przejścia) | Peck depth (głębokość dziobania) | Auto (według cyklu) |
+| Passes (przejścia) | Dwell at bottom (przerwa czasowa na dnie) | 0 s |
 
 Narzędzia: wiertło, gwintownik lub wytaczadło.
 
@@ -741,11 +741,11 @@ Wykrywanie otworów nie łączy współosiowych otworów w osobnych płytach. Dw
 
 W operacjach Drill, Bore i Thread każda grupa Start point (punkt startowy) i Exit point (punkt wyjścia) ma przycisk **Pick**: kliknięcie otworu wpisuje środek tego otworu. Kliknięcie poza otworem niczego nie wpisuje, o czym informuje wiersz stanu. Operacja Drill, która gwintuje (**Tap (rigid)**, **Tap (floating holder)** lub Auto z gwintownikiem), odrzuca otwór, którego nic nie wywierciło. CamCraft odczytuje surowy półfabrykat wewnątrz okręgu średnicy mniejszej gwintu, od góry do najniższego punktu gwintownika, a tam, gdzie surowy półfabrykat stoi na przeszkodzie, również półfabrykat, który pozostawiają wcześniejsze operacje tego zamocowania. Otwór, który nadal jest zamknięty, jest odrzucany z komunikatem, który go wskazuje i podaje jego położenie, wysokość stojącą na przeszkodzie oraz średnicę mniejszą do wywiercenia: "add a drilling operation of at least the ... mm minor diameter, deeper than the tap, before the tap". Jeśli wcześniej nic nie wycięto lub wcześniejszego programu nie można odczytać, otwór nie jest uznawany za otwarty. Zamocowanie bez półfabrykatu nigdy nie jest traktowane jako pusta przestrzeń, więc tylko wcześniejszy program może tam otworzyć otwór. Przeniesienie operacji Drill za gwintowanie oznacza operację gwintowania jako nieaktualną.
 
-Operacje Drill, Bore i Thread nie zgłaszają już podcięcia przy każdym ruchu, gdy otwór nieprzelotowy ma cienkie dno leżące nad niżej położonym otworem, a narzędzie mieści się w otworze. Cienkie dno nie powoduje już, że otwór poniżej jest pokazywany jako ścianka tego otworu. Ścianka, która stoi w otworze, taka jak płaska ścianka otworu w kształcie litery D, lub otwór w modelu węższy od zadeklarowanego, nadal wstrzymuje postprocesor.
+Operacje Drill, Bore i Thread nie zgłaszają już wcięcia w część przy każdym ruchu, gdy otwór nieprzelotowy ma cienkie dno leżące nad niżej położonym otworem, a narzędzie mieści się w otworze. Cienkie dno nie powoduje już, że otwór poniżej jest pokazywany jako ścianka tego otworu. Ścianka, która stoi w otworze, taka jak płaska ścianka otworu w kształcie litery D, lub otwór w modelu węższy od zadeklarowanego, nadal wstrzymuje postprocesor.
 
 **Typowe odmowy:** "no holes to drill"; "the tip meets steel ... past the mouth, short of the ... mm asked - ... match the depth and size to the model"; "tap leaves no thread core" (gwintownik nie pozostawia rdzenia gwintu); gwintowanie otworu, który nie został wywiercony.
 
-## Wytaczanie
+## Bore (wytaczanie)
 
 <!-- catalog:examples:start -->
 **Przykłady**
@@ -761,13 +761,13 @@ Operacje Drill, Bore i Thread nie zgłaszają już podcięcia przy każdym ruchu
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Wysokości | Głębokość skrawania (dla Helical: podziałka linii śrubowej) | 5 |
-| Wysokości | Dolne Z | własne dno każdego otworu |
-| Przejścia | Strategia | Rings (poziom po poziomie) |
-| Przejścia | Przejście sprężynujące (tylko Helical) | wyłączona |
-| Przejścia | Początek przejścia (tylko Rings) | Auto |
-| Przejścia | Naddatek na wykończenie | 0 |
-| Przejścia | Tolerancja | 0.01 |
+| Heights (wysokości) | Stepdown (głębokość skrawania; dla Helical: podziałka linii śrubowej) | 5 |
+| Heights (wysokości) | Bottom Z (dolne Z) | własne dno każdego otworu |
+| Passes (przejścia) | Strategy (strategia) | Rings (poziom po poziomie) |
+| Passes (przejścia) | Spring pass (przejście sprężynujące, tylko Helical) | wyłączona |
+| Passes (przejścia) | Pass starts at (początek przejścia, tylko Rings) | Auto |
+| Passes (przejścia) | Stock to leave (naddatek na wykończenie) | 0 |
+| Passes (przejścia) | Tolerance (tolerancja) | 0.01 |
 
 **Pass starts at** ustala kolejność pierścieni na każdym poziomie. **Auto** skrawa od środka na zewnątrz i kończy na ściance. Otwór nie ma ścianki wewnętrznej, więc **Inside** daje tę samą kolejność. **Outside** najpierw skrawa pierścień przy ściance, a następnie pracuje w kierunku środka. Każdy poziom nadal zaczyna się od zagłębienia w środku.
 

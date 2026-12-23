@@ -29,7 +29,7 @@ BANNER_EN = ("**Work in progress.** This is a translation preview, not the offic
              "docs, go to <{url}>.")
 FOOTER_EN = "**Suggest a change:** [fix the translation]({t}) or [fix the English text]({c})."
 LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français", "ro": "Română", "ja": "日本語",
-         "sv": "Svenska", "nl": "Nederlands", "es": "Español"}
+         "sv": "Svenska", "nl": "Nederlands", "es": "Español", "pl": "Polski"}
 SITE = "docs"
 
 

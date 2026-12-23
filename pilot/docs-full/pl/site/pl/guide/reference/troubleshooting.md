@@ -379,7 +379,7 @@ Siatka obróbkowa to powierzchnia, z której korzystają kontrole wcięć. Jeśl
 
 **Rozwiązanie.** Zrób to, co mówi komunikat. W przypadku ogólnej postaci zaimportuj ponownie model z większym **STEP facet budget**, a następnie wygeneruj ponownie. W przypadku limitu obliczeń lub niezmierzonej zakrzywionej ściany większy limit nie pomoże: wyeksportuj model ponownie z programu CAD albo zaimportuj STL, a następnie wygeneruj ponownie.
 
-## Toczenie
+## Turning (toczenie)
 
 ### `Facing needs a turning insert, '<tool>' is a <kind>`
 

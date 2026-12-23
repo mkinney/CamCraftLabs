@@ -24,7 +24,7 @@ weight = 6
 
 - **Cusp height** (wysokość grzbietu) to ustawienie w operacjach frezowania. W rodzajach 3D finish jest to budżet wykańczania: linie i poziomy są rozmieszczane na jego podstawie, więc grzbiet ma wysokość w przybliżeniu równą tej wartości (nieco większą przy dużej zadanej wysokości grzbietu). Gdy szerokość frezowania to **Auto**, CamCraft oblicza ją z wysokości grzbietu i narzędzia według zależności dla grzbietu; podana szerokość frezowania ma pierwszeństwo.
 - **Chord tolerance** (tolerancja cięciwy) jest dostępna we wzorach 3D finish, które oferują dopasowane linie i łuki. Ogranicza błąd cięciwy, gdy te ruchy podążają za modelem. **Auto** przyjmuje jedną czwartą wysokości grzbietu. Steruje to przybliżaniem krzywych, niezależnie od wysokości grzbietu między przejściami.
-- **Kontrola grzbietów** w wykańczaniu 3D zgłasza grzbiet, który wykracza poza tolerancję. Jest on pokazywany i wymieniany z nazwy przy operacji, ale to tylko uwaga dotycząca jakości i nigdy nie blokuje postprocesowania (nie jest ani podcięciem, ani kolizją).
+- **Kontrola grzbietów** w wykańczaniu 3D zgłasza grzbiet, który wykracza poza tolerancję. Jest on pokazywany i wymieniany z nazwy przy operacji, ale to tylko uwaga dotycząca jakości i nigdy nie blokuje postprocesowania (nie jest ani wcięciem w część, ani kolizją).
 - **Stock to leave** to naddatek na obróbkę wykańczającą.
 - **Setups** przenoszą półfabrykat i przesunięcie punktu zerowego między zamocowaniami (**Carry stock and WCS over**), a późniejsze zamocowanie może widzieć materiał pozostawiony przez wcześniejsze. Zobacz [Zamocowania](@/guide/set-up/setups.md).
 

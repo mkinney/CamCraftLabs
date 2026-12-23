@@ -65,7 +65,7 @@ Enter nigdy nie odpowiada na pytanie, które wymaga decyzji. W oknie **Unsaved c
 
 | Czynność | Windows/Linux | macOS |
 |---|---|---|
-| Obracanie widoku | Przeciągnij lewym przyciskiem (po przesunięciu o więcej niż 4 px) albo przeciągnij środkowym przyciskiem | Tak samo. Przeciąganie środkowym przyciskiem wymaga myszy ze środkowym przyciskiem |
+| Orbit (ruch orbitalny) | Przeciągnij lewym przyciskiem (po przesunięciu o więcej niż 4 px) albo przeciągnij środkowym przyciskiem | Tak samo. Przeciąganie środkowym przyciskiem wymaga myszy ze środkowym przyciskiem |
 | Przesuwanie widoku | Przeciągnij prawym przyciskiem | Tak samo |
 | Powiększanie | Kółko myszy przewijające wierszami lub stronami, w kierunku kursora (zobacz ustawienia kółka poniżej) | Tak samo |
 | Wybieranie (zaznacz model albo, w odpowiednich trybach, ścianę, krawędź lub wierzchołek) | Kliknij lewym przyciskiem bez przeciągania | Kliknij lewym przyciskiem bez przeciągania |

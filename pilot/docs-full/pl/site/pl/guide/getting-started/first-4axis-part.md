@@ -50,7 +50,7 @@ CamCraft nie tworzy osobnego zamocowania dla każdego kąta. Jedno zamocowanie o
 
 ## Maszyna, postprocesor i jednostka
 
-1. **Zamontuj maszynę.** W przeglądarce kliknij wiersz **Machine**. Na liście **Library** wybierz `Tormach 770MX + microARC 4`. Maszyna zostaje zamontowana od razu. Plik maszyny podaje oś obrotową o nazwie A wokół X bez ograniczenia przesuwu (PathPilot traktuje A jako oś ciągłą, bez programowego ograniczenia). Podaje też `nose_to_axis` 10.6 (w calach, od czoła wrzeciona do osi obrotu A, przy Z w górnym położeniu). [Kontrola zamachu przy indeksowaniu](@/guide/multi-axis/checks.md) korzysta z tej liczby.
+1. **Zamontuj maszynę.** W przeglądarce kliknij wiersz **Machine**. Na liście **Library** wybierz `Tormach 770MX + microARC 4`. Maszyna zostaje zamontowana od razu. Plik maszyny podaje oś obrotową o nazwie A wokół X bez ograniczenia przesuwu (PathPilot traktuje A jako oś ciągłą, bez programowego ograniczenia). Podaje też `nose_to_axis` 10.6 (w calach, od czoła wrzeciona do osi obrotu A, przy Z w górnym położeniu). [Kontrola przestrzeni obrotu przy indeksowaniu](@/guide/multi-axis/checks.md) korzysta z tej liczby.
 2. **Wybierz postprocesor.** W przeglądarce kliknij wiersz **Post** i wybierz z listy `Tormach PathPilot`.
 3. **Ustaw jednostkę.** Kliknij {{ <icon name="tree-stock" /> }} **Stock** na wstążce. W wierszu **Units** wybierz **Inches**. Jednostka dokumentu jest też jednostką programu wynikowego z postprocesora, więc ten program zaczyna się od `G20`.
 
@@ -135,7 +135,7 @@ Kliknij {{ <icon name="act-show-paths" /> }} **Paths** i obejrzyj każdą ście�
 Podczas postprocesowania CamCraft wykonuje na indeksowanym programie następujące kontrole:
 
 - **Kontrola maszyny.** Każdy kąt A musi mieścić się w zakresie przesuwu podanym w pliku maszyny.
-- **Zamach przy indeksowaniu.** Przed każdym indeksowaniem program podnosi Z na górny kraniec przesuwu. Kontrola upewnia się, że wierzchołek narzędzia znajduje się poza promieniem, który zataczają półfabrykat i część podczas obrotu A, z marginesem 5 mm. Korzysta z `nose_to_axis` z pliku maszyny. Nie zna Twojego uchwytu ani jego szczęk. Musi też wiedzieć, gdzie znajduje się G54 względem osi obrotu A. Kliknij wiersz **Machine** danego zamocowania i zaznacz **This setup states its WCS origin from the rotary pivot**. X, Y i Z mają na początku wartość 0: w tym zadaniu G54 Y0 Z0 leży na osi obrotu A, więc je pozostaw. Bez tego postprocesowanie zostaje odrzucone (`rotary pivot not stated`).
+- **Przestrzeń obrotu przy indeksowaniu.** Przed każdym indeksowaniem program podnosi Z na górny kraniec przesuwu. Kontrola upewnia się, że wierzchołek narzędzia znajduje się poza promieniem, który zataczają półfabrykat i część podczas obrotu A, z marginesem 5 mm. Korzysta z `nose_to_axis` z pliku maszyny. Nie zna Twojego uchwytu ani jego szczęk. Musi też wiedzieć, gdzie znajduje się G54 względem osi obrotu A. Kliknij wiersz **Machine** danego zamocowania i zaznacz **This setup states its WCS origin from the rotary pivot**. X, Y i Z mają na początku wartość 0: w tym zadaniu G54 Y0 Z0 leży na osi obrotu A, więc je pozostaw. Bez tego postprocesowanie zostaje odrzucone (`rotary pivot not stated`).
 - **Chwyt i oprawka.** Chwyt i oprawka narzędzia są sprawdzane względem półfabrykatu i części wzdłuż pochylonych ruchów.
 
 Widok półfabrykatu może pokazywać usuwanie materiału przez pochylone narzędzie. Ocena półfabrykatu nie obejmuje pochylonego programu. Obraz z {{ <icon name="act-simulate" /> }} **Simulate** nie jest kontrolą wcięć narzędzia w część. **Deviate** i wynik postprocesora informują, że półfabrykat nie został oceniony. Wynik postprocesora podaje:
@@ -277,7 +277,7 @@ Symulator nie pokazuje Twojego uchwytu, długości narzędzi ani kierunku, w kt�
 2. **Sprawdź nakrętkę tulei zaciskowej względem uchwytu.** Spłaszczenie A90 sięga najdalej w stronę uchwytu. Środek narzędzia dochodzi tam do X-1 na Z0.357. Sprawdź odstęp bezpieczeństwa nakrętki w tym położeniu przy 1.5 in pręta wystającego ze szczęk.
 3. **Sprawdź przestrzeń obrotu na górze osi Z.** Przesuń ręcznie Z na górę (`G53 G0 Z0`) i upewnij się, że końcówka narzędzia i nakrętka omijają pręt, uchwyt i szczęki podczas jednego pełnego obrotu A. Kontrola przestrzeni obrotu przy indeksowaniu zna tylko półfabrykat i część.
 4. **Poznaj swoje położenie G30.** Każda wymiana narzędzia przechodzi do zapisanego położenia G30, a A może się tam obrócić. Zapisane Z dla G30 trzymaj na górnym końcu przesuwu osi i upewnij się, że narzędzie omija część przy zapisanym A.
-5. **Najpierw wykonaj puste przejście.** Przesuń G54 Z w górę o 1 in i uruchom program z małym posuwem i zmniejszoną korekcją posuwu szybkiego, w trybie blok po bloku. Obserwuj każdy wiersz `G0 A`.
+5. **Najpierw wykonaj puste przejście.** Przesuń G54 Z w górę o 1 in i uruchom program ze zmniejszoną korekcją posuwu i posuwu szybkiego, w trybie blok po bloku. Obserwuj każdy wiersz `G0 A`.
 6. **Obróbka.** Następnie przywróć G54 Z i obrób część. Trzymaj rękę na przycisku wstrzymania posuwu (feed hold). W X-0.68 in zmierz 0.712 in między spłaszczeniami A-90 i A90. W X-0.35 in zmierz 0.714 in między spłaszczeniami A0 i A180.
 
 <a id="what-the-post-refuses"></a>

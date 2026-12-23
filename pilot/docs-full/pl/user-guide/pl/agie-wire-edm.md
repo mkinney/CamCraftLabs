@@ -10,11 +10,11 @@ CamCraft zapisuje bezpośrednio nominalny zarys, manifest zasobów i skrypt deta
 
 ## Generowanie z obszaru roboczego Wire EDM
 
-1. Zamontuj **AGIECUT Classic 2S (template)** jako maszynę dla ustawienia. W edytorze maszyny otwórz **EDM** i dodaj warunek o ID **AGIE_QN2**, roli **rough**, średnicy drutu **0.25 mm** i szczelinie podglądu **0.005 mm**. Zastosuj tę zmianę do zamontowanej maszyny. Na liście wyboru postprocesora wybierz **Agie Wire EDM (AgieVision)**.
+1. Zamontuj **AGIECUT Classic 2S (template)** jako maszynę zamocowania. W edytorze maszyny otwórz **EDM** i dodaj warunek o ID **AGIE_QN2**, roli **rough**, średnicy drutu **0.25 mm** i szczelinie podglądu **0.005 mm**. Zastosuj tę zmianę do zamontowanej maszyny. Na liście wyboru postprocesora wybierz **Agie Wire EDM (AgieVision)**.
 2. Zdefiniuj prostopadłościenny półfabrykat wyrównany z osiami, o wymiarach w rzucie z góry nie większych niż 350 × 250 mm. Wybierz grubość półfabrykatu 15, 20, 40 lub 80 mm. Półfabrykat i początek układu przedmiotu muszą razem mieścić się w tym zakresie. Sprawdź w sterowaniu Agie Control ustawioną bazę przedmiotu i dostępny przesuw osi. CamCraft odrzuca profile z podanym limitem przesuwu X lub Y, ponieważ jego podgląd nie może sprawdzić pełnego toru rezydentnego względem tego limitu. Umieść pierwszy, nieobrócony początek układu przedmiotu na górnej powierzchni półfabrykatu. Jego położenie XY wyznacza współrzędne zadania.
 3. Użyj jednego zamodelowanego przedmiotu obrabianego i utwórz jedną operację **Wire Contour**. Dla od dwóch do dziewięciu stempli na tym samym półfabrykacie postępuj zgodnie z częścią **Grupowanie przytrzymanych stempli** poniżej. Dla otworu matrycy postępuj zgodnie z częścią **Wybór otworu matrycy** poniżej. Dla dwóch otworów w jednej płycie postępuj zgodnie z częścią **Grupowanie dwóch otworów matrycy w jednej płycie** poniżej. Dla stempla wybierz kompletny model stempla. Użyj stempla o prostych bokach, pionowych ścianach i płaskich końcach w płaszczyznach półfabrykatu. Powierzchnie ustawione pod kątem są obsługiwane. Pozostaw co najmniej 0.4 mm półfabrykatu wokół nominalnego wielokąta. Ostre naroża mogą wymagać więcej półfabrykatu: postprocesor sprawdza również przecięcie dwóch linii ścian po korekcji oraz obszar zakreślany przez drut w tym narożu. CamCraft sprawdza każde naroże ze zmierzoną korekcją zgrubną dla wybranej grubości półfabrykatu. Margines półfabrykatu obejmuje promień drutu 0.125 mm. Niektóre zarysy wklęsłe są obsługiwane. Ciasne naroże wewnętrzne nie przechodzi kontroli, jeśli korekcja zgrubna dla wybranej grubości półfabrykatu pozostawia w nominalnym wierzchołku więcej niż 0.002 mm. Krótkie odcinki i blisko siebie położone ściany nie przechodzą kontroli, jeśli sąsiednie tory zgrubne mogłyby się spotkać. Stempel musi mieć prostą ścianę zewnętrzną, która pozwala, aby najazd pozostał w całości po stronie odpadu. Dodatkowe bryły, wybrane profile częściowe, otwory i stopnie są odrzucane. Wybierz drut 0.25 mm i warunek **AGIE_QN2**. Ustaw płaszczyzny pracy na górze i na dole półfabrykatu i określ, w jaki sposób stempel jest przytrzymywany. Ustawienie przytrzymania potwierdza, że stempel jest podparty w chwili uwolnienia. Utrzymuj drut pionowo. Stożek, obróbka czteroosiowa, wypalanie całego materiału, jawnie zadane przejścia dogładzające, mostki i modele uchwytów obróbkowych nie są obsługiwane.
 4. Umieść w odpadzie środek wstępnie wywierconego otworu 2 mm do nawlekania drutu. Cały otwór musi leżeć wewnątrz półfabrykatu. Zapewnij prostopadłe dojście do prostej ściany w punkcie między jej końcami, z najazdem o długości co najmniej 3 mm i z co najmniej 3 mm prostej ściany po każdej stronie wejścia. Wygeneruj operację.
-5. Otwórz **Post**, wybierz **One program** i pozostaw domyślne ogólne ustawienia postprocesora. W sekcji **Wire EDM technology** ustaw **Separation cut length (mm)** na **1.0**. Dla zarysu zamkniętego wartość zero pozostawia rozdzielenie nieokreślone i blokuje generowanie. W przypadku odcięcia otwartego zobacz **Generowanie prostego odcięcia otwartego**. Ta długość dotyczy odcinka rozdzielającego, który generuje Agie Control. Sprawdź jego położenie, przejścia dogładzające i kolejność uwalniania w podglądzie zadania w sterowaniu. Podaj folder nadrzędny i nową nazwę w polu **Job folder name**, na przykład `PUNCH40`. Użyj maksymalnie ośmiu wielkich liter lub cyfr, zaczynając od litery. Postprocesor publikuje cały katalog po walidacji. Aby zachować wcześniejsze zadanie, nadaj nowemu inną nazwę.
+5. Otwórz **Post**, wybierz **One program** i pozostaw domyślne ogólne ustawienia postprocesora. W sekcji **Wire EDM technology** ustaw **Separation cut length (mm)** na **1.0**. Dla zarysu zamkniętego wartość zero pozostawia rozdzielenie nieokreślone i blokuje generowanie. W przypadku odcięcia otwartego zobacz **Postprocesowanie prostego otwartego odcięcia**. Ta długość dotyczy odcinka rozdzielającego, który generuje Agie Control. Sprawdź jego położenie, przejścia dogładzające i kolejność uwalniania w podglądzie zadania w sterowaniu. Podaj folder nadrzędny i nową nazwę w polu **Job folder name**, na przykład `PUNCH40`. Użyj maksymalnie ośmiu wielkich liter lub cyfr, zaczynając od litery. Postprocesor publikuje cały katalog po walidacji. Aby zachować wcześniejsze zadanie, nadaj nowemu inną nazwę.
 
 ### Wybór otworu matrycy
 
@@ -22,7 +22,7 @@ Użyj pozostającej płyty o grubości 20 mm z jednym otworem przelotowym, płas
 
 Otwór musi być wypukły. W matrycy sterowanie stosuje korekcję w kierunku wnętrza otworu, więc każde naroże otworu jest narożem wewnętrznym płyty. Naroże nie przechodzi kontroli, jeśli korekcja zgrubna z wiersza 20 mm (0.245 mm) pozostawia w nominalnym wierzchołku więcej niż 0.002 mm. Naroże o kącie prostym nie przechodzi kontroli. Drobne fasetki, takie jak na fasetowanych końcach w przykładzie, przechodzą. Pozostaw co najmniej 0.4 mm płyty i półfabrykatu między każdą ścianą a krawędzią półfabrykatu.
 
-Umieść cały otwór 2 mm do nawlekania drutu wewnątrz otworu matrycy. CamCraft prowadzi wejście w najbliższą prostą ścianę, która ma co najmniej 3 mm najazdu od otworu do nawlekania i co najmniej 3 mm prostej ściany po każdej stronie prostopadłego wejścia. Punkt wejścia pozostaje co najmniej 0.4 mm od każdej z pozostałych ścian. Obiekt ISO zawiera nominalny otwór opisany przeciwnie do ruchu wskazówek zegara, począwszy od wejścia, a skrypt ustawienia podaje stronę matrycy (`c_die`).
+Umieść cały otwór 2 mm do nawlekania drutu wewnątrz otworu matrycy. CamCraft prowadzi wejście w najbliższą prostą ścianę, która ma co najmniej 3 mm najazdu od otworu do nawlekania i co najmniej 3 mm prostej ściany po każdej stronie prostopadłego wejścia. Punkt wejścia pozostaje co najmniej 0.4 mm od każdej z pozostałych ścian. Obiekt ISO zawiera nominalny otwór opisany przeciwnie do ruchu wskazówek zegara, począwszy od wejścia, a skrypt zamocowania podaje stronę matrycy (`c_die`).
 
 ### Grupowanie dwóch otworów matrycy w jednej płycie
 
@@ -44,7 +44,7 @@ Podczas sprawdzenia na sterowaniu offline każda praca po TECCUT pokazywała **M
 
 Agie Control obliczyło te korekcje środka drutu na prostych ścianach zewnętrznych syntetycznego prostokątnego stempla. Wszystkie wymiary podano w milimetrach. Zadanie AgieVision przesyła nominalną geometrię. Technologia rezydentna stosuje każdą korekcję. Przegląd wyników postprocesora podaje korekcje dla wybranej grubości. Sprawdź je w sterowaniu przed GRAFICHECK i FORMALCHECK.
 
-| Grubość półfabrykatu | Zgrubne | Dogładzanie 1 | Dogładzanie 2 | Dogładzanie 3 |
+| Grubość półfabrykatu | Rough (zgrubne) | Dogładzanie 1 | Dogładzanie 2 | Dogładzanie 3 |
 | ---: | ---: | ---: | ---: | ---: |
 | 15 | 0.245 | 0.155 | 0.140 | 0.134 |
 | 20 | 0.245 | 0.155 | 0.140 | 0.134 |
@@ -67,7 +67,7 @@ Uruchom `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/fi
 
 Dla jednego stempla o zamkniętym wielokątnym obrysie ze stali narzędziowej do pracy na zimno o grubości 40 mm można użyć drutu Cobra Cut D 0.25 mm. Dodaj zamontowany warunek maszyny o roli **rough**, średnicy drutu **0.25 mm** i szczelinie podglądu **0.005 mm**, a następnie wybierz go w polu warunku operacji Wire Contour. Każdy warunek żąda własnej nazwy jakości:
 
-| Warunek | Jakość | Żądanie | Przejścia | Korekcje w mm |
+| Condition (warunek) | Jakość | Żądanie | Passes (przejścia) | Korekcje w mm |
 |---|---|---|---|---|
 | **AGIE_COBRA_RA030** | **CCD030** | Ra 0.30, Te 1.50, Tkm 1.00, trzy opcje wyłączone | 4 | 0.250, 0.170, 0.145, 0.135 |
 | **AGIE_COBRA_RA070** | **CCD070** | Ra 0.70, Te 1.50, Tkm 1.00, trzy opcje wyłączone | 3 | 0.245, 0.165, 0.140 |
@@ -92,11 +92,11 @@ Uruchom `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/sl
 
 Uruchom `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/notched-punch.camscript`, aby uzyskać wklęsły karb o szerokości 20 mm i głębokości 1 mm. Zadanie `NOTCH20` wchodzi w X−20 Y0 z otworu w X−30 Y0. Nominalny wierzchołek karbu znajduje się w X0 Y9. Zadanie otwiera się z zerową liczbą kroków erozji, tak jak pozostałe zadania.
 
-Uruchom `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript`, aby uzyskać otwór matrycy. Skrypt wybiera całą górną krawędź płyty 60 × 60 × 20 mm w półfabrykacie 70 × 70 × 20 mm. Otwór o 38 bokach ma proste ścianki w X±12.5 i półkoliste końce złożone z płaskich segmentów. Zadanie `DIE20` wchodzi w ściankę w X−12.5 Y0 z otworu w X−5.5 Y0. Otwiera się z zerową liczbą kroków erozji. Jego skrypt ustawienia to ustawienie dla stempla ze stroną matrycy.
+Uruchom `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript`, aby uzyskać otwór matrycy. Skrypt wybiera całą górną krawędź płyty 60 × 60 × 20 mm w półfabrykacie 70 × 70 × 20 mm. Otwór o 38 bokach ma proste ścianki w X±12.5 i półkoliste końce złożone z płaskich segmentów. Zadanie `DIE20` wchodzi w ściankę w X−12.5 Y0 z otworu w X−5.5 Y0. Otwiera się z zerową liczbą kroków erozji. Jego skrypt zamocowania to zamocowanie dla stempla ze stroną matrycy.
 
-## Grupowanie przechwyconych stempli
+## Grupowanie przytrzymanych stempli
 
-Użyj jednego zamocowania z półfabrykatem 20 mm i od dwóch do dziewięciu kompletnych wymodelowanych stempli. Utwórz **Wire Contour** dla każdego stempla. Dla wszystkich wybierz model stempla, stronę drutu **Punch** oraz to samo narzędzie drutowe i warunek **AGIE_QN2**. Każdej operacji nadaj własny otwór do nawlekania i potwierdź przechwycenie osobno dla każdego stempla. Każdy model musi być stemplem jednej operacji. Inny model, umieszczony rysunek, otwór matrycy, otwarte odcięcie lub dziesiąta operacja są odrzucane.
+Użyj jednego zamocowania z półfabrykatem 20 mm i od dwóch do dziewięciu kompletnych wymodelowanych stempli. Utwórz **Wire Contour** dla każdego stempla. Dla wszystkich wybierz model stempla, stronę drutu **Punch** oraz to samo narzędzie drutowe i warunek **AGIE_QN2**. Każdej operacji nadaj własny otwór do nawlekania i potwierdź przytrzymanie osobno dla każdego stempla. Każdy model musi być stemplem jednej operacji. Inny model, umieszczony rysunek, otwór matrycy, otwarte odcięcie lub dziesiąta operacja są odrzucane.
 
 Zachowaj wolny pas wzdłuż X lub Y między pełnymi obszarami cięcia każdej pary stempli, także dwóch stempli, które nie sąsiadują ze sobą w programie. Obszar każdego stempla obejmuje bryłę, otwór do nawlekania, najazd 3 mm, najdalszy narożnik przejścia zgrubnego z wiersza 20 mm i promień drutu 0.125 mm. CamCraft odrzuca zadanie, gdy dwa obszary nie są rozdzielone, a komunikat podaje nazwy obu prac. Ta kontrola może odrzucić niektóre bezpieczne układy zagnieżdżone lub ukośne.
 
@@ -138,7 +138,7 @@ Przykłady wybierają przeciwległe strony syntetycznego półfabrykatu 80 × 60
 
 Utwórz półfabrykat w postaci prostopadłościanu o grubości 20 mm, zaimportuj jeden profil DXF i umieść go na górnej powierzchni półfabrykatu. Utwórz pionowy stempel **Wire Contour** z przytrzymaniem odcinanego elementu. W **Geometry** wybierz zamknięty łańcuch konturu stempla. Łańcuchem musi być jeden element DXF `CIRCLE` albo kształt bieżni złożony z dwóch linii prostych i dwóch stycznych, półkolistych elementów `ARC` o tym samym promieniu. Boki proste muszą mieć co najmniej 6 mm długości. Pozostała geometria rysunku nie może kolidować z przejściem.
 
-Generator i prawa ruchu drutu używają wielokąta, który obejmuje każdy rzeczywisty łuk z dokładnością do 0.000025 mm. Obiekt ISO dla AgieVision zawiera łuki nominalne: bloki `G03` z dokładnymi środkami łuków jako przyrostowymi wartościami `I` i `J`. Sterowanie stosuje własną korekcję drutu. Skrypt ustawienia jest taki jak dla modelowanego stempla.
+Generator i prawa ruchu drutu używają wielokąta, który obejmuje każdy rzeczywisty łuk z dokładnością do 0.000025 mm. Obiekt ISO dla AgieVision zawiera łuki nominalne: bloki `G03` z dokładnymi środkami łuków jako przyrostowymi wartościami `I` i `J`. Sterowanie stosuje własną korekcję drutu. Skrypt zamocowania jest taki jak dla modelowanego stempla.
 
 Zadanie AgieVision ma następujące ograniczenia:
 
@@ -190,7 +190,7 @@ Zamknięty łańcuch DXF elementów `LINE` i `ARC` może być jednym otworem mat
 - Wszystkie połączenia i środki łuków muszą leżeć na siatce ISO o pięciu miejscach dziesiętnych, z równymi kwadratami promieni na obu końcach każdego łuku. Sterowanie przesuwa środek łuku, którego promienie różnią się nieznacznie, a gdy różnią się bardziej, nie rysuje żadnego toru.
 - Pozostaw co najmniej 0.4 mm płyty między każdą ścianką i każdym ekstremum łuku otworu a krawędzią półfabrykatu. Pozostała geometria rysunku nie może dotykać otworu ani wchodzić w jego obszar.
 
-Obiekt ISO zawiera nominalny otwór zapisany przeciwnie do ruchu wskazówek zegara od wejścia, z blokami `G01`, `G02` i `G03` oraz przyrostowymi środkami `I`/`J`. Skrypt ustawienia to ustawienie matrycy (`c_die`).
+Obiekt ISO zawiera nominalny otwór zapisany przeciwnie do ruchu wskazówek zegara od wejścia, z blokami `G01`, `G02` i `G03` oraz przyrostowymi środkami `I`/`J`. Skrypt zamocowania to zamocowanie dla matrycy (`c_die`).
 
 ```sh
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-die.camscript
@@ -202,7 +202,7 @@ Zadanie `REENT20` ma narożniki R2, ząb z dwoma ostrymi wierzchołkami na prawe
 
 Przechowuj razem wszystkie pliki z katalogu zadania. Grupa stempli ma po jednym obiekcie ISO dla każdej pracy: zaimportuj każdy z nich. W menedżerze plików sterowania otwórz **Imp/exp** i zaimportuj obiekt ISO do **ISO Sys**. Następnie zaimportuj SBL do **SBL Sys**, pozostawiając pasujący plik SBR obok SBL. Na liście przedmiotów obrabianych wybierz **New workpiece → Script Files**, zaznacz zaimportowany plik SBL i potwierdź przyciskiem **OK**.
 
-Wybierz nowo utworzony detal. Po ponownym imporcie wcześniejszy detal może zachować swoje kroki obróbki. Porównaj geometrię ISO i otwór do nawlekania drutu nowej pracy z ustawieniem. Sprawdź, czy nowa praca pokazuje **[0]**. Na tym etapie **FORMALCHECK** powinien zgłosić niezdefiniowaną technologię.
+Wybierz nowo utworzony detal. Po ponownym imporcie wcześniejszy detal może zachować swoje kroki obróbki. Porównaj geometrię ISO i otwór do nawlekania drutu nowej pracy z zamocowaniem. Sprawdź, czy nowa praca pokazuje **[0]**. Na tym etapie **FORMALCHECK** powinien zgłosić niezdefiniowaną technologię.
 
 1. Otwórz **Work Details** w nowej pracy. Zweryfikuj stal **0001**, drut **Berco Cut 0.25**, wybraną wysokość półfabrykatu (**15**, **20**, **40** lub **80 mm** dla stempla, **20 mm** dla matrycy) oraz obowiązującą jakość pracy. Żądane wartości **CCB030** to **Ra 0.30**, **Te 1.50** i **Tkm 1.00**, przy trzech opcjach wyłączonych. Dla **CCB035** żądane Ra wynosi **0.35**, a opcja prędkości jest włączona. Sprawdź dwie opcje wyświetlane przez sterowanie. Jakość o tej samej nazwie zapisana na stałe w sterowaniu może zawierać inne wartości.
 2. Jeśli któraś z widocznych wartości się różni, użyj **Quality → Define** w tej pracy, aby wybrać żądane wartości. Przed kontynuowaniem potwierdź obowiązujące ustawienia.

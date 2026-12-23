@@ -57,21 +57,21 @@ Brak jeszcze przykładu w katalogu.
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Strona | Matryca - drut biegnie wewnątrz profilu; lub Stempel - drut biegnie na zewnątrz profilu |
-| Geometry | Podany otwór startowy | wyłączona |
-| Geometry | Otwór startowy X / Otwór startowy Y | 0 / 0 przy pierwszym zaznaczeniu |
-| Geometry | Ostre naroża wewnętrzne o promieniu drutu | domyślnie wyłączone |
-| Geometry | Kąt stożka | 0 stopni (pionowo) |
-| Geometry | 4-osiowe (profil górny i dolny) | wyłączona |
-| Wysokości | Góra przedmiotu obrabianego | góra modelu |
-| Wysokości | Dół przedmiotu obrabianego | dół modelu |
-| Przejścia | Warunek | (nie wybrano) |
+| Geometry | Side (strona) | Matryca - drut biegnie wewnątrz profilu; lub Stempel - drut biegnie na zewnątrz profilu |
+| Geometry | Start hole stated (podany otwór startowy) | wyłączona |
+| Geometry | Start hole X (otwór startowy X) / Start hole Y (otwór startowy Y) | 0 / 0 przy pierwszym zaznaczeniu |
+| Geometry | Sharp inside corners at the wire radius (ostre naroża wewnętrzne o promieniu drutu) | domyślnie wyłączone |
+| Geometry | Taper angle (kąt stożka) | 0 stopni (pionowo) |
+| Geometry | 4-axis (profil górny i dolny) | wyłączona |
+| Heights (wysokości) | Top of workpiece (góra przedmiotu obrabianego) | góra modelu |
+| Heights (wysokości) | Bottom of workpiece (dół przedmiotu obrabianego) | dół modelu |
+| Passes (przejścia) | Condition (warunek) | (nie wybrano) |
 
 Nie ma karty Lead in / Lead out ani karty Feeds (posuwy): dobieg to linia prosta od otworu startowego, a generator sterowania ustala szybkość cięcia na podstawie warunków obróbki.
 
 **Szczelina cięcia.** Tor to środek drutu: biegnie w odległości równej promieniowi drutu + szczelinie iskrowej od profilu, po stronie, którą podasz. Strona nigdy nie jest zgadywana na podstawie geometrii. Uwagi do wygenerowanego toru podają stronę, korekcję i jej dwa składniki, szerokość szczeliny cięcia (dwukrotność korekcji) oraz otwór startowy.
 
-**Korekcja.** Wire Contour ma tryb korekcji: komputer, sterowanie lub zużywanie. Przy korekcji komputerowej postprocesor zapisuje tor środka drutu. Przy korekcji w sterowaniu postprocesor, który ją obsługuje (postprocesor Sodick LN2W), zapisuje zarys części i pozwala sterowaniu zastosować korekcję drutu przez G41 / G42. Reguły dotyczące drutu w każdym trybie nadal oceniają tor środka drutu. Postprocesor, który nie potrafi zapisać korekcji w sterowaniu, odrzuca ją, wymieniając ją z nazwy.
+**Korekcja.** Wire Contour ma tryb korekcji: komputer, sterowanie lub zużycie. Przy korekcji komputerowej postprocesor zapisuje tor środka drutu. Przy korekcji w sterowaniu postprocesor, który ją obsługuje (postprocesor Sodick LN2W), zapisuje zarys części i pozwala sterowaniu zastosować korekcję drutu przez G41 / G42. Reguły dotyczące drutu w każdym trybie nadal oceniają tor środka drutu. Postprocesor, który nie potrafi zapisać korekcji w sterowaniu, odrzuca ją, wymieniając ją z nazwy.
 
 **Zasięg prowadnic.** Część, której początek układu znajduje się na jej spodzie, przechodzi przez postprocesor, gdy dolna prowadnica jest w Z0. Kontrola zasięgu prowadnic nie traktuje błędu zaokrąglenia liczb zmiennoprzecinkowych jako odstępu, a jej komunikaty nigdy nie wypisują "-0.000".
 
@@ -91,7 +91,7 @@ Nie ma karty Lead in / Lead out ani karty Feeds (posuwy): dobieg to linia prosta
 
 Tam, gdzie dwa profile skręcają się względem siebie, prosty drut nie może leżeć w powierzchni między nimi: odstaje od niej maksymalnie o tolerancję skręcenia. **Stand off** określa, gdzie. **Only where the surface twists** (domyślnie) tnie każdy prosty odcinek na wymiar i odsuwa drut tylko na skręceniu. **The same all round** odsuwa każdy odcinek tak daleko, jak wymaga tego najgorszy z nich. Skręcenie wymagające więcej niż tolerancja jest odrzucane w miejscu, w którym występuje.
 
-**Verify tolerance.** Kontrola przed przetworzeniem przez postprocesor odczytuje fasetki modelu. Fasetki modelu rozpiętego między profilami wystają poza jego rzeczywistą powierzchnię maksymalnie o tolerancję cięciwy, z jaką model podzielono na fasetki, więc prawidłowe przejście 4-osiowe może zostać odczytane jako podcięcie o kilka mikrometrów. Podaj tę tolerancję jako **Verify tolerance** tego przejścia: kontrola pozwoli wtedy szczelinie cięcia wejść w fasetki o tyle i nie więcej, a raport poda największy odczyt, który przepuściła. 0 (domyślnie) sprawdza fasetki w ich obecnej postaci. Podcięcie jest zawsze odrzucane z podaniem największego odczytu na dowolnej wysokości, więc można sprawdzić, czy tłumaczy je tolerancja modelu. Wartość musi być mniejsza niż korekcja szczeliny cięcia i wynosić najwyżej 0.25 mm.
+**Verify tolerance.** Kontrola przed przetworzeniem przez postprocesor odczytuje fasetki modelu. Fasetki modelu rozpiętego między profilami wystają poza jego rzeczywistą powierzchnię maksymalnie o tolerancję cięciwy, z jaką model podzielono na fasetki, więc prawidłowe przejście 4-osiowe może zostać odczytane jako wcięcie w część o kilka mikrometrów. Podaj tę tolerancję jako **Verify tolerance** tego przejścia: kontrola pozwoli wtedy szczelinie cięcia wejść w fasetki o tyle i nie więcej, a raport poda największy odczyt, który przepuściła. 0 (domyślnie) sprawdza fasetki w ich obecnej postaci. Wcięcie w część jest zawsze odrzucane z podaniem największego odczytu na dowolnej wysokości, więc można sprawdzić, czy tłumaczy je tolerancja modelu. Wartość musi być mniejsza niż korekcja szczeliny cięcia i wynosić najwyżej 0.25 mm.
 
 Przejście, dla którego ustawiono **Taper angle**, jest oceniane według tolerancji cięciwy gwarantowanej przez sam importer, 0.005 mm. Model zaimportowany z obniżoną wiernością nigdy nie poszerza tej tolerancji: zgrubny model sprawia, że kontrola jest ostrzejsza, a nie łagodniejsza. Model, którego dokładności CamCraft nie zna (projekt zapisany, zanim CamCraft zaczął zapisywać wierność siatki), jest odrzucany komunikatem, który wymienia ten model z nazwy; zaimportuj go ponownie, aby kontrola znała jego dokładność.
 
@@ -111,7 +111,7 @@ Wygeneruj pionową operację **Wire Contour** i wybierz **Agie Wire EDM (AgieVis
 
 Dla modelowanego stempla QN2 przyjmuje podane niżej zmierzone grubości półfabrykatu. Matryca, proste odcięcie, grupa dwóch stempli i stempel łukowy z DXF wymagają półfabrykatu o grubości 20 mm. Wymiary w tabeli są w milimetrach.
 
-| Grubość półfabrykatu | Zgrubne | Dogładzanie 1 | Dogładzanie 2 | Dogładzanie 3 |
+| Grubość półfabrykatu | Rough (zgrubne) | Dogładzanie 1 | Dogładzanie 2 | Dogładzanie 3 |
 |---:|---:|---:|---:|---:|
 | 15 | 0.245 | 0.155 | 0.140 | 0.134 |
 | 20 | 0.245 | 0.155 | 0.140 | 0.134 |
@@ -140,13 +140,13 @@ Na karcie **Passes** potwierdź **Both pieces clamped through all passes** i **S
 
 ### Dwa stemple w jednym zadaniu
 
-Użyj dwóch operacji **Wire Contour** na tym samym półfabrykacie 20 mm i w tym samym zamocowaniu. Dla każdej operacji wybierz inny kompletny stempel. Użyj tego samego drutu i warunku QN2. Określ otwór do nawlekania i potwierdź przechwycenie dla każdego stempla. Między obszarami cięcia musi być wyraźna przerwa wzdłuż osi X lub Y. Każdy obszar obejmuje stempel, jego otwór i najazd, najdalej wysunięte naroże toru zgrubnego oraz promień drutu. CamCraft odrzuca całe zadanie, jeśli obszarów nie można rozdzielić wzdłuż żadnej z osi.
+Użyj dwóch operacji **Wire Contour** na tym samym półfabrykacie 20 mm i w tym samym zamocowaniu. Dla każdej operacji wybierz inny kompletny stempel. Użyj tego samego drutu i warunku QN2. Określ otwór do nawlekania i potwierdź przytrzymanie dla każdego stempla. Między obszarami cięcia musi być wyraźna przerwa wzdłuż osi X lub Y. Każdy obszar obejmuje stempel, jego otwór i najazd, najdalej wysunięte naroże toru zgrubnego oraz promień drutu. CamCraft odrzuca całe zadanie, jeśli obszarów nie można rozdzielić wzdłuż żadnej z osi.
 
 Użyj nazwy zadania o długości do siedmiu wielkich liter lub cyfr, zaczynającej się od litery. Zadanie ma dwa obiekty ISO, jeden SBR i jeden SBL. Przypisz technologię i sprawdź w sterowaniu kolejność zwalniania dla każdej pracy.
 
 ### Stempel z DXF w kształcie koła lub toru wyścigowego
 
-Zaimportuj plik DXF, umieść go na górze półfabrykatu i na karcie **Geometry** wybierz jeden zamknięty łańcuch dla przechwytywanego pionowego stempla (**Punch**). Użyj półfabrykatu 20 mm i QN2. Koło wymaga promienia od 6 do 15 mm oraz poziomego lub pionowego najazdu radialnego. Kształt toru wyścigowego wymaga dwóch równych stycznych półokręgów i dwóch prostych boków równoległych do osi X lub Y, każdy o długości co najmniej 6 mm. Umieść otwór co najmniej 3 mm od profilu i wprowadź drut w kształt toru wyścigowego przez prosty bok, zachowując co najmniej 3 mm prostej ścianki po każdej stronie wejścia.
+Zaimportuj plik DXF, umieść go na górze półfabrykatu i na karcie **Geometry** wybierz jeden zamknięty łańcuch dla przytrzymywanego pionowego stempla (**Punch**). Użyj półfabrykatu 20 mm i QN2. Koło wymaga promienia od 6 do 15 mm oraz poziomego lub pionowego najazdu radialnego. Kształt toru wyścigowego wymaga dwóch równych stycznych półokręgów i dwóch prostych boków równoległych do osi X lub Y, każdy o długości co najmniej 6 mm. Umieść otwór co najmniej 3 mm od profilu i wprowadź drut w kształt toru wyścigowego przez prosty bok, zachowując co najmniej 3 mm prostej ścianki po każdej stronie wejścia.
 
 Postprocesor wymaga, aby środki, promienie i punkty końcowe leżały na siatce ISO z pięcioma miejscami po przecinku. Sprawdza, czy przejście zgrubne omija resztę rysunku i mieści się w półfabrykacie. Podgląd używa wielokąta opisanego na łukach. Obiekt ISO AgieVision zapisuje nominalne łuki `G03` przeciwnie do ruchu wskazówek zegara, z przyrostowymi środkami `I` i `J`.
 
@@ -162,7 +162,7 @@ Dla jednego zamkniętego stempla wielokątnego ze stali 40 mm, ciętego drutem C
 
 ### Kontrola nominalna na Classic Cut 2S
 
-Użyj **Setup → Post → Agie nominal inspection**, aby utworzyć z jednego zamkniętego otworu DXF ustawienie do kontroli. Użyj półfabrykatu referencyjnego 10 mm z punktem zerowym Z przedmiotu na jego górze oraz narzędzia drutowego 0.25 mm. Podaj środek otworu do nawlekania o średnicy 3 mm, który w całości mieści się wewnątrz otworu DXF. Wybierz zapisaną operację i użyj **Export Agie inspection setup**.
+Użyj **Setup → Post → Agie nominal inspection**, aby utworzyć z jednego zamkniętego otworu DXF zamocowanie do kontroli. Użyj półfabrykatu referencyjnego 10 mm z punktem zerowym Z przedmiotu na jego górze oraz narzędzia drutowego 0.25 mm. Podaj środek otworu do nawlekania o średnicy 3 mm, który w całości mieści się wewnątrz otworu DXF. Wybierz zapisaną operację i użyj **Export Agie inspection setup**.
 
 Eksport AgieVision zawiera geometrię nominalną i zero kroków roboczych. Użyj go do sprawdzenia geometrii w sterowaniu. Polecenia CLI i MCP oraz komunikaty kontrolne sterowania opisuje [procedura eksportu kontrolnego](@/guide/automate/mcp.md#agie-nominal-inspection).
 
@@ -199,10 +199,10 @@ Elektrodrążarka wgłębna (die-sink) wypala gniazdo, wprowadzając kształtow�
 
 | Pole narzędzia | Znaczenie |
 |---|---|
-| Rozmiar X elektrody | rozmiar czoła drążącego wzdłuż osi X |
-| Rozmiar Y elektrody | rozmiar czoła drążącego wzdłuż osi Y |
-| Długość ostrza | długość elektrody poniżej oprawki: największa głębokość, na jaką może drążyć bez zagłębienia oprawki w materiale |
-| Długość chwytu | korekcja punktu pobrania: od górnej powierzchni elektrody w górę do punktu pobrania, od którego mierzy ją sterowanie |
+| Electrode X size (rozmiar X elektrody) | rozmiar czoła drążącego wzdłuż osi X |
+| Electrode Y size (rozmiar Y elektrody) | rozmiar czoła drążącego wzdłuż osi Y |
+| Flute length (długość ostrza) | długość elektrody poniżej oprawki: największa głębokość, na jaką może drążyć bez zagłębienia oprawki w materiale |
+| Shank length (długość chwytu) | korekcja punktu pobrania: od górnej powierzchni elektrody w górę do punktu pobrania, od którego mierzy ją sterowanie |
 
 W przypadku elektrody z bryły X i Y to wymiary gabarytowe konturu. Projekt i biblioteka narzędzi zachowują ten kontur; zmiana wymiaru bez pasującego konturu jest odrzucana. Podgląd narzędzia pozostaje prostokątny, więc nie pokazuje rzeczywistego przekroju bryły.
 
@@ -238,18 +238,18 @@ Operacja drążenia wgłębnego przyjmuje tylko elektrodę drążącą i żaden 
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Geometry | Wypalanie w X / Wypalanie w Y | 0 / 0 |
-| Geometry | Warunek EDM | (puste) – wpisz identyfikator warunku maszyny |
-| Wysokości | Płaszczyzna dojścia | płaszczyzna odstępu bezpieczeństwa z wersji roboczej |
-| Wysokości | Góra przedmiotu | góra modelu |
-| Wysokości | Baza dna gniazda | dół modelu |
-| Przejścia | Głębokość od | Góra przedmiotu (głębokość w dół); lub Dno gniazda (odstęp w górę); lub Końcówka elektrody (w dół od dojścia) |
-| Przejścia | Głębokość | 5 mm |
-| Przejścia | Obracanie widoku | Brak (zwykłe zagłębianie); lub Kołowa, Wektorowa, Planetarna |
-| Przejścia | Promień orbity | 0.1 mm przy pierwszym wyborze wzoru |
-| Przejścia | Wektory (tylko Wektorowa) | 4, od 1 do 72 |
-| Przejścia | Zwoje (tylko Planetarna) | 1, od 1 do 20 |
-| Posuwy | Posuw serwo | 50 mm/min |
+| Geometry | Burn at X (wypalanie w X) / Burn at Y (wypalanie w Y) | 0 / 0 |
+| Geometry | EDM condition (warunek EDM) | (puste) – wpisz identyfikator warunku maszyny |
+| Heights (wysokości) | Approach plane (płaszczyzna dojścia) | płaszczyzna odstępu bezpieczeństwa z wersji roboczej |
+| Heights (wysokości) | Work top (góra przedmiotu) | góra modelu |
+| Heights (wysokości) | Cavity floor datum (baza dna gniazda) | dół modelu |
+| Passes (przejścia) | Depth from (głębokość od) | Góra przedmiotu (głębokość w dół); lub Dno gniazda (odstęp w górę); lub Końcówka elektrody (w dół od dojścia) |
+| Passes (przejścia) | Depth (głębokość) | 5 mm |
+| Passes (przejścia) | Orbit (ruch orbitalny) | Brak (zwykłe zagłębianie); lub Kołowa, Wektorowa, Planetarna |
+| Passes (przejścia) | Orbit radius (promień orbity) | 0.1 mm przy pierwszym wyborze wzoru |
+| Passes (przejścia) | Vectors (wektory, tylko Vector) | 4, od 1 do 72 |
+| Passes (przejścia) | Turns (zwoje, tylko Planetary) | 1, od 1 do 20 |
+| Feeds (posuwy) | Servo feed (posuw serwo) | 50 mm/min |
 
 Nie ma karty Lead in / Lead out: elektroda wchodzi prosto w dół.
 
@@ -261,7 +261,7 @@ Uwagi wygenerowanego toru podają głębokość i bazę, dno wypalania i Z końc
 
 **Wymiarowanie zgrubne i wykańczające.** **Electrode pass** wybiera Single electrode (pojedyncza elektroda), Rough (zgrubna, o zaniżonym wymiarze) lub Finish (wykańczająca, na wymiar). Rough i Finish podają też **Finished cavity X/Y**. Zaniżenie z warunku określa wymiar elektrody. Kontrola wymiaru uwzględnia podwojoną sumę szczeliny iskrowej i promienia orbity XY. Rough musi pozostać wewnątrz gotowego gniazda; Finish musi osiągnąć jego wymiar. Odstęp końcówki od dna to zaniżenie minus promień orbity. Wykańczająca orbita wektorowa wymaga liczby kierunków podzielnej przez cztery, aby dotrzeć do wszystkich czterech ścian. Orbita, która wypala za dużo lub nie doprowadza wykończenia do wymiaru, jest odrzucana.
 
-**Warstwy i zużycie.** **Layer step** może podzielić zagłębianie na warstwy. **Measured wear** i **Measured over** podają długość utraconą na wypalonej głębokości. Obie wartości są wymagane razem. Zmierzone zużywanie ma pierwszeństwo przed wskaźnikiem z warunku; bez obu z nich wypalanie nie ma korekcji. Uwagi toru podają wskaźnik, krok warstwy, najgłębsze zadane położenie końcówki i pozostałą długość elektrody. Korekcja nadal podlega kontrolom dna i długości elektrody.
+**Warstwy i zużycie.** **Layer step** może podzielić zagłębianie na warstwy. **Measured wear** i **Measured over** podają długość utraconą na wypalonej głębokości. Obie wartości są wymagane razem. Zmierzone zużycie ma pierwszeństwo przed wskaźnikiem z warunku; bez obu z nich wypalanie nie ma korekcji. Uwagi toru podają wskaźnik, krok warstwy, najgłębsze zadane położenie końcówki i pozostałą długość elektrody. Korekcja nadal podlega kontrolom dna i długości elektrody.
 
 ## Sinker Side Burn
 
@@ -279,15 +279,15 @@ Karty Geometry, Heights i Feeds (posuwy) oraz **Depth from** i **Depth** na karc
 
 | Karta | Ustawienie | Domyślnie |
 |---|---|---|
-| Przejścia | Wypalana ściana | ściana +X; lub ściana -X, ściana +Y, ściana -Y |
-| Przejścia | Przesunięcie ściany o | 0.1 mm |
-| Przejścia | Zaniżenie elektrody | 0.2 mm (na stronę) |
+| Passes (przejścia) | Burn wall (wypalana ściana) | ściana +X; lub ściana -X, ściana +Y, ściana -Y |
+| Passes (przejścia) | Wall moves by (przesunięcie ściany o) | 0.1 mm |
+| Passes (przejścia) | Electrode undersize (zaniżenie elektrody) | 0.2 mm (na stronę) |
 
 **Dopuszczalne przesunięcie.** Elektroda jest mniejsza od gotowego gniazda o wartość zaniżenia z każdej strony; szczelina iskrowa wykorzystuje już część tej wartości. Ściana może więc przesunąć się najwyżej o zaniżenie pomniejszone o szczelinę z warunku. Większy ruch wypaliłby materiał części i jest odrzucany z komunikatem, który go wymienia; nigdy nie jest skracany automatycznie. Wartości początkowe to wersja robocza do edycji, a nie wartości dla Twojej maszyny.
 
 Uwagi wygenerowanego toru podają ruch i jego ścianę, Z wypalania i Z końcówki, zaniżenie, szczelinę iskrową i pozostałe dopuszczalne przesunięcie.
 
-Side Burn oferuje też **Layer step**, **Measured wear** i **Measured over**. Stosowane jest tylko zmierzone zużywanie osiowe; sam wskaźnik zużywania z warunku nie koryguje drążenia bocznego. Ruch boczny i powrót odbywają się na ostatniej skorygowanej pozycji końcówki. Zużywanie boczne nie wydłuża ruchu bocznego.
+Side Burn oferuje też **Layer step**, **Measured wear** i **Measured over**. Stosowane jest tylko zmierzone zużycie osiowe; sam wskaźnik zużycia z warunku nie koryguje drążenia bocznego. Ruch boczny i powrót odbywają się na ostatniej skorygowanej pozycji końcówki. Zużycie boczne nie wydłuża ruchu bocznego.
 
 ## Odmowy przy drążeniu wgłębnym
 

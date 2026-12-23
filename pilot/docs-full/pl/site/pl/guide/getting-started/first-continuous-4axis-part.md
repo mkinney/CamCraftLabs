@@ -159,9 +159,9 @@ CamCraft zna tylko ten półfabrykat, który ustawisz. Ustaw półfabrykat tak d
 Podczas postprocesowania CamCraft wykonuje także te kontrole:
 
 - **Kontrola maszyny.** Jeśli plik maszyny określa zakres ruchu osi A, każdy kąt A musi mieścić się w tym zakresie. Dostarczony plik i ten przykład nie określają zakresu ruchu osi A, więc ta kontrola nie wprowadza żadnego ograniczenia położenia osi A.
-- **Kontrola radialna.** Podczas generowania operacji frez jest sprawdzany względem modelu pod kątem podcięć.
+- **Kontrola radialna.** Podczas generowania operacji frez jest sprawdzany względem modelu pod kątem wcięć w część.
 
-Widok półfabrykatu może pokazywać usuwanie materiału, gdy część się obraca. Werdykt dotyczący półfabrykatu nie ocenia programu z osią obrotową. Obraz z {{ <icon name="act-simulate" /> }} **Simulate** nie jest kontrolą podcięć. **Deviate** i wynik postprocesora zgłaszają, że półfabrykat nie został oceniony. Wynik postprocesora zaczyna się tak:
+Widok półfabrykatu może pokazywać usuwanie materiału, gdy część się obraca. Werdykt dotyczący półfabrykatu nie ocenia programu z osią obrotową. Obraz z {{ <icon name="act-simulate" /> }} **Simulate** nie jest kontrolą wcięć w część. **Deviate** i wynik postprocesora zgłaszają, że półfabrykat nie został oceniony. Wynik postprocesora zaczyna się tak:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool
@@ -319,7 +319,7 @@ Program pozostawia powierzchnię czołową od strony uchwytu, więc nie przecina
 - Półfabrykatem w projekcie musi być pręt, który znajduje się w uchwycie: 3/4 in średnicy, wysunięty 2 in ze szczęk, z wolnym końcem na G54 X0. Przy dłuższym lub grubszym pręcie zmień półfabrykat i wygeneruj ponownie.
 - Przejście zbiera 0.035 in z promienia pręta za jednym razem. Przejście, które zaczyna się na X-1.25, rozpoczyna się od zagłębiania w naskórek pręta.
 - Prędkość obrotowa i posuwy to liczby z przykładu. Nie są zaleceniem.
-- Pierwsze skrawanie, przez cały program, wykonaj z niskimi wartościami korekcji i z ręką na przycisku wstrzymania posuwu (feed hold).
+- Pierwsze skrawanie wykonaj z nisko ustawionymi korekcjami (override) i z ręką na przycisku wstrzymania posuwu (feed hold).
 
 ---
 

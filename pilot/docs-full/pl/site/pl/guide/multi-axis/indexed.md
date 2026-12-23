@@ -27,7 +27,7 @@ Każda operacja ma własne pochylenie, więc jedno zamocowanie może zawierać k
 
 ## Przesunięcie punktu zerowego przy każdym indeksowaniu
 
-Na maszynie ze stołową osią obrotową przesunięcie punktu zerowego jest umieszczone w układzie zamocowania, a postprocesor indeksowany obraca stół wokół linii środkowej osi obrotowej. `tormach.cps` i `haas.cps` zapisują swój pochylony tor w układzie indeksowanym, więc Y0 i Z0 przesunięcia punktu zerowego muszą leżeć na linii środkowej osi A; każdy z nich informuje o tym w uwadze przy pierwszym indeksowaniu. Kontrola obrotu przy indeksowaniu przyjmuje to samo założenie: początek układu współrzędnych obrabianego przedmiotu leży na linii osi obrotowej. Zamocowanie, w którym początek układu współrzędnych obrabianego przedmiotu znajduje się gdzie indziej (pierwsza strona z punktem zerowym przedmiotu na górze półfabrykatu), podaje, jak daleko ten początek jest od osi obrotu, a kontrola mierzy od tego miejsca ([Obrót przy indeksowaniu](@/guide/multi-axis/checks.md#index-swing)).
+Na maszynie ze stołową osią obrotową przesunięcie punktu zerowego jest umieszczone w układzie zamocowania, a postprocesor indeksowany obraca stół wokół linii środkowej osi obrotowej. `tormach.cps` i `haas.cps` zapisują swój pochylony tor w układzie indeksowanym, więc Y0 i Z0 przesunięcia punktu zerowego muszą leżeć na linii środkowej osi A; każdy z nich informuje o tym w uwadze przy pierwszym indeksowaniu. Kontrola przestrzeni obrotu przy indeksowaniu przyjmuje to samo założenie: początek układu współrzędnych obrabianego przedmiotu leży na linii osi obrotowej. Zamocowanie, w którym początek układu współrzędnych obrabianego przedmiotu znajduje się gdzie indziej (pierwsza strona z punktem zerowym przedmiotu na górze półfabrykatu), podaje, jak daleko ten początek jest od osi obrotu, a kontrola mierzy od tego miejsca ([Przestrzeń obrotu przy indeksowaniu](@/guide/multi-axis/checks.md#index-swing)).
 
 Sposób zapisu pozycji indeksowanej zależy od postprocesora:
 
@@ -46,7 +46,7 @@ Gdy drugie zamocowanie przejmuje półfabrykat z modelu i obraca go za pomocą w
 - Kontrola maszyny podczas generowania programu postprocesorem: wychylenie na maszynie, która nie podaje wychylnej osi obrotowej, kąt poza zakresem przesuwu osi obrotowej oraz orientacja, której jedyna oś obrotowa maszyny nie może osiągnąć, są za każdym razem wymieniane w komunikacie i blokują wygenerowanie programu.
 - Korekcja promienia frezu po stronie sterowania nie działa w wychylonej operacji zarysu 2D Contour: wybierz **In computer**.
 - Chwyt narzędzia i oprawka względem części i uchwytów obróbkowych wzdłuż wychylonych ruchów.
-- Zataczanie przy indeksowaniu: zobacz [Kontrole](@/guide/multi-axis/checks.md).
+- Przestrzeń obrotu przy indeksowaniu: zobacz [Kontrole](@/guide/multi-axis/checks.md).
 
 ![Niebezpieczny przykład indeksowanego frezowania planowego w CamCraft z ostrzeżeniami o wcięciu w część na prostokątnym przedmiocie obrabianym](../../../images/guide/op-indexed-3plus2.png)
 
@@ -61,7 +61,7 @@ W zamocowaniu do obróbki ustaw wysokość odstępu bezpieczeństwa powyżej pó
 Na maszynie ze stołem A (na przykład z plikiem Tormach microARC 4).
 
 1. Zamocuj blok na osi obrotowej i umieść przesunięcie punktu zerowego na jej linii środkowej.
-2. Op 1: kieszeń 2D lub frezowanie planowe na górze, bez wychylenia (A0).
+2. Op 1: 2D Pocket lub Face na górze, bez wychylenia (A0).
 3. Op 2: skopiuj ją, zaznacz **Tilted plane (3+2)**, A = 90, B = 0 i ustaw Plane origin, czyli początek płaszczyzny, w punkcie na tej powierzchni.
 4. Op 3: to samo z A = -90.
 5. Uruchom każdą operację, a następnie Post.

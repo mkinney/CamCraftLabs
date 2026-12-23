@@ -12,7 +12,7 @@ weight = 5
 
 ## Zasady
 
-**Wióry muszą opuszczać strefę przejścia.** Wiór, który zostaje w głębokiej kieszeni lub rowku, jest skrawany ponownie. To nagrzewa krawędź, rysuje powierzchnię i może zakleszczyć narzędzie. Ryzyko rośnie wraz z głębokością, przy wąskich rowkach (gdzie wióry nie mają dokąd uciec) oraz przy materiałach klejących się.
+**Wióry muszą opuszczać strefę skrawania.** Wiór, który zostaje w głębokiej kieszeni lub rowku, jest skrawany ponownie. To nagrzewa krawędź, rysuje powierzchnię i może zakleszczyć narzędzie. Ryzyko rośnie wraz z głębokością, przy wąskich rowkach (gdzie wióry nie mają dokąd uciec) oraz przy materiałach klejących się.
 
 **Głębokie kieszenie i rowki.** Skrawaj stopniowo, z ograniczoną głębokością, a nie na pełną długość ostrzy. W rowku jedyną drogą ucieczki wiórów jest rowek wiórowy, dlatego zastosuj lżejsze przejście, mniejszą głębokość skrawania lub narzędzie z mniejszą liczbą ostrzy.
 

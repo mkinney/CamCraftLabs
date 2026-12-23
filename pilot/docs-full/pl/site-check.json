@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 7597,
-    "ok": 6349,
-    "other_sense": 1146,
+    "ok": 6249,
+    "other_sense": 1242,
     "violations": [
      {
       "page": "guide/automate/mcp.md",
@@ -163,11 +163,6 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "9b112e2358d46e30",
       "term": "slot"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "4ebb8076181e1867",
-      "term": "floor"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -426,8 +421,23 @@
      },
      {
       "page": "guide/operations/operations-turning.md",
+      "hash": "5e0c664ecd958491",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f5eed098e6576b1d",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
       "hash": "264041bc7cf76650",
       "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "ccfc566e4c2b7b4d",
+      "term": "groove"
      },
      {
       "page": "guide/operations/operations-turning.md",
@@ -446,8 +456,8 @@
      },
      {
       "page": "guide/operations/operations-turning.md",
-      "hash": "f53a6fa6f4efb6de",
-      "term": "floor"
+      "hash": "38b88ec3eac4b0dc",
+      "term": "groove"
      },
      {
       "page": "guide/operations/operations-turning.md",
@@ -468,6 +478,16 @@
       "page": "guide/operations/operations-turning.md",
       "hash": "266a2d742d62c20b",
       "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "266a2d742d62c20b",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "9b1846462a67d98e",
+      "term": "groove"
      },
      {
       "page": "guide/operations/operations-turning.md",

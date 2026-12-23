@@ -383,7 +383,7 @@ Niektóre edycje kończą się powodzeniem z polem `warning` na najwyższym pozi
 
 ## Bezpieczeństwo
 
-Agenta obowiązują te same zasady co Ciebie. `verify` zgłasza, co zablokowałoby postprocesing, a `post` odmawia i podaje powody, gdy operacja jest nieaktualna, własne kontrole operacji wykryły coś niebezpiecznego, symulacja wykryje podcięcie lub przekroczony jest limit maszyny. Agent nie ma możliwości pominięcia tych kontroli. Program z postprocesora nadal trzeba sprawdzić w zwykły sposób: przejrzyj go w przeglądarce G-code i zweryfikuj na maszynie (puste przejście, tryb blok po bloku, zmniejszona korekta posuwu) przed obróbką materiału. Zobacz [Postprocesing](@/guide/check-and-post/posting.md).
+Agenta obowiązują te same zasady co Ciebie. `verify` zgłasza, co zablokowałoby postprocesing, a `post` odmawia i podaje powody, gdy operacja jest nieaktualna, własne kontrole operacji wykryły coś niebezpiecznego, symulacja wykryje wcięcie w część lub przekroczony jest limit maszyny. Agent nie ma możliwości pominięcia tych kontroli. Program z postprocesora nadal trzeba sprawdzić w zwykły sposób: przejrzyj go w przeglądarce G-code i zweryfikuj na maszynie (puste przejście, tryb blok po bloku, zmniejszona korekta posuwu) przed obróbką materiału. Zobacz [Postprocesing](@/guide/check-and-post/posting.md).
 
 <a id="first-check"></a>
 

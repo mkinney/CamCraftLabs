@@ -10,7 +10,7 @@ weight = 4
 
 > Ta strona jest tłumaczeniem maszynowym. Nie sprawdził go jeszcze żaden rodzimy użytkownik języka. Jeśli różni się od strony angielskiej, obowiązuje strona angielska.
 
-W symultanicznej obróbce 5-osiowej **oś narzędzia porusza się względem części**, a osie liniowe za nią nadążają. Maszyna może obracać głowicę, przedmiot obrabiany lub jedno i drugie. CamCraft ma do tego osiem operacji: Zarys 5-osiowy, Równoległa 5-osiowa, Flow 5-osiowy, Swarf, Zaawansowany Swarf, Obróbka zgrubna wieloosiowa, Zarys w obróbce wieloosiowej i Gratowanie w obróbce wieloosiowej, wszystkie w grupie **Multi-axis**. Ustawienia każdej operacji, wartości domyślne, wyprzedzenie, wychylenie boczne, maksymalne wychylenie, omijanie kolizji chwytu i odmowy opisuje dokumentacja [Operacje wieloosiowe](@/guide/multi-axis/operations-multiaxis.md). Ta strona omawia to, co tamta dokumentacja pomija: co muszą zapewniać maszyna i postprocesor, kontrole oraz przepis.
+W symultanicznej obróbce 5-osiowej **oś narzędzia porusza się względem części**, a osie liniowe za nią nadążają. Maszyna może obracać głowicę, przedmiot obrabiany lub jedno i drugie. CamCraft ma do tego osiem operacji: 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Swarf, Advanced Swarf, Multi-Axis Rough, Multi-Axis Contour i Multi-Axis Deburr, wszystkie w grupie **Multi-axis**. Ustawienia każdej operacji, wartości domyślne, wyprzedzenie, wychylenie boczne, maksymalne wychylenie, omijanie kolizji chwytu i odmowy opisuje dokumentacja [Operacje wieloosiowe](@/guide/multi-axis/operations-multiaxis.md). Ta strona omawia to, co tamta dokumentacja pomija: co muszą zapewniać maszyna i postprocesor, kontrole oraz przepis.
 
 ## Co jest potrzebne
 

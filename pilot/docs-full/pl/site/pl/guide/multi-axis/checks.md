@@ -1,6 +1,6 @@
 +++
 title = "Kontrole w obróbce wieloosiowej"
-description = "Zasięg i zakres ruchu, tolerancja wychylenia, kolizja narzędzia i oprawki, obrót przy indeksowaniu oraz to, co jest odrzucane lub wywołuje tylko ostrzeżenie."
+description = "Zasięg i zakres ruchu, tolerancja wychylenia, kolizja narzędzia i oprawki, przestrzeń obrotu przy indeksowaniu oraz to, co jest odrzucane lub wywołuje tylko ostrzeżenie."
 weight = 5
 +++
 
@@ -46,7 +46,7 @@ Na maszynie z wychylną głowicą, na której jedna oś obrotowa przenosi drugą
 
 <a id="index-swing"></a>
 
-## Obrót przy indeksowaniu
+## Przestrzeń obrotu przy indeksowaniu
 
 Zanim oś obrotowa obracająca przedmiot (oś A lub B w stole) wykona indeksowanie, postprocesor programuje powrót narzędzia na bezpieczną wysokość Z maszyny. Następnie bramka postprocesora sprawdza, czy wierzchołek narzędzia na tej wysokości omija z zapasem 5 mm promień, jaki wokół linii osi obrotowej zataczają półfabrykat, części i mocowanie przedmiotu obracające się razem z osią obrotową. Zbyt mały odstęp bezpieczeństwa powoduje odrzucenie postprocesowania z komunikatem, który wymienia przyczynę po nazwie.
 
@@ -63,7 +63,7 @@ Bramka kontrolna sprawdza też obszar zataczany przez obracający się przedmiot
 
 ## Odrzucenie czy tylko ostrzeżenie
 
-| Warunek | Wynik |
+| Condition (warunek) | Result (wynik) |
 |---|---|
 | Wychylenie na maszynie bez uchylnej osi obrotowej | Odrzucone przez kontrolę maszyny i postprocesor |
 | Kąt osi obrotowej poza zakresem przesuwu maszyny | Odrzucone |

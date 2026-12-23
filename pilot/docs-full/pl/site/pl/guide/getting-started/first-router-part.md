@@ -57,8 +57,8 @@ Ułóż operacje od wewnątrz na zewnątrz, aby otaczający arkusz sztywno utrzy
 
 Kliknij **Simulate**, przewiń symulację przez `Drill1` -> `2D Pocket1` -> `2D Contour1` i sprawdź **Deviate**:
 
-- Sprawdź, czy liczba podcięć wynosi `0`, i upewnij się, że cztery mostki na obwodzie nadal łączą część z zewnętrznym odpadem arkusza.
-- Małe zaokrąglenia `3 mm` w narożach wewnętrznych pozostają nieobrobione w ostrych narożach kieszeni `90°` (to nadmiar materiału pozostawiony przez okrągły frez trzpieniowy `6 mm`, a nie podcięcie).
+- Sprawdź, czy liczba wcięć w część wynosi `0`, i upewnij się, że cztery mostki na obwodzie nadal łączą część z zewnętrznym odpadem arkusza.
+- Małe zaokrąglenia `3 mm` w narożach wewnętrznych pozostają nieobrobione w ostrych narożach kieszeni `90°` (to nadmiar materiału pozostawiony przez okrągły frez trzpieniowy `6 mm`, a nie wcięcie w część).
 - Sprawdź odstęp bezpieczeństwa zarówno dla zarysu (`-12 mm` Z w `G54`), jak i dla przebicia wiertłem (`-14.803 mm` Z: `1 mm` poza pełną średnicę plus `1.803 mm` na wierzchołek wiertła poniżej półfabrykatu `12 mm`). Upewnij się, że płyta ochronna dopuszcza takie zagłębienie, a wszystkie wkręty i inne elementy złączne nie znajdują się na drodze torów wiercenia i zarysu na całej głębokości skrawania.
 
 Kliknij **Post** (przy wybranym **grblHAL**), aby zapisać `first-router-part.nc`. Prawidłowy program zaczyna się metrycznym nagłówkiem `grblhal.cps`, przed każdym `T<n> M6` wykonuje uniesienie przez `G53 G0 Z0`, wykonuje `G54`, dziobanie `G73` dla `Drill1`, wejście śrubowe dla `2D Pocket1`, przejścia obwodowe z mostkami dla `2D Contour1` i kończy się poprawnie poleceniami `G53 G0 Z0` / `M30` (i nie zawiera linii `G43`, `G49` ani `%`):
@@ -79,7 +79,7 @@ S7500 M3
 
 Zanim plik `.nc` zostanie zapisany, zadania na router chroni kilka zabezpieczeń (zobacz [Postprocesowanie i weryfikacja](@/guide/check-and-post/posting.md) oraz [Wykaz odmów](@/guide/reference/refusals.md)):
 
-- **Korekcja frezu `G41` / `G42`:** `grblhal.cps` odrzuca korekcję w sterowaniu (Control) oraz korekcję zużywania (Wear) i w komunikacie wymienia je z nazwy (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Pozostaw wybrane **In computer**.
+- **Korekcja frezu `G41` / `G42`:** `grblhal.cps` odrzuca korekcję w sterowaniu (Control) oraz korekcję zużycia (Wear) i w komunikacie wymienia je z nazwy (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Pozostaw wybrane **In computer**.
 - **Gwintowanie sztywne (`G84`):** `grblhal.cps` odrzuca cykle gwintowania `G84` (`rigid tapping (G84) is not in grblHAL's G-code set`).
 - **Brak wysokości odstępu bezpieczeństwa lub powrotu / `AfterOperation::Home`:** `grblhal.cps` odrzuca operację bez określonej płaszczyzny odstępu bezpieczeństwa lub płaszczyzny powrotu, a także odrzuca akcję `Home` po operacji.
 - **Limity prędkości obrotowej wrzeciona:** wartości RPM powyżej `24000` (a także ujemne lub niebędące liczbami skończonymi) są odrzucane jako niezgodne z zakresem wrzeciona `Sienci AltMill 4x4`.

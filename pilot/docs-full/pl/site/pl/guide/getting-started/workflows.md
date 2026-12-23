@@ -63,7 +63,7 @@ Więcej: [Zamocowania](@/guide/set-up/setups.md).
 1. Dodaj **Adaptive** na karcie **2D** lub strategię obróbki zgrubnej 3D w **3D Pocket**, z **Stock to leave** na **Passes** pod obróbkę wykańczającą.
 2. Dodaj **3D Finish** i wybierz strategię (parallel, scallop, waterline, pencil i inne). Użyj frezu kulistego.
 3. Przy obróbce resztek użyj ustawienia **Rest roughing** w operacji zgrubnej, aby obrabiała to, co pozostawiła wcześniejsza operacja.
-4. **Generate** dla każdej z nich, **Simulate**, **Deviate**: szukaj najpierw podcięć, a w drugiej kolejności pozostawionego materiału.
+4. **Generate** dla każdej z nich, **Simulate**, **Deviate**: szukaj najpierw wcięć w część, a w drugiej kolejności pozostawionego materiału.
 
 ## Toczenie prostej części na tokarce
 
