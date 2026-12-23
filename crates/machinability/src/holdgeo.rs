@@ -4,11 +4,13 @@
 //! Provenance: our own geometry; the choices that no book numbers are named in
 //! docs/decisions/1084-hold-ways.md.
 
-use crate::brep::{Brep, Face};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::brep::Brep;
+use crate::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 use crate::holdways as ways;
 use crate::plan::{self, Pair, Setup};
+use crate::roundstock;
 use crate::settings::Settings;
+use crate::sizes::{extent, narrowest, square_to, thickness};
 use crate::text::{f1, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
@@ -26,14 +28,11 @@ const TOL: f64 = 1e-3;
 /// Axes within about 1 degree count as the same direction.
 const ALIGN: f64 = 0.9998;
 
-/// Round stock: a cylinder with the whole part inside it.
+/// Round stock that the setup leaves uncut.
 pub struct Round {
-    pub radius: f64,
-    /// Its length along the axis.
-    pub length: f64,
+    stock: roundstock::Round,
     /// The axis is along the tool; else it lies square to the tool.
     pub standing: bool,
-    faces: Vec<usize>,
 }
 
 /// The sides of the part, as seen from outside along the plane square to the tool.
@@ -52,8 +51,8 @@ struct Outline {
 pub struct Facts {
     /// The part's extent along the tool direction.
     height: f64,
-    /// The part's smallest box size.
-    min_size: f64,
+    /// The part's smallest size, however the part is turned.
+    thickness: f64,
     /// The part's smallest width square to the tool, however the part is turned.
     across: f64,
     /// The vise pair with the smallest opening, and the part's extent along those jaws.
@@ -69,35 +68,18 @@ pub struct Facts {
 /// The facts of the setup `p`, which comes after the setups `before`.
 pub fn facts(brep: &Brep, mesh: &Mesh, before: &[Setup], p: &Setup, s: &Settings) -> Facts {
     let d = p.direction;
-    let r = if d[0].abs() < 0.9 {
-        [1.0, 0.0, 0.0]
-    } else {
-        [0.0, 1.0, 0.0]
-    };
-    let u = unit(cross(d, r));
-    let v = cross(d, u);
-    let (lo, hi) = brep.bbox();
-    let size = sub(hi, lo);
-    let round = round_stock(brep, p, s);
-    // Round stock is held on its round face, as it comes: the setup does not cut it.
-    let stock: &[usize] = round.as_ref().map_or(&[], |r| &r.faces);
-    let cut: Vec<usize> = p
-        .faces
-        .iter()
-        .copied()
-        .filter(|f| !stock.contains(f))
-        .collect();
+    let (u, v) = square_to(d);
     let pair = plan::narrowest_pair(brep, d, &p.faces, s.min_grip).map(|pair| {
         let along = extent(brep, unit(cross(pair.normal, d)));
         (pair, along)
     });
     Facts {
         height: extent(brep, d),
-        min_size: size[0].min(size[1]).min(size[2]),
+        thickness: thickness(brep, d),
         across: narrowest(brep, u, v),
         pair,
-        round,
-        outline: outline(brep, mesh, d, (u, v), &cut, s.min_grip),
+        round: round_stock(brep, p, s.min_grip),
+        outline: outline(brep, mesh, d, (u, v), &p.faces, s.min_grip),
         seat: plan::seat(brep, d, &p.faces, s.min_grip),
         holes: earlier_holes(brep, before, d),
     }
@@ -140,13 +122,13 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
         ways::V_JAW => f
             .round
             .as_ref()
-            .filter(|r| 2.0 * r.radius <= limit)
+            .filter(|r| 2.0 * r.stock.radius <= limit)
             .map(|r| {
-                let (d, l) = (f1(2.0 * r.radius), f1(r.length));
+                let (d, l) = (f1(2.0 * r.stock.radius), f1(r.stock.length));
                 tr!("holdways.reason.v_jaw", d = d, l = l)
             }),
         ways::CHUCK_COLLET => f.round.as_ref().map(|r| {
-            let (d, l) = (f1(2.0 * r.radius), f1(r.length));
+            let (d, l) = (f1(2.0 * r.stock.radius), f1(r.stock.length));
             if r.standing {
                 tr!("holdways.reason.chuck_collet", d = d, l = l)
             } else {
@@ -194,62 +176,23 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
             none.then(|| tr!("holdways.reason.stock_left"))
         }
         ways::TABS_FRAME => {
-            let weak = f.min_size < s.min_grip - 1e-6;
-            weak.then(|| tr!("holdways.reason.tabs_frame", t = f1(f.min_size)))
+            let weak = f.thickness < s.min_grip - 1e-6;
+            weak.then(|| tr!("holdways.reason.tabs_frame", t = f1(f.thickness)))
         }
         _ => None,
     }
 }
 
-/// The cylinder that is the outline of the part: the whole part lies inside it, it goes round
-/// about 300 degrees or more (as `cyl` reads a hole; its faces may be halves), it is at least
-/// `min_grip` long, and its axis is along the tool or square to it. A boss on a block is none.
-/// It is the surface of the round stock, so by default it counts as uncut, like the flat faces of
-/// a stock block; with `machine_stock_faces` a setup that cuts it cannot hold it.
-fn round_stock(brep: &Brep, p: &Setup, s: &Settings) -> Option<Round> {
-    let convex: Vec<&Face> = brep
-        .faces
-        .iter()
-        .filter(|f| f.concave == Some(false) && !f.vertices.is_empty())
-        .collect();
-    convex.iter().find_map(|f| {
-        let (axis, o, radius) = (unit(f.axis?), f.origin?, f.radius?);
-        let along = dot(axis, p.direction).abs();
-        if radius <= 0.0 || (0.02..ALIGN).contains(&along) {
-            return None;
-        }
-        let off = |q: V| {
-            let v = sub(q, o);
-            len(sub(v, scale(axis, dot(v, axis))))
-        };
-        let mut all = brep.faces.iter().flat_map(|f| f.vertices.iter());
-        if !all.all(|q| off(*q) <= radius + TOL) {
-            return None;
-        }
-        let same: Vec<&&Face> = convex
-            .iter()
-            .filter(|g| {
-                g.axis.is_some_and(|a| dot(unit(a), axis).abs() > ALIGN)
-                    && g.radius.is_some_and(|r| (r - radius).abs() < TOL)
-                    && g.origin.is_some_and(|q| off(q) < TOL)
-            })
-            .collect();
-        let (lo, hi) = same
-            .iter()
-            .flat_map(|g| g.vertices.iter())
-            .map(|q| dot(*q, axis))
-            .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
-        let length = hi - lo;
-        let area: f64 = same.iter().map(|g| g.area).sum();
-        let faces: Vec<usize> = same.iter().map(|g| g.id).collect();
-        let full = length >= s.min_grip - TOL && area >= 5.2 * radius * length;
-        let free = !s.machine_stock_faces || faces.iter().all(|f| !p.faces.contains(f));
-        (full && free).then_some(Round {
-            radius,
-            length,
-            standing: along > 0.5,
-            faces,
-        })
+/// The round stock that this setup can be held by: its axis is along the tool or square to it, and
+/// the setup does not cut its round face.
+fn round_stock(brep: &Brep, p: &Setup, grip: f64) -> Option<Round> {
+    let stock = roundstock::find(brep, grip)?;
+    let along = dot(stock.axis, p.direction).abs();
+    let square = !(0.02..ALIGN).contains(&along);
+    let free = stock.faces.iter().all(|f| !p.faces.contains(f));
+    (square && free).then_some(Round {
+        standing: along > 0.5,
+        stock,
     })
 }
 
@@ -331,57 +274,4 @@ fn earlier_holes(brep: &Brep, before: &[Setup], d: V) -> usize {
         .filter(|g| g.is_hole() && dot(unit(g.axis), d).abs() > 0.99)
         .filter(|g| g.faces.iter().all(made) && crate::holes::is_through(brep, g))
         .count()
-}
-
-/// The part's extent along a direction, over all its faces.
-fn extent(brep: &Brep, d: V) -> f64 {
-    let (lo, hi) = brep
-        .faces
-        .iter()
-        .flat_map(|f| f.vertices.iter())
-        .map(|v| dot(*v, d))
-        .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)));
-    if lo > hi { 0.0 } else { hi - lo }
-}
-
-/// The part's smallest width in the plane of `u` and `v`: the smallest distance between two
-/// parallel lines with the whole part between them. One of them lies on an edge of the convex
-/// outline, so each edge is tried.
-fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
-    let turn = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| {
-        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-    };
-    let mut points: Vec<[f64; 2]> = brep
-        .faces
-        .iter()
-        .flat_map(|f| f.vertices.iter())
-        .map(|q| [dot(*q, u), dot(*q, v)])
-        .collect();
-    points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
-    // The lower half of the outline from left to right, then the upper half back.
-    let mut hull: Vec<[f64; 2]> = Vec::new();
-    for back in [false, true] {
-        let start = hull.len();
-        for i in 0..points.len() {
-            let q = points[if back { points.len() - 1 - i } else { i }];
-            while hull.len() >= start + 2
-                && turn(hull[hull.len() - 2], hull[hull.len() - 1], q) <= 0.0
-            {
-                hull.pop();
-            }
-            hull.push(q);
-        }
-    }
-    let width = hull
-        .windows(2)
-        .filter_map(|e| {
-            let long = (e[1][0] - e[0][0]).hypot(e[1][1] - e[0][1]);
-            let far = hull
-                .iter()
-                .map(|q| turn(e[0], e[1], *q))
-                .fold(0.0, f64::max);
-            (long > TOL).then_some(far / long)
-        })
-        .fold(f64::MAX, f64::min);
-    if width == f64::MAX { 0.0 } else { width }
 }

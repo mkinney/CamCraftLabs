@@ -7,8 +7,9 @@
 use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::geom::{V, cross, dot, unit};
+use crate::roundstock;
 use crate::settings::{Settings, label};
-use crate::text::{faces, t, tr};
+use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
 
 /// Normals within about 1 degree count as the same direction.
@@ -22,8 +23,11 @@ const LIST: usize = 12;
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case", tag = "kind")]
 pub enum Hold {
-    /// Vise jaws on two opposite plane faces, neither cut in this setup.
+    /// Vise jaws on two opposite plane faces, neither cut in this setup: of all such pairs the one
+    /// with the smallest opening.
     Vise { faces: [usize; 2] },
+    /// The same, but the two faces are `gap` mm apart, farther than the vise of the settings opens.
+    WideVise { faces: [usize; 2], gap: f64 },
     /// No vise pair: the part sits on this plane face (a fixture plate, tape or glue, vacuum).
     Seat { face: usize },
     /// No clamp pair and no flat face to sit on.
@@ -51,13 +55,14 @@ pub fn plan(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup
         .map(|(&k, faces)| Setup {
             side: label(s.directions[k]),
             direction: s.directions[k],
-            hold: hold(brep, s.directions[k], &faces, s.min_grip),
+            hold: hold(brep, s.directions[k], &faces, s.min_grip, s.vise_width),
             faces,
         })
         .collect()
 }
 
-/// The faces each setup cuts, in the order of `set`.
+/// The faces each setup cuts, in the order of `set`. The surface of the stock is not cut, flat or
+/// round, unless `machine_stock_faces` is set.
 fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usize>> {
     let nf = brep.faces.len();
     let mut reach = vec![vec![0.0; set.len()]; nf];
@@ -72,8 +77,9 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usi
         }
     }
     let mut out = vec![Vec::new(); set.len()];
+    let round = roundstock::find(brep, s.min_grip).map_or(Vec::new(), |r| r.faces);
     for f in &brep.faces {
-        if !s.machine_stock_faces && brep.is_stock_face(f) {
+        if !s.machine_stock_faces && (brep.is_stock_face(f) || round.contains(&f.id)) {
             continue;
         }
         let best = reach[f.id]
@@ -109,10 +115,15 @@ fn all_vertices(brep: &Brep) -> impl Iterator<Item = &V> {
 }
 
 /// How the part can be held with the tool along `d` (the part's side `d` up), when the faces
-/// `cut` are machined in this setup: a vise pair first, else a face to sit on.
-pub fn hold(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Hold {
-    if let Some(faces) = vise_pair(brep, d, cut, grip) {
-        return Hold::Vise { faces };
+/// `cut` are machined in this setup: a vise pair first, else a face to sit on. `vise` is how far
+/// the vise opens; a pair farther apart still counts as a way to hold (a larger vise).
+pub fn hold(brep: &Brep, d: V, cut: &[usize], grip: f64, vise: f64) -> Hold {
+    if let Some(Pair { faces, gap, .. }) = narrowest_pair(brep, d, cut, grip) {
+        return if gap <= vise + 1e-6 {
+            Hold::Vise { faces }
+        } else {
+            Hold::WideVise { faces, gap }
+        };
     }
     match seat(brep, d, cut, grip) {
         Some(face) => Hold::Seat { face },
@@ -137,17 +148,9 @@ pub struct Pair {
 
 /// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
 /// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
-/// with no part of the part beside the jaws in that band (the part does not overhang them).
-fn vise_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<[usize; 2]> {
-    let sides = jaw_faces(brep, d, cut);
-    pairs(&sides, d, grip)
-        .find(|p| clear(brep, d, p))
-        .map(|p| p.faces)
-}
-
-/// The vise pair that needs the smallest opening, and of equal ones the longest: the one a
-/// machinist closes the vise on (the ways to hold, CamCraftLabs#1084). There is one exactly when
-/// [`hold`] finds a vise pair.
+/// with no part of the part beside the jaws in that band (the part does not overhang them). Of
+/// all such pairs the one that needs the smallest opening, and of equal ones the longest: the one
+/// a machinist closes the vise on (CamCraftLabs#1084).
 pub fn narrowest_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<Pair> {
     let sides = jaw_faces(brep, d, cut);
     let mut all: Vec<Pair> = pairs(&sides, d, grip).collect();
@@ -251,6 +254,9 @@ pub fn faces_text(cut: &[usize]) -> String {
 pub fn hold_text(h: &Hold) -> String {
     match h {
         Hold::Vise { faces: [a, b] } => tr!("plan.hold.vise", a = a, b = b),
+        Hold::WideVise { faces: [a, b], gap } => {
+            tr!("plan.hold.wide", a = a, b = b, gap = f1(*gap))
+        }
         Hold::Seat { face } => tr!("plan.hold.seat", face = face),
         Hold::None => t("plan.hold.none").into(),
     }

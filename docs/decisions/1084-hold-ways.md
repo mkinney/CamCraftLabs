@@ -30,9 +30,16 @@ Series* items the owner named, with the series link in the docs); the thresholds
 prints are ours and are named below. One file (not one file per row like `rules/`) because the
 table has no weights and no second half to split it from, and `rules::fill` has nothing to fill.
 
-**Dropped.** Changing `plan::vise_pair` or the findings for `vise_width` (the issue says the
-advice does not change the score, so the plan keeps the first pair that works, and only the advice
-takes the narrowest pair and checks the width). A setting for the opening of the vise (no source
+**The plan agrees with the advice.** The plan's own line takes the narrowest pair too, not the first
+one that works. A pair farther apart than the vise is the new hold `wide_vise` (`faces`, `gap`) in
+the JSON of `setup_plan`: the line says how far a vise must open. It counts as a way to hold, so
+MACH-HOLD and the score do not depend on the vise. The round face of round stock is a surface of
+the stock, so the plan does not list it as cut (unless `machine_stock_faces` is set), and a setup
+that does cut it is never offered a chuck or V jaws. Before this the plan said that a setup cuts
+the same face that the advice gripped. The number of setups does not change.
+
+**Dropped.** A finding for a part that is too wide for the vise (the issue says that the advice does
+not change the score). A setting for the opening of the vise (no source
 gives one; the advice takes it as at least the jaw width, states the distance and says to check it). A finding for a part with no way to hold beyond MACH-HOLD (the advice repeats it
 otherwise, and MACH-HOLD already fires). The web page's options (`vise_width` is CLI, MCP and the
 plugin dialog; the page keeps its current options until the owner asks). `suits` is the row's
@@ -46,14 +53,15 @@ The conditions, with the choices that no book numbers:
 - `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"
   without a number). A comparison with the part's width made almost every block "low".
 - `v_jaw`, `chuck_collet`: the cylinder goes round about 300 degrees or more (`cyl`'s own reading) and
-  is at least `min_grip` long. Its surface is that of the stock, so by default it counts as uncut.
+  is at least `min_grip` long. The setup must not cut it.
 - `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
   it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
 - `own_holes`: at least two holes, because one screw lets the part turn, all cut by an earlier setup.
 - `soft_jaws`: the opening is measured square to the two uncut sides, not across the narrowest part.
 - `plate_clamps`: the part is wider than the vise at its narrowest (however it is turned), or the
   closest two opposite sides that stay uncut are farther apart than the vise.
-- `tabs_frame`: the part's smallest size is under `min_grip`. It ranks last, because a frame of stock
+- `tabs_frame`: the part's smallest size is under `min_grip`. It is measured along and square to the
+  part's own flat faces and axes, so it does not depend on how the part is turned in the file. It ranks last, because a frame of stock
   is decided before the part is cut.
 
 **Cost to change.** Another way is one row in the data file and, if its condition is new, one

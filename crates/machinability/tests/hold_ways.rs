@@ -370,5 +370,5 @@ fn the_vise_width_is_a_setting_the_cli_takes() {
         .expect("run machinability");
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let text = String::from_utf8(o.stdout).expect("utf-8");
-    assert!(text.contains("held in a vise on faces 0 and 1"), "{text}");
+    assert!(text.contains("held in a vise on faces 2 and 3"), "{text}");
 }

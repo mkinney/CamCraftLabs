@@ -252,6 +252,7 @@ pub const ENTRIES: Entries = &[
     ("plan.hold.none", "no clamp pair and no flat face to sit on"),
     ("plan.hold.seat", "no vise pair; sits on face {face}: a fixture plate with screws through the part's own holes, double-sided tape or glue, or a vacuum table"),
     ("plan.hold.vise", "held in a vise on faces {a} and {b}"),
+    ("plan.hold.wide", "needs a vise that opens to {gap} mm, for faces {a} and {b}"),
     ("plan.setup", "{side}: cuts {faces}; {hold}"),
     // Deep narrow pockets and slots.
     ("pocket.measure", "depth {ratio} x width"),
