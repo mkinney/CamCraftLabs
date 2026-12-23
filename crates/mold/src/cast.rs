@@ -200,7 +200,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let mut skip = held_faces.clone();
     if on("CAST-CORED-HOLE") {
         skip.extend(holes.iter().flat_map(|g| g.faces.iter().copied()));
-        hits.extend(cast_part::cored_holes(&rules, &field, &holes, &s, parting)?);
+        let cored = cast_part::cored_holes(&rules, brep, &field, &holes, &s, parting)?;
+        hits.extend(cored);
     }
     if on("MOLD-CORE-PIN") {
         hits.extend(crate::checks::core_pins::check(
@@ -308,6 +309,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        parting_raised: None,
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,

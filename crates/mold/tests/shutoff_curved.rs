@@ -23,6 +23,7 @@ fn cone(deg: f64, n: usize) -> Brep {
         [r * t.cos(), r * t.sin(), z]
     };
     let mut f = Face {
+        tolerance: 0.0,
         id: 0,
         kind: "cone".into(),
         area: 0.0,

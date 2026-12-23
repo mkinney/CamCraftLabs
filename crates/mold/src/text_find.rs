@@ -338,6 +338,7 @@ mod tests {
             triangles.iter_mut().for_each(|t| t.reverse());
         }
         Face {
+            tolerance: 0.0,
             id: 0,
             kind: "plane".into(),
             area: 0.0,

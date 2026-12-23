@@ -148,6 +148,7 @@ mod tests {
 
     fn face(id: usize, normal: V, xs: (f64, f64)) -> Face {
         Face {
+            tolerance: 0.0,
             id,
             kind: "plane".into(),
             area: 1.0,

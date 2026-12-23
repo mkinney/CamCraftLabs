@@ -17,6 +17,10 @@ pub struct Face {
     pub radius: Option<f64>,
     /// Cylinders: true for the wall of a hole or pocket (the material is outside).
     pub concave: Option<bool>,
+    /// The face's own geometric tolerance from the model, in mm: how far the face may lie off
+    /// its ideal surface. 0 when the file carries none (an older reader, a mesh-only source).
+    #[serde(default)]
+    pub tolerance: f64,
     pub vertices: Vec<V>,
     pub triangles: Vec<[usize; 3]>,
 }

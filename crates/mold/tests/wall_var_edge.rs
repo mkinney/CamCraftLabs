@@ -18,6 +18,7 @@ fn plate(top: &[[f64; 2]], (a, b): (f64, f64)) -> Brep {
             axis: None,
             radius: None,
             concave: None,
+            tolerance: 0.0,
             vertices: Vec::new(),
             triangles: Vec::new(),
         };

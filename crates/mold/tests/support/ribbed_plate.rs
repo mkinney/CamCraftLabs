@@ -47,6 +47,7 @@ impl Builder {
     fn face(&mut self, kind: &str, tris: Vec<[V; 3]>) -> usize {
         let id = self.faces.len();
         let mut f = Face {
+            tolerance: 0.0,
             id,
             kind: kind.into(),
             area: 0.0,

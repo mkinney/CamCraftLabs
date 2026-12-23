@@ -12,6 +12,7 @@ const N: usize = 96;
 
 fn face(id: usize, kind: &str, normal: V) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: kind.into(),
         area: 0.0,
@@ -71,6 +72,7 @@ impl Bore {
     }
     fn wall(&self, id: usize) -> Face {
         Face {
+            tolerance: 0.0,
             origin: Some(self.through),
             axis: Some(self.axis),
             radius: Some(self.r),
@@ -136,6 +138,7 @@ fn shaft_with_hole(big: f64, r: f64) -> Vec<Hit> {
     let mut wall = g.wall(0);
     band(&mut wall, &low, &top);
     let mut shaft = Face {
+        tolerance: 0.0,
         origin: Some([0.0; 3]),
         axis: Some([1.0, 0.0, 0.0]),
         radius: Some(big),

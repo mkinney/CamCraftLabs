@@ -119,7 +119,7 @@ pub fn draft(
             continue;
         }
         let idx = field.of_face(f.id);
-        let Some(a) = face_draft(field, &idx, s.pull, parting) else {
+        let Some(a) = face_draft(brep, field, &idx, s.pull, parting) else {
             continue;
         };
         let draw = brep.extent(f, s.pull);
@@ -186,6 +186,7 @@ pub fn draft(
 /// draft of Batesville's table for its size (p. 5), the next size at or above its diameter.
 pub fn cored_holes(
     rules: &Rules,
+    brep: &Brep,
     field: &Field,
     holes: &[CylGroup],
     s: &Settings,
@@ -237,7 +238,7 @@ pub fn cored_holes(
             .find(|(up_to, _)| d_in <= up_to + 1e-9)
             .map_or(big, |(_, deg)| *deg);
         let idx: Vec<usize> = g.faces.iter().flat_map(|f| field.of_face(*f)).collect();
-        let Some(a) = face_draft(field, &idx, s.pull, parting) else {
+        let Some(a) = face_draft(brep, field, &idx, s.pull, parting) else {
             continue;
         };
         if a >= need - 1e-6 {

@@ -174,6 +174,16 @@ test("each injection press of the list is taken, as by mold check --machine (Cam
   assert.match(settings.summaryText(withPress, reader, false), /On the Buster Beagle MK2 .* sprue and runner not counted\. The shot counts/);
 });
 
+test("the page says why the parting plane was raised over a rounded lower edge (CamCraftLabs#971)", async () => {
+  const bytes = await readFile(join(data, "test-parts", "rounded_box.step"));
+  const raised = await check("rounded_box.step", bytes);
+  assert.equal(raised.ok, true, raised.error);
+  assert.match(settings.summaryText(raised.check, raised.reader, false), /parting plane at 2\.00 mm, .* raised from the part's lowest point at 0\.00 mm/);
+  const given = await check("rounded_box.step", bytes, { parting: 2 });
+  assert.doesNotMatch(settings.summaryText(given.check, given.reader, false), /raised/);
+  assert.match(html, /id="parting-help"[^>]*>[^<]*top of a rounded or chamfered lower edge/);
+});
+
 test("the page reads STEP, STL and SolidCraft designs up to 64 MB (CamCraftLabs#430)", () => {
   const says = (name, size = 10) => files.notChecked({ name, size }, "Drop")?.text ?? null;
   for (const name of ["a.step", "a.STP", "a.stl", "A.STL", "a.sc", "a.SolidCraft"]) {

@@ -214,6 +214,7 @@ fn add_shell(
         }
         let vertices: Vec<V> = m.vertices.iter().map(|v| scale(*v, k)).collect();
         let mut face = Face {
+            tolerance: 0.0,
             id,
             kind: kind.into(),
             area: 0.0,

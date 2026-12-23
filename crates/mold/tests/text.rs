@@ -17,6 +17,7 @@ const YS: [f64; 2] = [15.0, 21.0];
 fn quad(id: usize, q: [V; 4]) -> Face {
     let n = cross(sub(q[1], q[0]), sub(q[2], q[0]));
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: len(n),
@@ -123,6 +124,7 @@ fn top(id: usize, feet: &[[f64; 4]]) -> Face {
         }
     }
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: 0.0,

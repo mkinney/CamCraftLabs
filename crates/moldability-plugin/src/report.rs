@@ -158,6 +158,7 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
     out.insert("material".into(), json!(c.material));
     out.insert("pull".into(), json!(c.pull_label));
     out.insert("parting".into(), json!(c.parting));
+    out.insert("parting_raised".into(), json!(c.parting_raised));
     out.insert("nominal_wall".into(), json!(c.nominal_wall));
     out.insert("rating".into(), json!(c.rating));
     out.insert("finding_count".into(), json!(c.report.findings.len()));
@@ -196,11 +197,13 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
             "summary.pull",
             &[("pull", &c.pull_label), ("height", &panel::mm(c.parting))],
         ),
-        tf(
-            "summary.part",
-            &[("part", &part), ("faces", &faces), ("wall", &wall)],
-        ),
     ];
+    // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
+    sentences.extend(c.parting_raised.as_ref().map(mold::parting::raised_note));
+    sentences.push(tf(
+        "summary.part",
+        &[("part", &part), ("faces", &faces), ("wall", &wall)],
+    ));
     sentences.extend(crate::hinge::sentences(c));
     let mut by: BTreeMap<String, usize> = BTreeMap::new();
     for f in &c.report.findings {

@@ -59,6 +59,7 @@ fn prisms(outlines: &[(Vec<[f64; 2]>, f64)], top: f64) -> Brep {
             axis: None,
             radius: None,
             concave: None,
+            tolerance: 0.0,
             vertices,
             triangles,
         });

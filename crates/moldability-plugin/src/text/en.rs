@@ -122,7 +122,7 @@ pub const ENTRIES: Entries = &[
     ("field.hinge_faces", "Flat face of the thin web, one for each hinge"),
     ("field.machine", "Injection machine (Make mold sizes the mold for it)"),
     ("field.material", "Material (a plastic for injection, HDPE or LDPE for rotational molding, a metal the casting process takes, rubber for rubber)"),
-    ("field.parting", "Parting plane height along the pull (-1 = lowest point of the part)"),
+    ("field.parting", "Parting plane height along the pull (-1 = lowest point of the part, or the top of a rounded lower edge)"),
     ("field.process", "Process"),
     ("field.pull", "Pull direction (the way the moving half leaves the part)"),
     ("field.pull_pick", "Flat face (its normal) or straight edge"),

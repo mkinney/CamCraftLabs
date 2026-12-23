@@ -25,6 +25,7 @@ impl Build {
         }
         let id = self.faces.len();
         self.faces.push(Face {
+            tolerance: 0.0,
             id,
             kind: kind.to_string(),
             area: 0.0,

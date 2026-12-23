@@ -24,7 +24,8 @@ pub struct Options {
     pub material: Option<String>,
     /// `+z` (default), `-x`, ... or `x,y,z`.
     pub pull: Option<String>,
-    /// Height of the parting plane along the pull in mm; none: the lowest point of the part.
+    /// Height of the parting plane along the pull in mm; none: the lowest point of the part, or for
+    /// injection the top of a rounded or chamfered lower edge (CamCraftLabs#971).
     pub parting: Option<f64>,
     /// Cosmetic (show) face ids, as F0,F7; empty means none.
     pub cosmetic_faces: Option<String>,
@@ -157,6 +158,9 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
         check["process"] = json!(s.process);
         check["checks"] = json!(checks(&s.process)?);
         check["bbox_size"] = json!([hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]);
+        if let Some(r) = &c.parting_raised {
+            check["parting_note"] = json!(mold::parting::raised_note(r));
+        }
         if let Some(p) = press {
             check["press"] = json!({ "line": p.line(), "notes": p.notes, "fit": p });
         }
