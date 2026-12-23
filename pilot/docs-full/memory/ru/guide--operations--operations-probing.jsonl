@@ -20,7 +20,7 @@
 {"hash": "393f83b8f8b4d2a5", "source": "0 / 0 (0 skips that axis)", "text": "0 / 0 (0 пропускает эту ось)", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "ef4cfbf60254a036", "source": "Expected contact X / Y / Z", "text": "Ожидаемое касание X / Y / Z", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "b44a63ace807a68d", "source": "0, 0, 0 (the pick sets it)", "text": "0, 0, 0 (задаётся при выборе)", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
-{"hash": "ca2e9465dbee2572", "source": "Clearance (safe plane)", "text": "Безопасное расстояние (безопасная плоскость)", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
+{"hash": "ca2e9465dbee2572", "source": "Clearance (safe plane)", "text": "Безопасная высота (безопасная плоскость)", "model": "Claude Sonnet draft, Claude Opus meaning read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": ["clearance"]}
 {"hash": "ab5b68a430fd8faf", "source": "Approach clearance", "text": "Безопасное расстояние при подходе", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "5350a94f7d258ee3", "source": "Probe distance", "text": "Дистанция поиска измерительным щупом", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "821613ee1823e27d", "source": "Back-off", "text": "Отвод", "model": "Claude Sonnet draft (Opus for refused)", "date": "2026-12-23", "reviewed": "no", "other_sense": []}

@@ -2,10 +2,7 @@
  "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
  "languages": {
   "ru": {
-   "page_errors": [
-    "ru/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading",
-    "ru/agie-wire-edm.md: the reference to the section \"Post a straight open cutoff\" does not give its translated heading"
-   ],
+   "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 579,

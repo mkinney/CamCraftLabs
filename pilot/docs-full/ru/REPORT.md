@@ -14,15 +14,72 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third read of the segments with a warning, a limit, a direction and the like, and a fourth read of the pages where class A errors were found: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 14 class A in 5113 warning segments (0.27 in 100).
+Read 2 had 14 class A in 5113 warning segments (0.27 in 100). Read 3 and read 4 followed all the same.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 11 / 7 (18) | 3 / 2 (5) | not run | 1 / 13 |
-| site/content | 4726 | 4697 | 29 | 37 / 77 (112) | 11 / 23 (34) | not run | 7 / 224 |
+| docs/user-guide | 530 | 530 | 0 | 11 / 7 (18) | 3 / 2 (5) | 0 / 2 (2) | 1 / 13 |
+| site/content | 4726 | 4726 | 0 | 37 / 77 (112) | 11 / 23 (34) | 13 / 41 (54) | 7 / 224 |
+
+The first version of this table had 29 segments of `site/content` as still refused. At that commit `status` already gave 0
+segments to translate and `build` left 0 in English, so no segment was open before read 3.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs: that command was not permitted in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, refusal or failure word, `only`, `not`, `never`,
+  `must`, `may`, `no`, `without`, `unless`, `until`, an order word, an axis letter, a direction or side, a sign, a limit, or
+  `clamp`, `spindle`, `rapid`, `plunge`, `retract`, `clearance`, `collision`, `gouge`, `offset` and the like. That is 3865 of
+  the 5227 segments with words (349 of the user guide, 3516 of the site), in 48 parts of about 80, one reader for each part.
+- **The readers' log:** each reader had the translator rules and a list of 17 errors that came back in earlier languages, and
+  wrote for each segment the critical English words and the Russian words that carry them. A script checked that no segment is
+  missing in the logs and that the Russian words are in the text.
+- **Test of the readers:** 23 faults (a lost "not" or "only", before/after, above/below, at least/at most, must/can and so on)
+  were put into copies of 2 parts. The readers found all 23 and named nothing else. These faults are plainer than some real ones.
+
+| Read 3 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 4 | 7 | 11 |
+| Same faults in other segments, and clearance heights, found by a search | 9 | 36 | 45 |
+
+Each correction was compared with the English before it was applied; none of the 11 was rejected. All went through `plan` and
+`apply`. The readers were told to leave the clearance heights (below) to the search. With the search, class A is above 10, so
+there was a fourth read.
+
+- **A, a blocked post as a delay:** "holds the post" was *задерживает вывод*, which reads as a delay. Now *блокирует вывод*, as on
+  the other pages (7 segments in read 3, 1 more in read 4).
+- **A, clearance height as a distance:** the tool "retracts to clearance" went to *безопасное расстояние*. Now *безопасная высота*
+  (3 segments; as B in 21 more, mostly setting names, defaults and quoted messages). *Высота* and *плоскость безопасного
+  расстояния* name a height and stay.
+- **A, single ones:** the clamp of a rotary axis as a clamp for the part (`ee6f2feb220b36e5`), a pattern folder as a template
+  folder (`92c3d6baeb10dbe3`), and a kerf offset "by the kerf width", which is twice the right amount (`4e49f787bf1ee3a1`).
+- **B:** axis travel as moves (7), an axis that tilts as an inclined axis (6), the flutes of a tool as grooves (4), a condition of
+  the mounted machine as an "installed condition" (2), and 3 single ones.
+
+Two page errors of `check` are corrected too: in `agie-wire-edm.md` two references did not have the words of their heading.
+
+## Read 4
+
+New readers read the selected segments of the 8 pages with a class A in read 3 (proving out, first 4-axis part, multi-axis
+operations, 2D, 3D, plasma, turning, troubleshooting), and the 22 segments that read 3 changed on other pages. That is 1043
+segments in 13 parts, after the corrections of read 3, with the same log and check.
+
+| Read 4 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 2 | 0 | 2 |
+
+One was "the post is not held" as a delay again (`dc5d4acac4df6d1c`): the search after read 3 did not have this form. A wider
+search then found no more. The other was the reach of the flutes as the reach of grooves (`b88c95f948b78314`). These 2
+corrections were checked by the tool and by the agent that ran the read, not by one more reader.
+
+**Not read a third time:** the 1362 segments that the script did not list. For the native reader: `flute` is *канавка*,
+*режущая часть* or *зуб*, and `gauge length` is *базовая длина* or *измерительная длина*; the words are not uniform.
 
 ## Glossary flags kept, with the reason
 
@@ -266,10 +323,10 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 579 uses, 450 ok, 120 other sense, 9 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 8310 uses, 6914 ok, 1208 other sense, 188 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 579 uses, 450 ok, 120 other sense, 9 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8310 uses, 6891 ok, 1231 other sense, 188 violations.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
