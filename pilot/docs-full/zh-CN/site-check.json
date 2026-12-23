@@ -1,0 +1,81 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "zh-CN": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 13983,
+    "ok": 12382,
+    "other_sense": 1588,
+    "violations": [
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ab0483f88f0c5313",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/fundamentals/_index.md",
+      "hash": "c636612db34583f9",
+      "term": "chip"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "a3adc81effec0015",
+      "term": "chip"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "dcba215915e4322c",
+      "term": "chip"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "dc3e622965f0ecea",
+      "term": "tool"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "81629ab0695bd89a",
+      "term": "milling"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "8fc8cda8f4d4cca3",
+      "term": "milling"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "e8ea866d679caef3",
+      "term": "through"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "4b68ba432bf73d51",
+      "term": "path"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "34e33eb7c2d21bb5",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "212a268b62787438",
+      "term": "chip"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "1ed89d8aa3007a0b",
+      "term": "tool"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "8ce6b4efa45e67df",
+      "term": "air"
+     }
+    ]
+   }
+  }
+ }
+}
