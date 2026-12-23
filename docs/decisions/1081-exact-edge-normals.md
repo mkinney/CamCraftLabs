@@ -1,6 +1,6 @@
 ---
 issue: 1081
-summary: "the B-rep edge carries the outward normals of its two faces at its middle, written by both readers from their exact surfaces; mold takes from them whether the edge is sharp and whether it is inside or outside, and falls back to the mesh when they are absent or unsound; a torus face carries the radius of its tube and its side, and each rule with a least radius takes the true radius of the round next to a tangent edge; densify no longer splits a whole grid step of a freeform face into two by rounding noise; MOLD-WALL-VAR takes no main wall from the round in the corner of two walls"
+summary: "the B-rep edge carries the outward normals of its two faces at its middle, written by both readers from their exact surfaces; mold takes from them whether the edge is sharp and whether it is inside or outside, and falls back to the mesh when they are absent or unsound; a torus face carries the radius of its tube and its side, and each rule with a least radius takes the true radius of the round next to a tangent edge, but none of a round that goes all the way round (the wall of a hole or a pin); densify no longer splits a whole grid step of a freeform face into two by rounding noise; MOLD-WALL-VAR takes no main wall from the round in the corner of two walls"
 ---
 
 ## CamCraftLabs#1081 - the edge verdict from the readers' exact surface normals
@@ -42,7 +42,19 @@ read far too large: a turned rim of 1.5 mm at a radius of 59 mm passed the 4.76 
   round from each other, with their exact normals, give r and the side. It is the mean radius of a
   round that bends unevenly, so `ROTO-CORNER` takes the smaller one of it and of the mesh at the edge.
 
-`ROTO-CORNER`, `MOLD-CORNER`, `CAST-FILLET`, `CAST-JUNCTION` and `RUBBER-CORNER` use it. The other rules
+**A round that goes all the way round is no corner.** A cylinder that turns by 5.2 rad (about 300
+degrees) or more is a hole or a pin, not a corner. `mold::whole_round` says the same of tori and
+freeform faces: the bend of a bore, a hole written as B-spline faces. How far a face turns comes from
+an arc across the round (its ends lie on the circle of the round through its middle), else from the
+normals of its two sides. Pieces add up only where they meet at an edge along the round, and only when
+their radii are alike (at most 1.5 to 1, our own number). So the ring at the foot of a cup, whose pieces
+meet at arcs across it, stays a corner of 90 degrees, a slot end one of 180, and the tight end of an
+egg-shaped pocket a corner too. A larger radius in a hole means a larger hole, so the advice of these
+rules was wrong there. Not seen as whole: a hole whose wall is part cylinder and part freeform, and a
+torus that is cut off at a slant and has no arc across it. The wall round a bent bore counts for
+`MOLD-WALL-VAR` as on main.
+
+`ROTO-CORNER`, `MOLD-CORNER`, `CAST-FILLET`, `CAST-JUNCTION` and `RUBBER-CORNER` use both. The other rules
 that ask for a radius or a sharp edge were read and need no change: the outside corners of
 `MOLD-CORNER`, snap roots, bosses, ribs, gussets, hinges and knife edges take cylinders by their radius,
 or only want to know that the edge is sharp. A B-rep without the radius or the normals (a stored

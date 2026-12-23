@@ -6,6 +6,7 @@
 
 use crate::edge_normals::{is_sharp_edge, normal_on};
 use crate::topo::{cluster, pair};
+use crate::whole_round::whole_rounds;
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, dot, len, scale, sub, unit};
 use std::collections::BTreeMap;
@@ -56,10 +57,14 @@ fn freeform(brep: &Brep, f: &Face) -> Option<Round> {
 
 /// The round between two edges of a freeform face, and those edges, each with the exact normal of
 /// the face at its middle.
-type Between<'a> = (Round, [(&'a Edge, V); 2]);
+pub(crate) type Between<'a> = (Round, [(&'a Edge, V); 2]);
 
 /// The tightest round between two edges of `f` that `take` takes.
-fn tightest<'a>(brep: &'a Brep, f: &Face, take: impl Fn(&Edge) -> bool) -> Option<Between<'a>> {
+pub(crate) fn tightest<'a>(
+    brep: &'a Brep,
+    f: &Face,
+    take: impl Fn(&Edge) -> bool,
+) -> Option<Between<'a>> {
     let at: Vec<(&Edge, V)> = brep
         .edges
         .iter()
@@ -101,7 +106,8 @@ pub(crate) struct Straight {
 }
 
 /// The straight freeform rounds of the part. A cylinder is not one of them: each rule reads those
-/// from machinability's `cyl::groups` or from the face.
+/// from machinability's `cyl::groups` or from the face. The pieces of a hole or a pin are none either
+/// ([`whole_rounds`]).
 pub(crate) fn straight(brep: &Brep) -> Vec<Straight> {
     let tangent = |e: &Edge| pair(brep, e).is_some_and(|(a, b)| !is_sharp_edge(e, a, b));
     let one = |f: &Face| {
@@ -126,13 +132,14 @@ pub(crate) fn straight(brep: &Brep) -> Vec<Straight> {
             out,
         })
     };
-    let freeform = brep.faces.iter().filter(|f| f.kind == "other");
+    let whole = whole_rounds(brep);
+    let freeform = (brep.faces.iter()).filter(|f| f.kind == "other" && !whole.contains(&f.id));
     freeform.filter_map(one).collect()
 }
 
 /// The tori that round the inside corner of two walls: inside ones with a smaller radius than the
 /// `nominal` wall that run tangent into another face. The way through the part there goes to the
-/// corner; it is the thickness of neither wall.
+/// corner; it is the thickness of neither wall. The bend of a bore is no such corner.
 pub(crate) fn root_rounds(brep: &Brep, nominal: f64) -> Vec<usize> {
     let tangent = |f: &Face| {
         let mut own = brep.edges.iter().filter(|e| e.faces.contains(&f.id));
@@ -144,15 +151,19 @@ pub(crate) fn root_rounds(brep: &Brep, nominal: f64) -> Vec<usize> {
     let small = |f: &&Face| {
         f.kind == "torus" && round_of(brep, f).is_some_and(|r| r.inside && r.radius < nominal)
     };
+    let whole = whole_rounds(brep);
     let tori = brep.faces.iter().filter(small);
-    tori.filter(|f| tangent(f)).map(|f| f.id).collect()
+    tori.filter(|f| !whole.contains(&f.id) && tangent(f))
+        .map(|f| f.id)
+        .collect()
 }
 
 /// The inside rounds of the part with a radius under `limit` that are no cylinder (those are in
 /// machinability's `cyl::groups`): their faces, the radius and a point of the round. A face counts
 /// when one of its edges is tangent by the exact normals; the pieces of one round, that meet at an
-/// edge and have the same radius, are one.
+/// edge and have the same radius, are one. The wall of a hole is no corner ([`whole_rounds`]).
 pub(crate) fn inside_under(brep: &Brep, limit: f64) -> Vec<(Vec<usize>, f64, V)> {
+    let whole = whole_rounds(brep);
     let mut found: BTreeMap<usize, (f64, V)> = BTreeMap::new();
     for e in &brep.edges {
         let Some((a, b)) = pair(brep, e) else {
@@ -163,6 +174,7 @@ pub(crate) fn inside_under(brep: &Brep, limit: f64) -> Vec<(Vec<usize>, f64, V)>
         }
         for f in [a, b] {
             if !found.contains_key(&f.id)
+                && !whole.contains(&f.id)
                 && let Some(r) = round_of(brep, f)
                 && r.inside
                 && r.radius < limit

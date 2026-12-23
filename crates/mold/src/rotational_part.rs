@@ -11,6 +11,7 @@ use crate::round_radius::round_of;
 use crate::rules::Rules;
 use crate::sharp::radius_across;
 use crate::topo::{cluster, is_concave_edge, is_sharp_edge, middle, near, pair};
+use crate::whole_round::whole_rounds;
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, dot, unit};
 use std::collections::BTreeSet;
@@ -98,6 +99,7 @@ pub fn corners(
     adj: &[Vec<usize>],
 ) -> Result<Vec<Hit>, String> {
     let limit = rules.limit("ROTO-CORNER", "radius_min_in")? * MM_PER_IN;
+    let whole = whole_rounds(brep);
     let mut places: Vec<Place> = Vec::new();
     for e in &brep.edges {
         let Some((a, b)) = outside_pair(brep, e, out) else {
@@ -105,6 +107,10 @@ pub fn corners(
         };
         if is_sharp_edge(e, a, b) {
             places.push((vec![a.id, b.id], 0.0, e.mid));
+            continue;
+        }
+        // The wall of a hole or of a post, as for the cylinders below.
+        if whole.contains(&a.id) || whole.contains(&b.id) {
             continue;
         }
         let r = across(brep, a, b, e.mid);

@@ -154,6 +154,7 @@ pub mod wall_var;
 pub mod walls;
 mod warp;
 mod weld;
+mod whole_round;
 
 pub use check::{Check, check};
 pub use settings::Settings;

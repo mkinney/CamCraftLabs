@@ -85,20 +85,40 @@ impl Step {
     }
     /// A face of `surface` bounded by one loop of (edge, same direction).
     pub fn face(&mut self, surface: usize, same_sense: bool, lp: &[(usize, bool)]) -> usize {
-        let oe: Vec<String> = lp
-            .iter()
-            .map(|(e, f)| {
-                let id = self.add(format!(
-                    "ORIENTED_EDGE('',*,*,#{e},{})",
-                    if *f { ".T." } else { ".F." }
-                ));
-                format!("#{id}")
-            })
-            .collect();
-        let l = self.add(format!("EDGE_LOOP('',({}))", oe.join(",")));
-        let b = self.add(format!("FACE_OUTER_BOUND('',#{l},.T.)"));
+        self.face_with_holes(surface, same_sense, &[lp])
+    }
+    /// A face of `surface` with an outer loop and, after it, the loops of its holes.
+    pub fn face_with_holes(
+        &mut self,
+        surface: usize,
+        same_sense: bool,
+        loops: &[&[(usize, bool)]],
+    ) -> usize {
+        let mut bounds = Vec::new();
+        for (k, lp) in loops.iter().enumerate() {
+            let oe: Vec<String> = lp
+                .iter()
+                .map(|(e, f)| {
+                    let id = self.add(format!(
+                        "ORIENTED_EDGE('',*,*,#{e},{})",
+                        if *f { ".T." } else { ".F." }
+                    ));
+                    format!("#{id}")
+                })
+                .collect();
+            let l = self.add(format!("EDGE_LOOP('',({}))", oe.join(",")));
+            let kind = if k == 0 {
+                "FACE_OUTER_BOUND"
+            } else {
+                "FACE_BOUND"
+            };
+            bounds.push(format!("#{}", self.add(format!("{kind}('',#{l},.T.)"))));
+        }
         let s = if same_sense { ".T." } else { ".F." };
-        self.add(format!("ADVANCED_FACE('',(#{b}),#{surface},{s})"))
+        self.add(format!(
+            "ADVANCED_FACE('',({}),#{surface},{s})",
+            bounds.join(",")
+        ))
     }
     /// A one-span B-spline surface: control points by rows along u; `weights` makes it rational.
     pub fn bspline(
