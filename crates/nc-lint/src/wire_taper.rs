@@ -157,6 +157,12 @@ fn open_places(out: &mut Report, scan: &Scan, tapered: bool, file: &str) {
         let at = Some((p.line, p.block.as_str()));
         out.add(Level::Warning, at, text.into(), file);
     }
+    if let Some(p) = first(OpenKind::Slug) {
+        let text = "taper not checked here: G48 and G49 lean the wire to cut the attachment of the slug, and this check does not read how far";
+        let source = "Charmilles ROBOFIL 190/290P/310P/510P NC manual 205 952 110, part 2/3, PDF pp. 120 and 122";
+        let at = Some((p.line, p.block.as_str()));
+        out.add(Level::Warning, at, text.into(), source);
+    }
     // With no angle there is no taper for the corner to add to.
     if let Some(p) = first(OpenKind::Corner).filter(|_| tapered) {
         let text = "taper not checked in the corners: G29 and G30 tilt the wire more in a corner than the programmed angle";

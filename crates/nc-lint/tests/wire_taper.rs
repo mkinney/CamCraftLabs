@@ -156,8 +156,51 @@ fn a_free_upper_guide_is_said() {
     assert_eq!(levels(&r), [(Level::Warning, Some(1))]);
     let r = run("C001\nV5\nG74\nG01 X1.\n", "sodick-a325", "1", "standard");
     assert_eq!(levels(&r), [(Level::Warning, Some(3))]);
+    let r = run("G141\nG01 X1.\n", "sodick-a325", "1", "standard");
+    assert_eq!(levels(&r), [(Level::Warning, Some(1))]);
     let r = run("G32 R20.\nG01 X1.\n", "robofil-190", "50", "standard");
     assert_eq!(levels(&r), [(Level::Warning, Some(1))]);
+}
+
+#[test]
+fn a_slug_attachment_leans_the_wire_on_the_older_robofil() {
+    // The words of G48 have no source here, so the programs give it none.
+    let r = run("G48\nG01 X10.\nG49\n", "robofil-290p", "100", "standard");
+    assert_eq!(levels(&r), [(Level::Warning, Some(1))]);
+    assert!(r.items[0].source.contains("205 952 110") && r.items[0].source.contains("120"));
+    assert_eq!(r.summary, None);
+    // A taper within the limit does not hide it, and neither does a G29 in the same block.
+    let p = "G28\nG38 A5.\nG01 X10.\nG49\n";
+    let r = run(p, "robofil-290p", "100", "standard");
+    assert_eq!(levels(&r), [(Level::Warning, Some(4))]);
+    let r = run("G29 G48\nG38 A5.\n", "robofil-290p", "100", "standard");
+    assert_eq!(levels(&r), [(Level::Warning, Some(1)); 2]);
+    // On the T controls G48 is the corner rounding.
+    let r = run("G48\nG01 X10.\nG49\n", "robofil-240", "100", "standard");
+    assert_eq!(r.items, []);
+}
+
+#[test]
+fn an_arc_with_another_centre_on_the_other_surface_is_said() {
+    let at = |p: &str, m: &str| levels(&run(p, m, "50", "standard"));
+    for m in ["charmilles-fi-x40", "robofil-240"] {
+        for w in ["K3. L3.", "K3.", "L-3.", "K#1"] {
+            let p = format!("G02 X10. Y0 I5. J0 {w}\n");
+            assert_eq!(at(&p, m), [(Level::Warning, Some(1))], "{m} {w}");
+            // G02 and G03 stay active.
+            let p = format!("G3 X10. Y0 I5. J0\nX0 Y0 I-5. J0 {w}\n");
+            assert_eq!(at(&p, m), [(Level::Warning, Some(2))], "{m} {w}");
+        }
+    }
+    for p in [
+        "G02 X10. Y0 I5. J0 K0 L0\n",
+        // A corner radius on each surface, a repeat count, a scale factor, the entry length.
+        "G02 X10. Y0 I5. J0 R2. K3.\n",
+        "G02 X10. Y0 I5. J0\nM98 P10 L3\nM98 P10 K2.\nM99 L2\nG65 P20 L3\nG13 L4.\n",
+        "G02 X10. Y0 I5. J0\nG01 X20. K3.\n",
+    ] {
+        assert_eq!(at(p, "robofil-240"), [], "{p}");
+    }
 }
 
 #[test]
@@ -171,6 +214,10 @@ fn words_with_another_meaning_are_no_taper() {
         "G912 T45\n(T40. in a comment)\nT0\nM02 ; T40.\n",
         "robofil-240",
     );
+    // The speed stop SVO; a U in the same block is still the upper guide.
+    none("G13 V5.\nG01 X1.\n", "robofil-240");
+    let r = run("G13 V5. U1.\n", "robofil-240", "1", "standard");
+    assert_eq!(levels(&r), [(Level::Warning, Some(1))]);
     none("G26 RA45.\nG01 X1.\n", "sodick-a325");
     none("GAJ,A40000,H100000\nG01 X1.\n", "robofil-290p");
 }

@@ -41,8 +41,11 @@ pub struct OpenPlace {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpenKind {
-    /// The upper guide is moved on its own (U and V words, 4-axis cutting, twist).
+    /// The upper guide is moved on its own (U and V words, K and L of an arc, 4-axis cutting,
+    /// twist).
     UpperGuide,
+    /// G48 or G49 of the ROBOFIL 190 to 510P: the wire leans to cut the attachment of the slug.
+    Slug,
     /// G29 or G30 of the ROBOFIL 190 to 510P: more lean in a corner than programmed.
     Corner,
 }
@@ -82,10 +85,19 @@ impl Word {
 /// Reads a program for a machine that gives the taper angle by `word`.
 pub fn scan(text: &str, word: TaperWord) -> Scan {
     let mut out = Scan::default();
+    // G02 and G03 stay active until the next move code (the T controls, PDF p. 27).
+    let mut arc = false;
     for (i, line) in text.lines().enumerate() {
         let words = split(line);
         let (line, block) = (i + 1, line.trim());
-        if let Some(kind) = open_kind(&words, word) {
+        for w in words.iter().filter(|w| w.name == "G") {
+            match w.value() {
+                Some(0.0 | 1.0) => arc = false,
+                Some(2.0 | 3.0) => arc = true,
+                _ => {}
+            }
+        }
+        for kind in open_kinds(&words, word, arc) {
             out.open.push(OpenPlace {
                 line,
                 block: block.to_string(),
@@ -150,23 +162,60 @@ fn is_other_use(words: &[Word], word: TaperWord) -> bool {
     }
 }
 
-fn open_kind(words: &[Word], word: TaperWord) -> Option<OpenKind> {
+/// The ways in which a block leans the wire with no angle that this reader knows. `arc` says that
+/// G02 or G03 is active.
+fn open_kinds(words: &[Word], word: TaperWord, arc: bool) -> Vec<OpenKind> {
     let g = |c: f64| words.iter().any(|w| w.is_code("G", c));
-    // On a Sodick, V is a power setting, and U and V move on their own only under G74.
-    let uv = || {
+    let moves = |name: &str| {
         words
             .iter()
-            .any(|w| (w.name == "U" || w.name == "V") && w.value() != Some(0.0))
+            .any(|w| w.name == name && w.value() != Some(0.0))
     };
+    let mut out = Vec::new();
     let upper = match word {
-        TaperWord::RobofilT => uv(),
-        TaperWord::RobofilA => !is_other_use(words, word) && (uv() || g(32.0)),
-        TaperWord::SodickA => g(74.0),
+        // The V of G13 is the speed stop SVO (programming manual 205 976 110, PDF p. 52).
+        TaperWord::RobofilT => {
+            moves("U") || (moves("V") && !g(13.0)) || (arc && other_centre(words))
+        }
+        TaperWord::RobofilA if is_other_use(words, word) => false,
+        TaperWord::RobofilA => moves("U") || moves("V") || g(32.0),
+        // V is a power setting, and U and V move on their own only in 4-axis cutting: G74, with
+        // its wire offsets G141 and G142.
+        TaperWord::SodickA => g(74.0) || g(141.0) || g(142.0),
     };
     if upper {
-        return Some(OpenKind::UpperGuide);
+        out.push(OpenKind::UpperGuide);
     }
-    (word == TaperWord::RobofilA && (g(29.0) || g(30.0))).then_some(OpenKind::Corner)
+    if word == TaperWord::RobofilA {
+        // On the T controls G48 and G49 are the corner rounding.
+        if g(48.0) || g(49.0) {
+            out.push(OpenKind::Slug);
+        }
+        if g(29.0) || g(30.0) {
+            out.push(OpenKind::Corner);
+        }
+    }
+    out
+}
+
+/// An arc block of a T control gives the other surface a centre of its own: K and L are the way
+/// from one centre to the other (programming manual 205 976 110, PDF pp. 111 and 117). K beside R
+/// is a corner radius (p. 110), and some codes have a K or L of their own: G13, the macro calls,
+/// G70, M98, M99 and the pallet codes.
+fn other_centre(words: &[Word]) -> bool {
+    let has = |letter: &str, codes: &[f64]| {
+        words
+            .iter()
+            .any(|w| codes.iter().any(|&c| w.is_code(letter, c)))
+    };
+    if has("G", &[13.0, 65.0, 66.0, 70.0]) || has("M", &[98.0, 99.0, 920.0, 921.0]) {
+        return false;
+    }
+    let corner = words.iter().any(|w| w.name == "R");
+    words
+        .iter()
+        .filter(|w| w.name == "L" || (w.name == "K" && !corner))
+        .any(|w| w.value() != Some(0.0))
 }
 
 /// The words of a line, with no comments. An expression or a variable is a word with no number.

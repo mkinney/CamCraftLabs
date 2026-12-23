@@ -32,7 +32,9 @@ All three are needed. With one missing, the check is skipped and a note says whi
 - no source says how a program of that machine gives the angle (every machine without `taper_word` in its file: Mitsubishi, FANUC, AgieCharmilles CUT, Agiecut, the large Sodick models and the ROBOFIL F models);
 - the angle is a variable, an expression or a macro argument;
 - the angle has no decimal point, its scale is not known, and it would be over the limit as whole degrees;
-- the upper guide moves on its own (U and V words, `G74` on a Sodick, `G32` on a ROBOFIL 190 to 510P);
+- the upper guide moves on its own (U and V words, `G74`, `G141` and `G142` on a Sodick, `G32` on a ROBOFIL 190 to 510P);
+- an arc has a different centre on the upper and lower surface (`K` and `L` with `G02` or `G03`, on a ROBOFIL that gives its angle with `T` and on the FI X40);
+- the program cuts the attachment of a slug with `G48` or `G49` on a ROBOFIL 190 to 510P. These lean the wire (NC manual 205 952 110, parts 2 and 3, PDF pp. 120 and 122), and no source here says how the program gives that angle;
 - the program has a taper with `G29` or `G30` on a ROBOFIL 190 to 510P. These tilt the wire more in a corner than the programmed angle (NC manual 205 952 110, part 2, p. 7.2.9);
 - the part is thicker than the machine takes.
 
