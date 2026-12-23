@@ -171,8 +171,9 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         s.material = id;
     }
     if let Some(x) = number(params, "vise_width")? {
-        s.vise_width = machinability::settings::length("vise width", x)
-            .map_err(|e| field_error("vise_width", &e))?;
+        // The MCP does the same (CamCraftLabs#1084): the field key is the name in the error,
+        // so no prose lives in this file (the plugin's text test checks that).
+        s.vise_width = machinability::settings::length("vise_width", x)?;
     }
     match params.get("hardened") {
         None | Some(Value::Null) => {}
