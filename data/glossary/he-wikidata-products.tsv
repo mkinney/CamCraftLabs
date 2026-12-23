@@ -1,0 +1,11 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for he: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+400	injection molding	forming a part by forcing molten plastic into a closed mold	he	הזרקת פלסטיק	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; no other source has a word
+454	resin	liquid or raw polymer that is cured or molded into a part	he	שרף	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; no other source has a word
+455	elastomer	rubber-like material that returns to shape after stretching	he	אלסטומר	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; no other source has a word
+467	crucible	vessel in which metal is melted and from which it is poured	he	מצרף	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; no other source has a word
+542	polar coordinates	positions given as a radius and an angle	he	קואורדינטות קוטביות	wikidata Q62494	low	Wikidata pass 2026-12-23; label of polar coordinate system; no other source has a word
+547	laser cutting	cutting sheet with a focused laser beam	he	חיתוך בלייזר	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; no other source has a word
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	he	חיתוך בפלזמה	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; no other source has a word
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	he	חיתוך בסילון מים	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; no other source has a word
+567	ruled surface	surface made of straight lines joining two curves	he	משטח ישרים	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; no other source has a word

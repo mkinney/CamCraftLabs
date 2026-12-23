@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
-LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl"}
+LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es"}
 ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
 NO_CANONICAL = {"docs/index.html", "docs/review/index.html"}
 TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")

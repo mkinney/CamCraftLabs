@@ -1,0 +1,17 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for nl: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	nl	matrijs	wikidata Q1941820	low	Wikidata pass 2026-12-23; label of mold; same word as the agent translation; agent note: a flexible or casting mold: mal, gietvorm
+400	injection molding	forming a part by forcing molten plastic into a closed mold	nl	spuitgieten	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	nl	rotatiegieten	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; same word as the agent translation; agent note: also: rotatievormen
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	nl	filmscharnier	wikidata Q4785416	low	Wikidata pass 2026-12-23; label of living hinge; same word as the agent translation
+453	cure	set into a solid by chemical reaction	nl	uitharden	wikidata Q2991861	low	Wikidata pass 2026-12-23; label of curing; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	nl	hars	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	nl	elastomeer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	nl	smeltkroes	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+516	quench	cool hot steel quickly to harden it	nl	afschrikken	wikidata Q871335	low	Wikidata pass 2026-12-23; label of quenching; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	nl	harden	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	nl	subprogramma	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	nl	poolcoördinaten	wikidata Q62494	low	Wikidata pass 2026-12-23; label of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	nl	lasersnijden	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	nl	plasmasnijden	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	nl	regeloppervlak	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

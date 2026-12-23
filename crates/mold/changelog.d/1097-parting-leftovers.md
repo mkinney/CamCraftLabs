@@ -1,0 +1,1 @@
+- The default parting plane rises to the top of a lower rounding that is cut into several faces, one above the other, also beside a through hole with a chamfer at the bottom. A bottom that is flat within the part file's own tolerance is no longer a false `MOLD-UNDERCUT`.
