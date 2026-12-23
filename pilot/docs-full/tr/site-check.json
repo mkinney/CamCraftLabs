@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 6713,
-    "ok": 5793,
+    "ok": 5795,
     "other_sense": 901,
     "violations": [
      {
@@ -38,16 +38,6 @@
       "page": "guide/getting-started/workflows.md",
       "hash": "6339ad1dab6691ea",
       "term": "pocket"
-     },
-     {
-      "page": "guide/multi-axis/continuous-4-axis.md",
-      "hash": "4a211dffd50d9858",
-      "term": "tool"
-     },
-     {
-      "page": "guide/multi-axis/continuous-4-axis.md",
-      "hash": "71f76d16046ada99",
-      "term": "tool"
      },
      {
       "page": "guide/operations/operations-2d.md",
