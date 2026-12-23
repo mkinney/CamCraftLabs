@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM tries the smaller repeating patterns too: the turns of a step are every divisor of the numbers of copies of its faces, three or more, the largest first, so arms of two thicknesses in turn give one row for each thickness, with the faces of all five of its arms, instead of a row per arm (CamCraftLabs#1062).

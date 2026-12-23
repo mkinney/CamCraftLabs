@@ -90,6 +90,7 @@ impl Builder {
         }
         let flip = |v: V| if inside { v.map(|x| -x) } else { v };
         self.faces.push(Face {
+            tolerance: 0.0,
             id,
             kind: s.kind.into(),
             area,

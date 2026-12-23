@@ -40,9 +40,11 @@ export function summaryText(check, reader, stl) {
   const unit = { 1: "millimetres", 25.4: "inches", 1000: "metres" }[reader.mm_per_unit] ?? `units of ${reader.mm_per_unit} mm`;
   const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const press = check.press ? ` ${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
+  // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
+  const raised = check.parting_note ? ` ${check.parting_note}` : "";
   const read = stl ? `Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : `The file is in ${unit}; shown in mm.`;
   return (
-    `Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}. ` +
+    `Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}.${raised} ` +
     `Nominal wall ${wall}. Part size ${size} mm. ${read} Faces: ${reader.faces} (${kinds}).${press}`
   ).replace(/ {2,}/g, " ");
 }

@@ -41,16 +41,21 @@ pub fn wall(c: &Check) -> String {
 /// The report of `c`; `faces[n]` names the faces of finding `n`. The part is the file name of
 /// the check without its folder: a report goes to a shop, the folder does not.
 pub fn report(c: &Check, faces: &[Vec<String>]) -> ShopReport {
-    let settings = [
+    let mut settings = vec![
         ("report.process", process(c)),
         ("report.material", c.material.clone()),
         ("report.pull", c.pull_label.clone()),
         ("report.parting", tr!("report.mm", x = f2(c.parting))),
-        ("report.wall", wall(c)),
     ];
+    // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
+    if let Some(r) = &c.parting_raised {
+        settings.push(("report.parting.why", crate::parting::raised_note(r)));
+    }
+    settings.push(("report.wall", wall(c)));
     let settings = settings
+        .into_iter()
         .map(|(id, value)| (t(id).to_string(), value))
-        .into();
+        .collect();
     let mut r = ShopReport::new(
         t("report.title"),
         &findings::part_name(&c.file),

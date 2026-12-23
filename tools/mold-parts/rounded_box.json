@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#971 mold test part 'rounded_box': a 60 x 40 x 20 box standing on its 60 x 40 face, with the four edges of its bottom face rounded R2. The default parting plane goes to the top of the rounding (z = 2), where the first vertical wall starts, and the part molds normally above it. The issue's 'box with a rounded lower edge'.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box" } },
+    { "command": "solid.fillet", "params": { "edges": [[0, -20, 0], [0, 20, 0], [-30, 0, 0], [30, 0, 0]], "radius": 2 } }
+  ]
+}

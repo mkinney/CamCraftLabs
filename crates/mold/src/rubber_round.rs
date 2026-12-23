@@ -219,6 +219,7 @@ mod tests {
             }
         }
         Face {
+            tolerance: 0.0,
             id,
             kind: "torus".into(),
             area: 1.0,

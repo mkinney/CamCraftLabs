@@ -320,6 +320,7 @@ mod tests {
     /// A plane face from the corners of a quad, with its outward normal.
     fn quad(id: usize, normal: V, vertices: Vec<V>) -> Face {
         Face {
+            tolerance: 0.0,
             id,
             kind: "plane".into(),
             area: 1.0,

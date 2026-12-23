@@ -10,6 +10,7 @@ mod side;
 
 fn plane(id: usize, normal: V, vertices: [V; 4]) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".to_string(),
         area: 1.0,
@@ -72,6 +73,7 @@ fn wall(id: usize, x: f64, y: f64, from: f64, to: f64) -> Face {
         })
         .collect();
     Face {
+        tolerance: 0.0,
         id,
         kind: "cylinder".to_string(),
         area: (to - from) * r * 15.0,
@@ -199,6 +201,7 @@ fn run_faces(mut faces: Vec<Face>, holes: &[(f64, f64)]) -> Vec<Hit> {
 /// A triangular face in the plane x = 18 (normal -x) with the given (y, z) corners.
 fn tri_x18(id: usize, p: [(f64, f64); 3]) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".to_string(),
         area: 1.0,
@@ -254,6 +257,7 @@ fn has_pair(h: &[Hit]) -> bool {
 fn a_closed_hole_just_past_a_pocket_corner_keeps_its_pair() {
     let [side, end] = pocket();
     let end_only = Face {
+        tolerance: 0.0,
         id: 6,
         ..end.clone()
     };

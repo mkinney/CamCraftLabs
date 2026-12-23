@@ -21,6 +21,12 @@ solidcraft-cli run mold.json --out mold.step
 solidcraft-cli run corebox.json --out corebox.step
 ```
 
+The three scripts are checked in every CI: `crates/mold/tests/pipe_spool_970.rs` compares them
+byte for byte with what `make_pipe_spool.py` writes and keeps them within the known SolidCraft
+commands. With SolidCraft headless (`MOLD_SOLIDCRAFT_TESTS=1`, the lane of the eight example parts
+of CamCraftLabs#970), the same test builds all three and checks the casting against the published
+983.6 cm3.
+
 **Sources.** Dimensions: NAVTRA 10578-C figure 14-2. Pattern shrinkage (gray iron, 1/8 in per ft up
 to 24 in) and core-print lengths (2 in for a core up to 1 1/2 in dia): Foundry Manual, US Navy
 NAVSHIPS 250-0334 (1958), tables 3 and 4, PDF pp. 27-28. Both books are US Navy works; the

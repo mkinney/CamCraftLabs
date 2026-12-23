@@ -51,6 +51,7 @@ fn plate(top: &[[f64; 2]]) -> Brep {
     let mut quads = |quads: &[[V; 4]]| {
         let [a, b, c, _] = quads[0];
         let mut f = Face {
+            tolerance: 0.0,
             id: faces.len(),
             kind: "plane".into(),
             area: 0.0,
