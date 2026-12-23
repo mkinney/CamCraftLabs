@@ -15,7 +15,7 @@ assert.ok(arg, "usage: node test.mjs <build-dir>");
 const dir = resolve(arg);
 const part = (name) => import(pathToFileURL(join(dir, name)).href);
 const { load } = await part("glue.js");
-const { limitsJson, notGiven } = await part("limits.js");
+const { limitsJson, notGiven, tableNote } = await part("limits.js");
 const checker = await load(await readFile(join(dir, "postcheck_web.wasm")));
 const example = await readFile(join(dir, "example.nc"), "utf8");
 const EMPTY = { units: "in", source: "", x: ["", ""], y: ["", ""], z: ["", ""], spindle_max: "", feed_max: "" };
@@ -95,6 +95,29 @@ test("zero maxima and equal travel endpoints reach the checker and are enforced"
   for (const id of ["soft-limit", "spindle-max", "feed-max"]) {
     assert.ok(r.findings.some((f) => f.check === id && f.cite.basis === "limits"), id);
   }
+});
+
+test("a typed tool table reaches the checker, and the page says when there is none", async () => {
+  const limits = limitsJson({ ...EMPTY, tools: "1-20, 99 " });
+  assert.deepEqual(JSON.parse(limits), { units: "in", source: "typed on this page", tools: [[1, 20], 99] });
+  const program = "G20 G17 G90 G54 G94\nT99 M6\nT21 M6\nM30\n";
+  const r = await checker.check("linuxcnc", limits, program);
+  assert.deepEqual(r.findings.map((f) => [f.line, f.check]), [[3, "tool-not-in-table"]]);
+  assert.equal(tableNote(limits, r.tool_table, r.title), null);
+  const without = await checker.check("linuxcnc", "", program);
+  assert.deepEqual(without.findings, []);
+  assert.match(tableNote("", without.tool_table, without.title), /no tool table is typed in/);
+  const haas = await checker.check("haas-ngc-mill", limits, program);
+  assert.match(tableNote(limits, haas.tool_table, haas.title), /not used.*Haas/);
+  assert.equal(tableNote("", haas.tool_table, haas.title), null);
+});
+
+test("a tool table that is not clear is refused, never dropped", () => {
+  for (const tools of ["1,,3", "1;2", "-1", "1.5", "T1", "1-", "1234567890"]) {
+    assert.throws(() => limitsJson({ ...EMPTY, tools }), /is not a tool number or a range/, tools);
+  }
+  assert.throws(() => limitsJson({ ...EMPTY, tools: "9-3" }), /must not exceed the second/);
+  assert.equal(limitsJson({ ...EMPTY, tools: "  " }), "");
 });
 
 test("a file over 64 MB is refused by its size, and a pasted program by the module, which works after it", async () => {

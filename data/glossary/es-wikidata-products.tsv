@@ -1,0 +1,16 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for es: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	es	molde	wikidata Q1941820	low	Wikidata pass 2026-12-23; label of mold; same word as the agent translation
+400	injection molding	forming a part by forcing molten plastic into a closed mold	es	moldeo por inyección	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	es	moldeo por compresión	wikidata Q940262	low	Wikidata pass 2026-12-23; label of compression molding; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	es	resina	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	es	elastómero	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	es	crisol	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	es	mazarota	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	es	mazarota	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation; agent note: also: alimentador; the same word as riser
+523	press brake	machine that bends sheet between a punch and a die	es	plegadora	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation; agent note: also: prensa dobladora (America)
+534	subprogram	separate block of program that the main program calls	es	subprograma	wikidata Q190686	low	Wikidata pass 2026-12-23; alias of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	es	coordenadas polares	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	es	corte por plasma	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	es	abrasivo	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	es	superficie reglada	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

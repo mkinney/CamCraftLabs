@@ -1,0 +1,12 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for uk: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	uk	ротаційне формування	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	uk	тигель	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	uk	гартування	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: by heating and fast cooling; зміцнення is any hardening
+534	subprogram	separate block of program that the main program calls	uk	підпрограма	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	uk	полярні координати	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	uk	лазерне різання	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	uk	плазмове різання	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	uk	гідроабразивне різання	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; same word as the agent translation; agent note: with abrasive; water alone: водоструминне різання
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	uk	абразив	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	uk	лінійчата поверхня	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

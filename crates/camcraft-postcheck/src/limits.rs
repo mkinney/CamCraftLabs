@@ -1,5 +1,6 @@
 //! Optional machine limits for one run: the travel of each axis in the work coordinates of the
-//! job, the spindle maximum and the feed maximum, each with the source the user gives. Our own
+//! job, the spindle maximum, the feed maximum and the tools in the tool table, with the source the
+//! user gives. Our own
 //! format (CamCraftLabs#663); the numbers come from the user's machine, never from this crate.
 
 use serde::Deserialize;
@@ -7,8 +8,17 @@ use serde::Deserialize;
 use crate::Error;
 use crate::state::Units;
 
+/// Tools of the tool table: one number, or `[first, last]`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum Tools {
+    One(u32),
+    Range([u32; 2]),
+}
+
 /// Machine limits as JSON:
-/// `{"units":"in","source":"...","x":[-6,6],"y":[-3,3],"z":[-4,0.5],"spindle_max":10000,"feed_max":135}`.
+/// `{"units":"in","source":"...","x":[-6,6],"y":[-3,3],"z":[-4,0.5],"spindle_max":10000,"feed_max":135,
+/// "tools":[1,2,[10,20]]}`.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Limits {
@@ -29,6 +39,9 @@ pub struct Limits {
     /// Maximum programmed feed in units per minute.
     #[serde(default)]
     pub feed_max: Option<f64>,
+    /// The tools in the tool table of the machine. Left out, no tool is looked up.
+    #[serde(default)]
+    pub tools: Option<Vec<Tools>>,
 }
 
 impl Limits {
@@ -68,7 +81,39 @@ impl Limits {
                 )));
             }
         }
+        self.validate_tools()
+    }
+
+    fn validate_tools(&self) -> Result<(), Error> {
+        let Some(tools) = &self.tools else {
+            return Ok(());
+        };
+        if tools.is_empty() {
+            return Err(Error::Limits(
+                "tools: need at least one tool number; leave it out for no tool table".into(),
+            ));
+        }
+        for t in tools {
+            if let Tools::Range([first, last]) = t
+                && first > last
+            {
+                return Err(Error::Limits(format!(
+                    "tools: need [first, last] with first <= last, not [{first}, {last}]"
+                )));
+            }
+        }
         Ok(())
+    }
+
+    /// Whether the tool table has the tool; `None` without a tool table.
+    pub fn has_tool(&self, tool: f64) -> Option<bool> {
+        let tools = self.tools.as_deref()?;
+        Some(tools.iter().any(|t| match t {
+            Tools::One(n) => f64::from(*n) == tool,
+            Tools::Range([first, last]) => {
+                tool.fract() == 0.0 && (f64::from(*first)..=f64::from(*last)).contains(&tool)
+            }
+        }))
     }
 
     pub fn unit(&self) -> Result<Units, Error> {
@@ -86,7 +131,7 @@ impl Limits {
         [self.x, self.y, self.z]
     }
 
-    /// Number of limits given (for the coverage table).
+    /// Number of soft limits given, not the tool table (for the coverage table).
     pub fn count(&self) -> usize {
         self.travel().iter().flatten().count()
             + usize::from(self.spindle_max.is_some())
