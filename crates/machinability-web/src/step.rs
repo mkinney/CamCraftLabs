@@ -3,7 +3,7 @@
 //! Provenance: our own code; the STEP parser and the B-rep conversion are the monstertruck-io
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
-use crate::chart::{GenericChart, cylinder_chart, normal_at, plane_chart};
+use crate::chart::{GenericChart, cylinder_chart, normal_at, plane_chart, torus_tube};
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
 pub use crate::read_error::ReadError;
@@ -256,6 +256,11 @@ fn add_shell(
             let d = sub(big.2, o);
             let radial = sub(d, scale(a, dot(d, a)));
             face.concave = Some(dot(radial, big.1) < 0.0);
+        }
+        // The round that a torus is (CamCraftLabs#1081).
+        if let Some((r, away)) = torus_tube(&f.surface) {
+            face.radius = Some(r * k);
+            face.concave = Some(away != f.orientation);
         }
         b.faces.push(face);
     }

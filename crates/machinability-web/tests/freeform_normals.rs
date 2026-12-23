@@ -134,7 +134,7 @@ fn densify_keeps_a_whole_number_of_steps() {
     let at = |end: f64| {
         let lp: Vec<V> = vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]];
         let uvs = vec![(0.0, 0.0), (end, 0.0)];
-        densify(&lp, &uvs, Some(1.0), None)
+        densify(&lp, &uvs, (Some(1.0), None), true)
     };
     // A ratio of 1 within the noise: the two ends only, no point along the chord.
     let (pts, _) = at(1.0 + 1e-12);
@@ -150,4 +150,13 @@ fn densify_keeps_a_whole_number_of_steps() {
     // Just above the noise: a real split stays.
     let (pts, _) = at(1.0 + 1e-6);
     assert_eq!(pts.len(), 4, "a real split was dropped");
+}
+
+/// The mesh of a cone, a sphere or a torus is not changed: only a freeform face has the tolerance.
+#[test]
+fn densify_leaves_the_other_faces_as_they_were() {
+    let lp: Vec<V> = vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]];
+    let uvs = vec![(0.0, 0.0), (1.0 + 1e-12, 0.0)];
+    let (pts, _) = densify(&lp, &uvs, (Some(1.0), None), false);
+    assert_eq!(pts.len(), 4, "{pts:?}");
 }

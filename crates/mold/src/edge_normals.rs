@@ -16,20 +16,24 @@ const SAME: f64 = 1e-6;
 /// is over this.
 const ALONG: f64 = 0.7;
 
-/// The unit normals of `a` and `b` at the middle of `e`, in that order, when the file gives both
-/// and each is a direction (finite, and not near zero).
-fn exact(e: &Edge, a: &Face, b: &Face) -> Option<(V, V)> {
+/// The unit outward normal of `f`, one of the two faces of `e`, at the middle of `e`, when the file
+/// gives both normals of the edge and each is a direction (finite, and not near zero).
+pub(crate) fn normal_on(e: &Edge, f: &Face) -> Option<V> {
     let [first, second] = e.normals?;
     let sound = |n: V| n.iter().all(|x| x.is_finite()) && len(n) > 0.5;
     if !sound(first) || !sound(second) {
         return None;
     }
-    let (first, second) = (unit(first), unit(second));
     match e.faces.as_slice() {
-        [x, y] if (*x, *y) == (a.id, b.id) => Some((first, second)),
-        [x, y] if (*x, *y) == (b.id, a.id) => Some((second, first)),
+        [x, y] if x != y && *x == f.id => Some(unit(first)),
+        [x, y] if x != y && *y == f.id => Some(unit(second)),
         _ => None,
     }
+}
+
+/// [`normal_on`] of both faces.
+fn exact(e: &Edge, a: &Face, b: &Face) -> Option<(V, V)> {
+    normal_on(e, a).zip(normal_on(e, b))
 }
 
 /// True when the two faces of `e` meet at an angle: their exact normals differ by more than

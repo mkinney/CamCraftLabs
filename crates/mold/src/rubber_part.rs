@@ -7,6 +7,7 @@
 
 use crate::catalog::{f1, f2, t, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::round_radius::straight;
 use crate::rubber_round::rings;
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -203,6 +204,13 @@ pub fn corners(
             && span_deg(f).is_some_and(|s| s <= ROUND_SPAN)
         {
             rounds.push((vec![f.id], r, f.origin.unwrap_or([0.0; 3])));
+        }
+    }
+    // The same round as a freeform face (CamCraftLabs#1081).
+    for r in straight(brep) {
+        let along = dot(unit(sub(r.ends[1], r.ends[0])), pull).abs() > ALONG;
+        if along && r.turn <= ROUND_SPAN {
+            rounds.push((vec![r.face], r.round.radius, middle(&r.ends)));
         }
     }
     for (faces, r, at) in rounds {

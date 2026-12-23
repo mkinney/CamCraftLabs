@@ -4,6 +4,7 @@
 
 use crate::catalog::{f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::round_radius::inside_under;
 use crate::rules::Rules;
 use crate::sample::dist;
 use crate::topo::{cluster, is_concave_edge, is_sharp_edge, middle, pair};
@@ -106,8 +107,13 @@ fn limit_where(
             },
         ));
     }
-    for g in cyl::groups(brep).into_iter().filter(|g| !g.is_hole()) {
-        if g.radius >= limit - 1e-6 || !keep(&g.faces) {
+    let rounds = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| !g.is_hole() && g.radius < limit - 1e-6)
+        .map(|g| (g.faces, g.radius, g.centre))
+        .chain(inside_under(brep, limit - 1e-6));
+    for (faces, r, at) in rounds {
+        if !keep(&faces) {
             continue;
         }
         out.push(hit(
@@ -115,17 +121,13 @@ fn limit_where(
             HitSpec {
                 rule,
                 severity: None,
-                what: tr!(
-                    "corner.round.what",
-                    r = f2(g.radius),
-                    faces = face_list(&g.faces)
-                ),
-                detail: faces_near(&g.faces, g.centre),
-                measure: Some((tr!("corner.round.measure", r = f2(g.radius)), need.clone())),
+                what: tr!("corner.round.what", r = f2(r), faces = face_list(&faces)),
+                detail: faces_near(&faces, at),
+                measure: Some((tr!("corner.round.measure", r = f2(r)), need.clone())),
                 extra: String::new(),
                 first_fix: None,
-                faces: g.faces,
-                at: g.centre,
+                faces,
+                at,
             },
         ));
     }

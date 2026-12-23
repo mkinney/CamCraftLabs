@@ -1,9 +1,9 @@
 //! MOLD-WALL-VAR (CamCraftLabs#649): how much the main walls of a part vary overall, as
 //! (thickest - thinnest) / nominal, against the limit of the resin's family. The main walls are
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
-//! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
-//! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`).
-//! The taper that the required draft gives a wall along the pull is not variation.
+//! thick sections (MOLD-THICK), marked flow leaders, regions too small to be a main wall, lengths
+//! through a solid part, where the inside ball nowhere fills the ray (`solid`), and those to the
+//! round in the corner of two walls (`root_rounds`). The taper of the required draft is no variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
 
@@ -156,6 +156,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
+    out_of_it.extend(crate::round_radius::root_rounds(p.brep, nominal));
     let pairs = solid::pairs(p, nominal);
     // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())

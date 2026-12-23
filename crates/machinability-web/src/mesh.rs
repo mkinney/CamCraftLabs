@@ -30,6 +30,10 @@ pub trait Chart {
     fn isometric(&self) -> bool {
         false
     }
+    /// True for a surface that is none of the elementary ones: a B-spline or a swept one.
+    fn freeform(&self) -> bool {
+        false
+    }
     /// |dS/du x dS/dv| at (u, v): the surface area per unit of (u, v) area, when known.
     fn area_element(&self, _u: f64, _v: f64) -> Option<f64> {
         None
@@ -246,13 +250,12 @@ pub fn mesh_face(
     // With an interior grid, a long boundary segment (a straight edge has only its two ends)
     // would leave long triangles between it and the grid that cut through a curved face: the
     // segment gets points at the grid step, on its straight chord (so the neighbour face, which
-    // has the same chord, meets it without a gap); a whole number of steps within the rounding
-    // noise keeps its points (CamCraftLabs#1081).
+    // has the same chord, meets it without a gap).
     let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = if lay.ustep.is_some() || lay.vstep.is_some()
     {
         kept.iter()
             .zip(&uv_loops)
-            .map(|(lp, uvs)| densify(lp, uvs, lay.ustep, lay.vstep))
+            .map(|(lp, uvs)| densify(lp, uvs, (lay.ustep, lay.vstep), chart.freeform()))
             .unzip()
     } else {
         (kept, uv_loops)

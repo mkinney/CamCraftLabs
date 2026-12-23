@@ -7,6 +7,7 @@ Usage: step_to_json.py <file.step | -> [deflection_mm]   ("-" reads the STEP tex
 """
 
 import json
+import math
 import os
 import sys
 
@@ -109,6 +110,21 @@ def face_record(face, index):
         t = d[0] * a.X() + d[1] * a.Y() + d[2] * a.Z()
         radial = [d[0] - t * a.X(), d[1] - t * a.Y(), d[2] - t * a.Z()]
         rec["concave"] = (radial[0] * n.X() + radial[1] * n.Y() + radial[2] * n.Z()) < 0
+    if kind == "torus":
+        # The round that the torus is: the radius of its tube, and an inside one when the outward
+        # normal points to the middle of the tube (CamCraftLabs#1081).
+        tor = surf.Torus()
+        rec["radius"] = tor.MinorRadius()
+        p, o = surf.Value(um, vm), tor.Location()
+        # u runs round the axis: the way out from it at um, in the plane of the tube's middle.
+        x, y = tor.XAxis().Direction(), tor.YAxis().Direction()
+        c, s, major = math.cos(um), math.sin(um), tor.MajorRadius()
+        tube = [
+            p.X() - o.X() - major * (x.X() * c + y.X() * s),
+            p.Y() - o.Y() - major * (x.Y() * c + y.Y() * s),
+            p.Z() - o.Z() - major * (x.Z() * c + y.Z() * s),
+        ]
+        rec["concave"] = (tube[0] * n.X() + tube[1] * n.Y() + tube[2] * n.Z()) < 0
     # mesh
     loc = TopLoc_Location()
     tri = BRep_Tool.Triangulation_s(face, loc)

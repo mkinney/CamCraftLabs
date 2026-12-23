@@ -1,6 +1,6 @@
 ---
 issue: 1081
-summary: "the B-rep edge carries the outward normals of its two faces at its middle, written by both readers from their exact surfaces; mold takes from them whether the edge is sharp and whether it is inside or outside, and falls back to the mesh when they are absent or unsound; densify no longer splits a whole grid step into two by rounding noise"
+summary: "the B-rep edge carries the outward normals of its two faces at its middle, written by both readers from their exact surfaces; mold takes from them whether the edge is sharp and whether it is inside or outside, and falls back to the mesh when they are absent or unsound; a torus face carries the radius of its tube and its side, and each rule with a least radius takes the true radius of the round next to a tangent edge; densify no longer splits a whole grid step of a freeform face into two by rounding noise; MOLD-WALL-VAR takes no main wall from the round in the corner of two walls"
 ---
 
 ## CamCraftLabs#1081 - the edge verdict from the readers' exact surface normals
@@ -24,8 +24,42 @@ to unit first):
   a feather edge the cross product gives no direction, and the mesh decides as before.
 
 Without sound normals the mesh decides both (`is_sharp`, `is_concave`). `densify` of the browser
-reader keeps a boundary segment whose (u, v) length is a whole number of grid steps within rounding
-noise (`NOISE`, 1e-9).
+reader keeps a boundary segment of a freeform face whose (u, v) length is a whole number of grid steps
+within rounding noise (`NOISE`, 1e-9). The meshes of cones, spheres and tori stay as they were:
+nothing is fitted to them where the file gives the surface, and another mesh moves the wall measures
+that lie next to a limit.
+
+**The radius next to a tangent edge.** An edge that the normals call tangent no longer counts as a
+corner of radius 0, so a rule with a least radius needs the radius of the round there, and the mesh can
+read far too large: a turned rim of 1.5 mm at a radius of 59 mm passed the 4.76 mm of `ROTO-CORNER`.
+`mold::round_radius` gives the true one:
+
+- A torus: `Face.radius` is the radius of its tube and `Face.concave` whether the round is an inside
+  one, written by both readers from the surface. (Both fields were empty for a torus before. A reader
+  of the B-rep that means a cylinder must ask for the kind; all of ours do.) `ROTO-CORNER` takes this
+  radius alone; the mesh of the flat or the wall beside it is not asked.
+- A freeform face: on an arc a point is the centre plus r times the normal, so two edges across the
+  round from each other, with their exact normals, give r and the side. It is the mean radius of a
+  round that bends unevenly, so `ROTO-CORNER` takes the smaller one of it and of the mesh at the edge.
+
+`ROTO-CORNER`, `MOLD-CORNER`, `CAST-FILLET`, `CAST-JUNCTION` and `RUBBER-CORNER` use it. The other rules
+that ask for a radius or a sharp edge were read and need no change: the outside corners of
+`MOLD-CORNER`, snap roots, bosses, ribs, gussets, hinges and knife edges take cylinders by their radius,
+or only want to know that the edge is sharp. A B-rep without the radius or the normals (a stored
+`.brep.json`) gets the findings that it had.
+
+**The fluted cup has no `MOLD-WALL-VAR`.** Main says that its walls go from 6.00 to 7.21 mm (19 %), on
+four files that are one solid; the reader's new mesh dropped that by chance. By the exact surfaces
+(inner cone of 1.5 degrees, R7.5 flutes, R4 root round, floor at 6 mm) the walls along the cup are
+5.53 to 5.79 mm once the draft that the rules ask for is taken out, and the floor is 6.00 mm: about 8 %
+from the thinnest to the thickest, under the 12.5 % of polypropylene. The 7.21 mm is the way from a
+flute to the root round, 7.07 to 7.39 mm on 1.3 % of the area. That is the corner of the wall and the
+floor, and whether main reports it depends on the mesh (at 0.09, 0.07, 0.03, 0.02 and 0.01 mm
+deflection it does, at 0.05 mm it does not, and neither on the stored `.brep.json`). So no finding is
+the right answer, and the rule no longer takes a main wall from an inside torus with a smaller radius
+than the nominal wall that runs tangent into another face (`root_rounds`). The cup now has no finding
+at any of these meshes. A cylinder in the corner of two straight walls is not left out: that would
+change main's answers on parts outside this issue.
 
 **Why.** The mesh fits of CamCraftLabs#1075 and #1079 judge an edge by fitting its mesh rows. On the
 meshes of CamCraftLabs#1081 they are wrong: a crease of 2.29 degrees between two freeform faces reads
@@ -41,9 +75,9 @@ browser reader, by the normals against by the mesh alone:
 - A flat into a cubic Bezier, 1.5 to 8 degrees, nine bends each: 45 of 45 inside creases get
   `MOLD-CORNER` (30 by the mesh), and 0 of 45 outside ones (11 by the mesh).
 - All 185 STEP files under `data/` (8,819 edges, each with both normals): the verdict sharp or tangent
-  differs on 214 edges, 4 of them on the solids of this issue. Of the other 210, 201 go from sharp to
-  tangent (128 sphere/torus, 24 between freeform faces, 18 cone/torus, 16 cone/cone, 9 plane/torus,
-  6 torus/torus), and 9 from tangent to sharp: the edges where a cylinder of a mold half meets a cone
+  differs on 435 edges, 4 of them on the solids of this issue. Of the other 431, 422 go from sharp to
+  tangent (264 sphere/torus, 65 cylinder/torus, 29 plane/torus, 24 between freeform faces, 18
+  cone/torus, 16 cone/cone, 6 torus/torus), and 9 from tangent to sharp: the edges where a cylinder of a mold half meets a cone
   of 1.2 degrees (`clean-morgan`, `epoxy-clean`, `pin-clean`, `pin-draft-2`).
 - On the stored parts no `MOLD-CORNER` place is new. The false ones on the cups, the lofts, the rubber
   rings and the mold halves go. Each sharp edge whose side changed is now an outside one; the seven of
@@ -63,7 +97,7 @@ browser reader, by the normals against by the mesh alone:
 - Taking the mesh fit away: a stored `.brep.json` and an older reader carry no normals, so the fit
   stays as the fallback, with its limits written down in `docs/mold.md`.
 
-**Cost to change.** The field and where the two readers compute it: `machinability::brep`,
+**Cost to change.** The fields and where the two readers compute them: `machinability::brep`,
 `machinability-web/src/step.rs` and `chart.rs`, and `tools/step-reader/step_to_json.py`; the call
 sites of `is_sharp_edge` and `is_concave_edge` in `mold` and `moldability-plugin`. Code that moves or
 mirrors a B-rep must move these normals with it (nothing outside the tests does so today). A reader

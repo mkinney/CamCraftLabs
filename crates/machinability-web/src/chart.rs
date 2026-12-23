@@ -62,6 +62,22 @@ pub fn cylinder_chart(c: &CylindricalSurface, surface: &Surface) -> Result<Cylin
     })
 }
 
+/// The radius of the tube of a STEP `toroidal_surface` (model units), and whether the surface's
+/// normal points away from the middle of the tube. None for any other surface.
+pub fn torus_tube(surface: &Surface) -> Option<(f64, bool)> {
+    let Surface::ElementarySurface(ElementarySurface::ToroidalSurface(_)) = surface else {
+        return None;
+    };
+    // v goes round the tube (ISO 10303-42): two points half a turn apart are a diameter.
+    let (a, b) = (
+        p(surface.subs(0.0, 0.0)),
+        p(surface.subs(0.0, std::f64::consts::PI)),
+    );
+    let r = len(sub(a, b)) / 2.0;
+    let away = dot(w(surface.normal(0.0, 0.0)), sub(a, b)) > 0.0;
+    (r > 1e-9 && r.is_finite()).then_some((r, away))
+}
+
 fn mid_params(s: &Surface) -> (f64, f64) {
     let (ur, vr) = s.try_range_tuple();
     let mid = |r: Option<(f64, f64)>| {
@@ -205,6 +221,9 @@ impl Chart for GenericChart<'_> {
     }
     fn periods(&self) -> (Option<f64>, Option<f64>) {
         (self.s.period_u(), self.s.period_v())
+    }
+    fn freeform(&self) -> bool {
+        !matches!(self.s, Surface::ElementarySurface(_))
     }
     fn area_element(&self, u: f64, v: f64) -> Option<f64> {
         let a = len(cross(w(self.s.uder(u, v)), w(self.s.vder(u, v))));
