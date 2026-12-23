@@ -73,7 +73,7 @@ Der er ingen fane til tilkørsel/frakørsel og ingen fane til tilspænding: tilk
 
 **Korrektur.** Wire Contour har en korrekturtilstand: computer, styring eller slid. Med computerkorrektur skriver postprocessoren banen for trådens centrum. Med korrektur i styringen skriver en postprocessor, der understøtter det (Sodick LN2W-postprocessoren), maskindelens kontur og lader styringen lægge trådens offset på med G41 / G42. Trådreglerne vurderer stadig banen for trådens centrum i hver tilstand. En postprocessor, der ikke kan skrive styringens offset, afviser det og nævner det ved navn.
 
-**Føringernes rækkevidde.** En maskindel, hvis referencepunkt ligger i maskindelens bund, kan postprocesseres, når den nedre føring står i Z0. Kontrollen af føringernes rækkevidde opfatter ikke afrundingsstøj i kommatal som et mellemrum, og dens meddelelser udskriver aldrig "-0.000".
+**Føringernes rækkevidde.** En maskindel, hvis nulpunkt ligger i maskindelens bund, kan postprocesseres, når den nedre føring står i Z0. Kontrollen af føringernes rækkevidde opfatter ikke afrundingsstøj i kommatal som et mellemrum, og dens meddelelser udskriver aldrig "-0.000".
 
 **Starthul.** Indtast dets X og Y; det vælges ikke i visningsvinduet. For en matrice er det et hul i udfaldsstykket, inden for profilen; for et stempel er det et hul eller råemnets kant uden for den. I begge tilfælde skal det ligge længere fra profilen end snitfugens forskydning.
 
@@ -103,7 +103,7 @@ Noten nævner også de smalle indsnit: et lavvandet indsnit eller en not, der er
 
 ## Agie Wire EDM (AgieVision)
 
-Monter **AGIECUT Classic 2S (template)**, og konfigurer den til den installerede maskine. I maskinens **EDM**-indstillinger skal du tilføje skrubbetingelsen `AGIE_QN2` for koldarbejdsstål (materiale 0001) og Berco Cut 0.25 mm tråd. Indstil gnistgabet for forhåndsvisningen til 0.005 mm. Brug et rektangulært råemne inden for XY-området på 350 × 250 mm med det første, uroterede emnereferencepunkt på råemnets overside. Gnistgabet for forhåndsvisningen placerer tråden i CamCraft. Styringen bruger sin egen teknologi til at forskyde den nominelle kontur.
+Monter **AGIECUT Classic 2S (template)**, og konfigurer den til den installerede maskine. I maskinens **EDM**-indstillinger skal du tilføje skrubbetingelsen `AGIE_QN2` for koldarbejdsstål (materiale 0001) og Berco Cut 0.25 mm tråd. Indstil gnistgabet for forhåndsvisningen til 0.005 mm. Brug et rektangulært råemne inden for XY-området på 350 × 250 mm med det første, uroterede emnenulpunkt på råemnets overside. Gnistgabet for forhåndsvisningen placerer tråden i CamCraft. Styringen bruger sin egen teknologi til at forskyde den nominelle kontur.
 
 Generer en lodret **Wire Contour**, og vælg **Agie Wire EDM (AgieVision)** i **Post**. Vælg **One program** og en ny jobmappe. Indstil **Separation cut length (mm)** til 1.0 for lukkede snit og 0 for en åben afskæring. Jobbet åbnes med nul gnisttrin. Hold dets ISO-, SBR- og SBL-filer samlet. Gennemgå den effektive kvalitet, og tildel den tilsvarende TECCUT-teknologi på styringen. Kontroller det faktiske nulpunkt, vandringen og forskydningerne i FORMALCHECK og GRAFICHECK, før du skærer. Kontroller adskillelsen og understøtningen for hvert frigjort stykke ved lukkede snit.
 
@@ -242,7 +242,7 @@ En sænkgnistoperation monterer kun en sænkgnistelektrode, og ingen anden type 
 | Geometry | EDM-betingelse | (tom) - indtast maskinens betingelses-id |
 | Højder | Tilkørselsplan | udkastets sikkerhedsafstandsplan |
 | Højder | Emnets overside | modellens overside |
-| Højder | Referencelinje for formværktøjshulrummets bund | modellens underside |
+| Højder | Referenceniveau for formværktøjshulrummets bund | modellens underside |
 | Gennemløb | Dybde fra | Emnets overside (dybde nedad); eller formværktøjshulrummets bund (afstand opad); eller elektrodens spids (nedad fra tilkørslen) |
 | Gennemløb | Dybde | 5 mm |
 | Gennemløb | Rotér visning | Ingen (almindelig indstikning); eller cirkulær, vektor, planetarisk |
@@ -253,11 +253,11 @@ En sænkgnistoperation monterer kun en sænkgnistelektrode, og ingen anden type 
 
 Der er ingen fane for tilkørsel/frakørsel: elektroden går lige ned.
 
-**Dybde.** Dybden regnes fra den referencelinje, du vælger: nedad fra emnets overside, opad fra referencelinjen for formværktøjshulrummets bund (en afstand, der efterlades over den; 0 gnister præcis til den) eller nedad fra tilkørselsplanet. Uanset hvad du vælger, må gnistbunden ikke komme forbi referencelinjen for hulrummets bund eller modellens laveste punkt, og den skal ligge under emnets overside.
+**Dybde.** Dybden regnes fra det referenceniveau, du vælger: nedad fra emnets overside, opad fra referenceniveauet for formværktøjshulrummets bund (en afstand, der efterlades over den; 0 gnister præcis til den) eller nedad fra tilkørselsplanet. Uanset hvad du vælger, må gnistbunden ikke komme forbi referenceniveauet for hulrummets bund eller modellens laveste punkt, og den skal ligge under emnets overside.
 
 **Orbit.** En cirkulær orbit kører én gang rundt i en cirkel med orbitradius ved gnistbunden; en vektororbit går ud og tilbage langs det angivne antal jævnt fordelte retninger; en planetarisk orbit bevæger sig udad i en spiral over det angivne antal omgange og kører derefter cirklen. Hver af dem vender tilbage til centrum før tilbagekørslen. Mønsteret skal være et, som maskinen opfører, og radius skal være inden for dens maksimum.
 
-Noterne til den genererede bane angiver dybden og referencelinjen, gnistbunden og spidsens Z, gnistgabet og referencelinjen for formværktøjshulrummets bund samt orbittens mønster, radius og antal bevægelser.
+Noterne til den genererede bane angiver dybden og referenceniveauet, gnistbunden og spidsens Z, gnistgabet og referenceniveauet for formværktøjshulrummets bund samt orbittens mønster, radius og antal bevægelser.
 
 **Dimensionering til skrub og slet.** **Electrode pass** vælger Single electrode (én elektrode), Rough (med undermål) eller Finish (på mål). Rough og Finish angiver også **Finished cavity X/Y**. Betingelsens undermål dimensionerer elektroden. Målkontrollen medregner to gange summen af gnistgabet og orbitradius i XY. En skrubelektrode skal holde sig inden for det færdige formværktøjshulrum; en sletelektrode skal nå dets mål. Spidsens afstand til bunden er undermålet minus orbitradius. En vektororbit til slet kræver et antal retninger, der er deleligt med fire, for at nå alle fire vægge. En orbit, der gnister for meget eller efterlader en sletgnistning under mål, afvises.
 
@@ -317,8 +317,8 @@ Om dybden og elektroden (hver meddelelse begynder med "sinker burn:"):
 
 - "a depth of ... from the ... burns nothing - state a positive depth" (en dybde på ... fra ... brænder intet - angiv en positiv dybde);
 - "the servo feed ... must be positive" (servotilspændingen ... skal være positiv);
-- "the cavity floor datum (...) stands above the work top (...)" (referencelinjen for formværktøjshulrummets bund (...) ligger over emnets overside (...));
-- "a depth of ... from the ... reaches Z ..., past the cavity floor datum at Z ..." (en dybde på ... fra ... når Z ..., forbi referencelinjen for formværktøjshulrummets bund ved Z ...) - brænd mindre dybt, eller sænk referencelinjen, hvis formværktøjshulrummet virkelig går dybere;
+- "the cavity floor datum (...) stands above the work top (...)" (referenceniveauet for formværktøjshulrummets bund (...) ligger over emnets overside (...));
+- "a depth of ... from the ... reaches Z ..., past the cavity floor datum at Z ..." (en dybde på ... fra ... når Z ..., forbi referenceniveauet for formværktøjshulrummets bund ved Z ...) - brænd mindre dybt, eller sænk referenceniveauet, hvis formværktøjshulrummet virkelig går dybere;
 - "a depth of ... from the ... reaches Z ..., past the model's floor at Z ..." (en dybde på ... fra ... når Z ..., forbi modellens bund ved Z ...);
 - "the burn floor Z ... does not enter the work (its top is Z ...)" (brændingens bund Z ... går ikke ind i emnet (emnets overside er Z ...));
 - "the approach plane Z ... must stand above the work top Z ..." (tilgangsplanet Z ... skal ligge over emnets overside Z ...) - hæv tilgangsplanet på fanen Heights;

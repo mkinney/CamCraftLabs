@@ -125,7 +125,7 @@ Testmaskindele er værdifulde: virkelige former finder virkelige fejl. Hvis du k
 
 CamCraft er et clean-room-projekt: det er udelukkende bygget på offentlige standarder, manualer til styringer og maskiner, generel viden om bearbejdning og vores egne test - aldrig på kode eller output fra et andet CAM-produkt. Det holder projektet frit at bruge og dele. I praksis:
 
-- **Velkommen:** dine egne modeller og projektfiler; programmer, du har skrevet i hånden; manualer til styringer og maskiner; offentlige G-kode-referencer (RS-274, ISO 6983); målinger og fotos fra din egen maskine.
+- **Modtages gerne:** dine egne modeller og projektfiler; programmer, du har skrevet i hånden; manualer til styringer og maskiner; offentlige G-kode-referencer (RS-274, ISO 6983); målinger og fotos fra din egen maskine.
 - **Send venligst ikke:** G-kode eller postprocessorer, der er lavet af et andet CAM-program (for eksempel Fusion 360 eller HSMWorks), deres værktøjsbiblioteker, skærmbilleder af deres dialogbokse eller tekst kopieret fra deres hjælp. Selv som et eksempel på "sådan bør det se ud" kan vi ikke læse det. Beskriv i stedet den ønskede funktionsmåde med dine egne ord.
 
 ## Din agent hjælper med mere end kode

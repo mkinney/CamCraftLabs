@@ -66,7 +66,7 @@ Angiv manifestværdier på øverste niveau, før hooks. Booleske kapabilitetsfla
 | `wcsRotation` | Implementerer WCS-rotation i styringen. Maskinen skal også angive, at den understøtter koordinatrotation. |
 | `toolChangeMacros` | Valgfri `{before: "...", after: "..."}` NC-strenge omkring det første værktøjsskift og hvert anderledes værktøjsnummer. Gentagne værktøjsnumre kalder stadig hooket. |
 
-Definer `workOffsetName(n)` for at vise styringens navn for den indekserede nulpunktforskydning `n` i brugerfladen. Det er en hjælpefunktion til visning, ikke et bevægelseshook. En opspænding med maskindelen i spindlen skriver hver sektion ved nulpunktforskydningen for bordstationen til sektionens værktøj, ikke ved opspændingens plads til nulpunktforskydning. Afvisningen af en drejet nulpunktforskydning nævner det stationsord. NC-simuleringen gør det samme for en aktiv opspænding med maskindelen i spindlen: et program, der angiver et stationsord, afvises med en meddelelse, der navngiver det (ordet, bordværktøjet og opspændingen, og et referencepunkt, som kalderen leverer, ophæver ikke afvisningen), og et ord, som ingen station i brug angiver, afvises som en uoverensstemmelse, der navngiver stationsordene. Postprocessoren lægger en sådan sektion på XZ-meridianen og spejler en `+X`-station, hvilket simuleringens koordinatramme ikke kan invertere. Den udskrevne G-kode ændres ikke. En drejet nulpunktforskydning på en opspænding med maskindelen i spindlen afvises med en begrundelse: bordstationens sektion er maskindelens position set fra værktøjet på bordet, og den har ingen WCS-rotation. NC-simuleringen afviser også et drejet WCS, fordi den kun kan afbilde et retvinklet WCS (et referencepunkt og et aksefortegn, ingen rotation).
+Definer `workOffsetName(n)` for at vise styringens navn for den indekserede nulpunktforskydning `n` i brugerfladen. Det er en hjælpefunktion til visning, ikke et bevægelseshook. En opspænding med maskindelen i spindlen skriver hver sektion ved nulpunktforskydningen for bordstationen til sektionens værktøj, ikke ved opspændingens plads til nulpunktforskydning. Afvisningen af en drejet nulpunktforskydning nævner det stationsord. NC-simuleringen gør det samme for en aktiv opspænding med maskindelen i spindlen: et program, der angiver et stationsord, afvises med en meddelelse, der navngiver det (ordet, bordværktøjet og opspændingen, og et nulpunkt, som kalderen leverer, ophæver ikke afvisningen), og et ord, som ingen station i brug angiver, afvises som en uoverensstemmelse, der navngiver stationsordene. Postprocessoren lægger en sådan sektion på XZ-meridianen og spejler en `+X`-station, hvilket simuleringens koordinatramme ikke kan invertere. Den udskrevne G-kode ændres ikke. En drejet nulpunktforskydning på en opspænding med maskindelen i spindlen afvises med en begrundelse: bordstationens sektion er maskindelens position set fra værktøjet på bordet, og den har ingen WCS-rotation. NC-simuleringen afviser også et drejet WCS, fordi den kun kan afbilde et retvinklet WCS (et nulpunkt og et aksefortegn, ingen rotation).
 
 Et ikke-erklæret `serves` tillader ikke plasma- eller EDM-arbejde. På andre maskiner kontrollerer appen også, om postprocessoren bruger en dialekt til fræsning eller drejning.
 
@@ -74,7 +74,7 @@ Hver post i `declaredOptions` har en `type` og en `default`, der passer til type
 
 ## Rækkefølge og argumenter for hooks
 
-Initialiseringen indlæser scriptet, validerer indstillingerne og de understøttede koordinattransformationer og offentliggør derefter `machine`, `program`, `programTools` og `postOptions`. Den kalder `onOpen()` én gang. Derefter køres posterne i strømmens rækkefølge. Tabellen beskriver hændelser og er ikke et krav om at kalde hver række. `onClose()` køres én gang efter den sidste post.
+Initialiseringen indlæser scriptet, validerer indstillingerne og de understøttede koordinattransformationer og offentliggør derefter `machine`, `program`, `programTools` og `postOptions`. Den kalder `onOpen()` én gang. Derefter køres inputrecords i strømmens rækkefølge. Tabellen beskriver hændelser og er ikke et krav om at kalde hver række. `onClose()` køres én gang efter den sidste record.
 
 | Hændelse | Hooks og argumenter |
 |---|---|
@@ -88,8 +88,8 @@ Initialiseringen indlæser scriptet, validerer indstillingerne og de understøtt
 | Korrektur | `onRadiusCompensation(side)`, hvor siden er `left`, `right` eller `off`. |
 | Start og slut på en gevindcyklus | `onThreadCycle()` og `onThreadCycleEnd()`. Eksplicitte bevægelsesgennemløb følger stadig; en postprocessor med indbygget cyklus skal selv filtrere disse gennemløb fra. |
 | Håndtering af maskindele | `onPartLoading()`, `onPartUnloading()`, `onPartTransfer()`. |
-| Anmodning om måling | `onProbe()`. Dette er adskilt fra tastebevægelser. |
-| Tastebevægelse og resultat | `onProbeMove()`, `onProbeRetreat()`, `onProbeGuard()`, `onProbeResult()`. |
+| Anmodning om måling | `onProbe()`. Dette er adskilt fra probningsbevægelser. |
+| Probningsbevægelse og resultat | `onProbeMove()`, `onProbeRetreat()`, `onProbeGuard()`, `onProbeResult()`. |
 | Plasmaheader og brænder | `onPlasma()`, `onTorchOn()`, `onTorchOff()`. |
 | Mærkning | `onMark()`: ét mærke i det punkt, hvor den sidste bevægelsespost sluttede, under en `PLASMA`-header, der angiver `MARK<ms>`. `properties.MarkDwell` er tiden i sekunder. `properties.MarkHead` er `torch` eller `marker`; for `marker` giver `machine.markingHead` `dx`, `dy` (mm), `on` og `off`, eller er `null`, når maskinfilen ikke angiver et mærkehoved. Motoren afviser en `MARK`, når scriptet ikke har `onMark`, når ingen header angiver dvæletiden, eller når brænderen er tændt. |
 | THC-lås ved plasma | `onThcOff()` starter låsen af højdereguleringen før dens første bevægelse. `onThcOn()` afslutter låsen efter dens sidste bevægelse. Ingen af de to hooks tager argumenter. |
@@ -98,13 +98,13 @@ Initialiseringen indlæser scriptet, validerer indstillingerne og de understøtt
 | Stråle ved vandskæring | `onJetOn()` og `onJetOff()`: strålen åbner før den næste bevægelsespost og lukker efter den forrige, under sektionens `WATERJET`-header. |
 | Programslut | `onClose()` |
 
-Kun den bogstavelige værdi `false` fra `onCommand` filtrerer den pågældende bevægelse eller cyklus fra. Motoren tæller de frafiltrerede poster og viser dem i sporingen. En frafiltreret bevægelse flytter ikke motorens position: den næste post starter i det sidste punkt, som programmet skrev. En frafiltreret cyklus starter stadig den næste kæde ved hullet (X, Y, R). Et program med en frafiltreret post er ufuldstændigt. Appen afviser det og skriver ingen fil; afvisningen angiver antallet og hver `message()` fra postprocessoren. Værktøjet `post` afviser det også, medmindre du angiver `--allow-swallowed`. Livscyklushooks, herunder taste- og brænderhændelser, går uden om `onCommand`. De fleste hooks kan udelades, men motoren afviser manglende hooks til korrektur, beskyttet tastning eller styring af brænderen, når de pågældende poster forekommer. THC-låse og navngivne signaler kræver begge hooks i deres par og en tændt brænder. Anden adfærd, der ikke understøttes, skal kalde `message()` med en klar årsag.
+Kun den bogstavelige værdi `false` fra `onCommand` filtrerer den pågældende bevægelse eller cyklus fra. Motoren tæller de frafiltrerede records og viser dem i sporingen. En frafiltreret bevægelse flytter ikke motorens position: den næste record starter i det sidste punkt, som programmet skrev. En frafiltreret cyklus starter stadig den næste kæde ved hullet (X, Y, R). Et program med en frafiltreret record er ufuldstændigt. Appen afviser det og skriver ingen fil; afvisningen angiver antallet og hver `message()` fra postprocessoren. Værktøjet `post` afviser det også, medmindre du angiver `--allow-swallowed`. Livscyklushooks, herunder probnings- og brænderhændelser, går uden om `onCommand`. De fleste hooks kan udelades, men motoren afviser manglende hooks til korrektur, beskyttet probning eller styring af brænderen, når de pågældende records forekommer. THC-låse og navngivne signaler kræver begge hooks i deres par og en tændt brænder. Anden adfærd, der ikke understøttes, skal kalde `message()` med en klar årsag.
 
 ## Inputposter
 
-Strømmen i `.cnc` starter med `; HSMW-CNC v1`. Uden denne header accepterer parseren det ældre `.cl`-format. Geometrien bruger heltal i mikrometer; tilspændinger bruger mm/min ganget med 1000; ord for drejeakser bruger tusindedele af en grad. Hooks modtager millimeter, mm/min, grader og sekunder. Parseren normaliserer ældre cyklusmarkører til programrækkefølge, før den tildeler postindekser til sporingen.
+Strømmen i `.cnc` starter med `; HSMW-CNC v1`. Uden denne header accepterer parseren det ældre `.cl`-format. Geometrien bruger heltal i mikrometer; tilspændinger bruger mm/min ganget med 1000; ord for drejeakser bruger tusindedele af en grad. Hooks modtager millimeter, mm/min, grader og sekunder. Parseren normaliserer ældre cyklusmarkører til programrækkefølge, før den tildeler recordindekser til sporingen.
 
-| Post | Indhold |
+| Record | Indhold |
 |---|---|
 | `PARAM name value` | Navngivet værdi; strenge kan indeholde mellemrum. Reelle værdier bruger seks decimaler i skriveren. |
 | `WARN text` | Verifikationsadvarsel, der tælles og sendes til `onComment`. |
@@ -112,7 +112,7 @@ Strømmen i `.cnc` starter med `; HSMW-CNC v1`. Uden denne header accepterer par
 | `SECTION label` / `ENDSECTION` | Grænser for en operation. |
 | `Rapid X i Y i Z i` | Absolut slutpunkt for ilgang. |
 | `Feed X i Y i Z i F i` | Absolut slutpunkt for tilspændingsbevægelse og tilspænding. |
-| `Plunge X i Y i Z i F i` | Absolut slutpunkt for indstikning og tilspænding. |
+| `Plunge X i Y i Z i F i` | Absolut slutpunkt for indstikning samt tilspændingen. |
 | `Arc CW` eller `Arc CCW`, efterfulgt af XYZ/F og to centerord | `I J` vælger XY, `I K` vælger XZ, `J K` vælger YZ. Centrene er absolutte, trods egenskabsnavnet `IJKIncrement`. |
 | Bevægelsessuffiks `A i B i C i` | Kommanderede værktøjsvinkler. De placerer spidsen; de indebærer ikke korrektur for drejepunktet. |
 | `CYCLE TYPE X… Y… Z… R… ENTRY… Q… P… F… AT…` | Fast cyklus. R er højden for tilbagekørsel, ENTRY er indkørselshøjden, Q er dybden pr. hak (peck), P er dvæletid i millisekunder, AT er kædens ankerpunkt. |
@@ -137,17 +137,17 @@ Cyklustyperne er `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, 
 
 ## Egenskaber, der er tilgængelige for hooks
 
-`properties` (også `W`) indeholder akkumulerede parametre og den aktuelle posts værdier. Test valgfrie værdier før brug. Manglende ord for drejeakser er fraværende, ikke nul. Træk `OriginX/Y/Z` fra absolutte positioner ved udskrivning i nulpunktforskydningen. Træk ikke referencepunktet fra inkrementer. Motoren anvender erklærede transformationer for WCS og maskinakser før hooks.
+`properties` (også `W`) indeholder akkumulerede parametre og den aktuelle records værdier. Test valgfrie værdier før brug. Manglende ord for drejeakser er fraværende, ikke nul. Træk `OriginX/Y/Z` fra absolutte positioner ved udskrivning i nulpunktforskydningen. Træk ikke nulpunktet fra inkrementer. Motoren anvender erklærede transformationer for WCS og maskinakser før hooks.
 
 | Egenskaber | Betydning |
 |---|---|
-| `StartX`, `StartY`, `StartZ`; `X`, `Y`, `Z` | Punktet før posten og postens slutpunkt, i mm. For en cyklus er XYZ centrum i XY og bunden i Z. |
+| `StartX`, `StartY`, `StartZ`; `X`, `Y`, `Z` | Punktet før recorden og recordens slutpunkt, i mm. For en cyklus er XYZ centrum i XY og bunden i Z. |
 | `A`, `B`, `C` | Valgfrie kommanderede vinkler i grader. |
 | `IJKIncrement`; `CircularPlane`; `CircularDirection` | Absolut centerobjekt `{I,J}`, `{I,K}` eller `{J,K}`; plan `XY`, `XZ`, `YZ`; retning `CW` eller `CCW`. |
 | `FeedRate` | Tilspænding i mm/min. |
 | `ToolNumber`, `ToolName`, `ToolDiameter`, `ToolKind`, `ToolCornerRadius` | Værktøjets identitet og geometri. Hjørneradius medtages kun, når den er positiv. |
 | `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | RPM; valgfrie anmodninger om `reverse` for spindlen; valgfrit `radial` arbejde med drevet værktøj. |
-| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Indeks for nulpunktforskydningen eller ældre G-ord samt opspændingens referencepunkt i mm. |
+| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Indeks for nulpunktforskydningen eller ældre G-ord samt opspændingens nulpunkt i mm. |
 | `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Råemnets grænser og svingradius ved drejning i mm. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Spejlvendte X/Y-bogstaver; WCS-drejning om Z (yaw) i grader; rotationstilstand `bake` eller `control`. |
 | `Coolant`; `AfterOperation`; `SetupChange` | Ønsket kølemiddel, handling ved sektionens afslutning og navnet på næste opspænding ved skift af opspænding. Uangivet kølemiddel betyder overskylning (flood); uangivet handling betyder, at der fortsættes. |
@@ -250,11 +250,11 @@ Installerede builds kan kalde `post` direkte (`post.exe` på Windows). Tilføj `
 
 Læs `example.nc`, advarselslisten og `trace.txt`. En sporingsblok angiver inputrecorden og de linjer, den har produceret. En filtreret record viser `(no output)`; header- og slutblokke har intet recordindeks. JavaScript-diagnostik identificerer `user.cps` med 1-baserede kildepositioner.
 
-**Dette værktøj kører ikke dokumentets verifikationskontrol.** Det skriver output og melder succes, også når motoren rapporterer advarsler. Der er én undtagelse: Når `onCommand` har filtreret en post fra, skriver værktøjet intet program og melder fejl. `--allow-swallowed` skriver det ufuldstændige program; en slugt bevægelse bliver stadig stående ved det sidst skrevne punkt, og en slugt cyklus starter stadig ved hullet. Advarsler går til stderr, eller til `--log` når den er angivet, også ved denne fejl, og sporingen skrives også. En log skrives kun, når der er advarsler, så en gammel log kan være forældet; brug nye stier til hver kørsel. Fejl i parsing, script, indstillinger og filer melder fejl. Værktøjet skriver programmet, loggen og sporingen til en midlertidig fil ved siden af målfilen og omdøber den derefter oven i målfilen. Hvis en skrivning mislykkes, nævner fejlen filen, og et program, der allerede lå på den sti, forbliver, som det var: Der efterlades ikke et halvt skrevet program under dets navn. Send ikke dette fejlfindingsoutput til en maskine som et verificeret program.
+**Dette værktøj kører ikke dokumentets verifikationskontrol.** Det skriver output og melder succes, også når motoren rapporterer advarsler. Der er én undtagelse: Når `onCommand` har filtreret en record fra, skriver værktøjet intet program og melder fejl. `--allow-swallowed` skriver det ufuldstændige program; en slugt bevægelse bliver stadig stående ved det sidst skrevne punkt, og en slugt cyklus starter stadig ved hullet. Advarsler går til stderr, eller til `--log` når den er angivet, også ved denne fejl, og sporingen skrives også. En log skrives kun, når der er advarsler, så en gammel log kan være forældet; brug nye stier til hver kørsel. Fejl i parsing, script, indstillinger og filer melder fejl. Værktøjet skriver programmet, loggen og sporingen til en midlertidig fil ved siden af målfilen og omdøber den derefter oven i målfilen. Hvis en skrivning mislykkes, nævner fejlen filen, og et program, der allerede lå på den sti, forbliver, som det var: Der efterlades ikke et halvt skrevet program under dets navn. Send ikke dette fejlfindingsoutput til en maskine som et verificeret program.
 
 ## Lille komplet eksempel
 
-Denne postprocessor laver en tekstsporing, ikke kørbar G-kode. Den afviser bevidst andre bevægelsestyper, så en ikke-understøttet post forbliver synlig. Gem den som `example.cps`:
+Denne postprocessor laver en tekstsporing, ikke kørbar G-kode. Den afviser bevidst andre bevægelsestyper, så en ikke-understøttet record forbliver synlig. Gem den som `example.cps`:
 
 ```javascript
 // Provenance: original example of the CamCraft hook contract.

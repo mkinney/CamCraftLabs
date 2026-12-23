@@ -13,7 +13,7 @@ aliases = ["guide/operations-3d/"]
 
 Denne side er opslagsværket for typerne i gruppen **Milling 3D** på båndet [operationer](@/guide/operations/_index.md): 3D Pocket, 3D Finish og Deburr. Om selve fanerne, og hvad et klik udvælger, se den side; om hvad en afvisning generelt betyder, se [Sådan læses en afvisning](@/guide/reference/refusals.md).
 
-Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min). Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, medløbsfræsning slået til, sikkerhedsafstand 25 over råemnets top, top ved modellens top, bund ved modellens bund, fremrykdybde 5 og sideværts fremrykning 3. En operation, der skifter type, beholder de tal, den allerede havde. En ny 3D Pocket, der oprettes med et værktøj, sætter radius for skruelinjen ved indkørsel til 0.4 x værktøjsradius, afrundet til 0.01 mm og begrænset til værktøjsradius. Uden et værktøj er skruelinjens startradius 1.
+Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min). Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, medløbsfræsning slået til, sikker højde 25 over råemnets top, top ved modellens top, bund ved modellens bund, fremrykdybde 5 og sideværts fremrykning 3. En operation, der skifter type, beholder de tal, den allerede havde. En ny 3D Pocket, der oprettes med et værktøj, sætter radius for skruelinjen ved indkørsel til 0.4 x værktøjsradius, afrundet til 0.01 mm og begrænset til værktøjsradius. Uden et værktøj er skruelinjens startradius 1.
 
 De tre typer arbejder ud fra selve modellen: det område, de arbejder i, er modellens skygge set ovenfra, og niveauer, overflader og kanter kommer fra modellens facetter. Deburr kan indsnævre sit sæt af kanter med udvalgte kæder, som beskrevet nedenfor. 3D Pocket og 3D Finish bruger indstillingerne for begrænsning på fanen Geometry (indeslutning, forskydning, ekstra begrænsninger) til at bearbejde et mindre område; **3D Pocket** understøtter også beskyttede flader og kanter med **Do not touch** (skærene, skaftet og værktøjsholderen holdes fri ved hvert snit, hver indkørsel, hvert skalløft, hvert restgennemløb og hver forbindelse i ilgang med den indstillede sikkerhedsafstand **Clearance** plus **Stock to leave**, og de fremhæves i visningen, mens de er valgt). Deburr har intet område, der skal begrænses.
 
@@ -47,7 +47,7 @@ En bane til skrubning af hele modellen rydder helt ud til råemnets omrids, ogs�
 | Fane | Indstilling | Standard |
 |---|---|---|
 | Højder | Fremrykdybde | 5 |
-| Højder | Hop under sikkerhedsafstanden (tilbagekørsel Z) | fra: hver forbindelse går op til sikkerhedsafstanden (Clearance Z) |
+| Højder | Hop under den sikre højde (tilbagekørsel Z) | fra: hver forbindelse går op til den sikre højde (Clearance Z) |
 | Gennemløb | Sideværts fremrykning | 3 |
 | Gennemløb | Sletmål | 0 |
 | Gennemløb | Strategi | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
@@ -60,7 +60,7 @@ En bane til skrubning af hele modellen rydder helt ud til råemnets omrids, ogs�
 | Tilkørsel / frakørsel | Indkørsel | Skruelinje, radius efter værktøjets størrelse (1 uden et værktøj); Indstikning, Rampe og Bue er også mulige |
 | Tilkørsel / frakørsel | Mellem gennemløb / Mellem niveauer | Bliv nede / Sikkerhedsafstandsplan |
 
-Adaptive planlægger hvert niveau med konstant belastning; et niveau, som dens planlægger afviser, skæres med Offset rings, og banen oplyser det. Et sådant niveau starter sine ringe dér, hvor **Pass starts at** angiver (Inside eller Outside); med Auto beholder det rækkefølgen fra Offset rings, og en note på banen nævner siden. Under Adaptive vælger **Method** Spiral eller Trochoidal. Trochoidal rydder hvert niveau med sløjfer, der bliver inden for det niveaus område. Sløjferne går ind via deres egen skruelinje til boring og forbindes over tilbagekørselsplanet, så indstillingerne for indkørsel og forbindelser læses ikke på et trochoidalt niveau. Et niveau, som sløjferne ikke kan skære, skæres efter Spiral-planen, og banen nævner dets Z. Offset shells og restskrubning beholder Offset rings. **Offset shells** lader ringene følge modellens overflade mellem niveauerne, så en stejl væg skæres som med en waterline i stedet for som en trappe. **Rest roughing** tilføjer en afsluttende række niveauer med det halve trin til det, niveauerne lader stå. **Feed optimization** sænker tungere indgreb til under den programmerede tilspænding (aldrig over den).
+Adaptive planlægger hvert niveau med konstant belastning; et niveau, som dens planlægger afviser, skæres med Offset rings, og banen oplyser det. Et sådant niveau starter sine ringe dér, hvor **Pass starts at** angiver (Inside eller Outside); med Auto beholder det rækkefølgen fra Offset rings, og en note på banen nævner siden. Under Adaptive vælger **Method** Spiral eller Trochoidal. Trochoidal rydder hvert niveau med sløjfer, der bliver inden for det niveaus område. Sløjferne går ind via deres egen skruelinje til udboring og forbindes over tilbagekørselsplanet, så indstillingerne for indkørsel og forbindelser læses ikke på et trochoidalt niveau. Et niveau, som sløjferne ikke kan skære, skæres efter Spiral-planen, og banen nævner dets Z. Offset shells og restskrubning beholder Offset rings. **Offset shells** lader ringene følge modellens overflade mellem niveauerne, så en stejl væg skæres som med en waterline i stedet for som en trappe. **Rest roughing** tilføjer en afsluttende række niveauer med det halve trin til det, niveauerne lader stå. **Feed optimization** sænker tungere indgreb til under den programmerede tilspænding (aldrig over den).
 
 **Den bredeste sideværts fremrykning.** Zigzag og Auto tillader en sideværts fremrykning på op til værktøjsdiameteren. Waterline tillader mindre, fordi en bredere kan efterlade en stående tap midt i lommen. Grænsen afhænger af værktøjets spids:
 
@@ -122,7 +122,7 @@ Med **Entry positions (pre-drilled)** slået til laver hvert niveau i den almind
 | Fane | Indstilling | Standard |
 |---|---|---|
 | Højder | Top Z / Bottom Z | modellens top / modellens bund: den første rings plan og det sidste niveaus |
-| Højder | Hop under sikkerhedsafstanden (tilbagekørsel Z) | fra |
+| Højder | Hop under den sikre højde (tilbagekørsel Z) | fra |
 | Gennemløb | Mønster | Parallel |
 | Gennemløb | Kamhøjde | 0.05 |
 | Gennemløb | Kordetolerance | Auto: en fjerdedel af kamhøjden |
@@ -200,7 +200,7 @@ Mønstrene i samme rækkefølge som i listen Pattern:
 | Fane | Indstilling | Standard |
 |---|---|---|
 | Geometry | Kantbrydningstilstand | Constant width (eller Constant depth) |
-| Geometry | Brudbredde | 0.5; vises i tilstanden Constant width |
+| Geometry | Kantbrydningens bredde | 0.5; vises i tilstanden Constant width |
 | Geometry | Brydningsdybde | 0.25; vises i tilstanden Constant depth |
 | Geometry | Brydningsprofil | Affasning (Round afvises med den nuværende affasningsfræser) |
 | Geometry | Antal gennemløb | 1 (1 til 100) |
@@ -212,7 +212,7 @@ Mønstrene i samme rækkefølge som i listen Pattern:
 
 På **Geometry** fastholder **Constant width** affasningens **kordebredde** hen over kanten. **Constant depth** fastholder den vinkelrette dybde fra den oprindelige kant til affasningsfladen. Ingen af dem er en direkte Z-forskydning af værktøjsspidsen: CamCraft finder keglens kontaktpunkter med begge tilstødende flader. En åben rand bruger en ortogonal virtuel anden flade. En flade uden en gyldig keglekontakt afvises i stedet for at få et tilnærmet snit.
 
-For eksempel har en korde på 0.5 mm på en 90-graders kant en vinkelret brydningsdybde på 0.25 mm. Sæt **Number of passes** til 2 for at nærme dig den brydning i to lige store trin, fra lille til fuld størrelse. Hvert gennemløb foretager en tilbagekørsel til sikkerhedsafstanden, før det går ind igen. **Constant width** springer kiler over, der er spidsere end 30 grader; **Constant depth** springer kiler over, der er fladere end 150 grader. Banens noter rapporterer disse oversprungne kanter.
+For eksempel har en korde på 0.5 mm på en 90-graders kant en vinkelret brydningsdybde på 0.25 mm. Sæt **Number of passes** til 2 for at nærme dig den brydning i to lige store trin, fra lille til fuld størrelse. Hvert gennemløb foretager en tilbagekørsel til den sikre højde, før det går ind igen. **Constant width** springer kiler over, der er spidsere end 30 grader; **Constant depth** springer kiler over, der er fladere end 150 grader. Banens noter rapporterer disse oversprungne kanter.
 
 Planerne **Window Top Z / Window Bottom Z** begrænser værktøjsspidsen, ikke selve kanten. En kant, der løber uden for vinduet, afkortes langs sin egen linje. Hvert gennemløb skal kunne være der: "a pass leaves the tip window" betyder, at du skal gøre vinduet større eller bruge færre gennemløb. **Round** er fortsat ikke tilgængelig med en affasningsfræser med spids kegle: "a Round break profile needs a ball-tipped cutter" (en Round-brydningsprofil kræver en fræser med kuglespids); vælg **Chamfer**.
 
@@ -224,7 +224,7 @@ Den mindste kantvinkel fjerner svage konvekse knæk fra det automatiske kantsæt
 
 **Unreachable edges** bestemmer, hvad der sker med kanter, der er stejlere, end keglen kan nå. **Skip with note** lader dem være og rapporterer antallet af oversprungne. **Refuse** stopper genereringen, angiver antallet og efterlader ingen værktøjsbane. Kanter uden for højdevinduet tæller ikke med. Læs noterne før postprocessering.
 
-**Almindelige afvisninger:** "Deburr rides its cone over the edge - it needs a chamfer mill" (afgratning fører sin kegle hen over kanten - den kræver en affasningsfræser); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (kantbrydningen når for langt op ad keglens side i forhold til værktøjets spor); "deburr found no exposed edge inside the programmed window" (afgratning fandt ingen fritliggende kant inden for det programmerede vindue); "deburr clearance plane below the window top - the plunge would start inside the cut" (afgratningens plan for sikkerhedsafstand ligger under vinduets top - indstikningen ville starte inde i snittet).
+**Almindelige afvisninger:** "Deburr rides its cone over the edge - it needs a chamfer mill" (afgratning fører sin kegle hen over kanten - den kræver en affasningsfræser); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (kantbrydningen når for langt op ad keglens side i forhold til værktøjets sporlængde); "deburr found no exposed edge inside the programmed window" (afgratning fandt ingen fritliggende kant inden for det programmerede vindue); "deburr clearance plane below the window top - the plunge would start inside the cut" (afgratningens plan for sikkerhedsafstand ligger under vinduets top - indstikningen ville starte inde i snittet).
 
 Afgratning tager et startpunkt og et udkørselspunkt. Kæden nærmest startpunktet får det første snit, fra dens nærmeste ende. Kæden nærmest udkørselspunktet får det sidste snit. Et umuligt valg afvises med angivelse af dets navn. Det omfatter et startpunkt og et udkørselspunkt på samme kæde, mens der er andre kæder tilbage.
 

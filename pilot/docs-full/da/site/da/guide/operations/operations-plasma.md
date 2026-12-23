@@ -58,7 +58,7 @@ En fejlbehæftet opskrift afvises med en meddelelse, der nævner værktøjet. Ty
 | Geometry | Snitfugebredde | Brænder: brænderens diameter |
 | Geometry | Korrektur | I computeren (forskudt bane); eller i styringen (G41/G42) |
 | Geometry | Retning | Yderkontur CW, huller CCW; eller omvendt: yderkontur CCW, huller CW |
-| Højder | Sikkerhedsafstand (brænder slukket) | 25 over materialets overside |
+| Højder | Sikker højde (brænder slukket) | 25 over materialets overside |
 | Højder | Pladens overside / pladens underside | modellens top / modellens bund |
 | Højder | Hulslåningshøjde / snithøjde | Styringen (tom) |
 | Gennemløb | Lille hul under | 32 |

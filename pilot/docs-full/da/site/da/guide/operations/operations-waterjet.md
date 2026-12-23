@@ -39,7 +39,7 @@ Blå viser operationens bevægelse; stiplet orange viser tilkørsel og tilbagek�
 | Geometry | Retning | Yderkontur CW, huller CCW; eller omvendt: yderkontur CCW, huller CW |
 | Geometry | Side for åbent forløb | På centerlinjen |
 | Geometry | Send buer som linjer | fra (linjetolerance 0.01, når slået til) |
-| Højder | Sikkerhedsafstand (stråle slukket) / pladens overside / pladens underside | fra opspændingen |
+| Højder | Sikker højde (stråle slukket) / pladens overside / pladens underside | fra opspændingen |
 | Gennemløb | Hold med holdetapper | fra |
 | Tilkørsel / frakørsel | Form på til- og frakørsel | Bue |
 | Tilkørsel / frakørsel | Tilkørselslængde / Frakørselslængde | 3 / 2 |

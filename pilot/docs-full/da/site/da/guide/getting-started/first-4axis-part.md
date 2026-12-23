@@ -92,7 +92,7 @@ Hver operation er en {{ <icon name="op-slot" /> }} **Slot** fra arbejdsgangsfane
 2. Klik på **Rename**, indtast navnet, og vælg **Apply name**.
 3. På fanen **Geometry** indtaster du de to ender i sektionen **Manual** (**A X**, **A Y**, **B X**, **B Y**) samt **Slot width**.
 4. På fanen **Heights** indstiller du de tre højder og **Stepdown**. For hver højde sætter du **From** til **Top of stock** og indtaster **Offset**.
-5. På fanen **Heights** sætter du flueben i **Tilted plane (3+2)** for en indekseret flade og indtaster **Tool axis A** og **Tool axis B**. Behold **Plane origin X**, **Plane origin Y** og **Plane origin Z** på 0: planets referencepunkt ligger så på A-centerlinjen. Fladen ved A0 og tværnoten kræver ingen vipning.
+5. På fanen **Heights** sætter du flueben i **Tilted plane (3+2)** for en indekseret flade og indtaster **Tool axis A** og **Tool axis B**. Behold **Plane origin X**, **Plane origin Y** og **Plane origin Z** på 0: planets nulpunkt ligger så på A-centerlinjen. Fladen ved A0 og tværnoten kræver ingen vipning.
 6. På fanen **Feeds** indtaster du **Feed** og **Plunge feed**.
 7. Klik på {{ <icon name="act-generate" /> }} **Generate**.
 
@@ -120,7 +120,7 @@ Behold standardværdierne for de øvrige indstillinger. En ny operation har **Co
 
 Tre forhold forklarer disse tal:
 
-- **Toppen af råemnet er den samme på alle flader.** En vippet operation måler sine højder langs værktøjsaksen fra planets referencepunkt. Planets referencepunkt ligger på A-centerlinjen, og råemnets kasse er centreret om det, så toppen af råemnet er 0.375 in fra centerlinjen på alle fire flader. Hver flade bruger sin egen, forskellige bundforskydning.
+- **Toppen af råemnet er den samme på alle flader.** En vippet operation måler sine højder langs værktøjsaksen fra planets nulpunkt. Planets nulpunkt ligger på A-centerlinjen, og råemnets kasse er centreret om det, så toppen af råemnet er 0.375 in fra centerlinjen på alle fire flader. Hver flade bruger sin egen, forskellige bundforskydning.
 - **Notens ender indtastes i det vippede plan.** For A-90, A90 og A 0 B 180 er planets X det samme som maskinens X, langs stangen. Brug X-udstrækningen for den pågældende flade, med Y sat til nul i begge ender.
 - **Fladen over for toppen er A 0, B 180.** Siden accepterer kun **Tool axis A** fra -90 til 90; en vinkel uden for `-90..90` afvises med en meddelelse, der nævner den ved navn og henviser til A 0, B 180. Indtast A 0 og B 180 for den flade. Maskinkontrollen og postprocessoren læser denne stilling som A180.
 
@@ -277,7 +277,7 @@ Simulatoren viser ikke din centrerpatron, dine værktøjslængder eller den retn
 2. **Kontrollér spændetangsmøtrikken mod centrerpatronen.** Anfladningen ved A90 når længst hen mod centrerpatronen. Værktøjets centrum når X-1 ved Z0.357. Kontrollér møtrikkens sikkerhedsafstand i den position med 1.5 in af stangen ude af bakkerne.
 3. **Kontrollér svinget øverst i Z.** Jog Z helt op (`G53 G0 Z0`), og sørg for, at værktøjsspidsen og møtrikken går fri af stangen, centrerpatronen og bakkerne gennem en hel omdrejning af A. Kontrollen af svinget ved indeksering kender kun råemnet og maskindelen.
 4. **Kend din G30-position.** Hvert værktøjsskift går til den gemte G30-position, og A kan dreje dér. Hold den gemte G30 Z øverst i vandringen, og sørg for, at værktøjet går fri af maskindelen ved den gemte A.
-5. **Prøvekør først i luften.** Flyt G54 Z 1 in op, og kør programmet med lav tilspænding og reduceret ilgang (override), blok for blok. Hold øje med hver `G0 A`-linje.
+5. **Prøvekør først i luften.** Flyt G54 Z 1 in op, og kør programmet med lav override for tilspænding og ilgang, blok for blok. Hold øje med hver `G0 A`-linje.
 6. **Tag snittet.** Sæt derefter G54 Z tilbage, og bearbejd maskindelen. Hold en hånd på tilspændingsstop (feed hold). Ved X-0.68 in skal du måle 0.712 in på tværs af anfladningerne ved A-90 og A90. Ved X-0.35 in skal du måle 0.714 in på tværs af anfladningerne ved A0 og A180.
 
 <a id="what-the-post-refuses"></a>

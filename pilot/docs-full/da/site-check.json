@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 8585,
-    "ok": 7331,
-    "other_sense": 1232,
+    "ok": 7252,
+    "other_sense": 1311,
     "violations": [
      {
       "page": "developers/commands.md",

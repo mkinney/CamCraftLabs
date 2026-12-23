@@ -168,7 +168,7 @@ Hver JSON-blok nedenfor er en separat anmodning. Erstat modelstien, katalognavne
 
 ## 1. Importér en model, og opret en opspænding og et råemne
 
-Prompt i panelet: ”Importér bracket.step som bracket. Opret en opspænding med navnet Top. Angiv et kasseformet råemne på 100 gange 60 gange 25 mm. Placér emnets referencepunkt midt på råemnets top. Vis mig resultatet, og stop, før du tilføjer en operation.”
+Prompt i panelet: ”Importér bracket.step som bracket. Opret en opspænding med navnet Top. Angiv et kasseformet råemne på 100 gange 60 gange 25 mm. Placér emnets nulpunkt midt på råemnets top. Vis mig resultatet, og stop, før du tilføjer en operation.”
 
 Importen beder om filadgang. Kontrollér stien, og vælg **Allow**, eller **Deny**, hvis den er forkert.
 

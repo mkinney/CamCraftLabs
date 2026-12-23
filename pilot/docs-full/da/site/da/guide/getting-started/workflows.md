@@ -48,7 +48,7 @@ Læs mere: [Opspændinger](@/guide/set-up/setups.md).
 ## Bor og skær gevind i et hulmønster
 
 1. Tilføj **Drill** på fanen **Drill**. Klik på **Detect holes** for at finde hullerne i modellen, eller vælg selv hullerne: klik på **Pick holes** på fanen Geometry, klik derefter på et huls væg eller runde kant i visningen for at tilføje det, og klik på et hul på listen for at fjerne det. Hvert valg er ét fortryd-trin. Klikkene virker i standardvalgtilstanden Models, og det andet klik i et dobbeltklik fjerner ikke hullet igen. Klik på **Stop picking holes**, når du er færdig. Bore og Thread har den samme knap; via MCP gør `add_picked_hole` og `remove_picked_hole` det samme.
-2. Vælg cyklussen (**Cycle**): centerboring (spot), boring (drill), universal-dybdeboring (peck), dyb boring (deep) eller gevindskæring (tap). Ved universal-dybdeboring skal du indstille **Peck depth**.
+2. Vælg cyklussen (**Cycle**): centerboring (spot), boring (drill), dybdeboring i trin (peck), dyb boring (deep) eller gevindskæring (tap). Ved dybdeboring i trin skal du indstille **Peck depth**.
 3. Tilføj én operation pr. værktøj: først et NC-forbor, derefter boret, derefter en snittap (eller en **Thread**-operation på fanen **2D** til gevindfræsning).
 4. **Generate** for hver, **Simulate** og **Post**. Stiv gevindskæring kræver en maskine, der angiver, at den understøtter det; en maskine uden den understøttelse afvises, og meddelelsen nævner maskinen ved navn.
 

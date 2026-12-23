@@ -127,14 +127,14 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 | Fil | Indhold |
 |---|---|
-| `setup.json` | manifestet, nulpunktforskydningens referencepunkt og, for en kasse eller cylinder, det analytiske råemne |
+| `setup.json` | manifestet, nulpunktforskydningens nulpunkt og, for en kasse eller cylinder, det analytiske råemne |
 | `tools.json` | operationernes værktøjer: skærende del, skaft og holder |
 | `part.stl` | maskindelen, drejet sådan som opspændingen holder den |
 | `stock.stl` | råemnet, når det ikke er en kasse, der flugter med akserne, eller en opretstående cylinder |
 | `workholding/NN.stl` | opspændingens emneholdere og maskinbordet |
 | `plan/NN.cl` | fræserens centerbane for hver operation, i programrækkefølge |
 
-Alle længder er i millimeter i opspændingens koordinatsystem, også planens Z-højder. En programkoordinat er en opspændingskoordinat minus nulpunktforskydningens referencepunkt.
+Alle længder er i millimeter i opspændingens koordinatsystem, også planens Z-højder. En programkoordinat er en opspændingskoordinat minus nulpunktforskydningens nulpunkt.
 
 `sim-job` skriver intet og angiver årsagen, når jobbet ikke kan gengive de faktiske forhold: en forældet eller manglende værktøjsbane, intet råemne eller ingen maskindel, råemne efterladt af en tidligere opspænding, et andet værktøj end en endefræser, kuglefræser eller hjørneradiusfræser, en operation til drejebænk, plade, tråd, vippet bearbejdning eller drejeakse, et postet mønster eller en roteret eller vendt nulpunktforskydning. Et job angiver geometri og baner. Det er intet bevis for, at programmet er fri for kollisioner.
 
@@ -277,7 +277,7 @@ Den ældre råemnesimulering uden brugerflade af en CLFile er nu `camcraft-sim c
 
 **En indekseret A-akse.** `--indexed-a +X` (eller `-X` for den omvendte retning) angiver, at maskinen har en A-akse omkring X gennem nulpunktforskydningens Y0 Z0, sådan som CamCrafts operationer for 4. akse har det. Et A-ord alene i en blok (G0, G1 eller ingen bevægelseskode) drejer emnet og flytter intet værktøjspunkt; G91 lægger til indekset. Et nyt indeks starter et nyt afsnit. `--stock` angiver materialet ved A0. De bevægelser, der tager snit ved et andet A-indeks end 0, bedømmes på materialet og holderreglen i emnets koordinatsystem (et fund siger for eksempel "part frame, A90") og på X-, Y- og Z-vandringen ved deres programord. Emneholderne og maskinmodellen bedømmes ikke for disse bevægelser, og et indekseret afsnit, hvis nulpunktforskydning afviger fra materialets i Y eller Z, angives som ikke bedømt i materialekontrollen. En blok, der har et A-ord sammen med X, Y eller Z, et bueord, et værktøjsskift, et ord for plan, enheder eller fræserkorrektur, en bue eller en fast cyklus ved et andet indeks end 0, eller et hvilket som helst B- eller C-ord, afvises med angivelse af linjen.
 
-**En URDF-maskinmodel.** `--machine <file.mch>` læser maskinfilen. Når den fil angiver `kinematics.default.urdf`, bygges maskinmodellen ud fra URDF-filen, som læses fra mappen med `.mch`-filen, og dens gitre fra mappen med URDF-filen. Indlæseren accepterer links med boks, cylinder, kugle og STL- eller OBJ-gitter, omregner metre til mm og radianer til grader og positionerer modellen efter aksebogstav. En manglende, ulæselig eller ugyldig URDF-fil eller et sådant gitter giver afvisning med exitkode 1, og der faldes aldrig tilbage til den genererede model; en `.mch` uden `urdf` beholder den genererede model. Kontrollen for kollision mellem maskinens egne dele kører på URDF-legemerne og bedømmer hver bevægelse som hele det område, den overstryger, og et fund angiver det første kontaktpunkt. Maskinfilens `travel` er fortsat programmets grænse. En bevægelse forbi et ledstop i URDF fejler med angivelse af linjen som en mekanisk grænse, og ingen værdi begrænses automatisk til grænsen. En URDF-grænse, der ikke stemmer overens med maskinfilen, giver en bemærkning.
+**En URDF-maskinmodel.** `--machine <file.mch>` læser maskinfilen. Når den fil angiver `kinematics.default.urdf`, bygges maskinmodellen ud fra URDF-filen, som læses fra mappen med `.mch`-filen, og dens gitre fra mappen med URDF-filen. Indlæseren accepterer links med boks, cylinder, kugle og STL- eller OBJ-gitter, omregner metre til mm og radianer til grader og positionerer modellen efter aksebogstav. En manglende, ulæselig eller ugyldig URDF-fil eller et sådant gitter giver afvisning med exitkode 1, og der faldes aldrig tilbage til den genererede model; en `.mch` uden `urdf` beholder den genererede model. Kontrollen for kollision med maskinens dele kører på URDF-legemerne og bedømmer hver bevægelse som hele det område, den overstryger, og et fund angiver det første kontaktpunkt. Maskinfilens `travel` er fortsat programmets grænse. En bevægelse forbi et ledstop i URDF fejler med angivelse af linjen som en mekanisk grænse, og ingen værdi begrænses automatisk til grænsen. En URDF-grænse, der ikke stemmer overens med maskinfilen, giver en bemærkning.
 
 ## Agentserver
 

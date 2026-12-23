@@ -30,7 +30,7 @@ En operation er ét bearbejdningstrin: et værktøj, et område, der skal bearbe
 
 Hver type 3D-fræsning har sit eget afsnit med indstillinger, standardværdier og almindelige afvisninger i [Operationer til 3D-fræsning](@/guide/operations/operations-3d.md).
 
-Nogle typer har flere strategier. 3D-typerne omfatter adaptiv skrubning pr. niveau samt færdigbearbejdning med vandlinje, parallel, scallop, radial, spiral, morph, flow, pencil og stejl/flad. Bor omfatter cyklusser til centerboring, boring, universal-dybdeboring, dybhulsboring, gevindskæring og udboring, og **Detect holes** finder hullerne i modellen for dig. Operationer til fræsning kan også indekseres (3+2) til et vippet plan på en maskine, der kan vippe.
+Nogle typer har flere strategier. 3D-typerne omfatter adaptiv skrubning pr. niveau samt færdigbearbejdning med vandlinje, parallel, scallop, radial, spiral, morph, flow, pencil og stejl/flad. Bor omfatter cyklusser til centerboring, boring, dybdeboring i trin, dybhulsboring, gevindskæring og udboring, og **Detect holes** finder hullerne i modellen for dig. Operationer til fræsning kan også indekseres (3+2) til et vippet plan på en maskine, der kan vippe.
 
 Hver type 2D-fræsning og huloperation har sit eget afsnit med indstillinger, standardværdier og almindelige afvisninger i [Operationer til 2D-fræsning](@/guide/operations/operations-2d.md).
 
@@ -57,7 +57,7 @@ Hver type drejning har sit eget afsnit med indstillinger, standardværdier og al
 
 **Pick**-knapper har en svag markeringsfarve, når de er inaktive. En aktiveret knap bruger den fulde markeringsfarve og en kontur. Dette markerer det aktive valgmål. Hold markøren over en valgt flade, kant eller et valgt hjørne i viewporten for at fremhæve dens række på fanen Geometry.
 
-Alle sider, der tager et valg fra viewporten (operationsgeometri, begrænsninger, justering af opspændingen, emneholderens sammenkoblinger, emnets referencepunkt), følger den samme regel:
+Alle sider, der tager et valg fra viewporten (operationsgeometri, begrænsninger, justering af opspændingen, emneholderens sammenkoblinger, emnets nulpunkt), følger den samme regel:
 
 - **En flade er hele fladen.** Når du klikker et vilkårligt sted på en plan flade eller på en glat, krum væg, vælges hele fladen, aldrig en af de trekanter, som modellen er tegnet med.
 - **Et klik vælger én flade; et dobbeltklik vælger de tangerende flader.** Et almindeligt klik vælger den ene flade under markøren. Et dobbeltklik tilføjer de flader, der fortsætter fra den uden knæk (en afrunding og de vægge, den forbinder), i samme fortrydelsestrin som det første klik. Tippet i fladetilstand siger det: "Click: one face · Double-click: tangent faces". En rektangelmarkering giver ét element for hver plane eller krumme flade. **Do not touch** følger samme regel: et klik beskytter én flade, og et dobbeltklik beskytter det tangerende bånd.

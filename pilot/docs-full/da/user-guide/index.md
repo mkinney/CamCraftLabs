@@ -15,4 +15,4 @@
 - [Start af CamCraft: indstillinger og miljøvariabler](da/start-options.md)
 - [Lav et tema](da/themes.md)
 - [Brug af en STEP-model af en emneholder eller maskinskruestik fra en leverandør](da/vendor-fixtures.md)
-- [Hvor arbejdsreferencepunktet er, og hvordan du ændrer det](da/work-origin.md)
+- [Hvor arbejdsnulpunktet er, og hvordan du ændrer det](da/work-origin.md)

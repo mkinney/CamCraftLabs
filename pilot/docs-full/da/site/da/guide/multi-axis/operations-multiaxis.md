@@ -13,7 +13,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 Denne side er opslagsværket for typerne i gruppen **Multi-axis** på båndet [operationer](@/guide/operations/_index.md): 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Multi-Axis Contour, Swarf, Advanced Swarf, Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow, Rotary Guided, Multi-Axis Rough og Multi-Axis Deburr. Se den side om selve fanerne, og hvad et klik vælger; se [Sådan læser du en afvisning](@/guide/reference/refusals.md) om, hvad en afvisning generelt betyder.
 
-Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min), vinkler i grader. Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, medløbsfræsning slået til, sikkerhedsafstand 25 over råemnets top, top ved modellens top, bund ved modellens bund, skæredybde 5, sideværts fremrykning 3 og tolerance 0.05. En operation, hvis type er ændret, beholder de tal, den allerede havde; en typeændring fra en indekseret (3+2) operation fjerner dens vipning.
+Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min), vinkler i grader. Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, medløbsfræsning slået til, sikker højde 25 over råemnets top, top ved modellens top, bund ved modellens bund, skæredybde 5, sideværts fremrykning 3 og tolerance 0.05. En operation, hvis type er ændret, beholder de tal, den allerede havde; en typeændring fra en indekseret (3+2) operation fjerner dens vipning.
 
 Blå viser operationens bevægelse; stiplet orange viser tilkørsel og tilbagekørsel; grå viser emnet. Disse skematiske figurer er ikke genererede NC-baner og har intet målestoksforhold.
 
@@ -59,8 +59,8 @@ Den kører kun på ydersiden af modellen. Hvor dens Z-bånd møder en indvendig 
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Top Z / Bund Z | Top er den første rings plan, Bund det sidste niveaus |
-| Højder | Hop under sikkerhedsafstanden (tilbagekørsel Z) | fra |
+| Højder | Sikker højde Z / Top Z / Bund Z | Top er den første rings plan, Bund det sidste niveaus |
+| Højder | Hop under den sikre højde (tilbagekørsel Z) | fra |
 | Gennemløb | Fremadvipning / sidevipning / maks. vipning | 0 / 0 / 90 |
 | Gennemløb | Undgå kollisioner med skaftet | fra |
 | Gennemløb | Kamhøjde | 0.05: niveauerne falder med 2 x sqrt(værktøjsradius x kamhøjde) |
@@ -120,7 +120,7 @@ Intet eksempel i kataloget endnu.
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Top Z / Bund Z | bearbejdningsvinduet; en kæde uden for det bliver afvist; den beskæres aldrig |
+| Højder | Sikker højde Z / Top Z / Bund Z | bearbejdningsvinduet; en kæde uden for det bliver afvist; den beskæres aldrig |
 | Gennemløb | Fremadvipning / sidevipning / maks. vipning | 0 / 0 / 90 |
 | Gennemløb | Undgå kollisioner med skaftet | fra |
 | Gennemløb | Tolerance | 0.05 (kun rammen for verificeringen; den danner intet) |
@@ -145,7 +145,7 @@ Intet eksempel i kataloget endnu.
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Top Z / Bund Z | Top er den første linjes plan, Bottom den sidstes |
+| Højder | Sikker højde Z / Top Z / Bund Z | Top er den første linjes plan, Bottom den sidstes |
 | Gennemløb | Sideværts fremrykning | Auto: efter kamloven, på tværs af frembringerne |
 | Gennemløb | Fremadvipning / sidevipning / maks. vipning | 0 / 0 / 90 |
 | Gennemløb | Kamhøjde | 0.05 |
@@ -153,7 +153,7 @@ Intet eksempel i kataloget endnu.
 
 ![Usikkert femakset swarf-eksempel i CamCraft med røde kollisionsbaner langs et cylindrisk blad](../../../images/guide/op-multiaxis-swarf.png)
 
-**Usikkert eksempel — må ikke postprocesseres eller bearbejdes.** I `examples/guide-multiaxis.camproj` har `Swarf1` **1197 advarsler om skaftkontakt** (skaftet eller værktøjsholderen skærer ind i materiale), **19 advarsler om kontakt under bevægelse** (værktøjets sammensatte enhed skærer ind i materiale under et stillingsskift), **9 advarsler om ilgang i råemnet** (ilgangsbevægelser går ind i tilbageværende materiale) og **6 advarsler om ilgang i maskindelen** (værktøjet rammer maskindelen under en ilgangsbevægelse). De røde baner viser denne usikre tilstand; dette er ikke en verificeret swarf-opskrift. Post afviser projektet og nævner disse kollisioner. Den afvisning er korrekt. Før du bruger denne opspænding, skal du skrubbe det materiale væk, der er i vejen, og vælge en sammensat enhed for værktøjet med tilstrækkelig rækkevidde til at gå fri af maskindelen. Ret føringsvinklen eller sidevipningen, eller opdel gennemløbene og ret dem ind på ny, hvor den sammensatte enhed ikke kan gå fri af flanken. Indstil højderne for sikkerhedsafstand og tilbagekørsel, så ilgangsbevægelser og stillingsskift sker fri af det tilbageværende materiale, maskindelen og emneholderne. Generér værktøjsbanen igen, og verificér, at den rettede operation ikke har nogen advarsler om skaftkontakt, ilgang i råemnet, kontakt under bevægelse eller overskæring, før du postprocesserer eller bearbejder. Et program med værktøjsstillinger, der rapporteres som "not judged" af råemnesimuleringen, har ikke bestået en sikkerhedskontrol; se [Checks](@/guide/multi-axis/checks.md).
+**Usikkert eksempel — må ikke postprocesseres eller bearbejdes.** I `examples/guide-multiaxis.camproj` har `Swarf1` **1197 advarsler om skaftkontakt** (skaftet eller værktøjsholderen skærer ind i materiale), **19 advarsler om kontakt under bevægelse** (værktøjets sammensatte enhed skærer ind i materiale under et stillingsskift), **9 advarsler om ilgang i råemnet** (ilgangsbevægelser går ind i tilbageværende materiale) og **6 advarsler om ilgang i maskindelen** (værktøjet rammer maskindelen under en ilgangsbevægelse). De røde baner viser denne usikre tilstand; dette er ikke en verificeret swarf-opskrift. Post afviser projektet og nævner disse kollisioner. Den afvisning er korrekt. Før du bruger denne opspænding, skal du skrubbe det materiale væk, der er i vejen, og vælge en sammensat enhed for værktøjet med tilstrækkelig rækkevidde til at gå fri af maskindelen. Ret fremadvipningen eller sidevipningen, eller opdel gennemløbene og ret dem ind på ny, hvor den sammensatte enhed ikke kan gå fri af flanken. Indstil højderne for sikkerhedsafstand og tilbagekørsel, så ilgangsbevægelser og stillingsskift sker fri af det tilbageværende materiale, maskindelen og emneholderne. Generér værktøjsbanen igen, og verificér, at den rettede operation ikke har nogen advarsler om skaftkontakt, ilgang i råemnet, kontakt under bevægelse eller overskæring, før du postprocesserer eller bearbejder. Et program med værktøjsstillinger, der rapporteres som "not judged" af råemnesimuleringen, har ikke bestået en sikkerhedskontrol; se [Checks](@/guide/multi-axis/checks.md).
 
 **Almindelige afvisninger:** "swarf found no ruling to follow - this surface curves about the same in every direction; doubly-curved ground is 5-Axis Parallel or Scallop work"; "this model's ruling runs along Z (vertical walls): its flanks belong to the waterline rings, which is 5-Axis Contour work"; "the ruling turns across the region - no single straight pass direction follows it; split the ruled faces or finish with 5-Axis Parallel"; "the mesh is too coarse for the ruling to be seen anywhere: refine it or finish with 5-Axis Parallel".
 
@@ -189,8 +189,8 @@ Indstillinger som i Swarf plus **Pass count** på fanen Passes: 2 på en ny oper
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Top Z / Bund Z | afbildet på stationer langs den tilpassede akse: Top, hvor kørslen starter, Bottom, hvor den slutter |
-| Højder | Radius for sikkerhedsafstand | fra; når den er slået til, bestemmer radiussen ilgangene og forbindelserne, og Sikkerhedsafstand Z beholder en note. Hold Sikkerhedsafstand Z over emnet: en værdi under det kan ændre programmet. Top Z og Bottom Z bliver stående: de er stationer langs aksen |
+| Højder | Sikker højde Z / Top Z / Bund Z | afbildet på stationer langs den tilpassede akse: Top, hvor kørslen starter, Bottom, hvor den slutter |
+| Højder | Radius for sikkerhedsafstand | fra; når den er slået til, bestemmer radiussen ilgangene og forbindelserne, og Sikker højde Z beholder en note. Hold Sikker højde Z over emnet: en værdi under det kan ændre programmet. Top Z og Bottom Z bliver stående: de er stationer langs aksen |
 | Gennemløb | Fremadvipning / sidevipning / maks. vipning | 0 / 0 / 90, i forhold til den radiale retning |
 | Gennemløb | Kamhøjde | 0.05: stationerne går ned efter kamloven |
 | Tilspændinger | Tilspænding / indstikningstilspænding / medløbsfræsning | 1200 / 300 / til |
@@ -205,12 +205,12 @@ Indstillinger som i Swarf plus **Pass count** på fanen Passes: 2 på en ny oper
 
 ### Højdecylindre for typerne med drejeakse
 
-En højde, der er en radius omkring rotationsaksen, vises i 3D-visningen som en gennemsigtig cylinder omkring den akse. Den har farven for sin højde (sikkerhedsafstand, tilbagekørsel, Top, Bottom), en cirkel i hver ende, linjer langs sin længde, et let fyld og et navneskilt. Den starter lidt før råemnet og stopper lidt efter det. Uden råemne spænder den over modellen.
+En højde, der er en radius omkring rotationsaksen, vises i 3D-visningen som en gennemsigtig cylinder omkring den akse. Den har farven for sin højde (sikker højde, tilbagekørsel, Top, Bottom), en cirkel i hver ende, linjer langs sin længde, et let fyld og et navneskilt. Den starter lidt før råemnet og stopper lidt efter det. Uden råemne spænder den over modellen.
 
-- På Rotary Contour, Rotary Parallel og Rotary Offset står cylinderen dér, hvor **værktøjsspidsen** går. En højde uden radius er en Z-værdi, og den vises som et fladt plan. Når **Clearance radius** er slået til, bruger ilgangsbevægelserne den radius og ikke Sikkerhedsafstand Z over den på siden.
+- På Rotary Contour, Rotary Parallel og Rotary Offset står cylinderen dér, hvor **værktøjsspidsen** går. En højde uden radius er en Z-værdi, og den vises som et fladt plan. Når **Clearance radius** er slået til, bruger ilgangsbevægelserne den radius og ikke Sikker højde Z over den på siden.
 - På Rotary Parallel med **Stock to leave** ligger ilgangsbevægelserne og forbindelserne overmålet længere ude end cylinderen. Med et overmål på 0.5 mm har en cylinder for sikkerhedsafstand ved 16.2 mm f.eks. sine ilgangsbevægelser ved 16.7 mm.
 - På Rotary Flow og Rotary Guided står cylinderen dér, hvor **kuglens centrum** går. Navneskiltet og højdeforklaringen viser "(ball center)" (kuglens centrum).
-- Forbindelserne hopper ved den mindste af de to radier på Rotary Contour og Rotary Parallel. Hvis du dér sætter tilbagekørsel over sikkerhedsafstand, vises dens cylinder ved radiussen for sikkerhedsafstanden.
+- Forbindelserne hopper ved den mindste af de to radier på Rotary Contour og Rotary Parallel. Hvis du dér sætter tilbagekørsel over den sikre højde, vises dens cylinder ved radiussen for sikkerhedsafstanden.
 - Cylinderen følger en værdi, mens du redigerer den. Højdeforklaringen angiver værdien med et "R".
 - Et klik går gennem cylinderen til maskindelen. Cylinderen ændrer ingen værktøjsbane.
 - Hvis visningen ikke viser nogen cylinder, kan aksen eller radiussen ikke aflæses. For eksempel kræver "Stock OD" et råemne.
@@ -281,7 +281,7 @@ Med disse to værktøjer afviser operationen følgende og nævner det ved navn:
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Top Z / Bund Z | positioner langs den tilpassede akse; niveaurækken skrubber kun mellem dem |
+| Højder | Sikker højde Z / Top Z / Bund Z | positioner langs den tilpassede akse; niveaurækken skrubber kun mellem dem |
 | Højder | Radius for sikkerhedsafstand | slået fra; mens den er slået til, er rækken Clearance Z skjult: Rotary Offset læser ikke Clearance Z, og dens værdi kommer tilbage, når radius er slået fra. Top Z bliver stående: Det er en position langs aksen |
 | Højder | Fremrykdybde (radial) | 5 |
 | Gennemløb | Sideværts fremrykning | 3, i udfoldet buelængde rundt om stangen |
@@ -533,15 +533,15 @@ Intet eksempel i kataloget endnu.
 
 **Til:** kantbrydningen fra afgratningsoperationen [Deburr](@/guide/operations/operations-3d.md#deburr) med værktøjsaksen vippet ind på hver kantbrydning. Den ene flanke af keglen ligger i affasningsplanet, så kanter, som en lodret kegle ikke kan nå, får den samme kantbrydning.
 
-**Valg:** ingen; ligesom afgratningen finder den modellens blotlagte kanter med de samme kantfiltre og den samme brudstørrelse. Materialet skal være selve kildemodellen. Opspændingen kan indeholde andre maskindele. Hver bevægelse tjekkes mod dem ved dens egen vipning og også, mens vipningen ændres. Værktøjet styrer ikke uden om en anden maskindel: en bane, der går ind i en, bliver stadig lavet, men verificeringen markerer den, og postprocessoren afviser den. Det samme tjek køres igen ved postning, så en maskindel, som du tilføjer eller flytter senere, også bliver fundet.
+**Valg:** ingen; ligesom afgratningen finder den modellens blotlagte kanter med de samme kantfiltre og den samme størrelse på kantbrydningen. Materialet skal være selve kildemodellen. Opspændingen kan indeholde andre maskindele. Hver bevægelse tjekkes mod dem ved dens egen vipning og også, mens vipningen ændres. Værktøjet styrer ikke uden om en anden maskindel: en bane, der går ind i en, bliver stadig lavet, men verificeringen markerer den, og postprocessoren afviser den. Det samme tjek køres igen ved postning, så en maskindel, som du tilføjer eller flytter senere, også bliver fundet.
 
-En lukket kantsløjfe, der svinger ind mod værktøjet, såsom mundingen af et vindue eller randen af en lomme, skæres hele vejen rundt i ét sammenhængende snit. Ved hvert hjørne drejer værktøjet dér, hvor de to kanters spidslinjer mødes (geringen), ikke ved toppunktet, så både hjørnet og begge ender af hver lige kant får kantbruddet.
+En lukket kantsløjfe, der svinger ind mod værktøjet, såsom mundingen af et vindue eller randen af en lomme, skæres hele vejen rundt i ét sammenhængende snit. Ved hvert hjørne drejer værktøjet dér, hvor de to kanters spidslinjer mødes (geringen), ikke ved toppunktet, så både hjørnet og begge ender af hver lige kant får kantbrydningen.
 
-**Værktøj:** en affasningsfræser. En anden værktøjstype afvises ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ...") (afgratning med fleraksebearbejdning lægger keglens sideflade på kantbruddet – der kræves en affasningsfræser).
+**Værktøj:** en affasningsfræser. En anden værktøjstype afvises ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ...") (afgratning med fleraksebearbejdning lægger keglens sideflade på kantbrydningen – der kræves en affasningsfræser).
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Geometry | Brudbredde | 0.5 |
+| Geometry | Kantbrydningens bredde | 0.5 |
 | Geometry | Mindste kantvinkel | 40 |
 | Geometry | Kanter uden for rækkevidde | Skip with note (eller Refuse) |
 | Gennemløb | Aksetilstand | 5-akset vipning (eller 4-akset drejeakse, A om X) |

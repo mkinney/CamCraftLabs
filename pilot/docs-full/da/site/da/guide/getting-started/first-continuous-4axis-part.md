@@ -63,7 +63,7 @@ A-hastigheden på 360 grader pr. minut er den hastighed, PathPilot-simulatoren k
 
 1. **Importér modellen.** Klik på {{ <icon name="folder-open" /> }} **Model**, og vælg `examples/models/first-continuous-4axis-part.obj`. En OBJ-fil har ingen enhed, og CamCraft læser dens tal som millimeter. Modellens akse er X-aksen. Dens frie ende er ved X 0, og aksen går gennem Y 0, Z 0.
 2. **Indstil materialet.** På Stock-siden skal du vælge **Box**. Indtast **Length (X)** 2, **Width (Y)** 0.75 og **Height (Z)** 0.75 og derefter **X center** -1, **Y center** 0 og **Z bottom** -0.375. Klik på **Apply**. Boksen er de 2 in af stangen, der stikker ud af bakkerne. Et Cylinder-materiale står altid langs Z, så det kan ikke være en stang langs X.
-3. **Kontrollér nulpunktforskydningen.** Klik på {{ <icon name="tree-wcs" /> }} **Origin** (referencepunkt). Behold **X origin**, **Y origin** og **Z origin** på 0.
+3. **Kontrollér nulpunktforskydningen.** Klik på {{ <icon name="tree-wcs" /> }} **Origin** (nulpunkt). Behold **X origin**, **Y origin** og **Z origin** på 0.
 
 Du fortæller ikke CamCraft, hvor drejeaksen er. En drejeakseoperation bestemmer omdrejningsaksen ud fra modellen, og den akse skal ligge på linjen for maskinens A-akse. Postprocessoren drejer derefter hvert punkt omkring nulpunktforskydningen. Derfor skal G54 Y0 og Z0 ligge på den linje, som bordet drejer om. På maskinen:
 

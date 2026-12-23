@@ -78,7 +78,7 @@ Omfangsetiketten øverst til højre i Post-dialogen angiver den valgte postproce
 
   | Styringsvariant | Postprocessorscript | Status | Bemærkninger |
   |---|---|---|---|
-  | Haas Lathe Classic | `haas-lathe.cps` (`control: "classic"`) | udkast | Ingen `G172`; `G154 P1`-`P99` kræver software v5.02+ som tilvalg; hele cirkelbuer i en enkelt blok afvises |
+  | Haas Lathe Classic | `haas-lathe.cps` (`control: "classic"`) | udkast | Ingen `G172`; `G154 P1`-`P99` kræver software v5.02+ som tilvalg; fulde cirkler i en enkelt blok afvises |
   | Haas Lathe NGC | `haas-lathe.cps` (`control: "ngc"`) | udkast | Skriver `G172` i hver sikker startlinje; `G54`-`G59` og `G154 P1`-`P99` er aktiveret |
 
   En bruger med maskinen skal køre et luftsnit og indberette resultatet via formularen **Machine support report**, før en række ændres fra `drafted` til `supported`.
@@ -129,9 +129,9 @@ Når denne indstilling er aktiveret, er det den, der styrer AI-konturordene. Den
 
 I gruppen **Header & comments** i Post-indstillingerne for Fanuc er **Manual Guide i blank (G1902 / G1900)** slået fra som standard. Aktivér den kun på en styring med Manual Guide i. Den skriver opspændingens understøttede råemne én gang, efter valget af enhed og før den første operation.
 
-En kasse, der er rettet ind efter maskinen, bruger `G1902`: B, D og H er dens mål i X, Y og Z; I, J og K angiver placeringen af emnets referencepunkt set fra kassens minimumshjørne. For eksempel skriver en kasse på 100 × 60 × 20 mm med emnets referencepunkt midt på oversiden `G1902 B100. D60. H20. I50. J30. K20.`. En cylinder langs Z-aksen, hvis akse går gennem emnets referencepunkt, bruger `G1900`: D er diameteren, L er længden, og K er afstanden fra emnets referencepunkt til endefladen i positiv Z.
+En kasse, der er rettet ind efter maskinen, bruger `G1902`: B, D og H er dens mål i X, Y og Z; I, J og K angiver placeringen af emnets nulpunkt set fra kassens minimumshjørne. For eksempel skriver en kasse på 100 × 60 × 20 mm med emnets nulpunkt midt på oversiden `G1902 B100. D60. H20. I50. J30. K20.`. En cylinder langs Z-aksen, hvis akse går gennem emnets nulpunkt, bruger `G1900`: D er diameteren, L er længden, og K er afstanden fra emnets nulpunkt til endefladen i positiv Z.
 
-Et ikke-understøttet materialeemne giver en `NO BLANK BLOCK`-kommentar med årsagen, og postningen fortsætter uden en råemneblok. Eksempler er materiale fra en model eller en tidligere opspænding, roteret materiale eller WCS, cylindre langs X- eller Y-aksen, en Z-cylinder, hvis akse ligger uden for emnets referencepunkt, og en første operation, der drejer en drejeakse (råemneblokken angiver intet arbejdsplan, så kommentaren lyder `FIRST OPERATION TURNS A ROTARY AXIS`). Ret materialet, eller definér råemnet på styringen; CamCraft erstatter det ikke med en kasse.
+Et ikke-understøttet materialeemne giver en `NO BLANK BLOCK`-kommentar med årsagen, og postningen fortsætter uden en råemneblok. Eksempler er materiale fra en model eller en tidligere opspænding, roteret materiale eller WCS, cylindre langs X- eller Y-aksen, en Z-cylinder, hvis akse ligger uden for emnets nulpunkt, og en første operation, der drejer en drejeakse (råemneblokken angiver intet arbejdsplan, så kommentaren lyder `FIRST OPERATION TURNS A ROTARY AXIS`). Ret materialet, eller definér råemnet på styringen; CamCraft erstatter det ikke med en kasse.
 
 ### Forklar G-kode
 
@@ -139,7 +139,7 @@ Markér **Explain G-code (add a comment to each block)** på dokumentets eller o
 
 ### Stop mellem opspændinger
 
-Ved et stop til skift af opspænding løfter Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL og TinyG Z og angiver navnet på den næste opspænding før M0 eller M1. Almindelige operationsstop opfører sig som hidtil. Heidenhain bruger sektionens sikkerhedsafstand over emnet og afviser en manglende eller usikker sikkerhedsafstand; den bevarer en værktøjsspids, der allerede er over den højde. Carvera afviser stop til skift af opspænding, fordi standardfirmwaren fra Makera hverken udfører M0 eller M1 som et stop: vælg **One file per setup** eller **Run straight on** under **Between setups**. Sinumerik afviser, hvis maskinens tilbagekørsel mangler. Dette fastlægger ikke en sikker hjemposition for alle maskiner: kontrollér tilbagekørslen og opspændingen, før du kører programmet.
+Ved et stop til skift af opspænding løfter Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL og TinyG Z og angiver navnet på den næste opspænding før M0 eller M1. Almindelige operationsstop opfører sig som hidtil. Heidenhain bruger sektionens sikre højde over emnet og afviser en manglende eller usikker højde; den bevarer en værktøjsspids, der allerede er over den højde. Carvera afviser stop til skift af opspænding, fordi standardfirmwaren fra Makera hverken udfører M0 eller M1 som et stop: vælg **One file per setup** eller **Run straight on** under **Between setups**. Sinumerik afviser, hvis maskinens tilbagekørsel mangler. Dette fastlægger ikke en sikker hjemposition for alle maskiner: kontrollér tilbagekørslen og opspændingen, før du kører programmet.
 
 ### Heidenhain DIN/ISO og Klartext
 
@@ -163,7 +163,7 @@ Klartext-postprocessoren skriver boring (cyklus 200), stiv gevindskæring (cyklu
 
 Vælg **Fehlmann Picomax 55 (iTNC 530)** som opspændingens maskine og **Heidenhain Klartext** som dens postprocessor. Postprocessoren skriver et `.H`-program i dialogformat til NC-software `340490-03`. Valget **Heidenhain** skriver DIN/ISO-programmer af typen `.I`.
 
-Brug én metrisk opspænding, et defineret råemne og én presetrække, som maskinens styring indeholder (1–5 i maskinfilen for Picomax 55). Placér sikkerhedsafstandens plan over materialet. Hver operation skal starte og slutte i eller over det plan. Postprocessoren understøtter lige bevægelser i tre akser, lodrette nedføringer og XY-buer i konstant højde. Den anvender emnets referencepunkt på råemnet, punkterne og buernes centre. Den skriver cyklus 200, 206, 207 og 9 (se afsnittet ovenfor). Den afviser sondering, skråtstillede værktøjsakser, skruelinjer og radiuskorrektur i styringen. Vælg Off eller maskinens M8-kredsløb til overrislende kølemiddel.
+Brug én metrisk opspænding, et defineret råemne og én presetrække, som maskinens styring indeholder (1–5 i maskinfilen for Picomax 55). Placér sikkerhedsafstandens plan over materialet. Hver operation skal starte og slutte i eller over det plan. Postprocessoren understøtter lige bevægelser i tre akser, lodrette nedføringer og XY-buer i konstant højde. Den anvender emnets nulpunkt på råemnet, punkterne og buernes centre. Den skriver cyklus 200, 206, 207 og 9 (se afsnittet ovenfor). Den afviser sondering, skråtstillede værktøjsakser, skruelinjer og radiuskorrektur i styringen. Vælg Off eller maskinens M8-kredsløb til overrislende kølemiddel.
 
 Brug en fræser med flad ende, en kuglefræser, en fræser med hjørneradius eller en affasningsfræser. Hvert værktøjsnummer skal betegne den samme fræser og geometri i hele programmet.
 

@@ -30,7 +30,7 @@ Værdier, der ikke kendes, er markeret EXAMPLE i maskinfilen eller er ikke angiv
    - WCS Z peger fra maskindelen mod spindlen (vandret).
 
    Kontrollér WCS-akserne i viewporten, før du poster. En maskindels overside nås da ved A90. En 3-akset operation ved A0 B0 laver snit i den flade på maskindelen, der vender mod spindlen.
-4. **Referencepunkt:** læg WCS-referencepunktet på B-aksen (centrum af drejeaksebordet), hvor du kan, for eksempel i centrum af råemnets overside. CamCrafts eget indekseringstjek forudsætter, at A- og B-linjerne går gennem referencepunktet. `G43.4`-outputtet afhænger ikke af det: spillet holder spidsen i forhold til den nulpunktforskydning, du sætter.
+4. **Nulpunkt:** læg WCS-nulpunktet på B-aksen (centrum af drejeaksebordet), hvor du kan, for eksempel i centrum af råemnets overside. CamCrafts eget indekseringstjek forudsætter, at A- og B-linjerne går gennem nulpunktet. `G43.4`-outputtet afhænger ikke af det: spillet holder spidsen i forhold til den nulpunktforskydning, du sætter.
 
 ## Post
 

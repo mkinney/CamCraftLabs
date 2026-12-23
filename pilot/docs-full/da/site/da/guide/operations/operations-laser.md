@@ -41,7 +41,7 @@ Postprocessoren afviser følgende med en meddelelse, der nævner det ved navn: e
 | Geometry | Retning | Yderkontur CW, huller CCW; eller omvendt: yderkontur CCW, huller CW |
 | Geometry | Side for åbent forløb | På centerlinjen |
 | Geometry | Send buer som linjer | fra (linjetolerance 0.01, når slået til) |
-| Højder | Sikkerhedsafstand (stråle slukket) / Pladens overside / Pladens underside | fra opspændingen |
+| Højder | Sikker højde (stråle slukket) / Pladens overside / Pladens underside | fra opspændingen |
 | Gennemløb | Hold med holdetapper | fra |
 | Tilkørsel / frakørsel | Form på til- og frakørsel | Bue |
 | Tilkørsel / frakørsel | Tilkørselslængde / Frakørselslængde | 2 / 1 |

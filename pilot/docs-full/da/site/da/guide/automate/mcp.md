@@ -252,7 +252,7 @@ En delt geometri er en navngivet udvalgsliste, som operationer vil kunne dele; o
 
 `import_model` svarer med `source`, `path` og `sha256` for den fil, som modellen er linket til, både ved en første import og ved en opdatering. Det accepterer SolidCraft-filer af typen `.sc` og `.solidcraft`. En opdatering giver også `changes`, gør modellens operationer forældede og hverken genererer eller postprocesserer. `set_model_link` hører til det kerneværktøjssæt, som AI Chat-panelet sender til en lokal model.
 
-`turn_part` drejer maskindelene i en opspænding, ligesom drejerækkerne på siden Setups gør. `deg` er tre vinkler om X, Y og Z: maskindelene drejes **til** disse vinkler regnet fra, som de er modelleret, eller, med `by: true`, **med** vinklerne fra den stilling, de har nu. `pivot` holder maskindelens punkt på WCS-referencepunktet (`wcs_origin`, standard) eller holder centrum af maskindelenes afgrænsningsboks på plads (`part_centre`). `setup` angiver opspændingen; uden det bruges den aktive opspænding. Et kald er ét fortryd-trin. Det afvises med en meddelelse, der nævner det pågældende ved navn, ved en ukendt opspænding, en `deg`, der ikke er tre tal, en anden pivot, en opspænding uden maskindele og en drejning, der ikke ændrer noget.
+`turn_part` drejer maskindelene i en opspænding, ligesom drejerækkerne på siden Setups gør. `deg` er tre vinkler om X, Y og Z: maskindelene drejes **til** disse vinkler regnet fra, som de er modelleret, eller, med `by: true`, **med** vinklerne fra den stilling, de har nu. `pivot` holder maskindelens punkt på WCS-nulpunktet (`wcs_origin`, standard) eller holder centrum af maskindelenes afgrænsningsboks på plads (`part_centre`). `setup` angiver opspændingen; uden det bruges den aktive opspænding. Et kald er ét fortryd-trin. Det afvises med en meddelelse, der nævner det pågældende ved navn, ved en ukendt opspænding, en `deg`, der ikke er tre tal, en anden pivot, en opspænding uden maskindele og en drejning, der ikke ændrer noget.
 
 `add_operation` og `edit_operation` tager `rest.source` med et af de to ord, som `list_operation_types` viser, `entered_tool` eller `previous_operations`. En nøgle, som rest-gruppen ikke har, såsom `rest.previous_tool`, afvises stadig, og meddelelsen nævner den ved navn.
 
@@ -266,7 +266,7 @@ For en `Contour`-operation tager `add_operation` og `edit_operation` de valgfrie
 
 `camcraft-cli mcp reference` udskriver en Markdown-tabel over alle værktøjer med deres argumenter og fulde beskrivelse. Den læser den samme tabel som `tools/list`, så den er aldrig forældet. `camcraft-cli mcp prompt` udskriver en kompakt prompt til en lokal model (for eksempel via Ollama, LM Studio eller `llama-server`): arbejdsreglerne og derefter én linje pr. værktøj. Forudindstillingen Local Prompt-JSON i panelet AI Chat sender de samme regler.
 
-### Opretning og referencepunkter
+### Opretning og nulpunkter
 
 `align_part_cylinder` tager et `pick` på en cylindervæg fra `list_features`. Vælg `target: "x"`, `"y"` eller `"z"` (standard er Z). Det valgfrie `flip` vender aksen om; `angle_deg` drejer den oprettede maskindel om den. Dette ændrer maskindelens opretning, ikke WCS.
 
@@ -278,7 +278,7 @@ For en `Contour`-operation tager `add_operation` og `edit_operation` de valgfrie
 
 For eksempel giver `set_post_options {"setup":"Finish","per_op":true}` Finish sine egne indstillinger. `set_post_options {"setup":"Finish","follow":true}` får den til igen at følge dokumentet. Kombiner ikke `follow: true` med indstillingsfelter. Indstillingerne omfatter `skip_stops`, `per_op`, `threading` (`g32` eller `g76`), `end_units` (`leave`, `inch`, `mm`), `smoothing`, `between_setups` og `explain`. Læs `tools/list` for de accepterede værdier.
 
-`detect_holes` rapporterer de huller, den ikke opretter, i sit felt `skipped`: læs det, før du går ud fra, at hvert hul er blevet til en operation. En afvist Boring-operation (Bore) erstattes ikke stiltiende af en Bor-operation (Drill). Med `model` har hvert hul et `floor`: `through`, `confirmed` eller `unresolved` (hullet munder ud i fri luft, ikke en bund).
+`detect_holes` rapporterer de huller, den ikke opretter, i sit felt `skipped`: læs det, før du går ud fra, at hvert hul er blevet til en operation. En afvist Udboring-operation (Bore) erstattes ikke stiltiende af en Bor-operation (Drill). Med `model` har hvert hul et `floor`: `through`, `confirmed` eller `unresolved` (hullet munder ud i fri luft, ikke en bund).
 
 ### Ekstern NC-simulering
 
@@ -290,7 +290,7 @@ Svaret indeholder antal sektioner og bevægelser, det samplede råemne og afvige
 
 `list_posts {}` viser de indbyggede postprocessorer og brugerens `.cps`-filer. Hver række angiver de understøttede maskintyper, programenheder, filtypenavn og erklærede indstillinger. `select_post {"post":"Haas"}` vælger dokumentets postprocessor i ét fortryd-trin. Angiv en `.cps`-filsti for et brugerdefineret script eller `null` for standarden.
 
-`preview_post` kører et script og returnerer programteksten uden at skrive en fil. Angiv `source` eller `path` og en `sample` (`Facing`, `Contour`, `Pocket`, `Drilling`). Udelad `sample` for at bruge dokumentets operationer og deres monterede maskiner. Angiv kun `machine` til en sample. En scriptfejl returnerer `ok: false` og fejllinjen, talt fra en.
+`preview_post` kører et script og returnerer programteksten uden at skrive en fil. Angiv `source` eller `path` og en `sample` (`Facing`, `Contour`, `Pocket`, `Drilling`). Udelad `sample` for at bruge dokumentets operationer og deres monterede maskiner. Angiv `machine` kun til en sample. En scriptfejl returnerer `ok: false` og fejllinjen, talt fra en.
 
 `save_post_script {"file":"my-post","source":"..."}` gemmer under `CAMCRAFT_POSTS` eller under `camcraft/posts` i brugerens datamappe. Angiv et filnavn uden sti. Brug `"overwrite": true` til at erstatte en eksisterende fil. Den kørende app spørger, før den gemmer eller vælger en postprocessor. Start den headless server (`camcraft-cli mcp`) med `--allow-post-save` for at tillade, at der gemmes.
 
@@ -300,11 +300,11 @@ Svaret indeholder antal sektioner og bevægelser, det samplede råemne og afvige
 
 ### Nominel Agie-inspektion
 
-Monter skabelonen Classic 2S på den aktive opspænding. Placer en DXF oven på en 10 mm referencekasse, og sæt arbejdsemnets Z-referencepunkt på toppen af den. Brug `list_features` til at finde den lukkede kæde. Send dens ID, tegningens navn, operationens navn, trådværktøjet på 0.25 mm og centrum af hullet på 3 mm til `create_agie_inspection`. Startkoordinaterne er XY i verdenskoordinater i millimeter. Operationen har ingen bearbejdningsbetingelse og kan gemmes og genåbnes.
+Monter skabelonen Classic 2S på den aktive opspænding. Placer en DXF oven på en 10 mm referencekasse, og sæt arbejdsemnets Z-nulpunkt på toppen af den. Brug `list_features` til at finde den lukkede kæde. Send dens ID, tegningens navn, operationens navn, trådværktøjet på 0.25 mm og centrum af hullet på 3 mm til `create_agie_inspection`. Startkoordinaterne er XY i verdenskoordinater i millimeter. Operationen har ingen bearbejdningsbetingelse og kan gemmes og genåbnes.
 
 Kald `export_agie_inspection` med navnet på den gemte operation og en ny mappe. Den sidste del af mappenavnet giver DOS-filnavnet uden filtype med store bogstaver. Den tilsvarende CLI-kommando er `camcraft-cli export-agie-inspection <project.cc> <operation> <new-directory>`. Formularen til oprettelse i desktopprogrammet findes under **Setup → Post → Agie nominal inspection**. Vælg den gemte operation for at bruge **Export Agie inspection setup**.
 
-Importer ISO-geometrien, og behold dens SBR ved siden af SBL under scriptimporten. Opret et nyt emne, og bekræft, at der er nul arbejdstrin. Det oprettede emne i maskinens eget format har længden og bredden nul, fordi det fysiske råemnes XY er ukendt. Konturen bruger projektets referencepunkt for arbejdsemnet. Det fysiske råemnes Z og vandringen uden angivne maskingrænser er fortsat ikke verificeret. Arbejdet vælger styringens standard for vinkelret ind- og udkørselsbevægelse. Fastholdelsen, de faktiske indkørsels- og udkørselsbaner og de effektive gnistindstillinger er fortsat ikke verificeret.
+Importer ISO-geometrien, og behold dens SBR ved siden af SBL under scriptimporten. Opret et nyt emne, og bekræft, at der er nul arbejdstrin. Det oprettede emne i maskinens eget format har længden og bredden nul, fordi det fysiske råemnes XY er ukendt. Konturen bruger projektets emnenulpunkt. Det fysiske råemnes Z og vandringen uden angivne maskingrænser er fortsat ikke verificeret. Arbejdet vælger styringens standard for vinkelret ind- og udkørselsbevægelse. Fastholdelsen, de faktiske indkørsels- og udkørselsbaner og de effektive gnistindstillinger er fortsat ikke verificeret.
 
 På en offline Classic 2S rapporterer den formelle kontrol af arbejdet udefineret teknologi (`Technologie: te definiëren`). Kontrol af hele emnet rapporterer også, at dets mål er for små (`Dimensions X, Y, Z: Waarde te laag`), fordi inspektionsemnet registrerer nul for sin ukendte længde og bredde.
 

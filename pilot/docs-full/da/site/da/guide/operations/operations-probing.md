@@ -47,7 +47,7 @@ Det, som sonden ikke kan berøre på pålidelig vis, afvises: "the picked face i
 | Geometry | Radius (boring / fremspring) | 10 |
 | Geometry | Længde i X / Bredde i Y (rektangel) | 0 / 0 (0 springer den akse over) |
 | Geometry | Forventet kontakt X / Y / Z | 0, 0, 0 (udpegningen indstiller den) |
-| Højder | Sikkerhedsafstand (sikkert plan) | 25 over materialets overside |
+| Højder | Sikker højde (sikkert plan) | 25 over materialets overside |
 | Gennemløb | Sikkerhedsafstand ved tilnærmelse | 5 |
 | Gennemløb | Søgeafstand for sonden | 1 |
 | Gennemløb | Tilbagetrækning | 1 |

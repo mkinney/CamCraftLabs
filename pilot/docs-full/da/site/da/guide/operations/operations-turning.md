@@ -20,7 +20,7 @@ Denne side er referencen for typerne i gruppen **Turning** på båndet [operatio
 >
 > I denne vejledning betyder "mill-turn" altid typen med drevne værktøjer.
 
-Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min). Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, sikkerhedsafstand 25 over råemnets top, maskindelens top-Z ved modellens top, den lave højde (maskindelens bund-Z eller afstikningsplanets Z) ved modellens bund og tolerance 0.05. Plandrejning er undtagelsen: den starter ved råemnets top og plandrejer ned til modellens top. En operation, hvis type ændres, beholder de tal, den allerede havde.
+Længder er i mm (tommer i et tommedokument), tilspændinger i mm/min (in/min). Standardværdierne nedenfor er dem, en nyoprettet operation starter med: tilspænding 1200, indstikningstilspænding 300, sikkerhedsplan 25 over råemnets top, maskindelens top-Z ved modellens top, den lave højde (maskindelens bund-Z eller afstikningsplanets Z) ved modellens bund og tolerance 0.05. Plandrejning er undtagelsen: den starter ved råemnets top og plandrejer ned til modellens top. En operation, hvis type ændres, beholder de tal, den allerede havde.
 
 Blå viser operationens bevægelse; stiplet orange viser tilkørsel og tilbagekørsel; grå viser emnet. Disse skematiske figurer er ikke genererede NC-baner og har intet målestoksforhold.
 
@@ -32,7 +32,7 @@ Blå viser operationens bevægelse; stiplet orange viser tilkørsel og tilbagek�
 - Rilleskrubning og Rillesletdrejning: klingereglen kontrollerer klingens bredde, ikke én cirkel. Følgende afvises alle: et punkt inden for stangens radius eller før stangens frie ende med en halv klingebredde, en ilgang, der krydser stangen, en tilspændingsbevægelse, hvis bånd berører maskindelen plus sletmålet (så en side af klingen ville gå gennem en rillevæg), en tilspændingsbevægelse, der ikke kommer langs klingens længde, og et punkt på en klingebane, der har en bue.
 - Afstikning bevarer snitfugens centrum, begge klingens sideflader og det valgte stykke; den endelige kontrol af snitfugen køres på hele banen. Formdrejning bevarer krumningsprofilen og det radiale snit ved hver dal, og en ændring i Z køres fri af materialet ved den valgte radius. Udboring accepterer en radius på den radiale tilkørsel eller frakørsel mellem den centrerede spids og væggen og, ved den radius, hvor spidsen er centreret, en Z langs den aksiale rute. Udboring kontrollerer spidsen, hovedet og skaftet mod maskindelen, råemnet og de udførte snit og afviser en diagonal rute, som den ikke kan bevise er sikker. Kontrollen af hele skæreplatten omfatter faste emneholdere og roterende bakker, og postprocesseringen gentager den mod emneholderens aktuelle placering. Et valg kan blive afvist ved siden af et lokalt trin, fordi indhylningen for sikkerhedsafstand for de udvendige typer er konservativ.
 
-**Værktøjet.** Hver type kontrollerer sin værktøjstype: Plandrejning, Profilskrubning, Profilfærdigbearbejdning, Affasning, Konus og Multi-Pass bruger en skæreplatte til drejning; Rilleskrubning, Rillefærdigbearbejdning og Afstikning en klinge til indstikning; Gevindskæring en skæreplatte til gevind; Formdrejning en formlære; Boring en borestang. Et forkert værktøj afvises med en meddelelse, der nævner det ved navn ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Skæreplattens spidsrunding, klingens bredde, gevindskæreplattens bredde og profilvinkel samt formlærens båndbredde og kroneradius indstilles på værktøjet, ikke på operationen.
+**Værktøjet.** Hver type kontrollerer sin værktøjstype: Plandrejning, Profilskrubning, Profilfærdigbearbejdning, Affasning, Konus og Multi-Pass bruger en skæreplatte til drejning; Rilleskrubning, Rillefærdigbearbejdning og Afstikning en klinge til indstikning; Gevindskæring en skæreplatte til gevind; Formdrejning en formlære; Udboring en borestang. Et forkert værktøj afvises med en meddelelse, der nævner det ved navn ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Skæreplattens spidsrunding, klingens bredde, gevindskæreplattens bredde og profilvinkel samt formlærens båndbredde og kroneradius indstilles på værktøjet, ikke på operationen.
 
 **Spindelaksen.** Drejebænken programmerer alle diametre omkring verdens Z via nulpunktforskydningen. En maskindel, hvis akse hælder væk fra verdens Z eller ligger forskudt fra nulpunktet (origo) med mere, end postprocessoren kan skrive, afvises, både før genereringen og igen i postprocessoren: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
@@ -59,7 +59,7 @@ Blå viser operationens bevægelse; stiplet orange viser tilkørsel og tilbagek�
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Plandrejningsplan Z | 25 over råemnets top / råemnets top / modellens top |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Plandrejningsplan Z | 25 over råemnets top / råemnets top / modellens top |
 | Højder | Skæredybde (aksial tilføring pr. trin) | 0.5 |
 | Gennemløb | Tolerance | 0.05 |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
@@ -82,7 +82,7 @@ Skæredybden skal holde sig under det dobbelte af skæreplattens spidsrunding, e
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Højder | Skæredybde (radialt lag pr. trin) | 0.5 |
 | Højder | Sletmål | 0.25 |
 | Gennemløb | Tolerance | 0.05 |
@@ -108,7 +108,7 @@ Profilskrubning accepterer en omdrejningsformet maskindel med en konus og retvin
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
 
@@ -130,7 +130,7 @@ Der er ingen skæredybde: ét løb er hele mønsteret.
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Højder | Fremrykdybde | 0.5 |
 | Højder | Sletmål | 0.25 |
 | Gennemløb | Tolerance | 0.05 |
@@ -155,7 +155,7 @@ Klingens bredde er snitfugen: rillen skæres med snit ved centerpositioner hen o
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Tilspændinger | Tilspænding ved indstikning | 300 |
 
@@ -176,7 +176,7 @@ Klingens bredde er snitfugen: rillen skæres med snit ved centerpositioner hen o
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Afstikningsplan Z | 25 over råemnets top / modellens bund |
+| Højder | Sikkerhedsplan Z / Afstikningsplan Z | 25 over råemnets top / modellens bund |
 | Højder | Skæredybde (radial tilføring pr. trin) | 0.5 |
 | Gennemløb | Tolerance | 0.05 |
 | Gennemløb | Maskindelen er | Stykket, der afskæres |
@@ -208,7 +208,7 @@ Fanen for stangfremføring former ingen værktøjsbane: den angiver, hvad det po
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Gennemløb | Deling | 2 |
 | Gennemløb | Dybde | 1.08 |
@@ -240,7 +240,7 @@ Gevindkernen afviser en deling, dybde eller tilføring, der ikke er endelig og p
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Gennemløb | Vinkel fra cylinderen | 45° |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
@@ -261,7 +261,7 @@ Gevindkernen afviser en deling, dybde eller tilføring, der ikke er endelig og p
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Gennemløb | Bunddiameter / topdiameter | 20 / 16 |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
@@ -284,7 +284,7 @@ Diametrene er et løfte, som modellen skal holde inden for tolerancen.
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Gennemløb | Fremrykdybde | 0.5 |
 | Gennemløb | Sletmål | 0.25 |
@@ -307,7 +307,7 @@ Diametrene er et løfte, som modellen skal holde inden for tolerancen.
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
 
@@ -315,7 +315,7 @@ Der er ingen dybde at indstille: modellen angiver den, og rundingen kommer fra v
 
 **Typiske afvisninger:** "nothing to form - no surface stands ... down from the bar in this window ..." (intet at forme - der står ingen overflade ned fra stangen i dette vindue); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (en runding med denne radius er slet ikke en bue - en flad bund kræver et bredt blad); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (båndet med denne bredde er slebet ud over rækkevidden af sin egen runding - slib smallere, eller gør rundingen fladere); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (vinduet indeholder flere formede overflader, end denne kerne vil programmere i én operation; del vinduet); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (rundingen, der passer til rillebunden ved positionen, ligger på aksen eller går gennem den - det er et hul, og huller er udboringsarbejde).
 
-## Boring
+## Udboring
 
 <!-- catalog:examples:start -->
 **Eksempler**
@@ -329,7 +329,7 @@ Der er ingen dybde at indstille: modellen angiver den, og rundingen kommer fra v
 
 | Fane | Indstilling | Standard |
 |---|---|---|
-| Højder | Sikkerhedsafstand Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
+| Højder | Sikkerhedsplan Z / Maskindelens top Z / Maskindelens bund Z | 25 over råemnets top / modellens top / modellens bund |
 | Gennemløb | Tolerance | 0.05 |
 | Tilspændinger | Tilspænding / tilspænding ved indstikning | 1200 / 300 |
 

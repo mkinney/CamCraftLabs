@@ -14,15 +14,72 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 12 class A in 5125 warning segments (0.23 in 100).
+6. Read 3 and read 4: a third and a fourth meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" and "Read 4"). Then `build` and `check` again.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 3 / 10 (13) | 0 / 3 (3) | not run | 2 / 6 |
-| site/content | 4738 | 4709 | 29 | 49 / 83 (132) | 12 / 30 (42) | not run | 12 / 118 |
+| docs/user-guide | 530 | 530 | 0 | 3 / 10 (13) | 0 / 3 (3) | 18 / 2 (20) | 2 / 6 |
+| site/content | 4738 | 4738 | 0 | 49 / 83 (132) | 12 / 30 (42) | 73 / 53 (126) | 12 / 118 |
+
+"Still refused" was 29 in the first version of this report. That count was old: at the same source commit `status` gives 0
+segments to translate and `build` leaves 0 in English. The refused ones had been answered later in the run.
+
+## Read 3
+
+A third meaning read (2026-12-23) by fresh Claude Opus readers (subagents, at most 5 at a time) that had no part in the
+earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning or a prohibition, `only`, `not`, `never`,
+  `must`, an order word, a step, an axis, a direction, a side, a sign, a limit, a clamp, a spindle, a collision and the
+  like. That is 3592 of the 5239 segments with words (320 user guide, 3272 site), in 45 parts of about 80, one reader for
+  each part. Every segment is in the log of its reader.
+- **Test of the reader:** a script put 28 faults (a lost "ikke", before/after, above/below, at least/at most and so on)
+  into a copy of 81 of these segments. A fresh reader found 26 and named nothing else. Missed: one "skal" changed to
+  "kan", and one lost "kun" that the English does not have as a word of its own.
+- **Not fully independent:** one of the 45 readers saw a line of the Ukrainian report about the same fault in one segment.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 13 | 22 | 33 |
+| Same faults in other segments, found by a search, and the 2 page errors | 17 | 32 | 49 |
+| Read 4 | 0 | 0 | 0 |
+| After read 4: work zero, peck, program section (see below) | 62 | 5 | 67 |
+
+The readers called 5 of their findings class A. Counted evenly (the same fault gets the same class) it is 13. Each
+correction was compared with the English before it was applied, and 11 got other words than the reader proposed. All went
+through `plan` and `apply`: 0 refusals. Three segments were changed twice, so 146 different segments have a new text.
+
+- **A, clearance height as a gap:** *sikkerhedsafstand* is a distance. Where the English means the height that the tool
+  goes to, the pages now say *sikker højde*, and on the lathe *sikkerhedsplan*.
+- **A, work zero as the machine's reference point:** *referencepunkt* is the point that the machine homes to. The origin
+  of the WCS, of a plane, of the stock or of the model is now *nulpunkt*. The G28 return keeps *referencepunkt*.
+- **A, one segment each, some with a repeat:** all tool offsets narrowed to the length offset; a captured punch as a
+  registered one; a negative floor stock; a rapid override as a reduction.
+- **B:** Bore as drilling (now *udboring*); a program record as a post processor (now *record*); peck drilling as
+  *universal-dybdeboring*, the name of one control cycle (now *dybdeboring i trin*); a datum level as a line; holding tabs
+  as *tapper*; an "only" with the wrong word; a program section as a section of a text (now *sektion*).
+- **Not taken:** *begrænsning* for a boundary, in two segments. It is the glossary word from a control manual and is used on
+  many pages. It can also be read as a restriction. A native reader decides.
+
+## Read 4
+
+Read 3 had more than 10 of class A. So fresh readers read the selected segments of the 14 pages with a class A fault again,
+and all segments that had changed: 1295 segments in 16 parts. They found 0 of class A and 0 of class B.
+
+The brief of read 4 told the readers to accept *referencepunkt* for an origin. That was wrong: one reader of read 3 and the
+review of the pull request both named it. So it was corrected after read 4, in 62 segments, with 3 peck segments. One more
+fresh reader read these 65 and found nothing. The last 2 segments (*sektion*) had no reader after the change.
+
+## Still open for a native reader
+
+- "Gouge" has several Danish words (*overskæring*, *utilsigtet indskæring*, *indhug*, *fejlsnit*). The glossary has no word
+  from a book.
+- *Spor* for a flute, *føringsvinkel* and *fremadvipning* for the lead angle, *formværktøjshulrum* for a cavity, *sluse* for
+  the gate before the post, and *maskindel* for the workpiece.
+- Some operation names are in Danish with no English name beside them.
+- 1647 segments that the script did not list had no third read. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -39,7 +96,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` fa958180d24fa016: "clamp" here is a machine clamp switched by an M code (M10/M11); "spændejern" is a strap clamp tightened by hand, which no M code operates, so "M-kodestyret fastspænding" stands. (other sense: clamp)
 - `site/content` 91c6df1ebf914a10: Here 'part' is the workpiece clamped on the A axis, still being cut from stock, and its coordinate frame, not a finished piece; 'emnet' is the correct shop word. 'Maskindelen' beside 'maskinen har en A-akse' and 'maskinmodellen' would read as a component of the machine that the A axis turns. (other sense: part)
 - `site/content` dc0e2395e017ec8a: "exit" here is the open end of the hole, which comes out in the air instead of at a floor; "udkørsel" is the tool leaving the material, so it would be wrong here. (other sense: exit)
-- `site/content` db06a443fae43de9: "work datum" here is the work zero of the project, a point; "referencelinje" is a reference line on a part, so it would be wrong here. "referencepunkt for arbejdsemnet" is right. (other sense: datum)
+- `site/content` db06a443fae43de9: "work datum" here is the work zero of the project, a point; "referencelinje" is a reference line on a part, so it would be wrong here. "emnenulpunkt" (work zero) is right. (other sense: datum)
 - `site/content` 96a3ea15735d816b: The origin here is the 0,0 point of the part coordinates, which is 'nulpunkt' in Danish; 'referencepunkt' is the machine reference (homing) point in CNC use, or any chosen reference point, so it could give a wrong turning centre. (other sense: origin)
 - `site/content` ed174b82b5145d2a: The origin here is the zero point of the coordinate system, which the text states as 'koordinatsystemets nulpunkt'; 'referencepunkt' is the machine reference (homing) point in CNC use, so it would put the stock at the wrong place. (other sense: origin)
 - `site/content` b4e94f70b0ac68b0: part: here it is the workpiece that the C table turns, which is "emnet" in Danish; "maskindel" on this page about machine axes would read as a component of the machine itself, so the glossary word has the wrong sense. (other sense: part)
@@ -150,13 +207,20 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 4fcf5f959fd61298: The text already uses the glossary word: "værktøjsnumre" is the regular indefinite plural of "værktøjsnummer"; the checker missed the inflection.
 - `site/content` 7fe68f312a9c0328: The datum here is a placement with X, Y, Z and three turns, not a line; 'referencelinje' (reference line) is the wrong technical sense, and 'referencepunkt' is right. (other sense: datum)
 - `site/content` ddd1a197cbbc5645: 'turning work' is the workpiece that the 4th axis rotates about X as it indexes, not lathe machining; 'det drejende emne' says this. (other sense: turning)
+- Read 3, 61 segment(s) (01c660d7 029e556a 03bd26b9 046a547c 12e61efc 13764040 2175b17b 26e98933 3671eff2 3ba37109 3d0eaece 3f48fad1 433460c8 44e732d1 468e4a09 4a988766 4c100009 5159ded5 56a805a8 5b018240 5fd8069a 6279bcc6 6e3f3201 701eddd2 71760ffb 73142445 7738fae3 79320440 7bea6a60 81e360a8 834278b6 88a0e809 8a577ede 902b0cce 91630aa3 958187b8 9abf686b aba59a8f ad0fb9ef b2d7df42 b4a062bb b6b24fd4 bbb25950 bdbb333b c054d8ce c0dfc4d2 c1938383 c79bb4d8 c7fade81 c8b494c4 cebc4914 d57619ef d838af5b d8f791ad d9d7d849 e56744d6 e5d16463 f38dd8a3 f4071129 fa8f2209 fc8f0dfb): the origin is the zero point of the WCS, a plane, the stock or the model, which is 'nulpunkt'; 'referencepunkt' is the machine reference (homing) point. (other sense: origin)
+- Read 3, 23 segment(s) (056d9637 373053de 6a91cebe 702893b2 706c6e4f 75e51b9e 7bd7fed5 7d87df8b 896f35fb a5cf1440 a7fc9215 a8bc44d8 c495255a ca2e9465 d93f1821 ddbc6f50 ef7b402e efe2b953 f16e317a f7917fff f7b929f5 fd303bbe ff7ec6cc): here it is a height or a plane that the tool goes to, 'sikker højde' (on the lathe 'sikkerhedsplan'); 'sikkerhedsafstand' is a distance. (other sense: clearance)
+- Read 3, 6 segment(s) (08a0052f 212a268b 9766c860 a18356b4 bbf42e05 cc125f62): 'universal-dybdeboring' is the name of one control cycle; peck drilling in general is 'dybdeboring i trin'. (other sense: peck)
+- Read 3, 5 segment(s) (31e22f29 a3c48a34 c9a1f6b7 d344f7ca e607200b): a level, a face or a point is meant, not a reference line ('referencelinje'). (other sense: datum)
+- Read 3, 1 segment(s) (c85144cd): all tool offsets are meant, not only the length offset ('værktøjslængdekorrektur'). (other sense: offset)
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 577 uses, 456 ok, 121 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 8585 uses, 7331 ok, 1232 other sense, 22 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 577 uses, 440 ok, 137 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8585 uses, 7252 ok, 1311 other sense, 22 violations.
 
 ## Time and tokens
+
+Without read 3 and read 4: their tokens were not recorded.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

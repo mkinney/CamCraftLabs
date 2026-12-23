@@ -27,7 +27,7 @@ Hver operation har sin egen vipning, så én opspænding kan rumme flere indekse
 
 ## Nulpunktforskydningen ved hver indeksering
 
-På en maskine med en drejeakse i bordet placeres nulpunktforskydningen i opspændingens koordinatsystem, og den indekserede postprocessor drejer bordet om drejeaksens centerlinje. `tormach.cps` og `haas.cps` skriver deres vippede bane i det indekserede koordinatsystem, så nulpunktforskydningens Y0 og Z0 skal ligge på A-centerlinjen; hver af dem oplyser det i en note ved den første indeksering. Kontrollen af indekseringssvinget bygger på den samme antagelse: WCS-referencepunktet ligger på drejeaksens linje. En opspænding, hvis WCS-referencepunkt ligger et andet sted (en første side med emnenulpunktet oven på råemnet), angiver, hvor langt referencepunktet er fra omdrejningspunktet, og kontrollen måler derfra ([Indekseringssving](@/guide/multi-axis/checks.md#index-swing)).
+På en maskine med en drejeakse i bordet placeres nulpunktforskydningen i opspændingens koordinatsystem, og den indekserede postprocessor drejer bordet om drejeaksens centerlinje. `tormach.cps` og `haas.cps` skriver deres vippede bane i det indekserede koordinatsystem, så nulpunktforskydningens Y0 og Z0 skal ligge på A-centerlinjen; hver af dem oplyser det i en note ved den første indeksering. Kontrollen af indekseringssvinget bygger på den samme antagelse: WCS-nulpunktet ligger på drejeaksens linje. En opspænding, hvis WCS-nulpunkt ligger et andet sted (en første side med emnenulpunktet oven på råemnet), angiver, hvor langt nulpunktet er fra omdrejningspunktet, og kontrollen måler derfra ([Indekseringssving](@/guide/multi-axis/checks.md#index-swing)).
 
 Hvordan en indeksering postprocesseres, afhænger af postprocessoren:
 
@@ -39,7 +39,7 @@ Hvordan en indeksering postprocesseres, afhænger af postprocessoren:
 
 ## En DXF i en 3+2-opspænding
 
-Når en anden opspænding overtager råemnet fra modellen og drejer det med en justering af emnet (for eksempel A -90), står råemnets gamle topflade på siden. `import_dxf` i den opspænding lægger profilen på opspændingens eget topplan: højden er den højeste Z for det drejede råemne i opspændingens koordinatsystem, hvilket er den råemnetop, som `get_job` viser. Planet skal være fladt i opspændingens koordinatsystem, så drejningen sker kun om Z. XY-referencepunktet og drejningen om Z er dem, som råemnet havde før justeringen, så justeringen flytter ikke profilen. Et råemne fra modellen, der er vippet, uden at en justering forklarer vipningen, og et råemne uden en afgrænset top afvises, og de nævnes ved navn. `import_svg`, `insert_text` og `insert_outline_text` angiver samme årsag, når råemnet ikke har en flad top. Et opretstående råemne og enhver almindelig 3-akset opspænding beholder deres placering.
+Når en anden opspænding overtager råemnet fra modellen og drejer det med en justering af emnet (for eksempel A -90), står råemnets gamle topflade på siden. `import_dxf` i den opspænding lægger profilen på opspændingens eget topplan: højden er den højeste Z for det drejede råemne i opspændingens koordinatsystem, hvilket er den råemnetop, som `get_job` viser. Planet skal være fladt i opspændingens koordinatsystem, så drejningen sker kun om Z. XY-nulpunktet og drejningen om Z er dem, som råemnet havde før justeringen, så justeringen flytter ikke profilen. Et råemne fra modellen, der er vippet, uden at en justering forklarer vipningen, og et råemne uden en afgrænset top afvises, og de nævnes ved navn. `import_svg`, `insert_text` og `insert_outline_text` angiver samme årsag, når råemnet ikke har en flad top. Et opretstående råemne og enhver almindelig 3-akset opspænding beholder deres placering.
 
 ## Hvad der kontrolleres
 
@@ -50,11 +50,11 @@ Når en anden opspænding overtager råemnet fra modellen og drejer det med en j
 
 ![Usikkert CamCraft-eksempel på indekseret planfræsning med advarsler om overskæring over et rektangulært emne](../../../images/guide/op-indexed-3plus2.png)
 
-**Usikkert eksempel. Må ikke postprocesseres eller bearbejdes.** Skærmbilledet viser en tidligere bane for `Indexed Face1` i `examples/guide-multiaxis.camproj`. Det viser **30 advarsler om overskæring**, hvor fræseren trænger ind i den beskyttede sletbearbejdede overflade, og **1 advarsel om for lav første ilgangsbevægelse**. Efter et værktøjsskift kan den første ilgangsbevægelse krydse enhver del af råemnet. På skærmbilledet ligger det højeste hjørne 11.114 mm fra planets referencepunkt målt langs den vippede værktøjsakse, og højden for sikkerhedsafstanden er kun 10 mm langs den akse.
+**Usikkert eksempel. Må ikke postprocesseres eller bearbejdes.** Skærmbilledet viser en tidligere bane for `Indexed Face1` i `examples/guide-multiaxis.camproj`. Det viser **30 advarsler om overskæring**, hvor fræseren trænger ind i den beskyttede sletbearbejdede overflade, og **1 advarsel om for lav første ilgangsbevægelse**. Efter et værktøjsskift kan den første ilgangsbevægelse krydse enhver del af råemnet. På skærmbilledet ligger det højeste hjørne 11.114 mm fra planets nulpunkt målt langs den vippede værktøjsakse, og højden for sikkerhedsafstanden er kun 10 mm langs den akse.
 
 Den gemte operation sætter nu højden for sikkerhedsafstanden til 34 mm og Top Z til 30 mm, med en skæredybde på 1.5 mm. I operationens højdereference ligger råemnets højeste hjørne ved 31.114 mm. Det første snit fjerner højst 1.114 mm af råemnet, og højden for sikkerhedsafstanden ligger over det hjørne. Den genberegnede bane har stadig **51 advarsler om overskæring**, hvor den krydser den beskyttede sletbearbejdede overflade. Post afviser projektet, så længe disse advarsler er der.
 
-Til en opspænding, der skal bearbejdes, skal du sætte højden for sikkerhedsafstanden over råemnet og alle emneholdere. Ret det vippede plan og dets referencepunkt ind efter den tilsigtede flade, og korriger derefter snitdybden og skærebegrænsningen, så fræseren går fri af den beskyttede færdige model. Genberegn værktøjsbanen, og kontrollér, at der ikke er advarsler om overskæring eller kollision, før du postprocesserer eller bearbejder. Et program med en vippet stilling, som råemnesimuleringen melder som "not judged" (ikke vurderet), har ikke bestået en sikkerhedskontrol. Se [Kontroller](@/guide/multi-axis/checks.md).
+Til en opspænding, der skal bearbejdes, skal du sætte højden for sikkerhedsafstanden over råemnet og alle emneholdere. Ret det vippede plan og dets nulpunkt ind efter den tilsigtede flade, og korriger derefter snitdybden og skærebegrænsningen, så fræseren går fri af den beskyttede færdige model. Genberegn værktøjsbanen, og kontrollér, at der ikke er advarsler om overskæring eller kollision, før du postprocesserer eller bearbejder. Et program med en vippet stilling, som råemnesimuleringen melder som "not judged" (ikke vurderet), har ikke bestået en sikkerhedskontrol. Se [Kontroller](@/guide/multi-axis/checks.md).
 
 ## Opskrift: en blok med tre sider, 3+1
 
@@ -62,7 +62,7 @@ På en maskine med et A-bord (for eksempel filen til Tormach microARC 4).
 
 1. Spænd blokken fast på drejeaksen, og placer nulpunktforskydningen på dens centerlinje.
 2. Op 1: 2D-lomme eller planfræsning på toppen, ingen vipning (A0).
-3. Op 2: kopiér den, markér **Tilted plane (3+2)**, A = 90, B = 0, og sæt planets referencepunkt til punktet på den flade.
+3. Op 2: kopiér den, markér **Tilted plane (3+2)**, A = 90, B = 0, og sæt planets nulpunkt til punktet på den flade.
 4. Op 3: det samme med A = -90.
 5. Kør hver operation, og derefter Post.
 
@@ -70,7 +70,7 @@ På et bord med kun en A-akse når dette betjeningselement til vippet plan A-vin
 
 ## Opskrift: et skråt hul, 3+2
 
-CamCrafts boreoperation har ingen vipning, så et hul, der afviger fra lodret, udføres med snit som en cirkel: på en maskine med vippehoved skal du tilføje en **Circular**-operation (en cirkulær lomme om et angivet centrum og med en angivet radius), markere **Tilted plane (3+2)**, indstille A og B, så værktøjsaksen løber langs hullet, sætte planets referencepunkt på hullets indkørselspunkt og indstille dybden. En borecyklus i en vinkel er ikke implementeret.
+CamCrafts boreoperation har ingen vipning, så et hul, der afviger fra lodret, udføres med snit som en cirkel: på en maskine med vippehoved skal du tilføje en **Circular**-operation (en cirkulær lomme om et angivet centrum og med en angivet radius), markere **Tilted plane (3+2)**, indstille A og B, så værktøjsaksen løber langs hullet, sætte planets nulpunkt på hullets indkørselspunkt og indstille dybden. En borecyklus i en vinkel er ikke implementeret.
 
 ## Ikke implementeret
 

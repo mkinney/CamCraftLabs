@@ -56,7 +56,7 @@ Indlæseren afviser en fil og nævner den ved navn, når en farve ikke er `#rrgg
 | `overlay_track` | Sporet i statuslinjen for generering |
 | `drop_veil` | Slør over 3D-visningen, mens en fil trækkes hen over vinduet |
 | `empty_hint` | Teksten i den tomme 3D-visning |
-| `pick_halo` | Mørk glorie under en valgt kant og under rækken i Geometry-listen, når markøren holdes over den |
+| `pick_halo` | Mørk glorie under en valgt kant og under hover-fremhævningen fra en række i Geometry-listen |
 | `plate_hole` | Hulkryds samt række- og kolonnenavne på en opspændingsplade |
 | `plate_dowel` | Dyvelromber på en opspændingsplade |
 | `gcode_line` | Bevægelsen i den valgte G-code-linje, i 3D-visningen |
@@ -79,7 +79,7 @@ Indlæseren afviser en fil og nævner den ved navn, når en farve ikke er `#rrgg
 | `mount_axis` | Spindelaksen på siden for værktøjets legeme og drejebænkens pil for langsretningen |
 | `mount_radial` | Drejebænkens radiale pil på siden for værktøjets legeme |
 | `mount_tip` | Prikken for værktøjsspidsen på siden for værktøjets legeme |
-| `mount_origin` | Ringen for modellens referencepunkt på siden for værktøjets legeme |
+| `mount_origin` | Ringen for modellens nulpunkt på siden for værktøjets legeme |
 | `mount_hint` | Vejledningsteksten om valg på siden for værktøjets legeme |
 | `close_hover` | Udfyldningen i et svævende vindues lukkeknap, når markøren holdes over den |
 | `close_ink` | Krydset på en lukkeknap, som markøren holdes over |
