@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """The parallel parts of the Rust tests of ci.yml (CamCraftLabs#1125).
 
-`rust_tests` of ci.yml is a matrix with one job per shard. A shard is a list of packages;
-the shard `rest` is every other package of the workspace, so a new crate is tested with no
-list to edit. `check` proves it against cargo's own list of the workspace: each package is
-in exactly one shard. Provenance: our own code.
+`rust_tests` of ci.yml is a matrix with one job per shard. A shard tests whole packages, or
+one part of a package that is too long for one job (SPLIT): its test files in turn, so a new
+test file needs no list; the first part also has the unit tests and the documentation tests.
+The shard `rest` is every package that no other shard names, so a new crate needs no list
+either. `check` proves it against cargo's own list of the workspace: each package, and each
+test file of a split package, is in exactly one shard. Provenance: our own code.
 
-    python3 -I scripts/workflows/shards.py args mold     # -p mold
+    python3 -I scripts/workflows/shards.py run mold-1    # the tests of one shard
     python3 -I scripts/workflows/shards.py check         # what CI runs; needs cargo
 """
 
@@ -16,16 +18,19 @@ import argparse
 import json
 import subprocess
 import sys
-import tomllib
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 REST = "rest"
 
-# The packages that do geometry take most of the time. Split a shard here when it nears 15 minutes.
+# Packages whose tests are too long for one job, with the number of parts. Raise it when a part
+# nears 15 minutes.
+SPLIT = {"mold": 2}
+
+# The other packages that do geometry.
 SHARDS: dict[str, tuple[str, ...]] = {
-    "mold": ("mold",),
     "machinability": (
         "machinability",
         "machinability-plugin",
@@ -36,55 +41,76 @@ SHARDS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+NAMES = (*(f"{name}-{part + 1}" for name, parts in SPLIT.items() for part in range(parts)), *SHARDS, REST)
 
-def members(root: Path = ROOT) -> list[str]:
-    """The package names of the workspace, from its manifests."""
-    workspace = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
-    out = []
-    for folder in workspace["members"]:
-        manifest = tomllib.loads((root / folder / "Cargo.toml").read_text(encoding="utf-8"))
-        out.append(manifest["package"]["name"])
-    return sorted(out)
+# A workspace: each package with its test files (cargo's names, without `.rs`).
+Workspace = dict[str, list[str]]
 
 
-def shards(packages: list[str]) -> dict[str, list[str]]:
-    """Every shard with its packages; `rest` has those that no other shard names."""
-    named = {name for part in SHARDS.values() for name in part}
-    return {**{key: list(part) for key, part in SHARDS.items()},
-            REST: [name for name in packages if name not in named]}
-
-
-def problems(parts: dict[str, list[str]], packages: list[str]) -> list[str]:
-    """One line per package that is not in exactly one shard, or that is not in the workspace."""
-    placed = [name for part in parts.values() for name in part]
-    out = [f"{name}: in {placed.count(name)} shards" for name in packages if placed.count(name) != 1]
-    out += [f"{name}: no package of the workspace" for name in sorted(set(placed) - set(packages))]
-    out += [f"shard {key}: empty" for key, part in parts.items() if not part]
-    return out
-
-
-def cargo_members(root: Path = ROOT) -> list[str]:
-    """The package names of the workspace, from cargo."""
+def workspace(root: Path = ROOT) -> Workspace:
+    """The packages of the workspace and their test files, from cargo."""
     text = subprocess.run(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=root,
                           check=True, capture_output=True, text=True).stdout
-    return sorted(package["name"] for package in json.loads(text)["packages"])
+    return {package["name"]: sorted(target["name"] for target in package["targets"] if "test" in target["kind"])
+            for package in json.loads(text)["packages"]}
+
+
+def commands(shard: str, space: Workspace) -> list[list[str]]:
+    """The arguments of each `cargo test` of one shard."""
+    for name, parts in SPLIT.items():
+        for part in range(parts):
+            if shard == f"{name}-{part + 1}":
+                files = [arg for file in space[name][part::parts] for arg in ("--test", file)]
+                if part == 0:
+                    return [["-p", name, "--lib", "--bins", *files], ["-p", name, "--doc"]]
+                return [["-p", name, *files]]
+    named = {*SPLIT, *(name for part in SHARDS.values() for name in part)}
+    packages = SHARDS[shard] if shard != REST else sorted(set(space) - named)
+    return [[arg for name in packages for arg in ("-p", name)]]
+
+
+def units(args: list[str]) -> list[tuple[str, str]]:
+    """What one `cargo test` runs: (package, `all`), or (package, one kind or test file)."""
+    pairs = list(zip(args, args[1:]))
+    packages = [value for flag, value in pairs if flag == "-p"]
+    chosen = [value for flag, value in pairs if flag == "--test"]
+    chosen += [arg for arg in args if arg in ("--lib", "--bins", "--doc")]
+    return [(name, what) for name in packages for what in (chosen or ["all"])]
+
+
+def wanted(space: Workspace) -> list[tuple[str, str]]:
+    """What the shards together must run, each once."""
+    return [(name, what) for name, files in space.items()
+            for what in (["--lib", "--bins", "--doc", *files] if name in SPLIT else ["all"])]
+
+
+def problems(runs: list[list[str]], space: Workspace) -> list[str]:
+    """One line per package or test file that does not run exactly once."""
+    count = Counter(unit for args in runs for unit in units(args))
+    want = wanted(space)
+    out = [f"{name} {what}: runs {count[(name, what)]} times" for name, what in want if count[(name, what)] != 1]
+    out += [f"{name} {what}: not in the workspace" for name, what in sorted(set(count) - set(want))]
+    out += ["a shard without a package runs everything" for args in runs if "-p" not in args]
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("args").add_argument("shard", choices=[*SHARDS, REST])
-    commands.add_parser("check")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("run").add_argument("shard", choices=NAMES)
+    sub.add_parser("check")
     args = parser.parse_args(argv)
-    parts = shards(members())
-    if args.command == "args":
-        print(" ".join(f"-p {name}" for name in parts[args.shard]))
-        return 0
-    packages = cargo_members()
-    found = problems(parts, packages)
+    space = workspace()
+    if args.command == "run":
+        results = []
+        for command in commands(args.shard, space):
+            print("cargo test", *command, flush=True)
+            results.append(subprocess.run(["cargo", "test", *command], cwd=ROOT).returncode)
+        return 1 if any(results) else 0
+    found = problems([command for shard in NAMES for command in commands(shard, space)], space)
     for line in found:
         print(f"::error::{line}")
-    print(f"{len(packages)} packages in {len(parts)} shards, {len(found)} problems")
+    print(f"{len(space)} packages in {len(NAMES)} shards, {len(found)} problems")
     return 1 if found else 0
 
 

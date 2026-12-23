@@ -6,7 +6,7 @@ from pathlib import Path
 
 from lanes import group_lanes
 from scope import code_of, is_text
-from shards import REST, SHARDS, members, problems, shards
+from shards import NAMES, REST, SHARDS, commands, problems
 
 ROOT = Path(__file__).resolve().parents[2]
 CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
@@ -14,32 +14,46 @@ JOBS = re.split(r"(?m)^  ([\w-]+):\n", CI[CI.index("\njobs:\n") + 7:])
 JOBS = dict(zip(JOBS[1::2], JOBS[2::2]))
 
 
+# A small workspace: the packages that the shards name, and some others.
+SPACE = {"mold": ["a", "b", "c"], "refs": ["x"], "findings": [], **{name: ["x"] for part in SHARDS.values() for name in part}}
+
+
+def runs(space: dict) -> list[list[str]]:
+    return [command for shard in NAMES for command in commands(shard, space)]
+
+
 class Shards(unittest.TestCase):
-    def test_every_package_is_in_one_shard(self):
-        self.assertEqual(problems(shards(members()), members()), [])
+    """`shards.py check` (in `rust_lint`) holds the real workspace to the same rules."""
 
-    def test_a_new_package_goes_to_the_rest(self):
-        parts = shards([*members(), "a-new-crate"])
-        self.assertIn("a-new-crate", parts[REST])
-        self.assertEqual(problems(parts, [*members(), "a-new-crate"]), [])
+    def test_everything_runs_once(self):
+        self.assertEqual(problems(runs(SPACE), SPACE), [])
 
-    def test_a_package_left_out_or_named_twice_is_found(self):
-        parts = shards(members())
-        self.assertEqual(problems(parts, [*members(), "left-out"]), ["left-out: in 0 shards"])
-        parts[REST].append("mold")
-        self.assertEqual(problems(parts, members()), ["mold: in 2 shards"])
+    def test_a_new_package_and_a_new_test_file_need_no_list(self):
+        space = {**SPACE, "a-new-crate": [], "mold": ["a", "b", "b2", "c"]}
+        self.assertEqual(problems(runs(space), space), [])
+        self.assertIn("a-new-crate", commands(REST, space)[0])
 
-    def test_a_package_that_is_gone_is_found(self):
-        packages = [name for name in members() if name != "mold"]
-        self.assertEqual(problems(shards(packages), packages), ["mold: no package of the workspace"])
+    def test_what_is_left_out_is_found(self):
+        self.assertEqual(problems(runs(SPACE), {**SPACE, "left-out": []}), ["left-out all: runs 0 times"])
+        self.assertEqual(problems(runs(SPACE), {**SPACE, "mold": ["a", "b", "c", "d"]}), ["mold d: runs 0 times"])
+        for what in ("--lib", "--bins", "--doc"):
+            less = [[arg for arg in args if arg != what] for args in runs(SPACE)]
+            self.assertIn(f"mold {what}: runs 0 times", problems(less, SPACE))
+
+    def test_what_runs_twice_or_is_gone_is_found(self):
+        self.assertEqual(problems([*runs(SPACE), ["-p", "refs"]], SPACE), ["refs all: runs 2 times"])
+        self.assertEqual(problems([*runs(SPACE), ["-p", "gone"]], SPACE), ["gone all: not in the workspace"])
+
+    def test_a_shard_without_a_package_is_found(self):
+        self.assertTrue(problems([*runs(SPACE), []], SPACE))
 
 
 class TheWorkflow(unittest.TestCase):
     def test_the_matrix_is_the_shards(self):
         found = re.search(r"(?m)^        shard: \[(.*)\]$", JOBS["rust_tests"])
-        self.assertEqual(sorted(found.group(1).split(", ")), sorted([*SHARDS, REST]))
+        self.assertEqual(sorted(found.group(1).split(", ")), sorted(NAMES))
         self.assertIn("fail-fast: false", JOBS["rust_tests"])
-        self.assertIn('cargo test $(python3 -I scripts/workflows/shards.py args "$SHARD")', JOBS["rust_tests"])
+        self.assertIn('python3 -I scripts/workflows/shards.py run "$SHARD"', JOBS["rust_tests"])
         self.assertIn("python3 -I scripts/workflows/shards.py check", JOBS["rust_lint"])
 
     def test_no_other_job_runs_a_whole_package_again(self):
