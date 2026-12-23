@@ -12,8 +12,23 @@ const UNITS_MORE: [&str; 6] = ["kN", "N", "t", "MiB", "MB", "rpm"];
 const NAMES: [&str; 4] = ["SolidCraft", "CamCraftLabs", "Moldability", "Preferences"];
 /// Capitals that are plain words: `json` can be `JSON` and an id `ID` in another language.
 const WORDS: [&str; 2] = ["ID", "JSON"];
-/// The words after `in` that make it the word and no inch: "the runner 2/3 in the cope".
-const ARTICLES: [&str; 8] = ["the", "der", "den", "dem", "die", "de", "het", "een"];
+/// The languages that have a word `in`; in the others it is always the inch.
+const IN_IS_A_WORD: [&str; 3] = ["en", "de", "nl"];
+/// The words after `in` that make it the word and no inch: "the runner 2/3 in the cope". The metal
+/// is there for "1 diameter in tool steel, 1.5 in beryllium copper".
+const ARTICLES: [&str; 11] = [
+    "the",
+    "der",
+    "den",
+    "dem",
+    "die",
+    "de",
+    "het",
+    "een",
+    "beryllium",
+    "berylliumkoper",
+    "Berylliumkupfer",
+];
 const FILES: [&str; 9] = [
     ".json",
     ".md",
@@ -25,6 +40,11 @@ const FILES: [&str; 9] = [
     ".svg",
     ".html",
 ];
+
+/// True for a sign of Japanese or Chinese, which stands beside a code or a unit without a space.
+fn is_wide(c: char) -> bool {
+    c >= '\u{2e80}'
+}
 
 /// The length of the placeholder or the number at the start of `c`, 0 for none.
 fn number(c: &[char]) -> usize {
@@ -44,7 +64,7 @@ fn number(c: &[char]) -> usize {
 
 /// The unit that follows a number. `in` is one only after a digit ("at {place} in the mold") and not
 /// before an article; `um` (German for "by") only after a digit.
-fn unit(c: &[char], after_placeholder: bool) -> String {
+fn unit(tag: &str, c: &[char], after_placeholder: bool) -> String {
     let start = usize::from(c.first().is_some_and(|s| " \u{a0}\u{202f}-".contains(*s)));
     let word: String = c[start.min(c.len())..]
         .iter()
@@ -55,16 +75,20 @@ fn unit(c: &[char], after_placeholder: bool) -> String {
     let rest: String = c[(start + word.chars().count()).min(c.len())..]
         .iter()
         .collect();
-    let article = rest
-        .split_whitespace()
-        .next()
-        .is_some_and(|w| ARTICLES.contains(&w));
+    let article = IN_IS_A_WORD.contains(&tag)
+        && rest
+            .split_whitespace()
+            .next()
+            .is_some_and(|w| ARTICLES.contains(&w.trim_end_matches(',')));
     let plain = match word.as_str() {
         "in" => after_placeholder || article,
         "um" => after_placeholder,
         _ => false,
     };
-    if known && !plain && !next.is_some_and(|x| x.is_alphabetic()) {
+    if known
+        && !plain
+        && !next.is_some_and(|x| x.is_alphabetic() && !is_wide(*x) || "'\u{2019}".contains(*x))
+    {
         format!(" {word}")
     } else {
         String::new()
@@ -104,7 +128,7 @@ fn codes(run: &str, out: &mut Vec<String>) {
 }
 
 /// Everything of `text` that a translation must have too, sorted, each as often as it is there.
-pub fn marks(text: &str) -> Vec<String> {
+pub fn marks(tag: &str, text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     // Code between backticks is compared as it is written.
     for code in text.split('`').skip(1).step_by(2) {
@@ -129,13 +153,13 @@ pub fn marks(text: &str) -> Vec<String> {
             if before.is_empty() {
                 codes(&run, &mut out);
             }
-            out.push(mark + &unit(&c[at + n..], c[at] == '{'));
+            out.push(mark + &unit(tag, &c[at + n..], c[at] == '{'));
             run.clear();
             at += n;
             continue;
         }
         let x = c[at];
-        if x.is_alphanumeric()
+        if x.is_alphanumeric() && !is_wide(x)
             || "_-+".contains(x)
             || x == '.'
                 && (!run.is_empty() || c.get(at + 1).is_some_and(|n| n.is_ascii_lowercase()))
@@ -154,7 +178,7 @@ pub fn marks(text: &str) -> Vec<String> {
 
 #[test]
 fn marks_are_the_numbers_units_placeholders_and_codes() {
-    let of = |text| marks(text).join("|");
+    let of = |text| marks("de", text).join("|");
     assert_eq!(
         of("F{face} is {deg} deg, 0.25 mm"),
         "0.25 mm|F{face}|{deg} deg"
@@ -179,6 +203,24 @@ fn marks_are_the_numbers_units_placeholders_and_codes() {
         ("1/4 in", "1/4 Zoll"),
         ("MOLD-WALL", "FORM-WAND"),
     ] {
-        assert_ne!(marks(a), marks(b), "{a}: {b}");
+        assert_ne!(marks("en", a), marks("de", b), "{a}: {b}");
+    }
+    // Each language has its own `in`, elision and spacing.
+    for (tag, a, b) in [
+        ("fr", "1.25 in from the plate", "à 1.25 in de la plaque"),
+        (
+            "fr",
+            "1.5 in beryllium copper",
+            "à 1.5 dans le cuivre au béryllium",
+        ),
+        ("fr", "{faces} thins", "{faces} s'amincit"),
+        (
+            "ja",
+            "MOLD-WALL: {t} mm at F{face}",
+            "MOLD-WALL：F{face}で{t} mmの壁",
+        ),
+        ("zh-CN", "PP is 0.25 mm", "PP为0.25 mm厚"),
+    ] {
+        assert_eq!(marks("en", a), marks(tag, b), "{tag}: {a}");
     }
 }

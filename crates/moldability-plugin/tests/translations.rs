@@ -113,7 +113,10 @@ fn no_placeholder_number_unit_or_code_is_changed() {
     let mut wrong = Vec::new();
     each(|at, id, en, entry| {
         let text = entry["text"].as_str().unwrap_or_default();
-        let (want, have) = (marks(en), marks(text));
+        let (want, have) = (
+            marks("en", en),
+            marks(at.rsplit('/').next().unwrap_or(at), text),
+        );
         if want != have {
             wrong.push(format!(
                 "{at}: {id}\n  en: {en}\n  is: {text}\n  {want:?}\n  {have:?}"
