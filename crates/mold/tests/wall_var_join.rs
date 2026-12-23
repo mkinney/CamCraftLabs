@@ -67,3 +67,28 @@ fn a_rim_a_rib_or_a_lip_beside_a_plate_is_no_main_wall() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+#[test]
+fn the_height_of_a_tapered_bar_taller_than_wide_is_no_wall() {
+    // Height, end height, run of the taper, land, width along Y. The width is the wall of each bar;
+    // its height varies by more than the limit, and ends at 1.4 to 1.6 times the width (review of
+    // CamCraftLabs#1063 at 2535af54). The last is 1.09 times as high as wide: its wall goes from
+    // 1.5 to 1.66 mm, under the limit.
+    let bars = [
+        (2.13, 3.2, 3.31, 3.2, 2.0),
+        (2.0, 3.0, 3.1, 3.0, 2.0),
+        (2.24, 2.8, 1.74, 2.8, 2.0),
+        (1.5, 1.8, 0.75, 1.26, 1.656),
+    ];
+    let mut wrong = Vec::new();
+    for (t, e, run, land, wide) in bars {
+        let part = plate(&edge(t, e, run, land), (0.13, 0.13 + wide));
+        for spacing in [2.0, 1.0, 0.5] {
+            let found = measured(&part, "pp", spacing);
+            if !found.is_empty() {
+                wrong.push(format!("{t} to {e}, {wide} wide at {spacing}: {found:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

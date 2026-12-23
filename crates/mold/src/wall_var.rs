@@ -188,10 +188,17 @@ pub fn check(
     // made with them: the ball that shows a wall may sit at a sample on the side of the bar.
     let skip = no_wall(p, leaders);
     // The taper tells that a land is the thick end of the wall, also on a strip a little narrower
-    // than that end is thick (CamCraftLabs#1053): it is no width.
+    // than that end is thick (CamCraftLabs#1053). Its height only gives the range: the widths alone
+    // must pass the limit, or a bar with a wall that hardly varies got a finding.
     let (lands, others) = regions.into_iter().partition(|r| r.land);
+    let [high, wide] = bar::lands(lands, p);
     regions = bar::without_widths(others, p, &skip);
-    regions.extend::<Vec<Region>>(lands);
+    let walls = regions.len();
+    regions.extend(wide);
+    if over(&regions).is_some() {
+        regions.truncate(walls);
+        regions.extend(high);
+    }
     if over(&regions).is_none() {
         // The widths were all that told of a step: ask every bar how thick it is before the finding
         // goes (review of CamCraftLabs#1115).
