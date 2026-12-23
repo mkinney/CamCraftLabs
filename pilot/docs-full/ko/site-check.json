@@ -1,0 +1,51 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "ko": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 10354,
+    "ok": 9446,
+    "other_sense": 901,
+    "violations": [
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "0c4225d8e881e555",
+      "term": "air"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "646bb1dd6b5c1727",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "allowance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "operation"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "8ce6b4efa45e67df",
+      "term": "cut"
+     }
+    ]
+   }
+  }
+ }
+}
