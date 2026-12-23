@@ -17,3 +17,25 @@ edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
 repository = "https://github.com/mkinney/CamCraftLabs"
+
+# The crates that compute (geometry, the machine simulation, the fact tables) and the dependencies
+# are compiled with optimization in the dev and test builds too (CamCraftLabs#1125): their tests
+# were 44 of the 48 minutes that `cargo test --all` ran. Only `opt-level` differs from the default:
+# debug assertions and overflow checks stay on (scripts/workflows/test_gate.py holds them on), and
+# rustc does not reorder or fuse floating-point arithmetic at any level.
+[profile.dev]
+# Enough for the file and line of a panic. With the full debug data, target/ was 36 GB after one
+# build of the tests.
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 1
+[profile.dev.package.machinability]
+opt-level = 2
+[profile.dev.package.machinability-web]
+opt-level = 2
+[profile.dev.package.mold]
+opt-level = 2
+[profile.dev.package.nc-sim]
+opt-level = 2
+[profile.dev.package.ncfacts]
+opt-level = 2
