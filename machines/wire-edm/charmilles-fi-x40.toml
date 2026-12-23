@@ -5,6 +5,7 @@
 model = "AgieCharmilles FI X40"
 maker = "Charmilles"
 control = "charmilles-wedm"
+taper_word = "robofil-t"
 units = "mm"
 
 [documents.fix40]

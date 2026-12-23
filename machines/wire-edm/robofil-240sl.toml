@@ -5,6 +5,7 @@
 model = "Charmilles ROBOFIL 240SL"
 maker = "Charmilles"
 control = "charmilles-wedm"
+taper_word = "robofil-t"
 units = "mm"
 
 [documents.options]

@@ -1,0 +1,220 @@
+//! Reads the taper angles of a wire EDM program, and the places where the wire leans in a way
+//! that no angle word gives (CamCraftLabs#1086). Provenance: the verified claims of
+//! `data/ncfacts/charmilles-wedm.jsonl` and `data/ncfacts/sodick-edm.jsonl`; our own code.
+//!
+//! The tokenizer of the lint engine stops a block at the first name of two letters or at an
+//! expression. A Sodick block such as `TP0.5 TN0 G51 A12.` would then lose its angle, so this
+//! reader goes on to the end of the line.
+
+use crate::wire_limits::TaperWord;
+
+/// How a programmed angle can be read.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Angle {
+    /// The angle, in degrees either way from vertical.
+    Deg(f64),
+    /// Written with no decimal point, on a control where we have no source for its scale: at
+    /// most this many degrees (an implied decimal point only makes the angle smaller).
+    AtMost(f64),
+    /// A variable, an expression or no number: the program text does not give the angle.
+    Unread,
+}
+
+/// One taper angle word.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AngleWord {
+    /// 1-based line in the file.
+    pub line: usize,
+    pub block: String,
+    /// The word as written, for example `T30.`.
+    pub raw: String,
+    pub angle: Angle,
+}
+
+/// A place where the wire leans, or can lean, in a way that no angle word gives.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OpenPlace {
+    pub line: usize,
+    pub block: String,
+    pub kind: OpenKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpenKind {
+    /// The upper guide is moved on its own (U and V words, 4-axis cutting, twist).
+    UpperGuide,
+    /// G29 or G30 of the ROBOFIL 190 to 510P: more lean in a corner than programmed.
+    Corner,
+}
+
+/// What a program says about the lean of the wire.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Scan {
+    pub angles: Vec<AngleWord>,
+    pub open: Vec<OpenPlace>,
+}
+
+/// One word: its name in capitals and its number.
+#[derive(Debug, PartialEq)]
+struct Word {
+    name: String,
+    /// The number as written, or `None` for an expression or no number.
+    number: Option<String>,
+}
+
+impl Word {
+    fn value(&self) -> Option<f64> {
+        self.number.as_deref().and_then(|n| n.parse().ok())
+    }
+
+    fn is_code(&self, letter: &str, code: f64) -> bool {
+        self.name == letter && self.value() == Some(code)
+    }
+
+    fn raw(&self) -> String {
+        match &self.number {
+            Some(n) => format!("{}{n}", self.name),
+            None => format!("{} with no plain number", self.name),
+        }
+    }
+}
+
+/// Reads a program for a machine that gives the taper angle by `word`.
+pub fn scan(text: &str, word: TaperWord) -> Scan {
+    let mut out = Scan::default();
+    for (i, line) in text.lines().enumerate() {
+        let words = split(line);
+        let (line, block) = (i + 1, line.trim());
+        if let Some(kind) = open_kind(&words, word) {
+            out.open.push(OpenPlace {
+                line,
+                block: block.to_string(),
+                kind,
+            });
+        }
+        if is_other_use(&words, word) {
+            continue;
+        }
+        let macro_call = word == TaperWord::RobofilT
+            && words
+                .iter()
+                .any(|w| w.is_code("G", 65.0) || w.is_code("G", 66.0));
+        for w in words.iter().filter(|w| w.name == word.letter()) {
+            out.angles.push(AngleWord {
+                line,
+                block: block.to_string(),
+                raw: w.raw(),
+                // A macro does with its argument what it likes.
+                angle: if macro_call {
+                    Angle::Unread
+                } else {
+                    angle(w, word)
+                },
+            });
+        }
+    }
+    out
+}
+
+impl TaperWord {
+    /// The address letter of the angle.
+    pub fn letter(self) -> &'static str {
+        match self {
+            TaperWord::RobofilT => "T",
+            TaperWord::RobofilA | TaperWord::SodickA => "A",
+        }
+    }
+}
+
+fn angle(w: &Word, word: TaperWord) -> Angle {
+    let (Some(v), Some(n)) = (w.value(), &w.number) else {
+        return Angle::Unread;
+    };
+    let v = v.abs();
+    match word {
+        _ if n.contains('.') || v == 0.0 => Angle::Deg(v),
+        // Three implied decimals (NC manual 205 952 110, PDF p. 129 of parts 2 and 3).
+        TaperWord::RobofilA => Angle::Deg(v / 1000.0),
+        TaperWord::RobofilT | TaperWord::SodickA => Angle::AtMost(v),
+    }
+}
+
+/// The letter of the angle has another meaning in this block.
+fn is_other_use(words: &[Word], word: TaperWord) -> bool {
+    match word {
+        // The T of a pallet exchange is the pallet.
+        TaperWord::RobofilT => words.iter().any(|w| w.is_code("G", 912.0)),
+        // A command line (`GAJ`, `TRE`, ...) starts with a name of more than one letter.
+        TaperWord::RobofilA => words.first().is_some_and(|w| w.name.len() > 1),
+        TaperWord::SodickA => false,
+    }
+}
+
+fn open_kind(words: &[Word], word: TaperWord) -> Option<OpenKind> {
+    let g = |c: f64| words.iter().any(|w| w.is_code("G", c));
+    // On a Sodick, V is a power setting, and U and V move on their own only under G74.
+    let uv = || {
+        words
+            .iter()
+            .any(|w| (w.name == "U" || w.name == "V") && w.value() != Some(0.0))
+    };
+    let upper = match word {
+        TaperWord::RobofilT => uv(),
+        TaperWord::RobofilA => !is_other_use(words, word) && (uv() || g(32.0)),
+        TaperWord::SodickA => g(74.0),
+    };
+    if upper {
+        return Some(OpenKind::UpperGuide);
+    }
+    (word == TaperWord::RobofilA && (g(29.0) || g(30.0))).then_some(OpenKind::Corner)
+}
+
+/// The words of a line, with no comments. An expression or a variable is a word with no number.
+fn split(line: &str) -> Vec<Word> {
+    let chars: Vec<char> = line.to_ascii_uppercase().chars().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        match chars[i] {
+            ';' => break,
+            '(' => i = after(&chars, i, '(', ')'),
+            '[' => i = after(&chars, i, '[', ']'),
+            c if c.is_ascii_alphabetic() => {
+                let start = i;
+                while i < chars.len() && chars[i].is_ascii_alphabetic() {
+                    i += 1;
+                }
+                let name = chars[start..i].iter().collect();
+                let from = i;
+                while i < chars.len() && (chars[i].is_ascii_digit() || " \t+-.".contains(chars[i]))
+                {
+                    i += 1;
+                }
+                let n: String = chars[from..i]
+                    .iter()
+                    .filter(|c| !c.is_whitespace())
+                    .collect();
+                let number = n.parse::<f64>().is_ok().then_some(n);
+                out.push(Word { name, number });
+            }
+            _ => i += 1,
+        }
+    }
+    out
+}
+
+/// The index after the bracket that closes the one at `i`, or the end of the line.
+fn after(chars: &[char], i: usize, open: char, close: char) -> usize {
+    let mut depth = 0;
+    for (j, &c) in chars.iter().enumerate().skip(i) {
+        if c == open {
+            depth += 1;
+        } else if c == close {
+            depth -= 1;
+            if depth == 0 {
+                return j + 1;
+            }
+        }
+    }
+    chars.len()
+}
