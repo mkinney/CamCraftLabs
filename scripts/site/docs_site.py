@@ -43,10 +43,10 @@ CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_s
 .docs-wip p{margin:.35rem 0}
 html[data-labs-page] .docs-wip{border-color:var(--labs-note-border);background:var(--labs-note-bg);
 color:var(--labs-text)}
-.docs-unofficial{border-left:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
+.docs-unofficial{border-inline-start:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
 .docs-unofficial .labs-banner{margin:.4rem 0}
 .docs-nav{font-size:14px;margin:0 0 1rem}.docs-nav a{white-space:nowrap}
-.docs blockquote{border-left:3px solid #999;margin:1rem 0;padding:0 .8rem}
+.docs blockquote{border-inline-start:3px solid #999;margin:1rem 0;padding:0 .8rem}
 .docs-table{overflow-x:auto;margin:1rem 0}.docs-table table{width:auto;min-width:50%}
 .docs pre{white-space:pre;overflow-x:auto}.docs li>p{margin:.3rem 0}
 .docs-media{display:inline-block;border:1px dashed #888;padding:.2rem .5rem;font-size:14px}

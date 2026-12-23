@@ -38,11 +38,11 @@ import sitelib as sl  # noqa: E402
 
 SITE = fl.SITE
 CSS = """/* The full translated CamCraft guide (CamCraftLabs#1114): scripts/site/docs_full.py. System fonts only. */
-.docs-full-head{border-left:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
+.docs-full-head{border-inline-start:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
 .docs-full-head p{margin:.35rem 0}
-.docs-toc ul{padding-left:1.2rem}.docs-toc li{margin:.15rem 0}
-.docs-toc .d1{margin-left:1.2rem}.docs-toc .d2{margin-left:2.4rem}.docs-toc .d3{margin-left:3.6rem}
-.docs-toc .d4{margin-left:4.8rem}
+.docs-toc ul{padding-inline-start:1.2rem}.docs-toc li{margin:.15rem 0}
+.docs-toc .d1{margin-inline-start:1.2rem}.docs-toc .d2{margin-inline-start:2.4rem}.docs-toc .d3{margin-inline-start:3.6rem}
+.docs-toc .d4{margin-inline-start:4.8rem}
 .docs-toc .en{font-size:13px;color:#555}
 html[data-labs-page] .docs-toc .en{color:var(--labs-muted,#555)}
 .docs-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:2rem 0 0;font-size:15px}
@@ -52,8 +52,13 @@ html:lang(ja) body,.docs [lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku 
 "Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP","Source Han Sans JP",system-ui,sans-serif;line-height:1.7}
 html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",
 "Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;line-height:1.7}
-@media (max-width:40rem){.docs-pager{flex-direction:column}.docs-toc ul{padding-left:.6rem}
-.docs-toc .d1{margin-left:.7rem}.docs-toc .d2{margin-left:1.4rem}.docs-toc .d3,.docs-toc .d4{margin-left:2.1rem}}
+html:lang(zh-TW) body,.docs [lang="zh-TW"]{font-family:"PingFang TC","Microsoft JhengHei",
+"Noto Sans CJK TC","Noto Sans TC","Source Han Sans TC",system-ui,sans-serif;line-height:1.7}
+/* Right to left (docs_lib.RTL, dir="rtl" on <html>): English parts, code and the top bar stay left to right. */
+.docs :is([lang="ar"],[lang="he"],[lang="fa"]){direction:rtl;unicode-bidi:isolate}
+html[dir="rtl"] :is(.labs-bar,.docs [lang="en"],.docs pre,.docs code){direction:ltr;unicode-bidi:isolate}
+@media (max-width:40rem){.docs-pager{flex-direction:column}.docs-toc ul{padding-inline-start:.6rem}
+.docs-toc .d1{margin-inline-start:.7rem}.docs-toc .d2{margin-inline-start:1.4rem}.docs-toc .d3,.docs-toc .d4{margin-inline-start:2.1rem}}
 """
 PART_NAMES = {"site": "website", "user-guide": "user guide"}
 PART_TITLES = {"site": "CamCraft website", "user-guide": "CamCraft user guide (docs/user-guide)"}

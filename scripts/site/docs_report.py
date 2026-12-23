@@ -166,9 +166,10 @@ def open_reports(gh: Path) -> list[tuple[str, str, str, int]]:
 
 
 def reports_of(found: list[tuple[str, str, str, int]], projects, lang: str) -> list[int]:
-    """The numbers of the reports FOUND about the pages of PROJECTS in LANG."""
+    """The numbers of the reports FOUND about the pages of PROJECTS in LANG. "Suggest a change" has the name that the
+    tool gives to LANG (`pt` for pt-BR and pt-PT)."""
     return sorted({n for name, page, of, n in found
-                   if of == lang and any(name == p.name and page.startswith(p.root + "/") for p in projects)})
+                   if of in (lang, dl.tool_tag(lang)) and any(name == p.name and page.startswith(p.root + "/") for p in projects)})
 
 
 def table(name: str, title: str, states: dict[str, State], known: bool) -> str:

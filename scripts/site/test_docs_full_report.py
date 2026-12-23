@@ -113,6 +113,19 @@ class GuideReportTests(unittest.TestCase):
                 self.assertTrue(any(what in e for e in dfc.check(self.out)))
 
 
+class LanguageNameTests(unittest.TestCase):
+    def test_a_report_has_the_language_of_the_page_not_the_one_of_the_tool(self):
+        pg = fl.FullPage("pt-BR", "site", "a.md", "")
+        self.assertEqual(parse_qs(urlsplit(unescape(re.search('href="([^"]*)"', dr.page_link(pg)).group(1))).query)["language"],
+                         ["pt-BR"])
+        found = [("camcraft", "site/content/a.md", lang, n) for n, lang in enumerate(("pt-BR", "pt-PT", "pt", "no"), 1)]
+        self.assertEqual([dr.reports_of(found, fl.PARTS.values(), lang) for lang in ("pt-BR", "pt-PT", "nb", "de")],
+                         [[1, 3], [2, 3], [4], []])
+
+    def test_the_site_and_the_tool_have_the_same_names(self):
+        self.assertEqual({lang: dl.tool_tag(lang) for lang in dl.LANGS if dl.tool_tag(lang) != lang}, dr.report.TAGS)
+
+
 class DeployTests(unittest.TestCase):
     def test_a_change_of_what_the_docs_are_made_of_deploys_the_site(self):
         globs = site_newer.push_paths((dl.ROOT / ".github/workflows/labs-site.yml").read_text(encoding="utf-8"))

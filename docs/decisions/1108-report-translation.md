@@ -26,6 +26,10 @@ no second build. The ids were compared with the English pages at the pilot commi
 right, 9 with no id, 0 wrong. For the full guide (600 pages in 8 languages) 51,232 texts were compared in the same way:
 50,192 right, 1,040 with no id, 0 wrong.
 
+**The language in a link** is the one of the page (`pt-BR`), not the name in the translation tool (`pt`): else a report
+about pt-BR and one about pt-PT are the same. `feedback` reads the memory of the page's language and the glossary of the
+tool's name (`TAGS` in `report.py`).
+
 **Known limit.** CamCraft's user guide is on the site twice, as a pilot and in the full guide, with one memory each. A
 report about one of its pages does not say which one, so `/docs/review/` counts it for both, and the person who decides
 gives `feedback` the memory (`--memory`) whose text is wrong.

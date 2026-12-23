@@ -110,7 +110,7 @@ def collect(root: Path) -> list[FullPage]:
         raise dl.DocsError(f"{SOURCE}: no language name for {', '.join(unknown)} (LANGS in docs_lib.py)")
     # A page at another place would be left out without a word, so anything else than the known files stops the build.
     found = [(f, BESIDE) for lang in langs for f in (folder / lang).iterdir()]
-    found += [(f, (INDEX, lang)) for lang in langs for part in PARTS if (folder / lang / part).is_dir()
+    found += [(f, (INDEX, dl.tool_tag(lang))) for lang in langs for part in PARTS if (folder / lang / part).is_dir()
               for f in (folder / lang / part).iterdir()]
     extra = sorted(f.relative_to(folder).as_posix() for f, known in found if f.name not in known)
     if extra:
@@ -119,8 +119,9 @@ def collect(root: Path) -> list[FullPage]:
     pages = []
     for lang in (lang for lang in dl.LANGS if lang in langs):
         for part in PARTS:
-            for f in sorted((folder / lang / part / lang).rglob("*.md")):
-                path = f.relative_to(folder / lang / part / lang).as_posix()
+            inner = folder / lang / part / dl.tool_tag(lang)
+            for f in sorted(inner.rglob("*.md")):
+                path = f.relative_to(inner).as_posix()
                 pages.append(FullPage(lang, part, path, f.read_text(encoding="utf-8")))
     return pages
 
@@ -143,7 +144,9 @@ def split_footer(pg: FullPage, text: str, natives: dict[str, str], where: str) -
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise dl.DocsError(f'{where}: the page does not end with its "Suggest a change" footer: two links to the '
                            "Labs form for this page and language, at one 40-digit commit of the English pages")
-    rest, foot = dl.split_footer(text, dl.Page(pg.project, pg.lang, pg.path, ""), commit, natives, where)
+    tag = dl.tool_tag(pg.lang)
+    natives = {tag: natives[pg.lang]} if pg.lang in natives else {}
+    rest, foot = dl.split_footer(text, dl.Page(pg.project, tag, pg.path, ""), commit, natives, where)
     return rest, foot, commit
 
 
@@ -160,7 +163,7 @@ def parse_all(pages: list[FullPage], root: Path) -> None:
 def parse(pg: FullPage, banners: dict[str, str], footers: dict[str, str]) -> None:
     """Banner, notice, footer, title and weight of PG; DocsError when the banner or the footer is not the one of the
     translation memory (BANNERS and FOOTERS: language -> text) for this page."""
-    where = f"{SOURCE}/{pg.lang}/{pg.part}/{pg.lang}/{pg.path}"
+    where = f"{SOURCE}/{pg.lang}/{pg.part}/{dl.tool_tag(pg.lang)}/{pg.path}"
     pg.front, rest = split_front(pg.text, where)
     pg.site = site_dir(pg.lang, pg.part, pg.path, pg.front)
     pg.banner, rest = dl.split_banner(rest.lstrip("\n"), where)

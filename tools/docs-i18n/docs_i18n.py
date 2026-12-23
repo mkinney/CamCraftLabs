@@ -18,6 +18,7 @@ import feedback  # noqa: E402
 import jobs  # noqa: E402
 import links  # noqa: E402
 import mdbook  # noqa: E402
+import report  # noqa: E402
 import segment  # noqa: E402
 import terms as term_uses  # noqa: E402
 from glossary import REPO, Glossary  # noqa: E402
@@ -39,10 +40,11 @@ def cmd_status(a, src, pages) -> int:
     print('%s at %s: %d pages, %d words, %d segments' % (
         a.path, src.commit[:10], len(pages), words, sum(len(segment.segments(t)) for t in pages.values())))
     for lang in a.lang:
-        memory, ui = Memory(a.memory, lang), src.ui(lang)
+        tag = report.TAGS.get(lang, lang)
+        memory, ui = Memory(a.memory, lang), src.ui(tag)
         todo = jobs.pending(pages, memory, ui, _extra(a, src))
         print('%s: %d segments to translate, %d words' % (lang, len(todo), sum(len(s['text'].split()) for s in todo)))
-        glossary = Glossary(a.glossary, lang, src.project.skip_origins) if a.term else None
+        glossary = Glossary(a.glossary, tag, src.project.skip_origins) if a.term else None
         for term in a.term:
             found = term_uses.segments(term, pages, memory, ui, glossary, _extra(a, src))
             print('%s: "%s" (%s) is in %d segments' % (
@@ -140,8 +142,9 @@ def cmd_feedback(a, src, pages) -> int:
         raise ValueError('the issue does not say if it is about the translation or the English text: "%s"' % show(f['what']))
     if not re.fullmatch(r'[A-Za-z]+(-[A-Za-z]+)*', lang):  # it becomes the name of a folder
         raise ValueError('the issue names no language: "%s"' % show(lang))
-    glossary = Glossary(a.glossary, lang, src.project.skip_origins)
-    memory, ui, url = Memory(a.memory, lang), src.ui(lang), src.project.official(src.path, path)
+    tag = report.TAGS.get(lang, lang)
+    glossary = Glossary(a.glossary, tag, src.project.skip_origins)
+    memory, ui, url = Memory(a.memory, lang), src.ui(tag), src.project.official(src.path, path)
     found = feedback.places(path, pages, memory, ui, _extra(a, src), url)
     hits = [p for p in found if p.record['hash'] == (a.segment or f.get('segment'))]
     if not hits and not a.segment:  # no id in the issue, or the English text of the segment changed after the issue

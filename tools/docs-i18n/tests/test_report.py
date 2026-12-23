@@ -120,6 +120,18 @@ class Report(test_feedback.Feedback):
             self.assertNotIn('\x1b', out)
         self.assertEqual(self.record(LEAVE)['reviewed'], 'no')
 
+    def test_a_language_with_another_name_in_the_glossary(self):
+        folder = os.path.join(self.tmp.name, 'memory')
+        os.rename(os.path.join(folder, 'de'), os.path.join(folder, 'xx-YY'))
+        report.TAGS['xx-YY'] = 'de'
+        self.addCleanup(report.TAGS.pop, 'xx-YY')
+        fields = {'page': 'camcraft: docs/a.md', 'language': 'xx-YY', 'segment': key(LEAVE), 'paragraph': '_No response_',
+                  'suggestion': BETTER}
+        code, out = self.run_body('\n\n'.join('### %s\n\n%s' % (label, fields[name])
+                                              for name, label in report.FIELDS.items()))
+        self.assertEqual(code, 0, out)
+        self.assertIn('term     "stock": Rohteil; Rohling', out)
+
     def test_status_lists_each_segment_of_a_term(self):
         code, out = self.status('stock')
         self.assertEqual(code, 0, out)

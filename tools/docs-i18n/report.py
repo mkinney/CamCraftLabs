@@ -21,6 +21,8 @@ FIELDS = {'page': 'Page', 'language': 'Language', 'segment': 'Segment', 'paragra
 LABEL = 'Report a wrong translation'
 FLAG = '⚑'  # the text of a link; no page has it in its own text
 LABELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report.d')  # <lang>.txt: LABEL in the language
+# Languages of the full guide with another name in the glossary and the app: a page and its memory have the first name
+TAGS = {'pt-BR': 'pt', 'pt-PT': 'pt', 'nb': 'no'}
 SEGMENT = re.compile(r'[0-9a-f]{16}')
 ABOUT = re.compile(r'^### Page\n+([a-z]+): ([^\n]+?)[ \t]*\n+### Language\n+([A-Za-z]+(?:-[A-Za-z]+)*)[ \t]*$', re.MULTILINE)
 WHAT = re.compile(r'\s*### What to fix\n+([^\n]*)')  # the first field of docs-feedback.yml
