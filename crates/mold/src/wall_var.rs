@@ -21,6 +21,7 @@ use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod land;
 mod rim;
 mod skin;
 mod solid;

@@ -1,5 +1,6 @@
 //! MOLD-WALL-VAR (CamCraftLabs#1068): a taper with roundings at its ends still leads up to a main
-//! wall, a small flat after a bevel does not make a lip one, and a flat flange is a wall.
+//! wall, a small flat after a bevel does not make a lip one, and a flat flange is a wall. How wide a
+//! land, a wide face and the floor of a notch are (CamCraftLabs#1100).
 //! Provenance: our own test geometry, after the ruling on CamCraftLabs#1080 at 1c085261.
 #[allow(dead_code)] // The cups are for `wall_var_rim.rs`.
 mod rim_parts;
@@ -154,6 +155,76 @@ fn a_bevel_and_a_flat_do_not_make_a_lip_a_wall() {
                 let found = measured(&part, m, spacing);
                 assert!(found.is_empty(), "{flat}, {m} at {spacing}: {found:?}");
             }
+        }
+    }
+}
+
+#[test]
+fn a_land_is_as_wide_as_the_faces_it_goes_on_over() {
+    // CamCraftLabs#1100: a land 3 mm wide on a plate 2 mm thick, cut into two faces of one plane, and
+    // a land 1.5 mm wide that goes on past a bevel of 6 degrees over a flat 2.9 mm high, 3.5 mm in
+    // all. The width of one face alone is under the nominal wall, and the thick end was taken for a
+    // ledge.
+    let cut = [
+        [-20.0, 2.0],
+        [10.0, 2.0],
+        [10.0, 3.0],
+        [11.5, 3.0],
+        [13.0, 3.0],
+    ];
+    let bevel = [&cut[..4], &[[12.5, 2.9], [13.5, 2.9]]].concat();
+    // The same land and bevel with no flat, 1.9 mm in all: still a ledge.
+    let short = [&cut[..3], &[[11.4, 3.0], [11.9, 2.95]]].concat();
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            for (top, want) in [(&cut[..], "(2.00 to 3.00 mm"), (&bevel, "(2.00 to 3.01 mm")] {
+                let found = measured(&sharp(top), m, spacing);
+                assert_eq!(found.len(), 1, "{m} at {spacing}: {found:?}");
+                assert!(found[0].contains(want), "{m} at {spacing}: {found:?}");
+            }
+            let found = measured(&sharp(&short), m, spacing);
+            assert!(found.is_empty(), "short, {m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+/// A stored part of the machinability tests.
+fn stored(name: &str) -> Brep {
+    let dir = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/machinability/parts"
+    );
+    let text = std::fs::read_to_string(format!("{dir}/{name}.brep.json")).expect("the part reads");
+    Brep::from_json(&text).expect("the part parses")
+}
+
+#[test]
+fn a_small_hole_does_not_make_a_wide_face_narrow() {
+    // CamCraftLabs#1100: a block 40 x 40 x 30 mm with a hole 4 mm across and 24 deep. A chord from a
+    // side of its top to the hole is under the 30 mm of the nominal wall; the top beside the hole was
+    // taken for a ledge, which left so few wall measures that the 6 mm under the hole passed the 5 %
+    // share: 40.2 % (6.00 to 18.07 mm).
+    let block = stored("deep_hole");
+    for m in ["pp", "abs"] {
+        for spacing in [2.0, 1.0, 0.5] {
+            let found = measured(&block, m, spacing);
+            assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+#[test]
+fn the_floor_of_a_notch_is_a_wall() {
+    // CamCraftLabs#1100: a block with two notches in its sides whose floors are 8 mm thick and 8 mm
+    // wide. The part ends past the open side of a floor, as past a rim, but goes on past the other
+    // three.
+    let block = stored("three_setups");
+    for m in ["pp", "abs"] {
+        for spacing in [2.0, 1.0, 0.5] {
+            let found = measured(&block, m, spacing);
+            assert_eq!(found.len(), 1, "{m} at {spacing}: {found:?}");
+            let want = "(8.00 to 22.00 mm";
+            assert!(found[0].contains(want), "{m} at {spacing}: {found:?}");
         }
     }
 }

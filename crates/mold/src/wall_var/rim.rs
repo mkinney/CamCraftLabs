@@ -2,11 +2,12 @@
 //! height along the pull is not a wall of the part.
 //! Provenance: our own geometry; the shares are our own choices.
 
-use super::skin::Skins;
+use super::land::Land;
+use super::skin::{Skins, Width};
 use super::solid::Pairs;
-use super::{PARALLEL, Part, SAME_LENGTH};
+use super::{LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
 use crate::sample::Field;
-use machinability::geom::{Mesh, V, add, dot, scale, sub, unit};
+use machinability::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 
 /// A face runs across the pull when its normal is within about 18 degrees of the pull axis (our
 /// own choice): its wall measures run along the pull, and a narrow one of them is a rim or a ledge.
@@ -60,11 +61,51 @@ pub(super) fn is_narrow(p: &Part, i: usize, nominal: f64, skins: &Skins) -> bool
     [(s.face, s.p, s.n), (g, across, f.back[i])]
         .into_iter()
         .filter_map(|(face, at, n)| {
-            let (w, d, ends) = skins.width(p.mesh, skins.of(face), at, n)?;
+            let (w, d, ends) = narrow_width(p, skins, skins.of(face), (at, n), (t, nominal))?;
             let flange = t < nominal - SAME_LENGTH && w > FLANGE * t + SAME_LENGTH;
-            (w < nominal - SAME_LENGTH && !flange).then_some((at, n, d, ends))
+            (!flange).then_some((at, n, d, ends))
         })
         .any(|(at, n, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(ends.1 - ends.0)))
+}
+
+/// The least width of `skin` through the point `at` (outward normal `n`) of a measure `t`, when it
+/// is narrower than the nominal wall. A land that goes on without a step over faces of about the same
+/// height -- past a small bevel -- is as wide as all of them, and a small hole does not divide it
+/// (`Land`); the floor of a notch is not narrow (CamCraftLabs#1100).
+fn narrow_width(
+    p: &Part,
+    skins: &Skins,
+    skin: usize,
+    (at, n): (V, V),
+    (t, nominal): (f64, f64),
+) -> Option<Width> {
+    let narrow = |w: &Width| w.0 < nominal - SAME_LENGTH;
+    skins.width(p.mesh, skin, at, n).filter(narrow)?;
+    let land = Land::new(skins, p.mesh, skin, (at, n), (LIKE_MOST * t, nominal));
+    let least = skins.width_over(p.mesh, skin, (at, n), |d, ends| land.go_on(d, ends));
+    least
+        .filter(narrow)
+        .filter(|&(w, d, ends)| !in_a_notch(p.mesh, (&land, at, n), d, ends, t.min(w)))
+}
+
+/// True when the part goes on past three sides of the land round `at`: one end of its least chord
+/// `lo..hi` along `d`, and both ends of the chord square to it. That is the floor of a notch in the
+/// side of a part, a wall like the floor of a pocket (CamCraftLabs#1100); a rim or a ledge ends with
+/// the part along its length too.
+fn in_a_notch(
+    mesh: &Mesh,
+    (land, at, n): (&Land, V, V),
+    d: V,
+    (lo, hi): (f64, f64),
+    depth: f64,
+) -> bool {
+    let along = cross(n, d);
+    let (a, b) = land.go_on(along, (0.0, 0.0));
+    let goes_on = |d: V, x: f64, way: f64| !ends_past(mesh, (at, n, d), x, way, depth);
+    let (short, long) = (0.05 * (hi - lo) + 1e-3, 0.05 * (b - a) + 1e-3);
+    goes_on(along, a - long, -1.0)
+        && goes_on(along, b + long, 1.0)
+        && (goes_on(d, lo - short, -1.0) || goes_on(d, hi + short, 1.0))
 }
 
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
@@ -83,12 +124,15 @@ pub(super) fn at_the_end(p: &Part, skins: &Skins, skin: usize, (at, n): (V, V), 
 /// and the part goes on under them.
 fn stands_out(mesh: &Mesh, (at, n, d): (V, V, V), (lo, hi): (f64, f64), depth: f64) -> bool {
     let past = 0.05 * (hi - lo) + 1e-3;
-    [(lo - past, -1.0), (hi + past, 1.0)]
-        .into_iter()
-        .any(|(x, way)| {
-            let q = sub(add(at, scale(d, x)), scale(n, depth / 4.0));
-            !inside(mesh, q, scale(d, way))
-        })
+    ends_past(mesh, (at, n, d), lo - past, -1.0, depth)
+        || ends_past(mesh, (at, n, d), hi + past, 1.0, depth)
+}
+
+/// True when the point at `x` from `at` along `d`, a quarter of `depth` under the face (outward
+/// normal `n`), is outside the part, seen the `way` the chord ends.
+fn ends_past(mesh: &Mesh, (at, n, d): (V, V, V), x: f64, way: f64, depth: f64) -> bool {
+    let q = sub(add(at, scale(d, x)), scale(n, depth / 4.0));
+    !inside(mesh, q, scale(d, way))
 }
 
 /// True when `q` is inside the closed mesh: the first surface that a ray from `q` along `u`,
