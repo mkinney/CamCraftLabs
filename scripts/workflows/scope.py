@@ -62,14 +62,20 @@ READ_WHOLE = (
 # What the Rust build and its tests are made of; a name that occurs here is read by them.
 CODE = ("build-support", "crates", "data", "machines", "rules")
 
-# Names that many folders have: these are searched with their folder.
+# Crates name many pages of these folders, some through a variable for the folder, so the file name
+# alone counts. In the other text folders it is searched with its folder: a translated page may
+# have the name of a page that a crate knows from elsewhere, and `build.sh` is in many folders.
+NAME_ALONE = ("docs/", ".github/")
+
+# Names that many folders have: these are searched with their folder everywhere.
 COMMON = ("README.md", "index.md", "index.html", "CHANGELOG.md")
 
 
 def needle(path: str) -> bytes:
-    """What a crate that reads `path` has in its source: the file name, with its folder if common."""
+    """What a crate that reads `path` has in its source: the file name, or the folder and the name."""
     parts = path.split("/")
-    return "/".join(parts[-2:] if parts[-1] in COMMON else parts[-1:]).encode()
+    alone = path.startswith(NAME_ALONE) and parts[-1] not in COMMON
+    return "/".join(parts[-1:] if alone else parts[-2:]).encode()
 
 
 def code_of(root: str) -> list[bytes]:
