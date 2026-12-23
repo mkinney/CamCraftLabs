@@ -1,0 +1,134 @@
+//! A crease into a freeform face whose bend grows away from the edge (CamCraftLabs#1078): the
+//! circle through the first rows makes it look tangent, the rows further on show that it is not.
+//! Provenance: our own test geometry.
+
+use crate::sharp::radius_across;
+use crate::tangent_round_tests::{bottom_and_rows, face};
+use crate::topo::is_sharp;
+use machinability::brep::Face;
+use machinability::geom::unit;
+
+/// The bottom of a part, z = 0 for x <= 0 (normal -z), and a face across y from -5 to 5 through
+/// rows at x = 0, 1, 2, ... with heights `z(x)`, its normal down.
+fn bottom_and_curve(
+    rows: usize,
+    z: impl Fn(f64) -> f64,
+    slope: impl Fn(f64) -> f64,
+) -> (Face, Face) {
+    let bottom = face(
+        0,
+        "plane",
+        vec![
+            [-20.0, -5.0, 0.0],
+            [0.0, -5.0, 0.0],
+            [0.0, 5.0, 0.0],
+            [-20.0, 5.0, 0.0],
+        ],
+        vec![[0, 1, 2], [0, 2, 3]],
+        |_| [0.0, 0.0, -1.0],
+    );
+    let ys = [-5.0, 0.0, 5.0];
+    let mut vertices = Vec::new();
+    for k in 0..rows {
+        let x = k as f64;
+        for y in ys {
+            vertices.push([x, y, z(x)]);
+        }
+    }
+    let w = ys.len();
+    let tris = (0..rows - 1)
+        .flat_map(|k| (0..w - 1).map(move |j| (k * w + j, (k + 1) * w + j)))
+        .flat_map(|(a, b)| [[a, a + 1, b + 1], [a, b + 1, b]])
+        .collect();
+    let curve = face(1, "other", vertices, tris, move |p| {
+        unit([slope(p[0]), 0.0, -1.0])
+    });
+    (bottom, curve)
+}
+
+#[test]
+fn a_crease_into_a_face_that_bends_more_further_on_is_sharp() {
+    // z = -0.04x - 0.03x^2 - 0.02x^3: an inside crease of 2.29 degrees at x = 0. The circle
+    // through the rows at x = 0, 1 and 2 is tangent to the bottom (a 5.87 mm rounding); the row
+    // at x = 3 lies 0.1 mm off it. Main before CamCraftLabs#1075 found this crease.
+    let z = |x: f64| -0.04 * x - 0.03 * x * x - 0.02 * x * x * x;
+    let slope = |x: f64| -0.04 - 0.06 * x - 0.06 * x * x;
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(is_sharp(&curve, &bottom, [0.0; 3]));
+}
+
+#[test]
+fn creases_into_freeform_faces_of_any_bend_are_found_and_tangent_ones_are_not() {
+    // z = -tan(crease) x - b x^2 - c x^3, rows 1 mm apart: bends from none to the 2.29 degree
+    // case of the issue, growing or shrinking away from the edge, to either side.
+    for crease in [-5.0_f64, -3.0, -2.0, -1.5, 0.0, 1.5, 2.0, 3.0, 5.0] {
+        for (b, c) in [
+            (0.0, 0.0),
+            (0.03, 0.02),
+            (0.03, -0.004),
+            (0.01, 0.03),
+            (-0.03, -0.02),
+        ] {
+            let k = crease.to_radians().tan();
+            let z = move |x: f64| -k * x - b * x * x - c * x * x * x;
+            let slope = move |x: f64| -k - 2.0 * b * x - 3.0 * c * x * x;
+            let (bottom, curve) = bottom_and_curve(4, z, slope);
+            let sharp = is_sharp(&bottom, &curve, [0.0; 3]);
+            // Main before CamCraftLabs#1075 judged the triangles of the first row: a crease that
+            // they show stays sharp. One that the bend lays flat in the first row, as main
+            // before it, is not found (to the inside 1.5 to 3 degrees here).
+            let row = z(1.0).atan().sin().abs() > 0.02;
+            let what = format!("crease {crease} deg, b {b}, c {c}");
+            if crease == 0.0 {
+                assert!(!sharp, "{what}");
+            } else if row {
+                assert!(sharp, "{what}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_freeform_rounding_that_bends_more_further_on_is_still_tangent() {
+    // The same bend with no crease: z = -0.03x^2 - 0.02x^3 starts flat on the bottom.
+    let z = |x: f64| -0.03 * x * x - 0.02 * x * x * x;
+    let slope = |x: f64| -0.06 * x - 0.06 * x * x;
+    let (bottom, curve) = bottom_and_curve(4, z, slope);
+    assert!(!is_sharp(&bottom, &curve, [0.0; 3]));
+    assert!(!is_sharp(&curve, &bottom, [0.0; 3]));
+    // Its bend at the edge: z'' = -0.06, a radius of 16.7 mm.
+    let got = radius_across(&curve, [0.0; 3]).expect("a radius");
+    assert!((got - 1.0 / 0.06).abs() < 0.5, "{got} mm");
+}
+
+#[test]
+fn roundings_of_any_radius_and_rows_read_as_before() {
+    // A circle keeps its next row on the circle, so the cubic never comes in: a tangent end is
+    // no corner and keeps its radius, and a crease of 5 or 10 degrees either way stays sharp.
+    for r in [0.5, 1.0, 4.0, 4.76, 18.0, 50.0] {
+        for first in [1.5, 3.0, 4.5, 8.0] {
+            let mut rows: Vec<f64> = (0..=19)
+                .map(|k| first + (90.0 - first) * k as f64 / 19.0)
+                .collect();
+            rows.insert(0, 0.0);
+            let (bottom, round) = bottom_and_rows(r, &rows);
+            assert!(!is_sharp(&bottom, &round, [0.0; 3]), "R{r}, {first} deg");
+            let got = radius_across(&round, [0.0; 3]).expect("a radius");
+            assert!((got - r).abs() < 1e-6 * r, "R{r}, {first} deg: {got} mm");
+            // Not where the first row leans back over the crease, so that its triangles show
+            // less than 2 degrees (8 degrees wide into -5): no version finds that one.
+            for crease in [-10.0, -5.0, 5.0, 10.0_f64] {
+                if (crease + first / 2.0).abs() < 2.0 {
+                    continue;
+                }
+                let rows: Vec<f64> = rows.iter().map(|a| a + crease).collect();
+                let (bottom, round) = bottom_and_rows(r, &rows);
+                assert!(
+                    is_sharp(&bottom, &round, [0.0; 3]),
+                    "R{r}, {first} deg, crease {crease}"
+                );
+            }
+        }
+    }
+}

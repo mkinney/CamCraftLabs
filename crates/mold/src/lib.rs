@@ -55,6 +55,8 @@ mod faceids;
 pub mod fit;
 mod fit_checks;
 pub mod flow;
+#[cfg(test)]
+mod freeform_crease_tests;
 pub mod gate_place;
 pub mod gate_side;
 pub mod gate_weld;

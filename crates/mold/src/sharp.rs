@@ -22,6 +22,11 @@ const COLLINEAR: f64 = 1e-6;
 /// The nearer profile point lies between this share of the distance of the further one and the
 /// rest to it: closer to either end it says nothing about the curve.
 const SPREAD: f64 = 0.02;
+/// A point of the next ring that lies off the circle by more than this share of its distance
+/// shows a bend that is not even (CamCraftLabs#1078).
+const ON: f64 = 1e-3;
+/// How often the cubic is fitted again along the direction of the fit before.
+const FITS: usize = 4;
 
 /// The edge of a face near one of its points: a circle (its centre and unit axis), or a line.
 struct Rim {
@@ -150,14 +155,22 @@ struct Profile {
 fn profile(f: &Face, i: usize, n: V, mid: V) -> Option<Profile> {
     let rim = rim_at(f, mid)?;
     let tri = f.triangles.get(i)?;
-    let points: Vec<V> = f
-        .triangles
-        .iter()
-        .filter(|u| u.iter().any(|v| tri.contains(v)))
-        .flatten()
-        .filter_map(|k| f.vertices.get(*k))
-        .map(|p| rim.to_plane(*p, mid))
-        .collect();
+    let ring = |corners: &[usize]| -> Vec<usize> {
+        f.triangles
+            .iter()
+            .filter(|u| u.iter().any(|v| corners.contains(v)))
+            .flatten()
+            .copied()
+            .collect()
+    };
+    let near_ring = ring(tri);
+    let in_plane = |ks: &[usize]| -> Vec<V> {
+        ks.iter()
+            .filter_map(|k| f.vertices.get(*k))
+            .map(|p| rim.to_plane(*p, mid))
+            .collect()
+    };
+    let points = in_plane(&near_ring);
     let far = *points.iter().max_by(|a, b| len(**a).total_cmp(&len(**b)))?;
     let l = len(far);
     if l <= SAME {
@@ -170,7 +183,7 @@ fn profile(f: &Face, i: usize, n: V, mid: V) -> Option<Profile> {
         .min_by(|a, b| off_half(a).total_cmp(&off_half(b)));
     // The direction of the curve at `mid`, and its radius. On the circle through 0, h and f the
     // centre c is ((h.h) f - (f.f) h) x (h x f) / 2 |h x f|^2, and the direction is square to it.
-    let (along, radius) = match half {
+    let (along, centre) = match half {
         Some(&h) => {
             let x = cross(h, far);
             if len(x) <= COLLINEAR * len(h) * l {
@@ -178,10 +191,26 @@ fn profile(f: &Face, i: usize, n: V, mid: V) -> Option<Profile> {
             } else {
                 let m = sub(scale(far, dot(h, h)), scale(h, dot(far, far)));
                 let c = scale(cross(m, x), 0.5 / dot(x, x));
-                (cross(c, unit(x)), Some(len(c)))
+                (cross(c, unit(x)), Some(c))
             }
         }
         None => (far, None),
+    };
+    let radius = centre.map(len);
+    // The off-set of a point `p` from that curve: from the circle's radius, or from the line.
+    let off = |p: V| match centre {
+        Some(c) => (len(sub(p, c)) - len(c)).abs(),
+        None => from_line(p, far),
+    };
+    // The furthest point of the next ring: when it leaves that circle (or line), the face bends
+    // unevenly, and the curve through all four points says more (CamCraftLabs#1078).
+    let next = in_plane(&ring(&near_ring))
+        .into_iter()
+        .max_by(|a, b| len(*a).total_cmp(&len(*b)))
+        .filter(|p| len(*p) > (1.0 + SPREAD) * l && off(*p) > ON * len(*p));
+    let (along, radius) = match (next, half) {
+        (Some(p), Some(&h)) => cubic([h, far, p], rim.t).unwrap_or((along, radius)),
+        _ => (along, radius),
     };
     let normal = unit(cross(along, rim.t));
     // The mesh says which side is outward.
@@ -194,6 +223,55 @@ fn profile(f: &Face, i: usize, n: V, mid: V) -> Option<Profile> {
         },
         radius,
     })
+}
+
+/// The distance of `p` from the line through the origin along `d`.
+fn from_line(p: V, d: V) -> f64 {
+    let u = unit(d);
+    len(sub(p, scale(u, dot(p, u))))
+}
+
+/// The direction at the origin, and the radius there, of the curve through the origin and the
+/// three points `ps` of the plane square to `t`: fitted along the chord to the last point, then
+/// again along the direction that each fit gives, so that the curve leaves the origin flat in
+/// the last frame ([`cubic_along`]).
+fn cubic(ps: [V; 3], t: V) -> Option<(V, Option<f64>)> {
+    let mut fit = cubic_along(ps, t, ps[2])?;
+    for _ in 0..FITS {
+        fit = cubic_along(ps, t, fit.0)?;
+    }
+    Some(fit)
+}
+
+/// The curve h(s) = a s + b s^2 + c s^3 through the origin and the three points `ps` of the
+/// plane square to `t`, s along `d` and h square to it in the plane: its direction and radius at
+/// the origin. Exact for a cubic in that frame, and close for any smooth bend that the four
+/// points follow. None when two points share an s.
+fn cubic_along(ps: [V; 3], t: V, d: V) -> Option<(V, Option<f64>)> {
+    // In units of the chord, so that the sums below are of one size.
+    let l = len(ps[2]);
+    let e1 = unit(d);
+    let e2 = unit(cross(t, e1));
+    let row = |p: &V| {
+        let s = dot(*p, e1) / l;
+        [s, s * s, s * s * s, dot(*p, e2) / l]
+    };
+    let m = [row(&ps[0]), row(&ps[1]), row(&ps[2])];
+    let det = |c: [usize; 3]| {
+        let at = |r: usize, k: usize| m[r][c[k]];
+        at(0, 0) * (at(1, 1) * at(2, 2) - at(1, 2) * at(2, 1))
+            - at(0, 1) * (at(1, 0) * at(2, 2) - at(1, 2) * at(2, 0))
+            + at(0, 2) * (at(1, 0) * at(2, 1) - at(1, 1) * at(2, 0))
+    };
+    let d = det([0, 1, 2]);
+    if d.abs() <= COLLINEAR {
+        return None;
+    }
+    // Cramer's rule: the slope a, and b in units of the chord.
+    let (a, b) = (det([3, 1, 2]) / d, det([0, 3, 2]) / d / l);
+    let bend = 2.0 * b.abs() / (1.0 + a * a).powf(1.5);
+    let radius = (bend * l > COLLINEAR).then(|| 1.0 / bend);
+    Some((add(e1, scale(e2, a)), radius))
 }
 
 /// The exact outward normal of `f` at its point `p`, for a cylinder (along the radius: its

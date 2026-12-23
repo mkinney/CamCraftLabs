@@ -1,0 +1,1 @@
+- A crease into a freeform face whose bend grows away from the edge is a sharp edge again, as before CamCraftLabs#1075: when the next row of the mesh leaves the circle through the first rows, the curve through all four rows gives the direction and the radius at the edge; tangent roundings of constant radius read as before.
