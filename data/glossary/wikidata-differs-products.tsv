@@ -1,0 +1,153 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass 2026-12-23: labels (CC0) that differ from the agent translation; for the native check, not offered, no script exports it.
+rank	term	language	agent_word	wikidata_label	source
+399	mold	da	form	støbeform	wikidata Q1941820
+399	mold	ko	금형	거푸집 (금속가공)	wikidata Q1941820
+399	mold	no	form	støpeform	wikidata Q1941820
+399	mold	uk	форма	прес-форма	wikidata Q1941820
+399	mold	zh-CN	模具	铸型	wikidata Q1941820
+400	injection molding	hi	इंजेक्शन मोल्डिंग	अंतःक्षेपी संचन	wikidata Q260606
+400	injection molding	ko	사출 성형	사출성형	wikidata Q260606
+400	injection molding	ru	литьё под давлением	Литьё пластмасс под давлением	wikidata Q260606
+400	injection molding	tr	enjeksiyon kalıplama	Plastik enjeksiyon	wikidata Q260606
+400	injection molding	uk	лиття під тиском	лиття пластмас під тиском	wikidata Q260606
+400	injection molding	zh-CN	注塑成型	注射製模	wikidata Q260606
+401	compression molding	zh-CN	压缩成型	壓塑	wikidata Q940262
+402	transfer molding	fr	moulage par transfert	moulage par compression-transfert	wikidata Q382824
+402	transfer molding	hi	ट्रांसफर मोल्डिंग	Transfer molding	wikidata Q382824
+402	transfer molding	nl	transferpersen	resin transfer molding	wikidata Q382824
+402	transfer molding	zh-CN	传递成型	轉移成型	wikidata Q382824
+403	rotational molding	cs	rotační tváření plastů	Rotomoulding	wikidata Q685905
+403	rotational molding	es	rotomoldeo	Moldeo rotacional	wikidata Q685905
+403	rotational molding	it	stampaggio rotazionale	rotostampaggio	wikidata Q685905
+403	rotational molding	ko	회전 성형	ROTO MOLDING	wikidata Q685905
+403	rotational molding	pl	formowanie rotacyjne	Rotomoulding	wikidata Q685905
+403	rotational molding	zh-CN	滚塑成型	旋轉成型	wikidata Q685905
+427	sprue	de	Angusskegel	Anguss	wikidata Q282695
+427	sprue	fr	carotte	descente de coulée	wikidata Q282695
+427	sprue	ru	центральный литник	Литниковая система	wikidata Q282695
+427	sprue	uk	центральний ливник	ливникова система	wikidata Q282695
+431	flash	pl	wypływka	Nadlew	wikidata Q2892135
+431	flash	sv	skägg	Skägg (överskottsmaterial)	wikidata Q2892135
+431	flash	zh-CN	飞边	披縫	wikidata Q2892135
+438	shrinkage	es	contracción	encogimiento	wikidata Q20820027
+438	shrinkage	tr	çekme	büzülme	wikidata Q20820027
+443	snap fit	es	unión a presión	Snap fit	wikidata Q20932620
+443	snap fit	fr	encliquetage	Emboîtage élastique	wikidata Q20932620
+446	living hinge	no	filmhengsel	integrert hengsel	wikidata Q4785416
+446	living hinge	zh-CN	活动铰链	活動鉸鏈	wikidata Q4785416
+453	cure	ar	تصلب	تقسية	wikidata Q2991861
+453	cure	cs	vytvrzovat	vytvrzování	wikidata Q2991861
+453	cure	es	curar	reticulación	wikidata Q2991861
+453	cure	fr	durcir	réticulation par irradiation UV	wikidata Q2991861
+453	cure	it	polimerizzare	curing	wikidata Q2991861
+453	cure	ko	경화되다	경화	wikidata Q2991861
+453	cure	no	herde	herding	wikidata Q2991861
+453	cure	pl	utwardzać	Utwardzanie	wikidata Q2991861
+453	cure	pt	curar	cura	wikidata Q2991861
+453	cure	ro	întări	reticulare prin iradiere UV	wikidata Q2991861
+453	cure	ru	отверждаться	Отверждение	wikidata Q2991861
+453	cure	tr	kürlenmek	Kürleme	wikidata Q2991861
+453	cure	uk	тверднути	отвердження	wikidata Q2991861
+454	resin	hi	रेज़िन	सम्ख़	wikidata Q145205
+454	resin	uk	смола	живиця	wikidata Q145205
+455	elastomer	ar	إيلاستومر	وحدة مرنة	wikidata Q252266
+455	elastomer	hi	इलास्टोमर	प्रत्यास्थलक	wikidata Q252266
+455	elastomer	ko	엘라스토머	탄성체	wikidata Q252266
+455	elastomer	pl	elastomer	Elastomery	wikidata Q252266
+455	elastomer	uk	еластомер	еластомери	wikidata Q252266
+460	Shore hardness	ar	صلادة شور	مقياس شور للصلادة	wikidata Q3041558
+460	Shore hardness	de	Shore-Härte	Shore Durometer	wikidata Q3041558
+460	Shore hardness	it	durezza Shore	Durometro Shore	wikidata Q3041558
+460	Shore hardness	ja	ショア硬さ	ショア硬さ計	wikidata Q3041558
+460	Shore hardness	ko	쇼어 경도	경도계	wikidata Q3041558
+460	Shore hardness	nl	Shore-hardheid	Shore durometer	wikidata Q3041558
+460	Shore hardness	pt	dureza Shore	Durômetro Shore	wikidata Q3041558
+460	Shore hardness	ro	duritate Shore	durometrul Shore	wikidata Q3041558
+460	Shore hardness	ru	твёрдость по Шору	дюрометр Шора	wikidata Q3041558
+460	Shore hardness	sv	Shore-hårdhet	Shoreprovning	wikidata Q3041558
+460	Shore hardness	tr	Shore sertliği	Durometre	wikidata Q3041558
+462	gravity casting	de	Schwerkraftguss	Schwerkraftgießen	wikidata Q48790006
+467	crucible	cs	kelímek	žíhací kelímek	wikidata Q390417
+467	crucible	hi	क्रूसिबल	मूषा	wikidata Q390417
+467	crucible	hu	olvasztótégely	tégely	wikidata Q390417
+470	riser	uk	надлив	додаток	wikidata Q1971904
+471	feeder	it	alimentatore	materozza	wikidata Q1971904
+471	feeder	pl	zasilacz	nadlew	wikidata Q1971904
+471	feeder	ru	питающая прибыль	прибыль	wikidata Q1971904
+471	feeder	uk	живильний надлив	додаток	wikidata Q1971904
+471	feeder	zh-CN	补缩冒口	冒口	wikidata Q1971904
+487	spot face	de	Anspiegelung	Plansenker	wikidata Q7580052
+487	spot face	no	planforsenkning	plansenkning	wikidata Q7580052
+509	angle plate	da	opspændingsvinkel	Winkelplatte	wikidata Q16828524
+509	angle plate	no	oppspenningsvinkel	vinkelhylle	wikidata Q16828524
+509	angle plate	sv	vinkelplan	vinkelhylla	wikidata Q16828524
+511	rotary table	fr	plateau tournant	plateau diviseur	wikidata Q1256729
+511	rotary table	ja	ロータリーテーブル	回転台	wikidata Q1256729
+511	rotary table	nl	draaitafel	verdeeltafel	wikidata Q1256729
+511	rotary table	zh-CN	回转工作台	旋轉臺	wikidata Q1256729
+516	quench	ar	تسقية	إخماد	wikidata Q871335
+516	quench	bg	закалявам	Закаляване	wikidata Q871335
+516	quench	cs	kalit	kalení	wikidata Q871335
+516	quench	es	templar	templado	wikidata Q871335
+516	quench	fi	sammuttaa	Karkaisu	wikidata Q871335
+516	quench	fr	tremper	trempe	wikidata Q871335
+516	quench	hi	क्वेंच करना	quenching	wikidata Q871335
+516	quench	it	temprare	tempra	wikidata Q871335
+516	quench	ja	焼入れする	焼入れ	wikidata Q871335
+516	quench	ko	담금질하다	담금질	wikidata Q871335
+516	quench	pl	hartować	hartowanie	wikidata Q871335
+516	quench	pt	temperar	Têmpera	wikidata Q871335
+516	quench	ro	căli	Călire	wikidata Q871335
+516	quench	ru	закаливать	Закалка металла	wikidata Q871335
+516	quench	sv	släckhärda	Släckhärdning	wikidata Q871335
+516	quench	uk	гартувати	гартування	wikidata Q871335
+517	hardening	ar	تقسية	تسقية	wikidata Q1424564
+517	hardening	es	temple	Endurecimiento	wikidata Q1424564
+517	hardening	tr	sertleştirme	Sertleştirme (metalürji)	wikidata Q1424564
+517	hardening	zh-CN	硬化处理	淬火	wikidata Q1424564
+523	press brake	de	Abkantpresse	Gesenkbiegepresse	wikidata Q515773
+523	press brake	nl	kantpers	afkantpers	wikidata Q515773
+523	press brake	ro	presă de îndoit	Abkant	wikidata Q515773
+523	press brake	ru	листогибочный пресс	Листогиб	wikidata Q515773
+523	press brake	tr	abkant pres	Abkant	wikidata Q515773
+534	subprogram	ar	برنامج فرعي	دالة	wikidata Q190686
+534	subprogram	da	underprogram	subrutine	wikidata Q190686
+534	subprogram	hi	सबप्रोग्राम	फंक्शन	wikidata Q190686
+534	subprogram	ja	サブプログラム	サブルーチン	wikidata Q190686
+534	subprogram	ko	서브프로그램	함수	wikidata Q190686
+534	subprogram	no	underprogram	delrutine	wikidata Q190686
+534	subprogram	sv	underprogram	subrutin	wikidata Q190686
+542	polar coordinates	fi	napakoordinaatit	napakoordinaatisto	wikidata Q62494
+542	polar coordinates	hi	ध्रुवीय निर्देशांक	ध्रुवीय निर्देशांक पद्धति	wikidata Q62494
+542	polar coordinates	hu	polárkoordináták	polárkoordináta-rendszer	wikidata Q62494
+542	polar coordinates	no	polarkoordinater	polarkoordinatsystem	wikidata Q62494
+547	laser cutting	ar	قطع بالليزر	القطع بالليزر	wikidata Q593053
+547	laser cutting	es	corte por láser	Corte con láser	wikidata Q593053
+547	laser cutting	ja	レーザー切断	レーザ切断	wikidata Q593053
+547	laser cutting	pt	corte a laser	Corte e gravação a laser	wikidata Q593053
+548	plasma cutting	de	Plasmaschneiden	Plasmaschneider	wikidata Q1385316
+548	plasma cutting	fr	découpe plasma	découpage plasma	wikidata Q1385316
+549	waterjet cutting	cs	řezání vodním paprskem	řezací stroj s vodním paprskem	wikidata Q660875
+549	waterjet cutting	es	corte por chorro de agua	Corte con chorro de agua	wikidata Q660875
+549	waterjet cutting	fr	découpe au jet d'eau	Découpage jet d'eau	wikidata Q660875
+549	waterjet cutting	hi	वॉटरजेट कटिंग	जेल जेट कर्तक	wikidata Q660875
+549	waterjet cutting	it	taglio a getto d'acqua	Taglio ad acqua	wikidata Q660875
+549	waterjet cutting	ja	ウォータージェット切断	ウォータージェット	wikidata Q660875
+549	waterjet cutting	nl	waterstraalsnijden	waterstraalsnijder	wikidata Q660875
+549	waterjet cutting	pl	cięcie wodą	Waterjet	wikidata Q660875
+549	waterjet cutting	pt	corte a jato de água	Corte com jato de água	wikidata Q660875
+549	waterjet cutting	ru	гидроабразивная резка	гидроабразивный станок	wikidata Q660875
+549	waterjet cutting	tr	su jeti ile kesim	su jeti	wikidata Q660875
+549	waterjet cutting	zh-CN	水刀切割	水刀	wikidata Q660875
+550	abrasive	cs	abrazivo	brusivo	wikidata Q372301
+550	abrasive	da	abrasiv	Slibemiddel	wikidata Q372301
+550	abrasive	de	Abrasivmittel	Schleifmittel	wikidata Q372301
+550	abrasive	fi	abrasiivi	hioma-aine	wikidata Q372301
+550	abrasive	nl	abrasief	slijpmiddel	wikidata Q372301
+550	abrasive	sv	abrasiv	slipmedel	wikidata Q372301
+550	abrasive	tr	aşındırıcı	Abrazyon aşınması	wikidata Q372301
+550	abrasive	zh-CN	磨料	研磨剂	wikidata Q372301
+567	ruled surface	bg	праволинейна повърхнина	Линейна повърхнина	wikidata Q840376
+567	ruled surface	ja	ルールド面	線織面	wikidata Q840376
+567	ruled surface	ko	룰드 서피스	선직 곡면	wikidata Q840376
+567	ruled surface	zh-CN	直纹面	直紋曲面	wikidata Q840376

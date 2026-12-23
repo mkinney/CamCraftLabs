@@ -3,7 +3,9 @@
 
 use serde::Serialize;
 
-use crate::binding::{FactRef, Severity};
+use crate::binding::{Binding, FactRef, Rule, Severity};
+use crate::limits::Limits;
+use crate::tool_number::TableUse;
 
 /// The check categories of CamCraftLabs#663.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -17,6 +19,7 @@ pub enum Category {
     Arcs,
     Feed,
     Words,
+    ToolNumbers,
     ProbeMoves,
     MachineMoves,
     CutterComp,
@@ -27,7 +30,7 @@ pub enum Category {
 }
 
 impl Category {
-    pub const ALL: [Category; 15] = [
+    pub const ALL: [Category; 16] = [
         Category::ModalGroups,
         Category::CannedCycles,
         Category::SetupState,
@@ -36,6 +39,7 @@ impl Category {
         Category::Arcs,
         Category::Feed,
         Category::Words,
+        Category::ToolNumbers,
         Category::ProbeMoves,
         Category::MachineMoves,
         Category::CutterComp,
@@ -55,6 +59,7 @@ impl Category {
             Category::Arcs => "arcs",
             Category::Feed => "feed",
             Category::Words => "dwell, offset, speed and tool words",
+            Category::ToolNumbers => "tool numbers (T, H, D and the P of G10)",
             Category::ProbeMoves => "probe moves",
             Category::MachineMoves => "machine moves (G53)",
             Category::CutterComp => "cutter compensation",
@@ -109,6 +114,35 @@ pub struct Coverage {
     pub rules: usize,
 }
 
+impl Coverage {
+    /// The coverage of every category. A rule that only looks tools up in the tool table counts
+    /// when there is one.
+    pub(crate) fn of(binding: &Binding, limits: Option<&Limits>) -> Vec<Self> {
+        let table = limits.is_some_and(|l| l.tools.is_some());
+        let runs = |r: &&Rule| match r {
+            Rule::ToolNumber { tool, .. } => table || !tool.only_in_table(),
+            _ => true,
+        };
+        Category::ALL
+            .iter()
+            .map(|&category| Self {
+                category,
+                rules: if category == Category::SoftLimits {
+                    limits.map_or(0, Limits::count)
+                } else {
+                    let of_category = |r: &&Rule| r.category() == category;
+                    binding
+                        .rules
+                        .iter()
+                        .filter(runs)
+                        .filter(of_category)
+                        .count()
+                },
+            })
+            .collect()
+    }
+}
+
 /// A part of the program that was not checked, with the reason.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Skipped {
@@ -140,6 +174,8 @@ pub struct Report {
     pub skipped: Vec<Skipped>,
     pub skipped_total: usize,
     pub blocks: usize,
+    /// Whether tools were looked up in the tool table of the user.
+    pub tool_table: TableUse,
 }
 
 /// Skipped lines kept in a report.

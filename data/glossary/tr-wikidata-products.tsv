@@ -1,0 +1,9 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for tr: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	tr	geçmeli bağlantı	wikidata Q20932620	low	Wikidata pass 2026-12-23; alias of snap-fit; same word as the agent translation; agent note: also: tırnaklı geçme
+454	resin	liquid or raw polymer that is cured or molded into a part	tr	reçine	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	tr	elastomer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	tr	pota	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	tr	alt program	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	tr	kutupsal koordinatlar	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	tr	lazer kesim	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
