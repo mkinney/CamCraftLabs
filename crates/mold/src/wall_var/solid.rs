@@ -2,9 +2,9 @@
 //! ball inside the part that touches both skins.
 //! Provenance: our own geometry; the shares are our own choices.
 
-use super::{LIKE_MOST, PARALLEL, Part};
+use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
-use machinability::geom::{V, dot, len, scale, sub};
+use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use std::collections::BTreeMap;
 
 /// The samples whose ray meets each face, grouped by the face they come from and their
@@ -82,12 +82,72 @@ pub(super) fn is_main(p: &Part, region: &[(usize, f64)], all: &[(usize, f64)], p
 /// Where it nowhere does, the ray is a length through a solid part (our own choice).
 const FILLS: f64 = 0.9;
 
+/// The part through the centre of the ball beside a region of the earlier rule, at its thinnest
+/// across the normal of the ball's skin, is at most this many times the region's thickness (our own choice, review
+/// of CamCraftLabs#1063): a short thick end of a plate is 1.05 to 1.11 times as tall as it is
+/// wide, the plate under a low rim twice as tall as the rim is wide.
+const END_SECTION: f64 = 1.5;
+
 /// True when the region of (sample, thickness) is a wall: the inside ball fills it at one
 /// sample or more, or fills the part right beside it. One is enough: in a part about as wide as
 /// it is thick the ball fits only under the middle, where few samples are. The mesh decides, so
 /// a stray sample does not pass: the ball of the field is too large on wide samples.
 fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
     region.iter().any(|&(i, t)| fills(p, i, t)) || filled_beside(p, region)
+}
+
+/// The test of a wall of the earlier rule (CamCraftLabs#1034, #1035), where it is right: the ball
+/// fills the region at one sample or more, or a ball that fills the region's thickness touches the
+/// region's own skin right beside it, not farther than its own radius, and the part through the
+/// centre of that ball, at its thinnest across the normal of its skin, is from LIKE_SHARE less
+/// than the region's thickness to END_SECTION times it. A thin wall beside a solid length does not make the length a wall: the
+/// ball must fill the region's thickness. A short thick end of a plate is such a wall: it is about
+/// as tall as it is wide. The width of a low rim is not: the plate goes on under the rim, and the
+/// part there is twice as tall as the rim is wide. Nor is the width of an end that is wider than
+/// it is tall: the end is as thick as it is tall (review of CamCraftLabs#1063).
+pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
+    let f = p.field;
+    let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
+    region.iter().any(|&(i, t)| fills(p, i, t))
+        || (0..f.samples.len())
+            .filter(|&j| f.ball[j] >= FILLS * least && region.iter().all(|r| r.0 != j))
+            .any(|j| {
+                let s = &f.samples[j];
+                // The thinnest measure of the region that the ball at `j` is beside.
+                let t = region
+                    .iter()
+                    .filter(|&&(i, t)| {
+                        let o = &f.samples[i];
+                        dot(o.n, s.n) >= -PARALLEL && dist(o.p, s.p) <= t / 2.0
+                    })
+                    .map(|r| r.1)
+                    .fold(f64::MAX, f64::min);
+                t < f64::MAX && fills(p, j, t) && {
+                    let c = sub(s.p, scale(s.n, FILLS * t / 2.0));
+                    let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
+                    let through = |n: V| to(n).zip(to(scale(n, -1.0))).map(|(a, b)| a + b);
+                    // The thinnest section across: not thinner than the region, whose width is
+                    // then the long side of a block, and not much thicker, as under a low rim.
+                    let least = across(s.n).filter_map(through).fold(f64::MAX, f64::min);
+                    least >= (1.0 - LIKE_SHARE) * t && least <= END_SECTION * t
+                }
+            })
+}
+
+/// Ways across the normal `n`, every 22.5 degrees of a half turn.
+fn across(n: V) -> impl Iterator<Item = V> {
+    let a = if n[0].abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let u = cross(n, a);
+    let u = scale(u, 1.0 / len(u));
+    let v = cross(n, u);
+    (0..8).map(move |k| {
+        let w = f64::from(k) * std::f64::consts::PI / 8.0;
+        add(scale(u, w.cos()), scale(v, w.sin()))
+    })
 }
 
 /// True when the ball at sample `i` reaches the share FILLS of the thickness `t`.

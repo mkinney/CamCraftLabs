@@ -16,11 +16,11 @@ use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::settings::Settings;
 use crate::topo::{cluster, middle};
-use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod leader;
 mod solid;
 
 const RULE: &str = "MOLD-WALL-VAR";
@@ -136,8 +136,38 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .collect()
 }
 
-/// The main wall regions of the part.
+/// The rule that picks the main walls.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum By {
+    /// The ball of the field measures each wall, and a region is a wall on its own skin
+    /// (CamCraftLabs#1034, #1035).
+    Earlier,
+    /// Also the pair of faces measures a wall, and a region may be a wall by a ball on a skin
+    /// beside it (CamCraftLabs#1053).
+    Added,
+}
+
+/// The main wall regions of the part: those of the added measure of CamCraftLabs#1053, and each
+/// region of the earlier rule that it judges rightly; a sample may be in one of each. The added
+/// measure finds narrow thick edges behind a taper, but its pair samples can join a region that
+/// the earlier rule judges rightly and lose it, such as a short thick end of a plate; a wall that
+/// the earlier rule finds rightly is kept (review of CamCraftLabs#1063).
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
+    let earlier = regions_by(rules, p, leaders, By::Earlier)?;
+    let mut out = regions_by(rules, p, leaders, By::Added)?;
+    out.extend(earlier);
+    Ok(out)
+}
+
+/// The thinnest and thickest of `regions`, when they vary by more than `limit` of the nominal wall.
+fn varies(p: &Part, regions: &[Region], limit: f64) -> Option<(f64, f64)> {
+    let lo = regions.iter().map(|r| r.lo).min_by(f64::total_cmp)?;
+    let hi = regions.iter().map(|r| r.hi).max_by(f64::total_cmp)?;
+    ((hi - lo) / p.nominal > limit + 1e-6).then_some((lo, hi))
+}
+
+/// The main wall regions of the part by the rule `by`.
+fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<Region>, String> {
     let field = p.field;
     let top = crate::walls::thick_limit(rules, field, p.nominal)?;
     let pad = rules.limit(RULE, "pad_area_share")?;
@@ -148,11 +178,28 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
+    // Molded lettering is no main wall: the added measure fills the part under the strokes of a
+    // raised label and made the label a wall at some spacings (keychain test part, review of
+    // CamCraftLabs#1063). The earlier rule never did, and stays as it was.
+    if by == By::Added {
+        for l in crate::text_find::find(p.brep) {
+            for s in l.islands {
+                out_of_it.insert(s.cap);
+                out_of_it.extend(s.walls);
+            }
+        }
+    }
     // (sample, thickness, the point across the wall)
     let at = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))
         .collect::<Vec<_>>();
-    let all = solid::measures(p, &at, top);
+    let all = match by {
+        By::Earlier => at
+            .iter()
+            .filter_map(|&i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
+            .collect(),
+        By::Added => solid::measures(p, &at, top),
+    };
     let walls: Vec<(usize, f64, V)> = all
         .iter()
         .map(|&(i, t)| {
@@ -173,7 +220,12 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .into_iter()
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
-            solid::is_main(p, &region, &all, pad)
+            match by {
+                By::Earlier => {
+                    g.len() as f64 >= pad * all.len() as f64 && solid::is_wall_earlier(p, &region)
+                }
+                By::Added => solid::is_main(p, &region, &all, pad),
+            }
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
@@ -229,7 +281,8 @@ pub fn check(
     let family = mat
         .family
         .ok_or_else(|| tr!("wall_var.no_family", material = id))?;
-    let mut out = leader_notes(rules, p, (id, family), leaders)?;
+    let most = rules.limit(RULE, "leader_ratio")?;
+    let mut out = leader::notes(rules, p, (id, family), leaders, most)?;
     let limit = rules.limit(
         RULE,
         match family {
@@ -238,16 +291,10 @@ pub fn check(
         },
     )?;
     let regions = regions(rules, p, leaders)?;
-    let thin = regions.iter().min_by(|a, b| a.lo.total_cmp(&b.lo));
-    let thick = regions.iter().max_by(|a, b| a.hi.total_cmp(&b.hi));
-    let (Some(thin), Some(thick)) = (thin, thick) else {
+    let Some((lo, hi)) = varies(p, &regions, limit) else {
         return Ok(out);
     };
-    let (lo, hi) = (thin.lo, thick.hi);
     let ratio = (hi - lo) / p.nominal;
-    if ratio <= limit + 1e-6 {
-        return Ok(out);
-    }
     // The marks go on the walls that are farther from the nominal one.
     let half = (lo + hi) / 2.0;
     let thicker = hi - p.nominal >= p.nominal - lo;
@@ -256,6 +303,8 @@ pub fn check(
         .flat_map(|r| &r.walls)
         .filter(|w| if thicker { w.lo > half } else { w.hi <= half })
         .map(|w| w.sample)
+        .collect::<BTreeSet<usize>>()
+        .into_iter()
         .collect();
     let faces: BTreeSet<usize> = off.iter().map(|&i| p.field.samples[i].face).collect();
     let faces: Vec<usize> = faces.into_iter().collect();
@@ -322,63 +371,5 @@ pub fn check(
             at,
         },
     ));
-    Ok(out)
-}
-
-/// A note for each marked flow leader thicker than the nominal wall by more than the source's
-/// limit. A marked face that measures no wall is refused: the mark would do nothing.
-fn leader_notes(
-    rules: &Rules,
-    p: &Part,
-    (id, family): (&str, Family),
-    leaders: &[usize],
-) -> Result<Vec<Hit>, String> {
-    let most = rules.limit(RULE, "leader_ratio")?;
-    let mut out = Vec::new();
-    for &f in leaders {
-        let t = crate::walls::face_wall(p.field, f).ok_or_else(|| tr!("wall.no_face", face = f))?;
-        let over = t / p.nominal - 1.0;
-        if over <= most + 1e-6 {
-            continue;
-        }
-        let points: Vec<V> = p
-            .field
-            .of_face(f)
-            .into_iter()
-            .map(|i| p.field.samples[i].p)
-            .collect();
-        let at = middle(&points);
-        out.push(hit(
-            rules,
-            HitSpec {
-                rule: RULE,
-                severity: Some(Severity::Note),
-                what: tr!(
-                    "wall_var.leader.what",
-                    face = f,
-                    t = f2(t),
-                    percent = f0(100.0 * over)
-                ),
-                detail: tr!("place.face", face = f, at = p3(at)),
-                measure: Some((
-                    tr!("wall_var.leader.measure", t = f2(t)),
-                    tr!(
-                        "wall_var.leader.limit",
-                        max = f2(p.nominal * (1.0 + most)),
-                        nominal = f2(p.nominal),
-                        percent = 100.0 * most
-                    ),
-                )),
-                extra: if family == Family::Semicrystalline {
-                    tr!("wall_var.leader.why", material = id)
-                } else {
-                    String::new()
-                },
-                first_fix: None,
-                faces: vec![f],
-                at,
-            },
-        ));
-    }
     Ok(out)
 }
