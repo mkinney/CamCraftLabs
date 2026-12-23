@@ -200,7 +200,9 @@ pub(crate) fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, 
 }
 
 /// The wall changes measured at the places of the `n` even turns where the step is over the
-/// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim.
+/// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim. The
+/// first place is where the step was found, so it keeps the change it was found with: the ray of
+/// `wall_at` starts outside the part and can meet a near body there that the first measure passed.
 pub(crate) fn step_changes(
     part: (&Mesh, &Axis, &Field, &Copies),
     step: &Step,
@@ -210,7 +212,9 @@ pub(crate) fn step_changes(
         Place::Step(c) => Some(c),
         _ => None,
     };
-    (0..n).filter_map(change).collect()
+    std::iter::once(step.2)
+        .chain((1..n).filter_map(change))
+        .collect()
 }
 
 #[cfg(test)]

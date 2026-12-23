@@ -23,6 +23,11 @@ to. A row claims the number of those measured places, `copies::step_changes` of 
 the worst value its text shows. The undercut of the issue's example claims 8 places now, the 8 of
 the 36 turns that have the step over the tolerance, and not 36.
 
+The first turn is not measured again: the step was found there, by the stricter measure of
+`refine::find`, so the place counts with the change it was found with. The ray of `wall_at` starts
+0.5 mm outside the part, and a body nearer than that (a plate 0.2 mm under one of nine pads) stops
+it; the row then said 8 of 9 places. At the other turns such a body still makes the copies differ.
+
 Then the text. The steps of one row are the steps of one feature or the same step sampled on faces
 of one kind (`repeat::same_change`, `repeat::same_kinds`), so their changes can differ by up to
 about a third and still be one row, yet the row said "The same step" whatever the spread. `walls::uniform`

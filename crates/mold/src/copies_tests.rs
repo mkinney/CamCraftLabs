@@ -78,3 +78,42 @@ fn copies_that_differ_win_over_a_copy_under_the_tolerance_in_any_order() {
         assert_eq!(fit(part, &step, 3), None, "{heights:?}");
     }
 }
+
+/// A plate 0.2 mm under the pad that the step was found on stops the lax ray of `wall_at`, which
+/// starts 0.5 mm outside the part, but not the measure that found the step: that place counts with
+/// the change it was found with (review of CamCraftLabs#1061). The second plate stands opposite,
+/// between two pads, and keeps the axis in the middle.
+#[test]
+fn the_place_a_step_was_found_at_counts_beside_a_near_plate() {
+    use crate::{refine::find, ring::repeats};
+    use ribbed_plate::{add_moved, prism, turned};
+    let mut brep = nine_pads([1.0; 3]);
+    let outline = [[0.0, 0.0], [10.0, 0.0], [10.0, 1.0], [0.0, 1.0]];
+    let flat = prism(&outline.map(|p| (p, 0.0)), 6.0);
+    for deg in [280.0, 460.0] {
+        let mut plate = nine_pads([1.0; 3]);
+        (plate.faces, plate.edges, plate.volume) = (Vec::new(), Vec::new(), 0.0);
+        add_moved(&mut plate, &flat, [20.0, -2.0, -1.2]);
+        add_moved(&mut brep, &turned(&plate, deg, 0.0), [0.0, 0.0, 0.0]);
+    }
+    let mesh = Mesh::from_brep(&brep);
+    let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
+    let (field, steps) = find(&brep, &mesh, (1.0, 0.5, 5.0), 3.0);
+    // The steps of the pad over the first plate, the faces 56 to 63, whose ray `wall_at` loses.
+    let lost = |i: usize| {
+        let sm = &field.samples[i];
+        (56..64).contains(&sm.face) && wall_at(&mesh, sm.p, sm.n, sm.face).is_none()
+    };
+    let steps: Vec<Step> = steps
+        .into_iter()
+        .filter(|s| lost(s.0) && lost(s.1))
+        .collect();
+    assert!(!steps.is_empty());
+    let (found, _) = repeats((&brep, &mesh, &axis), &field, &steps, 5.0);
+    let nine: Vec<_> = found.iter().filter(|r| r.turns == 9).collect();
+    assert!(!nine.is_empty());
+    for row in nine {
+        assert_eq!(row.count, 9, "{:?}", row.range);
+        assert!(row.range.0 > 0.3 && row.range.1 < 1.1, "{:?}", row.range);
+    }
+}
