@@ -15,14 +15,76 @@
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 11 class A in 5113 warning segments (0.22 in 100).
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
+
+The rule of the run did not ask for read 3 (read 2: 11 class A in 5113 warning segments, 0.22 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 4 / 5 (8) | 3 / 2 (5) | not run | 0 / 11 |
-| site/content | 4726 | 4697 | 29 | 37 / 75 (112) | 8 / 20 (28) | not run | 1 / 150 |
+| docs/user-guide | 530 | 530 | 0 | 4 / 5 (8) | 3 / 2 (5) | 1 / 0 (1) | 0 / 11 |
+| site/content | 4726 | 4726 | 0 | 37 / 75 (112) | 8 / 20 (28) | 7 / 10 (17) | 1 / 151 |
+
+The first version of this table had 4697 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English, so no segment was open before read 3.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers (`claude -p`) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition or a refusal; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side (`climb`,
+  `conventional`, `left`, `right`, `inside`, `outside`, `above`, `below`); a sign; a limit; a clamp, a jaw, a spindle, a
+  rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3419 of the 5227 segments with words
+  (284 of `docs/user-guide`, 3135 of `site/content`), in 43 parts of about 80, one reader for each part. Each reader had
+  `rules.md` and a list of returning errors (from the reports of the other languages, and usual mix-ups of shop terms), and had to name the critical words of every
+  segment; a script checked that no segment was left out.
+- **Test of the reader:** 24 faults (a lost "не", before/after, above/below, only/also, never/always, must/can and so on)
+  were put by a script into a copy of 3 parts in which the readers had found nothing. The readers found 23 of 24 and named
+  nothing else. Missed: "work on one issue" as "work under one issue". These faults are plainer than some real ones.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 8 | 10 | 18 |
+| Same faults in other segments, and two more faults found by the search | 16 | 8 | 24 |
+| Read 4 | 1 | 2 | 3 |
+| Same fault as one of read 4 in another segment | 0 | 1 | 1 |
+
+Each correction was compared with the English before it was applied; three got other words than the reader proposed. All
+went through `plan` and `apply`; none was refused by the checks. A repeat has the class that the reader gave to the fault.
+
+- **A, overrides:** "a low feed and rapid override" was "a low correction", which can mean nearly full speed. Now the
+  override controls are set to a low percentage. 4 segments, and 1 from the search.
+- **A, dry run:** `пробний прогін` is a trial run and can be a test cut. Now `холостий прогін`, as on the install page.
+  1 segment, and 10 from the search, with the row of the guide's glossary page.
+- **A, clearance as a height:** the setting "25 above the stock top" was `безпечна відстань`, a distance. Now
+  `безпечна висота`. The readers gave it A once and B once; 4 more from the search.
+- **A, "holds the post":** `затримує` reads as a delay. Now `блокує`. 1 segment, and 1 from the search.
+- **A, the work origin** at the top centre of the stock could be read as the top of the part. 1 segment.
+- **B:** three additions that the English does not have ("silently", "no axis on it tilts", "at any stepover"); a chuck jaw
+  as a vise jaw; a left-hand cutter as a mill only; a stringy material as a fibrous one; the peck of a tap as a threading
+  step; STEP facets as faces; a machine-part collision narrowed to parts of the machine against each other. From the
+  search: "captured" punches as seized (now held), and the wire condition as a circumstance (now `режим`).
+- **The page error of `docs/user-guide`** (a reference to "Group captured punches" that did not give the translated heading)
+  is closed by the new heading.
+
+## Read 4
+
+The readers named 8 of class A. With the same faults in other segments there are more than 10, so new readers read 1440
+segments again: the segments of the read 3 list on the 18 pages with a class A fault or a repeat of one, and all segments
+that read 3 had changed. They found 1 of class A (an extension of one radius "brings the tool completely beyond" the stock
+edge; the English says only that it clears the edge) and 2 of class B (the clearance that limits a microlift; a "step
+budget", which is the STEP facet budget, as a number of steps). All 3 were applied, and the last one also in a second segment.
+
+One more reader read these 3 new texts without the page around them and wanted two of them changed: `зазор` (a gap) for the
+clearance of the microlift, and "a budget of steps". Not taken: the same page says that a microlift above clearance is
+refused, so it is a height, and `migrating` and `troubleshooting` name the limit "STEP facet budget".
+
+Not read a third time: the 1808 segments that the script did not list. This is not a native review.
+
+**For the native reader:** `площина безпечної відстані` (clearance plane) and `висота безпечної відстані` (clearance height)
+stay beside `безпечна висота`. The meaning is right, the words are not uniform.
 
 ## Glossary flags kept, with the reason
 
@@ -187,11 +249,12 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` ba804eca63f168f2: "віссю" (instrumental) and "осі" (genitive) are inflections of the glossary word "вісь"; the checker missed them.
 - `site/content` ddd1a197cbbc5645: "4-ї осі" is the genitive singular of the glossary word "вісь"; the checker missed the inflection.
 - `site/content` 34f8e4167c66afed: The translation already uses the glossary word: "віссю" is the instrumental singular and "осі" the genitive singular of "вісь"; the checker missed the inflections.
+- `site/content` 7aaf0eb7c6e9f89a: "осями" and "осі" are inflections of the glossary word "вісь"; the checker missed them. New after read 3, which removed an added sentence that had "вісь" itself.
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 206 uses, 154 ok, 42 other sense, 10 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 2970 uses, 2476 ok, 365 other sense, 129 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 206 uses, 154 ok, 42 other sense, 10 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 2970 uses, 2475 ok, 365 other sense, 130 violations.
 
 ## Time and tokens
 
@@ -202,5 +265,9 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read1 | 102 | 408 | 2408240 | 3072782 | 159864 | 23.08 | 26 |
 | read2 | 102 | 408 | 2335637 | 3051551 | 117015 | 21.64 | 20 |
 | retry | 27 | 110 | 197667 | 425028 | 21291 | 1.05 | 3 |
+| read 3 | 43 | 86 | 1062832 | 118627 | 251338 | 13.55 | 30 |
+| read 3, test of the reader | 3 | 6 | 61926 | 8427 | 17702 | 0.85 | 2 |
+| read 4 | 18 | 36 | 469487 | 50562 | 109234 | 5.95 | 13 |
+| read 4, its 3 changes again | 1 | 2 | 5671 | 2809 | 1298 | 0.07 | 0 |
 
-Wall time: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time without read 3 and read 4: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
