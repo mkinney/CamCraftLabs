@@ -1,0 +1,68 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "uk": {
+   "page_errors": [
+    "uk/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading"
+   ],
+   "missing": 0,
+   "glossary": {
+    "uses": 206,
+    "ok": 154,
+    "other_sense": 42,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e56744d6c29ea158",
+      "term": "axis"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e56744d6c29ea158",
+      "term": "datum"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "datum"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "e888dd4147b7edc9",
+      "term": "chamfer"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a1e4c53dbf2fcac3",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "axis"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "bore"
+     },
+     {
+      "page": "probe.md",
+      "hash": "ea95bc3366c1cd12",
+      "term": "axis"
+     },
+     {
+      "page": "themes.md",
+      "hash": "32bec2cd861f459a",
+      "term": "axis"
+     }
+    ]
+   }
+  }
+ }
+}
