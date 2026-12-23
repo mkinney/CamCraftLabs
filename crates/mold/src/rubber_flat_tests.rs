@@ -37,6 +37,7 @@ fn turned(id: usize, kind: &str, p: [f64; 2], q: [f64; 2], n: usize) -> Face {
     ));
     let slant = (q[0] - p[0]).hypot(q[1] - p[1]);
     Face {
+        tolerance: 0.0,
         id,
         kind: kind.into(),
         area: PI * (p[0] + q[0]) * slant,

@@ -55,6 +55,7 @@ fn rendered() -> Vec<Json> {
         ball: vec![1.234],
         spacing: 2.0,
     };
+    let b = reader::load(&common::data("parts/draft.brep.json")).expect("part");
     for radius in [1.234, 4.567, 15.678] {
         let hole = CylGroup {
             faces: vec![0],
@@ -64,13 +65,12 @@ fn rendered() -> Vec<Json> {
             centre: [1.234, 2.345, 3.456],
             angle: std::f64::consts::TAU,
         };
-        for h in cast_part::cored_holes(&rules, &field, &[hole], &Settings::default(), 0.0)
+        for h in cast_part::cored_holes(&rules, &b, &field, &[hole], &Settings::default(), 0.0)
             .expect("holes")
         {
             out.push(json!(["hole", radius, h.finding]));
         }
     }
-    let b = reader::load(&common::data("parts/draft.brep.json")).expect("part");
     let mut mats = materials().expect("materials");
     let row = mats.rows.get_mut("aluminium-a356").expect("metal");
     row.values.clear();

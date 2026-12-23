@@ -64,6 +64,7 @@ fn add_plate(b: &mut Brep, z: f64, tilt: f64) -> usize {
         [-(tilt / 10.0) / l, 0.0, 1.0 / l]
     };
     b.faces.push(Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: 100.0,

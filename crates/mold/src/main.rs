@@ -83,6 +83,9 @@ fn run(args: &[String]) -> Result<(), String> {
                     if let Some(line) = &press_line {
                         println!("{line}\n");
                     }
+                    if let Some(r) = &c.parting_raised {
+                        println!("{}\n", mold::parting::raised_note(r));
+                    }
                     print!(
                         "{}\n\n{}",
                         c.rating.text,
@@ -113,6 +116,9 @@ fn run(args: &[String]) -> Result<(), String> {
                         ],
                     );
                     println!("{summary}");
+                    if let Some(r) = &c.parting_raised {
+                        println!("{}", mold::parting::raised_note(r));
+                    }
                     if let Some(line) = &press_line {
                         println!("{line}");
                     }

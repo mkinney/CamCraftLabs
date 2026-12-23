@@ -16,10 +16,10 @@ The number of places first. A row of a step that repeats about the pull axis use
 number of turns of the pattern: `ring::Repeat::count` was `n`, so "The same step is found at 36
 places" said the step stood at all 36 turns of the look. It does not always. `ring::repeats` now
 measures the step at every turn of its pattern and counts a place only when the step is there:
-`ring::place_change` turns the step's two samples onto the turn, asks `ring::wall_at` for the wall
+`copies::place` turns the step's two samples onto the turn, asks `copies::wall_at` for the wall
 at each, and returns the change measured there when both ends stand on the same walls as at the
 first turn and that change is over `refine::tolerance`, the same test `refine::find` holds a step
-to. A row claims the number of those measured places, `ring::step_changes` of its steepest step,
+to. A row claims the number of those measured places, `copies::step_changes` of its steepest step,
 the worst value its text shows. The undercut of the issue's example claims 8 places now, the 8 of
 the 36 turns that have the step over the tolerance, and not 36.
 
@@ -36,6 +36,15 @@ The turns stay apart from the places: `ring::Repeat::turns` is the turns of the 
 `ring::Repeat::count` the measured places, so "every {gap} degrees" remains the spacing of the
 pattern, `360 / turns`, and not `360 / count`, which for a partial pattern would be an average
 spacing of the measured places and not the pattern's own.
+
+With the smaller patterns of CamCraftLabs#1062 (`copies::counts` tries every divisor of the
+copies, largest first) the two rules meet: a step whose ends stand on the same walls at every copy
+but whose change is under the tolerance at some of them fails its pattern, and would then pass a
+smaller one through only the copies where it is over, a row of places that are not a pattern of
+the part (the cup gave a fifth row, "4 places, every 90.0 degrees"). `copies::fit` says why a
+pattern fails: when the copies differ (`Place::Differs`, the arms of two thicknesses of #1062) the
+smaller patterns are tried; when the walls are the same and the step is under the tolerance
+(`Place::Under`) none is, and the step goes on as a failed step, as before #1062.
 
 **Why.** The issue's audit found 11 of the 54 such rows on the stored parts (pull +Z) claiming
 more places than have the step, all of them on milling parts and mold halves, while the 22 rows on
@@ -55,8 +64,8 @@ name steps that are not at the row's places; the range is the changes measured a
 row claims. A spacing of `360 / count`: for a partial pattern the measured places need not be
 evenly spaced, and their average spacing is not the pattern's.
 
-**Cost to change.** The places and the range come from `ring::place_change`, which measures with
-`ring::wall_at`, the lax ray test of CamCraftLabs#977 (no facing or ball test, so that flat
+**Cost to change.** The places and the range come from `copies::place`, which measures with
+`copies::wall_at`, the lax ray test of CamCraftLabs#977 (no facing or ball test, so that flat
 triangles near the limit do not decide by chance); a stricter measurement would move the counted
 places and the range, and the tests of the cup pin the numbers it gives now. The tolerance of a
 counted place is `refine::tolerance`, a step's own; a different test would take the row's text and

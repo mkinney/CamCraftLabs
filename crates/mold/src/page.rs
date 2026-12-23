@@ -109,6 +109,13 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
         ("problems", &format!("<strong>{problems}</strong>")),
     ];
     let _ = writeln!(s, "<p>{}</p>", with_markup("page.summary", &args));
+    if let Some(r) = &c.parting_raised {
+        let _ = writeln!(
+            s,
+            "<p class=\"dim\">{}</p>",
+            esc(&crate::parting::raised_note(r))
+        );
+    }
     let _ = writeln!(s, "<h2>{}</h2><div class=\"pics\">", te("page.part"));
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&picture::part_svg(brep, c, &nums, v, &name));

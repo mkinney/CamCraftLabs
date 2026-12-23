@@ -3,6 +3,8 @@
 //! Provenance: our own test cases on the stored fluted cup.
 
 use super::*;
+use crate::copies::{middles, on_every_copy};
+use crate::repeat::Copies;
 use crate::sample::Field;
 use machinability::reader::load;
 
@@ -39,6 +41,23 @@ fn a_step_repeats_on_the_flutes_and_a_changed_flute_ends_that() {
         }
     }
     assert!(!on_every_copy((&other, &axis, &field, &copies), &step, 16));
+}
+
+/// The smaller patterns are tried too (CamCraftLabs#1062): every divisor of the numbers of the
+/// copies, three or more, the largest first; a face alone suits any turn of its partner.
+#[test]
+fn counts_tries_every_divisor_largest_first() {
+    let ring = |len: usize| Some(vec![0; len]);
+    let copies: Copies = vec![ring(10), ring(10), ring(12), ring(8), None, None];
+    // Ten arms of two thicknesses in turn: the common divisors of the two rings, 10 first.
+    assert_eq!(counts(&copies, [0, 1]), vec![10, 5]);
+    assert_eq!(counts(&copies, [2, 3]), vec![4]);
+    // Rings without a common divisor of three or more give no turn.
+    assert_eq!(counts(&copies, [0, 3]), Vec::<usize>::new());
+    // A face alone suits any turn, so its partner's divisors are tried, and the part's own
+    // numbers when both faces are alone.
+    assert_eq!(counts(&copies, [0, 4]), vec![10, 5]);
+    assert_eq!(counts(&copies, [4, 5]), vec![36, 12, 10, 8]);
 }
 
 /// The steps of one group stand on the faces of one feature (CamCraftLabs#1059): the flutes of

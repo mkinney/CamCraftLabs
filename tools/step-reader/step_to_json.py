@@ -63,7 +63,16 @@ def face_record(face, index):
     umin, umax, vmin, vmax = BT.UVBounds_s(face)
     um, vm = (umin + umax) / 2, (vmin + vmax) / 2
     n = outward_normal(face, um, vm)
-    rec = {"id": index, "kind": kind, "area": props.Mass(), "normal": vec(n)}
+    # The face's own geometric tolerance from the model (mm): how far the face may lie off its
+    # ideal surface. The mold check reads it to tell a face that lies on the parting plane from
+    # one that is a hair off it (CamCraftLabs#971).
+    rec = {
+        "id": index,
+        "kind": kind,
+        "area": props.Mass(),
+        "normal": vec(n),
+        "tolerance": BRep_Tool.Tolerance_s(face),
+    }
     if kind == "plane":
         rec["origin"] = pnt(surf.Plane().Location())
     if kind == "cylinder":

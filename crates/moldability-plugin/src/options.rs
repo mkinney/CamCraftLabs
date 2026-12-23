@@ -44,9 +44,10 @@ pub const FIELDS: [&str; 20] = [
     "cosmetic_faces",
     "threads",
 ];
-/// The `parting` value that means "the lowest point of the part along the pull" (the CLI's
-/// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
-/// taken as "not given"; a real plane below zero is given with the CLI.
+/// The `parting` value that means "the lowest point of the part along the pull, or for injection
+/// the top of a rounded lower edge" (the CLI's default). SolidCraft 0.60.2 dialogs have no empty
+/// number field, so a negative height is taken as "not given"; a real plane below zero is given
+/// with the CLI.
 pub const PARTING_LOWEST: f64 = -1.0;
 /// The pull directions of the dialog's list that are axes, as `mold check --pull` takes them;
 /// the list also offers a picked face or edge and typed x,y,z (CamCraftLabs#570). Each with the
@@ -139,7 +140,7 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     s.material = material;
     s.pull = pull(params)?.unwrap_or(s.pull);
     if let Some(h) = number(params, "parting")? {
-        // Below zero: the lowest point of the part (see PARTING_LOWEST).
+        // Below zero: the default plane (see PARTING_LOWEST).
         s.parting = (h >= 0.0).then_some(h);
     }
     if let Some(d) = number(params, "texture_depth")?

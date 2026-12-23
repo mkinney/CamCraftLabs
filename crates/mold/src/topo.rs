@@ -2,7 +2,7 @@
 //! the mesh next to it. Provenance: our own geometry on the B-rep of machinability's reader.
 
 use machinability::brep::{Brep, Edge, Face};
-use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, cross, dot, len, scale, sub};
 
 /// The point of triangle `abc` closest to `p` (by the regions of the triangle: corners,
 /// sides, inside). Our own code of the textbook construction.
@@ -41,9 +41,15 @@ pub fn closest_on_triangle(p: V, a: V, b: V, c: V) -> V {
 /// The triangle of `f` nearest to `p`: a point of it just inside the face next to `p`, and
 /// its normal.
 pub fn near(f: &Face, p: V) -> Option<(V, V)> {
+    near_tri(f, p).map(|(_, c, n)| (c, n))
+}
+
+/// [`near`], with the index of the triangle in `f.triangles`.
+pub(crate) fn near_tri(f: &Face, p: V) -> Option<(usize, V, V)> {
     f.triangles
         .iter()
-        .filter_map(|t| {
+        .enumerate()
+        .filter_map(|(i, t)| {
             let a = *f.vertices.get(t[0])?;
             let b = *f.vertices.get(t[1])?;
             let c = *f.vertices.get(t[2])?;
@@ -61,10 +67,10 @@ pub fn near(f: &Face, p: V) -> Option<(V, V)> {
             } else {
                 q
             };
-            Some((len(sub(q, p)), inside, scale(x, 1.0 / l)))
+            Some((len(sub(q, p)), i, inside, scale(x, 1.0 / l)))
         })
         .min_by(|x, y| x.0.total_cmp(&y.0))
-        .map(|(_, c, n)| (c, n))
+        .map(|(_, i, c, n)| (i, c, n))
 }
 
 /// True when face `b` bends towards the front of face `a` at `mid`: an inside corner.
@@ -84,7 +90,7 @@ const SPHERE_MIN_POINTS: usize = 6;
 /// inside the surface, so up to a quarter of the points may be left out, the innermost first.
 /// Any 4 points that are not in one plane lie on some sphere, so the fit must keep at least
 /// `SPHERE_MIN_POINTS` distinct points: a slightly warped 4-point face is no sphere.
-fn sphere_centre(f: &Face) -> Option<V> {
+pub(crate) fn sphere_centre(f: &Face) -> Option<V> {
     let mut points = f.vertices.clone();
     points.sort_by(|a, b| {
         (a[0].total_cmp(&b[0]))
@@ -152,43 +158,7 @@ fn fit_sphere(points: &[V]) -> Option<V> {
     Some(add(first, q))
 }
 
-/// The outward normal of `f` at its point `p`. A cylinder's own normal, along the radius: its
-/// nearest triangle leans by up to half a mesh step, which made the tangent rounding of an inside
-/// corner look sharp (CamCraftLabs#428). The same for a sphere, the patch where three roundings
-/// meet (CamCraftLabs#565), with its centre from the mesh points. Any other face: the normal of
-/// the nearest triangle.
-fn normal_at(f: &Face, p: V) -> Option<V> {
-    if !matches!(f.kind.as_str(), "plane" | "cylinder" | "cone" | "torus")
-        && let Some(c) = sphere_centre(f)
-        && let Some((_, mesh)) = near(f, p)
-    {
-        let out = unit(sub(p, c));
-        // The mesh says which side is outward.
-        return Some(if dot(out, mesh) < 0.0 {
-            scale(out, -1.0)
-        } else {
-            out
-        });
-    }
-    if let ("cylinder", Some(a), Some(o), Some(concave)) =
-        (f.kind.as_str(), f.axis, f.origin, f.concave)
-    {
-        let (a, d) = (unit(a), sub(p, o));
-        let out = unit(sub(d, scale(a, dot(d, a))));
-        if len(out) > 0.5 {
-            return Some(if concave { scale(out, -1.0) } else { out });
-        }
-    }
-    near(f, p).map(|(_, n)| n)
-}
-
-/// True when the two faces meet at an angle at `mid` (not tangent).
-pub fn is_sharp(a: &Face, b: &Face, mid: V) -> bool {
-    match (normal_at(a, mid), normal_at(b, mid)) {
-        (Some(na), Some(nb)) => len(cross(na, nb)) > 0.02,
-        _ => false,
-    }
-}
+pub use crate::sharp::is_sharp;
 
 /// The two faces of an edge, when it has two.
 pub fn pair<'a>(brep: &'a Brep, e: &Edge) -> Option<(&'a Face, &'a Face)> {

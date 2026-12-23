@@ -345,6 +345,7 @@ mod tests {
                     axis: None,
                     radius: None,
                     concave: None,
+                    tolerance: 0.0,
                     vertices: Vec::new(),
                     triangles: Vec::new(),
                 })
