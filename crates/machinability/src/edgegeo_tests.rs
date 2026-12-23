@@ -32,6 +32,7 @@ fn grid(n: usize, f: impl Fn(f64, f64) -> V, out: impl Fn(f64, f64) -> V, kind: 
         }
     }
     Face {
+        tolerance: 0.0,
         id: 0,
         kind: kind.into(),
         area: 0.0,

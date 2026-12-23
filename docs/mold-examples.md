@@ -65,7 +65,7 @@ is noted under each part; the three silicone parts have no check of their own ye
 | Part | Check | Findings |
 |---|---|---|
 | `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 4, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
-| `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 23 findings are injection-specific; the part's own check is the silicone rheology |
+| `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 5 findings are injection-specific; the part's own check is the silicone rheology |
 | `bottle-shape` | `--pull +z --parting 26.2` (the widest section) | `MOLD-UNDERCUT` 1 (the neck, 48.89 %), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 2 |
 | `bottle-shape` | split through the axis, `--pull +x --parting 0` and `--pull +y --parting 0` | the same for both: `MOLD-DRAFT` 1 (the flat ends), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 5; no `MOLD-UNDERCUT` |
 | `flanged-pipe` | `--process gravity-sand --material aluminium-a356` | `CAST-DRAFT-SAND` 2, `CAST-DRY` 1, `CAST-MACHINING` 1, `CAST-SHRINK` 1, `MOLD-CORNER` 1, `MOLD-UNDERCUT` 1 (the space between the flanges), `MOLD-WALL-UNIFORM` 6 |
@@ -136,3 +136,8 @@ its [README](../tools/mold-examples/pipe-spool/README.md) for the sources and wh
 (sprue, runner, gates, risers, vents). The material table has no cast iron yet, so the spool is a
 worked example of the build rather than a checked part; `flanged-pipe` is the sand casting part of
 the table.
+
+`crates/mold/tests/pipe_spool_970.rs` checks the three generated scripts in every CI: they match
+what `make_pipe_spool.py` writes byte for byte, and they stay within the known SolidCraft commands.
+With SolidCraft headless (`MOLD_SOLIDCRAFT_TESTS=1`, the lane of the eight parts) the same test
+builds all three and checks the casting against the published 983.6 cm3.

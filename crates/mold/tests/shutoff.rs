@@ -12,6 +12,7 @@ const STEP: usize = 3;
 
 fn face(id: usize, normal: V, tris: Vec<[V; 3]>) -> Face {
     let mut f = Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: 0.0,

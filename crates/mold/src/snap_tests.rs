@@ -11,6 +11,7 @@ const W: f64 = 6.0;
 
 fn plane(id: usize, normal: V, area: f64, vertices: Vec<V>) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area,

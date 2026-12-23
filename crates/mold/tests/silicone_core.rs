@@ -31,6 +31,7 @@ fn turned(profile: &[(f64, f64)], closed: bool) -> Brep {
             let mut vertices = ring(a).to_vec();
             vertices.extend(ring(b));
             Face {
+                tolerance: 0.0,
                 id: i,
                 kind: if flat { "plane" } else { "other" }.into(),
                 area: 4.0 * (a.0 * a.0 - b.0 * b.0).abs(),

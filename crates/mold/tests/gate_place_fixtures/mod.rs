@@ -9,6 +9,7 @@ pub type P = [f64; 3];
 
 pub fn quad(id: usize, normal: P, q: [P; 4]) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: 0.0,

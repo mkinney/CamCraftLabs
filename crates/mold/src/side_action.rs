@@ -5,10 +5,10 @@
 
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{HitSpec, face_list};
+use crate::release::Release;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::label;
-use crate::undercut::held_along;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
 
@@ -34,7 +34,7 @@ pub fn checked(sides: &[V], pull: V) -> Result<Vec<V>, String> {
 }
 
 /// True when every held sample of the faces `group` can leave along `d` (and there is one).
-fn frees(brep: &Brep, mesh: &Mesh, field: &Field, held: &[bool], group: &[usize], d: V) -> bool {
+fn frees(release: &Release, field: &Field, held: &[bool], group: &[usize], d: V) -> bool {
     let mut any = false;
     for (sm, _) in field
         .samples
@@ -42,7 +42,7 @@ fn frees(brep: &Brep, mesh: &Mesh, field: &Field, held: &[bool], group: &[usize]
         .zip(held)
         .filter(|(sm, h)| **h && group.contains(&sm.face))
     {
-        if held_along(brep, mesh, sm.face, sm.p, sm.n, d) {
+        if release.holds(sm.p, sm.n, sm.face, d) {
             return false;
         }
         any = true;
@@ -76,10 +76,14 @@ pub fn spec(
     at: V,
     pull_hold: &str,
 ) -> Result<Option<HitSpec<'static>>, String> {
+    if sides.is_empty() {
+        return Ok(None);
+    }
+    let release = Release::new(brep, mesh, field.spacing);
     let Some(d) = sides
         .iter()
         .copied()
-        .find(|d| frees(brep, mesh, field, held, group, *d))
+        .find(|d| frees(&release, field, held, group, *d))
     else {
         return Ok(None);
     };

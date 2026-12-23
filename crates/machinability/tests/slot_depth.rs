@@ -54,6 +54,7 @@ fn channel(width: f64, depth: f64, length: f64, angle: f64) -> Brep {
         ),
     ] {
         faces.push(Face {
+            tolerance: 0.0,
             id: faces.len(),
             kind: "plane".into(),
             area: length * width,

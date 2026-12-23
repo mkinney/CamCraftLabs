@@ -90,9 +90,9 @@ pub fn corners(
         }
         // A tangent edge of a rounding whose radius the file does not give (a torus, a
         // freeform round): its radius across the edge, from the mesh (CamCraftLabs#1064).
-        let r = [(a, b), (b, a)]
+        let r = [a, b]
             .into_iter()
-            .filter_map(|(f, g)| radius_across(f, g, e.mid))
+            .filter_map(|f| radius_across(f, e.mid))
             .fold(f64::MAX, f64::min);
         if r < limit - 1e-6 {
             places.push((vec![a.id, b.id], r, e.mid));

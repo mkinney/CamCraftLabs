@@ -19,6 +19,7 @@ fn face(kind: &str, at: impl Fn(f64, f64) -> [f64; 3], steps: usize) -> Face {
         }
     }
     Face {
+        tolerance: 0.0,
         id: 0,
         kind: kind.into(),
         area: 1.0,

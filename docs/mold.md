@@ -20,7 +20,7 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 | Option | Meaning | Default |
 |---|---|---|
 | `--pull` | The way the moving half leaves the part: `+z`, `-x`, `y` ... or `X,Y,Z` | `+z` |
-| `--parting` | Height of the flat parting plane along the pull, in mm | the lowest point of the part |
+| `--parting` | Height of the flat parting plane along the pull, in mm | the lowest point of the part, or the top of a lower-edge rounding (below) |
 | `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. The engineering resins have no wall range in the table yet, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`; the ranges found are proposed in `docs/decisions/588-moldability-sources.md`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
@@ -36,6 +36,10 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces`, `side_actions` (a text such as `"+y;-x"`, or a list of them), `glass_filled` (true or false), `threaded_faces` (a list of face ids), `snap_arms` (a text such as `"F3,F4;F9,F10"`, or a list of them), `threads` (a text such as `"F8:1.5;F9:3"`) and `flow_leaders` (a list of face ids), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
+
+With no `--parting`, the plane stands at the part's lowest point; when the only thing under the
+first vertical wall is an edge rounding or chamfer that holds the part there, the plane is raised
+to the top of that rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
 
 Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
 

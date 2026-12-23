@@ -72,7 +72,7 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 1. Open a design with a solid body.
 2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
    rotational molding, molded rubber, or a gravity casting process), the material,
-   the pull direction (the way the moving half leaves the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
+   the pull direction (the way the moving half leaves the part), the height of the parting plane (-1: the lowest point of the part along the pull, or for injection molding the top of a rounded or chamfered lower edge) and
    an optional texture depth, and the side actions: the ways slides leave the part, across the
    pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
    PP, pull +Z, no side action.
