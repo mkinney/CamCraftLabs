@@ -285,8 +285,8 @@ fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> 
 
 /// The mold checks of every example part that has rules in expected.json: the stored reader output
 /// (data/mold/examples/<name>.brep.json) gives the part's expected findings under each of its
-/// settings, in every CI. The silicone, trapped air and stretch parts (check: CamCraftLabs#961) have
-/// no rules yet; every part carries either rules or check. The stored reader output of every part,
+/// settings, in every CI. The silicone, trapped air and stretch parts have no rules; every part
+/// carries rules, stretch (examples_970_review.rs) or check. The stored reader output of every part,
 /// those three too, has the part's known volume.
 #[test]
 fn every_example_check_gives_its_expected_findings() {
@@ -311,8 +311,8 @@ fn every_example_check_gives_its_expected_findings() {
             ));
         }
         if want.get("rules").is_none() {
-            if want.get("check").is_none() {
-                fails.push(format!("{name}: expected.json has neither rules nor check"));
+            if want.get("check").is_none() && want.get("stretch").is_none() {
+                fails.push(format!("{name}: no rules, stretch or check"));
             }
             continue;
         }

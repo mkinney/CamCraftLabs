@@ -30,3 +30,4 @@ Message catalog and contributor checks: [Mold check messages](mold-check-catalog
 
 [Silicone grade reference](silicone-grade-data.md): grade-specific Mold Star
 properties for material comparison and downloadable source records.
+- `mold stretch PART` gives the least stretch that lets the part out of a one-piece silicone mold, beside the silicone's elongation at break: [mold stretch](mold-stretch.md).

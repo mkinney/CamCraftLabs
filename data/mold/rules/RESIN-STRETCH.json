@@ -1,0 +1,26 @@
+{
+  "severity": "note",
+  "title": "Silicone that must stretch to let the part out",
+  "why": "In a mold of one piece the silicone in a groove or under an edge must widen until the thicker part behind it has passed. At its elongation at break it tears.",
+  "numbers": "Least stretch = (L - l) / l x 100, with l the length of the tightest loop of silicone round the part and L the length of the hull of the widest section that must pass it; for round sections this is (D - d) / d. It is shown beside the maker's elongation at break. No source gives a safe share of that value, so none is used: at or over it the finding is will fail, below it a note.",
+  "processes": [
+    "resin-silicone",
+    "pewter-silicone"
+  ],
+  "source": "Own rule: geometry of the part (CamCraftLabs#961); the elongation at break is the maker's and is cited with its value",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Make the undercut shallower, or split the mold through it.",
+      "trade_off": "A changed part, or a seam line on the casting."
+    },
+    {
+      "fix": "Cut the silicone open along one side and hold it shut for the pour.",
+      "trade_off": "A seam line to trim, and the cut must close exactly."
+    },
+    {
+      "fix": "Use a silicone with a higher elongation at break.",
+      "trade_off": "Such grades are often softer, so the mold holds its shape less well."
+    }
+  ]
+}

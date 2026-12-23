@@ -135,6 +135,8 @@ pub mod silicone_vents;
 pub mod snap;
 pub mod snap_root;
 mod spread;
+pub mod stretch;
+pub mod stretch_cli;
 #[cfg(test)]
 mod tangent_round_tests;
 pub mod text;
