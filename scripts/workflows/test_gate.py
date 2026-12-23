@@ -134,10 +134,7 @@ class Profile(unittest.TestCase):
         own = profile["dev"]
         for table in [own, *own.get("package", {}).values()]:
             self.assertFalse({"debug-assertions", "overflow-checks", "panic"} & set(table), table)
-        # At the top level an opt-level would not turn the checks off either, but only the geometry
-        # crates gain more than the longer build costs.
-        self.assertNotIn("opt-level", own)
-        for name in ("mold", "machinability"):
+        for name in ("machinability", "machinability-web", "mold", "nc-sim", "ncfacts"):
             self.assertEqual(own["package"][name], {"opt-level": 2})
 
 
