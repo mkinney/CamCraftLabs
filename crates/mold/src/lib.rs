@@ -55,6 +55,8 @@ mod faceids;
 pub mod fit;
 mod fit_checks;
 pub mod flow;
+#[cfg(test)]
+mod freeform_crease_tests;
 pub mod gate_place;
 pub mod gate_side;
 pub mod gate_weld;
@@ -119,6 +121,7 @@ pub mod settings;
 pub mod shape;
 mod shape_turn;
 mod sharp;
+mod sharp_cubic;
 pub mod shop;
 pub mod shutoff;
 pub mod side_action;

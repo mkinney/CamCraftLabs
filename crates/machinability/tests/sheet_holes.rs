@@ -9,7 +9,7 @@ use findings::{Finding, Severity};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V};
 use machinability::rules::rules;
-use machinability::{Settings, access, analyze, reader, sheet, sheet_flat, sheet_holes};
+use machinability::{Settings, access, analyze, material, reader, sheet, sheet_flat, sheet_holes};
 
 const RULE: &str = "MACH-SHEET-HOLE";
 
@@ -171,7 +171,8 @@ fn a_turned_or_mirrored_part_gives_the_same_findings() {
         let mesh = Mesh::from_brep(&p);
         let acc = access::compute(&mesh, &Settings::default());
         let sh = sheet::detect(&p, &mesh, &acc).expect("a sheet part");
-        let hits = sheet_holes::check(&rules().expect("rules"), &p, &mesh, &sh);
+        let (_, m) = material::lookup(material::DEFAULT).expect("material");
+        let hits = sheet_holes::check(&rules().expect("rules"), &p, &mesh, &sh, &m);
         let mut got: Vec<&str> = hits
             .iter()
             .filter_map(|h| h.finding.what.split_once(": ").map(|w| w.1))
@@ -229,5 +230,119 @@ fn the_step_files_give_the_same_findings() {
     for name in ["sheet_holes_ok", "sheet_holes_bad", "sheet_holes_channel"] {
         let fresh = reader::load(&data(&format!("parts/{name}.step"))).expect("fresh read");
         assert_eq!(whats(&fresh), whats(&load(name)), "{name}");
+    }
+}
+
+/// The MACH-SHEET-HOLE findings of a part in the material `id`, without the rule's title, sorted.
+fn whats_in(b: &Brep, id: &str) -> Vec<(String, Severity, String)> {
+    let s = Settings {
+        material: id.to_string(),
+        ..Settings::default()
+    };
+    let a = analyze("part", b, &s).expect("analyze");
+    let mut out: Vec<(String, Severity, String)> = a
+        .report
+        .findings
+        .into_iter()
+        .filter(|f| f.rule_id == RULE)
+        .map(|f| {
+            let what = f
+                .what
+                .split_once(": ")
+                .map_or(f.what.clone(), |w| w.1.to_string());
+            (what, f.severity, f.why.limit.unwrap_or_default())
+        })
+        .collect();
+    out.sort_by(|x, y| x.0.cmp(&y.0));
+    out
+}
+
+/// Bralla, Design for Manufacturability Handbook, 2nd ed., Fig. 3.2.16, p. 3.29: a pierced hole
+/// of t or more, 2 t or more in alloy and stainless steel (CamCraftLabs#589).
+#[test]
+fn a_hole_of_one_thickness_is_too_small_in_alloy_and_stainless_steel() {
+    let b = load("sheet_holes_ok");
+    for id in [
+        "stainless-303",
+        "stainless-304",
+        "stainless-316",
+        "stainless-17-4ph",
+        "steel-4140",
+    ] {
+        let got = whats_in(&b, id);
+        assert_eq!(got.len(), 1, "{id}: {got:?}");
+        let (what, severity, limit) = &got[0];
+        assert_eq!(
+            what, "the D1.50 hole is smaller than 2 times the sheet thickness",
+            "{id}"
+        );
+        assert_eq!(*severity, Severity::Costly, "{id}");
+        assert!(
+            limit.starts_with("3.00 mm or more (2 x t in "),
+            "{id}: {limit}"
+        );
+    }
+    for id in [
+        "steel-sheet",
+        "steel-1018",
+        "aluminum-1050-h14",
+        "tool-steel-o1",
+    ] {
+        assert_eq!(whats_in(&b, id), Vec::new(), "{id}");
+    }
+}
+
+#[test]
+fn a_stainless_sheet_keeps_every_other_finding_of_the_rule() {
+    let b = load("sheet_holes_bad");
+    let got: Vec<String> = whats_in(&b, "stainless-304")
+        .into_iter()
+        .map(|w| w.0)
+        .collect();
+    let small = "the D1.00 hole is smaller than 2 times the sheet thickness";
+    let mut want: Vec<&str> = BAD
+        .iter()
+        .map(|w| if w.contains("smaller than") { small } else { w })
+        .collect();
+    want.sort_unstable();
+    assert_eq!(got, want);
+}
+
+/// The fixes of the small-hole finding of a part in the material `id`.
+fn small_hole_fixes(b: &Brep, id: &str) -> Vec<String> {
+    let s = Settings {
+        material: id.to_string(),
+        ..Settings::default()
+    };
+    let a = analyze("part", b, &s).expect("analyze");
+    let small: Vec<Finding> = a
+        .report
+        .findings
+        .into_iter()
+        .filter(|f| f.rule_id == RULE && f.what.contains("smaller than"))
+        .collect();
+    assert_eq!(small.len(), 1, "{id}: one small hole");
+    small[0].suggestions.iter().map(|g| g.fix.clone()).collect()
+}
+
+/// The fix of a 2 t finding asks for the 2 t hole, not the one thickness that the hole may
+/// already have (CamCraftLabs#589, review of PR #1082).
+#[test]
+fn the_fix_of_a_small_hole_names_the_limit_of_the_material() {
+    let one_t = "Make the hole at least as wide as the sheet is thick.";
+    let two_t = "Make the hole at least twice as wide as the sheet is thick, the least pierced hole in alloy and stainless steel.";
+    let laser = "Have the small hole drilled or laser cut instead of punched.";
+    for id in ["stainless-304", "steel-4140"] {
+        for part in ["sheet_holes_ok", "sheet_holes_bad"] {
+            let got = small_hole_fixes(&load(part), id);
+            assert_eq!(got, [two_t, laser], "{id} {part}");
+        }
+    }
+    let got = small_hole_fixes(&load("sheet_holes_bad"), "aluminum-6061");
+    assert_eq!(got, [one_t, laser]);
+    // The fix says "twice": a material with another pierce_k needs its own fix text.
+    for id in material::ids().expect("ids") {
+        let (_, m) = material::lookup(&id).expect("material");
+        assert!(m.pierce_k.is_none_or(|k| k == 2.0), "{id}: pierce_k");
     }
 }
