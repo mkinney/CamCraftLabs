@@ -122,6 +122,8 @@ pub mod shape;
 mod shape_turn;
 mod sharp;
 mod sharp_cubic;
+#[cfg(test)]
+mod sharp_edge_tests;
 pub mod shop;
 pub mod shutoff;
 pub mod side_action;

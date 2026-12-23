@@ -7,6 +7,8 @@ use std::f64::consts::FRAC_1_SQRT_2;
 
 pub type P = [f64; 3];
 
+pub mod freeform;
+
 pub const X: P = [1.0, 0.0, 0.0];
 pub const Y: P = [0.0, 1.0, 0.0];
 pub const Z: P = [0.0, 0.0, 1.0];
@@ -124,15 +126,47 @@ impl Step {
             }
         }
     }
+    /// A one-span B-spline curve entity through the control points, of the given degree (a
+    /// Bezier); the geometry of [`Step::bspline_edge`], not an edge by itself.
+    pub fn bspline_curve(&mut self, degree: usize, pts: &[P]) -> usize {
+        let ids: Vec<String> = pts.iter().map(|p| format!("#{}", self.pt(*p))).collect();
+        let r = degree + 1;
+        self.add(format!(
+            "B_SPLINE_CURVE_WITH_KNOTS('',{degree},({}),.UNSPECIFIED.,.F.,.F.,({r},{r}),(0.0,1.0),.UNSPECIFIED.)",
+            ids.join(",")
+        ))
+    }
+    /// A B-spline curve edge from `a` to `b` through the control points (the first and the last
+    /// of them are the two ends), of the given degree.
+    pub fn bspline_edge(
+        &mut self,
+        a: (usize, P),
+        b: (usize, P),
+        degree: usize,
+        pts: &[P],
+    ) -> usize {
+        let c = self.bspline_curve(degree, pts);
+        self.add(format!("EDGE_CURVE('',#{},#{},#{c},.T.)", a.0, b.0))
+    }
+
     /// The whole file with one closed shell of `faces`, in millimetres.
     pub fn text(mut self, faces: &[usize]) -> String {
         let f: Vec<String> = faces.iter().map(|f| format!("#{f}")).collect();
         let shell = self.add(format!("CLOSED_SHELL('',({}))", f.join(",")));
         let solid = self.add(format!("MANIFOLD_SOLID_BREP('part',#{shell})"));
         let o = self.axis([0.0; 3], Z, X);
-        self.add(format!(
+        let rep = self.add(format!(
             "ADVANCED_BREP_SHAPE_REPRESENTATION('part',(#{solid},#{o}),#9)"
         ));
+        // The product-definition chain from PRODUCT to the shape representation (CamCraftLabs#1081):
+        // a conforming STEP reader, OpenCascade, transfers a shape representation as a root only
+        // through SHAPE_DEFINITION_REPRESENTATION, so without the chain it reads the file as
+        // holding no shape. The Rust reader does not need it; with it the files are STEP of the
+        // standard and both readers read them.
+        let pdf = self.add("PRODUCT_DEFINITION_FORMATION('','',#3)".to_string());
+        let pd = self.add(format!("PRODUCT_DEFINITION('design','',#{pdf},#4)"));
+        let pds = self.add(format!("PRODUCT_DEFINITION_SHAPE('','',#{pd})"));
+        self.add(format!("SHAPE_DEFINITION_REPRESENTATION(#{pds},#{rep})"));
         let mut out = String::from(
             "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('test part'),'2;1');\n\
              FILE_NAME('part.step','',(''),(''),'','','');\n\

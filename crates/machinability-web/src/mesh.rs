@@ -246,7 +246,8 @@ pub fn mesh_face(
     // With an interior grid, a long boundary segment (a straight edge has only its two ends)
     // would leave long triangles between it and the grid that cut through a curved face: the
     // segment gets points at the grid step, on its straight chord (so the neighbour face, which
-    // has the same chord, meets it without a gap).
+    // has the same chord, meets it without a gap); a whole number of steps within the rounding
+    // noise keeps its points (CamCraftLabs#1081).
     let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = if lay.ustep.is_some() || lay.vstep.is_some()
     {
         kept.iter()

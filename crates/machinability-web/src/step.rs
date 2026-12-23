@@ -3,7 +3,7 @@
 //! Provenance: our own code; the STEP parser and the B-rep conversion are the monstertruck-io
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
-use crate::chart::{GenericChart, cylinder_chart, plane_chart};
+use crate::chart::{GenericChart, cylinder_chart, normal_at, plane_chart};
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
 pub use crate::read_error::ReadError;
@@ -279,12 +279,27 @@ fn add_shell(
             continue;
         };
         let (t0, t1) = e.curve.range_tuple();
+        let mid = p(e.curve.subs((t0 + t1) / 2.0));
+        // The exact normals of the two faces at the middle of the edge (CamCraftLabs#1081): the
+        // verdict on the edge then does not depend on the mesh of either face.
+        let normals = {
+            let at = |fi: usize| {
+                cs.faces
+                    .get(fi.checked_sub(base)?)
+                    .and_then(|f| normal_at(&f.surface, f.orientation, mid, DEFLECTION / k))
+            };
+            match (at(o[0]), at(o[1])) {
+                (Some(x), Some(y)) => Some([x, y]),
+                _ => None,
+            }
+        };
         b.edges.push(Edge {
             faces: o,
             line: line.len() == 2,
             a: scale(p(*a), k),
             b: scale(p(*bb), k),
-            mid: scale(p(e.curve.subs((t0 + t1) / 2.0)), k),
+            mid: scale(mid, k),
+            normals,
         });
     }
     Ok(())

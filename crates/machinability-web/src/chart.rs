@@ -269,3 +269,22 @@ impl Chart for GenericChart<'_> {
         }
     }
 }
+
+/// The normal of a face's surface at a 3D point of the face, turned to the face's own outward
+/// sense by `orientation`, as the mesher does: the chart of the surface finds (u, v) of the point
+/// and its normal there. None when the point lies further than `on` from the surface or the
+/// normal is not a unit vector (CamCraftLabs#1081, the edge normals of the B-rep).
+pub fn normal_at(surface: &Surface, orientation: bool, point: V, on: f64) -> Option<V> {
+    let chart: Box<dyn Chart + '_> = match surface {
+        Surface::ElementarySurface(ElementarySurface::Plane(pl)) => Box::new(plane_chart(pl)),
+        Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
+            Box::new(cylinder_chart(c, surface).ok()?)
+        }
+        _ => Box::new(GenericChart::new(surface, on)),
+    };
+    let (u, v) = chart.uv(point, None)?;
+    let n = chart.normal(u, v);
+    (len(n) > 0.5 && n.iter().all(|x| x.is_finite()))
+        .then(|| unit(n))
+        .map(|n| if orientation { n } else { scale(n, -1.0) })
+}

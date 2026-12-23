@@ -16,6 +16,7 @@ from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepTools import BRepTools
 from OCP.GeomAbs import GeomAbs_Line, GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Plane, GeomAbs_Sphere, GeomAbs_Torus
+from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_Reader
@@ -53,6 +54,26 @@ def outward_normal(face, u, v):
     if face.Orientation() == TopAbs_REVERSED:
         n.Reverse()
     return n
+
+
+def edge_normals(face_shapes, owners, m):
+    """The outward normals of the two faces that own an edge, at a point of it, from the faces'
+    own surfaces (CamCraftLabs#1081): None when a projection or a normal is not there."""
+    out = []
+    for fi in owners:
+        f = face_shapes[fi]
+        proj = GeomAPI_ProjectPointOnSurf(m, BRep_Tool.Surface_s(f))
+        if not proj.IsDone() or proj.LowerDistance() > 1e-3:
+            return None
+        u, v = proj.LowerDistanceParameters()
+        props = BRepLProp_SLProps(BRepAdaptor_Surface(f), u, v, 1, 1e-6)
+        if not props.IsNormalDefined():
+            return None
+        n = props.Normal()
+        if f.Orientation() == TopAbs_REVERSED:
+            n.Reverse()
+        out.append(vec(n))
+    return out
 
 
 def face_record(face, index):
@@ -158,15 +179,17 @@ def main():
         c = BRepAdaptor_Curve(e)
         t0, t1 = c.FirstParameter(), c.LastParameter()
         a, b, m = c.Value(t0), c.Value(t1), c.Value((t0 + t1) / 2)
-        edges.append(
-            {
-                "faces": owners,
-                "line": c.GetType() == GeomAbs_Line,
-                "a": pnt(a),
-                "b": pnt(b),
-                "mid": pnt(m),
-            }
-        )
+        rec = {
+            "faces": owners,
+            "line": c.GetType() == GeomAbs_Line,
+            "a": pnt(a),
+            "b": pnt(b),
+            "mid": pnt(m),
+        }
+        normals = edge_normals(face_shapes, owners, m)
+        if normals is not None:
+            rec["normals"] = normals
+        edges.append(rec)
     box = Bnd_Box()
     BRepBndLib.Add_s(shape, box)
     mn, mx = box.CornerMin(), box.CornerMax()

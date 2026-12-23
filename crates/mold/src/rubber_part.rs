@@ -10,7 +10,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rubber_round::rings;
 use crate::rules::Rules;
 use crate::sample::dist;
-use crate::topo::{cluster, is_sharp, middle, pair};
+use crate::topo::{cluster, is_sharp_edge, middle, pair};
 use findings::Severity;
 use machinability::brep::{Brep, Edge, Face};
 use machinability::cyl::{self, CylGroup};
@@ -130,7 +130,7 @@ fn sharp_corners<'a>(brep: &'a Brep, pull: V, skip: &[usize]) -> Vec<Vec<&'a Edg
             e.line
                 && len(d) > 1e-6
                 && dot(unit(d), pull).abs() > ALONG
-                && pair(brep, e).is_some_and(|(a, b)| is_sharp(a, b, e.mid))
+                && pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b))
         })
         .collect();
     let touches = |i: usize, j: usize| {

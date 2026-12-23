@@ -9,7 +9,7 @@ use crate::fit::MM_PER_IN;
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sharp::radius_across;
-use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
+use crate::topo::{cluster, is_concave, is_sharp_edge, middle, near, pair};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, dot, unit};
 use std::collections::BTreeSet;
@@ -84,7 +84,7 @@ pub fn corners(
         let Some((a, b)) = outside_pair(brep, e, out) else {
             continue;
         };
-        if is_sharp(a, b, e.mid) {
+        if is_sharp_edge(e, a, b) {
             places.push((vec![a.id, b.id], 0.0, e.mid));
             continue;
         }
@@ -149,7 +149,7 @@ pub fn angles(
         let Some((a, b)) = outside_pair(brep, e, out) else {
             continue;
         };
-        if !is_sharp(a, b, e.mid) || is_concave(a, b, e.mid) {
+        if !is_sharp_edge(e, a, b) || is_concave(a, b, e.mid) {
             continue;
         }
         if let (Some((_, na)), Some((_, nb))) = (near(a, e.mid), near(b, e.mid)) {

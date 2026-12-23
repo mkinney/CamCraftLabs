@@ -32,6 +32,11 @@ pub struct Edge {
     pub a: V,
     pub b: V,
     pub mid: V,
+    /// The outward surface normals of the two faces (in `faces` order) at `mid`, from the
+    /// reader's exact surface, when the file gives the surfaces (CamCraftLabs#1081). None on a
+    /// file that has none, or a reader that wrote none.
+    #[serde(default)]
+    pub normals: Option<[V; 2]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

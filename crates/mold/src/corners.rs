@@ -6,7 +6,7 @@ use crate::catalog::{f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::sample::dist;
-use crate::topo::{cluster, is_concave, is_sharp, middle, pair};
+use crate::topo::{cluster, is_concave, is_sharp_edge, middle, pair};
 use machinability::brep::{Brep, Edge};
 use machinability::cyl;
 use std::collections::BTreeSet;
@@ -79,7 +79,7 @@ fn limit_where(
         .iter()
         .filter(|e| keep(&e.faces))
         .filter(|e| {
-            pair(brep, e).is_some_and(|(a, b)| is_sharp(a, b, e.mid) && is_concave(a, b, e.mid))
+            pair(brep, e).is_some_and(|(a, b)| is_sharp_edge(e, a, b) && is_concave(a, b, e.mid))
         })
         .collect();
     let mut out = Vec::new();

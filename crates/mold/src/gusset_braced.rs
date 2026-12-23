@@ -4,7 +4,7 @@
 //! Provenance: our own geometry.
 
 use crate::sample::Field;
-use crate::topo::{is_concave, is_sharp, pair};
+use crate::topo::{is_concave, is_sharp_edge, pair};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, len, sub, unit};
 use std::collections::BTreeSet;
@@ -36,7 +36,7 @@ fn top(brep: &Brep, field: &Field, faces: &[usize], up: V) -> f64 {
                 continue;
             };
             let next = if x.id == id { y } else { x };
-            let inside = is_sharp(x, y, e.mid) && is_concave(x, y, e.mid);
+            let inside = is_sharp_edge(e, x, y) && is_concave(x, y, e.mid);
             if !inside && reach(next, up).0 >= hi - 1e-4 && seen.insert(next.id) {
                 todo.push(next.id);
             }

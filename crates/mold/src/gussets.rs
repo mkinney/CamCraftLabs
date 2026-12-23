@@ -12,7 +12,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::ribs::{inside_neighbours, opposite};
 use crate::rules::Rules;
 use crate::sample::Field;
-use crate::topo::{is_concave, is_sharp, middle, pair};
+use crate::topo::{is_concave, is_sharp_edge, middle, pair};
 use findings::{Severity, Suggestion};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, sub, unit};
@@ -132,7 +132,7 @@ pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Gusset> {
                 };
                 [a.id, b.id].contains(&g.id)
                     && touches.contains(&o.id)
-                    && is_sharp(g, o, e.mid)
+                    && is_sharp_edge(e, g, o)
                     && is_concave(g, o, e.mid)
             })
         });

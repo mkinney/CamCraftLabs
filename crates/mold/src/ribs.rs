@@ -8,7 +8,7 @@ use crate::catalog::{f1, f2, rib_place, sentences, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
-use crate::topo::{adjacency, is_concave, is_sharp, middle, pair};
+use crate::topo::{adjacency, is_concave, is_sharp_edge, middle, pair};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
@@ -38,7 +38,7 @@ pub(crate) fn inside_neighbours(brep: &Brep) -> Vec<BTreeSet<usize>> {
     let mut direct = vec![BTreeSet::new(); n];
     for e in &brep.edges {
         if let Some((a, b)) = pair(brep, e)
-            && is_sharp(a, b, e.mid)
+            && is_sharp_edge(e, a, b)
             && is_concave(a, b, e.mid)
         {
             direct[a.id].insert(b.id);
