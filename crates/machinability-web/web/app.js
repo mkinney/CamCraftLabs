@@ -167,7 +167,7 @@ async function run(note = "", failNote = "") {
     clearResult();
     return;
   }
-  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
+  status.replaceChildren(`${file.name}: `, language.words(r.analysis.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
