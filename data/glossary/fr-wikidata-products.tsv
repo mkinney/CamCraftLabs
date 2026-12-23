@@ -1,0 +1,17 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for fr: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	fr	moule	wikidata Q1941820	low	Wikidata pass 2026-12-23; label of mold; same word as the agent translation
+400	injection molding	forming a part by forcing molten plastic into a closed mold	fr	moulage par injection	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	fr	moulage par compression	wikidata Q940262	low	Wikidata pass 2026-12-23; label of compression molding; same word as the agent translation
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	fr	rotomoulage	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; same word as the agent translation
+431	flash	thin unwanted skin of material that leaks out between mold faces	fr	bavure	wikidata Q2892135	low	Wikidata pass 2026-12-23; label of flash; same word as the agent translation; agent note: the same French word as burr from cutting; also: toile
+454	resin	liquid or raw polymer that is cured or molded into a part	fr	résine	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	fr	élastomère	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	fr	dureté Shore	wikidata Q3041558	low	Wikidata pass 2026-12-23; label of Shore durometer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	fr	creuset	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+523	press brake	machine that bends sheet between a punch and a die	fr	presse plieuse	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	fr	sous-programme	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	fr	coordonnées polaires	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	fr	découpe laser	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	fr	abrasif	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	fr	surface réglée	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation
