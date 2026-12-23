@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM: the range of a like step no longer starts too low where the ramp of one copy begins later than on the others, and copies just over and just under the measuring tolerance in turn give one row instead of a row for each copy (CamCraftLabs#1098).

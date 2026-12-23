@@ -64,7 +64,10 @@ smaller one through only the copies where it is over, a row of places that are n
 the part (the cup gave a fifth row, "4 places, every 90.0 degrees"). `copies::fit` says why a
 pattern fails: when the copies differ (`Place::Differs`, the arms of two thicknesses of #1062) the
 smaller patterns are tried; when the walls are the same and the step is under the tolerance
-(`Place::Under`) none is, and the step goes on as a failed step, as before #1062. `copies::fit`
+(`Place::Under`) none is, and the step goes on as a failed step, as before #1062. (Since
+CamCraftLabs#1098 such a step tries the smaller patterns after the steps of the larger one are
+grouped, and only when none of those is near: the cup keeps its rows, and arms over and under the
+tolerance in turn give one row. The range takes the largest change found at each place.) `copies::fit`
 looks at every turn before it answers, and a turn where the copies differ wins over one under the
 tolerance: stopping at the first turn that is not a step made the answer hang on the order of the
 copies (nine pads with steps of 0.40, 0.27 and 0.65 mm in turn gave `Under` for the 0.40 mm step,

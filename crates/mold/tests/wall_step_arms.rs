@@ -14,6 +14,11 @@ use ribbed_plate::{add_moved, prism, turned};
 /// 0.4 mm long ramp starts `out` mm further along the arm than 2 mm: one arm for each (height,
 /// out). Returns the text of the MOLD-WALL-UNIFORM rows.
 fn rows(arms: &[(f64, f64)]) -> Vec<String> {
+    rows_with_ramp(arms, 0.4)
+}
+
+/// The rows of `rows`, with ramps `ramp` mm long.
+fn rows_with_ramp(arms: &[(f64, f64)], ramp: f64) -> Vec<String> {
     let empty = || Brep {
         volume: 0.0,
         faces: Vec::new(),
@@ -26,7 +31,7 @@ fn rows(arms: &[(f64, f64)]) -> Vec<String> {
             [0.0, 0.0],
             [10.0, 0.0],
             [10.0, t],
-            [2.4 + out, t],
+            [2.0 + ramp + out, t],
             [2.0 + out, 2.0],
             [0.0, 2.0],
         ];
@@ -90,5 +95,74 @@ fn an_arm_under_the_tolerance_is_not_a_place() {
         let rows = rows(&(0..4).map(arm).collect::<Vec<_>>());
         assert!(!rows.is_empty());
         assert!(rows.iter().all(|r| !r.contains("4 places")), "{rows:#?}");
+    }
+}
+
+/// `n` arms of `(height, 0.0)`, the arm `odd` with its own height and ramp start.
+fn one_odd(n: usize, height: f64, odd: usize, arm: (f64, f64)) -> Vec<(f64, f64)> {
+    let of = |k: usize| if k == odd { arm } else { (height, 0.0) };
+    (0..n).map(of).collect()
+}
+
+/// The range of a like step runs from the lower arms to the higher one, whichever arm is the
+/// higher one with the later ramp (CamCraftLabs#1098). The step turned onto the other arms stands
+/// halfway up their ramps, which gave 0.36, 0.44 and 0.34 mm as the low ends.
+#[test]
+fn the_low_end_of_a_like_step_is_the_height_of_the_lower_arms() {
+    for (n, height, late) in [(4, 0.52, (0.6, 0.2)), (3, 0.6, (0.65, 0.2))] {
+        for odd in 0..n {
+            let rows = rows(&one_odd(n, height, odd, late));
+            let want = format!(
+                "A like step of {height:.2} to {:.2} mm is found at {n} places",
+                late.0
+            );
+            assert!(
+                rows.iter().any(|r| r.contains(&want)),
+                "{odd}: {want}: {rows:#?}"
+            );
+            let like = rows.iter().filter(|r| r.contains("like step")).count();
+            assert_eq!(like, 1, "{odd}: {rows:#?}");
+        }
+    }
+    for out in [0.0, 0.1, 0.2] {
+        for odd in 0..6 {
+            let rows = rows(&one_odd(6, 0.5, odd, (0.55, out)));
+            let like: Vec<_> = rows.iter().filter(|r| r.contains("like step")).collect();
+            assert!(!like.is_empty(), "{odd} {out}: {rows:#?}");
+            let right = |r: &&String| r.contains("A like step of 0.50 to 0.55 mm");
+            assert!(like.iter().all(right), "{odd} {out}: {rows:#?}");
+        }
+    }
+}
+
+/// Eleven arms of 0.80 mm with a long ramp and one under the tolerance (CamCraftLabs#1098): no row
+/// says that an arm has less than its 0.80 mm (it said 0.63 to 0.78 mm, by the place of the arm).
+#[test]
+fn a_long_ramp_does_not_lower_the_range() {
+    for low in 0..12 {
+        let rows = rows_with_ramp(&one_odd(12, 0.8, low, (0.25, 0.0)), 0.8);
+        for row in rows.iter().filter(|r| r.contains("like step of")) {
+            assert!(row.contains("like step of 0.80 to"), "{low}: {row}");
+        }
+    }
+}
+
+/// Arms just over the tolerance (0.30 mm on a 2 mm wall) in turn with arms just under it are one
+/// row for the arms over it (CamCraftLabs#1098); they gave 4 to 8 rows.
+#[test]
+fn arms_over_and_under_the_tolerance_in_turn_are_one_row() {
+    for (n, over, under) in [
+        (6, 0.35, 0.25),
+        (12, 0.35, 0.25),
+        (6, 0.4, 0.28),
+        (12, 0.4, 0.28),
+    ] {
+        for first in 0..2 {
+            let arm = |k: usize| (if k % 2 == first { over } else { under }, 0.0);
+            let rows = rows(&(0..n).map(arm).collect::<Vec<_>>());
+            assert_eq!(rows.len(), 1, "{n} {over} {under}: {rows:#?}");
+            let places = format!("at {} places, every {:.1} degrees", n / 2, 720.0 / n as f64);
+            assert!(rows[0].contains(&places), "{places}: {}", rows[0]);
+        }
     }
 }

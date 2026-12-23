@@ -22,6 +22,8 @@ const CHANGE_PART: f64 = 0.125;
 /// A step between faces that go round the axis is looked for at this many even turns (our own
 /// choice), and then at the numbers of copies that the other faces of the part have.
 const ROUND: usize = 36;
+/// Two changes within this many mm are equal: the rounding of a turned copy must not tell them apart.
+const SAME_MM: f64 = 1e-6;
 
 /// The middle of the surface of each face, and its area, from the mesh.
 pub(crate) fn middles(brep: &Brep, mesh: &Mesh) -> Vec<(V, f64)> {
@@ -176,10 +178,11 @@ fn place(
 
 /// How the step stands on all the copies of `n` turns: `Differs` when the copies differ at any
 /// turn, else `Under` when the step is under the tolerance at any, else a step at every one
-/// (`None`). A smaller pattern is worth trying only when the copies differ (CamCraftLabs#1062); a
-/// step on the same walls that is under the tolerance at a copy is not a step of a smaller pattern
-/// there (CamCraftLabs#1061). Every turn is looked at, so the answer does not hang on which of
-/// them comes first.
+/// (`None`). A smaller pattern is tried at once when the copies differ (CamCraftLabs#1062). A step on
+/// the same walls that is under the tolerance at a copy can be a poor sample of a step of the `n`
+/// turns (CamCraftLabs#1061), so `ring::repeats` tries a smaller pattern for it only when no step of
+/// the `n` turns is near (CamCraftLabs#1098). Every turn is looked at, so the answer does not hang
+/// on which of them comes first.
 pub(crate) fn fit(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Option<Place> {
     let mut out = None;
     for k in 1..n {
@@ -199,18 +202,45 @@ pub(crate) fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, 
     fit(part, step, n).is_none()
 }
 
-/// The wall changes measured at the places of the `n` even turns where the step is over the
-/// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim. The
-/// first place is where the step was found, so it keeps the change it was found with: the ray of
-/// `wall_at` starts outside the part and can meet a near body there that the first measure passed.
-fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Vec<f64> {
+/// The turns, of the `n` even ones, where the step is over the tolerance, each with the wall change
+/// measured there (CamCraftLabs#1061): the places a row of the step may claim. The first place is
+/// where the step was found, so it keeps the change it was found with: the ray of `wall_at` starts
+/// outside the part and can meet a near body there that the first measure passed.
+fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Vec<(usize, f64)> {
     let change = |k: usize| match place(part, step, k, n) {
-        Place::Step(c) => Some(c),
+        Place::Step(c) => Some((k, c)),
         _ => None,
     };
-    std::iter::once(step.2)
+    std::iter::once((0, step.2))
         .chain((1..n).filter_map(change))
         .collect()
+}
+
+/// The largest change of the step of a row at its place `k`: the one measured there with `step`, or a
+/// larger one, up to `most`, that the samples found within `reach` mm on the same copy
+/// (CamCraftLabs#1098). `step` turned onto another copy can stand halfway up a ramp that starts later
+/// there; the samples of that copy reach its full height, as those that gave the row its largest
+/// change did, though they can be in another row. A face round the axis is on every copy, so it does
+/// not tell which one a sample stands on.
+fn largest_at(
+    (axis, field, copies): (&Axis, &Field, &Copies),
+    (step, k, change): (&Step, usize, f64),
+    n: usize,
+    steps: &[Step],
+    (most, reach): (f64, f64),
+) -> f64 {
+    let faces = |s: &Step| [s.0, s.1].map(|i| field.samples[i].face);
+    let middle = |s: &Step| scale(add(field.samples[s.0].p, field.samples[s.1].p), 0.5);
+    let repeats = |f: &usize| copies.get(*f).is_some_and(Option::is_some);
+    let there = faces(step).into_iter().filter(repeats);
+    let there: Vec<usize> = there.map(|f| copy(copies, f, k, n)).collect();
+    let at = axis.turned(middle(step), TAU * k as f64 / n as f64);
+    let on_it = steps
+        .iter()
+        .filter(|s| s.2 > change && s.2 <= most + SAME_MM);
+    let on_it = on_it.filter(|s| faces(s).iter().any(|f| there.contains(f)));
+    let near = on_it.filter(|s| dist(middle(s), at) <= reach);
+    near.map(|s| s.2.min(most)).fold(change, f64::max)
 }
 
 /// The number of places a row of the steps `row` claims, and the least and the greatest change at
@@ -218,29 +248,38 @@ fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) ->
 /// copy: a ramp that starts 0.1 mm further out puts one end on another face there. So the row
 /// claims the places of the step that is measured at the most of them, among the steps that are
 /// like the largest change; of equal ones, the largest change. The order of the steps does not
-/// count. The largest change is in the range too: the row shows it.
+/// count. The change at each place is the largest one there (`largest_at`). The largest change of
+/// the row is in the range too: the row shows it.
 pub(crate) fn row_places(
     part: (&Mesh, &Axis, &Field, &Copies),
     steps: &[Step],
     row: &[usize],
     n: usize,
+    reach: f64,
 ) -> (usize, (f64, f64)) {
     let mut like: Vec<&Step> = row.iter().filter_map(|&s| steps.get(s)).collect();
     like.sort_by(|a, b| b.2.total_cmp(&a.2));
     let largest = like.first().map_or(0.0, |s| s.2);
-    let mut most: Vec<f64> = Vec::new();
+    let mut most: Option<(&Step, Vec<(usize, f64)>)> = None;
     for step in like.into_iter().filter(|s| same_change(s.2, largest)) {
         let changes = step_changes(part, step, n);
-        if changes.len() > most.len() {
-            most = changes;
+        let all = changes.len() == n;
+        if most.as_ref().is_none_or(|m| changes.len() > m.1.len()) {
+            most = Some((step, changes));
         }
-        if most.len() == n {
+        if all {
             break;
         }
     }
-    let least = most.iter().copied().fold(largest, f64::min);
-    let greatest = most.iter().copied().fold(largest, f64::max);
-    (most.len(), (least, greatest))
+    let Some((step, changes)) = most else {
+        return (0, (largest, largest));
+    };
+    let of = (part.1, part.2, part.3);
+    let at = |&(k, c): &(usize, f64)| largest_at(of, (step, k, c), n, steps, (largest, reach));
+    let range = changes.iter().map(at).fold((largest, largest), |r, c| {
+        (f64::min(r.0, c), f64::max(r.1, c))
+    });
+    (changes.len(), range)
 }
 
 #[cfg(test)]

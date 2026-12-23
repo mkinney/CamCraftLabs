@@ -92,32 +92,36 @@ pub(crate) fn repeats(
     let mut order: Vec<usize> = (0..steps.len()).collect();
     order.sort_by(|&a, &b| steps[b].2.total_cmp(&steps[a].2).then(a.cmp(&b)));
     let mut by_count: BTreeMap<usize, Found> = BTreeMap::new();
-    let mut failed = Vec::new();
-    for s in order {
-        let on = counts(&copies, faces(s)).into_iter().find_map(|n| {
+    // Puts the step `s` with the largest pattern of fewer than `below` turns that it fits. If there
+    // is none, the answer is the step, with the turns where it was under the tolerance at a copy.
+    let put = |by_count: &mut BTreeMap<usize, Found>, s: usize, below: usize| {
+        for n in counts(&copies, faces(s)).into_iter().filter(|&n| n < below) {
             let sectors = sectors(n);
             let place = sectors.fold(middle(s));
             let found = by_count.entry(n).or_default();
             let near = |q: &V| sectors.dist(place, *q) <= reach / 2.0;
             if !found.measured.iter().any(near) {
-                // Copies that differ may hold a smaller pattern (CamCraftLabs#1062); a step on
-                // the same walls that is under the tolerance at a copy holds none (#1061).
+                // Copies that differ may hold a smaller pattern (CamCraftLabs#1062). A step on the
+                // same walls that is under the tolerance at a copy may be a poor sample of a step
+                // of this pattern (#1061), so it waits until the steps of `n` turns are grouped.
                 match fit(part, &steps[s], n) {
-                    Some(Place::Differs) => return None,
-                    Some(_) => return Some(false),
+                    Some(Place::Differs) => continue,
+                    Some(_) => return Some((s, Some(n))),
                     None => found.measured.push(place),
                 }
             }
             found.steps.push(s);
             found.places.push(place);
-            Some(true)
-        });
-        if on != Some(true) {
-            failed.push(s);
+            return None;
         }
+        Some((s, None))
+    };
+    let mut failed: Vec<(usize, Option<usize>)> = Vec::new();
+    for s in order {
+        failed.extend(put(&mut by_count, s, usize::MAX));
     }
     let mut out = Vec::new();
-    for (n, all) in by_count.into_iter().rev() {
+    while let Some((n, all)) = by_count.pop_last() {
         let (sectors, places) = (sectors(n), all.places);
         let grid = Grid::new(places.iter().copied().enumerate(), reach);
         // Each place within reach of `p`, with its distance.
@@ -172,7 +176,7 @@ pub(crate) fn repeats(
                 related(&close, &turns, &faces_of)
             })
             .collect();
-        for s in std::mem::take(&mut failed) {
+        for (s, under) in std::mem::take(&mut failed) {
             let place = sectors.fold(middle(s));
             let sf = faces(s);
             let fits = |k: usize| {
@@ -189,7 +193,10 @@ pub(crate) fn repeats(
                         widen(&mut rel[g], &close, &turns, f);
                     }
                 }
-                None => failed.push(s),
+                // No step of `n` turns is near: the copies where it is over the tolerance may be a
+                // smaller pattern, as every second arm is (CamCraftLabs#1098).
+                None if under == Some(n) => failed.extend(put(&mut by_count, s, n)),
+                None => failed.push((s, under)),
             }
         }
         for gsteps in found {
@@ -198,7 +205,7 @@ pub(crate) fn repeats(
                 .flat_map(|f| (0..n).map(move |k| (f, k)));
             let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
             // The places the row claims, and the change measured at them (CamCraftLabs#1061).
-            let (count, range) = row_places(part, steps, &gsteps, n);
+            let (count, range) = row_places(part, steps, &gsteps, n, reach);
             out.push(Repeat {
                 count,
                 turns: n,
@@ -214,6 +221,7 @@ pub(crate) fn repeats(
         let by_count = b.count.cmp(&a.count).then_with(|| a.faces.cmp(&b.faces));
         by_count.then(largest(b).total_cmp(&largest(a)))
     });
+    let mut failed: Vec<usize> = failed.into_iter().map(|f| f.0).collect();
     failed.sort_unstable();
     (out, failed)
 }
