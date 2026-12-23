@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 2970,
-    "ok": 2476,
+    "ok": 2475,
     "other_sense": 365,
     "violations": [
      {
@@ -102,6 +102,11 @@
      {
       "page": "guide/check-and-post/posting.md",
       "hash": "52c916162b276ca2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "7aaf0eb7c6e9f89a",
       "term": "axis"
      },
      {
