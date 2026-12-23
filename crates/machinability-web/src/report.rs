@@ -34,6 +34,22 @@ pub struct Options {
     pub finish: Option<String>,
     /// The CLI's `--hardened`: a steel part hardened after machining (MACH-HARDEN).
     pub hardened: Option<bool>,
+    /// The language of the texts (`de`, `nl`); English when it is not there or has no catalog
+    /// (CamCraftLabs#1106).
+    pub language: Option<String>,
+}
+
+/// The `language` of an options JSON. Options that cannot be read have none: [`settings`] says
+/// what is wrong with them.
+#[derive(Default, Deserialize)]
+struct Language {
+    language: Option<String>,
+}
+
+/// Runs `f` with the texts in the language that `options` asks for.
+pub(crate) fn in_language<T>(options: &str, f: impl FnOnce() -> T) -> T {
+    let asked: Language = serde_json::from_str(options).unwrap_or_default();
+    machinability::text::with_language(&asked.language.unwrap_or_default(), f)
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
@@ -113,7 +129,7 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
         out["fixes"] = json!(fixes);
         Ok(out)
     };
-    match run() {
+    match in_language(options, run) {
         Ok(v) => v.to_string(),
         Err(e) => error(&e),
     }
