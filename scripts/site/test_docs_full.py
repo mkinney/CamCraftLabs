@@ -5,6 +5,7 @@ Provenance: our own tests, from the "Done means" of CamCraftLabs#1114 and the ow
 CamCraftLabs#768 (banner first, "Suggest a change" last, noindex, no broken link).
 """
 
+import json
 import re
 import shutil
 import sys
@@ -72,7 +73,7 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(fl.order(pages), ORDER)
         toc = self.page(f"{G}/de")
         titles = re.findall(r'<li[^>]*><a href="[^"]*"[^>]*>([^<]+)</a>', toc)
-        self.assertEqual(titles, ["CamCraft", "Handbuch", "Vom Modell zur Maschine", "用語集",
+        self.assertEqual(titles, ["CamCraft", "Handbuch", "Vom Modell zur Maschine", "guide/reference/glossary",
                                   "Den Auftrag einrichten", "Aufspannungen", "Werkzeuge und Werkzeugbibliotheken",
                                   "Wo der Werkstück-Nullpunkt liegt"])
 
@@ -93,7 +94,21 @@ class SampleTests(unittest.TestCase):
                              r"\(English, not translated yet\)", toc)
         self.assertEqual(len(missing), 6)
         self.assertIn(("https://github.com/NeoTech/Camcraft/blob/main/site/content/guide/set-up/tools.md",
-                       "Werkzeuge und Werkzeugbibliotheken"), missing)
+                       "guide/set-up/tools"), missing)  # its place in CamCraft's docs, not a German title
+        self.assertIn(("https://github.com/NeoTech/Camcraft/blob/main/site/content/_index.md", "start page"), missing)
+        self.assertNotIn("Werkzeuge", toc)
+
+    def test_each_page_has_its_title_once(self):
+        for rel in self.written:
+            self.assertEqual(self.page(rel).count("<h1"), 1, rel)
+        self.assertIn('<h1 id="wo-der-werkstück-nullpunkt-liegt">', self.page(f"{G}/de/user-guide/work-origin"))
+        self.assertIn("<h1>Aufspannungen</h1>", self.page(f"{G}/de/site/guide/set-up/setups"))
+
+    def test_the_docs_page_says_how_much_each_language_has(self):
+        docs = self.page("docs")
+        self.assertIn('<span lang="de">Deutsch</span> (7 of 8 pages)', docs)
+        self.assertIn('<span lang="ja">日本語</span> (2 of 8 pages)', docs)
+        self.assertNotIn("all pages", docs)
 
     def test_each_page_has_notice_english_original_commit_and_lang(self):
         for rel in (f"{G}/de/site/guide/set-up/tools", f"{G}/ja/site/guide", f"{G}/de/user-guide/work-origin"):
@@ -224,6 +239,62 @@ class RefusalTests(unittest.TestCase):
         self.assertNotIn("docs-full-review", c)
         self.assertIn("<blockquote>\n<p>Ein Zitat.</p>", c)
 
+    def html(self, rel: str) -> str:
+        return (self.root / "out" / G / rel / "index.html").read_text(encoding="utf-8")
+
+    def test_a_quote_at_the_start_of_a_page_in_a_reviewed_language_stays(self):
+        self.one(sample.page("de", "user-guide", "a.md", "# A\n\n> Achtung: Spindel aus.\n\nText.\n", notice=False),
+                 part="user-guide", path="a.md")
+        self.one(sample.page("de", "user-guide", "b.md", "# B\n\nText.\n", notice=False),
+                 part="user-guide", path="b.md")
+        self.build()
+        self.assertIn("<blockquote>\n<p>Achtung: Spindel aus.</p>", self.html("de/user-guide/a"))
+        self.assertNotIn("docs-full-review", self.html("de/user-guide/a"))
+        for rel in ("", "de"):  # no page has the notice: nothing calls the language unreviewed
+            self.assertNotIn("No native speaker has reviewed it", self.html(rel))
+            self.assertIn("A page that no native speaker has reviewed says so at its start.", self.html(rel))
+
+    def test_a_language_that_is_partly_reviewed_says_how_much(self):
+        sample.write(self.root, {("de", "user-guide", n): "# T\n\nText.\n" for n in ("a.md", "b.md")})
+        self.one(sample.page("de", "user-guide", "c.md", "# C\n\nText.\n", notice=False),
+                 part="user-guide", path="c.md")
+        self.build()
+        self.assertIn("2 of 3 pages are not reviewed yet.", self.html("de"))
+
+    def test_the_notice_of_a_language_with_one_page_is_the_one_of_the_memory(self):
+        self.assertEqual(fl.NOTICE_EN, sample.projects.CAMCRAFT.notice)
+        memory = self.root / dl.CAMCRAFT.memory / "de" / "a.jsonl"
+        memory.parent.mkdir(parents=True)
+        notice = sample.NATIVE["de"][fl.NOTICE_EN]
+        memory.write_text(json.dumps({"source": fl.NOTICE_EN, "text": notice}) + "\n", encoding="utf-8")
+        sample.write(self.root, {("de", "user-guide", "a.md"): "# A\n\nText.\n"})
+        self.build()
+        self.assertIn(f'<p class="docs-full-review" lang="de">{notice}</p>', self.html("de/user-guide/a"))
+        self.assertIn("No native speaker has reviewed it.", self.html("de"))
+
+    def test_a_relative_link_to_a_page_that_no_language_has_goes_to_the_english_file(self):
+        body = ("[a](../../operations/operations-2d/#typed-text) [b](../../operations/) [c](../../../app)\n\n"
+                "![d](../../../images/x.png)\n")
+        sample.write(self.root, {("de", "site", "guide/set-up/setups.md"): body,
+                                 ("de", "site", "guide/operations/operations-3d.md"): "Text.\n"})
+        self.build()
+        text, blob = self.html("de/site/guide/set-up/setups"), "https://github.com/NeoTech/Camcraft/blob/main/site/"
+        for target in ("content/guide/operations/operations-2d.md#typed-text", "content/guide/operations/_index.md",
+                       "content/app.md", "static/images/x.png"):
+            self.assertIn(f'href="{blob}{target}"', text)
+
+    def test_a_guide_without_the_website_is_not_all_pages(self):
+        sample.write(self.root, {("de", "user-guide", "a.md"): "# A\n\nText.\n",
+                                 ("de", "user-guide", "b.md"): "# B\n\nText.\n",
+                                 ("ja", "user-guide", "a.md"): "# あ\n\nText.\n"})
+        site(self.root / "out", self.root)
+        docs = (self.root / "out/docs/index.html").read_text(encoding="utf-8")
+        self.assertIn('<span lang="de">Deutsch</span> (2 pages, nothing of the website yet)', docs)
+        self.assertIn('<span lang="ja">日本語</span> (1 of 2 pages, nothing of the website yet)', docs)
+        for text in (docs, self.html(""), self.html("de")):
+            self.assertNotIn("all pages", text)
+            self.assertNotIn("All 2 pages", text)
+
     def test_the_output_check_finds_what_a_page_lacks(self):
         sample.write(self.root)
         out = self.root / "out"
@@ -234,6 +305,7 @@ class RefusalTests(unittest.TestCase):
                 ('class="docs-full-source"', 'class="x"', "English original"),
                 ("not a page of the CamCraft project", "a page", "not a page of the CamCraft project"),
                 ('<html lang="de">', '<html lang="ja">', "lang"),
+                ("<article>\n", "<article>\n<h1>Handbuch</h1>\n", "titles"),
                 ("guide%2F_index.md", "guide%2Fother.md", "Suggest a change"),
                 ('<nav class="docs-pager"', '<nav class="x"', "previous and next")):
             f.write_text(good.replace(old, new), encoding="utf-8")
@@ -258,6 +330,20 @@ class PilotPagesTests(unittest.TestCase):
             self.assertEqual(dfc.check(out), [])
             zh = (out / G / "zh-CN/user-guide/work-origin/index.html").read_text(encoding="utf-8")
             self.assertIn('<p class="docs-full-review" lang="zh-CN">', zh)
+            for rel in written:
+                text = (out / rel / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(text.count("<h1"), 1, rel)
+
+    def test_a_missing_page_is_not_named_in_another_language(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, out = Path(tmp) / "root", Path(tmp) / "out"
+            for lang in ("zh-CN", "sv"):
+                shutil.copytree(dl.ROOT / dl.CAMCRAFT.pages / lang, root / fl.SOURCE / lang / "user-guide")
+            (root / fl.SOURCE / "sv/user-guide/themes.md").unlink()
+            site(out, root)
+            toc = (out / G / "sv/index.html").read_text(encoding="utf-8")
+            self.assertRegex(toc, r'<li lang="en"><a href="[^"]*/docs/user-guide/themes\.md" hreflang="en">themes</a>')
+            self.assertNotIn("制作主题", toc)
 
 
 if __name__ == "__main__":

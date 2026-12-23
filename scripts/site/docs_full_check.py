@@ -9,7 +9,8 @@ Provenance: our own code; the "Done means" of CamCraftLabs#1114. docs_check.py a
 Each page under OUT/docs/guide/: it says that it is not a page of the CamCraft project and links the project. A
 translated page (/docs/guide/<lang>/<part>/...): `lang` of its folder on <html>; its English original (the canonical
 page) and the CamCraft commit it was translated from; previous and next; and both "Suggest a change" links name this
-page and language. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for bad arguments.
+page and language; and one title (`<h1>`), not two. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
+bad arguments.
 """
 
 from __future__ import annotations
@@ -47,6 +48,9 @@ def check_page(out: Path, page: Path) -> list[str]:
     src = SOURCE.search(text)
     if not src or [html.unescape(src.group(1))] != [html.unescape(c) for c in canon]:
         errs.append(f"{rel}: no English original (the canonical page) and CamCraft commit at its head")
+    titles = len(re.findall(r"<h1[ >]", text))
+    if titles != 1:
+        errs.append(f"{rel}: {titles} titles (<h1>), not one")
     if '<nav class="docs-pager"' not in text:
         errs.append(f"{rel}: no previous and next")
     foot = FOOT.search(text)

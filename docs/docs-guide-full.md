@@ -43,8 +43,10 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
   the project.
 - The notice "machine translation, not checked by a native speaker" in the page's language. tools/docs-i18n puts it
   at the start of a page while a segment is unreviewed; the build takes it out of the text into the head of the page.
-  A page with no notice is reviewed and shows none. Only the language's own notice text counts, so a page whose text
-  starts with another quote keeps that quote.
+  A page with no notice is reviewed and shows none. The notice is the text that the pilot's translation memory has for
+  the language, or else the first quote that at least two pages share. Any other quote at the start of a page stays in
+  the text. The start and contents pages say "No native speaker has reviewed it" only when every page has the notice.
+- Its title once: from the front matter (website) or from its `# Title` (user guide). `docs_full_check.py` counts it.
 - The English original (the file in CamCraft's repository, also the canonical link) and the CamCraft commit that the
   page was translated from (`commit` of its footer links).
 - Previous and next in the order of the contents, and a link to the contents.
@@ -65,7 +67,9 @@ The user guide has no menu, so its pages are in the order of the folder (by name
 ## Links and pictures
 
 - `@/path.md#part` and a relative address of a website page go to the translated page of the same language when it
-  exists and has the `#part`; else to the English file on GitHub.
+  exists and has the `#part`; else to the English file on GitHub. When no language has the page of a relative address
+  yet, its file name comes from the address: `x/_index.md` when a page below `x/` is known, else `x.md`. A link to a
+  section of which no language has any page would get a wrong file name; CamCraft has no such link on 2026-12-23.
 - A link of a user-guide page to another `docs/user-guide` or `site/content` page does the same; to any other file of
   the repository, it goes to the file on GitHub.
 - Pictures are not copied: each becomes a note with a link to the file in CamCraft's repository
@@ -74,5 +78,8 @@ The user guide has no menu, so its pages are in the order of the folder (by name
 ## A language that is partly there
 
 The full set of pages is every page that any language has. A language with fewer shows "Partly translated: N of M
-pages" on its contents and on the start page, and lists the missing pages with a link to the English page. When no
-language has a page yet, nobody can see that it is missing: Labs has no list of CamCraft's English pages.
+pages" on its contents and on the start page, and lists the missing pages with a link to the English page. A missing
+page is named by its place in CamCraft's docs (`guide/set-up/tools`), because the pages do not hold the English titles.
+`/docs/` gives the same numbers. When no language has any page of the website, or of the user guide, the pages say so.
+When no language has one single page yet, nobody can see that it is missing: Labs has no list of CamCraft's English
+pages.

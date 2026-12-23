@@ -52,6 +52,7 @@ html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:"PingFang SC","Hiragino S
 @media (max-width:40rem){.docs-pager{flex-direction:column}.docs-toc ul{padding-left:.6rem}
 .docs-toc .d1{margin-left:.7rem}.docs-toc .d2{margin-left:1.4rem}.docs-toc .d3,.docs-toc .d4{margin-left:2.1rem}}
 """
+PART_NAMES = {"site": "website", "user-guide": "user guide"}
 PART_TITLES = {"site": "CamCraft website", "user-guide": "CamCraft user guide (docs/user-guide)"}
 # CamCraftLabs#1108 (the language switch and "Report a wrong translation") puts its HTML here: each function takes
 # the page and the pages of the same part and path in all languages, and returns HTML for the head of the page,
@@ -99,8 +100,8 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     here = pg.site
     r = docs_md.Renderer(lambda u: rel(fl.resolve(pg, u, by_key), here), lambda s, a: media(pg, s, a, by_key))
     article = r.render(pg.body)
-    title = pg.title or r.title or pg.path
-    if pg.title:
+    title = pg.title
+    if not r.title:  # a website page has its title in the front matter; a user-guide page in its text (`# Title`)
         article = f"<h1>{escape(pg.title)}</h1>\n{article}"
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
@@ -134,7 +135,23 @@ def media(pg: fl.FullPage, src: str, alt: str, by_key: dict) -> str:
     return dl.media_html(href if href and href.startswith("https://") else None, alt)
 
 
-def toc_html(lang: str, entries: list, by_key: dict, english_titles: dict) -> str:
+def amount(have: int, total: int, absent: list[str]) -> str:
+    """How much a language has. ABSENT: the parts of CamCraft's docs that no language has a page of."""
+    count = f"{have} of {total} pages" if have < total else f"{total} pages" if absent else "all pages"
+    return count + "".join(f", nothing of the {PART_NAMES[p]} yet" for p in absent)
+
+
+def review(pages: list[fl.FullPage]) -> str:
+    """What is known of the review of PAGES. A reviewed page has no notice, so only the pages that have one are
+    called unreviewed."""
+    n = sum(bool(pg.notice) for pg in pages)
+    if n == len(pages):
+        return "No native speaker has reviewed it."
+    some = f"{n} of {len(pages)} pages are not reviewed yet. " if n else ""
+    return f"{some}A page that no native speaker has reviewed says so at its start."
+
+
+def toc_html(lang: str, entries: list, by_key: dict) -> str:
     """The contents of LANG: every page of the original, nested; one with no translation links to English."""
     out, part, here = [], "", f"{SITE}/{lang}"
     for (p, path), depth in entries:
@@ -147,23 +164,24 @@ def toc_html(lang: str, entries: list, by_key: dict, english_titles: dict) -> st
             out.append(f'<li{cls}><a href="{escape(dl.relative(pg.site + "/", here))}">{escape(pg.title)}</a></li>')
         else:
             out.append(f'<li{cls} lang="en"><a href="{escape(fl.PARTS[p].official(path))}" hreflang="en">'
-                       f'{escape(english_titles[(p, path)])}</a> <span class="en">(English, not translated yet)</span>'
+                       f'{escape(fl.file_name(p, path))}</a> <span class="en">(English, not translated yet)</span>'
                        "</li>")
     return f'<div class="docs-toc">{"".join(out)}</ul></div>'
 
 
-def lang_page(lang: str, pages: list[fl.FullPage], entries: list, by_key: dict, english_titles: dict,
-              commit: str) -> str:
+def lang_page(lang: str, pages: list[fl.FullPage], entries: list, by_key: dict, commit: str) -> str:
     here = f"{SITE}/{lang}"
     mine = [pg for pg in pages if pg.lang == lang]
     total = len(entries)
-    status = (f"All {total} pages are translated." if len(mine) == total else
-              f"<strong>Partly translated:</strong> {len(mine)} of {total} pages. The others link to the English page.")
+    absent = absent_parts(pages)
+    status = (f"All {total} pages are translated." if len(mine) == total and not absent else
+              f"<strong>Partly translated:</strong> {amount(len(mine), total, absent)}."
+              + (" The others link to the English page." if len(mine) < total else ""))
     title = f"CamCraft guide: {dl.LANGS[lang]} ({lang}), an unofficial translation"
     html = "\n".join([home_banner(pages, [lang], here), unofficial(commit), crumbs(here, top()),
                       f'<h1><span lang="{lang}">{escape(dl.LANGS[lang])}</span>: CamCraft guide</h1>',
-                      f'<p lang="en">{status} Machine translated, not natively reviewed.</p>',
-                      toc_html(lang, entries, by_key, english_titles),
+                      f'<p lang="en">{status} Machine translated. {review(mine)}</p>',
+                      toc_html(lang, entries, by_key),
                       f'<footer class="docs-suggest"><p>{dl_footer(f"guide {lang} contents", commit)}</p></footer>'])
     return shell(lang, title, fl.REPO, here, html)
 
@@ -173,12 +191,16 @@ def dl_footer(label: str, commit: str) -> str:
         dl.labs_footer(label, commit))
 
 
+def absent_parts(pages: list[fl.FullPage]) -> list[str]:
+    return [part for part in fl.PARTS if all(pg.part != part for pg in pages)]
+
+
 def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: str) -> str:
     here = SITE
-    items = []
+    items, absent = [], absent_parts(pages)
     for lang in langs:
         n = sum(pg.lang == lang for pg in pages)
-        note = "all pages" if n == total else f"partly translated: {n} of {total} pages"
+        note = ("partly translated: " if n < total or absent else "") + amount(n, total, absent)
         items.append(f'<li><a href="{lang}/" hreflang="{lang}" lang="{lang}">{escape(dl.LANGS[lang])}</a> '
                      f'<span lang="en">({lang}, {note})</span></li>')
     commits = sorted({pg.commit for pg in pages})
@@ -187,7 +209,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
         home_banner(pages, langs, here), unofficial(commit), crumbs(here, top()[:1]),
         "<h1>The CamCraft guide in other languages</h1>",
         f"<p>CamCraft's documentation (its website and its user guide), translated by a model for CamCraft Labs. "
-        f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>, and no native speaker has reviewed it. '
+        f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>. {review(pages)} '
         "Use the English documentation for real work. Each page links its English original.</p>",
         f'<ul class="docs-langs">{"".join(items)}</ul>',
         f"<p>Translated from CamCraft at {made}. The pages: "
@@ -203,16 +225,13 @@ def build(out: Path, commit: str, root: Path = dl.ROOT) -> list[str]:
         return []
     for pg in pages:
         fl.parse(pg)
-    fl.settle_notices(pages)
+    fl.settle_notices(pages, root)
     by_key = {(pg.lang, pg.part, pg.path): pg for pg in pages}
     for pg in pages:  # titles and ids first: the links of the other pages need them
         r = docs_md.Renderer(lambda u: None, lambda s, a: "")
         r.render(pg.body)
         pg.ids, pg.title = frozenset(r.ids), pg.title or r.title or pg.path
     entries = fl.order(pages)
-    english_titles = {}
-    for (part, path), _ in entries:  # a page that LANG lacks is named by the first language that has it
-        english_titles[(part, path)] = next(pg.title for pg in pages if pg.key == (part, path))
     langs = [lang for lang in dl.LANGS if any(pg.lang == lang for pg in pages)]
     written = []
     for lang in langs:
@@ -220,22 +239,24 @@ def build(out: Path, commit: str, root: Path = dl.ROOT) -> list[str]:
         for pg in seq:
             dl.write(out, pg.site, page_html(pg, seq, by_key, commit))
             written.append(pg.site)
-        dl.write(out, f"{SITE}/{lang}", lang_page(lang, pages, entries, by_key, english_titles, commit))
+        dl.write(out, f"{SITE}/{lang}", lang_page(lang, pages, entries, by_key, commit))
         written.append(f"{SITE}/{lang}")
     dl.write(out, SITE, start_page(pages, langs, len(entries), commit))
     (out / SITE / "guide.css").write_text(CSS, encoding="utf-8")
-    link_from_docs_index(out, langs)
+    link_from_docs_index(out, pages, langs, len(entries))
     return [SITE, *written]
 
 
-def link_from_docs_index(out: Path, langs: list[str]) -> None:
+def link_from_docs_index(out: Path, pages: list[fl.FullPage], langs: list[str], total: int) -> None:
     """A part for the guide on /docs/ (docs_site.py wrote it before), above its footer."""
     index = out / dl.SITE / "index.html"
     if not index.is_file():
         return
-    names = ", ".join(f'<span lang="{lang}">{escape(dl.LANGS[lang])}</span>' for lang in langs)
-    part = (f'<h2 id="guide"><a href="guide/">The whole CamCraft guide</a></h2>\n'
-            f"<p>CamCraft's website and user guide, all pages, translated the same way: {names}.</p>\n")
+    absent = absent_parts(pages)
+    names = "; ".join(f'<span lang="{lang}">{escape(dl.LANGS[lang])}</span> '
+                      f"({amount(sum(pg.lang == lang for pg in pages), total, absent)})" for lang in langs)
+    part = (f'<h2 id="guide"><a href="guide/">The CamCraft guide</a></h2>\n'
+            f"<p>CamCraft's website and user guide, translated the same way: {names}.</p>\n")
     text = index.read_text(encoding="utf-8")
     at = text.rfind('<footer class="docs-suggest">')
     if at < 0:

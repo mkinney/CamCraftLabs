@@ -35,6 +35,10 @@ ICON = re.compile(r"\{\{\s*<icon\s+name=\"[\w-]*\"\s*/>\s*\}\}[ \t]?")  # CamCra
 HEADING_ID = re.compile(r"(?m)^(#{1,6} .*?)[ \t]*\{#([\w-]+)\}[ \t]*$")  # `## Title {#id}` (the suffix layout)
 NOTICE = re.compile(r"\A(?:(#[^\n]*)\n\n?)?> ([^\n]+)\n\n?")  # (the title of a user-guide page) and the notice
 
+# The English notice of tools/docs-i18n (projects.py CAMCRAFT.notice), the key of its translations in the memory.
+NOTICE_EN = ("This page is a machine translation. No native speaker has checked it yet. If it differs from the English "
+             "page, the English page is right.")
+
 
 @dataclass
 class FullPage:
@@ -80,6 +84,12 @@ def url_path(part: str, path: str, front: dict | None = None) -> str:
 
 def site_dir(lang: str, part: str, path: str, front: dict | None = None) -> str:
     return f"{SITE}/{lang}/{part}/{url_path(part, path, front)}".rstrip("/")
+
+
+def file_name(part: str, path: str) -> str:
+    """What the contents of a language call a page that it lacks. The pages do not hold the English title, so this is
+    the page's place in CamCraft's docs: `guide/set-up/tools`, `guide/set-up` for its `_index.md`."""
+    return url_path(part, path).rstrip("/") or "start page"
 
 
 def collect(root: Path) -> list[FullPage]:
@@ -150,14 +160,18 @@ def parse(pg: FullPage) -> None:
     pg.weight = float(weight) if isinstance(weight, (int, float)) and not isinstance(weight, bool) else 0.0
 
 
-def settle_notices(pages: list[FullPage]) -> None:
+def settle_notices(pages: list[FullPage], root: Path) -> None:
     """The notice is the quote that tools/docs-i18n puts at the start of a page (CamCraft: under its title) while a
-    segment is not reviewed. It is the same text on each page of a language, so a page keeps its first quote as the
-    notice only when it is the language's most common one; any other quote stays in the page."""
+    segment is not reviewed. It is the same text on each page of a language: the one in the translation memory of the
+    pilot, when a page has that; else the first quote that most pages share, and at least two. Any other quote stays in
+    the page, so a warning at the start of a reviewed page is never taken out of the text."""
+    langs = sorted({pg.lang for pg in pages})
+    known = dl.native_texts(root, dl.CAMCRAFT, langs, NOTICE_EN, ())
     common: dict[str, str] = {}
-    for lang in {pg.lang for pg in pages}:
+    for lang in langs:
         found = Counter(pg.notice for pg in pages if pg.lang == lang and pg.notice)
-        common[lang] = found.most_common(1)[0][0] if found else ""
+        text, n = found.most_common(1)[0] if found else ("", 0)
+        common[lang] = known[lang] if known.get(lang) in found else text if n > 1 else ""
     for pg in pages:
         m = NOTICE.match(pg.body)
         if pg.notice and m and pg.notice == common[pg.lang]:
@@ -220,12 +234,21 @@ def resolve(pg: FullPage, url: str, by_key: dict) -> str | None:
     # A relative address of a site page goes from the page's address, as in a browser.
     there = posixpath.normpath(posixpath.join("/" + url_path("site", pg.path, pg.front), path))
     there = there.lstrip("/") + ("/" if path.endswith("/") and there != "/" else "")
-    for (_, part, other), target in by_key.items():
-        if part == "site" and url_path("site", other, target.front) == there:
-            return page_link(pg.lang, "site", other, parts.fragment, by_key)
-    if there.startswith(".."):
-        return None
+    if there.endswith("/") or not posixpath.splitext(there)[1]:  # an address of a page, not a file
+        return page_link(pg.lang, "site", page_at(there.strip("/"), by_key), parts.fragment, by_key)
     return f"{REPO}/blob/main/site/static/{quote(there)}" + frag  # a file of the site (a picture): the original
+
+
+def page_at(address: str, by_key: dict) -> str:
+    """The file of the website page at ADDRESS (`guide/set-up/tools`), also when no language has it yet: Zola makes the
+    address from the file name, and a folder that has pages is a section."""
+    site = {path: target for (_, part, path), target in by_key.items() if part == "site"}
+    for path, target in site.items():
+        if url_path("site", path, target.front).strip("/") == address:
+            return path
+    if not address:
+        return "_index.md"
+    return address + ("/_index.md" if any(path.startswith(address + "/") for path in site) else ".md")
 
 
 def page_link(lang: str, part: str, path: str, fragment: str, by_key: dict) -> str:
