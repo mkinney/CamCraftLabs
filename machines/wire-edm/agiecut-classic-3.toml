@@ -1,0 +1,24 @@
+# Wire EDM machine limits of the Agiecut Classic 3 (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+# The travel row names no exception for the 2S and 3S variants; their part height differs (same page).
+model = "Agiecut Classic 3"
+maker = "Agie"
+units = "mm"
+
+[documents.agie]
+title = "Agiecut Classic, Challenge, Evolution, Excellence C2.1 Technical data"
+edition = "06.2002"
+kind = "maker-spec"
+
+[travel]
+x = { value = 500.0, doc = "agie", page = "4", pdf_page = 4 }
+y = { value = 350.0, doc = "agie", page = "4", pdf_page = 4 }
+z = { value = 256.0, doc = "agie", page = "4", pdf_page = 4 }
+u = { plus_minus = 70.0, doc = "agie", page = "4", pdf_page = 4 }
+v = { plus_minus = 70.0, doc = "agie", page = "4", pdf_page = 4 }
+
+[taper]
+standard = [
+    { deg = 30.0, height = 100.0, doc = "agie", page = "4", pdf_page = 4 },
+]

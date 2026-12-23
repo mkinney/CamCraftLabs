@@ -1,0 +1,23 @@
+# Wire EDM machine limits of the AgieCharmilles CUT P 600 (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+model = "AgieCharmilles CUT P 600"
+maker = "GF Machining Solutions"
+units = "mm"
+
+[documents.cutp]
+title = "AgieCharmilles CUT P 350 / CUT P 600 Technical specifications (GF Machining Solutions)"
+edition = "10/2026"
+kind = "maker-spec"
+
+[travel]
+x = { value = 600.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 }
+y = { value = 400.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 }
+z = { value = 350.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 }
+u = { plus_minus = 50.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 }
+v = { plus_minus = 50.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 }
+
+[taper]
+standard = [
+    { deg = 30.0, height = 50.0, doc = "cutp", page = "technical specifications, no printed number", pdf_page = 2 },
+]
