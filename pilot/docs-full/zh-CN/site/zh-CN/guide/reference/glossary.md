@@ -53,7 +53,7 @@ aliases = ["guide/glossary/"]
 
 **后处理器。**即后置处理器：一个将工序转换为某一数控系统的 NC 程序的 `.cps` 脚本。装夹可在 Post 页面上选择其后处理器，或用 **Load post (.cps)** 加载自己的后处理器。参见[后处理](@/guide/check-and-post/posting.md#post-processors)。
 
-**保真度降低。**以比导入器承诺的更粗的网格导入的 STEP 模型。模型页面会对其作出标记；对于无法担保的判定结果，程序关卡会拒绝后处理，直到以更高的步数预算重新导入模型为止。参见[首次运行](@/guide/getting-started/first-run.md#a-first-toolpath)。
+**保真度降低。**以比导入器承诺的更粗的网格导入的 STEP 模型。模型页面会对其作出标记；对于无法担保的判定结果，程序关卡会拒绝后处理，直到以更高的 STEP 面片预算重新导入模型为止。参见[首次运行](@/guide/getting-started/first-run.md#a-first-toolpath)。
 
 **拒绝。**CamCraft 不执行它无法保证安全的操作。被拒绝的后处理、更改或生成不会写出任何内容，并会说明原因；这不是崩溃。参见[解读拒绝信息](@/guide/reference/refusals.md)。
 

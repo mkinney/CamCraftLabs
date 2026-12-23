@@ -71,7 +71,7 @@ CamCraft 宁可拒绝，也不猜测。拒绝并不是崩溃：文档保持不�
 | 毛坯边轮廓无法确定其加工侧 | Inside/Outside 要求路径段旁有毛坯；Auto 要求在每个切削层上，零件都位于一致的同一侧。 | 检查源对象和“侧”设置。毛坯路径段按刀具半径加余量进行偏置，而不是沿其中心线切削。 |
 | 3D 型腔在底部 Z 处报告柄部或刀柄问题 | 刀具上较宽的一段在要求的深度处触及材料；仅接触也会遭拒绝。 | 提高 **零件底部 Z**，或使用伸出能力更长的刀具。这项保守检查不会将侧向空间或先前的切削计算在内。 |
 | 镗孔需要超过 4,096 个环 | 该孔与刀具的组合超出了环规划的上限。 | 检查孔的尺寸，并使用合适的更大刀具。 |
-| `the ... mm hole at (...) is too wide for one helix with a ... mm cutter` | 螺旋镗孔（Helical Bore）的孔宽于单条螺旋线可一直清除到中心的范围：对平底立铣刀而言，该界限为刀具直径的两倍。否则料芯会残留在底面上，或在通孔中松脱。 | 使用 Rings 策略或更大的刀具。 |
+| `the ... mm hole at (...) is too wide for one helix with a ... mm cutter` | 螺旋镗孔（Helical Bore）的孔宽于单条螺旋线可一直清除到中心的范围：对平底立铣刀而言，该界限为刀具直径的两倍。这样料芯会残留在底面上，或在通孔中松脱。 | 使用 Rings 策略或更大的刀具。 |
 | `the helix in the ... mm hole at (...) descends at ... deg, steeper than 15 deg` | 螺旋镗孔（Helical Bore）的孔仅比刀具略宽，因此螺旋线的一圈很短，螺旋线下降时几乎等同于直接下刀。 | 将每层切深（螺旋线的螺距）设为信息中给出的值，或使用 Rings 策略。 |
 | `Side Auto cannot tell which side of the picked ring holds the material at Z ...` | Auto 在环自身所在的高度读取了零件，而两个高度的结果不一致，或者两侧都有材料。 | 自行将 **侧** 设为 Inside 或 Outside。 |
 | `the picked ring at (x, y) meets its wall at no level below the part top Z ...` | 所拾取轮廓环的选定一侧在每个高度层上都位于零件内，因此刀具在顶部只会切削空气。 | 如果该环围成一个孔，请将“侧”设为 Inside；否则请检查刀具范围限制。 |

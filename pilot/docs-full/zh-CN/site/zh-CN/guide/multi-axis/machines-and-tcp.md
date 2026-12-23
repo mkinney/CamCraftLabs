@@ -39,7 +39,7 @@ TCP（也称 RTCP 或 TCPM）是数控系统的一种模式：编程点为刀具
 | 后处理 | 倾斜运动 |
 |---|---|
 | `fanuc.cps` | 当 `machine.rtcp` 为 true 时，每把刀具启用一次 `G43.4 H<tool>`，并以模态方式写出回转轴指令字。以下情况会拒绝（计入警告，阻止后处理）：在没有可倾斜回转轴的机床上出现倾斜、用到机床未声明对应回转轴的字母、在固定循环组内出现倾斜，以及唯一的回转轴声明为沿 -X 方向。 |
-| `doosan-dnm.cps` | 当 `machine.rtcp` 为 true 时，采用相同的 `G43.4` 刀路。当其为 false 时，无 TCP 刀路只对 A 轴工作台分度：需要由机床或后置处理器选项声明回转轴夹紧和松开代码，并拒绝 B 或 C 指令字。 |
+| `doosan-dnm.cps` | 当 `machine.rtcp` 为 true 时，采用相同的 `G43.4` 输出方式。当其为 false 时，无 TCP 输出方式只对 A 轴工作台分度：需要由机床或后置处理器选项声明回转轴夹紧和松开代码，并拒绝 B 或 C 指令字。 |
 | `tormach.cps` | 无 TCP。绕 X 的工作台在工序之间分度；在工序内部转动的 A 轴以 `G93` 写出，并带有后置处理器计算出的 X Y Z 运动。参见[分度加工](@/guide/multi-axis/indexed.md)和[连续 4 轴加工](@/guide/multi-axis/continuous-4-axis.md)。 |
 | `haas.cps` | 无 TCP。绕 X 的 A 轴工作台在工序之间分度；在工序内部转动的 A 轴以 `G93` 写出，并带有后置处理器计算出的 X Y Z 运动；其他任何倾斜都会被拒绝。参见[分度加工](@/guide/multi-axis/indexed.md)和[连续 4 轴加工](@/guide/multi-axis/continuous-4-axis.md)。 |
 | `mach4.cps` | 无 TCP。利用实测的枢轴数据，对 AC 双转台式摇篮工作台进行分度。拒绝回转轴联动。 |

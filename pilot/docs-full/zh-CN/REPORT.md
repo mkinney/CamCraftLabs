@@ -10,17 +10,59 @@
 ## Steps
 
 1. Draft: one Claude Sonnet agent per job of about 1,500 words, with the translator rules, the glossary rows of the job, the errors that came back in earlier languages, and the English page text around the segments.
-2. Refused answers went back to Sonnet once with the reason; what was still refused went to Claude Opus. What Opus could not fix stays open (counted below).
+2. Refused answers went back to Sonnet once with the reason; what was still refused went to Claude Opus. What Opus could not fix stayed open (none is open now).
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read of the segments with a warning, an order, a side or a limit: see "Read 3".
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|
 | docs/user-guide | 81 | 81 | 0 | 0 / 0 (0) | 0 / 2 (2) | 2 / 1 |
-| site/content | 4707 | 4697 | 10 | 25 / 74 (98) | 4 / 21 (24) | 53 / 120 |
+| site/content | 4707 | 4707 | 0 | 25 / 74 (98) | 4 / 21 (24) | 53 / 120 |
+
+The first version of this table said that 10 segments of `site/content` were still refused. On the commit of that version
+`status` already gave 0 segments to translate and `build` left 0 in English: they had been answered later in the run.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning word, a prohibition or a condition (`only`,
+  `not`, `never`, `must`, `no`, `unless`, `except`, `until`, `refuse` and so on), an order word (`before`, `after`, `first`,
+  `then`, `last`, `next`), an axis, a sign, a direction or a side (`climb`, `conventional`, `clockwise`, `left`, `right`,
+  `inside`, `outside`, `above`, `below`, `radial`, `axial` and so on), a limit, a clamp, a spindle, a rapid, a collision or
+  a gouge. That is 3302 of the 5227 segments, in 41 parts of about 80, one reader for each part.
+- **Test of the reader:** 28 faults were put into a copy of 4 parts by a script (left/right, before/after, a lost "only" and
+  so on). The same reader found 24 and reported nothing else. Of the 4 that it missed, 2 did not change the meaning and 1
+  weakened an "only if". The last was a real miss: left for right in one long segment. So a script then compared the side
+  and direction words of the two languages in all segments, and each difference was looked at: no fault.
+
+| Read 3 | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 3 | 6 | 8 |
+| Same fault in another segment, found by a search after the read | 0 | 1 | 1 |
+
+Each correction was compared with the English before it was applied; two got other words than the reader proposed. All went
+through `plan` and `apply`. A fresh reader then read the changed segments again and found nothing. Class A is not above 10,
+so there was no fourth read.
+
+- **A, `456c9322df9052c4` (Agie):** CamCraft enters the nearest wall *of those that have* the lead and the straight length.
+  The page said that it enters the nearest wall, and that this wall has them.
+- **A, `0a21e171af4ab2fa` (Helical Bore refusal):** the core stays *because* the hole is too wide. 否则 (otherwise) said the
+  opposite.
+- **A, `12514f8ba73a089e` (ring links):** the maximum stay-down distance read as a maximum plunge distance.
+- **B:** "step budget" (STEP facets) as a number of steps, in two segments; "Offline only" with a second "only"; a `G43.4`
+  output path as a toolpath; stock (standard) jaw presets as raw stock; **Undo Turn**, which the app's catalogue shows as
+  撤销旋转 (undo a rotation), now has its meaning after it in parentheses. That catalogue row is CamCraft's to correct.
+- **Not applied, `128f193b9fe863ae`:** the reader wanted another word than 毛坯 for the stock that a program leaves. The guide
+  uses 毛坯 for this in its other segments too (for example `a307acfc8474bbed`), so the meaning is not changed.
+- **Not a finding of the read:** `e2525274ecc70619` (the refusals of Rotary Guided) had its 12 whole messages in English
+  only. Each now has the Chinese after it in parentheses. This closes 17 of the glossary flags.
+
+Not read a third time: the 1925 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -79,7 +121,7 @@
 - `site/content` 74d55b82c956ccfb: "Rotary" occurs only in the operation name Rotary Guided (link text), which stays in English. (other sense: rotary)
 - `site/content` 5fd1154a7d56a22e: "rests on the part" is the verb (the cutter touches the part, 贴靠), not material left by an earlier tool; 残料 would be wrong. (other sense: rest)
 - `site/content` 61f35e43254ed8c4: "Passes" occurs only as the name of the app tab (Passes tab), which stays in English; no tool pass is meant. (other sense: pass)
-- `site/content` e2525274ecc70619: All flagged terms stand only inside quoted program messages, which stay in English by rule, so no glossary word is due. Only two also have another sense: "section" is the Geometry section of the app page, and "flute" is the groove on the part that the guides follow, not a cutter's cutting edge (刃). (other sense: section, flute)
+- `site/content` e2525274ecc70619: "section" is the Geometry section of the app page, and "flute" is the groove on the part that the guides follow, not a cutter's cutting edge (刃). The other 17 flags are closed: see "Read 3". (other sense: section, flute)
 - `site/content` 9a430e3a638d42c3: "true touch" means a real, actual contact (真实接触), not runout or truing up the work. (other sense: true)
 - `site/content` 1545a530931d1f3c: "zero" is the numeric value of the Floor stock field (零值, 零, 非零), not a reference point on the workpiece. (other sense: zero)
 - `site/content` f889a7577997e5cb: "zero" is the numeric value of the allowance (零值, 非零余量, 零余量), not a reference point on the workpiece. (other sense: zero)
@@ -149,7 +191,7 @@
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 1042 uses, 874 ok, 166 other sense, 2 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 13983 uses, 12367 ok, 1586 other sense, 30 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 13983 uses, 12382 ok, 1588 other sense, 13 violations.
 
 ## Time and tokens
 
@@ -160,5 +202,7 @@
 | read1 | 95 | 380 | 2010579 | 2647417 | 132751 | 19.27 | 20 |
 | read2 | 95 | 380 | 1952498 | 2626899 | 102864 | 18.20 | 17 |
 | retry | 12 | 48 | 98209 | 190880 | 13502 | 0.55 | 2 |
+| read 3 | 41 | 82 | 1088796 | 26609 | 73159 | 10.18 | 11 |
+| read 3, test and reread | 5 | 10 | 116901 | 3245 | 12665 | 1.19 | 1 |
 
-Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:31 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time without read 3: 2026-12-23 08:36 PST to 2026-12-23 09:31 PST. List price is what the tokens would cost on the API; the run used a subscription.

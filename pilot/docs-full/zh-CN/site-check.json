@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 13983,
-    "ok": 12367,
-    "other_sense": 1586,
+    "ok": 12382,
+    "other_sense": 1588,
     "violations": [
      {
       "page": "guide/check-and-post/machines.md",
@@ -53,91 +53,6 @@
       "page": "guide/multi-axis/machines-and-tcp.md",
       "hash": "4b68ba432bf73d51",
       "term": "path"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "rotary"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "chain"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "ball-nose"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "tool"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "end mill"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stock to leave"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "bull nose"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "axis"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "pass"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "part"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "axial"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "setup"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "stock"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "radial"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "e2525274ecc70619",
-      "term": "lead"
      },
      {
       "page": "guide/operations/operations-2d.md",

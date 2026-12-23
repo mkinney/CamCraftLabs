@@ -25,7 +25,7 @@ aliases = ["guide/workholding/"]
 
 **Add accessory…** 可添加垫铁、1-2-3 块、阶梯垫块、压板夹具或软钳口，每一种都由少量尺寸生成，这些尺寸以后可以编辑。MCP：`add_accessory`、`set_accessory`。
 
-软钳口可以从九种毛坯预设之一开始：4 x 2 x 1 和 4 x 1.5 x 1 的 4 in 钳口，5.2 x 2 x 1 的 5 in 钳口，6 x 2 x 0.75、6 x 2 x 1、6 x 2 x 1.5 和 6 x 2.5 x 1 的 6 in 钳口，以及 8 x 3 x 1 和 8 x 3 x 1.5 的 8 in 钳口（长 x 高 x 厚，单位为英寸）。该列表只是为了方便，并非供应商目录。钳口还记录其螺栓中心距、螺钉（最多 40 个字符的纯文本）和材料（`aluminum` 或 `steel`）。螺栓中心距必须为正值，且小于钳口宽度。目前没有任何功能读取该材料。MCP `add_accessory` 接受 `preset`；`add_accessory` 和 `set_accessory` 接受 `bolt_centres`、`screw` 和 `material`。旧项目加载后保持不变。
+软钳口可以从九种标准规格预设之一开始：4 x 2 x 1 和 4 x 1.5 x 1 的 4 in 钳口，5.2 x 2 x 1 的 5 in 钳口，6 x 2 x 0.75、6 x 2 x 1、6 x 2 x 1.5 和 6 x 2.5 x 1 的 6 in 钳口，以及 8 x 3 x 1 和 8 x 3 x 1.5 的 8 in 钳口（长 x 高 x 厚，单位为英寸）。该列表只是为了方便，并非供应商目录。钳口还记录其螺栓中心距、螺钉（最多 40 个字符的纯文本）和材料（`aluminum` 或 `steel`）。螺栓中心距必须为正值，且小于钳口宽度。目前没有任何功能读取该材料。MCP `add_accessory` 接受 `preset`；`add_accessory` 和 `set_accessory` 接受 `bolt_centres`、`screw` 和 `material`。旧项目加载后保持不变。
 
 ![内置六英寸虎钳将毛坯夹持在垫铁上，面铣和轮廓铣削刀具轨迹避开钳口](../../../images/guide/workholding-vise-toolpath.png)
 
