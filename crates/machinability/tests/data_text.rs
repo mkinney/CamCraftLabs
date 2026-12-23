@@ -3,10 +3,9 @@
 //! language that has every id leaves no English text behind.
 //! Provenance: our own tests.
 
-#[path = "../../findings/tests/data_text_check/mod.rs"]
-mod data_text_check;
+mod data_ids;
 
-use data_text_check::{catalog_problems, english_of, file, files_of, problems};
+use data_ids::check::{file, files_of, problems};
 use machinability::data_texts::{FINISH, MACHINES, MATERIALS, PLAIN, RULE};
 use serde_json::Value;
 
@@ -30,8 +29,13 @@ fn the_rules_have_their_texts_by_id() {
         ids.contains(&format!("machinability.rule.{key}.title")),
         "{ids:?}"
     );
+    // A suggestion is named by the hash of its texts, not by its place in the list.
+    let fix = format!("machinability.rule.{key}.suggestions.");
     assert!(
-        ids.contains(&format!("machinability.rule.{key}.suggestions.0.fix")),
+        ids.iter().any(|id| id
+            .strip_prefix(&fix)
+            .and_then(|rest| rest.strip_suffix(".fix"))
+            .is_some_and(|h| h.len() == 8 && h.chars().all(|c| c.is_ascii_hexdigit()))),
         "{ids:?}"
     );
 }
@@ -54,8 +58,24 @@ fn the_materials_and_the_finish_have_their_texts_by_id() {
             .any(|(id, _)| id.ends_with("aluminum-6061.group")
                 || id == "machinability.materials.note")
     );
+    // A group word that the code matches keeps no id either; the list's headings have one.
+    assert!(!ids.iter().any(|(id, _)| id.ends_with("acetal.group")));
+    assert!(ids.iter().any(|(_, en)| en == "Aluminium"));
     let finish = file("data/machinability/finish.json");
     assert_good(problems::<machinability::finish::Table>(&FINISH, &finish));
+    // A process named by one word is a text too.
+    let names: Vec<String> = FINISH
+        .english("", &finish[0].1)
+        .expect("json")
+        .into_iter()
+        .filter(|(id, _)| {
+            id.starts_with("machinability.finish.processes.") && id.ends_with(".name")
+        })
+        .map(|(_, en)| en)
+        .collect();
+    for want in ["roller burnishing", "honing", "lapping"] {
+        assert!(names.iter().any(|n| n == want), "{want}: {names:?}");
+    }
 }
 
 #[test]
@@ -72,14 +92,14 @@ fn the_files_without_texts_are_named() {
 
 #[test]
 fn a_catalog_may_translate_the_data_texts() {
-    let mut data = english_of(&RULE, &files_of("data/machinability/rules"));
-    data.extend(english_of(
-        &MATERIALS,
-        &file("data/machinability/materials.json"),
-    ));
-    data.extend(english_of(&FINISH, &file("data/machinability/finish.json")));
+    let data = data_ids::all();
     assert!(data.len() > 400, "only {} data texts", data.len());
-    assert_good(catalog_problems(&machinability::text::CATALOGS, &data));
+    assert_good(data_ids::catalog_problems(&machinability::text::CATALOGS));
+    // The catalog check of tests/text.rs takes a data id of another language too.
+    let (id, _) = data.iter().find(|(_, en)| en == "honing").expect("honing");
+    let with = data_ids::with_language("zz", id, "Honen");
+    assert_good(data_ids::catalog_problems(&with));
+    assert_eq!(with.problems().len(), 1);
 }
 
 #[test]

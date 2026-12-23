@@ -49,15 +49,30 @@ pub fn english_of(texts: &DataTexts, files: &[(String, String)]) -> Vec<(String,
 }
 
 /// What is wrong with `catalogs` when the ids of another language may also be the ids of `data`
-/// ([`Catalogs::problems_with`]), and an id that two data texts share.
+/// ([`Catalogs::problems_with`]), and an id that two different data texts share (two items of a
+/// list with the same texts share their ids, and one translation serves both).
 pub fn catalog_problems(catalogs: &Catalogs, data: &[(String, String)]) -> Vec<String> {
     let mut out = catalogs.problems_with(data);
-    let mut ids: Vec<&str> = data.iter().map(|(id, _)| id.as_str()).collect();
+    let mut ids: Vec<&(String, String)> = data.iter().collect();
     ids.sort_unstable();
-    for pair in ids.windows(2).filter(|p| p[0] == p[1]) {
-        out.push(format!("two data texts have the id {}", pair[0]));
+    ids.dedup();
+    for pair in ids.windows(2).filter(|p| p[0].0 == p[1].0) {
+        out.push(format!("two data texts have the id {}", pair[0].0));
     }
     out
+}
+
+/// `catalogs` with one more language `tag` that has the one text `id`.
+pub fn with_language(catalogs: &Catalogs, tag: &'static str, id: &str, text: &str) -> Catalogs {
+    let id: &'static str = Box::leak(id.to_string().into_boxed_str());
+    let text: &'static str = Box::leak(text.to_string().into_boxed_str());
+    let entries: findings::catalog::Entries = Box::leak(vec![(id, text)].into_boxed_slice());
+    let mut others = catalogs.others.to_vec();
+    others.push((tag, entries));
+    Catalogs {
+        english: catalogs.english,
+        others: Box::leak(others.into_boxed_slice()),
+    }
 }
 
 /// The mark that stands for the text `id` in the test language `zz`.

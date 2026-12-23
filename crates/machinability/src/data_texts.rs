@@ -26,6 +26,7 @@ pub const RULE: DataTexts = DataTexts {
         "severity",
         "when",
     ],
+    matched: &[],
 };
 
 /// data/machinability/materials.json.
@@ -46,6 +47,9 @@ pub const MATERIALS: DataTexts = DataTexts {
         "need",
         "thread_engage",
     ],
+    // A material's `group` is an id that the code matches (`freeform::Table::feed`, the ISO
+    // letters of `material::group_text`); the `group` of the list is a heading, shown.
+    matched: &["plastic", "composite", "wood"],
 };
 
 /// data/machinability/finish.json.
@@ -61,6 +65,7 @@ pub const FINISH: DataTexts = DataTexts {
         "kinds",
         "severity",
     ],
+    matched: &[],
 };
 
 /// data/machinability/machines.json: a machine is named by its maker and model, the same in every
@@ -85,6 +90,7 @@ pub const MACHINES: DataTexts = DataTexts {
         "camcraft_commit",
         "camcraft_file",
     ],
+    matched: &[],
 };
 
 /// The files with sources, ids and numbers only: rules.json, freeform.json, counterbores.json
@@ -105,6 +111,7 @@ pub const PLAIN: DataTexts = DataTexts {
         "unit",
         "kind",
     ],
+    matched: &[],
 };
 
 /// The file `key` (a rule id, or "" for a file that is one table) of the kind `texts`, as `T`,

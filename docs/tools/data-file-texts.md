@@ -6,9 +6,14 @@ finish names come from the table files. These files stay the English text. Each
 text that a user reads has an id made from its place in the file:
 
     mold.rule.CAST-DRAFT.title
-    mold.rule.CAST-DRAFT.suggestions.0.fix
+    mold.rule.CAST-DRAFT.suggestions.d4fdb124.fix
     mold.table.materials.rows.pp.name
     machinability.materials.materials.aluminum-6061.name
+
+An item of a list (a suggestion) is named by a short hash of its
+English texts, not by its place, so reordering a list keeps each
+translation with its item. When an item's English changes, it gets a
+new id, and the catalog test names the old translation.
 
 A language's catalog (`crates/mold/src/catalog/`, `crates/machinability/src/text/`)
 may give a text for such an id. When the file is read in that language, the

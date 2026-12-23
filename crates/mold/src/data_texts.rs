@@ -22,12 +22,14 @@ pub const RULE: DataTexts = DataTexts {
         "seeded_by",
         "severity",
     ],
+    matched: &[],
 };
 
 /// The fields of a table row (processes.json, materials.json, crucibles.json, machines/): its
-/// name and the words of a value (`aluminium or steel halves, ...`). A one-word value that the
-/// code matches (`under`, `about`) does not read as a text and keeps no id.
+/// name and the words of a value (`aluminium or steel halves, ...`, `vise`).
 const ROW_SHOWN: &[&str] = &["name", "text"];
+/// The words of a value that the code matches (`cast_part::show`) keep no id.
+const ROW_MATCHED: &[&str] = &["under", "about"];
 const ROW_NOT_SHOWN: &[&str] = &[
     "note",
     "page",
@@ -49,6 +51,7 @@ pub const TABLE: DataTexts = DataTexts {
     prefix: "mold.table",
     shown: ROW_SHOWN,
     not_shown: ROW_NOT_SHOWN,
+    matched: ROW_MATCHED,
 };
 
 /// One file per machine in data/mold/machines/; machines.json keeps only its note.
@@ -57,6 +60,7 @@ pub const MACHINE: DataTexts = DataTexts {
     prefix: "mold.machine",
     shown: ROW_SHOWN,
     not_shown: ROW_NOT_SHOWN,
+    matched: ROW_MATCHED,
 };
 
 /// rules.json (its service tips are checked against the rules, and no output shows them),
@@ -78,4 +82,5 @@ pub const PLAIN: DataTexts = DataTexts {
         "question",
         "default_open",
     ],
+    matched: &[],
 };

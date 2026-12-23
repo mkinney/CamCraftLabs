@@ -3,10 +3,9 @@
 //! language that has every id leaves no English text behind.
 //! Provenance: our own tests.
 
-#[path = "../../findings/tests/data_text_check/mod.rs"]
-mod data_text_check;
+mod data_ids;
 
-use data_text_check::{catalog_problems, english_of, file, files_of, problems};
+use data_ids::check::{file, files_of, problems};
 use mold::data::Table;
 use mold::data_texts::{MACHINE, PLAIN, RULE, TABLE};
 use serde_json::Value;
@@ -20,27 +19,26 @@ fn the_rules_have_their_texts_by_id() {
     let rules = files_of("data/mold/rules");
     assert!(rules.len() > 80, "{} rules", rules.len());
     assert_good(problems::<mold::rules::Rule>(&RULE, &rules));
-    let ids = RULE.english(
-        "CAST-DRAFT",
-        &rules
-            .iter()
-            .find(|(k, _)| k == "CAST-DRAFT")
-            .expect("rule")
-            .1,
-    );
+    let draft = rules.iter().find(|(k, _)| k == "CAST-DRAFT").expect("rule");
+    let ids = RULE.english("CAST-DRAFT", &draft.1);
     let ids: Vec<String> = ids.expect("json").into_iter().map(|(id, _)| id).collect();
+    // A suggestion is named by the hash of its texts, not by its place in the list.
+    let json: Value = serde_json::from_str(&draft.1).expect("json");
+    let first = RULE.item_key(&json["suggestions"][0], "suggestions");
     for want in [
-        "title",
-        "why",
-        "numbers",
-        "suggestions.0.fix",
-        "suggestions.0.trade_off",
+        "title".to_string(),
+        "why".to_string(),
+        "numbers".to_string(),
+        format!("suggestions.{first}.fix"),
+        format!("suggestions.{first}.trade_off"),
     ] {
         assert!(
             ids.contains(&format!("mold.rule.CAST-DRAFT.{want}")),
             "{want}: {ids:?}"
         );
     }
+    // The hash is part of the id that a translator keeps: the example of the decision file.
+    assert_eq!(first, "d4fdb124");
 }
 
 #[test]
@@ -65,11 +63,23 @@ fn the_tables_have_their_names_and_worded_values_by_id() {
         )),
         "{ids:?}"
     );
-    // A word that the code matches keeps no id.
+    // A word that the code matches keeps no id; one shown word has one.
     assert!(
         !ids.iter()
             .any(|(_, text)| text == "under" || text == "about")
     );
+    assert!(ids.iter().any(|(_, text)| text == "polyethylene"));
+    let vise = MACHINE
+        .english(
+            "galomb-b100",
+            &machines
+                .iter()
+                .find(|(k, _)| k == "galomb-b100")
+                .expect("machine")
+                .1,
+        )
+        .expect("json");
+    assert!(vise.iter().any(|(_, text)| text == "vise"), "{vise:?}");
 }
 
 #[test]
@@ -88,15 +98,14 @@ fn the_files_without_texts_are_named() {
 
 #[test]
 fn a_catalog_may_translate_the_data_texts() {
-    let mut data = english_of(&RULE, &files_of("data/mold/rules"));
-    for name in ["processes", "materials", "crucibles"] {
-        let mut files = file(&format!("data/mold/{name}.json"));
-        files[0].0 = name.to_string();
-        data.extend(english_of(&TABLE, &files));
-    }
-    data.extend(english_of(&MACHINE, &files_of("data/mold/machines")));
+    let data = data_ids::all();
     assert!(data.len() > 600, "only {} data texts", data.len());
-    assert_good(catalog_problems(&mold::catalog::CATALOGS, &data));
+    assert_good(data_ids::catalog_problems(&mold::catalog::CATALOGS));
+    // The catalog check of tests/catalog.rs takes a data id of another language too.
+    let (id, _) = data.iter().find(|(_, en)| en == "vise").expect("vise");
+    let with = data_ids::with_language("zz", id, "Schraubstock");
+    assert_good(data_ids::catalog_problems(&with));
+    assert_eq!(with.problems().len(), 1);
 }
 
 #[test]
