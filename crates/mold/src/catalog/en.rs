@@ -213,6 +213,8 @@ const S_TO_W: Entries = &[
     ("uniform.measure", "change {change} mm within {d} mm"),
     ("uniform.repeat.every", "The same step is found at {n} places, every {gap} degrees around the pull axis."),
     ("uniform.repeat.like", "A like step of {lo} to {hi} mm is found at {n} places, every {gap} degrees around the pull axis."),
+    ("uniform.repeat.like.some", "A like step of {lo} to {hi} mm is found at {n} places around the pull axis."),
+    ("uniform.repeat.some", "The same step is found at {n} places around the pull axis."),
     ("uniform.what", "the wall goes from {thick} to {thin} mm within {d} mm"),
     // The wall against the material's range. The nominal wall is the usual wall of the part.
     ("wall.faces.measure", "wall {t} mm"),

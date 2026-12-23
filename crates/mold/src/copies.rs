@@ -174,14 +174,22 @@ fn place(
     }
 }
 
-/// How the step stands on all the copies of `n` turns: the first turn that is not a step, or a
-/// step at every one. A smaller pattern is worth trying only when the copies differ
-/// (CamCraftLabs#1062); a step on the same walls that is under the tolerance at a copy is not a
-/// step of a smaller pattern there (CamCraftLabs#1061).
+/// How the step stands on all the copies of `n` turns: `Differs` when the copies differ at any
+/// turn, else `Under` when the step is under the tolerance at any, else a step at every one
+/// (`None`). A smaller pattern is worth trying only when the copies differ (CamCraftLabs#1062); a
+/// step on the same walls that is under the tolerance at a copy is not a step of a smaller pattern
+/// there (CamCraftLabs#1061). Every turn is looked at, so the answer does not hang on which of
+/// them comes first.
 pub(crate) fn fit(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Option<Place> {
-    (1..n)
-        .map(|k| place(part, step, k, n))
-        .find(|p| !matches!(p, Place::Step(_)))
+    let mut out = None;
+    for k in 1..n {
+        match place(part, step, k, n) {
+            Place::Differs => return Some(Place::Differs),
+            Place::Under => out = Some(Place::Under),
+            Place::Step(_) => {}
+        }
+    }
+    out
 }
 
 /// True when the step is there on every copy: at every turned place both ends stand on the same
@@ -204,3 +212,7 @@ pub(crate) fn step_changes(
     };
     (0..n).filter_map(change).collect()
 }
+
+#[cfg(test)]
+#[path = "copies_tests.rs"]
+mod tests;

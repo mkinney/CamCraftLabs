@@ -33,9 +33,12 @@ around the pull axis" for the flutes of the cup, while the undercut, whose 8 pla
 `uniform.repeat.like`; `uniform.repeat.every` stays for the rows whose changes show the same.
 
 The turns stay apart from the places: `ring::Repeat::turns` is the turns of the pattern and
-`ring::Repeat::count` the measured places, so "every {gap} degrees" remains the spacing of the
-pattern, `360 / turns`, and not `360 / count`, which for a partial pattern would be an average
-spacing of the measured places and not the pattern's own.
+`ring::Repeat::count` the measured places. A row names a spacing, "every {gap} degrees" with
+`360 / turns`, only when its step is at every turn of the pattern (`count == turns`). A partial
+pattern names none: the undercut's 8 places are 8 of the 36 turns, not evenly spaced,
+and not 8 places every 10 degrees, and `360 / count` would be an average, not a spacing. Its text is
+`uniform.repeat.some` ("The same step is found at 8 places around the pull axis.") or
+`uniform.repeat.like.some` with the range.
 
 With the smaller patterns of CamCraftLabs#1062 (`copies::counts` tries every divisor of the
 copies, largest first) the two rules meet: a step whose ends stand on the same walls at every copy
@@ -44,7 +47,11 @@ smaller one through only the copies where it is over, a row of places that are n
 the part (the cup gave a fifth row, "4 places, every 90.0 degrees"). `copies::fit` says why a
 pattern fails: when the copies differ (`Place::Differs`, the arms of two thicknesses of #1062) the
 smaller patterns are tried; when the walls are the same and the step is under the tolerance
-(`Place::Under`) none is, and the step goes on as a failed step, as before #1062.
+(`Place::Under`) none is, and the step goes on as a failed step, as before #1062. `copies::fit`
+looks at every turn before it answers, and a turn where the copies differ wins over one under the
+tolerance: stopping at the first turn that is not a step made the answer hang on the order of the
+copies (nine pads with steps of 0.40, 0.27 and 0.65 mm in turn gave `Under` for the 0.40 mm step,
+and `Differs` with the 0.27 and 0.65 mm pads swapped).
 
 **Why.** The issue's audit found 11 of the 54 such rows on the stored parts (pull +Z) claiming
 more places than have the step, all of them on milling parts and mold halves, while the 22 rows on

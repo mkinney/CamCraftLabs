@@ -347,18 +347,17 @@ pub fn uniform(
             let gap = f1(std::f64::consts::TAU.to_degrees() / turns as f64);
             // The steps of a row are "the same" only when they show the same change; when they
             // differ, the text gives the range rather than claiming one step (CamCraftLabs#1061).
+            // A spacing only when the step is at every turn of its pattern: the places of a
+            // partial one need not be evenly spaced (CamCraftLabs#1061 review).
             let (lo, hi) = range;
-            let repeat = if f2(lo) != f2(hi) {
-                tr!(
-                    "uniform.repeat.like",
-                    lo = f2(lo),
-                    hi = f2(hi),
-                    n = count,
-                    gap = gap
-                )
-            } else {
-                tr!("uniform.repeat.every", n = count, gap = gap)
+            let key = match (f2(lo) != f2(hi), count == turns) {
+                (true, true) => "uniform.repeat.like",
+                (true, false) => "uniform.repeat.like.some",
+                (false, true) => "uniform.repeat.every",
+                (false, false) => "uniform.repeat.some",
             };
+            let (lo, hi) = (f2(lo), f2(hi));
+            let repeat = tr!(key, lo = lo, hi = hi, n = count, gap = gap);
             format!("{base}. {repeat}")
         };
         out.push(hit(

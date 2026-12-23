@@ -64,3 +64,21 @@ fn the_flutes_of_the_cup_give_a_like_step_with_the_range() {
     assert!(what.contains("16 places"), "{what}");
     assert!(!what.contains("The same step"), "{what}");
 }
+
+/// A row whose step is at only some turns of its pattern claims no spacing (review of
+/// CamCraftLabs#1061): the 8 places of the undercut are 8 of 36 turns, not evenly spaced.
+#[test]
+fn a_partial_pattern_claims_no_spacing() {
+    let path = format!(
+        "{}/../../data/machinability/solidcraft/undercut.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let c = mold::check_file(&path, &Settings::default()).expect("the undercut checks");
+    let rows = uniform(&c);
+    let what = rows
+        .iter()
+        .find(|w| w.contains("8 places"))
+        .expect("the row of 8");
+    assert!(what.contains("8 places around the pull axis"), "{what}");
+    assert!(!what.contains("degrees"), "{what}");
+}
