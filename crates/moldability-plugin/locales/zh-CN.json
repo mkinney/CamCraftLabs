@@ -178,7 +178,7 @@
   "section.threads": {"from": "23244ec6", "text": "螺纹"},
   "section.walls": {"from": "13883432", "text": "壁"},
   "severity.costly": {"from": "6c029dbf", "text": "成本高"},
-  "severity.note": {"from": "1440c15d", "text": "注意"},
+  "severity.note": {"from": "1440c15d", "text": "备注"},
   "severity.unsafe": {"from": "ee250557", "text": "不安全"},
   "severity.will_fail": {"from": "240c66db", "text": "按此设计无法制造"},
   "status.checked": {"from": "2fd81f1a", "text": "已检查。点击检查发现可查看相应的面。"},

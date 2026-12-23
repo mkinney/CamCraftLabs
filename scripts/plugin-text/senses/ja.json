@@ -1,6 +1,8 @@
 {
   "_note": "The molding sense of plain words, and the glossary's word where data/glossary has several. Agent choice, not reviewed by a native speaker (CamCraftLabs#1107).",
   "words": {
+    "costly": "as a severity: コスト高",
+    "note": "as a severity: 注記 (a hint: ヒント)",
     "mold": "金型; of silicone: シリコーン型; for sand: 砂型",
     "to mold, molded": "成形する, 成形した; injection molded: 射出成形",
     "tool": "型 (of a mold; never 切削工具)",
