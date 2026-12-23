@@ -1,0 +1,11 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for cs: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+400	injection molding	forming a part by forcing molten plastic into a closed mold	cs	vstřikování plastů	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	cs	pryskyřice	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	cs	elastomer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	cs	kalení	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: by heating and fast cooling; vytvrzování is for resin
+523	press brake	machine that bends sheet between a punch and a die	cs	ohraňovací lis	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	cs	podprogram	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	cs	polární souřadnice	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	cs	řezání laserem	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	cs	přímková plocha	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation
