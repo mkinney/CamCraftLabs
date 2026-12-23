@@ -42,4 +42,4 @@ the agent word in `lookup` and `export --best`. The agent row stays, below it.
 - The other product terms (machining checks, sheet metal, parameters, cutting processes) in every
   language, and the molding terms in the other languages. The French moulage guide in the library
   could not be opened by the reader (file too large) and was not read.
-- Vendor manuals and Wikidata for the product terms; a native check of every row.
+- Vendor manuals for the product terms; a native check of every row. Wikidata: [its own pass](product-wikidata.md).

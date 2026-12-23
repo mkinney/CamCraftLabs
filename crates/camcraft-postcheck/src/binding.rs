@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{block_words::WordForm, words::WordRule};
+use crate::{block_words::WordForm, tool_number::ToolWord, words::WordRule};
 
 pub use crate::builtin::BUILTIN;
 
@@ -184,6 +184,12 @@ pub enum Rule {
     /// A word that some codes need, or the values that the control takes for it.
     Word {
         word: WordRule,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A word that names a tool of the tool table.
+    ToolNumber {
+        tool: ToolWord,
         severity: Severity,
         fact: FactRef,
     },

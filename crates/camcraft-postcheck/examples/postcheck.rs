@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-use camcraft_postcheck::{Binding, Limits, Report, check};
+use camcraft_postcheck::{Binding, Limits, Report, TableUse, check};
 
 struct Args {
     control: String,
@@ -71,7 +71,20 @@ fn read_program(path: &str, stdin: &mut impl Read) -> io::Result<String> {
     Ok(text)
 }
 
-fn print(path: &str, r: &Report, max: usize) {
+/// What the report says about the tool table of the limits; `given` when the limits have one.
+fn table_note(used: TableUse, given: bool) -> Option<&'static str> {
+    match used {
+        TableUse::NotGiven => {
+            Some("not checked: tools against the tool table (give \"tools\" in --limits)")
+        }
+        TableUse::NoRule if given => {
+            Some("not checked: tools against the tool table (no fact for this control)")
+        }
+        _ => None,
+    }
+}
+
+fn print(path: &str, r: &Report, max: usize, table_given: bool) {
     let errors = r
         .findings
         .iter()
@@ -116,6 +129,9 @@ fn print(path: &str, r: &Report, max: usize) {
             "  not checked: {why} ({n} of the first {} kept)",
             r.skipped.len()
         );
+    }
+    if let Some(note) = table_note(r.tool_table, table_given) {
+        println!("  {note}");
     }
     let not: Vec<&str> = r.not_covered().map(|c| c.name()).collect();
     if !not.is_empty() {
@@ -178,7 +194,8 @@ fn main() -> ExitCode {
                 Err(e) => eprintln!("{path}: {e}"),
             }
         } else {
-            print(label, &report, args.max);
+            let table = limits.as_ref().is_some_and(|l| l.tools.is_some());
+            print(label, &report, args.max, table);
         }
     }
     if failed {
@@ -194,6 +211,15 @@ mod tests {
 
     fn args(words: &[&str]) -> Result<Args, String> {
         parse(words.iter().map(|w| (*w).into()))
+    }
+
+    #[test]
+    fn a_tool_table_that_is_missing_or_not_used_is_said() {
+        let note = |t, given| table_note(t, given).unwrap_or_default();
+        assert!(note(TableUse::NotGiven, false).contains("--limits"));
+        assert!(note(TableUse::NoRule, true).contains("no fact"));
+        assert_eq!(table_note(TableUse::NoRule, false), None);
+        assert_eq!(table_note(TableUse::Checked, true), None);
     }
 
     #[test]
