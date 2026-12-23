@@ -29,6 +29,7 @@ pub const CONDITIONS: &[&str] = &[
     TOE_CLAMPS,
     OWN_HOLES,
     PLATE_CLAMPS,
+    RAW_STOCK,
     SOFT_JAWS,
     STOCK_LEFT,
     TABS_FRAME,
@@ -41,6 +42,7 @@ pub const TAPE_GLUE_VACUUM: &str = "tape_glue_vacuum";
 pub const TOE_CLAMPS: &str = "toe_clamps";
 pub const OWN_HOLES: &str = "own_holes";
 pub const PLATE_CLAMPS: &str = "plate_clamps";
+pub const RAW_STOCK: &str = "raw_stock";
 pub const SOFT_JAWS: &str = "soft_jaws";
 pub const STOCK_LEFT: &str = "stock_left";
 pub const TABS_FRAME: &str = "tabs_frame";

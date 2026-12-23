@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the smallest width of a convex outline lies square to one of its
 //! edges (a known property, used in rotating calipers).
 
-use crate::brep::{Brep, Face};
+use crate::brep::Brep;
 use crate::geom::{V, cross, dot, unit};
 
 /// Distances within this (mm) count as the same.
@@ -75,7 +75,7 @@ pub fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
 /// The smallest width of the points in the plane of `u` and `v`: the smallest distance between two
 /// parallel lines with all of them between. One of the lines lies on an edge of the convex
 /// outline, so each edge is tried.
-pub fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
+fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
     let hull = hull(of, u, v);
     let width = hull
         .windows(2)
@@ -91,51 +91,13 @@ pub fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
     if width == f64::MAX { 0.0 } else { width }
 }
 
-/// The whole part lies over the face `id`, seen square to `u` and `v`: each of its points is
-/// inside the convex outline of the face.
-pub fn covers(brep: &Brep, id: usize, u: V, v: V) -> bool {
-    let Some(face) = brep.faces.iter().find(|f| f.id == id) else {
-        return false;
-    };
-    let hull = hull(face.vertices.iter(), u, v);
-    let all = brep.faces.iter().flat_map(|f| f.vertices.iter());
-    let points: Vec<[f64; 2]> = all.map(|q| [dot(*q, u), dot(*q, v)]).collect();
-    let mut edges = hull.windows(2).filter_map(|e| {
-        let long = (e[1][0] - e[0][0]).hypot(e[1][1] - e[0][1]);
-        (long > TOL).then_some((e[0], e[1], long))
-    });
-    hull.len() > 3 && edges.all(|(a, b, long)| points.iter().all(|q| turn(a, b, *q) / long >= -TOL))
-}
-
-/// The whole part, seen square to `u` and `v`, lies in a box round the face that is drawn along one
-/// of the edges of the face's convex outline. For a rectangular face this is the face itself.
-pub fn boxed(brep: &Brep, face: &Face, u: V, v: V) -> bool {
-    let own = hull(face.vertices.iter(), u, v);
-    let part = hull(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v);
-    let range = |of: &[[f64; 2]], a: [f64; 2]| {
-        of.iter()
-            .map(|q| q[0] * a[0] + q[1] * a[1])
-            .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
-    };
-    own.windows(2).any(|e| {
-        let (x, y) = (e[1][0] - e[0][0], e[1][1] - e[0][1]);
-        let long = x.hypot(y);
-        let along = [x / long, y / long];
-        long > TOL
-            && [along, [-along[1], along[0]]].iter().all(|a| {
-                let (face, all) = (range(&own, *a), range(&part, *a));
-                all.0 >= face.0 - TOL && all.1 <= face.1 + TOL
-            })
-    })
-}
-
 /// Twice the area of the triangle `a`, `b`, `c`; positive when `c` lies left of `a` to `b`.
-fn turn(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> f64 {
+pub(crate) fn turn(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> f64 {
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 }
 
 /// The convex outline of the points in the plane of `u` and `v`, counterclockwise and closed.
-fn hull<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> Vec<[f64; 2]> {
+pub(crate) fn hull<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> Vec<[f64; 2]> {
     let mut points: Vec<[f64; 2]> = of.map(|q| [dot(*q, u), dot(*q, v)]).collect();
     points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     // The lower half of the outline from left to right, then the upper half back.

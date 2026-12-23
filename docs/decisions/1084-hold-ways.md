@@ -39,6 +39,14 @@ the stock, so the plan does not list it as cut while a setup looks along the axi
 plan lists it. A face that no setup finishes alone is listed by each setup that cuts a part of it,
 and a setup that cuts the round face is never offered a chuck or V jaws. Before this the plan said that a setup cuts
 the same face that the advice gripped. The number of setups does not change.
+The stock is a block or a bar, not both: when the round face is the surface of the stock, a flat along
+the bar is cut, although it lies on the box round the part. The score does not count it (as before).
+
+**The order of the setups counts.** A side that a later setup cuts is not there yet, so the plan's line
+and the advice do not grip it. They take another pair, or say that the stock is still on those sides:
+the hold `stock` in the JSON, and the way `raw_stock`. MACH-HOLD does not depend on this. The face
+to sit on may be cut later, because the stock under it is as flat.
+
 The line of a part that sits on a face no longer names screws through its own holes, and names
 tape, glue and vacuum for a thin part only; the line of a pair that is too wide says that the
 vise is too small for the parallel faces, because V jaws or soft jaws may still fit. Advice that
@@ -58,8 +66,14 @@ The conditions, with the choices that no book numbers:
   offered the vise, with its ends named.
 - `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"
   without a number). A comparison with the part's width made almost every block "low".
+- A part that is lower than `min_grip` by the tolerance of MACH-THIN-PART gets no jaws when it has a face
+  to sit on. One with no such face keeps its pair: the mesh of a round bar is a little thinner than the bar.
 - The face to sit on is at least `min_grip` wide at its narrowest, and the part does not overhang a
-  box drawn round it along one of its own edges. The plan's line, MACH-HOLD and the advice share
+  box drawn round it along one of its own straight edges. A round face has none: there the box lies along
+  a flat side of the part. A round edge is measured as the arc (`src/foot.rs`). Measured as the chords
+  of the mesh, up to 0.05 mm inside the arc, a disc with a flat in its top overhung its own bottom, and
+  MACH-HOLD said that nothing holds it. A box at any angle was tried and dropped: it lost the
+  MACH-HOLD of two stored parts whose boss hangs over the side that they lie on. The plan's line, MACH-HOLD and the advice share
   this check (`plan::seat`). Before, both were read along the file's axes: a strip 2 mm wide passed
   for 3 mm of grip when it lay at 45 degrees, and MACH-HOLD was silent. A turned part
   now gets the MACH-HOLD of the same part lying straight: it can gain one, and it loses one that
@@ -67,12 +81,16 @@ The conditions, with the choices that no book numbers:
   convex outline of the face; MACH-HOLD does not, because a corner that stands out is no reason to
   say that a part cannot be held.
 - `v_jaw`, `chuck_collet`: the cylinder goes round about 300 degrees or more (`cyl`'s own reading) and
-  is at least `min_grip` long. The setup must not cut it.
+  is at least `min_grip` long. The setup must not cut it, and a flat or slot that it cuts along the
+  round face must stay `min_grip` away from the end that is held (V jaws under a lying bar: above its
+  middle), or the tool meets the jaws.
 - `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
   it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
 - `own_holes`: at least two holes, because one screw lets the part turn, all finished by earlier setups.
   When this setup or a later one still cuts the wall of a hole, that hole does not count: the tool
   would meet the screw, or the hole does not go through yet.
+  Nothing of the part may lie in the hole or over it: two blind holes on one line, one from each side,
+  read as one hole. The reason gives the smallest diameter, because no source gives a limit for the screw.
   The flat face round each hole on the tool side must stay: the screw heads stand on it, and a
   setup that faces it would run the tool into them.
 - Jaws and edge clamps meet the outermost points of the part: an uncut boss behind the cut sides

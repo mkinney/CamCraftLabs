@@ -6,10 +6,11 @@
 
 use crate::access::Access;
 use crate::brep::{Brep, Face};
+use crate::foot::Foot;
 use crate::geom::{V, cross, dot, unit};
 use crate::roundstock;
 use crate::settings::{Settings, label};
-use crate::sizes::{boxed, square_to, width};
+use crate::sizes::{extent, square_to};
 use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
 
@@ -32,6 +33,9 @@ pub enum Hold {
     Vise { faces: [usize; 2] },
     /// The same, but the two faces are `gap` mm apart, farther than the vise of the settings opens.
     WideVise { faces: [usize; 2], gap: f64 },
+    /// No such pair is finished: the jaws hold the stock on sides that a later setup cuts, or the
+    /// round stock that this setup cuts flats on.
+    Stock,
     /// No vise pair: the part sits on this plane face (a fixture plate, tape or glue, vacuum).
     Seat { face: usize },
     /// No clamp pair and no flat face to sit on.
@@ -53,14 +57,30 @@ pub struct Setup {
 
 /// The plan of the chosen setups `set` (direction indices).
 pub fn plan(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup> {
-    let cut = assign(brep, acc, set, s);
+    let (cut, flats) = assign(brep, acc, set, s);
     set.iter()
-        .zip(cut)
-        .map(|(&k, faces)| Setup {
-            side: label(s.directions[k]),
-            direction: s.directions[k],
-            hold: hold(brep, s.directions[k], &faces, s.min_grip, s.vise_width),
-            faces,
+        .enumerate()
+        .map(|(j, &k)| {
+            let d = s.directions[k];
+            let later = cut[j + 1..].concat();
+            let hold = match hold_before(brep, d, (&cut[j], &later), s.min_grip, s.vise_width) {
+                // The flats of a bar are cut out of round stock, which is there to hold it by.
+                Hold::None if !flats.is_empty() => {
+                    let mut rest = cut[j].clone();
+                    rest.retain(|f| !flats.contains(f));
+                    match hold(brep, d, &rest, s.min_grip, s.vise_width) {
+                        Hold::None => Hold::None,
+                        _ => Hold::Stock,
+                    }
+                }
+                hold => hold,
+            };
+            Setup {
+                side: label(d),
+                direction: d,
+                faces: cut[j].clone(),
+                hold,
+            }
         })
         .collect()
 }
@@ -70,7 +90,9 @@ pub fn plan(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup
 /// (CamCraftLabs#1084), so that no setup grips a face that it still has to cut. The surface of the
 /// stock is not cut, unless `machine_stock_faces` is set: flat, or the round face of a bar that a
 /// setup looks along (from the sides only, the score counts that face as cut, and so does this).
-fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usize>> {
+/// The stock is one or the other: a flat along a round bar is cut, although it lies on the box
+/// round the part. These flats are the second list.
+fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<usize>>, Vec<usize>) {
     let nf = brep.faces.len();
     let mut reach = vec![vec![0.0; set.len()]; nf];
     let mut total = vec![0.0; nf];
@@ -85,17 +107,21 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usi
             }
         }
     }
-    let round = roundstock::find(brep, s.min_grip)
-        .filter(|r| {
-            let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
-            set.iter().any(along)
-        })
-        .map_or(Vec::new(), |r| r.faces);
+    let round = roundstock::find(brep, s.min_grip).filter(|r| {
+        let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
+        !s.machine_stock_faces && set.iter().any(along)
+    });
+    let flats: Vec<usize> = round.as_ref().map_or(Vec::new(), |r| {
+        let flat = |f: &&Face| brep.is_stock_face(f) && dot(f.normal, r.axis).abs() < ALIGN;
+        brep.faces.iter().filter(flat).map(|f| f.id).collect()
+    });
+    let round = round.map_or(Vec::new(), |r| r.faces);
     let most: Vec<Option<usize>> = brep
         .faces
         .iter()
         .map(|f| {
-            if !s.machine_stock_faces && (brep.is_stock_face(f) || round.contains(&f.id)) {
+            let surface = brep.is_stock_face(f) && !flats.contains(&f.id);
+            if !s.machine_stock_faces && (surface || round.contains(&f.id)) {
                 return None;
             }
             let best = reach[f.id].iter().enumerate();
@@ -121,14 +147,15 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usi
             }
         }
     }
-    (0..set.len())
+    let cut = (0..set.len())
         .map(|j| {
             let cuts = |f: &usize| {
                 most[*f] == Some(j) || (most[*f].is_some() && rest[*f][j] > SHARE * total[*f])
             };
             (0..nf).filter(cuts).collect()
         })
-        .collect()
+        .collect();
+    (cut, flats)
 }
 
 fn planes(brep: &Brep) -> impl Iterator<Item = &Face> {
@@ -152,12 +179,28 @@ fn all_vertices(brep: &Brep) -> impl Iterator<Item = &V> {
 /// `cut` are machined in this setup: a vise pair first, else a face to sit on. `vise` is how far
 /// the vise opens; a pair farther apart still counts as a way to hold (a larger vise).
 pub fn hold(brep: &Brep, d: V, cut: &[usize], grip: f64, vise: f64) -> Hold {
-    if let Some(Pair { faces, gap, .. }) = narrowest_pair(brep, d, cut, grip) {
+    hold_before(brep, d, (cut, &[]), grip, vise)
+}
+
+/// The same, when setups after this one cut the faces `later`: until then the stock is still on
+/// them, so the jaws do not close on them. Whether the part can be held does not depend on `later`.
+/// A face to sit on may be cut later: the stock under it is as flat.
+pub fn hold_before(
+    brep: &Brep,
+    d: V,
+    (cut, later): (&[usize], &[usize]),
+    grip: f64,
+    vise: f64,
+) -> Hold {
+    if let Some(Pair { faces, gap, .. }) = narrowest_pair(brep, d, (cut, later), grip) {
         return if gap <= vise + 1e-6 {
             Hold::Vise { faces }
         } else {
             Hold::WideVise { faces, gap }
         };
+    }
+    if narrowest_pair(brep, d, (cut, &[]), grip).is_some() {
+        return Hold::Stock;
     }
     match seat(brep, d, cut, grip) {
         Some(face) => Hold::Seat { face },
@@ -184,9 +227,19 @@ pub struct Pair {
 /// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
 /// with no part of the part beside the jaws in that band (the part does not overhang them). Of
 /// all such pairs the one that needs the smallest opening, and of equal ones the longest: the one
-/// a machinist closes the vise on (CamCraftLabs#1084).
-pub fn narrowest_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<Pair> {
-    let sides = jaw_faces(brep, d, cut);
+/// a machinist closes the vise on (CamCraftLabs#1084). None of the faces `later` either, which later
+/// setups cut. A part that is lower than `grip` by the tolerance of MACH-THIN-PART sits on its flat
+/// face; one with no such face keeps its pair, because the mesh of a round part is that much low.
+pub fn narrowest_pair(
+    brep: &Brep,
+    d: V,
+    (cut, later): (&[usize], &[usize]),
+    grip: f64,
+) -> Option<Pair> {
+    if extent(brep, d) < grip - 1e-6 && seat(brep, d, cut, grip).is_some() {
+        return None;
+    }
+    let sides = jaw_faces(brep, d, &[cut, later].concat());
     let mut all: Vec<Pair> = pairs(&sides, d, grip).collect();
     // Sizes that differ only by rounding are equal: then the first pair in the file.
     let round = |x: f64| (x / TOL).round();
@@ -247,8 +300,8 @@ fn clear(brep: &Brep, d: V, p: &Pair) -> bool {
 
 /// A plane face at the bottom (normal `-d`, on the lowest level of the part along `d`), not cut
 /// in this setup, at least `grip` wide at its narrowest, under the whole part (the part does not
-/// overhang a box round the face). Both are measured along the face's own edges, so they do not
-/// depend on how the part is turned in the file (CamCraftLabs#1084).
+/// overhang a box round the face). The box lies along the edges of the face or the sides of the
+/// part, so the answer does not depend on how the part is turned in the file (CamCraftLabs#1084).
 pub fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
     let low = all_vertices(brep)
         .map(|p| dot(*p, d))
@@ -257,7 +310,10 @@ pub fn seat(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<usize> {
     planes(brep)
         .filter(|f| dot(f.normal, d) <= -ALIGN && !cut.contains(&f.id))
         .filter(|f| (range(f, d).0 - low).abs() < TOL)
-        .find(|f| width(f.vertices.iter(), u, v) >= grip - TOL && boxed(brep, f, u, v))
+        .find(|f| {
+            let foot = Foot::of(brep, f, u, v);
+            foot.width() >= grip - TOL && foot.boxes(brep, u, v)
+        })
         .map(|f| f.id)
 }
 
@@ -283,6 +339,7 @@ pub fn hold_text(h: &Hold) -> String {
         Hold::WideVise { faces: [a, b], gap } => {
             tr!("plan.hold.wide", a = a, b = b, gap = f1(*gap))
         }
+        Hold::Stock => t("plan.hold.stock").into(),
         Hold::Seat { face } => tr!("plan.hold.seat", face = face),
         Hold::None => t("plan.hold.none").into(),
     }

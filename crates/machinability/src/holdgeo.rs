@@ -4,14 +4,16 @@
 //! Provenance: our own geometry; the choices that no book numbers are named in
 //! docs/decisions/1084-hold-ways.md.
 
-use crate::brep::Brep;
-use crate::geom::{Mesh, V, cross, dot, unit};
+use crate::brep::{Brep, Face};
+use crate::cyl::CylGroup;
+use crate::foot::Foot;
+use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::holdways as ways;
 use crate::outline::{Outline, outline};
 use crate::plan::{self, Pair, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
-use crate::sizes::{covers, extent, narrowest, square_to, thickness};
+use crate::sizes::{extent, narrowest, square_to, thickness};
 use crate::text::{f1, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
@@ -20,12 +22,17 @@ const LOW: f64 = 4.0;
 const HOLES: usize = 2;
 /// Axes within about 1 degree count as the same direction.
 const ALIGN: f64 = 0.9998;
+/// Distances within this (mm) count as the same.
+const TOL: f64 = 1e-3;
 
 /// Round stock that the setup leaves uncut.
 pub struct Round {
     stock: roundstock::Round,
     /// The axis is along the tool; else it lies square to the tool.
     pub standing: bool,
+    /// The setup cuts nothing where V jaws, and where a chuck, would close on the round face.
+    v_jaw: bool,
+    chuck: bool,
 }
 
 /// The geometry of one setup that the ways are matched against.
@@ -36,15 +43,19 @@ pub struct Facts {
     thickness: f64,
     /// The part's smallest width square to the tool, however the part is turned.
     across: f64,
-    /// The vise pair with the smallest opening, and the part's extent along those jaws.
+    /// The vise pair with the smallest opening, and the part's extent along those jaws. No setup
+    /// after this one cuts it, nor the round stock: neither is there before it is cut.
     pair: Option<(Pair, f64)>,
     pub round: Option<Round>,
+    /// The opening of the closest pair, and round stock, that a later setup may still cut.
+    stock_pair: Option<f64>,
+    stock_round: bool,
     outline: Outline,
     /// The flat face under the whole part.
     seat: Option<usize>,
-    /// Through holes along the tool that the setups before this one finished, with a face for the
-    /// screw heads that this setup leaves.
-    holes: usize,
+    /// The radius of each through hole along the tool that the setups before this one finished,
+    /// with a face for the screw heads that this setup leaves.
+    holes: Vec<f64>,
 }
 
 /// The facts of the setup `p`, which comes after the setups `before`; `rest` is `p` and the setups
@@ -58,7 +69,9 @@ pub fn facts(
 ) -> Facts {
     let d = p.direction;
     let (u, v) = square_to(d);
-    let pair = plan::narrowest_pair(brep, d, &p.faces, s.min_grip).map(|pair| {
+    let later: Vec<usize> = rest.iter().skip(1).flat_map(|p| p.faces.clone()).collect();
+    let taken = [&p.faces[..], &later].concat();
+    let pair = plan::narrowest_pair(brep, d, (&p.faces, &later), s.min_grip).map(|pair| {
         let along = extent(brep, unit(cross(pair.normal, d)));
         (pair, along)
     });
@@ -67,10 +80,15 @@ pub fn facts(
         thickness: thickness(brep, d),
         across: narrowest(brep, u, v),
         pair,
-        round: round_stock(brep, p, s.min_grip),
-        outline: outline(brep, mesh, d, &p.faces, s.min_grip),
-        seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|f| covers(brep, *f, u, v)),
-        holes: earlier_holes(brep, before, rest, p),
+        round: round_stock(brep, p, &taken, s.min_grip),
+        stock_pair: plan::narrowest_pair(brep, d, (&p.faces, &[]), s.min_grip).map(|p| p.gap),
+        stock_round: round_stock(brep, p, &p.faces, s.min_grip).is_some(),
+        outline: outline(brep, mesh, d, (&p.faces, &later), s.min_grip),
+        seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|id| {
+            let face = brep.faces.iter().find(|f| f.id == *id);
+            face.is_some_and(|f| Foot::of(brep, f, u, v).covers(brep, u, v))
+        }),
+        holes: earlier_holes(brep, mesh, before, rest, p),
     }
 }
 
@@ -111,12 +129,12 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
         ways::V_JAW => f
             .round
             .as_ref()
-            .filter(|r| 2.0 * r.stock.radius <= limit)
+            .filter(|r| r.v_jaw && 2.0 * r.stock.radius <= limit)
             .map(|r| {
                 let (d, l) = (f1(2.0 * r.stock.radius), f1(r.stock.length));
                 tr!("holdways.reason.v_jaw", d = d, l = l)
             }),
-        ways::CHUCK_COLLET => f.round.as_ref().map(|r| {
+        ways::CHUCK_COLLET => f.round.as_ref().filter(|r| r.chuck).map(|r| {
             let (d, l) = (f1(2.0 * r.stock.radius), f1(r.stock.length));
             if r.standing {
                 tr!("holdways.reason.chuck_collet", d = d, l = l)
@@ -132,10 +150,11 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
             .seat
             .filter(|_| thin && f.outline.opposite)
             .map(|_| tr!("holdways.reason.toe_clamps", h = f1(f.height))),
-        ways::OWN_HOLES => f
-            .seat
-            .filter(|_| f.holes >= HOLES)
-            .map(|face| tr!("holdways.reason.own_holes", n = f.holes, face = face)),
+        ways::OWN_HOLES => f.seat.filter(|_| f.holes.len() >= HOLES).map(|face| {
+            let d = 2.0 * f.holes.iter().copied().fold(f64::MAX, f64::min);
+            let n = f.holes.len();
+            tr!("holdways.reason.own_holes", n = n, d = f1(d), face = face)
+        }),
         ways::PLATE_CLAMPS => f.seat.filter(|_| gripped.is_none()).and_then(|face| {
             // The clamps press on the top or on two edges: this setup must leave one of them.
             if f.across > limit && (f.outline.top || f.outline.opposite) {
@@ -156,15 +175,24 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 vise = vise
             ))
         }),
+        ways::RAW_STOCK => {
+            // The jaws open at least this far: the stock is no smaller than the part.
+            let opens = |w: Option<f64>| w.is_some_and(|w| w <= limit);
+            let none = f.round.is_none() && f.outline.jaws.is_none();
+            let sides = f.stock_round || (!thin && opens(f.outline.stock_jaws));
+            let stock = f.pair.is_none() && (opens(f.stock_pair) || (none && sides));
+            stock.then(|| tr!("holdways.reason.raw_stock"))
+        }
         ways::SOFT_JAWS => f
             .outline
             .jaws
             .filter(|w| gripped.is_none() && !thin && *w <= limit)
             .map(|w| tr!("holdways.reason.soft_jaws", w = f1(w), vise = vise)),
         ways::STOCK_LEFT => {
-            // Not beside a way that holds the part by its uncut sides.
-            let held = f.pair.is_some() || f.round.is_some() || (thin && f.outline.opposite);
-            let none = f.outline.cut && f.outline.jaws.is_none() && !held;
+            // Not beside a way that holds the part by the sides that this setup leaves.
+            let thin = thin && f.outline.stock_opposite;
+            let held = f.stock_pair.is_some() || f.stock_round || thin;
+            let none = f.outline.cut && f.outline.stock_jaws.is_none() && !held;
             none.then(|| tr!("holdways.reason.stock_left"))
         }
         ways::TABS_FRAME => {
@@ -176,16 +204,76 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
 }
 
 /// The round stock that this setup can be held by: its axis is along the tool or square to it, and
-/// the setup does not cut its round face.
-fn round_stock(brep: &Brep, p: &Setup, grip: f64) -> Option<Round> {
+/// its round face is none of the faces `taken`. A flat or a slot that `p` cuts along the round face
+/// must stop short of the jaws, or the tool meets them.
+fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) -> Option<Round> {
     let stock = roundstock::find(brep, grip)?;
     let along = dot(stock.axis, p.direction).abs();
     let square = !(0.02..ALIGN).contains(&along);
-    let free = stock.faces.iter().all(|f| !p.faces.contains(f));
-    (square && free).then_some(Round {
-        standing: along > 0.5,
+    if !square || stock.faces.iter().any(|f| taken.contains(f)) {
+        return None;
+    }
+    let standing = along > 0.5;
+    // The faces that `p` cuts and that open the round face.
+    let off = |q: V| {
+        let w = sub(q, stock.origin);
+        len(sub(w, scale(stock.axis, dot(w, stock.axis))))
+    };
+    let opens = |f: &&Face| {
+        p.faces.contains(&f.id) && f.vertices.iter().any(|q| off(*q) > stock.radius - TOL)
+    };
+    let open: Vec<&Face> = brep.faces.iter().filter(opens).collect();
+    let low = |f: &Face, a: V| {
+        f.vertices
+            .iter()
+            .map(|q| dot(*q, a))
+            .fold(f64::MAX, f64::min)
+    };
+    // None of them within `grip` of the end of the part that `a` points away from.
+    let end = |a: V| {
+        let foot = brep
+            .faces
+            .iter()
+            .map(|f| low(f, a))
+            .fold(f64::MAX, f64::min);
+        open.iter().all(|f| low(f, a) >= foot + grip - TOL)
+    };
+    let (v_jaw, chuck) = if standing {
+        let foot = end(p.direction);
+        (foot, foot)
+    } else {
+        // V jaws hold a lying bar up to its middle; the chuck takes one of its ends.
+        let middle = dot(stock.origin, p.direction);
+        let over = |f: &&Face| {
+            dot(f.normal, stock.axis).abs() > ALIGN || low(f, p.direction) > middle + TOL
+        };
+        let ends = end(stock.axis) || end(scale(stock.axis, -1.0));
+        (open.iter().all(over), ends)
+    };
+    (v_jaw || chuck).then_some(Round {
         stock,
+        standing,
+        v_jaw,
+        chuck,
     })
+}
+
+/// Nothing of the part lies in a hole or over its ends: a screw goes in and through. Two blind holes
+/// from both sides on one line are read as one hole, with the wall between them inside it.
+fn clear(mesh: &Mesh, g: &CylGroup) -> bool {
+    let axis = unit(g.axis);
+    let (u, v) = square_to(axis);
+    let far = len(sub(mesh.hi, mesh.lo)) + 1.0;
+    let below = sub(g.centre, scale(axis, far));
+    // The middle, and eight lines just inside the wall.
+    let near = (0..8).map(|k| {
+        let (s, c) = (f64::from(k) * std::f64::consts::FRAC_PI_4).sin_cos();
+        let r = 0.8 * g.radius;
+        add(below, add(scale(u, r * c), scale(v, r * s)))
+    });
+    std::iter::once(below)
+        .chain(near)
+        .all(|o| !mesh.blocked(o, axis))
 }
 
 /// The through holes along the tool of `p` whose walls the setups `before` finished: there is a hole
@@ -194,10 +282,16 @@ fn round_stock(brep: &Brep, p: &Setup, grip: f64) -> Option<Round> {
 /// into the screw, and a hole that a later setup finishes does not go through yet. The head of the
 /// screw lies on a flat face round the hole on the tool side: a hole counts only when `p` does not
 /// cut that face, or the tool would meet the head.
-fn earlier_holes(brep: &Brep, before: &[Setup], rest: &[Setup], p: &Setup) -> usize {
+fn earlier_holes(
+    brep: &Brep,
+    mesh: &Mesh,
+    before: &[Setup],
+    rest: &[Setup],
+    p: &Setup,
+) -> Vec<f64> {
     let d = p.direction;
     if before.is_empty() {
-        return 0;
+        return Vec::new();
     }
     let cuts = |of: &[Setup], f: &usize| of.iter().any(|p| p.faces.contains(f));
     let made = |f: &usize| cuts(before, f) && !cuts(rest, f);
@@ -205,11 +299,13 @@ fn earlier_holes(brep: &Brep, before: &[Setup], rest: &[Setup], p: &Setup) -> us
         .iter()
         .filter(|g| g.is_hole() && dot(unit(g.axis), d).abs() > 0.99)
         .filter(|g| g.faces.iter().all(made) && crate::holes::is_through(brep, g))
+        .filter(|g| clear(mesh, g))
         .filter(|g| {
             let mut heads = around(brep, &g.faces, d).peekable();
             heads.peek().is_some() && heads.all(|f| !p.faces.contains(&f))
         })
-        .count()
+        .map(|g| g.radius)
+        .collect()
 }
 
 /// The flat faces towards the tool that share an edge with the faces of a hole.

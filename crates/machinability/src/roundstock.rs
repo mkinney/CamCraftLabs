@@ -13,6 +13,8 @@ const ALIGN: f64 = 0.9998;
 
 pub struct Round {
     pub axis: V,
+    /// A point on the axis.
+    pub origin: V,
     pub radius: f64,
     /// Its length along the axis.
     pub length: f64,
@@ -56,6 +58,7 @@ pub fn find(brep: &Brep, grip: f64) -> Option<Round> {
         let area: f64 = same.iter().map(|g| g.area).sum();
         (length >= grip - TOL && area >= 5.2 * radius * length).then(|| Round {
             axis,
+            origin: o,
             radius,
             length,
             faces: same.iter().map(|g| g.id).collect(),

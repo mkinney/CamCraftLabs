@@ -25,11 +25,14 @@ const TOL: f64 = 1e-3;
 pub struct Outline {
     /// The setup cuts some of them.
     pub cut: bool,
-    /// Two opposite sides stay uncut, of any size.
+    /// Two opposite sides are finished and stay uncut, of any size.
     pub opposite: bool,
-    /// Two opposite sides stay uncut with enough area for jaws (`grip` by `grip`): how far the
-    /// jaws must open for the closest two, square to those sides.
+    /// Two opposite sides are finished and stay uncut, with enough area for jaws (`grip` by
+    /// `grip`): how far the jaws must open for the closest two, square to those sides.
     pub jaws: Option<f64>,
+    /// The same two when a later setup may still cut them: the stock is on them until then.
+    pub stock_opposite: bool,
+    pub stock_jaws: Option<f64>,
     /// A flat top (`grip` by `grip`) stays uncut, with nothing over it.
     pub top: bool,
 }
@@ -39,7 +42,10 @@ struct Side {
     middle: V,
     corners: [V; 3],
     area: f64,
+    /// The jaws cannot press on it.
     cut: bool,
+    /// A later setup cuts it, and this one does not.
+    later: bool,
 }
 
 /// The uncut sides that one jaw closing against `c` presses on: their area and the sum of their
@@ -92,9 +98,16 @@ fn directions(sides: &[Side]) -> Vec<V> {
     out
 }
 
-/// The outline of the part square to the tool direction `d`, when the setup cuts the faces `cut`.
-/// A side counts when nothing of the part lies in front of it.
-pub fn outline(brep: &Brep, mesh: &Mesh, d: V, cut: &[usize], grip: f64) -> Outline {
+/// The outline of the part square to the tool direction `d`, when the setup cuts the faces `cut`
+/// and the setups after it the faces `later`. A side counts when nothing of the part lies in front
+/// of it.
+pub fn outline(
+    brep: &Brep,
+    mesh: &Mesh,
+    d: V,
+    (cut, later): (&[usize], &[usize]),
+    grip: f64,
+) -> Outline {
     let mut sides: Vec<Side> = Vec::new();
     let mut top = 0.0;
     for t in &mesh.tris {
@@ -115,6 +128,7 @@ pub fn outline(brep: &Brep, mesh: &Mesh, d: V, cut: &[usize], grip: f64) -> Outl
                 corners: [t.a, t.b, t.c],
                 area: t.area,
                 cut: is_cut,
+                later: !is_cut && later.contains(&t.face),
             });
         }
     }
@@ -124,19 +138,32 @@ pub fn outline(brep: &Brep, mesh: &Mesh, d: V, cut: &[usize], grip: f64) -> Outl
         top: top >= least,
         ..Outline::default()
     };
-    for c in directions(&sides) {
-        let Some((one, n)) = jaw(brep, &sides, c) else {
+    (out.stock_opposite, out.stock_jaws) = grips(brep, &sides, least);
+    (out.opposite, out.jaws) = (out.stock_opposite, out.stock_jaws);
+    if sides.iter().any(|x| x.later) {
+        sides.iter_mut().for_each(|x| x.cut |= x.later);
+        (out.opposite, out.jaws) = grips(brep, &sides, least);
+    }
+    out
+}
+
+/// Two opposite sides that are not cut: whether there are any, and how far jaws must open for the
+/// closest two of at least the area `least`.
+fn grips(brep: &Brep, sides: &[Side], least: f64) -> (bool, Option<f64>) {
+    let (mut opposite, mut jaws) = (false, None);
+    for c in directions(sides) {
+        let Some((one, n)) = jaw(brep, sides, c) else {
             continue;
         };
-        let Some((other, m)) = jaw(brep, &sides, scale(c, -1.0)) else {
+        let Some((other, m)) = jaw(brep, sides, scale(c, -1.0)) else {
             continue;
         };
-        out.opposite = true;
+        opposite = true;
         if one.min(other) >= least {
             // The jaws stand square to the sides they press on, not to the direction tried.
             let open = extent(brep, unit(sub(n, m)));
-            out.jaws = Some(out.jaws.map_or(open, |w| w.min(open)));
+            jaws = Some(jaws.map_or(open, |w: f64| w.min(open)));
         }
     }
-    out
+    (opposite, jaws)
 }
