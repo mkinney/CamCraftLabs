@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 10354,
-    "ok": 9446,
-    "other_sense": 901,
+    "ok": 9439,
+    "other_sense": 908,
     "violations": [
      {
       "page": "guide/getting-started/first-4axis-part.md",

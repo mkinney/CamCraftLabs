@@ -169,7 +169,7 @@ UI에서 인덱스 오프셋 `n`에 대한 컨트롤러의 명칭을 표시하�
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | 커프(mm), `control`/`computer`, 선택적 높이(mm)와 지연 시간(초), `auto`/`stated`, 역방향입니다. ENDSECTION에서 지워집니다. |
 | `Contour`, `ContourRole`, `ParentContour`, `SmallHole` | 토치 윤곽 ID, `outer`/`inner`/`open`, 선택적 상위 윤곽과 이송 속도 계수입니다. |
 | `EdmCondition`, `WireSide` | 와이어 조건 ID와 `die`/`punch` 설명입니다. 와이어 이동은 와이어 중심 경로를 나타냅니다. |
-| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | 싱커 조건, 픽업(mm), 회전(orbit) 종류와 반경입니다. 현재 싱커 포스트 프로세서는 회전(orbit)을 거부합니다. |
+| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | 싱커 조건, 픽업(mm), 요동(orbit) 종류와 반경입니다. 현재 싱커 포스트 프로세서는 요동(orbit)을 거부합니다. |
 | `WireTaper`, `WireU`, `WireV`, `WireFourAxis` | 테이퍼 각도(도), 상부 가이드 오프셋(mm), 또는 4축 페어링 설명입니다. |
 | `WireTaperDialect`, `WireCorner`, `WirePlane`, `WireAngle` | 각도 워드 방식 테이퍼: `angle`, `mitre`/`cone`, 프로그래밍된 평면 Z, 부호 있는 각도입니다. 해당하는 경우 U/V를 대신합니다. |
 

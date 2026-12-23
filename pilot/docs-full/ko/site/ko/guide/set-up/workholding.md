@@ -77,7 +77,7 @@ CamCraft에는 진공 테이블이나 슬랫 모델이 없습니다. 라우터�
 | 부품 또는 소재 안에 고정구를 배치함 | 경고: 부품이 "would sit inside the fixture"(고정구 안에 놓이게 됨), 또는 소재가 "would sink into the fixture"(고정구 속으로 파고들게 됨) | 다시 배치하거나 다시 메이트 |
 | 이어받은 셋업의 소재 안에 척 조가 있음 | 고정구가 이전 셋업에 대해 "stands inside the stock carried from"(이어받은 소재 안에 있음) | 고정구를 옮김 |
 | 척 정격을 초과하는 G97 | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm"(공작물 회전수가 해당 셋업의 공작물 고정 최대 회전수를 초과함) | 공구의 rpm을 낮추거나, 척의 실제 정격을 지정 |
-| C축 선삭이 정격을 초과하거나, C 속도가 지정되지 않음 | "turns the work on the C axis ... over setup 'NAME''s workholding maximum"(C축에서 공작물을 회전하여 해당 셋업의 공작물 고정 최대값을 초과함), 또는 "the machine states no C rate"(기계에 C 속도가 지정되지 않음) | 척의 실제 정격 또는 기계의 C 속도를 지정 |
+| C축 회전이 정격을 초과하거나, C 속도가 지정되지 않음 | "turns the work on the C axis ... over setup 'NAME''s workholding maximum"(C축에서 공작물을 회전하여 해당 셋업의 공작물 고정 최대값을 초과함), 또는 "the machine states no C rate"(기계에 C 속도가 지정되지 않음) | 척의 실제 정격 또는 기계의 C 속도를 지정 |
 | 가져온 고정구의 벌림 폭을 편집함 | "is not a built-in vise (an imported fixture has a fixed shape)"(내장 바이스가 아니며, 가져온 고정구는 형상이 고정되어 있음) | 사용할 벌림 폭으로 모델링하거나, 내장 바이스를 사용 |
 | 1 rpm 미만이거나 상한을 넘는 제한값 | "a workholding maximum must be at least 1 rpm" | 실제 정격을 입력 |
 

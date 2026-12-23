@@ -139,7 +139,7 @@ Fanuc 포스트 프로세서 옵션의 **Header & comments** 그룹에 있는 **
 
 ### 셋업 사이의 정지
 
-셋업 변경 정지의 경우 Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL, TinyG는 M0 또는 M1 앞에서 Z를 올리고 다음 셋업의 이름을 표시합니다. 일반 작업 정지는 기존 동작을 유지합니다. Heidenhain은 섹션의 작업 안전 거리를 사용하며, 안전 거리가 없거나 안전하지 않으면 거부합니다. 공구 끝이 이미 그 높이보다 위에 있으면 그대로 유지합니다. Carvera는 셋업 변경 정지를 거부합니다. 순정 Makera 펌웨어가 M0과 M1 중 어느 것도 정지로 구현하지 않기 때문입니다. **Between setups**에서 **One file per setup** 또는 **Run straight on**을 선택하십시오. Sinumerik은 기계 후퇴가 없으면 거부합니다. 이것이 모든 기계에서 안전한 홈 위치를 보장하지는 않습니다. 실행하기 전에 후퇴와 셋업을 점검하십시오.
+셋업 변경 정지의 경우 Haas, Mazak, Doosan DNM, Sinumerik, Heidenhain, grblHAL, TinyG는 M0 또는 M1 앞에서 Z를 올리고 다음 셋업의 이름을 표시합니다. 일반 작업 정지는 기존 동작을 유지합니다. Heidenhain은 섹션의 작업 안전 거리 높이를 사용하며, 안전 거리 높이가 없거나 안전하지 않으면 거부합니다. 공구 끝이 이미 그 높이보다 위에 있으면 그대로 유지합니다. Carvera는 셋업 변경 정지를 거부합니다. 순정 Makera 펌웨어가 M0과 M1 중 어느 것도 정지로 구현하지 않기 때문입니다. **Between setups**에서 **One file per setup** 또는 **Run straight on**을 선택하십시오. Sinumerik은 기계 후퇴가 없으면 거부합니다. 이것이 모든 기계에서 안전한 홈 위치를 보장하지는 않습니다. 실행하기 전에 후퇴와 셋업을 점검하십시오.
 
 ### Heidenhain DIN/ISO 및 Klartext
 

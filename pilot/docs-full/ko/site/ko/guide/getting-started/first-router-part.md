@@ -46,7 +46,7 @@ camcraft-cli process examples/first-router-part.camproj -o first-router-part.nc
 
 마지막 절삭까지 주변 시트가 부품을 단단히 잡아 주도록 작업 순서를 안쪽에서 바깥쪽으로 정합니다([작업 순서](@/guide/check-and-post/order-of-operations.md)와 [2D 작업](@/guide/operations/operations-2d.md) 참조):
 
-1. **`Drill1` (Drill 탭 > Drill).** 시트가 아직 완전히 온전할 때 `router-part`에서 **Detect holes**를 클릭하여 네 개의 관통 구멍을 작업에 추가합니다. **Cycle**은 `Auto`로 두고(`4 mm` 펙 드릴 깊이를 설정하면 `grblhal.cps`가 `G73` 칩 브레이크 펙 드릴을 출력합니다), 안전 거리 **Clearance**는 `Top of stock + 15 mm`, 후퇴 높이 **Retract**는 `Top of stock + 5 mm`, 절삭유는 **Coolant = Off**로 둡니다. 감지된 관통 구멍에는 `12 mm` 소재 아래로 전체 직경 부분이 더 관통하는 `1 mm`(여기에 `118°` 드릴 팁 분량 `1.803 mm` 추가)가 포함됩니다. 포스트 프로세서가 출력하는 드릴 바닥 깊이는 `G54`에서 `-14.803 mm`입니다(첫 번째 구멍은 `G73 X53 Y50 Z-14.803 R0 Q4 F115`). 드릴을 실행하기 전에 이 깊이를 확인하십시오.
+1. **`Drill1` (Drill 탭 > Drill).** 시트가 아직 완전히 온전할 때 `router-part`에서 **Detect holes**를 클릭하여 네 개의 관통 구멍을 작업에 추가합니다. **Cycle**은 `Auto`로 두고(`4 mm` 펙 드릴 깊이를 설정하면 `grblhal.cps`가 `G73` 칩 브레이크 펙 드릴을 출력합니다), 안전 거리 높이 **Clearance**는 `Top of stock + 15 mm`, 후퇴 높이 **Retract**는 `Top of stock + 5 mm`, 절삭유는 **Coolant = Off**로 둡니다. 감지된 관통 구멍에는 `12 mm` 소재 아래로 전체 직경 부분이 더 관통하는 `1 mm`(여기에 `118°` 드릴 팁 분량 `1.803 mm` 추가)가 포함됩니다. 포스트 프로세서가 출력하는 드릴 바닥 깊이는 `G54`에서 `-14.803 mm`입니다(첫 번째 구멍은 `G73 X53 Y50 Z-14.803 R0 Q4 F115`). 드릴을 실행하기 전에 이 깊이를 확인하십시오.
 2. **`2D Pocket1` (2D 탭 > Pocket).** `EM-0600-4FL`을 사용하여 `50 × 30 × 4 mm` 중앙 오목부의 바닥면을 선택합니다. `Waterline` 전략, **Entry = Helix**(헬리컬 반경 `1.2 mm`), 스텝 오버 `3 mm`, 절입 깊이 `2 mm`, 플런지 이송 속도 `400 mm/min`를 사용하고 절삭유는 **Coolant = Off**로 설정합니다.
 3. **`2D Contour1` (2D 탭 > Contour — 마지막, 고정 탭 사용).** 같은 `EM-0600-4FL` 플랫 엔드밀을 사용하여 `router-part`의 외곽 하단 모서리 체인을 선택하면 `Drill` -> `Pocket` -> `Contour` 윤곽 가공 순서에서 수동 공구 교환(`T1 M6` -> `T2 M6`)은 한 번만 수행됩니다:
    - **Side = Outside**와 커터 보정 **In computer**(`G40`)를 유지합니다.
@@ -77,11 +77,11 @@ S7500 M3
 
 ## 자주 발생하는 라우터 거부
 
-`.nc` 파일이 작성되기 전에 여러 안전 장치가 라우터 작업물을 보호합니다([포스트 처리와 검증](@/guide/check-and-post/posting.md) 및 [거부 참조](@/guide/reference/refusals.md) 참조):
+`.nc` 파일이 작성되기 전에 여러 안전 장치가 라우터 작업을 보호합니다([포스트 처리와 검증](@/guide/check-and-post/posting.md) 및 [거부 참조](@/guide/reference/refusals.md) 참조):
 
 - **`G41` / `G42` 커터 보정:** `grblhal.cps`는 Control(컨트롤) 또는 Wear(마모) 보정을 해당 항목을 명시한 메시지와 함께 거부합니다(`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). **In computer**를 선택한 상태로 두십시오.
 - **리지드 태핑(`G84`):** `grblhal.cps`는 `G84` 태핑 사이클을 거부합니다(`rigid tapping (G84) is not in grblHAL's G-code set`).
-- **안전 거리 또는 후퇴 높이 누락 / `AfterOperation::Home`:** `grblhal.cps`는 안전 거리 평면이나 후퇴 평면이 지정되지 않은 작업을 거부하며, 작업 뒤의 `Home` 동작도 거부합니다.
+- **안전 거리 높이 또는 후퇴 높이 누락 / `AfterOperation::Home`:** `grblhal.cps`는 안전 거리 평면이나 후퇴 평면이 지정되지 않은 작업을 거부하며, 작업 뒤의 `Home` 동작도 거부합니다.
 - **주축 회전수 제한:** `24000`를 초과하는 RPM 값(또는 음수이거나 유한하지 않은 값)은 `Sienci AltMill 4x4`의 스핀들 범위에 따라 거부됩니다.
 - **grblHAL에서의 프로빙:** 프로빙 작업은 `grblhal.cps`에서 거부됩니다.
 - **섕크 유효장 및 테이블 / 고정구 충돌:** 더 굵은 섕크를 가진 공구로 사용 가능한 `flute_len`를 초과하는 깊은 컷아웃을 가공하거나, 툴패스가 고정구 또는 Z 한계와 충돌하면 검증에 실패하고 포스트 프로세서 출력이 차단됩니다.

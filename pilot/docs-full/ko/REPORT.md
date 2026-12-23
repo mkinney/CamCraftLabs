@@ -14,15 +14,69 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 4 class A in 5113 warning segments (0.08 in 100).
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 0 (0) | not run | 0 / 2 |
-| site/content | 4726 | 4697 | 29 | 34 / 68 (102) | 4 / 24 (28) | not run | 10 / 97 |
+| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 0 (0) | 0 / 0 (0) | 0 / 2 |
+| site/content | 4726 | 4726 | 0 | 34 / 68 (102) | 4 / 24 (28) | 4 / 27 (28) | 10 / 97 |
+
+The first version of this table had 4697 accepted and 29 still refused for `site/content`. At that commit `status` already gave
+0 segments to translate and `build` left 0 in English: the refused ones had been answered later in the run. No segment is open.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of the
+agent that ran the read, not separate `claude -p` runs.
+
+- **What was read:** a script listed each segment whose English has a warning or a prohibition, `only`, `not`, `never`, `must`,
+  `no`, `without`, `unless`, `until`, an order word, a step, an axis, a direction, a side, a sign, a limit, a clamp, a
+  spindle, a rapid, a plunge, a retract, a collision or a gouge. That is 3720 of the 5227 different segments (337 of the user
+  guide, 3383 of the site), in 46 parts of about 80, one reader for each part. Each reader had the translator rules and a list
+  of 20 errors that came back in other languages and in the earlier reads, and logged for each segment the English words that
+  carry the instruction and the Korean words that carry the same. All 3720 segments are in the logs.
+- **Test of the readers:** each part had 2 planted errors (a side, a limit, an order or a lost "not"), only in the reader's
+  copy. The readers found 92 of 92. These errors are plainer than most real ones, so this does not prove that nothing is left.
+- **Change on the way:** parts 1 to 5 were read twice. The first readers knew the number of planted errors, wrote no log and
+  named only those; their answers were not used.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 4 | 27 | 28 |
+| Same faults in other segments, found by a search after read 3 | 0 | 15 | 15 |
+| Read again after the correction (the 44 changed segments and the true text of the 92 test segments) | 0 | 0 | 0 |
+
+Each correction was compared with the English before it was applied; 17 of the 28 got other words than the reader proposed. All went through `apply`.
+
+- **A, finish allowance:** the material on top of **Stock to leave** read as if the finishing passes cut away the stock to
+  leave too (`65648ca585cf5bbe`).
+- **A, EDM orbit** as *회전*, a spinning electrode (`bd4f23ecdc3439e8`). Now *요동(orbit)*.
+- **Clearance height as a distance:** *안전 거리* alone, for a height setting. Now *안전 거리 높이*, as in the other segments. The
+  readers named 11 (1 as A, 10 as B); 8 were changed, and the search found 11 more.
+- **Stock to leave** as *정삭 여유* alone, which can be read as the setting **Finish allowance**. Now *정삭 여유(Stock to leave)*.
+  7 named (1 as A, 6 as B) and 2 more from the search, on the 2D operations page. *정삭 여유* is the glossary word and stays elsewhere.
+- **Feed direction** as *이송 속도 방향*, the direction of a feed rate. Now *이송 방향*. 1 named, 2 more from the search.
+- **Flank of a cone** as *이면* (2). Now *옆면*.
+- **Single ones:** "more than" as *이상* (`6508e442c8925f0f`), C-axis turning as *선삭* (`e8bb0055a6b00f60`), a wire threading hole
+  that read as a screw thread (`b8b443d7da4f53ef`), a lost "up" (`5a38407625fd8a12`), "with material beside it" tied to the part
+  and not to the edge run (`a5883648d8468020`), a job as a workpiece (`7727ac5017046be9`), an added "between"
+  (`f179920751f54150`), and "as a spindle or a lathe body" as a comparison (`a43bcce1468e054a`).
+- **Not taken (3, all B):** *안전 거리 Z* for "Clearance Z" (`a8bc44d8e7734de6`, `896f35fbd46d417b`, `c495255aad64987f`). The Z says that
+  it is a height, and *안전 거리* is the glossary word.
+
+**No read 4.** The limit was more than 10 of class A; the readers gave 4. Two of these 4 are faults that the readers gave class B in
+all other places (clearance height, stock to leave). Counted as A everywhere, they would make 20. They are not counted so here,
+because both texts use the glossary word for the English term and give the same number to type in.
+
+**Page error closed.** One reference in `agie-wire-edm` did not give the translated heading (`85791cf4a8324cc6`). `check` finds no
+page error now.
+
+**Open for the native reader and the glossary.** The glossary has *안전 거리* for a clearance and *안전 높이* for a clearance height,
+and the check asks for the first in both. The pages say *안전 거리 높이*, which is clear but long.
+
+Not read a third time: the 1507 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -128,10 +182,12 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 750 uses, 681 ok, 69 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 10354 uses, 9446 ok, 901 other sense, 7 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 750 uses, 681 ok, 69 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 10354 uses, 9439 ok, 908 other sense, 7 violations.
 
 ## Time and tokens
+
+Without read 3: its tokens were not recorded in this form.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

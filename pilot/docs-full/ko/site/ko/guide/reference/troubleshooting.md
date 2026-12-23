@@ -104,7 +104,7 @@ one. Never write a message here that was not copied from the code. -->
 
 **의미.** 전체 프로그램을 시뮬레이션한 결과, 여러 격자 셀에서 부품의 재료가 제거된 것이 발견되었으며, 가장 큰 깊이와 그 위치가 함께 표시됩니다.
 
-**원인.** 정삭 여유가 너무 작거나 음수인 경우, 코너에 비해 공구가 너무 큰 경우, 소재 또는 모델의 상대 위치가 잘못 배치된 경우, 이전 작업의 툴패스가 정삭 표면을 절삭하는 경우.
+**원인.** 정삭 여유(Stock to leave)가 너무 작거나 음수인 경우, 코너에 비해 공구가 너무 큰 경우, 소재 또는 모델의 상대 위치가 잘못 배치된 경우, 이전 작업의 툴패스가 정삭 표면을 절삭하는 경우.
 
 **해결 방법.**
 1. **Simulate**와 **Deviate**를 실행하여 위치를 확인하십시오.
@@ -207,7 +207,7 @@ one. Never write a message here that was not copied from the code. -->
 
 ### `machine <name>: <n> limit problem(s): ...`
 
-**의미.** 프로그램이 장착된 기계에 명시된 능력 이상을 요구합니다. 각 문제는 항목별로 표시됩니다. 자주 보게 되는 두 가지는 다음과 같습니다.
+**의미.** 프로그램이 장착된 기계에 명시된 능력을 초과하는 것을 요구합니다. 각 문제는 항목별로 표시됩니다. 자주 보게 되는 두 가지는 다음과 같습니다.
 
 - `<operation>: tool <n> runs <rpm> rpm, above the machine's <max>`(또는 `below`): 주축 회전수가 기계의 범위를 벗어납니다.
 - `<operation>: move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`: 이동이 축의 끝을 넘어갑니다.
