@@ -13,6 +13,9 @@ summary: "Text files keep LF in every clone, the product crates are tested on Wi
   request (CamCraftLabs#1125). By hand it also tests the rest of the workspace:
   `gh workflow run nightly.yml --ref <branch> -f lane=windows`. The input `lane` starts one lane;
   without it a run by hand starts all of them, as before.
+- The job takes `sh` off the PATH before the tests. GitHub's Windows has the Unix programs of Git
+  on it, an ordinary Windows does not, and with them the job would pass where a user's clone fails.
+  The stand-ins of the `machinability` tests run with the `sh.exe` in Git's own folder.
 - A test of a tool that needs a Linux program has `#[cfg_attr(windows, ignore = "<why>")]`, so
   `cargo test` prints the test with its reason. A test of a product crate is not skipped: the
   product is fixed.
