@@ -19,13 +19,16 @@ editions of one book count once). The first sources: ar, de, id and ja mold book
 returned 36 near-sense readings; as `low` rows, 15 of them (an injection point for *gate*, sprue
 waste for *sprue*, a machine core-pull drive for *side action*) replaced the agent word as the best
 row in ar, de and ja. So a reading in a near sense is written to the record with the sense named, and is not offered.
+The same holds for a doubtful reading, and for an English word that a book keeps (*lifter* in Arabic)
+where the language has an agent word and the books give no native one.
 
 **Why new files.** AGENTS.md ("No shared lists"): `<lang>-books.tsv` and `book-sources.tsv` are
 edited by other passes, so this pass adds its own files, as pass 4 did with `-vendor-2`.
 
 **Format others depend on.** `<lang>-books-products.tsv` has the columns of `<lang>-books.tsv`;
-the note starts with `book pass 2026-12-23`. A test checks rank, language, a listed source with a
-page, and that every row reaches the termbase.
+the note starts with `book pass 2026-12-23`. Tests check rank, language, a listed source with a
+page, `high` or `medium` only, that every row reaches the termbase, and that no English word
+displaces an agent word.
 
 **Cost to change.** Drop the three file kinds and the `books-products` entry in `termbase.LANG_FILE`
 and `ORIGIN`; the agent rows are then the best rows again, as on main.

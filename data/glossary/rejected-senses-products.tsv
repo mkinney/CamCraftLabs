@@ -1,5 +1,7 @@
 # provenance: product-term glossary (CamCraftLabs#756), book pass 2026-12-23: words read on a page in another sense than the product term wants; a record of the page, not offered, no script exports it.
 rank	term	language	rejected_word	source	actual_sense
+416	lifter	ar	lifter	AR-MOLD-TOPIC1 p. 5	the book keeps the English term; this pass has no Arabic word from a book, so the agent word stays the best row
+420	edge gate	ar	البوابة الجانبية المستطيلة	AR-DAMASCUS-SOLIDWORKS p. 391	near sense: the rectangular edge gate only; the general edge gate is wanted
 423	tab gate	ar	البوابة الصنبورية	AR-DAMASCUS-SOLIDWORKS p. 393	a tap gate rendered as a faucet gate
 427	sprue	ar	جلبة الحقن	AR-DAMASCUS-SOLIDWORKS p. 392	sprue bush, the steel bushing
 430	vent	ar	تهوية	AR-MOLD-TOPIC1 p. 6	near sense: venting, the venting system as a whole
@@ -7,6 +9,7 @@ rank	term	language	rejected_word	source	actual_sense
 434	weld line	ar	لحام	AR-DAMASCUS-SOLIDWORKS p. 381	weld (a term-list entry), not a flow seam
 435	short shot	ar	عدم إملاء للطبعة	AR-DAMASCUS-SOLIDWORKS p. 22	near sense: a phrase describing a cavity that does not fill (a description; the defect name is wanted)
 452	draw	ar	الاستدقاق	AR-DAMASCUS-SOLIDWORKS p. 60	near sense: draft taper only; the draw depth is wanted too; also: زوايا ميول p. 384
+455	elastomer	ar	Elastomers	AR-MOLD-TOPIC1 p. 2	the book keeps the English term (plural on the page); this pass has no Arabic word from a book, so the agent word stays the best row
 457	melt temperature	ar	درجة حرارة الخامة	AR-MOLD-TOPIC1 p. 8	near sense: material temperature in a list of process settings
 457	melt temperature	ar	درجة حرارة انصهار المادة	AR-DAMASCUS-SOLIDWORKS p. 70	near sense: melt temperature in a cooling calculation; p. 47 uses a similar wording for the melting point
 457	melt temperature	ar	درجة حرارة الانصهار	AR-DAMASCUS-SOLIDWORKS p. 47	melting point of the material (table column)
@@ -22,7 +25,9 @@ rank	term	language	rejected_word	source	actual_sense
 427	sprue	de	Anguss	DE-DGUV-113-606 p. 51	near sense: the solidified sprue and runner waste taken off the parts; the channel is wanted
 429	nozzle seat	de	Düsenmund	DE-DGUV-113-606 p. 20	tip of the machine nozzle, not the recess in the mold
 429	nozzle seat	de	Düse	DE-SW-SPRITZGUSS-2008 p. 92	heated hot-runner nozzle installed in the mold
+431	flash	de	Überspritzung	DE-DGUV-113-606 p. 92	doubtful: may name the overpacking fault and not the skin of material it leaves; not settled, check the page before it is offered
 432	ejection	de	Entformung	DE-SW-SPRITZGUSS-2008 p. 13	near sense: release of the part from the mold in general (demolding), not specifically pushing it out
+438	shrinkage	de	Volumenschwund	DE-SW-SPRITZGUSS-2008 p. 28	near sense: shrinkage in volume only; the general reduction in size is wanted (Schwindung p. 29)
 442	flow path	de	Fließweg	DE-SW-SPRITZGUSS-2014 p. 157	near sense: only inside a compound (flow path lengths) in a simulation caption
 452	draw	de	Formschräge	DE-SW-SPRITZGUSS-2008 p. 24	near sense: draft taper only; the draw depth is wanted too
 462	gravity casting	de	Gusswerkzeuge	DE-SW-SPRITZGUSS-2008 p. 23	CAD toolbar name for mold-design tools, no metal casting
@@ -45,6 +50,7 @@ rank	term	language	rejected_word	source	actual_sense
 452	draw	id	sudut miring	ID-IMDIA-MOLD p. 98	near sense: draft angle (the taper) only; the draw depth is wanted too
 453	cure	id	pengerasan	ID-IMDIA-MOLD p. 52	near sense: hardening in general; the page uses it for both cooling and thermoset hardening
 456	glass-filled	id	fiber glass	ID-IMDIA-MOLD p. 18	the book keeps the English term; near sense: the filler named in a table, no word for glass-filled plastic
+457	melt temperature	id	temperatur material plastik	ID-IMDIA-MOLD p. 86	near sense: temperature of the plastic material; the molten plastic is wanted (temperatur cairan plastik p. 16)
 409	parting line	ja	パーテング	JA-MHLW-PLASTIC p. 29	near sense: only in a blow-molding defect name (appearance defect at the parting); line or plane not stated
 412	shut-off	ja	ピンチオフ	JA-MHLW-PLASTIC p. 29	pinch-off of a blow mold, where the mold halves nip the parison shut
 414	side action	ja	コアー抜き装置	JA-MHLW-PLASTIC p. 23	near sense: core-pull attachment of the molding machine, the drive for a moving core; the mold piece is wanted

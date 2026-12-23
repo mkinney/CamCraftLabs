@@ -12,7 +12,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 417	ejector	mechanism that pushes the finished part out of the mold	de	Auswerfer	DE-DGUV-113-606 p. 19	medium	book pass 2026-12-23
 417	ejector	mechanism that pushes the finished part out of the mold	de	Auswerfersystem	DE-SW-SPRITZGUSS-2008 p. 75	medium	book pass 2026-12-23
 418	ejector pin	pin that pushes the part or runner out of the opened mold	de	Auswerferstift	DE-SW-SPRITZGUSS-2008 p. 87	medium	book pass 2026-12-23
-431	flash	thin unwanted skin of material that leaks out between mold faces	de	Überspritzung	DE-DGUV-113-606 p. 92	medium	book pass 2026-12-23
-438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	de	Volumenschwund	DE-SW-SPRITZGUSS-2008 p. 28	medium	book pass 2026-12-23; also: Schwindung p. 29
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	de	Schwindung	DE-SW-SPRITZGUSS-2008 p. 29	medium	book pass 2026-12-23
 451	demold	take the cured or cooled part out of the mold	de	entformen	DE-SW-SPRITZGUSS-2008 p. 24	high	book pass 2026-12-23; agrees with DE-DGUV-113-606 p. 92
 453	cure	set into a solid by chemical reaction	de	aushärten	DE-DGUV-113-606 p. 92	medium	book pass 2026-12-23

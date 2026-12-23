@@ -9,7 +9,7 @@ casting terms (ranks 399-475 and 568), on 2026-12-23.
 |---|---|
 | `<lang>-books-products.tsv` | one native word per row with the source id and the printed page (`PDF p. N` where the scan prints none); same columns as `<lang>-books.tsv` (ar, de, id, ja) |
 | `book-sources-products.tsv` | the books and rules that these files cite and `book-sources.tsv` lacks, with the first 8 hex digits of the PDF's SHA-256 |
-| `rejected-senses-products.tsv` | readings that are not offered: a word the page uses in another sense, or only in a near sense (`near sense: ...`). A record of the page, not a ban on the word; no script exports it |
+| `rejected-senses-products.tsv` | readings that are not offered: a word the page uses in another sense, only in a near sense (`near sense: ...`), in a doubtful one (`doubtful: ...`), or an English word with no native word beside it. A record of the page, not a ban on the word; no script exports it |
 
 `termbase.py` reads `books-products` rows as origin `books`, so a sourced word now comes before
 the agent word in `lookup` and `export --best`. The agent row stays, below it.
@@ -21,7 +21,9 @@ the agent word in `lookup` and `export --best`. The agent row stays, below it.
 - A word that fits only a near sense is not a row: `low` would still be offered above the agent
   word, so it goes to `rejected-senses-products.tsv` with the sense named.
 - `the book keeps the English term`: the native text uses the English word (common in the
-  Indonesian and Arabic mold books). It is a source for keeping the English word, not a decision.
+  Indonesian and Arabic mold books). It is a source for keeping the English word, not a decision:
+  where the language has an agent word and the books give no native one, the English word goes to
+  the record, so the agent word stays the best row.
 - `colloquial`: Egyptian Arabic course notes; a translator for a formal text may prefer the other row.
 - No sentence of a book is copied, only the word.
 

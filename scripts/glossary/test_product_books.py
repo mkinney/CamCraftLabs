@@ -65,13 +65,21 @@ class ProductBooks(unittest.TestCase):
                 self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, where + ': a term, not a text')
                 m = BOOK_SOURCE.match(c['source'])
                 self.assertTrue(m and m.group(1) in ids, where + ': ' + c['source'])
-                self.assertIn(c['confidence'], {'high', 'medium', 'low'}, where)
+                self.assertIn(c['confidence'], {'high', 'medium'}, where + ': a low row would outrank the agent word')
                 self.assertTrue(c['note'].startswith(PASS_NOTE), where)
                 why = c['note'][len(PASS_NOTE):].strip('; ')
-                if c['confidence'] == 'low':
-                    self.assertTrue(why, where + ': a low row says why')
                 if c['confidence'] == 'high':
                     self.assertIn('agrees with ', why, where + ': high needs a second source')
+
+    def test_an_english_word_does_not_displace_the_agent_word(self):
+        """A book that keeps the English term is no decision: the best row stays a native word (product-books.md)."""
+        for name in [n for n in os.listdir(ROOT) if PRODUCT_BOOK_FILE.match(n)]:
+            rows = tb.language_rows(ROOT, PRODUCT_BOOK_FILE.match(name).group(1))
+            agent = {r['term'] for r in rows if r['origin'] == 'agent'}
+            for r in tb.best_rows(rows):
+                if r['term'] in agent and r['note'].startswith(PASS_NOTE):
+                    self.assertNotIn('keeps the English term', r['note'],
+                                     '%s %s: move the row to rejected-senses-products.tsv' % (name, r['term']))
 
     def test_every_product_book_row_reaches_the_termbase(self):
         for name in [n for n in os.listdir(ROOT) if PRODUCT_BOOK_FILE.match(n)]:

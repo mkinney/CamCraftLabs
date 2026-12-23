@@ -38,6 +38,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 448	vent land	short shallow length of a vent, between the cavity and its deeper relief	id	land	ID-IMDIA-MOLD PDF p. 76	medium	book pass 2026-12-23; the book keeps the English term
 451	demold	take the cured or cooled part out of the mold	id	pelepasan produk	ID-IMDIA-MOLD PDF p. 88	medium	book pass 2026-12-23
 454	resin	liquid or raw polymer that is cured or molded into a part	id	resin	ID-IMDIA-MOLD p. 2	medium	book pass 2026-12-23; the book keeps the English term
-457	melt temperature	temperature of the molten plastic as it enters the mold	id	temperatur material plastik	ID-IMDIA-MOLD p. 86	medium	book pass 2026-12-23; also: temperatur cairan plastik p. 16
+457	melt temperature	temperature of the molten plastic as it enters the mold	id	temperatur cairan plastik	ID-IMDIA-MOLD p. 16	medium	book pass 2026-12-23
 458	mold temperature	temperature the mold surface is held at	id	temperatur mold	ID-IMDIA-MOLD p. 16	medium	book pass 2026-12-23; also: suhu mold PDF p. 74
 461	clamp force	force that holds the mold shut against the filling pressure	id	clamping force	ID-IMDIA-MOLD p. 90	medium	book pass 2026-12-23; the book keeps the English term; also: tenaga clamping p. 90

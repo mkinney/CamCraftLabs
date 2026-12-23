@@ -18,14 +18,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 413	core pin	slender pin in the mold that forms a hole in the part	ar	core pin	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23; the book keeps the English term
 415	slider	block that slides across the pull direction to form and then release an undercut	ar	الكتل المنزلقة	AR-DAMASCUS-SOLIDWORKS p. 387	medium	book pass 2026-12-23
 415	slider	block that slides across the pull direction to form and then release an undercut	ar	منزلقات	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23
-416	lifter	angled piece that moves with the ejectors to release an inside undercut	ar	lifter	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23; the book keeps the English term
 417	ejector	mechanism that pushes the finished part out of the mold	ar	اللافظ	AR-DAMASCUS-SOLIDWORKS p. 385	medium	book pass 2026-12-23
 417	ejector	mechanism that pushes the finished part out of the mold	ar	الدفاش	AR-IMM-PARTS PDF p. 35	medium	book pass 2026-12-23
 417	ejector	mechanism that pushes the finished part out of the mold	ar	الطوارد	AR-MOLD-TOPIC1 p. 7	medium	book pass 2026-12-23; colloquial
 418	ejector pin	pin that pushes the part or runner out of the opened mold	ar	الخابور اللافظ	AR-DAMASCUS-SOLIDWORKS p. 385	medium	book pass 2026-12-23; also: محور لافظ p. 28; also: وتد اللفظ p. 67
 418	ejector pin	pin that pushes the part or runner out of the opened mold	ar	دبابيس الدفاش	AR-IMM-PARTS PDF p. 37	medium	book pass 2026-12-23
 419	gate	narrow opening where the material passes from the runner into the cavity	ar	بوابة	AR-DAMASCUS-SOLIDWORKS p. 25	high	book pass 2026-12-23; agrees with AR-MOLD-TOPIC1 p. 6; also: بوابة التغذية p. 386
-420	edge gate	gate in the side of the part at the parting plane	ar	البوابة الجانبية المستطيلة	AR-DAMASCUS-SOLIDWORKS p. 391	medium	book pass 2026-12-23; sense: the rectangular edge gate, a common kind of edge gate
 421	fan gate	wide, thin gate that spreads out from the runner into the part	ar	البوابة المروحية	AR-DAMASCUS-SOLIDWORKS p. 386	medium	book pass 2026-12-23
 422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	ar	البوابة الغاطسة	AR-DAMASCUS-SOLIDWORKS p. 393	medium	book pass 2026-12-23
 424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	ar	البوابة الإبرية	AR-DAMASCUS-SOLIDWORKS p. 390	medium	book pass 2026-12-23
@@ -47,7 +45,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 439	wall thickness	distance through a wall of the part	ar	تخانة	AR-MOLD-TOPIC1 p. 3	medium	book pass 2026-12-23; colloquial
 451	demold	take the cured or cooled part out of the mold	ar	إخراج القطعة من القالب	AR-DAMASCUS-SOLIDWORKS p. 381	medium	book pass 2026-12-23
 454	resin	liquid or raw polymer that is cured or molded into a part	ar	ريزين	AR-DAMASCUS-SOLIDWORKS p. 376	medium	book pass 2026-12-23
-455	elastomer	rubber-like material that returns to shape after stretching	ar	Elastomers	AR-MOLD-TOPIC1 p. 2	medium	book pass 2026-12-23; the book keeps the English term (plural on the page)
 458	mold temperature	temperature the mold surface is held at	ar	درجة حرارة القالب	AR-IMM-PARTS PDF p. 33	medium	book pass 2026-12-23
 458	mold temperature	temperature the mold surface is held at	ar	درجة حرارة الاسطمبة	AR-MOLD-TOPIC1 p. 8	medium	book pass 2026-12-23; colloquial
 461	clamp force	force that holds the mold shut against the filling pressure	ar	قوة الإطباق	AR-DAMASCUS-SOLIDWORKS p. 59	medium	book pass 2026-12-23; also: قوة إطباق آلة الحقن p. 390
