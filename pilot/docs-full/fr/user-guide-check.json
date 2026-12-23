@@ -1,0 +1,46 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "fr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 886,
+    "ok": 758,
+    "other_sense": 122,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "air"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "e0f66aec6e1f04d4",
+      "term": "exit"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "4b9a4878130d0c4a",
+      "term": "exit"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c7fade81899dc8ed",
+      "term": "air"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "ad0fb9ef517178c7",
+      "term": "WCS"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "bb36ee7ddf7b804a",
+      "term": "WCS"
+     }
+    ]
+   }
+  }
+ }
+}
