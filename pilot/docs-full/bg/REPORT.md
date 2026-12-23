@@ -15,14 +15,81 @@
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 5 class A in 5138 warning segments (0.10 in 100).
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
+
+The rule of the run did not ask for read 3 (read 2: 5 class A in 5138 warning segments, 0.10 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 5 / 5 (10) | 2 / 1 (3) | not run | 0 / 6 |
-| site/content | 4751 | 4722 | 29 | 34 / 80 (114) | 3 / 17 (20) | not run | 3 / 85 |
+| docs/user-guide | 530 | 530 | 0 | 5 / 5 (10) | 2 / 1 (3) | 1 / 15 (16) | 0 / 6 |
+| site/content | 4751 | 4751 | 0 | 34 / 80 (114) | 3 / 17 (20) | 23 / 272 (295) | 3 / 86 |
+
+The read 3 column counts what was applied: the faults that the readers named and the same faults in other segments.
+
+The first version of this table had 4722 accepted and 29 still refused for `site/content`. `status` gives 0 segments to
+translate at that commit and `build` leaves 0 in English, so no segment is open. The memory has 4722 records for the 4751
+segments.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of the
+agent that ran the read, not separate `claude -p` runs.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, `only`, `not`, `never`,
+  `must`, an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision. That is 3409
+  of the 5252 segments (294 of `docs/user-guide`, 3115 of `site/content`), in 43 parts of about 80, one reader for each
+  part. Each reader had `rules.md` and a list of returning errors, and had to name the critical words of every segment; a
+  script checked that no segment was left out.
+- **Test of the readers:** a script put 172 faults into the copies that the readers got, 4 in each part (a lost "не" or
+  "само", under/over, without/with and so on). The readers found 164. The 8 that they missed: a lost "само" (4), "под" as
+  "над" (2), a lost "не" (1), "без" as "с" (1). So a few real faults of this kind can still be in the text. The true text of
+  the 172 segments was then read in 2 more parts.
+
+| Applied | A | B | Total |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 6 | 37 | 43 |
+| Same faults in other segments, found by a search | 18 | 250 | 268 |
+| Read 4, named by the readers | 9 | 7 | 16 |
+| Same faults as in read 4 in other segments | 0 | 15 | 15 |
+
+Each correction was compared with the English before it was applied. All went through `plan` and `apply`. A trial `apply`
+refused 14 texts for a doubled number or name; they were reworded, and none was refused after that. Read 3 changed 311
+segments and read 4 changed 31; 5 are in both, so 337 segments are different.
+
+- **A, "holds the post":** `задържа` reads as a delay. Now `блокира`.
+- **A, clearance as a height** was `безопасно разстояние`, a distance. Now `безопасна височина`.
+- **A, overrides:** a low feed and rapid override was "a small correction", which can mean nearly full speed. Now the
+  override is set to a low percentage.
+- **B, gouge** was `врязване`, which is also the word for a plunge. Now `зарязване`, in the segments where the two could be
+  confused.
+- **B, words with a wrong shop sense:** the components of a tool as `детайл` (the workpiece), now `компонент`; Pattern as a
+  model, now `шаблон`; the wire EDM condition as a circumstance, now `режим (condition)`; the EDM wire as a thread, now
+  `тел`; "captured" punches, now `прихванат`; facing on a mill as turning.
+- **B, names on the screen:** this is most of the 250. CamCraft has no Bulgarian catalogue, so a user sees the English
+  names. Settings, tabs and operations that were only in Bulgarian now have the English name first and the Bulgarian after it.
+- **The page error of `docs/user-guide`** (a reference to "Group captured punches" that did not give the translated heading)
+  is closed.
+
+## Read 4
+
+Read 3 had more than 10 of class A (24), so new readers read 1306 segments in 16 parts: the segments of the read 3 list on
+the 12 pages with a class A fault, and all 311 segments that read 3 had changed. They named 9 of class A and 8 of class B.
+
+- **A:** "holds the post" as a delay, in 3 more segments; a gouge as a plunge or as trimming (`подрязване`), in 4; the
+  clearance height as a distance, in 1; and an extension of one radius that "goes completely beyond" the stock edge, where
+  the English says only that it clears the edge.
+- **B:** a gouge as trimming (1 named, 14 from the search); names that were only in Bulgarian; Pattern as a model (1 named,
+  1 from the search); the native part of a wire control as "the original workpiece of the machine".
+- **Not taken:** 1 of class B, `Режим` for the column name "Condition". The same record is the heading of a table of checks,
+  where it means a circumstance, so it stays `Условие (Condition)`.
+- The first 5 reads of read 4 had a brief without the error list. They were thrown away, and new readers read those parts.
+
+The 31 texts of read 4 were checked by the agent that ran it, not by another reader.
+
+Not read a third time: the 1843 segments that the script did not list. The words are not fully uniform: `врязване в детайла`
+is still used for a gouge where the meaning is clear. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -116,12 +183,15 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 6ccbcf6b133708be: 'Component stack' is the stack of tool elements (cutter, holder, extension), not parts of an assembly model; 'детайл' would read as a stack of workpieces, so 'компоненти' stands. (other sense: component)
 - `site/content` ee27781212f10bd6: "component stack" is a tool holder built from stacked holder elements, not a part placed in an assembly; "детайл" would read as the workpiece, so "компонента" stands. (other sense: component)
 - `site/content` 2034ee52a497e652: "component stack" is a tool holder built from stacked holder elements, not a part placed in an assembly; "детайл" would read as the workpiece, so "компонента" stands. (other sense: component)
+- `site/content` 4670dddd059e7d4b: "Contour" occurs only in the operation names 5-Axis Contour and 2D Contour, which stay in English.
 - `site/content` 7fe68f312a9c0328: The datum here is a placement position (X, Y, Z and three turns) where the fixture goes in the setup, not a reference plane on a part; 'базисна равнина' (datum plane) would be the wrong sense, and 'базовата точка' is right. (other sense: datum)
+
+Read 3 also declared another sense for the components of a tool stack in more segments (14 uses in `site/content`): `компонент`, not `детайл`.
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 106 uses, 90 ok, 13 other sense, 3 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 1644 uses, 1442 ok, 149 other sense, 53 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 106 uses, 90 ok, 13 other sense, 3 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 1644 uses, 1427 ok, 163 other sense, 54 violations.
 
 ## Time and tokens
 
@@ -133,4 +203,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read2 | 102 | 408 | 2330647 | 3047457 | 116233 | 21.58 | 20 |
 | retry | 23 | 92 | 171530 | 354440 | 20504 | 0.93 | 3 |
 
-Wall time: 2026-12-23 13:00 PST to 2026-12-23 13:44 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-23 13:00 PST to 2026-12-23 13:44 PST. List price is what the tokens would cost on the API; the run used a subscription. Read 3 and read 4 are not in this table.

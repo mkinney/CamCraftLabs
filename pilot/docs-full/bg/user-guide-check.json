@@ -2,9 +2,7 @@
  "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
  "languages": {
   "bg": {
-   "page_errors": [
-    "bg/agie-wire-edm.md: the reference to the section \"Group captured punches\" does not give its translated heading"
-   ],
+   "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 106,

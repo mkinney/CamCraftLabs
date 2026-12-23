@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 1644,
-    "ok": 1442,
-    "other_sense": 149,
+    "ok": 1427,
+    "other_sense": 163,
     "violations": [
      {
       "page": "guide/automate/mcp.md",
@@ -98,6 +98,11 @@
       "page": "guide/multi-axis/continuous-4-axis.md",
       "hash": "cba8d54340cce746",
       "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "4670dddd059e7d4b",
+      "term": "contour"
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
