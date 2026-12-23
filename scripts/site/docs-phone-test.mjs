@@ -28,7 +28,7 @@ const PAGES = {
 function look() {
   const box = (e) => {
     const r = e.getBoundingClientRect();
-    return { left: r.left, right: r.right, width: r.width, height: r.height };
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
   };
   const article = document.querySelector("article");
   let copied = "";
@@ -42,6 +42,7 @@ function look() {
     styled: getComputedStyle(document.querySelector("main")).overflowWrap,
     flags: [...document.querySelectorAll("a.docs-report")].filter((e) => !e.closest(".docs-table")).map(box),
     links: [...document.querySelectorAll("a.docs-report-page, .docs-langs a, .docs-langs strong")].map(box),
+    headings: [...document.querySelectorAll("article :is(h1,h2,h3,h4,h5,h6)")].map(box),
     copied,
     text: article?.textContent ?? "",
   };
@@ -74,6 +75,8 @@ function judge(path, seen, translated) {
     assert.ok(b.width > 0 && b.left >= 0 && b.right <= WIDTH, `${path}: a link is not in view: ${JSON.stringify(b)}`);
   }
   for (const b of seen.flags) assert.ok(b.width >= TAP && b.height >= TAP, `${path}: a flag is hard to tap: ${JSON.stringify(b)}`);
+  seen.headings.slice(1).forEach((h, i) =>
+    assert.ok(h.top >= seen.headings[i].bottom, `${path}: headings ${i + 1} and ${i + 2} are on one line`));
   assert.ok(seen.text.includes("⚑"), `${path}: no flag in the text`);
   assert.ok(seen.copied.length > 200 && !seen.copied.includes("⚑"), `${path}: a copied text has the flag in it`);
 }

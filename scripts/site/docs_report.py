@@ -31,7 +31,7 @@ REVIEW = f"{dl.SITE}/review"
 # One private character per segment stands for its link while the page is rendered: no letter, so a heading keeps its id
 FIRST, LAST = 0xF0000, 0xFFFFD
 MARK = re.compile(f"[{chr(FIRST)}-{chr(LAST)}]")
-IN_HEADING = re.compile(f"({MARK.pattern})(</h[1-6]>)")
+IN_HEADING = re.compile(rf"(<h([1-6])\b[^>]*>(?:(?!</h\2>).)*?)({MARK.pattern})</h\2>", re.S)
 
 # A flag is no text of the page: a reader who copies a sentence must not get it (feedback removes one that is copied).
 # It stands after its heading, not in it, so that the name of a heading stays the title alone.
@@ -39,7 +39,7 @@ IN_HEADING = re.compile(f"({MARK.pattern})(</h[1-6]>)")
 CSS = """.docs a.docs-report{text-decoration:none;font-size:.8rem;display:inline-block;min-width:1.7rem;line-height:1.7rem;
 text-align:center}
 .docs-report,.docs-report-page{-webkit-user-select:none;user-select:none}
-.docs :is(h1,h2,h3,h4,h5,h6):has(+.docs-report){display:inline-block;margin-bottom:.2rem}
+.docs-heading{margin:1.4rem 0 .7rem}.docs-heading>:first-child{display:inline;margin:0}
 .docs-report-page{white-space:nowrap}
 .docs-langs strong{white-space:nowrap}
 @media print{.docs-report,.docs-report-page{display:none}}
@@ -81,6 +81,11 @@ def page_link(pg: dl.Page) -> str:
     text, lang = report.label(pg.lang)
     href = report.link(pg.project.name, pg.project.root, pg.path, pg.lang)
     return f'<a class="docs-report-page" lang="{escape(lang)}" href="{escape(href)}">{FLAG} {escape(text)}</a>'
+
+
+def heading(html: str, link: str) -> str:
+    """A heading with its link after it, as one block: the link follows the last word, also on a narrow page."""
+    return f'<div class="docs-heading">{html}{link}</div>' if link else html
 
 
 def segment_link(pg: dl.Page, h: str) -> str:
@@ -134,7 +139,7 @@ class Links:
         return chr(FIRST + len(self.links) - 1)
 
     def put(self, article: str) -> str:
-        article = IN_HEADING.sub(r"\2\1", article)
+        article = IN_HEADING.sub(lambda m: heading(f"{m.group(1)}</h{m.group(2)}>", m.group(3)), article)
         article = MARK.sub(lambda m: self.links[ord(m.group(0)) - FIRST], article)
         return f"<p>{page_link(self.page)}</p>\n{article}" if self.on_top else article
 

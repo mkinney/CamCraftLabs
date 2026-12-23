@@ -112,7 +112,7 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
     article = links.put(r.render(links.text))
     title = pg.title
     if not r.title:  # a website page has its title in the front matter; a user-guide page in its text (`# Title`)
-        article = f"<h1>{escape(pg.title)}</h1>{links.front.get('title', '')}\n{article}"
+        article = f"{dr.heading(f'<h1>{escape(pg.title)}</h1>', links.front.get('title', ''))}\n{article}"
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
     notice += f"<p>{dr.page_link(pg)}</p>"

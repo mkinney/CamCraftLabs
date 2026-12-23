@@ -84,7 +84,7 @@ class GuideReportTests(unittest.TestCase):
         got = reported(html)
         self.assertEqual([f["segment"] for f in got], [dr.key(s) for s in MEMORY])  # also the text with an icon
         self.assertEqual({f["page"] for f in got}, {"camcraft: site/content/guide/set-up/tools.md"})
-        self.assertRegex(html, r'<h1>Werkzeuge und Werkzeugbibliotheken</h1><a class="docs-report" ')
+        self.assertRegex(html, r'<div class="docs-heading"><h1>Werkzeuge und Werkzeugbibliotheken</h1><a class="docs-report" [^>]*>⚑</a></div>')
 
     def test_the_review_page_has_the_guide(self):
         html = self.html(dr.REVIEW)

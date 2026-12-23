@@ -91,7 +91,8 @@ class ReportTests(unittest.TestCase):
                 body = dl.split_banner(pg.text, "")[1].rsplit("\n---\n", 1)[0]
                 plain = dl.render(pg, body, by_key, pg.site)[0]
                 got = re.search(r"<article>\n(.*)\n</article>", self.html(pg.site), re.S).group(1)
-                self.assertEqual(re.sub(r' ?<a class="docs-report[^>]*>[^<]*</a>', "", got), plain)
+                got = re.sub(r' ?<a class="docs-report[^>]*>[^<]*</a>', "", got)
+                self.assertEqual(re.sub(r'<div class="docs-heading">(.*?)</div>', r"\1", got, flags=re.S), plain)
 
     def test_the_reviewers_page_has_the_state_of_each_language(self):
         html = self.html(dr.REVIEW)
@@ -114,7 +115,7 @@ class ReportTests(unittest.TestCase):
         for pg in self.pages:
             html = self.html(pg.site)
             self.assertNotRegex(html, r"<h[1-6][^>]*>(?:(?!</h[1-6]>).)*docs-report")
-            self.assertRegex(html, r'</h[1-6]><a class="docs-report"')
+            self.assertRegex(html, r'<div class="docs-heading"><h[1-6][^>]*>.*?</h[1-6]><a class="docs-report"[^>]*>⚑</a></div>')
 
     def test_no_script_is_needed(self):
         for site in ("docs/camcraft/de/work-origin", dr.REVIEW):
