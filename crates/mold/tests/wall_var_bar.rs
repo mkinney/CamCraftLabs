@@ -215,3 +215,24 @@ fn a_bar_known_only_by_its_width_counts_with_its_thickness() {
         assert!(found.len() == 1 && found[0].contains(range), "{found:?}");
     }
 }
+
+/// At 2 mm no region speaks for the thin half of this bar, and only the width of the thick half
+/// told of the step: the finding stays, with the thickness of both halves (review of
+/// CamCraftLabs#1115).
+#[test]
+fn a_real_step_keeps_its_finding_at_2_mm() {
+    let rings = [
+        (0.0, 2.3867, 2.6780),
+        (11.5013, 2.1905, 2.4818),
+        (11.5013, 1.6695, 1.9608),
+        (18.5622, 1.5491, 1.8404),
+    ];
+    for spacing in [2.0, 1.0, 0.5] {
+        let found = measured(&post(&rings, true), "pp", spacing);
+        assert!(found.len() == 1, "{spacing} mm: {found:?}");
+        assert!(
+            spacing < 2.0 || found[0].contains("(3.11 to 4.74 mm"),
+            "{found:?}"
+        );
+    }
+}

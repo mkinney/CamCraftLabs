@@ -3,7 +3,7 @@
 //! the other pair measures how wide the bar is.
 //! Provenance: our own geometry; the count of directions is our own choice.
 
-use super::{PARALLEL, Part, Region, SAME_LENGTH, Wall};
+use super::{LIKE_MOST, PARALLEL, Part, Region, SAME_LENGTH, Wall, drafted, on};
 use crate::sample::WALL_OPPOSITE;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeSet;
@@ -47,16 +47,38 @@ pub(super) fn without_widths(
         let Some(bar) = bar else { return Some(w) };
         let [a, b] = bar.faces;
         let own = bar.parallel && !measured.contains(&pair(a, b));
-        let less = w.t - bar.t;
-        (own && !skip.contains(&a) && !skip.contains(&b)).then_some(Wall {
-            sample: w.sample,
-            t: bar.t,
-            lo: w.lo - less,
-            hi: w.hi - less,
-        })
+        (own && !skip.contains(&a) && !skip.contains(&b)).then(|| bar.wall(w))
     };
     seen.into_iter()
         .filter_map(|walls| Region::of(walls.into_iter().filter_map(counts).collect()))
+        .collect()
+}
+
+/// How thick the bars of the part are, in regions of like thickness, from every measure of a width
+/// up to `top` mm. That takes in the measures that are in no main wall region: with wide samples
+/// one half of a stepped bar can be too few of them for a region, or be the height of a rim. A
+/// thickness with less than the share `pad` of all wall measures is that of a pad, not of a wall.
+pub(super) fn thickness(p: &Part, skip: &BTreeSet<usize>, top: f64, pad: f64) -> Vec<Region> {
+    let field = p.field;
+    let all: Vec<(usize, f64)> = (0..field.samples.len())
+        .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, skip))
+        .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
+        .collect();
+    let (widths, bars): (Vec<_>, Vec<_>) = all
+        .iter()
+        .filter_map(|&(i, t)| {
+            let bar = across(p, i, t).filter(|b| b.parallel)?;
+            let free = !bar.faces.iter().any(|f| skip.contains(f));
+            free.then_some(((i, t, field.samples[i].p), bar))
+        })
+        .unzip();
+    let measures = drafted(p, &widths).into_iter().zip(&bars);
+    let mut walls: Vec<Wall> = measures.map(|(w, bar)| bar.wall(w)).collect();
+    walls.sort_by(|a, b| a.t.total_cmp(&b.t));
+    walls
+        .chunk_by(|a, b| b.t <= a.t * (1.0 + LIKE_MOST))
+        .filter(|like| like.len() as f64 >= pad * all.len() as f64)
+        .filter_map(|like| Region::of(like.to_vec()))
         .collect()
 }
 
@@ -68,6 +90,19 @@ struct Across {
     faces: [usize; 2],
     /// The two are as near to parallel as the skins of a main wall.
     parallel: bool,
+}
+
+impl Across {
+    /// The measure `w` of the width with the thickness of the bar in its place.
+    fn wall(&self, w: Wall) -> Wall {
+        let less = w.t - self.t;
+        Wall {
+            sample: w.sample,
+            t: self.t,
+            lo: w.lo - less,
+            hi: w.hi - less,
+        }
+    }
 }
 
 /// The wall of the bar when the measure at sample `i` (thickness `t`) is the width of one: through

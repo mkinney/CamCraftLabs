@@ -283,7 +283,15 @@ pub fn check(
     // Only a part with a finding is asked for the widths of its bars: leaving them out can take a
     // finding away or correct its range, and gives none to a part that had none. The regions are
     // made with them: the ball that shows a wall may sit at a sample on the side of the bar.
-    regions = bar::without_widths(regions, p, &no_wall(p, leaders));
+    let skip = no_wall(p, leaders);
+    regions = bar::without_widths(regions, p, &skip);
+    if over(&regions).is_none() {
+        // The widths were all that told of a step: ask every bar how thick it is before the finding
+        // goes (review of CamCraftLabs#1115).
+        let top = crate::walls::thick_limit(rules, p.field, nominal)?;
+        let pad = rules.limit(RULE, "pad_area_share")?;
+        regions.extend(bar::thickness(p, &skip, top, pad));
+    }
     let Some((lo, hi)) = over(&regions) else {
         return Ok(out);
     };
