@@ -16,14 +16,70 @@
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 5 class A in 5125 warning segments (0.10 in 100).
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
+
+The rule of the run did not ask for read 3 (read 2: 5 class A in 5125 warning segments, 0.10 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 4 / 4 (8) | 0 / 3 (3) | not run | 1 / 3 |
-| site/content | 4738 | 4709 | 29 | 39 / 94 (133) | 5 / 22 (27) | not run | 16 / 88 |
+| docs/user-guide | 530 | 530 | 0 | 4 / 4 (8) | 0 / 3 (3) | 1 / 1 (1) | 1 / 3 |
+| site/content | 4738 | 4738 | 0 | 39 / 94 (133) | 5 / 22 (27) | 17 / 44 (61) | 16 / 88 |
+
+## Read 3
+
+A third meaning read (2026-12-23) by fresh Claude Opus readers that had no part in the earlier steps. They were subagents of
+the agent that ran the read, not separate `claude -p` runs: that command was not permitted in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition or a refusal; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side (`climb`,
+  `conventional`, `left`, `right`, `inside`, `outside`, `above`, `below`); a sign; a limit; a clamp, a jaw, a spindle, a
+  rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3737 of the 5239 segments with words (345 of
+  `docs/user-guide`, 3392 of `site/content`), in 47 parts of about 80, one reader for each part. Each reader had `rules.md`
+  and a list of returning errors, and had to name the critical Norwegian words of every segment; a script checked that no
+  segment was left out and that the words are in the text.
+- **Test of the reader:** a script put 24 faults (a lost "ikke", before/after, above/below, must/can and so on) into copies of
+  3 parts in which the readers had found nothing. New readers found 21 of 24 and named nothing else. Missed: "etter" for "før"
+  in "inspect the log for personal information", "under" for "over" and a stray "ned" in two sentences where they change
+  little. These faults are plainer than some real ones.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 18 | 45 | 62 |
+| Same faults in other segments, found by a search after read 3 | 3 | 43 | 46 |
+| Read 4 | 0 | 3 | 3 |
+
+Each correction was compared with the English before it was applied; 6 got other words than the reader proposed, and one was
+not taken (below). All went through `plan` and `apply`; none was refused.
+
+- **A, clearance as a level:** the clearance height, plane or radius was `sikkerhetsavstand`, a distance (a gap). "Clearance Z",
+  "clearance 25 above the stock top" and "a microlift above clearance" named the wrong kind of value. Now `sikkerhetshøyde`,
+  `sikkerhetsplan`, `sikkerhetsradius`. 17 of the 18, and 2 of the search. The readers gave the same fault A in one segment and
+  B in another; in the search it is A when the value itself was called a gap, and B when the text still said "the height for",
+  "the plane for" or "the radius for" the gap. `sikkerhetsavstand` stays where the English means a gap.
+- **A, capture of a punch:** "confirm the capture separately for each punch" was `registreringen`, an entry of data. Now
+  `fangingen`, with the heading of that section. This also closes the page error of `docs/user-guide`.
+- **A, found by the search only:** "Unknown retract height is null" was `er null`, which also says "is zero". Now `uten verdi`,
+  with a note that it is not the number. The same in 3 more segments (B).
+- **B:** a datum face as a face of the work zero; the flutes as chip grooves in a list of tool parts; the brake of a rotary axis
+  as a clamp; a record as `post`, which is the post processor here; the native format as the original one; spot drilling as
+  marking; holding tabs as pins; a stepover with the word of the lateral shift; single additions and wrong references.
+- **Not taken:** `avgrensning` for the boundary roles of a theme. `begrensning` is the glossary word and is on all pages. One
+  reader found that it reads as a restriction. A native reader decides.
+
+**Refused segments.** The first version of this report counted 29 segments of `site/content` as still refused. None was open:
+`check` gives 0 segments missing before and after these reads. The 29 are texts that `docs/user-guide` has too, so they
+were stored with that part and not a second time.
+
+## Read 4
+
+Read 3 had more than 10 of class A, so new readers read the listed segments of the 13 pages with a class A fault again, and all
+segments of other pages that had changed: 1370 segments in 17 parts. They found 0 of class A and 3 of class B: existing
+destinations as existing dimensions, a lead as a lead-in only, and "not newly refused" as "not refused again". All 3 were
+applied. These 3 new texts were not read again by another reader.
+
+Not read a third time: the 1502 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -121,8 +177,8 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 508 uses, 436 ok, 72 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7417 uses, 6493 ok, 906 other sense, 18 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 508 uses, 436 ok, 72 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7417 uses, 6416 ok, 983 other sense, 18 violations.
 
 ## Time and tokens
 
@@ -134,4 +190,6 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read2 | 102 | 410 | 2355371 | 3086415 | 126155 | 21.98 | 20 |
 | retry | 13 | 52 | 97780 | 204593 | 8146 | 0.49 | 3 |
 
-Wall time: 2026-12-23 11:54 PST to 2026-12-23 12:58 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Read 3, its test and read 4 are not in the table: for subagents only the total is known. Read 3: 47 calls, about 2.69 million tokens, 41 agent minutes. Test of the reader: 3 calls, about 0.15 million tokens, 2 agent minutes. Read 4: 17 calls, about 0.99 million tokens, 14 agent minutes.
+
+Wall time without read 3 and read 4: 2026-12-23 11:54 PST to 2026-12-23 12:58 PST. List price is what the tokens would cost on the API; the run used a subscription.

@@ -20,7 +20,7 @@ Denne siden er referansen for typene i gruppen **Turning** på båndet for [oper
 >
 > I denne veiledningen betyr «mill-turn» alltid typen med drevne verktøy.
 
-Lengder er i mm (tommer i et tommedokument), matehastigheter i mm/min (in/min). Standardverdiene nedenfor er det en nyopprettet operasjon starter med: mating 1200, innstikksmating 300, sikkerhetsavstand 25 over toppen av emnet, delens topp-Z ved toppen av modellen, den nedre høyden (delens bunn-Z eller avstikkingsplanets Z) ved bunnen av modellen, og toleranse 0.05. Plandreiing er unntaket: den starter ved toppen av emnet og plandreier ned til toppen av modellen. En operasjon som har fått endret type, beholder tallene den allerede hadde.
+Lengder er i mm (tommer i et tommedokument), matehastigheter i mm/min (in/min). Standardverdiene nedenfor er det en nyopprettet operasjon starter med: mating 1200, innstikksmating 300, sikkerhetshøyde 25 over toppen av emnet, delens topp-Z ved toppen av modellen, den nedre høyden (delens bunn-Z eller avstikkingsplanets Z) ved bunnen av modellen, og toleranse 0.05. Plandreiing er unntaket: den starter ved toppen av emnet og plandreier ned til toppen av modellen. En operasjon som har fått endret type, beholder tallene den allerede hadde.
 
 Blått viser bevegelsen i operasjonen; stiplet oransje viser tilkjøring og retur; grått viser arbeidsstykket. Disse skissene er ikke genererte NC-baner og har ingen målestokk.
 
@@ -59,7 +59,7 @@ Blått viser bevegelsen i operasjonen; stiplet oransje viser tilkjøring og retu
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Plandreiingsplan Z | 25 over toppen av emnet / toppen av emnet / toppen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Plandreiingsplan Z | 25 over toppen av emnet / toppen av emnet / toppen av modellen |
 | Høyder | Kuttdybde (aksial tilførsel per trinn) | 0.5 |
 | Passeringer | Toleranse | 0.05 |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
@@ -82,7 +82,7 @@ Kuttdybden må holde seg under det dobbelte av vendeskjærets neseradius, ellers
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Høyder | Kuttdybde (radialt skall per trinn) | 0.5 |
 | Høyder | Arbeidsmonn | 0.25 |
 | Passeringer | Toleranse | 0.05 |
@@ -108,7 +108,7 @@ Profilgrovdreiing godtar en rotasjonssymmetrisk del med en konus og rettvinklede
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
 
@@ -130,7 +130,7 @@ Det finnes ingen kuttdybde: mønsteret er én kjøring.
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Høyder | Kuttdybde | 0.5 |
 | Høyder | Arbeidsmonn | 0.25 |
 | Passeringer | Toleranse | 0.05 |
@@ -155,7 +155,7 @@ Stålets bredde er snittbredden: sporet skjæres etter sentre på tvers av vindu
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Matehastigheter | Innstikksmating | 300 |
 
@@ -176,7 +176,7 @@ Stålets bredde er snittbredden: sporet skjæres etter sentre på tvers av vindu
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Avstikkingsplan Z | 25 over toppen av emnet / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Avstikkingsplan Z | 25 over toppen av emnet / bunnen av modellen |
 | Høyder | Kuttdybde (radial tilførsel per trinn) | 0.5 |
 | Passeringer | Toleranse | 0.05 |
 | Passeringer | Delen er | Avstukket stykke |
@@ -208,7 +208,7 @@ Fanen Bar feeder former ingen verktøybane: den angir hva det postede programmet
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Passeringer | Stigning | 2 |
 | Passeringer | Dybde | 1.08 |
@@ -240,7 +240,7 @@ Gjengekjernen avviser en stigning, dybde eller tilførsel som ikke er endelig og
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Passeringer | Vinkel fra sylinder | 45° |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
@@ -261,7 +261,7 @@ Gjengekjernen avviser en stigning, dybde eller tilførsel som ikke er endelig og
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Passeringer | Bunndiameter / toppdiameter | 20 / 16 |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
@@ -284,7 +284,7 @@ Diametrene er et løfte som modellen må holde innenfor toleransen.
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Passeringer | Kuttdybde | 0.5 |
 | Passeringer | Arbeidsmonn | 0.25 |
@@ -307,7 +307,7 @@ Diametrene er et løfte som modellen må holde innenfor toleransen.
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
 
@@ -329,7 +329,7 @@ Det er ingen dybde å stille inn: modellen angir den, og kronen kommer fra verkt
 
 | Fane | Innstilling | Standard |
 |---|---|---|
-| Høyder | Sikkerhetsavstand Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
+| Høyder | Sikkerhetshøyde Z / Topp av del Z / Bunn av del Z | 25 over toppen av emnet / toppen av modellen / bunnen av modellen |
 | Passeringer | Toleranse | 0.05 |
 | Matehastigheter | Mating / Nedstikksmating | 1200 / 300 |
 

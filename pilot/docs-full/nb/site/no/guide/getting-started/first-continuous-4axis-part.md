@@ -114,7 +114,7 @@ Klikk på {{ <icon name="act-generate" /> }} **Generate**.
 
 Disse punktene forklarer tallene:
 
-- **Sikkerhetsavstanden er en radius.** Rotary Parallel leser **Clearance Z** som en avstand fra stangens akse. 0.875 in er 1/2 in utenfor overflaten på stangen. Verktøyet går ut til denne radiusen før A dreier mellom to passeringer.
+- **Sikkerhetshøyden er en radius.** Rotary Parallel leser **Clearance Z** som en avstand fra stangens akse. 0.875 in er 1/2 in utenfor overflaten på stangen. Verktøyet går ut til denne radiusen før A dreier mellom to passeringer.
 - **Topp og bunn beholder hele stangen.** **Bottom Z** er det laveste punktet der verktøyet berører stangen slik den ligger. Ved -0.375 går passeringene hele veien rundt stangen. En Bottom Z over aksen begrenser snittet til den øvre buen av stangen.
 - **Toleransen og sideforskyvningen mellom passeringene er grove.** De holder programmet kort (2871 linjer) for en første kjøring. De gir ikke en god overflate.
 
@@ -132,7 +132,7 @@ Klikk {{ <icon name="act-show-paths" /> }} **Paths** og se på verktøybanen. Bi
 
 ![Hver bevegelse i programmet, rullet ut: matingspasseringer som går langs stangen ved én A-vinkel, dreier A tvers over den frie endeflaten og går tilbake ved en annen vinkel, med hurtigbevegelser i enden på chucksiden.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Matingsbevegelsene danner passeringer langs stangen. En passering går langs stangen ved én A-vinkel. I den frie enden går den forbi enden av modellen, dreier A tvers over endeflaten og går tilbake ved en annen vinkel. I enden på chucksiden stopper verktøyet ved X-1.25, går ut til radiusen for sikkerhetsavstanden, dreier A der med hurtigbevegelser i små steg og går inn igjen.
+Matingsbevegelsene danner passeringer langs stangen. En passering går langs stangen ved én A-vinkel. I den frie enden går den forbi enden av modellen, dreier A tvers over endeflaten og går tilbake ved en annen vinkel. I enden på chucksiden stopper verktøyet ved X-1.25, går ut til sikkerhetsradiusen, dreier A der med hurtigbevegelser i små steg og går inn igjen.
 
 **Den frie endeflaten.** I den frie enden går passeringene 1/16 in (verktøyradiusen) forbi modellen, og der går verktøyet ned endeflaten til A-senterlinjen: programmet har matingsbevegelser ved X0.0625 med Z under 0. Her er det bare luft, fordi emnet slutter ved X0.
 

@@ -81,7 +81,7 @@ Flere sikkerhetssperrer beskytter routerjobber før en `.nc`-fil skrives (se [Po
 
 - **`G41` / `G42` freserkorrigering:** `grblhal.cps` avviser korrigering av typen Control (i styringen) eller Wear (slitasje) og nevner den ved navn i meldingen (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). La **In computer** være valgt.
 - **Stiv gjenging (`G84`):** `grblhal.cps` avviser gjengesykluser med `G84` (`rigid tapping (G84) is not in grblHAL's G-code set`).
-- **Manglende sikkerhetsavstand eller returhøyde / `AfterOperation::Home`:** `grblhal.cps` avviser en operasjon uten angitt sikkerhetsavstandsplan eller returplan, og avviser en `Home`-handling etter en operasjon.
+- **Manglende sikkerhetshøyde eller returhøyde / `AfterOperation::Home`:** `grblhal.cps` avviser en operasjon uten angitt sikkerhetsplan eller returplan, og avviser en `Home`-handling etter en operasjon.
 - **Grenser for spindelturtall:** RPM-verdier over `24000` (eller negative/ikke-endelige verdier) avvises mot spindelområdet til `Sienci AltMill 4x4`.
 - **Probing med grblHAL:** probeoperasjoner avvises av `grblhal.cps`.
 - **Skaftets rekkevidde og kollisjoner med bord / fiksturer:** dype utskjæringer som overskrider brukbar `flute_len` med et større skaft, eller verktøybaner som kolliderer med fiksturer eller Z-grenser, består ikke verifiseringen og blokkerer postprosesseringen.

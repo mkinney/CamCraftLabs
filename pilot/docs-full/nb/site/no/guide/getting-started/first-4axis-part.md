@@ -120,7 +120,7 @@ La de andre innstillingene stå på standardverdiene. En ny operasjon har **Cool
 
 Tre forhold forklarer disse tallene:
 
-- **Toppen av emnet er den samme på hver flate.** En tiltet operasjon måler høydene langs verktøyaksen fra planets origo. Planets origo ligger på A-senterlinjen, og emneboksen er sentrert på det, så toppen av emnet er 0.375 in fra senterlinjen på alle fire flatene. Hver flate bruker en ulik bunnforskyvning.
+- **Toppen av emnet er den samme på hver flate.** En tiltet operasjon måler høydene langs verktøyaksen fra planets origo. Planets origo ligger på A-senterlinjen, og emneboksen er sentrert på denne senterlinjen, så toppen av emnet er 0.375 in fra senterlinjen på alle fire flatene. Hver flate bruker en ulik bunnforskyvning.
 - **Notendene skrives inn i det tiltede planet.** For A-90, A90 og A 0 B 180 er planets X lik maskinens X, langs stangen. Bruk X-utstrekningen for den flaten med Y satt til null i begge ender.
 - **Flaten motsatt toppen er A 0, B 180.** Siden godtar **Tool axis A** bare fra -90 til 90; en vinkel utenfor `-90..90` avvises med en melding som nevner den ved navn og viser til A 0, B 180. Skriv inn A 0 og B 180 for den flaten. Maskinkontrollen og postprosessoren leser denne stillingen som A180.
 
@@ -183,7 +183,7 @@ G0 X-0.4 Y0 Z0.875
 Les det i denne rekkefølgen:
 
 - **Indekseringen.** `G53 G0 Z0` løfter Z til toppen av vandringen. Deretter dreier `G0 A-90` bordet, alene på sin linje. Ingen A-ord står på en skjærende bevegelse.
-- **De to merknadene** før den første indekseringen forteller operatøren hvor G54 må ligge, og at programmet ikke skriver noen klemmekode. microARC 4 har ingen klemme.
+- **De to merknadene** før den første indekseringen forteller operatøren hvor G54 må ligge, og at programmet ikke skriver noen kode for aksebremsen. microARC 4 har ingen aksebrems.
 - **Snittet.** Etter indekseringen er Z avstanden fra senterlinjen. Ved A-90 går verktøysenteret fra X-0.9 til X-0.4 ved Z0.355. Stangens overflate ved Z0.375 er toppen av emnet.
 - Spindelen fortsetter å gå. De fire planflatene bruker T1 ved 6000 rpm. Mellom dem skriver programmet ingen `M5`, ingen ny `S6000 M3` og ingen `M9`. Bare indekseringen løfter Z til toppen av vandringen.
 

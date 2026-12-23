@@ -13,9 +13,9 @@ aliases = ["guide/operations-3d/"]
 
 Denne siden er referansen for typene i gruppen **Milling 3D** i båndet [operasjoner](@/guide/operations/_index.md): 3D-lomme, 3D-finkutt og avgrading. For selve fanene og hva et klikk velger, se den siden; for hva en avvisning betyr generelt, se [Lese en avvisning](@/guide/reference/refusals.md).
 
-Lengder er i mm (tommer i et tommedokument), matehastigheter i mm/min (in/min). Standardverdiene nedenfor er det en nyopprettet operasjon starter med: matehastighet 1200, dykkmating 300, medfresing på, sikkerhetsavstand 25 over toppen av emnet, topp ved toppen av modellen, bunn ved bunnen av modellen, kuttdybde 5 og kuttbredde 3. En operasjon der typen er endret, beholder tallene den allerede hadde. En ny 3D-lomme som opprettes med et verktøy, setter radiusen på skruelinjen for innkjøring til 0.4 x verktøyradiusen, avrundet til 0.01 mm og begrenset til verktøyradiusen. Uten verktøy er den første radiusen på skruelinjen 1.
+Lengder er i mm (tommer i et tommedokument), matehastigheter i mm/min (in/min). Standardverdiene nedenfor er det en nyopprettet operasjon starter med: matehastighet 1200, dykkmating 300, medfresing på, sikkerhetshøyde 25 over toppen av emnet, topp ved toppen av modellen, bunn ved bunnen av modellen, kuttdybde 5 og kuttbredde 3. En operasjon der typen er endret, beholder tallene den allerede hadde. En ny 3D-lomme som opprettes med et verktøy, setter radiusen på skruelinjen for innkjøring til 0.4 x verktøyradiusen, avrundet til 0.01 mm og begrenset til verktøyradiusen. Uten verktøy er den første radiusen på skruelinjen 1.
 
-De tre typene arbeider ut fra selve modellen: området de arbeider i, er modellens skygge sett ovenfra, og nivåene, overflatene og kantene kommer fra fasettene i modellen. Avgrading kan snevre inn utvalget av kanter med valgte kjeder, som beskrevet nedenfor. 3D-lomme og 3D-finkutt bruker begrensningsinnstillingene på fanen Geometry (inneslutning, forskyvning, ekstra begrensninger) for å bearbeide et mindre område; **3D Pocket** støtter også **Do not touch**-beskyttede flater og kanter (sponsporene, skaftet og verktøyholderen holdes klar av dem i hvert snitt, hver innkjøring, hvert skalløft, hver restpassering og hver forbindelse i hurtiggang, med den konfigurerte **Clearance** (sikkerhetsavstanden) pluss **Stock to leave**; de utheves i visningsvinduet mens de er valgt). Avgrading har ikke noe område å begrense.
+De tre typene arbeider ut fra selve modellen: området de arbeider i, er modellens skygge sett ovenfra, og nivåene, overflatene og kantene kommer fra fasettene i modellen. Avgrading kan snevre inn utvalget av kanter med valgte kjeder, som beskrevet nedenfor. 3D-lomme og 3D-finkutt bruker begrensningsinnstillingene på fanen Geometry (inneslutning, forskyvning, ekstra begrensninger) for å bearbeide et mindre område; **3D Pocket** støtter også **Do not touch**-beskyttede flater og kanter (skjærene, skaftet og verktøyholderen holdes klar av dem i hvert snitt, hver innkjøring, hvert skalløft, hver restpassering og hver forbindelse i hurtiggang, med den konfigurerte **Clearance** (sikkerhetsavstanden) pluss **Stock to leave**; de utheves i visningsvinduet mens de er valgt). Avgrading har ikke noe område å begrense.
 
 **Filendring som bryter kompatibiliteten:** Do not touch-beskyttelsen bruker prosjektformat versjon 73. Byggversjoner som bare leser versjon 72 eller eldre, avviser den nyere filen i stedet for å fjerne beskyttelsen. Eldre prosjekter lastes inn med tom beskyttelse. Ta vare på en eldre kopi når du trenger en eldre byggversjon.
 
@@ -47,7 +47,7 @@ En bane for grovfresing av hele modellen rydder helt ut til omrisset av emnet, o
 | Fane | Innstilling | Standard |
 |---|---|---|
 | Høyder | Kuttdybde | 5 |
-| Høyder | Hopp under sikkerhetsavstanden (retur Z) | av: hver forbindelse går opp til sikkerhetsavstand Z |
+| Høyder | Hopp under sikkerhetshøyden (retur Z) | av: hver forbindelse går opp til sikkerhetshøyde Z |
 | Passeringer | Kuttbredde | 3 |
 | Passeringer | Arbeidsmonn | 0 |
 | Passeringer | Strategi | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
@@ -58,7 +58,7 @@ En bane for grovfresing av hele modellen rydder helt ut til omrisset av emnet, o
 | Passeringer | Restgrovfresing | av |
 | Passeringer | Optimalisering av matehastighet | av |
 | Innkjøring / utkjøring | Innkjøring | Skruelinje, radius tilpasset verktøyet (1 uten verktøy); dykk, rampe og bue er også tilgjengelige |
-| Innkjøring / utkjøring | Mellom passeringer / Mellom nivåer | Bli nede / Plan for sikkerhetsavstand |
+| Innkjøring / utkjøring | Mellom passeringer / Mellom nivåer | Bli nede / Sikkerhetsplan |
 
 Adaptive planlegger hvert nivå med konstant belastning; et nivå som planleggeren avviser, tas med Forskyvningsringer, og banen sier det. Et slikt nivå starter ringene der **Pass starts at** angir (Inside eller Outside); med Auto beholder det rekkefølgen til Forskyvningsringer, og en merknad til banen oppgir siden. Under Adaptive velger **Method** Spiral eller Trochoidal (virvelfresing). Trochoidal rydder hvert nivå med sløyfer som holder seg innenfor området på det nivået. Sløyfene går inn med sin egen skruelinje for boring og forbindes over returplanet, så innstillingene for innkjøring og forbindelser leses ikke på et nivå med virvelfresing. Et nivå som sløyfene ikke kan ta, tas med spiralplanen, og banen oppgir nivåets Z. Forskyvningsskall og restgrovfresing beholder Forskyvningsringer. **Offset shells** lar ringene følge overflaten på modellen mellom nivåene, slik at en bratt vegg tas som med en waterline i stedet for som en trapp. **Rest roughing** legger til en avsluttende trapp med halve trinnet for det nivåene lar stå igjen. **Feed optimization** senker tyngre inngrep til under den programmerte matehastigheten (aldri over den).
 
@@ -115,14 +115,14 @@ Med **Entry positions (pre-drilled)** slått på stikker hvert nivå i den vanli
 
 **Til:** finbearbeiding av 3D-overflater med en kulefres, til en oppgitt toleranse. Én operasjonstype har alle finbearbeidingsmønstrene; velg mønsteret etter formen på underlaget. Bruk den etter at en 3D Pocket har grovbearbeidet delen.
 
-**Valg:** ingen nødvendige; banen dekker hele modellen. Med begrensningsinnstillinger klippes banen for hele modellen til området, og den går ut og inn igjen gjennom sikkerhetsavstandsplanet.
+**Valg:** ingen nødvendige; banen dekker hele modellen. Med begrensningsinnstillinger klippes banen for hele modellen til området, og den går ut og inn igjen gjennom sikkerhetsplanet.
 
-**Do not touch** på **Geometry > Boundary > Boundaries** beskytter også modellflater eller kantkjeder i 3D Finish. Velg **Pick protected**, velg elementene, velg **Done**, angi **Clearance**, og velg deretter **Apply**. CamCraft begrenser finbearbeidingsområdet slik at hele verktøysammenstillingen (spor, skaft og verktøyholder) går klar fra skjæredybdene og opp til sikkerhetsavstandsplanet. Sikkerhetsavstanden legges til en positiv **Stock to leave**. Sluttkontrollen omfatter snitt, innkjøringer, løft og forbindelser i hurtiggang; en usikker bane avvises og kan ikke postprosesseres. Beskyttede elementer forblir uthevet mens operasjonen er valgt.
+**Do not touch** på **Geometry > Boundary > Boundaries** beskytter også modellflater eller kantkjeder i 3D Finish. Velg **Pick protected**, velg elementene, velg **Done**, angi **Clearance**, og velg deretter **Apply**. CamCraft begrenser finbearbeidingsområdet slik at hele verktøysammenstillingen (skjær, skaft og verktøyholder) går klar fra skjæredybdene og opp til sikkerhetsplanet. Sikkerhetsavstanden legges til en positiv **Stock to leave**. Sluttkontrollen omfatter snitt, innkjøringer, løft og forbindelser i hurtiggang; en usikker bane avvises og kan ikke postprosesseres. Beskyttede elementer forblir uthevet mens operasjonen er valgt.
 
 | Fane | Innstilling | Standard |
 |---|---|---|
 | Høyder | Top Z / Bottom Z | modelltopp / modellbunn: planet til den første ringen og planet til det siste nivået |
-| Høyder | Hopp under sikkerhetsavstanden (retur Z) | av |
+| Høyder | Hopp under sikkerhetshøyden (retur Z) | av |
 | Passeringer | Mønster | Parallel |
 | Passeringer | Kamhøyde | 0.05 |
 | Passeringer | Kordetoleranse | Auto: en fjerdedel av kamhøyden |
@@ -155,7 +155,7 @@ Når **Ramp ring entries** er slått på, vil en ringrampe som ikke kan lages, f
 
 **Gap link** (`gap_link`) velger hvordan 3D Finish krysser et gap mellom løp på overflaten. **Jump**, som er standard, beholder returhoppet. **Straight** prøver en forbindelse i mating i høyden til verktøyspissen i endene av løpene, og kontrollerer den sveipte kulen mot modellen. Der den linjen ville gitt et snitt i modellen, beholder CamCraft Jump-forbindelsen. Straight garanterer derfor ikke sammenhengende mating over alle gap. Dette valget gjelder rasterløpene; geodesiske ringer beholder hoppene sine. Eldre prosjekter beholder Jump.
 
-Når **Hop below clearance (Retract Z)** er slått på, går en forbindelse mellom to ringer på samme nivå i returhøyden. CamCraft kontrollerer den forbindelsen mot modellen med den sveipte kulen. Hvis forbindelsen ville berørt modellen, går den i stedet i høyden for sikkerhetsavstanden. Bare høyden på den forbindelsen endres. En forbindelse som går klar av modellen, beholder returhøyden. Nedkjøringen til neste ring kontrolleres fra høyden som forbindelsen bruker.
+Når **Hop below clearance (Retract Z)** er slått på, går en forbindelse mellom to ringer på samme nivå i returhøyden. CamCraft kontrollerer den forbindelsen mot modellen med den sveipte kulen. Hvis forbindelsen ville berørt modellen, går den i stedet i sikkerhetshøyden. Bare høyden på den forbindelsen endres. En forbindelse som går klar av modellen, beholder returhøyden. Nedkjøringen til neste ring kontrolleres fra høyden som forbindelsen bruker.
 
 Med en kulefres finnes det ingen kuttdybde: nivåene senkes med 2 x sqrt(verktøyradius x Cusp height), slik at kammen under kulen blir omtrent lik Cusp height (litt mer ved en grov Cusp height).
 
@@ -212,7 +212,7 @@ Mønstrene, i samme rekkefølge som i mønsterlisten:
 
 Under **Geometry** holder **Constant width** fasens **kordebredde** over kanten. **Constant depth** holder den vinkelrette dybden fra den opprinnelige kanten til fasflaten. Ingen av dem er en direkte Z-forskyvning av verktøyspissen: CamCraft finner konusens kontakter med begge de tilstøtende flatene. En åpen rand bruker en ortogonal virtuell andre flate. En flate uten en gyldig konuskontakt avvises i stedet for å få et tilnærmet snitt.
 
-For eksempel har en korde på 0.5 mm på en kant på 90-degree en vinkelrett kantbrytingsdybde på 0.25 mm. Sett **Number of passes** til 2 for å nærme deg denne kantbrytingen i to like store trinn, fra grunt til full størrelse. Hver passering gjør retur til sikkerhetsavstanden før den går inn igjen. **Constant width** hopper over kiler som er spissere enn 30 degrees; **Constant depth** hopper over kiler som er slakere enn 150 degrees. Merknadene til banen rapporterer disse kantene som er hoppet over.
+For eksempel har en korde på 0.5 mm på en kant på 90-degree en vinkelrett kantbrytingsdybde på 0.25 mm. Sett **Number of passes** til 2 for å nærme deg denne kantbrytingen i to like store trinn, fra grunt til full størrelse. Hver passering gjør retur til sikkerhetshøyden før den går inn igjen. **Constant width** hopper over kiler som er spissere enn 30 degrees; **Constant depth** hopper over kiler som er slakere enn 150 degrees. Merknadene til banen rapporterer disse kantene som er hoppet over.
 
 Planene **Window Top Z / Window Bottom Z** begrenser verktøyspissen, ikke selve kanten. En kant som går utenfor vinduet, klippes av langs sin egen linje. Hver passering må få plass: "a pass leaves the tip window" betyr at du må utvide vinduet eller bruke færre passeringer. **Round** er fortsatt ikke tilgjengelig med en fasfres med spiss konus: "a Round break profile needs a ball-tipped cutter"; velg **Chamfer**.
 
@@ -224,7 +224,7 @@ Minste kantvinkel fjerner slake konvekse knekker fra det automatiske kantutvalge
 
 **Unreachable edges** bestemmer hva som skjer med kanter som er brattere enn det konusen kan nå. **Skip with note** lar dem være og rapporterer antallet som er hoppet over. **Refuse** stopper genereringen, oppgir antallet og etterlater ingen verktøybane. Kanter utenfor høydevinduet teller ikke. Les merknadene før postprosessering.
 
-**Vanlige avvisninger:** "Deburr rides its cone over the edge - it needs a chamfer mill" (avgrading krever en fasfres); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute"; "deburr found no exposed edge inside the programmed window" (ingen utsatt kant i vinduet); "deburr clearance plane below the window top - the plunge would start inside the cut" (planet for sikkerhetsavstand ligger under toppen av vinduet, så nedstikket ville starte inne i snittet).
+**Vanlige avvisninger:** "Deburr rides its cone over the edge - it needs a chamfer mill" (avgrading krever en fasfres); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute"; "deburr found no exposed edge inside the programmed window" (ingen utsatt kant i vinduet); "deburr clearance plane below the window top - the plunge would start inside the cut" (sikkerhetsplanet ligger under toppen av vinduet, så nedstikket ville starte inne i snittet).
 
 Avgrading tar et startpunkt og et utkjøringspunkt. Snittet tas først i kjeden nærmest startpunktet, fra den nærmeste enden av kjeden. Snittet i kjeden nærmest utkjøringspunktet tas sist. Et umulig valg avvises, og meldingen navngir det. Dette gjelder også et startpunkt og et utkjøringspunkt på samme kjede mens andre kjeder gjenstår.
 

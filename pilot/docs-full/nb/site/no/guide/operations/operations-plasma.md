@@ -58,7 +58,7 @@ En ugyldig oppskrift avvises med en melding som navngir verktøyet. Tykkelse, sk
 | Geometri | Snittbredde | Brenner: brennerens diameter |
 | Geometri | Korrigering | I datamaskinen (bane med forskyvning); eller i styringen (G41/G42) |
 | Geometri | Retning | Ytterkontur CW, hull CCW; eller omvendt: ytterkontur CCW, hull CW |
-| Høyder | Sikkerhetsavstand (brenner av) | 25 over toppen av emnet |
+| Høyder | Sikkerhetshøyde (brenner av) | 25 over toppen av emnet |
 | Høyder | Toppen av platen / Bunnen av platen | toppen av modellen / bunnen av modellen |
 | Høyder | Gjennomslagshøyde / Snitthøyde | Styringen (tomt felt) |
 | Passeringer | Lite hull under | 32 |
@@ -107,7 +107,7 @@ Reglene krever datamaskinens forskyvning for snittsporet, ikke G41/G42. Apply la
 
 De to advarslene stopper ikke postprosesseringen. Verify viser hver av dem som et funn av typen `plasma_kerf_crossing` eller `plasma_tip_up`, med `blocks_post: false`. Den samme teksten står i operasjonens advarsler. Les dem før du postprosesserer: et rent verifiseringsresultat betyr ikke at det ikke finnes plasmaadvarsler.
 
-**Vanlige avvisninger:** "plasma profile: no contour to cut" (plasmaprofil: ingen kontur å skjære); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (den valgte konturen krysser seg selv – en snittbane kan ikke krysse sitt eget snittspor); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (den valgte konturen har ikke noe areal (en ring med null lengde eller kollineær ring) – det er ingenting å skjære rundt); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (korrigering i styringen krever en rett innkjøring på minst snittsporets radius – styringen bygger opp forskyvningen over den; meldingen oppgir lengden på innkjøringen); "the clearance plane (...) must stand above the cut plane (...)" (sikkerhetsavstandsplanet må ligge over snittplanet); "plasma profile: the plate's bottom (...) stands above its top (...)" (plasmaprofil: platens underside ligger over oversiden).
+**Vanlige avvisninger:** "plasma profile: no contour to cut" (plasmaprofil: ingen kontur å skjære); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (den valgte konturen krysser seg selv – en snittbane kan ikke krysse sitt eget snittspor); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (den valgte konturen har ikke noe areal (en ring med null lengde eller kollineær ring) – det er ingenting å skjære rundt); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (korrigering i styringen krever en rett innkjøring på minst snittsporets radius – styringen bygger opp forskyvningen over den; meldingen oppgir lengden på innkjøringen); "the clearance plane (...) must stand above the cut plane (...)" (sikkerhetsplanet må ligge over snittplanet); "plasma profile: the plate's bottom (...) stands above its top (...)" (plasmaprofil: platens underside ligger over oversiden).
 
 ## Center Punch
 

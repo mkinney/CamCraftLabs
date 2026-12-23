@@ -47,7 +47,7 @@ Det som touch-proben ikke kan berøre på en pålitelig måte, avvises: "the pic
 | Geometri | Radius (boring / tapp) | 10 |
 | Geometri | Lengde i X / Bredde i Y (rektangel) | 0 / 0 (0 hopper over den aksen) |
 | Geometri | Forventet kontakt X / Y / Z | 0, 0, 0 (valget setter den) |
-| Høyder | Sikkerhetsavstand (trygt plan) | 25 over toppen av emnet |
+| Høyder | Sikkerhetshøyde (trygt plan) | 25 over toppen av emnet |
 | Passeringer | Sikkerhetsavstand ved tilkjøring | 5 |
 | Passeringer | Søkeavstand for touch-probe | 1 |
 | Passeringer | Tilbaketrekking | 1 |

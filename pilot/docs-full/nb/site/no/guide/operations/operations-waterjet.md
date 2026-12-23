@@ -39,7 +39,7 @@ Blått viser bevegelsen i operasjonen; stiplet oransje viser tilkjøring og retu
 | Geometri | Retning | Ytterkontur CW, hull CCW; eller omvendt: ytterkontur CCW, hull CW |
 | Geometri | Side for åpne strekk | På senterlinjen |
 | Geometri | Send buer som linjer | av (linjetoleranse 0.01 når på) |
-| Høyder | Sikkerhetsavstand (stråle av) / Platens topp / Platens bunn | fra oppspenningen |
+| Høyder | Sikkerhetshøyde (stråle av) / Platens topp / Platens bunn | fra oppspenningen |
 | Passeringer | Hold med holdetapper | av |
 | Innkjøring / utkjøring | Form på inn-/utkjøring | Bue |
 | Innkjøring / utkjøring | Innkjøringslengde / Utkjøringslengde | 3 / 2 |

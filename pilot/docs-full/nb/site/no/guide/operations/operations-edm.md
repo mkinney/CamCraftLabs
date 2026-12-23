@@ -240,7 +240,7 @@ En senkgnistoperasjon monterer bare en senkelektrode, og ingen annen operasjonst
 |---|---|---|
 | Geometri | Gnist ved X / Gnist ved Y | 0 / 0 |
 | Geometri | EDM-betingelse | (tom) - skriv inn id-en til maskinens betingelse |
-| Høyder | Tilkjøringsplan | utkastets plan for sikkerhetsavstand |
+| Høyder | Tilkjøringsplan | utkastets sikkerhetsplan |
 | Høyder | Toppen av arbeidsstykket | modellens topp |
 | Høyder | Referansehøyde for bunnen av formhulrommet | modellens bunn |
 | Passeringer | Dybde fra | Toppen av arbeidsstykket (dybde nedover); eller Bunnen av formhulrommet (avstand oppover); eller Elektrodespissen (nedover fra tilkjøringen) |
@@ -293,7 +293,7 @@ Side Burn tilbyr også **Layer step**, **Measured wear** og **Measured over**. B
 
 Ved **Apply** eller opprettelse, tallene for en sidebrenning (hver melding begynner med "sinker side burn:"):
 
-- "a lateral amount of ... moves no wall - state a positive, finite amount" (sideveis mål flytter ingen vegg - oppgi et positivt, endelig mål);
+- "a lateral amount of ... moves no wall - state a positive, finite amount" (dette sideveise målet flytter ingen vegg - oppgi et positivt, endelig mål);
 - "an electrode undersize of ... per side is not a finite, non-negative number" (elektrodens undermål per side er ikke et endelig, ikke-negativt tall);
 - "a lateral move of ... toward ... burns into the part - it exceeds the electrode undersize ... per side" (sidebevegelsen brenner inn i delen - den overstiger elektrodens undermål per side);
 - når en betingelse er oppgitt, også avvisningene for betingelsen og for tillatt forflytning som er listet under Generate nedenfor.

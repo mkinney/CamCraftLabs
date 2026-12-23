@@ -143,35 +143,35 @@ Disse vises på operasjonssiden og i visningsvinduet, og de blokkerer postproses
 
 **Løsning.** Den samme som ovenfor: større utstikk eller en mindre holder.
 
-NC-simuleringen av et eksternt program (et program som CamCraft ikke har generert) leser også verktøyet slik det er montert: utstikket, den tegnede halsen og holderkroppen, ikke bare en enkel sylinder, vurdert mot delen. En holderkrage som treffer delen i et slikt program, blir derfor rapportert som et funn på holderkroppen i simuleringen, og passerer ikke i det stille.
+NC-simuleringen av et eksternt program (et program som CamCraft ikke har generert) leser også verktøyet slik det er montert: utstikket, den tegnede halsen og holderkroppen, ikke en enkel sylinder, vurdert mot delen. En holderkrage som treffer delen i et slikt program, blir derfor rapportert som et funn på holderkroppen i simuleringen, og passerer ikke i det stille.
 
 ### `rapid move <n> travels through stock (below the clearance plane, or at it below the stock top)`
 
-**Betydning.** En rask bevegelse ville gått gjennom emnet i stedet for over det. Bevegelsen ligger under sikkerhetsavstandens plan, eller den ligger i dette planet mens selve planet er inne i emnet. I det andre tilfellet har operasjonen også merknaden `Clearance in stock: ...` med høydene.
+**Betydning.** En rask bevegelse ville gått gjennom emnet i stedet for over det. Bevegelsen ligger under sikkerhetsplanet, eller den ligger i dette planet mens selve planet er inne i emnet. I det andre tilfellet har operasjonen også merknaden `Clearance in stock: ...` med høydene.
 
-**Løsning.** Hev høyden for sikkerhetsavstand på operasjonens fane Heights til toppen av emnet eller høyere, og generer på nytt. Planfresing av emnet nedover i en tidligere operasjon retter ikke opp et plan for sikkerhetsavstand som er inne i emnet: den første bevegelsen i operasjonen må fortsatt gå klar av emnet slik det var ved starten (se punktet om første hurtiggang nedenfor).
+**Løsning.** Hev sikkerhetshøyden på operasjonens fane Heights til toppen av emnet eller høyere, og generer på nytt. Planfresing av emnet nedover i en tidligere operasjon retter ikke opp et sikkerhetsplan som er inne i emnet: den første bevegelsen i operasjonen må fortsatt gå klar av emnet slik det var ved starten (se punktet om første hurtiggang nedenfor).
 
 NC-simuleringen av et postprosessert eller eksternt program tar snittene i emnet i programrekkefølge og vurderer hver hurtiggang mot emnet som de tidligere bevegelsene etterlater, slik at en hurtiggang inn i emne der det ennå ikke er tatt snitt, også blir funnet der. En hurtiggang som kontrollen ikke rakk innenfor budsjettet sitt, vises som "rapid move <n> was not judged (station budget spent)". Det betyr ikke at den er godkjent.
 
 ### `tool meets the part on rapid move <n>`
 
-**Betydning.** Verktøyet, skaftet eller holderen berører den ferdige delen i en rask bevegelse. Bevegelsen kan være et løft eller en senking, ikke bare en forflytning. Dette er ikke meldingen om emnet ovenfor: planet for sikkerhetsavstand kan være riktig. Diagnostikken viser hurtiggangene mot delen i en egen gruppe, atskilt fra hurtiggangene mot emnet, hver med sitt bevegelsesnummer. MCP `verify` rapporterer typen `rapid_in_part`. Funnet blokkerer postprosesseringen.
+**Betydning.** Verktøyet, skaftet eller holderen berører den ferdige delen i en rask bevegelse. Bevegelsen kan være et løft eller en senking, ikke bare en forflytning. Dette er ikke meldingen om emnet ovenfor: sikkerhetsplanet kan være riktig. Diagnostikken viser hurtiggangene mot delen i en egen gruppe, atskilt fra hurtiggangene mot emnet, hver med sitt bevegelsesnummer. MCP `verify` rapporterer typen `rapid_in_part`. Funnet blokkerer postprosesseringen.
 
-**Løsning.** Velg den navngitte bevegelsen i visningsvinduet. Flytt innkjøringen eller forbindelsesbevegelsen bort fra delen, øk høyden for retur eller sikkerhetsavstand, eller bruk en kortere eller slankere verktøyenhet. Generer deretter på nytt.
+**Løsning.** Velg den navngitte bevegelsen i visningsvinduet. Flytt innkjøringen eller forbindelsesbevegelsen bort fra delen, øk returhøyden eller sikkerhetshøyden, eller bruk en kortere eller slankere verktøyenhet. Generer deretter på nytt.
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Betydning.** Etter et verktøybytte vet ikke maskinen hvor verktøyet står sideveis (i X og Y) i forhold til maskinbordet. Det går først opp eller ned til høyden for sikkerhetsavstand, og flytter seg deretter bort til starten av operasjonen i den høyden. Denne bevegelsen kan passere over en hvilken som helst del av emnet eller en hvilken som helst fikstur. (Haas-postprosessoren går i stedet opp til maskinens sikre høyde når maskinfilen angir en, og går ned ved starten av operasjonen. Kontrollen er den samme.) Her er høyden for sikkerhetsavstand `Z<h>` lavere enn toppen av emnet eller av en fikstur (`Z<t>`), så bevegelsen kan kjøre inn i den. Kontrollen leser hele emnet slik det var ved starten, og alle fiksturer i oppspenningen, uansett hvor de står, fordi stedet verktøyet kommer fra ikke er kjent. I en skråstilt (3+2) operasjon måles høydene langs det skråstilte verktøyet, fra origo i det skråstilte planet.
+**Betydning.** Etter et verktøybytte vet ikke maskinen hvor verktøyet står sideveis (i X og Y) i forhold til maskinbordet. Det går først opp eller ned til sikkerhetshøyden, og flytter seg deretter bort til starten av operasjonen i den høyden. Denne bevegelsen kan passere over en hvilken som helst del av emnet eller en hvilken som helst fikstur. (Haas-postprosessoren går i stedet opp til maskinens sikre høyde når maskinfilen angir en, og går ned ved starten av operasjonen. Kontrollen er den samme.) Her er sikkerhetshøyden `Z<h>` lavere enn toppen av emnet eller av en fikstur (`Z<t>`), så bevegelsen kan kjøre inn i den. Kontrollen leser hele emnet slik det var ved starten, og alle fiksturer i oppspenningen, uansett hvor de står, fordi stedet verktøyet kommer fra ikke er kjent. I en skråstilt (3+2) operasjon måles høydene langs det skråstilte verktøyet, fra origo i det skråstilte planet.
 
-**Løsning.** Hev høyden for sikkerhetsavstand på operasjonens fane Heights over `Z<t>`, og generer på nytt. Dette gjelder også en operasjon i en lomme som en tidligere operasjon allerede har tatt snitt i: høyden for sikkerhetsavstand må fortsatt gå klar av toppen av emnet slik det var ved starten, og toppen av hver fikstur.
+**Løsning.** Hev sikkerhetshøyden på operasjonens fane Heights over `Z<t>`, og generer på nytt. Dette gjelder også en operasjon i en lomme som en tidligere operasjon allerede har tatt snitt i: sikkerhetshøyden må fortsatt gå klar av toppen av emnet slik det var ved starten, og toppen av hver fikstur.
 
 Postprosessering og **Verify** leser denne kontrollen på nytt mot fiksturene og emnet slik de står nå, uten ny generering. En fikstur som du legger til eller hever etter Generate, blir fanget opp ved postprosesseringen, og en fikstur som du flytter klar av den første bevegelsen, holder den ikke lenger tilbake. Der den nye lesingen ikke kan fullføres, eller ikke kan vurdere maskinbordet, blir vurderingene fra siste Generate stående, og linjen fra postprosesseringen sier fra om det. Operasjonssiden viser vurderingen fra siste Generate til operasjonen genereres på nytt.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
-**Betydning.** Den samme kontrollen som i punktet ovenfor, i en skråstilt (3+2) operasjon. Høydene måles langs det skråstilte verktøyet. `<h>` er høyden for sikkerhetsavstand slik operasjonen angir den, og `<t>` er det høyeste hjørnet på emnet eller på en fikstur, målt på samme måte. Det høyeste hjørnet er på den siden som skråstillingen løfter, så det kan være høyere enn toppen av emnet når emnet står rett.
+**Betydning.** Den samme kontrollen som i punktet ovenfor, i en skråstilt (3+2) operasjon. Høydene måles langs det skråstilte verktøyet. `<h>` er sikkerhetshøyden slik operasjonen angir den, og `<t>` er det høyeste hjørnet på emnet eller på en fikstur, målt på samme måte. Det høyeste hjørnet er på den siden som skråstillingen løfter, så det kan være høyere enn toppen av emnet når emnet står rett.
 
-**Løsning.** Hev høyden for sikkerhetsavstand på operasjonens fane Heights med minst `<d>` mm, og generer på nytt.
+**Løsning.** Hev sikkerhetshøyden på operasjonens fane Heights med minst `<d>` mm, og generer på nytt.
 
 ### `<shank|holder|spindle housing|rapid|flute> at move <n> strikes a fixture`
 

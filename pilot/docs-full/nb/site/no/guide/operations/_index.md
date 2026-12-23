@@ -43,7 +43,7 @@ Siden til en operasjon grupperer innstillingene i faner. En type viser bare fane
 Fanene er:
 
 - **Geometry:** verktøyet og hva som skal skjæres. Velg flater, kanter eller sløyfer i visningsvinduet, og angi deretter inneslutning, forskyvning, forlengelse og ekstra eller åpne begrensninger der typen har et område. Når **Source** er satt til Selection, vises knappen **Align WCS (3-2-1)** bare for typer som tar valg av nullpunkt (en plan flate, en rett kantkjede og en verteks eller boring). Roteringsakse-flow, Roteringsakse-guidet, Flerakset kontur, Trådkontur, Senkgnisting og Sidegnisting tar ingen slike valg, så de viser ingen knapp.
-- **Heights:** høydene for sikkerhetsavstand, retur, topp og bunn, og hvor hver av dem måles fra.
+- **Heights:** sikkerhetshøyde, returhøyde, topphøyde og bunnhøyde, og hvor hver av dem måles fra.
 - **Passes:** kuttbredde, kuttdybde, arbeidsmonn og typens egne strategiinnstillinger.
 - **Lead in / Lead out:** hvordan verktøyet går inn i, flytter seg mellom nivåer og forlater snittet, og overgangene mellom snittene.
 - **Feeds:** turtall og matehastigheter.

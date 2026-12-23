@@ -41,7 +41,7 @@ Postprosessoren avviser, med en melding som navngir det den gjelder, en seksjon 
 | Geometri | Retning | Ytterkontur CW, hull CCW; eller omvendt: ytterkontur CCW, hull CW |
 | Geometri | Side for åpne strekk | På senterlinjen |
 | Geometri | Send buer som linjer | av (linjetoleranse 0.01 når på) |
-| Høyder | Sikkerhetsavstand (stråle av) / Oversiden av platen / Undersiden av platen | fra oppspenningen |
+| Høyder | Sikkerhetshøyde (stråle av) / Oversiden av platen / Undersiden av platen | fra oppspenningen |
 | Passeringer | Hold med holdetapper | av |
 | Innkjøring / utkjøring | Form på inn-/utkjøring | Bue |
 | Innkjøring / utkjøring | Innkjøringslengde / Utkjøringslengde | 2 / 1 |

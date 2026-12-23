@@ -84,7 +84,7 @@ Kjør det medfølgende skriptet fra prosjektroten med et lokalt bygg av CamCraft
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch.camscript
 ```
 
-Skriptet importerer et originalt rektangulært stempel på 40 × 20 × 20 mm, plasserer det i et emne på 80 × 60 × 20 mm og setter trædepunktet i X−30 Y0. Postkallet i skriptet velger separasjonssnittet med `options: {separationLengthMm: 1.0}`. Toppen av emnet er Z0 i jobben. Katalogen `PUNCH40` inneholder den nominelle konturen i `PUNCH40.ISO`, importreferansen for den i `PUNCH40.SBR` og stykket, startpunktet og den forespurte kvaliteten i `PUNCH40.SBL`. Eksisterende mål avvises. Rediger utdatanavnet i skriptet for å lage en ny jobb.
+Skriptet importerer et originalt rektangulært stempel på 40 × 20 × 20 mm, plasserer det i et emne på 80 × 60 × 20 mm og setter trædepunktet i X−30 Y0. Postkallet i skriptet velger separasjonssnittet med `options: {separationLengthMm: 1.0}`. Toppen av emnet er Z0 i jobben. Katalogen `PUNCH40` inneholder den nominelle konturen i `PUNCH40.ISO`, importreferansen for den i `PUNCH40.SBR` og stykket, startpunktet og den forespurte kvaliteten i `PUNCH40.SBL`. Målmapper som allerede finnes, avvises. Rediger utdatanavnet i skriptet for å lage en ny jobb.
 
 For en skrå innkjøring kjører du `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/oblique-punch.camscript` med et nytt `POLY20`-mål. Dette femkantede stempelet har en skrå innkjøringsflate med stigningsforholdet 3:4. Trædehullet i X−20.5 Y6 nærmer seg X−12.5 Y0 vinkelrett på midten av denne flaten.
 
@@ -94,9 +94,9 @@ Kjør `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/notc
 
 Kjør `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript` for en matriseåpning. Skriptet velger hele den øvre kanten på en plate på 60 × 60 × 20 mm i et emne på 70 × 70 × 20 mm. Åpningen med 38 sider har rette vegger i X±12.5 og fasetterte halvsirkelformede ender. Jobben `DIE20` kjører inn i veggen i X−12.5 Y0 fra hullet i X−5.5 Y0. Den åpnes med null erosjonstrinn. Oppspenningsskriptet for den er det samme som for stempelet, men med matrisesiden.
 
-## Grupper registrerte stempler
+## Grupper fangede stempler
 
-Bruk én oppspenning med et 20 mm emne og to til ni komplette modellerte stempler. Opprett en **Wire Contour** for hvert stempel. Velg stempelmodellen, trådsiden **Punch** og det samme trådverktøyet og den samme betingelsen **AGIE_QN2** for alle. Gi hver operasjon sitt eget trædehull, og bekreft registreringen separat for hvert stempel. Hver modell må være stempelet i én operasjon. En annen modell, en plassert tegning, en matriseåpning, en åpen avkapping eller en tiende operasjon avvises.
+Bruk én oppspenning med et 20 mm emne og to til ni komplette modellerte stempler. Opprett en **Wire Contour** for hvert stempel. Velg stempelmodellen, trådsiden **Punch** og det samme trådverktøyet og den samme betingelsen **AGIE_QN2** for alle. Gi hver operasjon sitt eget trædehull, og bekreft fangingen separat for hvert stempel. Hver modell må være stempelet i én operasjon. En annen modell, en plassert tegning, en matriseåpning, en åpen avkapping eller en tiende operasjon avvises.
 
 Hold et fritt belte langs X eller Y mellom de komplette skjæreområdene for alle stempelpar, også for to stempler som ikke følger rett etter hverandre i programmet. Området for hvert stempel omfatter volumkroppen, trædehullet, innføringen på 3 mm, det ytterste grovhjørnet i 20 mm-raden og trådradiusen på 0.125 mm. CamCraft avviser jobben når to områder ikke er atskilt, og meldingen oppgir navnene på de to arbeidene. Denne kontrollen kan avvise enkelte trygge nestede eller diagonale oppsett.
 
