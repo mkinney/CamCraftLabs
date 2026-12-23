@@ -10,6 +10,7 @@ use crate::material::Material;
 use crate::refine;
 use crate::repeat::{rows, same_change, same_faces};
 use crate::ring;
+use crate::rounds::Rounds;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
@@ -229,8 +230,9 @@ pub fn uniform(
     // One limit for both looks, the one of MOLD-THICK: a lower one for the finer samples would
     // leave a step to a section between the two limits to neither rule.
     let top = thick_limit(rules, field, nominal)?;
-    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper);
-    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &mut found);
+    let rounds = Rounds::of(brep, mesh);
+    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper, &rounds);
+    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &rounds, &mut found);
     let (field, pairs) = found;
     let mids: Vec<V> = pairs
         .iter()

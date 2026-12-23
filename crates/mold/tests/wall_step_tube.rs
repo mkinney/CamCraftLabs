@@ -1,7 +1,8 @@
-//! A short taper in the bore of a tube keeps its MOLD-WALL-UNIFORM row (triage of
-//! CamCraftLabs#977): the step lies on the curved bore, seen from points on different flats of the
-//! 64-flat mesh. A taper the rule permits must give no finding (CamCraftLabs#1060), and one over
-//! the limit still must. Provenance: our own test parts, built here from their profiles.
+//! A short taper in the bore of a tube (triage of CamCraftLabs#977): only the normal samples show it,
+//! from two points on different flats of the curved face, so a test on one flat lost it.
+//! A taper that the rule permits gives no row, although a ray near the edge of a flat reads it a little
+//! steeper (CamCraftLabs#1060).
+//! Provenance: our own test part, built here from its profile.
 
 use machinability::brep::Brep;
 use machinability::geom::{V, cross, len, sub};
@@ -45,10 +46,7 @@ fn turned(profile: &[[f64; 2]]) -> Brep {
         .expect("the tube reads")
 }
 
-/// The wall goes from 1 to 1.35 mm over 0.6 mm, a taper of 1.7 : 1 the rule does not permit. Its
-/// read on the 64 flats comes out 8 % over the limit, outside the tolerance of the read
-/// (CamCraftLabs#1060), so it keeps its row. The tube of the #977 triage went from 1 to 1.3 mm;
-/// its step read only 1.4 % over the limit, inside that tolerance, so it gives no finding now.
+/// The wall goes from 1 to 1.3 mm over 0.6 mm, and the rule asks for 0.9 mm.
 #[test]
 fn a_short_taper_in_a_bore_keeps_its_row() {
     let (low, high) = (4.774, 5.374);
@@ -56,8 +54,8 @@ fn a_short_taper_in_a_bore_keeps_its_row() {
         [7.0, 0.0],
         [8.0, 0.0],
         [8.0, 16.0],
-        [6.65, 16.0],
-        [6.65, high],
+        [6.7, 16.0],
+        [6.7, high],
         [7.0, low],
     ]);
     let settings = Settings {
@@ -69,46 +67,54 @@ fn a_short_taper_in_a_bore_keeps_its_row() {
     assert!(found.any(|id| id == "MOLD-WALL-UNIFORM"));
 }
 
-/// The bore of a tube of 16 mm outside diameter, 16 mm high: the bore wall goes from 7.0 mm at
-/// `low` to 6.6 mm at 5.88. At `low` = 4.66 the taper is 1.22/0.4 to 1, the 3.05 : 1 of the
-/// issue's example that the rule permits; at `low` = 4.72 it is 1.16/0.4 to 1, 2.9 : 1.
-fn bore_tube(low: f64) -> Brep {
-    turned(&[
-        [7.0, 0.0],
-        [8.0, 0.0],
-        [8.0, 16.0],
-        [6.6, 16.0],
-        [6.6, 5.88],
-        [7.0, low],
-    ])
-}
-
-fn uniforms(low: f64) -> Vec<String> {
-    let settings = Settings {
-        material: "abs".into(),
-        ..Settings::default()
-    };
-    let c = mold::check("tube", &bore_tube(low), &settings).expect("the tube checks");
-    c.report
-        .findings
-        .iter()
-        .filter(|f| f.rule_id == "MOLD-WALL-UNIFORM")
-        .map(|f| f.why.text.clone())
+/// A tube 16 mm high and `outside` mm in radius (`draft` mm more at the top), whose bore goes from the
+/// radius `low.0` at the height `low.1` to `high`: the measured texts of its MOLD-WALL-UNIFORM rows.
+fn rows(outside: f64, draft: f64, low: (f64, f64), high: (f64, f64)) -> Vec<String> {
+    let tube = turned(&[
+        [low.0, 0.0],
+        [outside, 0.0],
+        [outside + draft, 16.0],
+        [high.0, 16.0],
+        [high.0, high.1],
+        [low.0, low.1],
+    ]);
+    let c = mold::check("tube", &tube, &Settings::default()).expect("the tube checks");
+    let found = c.report.findings.iter();
+    let found = found.filter(|f| f.rule_id == "MOLD-WALL-UNIFORM");
+    found
+        .map(|f| f.why.measured.clone().unwrap_or_default())
         .collect()
 }
 
-/// A taper of 3.05 : 1 is over the 3 : 1 limit, so the rule permits it; the read of a flat of the
-/// curved bore can come out a little steeper than the true taper (CamCraftLabs#1060).
+/// The tube of CamCraftLabs#1060: 0.4 mm over 1.22 mm is 3.05 : 1, and the limit is 3 : 1.
 #[test]
-fn a_permitted_taper_of_a_small_tube_gives_no_finding() {
-    let found = uniforms(4.66);
+fn a_permitted_taper_of_a_small_tube_gives_no_row() {
+    let found = rows(8.0, 0.0, (7.0, 4.66), (6.6, 5.88));
     assert!(found.is_empty(), "{found:?}");
 }
 
-/// The same tube with the taper at 2.9 : 1, over the limit by 3.4 %, keeps its finding with the
-/// tolerance of the read (CamCraftLabs#1060).
+/// The review of CamCraftLabs#1067: 0.32 mm over 0.928 mm is 2.9 : 1. The samples read it less than
+/// 2 % over the limit, so a tolerance on what they read would lose it.
 #[test]
-fn a_taper_over_the_limit_still_gives_a_finding() {
-    let found = uniforms(4.72);
-    assert!(!found.is_empty(), "the 2.9 : 1 taper gives no finding");
+fn a_taper_just_over_the_limit_keeps_its_row() {
+    let found = rows(8.0, 0.0, (7.0, 4.93), (6.68, 5.858));
+    assert!(!found.is_empty());
+}
+
+/// Tapers on each side of the limit, at eight heights: 3.02 : 1 never gives a row, and 2.98 : 1 gives
+/// one wherever the samples meet it. No line of the part gives its axis when the outside has a draft.
+#[test]
+fn the_limit_is_sharp_at_every_height() {
+    for draft in [0.0, 0.16] {
+        // The draft makes the wall thicker by 0.01 mm for each mm up.
+        let at = |ratio: f64, k: u32| {
+            let (z, up) = (4.5 + 0.17 * f64::from(k), 0.4 * ratio);
+            let bore = 7.0 - 0.4 + draft / 16.0 * up;
+            rows(8.0, draft, (7.0, z), (bore, z + up))
+        };
+        let permitted: Vec<String> = (0..8).flat_map(|k| at(3.02, k)).collect();
+        assert!(permitted.is_empty(), "draft {draft}: {permitted:?}");
+        let steep = (0..8).filter(|&k| !at(2.98, k).is_empty()).count();
+        assert!(steep >= 6, "draft {draft}: {steep} of 8");
+    }
 }

@@ -4,6 +4,7 @@
 //! Provenance: our own geometry, on the measures of `sample`.
 
 use crate::repeat::same_faces;
+use crate::rounds::Rounds;
 use crate::sample::{Field, WALL_BALL_SHARE, ball_radius, dist, spacing_at};
 use crate::spread::samples_spread;
 use crate::topo::cluster_later;
@@ -17,17 +18,12 @@ const FINE_SAMPLES: f64 = 24000.0;
 /// Two wall measures differ when they differ by more than this (mm) plus a tenth of the
 /// thinner one (our measuring tolerance, not a design limit).
 const STEP_TOL_MM: f64 = 0.1;
-/// The tolerance on the taper limit when a pair of samples counts as a step (CamCraftLabs#1060):
-/// the read of a permitted taper can come out steeper than the true taper, by up to 1.4 % on the
-/// audit series of the issue, so a pair counts only when its read slope is steeper than the limit
-/// by more than this (docs/decisions/1060-wall-uniform-taper-tolerance.md).
-const TAPER_TOL: f64 = 0.02;
 /// The side of the cubes that sort the samples (speed only, no effect on a measure).
 const CELL_MM: f64 = 5.0;
 /// The step search takes the samples in blocks about this many spacings wide (speed only).
 const BLOCK_SAMPLES: f64 = 4.0;
 /// Two samples of one wall have normals within this cosine of each other (about 8 degrees).
-const ONE_WALL: f64 = 0.99;
+pub(crate) const ONE_WALL: f64 = 0.99;
 /// Unit vectors within ONE_WALL differ by at most sqrt(2 - 2 x 0.99) = 0.1415.
 const NORMAL_REACH: f64 = 0.1415;
 
@@ -85,8 +81,8 @@ pub(crate) fn tolerance(thin: f64) -> f64 {
 }
 
 /// The steepest change of the wall (up to `top` mm thick) seen from each sample of `field`, where
-/// it takes less than `taper` times the change, over the tolerance of the read (`TAPER_TOL`). Each
-/// sample looks at the later ones; of equal steps, the first one counts.
+/// it takes less than `taper` times the change. Each sample looks at the later ones; of equal
+/// steps, the first one counts.
 pub(crate) fn steps(field: &Field, taper: f64, top: f64) -> Vec<Step> {
     let walls = (0..field.samples.len()).filter_map(|i| {
         let t = field.wall(i).filter(|t| *t <= top)?;
@@ -126,7 +122,7 @@ pub(crate) fn steps(field: &Field, taper: f64, top: f64) -> Vec<Step> {
                 let d = dist(w.p, o.p);
                 let steep = change / d.max(1e-9);
                 let wins = steep > steepest || best.is_some_and(|b| steep == steepest && o.i < b.1);
-                if d * (1.0 + TAPER_TOL) < taper * change && wins {
+                if d < taper * change && wins {
                     best = Some((w.i, o.i, change, d));
                     steepest = steep;
                 }
@@ -258,22 +254,24 @@ fn on_faces(
 
 /// The steps of the part, with the measures that show them. The first look has samples `normal` mm
 /// apart, as the other rules have, but its own ones, which stay on the part when it moves
-/// (`samples_spread`). On a large part the second look, on finer samples, decides.
+/// (`samples_spread`). On a large part the second look, on finer samples, decides. A step that is
+/// only there on the flats of a turned face does not count (`rounds`).
 pub(crate) fn find(
     brep: &Brep,
     mesh: &Mesh,
     (normal, asked, top): (f64, f64, f64),
     taper: f64,
+    rounds: &Rounds,
 ) -> (Field, Vec<Step>) {
     let first = look(mesh, normal, top, |_| true);
-    let found = steps(&first, taper, top);
+    let found = rounds.real(&first, steps(&first, taper, top), taper, top);
     let stepped: BTreeSet<usize> = found
         .iter()
         .flat_map(|&(i, j, _, _)| [first.samples[i].face, first.samples[j].face])
         .collect();
     match on_faces(brep, mesh, (normal, asked, top), &stepped) {
         Some(fine) => {
-            let found = steps(&fine, taper, top);
+            let found = rounds.real(&fine, steps(&fine, taper, top), taper, top);
             (fine, found)
         }
         None => (first, found),
@@ -345,7 +343,7 @@ mod tests {
                 let (change, d) = ((ti - tj).abs(), dist(a.p, b.p));
                 if change > STEP_TOL_MM + 0.1 * ti.min(tj)
                     && dot(a.n, b.n) >= ONE_WALL
-                    && d * (1.0 + TAPER_TOL) < taper * change
+                    && d < taper * change
                     && best.is_none_or(|b| change / d.max(1e-9) > b.2 / b.3.max(1e-9))
                 {
                     best = Some((i, j, change, d));

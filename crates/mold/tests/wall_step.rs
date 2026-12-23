@@ -60,11 +60,8 @@ fn a_step_over_the_thick_limit_is_a_thick_section() {
 #[test]
 fn a_step_just_over_the_measuring_tolerance_keeps_its_row() {
     // The tolerance is 0.1 mm plus a tenth of the thinner wall. Two samples show such a step
-    // only when they are very near to each other. The plate is 45 mm wide: on the 60 mm plate of
-    // the first version of this test, the pair that carried the step read 0.338, 1.4 % over the
-    // limit, inside the tolerance of the read (CamCraftLabs#1060), so it gives no finding; the
-    // smaller plate reads 0.25 mm within 0.60 mm, 25 % over the limit, outside that tolerance.
-    let (steps, _) = stepped(45.0, 1.0, 1.25, 22.5);
+    // only when they are very near to each other.
+    let (steps, _) = stepped(60.0, 1.0, 1.25, 30.0);
     assert!(!steps.is_empty());
 }
 
