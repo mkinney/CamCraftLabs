@@ -144,7 +144,7 @@ Alla längder är i millimeter i uppställningens koordinatsystem, även planens
 
 `script` kör ett JavaScript-jobb (en `.js`- eller `.camscript`-fil) via `cam`-verben (typdeklarerade i `assets/scripts/cam.d.ts`; ett körbart exempel är `assets/scripts/example-batch.js`). Varje ändring av dokumentets tillstånd går genom samma ångringsbara kommandon som i fönstret. `cam.log` skriver till loggen, och svaret från skriptets sista verb skrivs ut som JSON på stdout.
 
-Importera en modell och en verktygstabell (`scratch/import.js`):
+Importera en modell och ett verktygsbibliotek (`scratch/import.js`):
 
 ```js
 var m = cam.import("testdata/models/box.step", "box");
@@ -166,7 +166,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` skriver ut varje argument på en egen rad.) `importTools` tar läget `"add"`, `"update"` eller `"replace"`, valfritt `holders`, valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och valfritt `units` (`"mm"` eller `"inch"`). `exportTools` tar också valfritt `format` och `units` (eller känner igen PathPilot `.csv` och Hurco `.TCM` på sökvägens filändelse). Resultatet har `warnings`: varje verktyg som en Hurco `.TCM`-fil utelämnar verktygslängden från spindelns mätlinje för. Läs [Verktyg och verktygstabeller](@/guide/set-up/tools.md) innan du ersätter en tabell. Den sidan förklarar vilka format som stöds, verktygsnummer och när import nekas. Exportera en kopia före en ersättning när du behöver behålla den aktuella tabellen.
+(`cam.log` skriver ut varje argument på en egen rad.) `importTools` tar läget `"add"`, `"update"` eller `"replace"`, valfritt `holders`, valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och valfritt `units` (`"mm"` eller `"inch"`). `exportTools` tar också valfritt `format` och `units` (eller känner igen PathPilot `.csv` och Hurco `.TCM` på sökvägens filändelse). Resultatet har `warnings`: varje verktyg som en Hurco `.TCM`-fil utelämnar mätlängden för. Läs [Verktyg och verktygsbibliotek](@/guide/set-up/tools.md) innan du ersätter ett bibliotek. Den sidan förklarar vilka format som stöds, verktygsnummer och när import nekas. Exportera en kopia före en ersättning när du behöver behålla det aktuella biblioteket.
 
 Generera och postprocessa ett projekt (`scratch/job.js`):
 

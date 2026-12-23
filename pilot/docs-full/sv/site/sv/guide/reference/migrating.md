@@ -25,13 +25,13 @@ För en **STEP**-fil utan längdenhet frågar skrivbordsappen om modellen ritade
 
 ## Verktyg
 
-Vägen är denna: exportera verktygslistan från ditt nuvarande CAM-system i ett neutralt format (de flesta system kan skriva en verktygslista som CSV eller kalkylblad), mappa dess kolumner till CamCrafts verktygsfält, skriv en CamCraft-fil med en verktygstabell och importera den.
+Vägen är denna: exportera verktygslistan från ditt nuvarande CAM-system i ett neutralt format (de flesta system kan skriva en verktygslista som CSV eller kalkylblad), mappa dess kolumner till CamCrafts verktygsfält, skriv en CamCraft-fil med ett verktygsbibliotek och importera den.
 
 En verktygstabell från Tormach PathPilot (`.csv`) eller en tabell från Hurco WinMax (`.TCM`) behöver ingen sådan fil: CamCraft importerar den direkt. Se [Maskinens verktygstabeller](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax).
 
-### Filen med verktygstabellen
+### Filen med verktygsbiblioteket
 
-En verktygstabell är en JSON-fil i CamCrafts eget format `camcraft-tools`, version 1. Appen föreslår filändelsen `.camtools`; ett namn med `.json` fungerar också. Den ser ut så här:
+Ett verktygsbibliotek är en JSON-fil i CamCrafts eget format `camcraft-tools`, version 1. Appen föreslår filändelsen `.camtools`; ett namn med `.json` fungerar också. Det ser ut så här:
 
 ```json
 {
@@ -137,7 +137,7 @@ json.dump({"format": "camcraft-tools", "version": 1, "units": "mm",
 
 Kör det som `python convert.py tools.csv shop.camtools`. Om ditt verktygsblad är i tum, multiplicera längderna med 25.4 och matningshastigheterna (tum per minut) med 25.4 i skriptet. Kontrollera skriptets utdata genom att importera den: CamCraft avvisar en fil som det inte förstår och namnger det verktyg och det fält som är felaktigt.
 
-### Importera verktygstabellen
+### Importera verktygsbiblioteket
 
 På sidan **Tool library** väljer du **Import library...** och väljer filen. Bredvid knappen finns ett lägesval som anger vad som ska göras med namn som dokumentet redan har:
 
@@ -145,11 +145,11 @@ På sidan **Tool library** väljer du **Import library...** och väljer filen. B
 - **Update same-named**: ett verktyg med samma namn får filens definition på plats och behåller sitt verktygsnummer, så operationer som använder det förblir kopplade och visas som inaktuella tills du genererar om dem. Namn som saknas i dokumentet läggs till.
 - **Replace library**: filen blir dokumentets hela verktygsuppsättning. Verktyg som saknas i filen tas bort; om en operation använder något av dem avvisas hela importen och ingenting ändras.
 
-Importen rapporterar vad den gjorde (tillagda, omdöpta, överhoppade, uppdaterade och, för Replace, borttagna), och varje import är ett ångra-steg. Samma import är tillgänglig från ett skript som `cam.importTools(path, "add" | "update" | "replace")`, och `cam.exportTools(path)` skriver ut dokumentets verktyg igen som en fil med en verktygstabell, vilket också är en praktisk säkerhetskopia. Kör ett skript med `camcraft-cli script`; verben listas i `assets/scripts/cam.d.ts`.
+Importen rapporterar vad den gjorde (tillagda, omdöpta, överhoppade, uppdaterade och, för Replace, borttagna), och varje import är ett ångra-steg. Samma import är tillgänglig från ett skript som `cam.importTools(path, "add" | "update" | "replace")`, och `cam.exportTools(path)` skriver ut dokumentets verktyg igen som en fil med ett verktygsbibliotek, vilket också är en praktisk säkerhetskopia. Kör ett skript med `camcraft-cli script`; verben listas i `assets/scripts/cam.d.ts`.
 
 ### Verktygshållare
 
-Ett verktyg börjar med den enkla hållarcylindern för verktygshållaren från `holder_d` och `holder_len`. Ett verktyg kan även ha en ritad hållarprofil eller en placerad modell av verktygshållaren, som ställs in i verktygsredigerarens avsnitt Body (**Import body...**). En fil med en verktygstabell har sådana kroppar under nyckeln `body` och importerar dem som standard (`holders` är true i `cam.importTools`; skicka `false` för att utelämna dem, och sammanfattningen räknar då de utelämnade verktygshållarna). En modell av en verktygshållare som importeras från en leverantörs STEP-fil genomgår samma kontroller av enhet och placering som beskrivs i [guiden för leverantörers fixturer](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md).
+Ett verktyg börjar med den enkla hållarcylindern för verktygshållaren från `holder_d` och `holder_len`. Ett verktyg kan även ha en ritad hållarprofil eller en placerad modell av verktygshållaren, som ställs in i verktygsredigerarens avsnitt Body (**Import body...**). En fil med ett verktygsbibliotek har sådana kroppar under nyckeln `body` och importerar dem som standard (`holders` är true i `cam.importTools`; skicka `false` för att utelämna dem, och sammanfattningen räknar då de utelämnade verktygshållarna). En modell av en verktygshållare som importeras från en leverantörs STEP-fil genomgår samma kontroller av enhet och placering som beskrivs i [guiden för leverantörers fixturer](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md).
 
 ### Kontrollera innan du skär
 
@@ -179,7 +179,7 @@ Ditt nuvarande system har egna namn på dessa; CamCrafts är:
 | Arbetsstyckets koordinatsystem | Uppställningens **arbetsoffset**, som ställs in från **Setup > Origin** |
 | Råmaterialet | **Stock**, som kan föras vidare från en tidigare uppställning |
 | Ett bearbetningssteg | En **operation**, i uppställningens lista |
-| Ett skärande verktyg | Ett **tool** i verktygstabellen, med ett nummer i kontrollsystemet |
+| Ett skärande verktyg | Ett **tool** i verktygsbiblioteket, med ett nummer i kontrollsystemet |
 | Det som skriver NC-filen | En **postprocessor** (`.cps`), som körs med maskinens uppgifter i `.mch` |
 
 CamCraft vägrar att posta när det inte kan visa att ett program är säkert mot den modell, det detaljämne, de fixturer och de maskinuppgifter som det känner till. Det kan kännas strängare än du är van vid; se [När CamCraft vägrar](@/guide/reference/refusals.md).

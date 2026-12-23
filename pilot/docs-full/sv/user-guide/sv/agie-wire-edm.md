@@ -6,7 +6,7 @@
 
 > Den här sidan är en maskinöversättning. Ingen modersmålstalare har granskat den ännu. Om den skiljer sig från den engelska sidan är den engelska sidan rätt.
 
-CamCraft skriver den nominella konturen, resursmanifestet och detaljskriptet direkt. Jobbet öppnas med noll erosionssteg. Det begär kallarbetsstål (material 0001), Berco Cut 0.25 mm tråd och en målsatt färdigbearbetning på Ra 0.30 µm. Kontrollera den effektiva arbetsteknologin på det installerade styrsystemet innan du tilldelar några skärsteg. Styrsystemet beräknar offseten och trimningarna. CamCrafts förhandsvisning av trådcentrum använder en representativ färdigbearbetningsspalt på 0.005 mm.
+CamCraft skriver den nominella konturen, resursmanifestet och detaljskriptet direkt. Jobbet öppnas med noll erosionssteg. Det begär kallarbetsstål (material 0001), Berco Cut 0.25 mm tråd och en målsatt ytfinhet på Ra 0.30 µm. Kontrollera den effektiva arbetsteknologin på det installerade styrsystemet innan du tilldelar några skärsteg. Styrsystemet beräknar offseten och trimningarna. CamCrafts förhandsvisning av trådcentrum använder en representativ färdigbearbetningsspalt på 0.005 mm.
 
 ## Posta från Wire EDM-arbetsytan
 

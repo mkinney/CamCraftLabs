@@ -13,7 +13,7 @@ aliases = ["guide/operations-2d/"]
 
 Den här sidan är referensen för typerna i grupperna **Milling 2D** och **Drilling** i menyfliksområdet för [operationer](@/guide/operations/_index.md) (se [Sondering](@/guide/operations/operations-probing.md) för Probe). Information om själva flikarna och om vad ett klick väljer finns på den sidan. Vad en avvisning innebär i allmänhet beskrivs i [Tolka en avvisning](@/guide/reference/refusals.md).
 
-Längder anges i mm (tum i ett dokument i tum), matningar i mm/min (in/min). Standardvärdena nedan är de som en nyskapad operation börjar med: matning 1200, matning vid nedstick 300, medfräsning på, säkerhetsavstånd 25 ovanför detaljämnets överyta, överkant vid modellens överkant, botten vid modellens botten, skärdjup 5, sidosteg 3 och, för de typer som har ett sådant, ett återdragningsplan 10 ovanför detaljämnets överyta. En operation som byter typ behåller de värden den redan hade. Fickfräsning, 2D Adaptive och 2D Offset sätter sin spiralformade inkörning till 0.4 x verktygsradien när de skapas med ett verktyg.
+Längder anges i mm (tum i ett dokument i tum), matningar i mm/min (in/min). Standardvärdena nedan är de som en nyskapad operation börjar med: matning 1200, matning vid nedstick 300, medfräsning på, frigångsplan 25 ovanför detaljämnets överyta, överkant vid modellens överkant, botten vid modellens botten, skärdjup 5, sidosteg 3 och, för de typer som har ett sådant, ett återdragningsplan 10 ovanför detaljämnets överyta. En operation som byter typ behåller de värden den redan hade. Fickfräsning, 2D Adaptive och 2D Offset sätter sin spiralformade inkörning till 0.4 x verktygsradien när de skapas med ett verktyg.
 
 Varje typ kontrollerar sitt verktyg. Planfräsning, Kontur, Fickfräsning, Adaptive, Offset, Spår, Spår med trochoidfräsförfarande, Circular och Urborrning skär med en ändfräs med plan ände eller en fräs med hörnradie. Ett spår med en **Floor radius** (ett spår med rundad botten) skär med en ändfräs med kulände. Trace och Gravering godtar vilken fräs som helst eller ett koniskt verktyg. V-Carve godtar endast en fasfräs (V-stickel). Spår med motsläppning (Slot Undercut) godtar endast en T-spårfräs, kilspårsfräs, laxstjärtsfräs eller lollipop-fräs. Ett felaktigt verktyg avvisas med ett meddelande som nämner verktyget vid namn ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), och för ett dokument utan lämpligt verktyg visas en uppmaning att lägga till ett i verktygsbiblioteket.
 
@@ -309,7 +309,7 @@ Med **Entry positions (pre-drilled)** aktiverat kan den spiralformade planen (Sp
 |---|---|---|
 | Stick | Max ingrepp | 90 grader; steget framåt minskas för att hålla denna gräns |
 | Stick | Slingbredd | Hela utrymmet; begränsa vid behov bandet som slingornas centrum sveper över |
-| Stick | Retur | Auto: ett mikrolyft på 0.3 mm om säkerhetsavståndet tillåter det, annars Retract (återdragning) |
+| Stick | Retur | Auto: ett mikrolyft på 0.3 mm om frigångsplanet tillåter det, annars Retract (återdragning) |
 | Stick | Höjd för mikrolyft | 0.3 mm när Microlift är valt |
 | Matningar | Returmatning | Skärmatning; ange vid behov en annan matning |
 

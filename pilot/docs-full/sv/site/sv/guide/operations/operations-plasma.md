@@ -58,7 +58,7 @@ Ett felaktigt recept avvisas, och meddelandet anger verktygets namn. Tjocklek, s
 | Geometry | Skårans bredd | Brännare: brännarens diameter |
 | Geometry | Kompensering | I datorn (offsetbana); eller i styrsystemet (G41/G42) |
 | Geometry | Riktning | Ytterkontur medurs, hål moturs; eller omvänt: ytterkontur moturs, hål medurs |
-| Höjder | Säkerhetsavstånd (släckt brännare) | 25 ovanför materialets ovansida |
+| Höjder | Frigångsplan (släckt brännare) | 25 ovanför materialets ovansida |
 | Höjder | Plattans ovansida / Plattans undersida | modellens överkant / modellens underkant |
 | Höjder | Håltagningshöjd / Skärhöjd | Kontrollsystemet (tomt) |
 | Stick | Litet hål under | 32 |

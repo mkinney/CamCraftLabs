@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 11026,
-    "ok": 9398,
-    "other_sense": 1549,
+    "ok": 9369,
+    "other_sense": 1578,
     "violations": [
      {
       "page": "guide/automate/mcp.md",

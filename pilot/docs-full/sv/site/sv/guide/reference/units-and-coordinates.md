@@ -56,7 +56,7 @@ Postprocessorn överför translation, och en nollpunktsförskjutning roterad kri
 
 ## Detaljämne
 
-Detaljämnet är ett block, en cylinder eller en solid från modell som placeras i uppställningens referensram, precis som WCS-koordinatsystemet. WCS-origot är den nollpunkt som programmet skrivs utifrån, och detaljämnet är bara materialet; det ena definierar inte det andra. För ett block eller en cylinder som står vinkelrätt mot uppställningen behåller detaljämnet sin arbetsmån på varje sida när detaljen vrids, så ovansidan förblir ovansida. En andra uppställning kan i stället ta det material som den föregående uppställningen lämnar.
+Detaljämnet är ett block, en cylinder eller en solid från modell som placeras i uppställningens referensram, precis som WCS-koordinatsystemet. WCS-origot är den nollpunkt som programmet skrivs utifrån, och detaljämnet är bara materialet; det ena definierar inte det andra. För ett block eller en cylinder som står i vinkel med uppställningen behåller detaljämnet sin arbetsmån på varje sida när detaljen vrids, så ovansidan förblir ovansida. En andra uppställning kan i stället ta det material som den föregående uppställningen lämnar.
 
 ## Rotationsaxlar och svarvar
 

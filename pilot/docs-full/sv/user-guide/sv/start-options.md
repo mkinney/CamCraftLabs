@@ -16,7 +16,7 @@ Ett alternativ kan följa som `--option value` eller som `--option=value`. Ett a
 |---|---|---|---|---|
 | `--help`, `-h` | ingen | ingen | av | Skriv ut hjälptexten och avsluta. |
 | `--version` | ingen | ingen | av | Skriv ut versionen och avsluta. |
-| `--headless` | ingen | ingen | av | Kör utan fönster: en kort självkontroll av 3D-vyn. Med en fil öppnar körningen den filen och ritar den i stället för provet; en fil som inte öppnas gör att körningen misslyckas. |
+| `--headless` | ingen | ingen | av | Kör utan fönster: en kort självkontroll av 3D-vyn. Med en fil öppnar körningen den filen och ritar den i stället för exempelmodellen; en fil som inte öppnas gör att körningen misslyckas. |
 | `--ui` | `<name>` | ingen | `egui` | Välj gränssnittet. Endast `egui` finns. |
 | `--gpu-backend` | `dx12`, `metal`, `vulkan` eller `gl` | `CAMCRAFT_GPU_BACKEND` | automatisk | Prova det här grafiksystemet först. |
 | `--gpu` | del av ett adapternamn | `CAMCRAFT_GPU` | automatisk | Använd det grafikkort vars namn innehåller den här texten. |

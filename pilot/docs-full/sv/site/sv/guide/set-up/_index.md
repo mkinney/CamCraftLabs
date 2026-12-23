@@ -11,7 +11,7 @@ weight = 2
 
 > Den här sidan är en maskinöversättning. Ingen modersmålstalare har granskat den ännu. Om den skiljer sig från den engelska sidan är den engelska sidan rätt.
 
-Börja med [import av modell och detaljämne](@/guide/getting-started/first-run.md#a-first-toolpath). Läs [Enheter och koordinater](@/guide/reference/units-and-coordinates.md) innan du importerar en modell vars fil inte anger sin enhet.
+Börja med [modellimport och detaljämne](@/guide/getting-started/first-run.md#a-first-toolpath). Läs [Enheter och koordinater](@/guide/reference/units-and-coordinates.md) innan du importerar en modell vars fil inte anger sin enhet.
 
 [Uppställningar](@/guide/set-up/setups.md) förklarar hur detaljämnet, maskinen och postprocessorn hör till varje uppställning. Placera dess [arbetsoffset](@/guide/set-up/setups.md#work-offset) och definiera sedan [fastspänningsdonen](@/guide/set-up/workholding.md) och [verktygen](@/guide/set-up/tools.md). Inför en andra uppställning, läs hur du [för detaljämnet vidare](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 

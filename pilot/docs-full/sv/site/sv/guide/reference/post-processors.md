@@ -133,7 +133,7 @@ Strömmen `.cnc` börjar med `; HSMW-CNC v1`. Utan denna header accepterar tolke
 | `JET ON Cid OUTER` / `INNER` / `OPEN`, `JET OFF Cid` | Öppna eller stäng strålen för en kontur. |
 | `START X i Y i Z i` / `END` | Äldre positionsmarkörer som läses in utan någon hook. |
 
-Cykeltyperna är `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` och `FINEBORE`. Tolken accepterar även nyckelord som skrivs ihop eller isär, till exempel `X1000`, `X 1000`, `X:1000` eller `X=1000`. Gängposter kräver `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; valfria flaggor är `ALT 1`, `REP 1`, `DIP 1` och `AIR 1` (cykelns ansättning i snabbmatning sker fritt i luften, som tomskär). Stigningen LEAD är ett decimalvärde i millimeter; ANGLE anges i grader. De övriga geometriorden anges i mikrometer. HAND är `right` eller `left`.
+Cykeltyperna är `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` och `FINEBORE`. Tolken accepterar även nyckelord som skrivs ihop eller isär, till exempel `X1000`, `X 1000`, `X:1000` eller `X=1000`. Gängposter kräver `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; valfria flaggor är `ALT 1`, `REP 1`, `DIP 1` och `AIR 1` (cykelns ansättning i snabbmatning sker fritt i luften). Stigningen LEAD är ett decimalvärde i millimeter; ANGLE anges i grader. De övriga geometriorden anges i mikrometer. HAND är `right` eller `left`.
 
 ## Egenskaper som är tillgängliga för hookar
 

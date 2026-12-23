@@ -43,7 +43,7 @@ En operations sida grupperar inställningarna på flikar. En typ visar bara de f
 Flikarna är:
 
 - **Geometry:** verktyget och vad som ska skäras. Välj ytor, kanter eller slingor i vyporten och ställ sedan in inneslutning, offset, förlängning och extra eller öppna begränsningar där typen har ett område. Med **Source** inställt på Selection visas knappen **Align WCS (3-2-1)** endast för typer som tar val av referenspunkter (en plan yta, en rak kantkedja och ett hörn eller en urborrning). Flow med rotationsaxel, Styrd med rotationsaxel, Fleraxlig kontur, Trådkontur, Sänkgnistning och Sidgnistning vid sänkgnistning tar inga sådana val, så de visar ingen knapp.
-- **Heights:** höjderna för säkerhetsavstånd, återdragning, överkant och underkant, och varifrån var och en mäts.
+- **Heights:** höjderna för frigångsplan, återdragning, överkant och underkant, och varifrån var och en mäts.
 - **Passes:** sidosteg, skärdjup, bearbetningstillägg och typens egna strategiinställningar.
 - **Lead in / Lead out:** hur verktyget går in, förflyttar sig mellan nivåer och lämnar ingreppet, samt förbindelserna mellan skärstråken.
 - **Feeds:** spindelvarvtal och matningshastigheter.
@@ -66,7 +66,7 @@ Varje sida som tar ett val från vyporten (operationsgeometri, begränsningar, u
 - **Bara det du kan se.** Ett klick tar den yta som ligger främst, och en kant eller ett hörn bara när det syns där. Inget bakom detaljen väljs genom den; vrid vyn för att komma åt det.
 - **Bara det som sidan frågar efter.** Nära en geometrisk detalj vinner ett hörn över en kant och en kant över en yta, men bara bland de typer som sidan tar emot: ett plan väljs via en yta, så valet fäster aldrig vid en kant.
 
-Kantläget väljer ytan mellan kanterna när ingen kant ligger under markören; Alt+klick (Option+klick på macOS) väljer ett enskilt kantsegment i stället för hela kedjan. Samma regel gäller för val som en AI-agent gör via MCP med funktions-id: ett id som ett klick inte hade kunnat välja avvisas, och meddelandet anger vilket id det gäller.
+Kantläget väljer ytan mellan kanterna när ingen kant ligger under markören; Alt+klick (Option+klick på macOS) väljer ett enskilt kantsegment i stället för hela kedjan. Samma regel gäller för val som en AI-agent gör via MCP med geometrielementets id: ett id som ett klick inte hade kunnat välja avvisas, och meddelandet anger vilket id det gäller.
 
 ## Ordning
 

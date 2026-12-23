@@ -131,7 +131,7 @@ En postprocessor kan användas för många maskiner. Till exempel delar flera ma
 
 ## Verktyg: det tredje som postprocessorn behöver
 
-Förutom detaljen och maskinen behöver CAM dina **skärande verktyg**: diameter, spår, hörnradie, längd och verktygshållare. Styrsystemet har sin egen **verktygstabell**: fackplatsnummer samt de längder och diametrar som det har mätt. Verktygs**numret** kopplar ihop de två. Postprocessorn skriver `T5 M6`, och styrsystemet slår upp verktyg 5.
+Förutom detaljen och maskinen behöver CAM dina **skärande verktyg**: diameter, antal skär, hörnradie, längd och verktygshållare. Styrsystemet har sin egen **verktygstabell**: fackplatsnummer samt de längder och diametrar som det har mätt. Verktygs**numret** kopplar ihop de två. Postprocessorn skriver `T5 M6`, och styrsystemet slår upp verktyg 5.
 
 | I CamCraft | Import och export |
 |---|---|

@@ -6,7 +6,7 @@
 
 > Den här sidan är en maskinöversättning. Ingen modersmålstalare har granskat den ännu. Om den skiljer sig från den engelska sidan är den engelska sidan rätt.
 
-En extern MCP-klient, till exempel Claude Code, kan ansluta till båda skrivbordsapparna i ett samtal. SolidCraft gör detaljen. CamCraft importerar den sparade geometrin och skapar program för dess skär. Detta är inte CamCrafts inbyggda AI Chat som agerar som en SolidCraft-klient.
+En extern MCP-klient, till exempel Claude Code, kan ansluta till båda skrivbordsapparna i ett samtal. SolidCraft gör detaljen. CamCraft importerar den sparade geometrin och programmerar skärbearbetningen av den. Detta är inte CamCrafts inbyggda AI Chat som agerar som en SolidCraft-klient.
 
 Den här guiden använder lokala filer och två synliga skrivbordsfönster. Den stannar vid programvaruverifiering. Den kör inte en maskin, och den etablerar inte maskinsäkerhet. Kommandoexemplen kontrollerades mot källa och hjälp, och de kördes inte som en fullständig session med två appar. Använd verktygsschemana för dina installerade versioner.
 

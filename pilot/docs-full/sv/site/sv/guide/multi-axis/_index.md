@@ -33,7 +33,7 @@ Av maskinfilerna i `assets/machines/` anger sex en rotationsaxel. Alla andra med
 | `haas-vf2-hrt210.mch` (Haas VF-2 + HRT210) | A kring X (`table_rh`), ingen angiven gräns för A-axelns rörelseområde, `nose_to_axis` 457.6 mm | Ett bord. Används tillsammans med `haas.cps`, som kan indexera A och postar en A som vrids inom en operation (`G93`). Filen anger en A-hastighet på 4500 grader per minut. Den vanliga 3-axliga maskinen är `haas-vf2.mch` (Haas VF-2). |
 | `tilthead.mch` (5-axlig med lutningsbart huvud) | A kring X och B kring Y, vardera -120 till 120 grader, som bär huvudet | Lutningsbar i två led i huvudet (huvud–huvud). Den 5-axliga maskinen i uppsättningen. |
 | `ac-trunnion-mach4.mch` (5-axlig med AC-vagga (Mach4, exempel)) | A kring X, -120 till 30 grader, som bär C kring Z, -720 till 720 grader | Vagga av typen bord–bord för `mach4.cps`, utan styrning av verktygsspetsen. Ett exempel: alla tal är påhittade, så ersätt rörelseområdena, A-axelns vridpunkt och C-offset med uppmätta värden från din maskin. |
-| `millturn.mch` (5-axlig multitaskingmaskin) | C kring Z, -360 till 360 grader | Fräs-svarv (drivna verktyg); en C-axel gör ingenting lutningsbart. |
+| `millturn.mch` (5-axlig multitaskingmaskin) | C kring Z, -360 till 360 grader | Fräs-svarv (drivna verktyg); en C-axel lutar ingenting. |
 
 Om du vill lägga till en rotationsaxel i din egen maskinfil följer du [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): ange rotationsaxelns komponent med dess riktning `axis`, dess `travel` i grader och (för ett bord som vrider arbetsstycket) dess `nose_to_axis`.
 

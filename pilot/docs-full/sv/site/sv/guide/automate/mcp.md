@@ -312,9 +312,9 @@ På en Classic 2S i offlineläge rapporterar den formella kontrollen av arbetet 
 
 `export_sim_job` skriver simuleringsjobbet för en uppställning till en ny eller tom `directory`; `setup` behövs när projektet har mer än en. Det är samma export som [`camcraft-cli sim-job`](@/guide/automate/cli.md#export-a-sim-job), som listar filerna och nekandena. Den ändrar inget dokument.
 
-### Verktygstabeller och maskinernas verktygslistor
+### Verktygsbibliotek och maskinernas verktygslistor
 
-`import_tool_library` och `export_tool_library` godtar CamCrafts egna `.camtools`-filer samt Tormach PathPilots verktygslistor i `.csv`-format och Hurco WinMax verktygstabeller i `.TCM`-format. Ange valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och `units` (`"mm"` eller `"inch"`, med dokumentets enheter som standard för kontrollsystemens listor). Exportens `warnings` anger vid namn varje verktyg för vilket en Hurco `.TCM`-fil utelämnar verktygslängden. Se [Verktyg och verktygstabeller](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax) för fältmappning och nekanden.
+`import_tool_library` och `export_tool_library` godtar CamCrafts egna `.camtools`-filer samt Tormach PathPilots verktygslistor i `.csv`-format och Hurco WinMax verktygsbibliotek i `.TCM`-format. Ange valfritt `format` (`"auto"`, `"camtools"`, `"pathpilot"` eller `"hurco"`) och `units` (`"mm"` eller `"inch"`, med dokumentets enheter som standard för kontrollsystemens listor). Exportens `warnings` anger vid namn varje verktyg för vilket en Hurco `.TCM`-fil utelämnar mätlängden. Se [Verktyg och verktygsbibliotek](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax) för fältmappning och nekanden.
 
 ### Verktygskomponenter och sammansättningar
 

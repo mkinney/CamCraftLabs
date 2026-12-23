@@ -20,7 +20,7 @@ Den här sidan är referensen för typerna i gruppen **Turning** i menyfliksomr�
 >
 > I den här guiden avser "mill-turn" alltid typen med drivna verktyg.
 
-Längder anges i mm (tum i ett tumdokument), matningar i mm/min (in/min). Standardvärdena nedan är de som en nyskapad operation börjar med: matning 1200, nedmatning 300, säkerhetsavstånd 25 över detaljämnets topp, Z för detaljens topp vid modellens topp, den låga höjden (Z för detaljens botten eller Z för avstickningsplanet) vid modellens botten och tolerans 0.05. Planskärning är undantaget: den börjar vid detaljämnets topp och utför planskärning ned till modellens topp. En operation som har bytt typ behåller de tal den redan hade.
+Längder anges i mm (tum i ett tumdokument), matningar i mm/min (in/min). Standardvärdena nedan är de som en nyskapad operation börjar med: matning 1200, nedmatning 300, frigångsplan 25 över detaljämnets topp, Z för detaljens topp vid modellens topp, den låga höjden (Z för detaljens botten eller Z för avstickningsplanet) vid modellens botten och tolerans 0.05. Planskärning är undantaget: den börjar vid detaljämnets topp och utför planskärning ned till modellens topp. En operation som har bytt typ behåller de tal den redan hade.
 
 Blått visar operationens förflyttning; streckad orange visar tillkörning och återdragning; grått visar arbetsstycket. Dessa scheman är inte genererade NC-banor och är inte skalenliga.
 

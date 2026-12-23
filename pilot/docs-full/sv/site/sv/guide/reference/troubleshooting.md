@@ -80,7 +80,7 @@ Alla dessa visas i fönstret **Post refused**; ingenting skrevs till filen.
 
 **Betydelse.** Operationens verktygsbana är inaktuell. Modellen, detaljämnet, verktyget, arbetsoffsetet eller operationens egna inställningar har ändrats efter att den genererades. Operationens sida visar samma tillstånd som `Stale`, med orsaken.
 
-**Åtgärd.** Markera operationen och klicka på **Generate**. För att hitta alla inaktuella operationer, leta efter `Stale` på operationssidorna. Ett verktyg med samma namn som läses in från en fil med en verktygstabell gör också de operationer som använder det inaktuella: generera om dem.
+**Åtgärd.** Markera operationen och klicka på **Generate**. För att hitta alla inaktuella operationer, leta efter `Stale` på operationssidorna. Ett verktyg med samma namn som läses in från en fil med ett verktygsbibliotek gör också de operationer som använder det inaktuella: generera om dem.
 
 ### `<operation>'s tool '<tool>' is gone; ...` / `... - fix the tool before posting`
 
@@ -90,7 +90,7 @@ Alla dessa visas i fönstret **Post refused**; ingenting skrevs till filen.
 
 ### `<operation>: tool <n> is not in the library`
 
-**Betydelse.** Operationens verktygsnummer finns inte i dokumentets verktygstabell.
+**Betydelse.** Operationens verktygsnummer finns inte i dokumentets verktygsbibliotek.
 
 **Åtgärd.** Lägg till verktyget, eller välj ett annat för operationen, och generera sedan om.
 

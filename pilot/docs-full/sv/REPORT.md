@@ -20,7 +20,73 @@
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|
 | docs/user-guide | 81 | 81 | 0 | 0 / 1 (1) | 0 / 1 (1) | 0 / 0 |
-| site/content | 4707 | 4697 | 10 | 44 / 131 (175) | 5 / 27 (32) | 22 / 300 |
+| site/content | 4707 | 4707 | 0 | 44 / 131 (175) | 5 / 27 (32) | 22 / 300 |
+
+The first version of this table had 4697 accepted and 10 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English, so no segment was open before read 3.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers (subagents of one session) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has one of these: a warning or refusal word, `only`, `not`,
+  `never`, `cannot`, `must`, `no`, `without`, `unless`, `except`, `until`, `always`, `should`; an order word (`before`,
+  `after`, `first`, `then`, `last`, `next`); an axis letter; a direction or side (`climb`, `conventional`, `clockwise`,
+  `left`, `right`, `inside`, `outside`, `above`, `below`, `top`, `bottom`, `toward`); a sign; a limit (`limit`, `max`,
+  `min`, `at least`, `at most`, `more than`, `less than`, `within`); `clamp`, `spindle`, `rapid`, `collision`, `crash`,
+  `gouge`, `wrong`. That is 3563 of the 5227 segments with words, in 45 parts of at most 80, one reader for each part. One
+  reader reported fewer segments than its part has, so a second one read that part again.
+- **Test of the reader:** 22 faults (a lost "not", before/after, above/below, at least/at most, must/can and so on) were
+  put into copies of 2 parts. The readers found 21 of 22. They missed "by material" turned into "before material". These
+  faults are plainer than some real ones.
+
+| Read 3 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 2 | 28 | 28 |
+| Same faults in other segments, found by a search after the read | 23 | 18 | 41 |
+
+Each correction was compared with the English before it was applied; some got other words than the reader proposed. Two B
+findings were wrong and were not applied: a heading name that `build` already translates, and a label of the app that stays
+in English. All changes went through `plan` and `apply`. A fresh reader then read the 69 changed segments again and named 2:
+one was right (*gauge length* had become the tool length; corrected in 2 segments), one was not (the page means the
+clearance plane). With the search, class A is above 10, so there was a fourth read (below).
+
+- **A, brake of a rotary axis:** "unclamps" and "clamps" said *klämman*, which reads as the clamp that holds the part. Now
+  the brake or the lock of the rotary axis.
+- **A, clearance height:** a link that "travels at the clearance height" went at the height of a safety distance
+  (*säkerhetsavstånd*). Now *frigångsplan*, the word that most pages already had. The search found the same word for the
+  clearance height, radius or cylinder in 20 more segments. A reader named one such segment as A, so all count as A here.
+- **B, tool library:** *verktygstabell* is the tool table in the control; the library of the app is now *verktygsbibliotek*
+  on all pages.
+- **B, other:** *lutningsbar* (able to tilt) for a tilt; the preset of the control as a default setting; flutes as slots;
+  "square to" as perpendicular to; an addition or a wrong reference in single segments.
+- **Cause:** for *tilt*, *clamp*, *air* and *tool library* the glossary has no Swedish word that is right in these
+  segments. They declare another sense now. The glossary rows themselves are not changed here.
+
+## Read 4
+
+The readers of read 4 were new again. They read every segment with words, also the ones that the script had not listed, of
+the 9 memory files that had a class A in read 3: posting, first continuous 4-axis part, machines and TCP, multi-axis
+operations, operations overview, 2D, 3D, plasma and turning. That is 1358 segments in 17 parts, after the corrections of
+read 3. One part was read twice, because its first reader reported fewer segments than it has.
+
+| Read 4 (segments) | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 2 | 2 | 2 |
+| Same faults in other segments, found by a search after the read | 0 | 5 | 5 |
+
+- **B:** the stock of the project as "the material"; a geometric *feature* as *funktion*, now *geometrielement*.
+- **A, not applied, open for the native reader:** one reader took *snabbmatning* for a fast feed, not G0, in 2 segments. The
+  glossary has *snabbmatning* for rapid from a Swedish Haas mill manual, and *snabbtransport* from Heidenhain and Siemens
+  manuals, and it records the conflict. The guide has *snabbtransport* in 2 segments and *snabbmatning* elsewhere. So this is one
+  choice of a term for the whole guide, not a fault of 2 segments.
+
+The corrections of read 4 were checked by the tool, not by one more reader.
+
+## Not read a third time
+
+1293 of the 5227 segments: the script did not list them, and they are not in the files of read 4. In `e2525274ecc70619` and `d807fd4767e3158d` the
+program messages are in English only, which the rules permit. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -327,8 +393,8 @@
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 814 uses, 673 ok, 141 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 11026 uses, 9398 ok, 1549 other sense, 79 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 814 uses, 672 ok, 142 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 11026 uses, 9369 ok, 1578 other sense, 79 violations.
 
 ## Time and tokens
 
@@ -340,4 +406,4 @@
 | read2 | 95 | 382 | 2010375 | 2697976 | 116189 | 18.95 | 18 |
 | retry | 13 | 52 | 82940 | 188190 | 9670 | 0.45 | 1 |
 
-Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:33 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:33 PST. List price is what the tokens would cost on the API; the run used a subscription. Reads 3 and 4 are not in this table: the session reports only a total for each reader.

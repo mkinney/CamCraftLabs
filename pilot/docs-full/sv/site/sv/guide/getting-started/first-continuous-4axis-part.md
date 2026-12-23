@@ -114,7 +114,7 @@ Klicka på {{ <icon name="act-generate" /> }} **Generate**.
 
 Följande punkter förklarar talen:
 
-- **Säkerhetsavståndet är en radie.** Rotary Parallel läser **Clearance Z** som ett avstånd från stångens axel. 0.875 in är 1/2 in utanför stångens mantelyta. Verktyget går ut till denna radie innan A vrids mellan två stick.
+- **Frigångsplanet är en radie.** Rotary Parallel läser **Clearance Z** som ett avstånd från stångens axel. 0.875 in är 1/2 in utanför stångens mantelyta. Verktyget går ut till denna radie innan A vrids mellan två stick.
 - **Överkant och underkant tar med hela stången.** **Bottom Z** är den lägsta punkten där verktyget vidrör stången så som den ligger. Vid -0.375 går sticken hela vägen runt stången. En Bottom Z ovanför axeln begränsar skäret till stångens övre båge.
 - **Toleransen och sidosteget är grova.** De håller programmet kort (2871 rader) för en första körning. De ger ingen bra yta.
 
@@ -132,7 +132,7 @@ Klicka på {{ <icon name="act-show-paths" /> }} **Paths** och titta på verktygs
 
 ![Programmets alla rörelser, utrullade: stick med matning som går längs stången vid en A-vinkel, vrider A tvärs över den fria ändytan och går tillbaka vid en annan vinkel, med snabbmatning i änden på chucksidan.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Matningsrörelserna gör stick längs stången. Ett stick går längs stången vid en A-vinkel. Vid den fria änden går det förbi modellens ände, vrider A tvärs över ändytan och går tillbaka vid en annan vinkel. I änden på chucksidan stannar verktyget vid X-1.25, går ut till säkerhetsavståndets radie, vrider A där med snabbmatning i små steg och går in igen.
+Matningsrörelserna gör stick längs stången. Ett stick går längs stången vid en A-vinkel. Vid den fria änden går det förbi modellens ände, vrider A tvärs över ändytan och går tillbaka vid en annan vinkel. I änden på chucksidan stannar verktyget vid X-1.25, går ut till frigångsplanets radie, vrider A där med snabbmatning i små steg och går in igen.
 
 **Den fria ändytan.** Vid den fria änden går sticken 1/16 in (verktygets radie) förbi modellen, och där går verktyget ned längs ändytan till A-centrumlinjen: programmet har matningsrörelser vid X0.0625 med Z under 0. Detta är tomskär, eftersom detaljämnet slutar vid X0.
 
@@ -316,7 +316,7 @@ Om varje steg blir som beskrivet läser din maskin kontinuerlig A, `G93` och `G9
 
 Programmet lämnar ändytan på chucksidan, så det gör inget genomgående skär i stången. Inget fullständigt kontinuerligt program har ännu körts med skärning i en maskin. Följande punkter är ditt ansvar:
 
-- Materialet i projektet måste vara den stång som sitter i chucken: 3/4 in i tvärmått, 2 in utanför spännbackarna, med sin fria ände vid G54 X0. Med en längre eller tjockare stång, ändra materialet och generera på nytt.
+- Detaljämnet i projektet måste vara den stång som sitter i chucken: 3/4 in i tvärmått, 2 in utanför spännbackarna, med sin fria ände vid G54 X0. Med en längre eller tjockare stång, ändra detaljämnet och generera på nytt.
 - Sticket tar bort 0.035 in från stångens radie i ett enda skär. Ett stick som börjar vid X-1.25 börjar med en neddykning i stångens ytskikt.
 - Hastigheten och matningarna är exemplets värden. De är inte en rekommendation.
 - Kör det första skäret med låga överstyrningar och en hand på matningsstoppet.

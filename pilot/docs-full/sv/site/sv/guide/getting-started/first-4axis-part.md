@@ -298,7 +298,7 @@ Kontinuerlig 4-axlig utmatning för microARC 4 stöds. Fyra handskrivna rörelse
 
 Andra begränsningar för indexerad bearbetning i dag:
 
-- Borroperationen kan inte göras lutningsbar, så ett hål på en sidoyta är inte en borrcykel. Se [Indexerad bearbetning](@/guide/multi-axis/indexed.md).
+- Borroperationen kan inte lutas, så ett hål på en sidoyta är inte en borrcykel. Se [Indexerad bearbetning](@/guide/multi-axis/indexed.md).
 - Materialsimuleringen bedömer inte ett lutat program (se ovan).
 
 ## Bilder att lägga till

@@ -39,7 +39,7 @@ Postprocessorn läser `machine.rtcp` från maskinfilen (sant när en rotationsax
 | Postprocessa | Lutade rörelser |
 |---|---|
 | `fanuc.cps` | Med `machine.rtcp` sant aktiveras `G43.4 H<tool>` en gång per verktyg och rotationsaxelorden skrivs modalt. Avvisar (räknad varning, postprocessningen spärras) en lutning på en maskin utan lutningsbar rotationsaxel, en bokstav som maskinen inte anger någon rotationsaxel för, en lutning inom en grupp med fasta cykler och en ensam rotationsaxel som anges längs -X. |
-| `doosan-dnm.cps` | Samma `G43.4`-förfarande när `machine.rtcp` är sant. När det är falskt indexerar ett förfarande utan TCP endast ett A-bord: det kräver koder för att ansätta och lossa rundmatningsbordets klämma, deklarerade av maskinen eller postprocessorns alternativ, och avvisar B- och C-ord. |
+| `doosan-dnm.cps` | Samma `G43.4`-förfarande när `machine.rtcp` är sant. När det är falskt indexerar ett förfarande utan TCP endast ett A-bord: det kräver koder för att låsa och lossa rotationsaxeln, deklarerade av maskinen eller postprocessorns alternativ, och avvisar B- och C-ord. |
 | `tormach.cps` | Ingen TCP. Ett A-bord kring X indexeras mellan operationerna; en A-axel som vrider sig inom en operation skrivs i `G93` med de X Y Z-rörelser som postprocessorn beräknar. Se [Indexerad bearbetning](@/guide/multi-axis/indexed.md) och [Kontinuerlig 4-axlig bearbetning](@/guide/multi-axis/continuous-4-axis.md). |
 | `haas.cps` | Ingen TCP. Ett A-bord kring X indexeras mellan operationerna; en A-axel som vrider sig inom en operation skrivs i `G93` med de X Y Z-rörelser som postprocessorn beräknar; all annan lutning avvisas. Se [Indexerad bearbetning](@/guide/multi-axis/indexed.md) och [Kontinuerlig 4-axlig bearbetning](@/guide/multi-axis/continuous-4-axis.md). |
 | `mach4.cps` | Ingen TCP. Indexerar en AC-vagga av typen bord–bord med uppmätta vridcentrumdata. Avvisar simultana rörelser med rotationsaxlarna. |
@@ -53,7 +53,7 @@ En avvisad lutning är en räknad varning som spärrar postprocessningen, så de
 
 Använd en postprocessor som stöder maskinens faktiska konfiguration. Utan TCP stöder `tormach.cps` och `haas.cps` kontinuerlig bearbetning med A kring X, medan `mach4.cps` endast stöder indexerad AC-bearbetning. Utvidga inte dessa lägen till någon annan uppställning av rotationsaxlar.
 
-I förfarandet utan TCP i `doosan-dnm.cps` skrivs den första indexeringen ut uttryckligen även när den är A0, också efter ett verktygsbyte. Postprocessorn behöver deklarerade koder för att ansätta och lossa rundmatningsbordets klämma. Kontrollera kraven för den valda postprocessorn innan du använder dess utdata.
+I förfarandet utan TCP i `doosan-dnm.cps` skrivs den första indexeringen ut uttryckligen även när den är A0, också efter ett verktygsbyte. Postprocessorn behöver deklarerade koder för att låsa och lossa rotationsaxeln. Kontrollera kraven för den valda postprocessorn innan du använder dess utdata.
 
 ---
 

@@ -10,7 +10,7 @@ weight = 2
 
 > Den här sidan är en maskinöversättning. Ingen modersmålstalare har granskat den ännu. Om den skiljer sig från den engelska sidan är den engelska sidan rätt.
 
-Vid indexerad bearbetning står rotationsaxlarna stilla medan verktyget skär. Verktyget eller detaljen hålls i en och samma orientering under hela operationen, så själva skärningen är vanlig 3-axlig bearbetning. Använd det för flera ytor på en detalj i en uppställning, för att komma åt en vinklad yta och för kortare verktyg vid djupa funktioner.
+Vid indexerad bearbetning står rotationsaxlarna stilla medan verktyget skär. Verktyget eller detaljen hålls i en och samma orientering under hela operationen, så själva skärningen är vanlig 3-axlig bearbetning. Använd det för flera ytor på en detalj i en uppställning, för att komma åt en vinklad yta och för kortare verktyg vid djupa geometrielement.
 
 CamCraft har ett enda reglage för båda typerna: gruppen **Tilted plane (3+2)** i en plan operation. Det är inte ett separat maskinläge.
 

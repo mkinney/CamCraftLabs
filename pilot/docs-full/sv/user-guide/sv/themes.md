@@ -69,7 +69,7 @@ Inläsaren avvisar filen och anger dess namn när en färg inte är `#rrggbb` el
 | `tool_edge` | Kontur för en förhandsvisning av verktyg eller verktygshållare |
 | `tool_holder` | Verktygshållarens kontur i verktygsprofilen och verktygsförhandsvisningen; dess fyllning är den här färgen, delvis transparent |
 | `tool_note` | Noter och etiketter i förhandsvisningarna av verktyg och verktygshållare |
-| `tool_dim` | Måttlinjer för verktygshållaren och sidovyerna |
+| `tool_dim` | Måttlinjer i verktygshållarvyn och sidovyerna |
 | `thumb_flute` | Skärande del av en miniatyr i verktygsbiblioteket |
 | `tool_model_flute` | Skärande del (spånspår) av 3D-förhandsvisningen av verktyget, skuggad av ljuset |
 | `tool_model_shank` | Skaft på 3D-förhandsvisningen av verktyget, skuggat av ljuset |
@@ -88,7 +88,7 @@ Ett tema anger inte färgerna som bär en betydelse: bedömningsfärgerna för e
 
 ## Geometri (`geometry`, i punkter)
 
-För att göra hela UI större eller mindre, ändra inte de här storlekarna. Använd **Settings > Appearance > UI scale** (75 % till 250 %), eller Ctrl+Plus, Ctrl+Minus och Ctrl+0. UI-skalan ändrar text, ikoner och avstånd tillsammans, och appen behåller den till nästa start.
+För att göra hela UI större eller mindre, ändra inte de här storlekarna. Använd **Settings > Appearance > UI scale** (75 % till 250 %), eller Ctrl+Plus, Ctrl+Minus och Ctrl+0. UI-skalan ändrar text, ikoner och avstånd tillsammans, och appen sparar den så att den gäller även vid nästa start.
 
 | Inställning | Vad den ändrar | Intervall |
 |---|---|---|

@@ -69,5 +69,5 @@
 - [Felsökning i Windows](sv/guide/reference/windows-troubleshooting.md)
 - [Ställ upp jobbet](sv/guide/set-up/_index.md)
 - [Uppställningar](sv/guide/set-up/setups.md)
-- [Verktyg och verktygstabeller](sv/guide/set-up/tools.md)
+- [Verktyg och verktygsbibliotek](sv/guide/set-up/tools.md)
 - [Fastspänningsdon och fixturer](sv/guide/set-up/workholding.md)

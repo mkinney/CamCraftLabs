@@ -164,11 +164,11 @@ Exemplen nedan är enskilda `tools/call`-begäranden. En extern agent skapar dem
 
 Använd ett STEP-fäste med en ficka med plan botten för det här exemplet. Kontrollera dess enheter, uppriktning och mått innan du börjar. Exemplets detaljämne är 100 × 60 × 25 mm, centrerat i XY, från Z=0 till Z=25. Det måste omsluta din verkliga detalj. Anpassa dessa mått och arbetsstyckskoordinatsystemet (WCS) till ditt ämne och din fixtur. Använd ett nytt dokument för övningen.
 
-Varje JSON-block nedan är en separat begäran. Ersätt modellsökvägen, katalognamnet och funktions-ID:t med verkliga värden från din session. Begärandena visar verktygsargumenten; de intygar inte att ett visst fäste, en viss fräs eller en viss maskin är säker.
+Varje JSON-block nedan är en separat begäran. Ersätt modellsökvägen, katalognamnet och geometrielementets ID med verkliga värden från din session. Begärandena visar verktygsargumenten; de intygar inte att ett visst fäste, en viss fräs eller en viss maskin är säker.
 
 ## 1. Importera en modell och skapa en uppställning och ett detaljämne
 
-Prompt i panelen: ”Importera bracket.step som bracket. Skapa en uppställning med namnet Top. Ange ett lådformat detaljämne på 100 by 60 by 25 mm. Placera arbetsstyckets origo mitt på dess ovansida. Visa mig resultatet och stanna innan du lägger till en operation.”
+Prompt i panelen: ”Importera bracket.step som bracket. Skapa en uppställning med namnet Top. Ange ett lådformat detaljämne på 100 × 60 × 25 mm. Placera arbetsstyckets origo mitt på dess ovansida. Visa mig resultatet och stanna innan du lägger till en operation.”
 
 Importen begär filåtkomst. Granska sökvägen och välj **Allow**, eller **Deny** om den är fel.
 
@@ -226,7 +226,7 @@ Använd ett verkligt katalognamn för en fräs som passar i fickan. Operationen 
 {"jsonrpc":"2.0","id":25,"method":"tools/call","params":{"name":"add_operation","arguments":{"kind":"Pocket","tool":"Pocket cutter","name":"Pocket floor","source":"bracket"}}}
 ```
 
-Kopiera den valda ytans **model** och **id** från **geometry_picks**. Alternativt kan du använda raden för motsvarande yta från `list_features`. Ersätt ID:t nedan; gissa aldrig ett. Kopiera inte ett visningsnamn (**name**) till ID-fältet. Läget utan grafiskt gränssnitt har inget urval i modellvyn, så använd funktionslistan och granska den avsedda geometrin före genereringen.
+Kopiera den valda ytans **model** och **id** från **geometry_picks**. Alternativt kan du använda raden för motsvarande yta från `list_features`. Ersätt ID:t nedan; gissa aldrig ett. Kopiera inte ett visningsnamn (**name**) till ID-fältet. Läget utan grafiskt gränssnitt har inget urval i modellvyn, så använd listan över geometrielement och granska den avsedda geometrin före genereringen.
 
 ```json
 {"jsonrpc":"2.0","id":26,"method":"tools/call","params":{"name":"set_operation_geometry","arguments":{"operation":"Pocket floor","picks":[{"model":"bracket","id":"<face ID from this session>"}]}}}

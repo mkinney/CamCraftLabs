@@ -1,6 +1,6 @@
 +++
-title = "Verktyg och verktygstabeller"
-description = "Skapa verktyg, ange hållare och verktygsnummer och utbyt verktygstabeller i CamCraft."
+title = "Verktyg och verktygsbibliotek"
+description = "Skapa verktyg, ange hållare och verktygsnummer och utbyt verktygsbibliotek i CamCraft."
 weight = 3
 aliases = ["guide/tools/"]
 +++
@@ -17,7 +17,7 @@ aliases = ["guide/tools/"]
 
 Öppna {{ <icon name="tools" /> }} **Tools** i menyfliksgruppen Setup. Välj **New tool…**, ge verktyget ett unikt namn och välj dess typ. Ange värden för skärande del, spånkanaler, skaft, hållare, varvtal och matning. Välj **Add tool** för att spara det.
 
-**Tools** öppnar det separata fönstret **Tool library**, inte en dockad panel. Du kan ha det öppet bredvid visningsfönstret medan Properties visar något annat. Den gamla dockade fliken för verktygstabellen finns inte längre. **View > Tool library…** öppnar också fönstret. På **Cutting tools** väljer du **Document** för jobbets verktyg eller **Catalog** för inbyggda verktyg. Filtren för verktygstyp och namn gäller båda källorna. **My library** visar dina egna verktygskomponenter (se [Verktygskomponenter och staplar](#tool-components-and-stacks)).
+**Tools** öppnar det separata fönstret **Tool library**, inte en dockad panel. Du kan ha det öppet bredvid visningsfönstret medan Properties visar något annat. Den gamla dockade fliken för verktygsbiblioteket finns inte längre. **View > Tool library…** öppnar också fönstret. På **Cutting tools** väljer du **Document** för jobbets verktyg eller **Catalog** för inbyggda verktyg. Filtren för verktygstyp och namn gäller båda källorna. **My library** visar dina egna verktygskomponenter (se [Verktygskomponenter och staplar](#tool-components-and-stacks)).
 
 Fönstret har en sidrubrik och en sidfot på varje sida. Sidrubriken innehåller vägen tillbaka, sidans namn och flikarna **Cutting tools** och **Holders**. Sidfoten visar ett tips och sidans knappar: **Close** i en lista, eller **Duplicate**, **Cancel** och **Apply** i en redigerare.
 
@@ -47,9 +47,9 @@ När du lägger till ett verktyg på en maskin med reserverade magasinsplatser v
 
 Du kan fortfarande markera ett verktyg i dokumentet i Browser för att redigera dess inställningar i Properties. **Edit tool shape** öppnar det befintliga formfönstret; om Properties visar ett annat verktyg byter det först till detta verktyg för formredigering. Redigeringar och importer läggs i ångringshistoriken. En ändring av geometrin kan göra operationerna som använder verktyget inaktuella. Generera de operationerna igen före postning.
 
-Källan **Catalog** i fönstret för verktygstabellen erbjuder inbyggda verktyg. Välj **Add** bredvid en tillgänglig post för att kopiera den till dokumentet. Kopian kan sedan redigeras. Fliken **Details** i redigeraren lagrar materialgrupp, artikelnummer, leverantör, beläggning och anteckningar; skruvlinjevinkeln finns på fliken **Tool**. I Properties finns dessa uppgifter i gruppen **Catalog**. De följer med verktyget i ett projekt och i en verktygstabell. Import matchar verktyg efter namn, inte efter artikelnummer.
+Källan **Catalog** i fönstret för verktygsbiblioteket erbjuder inbyggda verktyg. Välj **Add** bredvid en tillgänglig post för att kopiera den till dokumentet. Kopian kan sedan redigeras. Fliken **Details** i redigeraren lagrar materialgrupp, artikelnummer, leverantör, beläggning och anteckningar; skruvlinjevinkeln finns på fliken **Tool**. I Properties finns dessa uppgifter i gruppen **Catalog**. De följer med verktyget i ett projekt och i ett verktygsbibliotek. Import matchar verktyg efter namn, inte efter artikelnummer.
 
-En gängtapp lagrar sin gängriktning. Redigeraren för gängtappar har en kryssruta **Left-hand tap**. Radens tips säger att en postprocessor som inte deklarerar `leftHandTapping` avvisar denna gängtapp vid postning. Äldre verktyg är högergängade. Haas-postprocessorn skriver en vänstergängad stel gängning som G74 under M04. Ingen av de andra inbyggda postprocessorerna skriver någon cykel för vänstergängning, så CamCraft avvisar en vänstergängad gängtapp på dem vid postning, innan någon NC-fil skrivs. Meddelandet anger operationens namn: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Utdata för högergängning är oförändrade. Gängriktningen följer med verktyget i projekt, verktygstabeller och ångring.
+En gängtapp lagrar sin gängriktning. Redigeraren för gängtappar har en kryssruta **Left-hand tap**. Radens tips säger att en postprocessor som inte deklarerar `leftHandTapping` avvisar denna gängtapp vid postning. Äldre verktyg är högergängade. Haas-postprocessorn skriver en vänstergängad stel gängning som G74 under M04. Ingen av de andra inbyggda postprocessorerna skriver någon cykel för vänstergängning, så CamCraft avvisar en vänstergängad gängtapp på dem vid postning, innan någon NC-fil skrivs. Meddelandet anger operationens namn: `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...`. Utdata för högergängning är oförändrade. Gängriktningen följer med verktyget i projekt, verktygsbibliotek och ångring.
 
 Ett skärande verktyg lagrar också sin skärriktning. Varje verktygstyp som roterar en spindel har en rad **Left-hand cutter (spindle reverse, M4)**. Ett vänsterskärande verktyg postar `M4`. En postprocessor som inte kan reversera spindeln avvisar ett vänsterskärande verktyg och anger verktygets namn, både när det skapas och vid postning. En ändring av skärriktningen gör operationerna som använder verktyget inaktuella. Ett projekt med ett vänsterskärande verktyg kräver projektfilsversion 83 eller senare.
 
@@ -177,7 +177,7 @@ Det lagrade receptet ändrar ännu inte operationen eller det postade programmet
 
 **Export library…** skriver alla dokumentets verktyg till en `.camtools`-fil, en `.csv`-verktygstabell för Tormach PathPilot eller ett `.TCM`-bibliotek för Hurco WinMax (väljs med filtret eller filändelsen när du sparar). Om det valda filnamnet saknar filändelse lägger CamCraft till `.camtools`. Det egna formatet är JSON med `format: "camcraft-tools"`, en `version`, `units: "mm"` och en `tools`-array med `{name, definition}`-poster. Exporten väljer den version som de lagrade verktygsdata kräver; ett bibliotek med referenser till verktygshållare kräver minst version 4. Ett bibliotek med ett vänsterskärande verktyg kräver version 7. Version 8 innehåller verktygskomponenter och verktygsstaplar. Importen lägger till verktygskomponenterna i samma ångringssteg och återanvänder en komponent med samma innehåll. Den avvisar en annan komponent med samma id. Längder i `.camtools` förblir i millimeter även när visningen använder tum. Kontrollsystemets verktygsnummer hör till dokumentet och lagras inte i `.camtools`-definitioner.
 
-**Import library…** tar emot `.camtools`- eller `.json`-filer i detta egna format, `.csv`-verktygstabeller för fräs från Tormach PathPilot och `.TCM`-verktygstabeller från Hurco WinMax. Det tar även emot en fristående JSON-array med `{name, definition}`-poster, till exempel verktygen som MCP `get_job` listar. Enbart filändelsen `.json` gör inte en leverantörs bibliotek kompatibelt. Biblioteksformaten från Fusion och HSMWorks stöds inte.
+**Import library…** tar emot `.camtools`- eller `.json`-filer i detta egna format, `.csv`-verktygstabeller för fräs från Tormach PathPilot och `.TCM`-verktygsbibliotek från Hurco WinMax. Det tar även emot en fristående JSON-array med `{name, definition}`-poster, till exempel verktygen som MCP `get_job` listar. Enbart filändelsen `.json` gör inte en leverantörs bibliotek kompatibelt. Biblioteksformaten från Fusion och HSMWorks stöds inte.
 
 Välj importläge innan du öppnar filen:
 
@@ -218,7 +218,7 @@ CamCraft läser varje ifylld rads verktygsnummer (1–1000), diameter, beskrivni
 
 ### Hurco WinMax (.TCM)
 
-**Import library…** läser även XML-baserade `.TCM`-verktygstabeller från Hurco WinMax och bevarar verktygsnummer, namn, diametrar, antal skär, skär- och verktygslängder, vinklar, spetsradier, gängstigningar, tillverkarnamn och `AbsoluteGaugeLength` (som verktygshållarens mätlängd). Hurcos `ToolType`-koder mappas strikt till CamCrafts verktygstyper; en WinMax-verktygstyp som CamCraft saknar motsvarande typ för (till exempel kilspårs-, laxstjärts-, hörnrundnings- eller bakplaningsfräsar) avvisas, och meddelandet anger dess namn, i stället för att typen gissas.
+**Import library…** läser även XML-baserade `.TCM`-verktygsbibliotek från Hurco WinMax och bevarar verktygsnummer, namn, diametrar, antal skär, skär- och verktygslängder, vinklar, spetsradier, gängstigningar, tillverkarnamn och `AbsoluteGaugeLength` (som verktygshållarens mätlängd). Hurcos `ToolType`-koder mappas strikt till CamCrafts verktygstyper; en WinMax-verktygstyp som CamCraft saknar motsvarande typ för (till exempel kilspårs-, laxstjärts-, hörnrundnings- eller bakplaningsfräsar) avvisas, och meddelandet anger dess namn, i stället för att typen gissas.
 
 **Export library…** med filändelsen `.TCM` skriver UTF-8-XML med BOM och CRLF-radslut som endast innehåller de fält för verktygsgeometri som CamCraft äger. Kontrollsystemets tillståndsdata (`UsedTime`, `Flags`, `GeometryFlags` och sondens offsetindex) utelämnas, så att en import till WinMax inte återställer verktygens livslängd eller sonddata. Att ett kontrollsystem med WinMax 9.01 godtar exporterade, ofullständiga `.TCM`-filer måste fortfarande verifieras på maskinen.
 

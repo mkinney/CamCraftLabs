@@ -204,7 +204,7 @@ En sänkgnist (die-sink EDM) bränner ett formrum genom att mata en formad elekt
 | Skärlängd | elektrodens längd under hållaren: det djupaste den kan bränna utan att hållaren går ner i arbetsstycket |
 | Skaftlängd | offset för upptagningen, från elektrodens ovansida upp till den upptagningspunkt som styrsystemet mäter den från |
 
-För en kroppselektrod är X och Y konturens yttermått. Projektet och verktygstabellen behåller den konturen; en måttändring utan en matchande kontur avvisas. Förhandsvisningen av verktyget förblir rektangulär, så den visar inte kroppens verkliga sektion.
+För en kroppselektrod är X och Y konturens yttermått. Projektet och verktygsbiblioteket behåller den konturen; en måttändring utan en matchande kontur avvisas. Förhandsvisningen av verktyget förblir rektangulär, så den visar inte kroppens verkliga sektion.
 
 En elektrod driver ingen spindel, så dess rpm är 0 och den har ingen hörnradie. Verktyget avvisas när det anger något annat:
 
@@ -212,7 +212,7 @@ En elektrod driver ingen spindel, så dess rpm är 0 och den har ingen hörnradi
 - "a sinker electrode states its Y size in its width (it states ...); its diameter is the X size" (en sänkgnistelektrod anger sitt Y-mått i bredden; diametern är X-måttet);
 - "a sinker electrode's face is sharp-cornered - a corner radius of ... is not modelled" (en sänkgnistelektrods yta har skarpa hörn; en hörnradie modelleras inte).
 
-En sänkgnistoperation monterar endast en sänkgnistelektrod, och ingen annan typ av operation monterar en sådan: "No sinker electrode in ...'s tools - a Sinker Burn operation cuts with one; add it to the tool library" (ingen sänkgnistelektrod bland verktygen; en Sinker Burn-operation skär med en sådan, så lägg till den i verktygstabellen) eller "'...' is a ...; a Sinker Burn operation cuts with a sinker electrode" (verktyget är av en annan typ; en Sinker Burn-operation skär med en sänkgnistelektrod).
+En sänkgnistoperation monterar endast en sänkgnistelektrod, och ingen annan typ av operation monterar en sådan: "No sinker electrode in ...'s tools - a Sinker Burn operation cuts with one; add it to the tool library" (ingen sänkgnistelektrod bland verktygen; en Sinker Burn-operation skär med en sådan, så lägg till den i verktygsbiblioteket) eller "'...' is a ...; a Sinker Burn operation cuts with a sinker electrode" (verktyget är av en annan typ; en Sinker Burn-operation skär med en sänkgnistelektrod).
 
 **Betingelser.** Maskinfilen listar sina betingelser under `edm.conditions`, på samma sätt som för en trådgnistmaskin. En sänkgnistbetingelse anger ett `gap` (gnistgapet per sida, över 0 och högst 0.5 mm) och kan ange ett `undersize` (det undermått per sida på elektroden som den vill ha, högst 1 mm och inte mindre än gapet); den anger aldrig en `wire_diameter` ("wire_diameter is a wire field; this is a sinker EDM machine"). Bränningen läser bara gapet: elektrodens spets stannar så långt ovanför bränningens botten.
 

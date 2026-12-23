@@ -117,7 +117,7 @@ För en modell med reducerad noggrannhet räknar kontrollerna för Cross Drill m
 | `first X/Y traverse with no clearance height stated` | grblHAL, Carvera, TinyG, Tormach eller Mazak kan inte positionera säkert utan ett frigångsplan eller återdragningsplan. | Ställ in operationens höjder och generera igen. För en fristående CL-ström måste du ange planet. |
 | Tormach-svarven har inget detaljämne eller frigångsplan | Postprocessorn kan inte fastställa den säkra enaxliga rörelsen till eller från G30. | Ange detaljämnet och de höjder som krävs. Kontrollera den lagrade G30-positionen i styrsystemet. |
 
-Avvisningar vid import av verktyg, numrering och placering av kroppar förklaras i [Verktyg och verktygstabeller](@/guide/set-up/tools.md).
+Avvisningar vid import av verktyg, numrering och placering av kroppar förklaras i [Verktyg och verktygsbibliotek](@/guide/set-up/tools.md).
 
 ## När du anser att en avvisning är felaktig
 
