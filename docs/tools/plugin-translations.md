@@ -1,8 +1,10 @@
 # Translate Moldability
 
-The texts of a language are in `locales/<tag>.json` of `crates/mold`,
-`crates/moldability-plugin` and `crates/machinability` (only the texts that a mold
-report shares). One line is one text:
+The texts of a language are in `locales/<tag>.json` of `crates/mold` and
+`crates/moldability-plugin`. The texts that a mold report shares with machinability
+(cards, pictures, part readers) are in `crates/machinability/locales/<tag>/`, in another
+form: [catalog-translation.md](catalog-translation.md). A language needs both. One line
+is one text:
 
 ```json
 "draft.limit": {"from": "9d0e5a1c", "text": "mindestens {deg} deg"}
@@ -20,7 +22,7 @@ add `"reviewed": "2026-12-23"` (the date, no name): a new run then leaves it alo
 ## Make or update a language
 
 ```sh
-cargo run -p moldability-plugin --example texts > texts.json
+cargo run -p moldability-plugin --example mold_texts > texts.json
 python3 scripts/plugin-text/translate.py jobs  --texts texts.json --lang de --out work/de
 # answer each work/de/job-NN.json as work/de/answer-NN.json: {"<id>": "<translation>"}
 python3 scripts/plugin-text/translate.py merge --texts texts.json --lang de --answers work/de --by "who, date"

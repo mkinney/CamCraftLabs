@@ -1,0 +1,16 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for it: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	it	stampo	wikidata Q1941820	low	Wikidata pass 2026-12-23; label of mold; same word as the agent translation
+400	injection molding	forming a part by forcing molten plastic into a closed mold	it	stampaggio a iniezione	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	it	stampaggio a compressione	wikidata Q940262	low	Wikidata pass 2026-12-23; label of compression molding; same word as the agent translation
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	it	incastro a scatto	wikidata Q20932620	low	Wikidata pass 2026-12-23; label of snap-fit; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	it	resina	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	it	elastomero	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	it	crogiolo	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	it	materozza	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation; agent note: in a casting; in injection molding the same word means the sprue
+485	through hole	hole that goes completely through the material	it	foro passante	wikidata Q7798430	low	Wikidata pass 2026-12-23; label of through hole; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	it	sottoprogramma	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	it	coordinate polari	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	it	taglio al plasma	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	it	abrasivo	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	it	superficie rigata	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

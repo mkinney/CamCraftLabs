@@ -68,7 +68,7 @@ function showChoices() {
   $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
   $("machine").value = machine;
   showMaterials();
-  // What a screen reader speaks in that language (CamCraftLabs#1107).
+  // What a screen reader speaks in that language; findings.js marks its own English labels.
   for (const id of ["process", "material", "findings", "problems"]) $(id).lang = $("language").value;
 }
 

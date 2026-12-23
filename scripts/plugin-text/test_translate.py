@@ -50,6 +50,7 @@ class Translate(unittest.TestCase):
         self.assertIn("mold/a.fix: a native speaker reviewed it", problems[0])
         self.assertEqual(self.catalog()["a.fix"]["text"], "Schräge anbringen")
         self.assertEqual(self.catalog()["a.fix"]["reviewed"], "2026-12-24")
+        self.assertEqual(translate.outdated(TEXTS, "de", self.root), ["mold/a.fix"])
         self.assertEqual(translate.wanted(TEXTS, "de", self.root), [])
 
     def test_a_changed_english_text_is_asked_for_again(self):

@@ -1,0 +1,411 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "sv": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 11026,
+    "ok": 9369,
+    "other_sense": 1578,
+    "violations": [
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "f25bda2179b5f154",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "6e3c905c9651ebfc",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "db06a443fae43de9",
+      "term": "path"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "6b347c80fb948c44",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "08f83922baf534e5",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "c070efa2726c6d6c",
+      "term": "face"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "c070efa2726c6d6c",
+      "term": "rough"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "c070efa2726c6d6c",
+      "term": "finish"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "726a8655e84ef076",
+      "term": "face"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "350454cbc65b7b01",
+      "term": "path"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "88a0e8095d082f96",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "dcba215915e4322c",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "b4bdec939c583eb4",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "7aaf0eb7c6e9f89a",
+      "term": "axis"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "a940c3548ffb8c98",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "dc3e622965f0ecea",
+      "term": "axis"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "1ef3125946c68e61",
+      "term": "cut"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "d1964dc9f038d1f4",
+      "term": "finish"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "793daf7373222063",
+      "term": "path"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "276119ed444d0ce6",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "5454d1d121c85f09",
+      "term": "axis"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "2023c5288f7e3fa2",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "443466099c73d76d",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "21cebb6d14ee748d",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f221ff7f43130f6c",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a4708dca80daee16",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b76171a456eaa2ba",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d51a28b762b5dd40",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "dcaabc2dc3e9c61d",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c64557b6f04db055",
+      "term": "rough"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c64557b6f04db055",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "8dd9a5b914592d0e",
+      "term": "rough"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "34579d176678f0af",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a4f837a478ef024a",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "92c3d6baeb10dbe3",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "allowance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "setup"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "spiral"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "cc23ed77792f2299",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "67aba2644ed838b6",
+      "term": "path"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0bf9652d98d5c6d5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e9487a745d0a808b",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "696f5ed22f4554a6",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e30b908c66294be9",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "surface"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d5acc7155107a00d",
+      "term": "surface"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "37e2a3f938d702a5",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d791476ba5ae901b",
+      "term": "finish"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "9dd4d59dd0d7a341",
+      "term": "path"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f5eed098e6576b1d",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "2747db1078ede722",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "9582aeff3ad2506c",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "489b0ccd29814a23",
+      "term": "surface"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "fe0b3321e596a639",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3bbdeefbcfb3ca27",
+      "term": "finish"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1a328a48485e3ff1",
+      "term": "cut"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c01b9d56291ad51d",
+      "term": "surface"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a68e806ff756c0b7",
+      "term": "surface"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "b6bd91ccb095d487",
+      "term": "surface"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "8813feb612becd0e",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "bf3e9511b3cfe5cb",
+      "term": "cycle"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "6b31d2751c253463",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "c9c7b7f5f7c4c037",
+      "term": "taper"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "7cc382ca03c8d5aa",
+      "term": "taper"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "ccd7e78983ff28b8",
+      "term": "tool number"
+     }
+    ]
+   }
+  }
+ }
+}

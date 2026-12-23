@@ -64,24 +64,35 @@ fn find(entries: Entries, id: &str) -> Option<&'static str> {
 }
 
 impl Catalogs {
-    /// The texts of `language` (`de`, `de-CH`, `zh_CN`): its own catalog, else the one of its
-    /// first part (`de` for `de-CH`), else English. Chinese is served by the simplified catalog
-    /// (`zh-cn`), except traditional Chinese, which stays English; Norwegian (`nb`, `nn`) by `no`.
-    fn entries(&self, language: &str) -> Entries {
+    /// The catalog that serves `language` (`de`, `de-CH`, `zh_CN`): its own, else the one of its
+    /// first part (`de` for `de-CH`), else none. As in the Make Parametric plugin, any Chinese
+    /// but a traditional one reads `zh-CN`, and both written forms of Norwegian read `no`.
+    fn other(&self, language: &str) -> Option<&(&'static str, Entries)> {
         let tag = language.trim().to_ascii_lowercase().replace('_', "-");
         let mut parts = tag.split('-');
         let first = parts.next().unwrap_or_default();
-        let traditional = parts.any(|p| matches!(p, "hant" | "tw" | "hk" | "mo"));
-        let first = match first {
-            "zh" if traditional && !tag.contains("-hans") => "en",
+        let traditional =
+            parts.any(|p| matches!(p, "hant" | "tw" | "hk" | "mo")) && !tag.contains("-hans");
+        let general = match first {
+            "zh" if traditional => "",
             "zh" => "zh-cn",
             "nb" | "nn" => "no",
             other => other,
         };
-        [tag.as_str(), first]
+        [tag.as_str(), general]
             .iter()
             .find_map(|want| self.others.iter().find(|(have, _)| have == want))
+    }
+
+    /// The texts of `language`, or the English ones when no catalog serves it.
+    fn entries(&self, language: &str) -> Entries {
+        self.other(language)
             .map_or(self.english, |(_, entries)| *entries)
+    }
+
+    /// The tag of the catalog that serves `language`; `en` when none does.
+    pub fn tag(&self, language: &str) -> &'static str {
+        self.other(language).map_or("en", |(tag, _)| *tag)
     }
 
     /// The text `id` in `language`, or in English when that language does not have it. An id

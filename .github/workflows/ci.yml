@@ -1,7 +1,11 @@
-# The continuous integration of this repository (CamCraftLabs#860): one Rust job
-# (the required check `rust`) and the jobs that run on every pull request and
-# push, then the per-tool jobs, each started only when its own paths changed
-# (the `changes` job; the lists are in scripts/workflows/lanes.py). The nightly
+# The continuous integration of this repository (CamCraftLabs#860): the Rust jobs,
+# the jobs that run on every pull request and push, then the per-tool jobs, each
+# started only when its own paths changed (the `changes` job; the lists are in
+# scripts/workflows/lanes.py). The Rust tests run in `rust_tests` only, in parallel
+# parts (scripts/workflows/shards.py). A pull request that changes only text starts no
+# Rust test job (scripts/workflows/scope.py); a push to main starts every job
+# (CamCraftLabs#1125). The last job, `rust`, is the required check: it is green
+# only when every needed job is (scripts/workflows/gate.py). The nightly
 # lanes are in nightly.yml, the site deploy in labs-site.yml, the releases in
 # plugin-release.yml. Every job here ran, before the fold, in a workflow file of
 # its own; the mapping is in docs/decisions/860-ci-workflow-fold.md.
@@ -18,6 +22,11 @@ on:
         default: main
 permissions:
   contents: read
+# CamCraftLabs#1125: a new push to a pull request cancels the run of its older head. A run of main
+# (and one by hand) has a group of its own, so nothing cancels it and it waits for no other run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
@@ -30,6 +39,7 @@ jobs:
       cl_check_indexed: ${{ steps.lanes.outputs.cl_check_indexed }}
       docs_i18n: ${{ steps.lanes.outputs.docs_i18n }}
       docs_i18n_pilot: ${{ steps.lanes.outputs.docs_i18n_pilot }}
+      glossary_terms: ${{ steps.scope.outputs.glossary_terms }}
       interpreter_isolation: ${{ steps.lanes.outputs.interpreter_isolation }}
       machinability_plugin: ${{ steps.lanes.outputs.machinability_plugin }}
       machinability_web: ${{ steps.lanes.outputs.machinability_web }}
@@ -40,6 +50,7 @@ jobs:
       nclint_web: ${{ steps.lanes.outputs.nclint_web }}
       postcheck_lane: ${{ steps.lanes.outputs.postcheck_lane }}
       postcheck_web: ${{ steps.lanes.outputs.postcheck_web }}
+      rust: ${{ steps.scope.outputs.rust }}
       schema_fingerprint: ${{ steps.lanes.outputs.schema_fingerprint }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,11 +64,21 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: python3 -I scripts/workflows/lanes.py decide --group ci --out "$GITHUB_OUTPUT"
-  rust:
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 -I scripts/workflows/scope.py decide --out "$GITHUB_OUTPUT"
+  rust_lint:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/rust-cache
+        id: cache
       - name: Skip when there is no Rust workspace yet
         id: ws
         run: test -f Cargo.toml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
@@ -73,15 +94,63 @@ jobs:
       - if: steps.ws.outputs.present == 'true'
         run: cargo clippy --all-targets -- -D warnings
       - if: steps.ws.outputs.present == 'true'
-        run: cargo test --all
+        name: Every test runs in one shard of rust_tests (CamCraftLabs#1125)
+        run: python3 -I scripts/workflows/shards.py check
       - if: steps.ws.outputs.present == 'true'
         name: Audit the refs data (CamCraftLabs#20)
         run: |
           for f in data/refs/*.jsonl; do
             cargo run -q -p refs -- audit "$f"
           done
+      # The cache that every job of every pull request restores (.github/actions/rust-cache): saved
+      # here only. This job then builds every dependency as the tests use it, and leaves the
+      # workspace's own crates out.
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.hit != 'true'
+        name: Every dependency, and nothing else, in target/
+        run: |
+          cargo test --workspace --no-run
+          cargo clean --workspace
+          rm -rf target/debug/incremental
+          du -sh target
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ steps.cache.outputs.key }}
+  rust_tests:
+    # Every test of the workspace, once: scripts/workflows/shards.py has the packages of each shard.
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [mold-1, mold-2, machinability, rest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 -I scripts/workflows/shards.py run "$SHARD"
+  glossary_terms:
+    # A change of the glossary alone starts only the Rust test that reads it (scope.py).
+    needs: changes
+    if: needs.changes.outputs.glossary_terms == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo test -p make-parametric-plugin --test translations
   machinability-step:
     # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,6 +175,8 @@ jobs:
         env:
           MOLD_DOCKER_TESTS: "1"
   ncfacts-extract:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -330,7 +401,6 @@ jobs:
       - run: cargo clippy -p machinability-plugin --all-targets -- -D warnings
       - name: Clippy on the component glue (built for wasm32 only)
         run: cargo clippy -p machinability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p machinability-plugin -p machinability-web
       - name: CI helper tests
         run: python3 -I -m unittest discover -s crates/machinability-plugin/ci -p 'test_*.py' -v
       - name: Install wasm-tools and SolidCraft headless (checked by digest)
@@ -457,7 +527,6 @@ jobs:
           node-version: "22"
       - run: cargo fmt -p machinability-web --check
       - run: cargo clippy -p machinability-web --all-targets -- -D warnings
-      - run: cargo test -p machinability-web
       - name: Test the page text, its ids, the files it takes, the clean result and the machining intent of a design (CamCraftLabs#330, #349, #337, #396)
         run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
       - name: Test the scripts of the design reader (worker, time limits, the engine's parts, the first load; CamCraftLabs#430)
@@ -466,6 +535,8 @@ jobs:
         run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
       - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
         run: node --test crates/machinability-web/web/options.test.mjs
+      - name: Test the language list of the page (CamCraftLabs#1106)
+        run: node --test crates/machinability-web/web/language.test.mjs
       - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
         run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)
@@ -526,7 +597,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/rust-cache
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
@@ -557,7 +627,6 @@ jobs:
       - run: cargo clippy -p make-parametric-plugin --all-targets -- -D warnings
       - name: Clippy on the component glue (built for wasm32 only)
         run: cargo clippy -p make-parametric-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p make-parametric-plugin
       - name: Sequence runner tests
         run: python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py' -v
       - name: Install wasm-tools and SolidCraft headless (checked by digest)
@@ -579,6 +648,11 @@ jobs:
           python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
           --pairs crates/make-parametric-plugin/ci/step-fixtures.json
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/step-replay"
+      - name: Trial edits of a right tree, and two wrong trees that must be found (CamCraftLabs#1116)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
+          --pairs crates/make-parametric-plugin/ci/trial-edits.json
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/trial-edits"
       - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
@@ -748,7 +822,6 @@ jobs:
       - run: cargo clippy -p moldability-plugin --all-targets -- -D warnings
       - name: Clippy on the component glue (built for wasm32 only)
         run: cargo clippy -p moldability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p moldability-plugin -p mold
       - name: CI helper tests
         run: python3 -I -m unittest discover -s crates/moldability-plugin/ci -p 'test_*.py' -v
       - name: Release script tests for both plugins (fake shell; nothing is pushed)
@@ -831,7 +904,6 @@ jobs:
           node-version: "22"
       - run: cargo fmt -p moldability-web --check
       - run: cargo clippy -p moldability-web --all-targets -- -D warnings
-      - run: cargo test -p moldability-web
       - name: The engine of the design reader (from the cache, or built; CamCraftLabs#430)
         uses: ./.github/actions/design-reader
       - name: Build the page, and the design reader where the site has it
@@ -873,7 +945,6 @@ jobs:
           node-version: "22"
       - run: cargo fmt -p nclint-web --check
       - run: cargo clippy -p nclint-web --all-targets -- -D warnings
-      - run: cargo test -p nclint-web
       - name: Build the page
         run: sh crates/nclint-web/build.sh target/nclint-web
       - name: Test the built page
@@ -901,7 +972,6 @@ jobs:
           node-version: "22"
       - run: cargo fmt -p postcheck-web --check
       - run: cargo clippy -p postcheck-web --all-targets -- -D warnings
-      - run: cargo test -p postcheck-web
       - name: Build the page
         run: sh crates/postcheck-web/build.sh target/postcheck-web
       - name: Test the built page
@@ -1336,6 +1406,11 @@ jobs:
       - name: LinuxCNC programs against rs274
         if: ${{ !cancelled() }}
         run: sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc linuxcnc.txt out/linuxcnc linuxcnc -
+      - name: Our own tool-number faults against rs274, both with tools 1 to 1000
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/postcheck-rs274/tool-numbers
+          sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/tool-numbers" linuxcnc - limits.json
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -1374,8 +1449,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
-      - name: Crate tests
-        run: cargo test -p schema-fingerprint
       - name: Build
         run: cargo build --release -p schema-fingerprint
       - name: Replay the last 20 saved-type merges (read-only; findings do not fail the lane)
@@ -1404,3 +1477,49 @@ jobs:
           name: schema-fingerprint-lane
           path: schema-fingerprint-out
           if-no-files-found: ignore
+  rust:
+    # The required check of main. Its name is older than its work: it was the one Rust job, and the
+    # branch protection knows the name. always(): a skipped required check would count as passed.
+    if: always()
+    needs:
+      - changes
+      - rust_lint
+      - rust_tests
+      - glossary_terms
+      - machinability-step
+      - ncfacts-extract
+      - camcraft-audit-pilot
+      - mutation
+      - release-guard
+      - workflow-pins
+      - support
+      - site
+      - hygiene
+      - machinability_plugin
+      - machinability_reader
+      - machinability_page
+      - machinability_browsers
+      - make_parametric_plugin
+      - parameter-return
+      - corpus
+      - moldability_plugin
+      - moldability_page
+      - nclint_page
+      - postcheck_page
+      - docs-i18n
+      - pilot
+      - indexed
+      - mold_make
+      - postcheck_lane
+      - isolation
+      - schema_fingerprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every needed job is green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I scripts/workflows/gate.py

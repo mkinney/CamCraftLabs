@@ -46,6 +46,16 @@ fn is_wide(c: char) -> bool {
     c >= '\u{2e80}'
 }
 
+/// The placeholders that hold inches: an `in` after one is the unit ("{height} in of head").
+const INCHES: [&str; 6] = [
+    "{inches}",
+    "{thinnest}",
+    "{height}",
+    "{length}",
+    "{max}",
+    "{d}",
+];
+
 /// The length of the placeholder or the number at the start of `c`, 0 for none.
 fn number(c: &[char]) -> usize {
     if c.first() == Some(&'{') {
@@ -62,9 +72,11 @@ fn number(c: &[char]) -> usize {
     n
 }
 
-/// The unit that follows a number. `in` is one only after a digit ("at {place} in the mold") and not
-/// before an article; `um` (German for "by") only after a digit.
-fn unit(tag: &str, c: &[char], after_placeholder: bool) -> String {
+/// The unit that follows the number or placeholder `mark`. `in` is one after a digit, but not before
+/// an article, and after a placeholder of [`INCHES`] ("at {place} in the mold" has none); `um`
+/// (German for "by") only after a digit.
+fn unit(tag: &str, c: &[char], mark: &str) -> String {
+    let after_placeholder = mark.contains('{');
     let start = usize::from(c.first().is_some_and(|s| " \u{a0}\u{202f}-".contains(*s)));
     let word: String = c[start.min(c.len())..]
         .iter()
@@ -81,7 +93,8 @@ fn unit(tag: &str, c: &[char], after_placeholder: bool) -> String {
             .next()
             .is_some_and(|w| ARTICLES.contains(&w.trim_end_matches(',')));
     let plain = match word.as_str() {
-        "in" => after_placeholder || article,
+        "in" if after_placeholder => !INCHES.contains(&mark),
+        "in" => article,
         "um" => after_placeholder,
         _ => false,
     };
@@ -153,7 +166,8 @@ pub fn marks(tag: &str, text: &str) -> Vec<String> {
             if before.is_empty() {
                 codes(&run, &mut out);
             }
-            out.push(mark + &unit(tag, &c[at + n..], c[at] == '{'));
+            let unit = unit(tag, &c[at + n..], &mark);
+            out.push(mark + &unit);
             run.clear();
             at += n;
             continue;
@@ -201,6 +215,7 @@ fn marks_are_the_numbers_units_placeholders_and_codes() {
         ("at -5 C", "bei 5 C"),
         ("{a} and {b}", "{a} und {a}"),
         ("1/4 in", "1/4 Zoll"),
+        ("a hole of {inches} in", "ein Loch von {inches} Zoll"),
         ("MOLD-WALL", "FORM-WAND"),
     ] {
         assert_ne!(marks("en", a), marks("de", b), "{a}: {b}");
