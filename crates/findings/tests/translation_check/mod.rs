@@ -17,11 +17,17 @@ const UNITS: [&str; 22] = [
 ];
 
 /// The unit at the start of `rest`, after at most one space or hyphen (`6 mm`, `6-mm-Werkzeug`).
+/// Chinese and Japanese write `3 x` and `3 times` with one sign. The `m` of a word (`3 más`) is
+/// no unit, and a Chinese sign may follow a unit at once.
 fn unit(rest: &str) -> &'static str {
     let rest = rest
         .strip_prefix([' ', '-', '\u{a0}', '\u{202f}'])
         .unwrap_or(rest);
-    let ends = |tail: &str| !tail.starts_with(|c: char| c.is_ascii_alphanumeric());
+    if rest.starts_with('倍') {
+        return "x";
+    }
+    let latin = |c: char| c.is_alphanumeric() && c < '\u{250}';
+    let ends = |tail: &str| !tail.starts_with(latin);
     UNITS
         .iter()
         .find(|u| rest.strip_prefix(**u).is_some_and(ends))
@@ -101,6 +107,14 @@ pub fn errors(english: &str, text: &str) -> Vec<String> {
     if text.contains(['\n', '\r']) != english.contains(['\n', '\r']) {
         out.push("a line break".to_string());
     }
+    // `3 times` and `3 diameters` have the sign for times in Chinese and Japanese.
+    let (mut english, mut text) = (english.to_string(), text.to_string());
+    if english.contains(" diameters") {
+        text = text.replace('倍', "");
+    } else if text.contains('倍') {
+        english = english.replace(" times ", " x ");
+    }
+    let (english, text) = (english.as_str(), text.as_str());
     for (what, read) in [
         (
             "numbers, units or placeholders",

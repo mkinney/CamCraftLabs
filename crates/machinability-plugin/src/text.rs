@@ -10,6 +10,7 @@
 //! `machinability::text`, has those of the shape checks), and the lines for SolidCraft's log.
 //! Provenance: our own code.
 
+use plugin_panel::plural;
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
@@ -37,11 +38,11 @@ pub fn t(id: &'static str) -> &'static str {
 
 /// The text `id` with its `{name}` placeholders filled from `args`.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
-    fill(t(id), args)
+    fill(&plural::counted(language(), id, t(id), args), args)
 }
 
-/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. Two forms are
-/// enough for English; a language with more needs its rule here before its catalog.
+/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. A language
+/// that needs more than these two forms has its rule in `findings::plural`.
 pub fn tn(
     (one, other): (&'static str, &'static str),
     n: usize,
@@ -49,7 +50,12 @@ pub fn tn(
 ) -> String {
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    tf(if n == 1 { one } else { other }, &all)
+    let id = if plural::is_one(language(), n) {
+        one
+    } else {
+        other
+    };
+    tf(id, &all)
 }
 
 /// An error about the dialog field or parameter `field`.

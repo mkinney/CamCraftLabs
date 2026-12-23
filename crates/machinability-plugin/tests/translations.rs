@@ -47,31 +47,31 @@ fn filled(text: &str) -> String {
 /// The limits that tests/install_dialog.rs and tests/manifest.rs hold the English texts to.
 #[test]
 fn each_text_fits_where_it_is_shown() {
+    let mut found = Vec::new();
     for (tag, entries) in CATALOGS.others {
         for (id, text) in *entries {
-            let (at, bytes, chars) = (format!("{tag}: {id}"), text.len(), text.chars().count());
-            if id.starts_with("entry.") && id.ends_with(".title") {
-                assert!(bytes <= 80, "{at}: {bytes} bytes");
-            }
-            if id.starts_with("entry.") && id.ends_with(".text") {
-                assert!(bytes <= 160, "{at}: {bytes} bytes");
-            }
-            if id.starts_with("ribbon.") {
-                assert!(!text.contains('-') && bytes <= 80, "{at}: {text}");
-            }
-            if id.starts_with("button.") {
-                assert!(chars <= WIDTH, "{at}: {chars} characters");
-            }
-            if *id == "plugin.description" {
-                assert!(chars <= 240, "{at}: {chars} characters");
-            }
-            if id.starts_with("status.") {
-                let most = rows_of(&filled(CATALOGS.text("en", id)), 20).len();
-                let rows = rows_of(&filled(text), 20).len();
-                assert!(rows <= most.max(STATUS_ROWS), "{at}: {rows} rows");
+            let (bytes, chars) = (text.len(), text.chars().count());
+            let rows = |t: &str| rows_of(&filled(t), 20).len();
+            let kind = id.split('.').next().unwrap_or_default();
+            let last = id.rsplit('.').next().unwrap_or_default();
+            let fits = match (kind, last) {
+                ("entry", "title") => bytes <= 80,
+                ("entry", "text") => bytes <= 160,
+                ("ribbon", _) => !text.contains('-') && bytes <= 80,
+                ("button", _) => chars <= WIDTH,
+                ("plugin", "description") => chars <= 240,
+                ("status", _) => rows(text) <= rows(CATALOGS.text("en", id)).max(STATUS_ROWS),
+                _ => true,
+            };
+            if !fits {
+                found.push(format!(
+                    "{tag}: {id}: {bytes} bytes, {chars} characters, {} rows: {text}",
+                    rows(text)
+                ));
             }
         }
     }
+    assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// A text that tells the user to press a button or run a command names it as it is shown.

@@ -1,8 +1,8 @@
 //! Prints every English text of the crate as JSON, `[{"id", "english"}]`: the texts of the code
 //! (src/text/en.rs) and of the data files. The translation tool reads it
-//! (tools/catalog-i18n, CamCraftLabs#1106).
+//! (scripts/plugin-text/catalog_jobs.py, CamCraftLabs#1106).
 //!
-//! `cargo run -q -p machinability --example texts`
+//! `cargo run -q -p machinability --example machinability_texts`
 //! Provenance: our own code.
 
 #[path = "../tests/data_ids/mod.rs"]
