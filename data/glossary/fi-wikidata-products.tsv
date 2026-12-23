@@ -1,0 +1,14 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for fi: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	fi	muotti	wikidata Q1941820	low	Wikidata pass 2026-12-23; label of mold; same word as the agent translation
+400	injection molding	forming a part by forcing molten plastic into a closed mold	fi	ruiskuvalu	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation; agent note: also: ruiskupuristus
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	fi	kutistuma	wikidata Q20820027	low	Wikidata pass 2026-12-23; alias of shrinkage; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	fi	hartsi	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	fi	elastomeeri	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	fi	upokas	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	fi	karkaisu	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: by heating and fast cooling; kovettuminen is for resin
+523	press brake	machine that bends sheet between a punch and a die	fi	särmäyspuristin	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	fi	aliohjelma	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	fi	laserleikkaus	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	fi	plasmaleikkaus	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	fi	vesileikkaus	wikidata Q660875	low	Wikidata pass 2026-12-23; alias of water jet cutter; same word as the agent translation; agent note: also: vesisuihkuleikkaus
