@@ -1,0 +1,16 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for fa: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	fa	قالب‌گیری فشاری	wikidata Q940262	low	Wikidata pass 2026-12-23; label of compression molding; no other source has a word
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	fa	قالب‌گیری انتقالی	wikidata Q382824	low	Wikidata pass 2026-12-23; label of transfer molding; no other source has a word
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	fa	قالب‌گیری چرخشی	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; no other source has a word
+453	cure	set into a solid by chemical reaction	fa	پخت	wikidata Q2991861	low	Wikidata pass 2026-12-23; label of curing; no other source has a word
+455	elastomer	rubber-like material that returns to shape after stretching	fa	الاستومر	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; no other source has a word
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	fa	ریخته‌گری ثقلی	wikidata Q48790006	low	Wikidata pass 2026-12-23; label of Gravity casting; no other source has a word
+516	quench	cool hot steel quickly to harden it	fa	کوئنچ کردن	wikidata Q871335	low	Wikidata pass 2026-12-23; alias of quenching; no other source has a word
+517	hardening	heat treatment that makes a metal harder	fa	سخت‌کاری	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; no other source has a word
+523	press brake	machine that bends sheet between a punch and a die	fa	پرس بریک	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; no other source has a word
+542	polar coordinates	positions given as a radius and an angle	fa	مختصات قطبی	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; no other source has a word
+547	laser cutting	cutting sheet with a focused laser beam	fa	برش لیزری	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; no other source has a word
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	fa	ماشین‌کاری با جت آبی	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; no other source has a word
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	fa	ساینده	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; no other source has a word
+567	ruled surface	surface made of straight lines joining two curves	fa	سطح خط‌دار	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; no other source has a word
