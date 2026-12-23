@@ -45,6 +45,7 @@ pub(super) fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .map(|&(i, t, _)| {
             let even = Wall {
                 sample: i,
+                t,
                 lo: t,
                 hi: t,
             };
@@ -60,6 +61,7 @@ pub(super) fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
             );
             Wall {
                 sample: i,
+                t,
                 lo: a.min(b),
                 hi: a.max(b),
             }

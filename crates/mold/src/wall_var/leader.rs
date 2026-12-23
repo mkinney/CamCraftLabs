@@ -20,12 +20,12 @@ pub(super) fn notes(
     p: &Part,
     (id, family): (&str, Family),
     leaders: &[usize],
-    most: f64,
+    (nominal, most): (f64, f64),
 ) -> Result<Vec<Hit>, String> {
     let mut out = Vec::new();
     for &f in leaders {
         let t = crate::walls::face_wall(p.field, f).ok_or_else(|| tr!("wall.no_face", face = f))?;
-        let over = t / p.nominal - 1.0;
+        let over = t / nominal - 1.0;
         if over <= most + 1e-6 {
             continue;
         }
@@ -52,8 +52,8 @@ pub(super) fn notes(
                     tr!("wall_var.leader.measure", t = f2(t)),
                     tr!(
                         "wall_var.leader.limit",
-                        max = f2(p.nominal * (1.0 + most)),
-                        nominal = f2(p.nominal),
+                        max = f2(nominal * (1.0 + most)),
+                        nominal = f2(nominal),
                         percent = 100.0 * most
                     ),
                 )),

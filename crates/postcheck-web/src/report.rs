@@ -88,6 +88,7 @@ fn report_json(r: &Report, program: &str) -> Value {
         "findings": findings,
         "no_fact": no_fact,
         "checked": r.checked,
+        "tool_table": r.tool_table,
         "skipped": r.skipped,
         "skipped_total": r.skipped_total,
     })
