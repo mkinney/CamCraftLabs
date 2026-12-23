@@ -1,0 +1,45 @@
+# Translate Moldability
+
+The texts of a language are in `locales/<tag>.json` of `crates/mold`,
+`crates/moldability-plugin` and `crates/machinability` (only the texts that a mold
+report shares). One line is one text:
+
+```json
+"draft.limit": {"from": "9d0e5a1c", "text": "mindestens {deg} deg"}
+```
+
+`from` is the key of the English text that the translation was made from. The
+moldability page offers each language that has these files. The installed plugin
+stays English until SolidCraft tells plugins its language.
+
+## Correct a text
+
+Change `text`. If you are a native speaker and have read it beside the English,
+add `"reviewed": "2026-12-23"` (the date, no name): a new run then leaves it alone.
+
+## Make or update a language
+
+```sh
+cargo run -p moldability-plugin --example texts > texts.json
+python3 scripts/plugin-text/translate.py jobs  --texts texts.json --lang de --out work/de
+# answer each work/de/job-NN.json as work/de/answer-NN.json: {"<id>": "<translation>"}
+python3 scripts/plugin-text/translate.py merge --texts texts.json --lang de --answers work/de --by "who, date"
+cargo test -p moldability-plugin --test translations
+cargo test -p mold --test languages
+python3 scripts/plugin-text/translate.py pairs --texts texts.json --lang de --out work/de
+```
+
+A job has about 60 texts, with the place where each is shown and the shop terms of
+`data/glossary`. Only texts that are missing, or whose English has changed, become
+jobs. The rules for the translator are in `scripts/plugin-text/translate-rules.md`;
+`scripts/plugin-text/senses/<tag>.json` gives the molding sense of plain words
+(face, part, block) and the labels of the buttons.
+
+`pairs` writes every text beside its English (`read-N.txt`) for a second reader who
+looks only for a changed meaning, and the texts that warn or forbid once more
+(`warn-N.txt`) for a third. `translate.py terms` lists texts without the glossary's
+word for a term: a hint to look, not an error.
+
+A new language also needs its own name in `NAMES` of `translate.py`.
+
+Refs CamCraftLabs#1107.

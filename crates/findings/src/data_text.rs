@@ -19,7 +19,7 @@
 //! nobody has looked at ([`DataTexts::unclassified`]).
 //! Provenance: our own code; the hash is FNV-1a (32 bits), a public-domain hash.
 
-use crate::catalog::Catalogs;
+use crate::catalog::{Catalogs, text_key};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
@@ -106,11 +106,7 @@ impl DataTexts {
         }
         let mut texts = Vec::new();
         self.texts_of(item, field, &mut texts);
-        let mut hash: u32 = 0x811c_9dc5;
-        for byte in texts.join("\u{1f}").bytes() {
-            hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
-        }
-        format!("{hash:08x}")
+        text_key(&texts.join("\u{1f}"))
     }
 
     fn texts_of<'a>(&self, value: &'a Value, field: &str, out: &mut Vec<&'a str>) {

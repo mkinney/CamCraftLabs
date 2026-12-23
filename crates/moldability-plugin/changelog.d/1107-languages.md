@@ -1,0 +1,1 @@
+- The plugin's texts can be stored in more languages. Nothing changes in SolidCraft: the plugin is in English until SolidCraft tells plugins its language (CamCraftLabs#1107).

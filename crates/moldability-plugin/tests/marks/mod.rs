@@ -1,0 +1,184 @@
+//! What a translation may not change (CamCraftLabs#1107): the placeholders, the numbers with their
+//! signs and units, and the codes of a text. Provenance: our own code.
+
+/// The units that a number or a placeholder can have.
+const UNITS: [&str; 34] = [
+    "mm", "mm2", "mm3", "mm/s", "cm", "cm2", "cm3", "m", "m2", "um", "in", "in2", "ft", "deg", "%",
+    "x", "C", "F", "K", "s", "min", "h", "g", "kg", "lb", "oz", "J", "kJ", "W", "kW", "MPa", "GPa",
+    "bar", "psi",
+];
+const UNITS_MORE: [&str; 6] = ["kN", "N", "t", "MiB", "MB", "rpm"];
+/// Words that stay as they are in every language.
+const NAMES: [&str; 4] = ["SolidCraft", "CamCraftLabs", "Moldability", "Preferences"];
+/// Capitals that are plain words: `json` can be `JSON` and an id `ID` in another language.
+const WORDS: [&str; 2] = ["ID", "JSON"];
+/// The words after `in` that make it the word and no inch: "the runner 2/3 in the cope".
+const ARTICLES: [&str; 8] = ["the", "der", "den", "dem", "die", "de", "het", "een"];
+const FILES: [&str; 9] = [
+    ".json",
+    ".md",
+    ".step",
+    ".stp",
+    ".stl",
+    ".sc",
+    ".solidcraft",
+    ".svg",
+    ".html",
+];
+
+/// The length of the placeholder or the number at the start of `c`, 0 for none.
+fn number(c: &[char]) -> usize {
+    if c.first() == Some(&'{') {
+        return c.iter().position(|x| *x == '}').map_or(0, |n| n + 1);
+    }
+    let mut n = 0;
+    while n < c.len() {
+        let inner = n > 0 && ".,/".contains(c[n]) && c.get(n + 1).is_some_and(char::is_ascii_digit);
+        if !c[n].is_ascii_digit() && !inner {
+            break;
+        }
+        n += 1;
+    }
+    n
+}
+
+/// The unit that follows a number. `in` is one only after a digit ("at {place} in the mold") and not
+/// before an article; `um` (German for "by") only after a digit.
+fn unit(c: &[char], after_placeholder: bool) -> String {
+    let start = usize::from(c.first().is_some_and(|s| " \u{a0}\u{202f}-".contains(*s)));
+    let word: String = c[start.min(c.len())..]
+        .iter()
+        .take_while(|x| x.is_ascii_alphanumeric() || "%/".contains(**x))
+        .collect();
+    let next = c.get(start + word.chars().count());
+    let known = UNITS.contains(&word.as_str()) || UNITS_MORE.contains(&word.as_str());
+    let rest: String = c[(start + word.chars().count()).min(c.len())..]
+        .iter()
+        .collect();
+    let article = rest
+        .split_whitespace()
+        .next()
+        .is_some_and(|w| ARTICLES.contains(&w));
+    let plain = match word.as_str() {
+        "in" => after_placeholder || article,
+        "um" => after_placeholder,
+        _ => false,
+    };
+    if known && !plain && !next.is_some_and(|x| x.is_alphabetic()) {
+        format!(" {word}")
+    } else {
+        String::new()
+    }
+}
+
+/// True for a code: capitals and digits with `-` or `_` between (`MOLD-WALL`, `PA66`), a name with
+/// `_`, an option (`--parting`), a file name or a signed axis (`+X`).
+fn is_code(word: &str) -> bool {
+    let bare = word.trim_start_matches(['+', '-']);
+    let capitals = bare.chars().filter(char::is_ascii_uppercase).count();
+    let digits = bare.chars().any(|c| c.is_ascii_digit());
+    let shouted =
+        !bare.chars().any(|c| c.is_lowercase()) && (capitals > 1 || capitals == 1 && digits);
+    let axis = word.len() == 2 && word.starts_with(['+', '-']) && ["X", "Y", "Z"].contains(&bare);
+    shouted
+        || axis
+        || bare.contains('_')
+        || word.starts_with("--") && bare.len() > 1
+        || FILES.iter().any(|f| bare.ends_with(f))
+        || NAMES.contains(&bare)
+}
+
+/// The codes of a run of word signs. A compound (`HDPE-Teil`) gives the codes of its parts.
+fn codes(run: &str, out: &mut Vec<String>) {
+    let run = run.trim_end_matches(['.', '-']);
+    // A file ending in a compound: `Reader-.json`.
+    if let Some((_, ending)) = run.split_once("-.") {
+        codes(&format!(".{ending}"), out);
+    } else if WORDS.contains(&run) {
+    } else if is_code(run) {
+        out.push(run.to_string());
+    } else if let Some((head, tail)) = run.rsplit_once('-').filter(|(h, _)| !h.is_empty()) {
+        codes(head, out);
+        codes(tail, out);
+    }
+}
+
+/// Everything of `text` that a translation must have too, sorted, each as often as it is there.
+pub fn marks(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    // Code between backticks is compared as it is written.
+    for code in text.split('`').skip(1).step_by(2) {
+        out.push(format!("`{code}`"));
+    }
+    let c: Vec<char> = text.chars().collect();
+    let (mut at, mut run) = (0, String::new());
+    while at < c.len() {
+        let n = number(&c[at..]);
+        let word_before = run.chars().any(|x| x.is_ascii_alphabetic());
+        if n > 0 && (!word_before || c[at] == '{') {
+            // `F{face}` and `D8` keep their letter, `-5` its sign.
+            let before = if run.chars().count() <= 1 {
+                run.as_str()
+            } else {
+                ""
+            };
+            let mark: String = before
+                .chars()
+                .chain(c[at..at + n].iter().copied())
+                .collect();
+            if before.is_empty() {
+                codes(&run, &mut out);
+            }
+            out.push(mark + &unit(&c[at + n..], c[at] == '{'));
+            run.clear();
+            at += n;
+            continue;
+        }
+        let x = c[at];
+        if x.is_alphanumeric()
+            || "_-+".contains(x)
+            || x == '.'
+                && (!run.is_empty() || c.get(at + 1).is_some_and(|n| n.is_ascii_lowercase()))
+        {
+            run.push(x);
+        } else {
+            codes(&run, &mut out);
+            run.clear();
+        }
+        at += 1;
+    }
+    codes(&run, &mut out);
+    out.sort();
+    out
+}
+
+#[test]
+fn marks_are_the_numbers_units_placeholders_and_codes() {
+    let of = |text| marks(text).join("|");
+    assert_eq!(
+        of("F{face} is {deg} deg, 0.25 mm"),
+        "0.25 mm|F{face}|{deg} deg"
+    );
+    assert_eq!(
+        of("MOLD-WALL: PP, PA66 `a b` --parting"),
+        "--parting|MOLD-WALL|PA66|PP|`a b`"
+    );
+    assert_eq!(of("a .step file, by id, 2/3 in the cope"), ".step|2/3");
+    assert_eq!(
+        of("eine .step-Datei, nach ID, 2/3 in der Form, {a} um"),
+        ".step|2/3|{a}"
+    );
+    assert_eq!(of("an HDPE part, pull_xyz: +X"), "+X|HDPE|pull_xyz");
+    assert_eq!(of("ein HDPE-Teil, pull_xyz: +X"), "+X|HDPE|pull_xyz");
+    // A changed unit, digit, sign or placeholder shows.
+    for (a, b) in [
+        ("{deg} deg", "{deg}°"),
+        ("0.25 mm", "0,25 mm"),
+        ("at -5 C", "bei 5 C"),
+        ("{a} and {b}", "{a} und {a}"),
+        ("1/4 in", "1/4 Zoll"),
+        ("MOLD-WALL", "FORM-WAND"),
+    ] {
+        assert_ne!(marks(a), marks(b), "{a}: {b}");
+    }
+}

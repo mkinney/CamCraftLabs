@@ -6,11 +6,12 @@
 use crate::stl;
 use machinability::brep::Brep;
 use machinability::groups;
+use machinability::text::set_language;
 use machinability_web::abi::step_text;
 use machinability_web::report::{error, faces, reader};
 use machinability_web::step;
 use mold::settings::{parse_pull, parse_side_actions, process_and_material};
-use mold::{Settings, cards, cast, data, material, rotational, rubber};
+use mold::{Settings, cards, cast, catalog, data, material, rotational, rubber};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -41,6 +42,36 @@ pub struct Options {
     /// An injection press of data/mold/machines/ to check the part's shot, clamp and size on
     /// (CamCraftLabs#972); none or empty: no press.
     pub machine: Option<String>,
+    /// The language of the findings and the lists, a tag of [`languages`]; none or empty: English
+    /// (CamCraftLabs#1107).
+    pub language: Option<String>,
+}
+
+/// The languages that the page offers, as (tag, own name): English and the mold crate's catalogs.
+pub fn languages() -> impl Iterator<Item = (&'static str, &'static str)> {
+    std::iter::once(("en", "English")).chain(catalog::LANGUAGES.iter().copied())
+}
+
+/// The language of this thread's texts while an answer is made; English again when it is dropped.
+struct Language;
+
+impl Language {
+    fn of(options: &str) -> Result<Language, String> {
+        let want = parse(options)?.language.unwrap_or_default();
+        let want = if want.is_empty() { "en" } else { &want };
+        let (tag, _) = languages().find(|(tag, _)| *tag == want).ok_or_else(|| {
+            let tags: Vec<&str> = languages().map(|(tag, _)| tag).collect();
+            format!("language '{want}': use one of {}", tags.join(", "))
+        })?;
+        set_language(tag);
+        Ok(Language)
+    }
+}
+
+impl Drop for Language {
+    fn drop(&mut self) {
+        set_language("en");
+    }
 }
 
 /// The check settings of the options, and the millimetres for each unit of an STL file.
@@ -139,6 +170,7 @@ fn checks(process: &str) -> Result<Vec<String>, String> {
 /// bad input.
 pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
     let run = || -> Result<Value, String> {
+        let _language = Language::of(options)?;
         let (s, stl_unit) = settings(options)?;
         let (brep, unit) = read(name, file, stl_unit)?;
         let (c, press) = match machine(options)? {
@@ -179,10 +211,17 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
 }
 
 /// The processes of the page and the materials that each one takes:
-/// `{ok, processes: [{id, name, materials: [{id, name}]}], machines: [{id, name}]}`, from the
-/// tables of the mold crate; the machines are the injection presses (CamCraftLabs#972).
+/// `{ok, processes: [{id, name, materials: [{id, name}]}], machines: [{id, name}], languages: [{id,
+/// name}]}`, from the tables of the mold crate; the machines are the injection presses
+/// (CamCraftLabs#972).
 pub fn choices_json() -> String {
+    choices_in_json("")
+}
+
+/// [`choices_json`] with the names in the `language` of the options (CamCraftLabs#1107).
+pub fn choices_in_json(options: &str) -> String {
     let run = || -> Result<Value, String> {
+        let _language = Language::of(options)?;
         let (processes, materials) = (data::processes()?, data::materials()?);
         let row = |id: &String| {
             let name = materials.rows.get(id).map_or(id, |r| &r.name);
@@ -217,9 +256,12 @@ pub fn choices_json() -> String {
                 json!({ "id": id, "name": name })
             })
             .collect();
+        let languages: Vec<Value> = languages()
+            .map(|(id, name)| json!({ "id": id, "name": name }))
+            .collect();
         Ok(
             json!({ "ok": true, "processes": out, "default_material": material::DEFAULT,
-                   "machines": presses }),
+                   "machines": presses, "languages": languages }),
         )
     };
     match run() {

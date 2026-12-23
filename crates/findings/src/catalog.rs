@@ -65,10 +65,19 @@ fn find(entries: Entries, id: &str) -> Option<&'static str> {
 
 impl Catalogs {
     /// The texts of `language` (`de`, `de-CH`, `zh_CN`): its own catalog, else the one of its
-    /// first part (`de` for `de-CH`), else English.
+    /// first part (`de` for `de-CH`), else English. Chinese is served by the simplified catalog
+    /// (`zh-cn`), except traditional Chinese, which stays English; Norwegian (`nb`, `nn`) by `no`.
     fn entries(&self, language: &str) -> Entries {
         let tag = language.trim().to_ascii_lowercase().replace('_', "-");
-        let first = tag.split('-').next().unwrap_or_default();
+        let mut parts = tag.split('-');
+        let first = parts.next().unwrap_or_default();
+        let traditional = parts.any(|p| matches!(p, "hant" | "tw" | "hk" | "mo"));
+        let first = match first {
+            "zh" if traditional && !tag.contains("-hans") => "en",
+            "zh" => "zh-cn",
+            "nb" | "nn" => "no",
+            other => other,
+        };
         [tag.as_str(), first]
             .iter()
             .find_map(|want| self.others.iter().find(|(have, _)| have == want))
@@ -145,6 +154,16 @@ impl Catalogs {
         }
         out
     }
+}
+
+/// The key of an English text, 8 hex digits: a translation names the text that it was made from, so
+/// that a changed English text is seen (CamCraftLabs#1107). FNV-1a, 32 bits, a public-domain hash.
+pub fn text_key(text: &str) -> String {
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in text.bytes() {
+        hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
+    }
+    format!("{hash:08x}")
 }
 
 /// The names of the `{name}` placeholders of `text`, sorted, each once.

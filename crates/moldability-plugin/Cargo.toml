@@ -26,5 +26,9 @@ mold = { path = "../mold" }
 plugin-panel = { path = "../plugin-panel" }
 serde_json = { workspace = true }
 
+# The build script reads locales/*.json with the same crate (CamCraftLabs#1107).
+[build-dependencies]
+serde_json = { workspace = true }
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = "0.64"

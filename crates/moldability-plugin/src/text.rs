@@ -1,7 +1,6 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711). English (text/en.rs) is
-//! the fallback catalog. German covers controls and result-panel messages. A new language
-//! is one more file like it and one more line in
-//! [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
+//! the fallback catalog. Another language is a file locales/<tag>.json (CamCraftLabs#1107), which
+//! build.rs collects; a text that it does not have stays English. The tests (tests/text.rs)
 //! refuse a text written in the code and an id that the catalog does not have.
 //!
 //! Not from here: the text of a finding, a hint or a material, which the `mold` crate makes for
@@ -11,18 +10,23 @@
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
-mod de;
 mod en;
+mod locales {
+    include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+}
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[("de", de::ENTRIES)],
+    others: locales::LOCALES,
 };
 
-/// The user's language. SolidCraft's plugin API does not give it yet, so it is English. This is
-/// the one place to read it from when the API has it.
+/// The languages of locales/, as (tag, the language's own name).
+pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
+
+/// The user's language, the same as the findings'. SolidCraft's plugin API does not give it yet, so
+/// nothing sets it and it is English.
 pub fn language() -> &'static str {
-    "en"
+    machinability::text::language()
 }
 
 /// The text `id`.

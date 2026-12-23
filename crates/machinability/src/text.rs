@@ -1,25 +1,61 @@
 //! The texts of the findings by id, in the user's language (CamCraftLabs#711), on the lookup that
-//! the plugins' own catalogs use (`findings::catalog`). English (text/en.rs) is the only catalog
-//! so far; a new language is one more file like it and one more line in [`CATALOGS`], and a text
-//! that it does not have yet stays English.
+//! the plugins' own catalogs use (`findings::catalog`). English is text/en.rs. Another language is
+//! a file locales/<tag>.json, which build.rs collects; a text that it does not have stays English.
+//! The files hold only the texts that a mold report also shows ([`MOLD_SHARED`],
+//! CamCraftLabs#1107): the machinability findings themselves are not translated yet.
 //!
 //! tests/text.rs refuses a text in the code of this crate.
 //! Provenance: our own code.
 
 use findings::catalog::{Catalogs, fill};
+use std::cell::Cell;
 use std::fmt::Display;
 
 mod en;
+mod locales {
+    include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+}
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[],
+    others: locales::LOCALES,
 };
 
-/// The user's language. No caller has one to give yet (SolidCraft's plugin API does not say it),
-/// so it is English. This is the one place of this crate to read it from.
+/// The languages of locales/, as (tag, the language's own name).
+pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
+
+/// The texts that the mold tool shows too, by the start of their ids: the cards, the pictures, the
+/// places, the count of problems and the errors of the part readers.
+pub const MOLD_SHARED: &[&str] = &[
+    "card.",
+    "data.brep",
+    "data.file",
+    "data.own_file",
+    "faces.",
+    "picture.",
+    "place.near",
+    "problems.",
+    "reader.",
+    "severity.",
+    "solidcraft.",
+    "view.",
+];
+
+thread_local! {
+    static LANGUAGE: Cell<&'static str> = const { Cell::new("en") };
+}
+
+/// The language of the texts: English until a caller sets one ([`set_language`]). This is the one
+/// place to read it from, for the mold tool and the Moldability plugin too.
 pub fn language() -> &'static str {
-    "en"
+    LANGUAGE.get()
+}
+
+/// Sets the language of this thread's texts, for the web page of a tool (CamCraftLabs#1107). The
+/// tag is one of the catalogs'; another one gives English texts. SolidCraft's plugin API does not
+/// say a language yet, so no plugin calls this.
+pub fn set_language(tag: &'static str) {
+    LANGUAGE.set(tag);
 }
 
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form.

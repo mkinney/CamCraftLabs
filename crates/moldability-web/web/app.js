@@ -41,6 +41,7 @@ const values = () => ({
   texture: $("texture").value,
   cosmetic: $("cosmetic").value,
   unit: $("unit").value,
+  language: $("language").value,
 });
 
 function option(id, name) {
@@ -56,6 +57,27 @@ function showMaterials() {
   $("material").value = selected;
   // A press takes injection molding only (CamCraftLabs#972).
   $("machine").disabled = $("process").value !== "injection";
+}
+
+// The lists of the module in the chosen language, with the same entries selected.
+function showChoices() {
+  const machine = $("machine").value;
+  const process = $("process").value;
+  $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
+  $("process").value = process;
+  $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
+  $("machine").value = machine;
+  showMaterials();
+  // What a screen reader speaks in that language (CamCraftLabs#1107).
+  for (const id of ["process", "material", "findings", "problems"]) $(id).lang = $("language").value;
+}
+
+async function changeLanguage() {
+  const r = await module.call("choices_in", "", { language: $("language").value }, new Uint8Array());
+  if (!r.ok) return say(`Cannot change the language: ${r.error}`);
+  choices = r;
+  showChoices();
+  await run();
 }
 
 // A part with no findings: the filters and the key's lines about findings have nothing to act on.
@@ -204,10 +226,9 @@ async function start() {
     choices = started.text("choices");
     if (!choices.ok) throw new Error(choices.error);
     module = started;
-    $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
-    $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
-    showMaterials();
-    for (const id of ["process", "material", "example", "example-boss"]) $(id).disabled = false;
+    $("language").replaceChildren(...choices.languages.map((l) => Object.assign(option(l.id, l.name), { lang: l.id })));
+    showChoices();
+    for (const id of ["language", "process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {
     say(`The checker did not load: ${e.message}`);
     return;
@@ -229,6 +250,7 @@ $("file").addEventListener("change", (e) => {
 });
 $("again").addEventListener("click", () => run());
 $("process").addEventListener("change", showMaterials);
+$("language").addEventListener("change", changeLanguage);
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: two test parts of data/mold/parts, in the build. Each fetch names its file,

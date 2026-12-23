@@ -3,6 +3,8 @@
 
 #[path = "../../build-support/collect.rs"]
 mod collect;
+#[path = "../../build-support/locales.rs"]
+mod locales;
 
 use std::path::PathBuf;
 
@@ -18,5 +20,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         out.join("checks.rs"),
         collect::checks(&here.join("src/checks"))?,
     )?;
+    locales::write(&here.join("locales"), &out.join("locales.rs"))?;
     Ok(())
 }

@@ -162,6 +162,21 @@ async function main() {
     })()`);
     assert.equal(plastic, "pp", "the default plastic is back");
 
+    // Another language (CamCraftLabs#1107): the same findings in other words, and English again.
+    const language = async (tag) => {
+      await evaluate(`(() => {
+        const l = document.getElementById("language");
+        l.value = ${JSON.stringify(tag)};
+        document.getElementById("status").textContent = "waiting";
+        l.dispatchEvent(new Event("change"));
+      })()`);
+      await expectPart("boss.step", expected.boss.rules);
+      return evaluate(`[document.getElementById("problems").textContent, document.getElementById("findings").lang, document.getElementById("process").selectedOptions[0].textContent, document.getElementById("process").value]`);
+    };
+    const [german, english] = [await language("de"), await language("en")];
+    assert.deepEqual([german[1], german[3], english[1], english[3]], ["de", "injection", "en", "injection"]);
+    assert.ok(german[0] !== english[0] && german[2] !== english[2], `${german} / ${english}`);
+
     await drop("rib.step", await readFile(join(DATA, "parts/rib.step")));
     await expectPart("rib.step", expected.rib.rules);
     await drop("clean.step", await readFile(join(DATA, "parts/clean.step")));

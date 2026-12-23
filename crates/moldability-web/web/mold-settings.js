@@ -20,6 +20,8 @@ export function options(values) {
   if (values.cosmetic?.trim()) o.cosmetic_faces = values.cosmetic.trim();
   // A press is for injection molding only (CamCraftLabs#972).
   if (values.machine && values.process === "injection") o.machine = values.machine;
+  // English is the checker's default (CamCraftLabs#1107).
+  if (values.language && values.language !== "en") o.language = values.language;
   return o;
 }
 
