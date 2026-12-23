@@ -1,0 +1,31 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "pt": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 8291,
+    "ok": 6647,
+    "other_sense": 1641,
+    "violations": [
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4bab450789331e90",
+      "term": "control"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4bab450789331e90",
+      "term": "wear"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "ball-nose"
+     }
+    ]
+   }
+  }
+ }
+}
