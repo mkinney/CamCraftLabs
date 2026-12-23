@@ -307,3 +307,42 @@ fn a_stainless_sheet_keeps_every_other_finding_of_the_rule() {
     want.sort_unstable();
     assert_eq!(got, want);
 }
+
+/// The fixes of the small-hole finding of a part in the material `id`.
+fn small_hole_fixes(b: &Brep, id: &str) -> Vec<String> {
+    let s = Settings {
+        material: id.to_string(),
+        ..Settings::default()
+    };
+    let a = analyze("part", b, &s).expect("analyze");
+    let small: Vec<Finding> = a
+        .report
+        .findings
+        .into_iter()
+        .filter(|f| f.rule_id == RULE && f.what.contains("smaller than"))
+        .collect();
+    assert_eq!(small.len(), 1, "{id}: one small hole");
+    small[0].suggestions.iter().map(|g| g.fix.clone()).collect()
+}
+
+/// The fix of a 2 t finding asks for the 2 t hole, not the one thickness that the hole may
+/// already have (CamCraftLabs#589, review of PR #1082).
+#[test]
+fn the_fix_of_a_small_hole_names_the_limit_of_the_material() {
+    let one_t = "Make the hole at least as wide as the sheet is thick.";
+    let two_t = "Make the hole at least twice as wide as the sheet is thick, the least pierced hole in alloy and stainless steel.";
+    let laser = "Have the small hole drilled or laser cut instead of punched.";
+    for id in ["stainless-304", "steel-4140"] {
+        for part in ["sheet_holes_ok", "sheet_holes_bad"] {
+            let got = small_hole_fixes(&load(part), id);
+            assert_eq!(got, [two_t, laser], "{id} {part}");
+        }
+    }
+    let got = small_hole_fixes(&load("sheet_holes_bad"), "aluminum-6061");
+    assert_eq!(got, [one_t, laser]);
+    // The fix says "twice": a material with another pierce_k needs its own fix text.
+    for id in material::ids().expect("ids") {
+        let (_, m) = material::lookup(&id).expect("material");
+        assert!(m.pierce_k.is_none_or(|k| k == 2.0), "{id}: pierce_k");
+    }
+}

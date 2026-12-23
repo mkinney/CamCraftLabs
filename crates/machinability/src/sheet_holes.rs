@@ -133,8 +133,14 @@ impl Leggy<'_> {
                 tr!("sheet.hole.small.why"),
             )
         };
+        // The fixes widen the hole to the limit that this finding names (1 t or the material's 2 t).
+        let met = if k > 1.0 {
+            rules::SHEET_SMALL_2T
+        } else {
+            rules::SHEET_SMALL
+        };
         Some(self.found(
-            rules::SHEET_SMALL,
+            met,
             what,
             (tr!("sheet.hole.small.measure", d = f2(d)), limit_text),
             why,
