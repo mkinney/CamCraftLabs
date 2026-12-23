@@ -118,6 +118,30 @@ fn ordinary() -> Vec<(String, Brep)> {
             }
         }
     }
+    // The two shapes of the review at 14bcca42, as classes: the same narrow edges 10 mm along Y,
+    // and strips whose low end is a little narrower than the strip is wide.
+    for t in [1.5, 2.0, 2.5] {
+        for k in [1.3, 1.5] {
+            for e in [0.3, 0.45] {
+                let x = 8.0 + 3.1 * (k - 1.0) * t;
+                let edge = vec![[0.0, t], [8.0, t], [x, k * t], [x + e * k * t, k * t]];
+                out.push((
+                    format!("short-narrow {t} {k} {e}"),
+                    plate(&edge, (-5.0, 5.0)),
+                ));
+            }
+        }
+    }
+    for t in [2.0, 2.5] {
+        for k in [1.05, 1.08] {
+            for over in [1.05, 1.12] {
+                let wide = over * k * t;
+                let step = vec![[0.0, t], [7.0, t], [7.0, k * t], [9.75, k * t]];
+                let name = format!("wide-end {t} {k} {wide:.2}");
+                out.push((name, plate(&step, (0.0, wide))));
+            }
+        }
+    }
     for (side, base) in [(2.0, 2.0), (2.0, 3.0), (3.3, 5.0), (1.5, 1.5)] {
         for r in [0.5, 2.0] {
             let b = open_box::walled_box(r, r + side, side, base);

@@ -41,6 +41,28 @@ pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
             pairs.entry((f, sm.face)).or_default().push(t);
         }
     }
+    // A face across that has no sample whose ray comes back, as the skin under an edge narrower
+    // than the spacing: the rays back are cast from the points across the wall instead (review
+    // of CamCraftLabs#1063 at 14bcca42). Where the face across has samples, they decide.
+    let mut cast: Pairs = BTreeMap::new();
+    for &i in at {
+        let (sm, Some((t, f))) = (&field.samples[i], field.ray[i]) else {
+            continue;
+        };
+        if pairs.contains_key(&(sm.face, f)) {
+            continue;
+        }
+        let inward = scale(field.back[i], -1.0);
+        let q = add(sub(sm.p, scale(sm.n, t)), scale(inward, 1e-3));
+        let back = p.mesh.hit(q, inward).and_then(|(d, k)| {
+            let tri = p.mesh.tris.get(k)?;
+            (tri.face == sm.face).then_some(d + 1e-3)
+        });
+        if let Some(d) = back {
+            cast.entry((sm.face, f)).or_default().push(d);
+        }
+    }
+    pairs.extend(cast);
     for list in pairs.values_mut() {
         list.sort_by(f64::total_cmp);
     }
@@ -177,14 +199,25 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
                     .fold(f64::MAX, f64::min);
                 t < f64::MAX && fills(p, j, t) && {
                     let c = sub(s.p, scale(s.n, FILLS * t / 2.0));
-                    let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
-                    let through = |n: V| to(n).zip(to(scale(n, -1.0))).map(|(a, b)| a + b);
                     // The thinnest section across: not thinner than the region, whose width is
                     // then the long side of a block, and not much thicker, as under a low rim.
-                    let least = across(s.n).filter_map(through).fold(f64::MAX, f64::min);
+                    let least = least_across(p, c, s.n);
                     least >= (1.0 - LIKE_SHARE) * t && least <= END_SECTION * t
                 }
             })
+}
+
+/// The length of the part through `c` along `n`, from skin to skin.
+fn through(p: &Part, c: V, n: V) -> Option<f64> {
+    let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
+    to(n).zip(to(scale(n, -1.0))).map(|(a, b)| a + b)
+}
+
+/// The thinnest section of the part through `c` across the normal `n` (f64::MAX if none).
+fn least_across(p: &Part, c: V, n: V) -> f64 {
+    across(n)
+        .filter_map(|w| through(p, c, w))
+        .fold(f64::MAX, f64::min)
 }
 
 /// Ways across the normal `n`, every 22.5 degrees of a half turn.
@@ -251,14 +284,19 @@ fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
                         let v = sub(c, q);
                         len(sub(v, scale(s.n, dot(v, s.n))))
                     };
-                    let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
-                    let through = to(s.n).zip(to(scale(s.n, -1.0))).map(|(a, b)| a + b);
-                    through.is_some_and(|w| w <= (1.0 + LIKE_MOST) * t)
-                        && region.iter().any(|&(i, t_o)| {
-                            let o = &f.samples[i];
-                            dot(o.n, s.n).abs() >= -PARALLEL
-                                && along(o.p).min(along(sub(o.p, scale(o.n, t_o)))) <= t / 2.0
-                        })
+                    // The part through the centre is about the region's thickness along the
+                    // host's normal, and thinnest that way, within LIKE_SHARE: across an end
+                    // that is wider than it is tall the ray measures the width, and a ball that
+                    // fills that width within FILLS still fits in the end, held by its top and
+                    // bottom (review of CamCraftLabs#1063 at 14bcca42).
+                    through(p, c, s.n).is_some_and(|w| {
+                        w <= (1.0 + LIKE_MOST) * t
+                            && least_across(p, c, s.n) >= (1.0 - LIKE_SHARE) * w
+                    }) && region.iter().any(|&(i, t_o)| {
+                        let o = &f.samples[i];
+                        dot(o.n, s.n).abs() >= -PARALLEL
+                            && along(o.p).min(along(sub(o.p, scale(o.n, t_o)))) <= t / 2.0
+                    })
                 })
         })
 }
