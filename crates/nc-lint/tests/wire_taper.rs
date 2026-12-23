@@ -190,8 +190,15 @@ fn an_arc_with_another_centre_on_the_other_surface_is_said() {
             // G02 and G03 stay active.
             let p = format!("G3 X10. Y0 I5. J0\nX0 Y0 I-5. J0 {w}\n");
             assert_eq!(at(&p, m), [(Level::Warning, Some(2))], "{m} {w}");
+            // The last arc of a subprogram can have M99 in its block.
+            let p = format!("G02 X10. Y0. I5. J0. {w} M99\n");
+            assert_eq!(at(&p, m), [(Level::Warning, Some(1))], "{m} {w} M99");
         }
     }
+    // M99 has no K of its own, so K counts with no arc word beside it. A taper within the limit
+    // does not hide it.
+    let p = "G51 T5. G01 X1.\nG50\nG02 X10. Y0 I5. J0\nK3. M99\n";
+    assert_eq!(at(p, "robofil-240"), [(Level::Warning, Some(4))]);
     for p in [
         "G02 X10. Y0 I5. J0 K0 L0\n",
         // A corner radius on each surface, a repeat count, a scale factor, the entry length.

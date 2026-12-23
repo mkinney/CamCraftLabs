@@ -201,20 +201,24 @@ fn open_kinds(words: &[Word], word: TaperWord, arc: bool) -> Vec<OpenKind> {
 /// An arc block of a T control gives the other surface a centre of its own: K and L are the way
 /// from one centre to the other (programming manual 205 976 110, PDF pp. 111 and 117). K beside R
 /// is a corner radius (p. 110), and some codes have a K or L of their own: G13, the macro calls,
-/// G70, M98, M99 and the pallet codes.
+/// G70, M98 (which the manual keeps out of these arc blocks, pp. 111 and 120) and the pallet codes.
+/// M99 can end an arc block (p. 89). It has no K, and its L is a repeat count (p. 92), so L counts
+/// beside it only when the block also moves.
 fn other_centre(words: &[Word]) -> bool {
     let has = |letter: &str, codes: &[f64]| {
         words
             .iter()
             .any(|w| codes.iter().any(|&c| w.is_code(letter, c)))
     };
-    if has("G", &[13.0, 65.0, 66.0, 70.0]) || has("M", &[98.0, 99.0, 920.0, 921.0]) {
+    if has("G", &[13.0, 65.0, 66.0, 70.0]) || has("M", &[98.0, 920.0, 921.0]) {
         return false;
     }
-    let corner = words.iter().any(|w| w.name == "R");
+    let named = |names: &[&str]| words.iter().any(|w| names.contains(&w.name.as_str()));
+    let corner = named(&["R"]);
+    let repeat = has("M", &[99.0]) && !named(&["X", "Y", "I", "J"]);
     words
         .iter()
-        .filter(|w| w.name == "L" || (w.name == "K" && !corner))
+        .filter(|w| (w.name == "L" && !repeat) || (w.name == "K" && !corner))
         .any(|w| w.value() != Some(0.0))
 }
 
