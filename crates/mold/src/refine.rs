@@ -230,14 +230,24 @@ fn on_faces(
     if stepped.is_empty() || s >= normal {
         return None;
     }
-    let shape = |i: usize| -> Vec<(&str, f64)> {
-        let face = brep.faces.get(i);
-        face.map(|f| (f.kind.as_str(), f.area))
-            .into_iter()
-            .collect()
+    let face_places = crate::faceids::places(brep);
+    let shape = |id: usize| -> Vec<(&str, f64)> {
+        crate::faceids::face(brep, &face_places, id)
+            .map(|f| vec![(f.kind.as_str(), f.area)])
+            .unwrap_or_default()
     };
-    let like = |i: usize| stepped.iter().any(|&k| same_faces(shape(i), shape(k)));
-    let faces: BTreeSet<usize> = (0..brep.faces.len()).filter(|&i| like(i)).collect();
+    // `stepped` holds the ids of the samples; a face of the part is matched by its own shape and
+    // kept by its id, which is what the samples carry (CamCraftLabs#1059).
+    let like = |place: usize| {
+        let face = &brep.faces[place];
+        stepped
+            .iter()
+            .any(|&k| same_faces(vec![(face.kind.as_str(), face.area)], shape(k)))
+    };
+    let faces: BTreeSet<usize> = (0..brep.faces.len())
+        .filter(|&place| like(place))
+        .map(|place| brep.faces[place].id)
+        .collect();
     Some(look(mesh, s, top, |face| faces.contains(&face)))
 }
 

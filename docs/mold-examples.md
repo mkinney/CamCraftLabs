@@ -9,7 +9,7 @@ pictures are stored with the parts.
 
 | Part | Volume, cm3 | Picture | Kind of mold | What the check says | Script | Design |
 |---|---|---|---|---|---|---|
-| `medallion` | 13.07 | [picture](images/mold-examples/medallion.svg) | open-face mold (plaster, resin, wax) | one-piece, no undercut along +Z; the 8 findings are the injection-specific ones (boss, draft, wall) | [json](../tools/mold-examples/medallion.json) | [sc](../tools/mold-examples/designs/medallion.sc) |
+| `medallion` | 13.07 | [picture](images/mold-examples/medallion.svg) | open-face mold (plaster, resin, wax) | one-piece, no undercut along +Z; the 9 findings are the injection-specific ones (boss, draft, wall) | [json](../tools/mold-examples/medallion.json) | [sc](../tools/mold-examples/designs/medallion.sc) |
 | `fluted-cup` | 93.77 | [picture](images/mold-examples/fluted-cup.svg) | one-piece silicone with a core | the silicone check (trapped air, core taper) comes with [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966) and [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/fluted-cup.json) | [sc](../tools/mold-examples/designs/fluted-cup.sc) |
 | `bottle-shape` | 97.83 | [picture](images/mold-examples/bottle-shape.svg) | two-part silicone or casting mold, split through the axis | one undercut along Z at the neck (`--parting 26.2`, the widest section); none when split through the axis (`--pull +x` or `+y`, `--parting 0`) | [json](../tools/mold-examples/bottle-shape.json) | [sc](../tools/mold-examples/designs/bottle-shape.sc) |
 | `flanged-pipe` | 54.16 | [picture](images/mold-examples/flanged-pipe.svg) | sand casting with a core | the sand-casting check: no draft on the pattern or the core (2 findings), the shrinkage and machining notes; bore 16 mm, 60 mm long, core length to diameter 3.75 | [json](../tools/mold-examples/flanged-pipe.json) | [sc](../tools/mold-examples/designs/flanged-pipe.sc) |
@@ -64,7 +64,7 @@ is noted under each part; the three silicone parts have no check of their own ye
 
 | Part | Check | Findings |
 |---|---|---|
-| `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 3, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
+| `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 4, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
 | `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 23 findings are injection-specific; the part's own check is the silicone rheology |
 | `bottle-shape` | `--pull +z --parting 26.2` (the widest section) | `MOLD-UNDERCUT` 1 (the neck, 48.89 %), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 2 |
 | `bottle-shape` | split through the axis, `--pull +x --parting 0` and `--pull +y --parting 0` | the same for both: `MOLD-DRAFT` 1 (the flat ends), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 5; no `MOLD-UNDERCUT` |
@@ -80,6 +80,12 @@ Notes on the comparison with the issue's table:
 - `medallion`: the issue asks for "flat back on the table; one-piece, no undercut along +Z" — the
   check gives no undercut with the parting plane at the flat back. The boss, draft and wall
   findings are the injection rules on an open-face part; the raised center reads as a solid boss.
+  `MOLD-WALL-UNIFORM` gives 4 rows: the step at the inner edge of the rim seen from the top
+  (6.00 to 4.00 mm over 2.57 mm), the step of the raised center (5.60 to 4.00 mm), the taper of
+  the rim wall along its fillet (3.02 to 2.44 mm over 1.71 mm), and the rim step seen from the
+  flat back (6.00 to 4.00 mm over 1.57 mm). The taper of the rim wall has kept its own row since
+  [CamCraftLabs#1059](https://github.com/mkinney/CamCraftLabs/issues/1059); before it, the
+  distance-only join hid it inside the rim row.
 - `bottle-shape`: the issue asks for "undercut along Z at the neck; none when split along X or Y" —
   with the parting plane at the widest section (26.2 mm) the check gives the neck undercut along +Z
   (14 mm lip over the 9.43 mm neck). The default plane is at the base; the belly over the narrower

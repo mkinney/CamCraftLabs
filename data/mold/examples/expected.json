@@ -5,7 +5,7 @@
       "volume_cm3": 13.07,
       "mold": "open-face mold (plaster, resin, wax)",
       "settings": { "pull": "+z" },
-      "rules": { "MOLD-BOSS": 1, "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-WALL-UNIFORM": 3, "MOLD-WALL-VAR": 1 }
+      "rules": { "MOLD-BOSS": 1, "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-WALL-UNIFORM": 4, "MOLD-WALL-VAR": 1 }
     },
     "fluted-cup": { "volume_cm3": 93.77, "mold": "one-piece silicone with a core", "check": "CamCraftLabs#961" },
     "bottle-shape": {

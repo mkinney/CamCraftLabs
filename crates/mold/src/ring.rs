@@ -5,7 +5,10 @@
 
 use crate::axis::Axis;
 use crate::refine::{Grid, Step};
-use crate::repeat::{same_change, same_faces};
+use crate::repeat::same_kinds;
+use crate::repeat::{
+    Copies, closes, copy, related, same_change, same_faces, steps_of_one, stood, turned_from, widen,
+};
 use crate::sample::{Field, dist};
 use crate::topo::cluster_later;
 use machinability::brep::Brep;
@@ -24,10 +27,6 @@ const CHANGE_PART: f64 = 0.125;
 /// A step between faces that go round the axis is looked for at this many even turns (our own
 /// choice), and then at the numbers of copies that the other faces of the part have.
 const ROUND: usize = 36;
-
-/// The copies of each face about the pull axis: how many there are, and the face that each turn
-/// by one more step of the pattern gives, from the face itself on. None for a face alone.
-type Copies = Vec<Option<Vec<usize>>>;
 
 /// A step that is there on every copy.
 pub(crate) struct Repeat {
@@ -57,7 +56,12 @@ fn middles(brep: &Brep, mesh: &Mesh) -> Vec<(V, f64)> {
 fn copies(brep: &Brep, mesh: &Mesh, axis: &Axis) -> Copies {
     let middles = middles(brep, mesh);
     let polars: Vec<_> = middles.iter().map(|m| axis.polar(m.0)).collect();
-    let shape = |i: usize| vec![(brep.faces[i].kind.as_str(), brep.faces[i].area)];
+    let face_places = crate::faceids::places(brep);
+    let shape = |id: usize| -> Vec<(&str, f64)> {
+        crate::faceids::face(brep, &face_places, id)
+            .map(|f| vec![(f.kind.as_str(), f.area)])
+            .unwrap_or_default()
+    };
     let mut out: Copies = vec![None; middles.len()];
     for i in 0..middles.len() {
         // A face round the axis is not repeated about it.
@@ -129,14 +133,6 @@ fn counts(copies: &Copies, faces: [usize; 2]) -> Vec<usize> {
     all
 }
 
-/// The face that `face` gives when it is turned by `k` of `n` even turns.
-fn copy(copies: &Copies, face: usize, k: usize, n: usize) -> usize {
-    match copies.get(face).and_then(Option::as_ref) {
-        Some(ring) if ring.len() % n == 0 => ring[k * (ring.len() / n)],
-        _ => face,
-    }
-}
-
 /// True when the step is there on every copy: both ends stand there, on the same walls.
 fn on_every_copy(
     (mesh, axis, field, copies): (&Mesh, &Axis, &Field, &Copies),
@@ -196,9 +192,9 @@ struct Found {
 
 /// The steps that repeat on every copy of their faces, one entry for each place of the pattern,
 /// and the other steps. Steps are one place when they are within `reach` mm of each other (or are
-/// joined by such steps) after a turn onto the same copy. A step that fails on some copy, near such
-/// a place and no larger than the same step can be, belongs to it: the mesh of a curved face is not
-/// the same on each copy.
+/// joined by such steps) after a turn onto the same copy and are the same step: faces of one
+/// feature, or one change on faces of one kind; a failed step near such a place, no larger, joins
+/// it too, as the mesh of a curved face is not the same on each copy.
 pub(crate) fn repeats(
     (brep, mesh, axis): (&Brep, &Mesh, &Axis),
     field: &Field,
@@ -261,8 +257,22 @@ pub(crate) fn repeats(
             near.dedup_by_key(|x| x.0);
             near
         };
+        // Steps of one feature, or the same step on faces of one kind (CamCraftLabs#1059): two
+        // features within reach stay apart, the two samples of one transition join (the arms of
+        // CamCraftLabs#977). The closes answer the feature at a glance, not by trying the turns.
+        let close = closes(&copies, n);
+        let turns = turned_from(&close);
+        let step_faces: Vec<[usize; 2]> = all.steps.iter().map(|&s| faces(s)).collect();
+        let face_places = crate::faceids::places(brep);
+        let alike = |i: usize, x: usize| {
+            steps_of_one(&close, step_faces[i], step_faces[x])
+                || (same_change(steps[all.steps[i]].2, steps[all.steps[x]].2)
+                    && same_kinds(brep, &face_places, step_faces[i], step_faces[x]))
+        };
         let groups = cluster_later(places.len(), |i| {
-            let later = near(places[i]).into_iter().filter(|x| x.0 > i);
+            let later = near(places[i])
+                .into_iter()
+                .filter(|x| x.0 > i && alike(i, x.0));
             later.map(|x| x.0).collect()
         });
         let mut group_of = vec![0; places.len()];
@@ -274,22 +284,41 @@ pub(crate) fn repeats(
         let mut found: Vec<Vec<usize>> = found.collect();
         let largest = |g: &Vec<usize>| g.iter().map(|&s| steps[s].2).fold(0.0, f64::max);
         let most: Vec<f64> = found.iter().map(largest).collect();
+        // The faces of one feature as any step of a group stands on (CamCraftLabs#1059): a face
+        // of a failed step joins the group when it is among them, and a step that joins keeps
+        // its faces among them, as the tries over the members of the group did.
+        let mut rel: Vec<BTreeSet<usize>> = found
+            .iter()
+            .map(|g| {
+                let faces_of: Vec<[usize; 2]> = g.iter().map(|&t| faces(t)).collect();
+                related(&close, &turns, &faces_of)
+            })
+            .collect();
         for s in std::mem::take(&mut failed) {
             let place = sectors.fold(middle(s));
+            let sf = faces(s);
             let fits = |k: usize| {
                 let most = most[group_of[k]];
-                steps[s].2 <= most || same_change(steps[s].2, most)
+                (steps[s].2 <= most || same_change(steps[s].2, most))
+                    && sf.iter().any(|&f| rel[group_of[k]].contains(&f))
             };
             let near = near(place).into_iter().filter(|x| fits(x.0));
             match near.min_by(|a, b| a.1.total_cmp(&b.1)) {
-                Some((k, _)) => found[group_of[k]].push(s),
+                Some((k, _)) => {
+                    let g = group_of[k];
+                    found[g].push(s);
+                    for &f in sf.iter() {
+                        widen(&mut rel[g], &close, &turns, f);
+                    }
+                }
                 None => failed.push(s),
             }
         }
         for steps in found {
-            let all = steps.iter().flat_map(|&s| faces(s));
-            let turns = all.flat_map(|f| (0..n).map(move |k| (f, k)));
-            let faces: BTreeSet<usize> = turns.map(|(f, k)| copy(&copies, f, k, n)).collect();
+            let all = stood(&steps, faces)
+                .into_iter()
+                .flat_map(|f| (0..n).map(move |k| (f, k)));
+            let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
             out.push(Repeat {
                 count: n,
                 steps,
@@ -347,5 +376,24 @@ mod tests {
             }
         }
         assert!(!on_every_copy((&other, &axis, &field, &copies), &step, 16));
+    }
+
+    /// The steps of one group stand on the faces of one feature (CamCraftLabs#1059): the flutes of
+    /// the cup are copies of each other, and no flute face is a copy of the cone or the torus.
+    #[test]
+    fn the_steps_of_two_features_are_not_one_feature() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/mold/solidcraft/");
+        let brep = load(&format!("{root}fluted_cup.brep.json")).unwrap();
+        let mesh = Mesh::from_brep(&brep);
+        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
+        let copies = copies(&brep, &mesh, &axis);
+        let close = closes(&copies, 16);
+        assert!(steps_of_one(&close, [38, 38], [54, 54]));
+        assert!(steps_of_one(&close, [38, 40], [42, 44]));
+        assert!(steps_of_one(&close, [2, 3], [2, 2]));
+        assert!(steps_of_one(&close, [2, 3], [3, 3]));
+        assert!(!steps_of_one(&close, [38, 38], [2, 2]));
+        assert!(!steps_of_one(&close, [38, 40], [3, 3]));
+        assert!(!steps_of_one(&close, [38, 38], [101, 101]));
     }
 }
