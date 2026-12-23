@@ -209,7 +209,12 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 
 pub fn rules() -> Result<Rules, String> {
     let mut r = parse_rules(crate::RULES_JSON)?;
-    fill(t("rules.table.rules"), &mut r.rules, collected::RULES)?;
+    machinability::data_texts::fill(
+        t("rules.table.rules"),
+        &mut r.rules,
+        collected::RULES,
+        &crate::data_texts::RULE,
+    )?;
     fill(t("rules.table.sources"), &mut r.sources, collected::SOURCES)?;
     fill(
         t("rules.table.open_questions"),

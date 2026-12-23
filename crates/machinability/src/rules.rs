@@ -178,7 +178,12 @@ pub struct Rules {
 
 pub fn rules() -> Result<Rules, String> {
     let mut r = parse_rules(RULES_JSON)?;
-    fill(t("data.rules"), &mut r.rules, crate::collected::RULES)?;
+    crate::data_texts::fill(
+        t("data.rules"),
+        &mut r.rules,
+        crate::collected::RULES,
+        &crate::data_texts::RULE,
+    )?;
     Ok(r)
 }
 
@@ -189,15 +194,7 @@ pub fn fill<T: serde::de::DeserializeOwned>(
     table: &mut BTreeMap<String, T>,
     files: &[(&str, &str)],
 ) -> Result<(), String> {
-    if let Some(id) = table.keys().next() {
-        return Err(tr!("data.own_file", table = what, id = id));
-    }
-    for (id, json) in files {
-        let entry = serde_json::from_str(json)
-            .map_err(|e| tr!("data.file", table = what, id = id, error = e))?;
-        table.insert((*id).to_string(), entry);
-    }
-    Ok(())
+    crate::data_texts::fill(what, table, files, &crate::data_texts::PLAIN)
 }
 
 pub fn parse_rules(json: &str) -> Result<Rules, String> {

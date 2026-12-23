@@ -92,8 +92,14 @@ pub struct Table {
     pub materials: BTreeMap<String, Material>,
 }
 
-/// The whole table of materials.json.
+/// The whole table of materials.json, its texts in the user's language.
 pub fn table() -> Result<Table, String> {
+    crate::data_texts::parse(&crate::data_texts::MATERIALS, "", MATERIALS_JSON)
+        .map_err(|e| tr!("data.materials", error = e))
+}
+
+/// materials.json as it is written, in English: what the checks of the table read.
+pub fn table_as_written() -> Result<Table, String> {
     parse_table(MATERIALS_JSON)
 }
 
