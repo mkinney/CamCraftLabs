@@ -32,7 +32,7 @@ fn pairs(lang: &str) -> Vec<(String, String, String)> {
     }
     let extra: Vec<&&str> = own
         .keys()
-        .filter(|k| ***k != *NOTE && !english.contains_key(*k))
+        .filter(|k| ***k != *NOTE && !english.contains_key(k))
         .collect();
     assert!(
         extra.is_empty(),

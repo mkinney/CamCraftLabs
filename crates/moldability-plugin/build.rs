@@ -54,7 +54,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         out.push_str("];\n\n");
     }
     // Public so the API documents the languages the tables cover (src/text.rs tests check it).
-    write!(out, "/// The languages with a table, in file order (the tables are sorted by id).\npub const GENERATED_LANGS: &[&str] = &[")?;
+    write!(
+        out,
+        "/// The languages with a table, in file order (the tables are sorted by id).\npub const GENERATED_LANGS: &[&str] = &["
+    )?;
     for (i, (lang, _)) in langs.iter().enumerate() {
         write!(out, "{}{lang:?}", if i == 0 { "" } else { ", " })?;
     }
