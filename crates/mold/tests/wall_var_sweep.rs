@@ -98,6 +98,26 @@ fn ordinary() -> Vec<(String, Brep)> {
             add(format!("lip {t} {h}"), lip, 20.0);
         }
     }
+    // The two shapes of the review at 92c41fc1, as classes: narrow edges behind a 3.1:1 taper
+    // 40 mm along Y, and strips 3 or 4 mm wide with a low step on them.
+    for t in [1.5, 2.0, 2.5] {
+        for k in [1.3, 1.5] {
+            for e in [0.3, 0.45] {
+                let x = 12.0 + 3.1 * (k - 1.0) * t;
+                let edge = vec![[0.0, t], [12.0, t], [x, k * t], [x + e * k * t, k * t]];
+                out.push((format!("narrow {t} {k} {e}"), plate(&edge, (-20.0, 20.0))));
+            }
+        }
+    }
+    for t in [2.0, 2.5] {
+        for k in [1.05, 1.1] {
+            for wide in [3.0, 4.0] {
+                let step = vec![[0.0, t], [7.0, t], [7.0, k * t], [10.3, k * t]];
+                let name = format!("strip-step {t} {k} {wide}");
+                out.push((name, plate(&step, (0.0, wide))));
+            }
+        }
+    }
     for (side, base) in [(2.0, 2.0), (2.0, 3.0), (3.3, 5.0), (1.5, 1.5)] {
         for r in [0.5, 2.0] {
             let b = open_box::walled_box(r, r + side, side, base);

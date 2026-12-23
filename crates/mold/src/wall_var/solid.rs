@@ -63,18 +63,71 @@ pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
     out
 }
 
+/// True when sample `j` is on a wall of its own whose two skins are parallel and that is thinner
+/// than `t` by more than LIKE_SHARE: a ball there that fills `t` within FILLS fills that thinner
+/// wall, and says nothing about the thicker region beside it, as on a 2.5 mm plate beside an end
+/// 2.75 mm thick (review of CamCraftLabs#1063 at 92c41fc1). The step between such walls is the
+/// earlier rule's to judge. Under a taper the skins are not parallel, and the ball there may
+/// certify the edge behind it (CamCraftLabs#1053).
+fn in_thinner_wall(f: &Field, j: usize, t: f64) -> bool {
+    f.facing[j] <= PARALLEL && f.ray[j].is_some_and(|(w, _)| w < (1.0 - LIKE_SHARE) * t)
+}
+
+/// The share of the wall skins that each of `all` the wall measures stands for: 1, or 2 when no
+/// wall measure is within a sample spacing of the point across the wall from it. Then the skin
+/// across has no samples there, as under an edge narrower than the spacing behind a taper, whose
+/// region counted one of its two skins and fell under the pad share (review of CamCraftLabs#1063
+/// at 92c41fc1).
+pub(super) fn weights(field: &Field, all: &[(usize, f64)]) -> Vec<f64> {
+    let s = field.spacing;
+    let cell = |q: V| q.map(|x| (x / s).floor() as i64);
+    let mut grid: BTreeMap<[i64; 3], Vec<V>> = BTreeMap::new();
+    for &(i, _) in all {
+        let q = field.samples[i].p;
+        grid.entry(cell(q)).or_default().push(q);
+    }
+    let near = |q: V| {
+        let c = cell(q);
+        (-1..=1).any(|a| {
+            (-1..=1).any(|b| {
+                (-1..=1).any(|d| {
+                    grid.get(&[c[0] + a, c[1] + b, c[2] + d])
+                        .is_some_and(|l| l.iter().any(|&o| dist(o, q) <= s))
+                })
+            })
+        })
+    };
+    all.iter()
+        .map(|&(i, t)| {
+            let o = &field.samples[i];
+            if near(sub(o.p, scale(o.n, t))) {
+                1.0
+            } else {
+                2.0
+            }
+        })
+        .collect()
+}
+
 /// True when the region of (sample, thickness), one of `all` the wall measures, is a main wall: it
 /// has at least the share `pad` of them, and the ball fills it. A region that has the share only
 /// with the samples that the pair of faces measures needs the ball beside it: at fine samples
 /// those fill the sides of a low rib up to its edges, and the ball between them reaches down into
-/// the plate (reviews of CamCraftLabs#1063).
-pub(super) fn is_main(p: &Part, region: &[(usize, f64)], all: &[(usize, f64)], pad: f64) -> bool {
+/// the plate (reviews of CamCraftLabs#1063). Its share is of the skins, by `weights` (`area` of
+/// the region, `total` of all).
+pub(super) fn is_main(
+    p: &Part,
+    region: &[(usize, f64)],
+    all: &[(usize, f64)],
+    (area, total): (f64, f64),
+    pad: f64,
+) -> bool {
     let share = |a: usize, b: usize| a as f64 >= pad * b as f64;
     let ball = |of: &[(usize, f64)]| of.iter().filter(|w| p.field.wall(w.0).is_some()).count();
     if share(ball(region), ball(all)) {
         is_wall(p, region)
     } else {
-        share(region.len(), all.len()) && filled_beside(p, region)
+        area >= pad * total && filled_beside(p, region)
     }
 }
 
@@ -192,6 +245,7 @@ fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
             // centre below the skin of `j` is the ball's own radius, not reach
             // (CamCraftLabs#1053).
             t < f64::MAX
+                && !in_thinner_wall(f, j, t)
                 && ball_fits_slid(p.mesh, s.p, s.n, FILLS * t, t / 2.0).is_some_and(|c| {
                     let along = |q: V| {
                         let v = sub(c, q);

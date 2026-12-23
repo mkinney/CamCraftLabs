@@ -216,15 +216,21 @@ fn regions_by(rules: &Rules, p: &Part, leaders: &[usize], by: By) -> Result<Vec<
         let t = ti.min(tj);
         d <= near && (ti - tj).abs() <= (LIKE_SHARE * t + LIKE_SLOPE * d).min(LIKE_MOST * t)
     });
+    let weight = match by {
+        By::Earlier => Vec::new(),
+        By::Added => solid::weights(field, &all),
+    };
+    let total: f64 = weight.iter().sum();
     Ok(groups
         .into_iter()
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
+            let area: f64 = g.iter().filter_map(|&k| weight.get(k)).sum();
             match by {
                 By::Earlier => {
                     g.len() as f64 >= pad * all.len() as f64 && solid::is_wall_earlier(p, &region)
                 }
-                By::Added => solid::is_main(p, &region, &all, pad),
+                By::Added => solid::is_main(p, &region, &all, (area, total), pad),
             }
         })
         .filter_map(|g| {
