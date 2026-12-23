@@ -31,6 +31,9 @@ check, so a catalog that translates data texts passes them. Every value of a sho
 word in it gets an id, one word too (`honing`, `vise`), except the words that the code matches
 there, listed by kind (`matched`: `under`, `about`; the material groups `plastic`, `composite`,
 `wood`). A value with no word (the ISO group letter `P`, `400 W`) stays as it is.
+Code that must know which fix a finding offers (the through-hole action of `MACH-HOLE-BORE`)
+picks the fix by its `when` condition and compares its words in the finding's language, never
+against the English of the file (review of PR #1087).
 
 **Why.** The finding texts are most of what a user reads, and they were in no catalog. Copying
 their 1,190 texts (804 of rules, 386 of tables) into the Rust catalogs would have doubled each text (the web pages and the
