@@ -115,7 +115,7 @@ De `.cnc`-stroom begint met `; HSMW-CNC v1`. Zonder deze header accepteert de pa
 | `Plunge X i Y i Z i F i` | Absoluut eindpunt van het insteken en voeding. |
 | `Arc CW` of `Arc CCW`, gevolgd door XYZ/F en twee middelpuntwoorden | `I J` selecteert XY, `I K` selecteert XZ, `J K` selecteert YZ. Middelpunten zijn absoluut, ondanks de eigenschapsnaam `IJKIncrement`. |
 | Bewegingssuffix `A i B i C i` | Gecommandeerde gereedschapshoeken. Deze bepalen de positie van de punt; ze houden geen correctie voor het draaipunt in. |
-| `CYCLE TYPE X… Y… Z… R… ENTRY… Q… P… F… AT…` | Vaste cyclus. R is de hoogte voor terugtrekken, ENTRY de intreehoogte, Q de stap bij universeel-diepboren, P de stilstandtijd in milliseconden, AT het ankerpunt van de keten. |
+| `CYCLE TYPE X… Y… Z… R… ENTRY… Q… P… F… AT…` | Vaste cyclus. R is de hoogte voor terugtrekken, ENTRY de intreehoogte, Q de stapdiepte, P de stilstandtijd in milliseconden, AT het ankerpunt van de keten. |
 | `COMP LEFT radius [WEAR]`, `COMP RIGHT radius [WEAR]`, `COMP OFF` | Schakel de correctie in of uit bij de volgende beweging. Zonder WEAR is de volgende baan de contour van het stuk; met WEAR (slijtage) is het de baan van het freesmiddelpunt. |
 | `THREAD …` / `THREAD END` | Beschrijving van de eigen cyclus voor schroefdraadsnijden rond expliciete gangen. De vereiste woorden staan hieronder. |
 | `PART LOAD [ADVANCE i]`, `PART UNLOAD`, `PART TRANSFER from to` | Stukhandling; overdrachtsstations zijn genummerd vanaf 1. |
@@ -133,7 +133,7 @@ De `.cnc`-stroom begint met `; HSMW-CNC v1`. Zonder deze header accepteert de pa
 | `JET ON Cid OUTER` / `INNER` / `OPEN`, `JET OFF Cid` | Open of sluit de straal voor één contour. |
 | `START X i Y i Z i` / `END` | Oude positiemarkeringen, verwerkt zonder hook. |
 
-De cyclustypes zijn `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` en `FINEBORE`. De parser accepteert ook aaneengeschreven of gescheiden woorden met sleutel, zoals `X1000`, `X 1000`, `X:1000` of `X=1000`. Records voor schroefdraad vereisen `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; optionele vlaggen zijn `ALT 1`, `REP 1`, `DIP 1` en `AIR 1` (de dwarsaanzet in ijlgang van de cyclus verloopt in lege snede). LEAD, de spoed, is een decimale waarde in millimeter; ANGLE is in graden. De andere geometriewoorden zijn in micrometers. HAND is `right` of `left`.
+De cyclustypes zijn `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `BACKBORE`, `REAM` en `FINEBORE`. De parser accepteert ook aaneengeschreven of gescheiden woorden met sleutel, zoals `X1000`, `X 1000`, `X:1000` of `X=1000`. Records voor schroefdraad vereisen `X Y Z EX EY EZ MAJOR MINOR LEAD HEIGHT FIRST MIN FINISH ANGLE SPRING PULLOUT HAND`; optionele vlaggen zijn `ALT 1`, `REP 1`, `DIP 1` en `AIR 1` (de dwarsaanzet in ijlgang van de cyclus verloopt in de vrije lucht). LEAD, de spoed, is een decimale waarde in millimeter; ANGLE is in graden. De andere geometriewoorden zijn in micrometers. HAND is `right` of `left`.
 
 ## Eigenschappen die beschikbaar zijn voor hooks
 
@@ -204,7 +204,7 @@ Maak niets afhankelijk van tijd of toeval. Gelijke invoer moet gelijke uitvoer g
 
 ## Weigeringen: oorzaak en oplossing
 
-De app controleert het document voordat een post wordt uitgevoerd. Ze wijst ook elke waarschuwing van de engine af. Bij een weigering laat ze een bestaand uitvoerbestand ongewijzigd. Het zelfstandige gereedschap gaat anders om met waarschuwingen, zoals hieronder beschreven. Meldingen kunnen de naam van de bewerking, de opspanning, de machine of de post bevatten vóór de tekst in deze tabel. Lees die namen om de betreffende instelling te vinden.
+De app controleert het document voordat een post wordt uitgevoerd. Ze wijst ook elke waarschuwing van de engine af. Bij een weigering laat ze een bestaand uitvoerbestand ongewijzigd. De zelfstandige tool gaat anders om met waarschuwingen, zoals hieronder beschreven. Meldingen kunnen de naam van de bewerking, de opspanning, de machine of de post bevatten vóór de tekst in deze tabel. Lees die namen om de betreffende instelling te vinden.
 
 | Tekst van de melding of onderscheidende woorden | Oorzaak en oplossing |
 |---|---|
@@ -239,18 +239,18 @@ Posts kunnen ook weigeren op grond van limieten die specifiek zijn voor een best
 
 ## Een post afzonderlijk uitvoeren
 
-Bouw vanuit een checkout van de broncode alleen het zelfstandige gereedschap:
+Bouw vanuit een checkout van de broncode alleen de zelfstandige tool:
 
 ```sh
 cargo build -p camcraft-post --bin post
 target/debug/post --trace trace.txt --log warnings.txt --units mm example.cps example.cnc example.nc
 ```
 
-Bij geïnstalleerde builds kunt u `post` rechtstreeks aanroepen (`post.exe` op Windows). Voeg `--machine path/to/machine.mch` toe om machinegegevens te leveren. Voeg voor gedeclareerde opties `--option key=value` toe, dat herhaald kan worden; het gereedschap valideert de sleutel, het type en het bereik. `--units` accepteert alleen `mm` of `inch`. `--program <n>` stelt het programmanummer van het O-woord in (1 tot 99999), en `--comment <text>` het programmacommentaar op de regel van het O-woord. Zo geeft `--option airTest=true` een Haas-programma voor een test in lege snede. De drie positionele paden zijn altijd script, invoerstroom en uitvoerprogramma.
+Bij geïnstalleerde builds kunt u `post` rechtstreeks aanroepen (`post.exe` op Windows). Voeg `--machine path/to/machine.mch` toe om machinegegevens te leveren. Voeg voor gedeclareerde opties `--option key=value` toe, dat herhaald kan worden; de tool valideert de sleutel, het type en het bereik. `--units` accepteert alleen `mm` of `inch`. `--program <n>` stelt het programmanummer van het O-woord in (1 tot 99999), en `--comment <text>` het programmacommentaar op de regel van het O-woord. Zo geeft `--option airTest=true` een Haas-programma voor een test in lege snede. De drie positionele paden zijn altijd script, invoerstroom en uitvoerprogramma.
 
 Lees `example.nc`, de lijst met waarschuwingen en `trace.txt`. Een blok in de trace noemt het invoerrecord en de regels die het heeft opgeleverd. Bij een uitgefilterd record staat `(no output)`; header- en eindblokken hebben geen recordindex. JavaScript-diagnoses duiden `user.cps` aan met bronposities die vanaf 1 tellen.
 
-**Dit gereedschap voert de verificatiecontrole van het document niet uit.** Het schrijft uitvoer en meldt succes, zelfs wanneer de engine waarschuwingen rapporteert. Er is één uitzondering: wanneer `onCommand` een record heeft uitgefilterd, schrijft het gereedschap geen programma en meldt het een mislukking. `--allow-swallowed` schrijft het onvolledige programma; een ingeslikte beweging blijft nog steeds op het laatst geschreven punt staan, en een ingeslikte cyclus begint nog steeds bij het gat. Waarschuwingen gaan naar stderr, of naar `--log` als dat is opgegeven, ook bij die mislukking, en de trace wordt ook geschreven. Een log wordt alleen geschreven als er waarschuwingen zijn, dus een oud log kan verouderd zijn; gebruik bij elke uitvoering nieuwe paden. Fouten bij het parseren, in het script, in opties en in bestanden geven een mislukking. Het gereedschap schrijft het programma, het log en de trace naar een tijdelijk bestand naast het doelbestand en hernoemt dat vervolgens over het doelbestand heen. Als een schrijfactie mislukt, noemt de fout het bestand, en een programma dat al op dat pad stond, blijft zoals het was: er blijft geen half geschreven programma onder die naam achter. Stuur deze debuguitvoer niet als geverifieerd programma naar een machine.
+**Deze tool voert de verificatiecontrole van het document niet uit.** De tool schrijft uitvoer en meldt succes, zelfs wanneer de engine waarschuwingen rapporteert. Er is één uitzondering: wanneer `onCommand` een record heeft uitgefilterd, schrijft de tool geen programma en meldt de tool een mislukking. `--allow-swallowed` schrijft het onvolledige programma; een ingeslikte beweging blijft nog steeds op het laatst geschreven punt staan, en een ingeslikte cyclus begint nog steeds bij het gat. Waarschuwingen gaan naar stderr, of naar `--log` als dat is opgegeven, ook bij die mislukking, en de trace wordt ook geschreven. Een log wordt alleen geschreven als er waarschuwingen zijn, dus een oud log kan verouderd zijn; gebruik bij elke uitvoering nieuwe paden. Fouten bij het parseren, in het script, in opties en in bestanden geven een mislukking. De tool schrijft het programma, het log en de trace naar een tijdelijk bestand naast het doelbestand en hernoemt dat vervolgens over het doelbestand heen. Als een schrijfactie mislukt, noemt de fout het bestand, en een programma dat al op dat pad stond, blijft zoals het was: er blijft geen half geschreven programma onder die naam achter. Stuur deze debuguitvoer niet als geverifieerd programma naar een machine.
 
 ## Klein volledig voorbeeld
 

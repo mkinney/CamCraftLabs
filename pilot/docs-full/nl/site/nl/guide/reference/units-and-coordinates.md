@@ -52,7 +52,7 @@ Controleer het eenheidswoord en enkele coördinaten van uw eerste programma voor
 
 De post verwerkt translatie, en een om Z geroteerde nulpuntverschuiving bij de posts en bewerkingen die dat ondersteunen (verrekend in XY, of via de eigen rotatie van de besturing). Een gekantelde nulpuntverschuiving wordt geweigerd met een melding die deze bij naam noemt. Een rotatie om Z wordt ook geweigerd waar deze niet is geverifieerd, bijvoorbeeld bij tasten, vonken (EDM), draaien, werk met een rotatieas, meerassig werk en gekanteld 3+2-werk; gebruik daar de uitlijning van het stuk in de opspanning.
 
-**Waarom het Z-nulpunt belangrijk is.** Elke Z in de uitvoer is relatief ten opzichte van de oorsprong van het WCS-coördinatenstelsel. Ligt de oorsprong op de bovenkant van het ruwe materiaal, dan komt een diepte van 5 mm in de uitvoer als `Z-5`; ligt ze op de tafel, dan komt dezelfde snede in de uitvoer als een positieve Z. Tast in de besturing het nulpunt aan op de plaats waar u de oorsprong van het WCS-coördinatenstelsel hebt gelegd, anders is het programma over het verschil verschoven.
+**Waarom het Z-nulpunt belangrijk is.** Elke Z in de uitvoer is relatief ten opzichte van de oorsprong van het WCS-coördinatenstelsel. Ligt de oorsprong op de bovenkant van het ruwe materiaal, dan komt een diepte van 5 mm in de uitvoer als `Z-5`; ligt ze op de tafel, dan komt dezelfde snede in de uitvoer als een positieve Z. Stel in de besturing het nulpunt door aanraken in op de plaats waar u de oorsprong van het WCS-coördinatenstelsel hebt gelegd, anders is het programma over het verschil verschoven.
 
 ## Ruw materiaal
 
@@ -68,7 +68,7 @@ Het ruwe materiaal is een blok, cilinder of vast lichaam uit een model dat in he
 
 - Een schema of script dat een agent de verkeerde eenheid opgeeft voor een offset van een gereedschapshouder, zou de gereedschapshouder een factor 25.4 verkeerd hebben geplaatst: getallen voor gereedschap en MCP zijn in millimeters, wat het document ook toont.
 - Een STL- of OBJ-bestand in inches dat zonder controle van de afmetingen is geïmporteerd (25.4 keer te klein).
-- Het Z-nulpunt vanaf de verkeerde plaats meten, of een opspanning het label `G55` geven terwijl `G55` in de besturing nooit is aangetast.
+- Het Z-nulpunt vanaf de verkeerde plaats meten, of een opspanning het label `G55` geven terwijl het nulpunt van `G55` in de besturing nooit door aanraken is ingesteld.
 - De getallen van een machinebestand als millimeters lezen terwijl het bestand `inch` vermeldt.
 - Een X-woord van een draaibank als straal lezen.
 - Een getal in een weigering in de verkeerde eenheid lezen: controleer de eenheid die de melding vermeldt.

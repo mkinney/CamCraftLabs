@@ -20,7 +20,55 @@
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|
 | docs/user-guide | 81 | 81 | 0 | 2 / 0 (2) | 0 / 1 (1) | 0 / 1 |
-| site/content | 4654 | 4644 | 10 | 75 / 126 (200) | 9 / 45 (53) | 16 / 265 |
+| site/content | 4654 | 4654 | 0 | 75 / 126 (200) | 9 / 45 (53) | 16 / 265 |
+
+The first version of this table had 4644 accepted and 10 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English: the refused ones had been answered later in the run.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning or a prohibition, `only`, `not`, `never`,
+  `must`, `no`, `without`, `unless`, `until`, an order word, a step, an axis, a direction, a side, a sign, a limit, a
+  clamp, a spindle, a rapid, a plunge, a retract, a collision or a gouge. That is 3589 of the 5227 segments with words,
+  in 45 parts of about 80, one reader for each part.
+- **Test of the reader:** 48 faults (a lost "niet", before/after, above/below, at least/at most, moet/kan, inside/outside
+  and so on) were put by a script into a copy of 8 parts in which the readers had found nothing or little. The same
+  reader found 48 of 48 and named nothing else. These faults are plainer than some real ones.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 14 | 85 | 97 |
+| Same faults in other segments, found by a search after read 3 | 2 | 10 | 12 |
+| Read 4 | 0 | 3 | 3 |
+
+Each correction was compared with the English before it was applied; 17 got other words than the reader proposed (11 of them
+only *tools* for *AI-tools*), and two were not taken (below). All went through `plan` and `apply`.
+
+- **A, "air" as a place:** *lege snede* is an air cut, a move that removes nothing. Where the English means the space
+  outside the stock ("cuts on its air side", "goes down in air", "4 mm into air"), the pages now say *de vrije zijde*,
+  *in de lucht* or *buiten het materiaal*. 11 of the 14.
+- **A, touching off:** *aantasten* also means to damage or corrode, so "`G55` was never touched off" could be read as
+  "was never damaged". Now *door aanraken instellen*. 2 of the 14, and the 2 of the search.
+- **A, an edit as *bewerking*,** which is a machining operation: "CamCraft refuses an edit" read as a refused operation. Now
+  *wijziging*. 1 of the 14.
+- **B:** a software tool (MCP, AI chat, `post`) as *gereedschap*, which is a cutter (now *tool*, *MCP-tool*); the jaws of a
+  vise as *klauw*, the jaw of a chuck (now *bek*); a blank as *werkstuk*; a feed as *aanzet* beside a stepover.
+- **Not taken:** *opgave* for a job, and *taptafel* for a trunnion table. Both follow the glossary (`tap` for trunnion) and
+  are used on many pages. One reader found that they read as an exercise and as a tapping table. A native reader decides.
+- **Still open:** the one-word titles "Tool" and "Tools" have one record for all pages. They stay *Gereedschap*, which is
+  right for a cutter and wrong above a list of MCP tools (`mcp`, `solidcraft-camcraft-mcp`, `windows-troubleshooting`).
+
+## Read 4
+
+Read 3 had more than 10 of class A, so fresh readers read all 965 segments of the pages with a class A fault again
+(`agie-wire-edm`, `operations-2d`, `post-processors`, `units-and-coordinates`, `first-router-part`, `tools`), listed or not,
+and the 81 segments of the other pages that had changed after read 3 (two of these, the titles above, were put back later).
+They found 0 of class A and 3 of class B: *dikke plaat* (thick plate) where the English says only "plate". *Dikke plaat* is the glossary word and stays in the other segments (proposal 1 of
+`pilot/docs-i18n/nl-glossary-proposals.md`). The 3 segments that read 4 changed were not read again by another reader.
+
+Not read a third time: the segments that the script did not list and that are not on those pages. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -164,7 +212,7 @@
 - `site/content` 212a268b62787438: 'bores', 'Bore', 'Back bore' and 'Fine bore' name the machining action and cycles, in Dutch 'kotteren'; the glossary word 'boring' means the hole and would be confused with 'Boren' (Drill) in the same list. (other sense: bore)
 - `site/content` bbf42e05fbc80368: 'air' is the empty distance between the R plane and the hole mouth, not a tool move at feed; 'lege snede' (air cut) would be wrong, and 'de lucht tussen het R-vlak en het gat' is correct. (other sense: air)
 - `site/content` 2ec17b3945effd48: The holder here is the holder of a cross drill; 'beitelhouder' is a lathe tool holder and would be wrong, 'gereedschapshouder' is the correct general word. (other sense: holder)
-- `site/content` f3e799849c24c1a3: The text already uses the glossary word: 'dikke platen' is the plural of 'dikke plaat', which the checker missed.
+- `site/content` f3e799849c24c1a3: After read 4 it says 'platen': the English does not say that the plates are thick.
 - `site/content` c593038ff0924f3c: The text already uses the glossary word: 'insteekhoogte' is the normal compound of 'insteken' for plunge height, which the checker missed.
 - `site/content` 718381da37e1f5ff: "retract plane" is already "terugtrekvlak", the correct compound of "terugtrekken"; the checker missed the stem form.
 - `site/content` d5a3c854d7cb1ad4: "plunge feed" is already "insteekvoeding", the correct compound of "insteken"; the checker missed the stem form.
@@ -293,8 +341,8 @@
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 680 uses, 521 ok, 155 other sense, 4 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9324 uses, 7767 ok, 1501 other sense, 56 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 680 uses, 513 ok, 163 other sense, 4 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9324 uses, 7687 ok, 1581 other sense, 56 violations.
 
 ## Time and tokens
 
@@ -305,5 +353,8 @@
 | read1 | 93 | 372 | 2151363 | 2696635 | 189238 | 21.54 | 27 |
 | read2 | 93 | 372 | 2047926 | 2683976 | 124987 | 19.42 | 21 |
 | retry | 11 | 44 | 76673 | 163984 | 10083 | 0.42 | 1 |
+| read3 | 45 | 90 | 1263118 | 115645 | 94921 | 12.03 | 13 |
+| read3 reader test | 8 | 16 | 185756 | 22480 | 16640 | 1.82 | 2 |
+| read4 | 13 | 26 | 359545 | 36530 | 18875 | 3.26 | 3 |
 
-Wall time: 2026-12-23 08:35 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time of the first run, without reads 3 and 4: 2026-12-23 08:35 PST to 2026-12-23 09:43 PST. List price is what the tokens would cost on the API; the run used a subscription.

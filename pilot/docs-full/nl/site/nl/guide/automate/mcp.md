@@ -99,7 +99,7 @@ Gekoppeld:
 claude mcp add --transport stdio --scope user camcraft -- "/Applications/CamCraft.app/Contents/MacOS/camcraft-cli" mcp --connect 127.0.0.1:7777
 ```
 
-Gebruik onder Windows dezelfde opdracht met het pad van het Windows-programmabestand tussen aanhalingstekens. Zet geen `&` voor dat pad: Claude Code start het, niet PowerShell. Verwijder om van modus te wisselen de oude vermelding met `claude mcp remove --scope user camcraft` en voeg daarna de andere vorm toe. Start een nieuwe Claude Code-sessie. Gebruik `claude mcp get camcraft` of `/mcp` om de verbindingsstatus en de gereedschapsmachtigingen te controleren. Zie de [MCP-referentie van Claude Code](https://code.claude.com/docs/en/mcp).
+Gebruik onder Windows dezelfde opdracht met het pad van het Windows-programmabestand tussen aanhalingstekens. Zet geen `&` voor dat pad: Claude Code start het, niet PowerShell. Verwijder om van modus te wisselen de oude vermelding met `claude mcp remove --scope user camcraft` en voeg daarna de andere vorm toe. Start een nieuwe Claude Code-sessie. Gebruik `claude mcp get camcraft` of `/mcp` om de verbindingsstatus en de machtigingen voor MCP-tools te controleren. Zie de [MCP-referentie van Claude Code](https://code.claude.com/docs/en/mcp).
 
 #### Claude Desktop
 
@@ -137,7 +137,7 @@ Gekoppeld, na het starten van de listener van de app:
 }
 ```
 
-Sla op, sluit Claude Desktop volledig af en open het daarna opnieuw. Controleer onder **Connectors** of het CamCraft-gereedschap er staat. CamCraft zelf heeft geen wrapper met Node.js of `npx` nodig. Zie de officiële [handleiding voor het instellen van lokale servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers).
+Sla op, sluit Claude Desktop volledig af en open het daarna opnieuw. Controleer onder **Connectors** of de MCP-tools van CamCraft er staan. CamCraft zelf heeft geen wrapper met Node.js of `npx` nodig. Zie de officiële [handleiding voor het instellen van lokale servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers).
 
 #### Codex
 
@@ -159,7 +159,7 @@ command = "/Applications/CamCraft.app/Contents/MacOS/camcraft-cli"
 args = ["mcp", "--connect", "127.0.0.1:7777"]
 ```
 
-Start een nieuwe Codex-sessie. `codex mcp list` toont de geregistreerde servers; gebruik `/mcp` in de terminalclient om het beschikbare gereedschap te bekijken. Zie de [MCP-referentie van Codex](https://developers.openai.com/codex/mcp).
+Start een nieuwe Codex-sessie. `codex mcp list` toont de geregistreerde servers; gebruik `/mcp` in de terminalclient om de beschikbare MCP-tools te bekijken. Zie de [MCP-referentie van Codex](https://developers.openai.com/codex/mcp).
 
 #### Cursor
 
@@ -193,7 +193,7 @@ Gekoppeld:
 }
 ```
 
-Sla het bestand op. Controleer de server in de MCP-instellingen van Cursor, schakel hem in en verbind hem zo nodig opnieuw. Houd de goedkeuring voor gereedschap tijdens de eerste controle ingeschakeld. Zie de [MCP-referentie van Cursor](https://cursor.com/docs/context/mcp).
+Sla het bestand op. Controleer de server in de MCP-instellingen van Cursor, schakel hem in en verbind hem zo nodig opnieuw. Houd de goedkeuring voor MCP-tools tijdens de eerste controle ingeschakeld. Zie de [MCP-referentie van Cursor](https://cursor.com/docs/context/mcp).
 
 <a id="connection-diagnostics"></a>
 
@@ -202,15 +202,15 @@ Sla het bestand op. Controleer de server in de MCP-instellingen van Cursor, scha
 | Symptoom | Controle en actie |
 |---|---|
 | Programmabestand niet gevonden, `ENOENT`, of het proces start niet | Controleer het volledige pad vanuit de omgeving van de client. Houd spaties binnen één opdrachtstring. Gebruik `camcraft-cli.exe` onder Windows. De PATH van een terminal kan verschillen van de PATH van een desktopclient. |
-| `no posts folder found` of `no machines folder found` | Herstel het volledige pakket. Gebruik het geïnstalleerde programmabestand daarvan of een symbolische koppeling, geen gekopieerd binair bestand. Een geslaagde gereedschapslijst alleen bewijst niet dat de bestanden van de postprocessors aanwezig zijn. |
+| `no posts folder found` of `no machines folder found` | Herstel het volledige pakket. Gebruik het geïnstalleerde programmabestand daarvan of een symbolische koppeling, geen gekopieerd binair bestand. Een geslaagde lijst met MCP-tools alleen bewijst niet dat de bestanden van de postprocessors aanwezig zijn. |
 | `camcraft-cli: mcp --connect ...` meldt dat de verbinding is geweigerd | Start eerst de app met `--mcp-port 7777`. Gebruik dezelfde poort. Configureer geen HTTP/SSE. |
 | Gekoppelde client wacht of verbreekt de verbinding | Koppel de andere client los. Maak opnieuw verbinding na de time-out van vijf minuten inactiviteit. Controleer het logbestand van de app en het MCP-logbestand van de client. |
-| Geen gereedschap na een wijziging van de configuratie | Controleer de JSON/TOML-syntaxis, herstart de client of verbind hem opnieuw, en controleer de serverstatus en de machtigingen ervan. |
-| Een gereedschap weigert een bestandspad | Lees de reden die wordt genoemd. Gebruik een absoluut pad op de computer waarop de server draait. Controleer de toegang en de beperkingen van het gereedschap. In de live-modus weigeren `open_project` en `new_document` het geopende document te vervangen; gebruik File > Open of File > New in de app. Zwak een weigering niet af om een test te laten slagen. |
+| Geen MCP-tools na een wijziging van de configuratie | Controleer de JSON/TOML-syntaxis, herstart de client of verbind hem opnieuw, en controleer de serverstatus en de machtigingen ervan. |
+| Een MCP-tool weigert een bestandspad | Lees de reden die wordt genoemd. Gebruik een absoluut pad op de computer waarop de server draait. Controleer de toegang en de beperkingen van de MCP-tool. In de live-modus weigeren `open_project` en `new_document` het geopende document te vervangen; gebruik File > Open of File > New in de app. Zwak een weigering niet af om een test te laten slagen. |
 
 ## Wat een agent kan doen
 
-De gebruikelijke volgorde is `import_model`, `set_stock`, `add_tool`, `add_operation`, `generate`, `verify`, `post`. Het antwoord van de server op het eerste bericht van de client zegt dat ook, en `get_job` geeft op elk moment het hele document terug. De actuele, gezaghebbende gereedschapslijst is wat de aanroep `tools/list` van de client teruggeeft; de groepen hieronder zijn het gereedschap in de huidige `main`.
+De gebruikelijke volgorde is `import_model`, `set_stock`, `add_tool`, `add_operation`, `generate`, `verify`, `post`. Het antwoord van de server op het eerste bericht van de client zegt dat ook, en `get_job` geeft op elk moment het hele document terug. De actuele, gezaghebbende lijst met MCP-tools is wat de aanroep `tools/list` van de client teruggeeft; de groepen hieronder zijn de MCP-tools in de huidige `main`.
 
 | Gebied | Gereedschap |
 |---|---|
@@ -240,9 +240,9 @@ De gebruikelijke volgorde is `import_model`, `set_stock`, `add_tool`, `add_opera
 | Nominale inspectie voor Agie | `create_agie_inspection`, `export_agie_inspection` |
 | Import van sondemetingen | `import_probe_results` |
 
-Het gereedschap voor documenttabbladen werkt alleen in een gekoppeld live venster. `list_documents` geeft stabiele ID's terug en geeft aan welk tabblad actief is. `activate_document` en `close_document` weigeren terwijl een post wordt uitgevoerd of gestopt. Ander MCP-gereedschap werkt op het actieve tabblad; het wisselen van tabblad in de GUI wordt niet aan de agent doorgegeven. Geparkeerd werk wacht tot het bijbehorende tabblad weer actief is.
+De MCP-tools voor documenttabbladen werken alleen in een gekoppeld live venster. `list_documents` geeft stabiele ID's terug en geeft aan welk tabblad actief is. `activate_document` en `close_document` weigeren terwijl een post wordt uitgevoerd of gestopt. Andere MCP-tools werken op het actieve tabblad; het wisselen van tabblad in de GUI wordt niet aan de agent doorgegeven. Geparkeerd werk wacht tot het bijbehorende tabblad weer actief is.
 
-Een gedeelde geometrie is een selectielijst met een naam die bewerkingen zullen kunnen delen; bewerkingen kunnen er nog niet aan worden gekoppeld. `create_shared_geometry` accepteert `picks` (ID's van `list_features` op stukmodellen of DXF-profielen; exacte herhalingen vervallen) en een optioneel label, en geeft de geometrie een stabiele sleutel `GeometryN`. Het gereedschap om te hernoemen en te verwijderen accepteert de sleutel of het label. Hernoemen behoudt de sleutel en de selecties; verwijderen raakt geen enkel model aan, en ongedaan maken brengt de selecties terug. Elke wijziging is één stap voor ongedaan maken, en een ongeldige selectie, een leeg of al gebruikt label of een onbekende naam wordt geweigerd zonder iets te wijzigen, met een melding die het betreffende item bij naam noemt. `list_shared_geometries` is alleen-lezen. De gedeelde geometrieën worden in het projectbestand opgeslagen; een project dat er een bevat, kan niet door een oudere build worden geopend.
+Een gedeelde geometrie is een selectielijst met een naam die bewerkingen zullen kunnen delen; bewerkingen kunnen er nog niet aan worden gekoppeld. `create_shared_geometry` accepteert `picks` (ID's van `list_features` op stukmodellen of DXF-profielen; exacte herhalingen vervallen) en een optioneel label, en geeft de geometrie een stabiele sleutel `GeometryN`. De MCP-tools om te hernoemen en te verwijderen accepteren de sleutel of het label. Hernoemen behoudt de sleutel en de selecties; verwijderen raakt geen enkel model aan, en ongedaan maken brengt de selecties terug. Elke wijziging is één stap voor ongedaan maken, en een ongeldige selectie, een leeg of al gebruikt label of een onbekende naam wordt geweigerd zonder iets te wijzigen, met een melding die het betreffende item bij naam noemt. `list_shared_geometries` is alleen-lezen. De gedeelde geometrieën worden in het projectbestand opgeslagen; een project dat er een bevat, kan niet door een oudere build worden geopend.
 
 `list_tips` geeft de Help-tips terug als gegevens. Het is alleen-lezen en wijzigt noch het document, noch de geschiedenis voor ongedaan maken. Dezelfde vier tips staan in het venster onder **Help > Tips**, en de startpagina kan één tip onder de normale acties tonen. De tip op de startpagina is verborgen terwijl een generatie, een import, AI-werk of een voorberekening van het ruwe materiaal loopt. **Don't show again** wordt in de voorkeuren per gebruiker bewaard, en **Help > Tips** blijft beschikbaar en kan de tip op de startpagina herstellen. **Show me** opent de pagina van de handleiding die bij een tip hoort.
 
@@ -250,7 +250,7 @@ Een gedeelde geometrie is een selectielijst met een naam die bewerkingen zullen 
 
 `list_operation_types` geeft de parameters van elk soort bewerking terug, met hun typen en standaardwaarden; `list_tool_catalog` en `list_holder_library` geven het ingebouwde gereedschap en de ingebouwde gereedschapshouders terug die een agent kan toevoegen. `list_tool_catalog` accepteert een filter: `kind` (bijvoorbeeld `"drill"`), een bereik `min_diameter` / `max_diameter` in mm, `query` (tekst in de naam) en `compact: true` voor korte rijen. De hele catalogus is te lang voor de antwoordlimiet van het AI-chatpaneel.
 
-`import_model` antwoordt met `source`, `path` en `sha256` van het bestand waaraan het model is gekoppeld, zowel bij een eerste import als bij een update. Het accepteert SolidCraft-bestanden van het type `.sc` en `.solidcraft`. Een update geeft ook `changes`, maakt de bewerkingen van het model verouderd, en genereert of post niet. `set_model_link` hoort bij de basisset gereedschap die het AI Chat-paneel naar een lokaal model stuurt.
+`import_model` antwoordt met `source`, `path` en `sha256` van het bestand waaraan het model is gekoppeld, zowel bij een eerste import als bij een update. Het accepteert SolidCraft-bestanden van het type `.sc` en `.solidcraft`. Een update geeft ook `changes`, maakt de bewerkingen van het model verouderd, en genereert of post niet. `set_model_link` hoort bij de basisset MCP-tools die het AI Chat-paneel naar een lokaal model stuurt.
 
 `turn_part` draait de stukken van een opspanning zoals de draairijen van de pagina Setups dat doen. `deg` bestaat uit drie hoeken om X, Y en Z: de stukken draaien **naar** die hoeken vanaf de stand zoals gemodelleerd, of, met `by: true`, **met** die hoeken vanaf hun huidige stand. `pivot` houdt het punt van het stuk op de oorsprong van het werkstukcoördinatenstelsel (`wcs_origin`, de standaard) of houdt het midden van de omhullende van de stukken op zijn plaats (`part_centre`). `setup` geeft de opspanning op; zonder deze waarde wordt de actieve opspanning gebruikt. Een aanroep is één stap voor ongedaan maken. De aanroep wordt geweigerd bij een onbekende opspanning, een `deg` die niet uit drie getallen bestaat, een ander draaipunt, een opspanning zonder stuk en een draaiing die niets verandert; de melding noemt het betreffende item bij naam.
 
@@ -262,15 +262,15 @@ Bij een bewerking `Contour` accepteren `add_operation` en `edit_operation` optio
 
 `add_accessory` accepteert `preset` voor een zachte bek, een van de negen standaardmaten (zie [Werkstukopspanning](@/guide/set-up/workholding.md)). `add_accessory` en `set_accessory` accepteren `bolt_centres`, `screw` en `material` voor een zachte bek; `null` wist de boutposities of de schroef. Een onbekende preset, een `preset` bij een ander soort accessoire en een onbekend materiaal worden geweigerd, met een melding die het betreffende item bij naam noemt.
 
-### Gereedschapsreferentie en prompt voor een lokaal model
+### Toolreferentie en prompt voor een lokaal model
 
-`camcraft-cli mcp reference` drukt een Markdown-tabel af van elk gereedschap, met de argumenten en de volledige beschrijving. Het leest dezelfde tabel als `tools/list` en is dus nooit verouderd. `camcraft-cli mcp prompt` drukt een compacte prompt af voor een lokaal model (bijvoorbeeld via Ollama, LM Studio of `llama-server`): de werkregels en daarna één regel per gereedschap. De preset Local Prompt-JSON van het paneel AI Chat stuurt dezelfde regels mee.
+`camcraft-cli mcp reference` drukt een Markdown-tabel af van elke MCP-tool, met de argumenten en de volledige beschrijving. Het leest dezelfde tabel als `tools/list` en is dus nooit verouderd. `camcraft-cli mcp prompt` drukt een compacte prompt af voor een lokaal model (bijvoorbeeld via Ollama, LM Studio of `llama-server`): de werkregels en daarna één regel per MCP-tool. De preset Local Prompt-JSON van het paneel AI Chat stuurt dezelfde regels mee.
 
 ### Uitlijning en oorsprongen
 
 `align_part_cylinder` neemt een `pick` van een cilinderwand uit `list_features`. Kies `target: "x"`, `"y"` of `"z"` (standaard Z). Het optionele `flip` keert de as om; `angle_deg` draait het uitgelijnde stuk om die as. Dit wijzigt de uitlijning van het stuk, niet het coördinatenstelsel WCS.
 
-`place_setup_origin` behoudt de rotatie van het coördinatenstelsel WCS. Zet `source` op `model_box` of `stock_box`, met `point: "corner"` of `"centre"`. Gebruik `source: "vertex"` met een `pick` van een hoekpunt om de oorsprong op een kenmerk te plaatsen. Beide gereedschappen accepteren een benoemde `setup`; als u die weglaat, wordt de actieve opspanning gebruikt. Elke wijziging is één stap voor ongedaan maken.
+`place_setup_origin` behoudt de rotatie van het coördinatenstelsel WCS. Zet `source` op `model_box` of `stock_box`, met `point: "corner"` of `"centre"`. Gebruik `source: "vertex"` met een `pick` van een hoekpunt om de oorsprong op een kenmerk te plaatsen. Beide MCP-tools accepteren een benoemde `setup`; als u die weglaat, wordt de actieve opspanning gebruikt. Elke wijziging is één stap voor ongedaan maken.
 
 ### Postprocessoropties
 
@@ -282,7 +282,7 @@ Zo geeft `set_post_options {"setup":"Finish","per_op":true}` aan Finish eigen op
 
 ### Externe NC-simulatie
 
-`simulate_gcode` is beschikbaar via headless MCP over lokale stdio. Geef een vertrouwd, lokaal, gewoon UTF-8-bestand op onder de werkmap van de server. De controle van het bestandspad is een afspraak voor vertrouwde invoer. Een mapvermelding kan veranderen tussen de controle en het openen. Bestanden zijn beperkt tot 16 MiB en een parserbudget van 100,000 (honderdduizend) bewegingen. Elke vaste cyclus telt vóór uitvoering mee volgens de geschatte uitgeschreven omvang. Geef `path` door en de werkelijke `initial_position_mm` als `[X, Y, Z]` in het werkframe van de eerste beweging. Gebruik `tool_map` om een gereedschapsnummer uit het programma te koppelen aan een gereedschap in het document, bijvoorbeeld `{"7":"EM-0400-2FL"}`. Andere T-nummers gebruiken de gereedschapsnummers van het document. Geef `setup` op om een benoemde opspanning te kiezen, of laat het weg om de actieve opspanning te gebruiken. `dialect` is standaard `rs274`. Zie `tools/list` voor de ondersteunde ISO-G-codedialecten voor frezen. PICOMAX Klartext valt buiten het bereik van dit gereedschap.
+`simulate_gcode` is beschikbaar via headless MCP over lokale stdio. Geef een vertrouwd, lokaal, gewoon UTF-8-bestand op onder de werkmap van de server. De controle van het bestandspad is een afspraak voor vertrouwde invoer. Een mapvermelding kan veranderen tussen de controle en het openen. Bestanden zijn beperkt tot 16 MiB en een parserbudget van 100,000 (honderdduizend) bewegingen. Elke vaste cyclus telt vóór uitvoering mee volgens de geschatte uitgeschreven omvang. Geef `path` door en de werkelijke `initial_position_mm` als `[X, Y, Z]` in het werkframe van de eerste beweging. Gebruik `tool_map` om een gereedschapsnummer uit het programma te koppelen aan een gereedschap in het document, bijvoorbeeld `{"7":"EM-0400-2FL"}`. Andere T-nummers gebruiken de gereedschapsnummers van het document. Geef `setup` op om een benoemde opspanning te kiezen, of laat het weg om de actieve opspanning te gebruiken. `dialect` is standaard `rs274`. Zie `tools/list` voor de ondersteunde ISO-G-codedialecten voor frezen. PICOMAX Klartext valt buiten het bereik van deze MCP-tool.
 
 Het antwoord bevat het aantal secties en bewegingen, het bemonsterde materiaal en de afwijking wanneer de opspanning een doelmodel heeft. Bevindingen vermelden het regelnummer in de bron wanneer dat beschikbaar is. Problemen die het hele programma betreffen en opmerkingen beschrijven controles die geen bronregel hebben of niet konden worden uitgevoerd. Werkstukhouders worden beoordeeld op hun gesloten rasters, net als in `verify`, zodat een gereedschap door de opening in een bankschroef kan gaan. Een werkstukhouder zonder gesloten raster wordt beoordeeld op zijn omhullende blok. Het rapport laat het document en de gegenereerde bewerkingen ongemoeid.
 
@@ -294,7 +294,7 @@ Het antwoord bevat het aantal secties en bewegingen, het bemonsterde materiaal e
 
 `save_post_script {"file":"my-post","source":"..."}` slaat op onder `CAMCRAFT_POSTS`, of onder `camcraft/posts` in de map met gebruikersgegevens. Geef een gewone bestandsnaam op. Gebruik `"overwrite": true` om een bestaand bestand te vervangen. De draaiende app vraagt om bevestiging voordat een postprocessor wordt opgeslagen of gekozen. Start de headless server (`camcraft-cli mcp`) met `--allow-post-save` om opslaan mogelijk te maken.
 
-`get_readback {}` voert de gemonteerde postprocessor van het document uit zonder een bestand te schrijven. Het kan één programma van de ingebouwde Heidenhain Klartext-postprocessor controleren in een ondersteund frame. Het adviserende rapport geeft `verdict`, `blocks_post`, `findings` en het aantal weggelaten bevindingen (`more`). Elke bevinding geeft een regel van de controle, de ernst, een programmaregel of `null`, en een melding. Voor niet-ondersteunde uitvoer is het oordeel `not-checked` en geeft het rapport de reden. Als de postprocessor het programma weigert, geeft het gereedschap die weigering terug. Het antwoord van `post` bevat een `readback`-rapport voor het geschreven programma, ook wanneer een vervangende postprocessor wordt gebruikt.
+`get_readback {}` voert de gemonteerde postprocessor van het document uit zonder een bestand te schrijven. Het kan één programma van de ingebouwde Heidenhain Klartext-postprocessor controleren in een ondersteund frame. Het adviserende rapport geeft `verdict`, `blocks_post`, `findings` en het aantal weggelaten bevindingen (`more`). Elke bevinding geeft een regel van de controle, de ernst, een programmaregel of `null`, en een melding. Voor niet-ondersteunde uitvoer is het oordeel `not-checked` en geeft het rapport de reden. Als de postprocessor het programma weigert, geeft de MCP-tool die weigering terug. Het antwoord van `post` bevat een `readback`-rapport voor het geschreven programma, ook wanneer een vervangende postprocessor wordt gebruikt.
 
 <a id="agie-nominal-inspection"></a>
 
@@ -356,28 +356,28 @@ Elke aanroep is een `tools/call`; de antwoorden hieronder zijn ingekort.
 
 ## Het paneel AI Chat
 
-Het venster heeft een dockpaneel om met een AI-model te praten zonder de app te verlaten. Open het via **View > Panels > AI Chat**; het wordt naast Properties geopend. Het roept dezelfde MCP-gereedschappen aan als een externe agent, dus elke wijziging is een opdracht die ongedaan kan worden gemaakt, met dezelfde controles.
+Het venster heeft een dockpaneel om met een AI-model te praten zonder de app te verlaten. Open het via **View > Panels > AI Chat**; het wordt naast Properties geopend. Het roept dezelfde MCP-tools aan als een externe agent, dus elke wijziging is een opdracht die ongedaan kan worden gemaakt, met dezelfde controles.
 
 Wat het paneel biedt:
 
 - **Provider** en **Model**. De providers zijn Anthropic (Cloud), OpenAI (ChatGPT models), Gemini (Cloud), Offline local (Ollama), Local Prompt-JSON en Local Q&A (Read-Only). **Choose model** toont de modellen van de provider. De regels eronder geven aan waar de provider draait en wat het model kan.
 - **Offline only** weigert elke cloudvoorinstelling voordat er iets wordt verzonden.
 - **Attach selection** verzendt uw huidige selectie samen met de prompt. Het staat uit totdat u het aanvinkt. **Attach screenshot** is uitgeschakeld: het paneel meldt dat het maken van een schermafbeelding van de viewport niet beschikbaar is.
-- Een vak **Prompt** met **Send** en **Cancel**. Elk gereedschap dat het model aanroept, verschijnt als een kaart met de status ervan.
-- Een model met gereedschappen voert de meeste ervan rechtstreeks uit, maar vraagt eerst toestemming voor een gereedschap dat post, iets verwijdert (elk `delete_`-gereedschap), het document vervangt, een bestand leest of schrijft (elke aanroep met een `path` of `output`), of de machine, de post, de draai-kanteltafel (trunnion), de plaatopdracht, de modus stuk-in-spil of de classificatie van de werkstukopspanning wijzigt. Voorbeelden: **post**, **open_project**, **save_project**, **import_model**, **import_tool_library**, **export_tool_library** en **load_machine**. Een lokaal model zonder gereedschappen, en **Local Prompt-JSON**, vragen toestemming vóór elk gereedschap dat het document wijzigt. **Local Q&A (Read-Only)** voert geen gereedschappen uit en toont een banner. Een vraag om toestemming toont **Confirmation required**, het gereedschap en de argumenten ervan, met **Allow** en **Deny**. Deny meldt aan het model dat de gebruiker heeft geweigerd.
+- Een vak **Prompt** met **Send** en **Cancel**. Elke tool die het model aanroept, verschijnt als een kaart met de status ervan.
+- Een model met tools voert de meeste ervan rechtstreeks uit, maar vraagt eerst toestemming voor een tool die post, iets verwijdert (elke `delete_`-tool), het document vervangt, een bestand leest of schrijft (elke aanroep met een `path` of `output`), of de machine, de post, de draai-kanteltafel (trunnion), de plaatopdracht, de modus stuk-in-spil of de classificatie van de werkstukopspanning wijzigt. Voorbeelden: **post**, **open_project**, **save_project**, **import_model**, **import_tool_library**, **export_tool_library** en **load_machine**. Een lokaal model zonder tools, en **Local Prompt-JSON**, vragen toestemming vóór elke tool die het document wijzigt. **Local Q&A (Read-Only)** voert geen tools uit en toont een banner. Een vraag om toestemming toont **Confirmation required**, de tool en de argumenten ervan, met **Allow** en **Deny**. Deny meldt aan het model dat de gebruiker heeft geweigerd.
 - **Undo Turn** draait alle wijzigingen van één chatbeurt met één klik terug. Het is uitgeschakeld, en weigert, zodra u daarna met de hand een wijziging hebt aangebracht.
 
 Het paneel van de native desktopversie maakt verbinding met de cloudproviders en met een lokale Ollama. Sleutels komen eerst uit omgevingsvariabelen, of anders uit de sleutelhanger van het besturingssysteem via **Set API key...** in het paneel. Alle lokale voorinstellingen van het paneel gebruiken Ollama, en het paneel heeft geen veld voor een endpoint. Zie [AI gebruiken met CamCraft](@/guide/automate/ai.md) voor het instellen van providers, externe clients, de huidige beperkingen en vier uitgewerkte CAM-taken.
 
 ## Ongedaan maken en opnieuw uitvoeren
 
-Elk gereedschap dat iets wijzigt, is één stap voor ongedaan maken, en `undo` / `redo` doorlopen dezelfde geschiedenis als Ctrl+Z / Ctrl+Y. In de gekoppelde modus is dat de geschiedenis van het geopende venster, dus u kunt een stap van een agent met de hand ongedaan maken, en de agent kan uw stap ongedaan maken.
+Elke tool die iets wijzigt, is één stap voor ongedaan maken, en `undo` / `redo` doorlopen dezelfde geschiedenis als Ctrl+Z / Ctrl+Y. In de gekoppelde modus is dat de geschiedenis van het geopende venster, dus u kunt een stap van een agent met de hand ongedaan maken, en de agent kan uw stap ongedaan maken.
 
 ## Weigeringen
 
-Een gereedschap dat niet kan doen wat ervan werd gevraagd, antwoordt met een fout die het gereedschap en de reden noemt, bijvoorbeeld `edit_operation: ...`, en het document blijft ongewijzigd. Een argument dat het gereedschap niet kent, wordt geweigerd in plaats van genegeerd, zodat een typefout nooit als "done" (klaar) wordt gelezen. Dezelfde redenen die het venster geeft, zijn van toepassing: zie [Een weigering lezen](@/guide/reference/refusals.md). Een onverwachte interne fout wordt opgevangen en als een weigering gemeld; de sessie wordt er niet door beëindigd.
+Een tool die niet kan doen wat ervan werd gevraagd, antwoordt met een fout die de tool en de reden noemt, bijvoorbeeld `edit_operation: ...`, en het document blijft ongewijzigd. Een argument dat de tool niet kent, wordt geweigerd in plaats van genegeerd, zodat een typefout nooit als "done" (klaar) wordt gelezen. Dezelfde redenen die het venster geeft, zijn van toepassing: zie [Een weigering lezen](@/guide/reference/refusals.md). Een onverwachte interne fout wordt opgevangen en als een weigering gemeld; de sessie wordt er niet door beëindigd.
 
-`save_project` over het laatst geopende of opgeslagen bestand wordt geweigerd wanneer dat bestand op de schijf is gewijzigd nadat de sessie het heeft geopend of opgeslagen. Bijvoorbeeld: een tweede CamCraft-venster, een `git pull` of een collega in een gedeelde map heeft het geschreven. De fout noemt het bestand. Sla op naar een ander pad, of roep het gereedschap opnieuw aan met `overwrite: true` om het bestand te vervangen. In het venster toont Save voor hetzelfde geval een vraag.
+`save_project` over het laatst geopende of opgeslagen bestand wordt geweigerd wanneer dat bestand op de schijf is gewijzigd nadat de sessie het heeft geopend of opgeslagen. Bijvoorbeeld: een tweede CamCraft-venster, een `git pull` of een collega in een gedeelde map heeft het geschreven. De fout noemt het bestand. Sla op naar een ander pad, of roep de tool opnieuw aan met `overwrite: true` om het bestand te vervangen. In het venster toont Save voor hetzelfde geval een vraag.
 
 Sommige wijzigingen slagen met een veld `warning` op het hoogste niveau in plaats van een weigering. Voor een **2D Pocket** bevatten `add_operation`, `edit_operation`, `set_tool` en `set_operation_area` `"warning"` wanneer het gereedschap geen positie heeft binnen precies het gebied dat `generate` zal snijden (na aftrek van de gereedschapsradius en `stock_to_leave`), met de waarschuwing dat `generate` het zal weigeren omdat het smaller is dan het gereedschap. Een `edit_operation` van een **Slot**-bewerking die `width`, `stock_to_leave` of `floor_radius` zodanig wijzigt dat het gereedschap breder is dan `width - 2 * stock_to_leave`, wordt daarentegen zonder meer geweigerd en laat het document ongewijzigd.
 
@@ -389,11 +389,11 @@ Voor een agent gelden dezelfde regels als voor u. `verify` meldt wat het posten 
 
 ## Eerste controle
 
-Bekijk eerst de status van de CamCraft-server en de lijst met gereedschappen in de client. Voor het opvragen van de gereedschappenlijst (`tools/list`) is geen modelaanvraag of betaalde aanroep bij een provider nodig. Als u een agentprompt gebruikt, kan de provider ervan dat gesprek in rekening brengen:
+Bekijk eerst de status van de CamCraft-server en de lijst met tools in de client. Voor het opvragen van de toollijst (`tools/list`) is geen modelaanvraag of betaalde aanroep bij een provider nodig. Als u een agentprompt gebruikt, kan de provider ervan dat gesprek in rekening brengen:
 
-> Gebruik alleen de CamCraft-server. Geef een lijst van de gereedschappen ervan en roep daarna `list_operation_types` aan met `{}`. Meld de beschikbare bewerkingstypen. Niet importeren, wijzigen, genereren, opslaan of posten.
+> Gebruik alleen de CamCraft-server. Geef een lijst van de tools ervan en roep daarna `list_operation_types` aan met `{}`. Meld de beschikbare bewerkingstypen. Niet importeren, wijzigen, genereren, opslaan of posten.
 
-Succes betekent een niet-lege lijst met gereedschappen en een resultaat met soorten bewerkingen, parameters en standaardwaarden, en niet alleen dat het model zegt dat het verbonden is. Roep in de gekoppelde modus ook `get_job` aan en vergelijk de opspanning daarin met het geopende venster. Dit is alleen-lezen. In de headless-modus is een lege, onafhankelijke taak normaal. Geen van beide controles bewijst dat een bewerkingsprogramma veilig is. Als de controle mislukt, lees dan [Verbindingsdiagnose](#connection-diagnostics) voordat u om een wijziging vraagt.
+Succes betekent een niet-lege lijst met tools en een resultaat met soorten bewerkingen, parameters en standaardwaarden, en niet alleen dat het model zegt dat het verbonden is. Roep in de gekoppelde modus ook `get_job` aan en vergelijk de opspanning daarin met het geopende venster. Dit is alleen-lezen. In de headless-modus is een lege, onafhankelijke taak normaal. Geen van beide controles bewijst dat een bewerkingsprogramma veilig is. Als de controle mislukt, lees dan [Verbindingsdiagnose](#connection-diagnostics) voordat u om een wijziging vraagt.
 
 ---
 

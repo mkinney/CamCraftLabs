@@ -89,7 +89,7 @@ Ollama draait op http://localhost:11434. Het paneel gebruikt het OpenAI-compatib
 3. Vink **Offline only** aan in **Settings > AI**. De AI Chat bevat een link ernaartoe.
 4. Verzend het bovenstaande alleen-lezen verzoek.
 
-Wanneer **Model** leeg is bij een lokale preset, roept **Send** `GET /api/tags` aan en controleert elk geïnstalleerd model in de volgorde van de server met `POST /api/show`. CamCraft selecteert het eerste geïnstalleerde model dat gereedschappen ondersteunt, en behoudt daarbij de bevestigingsmodus van de geselecteerde preset. Een expliciete naam in **Model** blijft staan zoals ingevoerd en wordt nooit automatisch vervangen. Als de controle van de mogelijkheden van één model mislukt, controleert CamCraft de overige geïnstalleerde modellen. Het zoeken stopt na 5 s per verzoek en na 20 s in totaal. Wanneer bij het zoeken alle geïnstalleerde modellen zijn gecontroleerd zonder dat een model is gevonden dat gereedschappen ondersteunt, meldt CamCraft waarom en stelt `ollama pull ornith-1.5:35b` voor. Als het totale tijdbudget verstrijkt, vraagt het u een modelnaam in te voeren in **Model**. Als het verzoek om de modellijst mislukt, vraagt het u Ollama te starten en opnieuw te verzenden. Als een chatverzoek mislukt na automatische selectie, vermeldt de foutmelding het `automatic model` dat is gekozen.
+Wanneer **Model** leeg is bij een lokale preset, roept **Send** `GET /api/tags` aan en controleert elk geïnstalleerd model in de volgorde van de server met `POST /api/show`. CamCraft selecteert het eerste geïnstalleerde model dat tools ondersteunt, en behoudt daarbij de bevestigingsmodus van de geselecteerde preset. Een expliciete naam in **Model** blijft staan zoals ingevoerd en wordt nooit automatisch vervangen. Als de controle van de mogelijkheden van één model mislukt, controleert CamCraft de overige geïnstalleerde modellen. Het zoeken stopt na 5 s per verzoek en na 20 s in totaal. Wanneer bij het zoeken alle geïnstalleerde modellen zijn gecontroleerd zonder dat een model is gevonden dat tools ondersteunt, meldt CamCraft waarom en stelt `ollama pull ornith-1.5:35b` voor. Als het totale tijdbudget verstrijkt, vraagt het u een modelnaam in te voeren in **Model**. Als het verzoek om de modellijst mislukt, vraagt het u Ollama te starten en opnieuw te verzenden. Als een chatverzoek mislukt na automatische selectie, vermeldt de foutmelding het `automatic model` dat is gekozen.
 
 Stel deze omgevingsvariabelen in vóór `ollama serve`:
 
@@ -97,12 +97,12 @@ Stel deze omgevingsvariabelen in vóór `ollama serve`:
 |---|---|
 | `OLLAMA_HOST=127.0.0.1:11500` | Wijzigt de poort. De client zou `http://127.0.0.1:11500/v1` nodig hebben. Het paneel heeft nog geen veld voor het eindpunt; behoud voor CamCraft het standaardadres. |
 | `OLLAMA_HOST=0.0.0.0:11434` | Stelt de server open voor andere computers. Iedereen op dat netwerk kan hem gebruiken. Het lokale paneel van CamCraft maakt alleen verbinding met loopback; het kan nog geen verbinding maken met een externe GPU-server. |
-| `OLLAMA_CONTEXT_LENGTH=32768` | Geeft de gereedschapslijst meer contextruimte. Gebruik dit als de computer genoeg geheugen heeft. Een kleine context kan de gereedschappen afkappen. |
+| `OLLAMA_CONTEXT_LENGTH=32768` | Geeft de lijst met tools meer contextruimte. Gebruik dit als de computer genoeg geheugen heeft. Een kleine context kan de lijst met tools afkappen. |
 | `OLLAMA_KEEP_ALIVE=30m` | Houdt het model geladen tussen berichten. Zo hoeft het niet bij elke Send opnieuw te worden geladen. |
 
-Met **Offline local (Ollama)** vraagt CamCraft bij elke **Send** aan Ollama wat het genoemde model kan. Een model met gereedschappen wijzigt het project. Een model zonder gereedschappen stelt wijzigingen voor, en u bevestigt elke wijziging. Een model dat niet kan chatten, wordt geweigerd, met vermelding van de naam ervan. **Local Prompt-JSON** vraagt altijd om bevestiging vóór elke bewerking van het document. **Local Q&A (Read-Only)** voert geen gereedschappen uit en toont een banner. Deze twee behouden hun modus voor elk Ollama-model.
+Met **Offline local (Ollama)** vraagt CamCraft bij elke **Send** aan Ollama wat het genoemde model kan. Een model met tools wijzigt het project. Een model zonder tools stelt wijzigingen voor, en u bevestigt elke wijziging. Een model dat niet kan chatten, wordt geweigerd, met vermelding van de naam ervan. **Local Prompt-JSON** vraagt altijd om bevestiging vóór elke wijziging van het document. **Local Q&A (Read-Only)** voert geen tools uit en toont een banner. Deze twee behouden hun modus voor elk Ollama-model.
 
-De lokale set gereedschappen bevat `rename_operation`, `edit_tool` en `set_work_material`. Een lokaal model kan daardoor een bewerking hernoemen, een gereedschap wijzigen en het werkstukmateriaal instellen. Deze gereedschappen behouden hun gebruikelijke controles, bevestiging en ongedaan maken.
+De lokale set tools bevat `rename_operation`, `edit_tool` en `set_work_material`. Een lokaal model kan daardoor een bewerking hernoemen, een gereedschap wijzigen en het werkstukmateriaal instellen. Deze tools behouden hun gebruikelijke controles, bevestiging en ongedaan maken.
 
 **Offline only** staat in **Settings > AI** en wordt opgeslagen in de voorkeuren van de app. Het blokkeert cloudpresets voordat een verzoek de app verlaat. De HTTP-client beperkt de verbinding bovendien tot loopback-eindpunten. Het configureert geen externe agent: stel het model en het netwerkbeleid van die agent afzonderlijk in.
 
@@ -114,19 +114,19 @@ De providerbibliotheek definieert deze eindpunten:
 |---|---|---|
 | Unsloth Studio | http://127.0.0.1:8888/v1 | Het basisadres van de runtime is http://127.0.0.1:8888. Er is geen selecteerbare preset in het paneel. |
 | LM Studio | http://localhost:1234/v1 | Er is geen selecteerbare preset in het paneel. |
-| llama-server | http://127.0.0.1:8080/v1 | De preset van de bibliotheek voor het aanroepen van gereedschappen verwacht dat de runtime met **--jinja** wordt gestart. Er is geen selecteerbare preset in het paneel. |
+| llama-server | http://127.0.0.1:8080/v1 | De preset van de bibliotheek voor het aanroepen van tools verwacht dat de runtime met **--jinja** wordt gestart. Er is geen selecteerbare preset in het paneel. |
 
 Het paneel heeft geen veld voor het eindpunt. Alle drie de lokale keuzes in het paneel maken verbinding met Ollama. Door Unsloth Studio, LM Studio of llama-server te starten, maakt het paneel er nog geen verbinding mee. In deze versie is er geen ondersteunde configuratie van het paneel voor deze runtimes. Gebruik een compatibele externe MCP-agent als die uw runtime ondersteunt. Configureer die verbinding in de externe agent. De vlag **--jinja** hoort bij llama-server, niet bij CamCraft.
 
 ### Wat een Native-chatbeurt verzendt
 
-In de Native-modus verzendt elke beurt de gereedschapslijst en een korte systeemprompt van drie delen: de gedeelde MCP-regels (de tekst die `camcraft-cli mcp prompt` afdrukt), de regels van de chat en één regel over het geopende document. De chatregels zeggen dat `params` één plat object is dat nooit in de soortnaam wordt ingepakt, dat `source` `"stock"` is of een model- of profielnaam uit het document, dat `edit_operation` moet worden gebruikt in plaats van verwijderen en toevoegen, en dat u om toestemming moet worden gevraagd vóór een verwijdering. De documentregel noemt de eenheden, modellen, profielen, gereedschappen en bewerkingen (de bewerkingen met hun soorten), hoogstens twintig namen in elke lijst en dan "and N more (see get_job)". De prompt is beperkt tot 4,000 (vierduizend) tekens, omdat hij met elk verzoek meegaat. Met deze namen hoeft een model minder namen en parametervormen te raden. De modi Prompt-JSON en Read-Only zijn niet gewijzigd.
+In de Native-modus verzendt elke beurt de lijst met tools en een korte systeemprompt van drie delen: de gedeelde MCP-regels (de tekst die `camcraft-cli mcp prompt` afdrukt), de regels van de chat en één regel over het geopende document. De chatregels zeggen dat `params` één plat object is dat nooit in de soortnaam wordt ingepakt, dat `source` `"stock"` is of een model- of profielnaam uit het document, dat `edit_operation` moet worden gebruikt in plaats van verwijderen en toevoegen, en dat u om toestemming moet worden gevraagd vóór een verwijdering. De documentregel noemt de eenheden, modellen, profielen, gereedschappen en bewerkingen (de bewerkingen met hun soorten), hoogstens twintig namen in elke lijst en dan "and N more (see get_job)". De prompt is beperkt tot 4,000 (vierduizend) tekens, omdat hij met elk verzoek meegaat. Met deze namen hoeft een model minder namen en parametervormen te raden. De modi Prompt-JSON en Read-Only zijn niet gewijzigd.
 
-Bij **Offline local (Ollama)** volgt de modus van een beurt het model. Voordat de worker de gereedschapspayload opbouwt, en zolang de preset geen modus vastlegt, vraagt hij Ollama eenmaal per beurt naar het model: een model met gereedschappen krijgt Native, en een chatmodel zonder gereedschappen krijgt Prompt-JSON. Een fout bij deze controle stopt de beurt, en een model dat niet kan chatten, wordt geweigerd, met vermelding van de naam ervan. **Local Prompt-JSON** en **Local Q&A (Read-Only)** behouden hun eigen modus, en de controle selecteert nooit alleen-lezen. De providerlijst heeft één OpenAI-rij, **OpenAI (ChatGPT models)**.
+Bij **Offline local (Ollama)** volgt de modus van een beurt het model. Voordat de worker de payload met tools opbouwt, en zolang de preset geen modus vastlegt, vraagt hij Ollama eenmaal per beurt naar het model: een model met tools krijgt Native, en een chatmodel zonder tools krijgt Prompt-JSON. Een fout bij deze controle stopt de beurt, en een model dat niet kan chatten, wordt geweigerd, met vermelding van de naam ervan. **Local Prompt-JSON** en **Local Q&A (Read-Only)** behouden hun eigen modus, en de controle selecteert nooit alleen-lezen. De providerlijst heeft één OpenAI-rij, **OpenAI (ChatGPT models)**.
 
 ### Externe MCP-servers in de voorkeuren
 
-Het voorkeurenbestand kan externe MCP-servers vermelden in `externalMcpServers`. Elk item heeft een `id` (de naamruimte van zijn gereedschappen, die dan als `<id>__<tool>` worden aangeduid), een `command` dat rechtstreeks zonder shell wordt gestart, de bijbehorende `args`, en `enabled`, dat standaard uit staat; CamCraft start alleen een item met `enabled: true`. CamCraft heeft er een stdio-client voor, maar er is geen instellingenpagina voor en het chatpaneel gebruikt ze nog niet. Het onderliggende proces krijgt een gewiste omgeving: alleen een korte lijst namen wordt doorgegeven (PATH, HOME, USER, LANG, de tijdelijke map en het beeldscherm, met hun Windows-equivalenten), plus de namen die het item in `passEnv` vermeldt. `passEnv` bevat alleen namen van variabelen, nooit waarden. Een opdrachtregel die een geheim lijkt te bevatten, wordt geweigerd. Een item mag ook `trustedHash`, `allowCloudData` en `allowReadOnlyAuto` bevatten; CamCraft slaat ze op en doet er nog niets mee. Een item dat CamCraft weigert, wordt weggelaten uit de lijst die CamCraft gebruikt, met een opmerking wanneer de voorkeuren worden geladen. Het bestand behoudt de tekst van het item, ongewijzigd, totdat u de lijst zelf bewerkt.
+Het voorkeurenbestand kan externe MCP-servers vermelden in `externalMcpServers`. Elk item heeft een `id` (de naamruimte van zijn MCP-tools, die dan als `<id>__<tool>` worden aangeduid), een `command` dat rechtstreeks zonder shell wordt gestart, de bijbehorende `args`, en `enabled`, dat standaard uit staat; CamCraft start alleen een item met `enabled: true`. CamCraft heeft er een stdio-client voor, maar er is geen instellingenpagina voor en het chatpaneel gebruikt ze nog niet. Het onderliggende proces krijgt een gewiste omgeving: alleen een korte lijst namen wordt doorgegeven (PATH, HOME, USER, LANG, de tijdelijke map en het beeldscherm, met hun Windows-equivalenten), plus de namen die het item in `passEnv` vermeldt. `passEnv` bevat alleen namen van variabelen, nooit waarden. Een opdrachtregel die een geheim lijkt te bevatten, wordt geweigerd. Een item mag ook `trustedHash`, `allowCloudData` en `allowReadOnlyAuto` bevatten; CamCraft slaat ze op en doet er nog niets mee. Een item dat CamCraft weigert, wordt weggelaten uit de lijst die CamCraft gebruikt, met een opmerking wanneer de voorkeuren worden geladen. Het bestand behoudt de tekst van het item, ongewijzigd, totdat u de lijst zelf bewerkt.
 
 ## Een externe agent verbinden
 
@@ -164,7 +164,7 @@ De onderstaande voorbeelden zijn afzonderlijke `tools/call`-verzoeken. Een exter
 
 Gebruik voor dit voorbeeld een STEP-beugel met een vlakke pocketbodem. Controleer de eenheden, uitlijning en afmetingen voordat u begint. Het ruwe materiaal in het voorbeeld is 100 × 60 × 25 mm, gecentreerd in XY, van Z=0 tot Z=25. Het moet uw werkelijke stuk omsluiten. Pas deze afmetingen en het werkstukcoördinatenstelsel (WCS) aan uw onbewerkte stuk en werkstukhouder aan. Gebruik een nieuw document voor de oefening.
 
-Elk JSON-blok hieronder is een afzonderlijk verzoek. Vervang het modelpad, de catalogusnaam en de kenmerk-ID door echte waarden uit uw sessie. De verzoeken tonen de argumenten van het gereedschap; ze beweren niet dat een bepaalde beugel, frees of machine veilig is.
+Elk JSON-blok hieronder is een afzonderlijk verzoek. Vervang het modelpad, de catalogusnaam en de kenmerk-ID door echte waarden uit uw sessie. De verzoeken tonen de argumenten van de MCP-tool; ze beweren niet dat een bepaalde beugel, frees of machine veilig is.
 
 ## 1. Een model importeren en een opspanning en ruwmateriaal aanmaken
 
@@ -198,7 +198,7 @@ Controleer in het venster de actieve opspanning, de plaatsing van het model, het
 
 Kies de vlakke bodem van de pocket in de viewport. Vink **Attach selection** aan voordat u dit verzendt: “Voeg op dit vlak een 2D Pocket toe met de naam Pocket floor. Gebruik een geschikte vingerfrees uit de catalogus. Genereer de bewerking, verifieer ze en meld elke waarschuwing. Niet posten.”
 
-Lees de werkelijke selectie uit en bekijk de beschikbare gereedschappen en parameters:
+Lees de werkelijke selectie uit en bekijk de beschikbare tools en parameters:
 
 ```json
 {"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"get_selection","arguments":{}}}
@@ -240,7 +240,7 @@ Kopieer **model** en **id** van het geselecteerde vlak uit **geometry_picks**. U
 {"jsonrpc":"2.0","id":28,"method":"tools/call","params":{"name":"verify","arguments":{"name":"Pocket floor"}}}
 ```
 
-Lees elk item in **findings**: **op**, **move**, **kind**, **message** en **blocks_post**. Bevindingen op programmaniveau hoeven geen bewerking of beweging te hebben. Een gereedschapsaanroep die met succes is voltooid, bewijst niet dat het programma veilig is. Los blokkerende bevindingen op en controleer het verloop van de gegenereerde baan over het werkstuk. Zie [Een weigering lezen](@/guide/reference/refusals.md).
+Lees elk item in **findings**: **op**, **move**, **kind**, **message** en **blocks_post**. Bevindingen op programmaniveau hoeven geen bewerking of beweging te hebben. Een aanroep van een MCP-tool die met succes is voltooid, bewijst niet dat het programma veilig is. Los blokkerende bevindingen op en controleer het verloop van de gegenereerde baan over het werkstuk. Zie [Een weigering lezen](@/guide/reference/refusals.md).
 
 ## 3. Een parameter wijzigen en de beurt ongedaan maken
 
@@ -284,35 +284,35 @@ Controleer het resultaat **ok** voor het hele programma, de **gate**-problemen e
 {"jsonrpc":"2.0","id":42,"method":"tools/call","params":{"name":"post","arguments":{"output":"/absolute/output/bracket.nc","post":"Fanuc"}}}
 ```
 
-Het paneel toont **Confirmation required**, het gereedschap en de argumenten ervan. Controleer de bestemming en de post. **Allow** staat dit verzoek toe; **Deny** weigert het. Posten vereist in de actieve app altijd goedkeuring. Goedkeuring omzeilt de postcontrole niet. Een verouderde bewerking, een ongewenste insnijding, een botsing of een overschreden machinelimiet leidt nog steeds tot weigering van de uitvoer.
+Het paneel toont **Confirmation required**, de tool en de argumenten ervan. Controleer de bestemming en de post. **Allow** staat dit verzoek toe; **Deny** weigert het. Posten vereist in de actieve app altijd goedkeuring. Goedkeuring omzeilt de postcontrole niet. Een verouderde bewerking, een ongewenste insnijding, een botsing of een overschreden machinelimiet leidt nog steeds tot weigering van de uitvoer.
 
 Controleer de teruggegeven bestandspaden. Bekijk het NC-programma in de G-code-viewer en beproef het op de machine volgens de normale procedure van de werkplaats voordat u gaat verspanen. Zie [Posten](@/guide/check-and-post/posting.md).
 
 ## Privacy en probleemoplossing
 
-Cloudverzoeken sturen de prompt, de beschrijvingen van de gereedschappen, het gesprek en de resultaten van de gereedschappen naar de geselecteerde provider. Een model kan via zijn gereedschappen details van het document lezen. Gebruik een cloudprovider alleen voor gegevens die u ernaartoe mag sturen. **Attach selection** is opt-in. **Attach screenshot** is uitgeschakeld omdat het vastleggen van de viewport niet beschikbaar is. De modus Offline only regelt het transport binnen de app, niet andere programma's of hun netwerkactiviteit.
+Cloudverzoeken sturen de prompt, de beschrijvingen van de tools, het gesprek en de resultaten van de tools naar de geselecteerde provider. Een model kan via zijn tools details van het document lezen. Gebruik een cloudprovider alleen voor gegevens die u ernaartoe mag sturen. **Attach selection** is opt-in. **Attach screenshot** is uitgeschakeld omdat het vastleggen van de viewport niet beschikbaar is. De modus Offline only regelt het transport binnen de app, niet andere programma's of hun netwerkactiviteit.
 
 | Symptoom | Wat u moet controleren |
 |---|---|
-| Een model kan geen gereedschappen aanroepen | CamCraft gebruikt voorgestelde wijzigingen voor een Ollama-model zonder gereedschappen, en u bevestigt elke wijziging. Kies een model met gereedschappen om ze rechtstreeks uit te voeren. |
-| Een klein contextvenster verliest eerdere details | Werk in korte beurten met één taak. Vraag opnieuw om de huidige job en controleer de antwoorden van de gereedschappen. Beschouw een onvolledig antwoord niet als een voltooide wijziging. |
+| Een model kan geen tools aanroepen | CamCraft gebruikt voorgestelde wijzigingen voor een Ollama-model zonder tools, en u bevestigt elke wijziging. Kies een model met tools om ze rechtstreeks uit te voeren. |
+| Een klein contextvenster verliest eerdere details | Werk in korte beurten met één taak. Vraag opnieuw om de huidige job en controleer de antwoorden van de tools. Beschouw een onvolledig antwoord niet als een voltooide wijziging. |
 | Een fout ‘verbinding geweigerd’ of “could not be reached” (niet bereikbaar) | Start eerst de lokale runtime of de listener van de app. Controleer de exacte host en poort. De lokale presets van het paneel hebben Ollama op poort 11434 nodig. De MCP-bridge gebruikt de aparte poort van de app, 7777 in deze handleiding. |
 | HTTP 401 of 403, of een afgewezen sleutel | Controleer de genoemde omgevingsvariabele of het account in de sleutelhanger, de toegang tot de provider en de model-ID. Een verouderde sleutel in de omgeving heeft voorrang op de sleutelhanger. Start opnieuw nadat u de startomgeving hebt gewijzigd. Plak de sleutel niet in het gesprek. |
 | “offline-only mode blocks cloud provider” (de modus Offline only blokkeert de cloudprovider) | Kies een lokale preset, of vink Offline only alleen uit als gebruik van de cloud de bedoeling is. |
-| Een gereedschap wordt geweigerd | Lees de genoemde reden en controleer het huidige document. Een mislukte gereedschapsaanroep is geen geslaagde wijziging. |
+| Een MCP-tool wordt geweigerd | Lees de genoemde reden en controleer het huidige document. Een mislukte toolaanroep is geen geslaagde wijziging. |
 | Een live agent kan geen project openen | Open het zelf met File > Open. Live sessies weigeren het document te vervangen via `open_project`. |
 
-Sommige leesgereedschappen, zoals `list_features`, accepteren `compact` om de antwoorden klein te houden, en lokale modellen krijgen een kleinere kernset van gereedschappen. Deze handleiding beschrijft de bedieningselementen, vlaggen en gereedschappen die zijn uitgebracht.
+Sommige leestools, zoals `list_features`, accepteren `compact` om de antwoorden klein te houden, en lokale modellen krijgen een kleinere kernset van tools. Deze handleiding beschrijft de bedieningselementen, vlaggen en tools die zijn uitgebracht.
 
 <a id="first-check"></a>
 
 ## Eerste controle
 
-Controleer bij een externe client eerst de status van de CamCraft-server en de lijst met gereedschappen in die client. Het opvragen van de gereedschappen (`tools/list`) vereist geen modelverzoek of betaalde aanroep van een provider. Als u een prompt aan een agent gebruikt, kan de provider ervan dat gesprek in rekening brengen:
+Controleer bij een externe client eerst de status van de CamCraft-server en de lijst met tools in die client. Het opvragen van de tools (`tools/list`) vereist geen modelverzoek of betaalde aanroep van een provider. Als u een prompt aan een agent gebruikt, kan de provider ervan dat gesprek in rekening brengen:
 
-> Gebruik alleen de CamCraft-server. Geef een lijst van de gereedschappen ervan en roep daarna `list_operation_types` aan met `{}`. Meld de beschikbare bewerkingstypen. Niet importeren, wijzigen, genereren, opslaan of posten.
+> Gebruik alleen de CamCraft-server. Geef een lijst van de tools ervan en roep daarna `list_operation_types` aan met `{}`. Meld de beschikbare bewerkingstypen. Niet importeren, wijzigen, genereren, opslaan of posten.
 
-Geslaagd betekent een niet-lege lijst met gereedschappen en een resultaat met bewerkingstypen, parameters en standaardwaarden, niet alleen dat het model zegt dat het verbonden is. Roep in de modus attached ook `get_job` aan en vergelijk de opspanning ervan met het geopende venster. Dit is alleen-lezen. In de headless-modus is een lege, onafhankelijke job normaal. Geen van beide controles bewijst dat een verspaningsprogramma veilig is. Gebruik bij storingen [Verbindingsdiagnose](@/guide/automate/mcp.md#connection-diagnostics). Gebruik voor het paneel in de app de alleen-lezen prompt voor de huidige job in de bovenstaande instelling van de provider; de configuratie van de externe client configureert AI Chat niet.
+Geslaagd betekent een niet-lege lijst met tools en een resultaat met bewerkingstypen, parameters en standaardwaarden, niet alleen dat het model zegt dat het verbonden is. Roep in de modus attached ook `get_job` aan en vergelijk de opspanning ervan met het geopende venster. Dit is alleen-lezen. In de headless-modus is een lege, onafhankelijke job normaal. Geen van beide controles bewijst dat een verspaningsprogramma veilig is. Gebruik bij storingen [Verbindingsdiagnose](@/guide/automate/mcp.md#connection-diagnostics). Gebruik voor het paneel in de app de alleen-lezen prompt voor de huidige job in de bovenstaande instelling van de provider; de configuratie van de externe client configureert AI Chat niet.
 
 ---
 

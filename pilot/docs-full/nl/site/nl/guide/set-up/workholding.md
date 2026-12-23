@@ -25,9 +25,9 @@ Op de rij van de bankschroef wijzigt **Jaw opening** met **Set opening** de open
 
 **Add accessory…** voegt parallelblokken, een 1-2-3-blok, een trapblok, een kikkerplaat of een zachte bek toe, elk gegenereerd uit enkele maten die u later kunt wijzigen. MCP: `add_accessory`, `set_accessory`.
 
-Een zachte klauw kan uitgaan van een van negen standaardvoorinstellingen: klauwen van 4 in van 4 x 2 x 1 en 4 x 1.5 x 1, een klauw van 5 in van 5.2 x 2 x 1, klauwen van 6 in van 6 x 2 x 0.75, 6 x 2 x 1, 6 x 2 x 1.5 en 6 x 2.5 x 1, en klauwen van 8 in van 8 x 3 x 1 en 8 x 3 x 1.5 (lengte x hoogte x dikte, in inch). De lijst is een hulpmiddel, geen catalogus van een leverancier. Een klauw legt ook de hartafstanden van de bouten, de schroef (platte tekst van ten hoogste 40 tekens) en het materiaal vast, `aluminum` of `steel`. De hartafstanden van de bouten moeten positief zijn en kleiner dan de klauwbreedte. Nog niets leest het materiaal uit. MCP `add_accessory` accepteert `preset`; `add_accessory` en `set_accessory` accepteren `bolt_centres`, `screw` en `material`. Oudere projecten worden ongewijzigd geladen.
+Een zachte bek kan uitgaan van een van negen standaardvoorinstellingen: bekken van 4 in van 4 x 2 x 1 en 4 x 1.5 x 1, een bek van 5 in van 5.2 x 2 x 1, bekken van 6 in van 6 x 2 x 0.75, 6 x 2 x 1, 6 x 2 x 1.5 en 6 x 2.5 x 1, en bekken van 8 in van 8 x 3 x 1 en 8 x 3 x 1.5 (lengte x hoogte x dikte, in inch). De lijst is een hulpmiddel, geen catalogus van een leverancier. Een bek legt ook de hartafstanden van de bouten, de schroef (platte tekst van ten hoogste 40 tekens) en het materiaal vast, `aluminum` of `steel`. De hartafstanden van de bouten moeten positief zijn en kleiner dan de bekbreedte. Nog niets leest het materiaal uit. MCP `add_accessory` accepteert `preset`; `add_accessory` en `set_accessory` accepteren `bolt_centres`, `screw` en `material`. Oudere projecten worden ongewijzigd geladen.
 
-![Ingebouwde bankschroef van zes inch die het materiaal op parallelstukken vasthoudt, met gereedschapsbanen voor vlakfrezen en contour die vrij blijven van de klauwen](../../../images/guide/workholding-vise-toolpath.png)
+![Ingebouwde bankschroef van zes inch die het materiaal op parallelstukken vasthoudt, met gereedschapsbanen voor vlakfrezen en contour die vrij blijven van de bekken](../../../images/guide/workholding-vise-toolpath.png)
 
 Hetzelfde dialoogvenster voegt een klauwplaat voor de draaibank toe: een 3-klauwplaat, een 4-klauwplaat of een klauwplaat met spantang. Als **Fit to the stock** is aangevinkt, sluit de klauwplaat op het ronde materiaal van de opspanning, met het voorvlak tegen de onderkant van het materiaal; het vakje is bij het openen al aangevinkt wanneer het materiaal rond is. Een klauwplaat met klauwen heeft nog twee keuzes:
 
@@ -36,7 +36,7 @@ Hetzelfde dialoogvenster voegt een klauwplaat voor de draaibank toe: een 3-klauw
 
 ## Opspanplaten en modulaire bankschroeven
 
-**Add fixture plate…** voegt een rasterplaat (gereedschapsplaat) toe: afmetingen, steek van de gaten, afstand tot het eerste gat en schroefdraad. Posities op het raster worden benoemd zoals een cel in een spreadsheet. Een rij van een opspanplaat biedt **Add mod vise pair…**: een vast klauwblok en een verstelbaar klauwblok die in gekozen rastergaten worden vastgeschroefd, met **Place pair**. **Edit jaw block…** heeft **Set figures** en **Re-fit to stock**. Van een geïmporteerde opspanplaat kan het raster worden gedetecteerd. Ingebouwde opspanplaten worden massief getekend (gaten gevuld), wat voor de controles de veilige kant is. MCP: `add_fixture_plate`, `set_fixture_plate`, `add_mod_vise_pair`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`.
+**Add fixture plate…** voegt een rasterplaat (gereedschapsplaat) toe: afmetingen, steek van de gaten, afstand tot het eerste gat en schroefdraad. Posities op het raster worden benoemd zoals een cel in een spreadsheet. Een rij van een opspanplaat biedt **Add mod vise pair…**: een vast bekblok en een verstelbaar bekblok die in gekozen rastergaten worden vastgeschroefd, met **Place pair**. **Edit jaw block…** heeft **Set figures** en **Re-fit to stock**. Van een geïmporteerde opspanplaat kan het raster worden gedetecteerd. Ingebouwde opspanplaten worden massief getekend (gaten gevuld), wat voor de controles de veilige kant is. MCP: `add_fixture_plate`, `set_fixture_plate`, `add_mod_vise_pair`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`.
 
 ## Geïmporteerde werkstukhouders en de bibliotheek
 
@@ -44,7 +44,7 @@ Hetzelfde dialoogvenster voegt een klauwplaat voor de draaibank toe: een 3-klauw
 
 De bibliotheekvensters tonen bovenaan het bibliotheekbestand en houden hun knoppen in een vaste voettekstbalk. **Save fixture to library** heeft een selectievakje voor elke werkstukhouder van de opspanning, een keuze **Placed by** (**Model origin** of **Bottom centre**) en een optionele **Note**. **Insert from library** toont de bewaarde werkstukhouders met hun aantal facetten en notitie, en vraagt de referentiepositie (X, Y, Z en drie draaiingen) waar de werkstukhouder in de opspanning komt. De vragen **Replace in the library** en **Delete from the library** openen boven het venster: verwijderen wijzigt het bibliotheekbestand en kan niet ongedaan worden gemaakt. Enter beantwoordt geen van beide vragen; klik op **Replace** of **Delete**, en Cancel of Escape houdt het venster open en sluit alleen de vraag.
 
-Plaats een werkstukhouder op zijn rij met **Place…** (X, Y, Z en yaw) of met **Locate part…**, dat een vlak of hoekpunt van het stuk koppelt aan een vlak of hoekpunt van de werkstukhouder (een tot drie koppelingen, zoals een bodem, een klauw en een aanslag). Een plaatsing waarbij het stuk of het materiaal in de werkstukhouder komt te liggen, geeft een waarschuwing die beide noemt, met een punt nabij de overlapping. Het is een waarschuwing, geen weigering, omdat een bankschroef vaak gesloten op een nominaal stuk wordt getekend.
+Plaats een werkstukhouder op zijn rij met **Place…** (X, Y, Z en yaw) of met **Locate part…**, dat een vlak of hoekpunt van het stuk koppelt aan een vlak of hoekpunt van de werkstukhouder (een tot drie koppelingen, zoals een bodem, een bek en een aanslag). Een plaatsing waarbij het stuk of het materiaal in de werkstukhouder komt te liggen, geeft een waarschuwing die beide noemt, met een punt nabij de overlapping. Het is een waarschuwing, geen weigering, omdat een bankschroef vaak gesloten op een nominaal stuk wordt getekend.
 
 ## Werkstukopspanning bij het draaien
 
@@ -66,7 +66,7 @@ CamCraft heeft geen model van een vacuümtafel of lamellentafel. Voor een vlakke
 
 ## Tweede opspanningen
 
-**New setup** met **Carry stock and WCS over** aangevinkt kopieert het materiaal en de nulpuntverschuiving; plaats de kopie opnieuw om het opnieuw opspannen te beschrijven. Een opspanning waarvan de materiaalbron is wat de eerdere opspanning heeft overgelaten, leest haar werkstukhouders ten opzichte van dat overgenomen lichaam. Een klauw van een bankschroef of een klem die in materiaal zit dat de eerdere opspanning heeft laten staan, wordt geweigerd: de werkstukhouder van de opspanning "stands inside the stock carried from" (staat in het materiaal dat is overgenomen van) de eerdere opspanning, dus verplaats de werkstukhouder of controleer de opspanwijze opnieuw. Zachte klauwen voor bewerking 2 zijn een accessoire in de tweede opspanning. Zie [Opspanningen](@/guide/set-up/setups.md).
+**New setup** met **Carry stock and WCS over** aangevinkt kopieert het materiaal en de nulpuntverschuiving; plaats de kopie opnieuw om het opnieuw opspannen te beschrijven. Een opspanning waarvan de materiaalbron is wat de eerdere opspanning heeft overgelaten, leest haar werkstukhouders ten opzichte van dat overgenomen lichaam. Een bek van een bankschroef of een klem die in materiaal zit dat de eerdere opspanning heeft laten staan, wordt geweigerd: de werkstukhouder van de opspanning "stands inside the stock carried from" (staat in het materiaal dat is overgenomen van) de eerdere opspanning, dus verplaats de werkstukhouder of controleer de opspanwijze opnieuw. Zachte bekken voor bewerking 2 zijn een accessoire in de tweede opspanning. Zie [Opspanningen](@/guide/set-up/setups.md).
 
 ## Veelvoorkomende weigeringen
 
@@ -83,7 +83,7 @@ CamCraft heeft geen model van een vacuümtafel of lamellentafel. Voor een vlakke
 
 ## Weggelaten
 
-Het snijden van zachte klauwen en de centers van de losse kop hebben geen eigen model in CamCraft. Een uitsteeklengte die korter is dan de diepte van een bankschroef, blijkt alleen doordat de gereedschapshouder of het gereedschap de klauw raakt, niet uit een eigen melding.
+Het snijden van zachte bekken en de centers van de losse kop hebben geen eigen model in CamCraft. Een uitsteeklengte die korter is dan de diepte van een bankschroef, blijkt alleen doordat de gereedschapshouder of het gereedschap de bek raakt, niet uit een eigen melding.
 
 ---
 

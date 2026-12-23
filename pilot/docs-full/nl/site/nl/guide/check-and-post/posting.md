@@ -202,7 +202,7 @@ Door de controlepoort komen betekent dat CamCraft niets verkeerds aan het progra
 
 ## Posten zonder venster
 
-Het opdrachtregelgereedschap `camcraft-cli` kan CamCraft zonder het venster aansturen, ook als MCP-server voor AI-agents (zie [AI-agents (MCP)](@/guide/automate/mcp.md)). Het zelfstandige gereedschap `post` voert een `.cps`-script uit over een cutter-location-bestand; het voert de bovenstaande documentcontroles niet uit, dus de uitvoer ervan is niet geverifieerd.
+Het opdrachtregelgereedschap `camcraft-cli` kan CamCraft zonder het venster aansturen, ook als MCP-server voor AI-agents (zie [AI-agents (MCP)](@/guide/automate/mcp.md)). De zelfstandige tool `post` voert een `.cps`-script uit over een cutter-location-bestand; hij voert de bovenstaande documentcontroles niet uit, dus de uitvoer ervan is niet geverifieerd.
 
 In welke eenheid het programma is geschreven en vanwaar de coördinaten worden gemeten, staat op [Eenheden en coördinaten](@/guide/reference/units-and-coordinates.md).
 

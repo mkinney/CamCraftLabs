@@ -90,7 +90,7 @@
 {"hash": "44004fdfdfbb291b", "source": "Height of a ribbon cell", "text": "Hoogte van een lintcel", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "8941df61468d1af8", "source": "24 to 96", "text": "24 tot 96", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "6a1a1fbf58bff3c3", "source": "Largest width of a ribbon cell", "text": "Grootste breedte van een lintcel", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
-{"hash": "2ddf59b82a2d251d", "source": "Edge of a ribbon glyph", "text": "Rand van een lintglief", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
+{"hash": "2ddf59b82a2d251d", "source": "Edge of a ribbon glyph", "text": "Zijde van een lintglief", "model": "grok-4.7, claude-opus-5-6 read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "0d49b26aae814dde", "source": "8 to 64", "text": "8 tot 64", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "3f55d72a1d9b86df", "source": "Caption under a ribbon glyph", "text": "Bijschrift onder een lintglief", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "35036418963e1bbf", "source": "6 to 32", "text": "6 tot 32", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
@@ -104,14 +104,14 @@
 {"hash": "f7f2e0fcee5542ca", "source": "Gap from the cell box to the caption row", "text": "Tussenruimte van het celvak tot de bijschriftrij", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "06aeb855be41d23b", "source": "Height of the caption row", "text": "Hoogte van de bijschriftrij", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "5fa2a4d08668d82f", "source": "Gap below the caption row", "text": "Tussenruimte onder de bijschriftrij", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
-{"hash": "59831335562cf4e1", "source": "Edge of a browser tree glyph", "text": "Rand van een glief van de browserboom", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
+{"hash": "59831335562cf4e1", "source": "Edge of a browser tree glyph", "text": "Zijde van een glief van de browserboom", "model": "grok-4.7, claude-opus-5-6 read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "c50e2dfb67ee2b57", "source": "Left inset of the browser tree root", "text": "Linker inzet van de wortel van de browserboom", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "9ad4dcbb1aa9bf4e", "source": "Indent for each level of the browser tree", "text": "Inspringing voor elk niveau van de browserboom", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "815a6b1c7295fa4e", "source": "Width kept for the visibility eye of a browser row", "text": "Breedte vrijgehouden voor het zichtbaarheidsoog van een browserrij", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "4f55d13cae6c0df2", "source": "Padding of a browser header and row", "text": "Opvulling van een browserkop en een browserrij", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "3607b327d44b6ba5", "source": "Gap from a browser row label to its suffix", "text": "Tussenruimte van het label van een browserrij tot het achtervoegsel ervan", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "5b22a7b1cf6729c4", "source": "Extra size of a browser header font", "text": "Extra grootte van het lettertype van een browserkop", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
-{"hash": "a2d33aabbf9486cc", "source": "Line width of an active rule, a row highlight and a drop target", "text": "Lijndikte van een actieve regel, een rijmarkering en een neerzetdoel", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
+{"hash": "a2d33aabbf9486cc", "source": "Line width of an active rule, a row highlight and a drop target", "text": "Lijndikte van een actieve lijn, een rijmarkering en een neerzetdoel", "model": "grok-4.7, claude-opus-5-6 read 3", "date": "2026-12-23", "reviewed": "no", "other_sense": []}
 {"hash": "ede3b886bf783785", "source": "0.5 to 8", "text": "0.5 tot 8", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "dfad879db214d347", "source": "Space between the edge of a floating window and its contents", "text": "Ruimte tussen de rand van een zwevend venster en de inhoud ervan", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}
 {"hash": "789502c2a09352b0", "source": "Height of the bottom status strip", "text": "Hoogte van de onderste statusstrook", "model": "grok-4.7", "date": "2026-12-21", "reviewed": "no", "other_sense": []}

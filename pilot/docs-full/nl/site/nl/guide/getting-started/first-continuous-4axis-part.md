@@ -134,7 +134,7 @@ Klik op {{ <icon name="act-show-paths" /> }} **Paths** en bekijk de gereedschaps
 
 De voedingsbewegingen maken gangen langs de staaf. Een gang loopt bij één A-hoek langs de staaf. Aan het vrije uiteinde gaat hij voorbij het einde van het model, draait A over het kopvlak en loopt bij een andere hoek terug. Aan het uiteinde bij de klauwplaat stopt het gereedschap op X-1.25, gaat naar buiten tot de straal van de veiligheidsafstand, draait A daar in ijlgang in kleine stappen en komt weer naar binnen.
 
-**Het vrije kopvlak.** Aan het vrije uiteinde gaan de gangen 1/16 in (de gereedschapsstraal) voorbij het model, en daar gaat het gereedschap langs het kopvlak omlaag tot de A-hartlijn: het programma heeft voedingsbewegingen op X0.0625 met Z onder 0. Dit is een lege snede, omdat het materiaal bij X0 eindigt.
+**Het vrije kopvlak.** Aan het vrije uiteinde gaan de gangen 1/16 in (de gereedschapsstraal) voorbij het model, en daar gaat het gereedschap langs het kopvlak omlaag tot de A-hartlijn: het programma heeft voedingsbewegingen op X0.0625 met Z onder 0. Dit is lucht, omdat het materiaal bij X0 eindigt.
 
 <a id="the-chuck-side-end-face"></a>
 

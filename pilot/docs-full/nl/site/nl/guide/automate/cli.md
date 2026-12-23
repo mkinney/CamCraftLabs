@@ -29,11 +29,11 @@ Het venster accepteert `.stl`, `.obj`, `.step`, `.stp`, native `.sc`- en `.solid
 
 Meer dan één bestand, een onbekende extensie of een pad dat geen bestand is, wordt geweigerd met een melding die het geweigerde bij naam noemt (`open refused: ...`). Het venster start dan toch met een leeg project. Dit stuurt geen bestanden door naar een venster dat al actief is. Op macOS werkt het doorgeven van het pad aan het uitvoerbare bestand; bestandsgebeurtenissen van `open -a` worden door deze route via het opstartargument niet ondersteund.
 
-`camcraft-ui --read-only job.cc` opent het project alleen-lezen. Gebruik dit voor een meegeleverd voorbeeld, een vrijgegeven job of een referentiekopie in een gedeelde map. U kunt wijzigingen aanbrengen. Save schrijft niet over het geopende bestand heen: het opent Save As. Kies een ander pad om uw eigen kopie op te slaan en die verder te bewerken. Het geopende bestand kiezen in Save As wordt geweigerd. De titelbalk vermeldt **(read-only)** totdat u in een ander bestand opslaat. Een modelbestand wordt zoals gewoonlijk geïmporteerd, omdat een import een nieuw project maakt. Een agent krijgt hetzelfde resultaat met het MCP-gereedschap `open_project` en `read_only: true`.
+`camcraft-ui --read-only job.cc` opent het project alleen-lezen. Gebruik dit voor een meegeleverd voorbeeld, een vrijgegeven job of een referentiekopie in een gedeelde map. U kunt wijzigingen aanbrengen. Save schrijft niet over het geopende bestand heen: het opent Save As. Kies een ander pad om uw eigen kopie op te slaan en die verder te bewerken. Het geopende bestand kiezen in Save As wordt geweigerd. De titelbalk vermeldt **(read-only)** totdat u in een ander bestand opslaat. Een modelbestand wordt zoals gewoonlijk geïmporteerd, omdat een import een nieuw project maakt. Een agent krijgt hetzelfde resultaat met de MCP-tool `open_project` en `read_only: true`.
 
 ## Een actief venster besturen
 
-Start eerst CamCraft. De `--ui`-route stuurt dezelfde [MCP-gereedschappen](@/guide/automate/mcp.md) naar dat venster. Elke aanroep werkt op het eigen document en de eigen geschiedenis voor ongedaan maken van het venster: wijzigingen verschijnen daar, en **Ctrl+Z** maakt ze ongedaan. Er wordt nooit teruggevallen op een apart headless document.
+Start eerst CamCraft. De `--ui`-route stuurt dezelfde [MCP-tools](@/guide/automate/mcp.md) naar dat venster. Elke aanroep werkt op het eigen document en de eigen geschiedenis voor ongedaan maken van het venster: wijzigingen verschijnen daar, en **Ctrl+Z** maakt ze ongedaan. Er wordt nooit teruggevallen op een apart headless document.
 
 Gebruik deze opdrachtvormen (geen vastgelegde uitvoer):
 
@@ -44,11 +44,11 @@ camcraft-cli --ui [--window <pid|project>] mcp
 camcraft-cli --ui --help
 ```
 
-`windows` toont de proces-ID's, versies en paden van geopende projecten uit de detectiebestanden. Een gecrasht venster kan een verouderd bestand achterlaten. Kies bij meerdere vensters er een met `--window` en de proces-ID of het pad van het geopende project. `call` verwacht de naam van een MCP-gereedschap en een optioneel JSON-object. Het drukt het antwoord van het gereedschap af. `mcp` verbindt de stdio-MCP-sessie van een agent met het venster; het start geen ander document. `script` en `process` accepteren `--ui` niet.
+`windows` toont de proces-ID's, versies en paden van geopende projecten uit de detectiebestanden. Een gecrasht venster kan een verouderd bestand achterlaten. Kies bij meerdere vensters er een met `--window` en de proces-ID of het pad van het geopende project. `call` verwacht de naam van een MCP-tool en een optioneel JSON-object. Het drukt het antwoord van de tool af. `mcp` verbindt de stdio-MCP-sessie van een agent met het venster; het start geen ander document. `script` en `process` accepteren `--ui` niet.
 
 - Geen actief venster (of alleen verouderde of niet-bewezen koppelingsbestanden): afsluitcode 3, er is niets uitgevoerd.
 - Meerdere vensters zonder selectie, of ongeldige argumenten: afsluitcode 2.
-- Een geweigerde aanroep van een gereedschap: afsluitcode 1.
+- Een geweigerde aanroep van een MCP-tool: afsluitcode 1.
 - Een venster dat bezig is met een andere opdracht: afsluitcode 4. De koppeling bedient één client tegelijk. Zolang een actieve opdracht (zoals een lange `generate`) of een open `--ui mcp`-sessie de koppeling bezet houdt, wacht een tweede `call`- of `mcp`-verbinding maximaal 5 seconden op de handshake, drukt `is busy with another call (nothing ran)` af met de proces-ID en het project van het venster (of `an unsaved document`) en sluit af met afsluitcode 4. Wacht tot de actieve aanroep klaar is en probeer het opnieuw, in plaats van het venster opnieuw te starten of koppelingsbestanden te verwijderen.
 - Een geslaagde aanroep: afsluitcode 0.
 

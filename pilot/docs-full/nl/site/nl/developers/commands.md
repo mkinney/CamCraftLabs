@@ -33,7 +33,7 @@ Een commando controleert zijn invoer wanneer het wordt opgebouwd, niet wanneer h
 
 ## Commando's worden geleverd met een MCP-tool
 
-`camcraft-cli mcp` start een Model Context Protocol-server waarmee een AI-agent CamCraft kan aansturen; de gereedschappen ervan (in `crates/app/src/mcp/`) roepen dezelfde commando's aan die ongedaan kunnen worden gemaakt en die de GUI gebruikt. Hoe u de server start en gebruikt, staat in de [handleiding over AI-agents (MCP)](@/guide/automate/mcp.md). Een pull request dat een commando voor de gebruiker toevoegt, voegt ook het bijbehorende MCP-gereedschap toe, of maakt daarvoor een vervolg-issue aan.
+`camcraft-cli mcp` start een Model Context Protocol-server waarmee een AI-agent CamCraft kan aansturen; de tools ervan (in `crates/app/src/mcp/`) roepen dezelfde commando's aan die ongedaan kunnen worden gemaakt en die de GUI gebruikt. Hoe u de server start en gebruikt, staat in de [handleiding over AI-agents (MCP)](@/guide/automate/mcp.md). Een pull request dat een commando voor de gebruiker toevoegt, voegt ook de bijbehorende MCP-tool toe, of maakt daarvoor een vervolg-issue aan.
 
 ## Verwijderen geeft alles vrij
 

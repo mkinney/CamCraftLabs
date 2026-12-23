@@ -28,7 +28,7 @@ weight = 6
 - **Stock to leave** is de toegave voor de eindbewerking.
 - **Setups** nemen het materiaal en de nulpuntverschuiving mee van de ene opspanning naar de andere (**Carry stock and WCS over**), en een latere opspanning kan het materiaal zien dat een eerdere heeft overgelaten. Zie [Opspanningen](@/guide/set-up/setups.md).
 
-CamCraft leest geen toleranties uit het model en controleert een geprogrammeerde maat niet aan de hand van een tekening. Het programma is een baan in de richting van de geometrie van het model; of het stuk aan de tekening voldoet, wordt bepaald door het te meten. De nauwkeurigheid van de opspanning bij opnieuw opspannen hangt af van uw werkstukopspanning en het aantasten; CamCraft kan die niet verifiëren.
+CamCraft leest geen toleranties uit het model en controleert een geprogrammeerde maat niet aan de hand van een tekening. Het programma is een baan in de richting van de geometrie van het model; of het stuk aan de tekening voldoet, wordt bepaald door het te meten. De nauwkeurigheid van de opspanning bij opnieuw opspannen hangt af van uw werkstukopspanning en van hoe u het nulpunt door aanraken instelt; CamCraft kan dat niet verifiëren.
 
 ---
 

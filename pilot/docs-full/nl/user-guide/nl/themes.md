@@ -101,7 +101,7 @@ Om de hele UI groter of kleiner te maken, wijzig deze maten niet. Gebruik **Sett
 | `row_height` | Hoogte van een rij van de browserboom | 12 tot 64 |
 | `cell_h` | Hoogte van een lintcel | 24 tot 96 |
 | `cell_w` | Grootste breedte van een lintcel | 24 tot 96 |
-| `glyph_px` | Rand van een lintglief | 8 tot 64 |
+| `glyph_px` | Zijde van een lintglief | 8 tot 64 |
 | `font_label` | Bijschrift onder een lintglief | 6 tot 32 |
 | `font_label_min` | Kleinste grootte van een lintbijschrift dat te lang is voor de cel. Het is nooit groter dan `font_label` | 6 tot 32 |
 | `font_caption` | Bijschrift van een lintgroep | 6 tot 32 |
@@ -112,14 +112,14 @@ Om de hele UI groter of kleiner te maken, wijzig deze maten niet. Gebruik **Sett
 | `ribbon_caption_gap` | Tussenruimte van het celvak tot de bijschriftrij | 0 tot 24 |
 | `ribbon_caption_row_h` | Hoogte van de bijschriftrij | 12 tot 48 |
 | `ribbon_bottom_gap` | Tussenruimte onder de bijschriftrij | 0 tot 24 |
-| `tree_glyph_px` | Rand van een glief van de browserboom | 8 tot 64 |
+| `tree_glyph_px` | Zijde van een glief van de browserboom | 8 tot 64 |
 | `tree_inset_x` | Linker inzet van de wortel van de browserboom | 0 tot 32 |
 | `tree_indent` | Inspringing voor elk niveau van de browserboom | 0 tot 32 |
 | `tree_eye_reserve` | Breedte vrijgehouden voor het zichtbaarheidsoog van een browserrij | 12 tot 64 |
 | `tree_pad_x`, `tree_pad_y` | Opvulling van een browserkop en een browserrij | 0 tot 32 |
 | `tree_suffix_gap` | Tussenruimte van het label van een browserrij tot het achtervoegsel ervan | 0 tot 32 |
 | `tree_header_boost` | Extra grootte van het lettertype van een browserkop | 0 tot 12 |
-| `highlight_stroke_px` | Lijndikte van een actieve regel, een rijmarkering en een neerzetdoel | 0.5 tot 8 |
+| `highlight_stroke_px` | Lijndikte van een actieve lijn, een rijmarkering en een neerzetdoel | 0.5 tot 8 |
 | `window_margin` | Ruimte tussen de rand van een zwevend venster en de inhoud ervan | 0 tot 24 |
 | `status_h` | Hoogte van de onderste statusstrook | 16 tot 64 |
 | `ribbon_tab_pad_x` | Ruimte aan elke zijde van een naam van een linttabblad | 2 tot 32 |

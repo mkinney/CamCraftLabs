@@ -16,7 +16,7 @@ weight = 2
 
 **Diameter in verhouding tot het stuk.** Een gereedschap kan geen binnenhoek snijden die scherper is dan zijn eigen radius, dus de kleinste afrondingsstraal van een binnenhoek begrenst het grootste gereedschap voor de eindbewerking van die hoek. Voor het afruwen kunt u een groter gereedschap gebruiken; een kleiner ruimt daarna op wat overblijft (restbewerking, zie [Gereedschapsbaanstrategie](@/guide/fundamentals/toolpath-strategy.md)). In een smalle kamer moet het gereedschap ook in de smalste breedte passen, met ruimte om te bewegen.
 
-**Spaangroeven en materiaal.** Minder spaangroeven laten meer ruimte voor spanen, wat geschikt is voor zacht, taai materiaal en diepe gleuven. Meer spaangroeven maken een hogere aanzet bij dezelfde aanzet per tand mogelijk en geven een fijner oppervlak in harder materiaal. Hardmetaal loopt sneller en is stijver dan HSS, maar brokkelt gemakkelijker af bij stootbelasting.
+**Spaangroeven en materiaal.** Minder spaangroeven laten meer ruimte voor spanen, wat geschikt is voor zacht, taai materiaal en diepe gleuven. Meer spaangroeven maken een hogere voeding bij dezelfde aanzet per tand mogelijk en geven een fijner oppervlak in harder materiaal. Hardmetaal loopt sneller en is stijver dan HSS, maar brokkelt gemakkelijker af bij stootbelasting.
 
 **Veiligheidsafstand van de gereedschapshouder.** De gereedschapshouder is breder dan het snijgereedschap. Wanneer u langs een wand omlaag of in een kamer reikt, kan de gereedschapshouder of de schacht het stuk of een klem raken voordat de punt dat doet.
 

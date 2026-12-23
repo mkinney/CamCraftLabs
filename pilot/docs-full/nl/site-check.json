@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 9324,
-    "ok": 7767,
-    "other_sense": 1501,
+    "ok": 7687,
+    "other_sense": 1581,
     "violations": [
      {
       "page": "guide/_index.md",

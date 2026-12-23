@@ -8,7 +8,7 @@
 
 Eén externe MCP-client, zoals Claude Code, kan in één gesprek verbinding maken met beide desktopapps. SolidCraft maakt het stuk. CamCraft importeert de opgeslagen geometrie en maakt het programma voor de sneden ervan. Dit is niet de ingebouwde AI Chat van CamCraft die als SolidCraft-client optreedt.
 
-Deze gids gebruikt lokale bestanden en twee zichtbare desktopvensters. De gids stopt bij softwareverificatie. De gids laat geen machine draaien en toont niet aan dat de machine veilig is. De opdrachtvoorbeelden zijn gecontroleerd aan de hand van bron en help, niet uitgevoerd als een volledige sessie met twee apps. Gebruik de gereedschapsschema's van uw geïnstalleerde versies.
+Deze gids gebruikt lokale bestanden en twee zichtbare desktopvensters. De gids stopt bij softwareverificatie. De gids laat geen machine draaien en toont niet aan dat de machine veilig is. De opdrachtvoorbeelden zijn gecontroleerd aan de hand van bron en help, niet uitgevoerd als een volledige sessie met twee apps. Gebruik de toolschema's van uw geïnstalleerde versies.
 
 ## Verbind beide vensters
 
@@ -42,7 +42,7 @@ Voeg voor Claude Code deze vermeldingen samen in het `.mcp.json` van het project
 
 Start de client opnieuw en keur de twee serververmeldingen goed. Elke server aan de clientzijde spreekt MCP via stdio. Elke CLI vormt de brug naar het eigen appvenster. Gebruik voor een andere MCP-client het stdio-serverconfiguratieformaat daarvan met dezelfde opdrachten en argumentarrays; `.mcp.json` is specifiek voor Claude Code. Registreer deze poorten niet als Streamable HTTP-eindpunten.
 
-Gebruik de gereedschapslijst van de client om beide verbindingen te bevestigen. Vraag SolidCraft om `version {}` en `inspect_design {}`. Vraag CamCraft om `get_job {}`. Bevestig dat de antwoorden de bedoelde vensters beschrijven voordat u wijzigingen aanbrengt. De client kan gereedschapsnamen een servernaam als voorvoegsel geven. In deze gids identificeren **SolidCraft** en **CamCraft** de server; de namen in de code zijn de gereedschappen die elke server publiceert, vóór clientspecifieke voorvoegsels.
+Gebruik de toollijst van de client om beide verbindingen te bevestigen. Vraag SolidCraft om `version {}` en `inspect_design {}`. Vraag CamCraft om `get_job {}`. Bevestig dat de antwoorden de bedoelde vensters beschrijven voordat u wijzigingen aanbrengt. De client kan toolnamen een servernaam als voorvoegsel geven. In deze gids identificeren **SolidCraft** en **CamCraft** de server; de namen in de code zijn de tools die elke server publiceert, vóór clientspecifieke voorvoegsels.
 
 Zonder `--connect` maakt CamCraft een apart headless document. Het venster toont die wijzigingen niet. De headless server registreert modelkoppelingen, maar laat de bestandsbewaker van het venster niet draaien.
 
@@ -50,11 +50,11 @@ Zonder `--connect` maakt CamCraft een apart headless document. Het venster toont
 
 Gebruik lege voorbeelddocumenten, geen bestaande opgave. Sla bestaand werk op voordat u begint. Zeg tegen de agent:
 
-> Gebruik SolidCraft om één dikke plaat in millimeters te maken, 40 bij 30 bij 10, met één doorlopend gat van 6 mm op X20 Y15. Sla het lokaal op. Importeer het in CamCraft en bereid één boorbewerking voor op een vooraf op maat gemaakt werkstuk. Genereer en verifieer, maar post niet. Vraag vóór machine- of postwijzigingen. Stop bij elke fout of onverwachte maat. Stuur geen schermafbeeldingen of CAD-gegevens naar een cloudaanbieder zonder mijn uitdrukkelijke toestemming.
+> Gebruik SolidCraft om één plaat in millimeters te maken, 40 bij 30 bij 10, met één doorlopend gat van 6 mm op X20 Y15. Sla het lokaal op. Importeer het in CamCraft en bereid één boorbewerking voor op een onbewerkt stuk dat vooraf op maat is gemaakt. Genereer en verifieer, maar post niet. Vraag vóór machine- of postwijzigingen. Stop bij elke fout of onverwachte maat. Stuur geen schermafbeeldingen of CAD-gegevens naar een cloudaanbieder zonder mijn uitdrukkelijke toestemming.
 
 ### 1. Maak en sla het stuk op in SolidCraft
 
-Controleer dat de documenteenheden van SolidCraft millimeters zijn. Gebruik het gereedschap `describe_command` daarvan met `{"id":"solid.box"}` en `{"id":"solid.hole"}` om de geïnstalleerde opdrachtcontracten te controleren. De openbare [modelleerreferentie](https://github.com/tangency-labs/solidcraft/blob/69ac4646de58dc64befd804157e95120a1622803/skills/solidcraft-modeling/reference.md) documenteert deze opdrachtvormen. Stuur elke rij naar **SolidCraft**, op volgorde:
+Controleer dat de documenteenheden van SolidCraft millimeters zijn. Gebruik de tool `describe_command` daarvan met `{"id":"solid.box"}` en `{"id":"solid.hole"}` om de geïnstalleerde opdrachtcontracten te controleren. De openbare [modelleerreferentie](https://github.com/tangency-labs/solidcraft/blob/69ac4646de58dc64befd804157e95120a1622803/skills/solidcraft-modeling/reference.md) documenteert deze opdrachtvormen. Stuur elke rij naar **SolidCraft**, op volgorde:
 
 | Gereedschap | Argumenten |
 |---|---|
@@ -64,7 +64,7 @@ Controleer dat de documenteenheden van SolidCraft millimeters zijn. Gebruik het 
 | `inspect_design` | `{}` |
 | `save` | `{"path":"/home/USER/cad-cam-demo/plate.sc"}` |
 
-De box begint in de lage hoek, niet in het midden. Een gat zonder `depth` gaat door alles. Controleer op één definitief lichaam, grenzen van [0,0,0] tot [40,30,10], en het gat door het bovenvlak. Inspecteer kenmerkfouten vóór het opslaan. Houd de native modelcache ingeschakeld bij het opslaan van `.sc`. Behandel een succesmelding van een gereedschap niet als bewijs van de vorm.
+De box begint in de lage hoek, niet in het midden. Een gat zonder `depth` gaat door alles. Controleer op één definitief lichaam, grenzen van [0,0,0] tot [40,30,10], en het gat door het bovenvlak. Inspecteer kenmerkfouten vóór het opslaan. Houd de native modelcache ingeschakeld bij het opslaan van `.sc`. Behandel een succesmelding van een tool niet als bewijs van de vorm.
 
 CamCraft leest `.sc`- en `.solidcraft`-containers, maar alleen hun gecachte eindgeometrie. Het speelt de parameters, schetsen of kenmerkgeschiedenis van SolidCraft niet opnieuw af. De huidige lezer vereist:
 
@@ -90,7 +90,7 @@ Stuur deze aanroepen naar **CamCraft**. Sta in het venster alleen het lezen van 
 
 Een import uit een bestand koppelt het model al. Inspecteer `models[].source` in `get_job`: het legt `path` en `sha256` vast. Bevestig de maten en de oriëntatie in het venster. Een naam die een model al gebruikt, werkt dat model bij, dus gebruik `Plate` niet opnieuw voor een niet-verwant stuk.
 
-Om een bestaand model expliciet te koppelen, gebruik **CamCraft** `set_model_link` met `{"model":"Plate","path":"/home/USER/cad-cam-demo/plate.sc"}`. Dit legt de huidige bestandsdigest vast; het importeert het bestand **niet**. Gebruik `import_model` om andere geometrie te synchroniseren vóór het instellen van een koppeling. Gebruik `{"model":"Plate","path":null}` met hetzelfde gereedschap om het bewaken te stoppen. `set_model_link` staat in het register dat `tools.rs::all()` opbouwt. `LinkWatch` is een interne vensterservice, geen MCP-gereedschap om aan te roepen.
+Om een bestaand model expliciet te koppelen, gebruik **CamCraft** `set_model_link` met `{"model":"Plate","path":"/home/USER/cad-cam-demo/plate.sc"}`. Dit legt de huidige bestandsdigest vast; het importeert het bestand **niet**. Gebruik `import_model` om andere geometrie te synchroniseren vóór het instellen van een koppeling. Gebruik `{"model":"Plate","path":null}` met dezelfde tool om het bewaken te stoppen. `set_model_link` staat in het register dat `tools.rs::all()` opbouwt. `LinkWatch` is een interne vensterservice, geen MCP-tool om aan te roepen.
 
 ### 3. Maak de boorbewerking in CamCraft
 
