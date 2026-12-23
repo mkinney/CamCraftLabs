@@ -6,7 +6,7 @@
 mod data_ids;
 
 use data_ids::check::{file, files_of, problems};
-use machinability::data_texts::{FINISH, MACHINES, MATERIALS, PLAIN, RULE};
+use machinability::data_texts::{FINISH, FREEFORM, MACHINES, MATERIALS, PLAIN, RULE};
 use serde_json::Value;
 
 fn assert_good(found: Vec<String>) {
@@ -79,12 +79,38 @@ fn the_materials_and_the_finish_have_their_texts_by_id() {
 }
 
 #[test]
+fn the_material_words_of_the_3d_finishing_feeds_have_ids() {
+    let freeform = file("data/machinability/freeform.json");
+    assert_good(problems::<machinability::freeform::Table>(
+        &FREEFORM, &freeform,
+    ));
+    // The material word of each feed row and nothing else: no source, and no group that the code
+    // matches.
+    let words: Vec<String> = FREEFORM
+        .english("", &freeform[0].1)
+        .expect("json")
+        .into_iter()
+        .map(|(id, en)| {
+            assert!(
+                id.starts_with("machinability.freeform.feeds.") && id.ends_with(".material"),
+                "{id}"
+            );
+            en
+        })
+        .collect();
+    let table = machinability::freeform::table().expect("table");
+    let rows: Vec<&String> = table.feeds.iter().map(|f| &f.material).collect();
+    assert_eq!(words.iter().collect::<Vec<_>>(), rows);
+    assert!(words.iter().any(|w| w == "steel"), "{words:?}");
+}
+
+#[test]
 fn the_files_without_texts_are_named() {
     assert_good(problems::<Value>(
         &MACHINES,
         &file("data/machinability/machines.json"),
     ));
-    for name in ["rules", "freeform", "counterbores", "threads"] {
+    for name in ["rules", "counterbores", "threads"] {
         let path = format!("data/machinability/{name}.json");
         assert_good(problems::<Value>(&PLAIN, &file(&path)));
     }
@@ -99,7 +125,9 @@ fn a_catalog_may_translate_the_data_texts() {
     let (id, _) = data.iter().find(|(_, en)| en == "honing").expect("honing");
     let with = data_ids::with_language("zz", id, "Honen");
     assert_good(data_ids::catalog_problems(&with));
-    assert_eq!(with.problems().len(), 1);
+    // One more than without it: the catalogs may have data ids of their own.
+    let before = machinability::text::CATALOGS.problems().len();
+    assert_eq!(with.problems().len(), before + 1);
 }
 
 #[test]

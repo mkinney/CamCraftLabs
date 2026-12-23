@@ -105,7 +105,9 @@ fn a_catalog_may_translate_the_data_texts() {
     let (id, _) = data.iter().find(|(_, en)| en == "vise").expect("vise");
     let with = data_ids::with_language("zz", id, "Schraubstock");
     assert_good(data_ids::catalog_problems(&with));
-    assert_eq!(with.problems().len(), 1);
+    // One more than without it: the catalogs may have data ids of their own.
+    let before = mold::catalog::CATALOGS.problems().len();
+    assert_eq!(with.problems().len(), before + 1);
 }
 
 #[test]

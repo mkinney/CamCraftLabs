@@ -1,7 +1,8 @@
 //! The data files of the machinability tool, and which of their fields a user reads
 //! (CamCraftLabs#711, on `findings::data_text`): a rule's title, explanation, fixes and
-//! trade-offs, a material's name, list group, coolant reason and notes, and the words of the
-//! surface finish table. Their ids start with `machinability.`; the files stay the English text.
+//! trade-offs, a material's name, list group, coolant reason and notes, the words of the
+//! surface finish table, and the material words of the 3D finishing feeds. Their ids start with
+//! `machinability.`; the files stay the English text.
 //! The other files hold sources, ids and numbers only; tests/data_text.rs refuses a text field
 //! that is in no list here.
 //! Provenance: our own code.
@@ -68,6 +69,17 @@ pub const FINISH: DataTexts = DataTexts {
     matched: &[],
 };
 
+/// data/machinability/freeform.json: the material word of each feed row, which the texts
+/// `freeform.time`, `freeform.feed.small` and `speed.what` take.
+pub const FREEFORM: DataTexts = DataTexts {
+    catalogs: CATALOGS,
+    prefix: "machinability.freeform",
+    shown: &["material"],
+    // `groups` holds the material ids and groups that the code matches (`freeform::Table::feed`).
+    not_shown: &["note", "source", "rz_source", "ball_source", "groups"],
+    matched: &[],
+};
+
 /// data/machinability/machines.json: a machine is named by its maker and model, the same in every
 /// language; its notes are for the people who keep the table (the page shows them in English).
 pub const MACHINES: DataTexts = DataTexts {
@@ -93,24 +105,12 @@ pub const MACHINES: DataTexts = DataTexts {
     matched: &[],
 };
 
-/// The files with sources, ids and numbers only: rules.json, freeform.json, counterbores.json
-/// and threads.json.
+/// The files with sources, ids and numbers only: rules.json, counterbores.json and threads.json.
 pub const PLAIN: DataTexts = DataTexts {
     catalogs: CATALOGS,
     prefix: "machinability",
     shown: &[],
-    not_shown: &[
-        "note",
-        "source",
-        "rz_source",
-        "ball_source",
-        "pipe_source",
-        "groups",
-        "material",
-        "series",
-        "unit",
-        "kind",
-    ],
+    not_shown: &["note", "source", "pipe_source", "series", "unit", "kind"],
     matched: &[],
 };
 
