@@ -66,7 +66,7 @@ fn d0_is_refused_on_pathpilot_only() {
     for code in ["G41", "G42"] {
         let body = format!("{code} D0\nG1 X5 F100\nG40\nG1 X9");
         assert_eq!(found(PATHPILOT, None, &body), [(1, "tool-number")]);
-        assert_eq!(found(LINUXCNC, Some(&table("[1]")), &body), []);
+        assert_eq!(found(LINUXCNC, None, &body), []);
         for control in [LINUXCNC, PATHPILOT] {
             assert_eq!(found(control, None, &body.replace("D0", "D1")), []);
             assert_eq!(found(control, None, &body.replace(" D0", "")), []);
@@ -111,7 +111,7 @@ fn a_tool_that_is_not_in_the_table_is_refused_on_linuxcnc() {
 
 #[test]
 fn tool_0_depends_on_the_changer_and_is_listed_when_a_table_is_given() {
-    for body in ["T0 M6", "G43 H0"] {
+    for body in ["T0 M6", "G43 H0", "G41 D0", "G42 D0"] {
         let r = after_head(LINUXCNC, Some(&table("[1]")), body);
         assert_eq!(r.findings, [], "{body}");
         assert!(r.skipped.iter().any(|s| s.reason.contains("tool changer")));
@@ -190,5 +190,31 @@ fn a_table_that_is_not_clear_is_an_input_error() {
     }
     for good in ["[0]", "[1,1]", "[[5,5]]", "[[1,1000]]"] {
         assert!(limits(good).is_ok(), "{good}");
+    }
+}
+
+#[test]
+fn a_number_above_1000_is_no_tool_on_pathpilot() {
+    let words = [
+        "T1001",
+        "G43 H1001",
+        "G41 D1001",
+        "G42 D1001",
+        "G10 L1 P1001 Z1",
+        "G10 L10 P1001 Z1",
+        "G10 L11 P1001 Z1",
+    ];
+    for body in words {
+        let r = after_head(PATHPILOT, None, body);
+        assert_eq!(r.findings.len(), 1, "{body}: {:?}", r.findings);
+        assert_eq!(r.findings[0].severity, Severity::Error);
+        let highest = body.replace("1001", "1000");
+        assert_eq!(
+            after_head(PATHPILOT, None, &highest).findings,
+            [],
+            "{highest}"
+        );
+        // LinuxCNC has no such limit on the numbers.
+        assert_eq!(after_head(LINUXCNC, None, body).findings, [], "{body}");
     }
 }

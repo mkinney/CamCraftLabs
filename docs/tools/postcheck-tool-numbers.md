@@ -12,8 +12,9 @@ Some numbers are never a tool. These are errors on every run:
 |---|---|---|
 | G10 L1, L10 or L11 with no P, or P0 | pp. 941, 943, 944 | pp. 8, 9 |
 | G10 L1, L10 or L11 with a P that is negative or a fraction | the same | the same |
-| G41 or G42 with D0 | allowed | p. 12 |
+| G41 or G42 with D0 | see tool 0 below | p. 12 |
 | G41 or G42 with a D that is negative or a fraction | p. 951 | p. 12 |
+| H, D or P above 1000 | no such limit | pp. 8, 9, 12, with p. 22 |
 | G43.2 with an H that is negative or a fraction | p. 953 | no fact |
 
 The pages are of the LinuxCNC Documentation 2.9.7 and of the Tormach Knowledge Base, Programming -
@@ -37,17 +38,18 @@ On the [page](https://labs.craftydevs.org/postcheck-web/), type them under "Mach
 `T7: not in the tool table (tool.tbl of the mill, 12 December)`, with the page of the LinuxCNC manual
 (T: p. 996, G43: p. 952, G43.2: p. 953, G41 and G42: p. 951, G10: pp. 941, 943, 944).
 
-- **T0 and G43 H0** are allowed with one kind of tool changer (nonrandom) and refused with the other.
+- **T0, H0 and D0** are allowed with one kind of tool changer (nonrandom) and refused with the other.
   With a tool table that has no tool 0 they are listed as not checked.
 - **Without a list** the report says that no tool was looked up (`"tool_table": "not-given"` in JSON).
 - **PathPilot, Haas and FANUC** do not use the list (`"tool_table": "no-rule"`), and the report says so
   when you give one. PathPilot mills have 1000 fixed tool offsets, and a T above 1000 is already an
-  error; Haas and FANUC have no fact that a tool missing from the table stops the program.
+  error, as is an H, D or P above it; Haas and FANUC have no fact that a tool missing from the table stops the program.
 
 ## What it does not see
 
 - A word with an expression (`T#1`, `G10 L1 P#2`): the line is listed as not evaluated.
 - The arguments of a subprogram call, and the tools that the called program uses.
+- The Q of M61, which also names a tool: no fact ties it to the table.
 - The values in the table: a tool that is there with a length of 0 passes.
 
 ## Compare with rs274

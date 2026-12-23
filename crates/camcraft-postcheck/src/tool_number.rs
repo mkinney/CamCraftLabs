@@ -44,6 +44,9 @@ pub struct ToolWord {
     /// set where a `word` rule of the binding says so already.
     #[serde(default)]
     pub whole: bool,
+    /// The highest number that a tool of the control can have.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<u32>,
     /// The tool must be in the tool table that the user gives.
     #[serde(default)]
     pub in_table: bool,
@@ -82,7 +85,11 @@ enum Outcome {
 impl ToolWord {
     /// The rule does nothing without a tool table.
     pub(crate) fn only_in_table(&self) -> bool {
-        self.in_table && !self.needed && !self.whole && self.zero != Zero::Refused
+        self.in_table
+            && !self.needed
+            && !self.whole
+            && self.max.is_none()
+            && self.zero != Zero::Refused
     }
 
     /// The code (and L word) of the block that the rule holds for, as text, with a space after it;
@@ -115,6 +122,9 @@ impl ToolWord {
         }
         if v == 0.0 && self.zero == Zero::Refused {
             return bad(format!("{lead}{}: 0 is not a tool", w.raw));
+        }
+        if let Some(max) = self.max.filter(|m| v > f64::from(*m)) {
+            return bad(format!("{lead}{}: the highest tool number is {max}", w.raw));
         }
         // A `word` rule reports the negative numbers that get here.
         if !self.in_table || v < 0.0 || (v == 0.0 && self.zero == Zero::Allowed) {
