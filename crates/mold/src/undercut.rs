@@ -60,6 +60,34 @@ pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
     }
 }
 
+/// The sample `p` (mesh normal `n`) of face `f` moved onto the true surface, with the true
+/// normal there, when `f` is an outside cylinder (not a hole) whose axis, origin and radius the
+/// part file gives; else `p` and `n` as they are. A sample lies on a chord triangle, inside a
+/// round wall by up to the mesh's chord error, while the triangles of a tangent face next to it
+/// are cut finer and stand further out: a ray from the chord meets them, a false undercut of a
+/// few hundredths of a mm (CamCraftLabs#1064). From the true surface the ray meets only what
+/// stands out past the wall itself: the mesh of every face lies on or inside the true outside
+/// of the part. Not for a hole: there the faces around it end at chords inside its true circle,
+/// so a ray from the true surface would meet them.
+pub(crate) fn on_true_surface(f: &machinability::brep::Face, p: V, n: V) -> (V, V) {
+    let ("cylinder", Some(a), Some(o), Some(r), Some(false)) =
+        (f.kind.as_str(), f.axis, f.origin, f.radius, f.concave)
+    else {
+        return (p, n);
+    };
+    if len(a) < 1e-9 {
+        return (p, n);
+    }
+    let (a, d) = (unit(a), sub(p, o));
+    let along = scale(a, dot(d, a));
+    let side = sub(d, along);
+    if len(side) < 1e-9 {
+        return (p, n);
+    }
+    let u = unit(side);
+    (add(o, add(along, scale(u, r))), u)
+}
+
 /// True when the ray from `o` along `out` meets the part, not counting the triangles of face
 /// `own` (when there is one): the ray steps past those and looks on.
 fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
@@ -93,15 +121,29 @@ pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> V
         .samples
         .iter()
         .map(|sm| {
-            let out = way_out(sm.p, pull, parting);
-            let own = brep
-                .faces
-                .get(sm.face)
-                .filter(|f| runs_along(f, out))
-                .map(|_| sm.face);
-            held_at(mesh, sm.p, sm.n, out, own)
+            held_along(
+                brep,
+                mesh,
+                sm.face,
+                sm.p,
+                sm.n,
+                way_out(sm.p, pull, parting),
+            )
         })
         .collect()
+}
+
+/// [`held_at`] for a sample of face `face`: when the face runs along `out` ([`runs_along`]),
+/// only other faces hold it, and the ray starts on the face's true surface
+/// ([`on_true_surface`]).
+pub(crate) fn held_along(brep: &Brep, mesh: &Mesh, face: usize, p: V, n: V, out: V) -> bool {
+    match brep.faces.get(face).filter(|f| runs_along(f, out)) {
+        Some(f) => {
+            let (p, n) = on_true_surface(f, p, n);
+            held_at(mesh, p, n, out, Some(face))
+        }
+        None => held_at(mesh, p, n, out, None),
+    }
 }
 
 /// The faces that are held over more than HELD_SHARE of their samples.

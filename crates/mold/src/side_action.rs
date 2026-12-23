@@ -8,7 +8,7 @@ use crate::hit::{HitSpec, face_list};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::label;
-use crate::undercut::{held_at, runs_along};
+use crate::undercut::held_along;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
 
@@ -42,12 +42,7 @@ fn frees(brep: &Brep, mesh: &Mesh, field: &Field, held: &[bool], group: &[usize]
         .zip(held)
         .filter(|(sm, h)| **h && group.contains(&sm.face))
     {
-        let own = brep
-            .faces
-            .get(sm.face)
-            .filter(|f| runs_along(f, d))
-            .map(|_| sm.face);
-        if held_at(mesh, sm.p, sm.n, d, own) {
+        if held_along(brep, mesh, sm.face, sm.p, sm.n, d) {
             return false;
         }
         any = true;
