@@ -1,6 +1,6 @@
 //! CamCraftLabs#1071: the default parting plane rises over a rounded lower edge also when the walls
-//! are drafted and the part has a side hole, and when a straight through hole reaches the bottom; a
-//! coarse face tolerance hides no hook at the plane; a hook one mesh row high on a curved face is
+//! are drafted and the part has a side hole, and when a straight through hole or a shallow recess
+//! reaches the bottom; a coarse face tolerance hides no hook at the plane; a hook one mesh row high on a curved face is
 //! found.
 //! Provenance: our own geometry: the stored part `rounded_box_hole` (its script is in
 //! tools/mold-parts) with its walls tapered here, and parts meshed here; the cases are from the
@@ -144,7 +144,8 @@ fn band(low: &[V], high: &[V]) -> Vec<Vec<[V; 3]>> {
 
 /// A 40 x 40 x 20 mm block with its lower edges rounded by `r` and, unless `hole` is empty, a
 /// square hole through it whose side runs through the points of `hole` (half width, height), from
-/// the bottom to the top. The first four faces are the roundings.
+/// the bottom to the top; when the last half width is 0 it is a recess with a floor there. The
+/// first four faces are the roundings.
 fn block(r: f64, hole: &[[f64; 2]]) -> Brep {
     let mut b = Brep {
         volume: 0.0,
@@ -174,7 +175,8 @@ fn block(r: f64, hole: &[[f64; 2]]) -> Brep {
         .map(|t| add(&mut b, "plane", t))
         .collect::<Vec<_>>();
     let ends = match hole {
-        [first, .., last] => [*first, *last],
+        [first, .., last] if last[0] > 0.0 => [*first, *last],
+        [first, ..] => [*first, [0.0, 20.0]],
         _ => [[0.0, 0.0], [0.0, 20.0]],
     };
     for p in hole.windows(2) {
@@ -229,6 +231,40 @@ fn a_through_hole_that_opens_upward_keeps_the_default() {
     assert_eq!(undercuts(&c), 0);
 }
 
+/// A recess in the bottom, `deep` mm, whose half width goes from 8 mm to `inner` at its floor.
+fn recess(deep: f64, inner: f64) -> [[f64; 2]; 3] {
+    [[8.0, 0.0], [inner, deep], [0.0, deep]]
+}
+
+/// A recess no deeper than the rounding is high leaves the mold downward with the rounding: with
+/// upright, drafted (0.03 mm a mm) and 45 degree sides.
+#[test]
+fn a_shallow_recess_does_not_stop_the_raise() {
+    for deep in [0.5, 1.0, 1.9, 2.0] {
+        for inner in [8.0, 8.0 - 0.03 * deep, 8.0 - deep] {
+            let c = run(&block(2.0, &recess(deep, inner)), None, vec![]);
+            let name = format!("{deep} mm deep, {inner} mm at the floor");
+            let to = c.parting_raised.as_ref().map(|p| p.to);
+            assert!(to.is_some_and(|z| (z - 2.0).abs() < 1e-6), "{name}: {to:?}");
+            assert_eq!(undercuts(&c), 0, "{name}");
+        }
+    }
+}
+
+/// A recess that goes over the top of the rounding is held by a flat plane at either height, and so
+/// is one that widens upward: the plane stays, and the recess is reported.
+#[test]
+fn a_recess_that_the_raised_plane_holds_keeps_the_default() {
+    for (deep, inner) in [(2.1, 8.0), (5.0, 8.0), (5.0, 3.0), (1.0, 9.0)] {
+        let c = run(&block(2.0, &recess(deep, inner)), None, vec![]);
+        let name = format!("{deep} mm deep, {inner} mm at the floor");
+        assert!(c.parting_raised.is_none(), "{name}");
+        // Faces 0 to 3 are the roundings, 4 to 7 the walls, 8 to 15 the recess.
+        let held = faces(&c, "MOLD-UNDERCUT").concat();
+        assert!(held.iter().any(|f| (8..16).contains(f)), "{name}: {held:?}");
+    }
+}
+
 /// Item 3: at the plane the user gave, the R0.4 lower edge hooks whatever the file's tolerance.
 #[test]
 fn a_coarse_face_tolerance_hides_no_hook_at_the_plane() {
@@ -240,6 +276,62 @@ fn a_coarse_face_tolerance_hides_no_hook_at_the_plane() {
         let c = run(&b, Some(0.0), vec![]);
         let held = faces(&c, "MOLD-UNDERCUT").concat();
         assert_eq!(held, [0, 1, 2, 3], "tolerance {tolerance}");
+    }
+}
+
+/// A round block 15 mm in radius whose side is one drafted face (0.05 mm a mm) of `rows` rows,
+/// `high` mm each, with rings of `n` points. Each ring is turned half a step on from the one below,
+/// so that each triangle has a chord of one ring and a point of the other.
+fn twisted(kind: &str, n: usize, high: f64, rows: usize) -> Brep {
+    let mut b = Brep {
+        volume: 0.0,
+        faces: vec![],
+        edges: vec![],
+    };
+    let ring = |k: usize| -> Vec<V> {
+        let r = 15.0 - 0.05 * high * k as f64;
+        (0..n)
+            .map(|i| {
+                let a = 2.0 * PI * (i as f64 + 0.5 * k as f64) / n as f64;
+                [r * a.cos(), r * a.sin(), high * k as f64]
+            })
+            .collect()
+    };
+    let mut side = vec![];
+    for k in 0..rows {
+        let (low, up) = (ring(k), ring(k + 1));
+        for i in 0..n {
+            let j = (i + 1) % n;
+            side.push([low[i], low[j], up[i]]);
+            side.push([low[j], up[j], up[i]]);
+        }
+    }
+    add(&mut b, kind, side);
+    let bottom = band(&vec![[0.0; 3]; n], &ring(0)).concat();
+    add(&mut b, "plane", bottom);
+    let top = band(&ring(rows), &vec![[0.0, 0.0, high * rows as f64]; n]).concat();
+    add(&mut b, "plane", top);
+    b
+}
+
+/// The steep triangles of a mesh that twists between the rings of a drafted wall are no hook.
+#[test]
+fn a_twisted_mesh_of_a_drafted_wall_is_no_hook() {
+    for kind in ["cone", "other"] {
+        for (n, high, rows) in [
+            (12, 0.8, 1),
+            (18, 0.8, 1),
+            (24, 0.5, 1),
+            (36, 0.5, 3),
+            (48, 0.3, 6),
+        ] {
+            let c = run(&twisted(kind, n, high, rows), None, vec![]);
+            assert_eq!(
+                undercuts(&c),
+                0,
+                "{kind}, {n} points, {rows} rows of {high}"
+            );
+        }
     }
 }
 

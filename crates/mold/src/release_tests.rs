@@ -103,7 +103,35 @@ fn a_chord_leans_only_when_the_surface_through_its_corners_does() {
     // A surface that really leans against the pull: the next chord does too.
     assert!(held(-0.03, -0.03));
     assert!(held(-0.5, -0.3));
-    // A hook one mesh row high: the triangles beside it cancel its lean, and it still counts.
-    assert!(held(-0.24, 0.24));
-    assert!(!held(-0.15, 0.15));
+    // One steep chord alone is the mesh twisting between two rings of a drafted wall.
+    assert!(!held(-0.24, 0.24));
+}
+
+#[test]
+fn a_steep_row_counts_by_itself_and_a_steep_twist_does_not() {
+    let normal = |z: f64| [(1.0 - z * z).sqrt(), 0.0, z];
+    let tri = |a: V, b: V, c: V, z: f64| Tri {
+        a,
+        b,
+        c,
+        n: normal(z),
+        face: 0,
+        area: 0.5,
+    };
+    // Around the triangle p, q, r: one in the next row (under p, q) and one on each side.
+    let (p, q, r) = ([9.0, 0.0, 0.0], [9.0, 1.0, 0.0], [9.0, 0.5, 1.0]);
+    let held = |kind: &str, own: f64, side: f64, row: f64| {
+        let tris = vec![
+            tri(p, q, r, own),
+            tri(p, r, [9.0, -0.5, 1.0], side),
+            tri(q, [9.0, 1.5, 1.0], r, side - 0.001),
+            tri(q, p, [9.0, 0.5, -1.0], row),
+        ];
+        holds(face(0, kind, normal(0.05)), tris, normal(own), 1.0)
+    };
+    // The row leans together, and the next one leans far the other way.
+    assert!(held("other", -0.24, -0.23, 0.9));
+    assert!(!held("other", -0.15, -0.14, 0.9));
+    assert!(!held("other", -0.24, 0.3, 0.3));
+    assert!(!held("cone", -0.24, -0.23, 0.9));
 }

@@ -3,10 +3,10 @@
 //! lower edge of the part is rounded or chamfered, the rounding lies above that plane and curves
 //! inward, so the undercut check reports it and the part reads as "cannot be made as designed".
 //! A person puts the parting line at the top of the rounding, and the part molds normally. This
-//! module moves the default plane there when every other held face lies above the new plane and
-//! the move holds nothing new, as with a straight through hole that reaches the bottom
-//! (CamCraftLabs#1071): the plane goes to the top of the rounding, and the check reports which
-//! height was used and why. A flat-bottomed part with a sharp edge keeps the lowest point, also
+//! module moves the default plane there when every other held face lies above the new plane or is
+//! freed by it, and the move holds nothing new, as with a straight through hole or a shallow recess
+//! in the bottom (CamCraftLabs#1071): the plane goes to the top of the rounding, and the check
+//! reports which height was used and why. A flat-bottomed part with a sharp edge keeps the lowest point, also
 //! when its walls are drafted and none is vertical ([`CHAMFER`], [`rises_above`]), and a real
 //! undercut (a side hole, a hook) is not held away by the move: the check runs again at the new
 //! height and reports whatever still holds.
@@ -162,27 +162,26 @@ pub fn default(
         })
     });
     // A rounding can be several faces, one above the other: the joined faces that together stand
-    // on the bottom must lead to a wall. Joined faces that start higher are no lower edge.
+    // on the bottom must lead to a wall. Joined faces that start higher, or that lead to none (the
+    // sloped side of a recess), are no lower edge.
     let adj = adjacency(brep);
     let (mut to, mut faces) = (low, Vec::new());
     for group in connected(&rounds, &adj) {
         let (lo, hi) = heights(brep, &group, pull);
-        if lo > low + SAME {
-            others.extend(group);
-        } else if rises_above(brep, &adj, &group, hi, pull) {
+        if lo <= low + SAME && rises_above(brep, &adj, &group, hi, pull) {
             to = to.max(hi);
             faces.extend(group);
         } else {
-            return (low, None);
+            others.extend(group);
         }
     }
     if faces.is_empty() {
         return (low, None);
     }
     faces.sort_unstable();
-    // Every other held face must lie whole above the raised plane: its way out is then the same
-    // at both heights, so the check still reports it there (a side hole stays found). One that
-    // touches the rounding is its wall, which hooks itself, unless a vertical wall starts under it.
+    // Another held face that lies whole above the raised plane has the same way out at both
+    // heights, so the check still reports it there (a side hole stays found). One that touches the
+    // rounding is its wall, which hooks itself, unless a vertical wall starts under it.
     let clear = |id: &usize| {
         let lo = heights(brep, &[*id], pull).0;
         let touches = adj
@@ -190,15 +189,19 @@ pub fn default(
             .is_some_and(|near| near.iter().any(|n| faces.contains(n)));
         lo >= to - SAME && (!touches || over_wall(lo))
     };
-    if !others.iter().all(clear) {
-        return (low, None);
-    }
-    // A vertical wall that starts under the raised plane (a through hole, a sharp edge beside a
-    // rounded one) says that more than the rounding is there: the plane rises only when the mold
-    // can leave all of that downward too (CamCraftLabs#1071).
-    if wall < to - SAME {
+    let unclear: BTreeSet<usize> = others.into_iter().filter(|id| !clear(id)).collect();
+    // Any other held face (a recess in the bottom), or a vertical wall that starts under the raised
+    // plane (a through hole, a sharp edge beside a rounded one), says that more than the rounding is
+    // there: the plane rises only when the mold can leave all of that downward too, so it must free
+    // those faces whole and hold nothing that was free (CamCraftLabs#1071).
+    if !unclear.is_empty() || wall < to - SAME {
         let held_to = undercut::held(brep, mesh, field, pull, to);
-        if held_to.iter().zip(&held_low).any(|(now, was)| *now && !was) {
+        let harms = field
+            .samples
+            .iter()
+            .zip(held_low.iter().zip(&held_to))
+            .any(|(sm, (was, now))| *now && (!was || unclear.contains(&sm.face)));
+        if harms {
             return (low, None);
         }
     }
