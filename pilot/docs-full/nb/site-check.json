@@ -1,0 +1,106 @@
+{
+ "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "languages": {
+  "no": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7417,
+    "ok": 6493,
+    "other_sense": 906,
+    "violations": [
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "8a6281f3048d23e4",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "709cc12b234df61b",
+      "term": "air"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "d1d44316ed9d936a",
+      "term": "turning"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "df1d5ee2a317cfb9",
+      "term": "air"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "feed"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cd3cb0f0470f79cd",
+      "term": "milling"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cebc4914d03fcafc",
+      "term": "air"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "ee5b89d40b1538c0",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "1173da20513b4e68",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b2fe61fa92c81757",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cf89279eb6659d4b",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "finishing"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "contour"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c66c95d7cfbb422f",
+      "term": "bore"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "9c2251283e5712a8",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b604ab5ca5c5dbeb",
+      "term": "tool number"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b2437dc0a686bd92",
+      "term": "tool number"
+     }
+    ]
+   }
+  }
+ }
+}
