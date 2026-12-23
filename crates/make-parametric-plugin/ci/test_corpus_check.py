@@ -320,6 +320,8 @@ class Run(unittest.TestCase):
         for e in config["expected"]:
             self.assertTrue(e["because"] and e["why"], e["design"])
             self.assertIn(e["result"], ("not opened", "incomplete", "fail"))
+            if "SolidCraft does this, not the plugin" in e["why"]:  # Then it is reported there.
+                self.assertRegex(e["why"], r"https://github\.com/tangency-labs/solidcraft/issues/\d+")
         # The job stops at 180 minutes: its other steps need some of them.
         self.assertLessEqual(config["seconds_total"], 160 * 60)
 

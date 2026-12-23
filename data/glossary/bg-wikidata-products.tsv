@@ -1,0 +1,8 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for bg: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+454	resin	liquid or raw polymer that is cured or molded into a part	bg	смола	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	bg	тигел	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	bg	подпрограма	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	bg	полярни координати	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	bg	лазерно рязане	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	bg	абразив	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation

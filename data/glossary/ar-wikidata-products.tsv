@@ -1,0 +1,9 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for ar: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+467	crucible	vessel in which metal is melted and from which it is poured	ar	بوتقة	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+523	press brake	machine that bends sheet between a punch and a die	ar	مكبس ثني	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	ar	إحداثيات قطبية	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	ar	قطع بالبلازما	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	ar	قطع بنفث الماء	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	ar	مادة كاشطة	wikidata Q372301	low	Wikidata pass 2026-12-23; alias of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	ar	سطح مسطر	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation
