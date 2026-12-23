@@ -45,6 +45,7 @@ pub mod cast_part;
 pub mod catalog;
 pub mod check;
 pub mod checks;
+mod copies;
 pub mod corner_out;
 pub mod corners;
 pub mod data;
