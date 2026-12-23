@@ -33,7 +33,7 @@ there, listed by kind (`matched`: `under`, `about`; the material groups `plastic
 `wood`). A value with no word (the ISO group letter `P`, `400 W`) stays as it is.
 
 **Why.** The finding texts are most of what a user reads, and they were in no catalog. Copying
-their 1,166 texts (800 of rules, 366 of tables) into the Rust catalogs would have doubled each text (the web pages and the
+their 1,190 texts (804 of rules, 386 of tables) into the Rust catalogs would have doubled each text (the web pages and the
 source checks read the files) and made about 3,000 changed lines; a copy can also drift from its
 file. Ids from the path need no list that other PRs edit.
 
