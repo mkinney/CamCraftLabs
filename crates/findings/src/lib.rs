@@ -2,6 +2,7 @@
 //! suggestions and a stable rule id. Original design; no outside source.
 
 pub mod catalog;
+pub mod data_text;
 mod markdown;
 mod shop;
 mod text;

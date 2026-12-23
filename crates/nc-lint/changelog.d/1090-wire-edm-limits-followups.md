@@ -1,0 +1,1 @@
+- Wire EDM machine limits: a text that starts with `/` is refused as a path whatever its folder names; the 30 and 45 deg entries of the Sodick AQ400L, AQ600L and AD360L name the guides that they need as well as the nozzle; the ROBOFIL 240SL and 440SL files say why the 45 deg kit is not listed (CamCraftLabs#1090).
