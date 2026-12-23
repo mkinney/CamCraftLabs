@@ -1,0 +1,526 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "pl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7597,
+    "ok": 6349,
+    "other_sense": 1146,
+    "violations": [
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "db06a443fae43de9",
+      "term": "datum"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "edbd2b01c6add0bf",
+      "term": "datum"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "6af3e681a9b8eb9f",
+      "term": "datum"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "56c1106e17fc2006",
+      "term": "floor"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "ddbe3116657b9a0b",
+      "term": "datum"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "db748af1d1c0a5d8",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "dfd02a7d435df612",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "70cd58ef387d6b3c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "cc942d8b7b79fb31",
+      "term": "datum"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "79219c0b5625672a",
+      "term": "slot"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "0000632d7e136712",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "009a9a857984a21d",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c2fd7778f261f6b2",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c30b537f2f585d18",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "b9215ba549e3dfb6",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "596c2903ef5b1a9e",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "0549d9af614034b6",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "6339ad1dab6691ea",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "6b8ec50286e733e1",
+      "term": "floor"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "71f76d16046ada99",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "5219e3c6cc9315ce",
+      "term": "joint"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "413aa0151f1c018f",
+      "term": "joint"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3cabc4fbf22072bf",
+      "term": "groove"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "datum"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "baf43ca403d5ff95",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "9bcdafae32b08022",
+      "term": "joint"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4ebb8076181e1867",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c65bfb27ff80baa9",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a5883648d8468020",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d3bd5f6b82181c0",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d2ee1ad4f22751d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0c1079e46d44e4fa",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4141db0db4230a2e",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d04a94c7745146ca",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d922d01f33d8629f",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3ca0472ac96f3ab8",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ce5d6f8385f957b9",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "acde5e0476a46f08",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "591e6811f41c6f24",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8b9df914c64b3b23",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fe80c9036a69236f",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "17407a5cdc3dcf4c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cc3088c1abb89432",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cd819a2d666578eb",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "655ed7ec17bf9cc2",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "65d53ace7fb240f6",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c66bbe9b21eba010",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1fb2b824b539004a",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f8fb0f8177816236",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4a3e6dd48e1c59d8",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1291f4d4d931b56d",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e9487a745d0a808b",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "846ecb0a3412f4c5",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f4d45a364f2af54d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e2c0e601c8efa476",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ad4050ea69bd7f3e",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8b6368cce07d3222",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2cb0e8bdcfef82f8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c593038ff0924f3c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "af17fdcf1866cf0c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6bec3b4761a539f0",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "32cd1f7b8ddecf1f",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "099bca547b66a5cd",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "274195dc5a3db251",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "2e31c30b8993c825",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d79e16f558b7d9f9",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "11c4de87240bf35c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a3c48a342442abc3",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e607200b916796cb",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "abf60c26970470a5",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "31e22f2917174dc3",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7e20ec005ee97d2d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "121de8cacbc7c6b0",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d344f7cab09d5c8c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "c9a1f6b7b1e19ad8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "c9a1f6b7b1e19ad8",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "264041bc7cf76650",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "d1e3fa1183cb6df1",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "d1e3fa1183cb6df1",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f53a6fa6f4efb6de",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f53a6fa6f4efb6de",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "95e6656b0b940292",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "95e6656b0b940292",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "95e6656b0b940292",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "266a2d742d62c20b",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0ec526c6a8c6e104",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c66c95d7cfbb422f",
+      "term": "floor"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "c4ca0036c56756e1",
+      "term": "datum"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "6cf7d0198fc8f57a",
+      "term": "slot"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "0a21e171af4ab2fa",
+      "term": "floor"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "d5c6b3fa7eededc2",
+      "term": "slot"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "1007297858b03ea3",
+      "term": "cutting data"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "20bcfd556dedf075",
+      "term": "cutting data"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "fc0fd92fc4cf384f",
+      "term": "cutting data"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "7fe68f312a9c0328",
+      "term": "datum"
+     }
+    ]
+   }
+  }
+ }
+}
