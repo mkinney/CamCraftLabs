@@ -1,10 +1,13 @@
 //! Provenance: our own regression for CamCraftLabs#1053: a very narrow thick edge behind a taper is a
 //! main wall at any sample spacing, and the width of a low rim or rib and the height of a lip with a
 //! foot are not (reviews of CamCraftLabs#1063).
+#[path = "support/one_rule.rs"]
+mod one_rule;
 #[path = "support/plate.rs"]
 mod support;
 use machinability::geom::V;
 use mold::Settings;
+use one_rule::OneRule;
 use support::{measured, plate};
 
 /// The measured texts of the MOLD-WALL-VAR findings of a plate 40 mm along Y.
@@ -31,10 +34,12 @@ fn a_very_narrow_thick_edge_behind_a_taper_is_a_main_wall_at_any_spacing() {
     }
     // The same edge on a 3 mm strip at offsets along Y: the sample grid moves with the plate,
     // and the nominal wall (the median of the wall measures) shifts with it.
-    for m in ["pp", "abs"] {
-        for spacing in [1.0, 0.5, 0.25] {
-            for y in [0.0, 0.25, 0.5, 0.75] {
-                let found = measured(&plate(&top, (y, y + 3.0)), m, spacing);
+    for spacing in [1.0, 0.5, 0.25] {
+        for y in [0.0, 0.25, 0.5, 0.75] {
+            let part = plate(&top, (y, y + 3.0));
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 assert_eq!(found.len(), 1, "{m} at {spacing}, y {y}: {found:?}");
                 assert!(
                     found[0].contains("2.00 to 3.20 mm"),
@@ -60,9 +65,11 @@ fn a_foot_on_a_lip_does_not_make_its_height_a_wall() {
             [wide, foot[1]],
             [wide + foot[0], foot[1]],
         ];
-        for m in ["pp", "abs"] {
-            for spacing in [1.0, 0.5, 0.25] {
-                let found = measured(&plate(&top, (-10.0, 10.0)), m, spacing);
+        let part = plate(&top, (-10.0, 10.0));
+        for spacing in [1.0, 0.5, 0.25] {
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 assert!(
                     found.iter().all(|f| !f.contains("to 3.00 mm")),
                     "{wide}, {foot:?}, {m} at {spacing}: {found:?}"
@@ -109,9 +116,11 @@ fn edges_at_most_half_as_wide_as_they_are_thick_are_main_walls() {
     // narrow ones were lost at #1035 at wide sample spacings.
     for width in [0.96, 1.6, 1.92] {
         let top = [[0.0, 2.0], [8.0, 2.0], [11.72, 3.2], [11.72 + width, 3.2]];
-        for m in ["pp", "abs"] {
-            for spacing in [1.0, 0.5, 0.25] {
-                let found = findings(&top, m, spacing);
+        let part = plate(&top, (-20.0, 20.0));
+        for spacing in [1.0, 0.5, 0.25] {
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 assert_eq!(found.len(), 1, "w {width}, {m} at {spacing}: {found:?}");
                 assert!(found[0].contains("2.00 to 3.20 mm"), "w {width}: {found:?}");
             }
@@ -144,9 +153,11 @@ fn a_low_rim_is_not_a_main_wall(wide: f64, high: f64) {
         [15.0 + wide, 2.0 + high],
     ];
     for long in [6.0, 20.0, 40.0] {
-        for m in ["pp", "abs"] {
-            for spacing in [1.0, 0.5, 0.25] {
-                let found = measured(&plate(&top, (-long / 2.0, long / 2.0)), m, spacing);
+        let part = plate(&top, (-long / 2.0, long / 2.0));
+        for spacing in [1.0, 0.5, 0.25] {
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 let width = format!("({wide:.2} to");
                 assert!(
                     found.iter().all(|f| !f.contains(&width)),
@@ -177,9 +188,11 @@ fn a_step_on_a_low_rim_does_not_make_its_width_a_wall() {
             top.push([from + x, 2.0 + h]);
             top.push([from + steps.get(k + 1).map_or(wide, |s| s[0]), 2.0 + h]);
         }
-        for m in ["pp", "abs"] {
-            for spacing in [1.0, 0.5, 0.25] {
-                let found = measured(&plate(&top, (-5.0, 5.0)), m, spacing);
+        let part = plate(&top, (-5.0, 5.0));
+        for spacing in [1.0, 0.5, 0.25] {
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 assert!(
                     found.iter().all(|f| !f.contains(&format!("({wide:.2} to"))),
                     "{wide} at {from}, {m} at {spacing}: {found:?}"
@@ -208,9 +221,11 @@ fn the_width_of_a_low_rib_is_not_a_main_wall() {
         ];
         // At wider samples a rib 0.6 mm high may still count, as before CamCraftLabs#1053.
         let spacings: &[f64] = if h > 0.2 { &[0.25] } else { &[1.0, 0.5, 0.25] };
-        for m in ["pp", "abs"] {
-            for &spacing in spacings {
-                let found = measured(&plate(&top, (-10.0, 10.0)), m, spacing);
+        let part = plate(&top, (-10.0, 10.0));
+        for &spacing in spacings {
+            let rule = OneRule::new(&part, spacing);
+            for m in ["pp", "abs"] {
+                let found = rule.measured(m);
                 assert!(
                     found.iter().all(|f| !f.contains(&format!("({wide:.2} to"))),
                     "{wide} x {h}, {m} at {spacing}: {found:?}"

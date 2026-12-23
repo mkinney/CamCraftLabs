@@ -753,7 +753,12 @@ jobs:
       - run: cargo clippy -p moldability-plugin --all-targets -- -D warnings
       - name: Clippy on the component glue (built for wasm32 only)
         run: cargo clippy -p moldability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test -p moldability-plugin -p mold
+      # The geometry of these tests takes about 30 minutes without optimisation. Overflow checks and
+      # debug assertions stay on, and the rust job runs the same tests without it (CamCraftLabs#1053).
+      - name: Tests of the plugin and of the mold checks
+        run: cargo test -p moldability-plugin -p mold
+        env:
+          CARGO_PROFILE_DEV_OPT_LEVEL: "1"
       - name: CI helper tests
         run: python3 -I -m unittest discover -s crates/moldability-plugin/ci -p 'test_*.py' -v
       - name: Release script tests for both plugins (fake shell; nothing is pushed)
@@ -775,6 +780,8 @@ jobs:
           done
           MOLD_PARTS_STEP_DIR="$PWD/$steps" cargo test -p moldability-plugin --test parts \
             every_part_as_solidcraft_exports_it_gives_its_expected_findings
+        env:
+          CARGO_PROFILE_DEV_OPT_LEVEL: "1"
       - name: Build the plugin package as the release workflow does (build-package.sh)
         run: sh release/solidcraft-moldability/build-package.sh "$PKG"
       - name: SolidCraft checks the package
