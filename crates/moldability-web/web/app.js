@@ -226,7 +226,8 @@ async function start() {
     choices = started.text("choices");
     if (!choices.ok) throw new Error(choices.error);
     module = started;
-    $("language").replaceChildren(...choices.languages.map((l) => Object.assign(option(l.id, l.name), { lang: l.id })));
+    $("language").replaceChildren(...choices.languages.map((l) => option(l.id, l.name)));
+    for (const o of $("language").options) o.lang = o.value; // each name is in its own language
     showChoices();
     for (const id of ["language", "process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {
