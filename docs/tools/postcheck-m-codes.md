@@ -24,13 +24,14 @@ LinuxCNC and PathPilot refuse two M codes of one modal group in a block.
 |---|---|---|
 | program stop | M0, M1, M2, M30, M60 | the same |
 | spindle | M3, M4, M5 | the same |
-| coolant | M9 with M7 or M8 | the same |
+| coolant | M7, M8, M9 | M9 with M7 or M8 |
 | tool change | M6 twice | no group fact |
 | inputs and outputs | M62 to M68 | no group fact |
 | override switches | M48, M49 | no group fact for M49 |
 
-**M7 with M8 is not reported.** Both are in the coolant group, but the same pages say that mist and
-flood can be on together. They do not say whether one block may start both.
+**M7 with M8.** Mist and flood can be on together, but LinuxCNC takes them in two blocks only: `rs274`
+refuses `M7 M8`. On PathPilot this pair is not reported: its page says that both can be on together, and
+no run has shown whether one block may start both. Two blocks are safe on both controls.
 
 ## What it does not see
 
@@ -46,6 +47,5 @@ cd harness/postcheck-rs274/m-words
 sh ../run.sh . list.txt out/m-codes-1 linuxcnc -
 ```
 
-These are our own programs: `faults.ngc` has one fault in a block, `clean.ngc` has none, and
-`mist-and-flood.ngc` shows what rs274 does with `M7 M8`. It needs Docker; the `postcheck_lane` job of
-CI runs it.
+These are our own programs: `faults.ngc` has one fault in a block, `clean.ngc` has none.
+It needs Docker; the `postcheck_lane` job of CI runs it.

@@ -19,13 +19,11 @@ fn lines(name: &str) -> Option<Vec<usize>> {
 }
 
 #[test]
-fn each_fault_is_found_and_the_clean_programs_pass() {
+fn each_fault_is_found_and_the_clean_program_passes() {
     let Some(faults) = lines("faults.ngc") else {
         eprintln!("skipped: no harness programs");
         return;
     };
-    assert_eq!(faults, (8..=20).collect::<Vec<usize>>());
-    for name in ["clean.ngc", "mist-and-flood.ngc"] {
-        assert_eq!(lines(name), Some(Vec::new()), "{name}");
-    }
+    assert_eq!(faults, (8..=21).collect::<Vec<usize>>());
+    assert_eq!(lines("clean.ngc"), Some(Vec::new()));
 }

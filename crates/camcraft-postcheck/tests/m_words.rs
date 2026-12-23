@@ -100,6 +100,7 @@ fn two_m_codes_of_one_group_are_refused_on_linuxcnc() {
         ("M3 M5", "M7 (spindle)"),
         ("M04 M03", "M7 (spindle)"),
         ("M7 M9", "M8 (coolant)"),
+        ("M7 M8", "M8 (coolant)"),
         ("M8 M9", "M8 (coolant)"),
         ("M48 M49", "M9 (override switches)"),
     ] {
@@ -123,11 +124,12 @@ fn coolant_off_with_coolant_on_is_refused_on_pathpilot() {
 }
 
 #[test]
-fn mist_with_flood_is_not_called_a_conflict() {
-    // Both can be on at once (LinuxCNC p. 924, PathPilot p. 4), so no rule names the pair.
-    for control in ["linuxcnc", "tormach-pathpilot"] {
-        assert!(groups(control, "M7 M8").is_empty(), "{control}");
-        assert!(counts(control, "M7 M8").is_empty(), "{control}");
+fn mist_and_flood_can_both_be_on() {
+    // From two blocks on LinuxCNC (rs274 refuses them in one). No run has settled one block on PathPilot.
+    assert!(groups("linuxcnc", "M7\nM8").is_empty());
+    for body in ["M7\nM8", "M7 M8"] {
+        assert!(groups("tormach-pathpilot", body).is_empty(), "{body}");
+        assert!(counts("tormach-pathpilot", body).is_empty(), "{body}");
     }
 }
 
