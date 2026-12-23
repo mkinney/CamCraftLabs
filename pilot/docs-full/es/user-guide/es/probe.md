@@ -22,8 +22,8 @@ El programa guarda cada valor en un parámetro del control numérico. La tabla i
 | Siemens 840D | `R90`, `R91` | `R92`, `R93` | Si la operación solo mide: el `MSG` antes de `M0` los nombra |
 
 - En el postprocesado Haas, el primer parámetro es la opción de postprocesado `probeResultVar` (190 si no está definida). Los errores de diámetro van a continuación de las desviaciones: con `probeResultVar` 500 son `#502` y `#503`. Un valor que fuera a quedar fuera de las variables comunes (`#100`-`#199`, `#500`-`#999`) o en una variable de disparo se rechaza durante el postprocesado.
-- Los controles numéricos de tipo Fanuc (Fanuc, Haas, Doosan DNM, Mach4, Mazak) y el Siemens 840D solo muestran un mensaje con una parada. Cuando la operación de mecanizado define un corrector de trabajo, el programa no se detiene para mostrar los valores: lea los parámetros en la página de variables del control numérico.
-- El error de diámetro solo se notifica. No tiene ninguna comprobación de tolerancia, y no cambia ningún corrector de trabajo ni ningún corrector de herramienta.
+- Los controles numéricos de tipo Fanuc (Fanuc, Haas, Doosan DNM, Mach4, Mazak) y el Siemens 840D solo muestran un mensaje con una parada. Cuando la operación de mecanizado define un decalaje de origen, el programa no se detiene para mostrar los valores: lea los parámetros en la página de variables del control numérico.
+- El error de diámetro solo se notifica. No tiene ninguna comprobación de tolerancia, y no cambia ningún decalaje de origen ni ningún corrector de herramienta.
 - Una ranura o un rectángulo que se mide en un solo eje tiene una única desviación y un único error de diámetro: en una ranura en Y son `#190` y `#191`.
 
 ---

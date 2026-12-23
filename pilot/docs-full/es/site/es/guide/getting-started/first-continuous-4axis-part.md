@@ -63,9 +63,9 @@ La velocidad de A de 360 grados por minuto es la velocidad que el simulador Path
 
 1. **Importe el modelo.** Haga clic en {{ <icon name="folder-open" /> }} **Model** y elija `examples/models/first-continuous-4axis-part.obj`. Un archivo OBJ no tiene unidad y CamCraft lee sus números como milímetros. El eje del modelo es el eje X. Su extremo libre está en X 0 y el eje pasa por Y 0, Z 0.
 2. **Defina la pieza en bruto.** En la página Stock, elija **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 y **Height (Z)** 0.75, y después **X center** -1, **Y center** 0 y **Z bottom** -0.375. Haga clic en **Apply**. La caja son las 2 in de barra que sobresalen de las garras. Una pieza en bruto Cylinder siempre está orientada a lo largo de Z, por lo que no puede ser una barra a lo largo de X.
-3. **Compruebe el corrector de trabajo.** Haga clic en {{ <icon name="tree-wcs" /> }} **Origin**. Deje **X origin**, **Y origin** y **Z origin** en 0.
+3. **Compruebe el decalaje de origen.** Haga clic en {{ <icon name="tree-wcs" /> }} **Origin**. Deje **X origin**, **Y origin** y **Z origin** en 0.
 
-No se le indica a CamCraft dónde está la mesa giratoria. Una operación de mecanizado de mesa giratoria obtiene del modelo, mediante un ajuste, el eje de revolución, y ese eje debe estar en la línea del eje A de la máquina. El postprocesado gira después cada punto alrededor del corrector de trabajo. Por lo tanto, G54 Y0 y Z0 deben estar en la línea alrededor de la cual gira la mesa. En la máquina:
+No se le indica a CamCraft dónde está la mesa giratoria. Una operación de mecanizado de mesa giratoria obtiene del modelo, mediante un ajuste, el eje de revolución, y ese eje debe estar en la línea del eje A de la máquina. El postprocesado gira después cada punto alrededor del decalaje de origen. Por lo tanto, G54 Y0 y Z0 deben estar en la línea alrededor de la cual gira la mesa. En la máquina:
 
 - Fije G54 X0 en la cara del extremo libre de la barra.
 - Busque la línea central de A en Y: palpe con el reloj comparador los dos lados de una barra redonda en el plato de garras y tome el punto medio. Fije ahí G54 Y0.
@@ -75,7 +75,7 @@ No se le indica a CamCraft dónde está la mesa giratoria. Una operación de mec
 
 ## La herramienta
 
-Use una fresa esférica de 1/8 in. Su punta redondeada sigue los puntos de contacto radiales de la pasada. Rotary Parallel también calcula con una fresa frontal plana o con una herramienta tórica, pero un programa así todavía no admite el postprocesado: la pieza en bruto que deja no se mide. Para una pieza que quiera cortar, use la herramienta de punta esférica.
+Use una fresa esférica de 1/8 in. Su punta redondeada sigue los puntos de contacto radiales de la pasada. Rotary Parallel también calcula con una fresa frontal plana o con una herramienta tórica, pero un programa así todavía no admite el postprocesado: el material que deja no se mide. Para una pieza que quiera cortar, use la herramienta de punta esférica.
 
 Haga clic en {{ <icon name="tools" /> }} **Tools** y después en **New tool…**. Ponga **Type** en **Ball nose** y escriba estos valores:
 
@@ -301,7 +301,7 @@ Compruebe estos puntos. Para comunicar un resultado, abra una incidencia nueva c
 
 ## En la máquina: bloque a bloque y después un corte en vacío
 
-El simulador no muestra su plato de garras, la longitud de su herramienta ni el sentido en que gira su mesa. Ajuste el corrector de trabajo con la barra en el plato de garras, como se indica arriba. Después retire la barra y realice estos pasos en el orden indicado.
+El simulador no muestra su plato de garras, la longitud de su herramienta ni el sentido en que gira su mesa. Ajuste el decalaje de origen con la barra en el plato de garras, como se indica arriba. Después retire la barra y realice estos pasos en el orden indicado.
 
 1. **Compruebe el sentido de A.** Ponga una barra o un puntero en el plato de garras solo para este paso. En MDI, con la herramienta bien alejada, ejecute `G0 A90` desde A0. El lado que estaba hacia usted (el frontal) debe quedar arriba. Si es la parte trasera la que sube, deténgase: el sentido está invertido para este postprocesado. No ejecute el programa.
 2. **Vacíe el plato de garras.** El programa va a X-1.25, y las garras están en X-2. Asegúrese de que la tuerca de la pinza no choque con el cuerpo del plato de garras ni con las garras en esa X con la herramienta en el radio de la barra.

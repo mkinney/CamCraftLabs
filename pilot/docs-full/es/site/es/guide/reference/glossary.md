@@ -17,7 +17,7 @@ Cada entrada explica cómo usa CamCraft el término y enlaza a la página de la 
 
 **Capacidades.** La máscara que un postprocesado `.cps` declara en su manifiesto: 1 para fresado y 2 para torneado. Un postprocesado que no declara ninguna máscara se interpreta como que no hace torneado, de modo que CamCraft nunca adivina lo que admite un dialecto. Consulte [Postprocesado](@/guide/check-and-post/posting.md#post-processors).
 
-**Pieza en bruto heredada.** El material que deja un amarre. Un amarre posterior puede tomarlo como origen de su pieza en bruto en lugar de la pieza en bruto original, de modo que la verificación y el mecanizado de restos ven el material ya eliminado. Los amarres nuevos también pueden heredar la pieza en bruto y el corrector de trabajo del amarre activo. Consulte [Amarres](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+**Pieza en bruto heredada.** El material que deja un amarre. Un amarre posterior puede tomarlo como origen de su pieza en bruto en lugar de la pieza en bruto original, de modo que la verificación y el mecanizado de restos ven el material ya eliminado. Los amarres nuevos también pueden heredar la pieza en bruto y el decalaje de origen del amarre activo. Consulte [Amarres](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 **Colisión.** Un movimiento que golpea un utillaje. El postprocesado comprueba si hay colisiones en todo el programa y se niega a escribirlo cuando un movimiento provoca una. Consulte [Postprocesado](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -59,13 +59,13 @@ Cada entrada explica cómo usa CamCraft el término y enlaza a la página de la 
 
 **Material restante.** El material aún sin cortar tras las operaciones de mecanizado anteriores, a partir del cual trabajan las operaciones de mecanizado posteriores y el mecanizado de restos. **Frame rest** lleva la vista al peor punto sin cortar. Consulte [Operaciones de mecanizado](@/guide/operations/_index.md#checking).
 
-**Amarre.** Una forma de sujetar la pieza en una máquina: su pieza en bruto, corrector de trabajo, máquina, postprocesado, utillajes, herramientas y operaciones de mecanizado. Consulte [Amarres](@/guide/set-up/setups.md).
+**Amarre.** Una forma de sujetar la pieza en una máquina: su pieza en bruto, decalaje de origen, máquina, postprocesado, utillajes, herramientas y operaciones de mecanizado. Consulte [Amarres](@/guide/set-up/setups.md).
 
 **Hoja de amarre.** Una página de texto para un amarre que enumera sus herramientas en orden de cambio, con las longitudes de corte y de avance rápido y el tiempo estimado. **Export setup sheets…** las escribe; el postprocesado no. Consulte [Amarres](@/guide/set-up/setups.md#setup-sheets).
 
 **Bloque a bloque.** Un modo del control numérico que ejecuta una línea y luego espera. Es la forma segura de recorrer paso a paso un programa nuevo. Consulte [Puesta a punto](@/guide/fundamentals/proving-out.md).
 
-**Obsoleta.** Una operación de mecanizado cuya trayectoria de la herramienta ya no coincide con sus datos de entrada: el modelo, la pieza en bruto, la herramienta, el corrector de trabajo o sus propios ajustes cambiaron después de generarla. Una operación de mecanizado obsoleta impide el postprocesado hasta que se genere de nuevo. Consulte [Operaciones de mecanizado](@/guide/operations/_index.md#generating).
+**Obsoleta.** Una operación de mecanizado cuya trayectoria de la herramienta ya no coincide con sus datos de entrada: el modelo, la pieza en bruto, la herramienta, el decalaje de origen o sus propios ajustes cambiaron después de generarla. Una operación de mecanizado obsoleta impide el postprocesado hasta que se genere de nuevo. Consulte [Operaciones de mecanizado](@/guide/operations/_index.md#generating).
 
 **Profundidad de pasada.** La profundidad de corte por pasada a lo largo del eje de la herramienta, un ajuste de la pestaña Passes. Consulte [Operaciones de mecanizado](@/guide/operations/_index.md#the-settings-tabs).
 
@@ -85,13 +85,13 @@ Cada entrada explica cómo usa CamCraft el término y enlaza a la página de la 
 
 **Trayectoria de la herramienta.** Los movimientos de la herramienta de corte que una operación de mecanizado genera y guarda en caché en la propia operación de mecanizado. **Paths** muestra a la vez todas las trayectorias guardadas en caché. Consulte [Operaciones de mecanizado](@/guide/operations/_index.md#generating).
 
-**Torneado en una fresadora.** Una fresadora usada como torno: la pieza gira en el husillo de la fresadora, las herramientas de torneado se colocan sobre la mesa y cada herramienta tiene su propio corrector de trabajo. Algunos talleres también llaman a esto "mill-turn", pero no es el tipo Mill-turn de CamCraft (herramienta motorizada en un torno). CamCraft tiene para ello un modo de pieza en el husillo en un amarre de fresadora, que solo se configura mediante MCP. Todavía no se comprueban las colisiones de la punta de la pinza ni de las herramientas vecinas de la mesa: compruebe usted mismo esas holguras.
+**Torneado en una fresadora.** Una fresadora usada como torno: la pieza gira en el husillo de la fresadora, las herramientas de torneado se colocan sobre la mesa y cada herramienta tiene su propio decalaje de origen. Algunos talleres también llaman a esto "mill-turn", pero no es el tipo Mill-turn de CamCraft (herramienta motorizada en un torno). CamCraft tiene para ello un modo de pieza en el husillo en un amarre de fresadora, que solo se configura mediante MCP. Todavía no se comprueban las colisiones de la punta de la pinza ni de las herramientas vecinas de la mesa: compruebe usted mismo esas holguras.
 
 **Verificar.** La comprobación de todo el programa antes de escribirlo: la pieza en bruto simulada no tiene ningún sobrecorte, ningún movimiento golpea un utillaje y ningún movimiento supera un límite que declare la máquina montada. Consulte [Postprocesado](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
 **WCS.** El sistema de coordenadas de pieza en el que está escrito el programa. Cada amarre tiene el suyo, y el postprocesado lo denomina de G54 a G59. Consulte [Amarres](@/guide/set-up/setups.md#work-offset).
 
-**Corrector de trabajo.** La ubicación del sistema de coordenadas de pieza en la pieza en bruto, que se define con **Origin** en el grupo Setup. Las alturas medidas desde el corrector de trabajo leen el corrector del amarre. Consulte [Amarres](@/guide/set-up/setups.md#work-offset).
+**Decalaje de origen.** La ubicación del sistema de coordenadas de pieza en la pieza en bruto, que se define con **Origin** en el grupo Setup. Las alturas medidas desde el decalaje de origen leen el decalaje del amarre. Consulte [Amarres](@/guide/set-up/setups.md#work-offset).
 
 **Husillo de trabajo.** El husillo que sostiene el plato de garras en un torno o en una máquina mill-turn. Una sección de torneado se abre en él, y una velocidad de rpm constantes (G97) superior al valor admisible del plato de garras del amarre se rechaza en lugar de limitarse. Consulte [Amarres](@/guide/set-up/setups.md#machines).
 

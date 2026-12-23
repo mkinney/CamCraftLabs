@@ -44,7 +44,7 @@ Una biblioteca de herramientas es un archivo JSON en el formato propio de CamCra
 }
 ```
 
-- `format` debe ser exactamente como se muestra. `version` es 1 para esta forma simple; CamCraft lee las versiones 1 a 11 (una herramienta con un `max_chip_load` indicado convierte el archivo en versión 11). `units` es opcional y, si está presente, debe ser `"mm"`: todas las longitudes del archivo están en milímetros, sean cuales sean las unidades que muestre la aplicación. Convierta las hojas de herramientas en pulgadas antes de escribir el archivo.
+- `format` debe ser exactamente como se muestra. `version` es 1 para esta forma simple; CamCraft lee las versiones 1 a 11 (una herramienta con un `max_chip_load` indicado convierte el archivo en versión 11). `units` es opcional y, si está presente, debe ser `"mm"`: todas las longitudes del archivo están en milímetros, sean cuales sean las unidades que muestre la aplicación. Si una hoja de herramientas está en pulgadas, conviértala antes de escribir el archivo.
 - Cada herramienta necesita un `name` no vacío y único. Un nombre repetido, una definición ausente o una definición que no supere la comprobación de coherencia de CamCraft hacen que se rechace el archivo entero, y se indica por su nombre el elemento causante; no se importa nada a medias.
 - También se acepta una simple lista de objetos `{name, definition}` sin la estructura envolvente.
 

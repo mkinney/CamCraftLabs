@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 12069,
-    "ok": 10643,
-    "other_sense": 1424,
+    "ok": 10635,
+    "other_sense": 1432,
     "violations": [
      {
       "page": "guide/multi-axis/operations-multiaxis.md",

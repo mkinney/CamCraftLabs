@@ -27,14 +27,14 @@ CamCraft prefiere rechazar antes que suponer. Un rechazo no es un fallo del prog
 | El mensaje dice | Qué significa | Qué hacer |
 |---|---|---|
 | `<operation>: no toolpath yet - generate it first` | La operación de mecanizado no se ha generado nunca. | Selecciónela y haga clic en **Generate**. |
-| `<operation>: inputs moved since generation - regenerate before posting` | El modelo, la pieza en bruto, la herramienta, el corrector de trabajo o los ajustes de la operación de mecanizado han cambiado después de generarla. | Vuelva a generarla. |
+| `<operation>: inputs moved since generation - regenerate before posting` | El modelo, la pieza en bruto, la herramienta, el decalaje de origen o los ajustes de la operación de mecanizado han cambiado después de generarla. | Vuelva a generarla. |
 | `post blocked - <operation>: <n> warning(s): ...` | Las comprobaciones propias de la operación de mecanizado han encontrado algo inseguro. | Lea las advertencias. Los movimientos señalados están marcados en la ventana gráfica; corrija el ajuste o la geometría que indican. |
 | `gouge: program cuts below the model ...` | Al simular todo el programa se ha detectado material arrancado de la pieza. | Use **Simulate** y **Deviate** para encontrar dónde y, después, corrija la operación de mecanizado que hace el corte en ese lugar. |
 | `... - fix the tool before posting` | Falta la herramienta de una operación de mecanizado, o la herramienta no puede hacer el corte de ese tipo de operación de mecanizado. | Elija una herramienta adecuada en la pestaña Geometry de la operación de mecanizado. |
 | `... violates 'Do not touch' ...` | Una trayectoria de la herramienta generada o modificada acerca los canales, el mango o el portaherramientas a una cara o arista protegida a menos de la distancia de seguridad indicada. | Aumente el espacio de la distancia de seguridad, la altura a la que retirar la herramienta o los límites de mecanizado y vuelva a generar; el postprocesado bloquea la salida de CN hasta que no haya interferencias. |
 | `<operation>: its last generation failed (...) - fix the cause and generate it again` | La última generación de la operación de mecanizado se rechazó, y la operación de mecanizado guarda ese fallo. La trayectoria de la herramienta antigua se conserva solo como referencia. | Corrija la causa que indica el motivo y vuelva a generarla. |
 
-Un rechazo por límites de la máquina indica el eje o el ajuste y el límite que declara la máquina montada. O bien el programa está realmente fuera del rango admitido por la máquina (mueva el corrector de trabajo o la pieza, o elija otra máquina), o bien el número del archivo de máquina es erróneo (compruébelo con el manual de la máquina).
+Un rechazo por límites de la máquina indica el eje o el ajuste y el límite que declara la máquina montada. O bien el programa está realmente fuera del rango admitido por la máquina (mueva el decalaje de origen o la pieza, o elija otra máquina), o bien el número del archivo de máquina es erróneo (compruébelo con el manual de la máquina).
 
 Si un mensaje no está en esta tabla, búsquelo según lo que ve en la página [Solución de problemas](@/guide/reference/troubleshooting.md).
 

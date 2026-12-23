@@ -14,13 +14,29 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 13 (15) | 0 / 1 (1) | 3 / 8 |
-| site/content | 4726 | 4697 | 29 | 82 / 146 (227) | 6 / 31 (37) | 9 / 179 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 2 / 13 (15) | 0 / 1 (1) | 0 / 0 (0) | 3 / 8 |
+| site/content | 4726 | 4726 | 0 (29 after the first round) | 82 / 146 (227) | 6 / 31 (37) | 1 / 9 (10) | 9 / 179 |
+
+No segment is open: `status` and `check` find a translation for each segment of both parts.
+
+## Read 3
+
+A script listed every segment whose English holds a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3396 of the 5227 different segments (293 of the user guide, 3103 of the site). They were read in 42 parts of about 80, each by a fresh Claude Opus reader with the translator rules and a list of 17 errors that came back in earlier languages.
+
+- **How the read was controlled.** A first try with five parts took seconds for each part and found almost nothing, so it was not counted. In the counted read each reader wrote down, for each segment, the English words that carry the instruction and the Spanish words that carry the same; all segments are in these logs. Each part also had 4 planted errors (a limit, a side, an order or a "not" turned round), which are only in the readers' copies. The readers found 155 of 168. Of the 13 that they missed, 12 drop the word *solo*, most of them in "un solo ..." (one single ...); one is *sin ningún* turned into *con ningún*. The true text of the 168 planted segments was read in 2 more parts.
+- **Result.** 1 segment of class A and 9 of class B, all on the site, corrected after a check of each one beside the English. One more finding was not applied ("Puertas de prueba" for test gates is used on the whole page). Because class A is not above 10, there was no read 4.
+- **Class A.** Migrating page, `35c6b8461c72abb3`: "Convert inch tool sheets before writing the file" could be read as "convert the sheets to inches". The file must be in millimetres.
+- **Class B.** `128f193b9fe863ae` (the material left, not the blank), `83edd9c3bd9a5cc4` (notarized, not certified before a notary), `f7917fff48a3dc54` (edge break, not breakage), `f70452e0366b6437` (Adaptive and Offset rings are two strategies), `f91df1fc462601c6` (two separate values on the operation, not independent of it), `5fd1154a7d56a22e` (the rotary is held, not locked), `bb439b70ef37704f` (verify, not simulation), `12e276d81e244b5d` and `6374162b8a74d5a3` (work offset).
+- **The same errors in other segments, corrected too and not counted above.** Work offset was *corrector de trabajo* in 35 segments (the last two above are among them) and *decalaje de origen* in the others; a *corrector* is a tool offset, so all have *decalaje de origen* now, and "work offset origin" is *origen de pieza*. The edge break was *rotura* in 2 more segments of the 3D page.
+- **Page errors.** The two headings of the Agie page that did not agree with the references to them (`6e541e7705d8f899`, `2c427be828a44350`) have the words of the references.
+
+This is still a machine read. It does not replace the native review.
 
 ## Glossary flags kept, with the reason
 
@@ -214,10 +230,12 @@
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 899 uses, 768 ok, 131 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 12069 uses, 10643 ok, 1424 other sense, 2 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 899 uses, 767 ok, 132 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 12069 uses, 10635 ok, 1432 other sense, 2 violations.
 
 ## Time and tokens
+
+Without read 3: its tokens were not recorded.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

@@ -78,7 +78,7 @@ Todos estos mensajes aparecen en la ventana **Post refused**; no se escribió na
 
 ### `<operation>: inputs moved since generation - regenerate before posting`
 
-**Significado.** La trayectoria de la herramienta de la operación de mecanizado está desactualizada. El modelo, la pieza en bruto, la herramienta, el corrector de trabajo o los ajustes propios de la operación de mecanizado cambiaron después de generarla. La página de la operación de mecanizado muestra el mismo estado como `Stale`, con su motivo.
+**Significado.** La trayectoria de la herramienta de la operación de mecanizado está desactualizada. El modelo, la pieza en bruto, la herramienta, el decalaje de origen o los ajustes propios de la operación de mecanizado cambiaron después de generarla. La página de la operación de mecanizado muestra el mismo estado como `Stale`, con su motivo.
 
 **Solución.** Seleccione la operación de mecanizado y haga clic en **Generate**. Para encontrar todas las operaciones de mecanizado desactualizadas, busque `Stale` en las páginas de las operaciones de mecanizado. Una herramienta con el mismo nombre cargada desde un archivo de biblioteca de herramientas también deja desactualizadas las operaciones de mecanizado que la usan: vuelva a generarlas.
 

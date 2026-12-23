@@ -94,7 +94,7 @@ Ejecute `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/no
 
 Ejecute `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript` para una abertura de matriz. El script selecciona el borde superior completo de una placa de 60 × 60 × 20 mm en una pieza en bruto de 70 × 70 × 20 mm. La abertura de 38 lados tiene paredes rectas en X±12.5 y extremos semicirculares facetados. El trabajo `DIE20` entra en la pared en X−12.5 Y0 desde el agujero en X−5.5 Y0. Se abre con cero pasos de erosión. Su script de amarre es el amarre del punzón con el lado de la matriz.
 
-## Agrupar punzones capturados
+## Agrupar punzones sujetos
 
 Use un amarre con una pieza en bruto de 20 mm y de dos a nueve punzones modelados completos. Cree un **Wire Contour** para cada punzón. Seleccione el modelo del punzón, el lado del hilo **Punch** y la misma herramienta de hilo y la misma condición **AGIE_QN2** para todos ellos. Asigne a cada operación de mecanizado su propio taladro de enhebrado y confirme la captura por separado para cada punzón. Cada modelo debe ser el punzón de una operación de mecanizado. Se rechaza cualquier otro modelo, un dibujo colocado, una abertura de matriz, un tronzado abierto o una décima operación de mecanizado.
 
@@ -117,7 +117,7 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch-trio.
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch-grid.camscript
 ```
 
-## Postprocesado de un tronzado abierto recto
+## Postprocesado de un corte abierto recto
 
 Use acero para matrices de trabajo en frío de 20 mm, Berco Cut 0.25 mm y AGIE_QN2. Modele el sólido que se conserva como un único prisma de altura completa. Seleccione la arista de pared recta, paralela a X o a Y, que llega a caras opuestas de la pieza en bruto rectangular. En **Geometry**, elija **Left** o **Right** de modo que el ancho del corte quede en el lado del sobrante según se recorre la cadena seleccionada. Desmarque **Start hole stated**. El postprocesado de AgieVision prolonga cada extremo del corte nominal 4 mm en vacío. Usa una aproximación perpendicular independiente en cada extremo.
 

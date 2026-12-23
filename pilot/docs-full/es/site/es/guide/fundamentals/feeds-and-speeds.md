@@ -36,7 +36,7 @@ Las dos fórmulas que los convierten en ajustes de la máquina:
 En la pestaña **Feeds** de una operación de mecanizado:
 
 - **Spindle speed** se muestra y se puede editar en rpm, o como velocidad de corte a partir del diámetro de la herramienta: m/min en un documento en milímetros y pies de superficie por minuto (SFM) en uno en pulgadas. La velocidad se guarda en la herramienta.
-- **Feed** y **Plunge feed** son valores independientes de la operación de mecanizado.
+- **Feed** y **Plunge feed** son valores separados en la operación de mecanizado.
 - **Climb milling** es una casilla de verificación (consulte [Estrategia de trayectoria de la herramienta](@/guide/fundamentals/toolpath-strategy.md)).
 - El grupo **Cutting data** contiene el material de la pieza de trabajo del documento, el material del filo de la herramienta (HSS o metal duro) y el número de canales. Cuando los tres están indicados, **Suggested** muestra unas rpm y un avance iniciales calculados con las fórmulas anteriores. Nada cambia hasta que haga clic en **Apply suggestion**, y la aplicación es un solo paso que se puede deshacer.
 - `camcraft-tools speeds` rechaza un diámetro de herramienta que sea cero, negativo, no finito o superior a 1000 mm, y un diámetro tan pequeño que la velocidad del husillo o el avance se desborden. En ese caso no imprime ninguna cifra. El rechazo nombra el material de la herramienta y el diámetro. El comando admite un diámetro superior a 0 y de hasta 1000 mm. La función **Suggest feeds and speeds** de la biblioteca de herramientas también rechaza un diámetro que no sea superior a cero.

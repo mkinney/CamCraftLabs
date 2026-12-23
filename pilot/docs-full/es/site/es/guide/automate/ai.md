@@ -266,7 +266,7 @@ No envíe además esa llamada después de usar **Undo Turn**. Desharía un coman
 
 ## 4. Verificar un programa y generar el código G con el postprocesado previa confirmación en el panel
 
-Elija primero la máquina y el postprocesado correctos para el control numérico real. Use las páginas de amarre y de máquina para revisar los recorridos, las herramientas, los portaherramientas, los utillajes, el corrector de trabajo y los límites. Los cambios de máquina también requieren aprobación. No use un postprocesado que resulte cómodo solo para eliminar un rechazo.
+Elija primero la máquina y el postprocesado correctos para el control numérico real. Use las páginas de amarre y de máquina para revisar los recorridos, las herramientas, los portaherramientas, los utillajes, el decalaje de origen y los límites. Los cambios de máquina también requieren aprobación. No use un postprocesado que resulte cómodo solo para eliminar un rechazo.
 
 Indicación para el panel: “Vuelva a generar el trabajo y verifique el programa completo. Explique cada hallazgo. Si lo supera, proponga escribir bracket.nc con el postprocesado que he seleccionado. Espere mi confirmación.”
 

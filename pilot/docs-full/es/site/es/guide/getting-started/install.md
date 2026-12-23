@@ -42,7 +42,7 @@ Si la aplicación se cierra al arrancar, la pantalla se congela o necesita infor
 2. Ábralo y arrastre `CamCraft.app` a Applications.
 3. Abra CamCraft desde Applications. Si macOS indica que no puede comprobar la aplicación o la bloquea, intente primero abrir la aplicación una vez. Si confía en la descarga, vaya a **System Settings → Privacy & Security**, desplácese hacia abajo y elija **Open Anyway**. Consulte las [instrucciones de Apple para el primer arranque](https://support.apple.com/en-us/102445).
 
-Las versiones compiladas con credenciales Developer ID están firmadas y certificadas ante notario por Apple. Las demás compilaciones usan una firma ad hoc, por lo que macOS 15 o posterior puede pedir el paso anterior.
+Las versiones compiladas con credenciales Developer ID están firmadas y notarizadas. Las demás compilaciones usan una firma ad hoc, por lo que macOS 15 o posterior puede pedir el paso anterior.
 
 ## Linux
 
