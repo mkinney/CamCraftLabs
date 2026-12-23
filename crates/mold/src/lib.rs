@@ -118,6 +118,7 @@ pub mod section;
 pub mod settings;
 pub mod shape;
 mod shape_turn;
+mod sharp;
 pub mod shop;
 pub mod shutoff;
 pub mod side_action;
@@ -129,6 +130,8 @@ pub mod silicone_vents;
 pub mod snap;
 pub mod snap_root;
 mod spread;
+#[cfg(test)]
+mod tangent_round_tests;
 pub mod text;
 pub mod text_find;
 pub mod thread;

@@ -36,8 +36,7 @@
       "volume_cm3": 138.75,
       "mold": "cold rotocasting",
       "settings": { "process": "rotational", "material": "hdpe", "parting": 40 },
-      "rules": {},
-      "known_wrong": { "issue": "CamCraftLabs#1064", "rules": { "MOLD-STRIP": 1, "ROTO-CORNER": 1 } }
+      "rules": { "MOLD-DRAFT": 1 }
     },
     "housing-side-hole": {
       "volume_cm3": 11.18,
