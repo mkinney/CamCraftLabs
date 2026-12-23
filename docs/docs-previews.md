@@ -74,6 +74,8 @@ script but the top bar's, and every link inside the site goes to a page that exi
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
+The full guide under `docs/guide/` has three more lists (`GUIDE_LINK_HOSTS`, `GUIDE_TEXT_HOSTS`, `GUIDE_HOME_PATH`): what
+CamCraft's own English guide links and names. No other page may use them.
 
 ## Add a language or a page
 
