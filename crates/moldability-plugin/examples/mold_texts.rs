@@ -1,6 +1,6 @@
 //! Prints every English text of Moldability as JSON, for scripts/plugin-text/translate.py (CamCraftLabs#1107):
 //! `{crate: {id: {"en": text, "from": key of the text}}}`, the texts of the data files included.
-//! Usage: cargo run -p moldability-plugin --example texts > texts.json
+//! Usage: cargo run -p moldability-plugin --example mold_texts > texts.json
 //! Provenance: our own code.
 
 #[path = "../tests/all_texts/mod.rs"]

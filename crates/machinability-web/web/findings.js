@@ -15,6 +15,12 @@ function el(tag, className, text) {
   return e;
 }
 
+// The labels of a card are English while its texts can be in another language (CamCraftLabs#1107).
+function english(e) {
+  e.setAttribute("lang", "en");
+  return e;
+}
+
 // A picture that the analysis drew (our own SVG, CamCraftLabs#269), put in the page as inline SVG
 // so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
 // HTML, and only drawing elements and attributes are kept: no script, no event handler, no link,
@@ -40,7 +46,7 @@ export function inlineSvg(source, doc = document) {
 // "<strong>Label:</strong> text": the labels are bold, the text after them is not.
 function labelled(className, label, text) {
   const p = el("p", className);
-  p.append(el("strong", "", `${label}:`), ` ${text}`);
+  p.append(english(el("strong", "", `${label}:`)), ` ${text}`);
   return p;
 }
 
@@ -72,7 +78,7 @@ function picture(className, svg, alt) {
   pic.setAttribute("class", className);
   pic.setAttribute("role", "img");
   pic.setAttribute("aria-label", alt);
-  return pic;
+  return english(pic);
 }
 
 // The text of a card, from its first finding (a group shares its rule, reason, source and fixes;
@@ -85,8 +91,8 @@ function cardBody(li, card, look, select) {
   const f = card.first;
   const n = card.places.length;
   const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[card.kind] ?? card.kind), el("span", "rule", f.rule_id));
-  if (n > 1) head.append(el("span", "count", `${n} places`));
+  head.append(english(el("span", "sev", SEVERITY[card.kind] ?? card.kind)), el("span", "rule", f.rule_id));
+  if (n > 1) head.append(english(el("span", "count", `${n} places`)));
   const what = el("p", "what title");
   // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
   const rest = n > 1 ? `${n} places` : look?.rest;
@@ -117,7 +123,7 @@ function cardBody(li, card, look, select) {
   const fixes = el("div", "fix-list");
   if ((f.suggestions ?? []).length) {
     const label = el("p");
-    label.append(el("strong", "", "Fix:"));
+    label.append(english(el("strong", "", "Fix:")));
     const list = el("ul", "fix");
     for (const s of f.suggestions) {
       const item = el("li", "", s.fix);
@@ -129,7 +135,7 @@ function cardBody(li, card, look, select) {
   li.append(fixes);
   const sources = look?.sources ?? [];
   if (sources.length) {
-    const box = el("details", "sources");
+    const box = english(el("details", "sources"));
     const summary = el("summary");
     summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
     const list = el("ol");

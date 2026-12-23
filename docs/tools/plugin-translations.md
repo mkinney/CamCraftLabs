@@ -22,7 +22,7 @@ add `"reviewed": "2026-12-23"` (the date, no name): a new run then leaves it alo
 ## Make or update a language
 
 ```sh
-cargo run -p moldability-plugin --example texts > texts.json
+cargo run -p moldability-plugin --example mold_texts > texts.json
 python3 scripts/plugin-text/translate.py jobs  --texts texts.json --lang de --out work/de
 # answer each work/de/job-NN.json as work/de/answer-NN.json: {"<id>": "<translation>"}
 python3 scripts/plugin-text/translate.py merge --texts texts.json --lang de --answers work/de --by "who, date"

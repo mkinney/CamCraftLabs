@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make translation jobs of the Moldability texts and put the answers in locales/ (CamCraftLabs#1107).
 
-  cargo run -p moldability-plugin --example texts > texts.json
+  cargo run -p moldability-plugin --example mold_texts > texts.json
   translate.py jobs  --texts texts.json --lang de --out work/de     # job files, about 60 texts each
   translate.py merge --texts texts.json --lang de --answers work/de --by "Claude Sonnet, 2026-12-23"
   translate.py pairs --texts texts.json --lang de --out work/de     # English beside the translation, for the reader
@@ -89,6 +89,15 @@ def wanted(texts, lang, root=ROOT):
             old = have.get(key)
             if not old or (old["from"] != text["from"] and not old.get("reviewed")):
                 out.append((crate, key, text["en"]))
+    return out
+
+
+def outdated(texts, lang, root=ROOT):
+    """crate/id of each reviewed text whose English has changed: a person must read it again."""
+    out = []
+    for crate, entries in texts.items():
+        have = read(locale(crate, lang, root))
+        out += [f"{crate}/{k}" for k, t in entries.items() if have.get(k, {}).get("reviewed") and have[k]["from"] != t["from"]]
     return out
 
 
@@ -198,6 +207,8 @@ def main(argv=None):
     texts = read(args.texts)
     if args.command == "jobs":
         print(jobs(texts, args.lang, args.out))
+        for key in outdated(texts, args.lang):
+            print(f"{key}: a native speaker reviewed it, but its English has changed; read it again")
     elif args.command == "pairs":
         print(pairs(texts, args.lang, args.out))
     elif args.command == "terms":
