@@ -1,0 +1,36 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "nl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 680,
+    "ok": 513,
+    "other_sense": 163,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "plate"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8dd7a1c2813b92ca",
+      "term": "plate"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -4,6 +4,7 @@
 model = "Sodick AQ400L"
 maker = "Sodick"
 control = "sodick-edm"
+taper_word = "sodick-a"
 units = "inch"
 
 [documents.ln]

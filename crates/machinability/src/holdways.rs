@@ -7,6 +7,7 @@
 //! order of the ways is our own (docs/decisions/1084-hold-ways.md).
 
 use crate::brep::Brep;
+use crate::data_texts;
 use crate::geom::Mesh;
 use crate::holdgeo::{self, Facts};
 use crate::plan;
@@ -96,7 +97,8 @@ struct Table {
 
 /// The rows of the table, in the order the advice offers them.
 pub fn rows() -> Result<Vec<Row>, String> {
-    let t: Table = serde_json::from_str(TABLE).map_err(|e| tr!("data.holdways", error = e))?;
+    let t: Table = data_texts::parse(&data_texts::HOLD_WAYS, "", TABLE)
+        .map_err(|e| tr!("data.holdways", error = e))?;
     Ok(t.ways)
 }
 

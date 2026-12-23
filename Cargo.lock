@@ -1477,6 +1477,7 @@ dependencies = [
 name = "machinability-plugin"
 version = "0.4.2"
 dependencies = [
+ "findings",
  "machinability",
  "machinability-web",
  "plugin-panel",
@@ -1489,6 +1490,7 @@ dependencies = [
 name = "machinability-web"
 version = "0.1.0"
 dependencies = [
+ "findings",
  "machinability",
  "monstertruck-io",
  "monstertruck-topology",
@@ -1789,6 +1791,7 @@ name = "nclint-web"
 version = "0.1.0"
 dependencies = [
  "camcraft-nclint",
+ "nc-lint",
  "serde_json",
 ]
 

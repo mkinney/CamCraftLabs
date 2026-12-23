@@ -1,0 +1,8 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for el: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+454	resin	liquid or raw polymer that is cured or molded into a part	el	ρητίνη	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; no other source has a word
+455	elastomer	rubber-like material that returns to shape after stretching	el	Ελαστομερές	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; no other source has a word
+534	subprogram	separate block of program that the main program calls	el	Υποπρόγραμμα	wikidata Q190686	low	Wikidata pass 2026-12-23; alias of subroutine; no other source has a word
+547	laser cutting	cutting sheet with a focused laser beam	el	Κοπή με λέιζερ	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; no other source has a word
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	el	Κοπή με πλάσμα	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; no other source has a word
+567	ruled surface	surface made of straight lines joining two curves	el	ευθειογενής επιφάνεια	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; no other source has a word

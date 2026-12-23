@@ -1,0 +1,86 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "de": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 13174,
+    "ok": 11087,
+    "other_sense": 2073,
+    "violations": [
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "71f76d16046ada99",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aa683f299e2b6df4",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "975eab4b45b1c007",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fc91aa9885e8dd83",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e1ea0bedaea71983",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "43bf9d5678a96d1f",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a5883648d8468020",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "deb17648913c7090",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0cabc366e99e122f",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "556480b0b82ae924",
+      "term": "relief"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d04a94c7745146ca",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "6363a8b3cc487e32",
+      "term": "lead"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "df6efd1aa95beb28",
+      "term": "lead"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "2fec080afbce260f",
+      "term": "boundary"
+     }
+    ]
+   }
+  }
+ }
+}

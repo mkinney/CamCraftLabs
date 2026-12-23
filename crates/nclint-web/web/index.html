@@ -19,6 +19,18 @@
 <select id="control"></select>
 <span id="count" class="count"></span>
 
+<fieldset id="wire" hidden>
+<legend>Taper limit of the machine (wire EDM)</legend>
+<p>The control accepts a larger taper than most machines can cut. With all three of these, the largest programmed angle is compared with the limit from the machine's own documents.</p>
+<label for="machine">Machine</label>
+<select id="machine"></select>
+<label for="thickness">Part thickness</label>
+<input id="thickness" type="text" inputmode="decimal" maxlength="20" autocomplete="off">
+<span id="unit"></span>
+<label for="setup">Guides, nozzle or kit fitted</label>
+<select id="setup"></select>
+</fieldset>
+
 <div id="drop" class="drop">
 <label for="file">Drop a program file here, choose one</label>
 <input id="file" type="file" accept=".nc,.ngc,.gcode,.txt,.tap,.cnc,text/plain">
@@ -37,6 +49,8 @@
 <h2>Findings</h2>
 <p id="status">Loading the checker...</p>
 <ol id="findings"></ol>
+<p id="taper-status"></p>
+<ol id="taper"></ol>
 </section>
 
 <footer>

@@ -466,6 +466,8 @@ jobs:
         run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
       - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
         run: node --test crates/machinability-web/web/options.test.mjs
+      - name: Test the language list of the page (CamCraftLabs#1106)
+        run: node --test crates/machinability-web/web/language.test.mjs
       - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
         run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)
@@ -579,6 +581,11 @@ jobs:
           python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
           --pairs crates/make-parametric-plugin/ci/step-fixtures.json
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/step-replay"
+      - name: Trial edits of a right tree, and two wrong trees that must be found (CamCraftLabs#1116)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
+          --pairs crates/make-parametric-plugin/ci/trial-edits.json
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/trial-edits"
       - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
@@ -1336,6 +1343,11 @@ jobs:
       - name: LinuxCNC programs against rs274
         if: ${{ !cancelled() }}
         run: sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc linuxcnc.txt out/linuxcnc linuxcnc -
+      - name: Our own tool-number faults against rs274, both with tools 1 to 1000
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/postcheck-rs274/tool-numbers
+          sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/tool-numbers" linuxcnc - limits.json
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

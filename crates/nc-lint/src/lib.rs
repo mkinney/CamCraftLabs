@@ -23,6 +23,7 @@ pub mod state;
 pub mod token;
 mod trigger;
 pub mod wire_limits;
+pub mod wire_taper;
 
 pub use advice::Advice;
 pub use check::{Finding, lint};

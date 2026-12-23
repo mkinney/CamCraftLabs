@@ -13,6 +13,7 @@ import { isDesign, notChecked } from "./files.js";
 import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { showHoldWays } from "./holdways.js";
+import { RESULT_IDS, createLanguage } from "./language.js";
 import { createLinkFlow } from "./link.js";
 import { offerHardened, readOptions } from "./options.js";
 import { createDropzone } from "./dropzone.js";
@@ -152,7 +153,7 @@ async function run(note = "", failNote = "") {
   const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
   let opts;
   try {
-    opts = readOptions($);
+    opts = language.add(readOptions($));
   } catch (e) {
     failed(e.message);
     return;
@@ -359,6 +360,8 @@ $("file").addEventListener("change", (e) => {
   useFile(file, "Choose");
 });
 $("again").addEventListener("click", () => run());
+// Another language checks the part again: the words come from the checker (language.js).
+const language = createLanguage({ select: $("language"), note: $("language-note"), results: RESULT_IDS.map($) }, () => localStorage, () => run());
 // The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
 const showRotary = () => {
   $("rotary-settings").hidden = $("directions").value !== "4axis";

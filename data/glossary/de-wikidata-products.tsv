@@ -1,0 +1,23 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for de: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	de	Formpressen	wikidata Q940262	low	Wikidata pass 2026-12-23; label of compression molding; same word as the agent translation
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	de	Spritzpressen	wikidata Q382824	low	Wikidata pass 2026-12-23; label of transfer molding; same word as the agent translation; agent note: also: Transferpressen
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	de	Rotationsformen	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; same word as the agent translation
+431	flash	thin unwanted skin of material that leaks out between mold faces	de	Grat	wikidata Q2892135	low	Wikidata pass 2026-12-23; alias of flash; same word as the agent translation; agent note: Grat is also the burr from cutting; Schwimmhaut is the thin skin
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	de	Schnappverbindung	wikidata Q20932620	low	Wikidata pass 2026-12-23; label of snap-fit; same word as the agent translation
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	de	Filmscharnier	wikidata Q4785416	low	Wikidata pass 2026-12-23; label of living hinge; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	de	Harz	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	de	Elastomer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	de	Tiegel	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	de	Speiser	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	de	Speiser	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation; agent note: also: Steiger (older use); the same word as riser
+485	through hole	hole that goes completely through the material	de	Durchgangsbohrung	wikidata Q7798430	low	Wikidata pass 2026-12-23; label of through hole; same word as the agent translation
+486	blind hole	hole that ends inside the material	de	Sackloch	wikidata Q2210799	low	Wikidata pass 2026-12-23; label of blind hole; same word as the agent translation; agent note: also: Grundloch
+511	rotary table	table that turns the work about an axis, by hand or under control	de	Rundtisch	wikidata Q1256729	low	Wikidata pass 2026-12-23; alias of rotary table; same word as the agent translation; agent note: also: Drehtisch
+516	quench	cool hot steel quickly to harden it	de	abschrecken	wikidata Q871335	low	Wikidata pass 2026-12-23; label of quenching; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	de	Härten	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	de	Unterprogramm	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	de	Polarkoordinaten	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	de	Laserschneiden	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	de	Wasserstrahlschneiden	wikidata Q660875	low	Wikidata pass 2026-12-23; alias of water jet cutter; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	de	Regelfläche	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

@@ -31,6 +31,7 @@ const ROW_SLACK: f64 = 1.1;
 pub struct Feed {
     /// Material ids of materials.json, or material groups (`N`, `P`, `plastic` ...).
     pub groups: Vec<String>,
+    /// The material's word in the findings, in the user's language (`data_texts::FREEFORM`).
     pub material: String,
     /// Surface speed, feet per minute (the low end of the catalogue's range).
     pub sfm: f64,
@@ -86,7 +87,8 @@ impl Table {
 }
 
 pub fn table() -> Result<Table, String> {
-    serde_json::from_str(DATA).map_err(|e| tr!("data.freeform", error = e))
+    crate::data_texts::parse(&crate::data_texts::FREEFORM, "", DATA)
+        .map_err(|e| tr!("data.freeform", error = e))
 }
 
 /// The step between two ball passes along the surface for a scallop `h` and a ball radius `r`:
