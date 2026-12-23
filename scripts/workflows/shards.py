@@ -8,7 +8,7 @@ The shard `rest` is every package that no other shard names, so a new crate need
 either. `check` proves it against cargo's own list of the workspace: each package, and each
 test file of a split package, is in exactly one shard. Provenance: our own code.
 
-    python3 -I scripts/workflows/shards.py run mold-1    # the tests of one shard
+    python3 -I scripts/workflows/shards.py run mold-1    # the tests of one shard (--jobs N: at most N at once)
     python3 -I scripts/workflows/shards.py check         # what CI runs; needs cargo
 """
 
@@ -97,13 +97,17 @@ def problems(runs: list[list[str]], space: Workspace) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("run").add_argument("shard", choices=NAMES)
+    run = sub.add_parser("run")
+    run.add_argument("shard", choices=NAMES)
+    run.add_argument("--jobs", type=int, help="build jobs and test threads (default: cargo's)")
     sub.add_parser("check")
     args = parser.parse_args(argv)
     space = workspace()
     if args.command == "run":
         results = []
         for command in commands(args.shard, space):
+            if args.jobs:
+                command = [*command, "--jobs", str(args.jobs), "--", f"--test-threads={args.jobs}"]
             print("cargo test", *command, flush=True)
             results.append(subprocess.run(["cargo", "test", *command], cwd=ROOT).returncode)
         return 1 if any(results) else 0
