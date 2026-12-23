@@ -1,0 +1,52 @@
+# provenance: product-term glossary (CamCraftLabs#756), book pass for ar: native words read in native mold books and rules (ids in book-sources.tsv and book-sources-products.tsv) for the sense of terms-products.tsv; one word and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ar	قالب	AR-DAMASCUS-SOLIDWORKS p. 379	high	book pass 2026-12-23; agrees with AR-IMM-PARTS PDF p. 28
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ar	اسطمبة	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23; colloquial
+400	injection molding	forming a part by forcing molten plastic into a closed mold	ar	حقن البلاستيك	AR-MOLD-TOPIC1 p. 5	high	book pass 2026-12-23; agrees with AR-IMM-PARTS PDF p. 33
+400	injection molding	forming a part by forcing molten plastic into a closed mold	ar	القولبة بالحقن	AR-DAMASCUS-SOLIDWORKS p. 19	medium	book pass 2026-12-23
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	ar	القولبة بالضغط	AR-DAMASCUS-SOLIDWORKS p. 376	medium	book pass 2026-12-23
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	ar	القولبة بالتحويل	AR-DAMASCUS-SOLIDWORKS p. 381	medium	book pass 2026-12-23
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	ar	قوالب الحقن المؤلفة من بلاطتين	AR-DAMASCUS-SOLIDWORKS p. 394	medium	book pass 2026-12-23
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	ar	قوالب الحقن المؤلفة من ثلاث بلاطات	AR-DAMASCUS-SOLIDWORKS p. 394	medium	book pass 2026-12-23
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	ar	الجزء الثابت من القالب	AR-DAMASCUS-SOLIDWORKS p. 386	high	book pass 2026-12-23; agrees with AR-IMM-PARTS PDF p. 30
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	ar	النصف الثابت	AR-IMM-PARTS PDF p. 31	medium	book pass 2026-12-23
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	ar	الجزء المتحرك من القالب	AR-DAMASCUS-SOLIDWORKS p. 389	high	book pass 2026-12-23; agrees with AR-IMM-PARTS PDF p. 30
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	ar	النصف المتحرك	AR-IMM-PARTS PDF p. 32	medium	book pass 2026-12-23
+409	parting line	line on the part where the mold halves meet and leave a mark	ar	خط الفصل	AR-DAMASCUS-SOLIDWORKS p. 63	high	book pass 2026-12-23; agrees with AR-MOLD-TOPIC1 p. 3; also: خط فتح القالب p. 390
+410	parting plane	flat surface along which the mold halves separate	ar	مستوى الفصل	AR-DAMASCUS-SOLIDWORKS p. 63	medium	book pass 2026-12-23; also: سطح فتح القالب p. 390
+413	core pin	slender pin in the mold that forms a hole in the part	ar	المحور المشكل للطبعة	AR-DAMASCUS-SOLIDWORKS p. 383	medium	book pass 2026-12-23; also: وتد التشكيل p. 67
+413	core pin	slender pin in the mold that forms a hole in the part	ar	core pin	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23; the book keeps the English term
+415	slider	block that slides across the pull direction to form and then release an undercut	ar	الكتل المنزلقة	AR-DAMASCUS-SOLIDWORKS p. 387	medium	book pass 2026-12-23
+415	slider	block that slides across the pull direction to form and then release an undercut	ar	منزلقات	AR-MOLD-TOPIC1 p. 5	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	ar	اللافظ	AR-DAMASCUS-SOLIDWORKS p. 385	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	ar	الدفاش	AR-IMM-PARTS PDF p. 35	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	ar	الطوارد	AR-MOLD-TOPIC1 p. 7	medium	book pass 2026-12-23; colloquial
+418	ejector pin	pin that pushes the part or runner out of the opened mold	ar	الخابور اللافظ	AR-DAMASCUS-SOLIDWORKS p. 385	medium	book pass 2026-12-23; also: محور لافظ p. 28; also: وتد اللفظ p. 67
+418	ejector pin	pin that pushes the part or runner out of the opened mold	ar	دبابيس الدفاش	AR-IMM-PARTS PDF p. 37	medium	book pass 2026-12-23
+419	gate	narrow opening where the material passes from the runner into the cavity	ar	بوابة	AR-DAMASCUS-SOLIDWORKS p. 25	high	book pass 2026-12-23; agrees with AR-MOLD-TOPIC1 p. 6; also: بوابة التغذية p. 386
+421	fan gate	wide, thin gate that spreads out from the runner into the part	ar	البوابة المروحية	AR-DAMASCUS-SOLIDWORKS p. 386	medium	book pass 2026-12-23
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	ar	البوابة الغاطسة	AR-DAMASCUS-SOLIDWORKS p. 393	medium	book pass 2026-12-23
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	ar	البوابة الإبرية	AR-DAMASCUS-SOLIDWORKS p. 390	medium	book pass 2026-12-23
+425	runner	channel that carries material from the sprue to the gates	ar	مجاري التغذية	AR-DAMASCUS-SOLIDWORKS p. 23	medium	book pass 2026-12-23; also: مجرى التغذية p. 25
+425	runner	channel that carries material from the sprue to the gates	ar	ممرات	AR-MOLD-TOPIC1 p. 6	medium	book pass 2026-12-23; colloquial
+427	sprue	main channel from the nozzle or pouring point to the runners	ar	العقب	AR-DAMASCUS-SOLIDWORKS p. 66	medium	book pass 2026-12-23; also: الجزرة p. 56
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	ar	بئر البلاستيك البارد	AR-DAMASCUS-SOLIDWORKS p. 22	medium	book pass 2026-12-23
+430	vent	very shallow gap that lets trapped air leave the cavity	ar	مجرى تنفيس	AR-DAMASCUS-SOLIDWORKS p. 69	medium	book pass 2026-12-23
+430	vent	very shallow gap that lets trapped air leave the cavity	ar	vent	AR-MOLD-TOPIC1 p. 6	medium	book pass 2026-12-23; the book keeps the English term
+431	flash	thin unwanted skin of material that leaks out between mold faces	ar	الزوائد البلاستيكية	AR-DAMASCUS-SOLIDWORKS p. 386	medium	book pass 2026-12-23
+432	ejection	pushing the finished part out of the mold	ar	اللفظ	AR-DAMASCUS-SOLIDWORKS p. 385	medium	book pass 2026-12-23
+432	ejection	pushing the finished part out of the mold	ar	الإخراج	AR-IMM-PARTS PDF p. 35	medium	book pass 2026-12-23
+432	ejection	pushing the finished part out of the mold	ar	الطرد	AR-MOLD-TOPIC1 p. 6	medium	book pass 2026-12-23
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	ar	انحطاط سطحي	AR-DAMASCUS-SOLIDWORKS p. 380	medium	book pass 2026-12-23
+434	weld line	visible and often weaker seam where two flow fronts meet	ar	خط الالتحام	AR-DAMASCUS-SOLIDWORKS p. 394	medium	book pass 2026-12-23
+437	warpage	distortion of a part out of its intended shape as it cools or cures	ar	التشوه	AR-MOLD-TOPIC1 p. 1	high	book pass 2026-12-23; agrees with AR-IMM-PARTS PDF p. 34
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	ar	الانكماش	AR-DAMASCUS-SOLIDWORKS p. 55	medium	book pass 2026-12-23; also: تقلص p. 392
+439	wall thickness	distance through a wall of the part	ar	سماكة الجدران	AR-DAMASCUS-SOLIDWORKS p. 59	high	book pass 2026-12-23; agrees with AR-MOLD-TOPIC1 p. 1
+439	wall thickness	distance through a wall of the part	ar	تخانة	AR-MOLD-TOPIC1 p. 3	medium	book pass 2026-12-23; colloquial
+451	demold	take the cured or cooled part out of the mold	ar	إخراج القطعة من القالب	AR-DAMASCUS-SOLIDWORKS p. 381	medium	book pass 2026-12-23
+454	resin	liquid or raw polymer that is cured or molded into a part	ar	ريزين	AR-DAMASCUS-SOLIDWORKS p. 376	medium	book pass 2026-12-23
+458	mold temperature	temperature the mold surface is held at	ar	درجة حرارة القالب	AR-IMM-PARTS PDF p. 33	medium	book pass 2026-12-23
+458	mold temperature	temperature the mold surface is held at	ar	درجة حرارة الاسطمبة	AR-MOLD-TOPIC1 p. 8	medium	book pass 2026-12-23; colloquial
+461	clamp force	force that holds the mold shut against the filling pressure	ar	قوة الإطباق	AR-DAMASCUS-SOLIDWORKS p. 59	medium	book pass 2026-12-23; also: قوة إطباق آلة الحقن p. 390
+461	clamp force	force that holds the mold shut against the filling pressure	ar	قوة التثبيت	AR-IMM-PARTS PDF p. 26	medium	book pass 2026-12-23
+461	clamp force	force that holds the mold shut against the filling pressure	ar	قوة غلق القالب	AR-MOLD-TOPIC1 p. 4	medium	book pass 2026-12-23; colloquial
