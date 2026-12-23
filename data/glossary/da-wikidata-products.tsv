@@ -1,0 +1,12 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for da: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+400	injection molding	forming a part by forcing molten plastic into a closed mold	da	sprøjtestøbning	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	da	rotationsstøbning	wikidata Q685905	low	Wikidata pass 2026-12-23; label of rotational molding; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	da	harpiks	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	da	elastomer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	da	digel	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	da	hærdning	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: also the cure of a resin, so name the steel
+542	polar coordinates	positions given as a radius and an angle	da	polære koordinater	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	da	laserskæring	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	da	plasmaskæring	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	da	vandskæring	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; same word as the agent translation
