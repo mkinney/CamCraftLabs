@@ -16,6 +16,7 @@
   "pocket": "kamer",
   "slot": "sleuf",
   "fillet": "afronding",
+ "radius (of a corner, bend or tool)": "radius (never straal, which is a jet)",
   "chamfer": "afschuining",
   "undercut": "achtersnijding",
   "boss": "nok",

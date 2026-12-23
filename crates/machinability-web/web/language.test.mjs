@@ -11,7 +11,7 @@ const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 function page(kept) {
   const store = new Map(kept ? [["machinability-language", kept]] : []);
   let onChange;
-  const select = { options: ["en", "de", "nl"].map((value) => ({ value })), value: "en", addEventListener: (_, f) => (onChange = f) };
+  const select = { options: ["en", "de", "nl"].map((value) => ({ value })), value: "en", ownerDocument: { createElement: (tag) => ({ tag }) }, addEventListener: (_, f) => (onChange = f) };
   const note = {};
   const results = [{}, {}];
   let runs = 0;
@@ -43,6 +43,11 @@ test("a choice is sent, kept, marked on the result and checked again", () => {
   p.choose("en");
   assert.equal(p.note.hidden, true);
   assert.deepEqual(p.language.add({}), {});
+});
+
+test("the checker's words in the status line have their language", () => {
+  const p = page("nl");
+  assert.deepEqual(p.language.words("2 problemen"), { tag: "span", lang: "nl", textContent: "2 problemen" });
 });
 
 test("a kept language comes back, and one that the page does not have is English", () => {
