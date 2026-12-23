@@ -83,10 +83,29 @@ impl Catalogs {
             .unwrap_or(id)
     }
 
+    /// True when `language` has a catalog of its own, so a text may differ from English.
+    pub fn translates(&self, language: &str) -> bool {
+        !std::ptr::eq(self.entries(language), self.english)
+    }
+
+    /// The text `id` of `language`'s own catalog, without the English fallback: how a text of a
+    /// data file is looked up ([`crate::data_text`]), whose English is in the file.
+    pub fn own(&self, language: &str, id: &str) -> Option<&'static str> {
+        self.translates(language)
+            .then(|| find(self.entries(language), id))
+            .flatten()
+    }
+
     /// What is wrong with the catalogs, for a plugin's tests: ids out of order or given twice,
     /// an empty English text, and in another language an id that English does not have or
     /// placeholders that are not the English ones.
     pub fn problems(&self) -> Vec<String> {
+        self.problems_with(&[])
+    }
+
+    /// [`Catalogs::problems`], where an id of another language may also be one of `data`, the
+    /// `(id, English)` texts of the data files ([`crate::data_text::DataTexts::english`]).
+    pub fn problems_with(&self, data: &[(String, String)]) -> Vec<String> {
         let mut out = Vec::new();
         let all = [("en", self.english)];
         for (tag, entries) in all.iter().chain(self.others) {
@@ -107,7 +126,13 @@ impl Catalogs {
         }
         for (tag, entries) in self.others {
             for (id, text) in entries.iter().filter(|(_, t)| !t.is_empty()) {
-                match find(self.english, id) {
+                let in_data = || {
+                    data.iter()
+                        .find(|(have, _)| have == id)
+                        .map(|(_, en)| en.as_str())
+                };
+                let english: Option<&str> = find(self.english, id);
+                match english.or_else(in_data) {
                     None => out.push(format!("{tag}: `{id}` is not an English id")),
                     Some(en) if placeholders(en) != placeholders(text) => {
                         out.push(format!(

@@ -3,8 +3,8 @@
 //! machinability's.
 
 use crate::axis::Axis;
-use crate::refine::Step;
-use crate::repeat::{Copies, copy, same_faces};
+use crate::refine::{Step, tolerance};
+use crate::repeat::{Copies, copy, same_change, same_faces};
 use crate::sample::{Field, dist};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, scale};
@@ -126,24 +126,123 @@ pub(crate) fn counts(copies: &Copies, faces: [usize; 2]) -> Vec<usize> {
     all
 }
 
-/// True when the step is there on every copy: both ends stand there, on the same walls.
-pub(crate) fn on_every_copy(
+/// How a step stands at the `k`-th of the `n` even turns.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Place {
+    /// Both ends stand on the same walls as at the first turn, and the change is over the
+    /// tolerance: the change measured there.
+    Step(f64),
+    /// Both ends stand on the same walls, but the change measured there is not over the tolerance.
+    Under,
+    /// An end does not stand on the same wall: the copies differ, as arms of two thicknesses do.
+    Differs,
+}
+
+/// The step at the `k`-th of the `n` even turns: both ends on the same walls as at the first
+/// turn, and the change measured there over the tolerance (CamCraftLabs#1061: a place counts only
+/// when a step over the tolerance is measured there).
+fn place(
     (mesh, axis, field, copies): (&Mesh, &Axis, &Field, &Copies),
     step: &Step,
+    k: usize,
     n: usize,
-) -> bool {
+) -> Place {
     let tol = WALL_TOL_MM + CHANGE_PART * step.2;
-    let ends = [step.0, step.1].map(|i| (&field.samples[i], field.wall(i)));
-    (1..n).all(|k| {
-        let angle = TAU * k as f64 / n as f64;
-        ends.iter().all(|(sm, wall)| {
-            let there = wall_at(
-                mesh,
-                axis.turned(sm.p, angle),
-                axis.along(sm.n, angle),
-                copy(copies, sm.face, k, n),
-            );
-            matches!((there, wall), (Some(t), Some(w)) if (t - w).abs() <= tol)
-        })
-    })
+    let angle = TAU * k as f64 / n as f64;
+    let walls = [field.wall(step.0), field.wall(step.1)];
+    let there = [step.0, step.1].map(|i| {
+        let sm = &field.samples[i];
+        wall_at(
+            mesh,
+            axis.turned(sm.p, angle),
+            axis.along(sm.n, angle),
+            copy(copies, sm.face, k, n),
+        )
+    });
+    // Both ends stand on the same walls as at the first turn ...
+    let same = there
+        .iter()
+        .zip(&walls)
+        .all(|(t, w)| matches!((t, w), (Some(t), Some(w)) if (t - w).abs() <= tol));
+    if !same {
+        return Place::Differs;
+    }
+    // ... and the step measured at this place is over the tolerance.
+    match (there[0], there[1]) {
+        (Some(a), Some(b)) if (a - b).abs() > tolerance(a.min(b)) => Place::Step((a - b).abs()),
+        _ => Place::Under,
+    }
 }
+
+/// How the step stands on all the copies of `n` turns: `Differs` when the copies differ at any
+/// turn, else `Under` when the step is under the tolerance at any, else a step at every one
+/// (`None`). A smaller pattern is worth trying only when the copies differ (CamCraftLabs#1062); a
+/// step on the same walls that is under the tolerance at a copy is not a step of a smaller pattern
+/// there (CamCraftLabs#1061). Every turn is looked at, so the answer does not hang on which of
+/// them comes first.
+pub(crate) fn fit(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Option<Place> {
+    let mut out = None;
+    for k in 1..n {
+        match place(part, step, k, n) {
+            Place::Differs => return Some(Place::Differs),
+            Place::Under => out = Some(Place::Under),
+            Place::Step(_) => {}
+        }
+    }
+    out
+}
+
+/// True when the step is there on every copy: at every turned place both ends stand on the same
+/// walls, and a step over the tolerance is measured there.
+#[cfg(test)]
+pub(crate) fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> bool {
+    fit(part, step, n).is_none()
+}
+
+/// The wall changes measured at the places of the `n` even turns where the step is over the
+/// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim. The
+/// first place is where the step was found, so it keeps the change it was found with: the ray of
+/// `wall_at` starts outside the part and can meet a near body there that the first measure passed.
+fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Vec<f64> {
+    let change = |k: usize| match place(part, step, k, n) {
+        Place::Step(c) => Some(c),
+        _ => None,
+    };
+    std::iter::once(step.2)
+        .chain((1..n).filter_map(change))
+        .collect()
+}
+
+/// The number of places a row of the steps `row` claims, and the least and the greatest change at
+/// them (CamCraftLabs#1061). A row holds many samples of one step, and some of them miss it on a
+/// copy: a ramp that starts 0.1 mm further out puts one end on another face there. So the row
+/// claims the places of the step that is measured at the most of them, among the steps that are
+/// like the largest change; of equal ones, the largest change. The order of the steps does not
+/// count. The largest change is in the range too: the row shows it.
+pub(crate) fn row_places(
+    part: (&Mesh, &Axis, &Field, &Copies),
+    steps: &[Step],
+    row: &[usize],
+    n: usize,
+) -> (usize, (f64, f64)) {
+    let mut like: Vec<&Step> = row.iter().filter_map(|&s| steps.get(s)).collect();
+    like.sort_by(|a, b| b.2.total_cmp(&a.2));
+    let largest = like.first().map_or(0.0, |s| s.2);
+    let mut most: Vec<f64> = Vec::new();
+    for step in like.into_iter().filter(|s| same_change(s.2, largest)) {
+        let changes = step_changes(part, step, n);
+        if changes.len() > most.len() {
+            most = changes;
+        }
+        if most.len() == n {
+            break;
+        }
+    }
+    let least = most.iter().copied().fold(largest, f64::min);
+    let greatest = most.iter().copied().fold(largest, f64::max);
+    (most.len(), (least, greatest))
+}
+
+#[cfg(test)]
+#[path = "copies_tests.rs"]
+mod tests;

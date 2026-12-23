@@ -1,0 +1,1 @@
+- Finding titles, explanations, fixes and trade-offs, and the names of processes, materials, machines and crucibles, now have stable text ids, so a language catalog can cover them later. English text is unchanged (Refs #711).

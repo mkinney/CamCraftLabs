@@ -101,6 +101,10 @@ jobs:
         run: cargo test -p mold --test step_reader
         env:
           MOLD_DOCKER_TESTS: "1"
+      - name: Mold example parts from STEP (CamCraftLabs#970)
+        run: cargo test -p mold --test examples_970
+        env:
+          MOLD_DOCKER_TESTS: "1"
   ncfacts-extract:
     runs-on: ubuntu-latest
     steps:

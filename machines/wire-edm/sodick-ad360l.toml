@@ -1,0 +1,35 @@
+# Wire EDM machine limits of the Sodick AD360L (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+model = "Sodick AD360L"
+maker = "Sodick"
+control = "sodick-edm"
+units = "inch"
+
+[documents.ln]
+title = "Sodick Wire EDM Training: Machine Operation, LN1W/LN2W Control (AQ400L, AQ600L, AD360L) Part Number 6300015"
+edition = "January 2012"
+kind = "manual"
+
+[travel]
+x = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+y = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+z = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+u = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+v = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+
+[taper]
+standard = [
+    { deg = 10.0, doc = "ln", page = "4", note = "the standard 6 mm flush nozzles (also pp. 3 and 74)" },
+]
+other = [
+    { deg = 15.0, setup = "10 mm flushing nozzle supplied with the machine, standard guides", doc = "ln", page = "65", note = "the standard guides never pass 15 deg (p. 65); page 4 gives 20 deg for this nozzle, and page 74 asks for a larger one above 15 deg" },
+    { deg = 30.0, setup = "larger flushing nozzle, not supplied with the machine, and guides other than the standard ones", doc = "ln", page = "4", note = "page 4 gives the angle for the nozzle; the standard guides stop at 15 deg whatever the nozzle (p. 65)" },
+    { deg = 45.0, setup = "largest flushing nozzle, not supplied with the machine, and guides other than the standard ones", doc = "ln", page = "4", note = "page 4 gives the angle for the nozzle; the standard guides stop at 15 deg whatever the nozzle (p. 65)" },
+]
+
+[taper.formula]
+offset = 0.8
+doc = "ln"
+page = "65"
+note = "atan(U travel per side / (part thickness + 0.800 in)); U travel per side: no source found"

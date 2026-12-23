@@ -105,8 +105,11 @@ pub const KINDS: [&str; 9] = [
     "elastomer",
 ];
 
+/// The table `name` (`materials.json`), its names and worded values in the user's language.
 pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {
-    serde_json::from_str(json).map_err(|e| tr!("data.parse", name = name, e = e))
+    let key = name.strip_suffix(".json").unwrap_or(name);
+    machinability::data_texts::parse(&crate::data_texts::TABLE, key, json)
+        .map_err(|e| tr!("data.parse", name = name, e = e))
 }
 
 pub fn processes() -> Result<Table, String> {
@@ -130,10 +133,11 @@ pub fn materials() -> Result<Table, String> {
 
 pub fn machines() -> Result<Table, String> {
     let mut t = parse_table("machines.json", crate::MACHINES_JSON)?;
-    machinability::rules::fill(
+    machinability::data_texts::fill(
         &tr!("data.machines"),
         &mut t.rows,
         crate::collected::MACHINES,
+        &crate::data_texts::MACHINE,
     )?;
     Ok(t)
 }

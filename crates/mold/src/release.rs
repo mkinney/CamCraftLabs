@@ -5,7 +5,8 @@
 //! against the way out where the true surface is drafted (the letter walls of the keychain of
 //! #971). A distance does not tell that noise from a small real hook, so the lean itself is
 //! judged: on a curved face the triangle and the surface through its corners must both lean
-//! against the way out, each corner's normal being the mean of the face's triangles around it.
+//! against the way out, each corner's normal being the mean of the face's triangles around it; a
+//! row of triangles that leans far more than such noise counts by itself ([`Release::steep`]).
 //! The same test judges the triangles of the sample's own face that its ray meets, and those of
 //! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
@@ -18,6 +19,12 @@ use std::collections::BTreeMap;
 /// How far against the way out a normal must lean to be held at once (about 1 degree; closer to
 /// the way out, a ray decides).
 const FACING: f64 = 0.02;
+/// A triangle of a curved face that leans more than this against the way out, in a row that leans
+/// with it, is a hook whatever the rows above and below do: on a hook one mesh row high the mean of
+/// the corner normals cancels the lean (CamCraftLabs#1071). The sine of the angle, about 11.5 degrees; our own choice, over
+/// the mesh noise of the stored parts (letter walls of the keychain lean by more than 0.1, none
+/// by more than 0.15).
+const STEEP: f64 = 0.2;
 /// The most hits a ray steps past before it gives up: held.
 const STEPS: usize = 16;
 
@@ -62,6 +69,37 @@ pub(crate) struct Release<'a> {
     /// By the face and the normal of a triangle (a sample carries both unchanged): the normal
     /// of the surface through the triangle's corners, the mean of theirs.
     smooth: BTreeMap<(usize, Bits), V>,
+    /// By the same key, for each triangle with that normal: the normals of the triangles of the
+    /// face that share an edge with it.
+    beside: BTreeMap<(usize, Bits), Vec<Vec<V>>>,
+}
+
+/// The normals of the triangles beside each one, for [`Release::beside`].
+fn beside(mesh: &Mesh) -> BTreeMap<(usize, Bits), Vec<Vec<V>>> {
+    let sides = |t: &Tri| {
+        [(t.a, t.b), (t.b, t.c), (t.c, t.a)].map(|(p, q)| {
+            let (p, q) = (bits(p), bits(q));
+            (t.face, p.min(q), p.max(q))
+        })
+    };
+    let mut edges: BTreeMap<(usize, Bits, Bits), Vec<usize>> = BTreeMap::new();
+    for (i, t) in mesh.tris.iter().enumerate() {
+        for side in sides(t) {
+            edges.entry(side).or_default().push(i);
+        }
+    }
+    let mut out: BTreeMap<(usize, Bits), Vec<Vec<V>>> = BTreeMap::new();
+    for (i, t) in mesh.tris.iter().enumerate() {
+        let near = sides(t)
+            .iter()
+            .filter_map(|side| edges.get(side))
+            .flatten()
+            .filter(|j| **j != i)
+            .filter_map(|j| mesh.tris.get(*j).map(|n| n.n))
+            .collect();
+        out.entry((t.face, bits(t.n))).or_default().push(near);
+    }
+    out
 }
 
 impl<'a> Release<'a> {
@@ -87,22 +125,42 @@ impl<'a> Release<'a> {
             mesh,
             spacing,
             smooth,
+            beside: beside(mesh),
         }
+    }
+
+    /// True when a triangle (normal `n`) of the curved face `f` leans by more than [`STEEP`]
+    /// against `out` and is part of a row that does: of the triangles that share an edge with it at
+    /// most one leans along `out`, the one of the next row. Where the mesh twists between two rings
+    /// of a drafted wall, a chord of one ring makes a triangle lean as steeply, but the triangles on
+    /// both its sides lean along `out`. A cone and a cylinder have straight sides, which cannot turn
+    /// back within a row.
+    fn steep(&self, f: &Face, id: usize, n: V, out: V) -> bool {
+        dot(n, out) < -STEEP
+            && !matches!(f.kind.as_str(), "plane" | "cone" | "cylinder")
+            && self.beside.get(&(id, bits(n))).is_some_and(|all| {
+                all.iter().any(|near| {
+                    let along = near.iter().filter(|m| dot(**m, out) >= 0.0).count();
+                    along <= 1 && along < near.len()
+                })
+            })
     }
 
     /// True when the true surface at a triangle (normal `n`) of face `f` leans against `out`.
     /// A plane's own normal is exact. On a curved face the face's normal is that of one point
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
-    /// surface through the triangle's corners decides. A lean of `least` or less does not count.
+    /// surface through the triangle's corners decides, unless the triangle is part of a steep row
+    /// ([`Self::steep`]). A lean of `least` or less does not count.
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
         leans(n)
             && (leans(f.normal)
                 || f.kind != "plane"
-                    && self
-                        .smooth
-                        .get(&(id, bits(n)))
-                        .is_none_or(|m| leans(unit(*m))))
+                    && (self.steep(f, id, n, out)
+                        || self
+                            .smooth
+                            .get(&(id, bits(n)))
+                            .is_none_or(|m| leans(unit(*m)))))
     }
 
     /// True when triangle `tri` of another face than `f`, which faces against `out`, is only the

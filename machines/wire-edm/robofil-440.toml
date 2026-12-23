@@ -1,0 +1,34 @@
+# Wire EDM machine limits of the Charmilles ROBOFIL 440 (CamCraftLabs#590,
+# docs/decisions/590-wedm-limits-data.md). Machine facts, not control facts: the control's
+# word ranges are in data/ncfacts. Every value names its document and printed page.
+model = "Charmilles ROBOFIL 440"
+maker = "Charmilles"
+control = "charmilles-wedm"
+units = "mm"
+max_part_height = { value = 400.0, doc = "tech", page = "1.4" }
+
+[documents.tech]
+title = "Charmilles ROBOFIL 240/440 Technologies manual 205 975 570"
+edition = "Ver. C, 03.2003"
+kind = "manual"
+
+[documents.options]
+title = "Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Options manual 140 000 392"
+edition = "Ver. H, 07.2004"
+kind = "manual"
+
+[travel]
+x = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+y = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+z = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+u = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+v = { no_source = "no source found: no page of the manuals or maker documents in the library gives it (CamCraftLabs#590)" }
+
+[taper]
+standard = [
+    { deg = 10.0, below = true, doc = "tech", page = "2.19", note = "taper < 10 deg, with the 6 mm upper and lower nozzles of the basic machine equipment" },
+]
+other = [
+    { deg = 30.0, setup = "13 mm lower nozzle of the standard tooling supplied with the machine", doc = "tech", page = "2.19", note = "30 deg is the ceiling of the guides and nozzles (p. 2.5); each technology has its own limit, 3 to 30 deg by wire and material (p. 1.12)" },
+    { deg = 45.0, setup = "taper extension kit, up to 45 deg", doc = "options", page = "3", note = "section Extension for taper angle" },
+]

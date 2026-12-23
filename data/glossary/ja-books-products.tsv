@@ -1,0 +1,24 @@
+# provenance: product-term glossary (CamCraftLabs#756), book pass for ja: native words read in native mold books and rules (ids in book-sources.tsv and book-sources-products.tsv) for the sense of terms-products.tsv; one word and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ja	金型	JA-MHLW-KANAGATA p. 7	high	book pass 2026-12-23; agrees with JA-MHLW-PLASTIC p. 23
+400	injection molding	forming a part by forcing molten plastic into a closed mold	ja	射出成形	JA-MHLW-PLASTIC p. 20	medium	book pass 2026-12-23
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	ja	圧縮成形	JA-MHLW-PLASTIC p. 16	medium	book pass 2026-12-23
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	ja	トランスファー成形	JA-MHLW-PLASTIC p. 18	medium	book pass 2026-12-23
+417	ejector	mechanism that pushes the finished part out of the mold	ja	突出し機構	JA-MHLW-PLASTIC p. 23	medium	book pass 2026-12-23; also: 突出装置 p. 22
+419	gate	narrow opening where the material passes from the runner into the cavity	ja	ゲート	JA-MHLW-PLASTIC p. 23	medium	book pass 2026-12-23
+425	runner	channel that carries material from the sprue to the gates	ja	ランナー	JA-MHLW-PLASTIC p. 23	medium	book pass 2026-12-23
+430	vent	very shallow gap that lets trapped air leave the cavity	ja	エアベント	JA-MHLW-PLASTIC p. 23	medium	book pass 2026-12-23; also: ガス抜き（ベント） p. 18
+431	flash	thin unwanted skin of material that leaks out between mold faces	ja	バリ	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	ja	ひけマーク	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23; also: ひけ p. 29
+434	weld line	visible and often weaker seam where two flow fronts meet	ja	ウェルドマーク	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23; also: ウエルドマーク p. 17
+435	short shot	part that is incomplete because the material did not fill the whole cavity	ja	充てん不良	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23
+436	void	empty bubble trapped inside a wall or casting	ja	ボイド	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23; also: 巣 p. 17
+437	warpage	distortion of a part out of its intended shape as it cools or cures	ja	そり	JA-MHLW-PLASTIC p. 21	medium	book pass 2026-12-23
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	ja	成形収縮	JA-MHLW-PLASTIC p. 19	high	book pass 2026-12-23; agrees with JA-MHLW-KANAGATA p. 17
+439	wall thickness	distance through a wall of the part	ja	肉厚	JA-MHLW-PLASTIC p. 29	medium	book pass 2026-12-23
+451	demold	take the cured or cooled part out of the mold	ja	離型	JA-MHLW-PLASTIC p. 23	medium	book pass 2026-12-23
+453	cure	set into a solid by chemical reaction	ja	キュア	JA-MHLW-PLASTIC p. 19	medium	book pass 2026-12-23
+454	resin	liquid or raw polymer that is cured or molded into a part	ja	樹脂	JA-MHLW-PLASTIC p. 19	medium	book pass 2026-12-23
+455	elastomer	rubber-like material that returns to shape after stretching	ja	エラストマー	JA-MHLW-PLASTIC p. 24	medium	book pass 2026-12-23
+458	mold temperature	temperature the mold surface is held at	ja	金型温度	JA-MHLW-PLASTIC p. 23	high	book pass 2026-12-23; agrees with JA-MHLW-KANAGATA p. 17
+461	clamp force	force that holds the mold shut against the filling pressure	ja	型締力	JA-MHLW-PLASTIC p. 29	medium	book pass 2026-12-23; also: 型締圧 p. 20

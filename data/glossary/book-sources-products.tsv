@@ -1,0 +1,9 @@
+# provenance: product-term glossary (CamCraftLabs#756): the books and rules that the <lang>-books-products.tsv files cite and book-sources.tsv lacks; sha8 = first 8 hex digits of the SHA-256 of the PDF read.
+id	sha8	kind	language	citation
+AR-IMM-PARTS	ab4f279b	book	ar	Aden National Company for National Industries (Aden Plastic), slide set on injection machines, their parts and components (Arabic); year not recorded
+AR-MOLD-TOPIC1	2dacf953	book	ar	Plastic Injection Mold Design, Topic 1: procedure from the idea to the final product, English-Arabic course notes (Egyptian colloquial Arabic with English terms); author, publisher and year not recorded
+DE-DGUV-113-606	47ce71a3	regulation	de	Deutsche Gesetzliche Unfallversicherung (DGUV), DGUV Regel 113-606, Branche Kunststoffindustrie, Teil 1: Spritzgießen, Ausgabe März 2022
+DE-SW-SPRITZGUSS-2008	8d172ad9	book	de	Ulf Emmerich, SolidWorks: Spritzgießwerkzeuge effektiv konstruieren, 1. Auflage, Vieweg+Teubner, Wiesbaden, 2008
+DE-SW-SPRITZGUSS-2014	38793e2f	book	de	Ulf Emmerich, Spritzgießwerkzeuge mit SolidWorks effektiv konstruieren, 2. Auflage, Springer Vieweg, Wiesbaden, 2014 (new edition of DE-SW-SPRITZGUSS-2008; the two count as one source)
+JA-MHLW-KANAGATA	e26ffc88	regulation	ja	Ministry of Health, Labour and Welfare (Japan), skill-test subjects, scope and details for the mold-making trade (金型製作), revision of February 2020
+JA-MHLW-PLASTIC	c060e003	regulation	ja	Ministry of Health, Labour and Welfare (Japan), skill-test subjects, scope and details for plastic molding (プラスチック成形), October 2024

@@ -10,6 +10,7 @@ use crate::material::Material;
 use crate::refine;
 use crate::repeat::{rows, same_change, same_faces};
 use crate::ring;
+use crate::rounds::Rounds;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
@@ -229,8 +230,9 @@ pub fn uniform(
     // One limit for both looks, the one of MOLD-THICK: a lower one for the finer samples would
     // leave a step to a section between the two limits to neither rule.
     let top = thick_limit(rules, field, nominal)?;
-    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper);
-    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &mut found);
+    let rounds = Rounds::of(brep, mesh);
+    let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper, &rounds);
+    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &rounds, &mut found);
     let (field, pairs) = found;
     let mids: Vec<V> = pairs
         .iter()
@@ -300,11 +302,18 @@ pub fn uniform(
     let alike = |x: usize, y: usize| {
         same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
-    // Each row: its place with the largest change and all the faces, and the number of places.
-    let mut found: Vec<(Place, usize)> = Vec::new();
+    // Each row: its place with the largest change and all the faces, the number of places it is
+    // measured at, the turns of its pattern, and the range of the change at those places
+    // (CamCraftLabs#1061).
+    let mut found: Vec<(Place, usize, usize, (f64, f64))> = Vec::new();
     for repeat in repeats {
         if let Some(w) = steepest(&repeat.steps) {
-            found.push((place(repeat.faces, mids[w], w), repeat.count));
+            found.push((
+                place(repeat.faces, mids[w], w),
+                repeat.count,
+                repeat.turns,
+                repeat.range,
+            ));
         }
     }
     for group in rows(&polars, alike) {
@@ -318,10 +327,15 @@ pub fn uniform(
             faces: faces.into_iter().collect(),
             ..places[w]
         };
-        found.push((place, group.len()));
+        let changes = group.iter().map(|&x| places[x].change);
+        let range = (
+            changes.clone().fold(f64::INFINITY, f64::min),
+            changes.fold(f64::NEG_INFINITY, f64::max),
+        );
+        found.push((place, group.len(), group.len(), range));
     }
     let mut out = Vec::new();
-    for (place, count) in found {
+    for (place, count, turns, range) in found {
         let faces = place.faces;
         let base = tr!(
             "uniform.what",
@@ -332,11 +346,20 @@ pub fn uniform(
         let what = if count < 2 {
             base
         } else {
-            let repeat = tr!(
-                "uniform.repeat.every",
-                n = count,
-                gap = f1(std::f64::consts::TAU.to_degrees() / count as f64)
-            );
+            let gap = f1(std::f64::consts::TAU.to_degrees() / turns as f64);
+            // The steps of a row are "the same" only when they show the same change; when they
+            // differ, the text gives the range rather than claiming one step (CamCraftLabs#1061).
+            // A spacing only when the step is at every turn of its pattern: the places of a
+            // partial one need not be evenly spaced (CamCraftLabs#1061 review).
+            let (lo, hi) = range;
+            let key = match (f2(lo) != f2(hi), count == turns) {
+                (true, true) => "uniform.repeat.like",
+                (true, false) => "uniform.repeat.like.some",
+                (false, true) => "uniform.repeat.every",
+                (false, false) => "uniform.repeat.some",
+            };
+            let (lo, hi) = (f2(lo), f2(hi));
+            let repeat = tr!(key, lo = lo, hi = hi, n = count, gap = gap);
             format!("{base}. {repeat}")
         };
         out.push(hit(

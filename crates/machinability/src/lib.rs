@@ -26,6 +26,7 @@ pub mod closeup;
 pub mod coolant;
 pub mod corners;
 pub mod cyl;
+pub mod data_texts;
 pub mod drafts;
 pub mod edgegeo;
 pub mod edges;
