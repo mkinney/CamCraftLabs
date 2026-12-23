@@ -80,5 +80,6 @@ CamCraft's own English guide links and names. No other page may use them.
 ## Add a language or a page
 
 Commit the pilot pages (tools/docs-i18n `build --target labs`); the next build of `main` publishes them. A new
-language needs its name in `LANGS` of `docs_lib.py` (the build stops otherwise) and in `docs_check.py`. A new project
+language needs its name in `LANGS` of `docs_lib.py` (`test_docs_languages.py` and the build fail otherwise), and a
+place in `RTL` there when it is written from right to left. A new project
 needs a `Project` in `docs_lib.py`.
