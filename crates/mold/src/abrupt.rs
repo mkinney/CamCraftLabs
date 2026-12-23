@@ -5,6 +5,7 @@
 //! Provenance: our own geometry, on the measures of `sample`.
 
 use crate::refine::{Grid, Step, steps};
+use crate::rounds::Rounds;
 use crate::sample::{Field, dist};
 use machinability::geom::{V, add, scale};
 
@@ -15,6 +16,7 @@ use machinability::geom::{V, add, scale};
 pub(crate) fn add_missed(
     normal: &Field,
     (taper, top, reach): (f64, f64, f64),
+    rounds: &Rounds,
     found: &mut (Field, Vec<Step>),
 ) {
     let (field, pairs) = found;
@@ -22,7 +24,7 @@ pub(crate) fn add_missed(
     let mids: Vec<V> = pairs.iter().map(|s| middle(field, s)).collect();
     let grid = Grid::new(mids.iter().copied().enumerate(), reach);
     let finer = field.spacing < normal.spacing;
-    for step in steps(normal, taper, top) {
+    for step in rounds.real(normal, steps(normal, taper, top), taper, top) {
         let at = middle(normal, &step);
         let near = grid.around(at, reach);
         let there = |k: usize| dist(mids[k], at) <= reach && (finer || pairs[k].2 >= step.2);
