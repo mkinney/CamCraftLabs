@@ -37,7 +37,9 @@ On the stored parts each undercut or strip finding that is gone is on a rounding
 the raised plane, which the mold now leaves downward. No side hole or other hook is lost.
 
 **Limits.** A one-row hook that leans less than 11.5 degrees still reads as mesh noise, and a row
-lower than the sample spacing can fall between the samples ([mold.md](../mold.md)). A through hole
+lower than the sample spacing can fall between the samples ([mold.md](../mold.md)). A face is
+reported only when more than 2 % of its samples are held (`HELD_SHARE` in `undercut.rs`, not changed
+here), so one hooked row on a tall face of many rows gives no finding. A through hole
 that is straight at the bottom and then opens upward under the top of the rounding keeps the lowest
 plane and the finding on the rounding: one flat plane cannot free both. One that opens upward from
 the bottom is as after #971: the plane rises and the hole's lower end is reported.
