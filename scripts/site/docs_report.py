@@ -35,10 +35,11 @@ IN_HEADING = re.compile(f"({MARK.pattern})(</h[1-6]>)")
 
 # A flag is no text of the page: a reader who copies a sentence must not get it (feedback removes one that is copied).
 # It stands after its heading, not in it, so that the name of a heading stays the title alone.
-CSS = """.docs-report{text-decoration:none;font-size:.8rem;display:inline-block;min-width:1.7rem;line-height:1.7rem;
+# `a.` and `.docs`: stronger than the line height that the pages give to Japanese and Chinese text.
+CSS = """.docs a.docs-report{text-decoration:none;font-size:.8rem;display:inline-block;min-width:1.7rem;line-height:1.7rem;
 text-align:center}
 .docs-report,.docs-report-page{-webkit-user-select:none;user-select:none}
-.docs :is(h1,h2,h3,h4,h5,h6):has(+.docs-report){display:inline-block}
+.docs :is(h1,h2,h3,h4,h5,h6):has(+.docs-report){display:inline-block;margin-bottom:.2rem}
 .docs-report-page{white-space:nowrap}
 .docs-langs strong{white-space:nowrap}
 @media print{.docs-report,.docs-report-page{display:none}}
