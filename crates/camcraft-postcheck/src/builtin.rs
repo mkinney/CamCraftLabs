@@ -52,6 +52,15 @@ fn add_fragments(binding: &mut Binding, fragments: &[(&str, &str)]) -> Result<()
                     word.letters
                 )));
             }
+            if let crate::Rule::ToolNumber { tool, .. } = rule
+                && tool.codes.is_empty()
+                && (tool.needed || !tool.l.is_empty())
+            {
+                return Err(Error::Binding(format!(
+                    "rule fragment {name}: tool number {} needs codes",
+                    tool.letter
+                )));
+            }
             let planes = match rule {
                 crate::Rule::CompPlane { planes, .. } => planes.as_slice(),
                 _ => &[],
@@ -143,6 +152,18 @@ mod tests {
                 error.to_string().contains("rule fragment broken"),
                 "{error}"
             );
+        }
+    }
+
+    #[test]
+    fn a_needed_tool_word_without_codes_is_refused() {
+        for extra in [r#""needed":true"#, r#""l":[1]"#] {
+            let text = format!(
+                r#"{{"control":"linuxcnc","rules":[{{"check":"tool-number","tool":{{"letter":"P","zero":"refused",{extra}}},"severity":"error","fact":{{"subject":"s","qualifier":"","predicate":"p","object":"o","source":"d","page":1}}}}]}}"#
+            );
+            let mut binding = Binding::builtin("linuxcnc").expect("binding");
+            let error = add_fragments(&mut binding, &[("tools", &text)]).expect_err("no codes");
+            assert!(error.to_string().contains("needs codes"), "{error}");
         }
     }
 

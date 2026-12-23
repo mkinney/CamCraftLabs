@@ -1,0 +1,10 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for hu: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+400	injection molding	forming a part by forcing molten plastic into a closed mold	hu	fröccsöntés	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	hu	gyanta	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	hu	elasztomer	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	hu	edzés	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: by heating and fast cooling; keményítés is any hardening
+534	subprogram	separate block of program that the main program calls	hu	alprogram	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	hu	lézervágás	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	hu	vízsugaras vágás	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	hu	vonalfelület	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation
