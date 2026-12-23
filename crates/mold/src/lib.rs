@@ -49,6 +49,7 @@ mod copies;
 pub mod corner_out;
 pub mod corners;
 pub mod data;
+pub mod data_texts;
 pub mod draft;
 pub mod epoxy;
 mod faceids;
@@ -105,6 +106,7 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+mod rounds;
 pub mod rubber;
 mod rubber_flat;
 #[cfg(test)]

@@ -9,7 +9,7 @@
 
 use crate::bosses::Boss;
 use crate::catalog::{f0, f1, f2, sentences, tr};
-use crate::draft::{Needs, is_inside};
+use crate::draft::Needs;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::{Family, Material};
 use crate::rules::Rules;
@@ -17,12 +17,17 @@ use crate::sample::{Field, dist};
 use crate::settings::Settings;
 use crate::topo::middle;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, dot, scale, sub};
-use std::collections::{BTreeMap, BTreeSet};
+use machinability::geom::{Mesh, V, scale, sub};
+use std::collections::BTreeSet;
 
+mod drafted;
 mod leader;
 mod near;
+mod pair;
+mod rim;
+mod skin;
 mod solid;
+mod taper;
 
 const RULE: &str = "MOLD-WALL-VAR";
 /// The two skins of a main wall are within about 14 degrees of parallel (our own choice: a
@@ -36,6 +41,11 @@ const NEAR: f64 = 2.5;
 const LIKE_SHARE: f64 = 0.05;
 const LIKE_SLOPE: f64 = 0.05;
 const LIKE_MOST: f64 = 0.1;
+/// Two lengths within this many mm are the same length (our own choice, far below any wall): every
+/// comparison of a width or a thickness with another in the rims and tapers of this rule allows
+/// it, so that a rim exactly as wide as the nominal wall is not narrower than it by a rounding
+/// error (review of CamCraftLabs#1080).
+const SAME_LENGTH: f64 = 1e-3;
 /// This share of a region's samples at each end is left out of its range (stray measures).
 const STRAY: f64 = 0.02;
 /// A skin within about 14 degrees of the pull is the side of a wall along it (our own choice).
@@ -72,69 +82,17 @@ pub struct Region {
     pub hi: f64,
 }
 
+/// The part with the nominal wall of this rule (`rim::nominal`), where it has one.
+fn with_nominal<'a>(p: &Part<'a>) -> Part<'a> {
+    Part {
+        nominal: rim::nominal(p.field).unwrap_or(p.nominal),
+        ..*p
+    }
+}
+
 /// True when sample `i`, or the face across the wall from it, is on one of `faces`.
 fn on(field: &Field, i: usize, faces: &BTreeSet<usize>) -> bool {
     faces.contains(&field.samples[i].face) || field.ray[i].is_some_and(|(_, f)| faces.contains(&f))
-}
-
-/// The wall measures `walls` (sample, thickness) with the range that required draft explains. A
-/// wall whose two skins run along the pull may taper by the draft that both need together; only
-/// the taper it has counts, and what goes beyond the need stays variation.
-fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
-    let (field, pull) = (p.field, p.settings.pull);
-    let height = |i: usize| dot(field.samples[i].p, pull);
-    // The two faces of the wall at a sample, when both run along the pull.
-    let sides = |i: usize| {
-        let (a, b) = (field.samples[i].face, field.ray[i]?.1);
-        let along = |n: V| dot(n, pull).abs() <= ALONG;
-        (along(field.samples[i].n) && along(field.back[i])).then_some((a.min(b), a.max(b)))
-    };
-    // For each pair of faces: the ends of their wall along the pull.
-    let mut ends: BTreeMap<(usize, usize), (f64, f64)> = BTreeMap::new();
-    for &(i, _, _) in walls {
-        if let Some(key) = sides(i) {
-            let e = ends.entry(key).or_insert((f64::MAX, f64::MIN));
-            *e = (e.0.min(height(i)), e.1.max(height(i)));
-        }
-    }
-    // The taper in mm per mm of height that the draft of each pair's two faces may give.
-    let need = |f: usize| {
-        let core = is_inside(p.mesh, field, &field.of_face(f), pull);
-        p.needs
-            .face(core, p.settings.textured(f))
-            .to_radians()
-            .tan()
-    };
-    let most: BTreeMap<(usize, usize), f64> = ends
-        .keys()
-        .map(|&(a, b)| ((a, b), need(a) + need(b)))
-        .collect();
-    let lean = |n: V| dot(n, pull).clamp(-1.0, 1.0).asin().tan();
-    walls
-        .iter()
-        .map(|&(i, t, _)| {
-            let even = Wall {
-                sample: i,
-                lo: t,
-                hi: t,
-            };
-            let Some(key) = sides(i) else { return even };
-            let (Some((low, high)), Some(most)) = (ends.get(&key), most.get(&key)) else {
-                return even;
-            };
-            // Two skins that both look up make a wall that gets thinner upward.
-            let slope = -(lean(field.samples[i].n) + lean(field.back[i])).clamp(-most, *most);
-            let (a, b) = (
-                t + slope * (low - height(i)),
-                t + slope * (high - height(i)),
-            );
-            Wall {
-                sample: i,
-                lo: a.min(b),
-                hi: a.max(b),
-            }
-        })
-        .collect()
 }
 
 /// The rule that picks the main walls.
@@ -144,16 +102,16 @@ enum By {
     /// (CamCraftLabs#1034, #1035).
     Earlier,
     /// Also the pair of faces measures a wall, and a region may be a wall by a ball on a skin
-    /// beside it (CamCraftLabs#1053).
+    /// beside it, for the land behind a taper only (CamCraftLabs#1053).
     Added,
 }
 
 /// The main wall regions of the part: those of the added measure of CamCraftLabs#1053, and each
 /// region of the earlier rule that it judges rightly; a sample may be in one of each. The added
 /// measure finds narrow thick edges behind a taper, but its pair samples can join a region that
-/// the earlier rule judges rightly and lose it, such as a short thick end of a plate; a wall that
-/// the earlier rule finds rightly is kept (review of CamCraftLabs#1063).
+/// the earlier rule judges rightly and lose it; such a wall is kept (review of CamCraftLabs#1063).
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
+    let p = &with_nominal(p);
     // What both rules leave out and their limits, found once.
     let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
     for b in p.bosses {
@@ -162,24 +120,29 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, p.field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
-    let common = Common {
+    let mut common = Common {
         top: crate::walls::thick_limit(rules, p.field, p.nominal)?,
         pad: rules.limit(RULE, "pad_area_share")?,
         out_of_it,
+        pairs: taper::pairs(p),
     };
     let earlier = regions_by(p, &common, By::Earlier);
-    let mut out = regions_by(p, &common, By::Added);
+    let mut out = Vec::new();
+    if taper::for_the_added(p, &mut common) {
+        out = regions_by(p, &common, By::Added);
+    }
     out.extend(earlier);
     Ok(out)
 }
 
 /// What both rules that pick the main walls use: the thickest a main wall may be, the share of
-/// the wall measures that a main wall has at least, and the faces left out (marked flow leaders,
-/// bosses and ribs).
+/// the wall measures that a main wall has at least, the faces left out (marked flow leaders,
+/// bosses and ribs; lettering too in the added rule), and the pairs of skins that tell a rim and the end of a wall behind a taper.
 struct Common {
     top: f64,
     pad: f64,
     out_of_it: BTreeSet<usize>,
+    pairs: taper::Pairs,
 }
 
 /// The thinnest and thickest of `regions`, when they vary by more than `limit` of the nominal wall.
@@ -189,33 +152,32 @@ fn varies(p: &Part, regions: &[Region], limit: f64) -> Option<(f64, f64)> {
     ((hi - lo) / p.nominal > limit + 1e-6).then_some((lo, hi))
 }
 
-/// The main wall regions of the part by the rule `by`.
+/// The main wall regions of the part by the rule `by`. Both rules leave the heights of rims and
+/// ledges out of the regions, but count the share of a region over all measures, those heights
+/// too: without them the width of a low rib passed the share (the ruling on CamCraftLabs#1080).
+/// In the earlier rule a left-out measure beside a region and as thick counts for it: the samples
+/// at the corners of its own skin, counted against it only, took a thick end under the share. That
+/// rule also needs the share of the measures that are left in, so that these samples lift no lip
+/// over it.
+/// Both keep a region behind a taper at an end of the part at any share: the pair of its skins and
+/// the taper are the evidence, not its area (CamCraftLabs#1068).
 fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
     let field = p.field;
-    let (top, pad) = (common.top, common.pad);
-    let mut out_of_it = common.out_of_it.clone();
-    // Molded lettering is no main wall: the added measure fills the part under the strokes of a
-    // raised label and made the label a wall at some spacings (keychain test part, review of
-    // CamCraftLabs#1063). The earlier rule never did, and stays as it was.
-    if by == By::Added {
-        for l in crate::text_find::find(p.brep) {
-            for s in l.islands {
-                out_of_it.insert(s.cap);
-                out_of_it.extend(s.walls);
-            }
-        }
-    }
-    // (sample, thickness, the point across the wall)
+    let (top, pad, pairs) = (common.top, common.pad, &common.pairs);
     let at = (0..field.samples.len())
-        .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))
+        .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &common.out_of_it))
         .collect::<Vec<_>>();
-    let all = match by {
+    let all: Vec<(usize, f64)> = match by {
         By::Earlier => at
             .iter()
             .filter_map(|&i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
             .collect(),
-        By::Added => solid::measures(p, &at, top),
+        By::Added => pair::measures(p, &at, top),
     };
+    // The measures of `all` that are the height of a rim or a ledge, and the others.
+    let (rims, kept): (Vec<usize>, Vec<usize>) =
+        (0..all.len()).partition(|&k| pairs.ledge[all[k].0]);
+    // (sample, thickness, the point across the wall)
     let walls: Vec<(usize, f64, V)> = all
         .iter()
         .map(|&(i, t)| {
@@ -223,32 +185,57 @@ fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
             (i, t, sub(s.p, scale(s.n, t)))
         })
         .collect();
-    let measures = drafted(p, &walls);
+    let measures = drafted::drafted(p, &kept.iter().map(|&k| walls[k]).collect::<Vec<_>>());
     let near = NEAR * field.spacing;
     let points: Vec<(V, V)> = walls.iter().map(|w| (field.samples[w.0].p, w.2)).collect();
-    let groups = near::cluster_near(&points, near, |a, b| {
+    let like = |a: usize, b: usize| {
         let ((i, ti, across), (j, tj, _)) = (walls[a], walls[b]);
         let q = field.samples[j].p;
         let d = dist(field.samples[i].p, q).min(dist(across, q));
         let t = ti.min(tj);
         d <= near && (ti - tj).abs() <= (LIKE_SHARE * t + LIKE_SLOPE * d).min(LIKE_MOST * t)
-    });
+    };
+    let of_kept: Vec<(V, V)> = kept.iter().map(|&k| points[k]).collect();
+    let groups = near::cluster_near(&of_kept, near, |a, b| like(kept[a], kept[b]));
+    let beside = near::beside(&points, (&kept, &rims), near, like);
     let weight = match by {
         By::Earlier => Vec::new(),
-        By::Added => solid::weights(field, &all),
+        By::Added => pair::weights(field, &all),
     };
     let total: f64 = weight.iter().sum();
     groups
         .into_iter()
-        .filter(|g| {
-            let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
-            let area: f64 = g.iter().filter_map(|&k| weight.get(k)).sum();
-            match by {
-                By::Earlier => {
-                    g.len() as f64 >= pad * all.len() as f64 && solid::is_wall_earlier(p, &region)
+        .filter_map(|g| {
+            let region: Vec<_> = g.iter().map(|&k| all[kept[k]]).collect();
+            let share = |a: usize, b: usize| a as f64 >= pad * b as f64;
+            // The added measure speaks only for the wall behind a taper, by the measures that are
+            // behind it: the height of a lip is no wall, and the width of a bar, a few percent more
+            // than its thickness, joins the region and is not its thickness (CamCraftLabs#1099).
+            let of_it: Vec<usize> = match by {
+                By::Earlier => g.clone(),
+                By::Added => {
+                    let behind = taper::behind(p, &region, pairs);
+                    g.iter().zip(behind).filter(|x| x.1).map(|x| *x.0).collect()
                 }
-                By::Added => solid::is_main(p, &region, &all, (area, total), pad),
+            };
+            if of_it.is_empty() {
+                return None;
             }
+            let main = match by {
+                By::Earlier => {
+                    let rims: BTreeSet<usize> =
+                        g.iter().flat_map(|&k| &beside[k]).copied().collect();
+                    share(g.len(), kept.len())
+                        && share(g.len() + rims.len(), all.len())
+                        && solid::is_wall_earlier(p, &region)
+                }
+                By::Added => {
+                    let area: f64 = g.iter().filter_map(|&k| weight.get(kept[k])).sum();
+                    solid::is_main(p, &region, &all, (area, total), pad)
+                }
+            };
+            (main || (region.len() >= 2 && taper::led_to_the_end(p, &region, pairs)))
+                .then_some(of_it)
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
@@ -301,6 +288,7 @@ pub fn check(
     leaders: &[usize],
     gates: &[(String, V)],
 ) -> Result<Vec<Hit>, String> {
+    let p = &with_nominal(p);
     let family = mat
         .family
         .ok_or_else(|| tr!("wall_var.no_family", material = id))?;

@@ -101,6 +101,29 @@ pub(super) fn cluster_near(
     })
 }
 
+/// For each of `kept`, the items of `rest` (both are places in `walls`: sample point, point across
+/// the wall) that are `like` it, where that can hold only as in `cluster_near`.
+pub(super) fn beside(
+    walls: &[(V, V)],
+    (kept, rest): (&[usize], &[usize]),
+    near: f64,
+    like: impl Fn(usize, usize) -> bool,
+) -> Vec<Vec<usize>> {
+    let mut out = vec![Vec::new(); kept.len()];
+    let grid = Grid::new(kept.iter().enumerate().map(|(k, &a)| (walls[a].0, k)), near);
+    for &r in rest {
+        let mut found: Vec<usize> = Vec::new();
+        grid.around(walls[r].0, &mut found);
+        grid.around(walls[r].1, &mut found);
+        found.sort_unstable();
+        found.dedup();
+        for k in found.into_iter().filter(|&k| like(r, kept[k])) {
+            out[k].push(r);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -137,6 +160,13 @@ mod tests {
                 cluster_near(&walls, near, joined),
                 cluster(walls.len(), joined)
             );
+            // The left-out items beside each kept one: the same as by trying every pair.
+            let (rest, kept): (Vec<usize>, Vec<usize>) = (0..walls.len()).partition(|k| k % 3 == 0);
+            let every: Vec<Vec<usize>> = (kept.iter())
+                .map(|&k| rest.iter().copied().filter(|&r| joined(r, k)).collect())
+                .collect();
+            assert!(every.iter().any(|x| !x.is_empty()));
+            assert_eq!(beside(&walls, (&kept, &rest), near, joined), every);
         }
     }
 }

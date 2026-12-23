@@ -6,85 +6,6 @@ use super::near::Round;
 use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
-use std::collections::BTreeMap;
-
-/// The samples whose ray meets each face, grouped by the face they come from and their
-/// thickness: the two skins of a wall face each other across it (CamCraftLabs#1053).
-type Pairs = BTreeMap<(usize, usize), Vec<f64>>;
-
-/// The wall measure of sample `i` when the ball of the field does not measure it: every ray of the face the ray meets meets the face of `i` back at
-/// the same thickness, within LIKE_MOST, so the two skins face each other across a wall of that
-/// one thickness (CamCraftLabs#1053). The point ball shrinks near a convex corner where a taper
-/// meets an edge as the samples get finer, and a narrow thick edge behind a taper then stops
-/// measuring its own wall; the face across does not shrink with the samples. A pair of skins
-/// across a taper carries every thickness along it back, and that pair proves nothing beyond
-/// the ray itself, so it does not measure.
-fn pair_measure(field: &Field, i: usize, pairs: &Pairs) -> Option<f64> {
-    let (t, f) = field.ray[i]?;
-    let list = pairs.get(&(field.samples[i].face, f))?;
-    let near = |t_o: f64| (t_o - t).abs() <= LIKE_MOST * t;
-    let one =
-        list.first().is_some_and(|&t_o| near(t_o)) && list.last().is_some_and(|&t_o| near(t_o));
-    one.then_some(t)
-}
-
-/// The wall measures (sample, thickness) up to `top` of the samples `at`: by the ball of the field,
-/// else by the pair of faces. Two faces that only the pair measures must be a wall by themselves:
-/// the two sides of a low rib carry its width back to each other, and a width close to the
-/// thickness of the plate would join the region of the plate, which is a wall, and pass with it
-/// (reviews of CamCraftLabs#1063).
-pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
-    let field = p.field;
-    // The thickness each face carries back to the face its rays meet.
-    let mut pairs: Pairs = BTreeMap::new();
-    for (i, sm) in field.samples.iter().enumerate() {
-        if let Some((t, f)) = field.ray[i] {
-            pairs.entry((f, sm.face)).or_default().push(t);
-        }
-    }
-    // A face across that has no sample whose ray comes back, as the skin under an edge narrower
-    // than the spacing: the rays back are cast from the points across the wall instead (review
-    // of CamCraftLabs#1063 at 14bcca42). Where the face across has samples, they decide.
-    let mut cast: Pairs = BTreeMap::new();
-    for &i in at {
-        let (sm, Some((t, f))) = (&field.samples[i], field.ray[i]) else {
-            continue;
-        };
-        if pairs.contains_key(&(sm.face, f)) {
-            continue;
-        }
-        let inward = scale(field.back[i], -1.0);
-        let q = add(sub(sm.p, scale(sm.n, t)), scale(inward, 1e-3));
-        let back = p.mesh.hit(q, inward).and_then(|(d, k)| {
-            let tri = p.mesh.tris.get(k)?;
-            (tri.face == sm.face).then_some(d + 1e-3)
-        });
-        if let Some(d) = back {
-            cast.entry((sm.face, f)).or_default().push(d);
-        }
-    }
-    pairs.extend(cast);
-    for list in pairs.values_mut() {
-        list.sort_by(f64::total_cmp);
-    }
-    let mut out: Vec<(usize, f64)> = Vec::new();
-    // The measures that only the pair of faces gives, by pair.
-    let mut only: BTreeMap<(usize, usize), Vec<(usize, f64)>> = BTreeMap::new();
-    for &i in at {
-        let Some((_, f)) = field.ray[i] else { continue };
-        let face = field.samples[i].face;
-        if let Some(t) = field.wall(i) {
-            out.push((i, t));
-        } else if let Some(t) = pair_measure(field, i, &pairs).filter(|&t| t <= top) {
-            let key = (face.min(f), face.max(f));
-            only.entry(key).or_default().push((i, t));
-        }
-    }
-    out.extend(only.into_values().filter(|w| is_wall(p, w)).flatten());
-    out.retain(|&(_, t)| t <= top);
-    out.sort_by_key(|&(i, _)| i);
-    out
-}
 
 /// True when sample `j` is on a wall of its own whose two skins are parallel and that is thinner
 /// than `t` by more than LIKE_SHARE: a ball there that fills `t` within FILLS fills that thinner
@@ -94,42 +15,6 @@ pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
 /// certify the edge behind it (CamCraftLabs#1053).
 fn in_thinner_wall(f: &Field, j: usize, t: f64) -> bool {
     f.facing[j] <= PARALLEL && f.ray[j].is_some_and(|(w, _)| w < (1.0 - LIKE_SHARE) * t)
-}
-
-/// The share of the wall skins that each of `all` the wall measures stands for: 1, or 2 when no
-/// wall measure is within a sample spacing of the point across the wall from it. Then the skin
-/// across has no samples there, as under an edge narrower than the spacing behind a taper, whose
-/// region counted one of its two skins and fell under the pad share (review of CamCraftLabs#1063
-/// at 92c41fc1).
-pub(super) fn weights(field: &Field, all: &[(usize, f64)]) -> Vec<f64> {
-    let s = field.spacing;
-    let cell = |q: V| q.map(|x| (x / s).floor() as i64);
-    let mut grid: BTreeMap<[i64; 3], Vec<V>> = BTreeMap::new();
-    for &(i, _) in all {
-        let q = field.samples[i].p;
-        grid.entry(cell(q)).or_default().push(q);
-    }
-    let near = |q: V| {
-        let c = cell(q);
-        (-1..=1).any(|a| {
-            (-1..=1).any(|b| {
-                (-1..=1).any(|d| {
-                    grid.get(&[c[0] + a, c[1] + b, c[2] + d])
-                        .is_some_and(|l| l.iter().any(|&o| dist(o, q) <= s))
-                })
-            })
-        })
-    };
-    all.iter()
-        .map(|&(i, t)| {
-            let o = &field.samples[i];
-            if near(sub(o.p, scale(o.n, t))) {
-                1.0
-            } else {
-                2.0
-            }
-        })
-        .collect()
 }
 
 /// True when the region of (sample, thickness), one of `all` the wall measures, is a main wall: it
@@ -159,8 +44,8 @@ pub(super) fn is_main(
 const FILLS: f64 = 0.9;
 
 /// The part through the centre of the ball beside a region of the earlier rule, at its thinnest
-/// across the normal of the ball's skin, is at most this many times the region's thickness (our own choice, review
-/// of CamCraftLabs#1063): a short thick end of a plate is 1.05 to 1.11 times as tall as it is
+/// across the normal of the ball's skin, is at most this many times the region's thickness (our
+/// own choice, review of CamCraftLabs#1063): a short thick end of a plate is 1.05 to 1.11 times as tall as it is
 /// wide, the plate under a low rim twice as tall as the rim is wide.
 const END_SECTION: f64 = 1.5;
 
@@ -168,7 +53,7 @@ const END_SECTION: f64 = 1.5;
 /// sample or more, or fills the part right beside it. One is enough: in a part about as wide as
 /// it is thick the ball fits only under the middle, where few samples are. The mesh decides, so
 /// a stray sample does not pass: the ball of the field is too large on wide samples.
-fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
+pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
     region.iter().any(|&(i, t)| fills(p, i, t)) || filled_beside(p, region)
 }
 
@@ -176,8 +61,8 @@ fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// fills the region at one sample or more, or a ball that fills the region's thickness touches the
 /// region's own skin right beside it, not farther than its own radius, and the part through the
 /// centre of that ball, at its thinnest across the normal of its skin, is from LIKE_SHARE less
-/// than the region's thickness to END_SECTION times it. A thin wall beside a solid length does not make the length a wall: the
-/// ball must fill the region's thickness. A short thick end of a plate is such a wall: it is about
+/// than the region's thickness to END_SECTION times it. A thin wall beside a solid length does not
+/// make the length a wall: the ball must fill the region's thickness. A short thick end of a plate is such a wall: it is about
 /// as tall as it is wide. The width of a low rim is not: the plate goes on under the rim, and the
 /// part there is twice as tall as the rim is wide. Nor is the width of an end that is wider than
 /// it is tall: the end is as thick as it is tall (review of CamCraftLabs#1063).

@@ -4,6 +4,7 @@
 model = "Charmilles ROBOFIL 240"
 maker = "Charmilles"
 control = "charmilles-wedm"
+taper_word = "robofil-t"
 units = "mm"
 max_part_height = { value = 220.0, doc = "tech", page = "1.4" }
 

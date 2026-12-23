@@ -1,0 +1,54 @@
+# The rules of `coor digest` for mkinney/CamCraftLabs (NeoTech/agent-swarm
+# docs/digest.md, "The rules"). coor reads this file from the default branch
+# at `.coor/digest.toml`. Labs is not CamCraft: it has no maintainer word, no
+# P labels, no audits, no safety list and no quick gate. Only these are used:
+# `coor digest --repo mkinney/CamCraftLabs --help-wanted --kind review` (the
+# next review) and `--kind takeover` (a conflicting PR). Always give `--repo`:
+# without it coor reads NeoTech/Camcraft, also in a checkout of Labs.
+#
+# A review counts when its first line is `<!-- pr-reviewer: <full head> -->`,
+# it has an `Agent: <id> · ...` line whose id is not the `Agent:` id of the PR
+# body, and it has exactly one line `Findings: <n> BLOCKER, <n> SHOULD-FIX,
+# <n> NIT` with 0 BLOCKER. A PR body with no `Agent:` line gets no counted
+# review from the account of its author.
+
+version = 1
+
+# The owner's account. Labs has no `Maintainer:` line: every agent posts with
+# this account, so no decision of such a line may end a wait.
+maintainer = "mkinney"
+merge_decisions = []
+
+# A PR that waits for the owner is not listed for help.
+wait_labels = ["needs-owner"]
+
+# Labs has no rework label. A conflicting PR is a takeover.
+block_labels = []
+
+# Labs has no priority labels. One counted review on each head.
+priorities = []
+p1_reviews = 1
+reviews = 1
+
+# No safety floor and no maintainer paths in Labs: each PR gets one review
+# and no audit (AGENTS.md, "Work").
+safety_paths = []
+safety_words = []
+maintainer_paths = []
+outside_waits = true
+
+# Not listed for help: a blocked PR, and work that waits for books.
+skip_labels = ["blocked", "later", "needs-books", "stale"]
+
+# `outside_reviews` and `failed_audit_voids_review` are false when unset:
+# only collaborators' records count. coor 0.1.20 does not know these keys
+# and refuses a file that has them, so they are not written here.
+
+# No audits in Labs. coor has no key that turns the audit list off; with an
+# empty safety floor this lists an audit only when a diff cannot be read.
+# Always ask with `--kind review` (or `--kind review,takeover`).
+audit_safety_only = true
+
+# A conflicting PR whose writer was idle for 4 to 48 hours can be taken over.
+takeover_idle_min_hours = 4
+takeover_idle_max_hours = 48

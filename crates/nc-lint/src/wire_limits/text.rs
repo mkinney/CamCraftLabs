@@ -28,8 +28,9 @@ pub(super) fn text_ok(at: &str, s: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// A word is a path: a backslash, a `~`, a `./` or `../`, a file extension, or a slash
-/// between folder names. A slash between model numbers or in a date ("240/440", "CC/SL/SLP",
+/// A word is a path: a backslash, a `~`, a `./` or `../`, a file extension, a slash at its
+/// start with text after it (the lone `/` of a formula is not), or a slash between folder
+/// names. A slash between model numbers or in a date ("240/440", "CC/SL/SLP",
 /// "10/2026") is not: there each part has a digit or is in capitals.
 fn is_path_word(w: &str) -> bool {
     let w = w.trim_matches(|c: char| "()[],;:\"'".contains(c));
@@ -40,6 +41,7 @@ fn is_path_word(w: &str) -> bool {
     if w.contains('\\')
         || w.contains('~')
         || w.contains("./")
+        || (w.len() > 1 && w.starts_with('/'))
         || ext.iter().any(|e| lower.contains(e))
     {
         return true;

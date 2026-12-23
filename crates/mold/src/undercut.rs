@@ -9,7 +9,7 @@
 use crate::release::Release;
 use crate::sample::Field;
 pub use crate::undercut_find::check;
-use machinability::brep::Brep;
+use machinability::brep::{Brep, Face};
 use machinability::geom::{Mesh, Sample, V, cross, dot, len, scale, unit};
 
 /// A face counts as held when more than this share of it is held.
@@ -35,7 +35,7 @@ pub(crate) const ALONG: f64 = 1e-3;
 /// between its edges (a small hole cut into few, skewed triangles), or lie flat across its rim
 /// (three points of one boundary circle) and face against the way out; that is the mesh, not
 /// the part.
-pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
+pub(crate) fn runs_along(f: &Face, out: V) -> bool {
     match f.kind.as_str() {
         "plane" => dot(f.normal, out).abs() < ALONG,
         "cylinder" => f
@@ -50,18 +50,51 @@ pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
 /// (mm; the same scale as [`way_out`]'s own step).
 const PLANE_EPS: f64 = 1e-6;
 
-/// True when sample `p` lies on the parting plane within the model's tolerance of its face: the
-/// plane is flush with the steel of both halves, so neither half hooks it (CamCraftLabs#971).
+/// The most of a face's own tolerance that counts, in mm (our own bound, CamCraftLabs#1071): a
+/// file may give a tolerance of 0.1 mm or more, and a hook that high is a hook. At this bound a
+/// small rounding at the plane reads the same per cent as with an exact face. Only a
+/// [`flat_bottom`] counts with its whole tolerance.
+const PLANE_MOST: f64 = 1e-4;
+
+/// True when sample `p` lies on the parting plane within the model's tolerance of its face, up to
+/// [`PLANE_MOST`]: the plane is flush with the steel of both halves, so neither half hooks it
+/// (CamCraftLabs#971).
 fn on_plane(p: V, pull: V, parting: f64, tolerance: f64) -> bool {
-    (dot(p, pull) - parting).abs() <= tolerance.max(PLANE_EPS)
+    (dot(p, pull) - parting).abs() <= tolerance.clamp(PLANE_EPS, PLANE_MOST)
+}
+
+/// True when face `f` is a flat bottom on the parting plane: horizontal, facing down, with its
+/// lowest point on the plane ([`on_plane`]) and no point further over it than the face's own
+/// tolerance. The file says no more than that such a face is flat, so all of it is flush with the
+/// plane (CamCraftLabs#1097). A ledge that lies whole over the plane does not touch it, and hooks.
+fn flat_bottom(f: &Face, pull: V, parting: f64) -> bool {
+    if f.kind != "plane" || dot(f.normal, pull) >= 0.0 || len(cross(f.normal, pull)) >= ALONG {
+        return false;
+    }
+    let (lo, hi) = f
+        .vertices
+        .iter()
+        .map(|v| dot(*v, pull) - parting)
+        .fold((f64::MAX, f64::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)));
+    lo.abs() <= f.tolerance.clamp(PLANE_EPS, PLANE_MOST) && hi <= f.tolerance + PLANE_EPS
+}
+
+/// True when sample `sm` counts as on the parting plane: it lies there ([`on_plane`]), or it is on
+/// a flat bottom that does ([`flat_bottom`]).
+fn flush(brep: &Brep, sm: &Sample, pull: V, parting: f64) -> bool {
+    let Some(f) = brep.faces.get(sm.face) else {
+        return on_plane(sm.p, pull, parting, 0.0);
+    };
+    let over = dot(sm.p, pull) - parting;
+    on_plane(sm.p, pull, parting, f.tolerance)
+        || over > 0.0 && over <= f.tolerance + PLANE_EPS && flat_bottom(f, pull, parting)
 }
 
 /// The way out of a sample as its draft is measured: [`way_out`], but a sample on the parting
-/// plane ([`on_plane`]) leaves to the side it faces. A face flush with the plane is shaped by the
+/// plane ([`flush`]) leaves to the side it faces. A face flush with the plane is shaped by the
 /// half in front of it, so it is not a wall that leans 90 degrees against the other half's way.
 pub(crate) fn draft_way(brep: &Brep, sm: &Sample, pull: V, parting: f64) -> V {
-    let tolerance = brep.faces.get(sm.face).map_or(0.0, |f| f.tolerance);
-    if !on_plane(sm.p, pull, parting, tolerance) {
+    if !flush(brep, sm, pull, parting) {
         way_out(sm.p, pull, parting)
     } else if dot(sm.n, pull) > 0.0 {
         pull
@@ -77,8 +110,7 @@ pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> V
         .samples
         .iter()
         .map(|sm| {
-            let tolerance = brep.faces.get(sm.face).map_or(0.0, |f| f.tolerance);
-            !on_plane(sm.p, pull, parting, tolerance)
+            !flush(brep, sm, pull, parting)
                 && release.holds(sm.p, sm.n, sm.face, way_out(sm.p, pull, parting))
         })
         .collect()
@@ -111,6 +143,11 @@ mod tests {
         assert!(on_plane([0.0, 0.0, 0.0], UP, 0.0, 1e-7));
         assert!(on_plane([0.0, 0.0, 1e-6], UP, 0.0, 0.0));
         assert!(!on_plane([0.0, 0.0, 2e-6], UP, 0.0, 0.0));
+        // A coarse face tolerance counts up to 0.0001 mm.
+        for tolerance in [1e-4, 0.01, 1.0, f64::INFINITY] {
+            assert!(on_plane([0.0, 0.0, 0.9e-4], UP, 0.0, tolerance));
+            assert!(!on_plane([0.0, 0.0, 1.1e-4], UP, 0.0, tolerance));
+        }
     }
 
     #[test]
