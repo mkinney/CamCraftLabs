@@ -96,7 +96,14 @@ pub fn chord_sagitta(r: f64, theta: f64) -> Result<f64, FormulaError> {
 /// valid for `0 <= e <= r`.
 pub fn chord_length(r: f64, e: f64) -> Result<f64, FormulaError> {
     let r = positive("arc radius", r)?;
-    let e = within("chord error", e, 0.0, r)?;
+    // The sagitta of a half circle is `r`, but the sine of some systems (Windows,
+    // CamCraftLabs#1132) rounds it to just above: that much is `r`, more is an error.
+    let rounded = if e > r && e <= r * (1.0 + 4.0 * f64::EPSILON) {
+        r
+    } else {
+        e
+    };
+    let e = within("chord error", rounded, 0.0, r)?;
     Ok(2.0 * (e * (2.0 * r - e)).sqrt())
 }
 

@@ -23,6 +23,7 @@ pub mod chamferfix;
 pub mod chamfers;
 pub mod checks;
 pub mod closeup;
+mod command;
 pub mod coolant;
 pub mod corners;
 pub mod cyl;

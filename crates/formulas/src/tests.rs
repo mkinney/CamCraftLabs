@@ -127,6 +127,19 @@ fn chord_inverse_and_subdivision() {
     assert!(chord_length(1.0, 1.5).is_err());
 }
 
+/// CamCraftLabs#1132: the sine of Windows gives the sagitta of a half circle as the next number
+/// above `r`. The inverse takes it as `r`; more than rounding is still refused.
+#[test]
+fn the_chord_of_a_half_circle_survives_rounding() {
+    for r in sweep(0.1, 500.0, 30) {
+        let up = r.next_up();
+        for e in [r, up, up.next_up()] {
+            assert_eq!(chord_length(r, e).unwrap(), 2.0 * r, "r={r} e={e}");
+        }
+        assert!(chord_length(r, r * (1.0 + 1e-14)).is_err(), "r={r}");
+    }
+}
+
 #[test]
 fn spindle_speed_and_feed() {
     for vc in sweep(10.0, 1000.0, 20) {
