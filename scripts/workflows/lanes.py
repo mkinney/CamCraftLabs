@@ -17,7 +17,8 @@ that the `paths:` lists of the folded workflows are still exactly the unions
 of these lists, so a check cannot be lost by drift.
 
 The trigger `schedule` starts every lane of its group; `workflow_dispatch`
-starts every lane of the workflow it is run on. Provenance: our own code, the
+starts every lane of the workflow it is run on, or the one lane that the input
+`lane` of nightly.yml names (CamCraftLabs#1132). Provenance: our own code, the
 rules follow GitHub's published documentation of workflow triggers.
 """
 
@@ -87,15 +88,22 @@ def union(group: str, trigger: str) -> list[str]:
     return out
 
 
-def decide(group: str, *, event: str, ref: str, changed: list[str] | None) -> dict[str, bool]:
+def decide(group: str, *, event: str, ref: str, changed: list[str] | None,
+           only: str = "") -> dict[str, bool]:
     """One boolean per lane of `group` for one event.
 
     `changed` is the list of files the event changed (None when the event has
     no diff, e.g. a new branch). A lane runs when its own workflow ran it:
     schedule and dispatch start every lane of the group; a pull request or a
     push starts only the lanes whose triggers include it and whose paths the
-    event changed.
+    event changed. `only` is the lane that a run by hand asks for ("" or "all":
+    every lane); a name that is no lane of the group is an error, not an empty run.
     """
+    if event == "workflow_dispatch" and only not in ("", "all"):
+        keys = group_lanes(group)
+        if only not in keys:
+            raise ValueError(f"no lane {only!r} in {group}, only: all, {', '.join(sorted(keys))}")
+        return {key: key == only for key in keys}
     result: dict[str, bool] = {}
     for key, lane in group_lanes(group).items():
         if event == "workflow_dispatch" or event == "schedule":
@@ -165,7 +173,12 @@ def main(argv: list[str] | None = None) -> int:
     head = os.environ.get("HEAD_SHA", "")
     root = os.environ.get("REPO_ROOT", ".")
     files = changed_files(event=event, ref=ref, base=base, head=head, root=root)
-    flags = decide(args.group, event=event, ref=ref, changed=files)
+    try:
+        flags = decide(args.group, event=event, ref=ref, changed=files,
+                       only=os.environ.get("ONLY_LANE", ""))
+    except ValueError as err:
+        print(err, file=sys.stderr)
+        return 1
     lines = [f"{key}={'true' if value else 'false'}" for key, value in sorted(flags.items())]
     text = "\n".join(lines) + "\n"
     if args.out:
