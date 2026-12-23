@@ -112,6 +112,27 @@ fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(tf("finding.where", &[("place", &"{n}")]), "Where: {n}");
 }
 
+/// build.rs turns each JSON file into the table `text::catalog` serves: the same ids and the
+/// same texts, sorted by id (CamCraftLabs#1107; the listener runs on half a fixed fuel, #566, so
+/// the tables are made at compile time and no JSON is parsed while the plugin runs).
+#[test]
+fn the_served_table_is_the_json_file() {
+    for (lang, json) in text::CATALOGS {
+        let value: serde_json::Value = serde_json::from_str(json).expect("the catalog is JSON");
+        let object = value.as_object().expect("the catalog is an object");
+        let mut from_file: Vec<(&str, &str)> = object
+            .iter()
+            .map(|(id, text)| (id.as_str(), text.as_str().expect("a text")))
+            .collect();
+        from_file.sort_unstable_by_key(|(id, _)| *id);
+        let served: Vec<(&str, &str)> = text::catalog(lang)
+            .into_iter()
+            .map(|&(id, text)| (id, text))
+            .collect();
+        assert_eq!(from_file, served, "{lang}.json and its table differ");
+    }
+}
+
 #[test]
 fn the_scan_finds_text_in_code() {
     let source = r##"
