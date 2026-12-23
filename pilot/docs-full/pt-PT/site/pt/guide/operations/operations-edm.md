@@ -53,7 +53,7 @@ Ainda não há nenhum caso no catálogo.
 
 **Para:** cortar um perfil através da peça com um fio vertical ou inclinado em conicidade. Uma **matriz** mantém a abertura (o fio corre por dentro do perfil e o miolo cai); um **punção** mantém a peça (o fio corre por fora dele). O corte começa num furo inicial, segue em linha reta até à trajetória, dá uma volta ao perfil no sentido contrário ao dos ponteiros do relógio e sai pelo mesmo caminho por onde veio.
 
-**Seleção:** o único perfil fechado a cortar, no separador Geometry. Sem seleção, a operação corta a silhueta passante do modelo, que tem então de ser um único contorno. Um corte de separação aberto utiliza um único troço aberto que alcança a borda da matéria-prima nas duas extremidades e o lado **Left** ou **Right**. **Run-out clearance** indica a que distância o ponto de enfiamento e a saída do troço ficam para além da matéria-prima.
+**Seleção:** o único perfil fechado a cortar, no separador Geometry. Sem seleção, a operação corta a silhueta passante do modelo, que tem então de ser um único contorno. Um seccionamento aberto utiliza um único troço aberto que alcança a borda da matéria-prima nas duas extremidades e o lado **Left** ou **Right**. **Run-out clearance** indica a que distância o ponto de enfiamento e a saída do troço ficam para além da matéria-prima.
 
 | Separador | Definição | Predefinição |
 |---|---|---|
@@ -105,11 +105,11 @@ A nota também indica os entalhes estreitos: um entalhe pouco profundo ou uma ra
 
 Monte a **AGIECUT Classic 2S (template)** e configure-a para a máquina instalada. Nas definições **EDM** da máquina, adicione a condição de desbaste `AGIE_QN2` para aço para ferramentas de trabalho a frio (material 0001) e fio Berco Cut de 0.25 mm. Defina a folga de pré-visualização como 0.005 mm. Utilize matéria-prima retangular dentro do curso XY de 350 × 250 mm, com a primeira origem de trabalho, sem rotação, no topo da matéria-prima. A folga de pré-visualização posiciona o fio no CamCraft. O comando utiliza a sua própria tecnologia para compensar o contorno nominal.
 
-Gere um **Wire Contour** vertical e selecione **Máquina de eletroerosão a fio Agie (AgieVision)** em **Post**. Escolha **One program** e um novo diretório de trabalho. Defina **Separation cut length (mm)** como 1.0 para cortes fechados e 0 para um corte de separação aberto. O trabalho abre com zero passos de erosão. Mantenha juntos os respetivos ficheiros ISO, SBR e SBL. Reveja a qualidade efetiva e atribua no comando a tecnologia TECCUT correspondente. Verifique o ponto zero real, o curso e as compensações em FORMALCHECK e GRAFICHECK antes de cortar. Nos cortes fechados, verifique a separação e o apoio de cada peça libertada.
+Gere um **Wire Contour** vertical e selecione **Máquina de eletroerosão a fio Agie (AgieVision)** em **Post**. Escolha **One program** e um novo diretório de trabalho. Defina **Separation cut length (mm)** como 1.0 para cortes fechados e 0 para um seccionamento aberto. O trabalho abre com zero passos de erosão. Mantenha juntos os respetivos ficheiros ISO, SBR e SBL. Reveja a qualidade efetiva e atribua no comando a tecnologia TECCUT correspondente. Verifique o ponto zero real, o curso e as compensações em FORMALCHECK e GRAFICHECK antes de cortar. Nos cortes fechados, verifique a separação e o apoio de cada peça libertada.
 
 ### Espessura da matéria-prima e compensações QN2
 
-Para um punção modelado, o QN2 aceita as espessuras medidas de matéria-prima indicadas abaixo. A matriz, o corte de separação reto, o grupo de dois punções e o punção de arcos em DXF exigem, cada um, matéria-prima de 20 mm. As cotas na tabela estão em milímetros.
+Para um punção modelado, o QN2 aceita as espessuras medidas de matéria-prima indicadas abaixo. A matriz, o seccionamento reto, o grupo de dois punções e o punção de arcos em DXF exigem, cada um, matéria-prima de 20 mm. As cotas na tabela estão em milímetros.
 
 | Espessura da matéria-prima | Desbaste | Repasse 1 | Repasse 2 | Repasse 3 |
 |---:|---:|---:|---:|---:|
@@ -132,7 +132,7 @@ Em **Geometry**, selecione todo o rebordo superior de uma única abertura passan
 
 Coloque o furo completo de 2 mm para enfiamento do fio dentro da abertura. A entrada deve alcançar uma parede reta a partir do interior da abertura sem tocar nas outras paredes. O CamCraft verifica a chapa grossa retida e o alcance nos cantos com a compensação de desbaste de 0.245 mm. Um canto a esquadria não passa na verificação de alcance. O trabalho indica o lado da matriz, pelo que o comando compensa para o interior da abertura.
 
-### Corte de separação reto aberto
+### Seccionamento aberto reto
 
 Em **Geometry**, selecione uma aresta reta, paralela a X ou Y, do sólido retido de altura total, que alcance faces opostas da matéria-prima de 20 mm. Escolha **Left** ou **Right** para colocar a largura do corte no lado do desperdício e desmarque **Start hole stated**. Defina **Run-out clearance** como, no máximo, 3.6 mm.
 
@@ -152,13 +152,13 @@ O pós-processador exige centros, raios e pontos finais na grelha ISO de cinco c
 
 ### Pedir CCB035 para um punção
 
-Para um punção de polígono fechado em aço de 20 mm com fio Berco Cut de 0.25 mm, adicione a condição de desbaste `AGIE_BERCO_RA035` com a mesma folga de pré-visualização de 0.005 mm e selecione-a em **Passes**. O trabalho pede **CCB035** com Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm e a opção de velocidade ativada. Abre com zero passos de erosão. Outras espessuras, aberturas de matriz, cortes de separação abertos, grupos de punções e punções de arcos DXF são recusados com esta condição.
+Para um punção de polígono fechado em aço de 20 mm com fio Berco Cut de 0.25 mm, adicione a condição de desbaste `AGIE_BERCO_RA035` com a mesma folga de pré-visualização de 0.005 mm e selecione-a em **Passes**. O trabalho pede **CCB035** com Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm e a opção de velocidade ativada. Abre com zero passos de erosão. Outras espessuras, aberturas de matriz, seccionamentos abertos, grupos de punções e punções de arcos DXF são recusados com esta condição.
 
 Antes de atribuir a tecnologia, verifique se o TECCUT mostra `TYPE:VS` e pré-seleciona `estbca25nsn060b035020`. Verifique as cinco compensações por esta ordem: 0.234, 0.189, 0.154, 0.139 e 0.129 mm. O CamCraft utiliza a primeira compensação nas suas verificações de folga do desbaste. Pare se a tecnologia ou as compensações forem diferentes. Ra 0.35 µm é um acabamento de superfície pedido.
 
 ### Solicitar o Cobra Cut D 0.25 mm para um punção de 40 mm
 
-Para um punção de polígono fechado em aço de 40 mm com fio Cobra Cut D de 0.25 mm, adicione a condição de desbaste `AGIE_COBRA_RA030` (qualidade **CCD030**, Ra 0.30 µm, 4 passes) ou `AGIE_COBRA_RA070` (qualidade **CCD070**, Ra 0.70 µm, 3 passes) com a mesma folga de pré-visualização de 0.005 mm. Tanto o objeto da peça (piece) como o objeto de maquinação (work) definem o fio Cobra. Verifique as compensações por esta ordem: 0.250, 0.170, 0.145 e 0.135 mm para CCD030; 0.245, 0.165 e 0.140 mm para CCD070. Outras espessuras, aberturas de matriz, cortes de separação abertos, grupos de punções e punções de arcos DXF são recusados com estas condições.
+Para um punção de polígono fechado em aço de 40 mm com fio Cobra Cut D de 0.25 mm, adicione a condição de desbaste `AGIE_COBRA_RA030` (qualidade **CCD030**, Ra 0.30 µm, 4 passes) ou `AGIE_COBRA_RA070` (qualidade **CCD070**, Ra 0.70 µm, 3 passes) com a mesma folga de pré-visualização de 0.005 mm. Tanto o objeto da peça (piece) como o objeto de maquinação (work) definem o fio Cobra. Verifique as compensações por esta ordem: 0.250, 0.170, 0.145 e 0.135 mm para CCD030; 0.245, 0.165 e 0.140 mm para CCD070. Outras espessuras, aberturas de matriz, seccionamentos abertos, grupos de punções e punções de arcos DXF são recusados com estas condições.
 
 ### Inspeção nominal na Classic Cut 2S
 

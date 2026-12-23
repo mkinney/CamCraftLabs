@@ -23,7 +23,7 @@ Uma peça passa por cinco etapas. Cada etapa entrega uma coisa à seguinte.
 | 1. **CAD** | Desenha a forma. Não sabe nada sobre ferramentas nem máquinas. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
 | 2. **CAM** | Define a matéria-prima, a fixação da peça, as ferramentas e as operações. Gera a trajetória do utensílio e depois verifica se há invasões da peça e colisões. | CamCraft | Dados CL (dentro do projeto), guardados como `.cc` |
 | 3. **Post** | Converte a trajetória do utensílio neutra no dialeto de código G de um comando específico: palavras, formato numérico, cabeçalho, troca de ferramenta, fluido de corte. | Os pós-processadores `.cps` fornecidos com o CamCraft | Código G (`.nc` e outras extensões) |
-| 4. **Comando** | Lê o código G linha a linha e aciona os motores. Cada marca fala o seu próprio dialeto e recusa o que não conhece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa em execução, com as compensações (offsets) do operador |
+| 4. **Comando** | Lê o código G linha a linha e aciona os motores. Cada marca fala o seu próprio dialeto e recusa o que não conhece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa em execução, com as deslocações do zero peça e as compensações da ferramenta (offsets) do operador |
 | 5. **Machine** | Eixos, fuso ou fio, trocador de ferramentas, mesa rotativa. O tamanho e os limites da máquina determinam o que é possível. | Tormach, Sienci AltMill, Haas | Aparas (ou faíscas) |
 
 O CamCraft abrange as etapas 2 e 3. Um programa de CAD abrange a etapa 1. As etapas 4 e 5 cabem à oficina: o comando vem com a máquina.
@@ -131,7 +131,7 @@ Um pós-processador pode servir muitas máquinas. Vários ficheiros de máquina 
 
 ## Ferramentas: a terceira coisa de que o pós-processador precisa
 
-Além da peça e da máquina, o CAM precisa das suas **ferramentas de corte**: diâmetro, canais, raio de canto, comprimento e porta-ferramentas. O comando tem a sua própria **tabela de ferramentas**: números de posição do trocador, e os comprimentos e diâmetros que mediu. O **número** da ferramenta liga as duas coisas. O pós-processador escreve `T5 M6`, e o comando procura a ferramenta 5.
+Além da peça e da máquina, o CAM precisa das suas **ferramentas de corte**: diâmetro, canelados, raio de canto, comprimento e porta-ferramentas. O comando tem a sua própria **tabela de ferramentas**: números de posição do trocador, e os comprimentos e diâmetros que mediu. O **número** da ferramenta liga as duas coisas. O pós-processador escreve `T5 M6`, e o comando procura a ferramenta 5.
 
 | No CamCraft | Importação e exportação |
 |---|---|

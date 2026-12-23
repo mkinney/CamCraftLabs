@@ -20,7 +20,7 @@ Esta página é a referência dos tipos do grupo **Turning** do friso de [opera�
 >
 > Neste guia, "torneamento-fresagem" significa sempre o tipo com ferramentas acionadas.
 
-Os comprimentos estão em mm (polegadas num documento em polegadas), e os avanços em mm/min (in/min). Os valores predefinidos abaixo são aqueles com que uma operação recém-criada começa: avanço 1200, avanço de mergulho 300, distância de segurança de 25 acima do topo do material em bruto, o Z do topo da peça no topo do modelo, a altura inferior (Z da base da peça ou Z do plano de separação) na base do modelo e tolerância 0.05. O Faceamento é a exceção: começa no topo do material em bruto e faz o faceamento descendo até ao topo do modelo. Uma operação cujo tipo foi alterado mantém os números que já tinha.
+Os comprimentos estão em mm (polegadas num documento em polegadas), e os avanços em mm/min (in/min). Os valores predefinidos abaixo são aqueles com que uma operação recém-criada começa: avanço 1200, avanço de mergulho 300, altura da distância de segurança 25 acima do topo do material em bruto, o Z do topo da peça no topo do modelo, a altura inferior (Z da base da peça ou Z do plano de separação) na base do modelo e tolerância 0.05. O Faceamento é a exceção: começa no topo do material em bruto e faz o faceamento descendo até ao topo do modelo. Uma operação cujo tipo foi alterado mantém os números que já tinha.
 
 O azul mostra o deslocamento da operação; o laranja tracejado mostra a aproximação e a retirada; o cinzento mostra a peça. Estes esquemas não são trajetórias NC geradas e não têm escala.
 
@@ -124,7 +124,7 @@ Não há profundidade de corte: o padrão é um único percurso.
 - [turning/groove-part-off](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/groove-part-off)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-groove-rough" /> }} ![Vista lateral de mergulhos sucessivos da lâmina ao longo de uma ranhura.](../../../operation-paths.svg#GrooveRough)
+{{ <icon name="op-groove-rough" /> }} ![Vista lateral de mergulhos sucessivos da lâmina, lado a lado na largura de uma ranhura.](../../../operation-paths.svg#GrooveRough)
 
 **Finalidade:** abrir uma ranhura com uma lâmina de abertura de ranhuras, mergulho a mergulho, deixando uma camada nas paredes e no fundo. Escolha esta operação em vez do Desbaste de Perfil onde o perfil tem contradesmolde (uma ranhura que uma pastilha de ponta não alcança); faça o acabamento com o Acabamento de Ranhura.
 

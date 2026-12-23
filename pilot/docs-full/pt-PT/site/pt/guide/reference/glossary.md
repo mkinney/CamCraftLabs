@@ -53,7 +53,7 @@ Cada entrada indica como o CamCraft usa o termo e tem uma ligação para a pági
 
 **Post.** Um pós-processador: um script `.cps` que transforma as operações no programa NC de um comando específico. Uma preparação escolhe o seu pós-processador na página Post ou carrega o seu próprio com **Load post (.cps)**. Consulte [Pós-processamento](@/guide/check-and-post/posting.md#post-processors).
 
-**Fidelidade reduzida.** Um modelo STEP importado com uma grelha mais grosseira do que o importador promete. A página do modelo assinala-o, e a barreira de libertação do programa recusa-se a pós-processar com base em vereditos que não pode garantir, até o modelo ser importado novamente com um limite de passos mais elevado. Consulte [Primeira utilização](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Fidelidade reduzida.** Um modelo STEP importado com uma grelha mais grosseira do que o importador promete. A página do modelo assinala-o, e a barreira de libertação do programa recusa-se a pós-processar com base em vereditos que não pode garantir, até o modelo ser importado novamente com um limite de facetas STEP mais elevado. Consulte [Primeira utilização](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Recusa.** O CamCraft rejeita uma ação que não consegue tornar segura. Um pós-processamento, uma alteração ou uma geração recusada não grava nada e indica o motivo; não é uma falha do programa. Consulte [Como ler uma recusa](@/guide/reference/refusals.md).
 

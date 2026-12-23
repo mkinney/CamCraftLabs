@@ -71,12 +71,12 @@ O carregador recusa um ficheiro, indicando o respetivo nome, quando uma cor não
 | `tool_note` | Notas e etiquetas nas pré-visualizações de ferramenta e porta-ferramenta |
 | `tool_dim` | Linhas de cota das vistas do porta-ferramenta e das vistas laterais |
 | `thumb_flute` | Parte cortante na miniatura de uma ferramenta da biblioteca |
-| `tool_model_flute` | Parte cortante (canais) da pré-visualização 3D da ferramenta, sombreada pela luz |
+| `tool_model_flute` | Parte cortante (canelados) da pré-visualização 3D da ferramenta, sombreada pela luz |
 | `tool_model_shank` | Encabadouro na pré-visualização 3D da ferramenta, sombreado pela luz |
 | `tool_model_holder` | Porta-ferramenta da pré-visualização 3D da ferramenta, sombreado pela luz |
 | `bad_ink` | Um valor recusado ou uma ferramenta de corte que não pode funcionar: texto e contorno |
 | `warn_ink` | Um aviso do conjunto da ferramenta |
-| `mount_axis` | Linha do eixo da árvore na página do corpo da ferramenta e a seta longitudinal do torno |
+| `mount_axis` | Linha do eixo do fuso na página do corpo da ferramenta e a seta longitudinal do torno |
 | `mount_radial` | Seta radial do torno na página do corpo da ferramenta |
 | `mount_tip` | Ponto da ponta da ferramenta na página do corpo da ferramenta |
 | `mount_origin` | Anel da origem do modelo na página do corpo da ferramenta |

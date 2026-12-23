@@ -91,7 +91,7 @@ Um ficheiro de modelo é importado; um ficheiro de projeto é aberto. Podem acom
 
 ### O que vê depois de abrir um documento
 
-Abrir um documento enquadra a câmara na peça e na matéria-prima abertas, para que orbitar rode em torno da peça e não em torno do alvo da vista anterior. Prima F para voltar a enquadrar em qualquer momento. Num torno, a janela de visualização dispõe o eixo da árvore da esquerda para a direita, com o carro transversal para cima (um mill-turn, que é um torno com ferramentas acionadas, mantém a vista de fresagem). Isto altera apenas a vista, não a deslocação do zero peça nem o programa pós-processado.
+Abrir um documento enquadra a câmara na peça e na matéria-prima abertas, para que orbitar rode em torno da peça e não em torno do alvo da vista anterior. Prima F para voltar a enquadrar em qualquer momento. Num torno, a janela de visualização dispõe o eixo do fuso da esquerda para a direita, com o carro transversal para cima (um mill-turn, que é um torno com ferramentas acionadas, mantém a vista de fresagem). Isto altera apenas a vista, não a deslocação do zero peça nem o programa pós-processado.
 
 ### Avisos de atualização
 

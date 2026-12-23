@@ -16,15 +16,78 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like: see "Read 3". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 4 class A in 5139 warning segments (0.08 in 100).
+The rule of the run did not ask for read 3. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 4 class A in 5139 warning segments (0.08 in 100). Read 3 was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 1 (1) | not run | 2 / 3 |
-| site/content | 4752 | 4723 | 29 | 24 / 83 (106) | 4 / 18 (20) | not run | 7 / 71 |
+| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 1 (1) | 1 / 2 (3) | 2 / 3 |
+| site/content | 4752 | 4752 | 0 | 24 / 83 (106) | 4 / 18 (20) | 3 / 6 (9) | 9 / 75 |
+
+The first version of this table had 4723 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English, so no segment was open before read 3.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers (`claude -p`) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition or a refusal; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side (`climb`,
+  `conventional`, `left`, `right`, `inside`, `outside`, `above`, `below`); a sign; a limit; a clamp, a jaw, a spindle, a
+  rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3390 of the 5253 segments with words
+  (278 of `docs/user-guide`, 3112 of `site/content`), in 42 parts of about 80, one reader for each part. Each reader had
+  `rules.md` and a list of 20 returning errors, and wrote down the critical words of every segment in both languages; a
+  script checked that no segment was left out. One part was read again, because its reader had left out one segment.
+- **Test of the readers:** 35 faults (a lost "não" or "apenas", before/after, above/below, at least/at most, must/can and so
+  on) were put by a script into a copy of 5 parts in which the readers had found nothing. New readers found 34 of 35 and
+  named nothing else. Missed: a lost "apenas" in "names that differ only by case". These faults are plainer than some real ones.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 4 | 9 | 12 |
+| Same faults in other segments, found by a search after the read | 1 | 18 | 19 |
+| The changed segments, read again by one more reader | 0 | 1 | 1 |
+| Same fault as that one in other segments | 0 | 8 | 8 |
+
+Each correction was compared with the English before it was applied; some got other words than the reader proposed. All went
+through `plan` and `apply`; none was refused. Class A is not above 10 (6 when the same fault gets the same class
+everywhere), so there was no read 4.
+
+- **A, "offsets" before a post:** the list of what a person must confirm had only *compensações*, which reads as tool offsets.
+  Now the work offsets and the tool offsets. 1 segment, and 1 from the search.
+- **A, "step budget"** (the STEP facet budget) was a limit of *passos* (steps). Now *facetas STEP*. 2 segments; the readers
+  gave A once and B once.
+- **A, stepover** as *penetração de trabalho*, which reads as a depth, in the refusal of a circular pocket. Now *passo lateral*.
+- **A, an extension of one radius** "goes completely past" the stock edge. The English says that it clears the edge.
+- **B, open cutoff** (wire EDM) as *corte de separação*, which is another cut on the same pages. Now *seccionamento*.
+  1 segment, and 6 from the search.
+- **B, spindle** as *árvore*, which also reads as the model tree ("part-in-spindle mode"). Now *fuso*, the glossary word.
+  1 segment, and 4 from the search.
+- **B, clearance as a height** ("clearance 25 above the stock top", "a microlift above clearance") without the word
+  *altura*. 8 from the search.
+- **B, flutes** as *canais*, the word for a groove in the part. Now *canelados*, the glossary word. 9 segments, after the last read.
+- **B, single ones:** the parent folder as the destination folder; a machine-part collision narrowed to parts of the machine
+  against each other; plunges across a groove as along it; "right-hand output" as an output on the right side; a left-hand
+  cutter as a mill only.
+- **Not applied, `72d5fb61f51c4646`:** the reader took "the machine's rotary axis through the work offset" as "by way of the
+  work offset". CamCraft's changelog says that the line goes through the work offset origin, as the page has it.
+- **Glossary:** the 8 violations of the first version are closed: 2 texts got the glossary word for toolpath, and the messages
+  that stay in English declare another sense.
+
+Not read a third time: the 1863 segments that the script did not list. The 9 segments with *canelados* were checked by
+the tool, not by one more reader. This is not a native review.
+
+**For the native reader and the glossary:**
+
+- A triangle mesh is *grelha* (the glossary word, a grid) in 33 segments and *malha* in 10. The notes below say why
+  *malha* is right; the glossary row is not changed here.
+- Flute length is *comprimento da ranhura* (the glossary word), which can read as the length of a slot, beside *canelado* for a flute.
+- Clearance height is *altura da distância de segurança*; the glossary has *altura de segurança*. The meaning is the same.
+- Climb milling is *fresagem a puxar* (the glossary word) and once *fresamento concordante*. Stepover is *passo lateral*, and
+  *largura de corte* in 4 segments.
 
 ## Glossary flags kept, with the reason
 
@@ -76,7 +139,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` c0d12a1be36ccd70: A Drill boring cycle uses a boring bar in the spindle on a mill, which is 'mandrilamento'; 'torneamento interior' is internal turning on a lathe. (other sense: boring)
 - `site/content` 723ee65a934a9086: The message is from the milling Bore operation (an end mill opens the hole); 'torneamento interior' is internal turning on a lathe and would be wrong. The quoted message stays in English with 'mandrilamento' in the gloss. (other sense: boring)
 - `site/content` 87ae94944d858cf1: "Part" occurs only inside the app field label Bottom of Part Z, which stays in English; the sentence has no other "part" to translate as peça. (other sense: part)
-- `site/content` 615710fcae0dfe08: All flagged terms stand only inside quoted messages that the program prints, which stay in English; also, 'pattern' is a toolpath strategy (not copies of a feature), 'cuts' is a verb, and 'boundary' is the open edge of the model (not a curve that limits the toolpath). (other sense: pattern, cut, boundary)
+- `site/content` 615710fcae0dfe08: All flagged terms stand only inside quoted messages that the program prints, which stay in English; also, 'pattern' is a toolpath strategy (not copies of a feature), 'cuts' is a verb, and 'boundary' is the open edge of the model (not a curve that limits the toolpath). (other sense: pattern, cut, boundary, ball-nose, tool, stepdown, surface, finishing, floor)
 - `site/content` 0d483fce34f3f97f: Glossary word has the wrong technical sense: 'grelha' is a grid or grating in pt-PT, while a triangle surface mesh (STL) is 'malha', which the text already uses correctly ('fidelidade da malha'); the glossary row should be changed to 'malha'. (other sense: mesh)
 - `site/content` c93af461c728e3aa: Here 'section' is the electrode body's cross-sectional shape, not a section view on a drawing; 'secção transversal' is the correct pt-PT term, and 'corte' would read as a cut or the cutting operation. (other sense: section)
 - `site/content` acd14d30a4b16908: "Profile" occurs only in the operation name "Laser Profile", an app name that stays in English. (other sense: profile)
@@ -102,11 +165,15 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 2a42cfaaaad54f5a: "plate" here is the fixture plate that the part lies on ("placa de fixação"), not flat stock or a flat part; "chapa grossa" would name the raw material. (other sense: plate)
 - `site/content` 8d486443e7f4201d: "malha" is the usual pt-PT word for a triangle mesh (STL); the glossary word "grelha" means a grid or grating, so it has the wrong technical sense. The glossary row should be corrected to "malha". (other sense: mesh)
 - `site/content` 2d25813de918aa04: "malha" is the usual pt-PT word for a triangle mesh (STL); the glossary word "grelha" means a grid or grating, so "repare a grelha" would mislead. The glossary row should be corrected to "malha". (other sense: mesh)
+- `site/content` 41fca171d8c727fe: "tool" stands only inside the quoted program message, which stays in English; "toolpath" has its own glossary word. New after read 3. (other sense: tool)
+- `site/content` 6a1e2882052e2b99: "tool" stands only in the app label Entered tool, which stays in English; "toolpaths" has its own glossary word. New after read 3. (other sense: tool)
+- `site/content` 59b618fed81d4535: "cut" stands only in the product name Berco Cut; an open cutoff is "seccionamento aberto". New after read 3. (other sense: cut)
+- `site/content` 6e075a15e660a388: "cut" stands only in the product name Cobra Cut; an open cutoff is "seccionamento aberto". New after read 3. (other sense: cut)
 
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 632 uses, 505 ok, 127 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 8344 uses, 7112 ok, 1224 other sense, 8 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8344 uses, 7110 ok, 1234 other sense, 0 violations.
 
 ## Time and tokens
 
@@ -117,5 +184,8 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read1 | 102 | 410 | 2453129 | 3136782 | 159938 | 23.45 | 28 |
 | read2 | 102 | 408 | 2380982 | 3093589 | 120398 | 22.08 | 27 |
 | retry | 7 | 28 | 60027 | 117007 | 4949 | 0.30 | 1 |
+| read 3 (44 of its 45 calls) | 44 | 88 | 1010577 | 213261 | 329479 | 14.72 | 36 |
+| read 3, test of the readers | 5 | 10 | 118859 | 14475 | 41013 | 1.77 | 4 |
+| read 3, the changed segments again | 1 | 2 | 19579 | 2895 | 4795 | 0.25 | 1 |
 
-Wall time: 2026-12-23 13:59 PST to 2026-12-23 14:46 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time without read 3: 2026-12-23 13:59 PST to 2026-12-23 14:46 PST. List price is what the tokens would cost on the API; the run used a subscription.

@@ -62,7 +62,7 @@ A matéria-prima é uma caixa, um cilindro ou um sólido criado a partir de um m
 
 - Os ângulos são em graus em todo o lado: ficheiros de máquina, cursos rotativos e palavras do programa.
 - O vetor `axis` de um eixo rotativo dá a sua direção, e o sinal do vetor é o seu sentido: `[1, 0, 0]` significa que um A positivo roda a ferramenta em torno de +X, em relação à peça, segundo a regra da mão direita. Uma máquina que rode no sentido contrário declara `[-1, 0, 0]`, e o pós-processador Tormach inverte o sinal das respetivas palavras A para essa máquina.
-- Os pós-processadores para torno (Fanuc Lathe, Tormach lathe) usam X em **diâmetro**: a palavra X é o dobro do raio a partir do eixo da árvore, no plano G18 (ZX).
+- Os pós-processadores para torno (Fanuc Lathe, Tormach lathe) usam X em **diâmetro**: a palavra X é o dobro do raio a partir do eixo do fuso, no plano G18 (ZX).
 
 ## Erros comuns
 

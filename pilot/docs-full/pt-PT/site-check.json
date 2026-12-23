@@ -6,50 +6,9 @@
    "missing": 0,
    "glossary": {
     "uses": 8344,
-    "ok": 7112,
-    "other_sense": 1224,
-    "violations": [
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "41fca171d8c727fe",
-      "term": "toolpath"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "6a1e2882052e2b99",
-      "term": "toolpath"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "ball-nose"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "tool"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "surface"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "finishing"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "floor"
-     }
-    ]
+    "ok": 7110,
+    "other_sense": 1234,
+    "violations": []
    }
   }
  }
