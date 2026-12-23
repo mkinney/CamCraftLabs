@@ -127,7 +127,8 @@ set it to the size of another screw, rename it, and check the hole size yourself
   point. So a change can place a sketch a little differently than typing the number would. In two
   of SolidCraft's own example designs, a feature that broke at a larger size kept failing when the
   parameter was set back, where typing the first number back repaired it. This is SolidCraft's
-  behaviour, not the plugin's: a parameter made by hand does the same.
+  behaviour, not the plugin's: a parameter made by hand does the same. It is
+  [reported to SolidCraft](https://github.com/tangency-labs/solidcraft/issues/38040), and is the same in 0.70.0.
 - Very large designs are refused with a message, before anything is changed: more than 10,000
   plain numbers or more than 20,000 features. A design whose numbers SolidCraft cannot hand to a
   plugin at once (over 1 MiB; one of SolidCraft's examples with about 5,200 feature numbers is

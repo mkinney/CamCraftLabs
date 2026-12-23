@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a bar for a main wall: a bar 2.5 to 2.7 mm thick and 2.88 mm wide gives no finding, and a bar whose thickness really varies gives its thickness at both ends, not its width.
