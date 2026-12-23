@@ -154,7 +154,12 @@ pub struct Pair {
 pub fn narrowest_pair(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Option<Pair> {
     let sides = jaw_faces(brep, d, cut);
     let mut all: Vec<Pair> = pairs(&sides, d, grip).collect();
-    all.sort_by(|a, b| a.gap.total_cmp(&b.gap).then(b.long.total_cmp(&a.long)));
+    // Sizes that differ only by rounding are equal: then the first pair in the file.
+    let round = |x: f64| (x / TOL).round();
+    all.sort_by(|a, b| {
+        let gap = round(a.gap).total_cmp(&round(b.gap));
+        gap.then(round(b.long).total_cmp(&round(a.long)))
+    });
     all.into_iter().find(|p| clear(brep, d, p))
 }
 

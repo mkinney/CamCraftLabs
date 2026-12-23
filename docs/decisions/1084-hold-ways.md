@@ -37,6 +37,10 @@ MACH-HOLD and the score do not depend on the vise. The round face of round stock
 the stock, so the plan does not list it as cut (unless `machine_stock_faces` is set), and a setup
 that does cut it is never offered a chuck or V jaws. Before this the plan said that a setup cuts
 the same face that the advice gripped. The number of setups does not change.
+The line of a part that sits on a face no longer names screws through its own holes, and names
+tape, glue and vacuum for a thin part only; the line of a pair that is too wide says that the
+vise is too small for the parallel faces, because V jaws or soft jaws may still fit. Advice that
+could be wrong at the machine is left out.
 
 **Dropped.** A finding for a part that is too wide for the vise (the issue says that the advice does
 not change the score). A setting for the opening of the vise (no source
@@ -57,8 +61,13 @@ The conditions, with the choices that no book numbers:
 - `soft_jaws`, `toe_clamps`, `stock_left`: a side leans up to 30 degrees and has nothing in front of
   it. Two uncut sides that face apart within about 25 degrees of the jaws' direction are opposite.
 - `own_holes`: at least two holes, because one screw lets the part turn, all cut by an earlier setup.
+  The flat face round each hole on the tool side must stay: the screw heads stand on it, and a
+  setup that faces it would run the tool into them.
+- Jaws and edge clamps meet the outermost points of the part: an uncut boss behind the cut sides
+  of a block is no side for them (`src/outline.rs`).
 - `soft_jaws`: the opening is measured square to the two uncut sides, not across the narrowest part.
-- `plate_clamps`: the part is wider than the vise at its narrowest (however it is turned), or the
+- `plate_clamps`: the setup leaves the top or two opposite edges for the clamps, and the part is
+  wider than the vise at its narrowest (however it is turned), or the
   closest two opposite sides that stay uncut are farther apart than the vise.
 - `tabs_frame`: the part's smallest size is under `min_grip`. It is measured along and square to the
   part's own flat faces and axes, so it does not depend on how the part is turned in the file. It ranks last, because a frame of stock

@@ -54,6 +54,7 @@ pub mod material_list;
 pub mod mcp;
 pub mod mcp_fix;
 pub mod near;
+mod outline;
 pub mod page;
 pub mod pictures;
 pub mod plan;
