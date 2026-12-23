@@ -1,24 +1,35 @@
-# One shared cache for the Rust builds (CamCraftLabs#860): every job that builds
-# the workspace uses this action, so the tool jobs and the lanes do not rebuild
-# the dependencies from cold on a runner whose cache the `rust` job did not fill.
-# The key is the workspace lock file; the target directory is cached too, and
-# cargo rebuilds what a different toolchain or RUSTFLAGS invalidates.
+# One shared cache for the Rust builds (CamCraftLabs#860, #1125): every job that builds the
+# workspace restores the dependencies that `main` built. This action never saves. One job does,
+# on main only: `rust_tests` of ci.yml, which builds the whole workspace with its tests. A cache
+# is never changed once it is saved, so before #1125 a small job that ended first kept one with
+# little in it; and the caches that pull requests saved, which no other pull request can read,
+# pushed the caches of main out of the 10 GB that GitHub keeps.
+# The key is the lock file and the workspace manifest (the build profiles). The workspace's own
+# crates are not in it: a fresh checkout builds them again anyway.
 # Provenance: our own action; the layout follows GitHub's published caching
 # documentation for Actions.
 name: Rust cache
-description: Caches the cargo registry, the git dependencies and the workspace target directory under one shared key.
+description: Restores the cargo registry, the git dependencies and the built dependencies that main saved, under one shared key.
+outputs:
+  key:
+    description: The key to save under
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  hit:
+    description: '"true" when a cache with exactly this key was restored'
+    value: ${{ steps.restore.outputs.cache-hit }}
 runs:
   using: composite
   steps:
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.cargo/registry
           ~/.cargo/git
           target
-        key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+        key: rust-v2-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
         restore-keys: |
-          rust-${{ runner.os }}-
+          rust-v2-${{ runner.os }}-
     # The cache holds the whole target/ folder, so the site that an earlier job built and staged
     # comes back with it. Each job starts without that output (CamCraftLabs#338).
     - name: Remove the site output of an earlier job

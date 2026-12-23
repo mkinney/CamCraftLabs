@@ -17,3 +17,17 @@ edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
 repository = "https://github.com/mkinney/CamCraftLabs"
+
+# The crates whose tests do geometry are compiled with optimization in the dev and test builds too
+# (CamCraftLabs#1125): the sweeps of `mold` and `machinability` were 40 of the 50 minutes of
+# `cargo test --all`. Only `opt-level` differs from the default: debug assertions and overflow
+# checks stay on (scripts/workflows/test_ci_shape.py holds them on), and rustc never reorders
+# floating-point arithmetic, so a number is the same at every level.
+[profile.dev]
+# Enough for the file and line of a panic. With the full debug data, target/ was 36 GB after one
+# build of the tests.
+debug = "line-tables-only"
+[profile.dev.package.mold]
+opt-level = 2
+[profile.dev.package.machinability]
+opt-level = 2
