@@ -136,6 +136,41 @@ fn sodick_mark_values() {
 }
 
 #[test]
+fn a_nozzle_alone_does_not_lift_the_limit_of_the_standard_guides() {
+    // Sodick LN1W/LN2W: at most 15 deg with the standard guides, whatever the nozzle (p. 65).
+    // A check that matches on `setup` must see that, so it is in `setup`, not only in `note`.
+    for id in ["sodick-aq400l", "sodick-aq600l", "sodick-ad360l"] {
+        let other = get(id).taper.other;
+        assert_eq!(
+            other.iter().map(|l| l.deg).collect::<Vec<_>>(),
+            vec![15.0, 30.0, 45.0],
+            "{id}"
+        );
+        for l in other {
+            let setup = l.setup.unwrap_or_default();
+            if l.deg > 15.0 {
+                assert!(
+                    setup.contains("guides other than the standard ones"),
+                    "{id}: {setup}"
+                );
+            } else {
+                assert!(setup.ends_with(", standard guides"), "{id}: {setup}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_sl_models_do_not_claim_the_45_deg_kit() {
+    // The options manual disagrees with itself on the kit for these two (p. 0.6 against the
+    // kit's own section): docs/decisions/1090-robofil-sl-taper-kit.md.
+    for id in ["robofil-240sl", "robofil-440sl"] {
+        let t = get(id).taper;
+        assert!(t.other.is_empty() && t.standard_no_source.is_some(), "{id}");
+    }
+}
+
+#[test]
 fn robofil_travels_and_heights() {
     let m = get("robofil-290p");
     let t = &m.travel;
@@ -327,6 +362,10 @@ fn a_relative_or_folder_path_is_refused() {
         "./manual",
         "lib\\shop\\manual",
         "/etc/manual",
+        "/ARCHIVE/EDM/1998",
+        "/library2/manual1",
+        "/1998",
+        "see (/ARCHIVE/EDM/1998)",
         "see ~/lib",
         "manual.txt",
     ] {

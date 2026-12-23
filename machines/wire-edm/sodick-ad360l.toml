@@ -25,8 +25,8 @@ standard = [
 ]
 other = [
     { deg = 15.0, setup = "10 mm flushing nozzle supplied with the machine, standard guides", doc = "ln", page = "65", note = "the standard guides never pass 15 deg (p. 65); page 4 gives 20 deg for this nozzle, and page 74 asks for a larger one above 15 deg" },
-    { deg = 30.0, setup = "larger flushing nozzle, not supplied with the machine", doc = "ln", page = "4", note = "a nozzle that clears the wire does not lift the 15 deg of the standard guides" },
-    { deg = 45.0, setup = "largest flushing nozzle, not supplied with the machine", doc = "ln", page = "4", note = "a nozzle that clears the wire does not lift the 15 deg of the standard guides" },
+    { deg = 30.0, setup = "larger flushing nozzle, not supplied with the machine, and guides other than the standard ones", doc = "ln", page = "4", note = "page 4 gives the angle for the nozzle; the standard guides stop at 15 deg whatever the nozzle (p. 65)" },
+    { deg = 45.0, setup = "largest flushing nozzle, not supplied with the machine, and guides other than the standard ones", doc = "ln", page = "4", note = "page 4 gives the angle for the nozzle; the standard guides stop at 15 deg whatever the nozzle (p. 65)" },
 ]
 
 [taper.formula]
