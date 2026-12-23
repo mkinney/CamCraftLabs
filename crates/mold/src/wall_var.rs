@@ -21,7 +21,10 @@ use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod rim;
 mod solid;
+
+use rim::nominal;
 
 const RULE: &str = "MOLD-WALL-VAR";
 /// The two skins of a main wall are within about 14 degrees of parallel (our own choice: a
@@ -139,7 +142,8 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
 /// The main wall regions of the part.
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
     let field = p.field;
-    let top = crate::walls::thick_limit(rules, field, p.nominal)?;
+    let nominal = nominal(field).unwrap_or(p.nominal);
+    let top = crate::walls::thick_limit(rules, field, nominal)?;
     let pad = rules.limit(RULE, "pad_area_share")?;
     let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
     for b in p.bosses {
@@ -148,10 +152,12 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
-    // (sample, thickness, the point across the wall)
+    let pairs = solid::pairs(field);
+    // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &out_of_it))
         .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
+        .filter(|&(i, t)| !rim::is_ledge(p, i, t, nominal, &pairs))
         .map(|(i, t)| {
             let s = &field.samples[i];
             (i, t, sub(s.p, scale(s.n, t)))
@@ -168,10 +174,15 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     });
     Ok(groups
         .into_iter()
-        .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
-            solid::is_wall(p, &region)
+            // A region behind a taper is a wall at any share: the pair of its skins and the taper
+            // are the evidence, not its area (CamCraftLabs#1068).
+            let share = g.len() as f64 >= pad * walls.len() as f64;
+            (share && solid::is_wall(p, &region))
+                || (g.len() >= 2
+                    && g.iter()
+                        .any(|&k| solid::behind_a_taper(p, walls[k].0, walls[k].1, &pairs)))
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
@@ -227,7 +238,8 @@ pub fn check(
     let family = mat
         .family
         .ok_or_else(|| tr!("wall_var.no_family", material = id))?;
-    let mut out = leader_notes(rules, p, (id, family), leaders)?;
+    let nominal = nominal(p.field).unwrap_or(p.nominal);
+    let mut out = leader_notes(rules, p, (id, family), leaders, nominal)?;
     let limit = rules.limit(
         RULE,
         match family {
@@ -242,13 +254,13 @@ pub fn check(
         return Ok(out);
     };
     let (lo, hi) = (thin.lo, thick.hi);
-    let ratio = (hi - lo) / p.nominal;
+    let ratio = (hi - lo) / nominal;
     if ratio <= limit + 1e-6 {
         return Ok(out);
     }
     // The marks go on the walls that are farther from the nominal one.
     let half = (lo + hi) / 2.0;
-    let thicker = hi - p.nominal >= p.nominal - lo;
+    let thicker = hi - nominal >= nominal - lo;
     let off: Vec<usize> = regions
         .iter()
         .flat_map(|r| &r.walls)
@@ -309,7 +321,7 @@ pub fn check(
                     percent = f1(100.0 * ratio),
                     thin = f2(lo),
                     thick = f2(hi),
-                    nominal = f2(p.nominal)
+                    nominal = f2(nominal)
                 ),
                 tr!("wall_var.limit", percent = 100.0 * limit, material = id),
             )),
@@ -329,12 +341,13 @@ fn leader_notes(
     p: &Part,
     (id, family): (&str, Family),
     leaders: &[usize],
+    nominal: f64,
 ) -> Result<Vec<Hit>, String> {
     let most = rules.limit(RULE, "leader_ratio")?;
     let mut out = Vec::new();
     for &f in leaders {
         let t = crate::walls::face_wall(p.field, f).ok_or_else(|| tr!("wall.no_face", face = f))?;
-        let over = t / p.nominal - 1.0;
+        let over = t / nominal - 1.0;
         if over <= most + 1e-6 {
             continue;
         }
@@ -361,8 +374,8 @@ fn leader_notes(
                     tr!("wall_var.leader.measure", t = f2(t)),
                     tr!(
                         "wall_var.leader.limit",
-                        max = f2(p.nominal * (1.0 + most)),
-                        nominal = f2(p.nominal),
+                        max = f2(nominal * (1.0 + most)),
+                        nominal = f2(nominal),
                         percent = 100.0 * most
                     ),
                 )),

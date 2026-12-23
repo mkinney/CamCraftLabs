@@ -178,3 +178,34 @@ fn a_thick_bar_near_a_lip_does_not_make_its_height_a_wall() {
         }
     }
 }
+
+#[test]
+fn a_small_tapered_edge_is_a_wall_at_every_spacing() {
+    // CamCraftLabs#1068: a plate 0.5 mm thick with a tapered edge 0.75 mm thick. The land of the
+    // edge is too small for the 5 % share and the ball never quite fills the ray across the taper,
+    // so the region is kept by the pair of its skins and the taper behind it, at every spacing.
+    let top = [[0.0, 0.5], [2.0, 0.5], [2.775, 0.75], [3.0, 0.75]];
+    let want = "variation 50.0 % (0.50 to 0.75 mm, nominal wall 0.50 mm)".to_string();
+    for m in ["pp", "abs", "pa66-gf"] {
+        for spacing in [2.0, 1.0, 0.5, 0.25] {
+            let found = measured(&plate(&top, (-20.0 / 3.0, 20.0 / 3.0)), m, spacing);
+            assert_eq!(found, vec![want.clone()], "{m} at {spacing}");
+        }
+    }
+}
+
+#[test]
+fn a_narrow_edge_in_several_groups_is_a_wall_at_every_spacing() {
+    // CamCraftLabs#1068: a plate 0.7 mm thick with an edge 1.05 mm thick; at 0.25 mm the edge
+    // falls into groups each under the 5 % share. The nominal is the median of the wall measures
+    // whose skins face each other nearly parallel, so the taper transition does not pull it off
+    // the 0.7 mm the part is built of (it measured 0.74 mm at 1 mm samples on main).
+    let top = [[0.0, 0.7], [2.8, 0.7], [3.885, 1.05], [4.2, 1.05]];
+    let want = "variation 50.0 % (0.70 to 1.05 mm, nominal wall 0.70 mm)".to_string();
+    for m in ["pp", "abs", "pa66-gf"] {
+        for spacing in [1.0, 0.5, 0.25] {
+            let found = findings(&top, m, spacing);
+            assert_eq!(found, vec![want.clone()], "{m} at {spacing}");
+        }
+    }
+}
