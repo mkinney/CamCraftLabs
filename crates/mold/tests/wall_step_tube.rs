@@ -15,6 +15,11 @@ const FLATS: usize = 64;
 
 /// The closed profile of (radius, height) points turned about Z.
 fn turned(profile: &[[f64; 2]]) -> Brep {
+    turned_with::<FLATS>(profile)
+}
+
+/// The same with a number of flats of its own.
+fn turned_with<const FLATS: usize>(profile: &[[f64; 2]]) -> Brep {
     let at = |[r, z]: [f64; 2], k: usize| -> V {
         let (s, c) = ((k % FLATS) as f64 / FLATS as f64 * TAU).sin_cos();
         [r * c, r * s, z]
@@ -116,5 +121,24 @@ fn the_limit_is_sharp_at_every_height() {
         assert!(permitted.is_empty(), "draft {draft}: {permitted:?}");
         let steep = (0..8).filter(|&k| !at(2.98, k).is_empty()).count();
         assert!(steep >= 6, "draft {draft}: {steep} of 8");
+    }
+}
+
+/// The second review of CamCraftLabs#1067: the wall goes from 1 to 1.22 mm at a shoulder outside, at
+/// once or over 0.33 mm. The two samples are on the two sides of it, on surfaces 0.22 mm apart.
+#[test]
+fn a_shoulder_between_two_cylinders_keeps_its_row() {
+    for (z, run) in [(5.37, 0.0), (5.2, 0.33)] {
+        let tube = turned_with::<32>(&[
+            [4.0, 0.0],
+            [5.0, 0.0],
+            [5.0, z],
+            [5.22, z + run],
+            [5.22, 16.0],
+            [4.0, 16.0],
+        ]);
+        let c = mold::check("tube", &tube, &Settings::default()).expect("the tube checks");
+        let mut found = c.report.findings.iter().map(|f| f.rule_id.as_str());
+        assert!(found.any(|id| id == "MOLD-WALL-UNIFORM"), "{z} {run}");
     }
 }

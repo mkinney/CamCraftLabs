@@ -7,12 +7,14 @@ summary: "MOLD-WALL-UNIFORM gets no tolerance on its 3 : 1 limit: a step on a cy
 
 **Decided.** The limit of MOLD-WALL-UNIFORM stays strict, without a tolerance. A pair of samples that
 reads as a step is checked again when a cylinder or cone is on a side of the wall
-(`crates/mold/src/rounds.rs`): both walls are measured between the true round surfaces, not between
-the flat triangles. When that pair is within the limit, 81 points on each of two or three lines
-through it are measured in the same way, and the step is dropped only when none of those show one. A
-step between flat or freeform faces is not checked again. One that can't be measured on the round
-surface is kept, also when the wall there differs by more than 0.1 mm from the one on the mesh: flats
-do not move a wall that far, so that ray met something else.
+(`crates/mold/src/rounds.rs`): both walls are measured between the true round surfaces, not between the
+flat triangles. When that pair is within the limit, 81 points on each of two or three lines through it
+are measured in the same way, and the step is dropped only when none of those show one. When the two
+samples are on different faces, the look follows both, along the same line: at a shoulder, the wall
+changes from one surface to another one farther up or down. A step between flat or freeform faces is not
+checked again. One that can't be measured on the round surface is kept, also when the wall there differs
+by more than 0.1 mm from the one on the mesh: flats do not move a wall that far, so that ray met
+something else.
 
 **Why.** The error comes from the flats. A ray near the edge of a flat meets the flat beside the
 opposite one, which is a little farther away: about 0.005 mm on a tube of 16 mm in 64 flats. With a
@@ -27,6 +29,11 @@ drafted tubes with a taper of 3.01 : 1 along the axis; across the drafted wall, 
 it is 2.99 : 1.
 
 On the 177 stored parts (`*.brep.json`, as PP and as ABS) every row stays, with the same text and numbers.
+
+Shoulders and short tapers of 0 to 2.9 : 1, only just over the measuring tolerance: on 4,320 tubes (32 and
+64 flats, outside and in the bore) this change reports each row of `main`. On 2,160 strips with a flat
+top over a wide arc it loses one: a slanted plane of 2.5 : 1, where the wall changes by just the
+measuring tolerance; the pair that `main` reads there is 3.1 : 1 on the true surface.
 
 **Dropped.** A tolerance of 2 % on the slope (the first version of CamCraftLabs#1067). It lost real steps
 that the samples read only just over the limit: a taper of 2.9 : 1, and the parts of two tests of

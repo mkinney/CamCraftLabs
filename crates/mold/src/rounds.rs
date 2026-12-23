@@ -257,12 +257,17 @@ impl<'a> Rounds<'a> {
                 flat.map(path).collect()
             }
         };
+        // The other sample can be beyond a shoulder, on a surface farther up or down: the look goes
+        // along the same line there too.
+        let to = self.faces.get(&j.face);
+        let beyond = |p: V| {
+            let q = onto(to, &b, p).filter(|_| i.face != j.face)?;
+            self.near(q, to, b.n)
+        };
         let any = paths.into_iter().any(|path| {
-            let spots: Vec<Spot> = path
-                .into_iter()
-                .filter_map(|p| self.near(p, from, a.n))
-                .filter(|s| s.wall <= top)
-                .collect();
+            let here = path.iter().filter_map(|&p| self.near(p, from, a.n));
+            let there = path.iter().filter_map(|&p| beyond(p));
+            let spots: Vec<Spot> = here.chain(there).filter(|s| s.wall <= top).collect();
             (0..spots.len()).any(|x| {
                 spots[x + 1..]
                     .iter()
@@ -302,6 +307,15 @@ impl<'a> Rounds<'a> {
         }
         self.spot(add(from, scale(inward, t)), tri.n, tri.face)
     }
+}
+
+/// The place over or under `p` on the cylinder or cone `round`, or else on the plane of `spot`.
+fn onto(round: Option<&Round>, spot: &Spot, p: V) -> Option<V> {
+    let (way, gap) = match round {
+        Some(r) => r.gap(p)?,
+        None => (spot.n, dot(sub(spot.p, p), spot.n)),
+    };
+    Some(add(p, scale(way, gap)))
 }
 
 /// The places of a closer look, up to `reach` mm to each side.
