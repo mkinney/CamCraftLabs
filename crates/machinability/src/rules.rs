@@ -71,6 +71,7 @@ pub const CONDITIONS: &[&str] = &[
     HARD_BLIND,
     HARD_SECTION,
     SHEET_SMALL,
+    SHEET_SMALL_2T,
     SHEET_CLOSE,
     SHEET_BEND,
     SHEET_TAB,
@@ -80,8 +81,9 @@ pub const THROUGH_HOLE: &str = "through_hole";
 pub const HARD_EDGE: &str = "hard_edge";
 pub const HARD_BLIND: &str = "hard_blind";
 pub const HARD_SECTION: &str = "hard_section";
-/// A hole smaller than the sheet is thick.
+/// A hole smaller than the sheet is thick; `_2t`: than 2 t, in a material whose `pierce_k` is 2.
 pub const SHEET_SMALL: &str = "sheet_small_hole";
+pub const SHEET_SMALL_2T: &str = "sheet_small_hole_2t";
 /// A hole too close to another hole or to a cut edge.
 pub const SHEET_CLOSE: &str = "sheet_close_hole";
 /// A hole too close to a bend.

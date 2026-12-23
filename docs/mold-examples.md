@@ -41,7 +41,7 @@ part's expected findings, and for every part its known volume. With the SolidCra
 volume against the known answer. CI does not have SolidCraft, so that lane runs where SolidCraft is.
 With a reader (docker with `tools/step-reader` built, or `MACHINABILITY_READER`),
 `MOLD_DOCKER_TESTS=1 cargo test -p mold --test examples_970` checks the stored reader output
-against a fresh read of each STEP. CI does not run that lane; it checks the stored output only.
+against a fresh read of each STEP. The CI `machinability-step` job runs that lane too (CamCraftLabs#970).
 
 ## The mold check
 

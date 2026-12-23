@@ -1,11 +1,15 @@
 //! MACH-SHEET-HOLE (CamCraftLabs#641): holes, webs, tabs and corners of a bent sheet part that are
 //! too small for the punch or too close to an edge or a bend.
 //! Provenance: our own geometry; the limits (in sheet thicknesses) are those of the metal stampings
-//! chapter named in data/machinability/rules.json, as CamCraftLabs#641 states them.
+//! chapter named in data/machinability/rules.json, as CamCraftLabs#641 states them; the least hole
+//! of a material that names more (alloy and stainless steel: 2 t) is its `pierce_k` (Bralla, Design
+//! for Manufacturability Handbook, 2nd ed., Fig. 3.2.16, p. 3.29; CamCraftLabs#589).
 
 use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, V, add, dot, len, scale, sub, unit};
+use crate::machines::short;
+use crate::material::Material;
 use crate::rules::{self, Hit, HitSpec, Rules, hit_with, p3};
 use crate::sheet::{Sheet, cylinder, off_axis};
 use crate::sheet_corners::Corners;
@@ -13,8 +17,7 @@ use crate::sheet_flat::{Border, Leg, Seg, bend_at, legs};
 use crate::text::{f1, f2, tr};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The limits, in sheet thicknesses.
-const HOLE: f64 = 1.0;
+/// The limits, in sheet thicknesses (the least hole is the material's, `Material::pierce`).
 const HOLE_WEB: f64 = 2.0;
 const EDGE_WEB: f64 = 1.0;
 const BEND: f64 = 1.5;
@@ -24,8 +27,8 @@ pub(crate) const SLACK: f64 = 0.01;
 /// The rays start this far inside the material.
 const START: f64 = 1e-3;
 
-/// Every finding of the rule on a part that is a bent sheet.
-pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet) -> Vec<Hit> {
+/// Every finding of the rule on a part that is a bent sheet of the material `m`.
+pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet, m: &Material) -> Vec<Hit> {
     let mut out = Vec::new();
     let mut corners = Corners::default();
     for leg in &legs(brep, mesh, sh) {
@@ -35,6 +38,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet) -> Vec<Hit> {
             mesh,
             sh,
             leg,
+            m,
         };
         for (i, h) in leg.holes.iter().enumerate() {
             out.extend(c.size(h));
@@ -58,6 +62,7 @@ struct Leggy<'a> {
     mesh: &'a Mesh,
     sh: &'a Sheet,
     leg: &'a Leg,
+    m: &'a Material,
 }
 
 impl Leggy<'_> {
@@ -103,20 +108,45 @@ impl Leggy<'_> {
     }
 
     fn size(&self, h: &CylGroup) -> Option<Hit> {
-        let (d, limit) = (2.0 * h.radius, HOLE * self.leg.thickness);
-        (d < limit - SLACK).then(|| {
-            self.found(
-                rules::SHEET_SMALL,
-                tr!("sheet.hole.small.what", d = f2(d)),
-                (
-                    tr!("sheet.hole.small.measure", d = f2(d)),
-                    tr!("sheet.hole.small.limit", limit = f2(limit)),
+        let k = self.m.pierce();
+        let (d, limit) = (2.0 * h.radius, k * self.leg.thickness);
+        if d >= limit - SLACK {
+            return None;
+        }
+        // One thickness is the rule of every sheet; a material that needs more names it.
+        let (what, limit_text, why) = if k > 1.0 {
+            let (k, material) = (short(k), &self.m.name);
+            (
+                tr!("sheet.hole.small.what_k", d = f2(d), k = k),
+                tr!(
+                    "sheet.hole.small.limit_k",
+                    limit = f2(limit),
+                    k = k,
+                    material = material
                 ),
-                tr!("sheet.hole.small.why"),
-                h.faces.clone(),
-                h.centre,
+                tr!("sheet.hole.small.why_k", k = k, material = material),
             )
-        })
+        } else {
+            (
+                tr!("sheet.hole.small.what", d = f2(d)),
+                tr!("sheet.hole.small.limit", limit = f2(limit)),
+                tr!("sheet.hole.small.why"),
+            )
+        };
+        // The fixes widen the hole to the limit that this finding names (1 t or the material's 2 t).
+        let met = if k > 1.0 {
+            rules::SHEET_SMALL_2T
+        } else {
+            rules::SHEET_SMALL
+        };
+        Some(self.found(
+            met,
+            what,
+            (tr!("sheet.hole.small.measure", d = f2(d)), limit_text),
+            why,
+            h.faces.clone(),
+            h.centre,
+        ))
     }
 
     /// The web between two holes, when nothing else is cut out of it.

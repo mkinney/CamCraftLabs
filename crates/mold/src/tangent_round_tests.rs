@@ -10,7 +10,7 @@ use machinability::geom::{Mesh, V, cross, dot, scale, sub, unit};
 
 /// A face of `kind` from points and triangles, each triangle turned so that its normal points
 /// along `out` at its centre.
-fn face(
+pub(crate) fn face(
     id: usize,
     kind: &str,
     vertices: Vec<V>,
@@ -55,7 +55,7 @@ fn face(
 /// The bottom of a part, z = 0 for x <= 0 (normal -z), and a rounding of radius `r` that rises
 /// from x = 0 through rows at the angles `rows` (degrees), both across y from -5 to 5. A first
 /// angle of 0 is tangent; more is an outside crease of that angle, less an inside one.
-fn bottom_and_rows(r: f64, rows: &[f64]) -> (Face, Face) {
+pub(crate) fn bottom_and_rows(r: f64, rows: &[f64]) -> (Face, Face) {
     let bottom = face(
         0,
         "plane",
