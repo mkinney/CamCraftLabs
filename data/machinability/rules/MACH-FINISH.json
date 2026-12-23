@@ -20,7 +20,7 @@
       "trade_off": "More notes on the drawing; this checker still takes one value for the whole part."
     },
     {
-      "fix": "Plan a finishing pass: a light last cut with a sharp tool, a higher speed and a slower feed, and a wiper insert on face-milled flats.",
+      "fix": "Plan a finishing pass: one extra cut with a sharp tool and a slower feed, and a wiper insert on face-milled flats.",
       "trade_off": "A longer cycle; a wiper needs a face mill that takes one and is not always successful in steel."
     },
     {
