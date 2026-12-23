@@ -54,7 +54,7 @@ struct Narrow {
     at: V,
     n: V,
     width: Width,
-    /// The part goes on past three sides of it (`three_sides`).
+    /// It is the floor of a notch in the side of a solid part (`three_sides`).
     notch: bool,
 }
 
@@ -99,7 +99,7 @@ fn narrow_skin(
     let width = skins
         .width_over(p.mesh, skin, (at, n), |d, ends| land.go_on(d, ends))
         .filter(narrow)?;
-    let notch = three_sides(p.mesh, (&land, at, n), width, t.min(width.0));
+    let notch = three_sides(p.mesh, (&land, at, n), width, (t, nominal));
     Some(Narrow {
         at,
         n,
@@ -109,31 +109,59 @@ fn narrow_skin(
 }
 
 /// True when the part goes on past three sides of the land round `at` -- one end of its least chord
-/// `lo..hi` along `d`, and both ends of the chord square to it -- and the fourth looks out of the
-/// part. A rim or a ledge on the outside ends with the part along its length too; a ledge round the
-/// inside of a box or a cup looks at the wall across (review of CamCraftLabs#1118).
+/// `lo..hi` along `d`, and both ends of the chord square to it -- and the fourth looks out of a notch
+/// in a solid part (`cut_into_a_solid`). A rim or a ledge on the outside ends with the part along its
+/// length too, unless a rib stands at each end; a ledge round the inside of a box or a cup looks at
+/// the wall across (review of CamCraftLabs#1118).
 fn three_sides(
     mesh: &Mesh,
     (land, at, n): (&Land, V, V),
     (_, d, (lo, hi)): Width,
-    depth: f64,
+    (t, nominal): (f64, f64),
 ) -> bool {
+    let depth = t.min(hi - lo);
     let along = cross(n, d);
     let (a, b) = land.go_on(along, (0.0, 0.0));
     let goes_on = |d: V, x: f64, way: f64| !ends_past(mesh, (at, n, d), x, way, depth);
     let (short, long) = (0.05 * (hi - lo) + 1e-3, 0.05 * (b - a) + 1e-3);
-    let looks_out = |x: f64, way: f64| {
-        let q = sub(add(at, scale(d, x)), scale(n, depth / 4.0));
-        !mesh.blocked(q, off_axis(scale(d, way)))
+    // The side at `x` is open, and the back of the notch is square to it, the other way: near a corner
+    // the least chord slants.
+    let opens = |x: f64, way: f64| {
+        let (under, out) = (sub(at, scale(n, depth / 4.0)), off_axis(scale(d, way)));
+        let side = mesh.hit(under, out).and_then(|(_, k)| mesh.tris.get(k));
+        !mesh.blocked(add(under, scale(d, x)), out)
+            && side.is_some_and(|s| cut_into_a_solid(mesh, (at, n), s.n, (t, nominal)))
     };
     goes_on(along, a - long, -1.0)
         && goes_on(along, b + long, 1.0)
         && match (goes_on(d, lo - short, -1.0), goes_on(d, hi + short, 1.0)) {
             (true, true) => true,
-            (true, false) => looks_out(hi + short, 1.0),
-            (false, true) => looks_out(lo - short, -1.0),
+            (true, false) => opens(hi + short, 1.0),
+            (false, true) => opens(lo - short, -1.0),
             (false, false) => false,
         }
+}
+
+/// True when the notch over the floor at `at` (outward normal `n`, `t` thick) is a pocket in the side of
+/// a solid part: the part is over the floor too, and from the open side (outward normal `side`) inward,
+/// near the floor, half way up and near the roof, it is thicker behind the notch than the nominal wall
+/// and at least as thick as the floor and the notch are high together. Nothing is over a foot or a rim of
+/// a box, a lip at the foot of a frame or the lap edge of a lid, and behind a foot under a rim is the wall
+/// of the box, thinner than that, or its floor at some height only (reviews of CamCraftLabs#1118 at
+/// b85861f6).
+fn cut_into_a_solid(mesh: &Mesh, (at, n): (V, V), side: V, (t, nominal): (f64, f64)) -> bool {
+    // The way from just past `q` along `u` to the next surface.
+    let next = |q: V, u: V| mesh.hit(add(q, scale(u, SAME_LENGTH)), u).map(|h| h.0);
+    let Some(high) = next(at, off_axis(n)) else {
+        return false;
+    };
+    let back = off_axis(sub(scale(n, dot(side, n)), side));
+    [0.05, 0.5, 0.95].iter().all(|k| {
+        let q = add(at, scale(n, k * high));
+        next(q, back)
+            .and_then(|room| next(add(q, scale(back, room + SAME_LENGTH)), back))
+            .is_some_and(|thick| thick > nominal + SAME_LENGTH && thick >= t + high)
+    })
 }
 
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
