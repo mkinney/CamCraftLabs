@@ -579,6 +579,11 @@ jobs:
           python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
           --pairs crates/make-parametric-plugin/ci/step-fixtures.json
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/step-replay"
+      - name: Trial edits of a right tree, and two wrong trees that must be found (CamCraftLabs#1116)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
+          --pairs crates/make-parametric-plugin/ci/trial-edits.json
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/trial-edits"
       - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
