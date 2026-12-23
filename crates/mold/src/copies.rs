@@ -7,7 +7,7 @@ use crate::refine::{Step, tolerance};
 use crate::repeat::{Copies, copy, same_change, same_faces};
 use crate::sample::{Field, dist};
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, scale};
+use machinability::geom::{Mesh, V, add, dot, scale};
 use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
@@ -24,6 +24,8 @@ const CHANGE_PART: f64 = 0.125;
 const ROUND: usize = 36;
 /// Two changes within this many mm are equal: the rounding of a turned copy must not tell them apart.
 const SAME_MM: f64 = 1e-6;
+/// The normals of one flat face differ by no more than this in their dot product (rounding only).
+const FLAT: f64 = 1e-9;
 
 /// The middle of the surface of each face, and its area, from the mesh.
 pub(crate) fn middles(brep: &Brep, mesh: &Mesh) -> Vec<(V, f64)> {
@@ -216,6 +218,23 @@ fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) ->
         .collect()
 }
 
+/// The change of a step for the choice of the sample that a row shows (CamCraftLabs#1098): the
+/// measured one, but less for two samples of one flat ramp over a flat face. Their rays run along
+/// the ramp's normal, so both are longer than the wall there: on a 45 degree ramp they show 1.4 times
+/// the change between them, which can be over the height of the step. The change of the distance from
+/// the flat face is the ray's times the cosine of the slope.
+pub(crate) fn square_change(field: &Field, step: &Step) -> f64 {
+    let (i, j) = (step.0, step.1);
+    let one = |a: V, b: V| dot(a, b) >= 1.0 - FLAT;
+    let flat = one(field.samples[i].n, field.samples[j].n) && one(field.back[i], field.back[j]);
+    let slope = field.facing[i].abs();
+    if flat && slope < 1.0 - FLAT {
+        step.2 * slope
+    } else {
+        step.2
+    }
+}
+
 /// The largest change of the step of a row at its place `k`: the one measured there with `step`, or a
 /// larger one, up to `most`, that the samples found within `reach` mm on the same copy
 /// (CamCraftLabs#1098). `step` turned onto another copy can stand halfway up a ramp that starts later
@@ -247,7 +266,7 @@ fn largest_at(
 /// them (CamCraftLabs#1061). A row holds many samples of one step, and some of them miss it on a
 /// copy: a ramp that starts 0.1 mm further out puts one end on another face there. So the row
 /// claims the places of the step that is measured at the most of them, among the steps that are
-/// like the largest change; of equal ones, the largest change. The order of the steps does not
+/// like the largest change (`square_change`); of equal ones, the largest. The order of the steps does not
 /// count. The change at each place is the largest one there (`largest_at`). The largest change of
 /// the row is in the range too: the row shows it.
 pub(crate) fn row_places(
@@ -258,7 +277,8 @@ pub(crate) fn row_places(
     reach: f64,
 ) -> (usize, (f64, f64)) {
     let mut like: Vec<&Step> = row.iter().filter_map(|&s| steps.get(s)).collect();
-    like.sort_by(|a, b| b.2.total_cmp(&a.2));
+    let square = |s: &Step| square_change(part.2, s);
+    like.sort_by(|a, b| square(b).total_cmp(&square(a)));
     let largest = like.first().map_or(0.0, |s| s.2);
     let mut most: Option<(&Step, Vec<(usize, f64)>)> = None;
     for step in like.into_iter().filter(|s| same_change(s.2, largest)) {

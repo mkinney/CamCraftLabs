@@ -5,6 +5,7 @@
 use crate::abrupt;
 use crate::axis::Axis;
 use crate::catalog::{f1, f2, faces_near, tr};
+use crate::copies::square_change;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::refine;
@@ -307,7 +308,9 @@ pub fn uniform(
     // (CamCraftLabs#1061).
     let mut found: Vec<(Place, usize, usize, (f64, f64))> = Vec::new();
     for repeat in repeats {
-        if let Some(w) = steepest(&repeat.steps) {
+        let square = |k: &usize| square_change(&field, &pairs[*k]);
+        let all = repeat.steps.iter().copied();
+        if let Some(w) = all.max_by(|a, b| square(a).total_cmp(&square(b))) {
             found.push((
                 place(repeat.faces, mids[w], w),
                 repeat.count,

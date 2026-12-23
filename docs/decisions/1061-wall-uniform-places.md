@@ -67,7 +67,9 @@ smaller patterns are tried; when the walls are the same and the step is under th
 (`Place::Under`) none is, and the step goes on as a failed step, as before #1062. (Since
 CamCraftLabs#1098 such a step tries the smaller patterns after the steps of the larger one are
 grouped, and only when none of those is near: the cup keeps its rows, and arms over and under the
-tolerance in turn give one row. The range takes the largest change found at each place.) `copies::fit`
+tolerance in turn give one row. The range takes the largest change found at each place. Two samples of one
+flat ramp over a flat face count with the cosine of its slope when a row chooses the sample it shows,
+as their rays are longer than the wall: `copies::square_change`.) `copies::fit`
 looks at every turn before it answers, and a turn where the copies differ wins over one under the
 tolerance: stopping at the first turn that is not a step made the answer hang on the order of the
 copies (nine pads with steps of 0.40, 0.27 and 0.65 mm in turn gave `Under` for the 0.40 mm step,

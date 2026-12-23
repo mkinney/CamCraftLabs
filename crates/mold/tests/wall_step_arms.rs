@@ -135,14 +135,37 @@ fn the_low_end_of_a_like_step_is_the_height_of_the_lower_arms() {
     }
 }
 
-/// Eleven arms of 0.80 mm with a long ramp and one under the tolerance (CamCraftLabs#1098): no row
-/// says that an arm has less than its 0.80 mm (it said 0.63 to 0.78 mm, by the place of the arm).
+/// The least and the greatest change that a row with places states: its range, or for "the same step"
+/// the change between its two walls.
+fn stated(row: &str) -> (f64, f64) {
+    let number = |s: &str| s.trim().parse::<f64>().expect("a number");
+    let between = |a: &str, b: &str| {
+        let from = row.split_once(a).expect("the first word").1;
+        let (lo, rest) = from.split_once(" to ").expect("two numbers");
+        (number(lo), number(rest.split_once(b).expect("the end").0))
+    };
+    if row.contains("like step of") {
+        return between("like step of", " mm is");
+    }
+    let (thick, thin) = between("the wall goes from", " mm within");
+    (thick - thin, thick - thin)
+}
+
+/// Eleven arms with a long ramp and one under the tolerance (CamCraftLabs#1098): each row with places
+/// states the height of the arms at both ends, wherever the low arm is. The low end was 0.63 to
+/// 0.78 mm, and two samples on a 45 degree ramp gave a step of 0.86 mm on arms of 0.80 mm.
 #[test]
-fn a_long_ramp_does_not_lower_the_range() {
-    for low in 0..12 {
-        let rows = rows_with_ramp(&one_odd(12, 0.8, low, (0.25, 0.0)), 0.8);
-        for row in rows.iter().filter(|r| r.contains("like step of")) {
-            assert!(row.contains("like step of 0.80 to"), "{low}: {row}");
+fn a_long_ramp_keeps_the_height_of_the_arms() {
+    for (height, ramp) in [(0.8, 0.8), (0.5, 0.8), (0.8, 1.2)] {
+        for low in 0..12 {
+            let rows = rows_with_ramp(&one_odd(12, height, low, (0.25, 0.0)), ramp);
+            let places: Vec<_> = rows.iter().filter(|r| r.contains("places")).collect();
+            assert!(!places.is_empty(), "{height} {ramp} {low}: {rows:#?}");
+            for row in places {
+                let (lo, hi) = stated(row);
+                let right = |c: f64| (c - height).abs() <= 0.02 + 1e-9;
+                assert!(right(lo) && right(hi), "{height} {ramp} {low}: {row}");
+            }
         }
     }
 }
