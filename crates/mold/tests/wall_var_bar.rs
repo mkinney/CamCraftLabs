@@ -2,7 +2,8 @@
 //! than it is thick is a length through the bar, not a main wall of it.
 #[path = "support/plate.rs"]
 mod support;
-use machinability::brep::Brep;
+use machinability::brep::{Brep, Face};
+use machinability::geom::{V, cross, len, sub};
 use support::{measured, plate};
 
 /// A small fixed random sequence (xorshift), so that each run has the same bars.
@@ -47,6 +48,38 @@ fn turned(mut part: Brep, degrees: f64) -> Brep {
         }
     }
     part
+}
+
+/// A post through rectangles (z, half of the width along X, half of the width along Y): upright,
+/// so that its sides have draft for the pull Z, or lying along X.
+fn post(rings: &[(f64, f64, f64)], lying: bool) -> Brep {
+    let at = |v: V| if lying { [v[2], v[1], -v[0]] } else { v };
+    let ring =
+        |&(z, x, y): &(f64, f64, f64)| [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]].map(at);
+    let (foot, top) = (ring(&rings[0]), ring(&rings[rings.len() - 1]));
+    let mut quads = vec![[foot[3], foot[2], foot[1], foot[0]], top];
+    for w in rings.windows(2) {
+        let (p, q) = (ring(&w[0]), ring(&w[1]));
+        quads.extend((0..4).map(|k| [p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k]]));
+    }
+    let face = |(id, q): (usize, &[V; 4])| Face {
+        id,
+        kind: "plane".into(),
+        area: len(cross(sub(q[2], q[0]), sub(q[3], q[1]))) / 2.0,
+        normal: [0.0, 0.0, 1.0],
+        origin: None,
+        axis: None,
+        radius: None,
+        concave: None,
+        tolerance: 0.0,
+        vertices: q.to_vec(),
+        triangles: vec![[0, 1, 2], [0, 2, 3]],
+    };
+    Brep {
+        volume: 1.0,
+        faces: quads.iter().enumerate().map(face).collect(),
+        edges: Vec::new(),
+    }
 }
 
 /// The part of the issue: 2.5 and 2.7 mm thick, 2.88 mm wide.
@@ -114,4 +147,71 @@ fn random_stepped_bars_keep_their_finding() {
     // An end shorter than it is thick gives its length: a few of these bars have one.
     let right = right.count();
     assert!(right >= 36, "{right} of {} bars", parts.len());
+}
+
+/// A square post has no width: with draft (6 degrees below the step, 2.3 above) each pair of its
+/// sides measured a little thinner than the other, and the thick end was gone (review of
+/// CamCraftLabs#1115).
+#[test]
+fn a_square_post_with_draft_keeps_its_finding() {
+    let half = [
+        (0.0, 1.8239),
+        (3.8433, 1.4200),
+        (3.8433, 1.2912),
+        (14.4381, 0.8608),
+    ];
+    let part = post(&half.map(|(z, h)| (z, h, h)), false);
+    let found = measured(&part, "pp", 1.0);
+    assert!(
+        found.len() == 1 && found[0].contains("(1.98 to 3.49 mm"),
+        "{found:?}"
+    );
+}
+
+/// Square posts from 2 to 3.9 mm with a step of a third and 3 degrees of draft.
+#[test]
+fn square_posts_with_draft_keep_their_finding() {
+    let lean = f64::to_radians(3.0).tan();
+    for k in 0..20 {
+        let thin = 1.0 + 0.05 * f64::from(k);
+        let thick = 4.0 / 3.0 * thin;
+        let (end, long) = (4.0 * thin, 7.0 * thin);
+        let half = [
+            (0.0, thick + lean * end),
+            (end, thick),
+            (end, thin),
+            (end + long, thin - lean * long),
+        ];
+        let part = post(&half.map(|(z, h)| (z, h, h)), false);
+        for spacing in [1.0, 0.5] {
+            let found = measured(&part, "pp", spacing);
+            assert!(found.len() == 1, "{thin:.2} at {spacing} mm: {found:?}");
+        }
+    }
+}
+
+/// The thin half of the first bar (3.47 to 3.61 mm) is lower than the nominal wall, so its height is
+/// that of a rim and only its width spoke for it: without a word for the bar there, the real step
+/// lost its finding. In the second the width is in one region with the wall of the other half.
+#[test]
+fn a_bar_known_only_by_its_width_counts_with_its_thickness() {
+    let first = [
+        (0.0, 2.4902, 2.5560),
+        (6.3511, 2.4348, 2.5006),
+        (6.3511, 1.8037, 1.8695),
+        (14.2398, 1.7349, 1.8006),
+    ];
+    let second = [
+        (0.0, 2.1484, 2.4957),
+        (8.6041, 1.9982, 2.3455),
+        (8.6041, 1.5818, 1.9291),
+        (21.6985, 1.3532, 1.7005),
+    ];
+    for (rings, spacing, range) in [
+        (first, 0.5, "(3.49 to 4.96 mm"),
+        (second, 2.0, "(2.83 to 4.25 mm"),
+    ] {
+        let found = measured(&post(&rings, true), "pp", spacing);
+        assert!(found.len() == 1 && found[0].contains(range), "{found:?}");
+    }
 }

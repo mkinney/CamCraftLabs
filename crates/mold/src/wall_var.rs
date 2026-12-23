@@ -66,6 +66,8 @@ pub struct Part<'a> {
 #[derive(Debug, Clone, Copy)]
 pub struct Wall {
     pub sample: usize,
+    /// Its thickness as measured.
+    pub t: f64,
     pub lo: f64,
     pub hi: f64,
 }
@@ -93,16 +95,6 @@ impl Region {
             hi: *least.get(walls.len().checked_sub(1 + stray)?)?,
             walls,
         })
-    }
-
-    /// The region without the measures that are the width of a bar (`bar`); None when it has no
-    /// others.
-    fn without_widths(mut self, p: &Part) -> Option<Region> {
-        self.walls.retain(|w| {
-            let t = p.field.wall(w.sample);
-            !t.is_some_and(|t| bar::is_width(p, w.sample, t))
-        });
-        Region::of(self.walls)
     }
 }
 
@@ -149,6 +141,7 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .map(|&(i, t, _)| {
             let even = Wall {
                 sample: i,
+                t,
                 lo: t,
                 hi: t,
             };
@@ -164,11 +157,24 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
             );
             Wall {
                 sample: i,
+                t,
                 lo: a.min(b),
                 hi: a.max(b),
             }
         })
         .collect()
+}
+
+/// The faces that are no main wall: the marked flow `leaders`, the bosses and the ribs.
+fn no_wall(p: &Part, leaders: &[usize]) -> BTreeSet<usize> {
+    let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
+    for b in p.bosses {
+        out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
+    }
+    for r in crate::ribs::find(p.brep, p.field, p.settings.pull) {
+        out_of_it.extend(r.sides);
+    }
+    out_of_it
 }
 
 /// The main wall regions of the part.
@@ -177,13 +183,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     let nominal = rim::nominal(field).unwrap_or(p.nominal);
     let top = crate::walls::thick_limit(rules, field, nominal)?;
     let pad = rules.limit(RULE, "pad_area_share")?;
-    let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
-    for b in p.bosses {
-        out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
-    }
-    for r in crate::ribs::find(p.brep, field, p.settings.pull) {
-        out_of_it.extend(r.sides);
-    }
+    let out_of_it = no_wall(p, leaders);
     let pairs = solid::pairs(p, nominal);
     // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
@@ -283,9 +283,7 @@ pub fn check(
     // Only a part with a finding is asked for the widths of its bars: leaving them out can take a
     // finding away or correct its range, and gives none to a part that had none. The regions are
     // made with them: the ball that shows a wall may sit at a sample on the side of the bar.
-    regions = (regions.into_iter())
-        .filter_map(|r| r.without_widths(p))
-        .collect();
+    regions = bar::without_widths(regions, p, &no_wall(p, leaders));
     let Some((lo, hi)) = over(&regions) else {
         return Ok(out);
     };
@@ -322,9 +320,8 @@ pub fn check(
         extra.push(tr!("wall_var.crystalline"));
     }
     for (name, g) in gates {
-        let wall = wall_at(p.field, &regions, *g).filter(|w| w.hi < half);
-        if let Some(t) = wall.and_then(|w| p.field.wall(w.sample)) {
-            extra.push(tr!("wall_var.gate", gate = name, at = p3(*g), t = f2(t)));
+        if let Some(w) = wall_at(p.field, &regions, *g).filter(|w| w.hi < half) {
+            extra.push(tr!("wall_var.gate", gate = name, at = p3(*g), t = f2(w.t)));
         }
     }
     out.push(hit(

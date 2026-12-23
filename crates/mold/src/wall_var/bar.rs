@@ -3,23 +3,80 @@
 //! the other pair measures how wide the bar is.
 //! Provenance: our own geometry; the count of directions is our own choice.
 
-use super::{PARALLEL, Part, SAME_LENGTH};
+use super::{PARALLEL, Part, Region, SAME_LENGTH, Wall};
 use crate::sample::WALL_OPPOSITE;
 use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use std::collections::BTreeSet;
 
 /// The first look round the middle of a measure is along this many lines square to it, evenly
 /// spaced. Each skin they meet then gives the line square to itself, so the width of a flat bar
 /// is exact however the part is turned.
 const LINES: usize = 4;
+/// How much shorter than the measure a line across a square post can come out by draft alone, as a
+/// share of the measure. The line leans with the side it is square to; off the axis that costs up
+/// to the cosine between that side and the skin of the measure, which is the squared sine of the
+/// draft: nothing on a straight bar, and at most this where two skins still face each other
+/// (PARALLEL). Within it, neither side of a post is thinner than the other (review of
+/// CamCraftLabs#1115).
+const LEAN_MOST: f64 = (1.0 + PARALLEL) / 2.0;
 
-/// True when the measure at sample `i` (thickness `t`) is the width of a bar: through the middle of
-/// the measure, square to it, the part is thinner than `t` between two skins that face each other
-/// as the two skins of any wall measure do, which a taper may join. Two sides that meet at a corner do not face each other, so the corner of a
-/// plate is no bar.
-pub(super) fn is_width(p: &Part, i: usize, t: f64) -> bool {
-    let Some(s) = p.field.samples.get(i) else {
-        return false;
+/// The regions without the measures that are the width of a bar (`across`). Where the wall of the
+/// bar is measured itself, its width goes. Where it is not -- it may be the height of a rim, which
+/// the main walls leave out -- the width was all that spoke for the bar there: the measure then
+/// counts with the thickness of the bar, so that a bar that really varies keeps its finding. A wall
+/// on one of the `skip` faces (leaders, bosses and ribs) is no main wall and does not count.
+pub(super) fn without_widths(
+    regions: Vec<Region>,
+    p: &Part,
+    skip: &BTreeSet<usize>,
+) -> Vec<Region> {
+    let pair = |a: usize, b: usize| (a.min(b), a.max(b));
+    let mut measured: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let mut seen: Vec<Vec<(Wall, Option<Across>)>> = Vec::new();
+    for r in regions {
+        let of = |w: Wall| (w, across(p, w.sample, w.t));
+        let walls: Vec<_> = r.walls.into_iter().map(of).collect();
+        for (w, _) in walls.iter().filter(|w| w.1.is_none()) {
+            if let Some((_, far)) = p.field.ray[w.sample] {
+                measured.insert(pair(p.field.samples[w.sample].face, far));
+            }
+        }
+        seen.push(walls);
+    }
+    let counts = |(w, bar): (Wall, Option<Across>)| {
+        let Some(bar) = bar else { return Some(w) };
+        let [a, b] = bar.faces;
+        let own = bar.parallel && !measured.contains(&pair(a, b));
+        let less = w.t - bar.t;
+        (own && !skip.contains(&a) && !skip.contains(&b)).then_some(Wall {
+            sample: w.sample,
+            t: bar.t,
+            lo: w.lo - less,
+            hi: w.hi - less,
+        })
     };
+    seen.into_iter()
+        .filter_map(|walls| Region::of(walls.into_iter().filter_map(counts).collect()))
+        .collect()
+}
+
+/// The wall of a bar, seen from a measure of its width.
+struct Across {
+    /// How thick the bar is.
+    t: f64,
+    /// The two faces of that wall.
+    faces: [usize; 2],
+    /// The two are as near to parallel as the skins of a main wall.
+    parallel: bool,
+}
+
+/// The wall of the bar when the measure at sample `i` (thickness `t`) is the width of one: through
+/// the middle of the measure, square to it, the part is thinner than `t` (LEAN_MOST) between two
+/// skins that face each other as the two skins of any wall measure do, which a taper may join. Two
+/// sides that meet at a corner do not face each other, so the corner of a plate is no bar. None
+/// when the measure is no width.
+fn across(p: &Part, i: usize, t: f64) -> Option<Across> {
+    let s = p.field.samples.get(i)?;
     let middle = sub(s.p, scale(s.n, t / 2.0));
     let axis = if s.n[0].abs() < 0.9 {
         [1.0, 0.0, 0.0]
@@ -29,29 +86,44 @@ pub(super) fn is_width(p: &Part, i: usize, t: f64) -> bool {
     let e1 = unit(cross(s.n, axis));
     let e2 = cross(s.n, e1);
     let thinner = |d: V| {
-        let (a, b) = (
-            skin(p.mesh, middle, d),
-            skin(p.mesh, middle, scale(d, -1.0)),
-        );
-        matches!((a, b), (Some((a, na)), Some((b, nb)))
-            if a + b < t - SAME_LENGTH && dot(na, d) >= -PARALLEL && dot(na, nb) <= WALL_OPPOSITE)
-    };
-    (0..LINES).any(|k| {
-        let a = k as f64 * std::f64::consts::PI / LINES as f64;
-        let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
-        [d, scale(d, -1.0)].into_iter().any(|d| {
-            // Only a skin nearer than `t` can be a side of a thinner wall.
-            let Some((_, n)) = skin(p.mesh, middle, d).filter(|h| h.0 < t) else {
-                return false;
-            };
-            let flat = sub(n, scale(s.n, dot(n, s.n)));
-            len(flat) > 1e-6 && thinner(unit(flat))
+        let a = skin(p.mesh, middle, d)?;
+        let b = skin(p.mesh, middle, scale(d, -1.0))?;
+        let lean = dot(a.n, s.n).abs().max(dot(b.n, s.n).abs());
+        let thin = a.far + b.far < t * (1.0 - lean.min(LEAN_MOST)) - SAME_LENGTH;
+        (thin && dot(a.n, d) >= -PARALLEL && dot(a.n, b.n) <= WALL_OPPOSITE).then_some(Across {
+            t: a.far + b.far,
+            faces: [a.face, b.face],
+            parallel: dot(a.n, b.n) <= PARALLEL,
         })
-    })
+    };
+    (0..LINES)
+        .flat_map(|k| {
+            let a = k as f64 * std::f64::consts::PI / LINES as f64;
+            let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
+            [d, scale(d, -1.0)]
+        })
+        .filter_map(|d| {
+            // Only a skin nearer than `t` can be a side of a thinner wall.
+            let n = skin(p.mesh, middle, d).filter(|h| h.far < t)?.n;
+            let flat = sub(n, scale(s.n, dot(n, s.n)));
+            (len(flat) > 1e-6).then(|| thinner(unit(flat)))?
+        })
+        .min_by(|a, b| a.t.total_cmp(&b.t))
 }
 
-/// The first skin that a line from `from` along `d` meets: how far, and its outward normal.
-fn skin(mesh: &Mesh, from: V, d: V) -> Option<(f64, V)> {
+/// A skin that a line meets: how far along it, its outward normal and its face.
+struct Skin {
+    far: f64,
+    n: V,
+    face: usize,
+}
+
+/// The first skin that a line from `from` along `d` meets.
+fn skin(mesh: &Mesh, from: V, d: V) -> Option<Skin> {
     let (far, k) = mesh.hit(from, d)?;
-    mesh.tris.get(k).map(|t| (far, t.n))
+    mesh.tris.get(k).map(|t| Skin {
+        far,
+        n: t.n,
+        face: t.face,
+    })
 }
