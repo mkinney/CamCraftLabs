@@ -5,8 +5,8 @@
 //!
 //! These are facts of a machine, not of its control: the control's word ranges are in
 //! `data/ncfacts`, and they disregard what the machine can do (a ROBOFIL accepts a 45 deg
-//! taper word, the ROBOFIL 240 cuts 30 deg without its kit). One file per model in
-//! `machines/wire-edm/`.
+//! taper word; the ROBOFIL 240 cuts 30 deg only with its 13 mm nozzle, 45 deg only with a
+//! kit). One file per model in `machines/wire-edm/`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -99,8 +99,10 @@ impl Axis {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Taper {
-    /// The largest angle with the machine as delivered (standard guides and nozzles). Several
-    /// entries when the page gives the angle at more than one part height.
+    /// The largest angle with the machine as delivered and set up for standard use: the guides
+    /// and the nozzles fitted on delivery. A larger nozzle, even one in the tooling supplied
+    /// with the machine, goes in `other`. Several entries when the page gives the angle at
+    /// more than one part height.
     #[serde(default)]
     pub standard: Vec<TaperLimit>,
     /// What was searched, when no page gives the standard angle.
@@ -169,6 +171,8 @@ impl WireMachine {
     /// The rules that serde cannot say: every value has a document and a page, every missing
     /// value says what was searched, and no text is a path.
     pub fn check(&self) -> Result<(), String> {
+        text_ok("model", &self.model)?;
+        text_ok("maker", &self.maker)?;
         if !["mm", "inch"].contains(&self.units.as_str()) {
             return Err(format!("units `{}`: `mm` or `inch`", self.units));
         }
@@ -181,6 +185,9 @@ impl WireMachine {
             return Err("no documents".into());
         }
         for (key, d) in &self.documents {
+            if !is_id(key) {
+                return Err(format!("documents.{key}: the key is not a lower-case id"));
+            }
             text_ok(&format!("documents.{key}.title"), &d.title)?;
             if let Some(e) = &d.edition {
                 text_ok(&format!("documents.{key}.edition"), e)?;
@@ -218,6 +225,9 @@ impl WireMachine {
         }
         if let Some(why) = &a.no_source {
             text_ok(&at, why)?;
+            if let Some(n) = &a.note {
+                text_ok(&format!("{at}.note"), n)?;
+            }
             if a.doc.is_some() || a.page.is_some() || a.pdf_page.is_some() {
                 return Err(format!("{at}: `no_source` names no document or page"));
             }

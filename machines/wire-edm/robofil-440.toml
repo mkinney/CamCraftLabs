@@ -26,9 +26,9 @@ v = { no_source = "no source found: no page of the manuals or maker documents in
 
 [taper]
 standard = [
-    { deg = 30.0, doc = "tech", page = "2.5", note = "set by the guides and nozzles; each technology has its own limit, 3 to 30 deg by wire and material (p. 1.12)" },
+    { deg = 10.0, doc = "tech", page = "2.19", note = "under 10 deg, with the 6 mm upper and lower nozzles of the basic machine equipment" },
 ]
 other = [
-    { deg = 10.0, setup = "standard nozzle pair", doc = "tech", page = "2.19", note = "for angles under 10 deg" },
+    { deg = 30.0, setup = "13 mm lower nozzle of the standard tooling supplied with the machine", doc = "tech", page = "2.19", note = "30 deg is the ceiling of the guides and nozzles (p. 2.5); each technology has its own limit, 3 to 30 deg by wire and material (p. 1.12)" },
     { deg = 45.0, setup = "taper extension kit, up to 45 deg", doc = "options", page = "3", note = "section Extension for taper angle" },
 ]

@@ -20,11 +20,10 @@ v = { no_source = "no source found: no page of the manuals or maker documents in
 
 [taper]
 standard = [
-    { deg = 15.0, doc = "ln", page = "65", note = "with the standard guides" },
+    { deg = 10.0, doc = "ln", page = "4", note = "the standard 6 mm flush nozzles (also pp. 3 and 74)" },
 ]
 other = [
-    { deg = 10.0, setup = "6 mm flushing nozzle", doc = "ln", page = "4" },
-    { deg = 20.0, setup = "10 mm flushing nozzle", doc = "ln", page = "4", note = "the 15 deg of the standard guides still holds; page 74 asks for a larger nozzle above 15 deg" },
+    { deg = 15.0, setup = "10 mm flushing nozzle supplied with the machine, standard guides", doc = "ln", page = "65", note = "the standard guides never pass 15 deg (p. 65); page 4 gives 20 deg for this nozzle, and page 74 asks for a larger one above 15 deg" },
     { deg = 30.0, setup = "larger flushing nozzle, not supplied with the machine", doc = "ln", page = "4", note = "a nozzle that clears the wire does not lift the 15 deg of the standard guides" },
     { deg = 45.0, setup = "largest flushing nozzle, not supplied with the machine", doc = "ln", page = "4", note = "a nozzle that clears the wire does not lift the 15 deg of the standard guides" },
 ]

@@ -69,11 +69,20 @@ fn control_ids_name_a_fact_file() {
 
 #[test]
 fn the_control_range_is_not_the_machine_limit() {
-    // The ROBOFIL control accepts a 45 deg taper word; the 240 cuts 30 deg without the kit.
+    // The ROBOFIL control accepts a 45 deg taper word. The 240 as delivered cuts under 10 deg
+    // (6 mm nozzles, p. 2.19), 30 deg with the 13 mm lower nozzle (p. 2.19, ceiling p. 2.5),
+    // and 45 deg only with the kit.
     let m = get("robofil-240");
     let std: Vec<f64> = m.taper.standard.iter().map(|l| l.deg).collect();
-    assert_eq!(std, vec![30.0]);
-    assert_eq!(m.taper.standard[0].page, "2.5");
+    assert_eq!(std, vec![10.0]);
+    assert_eq!(m.taper.standard[0].page, "2.19");
+    let n13 = m
+        .taper
+        .other
+        .iter()
+        .find(|l| l.deg == 30.0)
+        .expect("the 13 mm nozzle");
+    assert!(n13.setup.as_deref().unwrap_or("").contains("13 mm"));
     let kit = m
         .taper
         .other
@@ -95,23 +104,33 @@ fn sodick_mark_values() {
     assert_eq!(m.travel.u.plus_minus, Some(0.98));
     assert_eq!(m.travel.u.page.as_deref(), Some("8-2"));
     assert!(m.travel.x.no_source.is_some() && m.travel.v.no_source.is_some());
-    assert_eq!(m.taper.standard[0].deg, 30.0);
+    // The standard 6 mm flush cups: 10 deg (p. 8-14); 30 deg needs the 12 mm cups.
+    assert_eq!(
+        (m.taper.standard[0].deg, m.taper.standard[0].page.as_str()),
+        (10.0, "8-14")
+    );
     let f = m.taper.formula.as_ref().expect("formula");
     assert_eq!((f.offset, f.page.as_str()), (0.8, "8-2"));
-    // The manual disagrees with itself on the 6 mm nozzle (12 deg p. 1-3, 10 deg p. 8-14).
-    let six = m
+    let twelve = m
         .taper
         .other
         .iter()
-        .find(|l| l.setup.as_deref() == Some("6 mm flushing nozzle"))
-        .expect("6 mm nozzle");
-    assert_eq!((six.deg, six.page.as_str()), (10.0, "8-14"));
+        .find(|l| l.setup.as_deref() == Some("12 mm flushing nozzle"))
+        .expect("12 mm nozzle");
+    assert_eq!((twelve.deg, twelve.page.as_str()), (30.0, "8-14"));
     assert_eq!(get("sodick-ap500").travel.u.plus_minus, Some(1.38));
     assert_eq!(get("sodick-a325").travel.u.plus_minus, Some(1.55));
     let ln = get("sodick-aq600l");
     assert_eq!(
         (ln.taper.standard[0].deg, ln.taper.standard[0].page.as_str()),
-        (15.0, "65")
+        (10.0, "4")
+    );
+    // The standard guides stop at 15 deg whatever the nozzle (p. 65).
+    assert!(
+        ln.taper
+            .other
+            .iter()
+            .any(|l| l.deg == 15.0 && l.page == "65")
     );
     assert!(ln.travel.u.no_source.is_some());
 }
@@ -227,4 +246,44 @@ fn nonsense_values_and_paths_are_refused() {
     assert!(bad(r#"title = "Test manual 1""#, r#"title = "manual.pdf""#).contains("path"));
     assert!(bad(r#"units = "mm""#, r#"units = "m""#).contains("units"));
     assert!(bad(r#"maker = "Test""#, "maker = \"Test\"\nspeed = 1").contains("unknown field"));
+}
+
+#[test]
+fn the_standard_angle_is_that_of_the_nozzles_fitted_on_delivery() {
+    // A nozzle from the supplied tooling is a setup, not the machine as delivered
+    // (ROBOFIL 240/440 p. 2.19, Sodick Mark p. 8-14, Sodick LN pp. 3, 4 and 74).
+    for id in [
+        "robofil-240",
+        "robofil-440",
+        "sodick-a320d",
+        "sodick-a325",
+        "sodick-a530d",
+        "sodick-ap350",
+        "sodick-ap500",
+        "sodick-aq400l",
+        "sodick-aq600l",
+        "sodick-ad360l",
+    ] {
+        let m = get(id);
+        let std: Vec<f64> = m.taper.standard.iter().map(|l| l.deg).collect();
+        assert_eq!(std, vec![10.0], "{id}");
+        assert!(
+            m.taper.other.iter().all(|l| l.deg > 10.0),
+            "{id}: a larger angle needs a named setup"
+        );
+    }
+}
+
+#[test]
+fn every_text_is_checked_for_paths() {
+    assert!(bad(r#"maker = "Test""#, r#"maker = "manual.pdf""#).contains("maker"));
+    assert!(bad(r#"model = "Test""#, r#"model = "~/lib/x""#).contains("model"));
+    assert!(bad("[documents.m]", "[documents.\"m.pdf\"]").contains("documents"));
+    assert!(
+        bad(
+            r#"v = { no_source = "searched the manual" }"#,
+            r#"v = { no_source = "searched the manual", note = "manual.pdf" }"#
+        )
+        .contains("travel.v.note")
+    );
 }
