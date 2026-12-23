@@ -1,0 +1,126 @@
+{
+ "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
+ "languages": {
+  "ar": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 561,
+    "ok": 489,
+    "other_sense": 50,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "body"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0a6aaadf6b265acc",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "dimension"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "134a8cbfbb44e534",
+      "term": "condition"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "5a35deb0e96c5ddc",
+      "term": "condition"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cc6d3d1f6dc0d456",
+      "term": "wall"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9708b171f12178e0",
+      "term": "shop"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "a06de4d1b9f053d8",
+      "term": "draft"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "a06de4d1b9f053d8",
+      "term": "stepdown"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "eb7c2f71eaea8011",
+      "term": "tool"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "eb7c2f71eaea8011",
+      "term": "material"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "469cc6e0b948dd0c",
+      "term": "tool"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a8737a6147c99a79",
+      "term": "tool"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "76c0545b1afaf194",
+      "term": "tool"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "49dfc5949d4f3637",
+      "term": "tool"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ee913ef8fe3e08c9",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0d00903fff2f31bf",
+      "term": "dimension"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8cbfda86efc476c4",
+      "term": "plate"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "137640405f465aa3",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}
