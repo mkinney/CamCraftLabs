@@ -2,6 +2,7 @@
 //! a rim at least as wide as the nominal wall is a wall of its own. The sweep counts the runs whose
 //! reported range ends outside the wall and the floor.
 //! Provenance: our own test geometry; the issue's example box is CamCraftLabs#1068's.
+#[allow(dead_code)] // The ledges are for `wall_var_ledge.rs`.
 mod rim_parts;
 
 use machinability::brep::Brep;

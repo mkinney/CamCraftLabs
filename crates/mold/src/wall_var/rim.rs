@@ -49,63 +49,91 @@ pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) 
         && (t < nominal - SAME_LENGTH || !super::solid::behind_a_taper(p, i, t, pairs, true))
 }
 
+/// A skin of a measure that is narrower than the nominal wall.
+struct Narrow {
+    at: V,
+    n: V,
+    width: Width,
+    /// The part goes on past three sides of it (`three_sides`).
+    notch: bool,
+}
+
 /// True when one of the two skins of the measure at sample `i` is narrower than the nominal wall
 /// and stands out of the part: past one end of its narrowest chord the part ends (`stands_out`).
-/// The skin of a thin flange is not narrow (`FLANGE`).
+/// The skin of a thin flange is not narrow (`FLANGE`), nor is the floor of a notch in the side of
+/// the part, a wall thinner than the nominal one like the floor of a pocket (CamCraftLabs#1100).
+/// A ledge on a wall has two narrow skins; under the floor of a notch is the wide side of the part.
 pub(super) fn is_narrow(p: &Part, i: usize, nominal: f64, skins: &Skins) -> bool {
     let (f, s) = (p.field, &p.field.samples[i]);
     let Some((t, g)) = f.ray[i] else {
         return false;
     };
     let across = sub(s.p, scale(s.n, t));
-    [(s.face, s.p, s.n), (g, across, f.back[i])]
+    let narrow: Vec<Narrow> = [(s.face, s.p, s.n), (g, across, f.back[i])]
         .into_iter()
-        .filter_map(|(face, at, n)| {
-            let (w, d, ends) = narrow_width(p, skins, skins.of(face), (at, n), (t, nominal))?;
-            let flange = t < nominal - SAME_LENGTH && w > FLANGE * t + SAME_LENGTH;
-            (!flange).then_some((at, n, d, ends))
-        })
-        .any(|(at, n, d, ends)| stands_out(p.mesh, (at, n, d), ends, t.min(ends.1 - ends.0)))
+        .filter_map(|(face, at, n)| narrow_skin(p, skins, skins.of(face), (at, n), (t, nominal)))
+        .collect();
+    let thin = t < nominal - SAME_LENGTH;
+    let one = narrow.len() == 1;
+    narrow.iter().any(|k| {
+        let (w, d, ends) = k.width;
+        let wall = thin && (w > FLANGE * t + SAME_LENGTH || (one && k.notch));
+        !wall && stands_out(p.mesh, (k.at, k.n, d), ends, t.min(w))
+    })
 }
 
 /// The least width of `skin` through the point `at` (outward normal `n`) of a measure `t`, when it
 /// is narrower than the nominal wall. A land that goes on without a step over faces of about the same
 /// height -- past a small bevel -- is as wide as all of them, and a small hole does not divide it
-/// (`Land`); the floor of a notch is not narrow (CamCraftLabs#1100).
-fn narrow_width(
+/// (`Land`, CamCraftLabs#1100).
+fn narrow_skin(
     p: &Part,
     skins: &Skins,
     skin: usize,
     (at, n): (V, V),
     (t, nominal): (f64, f64),
-) -> Option<Width> {
+) -> Option<Narrow> {
     let narrow = |w: &Width| w.0 < nominal - SAME_LENGTH;
     skins.width(p.mesh, skin, at, n).filter(narrow)?;
     let land = Land::new(skins, p.mesh, skin, (at, n), (LIKE_MOST * t, nominal));
-    let least = skins.width_over(p.mesh, skin, (at, n), |d, ends| land.go_on(d, ends));
-    least
-        .filter(narrow)
-        .filter(|&(w, d, ends)| !in_a_notch(p.mesh, (&land, at, n), d, ends, t.min(w)))
+    let width = skins
+        .width_over(p.mesh, skin, (at, n), |d, ends| land.go_on(d, ends))
+        .filter(narrow)?;
+    let notch = three_sides(p.mesh, (&land, at, n), width, t.min(width.0));
+    Some(Narrow {
+        at,
+        n,
+        width,
+        notch,
+    })
 }
 
-/// True when the part goes on past three sides of the land round `at`: one end of its least chord
-/// `lo..hi` along `d`, and both ends of the chord square to it. That is the floor of a notch in the
-/// side of a part, a wall like the floor of a pocket (CamCraftLabs#1100); a rim or a ledge ends with
-/// the part along its length too.
-fn in_a_notch(
+/// True when the part goes on past three sides of the land round `at` -- one end of its least chord
+/// `lo..hi` along `d`, and both ends of the chord square to it -- and the fourth looks out of the
+/// part. A rim or a ledge on the outside ends with the part along its length too; a ledge round the
+/// inside of a box or a cup looks at the wall across (review of CamCraftLabs#1118).
+fn three_sides(
     mesh: &Mesh,
     (land, at, n): (&Land, V, V),
-    d: V,
-    (lo, hi): (f64, f64),
+    (_, d, (lo, hi)): Width,
     depth: f64,
 ) -> bool {
     let along = cross(n, d);
     let (a, b) = land.go_on(along, (0.0, 0.0));
     let goes_on = |d: V, x: f64, way: f64| !ends_past(mesh, (at, n, d), x, way, depth);
     let (short, long) = (0.05 * (hi - lo) + 1e-3, 0.05 * (b - a) + 1e-3);
+    let looks_out = |x: f64, way: f64| {
+        let q = sub(add(at, scale(d, x)), scale(n, depth / 4.0));
+        !mesh.blocked(q, off_axis(scale(d, way)))
+    };
     goes_on(along, a - long, -1.0)
         && goes_on(along, b + long, 1.0)
-        && (goes_on(d, lo - short, -1.0) || goes_on(d, hi + short, 1.0))
+        && match (goes_on(d, lo - short, -1.0), goes_on(d, hi + short, 1.0)) {
+            (true, true) => true,
+            (true, false) => looks_out(hi + short, 1.0),
+            (false, true) => looks_out(lo - short, -1.0),
+            (false, false) => false,
+        }
 }
 
 /// True when the skin `skin` through the point `at` (outward normal `n`, measure `t`) is at an end
@@ -135,10 +163,15 @@ fn ends_past(mesh: &Mesh, (at, n, d): (V, V, V), x: f64, way: f64, depth: f64) -
     !inside(mesh, q, scale(d, way))
 }
 
+/// The direction `u` tilted a little off the axes, so that a ray along it runs in no face or edge.
+fn off_axis(u: V) -> V {
+    unit(add(u, [0.000_123_7, 0.000_271_3, 0.000_191_9]))
+}
+
 /// True when `q` is inside the closed mesh: the first surface that a ray from `q` along `u`,
 /// tilted a little off the axes, meets faces along the ray (the ray leaves the part there).
 fn inside(mesh: &Mesh, q: V, u: V) -> bool {
-    let u = unit(add(u, [0.000_123_7, 0.000_271_3, 0.000_191_9]));
+    let u = off_axis(u);
     mesh.hit(q, u)
         .and_then(|(_, k)| mesh.tris.get(k))
         .is_some_and(|t| dot(t.n, u) > 0.0)
