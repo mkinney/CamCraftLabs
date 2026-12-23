@@ -16,6 +16,9 @@ use serde::Serialize;
 const ALIGN: f64 = 0.9998;
 /// Positions within this (mm) count as the same.
 const TOL: f64 = 1e-3;
+/// A setup cuts a share of a face when it is more than this part of its area: less is the noise of
+/// the samples, as in `access::undercuts`.
+const SHARE: f64 = 0.02;
 /// The most face numbers that a line of the plan lists; the rest are counted.
 const LIST: usize = 12;
 
@@ -42,7 +45,7 @@ pub struct Setup {
     /// The tool direction of the setup (from the part towards the tool).
     pub direction: V,
     /// The faces this setup cuts: each face that needs a tool goes to the setup that reaches
-    /// most of it (the first one on a tie).
+    /// most of it (the first one on a tie), and to each other setup that cuts what that one leaves.
     pub faces: Vec<usize>,
     pub hold: Hold,
 }
@@ -61,40 +64,70 @@ pub fn plan(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup
         .collect()
 }
 
-/// The faces each setup cuts, in the order of `set`. The surface of the stock is not cut, flat or
-/// round, unless `machine_stock_faces` is set.
+/// The faces each setup cuts, in the order of `set`. A face goes to the setup that reaches most of
+/// it; when that one cannot finish it, each other setup that reaches some of the rest cuts it too
+/// (CamCraftLabs#1084), so that no setup grips a face that it still has to cut. The surface of the
+/// stock is not cut, unless `machine_stock_faces` is set: flat, or the round face of a bar that a
+/// setup looks along (from the sides only, the score counts that face as cut, and so does this).
 fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Vec<usize>> {
     let nf = brep.faces.len();
     let mut reach = vec![vec![0.0; set.len()]; nf];
+    let mut total = vec![0.0; nf];
     for (sm, m) in acc.samples.iter().zip(&acc.mask) {
         let Some(r) = reach.get_mut(sm.face) else {
             continue;
         };
+        total[sm.face] += sm.w;
         for (j, &k) in set.iter().enumerate() {
             if m >> k & 1 == 1 {
                 r[j] += sm.w;
             }
         }
     }
-    let mut out = vec![Vec::new(); set.len()];
-    let round = roundstock::find(brep, s.min_grip).map_or(Vec::new(), |r| r.faces);
-    for f in &brep.faces {
-        if !s.machine_stock_faces && (brep.is_stock_face(f) || round.contains(&f.id)) {
-            continue;
-        }
-        let best = reach[f.id]
-            .iter()
-            .enumerate()
-            .fold(None, |b: Option<(usize, f64)>, (j, &w)| match b {
+    let round = roundstock::find(brep, s.min_grip)
+        .filter(|r| {
+            let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
+            set.iter().any(along)
+        })
+        .map_or(Vec::new(), |r| r.faces);
+    let most: Vec<Option<usize>> = brep
+        .faces
+        .iter()
+        .map(|f| {
+            if !s.machine_stock_faces && (brep.is_stock_face(f) || round.contains(&f.id)) {
+                return None;
+            }
+            let best = reach[f.id].iter().enumerate();
+            best.fold(None, |b: Option<(usize, f64)>, (j, &w)| match b {
                 Some((_, bw)) if bw >= w => b,
                 _ if w > 0.0 => Some((j, w)),
                 _ => b,
-            });
-        if let Some((j, _)) = best {
-            out[j].push(f.id);
+            })
+            .map(|(j, _)| j)
+        })
+        .collect();
+    // What each setup reaches of the area that the first setup of a face leaves.
+    let mut rest = vec![vec![0.0; set.len()]; nf];
+    for (sm, m) in acc.samples.iter().zip(&acc.mask) {
+        let Some(&Some(first)) = most.get(sm.face) else {
+            continue;
+        };
+        if m >> set[first] & 1 == 0 {
+            for (j, &k) in set.iter().enumerate() {
+                if m >> k & 1 == 1 {
+                    rest[sm.face][j] += sm.w;
+                }
+            }
         }
     }
-    out
+    (0..set.len())
+        .map(|j| {
+            let cuts = |f: &usize| {
+                most[*f] == Some(j) || (most[*f].is_some() && rest[*f][j] > SHARE * total[*f])
+            };
+            (0..nf).filter(cuts).collect()
+        })
+        .collect()
 }
 
 fn planes(brep: &Brep) -> impl Iterator<Item = &Face> {

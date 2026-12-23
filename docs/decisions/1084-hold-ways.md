@@ -34,8 +34,10 @@ table has no weights and no second half to split it from, and `rules::fill` has 
 one that works. A pair farther apart than the vise is the new hold `wide_vise` (`faces`, `gap`) in
 the JSON of `setup_plan`: the line says how far a vise must open. It counts as a way to hold, so
 MACH-HOLD and the score do not depend on the vise. The round face of round stock is a surface of
-the stock, so the plan does not list it as cut (unless `machine_stock_faces` is set), and a setup
-that does cut it is never offered a chuck or V jaws. Before this the plan said that a setup cuts
+the stock, so the plan does not list it as cut while a setup looks along the axis (unless
+`machine_stock_faces` is set). From the sides only, the score takes points off for that face, so the
+plan lists it. A face that no setup finishes alone is listed by each setup that cuts a part of it,
+and a setup that cuts the round face is never offered a chuck or V jaws. Before this the plan said that a setup cuts
 the same face that the advice gripped. The number of setups does not change.
 The line of a part that sits on a face no longer names screws through its own holes, and names
 tape, glue and vacuum for a thin part only; the line of a pair that is too wide says that the

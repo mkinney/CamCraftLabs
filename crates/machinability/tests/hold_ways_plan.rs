@@ -45,12 +45,14 @@ fn tilted(mut b: Brep, degrees: f64) -> Brep {
 #[test]
 fn the_round_face_of_round_stock_is_held_only_when_the_setup_does_not_cut_it() {
     let b = part("round_bar");
-    // It is the surface of the stock, as the flat sides of a block are: no setup cuts it.
-    for s in [Settings::default(), along_x()] {
-        let a = analyze("bar", &b, &s).expect("analyze");
-        assert!(a.setup_plan[0].faces.is_empty(), "{:?}", a.setup_plan);
-        assert!(ids(&a, 0).contains(&"v_jaw"), "{:?}", ids(&a, 0));
-    }
+    // Along its axis it is the surface of the stock, as the flat sides of a block are: not cut.
+    let a = analyze("bar", &b, &Settings::default()).expect("analyze");
+    assert!(a.setup_plan[0].faces.is_empty(), "{:?}", a.setup_plan);
+    assert!(ids(&a, 0).contains(&"v_jaw"), "{:?}", ids(&a, 0));
+    // From the side alone the score counts it as cut, and so does the plan.
+    let a = analyze("bar", &b, &along_x()).expect("analyze");
+    assert_eq!(a.setup_plan[0].faces, [0]);
+    assert!(!ids(&a, 0).contains(&"v_jaw"), "{:?}", ids(&a, 0));
     // A setup that does cut it cannot be held by it, whatever the settings say.
     for machine_stock_faces in [false, true] {
         let s = Settings {

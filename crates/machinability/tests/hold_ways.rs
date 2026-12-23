@@ -19,7 +19,8 @@
 //!   tube on it): blocks, held in a vise. The boss is cut, and it is not the part's outline.
 //! - `round_bar` (R15 x 60): standing, a chuck or collet first, V jaws next, soft jaws bored to
 //!   the round last. Lying across the tool, V jaws first, then a chuck on an indexer, then the
-//!   vise on the two end discs. When the setup turns the round face itself, none of them: leave
+//!   vise on the two end discs; with setups from the sides only, they cut the round face, and the
+//!   end discs are all that is left. When the setup turns the round face itself, none of them: leave
 //!   stock to grip.
 //! - `thin_plate` (80 x 50 x 2): too thin for the jaws: tape, glue or a vacuum table (no clamping
 //!   pressure), toe clamps at the edges, or a frame of stock left round it.
@@ -246,7 +247,10 @@ fn a_round_bar_is_offered_a_chuck_or_v_jaws_first() {
         ..Settings::default()
     };
     let a = analyse("round_bar", &lying);
-    assert_eq!(ids(&a, 0), ["v_jaw", "chuck_collet", "vise"]);
+    // From this side alone the setup cuts the round face, so only the end discs are left; the V
+    // jaws for a lying bar are in hold_ways_shared.rs.
+    assert_eq!(a.setup_plan[0].faces, [0]);
+    assert_eq!(ids(&a, 0), ["vise"]);
     // The round face is cut in the first setup, and done and free in the second.
     let a = analyse("round_bar", &both_sides());
     assert_eq!(ids(&a, 0), ["stock_left"]);
