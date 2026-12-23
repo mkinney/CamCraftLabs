@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SOLID = {'high', 'medium', 'confirmed', 'reviewer-term', 'keep-english'}
-NO_SPACES = {'zh-CN', 'ja', 'th', 'lo'}  # languages whose words are compared whole
+NO_SPACES = {'zh-CN', 'zh-TW', 'ja', 'th', 'lo'}  # languages whose words are compared whole
 
 
 @dataclass
