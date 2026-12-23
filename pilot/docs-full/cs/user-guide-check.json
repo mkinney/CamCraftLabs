@@ -1,0 +1,88 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "cs": {
+   "page_errors": [
+    "cs/agie-wire-edm.md: the reference to the section \"Post a straight open cutoff\" does not give its translated heading"
+   ],
+   "missing": 0,
+   "glossary": {
+    "uses": 530,
+    "ok": 420,
+    "other_sense": 96,
+    "violations": [
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "path"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "1a69306e02bb8a5b",
+      "term": "floor"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "ff68ce31c13bea25",
+      "term": "rotary"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "3bed715e9c69615e",
+      "term": "path"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "b6b24fd44f7a4da5",
+      "term": "rotary"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a1e4c53dbf2fcac3",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a546f03ca0b7cfef",
+      "term": "rotary"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "axis"
+     },
+     {
+      "page": "probe.md",
+      "hash": "8855d943241e38d5",
+      "term": "bore"
+     },
+     {
+      "page": "probe.md",
+      "hash": "ea95bc3366c1cd12",
+      "term": "axis"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fe7ba3a7c85d0e28",
+      "term": "path"
+     },
+     {
+      "page": "themes.md",
+      "hash": "32bec2cd861f459a",
+      "term": "axis"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     }
+    ]
+   }
+  }
+ }
+}
