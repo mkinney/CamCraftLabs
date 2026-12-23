@@ -4,7 +4,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::axis::Axis;
-use crate::refine::{Grid, Step};
+use crate::refine::{Grid, Step, tolerance};
 use crate::repeat::same_kinds;
 use crate::repeat::{
     Copies, closes, copy, related, same_change, same_faces, steps_of_one, stood, turned_from, widen,
@@ -28,14 +28,19 @@ const CHANGE_PART: f64 = 0.125;
 /// choice), and then at the numbers of copies that the other faces of the part have.
 const ROUND: usize = 36;
 
-/// A step that is there on every copy.
+/// A step that repeats on the copies of one feature about the pull axis (CamCraftLabs#967).
 pub(crate) struct Repeat {
-    /// The number of copies, evenly spaced around the axis.
+    /// The places that have the row's step over the tolerance, each measured there
+    /// (CamCraftLabs#1061); not the number of turns of the pattern.
     pub count: usize,
+    /// The turns of the pattern the places are looked for at, evenly spaced about the axis.
+    pub turns: usize,
     /// The steps found on any of the copies.
     pub steps: Vec<usize>,
     /// The faces of the steps, with all their copies.
     pub faces: Vec<usize>,
+    /// The step's change at the places it is measured, least and greatest (CamCraftLabs#1061).
+    pub range: (f64, f64),
 }
 
 /// The middle of the surface of each face, and its area, from the mesh.
@@ -133,26 +138,58 @@ fn counts(copies: &Copies, faces: [usize; 2]) -> Vec<usize> {
     all
 }
 
-/// True when the step is there on every copy: both ends stand there, on the same walls.
-fn on_every_copy(
+/// The wall change measured at the `k`-th of the `n` even turns, when the step is there at that
+/// place: both ends stand on the same walls as at the first turn, and the change measured there is
+/// over the tolerance (CamCraftLabs#1061: a place counts only when a step over the tolerance is
+/// measured there).
+fn place_change(
     (mesh, axis, field, copies): (&Mesh, &Axis, &Field, &Copies),
     step: &Step,
+    k: usize,
     n: usize,
-) -> bool {
+) -> Option<f64> {
     let tol = WALL_TOL_MM + CHANGE_PART * step.2;
-    let ends = [step.0, step.1].map(|i| (&field.samples[i], field.wall(i)));
-    (1..n).all(|k| {
-        let angle = TAU * k as f64 / n as f64;
-        ends.iter().all(|(sm, wall)| {
-            let there = wall_at(
-                mesh,
-                axis.turned(sm.p, angle),
-                axis.along(sm.n, angle),
-                copy(copies, sm.face, k, n),
-            );
-            matches!((there, wall), (Some(t), Some(w)) if (t - w).abs() <= tol)
-        })
-    })
+    let angle = TAU * k as f64 / n as f64;
+    let walls = [field.wall(step.0), field.wall(step.1)];
+    let there = [step.0, step.1].map(|i| {
+        let sm = &field.samples[i];
+        wall_at(
+            mesh,
+            axis.turned(sm.p, angle),
+            axis.along(sm.n, angle),
+            copy(copies, sm.face, k, n),
+        )
+    });
+    // Both ends stand on the same walls as at the first turn ...
+    let same = there
+        .iter()
+        .zip(&walls)
+        .all(|(t, w)| matches!((t, w), (Some(t), Some(w)) if (t - w).abs() <= tol));
+    if !same {
+        return None;
+    }
+    // ... and the step measured at this place is over the tolerance.
+    match (there[0], there[1]) {
+        (Some(a), Some(b)) => {
+            let change = (a - b).abs();
+            (change > tolerance(a.min(b))).then_some(change)
+        }
+        _ => None,
+    }
+}
+
+/// True when the step is there on every copy: at every turned place both ends stand on the same
+/// walls, and a step over the tolerance is measured there.
+fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> bool {
+    (1..n).all(|k| place_change(part, step, k, n).is_some())
+}
+
+/// The wall changes measured at the places of the `n` even turns where the step is over the
+/// tolerance (CamCraftLabs#1061): the changes of the step at the places a row of it may claim.
+fn step_changes(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, n: usize) -> Vec<f64> {
+    (0..n)
+        .filter_map(|k| place_change(part, step, k, n))
+        .collect()
 }
 
 /// The part turned by even turns: all the sectors are looked at as one.
@@ -314,15 +351,36 @@ pub(crate) fn repeats(
                 None => failed.push(s),
             }
         }
-        for steps in found {
-            let all = stood(&steps, faces)
+        for gsteps in found {
+            let all = stood(&gsteps, faces)
                 .into_iter()
                 .flat_map(|f| (0..n).map(move |k| (f, k)));
             let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
+            // The row's step is the steepest change, the worst value its text shows; the places it
+            // claims are those where that step is measured over the tolerance, and the range is the
+            // change measured at them (CamCraftLabs#1061).
+            let (count, range) = match gsteps
+                .iter()
+                .copied()
+                .max_by(|&a, &b| steps[a].2.total_cmp(&steps[b].2))
+            {
+                Some(w) => {
+                    let mut ch = step_changes(part, &steps[w], n);
+                    ch.sort_by(f64::total_cmp);
+                    let range = match (ch.first(), ch.last()) {
+                        (Some(&lo), Some(&hi)) => (lo, hi),
+                        _ => (0.0, 0.0),
+                    };
+                    (ch.len(), range)
+                }
+                None => (0, (0.0, 0.0)),
+            };
             out.push(Repeat {
-                count: n,
-                steps,
+                count,
+                turns: n,
+                steps: gsteps,
                 faces: faces.into_iter().collect(),
+                range,
             });
         }
     }
@@ -337,63 +395,5 @@ pub(crate) fn repeats(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::sample::Field;
-    use machinability::reader::load;
-
-    /// The 16 flutes of the cup of CamCraftLabs#966 stand 22.5 degrees apart.
-    #[test]
-    fn a_step_repeats_on_the_flutes_and_a_changed_flute_ends_that() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/mold/solidcraft/");
-        let brep = load(&format!("{root}fluted_cup.brep.json")).unwrap();
-        let mesh = Mesh::from_brep(&brep);
-        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
-        let copies = copies(&brep, &mesh, &axis);
-        let mut flutes = copies[68].clone().unwrap();
-        flutes.sort_unstable();
-        assert_eq!(flutes, (38..=68).step_by(2).collect::<Vec<_>>());
-        let field = Field::compute(&mesh, 3.0);
-        let walls = field.of_face(68).into_iter();
-        let mut walls: Vec<(usize, f64)> =
-            walls.filter_map(|i| Some((i, field.wall(i)?))).collect();
-        walls.sort_by(|a, b| a.1.total_cmp(&b.1));
-        let (thin, thick) = (walls[0], walls[walls.len() - 1]);
-        let step = (thin.0, thick.0, thick.1 - thin.1, 3.0);
-        assert!(step.2 > 1.0);
-        assert!(on_every_copy((&mesh, &axis, &field, &copies), &step, 16));
-        let (found, rest) = repeats((&brep, &mesh, &axis), &field, &[step], 5.0);
-        assert_eq!((found.len(), rest.len()), (1, 0));
-        assert_eq!((found[0].count, &found[0].faces), (16, &flutes));
-        // One flute 1 mm deeper: the step is not the same on all of them.
-        let mut other = Mesh::from_brep(&brep);
-        let (at, _) = middles(&brep, &mesh)[40];
-        let out = axis.polar(at).2;
-        for t in other.tris.iter_mut().filter(|t| t.face == 40) {
-            let by = axis.along([1.0, 0.0, 0.0], out - axis.polar([1e6, 0.0, 0.0]).2);
-            for p in [&mut t.a, &mut t.b, &mut t.c] {
-                *p = add(*p, scale(by, -0.9));
-            }
-        }
-        assert!(!on_every_copy((&other, &axis, &field, &copies), &step, 16));
-    }
-
-    /// The steps of one group stand on the faces of one feature (CamCraftLabs#1059): the flutes of
-    /// the cup are copies of each other, and no flute face is a copy of the cone or the torus.
-    #[test]
-    fn the_steps_of_two_features_are_not_one_feature() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/mold/solidcraft/");
-        let brep = load(&format!("{root}fluted_cup.brep.json")).unwrap();
-        let mesh = Mesh::from_brep(&brep);
-        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
-        let copies = copies(&brep, &mesh, &axis);
-        let close = closes(&copies, 16);
-        assert!(steps_of_one(&close, [38, 38], [54, 54]));
-        assert!(steps_of_one(&close, [38, 40], [42, 44]));
-        assert!(steps_of_one(&close, [2, 3], [2, 2]));
-        assert!(steps_of_one(&close, [2, 3], [3, 3]));
-        assert!(!steps_of_one(&close, [38, 38], [2, 2]));
-        assert!(!steps_of_one(&close, [38, 40], [3, 3]));
-        assert!(!steps_of_one(&close, [38, 38], [101, 101]));
-    }
-}
+#[path = "ring_tests.rs"]
+mod tests;

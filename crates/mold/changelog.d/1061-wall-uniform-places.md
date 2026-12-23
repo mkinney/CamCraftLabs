@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM counts the places a repeated wall step is measured over the tolerance at, not the turns of the pattern, so a row no longer claims places without the step; and a row whose steps show different changes gives the range as "a like step" instead of "the same step".

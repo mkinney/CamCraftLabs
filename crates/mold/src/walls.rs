@@ -300,11 +300,18 @@ pub fn uniform(
     let alike = |x: usize, y: usize| {
         same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
-    // Each row: its place with the largest change and all the faces, and the number of places.
-    let mut found: Vec<(Place, usize)> = Vec::new();
+    // Each row: its place with the largest change and all the faces, the number of places it is
+    // measured at, the turns of its pattern, and the range of the change at those places
+    // (CamCraftLabs#1061).
+    let mut found: Vec<(Place, usize, usize, (f64, f64))> = Vec::new();
     for repeat in repeats {
         if let Some(w) = steepest(&repeat.steps) {
-            found.push((place(repeat.faces, mids[w], w), repeat.count));
+            found.push((
+                place(repeat.faces, mids[w], w),
+                repeat.count,
+                repeat.turns,
+                repeat.range,
+            ));
         }
     }
     for group in rows(&polars, alike) {
@@ -318,10 +325,15 @@ pub fn uniform(
             faces: faces.into_iter().collect(),
             ..places[w]
         };
-        found.push((place, group.len()));
+        let changes = group.iter().map(|&x| places[x].change);
+        let range = (
+            changes.clone().fold(f64::INFINITY, f64::min),
+            changes.fold(f64::NEG_INFINITY, f64::max),
+        );
+        found.push((place, group.len(), group.len(), range));
     }
     let mut out = Vec::new();
-    for (place, count) in found {
+    for (place, count, turns, range) in found {
         let faces = place.faces;
         let base = tr!(
             "uniform.what",
@@ -332,11 +344,21 @@ pub fn uniform(
         let what = if count < 2 {
             base
         } else {
-            let repeat = tr!(
-                "uniform.repeat.every",
-                n = count,
-                gap = f1(std::f64::consts::TAU.to_degrees() / count as f64)
-            );
+            let gap = f1(std::f64::consts::TAU.to_degrees() / turns as f64);
+            // The steps of a row are "the same" only when they show the same change; when they
+            // differ, the text gives the range rather than claiming one step (CamCraftLabs#1061).
+            let (lo, hi) = range;
+            let repeat = if f2(lo) != f2(hi) {
+                tr!(
+                    "uniform.repeat.like",
+                    lo = f2(lo),
+                    hi = f2(hi),
+                    n = count,
+                    gap = gap
+                )
+            } else {
+                tr!("uniform.repeat.every", n = count, gap = gap)
+            };
             format!("{base}. {repeat}")
         };
         out.push(hit(
