@@ -261,10 +261,10 @@
   "freeform.feed.none": "Tabelul de avansuri nu are un avans de freză sferică pentru {material}, deci nu se indică niciun timp.",
   "freeform.feed.small": "Catalogul nu indică un avans în {material} pentru o freză sferică atât de mică, de {d} mm, deci nu se indică niciun timp.",
   "freeform.limit": "funduri plane, pereți pe direcția unei scule și racordări convexe sau concave pe care o sculă standard le așchiază într-o singură trecere",
-  "freeform.measure": "{area} mm² de fețe înclinate sau cu formă liberă, circa {passes} treceri",
-  "freeform.odd_angle": "Finisare 3D în loc de înclinare: circa {passes} treceri pe {area} mm² cu o freză sferică R{ball} pentru o creastă de {scallop} µm, circa {path} mm de traseu în așchiere (estimarea MACH-FREEFORM-FINISH).",
+  "freeform.measure": "{area} mm² de fețe înclinate sau cu formă liberă, circa {passes} de treceri",
+  "freeform.odd_angle": "Finisare 3D în loc de înclinare: circa {passes} de treceri pe {area} mm² cu o freză sferică R{ball} pentru o creastă de {scallop} µm, circa {path} mm de traseu în așchiere (estimarea MACH-FREEFORM-FINISH).",
   "freeform.scallop": "Creasta este Rz al calității cerute a suprafeței, de circa {ratio} ori Ra de {ra} µm al acesteia ({source}).",
   "freeform.time": "La avansul inițial din catalog pentru o freză sferică de {d} mm în {material} ({rpm} rpm, {feed} mm/min; {source}), rezultă circa {minutes} min de așchiere, fără deplasările dintre treceri; un arbore principal mai lent necesită proporțional mai mult timp.",
-  "freeform.what": "circa {passes} treceri pe {area} mm² de fețe 3D, de {ratio} ori o trecere de frezare frontală",
-  "freeform.why": "Aici, {area} mm² de fețe pe o înălțime de {height} mm necesită circa {passes} treceri cu o freză sferică R{ball} (cea mai mică rază de sculă) pentru o creastă de {scallop} µm, la {step} mm una de alta de-a lungul feței: circa {path} mm de traseu în așchiere, de {ratio} ori o trecere de frezare frontală pe toată piesa cu aceeași sculă ({plan} mm² la un diametru de sculă pe trecere)."
+  "freeform.what": "circa {passes} de treceri pe {area} mm² de fețe 3D, de {ratio} ori o trecere de frezare frontală",
+  "freeform.why": "Aici, {area} mm² de fețe pe o înălțime de {height} mm necesită circa {passes} de treceri cu o freză sferică R{ball} (cea mai mică rază de sculă) pentru o creastă de {scallop} µm, la {step} mm una de alta de-a lungul feței: circa {path} mm de traseu în așchiere, de {ratio} ori o trecere de frezare frontală pe toată piesa cu aceeași sculă ({plan} mm² la un diametru de sculă pe trecere)."
 }

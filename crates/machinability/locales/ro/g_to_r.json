@@ -249,7 +249,7 @@
   "round.odd.what": "racordare de {radius} mm {place}, din {side}: nu există freză standard de racordare",
   "round.odd.why": "Nicio freză-deget standard de racordare nu are această rază, așa că se finisează în 3D cu o freză sferică sau cu o freză-deget toroidală, în multe treceri cu pas lateral.",
   "round.on_edge": "pe o muchie, lungă de {length} mm",
-  "round.passes": "Circa {n} treceri de-a lungul muchiei cu o freză sferică R{ball} (cea mai mică rază a sculei) pentru o creastă de {scallop} mm: un pas de {step} mm pe arcul de {arc}°.",
+  "round.passes": "Circa {n} de treceri de-a lungul muchiei cu o freză sferică R{ball} (cea mai mică rază a sculei) pentru o creastă de {scallop} mm: un pas de {step} mm pe arcul de {arc}°.",
   "round.stock.measure": "racordare de {radius} mm: {inch} in, o rază standard de racordare",
   "round.stock.what": "racordare de {radius} mm ({inch} in) {place}, din {side}",
   "round.stock.why": "Folosiți o freză-deget de racordare de {inch} in din {side}, o trecere pe muchie.",

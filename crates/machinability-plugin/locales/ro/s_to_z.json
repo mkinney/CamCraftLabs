@@ -21,7 +21,7 @@
   "status.place_still_fixes": "Remediază rândul ales tot racordează locul dacă e colț ascuțit. Toată lista: apăsați Evaluează din nou; salvata nu se citește.",
   "status.rated": "Proiectul a fost evaluat așa cum este acum.",
   "status.saved_failed": "Lista salvată a panoului nu poate fi citită ({reason}): apăsați Evaluează din nou.",
-  "status.saved_log": "Ultimele {n} rulări au fost salvate în {file}, în folderul de lucru al pluginului.",
+  "status.saved_log": "Ultimele {n} de rulări au fost salvate în {file}, în folderul de lucru al pluginului.",
   "status.saved_report": "Evaluat; raportul pentru atelier a fost salvat în {file}, în folderul de lucru al pluginului.",
   "status.saved_unreadable": "Lista salvată a panoului nu se poate citi ({reason}): apăsați Evaluează din nou.",
   "status.selected": "Fețele din rând sunt selectate și încadrate. Ascunse de altele? Puneți Visual Style din SolidCraft pe Wireframe.",

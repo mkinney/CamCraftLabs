@@ -83,5 +83,5 @@
  "shop report": "raport pentru atelier (agent)",
  "panel (of SolidCraft)": "panou (agent)",
  "machinability (the plugin's name)": "Machinability",
- "a number before a noun, in a text whose id ends in .other": "always with de: \"{n} de găuri\" (the program drops \"de\" for the numbers that take none: 2 to 19, 101 to 119); in every other text \"{n}\" with the usual form"
+ "a count before a noun: {n}, {passes}, and every number of a text whose id ends in .other": "always with de: \"{n} de găuri\" (the program drops \"de\" for the numbers that take none: 2 to 19, 101 to 119)"
 }

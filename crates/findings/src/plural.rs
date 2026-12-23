@@ -18,19 +18,27 @@ fn takes_de(n: u64) -> bool {
     n != 0 && !(1..20).contains(&(n % 100))
 }
 
+/// The values that count things in a text of any id. Another value may have a `de` after it that
+/// is no part of a count (`fața {face} de pe fund`).
+const COUNTS: [&str; 2] = ["n", "passes"];
+
 /// The text `id` of `language`, ready for its values: a Romanian `{n} de găuri` loses the `de`
-/// when the number is 2, and keeps it when the number is 20. Every other text stays as it is.
+/// when the number is 2, and keeps it when the number is 20. It acts on every value of an
+/// `x.other` text and on [`COUNTS`] in the others.
 pub fn counted<'a>(
     language: &str,
     id: &str,
     text: &'a str,
     args: &[(&str, &dyn Display)],
 ) -> Cow<'a, str> {
-    if language != "ro" || !id.ends_with(".other") {
+    if language != "ro" {
         return Cow::Borrowed(text);
     }
     let mut out = Cow::Borrowed(text);
     for (name, value) in args {
+        if !id.ends_with(".other") && !COUNTS.contains(name) {
+            continue;
+        }
         let with = format!("{{{name}}} de ");
         if out.contains(&with) && value.to_string().parse().is_ok_and(|n| !takes_de(n)) {
             out = Cow::Owned(out.replace(&with, &format!("{{{name}}} ")));
@@ -60,8 +68,16 @@ mod tests {
     }
 
     #[test]
+    fn a_romanian_count_in_a_text_with_one_form_has_the_same_rule() {
+        assert_eq!(holes("ro", "x.what", "2"), "2 găuri");
+        assert_eq!(holes("ro", "x.what", "37"), "37 de găuri");
+    }
+
+    #[test]
     fn nothing_else_changes() {
-        assert_eq!(holes("ro", "x.what", "2"), "2 de găuri");
+        let face: [(&str, &dyn std::fmt::Display); 1] = [("face", &3)];
+        let text = "fața {face} de pe fund";
+        assert_eq!(counted("ro", "x.what", text, &face), text);
         assert_eq!(holes("es", "x.other", "2"), "2 de găuri");
         assert_eq!(holes("ro", "x.other", "3, 4"), "3, 4 de găuri");
     }
