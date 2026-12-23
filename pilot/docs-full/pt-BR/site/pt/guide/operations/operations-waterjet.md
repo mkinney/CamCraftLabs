@@ -39,7 +39,7 @@ O azul mostra o deslocamento da operação; o laranja tracejado mostra a aproxim
 | Geometria | Sentido | Externo CW, furos CCW; ou Invertido: externo CCW, furos CW |
 | Geometria | Lado do trecho aberto | Na linha de centro |
 | Geometria | Enviar arcos como linhas | desativado (tolerância de linha 0.01 quando ativado) |
-| Alturas | Distância de segurança (jato desligado) / Topo da chapa / Fundo da chapa | da preparação |
+| Alturas | Altura de segurança (jato desligado) / Topo da chapa / Fundo da chapa | da preparação |
 | Passes | Prender com pontes de fixação | desativado |
 | Entrada no contorno / saída do contorno | Formato da entrada/saída | Arco |
 | Entrada no contorno / saída do contorno | Comprimento da entrada / Comprimento da saída do contorno | 3 / 2 |

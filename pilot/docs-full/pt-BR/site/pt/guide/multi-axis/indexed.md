@@ -23,18 +23,18 @@ O CamCraft tem um único controle na interface para os dois tipos: o grupo **Til
 
 Cada operação tem sua própria inclinação, portanto uma única preparação pode conter várias indexações: defina uma inclinação diferente em cada operação. Alterar a inclinação é uma edição de parâmetro comum, que pode ser desfeita.
 
-**3+1** é uma inclinação com A definido e B em zero em uma máquina com uma mesa da máquina no eixo A (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** define A e B em uma máquina com dois eixos rotativos (`tilthead.mch`).
+**3+1** é uma inclinação com A definido e B em zero em uma máquina com uma mesa rotativa A (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** define A e B em uma máquina com dois eixos rotativos (`tilthead.mch`).
 
 ## O deslocamento de ponto zero em cada indexação
 
-Em uma máquina com eixo rotativo na mesa da máquina, o deslocamento de ponto zero é posicionado no referencial da preparação, e o pós-processador indexado gira a mesa da máquina em torno da linha de centro do eixo rotativo. `tormach.cps` e `haas.cps` escrevem sua trajetória inclinada no referencial indexado, portanto Y0 e Z0 do deslocamento de ponto zero devem estar na linha de centro de A; cada um informa isso em uma nota na primeira indexação. A verificação do giro de indexação parte da mesma premissa: a origem do sistema de coordenadas da peça (WCS) fica na linha do eixo rotativo. Uma preparação cuja origem do sistema de coordenadas da peça está em outro lugar (um primeiro lado com o ponto zero da peça no topo da matéria-prima) informa a distância da origem ao pivô, e a verificação mede a partir dali ([Giro de indexação](@/guide/multi-axis/checks.md#index-swing)).
+Em uma máquina com eixo rotativo de mesa, o deslocamento de ponto zero é posicionado no referencial da preparação, e o pós-processador indexado gira a mesa rotativa em torno da linha de centro do eixo rotativo. `tormach.cps` e `haas.cps` escrevem sua trajetória inclinada no referencial indexado, portanto Y0 e Z0 do deslocamento de ponto zero devem estar na linha de centro de A; cada um informa isso em uma nota na primeira indexação. A verificação do giro de indexação parte da mesma premissa: a origem do sistema de coordenadas da peça (WCS) fica na linha do eixo rotativo. Uma preparação cuja origem do sistema de coordenadas da peça está em outro lugar (um primeiro lado com o ponto zero da peça no topo da matéria-prima) informa a distância da origem ao pivô, e a verificação mede a partir dali ([Giro de indexação](@/guide/multi-axis/checks.md#index-swing)).
 
 A forma como uma indexação é pós-processada depende do pós-processador:
 
 - `tormach.cps` escreve somente A, como `G0 A..`, após uma retirada até o Z seguro da máquina, no início de uma seção. Em uma face indexada, ele não escreve nenhuma palavra A em um movimento de corte. Ele recusa uma inclinação em B ou C, um A além do curso declarado, um arco sob inclinação (uma trajetória inclinada é feita de cordas), um movimento que gire A e não seja um `G0` / `G1` reto, e uma inclinação em uma máquina sem eixo A em torno de X. Um A que gira dentro de uma operação é escrito em `G93` (consulte [4 eixos contínuo](@/guide/multi-axis/continuous-4-axis.md)).
 - `haas.cps` escreve A da mesma forma, como `G53 G0 Z` até o Z seguro da máquina e depois `G0 A..` sozinho, no início de uma seção, com `M11` antes e `M10` depois quando a opção **Use rotary brake codes** está ativada. Ele retorna A para 0 no fim do programa. Ele recusa uma inclinação em B ou C, um A além do curso declarado, um arco, um ciclo fixo ou um movimento de apalpador em um A indexado ou que gire A, um A que gira dentro de uma operação em uma máquina que não declara nenhuma velocidade para o eixo A, e uma inclinação em uma máquina sem eixo A em torno de X. Um A que gira dentro de uma operação é escrito em `G93` (consulte [4 eixos contínuo](@/guide/multi-axis/continuous-4-axis.md)).
 - `fanuc.cps` e `doosan-dnm.cps` com `machine.rtcp` verdadeiro ativam `G43.4` e escrevem os ângulos (consulte [Máquinas, cinemática e TCP](@/guide/multi-axis/machines-and-tcp.md)).
-- `mach4.cps` suporta trabalho indexado AC do tipo mesa-mesa (duas rotações na mesa da máquina) com dados de pivô medidos. Ele recusa movimento rotativo simultâneo. Use o berço basculante (trunnion) de exemplo somente depois de substituir suas dimensões inventadas por valores medidos.
+- `mach4.cps` suporta trabalho indexado AC do tipo mesa-mesa com dados de pivô medidos. Ele recusa movimento rotativo simultâneo. Use o berço basculante (trunnion) de exemplo somente depois de substituir suas dimensões inventadas por valores medidos.
 - Os outros pós-processadores recusam a inclinação.
 
 ## Um DXF em uma preparação 3+2
@@ -66,7 +66,7 @@ Em uma máquina com uma mesa rotativa de eixo A (por exemplo, o arquivo do Torma
 4. Op 3: o mesmo com A = -90.
 5. Execute cada operação e depois use Post.
 
-Em uma mesa da máquina com um único eixo A, esta opção de plano inclinado alcança ângulos A de -90 a 90 graus. Para alcançar a face oposta, use uma segunda preparação com o alinhamento de peça **Flip over X**. Use operações planas sem plano inclinado nessa preparação alinhada; a combinação do alinhamento da preparação com um plano inclinado é recusada.
+Em uma mesa rotativa com um único eixo A, esta opção de plano inclinado alcança ângulos A de -90 a 90 graus. Para alcançar a face oposta, use uma segunda preparação com o alinhamento de peça **Flip over X**. Use operações planas sem plano inclinado nessa preparação alinhada; a combinação do alinhamento da preparação com um plano inclinado é recusada.
 
 ## Receita: um furo em ângulo, 3+2
 

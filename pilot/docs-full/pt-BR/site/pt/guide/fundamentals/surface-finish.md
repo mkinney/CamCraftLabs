@@ -24,7 +24,7 @@ weight = 6
 
 - **Cusp height** é uma configuração das operações de fresagem. Nos tipos de acabamento 3D, ela é o limite que rege o acabamento: as linhas e os níveis são espaçados a partir dela, de modo que a crista fica em torno da altura de crista definida (um pouco maior quando essa altura é grosseira). Quando o passo lateral está em **Auto**, o CamCraft o calcula a partir da altura de crista e da ferramenta pela lei da crista; um passo lateral informado prevalece sobre esse cálculo.
 - **Chord tolerance** está disponível nos padrões de acabamento 3D que oferecem linhas e arcos ajustados. Ela limita o erro de corda quando esses movimentos seguem o modelo. **Auto** usa um quarto da altura de crista. Isso controla a aproximação das curvas, separadamente da altura da crista entre os passes.
-- **Uma verificação de crista** no acabamento 3D informa uma crista que fica fora da tolerância. Ela é mostrada e identificada na operação, mas é uma observação de qualidade e nunca bloqueia o pós-processamento (não é um gouge (corte indevido no modelo) nem uma colisão).
+- **Uma verificação de crista** no acabamento 3D informa uma crista que fica fora da tolerância. Ela é mostrada e identificada na operação, mas é uma observação de qualidade e nunca bloqueia o pós-processamento (não é um gouge (invasão da peça) nem uma colisão).
 - **Stock to leave** é o sobremetal de acabamento.
 - As **Setups** levam a matéria-prima e o deslocamento de ponto zero de uma preparação para outra (**Carry stock and WCS over**), e uma preparação posterior pode ver o material deixado por uma anterior. Consulte [Preparações](@/guide/set-up/setups.md).
 

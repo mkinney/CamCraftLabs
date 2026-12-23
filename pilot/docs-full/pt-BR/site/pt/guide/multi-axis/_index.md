@@ -28,14 +28,14 @@ Dos arquivos de máquina em `assets/machines/`, seis declaram um eixo rotativo. 
 
 | Arquivo de máquina | Eixos rotativos | Observações |
 |---|---|---|
-| `doosan-dnm.mch` (Doosan DNM 5700 + mesa rotativa) | A em torno de X, curso de -360000 a 360000 graus, sem `nose_to_axis` | Uma mesa. Faz par com `doosan-dnm.cps`. O catálogo não informa o valor da distância do nariz ao eixo (nose-to-axis), por isso todas as operações são recusadas até que a preparação declare o seu próprio valor (`SetSetupNoseToAxis`). A máquina simples de 3 eixos é `doosan-dnm-3axis.mch` (Doosan DNM 5700). |
+| `doosan-dnm.mch` (Doosan DNM 5700 + mesa rotativa) | A em torno de X, curso de -360000 a 360000 graus, sem `nose_to_axis` | Mesa rotativa A. Faz par com `doosan-dnm.cps`. O catálogo não informa o valor da distância do nariz ao eixo (nose-to-axis), por isso todas as operações são recusadas até que a preparação declare o seu próprio valor (`SetSetupNoseToAxis`). A máquina simples de 3 eixos é `doosan-dnm-3axis.mch` (Doosan DNM 5700). |
 | `tormach-770mx-microarc4.mch` (Tormach 770MX + microARC 4) | A em torno de X, sem limite de curso declarado para A, `nose_to_axis` de 10.6 polegadas | Uma mesa. Faz par com `tormach.cps`, que indexa o A e pós-processa um A que gira dentro de uma operação (`G93`). O arquivo declara uma velocidade de A de 360 graus por minuto. |
 | `haas-vf2-hrt210.mch` (Haas VF-2 + HRT210) | A em torno de X (`table_rh`), sem limite de curso declarado para A, `nose_to_axis` de 457.6 mm | Uma mesa. Faz par com `haas.cps`, que indexa o A e pós-processa um A que gira dentro de uma operação (`G93`). O arquivo declara uma velocidade de A de 4500 graus por minuto. A máquina simples de 3 eixos é `haas-vf2.mch` (Haas VF-2). |
 | `tilthead.mch` (5 eixos com cabeçote inclinável) | A em torno de X e B em torno de Y, cada um de -120 a 120 graus, movendo o cabeçote | Inclinação cabeçote-cabeçote. A máquina de 5 eixos do conjunto. |
 | `ac-trunnion-mach4.mch` (5 eixos com berço (trunnion) AC (Mach4, exemplo)) | A em torno de X, de -120 a 30 graus, carregando C em torno de Z, de -720 a 720 graus | Berço (trunnion) mesa-mesa para `mach4.cps`, sem controle da ponta da ferramenta. Um exemplo: todos os números são inventados, portanto substitua os cursos, o pivô do A e o deslocamento do C pelos valores medidos da sua máquina. |
 | `millturn.mch` (multitarefa de 5 eixos) | C em torno de Z, de -360 a 360 graus | Torneamento e fresamento (ferramentas acionadas); um eixo C não inclina nada. |
 
-Para adicionar um eixo rotativo ao seu próprio arquivo de máquina, siga [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): informe o componente rotativo com sua direção `axis`, seu `travel` em graus e (para uma mesa da máquina que gira a peça) seu `nose_to_axis`.
+Para adicionar um eixo rotativo ao seu próprio arquivo de máquina, siga [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): informe o componente rotativo com sua direção `axis`, seu `travel` em graus e (para uma mesa rotativa que gira a peça) seu `nose_to_axis`.
 
 ## Páginas relacionadas
 

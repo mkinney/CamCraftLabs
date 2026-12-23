@@ -1,6 +1,6 @@
 +++
 title = "5 eixos simultâneos"
-description = "Swarf, fluxo, contorno e desbaste com o eixo da ferramenta em movimento: ângulo de avanço, inclinação lateral e limite de inclinação."
+description = "Swarf, fluxo, contorno e desbaste com o eixo da ferramenta em movimento: ângulo de antecipação, inclinação lateral e limite de inclinação."
 weight = 4
 +++
 
@@ -10,11 +10,11 @@ weight = 4
 
 > Esta página é uma tradução automática. Nenhum falante nativo a revisou ainda. Se ela for diferente da página em inglês, vale a página em inglês.
 
-Na usinagem simultânea em 5 eixos, o **eixo da ferramenta se move em relação à peça** enquanto os eixos lineares acompanham. A máquina pode girar o cabeçote, a peça ou ambos. O CamCraft tem oito operações para isso: Contorno em 5 eixos, Paralelo em 5 eixos, Fluxo em 5 eixos, Swarf, Swarf avançado, Desbaste em eixos múltiplos, Contorno em eixos múltiplos e Rebarbação em eixos múltiplos, todas no grupo **Multi-axis**. Os ajustes, os valores padrão, o ângulo de avanço, a inclinação lateral, a inclinação máxima, a prevenção de colisões do encabadouro e as recusas de cada operação estão na referência [Operações em eixos múltiplos](@/guide/multi-axis/operations-multiaxis.md). Esta página trata do que essa referência não aborda: o que a máquina e o pós-processador devem oferecer, as verificações e uma receita.
+Na usinagem simultânea em 5 eixos, o **eixo da ferramenta se move em relação à peça** enquanto os eixos lineares acompanham. A máquina pode girar o cabeçote, a peça ou ambos. O CamCraft tem oito operações para isso: Contorno em 5 eixos, Paralelo em 5 eixos, Fluxo em 5 eixos, Swarf, Swarf avançado, Desbaste em eixos múltiplos, Contorno em eixos múltiplos e Rebarbação em eixos múltiplos, todas no grupo **Multi-axis**. Os ajustes, os valores padrão, o ângulo de antecipação, a inclinação lateral, a inclinação máxima, a prevenção de colisões do encabadouro e as recusas de cada operação estão na referência [Operações em eixos múltiplos](@/guide/multi-axis/operations-multiaxis.md). Esta página trata do que essa referência não aborda: o que a máquina e o pós-processador devem oferecer, as verificações e uma receita.
 
 ## O que é necessário
 
-- Uma máquina que inclina em duas direções: `tilthead.mch` é o único arquivo fornecido com dois eixos rotativos basculantes. O trunnion de exemplo `ac-trunnion-mach4.mch` inclina com A e gira a peça com C, mas seu pós-processador `mach4.cps` recusa um movimento simultâneo. Os arquivos Doosan e microARC 4 têm uma única mesa da máquina no eixo A, que só consegue atingir uma pose no plano transversal a A; a verificação da máquina recusa uma pose que ela não consegue atingir.
+- Uma máquina que inclina em duas direções: `tilthead.mch` é o único arquivo fornecido com dois eixos rotativos basculantes. O trunnion de exemplo `ac-trunnion-mach4.mch` inclina com A e gira a peça com C, mas seu pós-processador `mach4.cps` recusa um movimento simultâneo. Os arquivos Doosan e microARC 4 têm uma única mesa rotativa A, que só consegue atingir uma pose no plano transversal a A; a verificação da máquina recusa uma pose que ela não consegue atingir.
 - Um pós-processador que escreva TCP: `fanuc.cps` ou `doosan-dnm.cps`. Nenhum dos outros pós-processadores fornecidos tem este modo de 5 eixos simultâneos. Os pós-processadores Tormach e Haas suportam trabalho contínuo com o eixo A em torno de X, que é um modo diferente. O pós-processador Mach4 suporta apenas trabalho AC indexado. O pós-processador Haas também escreve um trecho simultâneo em uma mesa basculante A B sem TCP: ele próprio calcula as posições das articulações e as escreve em tempo inverso G93 (consulte [Pós-processamento](@/guide/check-and-post/posting.md)).
 
 ## Checks
@@ -25,7 +25,7 @@ Consulte [Verificações](@/guide/multi-axis/checks.md). Em resumo: a verificaç
 
 1. Monte `tilthead.mch` com `fanuc.cps` ou `doosan-dnm.cps`.
 2. Importe uma peça com uma parede regrada (uma parede lateral em forma de pá ou cônica).
-3. Adicione **Swarf** com uma fresa esférica como ferramenta. Deixe o ângulo de ataque e a inclinação lateral em zero, defina Max tilt como 90 e deixe **Stepover** vazio para que Cusp height o determine.
+3. Adicione **Swarf** com uma fresa esférica como ferramenta. Deixe o ângulo de antecipação e a inclinação lateral em zero, defina Max tilt como 90 e deixe **Stepover** vazio para que Cusp height o determine.
 4. Execute a operação. Se o modelo tiver dupla curvatura, a mensagem de recusa aponta isso; use então **5-Axis Parallel**.
 5. Faça o pós-processamento e, antes de cortar, leia o resultado da verificação da máquina e todos os avisos.
 

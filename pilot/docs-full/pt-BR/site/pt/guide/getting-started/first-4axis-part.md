@@ -50,7 +50,7 @@ O CamCraft não cria uma preparação para cada ângulo. Uma única preparação
 
 ## Máquina, pós-processador e unidade
 
-1. **Monte a máquina.** No navegador, clique na linha **Machine**. Na lista **Library**, escolha `Tormach 770MX + microARC 4`. A máquina é montada imediatamente. O arquivo de máquina declara um eixo rotativo chamado A, em torno de X, sem limite de curso (o PathPilot trata A como contínuo, sem limite de software). Ele também declara `nose_to_axis` 10.6 (polegadas, do nariz do fuso até a linha de centro de A, no topo de Z). A [verificação do giro na indexação](@/guide/multi-axis/checks.md) usa esse número.
+1. **Monte a máquina.** No Browser, clique na linha **Machine**. Na lista **Library**, escolha `Tormach 770MX + microARC 4`. A máquina é montada imediatamente. O arquivo de máquina declara um eixo rotativo chamado A, em torno de X, sem limite de curso (o PathPilot trata A como contínuo, sem limite de software). Ele também declara `nose_to_axis` 10.6 (polegadas, do nariz do fuso até a linha de centro de A, no topo de Z). A [verificação do giro na indexação](@/guide/multi-axis/checks.md) usa esse número.
 2. **Escolha o pós-processador.** No navegador, clique na linha **Post** e escolha `Tormach PathPilot` na lista.
 3. **Defina a unidade.** Clique em {{ <icon name="tree-stock" /> }} **Stock** na faixa de opções. Na linha **Units**, escolha **Inches**. A unidade do documento também é a unidade do programa pós-processado, por isso este programa começa com `G20`.
 
@@ -298,7 +298,7 @@ A saída contínua de 4 eixos para o microARC 4 é suportada. Quatro testes de m
 
 Outras limitações atuais do trabalho indexado:
 
-- A operação de broca (Drill) não aceita inclinação, portanto um furo em uma face lateral não é um ciclo de furação. Consulte [Trabalho indexado](@/guide/multi-axis/indexed.md).
+- A operação de furação (Drill) não aceita inclinação, portanto um furo em uma face lateral não é um ciclo de furação. Consulte [Trabalho indexado](@/guide/multi-axis/indexed.md).
 - A simulação da matéria-prima não avalia um programa inclinado (acima).
 
 ## Imagens a adicionar

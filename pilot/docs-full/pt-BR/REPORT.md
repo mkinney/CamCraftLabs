@@ -15,15 +15,75 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 10 class A in 5054 warning segments (0.20 in 100).
+Read 2 made 10 class A corrections in 5054 warning segments (0.20 in 100). By the rule of the run (more than 1 in 100) a third read was not needed; it was done all the same.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 527 | 527 | 0 | 1 / 11 (12) | 1 / 2 (3) | not run | 2 / 5 |
-| site/content | 4670 | 4644 | 26 | 30 / 64 (92) | 9 / 30 (38) | not run | 13 / 70 |
+| docs/user-guide | 527 | 527 | 0 | 1 / 11 (12) | 1 / 2 (3) | 0 / 14 (14) | 2 / 12 |
+| site/content | 4670 | 4670 | 0 (26 after the first round) | 30 / 64 (92) | 9 / 30 (38) | 0 / 62 (61) | 14 / 96 |
+
+No segment is open. The first version of this table had 4644 accepted and 26 still refused for `site/content`; at that
+commit `status` already gave 0 segments to translate and `build` left 0 in English: the refused ones had been answered
+later in the run. `status` gives 0 after read 3 too. The segments whose text is still the same as the English are names of
+products, options and operations, and messages that the program prints.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, `only`, `not`, `never`,
+  `must`, an order word, an axis, a direction, a side (`climb`, `conventional`, `left`, `right`, `inside`, `outside`), a
+  sign, a limit, a clamp, a spindle, a rapid, a retract, a collision or a gouge. That is 3486 of the 5227 segments with words
+  (292 of the user guide, 3194 of the site), in 44 parts of about 80, one reader for each part, with `rules.md` and a list of
+  20 errors that came back. For each segment the reader wrote down the English words that carry the instruction and the
+  Portuguese words for them; a script checked that no segment was left out.
+- **Test of the readers:** a script put 132 faults (a lost "não" or "somente", before/after, above/below, at least/at most,
+  deve/pode, inside/outside and so on; 3 in each part) into the readers' copies. The readers found 127. Of the 5 that they
+  missed, 4 had lost "somente" or "apenas" and 1 had lost "não". So a script also looked in all 5227 segments for `only`,
+  `not`, `never`, `must`, `unless`, `until`, `before`, `after`, `at least`, `at most` and the side words with no Portuguese
+  word for them; it found no lost word. The true text of the 132 segments was read in 2 more parts.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers (different segments) | 0 | 76 | 75 |
+| Same faults in other segments, and the terms of the PR review, found by a search | 0 | 52 | 52 |
+| Second look by fresh readers at the 127 changed segments | 0 | 2 | 2 |
+
+Each correction was compared with the English before it was applied, and some got other words than the reader proposed. All
+went through `plan` and `apply`. The readers also gave class A to 6 segments, each time for the fault that the script had
+planted there; the true text of these 6 had only a class B fault. Class A is not above 10, so there was no read 4.
+The 2 segments of the second look and 1 glossary word (`4a211dffd50d9858`) were changed after it and not read again.
+
+What was wrong:
+
+- **The table of an A or B axis** was *mesa da máquina*, which does not turn. Now *mesa rotativa*.
+- **Lead angle** was *ângulo de avanço*, which reads as the feed, *ângulo de ataque* or *antecipação*. Now *ângulo de
+  antecipação* everywhere, the word that the table of parameters had for **Tool lead angle**.
+- **The program's setup** was *fixação da peça* (workholding). Now *preparação*.
+- **Peck drilling** was *perfuração profunda com quebra de cavacos*, another cycle. Now *furação intermitente (pica-pau)*.
+- **Gouge** was *sobrecorte*, which is the wanted Overcut, or *corte indevido*. Now *invasão*.
+- **The Drill operation** was *broca*, the tool. Now *furação* or *Drill*.
+- **Clearance as a height or plane** was a distance in 6 segments. Now *plano*, *Z* or *altura de segurança*.
+- **Single ones:** air as a place was an air cut (`c39cab9d39277395`); material left after a cut was *sobremetal*; the stock to
+  leave was *matéria-prima* (`7ca2575eaa070f3a`); "wrapped A" was *A envolvido*; the Browser panel read as a web browser;
+  two explanations in brackets that the English does not have.
+- **From the PR review:** a mesh as *grelha* (now *malha*), a tab of the app as *guia* (now *aba*), *sobre-metal* (now
+  *sobremetal*), Slot Undercut with two names, and the two references of the Agie page that did not agree with their
+  headings. These were the 2 page errors.
+
+Not taken: `d93f182104832804` ("Hop below clearance"): the reader added a height that the English does not name.
+
+**Still open for the native reader.** Operation names are in English in some segments and in Portuguese in others. Stock is
+*matéria-prima* and *material bruto*, a shank is *haste* and *encabadouro*. *Ângulo de antecipação* for the lead angle is
+uniform now, but whether a Brazilian shop says so is a question for a native reader. Not read a third time: the 1741
+segments that the script did not list. This is not a native review.
+
+**To build again:** the tool names the language `pt`, so copy the memory folder `pt-BR` to a folder `pt` first and give
+its parent as `--memory`.
 
 ## Glossary flags kept, with the reason
 
@@ -102,11 +162,46 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` b88ddbaec3b11ced: "taper (chamfer) mill" is the name of a cutter type; the standard shop name is "fresa cônica", the adjective of the glossary word "cone"; the nouns "conicidade" and "cone" (amount of taper, spindle/holder cone, wire tilt) do not name this tool. (other sense: taper)
 - `site/content` 5394f983c31bb89d: regional: pt-BR - mesh (STL triangle surface) is "malha" in Brazilian CAD/CAM usage; "grelha" is the European Portuguese word and reads as a grill or grate in Brazil. (other sense: mesh)
 - `site/content` ddd1a197cbbc5645: "face" here is the machine surface the rotary is bolted to, correctly "face" in Portuguese; "faceamento" is the facing operation and would be wrong. (other sense: face)
+- `docs/user-guide` ff68ce31c13bea25: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` 7ac364d711f0909c: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` c34b671e8f098525: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` 2ecd4e6451e0a9cb: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` a1e4c53dbf2fcac3: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` afc23801e6f72d92: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `docs/user-guide` abb60ef269c7d8e9: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `site/content` b4bdd31c7cf35052: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 432fd8fdc3779530: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 25bd01a5bd9d1b2a: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 205845ad39e6503e: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 27c815ccd2ee916d: peck drilling backs out to clear chips; the glossary phrase names deep drilling with chip breaking, another cycle, and Brazilian shops say 'furação'. (other sense: peck; read 3)
+- `site/content` ddbe3116657b9a0b: peck drilling backs out to clear chips; the glossary phrase names deep drilling with chip breaking, another cycle, and Brazilian shops say 'furação'. (other sense: peck; read 3)
+- `site/content` 88a0e8095d082f96: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` fee08868596de756: peck drilling backs out to clear chips; the glossary phrase names deep drilling with chip breaking, another cycle, and Brazilian shops say 'furação'. (other sense: peck; read 3)
+- `site/content` dcba215915e4322c: peck drilling backs out to clear chips; the glossary phrase names deep drilling with chip breaking, another cycle, and Brazilian shops say 'furação'. 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: peck, drill; read 3)
+- `site/content` 9247485971a34f42: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` c39cab9d39277395: air is the place outside the stock, not a move that cuts nothing. (other sense: air; read 3)
+- `site/content` 08a0052f709f5503: peck drilling backs out to clear chips; the glossary phrase names deep drilling with chip breaking, another cycle, and Brazilian shops say 'furação'. (other sense: peck; read 3)
+- `site/content` ea89793c0a077b28: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `site/content` 3563a144edf01e0b: 'table-table' is the type of a kinematic with two rotary tables, 'mesa-mesa'; the machine's own table is not meant. (other sense: table; read 3)
+- `site/content` f00a860c7febeef1: the table here is the rotary table of an A or B axis; 'mesa da máquina' names the machine's own table, which does not turn, so 'mesa rotativa' is right. (other sense: table; read 3)
+- `site/content` af51598d694ffbdf: regional: pt-BR; a mesh is 'malha' in Brazil, 'grelha' reads as a grill. (other sense: mesh; read 3)
+- `site/content` c12a7a1bac00303d: regional: pt-BR; a mesh is 'malha' in Brazil, 'grelha' reads as a grill. (other sense: mesh; read 3)
+- `site/content` 813fcc361470c5a0: the lead-out leaves a spiral, not a contour, so 'saída' alone is right. (other sense: lead-out; read 3)
+- `site/content` e199c01b4cdd3eec: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 9766c860a61168d9: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 01f5e2c01a9969a2: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` f7917fff48a3dc54: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` a8bc44d8e7734de6: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` 896f35fbd46d417b: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` c495255aad64987f: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` 75e51b9e1799d22e: clearance here is a plane or a height, not a distance, so 'plano', 'Z' or 'altura de segurança' is right. (other sense: clearance; read 3)
+- `site/content` 68aaf4d0f831edc6: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
+- `site/content` 23e032b79f19a45d: 'Drill' is the operation (furação), not the cutting tool that 'broca' names. (other sense: drill; read 3)
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 632 uses, 492 ok, 140 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 8291 uses, 6647 ok, 1641 other sense, 3 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 632 uses, 485 ok, 147 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8291 uses, 6619 ok, 1672 other sense, 0 violations.
 
 ## Time and tokens
 
@@ -117,5 +212,6 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read1 | 100 | 400 | 2316359 | 2954534 | 152365 | 22.17 | 25 |
 | read2 | 100 | 400 | 2245398 | 2941892 | 119685 | 20.95 | 21 |
 | retry | 77 | 318 | 799782 | 1404376 | 152158 | 4.86 | 16 |
+| read3 | 48 | 96 | 1223964 | 90842 | 379462 | 17.40 | 44 |
 
-Wall time: 2026-12-23 09:49 PST to 2026-12-23 10:51 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time without read 3: 2026-12-23 09:49 PST to 2026-12-23 10:51 PST. List price is what the tokens would cost on the API; the run used a subscription.

@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Esta página é uma tradução automática. Nenhum falante nativo a revisou ainda. Se ela for diferente da página em inglês, vale a página em inglês.
 
-Esta página é a referência de **Probe**, no grupo **Drilling** da faixa de opções de [operações](@/guide/operations/_index.md). Para as guias em si e o que um clique seleciona, consulte essa página; para o significado geral de uma recusa, consulte [Como ler uma recusa](@/guide/reference/refusals.md).
+Esta página é a referência de **Probe**, no grupo **Drilling** da faixa de opções de [operações](@/guide/operations/_index.md). Para as abas em si e o que um clique seleciona, consulte essa página; para o significado geral de uma recusa, consulte [Como ler uma recusa](@/guide/reference/refusals.md).
 
 Os comprimentos estão em mm (polegadas em um documento em polegadas), os avanços em mm/min (in/min).
 
@@ -31,7 +31,7 @@ O azul mostra o deslocamento da operação; o laranja tracejado mostra a aproxim
 
 **A ferramenta.** Um apalpador de toque; qualquer outra coisa é recusada: "a probe operation mounts a touch probe, not a ..." (uma operação de apalpação monta um apalpador de toque, não outra ferramenta). O diâmetro da esfera do estilete é o diâmetro da ferramenta.
 
-**Seleções.** Um elemento na guia Geometry serve de ponto de partida para a operação; a seleção grava o modo, as direções e o contato esperado, e um único desfazer reverte tudo:
+**Seleções.** Um elemento na aba Geometry serve de ponto de partida para a operação; a seleção grava o modo, as direções e o contato esperado, e um único desfazer reverte tudo:
 
 - uma face plana: um toque **Face** contra a sua normal voltada para fora;
 - uma aresta reta: um toque **Edge** na face lateral abaixo dela;

@@ -17,9 +17,9 @@ Uma operação é uma etapa de usinagem: uma ferramenta, uma área a cortar e a 
 
 | Grupo | Operações |
 |---|---|
-| Fresagem 2D | Faceamento, Contorno, Bolsão, Ranhura, Ranhura trocoidal, Rebaixo de ranhura, Traçado, Adaptativo, Offset, Gravação, Entalhe em V, Chanfro, Circular, Rosca |
+| Fresagem 2D | Faceamento, Contorno, Bolsão, Ranhura, Ranhura trocoidal, Contradesmolde de ranhura, Traçado, Adaptativo, Offset, Gravação, Entalhe em V, Chanfro, Circular, Rosca |
 | Fresagem 3D | Bolsão 3D, Acabamento 3D, Rebarbação |
-| Furação | Broca, Mandrilamento, Sonda |
+| Furação | Furação, Mandrilamento, Sonda |
 | Eixos múltiplos | Contorno 5 eixos, Paralelo 5 eixos, Swarf, Swarf avançado, Contorno rotativo, Paralelo rotativo, Offset rotativo, Fluxo rotativo, Guiado rotativo, Desbaste em eixos múltiplos, Fluxo 5 eixos, Contorno em eixos múltiplos, Rebarbação em eixos múltiplos |
 | Torneamento | Faceamento, Desbaste de perfil, Acabamento de perfil, Desbaste de canal, Acabamento de canal, Separação da peça, Rosqueamento, Chanfro, Cone, Multipasses, Forma, Mandrilamento |
 | Plasma | Perfil a plasma, Marcação de centro |
@@ -30,7 +30,7 @@ Uma operação é uma etapa de usinagem: uma ferramenta, uma área a cortar e a 
 
 Cada tipo de fresagem 3D tem sua própria seção, com suas configurações, valores padrão e recusas comuns, em [Operações de fresagem 3D](@/guide/operations/operations-3d.md).
 
-Alguns tipos oferecem várias estratégias. Os tipos 3D abrangem desbaste adaptativo por nível, linha d'água, paralelo, crista constante, radial, espiral, morph, fluxo, lápis e acabamento de áreas íngremes e planas. A operação de broca abrange ciclos de pontoteamento, furação, furação intermitente (pica-pau), furação profunda, rosqueamento com macho e mandrilamento, e **Detect holes** localiza para você os furos no modelo. As operações de fresagem também podem ser indexadas (3+2) em um plano inclinado em uma máquina que permita a inclinação.
+Alguns tipos oferecem várias estratégias. Os tipos 3D abrangem desbaste adaptativo por nível, linha d'água, paralelo, crista constante, radial, espiral, morph, fluxo, lápis e acabamento de áreas íngremes e planas. A operação de furação abrange ciclos de pontoteamento, furação, furação intermitente (pica-pau), furação profunda, rosqueamento com macho e mandrilamento, e **Detect holes** localiza para você os furos no modelo. As operações de fresagem também podem ser indexadas (3+2) em um plano inclinado em uma máquina que permita a inclinação.
 
 Cada tipo de fresagem 2D e de furo tem sua própria seção, com suas configurações, valores padrão e recusas comuns, em [Operações de fresagem 2D](@/guide/operations/operations-2d.md).
 
@@ -42,7 +42,7 @@ A página de uma operação agrupa suas configurações em abas. Um tipo mostra 
 
 As abas são:
 
-- **Geometry:** a ferramenta e o que cortar (o corte). Selecione faces, arestas ou laços na janela de visualização e depois defina a contenção, o offset, a extensão e os limites extras ou abertos quando o tipo tiver uma área. Com **Source** definido como Selection, o botão **Align WCS (3-2-1)** aparece apenas nos tipos que aceitam seleções de ponto zero (uma face plana, uma cadeia de arestas retas e um vértice ou furo). Fluxo rotativo, Guiado rotativo, Contorno em eixos múltiplos, Contorno a fio, Queima por penetração e Queima lateral por penetração não aceitam essas seleções e, por isso, não mostram o botão.
+- **Geometry:** a ferramenta e o que cortar. Selecione faces, arestas ou laços na janela de visualização e depois defina a contenção, o offset, a extensão e os limites extras ou abertos quando o tipo tiver uma área. Com **Source** definido como Selection, o botão **Align WCS (3-2-1)** aparece apenas nos tipos que aceitam seleções de ponto zero (uma face plana, uma cadeia de arestas retas e um vértice ou furo). Fluxo rotativo, Guiado rotativo, Contorno em eixos múltiplos, Contorno a fio, Queima por penetração e Queima lateral por penetração não aceitam essas seleções e, por isso, não mostram o botão.
 - **Heights:** as alturas de distância de segurança, de retirada, superior e inferior, e a partir de onde cada uma é medida.
 - **Passes:** largura de corte, profundidade de corte, sobremetal e as configurações de estratégia próprias do tipo.
 - **Lead in / Lead out:** como a ferramenta entra, se move entre os níveis e faz a saída do contorno ao deixar o corte, e as ligações entre os cortes.
@@ -74,7 +74,7 @@ As operações são pós-processadas na ordem em que o navegador as lista. Qual 
 
 ## Receitas de corte
 
-Uma receita de corte guarda as configurações de uma operação que cortou bem, para que você possa usá-las novamente em outra geometria (outro corte). Ela contém o tipo da operação, sua ferramenta, todos os parâmetros (profundidades, profundidade de corte, avanços, pontes de fixação, entradas e saídas, rampas) e o material da peça em vigor. As receitas são mantidas em sua própria biblioteca de receitas, não no documento.
+Uma receita de corte guarda as configurações de uma operação que cortou bem, para que você possa usá-las novamente em outra geometria. Ela contém o tipo da operação, sua ferramenta, todos os parâmetros (profundidades, profundidade de corte, avanços, pontes de fixação, entradas e saídas, rampas) e o material da peça em vigor. As receitas são mantidas em sua própria biblioteca de receitas, não no documento.
 
 - **Salvar:** clique com o botão direito em uma operação no navegador e escolha **Save as Cut Recipe** (salvar como receita de corte). Digite um **Recipe name** e clique em **Save**. Se o nome já existir na biblioteca, é pedida uma confirmação antes de substituir essa receita.
 - **Aplicar:** clique com o botão direito na linha **Operations** e escolha **Apply Cut Recipe…** (aplicar receita de corte). Escolha uma receita e depois clique em **Apply to Current Pick** para adicionar a operação no modelo ou na geometria que você selecionou antes de abrir a lista, ou em **Apply to Stock**. A nova operação é uma única etapa de desfazer e só é gerada quando você a gera.

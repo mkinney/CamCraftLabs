@@ -193,7 +193,7 @@ O pós-processamento e **Verify** refazem essa verificação em relação aos di
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
-**Significado.** O verificador Envelope verificou, em relação ao sólido do modelo, se há sobrecortes nos movimentos de corte retos e com ferramenta na vertical de fresas de topo reto ou toroidais (movimentos em arco ou inclinados são reprovados por precaução como sobrecortes), mas não mediu o sobremetal remanescente para essas fresas. Ele o mede para uma operação 3D Finish Waterline na profundidade de corte informada nela; mesmo assim, você ainda vê este aviso nesse caso quando o modelo tem mais faces do que a verificação amostra, ou uma face voltada para baixo dentro dos níveis. O `verify` do MCP informa isso como o tipo `rest_unjudged`.
+**Significado.** O verificador Envelope verificou, em relação ao sólido do modelo, se há invasões nos movimentos de corte retos e com ferramenta na vertical de fresas de topo reto ou toroidais (movimentos em arco ou inclinados são reprovados por precaução como invasões), mas não mediu o material remanescente para essas fresas. Ele o mede para uma operação 3D Finish Waterline na profundidade de corte informada nela; mesmo assim, você ainda vê este aviso nesse caso quando o modelo tem mais faces do que a verificação amostra, ou uma face voltada para baixo dentro dos níveis. O `verify` do MCP informa isso como o tipo `rest_unjudged`.
 
 **Correção.** Como o sobremetal remanescente não medido nunca é tratado como zero, este aviso bloqueia o pós-processamento. Use uma fresa esférica nas operações de acabamento Envelope, ou verifique o modo da operação e o tipo de ferramenta antes de pós-processar.
 

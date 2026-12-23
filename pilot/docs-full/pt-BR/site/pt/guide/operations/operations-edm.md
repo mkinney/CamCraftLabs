@@ -140,7 +140,7 @@ Em **Passes**, confirme **Both pieces clamped through all passes** e **Stock cen
 
 ### Dois punções em um trabalho
 
-Use duas operações **Wire Contour** na mesma matéria-prima de 20 mm e na mesma fixação da peça. Selecione um punção completo diferente para cada operação. Use o mesmo fio e a mesma condição QN2. Informe o furo de passagem do fio e confirme a captura de cada punção. As áreas de corte devem ter um espaço livre entre si ao longo de X ou Y. Cada área inclui o punção, o seu furo e a sua entrada, o canto de desbaste mais distante e o raio do fio. O CamCraft recusa o trabalho inteiro se as áreas não puderem ser separadas ao longo de nenhum dos dois eixos.
+Use duas operações **Wire Contour** na mesma matéria-prima de 20 mm e na mesma preparação. Selecione um punção completo diferente para cada operação. Use o mesmo fio e a mesma condição QN2. Informe o furo de passagem do fio e confirme a captura de cada punção. As áreas de corte devem ter um espaço livre entre si ao longo de X ou Y. Cada área inclui o punção, o seu furo e a sua entrada, o canto de desbaste mais distante e o raio do fio. O CamCraft recusa o trabalho inteiro se as áreas não puderem ser separadas ao longo de nenhum dos dois eixos.
 
 Use um nome de trabalho com até sete letras maiúsculas ou dígitos, começando com uma letra. O trabalho tem dois objetos ISO, um SBR e um SBL. Atribua a tecnologia e verifique no comando a sequência de liberação de cada trabalho.
 

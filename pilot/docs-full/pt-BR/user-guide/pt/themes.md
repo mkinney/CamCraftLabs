@@ -84,7 +84,7 @@ O carregador recusa um arquivo, informando o nome dele, quando uma cor não é `
 | `close_hover` | Preenchimento do botão de fechar de uma janela flutuante sob o cursor |
 | `close_ink` | A cruz em um botão de fechar sob o cursor |
 
-Um tema não define as cores que têm um significado: as cores de resultado de uma simulação (limpo, material restante, sobrecorte, não avaliado), os tipos de movimento (avanço, avanço rápido, mergulho), a seleção, as funções dos limites e o texto de aviso, de erro e de item ausente das páginas. Cada modo de visão de cores (View preferences) tem o seu próprio conjunto fixo, e cada conjunto é testado para que essas cores continuem distinguíveis para aquele tipo de visão. Um arquivo de tema com uma chave dessas é recusado com "unknown token" (token desconhecido).
+Um tema não define as cores que têm um significado: as cores de resultado de uma simulação (limpo, material restante, invasão, não avaliado), os tipos de movimento (avanço, avanço rápido, mergulho), a seleção, as funções dos limites e o texto de aviso, de erro e de item ausente das páginas. Cada modo de visão de cores (View preferences) tem o seu próprio conjunto fixo, e cada conjunto é testado para que essas cores continuem distinguíveis para aquele tipo de visão. Um arquivo de tema com uma chave dessas é recusado com "unknown token" (token desconhecido).
 
 ## Geometria (`geometry`, em pontos)
 
@@ -107,8 +107,8 @@ Para deixar toda a interface maior ou menor, não altere esses tamanhos. Use **S
 | `font_caption` | Legenda de grupo da faixa de opções | 6 a 32 |
 | `font_row` | Rótulo de uma linha do navegador | 6 a 32 |
 | `font_row_suffix` | Sufixo de uma linha do navegador | 6 a 32 |
-| `ribbon_tab_h` | Altura da linha de guias da faixa de opções | 12 a 48 |
-| `ribbon_cell_top_gap` | Espaço entre a linha de guias e as células | 0 a 24 |
+| `ribbon_tab_h` | Altura da linha de abas da faixa de opções | 12 a 48 |
+| `ribbon_cell_top_gap` | Espaço entre a linha de abas e as células | 0 a 24 |
 | `ribbon_caption_gap` | Espaço entre a caixa da célula e a linha da legenda | 0 a 24 |
 | `ribbon_caption_row_h` | Altura da linha da legenda | 12 a 48 |
 | `ribbon_bottom_gap` | Espaço abaixo da linha da legenda | 0 a 24 |
@@ -122,13 +122,13 @@ Para deixar toda a interface maior ou menor, não altere esses tamanhos. Use **S
 | `highlight_stroke_px` | Espessura do traço de uma linha indicadora ativa, de um destaque de linha e de um destino de soltura | 0.5 a 8 |
 | `window_margin` | Espaço entre a borda de uma janela flutuante e o seu conteúdo | 0 a 24 |
 | `status_h` | Altura da barra de status inferior | 16 a 64 |
-| `ribbon_tab_pad_x` | Espaço de cada lado do nome de uma guia da faixa de opções | 2 a 32 |
-| `ribbon_tab_gap` | Espaço entre duas guias da faixa de opções | 0 a 24 |
-| `ribbon_tab_stroke` | Espessura do sublinhado da guia ativa da faixa de opções | 1 a 8 |
+| `ribbon_tab_pad_x` | Espaço de cada lado do nome de uma aba da faixa de opções | 2 a 32 |
+| `ribbon_tab_gap` | Espaço entre duas abas da faixa de opções | 0 a 24 |
+| `ribbon_tab_stroke` | Espessura do sublinhado da aba ativa da faixa de opções | 1 a 8 |
 
 Os botões e os rótulos de grupo da faixa de opções usam os tamanhos da faixa de opções do kit SolidCraft (#5889). As configurações `cell_h`, `cell_w`, `glyph_px`, `font_label_min`, `ribbon_cell_top_gap`, `ribbon_caption_gap`, `ribbon_caption_row_h` e `ribbon_bottom_gap` ainda são carregadas de um arquivo de tema, mas a faixa de opções não as usa.
 
-As configurações das guias de operação `op_tab_h`, `op_tab_pad_x`, `op_tab_gap`, `op_tab_bottom_gap`, `op_tab_icon_px`, `op_tab_icon_gap`, `op_tab_radius` e `font_op_tab` não existem mais (#5962). Um arquivo de tema que as contém ainda é carregado. O CamCraft as ignora e registra cada uma delas.
+As configurações das abas de operação `op_tab_h`, `op_tab_pad_x`, `op_tab_gap`, `op_tab_bottom_gap`, `op_tab_icon_px`, `op_tab_icon_gap`, `op_tab_radius` e `font_op_tab` não existem mais (#5962). Um arquivo de tema que as contém ainda é carregado. O CamCraft as ignora e registra cada uma delas.
 
 ---
 

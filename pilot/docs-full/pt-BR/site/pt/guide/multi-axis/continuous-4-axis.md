@@ -28,11 +28,11 @@ Os outros pós-processadores fornecidos gravam uma palavra F simples, sem conver
 
 ## Pós-processadores para movimentos rotativos contínuos
 
-Os pós-processadores com saída TCP gravam um eixo rotativo que muda durante o corte: `fanuc.cps` e `doosan-dnm.cps`. O `tormach.cps` grava, sem TCP, um A em torno de X que muda dentro de uma operação: ele próprio converte cada ponto para o sistema de coordenadas da mesa da máquina, mantém a contagem de A além de 360 (o PathPilot não reinicia a contagem de A) e grava os movimentos que giram o A em tempo inverso (`G93`), limitados pelo avanço e pela velocidade de A declarada para a máquina. O `haas.cps` também pós-processa movimentos contínuos de A em torno de X sem TCP, com as regras de avanço acima. Os pós-processadores que não suportam esse modo o recusam. Consulte [Máquinas, cinemática e TCP](@/guide/multi-axis/machines-and-tcp.md).
+Os pós-processadores com saída TCP gravam um eixo rotativo que muda durante o corte: `fanuc.cps` e `doosan-dnm.cps`. O `tormach.cps` grava, sem TCP, um A em torno de X que muda dentro de uma operação: ele próprio converte cada ponto para o sistema de coordenadas da mesa rotativa, mantém a contagem de A além de 360 (o PathPilot não reinicia a contagem de A) e grava os movimentos que giram o A em tempo inverso (`G93`), limitados pelo avanço e pela velocidade de A declarada para a máquina. O `haas.cps` também pós-processa movimentos contínuos de A em torno de X sem TCP, com as regras de avanço acima. Os pós-processadores que não suportam esse modo o recusam. Consulte [Máquinas, cinemática e TCP](@/guide/multi-axis/machines-and-tcp.md).
 
 ## Checks
 
-As operações rotativas executam uma verificação de campo radial: a faixa da fresa em relação à superfície ajustada, à matéria-prima e à peça, em busca de sobrecortes. Uma malha importada mais grosseira do que o prometido tem o seu excesso descontado da margem admissível da verificação e, além desse limite, a operação é recusada. A matéria-prima é o sólido de matéria-prima da preparação.
+As operações rotativas executam uma verificação de campo radial: a faixa da fresa em relação à superfície ajustada, à matéria-prima e à peça, em busca de invasões. Uma malha importada mais grosseira do que o prometido tem o seu excesso descontado da margem admissível da verificação e, além desse limite, a operação é recusada. A matéria-prima é o sólido de matéria-prima da preparação.
 
 ## Faces das extremidades e a placa
 
@@ -62,13 +62,13 @@ Esta página ainda não tem nenhuma leitura de simulador para um programa do lad
 4. Adicione **Rotary Parallel** com a ferramenta esférica, Cusp height 0.05 e as inclinações de avanço e lateral em zero.
 5. Execute as duas e leia as recusas, se houver. Pós-processe com o pós-processador Doosan.
 
-Para desbastar com os mesmos passes que fazem o acabamento da peça, defina uma **Stepdown (radial)** na aba Passes de um Rotary Parallel, no lugar do Rotary Offset, com um **Stock to leave** para o acabamento. Ele então corta os passes em níveis, do raio externo da matéria-prima até o sobremetal a deixar, e pula os movimentos que só fariam corte em vazio. Termine com um segundo Rotary Parallel sem profundidade de corte. Consulte [Profundidade de corte no Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
+Para desbastar com os mesmos passes que fazem o acabamento da peça, defina uma **Stepdown (radial)** na aba Passes de um Rotary Parallel, no lugar do Rotary Offset, com um **Stock to leave** para o acabamento. Ele então corta os passes em níveis, do raio externo da matéria-prima até o sobremetal a deixar, e pula os movimentos que só fariam corte em vazio. Faça o acabamento com um segundo Rotary Parallel sem profundidade de corte. Consulte [Profundidade de corte no Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
 
 <a id="rotary-flow"></a>
 
 ## Rotary Flow
 
-Escolha **Rotary Flow** no grupo **Multi-axis** do aplicativo de desktop ou crie uma operação `rotary_flow` por meio do MCP. Use uma ferramenta de ponta esférica e selecione cadeias-guia no modelo. Duas cadeias delimitam uma faixa; três ou mais usinam faixas sucessivas. Uma única cadeia helicoidal pode definir uma revolução completa. A operação verifica a esfera ao longo do seu percurso em relação à peça. Os controles de eixo, as configurações e as recusas dessa operação estão na [referência do Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
+Escolha **Rotary Flow** no grupo **Multi-axis** do aplicativo de desktop ou crie uma operação `rotary_flow` por meio do MCP. Use como ferramenta uma fresa esférica e selecione cadeias-guia no modelo. Duas cadeias delimitam uma faixa; três ou mais usinam faixas sucessivas. Uma única cadeia helicoidal pode definir uma revolução completa. A operação verifica a esfera ao longo do seu percurso em relação à peça. Os controles de eixo, as configurações e as recusas dessa operação estão na [referência do Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
 
 Para desbastar, a partir de matéria-prima em barra, uma peça que não é redonda (um oval, uma peça com ressaltos, uma pá), defina uma **Stepdown (radial)** na aba Passes. A operação então corta o mesmo padrão em níveis, cada um mantido uma profundidade de corte para dentro do nível acima, do raio externo da matéria-prima até o sobremetal a deixar, e pula os movimentos que só fariam corte em vazio. Uma faixa que não cobre toda a matéria-prima deixa uma parede ao lado dela, na qual a haste pode bater em um nível profundo: a verificação então bloqueia o pós-processamento. Depois, termine com um segundo Rotary Flow sem profundidade de corte. Consulte [Profundidade de corte no Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
@@ -88,12 +88,12 @@ Um exemplo passo a passo para uma barra cuja torção muda de sentido:
 
 Para desbastar a barra com os mesmos passes antes do acabamento, defina uma **Stepdown (radial)** na aba Passes de um primeiro Rotary Guided, com um **Stock to leave** para o acabamento. Ele executa os passes em níveis, cada um mantido uma profundidade de corte para dentro do nível acima, a partir do raio externo da matéria-prima para baixo, e pula o corte em vazio. Ele precisa da matéria-prima da preparação e de uma fresa esférica com corte no centro. Depois, faça o acabamento com um segundo Rotary Guided sem profundidade de corte. Consulte [Profundidade de corte no Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 
-Um laço de extremidade ou outra guia que volta ao longo do eixo, duas guias que divergem em uma mesma estação, uma ferramenta de topo plano e uma inclinação de avanço (lead) ou lateral declarada são recusados, e a mensagem os identifica pelo nome. Os ajustes e a lista completa estão na [referência do Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
+Um laço de extremidade ou outra guia que volta ao longo do eixo, duas guias que divergem em uma mesma estação, uma ferramenta de topo plano e uma inclinação de antecipação (lead) ou lateral declarada são recusados, e a mensagem os identifica pelo nome. Os ajustes e a lista completa estão na [referência do Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
 
 ## Não implementado
 
 - Envolver um desenho 2D (texto de gravação ou um padrão) em torno de um cilindro. Engrave e Trace fazem o corte em planos; nenhuma operação desenrola um desenho sobre um eixo rotativo.
-- Avanço em tempo inverso para configurações rotativas arbitrárias. Os modos contínuos Tormach e Haas abrangem uma mesa da máquina no eixo A em torno de X.
+- Avanço em tempo inverso para configurações rotativas arbitrárias. Os modos contínuos Tormach e Haas abrangem uma mesa rotativa A em torno de X.
 - Um ajuste para um limite axial do Rotary Parallel. Somente a matéria-prima determina qual face da extremidade permanece.
 
 ---

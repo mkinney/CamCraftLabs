@@ -134,7 +134,7 @@ Clique em {{ <icon name="act-show-paths" /> }} **Paths** e observe a trajetória
 
 Os movimentos em avanço fazem passes ao longo da barra. Um passe percorre a barra em um ângulo A. Na extremidade livre, ele passa além do fim do modelo, gira o A ao atravessar a face da extremidade e volta em outro ângulo. Na extremidade do lado da placa, a ferramenta para em X-1.25, sai até o raio da distância de segurança, gira o A ali em avanço rápido, em pequenos incrementos, e volta para dentro.
 
-**A face da extremidade livre.** Na extremidade livre, os passes vão 1/16 in (o raio da ferramenta) além do modelo, e ali a ferramenta desce pela face da extremidade até a linha de centro do A: o programa tem movimentos em avanço em X0.0625 com Z abaixo de 0. Isso é corte em vazio, porque o material bruto termina em X0.
+**A face da extremidade livre.** Na extremidade livre, os passes vão 1/16 in (o raio da ferramenta) além do modelo, e ali a ferramenta desce pela face da extremidade até a linha de centro do A: o programa tem movimentos em avanço em X0.0625 com Z abaixo de 0. Ali há apenas ar, porque o material bruto termina em X0.
 
 <a id="the-chuck-side-end-face"></a>
 

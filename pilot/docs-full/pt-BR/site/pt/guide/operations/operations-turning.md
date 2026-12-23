@@ -59,7 +59,7 @@ O azul mostra o deslocamento da operação; o laranja tracejado mostra a aproxim
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Z do topo da peça / Z do plano de faceamento | 25 acima do topo do material bruto / topo do material bruto / topo do modelo |
+| Alturas | Z de segurança / Z do topo da peça / Z do plano de faceamento | 25 acima do topo do material bruto / topo do material bruto / topo do modelo |
 | Alturas | Profundidade de corte (avanço de penetração axial por nível) | 0.5 |
 | Passes | Tolerância | 0.05 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
@@ -82,7 +82,7 @@ A profundidade de corte deve permanecer abaixo do dobro do raio da ponta da past
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Alturas | Profundidade de corte (casca radial por degrau) | 0.5 |
 | Alturas | Sobremetal | 0.25 |
 | Passes | Tolerância | 0.05 |
@@ -92,7 +92,7 @@ A ferramenta mergulha em uma extremidade da janela e sai deslizando pela outra.
 
 O Desbaste de Perfil aceita uma peça de revolução com um cone e ombros retos. Uma geração que recusava um modelo assim porque suas normais não compartilhavam um eixo de rotação agora reajusta o ponto comum das normais das facetas dentro da tolerância de distância usual e só usa o reajuste quando todos os contatos originais permanecem dentro dessa tolerância. As verificações de apoio e de recusa mantêm seus limites, e uma peça com uma grande protuberância fora do eixo continua sendo recusada com uma mensagem que a identifica pelo nome.
 
-**Recusas comuns:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (uma profundidade de corte de ... ultrapassa o alcance da ponta: uma esfera de raio ... libera uma casca com ... de espessura ... - reduza a profundidade de corte); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (um sobre-metal a deixar de ... é material a remover - o passe de acabamento é responsável pelo próprio perfil ...); "nothing to turn - the height window holds no length of the bar" (nada para tornear - a janela de alturas não contém nenhum comprimento da barra); "the roughing ladder holds no rung" (a escada de desbaste não tem nenhum degrau); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (a escada de desbaste teria ... degraus radiais - a profundidade de corte é excessivamente ...).
+**Recusas comuns:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (uma profundidade de corte de ... ultrapassa o alcance da ponta: uma esfera de raio ... libera uma casca com ... de espessura ... - reduza a profundidade de corte); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (um sobremetal a deixar de ... é material a remover - o passe de acabamento é responsável pelo próprio perfil ...); "nothing to turn - the height window holds no length of the bar" (nada para tornear - a janela de alturas não contém nenhum comprimento da barra); "the roughing ladder holds no rung" (a escada de desbaste não tem nenhum degrau); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (a escada de desbaste teria ... degraus radiais - a profundidade de corte é excessivamente ...).
 
 ## Acabamento de Perfil
 
@@ -108,7 +108,7 @@ O Desbaste de Perfil aceita uma peça de revolução com um cone e ombros retos.
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
 
@@ -130,7 +130,7 @@ Não há profundidade de corte: a trajetória consiste em um único percurso.
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Alturas | Profundidade de corte | 0.5 |
 | Alturas | Sobremetal | 0.25 |
 | Passes | Tolerância | 0.05 |
@@ -138,7 +138,7 @@ Não há profundidade de corte: a trajetória consiste em um único percurso.
 
 A largura da lâmina é a largura do corte: o corte da ranhura é feito por centros ao longo da janela.
 
-**Recusas comuns:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked" (a janela tem ... de comprimento e a lâmina ... de largura - mais estreita que a lâmina: uma ranhura não se ajusta onde foi pedida); "a blade of width ... cuts no band ..." (uma lâmina de largura ... não faz o corte de nenhuma faixa ...); "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing" (um sobre-metal a deixar de ... é material a remover - o fundo é o fundo; não existe sobre-metal negativo); "grooving needs a positive stepdown" (a abertura de ranhuras exige uma profundidade de corte positiva); "the center sweep would run more than ... passes - the blade is far too narrow for the window ..." (a varredura de centros faria mais de ... passes - a lâmina é estreita demais para a janela ...).
+**Recusas comuns:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked" (a janela tem ... de comprimento e a lâmina ... de largura - mais estreita que a lâmina: uma ranhura não se ajusta onde foi pedida); "a blade of width ... cuts no band ..." (uma lâmina de largura ... não faz o corte de nenhuma faixa ...); "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing" (um sobremetal a deixar de ... é material a remover - o fundo é o fundo; não existe sobremetal negativo); "grooving needs a positive stepdown" (a abertura de ranhuras exige uma profundidade de corte positiva); "the center sweep would run more than ... passes - the blade is far too narrow for the window ..." (a varredura de centros faria mais de ... passes - a lâmina é estreita demais para a janela ...).
 
 ## Acabamento de Ranhura
 
@@ -151,11 +151,11 @@ A largura da lâmina é a largura do corte: o corte da ranhura é feito por cent
 
 {{ <icon name="op-groove-finish" /> }} ![Vista lateral de mergulhos da lâmina até o fundo acabado da ranhura.](../../../operation-paths.svg#GrooveFinish)
 
-**Para:** um mergulho por centro até o fundo da ranhura, sem deixar sobre-metal. Escolha esta operação depois do Desbaste de Ranhura.
+**Para:** um mergulho por centro até o fundo da ranhura, sem deixar sobremetal. Escolha esta operação depois do Desbaste de Ranhura.
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Avanços | Avanço de mergulho | 300 |
 
@@ -176,11 +176,11 @@ A largura da lâmina é a largura do corte: o corte da ranhura é feito por cent
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Plano de separação Z | 25 acima do topo da matéria-prima / base do modelo |
+| Alturas | Z de segurança / Plano de separação Z | 25 acima do topo da matéria-prima / base do modelo |
 | Alturas | Profundidade de corte (avanço de penetração radial por degrau) | 0.5 |
 | Passes | Tolerância | 0.05 |
 | Passes | A peça é | Pedaço cortado |
-| Passes | Sobre-metal traseiro | 0 |
+| Passes | Sobremetal traseiro | 0 |
 | Avanços | Avanço de mergulho | 300 |
 | Alimentador de barras | Carregar barra antes do corte / Avanço da barra | desativado / Batente do alimentador |
 | Alimentador de barras | Descarregar peça após o corte / Transferir para o subfuso | desativado / desativado |
@@ -208,7 +208,7 @@ A aba Alimentador de barras não define nenhuma trajetória da ferramenta: ela d
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Passes | Passo | 2 |
 | Passes | Profundidade | 1.08 |
@@ -220,7 +220,7 @@ O ângulo do V vem da ferramenta (o ângulo de forma dela), não da operação. 
 
 **Repeat each depth**, desativada por padrão em Passes, repete cada passe de desbaste na mesma profundidade, no mesmo flanco e na mesma fase da hélice. Ela não repete os passes de acabamento nem os passes de repasse no fundo da rosca. A saída G32/G33 inclui esses passes repetidos; os ciclos G76 da Fanuc e do Tormach PathPilot recusam a opção porque esses ciclos fazem o corte de cada profundidade de desbaste uma única vez.
 
-Com a opção de pós-processamento **G76** da Fanuc, o sobre-metal de acabamento e o número de repasses descrevem os passes verificados. A rosca métrica padrão agora grava `R0.4`, em vez de `R0`, para evitar um passe extra em profundidade total. G32 continua sendo a saída padrão. G76 recusa o avanço de penetração alternado, uma rosca de um só passe ou um dobro do ângulo de flanco diferente de 0, 29, 30, 55, 60 ou 80 graus. Também recusa uma sequência de passes com palavras arredondadas que não possa corresponder ao número de passes verificado. Essas são verificações de software; o comportamento de flanco do G76 da Fanuc ainda precisa de um teste no comando. Leia o programa e confirme o ciclo do comando antes de usinar.
+Com a opção de pós-processamento **G76** da Fanuc, o sobremetal de acabamento e o número de repasses descrevem os passes verificados. A rosca métrica padrão agora grava `R0.4`, em vez de `R0`, para evitar um passe extra em profundidade total. G32 continua sendo a saída padrão. G76 recusa o avanço de penetração alternado, uma rosca de um só passe ou um dobro do ângulo de flanco diferente de 0, 29, 30, 55, 60 ou 80 graus. Também recusa uma sequência de passes com palavras arredondadas que não possa corresponder ao número de passes verificado. Essas são verificações de software; o comportamento de flanco do G76 da Fanuc ainda precisa de um teste no comando. Leia o programa e confirme o ciclo do comando antes de usinar.
 
 O núcleo de roscas recusa, identificando pelo nome, um passo, profundidade ou avanço de penetração que não seja finito e positivo, e um avanço ou avanço de mergulho que não seja finito. Ele não grava movimentos para eles.
 
@@ -240,7 +240,7 @@ O núcleo de roscas recusa, identificando pelo nome, um passo, profundidade ou a
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Passes | Ângulo em relação ao cilindro | 45° |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
@@ -261,7 +261,7 @@ O núcleo de roscas recusa, identificando pelo nome, um passo, profundidade ou a
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Passes | Diâmetro inferior / Diâmetro superior | 20 / 16 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
@@ -280,18 +280,18 @@ Os diâmetros são uma promessa que o modelo deve cumprir dentro da tolerância.
 
 {{ <icon name="op-multipass-turning" /> }} ![Vista lateral de passes de desbaste e de acabamento ao longo de um perfil torneado.](../../../operation-paths.svg#MultiPassTurning)
 
-**Para:** o desbaste e o acabamento do perfil externo em uma única operação: a escada do Desbaste de Perfil e, depois, percursos de acabamento que dividem entre si o sobre-metal. Escolha esta operação em vez do par Desbaste de Perfil mais Acabamento de Perfil quando uma só ferramenta faz os dois.
+**Para:** o desbaste e o acabamento do perfil externo em uma única operação: a escada do Desbaste de Perfil e, depois, percursos de acabamento que dividem entre si o sobremetal. Escolha esta operação em vez do par Desbaste de Perfil mais Acabamento de Perfil quando uma só ferramenta faz os dois.
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Passes | Profundidade de corte | 0.5 |
 | Passes | Sobremetal | 0.25 |
 | Passes | Passes de acabamento | 3 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
 
-**Recusas comuns:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (o torneamento multipasse sem percurso de acabamento deixa o material sem remover - o acabamento é responsável pelo perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (... percursos de acabamento são uma sequência de polimento, não um programa de torneamento - este tipo limita as escadas); as recusas de profundidade de corte e de sobre-metal a deixar do Desbaste de Perfil.
+**Recusas comuns:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (o torneamento multipasse sem percurso de acabamento deixa o material sem remover - o acabamento é responsável pelo perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (... percursos de acabamento são uma sequência de polimento, não um programa de torneamento - este tipo limita as escadas); as recusas de profundidade de corte e de sobremetal a deixar do Desbaste de Perfil.
 
 ## Forma
 
@@ -307,7 +307,7 @@ Os diâmetros são uma promessa que o modelo deve cumprir dentro da tolerância.
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
 
@@ -329,7 +329,7 @@ Não há profundidade a definir: o modelo a informa, e a coroa vem da ferramenta
 
 | Aba | Configuração | Padrão |
 |---|---|---|
-| Alturas | Distância de segurança Z / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
+| Alturas | Z de segurança / Topo da peça Z / Base da peça Z | 25 acima do topo da matéria-prima / topo do modelo / base do modelo |
 | Passes | Tolerância | 0.05 |
 | Avanços | Avanço / Avanço de mergulho | 1200 / 300 |
 

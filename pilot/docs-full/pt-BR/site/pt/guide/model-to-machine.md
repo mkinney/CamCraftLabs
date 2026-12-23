@@ -21,7 +21,7 @@ Uma peça passa por cinco etapas. Cada etapa entrega uma coisa à seguinte.
 | Etapa | O que faz | Exemplos | Entrega |
 |---|---|---|---|
 | 1. **CAD** | Desenha a forma. Não sabe nada sobre ferramentas nem máquinas. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Define a matéria-prima, a fixação da peça, as ferramentas e as operações. Gera a trajetória da ferramenta e depois verifica se há cortes indevidos na peça e colisões. | CamCraft | Dados CL (dentro do projeto), salvos como `.cc` |
+| 2. **CAM** | Define a matéria-prima, a fixação da peça, as ferramentas e as operações. Gera a trajetória da ferramenta e depois verifica se há invasões da peça e colisões. | CamCraft | Dados CL (dentro do projeto), salvos como `.cc` |
 | 3. **Post** | Converte a trajetória da ferramenta neutra no dialeto de código G de um comando específico: palavras, formato numérico, cabeçalho, troca de ferramenta, fluido de corte. | Os pós-processadores `.cps` fornecidos com o CamCraft | Código G (`.nc` e outras extensões) |
 | 4. **Comando** | Lê o código G linha por linha e aciona os motores. Cada marca fala o seu próprio dialeto e recusa o que não conhece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa em execução, com as compensações (offsets) do operador |
 | 5. **Machine** | Eixos, fuso ou fio, trocador de ferramentas, mesa rotativa. O tamanho e os limites da máquina determinam o que é possível. | Tormach, Sienci AltMill, Haas | Cavacos (ou faíscas) |
@@ -35,7 +35,7 @@ O pós-processador é um tradutor e nada mais. Se a trajetória da ferramenta es
 A **programação conversacional** pula as etapas 1 a 3. No comando, o operador preenche um formulário para um trabalho simples (faceamento de um bloco, um bolsão retangular, furação com broca em um círculo de furos, corte de uma rosca) e o próprio comando escreve o código G. Não há modelo CAD, nem CAM, nem pós-processador.
 
 - **Indicada para:** serviços únicos rápidos e formas simples. É rápida na máquina e não exige computador.
-- **Use CAD e CAM no lugar dela para:** formas 3D de verdade, muitas operações, peças repetidas e tudo o que você queira simular e verificar quanto a cortes indevidos na peça antes do corte.
+- **Use CAD e CAM no lugar dela para:** formas 3D de verdade, muitas operações, peças repetidas e tudo o que você queira simular e verificar quanto a invasões da peça antes do corte.
 
 Exemplos de comandos conversacionais são o PathPilot conversacional (Tormach), o Hurco WinMax, o Mazak Mazatrol, o Haas VPS e o lado conversacional de um comando Sodick de eletroerosão a fio. Muitas oficinas usam os dois: o conversacional para trabalhos rápidos e o CAM para o restante. O CamCraft não substitui um comando conversacional.
 

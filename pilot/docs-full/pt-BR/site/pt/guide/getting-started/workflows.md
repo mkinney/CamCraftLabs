@@ -19,7 +19,7 @@ Todas as receitas começam da mesma forma: {{ <icon name="folder-open" /> }} **M
 
 ## Faceamento do topo da matéria-prima
 
-1. Na página **Stock**, escolha Box e use **Fit to Models** para que o bloco cubra a peça. O Fit to Models primeiro aplica o eixo, a forma, a posição e a rotação da matéria-prima que você deixou como rascunho na página, portanto você não precisa clicar em Apply antes dele. Cada face da caixa tem o seu próprio sobre-metal: dê ao topo o material extra que você quer remover no faceamento.
+1. Na página **Stock**, escolha Box e use **Fit to Models** para que o bloco cubra a peça. O Fit to Models primeiro aplica o eixo, a forma, a posição e a rotação da matéria-prima que você deixou como rascunho na página, portanto você não precisa clicar em Apply antes dele. Cada face da caixa tem o seu próprio sobremetal: dê ao topo o material extra que você quer remover no faceamento.
 2. Crie uma fresa de topo reto ou uma fresa de faceamento em **Tools** > **New tool…**, maior que a largura de passe desejada.
 3. Adicione **Face** na aba **2D**. O corte vai do topo da matéria-prima até o topo da peça, em passos de 0.5 mm. Para mudar isso, use **Cut Z** e, em **Levels**, **Stepdown** em **Heights**. Em **Passes**, defina **Stepover (Y spacing)**.
 4. Clique em **Generate** e depois em **Simulate**: a ferramenta deve limpar todo o topo da matéria-prima. **Deviate** mostra qualquer material que tenha sobrado.
@@ -28,7 +28,7 @@ Mais: [Operações](@/guide/operations/_index.md).
 
 ## Esquadrejar um bloco em duas preparações
 
-1. Prepare o primeiro lado como acima: **Face** e depois **Contour** ao redor do lado externo, deixando a matéria-prima que você quer manter para o passe final.
+1. Prepare o primeiro lado como acima: **Face** e depois **Contour** ao redor do lado externo, deixando o sobremetal que você quer manter para o passe final.
 2. Setup > **Setups** > **New setup**, com **Carry stock and WCS over** marcado. A nova preparação começa com uma cópia da matéria-prima e do deslocamento de ponto zero da primeira.
 3. Reposicione a matéria-prima e o deslocamento de ponto zero para descrever o bloco virado (a página Settings da preparação tem o alinhamento, incluindo viradas como **Flip over X**).
 4. Na página Settings da nova preparação, defina como fonte da matéria-prima aquilo que a primeira preparação deixa, para que a verificação veja o bloco faceado e perfilado.

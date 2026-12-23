@@ -87,7 +87,7 @@ Cada verbete diz como o CamCraft usa o termo e tem um link para a página do gui
 
 **Torneamento em fresadora.** Uma fresadora usada como torno: a peça gira no fuso da fresadora, as ferramentas de torneamento ficam sobre a mesa da máquina e cada ferramenta tem seu próprio deslocamento de ponto zero. Algumas oficinas também chamam isso de "mill-turn", mas não é o tipo Mill-turn do CamCraft (ferramentas acionadas em um torno). O CamCraft tem um modo de peça no fuso para isso em uma preparação de fresadora, definido somente via MCP. O nariz da pinça e as ferramentas vizinhas na mesa da máquina ainda não são verificados quanto a colisões: verifique você mesmo essas distâncias de segurança.
 
-**Verify.** A verificação do programa inteiro antes de ele ser gravado: o material bruto simulado não tem nenhum sobrecorte no modelo, nenhum movimento atinge um dispositivo de fixação da peça e nenhum movimento excede um limite declarado pela máquina montada. Consulte [Pós-processamento](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
+**Verify.** A verificação do programa inteiro antes de ele ser gravado: o material bruto simulado não tem nenhuma invasão do modelo, nenhum movimento atinge um dispositivo de fixação da peça e nenhum movimento excede um limite declarado pela máquina montada. Consulte [Pós-processamento](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
 **WCS.** O sistema de coordenadas da peça no qual o programa é escrito. Cada preparação tem o seu, e o pós-processador o identifica como G54 a G59. Consulte [Preparações](@/guide/set-up/setups.md#work-offset).
 
