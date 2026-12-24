@@ -199,6 +199,32 @@ impl Skins {
         run
     }
 
+    /// The skins reached from `first` (outward normal `n`) over shared edges, without passing
+    /// `across`, that lean against `n`: a taper that leads up to `first` with the roundings at its
+    /// ends, whichever way the pull is.
+    pub(super) fn leaning_run(
+        &self,
+        mesh: &Mesh,
+        (first, n): (usize, V),
+        across: usize,
+    ) -> BTreeSet<usize> {
+        let leans = |h: usize| {
+            self.tris(mesh, h)
+                .any(|t| dot(t.n, n) > ALONG && dot(t.n, n) < SAME_WAY)
+        };
+        let mut run = BTreeSet::new();
+        let mut todo = vec![first];
+        while let Some(at) = todo.pop() {
+            for h in self.beside(at) {
+                if h != first && h != across && !run.contains(&h) && leans(h) {
+                    run.insert(h);
+                    todo.push(h);
+                }
+            }
+        }
+        run
+    }
+
     /// The direction in the plane square to `n` of the outline edge of `skin` nearest to `p`; None
     /// when the skin has no outline or that edge runs along `n`.
     fn along_the_edge(&self, skin: usize, p: V, n: V) -> Option<V> {

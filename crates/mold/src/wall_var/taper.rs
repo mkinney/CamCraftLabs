@@ -224,6 +224,44 @@ pub(super) fn led(
         })
 }
 
+/// True when a taper leads up to the region from a thinner wall, whichever way the pull is: from one
+/// of the two skins of a measure, a run of skins that lean against it (`Skins::leaning_run`) comes to
+/// a skin that carries a wall to the same skin across, thinner than `t`, the thinnest measure of the
+/// region, by more than LIKE_MOST. `led` asks for a taper that leans against the pull, and sees none
+/// on a wall that stands along the pull and thickens towards an edge along it (CamCraftLabs#1177).
+pub(super) fn rises_to(p: &Part, region: &[(usize, f64)], t: f64, pairs: &Pairs) -> bool {
+    let f = p.field;
+    let thinner = |h: usize, across: usize| {
+        (0..f.samples.len()).any(|j| {
+            pairs.own[j] == h
+                && pairs.far[j] == Some(across)
+                && f.facing[j] <= PARALLEL
+                && f.wall(j)
+                    .is_some_and(|w| w < (1.0 - LIKE_MOST) * t - SAME_LENGTH)
+        })
+    };
+    let mut asked = BTreeSet::new();
+    region.iter().any(|&(i, _)| {
+        let Some(g) = pairs.far[i] else {
+            return false;
+        };
+        let own = pairs.own[i];
+        [(own, f.samples[i].n, g), (g, f.back[i], own)]
+            .into_iter()
+            .any(|(top, n, across)| {
+                asked.insert((top, across)) && {
+                    let run = pairs.skins.leaning_run(p.mesh, (top, n), across);
+                    run.iter()
+                        .flat_map(|&at| pairs.skins.beside(at))
+                        .chain(run.iter().copied())
+                        .collect::<BTreeSet<usize>>()
+                        .into_iter()
+                        .any(|h| h != top && h != across && thinner(h, across))
+                }
+            })
+    })
+}
+
 /// The two skins of the land behind a taper are within about 3.6 degrees of parallel (our own
 /// choice): its rays are then at most 0.2 % longer than it is thick. A rounding between the taper
 /// and the land leans more, and its rays are a few percent longer.
