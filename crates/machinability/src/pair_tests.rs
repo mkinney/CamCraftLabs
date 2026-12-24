@@ -55,6 +55,7 @@ fn the_material_between_the_jaws_is_that_of_a_count_by_rays() {
         let mesh = Mesh::from_brep(&b);
         for d in six_axes() {
             for p in every(&b, d, &[], 3.0) {
+                let p = p.measured(&b, d);
                 // A face with holes in it hides other faces in the same plane from the rays.
                 let (area, rays) = counted(&mesh, &p, d);
                 let room = 0.05 * p.meet.area;

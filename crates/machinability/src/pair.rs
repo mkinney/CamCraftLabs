@@ -51,7 +51,7 @@ pub struct Pair {
     ends: [f64; 2],
     /// Where they lie opposite each other.
     meet: Overlap,
-    /// What lies between them there.
+    /// What lies between them there, once it is `measured`.
     between: Between,
     /// The height that the jaws touch, without the gaps, on these two faces and on those near them in
     /// the same two planes.
@@ -66,6 +66,13 @@ impl Pair {
             area, along, up, ..
         } = &self.meet;
         ([along[1] - along[0], up[1] - up[0]], *area)
+    }
+
+    /// The pair with what lies between its faces, which takes a look at every triangle of the part.
+    fn measured(mut self, brep: &Brep, d: V) -> Pair {
+        let along = unit(cross(self.normal, d));
+        self.between = self.meet.between(brep, (along, d), self.ends);
+        self
     }
 
     /// The contact of the jaws when they close on this pair and on those of `all` that lie near it in
@@ -219,7 +226,11 @@ pub fn narrowest_pair(
     if too_low(brep, d, cut, grip) {
         return None;
     }
-    let all = every(brep, d, cut, grip);
+    let mut all = every(brep, d, cut, grip);
+    // One pair alone is taken as it is.
+    if all.len() > 1 {
+        all = all.into_iter().map(|p| p.measured(brep, d)).collect();
+    }
     let is_later = |p: &Pair| p.faces.iter().any(|f| later.contains(f));
     let there: Vec<Pair> = all.iter().filter(|p| !is_later(p)).cloned().collect();
     let tall = extent(brep, d);
@@ -323,7 +334,7 @@ fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> 
             gap: ta - tb,
             normal: a.normal,
             ends: [tb, ta],
-            between: meet.between(brep, (along, d), [tb, ta]),
+            between: Between::default(),
             high: meet.up[1] - meet.up[0],
             meet,
         }

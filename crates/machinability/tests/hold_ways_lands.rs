@@ -4,14 +4,16 @@
 
 #[path = "common/cells.rs"]
 mod cells;
+mod common;
 #[path = "common/shapes.rs"]
 mod shapes;
 
 use cells::{Box3, at, joined};
+use common::data;
 use machinability::brep::Brep;
 use machinability::geom::{V, dot};
 use machinability::plan::{Hold, hold};
-use machinability::{Analysis, Settings, analyze};
+use machinability::{Analysis, Settings, analyze, reader};
 
 const ENDS: [V; 2] = [[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]];
 type V3 = (f64, f64, f64);
@@ -152,6 +154,46 @@ fn the_two_flanges_of_a_beam_count_together() {
                 let held = hold(&b, d, &[], 3.0, 101.6);
                 assert!(by_the_sides(&b, &held), "{x} x {y}: {held:?}");
             }
+        }
+    }
+}
+
+/// The stored part of the review: two 3 x 3 mm tabs in one plane, far apart, on a part 46 mm tall.
+#[test]
+fn two_small_tabs_of_a_stored_part_are_named_as_a_small_grip() {
+    let path = data("parts/sheet_holes_channel.brep.json");
+    let a = from_the_ends(&reader::load(&path).expect("load"));
+    assert_eq!(a.setup_plan.len(), 2);
+    for ways in &a.hold_ways {
+        let why = &ways[0].reason;
+        assert!(
+            why.contains("touch only 3.0 mm of a part that stands 46.0 mm tall"),
+            "{why}"
+        );
+    }
+}
+
+/// A core 150 mm tall with a flange at its foot, and the same flange at its top: the jaws hold the
+/// lower one, 10 mm high, with and without the other.
+#[test]
+fn a_second_flange_far_up_does_not_hide_a_small_grip() {
+    let flange = |z: f64| at((60.0, 60.0, 10.0), (0.0, 0.0, z));
+    let core = at((30.0, 30.0, 150.0), (0.0, 0.0, 0.0));
+    for part in [
+        vec![core, flange(0.0)],
+        vec![core, flange(0.0), flange(140.0)],
+    ] {
+        for b in both_orders(joined(&part)) {
+            let s = Settings {
+                directions: vec![[0.0, 0.0, 1.0]],
+                ..Settings::default()
+            };
+            let a = analyze("part", &b, &s).expect("analyze");
+            let why = &a.hold_ways[0][0].reason;
+            assert!(
+                why.contains("touch only 10.0 mm of a part that stands 150.0 mm tall"),
+                "{why}"
+            );
         }
     }
 }

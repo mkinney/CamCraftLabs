@@ -42,6 +42,7 @@ impl Overlap {
     pub fn between(&self, brep: &Brep, (along, up): (V, V), ends: P) -> Between {
         let normal = cross(up, along);
         let (mut air, mut left) = (0.0, self.pieces.clone());
+        let around = [self.along, self.up];
         for f in &brep.faces {
             for t in &f.triangles {
                 let [Some(a), Some(b), Some(c)] = t.map(|i| f.vertices.get(i)) else {
@@ -55,6 +56,13 @@ impl Overlap {
                     continue;
                 }
                 let mut flat = [a, b, c].map(|q| [dot(*q, along), dot(*q, up)]);
+                let beside = |k: usize| {
+                    let [lo, hi] = range(&flat, k);
+                    lo >= around[k][1] || hi <= around[k][0]
+                };
+                if beside(0) || beside(1) {
+                    continue;
+                }
                 let mut deep = depth.map(|x| x - ends[0]);
                 if turn(flat[0], flat[1], flat[2]) < 0.0 {
                     flat.swap(1, 2);
