@@ -55,7 +55,6 @@
   "holdways.reason.vise_long": "平行な二つの面（{a} と {b}）の間隔は {gap} mm、共有する範囲は {shared}。部品の長さは {w} mm で、両端が {vise} mm のジョーからはみ出す。両端を支えるか、バイスを二台使う",
   "holdways.reason.vise_small": "{reason}。高さ {t} mm の部品にジョーが当たるのは {h} mm だけなので、倒れないことを確かめる",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm²（向かい合っていない）",
   "holdways.shared.part": "{l} x {h} mm のうち {area} mm²",
   "holdways.way": "{name}（{reason}。注意: {watch}）",
   "hole.at": "穴 D{d}、位置 {at}",

@@ -152,9 +152,9 @@ fn the_reason_gives_the_area_where_the_faces_meet() {
     assert!(why.contains("share 60.0 x 100.0 mm"), "{why}");
 }
 
-/// The only pair of a stored part is two faces side by side: the reason does not say "0.0 x 0.0 mm".
+/// The only pair a stored part offered was two faces side by side that share no area (CamCraftLabs#1201): they are no pair at all, so the plan names no vise for the setup and the advice offers another way instead of the vise that would twist the part.
 #[test]
-fn faces_that_are_not_opposite_are_named_as_such() {
+fn faces_that_do_not_lie_opposite_are_no_pair() {
     let s = Settings {
         directions: vec![ENDS[0], ENDS[1], Y, [0.0, -1.0, 0.0]],
         machine_stock_faces: true,
@@ -162,11 +162,28 @@ fn faces_that_are_not_opposite_are_named_as_such() {
     };
     let b = part("../mold/test-parts/tray971_low");
     let a = analyze("part", &b, &s).expect("analyze");
-    let (held, why) = setup(&a, "back");
-    assert_eq!(*held, Hold::Vise { faces: [4, 8] });
-    assert!(why.contains("they do not lie opposite each other"), "{why}");
-    assert!(!why.contains("0.0 x 0.0"), "{why}");
-    assert!(!why.contains("touch only"), "{why}");
+    let i = a
+        .setup_plan
+        .iter()
+        .position(|p| p.side == "back")
+        .expect("back");
+    let p = &a.setup_plan[i];
+    // The bottom pad lies under the hole of the top rim: the jaws would press on air between them.
+    assert_eq!(p.hold, Hold::None);
+    let line = machinability::plan::hold_text(&p.hold);
+    assert!(!line.contains("vise"), "{line}");
+    let ways = &a.hold_ways[i];
+    assert!(
+        !ways.iter().any(|w| w.id == "vise"),
+        "{:?}",
+        ways.iter().map(|w| &w.id).collect::<Vec<_>>()
+    );
+    // Another way is offered: the outline the jaws could not reach, and the sides that stay.
+    let ids: Vec<&str> = ways.iter().map(|w| w.id.as_str()).collect();
+    assert!(
+        ids.contains(&"stock_left") || ids.contains(&"soft_jaws"),
+        "{ids:?}"
+    );
 }
 
 /// The plate of the review on its end, held by a boss of 24 mm: the reason says that this is little

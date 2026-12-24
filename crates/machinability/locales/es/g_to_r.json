@@ -55,7 +55,6 @@
   "holdways.reason.vise_long": "dos caras paralelas ({a} y {b}) a {gap} mm una de otra, que comparten {shared}; la pieza tiene {w} mm de largo, así que sus extremos sobresalen de las mordazas de {vise} mm: apoyarlos, o usar dos tornillos de banco",
   "holdways.reason.vise_small": "{reason}; las mordazas tocan solo {h} mm de una pieza que tiene {t} mm de alto: comprobar que no pueda volcar",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (no quedan una frente a la otra)",
   "holdways.shared.part": "{area} mm² de {l} x {h} mm",
   "holdways.way": "{name} ({reason}; atención: {watch})",
   "hole.at": "agujero D{d} en {at}",

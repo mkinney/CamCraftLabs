@@ -15,7 +15,7 @@ use crate::plan::{self, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
 use crate::sizes::{across, extent, opening, square_to, thickness};
-use crate::text::{f1, t, tr};
+use crate::text::{f1, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
 const LOW: f64 = 4.0;
@@ -133,7 +133,7 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 vise = vise
             );
             // The lands between the grooves of one side count together.
-            if p.shared().1 <= 0.0 || p.high >= pair::SMALL * f.height {
+            if p.high >= pair::SMALL * f.height {
                 return reason;
             }
             let (h, t) = (f1(p.high), f1(f.height));
@@ -222,9 +222,6 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
 /// The size that the two faces of a pair share: the box round it, and the area when that is less.
 fn shared(p: &Pair) -> String {
     let ([l, h], area) = p.shared();
-    if area <= 0.0 {
-        return t("holdways.shared.none").into();
-    }
     let id = if area >= FULL * l * h {
         "holdways.shared.all"
     } else {

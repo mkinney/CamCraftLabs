@@ -55,7 +55,6 @@
   "holdways.reason.vise_long": "două fețe paralele ({a} și {b}) la {gap} mm una de alta, cu o zonă comună de {shared}; piesa are {w} mm lungime, deci capetele ei ies din bacurile de {vise} mm: sprijiniți-le sau folosiți două menghine",
   "holdways.reason.vise_small": "{reason}; bacurile ating doar {h} mm dintr-o piesă înaltă de {t} mm: verificați că nu se poate răsturna",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (nu stau una în fața celeilalte)",
   "holdways.shared.part": "{area} mm² din {l} x {h} mm",
   "holdways.way": "{name} ({reason}; atenție: {watch})",
   "hole.at": "gaură D{d} la {at}",

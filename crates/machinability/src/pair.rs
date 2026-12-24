@@ -1,6 +1,7 @@
 //! The two faces that the jaws of a vise close on (CamCraftLabs#1084): of all the pairs that fit, the
 //! smallest opening, but not the top of a small boss when the sides of the part have more contact, nor
-//! two thin walls with air between them when another pair has material from jaw to jaw.
+//! two thin walls with air between them when another pair has material from jaw to jaw, and no pair
+//! of two faces that share no area (CamCraftLabs#1201).
 //! Provenance: our own geometry (docs/decisions/1084-hold-ways.md).
 
 use crate::brep::{Brep, Face};
@@ -211,7 +212,7 @@ impl Weighed<'_> {
 /// with no part of the part beside the jaws in that band (the part does not overhang them), and
 /// none of the faces `later`, which later setups cut. Of all such pairs the one that needs the
 /// smallest opening, and of equal ones the one with the most contact: the one a machinist closes the
-/// vise on (CamCraftLabs#1084). A small pair, such as the top of a boss or a rib and the underside
+/// vise on (CamCraftLabs#1084). Two faces that share no area are no pair (CamCraftLabs#1201). A small pair, such as the top of a boss or a rib and the underside
 /// of its plate, gives way to one with more contact. A pair low on the part gives way to one that does
 /// not fit `vise`, or is cut later, only for much more contact: the jaws can close on it. Contact counts
 /// as far as there is material behind it, and two thin walls with air between them are left out when this
@@ -327,17 +328,20 @@ fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> 
     let (h0, h1) = (ha.0.max(hb.0), ha.1.min(hb.1));
     let (l0, l1) = (la.0.max(lb.0), la.1.min(lb.1));
     let band = h1 - h0 >= grip - TOL && l1 - l0 >= grip - TOL;
-    (band && clear(brep, d, (a.normal, [tb, ta]), h1)).then(|| {
-        let meet = overlap(a, b, (along, d), foot + ta - tb);
-        Pair {
-            faces: [a.id, b.id],
-            gap: ta - tb,
-            normal: a.normal,
-            ends: [tb, ta],
-            between: Between::default(),
-            high: meet.up[1] - meet.up[0],
-            meet,
-        }
+    if !band || !clear(brep, d, (a.normal, [tb, ta]), h1) {
+        return None;
+    }
+    let meet = overlap(a, b, (along, d), foot + ta - tb);
+    // Two faces that share no area do not lie opposite each other: the jaws would press on air
+    // between them (CamCraftLabs#1201), so they are no pair at all.
+    (meet.area > 0.0).then(|| Pair {
+        faces: [a.id, b.id],
+        gap: ta - tb,
+        normal: a.normal,
+        ends: [tb, ta],
+        between: Between::default(),
+        high: meet.up[1] - meet.up[0],
+        meet,
     })
 }
 

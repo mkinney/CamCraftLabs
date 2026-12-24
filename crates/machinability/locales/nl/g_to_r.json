@@ -55,7 +55,6 @@
   "holdways.reason.vise_long": "twee evenwijdige vlakken ({a} en {b}) op {gap} mm van elkaar, met {shared} overlap; het onderdeel is {w} mm lang, dus de uiteinden steken uit bekken van {vise} mm: ondersteun ze, of gebruik twee bankschroeven",
   "holdways.reason.vise_small": "{reason}; de bekken raken maar {h} mm van een onderdeel dat {t} mm hoog staat: controleer dat het niet kan kantelen",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (ze liggen niet tegenover elkaar)",
   "holdways.shared.part": "{area} mm² van {l} x {h} mm",
   "holdways.way": "{name} ({reason}; let op: {watch})",
   "hole.at": "gat D{d} bij {at}",
