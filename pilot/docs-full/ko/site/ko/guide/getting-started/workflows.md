@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 이 작업 방법들은 샘플 부품 하나를 사용합니다. 저장소에 있는 작은 STEP 모델인 `testdata/models/Milling-test.step`입니다. 사용자의 STEP 부품도 같은 방식으로 작업할 수 있습니다.
 
-모든 작업 방법은 같은 순서로 시작합니다. {{ <icon name="folder-open" /> }} **Model**로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…**로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
+모든 작업 방법은 같은 순서로 시작합니다. {{ <icon name="folder-open" /> }} **Model**로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
 
 ## 소재 윗면 페이스 가공
 
 1. **Stock** 페이지에서 Box를 선택하고, 블록이 부품을 덮도록 **Fit to Models**를 사용합니다. Fit to Models는 먼저 페이지에서 입력해 둔 소재의 축, 형상, 위치, 회전을 적용하므로 그 전에 Apply를 클릭할 필요가 없습니다. 상자의 각 면에는 자체 여유량이 있습니다. 윗면에는 페이스 가공으로 깎아낼 추가 재료만큼을 지정합니다.
-2. **Tools** > **New tool…**에서 원하는 패스 폭보다 큰 플랫 엔드밀 또는 페이스 밀을 만듭니다.
-3. **2D** 탭에서 **Face**를 추가합니다. 이 작업은 소재 윗면에서 부품 윗면까지 0.5 mm 단위로 절삭합니다. 이를 변경하려면 **Cut Z**를 사용하고, **Heights**의 **Levels** 아래에 있는 **Stepdown**를 사용합니다. **Passes**에서 **Stepover (Y spacing)**를 설정합니다.
+2. **Tools** > **New tool…** 항목에서 원하는 패스 폭보다 큰 플랫 엔드밀 또는 페이스 밀을 만듭니다.
+3. **2D** 탭에서 **Face**를 추가합니다. 이 작업은 소재 윗면에서 부품 윗면까지 0.5 mm 단위로 절삭합니다. 이를 변경하려면 **Cut Z**를 사용하고, **Heights**의 **Levels** 아래에 있는 **Stepdown**를 사용합니다. **Passes**에서 **Stepover (Y spacing)** 값을 설정합니다.
 4. **Generate**를 클릭한 다음 **Simulate**를 클릭합니다. 공구가 소재 윗면 전체를 빠짐없이 가공해야 합니다. **Deviate**는 남아 있는 재료를 보여 줍니다.
 
 자세히 보기: [작업](@/guide/operations/_index.md).
@@ -82,17 +82,17 @@ aliases = ["guide/workflows/"]
 
 ## 다른 기계용으로 작업 다시 포스트 처리하기
 
-1. 셋업의 **Machine** 페이지를 열어 **Load machine (.mch)**를 실행하거나 다른 기계를 선택한 다음, **Post** 페이지에서 해당 기계의 포스트 프로세서를 선택하십시오.
+1. 셋업의 **Machine** 페이지를 열어 **Load machine (.mch)** 항목을 실행하거나 다른 기계를 선택한 다음, **Post** 페이지에서 해당 기계의 포스트 프로세서를 선택하십시오.
 2. 오래된 상태의 작업을 다시 생성하십시오(**Regenerate all stale**, 또는 각 작업에서 **Generate**).
 3. **Post**를 실행하십시오. 거부된 내용을 읽으십시오. 기계 한계로 인한 거부 메시지는 해당 축 또는 설정 항목과 그 한계를 알려 줍니다. 한계가 아니라 셋업을 수정하십시오.
 
 ## 공구 라이브러리 사용하기
 
-**Tools**에서는 라이브러리를 내보낼 수 있고(**Export library…**) **Import library…**로 다시 읽어 올 수 있으므로, 여러 작업에서 공구를 재사용할 수 있습니다.
+**Tools**에서는 라이브러리를 내보낼 수 있고(**Export library…**) **Import library…** 항목으로 다시 읽어 올 수 있으므로, 여러 작업에서 공구를 재사용할 수 있습니다.
 
 ## 패널 배치 저장하기
 
-패널을 배치한 후 **View > Panels > Panel setups...**를 여십시오. 이름을 입력하고 **Save current setup**를 선택하십시오. 저장한 배치를 복원하려면 그 옆의 **Load**를 선택하고, 제거하려면 **Delete**를 선택하십시오. **Reset layout**은 기본 배치로 되돌립니다.
+패널을 배치한 후 **View > Panels > Panel setups...** 항목을 여십시오. 이름을 입력하고 **Save current setup**를 선택하십시오. 저장한 배치를 복원하려면 그 옆의 **Load**를 선택하고, 제거하려면 **Delete**를 선택하십시오. **Reset layout**은 기본 배치로 되돌립니다.
 
 저장한 배치에는 열린 패널, 분할 크기, 탭 순서, 활성 탭, 접힌 패널, 부동 창 위치가 보존됩니다.
 

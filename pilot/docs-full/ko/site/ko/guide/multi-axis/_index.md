@@ -26,7 +26,7 @@ weight = 5
 
 `assets/machines/`에 있는 기계 파일 가운데 여섯 개에 로터리 축이 명시되어 있습니다. 함께 제공되는 그 밖의 모든 기계는 3축(또는 선반)입니다.
 
-| 장비 파일 | 로터리 축 | 비고 |
+| 기계 파일 | 로터리 축 | 비고 |
 |---|---|---|
 | `doosan-dnm.mch` (Doosan DNM 5700 + 로터리 테이블) | A는 X 중심, 이동 거리 -360000~360000도, `nose_to_axis` 없음 | A 테이블. `doosan-dnm.cps`와 짝을 이룹니다. 카탈로그에 노즈-축 거리 값이 없으므로, 셋업에 자체 값을 명시(`SetSetupNoseToAxis`)하기 전까지는 모든 작업이 거부됩니다. 일반 3축 기계는 `doosan-dnm-3axis.mch`(Doosan DNM 5700)입니다. |
 | `tormach-770mx-microarc4.mch` (Tormach 770MX + microARC 4) | A는 X 중심, 명시된 A 이동 한계 없음, `nose_to_axis` 10.6 inches | A 테이블. `tormach.cps`와 짝을 이룹니다. 이 포스트 프로세서는 A를 인덱싱하며, 작업 중에 회전하는 A(`G93`)도 출력합니다. 파일에는 A 속도가 분당 360도로 명시되어 있습니다. |

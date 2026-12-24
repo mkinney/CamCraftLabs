@@ -68,7 +68,7 @@ aliases = ["guide/operations-turning/"]
 
 **일반적인 거부 메시지:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (절입 깊이가 노즈가 미치는 범위를 넘으므로 절입 깊이를 줄여야 함); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (페이싱은 선이 아니라 원호가 필요함. 이 노즈 반경은 수학적인 점이며 점으로는 페이싱할 수 없음); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (페이싱할 대상이 없음. 페이싱 평면이 부품과 소재 양쪽의 상단 높이 이상에 있음); "the facing ladder would run ... stations - the stepdown is far too fine ..." (페이싱 단계 수가 지나치게 많음. 절입 깊이가 너무 작음).
 
-## 프로파일 황삭
+## 프로파일 황삭(Profile Rough)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -78,7 +78,7 @@ aliases = ["guide/operations-turning/"]
 
 {{ <icon name="op-profile-rough" /> }} ![선삭 프로파일 바깥쪽의 연속 황삭 패스의 측면 뷰.](../../../operation-paths.svg#ProfileRough)
 
-**용도:** 반경 방향의 단을 차례로 내려가며 외경 프로파일을 황삭하고, 정삭 패스를 위한 얇은 여유층을 남깁니다. 프로파일 정삭 전에 선택하십시오. 황삭과 정삭을 한 작업에서 하려면 멀티 패스를 선택하십시오.
+**용도:** 반경 방향의 단을 차례로 내려가며 외경 프로파일을 황삭하고, 정삭 패스를 위한 얇은 여유층을 남깁니다. 프로파일 정삭(Profile Finish) 전에 선택하십시오. 황삭과 정삭을 한 작업에서 하려면 멀티 패스를 선택하십시오.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|
@@ -90,11 +90,11 @@ aliases = ["guide/operations-turning/"]
 
 공구는 윈도우의 한쪽 끝에서 플런지하여 들어가고 다른 쪽 끝으로 빠져나옵니다.
 
-프로파일 황삭은 원뿔과 직각 숄더가 있는 회전체 부품을 받아들입니다. 법선들이 공통 회전축을 갖지 않는다는 이유로 이러한 모델을 거부하던 생성 과정은, 이제 패싯 법선의 공통점을 통상의 거리 공차 이내에서 다시 맞추고, 원래의 모든 접점이 그 공차 이내에 있을 때에만 다시 맞춘 결과를 사용합니다. 접촉 검사와 거부 검사의 한계값은 그대로이며, 축에서 벗어난 큰 덩어리가 있는 부품은 여전히 해당 이름을 밝히며 거부됩니다.
+프로파일 황삭(Profile Rough)은 원뿔과 직각 숄더가 있는 회전체 부품을 받아들입니다. 법선들이 공통 회전축을 갖지 않는다는 이유로 이러한 모델을 거부하던 생성 과정은, 이제 패싯 법선의 공통점을 통상의 거리 공차 이내에서 다시 맞추고, 원래의 모든 접점이 그 공차 이내에 있을 때에만 다시 맞춘 결과를 사용합니다. 접촉 검사와 거부 검사의 한계값은 그대로이며, 축에서 벗어난 큰 덩어리가 있는 부품은 여전히 해당 이름을 밝히며 거부됩니다.
 
 **일반적인 거부 메시지:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (절입 깊이가 노즈가 미치는 범위를 넘음. 해당 반경의 볼이 제거할 수 있는 쉘 두께에 한계가 있으므로 절입 깊이를 줄여야 함); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (이 정삭 여유 값은 소재를 더 제거하라는 뜻이 됨. 프로파일 자체는 정삭 패스가 담당함); "nothing to turn - the height window holds no length of the bar" (선삭할 대상이 없음. 높이 윈도우에 환봉 길이가 전혀 들어 있지 않음); "the roughing ladder holds no rung" (황삭 단계에 단이 하나도 없음); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (황삭의 반경 방향 단 수가 지나치게 많음. 절입 깊이 문제).
 
-## 프로파일 정삭
+## 프로파일 정삭(Profile Finish)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -104,7 +104,7 @@ aliases = ["guide/operations-turning/"]
 
 {{ <icon name="op-profile-finish" /> }} ![선삭 프로파일을 따라가는 정삭 패스 한 번의 측면 뷰.](../../../operation-paths.svg#ProfileFinish)
 
-**용도:** 인서트의 노즈가 완성 프로파일을 따라 한 번 주행합니다. 프로파일 황삭 후에(또는 소재가 이미 완성 형상에 가까운 경우에) 선택하십시오.
+**용도:** 인서트의 노즈가 완성 프로파일을 따라 한 번 주행합니다. 프로파일 황삭(Profile Rough) 후에(또는 소재가 이미 완성 형상에 가까운 경우에) 선택하십시오.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|
@@ -126,7 +126,7 @@ aliases = ["guide/operations-turning/"]
 
 {{ <icon name="op-groove-rough" /> }} ![홈을 가로지르는 연속적인 블레이드 플런지의 측면 뷰.](../../../operation-paths.svg#GrooveRough)
 
-**용도:** 홈 가공 블레이드로 플런지를 반복하여 홈을 파 내려가며, 벽과 바닥면에 얇은 여유층을 남깁니다. 프로파일에 언더컷(노즈 인서트가 닿을 수 없는 홈)이 있는 곳에서는 프로파일 황삭 대신 선택하십시오. 홈 정삭으로 마무리하십시오.
+**용도:** 홈 가공 블레이드로 플런지를 반복하여 홈을 파 내려가며, 벽과 바닥면에 얇은 여유층을 남깁니다. 프로파일에 언더컷(노즈 인서트가 닿을 수 없는 홈)이 있는 곳에서는 프로파일 황삭(Profile Rough) 대신 선택하십시오. 홈 정삭으로 마무리하십시오.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|

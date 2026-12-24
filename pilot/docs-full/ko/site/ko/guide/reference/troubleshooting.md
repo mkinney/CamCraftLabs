@@ -267,7 +267,7 @@ one. Never write a message here that was not copied from the code. -->
 
 **의미.** 해당 작업의 셋업에 포스트 프로세서가 없습니다.
 
-**해결 방법.** 셋업의 Post 페이지를 열고 내장 포스트 프로세서를 선택하거나, **Load post (.cps)**로 `.cps` 포스트 프로세서 스크립트를 불러오세요.
+**해결 방법.** 셋업의 Post 페이지를 열고 내장 포스트 프로세서를 선택하거나, **Load post (.cps)** 항목으로 `.cps` 포스트 프로세서 스크립트를 불러오세요.
 
 ## 모델 가져오기
 
@@ -427,7 +427,7 @@ one. Never write a message here that was not copied from the code. -->
 
 ## AI Chat 연결 설정
 
-**View > Panels**에서 **AI Chat**을 여십시오. **Provider**와 **Model**을 선택하십시오. 데스크톱 빌드는 Anthropic, OpenAI(ChatGPT 모델), Gemini, Ollama를 지원합니다. 패널의 모든 로컬 프리셋은 Ollama를 사용합니다. 패널에는 엔드포인트 입력란이 없습니다. 다른 런타임과 외부 에이전트는 [AI 가이드](../../automate/ai/)를 참조하십시오. 클라우드 키는 먼저 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` 또는 `GEMINI_API_KEY`에서 가져오고, 그다음에 OS 키체인에서 가져옵니다. 키를 OS 키체인에 저장하려면 패널의 **Set API key...**를 사용하십시오. 키는 프로젝트나 환경설정에 저장되지 않습니다.
+**View > Panels**에서 **AI Chat**을 여십시오. **Provider**와 **Model**을 선택하십시오. 데스크톱 빌드는 Anthropic, OpenAI(ChatGPT 모델), Gemini, Ollama를 지원합니다. 패널의 모든 로컬 프리셋은 Ollama를 사용합니다. 패널에는 엔드포인트 입력란이 없습니다. 다른 런타임과 외부 에이전트는 [AI 가이드](../../automate/ai/)를 참조하십시오. 클라우드 키는 먼저 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` 또는 `GEMINI_API_KEY`에서 가져오고, 그다음에 OS 키체인에서 가져옵니다. 키를 OS 키체인에 저장하려면 패널의 **Set API key...** 항목을 사용하십시오. 키는 프로젝트나 환경설정에 저장되지 않습니다.
 
 **Offline only**(**Settings > AI**에 있음)는 다음 실행에도 기억되며, 이 컴퓨터의 루프백 엔드포인트만 허용합니다. 클라우드 제공자를 사용하려면 이 옵션을 끄십시오. 로컬이 아닌 일반 HTTP 엔드포인트는 거부됩니다. 여기서는 연결 방법을 간단히 안내할 뿐입니다. 전체 설정 절차는 [AI 가이드](../../automate/ai/)를 참조하십시오.
 

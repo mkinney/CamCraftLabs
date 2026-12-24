@@ -11,7 +11,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 > 이 페이지는 기계 번역본입니다. 아직 원어민이 검토하지 않았습니다. 영어 페이지와 다른 부분이 있으면 영어 페이지가 맞습니다.
 
-이 페이지는 [작업](@/guide/operations/_index.md) 리본의 **Multi-axis** 그룹에 있는 다음 종류에 대한 참조 문서입니다. 5축 윤곽, 5축 평행, 5축 플로우, 다중 축 윤곽, 스와프, 고급 스와프, 로터리 윤곽, 로터리 평행, 로터리 오프셋, 로터리 플로우, 로터리 가이드, 다중 축 황삭, 다중 축 디버링. 탭 자체와 클릭으로 선택되는 대상은 해당 페이지를 참조하고, 거부의 일반적인 의미는 [거부 메시지 읽기](@/guide/reference/refusals.md)를 참조하십시오.
+이 페이지는 [작업](@/guide/operations/_index.md) 리본의 **Multi-axis** 그룹에 있는 다음 종류에 대한 참조 문서입니다. 5-Axis Contour(윤곽), 5-Axis Parallel(평행), 5-Axis Flow(플로우), 다중 축 윤곽(Multi-Axis Contour), 스와프(Swarf), 고급 스와프(Advanced Swarf), 로터리 윤곽(Rotary Contour), 로터리 평행(Rotary Parallel), 로터리 오프셋(Rotary Offset), 로터리 플로우(Rotary Flow), 로터리 가이드(Rotary Guided), 다중 축 황삭(Multi-Axis Rough), 다중 축 디버링(Multi-Axis Deburr). 탭 자체와 클릭으로 선택되는 대상은 해당 페이지를 참조하고, 거부의 일반적인 의미는 [거부 메시지 읽기](@/guide/reference/refusals.md)를 참조하십시오.
 
 길이 단위는 mm(인치 문서에서는 인치), 이송 속도는 mm/min(in/min), 각도는 도입니다. 아래 기본값은 새로 만든 작업의 초기값입니다. 이송 속도 1200, 플런지 이송 속도 300, 하향 절삭 켜짐, 안전 거리 높이는 소재 상면 위 25, 상단은 모델 상단, 하단은 모델 하단, 절입 깊이 5, 스텝 오버 3, 공차 0.05입니다. 종류를 변경한 작업은 기존 수치를 그대로 유지합니다. 인덱스(3+2) 작업에서 종류를 변경하면 해당 작업의 틸팅은 삭제됩니다.
 
@@ -19,9 +19,9 @@ aliases = ["guide/operations-multiaxis/"]
 
 ## 모든 다중 축 종류의 공통 사항
 
-**공구.** 아래의 정삭 및 황삭 종류는 볼 커터 공구를 사용합니다. 로터리 평행은 플랫 엔드밀이나 불노즈 공구도 사용할 수 있고 로터리 가이드는 플랫 엔드밀을 사용할 수 있지만, 이러한 공구 중 하나를 사용한 프로그램은 아직 포스트 프로세서로 출력할 수 없습니다([로터리 평행](#rotary-parallel) 및 [로터리 가이드](#rotary-guided) 참조). 다중 축 디버링은 대신 모따기 커터를 사용합니다. 잘못된 공구는 그 이름을 명시하여 거부합니다.
+**공구.** 아래의 정삭 및 황삭 종류는 볼 커터 공구를 사용합니다. 로터리 평행(Rotary Parallel)은 플랫 엔드밀이나 불노즈 공구도 사용할 수 있고 로터리 가이드(Rotary Guided)는 플랫 엔드밀을 사용할 수 있지만, 이러한 공구 중 하나를 사용한 프로그램은 아직 포스트 프로세서로 출력할 수 없습니다([로터리 평행](#rotary-parallel) 및 [로터리 가이드](#rotary-guided) 참조). 다중 축 디버링(Multi-Axis Deburr)은 대신 모따기 커터를 사용합니다. 잘못된 공구는 그 이름을 명시하여 거부합니다.
 
-**자세: 리드, 측면 틸팅, 최대 틸팅.** 각 종류의 Passes 탭에는 동일한 세 가지 각도가 있습니다. 기본값은 0 / 0 / 90이며, 다중 축 디버링만 최대 틸팅이 30도에서 시작합니다.
+**자세: 리드, 측면 틸팅, 최대 틸팅.** 각 종류의 Passes 탭에는 동일한 세 가지 각도가 있습니다. 기본값은 0 / 0 / 90이며, 다중 축 디버링(Multi-Axis Deburr)만 최대 틸팅이 30도에서 시작합니다.
 
 | 설정 | 기능 |
 |---|---|
@@ -29,19 +29,19 @@ aliases = ["guide/operations-multiaxis/"]
 | 측면 틸팅 각 | 이송 방향의 가로 방향: 양의 값은 스핀들에서 볼 때 스핀들 끝을 이송 방향의 오른쪽으로 기울이고, 음의 값은 왼쪽으로 기울입니다 |
 | 최대 틸팅 | 스핀들이 법선에서 벌어질 수 있는 범위를 나타내는 원뿔입니다. 표면이 그 이상을 요구하면 기울기는 원뿔의 가장자리로 제한됩니다 |
 
-프로젝트 파일과 MCP는 측면 틸팅을 저장된 이름 `lag_deg` 그대로 유지하므로, 이전 프로젝트와 스크립트의 값이 그대로 유지됩니다. 다중 축 디버링은 다릅니다. 리드와 **Tool lag angle** 값이 모두 이동 방향을 따라 기울이며, 주행 중 기울기는 리드에서 래그를 뺀 값입니다([다중 축 디버링](#multi-axis-deburr)).
+프로젝트 파일과 MCP는 측면 틸팅을 저장된 이름 `lag_deg` 그대로 유지하므로, 이전 프로젝트와 스크립트의 값이 그대로 유지됩니다. 다중 축 디버링(Multi-Axis Deburr)은 다릅니다. 리드와 **Tool lag angle** 값이 모두 이동 방향을 따라 기울이며, 주행 중 기울기는 리드에서 래그를 뺀 값입니다([다중 축 디버링](#multi-axis-deburr)).
 
-공구가 기울어져도 볼의 중심은 움직이지 않습니다. 자세는 스핀들이 향하는 방향을 정할 뿐, 절삭되는 위치를 정하지 않습니다. 볼 공구를 사용하는 종류는 스윕된 볼로 모델에 대해 절삭을 해당 종류의 공차 이내에서 검증합니다. 다중 축 디버링은 대신 원뿔부, 섕크, 공구 홀더를 검사합니다.
+공구가 기울어져도 볼의 중심은 움직이지 않습니다. 자세는 스핀들이 향하는 방향을 정할 뿐, 절삭되는 위치를 정하지 않습니다. 볼 공구를 사용하는 종류는 스윕된 볼로 모델에 대해 절삭을 해당 종류의 공차 이내에서 검증합니다. 다중 축 디버링(Multi-Axis Deburr)은 대신 원뿔부, 섕크, 공구 홀더를 검사합니다.
 
-**기본 계획의 참고 메시지.** 5축 윤곽, 5축 평행, 5축 플로우, 스와프, 다중 축 황삭은 먼저 절삭점을 계획한 다음 그 점에서 공구의 자세를 잡습니다. 자세가 적용된 경로는 해당 계획의 참고 메시지를 맨 앞에 순서대로 유지합니다. 따라서 거부된 샘플이나 절삭되지 않은 가파른 측면 같은 메시지가 상태 표시줄과 작업에 표시되며, 공구 자세를 잡을 때 사라지지 않습니다.
+**기본 계획의 참고 메시지.** 5-Axis Contour(윤곽), 5-Axis Parallel(평행), 5-Axis Flow(플로우), 스와프(Swarf), 다중 축 황삭(Multi-Axis Rough)은 먼저 절삭점을 계획한 다음 그 점에서 공구의 자세를 잡습니다. 자세가 적용된 경로는 해당 계획의 참고 메시지를 맨 앞에 순서대로 유지합니다. 따라서 거부된 샘플이나 절삭되지 않은 가파른 측면 같은 메시지가 상태 표시줄과 작업에 표시되며, 공구 자세를 잡을 때 사라지지 않습니다.
 
-**Avoid shank collisions**(5축 윤곽, 5축 평행, 5축 플로우, 다중 축 윤곽, 다중 축 황삭. 기본값은 꺼짐). 자세가 적용된 공구의 섕크가 부품에 닿게 되는 곳에서는 스핀들이 최대 틸팅 원뿔 안에서 가장 가까운 간섭 없는 각도로 기울어집니다. 위치는 절대 이동하지 않습니다. 원뿔 안에 간섭 없는 각도가 없으면 생성이 중단됩니다: "the shank of the tool touches the part at move ... of the posed path, and no pose inside the max-tilt cone (... deg) clears it - widen the cone, shorten the tool, or turn shank avoidance off". 이 스위치를 꺼도 섕크가 닿는 경우는 포스트 프로세서 게이트의 검증에서 여전히 검출됩니다.
+**Avoid shank collisions**(5-Axis Contour(윤곽), 5-Axis Parallel(평행), 5-Axis Flow(플로우), 다중 축 윤곽(Multi-Axis Contour), 다중 축 황삭(Multi-Axis Rough). 기본값은 꺼짐). 자세가 적용된 공구의 섕크가 부품에 닿게 되는 곳에서는 스핀들이 최대 틸팅 원뿔 안에서 가장 가까운 간섭 없는 각도로 기울어집니다. 위치는 절대 이동하지 않습니다. 원뿔 안에 간섭 없는 각도가 없으면 생성이 중단됩니다: "the shank of the tool touches the part at move ... of the posed path, and no pose inside the max-tilt cone (... deg) clears it - widen the cone, shorten the tool, or turn shank avoidance off". 이 스위치를 꺼도 섕크가 닿는 경우는 포스트 프로세서 게이트의 검증에서 여전히 검출됩니다.
 
 **자세 전환은 소재가 없는 허공에서 합니다.** 안전 거리 평면 아래의 이동 사이에서 30도를 초과하는 자세 변화는 거부됩니다("... pose swing ... deg at move ... - refused: a pose turn past 30 deg happens in air, never on a cut"). 대신 연결 동작이 후퇴하고 자세를 전환한 다음 플런지합니다.
 
 **기계가 해당 자세에 도달할 수 있어야 합니다.** 기울이는 이동에는 틸팅 로터리 축이 있는 기계가 필요합니다. 기계 검사는 장착된 기계가 취할 수 없는 이동을 모두 거부하고, 해당 항목을 명시합니다: "move ... tilts the tool; <machine> states no tilting rotary", "move ... commands B ... deg; <machine> states no B axis", "move ... commands A ... deg, the travel is ...". 유일한 로터리 축이 X축을 중심으로 회전하는 기계(4번째 축 테이블)는 그 한 축을 기준으로 판정합니다: "<machine>'s only rotary, A about X, cannot reach that pose". 내장된 **Tilt-head 5-axis** 기계는 이러한 자세를 취할 수 있지만 일반 VMC는 취할 수 없으므로, 다중 축 가공은 로터리 축이 명시된 기계로 포스트 프로세서 출력을 하십시오.
 
-## 5축 윤곽
+## 5-Axis Contour(윤곽)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -51,11 +51,11 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-contour5d" /> }} ![기울어진 공구축을 사용하는 워터라인 패스의 뷰.](../../../operation-paths.svg#Contour5D)
 
-**용도:** 공구를 벽에서 바깥쪽으로 기울인 상태로 워터라인 링을 따라 가파른 벽을 정삭합니다. 수직 자세에서 공구 홀더나 섕크가 깊은 벽에 스치게 되는 경우에는 3D 정삭의 워터라인 대신 이 작업을 선택하십시오.
+**용도:** 공구를 벽에서 바깥쪽으로 기울인 상태로 워터라인 링을 따라 가파른 벽을 정삭합니다. 수직 자세에서 공구 홀더나 섕크가 깊은 벽에 스치게 되는 경우에는 3D Finish(정삭)의 워터라인 대신 이 작업을 선택하십시오.
 
 **선택:** 없음. 모델 전체를 링으로 가공합니다.
 
-이 작업은 모델의 바깥쪽만 따라 이동합니다. Z 범위가 위에서 열려 있는 안쪽 벽(관통 창, 구멍 또는 포켓)과 만나는 곳에서는 그 벽이 절삭되지 않은 채 남게 되므로, 해당 레벨을 거부하고 Z와 개구부의 X Y를 명시합니다: "5-Axis Contour rides the outside of the model only: at Z ... its band meets an inside wall ...". 범위(상단 Z와 하단 Z)를 개구부 밖으로 옮기거나, 안쪽 벽을 2D 윤곽 또는 2D 포켓으로 가공하십시오. 공구가 위에서 들어갈 수 없는 개구부(아래에서만 열린 포켓)는 거부되지 않습니다.
+이 작업은 모델의 바깥쪽만 따라 이동합니다. Z 범위가 위에서 열려 있는 안쪽 벽(관통 창, 구멍 또는 포켓)과 만나는 곳에서는 그 벽이 절삭되지 않은 채 남게 되므로, 해당 레벨을 거부하고 Z와 개구부의 X Y를 명시합니다: "5-Axis Contour rides the outside of the model only: at Z ... its band meets an inside wall ...". 범위(상단 Z와 하단 Z)를 개구부 밖으로 옮기거나, 안쪽 벽을 2D Contour(윤곽) 또는 2D Pocket(포켓)으로 가공하십시오. 공구가 위에서 들어갈 수 없는 개구부(아래에서만 열린 포켓)는 거부되지 않습니다.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|
@@ -66,7 +66,7 @@ aliases = ["guide/operations-multiaxis/"]
 | 패스 | 커습 높이 | 0.05: 레벨은 2 x sqrt(공구 반경 x 커습 높이)만큼씩 내려갑니다 |
 | 이송 속도 | 이송 속도 / 플런지 이송 속도 / 하향 절삭 | 1200 / 300 / 켜짐 |
 
-## 5축 평행
+## 5-Axis Parallel(평행)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -76,7 +76,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-parallel5d" /> }} ![기울어진 공구축을 사용하는 평행 표면 패스의 뷰.](../../../operation-paths.svg#Parallel5D)
 
-**용도:** 기울인 공구로 경사가 완만하거나 중간 정도인 개방된 면을 래스터 정삭합니다. 평탄에 가까운 면에서 리드 각으로 볼의 정중심이 절삭에 닿지 않게 하려면 3D 정삭의 평행 대신 이 작업을 선택하십시오.
+**용도:** 기울인 공구로 경사가 완만하거나 중간 정도인 개방된 면을 래스터 정삭합니다. 평탄에 가까운 면에서 리드 각으로 볼의 정중심이 절삭에 닿지 않게 하려면 3D Finish(정삭)의 평행 대신 이 작업을 선택하십시오.
 
 **선택:** 없음. 모델 전체를 가공합니다.
 
@@ -90,9 +90,9 @@ aliases = ["guide/operations-multiaxis/"]
 
 직접 지정한 스텝 오버는 평탄한 면에서의 간격이며, 경사면에서는 지형의 코사인을 따릅니다.
 
-5축 평행은 시작점과 종료점을 지정받습니다. 절삭은 시작점에 가장 가까운 래스터 꼭짓점(코너)에서 시작합니다. 마지막 패스는 종료점에 가장 가까운 래스터 꼭짓점에서 끝납니다. 근처에 래스터 꼭짓점이 없는 선택점은 해당 항목의 이름을 표시하며 거부합니다.
+5-Axis Parallel(평행)은 시작점과 종료점을 지정받습니다. 절삭은 시작점에 가장 가까운 래스터 꼭짓점(코너)에서 시작합니다. 마지막 패스는 종료점에 가장 가까운 래스터 꼭짓점에서 끝납니다. 근처에 래스터 꼭짓점이 없는 선택점은 해당 항목의 이름을 표시하며 거부합니다.
 
-## 5축 플로우
+## 5-Axis Flow(플로우)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -102,9 +102,9 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-flow5d" /> }} ![표면 방향을 따르는 곡면 패스의 뷰.](../../../operation-paths.svg#Flow5D)
 
-**용도:** 5축 평행의 가공 라인과 같지만, 직선 래스터 대신 표면 자체의 곡률이 가장 작은 방향을 따릅니다. 직선이 형상의 흐름을 가로지르는, 완만하게 이어지며 휘어지는 영역에 선택하십시오. 평평한 영역은 직선 패스로 절삭합니다. 설정과 기본값은 5축 평행과 같습니다. 방향은 설정하는 것이 아니라 모델에서 읽습니다.
+**용도:** 5-Axis Parallel(평행)의 가공 라인과 같지만, 직선 래스터 대신 표면 자체의 곡률이 가장 작은 방향을 따릅니다. 직선이 형상의 흐름을 가로지르는, 완만하게 이어지며 휘어지는 영역에 선택하십시오. 평평한 영역은 직선 패스로 절삭합니다. 설정과 기본값은 5축 평행과 같습니다. 방향은 설정하는 것이 아니라 모델에서 읽습니다.
 
-## 다중 축 윤곽
+## 다중 축 윤곽(Multi-Axis Contour)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -114,7 +114,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-multiaxis-contour" /> }} ![선택한 공간 체인을 따라가는 기울어진 공구의 뷰.](../../../operation-paths.svg#MultiAxisContour)
 
-**용도:** 선택한 모델 모서리가 어디에 있든 기울어진 공구의 볼이 그 모서리를 타고 이동합니다. 3D 모서리를 따라가는 모따기 또는 트레이스에 사용합니다. 모서리가 한 평면에 있지 않으면 2D 트레이스 대신 선택하십시오.
+**용도:** 선택한 모델 모서리가 어디에 있든 기울어진 공구의 볼이 그 모서리를 타고 이동합니다. 3D 모서리를 따라가는 모따기 또는 트레이스에 사용합니다. 모서리가 한 평면에 있지 않으면 2D Trace(트레이스) 대신 선택하십시오.
 
 **선택 대상:** Geometry 탭의 모서리 체인 하나 이상. 새로 만든 작업은 체인을 선택하기 전까지 아무것도 절삭하지 않습니다: "multi-axis contour needs at least one picked edge chain of two distinct points"(다중 축 윤곽에는 서로 다른 두 점으로 된 모서리 체인을 하나 이상 선택해야 합니다).
 
@@ -129,7 +129,7 @@ aliases = ["guide/operations-multiaxis/"]
 **자주 발생하는 거부 메시지:** "Multi-Axis Contour needs a ball-nose tool, '...' is a ..."(다중 축 윤곽에는 볼 커터 공구가 필요하지만 '...'은(는) 다른 종류입니다); 선택한 체인의 z 위치가 허용 범위를 벗어났다는 "picked chain ... stands at z ..., outside the window [..., ...]
 - widen Top/Bottom of Part Z or re-pick"(선택한 체인이 범위를 벗어났으므로 부품 Z의 Top/Bottom을 넓히거나 다시 선택하십시오); "multi-axis contour found no model to ride"(다중 축 윤곽이 따라갈 모델을 찾지 못했습니다).
 
-## 스워프
+## 스와프(Swarf)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -139,7 +139,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-swarf" /> }} ![기울어진 공구로 룰드 측면을 따라가는 패스의 뷰.](../../../operation-paths.svg#Swarf)
 
-**용도:** 룰드 측면(구배가 있는 벽처럼 한 방향으로 곧은 표면)을 룰링을 따라가는 패스로 정삭합니다. 룰드 벽에 선택하십시오. 이중 곡면 영역은 5축 평행으로 가공합니다.
+**용도:** 룰드 측면(구배가 있는 벽처럼 한 방향으로 곧은 표면)을 룰링을 따라가는 패스로 정삭합니다. 룰드 벽에 선택하십시오. 이중 곡면 영역은 5-Axis Parallel(평행)으로 가공합니다.
 
 **선택 대상:** 없음. 룰링은 모델에서 읽습니다.
 
@@ -151,15 +151,15 @@ aliases = ["guide/operations-multiaxis/"]
 | 패스 | 커습 높이 | 0.05 |
 | 이송 속도 | 이송 속도 / 플런지 이송 속도 / 하향 절삭 | 1200 / 300 / 켜짐 |
 
-![원통형 블레이드를 따라 빨간색 충돌 경로가 표시된, 안전하지 않은 CamCraft 오축 스워프 예시](../../../images/guide/op-multiaxis-swarf.png)
+![원통형 블레이드를 따라 빨간색 충돌 경로가 표시된, 안전하지 않은 CamCraft 오축 스와프 예시](../../../images/guide/op-multiaxis-swarf.png)
 
-**안전하지 않은 예시 — 포스트 프로세서로 출력하거나 가공하지 마십시오.** `examples/guide-multiaxis.camproj`에서 `Swarf1`에는 **1197건의 생크 충돌 경고**(생크 또는 홀더가 재료와 겹침), **19건의 스윕 충돌 경고**(자세를 바꾸는 동안 공구 어셈블리가 재료와 겹침), **9건의 급속 이송 소재 침입 경고**(급속 이송이 남아 있는 재료 안으로 들어감), **6건의 급속 이송 부품 접촉 경고**(급속 이송 중에 공구가 부품에 닿음)가 있습니다. 빨간색 경로는 이 안전하지 않은 상태를 보여 주며, 검증된 스워프 가공 레시피가 아닙니다. 포스트 프로세서는 이 프로젝트를 거부하고 해당 충돌의 이름을 표시합니다. 이 거부는 올바른 동작입니다. 이 셋업을 사용하기 전에 간섭하는 소재를 황삭으로 제거하고, 부품을 피할 수 있을 만큼 유효장이 충분한 공구 어셈블리를 선택하십시오. 어셈블리가 측면을 피할 수 없는 곳에서는 리드 또는 측면 틸팅을 수정하거나, 패스를 분할하고 방향을 다시 지정하십시오. 급속 이송과 자세 변경이 남은 소재, 부품, 고정구에서 떨어진 곳에서 이루어지도록 안전 거리 높이와 후퇴 높이를 설정하십시오. 포스트 프로세서로 출력하거나 가공하기 전에 툴패스를 다시 생성하고, 수정한 작업에 생크 충돌, 급속 이송 소재 침입, 스윕 충돌, 과절삭 경고가 없는지 검증하십시오. 자세가 적용된 프로그램이 소재 시뮬레이션에서 "not judged"(판정되지 않음)로 보고되면 안전 검사를 통과한 것이 아닙니다. [검사](@/guide/multi-axis/checks.md)를 참조하십시오.
+**안전하지 않은 예시 — 포스트 프로세서로 출력하거나 가공하지 마십시오.** `examples/guide-multiaxis.camproj`에서 `Swarf1`에는 **1197건의 생크 충돌 경고**(생크 또는 홀더가 재료와 겹침), **19건의 스윕 충돌 경고**(자세를 바꾸는 동안 공구 어셈블리가 재료와 겹침), **9건의 급속 이송 소재 침입 경고**(급속 이송이 남아 있는 재료 안으로 들어감), **6건의 급속 이송 부품 접촉 경고**(급속 이송 중에 공구가 부품에 닿음)가 있습니다. 빨간색 경로는 이 안전하지 않은 상태를 보여 주며, 검증된 스와프 가공 레시피가 아닙니다. 포스트 프로세서는 이 프로젝트를 거부하고 해당 충돌의 이름을 표시합니다. 이 거부는 올바른 동작입니다. 이 셋업을 사용하기 전에 간섭하는 소재를 황삭으로 제거하고, 부품을 피할 수 있을 만큼 유효장이 충분한 공구 어셈블리를 선택하십시오. 어셈블리가 측면을 피할 수 없는 곳에서는 리드 또는 측면 틸팅을 수정하거나, 패스를 분할하고 방향을 다시 지정하십시오. 급속 이송과 자세 변경이 남은 소재, 부품, 고정구에서 떨어진 곳에서 이루어지도록 안전 거리 높이와 후퇴 높이를 설정하십시오. 포스트 프로세서로 출력하거나 가공하기 전에 툴패스를 다시 생성하고, 수정한 작업에 생크 충돌, 급속 이송 소재 침입, 스윕 충돌, 과절삭 경고가 없는지 검증하십시오. 자세가 적용된 프로그램이 소재 시뮬레이션에서 "not judged"(판정되지 않음)로 보고되면 안전 검사를 통과한 것이 아닙니다. [검사](@/guide/multi-axis/checks.md)를 참조하십시오.
 
-**자주 발생하는 거부 메시지:** "swarf found no ruling to follow - this surface curves about the same in every direction; doubly-curved ground is 5-Axis Parallel or Scallop work"(스워프가 따라갈 룰링을 찾지 못했습니다. 이 표면은 모든 방향으로 거의 똑같이 휘어 있으며, 이중 곡면 영역은 오축 평행 또는 스캘럽으로 가공합니다); "this model's ruling runs along Z (vertical walls): its flanks belong to the waterline rings, which is 5-Axis Contour work"(이 모델의 룰링은 Z를 따라갑니다(수직 벽). 그 측면은 등고선 링으로 가공할 대상이며, 이는 오축 윤곽 작업입니다); "the ruling turns across the region - no single straight pass direction follows it; split the ruled faces or finish with 5-Axis Parallel"(룰링이 영역 전체에서 방향을 바꾸므로 하나의 직선 패스 방향으로는 따라갈 수 없습니다. 룰드 면을 분할하거나 오축 평행으로 정삭하십시오); "the mesh is too coarse for the ruling to be seen anywhere: refine it or finish with 5-Axis Parallel"(메시가 너무 거칠어 어디에서도 룰링을 알아볼 수 없습니다. 메시를 더 조밀하게 만들거나 오축 평행으로 정삭하십시오).
+**자주 발생하는 거부 메시지:** "swarf found no ruling to follow - this surface curves about the same in every direction; doubly-curved ground is 5-Axis Parallel or Scallop work"(스와프가 따라갈 룰링을 찾지 못했습니다. 이 표면은 모든 방향으로 거의 똑같이 휘어 있으며, 이중 곡면 영역은 오축 평행 또는 스캘럽으로 가공합니다); "this model's ruling runs along Z (vertical walls): its flanks belong to the waterline rings, which is 5-Axis Contour work"(이 모델의 룰링은 Z를 따라갑니다(수직 벽). 그 측면은 등고선 링으로 가공할 대상이며, 이는 오축 윤곽 작업입니다); "the ruling turns across the region - no single straight pass direction follows it; split the ruled faces or finish with 5-Axis Parallel"(룰링이 영역 전체에서 방향을 바꾸므로 하나의 직선 패스 방향으로는 따라갈 수 없습니다. 룰드 면을 분할하거나 오축 평행으로 정삭하십시오); "the mesh is too coarse for the ruling to be seen anywhere: refine it or finish with 5-Axis Parallel"(메시가 너무 거칠어 어디에서도 룰링을 알아볼 수 없습니다. 메시를 더 조밀하게 만들거나 오축 평행으로 정삭하십시오).
 
 눕혀진 공구의 각 이탈 상승 동작은 공구 스윕의 정확한 거리 계산으로 검증합니다. 곧바로 위로 올라갈 수 없는 후퇴 급속 이송은 먼저 접촉 법선 방향으로 빠져나갑니다.
 
-## 고급 스워프
+## 고급 스와프(Advanced Swarf)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -169,11 +169,11 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-advanced-swarf" /> }} ![룰드 측면을 따라가는 연속된 거친 패스와 정밀 패스의 뷰.](../../../operation-paths.svg#AdvancedSwarf)
 
-**용도:** 스워프를 거친 가공에서 정밀 가공 순으로 실행합니다. 각 황삭 패스는 Cusp height를 네 배로 완화하고 간격을 두 배로 늘립니다. 마지막 패스는 지정한 Cusp height로 절삭합니다. 한 번의 패스로는 한꺼번에 너무 많이 가공하게 될 때 스워프 대신 선택하십시오.
+**용도:** 스와프(Swarf)를 거친 가공에서 정밀 가공 순으로 실행합니다. 각 황삭 패스는 Cusp height를 네 배로 완화하고 간격을 두 배로 늘립니다. 마지막 패스는 지정한 Cusp height로 절삭합니다. 한 번의 패스로는 한꺼번에 너무 많이 가공하게 될 때 스와프 대신 선택하십시오.
 
-설정은 스워프와 같고, Passes 탭의 **Pass count**가 추가됩니다. 새 작업에서는 2이며, 범위는 1~4입니다(패널이 이 범위로 제한합니다). 거부 조건은 스워프와 같습니다.
+설정은 스와프(Swarf)와 같고, Passes 탭의 **Pass count**가 추가됩니다. 새 작업에서는 2이며, 범위는 1~4입니다(패널이 이 범위로 제한합니다). 거부 조건은 스와프와 같습니다.
 
-## 로터리 윤곽
+## 로터리 윤곽(Rotary Contour)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -183,7 +183,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 {{ <icon name="op-rotary-contour" /> }} ![피팅된 회전축 둘레를 도는 링 패스의 뷰.](../../../operation-paths.svg#RotaryContour)
 
-**용도:** 선삭한 공작물을 축 둘레의 링 패스로 정삭하며, 공구는 반경 방향을 기준으로 자세를 잡습니다. 축은 작업의 **Rotation axis**를 따르고, 없으면 장착된 기계를, 그것도 없으면 모델에 피팅한 축을 따릅니다. 자체 축 방향으로 세워진 부품에 선택하십시오. 눕혀 놓은 환봉은 로터리 평행으로 가공합니다. 로터리 윤곽과 로터리 평행의 도구 모음 아이콘은 이 차이를 보여 줍니다. 하나는 부품 축이 Z 방향으로 세워져 있고, 다른 하나는 X 방향으로 누워 있습니다.
+**용도:** 선삭한 공작물을 축 둘레의 링 패스로 정삭하며, 공구는 반경 방향을 기준으로 자세를 잡습니다. 축은 작업의 **Rotation axis**를 따르고, 없으면 장착된 기계를, 그것도 없으면 모델에 피팅한 축을 따릅니다. 자체 축 방향으로 세워진 부품에 선택하십시오. 눕혀 놓은 환봉은 로터리 평행(Rotary Parallel)으로 가공합니다. 로터리 윤곽(Rotary Contour)과 로터리 평행의 도구 모음 아이콘은 이 차이를 보여 줍니다. 하나는 부품 축이 Z 방향으로 세워져 있고, 다른 하나는 X 방향으로 누워 있습니다.
 
 **선택 대상:** 없음.
 
@@ -195,11 +195,11 @@ aliases = ["guide/operations-multiaxis/"]
 | 패스 | 커습 높이 | 0.05: 축 방향 위치 간격은 스캘럽 법칙에 따라 정해짐 |
 | 이송 속도 | 이송 속도 / 플런지 이송 속도 / 하향 절삭 | 1200 / 300 / 켜짐 |
 
-**확정된 회전축.** **Passes** 탭에서 로터리 윤곽, 로터리 평행, 로터리 오프셋, 로터리 플로우, 로터리 가이드는 **Resolved rotation axis**를 그 출처(**Stated by operation**, **Stated by machine** 또는 **Fitted from model**), **Axis point (setup frame)**, **Axis direction**과 함께 표시합니다. 이 행들은 현재 편집 중인 값을 읽으며, 생성할 때와 같은 축 결정 로직을 사용합니다. 축 결정 로직이 선을 구할 수 없으면 **Unavailable**로 표시됩니다.
+**확정된 회전축.** **Passes** 탭에서 로터리 윤곽(Rotary Contour), 로터리 평행(Rotary Parallel), 로터리 오프셋(Rotary Offset), 로터리 플로우(Rotary Flow), 로터리 가이드(Rotary Guided)는 **Resolved rotation axis**를 그 출처(**Stated by operation**, **Stated by machine** 또는 **Fitted from model**), **Axis point (setup frame)**, **Axis direction**과 함께 표시합니다. 이 행들은 현재 편집 중인 값을 읽으며, 생성할 때와 같은 축 결정 로직을 사용합니다. 축 결정 로직이 선을 구할 수 없으면 **Unavailable**로 표시됩니다.
 
-**자주 발생하는 거부 메시지:** "the model's normals share no rotation axis - a turned workpiece is rotary work; finish a freeform with the 5-Axis kinds"(모델의 법선들이 공통 회전축을 갖지 않습니다. 선삭한 공작물은 로터리 가공 대상이며, 자유 곡면은 오축 계열 작업으로 정삭하십시오); "every axis fits this model equally - it curves the same the world around; domed ground is 5-Axis Contour or Parallel work"(모든 축이 이 모델에 똑같이 들어맞습니다. 모델이 모든 방향으로 똑같이 휘어 있으며, 돔 형상 영역은 오축 윤곽 또는 평행으로 가공합니다); "the work's axis lies flat on the table - a laid bar is finished with passes along it: Rotary Parallel"(공작물의 축이 테이블에 평평하게 놓여 있습니다. 눕혀 놓은 환봉은 길이 방향 패스로 정삭합니다: 로터리 평행).
+**자주 발생하는 거부 메시지:** "the model's normals share no rotation axis - a turned workpiece is rotary work; finish a freeform with the 5-Axis kinds"(모델의 법선들이 공통 회전축을 갖지 않습니다. 선삭한 공작물은 로터리 가공 대상이며, 자유 곡면은 오축 계열 작업으로 정삭하십시오); "every axis fits this model equally - it curves the same the world around; domed ground is 5-Axis Contour or Parallel work"(모든 축이 이 모델에 똑같이 들어맞습니다. 모델이 모든 방향으로 똑같이 휘어 있으며, 돔 형상 영역은 오축 윤곽 또는 평행으로 가공합니다); "the work's axis lies flat on the table - a laid bar is finished with passes along it: Rotary Parallel"(공작물의 축이 테이블에 평평하게 놓여 있습니다. 눕혀 놓은 환봉은 길이 방향 패스로 정삭합니다: 로터리 평행(Rotary Parallel)).
 
-**회전체 형상이 아닌 부품.** 지정된 로터리 기준선(작업 자체의 축 또는 기계의 축)이 있으면, 로터리 윤곽은 타원형, 로브형 또는 평면부가 있는 부품을 링 패스로 정삭합니다. 각 축 방향 위치에서 볼은 반경 방향을 따라 부품 위로 내려온 상태로 부품 둘레를 한 바퀴 돌며, 볼 스윕 검사가 모든 이동을 검증합니다. 반경 방향의 볼이 정삭을 끝낼 수 없는 곳에서는 링이 멈춥니다. 볼의 적도 위치에 있는 면, 볼보다 얇은 형상, 또는 지정된 생크나 홀더가 부품에서 0.5 mm 이내에 있는 곳이 여기에 해당합니다. 참고 메모에는 각 정지 유형이 해당 축 방향 위치 및 그곳에 남는 소재와 함께 표시됩니다. 검증은 빠진 패스를 보고하지 않으므로, 남은 소재는 다른 작업으로 정삭하십시오. 이러한 부품에서는 리드, 측면 틸팅, 반경 방향 범위, 선택한 면, Do not touch 항목은 해당 이름을 표시하며 거부합니다. 닫힌 링마다 A축이 같은 방향으로 온전히 한 바퀴 돌기 때문에, 링이 이어질수록 A축이 계속 감기며, 다음 작업이 이를 풀어 줍니다. 이로 인해 사이클 시간이 늘어납니다. A축 속도가 분당 360도이면 링 하나에 최소 일 분이 걸립니다. 프로그램의 참고 메모에 회전 수가 표시됩니다.
+**회전체 형상이 아닌 부품.** 지정된 로터리 기준선(작업 자체의 축 또는 기계의 축)이 있으면, 로터리 윤곽(Rotary Contour)은 타원형, 로브형 또는 평면부가 있는 부품을 링 패스로 정삭합니다. 각 축 방향 위치에서 볼은 반경 방향을 따라 부품 위로 내려온 상태로 부품 둘레를 한 바퀴 돌며, 볼 스윕 검사가 모든 이동을 검증합니다. 반경 방향의 볼이 정삭을 끝낼 수 없는 곳에서는 링이 멈춥니다. 볼의 적도 위치에 있는 면, 볼보다 얇은 형상, 또는 지정된 생크나 홀더가 부품에서 0.5 mm 이내에 있는 곳이 여기에 해당합니다. 참고 메모에는 각 정지 유형이 해당 축 방향 위치 및 그곳에 남는 소재와 함께 표시됩니다. 검증은 빠진 패스를 보고하지 않으므로, 남은 소재는 다른 작업으로 정삭하십시오. 이러한 부품에서는 리드, 측면 틸팅, 반경 방향 범위, 선택한 면, Do not touch 항목은 해당 이름을 표시하며 거부합니다. 닫힌 링마다 A축이 같은 방향으로 온전히 한 바퀴 돌기 때문에, 링이 이어질수록 A축이 계속 감기며, 다음 작업이 이를 풀어 줍니다. 이로 인해 사이클 시간이 늘어납니다. A축 속도가 분당 360도이면 링 하나에 최소 일 분이 걸립니다. 프로그램의 참고 메모에 회전 수가 표시됩니다.
 
 <a id="height-cylinders-of-the-rotary-kinds"></a>
 
@@ -207,17 +207,17 @@ aliases = ["guide/operations-multiaxis/"]
 
 회전축을 기준으로 한 반경인 높이는 3D 뷰에서 그 축을 중심으로 한 반투명 원통으로 표시됩니다. 원통에는 해당 높이(안전 거리 높이, 후퇴, Top, Bottom)의 색상, 양 끝의 원, 길이 방향의 선, 옅은 채우기, 이름표가 있습니다. 원통은 소재보다 약간 앞에서 시작하여 소재를 약간 지난 곳에서 끝납니다. 소재가 없으면 모델 전체에 걸쳐 표시됩니다.
 
-- 로터리 윤곽, 로터리 평행, 로터리 오프셋에서 원통은 **공구 끝**이 지나가는 위치에 표시됩니다. 반경이 없는 높이는 Z 값이며, 평평한 평면으로 표시됩니다. **Clearance radius**가 켜져 있는 동안에는 급속 이송이 그 반경을 사용하며, 페이지에서 그 위에 있는 Clearance Z(안전 거리 Z)는 사용하지 않습니다.
-- **Stock to leave**를 설정한 로터리 평행에서는 급속 이송과 연결 이동이 원통보다 여유량만큼 더 바깥쪽에 있습니다. 예를 들어 0.5 mm를 남기는 경우, 16.2 mm의 안전 거리 원통에 대한 급속 이송은 16.7 mm에 있습니다.
-- 로터리 플로우와 로터리 가이드에서 원통은 **볼 중심**이 지나가는 위치에 표시됩니다. 이름표와 높이 범례에는 "(ball center)"(볼 중심)라고 표시됩니다.
-- 로터리 윤곽과 로터리 평행에서 연결 이동은 두 반경 중 더 낮은 반경까지 공구를 들어 올려 이동합니다. 여기에서 후퇴(Retract)를 안전 거리 높이(Clearance)보다 높게 설정하면, 후퇴 원통은 안전 거리 반경에 표시됩니다.
+- 로터리 윤곽(Rotary Contour), 로터리 평행(Rotary Parallel), 로터리 오프셋(Rotary Offset)에서 원통은 **공구 끝**이 지나가는 위치에 표시됩니다. 반경이 없는 높이는 Z 값이며, 평평한 평면으로 표시됩니다. **Clearance radius**가 켜져 있는 동안에는 급속 이송이 그 반경을 사용하며, 페이지에서 그 위에 있는 Clearance Z(안전 거리 Z)는 사용하지 않습니다.
+- **Stock to leave**를 설정한 로터리 평행(Rotary Parallel)에서는 급속 이송과 연결 이동이 원통보다 여유량만큼 더 바깥쪽에 있습니다. 예를 들어 0.5 mm를 남기는 경우, 16.2 mm의 안전 거리 원통에 대한 급속 이송은 16.7 mm에 있습니다.
+- 로터리 플로우(Rotary Flow)와 로터리 가이드(Rotary Guided)에서 원통은 **볼 중심**이 지나가는 위치에 표시됩니다. 이름표와 높이 범례에는 "(ball center)"(볼 중심)라고 표시됩니다.
+- 로터리 윤곽(Rotary Contour)과 로터리 평행(Rotary Parallel)에서 연결 이동은 두 반경 중 더 낮은 반경까지 공구를 들어 올려 이동합니다. 여기에서 후퇴(Retract)를 안전 거리 높이(Clearance)보다 높게 설정하면, 후퇴 원통은 안전 거리 반경에 표시됩니다.
 - 값을 편집하는 동안 원통이 그 값을 따라 바뀝니다. 높이 범례는 값을 "R"과 함께 표시합니다.
 - 클릭은 원통을 관통하여 부품에 전달됩니다. 원통은 툴패스를 전혀 바꾸지 않습니다.
 - 뷰에 원통이 표시되지 않으면 축 또는 반경을 읽을 수 없는 것입니다. 예를 들어 "Stock OD"(소재 외경)에는 소재가 필요합니다.
 
 <a id="rotary-parallel"></a>
 
-## 로터리 평행
+## 로터리 평행(Rotary Parallel)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -230,7 +230,7 @@ aliases = ["guide/operations-multiaxis/"]
 
 **용도:** 선삭한 환봉을 피팅된 축을 따라가는 패스로 정삭하며, 패스는 원주 방향으로 간격을 두고 배치됩니다. 테이블에 눕혀 놓은 환봉에 선택하십시오.
 
-설정은 로터리 윤곽과 같고(Heights 탭의 **Clearance radius**(안전 거리 반경) 참고 사항 포함), 여기에 **Stepover**가 추가됩니다(Auto: 스캘럽 법칙에 따라 둘레 방향으로 결정되며, 값을 지정하면 둘레 방향의 간격입니다). 높이는 환봉의 축을 중심으로 한 반경으로 읽습니다. 3D 뷰는 설정한 반경을 반투명 원통으로 표시합니다([높이 원통](#height-cylinders-of-the-rotary-kinds) 참조).
+설정은 로터리 윤곽(Rotary Contour)과 같고(Heights 탭의 **Clearance radius**(안전 거리 반경) 참고 사항 포함), 여기에 **Stepover**가 추가됩니다(Auto: 스캘럽 법칙에 따라 둘레 방향으로 결정되며, 값을 지정하면 둘레 방향의 간격입니다). 높이는 환봉의 축을 중심으로 한 반경으로 읽습니다. 3D 뷰는 설정한 반경을 반투명 원통으로 표시합니다([높이 원통](#height-cylinders-of-the-rotary-kinds) 참조).
 
 **공구.** 볼 커터, 플랫 엔드밀 또는 불노즈 공구를 사용합니다. 뒤의 두 공구는 볼의 패스를 따라가며, 실제 커터가 부품에 닿을 때까지 각 점을 바깥쪽으로 이동합니다.
 
@@ -247,27 +247,27 @@ aliases = ["guide/operations-multiaxis/"]
 - 모델의 한쪽 끝을 넘어 이어지는 소재;
 - 중심에서 절삭하지 못하는 공구(램프 진입이 필요한 경우).
 
-Passes 탭의 **Stock to leave**(mm, 기본값 0)는 로터리 플로우에서와 같이 부품에 반경 방향 여유량을 남깁니다(해당 항목의 [정삭 여유](#stock-to-leave-on-the-rotary-ball-kinds) 참조).
+Passes 탭의 **Stock to leave**(mm, 기본값 0)는 로터리 플로우(Rotary Flow)에서와 같이 부품에 반경 방향 여유량을 남깁니다(해당 항목의 [정삭 여유](#stock-to-leave-on-the-rotary-ball-kinds) 참조).
 
 <a id="stepdown-on-rotary-parallel"></a>
 
-### 로터리 병렬의 절입 깊이
+### 로터리 평행(Rotary Parallel)의 절입 깊이
 
-Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 로터리 플로우에서와 같이, 환봉을 정삭할 때와 같은 패스로 여러 레벨에 걸쳐 황삭합니다(레벨, 건너뛰는 에어컷, 링크 원통 및 **Max passes**에 대해서는 [로터리 플로우의 절입 깊이](#stepdown-on-rotary-flow) 참조). 다른 점은 다음과 같습니다:
+Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 로터리 플로우(Rotary Flow)에서와 같이, 환봉을 정삭할 때와 같은 패스로 여러 레벨에 걸쳐 황삭합니다(레벨, 건너뛰는 에어컷, 링크 원통 및 **Max passes**에 대해서는 [로터리 플로우의 절입 깊이](#stepdown-on-rotary-flow) 참조). 다른 점은 다음과 같습니다:
 
 - 패스는 작업의 **Stock to leave**를 기준으로 한 번만 계획됩니다. 각 레벨은 회전축을 중심으로 한 자체 원통의 바깥쪽에 그 패스를 유지합니다. 따라서 모든 레벨은 정삭 래스터이며, 부품이 원통 안쪽에 있는 곳에서는 들어 올려집니다.
-- 에어컷 건너뛰기는 소재를 위치별로 읽지 않고, 셋업의 소재를 감싸는 원통으로 읽습니다. 따라서 단이 있는 환봉에서는 이송 속도로 지나가는 에어컷이 로터리 플로우보다 많아지며, 적어지는 일은 없습니다. 리드나 래그가 있으면, 위 레벨에서 이미 절삭한 이동도 다시 이송 속도로 실행됩니다.
+- 에어컷 건너뛰기는 소재를 위치별로 읽지 않고, 셋업의 소재를 감싸는 원통으로 읽습니다. 따라서 단이 있는 환봉에서는 이송 속도로 지나가는 에어컷이 로터리 플로우(Rotary Flow)보다 많아지며, 적어지는 일은 없습니다. 리드나 래그가 있으면, 위 레벨에서 이미 절삭한 이동도 다시 이송 속도로 실행됩니다.
 - 각 레벨은 절삭하는 각 구간에 반경 방향을 따라 진입합니다. 따라서 절입 깊이를 사용하려면 센터 커팅 볼이 필요합니다. 램프로 진입해야 하는 공구는 이름을 명시하여 거부됩니다.
 - 레벨 단계는 상단을 셋업의 소재에서, 하단을 부품에서 읽습니다. Heights 탭에서 반경 방향의 **Top** 또는 **Bottom**을 지정하면 그 항목의 이름을 명시하여 거부합니다. Z 대역(Part Z의 Top과 Bottom)은 여전히 환봉 방향의 패스 범위를 제한합니다. 선택한 면이 있으면 각 레벨의 절삭은 선택한 면 위로 유지됩니다.
 - **Do not touch** 항목은 단일 패스에서만 피해 갑니다. 항목이 하나라도 있는 상태에서 절입 깊이를 지정하면 이름을 명시하여 거부합니다. 항목을 지우거나 절입 깊이를 비워 두십시오. 회전체 형상이 아닌 부품(랩 패스)에도 절입 깊이를 사용할 수 없습니다.
 - 각 레벨은 계획된 볼로 부품과 대조하여 검사합니다. 반경을 가로지르는 방향을 향한 벽(키홈의 측면) 옆에서 벽 속으로 후퇴해야 하는 레벨은 이름을 명시하여 거부되며, 절대 절삭하지 않습니다.
 - 비워 두면 이전과 같은 프로그램이 생성되며, 프로젝트 파일에는 해당 키를 기록하지 않습니다. MCP를 통해서는 `add_operation` 또는 `edit_operation`의 `params`에서 `stepdown`와 `max_passes`를 설정합니다. 0보다 크지 않은 절입 깊이, 1 미만의 Max passes, 또는 절입 깊이 없이 지정한 Max passes는 적용하거나 파일을 열 때 거부됩니다.
 
-**일반적인 거부:** "the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"(공작물이 축 방향으로 서 있음 - 서 있는 환봉을 따르는 패스는 그 링임: 로터리 윤곽); "Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"(로터리 병렬은 높이를 환봉의 축을 중심으로 한 반경으로 읽음: 값이 공작물 반경을 벗어나지 못하므로 높여야 함); "Rotary Parallel: a stepdown needs the setup's stock ..."(로터리 병렬: 절입 깊이에는 셋업의 소재가 필요함); "Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."(로터리 병렬: 절입 깊이는 상단을 소재의 반경에서, 하단을 부품에서 읽음); "Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."(로터리 병렬: 절입 깊이는 각 구간에 반경 방향으로 진입하므로 센터 커팅 볼이 필요함); "Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"(로터리 병렬: N개의 레벨이 필요하지만 max passes는 M임 - max passes 또는 절입 깊이를 늘려야 함); "Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."(로터리 병렬: 절입 깊이는 Do not touch 항목과 대조하지 않음 - 이 작업에서 항목을 지우거나 절입 깊이를 비워 두어야 함); "Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."(로터리 병렬: 절입 깊이는 축을 중심으로 도는 부품을 반경 방향 레벨로 절삭하는데, 이 부품은 회전체가 아님); "max_passes caps the stepdown's levels - set stepdown, or clear max_passes"(max_passes는 절입 깊이의 레벨 수를 제한함 - stepdown을 설정하거나 max_passes를 지워야 함).
+**일반적인 거부:** "the work stands on its axis - passes along a standing bar are its rings: Rotary Contour"(공작물이 축 방향으로 서 있음 - 서 있는 환봉을 따르는 패스는 그 링임: 로터리 윤곽); "Rotary Parallel reads its ... height as a radius about the bar's axis: ... mm does not clear the work's ... mm radius - raise it"(로터리 평행은 높이를 환봉의 축을 중심으로 한 반경으로 읽음: 값이 공작물 반경을 벗어나지 못하므로 높여야 함); "Rotary Parallel: a stepdown needs the setup's stock ..."(로터리 평행: 절입 깊이에는 셋업의 소재가 필요함); "Rotary Parallel: a stepdown reads its top from the stock's radius and its bottom from the part ..."(로터리 평행: 절입 깊이는 상단을 소재의 반경에서, 하단을 부품에서 읽음); "Rotary Parallel: a stepdown enters each span along the radius ... it needs a centre-cutting ball ..."(로터리 평행: 절입 깊이는 각 구간에 반경 방향으로 진입하므로 센터 커팅 볼이 필요함); "Rotary Parallel: ... needs N levels, but max passes is M - raise max passes or the stepdown"(로터리 평행: N개의 레벨이 필요하지만 max passes는 M임 - max passes 또는 절입 깊이를 늘려야 함); "Rotary Parallel: a stepdown is not read against "Do not touch" items (...) - clear them on this operation, or leave the stepdown empty ..."(로터리 평행: 절입 깊이는 Do not touch 항목과 대조하지 않음 - 이 작업에서 항목을 지우거나 절입 깊이를 비워 두어야 함); "Rotary Parallel: a stepdown cuts radial levels of a part that turns about its axis, and this part is no revolve ..."(로터리 평행: 절입 깊이는 축을 중심으로 도는 부품을 반경 방향 레벨로 절삭하는데, 이 부품은 회전체가 아님); "max_passes caps the stepdown's levels - set stepdown, or clear max_passes"(max_passes는 절입 깊이의 레벨 수를 제한함 - stepdown을 설정하거나 max_passes를 지워야 함).
 
-**Geometry > Boundary**(경계)의 **Do not touch**는 3D Finish에서와 같이 모델 면 또는 에지 체인을 보호합니다(패스가 이 앞에서 멈추는 방식은 [로터리 가이드](#rotary-guided) 참조).
+**Geometry > Boundary**(경계)의 **Do not touch**는 3D Finish에서와 같이 모델 면 또는 에지 체인을 보호합니다(패스가 이 앞에서 멈추는 방식은 [로터리 가이드(Rotary Guided)](#rotary-guided) 참조).
 
-## 로터리 오프셋
+## 로터리 오프셋(Rotary Offset)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -277,12 +277,12 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 로터리
 
 {{ <icon name="op-rotary-offset" /> }} ![선삭한 공작물을 감싸며 도는 황삭 패스의 뷰.](../../../operation-paths.svg#RotaryOffset)
 
-**용도:** 선삭한 환봉을 감아 돌며 황삭합니다. 각 레벨은 표면에서 반경 방향 진입량만큼 벗겨 내며, 패스는 환봉 둘레에 간격을 두고 배치됩니다. 로터리 윤곽 또는 로터리 병렬 전에 황삭할 때 선택합니다.
+**용도:** 선삭한 환봉을 감아 돌며 황삭합니다. 각 레벨은 표면에서 반경 방향 진입량만큼 벗겨 내며, 패스는 환봉 둘레에 간격을 두고 배치됩니다. 로터리 윤곽(Rotary Contour) 또는 로터리 평행(Rotary Parallel) 전에 황삭할 때 선택합니다.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|
 | 높이 | 안전 거리 Z / 상단 Z / 하단 Z | 피팅된 축 방향의 위치; 레벨 단계는 이 위치들 사이에서만 황삭합니다 |
-| 높이 | 안전 거리 반경 | 꺼짐; 켜져 있는 동안에는 Clearance Z(안전 거리 Z) 행이 숨겨집니다. 로터리 오프셋은 Clearance Z를 읽지 않으며, 반경을 끄면 그 값이 다시 나타납니다. Top Z는 그대로 남습니다. 축 방향의 위치이기 때문입니다 |
+| 높이 | 안전 거리 반경 | 꺼짐; 켜져 있는 동안에는 Clearance Z(안전 거리 Z) 행이 숨겨집니다. 로터리 오프셋(Rotary Offset)은 Clearance Z를 읽지 않으며, 반경을 끄면 그 값이 다시 나타납니다. Top Z는 그대로 남습니다. 축 방향의 위치이기 때문입니다 |
 | 높이 | 절입 깊이(반경 방향) | 5 |
 | 패스 | 스텝 오버 | 3, 환봉 둘레의 전개 원호 길이 기준 |
 | 패스 | 정삭 여유 | 0 |
@@ -294,7 +294,7 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 로터리
 
 **진입과 레벨 끝.** **Entry**를 **Plunge**로 설정하면, 각 레벨은 반경 방향으로 소재 속에 내려가며 시작합니다. **Ramp**와 **Helix**는 절삭 경로를 따라 또는 구멍 둘레를 돌며 각 레벨로 내려갑니다. 램프 각도와 헬리컬 각도는 전개 시트 위의 각도가 아니라 각 레벨의 반경에서 공구 끝이 이루는 실제 각도이므로, 진입의 어느 부분도 설정한 각도보다 가파르지 않습니다(더 바깥쪽에 있는 볼 중심의 각도는 더 완만합니다). 피치로 설정한 헬리컬은 회전당 하강량을 그대로 유지합니다. 자체 각도가 없는 램프는 레벨 간 램프 각도로 지그재그 이동합니다. **Entry**를 **Plunge**로 설정하면 아무것도 매핑하지 않습니다. 링을 따라 램프하는 Keep down 레벨 링크는 전개 시트에서 측정한 레벨 간 램프 각도를 유지합니다. **Level end**를 **Arc**로 설정하면, 각 레벨은 직선 상승 대신 마지막 절삭 경로를 따라 올라가는 사분원호로 끝납니다. 그 반경은 원호 반경이며, 원호 반경을 설정하지 않으면 공구 지름입니다.
 
-각 진입과 각 리드 아웃은 해당 레벨이 절삭해 비운 영역 안, 안전 거리 반경 아래에 들어가야 하며, 공구 자세가 적용된 프로그램에서 부품에 닿지 않아야 합니다. 들어가지 않는 경우, 해당 레벨은 플런지 또는 직선 상승을 그대로 사용합니다. 상태 표시줄은 레벨을 반경으로 지칭하고 이유를 알려 줍니다. 예: "level R 12.000: lead-out: the arc's lead room is blocked - a straight lift instead"(레벨: 리드 아웃: 원호의 리드 공간이 막혀 있어 직선 상승으로 대체). 공구 자세가 적용된 프로그램에서 진입이나 리드 아웃이 부품에 너무 가까워지면(볼, 또는 리드나 사이드 틸트에 따라 기울어진 자세를 따라 그 위에 있는 공구: 각자의 지름을 가진 날부, 섕크, 공구 홀더, 또는 공구에 그려진 넥과 모델링된 홀더 바디가 있으면 그것), 모든 레벨이 플런지와 직선 상승을 사용하며 상태 표시줄에 그 이유가 표시됩니다. 이 프로그램도 같은 방식으로 검사하며, 이마저 실패하면 두 가지 이유를 모두 표시하고 작업을 거부합니다. **Level end: Arc**는 로터리 오프셋에서만 사용할 수 있습니다. MCP에서는 작업 매개변수 `links.approach.level_exit_arc`입니다(원호는 `true`). 프로젝트 파일은 원호가 켜져 있을 때만 이 키를 기록합니다.
+각 진입과 각 리드 아웃은 해당 레벨이 절삭해 비운 영역 안, 안전 거리 반경 아래에 들어가야 하며, 공구 자세가 적용된 프로그램에서 부품에 닿지 않아야 합니다. 들어가지 않는 경우, 해당 레벨은 플런지 또는 직선 상승을 그대로 사용합니다. 상태 표시줄은 레벨을 반경으로 지칭하고 이유를 알려 줍니다. 예: "level R 12.000: lead-out: the arc's lead room is blocked - a straight lift instead"(레벨: 리드 아웃: 원호의 리드 공간이 막혀 있어 직선 상승으로 대체). 공구 자세가 적용된 프로그램에서 진입이나 리드 아웃이 부품에 너무 가까워지면(볼, 또는 리드나 사이드 틸트에 따라 기울어진 자세를 따라 그 위에 있는 공구: 각자의 지름을 가진 날부, 섕크, 공구 홀더, 또는 공구에 그려진 넥과 모델링된 홀더 바디가 있으면 그것), 모든 레벨이 플런지와 직선 상승을 사용하며 상태 표시줄에 그 이유가 표시됩니다. 이 프로그램도 같은 방식으로 검사하며, 이마저 실패하면 두 가지 이유를 모두 표시하고 작업을 거부합니다. **Level end: Arc**는 로터리 오프셋(Rotary Offset)에서만 사용할 수 있습니다. MCP에서는 작업 매개변수 `links.approach.level_exit_arc`입니다(원호는 `true`). 프로젝트 파일은 원호가 켜져 있을 때만 이 키를 기록합니다.
 
 **Strategy**를 **Zigzag**로 설정하면, 각 레벨은 마무리 링으로 벽을 다듬습니다. 이 링은 평면 및 행에 수직인 다른 벽에서 행 끝 사이에 남는 커습을 제거합니다. 한 바퀴를 모두 감는 링은 심(seam)의 중복 에지를 건너뛰므로, 같은 심 라인을 두 번 절삭하지 않습니다. 심을 감싸지 않는 경계는 정상적으로 닫힙니다. 생성된 경로를 확인하십시오. 이 동작은 아래의 Adaptive 심 거부 조건을 바꾸지 않습니다.
 
@@ -385,7 +385,7 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 밴드를
   - 프로그램이 컨트롤에 경로의 스무딩이나 블렌딩을 허용하는 경우에는 아무것도 읽지 않습니다. 즉, 활성 셋업 또는 절입 깊이 작업 자체의 셋업에서 포스트 프로세서 옵션의 **Smoothing**이 켜진 경우(앞선 작업의 종류와 무관), AI 윤곽 제어를 사용하는 Fanuc, G64 P 경로 제어(기본값)를 사용하는 LinuxCNC, 헤더에 항상 G64를 출력하는 Tormach PathPilot, Mach3, Mach4 및 TinyG, 포스트 프로세서 스크립트 파일, 여기에 이름이 없는 포스트 프로세서, 또는 기본 제공 포스트 프로세서를 편집한 사본이 이에 해당합니다. 절입 깊이 작업이 앞선 절삭을 읽게 하려면 G61 경로 제어를 사용하는 LinuxCNC나, 블렌딩 워드를 출력하지 않는 포스트 프로세서를 사용하십시오.
   - 포스트 프로세서를 실행할 때에만 선택한 포스트 프로세서나 포스트 프로세서 옵션(스크립트의 `cam.post`, 또는 명령줄의 `--cps` 및 `--post-option`)은 그 시점에 검사합니다. 이들이 경로를 블렌딩하는데 절입 깊이 작업이 앞선 절삭을 읽은 상태라면, 포스트 프로세서 출력이 거부되고 해당 절입 깊이 작업의 이름이 표시됩니다. 셋업에 그 포스트 프로세서와 옵션을 선택하고 절입 깊이 작업을 다시 생성하십시오. 그러면 해당 에어컷 구간도 절삭합니다.
   - 공작물 좌표계 오프셋을 설정하는 프로브 이전에 절삭한 것은 아무것도 읽지 않습니다. 프로브가 좌표계를 이동시키기 때문입니다. 억제된 프로브는 포스트 프로세서로 출력되지 않으며 아무것도 이동시키지 않습니다.
-  - 공구 길이 및 마모 오프셋, 그리고 컨트롤이 자체 설정에 따라 적용하는 스무딩은 다른 모든 작업과 마찬가지로 작업자가 설정한 대로라고 간주합니다. 기본적으로 스무딩을 하는 컨트롤(예: G187이 기본으로 켜진 Haas, 또는 파라미터로 AI 윤곽 제어가 설정된 Fanuc)에서는 이를 끄거나, 앞선 작업 뒤에 절입 깊이 작업을 사용하지 마십시오.
+  - 공구 길이 및 마모 오프셋, 그리고 컨트롤이 자체 설정에 따라 적용하는 스무딩은 다른 모든 작업과 마찬가지로 작업자가 설정한 대로라고 간주합니다. 기본적으로 스무딩을 하는 컨트롤(예: G187이 기본으로 켜진 Haas, 또는 파라미터로 AI 윤곽 제어가 설정된 Fanuc)에서는 이를 끄거나, 앞선 작업 뒤에서는 절입 깊이(stepdown)를 사용하지 마십시오.
   - 볼의 날이 닿을 수 있는 깊이보다 깊은 곳의 에어컷은 건너뛰지 않습니다.
   - 앞선 작업이 변경되거나, 프로그램 내에서 순서가 이동하거나, 억제되는 경우, 또는 포스트 프로세서, 그 옵션 또는 **Smoothing**이 변경되는 경우, 절입 깊이 작업은 오래된 상태가 됩니다. 다시 생성하십시오.
   - 앞선 작업들이 절삭할 것을 아무것도 남기지 않았다면, 절입 깊이 작업은 그 작업들이 아무것도 절삭하지 않은 것처럼 계획되며, Notes에 그렇게 표시됩니다.
@@ -394,7 +394,7 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 밴드를
 - Notes에는 절입 깊이, 레벨과 해당 원통, 각 레벨에서 건너뛴 이동, 삭제된 레벨이 표시됩니다.
 - 비워 두면 이전과 동일한 프로그램이 생성되며, 프로젝트 파일에 해당 키를 기록하지 않습니다. MCP를 통해서는 `add_operation` 또는 `edit_operation`의 `params`에서 `stepdown` 및 `max_passes`를 설정하십시오.
 - **나선 링크 방식을 사용하면** 각 레벨은 레벨 원통 바깥에 유지되는 전체 나선이며, 공구는 레벨 안에서 들어 올려지지 않습니다. 마지막 레벨은 정삭 나선 자체입니다. 두 레벨 사이에서는 공구가 안전 거리 원통으로 빠져나가고, 인덱싱한 뒤 플런지 이송 속도로 플런지합니다.
-  - 에어컷은 레벨의 첫 번째 절삭 전과 마지막 절삭 후에만 건너뜁니다. 그 사이에서는 위 레벨에서 이미 정삭한 부분에서도 공구가 들어 올려지지 않고 내려간 채 절삭 이송 속도로 계속 이동합니다. Notes에는 각 레벨에서 남은 소재가 없는 상태로 이송하는 이동이 몇 개이며 몇 밀리미터인지 표시됩니다.
+  - 에어컷은 레벨의 첫 번째 절삭 전과 마지막 절삭 후에만 건너뜁니다. 그 사이에서는 위 레벨에서 이미 절삭한 부분에서도 공구가 들어 올려지지 않고 내려간 채 절삭 이송 속도로 계속 이동합니다. Notes에는 각 레벨에서 남은 소재가 없는 상태로 이송하는 이동이 몇 개이며 몇 밀리미터인지 표시됩니다.
   - **Lift**는 그러한 에어컷을 건너뛰지만, 틈이 있을 때마다 후퇴하고 플런지합니다. 둥근 소재 안의 둥근 환봉에서는 건너뛸 것이 거의 없거나 전혀 없으며, 나선 쪽이 더 짧은 프로그램이 됩니다. 둥근 소재 안의 타원이나 평면에서는 깊은 레벨이 각 회전의 일부만 절삭하고, 나선은 나머지 구간을 이송하며 돌아갑니다.
   - 모든 레벨은 로터리 축을 같은 방향으로 회전시키므로, 축 각도는 레벨이 거듭될수록 계속 커집니다.
   - 링 홈으로 들어갈 때처럼 나선이 벽을 따라 반경 방향으로 급강하하는 곳에서는 각 레벨이 같은 위치에서 위 레벨보다 더 깊이 내려가며, 더 깊은 위치의 볼은 더 넓은 각도를 스윕합니다. 그 위치에서 볼의 측면은 벽을 따라 생기는 얇은 조각 모양 영역에서 한 절입 깊이를 넘는 소재와 만날 수 있고, 볼의 코어는 한 절입 깊이를 약간 넘는 소재와 만날 수 있습니다. 1 mm 절입 깊이에서 2.5 mm 볼로 3 mm 홈을 절삭했을 때, **Spiral**에서는 코어에서 최대 1.06 mm, 측면에서 최대 2.56 mm를, **Spiral lap**에서는 1.13 mm와 2.68 mm를 측정했습니다. 급강하하는 각 레벨은 경고를 발생시킵니다. 작업에 **Review**가 표시되고, 해당 작업 페이지와 Issues 목록에 그 레벨의 이름이 표시되며, 포스트 프로세서 출력은 보류되지 않습니다. 이 경고는 툴패스만 읽고 급강하 지점 옆의 소재는 읽지 않으므로 보수적입니다. 즉, 측면이 한 절입 깊이 이내에 머무는 레벨의 이름이 표시될 수도 있습니다. 그 부하가 중요한 곳에서는 **Lift**를 사용하십시오. 이 방식의 패스는 급강하하지 않습니다.
@@ -408,7 +408,7 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)는 밴드를
 
 **Link style.** 기본값인 **Lift**는 모든 패스를 링크 원통까지 후퇴시킨 다음 스텝 오버합니다. **Spiral**은 공구를 절삭 상태로 유지합니다. 양쪽 가장자리가 스텝 오버 이내에서 만나는 닫힌 루프인 전체 밴드에서는 밴드가 하나의 연속 나선이 됩니다. 첫 번째 가장자리에서 진입하여 한 방향으로만 돌고, 한 회전마다 스텝 오버 하나씩 전진한 뒤 두 번째 가장자리에서 빠져나갑니다. 이음선도, 링크 이동도, 먼 쪽으로 돌아가는 감김도 없으므로 이음선에 깎이지 않고 남는 얇은 조각이 없습니다. 열린 가장자리 쌍에서는 **Spiral**이 한 바퀴마다 스텝 오버 하나만큼 밴드 표면을 가로질러 램프로 이동합니다. 그 가로지름이 안전하다는 것을 표면에서 증명할 수 없는 곳에는 **Lift** 홉이 대신 들어갑니다. **Spiral lap**은 전체 밴드에서도 이 '한 바퀴 돌고 램프로 이동하는' 패턴을 유지합니다. 밴드가 이동 거리에 제한이 있는 C축에서 회전하는 경우, 두 나선 방식 모두 해당 이름을 밝히며 거부됩니다. C축의 감김을 풀 수 있는 후퇴 링크가 없기 때문입니다. 이때는 **Lift**를 사용하거나 C축이 제한 없이 회전하는 기계를 사용하십시오.
 
-**Tangential lead.** Lead in / Lead out 탭에는 Rotary Guided와 동일한 리드가 있습니다. 리드를 켜면 공구는 각 패스의 시작점에 곧바로 플런지하거나 끝점에서 곧바로 들어 올려지지 않습니다. 곧바로 움직이면 그 자국이 완성된 밴드에 남게 됩니다. 공구는 지정한 반경의 반원을 따라 진입하며, 이 반원은 패스 방향으로 움직이면서 패스와 만납니다. 빠져나갈 때는 대칭인 반원을 따릅니다. 이 원은 패스와 축에서 나오는 반경 방향선이 이루는 평면에 있으며, 공구는 원을 지나는 동안 자세를 유지합니다. 즉, 리드 중에는 로터리가 회전하지 않습니다. 리드 각이나 래그 각 또는 측면 시프트가 있어도 리드는 그 자세를 유지합니다. 리드는 공구가 들어 올려지는 모든 곳에 사용됩니다. 첫 번째 패스로 진입할 때, **Lift** 링크를 사용하는 패스 사이, 밴드 사이, 그리고 마지막 패스에서 빠져나갈 때입니다. 절삭 상태를 유지하는 **Spiral** 링크에는 리드가 붙지 않습니다. 나선에는 진입하는 리드 인 하나와 빠져나가는 리드 아웃 하나만 붙습니다. **Spiral** 링크가 **Lift** 홉으로 대체되는 곳에서는 그 홉에 리드가 붙습니다. 각 리드는 Rotary Guided의 리드처럼 작성하기 전에 검사됩니다. 리드는 후퇴 반경(또는 안전 거리 반경) 아래에 있어야 하며, 공구의 어떤 부분(볼, 플루트, 섕크, 홀더. 각각 자체 직경과 자체 평평한 끝단을 기준으로 함)도 플런지나 들어 올림, 반원, 또는 기울어진 공구가 공중에서 자세를 돌리는 구간의 어디에서도 부품에 닿아서는 안 됩니다. 리드는 소재가 아니라 모델을 기준으로 검사됩니다. 검사를 통과하지 못한 리드는 제외됩니다. 해당 패스는 플런지나 들어 올림을 그대로 유지하며, 노트에 해당 패스(밴드 1의 패스 3)와 이유가 표시됩니다. 마지막 노트에는 작성된 리드의 수가 표시됩니다. 0보다 크지 않은 반경은 해당 항목의 이름을 밝히며 거부됩니다. 리드는 아직 **Stepdown** 또는 0보다 큰 **Stock to leave**와 함께 사용할 수 없습니다. 각각 해당 이름을 밝히며 거부됩니다("the tangential lead is not proved on a stepdown level", "... with a stock to leave"). 절입 깊이 레벨의 리드는 위 레벨이 남긴 소재를 기준으로 아직 검사되지 않으며, 정삭 여유가 있는 리드는 작업 전체 과정에 걸쳐 아직 끝까지 검증되지 않았기 때문입니다. 이러한 패스에서는 리드를 끄십시오.
+**Tangential lead.** Lead in / Lead out 탭에는 Rotary Guided와 동일한 리드가 있습니다. 리드를 켜면 공구는 각 패스의 시작점에 곧바로 플런지하거나 끝점에서 곧바로 들어 올려지지 않습니다. 곧바로 움직이면 그 자국이 완성된 밴드에 남게 됩니다. 공구는 지정한 반경의 반원을 따라 진입하며, 이 반원은 패스 방향으로 움직이면서 패스와 만납니다. 빠져나갈 때는 대칭인 반원을 따릅니다. 이 원은 패스와 축에서 나오는 반경 방향선이 이루는 평면에 있으며, 공구는 원을 지나는 동안 자세를 유지합니다. 즉, 리드 중에는 로터리가 회전하지 않습니다. 리드 각이나 래그 각 또는 측면 시프트가 있어도 리드는 그 자세를 유지합니다. 리드는 공구가 들어 올려지는 모든 곳에 사용됩니다. 첫 번째 패스로 진입할 때, **Lift** 링크를 사용하는 패스 사이, 밴드 사이, 그리고 마지막 패스에서 빠져나갈 때입니다. 절삭 상태를 유지하는 **Spiral** 링크에는 리드가 붙지 않습니다. 나선에는 진입하는 리드 인 하나와 빠져나가는 리드 아웃 하나만 붙습니다. **Spiral** 링크가 **Lift** 홉으로 대체되는 곳에서는 그 홉에 리드가 붙습니다. 각 리드는 Rotary Guided의 리드처럼 작성하기 전에 검사됩니다. 리드는 후퇴 반경(또는 안전 거리 반경) 아래에 있어야 하며, 공구의 어떤 부분(볼, 플루트, 섕크, 홀더. 각각 자체 직경과 자체 평평한 끝단을 기준으로 함)도 플런지나 들어 올림, 반원, 또는 기울어진 공구가 공중에서 자세를 돌리는 구간의 어디에서도 부품에 닿아서는 안 됩니다. 리드는 소재가 아니라 모델을 기준으로 검사됩니다. 검사를 통과하지 못한 리드는 제외됩니다. 해당 패스는 플런지나 들어 올림을 그대로 유지하며, 노트에 해당 패스(밴드 1의 패스 3)와 이유가 표시됩니다. 마지막 노트에는 작성된 리드의 수가 표시됩니다. 0보다 크지 않은 반경은 해당 항목의 이름을 밝히며 거부됩니다. 리드는 아직 **Stepdown** 또는 0보다 큰 **Stock to leave**와 함께 사용할 수 없습니다. 각각 해당 이름을 밝히며 거부됩니다("the tangential lead is not proved on a stepdown level", "... with a stock to leave"). 절입 깊이 레벨의 리드는 위 레벨이 남긴 소재를 기준으로 아직 검사되지 않으며, 정삭 여유량이 있는 리드는 작업 전체 과정에 걸쳐 아직 끝까지 검증되지 않았기 때문입니다. 이러한 패스에서는 리드를 끄십시오.
 
 **자주 발생하는 거부 메시지:** "Rotary Flow needs at least one picked guide chain; got 0 - pick one helical edge for a full revolution, or the two edges that bound the band"(가이드 체인을 하나 이상 선택해야 함); "Rotary Flow: the bands between chains ... advance in opposite directions - pick the guide chains in band order along the surface"(표면을 따라 밴드 순서대로 가이드 체인을 선택해야 함); "Rotary Flow reads its clearance height as a ball-center radius about the stated ... - raise it"(안전 거리 높이는 볼 중심 반경으로 해석되므로 높여야 함); "Rotary Flow needs a ball-nose tool, ..."(볼 커터 공구가 필요함); "Rotary Flow: a stepdown needs the setup's stock ..."(절입 깊이에는 셋업의 소재가 필요함); "Rotary Flow: ... needs N levels, but max passes is M - raise max passes or the stepdown"(최대 패스 수나 절입 깊이를 늘려야 함); "max_passes caps the stepdown's levels - set stepdown, or clear max_passes"(절입 깊이를 설정하거나 max_passes를 지워야 함); "Rotary Flow: a stepdown level cannot hold the spiral outside its floor here - the curve crosses the rotation axis; use the Lift link style, or leave the stepdown empty"(곡선이 회전축을 가로질러 절입 깊이 레벨에서 나선을 바닥면 바깥에 유지할 수 없음).
 
@@ -493,7 +493,7 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)은 부품을
 **일반적인 거부 메시지:** "Rotary Guided machines picked edge chains - pick them in the Geometry section, ..." (로터리 가이드 작업은 선택한 모서리 체인을 가공하므로 Geometry 섹션에서 선택해야 함); "Rotary Guided needs a ball-nose tool or a flat end mill, ..." (볼 커터 또는 플랫 엔드밀 공구가 필요함); "Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..." (플랫 또는 불노즈 공구에서는 정삭 여유가 아직 검증되지 않음); "Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim" (가이드 체인이 축 방향으로 되돌아가므로, 끝 루프나 테두리가 아니라 패스 방향으로 부품을 따라가는 모서리를 선택해야 함); "Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim" (가이드 체인의 축 방향 길이가 볼 직경 하나보다 짧으므로 더 긴 가이드를 선택해야 함); "Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations" (가이드 체인들이 같은 축 방향 위치에서 일치하지 않음); "Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball" (볼이 회전축을 넘어가므로 더 작은 볼을 사용해야 함); "Rotary Guided: a lateral shift needs a stated rotation axis ..." (측면 이동에는 회전축 지정이 필요함); "Rotary Guided: a stepdown needs the setup's stock ..." (절입 깊이에는 셋업의 소재가 필요함); "Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..." (절입 깊이는 각 구간에 반경 방향 플런지로 진입하는데 이 볼은 센터 커팅이 아님); "Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty" (접선 리드를 끄거나 절입 깊이를 비워 두어야 함); "Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown" (필요한 레벨 수가 최대 패스 수보다 많으므로 최대 패스 수나 절입 깊이를 늘려야 함); "max_passes caps the stepdown's levels
 - set stepdown, or clear max_passes" (max_passes는 절입 깊이의 레벨 수를 제한하므로, 절입 깊이를 설정하거나 max_passes를 지워야 함). 로터리 이동 거리가 제한된 기계에서는 그 이동 거리를 넘어 회전하는 패스가 거부되며, 포스트 프로세서 출력은 해당 항목의 이름을 명시하여 차단됩니다.
 
-## 다중 축 황삭
+## 다중 축 황삭(Multi-Axis Rough)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -503,9 +503,9 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)은 부품을
 
 {{ <icon name="op-multiaxis-rough" /> }} ![벽 근처에서 기울어지는 공구축을 사용한 황삭 레벨의 뷰.](../../../operation-paths.svg#MultiAxisRough)
 
-**용도:** 3D 포켓의 레벨별 황삭을 이동 하나하나 그대로 수행하되, 벽이나 코너에서 필요한 곳은 스핀들 자세를 기울이고 바닥면에서 필요하지 않은 곳은 수직으로 둡니다. 수직 자세에서는 섕크나 공구 홀더가 깊은 벽에 닿게 될 때 3D 포켓 대신 선택하십시오.
+**용도:** 3D Pocket(포켓)의 레벨별 황삭을 이동 하나하나 그대로 수행하되, 벽이나 코너에서 필요한 곳은 스핀들 자세를 기울이고 바닥면에서 필요하지 않은 곳은 수직으로 둡니다. 수직 자세에서는 섕크나 공구 홀더가 깊은 벽에 닿게 될 때 3D 포켓 대신 선택하십시오.
 
-**선택 대상:** 없음. 모델 전체 주위를 황삭합니다. 모델 전체를 대상으로 하는 [3D 포켓](@/guide/operations/operations-3d.md#3d-pocket)처럼, 실루엣에서 멀리 떨어진 소재를 포함하여 소재 윤곽까지 제거하며, 열린 노치 입구를 가로질러 연장되므로 공구 반경만큼의 융기가 남지 않습니다. 다른 부품은 동일한 검사로 계속 보호됩니다.
+**선택 대상:** 없음. 모델 전체 주위를 황삭합니다. 모델 전체를 대상으로 하는 [3D Pocket(포켓)](@/guide/operations/operations-3d.md#3d-pocket)처럼, 실루엣에서 멀리 떨어진 소재를 포함하여 소재 윤곽까지 제거하며, 열린 노치 입구를 가로질러 연장되므로 공구 반경만큼의 융기가 남지 않습니다. 다른 부품은 동일한 검사로 계속 보호됩니다.
 
 | 탭 | 설정 | 기본값 |
 |---|---|---|
@@ -517,11 +517,11 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)은 부품을
 | 패스 | 공차 | 0.05 (검증 허용 한도) |
 | 리드 인 / 리드 아웃 | 진입 | 플런지 |
 
-거부 조건은 3D 포켓의 거부 조건에 위의 자세 검사를 더한 것입니다.
+거부 조건은 3D Pocket(포켓)의 거부 조건에 위의 자세 검사를 더한 것입니다.
 
 <a id="multi-axis-deburr"></a>
 
-## 다중 축 디버링
+## 다중 축 디버링(Multi-Axis Deburr)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -531,9 +531,9 @@ Passes 탭의 **Stepdown (radial)**(mm, 기본값은 비어 있음)은 부품을
 
 {{ <icon name="op-multiaxis-deburr" /> }} ![모서리 브레이크 위로 기울인 모따기 공구의 단면. 한쪽 원뿔 옆면이 모따기 평면에 놓여 있습니다.](../../../operation-paths.svg#MultiAxisDeburr)
 
-**용도:** 공구축을 각 모서리 브레이크에 맞춰 기울여 수행하는 [디버링](@/guide/operations/operations-3d.md#deburr) 모서리 브레이크입니다. 원뿔의 한쪽 옆면이 모따기 평면에 놓이므로, 수직 원뿔이 닿지 못하는 모서리에도 동일한 브레이크가 만들어집니다.
+**용도:** 공구축을 각 모서리 브레이크에 맞춰 기울여 수행하는 [디버링(Deburr)](@/guide/operations/operations-3d.md#deburr) 모서리 브레이크입니다. 원뿔의 한쪽 옆면이 모따기 평면에 놓이므로, 수직 원뿔이 닿지 못하는 모서리에도 동일한 브레이크가 만들어집니다.
 
-**선택:** 없음. 디버링 작업처럼 모델의 노출된 모서리를 찾으며, 모서리 필터와 브레이크 크기도 같습니다. 소재는 원본 모델 자체여야 합니다. 셋업에는 다른 부품도 포함할 수 있습니다. 모든 이동은 해당 이동의 틸팅 상태에서, 그리고 틸팅이 바뀌는 동안에도 그 부품들에 대해 검사됩니다. 공구는 다른 부품을 피해 돌아가지 않습니다. 다른 부품을 침범하는 경로도 생성되지만, 검증에서 표시되고 포스트 프로세서가 거부합니다. 같은 검사가 포스트 프로세서 단계에서 다시 실행되므로, 나중에 추가하거나 옮긴 부품도 발견됩니다.
+**선택:** 없음. 디버링(Deburr) 작업처럼 모델의 노출된 모서리를 찾으며, 모서리 필터와 브레이크 크기도 같습니다. 소재는 원본 모델 자체여야 합니다. 셋업에는 다른 부품도 포함할 수 있습니다. 모든 이동은 해당 이동의 틸팅 상태에서, 그리고 틸팅이 바뀌는 동안에도 그 부품들에 대해 검사됩니다. 공구는 다른 부품을 피해 돌아가지 않습니다. 다른 부품을 침범하는 경로도 생성되지만, 검증에서 표시되고 포스트 프로세서가 거부합니다. 같은 검사가 포스트 프로세서 단계에서 다시 실행되므로, 나중에 추가하거나 옮긴 부품도 발견됩니다.
 
 창의 입구나 포켓의 테두리처럼 공구 쪽을 향해 도는 닫힌 모서리 루프는 한 번에 한 바퀴 전체를 절삭합니다. 각 코너에서 공구는 꼭짓점이 아니라 두 모서리의 팁 선이 만나는 곳(마이터)에서 방향을 바꾸므로, 코너와 각 직선 모서리의 양 끝이 모두 브레이크됩니다.
 

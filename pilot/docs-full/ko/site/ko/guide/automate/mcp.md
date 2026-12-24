@@ -256,7 +256,7 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 `add_operation`와 `edit_operation`는 `rest.source`에 `list_operation_types`가 나열하는 두 단어 `entered_tool` 또는 `previous_operations` 중 하나를 받습니다. `rest.previous_tool`처럼 rest 그룹에 없는 키는 여전히 해당 항목의 이름을 밝히며 거부됩니다.
 
-`Drill` 작업에서 `top_z`는 드릴링 사이클의 R 평면입니다(급속 이송 이동이 끝나고 이송 속도 이동이 시작되는 위치이며, 구멍 입구가 아닙니다). 새 `Drill` 작업의 `top_z` 기본값은 모델 윗면보다 2 mm 위입니다(`add_hole_pattern`의 경우에는 소재 윗면보다 2 mm 위). `top_z`를 구멍의 윗면에 설정해도 생성과 포스트 프로세서 실행은 되며, `R plane on hole top:` 안내가 함께 표시됩니다.
+`Drill` 작업에서 `top_z`는 드릴링 사이클의 R 평면입니다(급속 이송 이동이 끝나고 절삭 이송 이동이 시작되는 위치이며, 구멍 입구가 아닙니다). 새 `Drill` 작업의 `top_z` 기본값은 모델 윗면보다 2 mm 위입니다(`add_hole_pattern`의 경우에는 소재 윗면보다 2 mm 위). `top_z`를 구멍의 윗면에 설정해도 생성과 포스트 프로세서 실행은 되며, `R plane on hole top:` 안내가 함께 표시됩니다.
 
 `Contour` 작업에서 `add_operation`와 `edit_operation`는 선택 사항인 `finish`(`{ "allowance": number >= 0, "passes": 1..=64, "spring_passes": 0..=4 }`, 기본값 `0.25`, `1`, `0`)와 `finish_feed`(양수, mm/min)를 받습니다. `"finish": {}`를 전달하면 기본값으로 정삭 시퀀스가 활성화되고, `"finish": null`은 이를 제거하며, `"finish_feed": null`은 이송 속도 재지정을 지워 정삭 패스와 스프링 패스가 `feed`를 상속하게 합니다. 두 키 중 하나를 생략하면 그 키의 현재 값이 유지됩니다.
 
@@ -335,7 +335,7 @@ ISO 형상을 가져오고, 스크립트를 가져오는 동안 해당 SBR을 SB
 - 워커가 실행되는 동안에는 `open_project`와 `new_document`가 거부됩니다(`open_project: refused while generate runs (<name>) - wait for its worker to finish`).
 - 워커가 실행되는 동안 대상 작업을 편집하거나 실행 취소할 수는 있지만, 워커가 끝나면 CamCraft는 작업과 캐시된 경로가 준비해 둔 것과 여전히 일치하는지 확인합니다. 변경되었으면 결과는 버려지고 `generate`는 오류로 응답합니다(`generate: <name> - discarded: the operation changed while it generated - generate it again`).
 - 워커가 실행되는 동안 대상 작업을 삭제하면(`delete_operation`, 해당 작업 추가에 대한 `undo` 또는 이름 바꾸기) generate가 중지됩니다. 작업을 제거한 호출이 먼저 응답합니다. 그런 다음 `generate`가 즉시 오류로 응답하며(`generate: <name> - stopped: the operation was deleted or renamed while it generated`), 처리하지 않고 남기는 대기 중인 작업에 대해서는 `not generated: A, B` 줄이 함께 표시됩니다. 워커는 아래와 같이 취소되며, 다음 취소 지점에 도달하면 슬롯을 비웁니다.
-- JSON-RPC 알림 `notifications/cancelled`를 `{ "requestId": <id> }`와 함께 보내면 일치하는 헤드리스 `generate`가 취소됩니다. 대기 중인 나머지 작업은 지워지고, 알림이나 취소된 요청 id에 대해서는 응답을 보내지 않으며, 처리 중이던 결과는 문서나 실행 취소 기록을 건드리지 않고 버려집니다. 지원되는 생성기는 일찍 중지하고 워커 슬롯을 비울 수 있도록 다음 지점에서 협조적으로 취소 여부를 확인합니다. 3D 포켓 래더와 워터라인 링은 각 Z 레벨에서, 래스터 계열(Parallel, Scallop, Blend, Swarf)은 다음 라인에서, Morph 로프트는 다음 레벨에서, Pencil 및 Corner 패스는 다음 모서리 또는 런에서, 검증기의 섕크 및 홀더 검사는 각 절삭 높이에서, 그리고 생성 잡의 시작 경계와 rest 이후 경계에서 확인합니다. 취소된 생성기는 툴패스를 반환하지 않습니다. 그 밖의 패스는 현재 단계를 끝낸 후에 슬롯을 해제하므로, 두 번째 `generate`가 한동안 거부될 수 있습니다. 표준 입력이 EOF가 되면, 서버는 취소되지 않은 활성 워커가 작업을 마치고 응답을 기록할 때까지 기다린 후 종료합니다.
+- JSON-RPC 알림 `notifications/cancelled`를 `{ "requestId": <id> }`와 함께 보내면 일치하는 헤드리스 `generate`가 취소됩니다. 대기 중인 나머지 작업은 지워지고, 알림이나 취소된 요청 id에 대해서는 응답을 보내지 않으며, 처리 중이던 결과는 문서나 실행 취소 기록을 건드리지 않고 버려집니다. 지원되는 생성기는 일찍 중지하고 워커 슬롯을 비울 수 있도록 다음 지점에서 협조적으로 취소 여부를 확인합니다. 3D Pocket(포켓) 래더와 워터라인 링은 각 Z 레벨에서, 래스터 계열(Parallel, Scallop, Blend, Swarf)은 다음 라인에서, Morph 로프트는 다음 레벨에서, Pencil 및 Corner 패스는 다음 모서리 또는 런에서, 검증기의 섕크 및 홀더 검사는 각 절삭 높이에서, 그리고 생성 잡의 시작 경계와 rest 이후 경계에서 확인합니다. 취소된 생성기는 툴패스를 반환하지 않습니다. 그 밖의 패스는 현재 단계를 끝낸 후에 슬롯을 해제하므로, 두 번째 `generate`가 한동안 거부될 수 있습니다. 표준 입력이 EOF가 되면, 서버는 취소되지 않은 활성 워커가 작업을 마치고 응답을 기록할 때까지 기다린 후 종료합니다.
 
 ### 시트 네스팅
 
@@ -364,10 +364,10 @@ ISO 형상을 가져오고, 스크립트를 가져오는 동안 해당 SBR을 SB
 - **Offline only**는 어떤 클라우드 프리셋이든 아무것도 전송되기 전에 거부합니다.
 - **Attach selection**은 현재 선택 항목을 프롬프트와 함께 보냅니다. 체크하기 전까지는 꺼져 있습니다. **Attach screenshot**은 비활성화되어 있으며, 패널에는 뷰포트 스크린샷 캡처를 사용할 수 없다고 표시됩니다.
 - **Send**와 **Cancel**이 있는 **Prompt** 상자. 모델이 호출하는 각 도구는 상태가 표시된 카드로 나타납니다.
-- 도구를 사용하는 모델은 대부분의 도구를 바로 실행하지만, 다음과 같은 도구는 먼저 확인을 요청합니다. 포스트 프로세서를 실행하는 도구, 무언가를 삭제하는 도구(각 `delete_` 도구), 문서를 교체하는 도구, 파일을 읽거나 쓰는 도구(`path` 또는 `output`가 있는 모든 호출), 또는 기계, 포스트 프로세서, 트러니언, 시트 작업, 부품 스핀들 장착(part-in-spindle) 모드나 공작물 고정 정격을 변경하는 도구입니다. 예: **post**, **open_project**, **save_project**, **import_model**, **import_tool_library**, **export_tool_library**, **load_machine**. 도구를 사용하지 않는 로컬 모델과 **Local Prompt-JSON**은 문서를 변경하는 모든 도구 앞에서 확인을 요청합니다. **Local Q&A (Read-Only)**는 도구를 실행하지 않으며 배너를 표시합니다. 확인 프롬프트에는 **Confirmation required**, 도구와 그 인수가 **Allow** 및 **Deny**와 함께 표시됩니다. Deny를 선택하면 모델에게 사용자가 거부했다고 알려 줍니다.
+- 도구를 사용하는 모델은 대부분의 도구를 바로 실행하지만, 다음과 같은 도구는 먼저 확인을 요청합니다. 포스트 프로세서를 실행하는 도구, 무언가를 삭제하는 도구(각 `delete_` 도구), 문서를 교체하는 도구, 파일을 읽거나 쓰는 도구(`path` 또는 `output`가 있는 모든 호출), 또는 기계, 포스트 프로세서, 트러니언, 시트 작업, 부품 스핀들 장착(part-in-spindle) 모드나 공작물 고정 정격을 변경하는 도구입니다. 예: **post**, **open_project**, **save_project**, **import_model**, **import_tool_library**, **export_tool_library**, **load_machine**. 도구를 사용하지 않는 로컬 모델과 **Local Prompt-JSON**은 문서를 변경하는 모든 도구 앞에서 확인을 요청합니다. **Local Q&A (Read-Only)** 모드는 도구를 실행하지 않으며 배너를 표시합니다. 확인 프롬프트에는 **Confirmation required**, 도구와 그 인수가 **Allow** 및 **Deny**와 함께 표시됩니다. Deny를 선택하면 모델에게 사용자가 거부했다고 알려 줍니다.
 - **Undo Turn**은 한 번의 채팅 턴에서 이루어진 모든 변경을 클릭 한 번으로 되돌립니다. 이후에 직접 편집을 하면 비활성화되며 실행을 거부합니다.
 
-네이티브 데스크톱 패널은 클라우드 제공자와 로컬 Ollama에 연결합니다. 키는 먼저 환경 변수에서 가져오고, 없으면 패널의 **Set API key...**를 통해 OS 키체인에서 가져옵니다. 로컬 패널 프리셋은 모두 Ollama를 사용하며, 패널에는 엔드포인트 필드가 없습니다. 제공자 설정, 외부 클라이언트, 현재의 제한 사항, 그리고 네 가지 CAM 작업 예제는 [CamCraft에서 AI 사용하기](@/guide/automate/ai.md)를 참조하십시오.
+네이티브 데스크톱 패널은 클라우드 제공자와 로컬 Ollama에 연결합니다. 키는 먼저 환경 변수에서 가져오고, 없으면 패널의 **Set API key...** 항목을 통해 OS 키체인에서 가져옵니다. 로컬 패널 프리셋은 모두 Ollama를 사용하며, 패널에는 엔드포인트 필드가 없습니다. 제공자 설정, 외부 클라이언트, 현재의 제한 사항, 그리고 네 가지 CAM 작업 예제는 [CamCraft에서 AI 사용하기](@/guide/automate/ai.md)를 참조하십시오.
 
 ## 실행 취소와 다시 실행
 

@@ -2,7 +2,7 @@
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
 
-# 모델 전체에 대한 2D 윤곽 가공
+# 모델 전체에 대한 2D Contour(윤곽) 가공
 
 > 이 페이지는 기계 번역본입니다. 아직 원어민이 검토하지 않았습니다. 영어 페이지와 다른 부분이 있으면 영어 페이지가 맞습니다.
 

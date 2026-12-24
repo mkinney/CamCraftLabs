@@ -10,7 +10,7 @@ weight = 8
 
 > 이 페이지는 기계 번역본입니다. 아직 원어민이 검토하지 않았습니다. 영어 페이지와 다른 부분이 있으면 영어 페이지가 맞습니다.
 
-CamCraft 포스트 프로세서는 `.cps` 확장자를 가진 일반 JavaScript 파일입니다. 엔진은 이 파일을 한 번 평가한 다음, 입력 레코드마다 해당 훅을 호출합니다. import, 파일 시스템 호출, 컨트롤러 연결은 없습니다. **Load post (.cps)**를 통해 불러온 포스트 프로세서를 살펴볼 때 이 참조 문서를 사용하십시오.
+CamCraft 포스트 프로세서는 `.cps` 확장자를 가진 일반 JavaScript 파일입니다. 엔진은 이 파일을 한 번 평가한 다음, 입력 레코드마다 해당 훅을 호출합니다. import, 파일 시스템 호출, 컨트롤러 연결은 없습니다. **Load post (.cps)** 항목을 통해 불러온 포스트 프로세서를 살펴볼 때 이 참조 문서를 사용하십시오.
 
 이 페이지는 CamCraft 자체 형식을 설명합니다. 출처는 `assets/posts/AGENTS.md`, `docs/CNC-INTERMEDIATE.md`, `crates/post/src/post/`입니다. 현재 동작은 코드가 정의합니다.
 
@@ -169,15 +169,15 @@ UI에서 인덱스 오프셋 `n`에 대한 컨트롤러의 명칭을 표시하�
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | 커프(mm), `control`/`computer`, 선택적 높이(mm)와 지연 시간(초), `auto`/`stated`, 역방향입니다. ENDSECTION에서 지워집니다. |
 | `Contour`, `ContourRole`, `ParentContour`, `SmallHole` | 토치 윤곽 ID, `outer`/`inner`/`open`, 선택적 상위 윤곽과 이송 속도 계수입니다. |
 | `EdmCondition`, `WireSide` | 와이어 조건 ID와 `die`/`punch` 설명입니다. 와이어 이동은 와이어 중심 경로를 나타냅니다. |
-| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | 싱커 조건, 픽업(mm), 요동(orbit) 종류와 반경입니다. 현재 싱커 포스트 프로세서는 요동(orbit)을 거부합니다. |
+| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | 싱커 조건, 픽업(mm), 오비트(요동) 종류와 반경입니다. 현재 싱커 포스트 프로세서는 오비트(요동)를 거부합니다. |
 | `WireTaper`, `WireU`, `WireV`, `WireFourAxis` | 테이퍼 각도(도), 상부 가이드 오프셋(mm), 또는 4축 페어링 설명입니다. |
 | `WireTaperDialect`, `WireCorner`, `WirePlane`, `WireAngle` | 각도 워드 방식 테이퍼: `angle`, `mitre`/`cone`, 프로그래밍된 평면 Z, 부호 있는 각도입니다. 해당하는 경우 U/V를 대신합니다. |
 
 ## 전역 변수와 프렐류드 도우미 함수
 
-`currentPosition`은 현재 동작 레코드 이전의 `{X,Y,Z}` 위치입니다. `program`에는 `{number, numbered, comment}`가 들어 있으며, `programNumber`는 같은 번호입니다. 기본 번호는 1이고 기본 주석은 비어 있습니다. `programTools`는 헤더용 `{number, name, diameter, kind}`의 배열입니다. `postOptions`에는 호스트의 선택 사항과 해석이 끝난 선언 옵션이 들어 있습니다. 프로그램의 단위에는 `postOptions.Units`(기본값 `mm`)를 사용하십시오. 인치 출력의 경우 길이와 이송 속도를 25.4로 나누고, 동작 전에 단위 모드를 기록하십시오. `machine.units`는 머신 파일 자체의 단위를 나타냅니다.
+`currentPosition`은 현재 동작 레코드 이전의 `{X,Y,Z}` 위치입니다. `program`에는 `{number, numbered, comment}`가 들어 있으며, `programNumber`는 같은 번호입니다. 기본 번호는 1이고 기본 주석은 비어 있습니다. `programTools`는 헤더용 `{number, name, diameter, kind}`의 배열입니다. `postOptions`에는 호스트의 선택 사항과 해석이 끝난 선언 옵션이 들어 있습니다. 프로그램의 단위에는 `postOptions.Units`(기본값 `mm`)를 사용하십시오. 인치 출력의 경우 길이와 이송 속도를 25.4로 나누고, 동작 전에 단위 모드를 기록하십시오. `machine.units`는 기계 파일 자체의 단위를 나타냅니다.
 
-`machine`은 이름/모델, `rapidRate`, `feedRateMax`, `spindleMax`, `coolants`, `rotaries`, `rtcp`, `units`, `spindleRanges`, `rigidTapping`, `rigidTappingStated`, `safeRetractZ`를 제공합니다. 머신 종류와 EDM 정보는 해당하는 경우에 포함됩니다. 후퇴 높이를 알 수 없으면 null입니다. 머신 Z0이 안전하다고 절대 가정하지 마십시오. RTCP 출력에는 머신의 기하학적 지원이 필요합니다.
+`machine`은 이름/모델, `rapidRate`, `feedRateMax`, `spindleMax`, `coolants`, `rotaries`, `rtcp`, `units`, `spindleRanges`, `rigidTapping`, `rigidTappingStated`, `safeRetractZ`를 제공합니다. 기계 종류와 EDM 정보는 해당하는 경우에 포함됩니다. 후퇴 높이를 알 수 없으면 null입니다. 기계 Z0이 안전하다고 절대 가정하지 마십시오. RTCP 출력에는 기계의 기하학적 지원이 필요합니다.
 
 | 도우미 함수 | 동작 |
 |---|---|
@@ -193,7 +193,7 @@ UI에서 인덱스 오프셋 `n`에 대한 컨트롤러의 명칭을 표시하�
 | `formatFeed(v)` | 양의 유한한 이송 속도를 정수로 반올림합니다. 잘못된 값이나 양수가 아닌 값은 `"0"`이 됩니다. |
 | `setLanguageVersion(v)` | 받아들이지만 무시합니다. |
 | `explain(...words)` | 설명 주석을 반환하며, Explain이 꺼져 있으면 빈 텍스트를 반환합니다. 배열 하나도 받습니다. 포스트 프로세서가 이를 직접 덧붙여야 합니다. |
-| `rotaryRate(letter)` | 머신 로터리 이송 속도 한계이며, 없으면 급속 이송 한계를 사용합니다. 단위는 도/min이고, 명시되지 않았으면 0입니다. |
+| `rotaryRate(letter)` | 기계 로터리 이송 속도 한계이며, 없으면 급속 이송 한계를 사용합니다. 단위는 도/min이고, 명시되지 않았으면 0입니다. |
 | `rotaryFeedCap(f,lin,turns,mode,eps)` | 직선 길이(mm)와 `[degrees, degrees/min]` 쌍을 바탕으로 이송 속도의 상한을 정합니다. 모드는 `composite` 또는 `path`입니다. |
 | `rotaryFeed(p,prev,letters,mode,arc,step,org,inch)` | 포스트 출력된 형상에 대해 `{feed,capped}` 또는 `{refuse:text}`를 반환합니다. prev는 이전 각도를 보관하며, step과 원점(origin)은 출력 반올림을 나타냅니다. |
 | `rotaryFeedPosted(v,inch)`; `rotaryFeedWord(v,inch)` | 반올림된 이송 속도를 mm/min 단위로 다시 읽습니다. 보수적으로 반올림하고 상한을 적용한 F 워드를 생성하며, 사용 가능한 최솟값 미만이면 빈 텍스트를 반환합니다. |
@@ -204,7 +204,7 @@ UI에서 인덱스 오프셋 `n`에 대한 컨트롤러의 명칭을 표시하�
 
 ## 거부: 원인과 해결 방법
 
-앱은 포스트 프로세서를 실행하기 전에 문서를 검사합니다. 또한 엔진 경고가 하나라도 있으면 거부합니다. 거부할 때는 기존 출력 파일을 변경하지 않고 그대로 둡니다. 독립 실행형 도구는 아래에 설명한 것처럼 경고 처리 방식이 다릅니다. 메시지에는 이 표의 텍스트 앞에 작업, 셋업, 머신 또는 포스트 프로세서 이름이 포함될 수 있습니다. 해당 이름을 읽고 영향을 받는 설정 항목을 찾으십시오.
+앱은 포스트 프로세서를 실행하기 전에 문서를 검사합니다. 또한 엔진 경고가 하나라도 있으면 거부합니다. 거부할 때는 기존 출력 파일을 변경하지 않고 그대로 둡니다. 독립 실행형 도구는 아래에 설명한 것처럼 경고 처리 방식이 다릅니다. 메시지에는 이 표의 텍스트 앞에 작업, 셋업, 기계 또는 포스트 프로세서 이름이 포함될 수 있습니다. 해당 이름을 읽고 영향을 받는 설정 항목을 찾으십시오.
 
 | 메시지 텍스트 또는 식별 문구 | 원인과 해결 방법 |
 |---|---|
@@ -213,29 +213,29 @@ UI에서 인덱스 오프셋 `n`에 대한 컨트롤러의 명칭을 표시하�
 | `no toolpath yet - generate it first` | 메시지에 이름이 표시된 작업을 생성하십시오. |
 | `inputs moved since generation - regenerate before posting` | 입력이 변경되었습니다. 작업을 다시 생성하고 검증하십시오. |
 | `post blocked -` 뒤에 검증 문제가 이어지는 경우 | 메시지에 표시된 과절삭(gouge), 충돌, 한계, 공작물 고정, 검토 또는 셋업 문제를 해결하십시오. [거부 메시지 읽기](@/guide/reference/refusals.md)를 참조하십시오. |
-| 머신 종류 / 포스트 프로세서 불일치, `serves` | 실제 머신 종류에 맞는 포스트 프로세서를 선택하십시오. 사용자 정의 포스트 프로세서는 자신이 구현하는 종류를 명시해야 합니다. |
+| 기계 종류 / 포스트 프로세서 불일치, `serves` | 실제 기계 종류에 맞는 포스트 프로세서를 선택하십시오. 사용자 정의 포스트 프로세서는 자신이 구현하는 종류를 명시해야 합니다. |
 | 프로그램 단위 / `programUnits` | 지원되는 프로그램 단위를 선택하거나, 해당 단위에 대해 테스트된 포스트 프로세서를 선택하십시오. |
 | `EndUnits` / `endUnits` | 요청한 종료 단위 변경을 제거하거나, 이를 구현하는 포스트 프로세서를 사용하십시오. |
 | `Explain G-code is on` | Explain을 끄거나, 지원되는 주석 형식을 구현하십시오. 잘못된 commentMax 또는 설명 테이블을 수정하십시오. |
-| `does not declare coolantModes` | Flood를 사용하거나, 요청한 절삭유를 읽는 포스트 프로세서를 사용하십시오. 머신의 절삭유 코드가 누락된 경우에도 수정해야 합니다. |
+| `does not declare coolantModes` | Flood를 사용하거나, 요청한 절삭유를 읽는 포스트 프로세서를 사용하십시오. 기계의 절삭유 코드가 누락된 경우에도 수정해야 합니다. |
 | `does not declare afterModes` | Continue를 사용하거나, 적합한 Between setups(셋업 간) 모드를 선택하거나, 필요한 정지/원점 복귀를 기록하는 포스트 프로세서를 사용하십시오. |
 | `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` 또는 `millSpindleReverse` | 포스트 프로세서가 요청한 스핀들/나사 동작을 표현할 수 없습니다. 이를 지원하며 테스트된 포스트 프로세서를 선택하십시오. 플래그만 추가하지 마십시오. |
-| `floatingTapping is not declared` / 파인 보링 시프트 또는 기능 | 해당 사이클을 구현하는 포스트 프로세서를 사용하십시오. 파인 보링의 경우 생성된 측면 시프트를 확인하십시오. Fanuc 포스트 프로세서는 머신 파일에 `spindle.orientation: true`와 `spindle.fine_bore_shift`(컨트롤의 파라미터 No. 5101 설정에 따라 `+X`, `-X`, `+Y` 또는 `-Y`)가 명시되어 있고 작업의 시프트가 그 방향을 따르는 경우에만 `G76`을 `Q`와 함께 기록합니다. |
+| `floatingTapping is not declared` / 파인 보링 시프트 또는 기능 | 해당 사이클을 구현하는 포스트 프로세서를 사용하십시오. 파인 보링의 경우 생성된 측면 시프트를 확인하십시오. Fanuc 포스트 프로세서는 기계 파일에 `spindle.orientation: true`와 `spindle.fine_bore_shift`(컨트롤의 파라미터 No. 5101 설정에 따라 `+X`, `-X`, `+Y` 또는 `-Y`)가 명시되어 있고 작업의 시프트가 그 방향을 따르는 경우에만 `G76`을 `Q`와 함께 기록합니다. |
 | `does not declare tapChipBreak` | Fanuc 포스트 프로세서를 **Rigid tap M29 before G84** 옵션을 켠 상태로 사용하거나, 일반 탭 사이클을 선택하십시오. 플래그만 추가하지 마십시오. 탭이 빠져나오는 동안 컨트롤은 스핀들과 이송 속도를 동기화된 상태로 유지해야 합니다. |
 | `work offset … is not a work offset number` | 1부터 1000까지의 정수 오프셋을 설정하되, 포스트 프로세서의 한도를 따르십시오. |
 | `does not declare workOffsetIndex` / `expresses work offsets 1-… only` | 컨트롤/포스트 프로세서가 지원하는 오프셋을 선택하거나, 이를 지원하는 포스트 프로세서를 사용하십시오. |
-| `axisInversion` / `probeAxisInversion` / 반전 축 거부 | 실제 축 구성에 대해 테스트된 포스트 프로세서를 사용하십시오. 지원되지 않는 머신 축 정의를 수정하십시오. |
+| `axisInversion` / `probeAxisInversion` / 반전 축 거부 | 실제 축 구성에 대해 테스트된 포스트 프로세서를 사용하십시오. 지원되지 않는 기계 축 정의를 수정하십시오. |
 | `WcsRotation Control` / `wcsRotation` | Bake into XY를 사용하거나, 지원되는 컨트롤러와 포스트 프로세서를 사용하십시오. 컨트롤 회전은 반전 축과 함께 사용할 수 없습니다. |
 | `on a rotated work offset is not supported` | 메시지에 표시된 프로빙, EDM, 나사 가공, 라이브 툴, 로터리 또는 비-XY 원호 동작에는 회전되지 않은 셋업을 사용하십시오. |
 | `does not define onRadiusCompensation` | 컴퓨터 보정을 사용하거나, 컨트롤의 보정 훅과 안전한 리드를 구현하십시오. |
-| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` 또는 `onProbeResult` | 필요한 보호 프로빙 프로토콜을 갖춘 포스트 프로세서를 사용하십시오. 일반 이송 속도 이동은 안전한 대체 수단이 아닙니다. |
-| `wireEdm` / `does not serve a sinker EDM` | 올바른 EDM 포스트 프로세서를 선택하고 해당 머신의 조건/코드 데이터를 제공하십시오. |
+| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` 또는 `onProbeResult` | 필요한 보호 프로빙 프로토콜을 갖춘 포스트 프로세서를 사용하십시오. 일반 절삭 이송 이동은 안전한 대체 수단이 아닙니다. |
+| `wireEdm` / `does not serve a sinker EDM` | 올바른 EDM 포스트 프로세서를 선택하고 해당 기계의 조건/코드 데이터를 제공하십시오. |
 | 토치/헤더/윤곽 경고 | 스트림을 수정하십시오. 헤더는 하나여야 하고, ON/OFF ID가 서로 일치해야 하며, 토치가 점화된 동안에는 급속 이송이 없어야 하고, 섹션이나 프로그램이 끝날 때 토치가 점화되어 있으면 안 됩니다. 두 토치 훅을 모두 구현하십시오. |
 | `post blocked - … warning(s)` | 스트림 WARN과 스크립트의 message 호출을 포함한 모든 경고를 확인하십시오. 원인을 해결한 후 다시 포스트 프로세서를 실행하십시오. |
-| `post engine:` / 스크립트 오류 / 구문 분석 오류 | 메시지에 표시된 소스 줄, 입력 레코드, 옵션 또는 머신 데이터를 수정하십시오. |
+| `post engine:` / 스크립트 오류 / 구문 분석 오류 | 메시지에 표시된 소스 줄, 입력 레코드, 옵션 또는 기계 데이터를 수정하십시오. |
 | `post output line limit exceeded` / 루프 또는 재귀 한도 | 제어되지 않는 확장이나 재귀를 제거하십시오. 일부만 생성된 출력은 사용하지 마십시오. |
 
-포스트 프로세서는 컨트롤러별 한계인 주축 회전수, 안전한 후퇴, 안전 거리, 고정 사이클 이송 속도, 태핑 지원 또는 EDM 조건 때문에도 거부할 수 있습니다. 메시지에 표시된 정보를 사용하여 머신이나 작업을 수정하십시오. 컨트롤러 동작이 확인되지 않은 상태라면 거부를 그대로 유지하십시오.
+포스트 프로세서는 컨트롤러별 한계인 주축 회전수, 안전한 후퇴, 안전 거리, 고정 사이클 이송 속도, 태핑 지원 또는 EDM 조건 때문에도 거부할 수 있습니다. 메시지에 표시된 정보를 사용하여 기계나 작업을 수정하십시오. 컨트롤러 동작이 확인되지 않은 상태라면 거부를 그대로 유지하십시오.
 
 ## 포스트 프로세서 단독 실행
 
@@ -246,11 +246,11 @@ cargo build -p camcraft-post --bin post
 target/debug/post --trace trace.txt --log warnings.txt --units mm example.cps example.cnc example.nc
 ```
 
-설치된 빌드에서는 `post`(Windows에서는 `post.exe`)를 직접 호출할 수 있습니다. 머신 정보를 제공하려면 `--machine path/to/machine.mch`를 추가하십시오. 선언된 옵션에는 반복 지정할 수 있는 `--option key=value`를 추가하십시오. 도구가 키, 유형, 범위를 검증합니다. `--units`는 `mm` 또는 `inch`만 받습니다. `--program <n>`은 O 워드의 프로그램 번호(1부터 99999까지)를 설정하고, `--comment <text>`는 O 워드 줄의 프로그램 주석을 설정합니다. 예를 들어 `--option airTest=true`는 Haas 에어컷 테스트 프로그램을 만듭니다. 세 개의 위치 지정 경로는 항상 스크립트, 입력 스트림, 출력 프로그램 순서입니다.
+설치된 빌드에서는 `post`(Windows에서는 `post.exe`)를 직접 호출할 수 있습니다. 기계 정보를 제공하려면 `--machine path/to/machine.mch`를 추가하십시오. 선언된 옵션에는 반복 지정할 수 있는 `--option key=value`를 추가하십시오. 도구가 키, 유형, 범위를 검증합니다. `--units`는 `mm` 또는 `inch`만 받습니다. `--program <n>`은 O 워드의 프로그램 번호(1부터 99999까지)를 설정하고, `--comment <text>`는 O 워드 줄의 프로그램 주석을 설정합니다. 예를 들어 `--option airTest=true`는 Haas 에어컷 테스트 프로그램을 만듭니다. 세 개의 위치 지정 경로는 항상 스크립트, 입력 스트림, 출력 프로그램 순서입니다.
 
 `example.nc`, 경고 목록, `trace.txt`를 읽으십시오. 추적 블록에는 입력 레코드와 그 레코드가 생성한 줄이 표시됩니다. 걸러진 레코드에는 `(no output)`라고 표시되며, 헤더 블록과 종료 블록에는 레코드 인덱스가 없습니다. JavaScript 진단은 `user.cps`를 1부터 시작하는 소스 위치로 나타냅니다.
 
-**이 도구는 문서 검증 게이트를 실행하지 않습니다.** 엔진이 경고를 보고해도 출력을 기록하고 성공을 반환합니다. 예외가 하나 있습니다. `onCommand`가 레코드를 걸러낸 경우, 도구는 프로그램을 기록하지 않고 실패를 반환합니다. `--allow-swallowed`는 불완전한 프로그램을 기록합니다. 이때 삼켜진(누락된) 이동은 여전히 마지막으로 기록된 지점에 머물러 있고, 삼켜진 사이클은 여전히 구멍에서 시작합니다. 경고는 stderr로 출력되며, `--log`를 지정하면 해당 파일에 기록됩니다. 이는 위의 실패 시에도 마찬가지이며, 추적 파일도 기록됩니다. 로그는 경고가 있을 때만 기록되므로 오래된 로그가 남아 있을 수 있습니다. 실행할 때마다 새 경로를 사용하십시오. 구문 분석, 스크립트, 옵션, 파일 오류는 실패를 반환합니다. 도구는 프로그램, 로그, 추적을 대상 파일 옆의 임시 파일에 기록한 다음 이름을 바꾸어 대상 파일을 대체합니다. 쓰기에 실패하면 오류에 파일 이름이 표시되고, 해당 경로에 이미 있던 프로그램은 그대로 유지됩니다. 절반만 기록된 프로그램이 그 이름으로 남지 않습니다. 이 디버깅 출력을 검증된 프로그램으로 여겨 머신에 보내지 마십시오.
+**이 도구는 문서 검증 게이트를 실행하지 않습니다.** 엔진이 경고를 보고해도 출력을 기록하고 성공을 반환합니다. 예외가 하나 있습니다. `onCommand`가 레코드를 걸러낸 경우, 도구는 프로그램을 기록하지 않고 실패를 반환합니다. `--allow-swallowed`는 불완전한 프로그램을 기록합니다. 이때 삼켜진(누락된) 이동은 여전히 마지막으로 기록된 지점에 머물러 있고, 삼켜진 사이클은 여전히 구멍에서 시작합니다. 경고는 stderr로 출력되며, `--log`를 지정하면 해당 파일에 기록됩니다. 이는 위의 실패 시에도 마찬가지이며, 추적 파일도 기록됩니다. 로그는 경고가 있을 때만 기록되므로 오래된 로그가 남아 있을 수 있습니다. 실행할 때마다 새 경로를 사용하십시오. 구문 분석, 스크립트, 옵션, 파일 오류는 실패를 반환합니다. 도구는 프로그램, 로그, 추적을 대상 파일 옆의 임시 파일에 기록한 다음 이름을 바꾸어 대상 파일을 대체합니다. 쓰기에 실패하면 오류에 파일 이름이 표시되고, 해당 경로에 이미 있던 프로그램은 그대로 유지됩니다. 절반만 기록된 프로그램이 그 이름으로 남지 않습니다. 이 디버깅 출력을 검증된 프로그램으로 여겨 기계에 보내지 마십시오.
 
 ## 간단한 전체 예제
 

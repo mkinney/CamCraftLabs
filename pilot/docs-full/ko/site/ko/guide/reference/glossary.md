@@ -51,7 +51,7 @@ aliases = ["guide/glossary/"]
 
 **부품.** 가공하는 실물입니다. 모델은 부품을 나타내고, 소재를 절삭해 부품을 만들며, Deviate는 가공된 소재를 부품과 비교합니다. [첫 실행](@/guide/getting-started/first-run.md#a-first-toolpath)을 참조하십시오.
 
-**포스트 프로세서(Post).** 작업들을 특정 컨트롤러의 NC 프로그램으로 변환하는 `.cps` 스크립트입니다. 셋업은 Post 페이지에서 포스트 프로세서를 선택하거나, **Load post (.cps)**로 자체 포스트 프로세서를 불러옵니다. [포스트 처리](@/guide/check-and-post/posting.md#post-processors)를 참조하십시오.
+**포스트 프로세서(Post).** 작업들을 특정 컨트롤러의 NC 프로그램으로 변환하는 `.cps` 스크립트입니다. 셋업은 Post 페이지에서 포스트 프로세서를 선택하거나, **Load post (.cps)** 항목으로 자체 포스트 프로세서를 불러옵니다. [포스트 처리](@/guide/check-and-post/posting.md#post-processors)를 참조하십시오.
 
 **낮은 충실도.** 가져오기 기능이 보장하는 것보다 성긴 메시로 가져온 STEP 모델입니다. 모델 페이지에 이 상태가 표시되며, 프로그램 게이트는 더 높은 스텝 예산으로 모델을 다시 가져올 때까지, 보장할 수 없는 판정에 근거한 포스트 프로세서 출력을 거부합니다. [첫 실행](@/guide/getting-started/first-run.md#a-first-toolpath)을 참조하십시오.
 
@@ -61,7 +61,7 @@ aliases = ["guide/glossary/"]
 
 **셋업.** 하나의 기계에서 부품을 고정하는 한 가지 방식으로, 소재, 공작물 좌표계 오프셋, 기계, 포스트 프로세서, 고정구, 공구, 작업을 포함합니다. [셋업](@/guide/set-up/setups.md)을 참조하십시오.
 
-**셋업 시트.** 한 셋업의 공구를 교환 순서대로 나열하고 절삭 길이와 급속 이송 길이, 예상 시간을 함께 보여 주는 텍스트 페이지입니다. **Export setup sheets…**로 작성합니다. 포스트 처리에서는 작성되지 않습니다. [셋업](@/guide/set-up/setups.md#setup-sheets)을 참조하십시오.
+**셋업 시트.** 한 셋업의 공구를 교환 순서대로 나열하고 절삭 길이와 급속 이송 길이, 예상 시간을 함께 보여 주는 텍스트 페이지입니다. **Export setup sheets…** 항목으로 작성합니다. 포스트 처리에서는 작성되지 않습니다. [셋업](@/guide/set-up/setups.md#setup-sheets)을 참조하십시오.
 
 **싱글 블록.** 한 줄을 실행한 뒤 대기하는 컨트롤 모드입니다. 새 프로그램을 한 단계씩 실행하는 안전한 방법입니다. [시험 가공](@/guide/fundamentals/proving-out.md)을 참조하십시오.
 

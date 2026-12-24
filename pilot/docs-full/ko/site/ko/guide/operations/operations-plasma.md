@@ -19,11 +19,11 @@ aliases = ["guide/operations-plasma/"]
 
 ## 기계, 공구, 포스트 프로세서
 
-**플라즈마 테이블.** Plasma Profile에는 내장 **Tormach 1300PL**처럼 장비가 플라즈마 테이블인 셋업이 필요합니다. 밀링 머신, 선반 또는 밀턴(라이브 툴링) 장비는 거부됩니다("a Plasma Profile operation is plasma cutting work; the setup's machine is a ... - mount a plasma table first"). 반대로 플라즈마 테이블은 다른 종류의 작업을 받지 않습니다("... the setup's machine is a plasma table, which cuts only plasma operations (a Plasma Profile)").
+**플라즈마 테이블.** Plasma Profile에는 내장 **Tormach 1300PL**처럼 기계가 플라즈마 테이블인 셋업이 필요합니다. 밀링 머신, 선반 또는 밀턴(라이브 툴링) 기계는 거부됩니다("a Plasma Profile operation is plasma cutting work; the setup's machine is a ... - mount a plasma table first"). 반대로 플라즈마 테이블은 다른 종류의 작업을 받지 않습니다("... the setup's machine is a plasma table, which cuts only plasma operations (a Plasma Profile)").
 
 **토치.** 공구는 플라즈마 토치이며, 그 직경이 커프 폭입니다. 그 밖의 공구는 거부됩니다("a plasma profile mounts a plasma torch, not a ... - its diameter is the kerf width"). 토치에는 rpm을 지정하지 않습니다("a plasma torch turns no spindle - its rpm must be 0 ...").
 
-**플라즈마 포스트 프로세서.** **Tormach PathPilot Plasma** 포스트 프로세서는 플라즈마 테이블용이며, 플라즈마 테이블에만 사용합니다. 장비 검사는 X/Y 이동 거리와 이송 속도를 테이블 기준으로 판정하고, 스핀들 워드, 기울이거나 회전한 이동, 테이블에 장착할 수 있는 수보다 많은 공구를 거부합니다. Z는 토치 승강축입니다. 피어싱 높이와 절단 높이는 컨트롤이 설정하므로 절삭 깊이와 Z 이동 거리는 판정하지 않으며, 토치에는 3D 소재 시뮬레이션이 실행되지 않습니다. 그 대신 관통 절단은 포스트 프로세서 게이트에서 플라즈마 규칙(아래)으로 판정합니다.
+**플라즈마 포스트 프로세서.** **Tormach PathPilot Plasma** 포스트 프로세서는 플라즈마 테이블용이며, 플라즈마 테이블에만 사용합니다. 기계 검사는 X/Y 이동 거리와 이송 속도를 테이블 기준으로 판정하고, 스핀들 워드, 기울이거나 회전한 이동, 테이블에 장착할 수 있는 수보다 많은 공구를 거부합니다. Z는 토치 승강축입니다. 피어싱 높이와 절단 높이는 컨트롤이 설정하므로 절삭 깊이와 Z 이동 거리는 판정하지 않으며, 토치에는 3D 소재 시뮬레이션이 실행되지 않습니다. 그 대신 관통 절단은 포스트 프로세서 게이트에서 플라즈마 규칙(아래)으로 판정합니다.
 
 ## Plasma Profile
 

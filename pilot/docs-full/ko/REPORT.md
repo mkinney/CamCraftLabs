@@ -78,7 +78,29 @@ and the check asks for the first in both. The pages say *안전 거리 높이*, 
 
 Not read a third time: the 1507 segments that the script did not list. This is not a native review.
 
+## Corrections after the reviews
+
+2026-12-24, by a Claude Opus agent, after the four reviews on the pull request. The findings that
+change a meaning were compared with the English. The changes of words, names and bold marks were made by a script, and each changed place
+was read in its context. All changed texts passed the text checks of the tool, and the pages and the check reports were built again. This
+was not another meaning read, and not a native review.
+
+- **Stepdown** (`b0164b41178512bd`): the text said not to use a "stepdown operation" behind earlier operations. It is the setting.
+- **Ground that the level above already cut** (`174c27548d5eca51`): it read as "already finished" with a finishing pass.
+- **Bold marks**: in 112 segments a closing `**` came after a punctuation mark and directly before a Korean particle, and CommonMark
+  shows such marks as asterisks. A word now stands between the label and the particle (`**New tool…** 항목을`).
+- **Names of operations**: where a segment had the name of an operation only in Korean, the first place now has the English name of the
+  app too: *로터리 평행(Rotary Parallel)*. A name with a number is *2D Pocket(포켓)*, because the check does not accept a second `2D`.
+  Not changed: one-word names (Face, Slot, Drill, Bore) in running text; the list of all operations on the operations page has them.
+- **Feed move**: *절삭 이송 이동*, not *이송 속도 이동* (a "feed rate move"). **Feed hold**: *피드 홀드*. **XY transfer** of a tool
+  change: *이동*, not *이송*, which is the feed on these pages.
+- **One word for one thing**: the orbit of the electrode is *오비트(요동)*, a setup is *셋업*, a machine is *기계*, an air cut is *에어컷*,
+  Swarf is *스와프*. *밀링 머신*, *가상 머신* and *머신 록* (machine lock) stay.
+
 ## Glossary flags kept, with the reason
+
+Added after the reviews: `0c4225d8e881e555` and `8ce6b4efa45e67df` ("cut" is only in "air cut", 에어컷), and 13 segments where "feed" is a
+feed move or feed hold and not the feed rate (other sense: feed). `813fcc361470c5a0` now has the glossary word for "allowance".
 
 - `docs/user-guide` 0a6aaadf6b265acc: "Contour" occurs only in "Wire Contour", the name of the CamCraft operation, which stays in English; it is not the general shop term for a profile-following cut. (other sense: contour)
 - `docs/user-guide` 51cacb1080e91381: 'section' is the 1 mm uncut length of the wire contour whose cut frees the punch or slug, not a drawing cross-section; 단면 would be wrong, 분리 구간 is right. (other sense: section)
@@ -183,7 +205,7 @@ Not read a third time: the 1507 segments that the script did not list. This is n
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 750 uses, 681 ok, 69 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 10354 uses, 9439 ok, 908 other sense, 7 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 10354 uses, 9427 ok, 923 other sense, 4 violations. The 4 have a reason above.
 
 ## Time and tokens
 

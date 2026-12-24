@@ -6,14 +6,9 @@
    "missing": 0,
    "glossary": {
     "uses": 10354,
-    "ok": 9439,
-    "other_sense": 908,
+    "ok": 9427,
+    "other_sense": 923,
     "violations": [
-     {
-      "page": "guide/getting-started/first-4axis-part.md",
-      "hash": "0c4225d8e881e555",
-      "term": "air"
-     },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "646bb1dd6b5c1727",
@@ -30,19 +25,9 @@
       "term": "tool"
      },
      {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "813fcc361470c5a0",
-      "term": "allowance"
-     },
-     {
       "page": "guide/operations/operations-3d.md",
       "hash": "197b4188d5adbc2c",
       "term": "operation"
-     },
-     {
-      "page": "guide/reference/refusals.md",
-      "hash": "8ce6b4efa45e67df",
-      "term": "cut"
      }
     ]
    }

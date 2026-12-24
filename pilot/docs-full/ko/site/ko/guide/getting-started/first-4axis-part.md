@@ -57,7 +57,7 @@ CamCraft는 각도마다 셋업을 하나씩 만들지 않습니다. 하나의 �
 ## 모델, 소재, 공작물 좌표계 오프셋
 
 1. **모델을 가져오십시오.** {{ <icon name="folder-open" /> }} **Model**을 클릭하고 `examples/models/first-4axis-part.obj`를 선택하십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
-2. **소재를 모델에 맞추십시오.** Stock(소재) 페이지에서 **Box**를 선택하고 **Fit margin**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)**는 1.5, **Width (Y)**는 0.75, **Height (Z)**는 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
+2. **소재를 모델에 맞추십시오.** Stock(소재) 페이지에서 **Box**를 선택하고 **Fit margin**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
 3. **공작물 좌표계 오프셋을 확인하십시오.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭하십시오. **X origin**, **Y origin**, **Z origin**은 0으로 두십시오. 그러면 공작물 좌표계 오프셋 G54는 환봉의 자유단에서 A 중심선 위에 놓입니다.
 
 공작물 좌표계 오프셋은 A 중심선 위에 있어야 합니다. `tormach.cps`는 각 인덱스 절삭을 회전된 부품의 좌표계로 출력하며, 이는 G54 Y0과 Z0이 부품의 회전 중심선 위에 있을 때만 올바릅니다. 기계에서 다음과 같이 하십시오.
@@ -69,7 +69,7 @@ CamCraft는 각도마다 셋업을 하나씩 만들지 않습니다. 하나의 �
 
 ## 도구
 
-{{ <icon name="tools" /> }} **Tools**를 클릭한 다음 **New tool…**를 클릭하십시오. 편집기는 엔드밀이 선택된 상태로 시작합니다. 공구 두 개를 만드십시오.
+{{ <icon name="tools" /> }} **Tools**를 클릭한 다음 **New tool…** 항목을 클릭하십시오. 편집기는 엔드밀이 선택된 상태로 시작합니다. 공구 두 개를 만드십시오.
 
 | 항목 | T1 | T2 |
 |---|---|---|
@@ -92,7 +92,7 @@ T1은 1/4 in 플랫 엔드밀입니다. 평평한 끝날로 각 얕은 평탄면
 2. **Rename**을 클릭하고 이름을 입력한 다음 **Apply name**을 선택하십시오.
 3. **Geometry** 탭에서 **Manual** 섹션에 두 끝점(**A X**, **A Y**, **B X**, **B Y**)을 입력하고 **Slot width**를 입력하십시오.
 4. **Heights** 탭에서 세 가지 높이와 **Stepdown**을 설정하십시오. 각 높이마다 **From**을 **Top of stock**(소재 윗면)으로 설정하고 **Offset**을 입력하십시오.
-5. **Heights** 탭에서 인덱스 면에는 **Tilted plane (3+2)**를 선택 표시하고 **Tool axis A**와 **Tool axis B**를 입력하십시오. **Plane origin X**, **Plane origin Y**, **Plane origin Z**는 0으로 두십시오. 그러면 평면 원점이 A 중심선 위에 놓입니다. A0의 평탄면과 가로 슬롯은 틸팅이 필요 없습니다.
+5. **Heights** 탭에서 인덱스 면에는 **Tilted plane (3+2)** 옵션을 선택 표시하고 **Tool axis A**와 **Tool axis B**를 입력하십시오. **Plane origin X**, **Plane origin Y**, **Plane origin Z**는 0으로 두십시오. 그러면 평면 원점이 A 중심선 위에 놓입니다. A0의 평탄면과 가로 슬롯은 틸팅이 필요 없습니다.
 6. **Feeds** 탭에서 **Feed**와 **Plunge feed**를 입력하십시오.
 7. {{ <icon name="act-generate" /> }} **Generate**를 클릭하십시오.
 
@@ -144,7 +144,7 @@ T1은 1/4 in 플랫 엔드밀입니다. 평평한 끝날로 각 얕은 평탄면
 stock sim did not judge this program: Flat A-90: move 2: posed moves are not modelled by the column engine (its atoms stand upright on +Z; a tilted tool cut upright is a wrong verdict)
 ```
 
-이는 소재가 판정되지 않았다는 뜻의 문구입니다. 합격 판정이 아닙니다. 프로그램은 그래도 포스트 프로세서에서 출력됩니다. 이 부품의 검증은 아래에 설명하는 PathPilot 시뮬레이터와 에어 절삭으로 합니다. [검사](@/guide/multi-axis/checks.md)를 참조하십시오.
+이는 소재가 판정되지 않았다는 뜻의 문구입니다. 합격 판정이 아닙니다. 프로그램은 그래도 포스트 프로세서에서 출력됩니다. 이 부품의 검증은 아래에 설명하는 PathPilot 시뮬레이터와 에어컷으로 합니다. [검사](@/guide/multi-axis/checks.md)를 참조하십시오.
 
 ## 프로그램을 포스트 프로세서로 출력하기
 

@@ -59,9 +59,9 @@ CamCraft는 추측하지 않고 거부합니다. 거부는 비정상 종료가 �
 
 | 메시지 내용 | 의미 | 조치 방법 |
 |---|---|---|
-| `the open area is too narrow for the ... tool and ... stock to leave at every level` | 3D 포켓에서 공구 안전 거리와 여유량을 적용하면 커터 중심이 들어갈 공간이 없습니다. | 더 작은 공구를 사용하거나, 여유량을 검토하거나, 더 넓은 가공 가능 영역을 선택합니다. |
+| `the open area is too narrow for the ... tool and ... stock to leave at every level` | 3D Pocket(포켓)에서 공구 안전 거리와 여유량을 적용하면 커터 중심이 들어갈 공간이 없습니다. | 더 작은 공구를 사용하거나, 여유량을 검토하거나, 더 넓은 가공 가능 영역을 선택합니다. |
 | `rest Adaptive cannot hold the optimal load at (X, Y), Z...: the lightest step still loads the tool to ...% of its diameter against ...%` | 잔삭 Adaptive 패스가 이 공구로 가공하기에는 너무 날카로운 코너나 너무 좁은 틈을 만납니다. 가장 작은 스텝에서도 공구 부하가 최적 부하를 초과합니다. | 부품에 더 큰 코너 반경을 적용하거나, 잔삭 패스에 **Waterline** 또는 **Offset rings**를 선택합니다. 더 작은 공구는 해결 방법으로 제시되지 않습니다. 작은 공구라고 항상 지나갈 수 있는 것은 아니기 때문입니다. |
-| `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.` | 남기는 부품 재료 주위에서 소재를 소스로 하는 2D 포켓, 2D Adaptive 또는 2D 오프셋에 커터가 들어갈 공간이 없습니다. 직사각형 소재-부품 밴드에서는 메시지에 `minimum side width`도 표시되지만, 곡선형, 오목형 또는 여러 아일랜드가 있는 밴드에서는 그 폭이 생략됩니다. 모든 길이는 문서 단위를 사용합니다. | 더 작은 공구나 더 넓은 소재 여유폭을 사용하거나, **2D Contour**로 바깥쪽을 절삭합니다. 같은 작업의 다른 포켓을 아직 절삭할 수 있는 경우에는 생성이 성공하며, 대신 도달하지 못한 각 밴드가 노트에 나열됩니다. |
+| `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.` | 남기는 부품 재료 주위에서 소재를 소스로 하는 2D Pocket(포켓), 2D Adaptive 또는 2D Offset(오프셋)에 커터가 들어갈 공간이 없습니다. 직사각형 소재-부품 밴드에서는 메시지에 `minimum side width`도 표시되지만, 곡선형, 오목형 또는 여러 아일랜드가 있는 밴드에서는 그 폭이 생략됩니다. 모든 길이는 문서 단위를 사용합니다. | 더 작은 공구나 더 넓은 소재 여유폭을 사용하거나, **2D Contour**로 바깥쪽을 절삭합니다. 같은 작업의 다른 포켓을 아직 절삭할 수 있는 경우에는 생성이 성공하며, 대신 도달하지 못한 각 밴드가 노트에 나열됩니다. |
 | `the tool '<tool>' is <d> wide and the slot is <w> wide[ with <leave> left on each wall]: choose a tool of <room> or less`(또는 `no tool fits - make the stock to leave smaller`) | 슬롯 편집이나 공구 변경으로 인해 공구가 `width - 2 * stock_to_leave`보다 넓어집니다. | 명시된 폭 이하의 공구를 선택하거나, 슬롯을 넓히거나, **Stock to leave**를 줄입니다. |
 | `stock-source chamfer breaks into a part; chamfer with the part as source` | 소재에 대한 모따기 절삭이 남기는 부품을 가로지릅니다. | 부품을 모따기 소스로 설정하고 다시 생성합니다. |
 | `the entry ramp angle must be 0 (one chord) or between 0 and 90 degrees` | 진입 각도가 허용 범위를 벗어났습니다. | 90도 미만의 유한한 진입 각도를 사용합니다. 영을 입력하면 현 하나를 요청합니다. |
@@ -69,7 +69,7 @@ CamCraft는 추측하지 않고 거부합니다. 거부는 비정상 종료가 �
 | 경계 체인이 서로 닿거나 교차함 | 선택한 모서리가 그 사이의 영역을 모호함 없이 정의하지 못합니다. | 서로 닿거나 교차하지 않는 별개의 경계 두 개를 선택합니다. |
 | 열린 윤곽에 명확한 빈 공간 쪽이 없음 | 부품만으로는 열린 구간의 어느 쪽이 재료 바깥쪽인지 판정할 수 없습니다. | 선택한 모서리나 소스를 수정합니다. 구간 방향을 반대로 하면 안전해진다고 가정하지 마십시오. |
 | 소재 모서리 윤곽에서 가공 측을 결정할 수 없음 | Inside/Outside는 구간 옆에 소재가 있어야 합니다. Auto는 모든 절삭 레벨에서 부품이 일관되게 한쪽에 있어야 합니다. | 소스와 Side를 확인합니다. 소재 구간은 공구 반경에 여유량을 더한 만큼 오프셋되며, 중심선 위를 절삭하지 않습니다. |
-| 3D 포켓이 Bottom Z에서 섕크 또는 홀더를 지목함 | 공구의 더 넓은 구간이 요청한 깊이에서 재료에 닿습니다. 접촉하는 경우도 거부됩니다. | **Bottom of Part Z**를 올리거나 도달 길이가 더 긴 공구를 사용합니다. 이 보수적인 검사는 측면 여유 공간이나 이전 절삭을 고려하지 않습니다. |
+| 3D Pocket(포켓)이 Bottom Z에서 섕크 또는 홀더를 지목함 | 공구의 더 넓은 구간이 요청한 깊이에서 재료에 닿습니다. 접촉하는 경우도 거부됩니다. | **Bottom of Part Z**를 올리거나 도달 길이가 더 긴 공구를 사용합니다. 이 보수적인 검사는 측면 여유 공간이나 이전 절삭을 고려하지 않습니다. |
 | 보링에 4,096개가 넘는 링이 필요함 | 구멍과 공구의 조합이 제한된 링 계획을 초과합니다. | 구멍 치수를 확인하고 적합한 더 큰 커터를 사용합니다. |
 | `the ... mm hole at (...) is too wide for one helix with a ... mm cutter` | 헬리컬 보링 구멍이 헬리컬 하나로 중심까지 제거할 수 있는 폭, 즉 플랫 엔드밀의 경우 공구 지름의 두 배보다 넓습니다. 이대로 가공하면 코어가 바닥면에 남거나, 관통 구멍에서는 떨어져 나오게 됩니다. | Rings 전략 또는 더 큰 공구를 사용합니다. |
 | `the helix in the ... mm hole at (...) descends at ... deg, steeper than 15 deg` | 헬리컬 보링 구멍이 공구보다 약간만 넓어서, 헬리컬의 한 회전이 짧고 헬리컬이 거의 플런지처럼 하강합니다. | 절입 깊이(헬리컬 피치)를 메시지에 제시된 값으로 설정하거나, Rings 전략을 사용합니다. |
@@ -113,7 +113,7 @@ CamCraft는 추측하지 않고 거부합니다. 거부는 비정상 종료가 �
 | 와이어 테이퍼 편집에서 한계값이나 가이드가 없다고 표시됨 | 기계에 `edm.max_taper_deg`가 없거나, 각도가 이 값을 초과하거나, U/V 기계에 가이드 평면이 없습니다. Apply가 편집을 거부합니다. | 테이퍼를 사용하지 않거나, 검증된 기계 데이터와 그 한계 이내의 각도를 입력하십시오. ALC400G의 테이퍼 수치만으로는 충분하지 않습니다. |
 | Sodick이 지원하지 않는 컨트롤 측 보정을 지목함 | G41/G42 H 오프셋은 CamCraft의 검증 범위를 벗어나 와이어 중심 경로를 변경합니다. 해당 섹션의 절삭 블록은 출력되지 않습니다. | 생성되어 검증된 중심 경로를 사용하고, 검증되지 않은 컨트롤 측 오프셋을 추가하지 마십시오. |
 | Heidenhain이 셋업 변경용 후퇴를 만들 수 없음 | 해당 섹션에는 소재 위의 안전한 작업 안전 거리가 없습니다. | 섹션의 높이를 수정하고 다시 생성하십시오. 셋업 변경 정지 전에는 먼저 공작물에서 벗어나야 합니다. |
-| 형조 방전의 오버번 또는 불완전한 요동(orbit) 벡터 | 갭과 요동 반경으로는 요청한 치수를 만들 수 없거나, 기계에 필요한 요동 데이터가 없습니다. | 전극 치수, 조건, 요동 및 기계 데이터를 검토하십시오. [와이어 및 형조 방전 가공](@/guide/operations/operations-edm.md)을 참조하십시오. |
+| 형조 방전의 오버번 또는 불완전한 오비트(요동) 벡터 | 갭과 오비트(요동) 반경으로는 요청한 치수를 만들 수 없거나, 기계에 필요한 오비트 데이터가 없습니다. | 전극 치수, 조건, 오비트(요동) 및 기계 데이터를 검토하십시오. [와이어 및 형조 방전 가공](@/guide/operations/operations-edm.md)을 참조하십시오. |
 | `first X/Y traverse with no clearance height stated` | grblHAL, Carvera, TinyG, Tormach 또는 Mazak은 안전 거리 평면이나 후퇴 평면 없이는 안전하게 위치 결정을 할 수 없습니다. | 작업 높이를 설정하고 다시 생성하십시오. 독립 실행형 CL 스트림의 경우에는 평면을 지정하십시오. |
 | Tormach 선반에 소재 또는 안전 거리 평면이 없음 | 포스트 프로세서가 G30으로 접근하거나 벗어나는 안전한 단일 축 이동을 확정할 수 없습니다. | 소재와 필요한 높이를 지정하십시오. 컨트롤에서 저장된 G30 위치를 확인하십시오. |
 

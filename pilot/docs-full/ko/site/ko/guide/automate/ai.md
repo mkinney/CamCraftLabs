@@ -21,16 +21,16 @@ aliases = ["guide/ai/"]
 
 API 키는 CamCraft가 제공업체 계정을 사용할 수 있게 해 주는 비밀 값입니다. 비밀번호처럼 비밀로 유지하세요. 채팅 프롬프트나 프로젝트 파일에 넣지 마세요. 클라우드 사용에는 채팅 구독과 별도로 비용이 들 수 있습니다.
 
-클라우드 **Provider**를 고른 다음 **Set API key...**를 선택합니다. 암호 입력란에 키를 붙여넣고 **Save key**를 선택합니다(저장하지 않고 닫으려면 **Cancel key entry**를 선택합니다). CamCraft는 키를 OS 키체인에 저장합니다. 저장, 취소 또는 제공업체 변경 후에는 입력란이 지워집니다. CamCraft는 저장된 키를 절대 표시하지 않습니다. 키를 교체하려면 **Set API key...**를 다시 사용하세요.
+클라우드 **Provider**를 고른 다음 **Set API key...** 항목을 선택합니다. 암호 입력란에 키를 붙여넣고 **Save key**를 선택합니다(저장하지 않고 닫으려면 **Cancel key entry**를 선택합니다). CamCraft는 키를 OS 키체인에 저장합니다. 저장, 취소 또는 제공업체 변경 후에는 입력란이 지워집니다. CamCraft는 저장된 키를 절대 표시하지 않습니다. 키를 교체하려면 **Set API key...** 항목을 다시 사용하세요.
 
-제공업체를 고르면 상태가 표시됩니다. **Ready (key from keychain)** 또는 **Ready (key from environment; overrides the keychain)**는 CamCraft가 키를 찾았다는 뜻입니다. 키가 작동한다거나 계정에 크레딧이 있다는 것을 보장하지는 않습니다. **No key - Set API key...**는 키를 추가해야 한다는 뜻입니다. **Test**는 CamCraft가 키를 찾을 때까지 비활성 상태입니다. **Test**를 선택하면 선택한 모델에 작은 요청을 보내 접근을 확인합니다. CamCraft는 **Model** 텍스트 앞뒤의 공백을 제거합니다. **Model**이 비어 있으면 제공업체의 기본 모델을 사용하며, 해당 ID를 입력란 힌트로 표시합니다. 결과에는 테스트한 모델의 이름이 표시됩니다. 테스트 후에 **Model**을 편집하면 상태에 `Model changed. Click Test to test this model.`라고 표시됩니다. 제공업체의 키, 결제, 지출 한도 링크는 패널의 **API key help**를 열어 확인하세요. 테스트에 실패하면 원인(예: 거부된 키, 알 수 없는 모델, 결제, 요청 속도 제한 또는 네트워크), 모델과 호스트, 시도해 볼 조치, 제공업체의 오류 텍스트가 표시됩니다. 키는 절대 표시되지 않습니다. 앱 로그에도 같은 텍스트가 기록되므로 버그 보고에 첨부할 수 있습니다. 제공업체는 이 요청에 요금을 청구할 수 있습니다. 클라우드 테스트 전에 **Settings > AI**에서 **Offline only**의 선택을 해제하세요. **Remove**는 키체인 항목만 삭제합니다. 제공업체의 키를 폐기하거나 환경 변수를 제거하지는 않습니다.
+제공업체를 고르면 상태가 표시됩니다. **Ready (key from keychain)** 또는 **Ready (key from environment; overrides the keychain)** 옵션은 CamCraft가 키를 찾았다는 뜻입니다. 키가 작동한다거나 계정에 크레딧이 있다는 것을 보장하지는 않습니다. **No key - Set API key...** 항목은 키를 추가해야 한다는 뜻입니다. **Test**는 CamCraft가 키를 찾을 때까지 비활성 상태입니다. **Test**를 선택하면 선택한 모델에 작은 요청을 보내 접근을 확인합니다. CamCraft는 **Model** 텍스트 앞뒤의 공백을 제거합니다. **Model**이 비어 있으면 제공업체의 기본 모델을 사용하며, 해당 ID를 입력란 힌트로 표시합니다. 결과에는 테스트한 모델의 이름이 표시됩니다. 테스트 후에 **Model**을 편집하면 상태에 `Model changed. Click Test to test this model.`라고 표시됩니다. 제공업체의 키, 결제, 지출 한도 링크는 패널의 **API key help**를 열어 확인하세요. 테스트에 실패하면 원인(예: 거부된 키, 알 수 없는 모델, 결제, 요청 속도 제한 또는 네트워크), 모델과 호스트, 시도해 볼 조치, 제공업체의 오류 텍스트가 표시됩니다. 키는 절대 표시되지 않습니다. 앱 로그에도 같은 텍스트가 기록되므로 버그 보고에 첨부할 수 있습니다. 제공업체는 이 요청에 요금을 청구할 수 있습니다. 클라우드 테스트 전에 **Settings > AI**에서 **Offline only**의 선택을 해제하세요. **Remove**는 키체인 항목만 삭제합니다. 제공업체의 키를 폐기하거나 환경 변수를 제거하지는 않습니다.
 
 #### Anthropic 키 발급
 
 1. [Anthropic 콘솔](https://platform.claude.com/settings/keys)에 로그인한 다음 **Settings > API keys**를 엽니다.
-2. **Create key**를 선택합니다. 이름을 지정합니다. 예: **CamCraft on my Mac**. 그러면 나중에 이 키만 폐기하는 데 도움이 됩니다. 콘솔에서 **Where does your code run?**이라고 물으면 **Somewhere else - Use an API key**를 고르세요. 다른 선택지로는 키를 받을 수 없습니다.
+2. **Create key**를 선택합니다. 이름을 지정합니다. 예: **CamCraft on my Mac**. 그러면 나중에 이 키만 폐기하는 데 도움이 됩니다. 콘솔에서 **Where does your code run?** 질문을 받으면 **Somewhere else - Use an API key**를 고르세요. 다른 선택지로는 키를 받을 수 없습니다.
 3. 키를 바로 복사합니다. 키는 `sk-ant-`로 시작하며, 콘솔은 키를 한 번만 표시합니다.
-4. CamCraft의 **Set API key...**에 붙여넣고 저장합니다.
+4. CamCraft의 **Set API key...** 항목에 붙여넣고 저장합니다.
 5. 키를 비밀로 유지하세요. 폐기하려면 같은 API 키 페이지에서 삭제하세요.
 6. 사용하기 전에 [결제](https://platform.claude.com/settings/billing)와 [지출 한도](https://platform.claude.com/settings/spend-limits)를 확인하세요. 클라우드 요청은 크레딧을 사용합니다.
 
@@ -41,7 +41,7 @@ Anthropic의 [API 키 안내](https://platform.claude.com/docs/en/get-api-key)�
 1. [OpenAI API 키 페이지](https://platform.openai.com/api-keys)에 로그인합니다.
 2. 비밀 키를 만듭니다. 이름을 지정합니다. 예: **CamCraft on my Mac**.
 3. 바로 복사합니다. 페이지에 비밀 키가 표시될 때 저장해 두세요.
-4. CamCraft의 **Set API key...**에 붙여넣고 저장합니다.
+4. CamCraft의 **Set API key...** 항목에 붙여넣고 저장합니다.
 5. 키를 비밀로 유지하세요. 폐기하려면 같은 API 키 페이지에서 삭제하세요.
 6. 사용하기 전에 [API 결제](https://platform.openai.com/settings/organization/billing/overview)와 [한도](https://platform.openai.com/settings/organization/limits)를 확인하세요. ChatGPT 구독은 API 크레딧을 제공하지 않습니다.
 
@@ -52,7 +52,7 @@ Gemini 앱 구독에는 API 키가 포함되지 않습니다. Google 계정으�
 1. [Google AI Studio](https://aistudio.google.com/api-keys)에 로그인합니다.
 2. Google Cloud 프로젝트용 API 키를 만듭니다. 이 컴퓨터를 식별할 수 있는 이름을 지정하세요.
 3. 키를 복사하고 비밀로 유지하세요.
-4. CamCraft의 **Set API key...**에 붙여넣고 저장합니다.
+4. CamCraft의 **Set API key...** 항목에 붙여넣고 저장합니다.
 5. 키를 폐기하려면 같은 API 키 페이지에서 삭제하세요.
 6. [Gemini API 결제](https://ai.google.dev/gemini-api/docs/billing)를 읽으세요. 사용하기 전에 프로젝트의 결제와 할당량을 확인하세요.
 

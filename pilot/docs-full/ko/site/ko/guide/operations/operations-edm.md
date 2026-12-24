@@ -41,7 +41,7 @@ Sodick 포스트 프로세서는 수직 2축 절단만 지원합니다. 테이�
 
 <a id="wire-contour"></a>
 
-## 와이어 윤곽
+## 와이어 윤곽(Wire Contour)
 
 <!-- catalog:examples:start -->
 **예제 사례**
@@ -81,7 +81,7 @@ Lead in / Lead out(리드 인 / 리드 아웃) 탭과 Feeds(이송 속도) 탭�
 
 **조건.** Condition 목록에는 장착된 기계에 명시된 조건이 표시됩니다. 기계에 더 이상 명시되어 있지 않은 조건은 다른 조건을 선택할 때까지 "... (not stated by the machine)"(기계에 명시되지 않음)으로 계속 표시됩니다.
 
-**패스와 분리.** **Add skim**은 황삭 절단 뒤에 패스를 추가합니다. 각 스킴의 조건, 역방향 플래그, 목록 순서를 선택합니다. 순서를 바꾸려면 이동 및 제거 버튼을 사용합니다. 스킴은 테이퍼, 4축, 탭 또는 번아웃과 함께 사용할 수 없습니다. **Freed piece captured**는 받이, 자석 또는 기계의 고정 장치가 분리된 조각을 잡아 준다는 것을 명시합니다. 그 대신 **Hold with tabs**를 사용하려면 개수, 폭, 프로파일상의 위치, **Tab cut-off condition**을 명시적으로 지정해야 합니다. **Burn out the pocket (no core)**은 오프셋 링으로 내부를 제거합니다. **Wall clearance**는 커프 오프셋 이상이어야 합니다. 불완전한 분리 계획은 거부됩니다.
+**패스와 분리.** **Add skim**은 황삭 절단 뒤에 패스를 추가합니다. 각 스킴의 조건, 역방향 플래그, 목록 순서를 선택합니다. 순서를 바꾸려면 이동 및 제거 버튼을 사용합니다. 스킴은 테이퍼, 4축, 탭 또는 번아웃과 함께 사용할 수 없습니다. **Freed piece captured**는 받이, 자석 또는 기계의 고정 장치가 분리된 조각을 잡아 준다는 것을 명시합니다. 그 대신 **Hold with tabs**를 사용하려면 개수, 폭, 프로파일상의 위치, **Tab cut-off condition**을 명시적으로 지정해야 합니다. **Burn out the pocket (no core)** 옵션은 오프셋 링으로 내부를 제거합니다. **Wall clearance**는 커프 오프셋 이상이어야 합니다. 불완전한 분리 계획은 거부됩니다.
 
 **Closing overlap**(닫힌 프로파일)은 리드 아웃 전에 지정한 길이만큼 이음매를 지나 절단을 계속하므로 시작점에 흔적이 남지 않습니다. 스킴에도 같은 오버랩이 적용됩니다. 탭이 있는 경우, 열린 런인 경우, 길이가 음수인 경우에는 거부됩니다. 열린 런에서 **Centre** 쪽을 선택하면 런의 선을 따라 슬릿을 절단합니다. 커프가 양쪽을 모두 태우며 어느 쪽도 남기는 쪽이 아닙니다. 스킴은 열린 런에서도 작동합니다. 각 스킴은 런의 시작 끝에서 소재가 없는 빈 곳으로부터 다시 진입합니다. 열린 런의 역방향 스킴은 그 이름을 밝히며 거부됩니다.
 
@@ -103,9 +103,9 @@ Lead in / Lead out(리드 인 / 리드 아웃) 탭과 Feeds(이송 속도) 탭�
 
 ## Agie 와이어 EDM (AgieVision)
 
-**AGIECUT Classic 2S (template)**을 장착하고 설치된 기계에 맞게 구성합니다. 기계의 **EDM** 설정에서 냉간 다이강(재질 0001)과 Berco Cut 0.25 mm 와이어용 황삭 조건 `AGIE_QN2`를 추가합니다. 미리 보기 갭을 0.005 mm로 설정합니다. 350 × 250 mm XY 스팬 이내의 직육면체 소재를 사용하고, 회전하지 않은 첫 번째 작업 원점을 소재 윗면에 둡니다. 미리 보기 갭은 CamCraft에서 와이어의 위치를 정합니다. 컨트롤은 자체 테크놀로지를 사용하여 공칭 윤곽을 오프셋합니다.
+**AGIECUT Classic 2S (template)** 기계를 장착하고 설치된 기계에 맞게 구성합니다. 기계의 **EDM** 설정에서 냉간 다이강(재질 0001)과 Berco Cut 0.25 mm 와이어용 황삭 조건 `AGIE_QN2`를 추가합니다. 미리 보기 갭을 0.005 mm로 설정합니다. 350 × 250 mm XY 스팬 이내의 직육면체 소재를 사용하고, 회전하지 않은 첫 번째 작업 원점을 소재 윗면에 둡니다. 미리 보기 갭은 CamCraft에서 와이어의 위치를 정합니다. 컨트롤은 자체 테크놀로지를 사용하여 공칭 윤곽을 오프셋합니다.
 
-수직 **Wire Contour**를 생성하고 **Post**에서 **Agie 와이어 EDM (AgieVision)**을 선택합니다. **One program**과 새 작업 디렉터리를 선택합니다. **Separation cut length (mm)**를 닫힌 절단에는 1.0, 열린 절단에는 0으로 설정합니다. 작업은 방전 가공 단계가 하나도 없는 상태로 열립니다. ISO, SBR, SBL 파일을 함께 보관하십시오. 적용되는 품질을 검토하고 컨트롤에서 그에 맞는 TECCUT 테크놀로지를 지정합니다. 절단하기 전에 FORMALCHECK와 GRAFICHECK에서 실제 데이텀, 이동 거리, 오프셋을 확인하십시오. 닫힌 절단에서는 분리되는 각 조각의 분리와 지지 상태를 확인하십시오.
+수직 **Wire Contour**를 생성하고 **Post**에서 **Agie 와이어 EDM (AgieVision)** 포스트 프로세서를 선택합니다. **One program**과 새 작업 디렉터리를 선택합니다. **Separation cut length (mm)** 값을 닫힌 절단에는 1.0, 열린 절단에는 0으로 설정합니다. 작업은 방전 가공 단계가 하나도 없는 상태로 열립니다. ISO, SBR, SBL 파일을 함께 보관하십시오. 적용되는 품질을 검토하고 컨트롤에서 그에 맞는 TECCUT 테크놀로지를 지정합니다. 절단하기 전에 FORMALCHECK와 GRAFICHECK에서 실제 데이텀, 이동 거리, 오프셋을 확인하십시오. 닫힌 절단에서는 분리되는 각 조각의 분리와 지지 상태를 확인하십시오.
 
 ### QN2 소재 두께와 오프셋
 
@@ -214,11 +214,11 @@ AgieVision 내보내기 결과에는 공칭 형상이 담기며 가공 단계는
 
 싱커 작업에는 싱커 전극만 장착되며, 다른 종류의 작업에는 싱커 전극이 장착되지 않습니다: "No sinker electrode in ...'s tools - a Sinker Burn operation cuts with one; add it to the tool library" (공구에 싱커 전극이 없음. Sinker Burn 작업은 싱커 전극으로 절삭하므로 공구 라이브러리에 추가해야 함) 또는 "'...' is a ...; a Sinker Burn operation cuts with a sinker electrode" (Sinker Burn 작업은 싱커 전극으로 절삭함).
 
-**가공 조건.** 와이어 EDM과 마찬가지로 머신 파일은 `edm.conditions` 아래에 가공 조건을 나열합니다. 싱커 가공 조건은 `gap`(편측 방전 갭, 0보다 크고 최대 0.5 mm)을 지정하며, `undersize`(해당 조건이 요구하는 편측 전극 언더사이즈, 최대 1 mm, 갭보다 작으면 안 됨)도 지정할 수 있습니다. `wire_diameter`는 절대 지정하지 않습니다("wire_diameter is a wire field; this is a sinker EDM machine"). 방전 가공은 갭만 읽습니다. 전극 끝은 가공 바닥면에서 그 갭만큼 위에서 멈춥니다.
+**가공 조건.** 와이어 EDM과 마찬가지로 기계 파일은 `edm.conditions` 아래에 가공 조건을 나열합니다. 싱커 가공 조건은 `gap`(편측 방전 갭, 0보다 크고 최대 0.5 mm)을 지정하며, `undersize`(해당 조건이 요구하는 편측 전극 언더사이즈, 최대 1 mm, 갭보다 작으면 안 됨)도 지정할 수 있습니다. `wire_diameter`는 절대 지정하지 않습니다("wire_diameter is a wire field; this is a sinker EDM machine"). 방전 가공은 갭만 읽습니다. 전극 끝은 가공 바닥면에서 그 갭만큼 위에서 멈춥니다.
 
-**오비트.** Sinker Burn은 바닥면에서 오비트 동작을 할 수 있습니다. 머신 파일은 `edm.orbits` 아래에 컨트롤이 제공하는 패턴(각각 `kind` - `circular`, `vector` 또는 `planetary` - 와 이에 대한 컨트롤 고유의 `word`)을 지정하고, `edm.max_orbit_radius`에 허용하는 최대 오비트 반경을 지정합니다. 어느 것도 임의로 가정하지 않습니다. 오비트를 하나도 나열하지 않은 기계는 오비트를 받지 않으며, 최댓값을 지정하지 않은 기계도 오비트를 받지 않습니다.
+**오비트.** Sinker Burn은 바닥면에서 오비트 동작을 할 수 있습니다. 기계 파일은 `edm.orbits` 아래에 컨트롤이 제공하는 패턴(각각 `kind` - `circular`, `vector` 또는 `planetary` - 와 이에 대한 컨트롤 고유의 `word`)을 지정하고, `edm.max_orbit_radius`에 허용하는 최대 오비트 반경을 지정합니다. 어느 것도 임의로 가정하지 않습니다. 오비트를 하나도 나열하지 않은 기계는 오비트를 받지 않으며, 최댓값을 지정하지 않은 기계도 오비트를 받지 않습니다.
 
-**포스트 프로세서 처리.** "Sinker EDM (ISO)" 포스트 프로세서는 싱커 EDM용이며, 싱커 EDM을 지원하는 유일한 포스트 프로세서입니다. 다른 포스트 프로세서는 "... does not serve ..., a sinker EDM machine" 메시지와 함께 중단됩니다. 이 포스트 프로세서는 모션 워드를 직접 출력하고, 모든 EDM 코드는 머신 파일의 `edm.codes`에서 가져옵니다. 즉 단위 워드(`metric` / `inch`), `pickup`(`{tool}`), `reference`(`{offset}`), `condition`(`{id}`), `depth`(`{z}`, 선택적으로 `{f}`), `end`입니다. 기계에 지정되지 않은 코드가 있으면 포스트 프로세서가 그 코드의 이름을 표시하며 중단됩니다. Sinker Burn은 직선 동작으로, Sinker Side Burn은 축에 평행한 측면 이송 이동으로 출력합니다. 측면 이송 이동은 일정한 Z와 양의 이송 속도 값을 유지해야 합니다. 기계는 `edm.codes.side`를 `{x}`, `{y}`, `{z}`, `{f}`와 함께 제공해야 합니다. 프로그램 분해능보다 작은 측면 이동은 거부됩니다. 기계의 `edm.conditions`에 없는 가공 조건은 거부되고, 오비트는 항상 거부되며, 메시지에 해당 항목의 이름이 명시됩니다. 실제 EDM 컨트롤에서는 시험되지 않았습니다.
+**포스트 프로세서 처리.** "Sinker EDM (ISO)" 포스트 프로세서는 싱커 EDM용이며, 싱커 EDM을 지원하는 유일한 포스트 프로세서입니다. 다른 포스트 프로세서는 "... does not serve ..., a sinker EDM machine" 메시지와 함께 중단됩니다. 이 포스트 프로세서는 모션 워드를 직접 출력하고, 모든 EDM 코드는 기계 파일의 `edm.codes`에서 가져옵니다. 즉 단위 워드(`metric` / `inch`), `pickup`(`{tool}`), `reference`(`{offset}`), `condition`(`{id}`), `depth`(`{z}`, 선택적으로 `{f}`), `end`입니다. 기계에 지정되지 않은 코드가 있으면 포스트 프로세서가 그 코드의 이름을 표시하며 중단됩니다. Sinker Burn은 직선 동작으로, Sinker Side Burn은 축에 평행한 측면 이송 이동으로 출력합니다. 측면 이송 이동은 일정한 Z와 양의 이송 속도 값을 유지해야 합니다. 기계는 `edm.codes.side`를 `{x}`, `{y}`, `{z}`, `{f}`와 함께 제공해야 합니다. 프로그램 분해능보다 작은 측면 이동은 거부됩니다. 기계의 `edm.conditions`에 없는 가공 조건은 거부되고, 오비트는 항상 거부되며, 메시지에 해당 항목의 이름이 명시됩니다. 실제 EDM 컨트롤에서는 시험되지 않았습니다.
 
 **검증.** 프로그램 판정은 모든 이동에서 방전 갭만큼 키운 전극의 면으로 소재를 절삭합니다. 바디 전극은 실제 윤곽을 사용하고, 직사각형 전극은 박스를 사용합니다. 소재 뷰는 아직 싱커 전극을 그리지 않으며 다음과 같이 알립니다: "the stock view has no sinker electrode atom yet - the program verdict (the column engine's box atom) judges the burn" (소재 뷰에는 아직 싱커 전극 atom이 없으며, 프로그램 판정이 방전 가공을 평가함).
 
