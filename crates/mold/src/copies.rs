@@ -23,7 +23,7 @@ const CHANGE_PART: f64 = 0.125;
 /// choice), and then at the numbers of copies that the other faces of the part have.
 const ROUND: usize = 36;
 /// Two changes within this many mm are equal: the rounding of a turned copy must not tell them apart.
-const SAME_MM: f64 = 1e-6;
+pub(crate) const SAME_MM: f64 = 1e-6;
 /// The normals of one flat face differ by no more than this in their dot product (rounding only).
 const FLAT: f64 = 1e-9;
 
@@ -254,7 +254,7 @@ fn square(field: &Field, step: &Step) -> f64 {
 }
 
 /// The change of a step for the choice of the sample that a row shows (`square`).
-fn square_change(field: &Field, step: &Step) -> f64 {
+pub(crate) fn square_change(field: &Field, step: &Step) -> f64 {
     step.2 * square(field, step)
 }
 
@@ -326,13 +326,26 @@ pub(crate) fn shown(field: &Field, steps: &[Step], row: &[usize]) -> Option<usiz
 pub(crate) fn row_places(
     part: (&Mesh, &Axis, &Field, &Copies),
     steps: &[Step],
-    (row, shown): (&[usize], usize),
+    row: (&[usize], usize),
     n: usize,
     reach: f64,
 ) -> (usize, (f64, f64)) {
-    let Some(shown) = steps.get(shown) else {
-        return (0, (0.0, 0.0));
-    };
+    let found = claims(part, steps, row, n, reach);
+    found.map_or((0, (0.0, 0.0)), |(_, turns, range)| (turns.len(), range))
+}
+
+/// What a row claims: the step it is measured with, the turns from there, and the range.
+type Claims<'a> = (&'a Step, Vec<usize>, (f64, f64));
+
+/// The places of `row_places`, as turns of the step that is measured at the most of them.
+pub(crate) fn claims<'a>(
+    part: (&Mesh, &Axis, &Field, &Copies),
+    steps: &'a [Step],
+    (row, shown): (&[usize], usize),
+    n: usize,
+    reach: f64,
+) -> Option<Claims<'a>> {
+    let shown = steps.get(shown)?;
     let largest = shown.2;
     let walls = |s: &Step| walls_of(part.2, s).map(|w| w * square(part.2, s));
     let [thin, thick] = walls(shown);
@@ -357,9 +370,7 @@ pub(crate) fn row_places(
             break;
         }
     }
-    let Some((step, walls)) = most else {
-        return (0, (largest, largest));
-    };
+    let (step, walls) = most?;
     let of = (part.1, part.2, part.3);
     let found = |k: usize| found_at(of, (step, k, n), steps, reach);
     // A turn that no step of the row reaches is a place too when the samples of that copy show the
@@ -380,7 +391,7 @@ pub(crate) fn row_places(
     let range = places.iter().map(at).fold((largest, largest), |r, c| {
         (f64::min(r.0, c), f64::max(r.1, c))
     });
-    (places.len(), range)
+    Some((step, places.iter().map(|p| p.0).collect(), range))
 }
 
 #[cfg(test)]
