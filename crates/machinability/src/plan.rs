@@ -193,14 +193,14 @@ pub fn hold_before(
     grip: f64,
     vise: f64,
 ) -> Hold {
-    if let Some(Pair { faces, gap, .. }) = narrowest_pair(brep, d, (cut, later), grip) {
+    if let Some(Pair { faces, gap, .. }) = narrowest_pair(brep, d, (cut, later), grip, vise) {
         return if gap <= vise + 1e-6 {
             Hold::Vise { faces }
         } else {
             Hold::WideVise { faces, gap }
         };
     }
-    if narrowest_pair(brep, d, (cut, &[]), grip).is_some() {
+    if narrowest_pair(brep, d, (cut, &[]), grip, vise).is_some() {
         return Hold::Stock;
     }
     match seat(brep, d, cut, grip) {

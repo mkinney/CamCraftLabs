@@ -12,14 +12,14 @@ type P = [f64; 2];
 type Side = [[i64; 3]; 2];
 
 #[derive(Default)]
-struct Shape {
+pub struct Shape {
     faces: Vec<Face>,
     /// The convex polygons of each face, counterclockwise from outside.
     polygons: Vec<Vec<Vec<V>>>,
 }
 
 impl Shape {
-    fn plane(&mut self, normal: V, polygons: Vec<Vec<V>>) {
+    pub fn plane(&mut self, normal: V, polygons: Vec<Vec<V>>) {
         self.face("plane", normal, None, polygons);
     }
 
@@ -62,7 +62,7 @@ impl Shape {
         self.polygons.push(polygons);
     }
 
-    fn done(self) -> Brep {
+    pub fn done(self) -> Brep {
         let mut sides: BTreeMap<Side, Vec<(usize, V, V)>> = BTreeMap::new();
         let mut volume = 0.0;
         for (id, polygons) in self.polygons.iter().enumerate() {

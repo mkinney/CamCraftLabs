@@ -13,10 +13,7 @@ fn hold_bullets(a: &Analysis) -> Vec<String> {
         .iter()
         .zip(&a.hold_ways)
         .map(|(p, ways)| {
-            let ways = match ways.as_slice() {
-                [] => crate::plan::hold_text(&p.hold),
-                ways => crate::holdways::lines(ways),
-            };
+            let ways = crate::holdways::lines_or_plan(p, ways);
             tr!("holdways.bullet", side = &p.side, ways = ways)
         })
         .collect()

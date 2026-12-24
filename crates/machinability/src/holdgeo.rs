@@ -14,7 +14,7 @@ use crate::pair::{self, Pair};
 use crate::plan::{self, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
-use crate::sizes::{extent, narrowest, square_to, thickness};
+use crate::sizes::{across, extent, opening, square_to, thickness};
 use crate::text::{f1, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
@@ -72,8 +72,11 @@ pub fn facts(
     let (u, v) = square_to(d);
     let later: Vec<usize> = rest.iter().skip(1).flat_map(|p| p.faces.clone()).collect();
     let taken = [&p.faces[..], &later].concat();
-    let pair = pair::narrowest_pair(brep, d, (&p.faces, &later), s.min_grip).map(|pair| {
-        let along = extent(brep, unit(cross(pair.normal, d)));
+    let narrowest_pair = |later: &[usize]| {
+        pair::narrowest_pair(brep, d, (&p.faces, later), s.min_grip, s.vise_width)
+    };
+    let pair = narrowest_pair(&later).map(|pair| {
+        let along = opening(brep, unit(cross(pair.normal, d)));
         (pair, along)
     });
     let mut outline = outline(brep, mesh, d, (&p.faces, &later), s.min_grip);
@@ -86,10 +89,10 @@ pub fn facts(
     Facts {
         height: extent(brep, d),
         thickness: thickness(brep, d),
-        across: narrowest(brep, u, v),
+        across: across(brep, u, v),
         pair,
         round: round_stock(brep, p, &taken, s.min_grip),
-        stock_pair: pair::narrowest_pair(brep, d, (&p.faces, &[]), s.min_grip).map(|p| p.gap),
+        stock_pair: narrowest_pair(&[]).map(|p| p.gap),
         stock_round: round_stock(brep, p, &p.faces, s.min_grip).is_some(),
         outline,
         seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|id| {

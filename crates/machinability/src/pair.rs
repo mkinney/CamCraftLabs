@@ -11,9 +11,21 @@ use crate::sizes::extent;
 const ALIGN: f64 = 0.9998;
 /// Positions within this (mm) count as the same.
 const TOL: f64 = 1e-3;
-/// Jaws that touch this much of the part along their length hold all of it, not a boss on it. Our
-/// own number (docs/decisions/1084-hold-ways.md).
+/// Jaws that touch this much of the part along their length, low on it, hold all of it: not a boss on
+/// it, nor a rib across it. This and the numbers below are our own
+/// (docs/decisions/1084-hold-ways.md).
 const SPAN: f64 = 0.75;
+/// Jaws that touch less than this much of it do not keep the part from turning.
+const SOME: f64 = 0.2;
+/// A pair that holds all of the part gives way only to one with more than this many times its contact.
+const WHOLE: f64 = 2.0;
+/// A pair low on the part that touches `SOME` of it gives way to one that this vise cannot take now
+/// (it is too far apart, or a later setup cuts it) only when that one has more than this many times
+/// its contact.
+const AWAY: f64 = 4.0;
+/// Any other pair gives way to one that a later setup cuts only for more than this many times its
+/// contact: the stock is still on that one.
+const STOCK: f64 = 2.0;
 
 /// Two faces that vise jaws could close on.
 #[derive(Debug, Clone)]
@@ -38,56 +50,127 @@ impl Pair {
 
     /// The area that the jaws touch when they close on this pair and on those of `all` that lie in
     /// the same two planes (a slot parts one side of a block into several faces), and the length
-    /// along the jaws from the first of them to the last.
+    /// that they touch along the jaws, without the gaps.
     fn contact(&self, all: &[Pair]) -> (f64, f64) {
-        let (mut area, mut lo, mut hi) = (0.0, f64::MAX, f64::MIN);
+        let (mut area, mut touched) = (0.0, Vec::new());
         for q in all {
             let same = dot(self.normal, q.normal);
             let turn = |[a, b]: [f64; 2]| if same < 0.0 { [-b, -a] } else { [a, b] };
+            // The direction along the jaws turns with the normal.
             let (ends, along) = (turn(q.ends), turn(q.along));
             if same.abs() > ALIGN && (0..2).all(|i| (ends[i] - self.ends[i]).abs() < TOL) {
                 let [long, high] = q.shared();
                 area += long * high;
-                (lo, hi) = (lo.min(along[0]), hi.max(along[1]));
+                touched.push(along);
             }
         }
-        (area, hi - lo)
+        touched.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        let (mut long, mut to) = (0.0, f64::MIN);
+        for [a, b] in touched {
+            long += (b - a.max(to)).max(0.0);
+            to = to.max(b);
+        }
+        (area, long)
+    }
+}
+
+/// When jaws can close on a pair: in this vise, only in a larger one, or not in this setup, because
+/// a later one cuts it.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+enum When {
+    Now,
+    Larger,
+    Later,
+}
+
+/// A pair with its contact, to compare with the others.
+struct Weighed<'a> {
+    pair: &'a Pair,
+    when: When,
+    area: f64,
+    /// The band starts no higher above the end that the part stands on than the jaws are apart, and
+    /// touches `SOME` of the part along them.
+    low: bool,
+    /// It is low, and touches `SPAN` of the part along the jaws.
+    whole: bool,
+}
+
+impl Weighed<'_> {
+    /// `other` has so much more contact that the jaws do not belong on this pair.
+    fn gives_way(&self, other: &Weighed) -> bool {
+        let times = match (other.when > self.when, self.whole, self.low) {
+            (true, true, _) => return false,
+            (true, _, true) => AWAY,
+            (true, _, false) if other.when == When::Later => STOCK,
+            (false, true, _) => WHOLE,
+            _ => 1.0,
+        };
+        other.area > times * self.area + TOL
     }
 }
 
 /// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
 /// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
-/// with no part of the part beside the jaws in that band (the part does not overhang them). Of
-/// all such pairs the one that needs the smallest opening, and of equal ones the longest: the one
-/// a machinist closes the vise on (CamCraftLabs#1084). A small pair, such as the top of a boss and
-/// the underside of its plate, gives way to one with more contact: it touches less than `SPAN` of the
-/// part along the jaws. None of the faces `later` either, which later setups cut; a small pair gives
-/// way to those too when they have more than twice its contact, because the stock is still on them.
+/// with no part of the part beside the jaws in that band (the part does not overhang them), and
+/// none of the faces `later`, which later setups cut. Of all such pairs the one that needs the
+/// smallest opening, and of equal ones the one with the most contact: the one a machinist closes the
+/// vise on (CamCraftLabs#1084). A small pair, such as the top of a boss or a rib and the underside
+/// of its plate, gives way to one with more contact. A pair low on the part gives way to one that does
+/// not fit `vise`, or is cut later, only for much more contact: the jaws can close on it.
 pub fn narrowest_pair(
     brep: &Brep,
     d: V,
     (cut, later): (&[usize], &[usize]),
     grip: f64,
+    vise: f64,
 ) -> Option<Pair> {
     if too_low(brep, d, cut, grip) {
         return None;
     }
     let all = every(brep, d, cut, grip);
-    let mut there = all.clone();
-    there.retain(|p| !p.faces.iter().any(|f| later.contains(f)));
-    let most = |of: &[Pair]| of.iter().map(|p| p.contact(of).0).fold(0.0, f64::max);
-    let least = most(&there).max(most(&all) / 2.0);
-    // Sizes that differ only by rounding are equal: then the first pair in the file.
-    let round = |x: f64| (x / TOL).round();
-    there.sort_by(|a, b| {
-        let gap = round(a.gap).total_cmp(&round(b.gap));
-        gap.then(round(b.shared()[0]).total_cmp(&round(a.shared()[0])))
-    });
-    let large = |p: &&Pair| {
-        let (area, long) = p.contact(&there);
-        area >= least - TOL || long >= SPAN * extent(brep, unit(cross(p.normal, d)))
+    let is_later = |p: &Pair| p.faces.iter().any(|f| later.contains(f));
+    let there: Vec<Pair> = all.iter().filter(|p| !is_later(p)).cloned().collect();
+    let foot = all_vertices(brep)
+        .map(|v| dot(*v, d))
+        .fold(f64::MAX, f64::min);
+    let weigh = |pair| {
+        let (when, among) = match pair {
+            p if is_later(p) => (When::Later, &all),
+            p if p.gap > vise + 1e-6 => (When::Larger, &there),
+            _ => (When::Now, &there),
+        };
+        let (area, long) = pair.contact(among);
+        let part = extent(brep, unit(cross(pair.normal, d)));
+        let low = pair.up[0] - foot <= pair.gap + TOL && long >= SOME * part - TOL;
+        let whole = low && long >= SPAN * part;
+        Weighed {
+            pair,
+            when,
+            area,
+            low,
+            whole,
+        }
     };
-    there.iter().find(large).cloned()
+    let mut pairs: Vec<Weighed> = all.iter().map(weigh).collect();
+    // Faces in the same two planes have the same contact: then the two that share the most of it, and
+    // of equal ones (they may differ by rounding) the first in the file.
+    let round = |x: f64| (x / TOL).round();
+    let own = |p: &Weighed| round(p.pair.shared().iter().product());
+    pairs.sort_by(|a, b| {
+        let gap = round(a.pair.gap).total_cmp(&round(b.pair.gap));
+        let area = round(b.area).total_cmp(&round(a.area));
+        gap.then(area).then(own(b).total_cmp(&own(a)))
+    });
+    // First the pairs that this vise takes, then those for a larger one.
+    [When::Now, When::Larger].into_iter().find_map(|when| {
+        let stays = |p: &&Weighed| {
+            let mut away = pairs.iter().filter(|q| q.when > when);
+            p.when == when && !away.any(|q| p.gives_way(q))
+        };
+        let left: Vec<&Weighed> = pairs.iter().filter(stays).collect();
+        let held = left.iter().find(|p| !left.iter().any(|q| p.gives_way(q)));
+        held.map(|p| p.pair.clone())
+    })
 }
 
 /// A small pair needs a smaller opening than `held`, the one that `narrowest_pair` found: it gave way.

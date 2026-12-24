@@ -47,3 +47,25 @@ fn the_rating_rows_show_the_ways_to_hold() {
         "{lines:#?}"
     );
 }
+
+/// CamCraftLabs#1084: a setup with no way to hold it gets the line of the plan, which says what is
+/// missing.
+#[test]
+fn the_rating_rows_say_what_is_missing_for_a_setup_with_no_way() {
+    let path = format!(
+        "{}/../../data/machinability/parts/round_bar.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let s = Settings {
+        directions: vec![[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]],
+        vise_width: 40.0,
+        ..Settings::default()
+    };
+    let a = analyze_file(&path, &s).expect("analyze");
+    assert!(a.hold_ways.iter().all(Vec::is_empty), "{:?}", a.hold_ways);
+    let all = panel::rating_lines(&a, &["Body".to_string()], 8).join(" ");
+    for side in ["right", "left"] {
+        let line = format!("hold {side}: held by its parallel faces it needs a vise that opens to");
+        assert!(all.contains(&line), "{all}");
+    }
+}

@@ -79,13 +79,12 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         let short = t.text.split(": ").next().unwrap_or(&t.text);
         format!("{}: {short}{}", t.rule_id, full_stop())
     });
-    // The ways to hold each setup (CamCraftLabs#1084): the advice of the plan, in full rows.
+    // The ways to hold each setup (CamCraftLabs#1084), or what is missing for one, in full rows.
     let hold = a
         .setup_plan
         .iter()
         .zip(&a.hold_ways)
-        .filter(|(_, ways)| !ways.is_empty())
-        .flat_map(|(p, ways)| wrap(&machinability::holdways::panel_line(&p.side, ways), WIDTH));
+        .flat_map(|(p, ways)| wrap(&machinability::holdways::panel_line(p, ways), WIDTH));
     std::iter::once(score)
         .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
         .chain(hold)

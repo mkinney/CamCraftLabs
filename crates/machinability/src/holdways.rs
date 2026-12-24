@@ -238,7 +238,17 @@ pub fn lines(ways: &[Way]) -> String {
     ways.iter().map(way_line).collect::<Vec<_>>().join(&sep)
 }
 
+/// The same; a setup with no way gets the line of the plan, which names what is missing (a larger
+/// vise, a face to sit on).
+pub fn lines_or_plan(p: &plan::Setup, ways: &[Way]) -> String {
+    match ways {
+        [] => plan::hold_text(&p.hold),
+        ways => lines(ways),
+    }
+}
+
 /// One line of the panel: `hold top: ...`.
-pub fn panel_line(side: &str, ways: &[Way]) -> String {
-    tr!("holdways.panel", side = side, ways = lines(ways))
+pub fn panel_line(p: &plan::Setup, ways: &[Way]) -> String {
+    let ways = lines_or_plan(p, ways);
+    tr!("holdways.panel", side = &p.side, ways = ways)
 }

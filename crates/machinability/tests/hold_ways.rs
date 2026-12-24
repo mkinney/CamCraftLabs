@@ -343,7 +343,7 @@ fn the_ways_render_in_words() {
     );
     let all = holdways::lines(&a.hold_ways[0]);
     assert!(all.contains("; or "), "{all}");
-    let panel = holdways::panel_line("top", &a.hold_ways[0]);
+    let panel = holdways::panel_line(&a.setup_plan[0], &a.hold_ways[0]);
     assert!(panel.starts_with("hold top: "), "{panel}");
 }
 

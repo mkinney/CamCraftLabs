@@ -3,8 +3,8 @@
 //! Provenance: our own geometry; the smallest width of a convex outline lies square to one of its
 //! edges (a known property, used in rotating calipers).
 
-use crate::brep::Brep;
-use crate::geom::{V, cross, dot, unit};
+use crate::brep::{Brep, Face};
+use crate::geom::{V, add, cross, dot, scale, sub, unit};
 
 /// Distances within this (mm) count as the same.
 const TOL: f64 = 1e-3;
@@ -67,15 +67,54 @@ pub fn extent(brep: &Brep, d: V) -> f64 {
     if lo > hi { 0.0 } else { hi - lo }
 }
 
-/// The part's smallest width in the plane of `u` and `v`.
-pub fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
-    width(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v)
+/// How far jaws that close along the unit vector `a` must open for the part: its extent, with a round
+/// side measured as the arc. Between two chords of its mesh a D60 disc is 0.1 mm narrower.
+pub fn opening(brep: &Brep, a: V) -> f64 {
+    let points = || brep.faces.iter().flat_map(|f| f.vertices.iter());
+    let reach = |a: V| {
+        let arcs = brep.faces.iter().filter_map(|f| over_arc(f, a));
+        points().map(|q| dot(*q, a)).chain(arcs).reduce(f64::max)
+    };
+    let both = reach(a).zip(reach(scale(a, -1.0)));
+    both.map_or(0.0, |(one, other)| one + other)
+}
+
+/// How far the round face `f` reaches along `a`, square to its axis, when a triangle of its mesh lies
+/// across that direction.
+fn over_arc(f: &Face, a: V) -> Option<f64> {
+    let (axis, o, radius) = (unit(f.axis?), f.origin?, f.radius?);
+    if f.kind != "cylinder" || f.concave != Some(false) || dot(axis, a).abs() > TOL {
+        return None;
+    }
+    // On which side of `a` a corner lies, seen along the axis; None behind the axis.
+    let side = |i: &usize| {
+        let w = sub(*f.vertices.get(*i)?, o);
+        (dot(w, a) > 0.0).then(|| dot(cross(a, w), axis))
+    };
+    let mut triangles = f.triangles.iter();
+    let across = triangles.any(|t| {
+        let sides: Vec<f64> = t.iter().filter_map(side).collect();
+        sides.len() == 3 && sides.iter().any(|s| *s >= 0.0) && sides.iter().any(|s| *s <= 0.0)
+    });
+    across.then(|| dot(o, a) + radius)
+}
+
+/// The part's smallest width in the plane of `u` and `v`, as the mesh has it.
+fn narrowest(brep: &Brep, u: V, v: V) -> f64 {
+    width(brep.faces.iter().flat_map(|f| f.vertices.iter()), u, v).0
+}
+
+/// The same, with a round side measured as the arc.
+pub fn across(brep: &Brep, u: V, v: V) -> f64 {
+    let points = brep.faces.iter().flat_map(|f| f.vertices.iter());
+    let (_, [x, y]) = width(points, u, v);
+    opening(brep, add(scale(u, x), scale(v, y)))
 }
 
 /// The smallest width of the points in the plane of `u` and `v`: the smallest distance between two
 /// parallel lines with all of them between. One of the lines lies on an edge of the convex
-/// outline, so each edge is tried.
-fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
+/// outline, so each edge is tried. With it, the direction out of that edge.
+fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> (f64, [f64; 2]) {
     let hull = hull(of, u, v);
     let width = hull
         .windows(2)
@@ -85,10 +124,11 @@ fn width<'a>(of: impl Iterator<Item = &'a V>, u: V, v: V) -> f64 {
                 .iter()
                 .map(|q| turn(e[0], e[1], *q))
                 .fold(0.0, f64::max);
-            (long > TOL).then_some(far / long)
+            let out = [(e[1][1] - e[0][1]) / long, (e[0][0] - e[1][0]) / long];
+            (long > TOL).then_some((far / long, out))
         })
-        .fold(f64::MAX, f64::min);
-    if width == f64::MAX { 0.0 } else { width }
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    width.unwrap_or((0.0, [0.0; 2]))
 }
 
 /// Twice the area of the triangle `a`, `b`, `c`; positive when `c` lies left of `a` to `b`.

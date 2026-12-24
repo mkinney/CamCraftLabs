@@ -64,13 +64,24 @@ The conditions, with the choices that no book numbers:
 
 - `vise_pair`: of all pairs, the one with the smallest opening, but not a small one when another has
   more contact (`src/pair.rs`). The smallest opening alone gripped a plate that stands on its end by the
-  top of a 6 x 6 mm boss. A pair is small when it touches less than 3/4 of the part along the jaws
-  (pairs in the same two planes count together, so a slot through a side does not make it small). It
-  gives way to a pair with more contact, also when the vise does not open that far: then the plan's line
-  gives the opening, and no soft jaws are offered on the boss. It gives way to a pair that a later
-  setup cuts when that has more than twice the contact: the stock is still there. When it is the only pair, it stays, so
-  MACH-HOLD does not depend on this. The 3/4 and the factor two are our own numbers. Dropped: the largest contact alone,
-  because it takes a wide pair of full height over a low pair along the whole part.
+  top of a 6 x 6 mm boss. So a pair gives way to one with more contact (pairs in the same two planes
+  count together, so a slot through a side does not make it small). How much more depends on the pair:
+
+  | The pair that gives way | to one that the vise takes | to one too wide for the vise | to one that a later setup cuts |
+  |---|---|---|---|
+  | low, and touches 3/4 of the part along the jaws | more than 2 x the contact | never | never |
+  | low, and touches 1/5 of it | any more | more than 4 x | more than 4 x |
+  | any other | any more | any more | more than 2 x |
+
+  *Low* means that its band starts no higher above the end that the part stands on than the jaws are
+  apart; the length is what the faces touch, without the gaps between them. When a small pair gives way
+  to one that is too wide, the plan's line gives the opening, and no soft jaws are offered on the boss.
+  When a pair is the only one, it stays, so MACH-HOLD does not depend on this. Of two pairs with the
+  same opening, the one with more contact counts. The 3/4, the 1/5 and the factors are our own numbers.
+  Dropped: the largest contact alone, because it takes a wide pair of full height over a low pair along
+  the whole part. The 3/4 at any height, because it gripped a plate on its end by a 6 mm rib across it,
+  47 mm up. Any more contact for a pair that is too wide, because a plate that fits the vise by its
+  long sides was told to use a larger one.
   A part longer than the jaws is still
   offered the vise, with its ends named.
 - `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"

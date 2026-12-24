@@ -5,7 +5,7 @@
 
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, dot, scale, sub, unit};
-use crate::sizes::extent;
+use crate::sizes::opening;
 
 /// A face that leans up to 30 degrees from the tool direction is a side of the part.
 const SIDE: f64 = 0.5 + 1e-6;
@@ -161,7 +161,7 @@ fn grips(brep: &Brep, sides: &[Side], least: f64) -> (bool, Option<f64>) {
         opposite = true;
         if one.min(other) >= least {
             // The jaws stand square to the sides they press on, not to the direction tried.
-            let open = extent(brep, unit(sub(n, m)));
+            let open = opening(brep, unit(sub(n, m)));
             jaws = Some(jaws.map_or(open, |w: f64| w.min(open)));
         }
     }
