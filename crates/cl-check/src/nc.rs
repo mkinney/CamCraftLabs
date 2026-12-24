@@ -160,7 +160,7 @@ impl State {
             let mut letters = vec!['X', 'Y', 'Z'];
             letters.extend(self.rotary.iter().map(|r| r.letter));
             // An axis that the case does not have may stand at zero only.
-            let zero = |w: &&(char, f64)| matches!(w.0, 'A' | 'B' | 'C') && w.1 == 0.0;
+            let zero = |w: &&(char, f64)| matches!(w.0, 'A'..='C') && w.1 == 0.0;
             letters.extend(words.iter().filter(zero).map(|w| w.0));
             let checked = self.guard.words(words, &letters, arc, moves);
             checked.map_err(|e| e.to_string())?;

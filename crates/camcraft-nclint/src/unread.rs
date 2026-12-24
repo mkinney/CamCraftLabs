@@ -70,7 +70,7 @@ fn doubt(block: &Block, format_rule: bool) -> Option<String> {
             'R' | 'C' => after_comma(w.letter),
             _ => 0,
         };
-        let argument = call && matches!(w.letter, 'I' | 'J' | 'K');
+        let argument = call && matches!(w.letter, 'I'..='K');
         let two = own > 1 || all.saturating_sub(own) > 1;
         !matches!(w.letter, 'G' | 'M') && !argument && two
     };
