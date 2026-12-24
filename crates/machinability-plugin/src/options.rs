@@ -17,10 +17,11 @@ pub const PANEL: &str = "machinability";
 /// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
 /// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
 /// directions, hardened, material, stock (the choice, then its sizes), tool_min_radius, travel
-/// (the machine picker, then the sizes of a machine entered by hand), verbose. The dialog's
+/// (the machine picker, then the sizes of a machine entered by hand), verbose, vise_width (the
+/// vise the ways to hold check the part against, CamCraftLabs#1084). The dialog's
 /// `requirement` field (after material) is not a setting: it is kept in the design
 /// (requirement.rs), so it is not in this list.
-pub const FIELDS: [&str; 14] = [
+pub const FIELDS: [&str; 15] = [
     "material",
     "coolant",
     "directions",
@@ -35,6 +36,7 @@ pub const FIELDS: [&str; 14] = [
     "travel_y",
     "travel_z",
     "verbose",
+    "vise_width",
 ];
 /// `stock` and `travel` say "no limit" in words: SolidCraft 0.60.2 dialogs have no placeholder
 /// text for an empty number field (its `docs/plugins.md` lists the field annotations).
@@ -167,6 +169,11 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     {
         let (id, _) = machinability::material::lookup(m)?;
         s.material = id;
+    }
+    if let Some(x) = number(params, "vise_width")? {
+        // The MCP does the same (CamCraftLabs#1084): the field key is the name in the error,
+        // so no prose lives in this file (the plugin's text test checks that).
+        s.vise_width = machinability::settings::length("vise_width", x)?;
     }
     match params.get("hardened") {
         None | Some(Value::Null) => {}
@@ -314,6 +321,14 @@ pub fn rate_schema() -> Result<Value, String> {
         json!({"type": "boolean", "title": t("field.verbose"),
                "default": false, "x-solidcraft-section": t("section.log")}),
     );
+    // The vise the ways to hold check the part against (CamCraftLabs#1084).
+    let mut vise = length(
+        t("field.vise_width"),
+        machinability::settings::DEFAULT_VISE_WIDTH,
+        1.0,
+    );
+    vise["description"] = json!(t("field.vise_width.help"));
+    props.insert("vise_width".into(), vise);
     Ok(
         // The title and description are the entry's (manifest::ENTRIES).
         json!({"type": "object", "additionalProperties": true, "properties": props}),
