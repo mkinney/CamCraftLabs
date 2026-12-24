@@ -1,0 +1,22 @@
+# An entry of the page /plugins/ (CamCraftLabs#1258). Its words come from the plugin's README and docs/workshop.md
+# in release/solidcraft-machinability/repo/. Version, date, SolidCraft version and permissions are never written here.
+order = 10
+name = "Machinability"
+what = "Rates how easy the open design is to mill on a 3-axis machine: a score, the setups it needs and a list of findings. Click a finding and its faces are selected in the model. Sharp corners, holes and small radii have buttons that fix them, and Undo takes a fix back."
+who = "People who design parts for milling and want to find the expensive or impossible places before the shop does."
+web = "machinability"
+source = "https://github.com/mkinney/CamCraftLabs/tree/main/crates/machinability-plugin"
+folder = "machinability-work"
+after = "The Machinability group is then on the Inspect tab: click Rate."
+
+[[asks]]
+permissions = ["commands:file"]
+text = "the file commands, to export the open design to a STEP file"
+
+[[asks]]
+permissions = ["files:read", "files:write"]
+text = "one folder that you choose, to read and write its own files: the STEP file that it rates, its saved panels and its log"
+
+[[asks]]
+permissions = ["clock"]
+text = "the clock, for its log"

@@ -77,7 +77,12 @@
 .labs-bar .labs-brand { color: var(--labs-text); }
 .labs-logo { fill: currentColor; }
 .labs-logo .labs-flute { fill: none; stroke: var(--labs-card); stroke-width: 1.4; }
-.labs-tools { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; }
+/* The links have a row of their own, in five groups with a line between them (CamCraftLabs#1258). */
+.labs-tools { flex: 1 1 100%; }
+.labs-tools, .labs-tools ul { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; list-style: none; margin: 0; padding: 0; }
+.labs-tools li { margin: 0; padding: 0; }
+.labs-tools .labs-group + .labs-group { border-left: 1px solid var(--labs-border); padding-left: 0.9rem; }
+.labs-group-name { display: none; }
 .labs-tools a { display: inline-block; padding: 0.2rem 0.1rem; text-decoration: none; border-bottom: 2px solid transparent; }
 .labs-tools a:hover { text-decoration: underline; }
 .labs-tools a[aria-current] { color: var(--labs-text); font-weight: 700; border-bottom-color: var(--labs-accent); }
@@ -96,11 +101,18 @@
 .labs-bar a:focus-visible, .labs-bar button:focus-visible { outline: 3px solid var(--labs-focus); outline-offset: 2px; }
 
 /* Narrow screens: the tool links fold into the Tools button (only with the script; without it the
-   links stay in view). The open list takes its own row inside the bar, pushing the page down. */
+   links stay in view). The open list takes its own row inside the bar, pushing the page down. Its
+   groups show their names and stand in two columns, so that the page stays in view below them. */
 @media (max-width: 48rem) {
+  .labs-tools { display: block; columns: 2; column-gap: 1rem; }
+  .labs-tools ul { display: block; }
+  .labs-tools .labs-group { break-inside: avoid; padding-bottom: 0.5rem; }
+  .labs-tools .labs-group + .labs-group { border-left: 0; padding-left: 0; }
+  .labs-tools a { padding: 0.25rem 0.1rem; }
+  .labs-group-name { display: block; font-size: 13px; color: var(--labs-muted); }
   .labs-js .labs-menu { display: inline-block; }
-  .labs-js .labs-tools { display: none; order: 10; flex: 1 1 100%; flex-direction: column; gap: 0.1rem; }
-  .labs-js .labs-bar.labs-open .labs-tools { display: flex; }
+  .labs-js .labs-tools { display: none; }
+  .labs-js .labs-bar.labs-open .labs-tools { display: block; }
 }
 
 /* The shared palette on a page with no theme of its own (data-labs-page, set by topbar.py). The

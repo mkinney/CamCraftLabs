@@ -46,6 +46,8 @@ on:
       - "scripts/glossary/**"
       - "support/**"
       - "data/support/**"
+      # The page of the plugins (CamCraftLabs#1258): their pictures and READMEs.
+      - "release/*/repo/**"
   workflow_dispatch:
     inputs:
       tool:

@@ -39,6 +39,9 @@ GROUPS = (
 RELEASE_LINK = re.compile(r"https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)/releases/latest")
 TAG = re.compile(r"v?[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.]+)?")
 NOTE = "Labs evaluation build - not a released tool: results can be wrong, so check them."
+# The page of all plugins (CamCraftLabs#1258, plugins_page.py), first in their group.
+PLUGINS_LINK = ('<p><a href="plugins/">All plugins on one page</a>: a picture of each, its version, what it asks for '
+                "and how to install it.</p>\n")
 LABELS = {"works": "works", "partial": "pilot", "planned": "planned", "unknown": "unknown"}
 
 
@@ -127,7 +130,8 @@ def render(items: list[dict], registry: dict, statuses: dict, releases: dict, la
         if key == "docs" and langs:
             rows.append(docs_item(langs))
         if rows:
-            sections.append(f'<section><h2>{escape(title)}</h2>\n<ul class="tool-list">\n' + "\n".join(rows) + "\n</ul></section>")
+            intro = PLUGINS_LINK if key == "plugins" else ""
+            sections.append(f'<section><h2>{escape(title)}</h2>\n{intro}<ul class="tool-list">\n' + "\n".join(rows) + "\n</ul></section>")
     short = escape(commit[:12])
     body = (
         f'<p class="labs-banner">{escape(NOTE)}</p>\n<h1>CamCraft Labs</h1>\n'
