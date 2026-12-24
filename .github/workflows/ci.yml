@@ -1421,6 +1421,11 @@ jobs:
         run: |
           cd harness/postcheck-rs274/tool-numbers
           sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/tool-numbers" linuxcnc - limits.json
+      - name: Our own M-code faults against rs274
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/postcheck-rs274/m-words
+          sh ../run.sh . list.txt "$GITHUB_WORKSPACE/out/m-words" linuxcnc -
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
