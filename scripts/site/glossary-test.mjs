@@ -104,6 +104,24 @@ async function main(argv) {
     assert.match(await run("document.getElementById('gl-rows').textContent"), /Found: .*Spannfutter.* \(German\)/i);
     await run("{const s = document.getElementById('gl-search'); s.value = ''; s.dispatchEvent(new Event('input'))}");
 
+    // The open terms (CamCraftLabs#1243): every term has a row, and one without a word takes a suggestion.
+    const open = "LABS_GLOSSARY.terms.filter((t) => !Object.values(t[2]).flat().some((w) => w[0]))";
+    const [terms, none] = await run(`[LABS_GLOSSARY.terms.length, ${open}.length]`);
+    assert.equal(await run("document.querySelectorAll('#gl-rows tr').length"), terms, "a term has no row");
+    assert.equal(await run("document.getElementById('gl-count').textContent"), `${terms} of ${terms} terms, ${none} open`);
+    if (none) {
+      await run("document.getElementById('gl-open').click()");
+      assert.equal(await run("document.querySelectorAll('#gl-rows tr').length"), none, "not only the open terms");
+      const asked = await run(`(async () => {
+        const box = document.querySelector('#gl-rows details');
+        box.open = true;
+        await new Promise((ok) => setTimeout(ok, 100));
+        return box.querySelector('button').textContent;
+      })()`);
+      assert.match(asked, /suggest a word/);
+      await run("document.getElementById('gl-open').click()");
+    }
+
     // With the keyboard: open a word, say that it is right.
     await run("document.querySelector('#gl-rows summary').focus()");
     await press("Enter", 13, "\r");

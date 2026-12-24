@@ -1,0 +1,1 @@
+- Vise jaws and other `Fixture: ...` bodies that the Machinability plugin draws round a part (CamCraftLabs#1085) are left out of the check, of Make mold and of `check-part`. For this the plugin asks for one more SolidCraft command, `file.export`, which exports the bodies of the part alone.

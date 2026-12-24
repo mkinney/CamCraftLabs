@@ -1,30 +1,14 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
  "languages": {
   "it": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 664,
-    "ok": 500,
+    "uses": 666,
+    "ok": 505,
     "other_sense": 161,
-    "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "e56744d6c29ea158",
-      "term": "axis"
-     },
-     {
-      "page": "themes.md",
-      "hash": "32bec2cd861f459a",
-      "term": "axis"
-     },
-     {
-      "page": "work-origin.md",
-      "hash": "01c660d77a6e4e2a",
-      "term": "axis"
-     }
-    ]
+    "violations": []
    }
   }
  }

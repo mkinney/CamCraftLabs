@@ -1,84 +1,84 @@
 # provenance: shop-term glossary (CamCraftLabs#593), ms terms from the SolidCraft UI catalog assets/locales/ms.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
-2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ms	Muka	SolidCraft assets/locales/ms.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ms	PERSEDIAAN	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
-5	body	one solid or surface object in a design (also the body of a tool holder)	ms	Jasad	SolidCraft assets/locales/ms.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ms	Ofset	SolidCraft assets/locales/ms.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ms	Lukisan	SolidCraft assets/locales/ms.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
-17	chain	connected sequence of edges or curves picked as one path	ms	Rantaian	SolidCraft assets/locales/ms.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
-19	joint	relation that places components and allows motion between them; also a weld joint	ms	Sendi	SolidCraft assets/locales/ms.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
-20	round	convex fillet on an outside edge; also round (circular) as an adjective	ms	Bulat	SolidCraft assets/locales/ms.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
-30	construction	helper geometry not used to build the part (construction line, plane, axis)	ms	Binaan	SolidCraft assets/locales/ms.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
-31	pitch	distance between neighbouring thread crests or teeth	ms	Pic	SolidCraft assets/locales/ms.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	ms	SUDUT DRAF	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ms	Diameter lubang	SolidCraft assets/locales/ms.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
-46	spline	smooth curve through control points; also a toothed shaft	ms	Splin	SolidCraft assets/locales/ms.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
-51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ms	Bonggol	SolidCraft assets/locales/ms.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
-57	shell	feature that hollows a solid, leaving walls of a set thickness	ms	Ronggakan	SolidCraft assets/locales/ms.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
-58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ms	Bebibir	SolidCraft assets/locales/ms.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ms	Jejari Sudut	SolidCraft assets/locales/ms.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
-84	frame member	one structural profile in a weldment frame	ms	Anggota Rangka	SolidCraft assets/locales/ms.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-88	sketch	2D drawing on a plane that features are built from	ms	Lakaran	SolidCraft assets/locales/ms.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
-89	axis	straight reference line, or a machine axis	ms	Paksi	SolidCraft assets/locales/ms.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
-93	profile	outline of a part or the operation that cuts along that outline	ms	Profil	SolidCraft assets/locales/ms.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
-98	plane	flat infinite reference surface	ms	Satah	SolidCraft assets/locales/ms.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed
-99	surface	zero-thickness face geometry	ms	Permukaan	SolidCraft assets/locales/ms.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
-106	origin	zero point of a coordinate system	ms	Titik Asal	SolidCraft assets/locales/ms.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
-110	rib	thin wall added to stiffen a part	ms	Rusuk	SolidCraft assets/locales/ms.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
-114	material	workpiece material (steel, aluminium)	ms	Bahan	SolidCraft assets/locales/ms.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	ms	Ciri	SolidCraft assets/locales/ms.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
-116	component	one part or subassembly placed in an assembly	ms	Komponen	SolidCraft assets/locales/ms.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
-121	flat pattern	unfolded flat shape of a sheet metal part	ms	Bentangan Rata	SolidCraft assets/locales/ms.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
-130	wall	side surface of a part, pocket or boss	ms	Dinding	SolidCraft assets/locales/ms.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
-137	rack	straight toothed bar meshing with a pinion	ms	Rak	SolidCraft assets/locales/ms.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
-138	dimension	measured size shown on a drawing	ms	Dimensi	SolidCraft assets/locales/ms.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
-139	section	cut through a part shown on a drawing	ms	Keratan	SolidCraft assets/locales/ms.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
-140	thread	helical ridge of a screw or the cut that makes it	ms	Bebenang	SolidCraft assets/locales/ms.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
-145	hatch	pattern of lines filling a cut area	ms	Lorek	SolidCraft assets/locales/ms.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	ms	PEPEJAL	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
-156	pattern	copies of a feature placed in a row or circle	ms	Corak	SolidCraft assets/locales/ms.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
-158	chamfer	small angled cut that replaces a sharp edge	ms	Serong	SolidCraft assets/locales/ms.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
-161	tangent	touching smoothly without a corner	ms	Tangen	SolidCraft assets/locales/ms.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
-167	limits	maximum travel of the machine axes	ms	Had	SolidCraft assets/locales/ms.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
-168	bend	curved fold in sheet metal	ms	Lenturan	SolidCraft assets/locales/ms.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
-192	tolerance	allowed deviation of the computed path or of a dimension	ms	Toleransi	SolidCraft assets/locales/ms.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
-193	sweep	move a profile along a path to make a solid	ms	Sapu	SolidCraft assets/locales/ms.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
-194	extrude	sweep a sketch profile straight to make a solid	ms	Semperit	SolidCraft assets/locales/ms.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
-200	trim	cut curves or surfaces back to an intersection	ms	Pangkas	SolidCraft assets/locales/ms.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
-202	construction line	helper line not used to build geometry	ms	Garis binaan	SolidCraft assets/locales/ms.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
-204	sheet metal	parts made by bending flat sheet	ms	Logam Kepingan	SolidCraft assets/locales/ms.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed
-230	centerline	chain line marking an axis of symmetry	ms	Garis tengah	SolidCraft assets/locales/ms.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
-239	constrain	add a fixed relation to sketch geometry	ms	KEKANG	SolidCraft assets/locales/ms.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
-242	pipe	tubular routed body	ms	Paip	SolidCraft assets/locales/ms.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ms	Lubang Benam Rata	SolidCraft assets/locales/ms.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
-253	silhouette	outline of the part seen from the tool axis	ms	Siluet	SolidCraft assets/locales/ms.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
-256	corner relief	extra material removed at inside corners for clearance	ms	Pelega Sudut	SolidCraft assets/locales/ms.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
-258	revolve	turn a sketch profile around an axis to make a solid	ms	Putar	SolidCraft assets/locales/ms.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ms	muka	SolidCraft assets/locales/ms.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ms	persediaan	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	ms	jasad	SolidCraft assets/locales/ms.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ms	ofset	SolidCraft assets/locales/ms.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ms	lukisan	SolidCraft assets/locales/ms.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	ms	rantaian	SolidCraft assets/locales/ms.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	ms	sendi	SolidCraft assets/locales/ms.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ms	bulat	SolidCraft assets/locales/ms.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ms	binaan	SolidCraft assets/locales/ms.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	ms	pic	SolidCraft assets/locales/ms.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ms	sudut draf	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ms	diameter lubang	SolidCraft assets/locales/ms.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
+46	spline	smooth curve through control points; also a toothed shaft	ms	splin	SolidCraft assets/locales/ms.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ms	bonggol	SolidCraft assets/locales/ms.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ms	ronggakan	SolidCraft assets/locales/ms.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ms	bebibir	SolidCraft assets/locales/ms.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ms	jejari sudut	SolidCraft assets/locales/ms.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	ms	anggota rangka	SolidCraft assets/locales/ms.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+88	sketch	2D drawing on a plane that features are built from	ms	lakaran	SolidCraft assets/locales/ms.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	ms	paksi	SolidCraft assets/locales/ms.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	ms	profil	SolidCraft assets/locales/ms.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	ms	satah	SolidCraft assets/locales/ms.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	ms	permukaan	SolidCraft assets/locales/ms.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
+106	origin	zero point of a coordinate system	ms	titik asal	SolidCraft assets/locales/ms.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	ms	rusuk	SolidCraft assets/locales/ms.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	ms	bahan	SolidCraft assets/locales/ms.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	ms	ciri	SolidCraft assets/locales/ms.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	ms	komponen	SolidCraft assets/locales/ms.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	ms	bentangan rata	SolidCraft assets/locales/ms.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	ms	dinding	SolidCraft assets/locales/ms.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	ms	rak	SolidCraft assets/locales/ms.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	ms	dimensi	SolidCraft assets/locales/ms.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	ms	keratan	SolidCraft assets/locales/ms.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	ms	bebenang	SolidCraft assets/locales/ms.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	ms	lorek	SolidCraft assets/locales/ms.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	ms	pepejal	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	ms	corak	SolidCraft assets/locales/ms.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	ms	serong	SolidCraft assets/locales/ms.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	ms	tangen	SolidCraft assets/locales/ms.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
+167	limits	maximum travel of the machine axes	ms	had	SolidCraft assets/locales/ms.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	ms	lenturan	SolidCraft assets/locales/ms.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	ms	toleransi	SolidCraft assets/locales/ms.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	ms	sapu	SolidCraft assets/locales/ms.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	ms	semperit	SolidCraft assets/locales/ms.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	ms	pangkas	SolidCraft assets/locales/ms.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	ms	garis binaan	SolidCraft assets/locales/ms.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	ms	logam kepingan	SolidCraft assets/locales/ms.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	ms	garis tengah	SolidCraft assets/locales/ms.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	ms	kekang	SolidCraft assets/locales/ms.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	ms	paip	SolidCraft assets/locales/ms.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ms	lubang benam rata	SolidCraft assets/locales/ms.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	ms	siluet	SolidCraft assets/locales/ms.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	ms	pelega sudut	SolidCraft assets/locales/ms.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	ms	putar	SolidCraft assets/locales/ms.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	ms	terkekang sepenuhnya	SolidCraft assets/locales/ms.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Dikekang sepenuhnya
-292	pinion	the smaller gear of a pair	ms	Pinan	SolidCraft assets/locales/ms.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
-294	unfold	lay a bent sheet metal part flat	ms	Buka Lipatan	SolidCraft assets/locales/ms.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
-296	bend radius	inside radius of a sheet metal bend	ms	Jejari Lenturan	SolidCraft assets/locales/ms.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	ms	Lubang Benam Tirus	SolidCraft assets/locales/ms.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
-301	interference	two parts occupying the same space	ms	Pertindihan	SolidCraft assets/locales/ms.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; catalog varies; also: INTERFERENS
-304	overall length	total length of a tool	ms	Panjang keseluruhan	SolidCraft assets/locales/ms.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
-316	thicken	give a surface a thickness to make a solid	ms	Tebalkan	SolidCraft assets/locales/ms.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
-319	bounding box	smallest box around the part	ms	Kotak pembatas	SolidCraft assets/locales/ms.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
-322	tip angle	angle of a drill or engraving point	ms	Sudut Hujung	SolidCraft assets/locales/ms.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
-323	edge	curve where two faces meet	ms	Tepi	SolidCraft assets/locales/ms.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
-325	hole	round hole feature, plain or threaded	ms	Lubang	SolidCraft assets/locales/ms.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
-326	bill of materials	parts list of an assembly	ms	Senarai Bahan	SolidCraft assets/locales/ms.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
-333	offset plane	plane parallel to another at a distance	ms	Satah Ofset	SolidCraft assets/locales/ms.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
-339	angle	angle between lines or faces	ms	Sudut	SolidCraft assets/locales/ms.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
-340	radius	half the diameter	ms	Jejari	SolidCraft assets/locales/ms.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
-341	length	longest size	ms	Panjang	SolidCraft assets/locales/ms.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
-342	height	vertical size	ms	Ketinggian	SolidCraft assets/locales/ms.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
-343	depth	how deep a cut or feature goes	ms	Kedalaman	SolidCraft assets/locales/ms.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
-345	width	horizontal size across	ms	Lebar	SolidCraft assets/locales/ms.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
-346	direction	cutting direction or move direction	ms	Arah	SolidCraft assets/locales/ms.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
-347	arc	part of a circle	ms	Lengkok	SolidCraft assets/locales/ms.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
-375	thickness	wall or sheet thickness	ms	Ketebalan	SolidCraft assets/locales/ms.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
-381	mirror	copy reflected about a plane	ms	Cermin	SolidCraft assets/locales/ms.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
-385	inch	inch units (G20)	ms	Inci	SolidCraft assets/locales/ms.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
-386	clockwise	rotation direction CW (G2, M3)	ms	Ikut arah jam	SolidCraft assets/locales/ms.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
-388	simulation	replay of the machining to check for errors	ms	Simulasi	SolidCraft assets/locales/ms.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-393	metric	millimetre units (G21)	ms	Metrik	SolidCraft assets/locales/ms.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	ms	pinan	SolidCraft assets/locales/ms.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	ms	buka lipatan	SolidCraft assets/locales/ms.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	ms	jejari lenturan	SolidCraft assets/locales/ms.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ms	lubang benam tirus	SolidCraft assets/locales/ms.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	ms	pertindihan	SolidCraft assets/locales/ms.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; catalog varies; also: INTERFERENS
+304	overall length	total length of a tool	ms	panjang keseluruhan	SolidCraft assets/locales/ms.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	ms	tebalkan	SolidCraft assets/locales/ms.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	ms	kotak pembatas	SolidCraft assets/locales/ms.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	ms	sudut hujung	SolidCraft assets/locales/ms.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	ms	tepi	SolidCraft assets/locales/ms.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	ms	lubang	SolidCraft assets/locales/ms.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	ms	senarai bahan	SolidCraft assets/locales/ms.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	ms	satah ofset	SolidCraft assets/locales/ms.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	ms	sudut	SolidCraft assets/locales/ms.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	ms	jejari	SolidCraft assets/locales/ms.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	ms	panjang	SolidCraft assets/locales/ms.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	ms	ketinggian	SolidCraft assets/locales/ms.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	ms	kedalaman	SolidCraft assets/locales/ms.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	ms	lebar	SolidCraft assets/locales/ms.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	ms	arah	SolidCraft assets/locales/ms.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	ms	lengkok	SolidCraft assets/locales/ms.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	ms	ketebalan	SolidCraft assets/locales/ms.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	ms	cermin	SolidCraft assets/locales/ms.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	ms	inci	SolidCraft assets/locales/ms.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	ms	ikut arah jam	SolidCraft assets/locales/ms.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	ms	simulasi	SolidCraft assets/locales/ms.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	ms	metrik	SolidCraft assets/locales/ms.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

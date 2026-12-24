@@ -15,13 +15,13 @@ weight = 6
 다른 그래픽 백엔드, 즉 CamCraft가 창을 그리는 데 사용하는 방식을 바꿔 보십시오. CamCraft를 닫고 Windows 바로 가기를 마우스 오른쪽 버튼으로 클릭한 다음 **Properties**를 선택하고 **Target**을 편집하십시오. 실행 파일 경로는 따옴표로 묶은 상태로 두고, 닫는 따옴표 뒤에 옵션을 추가하십시오. 예를 들면 다음과 같으며, 경로는 실제 설치 경로로 바꾸십시오.
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 **Apply**를 클릭하고 해당 바로 가기를 실행하십시오. 백엔드는 한 번에 하나씩 시험하십시오.
 
-- `--gpu-backend dx12`는 Windows의 기본 그래픽 인터페이스인 Direct3D 12를 사용합니다.
-- `--gpu-backend vulkan`는 호환되는 그래픽 드라이버가 제공하는 대체 그래픽 인터페이스인 Vulkan을 사용합니다.
+- `--gpu-backend vulkan`는 Vulkan을 사용합니다. 내장 AMD 어댑터에서는 CamCraft가 이미 Direct3D 12보다 Vulkan을 먼저 시도합니다. 자동 선택에서 화면이 검게 변하면 이 옵션부터 사용해 보십시오.
+- `--gpu-backend dx12`는 Windows의 기본 그래픽 인터페이스인 Direct3D 12를 사용합니다. 외장 그래픽 카드와 하이브리드 노트북에서는 여전히 이 백엔드를 먼저 시도합니다.
 - `--gpu-backend gl`는 또 다른 그래픽 인터페이스인 OpenGL을 사용하며, 드라이버가 다른 백엔드에서 문제를 일으킬 때 도움이 될 수 있습니다.
 
 이 옵션들은 드라이버를 복구하지 않으며, 특정 백엔드가 사용자의 PC에서 작동한다고 보장하지도 않습니다. 어느 백엔드가 정상적으로 시작되는지 기록하십시오. 자동 선택으로 되돌리려면 옵션을 제거하십시오. 이름이 표시되는 오류 메시지는 [문제 해결](@/guide/reference/troubleshooting.md)을 참조하십시오.
@@ -60,7 +60,7 @@ CamCraft는 로그 파일 `%APPDATA%\camcraft\camcraft.log`을 저장하며, 앱
 다른 그래픽 백엔드를 시험하려면 **Command Prompt**(`cmd.exe`)를 열고, 실행 파일의 경로를 사용하여 다음을 실행하십시오.
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 문제를 재현한 다음 CamCraft를 닫으십시오. 로그를 공유하기 전에 개인 정보가 있는지 확인하십시오. PC 전체가 멈추면 마지막 메시지가 기록되지 않을 수 있습니다.
@@ -75,4 +75,4 @@ Windows 릴리스는 x64 빌드입니다. ARM용 Windows 11은 x64 에뮬레이�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

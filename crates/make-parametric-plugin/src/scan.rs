@@ -287,6 +287,11 @@ pub fn inputs(
         let (source, owner, owner_type, field, sub) = match text("source") {
             "feature" => {
                 let owner = text("feature");
+                // The machinability plugin's drawn vise jaws are no part of the design
+                // (CamCraftLabs#1085): Make Parametric never offers their numbers.
+                if owner.starts_with(machinability::jaws::prefix()) {
+                    continue;
+                }
                 let kind = kind_of.get(owner).copied().unwrap_or_default();
                 (Source::Feature, owner, kind, text("input"), "")
             }

@@ -20,11 +20,11 @@ rank	term	meaning	language	shown_term	verdict	reviewer_term	status	note
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ro	plăcuță din carburi metalice	Correct		confirmed	
 19	joint	relation that places components and allows motion between them; also a weld joint	ro	îmbinare; articulație (joint that allows motion)	OK - but I'd say it differently		see-note	articulaţie = moving joint îmbinare = for a fixed joint, like something you would weld.
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	ro	racordare	Wrong - see my term		see-note	rotund = round object like a circle racordare convexă - Convex Fillet
-21	control	the CNC control unit of the machine (also UI: a control widget)	ro	comandă numerică	OK - but I'd say it differently	Comandă CNC	reviewer-term	Either term could work. Most romanian speakers would know what CNC stands for. Otherwise the translation originally offered is numerical control.
+21	control	the CNC control unit of the machine (also UI: a control widget)	ro	comandă numerică	OK - but I'd say it differently	comandă CNC	reviewer-term	Either term could work. Most romanian speakers would know what CNC stands for. Otherwise the translation originally offered is numerical control.
 22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ro		Wrong - see my term	orbită	reviewer-term	
 23	reach	usable length of a necked tool; also how far a tool or axis can get	ro		Wrong - see my term	capacitatea de a ajunge	reviewer-term	Translates roughly to the capacity of reach.
 24	floor	flat bottom of a pocket or step	ro	fund	Correct		confirmed	
-25	jaw	gripping part of a vise or chuck	ro	bac (chuck jaw); falcă (vise jaw)	Not sure	Gheară	unsure	Usually going to be a different name depending on the machine. For example, a lathe jaw would be Gheară de strung. If you are refering to a mill, you would say falcă de mașină de frezat
+25	jaw	gripping part of a vise or chuck	ro	bac (chuck jaw); falcă (vise jaw)	Not sure	gheară	unsure	Usually going to be a different name depending on the machine. For example, a lathe jaw would be Gheară de strung. If you are refering to a mill, you would say falcă de mașină de frezat
 26	clearance	safe height or gap for rapid moves above the work and clamps	ro	joc	Wrong - see my term	înălțime de lucru sigură	reviewer-term	This translates more to "play" Could be playing a game or the play between two parts. My term translate to safe work height.
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ro	bară	Correct		confirmed	
 28	wire	the thin electrode wire of a wire EDM machine	ro		Wrong - see my term	fir metalic pentru EDM or sârmă	reviewer-term	sârmă is the generic term for wire of any sort.
@@ -49,4 +49,4 @@ rank	term	meaning	language	shown_term	verdict	reviewer_term	status	note
 48	rapid	fastest non-cutting move (G0)	ro	deplasare rapidă	Correct		confirmed	
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	ro	canal elicoidal	Correct		confirmed	
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ro	bosaj	Not sure		keep-english	Literal translation to boss, which could also mean a work boss.
-52	home	machine reference position	ro	punct de referință	Not sure	Poziția de referință a mașinii CNC	unsure	You might want a more literal translation.
+52	home	machine reference position	ro	punct de referință	Not sure	poziția de referință a mașinii CNC	unsure	You might want a more literal translation.

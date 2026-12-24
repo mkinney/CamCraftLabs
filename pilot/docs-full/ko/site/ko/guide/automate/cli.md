@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | 파일 | 내용 |
 |---|---|
 | `setup.json` | 매니페스트, 공작물 좌표계 오프셋 원점, 그리고 직육면체나 원통인 경우 해석적 소재 정의 |
-| `tools.json` | 작업에 사용하는 공구: 커터, 섕크, 홀더 |
+| `tools.json` | 작업에 사용하는 공구: 종류, 커터, 섕크와 홀더, 드릴의 선단각(`tip_angle_deg`) |
 | `part.stl` | 셋업에서 고정하는 방향으로 돌려 놓은 부품 |
 | `stock.stl` | 소재가 축에 정렬된 직육면체나 곧게 선 원통이 아닌 경우의 소재 |
 | `workholding/NN.stl` | 셋업의 고정구와 기계 테이블 |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 계획 경로의 Z 높이를 포함하여 모든 길이는 셋업 좌표계 기준의 밀리미터 단위입니다. 프로그램 좌표는 셋업 좌표에서 공작물 좌표계 오프셋의 원점을 뺀 값입니다.
 
-작업 데이터가 사실을 정확히 나타낼 수 없는 경우 `sim-job`은 아무것도 쓰지 않고 그 이유를 알려 줍니다. 해당하는 경우는 툴패스가 오래되었거나 없음, 소재나 부품이 없음, 이전 셋업에서 남은 소재, 엔드밀, 볼 엔드밀, 불 엔드밀 이외의 공구, 선반, 시트, 와이어, 경사 또는 로터리 작업, 포스트 프로세서로 출력된 패턴, 회전되거나 뒤집힌 공작물 좌표계 오프셋입니다. 작업 데이터는 형상과 경로를 기술합니다. 프로그램에 충돌이 없다는 증명은 아닙니다.
+작업 데이터가 사실을 정확히 나타낼 수 없는 경우 `sim-job`은 아무것도 쓰지 않고 그 이유를 알려 줍니다. 해당하는 경우는 툴패스가 오래되었거나 없음, 소재나 부품이 없음, 이전 셋업에서 남은 소재, 엔드밀, 볼 엔드밀, 불 엔드밀 또는 끝이 뾰족한 드릴 이외의 공구(스폿 드릴, 바닥이 평평한 드릴, 탭 및 그 밖의 구멍 가공 공구는 거부됩니다), 선반, 시트, 와이어, 경사 또는 로터리 작업, 포스트 프로세서로 출력된 패턴, 회전되거나 뒤집힌 공작물 좌표계 오프셋입니다. 작업 데이터는 형상과 경로를 기술합니다. 프로그램에 충돌이 없다는 증명은 아닙니다.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log`는 각 인수를 별도의 줄에 출력합니다.) `importTools`는 모드 `"add"`, `"update"` 또는 `"replace"`, 선택 항목인 `holders`, 선택 항목인 `format`(`"auto"`, `"camtools"`, `"pathpilot"` 또는 `"hurco"`), 선택 항목인 `units`(`"mm"` 또는 `"inch"`)를 받습니다. `exportTools`도 선택 항목인 `format`과 `units`를 받습니다(또는 경로의 확장자로 PathPilot `.csv`와 Hurco `.TCM`를 감지합니다). 결과에는 `warnings`가 있으며, 여기에는 Hurco `.TCM` 파일에서 게이지 길이가 빠지는 각 공구가 표시됩니다. 라이브러리를 교체하기 전에 [공구 및 공구 라이브러리](@/guide/set-up/tools.md)를 읽으십시오. 해당 페이지에서는 지원 형식, 공구 번호, 가져오기 거부 사유를 설명합니다. 현재 라이브러리를 보존해야 하면 교체하기 전에 사본을 내보내십시오.
+(`cam.log`는 각 인수를 별도의 줄에 출력합니다.) `importTools`는 모드 `"add"`, `"update"` 또는 `"replace"`, 선택 항목인 `holders`, 선택 항목인 `format`(`"auto"`, `"camtools"`, `"pathpilot"` 또는 `"hurco"`), 선택 항목인 `units`(`"mm"` 또는 `"inch"`)를 받습니다. `exportTools`도 선택 항목인 `format`과 `units`를 받습니다(또는 경로의 확장자로 PathPilot `.csv`와 Hurco `.TCM`를 감지합니다). Hurco `.TCM` 내보내기는 홀더에 게이지 길이가 지정되지 않은 공구를 거부합니다(이러한 공구는 `.camtools`로 내보내십시오). 라이브러리를 교체하기 전에 [공구 및 공구 라이브러리](@/guide/set-up/tools.md)를 읽으십시오. 해당 페이지에서는 지원 형식, 공구 번호, 가져오기 거부 사유를 설명합니다. 현재 라이브러리를 보존해야 하면 교체하기 전에 사본을 내보내십시오.
 
 프로젝트를 생성하고 포스트 프로세서로 출력합니다(`scratch/job.js`).
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | `--ui`에만 해당: 응답한 실행 중인 창이 없음(또는 링크 파일이 오래되었거나 확인되지 않음). 아무것도 실행되지 않음 | 실행 중인 창 레인 |
 | 4 | `--ui`에만 해당: 창이 다른 호출을 처리 중임. 아무것도 실행되지 않음 | 실행 중인 창 레인 |
 
-거부 메시지는 stderr에 출력되며, 포스트 프로세서 출력이 거부되면 파일을 쓰지 않습니다.
+거부 메시지는 stderr에 출력되며, 거부된 포스트 프로세서 실행은 파일을 쓰지 않습니다. 프로그램 게이트나 경고가 포스트 프로세서 실행을 거부하면 stdout에도 JSON 한 줄이 출력됩니다. 이 JSON에는 `reason`(stderr에 출력된 텍스트)과 `findings`가 들어 있습니다. 각 검출 항목에는 `verify` 도구가 제공하는 것과 같은 `op`, `move`, `kind`, `message`, `blocks_post`가 있으며, 게이트 문제에는 `gate_kind`도 있습니다. 포스트 프로세서 스크립트의 텍스트인 경우 `kind`는 `null`입니다. 아래의 예처럼 텍스트만 있는 거부는 JSON을 출력하지 않습니다.
+
+`-o`를 사용하면 `process`의 JSON 응답에 `post_findings`가 포함됩니다. 이는 작성된 포스트 프로세서 출력의 경고이며, 아무것도 차단하지 않습니다. 작업 스크립트에서는 `cam.post`가 이 경고를 `findings`로 반환하며, 거부된 `cam.post`의 오류에도 `findings`가 있습니다.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock`과 각 `--fixture`는 프로그램의 첫 번째 공작물 좌표계 오프셋 기준으로 mm 단위의 직육면체 `x0,y0,z0,x1,y1,z1`를 받습니다. `--tools`는 각 공구 번호를 mm 단위의 지름에 대응시키며, `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>`, `holder=<diameter>x<length>`를 선택적으로 덧붙일 수 있습니다(예: `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`). 스핀들 검사는 스핀들이 정지한 상태(시작 이후 `M3`이나 `M4`가 없거나, `M5` 또는 공구 교환 이후)에서 소재를 절삭하는 모든 절삭 이송 이동, 원호 이동, 사이클 이동을 불합격 처리합니다. `probe`는 터치 프로브를 표시합니다. 터치 프로브는 소재를 제거하지 않으므로 해당 공구는 이 검사에서 제외됩니다. 스핀들이 정지한 상태의 이동이 재료로부터 소재 격자 셀 약 두 개 이내를 지나가지만 소재 격자가 나타낼 수 있는 절삭이 없으면, 판정되지 않음으로 표시됩니다. `--wcs G54=x,y,z`는 공작물 좌표계 오프셋의 기계 좌표 위치를 지정하며, G54부터 G59까지 오프셋마다 하나씩 지정합니다. 어떤 `--wcs`에도 지정되지 않은 오프셋의 기계 좌표 위치가 필요한 검사는 판정되지 않음으로 표시됩니다. `--cell <mm>`는 소재 격자의 셀 크기를 설정합니다. 지정하지 않으면 셀 크기는 가장 작은 공구를 기준으로 정해집니다. `--passive-m 10,11`(또는 `M10,M11`)은 클램프나 도어처럼 어떤 축도 움직이지 않는 기계 M 코드를 지정합니다. 각 코드는 유지되며 아무것도 움직이지 않습니다. 판독기가 이미 알고 있는 코드(M0~M9, M30, M88, M89)와 M98 또는 M99는 지정이 거부됩니다.
+`--stock`과 각 `--fixture`는 프로그램의 첫 번째 공작물 좌표계 오프셋 기준으로 mm 단위의 직육면체 `x0,y0,z0,x1,y1,z1`를 받습니다. `--tools`는 각 공구 번호를 mm 단위의 지름에 대응시키며, `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>`, `holder=<diameter>x<length>`를 선택적으로 덧붙일 수 있습니다(예: `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`). 스핀들 검사는 스핀들이 정지한 상태(시작 이후 `M3`이나 `M4`가 없거나, `M5` 또는 공구 교환 이후)에서 소재를 절삭하는 모든 이송 속도 이동, 원호 이동, 사이클 이동을 불합격 처리합니다. `--dialect haas`를 사용하면 회전수가 영보다 큰 `G84` 태핑 사이클은 스스로 스핀들을 기동하므로 해당 사이클의 이동에서는 스핀들이 회전하며, 사이클이 끝나면 스핀들은 다시 정지합니다(`S` 워드가 없거나 `S0`인 `G84`, 그리고 `G74`는 여전히 스핀들이 정지한 상태의 절삭으로 간주합니다). `probe`는 터치 프로브를 표시합니다. 터치 프로브는 소재를 제거하지 않으므로 해당 공구는 이 검사에서 제외됩니다. 스핀들이 정지한 상태의 이동이 재료로부터 소재 격자 셀 약 두 개 이내를 지나가지만 소재 격자가 나타낼 수 있는 절삭이 없으면, 판정되지 않음으로 표시됩니다. `--wcs G54=x,y,z`는 공작물 좌표계 오프셋의 기계 좌표 위치를 지정하며, G54부터 G59까지 오프셋마다 하나씩 지정합니다. 어떤 `--wcs`에도 지정되지 않은 오프셋의 기계 좌표 위치가 필요한 검사는 판정되지 않음으로 표시됩니다. `--cell <mm>`는 소재 격자의 셀 크기를 설정합니다. 지정하지 않으면 셀 크기는 가장 작은 공구를 기준으로 정해집니다. `--passive-m 10,11`(또는 `M10,M11`)은 클램프나 도어처럼 어떤 축도 움직이지 않는 기계 M 코드를 지정합니다. 각 코드는 유지되며 아무것도 움직이지 않습니다. 판독기가 이미 알고 있는 코드(M0~M9, M30, M88, M89)와 M98 또는 M99는 지정이 거부됩니다.
+
+**직선 플런지.** `entry` 검사는 소재 속으로 곧게 내려가는 모든 이송 속도 이동을 읽습니다. 공구의 중심에 절삭날이 없거나 구멍이 날 길이보다 깊으면 해당 NC 줄을 지목하여 불합격 처리합니다. `--tools`에서 공구마다 `center-cut` 또는 `no-center-cut` 중 하나를 지정하고, 어느 경우든 `flute=`도 함께 지정하십시오(예: `T1=10:flute=20:no-center-cut`). `ball` 공구에는 워드가 필요하지 않습니다. 이 정보를 지정하지 않은 공구의 플런지는 판정되지 않음으로 표시됩니다. 얇은 바닥면, 테두리 또는 벽에서의 플런지도 소재 격자가 그 부분을 빈 공간과 구별할 수 없고 공구가 해당 플런지를 수행할 수 없는 경우에는 마찬가지로 표시됩니다. `--cell`을 더 작게 하면 더 정밀하게 판독합니다. 인덱싱된 A에서의 플런지, 또는 그러한 A에서 절삭한 이후의 플런지도 판정되지 않습니다.
+
+수직으로 곧게 내려가지 않는 하향 이송 속도 이동은 한 가지 경우에만 읽습니다. 즉, 수평에서 30도보다 가파르고, 그 공구에 `no-center-cut`이 지정되어 있거나 두 워드가 모두 지정되지 않은 경우입니다. 이러한 공구에게 이 이동은 램프가 아니며, 수직으로 곧게 내려가는 직선 플런지도 아닙니다. 이 이동이 재료 속으로 들어가거나 소재 격자로 판별하기에는 재료에 너무 가까이 지나가면, 해당 NC 줄을 지목하여 판정되지 않음으로 표시합니다. 몇 도의 램프와 G2 또는 G3 헬리컬 이동은 읽지 않으며, 검사의 PASS 줄에 그 사실이 표시됩니다.
+
+검사는 Z 방향 이송 속도 이동이 시작하는 위치, 즉 X, Y, Z를 알아야 합니다. `--start` 없이는 첫 번째 이동 전에 셋 중 어느 것도 알지 못하며, `--wcs`가 지정되지 않은 공작물 좌표계 오프셋에서 G28, G30 또는 G53 이동을 한 후에도 마찬가지입니다. 각 축은 G90 상태에서 해당 축을 지정한 G0 또는 G1 줄 이후에 다시 알 수 있게 되며, 세 축을 모두 알아야 위치를 알 수 있습니다. 그전에 수행하는 Z 방향 이송 속도 이동은 해당 NC 줄을 지목하여 판정되지 않음으로 표시합니다. `--wcs`와 `--start`를 지정하거나, 플런지 전에 급속 이송으로 X, Y, Z를 지정하십시오. 재료 속으로 곧게 이송 속도로 들어가는 터치 프로브(`probe`)도 판정되지 않음으로 표시되며, `center-cut`이나 `flute=` 워드는 필요하지 않습니다.
+
+### 시뮬레이션 작업 데이터와 대조하여 검사하기
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+`--job`을 사용하면 소재, 공구, 고정구, 공작물 좌표계 오프셋을 한 셋업의 시뮬레이션 작업 데이터에서 가져오므로 `--stock`, `--tools`, `--fixture`는 거부됩니다. `--job`은 `.cc` 또는 `.camproj` 프로젝트 자체도 받으며, 프로젝트에 셋업이 여러 개이면 `--setup`을 함께 지정합니다. 이때 `camcraft-sim`과 같은 폴더에 있는 `camcraft-cli`가 작업 데이터를 임시 폴더에 쓰며, 이 폴더는 이후 삭제됩니다.
+
+검사는 작업 데이터와 다른 공작물 좌표계 오프셋을 사용하거나 `G10`, `G52` 또는 `G92`를 사용하는 프로그램을 거부합니다. 작업 데이터에 정확히 지정되지 않은 것은 판정하지 않으며, 그 사실을 알려 줍니다. 여기에는 메시로 주어진 소재, 홀더 정보가 완전하지 않은 공구, 고정구가 없거나 고정구 목록이 완전하지 않은 작업 데이터(고정구 모델이 없는 기계 테이블이 있으면 이러한 목록에 해당합니다)가 포함됩니다. 메시가 닫혀 있지 않은 고정구는 경계 상자로 판정합니다.
+
+드릴은 고정 사이클의 각 펙 드릴 단계 전체에서 선단 원추 형상으로 절삭합니다. 곧게 위로 올라가는 급속 이송은 드릴을 이 원추 형상으로 읽으므로, 구멍에서 빠져나오는 이동은 문제가 없습니다. 그 밖의 모든 급속 이송은 드릴의 전체 지름이 끝까지 이어지는 것으로 읽으므로, 선단에는 닿지 않을 재료를 보고할 수 있습니다. 예를 들면 드릴 가공한 구멍 안으로 다시 내려가는 급속 이송이 그렇습니다. 정지한 스핀들이 드릴 가공한 구멍에 닿기만 하는 경우는 판정하지 않습니다. `tools.json`에 종류가 지정되지 않은 공구는 엔드밀, 볼 엔드밀 또는 불 엔드밀로 판정하며, 참고 메시지에 해당 공구를 표시합니다.
+
+`entry` 검사는 작업 데이터에도 실행됩니다. 작업 데이터의 드릴은 중심에서 절삭합니다. 작업 데이터는 다른 종류의 공구에 대해서는 이를 명시하지 않으므로, 그러한 공구가 재료 속으로 직선 플런지하면 판정되지 않음으로 표시됩니다.
+
+합격했다고 해서 프로그램이 작업 데이터에 계획된 툴패스와 일치한다거나 부품을 손상시키지 않는다는 뜻은 **아닙니다**. 둘 다 비교하지 않기 때문입니다.
 
 CLFile을 처리하는 이전의 헤드리스 소재 시뮬레이션은 이제 `camcraft-sim cl`입니다. 각각의 옵션은 `camcraft-sim cl --help`와 `camcraft-sim check --help`로 출력합니다.
 
@@ -285,4 +311,4 @@ CLFile을 처리하는 이전의 헤드리스 소재 시뮬레이션은 이제 `
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

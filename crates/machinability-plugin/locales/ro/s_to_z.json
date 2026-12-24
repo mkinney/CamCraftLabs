@@ -12,6 +12,7 @@
   "size.stock": "semifabricat",
   "size.travel": "cursa mașinii",
   "status.intent_changed": "Intenția de prelucrare a proiectului s-a schimbat: apăsați Evaluează din nou ca să evaluați cu ea.",
+  "status.jaws": "Bacuri {kind} desenate pe {side}, acoperă fețele {faces}; prindere {height} mm înălțime, {length} mm lungime.",
   "status.no_faces": "SolidCraft nu a găsit nicio față din acest rând; locurile din rând le numesc.",
   "status.no_fix": "Fără remediere automată pentru observația aleasă ({reason}); modificările sugerate sunt deasupra listei de observații.",
   "status.not_fixed": "Neremediat, proiectul a rămas cum era. {problem} {todo}",

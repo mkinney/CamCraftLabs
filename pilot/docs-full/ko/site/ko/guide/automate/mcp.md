@@ -216,13 +216,13 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 |---|---|
 | 문서 및 기록 | `open_project`, `new_document`, `list_documents`, `activate_document`, `close_document`, `save_project`, `get_job`, `get_selection`, `set_units`, `set_planner`, `undo`, `redo` |
 | 도움말 | `list_tips` |
-| 모델, 모델 그룹 및 공유 지오메트리 | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
+| 모델, 모델 그룹 및 공유 지오메트리 | `import_model`, `duplicate_model`, `move_model`, `align_model_to_z_plane`, `repair_model`, `set_part_axes`, `lay_part_on_points`, `lay_part_on_face`, `align_part_cylinder`, `turn_part`, `delete_model`, `set_model_link`, `model_brep`, `list_threads`, `detect_threads`, `replace_threads`, `restore_threads`, `vouch_model_fidelity`, `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group`, `remove_model_from_group`, `create_shared_geometry`, `rename_shared_geometry`, `delete_shared_geometry`, `list_shared_geometries` |
 | DXF 및 SVG 프로파일 | `import_dxf`, `import_svg`, `move_dxf_profile`, `move_profile_chains`, `split_profile` |
 | 각인 텍스트 | `insert_text` |
 | 빠른 작업(치수로 만드는 형상) | `add_sketch_recipe`, `edit_sketch_recipe`, `add_quick_op` |
 | 윤곽 글꼴 텍스트(닫힌 형상) | `insert_outline_text` |
-| 셋업 및 공작물 좌표계 오프셋 | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
-| 고정구 및 공작물 고정 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
+| 셋업 및 공작물 좌표계 오프셋 | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `set_setup_probe_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
+| 고정구 및 공작물 고정 | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `get_fixture_clearance`, `set_fixture_clearance_threshold`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `seat_fixture`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
 | 공구 및 공구 홀더 | `list_tool_catalog`, `add_tool`, `set_tool`, `import_tool_library`, `export_tool_library`, `list_holder_library`, `set_tool_holder`, `get_tool_cutter_profile`, `set_tool_cutter_profile`, `set_tool_cutter_params`, `edit_tool`, `delete_tool`, `duplicate_tool`, `rename_tool`, `import_tool_holder_dxf`, `export_tool_holder_dxf`, `convert_tool_step_to_profile` |
 | 재질 및 절삭 데이터 | `set_work_material`, `set_stock_material`, `suggest_cutting_data`, `apply_cutting_data` |
 | 셋업 시트 | `export_setup_sheet_pdf` |
@@ -290,7 +290,9 @@ args = ["mcp", "--connect", "127.0.0.1:7777"]
 
 `list_posts {}`는 내장 포스트 프로세서와 사용자 `.cps` 파일을 나열합니다. 각 행에는 지원하는 기계 종류, 프로그램 단위, 파일 확장자, 선언된 옵션이 표시됩니다. `select_post {"post":"Haas"}`는 문서의 포스트 프로세서를 실행 취소 한 단계로 선택합니다. 사용자 정의 스크립트는 `.cps` 경로를 지정하고, 기본값을 사용하려면 `null`을 지정합니다.
 
-`preview_post`는 스크립트를 실행하고, 파일을 쓰지 않은 채 프로그램 텍스트를 반환합니다. `source` 또는 `path`, 그리고 `sample`(`Facing`, `Contour`, `Pocket`, `Drilling`)을 지정하십시오. 문서의 작업과 거기에 장착된 기계를 사용하려면 `sample`을 생략합니다. `machine`은 샘플에만 지정하십시오. 스크립트 오류가 나면 `ok: false`와 함께 오류가 난 줄 번호를 반환하며, 줄 번호는 하나부터 셉니다.
+`preview_post`는 스크립트를 실행하고, 파일을 쓰지 않은 채 프로그램 텍스트를 반환합니다. `source` 또는 `path`, 그리고 `sample`(`Facing`, `Contour`, `Pocket`, `Drilling`)을 지정하십시오. 문서의 작업과 거기에 장착된 기계를 사용하려면 `sample`을 생략합니다. `machine`은 샘플에만 지정하십시오. 스크립트 오류가 나면 `ok: false`와 함께 오류가 난 줄 번호를 반환하며, 줄 번호는 하나부터 셉니다. `findings`는 `verify`의 검출 항목과 같은 형태로 경고를 제공합니다.
+
+프로그램 게이트나 경고가 `post` 또는 `preview_post`를 거부하면, 응답은 텍스트를 그대로 유지하면서 구조화된 콘텐츠를 추가합니다. 추가되는 항목은 `reason`(같은 텍스트)과 `verify`의 검출 항목과 같은 형태의 `findings`입니다. 파일을 작성한 `post`는 자체 경고를 `findings`에 나열합니다.
 
 `save_post_script {"file":"my-post","source":"..."}`는 `CAMCRAFT_POSTS` 아래, 또는 사용자 데이터 폴더의 `camcraft/posts` 아래에 저장합니다. 경로 없는 파일 이름만 지정하십시오. 기존 파일을 바꾸려면 `"overwrite": true`를 사용합니다. 실행 중인 앱은 포스트 프로세서를 저장하거나 선택하기 전에 확인을 요청합니다. 저장을 허용하려면 헤드리스 서버(`camcraft-cli mcp`)를 `--allow-post-save` 옵션으로 시작하십시오.
 
@@ -314,7 +316,7 @@ ISO 형상을 가져오고, 스크립트를 가져오는 동안 해당 SBR을 SB
 
 ### 공구 라이브러리와 기계 공구 테이블
 
-`import_tool_library`와 `export_tool_library`는 네이티브 `.camtools` 파일과 함께 Tormach PathPilot `.csv` 공구 테이블, Hurco WinMax `.TCM` 라이브러리도 지원합니다. 선택 항목인 `format`(`"auto"`, `"camtools"`, `"pathpilot"` 또는 `"hurco"`)과 `units`(`"mm"` 또는 `"inch"`, 컨트롤러 테이블은 기본값이 문서 단위)를 전달할 수 있습니다. 내보내기의 `warnings`에는 Hurco `.TCM` 파일에서 게이지 길이가 빠지는 공구의 이름이 모두 표시됩니다. 필드 대응 관계와 거부 조건은 [공구와 공구 라이브러리](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax)를 참조하십시오.
+`import_tool_library`와 `export_tool_library`는 네이티브 `.camtools` 파일과 함께 Tormach PathPilot `.csv` 공구 테이블, Hurco WinMax `.TCM` 라이브러리도 지원합니다. 선택 항목인 `format`(`"auto"`, `"camtools"`, `"pathpilot"` 또는 `"hurco"`)과 `units`(`"mm"` 또는 `"inch"`, 컨트롤러 테이블은 기본값이 문서 단위)를 전달할 수 있습니다. Hurco `.TCM` 내보내기는 홀더에 게이지 길이가 지정되지 않은 공구(직접 그린 프로파일, 가져온 바디, 구성 요소 스택)를 거부합니다. 이러한 공구는 `.camtools`로 내보내십시오. 필드 대응 관계와 거부 조건은 [공구와 공구 라이브러리](@/guide/set-up/tools.md#machine-tool-tables-tormach-pathpilot-and-hurco-winmax)를 참조하십시오.
 
 ### 공구 구성 요소 및 어셈블리
 
@@ -397,4 +399,4 @@ ISO 형상을 가져오고, 스크립트를 가져오는 동안 해당 SBR을 SB
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fmcp.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fmcp.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

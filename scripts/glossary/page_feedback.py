@@ -23,6 +23,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import termbase as tb  # noqa: E402
+import word_case  # noqa: E402
 
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'shown_term', 'verdict', 'reviewer_term', 'status', 'note',
            'reviewer_source', 'review_date']
@@ -85,8 +86,12 @@ def convert(text, glossary, reviewed_on):
         rows = [r for r in cache[lang] if r['term'] == term]
         if any(r['origin'] == 'native-review' for r in rows):
             raise ValueError('the term has a native review already; compare the two by hand: ' + where)
-        if present and present not in {' '.join(r['native_term'].split()) for r in rows}:
-            raise ValueError('"%s" is not a word of the glossary for %s' % (present, where))
+        words = [' '.join(r['native_term'].split()) for r in rows]
+        if present and present not in words:  # a mark from before CamCraftLabs#1247 can have the old capitals
+            same = [w for w in words if word_case.lower(w, lang) == word_case.lower(present, lang)]
+            if not same:
+                raise ValueError('"%s" is not a word of the glossary for %s' % (present, where))
+            present = same[0]
         if not present and not better:
             raise ValueError('right, but no word: ' + where)
         base, kind = terms[term]

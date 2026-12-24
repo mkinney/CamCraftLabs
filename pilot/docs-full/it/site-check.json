@@ -1,64 +1,14 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
  "languages": {
   "it": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 9189,
-    "ok": 7726,
-    "other_sense": 1445,
+    "uses": 9419,
+    "ok": 7953,
+    "other_sense": 1463,
     "violations": [
-     {
-      "page": "guide/automate/cli.md",
-      "hash": "53e9aff845edf14d",
-      "term": "axis"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "6b347c80fb948c44",
-      "term": "axis"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "59b94d04b638a0a0",
-      "term": "axis"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "df2998311c1c52c9",
-      "term": "axis"
-     },
-     {
-      "page": "guide/fundamentals/post-and-machine.md",
-      "hash": "7aaf0eb7c6e9f89a",
-      "term": "axis"
-     },
-     {
-      "page": "guide/fundamentals/post-and-machine.md",
-      "hash": "dc3e622965f0ecea",
-      "term": "axis"
-     },
-     {
-      "page": "guide/model-to-machine.md",
-      "hash": "5454d1d121c85f09",
-      "term": "axis"
-     },
-     {
-      "page": "guide/multi-axis/machines-and-tcp.md",
-      "hash": "dd92410f91d7e322",
-      "term": "axis"
-     },
-     {
-      "page": "guide/operations/operations-edm.md",
-      "hash": "37e2a3f938d702a5",
-      "term": "axis"
-     },
-     {
-      "page": "guide/operations/operations-edm.md",
-      "hash": "4ee216b655c191de",
-      "term": "axis"
-     },
      {
       "page": "guide/operations/operations-plasma.md",
       "hash": "78567176cf274d26",
@@ -73,31 +23,6 @@
       "page": "guide/operations/operations-plasma.md",
       "hash": "78567176cf274d26",
       "term": "part"
-     },
-     {
-      "page": "guide/reference/post-processors.md",
-      "hash": "fe0b3321e596a639",
-      "term": "axis"
-     },
-     {
-      "page": "guide/set-up/setups.md",
-      "hash": "057591e15a74298f",
-      "term": "axis"
-     },
-     {
-      "page": "guide/set-up/setups.md",
-      "hash": "8813feb612becd0e",
-      "term": "axis"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "c9c7b7f5f7c4c037",
-      "term": "taper"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "7cc382ca03c8d5aa",
-      "term": "taper"
      }
     ]
    }

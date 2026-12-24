@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	de			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	de			needs book source	no termbase entry in the shop sense
 124	parting	cutting off the part from the bar on a lathe	de			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	de	schruppen	IATE 1558432	high	
+125	roughing	fast bulk removal of material, leaving some for finishing	de	Schruppen	IATE 1558432	high	
 126	title block	box on a drawing with part name, scale, author	de			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	de			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	de			no source found	book pass: no source found (lang-de for Z-konstant, Höhenschicht, Wasserlinie; only drawing contour lines (Höhenlinie))
