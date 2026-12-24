@@ -167,7 +167,7 @@ pub fn stroke_width(f: &Face) -> Option<f64> {
         .map(|[a, b, c]| 0.5 * len(cross(sub(b, a), sub(c, a))))
         .sum();
     let rim: f64 = sides.iter().map(|s| s.l).sum();
-    (rim > 1e-9 && area > 0.0).then(|| 2.0 * area / rim)
+    (rim > 1e-9 && area > 0.0).then_some(2.0 * area / rim)
 }
 
 /// The least draft of a wall against `n`, in degrees: a plane by its normal, another face by
