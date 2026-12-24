@@ -176,19 +176,27 @@
 
   // Search text without accents too, so "rusten" finds "rüsten".
   const plain = (s) => s.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  // Open: no word in any language yet (CamCraftLabs#1243); open_terms of glossary_data.py counts them in the same way.
   const find = D.terms.map(([term, meaning, by]) => ({
+    open: !Object.values(by).some((ws) => ws.some((w) => w[0])),
     head: plain(`${term}\n${meaning}`),
     langs: Object.entries(by).map(([l, ws]) => [l, ws.map((w) => [w[0], plain(w[0])])]),
   }));
 
   function draw() {
-    const q = plain($("gl-search").value.trim()), rows = [];
+    const q = plain($("gl-search").value.trim()), only = $("gl-open").checked, rows = [];
+    let open = 0;
     D.terms.forEach((term, i) => {
+      if (only && !find[i].open) return;
       const hits = q ? find[i].langs.flatMap(([l, ws]) => ws.filter((w) => w[1].includes(q)).slice(0, 1).map((w) => [l, w[0]])) : [];
       if (q && !hits.length && !find[i].head.includes(q)) return;
       const tr = el("tr"), th = el("th");
       th.scope = "row";
       th.append(el("b", "", term[0]), el("div", "gl-small", term[1]));
+      if (find[i].open) {
+        open += 1;
+        th.append(el("div", "gl-small gl-none", "Open: no word in any language yet"));
+      }
       const away = hits.filter(([l]) => !on.includes(l)).slice(0, 3); // why this row is here
       if (away.length) th.append(el("div", "gl-small", `Found: ${away.map(([l, w]) => `${w} (${D.langs[l][0]})`).join(", ")}`));
       tr.append(th, ...on.map((l) => cell(term, l)));
@@ -207,7 +215,7 @@
     }
     $("gl-head").replaceChildren(head);
     $("gl-rows").replaceChildren(...rows);
-    $("gl-count").textContent = `${rows.length} of ${D.terms.length} terms${on.length ? "" : ". Choose a language above."}`;
+    $("gl-count").textContent = `${rows.length} of ${D.terms.length} terms, ${open} open${on.length ? "" : ". Choose a language above."}`;
   }
 
   // The text of the marks: the head lines, then one line per mark.
@@ -271,6 +279,7 @@
   });
   for (const id of ["gl-name", "gl-native"]) $(id).addEventListener("change", panel);
   $("gl-search").addEventListener("input", draw);
+  $("gl-open").addEventListener("change", draw);
 
   $("gl-app").hidden = false;
   address();

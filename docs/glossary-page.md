@@ -4,6 +4,9 @@
 `/docs/glossary/` shows [data/glossary](../data/glossary/README.md): one row per term, one column per language that the
 reader chooses. `?lang=sv,nl` in the address chooses the languages; without it the page takes those of the last visit.
 
+Every term is there. A term that has no word in any language yet is *open*: the text at the top counts the open terms,
+a box shows only them, and a reader suggests a word in the same way as for the others (CamCraftLabs#1243).
+
 ```sh
 python3 -I scripts/site/docs_site.py OUT --commit "$(git rev-parse HEAD)"
 python3 -I scripts/site/glossary_page.py OUT --commit "$(git rev-parse HEAD)"
