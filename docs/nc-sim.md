@@ -61,6 +61,21 @@ reason.
 
 ## Motion and cycle time (CamCraftLabs#175)
 
+A single program has one of these exit statuses:
+
+| Status | Meaning |
+|---|---|
+| 0 | accepted, and nothing that the program alone decides is left out |
+| 1 | the control refuses it, it needs more travel than the machine has, or it has a collision |
+| 2 | usage or input error |
+| 3 | no failure, but not simulated to its end, or a part is listed as `NOT CHECKED` |
+
+`NOT CHECKED` is said for a program that moves before `G20` or `G21` (no fact gives the units at
+program start, so feed, travel, cycle time and collision are not compared), for one with no move,
+and for line ends of CR alone. The cycle time and the collision check name the machine and job
+values that they lack; that does not change the status. The lane exits 3 in the same way.
+The travel counts how far an arc reaches, not only its end point.
+
 `--format json` adds `path` (every move: line, kind, units, start, end, feed, arc centre,
 direction and plane, and its seconds) and `cycle_time`, and the findings get one
 `NS-CYCLE-TIME` note in the shared form (the estimate, or "not simulated" with the reason).

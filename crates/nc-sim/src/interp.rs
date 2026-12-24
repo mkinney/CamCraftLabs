@@ -5,6 +5,7 @@
 
 use findings::Severity;
 use nc_lint::token::{Block, tokenize};
+use nc_lint::unread::{LINE_ENDS, lone_return};
 
 use crate::issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};
 use crate::machine::{Basis, Machine};
@@ -24,6 +25,8 @@ pub enum Flow {
 #[derive(Debug, Clone)]
 pub struct State {
     pub inch: bool,
+    /// The program has set its units (G20 or G21); before that `inch` is only assumed.
+    pub units_set: bool,
     pub plane: i64,
     pub absolute: bool,
     pub arc_absolute: bool,
@@ -64,6 +67,7 @@ impl Default for State {
     fn default() -> Self {
         State {
             inch: false,
+            units_set: false,
             plane: 170,
             absolute: true,
             arc_absolute: false,
@@ -122,11 +126,16 @@ pub fn simulate(text: &str, rules: &Rules, machine: &Machine) -> Run {
             moves: Vec::new(),
             events: Vec::new(),
             not_simulated: None,
+            not_checked: Vec::new(),
+            moves_without_units: 0,
             final_modal: Vec::new(),
         },
         span: [(f64::MAX, f64::MIN); 3],
         span_flagged: [false; 3],
     };
+    if lone_return(text) {
+        sim.run.not_checked.push((1, LINE_ENDS.to_string()));
+    }
     let blocks = tokenize(text);
     if let Some((max, cite)) = &rules.limits.program_lines
         && blocks.len() > *max
@@ -153,6 +162,10 @@ pub fn simulate(text: &str, rules: &Rules, machine: &Machine) -> Run {
 impl Sim<'_> {
     fn finish(mut self) -> Run {
         self.run.final_modal = self.modal_words();
+        if self.run.outcome == Outcome::Accepted && self.run.moves.is_empty() {
+            let why = "the program has no move, so nothing was checked";
+            self.run.not_checked.push((1, why.to_string()));
+        }
         self.run
     }
 
@@ -160,7 +173,14 @@ impl Sim<'_> {
         let s = &self.st;
         let g = |c: i64| format!("G{}", c as f64 / 10.0);
         vec![
-            format!("units={}", if s.inch { "G20" } else { "G21" }),
+            format!(
+                "units={}",
+                match (s.units_set, s.inch) {
+                    (false, _) => "not set",
+                    (true, true) => "G20",
+                    (true, false) => "G21",
+                }
+            ),
             format!("plane={}", g(s.plane)),
             format!("distance={}", if s.absolute { "G90" } else { "G91" }),
             format!("feed_mode={}", if s.inverse_time { "G93" } else { "G94" }),

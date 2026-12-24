@@ -10,6 +10,7 @@ use crate::feed_limit::{ArcOf, axis_speeds};
 use crate::interp::{AXES, Flow, Sim, code_name};
 use crate::issue::{Frame, MoveKind};
 use crate::rules::Code;
+use crate::travel::extents;
 
 /// Position of the stored G28 and G30 points: the sim does not know the values that the
 /// operator stored; it uses zero, like rs274 with its default parameter file.
@@ -106,17 +107,26 @@ impl Sim<'_> {
     ) {
         let start = self.st.pos;
         self.push_move(b.line, kind, end, arc);
-        if in_work_coords {
-            self.track_travel(b, end);
+        let arc = arc.map(|(centre, ccw)| ArcOf {
+            plane: self.st.plane,
+            centre,
+            ccw,
+        });
+        // A move to the machine zero is the same place in both units.
+        let zero = !in_work_coords && end[..3] == [0.0; 3] && kind == MoveKind::Traverse;
+        let units = if zero {
+            self.st.units_set
+        } else {
+            self.units_known(b)
+        };
+        if in_work_coords && units {
+            self.track_travel(b, extents(start, end, arc.as_ref()));
         }
         if matches!(kind, MoveKind::Feed | MoveKind::Arc) {
-            self.check_feed(b);
-            let arc = arc.map(|(centre, ccw)| ArcOf {
-                plane: self.st.plane,
-                centre,
-                ccw,
-            });
-            self.check_axis_feed(b, start, end, arc);
+            if units {
+                self.check_feed(b);
+                self.check_axis_feed(b, start, end, arc);
+            }
             if self.st.tool == 0 {
                 self.no_tool(b);
             }
@@ -197,35 +207,6 @@ impl Sim<'_> {
         }
     }
 
-    fn track_travel(&mut self, b: &Block, end: [f64; 6]) {
-        let k = self.machine.to_program(self.st.inch);
-        let travel = [
-            self.machine.travel.x,
-            self.machine.travel.y,
-            self.machine.travel.z,
-        ];
-        for i in 0..3 {
-            let s = &mut self.span[i];
-            s.0 = s.0.min(end[i]);
-            s.1 = s.1.max(end[i]);
-            let (span, limit) = (s.1 - s.0, travel[i] * k);
-            if span > limit && !self.span_flagged[i] {
-                self.span_flagged[i] = true;
-                let axis = AXES[i];
-                self.note_with(
-                    b,
-                    ["travel.x", "travel.y", "travel.z"][i],
-                    "NS-TRAVEL",
-                    Severity::WillFail,
-                    format!("the program needs more {axis} travel than the machine has"),
-                    "positions of the program are further apart than the axis can travel, so no work offset makes it fit",
-                    Some((format!("{span:.3} span of {axis}"), format!("{limit:.3} travel"))),
-                    Some(format!("move or split the part so that its {axis} extent fits")),
-                );
-            }
-        }
-    }
-
     pub(crate) fn home(&mut self, b: &Block, which: char) -> Flow {
         let code = if which == 'G' { ('G', 280) } else { ('G', 300) };
         if self.st.comp {
@@ -291,6 +272,7 @@ impl Sim<'_> {
         }
         let end = self.target(b, false);
         self.push_move(b.line, MoveKind::Probe, end, None);
+        self.units_known(b);
         self.st.lose_position(); // it stops at the contact, wherever that is
         Flow::Go
     }

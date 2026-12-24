@@ -33,7 +33,7 @@ A rule is `error` only when all of these hold. Otherwise it is `warning`. This i
 
 1. **Verified.** The facts behind the rule are verified in `ncfacts`, at the manual and page the rule cites.
 2. **Clean and fault.** The spec holds one clean and one faulty program for the rule. `every_rule_has_facts_and_a_test_that_fires_it` checks that the rule does not fire on the clean program and does fire on the faulty one.
-3. **Zero findings.** The rule gives no findings on the whole golden and catalog set, or each finding is triaged as a real CamCraft bug. The nightly run checks this: an `error` finding fails it.
+3. **Zero findings.** The rule gives no findings on the whole golden and catalog set, or each finding is triaged as a real CamCraft bug. The nightly run checks this: an `error` finding fails it. Exit status 3 (no error, but a program or a part of it was not checked) does not fail the run: the report lists each one under "Not checked", and the run shows a notice.
 
 When a nightly run fails on a new finding, there are three outcomes. (a) It is a real post bug: file it on CamCraft. (b) The rule is wrong or too broad: fix the rule, or set `severity = "warning"` and record why in the PR. (c) The family table is wrong: fix `lane/families.toml`.
 

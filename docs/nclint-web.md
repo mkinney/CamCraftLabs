@@ -43,3 +43,5 @@ Two facts a deploy depends on:
 - The rule links use `NCLINT_WEB_REF`, which defaults to `HEAD` in `crates/nclint-web/build.sh`. Build only from a pushed commit, or the rule links return 404.
 
 Since CamCraftLabs#89, a push to `main` deploys the site from GitHub Actions (workflow `labs-site`).
+
+Parts of the program that the rules did not read (a macro statement, an address given twice, line ends of CR alone, no block at all) are listed below the findings as "not checked", and the status line counts them, so such a program never reads as clean.
