@@ -13,7 +13,7 @@ weight = 4
 
 Используйте [Симуляцию и Deviate](@/guide/operations/_index.md#checking), чтобы проверить проход относительно заготовки и модели. Перед запуском постпроцессора проверьте [порядок операций](@/guide/check-and-post/order-of-operations.md).
 
-В разделе [Работа постпроцессора](@/guide/check-and-post/posting.md) описаны постпроцессоры и [проверки](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written), которые должны быть пройдены, прежде чем CamCraft запишет программу. Выберите подходящие для задания [тип станка](@/guide/check-and-post/machines.md) и постпроцессор. Если какая-либо проверка отклоняет программу, прочитайте [сообщение об отказе](@/guide/reference/refusals.md), прежде чем пробовать снова.
+В разделе [Постпроцессирование](@/guide/check-and-post/posting.md) описаны постпроцессоры и [проверки](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written), которые должны быть пройдены, прежде чем CamCraft запишет программу. Выберите подходящие для задания [тип станка](@/guide/check-and-post/machines.md) и постпроцессор. Если какая-либо проверка отклоняет программу, прочитайте [сообщение об отказе](@/guide/reference/refusals.md), прежде чем пробовать снова.
 
 ---
 

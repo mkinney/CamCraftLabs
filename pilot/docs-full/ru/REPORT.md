@@ -81,7 +81,37 @@ corrections were checked by the tool and by the agent that ran the read, not by 
 **Not read a third time:** the 1362 segments that the script did not list. For the native reader: `flute` is *канавка*,
 *режущая часть* or *зуб*, and `gauge length` is *базовая длина* or *измерительная длина*; the words are not uniform.
 
+## Corrections after the reviews (2026-12-24)
+
+The reviews of `9ddd6786` and `09267050` left 7 SHOULD-FIX and some NIT. Each was compared with the English first. 223 segments
+changed; no more readers read them. The tool's text checks were run on each of them, then `build` and `check`.
+
+- **Lead-in and plunge** were both *врезание*. A lead is now *подвод* and *отвод* on the 2D, multi-axis, wire EDM, laser and plasma
+  pages; *врезание* stays for the plunge, the ramp and the infeed. In `agie-wire-edm.md` a lead stays *заход*, which is clear there.
+- **Names of operations** are the English ones that the app shows, with the Russian in parentheses in headings, links and lists.
+  The Drill operation is no longer *сверло*, the cutting tool.
+- **The Z fields in the tables of the turning page** have their English names. The other field names in tables are still in Russian
+  only, on all pages.
+- **Clearance height and plane** are *безопасная высота* and *безопасная плоскость*. In the Haas paragraph (`9238f380`) the safe Z of
+  the machine and the clearance height of the operation have different words.
+- **Peck depth** is the step (*шаг*), not the depth of the whole peck drilling.
+- **One word for one thing:** a kerf is *рез*, the viewport *окно просмотра*, a ball-nose mill *сферическая фреза*, a number of flutes
+  *число зубьев*, a tool pocket *гнездо*, an air cut *холостой рез*. Links to the page Posting have its title.
+- **Already corrected in read 3:** the pattern folder (`92c3d6ba`), the slot pattern (`b9215ba5`) and the two references in
+  `agie-wire-edm.md`.
+- **Left as it is:** `7795478c` has "1,000 (тысячи)", because the tool keeps each number with its digits; the word makes it clear.
+
 ## Glossary flags kept, with the reason
+
+Flags after the corrections of 2026-12-24. The reasons further down are from the first run; many of those flags are gone.
+
+- **lead-in**, 15 segments of `site/content` (2e0889f5, 301408b4, 3b027cfe, 3c90b77e, 5980ac23, 5dbc48cc, 8e26839c, 95c3bd9d, a0e9b38d,
+  a18b2de8, a9c97ff5, c05bf9b9, c2aa10aa, d3808ee8, f84a38ce): the glossary word with a high grade is *врезание*, which is also its word
+  for plunge. The pages explain the difference, so they have *подвод*, from the glossary's other row (*подвод инструмента*, low grade).
+  The sense is the same, so it is not declared as another sense. For the native reader, and perhaps for the glossary.
+- **turning**, `f5eed098`: "turning insert" is *токарная пластина*, the adjective of *токарная обработка*.
+- **contour**, **part** (`78567176`) and **datum** (`6af3e681`, `cc140053`): see below.
+- The clearance heights and planes are declared as another sense: the glossary word *безопасное расстояние* is a gap.
 
 - `docs/user-guide` e56744d6c29ea158: axis: the text already uses inflections of the glossary word ось ('по осям', 'ход осей'); datum: 'work datum' is the work zero set on the control ('ноль детали'), not a reference feature on the part, so 'база' would be wrong. (other sense: datum)
 - `docs/user-guide` 0a6aaadf6b265acc: contour: it occurs only in 'Wire Contour', the name of an app operation, which stays in English. (other sense: contour)
@@ -323,8 +353,11 @@ corrections were checked by the tool and by the agent that ran the read, not by 
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 579 uses, 450 ok, 120 other sense, 9 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 8310 uses, 6891 ok, 1231 other sense, 188 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 579 uses, 459 ok, 120 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 8310 uses, 7005 ok, 1285 other sense, 20 violations.
+
+Before the merge of main on 2026-12-24 the check counted 9 and 188 violations. Main's list of Russian inflections
+(`tools/docs-i18n/inflect.py`) now accepts the forms that it had missed.
 
 ## Time and tokens (without read 3 and read 4)
 

@@ -2,7 +2,7 @@
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
 
-# 2D-контур по всей модели
+# 2D Contour (контур) по всей модели
 
 > Эта страница переведена машинным способом. Носитель языка её пока не проверял. Если она расходится с английской страницей, верна английская.
 

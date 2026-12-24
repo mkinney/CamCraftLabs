@@ -6,55 +6,9 @@
    "missing": 0,
    "glossary": {
     "uses": 579,
-    "ok": 450,
+    "ok": 459,
     "other_sense": 120,
-    "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "e56744d6c29ea158",
-      "term": "axis"
-     },
-     {
-      "page": "contour-whole-model.md",
-      "hash": "81d2c6f6d76b5bfb",
-      "term": "floor"
-     },
-     {
-      "page": "milling-machine-simulator-2.md",
-      "hash": "a1e4c53dbf2fcac3",
-      "term": "axis"
-     },
-     {
-      "page": "milling-machine-simulator-2.md",
-      "hash": "a546f03ca0b7cfef",
-      "term": "joint"
-     },
-     {
-      "page": "milling-machine-simulator-2.md",
-      "hash": "a546f03ca0b7cfef",
-      "term": "rotary"
-     },
-     {
-      "page": "milling-machine-simulator-2.md",
-      "hash": "f003271c7e599d2d",
-      "term": "axis"
-     },
-     {
-      "page": "probe.md",
-      "hash": "ea95bc3366c1cd12",
-      "term": "axis"
-     },
-     {
-      "page": "themes.md",
-      "hash": "32bec2cd861f459a",
-      "term": "axis"
-     },
-     {
-      "page": "work-origin.md",
-      "hash": "01c660d77a6e4e2a",
-      "term": "axis"
-     }
-    ]
+    "violations": []
    }
   }
  }

@@ -8,7 +8,7 @@
 
 - [Вывод задания для Agie Classic Cut 2S через постпроцессор](ru/agie-wire-edm.md)
 - [Тестирование постпроцессора Brother HS-70A](ru/brother-hs70a-first-test.md)
-- [2D-контур по всей модели](ru/contour-whole-model.md)
+- [2D Contour (контур) по всей модели](ru/contour-whole-model.md)
 - [Тестирование в Milling Machine Simulator 2](ru/milling-machine-simulator-2.md)
 - [Операция Probe (измерительный щуп): где каждый постпроцессор сохраняет результат](ru/probe.md)
 - [Управление SolidCraft и CamCraft с помощью одного внешнего агента](ru/solidcraft-camcraft-mcp.md)
