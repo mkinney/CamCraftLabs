@@ -56,6 +56,7 @@ pub mod mcp;
 pub mod mcp_fix;
 pub mod near;
 mod outline;
+mod overlap;
 pub mod page;
 pub mod pair;
 pub mod pictures;

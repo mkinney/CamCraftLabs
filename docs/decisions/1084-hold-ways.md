@@ -69,15 +69,22 @@ The conditions, with the choices that no book numbers:
 
   | The pair that gives way | to one that the vise takes | to one too wide for the vise | to one that a later setup cuts |
   |---|---|---|---|
-  | low, and touches 3/4 of the part along the jaws | more than 2 x the contact | never | never |
+  | low, solid, and touches 3/4 of the part along the jaws and 1/5 of its height | more than 2 x the contact | never | never |
   | low, and touches 1/5 of it | any more | more than 4 x | more than 4 x |
   | any other | any more | any more | more than 2 x |
 
-  *Low* means that its band starts no higher above the end that the part stands on than the jaws are
-  apart; the length is what the faces touch, without the gaps between them. When a small pair gives way
+  The contact is the area where the two faces lie opposite each other, from their triangles
+  (`src/overlap.rs`), not the box round it: most of that box is air for the top of two crossed ribs, and
+  a plate was gripped by rib tips 2 mm wide. *Low* means no higher above the end that the part stands on
+  than the jaws are apart: the length is what the faces touch there, without the gaps between them.
+  *Solid* means that the contact fills half of the box round it, because the area alone still lets the
+  tips of 5 mm ribs win over the sides of a thin plate. When a small pair gives way
   to one that is too wide, the plan's line gives the opening, and no soft jaws are offered on the boss.
   When a pair is the only one, it stays, so MACH-HOLD does not depend on this. Of two pairs with the
-  same opening, the one with more contact counts. The 3/4, the 1/5 and the factors are our own numbers.
+  same opening, the one with more contact counts, and of two with the same contact the lower one. The
+  3/4, the 1/5 (of the length and of the height), the half and the factors are our own numbers.
+  The reason gives the area when the faces fill less than 95 % of the box round it. When the jaws touch
+  less than 1/5 of the height of the part, it also says so and to check that the part cannot tip.
   Dropped: the largest contact alone, because it takes a wide pair of full height over a low pair along
   the whole part. The 3/4 at any height, because it gripped a plate on its end by a 6 mm rib across it,
   47 mm up. Any more contact for a pair that is too wide, because a plate that fits the vise by its

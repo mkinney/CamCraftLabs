@@ -15,10 +15,12 @@ use crate::plan::{self, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
 use crate::sizes::{across, extent, opening, square_to, thickness};
-use crate::text::{f1, tr};
+use crate::text::{f1, t, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
 const LOW: f64 = 4.0;
+/// Two faces that share this much of the box round their contact share that box, in the reason.
+const FULL: f64 = 0.95;
 /// One screw lets the part turn: a plate needs this many of the part's own holes.
 const HOLES: usize = 2;
 /// Axes within about 1 degree count as the same direction.
@@ -119,17 +121,23 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 let [w, vise] = apart(*along, s.vise_width);
                 ("holdways.reason.vise_long", w, vise)
             };
-            let ([l, h], gap) = (p.shared().map(f1), f1(p.gap));
-            tr!(
+            let gap = f1(p.gap);
+            let shared = shared(p);
+            let reason = tr!(
                 id,
                 a = a,
                 b = b,
                 gap = gap,
-                l = l,
-                h = h,
+                shared = shared,
                 w = w,
                 vise = vise
-            )
+            );
+            let ([_, high], area) = p.shared();
+            if area <= 0.0 || high >= pair::SMALL * f.height {
+                return reason;
+            }
+            let (h, t) = (f1(high), f1(f.height));
+            tr!("holdways.reason.vise_small", reason = reason, h = h, t = t)
         }),
         ways::STEP_JAWS => gripped
             .filter(|_| f.height <= LOW * s.min_grip + 1e-6)
@@ -209,6 +217,20 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// The size that the two faces of a pair share: the box round it, and the area when that is less.
+fn shared(p: &Pair) -> String {
+    let ([l, h], area) = p.shared();
+    if area <= 0.0 {
+        return t("holdways.shared.none").into();
+    }
+    let id = if area >= FULL * l * h {
+        "holdways.shared.all"
+    } else {
+        "holdways.shared.part"
+    };
+    tr!(id, l = f1(l), h = f1(h), area = f1(area))
 }
 
 /// A size and the vise that it does not fit, with as many digits as it takes to tell them apart.
