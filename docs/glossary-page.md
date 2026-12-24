@@ -40,3 +40,5 @@ It prints the rows for `data/glossary/<lang>-review.tsv` (terms of the products:
 `termbase.py` reads as `native-review`. It writes nothing. It refuses the text when the reader did not say that they
 are a native speaker, when a line has a term or a word that the glossary lacks, or when the term has a review already.
 Read the notes and the name before you commit them: the repository is public.
+
+Pictures from CI (its browser has no Chinese font): [390 px, light](images/glossary-390-light.png), [1200 px, dark](images/glossary-1200-dark.png).
