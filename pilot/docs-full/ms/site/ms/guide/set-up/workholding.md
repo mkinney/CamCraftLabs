@@ -54,7 +54,7 @@ Persediaan mesin larik atau mesin gabungan larik dan kisar (alat bermotor) juga 
 
 - Kelajuan pemotongan malar (G96) dihadkan kepada nilai terendah antara maksimum mesin, maksimum mata alat dan maksimum kaedah memegang benda kerja.
 - Operasi rpm malar (G97) yang melebihinya ditolak pada pascapemproses, dan tidak sekali-kali dihadkan secara senyap: pemotongan itu dirancang pada rpm tersebut, jadi anda yang perlu membetulkannya.
-- Melarik benda kerja pada paksi C (alat bermotor) dinilai dengan membandingkan kadar C mesin dengan had tersebut.
+- Pemutaran benda kerja pada paksi C (alat bermotor) dinilai dengan membandingkan kadar C mesin dengan had tersebut.
 
 MCP: `set_workholding_max_rpm`.
 
@@ -92,7 +92,7 @@ Rahang lembut untuk operasi 2 ialah aksesori dalam persediaan kedua. Lihat [Setu
 | Ragum dipadankan sebelum persediaan terdahulu memesin muka pada sisi dudukannya | "the stock that 'NAME' leaves starts N mm over its floor" (bahan kerja yang ditinggalkan oleh 'NAME' bermula di atas lantainya, pada jarak yang dinyatakan) | **Seat on the stock** pada barisnya dalam Issues |
 | Pemadanan dalam persediaan yang operasi terdahulunya sudah lapuk | bahan kerja yang ditinggalkan oleh persediaan terdahulu "is not known" (tidak diketahui) | jana operasi itu, kemudian padankan semula |
 | G97 melebihi kadaran cuk | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm" (memutarkan benda kerja melebihi had maksimum kaedah memegang benda kerja bagi persediaan itu) | kurangkan rpm mata alat, atau nyatakan kadaran sebenar cuk |
-| Kerja larik paksi C melebihi kadaran, atau tiada kadar C dinyatakan | "turns the work on the C axis ... over setup 'NAME''s workholding maximum" (memutarkan benda kerja pada paksi C melebihi had maksimum persediaan), atau "the machine states no C rate" (mesin tidak menyatakan kadar C) | nyatakan kadaran sebenar cuk atau kadar C mesin |
+| Pemutaran paksi C melebihi kadaran, atau tiada kadar C dinyatakan | "turns the work on the C axis ... over setup 'NAME''s workholding maximum" (memutarkan benda kerja pada paksi C melebihi had maksimum persediaan), atau "the machine states no C rate" (mesin tidak menyatakan kadar C) | nyatakan kadaran sebenar cuk atau kadar C mesin |
 | Menyunting bukaan lekapan yang diimport | "is not a built-in vise (an imported fixture has a fixed shape)" (bukan ragum terbina dalam; lekapan yang diimport mempunyai bentuk tetap) | modelkan bukaan yang akan anda gunakan, atau gunakan ragum terbina dalam |
 | Had di bawah 1 rpm atau melebihi siling | "a workholding maximum must be at least 1 rpm" (had maksimum kaedah memegang benda kerja mestilah sekurang-kurangnya nilai minimum itu) | taipkan kadaran sebenar |
 

@@ -13,7 +13,7 @@ aliases = ["guide/operations-3d/"]
 
 Halaman ini ialah rujukan untuk jenis-jenis dalam kumpulan **Milling 3D** pada reben [operasi](@/guide/operations/_index.md): 3D Pocket, 3D Finish dan Deburr. Untuk tab itu sendiri dan apa yang dipilih oleh satu klik, lihat halaman tersebut; untuk maksud sesuatu penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
-Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan bagi operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, pengisaran potong bawah dihidupkan, kelegaan 25 di atas bahagian atas bahan kerja, atas pada bahagian atas model, bawah pada bahagian bawah model, kedalaman pemotongan 5 dan jarak sisi antara larikan 3. Operasi yang ditukar jenisnya mengekalkan nombor yang sudah ada padanya. 3D Pocket baharu yang dicipta dengan mata alat menetapkan saiz heliks kemasukannya kepada 0.4 x jejari mata alat, dibundarkan kepada 0.01 mm dan dihadkan kepada jejari mata alat. Tanpa mata alat, jejari heliks awal ialah 1.
+Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan bagi operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, pengisaran potong bawah dihidupkan, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, atas pada bahagian atas model, bawah pada bahagian bawah model, kedalaman pemotongan (stepdown) 5 dan jarak sisi antara larikan 3. Operasi yang ditukar jenisnya mengekalkan nombor yang sudah ada padanya. 3D Pocket baharu yang dicipta dengan mata alat menetapkan saiz heliks kemasukannya kepada 0.4 x jejari mata alat, dibundarkan kepada 0.01 mm dan dihadkan kepada jejari mata alat. Tanpa mata alat, jejari heliks awal ialah 1.
 
 Ketiga-tiga jenis ini bekerja daripada model itu sendiri: kawasan kerjanya ialah bayang model dilihat dari atas, dan aras, permukaan serta tepi diambil daripada faset model. Deburr boleh mengecilkan set tepinya dengan rantaian yang dipilih, seperti yang diterangkan di bawah. 3D Pocket dan 3D Finish menerima tetapan Boundary pada tab Geometry (pembendungan, ofset, sempadan tambahan) untuk mengerjakan kawasan yang lebih kecil; **3D Pocket** juga menyokong muka dan tepi terlindung **Do not touch** (memastikan bahagian pemotong mata alat (flutes), batang dan pemegang alat kekal jauh daripadanya dalam setiap pemotongan, kemasukan, angkatan cangkerang, larikan baki dan gerakan penghubung pantas pada jarak **Clearance** yang dikonfigurasikan ditambah **Stock to leave**, diserlahkan dalam port pandang semasa dipilih). Deburr tidak mempunyai kawasan untuk disempadani.
 
@@ -23,7 +23,7 @@ Dalam persediaan pengisaran yang dijajarkan dengan bahagian, **3D Pocket**, **3D
 
 Setiap jenis memeriksa mata alatnya: 3D Pocket membuat pemotongan dengan pengisar hujung rata, muncung bebola atau muncung bulat (bull-nose), 3D Finish dengan muncung bebola (atau, dalam corak Waterline sahaja, pengisar hujung rata atau muncung bulat), Deburr dengan pemotong kisar serong. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), dan dokumen tanpa mata alat yang sesuai diberitahu supaya menambah satu ke dalam pustaka data mata alat.
 
-Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan bahan kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
+Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 <a id="3d-pocket"></a>
 
@@ -42,12 +42,12 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 **Pilihan:** tiada yang diperlukan; ia membuat larikan kasar di sekeliling seluruh model. Operasi sebelumnya dalam atur cara diambil kira: ia hanya membuat pemotongan di tempat bahan daripada operasi tersebut masih ada.
 
-Laluan larikan kasar seluruh model membersihkan sehingga ke garis bentuk bahan kerja, termasuk bahan kerja yang jauh di luar siluet model. Pada takuk yang terbuka di sisi, ia bergerak melepasi tepi terbuka supaya tidak meninggalkan rabung selebar jejari mata alat. Bahagian lain kekal dilindungi; laluan yang membuat pemotongan pada salah satunya menghasilkan amaran dan tidak boleh dipos. Kawasan yang dipilih dan yang dikawal oleh Boundary mengekalkan had yang dinyatakan. **3D Adaptive** menggunakan laluan larikan kasar yang sama ini dengan strategi suainya.
+Laluan larikan kasar seluruh model membersihkan sehingga ke garis bentuk bahan kerja, termasuk bahan kerja yang jauh di luar siluet model. Pada takuk yang terbuka di sisi, ia bergerak melepasi tepi terbuka supaya tidak meninggalkan rabung selebar jejari mata alat. Bahagian lain kekal dilindungi; laluan yang membuat pemotongan pada salah satunya menghasilkan amaran dan tidak boleh dipascaproses. Kawasan yang dipilih dan yang dikawal oleh Boundary mengekalkan had yang dinyatakan. **3D Adaptive** menggunakan laluan larikan kasar yang sama ini dengan strategi suainya.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
-| Ketinggian | Kedalaman pemotongan | 5 |
-| Ketinggian | Lompatan di bawah kelegaan (Z tarik balik) | mati: setiap gerakan penghubung naik ke Clearance Z |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
+| Ketinggian | Lompatan di bawah ketinggian kelegaan (Z tarik balik) | mati: setiap gerakan penghubung naik ke Clearance Z |
 | Laluan | Jarak sisi antara larikan | 3 |
 | Laluan | Basi pemesinan | 0 |
 | Laluan | Strategi | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
@@ -122,7 +122,7 @@ Apabila **Entry positions (pre-drilled)** dihidupkan, setiap aras bagi tangga ar
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Ketinggian | Top Z / Bottom Z | bahagian atas model / bahagian bawah model: satah gelang pertama dan satah aras terakhir |
-| Ketinggian | Lompatan di bawah kelegaan (Z tarik balik) | mati |
+| Ketinggian | Lompatan di bawah ketinggian kelegaan (Z tarik balik) | mati |
 | Laluan | Corak | Parallel |
 | Laluan | Ketinggian rabung | 0.05 |
 | Laluan | Toleransi perentas | Auto: suku daripada Cusp height |
@@ -157,7 +157,7 @@ Dengan **Ramp ring entries** dihidupkan, tanjakan gelang yang tidak dapat dibuat
 
 Dengan **Hop below clearance (Retract Z)** dihidupkan, gerakan penghubung antara dua gelang pada aras yang sama bergerak pada ketinggian tarik balik. CamCraft menyemak penghubung itu terhadap model dengan sapuan bebola. Jika penghubung itu akan menyentuh model, ia sebaliknya bergerak pada ketinggian kelegaan. Hanya ketinggian penghubung itu yang berubah. Penghubung yang tidak menyentuh model mengekalkan ketinggian tarik balik. Penurunan ke gelang seterusnya disemak dari ketinggian yang digunakan oleh penghubung itu.
 
-Dengan ball-nose, tiada kedalaman pemotongan: aras turun sebanyak 2 x sqrt(jejari mata alat x Cusp height), maka cusp di bawah bebola adalah lebih kurang sama dengan Cusp height (tinggi sedikit daripada nilai itu pada Cusp height yang kasar).
+Dengan ball-nose, tiada kedalaman pemotongan (stepdown): aras turun sebanyak 2 x sqrt(jejari mata alat x Cusp height), maka cusp di bawah bebola adalah lebih kurang sama dengan Cusp height (tinggi sedikit daripada nilai itu pada Cusp height yang kasar).
 
 **Pengisar hujung rata atau bull-nose (Waterline sahaja).** Pilih corak Waterline dan nyatakan **Stepdown**. Setiap aras dari Top hingga Bottom dibuat potongan sebagai gelung penuh mengelilingi bahagian itu dengan gerakan lurus, yang dirancang dengan bentuk mata alat itu sendiri, maka permukaan landai antara aras mengekalkan kesan tangga. Mata alat bergerak pantas tidak lebih rendah daripada 1 mm di atas puncak model dan bahan kerja, dan turun serta naik dari situ pada kadar suapan. Aras dirancang pada jejaring yang diimport dan disemak terhadapnya, sama seperti aras bagi mata alat bebola: jejaring STEP lalai boleh berada sehingga 0.005 mm di dalam permukaan sebenar, maka laluan alat yang tidak menyentuh jejaring boleh masuk ke dalam CAD sehingga sejauh itu. Verify menyemak potongan ini untuk gouge dengan mata alat sebenar dan mengukur bahan kerja yang ditinggalkannya. Kesan tangga antara aras dipaparkan sebagai nota scallop dan tidak menahan pascapemprosesan, maka Waterline yang bersih boleh dipascaproses. Bahan kerja di bucu yang lebih sempit daripada mata alat disebut dalam mesej ("... mm left near move <n> where the flat or bull-nose cannot form the model") dan menahan pascapemprosesan: gunakan mata alat yang jejarinya muat dengan bucu itu. Setiap corak lain menolak mata alat ini dengan namanya disebut dalam mesej. Pengisian bukaan, kemasukan bertanjakan, penghubung celah lurus, toleransi perentas yang dinyatakan, tetapan kawasan, muka yang dipilih, item 'Do not touch' dan pilihan titik mula atau keluar juga ditolak untuk mata alat ini dengan namanya disebut dalam mesej.
 
@@ -193,14 +193,14 @@ Corak-corak tersebut, mengikut urutan senarai Pattern:
 
 {{ <icon name="op-deburr" /> }} ![Paparan laluan mata alat pemotong yang mengikut tepi terdedah sebuah model 3D.](../../../operation-paths.svg#Deburr)
 
-**Untuk:** mematahkan tepi terdedah model dengan pemotong kisar serong (chamfer mill): bibir model terbuka, atau lipatan cembung tempat dua muka bertemu. Kon terletak pada tepi yang dipatahkan. Pilih operasi ini berbanding 2D Chamfer untuk pematahan ringan pada tepi model itu sendiri pada sebarang ketinggian; pilih 2D Chamfer untuk serong dengan lebar dan sudut yang dinyatakan pada tepi yang dipilih.
+**Untuk:** membuat serongan kecil (edge break) pada tepi terdedah model dengan pemotong kisar serong (chamfer mill): bibir model terbuka, atau lipatan cembung tempat dua muka bertemu. Kon terletak pada serongan kecil itu. Pilih operasi ini berbanding 2D Chamfer untuk serongan ringan pada tepi model itu sendiri pada sebarang ketinggian; pilih 2D Chamfer untuk serong dengan lebar dan sudut yang dinyatakan pada tepi yang dipilih.
 
 **Pilihan:** rantaian tepi memilih hanya tepi terdedah pada rantaian tersebut. Dengan seluruh model, atau pilihan yang tidak mengandungi rantaian tepi, Deburr mencari tepi secara automatik. Pilihan muka menamakan model; pilihan itu tidak mengehadkan pergerakan mata alat kepada muka tersebut. Tetapan sempadan ditolak: tiada kawasan untuk disempadankan. Tetapan saiz dan bilangan larikan berada pada Geometry; tiada tab Passes atau Lead in / Lead out yang berasingan.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Geometri | Mod pematahan | Constant width (atau Constant depth) |
-| Geometri | Lebar patah tepi | 0.5; dipaparkan dalam mod Constant width |
+| Geometri | Lebar serongan tepi (edge break) | 0.5; dipaparkan dalam mod Constant width |
 | Geometri | Kedalaman pematahan | 0.25; dipaparkan dalam mod Constant depth |
 | Geometri | Profil pematahan | Chamfer, iaitu serong (Round ditolak dengan pemotong kisar serong (chamfer mill) semasa) |
 | Geometri | Bilangan larikan | 1 (1 hingga 100) |
@@ -212,11 +212,11 @@ Corak-corak tersebut, mengikut urutan senarai Pattern:
 
 Pada **Geometry**, **Constant width** mengekalkan **lebar perentas** serong merentasi tepi itu. **Constant depth** mengekalkan kedalaman serenjang dari tepi asal ke muka serong. Kedua-duanya bukan ofset Z langsung bagi hujung mata alat: CamCraft mencari titik sentuhan kon dengan kedua-dua muka yang bersebelahan. Bibir terbuka menggunakan muka kedua maya yang ortogon. Muka yang tidak mempunyai sentuhan kon yang sah akan ditolak, bukannya diberi pemotongan anggaran.
 
-Contohnya, perentas 0.5 mm pada tepi 90 darjah mempunyai kedalaman pematahan serenjang 0.25 mm. Tetapkan **Number of passes** kepada 2 untuk mencapai pematahan itu dalam dua langkah yang sama saiz, dari cetek ke saiz penuh. Setiap larikan membuat tarik balik ke ketinggian kelegaan sebelum masuk semula. **Constant width** melangkau baji yang lebih tajam daripada 30 darjah; **Constant depth** melangkau baji yang lebih rata daripada 150 darjah. Nota laluan alat melaporkan tepi yang dilangkau ini.
+Contohnya, perentas 0.5 mm pada tepi 90 darjah mempunyai kedalaman serongan tepi (edge break) serenjang 0.25 mm. Tetapkan **Number of passes** kepada 2 untuk mencapai serongan itu dalam dua langkah yang sama saiz, dari cetek ke saiz penuh. Setiap larikan membuat tarik balik ke ketinggian kelegaan sebelum masuk semula. **Constant width** melangkau baji yang lebih tajam daripada 30 darjah; **Constant depth** melangkau baji yang lebih rata daripada 150 darjah. Nota laluan alat melaporkan tepi yang dilangkau ini.
 
 Satah **Window Top Z / Window Bottom Z** mengehadkan hujung mata alat, bukan tepi itu sendiri. Tepi yang terkeluar dari tetingkap dipendekkan di sepanjang garisnya sendiri supaya hanya bahagian di dalam tetingkap yang tinggal. Setiap larikan mesti muat: "a pass leaves the tip window" bermaksud lebarkan tetingkap atau gunakan lebih sedikit larikan. **Round** kekal tidak tersedia dengan pemotong kisar serong (chamfer mill) berkon tajam: "a Round break profile needs a ball-tipped cutter"; pilih **Chamfer**.
 
-**Perubahan fail yang tidak serasi:** format projek versi 76 menyimpan saiz pematahan yang baharu. Memuatkan Deburr versi 75 atau lebih awal mendarabkan lebar lamanya dengan sqrt(2), menukarkan jarak undur lama kepada lebar perentas pada tepi 90 darjah, dan memilih satu larikan Chamfer (serong) Constant width. Contohnya, lebar lama 0.5 mm menjadi kira-kira 0.7071 mm. Binaan yang lebih lama tidak dapat membaca format projek yang lebih baharu; simpan salinan lama jika perlu dan jana semula Deburr untuk menyemak sentuhan muka sebenarnya sebelum menjalankan pascapemproses.
+**Perubahan fail yang tidak serasi:** format projek versi 76 menyimpan cara baharu untuk menyatakan saiz serongan tepi (edge break). Memuatkan Deburr versi 75 atau lebih awal mendarabkan lebar lamanya dengan sqrt(2), menukarkan jarak undur lama kepada lebar perentas pada tepi 90 darjah, dan memilih satu larikan Chamfer (serong) Constant width. Contohnya, lebar lama 0.5 mm menjadi kira-kira 0.7071 mm. Binaan yang lebih lama tidak dapat membaca format projek yang lebih baharu; simpan salinan lama jika perlu dan jana semula Deburr untuk menyemak sentuhan muka sebenarnya sebelum menjalankan pascapemproses.
 
 Pada Geometry, **Exclude the picked edges** menambahkan rantaian tepi yang dipilih ke senarai pengecualian. Tepi yang dikecualikan kekal tajam, termasuk apabila tepi itu juga dipilih untuk dipotong. Rantaian dikecualikan yang hilang akan ditolak, dan mesej penolakan menamakan rantaian itu.
 

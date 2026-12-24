@@ -14,7 +14,7 @@ Halaman ini ialah rujukan untuk **Profil Laser**, satu-satunya jenis dalam kumpu
 
 Panjang dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min), masa dalam saat, kuasa dalam peratus daripada maksimum sumber laser.
 
-Warna biru menunjukkan pergerakan operasi; warna kelabu menunjukkan bahan kerja. Rajah skematik ini bukan laluan alat NC yang dijana dan tidak mempunyai skala.
+Warna biru menunjukkan pergerakan operasi; warna kelabu menunjukkan benda kerja. Rajah skematik ini bukan laluan alat NC yang dijana dan tidak mempunyai skala.
 
 ## Mesin, mata alat dan pascapemproses
 
@@ -41,7 +41,7 @@ Pascapemproses menolak, dengan mesej yang menyebutnya, seksyen yang tidak mempun
 | Geometri | Arah | Luar CW, lubang CCW; atau Reversed: luar CCW, lubang CW |
 | Geometri | Sisi larian terbuka | Pada garis tengah |
 | Geometri | Hantar lengkok sebagai garisan | mati (toleransi garisan 0.01 apabila dihidupkan) |
-| Ketinggian | Kelegaan (alur laser dimatikan) / Bahagian atas kepingan / Bahagian bawah kepingan | daripada persediaan |
+| Ketinggian | Ketinggian kelegaan (alur laser dimatikan) / Bahagian atas kepingan / Bahagian bawah kepingan | daripada persediaan |
 | Laluan | Tahan dengan tab | mati |
 | Lead in / Lead out | Bentuk gerakan masuk/keluar | Lengkok |
 | Lead in / Lead out | Panjang gerakan masuk / Panjang gerakan keluar | 2 / 1 |
@@ -51,15 +51,15 @@ Pascapemproses menolak, dengan mesej yang menyebutnya, seksyen yang tidak mempun
 
 **Kerf.** Laluan alat ialah pusat alur laser: setiap gerakan memotong berada sejauh separuh kerf daripada bahagian, di sebelah buangan. Satu potongan telus dibuat pada bahagian atas kepingan; tiada langkah kedalaman.
 
-**Jambatan penahan.** **Hold with tabs** meninggalkan celah tidak dipotong selebar **Tab width** yang menahan bahagian di dalam kepingan logam. **Automatic tabs** meletakkan sebilangan jambatan penahan, atau satu jambatan pada setiap jarak selang, secara sekata di sekeliling setiap kontur luar, jauh daripada bucu tajam. Dengan jarak selang, tiada potongan antara dua jambatan yang lebih panjang daripada jarak selang itu: jika sesuatu jambatan mesti dialihkan dari bucu, CamCraft menambah satu jambatan lagi. Kedudukan jambatan menahan kontur yang paling hampir dengan X, Y kedudukan itu. Tindihan tetapan kontur memberikan jambatan automatik tersendiri kepada kontur yang paling hampir dengan titiknya, atau tiada langsung. **Suppress an automatic tab** (tab Passes) menggugurkan jambatan automatik yang paling hampir dengan titik yang anda berikan, dalam lingkungan lebar jambatan ditambah jejari alur potongan, supaya jambatan itu tidak dibuat; jambatan lain kekal di tempatnya. Titik yang tidak merujuk kepada mana-mana jambatan automatik, atau dua titik yang merujuk kepada jambatan yang sama, ditolak dengan menyebut namanya. MCP `edit_operation` menetapkan senarai itu dengan `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (tab Passes) mengalihkan jambatan automatik pertama setiap kontur sejauh nilai ini di sepanjang potongannya dari tengah tepi yang paling panjang; jambatan lain mengikutinya, bilangannya kekal, dan ofset itu berpusing mengelilingi kontur. 0 (nilai lalai) meletakkan jambatan di tempat asalnya seperti biasa. MCP `edit_operation` menetapkannya dengan `{"tabs": {"start_offset": 10}}`.
+**Jambatan penahan.** **Hold with tabs** meninggalkan celah tidak dipotong selebar **Tab width** yang menahan bahagian di dalam kepingan. **Automatic tabs** meletakkan sebilangan jambatan penahan, atau satu jambatan pada setiap jarak selang, secara sekata di sekeliling setiap kontur luar, jauh daripada bucu tajam. Dengan jarak selang, tiada potongan antara dua jambatan yang lebih panjang daripada jarak selang itu: jika sesuatu jambatan mesti dialihkan dari bucu, CamCraft menambah satu jambatan lagi. Kedudukan jambatan menahan kontur yang paling hampir dengan X, Y kedudukan itu. Tindihan tetapan kontur memberikan jambatan automatik tersendiri kepada kontur yang paling hampir dengan titiknya, atau tiada langsung. **Suppress an automatic tab** (tab Passes) menggugurkan jambatan automatik yang paling hampir dengan titik yang anda berikan, dalam lingkungan lebar jambatan ditambah jejari alur potongan, supaya jambatan itu tidak dibuat; jambatan lain kekal di tempatnya. Titik yang tidak merujuk kepada mana-mana jambatan automatik, atau dua titik yang merujuk kepada jambatan yang sama, ditolak dengan menyebut namanya. MCP `edit_operation` menetapkan senarai itu dengan `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (tab Passes) mengalihkan jambatan automatik pertama setiap kontur sejauh nilai ini di sepanjang potongannya dari tengah tepi yang paling panjang; jambatan lain mengikutinya, bilangannya kekal, dan ofset itu berpusing mengelilingi kontur. 0 (nilai lalai) meletakkan jambatan di tempat asalnya seperti biasa. MCP `edit_operation` menetapkannya dengan `{"tabs": {"start_offset": 10}}`.
 
 **Gelung bucu dan pemotongan lebih.** Seperti pada [Plasma Profile](@/guide/operations/operations-plasma.md), bucu luar yang membelokkan potongan sebanyak sudut yang dinyatakan atau lebih boleh mendapat gelung segi tiga atau lengkok di dalam sekerap, dan **pemotongan lebih** memotong setiap kontur tertutup melepasi titik mulanya. Kedua-duanya ditetapkan melalui MCP (`corner_loops` dan `overcut`), ditolak dengan pampasan **In control**, dan dinilai terhadap bahagian itu serta bahagian jirannya dengan mengambil kira alur potongan. Gelung yang tidak mempunyai ruang akan dipendekkan, atau ditolak dengan menyebut namanya.
 
 **Kuasa.** Kuasa ialah peratusan daripada kuasa maksimum punca: lebih daripada 0 dan paling banyak 100. Halaman menyebut kuasa yang berada di luar julat itu, dan arahan menolaknya.
 
-**Kadar suapan.** Nyatakan kuasa dan kadar suapan untuk bahan dan ketebalan kepingan logam daripada data pemotongan punca. Nilai lalai hanyalah titik permulaan.
+**Kadar suapan.** Nyatakan kuasa dan kadar suapan untuk bahan dan ketebalan kepingan daripada data pemotongan punca. Nilai lalai hanyalah titik permulaan.
 
-**Penolakan lazim:** "laser profile: no contour to cut" (tiada kontur untuk dipotong); "laser profile: the power must be more than 0 and at most 100 % of the source's maximum (it is ...)" (kuasa berada di luar julat yang dibenarkan); "laser profile: the kerf width must be a positive number (it is ...)" (lebar alur potongan mesti nombor positif); "laser profile: the sheet's bottom (...) stands above its top (...)" (bahagian bawah kepingan logam berada di atas bahagian atasnya).
+**Penolakan lazim:** "laser profile: no contour to cut" (tiada kontur untuk dipotong); "laser profile: the power must be more than 0 and at most 100 % of the source's maximum (it is ...)" (kuasa berada di luar julat yang dibenarkan); "laser profile: the kerf width must be a positive number (it is ...)" (lebar alur potongan mesti nombor positif); "laser profile: the sheet's bottom (...) stands above its top (...)" (bahagian bawah kepingan berada di atas bahagian atasnya).
 
 ---
 

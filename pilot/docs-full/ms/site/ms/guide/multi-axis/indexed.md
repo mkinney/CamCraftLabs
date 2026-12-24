@@ -43,16 +43,16 @@ Apabila persediaan kedua membawa bahan kerja daripada model dan memusingkannya d
 
 ## Perkara yang disemak
 
-- Semakan mesin semasa pascaproses: condong pada mesin yang tidak menyatakan paksi putar boleh condong, sudut di luar jarak gerakan sesuatu paksi putar, dan pose yang tidak dapat dicapai oleh satu-satunya paksi putar mesin, masing-masing disebut dalam mesej dan menghalang pascaproses.
+- Semakan mesin semasa pascaproses: condong pada mesin yang tidak menyatakan paksi putar pencondong, sudut di luar jarak gerakan sesuatu paksi putar, dan pose yang tidak dapat dicapai oleh satu-satunya paksi putar mesin, masing-masing disebut dalam mesej dan menghalang pascaproses.
 - Pampasan mata alat di pihak pengawal tidak berfungsi pada 2D Contour yang condong: pilih **In computer**.
 - Batang mata alat dan pemegang alat terhadap bahagian dan lekapan di sepanjang gerakan condong.
 - Ayunan indeks: lihat [Semakan](@/guide/multi-axis/checks.md).
 
-![Contoh pengilangan muka berindeks CamCraft yang tidak selamat dengan amaran pemotongan yang termasuk ke dalam bahagian (gouge) pada bahan kerja segi empat tepat](../../../images/guide/op-indexed-3plus2.png)
+![Contoh pengilangan muka berindeks CamCraft yang tidak selamat dengan amaran pemotongan yang termasuk ke dalam bahagian (gouge) pada benda kerja segi empat tepat](../../../images/guide/op-indexed-3plus2.png)
 
 **Contoh tidak selamat. Jangan lakukan pascaproses atau pemesinan.** Tangkapan skrin menunjukkan laluan yang lebih awal bagi `Indexed Face1` dalam `examples/guide-multiaxis.camproj`. Ia menunjukkan **30 amaran pemotongan yang termasuk ke dalam bahagian** di tempat mata alat menceroboh permukaan kemasan yang dilindungi dan **1 amaran lintasan pertama terlalu rendah**. Selepas pertukaran mata alat, lintasan pertama boleh melalui mana-mana bahagian bahan kerja. Dalam tangkapan skrin itu, bucu tertinggi berada 11.114 mm dari titik asal satah di sepanjang paksi mata alat yang condong, dan ketinggian kelegaan hanya 10 mm di sepanjang paksi tersebut.
 
-Operasi yang disimpan kini menetapkan ketinggian kelegaan kepada 34 mm dan Top Z kepada 30 mm, dengan kedalaman pemotongan 1.5 mm. Dalam rujukan ketinggian operasi tersebut, bucu tertinggi bahan kerja berada pada 31.114 mm. Pemotongan pertama membuang paling banyak 1.114 mm bahan kerja, dan ketinggian kelegaan berada di atas bucu itu. Laluan yang dijana semula masih mempunyai **51 amaran pemotongan yang termasuk ke dalam bahagian** di tempat ia melintasi permukaan kemasan yang dilindungi. Pascapemproses menolak projek selagi amaran ini masih ada.
+Operasi yang disimpan kini menetapkan ketinggian kelegaan kepada 34 mm dan Top Z kepada 30 mm, dengan kedalaman pemotongan (stepdown) 1.5 mm. Dalam rujukan ketinggian operasi tersebut, bucu tertinggi bahan kerja berada pada 31.114 mm. Pemotongan pertama membuang paling banyak 1.114 mm bahan kerja, dan ketinggian kelegaan berada di atas bucu itu. Laluan yang dijana semula masih mempunyai **51 amaran pemotongan yang termasuk ke dalam bahagian** di tempat ia melintasi permukaan kemasan yang dilindungi. Pascapemproses menolak projek selagi amaran ini masih ada.
 
 Untuk persediaan pemesinan, tetapkan ketinggian kelegaan di atas bahan kerja dan semua lekapan. Jajarkan satah condong dan titik asalnya dengan muka yang dimaksudkan, kemudian betulkan kedalaman pemotongan dan sempadan pemotongan supaya mata alat tidak menyentuh model siap yang dilindungi. Jana semula laluan mata alat pemotong dan pastikan tiada amaran pemotongan yang termasuk ke dalam bahagian atau amaran perlanggaran sebelum pascaproses atau pemesinan. Atur cara berpose yang dilaporkan oleh simulasi bahan kerja sebagai "not judged" (tidak dinilai) belum lulus semakan keselamatan. Lihat [Semakan](@/guide/multi-axis/checks.md).
 

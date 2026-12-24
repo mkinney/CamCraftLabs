@@ -26,7 +26,7 @@ weight = 4
 
 - **Stock to leave** pada tab Passes ialah basi kemasan: larikan kasar berhenti sebelum sampai ke model sebanyak jumlah itu, dan operasi yang kemudian membuat kemasannya. Letakkan kemasan pada urutan terakhir; lihat [Urutan operasi](@/guide/check-and-post/order-of-operations.md).
 - **Contour tabs** (bilangan, lebar dan tinggi jambatan kecil bahan penahan bahagian) memastikan bahagian yang dipotong profilnya kekal melekat pada bahan kerja semasa pemotongan garis bentuknya.
-- **Jarak sisi antara laluan, kedalaman pemotongan dan sentuhan pemotong** ditetapkan bagi setiap operasi, jadi larikan penyudahan ringan pada dinding nipis ialah operasi berasingan dengan tetapannya sendiri.
+- **Jarak sisi antara laluan, kedalaman pemotongan (stepdown) dan sentuhan pemotong** ditetapkan bagi setiap operasi, jadi larikan penyudahan ringan pada dinding nipis ialah operasi berasingan dengan tetapannya sendiri.
 - **Pemegang alat dan juntaian** disimpan pada mata alat, dan perlanggaran dengannya diperiksa ([Pemilihan mata alat](@/guide/fundamentals/tool-selection.md)).
 - **Workholding** dan lekapan tergolong dalam persediaan, dan perlanggaran dengan lekapan diperiksa; lihat [Kaedah memegang benda kerja](@/guide/set-up/workholding.md).
 

@@ -14,7 +14,7 @@ Halaman ini ialah rujukan untuk **Profil Jet Air**, satu-satunya jenis dalam kum
 
 Panjang dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min), masa dalam saat.
 
-Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan bahan kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
+Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 ## Mesin, mata alat dan pascapemproses
 
@@ -39,22 +39,22 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 | Geometri | Arah | Luar CW, lubang CCW; atau Reversed: luar CCW, lubang CW |
 | Geometri | Sisi larian terbuka | Pada garis tengah |
 | Geometri | Hantar lengkok sebagai garisan | mati (toleransi garisan 0.01 apabila dihidupkan) |
-| Ketinggian | Kelegaan (jet dimatikan) / Atas kepingan / Bawah kepingan | daripada persediaan |
+| Ketinggian | Ketinggian kelegaan (jet dimatikan) / Atas kepingan / Bawah kepingan | daripada persediaan |
 | Laluan | Tahan dengan tab | mati |
 | Lead in / Lead out | Bentuk gerakan masuk/keluar | Lengkok |
 | Lead in / Lead out | Panjang gerakan masuk / Panjang gerakan keluar | 3 / 2 |
 | Kadar suapan | Kadar suapan potongan | 100 |
 | Kadar suapan | Masa penembusan / Lengah pelelas | 1 / 0 |
 
-**Lebar potongan (kerf).** Laluan itu ialah pusat jet: setiap gerakan pemotongan berada pada jarak separuh lebar potongan (kerf) dari bahagian, di sebelah sisa. Satu potongan telus dibuat pada permukaan atas kepingan logam; tiada langkah kedalaman.
+**Lebar potongan (kerf).** Laluan itu ialah pusat jet: setiap gerakan pemotongan berada pada jarak separuh lebar potongan (kerf) dari bahagian, di sebelah sisa. Satu potongan telus dibuat pada permukaan atas kepingan; tiada langkah kedalaman.
 
-**Jambatan penahan.** **Hold with tabs** meninggalkan celah tidak dipotong selebar **Tab width** yang menahan bahagian di dalam kepingan logam. **Automatic tabs** meletakkan sebilangan jambatan penahan, atau satu jambatan pada setiap jarak selang, secara sekata di sekeliling setiap kontur luar, jauh daripada bucu tajam. Dengan jarak selang, tiada potongan antara dua jambatan yang lebih panjang daripada jarak selang itu: jika sesuatu jambatan mesti dialihkan dari bucu, CamCraft menambah satu jambatan lagi. Kedudukan jambatan menahan kontur yang paling hampir dengan X, Y kedudukan itu. Tindihan tetapan kontur memberikan jambatan automatik tersendiri kepada kontur yang paling hampir dengan titiknya, atau tiada langsung. **Suppress an automatic tab** (tab Passes) menggugurkan jambatan automatik yang paling hampir dengan titik yang anda berikan, dalam lingkungan lebar jambatan ditambah jejari alur potongan, supaya jambatan itu tidak dibuat; jambatan lain kekal di tempatnya. Titik yang tidak merujuk kepada mana-mana jambatan automatik, atau dua titik yang merujuk kepada jambatan yang sama, ditolak dengan menyebut namanya. MCP `edit_operation` menetapkan senarai itu dengan `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (tab Passes) mengalihkan jambatan automatik pertama setiap kontur sejauh nilai ini di sepanjang potongannya dari tengah tepi yang paling panjang; jambatan lain mengikutinya, bilangannya kekal, dan ofset itu berpusing mengelilingi kontur. 0 (nilai lalai) meletakkan jambatan di tempat asalnya seperti biasa. MCP `edit_operation` menetapkannya dengan `{"tabs": {"start_offset": 10}}`.
+**Jambatan penahan.** **Hold with tabs** meninggalkan celah tidak dipotong selebar **Tab width** yang menahan bahagian di dalam kepingan. **Automatic tabs** meletakkan sebilangan jambatan penahan, atau satu jambatan pada setiap jarak selang, secara sekata di sekeliling setiap kontur luar, jauh daripada bucu tajam. Dengan jarak selang, tiada potongan antara dua jambatan yang lebih panjang daripada jarak selang itu: jika sesuatu jambatan mesti dialihkan dari bucu, CamCraft menambah satu jambatan lagi. Kedudukan jambatan menahan kontur yang paling hampir dengan X, Y kedudukan itu. Tindihan tetapan kontur memberikan jambatan automatik tersendiri kepada kontur yang paling hampir dengan titiknya, atau tiada langsung. **Suppress an automatic tab** (tab Passes) menggugurkan jambatan automatik yang paling hampir dengan titik yang anda berikan, dalam lingkungan lebar jambatan ditambah jejari alur potongan, supaya jambatan itu tidak dibuat; jambatan lain kekal di tempatnya. Titik yang tidak merujuk kepada mana-mana jambatan automatik, atau dua titik yang merujuk kepada jambatan yang sama, ditolak dengan menyebut namanya. MCP `edit_operation` menetapkan senarai itu dengan `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (tab Passes) mengalihkan jambatan automatik pertama setiap kontur sejauh nilai ini di sepanjang potongannya dari tengah tepi yang paling panjang; jambatan lain mengikutinya, bilangannya kekal, dan ofset itu berpusing mengelilingi kontur. 0 (nilai lalai) meletakkan jambatan di tempat asalnya seperti biasa. MCP `edit_operation` menetapkannya dengan `{"tabs": {"start_offset": 10}}`.
 
 **Gelung bucu dan pemotongan lebih.** Seperti pada [Plasma Profile](@/guide/operations/operations-plasma.md), bucu luar yang membelokkan potongan sebanyak sudut yang dinyatakan atau lebih boleh mendapat gelung segi tiga atau lengkok di dalam sekerap, dan **pemotongan lebih** memotong setiap kontur tertutup melepasi titik mulanya. Kedua-duanya ditetapkan melalui MCP (`corner_loops` dan `overcut`), ditolak dengan pampasan **In control**, dan dinilai terhadap bahagian itu serta bahagian jirannya dengan mengambil kira alur potongan. Gelung yang tidak mempunyai ruang akan dipendekkan, atau ditolak dengan menyebut namanya.
 
 **Gerakan masuk dan keluar.** Penembusan dibuat di dalam sisa. Gerakan masuk atau keluar yang tidak mempunyai ruang di sebelah bahagian akan dipendekkan, dan lubang yang sempit ditembusi di pusatnya.
 
-**Kadar suapan.** Nyatakan data pemotongan bagi bahan dan ketebalan kepingan logam daripada resipi muncung. Kadar suapan dan masa penembusan lalai hanyalah permulaan yang selamat.
+**Kadar suapan.** Nyatakan data pemotongan bagi bahan dan ketebalan kepingan daripada resipi muncung. Kadar suapan dan masa penembusan lalai hanyalah permulaan yang selamat.
 
 **Penolakan biasa:** "waterjet profile: no contour to cut" (tiada kontur untuk dipotong); "waterjet profile: the sheet's bottom (...) stands above its top (...)" (bahagian bawah kepingan berada di atas bahagian atasnya); "the kerf width must be a positive number (it is ...)" (lebar potongan (kerf) mestilah nombor positif); "the cut feed must be a positive number (it is ...)" (kadar suapan pemotongan mestilah nombor positif).
 

@@ -45,7 +45,7 @@ Lima langkah itu sama untuk setiap jenis mesin. Yang berbeza ialah cara mesin me
 
 | Jenis | Membuang bahan dengan | Contoh mesin | Dalam CamCraft |
 |---|---|---|---|
-| Mesin kisar (3 paksi) | pemotong yang berputar, bahagian ditetapkan | Tormach 770MX dan 1100MX, Haas VF-2, Makera Carvera, mesin kisar LinuxCNC | Ya |
+| Mesin kisar (3 paksi) | pemotong yang berputar, bahagian tetap tidak bergerak | Tormach 770MX dan 1100MX, Haas VF-2, Makera Carvera, mesin kisar LinuxCNC | Ya |
 | Mesin kisar dengan paksi ke-4 atau ke-5 | pemotong serta meja putar atau kepala condong | Tormach dengan microARC 4 | Ya: 3+1, 4 paksi dan 5 paksi (lihat [Berbilang paksi](@/guide/multi-axis/_index.md)) |
 | Router | spindal laju di atas meja rata yang besar | Sienci AltMill, Tormach 24R | Ya |
 | Mesin larik | mata alat yang tetap, bahagian berputar | Tormach 8L, 15L, 15LX | Ya: kerja larik (lihat [Melarik](@/guide/operations/operations-turning.md)) |

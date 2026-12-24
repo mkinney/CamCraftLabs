@@ -218,7 +218,7 @@ CamCraft membaca nombor mata alat (1–1000), diameter, perihalan dan token pili
 
 ### Hurco WinMax (.TCM)
 
-**Import library…** juga membaca pustaka mata alat XML `.TCM` Hurco WinMax, dengan mengekalkan nombor mata alat, nama, diameter, bilangan lurah, panjang lurah/mata alat, sudut, jejari hujung, pic bebenang, nama pengilang dan `AbsoluteGaugeLength` (sebagai panjang tolok pemegang mata alat). Kod `ToolType` Hurco dipetakan secara ketat kepada jenis mata alat CamCraft; mana-mana jenis mata alat WinMax yang tiada jenis sepadan dalam CamCraft (seperti pemotong alur kunci, ekor merpati, pembulat sudut atau spotface belakang) ditolak dengan namanya disebut, bukan diteka.
+**Import library…** juga membaca pustaka mata alat XML `.TCM` Hurco WinMax, dengan mengekalkan nombor mata alat, nama, diameter, bilangan mata pemotong (flute), panjang bahagian pemotong/mata alat, sudut, jejari hujung, pic bebenang, nama pengilang dan `AbsoluteGaugeLength` (sebagai panjang tolok pemegang mata alat). Kod `ToolType` Hurco dipetakan secara ketat kepada jenis mata alat CamCraft; mana-mana jenis mata alat WinMax yang tiada jenis sepadan dalam CamCraft (seperti pemotong alur kunci, ekor merpati, pembulat sudut atau spotface belakang) ditolak dengan namanya disebut, bukan diteka.
 
 **Export library…** dengan sambungan `.TCM` menulis XML UTF-8 dengan BOM dan penamat baris CRLF yang hanya mengandungi medan geometri mata alat yang dimiliki CamCraft. Keadaan pengawal (`UsedTime`, `Flags`, `GeometryFlags` dan indeks ofset kuar) ditinggalkan supaya pengimportan ke dalam WinMax tidak menetapkan semula hayat mata alat atau data kuar. Penerimaan fail `.TCM` separa yang dieksport pada pengawal WinMax 9.01 masih memerlukan pengesahan pada mesin.
 

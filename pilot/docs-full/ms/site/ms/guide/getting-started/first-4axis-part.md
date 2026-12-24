@@ -183,7 +183,7 @@ G0 X-0.4 Y0 Z0.875
 Bacalah mengikut urutan ini:
 
 - **Pengindeksan.** `G53 G0 Z0` mengangkat Z ke kedudukan tertinggi jarak gerakannya. Kemudian `G0 A-90` memutarkan meja, bersendirian pada barisnya. Tiada perkataan A pada gerakan pemotongan.
-- **Dua nota** sebelum pengindeksan pertama memberitahu operator di mana G54 mesti berada, dan bahawa atur cara tidak menulis sebarang kod pengapit. microARC 4 tidak mempunyai pengapit.
+- **Dua nota** sebelum pengindeksan pertama memberitahu operator di mana G54 mesti berada, dan bahawa atur cara tidak menulis sebarang kod pengapit paksi putar. microARC 4 tidak mempunyai pengapit paksi putar.
 - **Pemotongan.** Selepas pengindeksan, Z ialah jarak dari garis tengah. Pada A-90, pusat mata alat bergerak dari X-0.9 ke X-0.4 pada Z0.355. Kulit bar pada Z0.375 ialah bahagian atas bahan kerja.
 - Spindal kekal hidup. Empat rataan itu menggunakan T1 pada 6000 rpm. Di antara rataan tersebut, atur cara tidak menulis `M5`, tidak menulis `S6000 M3` yang baharu dan tidak menulis `M9`. Hanya pengindeksan mengangkat Z ke kedudukan tertinggi jarak gerakannya.
 
@@ -275,8 +275,8 @@ Simulator tidak menunjukkan cuk anda, panjang mata alat anda atau arah putaran m
 
 1. **Semak arah A.** Dalam MDI, dengan mata alat jauh daripada sebarang halangan, jalankan `G0 A90` dari A0. Sisi bar yang menghadap anda (depan) mesti naik ke atas. Jika bahagian belakang yang naik, berhenti: arah putaran adalah terbalik bagi pascapemproses ini. Jangan jalankan atur cara.
 2. **Semak nat collet terhadap cuk.** Rataan A90 menjangkau paling jauh ke arah cuk. Pusat mata alatnya mencapai X-1 pada Z0.357. Semak kelegaan nat pada kedudukan itu dengan 1.5 in bar terkeluar daripada rahang.
-3. **Semak ayunan di bahagian atas Z.** Gerakkan Z secara jog hingga ke kedudukan tertinggi jarak gerakannya (`G53 G0 Z0`) dan pastikan hujung mata alat dan nat melepasi bar, cuk dan rahang sepanjang satu pusingan penuh A. Semakan ayunan indeks hanya mengetahui bahan kerja dan bahagian.
-4. **Ketahui kedudukan G30 anda.** Setiap pertukaran mata alat pergi ke kedudukan G30 yang disimpan, dan A boleh berputar di situ. Kekalkan Z bagi G30 yang disimpan pada kedudukan tertinggi jarak gerakannya, dan pastikan mata alat melepasi bahagian pada A yang disimpan.
+3. **Semak ayunan di bahagian atas Z.** Gerakkan Z secara jog hingga ke kedudukan tertinggi jarak gerakannya (`G53 G0 Z0`) dan pastikan hujung mata alat dan nat tidak akan menyentuh bar, cuk dan rahang sepanjang satu pusingan penuh A. Semakan ayunan indeks hanya mengetahui bahan kerja dan bahagian.
+4. **Ketahui kedudukan G30 anda.** Setiap pertukaran mata alat pergi ke kedudukan G30 yang disimpan, dan A boleh berputar di situ. Kekalkan Z bagi G30 yang disimpan pada kedudukan tertinggi jarak gerakannya, dan pastikan mata alat tidak akan menyentuh bahagian pada A yang disimpan.
 5. **Lakukan pemotongan udara dahulu.** Alihkan Z bagi G54 ke atas sebanyak 1 in dan jalankan atur cara dengan override kadar suapan dan override pergerakan pantas yang kedua-duanya rendah, dalam mod blok tunggal. Perhatikan setiap baris `G0 A`.
 6. **Pemotongan.** Kemudian kembalikan Z bagi G54 ke tempat asalnya dan lakukan pemotongan pada bahagian itu. Sentiasa letakkan tangan pada butang tahan hantaran (feed hold). Pada X-0.68 in, ukur 0.712 in merentasi rataan A-90 dan A90. Pada X-0.35 in, ukur 0.714 in merentasi rataan A0 dan A180.
 
@@ -289,7 +289,7 @@ Simulator tidak menunjukkan cuk anda, panjang mata alat anda atau arah putaran m
 | Kes | Mesej penolakan mengandungi |
 |---|---|
 | A berubah dalam satu operasi, tetapi fail mesin tidak menyatakan sebarang kadar A | `simultaneous 4-axis motion` ... `states no A feed rate` |
-| A terus berputar dalam satu arah melepasi jarak gerakan A (bacaan A terus bertambah, PathPilot tidak menggulungnya semula) | `A counts on through 360` |
+| A terus berputar dalam satu arah melepasi jarak gerakan A (bacaan A terus bertambah, PathPilot tidak mengembalikannya kepada sifar selepas satu pusingan penuh) | `A counts on through 360` |
 | Kecondongan yang tidak boleh dihasilkan oleh paksi A mengelilingi X (senget B atau C) | `the A axis about X cannot reach it` |
 | Sudut A di luar jarak gerakan paksi dalam fail mesin | `is beyond the A axis travel` |
 | Lengkok dalam operasi berindeks | `arc on an indexed A` ... `the indexed frame posts lines only` |

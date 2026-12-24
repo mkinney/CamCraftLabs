@@ -17,7 +17,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Keupayaan.** Topeng (mask) yang diisytiharkan oleh pascapemproses `.cps` dalam manifesnya: 1 untuk pengisaran dan 2 untuk kerja larik. Pascapemproses yang tidak mengisytiharkan topeng dianggap tidak menyokong kerja larik, jadi CamCraft tidak pernah meneka apa yang difahami oleh sesuatu dialek. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md#post-processors).
 
-**Stok bawaan.** Bahan yang ditinggalkan oleh sesuatu persediaan. Persediaan kemudian boleh mengambilnya sebagai sumber stoknya dan bukannya stok mentah, supaya penentusahan dan pemesinan baki melihat bahan yang telah dibuang. Persediaan baharu juga boleh membawa stok dan ofset kerja daripada persediaan aktif. Lihat [Persediaan](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+**Bahan kerja bawaan (carried stock).** Bahan yang ditinggalkan oleh sesuatu persediaan. Persediaan kemudian boleh mengambilnya sebagai sumber bahan kerjanya dan bukannya bahan kerja mentah, supaya penentusahan dan pemesinan baki melihat bahan yang telah dibuang. Persediaan baharu juga boleh membawa bahan kerja dan ofset kerja daripada persediaan aktif. Lihat [Persediaan](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 **Perlanggaran.** Gerakan yang melanggar lekapan. Pascapemproses memeriksa keseluruhan atur cara untuk mengesan perlanggaran dan enggan menulisnya apabila sesuatu gerakan melanggar lekapan. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -49,7 +49,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Operasi.** Satu langkah pemesinan: satu mata alat, satu kawasan untuk dipotong, dan cara pemotongannya, yang ditetapkan pada tab Geometry, Heights, Passes, Lead in / Lead out, Feeds (kadar suapan) dan (pada beberapa jenis) Machine. Lihat [Operasi](@/guide/operations/_index.md).
 
-**Bahagian.** Kepingan fizikal yang sedang dimesin. Model-model memerihalkannya, pemotongan dibuat ke dalam stok untuk menghasilkannya, dan Deviate membandingkan stok yang telah dimesin dengannya. Lihat [Larian pertama](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Bahagian.** Kepingan fizikal yang sedang dimesin. Model-model memerihalkannya, pemotongan dibuat ke dalam bahan kerja untuk menghasilkannya, dan Deviate membandingkan bahan kerja yang telah dimesin dengannya. Lihat [Larian pertama](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Pascapemproses.** Pemproses pasca (post processor): skrip `.cps` yang menukar operasi kepada atur cara NC bagi satu pengawal. Sesuatu persediaan memilih pascapemprosesnya pada halaman Post, atau memuatkan pascapemprosesnya sendiri dengan **Load post (.cps)**. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md#post-processors).
 
@@ -59,21 +59,21 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Bahan baki.** Bahan yang masih belum dipotong selepas operasi terdahulu, yang menjadi asas kerja bagi operasi kemudian dan pemesinan baki. **Frame rest** membawa paparan ke tempat belum dipotong yang paling teruk. Lihat [Operasi](@/guide/operations/_index.md#checking).
 
-**Persediaan.** Satu cara bahagian dipegang pada satu mesin: stoknya, ofset kerja, mesin, pascapemproses, lekapan, mata alat dan operasi. Lihat [Persediaan](@/guide/set-up/setups.md).
+**Persediaan.** Satu cara bahagian dipegang pada satu mesin: bahan kerjanya, ofset kerja, mesin, pascapemproses, lekapan, mata alat dan operasi. Lihat [Persediaan](@/guide/set-up/setups.md).
 
 **Helaian persediaan.** Halaman teks bagi satu persediaan yang menyenaraikan mata alatnya mengikut urutan pertukaran, berserta panjang pemotongan dan pergerakan pantas serta anggaran masa. **Export setup sheets…** menulisnya; pascapemprosesan tidak. Lihat [Persediaan](@/guide/set-up/setups.md#setup-sheets).
 
 **Single block.** Mod pengawal yang menjalankan satu baris, kemudian menunggu. Ini cara yang selamat untuk melangkah melalui atur cara baharu. Lihat [Pengujian atur cara](@/guide/fundamentals/proving-out.md).
 
-**Lapuk.** Operasi yang laluan mata alatnya tidak lagi sepadan dengan inputnya: model, stok, mata alat, ofset kerja atau tetapannya sendiri telah berubah selepas ia dijana. Operasi yang lapuk menyekat pascapemprosesan sehingga ia dijana semula. Lihat [Operasi](@/guide/operations/_index.md#generating).
+**Lapuk.** Operasi yang laluan mata alatnya tidak lagi sepadan dengan inputnya: model, bahan kerja, mata alat, ofset kerja atau tetapannya sendiri telah berubah selepas ia dijana. Operasi yang lapuk menyekat pascapemprosesan sehingga ia dijana semula. Lihat [Operasi](@/guide/operations/_index.md#generating).
 
 **Stepdown.** Kedalaman pemotongan bagi setiap laluan di sepanjang paksi mata alat, iaitu tetapan pada tab Passes. Lihat [Operasi](@/guide/operations/_index.md#the-settings-tabs).
 
 **Stepover.** Jarak sisi antara laluan bersebelahan, iaitu tetapan pada tab Passes. Auto menggunakan hukum rabung (scallop law) apabila jenis operasi itu menawarkannya. Lihat [Operasi](@/guide/operations/_index.md#the-settings-tabs).
 
-**Juntaian.** Panjang dari hujung mata alat ke muka hujung hadapan pemegang alat: lurah ditambah batang, ditunjukkan pada profil pemegang bagi mata alat itu. Lihat [Mata alat dan pustaka mata alat](@/guide/set-up/tools.md#holders-and-profiles).
+**Juntaian.** Panjang dari hujung mata alat ke muka hujung hadapan pemegang alat: bahagian pemotong berlurah (flute) ditambah batang, ditunjukkan pada profil pemegang bagi mata alat itu. Lihat [Mata alat dan pustaka mata alat](@/guide/set-up/tools.md#holders-and-profiles).
 
-**Stok.** Blok mentah yang daripadanya bahagian dipotong: kotak, silinder atau salinan model, yang ditetapkan dengan **Stock** pada kumpulan Setup. Verify dan simulasi melakukan pemotongan ke dalamnya. Lihat [Persediaan](@/guide/set-up/setups.md).
+**Bahan kerja (stock).** Blok mentah yang daripadanya bahagian dipotong: kotak, silinder atau salinan model, yang ditetapkan dengan **Stock** pada kumpulan Setup. Verify dan simulasi melakukan pemotongan ke dalamnya. Lihat [Persediaan](@/guide/set-up/setups.md).
 
 **Stock to leave.** Bahan yang ditinggalkan pada bahagian untuk dibuang oleh operasi kemudian, ditetapkan sebagai **Stock to leave** pada tab Passes. Lihat [Operasi](@/guide/operations/_index.md#the-settings-tabs).
 
@@ -83,7 +83,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Spindal mata alat.** Spindal yang memutarkan pemotong, berbeza daripada spindal bahan kerja yang memegang cuk. S daripada pascapemproses pengisaran memacunya. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
 
-**Laluan mata alat pemotong.** Pergerakan pemotong yang dijana oleh sesuatu operasi dan disimpan dalam cache pada operasi itu. **Paths** menunjukkan semua laluan mata alat yang disimpan dalam cache serentak. Lihat [Operasi](@/guide/operations/_index.md#generating).
+**Laluan mata alat pemotong.** Pergerakan pemotong yang dijana oleh sesuatu operasi dan disimpan dalam cache pada operasi itu. **Paths** menunjukkan secara serentak semua laluan mata alat yang disimpan dalam cache. Lihat [Operasi](@/guide/operations/_index.md#generating).
 
 **Melarik pada mesin kisar.** Mesin kisar yang digunakan sebagai mesin larik: bahagian berputar dalam spindal mesin kisar, mata alat larik diletakkan di atas meja, dan setiap mata alat mempunyai ofset titik sifar bahan kerjanya sendiri. Sesetengah bengkel turut memanggilnya "mill-turn", tetapi ia bukan jenis Mill-turn dalam CamCraft (alat bermotor pada mesin larik). CamCraft mempunyai mod bahagian dalam spindal untuk kaedah ini pada persediaan mesin kisar, yang ditetapkan melalui MCP sahaja. Hidung collet dan mata alat bersebelahan di atas meja belum diperiksa untuk perlanggaran: periksa sendiri kelegaan tersebut.
 

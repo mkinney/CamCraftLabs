@@ -14,7 +14,7 @@ weight = 5
 
 **Tatal mesti keluar daripada pemotongan.** Tatal yang kekal di dalam poket atau alur yang dalam akan dipotong semula. Hal itu memanaskan mata pemotong, mencalarkan permukaan dan boleh menyebabkan mata alat tersekat. Risikonya meningkat dengan kedalaman, dengan alur yang sempit (tempat tatal tiada ruang untuk keluar) dan dengan bahan yang melekit.
 
-**Poket dan alur yang dalam.** Lakukan pemotongan secara berperingkat dengan kedalaman terhad, bukannya pada keseluruhan panjang bahagian pemotong. Alur hanya menyediakan saluran lurah mata alat untuk tatal keluar, jadi gunakan pemotongan yang lebih ringan, kedalaman pemotongan yang lebih kecil atau mata alat dengan bilangan lurah (flute) yang lebih sedikit.
+**Poket dan alur yang dalam.** Lakukan pemotongan secara berperingkat dengan kedalaman terhad, bukannya pada keseluruhan panjang bahagian pemotong. Alur hanya menyediakan saluran lurah mata alat untuk tatal keluar, jadi gunakan pemotongan yang lebih ringan, kedalaman pemotongan (stepdown) yang lebih kecil atau mata alat dengan bilangan lurah (flute) yang lebih sedikit.
 
 **Menggerudi berperingkat.** Dalam lubang yang dalam, gerudi ditarik balik sebahagian atau sepenuhnya di antara setiap peringkat penggerudian supaya tatal disingkirkan dan bahan pendingin dapat sampai ke hujungnya. Lubang yang lebih dalam daripada beberapa kali diameter biasanya memerlukannya.
 

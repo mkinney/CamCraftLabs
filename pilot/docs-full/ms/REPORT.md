@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `44e08de6b5`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/ms` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/ms/user-guide` and `pilot/docs-full/ms/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/ms/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/ms-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,15 +15,88 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 11 class A in 5159 warning segments (0.21 in 100).
+The rule of the run did not ask for read 3. It was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 11 class A in 5159 warning segments (0.21 in 100).
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 1 (1) | not run | 1 / 2 |
-| site/content | 4772 | 4743 | 29 | 49 / 112 (161) | 11 / 19 (30) | not run | 9 / 59 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 2 / 4 (6) | 0 / 1 (1) | 0 / 4 (4) | 0 / 4 (4) | 1 / 2 |
+| site/content | 4743 | 4743 | 0 | 49 / 112 (161) | 11 / 19 (30) | 14 / 80 (94) | 0 / 63 (63) | 9 / 66 |
+
+The first version of this table had 4772 planned and 29 still refused for `site/content`. That was a fault of the count: at
+that commit `status` already gave 0 segments to translate, and the site has 4743 different segments. No segment was open
+before read 3 and none is open now. The columns of read 3 and read 4 hold what the readers named and the same faults that a
+search then found in other segments; the next sections give them apart.
+
+## Read 3
+
+A third meaning read (2026-12-24) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs, because that command was refused in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; "only", "not",
+  "never", "must" and the like; an order, an axis, a direction, a side, a sign or a limit; a clamp, a spindle or a
+  collision. That is 3829 of the 5273 segments (350 of the user guide, 3479 of the site), in 48 parts of about 80, one
+  reader for each part, at most 5 at a time. Each reader had `rules.md` and a list of returning errors, and logged each
+  segment. A script checked that no segment is missing from the logs.
+- **Test of the readers:** 32 errors were planted in 8 of the parts, only in the readers' copies. The readers found 32 of 32.
+- **Search after the read:** the faults that the readers named were looked for in all segments. A script also compared all
+  segments for a lost "only" or a lost negation: 12 hits, all correct as they are.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 8 | 49 | 57 |
+| Same faults in other segments, found by the search | 6 | 35 | 41 |
+| Read 4, named by the readers | 0 | 9 | 9 |
+| Same faults in other segments, found by the search | 0 | 58 | 58 |
+
+The readers named 61 findings and called them all class B. Each was compared with the English. 4 were not applied, and 8 were
+raised to class A, because the reader of the page could set or judge a height wrongly. All corrections went through `plan`
+and `apply`; none was refused. Two more segments changed only so that the references on the Agie page agree with their
+headings; this closes the 2 page errors of the user guide.
+
+- **A, collision check** (`f179920751f54150`) was limited to parts of the machine against each other. 1 segment.
+- **A, "clears"** was *melepasi*, to go past. 4 segments: `d1a19343ae84c5e0`, `e347220b9819ba95`, `96851b95f1cc5800`,
+  `6899bc198649ffe3`.
+- **A, clearance height** read as a gap. 9 segments: `7bd7fed5b17f82fb`, `373053de5d909d92`, `fd303bbe1cd13426`,
+  `ddbc6f5077eab1c9`, `75e51b9e1799d22e`, `f7b929f504e2ea36`, `d93f182104832804`, `6a91cebeb570d654`, `cebc4914d03fcafc`.
+- **B, wrong sense of a shop word:** to post as sending mail (now *pascaproses*); tapping (now *pengetapan*); an edge break
+  as a fracture (now *serongan tepi*); suppressed as blocked (now *dinyahaktifkan*); a tilting rotary; a form gauge as a
+  measuring gauge (now *mata alat bentuk*); "finish with" as to complete; a sheet as sheet metal only; the Agie "work" as a
+  job (now *objek kerja*); the app as an NC program; C-axis turning as lathe work; and single ones.
+- **Not applied:** `e85cc854f8a45345` (a sentence of the notice, as intended), `142c833527913a61` (*pelayar* is the word for
+  the Browser panel in about 60 segments), `83fd9ad63f2414fa` and `467785a099d4a7b6` (*bahan kerja* is the word for stock in
+  most segments; the glossary page was aligned with it instead).
+
+## Read 4
+
+Read 3 has 14 of class A, more than 10. So new readers read 1584 segments, in 19 parts: all 1496 segments, listed by the
+script or not, of the 10 pages with a class A fault (command line, posting, first 4-axis part, first router part, multi-axis,
+2D, laser and waterjet operations, refusals, troubleshooting), all other segments that read 3 had changed, and the true text
+of the 32 segments with a planted error. No errors were planted in read 4. The logs are complete.
+
+**0 of class A**, 9 of class B, all applied (two with other words than the reader proposed):
+
+- the tangential lead, a move in and out, had the word for the lead angle (`4a8f1ab46b07f0b2`, `42a350d7ea0a95aa`,
+  `277ca1ed83c88fc8`);
+- "always cut", the order used until now, read as "is always used" (`0bf9652d98d5c6d5`, `fdbc9c9a18741ff9`);
+- the workpiece was the word for stock (`f221ff7f43130f6c`; 5 more from the search);
+- the rotary clamp could read as a part clamp (`ee6f2feb220b36e5`; 1 more);
+- the app that checks a wire job was an NC program (`a93f4cb4c86f3325`);
+- *kedalaman pemotongan* for stepdown can read as the full depth of cut (`007beef5fdfbf0cb`). The word stays, and
+  "(stepdown)" now stands beside it at its first use in 53 other segments; two of these also had
+  another fault of this list.
+- The search also found the flutes of a part as musical flutes (`e75477ffb53b3055`).
+
+These 67 texts were not read again by another reader. Not read a third time: the segments that the script did not list and
+that are not on the 10 pages of read 4. This is not a native review.
+
+**For the native reader:** *seruling* (a row of the word list, a musical flute) still stands for cutter flutes in some
+segments. *Kedalaman pemotongan* for stepdown, *pelayar* for the Browser panel and *serongan tepi* for an edge break need a
+native opinion. Stock is *bahan kerja*, but *stok* on the Agie page and in parts of the command line page. A work offset is
+*ofset kerja* or *ofset titik sifar bahan kerja*.
 
 ## Glossary flags kept, with the reason
 
@@ -88,13 +161,20 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 6b31d2751c253463: The glossary word 'seruling' is the musical instrument (a literal mistranslation), not the helical grooves of a cutter; 'alur pemotong (flute)' is a plain description with the English term in brackets and says what the English means. (other sense: flutes)
 - `site/content` 02e9c0f8f102370b: mill: here the noun is a cutter (face mill, end mill = pengisar muka, pengisar hujung), not the milling machine (mesin kisar) or the verb (mengisar); flutes: the glossary word seruling is the musical instrument, a wrong sense for cutter flutes, and the text has the technical loanword flut. (other sense: mill, flutes)
 - `site/content` 2a42cfaaaad54f5a: "nest" here is the pocket machined into a soft jaw that the part sits in, not the arranging of parts on a sheet (penyarangan); the text describes the pocket and gives the English term in brackets. (other sense: nest)
+- `site/content` 163a954aebadc50a: "beside the program" is the installed CamCraft app, not an NC program. (other sense: program; read 3)
+- `site/content` f5eed098e6576b1d, e0adc89de4125fa5: "form gauge" is the form cutting tool of the lathe, not a measuring gauge. (other sense: gauge; read 3)
+- `site/content` ba804eca63f168f2, e8bb0055a6b00f60: "turning" is the C axis that rotates the work, not lathe turning. (other sense: turning; read 3)
+- `site/content` e75477ffb53b3055: "flutes" are the grooves of the part, not of the cutter. (other sense: flutes; read 4)
+- `site/content` a93f4cb4c86f3325: "The program checks" is the CamCraft app, not an NC program. (other sense: program; read 4)
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 397 uses, 364 ok, 33 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 6044 uses, 5512 ok, 516 other sense, 16 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 397 uses, 364 ok, 33 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 6044 uses, 5505 ok, 523 other sense, 16 violations (all kept, with the reason above).
+- The glossary of these counts is a copy of `data/glossary` with `pilot/docs-i18n/ms-wordlist.tsv` as its `ms.tsv`, as in the first run.
+- The word list is in `pilot/docs-i18n`, because the site build allows no other file in the folder of a language.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

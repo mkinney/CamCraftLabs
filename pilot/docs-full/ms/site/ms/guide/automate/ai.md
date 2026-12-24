@@ -102,7 +102,7 @@ Tetapkan pemboleh ubah persekitaran ini sebelum `ollama serve`:
 
 Dengan **Offline local (Ollama)**, CamCraft bertanya kepada Ollama pada setiap **Send** tentang apa yang boleh dilakukan oleh model yang dinamakan. Model yang mempunyai alat mengubah projek. Model tanpa alat mencadangkan perubahan, dan anda mengesahkan setiap satu. Model yang tidak boleh bersembang akan ditolak, dan mesej menyebut namanya. **Local Prompt-JSON** sentiasa bertanya sebelum setiap suntingan dokumen. **Local Q&A (Read-Only)** tidak menjalankan sebarang alat dan memaparkan sepanduk. Kedua-dua ini mengekalkan modnya untuk setiap model Ollama.
 
-Set alat tempatan merangkumi `rename_operation`, `edit_tool` dan `set_work_material`. Oleh itu, model tempatan boleh menamakan semula operasi, menyunting mata alat dan menetapkan bahan kerja. Alat-alat ini mengekalkan semakan, pengesahan dan buat asal seperti biasa.
+Set alat tempatan merangkumi `rename_operation`, `edit_tool` dan `set_work_material`. Oleh itu, model tempatan boleh menamakan semula operasi, menyunting mata alat dan menetapkan jenis bahan yang dimesin. Alat-alat ini mengekalkan semakan, pengesahan dan buat asal seperti biasa.
 
 **Offline only** berada dalam **Settings > AI** dan disimpan dalam keutamaan aplikasi. Ia menyekat pratetap awan sebelum permintaan meninggalkan aplikasi. Klien HTTP juga mengehadkan sambungan kepada titik akhir loopback. Ia tidak mengkonfigurasikan ejen luaran: tetapkan model dan dasar rangkaian ejen itu secara berasingan.
 

@@ -15,7 +15,7 @@ Halaman ini ialah rujukan untuk **Plasma Profile** dan **Center Punch** dalam ku
 
 Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min).
 
-Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan bahan kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
+Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 ## Mesin, mata alat dan pascapemproses
 
@@ -43,7 +43,7 @@ Plasma Profile menerima titik permulaan dan titik keluar. Penembusan berada pada
 
 Obor plasma boleh menyimpan resipi data pemotongan mengikut bahan dan ketebalan plat yang tepat. Setiap resipi menyatakan kadar suapan pemotongan dan alur potongannya. Resipi juga boleh menyimpan ketinggian pemotongan, penembusan dan pemindahan, lengah penembusan, peratusan dan masa inap lompatan lopak (puddle jump), ampere, voltan arka, kapasiti penembusan dan bendera mula dari tepi. Nilai pilihan yang kosong bermaksud jadual pengawal itu sendiri digunakan; tiada nilai carta pemotongan dibekalkan atau disimpulkan.
 
-Resipi dimasukkan melalui projek, pustaka data mata alat atau takrifan mata alat MCP. Editor mata alat mengekalkannya tetapi belum mempunyai editor resipi. **Resipi yang disimpan belum menetapkan parameter operasi, laluan mata alat pemotong atau output yang dipos.** Teruskan menetapkan operasi atau jadual pengawal secara nyata.
+Resipi dimasukkan melalui projek, pustaka data mata alat atau takrifan mata alat MCP. Editor mata alat mengekalkannya tetapi belum mempunyai editor resipi. **Resipi yang disimpan belum menetapkan parameter operasi, laluan mata alat pemotong atau output yang dipascaproses.** Teruskan menetapkan operasi atau jadual pengawal secara nyata.
 
 Resipi yang tidak sah ditolak dengan menyebut nama mata alat. Ketebalan, alur potongan dan kadar suapan mesti positif. Entri bahan-dan-ketebalan yang berulang ditolak. Plat yang lebih tebal daripada kapasiti penembusan yang dinyatakan memerlukan mula dari tepi. Bahan sahaja tidak sekali-kali memilih resipi ketebalan, dan tiada ketebalan terdekat digunakan.
 
@@ -68,7 +68,7 @@ Resipi yang tidak sah ditolak dengan menyebut nama mata alat. Ketebalan, alur po
 | Lead in / Lead out | Panjang gerakan masuk / Panjang gerakan keluar | 5 / 3 |
 | Kadar suapan | Kadar suapan pemotongan / Lengah penembusan | AutoFS (kosong: jadual bahan pengawal) |
 
-**Alur potongan.** Laluan alat ialah pusat obor: setiap gerakan dengan obor menyala berada sejauh separuh alur potongan dari bahagian itu di sebelah sisa. **In control** mengepos garis bentuk bahagian dengan G41/G42 dan membiarkan pengawal mengofsetkannya; ia memerlukan gerakan masuk dan keluar yang lurus dengan panjang sekurang-kurangnya jejari alur potongan.
+**Alur potongan.** Laluan alat ialah pusat obor: setiap gerakan dengan obor menyala berada sejauh separuh alur potongan dari bahagian itu di sebelah sisa. **In control** menulis garis bentuk bahagian ke dalam atur cara NC dengan G41/G42 dan membiarkan pengawal mengofsetkannya; ia memerlukan gerakan masuk dan keluar yang lurus dengan panjang sekurang-kurangnya jejari alur potongan.
 
 **Arah.** Secara lalai, kontur luar dipotong mengikut arah jam dan lubang melawan arah jam, supaya tepi bersudut tepat hasil arka jatuh pada bahagian itu dan tepi serong pada sekerap. **Reversed** menukar kedua-duanya, dan laluan alat menyatakannya.
 

@@ -68,7 +68,7 @@ Semua ini muncul dalam tetingkap **Post refused**; tiada apa-apa ditulis ke dala
 
 **Maksud.** Terdapat operasi, tetapi setiap satunya dimatikan, jadi program itu akan kosong.
 
-**Pembetulan.** Batalkan sekatan bagi operasi yang sepatutnya ada dalam program.
+**Pembetulan.** Aktifkan semula (un-suppress) operasi yang sepatutnya ada dalam program.
 
 ### `<operation>: no toolpath yet - generate it first`
 
@@ -135,7 +135,7 @@ Amaran ini dipaparkan pada halaman operasi dan dalam port pandangan, serta menye
 
 **Maksudnya.** Batang mata alat atau pemegang alat masuk ke dalam bahan pada pergerakan itu: mata alat terlalu pendek untuk kedalaman tersebut, atau pemegang alat terlalu lebar untuk ruang tersebut.
 
-**Penyelesaian.** Gunakan mata alat yang lebih panjang atau juntaian yang lebih panjang (**Tools**, pemegang alat dan panjang mata alat tersebut), pemegang alat yang lebih langsing, atau kedalaman pemotongan yang lebih cetek, kemudian jana semula.
+**Penyelesaian.** Gunakan mata alat yang lebih panjang atau juntaian yang lebih panjang (**Tools**, pemegang alat dan panjang mata alat tersebut), pemegang alat yang lebih langsing, atau kedalaman pemotongan (stepdown) yang lebih cetek, kemudian jana semula.
 
 ### `holder body at move <n> rubs the <part or uncut stock> - <x> mm short of clearance`
 
@@ -149,7 +149,7 @@ Simulasi NC bagi atur cara luaran (atur cara yang tidak dijana oleh CamCraft) tu
 
 **Maksudnya.** Pergerakan pantas akan melalui bahan kerja dan bukan di atasnya. Pergerakan itu berada di bawah satah kelegaan, atau berada pada satah kelegaan dan satah itu sendiri berada di dalam bahan kerja. Dalam kes kedua, operasi itu juga membawa nota `Clearance in stock: ...` beserta ketinggian-ketinggiannya.
 
-**Penyelesaian.** Naikkan ketinggian kelegaan pada tab Heights operasi itu ke bahagian atas bahan kerja atau lebih tinggi, kemudian jana semula. Pengilangan muka yang merendahkan bahan kerja dalam operasi terdahulu tidak membaiki satah kelegaan yang berada di dalam bahan kerja: pergerakan pertama operasi itu masih perlu melepasi bahan kerja sebagaimana keadaannya pada permulaan (lihat entri pergerakan pantas pertama di bawah).
+**Penyelesaian.** Naikkan ketinggian kelegaan pada tab Heights operasi itu ke bahagian atas bahan kerja atau lebih tinggi, kemudian jana semula. Pengilangan muka yang merendahkan bahan kerja dalam operasi terdahulu tidak membaiki satah kelegaan yang berada di dalam bahan kerja: pergerakan pertama operasi itu masih tidak boleh menyentuh bahan kerja sebagaimana keadaannya pada permulaan (lihat entri pergerakan pantas pertama di bawah).
 
 Simulasi NC bagi atur cara yang telah dipascaproses atau atur cara luaran membuat potongan pada bahan kerja mengikut turutan atur cara dan menilai setiap pergerakan pantas terhadap bahan kerja yang ditinggalkan oleh pergerakan sebelumnya, maka pergerakan pantas ke dalam bahan kerja yang belum dipotong turut dikesan di situ. Pergerakan pantas yang tidak dapat dicapai oleh pemeriksaan dalam had peruntukannya dibaca sebagai "rapid move <n> was not judged (station budget spent)" (pergerakan pantas itu tidak dinilai kerana peruntukan stesen telah habis). Itu bukan lulus.
 

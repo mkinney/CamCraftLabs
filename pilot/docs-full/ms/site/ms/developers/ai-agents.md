@@ -63,7 +63,7 @@ Tugas pertama yang baik ialah isu `P3` atau `P7` dengan `effort:low` atau `effor
 
 **Sesebuah siri bermula dengan bentuknya.** Jika sesuatu ciri memerlukan beberapa PR bertindan, buka PR pertama dahulu dan nyatakan bahawa ia memulakan satu siri. Apabila ia menetapkan bentuk yang menjadi asas kepada yang lain (jenis, format fail, API, medan fail projek), ia mendapat semakan reka bentuk sebelum bahagian seterusnya dimasukkan - lebih murah daripada mengerjakan semula lima PR.
 
-Dokumen yang tertinggal (tangkapan skrin, `Process change:`, `Changelog:`) ialah sebab paling biasa bagi pusingan semakan kedua. Ten saat pada isi PR menjimatkan sejam semakan semula.
+Dokumen yang tertinggal (tangkapan skrin, `Process change:`, `Changelog:`) ialah sebab paling biasa bagi pusingan semakan kedua. Sepuluh saat pada isi PR menjimatkan sejam semakan semula.
 
 ## Petua dan perangkap
 

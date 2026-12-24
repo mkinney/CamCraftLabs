@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 6044,
-    "ok": 5512,
-    "other_sense": 516,
+    "ok": 5505,
+    "other_sense": 523,
     "violations": [
      {
       "page": "guide/getting-started/first-run.md",

@@ -11,7 +11,7 @@ aliases = ["guide/setups/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-Satu persediaan menyimpan bahan kerja, ofset titik sifar bahan kerja, mesin, pascapemproses, lekapan dan mata alat untuk satu pengapitan. **Create first setup** (Setup > Setups) menjadikan bahan kerja dan ofset titik sifar bahan kerja dokumen sebagai persediaan yang eksplisit. **New setup** menambah satu lagi. Persediaan kosong tanpa mesin yang diwarisi menggunakan mesin **Set as default** daripada Machines Library. Operasi yang gagal dan yang ditindas turut dikira. **Issues** menerangkan lalai yang dilangkau atau ditolak semasa persediaan itu berada dalam projek yang dibuka dan tidak mempunyai mesin.
+Satu persediaan menyimpan bahan kerja, ofset titik sifar bahan kerja, mesin, pascapemproses, lekapan dan mata alat untuk satu pengapitan. **Create first setup** (Setup > Setups) menjadikan bahan kerja dan ofset titik sifar bahan kerja dokumen sebagai persediaan yang eksplisit. **New setup** menambah satu lagi. Persediaan kosong tanpa mesin yang diwarisi menggunakan mesin **Set as default** daripada Machines Library. Operasi yang gagal dan yang dinyahaktifkan (suppressed) turut dikira. **Issues** menerangkan lalai yang dilangkau atau ditolak semasa persediaan itu berada dalam projek yang dibuka dan tidak mempunyai mesin.
 
 ## Persediaan dalam pelayar projek
 

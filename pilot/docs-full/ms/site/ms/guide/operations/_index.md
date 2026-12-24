@@ -44,7 +44,7 @@ Tab-tab tersebut ialah:
 
 - **Geometry:** mata alat dan sasaran pemotongan. Pilih muka, tepi atau gelung dalam port pandang, kemudian tetapkan sempadan pengurungan, ofset, lanjutan dan sempadan tambahan atau terbuka apabila jenis itu mempunyai kawasan. Apabila **Source** ditetapkan kepada Selection, butang **Align WCS (3-2-1)** dipaparkan hanya untuk jenis yang menerima pilihan datum (muka rata, rantaian tepi lurus dan verteks atau lubang gerek). Aliran Putar, Berpandu Putar, Kontur Berbilang Paksi, Kontur Wayar, Pembakaran Sinker dan Pembakaran Sisi Sinker tidak menerima pilihan sedemikian, jadi ia tidak memaparkan butang itu.
 - **Heights:** ketinggian kelegaan, tarik balik, atas dan bawah, serta dari mana setiap satu diukur.
-- **Passes:** jarak sisi antara laluan, kedalaman pemotongan, basi pemesinan dan tetapan strategi khusus jenis itu.
+- **Passes:** jarak sisi antara laluan, kedalaman pemotongan (stepdown), basi pemesinan dan tetapan strategi khusus jenis itu.
 - **Lead in / Lead out:** cara mata alat masuk, bergerak antara aras dan meninggalkan pemotongan, serta gerakan penghubung antara pemotongan.
 - **Feeds:** kelajuan spindal dan kadar suapan.
 - **Machine:** hanya pada beberapa jenis yang memacu fungsi mesin tersendiri.
@@ -74,7 +74,7 @@ Operasi dipascaproses mengikut urutan yang disenaraikan oleh pelayar. Urutan yan
 
 ## Resipi pemotongan
 
-Resipi pemotongan menyimpan tetapan sesuatu operasi yang memotong dengan baik, supaya anda boleh menggunakannya semula pada geometri lain. Ia menyimpan jenis operasi, mata alatnya, setiap parameter (kedalaman, kedalaman pemotongan, kadar suapan, tab, gerakan masuk dan keluar pemotongan, tanjakan) dan bahan bagi bahan kerja yang sedang berkuat kuasa. Resipi disimpan dalam pustaka resipi anda sendiri, bukan dalam dokumen.
+Resipi pemotongan menyimpan tetapan sesuatu operasi yang memotong dengan baik, supaya anda boleh menggunakannya semula pada geometri lain. Ia menyimpan jenis operasi, mata alatnya, setiap parameter (kedalaman, kedalaman pemotongan (stepdown), kadar suapan, tab, gerakan masuk dan keluar pemotongan, tanjakan) dan bahan bagi benda kerja yang sedang berkuat kuasa. Resipi disimpan dalam pustaka resipi anda sendiri, bukan dalam dokumen.
 
 - **Simpan:** klik kanan sesuatu operasi dalam pelayar dan pilih **Save as Cut Recipe**. Taipkan **Recipe name** dan klik **Save**. Jika nama itu sudah ada dalam pustaka, anda akan ditanya sebelum resipi tersebut digantikan.
 - **Guna:** klik kanan baris **Operations** dan pilih **Apply Cut Recipe…**. Pilih satu resipi, kemudian klik **Apply to Current Pick** untuk menambah operasi pada model atau geometri yang anda pilih sebelum membuka senarai itu, atau klik **Apply to Stock**. Operasi baharu itu ialah satu langkah buat asal dan tidak dijana sehingga anda menjananya.

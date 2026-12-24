@@ -14,7 +14,7 @@ Dalam kerja 5 paksi serentak, **paksi mata alat bergerak secara relatif terhadap
 
 ## Apa yang diperlukan
 
-- Mesin yang boleh condong dalam dua arah: `tilthead.mch` ialah satu-satunya fail yang disertakan dengan dua paksi putar boleh condong. Trunnion contoh `ac-trunnion-mach4.mch` condong dengan A dan memusingkan bahagian dengan C, tetapi pascapemprosesnya `mach4.cps` menolak gerakan serentak. Fail Doosan dan microARC 4 mempunyai satu meja A sahaja, yang hanya boleh mencapai orientasi dalam satah yang merentang serenjang dengan A; pemeriksaan mesin menolak orientasi yang tidak boleh dicapainya.
+- Mesin yang boleh condong dalam dua arah: `tilthead.mch` ialah satu-satunya fail yang disertakan dengan dua paksi putar pencondong. Trunnion contoh `ac-trunnion-mach4.mch` condong dengan A dan memusingkan bahagian dengan C, tetapi pascapemprosesnya `mach4.cps` menolak gerakan serentak. Fail Doosan dan microARC 4 mempunyai satu meja A sahaja, yang hanya boleh mencapai orientasi dalam satah yang merentang serenjang dengan A; pemeriksaan mesin menolak orientasi yang tidak boleh dicapainya.
 - Pascapemproses yang menulis TCP: `fanuc.cps` atau `doosan-dnm.cps`. Semua pascapemproses lain yang disertakan tidak mempunyai mod 5 paksi serentak ini. Pascapemproses Tormach dan Haas menyokong kerja A mengelilingi X secara berterusan, iaitu mod yang berbeza. Pascapemproses Mach4 hanya menyokong kerja AC berindeks. Pascapemproses Haas juga menulis segmen serentak pada trunnion A B tanpa TCP: ia menyelesaikan sendiri kedudukan sendi dan menulisnya dalam masa songsang G93 (lihat [Pascapemprosesan](@/guide/check-and-post/posting.md)).
 
 ## Checks

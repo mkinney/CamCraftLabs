@@ -13,7 +13,7 @@ aliases = ["guide/operations-2d/"]
 
 Halaman ini ialah rujukan bagi jenis dalam kumpulan **Milling 2D** dan **Drilling** pada reben [operasi](@/guide/operations/_index.md) (lihat [Pengukuran dengan kuar](@/guide/operations/operations-probing.md) untuk Probe). Untuk tab itu sendiri dan apa yang dipilih oleh klik, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
-Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan bagi operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, pengisaran potong daki dihidupkan, kelegaan 25 di atas permukaan atas bahan kerja, atas pada bahagian atas model, bawah pada bahagian bawah model, kedalaman pemotongan 5, jarak sisi antara laluan bersebelahan (stepover) 3 dan, bagi jenis yang mempunyainya, satah tarik balik 10 di atas permukaan atas bahan kerja. Operasi yang jenisnya ditukar mengekalkan nombor yang sudah dimilikinya. Pocket, 2D Adaptive dan 2D Offset menetapkan saiz heliks kemasukannya kepada 0.4 x jejari mata alat apabila dicipta dengan mata alat.
+Panjang dinyatakan dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan bagi operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, pengisaran potong daki dihidupkan, ketinggian kelegaan 25 di atas permukaan atas bahan kerja, atas pada bahagian atas model, bawah pada bahagian bawah model, kedalaman pemotongan (stepdown) 5, jarak sisi antara laluan bersebelahan (stepover) 3 dan, bagi jenis yang mempunyainya, satah tarik balik 10 di atas permukaan atas bahan kerja. Operasi yang jenisnya ditukar mengekalkan nombor yang sudah dimilikinya. Pocket, 2D Adaptive dan 2D Offset menetapkan saiz heliks kemasukannya kepada 0.4 x jejari mata alat apabila dicipta dengan mata alat.
 
 Setiap jenis memeriksa mata alatnya. Face, Contour, Pocket, Adaptive, Offset, Slot, Trochoidal slot, Circular dan Bore memotong dengan pengisar hujung rata atau pengisar hujung bull-nose (bucu berjejari); Slot dengan **Floor radius** (alur berdasar bulat) memotong dengan pengisar hujung bebola; Trace dan Engrave menerima sebarang mata alat mengisar atau mata alat tirus; V-Carve hanya menerima pemotong kisar serong (V-bit); Slot Undercut hanya menerima pemotong T-slot, keyseat, ekor merpati atau lollipop. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), dan dokumen yang tiada mata alat yang sesuai diberitahu supaya menambah satu ke pustaka data mata alat.
 
@@ -23,13 +23,13 @@ Sempadan mengehadkan laluan alat atau ditolak. Pada operasi pembersihan seperti 
 
 Pada **Geometry > Boundary > Tool**, **Inside boundary offset** menggerakkan tepi atau gelung muka yang dipilih sebelum pengurungan mata alat: nilai positif membesarkan kawasan ke luar dan nilai negatif mengecilkannya. **Outside boundary offset** hanya menggerakkan had di sisi bahan kerja bagi sempadan terbuka; tepi yang dipilih kekal di tempatnya. Contohnya, Outside boundary offset -2 mm menarik laluan tanpa memotong (di ruang kosong) sebanyak 2 mm ke dalam tanpa menggerakkan tepi di sisi bahagian. Kawasan tertutup tidak mempunyai sisi luar, jadi tetapan itu tidak memberi kesan di situ. Sempadan yang bersilang atau kabur masih ditolak; betulkan pilihan dan bukannya menambah ofset.
 
-Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan bahan kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
+Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 <a id="dxf-profiles"></a>
 
 ## Profil DXF
 
-Profil DXF ialah sebahagian daripada bahan kerja sesuatu persediaan; ia bukan model pepejal. Lihat [Meletakkan profil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). Operasi 2D boleh menamakan profil itu sebagai sumbernya. **2D Contour, 2D Chamfer, Trace, Engrave, Slot, Trochoidal slot, 2D Pocket, 2D Adaptive dan 2D Offset menjana daripada rantaian atau lapisan yang dipilih.** Jenis 2D lain, termasuk Face, menolak dengan mesej yang menyebut namanya dan tidak meninggalkan laluan mata alat pemotong. 2D Contour, 2D Chamfer, Trace dan Engrave juga menjana daripada keseluruhan profil. Chamfer memerlukan rantaian lukisan yang tertutup: lukisan terbuka tidak memberikan sisi bahan. Untuk membuat serong pada tepi terbuka bahagian, pilih tepi itu pada model; tepi model yang terbuka mengambil sisinya daripada dinding di bawahnya. Contour, Trace dan Engrave juga menyokong rantaian terbuka dengan sekatan masing-masing. Keseluruhan profil ditolak sebagai sumber bagi 2D Pocket, Adaptive dan Offset. Sebaliknya, pilih rantaian tertutup yang dikehendaki atau satu lapisan. Slot dan Trochoidal slot memerlukan satu garis bentuk alur atau garis tengah yang dipilih, bukan keseluruhan profil. Satu operasi memotong satu rantaian: buat satu operasi bagi setiap alur dalam sesuatu lapisan. Garis tengah boleh lurus atau melengkung (garisan dan lengkok tangen, lihat Slot di bawah). Rantaian tertutup sentiasa dibaca sebagai garis bentuk alur, bukan sebagai garis tengah. Wire Contour, di luar kumpulan pengisaran, menyokong satu rantaian tertutup yang dipilih, tertakluk kepada pemeriksaan dawai dan bahan kerjanya. Profil tidak mempunyai bahagian atas atau bawah model: gunakan rujukan ketinggian bahan kerja atau ketinggian tetap. Operasi 3+2 condong pada profil ditolak.
+Profil DXF tergolong pada bahan kerja sesuatu persediaan; ia bukan model pepejal. Lihat [Meletakkan profil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). Operasi 2D boleh menamakan profil itu sebagai sumbernya. **2D Contour, 2D Chamfer, Trace, Engrave, Slot, Trochoidal slot, 2D Pocket, 2D Adaptive dan 2D Offset menjana daripada rantaian atau lapisan yang dipilih.** Jenis 2D lain, termasuk Face, menolak dengan mesej yang menyebut namanya dan tidak meninggalkan laluan mata alat pemotong. 2D Contour, 2D Chamfer, Trace dan Engrave juga menjana daripada keseluruhan profil. Chamfer memerlukan rantaian lukisan yang tertutup: lukisan terbuka tidak memberikan sisi bahan. Untuk membuat serong pada tepi terbuka bahagian, pilih tepi itu pada model; tepi model yang terbuka mengambil sisinya daripada dinding di bawahnya. Contour, Trace dan Engrave juga menyokong rantaian terbuka dengan sekatan masing-masing. Keseluruhan profil ditolak sebagai sumber bagi 2D Pocket, Adaptive dan Offset. Sebaliknya, pilih rantaian tertutup yang dikehendaki atau satu lapisan. Slot dan Trochoidal slot memerlukan satu garis bentuk alur atau garis tengah yang dipilih, bukan keseluruhan profil. Satu operasi memotong satu rantaian: buat satu operasi bagi setiap alur dalam sesuatu lapisan. Garis tengah boleh lurus atau melengkung (garisan dan lengkok tangen, lihat Slot di bawah). Rantaian tertutup sentiasa dibaca sebagai garis bentuk alur, bukan sebagai garis tengah. Wire Contour, di luar kumpulan pengisaran, menyokong satu rantaian tertutup yang dipilih, tertakluk kepada pemeriksaan dawai dan bahan kerjanya. Profil tidak mempunyai bahagian atas atau bawah model: gunakan rujukan ketinggian bahan kerja atau ketinggian tetap. Operasi 3+2 condong pada profil ditolak.
 
 Bagi [2D Chamfer](#2d-chamfer), rantaian yang dilukis tidak memberikan kebenaran untuk menyerongkan bahagian yang perlu dikekalkan. Pemeriksaan pertindihan bagi seluruh pemilihan menggunakan kawasan yang disampel, dengan elaun lengkung dan grid yang diterangkan di bawah. Ia bukan ujian persilangan yang tepat bagi lengkung asal. Rantaian yang sama tepat dan rantaian bersarang yang berkongsi sempadan juga ditolak. Pemeriksaan ini dikenakan sebelum penjanaan pada setiap ofset hujung mata alat dan sisi bahan, termasuk Auto. Kawasan sampel yang berasingan, bersarang sepenuhnya, bersentuhan tepi dan bersentuhan titik masih layak, tertakluk kepada pemeriksaan sisi, mata alat dan kelegaan ofset di bawah. Lengkung yang bersarang secara analitik tetapi lebih rapat daripada ralat pensampelannya boleh mempunyai sempadan sampel yang bersilang lalu ditolak. Alias grid yang sangat kecil juga boleh mengubah sentuhan sebenar menjadi penolakan kerana sempadan bertindih tepat; ini bukan jaminan bahawa setiap sentuhan sebenar atau lengkung bersarang akan dijana.
 
@@ -96,7 +96,7 @@ Pada **Passes**, hidupkan **Arc turns at row ends** untuk membulatkan pusingan a
 **Finish in this operation** (kumpulan Passes) memotong satu jujukan kemasan selepas larikan kasar. Apabila dimatikan, operasi tidak mempunyai rekod kemasan. Apabila dihidupkan, ia bermula dengan **Finish allowance** (`A`) sebanyak 0.25 mm (bahan radial yang dibuang oleh larikan penyudahan di atas **Stock to leave** `S`), **Finishing passes** (`N`) 1 (1 hingga 64), dan **Spring passes** 0 (0 hingga 4).
 
 - **Jalur radial:** jalur larikan kasar memotong pada `S + A`, setiap larikan penyudahan `i` (`1..=N`) memotong pada `S + A * ((N - i) / N)` supaya larikan penyudahan terakhir berakhir pada `S`, dan setiap larikan ulangan mengulangi laluan dinding akhir itu pada `S`. **Stock to leave** (`S`) akhir kekal pada dinding dan permukaan dasar. Contohnya, `S = 0` mm, `A = 0.30` mm, `N = 2` dan `1` larikan ulangan memberikan basi jalur `0.30, 0.15, 0, 0` mm: jalur larikan kasar meninggalkan `0.30` mm, larikan penyudahan 1 meninggalkan `0.15` mm, larikan penyudahan 2 memotong hingga `0` mm (`S`), dan larikan ulangan mengulangi laluan dinding `0` mm itu. Dengan `S = 0.10` mm serta `A`, `N` dan larikan ulangan yang sama, setiap jalur adalah `0.10` mm lebih besar (`0.40, 0.25, 0.10, 0.10`) dan `0.10` mm basi pemesinan untuk ditinggalkan masih kekal; basi kemasan `A` ialah bahan di antara jalur larikan kasar dengan `S`, bukan basi akhir.
-- **Kadar suapan kemasan:** **Override finish feed** (kumpulan Tool and cutting data) menyalin **Feed** semasa ke dalam **Finish feed** apabila diaktifkan, dan kemudian mengekalkannya tanpa bergantung pada suntingan **Feed** yang dibuat kemudian; mengosongkannya menjadikan larikan penyudahan dan larikan ulangan mewarisi **Feed** semula. Nilai gantian itu kekal dalam operasi semasa jujukan dimatikan.
+- **Kadar suapan kemasan:** **Override finish feed** (kumpulan Tool and cutting data) menyalin **Feed** semasa ke dalam **Finish feed** apabila diaktifkan, dan kemudian mengekalkannya tanpa bergantung pada suntingan **Feed** yang dibuat kemudian; menyahtandakan pilihan itu menjadikan larikan penyudahan dan larikan ulangan mewarisi **Feed** semula. Nilai gantian itu kekal dalam operasi semasa jujukan dimatikan.
 - **Gerakan masuk/keluar (lead), tarik balik dan penolakan:** setiap jalur menggunakan semula tetapan lead operasi itu dan ditarik balik ke satah kelegaan di antara jalur radial. Sekatan pampasan pemotong (G41/G42) yang sedia ada terpakai, dan jika jalur yang kemudian tidak dapat dipotong dengan bersih, operasi itu ditolak dengan mesej yang menamakannya.
 - **Bila perlu menggunakan operasi berasingan:** gunakan operasi larikan kasar dan operasi kemasan yang berasingan apabila penyudahan memerlukan mata alat atau strategi kemasukan yang berbeza, dan gunakan larikan penyudahan **2D Pocket** yang berasingan untuk membersihkan kawasan poket, bukannya mengulangi laluan alat pembersihan kawasan. Apply menghantar nilai melalui suntingan boleh buat asal yang sama seperti MCP, dan nilai yang tidak sah ditolak dengan mesej yang menamakannya.
 
@@ -118,7 +118,7 @@ Dengan **Do not touch**, pratonton masih menunjukkan gerakan nominal. Ia membaca
 |---|---|---|
 | Geometri | Sisi | Auto (Inside, Outside); Auto boleh memilih Inside berdasarkan gelang yang dipilih, dan ia memaklumkannya |
 | Ketinggian | Tarik balik (antara larikan) | bahagian atas bahan kerja + 10 |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Ketinggian | Floor stock | 0 |
 | Laluan | Basi pemesinan | 0 |
 | Laluan | Bilangan / lebar / tinggi jambatan penahan | 0 / 5 / 1 |
@@ -200,7 +200,7 @@ Pada profil DXF, pilih rantaian tertutup atau satu lapisan profil. Rantaian di d
 | Laluan | Basi pemesinan | 0 |
 | Laluan | Optimal load (% daripada D) | lebih kurang 14.6 (digunakan oleh Offset rings) |
 | Laluan | Laluan bermula di | Auto (Inside, Outside); digunakan oleh Waterline dan Offset rings |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Ketinggian | Floor stock | 0 |
 | Lead in / Lead out | Kemasukan | Helix, jejari 1 (Plunge, Ramp, Arc) |
 
@@ -234,7 +234,7 @@ Pada profil DXF, pilih rantaian tertutup atau satu lapisan profil. Rantaian di d
 
 Hanya strategi gelang (Waterline, Offset rings) mempunyai urutan gelang. Bagi larikan gelang di sekeliling bahagian, gerakan penghubung gelang yang tidak dapat kekal pada kedalaman akan naik ke satah **Between passes** (**Lead in / Lead out > Linking > Between passes**): **Clearance plane** naik ke ketinggian kelegaan, dan **Retract plane** atau **Keep down** naik ke satah tarik balik, dengan satah itu dinamakan dalam nota kenaikan berkumpulan. Memilih **Helix**, **Ramp** atau **Plunge** dengan **Inside** atau **Outside** pada Waterline atau Offset rings mengekalkan kemasukan itu dan menimbulkan satu amaran nasihat (`entry_not_recommended`) yang mengesyorkan **Arc**. Baris Zigzag dan pemesinan baki mengekalkan urutannya sendiri serta gerakan penghubungnya yang terdahulu. Apabila anda menetapkan Inside atau Outside padanya, nota laluan alat menyatakan bahawa pilihan itu tidak digunakan.
 
-**Do not touch** juga terpakai pada 2D Pocket, termasuk pemesinan baki. Pada **Geometry > Boundary > Boundaries**, pilih **Pick protected** dan pilih muka model atau rantaian tepi. Pilih **Done**, tetapkan **Clearance**, kemudian pilih **Apply**. Zon larangan itu melindungi flut (alur pemotong mata alat), batang dan pemegang alat semasa pemotongan, kemasukan, gerakan penghubung keep-down, gerakan penghubung pantas dan kenaikan kelegaan akhir. Clearance menambah jarak selamat kepada **Stock to leave**. Potongan yang tiada ruang selamat ditolak dengan mesej yang menyebut namanya; periksa baki bahan kerja di sekeliling item yang dilindungi. Alat MCP `set_operation_do_not_touch` menetapkan perlindungan yang sama.
+**Do not touch** juga terpakai pada 2D Pocket, termasuk pemesinan baki. Pada **Geometry > Boundary > Boundaries**, pilih **Pick protected** dan pilih muka model atau rantaian tepi. Pilih **Done**, tetapkan **Clearance**, kemudian pilih **Apply**. Zon larangan itu melindungi flut (alur pemotong mata alat), batang dan pemegang alat semasa pemotongan, kemasukan, gerakan penghubung keep-down, gerakan penghubung pantas dan gerakan naik terakhir ke ketinggian kelegaan. Clearance menambah jarak selamat kepada **Stock to leave**. Potongan yang tiada ruang selamat ditolak dengan mesej yang menyebut namanya; periksa baki bahan kerja di sekeliling item yang dilindungi. Alat MCP `set_operation_do_not_touch` menetapkan perlindungan yang sama.
 
 Kelegaan sudut yang dirancang tetapi tidak dapat dicapai oleh mana-mana larikan bukanlah potongan yang siap. Nota operasi mengenal pasti sudut sempadan itu: `corner relief at (x, y) is not cut: no pass vertex reaches the relief spur`. Setiap sudut yang terlepas dinamakan sekali, walaupun merentasi beberapa aras. Bahan kekal di sudut itu. Periksa laluan alat dan tukar mata alat, sempadan atau pilihan kelegaan mengikut keperluan; jana semula dan sahkan sebelum melakukan post.
 
@@ -252,7 +252,7 @@ Alur buta berbentuk U boleh menggunakan muka dasarnya atau ketiga-tiga tepi bibi
 
 **Rest machining** pada **Passes** membolehkan mata alat yang lebih kecil membuat pemotongan pada bahan yang ditinggalkan oleh larikan kasar terdahulu. Hidupkannya, pilih **Rest stock from > Previous operations**, kemudian **Apply**. CamCraft membaca bahan kerja yang ditinggalkan oleh operasi terdahulu dalam persediaan ini pada setiap kedalaman pemotongan; ia menyembunyikan dimensi mata alat terdahulu yang dimasukkan. **Rest allowance** membesarkan kawasan baki supaya bertindih dengan potongan terdahulu. Sebagai contoh, lakukan larikan kasar pada poket dengan pemotong 12 mm, kemudian letakkan Pocket 6 mm selepasnya untuk membersihkan bucu yang tinggal. Jana atur cara mengikut urutan. Jika operasi terdahulu tidak membersihkan apa-apa pada kedalaman tersebut, seluruh poket dipotong; jika tiada apa-apa yang tinggal, penjanaan melaporkan "no rest material" (tiada bahan baki).
 
-Pemesinan baki menyokong Waterline, Offset rings dan Zigzag; Auto menggunakan Waterline. Strategi Pocket Adaptive yang lama ditolak. Laluan alat terdahulu yang tiada atau lapuk ditolak dengan mesej yang menyebut namanya: "generate the program in order" (jana atur cara mengikut urutan) atau "regenerate the program in order" (jana semula atur cara mengikut urutan). Operasi terdahulu yang ditindas tetapi mempunyai potongan yang direkodkan juga menyebabkan penolakan; batalkan tindasannya atau pilih **Entered tool**, yang mempercayai dimensi yang anda taip dan tidak membaca potongan terdahulu. Pemesinan baki daripada operasi terdahulu ditolak pada Pocket yang condong; kosongkan kecondongan itu atau gunakan Entered tool. Kemasukan pra-gerudi dan pemesinan baki tidak boleh digabungkan; matikan salah satu daripadanya.
+Pemesinan baki menyokong Waterline, Offset rings dan Zigzag; Auto menggunakan Waterline. Strategi Pocket Adaptive yang lama ditolak. Laluan alat terdahulu yang tiada atau lapuk ditolak dengan mesej yang menyebut namanya: "generate the program in order" (jana atur cara mengikut urutan) atau "regenerate the program in order" (jana semula atur cara mengikut urutan). Operasi terdahulu yang dinyahaktifkan (suppressed) tetapi mempunyai potongan yang direkodkan juga menyebabkan penolakan; aktifkannya semula atau pilih **Entered tool**, yang mempercayai dimensi yang anda taip dan tidak membaca potongan terdahulu. Pemesinan baki daripada operasi terdahulu ditolak pada Pocket yang condong; kosongkan kecondongan itu atau gunakan Entered tool. Kemasukan pra-gerudi dan pemesinan baki tidak boleh digabungkan; matikan salah satu daripadanya.
 
 **Lubang yang menembusi dasar bukan pulau.** Lubang yang terbuka menembusi dasar poket yang dipilih akan dilintasi oleh pemotongan, bukan dibiarkan berdiri sebagai pulau: lubang benam rata di atas lubang telus dimesin poket dengan mata alat yang muat dalam lubang benam rata itu, dan alur dengan lubang menembusi dasarnya tidak mempunyai rusuk yang tertinggal merentanginya. **Detect pockets / slots** (dan alat MCP `detect_pockets`) hanya mengira gelang dalam yang mempunyai bahan menonjol di atas dasar sebagai pulau, dan menyenaraikan yang lain sebagai `holes`.
 
@@ -295,7 +295,7 @@ Lubang yang tidak terbukti tidak sekali-kali dianggap sebagai ruang kosong. Apab
 |---|---|---|
 | Laluan | Optimal load (% daripada D) | kira-kira 14.6 |
 | Laluan | Basi pemesinan | 0 |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Lead in / Lead out | Kemasukan | Heliks, jejari 1 |
 
 Adaptive dan Offset rings menjarakkan laluannya mengikut **Optimal load** x diameter mata alat, bukan mengikut langkah sisi. Panggilan MCP atau skrip yang menyatakan `stepover` untuk 2D Adaptive, atau untuk 2D atau 3D Pocket pada Adaptive atau Offset rings, ditolak dengan mesej yang menyebut namanya: tetapkan `optimal_load` (langkah sisi / diameter mata alat, paling banyak 0.5) dan jangan sertakan `stepover`. Langkah sisi yang disimpan oleh panggilan terdahulu tidak ditolak.
@@ -312,15 +312,15 @@ Apabila **Entry positions (pre-drilled)** dihidupkan, pelan Spiral boleh bermula
 |---|---|---|
 | Laluan | Penglibatan maksimum | 90 darjah; langkah ke hadapan diketatkan untuk mengekalkan had ini |
 | Laluan | Lebar gelung | Semua ruang yang ada; sebagai pilihan, hadkan jalur yang disapu oleh pusat gelung |
-| Laluan | Gerakan balik | Auto: microlift 0.3 mm jika kelegaan mengizinkan, jika tidak Retract |
+| Laluan | Gerakan balik | Auto: microlift 0.3 mm jika ketinggian kelegaan mengizinkan, jika tidak Retract |
 | Laluan | Ketinggian microlift | 0.3 mm apabila Microlift dipilih |
 | Kadar suapan | Kadar suapan balik | Kadar suapan pemotongan; sebagai pilihan, nyatakan kadar suapan lain |
 
-Penglibatan maksimum mesti lebih daripada 0 dan tidak melebihi 180 darjah. Lebar gelung yang dinyatakan mesti positif; saluran yang tersedia mengehadkan lebar sebenarnya, iaitu had lebar gelung itu. Microlift yang melebihi kelegaan ditolak. Pilih Retract apabila gerakan balik mesti naik lebih tinggi. Kawalan ini tidak terpakai pada Spiral.
+Penglibatan maksimum mesti lebih daripada 0 dan tidak melebihi 180 darjah. Lebar gelung yang dinyatakan mesti positif; saluran yang tersedia mengehadkan lebar sebenarnya. Microlift yang melebihi ketinggian kelegaan ditolak. Pilih Retract apabila gerakan balik mesti naik lebih tinggi. Kawalan ini tidak terpakai pada Spiral.
 
 **Pass starts at** (tab Passes) menetapkan tempat setiap aras bermula. Ia pilihan yang sama seperti pada 2D Offset:
 
-- **Auto** ialah pelan pemotongan yang sentiasa digunakan oleh 2D Adaptive.
+- **Auto** ialah pelan pemotongan yang selama ini digunakan oleh 2D Adaptive.
 - **Outside** bermula di tepi luar kawasan dan bergerak ke dalam. Jika kawasan itu melepasi tepi bahan kerja dengan ruang yang cukup untuk kemasukan di ruang kosong, pelan suai membuat pemotongan pada jalur itu dari ruang kosong ke arah dalam dan berakhir pada dinding bahagian. Jika tidak (contohnya sempadan pengurung Outside yang berhenti di tempat mata alat menyentuh bahan kerja, atau poket tertutup), gelang Offset membuat pemotongan pada kawasan itu dari tepi luarnya ke dalam, dan nota operasi menyatakannya.
 - **Inside** bermula di tengah poket tanpa pulau dan mengembang keluar ke dindingnya (pelan suai). Kawasan yang mempunyai pulau atau bahagian di dalamnya dibuat pemotongan dengan gelang Offset dari dinding pulau atau bahagian ke arah luar, dan nota menyatakannya.
 
@@ -342,7 +342,7 @@ Belum ada kes katalog.
 
 **Untuk:** larikan kasar pada poket dalam gelang sepusat dari sempadan ke arah dalam dengan langkah sisi yang tetap. Pilihnya berbanding Adaptive apabila corak ofset yang sekata dikehendaki dan bukannya beban yang malar.
 
-**Pilihan geometri:** sama seperti Pocket. **Tetapan:** Langkah sisi 3, Kedalaman pemotongan 5, Bahan kerja untuk ditinggalkan 0, Kemasukan heliks berjejari 1.
+**Pilihan geometri:** sama seperti Pocket. **Tetapan:** Langkah sisi 3, Kedalaman pemotongan (Stepdown) 5, Bahan kerja untuk ditinggalkan 0, Kemasukan heliks berjejari 1.
 
 Pada profil DXF, 2D Offset menerima pilihan geometri yang sama seperti 2D Pocket.
 
@@ -350,7 +350,7 @@ Pada profil DXF, 2D Offset menerima pilihan geometri yang sama seperti 2D Pocket
 
 **Pass starts at** (tab Passes) menetapkan tempat setiap aras bermula:
 
-- **Auto** membuat pemotongan pada gelang poket tertutup dari tengah kawasan ke arah luar. Inilah urutan pemotongan yang sentiasa digunakan oleh 2D Offset. Di sekeliling bahagian, **Auto** memilih Inside atau Outside (lihat di bawah).
+- **Auto** membuat pemotongan pada gelang poket tertutup dari tengah kawasan ke arah luar. Inilah urutan pemotongan yang selama ini digunakan oleh 2D Offset. Di sekeliling bahagian, **Auto** memilih Inside atau Outside (lihat di bawah).
 - **Outside** bermula di tepi luar kawasan dan bergerak ke dalam. Setiap gelang berada satu langkah sisi ke dalam daripada gelang sebelumnya. Dinding bahagian dipotong paling akhir. Dengan sempadan pengurung Outside, tepi luar ialah tepi bahan kerja: setiap aras bermula di luar bahan kerja dan berakhir pada dinding bahagian. Gunakannya untuk mengelakkan alur selebar penuh mata alat dalam bahan kerja.
 - **Inside** bermula di dinding bahagian atau pulau dan bergerak ke luar. Setiap gelang mengikut dinding, dan tepi luar dipotong paling akhir.
 - Apabila gelang ofset daripada dua cuping bercantum, gelang itu tidak lagi membuat pemotongan selebar penuh pada cantuman tersebut.
@@ -415,7 +415,7 @@ Setiap pemotongan selebar penuh mata alat dinamakan pada laluan alat. Baca nota 
 | Geometri | Jejari dasar | 0 (dasar rata) |
 | Laluan | Jarak sisi antara laluan / Basi pemesinan | 3 / 0 |
 | Laluan | Laluan bermula di | Auto (tetap) |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Lead in / Lead out | Kemasukan | Plunge, jejari heliks 1 |
 
 Slot memotong satu larikan berterusan pada setiap kedalaman. Ia mengikut garis tengah apabila lebar pemotongan sama dengan diameter mata alat. Pemotongan yang lebih lebar menyambungkan baris-baris dan diakhiri dengan satu pusingan di sepanjang dinding.
@@ -461,7 +461,7 @@ Apabila **Entry positions (pre-drilled)** dihidupkan, operasi Slot terjun ke dal
 | Geometri | A / B | (-20, 0) / (20, 0) |
 | Geometri | Lebar alur | 16 |
 | Geometri | Lebar gelung | Semua ruang yang ada (lebar tolak mata alat) |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Laluan | Langkah ke hadapan | 1 |
 | Laluan | Penglibatan maksimum | 90 deg |
 | Laluan | Gerakan balik | Microlift, ketinggian 0.3 (atau Retract) |
@@ -587,7 +587,7 @@ Garis tengah itu ialah **paksi medial**: pusat bulatan yang muat di dalam garis 
 |---|---|---|
 | Ketinggian | Top Z | bahagian atas model (kedalaman mula) |
 | Ketinggian | Bottom Z | 2 di bawah Top Z (kedalaman maksimum hujung) |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Laluan | Flat clearing | mati |
 | Laluan | Floor stepover | 0.25 (dipaparkan hanya apabila Flat clearing dihidupkan) |
 
@@ -672,7 +672,7 @@ Pada larikan tertutup daripada sumber model, 2D Chamfer (operasi serong) menulis
 | Geometri | Jejari | 25 |
 | Geometri | Vault - lantai kubah | mati |
 | Laluan | Jarak sisi antara laluan / Basi pemesinan | 3 / 0 |
-| Ketinggian | Kedalaman pemotongan | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 5 |
 | Lead in / Lead out | Kemasukan | Plunge, jejari heliks 1 |
 
 Circular rata memotong semua gelang pada satu aras dalam satu perjalanan pada kedalaman, dengan satu kemasukan bagi setiap aras, pada gelang pertama mengikut urutan **Pass starts at**. Gerakan penghubung dari satu gelang ke gelang seterusnya ialah hantaran jejarian dalam satah pemotongan, yang dibuktikan bebas halangan oleh hukum gelang, jadi mata alat tidak naik dan masuk semula pada setiap gelang. Gerakan penghubung yang tidak dapat dibuktikan akan diangkat, dan satu nota pada laluan alat menyatakan sebabnya. Jejari gelang dan lengkok setiap gelang tidak berubah.
@@ -774,7 +774,7 @@ Operasi Menggerudi, Menggerek dan Bebenang tidak lagi melaporkan pemotongan yang
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
-| Ketinggian | Kedalaman pemotongan (pic heliks bagi Helical) | 5 |
+| Ketinggian | Kedalaman pemotongan (stepdown; pic heliks bagi Helical) | 5 |
 | Ketinggian | Bottom Z | dasar setiap lubang itu sendiri |
 | Laluan | Strategi | Rings (aras demi aras) |
 | Laluan | Laluan ulangan (Helical sahaja) | mati |
@@ -796,7 +796,7 @@ Kemasukan **Ramp** bagi Bore bergerak zig-zag di sepanjang sapuan jejarian perta
 
 Tetapkan **Strategy** kepada **Helical** pada tab Passes. Bagi setiap lubang, mata alat bergerak ke atas lubang pada ketinggian kelegaan dan turun ke ketinggian terjun di atas bahan. Kemudian ia membuat satu pemotongan heliks yang berterusan dengan mata pemotong pada dinding siap, dari situ hingga ke dasar lubang. Di dasar, ia membuat satu bulatan rata penuh untuk membuang anak tangga tanjakan. Kemudian ia bergerak menjauhi dinding ke pusat dan ditarik balik. **Spring pass** menambah bulatan dasar kedua tanpa kedalaman tambahan. Heliks bagi lubang telus diteruskan melepasi dasar sejauh jarak tembus.
 
-Tab Heights menamakan kedalaman pemotongan sebagai **Helix pitch**: penurunan bagi setiap pusingan heliks. **Climb milling** pada tab Feeds menetapkan arah (pengisaran potong bawah adalah lawan arah jam, G3). Heliks menggunakan kadar suapan tanjakan pada tab Lead-in apabila anda menetapkannya, atau jika tidak, kadar suapan pemotongan. Apabila had **Engagement** pada tab Lead-in dihidupkan, kadar suapan heliks dan kadar suapan bulatan dasar pertama diskalakan mengikut had tersebut, dan nota laluan menyatakannya. Laluan ulangan mengekalkan kadar suapan pemotongan. Gerakan penghubung aras pada tab Lead-in tidak digunakan, kerana heliks tidak mempunyai aras.
+Tab Heights menamakan kedalaman pemotongan (stepdown) sebagai **Helix pitch**: penurunan bagi setiap pusingan heliks. **Climb milling** pada tab Feeds menetapkan arah (pengisaran potong bawah adalah lawan arah jam, G3). Heliks menggunakan kadar suapan tanjakan pada tab Lead-in apabila anda menetapkannya, atau jika tidak, kadar suapan pemotongan. Apabila had **Engagement** pada tab Lead-in dihidupkan, kadar suapan heliks dan kadar suapan bulatan dasar pertama diskalakan mengikut had tersebut, dan nota laluan menyatakannya. Laluan ulangan mengekalkan kadar suapan pemotongan. Gerakan penghubung aras pada tab Lead-in tidak digunakan, kerana heliks tidak mempunyai aras.
 
 Satu heliks membersihkan dasar hanya apabila tepi dalam pemotong sampai ke pusat. Dengan pengisar hujung rata, lubang terbesar ialah dua kali diameter mata alat (ditambah dua kali basi pemesinan): pengisar hujung Ø6 membuat pemotongan lubang sehingga Ø12. **Detect holes** melangkau lubang yang lebih lebar dan menamakannya. Gunakan strategi Rings atau mata alat yang lebih besar untuk lubang tersebut.
 

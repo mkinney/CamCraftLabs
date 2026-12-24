@@ -65,7 +65,7 @@ Get semakan juga menyemak benda kerja yang disapu terhadap muka pemasangan paksi
 
 | Keadaan | Hasil |
 |---|---|
-| Kecondongan pada mesin tanpa paksi putar yang boleh condong | Ditolak oleh semakan mesin dan pascapemproses |
+| Kecondongan pada mesin tanpa paksi putar pencondong | Ditolak oleh semakan mesin dan pascapemproses |
 | Sudut paksi putar di luar jarak gerakan mesin | Ditolak |
 | Kecondongan di luar mod berindeks atau serentak yang disokong oleh pascapemproses yang dipilih | Ditolak oleh pascapemproses; amaran yang dikira menyekat pascapemprosesan |
 | Kelegaan ayunan pengindeksan terlalu kecil, atau `nose_to_axis` tidak dinyatakan | Ditolak dengan mesej yang menamakan puncanya |

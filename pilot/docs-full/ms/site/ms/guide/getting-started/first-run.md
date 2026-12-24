@@ -76,7 +76,7 @@ Butang **Home** pada bar aplikasi menunjukkan halaman itu semula pada bila-bila 
 
 ### Membuka projek contoh
 
-Pakej keluaran menyertakan projek contoh dalam folder `examples` di sebelah atur cara. Pilih {{ <icon name="file-import" /> }} **Open** dalam kumpulan File pada tab **Setup**, kemudian **Open example**, dan pilih satu projek. Senarai itu menunjukkan fail projek (`.cc` dan `.camproj`) dalam folder itu mengikut susunan nama. Jika folder itu tidak mengandungi satu pun, entri tersebut tertulis **No example projects**. Entri itu tiada apabila folder tersebut tidak ditemui dan dalam binaan pelayar. Membuka contoh akan bertanya dahulu jika anda mempunyai perubahan yang belum disimpan, sama seperti mana-mana pembukaan projek.
+Pakej keluaran menyertakan projek contoh dalam folder `examples` di sebelah aplikasi. Pilih {{ <icon name="file-import" /> }} **Open** dalam kumpulan File pada tab **Setup**, kemudian **Open example**, dan pilih satu projek. Senarai itu menunjukkan fail projek (`.cc` dan `.camproj`) dalam folder itu mengikut susunan nama. Jika folder itu tidak mengandungi satu pun, entri tersebut tertulis **No example projects**. Entri itu tiada apabila folder tersebut tidak ditemui dan dalam binaan pelayar. Membuka contoh akan bertanya dahulu jika anda mempunyai perubahan yang belum disimpan, sama seperti mana-mana pembukaan projek.
 
 ### Membuka fail dari baris perintah
 

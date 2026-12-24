@@ -28,7 +28,7 @@ Lagi: [Operasi](@/guide/operations/_index.md).
 
 ## Jadikan blok bersudut tepat dalam dua persediaan
 
-1. Sediakan sisi pertama seperti di atas: **Face**, kemudian **Contour** di sekeliling bahagian luar, dengan meninggalkan bahan kerja yang anda mahu simpan untuk laluan akhir.
+1. Sediakan sisi pertama seperti di atas: **Face**, kemudian **Contour** di sekeliling bahagian luar, dengan meninggalkan basi bahan yang anda mahu simpan untuk laluan akhir.
 2. Setup > **Setups** > **New setup**, dengan **Carry stock and WCS over** ditandakan. Persediaan baharu bermula daripada salinan bahan kerja dan ofset titik sifar bahan kerja persediaan pertama.
 3. Letakkan semula bahan kerja dan ofset titik sifar bahan kerja untuk menerangkan blok yang telah diterbalikkan (halaman Settings persediaan itu mempunyai penjajaran, termasuk terbalikan seperti **Flip over X**).
 4. Pada halaman Settings persediaan baharu, tetapkan sumber bahan kerja kepada apa yang ditinggalkan oleh persediaan pertama, supaya pengesahan melihat blok yang mukanya telah diratakan dan profilnya telah dipotong.
@@ -56,7 +56,7 @@ Lagi: [Persediaan](@/guide/set-up/setups.md).
 
 1. Tambahkan **Chamfer** pada tab **2D** untuk tepi yang anda pilih, atau **Deburr** pada tab **3D** untuk menghilangkan ketajaman setiap tepi.
 2. Gunakan mata alat serong atau mata pengisar hujung bebola yang kecil untuk mengisar; tetapkan saiznya di bawah **Tools**.
-3. **Generate**, kemudian **Deviate** untuk menyemak tepi yang telah dipatahkan ketajamannya berbanding model.
+3. **Generate**, kemudian **Deviate** untuk menyemak serongan tepi kecil (edge break) berbanding model.
 
 ## Larikan kasar dan kemasan permukaan 3D
 

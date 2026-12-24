@@ -20,9 +20,9 @@ Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [oper
 >
 > Dalam panduan ini, "mill-turn" sentiasa bermaksud jenis dengan mata alat bermotor.
 
-Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Melarik penampang ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
+Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Melarik penampang ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
 
-Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan bahan kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
+Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 ## Perkara yang dikongsi oleh setiap jenis melarik
 
@@ -32,11 +32,11 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 - Larikan Kasar Alur dan Kemasan Alur: peraturan mata pisau menguji lebar mata pisau, bukan satu bulatan. Titik di dalam jejari bar atau sebelum hujung bebas bar sebanyak separuh lebar mata pisau, pergerakan pantas yang melintasi bar, pergerakan pada kadar suapan yang jalurnya menyentuh bahagian termasuk basi pemesinan (yang menyebabkan satu sisi mata pisau menembusi dinding alur), pergerakan pada kadar suapan yang tidak datang mengikut arah panjang mata pisau, dan titik pada laluan mata pisau yang mempunyai lengkok, semuanya ditolak.
 - Memenggal mengekalkan pusat alur potongan, kedua-dua rusuk mata pisau dan kepingan yang dipilih; pemeriksaan akhir alur potongan dijalankan pada seluruh laluan. Melarik Bentuk mengekalkan profil mahkota dan potongan jejarian pada setiap lembah, dan perubahan dalam Z bergerak di ruang kosong pada jejari yang dipilih. Menggerek menerima jejari pada pergerakan jejarian mendekati atau berundur antara muncung yang berpusat dan dinding, dan, pada jejari muncung berpusat, nilai Z di sepanjang laluan paksi. Menggerek memeriksa muncung, kepala dan batang terhadap bahagian, bahan kerja mentah dan potongan yang telah siap, serta menolak laluan pepenjuru yang tidak dapat dibuktikannya. Pemeriksaan sisipan penuh merangkumi lekapan tetap dan rahang yang berputar, dan pascapemprosesan mengulanginya terhadap kedudukan lekapan semasa. Titik yang dipilih boleh ditolak di sebelah tangga setempat kerana sampul kelegaan bagi jenis luaran adalah konservatif.
 
-**Mata alat.** Setiap jenis memeriksa jenis mata alatnya: Melarik Penampang, Larikan Kasar Profil, Kemasan Profil, Serong, Tirus dan Berbilang Larikan menggunakan sisipan melarik; Larikan Kasar Alur, Kemasan Alur dan Memenggal menggunakan mata pisau pengaluran; Membenang menggunakan sisipan membenang; Bentuk menggunakan tolok bentuk; Menggerek menggunakan bar gerek. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Jejari muncung sisipan, lebar mata pisau, lebar dan sudut bentuk sisipan ulir, serta lebar jalur dan jejari mahkota tolok bentuk ditetapkan pada mata alat, bukan pada operasi.
+**Mata alat.** Setiap jenis memeriksa jenis mata alatnya: Melarik Penampang, Larikan Kasar Profil, Kemasan Profil, Serong, Tirus dan Berbilang Larikan menggunakan sisipan melarik; Larikan Kasar Alur, Kemasan Alur dan Memenggal menggunakan mata pisau pengaluran; Membenang menggunakan sisipan membenang; Bentuk menggunakan mata alat bentuk; Menggerek menggunakan bar gerek. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Jejari muncung sisipan, lebar mata pisau, lebar dan sudut bentuk sisipan ulir, serta lebar jalur dan jejari mahkota mata alat bentuk ditetapkan pada mata alat, bukan pada operasi.
 
 **Paksi spindal.** Mesin larik memprogramkan setiap diameter di sekeliling Z dunia melalui ofset titik sifar bahan kerja. Bahagian yang paksinya condong daripada Z dunia, atau terletak jauh daripada titik asal, melebihi apa yang boleh ditulis oleh pascapemproses akan ditolak, sebelum penjanaan dan sekali lagi pada pascapemproses: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (paksi putaran bahagian bukan spindal mesin larik; selaraskan paksi bahagian dengan Z dunia dan alihkan ofset titik sifar bahan kerja ke atasnya).
 
-**Kelajuan pemotongan dan kadar suapan setiap pusingan.** Sisipan melarik, mata pisau pengaluran, tolok bentuk atau bar gerek boleh menyatakan data melarik pada halaman mata alat: **Surface speed** (m/min, ft/min dalam dokumen inci), **Feed per rev** (mm/rev) dan **Max rpm** sendiri. Jika ia dinyatakan, setiap jenis melarik kecuali Membenang menghantar kelajuan pemotongan malar (G96) melalui pascapemproses; jika tidak, rpm mata alat yang dihantar (G97). Membenang sentiasa berjalan pada rpm malar: larikan segerak memerlukannya. Cadangan pada tab Feeds membaca diameter ayunan bahan kerja; apabila digunakan, ia menetapkan kadar suapan mm/min yang dihantar oleh pascapemproses sebagai kadar suapan setiap pusingan daripada jadual.
+**Kelajuan pemotongan dan kadar suapan setiap pusingan.** Sisipan melarik, mata pisau pengaluran, mata alat bentuk atau bar gerek boleh menyatakan data melarik pada halaman mata alat: **Surface speed** (m/min, ft/min dalam dokumen inci), **Feed per rev** (mm/rev) dan **Max rpm** sendiri. Jika ia dinyatakan, setiap jenis melarik kecuali Membenang menghantar kelajuan pemotongan malar (G96) melalui pascapemproses; jika tidak, rpm mata alat yang dihantar (G97). Membenang sentiasa berjalan pada rpm malar: larikan segerak memerlukannya. Cadangan pada tab Feeds membaca diameter ayunan bahan kerja; apabila digunakan, ia menetapkan kadar suapan mm/min yang dihantar oleh pascapemproses sebagai kadar suapan setiap pusingan daripada jadual.
 
 **Had siling rpm.** Persediaan boleh menyatakan rpm maksimum terkadar bagi cuk atau collet (baris pemegangan benda kerja pada halaman Setups). Kelajuan pemotongan malar dihadkan kepada nilai terendah antara had mesin, had mata alat dan had tersebut. Bahagian atur cara dengan rpm malar yang melebihinya ditolak pada pascapemproses, tidak sekali-kali dihadkan secara senyap: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating".
 
@@ -60,11 +60,11 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Satah Melarik Penampang | 25 di atas bahagian atas bahan kerja / atas bahan kerja / atas model |
-| Ketinggian | Kedalaman pemotongan (suapan masuk paksi bagi setiap anak tangga) | 0.5 |
+| Ketinggian | Kedalaman pemotongan (stepdown; suapan masuk paksi bagi setiap anak tangga) | 0.5 |
 | Laluan | Toleransi | 0.05 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-Kedalaman pemotongan mesti kekal di bawah dua kali jejari muncung sisipan, jika tidak rabung antara anak tangga akan tertinggal.
+Kedalaman pemotongan (stepdown) mesti kekal di bawah dua kali jejari muncung sisipan, jika tidak rabung antara anak tangga akan tertinggal.
 
 **Penolakan lazim:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (melarik penampang ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh melarik penampang); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (tiada apa untuk dilarik penampangnya; satah melarik penampang berada pada atau di atas bahagian atas kedua-dua bahagian dan bahan kerjanya); "the facing ladder would run ... stations - the stepdown is far too fine ..." (kedalaman pemotongan terlalu halus).
 
@@ -83,7 +83,7 @@ Kedalaman pemotongan mesti kekal di bawah dua kali jejari muncung sisipan, jika 
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Bawah Bahagian | 25 di atas bahagian atas bahan kerja / atas model / bawah model |
-| Ketinggian | Kedalaman pemotongan (kelompang jejarian bagi setiap anak tangga) | 0.5 |
+| Ketinggian | Kedalaman pemotongan (stepdown; kelompang jejarian bagi setiap anak tangga) | 0.5 |
 | Ketinggian | Basi pemesinan | 0.25 |
 | Laluan | Toleransi | 0.05 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
@@ -112,7 +112,7 @@ Larikan Kasar Profil menerima bahagian pusingan yang mempunyai kon dan bahu bers
 | Laluan | Toleransi | 0.05 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-Tiada kedalaman pemotongan: coraknya ialah satu larian.
+Tiada kedalaman pemotongan (stepdown): coraknya ialah satu larian.
 
 **Penolakan lazim:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile" (kerja profil ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh menyusuri profil); "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
 
@@ -126,12 +126,12 @@ Tiada kedalaman pemotongan: coraknya ialah satu larian.
 
 {{ <icon name="op-groove-rough" /> }} ![Pandangan sisi terjunan berturutan mata pisau merentasi alur.](../../../operation-paths.svg#GrooveRough)
 
-**Untuk:** membuat alur dengan mata pisau pengaluran, terjunan demi terjunan, dengan lapisan nipis ditinggalkan pada dinding dan dasar. Pilih operasi ini berbanding Larikan Kasar Profil apabila profil mempunyai potongan bawah (alur yang tidak dapat dicapai oleh sisipan bermuncung); siapkan dengan Kemasan Alur.
+**Untuk:** membuat alur dengan mata pisau pengaluran, terjunan demi terjunan, dengan lapisan nipis ditinggalkan pada dinding dan dasar. Pilih operasi ini berbanding Larikan Kasar Profil apabila profil mempunyai potongan bawah (alur yang tidak dapat dicapai oleh sisipan bermuncung); buat larikan penyudahan dengan Kemasan Alur.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Bawah Bahagian | 25 di atas bahagian atas bahan kerja / atas model / bawah model |
-| Ketinggian | Kedalaman pemotongan | 0.5 |
+| Ketinggian | Kedalaman pemotongan (stepdown) | 0.5 |
 | Ketinggian | Basi pemesinan | 0.25 |
 | Laluan | Toleransi | 0.05 |
 | Kadar suapan | Kadar suapan terjun | 300 |
@@ -177,7 +177,7 @@ Lebar mata pisau ialah lebar alur potongan: pemotongan alur dilakukan mengikut p
 | Tab | Tetapan | Lalai |
 |---|---|---|
 | Ketinggian | Z Kelegaan / Z Satah Memenggal | 25 di atas bahagian atas bahan kerja / bawah model |
-| Ketinggian | Kedalaman pemotongan (suapan masuk jejarian bagi setiap anak tangga) | 0.5 |
+| Ketinggian | Kedalaman pemotongan (stepdown; suapan masuk jejarian bagi setiap anak tangga) | 0.5 |
 | Laluan | Toleransi | 0.05 |
 | Laluan | Bahagian ialah | Kepingan hasil memenggal |
 | Laluan | Lebihan bahan belakang | 0 |
@@ -286,12 +286,12 @@ Diameter itu ialah janji yang mesti dipatuhi oleh model dalam lingkungan toleran
 |---|---|---|
 | Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Bawah Bahagian | 25 di atas bahagian atas bahan kerja / atas model / bawah model |
 | Laluan | Toleransi | 0.05 |
-| Laluan | Kedalaman pemotongan | 0.5 |
+| Laluan | Kedalaman pemotongan (stepdown) | 0.5 |
 | Laluan | Basi pemesinan | 0.25 |
 | Laluan | Laluan penyudahan | 3 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-**Penolakan lazim:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (melarik berbilang laluan tanpa laluan penyudahan meninggalkan basi - kemasan yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (laluan penyudahan sebanyak itu ialah urutan menggilap, bukan atur cara melarik - jenis ini mengehadkan bilangan tangga); penolakan kedalaman pemotongan dan basi pemesinan bagi Profile Rough.
+**Penolakan lazim:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (melarik berbilang laluan tanpa laluan penyudahan meninggalkan basi - kemasan yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (laluan penyudahan sebanyak itu ialah urutan menggilap, bukan atur cara melarik - jenis ini mengehadkan bilangan tangga); penolakan kedalaman pemotongan (stepdown) dan basi pemesinan bagi Profile Rough.
 
 ## Bentuk
 

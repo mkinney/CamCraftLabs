@@ -11,7 +11,7 @@ aliases = ["guide/order-of-operations/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-Urutan sesuatu atur cara ialah keputusan pemesinan, dan ia salah satu kemahiran utama dalam CAM. Operasi yang sama dalam urutan yang berbeza boleh membuat pemotongan dengan lebih cepat, memegang dengan lebih baik, meninggalkan kemasan yang lebih elok atau mematahkan mata alat. CamCraft memposkan operasi mengikut urutan yang ditunjukkan oleh pelayar, jadi urutan yang anda pilih ialah urutan yang dijalankan oleh mesin.
+Urutan sesuatu atur cara ialah keputusan pemesinan, dan ia salah satu kemahiran utama dalam CAM. Operasi yang sama dalam urutan yang berbeza boleh membuat pemotongan dengan lebih cepat, memegang dengan lebih baik, meninggalkan kemasan yang lebih elok atau mematahkan mata alat. CamCraft memascaproses operasi mengikut urutan yang ditunjukkan oleh pelayar, jadi urutan yang anda pilih ialah urutan yang dijalankan oleh mesin.
 
 ## Prinsip, dan sebabnya
 
@@ -34,7 +34,7 @@ Ini ialah amalan, bukan hukum. Bahagian yang nipis dan panjang mungkin lebih bai
 
 Seret operasi dalam pelayar untuk memindahkannya, atau panggil alat MCP `reorder_operation` untuk memindahkan satu operasi ke sebelum atau selepas operasi lain dalam persediaan yang sama. Kedua-duanya menjalankan perintah boleh buat asal yang sama, jadi satu buat asal membatalkan pemindahan itu. Memindahkan operasi ke persediaan lain ditolak: operasi itu milik satu persediaan, jadi ciptalah ia di sana.
 
-Urutan itu disimpan bersama projek dan merupakan satu-satunya urutan atur cara. Pemposan membacanya, begitu juga simulasi dan baki bahan, jadi apa yang anda lihat dalam pelayar ialah apa yang dipos dan disimulasikan. Lihat [Pemposan](@/guide/check-and-post/posting.md).
+Urutan itu disimpan bersama projek dan merupakan satu-satunya urutan atur cara. Pascapemprosesan membacanya, begitu juga simulasi dan baki bahan, jadi apa yang anda lihat dalam pelayar ialah apa yang dipascaproses dan disimulasikan. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md).
 
 ### Operasi yang kemudian melihat operasi yang terdahulu
 
