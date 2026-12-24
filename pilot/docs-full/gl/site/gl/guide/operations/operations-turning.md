@@ -1,6 +1,6 @@
 +++
-title = "Operacións de torneado"
-description = "Unha sección por cada tipo de torneado: para que serve, os seus axustes principais e valores predeterminados, a ferramenta que usa e os rexeitamentos que é máis probable que atope."
+title = "Operacións de torneadura"
+description = "Unha sección por cada tipo de torneadura: para que serve, os seus axustes principais e valores predeterminados, a ferramenta que usa e os rexeitamentos que é máis probable que atope."
 weight = 4
 aliases = ["guide/operations-turning/"]
 +++
@@ -15,34 +15,34 @@ Esta páxina é a referencia dos tipos do grupo **Turning** da cinta de [operaci
 
 > **Dous significados de "mill-turn".**
 >
-> - **Mill-turn (ferramentas motorizadas)**: un torno, ou un centro de torneado multitarefa, que ademais pode fresar con ferramentas accionadas na súa torreta, normalmente cun eixe C e ás veces cun eixe Y. Este é o tipo de máquina que CamCraft chama **Mill-turn**: a máquina integrada `millturn.mch` (Multitasking 5-axis) e a lapela **Mill-turning** da cinta.
-> - **Torneado nunha fresadora**: unha fresadora usada como torno. A peza xira no fuso da fresadora, as ferramentas de torno están sobre a mesa e cada ferramenta ten o seu propio cero peza. O modo de amarre está dispoñible a través de MCP, a partir da investigación de #2580. Permite o torneado e un tradeado no centro, pero rexeita o fresado e o tradeado de buratos transversais. O fluxo de traballo completo na interface e no posprocesado aínda non está dispoñible.
+> - **Mill-turn (ferramentas motorizadas)**: un torno, ou un centro de torneadura multitarefa, que ademais pode fresar con ferramentas accionadas na súa torreta, normalmente cun eixe C e ás veces cun eixe Y. Este é o tipo de máquina que CamCraft chama **Mill-turn**: a máquina integrada `millturn.mch` (Multitasking 5-axis) e a lapela **Mill-turning** da cinta.
+> - **Torneadura nunha fresadora**: unha fresadora usada como torno. A peza xira no fuso da fresadora, as ferramentas de torno están sobre a mesa e cada ferramenta ten o seu propio cero peza. O modo de amarre está dispoñible a través de MCP, a partir da investigación de #2580. Permite a torneadura e un tradeado no centro, pero rexeita o fresado e o tradeado de buratos transversais. O fluxo de traballo completo na interface e no posprocesado aínda non está dispoñible.
 >
 > Nesta guía, "mill-turn" sempre significa o tipo con ferramentas motorizadas.
 
-As lonxitudes están en mm (polgadas nun documento en polgadas) e os avances en mm/min (in/min). Os valores predeterminados seguintes son os que ten ao comezo unha operación acabada de crear: avance 1200, avance de penetración 300, altura de seguridade 25 por riba da parte superior do bruto, Top of Part Z na parte superior do modelo, a altura baixa (Bottom of Part Z ou Parting Plane Z) na parte inferior do modelo e tolerancia 0.05. O planeado é a excepción: comeza na parte superior do bruto e planea cara abaixo ata a parte superior do modelo. Unha operación á que se lle cambia o tipo conserva os números que xa tiña.
+As lonxitudes están en mm (polgadas nun documento en polgadas) e os avances en mm/min (in/min). Os valores predeterminados seguintes son os que ten ao comezo unha operación acabada de crear: avance 1200, avance de penetración 300, altura de seguridade 25 por riba da parte superior da peza en bruto, Top of Part Z na parte superior do modelo, a altura baixa (Bottom of Part Z ou Parting Plane Z) na parte inferior do modelo e tolerancia 0.05. O planeado é a excepción: comeza na parte superior da peza en bruto e planea cara abaixo ata a parte superior do modelo. Unha operación á que se lle cambia o tipo conserva os números que xa tiña.
 
 O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproximación e a retirada; o gris mostra a peza. Estes esquemas non son traxectorias NC xeradas e non teñen escala.
 
-## O que comparten todos os tipos de torneado
+## O que comparten todos os tipos de torneadura
 
-**Puntos de inicio e de saída.** Un tipo de torneado traballa a partir do modelo torneado arredor do seu eixe: o seu límite é a propia silueta do perfil torneado, lida entre as dúas alturas, e os axustes de Boundary non se aplican. Todos os tipos agás Roscado admiten un **Start point** e un **Exit point** na lapela Geometry, cada un deles un punto no plano (Z, X) do torno (MCP: `picks`, onde cada selección indica o seu `z`, e o raio lese respecto do eixe de torneado). A primeira pasada comeza no punto de inicio e a última pasada sae no punto de saída. Se non se indica ningún punto, a traxectoria é a mesma que antes. O roscado conserva a súa propia regra de inicio. Un punto que non se pode usar rexéitase cunha mensaxe que o nomea, coa operación e o punto:
+**Puntos de inicio e de saída.** Un tipo de torneadura traballa a partir do modelo torneado arredor do seu eixe: o seu límite é a propia silueta do perfil torneado, lida entre as dúas alturas, e os axustes de Boundary non se aplican. Todos os tipos agás Roscado admiten un **Start point** e un **Exit point** na lapela Geometry, cada un deles un punto no plano (Z, X) do torno (MCP: `picks`, onde cada selección indica o seu `z`, e o raio lese respecto do eixe de torneadura). A primeira pasada comeza no punto de inicio e a última pasada sae no punto de saída. Se non se indica ningún punto, a traxectoria é a mesma que antes. O roscado conserva a súa propia regra de inicio. Un punto que non se pode usar rexéitase cunha mensaxe que o nomea, coa operación e o punto:
 
 - Facing, Profile Rough, Profile Finish, Chamfer, Taper e Multi-Pass (os tipos con plaquiña de punta): o punto debe estar no baleiro, fóra do material, o avance rápido ata el e desde el non debe cruzar a barra, e o movemento en avance entre o punto e o corte debe manter a punta afastada da peza. Un punto imposible rexéitase cunha mensaxe que o nomea.
 - Groove Rough e Groove Finish: a regra da lámina comproba a largura da lámina, non un só círculo. Rexéitanse todos estes casos: un punto dentro do raio da barra ou antes do extremo libre da barra por media largura da lámina, un movemento rápido que cruza a barra, un avance cuxa banda toca a peza máis o material en exceso (de modo que un lado da lámina atravesaría unha parede da rañura), un avance que non se move na dirección da lonxitude da lámina e un punto nunha traxectoria de lámina que ten un arco.
-- Tronzado conserva o centro da largura do corte, os dous flancos da lámina e o anaco seleccionado; a comprobación final da largura do corte execútase en toda a traxectoria. Torneado de forma conserva o perfil da coroa e o corte radial en cada val, e un cambio en Z desprázase en baleiro, fóra do material, no raio seleccionado. Mandriñado admite un raio na aproximación ou retirada radial entre a punta centrada e a parede e, no raio da punta centrada, unha Z ao longo do percorrido axial. Mandriñado comproba a punta, a cabeza e o mango contra a peza, o bruto inicial e os cortes completados, e rexeita un percorrido en diagonal que non poida demostrar como válido. A comprobación da plaquiña completa inclúe os útiles de suxeición fixos e as gadoupas xiratorias, e o posprocesamento repítea coa colocación actual do útil de suxeición. Un punto escollido pode rexeitarse a carón dun chanzo local porque o contorno de seguridade dos tipos de exterior é conservador.
+- Tronzado conserva o centro da largura do corte, os dous flancos da lámina e o anaco seleccionado; a comprobación final da largura do corte execútase en toda a traxectoria. Torneadura de forma conserva o perfil da coroa e o corte radial en cada val, e un cambio en Z desprázase en baleiro, fóra do material, no raio seleccionado. Mandriñado admite un raio na aproximación ou retirada radial entre a punta centrada e a parede e, no raio da punta centrada, unha Z ao longo do percorrido axial. Mandriñado comproba a punta, a cabeza e o mango contra a peza, a peza en bruto inicial e os cortes completados, e rexeita un percorrido en diagonal que non poida demostrar como válido. A comprobación da plaquiña completa inclúe os útiles de suxeición fixos e as gadoupas xiratorias, e o posprocesamento repítea coa colocación actual do útil de suxeición. Un punto escollido pode rexeitarse a carón dun chanzo local porque o contorno de seguridade dos tipos de exterior é conservador.
 
-**A ferramenta.** Cada tipo comproba o seu tipo de ferramenta: Facing, Profile Rough, Profile Finish, Chamfer, Taper e Multi-Pass levan unha plaquiña de torneado; Groove Rough, Groove Finish e Part, unha lámina de rañurado; Threading, unha plaquiña de roscado; Form, unha ferramenta de forma; Bore, unha barra de mandriñar. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). O raio da punta da plaquiña, a largura da lámina, a largura e o ángulo de forma da plaquiña de rosca, e a largura de banda e o raio da coroa da ferramenta de forma defínense na ferramenta, non na operación.
+**A ferramenta.** Cada tipo comproba o seu tipo de ferramenta: Facing, Profile Rough, Profile Finish, Chamfer, Taper e Multi-Pass levan unha plaquiña de torneadura; Groove Rough, Groove Finish e Part, unha lámina de rañurado; Threading, unha plaquiña de roscado; Form, unha ferramenta de forma; Bore, unha barra de mandriñar. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). O raio da punta da plaquiña, a largura da lámina, a largura e o ángulo de forma da plaquiña de rosca, e a largura de banda e o raio da coroa da ferramenta de forma defínense na ferramenta, non na operación.
 
 **O eixe do fuso.** O torno programa todos os diámetros arredor do eixe Z global mediante o cero peza. Unha peza cuxo eixe está inclinado respecto do Z global, ou desprazado da orixe, máis do que o posprocesador pode escribir rexéitase, antes da xeración e de novo no posprocesador: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
-**Velocidade de corte e avance por revolución.** Unha plaquiña de torneado, unha lámina de rañurado, unha ferramenta de forma ou unha barra de mandriñar poden indicar datos de torneado na páxina da ferramenta: **Surface speed** (m/min, ft/min nun documento en polgadas), **Feed per rev** (mm/rev) e o seu propio **Max rpm**. Se se indican, todos os tipos de torneado agás Roscado saen do posprocesador con velocidade de corte constante (G96); se non, saen coas rpm da ferramenta (G97). Roscado funciona sempre a rpm constantes: unha pasada sincronizada necesítaas. A suxestión da lapela Feeds le o diámetro de volteo do bruto; ao aplicala, define os avances en mm/min que saen do posprocesador como o avance por revolución da táboa.
+**Velocidade de corte e avance por revolución.** Unha plaquiña de torneadura, unha lámina de rañurado, unha ferramenta de forma ou unha barra de mandriñar poden indicar datos de torneadura na páxina da ferramenta: **Surface speed** (m/min, ft/min nun documento en polgadas), **Feed per rev** (mm/rev) e o seu propio **Max rpm**. Se se indican, todos os tipos de torneadura agás Roscado saen do posprocesador con velocidade de corte constante (G96); se non, saen coas rpm da ferramenta (G97). Roscado funciona sempre a rpm constantes: unha pasada sincronizada necesítaas. A suxestión da lapela Feeds le o diámetro de volteo da peza en bruto; ao aplicala, define os avances en mm/min que saen do posprocesador como o avance por revolución da táboa.
 
 **O límite de rpm.** Un amarre pode indicar as rpm máximas nominais do seu prato ou pinza (a fila de suxeición de pezas na páxina Setups). A velocidade de corte constante limítase ao menor destes valores: o límite da máquina, o da ferramenta e ese. Unha sección a rpm constantes que o supere rexéitase no posprocesador, nunca se recorta sen avisar: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating".
 
-**O portaferramentas.** O corpo dunha ferramenta montada no torno compróbase en cada movemento contra o bruto tal como está nese instante; só a zona de corte pode tocar o material.
+**O portaferramentas.** O corpo dunha ferramenta montada no torno compróbase en cada movemento contra a peza en bruto tal como está nese instante; só a zona de corte pode tocar o material.
 
-**Non no fuso da peza.** Un posprocesador de torno fai xirar a peza para os tipos de torneado e para un Tradeado no eixe do fuso. Un tipo de fresado enviado a un posprocesador de torno rexéitase ("a <kind> operation would be posted on the work spindle
+**Non no fuso da peza.** Un posprocesador de torno fai xirar a peza para os tipos de torneadura e para un Tradeado no eixe do fuso. Un tipo de fresado enviado a un posprocesador de torno rexéitase ("a <kind> operation would be posted on the work spindle
 - ..."), a menos que a súa traxectoria indique un ángulo C: iso é traballo con ferramenta motorizada, coa ferramenta xirando e a peza suxeita en C.
 
 ## Facing (planeado)
@@ -59,7 +59,7 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z do plano de planeado | 25 sobre a parte superior do bruto / parte superior do bruto / parte superior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z do plano de planeado | 25 sobre a parte superior da peza en bruto / parte superior da peza en bruto / parte superior do modelo |
 | Alturas | Profundidade de pasada (penetración axial por chanzo) | 0.5 |
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
@@ -82,7 +82,7 @@ A profundidade de pasada debe quedar por debaixo do dobre do raio da punta da pl
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Alturas | Profundidade de pasada (capa radial por chanzo) | 0.5 |
 | Alturas | Material a deixar | 0.25 |
 | Pasadas | Tolerancia | 0.05 |
@@ -104,11 +104,11 @@ Profile Rough acepta unha peza de revolución cun cono e ombreiros en escuadra. 
 
 {{ <icon name="op-profile-finish" /> }} ![Vista lateral dunha pasada de acabado ao longo dun perfil torneado.](../../../operation-paths.svg#ProfileFinish)
 
-**Para:** unha soa pasada da punta da plaquiña ao longo do perfil acabado. Escóllao despois de Profile Rough (ou despois dun bruto que xa estea próximo á forma final).
+**Para:** unha soa pasada da punta da plaquiña ao longo do perfil acabado. Escóllao despois de Profile Rough (ou despois dunha peza en bruto que xa estea próxima á forma final).
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
 
@@ -130,7 +130,7 @@ Non hai profundidade de pasada: o patrón é unha soa pasada.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Alturas | Profundidade de pasada | 0.5 |
 | Alturas | Material a deixar | 0.25 |
 | Pasadas | Tolerancia | 0.05 |
@@ -155,7 +155,7 @@ A largura da lámina é a largura do corte: a rañura córtase por centros ao lo
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance de penetración | 300 |
 
@@ -176,7 +176,7 @@ A largura da lámina é a largura do corte: a rañura córtase por centros ao lo
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z do plano de tronzado | 25 sobre a parte superior do bruto / parte inferior do modelo |
+| Alturas | Z de seguridade / Z do plano de tronzado | 25 sobre a parte superior da peza en bruto / parte inferior do modelo |
 | Alturas | Profundidade de pasada (penetración radial por chanzo) | 0.5 |
 | Pasadas | Tolerancia | 0.05 |
 | Pasadas | A peza é | Anaco cortado |
@@ -208,7 +208,7 @@ A lapela do alimentador de barra non dá forma a ningunha traxectoria da ferrame
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Pasadas | Paso | 2 |
 | Pasadas | Profundidade | 1.08 |
@@ -220,7 +220,7 @@ O ángulo da V vén da ferramenta (o seu ángulo de forma), non da operación. A
 
 **Repeat each depth**, desactivada por defecto en Passes, repite cada pasada de desbaste coa mesma profundidade, o mesmo flanco e a mesma fase da hélice. Non repite as pasadas de acabado nin as pasadas de repaso no fondo. A saída G32/G33 inclúe esas pasadas repetidas; os ciclos G76 de Fanuc e Tormach PathPilot rexeitan a opción porque os seus ciclos fan o corte de cada profundidade de desbaste unha soa vez.
 
-Coa opción de posprocesado **G76** de Fanuc, a demasía de acabado e o número de pasadas de repaso describen as pasadas verificadas. A rosca métrica predeterminada agora escribe `R0.4`, en vez de `R0`, para evitar unha pasada adicional a toda a profundidade. G32 segue a ser a saída predeterminada. G76 rexeita a penetración alternada, unha rosca dunha soa pasada ou un ángulo de flanco duplicado distinto de 0, 29, 30, 55, 60 ou 80 graos. Tamén rexeita unha secuencia de palabras redondeadas que non poida coincidir co número de pasadas verificado. Estas son comprobacións de software; o comportamento do G76 de Fanuc co flanco aínda precisa unha proba no control. Lea o programa e confirme o ciclo do control antes de mecanizar.
+Coa opción de posprocesado **G76** de Fanuc, a sobremedida de acabado e o número de pasadas de repaso describen as pasadas verificadas. A rosca métrica predeterminada agora escribe `R0.4`, en vez de `R0`, para evitar unha pasada adicional a toda a profundidade. G32 segue a ser a saída predeterminada. G76 rexeita a penetración alternada, unha rosca dunha soa pasada ou un ángulo de flanco duplicado distinto de 0, 29, 30, 55, 60 ou 80 graos. Tamén rexeita unha secuencia de palabras redondeadas que non poida coincidir co número de pasadas verificado. Estas son comprobacións de software; o comportamento do G76 de Fanuc co flanco aínda precisa unha proba no control. Lea o programa e confirme o ciclo do control antes de mecanizar.
 
 O núcleo de cálculo de roscas rexeita un paso, unha profundidade ou unha penetración por pasada que non sexan finitos e positivos, e un avance ou un avance de penetración que non sexan finitos, e indica na mensaxe o nome do valor rexeitado. Non escribe movementos para eles.
 
@@ -234,13 +234,13 @@ O núcleo de cálculo de roscas rexeita un paso, unha profundidade ou unha penet
 - [turning/contour-finishes](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/contour-finishes)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-chamfering" /> }} ![Vista lateral dunha pasada de torneado ao longo dun chafrán modelado.](../../../operation-paths.svg#Chamfering)
+{{ <icon name="op-chamfering" /> }} ![Vista lateral dunha pasada de torneadura ao longo dun chafrán modelado.](../../../operation-paths.svg#Chamfering)
 
-**Para:** percorrer cunha plaquiña de tornear un chafrán que o modelo xa ten, cun ángulo indicado. Escólleo en lugar de Profile Finish (acabado de perfil) para facer por separado o corte dun só cono modelado, dentro dunha xanela estreita.
+**Para:** percorrer cunha plaquiña de torneadura un chafrán que o modelo xa ten, cun ángulo indicado. Escólleo en lugar de Profile Finish (acabado de perfil) para facer por separado o corte dun só cono modelado, dentro dunha xanela estreita.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Pasadas | Ángulo respecto do cilindro | 45° |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
@@ -255,13 +255,13 @@ O núcleo de cálculo de roscas rexeita un paso, unha profundidade ou unha penet
 - [turning/taper-finish](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/taper-finish)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-taper-turning" /> }} ![Vista lateral dunha pasada de torneado ao longo dunha conicidade modelada.](../../../operation-paths.svg#TaperTurning)
+{{ <icon name="op-taper-turning" /> }} ![Vista lateral dunha pasada de torneadura ao longo dunha conicidade modelada.](../../../operation-paths.svg#TaperTurning)
 
-**Para:** percorrer cunha plaquiña de tornear unha conicidade modelada entre dous diámetros indicados.
+**Para:** percorrer cunha plaquiña de torneadura unha conicidade modelada entre dous diámetros indicados.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Pasadas | Diámetro inferior / Diámetro superior | 20 / 16 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
@@ -284,14 +284,14 @@ Os diámetros son un compromiso que o modelo debe cumprir dentro da tolerancia.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Pasadas | Profundidade de pasada | 0.5 |
 | Pasadas | Material a deixar | 0.25 |
 | Pasadas | Pasadas de acabado | 3 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
 
-**Rexeitamentos habituais:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (o torneado multipasada sen ningunha pasada de acabado deixa o material sen retirar: o acabado é o que define o perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tantas pasadas de acabado son unha secuencia de puído, non un programa de torneado: este tipo de operación limita as series de pasadas); os rexeitamentos de profundidade de pasada e de material en exceso de Profile Rough (desbaste de perfil).
+**Rexeitamentos habituais:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (a torneadura multipasada sen ningunha pasada de acabado deixa o material sen retirar: o acabado é o que define o perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tantas pasadas de acabado son unha secuencia de puído, non un programa de torneadura: este tipo de operación limita as series de pasadas); os rexeitamentos de profundidade de pasada e de material en exceso de Profile Rough (desbaste de perfil).
 
 ## Form (forma)
 
@@ -307,7 +307,7 @@ Os diámetros son un compromiso que o modelo debe cumprir dentro da tolerancia.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
 
@@ -325,11 +325,11 @@ Non hai ningunha profundidade que axustar: indícaa o modelo, e a coroa vén da 
 
 {{ <icon name="op-boring-turning" /> }} ![Vista lateral dunha barra para mandrinar que segue a parede dun furado existente.](../../../operation-paths.svg#BoringTurning)
 
-**Para:** tornear a parede interior dun furado que a peza xa ten, cunha barra para mandrinar que percorre a parede coa súa punta. Escólleo para un diámetro interior que o modelo ten; se o modelo é sólido no eixe, a operación rexéitao, porque o mandrinado non fai tradeado.
+**Para:** a torneadura da parede interior dun furado que a peza xa ten, cunha barra para mandrinar que percorre a parede coa súa punta. Escólleo para un diámetro interior que o modelo ten; se o modelo é sólido no eixe, a operación rexéitao, porque o mandrinado non fai tradeado.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior do bruto / parte superior do modelo / parte inferior do modelo |
+| Alturas | Z de seguridade / Z superior da peza / Z inferior da peza | 25 sobre a parte superior da peza en bruto / parte superior do modelo / parte inferior do modelo |
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance / Avance de penetración | 1200 / 300 |
 

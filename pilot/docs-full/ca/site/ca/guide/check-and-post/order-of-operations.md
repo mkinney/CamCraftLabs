@@ -17,9 +17,9 @@ L'ordre d'un programa és una decisió de mecanització i és una de les habilit
 
 - **Primer el planejat.** El planejat crea una referència plana i una Z coneguda. Totes les fondàries posteriors es mesuren des d'una superfície que heu tallat, no des d'un tall de serra basta.
 - **Desbast abans de l'acabat.** El desbast elimina la major part del material i deixa un excedent uniforme. Després, la passada d'acabat fa un tall amb una càrrega lleugera i constant, cosa que manté estables la flexió i el desgast de l'eina, i uniforme la superfície.
-- **Talls forts mentre la peça és rígida.** Elimineu el gruix del material mentre el material en brut encara és un bloc sòlid. Les parets primes, els nervis alts i els ressalts petits van al final, perquè un cop queden aïllats es flexionen, vibren i es poden moure durant el tall.
+- **Talls forts mentre la peça és rígida.** Elimineu el gruix del material mentre la peça en brut encara és un bloc sòlid. Les parets primes, els nervis alts i els ressalts petits van al final, perquè un cop queden aïllats es flexionen, vibren i es poden moure durant el tall.
 - **Primer les eines grans, després les petites per al que han deixat.** Una fresa gran buida de pressa, però no pot entrar a les cantonades estretes. Després, una de més petita neteja només el que queda, de manera que passa poc temps tallant i es desgasta menys.
-- **Forats per etapes.** Primer puntegeu o centreu perquè la broca comenci ben centrada, després feu el trepatge i després escarieu, feu el mandrinat o rosqueu amb mascle de roscar o amb fresa de roscar. Que convingui trepar abans o després d'una caixera al mateix lloc depèn de l'evacuació de l'encenall i de la sortida de la broca: si trepeu primer, la fresa de la caixera té un forat d'inici; si trepeu després, la broca troba un fons pla en lloc d'un d'interromput.
+- **Forats per etapes.** Primer puntegeu o centreu perquè la broca comenci ben centrada, després feu el trepatge i després escarieu, feu el mandrinat o rosqueu amb mascle de roscar o amb fresa de roscar. Que convingui trepar abans o després d'una caixera al mateix lloc depèn de l'evacuació de la ferritja i de la sortida de la broca: si trepeu primer, la fresa de la caixera té un forat d'inici; si trepeu després, la broca troba un fons pla en lloc d'un d'interromput.
 - **Els xamfrans i el desbarbat, al final.** Mateu una aresta només quan les cares que la formen estiguin acabades; si no, la passada següent deixa una rebava nova o elimina el xamfrà.
 - **Canvis d'eina o agrupació per elements.** Fer juntes totes les operacions d'una eina estalvia canvis d'eina. Fer juntes totes les operacions d'un element pot estalviar reposicionaments i manté pròxims en el temps el desbast i l'acabat de l'element. Cap de les dues opcions no guanya sempre: preferiu menys canvis, tret que la peça es mogui o es refredi entre les passades que han de coincidir.
 - **Agrupeu per estacada.** Feu a la primera estacada tot el que la segona necessiti per subjectar i situar la peça: una cara de referència neta, un cantell escairat, un forat de posicionament. Vegeu [Estacades](@/guide/set-up/setups.md).
@@ -40,11 +40,11 @@ L'ordre es desa amb el projecte i és l'únic ordre del programa. El postprocess
 
 Per als tipus d'operació en si, vegeu [Operacions](@/guide/operations/_index.md).
 
-CamCraft va fent els talls al material en brut seguint l'ordre del programa, de manera que una operació veu el material que han deixat les anteriors:
+CamCraft va fent els talls a la peça en brut seguint l'ordre del programa, de manera que una operació veu el material que han deixat les anteriors:
 
 - **3D Pocket** té una opció **Rest roughing**: una escala de tancament que fa el tall del que les passades per nivells han deixat sense tallar, amb la meitat del pas.
-- Les comprovacions d'abast i de portaeines de **Drill** llegeixen la superfície que deixen les operacions anteriors de l'estacada. Un trepatge posterior a una caixera s'avalua respecte del fons de la caixera, no de la part superior original del material en brut.
-- Una estacada nova pot agafar el seu material en brut del que deixa l'estacada anterior, de manera que la verificació, el mecanitzat del material restant i les comprovacions d'utillatge d'aquella estacada veuen la peça mecanitzada. Vegeu [Passar el material en brut a l'estacada següent](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+- Les comprovacions d'abast i de portaeines de **Drill** llegeixen la superfície que deixen les operacions anteriors de l'estacada. Un trepatge posterior a una caixera s'avalua respecte del fons de la caixera, no de la part superior original de la peça en brut.
+- Una estacada nova pot agafar la seva peça en brut del que deixa l'estacada anterior, de manera que la verificació, el mecanitzat del material restant i les comprovacions d'utillatge d'aquella estacada veuen la peça mecanitzada. Vegeu [Passar la peça en brut a l'estacada següent](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 Per això, moure una operació pot canviar el que fa una altra. Després de canviar l'ordre, regenereu les operacions posteriors i comproveu el resultat.
 

@@ -50,7 +50,7 @@ El registre (`camcraft.log`) diu quina targeta s'ha utilitzat. Quan hi havia una
 
 ## El càlcul a la GPU passa a la CPU
 
-El registre pot informar de `uncaptured GPU error` o `GPU compute device lost`. Aleshores el dispositiu de càlcul compartit queda desactivat durant la resta del procés. CamCraft conserva el motiu de la primera fallada, el registra una vegada i utilitza la via de la CPU per als càlculs posteriors de tall del material en brut. No torna a crear repetidament el dispositiu de càlcul que ha fallat.
+El registre pot informar de `uncaptured GPU error` o `GPU compute device lost`. Aleshores el dispositiu de càlcul compartit queda desactivat durant la resta del procés. CamCraft conserva el motiu de la primera fallada, el registra una vegada i utilitza la via de la CPU per als càlculs posteriors de tall de la peça en brut. No torna a crear repetidament el dispositiu de càlcul que ha fallat.
 
 Per engegar amb el càlcul desactivat, definiu `CAMCRAFT_GPU_COMPUTE=off` abans d'engegar CamCraft. Això no selecciona l'adaptador que dibuixa la finestra. El pas del càlcul a la CPU no permet recuperar-se de totes les fallades del controlador gràfic: si la finestra no es pot dibuixar, seguiu els passos de resolució de problemes de la finestra descrits més amunt. El pas a la CPU no omet la verificació ni acredita la seguretat de la màquina.
 
@@ -78,7 +78,7 @@ Tots aquests apareixen a la finestra **Post refused**; no s'ha escrit res al fit
 
 ### `<operation>: inputs moved since generation - regenerate before posting`
 
-**Significat.** La trajectòria de l'eina de l'operació està desactualitzada. El model, el material en brut, l'eina, el decalatge d'origen o els paràmetres propis de l'operació han canviat després de generar-la. La pàgina de l'operació mostra el mateix estat com a `Stale`, amb el motiu.
+**Significat.** La trajectòria de l'eina de l'operació està desactualitzada. El model, la peça en brut, l'eina, el decalatge d'origen o els paràmetres propis de l'operació han canviat després de generar-la. La pàgina de l'operació mostra el mateix estat com a `Stale`, amb el motiu.
 
 **Solució.** Seleccioneu l'operació i feu clic a **Generate**. Per trobar totes les operacions obsoletes, busqueu `Stale` a les pàgines de les operacions. Una eina amb el mateix nom carregada des d'un fitxer de biblioteca d'eines també fa que les operacions que la utilitzen quedin obsoletes: torneu-les a generar.
 
@@ -104,7 +104,7 @@ Tots aquests apareixen a la finestra **Post refused**; no s'ha escrit res al fit
 
 **Significat.** La simulació de tot el programa ha trobat material eliminat de la peça, en un nombre de cel·les de la graella, amb la profunditat més desfavorable i la seva ubicació.
 
-**Causes.** Un sobregruix massa petit o negatiu; una eina massa gran per a una cantonada; el material en brut o el model mal col·locats l'un respecte de l'altre; la trajectòria de l'eina d'una operació anterior que fa un tall dins la superfície d'acabat.
+**Causes.** Un sobregruix massa petit o negatiu; una eina massa gran per a una cantonada; la peça en brut o el model mal col·locats l'un respecte de l'altre; la trajectòria de l'eina d'una operació anterior que fa un tall dins la superfície d'acabat.
 
 **Solució.**
 1. Executeu **Simulate** i **Deviate** per veure on passa.
@@ -113,9 +113,9 @@ Tots aquests apareixen a la finestra **Post refused**; no s'ha escrit res al fit
 
 ### `stock sim did not judge this program: ...`
 
-**Significat.** La simulació del material en brut no ha pogut comprovar el programa, de manera que CamCraft no pot dir que sigui segur. Quan tampoc cap altra comprovació cobreix les operacions, es rebutja la sortida del programa pel postprocessador en lloc de donar el programa per bo sense haver-lo avaluat.
+**Significat.** La simulació de la peça en brut no ha pogut comprovar el programa, de manera que CamCraft no pot dir que sigui segur. Quan tampoc cap altra comprovació cobreix les operacions, es rebutja la sortida del programa pel postprocessador en lloc de donar el programa per bo sense haver-lo avaluat.
 
-**Solució.** Llegiu el motiu que hi ha després dels dos punts. Els motius típics són que falta el material en brut (vegeu l'entrada `no stock yet` més avall) o que una operació no té un resultat actualitzat: definiu el material en brut, torneu a generar les operacions anomenades i torneu a executar el postprocessador.
+**Solució.** Llegiu el motiu que hi ha després dels dos punts. Els motius típics són que falta la peça en brut (vegeu l'entrada `no stock yet` més avall) o que una operació no té un resultat actualitzat: definiu la peça en brut, torneu a generar les operacions anomenades i torneu a executar el postprocessador.
 
 ### `<operation> carries no generator-time verify verdict`
 
@@ -147,29 +147,29 @@ La simulació NC d'un programa extern (un programa que CamCraft no ha generat) t
 
 ### `rapid move <n> travels through stock (below the clearance plane, or at it below the stock top)`
 
-**Significat.** Un moviment ràpid passaria a través del material en brut en lloc de passar-hi per sobre. El moviment és per sota del pla de seguretat, o és al pla de seguretat i el mateix pla és dins del material en brut. En el segon cas, l'operació també porta la nota `Clearance in stock: ...` amb les altures.
+**Significat.** Un moviment ràpid passaria a través de la peça en brut en lloc de passar-hi per sobre. El moviment és per sota del pla de seguretat, o és al pla de seguretat i el mateix pla és dins de la peça en brut. En el segon cas, l'operació també porta la nota `Clearance in stock: ...` amb les altures.
 
-**Solució.** Pugeu l'altura de seguretat a la pestanya Heights de l'operació fins a la part superior del material en brut o més amunt, i torneu a generar. Fer un planejat per rebaixar el material en brut en una operació anterior no corregeix un pla de seguretat que és dins del material en brut: el primer moviment de l'operació encara ha de passar per sobre del material en brut, sense tocar-lo, tal com era al començament (vegeu més avall l'apartat sobre el primer moviment ràpid).
+**Solució.** Pugeu l'altura de seguretat a la pestanya Heights de l'operació fins a la part superior de la peça en brut o més amunt, i torneu a generar. Fer un planejat per rebaixar la peça en brut en una operació anterior no corregeix un pla de seguretat que és dins de la peça en brut: el primer moviment de l'operació encara ha de passar per sobre de la peça en brut, sense tocar-la, tal com era al començament (vegeu més avall l'apartat sobre el primer moviment ràpid).
 
-La simulació NC d'un programa postprocessat o extern talla el material en brut en l'ordre del programa i avalua cada moviment ràpid respecte al material en brut que deixen els moviments anteriors, de manera que també s'hi detecta un moviment ràpid dins de material en brut que encara no s'ha tallat. Un moviment ràpid que la comprovació no ha pogut abastar dins del seu pressupost diu "rapid move <n> was not judged (station budget spent)" (moviment ràpid no avaluat: pressupost d'estacions esgotat). Això no vol dir que hagi superat la comprovació.
+La simulació NC d'un programa postprocessat o extern talla la peça en brut en l'ordre del programa i avalua cada moviment ràpid respecte al material en brut que deixen els moviments anteriors, de manera que també s'hi detecta un moviment ràpid dins de material en brut que encara no s'ha tallat. Un moviment ràpid que la comprovació no ha pogut abastar dins del seu pressupost diu "rapid move <n> was not judged (station budget spent)" (moviment ràpid no avaluat: pressupost d'estacions esgotat). Això no vol dir que hagi superat la comprovació.
 
 ### `tool meets the part on rapid move <n>`
 
-**Significat.** L'eina, el mànec o el portaeines toca la peça acabada en un moviment ràpid. El moviment pot ser una pujada o una baixada, no només un desplaçament travesser. Aquest no és el missatge sobre el material en brut d'abans: el pla de seguretat pot ser correcte. El diagnòstic mostra els moviments ràpids contra la peça en un grup propi, separats dels moviments ràpids contra el material en brut, cadascun amb el seu número de moviment. La funció `verify` d'MCP notifica el tipus `rapid_in_part`. La troballa bloqueja el postprocessador.
+**Significat.** L'eina, el mànec o el portaeines toca la peça acabada en un moviment ràpid. El moviment pot ser una pujada o una baixada, no només un desplaçament travesser. Aquest no és el missatge sobre la peça en brut d'abans: el pla de seguretat pot ser correcte. El diagnòstic mostra els moviments ràpids contra la peça en un grup propi, separats dels moviments ràpids contra la peça en brut, cadascun amb el seu número de moviment. La funció `verify` d'MCP notifica el tipus `rapid_in_part`. La troballa bloqueja el postprocessador.
 
 **Solució.** Seleccioneu el moviment indicat a la finestra gràfica. Allunyeu de la peça l'entrada o el moviment d'unió, pugeu l'altura de reculada o de seguretat, o feu servir un conjunt d'eina més curt o més prim. Després torneu a generar.
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Significat.** Després d'un canvi d'eina, la màquina no sap on és l'eina sobre la taula. Primer puja o baixa fins a l'altura de seguretat, i després es desplaça a aquesta altura fins a l'inici de l'operació. Aquest moviment pot passar per sobre de qualsevol zona del material en brut o de qualsevol utillatge. (El postprocessador de Haas, en canvi, puja fins a l'altura segura de la màquina quan el fitxer de màquina n'indica una, i baixa a l'inici de l'operació. La comprovació és la mateixa.) Aquí, l'altura de seguretat `Z<h>` és més baixa que la part superior del material en brut o d'un utillatge (`Z<t>`), de manera que el moviment hi podria topar. La comprovació té en compte tot el material en brut tal com era al començament i tots els utillatges de l'estacada, siguin on siguin, perquè no se sap d'on ve l'eina. En una operació inclinada (3+2), les altures es mesuren al llarg de l'eina inclinada, des de l'origen del pla inclinat.
+**Significat.** Després d'un canvi d'eina, la màquina no sap on és l'eina sobre la taula. Primer puja o baixa fins a l'altura de seguretat, i després es desplaça a aquesta altura fins a l'inici de l'operació. Aquest moviment pot passar per sobre de qualsevol zona de la peça en brut o de qualsevol utillatge. (El postprocessador de Haas, en canvi, puja fins a l'altura segura de la màquina quan el fitxer de màquina n'indica una, i baixa a l'inici de l'operació. La comprovació és la mateixa.) Aquí, l'altura de seguretat `Z<h>` és més baixa que la part superior de la peça en brut o d'un utillatge (`Z<t>`), de manera que el moviment hi podria topar. La comprovació té en compte tota la peça en brut tal com era al començament i tots els utillatges de l'estacada, siguin on siguin, perquè no se sap d'on ve l'eina. En una operació inclinada (3+2), les altures es mesuren al llarg de l'eina inclinada, des de l'origen del pla inclinat.
 
-**Solució.** Pugeu l'altura de seguretat a la pestanya Heights de l'operació per sobre de `Z<t>`, i torneu a generar. Això també s'aplica a una operació en una caixera que una operació anterior ja ha tallat: la seva altura de seguretat encara ha de quedar per sobre de la part superior del material en brut tal com era al començament, i per sobre de la part superior de cada utillatge.
+**Solució.** Pugeu l'altura de seguretat a la pestanya Heights de l'operació per sobre de `Z<t>`, i torneu a generar. Això també s'aplica a una operació en una caixera que una operació anterior ja ha tallat: la seva altura de seguretat encara ha de quedar per sobre de la part superior de la peça en brut tal com era al començament, i per sobre de la part superior de cada utillatge.
 
-En passar pel postprocessador i amb **Verify** es torna a fer aquesta comprovació contra els utillatges i el material en brut tal com són ara, sense tornar a generar. Un utillatge que afegiu o apugeu després de Generate es detecta al postprocessador, i un utillatge que aparteu del primer moviment deixa de retenir-lo. Quan aquesta nova lectura no es pot completar, o no pot avaluar la taula de la màquina, es mantenen els veredictes de l'última generació (Generate), i la línia del postprocessador ho indica. La pàgina de l'operació mostra el veredicte de l'última generació fins que l'operació es torna a generar.
+En passar pel postprocessador i amb **Verify** es torna a fer aquesta comprovació contra els utillatges i la peça en brut tal com són ara, sense tornar a generar. Un utillatge que afegiu o apugeu després de Generate es detecta al postprocessador, i un utillatge que aparteu del primer moviment deixa de retenir-lo. Quan aquesta nova lectura no es pot completar, o no pot avaluar la taula de la màquina, es mantenen els veredictes de l'última generació (Generate), i la línia del postprocessador ho indica. La pàgina de l'operació mostra el veredicte de l'última generació fins que l'operació es torna a generar.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
-**Significat.** La mateixa comprovació que a l'apartat anterior, en una operació inclinada (3+2). Les altures es mesuren al llarg de l'eina inclinada. `<h>` és l'altura de seguretat tal com la defineix l'operació, i `<t>` és el cantó més alt del material en brut o d'un utillatge, mesurat de la mateixa manera. El cantó més alt és al costat que la inclinació aixeca, de manera que pot ser més alt que la part superior del material en brut quan aquest està dret.
+**Significat.** La mateixa comprovació que a l'apartat anterior, en una operació inclinada (3+2). Les altures es mesuren al llarg de l'eina inclinada. `<h>` és l'altura de seguretat tal com la defineix l'operació, i `<t>` és el cantó més alt de la peça en brut o d'un utillatge, mesurat de la mateixa manera. El cantó més alt és al costat que la inclinació aixeca, de manera que pot ser més alt que la part superior de la peça en brut quan aquesta està dreta.
 
 **Solució.** Pugeu l'altura de seguretat a la pestanya Heights de l'operació com a mínim `<d>` mm, i torneu a generar.
 
@@ -219,25 +219,25 @@ En passar pel postprocessador i amb **Verify** es torna a fer aquesta comprovaci
 2. Per a un recorregut, moveu el decalatge d'origen o la peça perquè el moviment quedi dins del recorregut, o trieu una altra màquina.
 3. Si el número del fitxer de descripció de la màquina és erroni, corregiu-lo a l'editor de màquines d'acord amb el manual de la màquina.
 
-## Material en brut, estacades i utillatges
+## Peça en brut, estacades i utillatges
 
 ### `(unresolved: no stock yet - set it up in Setup > Stock)`
 
-**Significat.** L'operació necessita material en brut per fer els càlculs i l'estacada no en té cap.
+**Significat.** L'operació necessita una peça en brut per fer els càlculs i l'estacada no en té cap.
 
-**Solució.** Aneu a Setup > Stock i definiu el material en brut (vegeu [Estacades](@/guide/set-up/setups.md)); després, torneu a generar. El quadre de diàleg de la mordassa diu el mateix amb altres paraules: una mordassa subjecta el material en brut, no el model importat.
+**Solució.** Aneu a Setup > Stock i definiu la peça en brut (vegeu [Estacades](@/guide/set-up/setups.md)); després, torneu a generar. El quadre de diàleg de la mordassa diu el mateix amb altres paraules: una mordassa subjecta la peça en brut, no el model importat.
 
 ### `the stock reaches <n> mm into the fixed jaw - place the vise against the stock first`
 
-**Significat.** La mordassa i el material en brut se superposen, de manera que la mordassa no es pot col·locar.
+**Significat.** La mordassa i la peça en brut se superposen, de manera que la mordassa no es pot col·locar.
 
-**Solució.** Aparteu la mordassa del material en brut (o corregiu la mida o la posició del material en brut a la pàgina Stock) i torneu-la a col·locar.
+**Solució.** Aparteu la mordassa de la peça en brut (o corregiu la mida o la posició de la peça en brut a la pàgina Stock) i torneu-la a col·locar.
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Significat.** Una operació 2D Pocket, 2D Adaptive o 2D Offset amb origen en el material en brut, al voltant del material de la peça que es conserva, no pot col·locar l'eina de tall enlloc de la franja de material en brut un cop aplicats els controls d'àrea i el sobregruix. En una franja rectangular entre el material en brut i la peça, el missatge inclou `(minimum side width <w>)`; les franges corbes, còncaves o amb diverses illes ometen aquesta amplada. Totes les longituds són en les unitats del document.
+**Significat.** Una operació 2D Pocket, 2D Adaptive o 2D Offset amb origen en la peça en brut, al voltant del material de la peça que es conserva, no pot col·locar l'eina de tall enlloc de la franja de la peça en brut un cop aplicats els controls d'àrea i el sobregruix. En una franja rectangular entre la peça en brut i la peça, el missatge inclou `(minimum side width <w>)`; les franges corbes, còncaves o amb diverses illes ometen aquesta amplada. Totes les longituds són en les unitats del document.
 
-**Solució.** Feu servir una eina més petita, augmenteu el marge de material en brut a Setup > Stock, reduïu el sobregruix o, en lloc d'això, feu el tall de l'exterior de la peça amb un **2D Contour**.
+**Solució.** Feu servir una eina més petita, augmenteu el marge de la peça en brut a Setup > Stock, reduïu el sobregruix o, en lloc d'això, feu el tall de l'exterior de la peça amb un **2D Contour**.
 
 ## Eines
 
@@ -415,7 +415,7 @@ Una malla de mecanitzat és la superfície que llegeixen les comprovacions de ta
 
 ### `the 3D stock sim does not run for plasma`
 
-**Significat.** No és cap error: l'informe diu que una torxa s'avalua amb les regles del plasma (ordre de tall, encreuament del solc de tall i similars) i no amb la simulació 3D del material en brut.
+**Significat.** No és cap error: l'informe diu que una torxa s'avalua amb les regles del plasma (ordre de tall, encreuament del solc de tall i similars) i no amb la simulació 3D de la peça en brut.
 
 **Solució.** Cap; si les regles del plasma rebutgen el programa, el postprocessador indica el problema.
 

@@ -17,29 +17,29 @@ As receitas usan unha peza de exemplo: `testdata/models/Milling-test.step` no re
 
 Todas as receitas comezan do mesmo xeito: {{ <icon name="folder-open" /> }} **Model** para importar a peza, {{ <icon name="tree-stock" /> }} **Stock** para describir o bloque, {{ <icon name="tree-wcs" /> }} **Origin** para situar o cero peza, {{ <icon name="tools" /> }} **Tools** > **New tool…** para crear as ferramentas de corte ([Primeira execución](@/guide/getting-started/first-run.md)).
 
-## Planeado da parte superior do bruto
+## Planeado da parte superior da peza en bruto
 
-1. Na páxina **Stock** escolla Box e use **Fit to Models** para que o bloque cubra a peza. Fit to Models aplica primeiro o eixe, a forma, a posición e o xiro do bruto que deixou en borrador na páxina, así que non precisa premer en Apply antes. Cada cara da caixa ten a súa propia demasía: dea á parte superior o material adicional que queira eliminar co planeado.
+1. Na páxina **Stock** escolla Box e use **Fit to Models** para que o bloque cubra a peza. Fit to Models aplica primeiro o eixe, a forma, a posición e o xiro da peza en bruto que deixou en borrador na páxina, así que non precisa premer en Apply antes. Cada cara da caixa ten a súa propia sobremedida: dea á parte superior o material adicional que queira eliminar co planeado.
 2. Cree unha fresa plana ou de planeado en **Tools** > **New tool…**, máis grande que o ancho de pasada que queira.
-3. Engada **Face** na lapela **2D**. Fai o corte desde a parte superior do bruto ata a parte superior da peza, en pasos de 0.5 mm. Para cambiar isto, use **Cut Z** e, en **Levels**, **Stepdown** en **Heights**. En **Passes**, estableza **Stepover (Y spacing)**.
-4. Prema en **Generate** e despois en **Simulate**: a ferramenta debe limpar toda a parte superior do bruto. **Deviate** mostra o material que quede.
+3. Engada **Face** na lapela **2D**. Fai o corte desde a parte superior da peza en bruto ata a parte superior da peza, en pasos de 0.5 mm. Para cambiar isto, use **Cut Z** e, en **Levels**, **Stepdown** en **Heights**. En **Passes**, estableza **Stepover (Y spacing)**.
+4. Prema en **Generate** e despois en **Simulate**: a ferramenta debe limpar toda a parte superior da peza en bruto. **Deviate** mostra o material que quede.
 
 Máis información: [Operacións](@/guide/operations/_index.md).
 
 ## Poñer un bloque en escuadra en dous amarres
 
-1. Prepare o primeiro lado como se indica arriba: **Face**, despois **Contour** arredor do exterior, deixando o bruto que queira conservar para a pasada final.
-2. Setup > **Setups** > **New setup**, con **Carry stock and WCS over** marcado. O novo amarre parte dunha copia do bruto e do cero peza do primeiro.
-3. Volva situar o bruto e o cero peza para describir o bloque envorcado (a páxina Settings do amarre ten o aliñamento, incluídos envorcados como **Flip over X**).
-4. Na páxina Settings do novo amarre, estableza como orixe do bruto o que deixa o primeiro amarre, para que a verificación vexa o bloque xa planeado e perfilado.
+1. Prepare o primeiro lado como se indica arriba: **Face**, despois **Contour** arredor do exterior, deixando o material que queira conservar para a pasada final.
+2. Setup > **Setups** > **New setup**, con **Carry stock and WCS over** marcado. O novo amarre parte dunha copia da peza en bruto e do cero peza do primeiro.
+3. Volva situar a peza en bruto e o cero peza para describir o bloque envorcado (a páxina Settings do amarre ten o aliñamento, incluídos envorcados como **Flip over X**).
+4. Na páxina Settings do novo amarre, estableza como orixe da peza en bruto o que deixa o primeiro amarre, para que a verificación vexa o bloque xa planeado e perfilado.
 5. Engada **Face** ata o espesor final. **Generate**, **Simulate**.
-6. **Post** escribe o programa de cada amarre. CamCraft rexeita un bruto trasladado que non pode verificar, por exemplo entre amarres en máquinas distintas.
+6. **Post** escribe o programa de cada amarre. CamCraft rexeita unha peza en bruto trasladada que non pode verificar, por exemplo entre amarres en máquinas distintas.
 
 Máis información: [Amarres](@/guide/set-up/setups.md).
 
 ## Caixeado e contorneado dunha peza 2D
 
-1. Importe o modelo STEP e defina o bruto como se indica arriba.
+1. Importe o modelo STEP e defina a peza en bruto como se indica arriba.
 2. Engada **Pocket** na lapela **2D**. En **Geometry**, escolla a cara do fondo do caixeado ou o seu bucle na xanela gráfica (un clic selecciona a cara enteira).
 3. En **Heights** estableza **Bottom Z** no fondo do caixeado e estableza **Stepdown** en **Levels**. En **Passes** estableza **Stepover** e **Stock to leave** para que o desbaste deixe material para unha pasada de acabado.
 4. Prema en **Generate**. Engada un segundo **Pocket** ou un **Contour** sobre a mesma xeometría con **Stock to leave** a cero para a pasada de acabado, e **Contour** arredor do exterior do mesmo xeito. Para un acabado de parede cunha soa ferramenta, tamén pode activar **Finish in this operation** en **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** e **Spring passes**) en lugar de engadir unha segunda operación; manteña unha operación de desbaste e outra de acabado separadas sempre que precise unha ferramenta diferente, unha estratexia de entrada diferente ou unha pasada de acabado de **Pocket** separada.
@@ -68,7 +68,7 @@ Máis información: [Amarres](@/guide/set-up/setups.md).
 ## Tornear unha peza sinxela nun torno
 
 1. Prema no botón do modo de máquina ao lado das lapelas da cinta e escolla **Turning**. A cinta inclúe agora a lapela **Turn**.
-2. Defina o bruto como un cilindro e o cero peza no prato ou na cara.
+2. Defina a peza en bruto como un cilindro e o cero peza no prato ou na cara.
 3. Engada **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** e **Part**, nesa orde, cada unha coa súa propia ferramenta.
 4. **Generate** en cada unha por orde, **Simulate** e despois **Post** co posprocesador Fanuc Lathe.
 

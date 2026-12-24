@@ -14,9 +14,9 @@ Cada amarre ten unha orixe de traballo (WCS). É o punto que o programa chama X0
 - **A folla de procesos** ten as mesmas palabras na súa liña `origin:`, baixo os números do WCS.
 - **A vista gráfica** debuxa a orixe como o triedro de eixes do WCS.
 
-As palabras describen a orixe con respecto á caixa do bruto, ou con respecto aos límites do modelo cando non hai bruto. Esquerda e dereita van ao longo de X, diante e detrás ao longo de Y (vostede está de pé na parte dianteira, en -Y), e abaixo e arriba ao longo de Z. Unha orixe que non está nunha esquina, no centro dunha aresta nin no centro da caixa indícase, en cambio, como distancias desde o lado esquerdo, a parte dianteira e a parte superior da caixa.
+As palabras describen a orixe con respecto á caixa da peza en bruto, ou con respecto aos límites do modelo cando non hai peza en bruto. Esquerda e dereita van ao longo de X, diante e detrás ao longo de Y (vostede está de pé na parte dianteira, en -Y), e abaixo e arriba ao longo de Z. Unha orixe que non está nunha esquina, no centro dunha aresta nin no centro da caixa indícase, en cambio, como distancias desde o lado esquerdo, a parte dianteira e a parte superior da caixa.
 
-As palabras sempre nomean o bruto tal como está colocado na mesa da máquina, visto desde a parte dianteira da máquina. Isto cúmprese nun amarre cuxa peza está aliñada ou se volveu amarrar (volteada ou xirada), e cunha orixe de traballo xirada: a caixa do bruto colócase na mesa, e ao xirar a orixe cambian os eixes do programa, non a esquina na que está o punto cero.
+As palabras sempre nomean a peza en bruto tal como está colocada na mesa da máquina, vista desde a parte dianteira da máquina. Isto cúmprese nun amarre cuxa peza está aliñada ou se volveu amarrar (volteada ou xirada), e cunha orixe de traballo xirada: a caixa da peza en bruto colócase na mesa, e ao xirar a orixe cambian os eixes do programa, non a esquina na que está o punto cero.
 
 A orixe dun amarre novo está na orixe global ata que vostede a coloque.
 
@@ -29,7 +29,7 @@ Na páxina WCS, pode facer unha destas dúas cousas:
 
 Mentres os valores escritos aínda non estean aplicados, o pé da páxina mostra **Origin not applied**. Pechar a páxina non os aplica. Os xiros de cuarto de volta e **Level** aplícanse de inmediato.
 
-A lista despregable de decalaxe de orixe (G54-G59) que hai baixo a páxina só escolle a palabra que escribe o posprocesador. Non move a orixe.
+A lista despregable de traslado de orixe (G54-G59) que hai baixo a páxina só escolle a palabra que escribe o posprocesador. Non move a orixe.
 
 ---
 

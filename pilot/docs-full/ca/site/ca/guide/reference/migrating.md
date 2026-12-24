@@ -182,7 +182,7 @@ El vostre sistema actual té els seus propis noms per a això; els de CamCraft s
 | Una eina de tall | Una **tool** a la biblioteca d'eines, amb un número al control numèric |
 | El generador del fitxer NC | Un **postprocessador** (`.cps`), executat amb les dades del fitxer `.mch` de la màquina |
 
-CamCraft es nega a passar un programa pel postprocessador quan no pot demostrar que és segur respecte del model, el material en brut, els utillatges i les dades de la màquina que coneix. Això pot semblar més estricte del que esteu acostumats; vegeu [Quan CamCraft rebutja](@/guide/reference/refusals.md).
+CamCraft es nega a passar un programa pel postprocessador quan no pot demostrar que és segur respecte del model, la peça en brut, els utillatges i les dades de la màquina que coneix. Això pot semblar més estricte del que esteu acostumats; vegeu [Quan CamCraft rebutja](@/guide/reference/refusals.md).
 
 ## Què no es pot migrar
 
@@ -193,7 +193,7 @@ Les trajectòries de l'eina i els programes NC existents no s'importen. Les oper
 1. Instal·leu l'aplicació i comproveu-la ([Instal·lació](@/guide/getting-started/install.md), [Primera execució](@/guide/getting-started/first-run.md)).
 2. Importeu la vostra llista d'eines i compareu-la amb el vostre full d'eines.
 3. Importeu la peça i comproveu una cota, inclosa la seva unitat.
-4. Establiu la màquina, el postprocessador, el material en brut i el decalatge d'origen ([Estacades](@/guide/set-up/setups.md)).
+4. Establiu la màquina, el postprocessador, la peça en brut i el decalatge d'origen ([Estacades](@/guide/set-up/setups.md)).
 5. Afegiu operacions i genereu-les; llegiu els diagnòstics.
 6. Passeu el programa pel postprocessador ([Postprocessament](@/guide/check-and-post/posting.md)). Un rebuig és un resultat, no una fallada: llegiu-lo ([Rebuigs](@/guide/reference/refusals.md)).
 7. Llegiu el codi G. Feu una execució en buit amb el capçal aturat i la Z aixecada, i després executeu bloc a bloc al control numèric abans de tallar material.

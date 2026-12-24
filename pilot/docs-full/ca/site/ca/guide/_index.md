@@ -17,7 +17,7 @@ Sou nou en el CNC, o no esteu segur de quin fitxer o postprocessador necessiteu?
 
 Les seccions següents segueixen una tasca des del primer model fins al programa NC. Feu servir la navegació de la guia per trobar una etapa de la tasca o una pàgina de referència.
 
-La secció [Fonaments de CAM](@/guide/fundamentals/_index.md) explica els principis de mecanitzat que hi ha darrere d'aquests passos: avanços i velocitats, eines, estratègia, rigidesa, encenalls, acabat, proves de validació i postprocessadors.
+La secció [Fonaments de CAM](@/guide/fundamentals/_index.md) explica els principis de mecanitzat que hi ha darrere d'aquests passos: avanços i velocitats, eines, estratègia, rigidesa, ferritges, acabat, proves de validació i postprocessadors.
 
 Per a receptes de tasques (planejat, escairat en dues estacades, caixeres, forats, torn, tornar a postprocessar), vegeu [Fluxos de treball habituals](@/guide/getting-started/workflows.md).
 

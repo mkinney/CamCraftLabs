@@ -32,7 +32,7 @@ La guia pas a pas col·loca el plat al costat esquerre de la taula. Per a un eix
 
 ## La peça i com se subjecta
 
-El material en brut és una barra rodona d'alumini 6061 de 3/4 in, amb una llargada mínima de 2.5 in. Subjecteu-la al plat de la microARC 4 amb 1.5 in fora de les grapes. Cada tall és poc profund, de manera que una primera execució té poc risc.
+La peça en brut és una barra rodona d'alumini 6061 de 3/4 in, amb una llargada mínima de 2.5 in. Subjecteu-la al plat de la microARC 4 amb 1.5 in fora de les grapes. Cada tall és poc profund, de manera que una primera execució té poc risc.
 
 | Operació | Indexació | Eina | Tall |
 |---|---|---|---|
@@ -54,10 +54,10 @@ CamCraft no fa una estacada per a cada angle. Una sola estacada conté les cinc 
 2. **Trieu el postprocessador.** Al navegador, feu clic a la fila **Post** i trieu `Tormach PathPilot` a la llista.
 3. **Definiu la unitat.** Feu clic a {{ <icon name="tree-stock" /> }} **Stock** a la cinta. A la fila **Units**, trieu **Inches**. La unitat del document és també la unitat del programa generat pel postprocessador, de manera que aquest programa comença amb `G20`.
 
-## Model, material en brut i zero peça
+## Model, peça en brut i zero peça
 
-1. **Importeu el model.** Feu clic a {{ <icon name="folder-open" /> }} **Model** i trieu `examples/models/first-4axis-part.obj`. Un fitxer OBJ no té unitat i CamCraft llegeix els seus números com a mil·límetres. La pàgina del material en brut (Stock) mostra la mida del model: 1.5 x 0.75 x 0.75 in. L'eix de la barra és l'eix X. L'extrem lliure és a X 0 i l'eix passa per Y 0, Z 0.
-2. **Ajusteu el material en brut.** A la pàgina Stock, trieu **Box**, poseu **Fit margin** a 0 i feu clic a **Fit to Models**. El material en brut és ara la caixa on s'ajusta la barra rodona: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, amb **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Un material en brut Cylinder sempre està orientat al llarg de Z, per tant no pot ser una barra al llarg de X. La caixa toca la barra a les quatre cares que el treball talla.
+1. **Importeu el model.** Feu clic a {{ <icon name="folder-open" /> }} **Model** i trieu `examples/models/first-4axis-part.obj`. Un fitxer OBJ no té unitat i CamCraft llegeix els seus números com a mil·límetres. La pàgina de la peça en brut (Stock) mostra la mida del model: 1.5 x 0.75 x 0.75 in. L'eix de la barra és l'eix X. L'extrem lliure és a X 0 i l'eix passa per Y 0, Z 0.
+2. **Ajusteu la peça en brut.** A la pàgina Stock, trieu **Box**, poseu **Fit margin** a 0 i feu clic a **Fit to Models**. La peça en brut és ara la caixa on s'ajusta la barra rodona: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, amb **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Una peça en brut Cylinder sempre està orientada al llarg de Z, per tant no pot ser una barra al llarg de X. La caixa toca la barra a les quatre cares que el treball talla.
 3. **Comproveu el zero peça.** Feu clic a {{ <icon name="tree-wcs" /> }} **Origin**. Mantingueu **X origin**, **Y origin** i **Z origin** a 0. El zero peça G54 és aleshores a l'extrem lliure de la barra, a la línia central d'A.
 
 El zero peça ha de ser a la línia central d'A. `tormach.cps` escriu cada tall indexat en el sistema de coordenades de la peça girada, i això només és correcte quan G54 Y0 i Z0 són a la línia al voltant de la qual gira la peça. A la màquina:
@@ -88,7 +88,7 @@ Trieu **Add tool** per a cadascuna. El postprocessador escriu les eines com a T1
 
 Cada operació és una {{ <icon name="op-slot" /> }} **Slot** de la pestanya de flux de treball **2D**: una passada recta entre dos punts introduïts a mà. Per a cada fila de les taules següents:
 
-1. Afegiu una **Slot**. Definiu-ne **Tool** i mantingueu **Source** en Stock (material en brut).
+1. Afegiu una **Slot**. Definiu-ne **Tool** i mantingueu **Source** en Stock (peça en brut).
 2. Feu clic a **Rename**, escriviu el nom i trieu **Apply name**.
 3. A la pestanya **Geometry**, escriviu els dos extrems a la secció **Manual** (**A X**, **A Y**, **B X**, **B Y**) i **Slot width**.
 4. A la pestanya **Heights**, definiu les tres altures i **Stepdown**. Per a cada altura, poseu **From** a **Top of stock** (part superior del material en brut) i escriviu **Offset**.
@@ -120,7 +120,7 @@ Deixeu els altres paràmetres amb els valors per defecte. Una operació nova té
 
 Tres fets expliquen aquests números:
 
-- **La part superior del material en brut és la mateixa a cada cara.** Una operació inclinada mesura les seves alçades al llarg de l'eix de l'eina des de l'origen del pla. L'origen del pla és a la línia central de l'eix A i la caixa del material en brut hi està centrada, de manera que la part superior del material en brut és a 0.375 in de la línia central en totes quatre cares. Cada cara plana fa servir un desplaçament inferior diferent.
+- **La part superior de la peça en brut és la mateixa a cada cara.** Una operació inclinada mesura les seves alçades al llarg de l'eix de l'eina des de l'origen del pla. L'origen del pla és a la línia central de l'eix A i la caixa de la peça en brut hi està centrada, de manera que la part superior de la peça en brut és a 0.375 in de la línia central en totes quatre cares. Cada cara plana fa servir un desplaçament inferior diferent.
 - **Els extrems de la ranura s'introdueixen en el pla inclinat.** Per a A-90, A90 i A 0 B 180, la X del pla és la X de la màquina, al llarg de la barra. Feu servir l'interval en X d'aquella cara, amb Y a zero als dos extrems.
 - **La cara oposada a la superior és A 0, B 180.** La pàgina només accepta **Tool axis A** de -90 a 90; un angle fora de `-90..90` es rebutja amb un missatge que l'anomena i que remet a A 0, B 180. Introduïu A 0 i B 180 per a aquella cara. La comprovació de màquina i el postprocessador llegeixen aquesta posició com a A180.
 
@@ -135,16 +135,16 @@ Feu clic a {{ <icon name="act-show-paths" /> }} **Paths** i mireu cada trajectò
 Quan executeu el postprocessador, CamCraft fa aquestes comprovacions al programa indexat:
 
 - **La comprovació de màquina.** Cada angle d'A ha de ser dins de la cursa que indica el fitxer de màquina.
-- **El gir d'indexació.** Abans de cada indexació, el programa puja Z fins al capdamunt de la cursa. La comprovació s'assegura que la punta de l'eina quedi fora del radi que escombren el material en brut i la peça quan A gira, amb un marge de 5 mm. Fa servir `nose_to_axis` del fitxer de màquina. No coneix el vostre plat ni les seves mordasses. També necessita saber on és G54 respecte de la línia central de l'eix A. Feu clic a la fila **Machine** de l'estacada i marqueu **This setup states its WCS origin from the rotary pivot**. X, Y i Z comencen a 0: en aquesta tasca, G54 Y0 Z0 és a la línia central de l'eix A, o sigui que manteniu-los. Sense això, el postprocessador rebutja generar el programa (`rotary pivot not stated`).
-- **Mànec i portaeines.** El mànec i el portaeines de l'eina es comproven respecte del material en brut i la peça al llarg dels moviments inclinats.
+- **El gir d'indexació.** Abans de cada indexació, el programa puja Z fins al capdamunt de la cursa. La comprovació s'assegura que la punta de l'eina quedi fora del radi que escombren la peça en brut i la peça quan A gira, amb un marge de 5 mm. Fa servir `nose_to_axis` del fitxer de màquina. No coneix el vostre plat ni les seves mordasses. També necessita saber on és G54 respecte de la línia central de l'eix A. Feu clic a la fila **Machine** de l'estacada i marqueu **This setup states its WCS origin from the rotary pivot**. X, Y i Z comencen a 0: en aquesta tasca, G54 Y0 Z0 és a la línia central de l'eix A, o sigui que manteniu-los. Sense això, el postprocessador rebutja generar el programa (`rotary pivot not stated`).
+- **Mànec i portaeines.** El mànec i el portaeines de l'eina es comproven respecte de la peça en brut i la peça al llarg dels moviments inclinats.
 
-La visualització del material en brut pot mostrar l'arrencada de material feta per l'eina inclinada. El veredicte sobre el material en brut no avalua un programa inclinat. Una imatge de {{ <icon name="act-simulate" /> }} **Simulate** no és una comprovació de talls no desitjats dins de la peça. **Deviate** i el resultat del postprocessador indiquen que el material en brut no s'ha avaluat. El resultat del postprocessador diu:
+La visualització de la peça en brut pot mostrar l'arrencada de material feta per l'eina inclinada. El veredicte sobre la peça en brut no avalua un programa inclinat. Una imatge de {{ <icon name="act-simulate" /> }} **Simulate** no és una comprovació de talls no desitjats dins de la peça. **Deviate** i el resultat del postprocessador indiquen que la peça en brut no s'ha avaluat. El resultat del postprocessador diu:
 
 ```text
 stock sim did not judge this program: Flat A-90: move 2: posed moves are not modelled by the column engine (its atoms stand upright on +Z; a tilted tool cut upright is a wrong verdict)
 ```
 
-Això és una constatació que el material en brut no s'ha avaluat. No és un aprovat. El programa es genera igualment amb el postprocessador. La prova per a aquesta peça és el simulador PathPilot i un tall en buit, més avall. Vegeu [Comprovacions](@/guide/multi-axis/checks.md).
+Això és una constatació que la peça en brut no s'ha avaluat. No és un aprovat. El programa es genera igualment amb el postprocessador. La prova per a aquesta peça és el simulador PathPilot i un tall en buit, més avall. Vegeu [Comprovacions](@/guide/multi-axis/checks.md).
 
 ## Passeu el programa pel postprocessador
 
@@ -184,7 +184,7 @@ Llegiu-lo en aquest ordre:
 
 - **La indexació.** `G53 G0 Z0` puja Z fins al capdamunt de la cursa. Després, `G0 A-90` fa girar la taula, sol a la seva línia. No hi ha cap paraula A en un moviment de tall.
 - **Les dues notes** d'abans de la primera indexació diuen a l'operari on ha de ser G54, i que el programa no escriu cap codi de bloqueig de l'eix A. La microARC 4 no té bloqueig de l'eix.
-- **El tall.** Després de la indexació, Z és la distància des de la línia central. A A-90, el centre de l'eina es desplaça de X-0.9 a X-0.4 a Z0.355. La superfície exterior de la barra, a Z0.375, és la part superior del material en brut.
+- **El tall.** Després de la indexació, Z és la distància des de la línia central. A A-90, el centre de l'eina es desplaça de X-0.9 a X-0.4 a Z0.355. La superfície exterior de la barra, a Z0.375, és la part superior de la peça en brut.
 - El capçal continua en marxa. Les quatre cares planes fan servir T1 a 6000 rpm. Entre elles, el programa no escriu cap `M5`, cap `S6000 M3` nou ni cap `M9`. Només la indexació puja Z fins al capdamunt de la cursa.
 
 Cada indexació porta la seva cara cap a l'eina. Compareu els punts finals en X i l'alçada en Z de les dues línies `G1` de cada cara plana. Y es manté a zero perquè cada passada va pel mig de la seva cara. La posició A 0, B 180 surt del postprocessador com a A180.
@@ -254,7 +254,7 @@ M30
 
 ## Proveu-ho al simulador PathPilot
 
-La simulació del material en brut de CamCraft no avalua aquest programa, o sigui que executeu-lo en un simulador PathPilot abans de fer-ho a la màquina. El PathPilot HUB de Tormach té un simulador de la 770MX.
+La simulació de la peça en brut de CamCraft no avalua aquest programa, o sigui que executeu-lo en un simulador PathPilot abans de fer-ho a la màquina. El PathPilot HUB de Tormach té un simulador de la 770MX.
 
 1. Engegueu un simulador de la 770MX. A la configuració de PathPilot, seleccioneu la microARC 4 com a 4t eix. Els documents de Tormach sobre la microARC 4 n'expliquen els passos.
 2. Introduïu T1 i T2 a la taula d'eines, amb una longitud per a cadascuna.
@@ -275,7 +275,7 @@ El simulador no mostra el vostre plat, les longituds de les vostres eines ni el 
 
 1. **Comproveu el sentit d'A.** En MDI, amb l'eina ben apartada, executeu `G0 A90` des d'A0. El costat de la barra que teníeu al davant (el frontal) ha de quedar a dalt. Si el que puja és el costat del darrere, atureu-vos: el sentit està invertit per a aquest postprocessador. No executeu el programa.
 2. **Comproveu la femella de la pinça respecte del plat.** La cara plana A90 és la que arriba més a prop del plat. El seu centre de l'eina arriba a X-1 a Z0.357. Comproveu l'espai lliure de la femella en aquesta posició amb 1.5 in de barra fora de les mordasses.
-3. **Comproveu el gir amb Z al capdamunt.** Moveu Z manualment fins a dalt (`G53 G0 Z0`) i assegureu-vos que la punta de l'eina i la femella no toquen la barra, el plat ni les mordasses durant una volta completa d'A. La comprovació del gir d'indexació només coneix el material en brut i la peça.
+3. **Comproveu el gir amb Z al capdamunt.** Moveu Z manualment fins a dalt (`G53 G0 Z0`) i assegureu-vos que la punta de l'eina i la femella no toquen la barra, el plat ni les mordasses durant una volta completa d'A. La comprovació del gir d'indexació només coneix la peça en brut i la peça.
 4. **Conegueu la vostra posició G30.** Cada canvi d'eina va a la posició G30 desada, i A pot girar-hi. Manteniu la Z del G30 desat al capdamunt de la cursa, i assegureu-vos que l'eina no toca la peça a la posició d'A desada.
 5. **Primer, feu un tall en buit.** Pugeu la Z de G54 1 in i executeu el programa amb l'avanç i l'avanç ràpid reduïts, bloc a bloc. Observeu cada línia `G0 A`.
 6. **Talleu.** Després, torneu la Z de G54 al seu lloc i talleu la peça. Tingueu una mà a punt sobre la pausa d'avanç (feed hold). A X-0.68 in, mesureu 0.712 in entre les cares planes A-90 i A90. A X-0.35 in, mesureu 0.714 in entre les cares planes A0 i A180.
@@ -299,13 +299,13 @@ La sortida de 4 eixos continus per a la microARC 4 està admesa. Quatre proves d
 Altres límits actuals del treball indexat:
 
 - Drill no admet inclinació, de manera que un forat en una cara lateral no és un cicle de trepatge. Vegeu [Treball indexat](@/guide/multi-axis/indexed.md).
-- La simulació del material en brut no avalua un programa inclinat (vegeu més amunt).
+- La simulació de la peça en brut no avalua un programa inclinat (vegeu més amunt).
 
 ## Imatges per afegir
 
 La captura de la interfície sense pantalla (headless) està disponible. Aquestes imatges de la guia encara s'han de capturar i comprovar:
 
-- La barra, la caixa del material en brut i el decalatge d'origen a la línia central de l'eix A.
+- La barra, la caixa de la peça en brut i el decalatge d'origen a la línia central de l'eix A.
 - La pestanya Heights amb **Tilted plane (3+2)** marcat per a Flat A90.
 - Les cinc trajectòries de l'eina amb **Paths** activat.
 

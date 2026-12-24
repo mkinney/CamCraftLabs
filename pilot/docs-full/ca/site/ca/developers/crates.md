@@ -18,8 +18,8 @@ CamCraft és un espai de treball de Cargo. Cada crate s'ocupa d'un sol aspecte.
 | `crates/cl` | `camcraft-cl` | El flux de moviments de posició de la fresa (CL) |
 | `crates/tools` | `camcraft-tools` | Biblioteca d'eines i lleis de les eines |
 | `crates/motion` | `camcraft-motion` | Generadors de trajectòries de l'eina: 2D, 3D, trepatge, multieix, tornejat |
-| `crates/sim` | `camcraft-sim` | Simulació del material en brut i el verificador |
-| `crates/simview` | `camcraft-simview` | El binari autònom `camcraft-sim`: `cl` fa el tall d'un CLFile en una caixa de material en brut; `check` avalua un fitxer de codi G de 3 eixos generat pel postprocessador respecte a un fitxer de màquina, un postprocessador i el material en brut |
+| `crates/sim` | `camcraft-sim` | Simulació de la peça en brut i el verificador |
+| `crates/simview` | `camcraft-simview` | El binari autònom `camcraft-sim`: `cl` fa el tall d'un CLFile en una peça en brut en forma de caixa; `check` avalua un fitxer de codi G de 3 eixos generat pel postprocessador respecte a un fitxer de màquina, un postprocessador i la peça en brut |
 | `crates/post` | `camcraft-post` | El motor de postprocessadors `.cps` i el binari independent `post` |
 | `crates/kernel` | `camcraft-kernel` | La interfície amb el nucli B-rep: un trait `Kernel` prim (primitives, operacions booleanes, decalatge, arrodoniments i unions, mesura) i el banc de proves que compara els motors candidats |
 | `crates/gcode` | `camcraft-gcode` | Analitzador de codi G de fresatge de 3 eixos (RS-274/NGC, ISO 6983) que el converteix en trajectòries de l'eina CL |
