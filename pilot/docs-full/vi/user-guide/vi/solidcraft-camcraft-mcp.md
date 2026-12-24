@@ -50,7 +50,7 @@ Nếu không có `--connect`, CamCraft tạo một tài liệu headless (không 
 
 Dùng các tài liệu ví dụ trống, không dùng công việc đã có. Lưu mọi công việc đang làm trước khi bắt đầu. Nói với tác tử:
 
-> Dùng SolidCraft để tạo một tấm theo đơn vị milimét, Kích thước 40 x 30 x 10, có một lỗ xuyên 6 mm tại X20 Y15. Lưu nó cục bộ. Nhập nó vào CamCraft và chuẩn bị một nguyên công khoan trên phôi đã cắt sẵn đúng cỡ. Tạo đường chạy dao và kiểm tra, nhưng không chạy hậu xử lý. Hỏi trước khi thay đổi máy hoặc bộ hậu xử lý. Dừng lại khi có bất kỳ lỗi nào hoặc Kích thước không như mong đợi. Không gửi ảnh chụp màn hình hay dữ liệu CAD đến nhà cung cấp đám mây khi chưa có sự cho phép rõ ràng của tôi.
+> Dùng SolidCraft để tạo một tấm theo đơn vị milimét, kích thước 40 x 30 x 10, có một lỗ xuyên 6 mm tại X20 Y15. Lưu nó cục bộ. Nhập nó vào CamCraft và chuẩn bị một nguyên công khoan trên phôi đã cắt sẵn đúng cỡ. Tạo đường chạy dao và kiểm tra, nhưng không chạy hậu xử lý. Hỏi trước khi thay đổi máy hoặc bộ hậu xử lý. Dừng lại khi có bất kỳ lỗi nào hoặc kích thước không như mong đợi. Không gửi ảnh chụp màn hình hay dữ liệu CAD đến nhà cung cấp đám mây khi chưa có sự cho phép rõ ràng của tôi.
 
 ### 1. Tạo và lưu chi tiết trong SolidCraft
 
@@ -88,7 +88,7 @@ Gửi các lệnh gọi này đến **CamCraft**. Khi được hỏi trong cửa
 | `get_job` | `{}` |
 | `list_features` | `{"model":"Plate"}` |
 
-Khi nhập từ một tệp, mô hình đã được liên kết sẵn. Trong `get_job`, hãy kiểm tra `models[].source`: mục này ghi lại `path` và `sha256`. Xác nhận các Kích thước và hướng đặt trong cửa sổ. Nếu dùng tên mà một mô hình đã có thì mô hình đó bị cập nhật, vì vậy đừng dùng lại `Plate` cho một chi tiết không liên quan.
+Khi nhập từ một tệp, mô hình đã được liên kết sẵn. Trong `get_job`, hãy kiểm tra `models[].source`: mục này ghi lại `path` và `sha256`. Xác nhận các kích thước và hướng đặt trong cửa sổ. Nếu dùng tên mà một mô hình đã có thì mô hình đó bị cập nhật, vì vậy đừng dùng lại `Plate` cho một chi tiết không liên quan.
 
 Để liên kết tường minh một mô hình đã có, dùng `set_model_link` của **CamCraft** với `{"model":"Plate","path":"/home/USER/cad-cam-demo/plate.sc"}`. Lệnh này ghi lại mã băm hiện tại của tệp; nó **không** nhập tệp. Dùng `import_model` để đồng bộ hình học khác biệt trước khi đặt liên kết. Để ngừng theo dõi, dùng `{"model":"Plate","path":null}` với cùng công cụ đó. `set_model_link` nằm trong sổ đăng ký do `tools.rs::all()` tập hợp. `LinkWatch` là một dịch vụ nội bộ của cửa sổ, không phải công cụ MCP để gọi.
 

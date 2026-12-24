@@ -183,7 +183,7 @@ G0 X-0.4 Y0 Z0.875
 Đọc theo thứ tự sau:
 
 - **Xoay phân độ.** `G53 G0 Z0` nâng Z lên đỉnh hành trình. Sau đó `G0 A-90` quay bàn, nằm riêng một dòng. Không có từ lệnh A nào trên chuyển động cắt.
-- **Hai ghi chú** trước lần xoay phân độ đầu tiên cho người vận hành biết G54 phải nằm ở đâu, và chương trình không ghi mã kẹp nào. MicroARC 4 không có cơ cấu kẹp.
+- **Hai ghi chú** trước lần xoay phân độ đầu tiên cho người vận hành biết G54 phải nằm ở đâu, và cho biết chương trình không ghi mã kẹp (khóa) trục quay nào. MicroARC 4 không có cơ cấu kẹp (khóa) trục quay.
 - **Đường cắt.** Sau khi xoay phân độ, Z là khoảng cách tính từ đường tâm. Tại A-90, tâm dao đi từ X-0.9 đến X-0.4 ở Z0.355. Lớp bề mặt ngoài của thanh ở Z0.375 là đỉnh phôi.
 - Trục chính vẫn chạy. Bốn mặt phay phẳng dùng T1 ở 6000 rpm. Giữa các mặt này, chương trình không ghi `M5`, không ghi `S6000 M3` mới và không ghi `M9`. Chỉ có lần xoay phân độ nâng Z lên đỉnh hành trình.
 

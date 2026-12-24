@@ -29,7 +29,7 @@ Trang này liệt kê các phím và thao tác con trỏ mà CamCraft hiện đa
 | Sao chép nguyên công đã chọn | Ctrl+C | Cmd+C |
 | Dán nguyên công đã sao chép | Ctrl+V | Cmd+V |
 | Xóa mục đã chọn | Delete | Fn+Delete (phím xóa về phía trước; chưa kiểm tra trên phần cứng) |
-| Xác nhận một giá trị đã gõ (các trường tham số và ngân sách bước) | Enter | Enter (Return) |
+| Xác nhận một giá trị đã gõ (các trường tham số và ngân sách mặt tam giác STEP) | Enter | Enter (Return) |
 
 Các lệnh tạo mới, mở, lưu, xuất mã, thoát, sao chép, dán và xóa không làm gì khi một ô văn bản đang nhận bàn phím, vì vậy một chữ được gõ không bao giờ mở hộp thoại. Hoàn tác và làm lại hoạt động ở mọi nơi.
 

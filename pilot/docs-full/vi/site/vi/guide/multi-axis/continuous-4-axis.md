@@ -10,13 +10,13 @@ weight = 3
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Trong gia công 4 trục liên tục, trục quay xoay trong khi dao đang cắt. Trong CamCraft, nhóm này gồm năm nguyên công **Rotary**: Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow và Rotary Guided. Ba nguyên công đầu gia công hình tròn xoay, chẳng hạn trục hoặc phôi cam. Rotary Flow gia công dải nằm giữa các chuỗi dẫn hướng đã chọn; Rotary Guided chạy các lượt dao dọc theo chiều dài chi tiết, được lái theo các chuỗi dẫn hướng đã chọn. Thiết lập, giá trị mặc định và các trường hợp từ chối của chúng có trong tài liệu tham chiếu [Nguyên công đa trục](@/guide/multi-axis/operations-multiaxis.md); trang này trình bày những gì tài liệu tham chiếu không đề cập: trục toạ độ liên hệ với máy ra sao, lượng chạy dao, các bộ hậu xử lý và một ví dụ thực hành từng bước.
+Trong gia công 4 trục liên tục, trục quay xoay trong khi dao đang cắt. Trong CamCraft, nhóm này gồm năm nguyên công **Rotary**: Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow và Rotary Guided. Ba nguyên công đầu gia công hình tròn xoay, chẳng hạn trục hoặc phôi cam. Rotary Flow gia công dải nằm giữa các chuỗi dẫn hướng đã chọn; Rotary Guided chạy các lượt dao dọc theo chiều dài chi tiết, được lái theo các chuỗi dẫn hướng đã chọn. Thiết lập, giá trị mặc định và các trường hợp từ chối của chúng có trong tài liệu tham chiếu [Nguyên công đa trục](@/guide/multi-axis/operations-multiaxis.md); trang này trình bày những gì tài liệu tham chiếu không đề cập: trục liên hệ với máy ra sao, lượng chạy dao, các bộ hậu xử lý và một ví dụ thực hành từng bước.
 
-## Cách xác định trục toạ độ
+## Cách xác định trục
 
-Trên thẻ Passes, **Rotation axis** khai báo hướng trục toạ độ của nguyên công. Khi nguyên công không có trục toạ độ, CamCraft dùng đường trục quay của máy đã gắn đi qua gốc tọa độ phôi. Khi cả hai đều không được khai báo, nó suy ra trục toạ độ bằng cách khớp với lưới. Mô hình phải phù hợp với trục toạ độ đã xác định. Nếu không khớp, việc này bị từ chối và thông báo nêu đích danh.
+Trên thẻ Passes, **Rotation axis** khai báo hướng trục của nguyên công. Khi nguyên công không có trục, CamCraft dùng đường trục quay của máy đã gắn đi qua gốc tọa độ phôi. Khi cả hai đều không được khai báo, nó suy ra trục bằng cách khớp với lưới. Mô hình phải phù hợp với trục đã xác định. Nếu không khớp, việc này bị từ chối và thông báo nêu đích danh.
 
-Đặt gốc tọa độ phôi trên đường tâm trục quay. Trên bàn A quay quanh X, trục toạ độ chạy dọc theo X. Chữ cái được xuất ra lấy từ máy đã gắn: A trên Doosan DNM, microARC 4 hoặc HRT210, và C trên `millturn.mch`. Phép kiểm tra máy khi xuất chương trình vẫn đánh giá tầm với và hành trình.
+Đặt gốc tọa độ phôi trên đường tâm trục quay. Trên bàn A quay quanh X, trục chạy dọc theo X. Chữ cái được xuất ra lấy từ máy đã gắn: A trên Doosan DNM, microARC 4 hoặc HRT210, và C trên `millturn.mch`. Phép kiểm tra máy khi xuất chương trình vẫn đánh giá tầm với và hành trình.
 
 ## Lượng chạy dao của lệnh di chuyển có trục quay
 
@@ -88,7 +88,7 @@ Quy trình mẫu chi tiết cho một thanh có chiều xoắn đổi giữa tr�
 
 Để gia công thô thanh phôi bằng chính các lượt chạy dao đó trước khi gia công tinh, hãy đặt **Stepdown (radial)** trên thẻ Passes của một nguyên công trục quay Rotary Guided thứ nhất, kèm **Stock to leave** cho bước gia công tinh. Nguyên công này cắt các lượt chạy dao theo từng lớp, mỗi lớp được giữ ở phía trong lớp trước nó (gần trục quay hơn) một chiều sâu cắt, tính từ bán kính ngoài của phôi trở vào, và bỏ qua phần chạy trong không khí. Nguyên công cần phôi của lần gá đặt và một dao đầu cầu cắt được ở tâm. Sau đó gia công tinh bằng một nguyên công Rotary Guided thứ hai không đặt chiều sâu cắt. Xem [Chiều sâu cắt trên Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 
-Vòng ở đầu chi tiết hoặc một đường dẫn hướng khác quay ngược lại dọc theo trục toạ độ, hai đường dẫn hướng không khớp nhau tại cùng một vị trí, dao phẳng, và góc nghiêng dẫn hoặc nghiêng ngang được chỉ định đều bị từ chối, kèm thông báo nêu đích danh. Các thiết lập và danh sách đầy đủ có trong [tài liệu tham chiếu về nguyên công trục quay Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
+Vòng ở đầu chi tiết hoặc một đường dẫn hướng khác quay ngược lại dọc theo trục, hai đường dẫn hướng không khớp nhau tại cùng một vị trí, dao phẳng, và góc nghiêng dẫn hoặc nghiêng ngang được chỉ định đều bị từ chối, kèm thông báo nêu đích danh. Các thiết lập và danh sách đầy đủ có trong [tài liệu tham chiếu về nguyên công trục quay Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
 
 ## Chưa được hỗ trợ
 

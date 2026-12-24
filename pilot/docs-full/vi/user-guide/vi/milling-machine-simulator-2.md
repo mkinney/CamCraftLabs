@@ -40,7 +40,7 @@ Xuất chương trình qua bộ hậu xử lý như thường lệ và lưu chư
 - bật `G43.4` trước chuyển động nghiêng đầu tiên, và ghi A và B trên các dòng lệnh `G00`/`G01`; tốc độ tiến dao tính bằng mm/min (`G94`);
 - ghi các góc A và B của máy (A dương quay bề mặt bàn về phía trục chính, xem "Các câu hỏi còn mở");
 - cho phép B vượt quá 360 deg: B đi theo đường ngắn nhất từ góc trước đó, nên một lượt chạy dao đi qua B 180 sẽ tiếp tục đến 190, không quay ngược về -170;
-- giữa các nguyên công, nâng Z bằng `G91 G28 Z0` và quay A và B về gốc tọa độ. Nếu lúc đó B đang ở 270 hoặc 360, B quay ngược lại đúng chừng đó trong khi Z đang ở vị trí đã nâng.
+- giữa các nguyên công, nâng Z bằng `G91 G28 Z0` và quay A và B về vị trí số không (zero). Nếu lúc đó B đang ở 270 hoặc 360, B quay ngược lại đúng chừng đó trong khi Z đang ở vị trí đã nâng.
 
 CamCraft từ chối xuất chương trình qua bộ hậu xử lý, và nêu đích danh trường hợp bị từ chối, khi gặp:
 

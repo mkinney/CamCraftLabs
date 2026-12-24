@@ -99,7 +99,7 @@ Dao phay không có thân khối tùy chỉnh sẽ dùng hình trụ đầu kẹ
 
 Đầu kẹp dao từ thư viện là một tham chiếu: tên mục, chiều dài chuẩn (gauge length) và độ nhô của nó đi theo dao. Vì vậy, một mục thư viện đã được sửa đúng sẽ có hiệu lực cho các dao nêu tên mục đó. Mục không xác định hoặc lắp ghép không hợp lệ sẽ bị từ chối và thông báo nêu tên; CamCraft không thay bằng đầu kẹp dao khác. Áp dụng một đường bao không thay đổi thì tham chiếu được giữ nguyên. Sửa một điểm sẽ biến nó thành tùy chỉnh.
 
-**Thay đổi tệp làm mất tương thích:** tham chiếu đầu kẹp dao yêu cầu định dạng dự án phiên bản 70 trở lên, và `.camtools` phiên bản 4 trở lên. Các bản dựng cũ hơn chỉ hỗ trợ dự án phiên bản 69 hoặc thư viện dao phiên bản 3 sẽ từ chối các tệp mới hơn này. Một bản sao dạng vẽ cũ hơn được tải thành biên dạng tùy chỉnh có cùng đường bao. Hình trụ đầu kẹp dao cũ hơn giữ nguyên các Kích thước riêng của nó; cả hai đều không bị tự động chuyển thành tham chiếu thư viện.
+**Thay đổi tệp làm mất tương thích:** tham chiếu đầu kẹp dao yêu cầu định dạng dự án phiên bản 70 trở lên, và `.camtools` phiên bản 4 trở lên. Các bản dựng cũ hơn chỉ hỗ trợ dự án phiên bản 69 hoặc thư viện dao phiên bản 3 sẽ từ chối các tệp mới hơn này. Một bản sao dạng vẽ cũ hơn được tải thành biên dạng tùy chỉnh có cùng đường bao. Hình trụ đầu kẹp dao cũ hơn giữ nguyên các kích thước riêng của nó; cả hai đều không bị tự động chuyển thành tham chiếu thư viện.
 
 Thư viện đầu kẹp dao hiện có thêm các loại côn và đầu kẹp dao:
 
@@ -237,7 +237,7 @@ Lệnh xuất cũng từ chối dao có đường kính đầu kẹp dao mà t�
 
 ## Đánh số dao
 
-**Tool number** đặt số dao trên bộ điều khiển của máy. Số không có nghĩa là dùng vị trí của dao trong danh sách dao của tài liệu, bắt đầu từ một. Số được chỉ định rõ phải nằm trong khoảng từ 1 đến 99999. Máy có thể khai báo giới hạn nhỏ hơn của bộ điều khiển (`tooling.max_tool_number`, xem [Máy](@/guide/check-and-post/machines.md)); mọi bộ hậu xử lý đều từ chối số hiệu dao lớn hơn giới hạn đó. Số hiệu dao cung cấp từ `T` được xuất ra và số hiệu của ô nhớ bù chiều dài dao (không phải giá trị bù) ở những chỗ bộ hậu xử lý đó dùng đến. Các dao được nhập từ bảng `.csv` của PathPilot hoặc `.TCM` của Hurco giữ nguyên số trên bộ điều khiển của tệp (`T<n>`), và việc nhập là một bước có thể hoàn tác.
+**Tool number** đặt số dao trên bộ điều khiển của máy. Khi giá trị là số không, CamCraft dùng vị trí của dao trong danh sách dao của tài liệu, bắt đầu từ một. Số được chỉ định rõ phải nằm trong khoảng từ 1 đến 99999. Máy có thể khai báo giới hạn nhỏ hơn của bộ điều khiển (`tooling.max_tool_number`, xem [Máy](@/guide/check-and-post/machines.md)); mọi bộ hậu xử lý đều từ chối số hiệu dao lớn hơn giới hạn đó. Số hiệu dao cung cấp từ `T` được xuất ra và số hiệu của ô nhớ bù chiều dài dao (không phải giá trị bù) ở những chỗ bộ hậu xử lý đó dùng đến. Các dao được nhập từ bảng `.csv` của PathPilot hoặc `.TCM` của Hurco giữ nguyên số trên bộ điều khiển của tệp (`T<n>`), và việc nhập là một bước có thể hoàn tác.
 
 Hai dao khác nhau không thể dùng cùng một số được chỉ định rõ. Một bước kiểm tra sau đó của bộ hậu xử lý cũng phát hiện trường hợp số được chỉ định rõ trùng với số tự động theo vị trí trong danh sách. Việc kiểm tra áp dụng cho các dao được dùng trên từng máy, kể cả các dao được dùng bởi những gá đặt khác nhau trên máy đó. Trước khi xuất chương trình, hãy gán các số riêng biệt khớp với bảng dao của máy thực.
 
@@ -252,7 +252,7 @@ Hai dao khác nhau không thể dùng cùng một số được chỉ định r�
 | `tool number T<n> is already '<other>'s` | Trước tiên hãy dùng chế độ **Replace library** hoặc đánh số lại dao bị trùng trong tài liệu. |
 | `nothing to import` | Mọi dao được nhập đều đã khớp với tài liệu. Không cần thay đổi gì. |
 | `replace would remove tool` | Giữ dao đó trong thư viện hoặc gán dao khác cho nguyên công được nêu tên. |
-| Thân khối được giữ lại hoặc được nhập không lắp ghép vừa | Sửa Kích thước hoặc vị trí đặt của dao và thân khối. Lệnh nhập không áp dụng bất cứ thay đổi nào. |
+| Thân khối được giữ lại hoặc được nhập không lắp ghép vừa | Sửa kích thước hoặc vị trí đặt của dao và thân khối. Lệnh nhập không áp dụng bất cứ thay đổi nào. |
 | Một ràng buộc ghép bị thiếu hoặc không xác định duy nhất | Cung cấp các khung tọa độ cần thiết và chọn hệ tọa độ đích cùng hệ tọa độ của phần được ghép đã được nêu tên. |
 | `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...` | Dùng bộ hậu xử lý Haas, bộ này ghi mũi taro ren trái thành G74. Trên mỗi bộ hậu xử lý khác, hãy dùng mũi taro ren phải hoặc gia công ren theo cách khác. |
 | `would both post as T` | Gán cho hai dao được nêu tên các số khác nhau trên bộ điều khiển. |

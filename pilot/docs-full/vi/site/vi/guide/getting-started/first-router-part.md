@@ -81,7 +81,7 @@ Một số chốt kiểm tra an toàn bảo vệ công việc router trước kh
 
 - **Bù bán kính dao `G41` / `G42`:** `grblhal.cps` từ chối bù dao kiểu Control hoặc Wear (bù mòn dao), và thông báo nêu đích danh chức năng này (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Giữ nguyên lựa chọn **In computer**.
 - **Ta rô cứng (`G84`):** `grblhal.cps` từ chối các chu trình ta rô `G84` (`rigid tapping (G84) is not in grblHAL's G-code set`).
-- **Thiếu chiều cao khoảng hở hoặc lùi dao / `AfterOperation::Home`:** `grblhal.cps` từ chối nguyên công không khai báo mặt phẳng khoảng hở hoặc mặt phẳng lùi dao, và từ chối hành động `Home` sau một nguyên công.
+- **Thiếu chiều cao an toàn hoặc lùi dao / `AfterOperation::Home`:** `grblhal.cps` từ chối nguyên công không khai báo mặt phẳng an toàn hoặc mặt phẳng lùi dao, và từ chối hành động `Home` sau một nguyên công.
 - **Giới hạn tốc độ trục chính:** các giá trị RPM trên `24000` (hoặc giá trị âm/không hữu hạn) bị từ chối khi đối chiếu với dải tốc độ trục chính của `Sienci AltMill 4x4`.
 - **Đo dò trên grblHAL:** các nguyên công đo dò bị `grblhal.cps` từ chối.
 - **Tầm với của chuôi dao và va chạm với bàn máy / đồ gá:** các đường cắt sâu vượt quá `flute_len` sử dụng được khi chuôi dao lớn hơn, hoặc các đường chạy dao va chạm với đồ gá hay giới hạn Z, sẽ không qua được bước kiểm tra và chặn việc xuất chương trình.

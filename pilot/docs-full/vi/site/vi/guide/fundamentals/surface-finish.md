@@ -18,7 +18,7 @@ weight = 6
 
 **Dung sai trên mô hình so với đường chạy dao.** Mô hình có dung sai kích thước (những gì bản vẽ cho phép). Đường chạy dao có dung sai riêng: sai số lớn nhất do xấp xỉ đường cong bằng các chuyển động ngắn. Hãy giữ dung sai đường chạy dao nằm sâu trong dung sai của chi tiết, chẳng hạn chỉ bằng một phần nhỏ của nó. Giá trị chặt hơn làm chương trình lớn hơn và máy chuyển động chậm hơn.
 
-**Giữ dung sai qua nhiều lần gá đặt.** Mỗi lần kẹp lại đều cộng thêm sai số vị trí. Các đặc điểm phải giữ quan hệ chặt chẽ với nhau tốt nhất nên được cắt trong cùng một lần gá đặt, hoặc được định vị từ một chuẩn chung như một lỗ đã doa hoặc một bề mặt đã gia công.
+**Giữ dung sai qua nhiều lần gá đặt.** Mỗi lần kẹp lại đều cộng thêm sai số vị trí. Các đặc điểm phải giữ quan hệ chặt chẽ với nhau tốt nhất nên được cắt trong cùng một lần gá đặt, hoặc được định vị từ một chuẩn chung như một lỗ đã qua tiện lỗ hoặc một bề mặt đã gia công.
 
 ## CamCraft làm gì
 

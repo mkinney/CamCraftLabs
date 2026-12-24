@@ -41,7 +41,7 @@ Bộ hậu xử lý từ chối, kèm thông báo nêu đích danh: đoạn chư
 | Hình học | Chiều cắt | Ngoài CW, lỗ CCW; hoặc Đảo chiều: ngoài CCW, lỗ CW |
 | Hình học | Phía của đoạn hở | Trên đường tâm |
 | Hình học | Xuất cung tròn thành đoạn thẳng | tắt (dung sai đoạn thẳng 0.01 khi bật) |
-| Chiều cao | Khoảng hở an toàn (tắt tia) / Mặt trên tấm / Mặt dưới tấm | lấy từ gá đặt |
+| Chiều cao | Chiều cao an toàn (tắt tia) / Mặt trên tấm / Mặt dưới tấm | lấy từ gá đặt |
 | Số lượt chạy dao | Giữ bằng cầu vật liệu | tắt |
 | Lead in / Lead out (vào dao / ra dao) | Dạng đường vào/ra dao | Cung tròn |
 | Lead in / Lead out (vào dao / ra dao) | Chiều dài vào dao / Chiều dài ra dao | 2 / 1 |

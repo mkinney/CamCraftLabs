@@ -22,9 +22,9 @@ Gia công đa trục bổ sung các trục quay vào ba trục tịnh tiến. Ph
 
 Đọc trước [Máy, động học và TCP](@/guide/multi-axis/machines-and-tcp.md): tệp mô tả máy bạn gắn vào quyết định điều gì được phép, và bộ hậu xử lý bạn chọn quyết định các chuyển động nghiêng có được xuất mã hay không. Danh sách [các kiểm tra](@/guide/multi-axis/checks.md) cho biết điều gì bị từ chối và điều gì chỉ bị cảnh báo.
 
-## Các máy đi kèm có trục toạ độ dạng trục quay
+## Các máy đi kèm có trục quay
 
-Trong các tệp mô tả máy ở `assets/machines/`, có sáu tệp khai báo một trục toạ độ dạng trục quay. Mọi máy đi kèm còn lại đều là máy 3 trục (hoặc máy tiện).
+Trong các tệp mô tả máy ở `assets/machines/`, có sáu tệp khai báo một trục quay. Mọi máy đi kèm còn lại đều là máy 3 trục (hoặc máy tiện).
 
 | Tệp mô tả máy | Trục quay | Ghi chú |
 |---|---|---|

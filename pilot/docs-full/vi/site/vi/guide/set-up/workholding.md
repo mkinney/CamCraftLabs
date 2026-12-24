@@ -23,7 +23,7 @@ Trên hàng của ê tô, **Jaw opening** cùng với **Set opening** dùng đ�
 
 ## Phụ kiện
 
-**Add accessory…** thêm căn đệm song song, khối 1-2-3, khối bậc, kẹp thanh hoặc hàm mềm, mỗi loại được tạo từ một vài Kích thước mà bạn có thể chỉnh sửa sau. MCP: `add_accessory`, `set_accessory`.
+**Add accessory…** thêm căn đệm song song, khối 1-2-3, khối bậc, kẹp thanh hoặc hàm mềm, mỗi loại được tạo từ một vài kích thước mà bạn có thể chỉnh sửa sau. MCP: `add_accessory`, `set_accessory`.
 
 Chấu kẹp mềm có thể bắt đầu từ một trong chín mẫu đặt sẵn tiêu chuẩn: chấu kẹp 4 in cỡ 4 x 2 x 1 và 4 x 1.5 x 1, chấu kẹp 5 in cỡ 5.2 x 2 x 1, chấu kẹp 6 in cỡ 6 x 2 x 0.75, 6 x 2 x 1, 6 x 2 x 1.5 và 6 x 2.5 x 1, và chấu kẹp 8 in cỡ 8 x 3 x 1 và 8 x 3 x 1.5 (dài x cao x dày, tính bằng inch). Danh sách này chỉ để tiện dùng, không phải danh mục của nhà cung cấp. Chấu kẹp cũng ghi lại khoảng cách tâm bu lông, loại vít (văn bản thuần dài tối đa 40 ký tự) và vật liệu của nó, `aluminum` hoặc `steel`. Khoảng cách tâm bu lông phải là số dương và nhỏ hơn chiều rộng chấu kẹp. Hiện chưa có chức năng nào đọc vật liệu này. MCP `add_accessory` nhận `preset`; `add_accessory` và `set_accessory` nhận `bolt_centres`, `screw` và `material`. Các dự án cũ vẫn được mở mà không bị thay đổi.
 
@@ -53,7 +53,7 @@ Mâm cặp là một phụ kiện tích hợp sẵn (ở trên) hoặc một đ�
 Gá đặt trên máy tiện hoặc máy tiện phay (đầu dao động lực) còn có **Workholding max rpm** trên trang Setups (**Apply rpm** / **Clear rpm**), là số vòng quay tối đa định mức của mâm cặp hoặc ống kẹp. Giới hạn này được áp dụng như sau:
 
 - Tốc độ cắt không đổi (G96) bị giới hạn ở mức thấp nhất trong các giá trị tối đa của máy, của dao và của gá kẹp.
-- Một nguyên công chạy số vòng quay không đổi (G97) vượt giới hạn này sẽ bị từ chối khi chạy bộ hậu xử lý, không bao giờ bị âm thầm hạ xuống mức trần: đường Cắt đã được lập với số vòng quay đó, nên việc sửa là của bạn.
+- Một nguyên công chạy số vòng quay không đổi (G97) vượt giới hạn này sẽ bị từ chối khi chạy bộ hậu xử lý, không bao giờ bị âm thầm hạ xuống mức trần: đường cắt đã được lập với số vòng quay đó, nên việc sửa là của bạn.
 - Việc quay phôi trên trục toạ độ C (đầu dao động lực) được đánh giá bằng tốc độ quay trục C của máy so với giới hạn này.
 
 MCP: `set_workholding_max_rpm`.
@@ -77,7 +77,7 @@ CamCraft không có mô hình bàn hút chân không hay bàn thanh đỡ. Với
 
 Chi tiết nằm trên tấm, khối hoặc căn đệm song song mà không có ê tô thì phải chạm vào một trong số đó. Kẹp hoặc cữ chặn trên tấm không làm thay đổi điều đó. Đáy hốc định vị của hàm kẹp mềm cũng được tính. CamCraft chưa kiểm tra các đồ gá đứng trên cái gì: khi ê tô hoặc khối đứng phía trên một tấm mà có khe hở, bộ hậu xử lý yêu cầu bạn kiểm tra các độ cao đó.
 
-Khi gá đặt trước đã Cắt rời chi tiết khỏi khung phôi của nó, chỉ mảnh chứa chi tiết được giữ. Khung đó vẫn còn trong phôi của gá đặt: hãy cho gá đặt một phôi riêng để có thể kẹp ở chỗ khung từng nằm. Mặt tựa của ê tô nhập vào không được kiểm tra, và bộ hậu xử lý thông báo điều đó. Hãy so sánh mô hình với máy và nhấn **I checked the seat**: dòng thông báo sẽ mất cho đến khi phôi, một chi tiết hoặc một đồ gá thay đổi. Thanh tròn đặt nằm và đã được cắt trong gá đặt trước cũng có câu trả lời tương tự, vì các mặt bên tròn của nó chỉ được biết với độ chính xác khoảng nửa milimét. Phần lệch xa hơn mức đó sẽ bị giữ lại, kèm theo khoảng cách lệch. MCP: `seat_fixture`.
+Khi gá đặt trước đã cắt rời chi tiết khỏi khung phôi của nó, chỉ mảnh chứa chi tiết được giữ. Khung đó vẫn còn trong phôi của gá đặt: hãy cho gá đặt một phôi riêng để có thể kẹp ở chỗ khung từng nằm. Mặt tựa của ê tô nhập vào không được kiểm tra, và bộ hậu xử lý thông báo điều đó. Hãy so sánh mô hình với máy và nhấn **I checked the seat**: dòng thông báo sẽ mất cho đến khi phôi, một chi tiết hoặc một đồ gá thay đổi. Thanh tròn đặt nằm và đã được cắt trong gá đặt trước cũng có câu trả lời tương tự, vì các mặt bên tròn của nó chỉ được biết với độ chính xác khoảng nửa milimét. Phần lệch xa hơn mức đó sẽ bị giữ lại, kèm theo khoảng cách lệch. MCP: `seat_fixture`.
 
 Chấu mềm cho nguyên công 2 là một phụ kiện trong gá đặt thứ hai. Xem [Gá đặt](@/guide/set-up/setups.md).
 

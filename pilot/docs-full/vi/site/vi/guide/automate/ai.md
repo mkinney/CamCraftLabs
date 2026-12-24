@@ -162,7 +162,7 @@ Các ví dụ dưới đây là từng yêu cầu `tools/call` riêng lẻ. Thô
 
 ## Bốn bài toán CAM giải mẫu
 
-Trong ví dụ này, hãy dùng một chi tiết giá đỡ dạng STEP có đáy hốc phẳng. Kiểm tra đơn vị, việc căn chỉnh và Kích thước của nó trước khi bắt đầu. Phôi trong ví dụ là 100 × 60 × 25 mm, đặt giữa theo XY, từ Z=0 đến Z=25. Phôi phải bao trọn chi tiết thực tế của bạn. Điều chỉnh các Kích thước này và WCS theo phôi và đồ gá của bạn. Dùng một tài liệu mới cho bài tập này.
+Trong ví dụ này, hãy dùng một chi tiết giá đỡ dạng STEP có đáy hốc phẳng. Kiểm tra đơn vị, việc căn chỉnh và kích thước của nó trước khi bắt đầu. Phôi trong ví dụ là 100 × 60 × 25 mm, đặt giữa theo XY, từ Z=0 đến Z=25. Phôi phải bao trọn chi tiết thực tế của bạn. Điều chỉnh các kích thước này và WCS theo phôi và đồ gá của bạn. Dùng một tài liệu mới cho bài tập này.
 
 Mỗi khối JSON dưới đây là một yêu cầu riêng. Hãy thay đường dẫn mô hình, tên trong danh mục và ID tính năng bằng các giá trị thật từ phiên làm việc của bạn. Các yêu cầu này cho thấy các đối số của công cụ; chúng không khẳng định rằng một giá đỡ (bracket), dao cắt hay máy cụ thể nào là an toàn.
 
@@ -192,7 +192,7 @@ Lệnh nhập sẽ xin quyền truy cập tệp. Hãy kiểm tra đường dẫn
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"get_job","arguments":{}}}
 ```
 
-Kiểm tra gá đặt đang hoạt động, vị trí đặt mô hình, phôi và WCS trong cửa sổ. Một gá đặt được khai báo sẽ trở thành gá đặt đang hoạt động. Các lệnh về phôi và WCS tác động lên gá đặt đó. Nếu vị trí mô hình khác thì cần đặt phôi hoặc căn chỉnh khác đi; chỉ riêng Kích thước của hộp thì không căn chỉnh được chi tiết.
+Kiểm tra gá đặt đang hoạt động, vị trí đặt mô hình, phôi và WCS trong cửa sổ. Một gá đặt được khai báo sẽ trở thành gá đặt đang hoạt động. Các lệnh về phôi và WCS tác động lên gá đặt đó. Nếu vị trí mô hình khác thì cần đặt phôi hoặc căn chỉnh khác đi; chỉ riêng kích thước của hộp thì không căn chỉnh được chi tiết.
 
 ## 2. Phay hốc trên một bề mặt đã chọn, tạo đường chạy dao và đọc cảnh báo
 

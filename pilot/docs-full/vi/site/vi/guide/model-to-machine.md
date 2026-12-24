@@ -109,7 +109,7 @@ Cả hai tệp đều mô tả phía máy, nhưng dành cho những đối tư�
 **Tệp mô tả máy (`.mch`): "Về mặt vật lý, máy này làm được gì?"**
 
 - Hành trình và giới hạn của các trục toạ độ (X, Y, Z, trục quay A và B, dây U và V).
-- Động học: trục quay nằm ở đâu và trục toạ độ đó quay theo chiều nào.
+- Động học: trục quay nằm ở đâu và trục đó quay theo chiều nào.
 - Dải tốc độ trục chính và công suất, cùng giới hạn lượng chạy dao.
 - Sức chứa của bộ thay dao.
 - Với cắt dây EDM: các mã EDM và dữ liệu dây của máy.

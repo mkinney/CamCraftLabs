@@ -10,11 +10,11 @@ weight = 7
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Hướng dẫn này thực hiện một công việc nhỏ từ đầu đến cuối trên máy **Tormach 770MX** có bàn xoay **microARC 4**: một lượt chạy dao Rotary Parallel dọc theo một thanh tròn. Đây là gia công 4 trục *liên tục*: trục toạ độ A quay ngay trong nguyên công, và ở một số chuyển động theo lượng chạy dao, nó quay đồng thời với X, Y và Z. Đối với gia công *phân độ*, trong đó A dừng lại trước mỗi lần Cắt, xem [Chi tiết 4 trục đầu tiên của bạn](@/guide/getting-started/first-4axis-part.md).
+Hướng dẫn này thực hiện một công việc nhỏ từ đầu đến cuối trên máy **Tormach 770MX** có bàn xoay **microARC 4**: một lượt chạy dao Rotary Parallel dọc theo một thanh tròn. Đây là gia công 4 trục *liên tục*: trục toạ độ A quay ngay trong nguyên công, và ở một số chuyển động theo lượng chạy dao, nó quay đồng thời với X, Y và Z. Đối với gia công *phân độ*, trong đó A dừng lại trước mỗi lần cắt, xem [Chi tiết 4 trục đầu tiên của bạn](@/guide/getting-started/first-4axis-part.md).
 
-**Hãy chạy thử chương trình này trên không (không cắt vào phôi) trước khi dùng nó để Cắt một thanh.** Hướng dẫn thực hiện một lần chạy trong trình mô phỏng PathPilot và một lần chạy không cắt vào phôi, không có thanh trong mâm cặp, rồi sau đó mới Cắt. Hai lần chạy đó chứng minh điều mà một chương trình liên tục phải chứng minh trước tiên: bộ điều khiển đọc các từ lệnh A, các tốc độ tiến dao `G93` và lệnh trở về `G94` đúng như bộ hậu xử lý đã ghi.
+**Hãy chạy thử chương trình này trên không (không cắt vào phôi) trước khi dùng nó để cắt một thanh.** Hướng dẫn thực hiện một lần chạy trong trình mô phỏng PathPilot và một lần chạy không cắt vào phôi, không có thanh trong mâm cặp, rồi sau đó mới cắt. Hai lần chạy đó chứng minh điều mà một chương trình liên tục phải chứng minh trước tiên: bộ điều khiển đọc các từ lệnh A, các tốc độ tiến dao `G93` và lệnh trở về `G94` đúng như bộ hậu xử lý đã ghi.
 
-Thanh kéo dài quá mô hình vào đến chấu kẹp của mâm cặp. Vì vậy Rotary Parallel chừa lại, không gia công mặt đầu phía mâm cặp của mô hình: một lượt chạy dao đi xuống mặt đầu đó sẽ là một đường Cắt xuyên qua thanh. Xem [Mặt đầu phía mâm cặp](#the-chuck-side-end-face).
+Thanh kéo dài quá mô hình vào đến chấu kẹp của mâm cặp. Vì vậy Rotary Parallel chừa lại, không gia công mặt đầu phía mâm cặp của mô hình: một lượt chạy dao đi xuống mặt đầu đó sẽ là một đường cắt xuyên qua thanh. Xem [Mặt đầu phía mâm cặp](#the-chuck-side-end-face).
 
 Phần xuất chuyển động liên tục của `tormach.cps` được viết dựa trên bốn chuyển động thử trong trình mô phỏng PathPilot. Chưa có chương trình hoàn chỉnh nào được chạy trong trình mô phỏng hay trên máy.
 
@@ -40,7 +40,7 @@ Phôi là một thanh tròn 3/4 in trong mâm cặp của microARC 4, với 2 in
 
 ![Hình chiếu cạnh và hình chiếu đầu của thanh trong mâm cặp: G54 X0 ở mặt đầu tự do, Y0 và Z0 trên đường tâm A, và mô hình được vẽ bằng đường bao nét đứt.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
-Trục toạ độ của thanh là trục toạ độ X, vì microARC 4 quay quanh X. Gốc tọa độ phôi G54 nằm ở đầu tự do của thanh, trên đường tâm A.
+Trục của thanh là trục toạ độ X, vì microARC 4 quay quanh X. Gốc tọa độ phôi G54 nằm ở đầu tự do của thanh, trên đường tâm A.
 
 ## Máy, bộ hậu xử lý và đơn vị
 
@@ -52,7 +52,7 @@ Tệp mô tả máy khai báo bốn điều về trục toạ độ A. Hãy so s
 
 | Trong tệp mô tả máy | Giá trị | Thành phần sử dụng |
 |---|---|---|
-| Trục quay A quay quanh X | `axis` 1, 0, 0 | Trục toạ độ mà nguyên công khớp được phải nằm trên đường này. Chữ cái địa chỉ được xuất ra là A. |
+| Trục quay A quay quanh X | `axis` 1, 0, 0 | Trục mà nguyên công khớp được phải nằm trên đường này. Chữ cái địa chỉ được xuất ra là A. |
 | Hành trình A | Không khai báo | Tệp đi kèm phần mềm cho phép số đếm góc A liên tục. Nó không cung cấp giới hạn vị trí A nào cho phép kiểm tra máy hay cho bộ hậu xử lý. |
 | `nose_to_axis` | 10.6 (inch) | [Phép kiểm tra khoảng quay khi phân độ](@/guide/multi-axis/checks.md). Đây là khoảng cách theo catalogue từ đầu trục chính đến đường tâm A khi Z ở vị trí cao nhất. |
 | A `max_normal_speed` | 360 (độ mỗi phút) | Bộ hậu xử lý giữ mỗi chuyển động quay của A không vượt quá tốc độ này. Tệp mô tả máy không có tốc độ A sẽ bị từ chối. |
@@ -61,7 +61,7 @@ Tốc độ A 360 độ mỗi phút là tốc độ mà trình mô phỏng PathP
 
 ## Mô hình, phôi và gốc tọa độ phôi
 
-1. **Nhập mô hình.** Nhấp {{ <icon name="folder-open" /> }} **Model** và chọn `examples/models/first-continuous-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong đó là milimét. Trục toạ độ của mô hình là trục toạ độ X. Đầu tự do của nó ở X 0 và trục toạ độ này đi qua Y 0, Z 0.
+1. **Nhập mô hình.** Nhấp {{ <icon name="folder-open" /> }} **Model** và chọn `examples/models/first-continuous-4axis-part.obj`. Tệp OBJ không có đơn vị và CamCraft đọc các số trong đó là milimét. Trục của mô hình là trục toạ độ X. Đầu tự do của nó ở X 0 và trục này đi qua Y 0, Z 0.
 2. **Đặt phôi.** Trên trang Stock, chọn **Box**. Nhập **Length (X)** 2, **Width (Y)** 0.75 và **Height (Z)** 0.75, sau đó **X center** -1, **Y center** 0 và **Z bottom** -0.375. Nhấp **Apply**. Khối hộp này là đoạn thanh 2 in nhô ra khỏi chấu kẹp. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X.
 3. **Kiểm tra gốc tọa độ phôi.** Nhấp {{ <icon name="tree-wcs" /> }} **Origin**. Giữ **X origin**, **Y origin** và **Z origin** (các giá trị gốc tọa độ) ở 0.
 
@@ -75,7 +75,7 @@ Bạn không khai báo cho CamCraft bàn xoay nằm ở đâu. Một nguyên cô
 
 ## Dao
 
-Dùng dao phay cầu (loại dao phay ngón) 1/8 in. Đầu bo tròn của nó đi theo các điểm tiếp xúc hướng tâm của lượt chạy dao. Rotary Parallel cũng lập được đường chạy dao với dao phay ngón đầu phẳng hoặc dao phay góc R, nhưng chương trình như vậy chưa thể xuất qua bộ hậu xử lý: lượng phôi mà nó để lại chưa được đo. Đối với chi tiết mà bạn muốn Cắt, hãy dùng dao phay cầu.
+Dùng dao phay cầu (loại dao phay ngón) 1/8 in. Đầu bo tròn của nó đi theo các điểm tiếp xúc hướng tâm của lượt chạy dao. Rotary Parallel cũng lập được đường chạy dao với dao phay ngón đầu phẳng hoặc dao phay góc R, nhưng chương trình như vậy chưa thể xuất qua bộ hậu xử lý: lượng phôi mà nó để lại chưa được đo. Đối với chi tiết mà bạn muốn cắt, hãy dùng dao phay cầu.
 
 Nhấp {{ <icon name="tools" /> }} **Tools**, rồi **New tool…**. Đặt **Type** thành **Ball nose** và nhập các giá trị sau:
 
@@ -114,14 +114,14 @@ Nhấp {{ <icon name="act-generate" /> }} **Generate**.
 
 Các điểm sau giải thích những con số trên:
 
-- **Khoảng hở là một bán kính.** Rotary Parallel đọc **Clearance Z** là khoảng cách tính từ trục toạ độ của thanh. 0.875 in là vị trí cách 1/2 in bên ngoài bề mặt ngoài của thanh. Dao lùi ra đến bán kính này trước khi A quay giữa hai lượt chạy dao.
-- **Mức trên và mức dưới bao trọn cả thanh.** **Bottom Z** là điểm thấp nhất mà dao chạm vào thanh ở tư thế thanh đang nằm. Ở -0.375, các lượt chạy dao đi trọn một vòng tròn quanh thanh. Nếu Bottom Z nằm phía trên đường tâm của thanh thì đường Cắt chỉ giới hạn trong cung phía trên của thanh.
+- **Chiều cao an toàn (clearance) là một bán kính.** Rotary Parallel đọc **Clearance Z** là khoảng cách tính từ trục của thanh. 0.875 in là vị trí cách 1/2 in bên ngoài bề mặt ngoài của thanh. Dao lùi ra đến bán kính này trước khi A quay giữa hai lượt chạy dao.
+- **Mức trên và mức dưới bao trọn cả thanh.** **Bottom Z** là điểm thấp nhất mà dao chạm vào thanh ở tư thế thanh đang nằm. Ở -0.375, các lượt chạy dao đi trọn một vòng tròn quanh thanh. Nếu Bottom Z nằm phía trên đường tâm của thanh thì đường cắt chỉ giới hạn trong cung phía trên của thanh.
 - **Dung sai và bước dịch dao ngang đều thô.** Chúng giữ cho chương trình ngắn (2871 dòng) để chạy lần đầu. Chúng không cho bề mặt tốt.
 
 Các điểm sau phân biệt những nguyên công liên tục khác:
 
-- **Rotary Contour** Cắt các vòng quanh một thanh đứng theo trục toạ độ của nó. Nó từ chối thanh nằm dọc theo X và chỉ bạn sang Rotary Parallel.
-- **Rotary Offset** gia công thô theo các vòng tròn quanh thanh. Mỗi mức có Cắt cần hai vòng quay của A. Tệp mô tả máy đi kèm phần mềm hiện cho phép số đếm góc A liên tục, nên việc từ chối do hành trình -360..360 trước đây không còn áp dụng. Hướng dẫn này dùng Rotary Parallel cho lượt gia công tinh. Ở đây chưa xác lập được lần chạy máy nào với Rotary Offset.
+- **Rotary Contour** cắt các vòng quanh một thanh đứng theo trục của nó. Nó từ chối thanh nằm dọc theo X và chỉ bạn sang Rotary Parallel.
+- **Rotary Offset** gia công thô theo các vòng tròn quanh thanh. Mỗi mức có cắt cần hai vòng quay của A. Tệp mô tả máy đi kèm phần mềm hiện cho phép số đếm góc A liên tục, nên việc từ chối do hành trình -360..360 trước đây không còn áp dụng. Hướng dẫn này dùng Rotary Parallel cho lượt gia công tinh. Ở đây chưa xác lập được lần chạy máy nào với Rotary Offset.
 - Không có nguyên công nào quấn một bản vẽ (chữ hoặc một mảng rãnh) quanh hình trụ. Xem [4 trục liên tục](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
@@ -132,7 +132,7 @@ Nhấp {{ <icon name="act-show-paths" /> }} **Paths** và xem đường chạy d
 
 ![Từng chuyển động của chương trình, được trải phẳng: các lượt chạy dao theo lượng chạy dao đi dọc thanh ở một góc A, quay A ngang qua mặt đầu tự do, rồi chạy về ở một góc khác, với các chuyển động chạy nhanh ở đầu phía mâm cặp.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Các chuyển động theo lượng chạy dao tạo thành những lượt chạy dao dọc theo thanh. Mỗi lượt chạy dọc thanh ở một góc A. Ở đầu tự do, nó đi quá đầu của mô hình, quay A ngang qua mặt đầu, rồi chạy về ở một góc khác. Ở đầu phía mâm cặp, dao dừng tại X-1.25, lùi ra đến bán kính khoảng hở, quay A tại đó bằng các chuyển động chạy nhanh theo từng bước nhỏ, rồi đi vào trở lại.
+Các chuyển động theo lượng chạy dao tạo thành những lượt chạy dao dọc theo thanh. Mỗi lượt chạy dọc thanh ở một góc A. Ở đầu tự do, nó đi quá đầu của mô hình, quay A ngang qua mặt đầu, rồi chạy về ở một góc khác. Ở đầu phía mâm cặp, dao dừng tại X-1.25, lùi ra đến bán kính an toàn, quay A tại đó bằng các chuyển động chạy nhanh theo từng bước nhỏ, rồi đi vào trở lại.
 
 **Mặt đầu tự do.** Ở đầu tự do, các lượt chạy dao đi quá mô hình 1/16 in (bán kính dao), và tại đó dao đi xuống mặt đầu đến đường tâm A: chương trình có các chuyển động theo lượng chạy dao tại X0.0625 với Z nhỏ hơn 0. Chỗ này là khoảng không, không có vật liệu, vì phôi kết thúc ở X0.
 

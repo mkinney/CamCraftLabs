@@ -53,7 +53,7 @@ Mỗi mục cho biết CamCraft dùng thuật ngữ đó như thế nào và li�
 
 **Post.** Bộ hậu xử lý: một tập lệnh `.cps` chuyển các nguyên công thành chương trình NC cho một hệ điều khiển. Mỗi gá đặt chọn bộ hậu xử lý của mình trên trang Post, hoặc tự nạp bộ riêng bằng **Load post (.cps)**. Xem [Xuất chương trình qua post](@/guide/check-and-post/posting.md#post-processors).
 
-**Độ trung thực giảm.** Mô hình STEP được nhập với lưới thô hơn mức mà trình nhập cam kết. Trang mô hình đánh dấu tình trạng này, và cổng kiểm tra chương trình từ chối xuất qua post dựa trên những kết luận mà nó không thể bảo đảm, cho đến khi mô hình được nhập lại với ngân sách bước cao hơn. Xem [Lần chạy đầu tiên](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Độ trung thực giảm.** Mô hình STEP được nhập với lưới thô hơn mức mà trình nhập cam kết. Trang mô hình đánh dấu tình trạng này, và cổng kiểm tra chương trình từ chối xuất qua post dựa trên những kết luận mà nó không thể bảo đảm, cho đến khi mô hình được nhập lại với ngân sách mặt tam giác STEP cao hơn. Xem [Lần chạy đầu tiên](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Từ chối.** CamCraft không thực hiện một thao tác mà nó không thể bảo đảm an toàn. Khi việc xuất qua post, thay đổi hoặc tạo đường chạy dao bị từ chối, không có gì được ghi ra và lý do được nêu rõ; đây không phải là sự cố treo hay thoát ứng dụng. Xem [Đọc thông báo từ chối](@/guide/reference/refusals.md).
 

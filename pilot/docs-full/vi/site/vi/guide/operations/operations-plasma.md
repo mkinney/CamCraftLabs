@@ -58,7 +58,7 @@ Công thức không hợp lệ sẽ bị từ chối, thông báo nêu tên dao.
 | Hình học | Bề rộng mạch cắt | Mỏ cắt: đường kính của mỏ cắt |
 | Hình học | Bù dao | Trong máy tính (đường chạy dao đã dịch); hoặc Trong bộ điều khiển (G41/G42) |
 | Hình học | Chiều cắt | Ngoài CW, lỗ CCW; hoặc Đảo chiều: ngoài CCW, lỗ CW |
-| Chiều cao | Khoảng hở an toàn (mỏ cắt tắt) | 25 phía trên mặt trên của phôi |
+| Chiều cao | Chiều cao an toàn (mỏ cắt tắt) | 25 phía trên mặt trên của phôi |
 | Chiều cao | Mặt trên của tấm / Mặt dưới của tấm | đỉnh mô hình / đáy mô hình |
 | Chiều cao | Chiều cao xuyên / Chiều cao cắt | Bộ điều khiển (để trống) |
 | Số lượt chạy dao | Lỗ nhỏ dưới mức | 32 |

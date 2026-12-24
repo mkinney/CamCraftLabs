@@ -306,7 +306,7 @@ Gọi `export_agie_inspection` với tên nguyên công đã lưu và một thư
 
 Nhập hình học ISO và giữ tệp SBR của nó bên cạnh tệp SBL trong khi nhập script. Tạo một chi tiết mới và xác nhận rằng số bước gia công là không. Chi tiết gốc trên máy có chiều dài và chiều rộng bằng không vì kích thước XY của phôi thực không được biết. Nguyên công biên dạng dùng chuẩn gốc gia công (work datum) của dự án. Vị trí Z của phôi thực và hành trình khi không có giới hạn máy được khai báo vẫn chưa được xác minh. Công việc chọn đường vào/ra dao vuông góc mặc định của hệ điều khiển. Việc kẹp giữ, đường chạy dao khi vào dao và ra dao thực tế, và các thiết lập ăn mòn có hiệu lực vẫn chưa được xác minh.
 
-Trên máy Classic 2S ngoại tuyến, phép kiểm tra chính thức đối với công việc báo công nghệ chưa được định nghĩa (`Technologie: te definiëren`). Kiểm tra toàn bộ chi tiết cũng báo rằng các Kích thước của nó quá nhỏ (`Dimensions X, Y, Z: Waarde te laag`), vì chi tiết kiểm tra ghi giá trị không cho chiều dài và chiều rộng chưa biết.
+Trên máy Classic 2S ngoại tuyến, phép kiểm tra chính thức đối với công việc báo công nghệ chưa được định nghĩa (`Technologie: te definiëren`). Kiểm tra toàn bộ chi tiết cũng báo rằng các kích thước của nó quá nhỏ (`Dimensions X, Y, Z: Waarde te laag`), vì chi tiết kiểm tra ghi chiều dài và chiều rộng chưa biết của nó là số không.
 
 ### Công việc mô phỏng
 

@@ -38,7 +38,7 @@ Nguyên công Rotary Flow trên trục quay A đang xoay không còn bị từ c
 
 ## Phát lại mô phỏng trên máy có trục quay làm xoay phôi
 
-Trên máy có trục quay làm xoay phôi (ví dụ bàn A), phần phát lại mô phỏng vẽ đúng động học thực. Chi tiết, phôi và gá kẹp quay quanh đường trục toạ độ quay đã khai báo. Dao vẫn thẳng đứng. Các bản dựng trước vẽ dao bị lắc quanh chính mũi của nó. Đây chỉ là thay đổi về hiển thị: không có phép kiểm tra nào đọc nó. Phôi đã dựng theo vết cắt, mà phần phát lại hiển thị thay cho khối hộp phôi đơn giản, cũng quay theo phôi gia công, nên khối hộp, chi tiết và phôi đã cắt dựng theo vết nằm trong cùng một hệ, thay vì phôi đứng yên tại chỗ trong khi chi tiết quay.
+Trên máy có trục quay làm xoay phôi (ví dụ bàn A), phần phát lại mô phỏng vẽ đúng động học thực. Chi tiết, phôi và gá kẹp quay quanh đường trục quay đã khai báo. Dao vẫn thẳng đứng. Các bản dựng trước vẽ dao bị lắc quanh chính mũi của nó. Đây chỉ là thay đổi về hiển thị: không có phép kiểm tra nào đọc nó. Phôi đã dựng theo vết cắt, mà phần phát lại hiển thị thay cho khối hộp phôi đơn giản, cũng quay theo phôi gia công, nên khối hộp, chi tiết và phôi đã cắt dựng theo vết nằm trong cùng một hệ, thay vì phôi đứng yên tại chỗ trong khi chi tiết quay.
 
 ## Phát lại mô phỏng trên máy có đầu nghiêng
 

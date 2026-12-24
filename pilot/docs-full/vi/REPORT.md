@@ -15,17 +15,85 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages with a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 14 class A in 5157 warning segments (0.27 in 100).
+The rule of the run did not ask for read 3. It was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 14 class A in 5157 warning segments (0.27 in 100).
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 11 / 12 (21) | 3 / 2 (4) | not run | 0 / 4 |
-| site/content | 4770 | 4741 | 29 | 62 / 115 (174) | 11 / 18 (25) | not run | 13 / 92 |
+| docs/user-guide | 530 | 530 | 0 | 11 / 12 (21) | 3 / 2 (4) | 0 / 1 (0) | 0 / 4 |
+| site/content | 4770 | 4770 | 0 | 62 / 115 (174) | 11 / 18 (25) | 5 / 7 (12) | 13 / 92 |
+
+The first version of this table had 4741 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate, so no segment was open before read 3.
+
+## Read 3
+
+A third meaning read (2026-12-23 and 2026-12-24) by Claude Opus readers (`claude -p`, no tools) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3596 of the
+  5271 segments with words (301 of `docs/user-guide`, 3295 of `site/content`), in 45 parts of 79 or 80, one reader for each
+  part. Each reader had `rules.md` and a list of 26 returning errors, and had to name the critical words of every segment in
+  both languages. A script checked that no segment is missing; one part was read again because one was.
+- **Search after the read:** a script looked for the faults that the readers had named in all 5271 segments.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 5 | 8 | 12 |
+| Same faults in other segments, and the axis fault, found by the search | 35 | 64 | 99 |
+| Read 4 | 0 | 9 | 9 |
+| Same faults as in read 4, in other segments | 0 | 2 | 2 |
+| The 11 segments changed after read 4, read again by one more reader | 1 | 0 | 1 |
+
+Each correction was compared with the English before it was applied; several got other words than the reader proposed. All
+went through `plan` and `apply`; none was refused. In all, 149 segments have a new text; 30 of them only lost a capital
+letter in the middle of a sentence (*Cắt*, *Kích thước*) and are not in the table.
+
+- **A, *không* as "zero" or "empty" that reads as "not"** (3 segments named, 7 from the search). "Air is skipped only before a level's
+  first cut" read as "not only"; "a nonzero taper is refused" read as "is not refused"; tool number "zero means the position
+  in the list" read as "the number does not mean". Now *số không*, *vùng không có phôi*, or another order of the words.
+  7 more segments with a weaker form, or with the old word for air, count as B.
+- **A, clearance as a height** (5 named, 28 from the search): *khoảng hở* is a gap. The clearance height, plane, radius and
+  cylinder are now *chiều cao / mặt phẳng / bán kính / trụ an toàn*, the words that most pages already had. The readers gave
+  this fault A twice and B three times, so all repeats count as A here. *Khoảng hở* stays for a real gap.
+- **B, axis of rotation** (from the search, not named by the readers): *trục toạ độ* is a coordinate axis. For the axis of a
+  bar, a rotary or a spindle the text is now *trục*, *trục quay* or *đường tâm*. X, Y and Z, and most named machine axes, keep
+  *trục toạ độ*.
+- **B, boring** as *doa* (reaming): 2 named, 5 from the search. Now *tiện lỗ*, the word of the Drill page. The word list
+  has *doa lỗ* for *boring*, so 2 segments declare another sense.
+- **B, STEP facet budget** as a budget of steps: 1 named, 2 from the search.
+- **B, clamp of a rotary axis** that read as the clamp of the part: 1 segment.
+- **Not taken:** one reader wanted to remove the sentence of the notice that says that the shop terms are less certain. It is
+  there on purpose.
+
+**Limit of the read:** the readers had read the 7 segments of class A with *không* that only the search found, and had not
+named them. So a fault of this kind can still be in a segment that was read.
+
+## Read 4
+
+The readers named 5 of class A. With the same faults in other segments there are 40, more than 10, so new readers read 1725
+segments again, in 22 parts: the segments of the read 3 list on the 16 pages with a class A fault, and all segments that read
+3 had changed. Their list of errors also had the new faults of read 3. They found 0 of class A and 9 of class B: "larger by
+0.10 mm" that read as "larger than 0.10 mm" (`c65bfb27ff80baa9`), two more *không* (one was a new text of read 3), rotary
+axes that go to zero as "to the origin", a peck of a tap as peck drilling, an unknown retract height, a sentence about side
+wear that the English does not have, and the C axis twice. All 9 were applied, and 2 repeats.
+
+One more reader read these 11 new texts and named one, class A: "to the zero position at the start of each section" read as
+"to a position that is not at the start". Corrected there and in 2 other segments (*vị trí số không (zero)*). These last 3
+texts were checked by the tool and by the agent that ran the reads, not by one more reader.
+
+Not read a third time: 1674 of the 1675 segments that the script did not list. This is not a native review.
+
+**For the native reader:** *số không (zero)* is clear but heavy; a digit would be shorter, but the rules permit no digit that
+the English does not have.
 
 ## Glossary flags kept, with the reason
+
+The remarks below about a stray capital in *Cắt* are closed: see "Read 3".
 
 - `docs/user-guide` e56744d6c29ea158: "profiles" here are machine profiles (settings records that state X/Y travel limits), not part outlines; "hồ sơ máy" is right and "biên dạng" would be wrong. (other sense: profile)
 - `docs/user-guide` 0a6aaadf6b265acc: "Contour" occurs only in "Wire Contour", the name of the app operation, which stays in English. (other sense: contour)
@@ -126,8 +194,9 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 618 uses, 496 ok, 122 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9154 uses, 7941 ok, 1213 other sense, 0 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 618 uses, 495 ok, 123 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9154 uses, 7880 ok, 1274 other sense, 0 violations.
+- These are the numbers after read 4. The glossary of the count is `data/glossary` with `pilot/docs-full/vi/wordlist.tsv` as its `vi.tsv`, as in the first run. Without that file the tool enforces fewer words.
 
 ## Time and tokens
 
@@ -138,6 +207,10 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read1 | 103 | 412 | 2621836 | 3225768 | 212285 | 25.87 | 29 |
 | read2 | 103 | 414 | 2517541 | 3231088 | 139044 | 23.57 | 21 |
 | retry | 32 | 130 | 314936 | 575893 | 35724 | 1.67 | 4 |
+| read3 | 45 | 90 | 1301582 | 119600 | 320147 | 16.84 | 36 |
+| read4 | 22 | 44 | 678077 | 42218 | 170717 | 8.85 | 19 |
 | wordlist | 7 | 134 | 825379 | 4058259 | 181940 | 14.88 | 29 |
 
-Wall time: 2026-12-23 19:14 PST to 2026-12-23 22:56 PST. List price is what the tokens would cost on the API; the run used a subscription.
+The rows read3 and read4 count the accepted answers only, without one repeated part and the last reader.
+
+Wall time of the first run, without reads 3 and 4: 2026-12-23 19:14 PST to 2026-12-23 22:56 PST. List price is what the tokens would cost on the API; the run used a subscription.
