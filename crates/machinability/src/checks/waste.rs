@@ -57,9 +57,7 @@ fn hull(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
     }
     let lower = half.len();
     for q in p.iter().rev() {
-        while half.len() > lower
-            && cross(half[half.len() - 2], half[half.len() - 1], *q) <= 0.0
-        {
+        while half.len() > lower && cross(half[half.len() - 2], half[half.len() - 1], *q) <= 0.0 {
             half.pop();
         }
         half.push(*q);
