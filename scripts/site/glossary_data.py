@@ -109,6 +109,10 @@ def load(root: Path = dl.ROOT) -> dict:
     shown = [e for e in entries.values() if e[2]]  # a term with no word in any language would be an empty row
     used = {src.split(" ")[0] for _, _, by in shown for ws in by.values() for w in ws for src, _ in w[2]}
     cites = {r["id"]: r["citation"] for name in SOURCE_FILES for r in termbase.tsv(str(folder / name)) if r["id"] in used}
+    for f in sorted(folder.glob("*-web-sources.tsv")):  # one list per language (CamCraftLabs#1223)
+        # No address here: check_site.py lets no unknown host on the site. The file has it, with the licence.
+        cites.update((r["id"], f"{r['citation']} [read {r['read']}; address and licence: {r['id']} in {f.name}]")
+                     for r in termbase.tsv(str(f)) if r["id"] in used)
     return {"langs": langs, "terms": shown, "cites": cites}
 
 

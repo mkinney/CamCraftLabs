@@ -92,13 +92,19 @@ class SiteTests(unittest.TestCase):
         text = (self.out / gp.SITE / gp.DATA).read_text(encoding="utf-8")
         self.assertNotIn('"EURLEX-', text)
         page = self.text(gp.SITE)
-        for line in ("© European Union", "Open Government Licence – Canada", "MIT OR Apache-2.0", "CC0"):
+        for line in ("© European Union", "Open Government Licence – Canada", "MIT OR Apache-2.0", "CC0", "TERMCAT",
+                     "CC BY-SA 4.0", "Xunta de Galicia"):
             self.assertIn(line, page)
 
     def test_each_cited_book_and_manual_has_its_citation(self):
         ids = {s.split(" ")[0] for _, _, by in self.data["terms"] for ws in by.values() for w in ws for s, _ in w[2]}
         plain = {"IATE", "TERMIUM", "wikidata", "agent", "native", "SolidCraft", "CamCraft"}
         self.assertEqual({i for i in ids - set(self.data["cites"]) if i.rstrip(";") not in plain}, set())
+
+    def test_a_web_source_says_where_its_address_and_licence_are(self):
+        cite = self.data["cites"]["CA-TERMCAT-INDUSTRIA-2026"]
+        for part in ("TERMCAT, Centre de Terminologia", "read 2026-", "address and licence", "ca-web-sources.tsv"):
+            self.assertIn(part, cite)
 
 
 class DataTests(unittest.TestCase):

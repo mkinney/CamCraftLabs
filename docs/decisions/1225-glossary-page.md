@@ -17,6 +17,7 @@ looked up on 2026-12-24:
 | SolidCraft, CamCraft catalogs | MIT OR Apache-2.0; Apache-2.0 | yes, named, with the licences |
 | Bureau of Indian Standards, English-Hindi glossary | [copyright policy](https://www.bis.gov.in/copyright-policy/?lang=en): free reproduction when the source is named (read through a summary of the page, not word for word) | yes, 8 rows, named |
 | Regulation (EU) 2023/1230 on EUR-Lex | the EUR-Lex legal notice and its reuse page gave an empty answer | **no**: 8 rows (nl 5, sv 2, ro 1), `LEFT_OUT` in `glossary_data.py` |
+| Open web pages of `<lang>-web.tsv` (1223-web-sources.md) | the licence column of `<lang>-web-sources.tsv`, not the pages again: TERMCAT CC BY 3.0, Elhuyar ZTH CC BY-SA 4.0, Mašinstvo CC BY 4.0, Xunta de Galicia reuse with the source named; Ekaia and OCW CC BY-NC-SA (some papers contradict themselves); most state none, some reserve all rights | yes, single words; each with the page, the date read and the file that has its address and licence (`check_site.py` lets no unknown host on the site); the four open publishers are named on the page |
 | Books, dictionaries, makers' manuals | no reuse licence; the word and its page only, as in the repository (593-shop-term-glossary.md) | yes |
 
 When someone has read the EUR-Lex terms, the rows come back by removing one entry of `LEFT_OUT`.

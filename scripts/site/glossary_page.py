@@ -37,7 +37,7 @@ LINK = 'class="docs-glossary"'
 FOOT = '<footer class="docs-suggest">'
 SWITCH = re.compile(r'<nav class="docs-nav docs-langs".*?</nav>', re.S)
 CRUMBS = re.compile(r'<nav class="docs-nav".*?</nav>', re.S)
-LEGEND = ((4, "★", "checked by a native reader"), (3, "●", "book, termbase, maker or reviewed catalog"),
+LEGEND = ((4, "★", "checked by a native reader"), (3, "●", "book, termbase, school, maker or reviewed catalog"),
           (2, "◐", "weak source"), (1, "○", "model only: nobody has checked it"))
 SOURCES = f"""<h2 id="sources">Sources and licences</h2>
 <ul>
@@ -49,6 +49,11 @@ SOURCES = f"""<h2 id="sources">Sources and licences</h2>
 (<a href="https://github.com/NeoTech/Camcraft">source</a>).</li>
 <li>Labels from Wikidata, CC0.</li>
 <li>Technical glossary (English-Hindi) of the Bureau of Indian Standards.</li>
+<li>Open web pages of schools, universities, ministries, journals and makers: single words only. Each word gives the
+page, the day it was read and the file with its address and its licence as the page states it. Among them: TERMCAT, Centre
+de Terminologia (Terminologia Oberta; Indústria, update of 20/12/2026, and Robòtica industrial), <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the journal Mašinstvo,
+University of Zenica, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the dictionary ZTH of Elhuyar,
+<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; decrees of the Xunta de Galicia.</li>
 <li>Books, dictionaries and makers' manuals: only the word and its page are given, never their text.</li>
 </ul>
 <p>None of these sources endorses this page. The files, with every row:
