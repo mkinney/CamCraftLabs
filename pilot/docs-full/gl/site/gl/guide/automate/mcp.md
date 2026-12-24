@@ -260,7 +260,7 @@ Nunha operación `Drill`, `top_z` é o plano R dos ciclos de tradeado (onde rema
 
 Nunha operación `Contour`, `add_operation` e `edit_operation` admiten de forma opcional `finish` (`{ "allowance": number >= 0, "passes": 1..=64, "spring_passes": 0..=4 }`, cos valores predeterminados `0.25`, `1`, `0`) e `finish_feed` (mm/min positivos). Ao pasar `"finish": {}` actívase a secuencia cos seus valores predeterminados, `"finish": null` elimínaa, `"finish_feed": null` borra o avance específico de modo que as pasadas de acabado e as pasadas de acabado repetidas á mesma profundidade herdan `feed`, e ao omitir calquera das dúas claves consérvase o seu valor actual.
 
-`add_accessory` admite `preset` para unha mordaza branda, un dos nove tamaños estándar (consulte [Suxeición de pezas](@/guide/set-up/workholding.md)). `add_accessory` e `set_accessory` admiten `bolt_centres`, `screw` e `material` para unha mordaza branda; `null` borra os centros dos parafusos ou o parafuso. Un axuste predefinido descoñecido, un `preset` noutro tipo de accesorio e un material descoñecido rexéitanse cunha mensaxe que os nomea.
+`add_accessory` admite `preset` para unha gadoupa branda, un dos nove tamaños estándar (consulte [Suxeición de pezas](@/guide/set-up/workholding.md)). `add_accessory` e `set_accessory` admiten `bolt_centres`, `screw` e `material` para unha gadoupa branda; `null` borra os centros dos parafusos ou o parafuso. Un axuste predefinido descoñecido, un `preset` noutro tipo de accesorio e un material descoñecido rexéitanse cunha mensaxe que os nomea.
 
 ### Referencia das ferramentas e prompt para modelos locais
 

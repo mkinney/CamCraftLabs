@@ -15,7 +15,7 @@ Esta páxina é a referencia dos tipos dos grupos **Milling 2D** e **Drilling** 
 
 As lonxitudes están en mm (polgadas nun documento en polgadas) e os avances en mm/min (in/min). Os valores predeterminados seguintes son os que ten ao comezo unha operación acabada de crear: avance 1200, avance de penetración 300, fresado en concordancia activado, altura de seguridade 25 por riba da parte superior do bruto, parte superior na parte superior do modelo, fondo no fondo do modelo, profundidade de pasada 5, distancia lateral entre pasadas 3 e, cando o tipo o ten, un plano de retracción 10 por riba da parte superior do bruto. Unha operación á que se lle cambia o tipo conserva os números que xa tiña. Pocket, 2D Adaptive e 2D Offset axustan a súa hélice de entrada a 0.4 x o raio da ferramenta cando se crean cunha ferramenta.
 
-Cada tipo comproba a súa ferramenta. Planeado, Contorneado, Caixeado, Adaptativo, Desprazamento, Rañura, Rañura trocoidal, Circular e Mandrinado cortan cunha fresa cilíndrica plana ou tórica; unha Rañura con **Floor radius** (unha rañura de fondo redondo) corta cunha fresa de punta esférica; Trazado e Gravado admiten calquera fresa ou unha ferramenta cónica; V-Carve só admite unha fresa para chafráns (fresa en V); Socavado de rañura só admite unha fresa para rañuras en T, para chaveteiros, de cola de milano ou de tipo lollipop. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), e nun documento sen ningunha ferramenta axeitada indícase que se engada unha á biblioteca de ferramentas.
+Cada tipo comproba a súa ferramenta. Face, Contour, Pocket, Adaptive, Offset, Slot, Trochoidal slot, Circular e Bore cortan cunha fresa cilíndrica plana ou tórica; un Slot con **Floor radius** (unha rañura de fondo redondo) corta cunha fresa de punta esférica; Trace e Engrave admiten calquera fresa ou unha ferramenta cónica; V-Carve só admite unha fresa para chafráns (fresa en V); Slot Undercut só admite unha fresa para rañuras en T, para chaveteiros, de cola de milano ou de tipo lollipop. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), e nun documento sen ningunha ferramenta axeitada indícase que se engada unha á biblioteca de ferramentas.
 
 Use Ctrl+clic para crear unha selección de elementos a partir de varias arestas. CamCraft acepta a primeira aresta aínda que esa aresta soa non poida definir unha rexión; **Generate** comproba a selección completa. Unha fila Boundary activada acepta caras e arestas independentemente do modo de selección da barra de ferramentas. O seu límite aberto pode conter cadeas separadas que conservan a área entre elas. As cadeas que se cruzan, se tocan ou son ambiguas rexéitanse; o Contorneado segue percorrendo unha soa cadea de límite aberta. Os límites Include e Exclude deben permanecer pechados. Un límite Include ou Exclude tamén pode ser unha cadea pechada ou unha capa enteira dun bosquexo DXF colocado. Unha cadea aberta nese caso rexéitase cunha mensaxe que a nomea ("an include / exclude boundary must close - its picks spell an open chain; use it as the open boundary instead").
 
@@ -29,9 +29,9 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 ## Perfís DXF
 
-Un perfil DXF pertence ao bruto dun amarre; non é un modelo sólido. Consulte [Colocar un perfil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). Unha operación 2D pode indicar o perfil como a súa orixe. **Contorneado 2D, Chafrán 2D, Trazado, Gravado, Rañura, Rañura trocoidal, Caixeado 2D, Adaptativo 2D e Desprazamento 2D xéranse a partir das cadeas ou capas seleccionadas.** Os demais tipos 2D, incluído o Planeado, rexéitano cunha mensaxe que os nomea e non deixan ningunha traxectoria. Contorneado 2D, Chafrán 2D, Trazado e Gravado tamén se xeran a partir dun perfil completo. O Chafrán require cadeas debuxadas pechadas: un debuxo aberto non indica de que lado está o material. Para achaflanar unha aresta aberta da peza, seleccione esa aresta no modelo; unha aresta aberta do modelo toma o seu lado da parede que ten debaixo. Contorneado, Trazado e Gravado tamén admiten cadeas abertas coas súas propias restricións. Un perfil completo rexéitase como orixe de Caixeado 2D, Adaptativo e Desprazamento. Seleccione no seu lugar as cadeas pechadas desexadas ou unha capa. Rañura e Rañura trocoidal requiren un contorno de rañura ou unha liña central seleccionados, non o perfil completo. Unha operación corta unha cadea: faga unha operación por cada rañura dunha capa. Unha liña central pode ser recta ou curva (liñas e arcos tanxentes, véxase Rañura máis abaixo). Unha cadea pechada lese sempre como un contorno de rañura, nunca como unha liña central. O Contorneado con fío, fóra do grupo de fresado, admite unha cadea pechada seleccionada, suxeita ás súas comprobacións de fío e de bruto. Un perfil non ten parte superior nin fondo de modelo: use referencias de altura do bruto ou fixas. As operacións 3+2 inclinadas sobre perfís rexéitanse.
+Un perfil DXF pertence ao bruto dun amarre; non é un modelo sólido. Consulte [Colocar un perfil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). Unha operación 2D pode indicar o perfil como a súa orixe. **2D Contour, 2D Chamfer, Trace, Engrave, Slot, Trochoidal slot, 2D Pocket, 2D Adaptive e 2D Offset xéranse a partir das cadeas ou capas seleccionadas.** Os demais tipos 2D, incluído Face, rexéitano cunha mensaxe que os nomea e non deixan ningunha traxectoria. 2D Contour, 2D Chamfer, Trace e Engrave tamén se xeran a partir dun perfil completo. Chamfer require cadeas debuxadas pechadas: un debuxo aberto non indica de que lado está o material. Para achaflanar unha aresta aberta da peza, seleccione esa aresta no modelo; unha aresta aberta do modelo toma o seu lado da parede que ten debaixo. Contour, Trace e Engrave tamén admiten cadeas abertas coas súas propias restricións. Un perfil completo rexéitase como orixe de 2D Pocket, Adaptive e Offset. Seleccione no seu lugar as cadeas pechadas desexadas ou unha capa. Slot e Trochoidal slot requiren un contorno de rañura ou unha liña central seleccionados, non o perfil completo. Unha operación corta unha cadea: faga unha operación por cada rañura dunha capa. Unha liña central pode ser recta ou curva (liñas e arcos tanxentes, véxase Slot máis abaixo). Unha cadea pechada lese sempre como un contorno de rañura, nunca como unha liña central. Wire Contour, fóra do grupo de fresado, admite unha cadea pechada seleccionada, suxeita ás súas comprobacións de fío e de bruto. Un perfil non ten parte superior nin fondo de modelo: use referencias de altura do bruto ou fixas. As operacións 3+2 inclinadas sobre perfís rexéitanse.
 
-No [Chafrán 2D](#2d-chamfer), unha cadea debuxada non dá permiso para biselar unha peza que se conserva. A comprobación de solapamento de toda a selección usa as rexións mostreadas, coa marxe de curva e de grella que se describe máis abaixo. Non é unha proba de intersección exacta das curvas orixinais. As cadeas idénticas e as cadeas aniñadas que comparten un límite tamén se rexeitan. Estas comprobacións aplícanse antes da xeración con calquera desprazamento da punta e lado do material, incluído Auto. As rexións mostreadas separadas, estritamente aniñadas, que se tocan nunha aresta ou que se tocan nun punto seguen sendo admisibles, suxeitas ás comprobacións de lado, ferramenta e folga do desprazamento que se indican máis abaixo. As curvas analiticamente aniñadas que están máis preto ca o seu erro de mostraxe poden ter límites mostreados que se cruzan e ser rexeitadas. Pequenos efectos de aliasing da grella tamén poden converter un contacto real nun rexeitamento por límites coincidentes; isto non garante que todo contacto verdadeiro ou toda curva aniñada se xere.
+En [2D Chamfer](#2d-chamfer), unha cadea debuxada non dá permiso para biselar unha peza que se conserva. A comprobación de solapamento de toda a selección usa as rexións mostreadas, coa marxe de curva e de grella que se describe máis abaixo. Non é unha proba de intersección exacta das curvas orixinais. As cadeas idénticas e as cadeas aniñadas que comparten un límite tamén se rexeitan. Estas comprobacións aplícanse antes da xeración con calquera desprazamento da punta e lado do material, incluído Auto. As rexións mostreadas separadas, estritamente aniñadas, que se tocan nunha aresta ou que se tocan nun punto seguen sendo admisibles, suxeitas ás comprobacións de lado, ferramenta e folga do desprazamento que se indican máis abaixo. As curvas analiticamente aniñadas que están máis preto ca o seu erro de mostraxe poden ter límites mostreados que se cruzan e ser rexeitadas. Pequenos efectos de aliasing da grella tamén poden converter un contacto real nun rexeitamento por límites coincidentes; isto non garante que todo contacto verdadeiro ou toda curva aniñada se xere.
 
 ## Material no fondo
 
@@ -39,7 +39,7 @@ En **Heights** de **Face**, **2D Contour** ou **2D Pocket**, defina **Material n
 
 Os proxectos antigos e as receitas de corte sen **Material no fondo** gardado cárganse con cero. Unha biblioteca que contén algunha demasía distinta de cero usa a versión 2 das receitas de corte. Un CamCraft anterior rexeita a biblioteca enteira mentres algunha receita dela teña unha demasía distinta de cero. Unha biblioteca con só demasías cero usa a versión 1.
 
-## Planeado
+## Face (planeado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -395,7 +395,7 @@ Cada corte a toda a anchura da ferramenta indícase con nome na traxectoria. Lea
 
 **Rexeitamentos habituais:** os mesmos que en Pocket; seleccionar un elemento que xa está na selección de mecanizado da operación ou en Include boundary; ou non deixar espazo de corte seguro arredor dun elemento protexido.
 
-## Rañura
+## Slot (rañura)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -420,7 +420,7 @@ Cada corte a toda a anchura da ferramenta indícase con nome na traxectoria. Lea
 
 A operación Rañura corta unha pasada continua en cada profundidade. Segue a liña central cando a largura de corte é igual ao diámetro da ferramenta. Un corte máis ancho une as filas e remata cunha volta ao longo das paredes.
 
-**Liña central curva a partir dun perfil DXF.** Seleccione unha cadea aberta de liñas e arcos tanxentes. Os extremos da rañura tómanse dos extremos da cadea, e a largura introducida mantense. As operacións Rañura e Rañura trocoidal seguen a cadea, e a área de mecanizado é a canle que a largura varre ao longo dela. Os seguintes casos rexéitanse cunha mensaxe que os nomea: unha esquina viva na cadea ("the picked centerline has a sharp corner") (a liña central seleccionada ten unha esquina viva), un arco máis pechado que a metade da largura da rañura ("the picked centerline bends at a radius of ...") (a liña central seleccionada cúrvase cun raio de ...) e unha rañura máis estreita que a ferramenta. Nunha liña central curva aínda non están dispoñibles as prolongacións dos extremos, o fondo redondeado, a selección de puntos de inicio ou de saída, a entrada por un furo tradeado previamente nin os xiros en arco nos extremos das filas. Nunha curva, Rañura trocoidal pode rexeitar os bucles que enchen toda a canle ("the centre line turns too tightly for loops this wide") (a liña central xira demasiado pechada para bucles tan anchos): defina unha largura de bucle algo menor que a da canle.
+**Liña central curva a partir dun perfil DXF.** Seleccione unha cadea aberta de liñas e arcos tanxentes. Os extremos da rañura tómanse dos extremos da cadea, e a largura introducida mantense. As operacións Slot e Trochoidal slot seguen a cadea, e a área de mecanizado é a canle que a largura varre ao longo dela. Os seguintes casos rexéitanse cunha mensaxe que os nomea: unha esquina viva na cadea ("the picked centerline has a sharp corner") (a liña central seleccionada ten unha esquina viva), un arco máis pechado que a metade da largura da rañura ("the picked centerline bends at a radius of ...") (a liña central seleccionada cúrvase cun raio de ...) e unha rañura máis estreita que a ferramenta. Nunha liña central curva aínda non están dispoñibles as prolongacións dos extremos, o fondo redondeado, a selección de puntos de inicio ou de saída, a entrada por un furo tradeado previamente nin os xiros en arco nos extremos das filas. Nunha curva, Trochoidal slot pode rexeitar os bucles que enchen toda a canle ("the centre line turns too tightly for loops this wide") (a liña central xira demasiado pechada para bucles tan anchos): defina unha largura de bucle algo menor que a da canle.
 
 En **Passes**, active **Arc turns at row ends** para arredondar as esquinas onde se unen as filas da rañura. **Arc radius = tool radius** é o axuste automático. Desmárqueo para introducir un **Arc radius**. Unha rañura dunha soa fila non ten ningún xiro que arredondar. En rañuras máis anchas, lea as notas da traxectoria para ver o material que deixa o redondeo.
 
@@ -442,7 +442,7 @@ Con **Entry positions (pre-drilled)** activado, unha operación Slot penetra por
 
 **Extend past A** e **Extend past B** prolongan a pasada máis alá de cada extremo, ao longo da lonxitude da rañura. Os valores deben ser finitos e non negativos. As extensións tamén pasan polas comprobacións da peza. Unha extensión que entre en material que se conserva bloquea o posprocesado.
 
-## Rañura trocoidal
+## Trochoidal slot (rañura trocoidal)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -477,7 +477,7 @@ En cada profundidade, a ferramenta abre un furado de entrada e corta bucles sola
 
 <a id="slot-undercut"></a>
 
-## Socavado de rañura
+## Slot Undercut (socavado de rañura)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -515,7 +515,7 @@ Corte primeiro a rañura para o colo, cunha operación Slot, e indique o seu anc
 
 **Simulación:** a vista do bruto resta do bruto a forma real da cabeza e do colo, polo que o socavado se ve por baixo do seu teito. A comprobación do programa que se executa antes dun posprocesado le o bruto desde arriba e deixa o bruto dun socavado tal como estaba; no seu lugar, son as comprobacións anteriores as que avalían o socavado.
 
-## Trace
+## Trace (seguimento de curva)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -533,9 +533,9 @@ Para marcar o bruto sen unha peza 3D, coloque un bosquexo sobre o bruto e selecc
 
 **Do not touch** en **Geometry > Boundary > Boundaries** protexe caras do modelo ou cadeas de arestas. Escolla **Pick protected**, remate a selección e prema **Apply**. Trace divide os percorridos de corte arredor dos elementos protexidos e comproba as entradas, os levantamentos e os movementos de unión rápidos fronte ao conxunto completo da ferramenta. **Clearance** engade separación; un corte completamente bloqueado rexéitase cunha mensaxe que o nomea. A mensaxe de rexeitamento nomea todos os elementos protexidos que a ferramenta toca, non só o primeiro, para que poida corrixilos todos nunha soa pasada. Non poña o mesmo elemento nas seleccións de mecanizado e de protección.
 
-Seguimento admite un **Start point** e un **Exit point**, escritos en X e Y do modelo (as mesmas filas que en Contorneado 2D) ou definidos mediante `edit_operation` de MCP. O lazo máis próximo ao punto inicial séguese primeiro, desde o lugar onde o punto se atopa con el; o lazo máis próximo ao punto de saída séguese en último lugar, e detense onde o punto de saída se atopa con el. Unha selección só move os puntos de comezo dos lazos pechados e a orde dos lazos, polo que o corte é o mesmo que sen seleccións. Unha selección rexéitase, cunha mensaxe que a nomea, cando está fóra de alcance (a máis de 1.5 diámetros de ferramenta dun lazo), cando está á mesma distancia de dous lugares, cando un mesmo lazo pechado non pode conter tanto o comezo como a saída, e nun Seguimento inclinado ou nun seleccionado desde un bosquexo.
+Trace admite un **Start point** e un **Exit point**, escritos en X e Y do modelo (as mesmas filas que en 2D Contour) ou definidos mediante `edit_operation` de MCP. O lazo máis próximo ao punto inicial séguese primeiro, desde o lugar onde o punto se atopa con el; o lazo máis próximo ao punto de saída séguese en último lugar, e detense onde o punto de saída se atopa con el. Unha selección só move os puntos de comezo dos lazos pechados e a orde dos lazos, polo que o corte é o mesmo que sen seleccións. Unha selección rexéitase, cunha mensaxe que a nomea, cando está fóra de alcance (a máis de 1.5 diámetros de ferramenta dun lazo), cando está á mesma distancia de dous lugares, cando un mesmo lazo pechado non pode conter tanto o comezo como a saída, e nun Trace inclinado ou nun seleccionado desde un bosquexo.
 
-## Gravado
+## Engrave (gravado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -545,13 +545,13 @@ Seguimento admite un **Start point** e un **Exit point**, escritos en X e Y do m
 
 {{ <icon name="op-engrave" /> }} ![Vista superior dunha traxectoria de gravado que segue a liña central da marcaxe.](../../../operation-paths.svg#Engrave)
 
-**Para:** o mesmo percorrido pola liña central que Seguimento, con nome propio para gravar texto e marcas cunha fresa en V. Escolla Gravado cando o traballo consista en marcar, e Seguimento cando se trate dunha rañura funcional; a traxectoria é a mesma.
+**Para:** o mesmo percorrido pola liña central que Trace, con nome propio para gravar texto e marcas cunha fresa en V. Escolla Engrave cando o traballo consista en marcar, e Trace cando se trate dunha rañura funcional; a traxectoria é a mesma.
 
-**Seleccións e axustes:** como en Seguimento.
+**Seleccións e axustes:** como en Trace.
 
-**Do not touch** en **Geometry > Boundary > Boundaries** aplícase tamén a Gravado. Seleccione as caras do modelo ou as cadeas de arestas protexidas e defina **Clearance** como en Seguimento. A traxectoria deixa ocos arredor delas e mantén afastados os dentes, o mango e o portaferramentas, tamén nas entradas, nas elevacións e nas unións en avance rápido. Un corte sen espazo seguro rexéitase. Escolla **Apply** para confirmar as seleccións.
+**Do not touch** en **Geometry > Boundary > Boundaries** aplícase tamén a Gravado. Seleccione as caras do modelo ou as cadeas de arestas protexidas e defina **Clearance** como en Trace. A traxectoria deixa ocos arredor delas e mantén afastados os dentes, o mango e o portaferramentas, tamén nas entradas, nas elevacións e nas unións en avance rápido. Un corte sen espazo seguro rexéitase. Escolla **Apply** para confirmar as seleccións.
 
-Gravado admite o **Start point** e o **Exit point** de Seguimento, co mesmo alcance de 1.5 diámetros de ferramenta e os mesmos rexeitamentos: o lazo máis próximo ao punto inicial córtase primeiro, desde onde o punto se atopa con el, e o lazo máis próximo ao punto de saída córtase en último lugar. Unha selección xunto con elementos **Do not touch**, nun Gravado de trazos de bosquexo ou nun Gravado inclinado (3+2) rexéitase cunha mensaxe que a nomea; non se descarta. Sen unha selección, a traxectoria non cambia.
+Gravado admite o **Start point** e o **Exit point** de Trace, co mesmo alcance de 1.5 diámetros de ferramenta e os mesmos rexeitamentos: o lazo máis próximo ao punto inicial córtase primeiro, desde onde o punto se atopa con el, e o lazo máis próximo ao punto de saída córtase en último lugar. Unha selección xunto con elementos **Do not touch**, nun Gravado de trazos de bosquexo ou nun Gravado inclinado (3+2) rexéitase cunha mensaxe que a nomea; non se descarta. Sen unha selección, a traxectoria non cambia.
 
 <a id="typed-text"></a>
 
@@ -597,7 +597,7 @@ Onde a forma é máis ancha que o cono á profundidade máxima, a punta detense 
 
 <a id="2d-chamfer"></a>
 
-## Chafrán 2D
+## 2D Chamfer (chafrán)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -612,7 +612,7 @@ Onde a forma é máis ancha que o cono á profundidade máxima, a punta detense 
 
 **Seleccións:** as arestas ou as caras cuxa aresta superior recibe o chafrán. Necesita unha ferramenta de cono (de chafrán) cuxo cono coincida co ángulo.
 
-Unha operación Chafrán 2D vertical en lazos pechados cun desprazamento da punta de cero admite un **Start point** e un **Exit point**, na páxina da operación e mediante MCP. Cada lazo córtase aínda nun circuíto completo no seu propio sentido, con entrada e saída no punto de unión seleccionado. Cando as dúas seleccións caen en lazos distintos, o lazo de comezo córtase primeiro e o lazo de saída en último lugar. Dúas posicións separadas nun mesmo lazo, os percorridos abertos ou mixtos, a entrada desde bosquexo, unha ferramenta inclinada e un desprazamento da punta rexéitanse cunha mensaxe que os nomea.
+Unha operación 2D Chamfer vertical en lazos pechados cun desprazamento da punta de cero admite un **Start point** e un **Exit point**, na páxina da operación e mediante MCP. Cada lazo córtase aínda nun circuíto completo no seu propio sentido, con entrada e saída no punto de unión seleccionado. Cando as dúas seleccións caen en lazos distintos, o lazo de comezo córtase primeiro e o lazo de saída en último lugar. Dúas posicións separadas nun mesmo lazo, os percorridos abertos ou mixtos, a entrada desde bosquexo, unha ferramenta inclinada e un desprazamento da punta rexéitanse cunha mensaxe que os nomea.
 
 Nun amarre vertical con bruto, un perfil DXF colocado ou cadeas de bosquexo pechadas seleccionadas poden gobernar a operación sen un modelo de peza. **Auto** interpreta o aniñamento dentro de cada perfil: os lazos exteriores son arestas de saíntes e os furados son arestas de furado. **Inside** e **Outside** usan o lado do material especificado. Cada cadea seleccionada debe estar pechada e conservar unha rexión non baleira na grella de 0.000001 mm. Unha cadea aberta ou colapsada pola grella fai que se rexeite toda a selección, cunha mensaxe que nomea a cadea, en vez de desaparecer sen aviso ao lado doutra cadea.
 
@@ -685,7 +685,7 @@ Un fondo **Vault** mantén a orde anel por anel: cada anel ten a súa propia ser
 
 **Rexeitamentos habituais:** "circle radius must be positive" (o raio do círculo debe ser positivo); "stepover must stay within the cutter radius - the last ring could leave an uncut core" (a distancia lateral entre pasadas non debe superar o raio da fresa; o último anel podería deixar un núcleo sen cortar).
 
-## Rosca
+## Thread (rosca)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -709,7 +709,7 @@ Un fondo **Vault** mantén a orde anel por anel: cada anel ten a súa propia ser
 
 **Rexeitamentos habituais:** "thread milling needs at least one hole" (o fresado de roscas precisa polo menos un furado); "a thread mill needs a positive pitch to time its helix against" (unha fresa de roscar precisa un paso positivo para sincronizar a súa hélice); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (a penetración debe estar entre cero e a profundidade de rosca que corresponde a este paso); "the thread at (...) reaches into the step ..." (a rosca métese dentro do chanzo); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (o chanzo que está sobre a rosca queda dentro do seu diámetro maior).
 
-## Tradeado
+## Drill (tradeado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -756,7 +756,7 @@ As operacións de tradeado, Bore e Thread xa non informan dun corte non desexado
 
 **Rexeitamentos habituais:** "no holes to drill" (non hai furados que tradear); "the tip meets steel ... past the mouth, short of the ... mm asked - ... match the depth and size to the model" (a punta atopa aceiro pasada a boca, antes dos mm pedidos; axuste a profundidade e o tamaño ao modelo); "tap leaves no thread core" (o macho non deixa núcleo de rosca); un macho nun furado que non está tradeado.
 
-## Mandrinado
+## Bore (mandrinado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**

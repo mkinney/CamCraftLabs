@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-Esta páxina é a referencia dos tipos do grupo **Turning** da cinta de [operacións](@/guide/operations/_index.md): Planeado, Desbaste de perfil, Acabado de perfil, Desbaste de rañura, Acabado de rañura, Tronzado, Roscado, Chafrán, Conicidade, Multipasada, Forma e Mandrinado. A cinta móstraos nun documento de torno ou de torno-fresadora (ferramentas motorizadas). Para as propias lapelas, consulte esa páxina; para saber o que significa en xeral un rexeitamento, consulte [Ler un rexeitamento](@/guide/reference/refusals.md).
+Esta páxina é a referencia dos tipos do grupo **Turning** da cinta de [operacións](@/guide/operations/_index.md): Facing, Profile Rough, Profile Finish, Groove Rough, Groove Finish, Part, Threading, Chamfer, Taper, Multi-Pass, Form e Bore. A cinta móstraos nun documento de torno ou de torno-fresadora (ferramentas motorizadas). Para as propias lapelas, consulte esa páxina; para saber o que significa en xeral un rexeitamento, consulte [Ler un rexeitamento](@/guide/reference/refusals.md).
 
 > **Dous significados de "mill-turn".**
 >
@@ -28,15 +28,15 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 **Puntos de inicio e de saída.** Un tipo de torneado traballa a partir do modelo torneado arredor do seu eixe: o seu límite é a propia silueta do perfil torneado, lida entre as dúas alturas, e os axustes de Boundary non se aplican. Todos os tipos agás Roscado admiten un **Start point** e un **Exit point** na lapela Geometry, cada un deles un punto no plano (Z, X) do torno (MCP: `picks`, onde cada selección indica o seu `z`, e o raio lese respecto do eixe de torneado). A primeira pasada comeza no punto de inicio e a última pasada sae no punto de saída. Se non se indica ningún punto, a traxectoria é a mesma que antes. O roscado conserva a súa propia regra de inicio. Un punto que non se pode usar rexéitase cunha mensaxe que o nomea, coa operación e o punto:
 
-- Planeado, Desbaste de perfil, Acabado de perfil, Chafrán, Conicidade e Multipasada (os tipos con praquiña de punta): o punto debe estar no baleiro, fóra do material, o avance rápido ata el e desde el non debe cruzar a barra, e o movemento en avance entre o punto e o corte debe manter a punta afastada da peza. Un punto imposible rexéitase cunha mensaxe que o nomea.
-- Desbaste de rañura e Acabado de rañura: a regra da lámina comproba a largura da lámina, non un só círculo. Rexéitanse todos estes casos: un punto dentro do raio da barra ou antes do extremo libre da barra por media largura da lámina, un movemento rápido que cruza a barra, un avance cuxa banda toca a peza máis o material en exceso (de modo que un lado da lámina atravesaría unha parede da rañura), un avance que non se move na dirección da lonxitude da lámina e un punto nunha traxectoria de lámina que ten un arco.
-- Tronzado conserva o centro da largura do corte, os dous flancos da lámina e o anaco seleccionado; a comprobación final da largura do corte execútase en toda a traxectoria. Torneado de forma conserva o perfil da coroa e o corte radial en cada val, e un cambio en Z desprázase en baleiro, fóra do material, no raio seleccionado. Mandriñado admite un raio na aproximación ou retirada radial entre a punta centrada e a parede e, no raio da punta centrada, unha Z ao longo do percorrido axial. Mandriñado comproba a punta, a cabeza e o mango contra a peza, o bruto inicial e os cortes completados, e rexeita un percorrido en diagonal que non poida demostrar como válido. A comprobación da plaquiña completa inclúe os útiles de suxeición fixos e as mordazas xiratorias, e o posprocesamento repítea coa colocación actual do útil de suxeición. Un punto escollido pode rexeitarse a carón dun chanzo local porque o contorno de seguridade dos tipos de exterior é conservador.
+- Facing, Profile Rough, Profile Finish, Chamfer, Taper e Multi-Pass (os tipos con plaquiña de punta): o punto debe estar no baleiro, fóra do material, o avance rápido ata el e desde el non debe cruzar a barra, e o movemento en avance entre o punto e o corte debe manter a punta afastada da peza. Un punto imposible rexéitase cunha mensaxe que o nomea.
+- Groove Rough e Groove Finish: a regra da lámina comproba a largura da lámina, non un só círculo. Rexéitanse todos estes casos: un punto dentro do raio da barra ou antes do extremo libre da barra por media largura da lámina, un movemento rápido que cruza a barra, un avance cuxa banda toca a peza máis o material en exceso (de modo que un lado da lámina atravesaría unha parede da rañura), un avance que non se move na dirección da lonxitude da lámina e un punto nunha traxectoria de lámina que ten un arco.
+- Tronzado conserva o centro da largura do corte, os dous flancos da lámina e o anaco seleccionado; a comprobación final da largura do corte execútase en toda a traxectoria. Torneado de forma conserva o perfil da coroa e o corte radial en cada val, e un cambio en Z desprázase en baleiro, fóra do material, no raio seleccionado. Mandriñado admite un raio na aproximación ou retirada radial entre a punta centrada e a parede e, no raio da punta centrada, unha Z ao longo do percorrido axial. Mandriñado comproba a punta, a cabeza e o mango contra a peza, o bruto inicial e os cortes completados, e rexeita un percorrido en diagonal que non poida demostrar como válido. A comprobación da plaquiña completa inclúe os útiles de suxeición fixos e as gadoupas xiratorias, e o posprocesamento repítea coa colocación actual do útil de suxeición. Un punto escollido pode rexeitarse a carón dun chanzo local porque o contorno de seguridade dos tipos de exterior é conservador.
 
-**A ferramenta.** Cada tipo comproba o seu tipo de ferramenta: Planeado, Desbaste de perfil, Acabado de perfil, Chafrán, Conicidade e Multipasada levan unha plaquiña de torneado; Desbaste de rañura, Acabado de rañura e Tronzado, unha lámina de rañurado; Roscado, unha plaquiña de roscado; Forma, unha galga de forma; Mandriñado, unha barra de mandriñar. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). O raio da punta da plaquiña, a largura da lámina, a largura e o ángulo de forma da plaquiña de rosca, e a largura de banda e o raio da coroa da galga de forma defínense na ferramenta, non na operación.
+**A ferramenta.** Cada tipo comproba o seu tipo de ferramenta: Facing, Profile Rough, Profile Finish, Chamfer, Taper e Multi-Pass levan unha plaquiña de torneado; Groove Rough, Groove Finish e Part, unha lámina de rañurado; Threading, unha plaquiña de roscado; Form, unha ferramenta de forma; Bore, unha barra de mandriñar. Unha ferramenta incorrecta rexéitase cunha mensaxe que a nomea ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). O raio da punta da plaquiña, a largura da lámina, a largura e o ángulo de forma da plaquiña de rosca, e a largura de banda e o raio da coroa da ferramenta de forma defínense na ferramenta, non na operación.
 
 **O eixe do fuso.** O torno programa todos os diámetros arredor do eixe Z global mediante o cero peza. Unha peza cuxo eixe está inclinado respecto do Z global, ou desprazado da orixe, máis do que o posprocesador pode escribir rexéitase, antes da xeración e de novo no posprocesador: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
-**Velocidade de corte e avance por revolución.** Unha plaquiña de torneado, unha lámina de rañurado, unha galga de forma ou unha barra de mandriñar poden indicar datos de torneado na páxina da ferramenta: **Surface speed** (m/min, ft/min nun documento en polgadas), **Feed per rev** (mm/rev) e o seu propio **Max rpm**. Se se indican, todos os tipos de torneado agás Roscado saen do posprocesador con velocidade de corte constante (G96); se non, saen coas rpm da ferramenta (G97). Roscado funciona sempre a rpm constantes: unha pasada sincronizada necesítaas. A suxestión da lapela Feeds le o diámetro de volteo do bruto; ao aplicala, define os avances en mm/min que saen do posprocesador como o avance por revolución da táboa.
+**Velocidade de corte e avance por revolución.** Unha plaquiña de torneado, unha lámina de rañurado, unha ferramenta de forma ou unha barra de mandriñar poden indicar datos de torneado na páxina da ferramenta: **Surface speed** (m/min, ft/min nun documento en polgadas), **Feed per rev** (mm/rev) e o seu propio **Max rpm**. Se se indican, todos os tipos de torneado agás Roscado saen do posprocesador con velocidade de corte constante (G96); se non, saen coas rpm da ferramenta (G97). Roscado funciona sempre a rpm constantes: unha pasada sincronizada necesítaas. A suxestión da lapela Feeds le o diámetro de volteo do bruto; ao aplicala, define os avances en mm/min que saen do posprocesador como o avance por revolución da táboa.
 
 **O límite de rpm.** Un amarre pode indicar as rpm máximas nominais do seu prato ou pinza (a fila de suxeición de pezas na páxina Setups). A velocidade de corte constante limítase ao menor destes valores: o límite da máquina, o da ferramenta e ese. Unha sección a rpm constantes que o supere rexéitase no posprocesador, nunca se recorta sen avisar: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating".
 
@@ -45,7 +45,7 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 **Non no fuso da peza.** Un posprocesador de torno fai xirar a peza para os tipos de torneado e para un Tradeado no eixe do fuso. Un tipo de fresado enviado a un posprocesador de torno rexéitase ("a <kind> operation would be posted on the work spindle
 - ..."), a menos que a súa traxectoria indique un ángulo C: iso é traballo con ferramenta motorizada, coa ferramenta xirando e a peza suxeita en C.
 
-## Planeado
+## Facing (planeado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -68,7 +68,7 @@ A profundidade de pasada debe quedar por debaixo do dobre do raio da punta da pl
 
 **Rexeitamentos habituais:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown"; "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face"; "nothing to face - the facing plane stands at or above the top of both the part and its stock"; "the facing ladder would run ... stations - the stepdown is far too fine ...".
 
-## Desbaste de perfil
+## Profile Rough (desbaste de perfil)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -78,7 +78,7 @@ A profundidade de pasada debe quedar por debaixo do dobre do raio da punta da pl
 
 {{ <icon name="op-profile-rough" /> }} ![Vista lateral de sucesivas pasadas de desbaste por fóra dun perfil torneado.](../../../operation-paths.svg#ProfileRough)
 
-**Para:** desbastar o perfil exterior baixando por unha escaleira de chanzos radiais, deixando unha capa fina para unha pasada de acabado. Escóllao antes de Acabado de perfil; escolla Multipasada para o desbaste e o acabado nunha soa operación.
+**Para:** desbastar o perfil exterior baixando por unha escaleira de chanzos radiais, deixando unha capa fina para unha pasada de acabado. Escóllao antes de Profile Finish; escolla Multi-Pass para o desbaste e o acabado nunha soa operación.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
@@ -90,11 +90,11 @@ A profundidade de pasada debe quedar por debaixo do dobre do raio da punta da pl
 
 A ferramenta penetra por un extremo da xanela e sae deslizándose polo outro.
 
-Desbaste de perfil acepta unha peza de revolución cun cono e ombreiros en escuadra. Unha xeración que rexeitaba un modelo así porque as súas normais non compartían ningún eixe de rotación agora volve axustar o punto común das normais das facetas dentro da tolerancia de distancia habitual, e usa o novo axuste só cando todos os contactos orixinais se manteñen dentro desa tolerancia. As comprobacións de apoio e de rexeitamento conservan os seus límites, e unha peza cun vulto grande fóra do eixe segue a rexeitarse cunha mensaxe que a nomea.
+Profile Rough acepta unha peza de revolución cun cono e ombreiros en escuadra. Unha xeración que rexeitaba un modelo así porque as súas normais non compartían ningún eixe de rotación agora volve axustar o punto común das normais das facetas dentro da tolerancia de distancia habitual, e usa o novo axuste só cando todos os contactos orixinais se manteñen dentro desa tolerancia. As comprobacións de apoio e de rexeitamento conservan os seus límites, e unha peza cun vulto grande fóra do eixe segue a rexeitarse cunha mensaxe que a nomea.
 
 **Rexeitamentos habituais:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 
-## Acabado de perfil
+## Profile Finish (acabado de perfil)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -104,7 +104,7 @@ Desbaste de perfil acepta unha peza de revolución cun cono e ombreiros en escua
 
 {{ <icon name="op-profile-finish" /> }} ![Vista lateral dunha pasada de acabado ao longo dun perfil torneado.](../../../operation-paths.svg#ProfileFinish)
 
-**Para:** unha soa pasada da punta da plaquiña ao longo do perfil acabado. Escóllao despois de Desbaste de perfil (ou despois dun bruto que xa estea próximo á forma final).
+**Para:** unha soa pasada da punta da plaquiña ao longo do perfil acabado. Escóllao despois de Profile Rough (ou despois dun bruto que xa estea próximo á forma final).
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
@@ -116,7 +116,7 @@ Non hai profundidade de pasada: o patrón é unha soa pasada.
 
 **Rexeitamentos habituais:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile"; "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
 
-## Desbaste de rañura
+## Groove Rough (desbaste de rañura)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -126,7 +126,7 @@ Non hai profundidade de pasada: o patrón é unha soa pasada.
 
 {{ <icon name="op-groove-rough" /> }} ![Vista lateral de sucesivas penetracións da lámina a través dunha rañura.](../../../operation-paths.svg#GrooveRough)
 
-**Para:** abrir unha rañura cunha lámina de rañurado, penetración a penetración, deixando unha capa fina nas paredes e no fondo. Escóllao en lugar de Desbaste de perfil cando o perfil ten un rebaixe (unha rañura á que unha plaquiña de punta non pode chegar); faga o acabado con Acabado de rañura.
+**Para:** abrir unha rañura cunha lámina de rañurado, penetración a penetración, deixando unha capa fina nas paredes e no fondo. Escóllao en lugar de Profile Rough cando o perfil ten un rebaixe (unha rañura á que unha plaquiña de punta non pode chegar); faga o acabado con Groove Finish.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
@@ -140,7 +140,7 @@ A largura da lámina é a largura do corte: a rañura córtase por centros ao lo
 
 **Rexeitamentos habituais:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked"; "a blade of width ... cuts no band ..."; "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing"; "grooving needs a positive stepdown"; "the center sweep would run more than ... passes - the blade is far too narrow for the window ...".
 
-## Acabado de rañura
+## Groove Finish (acabado de rañura)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -151,7 +151,7 @@ A largura da lámina é a largura do corte: a rañura córtase por centros ao lo
 
 {{ <icon name="op-groove-finish" /> }} ![Vista lateral de penetracións da lámina ata o fondo acabado da rañura.](../../../operation-paths.svg#GrooveFinish)
 
-**Para:** unha penetración por centro ata o fondo da rañura, sen deixar material. Escóllao despois de Desbaste de rañura.
+**Para:** unha penetración por centro ata o fondo da rañura, sen deixar material. Escóllao despois de Groove Rough.
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
@@ -159,9 +159,9 @@ A largura da lámina é a largura do corte: a rañura córtase por centros ao lo
 | Pasadas | Tolerancia | 0.05 |
 | Avances | Avance de penetración | 300 |
 
-**Rexeitamentos habituais:** os rexeitamentos de xanela e de lámina de Desbaste de rañura, e "nothing to groove - the height window holds no length of the bar".
+**Rexeitamentos habituais:** os rexeitamentos de xanela e de lámina de Groove Rough, e "nothing to groove - the height window holds no length of the bar".
 
-## Tronzado
+## Part (tronzado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -194,7 +194,7 @@ A lapela do alimentador de barra non dá forma a ningunha traxectoria da ferrame
 
 **Rexeitamentos habituais:** "nothing to part - the parting plane stands off the end of the bar" (non hai peza que tronzar: o plano de tronzado está fóra do extremo da barra); "nothing to part - the parting plane stands in the air past the bar's top" (non hai peza que tronzar: o plano de tronzado está no baleiro, máis alá da parte superior da barra); "parting needs a positive stepdown" (o tronzado precisa unha profundidade de pasada positiva).
 
-## Roscado
+## Threading (roscado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -226,7 +226,7 @@ O núcleo de cálculo de roscas rexeita un paso, unha profundidade ou unha penet
 
 **Rexeitamentos habituais:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (non hai nada que roscar: non hai ningún val na xanela por debaixo da superficie da barra; o roscado fai o corte dunha rosca MODELADA); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (a plaquiña é demasiado ancha para o paso: a V é máis ancha que a rañura cuxo corte se pediu); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (unha rosca desa profundidade nunha barra dese raio de crista pasa máis alá do eixe); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (a rosca ten unha profundidade dentro da súa propia tolerancia e o val non se distingue da crista: aumente a profundidade da rosca ou reduza a tolerancia); "the bar's axis stands ... degrees off the spindle ..." (o eixe da barra está desviado respecto do fuso); "the thread would run more than ... turns ..." (a rosca tería demasiadas voltas); "threading needs a positive pitch" (o roscado precisa un paso positivo) (ou profundidade, ou penetración por pasada).
 
-## Chafrán
+## Chamfer (chafrán)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -247,7 +247,7 @@ O núcleo de cálculo de roscas rexeita un paso, unha profundidade ou unha penet
 
 **Rexeitamentos habituais:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (o modelo non é un chafrán co ángulo indicado nesta xanela: a súa superficie está desviada do cono definido nesa posición; modele a cara ou estreite a xanela ata ela); "a chamfer of ... degrees is a face - facing is its own kind" (un chafrán con ese ángulo é unha cara plana: o planeado é un tipo de operación propio); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (un chafrán con ese ángulo é un cilindro: este tipo de operación só admite un cono).
 
-## Conicidade
+## Taper (conicidade)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -270,7 +270,7 @@ Os diámetros son un compromiso que o modelo debe cumprir dentro da tolerancia.
 
 **Rexeitamentos habituais:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (o modelo non é o cono definido: a súa superficie está desviada da liña da conicidade nesa posición; faga o desbaste da barra preto dela ou modele o perfil do cono no modelo); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (ese diámetro non é unha medida válida: os extremos da conicidade están no eixe ou ...); "a taper that stands on the axis at both ends is a line, not a part ..." (unha conicidade cos dous extremos no eixe é unha liña, non unha peza).
 
-## Multipasada
+## Multi-Pass (multipasada)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -293,7 +293,7 @@ Os diámetros son un compromiso que o modelo debe cumprir dentro da tolerancia.
 
 **Rexeitamentos habituais:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (o torneado multipasada sen ningunha pasada de acabado deixa o material sen retirar: o acabado é o que define o perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tantas pasadas de acabado son unha secuencia de puído, non un programa de torneado: este tipo de operación limita as series de pasadas); os rexeitamentos de profundidade de pasada e de material en exceso de Profile Rough (desbaste de perfil).
 
-## Forma
+## Form (forma)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -315,7 +315,7 @@ Non hai ningunha profundidade que axustar: indícaa o modelo, e a coroa vén da 
 
 **Rexeitamentos habituais:** "nothing to form - no surface stands ... down from the bar in this window ..." (non hai nada que conformar: nesta xanela non hai ningunha superficie por debaixo da barra); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (unha coroa con ese raio non é un arco: un fondo plano corresponde a unha coitela ancha); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (a banda é máis ancha do que alcanza a súa propia coroa: rectifique máis estreito ou cunha coroa menos profunda); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (a xanela contén máis superficies de forma das que este núcleo de cálculo pode programar nunha soa operación; cómpre dividir a xanela); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (a coroa que encaixa no val nesa posición está no eixe ou atravésao: iso é un furado, e os furados son traballo de mandrinado).
 
-## Mandrinado
+## Bore (mandrinado)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**

@@ -120,7 +120,7 @@ A xanela **Settings** ten unha lista de páxinas á esquerda e un campo de busca
 
 ## A tarxeta Issues
 
-A **Issues card** é a xanela de información e erros que está debaixo da vista. É unha tarxeta do contedor de paneis como as demais, polo que pode ancorala, pregala e deixala flotante. Nunha disposición nova comeza pechada, e unha tarxeta pechada móstrase como unha pílula. A súa fila de lapelas ten tres lapelas: **Issues**, co número de incidencias abertas; **Jobs**, co número de xeracións en curso e en espera; e **Checks**. A tarxeta ábrese en Issues.
+A **Issues card** é a xanela de información e erros que está debaixo da vista. É unha tarxeta do contedor de paneis como as demais, polo que pode ancorala, pregala e deixala flotante. Nunha disposición nova comeza pechada, e unha tarxeta pechada móstrase como unha pílula. A súa fila de lapelas ten tres lapelas: **Issues**, co número de incidencias abertas; **Jobs**, co número de xeracións en curso e en espera; e **Comprobacións (Checks)**. A tarxeta ábrese en Issues.
 
 ### Issues
 
@@ -143,7 +143,7 @@ Unha operación que nunca se xerou non ten fila; o navegador móstraa como **nev
 
 A lapela Jobs ten unha fila para a xeración en curso: a operación, o tempo que leva executándose, canto avanzou (unha porcentaxe, ou un paso cando o xerador non dá ningún total), unha barra e **Cancel**. Cada traballo en espera ten tamén unha fila con **Cancel**. O Cancel dunha fila detén só ese traballo, e a cola continúa; **Cancel generation** na capa superposta á vista segue detendo o traballo en curso e descartando a cola. Debaixo deles, a lapela lista as operacións falladas e rexeitadas (cada unha di "see Issues"), un fallo que ningún estado de operación rexistra, coa súa causa completa, e os últimos finais por xeración completada ou cancelada. A etiqueta da lapela conta por separado as falladas e as rexeitadas, por exemplo "Jobs 0 · 1 failed". Un posprocesado en curso ocupa a primeira fila.
 
-### Checks
+### Comprobacións (Checks)
 
 A lapela Checks ten tres filas: **Collision**, **Machine travel** e **Fixture**. Cada unha indica que a comprobación se superou, fallou ou non se executou. Unha comprobación só se supera cando cada operación ten unha traxectoria de ferramenta actualizada e non se atopou nada; se non, non se executou, e di cantas. Sen máquina, as comprobacións de percorrido e de útil de suxeición non se executaron. A fila Fixture conta os seus corpos. Se non atopa ningunha colisión e omite un corpo, mostra **partly checked** e "Not checked: ghost (no geometry to read)." (sen comprobar: non hai xeometría que ler). Unha comprobación fallada móstrase na etiqueta da lapela ("Checks · 1 failed"). O bloqueo do posprocesador segue aplicándose.
 

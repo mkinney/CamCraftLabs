@@ -32,7 +32,7 @@ Esta guía coloca o prato no lado esquerdo da mesa. Para unha mesa xiratoria no 
 
 ## A peza e como se suxeita
 
-O bruto é unha barra redonda de 3/4 in de aluminio 6061, cunha lonxitude mínima de 2.5 in. Suxéitea no prato da microARC 4 con 1.5 in fóra das mordazas. Cada corte é pouco profundo, así que unha primeira execución ten pouco risco.
+O bruto é unha barra redonda de 3/4 in de aluminio 6061, cunha lonxitude mínima de 2.5 in. Suxéitea no prato da microARC 4 con 1.5 in fóra das gadoupas. Cada corte é pouco profundo, así que unha primeira execución ten pouco risco.
 
 | Operación | Indexado | Ferramenta | Corte |
 |---|---|---|---|
@@ -135,7 +135,7 @@ Faga clic en {{ <icon name="act-show-paths" /> }} **Paths** e mire cada traxecto
 Ao posprocesar, CamCraft fai estas comprobacións no programa indexado:
 
 - **A comprobación da máquina.** Cada ángulo A debe estar dentro do percorrido que indica o ficheiro de datos da máquina.
-- **O xiro de indexado.** Antes de cada indexado, o programa sobe Z ao máximo do percorrido. A comprobación asegura que a punta da ferramenta libra o raio que varren o bruto e a peza cando A xira, cunha marxe de 5 mm. Usa o valor `nose_to_axis` do ficheiro de datos da máquina. Non coñece o seu prato nin as mordazas deste. Tamén precisa saber onde está G54 respecto da liña central de A. Faga clic na fila **Machine** do amarre e marque **This setup states its WCS origin from the rotary pivot**. X, Y e Z comezan en 0: neste traballo, G54 Y0 Z0 está na liña central de A, así que consérveos. Sen iso, o posprocesado é rexeitado (`rotary pivot not stated`).
+- **O xiro de indexado.** Antes de cada indexado, o programa sobe Z ao máximo do percorrido. A comprobación asegura que a punta da ferramenta libra o raio que varren o bruto e a peza cando A xira, cunha marxe de 5 mm. Usa o valor `nose_to_axis` do ficheiro de datos da máquina. Non coñece o seu prato nin as gadoupas deste. Tamén precisa saber onde está G54 respecto da liña central de A. Faga clic na fila **Machine** do amarre e marque **This setup states its WCS origin from the rotary pivot**. X, Y e Z comezan en 0: neste traballo, G54 Y0 Z0 está na liña central de A, así que consérveos. Sen iso, o posprocesado é rexeitado (`rotary pivot not stated`).
 - **Mango e portaferramentas.** O mango e o portaferramentas da ferramenta compróbanse fronte ao bruto e á peza ao longo dos movementos inclinados.
 
 A visualización do bruto pode mostrar o material eliminado pola ferramenta inclinada. O veredicto do bruto non avalía un programa inclinado. Unha imaxe de {{ <icon name="act-simulate" /> }} **Simulate** non é unha comprobación de cortes non desexados da ferramenta na peza. **Deviate** e o resultado do posprocesado informan de que o bruto non se avaliou. O resultado do posprocesado di:
@@ -274,8 +274,8 @@ Comprobe estes puntos:
 O simulador non mostra o seu prato, as lonxitudes das súas ferramentas nin o sentido no que xira a súa mesa. Siga estes pasos na orde indicada:
 
 1. **Comprobe o sentido de A.** En MDI, coa ferramenta ben afastada, execute `G0 A90` desde A0. O lado da barra que miraba cara a vostede (o dianteiro) debe quedar arriba. Se o que sobe é o traseiro, pare: o sentido está invertido para este posprocesador. Non execute o programa.
-2. **Comprobe a porca da pinza fronte ao prato.** A superficie plana A90 é a que chega máis cerca do prato. O centro da súa ferramenta chega a X-1 en Z0.357. Comprobe a folgura da porca nesa posición con 1.5 in de barra fóra das mordazas.
-3. **Comprobe o xiro no máximo de Z.** Leve Z en movemento manual ata arriba (`G53 G0 Z0`) e asegúrese de que a punta da ferramenta e a porca libran a barra, o prato e as mordazas durante unha volta completa de A. A comprobación do xiro de indexado só coñece o bruto e a peza.
+2. **Comprobe a porca da pinza fronte ao prato.** A superficie plana A90 é a que chega máis cerca do prato. O centro da súa ferramenta chega a X-1 en Z0.357. Comprobe a folgura da porca nesa posición con 1.5 in de barra fóra das gadoupas.
+3. **Comprobe o xiro no máximo de Z.** Leve Z en movemento manual ata arriba (`G53 G0 Z0`) e asegúrese de que a punta da ferramenta e a porca libran a barra, o prato e as gadoupas durante unha volta completa de A. A comprobación do xiro de indexado só coñece o bruto e a peza.
 4. **Coñeza a súa posición G30.** Cada cambio de ferramenta vai á posición G30 gardada, e A pode xirar alí. Manteña o Z de G30 gardado no máximo do percorrido e asegúrese de que a ferramenta libra a peza no ángulo A gardado.
 5. **Primeiro, en baleiro.** Suba G54 Z 1 in e execute o programa cos axustes manuais (overrides) do avance e do avance rápido baixos, bloque a bloque. Vixíe cada liña `G0 A`.
 6. **Corte.** Despois, devolva G54 Z ao seu sitio e corte a peza. Manteña unha man no botón de pausa do avance (feed hold). En X-0.68 in, mida 0.712 in entre as superficies planas A-90 e A90. En X-0.35 in, mida 0.714 in entre as superficies planas A0 e A180.

@@ -32,7 +32,7 @@ O modelo debe asentar coa súa cara de montaxe cara abaixo, sobre a mesa da máq
 ## 4. Colóqueo na máquina
 
 1. Abra **Setup > Setups**, busque o útil de suxeición na sección **Fixtures** e escolla **Locate part…** na súa fila.
-2. Escolla de unha a tres constricións: unha cara ou un vértice da peza e despois a cara ou o vértice do útil de suxeición sobre o que asenta. As constricións habituais son un fondo, unha mandíbula fixa e un tope (tres puntos, 3-2-1).
+2. Escolla de unha a tres constricións: unha cara ou un vértice da peza e despois a cara ou o vértice do útil de suxeición sobre o que asenta. As constricións habituais son un fondo, unha gadoupa fixa e un tope (tres puntos, 3-2-1).
 3. Se é necesario, indique un desprazamento en milímetros ou un xiro en graos e despois escolla **Apply locate**. CamCraft rexeita unha colocación que meta a peza dentro do útil de suxeición e di por que.
 4. A mesma colocación pódese iniciar desde a fila **Locate in fixture** da peza na páxina do modelo.
 
@@ -43,7 +43,7 @@ O modelo debe asentar coa súa cara de montaxe cara abaixo, sobre a mesa da máq
 
 ## 6. Limitacións que hai que coñecer
 
-- **Abertura invariable da mordaza.** Un modelo de mordaza dun fabricante ten unha soa abertura entre mandíbulas. Modéleo coa abertura que vaia usar, ou use as mordazas paramétricas integradas (incluídas na PR #802, #788).
+- **Abertura invariable da mordaza.** Un modelo de mordaza dun fabricante ten unha soa abertura entre gadoupas. Modéleo coa abertura que vaia usar, ou use as mordazas paramétricas integradas (incluídas na PR #802, #788).
 - **Grella de furados da placa de suxeición.** As placas de suxeición integradas colocan os útiles de suxeición nunha grella de furados nun só paso (incluído na PR #823, #819). Use **Locate part…** para colocar un útil de suxeición que non estea na grella dunha placa.
 - **Comprobe as folgas.** O modelo só é tan preciso como o ficheiro do fabricante. Comprobe a folga co equipamento real antes do primeiro corte.
 

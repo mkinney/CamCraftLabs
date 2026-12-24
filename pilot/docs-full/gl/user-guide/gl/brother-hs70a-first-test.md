@@ -47,7 +47,7 @@ O desprazamento de 0.165 mm corresponde á condición de exemplo (fío de 0.25 m
 - `G92 X Y` indica "the wire stands on this point now" (o fío está agora neste punto). Vostede coloca o fío alí antes do inicio do ciclo (movemento manual, busca de bordos ou centrado no furado, co fío vertical), tal como describe o manual de operación da HS-70A para o punto de inicio do mecanizado.
 - O programa detense (`M00`) para que poida enfiar o fío e cargar a condición, e outra vez para que poida cortar o fío e retirar o retallo.
 - Non hai ningunha palabra `F`: a condición fixa a velocidade de corte.
-- Non hai `G41` / `G42`: o desprazamento do fío (radio do fío máis oco de descarga) xa está incluído na traxectoria. Poña a cero o corrector do control, ou non chame ningún rexistro de corrector.
+- Non hai `G41` / `G42`: o desprazamento do fío (raio do fío máis oco de descarga) xa está incluído na traxectoria. Poña a cero o corrector do control, ou non chame ningún rexistro de corrector.
 - Os arcos son `G2` / `G3` con `I J` medidos desde o inicio do arco.
 
 ## Antes da primeira proba

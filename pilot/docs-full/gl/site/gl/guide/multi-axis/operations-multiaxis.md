@@ -342,26 +342,26 @@ Cambiar o método na lista despregable non cambia ningún valor: o método anter
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Raio de seguridade | 25 por riba da parte superior do bruto, lido como radio ao centro da bóla arredor do eixe; móstrase como un [cilindro](#height-cylinders-of-the-rotary-kinds) |
-| Alturas | Radio de retracción | desactivado: as unións fanse no radio de seguridade |
+| Alturas | Raio de seguridade | 25 por riba da parte superior do bruto, lido como raio ao centro da bóla arredor do eixe; móstrase como un [cilindro](#height-cylinders-of-the-rotary-kinds) |
+| Alturas | Raio de retracción | desactivado: as unións fanse no raio de seguridade |
 | Pasadas | Eixe de rotación | segue a máquina |
 | Pasadas | Manter o corte fóra da punta da ferramenta | Off: a bóla queda sobre o eixe |
 | Pasadas | Material a deixar | 0: a bóla percorre a peza |
 | Pasadas | Profundidade de pasada (radial) | Unha pasada: toda a profundidade nun só nivel (véxase [Profundidade de pasada en Rotary Flow](#stepdown-on-rotary-flow)) |
 | Pasadas | Máximo de pasadas | Sen límite; móstrase cando se define unha profundidade de pasada |
-| Pasadas | Distancia lateral entre pasadas | Auto: segundo a lei da crista; un valor declarado é o espazamento no radio máis exterior da banda |
+| Pasadas | Distancia lateral entre pasadas | Auto: segundo a lei da crista; un valor declarado é o espazamento no raio máis exterior da banda |
 | Pasadas | Estilo de unión | Lift |
 | Pasadas | Adianto / inclinación lateral / inclinación máxima (Tilt) | 0 / 0 / 90 |
 | Pasadas | Desprazamento lateral (Shift) | 0 |
 | Pasadas | Altura de crista | 0.05: a altura de crista admisible entre pasadas |
-| Lead in / Lead out | Entrada e saída tanxenciais | desactivado: a penetración radial en cada pasada e a elevación radial ao saír dela; activado, un radio en mm (2 ao activalo) |
+| Lead in / Lead out | Entrada e saída tanxenciais | desactivado: a penetración radial en cada pasada e a elevación radial ao saír dela; activado, un raio en mm (2 ao activalo) |
 | Avances | Avance / avance de penetración / fresado en concordancia | 1200 / 300 / activado |
 
 <a id="stock-to-leave-on-the-rotary-ball-kinds"></a>
 
 ### Material en exceso nos tipos xiratorios de bóla
 
-**Stock to leave** na lapela Passes (mm, 0 por defecto) deixa material na peza para unha pasada posterior. É igual en Rotary Flow, Rotary Guided e Rotary Parallel. O centro da bóla queda esa distancia máis separado da peza, ao longo da normal á superficie: a operación planifica unha bóla de radio `r + stock to leave` sobre a peza. Os topes do extremo empinado, os topes do extremo delgado e as proteccións da bóla varrida calcúlanse para esa bóla máis grande, así que cada movemento conserva a demasía. O programa NC segue a indicar a punta da bóla real.
+**Stock to leave** na lapela Passes (mm, 0 por defecto) deixa material na peza para unha pasada posterior. É igual en Rotary Flow, Rotary Guided e Rotary Parallel. O centro da bóla queda esa distancia máis separado da peza, ao longo da normal á superficie: a operación planifica unha bóla de raio `r + stock to leave` sobre a peza. Os topes do extremo empinado, os topes do extremo delgado e as proteccións da bóla varrida calcúlanse para esa bóla máis grande, así que cada movemento conserva a demasía. O programa NC segue a indicar a punta da bóla real.
 
 - Úseo para facer o desbaste ou o semiacabado cunha bóla grande, e despois faga o acabado co mesmo tipo e unha bóla máis pequena a 0.
 - A función de verificar avalía o programa contra a peza aumentada coa demasía. A demasía non se indica como material restante. Unha bóla que entra na demasía é un corte non desexado na peza. A crista entre pasadas mídese para a bóla real sobre a superficie aumentada, así que a crista é a que deixa a bóla real.
@@ -369,8 +369,8 @@ Cambiar o método na lista despregable non cambia ningún valor: o método anter
 - 0 dá o mesmo programa que antes, e o ficheiro do proxecto non escribe a clave.
 - Un valor negativo rexéitase cando o aplica ou abre o ficheiro. Un valor tan grande que a bóla aumentada non ten un tamaño finito rexéitase ao xerar.
 - As Notes indican a demasía.
-- Os radios de seguridade e de retracción son radios ao centro da bóla, así que non cambian. En Rotary Parallel son radios á punta: os movementos en avance rápido e as unións quedan entón máis afastados na medida da demasía.
-- En Rotary Parallel, unha banda radial declarada limita o corte: coa demasía aplicada, as pasadas permanecen entre os Top R e Bottom R declarados. Se unha pasada non pode permanecer na banda, a operación rexéitase e a mensaxe nomea o movemento. En Rotary Guided a banda está en radios ao centro da bóla, así que a demasía non a cambia.
+- Os raios de seguridade e de retracción son raios ao centro da bóla, así que non cambian. En Rotary Parallel son raios á punta: os movementos en avance rápido e as unións quedan entón máis afastados na medida da demasía.
+- En Rotary Parallel, unha banda radial declarada limita o corte: coa demasía aplicada, as pasadas permanecen entre os Top R e Bottom R declarados. Se unha pasada non pode permanecer na banda, a operación rexéitase e a mensaxe nomea o movemento. En Rotary Guided a banda está en raios ao centro da bóla, así que a demasía non a cambia.
 - A seguinte operación avalíase contra o bruto declarado, non contra o bruto que deixou a pasada con demasía. Isto é seguro, pero a seguinte operación pode informar dunha unión ou dun portaferramentas dentro de bruto que xa foi retirado.
 
 <a id="stepdown-on-rotary-flow"></a>
@@ -379,7 +379,7 @@ Cambiar o método na lista despregable non cambia ningún valor: o método anter
 
 **Stepdown (radial)** na lapela Passes (mm, baleiro por defecto) fai o desbaste da banda por niveis co mesmo patrón de fluxo co que se fai o seu acabado. Cada nivel é o patrón de acabado, mantido fóra dun cilindro arredor do eixe de rotación:
 
-- O cilindro do primeiro nivel está unha profundidade de pasada cara a dentro do radio exterior do bruto do amarre. Cada nivel posterior queda unha profundidade de pasada máis cara a dentro. O último nivel é o propio patrón de acabado, co **Stock to leave** propio da operación (ou sobre a peza cando ese valor é 0).
+- O cilindro do primeiro nivel está unha profundidade de pasada cara a dentro do raio exterior do bruto do amarre. Cada nivel posterior queda unha profundidade de pasada máis cara a dentro. O último nivel é o propio patrón de acabado, co **Stock to leave** propio da operación (ou sobre a peza cando ese valor é 0).
 - Onde a peza queda dentro do cilindro dun nivel, ese nivel percorre o cilindro. Onde a peza sobresae del, o nivel percorre a peza. Así, en ningunha posición un nivel corta máis dunha profundidade de pasada por debaixo do nivel superior, medida radialmente. Isto cúmprese tanto nunha rañura demasiado estreita para os niveis superiores como no diámetro aberto.
 - Cada nivel compróbase contra a peza aumentada co material en exceso, a mesma lei que en Stock to leave. A función de verificar retira o bruto movemento a movemento, así que o mango e o portaferramentas de cada nivel compróbanse contra o bruto que deixaron os niveis anteriores.
 - **Os percorridos no baleiro omítense.** Un movemento no que toda a ferramenta permanece fóra do bruto non se percorre en avance. Un movemento que un nivel superior xa cortou tampouco se volve percorrer en avance. Co estilo de unión **Lift**, a pasada córtase en tramos que si cortan. Entre dous tramos, a ferramenta retráese ata o cilindro de unión, xira a un ángulo fixo e fai a penetración, como entre dúas pasadas. Un nivel que non corta nada elimínase.
@@ -452,8 +452,8 @@ As cadeas que comparten un extremo únense nunha soa guía, e a lapela Geometry 
 
 | Lapela | Axuste | Predeterminado |
 |---|---|---|
-| Alturas | Raio de seguridade | 25 por riba da parte superior do bruto, lido como radio ao centro da bóla arredor do eixe; móstrase como un [cilindro](#height-cylinders-of-the-rotary-kinds) |
-| Alturas | Radio de retracción | desactivado: as unións fanse no radio de seguridade |
+| Alturas | Raio de seguridade | 25 por riba da parte superior do bruto, lido como raio ao centro da bóla arredor do eixe; móstrase como un [cilindro](#height-cylinders-of-the-rotary-kinds) |
+| Alturas | Raio de retracción | desactivado: as unións fanse no raio de seguridade |
 | Pasadas | Eixe de rotación | segue a máquina |
 | Pasadas | Manter o corte fóra da punta da ferramenta | Off; Shift the tool abre **Lateral shift** (0). Tilt the tool non se pode escoller: este tipo aínda non ten inclinación da ferramenta |
 | Pasadas | Material a deixar | 0: a bóla vai apoiada na peza (como en [Rotary Flow](#stock-to-leave-on-the-rotary-ball-kinds)) |
@@ -462,7 +462,7 @@ As cadeas que comparten un extremo únense nunha soa guía, e a lapela Geometry 
 | Pasadas | Distancia lateral entre pasadas | Auto: segundo a lei da crista; un valor indicado é a maior distancia entre os centros da bóla de pasadas veciñas, en todas as posicións (as pasadas están espazadas de forma desigual) |
 | Pasadas | Altura de crista | 0.05: a altura de crista admisible entre pasadas |
 | Pasadas | Axial window | off: a peza enteira ao longo do eixe; desde e ata en mm ao longo do eixe desde a orixe do cero peza |
-| Lead in / Lead out | Entrada e saída tanxenciais | desactivado: a penetración radial en cada pasada e a elevación radial ao saír dela; activado, un radio en mm (2 ao activalo) |
+| Lead in / Lead out | Entrada e saída tanxenciais | desactivado: a penetración radial en cada pasada e a elevación radial ao saír dela; activado, un raio en mm (2 ao activalo) |
 | Avances | Avance / avance de penetración / fresado en concordancia | 1200 / 300 / activado |
 
 **A ferramenta.** Unha ferramenta de punta esférica, unha fresa cilíndrica de punta plana ou unha fresa tórica. A fresa de punta plana e a fresa tórica seguen as pasadas da bóla, con cada punto desprazado cara a fóra ao longo da súa radial ata que a fresa real (a súa cara plana, o seu bordo ou a súa esquina) apoia na peza. Cada movemento entre dous deses puntos compróbase coa fresa real e córtase en anacos máis curtos onde sexa necesario. Onde unha pasada atravesa unha zona plana co eixe xiratorio parado, os anacos que están nunha mesma liña volven unirse, de modo que a pasada segue sendo un só movemento longo. Unha fresa tórica cuxa lonxitude de corte é menor que o seu raio da esquina rexéitase cunha mensaxe que a nomea: a comprobación non pode ler a esquina dunha ferramenta así nunha pasada que xira.
@@ -503,7 +503,7 @@ A ferramenta sitúase sobre a radial que parte do eixe. A inclinación de ataque
 **Rexeitamentos habituais:** "Rotary Guided machines picked edge chains - pick them in the Geometry section, ..."; "Rotary Guided needs a ball-nose, flat end mill or bull-nose tool, ..."; "Rotary Guided with a bull-nose tool (...) whose flute length ... is shorter than its corner radius ... - use a bull nose whose flute reaches its whole corner, ..."; "Rotary Guided with a flat end mill: a stock to leave ... is not proved for a flat or bull-nose tool yet - ..."; "Rotary Guided: guide chain N turns back along the axis at point ... - a pass cannot follow it end to end; pick an edge that runs along the part in the pass direction, not an end loop or rim"; "Rotary Guided: guide chain N spans ... mm along the axis, less than one ball diameter ... - pick a longer guide: an edge that runs along the part in the pass direction, not an end loop or rim"; "Rotary Guided: guide chains N and M disagree at axial station ... - pick guides that follow one flute, or guides at different stations"; "Rotary Guided: the ball would cross the rotation axis at axial station ... - use a smaller ball"; "Rotary Guided: a lateral shift needs a stated rotation axis ..."; "Rotary Guided: a stepdown needs the setup's stock ..."; "Rotary Guided: a stepdown enters each span with a plunge along the radius ... this ball is not centre cutting ..."; "Rotary Guided: a stepdown proves each level against the stock the levels above left only along the plunge's radial ... turn the tangential lead off, or leave the stepdown empty"; "Rotary Guided: ... needs N levels, but max passes is M - raise max passes or the stepdown"; "max_passes caps the stepdown's levels
 - set stepdown, or clear max_passes". Nunha máquina cun percorrido limitado do eixe xiratorio, unha pasada que xire máis alá dese percorrido rexéitase, e o posprocesado bloquéase cunha mensaxe que o nomea.
 
-## Desbaste multieixe
+## Multi-Axis Rough (desbaste multieixe)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**
@@ -531,7 +531,7 @@ Os seus rexeitamentos son os de 3D Pocket, máis as comprobacións de orientaci�
 
 <a id="multi-axis-deburr"></a>
 
-## Rebarbado multieixe
+## Multi-Axis Deburr (desbarbado multieixe)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**

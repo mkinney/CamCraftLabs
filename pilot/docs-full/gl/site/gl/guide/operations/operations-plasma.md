@@ -25,7 +25,7 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 **Un posprocesador de plasma.** O posprocesador **Tormach PathPilot Plasma** serve para mesas de plasma, e só para elas. A comprobación da máquina avalía o percorrido e o avance en X/Y fronte á mesa, e rexeita unha palabra de fuso, un movemento inclinado ou xirado, ou máis ferramentas das que admite a mesa. Z é o elevador do soprete: o control numérico establece a altura de perforación e de corte, polo que non se avalían a profundidade de corte nin o percorrido en Z, e a simulación 3D do bruto non se executa para un soprete. En cambio, o corte que atravesa toda a peza avalíano as leis de plasma no filtro do posprocesador (máis abaixo).
 
-## Perfil de plasma
+## Plasma Profile (perfil de plasma)
 
 <!-- catalog:examples:start -->
 **Casos de exemplo**

@@ -10,7 +10,7 @@ weight = 8
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-Esta páxina é a referencia de **Perfil con láser**, o único tipo do grupo **Laser** da cinta de [operacións](@/guide/operations/_index.md). Para as lapelas en si e o que selecciona un clic, consulte esa páxina; para o que significa un rexeitamento en xeral, consulte [Como ler un rexeitamento](@/guide/reference/refusals.md).
+Esta páxina é a referencia de **Laser Profile (perfil con láser)**, o único tipo do grupo **Laser** da cinta de [operacións](@/guide/operations/_index.md). Para as lapelas en si e o que selecciona un clic, consulte esa páxina; para o que significa un rexeitamento en xeral, consulte [Como ler un rexeitamento](@/guide/reference/refusals.md).
 
 As lonxitudes están en mm (polgadas nun documento en polgadas), os avances en mm/min (in/min), os tempos en segundos e a potencia en porcentaxe do máximo da fonte láser.
 
@@ -26,7 +26,7 @@ O azul mostra o percorrido da operación; o gris mostra a peza. O esquema non é
 
 O posprocesador rexeita, nomeándoo na mensaxe: unha sección sen potencia láser (unha traxectoria de fresado, plasma ou chorro de auga), unha máquina que non sexa unha cortadora láser, unha velocidade de rotación do fuso, refrixerante, compensación **In control** (G41/G42), un corte que cambie Z, un ciclo fixo e un corte fóra do percorrido indicado. Un posprocesador distinto nunha cortadora láser rexéitase cunha mensaxe que o nomea. A simulación do material en bruto non avalía o material que retira o láser.
 
-## Perfil con láser
+## Laser Profile (perfil con láser)
 
 {{ <icon name="op-laser-profile" /> }} ![Vista superior do feixe cortando primeiro o burato desde unha perforación inicial no seu interior, e despois o contorno da placa desde unha perforación inicial no retallo.](../../../operation-paths.svg#LaserProfile)
 

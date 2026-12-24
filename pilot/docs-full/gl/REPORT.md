@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/gl` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/gl/user-guide` and `pilot/docs-full/gl/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/gl/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/gl-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -83,9 +83,32 @@ compared with the English before it was applied; three got other words than the 
 - **Page errors:** the two references on the Agie page have the words of their headings now.
 
 **For the native reader:** *material en exceso* can read as surplus material; three segments of the 2D page have *material a
-deixar*. A jaw is *gadoupa* or *mordaza*, and the stick-out is *voladizo* or a description.
+deixar*. The stick-out is *voladizo* or a description. More words with two forms are at the end of the next section.
 
 Not read a third time: the 1928 segments that the script did not list. This is not a native review.
+
+## After the review of read 3
+
+Corrections of 2026-12-23, from the [review of read 3](https://github.com/mkinney/CamCraftLabs/pull/1176#issuecomment-8020537354)
+and one open point of the [review before it](https://github.com/mkinney/CamCraftLabs/pull/1176#issuecomment-8020213539).
+112 segments changed, all through `plan` and `apply`; the agent that wrote them compared them with the English, and no
+other reader has read them.
+
+- **Changed meaning** (`fe04e633ce2e499a`): "straight cutoff" with the 20 mm stock was *corte de separación recto*, another
+  cut. Now *tronzado aberto recto*. A search of each segment with "cutoff", "separation" or "parting" found no other one.
+- **"down Z"** (`2e31c30b8993c825`): "down" was lost. Now *cara abaixo en Z*.
+- **"Checks"** (`de07d07209556c79`), a heading on three pages: now *Comprobacións (Checks)*.
+- **Radius** is *raio* everywhere, as in the word list. 32 segments had *radio*.
+- **Jaw** is *gadoupa* everywhere, and *mordaza* is only the vise. 15 segments had *mordaza* or *mandíbula* for a jaw.
+- **Operation names:** the app has no Galician catalogue and shows them in English. The headings of the operation pages and
+  the table of the operations page now have the English name with the Galician in parentheses, and the segments that named
+  operations only in Galician have the English names. Running text can still have a Galician name (*Roscado*, *Tronzado*) that
+  a heading of the same page explains.
+- **Form gauge** as *galga de forma*, a measuring tool. Now *ferramenta de forma*, as on the rest of the page. 2 segments.
+- The word list is in `pilot/docs-i18n`, because the site build allows no other file in the folder of a language.
+
+**For the native reader, words with more than one form:** *rañura* / *ranura*, *folgura* / *folga*, *furado* / *burato* /
+*furo*, *peza en bruto* / *material en bruto*, *mandrinado* / *mandriñado*, and *Deburr* as *desbarbar* / *rebarbar*.
 
 ## Glossary flags kept, with the reason
 
@@ -141,12 +164,13 @@ Not read a third time: the 1928 segments that the script did not list. This is n
 - `site/content` 59b618fed81d4535, 6e075a15e660a388 (read 3): "cut" stands only in "open cutoff", which is "tronzado aberto", and in the wire names Berco Cut and Cobra Cut D. (other sense: cut)
 - `site/content` dba000fe3837f457 (read 3): the offset here is the work offset, "cero peza". (other sense: offset)
 - `site/content` b30797e86b554c70 (read 3): "Offset rings" is the name of a strategy in the app and stays in English. (other sense: offset)
+- `site/content` after the review of read 3, 18 segments (`995f327fae6dd752`, `0c359ef074ba9030`, `0b9543c84f9f98c5`, `9b112e2358d46e30`, `9a430e3a638d42c3`, `9ceec604effa4ced`, `f344e896162c195c`, `5b086979f8bbeb99`, `5e0c664ecd958491`, `f5eed098e6576b1d`, `e0adc89de4125fa5`, `e8231c48e2f66858`, `c6a98f012450ccbb`, `f53a6fa6f4efb6de`, `266a2d742d62c20b`, `9b1846462a67d98e`, `0b0303c8a2b03a43`, `819b3de316c246da`): the terms stand only in names of operations, which stay in English, or in "form gauge", which is a cutting tool. (declared as other sense)
 
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 552 uses, 499 ok, 49 other sense, 4 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 6698 uses, 6272 ok, 414 other sense, 12 violations.
-- The glossary of these counts is `data/glossary` with `wordlist.tsv` as its `gl.tsv`, as in the first run. Without that file the tool finds no enforced Galician word.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 6698 uses, 6230 ok, 456 other sense, 12 violations.
+- The glossary of these counts is a copy of `data/glossary` with `pilot/docs-i18n/gl-wordlist.tsv` as its `gl.tsv`, as in the first run. Without that file the tool finds no enforced Galician word.
 
 ## Time and tokens
 

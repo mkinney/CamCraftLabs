@@ -10,14 +10,14 @@ weight = 4
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-No traballo simultáneo en 5 eixes, o **eixe da ferramenta móvese con respecto á peza** mentres os eixes lineais o acompañan. A máquina pode xirar o cabezal, a peza ou ambos. CamCraft ten oito operacións para iso: Contorneado de 5 eixes, Paralelo de 5 eixes, Fluxo de 5 eixes, Swarf, Swarf avanzado, Desbaste multieixe, Contorneado multieixe e Rebarbado multieixe, todas no grupo **Multi-axis**. Os axustes, os valores predeterminados, o adianto, a inclinación lateral, a inclinación máxima, a evitación do mango e os rexeitamentos de cada operación están na referencia [Operacións multieixe](@/guide/multi-axis/operations-multiaxis.md). Esta páxina trata o que esa referencia non inclúe: o que deben ofrecer a máquina e o posprocesador, as comprobacións e unha receita.
+No traballo simultáneo en 5 eixes, o **eixe da ferramenta móvese con respecto á peza** mentres os eixes lineais o acompañan. A máquina pode xirar o cabezal, a peza ou ambos. CamCraft ten oito operacións para iso: 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Swarf, Advanced Swarf, Multi-Axis Rough, Multi-Axis Contour e Multi-Axis Deburr, todas no grupo **Multi-axis**. Os axustes, os valores predeterminados, o adianto, a inclinación lateral, a inclinación máxima, a evitación do mango e os rexeitamentos de cada operación están na referencia [Operacións multieixe](@/guide/multi-axis/operations-multiaxis.md). Esta páxina trata o que esa referencia non inclúe: o que deben ofrecer a máquina e o posprocesador, as comprobacións e unha receita.
 
 ## Que se precisa
 
 - Unha máquina que inclina en dúas direccións: `tilthead.mch` é o único ficheiro incluído con dous eixes rotativos basculantes. A mesa xiratoria basculante de exemplo `ac-trunnion-mach4.mch` inclina con A e xira a peza con C, pero o seu posprocesador `mach4.cps` rexeita un movemento simultáneo. Os ficheiros Doosan e microARC 4 teñen unha soa mesa A, que só pode alcanzar unha pose no plano transversal a A; a comprobación da máquina rexeita unha pose que non pode alcanzar.
 - Un posprocesador que escriba TCP: `fanuc.cps` ou `doosan-dnm.cps`. Todos os demais posprocesadores incluídos carecen deste modo simultáneo de 5 eixes. Os posprocesadores Tormach e Haas admiten o traballo continuo con A arredor de X, que é un modo diferente. O posprocesador Mach4 só admite traballo AC indexado. O posprocesador Haas tamén escribe unha sección simultánea nunha mesa xiratoria basculante A B sen TCP: resolve el mesmo as posicións das articulacións e escríbeas en tempo inverso G93 (véxase [Posprocesamento](@/guide/check-and-post/posting.md)).
 
-## Checks
+## Comprobacións (Checks)
 
 Véxase [Comprobacións](@/guide/multi-axis/checks.md). En resumo: a comprobación da máquina avalía os movementos con pose fronte ao percorrido dos eixes rotativos, as regras de alcance coa ferramenta inclinada avalían o mango e o portaferramentas fronte á peza e aos útiles de suxeición, e a simulación do material en bruto non avalía os programas con pose.
 

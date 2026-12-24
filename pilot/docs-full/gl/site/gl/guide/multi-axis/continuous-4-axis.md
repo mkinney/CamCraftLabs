@@ -30,7 +30,7 @@ Os demais posprocesadores incluídos escriben unha palabra F simple, sen convers
 
 Os posprocesadores con saída TCP escriben un eixe xiratorio que cambia durante o corte: `fanuc.cps` e `doosan-dnm.cps`. `tormach.cps` escribe sen TCP un A arredor de X que cambia dentro dunha operación: el mesmo converte cada punto ao sistema de referencia da mesa, mantén A contando máis alá de 360 (PathPilot non reinicia a conta de A) e escribe os movementos que xiran A en tempo inverso (`G93`), limitados polo avance e pola velocidade de A que indica a máquina. `haas.cps` tamén posprocesa movementos continuos de A arredor de X sen TCP, coas regras de avance anteriores. Os posprocesadores que non admiten ese modo rexéitano. Consulte [Máquinas, cinemática e TCP](@/guide/multi-axis/machines-and-tcp.md).
 
-## Checks
+## Comprobacións (Checks)
 
 As operacións xiratorias executan unha comprobación de campo radial: a banda da fresa contra a superficie axustada, o bruto e a peza, para detectar cortes non desexados da ferramenta. Unha malla importada máis grosa do prometido ten o seu exceso descontado da marxe permitida e, se o exceso vai máis alá dela, a operación rexéitase. O bruto é o sólido do bruto do amarre.
 

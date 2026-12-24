@@ -10,7 +10,7 @@ weight = 7
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-Esta páxina é a referencia da operación de perfil **Perfil por chorro de auga**, o único tipo do grupo **Waterjet** da cinta de [operacións](@/guide/operations/_index.md). Para as propias lapelas e o que selecciona un clic, consulte esa páxina; para saber o que significa un rexeitamento en xeral, consulte [Como ler un rexeitamento](@/guide/reference/refusals.md).
+Esta páxina é a referencia da operación de perfil **Waterjet Profile (perfil por chorro de auga)**, o único tipo do grupo **Waterjet** da cinta de [operacións](@/guide/operations/_index.md). Para as propias lapelas e o que selecciona un clic, consulte esa páxina; para saber o que significa un rexeitamento en xeral, consulte [Como ler un rexeitamento](@/guide/reference/refusals.md).
 
 As lonxitudes están en mm (polgadas nun documento en polgadas), os avances en mm/min (in/min) e os tempos en segundos.
 
@@ -24,7 +24,7 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 **Un posprocesador de chorro de auga.** O posprocesador ISO xenérico para chorro de auga abrasivo (`waterjet-iso.cps`) só serve para máquinas de chorro de auga. Abre e pecha o chorro en cada contorno, e pode enviar os arcos como liñas rectas para un control sen G2/G3. Cando un posprocesador sen as funcións de chorro atopa unha sección de chorro de auga, os avisos do posprocesado indícano ("... does not define onJetOn / onJetOff - use a waterjet post" (non define onJetOn / onJetOff: use un posprocesador de chorro de auga)).
 
-## Perfil por chorro de auga
+## Waterjet Profile (perfil por chorro de auga)
 
 {{ <icon name="op-waterjet-profile" /> }} ![Vista superior do percorrido do chorro desde un punto de perforación no retallo ao longo dunha entrada en arco e arredor do perfil exterior da chapa.](../../../operation-paths.svg#WaterjetProfile)
 

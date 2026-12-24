@@ -14,7 +14,7 @@ Esta guía leva un pequeno traballo de principio a fin nunha **Tormach 770MX** c
 
 **Faga unha proba en baleiro deste programa antes de facer con el un corte nunha barra.** A guía pasa por unha execución no simulador de PathPilot e un corte en baleiro sen barra no prato, e só despois por un corte. Esas dúas execucións proban o que un programa continuo debe probar primeiro: que o control le as palabras A, os avances `G93` e o retorno a `G94` tal como os escribiu o posprocesador.
 
-A barra continúa máis alá do modelo ata dentro das mordazas do prato. Por iso, Rotary Parallel deixa sen mecanizar a cara do extremo do modelo que está no lado do prato: unha pasada que baixase por esa cara sería un corte a través da barra. Consulte [A cara do extremo do lado do prato](#the-chuck-side-end-face).
+A barra continúa máis alá do modelo ata dentro das gadoupas do prato. Por iso, Rotary Parallel deixa sen mecanizar a cara do extremo do modelo que está no lado do prato: unha pasada que baixase por esa cara sería un corte a través da barra. Consulte [A cara do extremo do lado do prato](#the-chuck-side-end-face).
 
 A saída continua de `tormach.cps` escribiuse a partir de catro movementos de proba no simulador de PathPilot. Aínda non se executou ningún programa completo no simulador nin nunha máquina.
 
@@ -36,7 +36,7 @@ Esta guía coloca o prato no lado esquerdo da mesa. Para unha mesa xiratoria no 
 
 ## O traballo e como se suxeita a barra
 
-O bruto é unha barra redonda de 3/4 in no prato da microARC 4, con 2 in fóra das mordazas. O modelo é un cilindro simple, de 0.680 in de diámetro e 1.25 in de longo, no extremo libre da barra. Unha única operación, unha pasada de Rotary Parallel cunha fresa cilíndrica de punta esférica de 1/8 in, fai o acabado do modelo.
+O bruto é unha barra redonda de 3/4 in no prato da microARC 4, con 2 in fóra das gadoupas. O modelo é un cilindro simple, de 0.680 in de diámetro e 1.25 in de longo, no extremo libre da barra. Unha única operación, unha pasada de Rotary Parallel cunha fresa cilíndrica de punta esférica de 1/8 in, fai o acabado do modelo.
 
 ![Vistas lateral e frontal da barra no prato: G54 X0 na cara do extremo libre, Y0 e Z0 na liña central de A, e o modelo como un contorno de trazos.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
@@ -62,14 +62,14 @@ A velocidade de A de 360 graos por minuto é a velocidade á que o simulador de 
 ## Modelo, bruto e cero peza
 
 1. **Importe o modelo.** Prema {{ <icon name="folder-open" /> }} **Model** e escolla `examples/models/first-continuous-4axis-part.obj`. Un ficheiro OBJ non ten unidade e CamCraft le os seus números como milímetros. O eixe do modelo é o eixe X. O seu extremo libre está en X 0 e o eixe pasa por Y 0, Z 0.
-2. **Defina o bruto.** Na páxina Stock, escolla **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, despois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Prema **Apply**. A caixa son as 2 in de barra que están fóra das mordazas. Un bruto Cylinder sempre está orientado ao longo de Z, polo que non pode ser unha barra ao longo de X.
+2. **Defina o bruto.** Na páxina Stock, escolla **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, despois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Prema **Apply**. A caixa son as 2 in de barra que están fóra das gadoupas. Un bruto Cylinder sempre está orientado ao longo de Z, polo que non pode ser unha barra ao longo de X.
 3. **Comprobe o cero peza.** Prema {{ <icon name="tree-wcs" /> }} **Origin**. Manteña **X origin**, **Y origin** e **Z origin** en 0.
 
 Non se lle indica a CamCraft onde está o eixe rotativo. Unha operación rotativa axusta o eixe de revolución a partir do modelo, e ese eixe debe estar na liña do eixe A da máquina. Despois o posprocesador xira cada punto arredor do cero peza. Por iso, G54 Y0 e Z0 deben estar na liña arredor da cal xira a mesa. Na máquina:
 
 - Estableza G54 X0 na cara do extremo libre da barra.
 - Atope a liña central de A en Y: palpe cun reloxo comparador os dous lados dunha barra redonda no prato e tome o punto medio. Fixe aí G54 Y0.
-- Atope a liña central de A en Z: toque a parte superior da barra e reste o seu radio, 0.375 in. Fixe aí G54 Z0. Z0 é o centro da barra, non a súa parte superior.
+- Atope a liña central de A en Z: toque a parte superior da barra e reste o seu raio, 0.375 in. Fixe aí G54 Z0. Z0 é o centro da barra, non a súa parte superior.
 - Compróbeo: xire A 180 graos e palpe a barra co comparador outra vez. Se as dúas lecturas son distintas, a barra non xira centrada no prato, e a metade da diferenza é o erro da súa liña central.
 - Poña A a 0 onde queira. Este traballo non ten ningunha característica que precise un ángulo determinado, pero o primeiro movemento de A do programa é absoluto.
 
@@ -90,7 +90,7 @@ Prema {{ <icon name="tools" /> }} **Tools** e despois **New tool…**. Poña **T
 
 Escolla **Add tool**. A velocidade e os avances deste proxecto son os números do exemplo. Non son unha recomendación para a súa máquina, ferramenta ou material.
 
-A parte con rañuras helicoidais da fresa é máis longa que o radio da barra, 0.375 in, porque a ferramenta baixa pola cara do extremo libre ata a liña central de A. Consulte [Compróbeo](#check-it).
+A parte con rañuras helicoidais da fresa é máis longa que o raio da barra, 0.375 in, porque a ferramenta baixa pola cara do extremo libre ata a liña central de A. Consulte [Compróbeo](#check-it).
 
 ## A operación
 
@@ -114,7 +114,7 @@ Prema {{ <icon name="act-generate" /> }} **Generate**.
 
 Estes puntos explican os números:
 
-- **A distancia de seguridade é un radio.** Rotary Parallel le **Clearance Z** como unha distancia desde o eixe da barra. 0.875 in son 1/2 in por fóra da superficie exterior da barra. A ferramenta sae ata este radio antes de que A xire entre dúas pasadas.
+- **A distancia de seguridade é un raio.** Rotary Parallel le **Clearance Z** como unha distancia desde o eixe da barra. 0.875 in son 1/2 in por fóra da superficie exterior da barra. A ferramenta sae ata este raio antes de que A xire entre dúas pasadas.
 - **Os límites superior e inferior conservan a barra enteira.** **Bottom Z** é o punto máis baixo no que a ferramenta toca a barra tal como está colocada. En -0.375 as pasadas dan a volta completa á barra. Un valor de Bottom Z por riba do eixe limita o corte ao arco superior da barra.
 - **A tolerancia e o paso lateral son grosos.** Manteñen o programa curto (2871 liñas) para unha primeira execución. Non dan unha boa superficie.
 
@@ -132,15 +132,15 @@ Prema {{ <icon name="act-show-paths" /> }} **Paths** e observe a traxectoria da 
 
 ![Cada movemento do programa, desenrolado: pasadas en avance que van ao longo da barra a un ángulo de A, xiran A a través da cara do extremo libre e volven a outro ángulo, con movementos rápidos no extremo do lado do prato.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Os movementos de avance fan pasadas ao longo da barra. Unha pasada percorre a barra a un ángulo de A. No extremo libre vai máis alá do final do modelo, xira A a través da cara do extremo e volve a outro ángulo. No extremo do lado do prato, a ferramenta detense en X-1.25, sae ata o radio de seguridade, xira A alí con movementos rápidos en pequenos pasos e volve entrar.
+Os movementos de avance fan pasadas ao longo da barra. Unha pasada percorre a barra a un ángulo de A. No extremo libre vai máis alá do final do modelo, xira A a través da cara do extremo e volve a outro ángulo. No extremo do lado do prato, a ferramenta detense en X-1.25, sae ata o raio de seguridade, xira A alí con movementos rápidos en pequenos pasos e volve entrar.
 
-**A cara do extremo libre.** No extremo libre as pasadas van 1/16 in (o radio da ferramenta) máis alá do modelo, e alí a ferramenta baixa pola cara do extremo ata a liña central de A: o programa ten movementos de avance en X0.0625 con Z por debaixo de 0. Isto é en baleiro, porque o bruto remata en X0.
+**A cara do extremo libre.** No extremo libre as pasadas van 1/16 in (o raio da ferramenta) máis alá do modelo, e alí a ferramenta baixa pola cara do extremo ata a liña central de A: o programa ten movementos de avance en X0.0625 con Z por debaixo de 0. Isto é en baleiro, porque o bruto remata en X0.
 
 <a id="the-chuck-side-end-face"></a>
 
 ### A cara do extremo do lado do prato
 
-No extremo do prato, o bruto continúa 3/4 in máis alá do modelo, dentro das mordazas. Unha pasada que baixase por esa cara do extremo sería unha rañura de 1/8 in de ancho desde a pel da barra ata o seu centro, e a peza desprenderíase da barra. Rotary Parallel le o bruto e deixa esa cara do extremo sen mecanizar. O programa non ten ningún movemento de avance máis alá de X-1.25, e en X-1.25 a ferramenta queda no radio do modelo. A operación indícao nunha nota, en milímetros:
+No extremo do prato, o bruto continúa 3/4 in máis alá do modelo, dentro das gadoupas. Unha pasada que baixase por esa cara do extremo sería unha rañura de 1/8 in de ancho desde a pel da barra ata o seu centro, e a peza desprenderíase da barra. Rotary Parallel le o bruto e deixa esa cara do extremo sen mecanizar. O programa non ten ningún movemento de avance máis alá de X-1.25, e en X-1.25 a ferramenta queda no raio do modelo. A operación indícao nunha nota, en milímetros:
 
 ```text
 Rotary Parallel: the stock goes on 19.050 mm past the end of the model at (-31.750, 0.000, 0.000) - that end face is left, and the tool stops at its plane
@@ -154,7 +154,7 @@ A operación ten unha segunda nota. Di que as pasadas rodean por completo a barr
 Rotary Parallel: the passes go all the way round the bar - the machine must turn the part on a rotary axis through the whole turn; set Bottom above the axis to cut only the upper arc
 ```
 
-CamCraft só coñece o bruto que vostede define. Faga o bruto tan longo como a barra que sobresae das mordazas. Se o bruto remata onde remata o modelo, CamCraft interpreta que alí só hai baleiro e o corte do programa atravesa a barra.
+CamCraft só coñece o bruto que vostede define. Faga o bruto tan longo como a barra que sobresae das gadoupas. Se o bruto remata onde remata o modelo, CamCraft interpreta que alí só hai baleiro e o corte do programa atravesa a barra.
 
 Ao posprocesar, CamCraft executa tamén estas comprobacións:
 
@@ -199,7 +199,7 @@ G1 X-1.25 Y0 Z0.3399 F2
 G1 X-1.1793 Y0 Z0.3399 F8
 ```
 
-Despois do primeiro movemento de A, Z é a distancia desde a liña central de A. A primeira pasada está en Z0.3399, o radio do modelo. Un movemento que non xira A é un movemento `G94` normal: a súa palabra F son polgadas por minuto.
+Despois do primeiro movemento de A, Z é a distancia desde a liña central de A. A primeira pasada está en Z0.3399, o raio do modelo. Un movemento que non xira A é un movemento `G94` normal: a súa palabra F son polgadas por minuto.
 
 ### Un movemento que xira A con X, Y e Z: G93
 
@@ -304,7 +304,7 @@ Comprobe estes puntos. Para comunicar un resultado, abra unha nova incidencia co
 O simulador non mostra o seu prato, a lonxitude da súa ferramenta nin o sentido no que xira a súa mesa. Defina o cero peza coa barra no prato, como se indica arriba. Despois retire a barra e siga estes pasos en orde.
 
 1. **Comprobe o sentido de A.** Coloque unha barra ou un punteiro no prato só para este paso. En MDI, coa ferramenta ben afastada, execute `G0 A90` desde A0. O lado que miraba cara a vostede (a parte dianteira) debe quedar arriba. Se o que sobe é a parte traseira, deteña: o sentido está invertido para este posprocesador. Non execute o programa.
-2. **Baleire o prato.** O programa vai ata X-1.25, e as mordazas están en X-2. Asegúrese de que a porca da pinza non toca o corpo do prato nin as mordazas nese X coa ferramenta á altura do raio da barra.
+2. **Baleire o prato.** O programa vai ata X-1.25, e as gadoupas están en X-2. Asegúrese de que a porca da pinza non toca o corpo do prato nin as gadoupas nese X coa ferramenta á altura do raio da barra.
 3. **Coñeza a súa posición G30.** O cambio de ferramenta vai á posición G30 gardada, e A pode xirar alí. Manteña o Z de G30 gardado no alto do percorrido.
 4. **Execute o inicio bloque a bloque.** Poña baixos os overrides de avance e de avance rápido. Avance liña a liña ata a primeira liña `G93` (liña 255). Comprobe que `G53 G0 Z0` sobe Z antes de `G0 A44.604`, e que cada avance rápido entre dúas pasadas se fai en Z0.875.
 5. **Probe en baleiro o programa enteiro.** Manteña o prato baleiro e os overrides baixos, cunha man na parada do avance (feed hold). Observe que a posición de A pasa por 180 preto da liña 2686 sen ningún salto.
@@ -316,7 +316,7 @@ Se cada paso é como se describe, a súa máquina interpreta o A continuo, `G93`
 
 O programa deixa a cara do extremo do lado do prato, polo que o corte non atravesa a barra. Aínda non se cortou nunha máquina ningún programa continuo completo. Estes puntos quedan da súa conta:
 
-- O material en bruto do proxecto debe ser a barra que está no prato: 3/4 in de ancho, 2 in por fóra das mordazas, co seu extremo libre en G54 X0. Cunha barra máis longa ou máis grosa, cambie o bruto e xere de novo.
+- O material en bruto do proxecto debe ser a barra que está no prato: 3/4 in de ancho, 2 in por fóra das gadoupas, co seu extremo libre en G54 X0. Cunha barra máis longa ou máis grosa, cambie o bruto e xere de novo.
 - A pasada quita 0.035 in do raio da barra nun só corte. Unha pasada que comeza en X-1.25 comeza cunha penetración na capa superficial da barra.
 - A velocidade e os avances son os números do exemplo. Non son unha recomendación.
 - Execute o primeiro corte cos overrides baixos e unha man na parada do avance (feed hold).

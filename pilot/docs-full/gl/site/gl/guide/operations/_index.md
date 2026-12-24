@@ -17,16 +17,16 @@ Unha operación é un paso de mecanizado: unha ferramenta, unha zona que cortar 
 
 | Grupo | Operacións |
 |---|---|
-| Fresado 2D | Planeado, Contorneado, Caixeado, Rañura, Rañura trocoidal, Rebaixe de rañura, Seguimento de curva, Adaptativo, Desprazamento, Gravado, Gravado en V, Chafrán, Circular, Rosca |
-| Fresado 3D | Caixeado 3D, Acabado 3D, Rebarbado |
-| Tradeado | Tradeado, Mandrinado, Palpado |
-| Multieixe | Contorneado de 5 eixes, Paralelo de 5 eixes, Swarf, Swarf av., Contorneado rotativo, Paralelo rotativo, Desprazamento rotativo, Fluxo rotativo, Guiado rotativo, Desbaste multieixe, Fluxo de 5 eixes, Contorneado multieixe, Rebarbado multieixe |
-| Torneado | Refrontado, Desbaste de perfil, Acabado de perfil, Desbaste de rañura, Acabado de rañura, Tronzado, Roscado, Chafrán, Conicidade, Multipasada, Forma, Mandrinado |
-| Plasma | Perfil por plasma, Marcado de centros |
-| Electroerosión por fío | Contorneado con fío |
-| Electroerosión por penetración | Erosión por penetración, Erosión lateral |
-| Chorro de auga | Perfil por chorro de auga |
-| Láser | Perfil con láser |
+| Fresado 2D | Face (planeado), Contour (contorneado), Pocket (caixeado), Slot (rañura), Trochoidal slot (rañura trocoidal), Slot Undercut (socavado de rañura), Trace (seguimento de curva), Adaptive (adaptativo), Offset (desprazamento), Engrave (gravado), V-Carve (gravado en V), Chamfer (chafrán), Circular (circular), Thread (rosca) |
+| Fresado 3D | 3D Pocket (caixeado), 3D Finish (acabado), Deburr (desbarbado) |
+| Tradeado | Drill (tradeado), Bore (mandrinado), Probe (palpado) |
+| Multieixe | 5-Axis Contour (contorneado de cinco eixes), 5-Axis Parallel (paralelo de cinco eixes), Swarf, Adv. Swarf (Swarf avanzado), Rotary Contour (contorneado rotativo), Rotary Parallel (paralelo rotativo), Rotary Offset (desprazamento rotativo), Rotary Flow (fluxo rotativo), Rotary Guided (guiado rotativo), Multi-Axis Rough (desbaste multieixe), 5-Axis Flow (fluxo de cinco eixes), Multi-Axis Contour (contorneado multieixe), Multi-Axis Deburr (desbarbado multieixe) |
+| Torneado | Facing (planeado), Profile Rough (desbaste de perfil), Profile Finish (acabado de perfil), Groove Rough (desbaste de rañura), Groove Finish (acabado de rañura), Part (tronzado), Threading (roscado), Chamfer (chafrán), Taper (conicidade), Multi-Pass (multipasada), Form (forma), Bore (mandrinado) |
+| Plasma | Plasma Profile (perfil de plasma), Center Punch (marcado de centros) |
+| Electroerosión por fío | Wire Contour (contorneado con fío) |
+| Electroerosión por penetración | Sinker Burn (erosión por penetración), Side Burn (erosión lateral) |
+| Chorro de auga | Waterjet Profile (perfil por chorro de auga) |
+| Láser | Laser Profile (perfil con láser) |
 
 Cada tipo de fresado 3D ten a súa propia sección, cos seus axustes, valores predeterminados e rexeitamentos habituais, en [Operacións de fresado 3D](@/guide/operations/operations-3d.md).
 
@@ -38,11 +38,11 @@ Cada tipo de fresado 2D e de furados ten a súa propia sección, cos seus axuste
 
 ## Os separadores de axustes
 
-A páxina dunha operación agrupa os seus axustes en separadores. Cada tipo mostra só os separadores para os que ten axustes. O contorneado 2D é a excepción: a súa páxina é unha única columna de grupos despregables cunha banda de estado na parte superior (véxase [Contorneado 2D](@/guide/operations/operations-2d.md#2d-contour)).
+A páxina dunha operación agrupa os seus axustes en separadores. Cada tipo mostra só os separadores para os que ten axustes. 2D Contour é a excepción: a súa páxina é unha única columna de grupos despregables cunha banda de estado na parte superior (véxase [2D Contour](@/guide/operations/operations-2d.md#2d-contour)).
 
 Os separadores son:
 
-- **Geometry:** a ferramenta e o que se vai cortar. Seleccione caras, arestas ou lazos na vista e, a seguir, axuste a contención, o desprazamento, a extensión e os límites adicionais ou abertos cando o tipo teña unha área. Con **Source** en Selection, o botón **Align WCS (3-2-1)** só aparece nos tipos que admiten seleccións de referencia (unha cara plana, unha cadea de arestas rectas e un vértice ou furado). Fluxo rotativo, Guiado rotativo, Contorneado multieixe, Contorneado con fío, Erosión por penetración e Erosión lateral por penetración non admiten esas seleccións, así que non mostran ningún botón.
+- **Geometry:** a ferramenta e o que se vai cortar. Seleccione caras, arestas ou lazos na vista e, a seguir, axuste a contención, o desprazamento, a extensión e os límites adicionais ou abertos cando o tipo teña unha área. Con **Source** en Selection, o botón **Align WCS (3-2-1)** só aparece nos tipos que admiten seleccións de referencia (unha cara plana, unha cadea de arestas rectas e un vértice ou furado). Rotary Flow, Rotary Guided, Multi-Axis Contour, Wire Contour, Sinker Burn e Sinker Side Burn non admiten esas seleccións, así que non mostran ningún botón.
 - **Heights:** alturas de seguridade, de retracción, superior e inferior, e desde onde se mide cada unha.
 - **Passes:** distancia lateral entre pasadas, profundidade de pasada, material en exceso e os axustes de estratexia propios do tipo.
 - **Lead in / Lead out:** como entra a ferramenta, como se move entre niveis e como sae do corte, e as unións entre cortes.
