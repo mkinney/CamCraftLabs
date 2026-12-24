@@ -29,7 +29,7 @@ import docs_lib as dl  # noqa: E402
 
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
-LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es"}
+LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es", "pl"}
 ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
 LANGS |= {*dl.LANGS}  # each language with a name (CamCraftLabs#1155)
 TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")
