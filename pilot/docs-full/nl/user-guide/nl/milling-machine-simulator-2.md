@@ -29,7 +29,7 @@ Waarden die niet bekend zijn, zijn in het machinebestand gemarkeerd met EXAMPLE,
    - Y van het coördinatenstelsel (WCS) omhoog wijst, uit het tafelvlak (voor een stuk dat met Z omhoog is gemodelleerd, is Y van het WCS de +Z van het model);
    - Z van het coördinatenstelsel (WCS) van het stuk naar de spil wijst (horizontaal).
 
-   Controleer vóór het posten het assenkruis van het coördinatenstelsel (WCS) in het aanzichtvenster. Het bovenvlak van een stuk wordt dan bij A90 bereikt. Een 3-assige bewerking bij A0 B0 maakt een snede in het vlak van het stuk dat naar de spil gericht is.
+   Controleer vóór het posten het assenkruis van het coördinatenstelsel (WCS) in het aanzichtvenster. Het bovenvlak van een stuk wordt dan bij A90 bereikt. Een 3-assige bewerking bij A0 B0 freest het vlak van het stuk dat naar de spil gericht is.
 4. **Oorsprong:** leg de oorsprong van het coördinatenstelsel (WCS) waar mogelijk op de B-as (het middelpunt van de draaitafel), bijvoorbeeld in het midden van het bovenvlak van het materiaal. De eigen indexeercontrole van CamCraft gaat ervan uit dat de A-lijn en de B-lijn door de oorsprong lopen. De uitvoer met `G43.4` is daar niet van afhankelijk: het spel houdt de punt ten opzichte van de nulpuntverschuiving die u instelt.
 
 ## Post
@@ -45,7 +45,7 @@ Post zoals gewoonlijk en sla het programma op als `.nc`-bestand. Het programma:
 CamCraft weigert in de volgende gevallen te posten en noemt daarbij het betreffende geval bij naam:
 
 - een A buiten -45..225 deg;
-- een snede waarbij A of B veel verder zou draaien dan de gereedschapsas van richting verandert. Dit gebeurt bij A90 in de buurt, waar B geen betekenis heeft: als een baan over de hartlijn van de tafel gaat terwijl het gereedschap in de richting van die lijn staat, moet B daar een halve omwenteling draaien. Splits de baan of geef het gereedschap een helling weg van de verticaal;
+- een gang waarbij A of B veel verder zou draaien dan de gereedschapsas van richting verandert. Dit gebeurt bij A90 in de buurt, waar B geen betekenis heeft: als een baan over de hartlijn van de tafel gaat terwijl het gereedschap in de richting van die lijn staat, moet B daar een halve omwenteling draaien. Splits de baan of geef het gereedschap een helling weg van de verticaal;
 - een vaste cyclus onder een helling (`G81`-`G89` onder `G43.4`).
 
 ## Het programma in het spel laden
@@ -54,7 +54,7 @@ Kopieer het `.nc`-bestand naar de map waaruit het spel zijn programma's leest, e
 
 ## De eerste veilige test: de testset voor de lege snede
 
-Gebruik eerst de programma's in `docs/tester-kits/horizontal-ab-5axis-mms2/`. Ze houden de punt ten minste 10 mm van een kubus van 100 mm en maken nooit een snede. Lees in de README van die map wat elk programma doet.
+Gebruik eerst de programma's in `docs/tester-kits/horizontal-ab-5axis-mms2/`. Ze houden de punt ten minste 10 mm van een kubus van 100 mm en verspanen nooit iets. Lees in de README van die map wat elk programma doet.
 
 1. Zet een kubus van 100 mm op de tafel, gecentreerd op de B-as. Gebruik een gereedschap met een diameter van ten hoogste 10 mm en een lengte van ten hoogste 80 mm.
 2. Stel bij A0 B0 G54 in op het midden van het bovenvlak van de kubus. **Stel voor de eerste uitvoering G54 Y 100 mm hoger in dan het vlak.** Alles loopt dan 100 mm boven de kubus.
@@ -68,11 +68,11 @@ Gebruik eerst de programma's in `docs/tester-kits/horizontal-ab-5axis-mms2/`. Ze
 - **Richting +B.** In `indexed_faces.nc` brengt de NC-regel `B90.` het vlak van de kubus dat op +X lag (bij A0 B0) naar de spil. Als het vlak -X komt, is het teken van B verkeerd.
 - **Besturing van het gereedschapsmiddelpunt.** In `tcp_cone.nc` moet de punt op één plaats blijven terwijl A en B draaien. In `indexed_faces.nc` moeten de vier vierkanten boven het bovenvlak (B0, B90, B180, B-90) boven dezelfde plaats van de kubus liggen.
 - **B loopt door.** B loopt op tot 270 bij de zijvlakken en tot 360 bij de kegel. B mag bij 180 niet terugdraaien.
-- **Geen botsing.** CamCraft heeft het lichaam van het gereedschap alleen tegen de kubus gecontroleerd. Het kent de vorm van de zwenkarm, de tafel en het spilhuis niet. Houd deze in de gaten wanneer de helling van A richting -45 en richting 90 gaat.
+- **Geen botsing.** CamCraft heeft de gereedschapsbody alleen tegen de kubus gecontroleerd. Het kent de vorm van de zwenkarm, de tafel en het spilhuis niet. Houd deze in de gaten wanneer de helling van A richting -45 en richting 90 gaat.
 
 ## Wat CamCraft hier niet controleert
 
-- `camcraft-sim` kan geen programma's met A- en B-woorden lezen, dus de materiaalsimulatie werkt daar niet op. De tests van de testset controleren met een eigen model het lichaam van het gereedschap tegen de kubus.
+- `camcraft-sim` kan geen programma's met A- en B-woorden lezen, dus de materiaalsimulatie werkt daar niet op. De tests van de testset controleren met een eigen model de gereedschapsbody tegen de kubus.
 - De machinecontrole van CamCraft beoordeelt de slag van A, de gekozen oplossing voor de draaiassen bij elke beweging, en X, Y en Z zoals het programma ze opgeeft (de punt in de nulpuntverschuiving). Ze beoordeelt niet de posities van de sledes onder `G43.4`: het spel zet de punt om in sledeposities, en CamCraft weet niet waar de draaimiddelpunten liggen. Een programma dat de controle doorstaat, kan in het spel toch de grens van een slede bereiken.
 
 ## Open vragen

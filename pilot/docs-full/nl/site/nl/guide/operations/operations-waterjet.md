@@ -43,7 +43,7 @@ Blauw toont de verplaatsing van de bewerking; gestreept oranje toont het aanlope
 | Gangen | Vasthouden met bruggetjes | uit |
 | Contour benaderen / Contour verlaten | Vorm van contour benaderen/verlaten | Boog |
 | Contour benaderen / Contour verlaten | Lengte contour benaderen / Lengte contour verlaten | 3 / 2 |
-| Voedingen | Voeding bij snijden | 100 |
+| Voedingen | Snijvoeding | 100 |
 | Voedingen | Tijd voor doorsteken / Vertraging abrasief | 1 / 0 |
 
 **Snijvoeg.** De baan is het hart van de straal: elke snijbeweging ligt op een halve snijvoeg van het stuk, aan de afvalzijde. Er wordt één snede door de volle plaatdikte gemaakt, met de baan op de hoogte van de bovenkant van de plaat; er zijn geen dieptestappen.
@@ -54,9 +54,9 @@ Blauw toont de verplaatsing van de bewerking; gestreept oranje toont het aanlope
 
 **Aan- en uitloop.** Het doorsteken gebeurt in het afval. Een aanloop of uitloop waarvoor naast het stuk geen ruimte is, wordt ingekort, en bij een krap gat vindt het doorsteken in het midden plaats.
 
-**Aanzetten.** Geef de gegevens voor de snede op voor het materiaal en de plaatdikte volgens het recept van de spuitmond. De standaardaanzet en de standaardtijd voor doorsteken zijn alleen een veilig beginpunt.
+**Aanzetten.** Geef de snijgegevens op voor het materiaal en de plaatdikte volgens het recept van de spuitmond. De standaardaanzet en de standaardtijd voor doorsteken zijn alleen een veilig beginpunt.
 
-**Veelvoorkomende weigeringen:** "waterjet profile: no contour to cut" (waterstraalprofiel: geen contour om te snijden); "waterjet profile: the sheet's bottom (...) stands above its top (...)" (waterstraalprofiel: de onderkant van de plaat ligt boven de bovenkant); "the kerf width must be a positive number (it is ...)" (de snijvoegbreedte moet een positief getal zijn); "the cut feed must be a positive number (it is ...)" (de aanzet voor de snede moet een positief getal zijn).
+**Veelvoorkomende weigeringen:** "waterjet profile: no contour to cut" (waterstraalprofiel: geen contour om te snijden); "waterjet profile: the sheet's bottom (...) stands above its top (...)" (waterstraalprofiel: de onderkant van de plaat ligt boven de bovenkant); "the kerf width must be a positive number (it is ...)" (de snijvoegbreedte moet een positief getal zijn); "the cut feed must be a positive number (it is ...)" (de snijvoeding moet een positief getal zijn).
 
 ---
 

@@ -213,15 +213,10 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 546,
-    "ok": 407,
-    "other_sense": 135,
+    "uses": 575,
+    "ok": 431,
+    "other_sense": 141,
     "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "3573202677212b23",
-      "term": "path"
-     },
      {
       "page": "brother-hs70a-first-test.md",
       "hash": "334b29570a1aead2",

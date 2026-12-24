@@ -21,7 +21,7 @@ Het hoofdstuk [CAM-grondbeginselen](@/guide/fundamentals/_index.md) legt de vers
 
 Zie [Veelgebruikte werkwijzen](@/guide/getting-started/workflows.md) voor stappenplannen voor taken (vlakfrezen, haaks bewerken in twee opspanningen, pockets, gaten, draaibank, opnieuw posten).
 
-[Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md) behandelt het aanmaken van gereedschap, gereedschaps- en beitelhouders, modulaire lichamen, nummers in de besturing en het importeren en exporteren van bibliotheken.
+[Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md) behandelt het aanmaken van gereedschap, gereedschaps- en beitelhouders, modulaire body's, nummers in de besturing en het importeren en exporteren van bibliotheken.
 
 [AI gebruiken met CamCraft](@/guide/automate/ai.md) legt uit hoe u een aanbieder instelt en behandelt externe agents, uitgewerkte CAM-taken, het ongedaan maken van een beurt en de bevestiging van het posten.
 
