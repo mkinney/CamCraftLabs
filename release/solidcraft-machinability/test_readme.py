@@ -95,7 +95,8 @@ class ReadmeText(unittest.TestCase):
         self.assertEqual(len(commands), int(size))
         words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
                  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
-                 "eighteen", "nineteen", "twenty"]
+                 "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three",
+                 "twenty-four", "twenty-five"]
         self.assertLess(len(commands), len(words), "spell out the new command count here")
         steps = " ".join(section(readme(), "Install in SolidCraft").split())
         self.assertIn(f"{words[len(commands)]} SolidCraft commands", steps)

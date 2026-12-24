@@ -16,7 +16,10 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// the design are the "Apply fix" entries': `solid.fillet` (CamCraftLabs#264), and
 /// `solid.cylinder`, `solid.offset_face` and `timeline.edit` for the holes and radii
 /// (CamCraftLabs#312), which read the feature of a radius with `inspect.face_kernel_info` and
-/// `timeline.inspect`. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
+/// `timeline.inspect`. **Show jaws** (CamCraftLabs#1085) draws the fixture bodies of the jaws:
+/// `solid.box`, `solid.cylinder`, `solid.combine`, `solid.move`, `solid.remove` and
+/// `appearance.assign`, and `file.export` rates a design whose fixtures are left out of the
+/// rating. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
 /// `command_group`), so `file` stays the only group asked for. `view.fit` frames the faces a
 /// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
 /// after the run (its `docs/plugins.md`, "View commands"). `storage.get` and `storage.set` read
@@ -28,9 +31,15 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// (CamCraftLabs#461, partial.rs). `timeline.redefine` turns the Fillet feature of a round outside
 /// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
 /// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
-pub const COMMANDS: [&str; 16] = [
+pub const COMMANDS: [&str; 22] = [
     "inspect.measure",
     "file.export_step",
+    "file.export",
+    "solid.box",
+    "solid.combine",
+    "solid.move",
+    "solid.remove",
+    "appearance.assign",
     "model.faces",
     "select.set",
     "solid.fillet",
@@ -70,7 +79,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 23] = [
+pub const ENTRIES: [(&str, &str, &str); 24] = [
     ("rate", "entry.rate.title", "entry.rate.text"),
     ("show", "entry.show.title", "entry.show.text"),
     ("settings", "entry.settings.title", "entry.settings.text"),
@@ -145,14 +154,22 @@ pub const ENTRIES: [(&str, &str, &str); 23] = [
         "entry.tap-confirm.title",
         "entry.tap-confirm.text",
     ),
+    // The panel's Show jaws button (CamCraftLabs#1085).
+    (
+        crate::jaws::ENTRY,
+        "entry.show-jaws.title",
+        "entry.show-jaws.text",
+    ),
 ];
 /// The buttons at the top of the panel (here and below, the entry and the text id of the label): always there, above the rating (CamCraftLabs#309), with
 /// **Edit intent** for the design's machining intent (CamCraftLabs#396), **Export report**
 /// for a shop report (CamCraftLabs#574), and **Confirm threads** for the rating's tap drill
 /// proposals (CamCraftLabs#616).
-pub const TOP_BUTTONS: [(&str, &str); 6] = [
+pub const TOP_BUTTONS: [(&str, &str); 7] = [
     ("rate", "button.rate"),
     ("fix-all", "entry.fix-all.title"),
+    // Show jaws (CamCraftLabs#1085): the vise jaws of the ways to hold round the part.
+    ("show-jaws", "button.show-jaws"),
     ("report-save", "button.report-save"),
     ("settings", "entry.settings.title"),
     (crate::tapped::ENTRY, "entry.tap-confirm.title"),
@@ -298,6 +315,12 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     entries.push(
         json!({"name": crate::tapped::ENTRY, "effect": "edit", "job": true,
      "input_schema": named(crate::tapped::ENTRY, crate::tapped::schema())?}),
+    );
+    // **Show jaws** (CamCraftLabs#1085): draws the vise jaws of the ways to hold round the part
+    // as fixture bodies, in one undo step; a panel button and an entry a script calls.
+    entries.push(
+        json!({"name": crate::jaws::ENTRY, "effect": "edit", "job": true,
+     "input_schema": named(crate::jaws::ENTRY, crate::jaws::schema()?)?}),
     );
     Ok(json!({
         "id": ID,
