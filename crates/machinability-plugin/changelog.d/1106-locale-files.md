@@ -1,0 +1,1 @@
+- The translated texts are now files that a build reads (`locales/<language>/`), checked for changed numbers, units and codes. The plugin itself stays English until SolidCraft tells plugins the user's language (Refs #1106).

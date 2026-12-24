@@ -15,7 +15,7 @@ class DeployCleanTests(unittest.TestCase):
     def test_the_cache_action_clears_both_folders_after_the_restore(self):
         text = ACTION.read_text(encoding="utf-8")
         self.assertIn(CLEAR, text)
-        self.assertLess(text.index("uses: actions/cache@"), text.index(CLEAR))
+        self.assertLess(text.index("uses: actions/cache/restore@"), text.index(CLEAR))
 
     def test_each_job_that_stages_the_site_restores_the_cache_first(self):
         found = 0
