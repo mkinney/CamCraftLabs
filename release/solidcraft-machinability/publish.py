@@ -37,6 +37,9 @@ the finish path of 5, it runs the read-only checks and stops).
 
     python3 -I publish.py --commit <sha> --tag v1.0.0 --notes notes.md [--go]
 
+A plugin whose code is in another repository (plugins.SOURCES, CamCraftLabs#1166) takes --commit from
+there and the release folder and the tool from --labs-commit; each must be on its repository's main.
+
 Original script.
 """
 
@@ -59,12 +62,14 @@ import dry_run  # noqa: E402
 from release_args import bare, check_args, must_be_newer, need_tar_filters, newest  # noqa: E402
 from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
+import source_repo  # noqa: E402
 import plugins  # noqa: E402  (--plugin: one of plugins.PLUGINS, machinability by default, CamCraftLabs#371)
 import workshop  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
 GUIDE = plugins.GUIDES[dry_run.PLUGIN_ID]
+SOURCE_REPO = source_repo.LABS
 
 
 class Shell:
@@ -89,10 +94,10 @@ def on_main(sh, commit):
     return f"source: CamCraftLabs {commit} is on main"
 
 
-def snapshot(sh, commit, dest):
+def snapshot(sh, commit, dest, root=ROOT):
     """The files of `commit`, without touching any checkout."""
     archive = dest + ".tar"
-    sh.run(["git", "-C", ROOT, "archive", "--format=tar", "-o", archive, commit])
+    sh.run(["git", "-C", root, "archive", "--format=tar", "-o", archive, commit])
     os.makedirs(dest)
     with tarfile.open(archive) as t:
         t.extractall(dest, filter="data")
@@ -105,9 +110,10 @@ def plugin_release(sh, src, *args):
     return sh.run(cmd + list(args)).stdout
 
 
-def build(sh, src, work, tag, cli):
+def build(sh, src, work, tag, cli, code=None):
+    """`src` has the release folder and the tool; `code` is the plugin's code when it is elsewhere."""
     pkg, dist = os.path.join(work, "package"), os.path.join(work, "dist")
-    sh.run(["sh", os.path.join(src, REL, "build-package.sh"), pkg])
+    sh.run(["sh", os.path.join(src, REL, "build-package.sh"), pkg, *([code] if code else [])])
     out = plugin_release(sh, src, "package", "--dir", pkg, "--tag", tag, "--repo", PLUGIN_REPO, "--out", dist)
     info = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
     missing = [k for k in ("id", "version", "asset", "sha256") if k not in info]
@@ -191,7 +197,7 @@ def commit_repo(sh, repo, tag, commit):
     user = json.loads(sh.run(["gh", "api", "user"]).stdout)
     # GitHub's private address for the account, so no e-mail goes public.
     email = f"{user['id']}+{user['login']}@users.noreply.github.com"
-    message = f"Release {tag} from CamCraftLabs {commit[:12]}"
+    message = f"Release {tag} from {source_repo.name_of(SOURCE_REPO)} {commit[:12]}"
     who = ["-c", f"user.name={user['login']}", "-c", f"user.email={email}"]
     sh.run(["git", *who, "commit", "--quiet", "-m", message], cwd=repo)
     return True
@@ -207,12 +213,12 @@ def push(sh, repo, tag, exists):
     sh.run(["git", "push", "--quiet", "origin", tag], cwd=repo)
 
 
-def source_commit(sh, tag):
-    """The CamCraftLabs commit that the plugin repository's source.toml names
-    at `tag`, or None."""
+def source_commit(sh, tag, key="commit"):
+    """The commit that the plugin repository's source.toml names at `tag` as
+    `commit` or `labs_commit`, or None."""
     out = sh.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
                   f"repos/{PLUGIN_REPO}/contents/source.toml?ref={tag}"]).stdout
-    m = re.search(r'(?m)^commit = "([0-9a-f]{40})"$', out)
+    m = re.search(rf'(?m)^{key} = "([0-9a-f]{{40}})"$', out)
     return m.group(1) if m else None
 
 
@@ -254,7 +260,7 @@ def check_published(sh, src, work, tag):
                           "--stage", "published", "--latest-tag", latest).strip()
 
 
-def finish_published(sh, a, work, released):
+def finish_published(sh, a, work, released, labs_commit):
     """The tag is the repository's latest published release: an earlier run
     stopped after the release job published it, before this script checked the
     release and ran the dry run. The release is out and a pushed tag is never
@@ -273,13 +279,16 @@ def finish_published(sh, a, work, released):
                          f"release by hand ({GUIDE})")
     built_from = source_commit(sh, a.tag)
     if built_from != a.commit:
-        raise SystemExit(f"{a.tag} is published from CamCraftLabs {built_from}, not --commit {a.commit}: "
+        raise SystemExit(f"{a.tag} is published from {source_repo.name_of(SOURCE_REPO)} {built_from}, not --commit "
+                         f"{a.commit}: a pushed tag is never moved, so raise the version for another commit")
+    if SOURCE_REPO != source_repo.LABS and source_commit(sh, a.tag, "labs_commit") != labs_commit:
+        raise SystemExit(f"{a.tag} is published with another CamCraftLabs commit than --labs-commit {labs_commit}: "
                          "a pushed tag is never moved, so raise the version for another commit")
     if not a.go:
         raise SystemExit(f"{a.tag} is already published from {a.commit}: run again with --go to finish "
                          "its check and the dry run")
     src = os.path.join(work, "src")
-    snapshot(sh, a.commit, src)
+    snapshot(sh, labs_commit, src)
     report = [f"{a.tag} is the latest published release from {a.commit} and its tag is the "
               "repository's main: finishing the check and the dry run"]
     if a.notes:
@@ -302,28 +311,36 @@ def release(sh, a, work, today):
     if a.notes:
         with open(a.notes) as f:
             notes = f.read()
-    report = []
-    report.append(on_main(sh, a.commit))
+    labs_commit, clone = source_repo.labs_commit_of(SOURCE_REPO, a.commit, a.labs_commit), None
+    report = [on_main(sh, labs_commit)]
+    if SOURCE_REPO != source_repo.LABS:
+        clone = source_repo.clone_on_main(sh, SOURCE_REPO, a.commit, work)
+        report.append(f"code: {SOURCE_REPO} {a.commit} is on its main")
     exists = repo_exists(sh)
     released = released_tags(sh) if exists else []
     if newest(released) == a.tag:
         # Already published: finish it, not "raise the version", which would
         # hide a public release whose check and dry run never ran.
-        return finish_published(sh, a, work, released)
+        return finish_published(sh, a, work, released, labs_commit)
     must_be_newer(a.tag, released)
     previous = newest(released)
     tagged = remote_tag(sh, a.tag) if exists else None
     if tagged:
         report.append(f"{a.tag} is already pushed with no release: finishing that release")
     src = os.path.join(work, "src")
-    snapshot(sh, a.commit, src)
-    info = build(sh, src, work, a.tag, a.cli)
+    snapshot(sh, labs_commit, src)
+    code = os.path.join(work, "code") if clone else None
+    if clone:
+        snapshot(sh, a.commit, code, clone)
+    info = build(sh, src, work, a.tag, a.cli, code)
     report.append(f"built and tested here: {info['asset']} sha256:{info['sha256']} (plugin test, plugin check)")
     repo = os.path.join(work, "repo")
     dropped = fill_repo(sh, src, repo, exists)
     if dropped:
         report.append(f"removed from {PLUGIN_REPO}, not allowed there: {', '.join(dropped)}")
     set_source(repo, a.commit)
+    if clone:
+        set_source(repo, labs_commit, "labs_commit")
     add_notes(repo, bare(a.tag), notes, today)
     plugin_release(sh, src, "notes", "--changelog", os.path.join(repo, "CHANGELOG.md"), "--tag", a.tag)
     workshop.write_for(repo, PLUGIN_ID, info["zip"], info["asset"], a.tag)
@@ -350,7 +367,8 @@ def release(sh, a, work, today):
 
 def main(argv, sh=None, today=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--commit", required=True, help="the CamCraftLabs main commit to release")
+    p.add_argument("--commit", required=True, help="the main commit to release, of the repository with the code")
+    p.add_argument("--labs-commit", help="the CamCraftLabs main commit, only when the code is elsewhere")
     p.add_argument("--tag", required=True, help="the release tag, v1.2.3; plugin.json's version must be 1.2.3")
     p.add_argument("--notes", help="file with the CHANGELOG.md text for this version")
     p.add_argument("--cli", default="solidcraft-cli", help="SolidCraft's command line")

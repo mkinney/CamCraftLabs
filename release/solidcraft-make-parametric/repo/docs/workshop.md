@@ -55,7 +55,8 @@ parameters and sets feature and sketch values, as you could by hand.
   [README](https://github.com/mkinney/solidcraft-make-parametric#readme).
 - The other CamCraft Labs plugins:
   [Machinability](https://github.com/mkinney/solidcraft-machinability) rates a part for 3-axis
-  milling, and [Moldability](https://github.com/mkinney/solidcraft-moldability) checks it for
-  molding and casting.
+  milling, [Moldability](https://github.com/mkinney/solidcraft-moldability) checks it for
+  molding and casting, and [nc2sc](https://github.com/mkinney/solidcraft-nc2sc) opens a G-code
+  program as the part it cuts.
 - Questions, bugs and ideas:
   [open an issue](https://github.com/mkinney/solidcraft-make-parametric/issues/new/choose).
