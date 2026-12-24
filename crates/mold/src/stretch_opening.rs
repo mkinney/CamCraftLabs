@@ -33,6 +33,56 @@ fn normal(f: &Face, out: V) -> (V, bool) {
     (sum, all && len(sum) > 0.0)
 }
 
+/// A flat face at the opening that stands square to `out` (within `OFF_SQUARE`): the one with the
+/// greatest area, when the part has one. The way out is then taken as square to that face: a lean
+/// of up to about half a degree is how far a direction typed with two decimals can be off
+/// (CamCraftLabs#1219; docs/tools/mold-stretch.md). `out` is a unit vector.
+pub(crate) fn square_to(brep: &Brep, out: V) -> Option<V> {
+    let height = |p: &V| dot(*p, out);
+    let top = brep
+        .faces
+        .iter()
+        .flat_map(|f| &f.vertices)
+        .map(height)
+        .fold(f64::MIN, f64::max);
+    let mut best: Option<(f64, V)> = None;
+    for f in &brep.faces {
+        let (sum, all) = normal(f, out);
+        if !all {
+            continue;
+        }
+        let n = unit(sum);
+        let Some(p) = f.vertices.iter().find(|p| top - height(p) < FLAT_MM) else {
+            continue;
+        };
+        // The face lies at the opening, falls away by no more than the mesh is off, is flat, and
+        // stands square to the way out.
+        let near = |q: &V| top - height(q) < LEAST_DEPTH_MM + OFF_SQUARE * len(sub(*q, *p));
+        let flat = len(cross(n, out)) <= OFF_SQUARE
+            && f.vertices.iter().all(near)
+            && f.vertices
+                .iter()
+                .all(|q| dot(sub(*q, *p), n).abs() < FLAT_MM);
+        if !flat {
+            continue;
+        }
+        let area: f64 = f
+            .triangles
+            .iter()
+            .filter_map(|t| {
+                let [Some(a), Some(b), Some(c)] = t.map(|i| f.vertices.get(i)) else {
+                    return None;
+                };
+                Some(len(cross(sub(*b, *a), sub(*c, *a))) / 2.0)
+            })
+            .sum();
+        if best.is_none_or(|(a, _)| area > a) {
+            best = Some((area, n));
+        }
+    }
+    best.map(|(_, n)| n)
+}
+
 /// The corners moved so far, found again by their place.
 #[derive(Default)]
 struct Corners(HashSet<[i64; 3]>);
