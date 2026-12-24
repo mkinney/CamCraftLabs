@@ -1,6 +1,7 @@
 //! Rays in any direction against a mesh, answered from a tree of boxes around its triangles: the
 //! same answers as testing every triangle (`Mesh::hit` gives the nearest hit and, of equal
-//! hits, the triangle listed first), testing only the triangles whose box the ray passes.
+//! hits, the triangle listed first), testing only the triangles whose box the ray passes. The
+//! same tree finds the triangle nearest to a point (`Mesh::nearest`, CamCraftLabs#1063).
 //! Needed for parts of hundreds of faces (CamCraftLabs#315: a 500-face part ran out of the
 //! plugin's fuel, its wall checks casting each ray at every triangle). Provenance: a bounding
 //! volume hierarchy split at the median, a textbook ray-casting speed-up; our own code.
@@ -189,5 +190,68 @@ impl Bvh {
         self.walk(o, d, &|| f64::INFINITY, &mut |i| {
             tris.get(i).and_then(|t| ray_tri(o, d, t)).is_some()
         })
+    }
+
+    /// The square of the distance from `p` to node `n`'s box (0 inside it).
+    fn box_dist2(&self, n: usize, p: V) -> f64 {
+        let node = &self.nodes[n];
+        let gx = (node.lo[0] - p[0]).max(p[0] - node.hi[0]).max(0.0);
+        let gy = (node.lo[1] - p[1]).max(p[1] - node.hi[1]).max(0.0);
+        let gz = (node.lo[2] - p[2]).max(p[2] - node.hi[2]).max(0.0);
+        gx * gx + gy * gy + gz * gz
+    }
+
+    /// `Mesh::nearest` over the triangle indices: of the triangles `i` with `gap(i, most)` below
+    /// `below`, the one of least gap, the lowest index of equal ones, as testing every triangle
+    /// in order gives. `gap(i, most)` is the distance from `p` to triangle `i`, or anything above
+    /// `most` when that is above `most`. The boxes are padded far above rounding, so a box
+    /// farther than the best so far holds no triangle that is nearer or as near. The best so far
+    /// starts at the triangle `seed`, when it is given and nearer than `below`.
+    pub fn nearest(
+        &self,
+        p: V,
+        below: f64,
+        seed: Option<usize>,
+        gap: &mut dyn FnMut(usize, f64) -> f64,
+    ) -> Option<(usize, f64)> {
+        if self.nodes.is_empty() {
+            return None;
+        }
+        // The best so far: found, its index and its gap (`below` until one is found).
+        let (mut found, mut at, mut most) = (false, 0usize, below);
+        if let Some(i) = seed {
+            let d = gap(i, below);
+            if d < below {
+                (found, at, most) = (true, i, d);
+            }
+        }
+        let mut stack: Vec<(usize, f64)> = Vec::with_capacity(64);
+        stack.push((0, self.box_dist2(0, p)));
+        while let Some((n, near)) = stack.pop() {
+            if near > most * most {
+                continue;
+            }
+            let node = &self.nodes[n];
+            if node.count > 0 {
+                for &i in &self.order[node.start..node.start + node.count] {
+                    let d = gap(i, most);
+                    if d < most || (found && d == most && i < at) {
+                        (found, at, most) = (true, i, d);
+                    }
+                }
+            } else {
+                let (l, r) = (node.left, node.right);
+                let (dl, dr) = (self.box_dist2(l, p), self.box_dist2(r, p));
+                // The nearer child is looked at first.
+                if dl <= dr {
+                    stack.push((r, dr));
+                    stack.push((l, dl));
+                } else {
+                    stack.push((l, dl));
+                    stack.push((r, dr));
+                }
+            }
+        }
+        found.then_some((at, most))
     }
 }
