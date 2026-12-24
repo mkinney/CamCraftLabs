@@ -140,11 +140,16 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             Ok(())
         }
+        Some("stretch") => {
+            print!("{}", mold::stretch_cli::run(&args[1..])?);
+            Ok(())
+        }
         _ => Err(format!(
-            "{}{}\n{}",
+            "{}{}\n{}\n{}",
             t("cli.check.usage"),
             t("cli.make.usage"),
-            t("cli.render.usage")
+            t("cli.render.usage"),
+            t("cli.stretch.usage")
         )),
     }
 }
