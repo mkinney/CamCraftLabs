@@ -166,7 +166,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` imprimeix cada argument en una línia pròpia.) `importTools` accepta el mode `"add"`, `"update"` o `"replace"`, `holders` opcional, `format` opcional (`"auto"`, `"camtools"`, `"pathpilot"` o `"hurco"`) i `units` opcional (`"mm"` o `"inch"`). `exportTools` també accepta `format` i `units` opcionals (o detecta els fitxers `.csv` de PathPilot i `.TCM` de Hurco a partir de l'extensió del camí). El resultat té `warnings`: cada eina per a la qual un fitxer `.TCM` de Hurco omet la longitud de l'eina des de la línia de referència del capçal. Llegiu [Eines i biblioteques d'eines](@/guide/set-up/tools.md) abans de substituir una biblioteca. Aquesta pàgina explica els formats admesos, els nombres d'eina i els rebutjos d'importació. Exporteu-ne una còpia abans d'una substitució quan necessiteu conservar la biblioteca actual.
+(`cam.log` imprimeix cada argument en una línia pròpia.) `importTools` accepta el mode `"add"`, `"update"` o `"replace"`, `holders` opcional, `format` opcional (`"auto"`, `"camtools"`, `"pathpilot"` o `"hurco"`) i `units` opcional (`"mm"` o `"inch"`). `exportTools` també accepta `format` i `units` opcionals (o detecta els fitxers `.csv` de PathPilot i `.TCM` de Hurco a partir de l'extensió del camí). El resultat té `warnings`: cada eina per a la qual un fitxer `.TCM` de Hurco omet la longitud de l'eina des de la línia de referència del capçal. Llegiu [Eines i biblioteques d'eines](@/guide/set-up/tools.md) abans de substituir una biblioteca. Aquesta pàgina explica els formats admesos, els nombres d'eina i els rebuigs d'importació. Exporteu-ne una còpia abans d'una substitució quan necessiteu conservar la biblioteca actual.
 
 Generar un projecte i passar-lo pel postprocessador (`scratch/job.js`):
 
@@ -201,7 +201,7 @@ $ echo $?
 | 3 | només `--ui`: no ha respost cap finestra en execució (o els fitxers d'enllaç són obsolets o no verificats); no s'ha executat res | mode de finestra activa |
 | 4 | només `--ui`: la finestra està ocupada amb una altra crida; no s'ha executat res | mode de finestra activa |
 
-Els rebutjos s'imprimeixen a stderr, i una execució del postprocessador rebutjada no escriu cap fitxer.
+Els rebuigs s'imprimeixen a stderr, i una execució del postprocessador rebutjada no escriu cap fitxer.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)

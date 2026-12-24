@@ -1,6 +1,6 @@
 +++
 title = "Operacions de fresatge 3D"
-description = "Una secció per a cada tipus de fresatge 3D: per a què serveix, els paràmetres principals i els valors per defecte, què selecciona i els rebutjos que és més probable que trobeu."
+description = "Una secció per a cada tipus de fresatge 3D: per a què serveix, els paràmetres principals i els valors per defecte, què selecciona i els rebuigs que és més probable que trobeu."
 weight = 2
 aliases = ["guide/operations-3d/"]
 +++
@@ -19,7 +19,7 @@ Els tres tipus treballen a partir del model mateix: l'àrea on treballen és l'o
 
 **Canvi de fitxer incompatible:** la protecció Do not touch utilitza la versió 73 del format de projecte. Les compilacions que només llegeixen la versió 72 o anteriors rebutgen el fitxer més nou en lloc de descartar la protecció. Els projectes antics es carreguen amb la protecció buida. Conserveu una còpia antiga per quan necessiteu una compilació antiga.
 
-En una fase de fresatge alineada amb la peça, **3D Pocket**, **3D Adaptive** i **3D Finish** llegeixen el model, les altures i els controls d'àrea en el sistema de referència d'aquesta fase. S'hi admeten les cares d'origen seleccionades i els controls de Boundary. Això no habilita la inclinació del pla d'operació ni altres tipus no verificats; aquests continuen rebent rebutjos que els anomenen. Consulteu [Fases](@/guide/set-up/setups.md).
+En una estacada de fresatge alineada amb la peça, **3D Pocket**, **3D Adaptive** i **3D Finish** llegeixen el model, les altures i els controls d'àrea en el sistema de referència d'aquesta estacada. S'hi admeten les cares d'origen seleccionades i els controls de Boundary. Això no habilita la inclinació del pla d'operació ni altres tipus no verificats; aquests continuen rebent rebuigs que els anomenen. Consulteu [Estacades](@/guide/set-up/setups.md).
 
 Cada tipus comprova la seva eina: la caixera 3D Pocket talla amb una fresa cilíndrica plana, de mitja bola o tòrica; l'acabat 3D Finish, amb una fresa de mitja bola (o, només en el seu patró Waterline, una fresa cilíndrica plana o tòrica); Deburr, amb una fresa per fer xamfrans. Una eina incorrecta per a l'operació es rebutja amb un missatge que l'anomena ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), i a un document sense cap eina adequada se li indica que n'afegeixi una a la biblioteca d'eines.
 
@@ -27,7 +27,7 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 
 <a id="3d-pocket"></a>
 
-## Caixera 3D
+## 3D Pocket (caixera)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -60,7 +60,7 @@ Una trajectòria de desbast de tot el model buida fins al contorn del material e
 | Lead in / Lead out | Entrada | Helix, radi segons la mida de l'eina (1 sense eina); també hi ha disponibles Plunge, Ramp (rampa) i Arc |
 | Lead in / Lead out | Entre passades / Entre nivells | Mantenir avall / Pla de seguretat |
 
-Adaptive planifica cada nivell amb una càrrega constant; un nivell que el seu planificador rebutja es talla amb Offset rings, i la trajectòria ho indica. Un nivell així comença els anells allà on indica **Pass starts at** (on comença la passada: Inside o Outside); amb Auto conserva l'ordre d'Offset rings, i una nota de la trajectòria indica el costat. Amb Adaptive, **Method** tria Spiral (espiral) o Trochoidal (trocoidal). Trochoidal buida cada nivell amb bucles que es mantenen dins de l'àrea d'aquell nivell. Els bucles entren amb la seva pròpia hèlix de mandrinat i s'uneixen per sobre del pla de reculada, de manera que els paràmetres Entry i d'unió no es llegeixen en un nivell trocoidal. Un nivell que els bucles no poden tallar es talla amb la planificació Spiral, i la trajectòria n'indica la Z. Offset shells i el desbast Rest roughing mantenen Offset rings. **Offset shells** permet que els anells segueixin la superfície del model entre nivells, de manera que una paret molt dreta es talla com en un contornejat a Z constant en lloc de quedar esglaonada. **Rest roughing** afegeix al final una sèrie de nivells a mig pas per al que els nivells deixen sense tallar. **Feed optimization** redueix l'avanç a les mossegades més fortes per sota de l'avanç programat (mai per sobre).
+Adaptive planifica cada nivell amb una càrrega constant; un nivell que el seu planificador rebutja es talla amb Offset rings, i la trajectòria ho indica. Un nivell així comença els anells allà on indica **Pass starts at** (on comença la passada: Inside o Outside); amb Auto conserva l'ordre d'Offset rings, i una nota de la trajectòria indica el costat. Amb Adaptive, **Method** tria Spiral (espiral) o Trochoidal (trocoïdal). Trochoidal buida cada nivell amb bucles que es mantenen dins de l'àrea d'aquell nivell. Els bucles entren amb la seva pròpia hèlix del forat d'entrada i s'uneixen per sobre del pla de reculada, de manera que els paràmetres Entry i d'unió no es llegeixen en un nivell trocoïdal. Un nivell que els bucles no poden tallar es talla amb la planificació Spiral, i la trajectòria n'indica la Z. Offset shells i el desbast Rest roughing mantenen Offset rings. **Offset shells** permet que els anells segueixin la superfície del model entre nivells, de manera que una paret molt dreta es talla com en un contornejat a Z constant en lloc de quedar esglaonada. **Rest roughing** afegeix al final una sèrie de nivells a mig pas per al que els nivells deixen sense tallar. **Feed optimization** redueix l'avanç a les mossegades més fortes per sota de l'avanç programat (mai per sobre).
 
 **L'amplada de tall més gran.** Zigzag i Auto admeten una amplada de tall fins al diàmetre de l'eina. Waterline n'admet menys, perquè una de més gran pot deixar un pilar al mig de la caixera. El límit depèn de la punta de l'eina:
 
@@ -77,7 +77,7 @@ Quan **3D Adaptive** recorre a Offset rings, genera un avís **Adaptive fell bac
 
 **Moviments d'unió al costat de material en brut sobrant.** Quan una operació anterior ha deixat material en brut en una paret (per exemple, un sobregruix, o una eina massa ampla per a una cantonada), un moviment d'unió que baixa al costat d'aquesta paret no el travessa en avanç ràpid. Baixa en avanç ràpid fins just per sobre del material en brut sobrant i continua amb l'avanç de penetració, sobre la mateixa línia. Amb una fresa de mitja bola o tòrica, la cantonada de l'eina també compta: un moviment ràpid en què la cantonada arrodonida escombraria a través del material en brut sobrant al costat de la paret es fa amb avanç de la mateixa manera. Les notes de la trajectòria ho indiquen, i Verify rebutja, amb un missatge que l'esmenta, un moviment ràpid a través d'aquest material que encara quedi en un programa.
 
-**Rebutjos habituals:** "nothing to cut: the model fills the pocket at every level" (no hi ha res per tallar: el model omple la caixera a tots els nivells); "nothing left to cut - the operations ahead in the program already machined this area" (no queda res per tallar: les operacions anteriors del programa ja han mecanitzat aquesta àrea); "helix radius must be positive and at most the tool radius" (el radi de l'hèlix ha de ser positiu i com a màxim el radi de l'eina); "optimal load must be in (0, 50] % of the tool diameter" (la càrrega òptima ha de ser dins d'aquest interval del diàmetre de l'eina); "retract plane sits inside the material" (el pla de reculada és dins del material).
+**Rebuigs habituals:** "nothing to cut: the model fills the pocket at every level" (no hi ha res per tallar: el model omple la caixera a tots els nivells); "nothing left to cut - the operations ahead in the program already machined this area" (no queda res per tallar: les operacions anteriors del programa ja han mecanitzat aquesta àrea); "helix radius must be positive and at most the tool radius" (el radi de l'hèlix ha de ser positiu i com a màxim el radi de l'eina); "optimal load must be in (0, 50] % of the tool diameter" (la càrrega òptima ha de ser dins d'aquest interval del diàmetre de l'eina); "retract plane sits inside the material" (el pla de reculada és dins del material).
 
 Quan queda espai però la fresa no hi cap, el missatge de rebuig indica el diàmetre de l'eina i el sobregruix. Feu servir una eina més petita o reduïu el sobregruix només si la tasca ho permet. Això és diferent d'un model que omple tots els nivells, on no hi ha cap objectiu per buidar.
 
@@ -224,7 +224,7 @@ L'angle mínim d'aresta treu els plecs convexos poc marcats del conjunt automàt
 
 **Unreachable edges** determina què es fa amb les arestes més inclinades del que el con pot assolir. **Skip with note** les deixa i informa del nombre d'arestes omeses. **Refuse** atura la generació, indica el nombre i no deixa cap trajectòria de l'eina. Les arestes fora de la finestra d'alçada no hi compten. Llegiu les notes abans de postprocessar.
 
-**Rebutjos habituals:** "Deburr rides its cone over the edge - it needs a chamfer mill" (Deburr fa passar el con per l'aresta: necessita una fresa per a xamfrà); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (el trencament puja pel flanc del con més enllà del que permet la part tallant de l'eina); "deburr found no exposed edge inside the programmed window" (no s'ha trobat cap aresta exposada dins la finestra programada); "deburr clearance plane below the window top - the plunge would start inside the cut" (el pla de seguretat és per sota de la part superior de la finestra: la penetració començaria dins del tall).
+**Rebuigs habituals:** "Deburr rides its cone over the edge - it needs a chamfer mill" (Deburr fa passar el con per l'aresta: necessita una fresa per a xamfrà); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (el trencament puja pel flanc del con més enllà del que permet la part tallant de l'eina); "deburr found no exposed edge inside the programmed window" (no s'ha trobat cap aresta exposada dins la finestra programada); "deburr clearance plane below the window top - the plunge would start inside the cut" (el pla de seguretat és per sota de la part superior de la finestra: la penetració començaria dins del tall).
 
 Deburr admet un punt de partida i un punt de sortida. La cadena més propera al punt de partida es talla primer, començant pel seu extrem més proper. La cadena més propera al punt de sortida es talla l'última. Una selecció impossible es rebutja, i el missatge l'anomena. Això inclou el cas d'un punt de partida i un punt de sortida en una mateixa cadena mentre queden altres cadenes.
 

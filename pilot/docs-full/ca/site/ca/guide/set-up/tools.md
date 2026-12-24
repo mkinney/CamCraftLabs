@@ -61,7 +61,7 @@ La previsualització 3D de la finestra Tool library dibuixa llavis helicoïdals 
 
 Un **Waterjet nozzle** és un tipus d'eina per a màquines de tall per raig d'aigua (vegeu [Tipus de màquines](@/guide/check-and-post/machines.md)).
 
-**Les eines de tall per a ranures en T, per a xaveteres i de cua d'oreneta** tallen una contrasortida, amb una operació [Contrasortida de ranura](@/guide/operations/operations-2d.md#slot-undercut). El diàmetre és el del capçal de l'eina, la longitud de la part tallant és l'alçada d'aquest capçal, i el diàmetre i la longitud del mànec són els del coll. Una eina de cua d'oreneta també té un **Flank angle**, l'angle entre la seva cara inferior i el seu flanc, i un **Corner radius**, el radi de la cantonada de la punta. El capçal de l'eina és més ample a l'equador d'aquesta cantonada, un radi de cantonada per sobre de la punta; un radi de cantonada de 0 és una cantonada viva. La geometria de la contrasortida, les comprovacions de talls no desitjats dins de la peça i la simulació del material en brut llegeixen el radi de cantonada, i l'editor d'eines el mostra.
+**Les eines de tall per a ranures en T, per a xaveteres i de cua d'oreneta** tallen una contrasortida, amb una operació [Slot Undercut](@/guide/operations/operations-2d.md#slot-undercut). El diàmetre és el del capçal de l'eina, la longitud de la part tallant és l'alçada d'aquest capçal, i el diàmetre i la longitud del mànec són els del coll. Una eina de cua d'oreneta també té un **Flank angle**, l'angle entre la seva cara inferior i el seu flanc, i un **Corner radius**, el radi de la cantonada de la punta. El capçal de l'eina és més ample a l'equador d'aquesta cantonada, un radi de cantonada per sobre de la punta; un radi de cantonada de 0 és una cantonada viva. La geometria de la contrasortida, les comprovacions de talls no desitjats dins de la peça i la simulació del material en brut llegeixen el radi de cantonada, i l'editor d'eines el mostra.
 
 Una **Lollipop cutter** té un cap esfèric sobre un coll més estret. El diàmetre és el de l'esfera. La longitud de la part tallant indica on el coll surt de l'esfera, no l'alçada de l'esfera: l'esfera continua fins a un diàmetre per sobre de la punta. Una esfera de 10 mm amb un coll de 4 mm admet una longitud de la part tallant des de 5 mm fins a uns 9.583 mm; una longitud de la part tallant de 10 mm es rebutja. El diàmetre i la longitud del mànec són els del coll, i l'eina de tall indicada ha de contenir tota l'esfera. Les comprovacions de talls no desitjats dins de la peça i la simulació del material en brut avaluen tota l'esfera.
 
@@ -69,7 +69,7 @@ Una **Lollipop cutter** té un cap esfèric sobre un coll més estret. El diàme
 
 ### Eines de torn del catàleg
 
-Les cinc eines de torn del catàleg integrat (`TN-1600-0R8`, `GT-0200`, `GT-0300`, `TD-0866-60` i `TD-1732-60`) indiquen el metall dur com a material de l'eina, de manera que els suggeriments de paràmetres de tall responen per a elles. `TN-1600-0R8` comença a 2500 rpm, que és dins del límit del capçal de la Tormach 15L Slant-PRO, de manera que una primera operació de refrontat en aquesta màquina es postprocessa.
+Les cinc eines de torn del catàleg integrat (`TN-1600-0R8`, `GT-0200`, `GT-0300`, `TD-0866-60` i `TD-1732-60`) indiquen el metall dur com a material de l'eina, de manera que els suggeriments de paràmetres de tall responen per a elles. `TN-1600-0R8` comença a 2500 rpm, que és dins del límit del capçal de la Tormach 15L Slant-PRO, de manera que una primera operació Facing en aquesta màquina es postprocessa.
 
 ## Paràmetres de tall per a fusta i plàstics
 
@@ -132,7 +132,7 @@ Un cos importat pot contenir diverses peces modulars. La secció **Assembly** ll
 
 STL i OBJ no contenen sistemes de coordenades STEP amb nom. Si el muntatge automàtic no té sistemes de referència adequats, utilitzeu models STEP adequats amb noms o les opcions de col·locació explícites disponibles a través de [MCP](@/guide/automate/mcp.md). CamCraft rebutja les relacions de posició que falten o que són ambigües en lloc d'endevinar-les. El cos combinat es desa amb el projecte i la biblioteca d'eines.
 
-**Clear body** elimina un cos aplicat. Aleshores, una eina de fresatge torna al cilindre del seu portaeines. Una eina de tornejat sense cos no té cap portaeines que s'avaluï. Llegiu els avisos de l'operació i els [rebutjos](@/guide/reference/refusals.md).
+**Clear body** elimina un cos aplicat. Aleshores, una eina de fresatge torna al cilindre del seu portaeines. Una eina de tornejat sense cos no té cap portaeines que s'avaluï. Llegiu els avisos de l'operació i els [rebuigs](@/guide/reference/refusals.md).
 
 <a id="tool-components-and-stacks"></a>
 

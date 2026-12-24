@@ -15,7 +15,7 @@ L'ordre d'un programa és una decisió de mecanització i és una de les habilit
 
 ## Principis i per què
 
-- **Primer el refrontat.** El refrontat crea una referència plana i una Z coneguda. Totes les fondàries posteriors es mesuren des d'una superfície que heu tallat, no des d'un tall de serra basta.
+- **Primer el planejat.** El planejat crea una referència plana i una Z coneguda. Totes les fondàries posteriors es mesuren des d'una superfície que heu tallat, no des d'un tall de serra basta.
 - **Desbast abans de l'acabat.** El desbast elimina la major part del material i deixa un excedent uniforme. Després, la passada d'acabat fa un tall amb una càrrega lleugera i constant, cosa que manté estables la flexió i el desgast de l'eina, i uniforme la superfície.
 - **Talls forts mentre la peça és rígida.** Elimineu el gruix del material mentre el material en brut encara és un bloc sòlid. Les parets primes, els nervis alts i els ressalts petits van al final, perquè un cop queden aïllats es flexionen, vibren i es poden moure durant el tall.
 - **Primer les eines grans, després les petites per al que han deixat.** Una fresa gran buida de pressa, però no pot entrar a les cantonades estretes. Després, una de més petita neteja només el que queda, de manera que passa poc temps tallant i es desgasta menys.
@@ -48,9 +48,9 @@ CamCraft va fent els talls al material en brut seguint l'ordre del programa, de 
 
 Per això, moure una operació pot canviar el que fa una altra. Després de canviar l'ordre, regenereu les operacions posteriors i comproveu el resultat.
 
-### Rebutjos que depenen de l'ordre
+### Rebuigs que depenen de l'ordre
 
-CamCraft prefereix rebutjar abans que fer el tall d'un programa dolent (vegeu [Llegir un rebuig](@/guide/reference/refusals.md)). Alguns rebutjos deriven de l'ordre, perquè avaluen l'eina respecte del material que hi ha en aquell punt:
+CamCraft prefereix rebutjar abans que fer el tall d'un programa dolent (vegeu [Llegir un rebuig](@/guide/reference/refusals.md)). Alguns rebuigs deriven de l'ordre, perquè avaluen l'eina respecte del material que hi ha en aquell punt:
 
 - Una broca amb un canal que no arriba al fons del forat es rebutja amb un missatge com ara "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (el canal de l'eina no arriba prou avall; més enllà, el mànec entra amb l'avanç en material en brut sense mecanitzar, una col·lisió). Com que la comprovació llegeix el material en brut que deixen les operacions anteriors, moure el trepatge després d'una caixera que ha abaixat la superfície pot fer desaparèixer el rebuig, i moure'l abans de la caixera pot fer-lo tornar.
 - Un mànec o un portaeines que queda en buit, perquè una operació anterior de l'estacada ha retirat el material d'aquell lloc, no es rebutja. CamCraft torna a comprovar cada rebuig per mànec o portaeines amb el material que les operacions anteriors han deixat, tal com fa amb els moviments ràpids i les penetracions. El rebuig es manté en un moviment ràpid, en un moviment inclinat i en el primer moviment d'un cicle, i sempre que no es pugui llegir el material anterior. Un portaeines sobre material que encara hi és es continua rebutjant.

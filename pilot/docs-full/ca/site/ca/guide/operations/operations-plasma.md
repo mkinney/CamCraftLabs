@@ -1,6 +1,6 @@
 +++
 title = "Tall per plasma"
-description = "L'operació Perfil de plasma: solc de tall, sentit de tall, entrades i sortides, forats petits, la taula de plasma i el postprocessador que necessita, i els rebutjos que és més probable que trobeu."
+description = "L'operació Plasma Profile: solc de tall, sentit de tall, entrades i sortides, forats petits, la taula de plasma i el postprocessador que necessita, i els rebuigs que és més probable que trobeu."
 weight = 5
 aliases = ["guide/operations-plasma/"]
 +++
@@ -25,7 +25,7 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 
 **Un postprocessador de plasma.** El postprocessador **Tormach PathPilot Plasma** serveix per a les taules de plasma, i només per a elles. La comprovació de màquina verifica el recorregut i l'avanç en X/Y respecte de la taula, i rebutja una paraula de capçal, un moviment inclinat o girat, o més eines de les que admet la taula. Z és l'elevador de la torxa: el control numèric defineix l'alçada de perforació i de tall, de manera que la profunditat de tall i el recorregut en Z no es comproven, i la simulació 3D del material en brut no s'executa per a una torxa. En canvi, el tall passant es comprova amb les regles del plasma en el filtre del postprocessador (vegeu més avall).
 
-## Perfil de plasma
+## Plasma Profile (perfil de plasma)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -35,7 +35,7 @@ Encara no hi ha cap cas al catàleg.
 
 {{ <icon name="op-plasma-profile" /> }} ![Vista superior del recorregut de la torxa des d'un punt de perforació al llarg de l'entrada i del perfil exterior de la placa.](../../../operation-paths.svg#PlasmaProfile)
 
-El Perfil de plasma admet un punt d'inici i un punt de sortida. La perforació es fa a l'entrada que arriba al punt d'inici. La sortida i l'apagada de la torxa són al punt de sortida. Una selecció que no pot complir una regla del plasma es rebutja indicant-ne el nom.
+Plasma Profile admet un punt d'inici i un punt de sortida. La perforació es fa a l'entrada que arriba al punt d'inici. La sortida i l'apagada de la torxa són al punt de sortida. Una selecció que no pot complir una regla del plasma es rebutja indicant-ne el nom.
 
 <a id="stored-torch-recipes"></a>
 

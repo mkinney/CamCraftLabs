@@ -10,15 +10,15 @@ Cada estacada té un sol origen de treball (WCS). És el punt que el programa an
 
 ## On diu CamCraft que és l'origen
 
-- **La pàgina WCS** (feu clic a la fila **WCS** de la fase al navegador). La línia de sota l'encapçalament diu amb paraules on és l'origen, per exemple `G54 origin: top of stock, front-left corner - the program's zero point`.
+- **La pàgina WCS** (feu clic a la fila **WCS** de l'estacada al navegador). La línia de sota l'encapçalament diu amb paraules on és l'origen, per exemple `G54 origin: top of stock, front-left corner - the program's zero point`.
 - **El full de fase** té el mateix text a la línia `origin:`, sota els números del WCS.
 - **La finestra gràfica** dibuixa l'origen com el trièdre d'eixos del WCS.
 
 El text descriu l'origen respecte a la caixa del material en brut, o respecte als límits del model quan no hi ha material en brut. Esquerra i dreta van al llarg de X, davant i darrere al llarg de Y (us situeu al davant, a -Y), i inferior i superior al llarg de Z. En canvi, un origen que no és en una cantonada, al centre d'una aresta ni al centre de la caixa s'indica com a distàncies des del costat esquerre, el davant i la part superior de la caixa.
 
-El text sempre anomena el material en brut tal com està col·locat a la taula de la màquina, vist des del davant de la màquina. Això es compleix en una fase amb la peça alineada o tornada a subjectar (capgirada o girada), i amb un origen de treball girat: la caixa del material en brut es col·loca a la taula, i girar l'origen canvia els eixos del programa, no la cantonada on és el punt zero.
+El text sempre anomena el material en brut tal com està col·locat a la taula de la màquina, vist des del davant de la màquina. Això es compleix en una estacada amb la peça alineada o tornada a subjectar (capgirada o girada), i amb un origen de treball girat: la caixa del material en brut es col·loca a la taula, i girar l'origen canvia els eixos del programa, no la cantonada on és el punt zero.
 
-L'origen d'una fase nova és a l'origen global fins que el col·loqueu.
+L'origen d'una estacada nova és a l'origen global fins que el col·loqueu.
 
 ## Com canviar-lo
 

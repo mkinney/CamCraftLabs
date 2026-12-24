@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/ca` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/ca/user-guide` and `pilot/docs-full/ca/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/ca/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/ca-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -91,9 +91,26 @@ The 2 segments that read 4 changed were not read again by another reader.
   segments say *cresta*. The word list has a source for the phrase for a scallop, and none for a cusp.
 - *Material en brut* for stock that is left after a cut, on many pages.
 - *Trencament (d'aresta)* for an edge break can read as a breakage.
-- *Estacada* and *fase* are both used for a setup, *altura* and *alçada* both for a height.
+- *Altura* and *alçada* are both used for a height; the stepover is *amplada de tall*, *ample de tall* or *pas lateral*; a soft jaw is
+  *grapa tova* or *grapa mecanitzable*.
 
 Not read a third time: the 1976 segments that the script did not list. This is not a native review.
+
+## After the review of `7a016918`
+
+183 segments changed (2026-12-24, Claude Opus). Each change was compared with the English; no second reader has read them.
+
+- **Open cutoff:** the straight open cutoff is *tronçat obert* everywhere. It was *tall de separació*, the cut that frees a closed
+  punch, in 5 segments, and *trossejament* or *tall obert* in 2 more. The 20 mm stock limit names the right cut again.
+- **Operation names:** an operation has the English name that the app shows, with the Catalan in parentheses in headings, in the
+  table of operations and in the first list of a page. The names of settings in the tables are still only in Catalan in many rows.
+- **Setup:** *estacada* everywhere; *full de fase* stays as the name of the setup sheet, on every page.
+- **Smaller:** the entry hole of a trochoidal loop is no longer named as the boring operation; facing on a mill is *planejat* on
+  the pages of the milling operations; a refusal is *rebuig*, *rebuigs*; *trocoïdal* has one spelling.
+- The word list moved from this folder to `pilot/docs-i18n/ca-wordlist.tsv`, because the site build stops at a file here that is no page.
+
+**Open for the owner:** the word list quotes interface text from FreeCAD's translation files (LGPL), as the lists of `eu`, `gl`, `hr`
+and `id` do. No decision covers that source.
 
 ## Glossary flags kept, with the reason
 
@@ -381,9 +398,10 @@ Read 3 changed the words of some segments, so 24 more uses now declare another s
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 657 uses, 578 ok, 67 other sense, 12 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9425 uses, 8454 ok, 783 other sense, 188 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9425 uses, 8393 ok, 844 other sense, 188 violations.
 
-After read 4. The glossary is `data/glossary` with `pilot/docs-full/ca/wordlist.tsv` as its Catalan list.
+These are the numbers after the review. The glossary of the count is a copy of `data/glossary` with `pilot/docs-i18n/ca-wordlist.tsv` as
+its `ca.tsv`, as in the first run.
 
 ## Time and tokens
 

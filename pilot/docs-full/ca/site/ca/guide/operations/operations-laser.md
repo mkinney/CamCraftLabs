@@ -10,7 +10,7 @@ weight = 8
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-Aquesta pàgina és la referència de l'operació de perfil **Perfil làser**, l'únic tipus del grup **Laser** de la cinta d'[operacions](@/guide/operations/_index.md). Per a les pestanyes i el que se selecciona amb un clic, consulteu aquella pàgina; per saber què significa un rebuig en general, consulteu [Com llegir un rebuig](@/guide/reference/refusals.md).
+Aquesta pàgina és la referència de l'operació de perfil **Laser Profile (perfil làser)**, l'únic tipus del grup **Laser** de la cinta d'[operacions](@/guide/operations/_index.md). Per a les pestanyes i el que se selecciona amb un clic, consulteu aquella pàgina; per saber què significa un rebuig en general, consulteu [Com llegir un rebuig](@/guide/reference/refusals.md).
 
 Les longituds són en mm (polzades en un document en polzades), els avanços en mm/min (in/min), els temps en segons i la potència en percentatge del màxim de la font làser.
 
@@ -26,7 +26,7 @@ El blau mostra el recorregut de l'operació; el gris mostra la peça. L'esquema 
 
 El postprocessador rebutja, amb un missatge que ho anomena, una secció sense potència làser (una trajectòria de fresatge, plasma o doll d'aigua), una màquina que no és una talladora làser, una velocitat de gir del capçal, refrigerant, la compensació **In control** (G41/G42), un tall que canvia la Z, un cicle fix i un tall fora del recorregut declarat. Un altre postprocessador en una talladora làser es rebutja amb un missatge que l'anomena. La simulació del material en brut no avalua el material que elimina el làser.
 
-## Perfil làser
+## Laser Profile (perfil làser)
 
 {{ <icon name="op-laser-profile" /> }} ![Vista superior del feix que talla primer el forat des d'una perforació a l'interior d'aquest, i després el contorn de la placa des d'una perforació al retall.](../../../operation-paths.svg#LaserProfile)
 
@@ -53,13 +53,13 @@ El postprocessador rebutja, amb un missatge que ho anomena, una secció sense po
 
 **Ponts de subjecció.** **Hold with tabs** deixa interrupcions sense tallar de **Tab width** que subjecten una peça a la xapa. **Automatic tabs** distribueix un nombre de ponts, o un pont a cada separació, de manera uniforme al voltant de cada contorn exterior, lluny de les cantonades vives. Amb una separació, cap tall entre dos ponts no és més llarg que la separació: si un pont s'ha d'apartar d'una cantonada, CamCraft n'afegeix un més. Una posició de pont s'aplica al contorn més proper al seu X, Y. Un ajust específic de contorn dona al contorn més proper al seu punt els seus propis ponts automàtics, o cap. **Suppress an automatic tab** (pestanya Passes) omet el pont automàtic més proper a un punt que indiqueu, dins de l'amplada del pont més el radi del solc de tall; els altres ponts conserven el seu lloc. Un punt que no designa cap pont automàtic, o dos punts que designen el mateix, es rebutgen indicant-ne el nom. L'eina MCP `edit_operation` defineix la llista amb `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (pestanya Passes) mou el primer pont automàtic de cada contorn aquesta distància al llarg del seu tall des del punt mitjà de la seva aresta més llarga; els altres el segueixen, el nombre no canvia i el desplaçament fa la volta al contorn. 0 (el valor per defecte) col·loca els ponts on han estat sempre. L'eina MCP `edit_operation` el defineix amb `{"tabs": {"start_offset": 10}}`.
 
-**Llaços de cantonada i sobretall.** Com a [Perfil de plasma](@/guide/operations/operations-plasma.md), una cantonada exterior que fa girar el tall un angle indicat o més pot tenir un llaç triangular o en arc al retall, i el **sobretall** allarga el tall de cada contorn tancat més enllà del seu inici. Es defineixen mitjançant MCP (`corner_loops` i `overcut`), es rebutgen amb la compensació **In control** i es comproven respecte de la peça i les peces veïnes tenint en compte el solc de tall. Un llaç que no té espai s'escurça, o es rebutja indicant-ne el nom.
+**Llaços de cantonada i sobretall.** Com a [Plasma Profile](@/guide/operations/operations-plasma.md), una cantonada exterior que fa girar el tall un angle indicat o més pot tenir un llaç triangular o en arc al retall, i el **sobretall** allarga el tall de cada contorn tancat més enllà del seu inici. Es defineixen mitjançant MCP (`corner_loops` i `overcut`), es rebutgen amb la compensació **In control** i es comproven respecte de la peça i les peces veïnes tenint en compte el solc de tall. Un llaç que no té espai s'escurça, o es rebutja indicant-ne el nom.
 
 **Potència.** La potència és un percentatge del màxim de la font: més de 0 i com a màxim 100. La pàgina assenyala una potència fora d'aquest interval, i l'ordre la rebutja.
 
 **Avanços.** Indiqueu la potència i l'avanç per al material i el gruix de la xapa a partir de les dades de tall de la font. Els valors per defecte només són un punt de partida.
 
-**Rebutjos habituals:** "laser profile: no contour to cut" (perfil làser: no hi ha cap contorn per tallar); "laser profile: the power must be more than 0 and at most 100 % of the source's maximum (it is ...)" (perfil làser: la potència és fora de l'interval permès); "laser profile: the kerf width must be a positive number (it is ...)" (perfil làser: l'amplada del solc de tall ha de ser un nombre positiu); "laser profile: the sheet's bottom (...) stands above its top (...)" (perfil làser: la cara inferior de la xapa és per sobre de la superior).
+**Rebuigs habituals:** "laser profile: no contour to cut" (perfil làser: no hi ha cap contorn per tallar); "laser profile: the power must be more than 0 and at most 100 % of the source's maximum (it is ...)" (perfil làser: la potència és fora de l'interval permès); "laser profile: the kerf width must be a positive number (it is ...)" (perfil làser: l'amplada del solc de tall ha de ser un nombre positiu); "laser profile: the sheet's bottom (...) stands above its top (...)" (perfil làser: la cara inferior de la xapa és per sobre de la superior).
 
 ---
 

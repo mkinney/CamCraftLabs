@@ -1,6 +1,6 @@
 +++
 title = "Operacions de tornejat"
-description = "Una secció per a cada tipus de tornejat: per a què serveix, els ajustos principals i els valors per defecte, l'eina que fa servir i els rebutjos que és més probable que trobeu."
+description = "Una secció per a cada tipus de tornejat: per a què serveix, els ajustos principals i els valors per defecte, l'eina que fa servir i els rebuigs que és més probable que trobeu."
 weight = 4
 aliases = ["guide/operations-turning/"]
 +++
@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d'[operacions](@/guide/operations/_index.md): Refrontat, Desbast de perfil, Acabat de perfil, Desbast de ranura, Acabat de ranura, Tronçat, Roscatge, Xamfrà, Conicitat, Multipassada, Forma i Mandrinat. La cinta els mostra en un document de torn o de tornejat-fresat (eines motoritzades). Per a les pestanyes, vegeu aquella pàgina; per al significat d'un rebuig en general, vegeu [Com llegir un rebuig](@/guide/reference/refusals.md).
+Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d'[operacions](@/guide/operations/_index.md): Facing (refrontat), Profile Rough (desbast de perfil), Profile Finish (acabat de perfil), Groove Rough (desbast de ranura), Groove Finish (acabat de ranura), Part (tronçat), Threading (roscatge), Chamfer (xamfrà), Taper (conicitat), Multi-Pass (multipassada), Form (forma) i Bore (mandrinat). La cinta els mostra en un document de torn o de tornejat-fresat (eines motoritzades). Per a les pestanyes, vegeu aquella pàgina; per al significat d'un rebuig en general, vegeu [Com llegir un rebuig](@/guide/reference/refusals.md).
 
 > **Dos significats de "mill-turn".**
 >
@@ -20,23 +20,23 @@ Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d
 >
 > En aquesta guia, "mill-turn" sempre es refereix al tipus amb eines motoritzades.
 
-Les longituds són en mm (polzades en un document en polzades) i els avanços en mm/min (in/min). Els valors per defecte següents són aquells amb què comença una operació acabada de crear: avanç 1200, avanç de penetració 300, alçada de seguretat 25 per damunt de la part superior del material en brut, Z superior de la peça a la part superior del model, l'altura inferior (Z inferior de la peça o Z del pla de tronçat) a la part inferior del model i tolerància 0.05. El refrontat és l'excepció: comença a la part superior del material en brut i refronta cap avall fins a la part superior del model. Una operació a la qual es canvia el tipus conserva els números que ja tenia.
+Les longituds són en mm (polzades en un document en polzades) i els avanços en mm/min (in/min). Els valors per defecte següents són aquells amb què comença una operació acabada de crear: avanç 1200, avanç de penetració 300, alçada de seguretat 25 per damunt de la part superior del material en brut, Z superior de la peça a la part superior del model, l'altura inferior (Z inferior de la peça o Z del pla de tronçat) a la part inferior del model i tolerància 0.05. Facing és l'excepció: comença a la part superior del material en brut i refronta cap avall fins a la part superior del model. Una operació a la qual es canvia el tipus conserva els números que ja tenia.
 
 El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'aproximació i la reculada; el gris mostra la peça. Aquests esquemes no són trajectòries NC generades i no tenen escala.
 
 ## El que comparteixen tots els tipus de tornejat
 
-**Punts d'inici i de sortida.** Un tipus de tornejat treballa a partir del model fet girar al voltant del seu eix: el seu límit és la silueta pròpia del perfil tornejat, llegida entre les dues altures, i els ajustos de límit (Boundary) no s'hi apliquen. Tots els tipus excepte el roscatge admeten un **Start point** i un **Exit point** a la pestanya Geometry, cadascun un punt en el pla (Z, X) del torn (MCP: `picks`, on cada selecció indica el seu `z`, i el radi es llegeix respecte a l'eix de tornejat). La primera passada comença al punt d'inici i l'última passada surt pel punt de sortida. Si no s'indica cap punt, la trajectòria és la mateixa que abans. El roscatge manté la seva pròpia regla d'inici. Un punt que no es pot utilitzar es rebutja amb un missatge que anomena l'operació i el punt:
+**Punts d'inici i de sortida.** Un tipus de tornejat treballa a partir del model fet girar al voltant del seu eix: el seu límit és la silueta pròpia del perfil tornejat, llegida entre les dues altures, i els ajustos de límit (Boundary) no s'hi apliquen. Tots els tipus excepte Threading admeten un **Start point** i un **Exit point** a la pestanya Geometry, cadascun un punt en el pla (Z, X) del torn (MCP: `picks`, on cada selecció indica el seu `z`, i el radi es llegeix respecte a l'eix de tornejat). La primera passada comença al punt d'inici i l'última passada surt pel punt de sortida. Si no s'indica cap punt, la trajectòria és la mateixa que abans. Threading manté la seva pròpia regla d'inici. Un punt que no es pot utilitzar es rebutja amb un missatge que anomena l'operació i el punt:
 
-- Refrontat, Desbast de perfil, Acabat de perfil, Xamfrà, Conicitat i Multipassada (els tipus amb plaqueta amb punta): el punt ha de ser fora del material, l'avanç ràpid cap al punt i des del punt no ha de travessar la barra, i l'avanç entre el punt i el tall ha de mantenir la punta apartada de la peça. Un punt impossible es rebutja amb un missatge que l'anomena.
-- Desbast de ranura i Acabat de ranura: la regla de la fulla comprova l'amplada de la fulla, no un sol cercle. Es rebutgen tots els casos següents: un punt dins del radi de la barra o mitja amplada de fulla abans de l'extrem lliure de la barra, un moviment ràpid que travessa la barra, un avanç la banda del qual toca la peça més el sobregruix (de manera que un costat de la fulla passaria a través d'una paret de la ranura), un avanç que no arriba seguint la llargada de la fulla i un punt en una trajectòria de fulla que té un arc.
-- Tronçat conserva el centre de l'amplada del solc de tall, tots dos flancs de la fulla i el tros seleccionat; la comprovació final del solc de tall s'executa sobre tota la trajectòria. Tornejat de forma conserva el perfil de la corona i el tall radial a cada vall, i un canvi en Z es fa fora del material, al radi seleccionat. Mandrinat admet un radi en l'aproximació o la retirada radial entre la punta centrada i la paret i, al radi de la punta centrada, una Z al llarg del recorregut axial. Mandrinat comprova la punta, el capçal i el mànec contra la peça, el material en brut i els talls ja fets, i rebutja un recorregut en diagonal que no pot demostrar. La comprovació de la plaqueta completa inclou els utillatges fixos i les grapes giratòries, i el postprocessador la repeteix contra la col·locació actual dels utillatges. Una selecció de punt es pot rebutjar al costat d'un esglaó local perquè el volum de seguretat dels tipus exteriors és conservador.
+- Facing, Profile Rough, Profile Finish, Chamfer, Taper i Multi-Pass (els tipus amb plaqueta amb punta): el punt ha de ser fora del material, l'avanç ràpid cap al punt i des del punt no ha de travessar la barra, i l'avanç entre el punt i el tall ha de mantenir la punta apartada de la peça. Un punt impossible es rebutja amb un missatge que l'anomena.
+- Groove Rough i Groove Finish: la regla de la fulla comprova l'amplada de la fulla, no un sol cercle. Es rebutgen tots els casos següents: un punt dins del radi de la barra o mitja amplada de fulla abans de l'extrem lliure de la barra, un moviment ràpid que travessa la barra, un avanç la banda del qual toca la peça més el sobregruix (de manera que un costat de la fulla passaria a través d'una paret de la ranura), un avanç que no arriba seguint la llargada de la fulla i un punt en una trajectòria de fulla que té un arc.
+- Part conserva el centre de l'amplada del solc de tall, tots dos flancs de la fulla i el tros seleccionat; la comprovació final del solc de tall s'executa sobre tota la trajectòria. Form conserva el perfil de la corona i el tall radial a cada vall, i un canvi en Z es fa fora del material, al radi seleccionat. Bore admet un radi en l'aproximació o la retirada radial entre la punta centrada i la paret i, al radi de la punta centrada, una Z al llarg del recorregut axial. Bore comprova la punta, el capçal i el mànec contra la peça, el material en brut i els talls ja fets, i rebutja un recorregut en diagonal que no pot demostrar. La comprovació de la plaqueta completa inclou els utillatges fixos i les grapes giratòries, i el postprocessador la repeteix contra la col·locació actual dels utillatges. Una selecció de punt es pot rebutjar al costat d'un esglaó local perquè el volum de seguretat dels tipus exteriors és conservador.
 
-**L'eina.** Cada tipus comprova el seu tipus d'eina: Refrontat, Desbast de perfil, Acabat de perfil, Xamfrà, Conicitat i Multipassada fan servir una plaqueta de tornejat; Desbast de ranura, Acabat de ranura i Tronçat, una fulla de ranurar; Roscat, una plaqueta de roscar; Forma, una galga de forma; Mandrinat, una barra de mandrinar. Una eina equivocada es rebutja i el missatge n'indica el nom ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). El radi de la punta de la plaqueta, l'amplada de la fulla, l'amplada i l'angle de forma de la plaqueta de roscar, i l'amplada de banda i el radi de corona de la galga de forma es defineixen a l'eina, no a l'operació.
+**L'eina.** Cada tipus comprova el seu tipus d'eina: Facing, Profile Rough, Profile Finish, Chamfer, Taper i Multi-Pass fan servir una plaqueta de tornejat; Groove Rough, Groove Finish i Part, una fulla de ranurar; Threading, una plaqueta de roscar; Form, una galga de forma; Bore, una barra de mandrinar. Una eina equivocada es rebutja i el missatge n'indica el nom ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). El radi de la punta de la plaqueta, l'amplada de la fulla, l'amplada i l'angle de forma de la plaqueta de roscar, i l'amplada de banda i el radi de corona de la galga de forma es defineixen a l'eina, no a l'operació.
 
 **L'eix del capçal.** El torn programa tots els diàmetres al voltant de l'eix Z global mitjançant el decalatge d'origen. Una peça l'eix de la qual està inclinat respecte de l'eix Z global, o desplaçat de l'origen, en més del que el postprocessador pot escriure es rebutja, abans de la generació i una altra vegada al postprocessador: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
-**Velocitat de tall i avanç per volta.** Una plaqueta de tornejat, una fulla de ranurar, una galga de forma o una barra de mandrinar poden indicar dades de tornejat a la pàgina de l'eina: **Surface speed** (m/min, ft/min en un document en polzades), **Feed per rev** (mm/rev) i el seu propi **Max rpm**. Si s'indiquen, tots els tipus de tornejat excepte Roscat fan que el postprocessador escrigui velocitat de tall constant (G96); si no, escriu les rpm de l'eina (G97). Roscat sempre funciona a rpm constants: una passada sincronitzada ho necessita. El suggeriment de la pestanya Feeds llegeix el diàmetre de gir del material en brut; un cop aplicat, estableix els avanços en mm/min que el postprocessador escriu com l'avanç per volta de la taula.
+**Velocitat de tall i avanç per volta.** Una plaqueta de tornejat, una fulla de ranurar, una galga de forma o una barra de mandrinar poden indicar dades de tornejat a la pàgina de l'eina: **Surface speed** (m/min, ft/min en un document en polzades), **Feed per rev** (mm/rev) i el seu propi **Max rpm**. Si s'indiquen, tots els tipus de tornejat excepte Threading fan que el postprocessador escrigui velocitat de tall constant (G96); si no, escriu les rpm de l'eina (G97). Threading sempre funciona a rpm constants: una passada sincronitzada ho necessita. El suggeriment de la pestanya Feeds llegeix el diàmetre de gir del material en brut; un cop aplicat, estableix els avanços en mm/min que el postprocessador escriu com l'avanç per volta de la taula.
 
 **El límit màxim de rpm.** Una estacada pot indicar les rpm màximes nominals del seu plat o de la seva pinça (la fila de subjecció de la peça a la pàgina Setups). La velocitat de tall constant queda limitada al més baix d'aquests valors: el de la màquina, el de l'eina i aquest límit. Una secció a rpm constants que el superi es rebutja al postprocessador, mai no es limita sense avisar: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating".
 
@@ -45,7 +45,7 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 **No al capçal de la peça.** Un postprocessador de torn fa girar la peça per als tipus de tornejat i per a un trepatge sobre l'eix del capçal. Un tipus de fresatge enviat a un postprocessador de torn es rebutja ("a <kind> operation would be posted on the work spindle
 - ..."), tret que la seva trajectòria indiqui un angle C: això és treball amb eina motoritzada, amb l'eina girant i la peça subjectada en C.
 
-## Refrontat
+## Facing (refrontat)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -66,9 +66,9 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 
 La profunditat de passada ha de ser inferior al doble del radi de la punta de la plaqueta; altrament, quedaria la cresta entre graons.
 
-**Rebutjos habituals:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown"; "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face"; "nothing to face - the facing plane stands at or above the top of both the part and its stock"; "the facing ladder would run ... stations - the stepdown is far too fine ...".
+**Rebuigs habituals:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown"; "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face"; "nothing to face - the facing plane stands at or above the top of both the part and its stock"; "the facing ladder would run ... stations - the stepdown is far too fine ...".
 
-## Desbast de perfil
+## Profile Rough (desbast de perfil)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -78,7 +78,7 @@ La profunditat de passada ha de ser inferior al doble del radi de la punta de la
 
 {{ <icon name="op-profile-rough" /> }} ![Vista lateral de passades de desbast successives per fora d'un perfil tornejat.](../../../operation-paths.svg#ProfileRough)
 
-**Per a:** fer el desbast del perfil exterior baixant per una escala de graons radials, deixant una capa fina per a una passada d'acabat. Trieu-lo abans d'Acabat de perfil; trieu Multipassada per fer el desbast i l'acabat en una sola operació.
+**Per a:** fer el desbast del perfil exterior baixant per una escala de graons radials, deixant una capa fina per a una passada d'acabat. Trieu-lo abans de Profile Finish; trieu Multi-Pass per fer el desbast i l'acabat en una sola operació.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -90,11 +90,11 @@ La profunditat de passada ha de ser inferior al doble del radi de la punta de la
 
 L'eina penetra per un extrem de la finestra i surt lliscant per l'altre.
 
-Desbast de perfil accepta una peça de revolució amb un con i espatlles en esquadra. Una generació que rebutjava un model així perquè les seves normals no compartien cap eix de rotació ara torna a ajustar el punt comú de les normals de les facetes dins de la tolerància de distància habitual, i fa servir el nou ajust només quan tots els contactes originals es mantenen dins d'aquesta tolerància. Les comprovacions de suport i de rebuig conserven els seus límits, i una peça amb un bony gran fora de l'eix es continua rebutjant, i el missatge n'indica el nom.
+Profile Rough accepta una peça de revolució amb un con i espatlles en esquadra. Una generació que rebutjava un model així perquè les seves normals no compartien cap eix de rotació ara torna a ajustar el punt comú de les normals de les facetes dins de la tolerància de distància habitual, i fa servir el nou ajust només quan tots els contactes originals es mantenen dins d'aquesta tolerància. Les comprovacions de suport i de rebuig conserven els seus límits, i una peça amb un bony gran fora de l'eix es continua rebutjant, i el missatge n'indica el nom.
 
-**Rebutjos habituals:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
+**Rebuigs habituals:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 
-## Acabat de perfil
+## Profile Finish (acabat de perfil)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -104,7 +104,7 @@ Desbast de perfil accepta una peça de revolució amb un con i espatlles en esqu
 
 {{ <icon name="op-profile-finish" /> }} ![Vista lateral d'una passada d'acabat al llarg d'un perfil tornejat.](../../../operation-paths.svg#ProfileFinish)
 
-**Per a:** una sola passada de la punta de la plaqueta al llarg del perfil acabat. Trieu-lo després de Desbast de perfil (o quan la peça en brut ja s'hi acosta).
+**Per a:** una sola passada de la punta de la plaqueta al llarg del perfil acabat. Trieu-lo després de Profile Rough (o quan la peça en brut ja s'hi acosta).
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -114,9 +114,9 @@ Desbast de perfil accepta una peça de revolució amb un con i espatlles en esqu
 
 No hi ha profunditat de passada: el patró és una sola passada.
 
-**Rebutjos habituals:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile"; "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
+**Rebuigs habituals:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile"; "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
 
-## Desbast de ranura
+## Groove Rough (desbast de ranura)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -126,7 +126,7 @@ No hi ha profunditat de passada: el patró és una sola passada.
 
 {{ <icon name="op-groove-rough" /> }} ![Vista lateral de penetracions successives de la fulla a l'ample d'una ranura.](../../../operation-paths.svg#GrooveRough)
 
-**Per a:** obrir una ranura amb una fulla de ranurar, penetració a penetració, deixant una capa fina a les parets i al fons. Trieu-lo en lloc de Desbast de perfil quan el perfil tingui contrasortides (una ranura que una plaqueta amb punta no pot assolir); feu l'acabat amb Acabat de ranura.
+**Per a:** obrir una ranura amb una fulla de ranurar, penetració a penetració, deixant una capa fina a les parets i al fons. Trieu-lo en lloc de Profile Rough quan el perfil tingui contrasortides (una ranura que una plaqueta amb punta no pot assolir); feu l'acabat amb Groove Finish.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -138,9 +138,9 @@ No hi ha profunditat de passada: el patró és una sola passada.
 
 L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per centres al llarg de la finestra.
 
-**Rebutjos habituals:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked"; "a blade of width ... cuts no band ..."; "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing"; "grooving needs a positive stepdown"; "the center sweep would run more than ... passes - the blade is far too narrow for the window ...".
+**Rebuigs habituals:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked"; "a blade of width ... cuts no band ..."; "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing"; "grooving needs a positive stepdown"; "the center sweep would run more than ... passes - the blade is far too narrow for the window ...".
 
-## Acabat de ranura
+## Groove Finish (acabat de ranura)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -151,7 +151,7 @@ L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per cen
 
 {{ <icon name="op-groove-finish" /> }} ![Vista lateral de penetracions de la fulla fins al fons acabat de la ranura.](../../../operation-paths.svg#GrooveFinish)
 
-**Per a:** una penetració per centre fins al fons de la ranura, sense deixar sobregruix. Trieu-lo després de Desbast de ranura.
+**Per a:** una penetració per centre fins al fons de la ranura, sense deixar sobregruix. Trieu-lo després de Groove Rough.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -159,9 +159,9 @@ L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per cen
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç de penetració | 300 |
 
-**Rebutjos habituals:** els rebutjos de finestra i de fulla de Desbast de ranura, i "nothing to groove - the height window holds no length of the bar".
+**Rebuigs habituals:** els rebuigs de finestra i de fulla de Groove Rough, i "nothing to groove - the height window holds no length of the bar".
 
-## Tronçat
+## Part (tronçat)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -194,7 +194,7 @@ La pestanya Bar feeder (alimentador de barra) no dona forma a cap trajectòria d
 
 **Rebuigs habituals:** "nothing to part - the parting plane stands off the end of the bar" (no hi ha res a tronçar: el pla de tronçat queda fora de l'extrem de la barra); "nothing to part - the parting plane stands in the air past the bar's top" (no hi ha res a tronçar: el pla de tronçat queda en buit, més enllà de la part superior de la barra); "parting needs a positive stepdown" (el tronçat necessita una profunditat de passada positiva).
 
-## Roscatge
+## Threading (roscatge)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -216,7 +216,7 @@ La pestanya Bar feeder (alimentador de barra) no dona forma a cap trajectòria d
 | Passades | Sentit | A dretes |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
 
-L'angle de la V prové de l'eina (el seu angle de forma), no de l'operació. Amb rosca a dretes, el postprocessador genera el codi amb M03; a esquerres, amb M04, amb la plaqueta muntada per a la rotació inversa. El roscatge es genera amb rpm constants (G97).
+L'angle de la V prové de l'eina (el seu angle de forma), no de l'operació. Amb rosca a dretes, el postprocessador genera el codi amb M03; a esquerres, amb M04, amb la plaqueta muntada per a la rotació inversa. Threading es postprocessa amb rpm constants (G97).
 
 **Repeat each depth**, desactivada per defecte a la pestanya Passes, repeteix cada passada de desbast amb la mateixa profunditat, el mateix flanc i la mateixa fase de l'hèlix. No repeteix les passades d'acabat ni les passades de repàs al fons de la rosca. La sortida G32/G33 inclou aquestes passades repetides; els cicles G76 de Fanuc i de Tormach PathPilot rebutgen l'opció perquè els seus cicles tallen cada profunditat de desbast una sola vegada.
 
@@ -226,7 +226,7 @@ El nucli de càlcul de rosques rebutja un pas, una profunditat o una penetració
 
 **Rebuigs habituals:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (no hi ha res a roscar: a la finestra no hi ha cap vall per sota de la superfície de la barra; el roscatge talla una rosca MODELADA); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (una plaqueta d'aquesta amplada no s'ajusta al pas: la V és més ampla que la ranura que se li demana tallar); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (una rosca d'aquesta profunditat en una barra d'aquest radi de cresta passa més enllà de l'eix); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (la profunditat de la rosca queda dins de la seva tolerància i la vall no es pot distingir de la cresta: feu la rosca més profunda o reduïu la tolerància); "the bar's axis stands ... degrees off the spindle ..." (l'eix de la barra està desviat uns graus respecte del capçal); "the thread would run more than ... turns ..." (la rosca tindria més voltes que les indicades); "threading needs a positive pitch" (el roscatge necessita un pas positiu) (o profunditat, o penetració).
 
-## Xamfrà
+## Chamfer (xamfrà)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -247,7 +247,7 @@ El nucli de càlcul de rosques rebutja un pas, una profunditat o una penetració
 
 **Rebuigs habituals:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (en aquesta finestra el model no és un xamfrà d'aquests graus: la seva superfície se separa del con definit en una posició; modeleu la cara o estrenyeu la finestra fins a ella); "a chamfer of ... degrees is a face - facing is its own kind" (un xamfrà d'aquests graus és una cara: el refrontat és un tipus propi); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (un xamfrà d'aquests graus és un cilindre: aquest tipus només admet un con).
 
-## Conicitat
+## Taper (conicitat)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -270,7 +270,7 @@ Els diàmetres són un compromís que el model ha de complir dins de la toleràn
 
 **Rebuigs habituals:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (el model no és el con definit: la seva superfície se separa de la línia de conicitat en una posició; feu el desbast de la barra a prop d'ella o afegiu el perfil del con al model); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (aquest diàmetre no és una mida vàlida: els extrems de la conicitat estan sobre l'eix o ...); "a taper that stands on the axis at both ends is a line, not a part ..." (una conicitat amb els dos extrems sobre l'eix és una línia, no una peça).
 
-## Multipassada
+## Multi-Pass (multipassada)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -293,7 +293,7 @@ Els diàmetres són un compromís que el model ha de complir dins de la toleràn
 
 **Rebuigs habituals:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (un tornejat multipassada sense cap passada d'acabat deixa material sobrant sense tallar: l'acabat és qui defineix el perfil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tantes passades d'acabat són una seqüència de poliment, no un programa de tornejat: aquest tipus limita el nombre de passades esglaonades); els rebuigs de profunditat de passada i de sobregruix del desbast de perfil (Profile Rough).
 
-## Forma
+## Form (forma)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -315,7 +315,7 @@ No cal definir cap profunditat: la indica el model, i la corona prové de l'eina
 
 **Rebuigs habituals:** "nothing to form - no surface stands ... down from the bar in this window ..." (no hi ha res a conformar: en aquesta finestra no hi ha cap superfície per sota de la barra); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (una corona d'aquest radi no és cap arc: un fons pla correspon a una fulla ampla); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (una banda d'aquesta amplada està rectificada més enllà de l'abast de la seva pròpia corona: rectifiqueu-la més estreta o amb una corona menys profunda); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (la finestra conté més superfícies de forma de les que aquest nucli programa en una sola operació; dividiu la finestra); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (la corona que s'ajusta a la vall en una posició queda sobre l'eix o el travessa de forma passant: això és un forat, i els forats són feina de mandrinat).
 
-## Mandrinat
+## Bore (mandrinat)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**

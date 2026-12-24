@@ -13,7 +13,7 @@ aliases = ["guide/glossary/"]
 
 Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de la guia que el tracta a fons. Els termes estan ordenats alfabèticament.
 
-**Adaptive.** Un tipus d'operació de fresatge 2D que fa el desbast d'una àrea amb passades adaptatives, i també una de les estratègies de caixera 3D. Consulteu [Operacions](@/guide/operations/_index.md).
+**Adaptive.** Un tipus d'operació de fresatge 2D que fa el desbast d'una àrea amb passades adaptatives, i també una de les estratègies de 3D Pocket. Consulteu [Operacions](@/guide/operations/_index.md).
 
 **Capacitats.** La màscara que un postprocessador `.cps` declara al seu manifest: 1 per a fresatge i 2 per a tornejat. Un postprocessador que no declara cap màscara es considera que no torneja, de manera que CamCraft mai no endevina què parla un dialecte. Consulteu [Postprocessament](@/guide/check-and-post/posting.md#post-processors).
 
@@ -61,7 +61,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Estacada.** Una manera de subjectar la peça en una màquina: el seu material en brut, decalatge d'origen, màquina, postprocessador, utillatges, eines i operacions. Consulteu [Estacades](@/guide/set-up/setups.md).
 
-**Full d'estacada.** Una pàgina de text per a una estacada que enumera les seves eines en l'ordre de canvi, amb les longituds de tall i de moviment ràpid i el temps estimat. **Export setup sheets…** els escriu; el postprocessament no. Consulteu [Estacades](@/guide/set-up/setups.md#setup-sheets).
+**Full de fase.** Una pàgina de text per a una estacada que enumera les seves eines en l'ordre de canvi, amb les longituds de tall i de moviment ràpid i el temps estimat. **Export setup sheets…** els escriu; el postprocessament no. Consulteu [Estacades](@/guide/set-up/setups.md#setup-sheets).
 
 **Bloc a bloc.** Un mode del control numèric que executa una línia i després espera. És la manera segura de recórrer pas a pas un programa nou. Consulteu [Validació del programa](@/guide/fundamentals/proving-out.md).
 

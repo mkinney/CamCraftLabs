@@ -70,7 +70,7 @@ En una taula d'un sol eix A, aquest control de pla inclinat arriba a angles A de
 
 ## Recepta: un forat en angle, 3+2
 
-L'operació de trepatge de CamCraft no admet inclinació, per això un forat que no és vertical es talla com un cercle: en una màquina amb capçal inclinable, afegiu una operació **Circular** (una caixera circular al voltant d'un centre i un radi indicats), marqueu **Tilted plane (3+2)**, definiu A i B de manera que l'eix de l'eina segueixi el forat, situeu l'origen del pla al punt d'entrada del forat i definiu la profunditat. El cicle de trepatge en angle no està implementat.
+L'operació Drill de CamCraft no admet inclinació, per això un forat que no és vertical es talla com un cercle: en una màquina amb capçal inclinable, afegiu una operació **Circular** (una caixera circular al voltant d'un centre i un radi indicats), marqueu **Tilted plane (3+2)**, definiu A i B de manera que l'eix de l'eina segueixi el forat, situeu l'origen del pla al punt d'entrada del forat i definiu la profunditat. El cicle de trepatge en angle no està implementat.
 
 ## No implementat
 

@@ -202,7 +202,7 @@ El motor és el propietari de la memòria intermèdia de sortida `OUT`, de la l�
 
 No depengueu de l'hora ni de l'atzar. Una entrada igual ha de produir una sortida igual. Els hooks tenen pressupostos limitats de bucles, recursió, pila i sortida. Superar un límit és un error, no un permís per publicar un programa parcial.
 
-## Rebutjos: causa i correcció
+## Rebuigs: causa i correcció
 
 L'aplicació comprova el document abans d'executar un postprocessador. També rebutja qualsevol avís del motor. En cas de rebuig, deixa sense canvis el fitxer de sortida existent. L'eina independent es comporta de manera diferent amb els avisos, tal com es descriu més avall. Els missatges poden incloure el nom de l'operació, de l'estacada, de la màquina o del postprocessador abans del text d'aquesta taula. Llegiu aquests noms per localitzar l'ajust afectat.
 

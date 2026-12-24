@@ -1,6 +1,6 @@
 +++
 title = "Electroerosió per fil i per penetració"
-description = "Les operacions Wire Contour, Sinker Burn i Sinker Side Burn: la màquina d'electroerosió i les condicions que necessiten, els seus paràmetres i valors per defecte, i els rebutjos que és més probable que trobeu."
+description = "Les operacions Wire Contour, Sinker Burn i Sinker Side Burn: la màquina d'electroerosió i les condicions que necessiten, els seus paràmetres i valors per defecte, i els rebuigs que és més probable que trobeu."
 weight = 6
 aliases = ["guide/operations-edm/"]
 +++
@@ -41,7 +41,7 @@ El postprocessador Sodick només admet talls verticals de 2 eixos. Rebutja la co
 
 <a id="wire-contour"></a>
 
-## Contornejat amb fil
+## Wire Contour (contornejat amb fil)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -53,7 +53,7 @@ Encara no hi ha cap cas al catàleg.
 
 **Per a:** tallar un perfil passant a la peça amb un fil vertical o inclinat. Una **matriu** conserva l'obertura (el fil va per dins del perfil i el retall cau); un **punxó** conserva la peça (el fil va per fora del perfil). El tall comença en un forat previ, fa una entrada recta fins a la trajectòria, fa una volta al perfil en sentit antihorari i fa la sortida tornant per on ha vingut.
 
-**Seleccions:** l'únic perfil tancat que s'ha de tallar, a la pestanya Geometry. Sense cap selecció, talla la silueta passant del model, que llavors ha de ser un sol contorn. Un trossejament obert fa servir un tram obert que arriba a la vora del material en brut per tots dos extrems i el costat **Left** o **Right**. **Run-out clearance** indica fins on queden el punt d'enfilat i el final del recorregut més enllà del material en brut.
+**Seleccions:** l'únic perfil tancat que s'ha de tallar, a la pestanya Geometry. Sense cap selecció, talla la silueta passant del model, que llavors ha de ser un sol contorn. Un tronçat obert fa servir un tram obert que arriba a la vora del material en brut per tots dos extrems i el costat **Left** o **Right**. **Run-out clearance** indica fins on queden el punt d'enfilat i el final del recorregut més enllà del material en brut.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -105,11 +105,11 @@ La nota també indica les osques estretes: una osca poc profunda o una ranura m�
 
 Munteu la **AGIECUT Classic 2S (template)** i configureu-la per a la màquina instal·lada. A la configuració **EDM** de la màquina, afegiu la condició de desbast `AGIE_QN2` per a acer per a treball en fred (material 0001) i fil Berco Cut de 0.25 mm. Establiu el gap de previsualització a 0.005 mm. Utilitzeu material en brut rectangular dins de l'abast XY de 350 × 250 mm, amb el primer origen de peça, sense rotació, a la cara superior del material en brut. El gap de previsualització situa el fil a CamCraft. El control numèric utilitza la seva pròpia tecnologia per desplaçar el contorn nominal.
 
-Genereu un **Wire Contour** vertical i seleccioneu **Agie Wire EDM (AgieVision)** a **Post**. Trieu **One program** i un directori de tasca nou. Establiu **Separation cut length (mm)** a 1.0 per als talls tancats i a 0 per a un tall de separació obert. La tasca s'obre amb zero passos d'erosió. Mantingueu junts els seus fitxers ISO, SBR i SBL. Reviseu la qualitat efectiva i assigneu la tecnologia TECCUT corresponent al control numèric. Comproveu el zero peça real, la cursa i els correctors a FORMALCHECK i GRAFICHECK abans de tallar. Als talls tancats, comproveu la separació i el suport de cada peça alliberada.
+Genereu un **Wire Contour** vertical i seleccioneu **Agie Wire EDM (AgieVision)** a **Post**. Trieu **One program** i un directori de tasca nou. Establiu **Separation cut length (mm)** a 1.0 per als talls tancats i a 0 per a un tronçat obert. La tasca s'obre amb zero passos d'erosió. Mantingueu junts els seus fitxers ISO, SBR i SBL. Reviseu la qualitat efectiva i assigneu la tecnologia TECCUT corresponent al control numèric. Comproveu el zero peça real, la cursa i els correctors a FORMALCHECK i GRAFICHECK abans de tallar. Als talls tancats, comproveu la separació i el suport de cada peça alliberada.
 
 ### Gruix del material en brut i desplaçaments per a QN2
 
-Per a un punxó modelat, QN2 accepta els gruixos mesurats de material en brut que s'indiquen a continuació. La matriu, el tall de separació recte, el grup de dos punxons i el punxó d'arcs DXF requereixen cadascun material en brut de 20 mm. Les cotes de la taula són en mil·límetres.
+Per a un punxó modelat, QN2 accepta els gruixos mesurats de material en brut que s'indiquen a continuació. La matriu, el tronçat recte, el grup de dos punxons i el punxó d'arcs DXF requereixen cadascun material en brut de 20 mm. Les cotes de la taula són en mil·límetres.
 
 | Gruix del material en brut | Desbast | Repàs 1 | Repàs 2 | Repàs 3 |
 |---:|---:|---:|---:|---:|
@@ -132,7 +132,7 @@ A **Geometry**, seleccioneu tota la vora superior d'una obertura passant convexa
 
 Situeu tot el forat d'enfilat de 2 mm dins de l'obertura. L'entrada ha d'arribar a una paret recta des de l'interior de l'obertura sense tocar les altres parets. CamCraft comprova la placa que es conserva i l'abast de les cantonades amb el desplaçament de desbast de 0.245 mm. Una cantonada en angle recte no supera la comprovació d'abast. La tasca indica el costat de la matriu, de manera que el control numèric desplaça cap a l'interior de l'obertura.
 
-### Tall de separació recte i obert
+### Tronçat obert recte
 
 A **Geometry**, seleccioneu una aresta recta, paral·lela a X o a Y, del sòlid conservat d'alçària completa que arribi a cares oposades del material en brut de 20 mm. Trieu **Left** o **Right** per situar el solc de tall al costat sobrant i desmarqueu **Start hole stated**. Establiu **Run-out clearance** a 3.6 mm com a màxim.
 
@@ -152,13 +152,13 @@ El postprocessador requereix que els centres, els radis i els punts finals sigui
 
 ### Sol·licitar CCB035 per a un punxó
 
-Per a un punxó poligonal tancat en acer de 20 mm amb fil Berco Cut de 0.25 mm, afegiu la condició de desbast `AGIE_BERCO_RA035` amb el mateix gap de previsualització de 0.005 mm i seleccioneu-la a **Passes**. La tasca sol·licita **CCB035** amb Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm i l'opció de velocitat activada. S'obre amb zero passos d'erosió. Amb aquesta condició es rebutgen els altres gruixos, les obertures de matriu, els talls de separació oberts, els grups de punxons i els punxons d'arcs DXF.
+Per a un punxó poligonal tancat en acer de 20 mm amb fil Berco Cut de 0.25 mm, afegiu la condició de desbast `AGIE_BERCO_RA035` amb el mateix gap de previsualització de 0.005 mm i seleccioneu-la a **Passes**. La tasca sol·licita **CCB035** amb Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm i l'opció de velocitat activada. S'obre amb zero passos d'erosió. Amb aquesta condició es rebutgen els altres gruixos, les obertures de matriu, els tronçats oberts, els grups de punxons i els punxons d'arcs DXF.
 
 Abans d'assignar la tecnologia, comproveu que TECCUT mostri `TYPE:VS` i preseleccioni `estbca25nsn060b035020`. Comproveu els cinc desplaçaments en aquest ordre: 0.234, 0.189, 0.154, 0.139 i 0.129 mm. CamCraft utilitza el primer desplaçament per a les seves comprovacions d'espai lliure en el desbast. Atureu-vos si la tecnologia o els desplaçaments són diferents. Ra 0.35 µm és un acabat de superfície sol·licitat.
 
 ### Sol·licitar Cobra Cut D 0.25 mm per a un punxó de 40 mm
 
-Per a un punxó poligonal tancat en acer de 40 mm amb fil Cobra Cut D de 0.25 mm, afegiu la condició de desbast `AGIE_COBRA_RA030` (qualitat **CCD030**, Ra 0.30 µm, 4 passades) o `AGIE_COBRA_RA070` (qualitat **CCD070**, Ra 0.70 µm, 3 passades) amb el mateix gap de previsualització de 0.005 mm. La peça i el treball estableixen tots dos el fil Cobra. Comproveu els desplaçaments en aquest ordre: 0.250, 0.170, 0.145 i 0.135 mm per a CCD030; 0.245, 0.165 i 0.140 mm per a CCD070. Amb aquestes condicions es rebutgen els altres gruixos, les obertures de matriu, els talls de separació oberts, els grups de punxons i els punxons d'arcs DXF.
+Per a un punxó poligonal tancat en acer de 40 mm amb fil Cobra Cut D de 0.25 mm, afegiu la condició de desbast `AGIE_COBRA_RA030` (qualitat **CCD030**, Ra 0.30 µm, 4 passades) o `AGIE_COBRA_RA070` (qualitat **CCD070**, Ra 0.70 µm, 3 passades) amb el mateix gap de previsualització de 0.005 mm. La peça i el treball estableixen tots dos el fil Cobra. Comproveu els desplaçaments en aquest ordre: 0.250, 0.170, 0.145 i 0.135 mm per a CCD030; 0.245, 0.165 i 0.140 mm per a CCD070. Amb aquestes condicions es rebutgen els altres gruixos, les obertures de matriu, els tronçats oberts, els grups de punxons i els punxons d'arcs DXF.
 
 ### Inspecció nominal per a Classic Cut 2S
 

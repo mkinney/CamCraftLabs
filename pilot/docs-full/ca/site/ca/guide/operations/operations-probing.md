@@ -1,6 +1,6 @@
 +++
 title = "Palpatge"
-description = "L'operació de palpador: què troba, els seus paràmetres i valors per defecte, què escriu al programa i les proteccions al voltant de l'estilet."
+description = "L'operació Probe (palpador): què troba, els seus paràmetres i valors per defecte, què escriu al programa i les proteccions al voltant de l'estilet."
 weight = 3
 aliases = ["guide/operations-probing/"]
 +++
@@ -17,7 +17,7 @@ Les longituds són en mm (polzades en un document en polzades) i els avanços en
 
 El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'aproximació i la reculada; el gris mostra la peça. Aquests esquemes no són trajectòries NC generades i no tenen escala.
 
-## Palpador
+## Probe (palpador)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -77,7 +77,7 @@ Els postprocessadors de Fanuc, Haas, Sinumerik, Mazak, Doosan DNM i Tormach escr
 - Cada moviment de l'estilet s'avalua respecte al model: una bola que s'acosta a la peça a menys del seu radi en qualsevol punt abans o després del contacte previst és un estilet forçat a través del material, es marca com un tall no desitjat dins de la peça i el postprocessador queda bloquejat. Si el cos del palpador està modelat, també s'avalua per damunt de l'estilet.
 - Una distància de palpatge superior a 2 mm es marca ("probe distance ... mm at move ...: the search may run that far past the expected contact, beyond the 2.000 mm a stylus is trusted to overtravel (the post is not held)") (distància de palpatge en el moviment indicat: la cerca pot arribar a aquesta distància més enllà del contacte previst, per damunt de la sobrecursa que es considera segura per a un estilet; el postprocessador no queda bloquejat).
 
-**Rebutjos habituals:** "the back-off must not exceed the approach clearance" (el retrocés no ha de superar la distància lliure d'aproximació); "probe feeds must be positive and the measuring feed no faster than the seek" (els avanços del palpador han de ser positius i l'avanç de mesura no ha de ser més ràpid que el de cerca); "an edge is probed along X or Y, not Z" (una aresta es palpa al llarg de X o de Y, no de Z); "a corner takes one X touch and one Y touch" (una cantonada requereix un contacte en X i un en Y); "a bore of radius ... mm has no room for a ... mm stylus ball and its back-off" (en un forat d'aquest radi no hi caben la bola de l'estilet i el seu retrocés); "a rectangular boss or pocket needs a size in X or in Y (0 skips an axis)" (un ressalt o una caixera rectangular necessita una mida en X o en Y; un zero omet un eix); "a pocket ... mm wide in X has no room for a ... mm stylus ball and its back-off" (en una caixera d'aquesta amplada en X no hi caben la bola de l'estilet i el seu retrocés); "the safe plane Z ... does not clear the probed feature (top ...) by the stylus ball and the approach" (el pla segur en Z no queda prou per damunt de l'element palpat per deixar lloc a la bola de l'estilet i l'aproximació); "the probe tolerance must be positive" (la tolerància del palpador ha de ser positiva); "the work offset to set must be one of G54..G59" (el decalatge d'origen que s'ha de fixar ha de ser un dels del rang indicat).
+**Rebuigs habituals:** "the back-off must not exceed the approach clearance" (el retrocés no ha de superar la distància lliure d'aproximació); "probe feeds must be positive and the measuring feed no faster than the seek" (els avanços del palpador han de ser positius i l'avanç de mesura no ha de ser més ràpid que el de cerca); "an edge is probed along X or Y, not Z" (una aresta es palpa al llarg de X o de Y, no de Z); "a corner takes one X touch and one Y touch" (una cantonada requereix un contacte en X i un en Y); "a bore of radius ... mm has no room for a ... mm stylus ball and its back-off" (en un forat d'aquest radi no hi caben la bola de l'estilet i el seu retrocés); "a rectangular boss or pocket needs a size in X or in Y (0 skips an axis)" (un ressalt o una caixera rectangular necessita una mida en X o en Y; un zero omet un eix); "a pocket ... mm wide in X has no room for a ... mm stylus ball and its back-off" (en una caixera d'aquesta amplada en X no hi caben la bola de l'estilet i el seu retrocés); "the safe plane Z ... does not clear the probed feature (top ...) by the stylus ball and the approach" (el pla segur en Z no queda prou per damunt de l'element palpat per deixar lloc a la bola de l'estilet i l'aproximació); "the probe tolerance must be positive" (la tolerància del palpador ha de ser positiva); "the work offset to set must be one of G54..G59" (el decalatge d'origen que s'ha de fixar ha de ser un dels del rang indicat).
 
 ---
 

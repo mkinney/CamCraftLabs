@@ -298,7 +298,7 @@ La sortida de 4 eixos continus per a la microARC 4 està admesa. Quatre proves d
 
 Altres límits actuals del treball indexat:
 
-- El trepatge no admet inclinació, de manera que un forat en una cara lateral no és un cicle de trepatge. Vegeu [Treball indexat](@/guide/multi-axis/indexed.md).
+- Drill no admet inclinació, de manera que un forat en una cara lateral no és un cicle de trepatge. Vegeu [Treball indexat](@/guide/multi-axis/indexed.md).
 - La simulació del material en brut no avalua un programa inclinat (vegeu més amunt).
 
 ## Imatges per afegir

@@ -17,20 +17,20 @@ Una operació és un pas de mecanitzat: una eina, una zona que cal tallar i la m
 
 | Grup | Operacions |
 |---|---|
-| Fresatge 2D | Refrontat, Contornejat, Caixera, Ranura, Ranura trocoïdal, Contrasortida de ranura, Resseguiment, Adaptatiu, Desplaçament, Gravat, V-Carve, Xamfrà, Circular, Rosca |
-| Fresatge 3D | Caixera 3D, Acabat 3D, Desbarbat |
-| Trepatge | Trepatge, Mandrinat, Palpador |
-| Multieix | Contornejat de 5 eixos, Paral·lel de 5 eixos, Swarf, Swarf av., Contornejat rotatiu, Paral·lel rotatiu, Desplaçament rotatiu, Flux rotatiu, Rotatiu guiat, Desbast multieix, Flux de 5 eixos, Contornejat multieix, Desbarbat multieix |
-| Tornejat | Refrontat, Desbast de perfil, Acabat de perfil, Desbast de ranura, Acabat de ranura, Tronçat, Roscatge, Xamfrà, Conicitat, Multipassada, Forma, Mandrinat |
-| Plasma | Perfil de plasma, Marcatge de centres |
-| Electroerosió per fil | Contornejat amb fil |
-| Electroerosió per penetració | Electroerosió per penetració, Electroerosió lateral |
-| Raig d'aigua | Perfil per raig d'aigua |
-| Làser | Perfil làser |
+| Fresatge 2D | Face (planejat), Contour (contornejat), Pocket (caixera), Slot (ranura), Trochoidal slot (ranura trocoïdal), Slot Undercut (contrasortida de ranura), Trace (resseguiment), Adaptive (adaptatiu), Offset (desplaçament), Engrave (gravat), V-Carve, Chamfer (xamfrà), Circular, Thread (rosca) |
+| Fresatge 3D | 3D Pocket, 3D Finish, Deburr (desbarbat) |
+| Trepatge | Drill (trepatge), Bore (mandrinat), Probe (palpador) |
+| Multieix | 5-Axis Contour, 5-Axis Parallel, Swarf, Adv. Swarf (swarf avançat), Rotary Contour (contornejat rotatiu), Rotary Parallel (paral·lel rotatiu), Rotary Offset (desplaçament rotatiu), Rotary Flow (flux rotatiu), Rotary Guided (rotatiu guiat), Multi-Axis Rough (desbast multieix), 5-Axis Flow, Multi-Axis Contour (contornejat multieix), Multi-Axis Deburr (desbarbat multieix) |
+| Tornejat | Facing (refrontat), Profile Rough (desbast de perfil), Profile Finish (acabat de perfil), Groove Rough (desbast de ranura), Groove Finish (acabat de ranura), Part (tronçat), Threading (roscatge), Chamfer (xamfrà), Taper (conicitat), Multi-Pass (multipassada), Form (forma), Bore (mandrinat) |
+| Plasma | Plasma Profile (perfil de plasma), Center Punch (marcatge de centres) |
+| Electroerosió per fil | Wire Contour (contornejat amb fil) |
+| Electroerosió per penetració | Sinker Burn (electroerosió per penetració), Side Burn (electroerosió lateral) |
+| Raig d'aigua | Waterjet Profile (perfil per raig d'aigua) |
+| Làser | Laser Profile (perfil làser) |
 
 Cada tipus de fresatge 3D té la seva pròpia secció, amb la configuració, els valors per defecte i els rebuigs habituals, a [operacions de fresatge 3D](@/guide/operations/operations-3d.md).
 
-Alguns tipus tenen diverses estratègies. Els tipus 3D inclouen el desbast adaptatiu per nivells, el contornejat a Z constant, les passades paral·leles, l'escaló constant entre passades, el radial, l'espiral, el morph, el flux, la passada de racons interiors (pencil) i l'acabat de zones empinades i poc inclinades. El trepatge inclou els cicles de puntejat, trepatge, trepatge amb retirades (peck), trepatge profund, roscatge amb mascle i mandrinat, i **Detect holes** us troba els forats del model. Les operacions de fresatge també es poden indexar (3+2) a un pla inclinat en una màquina que es pugui inclinar.
+Alguns tipus tenen diverses estratègies. Els tipus 3D inclouen el desbast adaptatiu per nivells, el contornejat a Z constant, les passades paral·leles, l'escaló constant entre passades, el radial, l'espiral, el morph, el flux, la passada de racons interiors (pencil) i l'acabat de zones empinades i poc inclinades. Drill (trepatge) inclou els cicles de puntejat, trepatge, trepatge amb retirades (peck), trepatge profund, roscatge amb mascle i mandrinat, i **Detect holes** us troba els forats del model. Les operacions de fresatge també es poden indexar (3+2) a un pla inclinat en una màquina que es pugui inclinar.
 
 Cada tipus de fresatge 2D i de forats té la seva pròpia secció, amb la configuració, els valors per defecte i els rebuigs habituals, a [operacions de fresatge 2D](@/guide/operations/operations-2d.md).
 
@@ -38,11 +38,11 @@ Cada tipus de fresatge 2D i de forats té la seva pròpia secció, amb la config
 
 ## Les pestanyes de configuració
 
-La pàgina d'una operació agrupa la configuració en pestanyes. Cada tipus només mostra les pestanyes per a les quals té paràmetres. El Contornejat 2D n'és l'excepció: la seva pàgina és una sola columna de grups plegables amb una banda d'estat a la part superior (vegeu [Contornejat 2D](@/guide/operations/operations-2d.md#2d-contour)).
+La pàgina d'una operació agrupa la configuració en pestanyes. Cada tipus només mostra les pestanyes per a les quals té paràmetres. 2D Contour n'és l'excepció: la seva pàgina és una sola columna de grups plegables amb una banda d'estat a la part superior (vegeu [2D Contour](@/guide/operations/operations-2d.md#2d-contour)).
 
 Les pestanyes són:
 
-- **Geometry:** l'eina i què cal tallar. Seleccioneu cares, arestes o llaços a la finestra gràfica i, després, definiu la contenció, el desplaçament, l'extensió i els límits addicionals o oberts quan el tipus té una àrea. Amb **Source** definit com a Selection, el botó **Align WCS (3-2-1)** només es mostra per als tipus que admeten seleccions de referència (una cara plana, una cadena d'arestes rectes i un vèrtex o un forat cilíndric). Rotatiu de flux, Rotatiu guiat, Contornejat multieix, Contornejat amb fil, Electroerosió per penetració i Electroerosió lateral per penetració no admeten aquestes seleccions, de manera que no mostren cap botó.
+- **Geometry:** l'eina i què cal tallar. Seleccioneu cares, arestes o llaços a la finestra gràfica i, després, definiu la contenció, el desplaçament, l'extensió i els límits addicionals o oberts quan el tipus té una àrea. Amb **Source** definit com a Selection, el botó **Align WCS (3-2-1)** només es mostra per als tipus que admeten seleccions de referència (una cara plana, una cadena d'arestes rectes i un vèrtex o un forat cilíndric). Rotary Flow, Rotary Guided, Multi-Axis Contour, Wire Contour, Sinker Burn i Sinker Side Burn no admeten aquestes seleccions, de manera que no mostren cap botó.
 - **Heights:** les alçades de seguretat, de reculada, superior i inferior, i des d'on es mesura cadascuna.
 - **Passes:** l'amplada de tall entre passades, la profunditat de passada, el sobregruix i els paràmetres d'estratègia propis del tipus.
 - **Lead in / Lead out:** com l'eina entra, es mou entre nivells i surt del tall, i els moviments d'unió entre talls.
@@ -57,7 +57,7 @@ Cada tipus de tornejat té la seva pròpia secció, amb la configuració, els va
 
 Els botons **Pick** tenen un to de selecció tènue quan estan inactius. Un botó activat fa servir el color de selecció ple i un contorn. Això marca la destinació de selecció activa. Passeu el cursor per sobre d'una cara, una aresta o una cantonada seleccionada a la finestra gràfica per ressaltar-ne la fila a la pestanya Geometry.
 
-Totes les pàgines que prenen una selecció de la finestra gràfica (geometria de l'operació, límits, alineació de la fase, relacions de posició d'utillatges, l'origen de treball) segueixen la mateixa regla:
+Totes les pàgines que prenen una selecció de la finestra gràfica (geometria de l'operació, límits, alineació de l'estacada, relacions de posició d'utillatges, l'origen de treball) segueixen la mateixa regla:
 
 - **Una cara és la cara sencera.** Fer clic a qualsevol punt d'una cara plana, o d'una paret corba llisa, la selecciona tota, mai un dels triangles amb què es dibuixa el model.
 - **Un clic pren una cara; un doble clic pren les cares tangents.** Un clic senzill selecciona la cara que hi ha sota el cursor. Un doble clic hi afegeix les cares que en continuen sense cap plec (un arrodoniment i les parets que uneix), en el mateix pas de desfer que el primer clic. L'ajuda del mode Face ho diu així: "Click: one face · Double-click: tangent faces" (clic: una cara; doble clic: cares tangents). Una selecció amb requadre pren un element per cada cara plana o corba. **Do not touch** segueix la mateixa regla: un clic protegeix una cara, i un doble clic protegeix la banda tangent.
@@ -115,7 +115,7 @@ Mentre s'executa una tasca, la pàgina de l'operació i la targeta de progrés m
 - {{ <icon name="act-simulate" /> }} **Simulate** reprodueix el programa sobre el material en brut. La targeta de reproducció de la part inferior de la vista té enrere, reproduir o pausar i endavant, una línia de temps amb un segment amb nom per a cada operació, el temps, la velocitat i **Stop**, que surt de la simulació. Feu clic o arrossegueu a la línia de temps per moure el cursor de reproducció; feu clic al nom d'una operació per anar al seu inici. Manteniu el ratolí sobre el tram d'una operació a la línia de temps per llegir-ne el nom, el temps, l'inici i el final. Els temps de totes les operacions sumen el temps total. La línia de temps no compta els canvis d'eina, les pauses ni els canvis d'estacada. Són temps de simulació: fan servir les velocitats de la màquina, i l'avanç ràpid fins a una operació es compta en aquella operació. Difereixen de les estimacions de la llista d'eines, de la pàgina de l'operació, del full de fase i d'MCP, que compten la trajectòria pròpia de cada operació amb un avanç ràpid de 100 mm/s i hi afegeixen 20 s per cada canvi d'eina. En una finestra massa baixa per a la targeta, Pause i Stop es mantenen en una petita franja a la part inferior dreta de la vista. **Next op** (Page Down) i **Previous op** (Page Up) posen en pausa la reproducció a l'inici d'una operació, amb el material en brut tal com el deixen les operacions anteriors. La lectura indica l'operació i l'eina que talla, amb el seu número T. Una marca fina a la línia de temps indica cada canvi d'eina, i l'indicador emergent de cada segment dona el número T de la seva operació. Quan la finestra és massa baixa per als controls de reproducció, una petita franja a la part inferior dreta de la vista conserva **Pause** (o **Play**) i **Stop**, de manera que sempre podeu aturar la reproducció.
 - {{ <icon name="tree-stock" /> }} **Deviate** compara el material en brut mecanitzat amb el model i acoloreix els llocs on queda material o on el programa ha tallat dins de la peça. **Frame rest** i **Frame gouge** porten la vista al pitjor punt de cada cas.
 
-Els tipus de més de tres eixos, Probe, Plasma Profile, Waterjet Profile, Laser Profile i els tipus d'EDM (Wire Contour, Sinker Burn, Sinker Side Burn) tenen cadascun la seva pròpia referència, amb paràmetres, valors per defecte i rebutjos habituals: [Operacions de més de tres eixos](@/guide/multi-axis/operations-multiaxis.md), [Mesura amb palpador](@/guide/operations/operations-probing.md), [Tall per plasma](@/guide/operations/operations-plasma.md), [Tall per raig d'aigua](@/guide/operations/operations-waterjet.md), [Tall per làser](@/guide/operations/operations-laser.md) i [Electroerosió per fil i per penetració](@/guide/operations/operations-edm.md).
+Els tipus de més de tres eixos, Probe, Plasma Profile, Waterjet Profile, Laser Profile i els tipus d'EDM (Wire Contour, Sinker Burn, Sinker Side Burn) tenen cadascun la seva pròpia referència, amb paràmetres, valors per defecte i rebuigs habituals: [Operacions de més de tres eixos](@/guide/multi-axis/operations-multiaxis.md), [Mesura amb palpador](@/guide/operations/operations-probing.md), [Tall per plasma](@/guide/operations/operations-plasma.md), [Tall per raig d'aigua](@/guide/operations/operations-waterjet.md), [Tall per làser](@/guide/operations/operations-laser.md) i [Electroerosió per fil i per penetració](@/guide/operations/operations-edm.md).
 
 ---
 

@@ -95,7 +95,7 @@ La biblioteca també proporciona les màquines **Sienci AltMill 2x4**, **4x4** i
 
 ## Torn
 
-El capçal de treball fa girar la peça; X és un diàmetre. La cinta mostra Trepatge (el trepatge axial) i Tornejat. Les operacions de fresatge es rebutgen en un torn, i el trepatge només s'admet perquè un forat al llarg de l'eix del capçal és el forat més senzill de la torreta: un forat fora de l'eix es rebutja, i el missatge l'anomena.
+El capçal de treball fa girar la peça; X és un diàmetre. La cinta mostra Drilling (el trepatge axial) i Turning (tornejat). Les operacions de fresatge es rebutgen en un torn, i el trepatge només s'admet perquè un forat al llarg de l'eix del capçal és el forat més senzill de la torreta: un forat fora de l'eix es rebutja, i el missatge l'anomena.
 
 Una estacada de torn pot indicar un **límit de rpm de la subjecció de la peça**, el màxim nominal del plat o de la pinça. Amb velocitat de tall constant (G96), el límit superior de rpm postprocessat és el més baix entre el de la màquina, el de l'eina i el de la subjecció de la peça. Amb rpm constants (G97), una operació que supera el límit es rebutja en la verificació del programa, mai no es limita en silenci. Les curses dels carros es comproven sobre la trajectòria postprocessada.
 
@@ -118,7 +118,7 @@ Rebuigs habituals: `a Drill operation would be posted on the work spindle with a
 
 S'admeten totes dues famílies: el tornejat al capçal de treball i el fresatge amb eines motoritzades al capçal d'eina (l'eix C). Els seus postprocessadors són tots els de fresatge i de torn excepte Heidenhain Klartext. En un moviment amb eina motoritzada, el que es comprova és la velocitat de l'eix C de la màquina, i el límit de rpm del plat per a la peça s'aplica a les seccions que s'executen al capçal de treball. Cada script de postprocessador subministrat declara el seu dialecte a `capabilities` (1 = fresatge, 2 = tornejat).
 
-Una màquina pot indicar el seu eix rotatiu C al llarg de -Z al seu fitxer `.mch`. Llavors CamCraft interpreta un C positiu com a sentit horari al voltant de +Z. Inverteix un rang de recorregut asimètric de C per a la comprovació de màquina, i el postprocessador Fanuc Lathe escriu C amb el signe canviat. El full d'estacada ho indica a MACHINE AXES: "C rotary turns clockwise about +Z (-Z axis) - posted C is negated for this machine". Un eix C que no va segons Z, o l'eix del qual no és un vector finit, es rebutja, i el missatge l'anomena. Ara els moviments corbs (en arc) poden acompanyar un gir de C: CamCraft els divideix en cordes curtes dins de la tolerància.
+Una màquina pot indicar el seu eix rotatiu C al llarg de -Z al seu fitxer `.mch`. Llavors CamCraft interpreta un C positiu com a sentit horari al voltant de +Z. Inverteix un rang de recorregut asimètric de C per a la comprovació de màquina, i el postprocessador Fanuc Lathe escriu C amb el signe canviat. El full de fase ho indica a MACHINE AXES: "C rotary turns clockwise about +Z (-Z axis) - posted C is negated for this machine". Un eix C que no va segons Z, o l'eix del qual no és un vector finit, es rebutja, i el missatge l'anomena. Ara els moviments corbs (en arc) poden acompanyar un gir de C: CamCraft els divideix en cordes curtes dins de la tolerància.
 
 Rebuigs habituals: `<post> is not a turning post - on <machine>, a mill-turning machine, these sections turn the work` (seccions de tornejat amb un postprocessador de fresatge), el mateix rebuig del trepatge fora d'eix que en un torn, i `turns the work on the C axis at up to <rpm> rpm ... over setup '<name>''s workholding maximum`.
 
@@ -132,7 +132,7 @@ Rebuigs habituals: `a <kind> operation is <family> work - a plasma table cuts on
 
 ## Làser
 
-Un fitxer de màquina pot declarar el tipus `laser`, i una eina pot ser un capçal làser. L'operació [Perfil làser](@/guide/operations/operations-laser.md) talla amb aquest. El postprocessador **Grbl 1.1 Laser**, el predeterminat per a una màquina làser, és l'únic postprocessador que hi serveix. La simulació 3D del material en brut no avalua l'eliminació de material amb làser, i la verificació del postprocessament ho indica. Fitxer de màquina: `grbl-laser.mch`.
+Un fitxer de màquina pot declarar el tipus `laser`, i una eina pot ser un capçal làser. L'operació [Laser Profile](@/guide/operations/operations-laser.md) talla amb aquest. El postprocessador **Grbl 1.1 Laser**, el predeterminat per a una màquina làser, és l'únic postprocessador que hi serveix. La simulació 3D del material en brut no avalua l'eliminació de material amb làser, i la verificació del postprocessament ho indica. Fitxer de màquina: `grbl-laser.mch`.
 
 <a id="wire-and-sinker-edm"></a>
 
@@ -152,7 +152,7 @@ Wire Contour funciona amb un fitxer de màquina que declara `wire_edm`. El postp
 
 Per a una conicitat amb paraula d'angle, la màquina ha de declarar `edm.taper_angle`, incloent-hi la regla de costat i la regla de cantonada en biaix o cònica. El postprocessador genèric de fil escriu la paraula d'angle declarada. La verificació fa servir la mateixa regla de cantonada. No hi substituïu els codis ni la regla de cantonada d'un altre control.
 
-El tipus d'electroerosió per penetració admet Sinker Burn i Sinker Side Burn en un fitxer de màquina que declara `sinker_edm`. **Sinker EDM (ISO)** agafa tots els codis d'electroerosió de `edm.codes` del fitxer. La taula de condicions de penetració de la finestra Machine us permet editar la taxa de desgast i les notes de cada condició. Feu servir dades mesurades per al vostre elèctrode i el material de treball. Les operacions, els seus paràmetres i els seus rebutjos són a [Electroerosió per fil i per penetració](@/guide/operations/operations-edm.md).
+El tipus d'electroerosió per penetració admet Sinker Burn i Sinker Side Burn en un fitxer de màquina que declara `sinker_edm`. **Sinker EDM (ISO)** agafa tots els codis d'electroerosió de `edm.codes` del fitxer. La taula de condicions de penetració de la finestra Machine us permet editar la taxa de desgast i les notes de cada condició. Feu servir dades mesurades per al vostre elèctrode i el material de treball. Les operacions, els seus paràmetres i els seus rebuigs són a [Electroerosió per fil i per penetració](@/guide/operations/operations-edm.md).
 
 ## Canviar la màquina d'una estacada
 

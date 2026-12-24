@@ -17,7 +17,7 @@ Les receptes fan servir una peça de mostra: `testdata/models/Milling-test.step`
 
 Totes les receptes comencen igual: {{ <icon name="folder-open" /> }} **Model** per importar la peça, {{ <icon name="tree-stock" /> }} **Stock** per descriure el bloc, {{ <icon name="tree-wcs" /> }} **Origin** per col·locar el decalatge d'origen, {{ <icon name="tools" /> }} **Tools** > **New tool…** per crear les eines de tall ([Primera execució](@/guide/getting-started/first-run.md)).
 
-## Refrontat de la cara superior del material en brut
+## Planejat de la cara superior del material en brut
 
 1. A la pàgina **Stock** trieu Box i feu servir **Fit to Models** perquè el bloc cobreixi la peça. Fit to Models aplica primer l'eix, la forma, la posició i el gir del material en brut que heu preparat a la pàgina, de manera que no cal que feu clic a Apply abans. Cada cara de la caixa té el seu propi excedent: doneu a la cara superior el material addicional que vulgueu eliminar amb el refrontat.
 2. Creeu una fresa plana o de refrontat a **Tools** > **New tool…**, més gran que l'amplada de passada que vulgueu.
@@ -47,7 +47,7 @@ Més informació: [Estacades](@/guide/set-up/setups.md).
 
 ## Trepatge i roscatge amb mascle d'un patró de forats
 
-1. Afegiu **Drill** a la pestanya **Drill**. Feu clic a **Detect holes** per trobar els forats del model, o trieu els forats vosaltres mateixos: feu clic a **Pick holes** a la pestanya Geometry, després feu clic a la paret o a la vora rodona d'un forat a la vista per afegir-lo, i feu clic en un forat de la llista per treure'l. Cada selecció és un pas de desfer. Els clics funcionen en el mode de selecció Models per defecte, i el segon clic d'un doble clic no torna a treure el forat. Feu clic a **Stop picking holes** quan hàgiu acabat. Mandrinat i Rosca tenen el mateix botó; mitjançant MCP, `add_picked_hole` i `remove_picked_hole` fan el mateix.
+1. Afegiu **Drill** a la pestanya **Drill**. Feu clic a **Detect holes** per trobar els forats del model, o trieu els forats vosaltres mateixos: feu clic a **Pick holes** a la pestanya Geometry, després feu clic a la paret o a la vora rodona d'un forat a la vista per afegir-lo, i feu clic en un forat de la llista per treure'l. Cada selecció és un pas de desfer. Els clics funcionen en el mode de selecció Models per defecte, i el segon clic d'un doble clic no torna a treure el forat. Feu clic a **Stop picking holes** quan hàgiu acabat. Bore i Thread tenen el mateix botó; mitjançant MCP, `add_picked_hole` i `remove_picked_hole` fan el mateix.
 2. Trieu el cicle (**Cycle**): punteig, trepatge, trepatge per passos, trepatge profund o roscatge amb mascle. Per al trepatge per passos, definiu **Peck depth**.
 3. Afegiu una operació per eina: primer una broca de centrar, després la broca i després un mascle de roscar (o una operació **Thread** a la pestanya **2D** per fresar la rosca).
 4. **Generate** cadascuna, **Simulate** i **Post**. El roscatge rígid amb mascle necessita una màquina que declari que l'admet; una màquina que no l'admet es rebutja, i el missatge en diu el nom.

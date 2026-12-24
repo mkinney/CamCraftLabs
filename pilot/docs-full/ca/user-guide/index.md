@@ -10,7 +10,7 @@
 - [Prova del postprocessador per a Brother HS-70A](ca/brother-hs70a-first-test.md)
 - [2D Contour en un model sencer](ca/contour-whole-model.md)
 - [Proves a Milling Machine Simulator 2](ca/milling-machine-simulator-2.md)
-- [Operació de palpador: on desa el resultat cada postprocessador](ca/probe.md)
+- [Operació Probe (palpador): on desa el resultat cada postprocessador](ca/probe.md)
 - [Controlar SolidCraft i CamCraft amb un sol agent extern](ca/solidcraft-camcraft-mcp.md)
 - [Inici de CamCraft: opcions i variables d'entorn](ca/start-options.md)
 - [Crear un tema](ca/themes.md)
