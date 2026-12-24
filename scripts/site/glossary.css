@@ -24,7 +24,8 @@ body.glossary { max-width: 100rem; }
 .glossary main .gl-langs button { border-radius: 14px; }
 html[data-labs-page] .glossary main button[aria-pressed="true"] { background: var(--gl-on); border-color: var(--gl-on); color: #ffffff; }
 /* The table scrolls in its own box, so its head stays in view and the page never scrolls sideways. */
-.gl-box { overflow: auto; max-height: 85vh; border: 1px solid var(--labs-border); }
+/* relative: the hidden labels (.gl-hide) are placed in the box, or they would widen the page. */
+.gl-box { position: relative; overflow: auto; max-height: 85vh; border: 1px solid var(--labs-border); }
 .gl-box table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .gl-box th, .gl-box td { border-width: 0 0 1px; padding: 0.45rem 0.6rem; min-width: 8.5rem; }
 .gl-box thead th { position: sticky; top: 0; z-index: 1; }
