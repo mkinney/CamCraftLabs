@@ -16,19 +16,19 @@ weight = 4
 
 **Horma eta hondo meheak.** Horma mehe bat erremintatik urrundu egiten da flexioz, atzera itzultzen da eta berriro jasaten du ebaketa; horrek dardara, neurri txarra eta akabera zakarra eragiten ditu. Hondo mehe batek gauza bera egiten du karga axialaren pean.
 
-**Utzi lehengaia zurruntasunerako, eta eman akabera azkenik.** Arbastu pieza oraindik bloke lodi eta zurrun bat den bitartean. Utzi akaberarako soberakin bat, eta egin elementu meheen ebaketa neurrira azken pasada arin batean, ahal dela sakonera txikiko hainbat pasadatan, hormari erremintaren azpian dagoen ebaki gabeko materialak eutsi diezaion.
+**Utzi materiala zurruntasunerako, eta eman akabera azkenik.** Arbastu pieza oraindik bloke lodi eta zurrun bat den bitartean. Utzi akaberarako soberakin bat, eta egin elementu meheen ebaketa neurrira azken iraganaldi arin batean, ahal dela sakonera txikiko hainbat iraganalditan, hormari erremintaren azpian dagoen ebaki gabeko materialak eutsi diezaion.
 
-**Piezaren mugimendua.** Ebaketak materialaren barne-tentsioak askatzen ditu, eta lotzeak pieza mehe bat desitxuratu dezake. Piezari tentsioak askatu eta forma egonkorra hartzen uzteko ohiko moduak dira bi aldeen arbastatzea egitea bietako baten akabera egin aurretik, eta akabera-pasada baten aurretik lotura askatzea eta berriro arinki lotzea.
+**Piezaren mugimendua.** Ebaketak materialaren barne-tentsioak askatzen ditu, eta lotzeak pieza mehe bat desitxuratu dezake. Piezari tentsioak askatu eta forma egonkorra hartzen uzteko ohiko moduak dira bi aldeen arbastatzea egitea bietako baten akabera egin aurretik, eta akabera-iraganaldi baten aurretik lotura askatzea eta berriro arinki lotzea.
 
 **Dardara agertzen denean.** Dardara bere burua elikatzen duen bibrazio bat da: tonu erregularra eta gainazal uhindua. Aldatu gauza bakarra aldi bakoitzean: murriztu murgilketa erradiala, laburtu hegalkina, egiaztatu piezaren lotura, eta ondoren igo edo jaitsi pixka bat biraketa-abiadura (erresonantzia saihesten duen abiadura probatuz aurkitzen da). Abiadura bera mantenduz aitzinapena txikitzeak okerragotu egiten du normalean, txirbila meheegia bihurtzen delako.
 
 ## CamCraft-ek egiten duena
 
 - Passes (iraganaldiak) fitxako **Stock to leave** akaberarako soberakina da: arbastatze-eragiketa eredura iritsi gabe gelditzen da, tarte horretara, eta geroagoko eragiketa batek egiten du akabera. Jarri akabera azkena hurrenkeran; ikus [Eragiketen hurrenkera](@/guide/check-and-post/order-of-operations.md).
-- **Contour tabs** aukerak (zubitxoen kopurua, zabalera eta altuera) profilatutako pieza bat lehengaiari lotuta mantentzen du haren ingeradaren ebaketa egiten den bitartean.
+- **Contour tabs** aukerak (zubitxoen kopurua, zabalera eta altuera) profilatutako pieza bat pieza gordinari lotuta mantentzen du haren ingeradaren ebaketa egiten den bitartean.
 - **Iraganaldi-zabalera, iraganaldi-sakonera eta murgilketa** eragiketa bakoitzekoak dira; beraz, horma mehe baten akabera-iraganaldi arina eragiketa bereizi bat da, bere ezarpenekin.
 - **Erreminta-etxeak eta hegalkina** erremintan gordetzen dira, eta haiekiko talkak egiaztatzen dira ([Erreminta-hautaketa](@/guide/fundamentals/tool-selection.md)).
-- **Workholding** eta lotura-tresneriak konfigurazioari dagozkio, eta lotura-tresneriekiko talkak egiaztatzen dira; ikus [Piezaren lotura](@/guide/set-up/workholding.md).
+- **Workholding** eta pieza-euskarriak loturari dagozkio, eta pieza-euskarriekiko talkak egiaztatzen dira; ikus [Piezaren lotura](@/guide/set-up/workholding.md).
 
 CamCraft-ek ez du modelatzen erremintaren flexioa, piezaren malgutasuna edo dardara. Ezin zaitu ohartarazi horma bat meheegia dela edo erreminta bat luzeegia dela ebaketa baterako. Erabaki hori, eta lehen ebaketaren egiaztapena, zure esku daude.
 

@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | File | Contenuto |
 |---|---|
 | `setup.json` | il manifest, l'origine dello spostamento origine e, per un parallelepipedo o un cilindro, il grezzo analitico |
-| `tools.json` | gli utensili delle lavorazioni: parte tagliente, gambo e portautensile |
+| `tools.json` | gli utensili delle lavorazioni: tipo, parte tagliente, gambo e portautensile, e l'angolo di punta incluso di una punta da trapano (`tip_angle_deg`) |
 | `part.stl` | il pezzo, orientato come lo tiene il piazzamento |
 | `stock.stl` | il grezzo, quando non è un parallelepipedo allineato agli assi né un cilindro verticale |
 | `workholding/NN.stl` | i dispositivi portapezzo del piazzamento e la tavola della macchina |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Tutte le lunghezze sono in millimetri nel sistema di riferimento del piazzamento, comprese le quote Z dei percorsi pianificati. Una coordinata di programma è una coordinata del piazzamento meno l'origine dello spostamento origine.
 
-`sim-job` non scrive nulla e indica il motivo quando il job non può dichiarare il vero: un percorso dell'utensile obsoleto o mancante, nessun grezzo o pezzo, grezzo lasciato da un piazzamento precedente, un utensile diverso da una fresa a candela, sferica o torica, una lavorazione di tornitura, su lamiera, a filo, inclinata o con asse rotativo, una serie postprocessata, oppure uno spostamento origine ruotato o ribaltato. Un job dichiara geometria e traiettorie. Non è una prova che il programma sia privo di collisioni.
+`sim-job` non scrive nulla e indica il motivo quando il job non può dichiarare il vero: un percorso dell'utensile obsoleto o mancante, nessun grezzo o pezzo, grezzo lasciato da un piazzamento precedente, un utensile diverso da una fresa a candela, sferica o torica o da una punta da trapano appuntita (una punta da trapano per centrinatura, una punta da trapano a fondo piatto, un maschio per filettare e gli altri utensili per fori vengono rifiutati), una lavorazione di tornitura, su lamiera, a filo, inclinata o con asse rotativo, una serie postprocessata, oppure uno spostamento origine ruotato o ribaltato. Un job dichiara geometria e traiettorie. Non è una prova che il programma sia privo di collisioni.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` stampa ogni argomento su una riga separata.) `importTools` accetta la modalità `"add"`, `"update"` o `"replace"`, `holders` facoltativo, `format` facoltativo (`"auto"`, `"camtools"`, `"pathpilot"` o `"hurco"`) e `units` facoltativo (`"mm"` o `"inch"`). Anche `exportTools` accetta `format` e `units` facoltativi (oppure riconosce i file PathPilot `.csv` e Hurco `.TCM` dall'estensione del percorso). Il suo risultato contiene `warnings`: ogni utensile per il quale un file Hurco `.TCM` omette la lunghezza di riferimento (gauge length). Leggere [Utensili e librerie utensili](@/guide/set-up/tools.md) prima di sostituire una libreria. Quella pagina spiega i formati supportati, i numeri utensile e i casi di rifiuto dell'importazione. Esportare una copia prima di una sostituzione quando è necessario conservare la libreria attuale.
+(`cam.log` stampa ogni argomento su una riga separata.) `importTools` accetta la modalità `"add"`, `"update"` o `"replace"`, `holders` facoltativo, `format` facoltativo (`"auto"`, `"camtools"`, `"pathpilot"` o `"hurco"`) e `units` facoltativo (`"mm"` o `"inch"`). Anche `exportTools` accetta `format` e `units` facoltativi (oppure riconosce i file PathPilot `.csv` e Hurco `.TCM` dall'estensione del percorso del file). Un'esportazione Hurco `.TCM` rifiuta un utensile il cui portautensile non dichiara la lunghezza di calibro (esportare un utensile di questo tipo in `.camtools`). Leggere [Utensili e librerie utensili](@/guide/set-up/tools.md) prima di sostituire una libreria. Quella pagina spiega i formati supportati, i numeri utensile e i casi di rifiuto dell'importazione. Esportare una copia prima di una sostituzione quando è necessario conservare la libreria attuale.
 
 Generare e postprocessare un progetto (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | solo `--ui`: nessuna finestra in esecuzione ha risposto (o i file di collegamento sono obsoleti o non verificati); non è stato eseguito nulla | modalità finestra attiva |
 | 4 | solo `--ui`: la finestra è occupata con un'altra chiamata; non è stato eseguito nulla | modalità finestra attiva |
 
-I rifiuti vengono stampati su stderr, e un postprocessamento rifiutato non scrive alcun file.
+I rifiuti vengono stampati su stderr e un post rifiutato non scrive alcun file. Quando il gate del programma o un avviso rifiuta il post, su stdout viene scritta anche una riga JSON: `reason` (il testo su stderr) e `findings`. Ogni risultato ha `op`, `move`, `kind`, `message` e `blocks_post`, come li fornisce il comando `verify`; un problema del gate ha anche `gate_kind`. `kind` è `null` per un testo dello script del post. Un rifiuto composto solo da un testo, come quelli riportati sotto, non stampa alcun JSON.
+
+Con `-o`, la risposta JSON di `process` contiene `post_findings`: gli avvisi del post che è stato scritto, che non bloccano nulla. In uno script di job, `cam.post` li restituisce come `findings`, e anche l'errore di un `cam.post` rifiutato contiene `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` e ogni `--fixture` accettano un parallelepipedo `x0,y0,z0,x1,y1,z1` in mm, nel sistema di riferimento del primo spostamento origine del programma. `--tools` associa a ogni numero utensile il suo diametro in mm, con parole facoltative: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` e `holder=<diameter>x<length>`, per esempio `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Il controllo del mandrino segnala come fallito ogni movimento di avanzamento, arco o ciclo che taglia il grezzo mentre il mandrino è fermo (nessun `M3` o `M4` dall'inizio, un `M5` o un cambio utensile); `probe` contrassegna un tastatore a contatto, che non asporta grezzo, ed esenta quell'utensile. Un movimento a mandrino fermo che passa entro circa due celle del grezzo dal materiale, senza un taglio che la griglia del grezzo possa mostrare, viene indicato come non valutato. `--wcs G54=x,y,z` fornisce la posizione macchina di uno spostamento origine, una per ogni spostamento origine da G54 a G59. Un controllo che richiede la posizione macchina di uno spostamento origine non fornito da alcun `--wcs` viene indicato come non valutato. `--cell <mm>` imposta la cella della griglia del grezzo; in sua assenza la cella è ricavata dall'utensile più piccolo. `--passive-m 10,11` (o `M10,M11`) indica i codici M della macchina che non muovono alcun asse, come quelli di un bloccaggio o di una porta: ciascuno viene mantenuto e non muove nulla. Un codice che il lettore conosce già (da M0 a M9, M30, M88, M89) e M98 o M99 vengono rifiutati.
+`--stock` e ogni `--fixture` accettano un parallelepipedo `x0,y0,z0,x1,y1,z1` in mm, nel sistema di riferimento del primo spostamento origine del programma. `--tools` associa a ogni numero utensile il suo diametro in mm, con parole facoltative: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` e `holder=<diameter>x<length>`, per esempio `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Il controllo del mandrino segnala come fallito ogni movimento di avanzamento, arco o ciclo che taglia il grezzo mentre il mandrino è fermo (nessun `M3` o `M4` dopo l'inizio, dopo un `M5` o dopo un cambio utensile); con `--dialect haas`, un ciclo di maschiatura `G84` con una velocità maggiore di zero avvia esso stesso il mandrino, quindi durante i suoi movimenti il mandrino ruota, e dopo il ciclo il mandrino è di nuovo fermo (un `G84` senza parola `S` o con `S0`, e un `G74`, contano comunque come tagli a mandrino fermo); `probe` contrassegna un tastatore a contatto, che non asporta grezzo, ed esenta quell'utensile. Un movimento a mandrino fermo che passa entro circa due celle del grezzo dal materiale, senza un taglio che la griglia del grezzo possa mostrare, viene indicato come non valutato. `--wcs G54=x,y,z` fornisce la posizione macchina di uno spostamento origine, una per ogni spostamento origine da G54 a G59. Un controllo che richiede la posizione macchina di uno spostamento origine non fornito da alcun `--wcs` viene indicato come non valutato. `--cell <mm>` imposta la cella della griglia del grezzo; in sua assenza la cella è ricavata dall'utensile più piccolo. `--passive-m 10,11` (o `M10,M11`) indica i codici M della macchina che non muovono alcun asse, come quelli di un bloccaggio o di una porta: ciascuno viene mantenuto e non muove nulla. Un codice che il lettore conosce già (da M0 a M9, M30, M88, M89) e M98 o M99 vengono rifiutati.
+
+**Penetrazioni dritte.** Il controllo `entry` legge ogni avanzamento dritto verso il basso nel grezzo. Fallisce, indicando la riga NC, quando l'utensile non ha un tagliente al centro o quando il foro è più profondo del tratto tagliente. Dichiarare l'utensile con `center-cut` o `no-center-cut` e con `flute=` in `--tools`, per esempio `T1=10:flute=20:no-center-cut`; un utensile `ball` non richiede alcuna parola. Una penetrazione di un utensile che non le dichiara viene indicata come non valutata. Lo stesso vale per una penetrazione su un fondo sottile, un bordo o una parete che la griglia del grezzo non può distinguere dal vuoto, quando l'utensile non potrebbe eseguirla; un valore di `--cell` più piccolo permette una lettura più precisa. Non viene valutata nemmeno una penetrazione con l'asse A indexato, o dopo un taglio eseguito con l'asse A indexato.
+
+Un avanzamento verso il basso che non è dritto viene letto in un solo caso: è più ripido di 30 gradi rispetto all'orizzontale e il suo utensile dichiara `no-center-cut` oppure nessuna delle due parole. Per un utensile di questo tipo non è una rampa, e non è una penetrazione dritta. Dove entra nel materiale, o vi passa troppo vicino perché la griglia del grezzo possa distinguerlo, viene indicato come non valutato, con la riga NC. Una rampa di pochi gradi e un'elica G2 o G3 non vengono lette, e la riga PASS del controllo lo dice.
+
+Il controllo deve conoscere la posizione da cui parte un avanzamento lungo Z: X, Y e Z. Non conosce nessuna delle tre prima del primo movimento senza `--start`, e dopo un movimento G28, G30 o G53 in uno spostamento origine senza `--wcs`. Un asse è di nuovo noto dopo una riga G0 o G1 in G90 che lo indica, e la posizione è nota quando lo sono tutti e tre. Un avanzamento lungo Z eseguito prima di allora viene indicato come non valutato, con la riga NC; fornire `--wcs` e `--start`, oppure indicare X, Y e Z in movimenti in rapido prima della penetrazione. Anche un tastatore a contatto (`probe`) che avanza in linea retta nel materiale viene indicato come non valutato, e non richiede alcuna parola `center-cut` o `flute=`.
+
+### Controllo rispetto a un sim job
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Con `--job` il grezzo, gli utensili, i dispositivi portapezzo e lo spostamento origine provengono dal sim job di un piazzamento, quindi `--stock`, `--tools` e `--fixture` vengono rifiutati. `--job` accetta anche direttamente il progetto `.cc` o `.camproj`, con `--setup` quando il progetto ha più piazzamenti: il `camcraft-cli` che si trova nella stessa cartella di `camcraft-sim` scrive il job in una cartella temporanea, che viene rimossa.
+
+Il controllo rifiuta un programma che usa uno spostamento origine diverso da quello del job, oppure `G10`, `G52` o `G92`. Non valuta ciò che il job non dichiara in modo esatto, e lo segnala: un grezzo fornito come mesh, un utensile senza un portautensile completo e un job senza dispositivi portapezzo o con un elenco di dispositivi portapezzo non completo (una tavola della macchina senza modello di dispositivo portapezzo costituisce un elenco di questo tipo). Un dispositivo portapezzo la cui mesh non è chiusa viene valutato come il suo riquadro di ingombro.
+
+Una punta da trapano taglia con il cono della sua punta, in ogni incremento di foratura del suo ciclo fisso. Un movimento in rapido che sale in verticale considera la punta da trapano con quel cono, quindi l'uscita da un foro è libera. Ogni altro movimento in rapido considera il diametro pieno della punta da trapano fino alla sua estremità, perciò può segnalare materiale che il cono della punta non toccherebbe, per esempio un rapido che ridiscende in un foro già forato. Un mandrino fermo che si limita a toccare un foro già forato non viene valutato. Un utensile per il quale `tools.json` non dichiara il tipo viene valutato come una fresa a candela, sferica o torica, e una nota lo indica.
+
+Il controllo `entry` viene eseguito anche su un job. Una punta da trapano del job taglia al centro. Il job non lo dichiara per un utensile di altro tipo, quindi la sua penetrazione dritta nel materiale viene indicata come non valutata.
+
+Un esito positivo del controllo **non** dice che il programma corrisponda ai percorsi dell'utensile pianificati del job, né che risparmi il pezzo: nessuna delle due cose viene confrontata.
 
 La precedente simulazione headless del grezzo a partire da un CLFile è ora `camcraft-sim cl`. `camcraft-sim cl --help` e `camcraft-sim check --help` stampano le opzioni di ciascuno.
 
@@ -285,4 +311,4 @@ La precedente simulazione headless del grezzo a partire da un CLFile è ora `cam
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

@@ -14,17 +14,17 @@ weight = 2
 
 **Īsākais instruments, kas aizsniedz.** Instrumenta stingums samazinās proporcionāli tā neatbalstītā garuma kubam. Izmantojiet īsāko instrumentu un mazāko garumu ārpus turētāja (garumu no turētāja gala virsmas līdz instrumenta galam), ar kuru var aizsniegt dziļāko elementu, saglabājot drošu atstarpi turētājam. Skatiet [Stingums](@/guide/fundamentals/rigidity.md).
 
-**Diametrs attiecībā pret detaļu.** Instruments nevar izgriezt iekšējo stūri, kas ir asāks par paša instrumenta rādiusu, tāpēc mazākais iekšējā stūra rādiuss ierobežo lielāko instrumentu šī stūra tīrapstrādei. Rupjapstrādē var izmantot lielāku instrumentu; pēc tam mazāks noņem atlikušo (atlikušā materiāla apstrāde, skatiet [Instrumenta trajektorijas stratēģija](@/guide/fundamentals/toolpath-strategy.md)). Šaurā kabatā instrumentam turklāt jāietilpst šaurākajā platumā, atstājot vietu kustībai.
+**Diametrs attiecībā pret detaļu.** Instruments nevar izgriezt iekšējo stūri, kas ir asāks par paša instrumenta rādiusu, tāpēc mazākais iekšējā stūra rādiuss ierobežo lielāko instrumentu šī stūra galapstrādei. Rupjapstrādē var izmantot lielāku instrumentu; pēc tam mazāks noņem atlikušo (atlikušā materiāla apstrāde, skatiet [Instrumenta trajektorijas stratēģija](@/guide/fundamentals/toolpath-strategy.md)). Šaurā kabatā instrumentam turklāt jāietilpst šaurākajā platumā, atstājot vietu kustībai.
 
 **Zobu skaits un materiāls.** Mazāks zobu skaits atstāj vairāk vietas skaidām, kas ir piemēroti mīkstam, lipīgam materiālam un dziļām rievām. Lielāks zobu skaits ļauj izmantot lielāku padevi pie tās pašas skaidu slodzes un cietākā materiālā dod gludāku virsmu. Cietsakausējuma instrumenti strādā ātrāk un ir stingrāki par HSS instrumentiem, bet triecienos vieglāk izdrūp.
 
-**Turētāja atstarpe.** Turētājs ir platāks par griezējinstrumentu. Sniedzoties lejup gar sienu vai kabatā, turētājs vai kāts var atsisties pret detaļu vai spīlēm agrāk nekā instrumenta gals.
+**Turētāja drošības attālums.** Turētājs ir platāks par griezējinstrumentu. Sniedzoties lejup gar sienu vai kabatā, turētājs vai kāts var atsisties pret detaļu vai spīlēm agrāk nekā instrumenta gals.
 
 ## Ko dara CamCraft
 
 Pie instrumenta tiek saglabāts tā diametrs, darba garums, kāta diametrs un garums, turētāja diametrs un garums, zobu skaits, griezējšķautnes materiāls un tas, vai instruments griež līdz centram. Turētājs var būt arī modelēts ķermenis, režģis vai uzzīmēts profils, un tad pārbaudēs vienkārša cilindra vietā izmanto šo ķermeni.
 
-- **Urbšanai aizsniedzamību pārbauda ģenerēšanas laikā.** Urbis nedrīkst iedziļināties materiālā vairāk par tā izmantojamo rievu garumu, un tā turētājam visās kustībās jāpaliek brīvam no sagataves. Abas pārbaudes noraida neatbilstošo, nosaucot to vārdā, pirms trajektorija var nonākt līdz postprocesoram.
+- **Urbšanai aizsniedzamību pārbauda ģenerēšanas laikā.** Urbis nedrīkst iedziļināties materiālā vairāk par tā izmantojamo skaidrievu garumu, un tā turētājam visās kustībās jāpaliek brīvam no sagataves. Abas pārbaudes noraida neatbilstošo, nosaucot to vārdā, pirms trajektorija var nonākt līdz postprocesoram.
 - **Piezīmes par aizsniedzamību frēzēšanā** norāda kabatu, Adaptive, Offset vai 2D kontūru frēzēšanas operāciju, kas griež dziļāk par instrumenta darba garumu. Pati piezīme neaptur izvadi ar postprocesoru; to izšķir kāta un turētāja sadursmju pārbaudes.
 - **Sadursmes pārbauda simulētajā programmā.** Simulācija atzīmē kustības, kurās kāts vai turētājs iet cauri materiālam, kurās kustība ievirza instrumentu palīgierīcē un kurās ātrā pārvietošana iet cauri sagatavei. Atzīmētās kustības ir iezīmētas skatlogā, un programmu ar šādām atzīmēm postprocesors neizvada. Kustību vērtē katra tās punkta augstumā, ieskaitot lokus un spirāles: spirālveida atvirzīšana vai vītņfrēze, kas ceļas augšup no urbuma dibena, tiek nosaukta, ja tās kāts vai turētājs iet gar sienu zemāk par sienas augšmalu, bet loks, kas nolaižas gar sienu tikai pēc tam, kad jau ir pagājis tai garām, netiek nosaukts.
 - **Darbmašīnas ierobežojumus** (instrumenta garumu un diametru, ko pieņem instrumentu magazīna) pārbauda pret pievienoto darbmašīnu, ja tā tos norāda.

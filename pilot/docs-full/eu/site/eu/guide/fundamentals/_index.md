@@ -13,7 +13,7 @@ weight = 8
 
 Erremintaren ibilbide bat haren atzean dauden mekanizazio-erabakiak bezain ona baino ez da. Orri hauek CAM lan orok aurkitzen dituen erronkak azaltzen dituzte, mekanizazioko termino orokorretan, eta gero argi esaten dute CamCraft-ek bakoitzaren inguruan zer egiten duen: zein ezarpenek heltzen dion, programaren ateak zer egiaztatzen duen eta zer geratzen den zure esku makinan.
 
-Printzipioak mekanizazioko ezagutza orokorra dira: formula estandarrak eta lantegi batek transmititzen dituen ohiturak. Ez dira aitzinapen- eta abiadura-taulak. CamCraft-ek ez ditu ezagutzen zure makina, zure material-sorta edo pieza lotzeko zure tresneria; beraz, orri batek "check" (egiaztatu) dioen lekuan, egiaztapena zure esku dago. CamCraft-ek zerbaitetarako funtziorik ez duenean, orriak hala dio.
+Printzipioak mekanizazioko ezagutza orokorra dira: formula estandarrak eta lantegi batek transmititzen dituen ohiturak. Ez dira aitzinapen- eta abiadura-taulak. CamCraft-ek ez ditu ezagutzen zure makina, zure material-sorta edo zure pieza-euskarria; beraz, orri batek "check" (egiaztatu) dioen lekuan, egiaztapena zure esku dago. CamCraft-ek zerbaitetarako funtziorik ez duenean, orriak hala dio.
 
 1. [Aitzinapenak eta abiadurak](@/guide/fundamentals/feeds-and-speeds.md)
 2. [Erremintaren hautaketa eta irismena](@/guide/fundamentals/tool-selection.md)
@@ -22,21 +22,21 @@ Printzipioak mekanizazioko ezagutza orokorra dira: formula estandarrak eta lante
 5. [Txirbilak ateratzea eta hozgarria](@/guide/fundamentals/chips-and-coolant.md)
 6. [Gainazalaren akabera eta perdoia](@/guide/fundamentals/surface-finish.md)
 7. [Programa bat probatzea](@/guide/fundamentals/proving-out.md)
-8. [Postprozesadorearen eta makinaren berezitasunak](@/guide/fundamentals/post-and-machine.md)
+8. [Postprozesatzailearen eta makinaren berezitasunak](@/guide/fundamentals/post-and-machine.md)
 
 ## Lotutako gidaren orriak
 
 Gai hauek beren orriak dituzte. Oinarrien orriek laburtu eta estekatu egiten dituzte, errepikatu beharrean:
 
 - [Eragiketen ordena](@/guide/check-and-post/order-of-operations.md)
-- [Piezaren lotura eta lotzeko tresneria](@/guide/set-up/workholding.md)
+- [Piezaren lotura eta pieza-euskarriak](@/guide/set-up/workholding.md)
 - [Makina motak](@/guide/check-and-post/machines.md)
 - [Ardatz anitzeko eragiketak](@/guide/multi-axis/operations-multiaxis.md)
 - [Unitateak eta koordenatuak](@/guide/reference/units-and-coordinates.md)
 - [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md)
 - [Arazoak konpontzea](@/guide/reference/troubleshooting.md)
 - [Glosarioa](@/guide/reference/glossary.md)
-- [Eragiketak](@/guide/operations/_index.md), [Konfigurazioak](@/guide/set-up/setups.md), [Postprozesatzea](@/guide/check-and-post/posting.md) eta [Ukapen bat irakurtzea](@/guide/reference/refusals.md)
+- [Eragiketak](@/guide/operations/_index.md), [Loturak](@/guide/set-up/setups.md), [Postprozesatzea](@/guide/check-and-post/posting.md) eta [Ukapen bat irakurtzea](@/guide/reference/refusals.md)
 
 ---
 

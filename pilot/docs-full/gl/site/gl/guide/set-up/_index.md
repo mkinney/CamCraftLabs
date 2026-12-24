@@ -1,6 +1,6 @@
 +++
 title = "Preparar o traballo"
-description = "Importe o modelo e defina o bruto, o cero peza, a suxeición de pezas e as ferramentas."
+description = "Importe o modelo e defina a peza en bruto, o cero peza, a suxeición de pezas e as ferramentas."
 sort_by = "weight"
 weight = 2
 +++
@@ -11,9 +11,9 @@ weight = 2
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-Comece pola [importación do modelo e o bruto](@/guide/getting-started/first-run.md#a-first-toolpath). Lea [Unidades e coordenadas](@/guide/reference/units-and-coordinates.md) antes de importar un modelo cuxo ficheiro non indique a súa unidade.
+Comece pola [importación do modelo e a peza en bruto](@/guide/getting-started/first-run.md#a-first-toolpath). Lea [Unidades e coordenadas](@/guide/reference/units-and-coordinates.md) antes de importar un modelo cuxo ficheiro non indique a súa unidade.
 
-[Amarres](@/guide/set-up/setups.md) explica como o bruto, a máquina e o posprocesador pertencen a cada amarre. Coloque o seu [cero peza](@/guide/set-up/setups.md#work-offset) e despois defina a [suxeición de pezas](@/guide/set-up/workholding.md) e as [ferramentas](@/guide/set-up/tools.md). Para un segundo amarre, lea como [trasladar o bruto ao seguinte](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Amarres](@/guide/set-up/setups.md) explica como a peza en bruto, a máquina e o posprocesador pertencen a cada amarre. Coloque o seu [cero peza](@/guide/set-up/setups.md#work-offset) e despois defina a [suxeición de pezas](@/guide/set-up/workholding.md) e as [ferramentas](@/guide/set-up/tools.md). Para un segundo amarre, lea como [trasladar a peza en bruto ao seguinte](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 

@@ -37,8 +37,10 @@ def _add(base: str, endings: str) -> set[str]:
 NL_STRONG = {'trekken': 'trok trokken getrokken', 'steken': 'stak staken gestoken', 'snijden': 'gesneden',
              'slijpen': 'geslepen'}
 NL_PARTICLES = ('terug', 'door', 'uit', 'aan', 'in', 'af', 'op')
+NL_MACHINING = ('voor', 'na')  # of voorbewerken (to rough) and nabewerken (to finish)
 # The verb stem before one of these names the action (freesbewerking); before another word it can be the tool (freeshouder)
-NL_HEADS = 'afstand bewerking bewerkingen beweging bewegingen diepte gang gangen hoogte methode punt punten radius snelheid tijd vlak voeding'
+NL_HEADS = ('afstand baan banen bewerking bewerkingen beweging bewegingen diepte gang gangen hoogte methode niveau niveaus '
+            'punt punten radius snelheid tijd vlak voeding')
 
 
 def _nl_stem(verb: str) -> str:
@@ -53,6 +55,8 @@ def _nl_stem(verb: str) -> str:
 
 def _nl_verb(verb: str) -> set[str]:
     stem = _nl_stem(verb)
+    if verb.startswith(('ver', 'be')):  # no ge-: verspaand, bewerkt
+        return {stem + 't', stem + 'd'}
     return {stem + 't', 'ge' + stem + 't', 'ge' + stem + 'd'} | set(NL_STRONG.get(verb, '').split())
 
 
@@ -194,7 +198,7 @@ ACTIONS = {'nl': _nl_action, 'de': _de_action, 'sv': _sv_action, 'fr': _fr_actio
 COMPOUNDS = {'nl', 'sv'}
 # verspanen ("to machine") is no compound of spanen, and aanboren is a verb of its own
 NOT_COMPOUND = {'be', 'ge', 'her', 'ont', 'ver', *NL_PARTICLES}
-SEPARABLE = {'nl': (NL_PARTICLES, _nl_verb), 'de': (DE_PARTICLES, _de_verb)}
+SEPARABLE = {'nl': (NL_PARTICLES + NL_MACHINING, _nl_verb), 'de': (DE_PARTICLES, _de_verb)}
 AND = {'nl': 'en|of', 'de': 'und|oder|bzw', 'sv': 'och|eller'}
 # After one of these words the particle before it cannot be a preposition: `steekt daarin in zonder schroeflijn`
 AFTER = {'nl': 'en|of|als|langs|met|naar|tot|via|zonder', 'de': 'und|oder|bzw|bis|mit|ohne|von'}

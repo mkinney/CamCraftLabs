@@ -45,6 +45,7 @@ DXF 프로파일은 셋업의 소재에 속하며 솔리드 모델이 아닙니�
 **예제 사례**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -81,6 +82,7 @@ DXF 프로파일은 셋업의 소재에 속하며 솔리드 모델이 아닙니�
 **예제 사례**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![벽을 따라 도는 오프셋 프로파일 하나를 위에서 본 뷰.](../../../operation-paths.svg#Contour)
@@ -179,6 +181,7 @@ MCP는 `set_operation_geometry`에서 같은 설정을 사용합니다. `sketch_
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +471,9 @@ A 필드와 B 필드는 Geometry 탭의 별도 **Manual** 영역에 있으며, �
 
 각 깊이에서 공구는 진입 구멍을 낸 다음 슬롯을 따라 서로 겹치는 루프를 절삭합니다. Microlift 복귀는 방금 절삭한 원호를 약간 더 높은 Z에서 되짚어 갑니다. 절삭이 이 순서로 진행되므로 각 루프는 앞선 절삭으로 재료가 제거된 곳에서 시작합니다.
 
-**일반적인 거부 메시지:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (채널이 너무 좁아 공구가 루프를 돌 수 없으므로 일반 슬롯으로 절삭), "a loop width of ... leaves the channel" (해당 루프 폭은 채널을 벗어남), "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (마이크로리프트를 쓰면 안전 거리 평면 위에서 복귀가 이송 속도로 이동하게 되므로, 더 높이 건너뛰려면 후퇴 복귀를 사용).
+**가장 긴 전진 스텝.** 두 루프 사이에는 벽에 작은 커스프가 남으며, 진입 구멍에서 첫 번째 루프까지의 간격은 이보다 더 넓습니다. 폭이 넓은 채널에서는 이 간격이 공구 반경 하나보다 넓습니다. 작업은 커스프 높이가 공구 직경의 6.7 %(10 mm 공구의 경우 0.67 mm)보다 커지는 전진 스텝을 거부하고, 사용할 수 있는 가장 긴 스텝을 알려 줍니다. 좁은 채널에는 공구 반경 하나 크기의 스텝이 맞습니다. 넓은 채널에는 더 짧은 스텝이 필요하며, 매우 넓은 채널에는 맞는 전진 스텝이 없습니다. 이때 거부 메시지는 더 큰 공구, 또는 Pocket이나 Adaptive를 제시합니다. 기본 공구 물림 한계인 90도는 더 긴 스텝을 짧게 줄입니다. 정삭 윤곽 가공을 할 만한 경우에는 노트가 커스프를 알려 줍니다.
+
+**일반적인 거부 메시지:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (채널이 너무 좁아 공구가 루프를 돌 수 없으므로 일반 슬롯으로 절삭); "a loop width of ... leaves the channel" (해당 루프 폭은 채널을 벗어남); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (전진 스텝 때문에 공구가 닿지 못하는 띠가 남음. 이 공구와 채널에서 커스프 법칙이 성립하는 최대 스텝이 있으며, 매우 넓은 채널에서는 성립하는 전진 스텝이 없으므로 더 큰 공구, 또는 포켓이나 Adaptive로 절삭); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (마이크로리프트를 쓰면 안전 거리 평면 위에서 복귀가 이송 속도로 이동하게 되므로, 더 높이 건너뛰려면 후퇴 복귀를 사용).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +505,15 @@ A 필드와 B 필드는 Geometry 탭의 별도 **Manual** 영역에 있으며, �
 
 언더컷 폭은 커터의 가장 넓은 지점에서 측정합니다: T 슬롯 또는 키 홈 커터는 외곽 테두리, 더브테일은 팁 모서리, 롤리팝은 적도 부분입니다. 첫 번째 패스는 중심선을 따라 이동합니다. 그 뒤의 패스는 두 개가 한 쌍이며, 한 쌍마다 언더컷이 스텝 오버만큼 넓어집니다.
 
+**가장 넓은 스텝 오버.** Slot Undercut은 두 패스 사이에 띠 모양의 미절삭부를 남기는 스텝 오버를 거부합니다. T 슬롯 커터나 키시트 커터는 바닥면에서 평탄부를 절삭하며, 그 폭은 헤드 직경에서 코너 반경 두 개를 뺀 값입니다. 따라서 코너 반경이 1 mm인 10 mm 커터의 스텝 오버는 최대 8 mm입니다. 더브테일은 헤드의 좁은 끝 폭을 절삭합니다. 헤드 높이가 5 mm인 20 mm, 60도 더브테일의 스텝 오버는 최대 14.226 mm입니다. 롤리팝의 스텝 오버는 볼 직경 이하여야 합니다. 볼은 바닥면에 능선을 남기며, 능선이 높으면 노트가 이를 알려 줍니다. 띠가 남을 수 없을 만큼 좁은 슬롯은 어떤 스텝 오버든 허용합니다.
+
 진입 런인은 A에서 슬롯의 선을 따라 뒤쪽으로, 커터가 내려가고 올라오는 지점까지의 거리입니다. 이 지점은 소재 바깥이나 앞선 작업에서 절삭한 포켓 안에 두십시오.
 
 먼저 Slot 작업으로 넥이 지나갈 슬롯을 절삭하고, 그 폭을 넥 슬롯 폭으로 입력하십시오. 위쪽이 열려 있는 더브테일이나 키 홈에는 넥 슬롯이 필요하지 않습니다.
 
 **포스트 프로세서 출력을 보류시키는 검사:** 커터 헤드의 안이나 위에 재료가 있는 상태에서의 Z 이동("moves the undercut cutter in Z with material in or over its head" (헤드의 안이나 위에 재료가 있는데 언더컷 커터를 Z 방향으로 이동함)); 헤드 위의 재료 안에 있는 넥 또는 공구 홀더("shank/ holder ... collides with the uncut stock" (섕크 또는 공구 홀더가 절삭되지 않은 소재와 충돌함)). 이는 넥 슬롯이 없거나 너무 좁을 때 발생합니다. 그리고 부품 안에 있는 헤드 또는 넥.
 
-**일반적인 거부 메시지:** "entry slot ... mm is too narrow for the ... mm cutter neck" (진입 슬롯이 커터 넥에 비해 너무 좁음), "undercut width ... mm is narrower than the ... mm cutter head" (언더컷 폭이 커터 헤드보다 좁음), "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (슬롯 언더컷은 T 슬롯, 키 홈, 더브테일 또는 롤리팝 커터로 절삭함).
+**일반적인 거부 메시지:** "entry slot ... mm is too narrow for the ... mm cutter neck" (진입 슬롯이 커터 넥에 비해 너무 좁음); "undercut width ... mm is narrower than the ... mm cutter head" (언더컷 폭이 커터 헤드보다 좁음); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (스텝 오버 때문에 공구가 닿지 못하는 띠가 남으며, 이 공구에 허용되는 최댓값이 있음); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (슬롯 언더컷은 T 슬롯, 키시트, 더브테일 또는 롤리팝 커터로 절삭함).
 
 **시뮬레이션:** 소재 뷰는 헤드와 넥의 실제 형상대로 재료를 제거하므로, 언더컷이 천장 아래에 나타납니다. 포스트 프로세서 출력 전에 실행되는 프로그램 검사는 소재를 위에서 읽으며 언더컷 부분의 소재는 원래 상태 그대로 둡니다. 언더컷은 대신 위의 검사에서 판정합니다.
 
@@ -586,7 +593,9 @@ Trace에는 **Start point**와 **Exit point**를 지정할 수 있으며, 모델
 
 최대 깊이에서 형상이 원뿔보다 넓은 곳에서는 팁이 Bottom Z에서 멈춥니다. 이때 Flat clearing은 바닥면 스텝 오버로 해당 바닥면을 평평하게 절삭합니다. 이 기능을 끄면 넓은 부분에는 원뿔이 닿지 않는 재료가 남습니다.
 
-**자주 나오는 거부 메시지:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)"(V-Carve는 V-비트의 원뿔로 절삭하므로 모따기 커터(V-비트)가 필요함); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve"(원뿔의 날 길이가 이 V-Carve의 최대 깊이에 못 미침); "V-Carve needs Top of Part Z: set the height"(V-Carve에는 부품 상단 Z가 필요하므로 높이를 설정해야 함).
+**가장 넓은 바닥면 스텝 오버.** 평탄부 황삭 제거는 전체 깊이의 리브를 남길 수 있는 바닥면 스텝 오버를 거부합니다. 한계는 최대 깊이에서 원뿔이 절삭하는 폭의 절반입니다. 90도 V-비트로 2 mm 깊이까지 절삭할 때 스텝 오버는 최대 1.990 mm입니다. 날카로운 끝은 스텝 오버마다 작은 능선을 남기며, 능선이 높으면 노트가 이를 알려 줍니다.
+
+**자주 나오는 거부 메시지:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve는 V-비트의 원뿔로 절삭하므로 모따기 커터(V-비트)가 필요함); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (원뿔의 날 길이가 이 V-Carve의 최대 깊이에 못 미침); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (바닥면 스텝 오버 때문에 공구가 닿지 못하는 띠가 남으며, 이 카빙에 허용되는 최댓값이 있음); "V-Carve needs Top of Part Z: set the height" (V-Carve에는 부품 상단 Z가 필요하므로 높이를 설정해야 함).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +605,7 @@ Trace에는 **Start point**와 **Exit point**를 지정할 수 있으며, 모델
 **예제 사례**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![모따기 면에 밀착한 모따기 공구 원뿔의 단면 보기.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +677,8 @@ Geometry 탭의 **Do not touch**는 2D Chamfer로부터 모델 면 또는 모서
 
 바닥이 평평한 원형 작업은 한 레벨의 모든 링을 해당 깊이에서 한 번에 이어서 절삭하며, 레벨마다 진입은 한 번이고 **Pass starts at** 순서의 첫 번째 링에서 진입합니다. 한 링에서 다음 링으로의 연결은 절삭 평면 내의 반경 방향 절삭 이송이며, 링 법칙에 따라 간섭이 없음이 증명되므로 공구가 링마다 위로 올라갔다가 다시 진입하지 않습니다. 증명할 수 없는 연결은 대신 공구를 들어 올리며, 경로의 주석에 그 이유가 표시됩니다. 링 반지름과 각 링의 원호는 바뀌지 않습니다.
 
+평면 Circular에는 시작점과 이탈점을 지정합니다(Geometry 탭 또는 뷰포트에서 클릭). 각 점은 원의 중심에서 뻗는 반직선으로 해석되며, X와 Y만 반영됩니다. **Pass starts at** 순서의 첫 번째 링은 시작 반직선에서 시작하고, 이후의 각 링은 반대쪽 반직선에서 시작합니다. 마지막 레벨에서 마지막 링은 한 바퀴를 완전히 절삭한 다음, 절삭 방향으로 이탈 반직선까지 계속 진행합니다. 중심에 있는 점이나 원 바깥의 점, 또는 vault Circular나 기울어진 Circular에 지정한 점은 그 이름을 명시하여 거부됩니다. 점을 지정하지 않으면 경로는 변하지 않습니다.
+
 **Perpendicular** 리드 아웃을 사용하면, 각 레벨의 마지막 링에서 공구가 들어 올려지기 전에 절삭 이송 속도로 원의 중심을 향해 곧장 벽에서 벗어납니다. 링이 너무 작아 리드를 넣을 수 없으면 옆으로 빠져나갈 공간이 없습니다. 이 경우 공구는 자신이 절삭한 자리에서 이송 속도로 곧장 위로 빠져나오며, 경로에 그 사실이 표시됩니다. 리드 아웃을 설정하지 않으면 경로는 바뀌지 않습니다.
 
 들어 올린 연결 이동은 선택한 램프 또는 헬리컬 방식으로 다시 내려옵니다. 그렇게 할 수 없는 곳에서는 공구가 대신 플런지합니다. 그 플런지가 이전 절삭에서 제거되지 않은 기둥 영역으로 들어가면, 경로에 `EntryStandIn` 경고가 표시되고(이러한 플런지를 각각 셈), 주석에는 "plunged into material at the plunge feed"(플런지 이송 속도로 재료에 플런지함)라고 표시됩니다. 이 경고는 참고용이며, 포스트 프로세서 출력은 보류되지 않습니다. 센터 커팅이 아닌 공구에는 이 플런지가 절대 적용되지 않으며, 들어 올린 연결 이동은 헬리컬 방식으로 다시 내려옵니다. 중심이 마이크론 격자에서 마이크론의 몇 분의 일만큼 벗어나 있어도 다른 경우와 똑같이 평면 내에서 링을 연결합니다.
@@ -707,6 +719,7 @@ Geometry 탭의 **Do not touch**는 2D Chamfer로부터 모델 면 또는 모서
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![축 방향 드릴링 행정과 후퇴를 보여 주는 측면 뷰.](../../../operation-paths.svg#Drill)
@@ -797,4 +810,4 @@ Heights 탭에서는 절입 깊이를 **Helix pitch**라고 하며, 이는 헬�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

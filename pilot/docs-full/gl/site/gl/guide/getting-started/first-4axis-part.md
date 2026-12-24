@@ -32,7 +32,7 @@ Esta guía coloca o prato no lado esquerdo da mesa. Para unha mesa xiratoria no 
 
 ## A peza e como se suxeita
 
-O bruto é unha barra redonda de 3/4 in de aluminio 6061, cunha lonxitude mínima de 2.5 in. Suxéitea no prato da microARC 4 con 1.5 in fóra das gadoupas. Cada corte é pouco profundo, así que unha primeira execución ten pouco risco.
+A peza en bruto é unha barra redonda de 3/4 in de aluminio 6061, cunha lonxitude mínima de 2.5 in. Suxéitea no prato da microARC 4 con 1.5 in fóra das gadoupas. Cada corte é pouco profundo, así que unha primeira execución ten pouco risco.
 
 | Operación | Indexado | Ferramenta | Corte |
 |---|---|---|---|
@@ -54,10 +54,10 @@ CamCraft non crea un amarre para cada ángulo. Un só amarre contén as cinco op
 2. **Escolla o posprocesador.** No navegador, prema a fila **Post** e escolla `Tormach PathPilot` na lista.
 3. **Estableza a unidade.** Prema {{ <icon name="tree-stock" /> }} **Stock** na cinta. Na fila **Units**, escolla **Inches**. A unidade do documento é tamén a unidade do programa posprocesado, así que este programa comeza con `G20`.
 
-## Modelo, bruto e cero peza
+## Modelo, peza en bruto e cero peza
 
 1. **Importe o modelo.** Prema {{ <icon name="folder-open" /> }} **Model** e escolla `examples/models/first-4axis-part.obj`. Un ficheiro OBJ non ten unidade e CamCraft le os seus números como milímetros. A páxina Stock mostra o tamaño do modelo: 1.5 x 0.75 x 0.75 in. O eixe da barra é o eixe X. O extremo libre está en X 0 e o eixe pasa por Y 0, Z 0.
-2. **Axuste o bruto.** Na páxina Stock, escolla **Box**, poña **Fit margin** a 0 e prema **Fit to Models**. O bruto é agora a caixa na que cabe a barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Un bruto Cylinder sempre está orientado ao longo de Z, así que non pode ser unha barra ao longo de X. A caixa toca a barra nas catro caras nas que o traballo fai o corte.
+2. **Axuste a peza en bruto.** Na páxina Stock, escolla **Box**, poña **Fit margin** a 0 e prema **Fit to Models**. A peza en bruto é agora a caixa na que cabe a barra redonda: **Length (X)** 1.5, **Width (Y)** 0.75 e **Height (Z)** 0.75, con **X center** -0.75, **Y center** 0 e **Z bottom** -0.375. Unha peza en bruto Cylinder sempre está orientada ao longo de Z, así que non pode ser unha barra ao longo de X. A caixa toca a barra nas catro caras nas que o traballo fai o corte.
 3. **Comprobe o cero peza.** Prema {{ <icon name="tree-wcs" /> }} **Origin**. Manteña **X origin**, **Y origin** e **Z origin** en 0. O cero peza G54 queda entón no extremo libre da barra, na liña central de A.
 
 O cero peza debe estar na liña central de A. `tormach.cps` escribe cada corte indexado no sistema de referencia da peza xirada, e iso só é correcto cando G54 Y0 e Z0 están na liña arredor da cal xira a peza. Na máquina:
@@ -120,7 +120,7 @@ Manteña os demais axustes nos seus valores predeterminados. Unha operación nov
 
 Tres feitos explican estes números:
 
-- **A parte superior do bruto é a mesma en cada cara.** Unha operación inclinada mide as súas alturas ao longo do eixe da ferramenta desde a orixe do plano. A orixe do plano está na liña central de A e a caixa do bruto está centrada nela, así que a parte superior do bruto está a 0.375 in da liña central nas catro caras. Cada superficie plana usa un desprazamento inferior distinto.
+- **A parte superior da peza en bruto é a mesma en cada cara.** Unha operación inclinada mide as súas alturas ao longo do eixe da ferramenta desde a orixe do plano. A orixe do plano está na liña central de A e a caixa da peza en bruto está centrada nela, así que a parte superior da peza en bruto está a 0.375 in da liña central nas catro caras. Cada superficie plana usa un desprazamento inferior distinto.
 - **Os extremos da rañura introdúcense no plano inclinado.** Para A-90, A90 e A 0 B 180, o X do plano é o X da máquina, ao longo da barra. Use o intervalo de X desa cara con Y en cero nos dous extremos.
 - **A cara oposta á superior é A 0, B 180.** A páxina só admite **Tool axis A** de -90 a 90; un ángulo fóra de `-90..90` rexéitase cunha mensaxe que o nomea e que remite a A 0, B 180. Introduza A 0 e B 180 para esa cara. A comprobación da máquina e o posprocesador interpretan esta posición como A180.
 
@@ -135,16 +135,16 @@ Faga clic en {{ <icon name="act-show-paths" /> }} **Paths** e mire cada traxecto
 Ao posprocesar, CamCraft fai estas comprobacións no programa indexado:
 
 - **A comprobación da máquina.** Cada ángulo A debe estar dentro do percorrido que indica o ficheiro de datos da máquina.
-- **O xiro de indexado.** Antes de cada indexado, o programa sobe Z ao máximo do percorrido. A comprobación asegura que a punta da ferramenta libra o raio que varren o bruto e a peza cando A xira, cunha marxe de 5 mm. Usa o valor `nose_to_axis` do ficheiro de datos da máquina. Non coñece o seu prato nin as gadoupas deste. Tamén precisa saber onde está G54 respecto da liña central de A. Faga clic na fila **Machine** do amarre e marque **This setup states its WCS origin from the rotary pivot**. X, Y e Z comezan en 0: neste traballo, G54 Y0 Z0 está na liña central de A, así que consérveos. Sen iso, o posprocesado é rexeitado (`rotary pivot not stated`).
-- **Mango e portaferramentas.** O mango e o portaferramentas da ferramenta compróbanse fronte ao bruto e á peza ao longo dos movementos inclinados.
+- **O xiro de indexado.** Antes de cada indexado, o programa sobe Z ao máximo do percorrido. A comprobación asegura que a punta da ferramenta libra o raio que varren a peza en bruto e a peza cando A xira, cunha marxe de 5 mm. Usa o valor `nose_to_axis` do ficheiro de datos da máquina. Non coñece o seu prato nin as gadoupas deste. Tamén precisa saber onde está G54 respecto da liña central de A. Faga clic na fila **Machine** do amarre e marque **This setup states its WCS origin from the rotary pivot**. X, Y e Z comezan en 0: neste traballo, G54 Y0 Z0 está na liña central de A, así que consérveos. Sen iso, o posprocesado é rexeitado (`rotary pivot not stated`).
+- **Mango e portaferramentas.** O mango e o portaferramentas da ferramenta compróbanse fronte á peza en bruto e á peza ao longo dos movementos inclinados.
 
-A visualización do bruto pode mostrar o material eliminado pola ferramenta inclinada. O veredicto do bruto non avalía un programa inclinado. Unha imaxe de {{ <icon name="act-simulate" /> }} **Simulate** non é unha comprobación de cortes non desexados da ferramenta na peza. **Deviate** e o resultado do posprocesado informan de que o bruto non se avaliou. O resultado do posprocesado di:
+A visualización da peza en bruto pode mostrar o material eliminado pola ferramenta inclinada. O veredicto da peza en bruto non avalía un programa inclinado. Unha imaxe de {{ <icon name="act-simulate" /> }} **Simulate** non é unha comprobación de cortes non desexados da ferramenta na peza. **Deviate** e o resultado do posprocesado informan de que a peza en bruto non se avaliou. O resultado do posprocesado di:
 
 ```text
 stock sim did not judge this program: Flat A-90: move 2: posed moves are not modelled by the column engine (its atoms stand upright on +Z; a tilted tool cut upright is a wrong verdict)
 ```
 
-Isto é unha declaración de que o bruto non se avaliou. Non é un aprobado. O programa posprocésase igualmente. A proba para esta peza é o simulador de PathPilot e un corte en baleiro, máis abaixo. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
+Isto é unha declaración de que a peza en bruto non se avaliou. Non é un aprobado. O programa posprocésase igualmente. A proba para esta peza é o simulador de PathPilot e un corte en baleiro, máis abaixo. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
 
 ## Posprocesar o programa
 
@@ -184,7 +184,7 @@ Léao nesta orde:
 
 - **O indexado.** `G53 G0 Z0` sobe Z ao máximo do percorrido. Despois, `G0 A-90` xira a mesa, sen ningunha outra instrución na mesma liña. Ningún movemento de corte leva unha palabra A.
 - **As dúas notas** antes do primeiro indexado indícanlle ao operario onde debe estar G54 e que o programa non escribe ningún código de bloqueo. O microARC 4 non ten bloqueo.
-- **O corte.** Despois do indexado, Z é a distancia desde a liña central. En A-90, o centro da ferramenta desprázase de X-0.9 a X-0.4 en Z0.355. A superficie exterior da barra en Z0.375 é a parte superior do bruto.
+- **O corte.** Despois do indexado, Z é a distancia desde a liña central. En A-90, o centro da ferramenta desprázase de X-0.9 a X-0.4 en Z0.355. A superficie exterior da barra en Z0.375 é a parte superior da peza en bruto.
 - O fuso segue en marcha. As catro superficies planas usan T1 a 6000 rpm. Entre elas, o programa non escribe ningún `M5`, ningún novo `S6000 M3` nin ningún `M9`. Só o indexado sobe Z ao máximo do percorrido.
 
 Cada indexado leva a súa cara ata a ferramenta. Compare os puntos finais en X e a altura Z nas dúas liñas `G1` de cada superficie plana. Y permanece en cero porque cada pasada vai polo medio da súa cara. A posición A 0, B 180 sae do posprocesador como A180.
@@ -254,7 +254,7 @@ M30
 
 ## Probalo no simulador de PathPilot
 
-A simulación do bruto de CamCraft non avalía este programa, así que execúteo nun simulador de PathPilot antes de levalo á máquina. PathPilot HUB de Tormach ten un simulador 770MX.
+A simulación da peza en bruto de CamCraft non avalía este programa, así que execúteo nun simulador de PathPilot antes de levalo á máquina. PathPilot HUB de Tormach ten un simulador 770MX.
 
 1. Inicie un simulador 770MX. Nos axustes de PathPilot, seleccione o microARC 4 como 4.º eixe. Os documentos do microARC 4 de Tormach explican os pasos.
 2. Introduza T1 e T2 na táboa de ferramentas, cunha lonxitude para cada unha.
@@ -275,7 +275,7 @@ O simulador non mostra o seu prato, as lonxitudes das súas ferramentas nin o se
 
 1. **Comprobe o sentido de A.** En MDI, coa ferramenta ben afastada, execute `G0 A90` desde A0. O lado da barra que miraba cara a vostede (o dianteiro) debe quedar arriba. Se o que sobe é o traseiro, pare: o sentido está invertido para este posprocesador. Non execute o programa.
 2. **Comprobe a porca da pinza fronte ao prato.** A superficie plana A90 é a que chega máis cerca do prato. O centro da súa ferramenta chega a X-1 en Z0.357. Comprobe a folgura da porca nesa posición con 1.5 in de barra fóra das gadoupas.
-3. **Comprobe o xiro no máximo de Z.** Leve Z en movemento manual ata arriba (`G53 G0 Z0`) e asegúrese de que a punta da ferramenta e a porca libran a barra, o prato e as gadoupas durante unha volta completa de A. A comprobación do xiro de indexado só coñece o bruto e a peza.
+3. **Comprobe o xiro no máximo de Z.** Leve Z en movemento manual ata arriba (`G53 G0 Z0`) e asegúrese de que a punta da ferramenta e a porca libran a barra, o prato e as gadoupas durante unha volta completa de A. A comprobación do xiro de indexado só coñece a peza en bruto e a peza.
 4. **Coñeza a súa posición G30.** Cada cambio de ferramenta vai á posición G30 gardada, e A pode xirar alí. Manteña o Z de G30 gardado no máximo do percorrido e asegúrese de que a ferramenta libra a peza no ángulo A gardado.
 5. **Primeiro, en baleiro.** Suba G54 Z 1 in e execute o programa cos axustes manuais (overrides) do avance e do avance rápido baixos, bloque a bloque. Vixíe cada liña `G0 A`.
 6. **Corte.** Despois, devolva G54 Z ao seu sitio e corte a peza. Manteña unha man no botón de pausa do avance (feed hold). En X-0.68 in, mida 0.712 in entre as superficies planas A-90 e A90. En X-0.35 in, mida 0.714 in entre as superficies planas A0 e A180.
@@ -299,13 +299,13 @@ Admítese a saída en 4 eixes en continuo para o microARC 4. Catro probas de mov
 Outras limitacións actuais do traballo indexado:
 
 - O tradeado non admite inclinación, así que un burato nunha cara lateral non é un ciclo de tradeado. Consulte [Traballo indexado](@/guide/multi-axis/indexed.md).
-- A simulación do bruto non avalía un programa inclinado (véxase máis arriba).
+- A simulación da peza en bruto non avalía un programa inclinado (véxase máis arriba).
 
 ## Imaxes por engadir
 
 Está dispoñible a captura da interface sen pantalla (headless). Estas imaxes da guía aínda hai que capturalas e comprobalas:
 
-- A barra, a caixa do bruto e o cero peza na liña central de A.
+- A barra, a caixa da peza en bruto e o cero peza na liña central de A.
 - A lapela Heights con **Tilted plane (3+2)** marcado para Flat A90.
 - As cinco traxectorias da ferramenta con **Paths** activado.
 

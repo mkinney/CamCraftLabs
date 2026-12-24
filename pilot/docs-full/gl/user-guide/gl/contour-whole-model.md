@@ -10,7 +10,7 @@ Un **2D Contour** sen caras nin arestas seleccionadas corta arredor de toda a pe
 
 ## Un contorno novo baixa por pasadas desde Top Z
 
-O contorneado non coñece o contorno do bruto. Considera que o material de fóra da peza chega ata Top Z, ou ata a parte superior do bruto cando o bruto sobresae por riba de Top Z. Un contorno que se estende por fóra de todas as pasadas cortadas antes del córtase desde Top Z cara abaixo, unha profundidade de pasada cada vez. A primeira pasada do novo contorno nunca queda enterrada no nivel onde aparece ese contorno.
+O contorneado non coñece o contorno da peza en bruto. Considera que o material de fóra da peza chega ata Top Z, ou ata a parte superior da peza en bruto cando esta sobresae por riba de Top Z. Un contorno que se estende por fóra de todas as pasadas cortadas antes del córtase desde Top Z cara abaixo, unha profundidade de pasada cada vez. A primeira pasada do novo contorno nunca queda enterrada no nivel onde aparece ese contorno.
 
 ## A tira delgada dun chafrán que se ensancha moi pouco
 
@@ -24,7 +24,7 @@ A parte da fresa en contacto co material en sentido radial nun corte así é inf
 
 - "the outline changes between Z a and Z b but has no floor level there" (o contorno cambia entre Z a e Z b, pero non ten ningún nivel de fondo aí): unha parede entre dúas bandas de profundidade non ten ningún nivel onde a ferramenta poida situarse libre da peza. Esa parede non se corta. Use unha profundidade de pasada menor.
 - "the ring at (x, y) has no floor level between Z a and Z b": o mesmo para un contorno dunha banda que corta outros contornos.
-- "stock stays near (x, y) between the sweeps of two outlines": o contorneado non retira o material do bruto que queda entre as pasadas arredor de dous contornos.
+- "stock stays near (x, y) between the sweeps of two outlines": o contorneado non retira o material que queda entre as pasadas arredor de dous contornos.
 - "levels below skipped": un contorno remata sobre material sólido da peza, e ningunha banda posterior corta os niveis que quedan por debaixo. Onde non se pode obter a sección da peza, o contorneado, en cambio, detense alí cunha mensaxe que o nomea. Un furado que se estreita máis abaixo non dá esta nota: o furado máis estreito córtase na banda seguinte.
 
 ---

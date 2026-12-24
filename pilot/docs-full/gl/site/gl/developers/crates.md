@@ -17,7 +17,7 @@ CamCraft é un espazo de traballo de Cargo. Cada crate encárgase dun só asunto
 | `crates/geometry` | `camcraft-geometry` | Mallas, seccionado, rexións 2D, reparación de mallas |
 | `crates/cl` | `camcraft-cl` | O fluxo de movementos de posición da fresa (CL) |
 | `crates/tools` | `camcraft-tools` | Biblioteca de ferramentas e leis das ferramentas |
-| `crates/motion` | `camcraft-motion` | Xeradores de traxectorias da ferramenta: 2D, 3D, trade, mecanizado con máis de tres eixes, torneado |
+| `crates/motion` | `camcraft-motion` | Xeradores de traxectorias da ferramenta: 2D, 3D, trade, mecanizado con máis de tres eixes, torneadura |
 | `crates/sim` | `camcraft-sim` | Simulación da peza en bruto e o verificador |
 | `crates/simview` | `camcraft-simview` | O binario independente `camcraft-sim`: `cl` fai o corte dun CLFile nun bloque de material en bruto; `check` avalía un ficheiro de código G de 3 eixes xerado polo posprocesador fronte a un ficheiro de datos da máquina, un posprocesador e a peza en bruto |
 | `crates/post` | `camcraft-post` | O motor de posprocesadores `.cps` e o binario independente `post` |

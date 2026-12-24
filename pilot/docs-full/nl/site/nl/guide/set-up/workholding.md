@@ -53,20 +53,20 @@ Een klauwplaat is een ingebouwd accessoire (hierboven) of een werkstukhouder die
 Een opspanning voor een draaibank of draai-freesmachine (aangedreven gereedschappen) heeft ook **Workholding max rpm** op de pagina Setups (**Apply rpm** / **Clear rpm**), het nominale maximum van de klauwplaat of spantang. Dit wordt als volgt gehandhaafd:
 
 - Constante snijsnelheid (G96) wordt begrensd tot het laagste van de maxima van de machine, het gereedschap en de werkstukopspanning.
-- Een bewerking met constant toerental (G97) die daarboven ligt, wordt bij het posten geweigerd en nooit stilzwijgend begrensd: de snede is met dat toerental gepland, dus de correctie is aan u.
+- Een bewerking met constant toerental (G97) die daarboven ligt, wordt bij het posten geweigerd en nooit stilzwijgend begrensd: de bewerking is met dat toerental gepland, dus de correctie is aan u.
 - Het draaien van het werkstuk om de C-as (aangedreven gereedschappen) wordt beoordeeld door de C-snelheid van de machine aan de limiet te toetsen.
 
 MCP: `set_workholding_max_rpm`.
 
-Het lichaam van een beitelhouder voor de draaibank wordt ook getoetst aan de werkstukopspanning van de opspanning: de klauwen van de klauwplaat, die met het stuk meedraaien, en staal dat stilstaat, zoals een losse kop of een vaste bril. Wanneer een 4de as die het werkstuk om X draait als indextafel indexeert, controleert de post of het draaiende werkstuk vrij blijft van het vlak waarop de draaitafel is vastgeschroefd en van de vaste werkstukhouders erlangs. Bij een botsing weigert de post en noemt die de botsing bij naam, en stilstaand staal dat de zwaaicontrole niet kan lezen, wordt genoemd als niet beoordeeld.
+De body van een beitelhouder voor de draaibank wordt ook getoetst aan de werkstukopspanning van de opspanning: de klauwen van de klauwplaat, die met het stuk meedraaien, en staal dat stilstaat, zoals een losse kop of een vaste bril. Wanneer een 4de as die het werkstuk om X draait als indextafel indexeert, controleert de post of het draaiende werkstuk vrij blijft van het vlak waarop de draaitafel is vastgeschroefd en van de vaste werkstukhouders erlangs. Bij een botsing weigert de post en noemt die de botsing bij naam, en stilstaand staal dat de zwaaicontrole niet kan lezen, wordt genoemd als niet beoordeeld.
 
 ## Bovenfreesmachine en plasma
 
-CamCraft heeft geen model van een vacuümtafel of lamellentafel. Voor een vlakke plaat op een bovenfreesmachine legt [Sheet job](@/guide/check-and-post/machines.md) de plaat vast, waar het Z-nulpunt ligt (de bovenkant van de plaat of de opofferplaat), de toegave voor het doorsnijden tot in de opofferplaat en de veiligheidsafstand tot de klemmen. Werkstukhouders zijn staal dat moet worden vermeden, dus een schroef of een klem kan worden gemodelleerd als een geïmporteerde werkstukhouder of een accessoire, en niets houdt de plaat voor u vast.
+CamCraft heeft geen model van een vacuümtafel of lamellentafel. Voor een vlakke plaat op een bovenfreesmachine legt [Sheet job](@/guide/check-and-post/machines.md) de plaat vast, waar het Z-nulpunt ligt (de bovenkant van de plaat of de opofferplaat), de toegave voor het doorfrezen tot in de opofferplaat en de veiligheidsafstand tot de klemmen. Werkstukhouders zijn staal dat moet worden vermeden, dus een schroef of een klem kan worden gemodelleerd als een geïmporteerde werkstukhouder of een accessoire, en niets houdt de plaat voor u vast.
 
 ## Tweede opspanningen
 
-**New setup** met **Carry stock and WCS over** aangevinkt kopieert het materiaal en de nulpuntverschuiving; plaats de kopie opnieuw om het opnieuw opspannen te beschrijven. Een opspanning waarvan de materiaalbron is wat de eerdere opspanning heeft overgelaten, leest haar werkstukhouders ten opzichte van dat overgenomen lichaam. Een bek van een bankschroef of een klem die in materiaal zit dat de eerdere opspanning heeft laten staan, wordt geweigerd: de werkstukhouder van de opspanning "stands inside the stock carried from" (staat in het materiaal dat is overgenomen van) de eerdere opspanning, dus verplaats de werkstukhouder of controleer de opspanwijze opnieuw. Zachte bekken voor bewerking 2 zijn een accessoire in de tweede opspanning. Zie [Opspanningen](@/guide/set-up/setups.md).
+**New setup** met **Carry stock and WCS over** aangevinkt kopieert het materiaal en de nulpuntverschuiving; plaats de kopie opnieuw om het opnieuw opspannen te beschrijven. Een opspanning waarvan de materiaalbron is wat de eerdere opspanning heeft overgelaten, leest haar werkstukhouders ten opzichte van die overgenomen body. Een bek van een bankschroef of een klem die in materiaal zit dat de eerdere opspanning heeft laten staan, wordt geweigerd: de werkstukhouder van de opspanning "stands inside the stock carried from" (staat in het materiaal dat is overgenomen van) de eerdere opspanning, dus verplaats de werkstukhouder of controleer de opspanwijze opnieuw. Zachte bekken voor bewerking 2 zijn een accessoire in de tweede opspanning. Zie [Opspanningen](@/guide/set-up/setups.md).
 
 ## Veelvoorkomende weigeringen
 
@@ -83,7 +83,7 @@ CamCraft heeft geen model van een vacuümtafel of lamellentafel. Voor een vlakke
 
 ## Weggelaten
 
-Het snijden van zachte bekken en de centers van de losse kop hebben geen eigen model in CamCraft. Een uitsteeklengte die korter is dan de diepte van een bankschroef, blijkt alleen doordat de gereedschapshouder of het gereedschap de bek raakt, niet uit een eigen melding.
+Het bewerken van zachte bekken en de centers van de losse kop hebben geen eigen model in CamCraft. Een uitsteeklengte die korter is dan de diepte van een bankschroef, blijkt alleen doordat de gereedschapshouder of het gereedschap de bek raakt, niet uit een eigen melding.
 
 ---
 

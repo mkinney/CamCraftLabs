@@ -122,7 +122,7 @@ CamCraft to izmanto plānošanai un pārbaudei. Tas noraida trajektoriju, kuru d
 - G, M un T vārdi un tas, kurus no tiem vadības sistēma pieņem.
 - Skaitļu formāts (decimālpunkts, ciparu skaits, collas vai mm).
 - Programmas galvene, instrumenta maiņa, dzesēšanas šķidrums un programmas beigas.
-- Loki (I/J vai R), standartcikli un sagataves nulles punkti.
+- Loki (I/J vai R), standartcikli un darba koordinātu sistēmas nulles punkti.
 - Dialekta detaļas, piemēram, Heidenhain Klartext pretstatā DIN/ISO.
 
 Piemērs ir `assets/posts/tormach.cps`. Skatiet [Postprocesēšana](@/guide/check-and-post/posting.md#post-processors).
@@ -151,7 +151,7 @@ Importējot vadības sistēmas tabulu, tiek pārņemti arī tās instrumentu num
 | **Tools** | `.camtools`, PathPilot `.csv`, Hurco `.TCM`, instrumentu ķermeņu modeļi | `.camtools`, PathPilot `.csv`, Hurco `.TCM` |
 | **Machine** | `.mch` darbgaldu faili | Tiek rediģēti un saglabāti projektā |
 | **Fixtures** | Skrūvspīļu un palīgierīču modeļi. Skatiet [Sagataves nostiprināšana](@/guide/set-up/workholding.md). | |
-| **Program** | | G kods caur izvēlēto postprocesoru un iestatīšanas lapas |
+| **Program** | | G kods caur izvēlēto postprocesoru un iestatīšanas kartes |
 | **Projekts** | `.cc` (vecāki faili: `.camproj`) | `.cc` (viss iepriekš minētais vienā failā; `.camproj` failu joprojām var atvērt) |
 
 ## Darbgaldu un postprocesoru pāri
@@ -188,11 +188,11 @@ Importējot vadības sistēmas tabulu, tiek pārņemti arī tās instrumentu num
 Programma ir uzrakstīta. Pirms metāla griešanas pie vadības sistēmas jāpaveic trīs lietas.
 
 1. **Ielādējiet programmu.** Izmantojiet USB zibatmiņu, tīkla koplietojuma mapi vai DNC. Dažiem darbgaldiem der SD karte. PathPilot, Mach4 un LinuxCNC atver failu tieši. Rūpnieciskajām vadības sistēmām var būt nepieciešams programmas numurs vai noteikts faila nosaukums.
-2. **Iestatiet sagataves nulles punktu un instrumentu garumus.**
-   - **Sagataves nulles punkts** (`G54` un citi) nosaka, kur atrodas detaļas nullpunkts. Atrodiet to ar malu meklētāju vai mērtaustu.
+2. **Iestatiet darba koordinātu sistēmas nulles punktu un instrumentu garumus.**
+   - **Darba koordinātu sistēmas nulles punkts** (`G54` un citi) nosaka, kur atrodas detaļas nullpunkts. Atrodiet to ar malu meklētāju vai mērtaustu.
    - **Instrumentu garumus** nomēra ar pieskaršanos vai ar instrumentu mērīšanas ierīci un saglabā vadības sistēmas instrumentu tabulā pie katra instrumenta numura.
-   - CamCraft iestatīšanas lapā norādīts, kādu nulles punktu un kādus instrumentus programma paredz. Skatiet [Iestatīšanas lapas](@/guide/set-up/setups.md#setup-sheets).
-3. **Pārbaudiet programmu.** Veiciet **izpildi gaisā** virs detaļas (tukšgaitas pārbaudi). Pēc tam izpildiet programmu **pa vienai rindai**, pirmajām kustībām samazinot **padeves procentu (feed override)**, un turiet roku padeves apturēšanas pogas tuvumā. Pārbaudiet pirmo iegremdēšanu un katru instrumenta maiņu, pirms ļaujat programmai darboties. Skatiet [Programmas pārbaude](@/guide/fundamentals/proving-out.md).
+   - CamCraft iestatīšanas kartē norādīts, kādu nulles punktu un kādus instrumentus programma paredz. Skatiet [Iestatīšanas kartes](@/guide/set-up/setups.md#setup-sheets).
+3. **Pārbaudiet programmu.** Veiciet **izpildi gaisā** virs detaļas (tukšgaitas pārbaudi). Pēc tam izpildiet programmu **pa vienam ierakstam**, pirmajām kustībām samazinot **padeves procentu (feed override)**, un turiet roku padeves apturēšanas pogas tuvumā. Pārbaudiet pirmo iegremdēšanu un katru instrumenta maiņu, pirms ļaujat programmai darboties. Skatiet [Programmas pārbaude](@/guide/fundamentals/proving-out.md).
 
 ## Kā jūs varat palīdzēt CamCraft atbalstīt jūsu darbgaldu
 
@@ -234,7 +234,7 @@ Sūtiet to uz [CamCraft Discord](https://discord.gg/bBWjkAgX5) vai izveidojiet p
 | **Work offset** (`G54` un citi) | Vieta uz galda, kur atrodas detaļas nullpunkts; to pie darbgalda iestata operators. |
 | **Instrumenta korekcija** (`H`, `D`) | Instrumenta izmērītais garums un rādiuss, kas saglabāti vadības sistēmā pie tā instrumenta numura. |
 | **Ligzdas vai instrumenta numurs** | `T` numurs, ko izsauc programma. Tam jāatbilst instrumentam, kas ielādēts attiecīgajā vietā darbgaldā. |
-| **Izpilde pa vienai rindai** | Vadības sistēma izpilda vienu rindu un tad gaida. Tas ir drošs veids, kā soli pa solim iziet jaunu programmu. |
+| **Izpilde pa vienam ierakstam** | Vadības sistēma izpilda vienu rindu un tad gaida. Tas ir drošs veids, kā soli pa solim iziet jaunu programmu. |
 | **Tukšgaitas pārbaude jeb izpilde gaisā** | Programmas izpilde bez griešanas, lai droši atrastu trauksmes un nepareizas kustības. |
 
 ---

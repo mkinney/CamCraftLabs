@@ -30,11 +30,11 @@ const TOL: f64 = 1e-3;
 
 /// Round stock that the setup leaves uncut.
 pub struct Round {
-    stock: roundstock::Round,
+    pub(crate) stock: roundstock::Round,
     /// The axis is along the tool; else it lies square to the tool.
     pub standing: bool,
     /// The setup cuts nothing where V jaws, and where a chuck, would close on the round face.
-    v_jaw: bool,
+    pub(crate) v_jaw: bool,
     chuck: bool,
 }
 
@@ -265,7 +265,7 @@ fn apart(size: f64, vise: f64) -> [String; 2] {
 /// The round stock that this setup can be held by: its axis is along the tool or square to it, the
 /// part is not too low to grip, and its round face is none of the faces `taken`. A flat or a slot that `p` cuts along the round face
 /// must stop short of the jaws, or the tool meets them.
-fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) -> Option<Round> {
+pub(crate) fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) -> Option<Round> {
     let stock = roundstock::find(brep, grip)?;
     let along = dot(stock.axis, p.direction).abs();
     let square = !(0.02..ALIGN).contains(&along);

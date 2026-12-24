@@ -47,7 +47,7 @@ El que el palpador no pot tocar de manera fiable es rebutja: "the picked face is
 | Geometry | Radi (forat / ressalt) | 10 |
 | Geometry | Longitud en X / Amplada en Y (rectangle) | 0 / 0 (0 omet aquell eix) |
 | Geometry | Contacte previst X / Y / Z | 0, 0, 0 (la selecció el defineix) |
-| Alçades | Alçada de seguretat (pla segur) | 25 per sobre de la part superior del material en brut |
+| Alçades | Alçada de seguretat (pla segur) | 25 per sobre de la part superior de la peça en brut |
 | Passades | Distància lliure d'aproximació | 5 |
 | Passades | Distància de palpatge | 1 |
 | Passades | Retrocés | 1 |

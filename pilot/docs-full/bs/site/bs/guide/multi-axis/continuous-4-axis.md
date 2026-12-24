@@ -14,9 +14,9 @@ Kod kontinuirane obrade u 4 ose obrtna osa se okreće dok alat izvodi rez. U pro
 
 ## Kako se određuje osa
 
-Na kartici Passes, **Rotation axis** navodi smjer ose operacije. Ako operacija nema osu, CamCraft koristi liniju obrtne ose montirane mašine kroz nultu tačku obratka. Ako nijedno nije navedeno, osu određuje prilagođavanjem prema mreži poligona. Model se mora slagati s tako određenom osom. Neslaganje se odbija, uz poruku koja ga imenuje.
+Na kartici Passes, **Rotation axis** navodi smjer ose operacije. Ako operacija nema osu, CamCraft koristi liniju obrtne ose montirane mašine kroz nultu tačku radnog predmeta. Ako nijedno nije navedeno, osu određuje prilagođavanjem prema mreži poligona. Model se mora slagati s tako određenom osom. Neslaganje se odbija, uz poruku koja ga imenuje.
 
-Postavite nultu tačku obratka na središnju liniju obrtne ose. Na stolu A oko X, osa ide duž X. Slovo ose u postprocesiranom programu dolazi od montirane mašine: A na Doosan DNM, microARC 4 ili HRT210, a C na `millturn.mch`. Provjera mašine pri postprocesiranju i dalje ocjenjuje doseg i hod.
+Postavite nultu tačku radnog predmeta na središnju liniju obrtne ose. Na stolu A oko X, osa ide duž X. Slovo ose u postprocesiranom programu dolazi od montirane mašine: A na Doosan DNM, microARC 4 ili HRT210, a C na `millturn.mch`. Provjera mašine pri postprocesiranju i dalje ocjenjuje doseg i hod.
 
 ## Posmak pri kretanju obrtne ose
 
@@ -57,7 +57,7 @@ Ova stranica još nema očitanje sa simulatora za program za desnu stranu, niti 
 ## Recept: završna obrada vratila na A radnom stolu
 
 1. Montirajte mašinu Doosan DNM ili microARC 4 i njen postprocesor.
-2. Uvezite vratilo s osom duž X i postavite nultu tačku obratka na središnju liniju obrtne ose.
+2. Uvezite vratilo s osom duž X i postavite nultu tačku radnog predmeta na središnju liniju obrtne ose.
 3. Dodajte **Rotary Offset** za grubu obradu: zadajte radijalni **Stepdown** te gornju i donju stanicu.
 4. Dodajte **Rotary Parallel** s loptastim alatom, Cusp height 0.05, uz prednje i bočno zakretanje jednako nuli.
 5. Pokrenite obje i pročitajte razloge odbijanja, ako ih ima. Obradite Doosan postprocesorom.
@@ -70,7 +70,7 @@ Za grubu obradu istim prolazima kojima se vrši završna obrada dijela, na karti
 
 Odaberite **Rotary Flow** u grupi **Multi-axis** desktop aplikacije ili kreirajte operaciju `rotary_flow` putem MCP-a. Koristite loptasti alat i odaberite vodeće lance na modelu. Dva lanca omeđuju jedan pojas; tri ili više njih obrađuju uzastopne pojaseve. Jedan zavojni lanac može definirati puni okretaj. Operacija provjerava prostor koji loptasti vrh prebriše prema dijelu. Njene kontrole za osu, postavke i razlozi odbijanja nalaze se u [referenci za Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
 
-Za grubu obradu iz šipkastog pripremka dijela koji nije okrugao (ovalni dio, dio s bregovima, lopatica), zadajte **Stepdown (radial)** na kartici Passes. Operacija tada reže isti obrazac po nivoima, pri čemu je svaki za jednu dubinu rezanja unutar nivoa iznad, od vanjskog radijusa pripremka naniže do dodatka za obradu, i preskače kretanja koja bi rezala samo zrak. Pojas koji ne pokriva cijeli pripremak ostavlja pored sebe zid, u koji drška alata na dubokom nivou može udariti: provjera tada blokira postprocesor. Zatim završite drugom operacijom Rotary Flow bez zadane dubine rezanja. Pogledajte [Dubina rezanja u Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
+Za grubu obradu iz šipkastog pripremka dijela koji nije okrugao (ovalni dio, dio s bregovima, lopatica), zadajte **Stepdown (radial)** na kartici Passes. Operacija tada reže isti obrazac po nivoima, pri čemu je svaki za jednu dubinu rezanja unutar nivoa iznad, od vanjskog radijusa pripremka naniže do dodatka za obradu, i preskače kretanja koja bi rezala samo zrak. Pojas koji ne pokriva cijeli pripremak ostavlja pored sebe stijenku, u koju drška alata na dubokom nivou može udariti: provjera tada blokira postprocesor. Zatim završite drugom operacijom Rotary Flow bez zadane dubine rezanja. Pogledajte [Dubina rezanja u Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
 <a id="rotary-guided"></a>
 

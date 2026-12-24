@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Deze pagina is het naslagwerk voor de soorten in de groep **Turning** van het lint [bewerkingen](@/guide/operations/_index.md): Vlakdraaien, Profiel grove verwerking, Profiel eindbewerking, Groef grove verwerking, Groef eindbewerking, Afsteken, Draadsnijden, Afschuining, Kegel, Multi-Pass, Vorm en Boring. Het lint toont ze bij een document voor een draaibank of mill-turn (aangedreven gereedschap). Zie die pagina voor de tabbladen zelf; zie [Een weigering lezen](@/guide/reference/refusals.md) voor wat een weigering in het algemeen betekent.
+Deze pagina is het naslagwerk voor de soorten in de groep **Turning** van het lint [bewerkingen](@/guide/operations/_index.md): Vlakdraaien, Profiel voorbewerken, Profiel nabewerken, Groef voorbewerken, Groef nabewerken, Afsteken, Draadsnijden, Afschuining, Kegel, Multi-Pass, Vorm en Boring. Het lint toont ze bij een document voor een draaibank of mill-turn (aangedreven gereedschap). Zie die pagina voor de tabbladen zelf; zie [Een weigering lezen](@/guide/reference/refusals.md) voor wat een weigering in het algemeen betekent.
 
 > **Twee betekenissen van "mill-turn".**
 >
@@ -28,11 +28,11 @@ Blauw toont de verplaatsing van de bewerking; gestreept oranje toont het aanlope
 
 **Start- en uitgangspunten.** Een soort draaien werkt vanaf het model dat om zijn as is gedraaid: de grens ervan is het eigen silhouet van het gedraaide profiel, gelezen tussen de twee hoogtes, en de instellingen voor de begrenzing zijn niet van toepassing. Elke soort behalve Draadsnijden heeft een **Start point** en een **Exit point** op het tabblad Geometry, elk een punt in het (Z, X)-vlak van de draaibank (MCP: `picks`, waarbij elke pick zijn `z` opgeeft, en de radius om de draaias wordt gelezen). De eerste gang begint in het startpunt en de laatste gang vertrekt in het uitgangspunt. Zonder opgegeven punt is de baan dezelfde als voorheen. Draadsnijden houdt zijn eigen startregel. Een punt dat niet kan worden gebruikt, wordt geweigerd met een melding die de bewerking en het punt bij naam noemt:
 
-- Vlakdraaien, Profiel grove verwerking, Profiel eindbewerking, Afschuining, Kegel en Multi-Pass (de soorten met een neussnijplaatje): het punt moet in de lucht liggen, buiten het materiaal, de ijlgang ernaartoe en ervandaan mag de staaf niet kruisen, en de voeding tussen het punt en de snede moet de neus van het werkstuk weghouden. Een onmogelijk punt wordt geweigerd met een melding die het bij naam noemt.
-- Groef grove verwerking en Groef eindbewerking: de regel voor het blad toetst de breedte van het blad, niet één cirkel. Een punt binnen de radius van de staaf of de halve bladbreedte vóór het vrije uiteinde van de staaf, een ijlgang die de staaf kruist, een voeding waarvan de strook het werkstuk plus het te laten staan materiaal raakt (zodat een zijkant van het blad door een groefwand zou gaan), een voeding die niet in de lengterichting van het blad aankomt, en een punt op een baan van het blad die een boog bevat, worden allemaal geweigerd.
-- Afsteken behoudt het midden van de snijvoeg, beide zijkanten van het blad en het geselecteerde stuk; de laatste controle van de snijvoeg loopt over de hele baan. Vormdraaien behoudt het kroonprofiel en de radiale snede bij elk dal, en een verandering in Z verloopt door de lucht, buiten het materiaal, op de geselecteerde radius. Uitdraaien neemt een radius op de radiale aanloop of terugtrekking tussen de gecentreerde neus en de wand, en, op de radius van de gecentreerde neus, een Z langs de axiale route. Uitdraaien controleert de neus, de kop en de schacht tegen het werkstuk, het ruwe materiaal en de voltooide sneden, en weigert een diagonale route die het niet kan bewijzen. De controle van het volledige snijplaatje omvat vaste werkstukhouders en draaiende klauwen, en bij het posten wordt ze herhaald tegen de huidige plaatsing van de werkstukhouder. Een pick kan naast een plaatselijke trap worden geweigerd, omdat de omhullende van de veiligheidsafstand van de uitwendige soorten conservatief is.
+- Vlakdraaien, Profiel voorbewerken, Profiel nabewerken, Afschuining, Kegel en Multi-Pass (de soorten met een neussnijplaatje): het punt moet in de lucht liggen, buiten het materiaal, de ijlgang ernaartoe en ervandaan mag de staaf niet kruisen, en de voeding tussen het punt en de gang moet de neus van het werkstuk weghouden. Een onmogelijk punt wordt geweigerd met een melding die het bij naam noemt.
+- Groef voorbewerken en Groef nabewerken: de regel voor het blad toetst de breedte van het blad, niet één cirkel. Een punt binnen de radius van de staaf of de halve bladbreedte vóór het vrije uiteinde van de staaf, een ijlgang die de staaf kruist, een voeding waarvan de strook het werkstuk plus het te laten staan materiaal raakt (zodat een zijkant van het blad door een groefwand zou gaan), een voeding die niet in de lengterichting van het blad aankomt, en een punt op een baan van het blad die een boog bevat, worden allemaal geweigerd.
+- Afsteken behoudt het midden van de snijvoeg, beide zijkanten van het blad en het geselecteerde stuk; de laatste controle van de snijvoeg loopt over de hele baan. Vormdraaien behoudt het kroonprofiel en de radiale gang bij elk dal, en een verandering in Z verloopt door de lucht, buiten het materiaal, op de geselecteerde radius. Uitdraaien neemt een radius op de radiale aanloop of terugtrekking tussen de gecentreerde neus en de wand, en, op de radius van de gecentreerde neus, een Z langs de axiale route. Uitdraaien controleert de neus, de kop en de schacht tegen het werkstuk, het ruwe materiaal en de voltooide gangen, en weigert een diagonale route die het niet kan bewijzen. De controle van het volledige snijplaatje omvat vaste werkstukhouders en draaiende klauwen, en bij het posten wordt ze herhaald tegen de huidige plaatsing van de werkstukhouder. Een pick kan naast een plaatselijke trap worden geweigerd, omdat de omhullende van de veiligheidsafstand van de uitwendige soorten conservatief is.
 
-**Het gereedschap.** Elke soort controleert zijn gereedschapstype: Vlakdraaien, Profiel grove verwerking, Profiel eindbewerking, Afschuining, Kegel en Multi-Pass gebruiken een snijplaatje voor draaien; Groef grove verwerking, Groef eindbewerking en Afsteken een blad voor het insteken; Draadsnijden een snijplaatje voor draadsnijden; Vorm een vormkaliber; Boring een boorstang. Een verkeerd gereedschap wordt geweigerd met een melding die het bij naam noemt ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). De neusradius van het snijplaatje, de breedte van het blad, de breedte en de profielhoek van het snijplaatje voor schroefdraad, en de bandbreedte en kroonradius van het vormkaliber worden op het gereedschap ingesteld, niet op de bewerking.
+**Het gereedschap.** Elke soort controleert zijn gereedschapstype: Vlakdraaien, Profiel voorbewerken, Profiel nabewerken, Afschuining, Kegel en Multi-Pass gebruiken een snijplaatje voor draaien; Groef voorbewerken, Groef nabewerken en Afsteken een blad voor het insteken; Draadsnijden een snijplaatje voor draadsnijden; Vorm een vormkaliber; Boring een boorstang. Een verkeerd gereedschap wordt geweigerd met een melding die het bij naam noemt ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). De neusradius van het snijplaatje, de breedte van het blad, de breedte en de profielhoek van het snijplaatje voor schroefdraad, en de bandbreedte en kroonradius van het vormkaliber worden op het gereedschap ingesteld, niet op de bewerking.
 
 **De spilas.** De draaibank programmeert elke diameter rond de wereld-Z via de nulpuntverschuiving. Een werkstuk waarvan de as schuin staat ten opzichte van de wereld-Z, of van de oorsprong af ligt, met meer dan de postprocessor kan schrijven, wordt geweigerd, vóór het genereren en opnieuw bij de postprocessor: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (de omwentelingsas van het werkstuk is niet de spil van de draaibank: ze staat scheef ten opzichte van de wereld-Z; lijn de as van het werkstuk uit met de wereld-Z en verplaats de nulpuntverschuiving ernaartoe).
 
@@ -40,7 +40,7 @@ Blauw toont de verplaatsing van de bewerking; gestreept oranje toont het aanlope
 
 **Het maximale toerental.** Een opspanning kan het toegestane maximale toerental van haar klauwplaat of spantang opgeven (de rij voor de werkstukopspanning op de pagina Setups). De constante snijsnelheid wordt begrensd tot de laagste van de grens van de machine, die van het gereedschap en die grens. Een gedeelte met constant toerental dat daarboven ligt, wordt bij de postprocessor geweigerd en nooit stilzwijgend afgetopt: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating" (het werkstuk draait sneller dan het maximum van de werkstukopspanning van de opspanning; verlaag het toerental van het gereedschap of geef de werkelijke toegestane waarde van de klauwplaat op).
 
-**De beitelhouder.** Het lichaam van een gereedschap dat op de draaibank is vastgezet, wordt bij elke beweging gecontroleerd tegen het ruwe materiaal zoals dat er op dat moment bij staat; alleen het snijdende oppervlak mag het materiaal raken.
+**De beitelhouder.** De body van een gereedschap dat op de draaibank is vastgezet, wordt bij elke beweging gecontroleerd tegen het ruwe materiaal zoals dat er op dat moment bij staat; alleen het snijdende oppervlak mag het materiaal raken.
 
 **Niet op de werkstukspil.** Een postprocessor voor een draaibank laat het werkstuk draaien voor de soorten draaien en voor een Boor op de spilas. Een soort frezen die naar een postprocessor voor een draaibank wordt gestuurd, wordt geweigerd ("a <kind> operation would be posted on the work spindle
 - ..."), tenzij de baan ervan een C-hoek opgeeft: dat is werk met aangedreven gereedschap, waarbij het gereedschap draait en het werkstuk op C wordt vastgehouden.
@@ -68,7 +68,7 @@ De snijdiepte moet kleiner blijven dan tweemaal de neusradius van het snijplaatj
 
 **Veelvoorkomende weigeringen:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (de snijdiepte gaat verder dan het bereik van de neus; verklein de snijdiepte); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (vlakdraaien is een boog, geen lijn; deze neusradius is een wiskundig punt, en een punt kan niet vlakdraaien); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (niets om vlak te draaien: het vlakdraaivlak ligt op of boven de bovenkant van zowel het werkstuk als het ruwe materiaal ervan); "the facing ladder would run ... stations - the stepdown is far too fine ..." (de trapsgewijze reeks voor het vlakdraaien zou te veel posities tellen: de snijdiepte is veel te klein).
 
-## Profiel grove verwerking
+## Profiel voorbewerken
 
 <!-- catalog:examples:start -->
 **Voorbeelden**
@@ -76,9 +76,9 @@ De snijdiepte moet kleiner blijven dan tweemaal de neusradius van het snijplaatj
 - [turning/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-profile-rough" /> }} ![Zijaanzicht van opeenvolgende gangen voor grove verwerking buiten een gedraaid profiel.](../../../operation-paths.svg#ProfileRough)
+{{ <icon name="op-profile-rough" /> }} ![Zijaanzicht van opeenvolgende voorbewerkingsgangen buiten een gedraaid profiel.](../../../operation-paths.svg#ProfileRough)
 
-**Voor:** de grove verwerking van het buitenprofiel via een reeks radiale treden omlaag, waarbij een dunne laag overblijft voor een gang voor de eindbewerking. Kies dit vóór Profiel eindbewerking; kies Multi-Pass voor grove verwerking en eindbewerking in één bewerking.
+**Voor:** het voorbewerken van het buitenprofiel via een reeks radiale treden omlaag, waarbij een dunne laag overblijft voor een nabewerkingsgang. Kies dit vóór Profiel nabewerken; kies Multi-Pass voor voorbewerken en nabewerken in één bewerking.
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -90,11 +90,11 @@ De snijdiepte moet kleiner blijven dan tweemaal de neusradius van het snijplaatj
 
 Het gereedschap gaat aan het ene uiteinde van het venster insteken en schuift er aan het andere uit.
 
-Profiel grove verwerking accepteert een omwentelingsstuk met een kegel en haakse schouders. Een generatie die zo'n model weigerde omdat de normalen geen rotatie-as deelden, past nu opnieuw het gemeenschappelijke punt van de facetnormalen in binnen de gebruikelijke afstandstolerantie, en gebruikt die nieuwe inpassing alleen als elk oorspronkelijk contact binnen die tolerantie blijft. De aanlig- en weigeringscontroles behouden hun limieten, en een stuk met een grote verdikking buiten de as wordt nog steeds geweigerd, met een melding die het bij naam noemt.
+Profiel voorbewerken accepteert een omwentelingsstuk met een kegel en haakse schouders. Een generatie die zo'n model weigerde omdat de normalen geen rotatie-as deelden, past nu opnieuw het gemeenschappelijke punt van de facetnormalen in binnen de gebruikelijke afstandstolerantie, en gebruikt die nieuwe inpassing alleen als elk oorspronkelijk contact binnen die tolerantie blijft. De aanlig- en weigeringscontroles behouden hun limieten, en een stuk met een grote verdikking buiten de as wordt nog steeds geweigerd, met een melding die het bij naam noemt.
 
-**Veelvoorkomende weigeringen:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (de snijdiepte gaat voorbij het bereik van de neus: een kogel met die radius ruimt maar een laag van een bepaalde dikte; verklein de snijdiepte); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (deze waarde voor het over te laten materiaal betekent materiaal wegnemen; het profiel zelf is voor de gang van de eindbewerking); "nothing to turn - the height window holds no length of the bar" (niets te draaien: het hoogtevenster bevat geen lengte van de staaf); "the roughing ladder holds no rung" (de ladder voor de grove verwerking bevat geen trede); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (de ladder voor de grove verwerking zou te veel radiale treden krijgen: de snijdiepte is veel te ...).
+**Veelvoorkomende weigeringen:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (de snijdiepte gaat voorbij het bereik van de neus: een kogel met die radius ruimt maar een laag van een bepaalde dikte; verklein de snijdiepte); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (deze waarde voor het over te laten materiaal betekent materiaal wegnemen; het profiel zelf is voor de nabewerkingsgang); "nothing to turn - the height window holds no length of the bar" (niets te draaien: het hoogtevenster bevat geen lengte van de staaf); "the roughing ladder holds no rung" (de ladder voor de voorbewerking bevat geen trede); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (de ladder voor de voorbewerking zou te veel radiale treden krijgen: de snijdiepte is veel te ...).
 
-## Profiel eindbewerking
+## Profiel nabewerken
 
 <!-- catalog:examples:start -->
 **Voorbeelden**
@@ -102,9 +102,9 @@ Profiel grove verwerking accepteert een omwentelingsstuk met een kegel en haakse
 - [turning/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-profile-finish" /> }} ![Zijaanzicht van één gang voor de eindbewerking langs een gedraaid profiel.](../../../operation-paths.svg#ProfileFinish)
+{{ <icon name="op-profile-finish" /> }} ![Zijaanzicht van één nabewerkingsgang langs een gedraaid profiel.](../../../operation-paths.svg#ProfileFinish)
 
-**Voor:** één keer de neus van het snijplaatje langs het afgewerkte profiel laten lopen. Kies deze bewerking na Profiel grove verwerking (of na ruw materiaal dat al dicht bij de maat is).
+**Voor:** één keer de neus van het snijplaatje langs het afgewerkte profiel laten lopen. Kies deze bewerking na Profiel voorbewerken (of na ruw materiaal dat al dicht bij de maat is).
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -116,7 +116,7 @@ Er is geen snijdiepte: het patroon is één enkele doorgang.
 
 **Veelvoorkomende weigeringen:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile" (profileren gebeurt met een boog, niet met een lijn: zo'n neusradius is een wiskundig punt, en een punt kan geen profiel volgen); "nothing to turn - the height window holds no length of the bar" (niets te draaien: het hoogtevenster bevat geen lengte van de staaf); "the turned profile has nothing to ride" (het gedraaide profiel heeft niets om te volgen).
 
-## Groef grove verwerking
+## Groef voorbewerken
 
 <!-- catalog:examples:start -->
 **Voorbeelden**
@@ -126,7 +126,7 @@ Er is geen snijdiepte: het patroon is één enkele doorgang.
 
 {{ <icon name="op-groove-rough" /> }} ![Zijaanzicht van opeenvolgende keren insteken met een mes over een groef.](../../../operation-paths.svg#GrooveRough)
 
-**Voor:** een groef uitsteken met een mes voor insteken, steek na steek insteken, waarbij een laagje op de wanden en de bodem achterblijft. Kies deze bewerking in plaats van Profiel grove verwerking waar het profiel een achtersnijding heeft (een groef die een snijplaatje met neusradius niet kan bereiken); doe de eindbewerking met Groef eindbewerking.
+**Voor:** een groef uitsteken met een mes voor insteken, steek na steek insteken, waarbij een laagje op de wanden en de bodem achterblijft. Kies deze bewerking in plaats van Profiel voorbewerken waar het profiel een achtersnijding heeft (een groef die een snijplaatje met neusradius niet kan bereiken); doe de nabewerking met Groef nabewerken.
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -140,7 +140,7 @@ De breedte van het mes is de snijvoeg: de groef wordt over het venster gesneden 
 
 **Veelvoorkomende weigeringen:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked" (het venster is smaller dan het mes: een groef past niet op de gevraagde plaats); "a blade of width ... cuts no band ..." (een mes met die breedte snijdt geen strook); "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing" (deze waarde voor het over te laten materiaal betekent materiaal wegnemen; de bodem is de bodem, een negatieve overmaat bestaat niet); "grooving needs a positive stepdown" (insteken vereist een positieve snijdiepte); "the center sweep would run more than ... passes - the blade is far too narrow for the window ..." (het doorlopen van de hartposities zou te veel gangen vergen: het mes is veel te smal voor het venster).
 
-## Groef eindbewerking
+## Groef nabewerken
 
 <!-- catalog:examples:start -->
 **Voorbeelden**
@@ -151,7 +151,7 @@ De breedte van het mes is de snijvoeg: de groef wordt over het venster gesneden 
 
 {{ <icon name="op-groove-finish" /> }} ![Zijaanzicht van het insteken met een mes tot op de afgewerkte bodem van de groef.](../../../operation-paths.svg#GrooveFinish)
 
-**Voor:** één keer insteken per hartpositie tot op de bodem van de groef, zonder overmaat. Kies deze bewerking na Groef grove verwerking.
+**Voor:** één keer insteken per hartpositie tot op de bodem van de groef, zonder overmaat. Kies deze bewerking na Groef voorbewerken.
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -159,7 +159,7 @@ De breedte van het mes is de snijvoeg: de groef wordt over het venster gesneden 
 | Gangen | Tolerantie | 0.05 |
 | Voedingen | Voeding bij insteken | 300 |
 
-**Veelvoorkomende weigeringen:** de weigeringen van Groef grove verwerking voor het venster en het mes, en "nothing to groove - the height window holds no length of the bar" (geen groef te maken: het hoogtevenster bevat geen lengte van de staaf).
+**Veelvoorkomende weigeringen:** de weigeringen van Groef voorbewerken voor het venster en het mes, en "nothing to groove - the height window holds no length of the bar" (geen groef te maken: het hoogtevenster bevat geen lengte van de staaf).
 
 ## Afsteken
 
@@ -182,15 +182,15 @@ De breedte van het mes is de snijvoeg: de groef wordt over het venster gesneden 
 | Gangen | Het stuk is | Afgestoken stuk |
 | Gangen | Materiaal achter | 0 |
 | Voedingen | Voeding bij insteken | 300 |
-| Staafaanvoer | Staaf laden vóór de snede / Staafdoorvoer | uit / Aanvoeraanslag |
-| Staafaanvoer | Stuk uitnemen na de snede / Overnemen naar subspil | uit / uit |
+| Staafaanvoer | Staaf laden vóór het afsteken / Staafdoorvoer | uit / Aanvoeraanslag |
+| Staafaanvoer | Stuk uitnemen na het afsteken / Overnemen naar subspil | uit / uit |
 | Staafaanvoer | Sondebudget | Uit |
 
 **The part is** bepaalt welk deel het afgewerkte stuk is. **Cut-off piece** behoudt het stuk dat van het vrije uiteinde wordt afgestoken. **Chuck piece** behoudt het stuk in de klauwplaat en snijdt een reststuk van het vrije uiteinde af. De volledige snijvoeg blijft aan de afvalzijde van het afsteekvlak.
 
 **Back stock** verschuift de volledige snijvoeg weg van het afsteekvlak. Het stuk houdt zoveel materiaal op het kopvlak over voor een latere gang voor het vlakdraaien. Nul plaatst de zijkant van het mes op het afsteekvlak.
 
-Het tabblad Staafaanvoer vormt geen gereedschapsbaan: het bepaalt wat het geposte programma rond de snede signaleert. **Transfer to sub-spindle** wordt bij de programmacontrole geweigerd op een machine die geen tweede spil opgeeft. Een **Probe budget** post een meting van het afgewerkte stuk, en houdt het posten tegen wanneer er meer materiaal dan dat boven het model uitsteekt.
+Het tabblad Staafaanvoer vormt geen gereedschapsbaan: het bepaalt wat het geposte programma rond het afsteken signaleert. **Transfer to sub-spindle** wordt bij de programmacontrole geweigerd op een machine die geen tweede spil opgeeft. Een **Probe budget** post een meting van het afgewerkte stuk, en houdt het posten tegen wanneer er meer materiaal dan dat boven het model uitsteekt.
 
 **Veelvoorkomende weigeringen:** "nothing to part - the parting plane stands off the end of the bar" (niets af te steken: het afsteekvlak ligt voorbij het uiteinde van de staaf); "nothing to part - the parting plane stands in the air past the bar's top" (niets af te steken: het afsteekvlak ligt in de lucht voorbij de bovenkant van de staaf); "parting needs a positive stepdown" (afsteken vereist een positieve snijdiepte).
 
@@ -218,9 +218,9 @@ Het tabblad Staafaanvoer vormt geen gereedschapsbaan: het bepaalt wat het gepost
 
 De hoek van de V komt van het gereedschap (de vormhoek ervan), niet van de bewerking. Rechtse draad wordt gepost met M03; linkse draad met M04, waarbij het snijplaatje voor omgekeerde draairichting is gemonteerd. Schroefdraadsnijden post een constant toerental (G97).
 
-**Repeat each depth**, standaard uitgeschakeld bij Passes, herhaalt elke gang voor de grove verwerking met dezelfde diepte, tandflank en fase van de schroeflijn. De gangen voor de eindbewerking of de veergangen op de draadbodem worden niet herhaald. G32/G33-uitvoer bevat die herhaalde gangen; de G76-cycli van Fanuc en Tormach PathPilot weigeren deze optie omdat hun cycli elke diepte van de grove verwerking één keer snijden.
+**Repeat each depth**, standaard uitgeschakeld bij Passes, herhaalt elke voorbewerkingsgang met dezelfde diepte, tandflank en fase van de schroeflijn. De nabewerkingsgangen of de veergangen op de draadbodem worden niet herhaald. G32/G33-uitvoer bevat die herhaalde gangen; de G76-cycli van Fanuc en Tormach PathPilot weigeren deze optie omdat hun cycli elke diepte van de voorbewerking één keer snijden.
 
-Met de postoptie **G76** voor Fanuc beschrijven de toegave voor de eindbewerking en het aantal veergangen de geverifieerde gangen. De standaard metrische schroefdraad schrijft nu `R0.4` in plaats van `R0`, om een extra gang op volle diepte te vermijden. G32 blijft de standaarduitvoer. G76 weigert een alternerende dwarsaanzet, een schroefdraad in één gang, of een verdubbelde tandflankhoek anders dan 0, 29, 30, 55, 60 of 80 graden. Het weigert ook een schema met afgeronde woorden dat niet kan overeenkomen met het geverifieerde aantal gangen. Dit zijn softwarecontroles; het gedrag van Fanuc G76 met aanzet langs de tandflank moet nog met een proefrun op een besturing worden getest. Lees het programma en controleer de cyclus van de besturing vóór het bewerken.
+Met de postoptie **G76** voor Fanuc beschrijven de toegave voor de nabewerking en het aantal veergangen de geverifieerde gangen. De standaard metrische schroefdraad schrijft nu `R0.4` in plaats van `R0`, om een extra gang op volle diepte te vermijden. G32 blijft de standaarduitvoer. G76 weigert een alternerende dwarsaanzet, een schroefdraad in één gang, of een verdubbelde tandflankhoek anders dan 0, 29, 30, 55, 60 of 80 graden. Het weigert ook een schema met afgeronde woorden dat niet kan overeenkomen met het geverifieerde aantal gangen. Dit zijn softwarecontroles; het gedrag van Fanuc G76 met aanzet langs de tandflank moet nog met een proefrun op een besturing worden getest. Lees het programma en controleer de cyclus van de besturing vóór het bewerken.
 
 De schroefdraadkernel weigert een spoed, diepte of dwarsaanzet die niet eindig en positief is, en een voeding of voeding bij insteken die niet eindig is, en noemt de waarde in de melding bij naam. Er worden daarvoor geen bewegingen geschreven.
 
@@ -236,7 +236,7 @@ De schroefdraadkernel weigert een spoed, diepte of dwarsaanzet die niet eindig e
 
 {{ <icon name="op-chamfering" /> }} ![Zijaanzicht van een gang bij het draaien over een gemodelleerde afschuining.](../../../operation-paths.svg#Chamfering)
 
-**Voor:** een afschuining die het model al heeft, onder een opgegeven hoek volgen met een snijplaatje voor draaien. Kies deze bewerking in plaats van Profiel eindbewerking om één gemodelleerde kegel afzonderlijk te snijden, binnen een smal venster.
+**Voor:** een afschuining die het model al heeft, onder een opgegeven hoek volgen met een snijplaatje voor draaien. Kies deze bewerking in plaats van Profiel nabewerken om één gemodelleerde kegel afzonderlijk te snijden, binnen een smal venster.
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -268,7 +268,7 @@ De schroefdraadkernel weigert een spoed, diepte of dwarsaanzet die niet eindig e
 
 De diameters zijn een belofte waaraan het model binnen de tolerantie moet voldoen.
 
-**Veelvoorkomende weigeringen:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (het model is niet de opgegeven kegel: de buitenkant wijkt op een bepaalde positie af van de kegellijn; voer bij de staaf in de buurt ervan een grove verwerking uit, of breng de kegel als profiel in het model aan); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (zo'n diameter is geen maat: de uiteinden van de kegel liggen op de as of ...); "a taper that stands on the axis at both ends is a line, not a part ..." (een kegel die aan beide uiteinden op de as ligt, is een lijn, geen stuk).
+**Veelvoorkomende weigeringen:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (het model is niet de opgegeven kegel: de buitenkant wijkt op een bepaalde positie af van de kegellijn; bewerk de staaf in de buurt ervan voor, of breng de kegel als profiel in het model aan); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (zo'n diameter is geen maat: de uiteinden van de kegel liggen op de as of ...); "a taper that stands on the axis at both ends is a line, not a part ..." (een kegel die aan beide uiteinden op de as ligt, is een lijn, geen stuk).
 
 ## Meerdere gangen
 
@@ -278,9 +278,9 @@ De diameters zijn een belofte waaraan het model binnen de tolerantie moet voldoe
 - [turning/contour-finishes](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/contour-finishes)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-multipass-turning" /> }} ![Zijaanzicht van gangen voor de grove verwerking en de eindbewerking langs een gedraaid profiel.](../../../operation-paths.svg#MultiPassTurning)
+{{ <icon name="op-multipass-turning" /> }} ![Zijaanzicht van voorbewerkingsgangen en nabewerkingsgangen langs een gedraaid profiel.](../../../operation-paths.svg#MultiPassTurning)
 
-**Voor:** de grove verwerking en de eindbewerking van het buitenprofiel in één bewerking: de ladder van Profiel grove verwerking, daarna gangen voor de eindbewerking die de overmaat onderling verdelen. Kies deze bewerking in plaats van het paar Profiel grove verwerking en Profiel eindbewerking wanneer één gereedschap beide doet.
+**Voor:** het voorbewerken en nabewerken van het buitenprofiel in één bewerking: de ladder van Profiel voorbewerken, daarna nabewerkingsgangen die de overmaat onderling verdelen. Kies deze bewerking in plaats van het paar Profiel voorbewerken en Profiel nabewerken wanneer één gereedschap beide doet.
 
 | Tabblad | Instelling | Standaard |
 |---|---|---|
@@ -288,10 +288,10 @@ De diameters zijn een belofte waaraan het model binnen de tolerantie moet voldoe
 | Gangen | Tolerantie | 0.05 |
 | Gangen | Snijdiepte | 0.5 |
 | Gangen | Overmaat | 0.25 |
-| Gangen | Gangen voor eindbewerking | 3 |
+| Gangen | Nabewerkingsgangen | 3 |
 | Voedingen | Voeding / Voeding bij insteken | 1200 / 300 |
 
-**Veelvoorkomende weigeringen:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (draaien in meerdere gangen zonder gang voor de eindbewerking laat het materiaal staan: het profiel is voor de eindbewerking); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (zoveel gangen voor de eindbewerking is een polijstreeks, geen programma voor draaien: dit bewerkingstype begrenst de ladders); de weigeringen van Profiel grove verwerking voor de snijdiepte en het over te laten materiaal.
+**Veelvoorkomende weigeringen:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (draaien in meerdere gangen zonder nabewerkingsgang laat het materiaal staan: het profiel is voor de nabewerking); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (zoveel nabewerkingsgangen is een polijstreeks, geen programma voor draaien: dit bewerkingstype begrenst de ladders); de weigeringen van Profiel voorbewerken voor de snijdiepte en het over te laten materiaal.
 
 ## Vorm
 

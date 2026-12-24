@@ -78,7 +78,7 @@ Sve ovo pojavljuje se u prozoru **Post refused**; ništa nije zapisano u datotek
 
 ### `<operation>: inputs moved since generation - regenerate before posting`
 
-**Značenje.** Putanja alata te operacije je zastarjela. Model, pripremak, alat, nulta tačka obratka ili postavke same operacije promijenjeni su nakon generisanja. Stranica operacije prikazuje isto stanje kao `Stale`, zajedno s razlogom.
+**Značenje.** Putanja alata te operacije je zastarjela. Model, pripremak, alat, nulta tačka radnog predmeta ili postavke same operacije promijenjeni su nakon generisanja. Stranica operacije prikazuje isto stanje kao `Stale`, zajedno s razlogom.
 
 **Rješenje.** Odaberite operaciju i kliknite **Generate**. Da biste pronašli sve zastarjele operacije, potražite `Stale` na stranicama operacija. Alat istog naziva učitan iz datoteke biblioteke alata također čini zastarjelim operacije koje ga koriste: ponovo ih generišite.
 
@@ -161,7 +161,7 @@ NC simulacija postprocesiranog ili vanjskog programa reže pripremak redoslijedo
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Značenje.** Nakon izmjene alata mašina ne zna gdje se alat nalazi iznad radnog stola. Prvo se podiže ili spušta na sigurnosnu visinu, a zatim se na toj visini pomiče do početka operacije. Taj pomak može proći iznad bilo kojeg dijela pripremka ili bilo koje stezne naprave. (Haas postprocesor umjesto toga podiže alat na sigurnu visinu mašine kada je datoteka mašine navodi, a spušta ga na početku operacije. Provjera je ista.) Ovdje je sigurnosna visina `Z<h>` niža od vrha pripremka ili stezne naprave (`Z<t>`), pa bi pomak mogao udariti u to. Provjera uzima u obzir cijeli pripremak kakav je bio na početku i svaku steznu napravu u postavci, gdje god se nalazile, jer mjesto s kojeg alat dolazi nije poznato. Kod zakrenute (3+2) operacije visine se mjere duž zakrenutog alata, od ishodišta zakrenute ravni.
+**Značenje.** Nakon izmjene alata mašina ne zna gdje se alat nalazi iznad radnog stola. Prvo se podiže ili spušta na sigurnosnu visinu, a zatim se na toj visini pomiče do početka operacije. Taj pomak može proći iznad bilo kojeg dijela pripremka ili bilo koje stezne naprave. (Haas postprocesor umjesto toga podiže alat na sigurnu visinu mašine kada je datoteka mašine navodi, a spušta ga na početku operacije. Provjera je ista.) Ovdje je sigurnosna visina `Z<h>` niža od vrha pripremka ili stezne naprave (`Z<t>`), pa bi pomak mogao udariti u to. Provjera uzima u obzir cijeli pripremak kakav je bio na početku i svaku steznu napravu u postavci, gdje god se nalazile, jer mjesto s kojeg alat dolazi nije poznato. Kod zakrenute (3+2) operacije visine se mjere duž zakrenutog alata, od koordinatnog početka zakrenute ravni.
 
 **Rješenje.** Na kartici Heights operacije podignite sigurnosnu visinu iznad `Z<t>`, pa ponovo generirajte. To vrijedi i za operaciju u džepu koji je ranija operacija već izrezala (rez je već napravljen): njena sigurnosna visina i dalje mora biti iznad vrha pripremka kakav je bio na početku i iznad vrha svake stezne naprave.
 
@@ -216,7 +216,7 @@ Pokretanje postprocesora i **Verify** ponovo obavljaju ovu provjeru u odnosu na 
 
 **Rješenje.**
 1. Za rpm promijenite broj obrtaja vretena operacije (ili alata).
-2. Za hod ose pomaknite nultu tačku obratka ili dio tako da pomak ostane unutar hoda, ili odaberite drugu mašinu.
+2. Za hod ose pomaknite nultu tačku radnog predmeta ili dio tako da pomak ostane unutar hoda, ili odaberite drugu mašinu.
 3. Ako je broj u datoteci s opisom mašine pogrešan, ispravite ga u uređivaču mašine prema priručniku mašine.
 
 ## Pripremak, postavke i stezne naprave
@@ -323,9 +323,9 @@ Neke datoteke se čitaju s manje problema nego prije. Tijelo se više ne odbija 
 
 ### model '<model>' je bio `imported incomplete - <hole> - so it has walls missing and no gouge check against it can be trusted; ...`
 
-**Značenje.** Model je učitan za pregled, ali zatvorenoj STEP ljusci nakon izrade mreže nedostaju zidovi. Stranica modela i status uvoza navode tu rupu. Svaka operacija na modelu odbija se na postprocesoru jer se nijednoj provjeri zasijecanja alata u odnosu na njega ne može vjerovati.
+**Značenje.** Model je učitan za pregled, ali zatvorenoj STEP ljusci nakon izrade mreže nedostaju stijenke. Stranica modela i status uvoza navode tu rupu. Svaka operacija na modelu odbija se na postprocesoru jer se nijednoj provjeri zasijecanja alata u odnosu na njega ne može vjerovati.
 
-**Rješenje.** Ponovo izvezite model ili uvezite ispravan STL. Veći budžet faceta rješava grube površine, ali ne i ove zidove koji nedostaju. Uvozi tijela alata i steznih naprava i dalje odbijaju takve ljuske umjesto da ih učitaju nepotpune.
+**Rješenje.** Ponovo izvezite model ili uvezite ispravan STL. Veći budžet faceta rješava grube površine, ali ne i ove stijenke koje nedostaju. Uvozi tijela alata i steznih naprava i dalje odbijaju takve ljuske umjesto da ih učitaju nepotpune.
 
 ### `unsupported file type: <ext>`
 
@@ -391,7 +391,7 @@ Mreža za mašinsku obradu je površina koju čitaju provjere neželjenog zasije
 
 **Značenje.** Dio je nagnut ili je izmaknut od središnje linije vretena, pa bi se struganjem onako kako ga je postprocesor ispisao rezom dobio konus ili ekscentar. Poruka navodi nagib i odmak.
 
-**Rješenje.** Poravnajte osu dijela s globalnom Z osom i pomjerite nultu tačku obratka na vreteno, kako poruka kaže, a zatim ponovo generišite.
+**Rješenje.** Poravnajte osu dijela s globalnom Z osom i pomjerite nultu tačku radnog predmeta na vreteno, kako poruka kaže, a zatim ponovo generišite.
 
 ### `a Plasma Profile operation cannot be posted through a lathe post` (također Probe)
 

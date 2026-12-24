@@ -13,7 +13,7 @@ weight = 1
 
 [Instalējiet CamCraft](@/guide/getting-started/install.md), pēc tam izpildiet [Pirmo palaišanu](@/guide/getting-started/first-run.md) no modeļa importēšanas līdz pārbaudītai programmai vai izejiet lokšņu materiāla CNC frēzmašīnas uzdevumu sadaļā [Jūsu pirmā frēzmašīnas detaļa](@/guide/getting-started/first-router-part.md). [Jūsu pirmā 4 asu detaļa](@/guide/getting-started/first-4axis-part.md) apstrādā četras stieņa skaldnes uz Tormach 770MX ar microARC 4 apaļo galdu, bet [Jūsu pirmā nepārtrauktā 4 asu programma](@/guide/getting-started/first-continuous-4axis-part.md) gaisā, negriežot materiālu, izmēģina programmu, kas padeves kustību laikā griež galdu. [Tastatūra un pele](@/guide/getting-started/keyboard-and-mouse.md) uzskaita vadīšanas darbības operētājsistēmās Windows, Linux un macOS.
 
-Konkrētam darbam [Biežākās darba plūsmas](@/guide/getting-started/workflows.md) sniedz receptes plaknes frēzēšanai, sagataves apstrādei taisnā leņķī, kabatām, urbumiem, virpošanai un atkārtotai apstrādei ar postprocesoru.
+Konkrētam darbam [Biežākās darba plūsmas](@/guide/getting-started/workflows.md) sniedz receptes plakanfrēzēšanai, sagataves apstrādei taisnā leņķī, kabatām, urbumiem, virpošanai un atkārtotai apstrādei ar postprocesoru.
 
 ---
 

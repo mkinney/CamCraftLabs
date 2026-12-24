@@ -16,15 +16,15 @@ Luzerak mm-tan daude (hazbetetan, hazbetetako dokumentu batean), aitzinapenak mm
 
 Urdinak eragiketaren mugimendua erakusten du; grisak, pieza. Eskema ez da sortutako NC ibilbide bat eta ez du eskalarik.
 
-## Makina, erreminta eta post-prozesadorea
+## Makina, erreminta eta postprozesatzailea
 
-**Laser-ebakigailua.** Laser Profile eragiketak makina laser-ebakigailu bat duen konfigurazio bat behar du (makina mota `laser`, ikus [Makinak](@/guide/check-and-post/machines.md)).
+**Laser-ebakigailua.** Laser Profile eragiketak makina laser-ebakigailu bat duen lotura bat behar du (makina mota `laser`, ikus [Makinak](@/guide/check-and-post/machines.md)).
 
 **Laser-burua.** Erreminta **Laser head** bat da, eta haren diametroa ebakiaren zabalera da. Hasierako katalogoak `LZ-KERF-020` du (0.2 mm-ko ebakiaren zabalera). Beste erreminta mota bat errefusatu egiten da ("a laser profile mounts a laser head, not a ... - its diameter is the kerf width").
 
-**Grbl 1.1 Laser post-prozesadorea.** Programarekin datorren `Grbl laser cutter (template)` makina-txantiloiak (**Laser cutting** makina modua) `Grbl 1.1 Laser` post-prozesadorea izendatzen du, eta hori da laser-ebakigailu batek jasotzen duen post-prozesadore bakarra. Ebaketa bakoitzerako, hau idazten du: mugimendu azkar bat zulatze-punturaino, zulaketa bat potentzia konstantean (`M3`, zulatze-denborako `G4` geldialdi batekin; geldialdirik ez zulatze-denbora 0 denean), gero ebaketa potentzia dinamikoan (`M4`), eta `M5` hurrengo mugimendu azkarraren aurretik. S hitza potentzia da: potentzia osoa S1000 da, post-prozesadorearen `maxPower` aukera aldatzen ez baduzu. Programaren goiburuak exekutatu aurretik zenbakizko kontrolean `$32=1` (laser modua) eta `$30` balio horretan ezartzeko esaten dizu.
+**Grbl 1.1 Laser postprozesatzailea.** Programarekin datorren `Grbl laser cutter (template)` makina-txantiloiak (**Laser cutting** makina modua) `Grbl 1.1 Laser` postprozesatzailea izendatzen du, eta hori da laser-ebakigailu batek jasotzen duen postprozesatzaile bakarra. Ebaketa bakoitzerako, hau idazten du: mugimendu azkar bat zulatze-punturaino, zulaketa bat potentzia konstantean (`M3`, zulatze-denborako `G4` geldialdi batekin; geldialdirik ez zulatze-denbora 0 denean), gero ebaketa potentzia dinamikoan (`M4`), eta `M5` hurrengo mugimendu azkarraren aurretik. S hitza potentzia da: potentzia osoa S1000 da, postprozesatzailearen `maxPower` aukera aldatzen ez baduzu. Programaren goiburuak exekutatu aurretik zenbakizko kontrolean `$32=1` (laser modua) eta `$30` balio horretan ezartzeko esaten dizu.
 
-Post-prozesadoreak hauek errefusatzen ditu, izenez aipatuta: laser-potentziarik ez duen sekzio bat (fresaketa-, plasma- edo ur-zorrotada-ibilbide bat), laser-ebakigailua ez den makina bat, biraketa-abiadura bat, hozgarria, **In control** konpentsazioa (G41/G42), Z aldatzen duen ebaketa bat, ziklo finko bat eta adierazitako ibiltartetik kanpoko ebaketa bat. Laser-ebakigailu batean beste post-prozesadore bat errefusatu egiten da, mezuan izendatuta. Lehengaiaren simulazioak ez du laser bidezko material-kentzea ebaluatzen.
+Postprozesatzaileak hauek errefusatzen ditu, izenez aipatuta: laser-potentziarik ez duen sekzio bat (fresaketa-, plasma- edo ur-zorrotada-ibilbide bat), laser-ebakigailua ez den makina bat, biraketa-abiadura bat, hozgarria, **In control** konpentsazioa (G41/G42), Z aldatzen duen ebaketa bat, ziklo finko bat eta adierazitako ibiltartetik kanpoko ebaketa bat. Laser-ebakigailu batean beste postprozesatzaile bat errefusatu egiten da, mezuan izendatuta. Pieza gordinaren simulazioak ez du laser bidezko material-kentzea ebaluatzen.
 
 ## Laser bidezko profila
 
@@ -32,7 +32,7 @@ Post-prozesadoreak hauek errefusatzen ditu, izenez aipatuta: laser-potentziarik 
 
 **Zertarako:** piezak xafla lauetatik laser-izpi batekin ebakitzeko: aldez aldeko ebaketa bat ingerada bakoitzeko, ebakiaren zabalera hondakinaren alderantz konpentsatuta, hondakinean hasten diren sarrera-mugimenduak, eta zuloak pieza askatzen duen kanpo-ingerada baino lehen ebakita. Ebaketak [Waterjet Profile](@/guide/operations/operations-waterjet.md) eragiketaren arau berberak betetzen ditu.
 
-**Hautapenak:** ebaki beharreko ingerada itxiak eta segida irekiak, Geometry fitxan. Hautapenik gabe, ereduaren aldez aldeko silueta ebakitzen du. Kokatutako DXF profil oso batek ere balio du iturburu gisa: krokisaren kate guztiak haren kokapenaren arabera irakurtzen dira, ebakiaren zabalera hondakinaren aldean geratzen da (kanpo-ingeradatik kanpo, zulo baten barruan), eta zuloak ebakitzen dira lehenik. Baliozkoa ez den eraztun bat errefusatu egiten da, mezuan izendatuta. DXF profil baten hautatutako kateak oraindik errefusatu egiten dira, mezuan izendatuta.
+**Hautapenak:** ebaki beharreko ingerada itxiak eta segida irekiak, Geometry fitxan. Hautapenik gabe, ereduaren aldez aldeko silueta ebakitzen du. Kokatutako DXF profil oso batek ere balio du iturburu gisa: bozetoaren kate guztiak haren kokapenaren arabera irakurtzen dira, ebakiaren zabalera hondakinaren aldean geratzen da (kanpo-ingeradatik kanpo, zulo baten barruan), eta zuloak ebakitzen dira lehenik. Baliozkoa ez den eraztun bat errefusatu egiten da, mezuan izendatuta. DXF profil baten hautatutako kateak oraindik errefusatu egiten dira, mezuan izendatuta.
 
 | Fitxa | Ezarpena | Lehenetsia |
 |---|---|---|
@@ -41,8 +41,8 @@ Post-prozesadoreak hauek errefusatzen ditu, izenez aipatuta: laser-potentziarik 
 | Geometria | Noranzkoa | Kanpoa CW, zuloak CCW; edo Alderantziz: kanpoa CCW, zuloak CW |
 | Geometria | Segida irekiaren aldea | Erdiko lerroaren gainean |
 | Geometria | Bidali arkuak zuzen gisa | desaktibatuta (lerroen perdoia 0.01 aktibatuta dagoenean) |
-| Altuerak | Lasaiera (izpia itzalita) / Xaflaren goialdea / Xaflaren behealdea | konfiguraziotik |
-| Pasadak | Eutsi zubitxoekin | desaktibatuta |
+| Altuerak | Lasaiera (izpia itzalita) / Xaflaren goialdea / Xaflaren behealdea | loturatik |
+| Iraganaldiak | Eutsi zubitxoekin | desaktibatuta |
 | Lead in / Lead out | Sarrera- eta irteera-mugimenduaren forma | Arkua |
 | Lead in / Lead out | Sarreraren luzera / Irteeraren luzera | 2 / 1 |
 | Aitzinapenak | Ebaketa-aitzinapena | 600 |

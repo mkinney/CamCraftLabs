@@ -14,7 +14,7 @@ weight = 6
 
 **Ketinggian rabung.** Mata alat hujung bebola atau berhidung bulat yang beralih melintasi permukaan melengkung meninggalkan rabung antara laluan. Bagi bebola berjejari `R` dan jarak sisi antara laluan `s`, ketinggian rabung ialah `h = R - sqrt(R^2 - (s/2)^2)`, iaitu kira-kira `s^2 / (8R)`. Untuk mencapai ketinggian sasaran, jarak sisi antara laluan ialah kira-kira `sqrt(8 R h)`. Mengurangkan jarak sisi itu kepada separuh mengecilkan rabung kepada satu perempat, dengan masa pemotongan dua kali ganda. Pada permukaan dasar yang rata dengan pengisar hujung rata, jarak sisi antara laluan tidak meninggalkan rabung, tetapi laluan masih mesti bertindih.
 
-**Basi kemasan.** Tinggalkan lapisan kecil yang sekata untuk larikan penyudahan dan buat pemotongannya dengan beban yang ringan dan malar. Jika terlalu sedikit, mata alat kemasan akan bergesel pada hasil larikan kasar yang tidak sekata; jika terlalu banyak, ia akan terpesong.
+**Basi kemasan.** Tinggalkan lapisan kecil yang sekata untuk larikan kemasan akhir dan buat pemotongannya dengan beban yang ringan dan malar. Jika terlalu sedikit, mata alat kemasan akan bergesel pada hasil larikan kasar yang tidak sekata; jika terlalu banyak, ia akan terpesong.
 
 **Toleransi pada model berbanding laluan mata alat.** Model mempunyai toleransi dimensi (apa yang dibenarkan oleh lukisan). Laluan mata alat mempunyai toleransinya sendiri: ralat terbesar akibat penghampiran bentuk lengkung menggunakan pergerakan pendek. Pastikan toleransi laluan mata alat jauh di dalam toleransi bahagian, contohnya sebahagian kecil daripadanya. Nilai yang lebih ketat menghasilkan atur cara yang lebih besar dan pergerakan yang lebih perlahan pada mesin.
 
@@ -23,8 +23,8 @@ weight = 6
 ## Apa yang dilakukan oleh CamCraft
 
 - **Cusp height** ialah tetapan pada operasi pengisaran. Dalam jenis kemasan 3D, ia ialah had ralat yang dibenarkan untuk kemasan: garisan dan aras dijarakkan berdasarkannya, jadi rabung yang tinggal adalah kira-kira setinggi nilai itu (lebih sedikit apabila nilai ketinggian rabung itu kasar). Apabila jarak sisi antara laluan ialah **Auto**, CamCraft mengiranya daripada ketinggian rabung dan mata alat mengikut hukum rabung; jarak sisi yang dinyatakan akan mengatasinya.
-- **Chord tolerance** tersedia pada corak kemasan 3D yang menawarkan garisan dan arka yang dipadankan. Ia mengehadkan ralat perentas apabila pergerakan tersebut mengikut model. **Auto** menggunakan satu perempat daripada ketinggian rabung. Tetapan ini mengawal penghampiran lengkung, berasingan daripada ketinggian rabung antara laluan.
-- **Pemeriksaan rabung** pada kemasan 3D melaporkan rabung yang terkeluar daripada toleransi. Ia ditunjukkan dan dinamakan pada operasi, tetapi ia hanyalah nota kualiti dan tidak sekali-kali menyekat pascapemprosesan (ia bukan pemotongan yang termasuk ke dalam bahagian dan bukan juga perlanggaran).
+- **Chord tolerance** tersedia pada corak kemasan akhir 3D yang menawarkan garisan dan arka yang dipadankan. Ia mengehadkan ralat perentas apabila pergerakan tersebut mengikut model. **Auto** menggunakan satu perempat daripada ketinggian rabung. Tetapan ini mengawal penghampiran lengkung, berasingan daripada ketinggian rabung antara laluan.
+- **Pemeriksaan rabung** pada kemasan akhir 3D melaporkan rabung yang terkeluar daripada toleransi. Ia ditunjukkan dan dinamakan pada operasi, tetapi ia hanyalah nota kualiti dan tidak sekali-kali menyekat pascapemprosesan (ia bukan pemotongan yang termasuk ke dalam bahagian dan bukan juga perlanggaran).
 - **Stock to leave** ialah basi kemasan.
 - **Setups** membawa bahan kerja dan ofset titik sifar bahan kerja antara persediaan (**Carry stock and WCS over**), dan persediaan yang kemudian boleh melihat bahan yang ditinggalkan oleh persediaan terdahulu. Lihat [Persediaan](@/guide/set-up/setups.md).
 

@@ -23,7 +23,7 @@ O azul mostra o percorrido da operación; o laranxa descontinuo mostra a aproxim
 
 **Un soprete.** A ferramenta é un soprete de plasma, e o seu diámetro é a largura do corte. Calquera outra cousa rexéitase ("a plasma profile mounts a plasma torch, not a ... - its diameter is the kerf width": un perfil de plasma monta un soprete de plasma); un soprete non indica rpm ("a plasma torch turns no spindle - its rpm must be 0 ...": un soprete de plasma non xira ningún fuso).
 
-**Un posprocesador de plasma.** O posprocesador **Tormach PathPilot Plasma** serve para mesas de plasma, e só para elas. A comprobación da máquina avalía o percorrido e o avance en X/Y fronte á mesa, e rexeita unha palabra de fuso, un movemento inclinado ou xirado, ou máis ferramentas das que admite a mesa. Z é o elevador do soprete: o control numérico establece a altura de perforación e de corte, polo que non se avalían a profundidade de corte nin o percorrido en Z, e a simulación 3D do bruto non se executa para un soprete. En cambio, o corte que atravesa toda a peza avalíano as leis de plasma no filtro do posprocesador (máis abaixo).
+**Un posprocesador de plasma.** O posprocesador **Tormach PathPilot Plasma** serve para mesas de plasma, e só para elas. A comprobación da máquina avalía o percorrido e o avance en X/Y fronte á mesa, e rexeita unha palabra de fuso, un movemento inclinado ou xirado, ou máis ferramentas das que admite a mesa. Z é o elevador do soprete: o control numérico establece a altura de perforación e de corte, polo que non se avalían a profundidade de corte nin o percorrido en Z, e a simulación 3D da peza en bruto non se executa para un soprete. En cambio, o corte que atravesa toda a peza avalíano as leis de plasma no filtro do posprocesador (máis abaixo).
 
 ## Plasma Profile (perfil de plasma)
 
@@ -58,7 +58,7 @@ Unha receita incorrecta rexéitase indicando o nome da ferramenta. O grosor, a l
 | Xeometría | Largura do corte | Soprete: o diámetro do soprete |
 | Xeometría | Compensación | In computer (traxectoria con desprazamento); ou In control (G41/G42) |
 | Xeometría | Sentido | Exterior horario, buratos antihorario; ou Invertido: exterior antihorario, buratos horario |
-| Alturas | Altura de seguridade (soprete apagado) | 25 por riba da parte superior do bruto |
+| Alturas | Altura de seguridade (soprete apagado) | 25 por riba da parte superior da peza en bruto |
 | Alturas | Parte superior da placa / Parte inferior da placa | parte superior do modelo / parte inferior do modelo |
 | Alturas | Altura de perforación / Altura de corte | Control numérico (en branco) |
 | Pasadas | Furado pequeno por debaixo de | 32 |

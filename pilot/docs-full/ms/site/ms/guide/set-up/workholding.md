@@ -62,7 +62,7 @@ Jasad pemegang mata alat larik juga dinilai terhadap kaedah memegang benda kerja
 
 ## Router dan plasma
 
-CamCraft tidak mempunyai model meja vakum atau bilah penyokong (slat). Untuk kepingan rata pada router, [Sheet job](@/guide/check-and-post/machines.md) menyatakan kepingan itu, kedudukan sifar Z (bahagian atas kepingan atau papan alas korban), jarak yang dibenarkan untuk pemotongan telus masuk ke dalam papan alas korban dan kelegaan pengapit. Lekapan ialah keluli yang perlu dielakkan, jadi skru atau pengapit boleh dimodelkan sebagai lekapan yang diimport atau lekapan aksesori, dan tiada apa-apa yang memegang kepingan itu untuk anda.
+CamCraft tidak mempunyai model meja vakum atau bilah penyokong (slat). Untuk kepingan rata pada router, [Sheet job](@/guide/check-and-post/machines.md) menyatakan kepingan itu, kedudukan sifar Z (bahagian atas kepingan atau papan alas korban), jarak yang dibenarkan untuk pemotongan tembus masuk ke dalam papan alas korban dan kelegaan pengapit. Lekapan ialah keluli yang perlu dielakkan, jadi skru atau pengapit boleh dimodelkan sebagai lekapan yang diimport atau lekapan aksesori, dan tiada apa-apa yang memegang kepingan itu untuk anda.
 
 ## Persediaan kedua
 

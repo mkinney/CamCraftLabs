@@ -21,7 +21,7 @@ Vienlaicīgā 5 asu apstrādē **instrumenta ass pārvietojas attiecībā pret d
 
 Skatiet [Pārbaudes](@/guide/multi-axis/checks.md). Īsumā: darbgalda pārbaude vērtē pozētās kustības attiecībā pret griešanās asu gājienu, sasvērta instrumenta sasniedzamības likumi vērtē kātu un turētāju attiecībā pret detaļu un palīgierīcēm, un sagataves simulācija nevērtē programmas ar pozētu instrumentu.
 
-## Recepte: līnijvirsmas sienas tīrapstrāde ar Swarf
+## Recepte: līnijvirsmas sienas galapstrāde ar Swarf
 
 1. Uzstādiet `tilthead.mch` ar `fanuc.cps` vai `doosan-dnm.cps`.
 2. Importējiet detaļu ar līnijvirsmas sienu (lāpstiņu vai konisku sānu sienu).

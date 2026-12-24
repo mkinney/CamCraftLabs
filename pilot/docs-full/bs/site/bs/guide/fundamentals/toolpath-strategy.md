@@ -18,13 +18,13 @@ weight = 3
 
 **Istosmjerno naspram suprotnosmjernog glodanja.** Pri istosmjernom glodanju alat se u tački dodira okreće u smjeru posmaka: strugotina počinje debela, a završava tanka. Obično daje bolji kvalitet površine i manje trljanja te povlači alat u rez, pa zahtijeva mašinu bez zazora. Suprotnosmjerno glodanje počinje tanko, a završava debelo i odguruje alat. Gruba obrada tvrde površinske kore ponekad mu daje prednost. Istosmjerno glodanje je uobičajen zadani izbor.
 
-**Izbor strategije završne obrade prema površini.** Za strme zidove prikladni su prolazi koji prate konstantne Z nivoe (waterline). Za blago nagnuta i ravna područja prikladni su prolazi koji prate površinu rasterski, jer se kod waterline prolaza razmak povećava kako površina postaje ravnija. Za dna je prikladan jedan ravan prolaz. Većina 3D dijelova treba oboje: podjelu prema nagibu, tako da svaka strategija reže površine za koje je dobra.
+**Izbor strategije završne obrade prema površini.** Za strme stijenke prikladni su prolazi koji prate konstantne Z nivoe (waterline). Za blago nagnuta i ravna područja prikladni su prolazi koji prate površinu rasterski, jer se kod waterline prolaza razmak povećava kako površina postaje ravnija. Za dna je prikladan jedan ravan prolaz. Većina 3D dijelova treba oboje: podjelu prema nagibu, tako da svaka strategija reže površine za koje je dobra.
 
 **Obrada ostatka materijala.** Nakon velikog alata materijal ostaje u uglovima i uskim područjima. Kasnija operacija manjim alatom može se ograničiti samo na ta područja umjesto da ponovo reže sve.
 
 ## Šta radi CamCraft
 
-- **Adaptive** je vrsta operacije (2D). Njena opcija **Method** bira **Spiral** ili **Trochoidal**, uz **Optimal load** i **Stock to leave** na kartici Passes. Trohoidna metoda nudi i **Max engagement**, **Loop width** i **Return** (**Auto**, **Microlift** ili **Retract**). **Forward step** pripada zasebnoj operaciji trohoidnog žlijeba. 3D džep također ima adaptivnu strategiju po nivou.
+- **Adaptive** je vrsta operacije (2D). Njena opcija **Method** bira **Spiral** ili **Trochoidal**, uz **Optimal load** i **Stock to leave** na kartici Passes. Trohoidna metoda nudi i **Max engagement**, **Loop width** i **Return** (**Auto**, **Microlift** ili **Retract**). **Forward step** pripada zasebnoj operaciji trohoidnog kanala. 3D džep također ima adaptivnu strategiju po nivou.
 - **Climb milling** je potvrdni okvir na kartici Feeds kod vrsta glodanja.
 - **3D Finish** nudi Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph i Flow. **Steep and shallow** dijeli površinu prema nagibu, s po jednom postavkom za svaku stranu.
 - **Rest roughing** je potvrdni okvir na 3D džepu: završni niz rezova uklanja ono što nivoi ostave. Između stezanja pripremak se može prenijeti iz prethodnog stezanja, tako da kasnije provjere vide šta je ranije stezanje ostavilo.

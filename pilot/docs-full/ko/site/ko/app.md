@@ -20,4 +20,4 @@ CamCraft의 브라우저 빌드는 **이 사이트 사본에 포함되어 있지
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20app.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fapp.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20app.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fapp.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20app.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fapp.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20app.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fapp.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

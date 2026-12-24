@@ -121,11 +121,11 @@ WCS(공작물 좌표계) 페이지에서 **Pick markers in viewport**는 상자 
 
 첫 번째 이후 셋업의 Settings 페이지에서는 소재 원본으로 이전 셋업이 남긴 소재를 대신 선택할 수 있습니다. 그러면 해당 셋업의 검증, 잔삭 가공, 고정구 검사는 원소재가 아니라 이전 셋업이 남긴 재료를 기준으로 합니다. CamCraft는 소재 넘기기를 검증할 수 없는 경우(예: 서로 다른 기계의 셋업 사이) 해당 선택 항목의 이름을 명시하여 거부합니다.
 
-옆으로 눕히는 셋업은 사분의 일 회전(X 또는 Y 둘레로 90도)을 거쳐 이전 소재를 넘겨받을 수 있습니다. 회전은 X, Y 또는 Z 둘레의 사분의 일 회전이어야 합니다. 비스듬한 회전은 두 셋업의 이름을 표시하며 거부합니다. 옆으로 눕히는 소재 넘기기에서는 컬럼 시뮬레이션이 보수적인 외피(hull)를 유지합니다. 재료가 실제보다 더 남을 수는 있지만, 단지 셋업을 회전했다는 이유로 재료를 제거하는 일은 없습니다. 검증 보고서의 소재 넘기기 안내를 읽으십시오.
+옆으로 눕히는 셋업은 사분의 일 회전(90도)뿐 아니라 X, Y 또는 Z를 중심으로 한 어떤 회전을 거쳐도 이전 소재를 이어받을 수 있습니다. 30도 트러니언 틸팅과 비스듬한 회전에서도 이어받습니다. 계속 거부되며 거부할 때 해당 항목을 명시하는 경우는 서로 다른 기계의 셋업 간 이어받기, 부품이 거울상이 되는 회전, 밀링 머신이 아닌 기계에서의 이어받기, 필드 엔진이 보유한 소재의 기울어진 회전입니다. 옆으로 눕히는 이어받기에서 컬럼 시뮬레이션은 보수적인 외곽 형상(헐)을 유지합니다. 여분의 재료를 남겨 둘 수는 있지만, 셋업이 회전했다는 이유만으로 재료를 제거하는 일은 절대 없습니다. 검증 보고서의 이어받기 관련 참고 사항을 읽으십시오.
 
 전체 모델 황삭 후처럼 절삭 이력이 너무 커서 정확하게 읽을 수 없으면(컬럼 수와 절삭 수의 곱이 천만을 넘는 경우), 측면 방향 셋업은 거부되지 않고 컬럼 헐(column hull)로 전달됩니다. 이 헐은 바디보다 작아지는 일이 없고 회전된 면에서 최대 한 셀만큼만 더 크며, 회전 후의 절삭은 컬럼에 반영됩니다. 다음 셋업은 더 이상 원소재 블록을 기준으로 판정되지 않으므로, 그 셋업의 공구 홀더 및 섕크 검사는 절삭되지 않은 소재를 부품으로 표시하지 않습니다. 비유한(non-finite) 형상처럼 정확한 읽기가 거부되는 그 밖의 경우는 여전히 해당 항목의 이름을 명시하여 거부합니다.
 
-절삭 이력을 유지하는 상자형 소재는 측면 방향 사분의 일 회전을 거쳐도 컬럼 높이뿐 아니라 가공된 벽과 캐비티까지 유지합니다. 이 전달에서는 공구의 스윕 형상이 유지되고 새 컬럼을 따라 분리된 재료 구간을 읽으며, 이후의 절삭, 소재 클리핑, 추가 회전에서도 이 구간이 유지됩니다. 고정구 검사는 이 구간을 사용하므로, 고정구가 마무리된 벽에 닿거나 캐비티 안에 놓여도 잘못된 충돌이 발생하지 않습니다. 이후에 부품을 관통하는 절삭은 여전히 검출됩니다.
+절삭 이력을 유지하는 상자형 소재는 사분의 일 회전이든 아니든 측면 방향 회전을 거쳐도 컬럼 높이뿐 아니라 가공된 벽과 캐비티까지 유지합니다. 이 전달에서는 공구의 스윕 형상이 유지되고 새 컬럼을 따라 분리된 재료 구간을 읽으며, 이후의 절삭, 소재 클리핑, 추가 회전에서도 이 구간이 유지됩니다. 고정구 검사는 이 구간을 사용하므로, 고정구가 마무리된 벽에 닿거나 캐비티 안에 놓여도 잘못된 충돌이 발생하지 않습니다. 이후에 부품을 관통하는 절삭은 여전히 검출됩니다.
 
 판정에서는 회전 전에 절삭된 과절삭(gouge)이 새 뷰에서 해당 헐에 가려지더라도 그대로 유지됩니다. 과절삭을 유지하기 전에, 이전 셋업에서 선언한 모따기, 디버링, 마킹은 인정하며, 다음 셋업이 새 블록에서 시작하는 경우에도 마찬가지입니다. 선언한 마무리보다 깊은 절삭은 과절삭으로 남으며, 이후의 셋업이 이를 지울 수 없습니다.
 
@@ -191,4 +191,4 @@ Setups 페이지에는 각 셋업의 공구가 교환 순서대로 나열되며,
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fsetups.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fsetups.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fsetups.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fsetups.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fsetups.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fsetups.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fsetups.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fsetups.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

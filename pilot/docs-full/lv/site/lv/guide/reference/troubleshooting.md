@@ -78,7 +78,7 @@ Visi šie ziņojumi parādās logā **Post refused**; failā nekas netika ieraks
 
 ### `<operation>: inputs moved since generation - regenerate before posting`
 
-**Nozīme.** Operācijas instrumenta trajektorija ir novecojusi. Pēc tās ģenerēšanas ir mainījies modelis, sagatave, instruments, sagataves nulles punkts vai pašas operācijas iestatījumi. Operācijas lapā šis pats stāvoklis ir redzams kā `Stale` kopā ar iemeslu.
+**Nozīme.** Operācijas instrumenta trajektorija ir novecojusi. Pēc tās ģenerēšanas ir mainījies modelis, sagatave, instruments, darba koordinātu sistēmas nulles punkts vai pašas operācijas iestatījumi. Operācijas lapā šis pats stāvoklis ir redzams kā `Stale` kopā ar iemeslu.
 
 **Risinājums.** Atlasiet operāciju un noklikšķiniet uz **Generate**. Lai atrastu visas novecojušās operācijas, operāciju lapās meklējiet `Stale`. Arī tāda paša nosaukuma instruments, kas ielādēts no instrumentu tabulas faila, padara novecojušas operācijas, kuras to izmanto: ģenerējiet tās no jauna.
 
@@ -104,11 +104,11 @@ Visi šie ziņojumi parādās logā **Post refused**; failā nekas netika ieraks
 
 **Nozīme.** Simulējot visu programmu, konstatēts, ka no detaļas noņemts materiāls noteiktā skaitā režģa šūnu; norādīts lielākais dziļums un vieta.
 
-**Cēloņi.** Pārāk mazs vai negatīvs gludapstrādei atstātais materiāls; stūrim pārāk liels instruments; sagatave vai modelis nepareizi novietoti viens pret otru; agrākas operācijas instrumenta trajektorija, kas iegriežas detaļas gatavajā virsmā.
+**Cēloņi.** Pārāk mazs vai negatīvs galapstrādei atstātais materiāls; stūrim pārāk liels instruments; sagatave vai modelis nepareizi novietoti viens pret otru; agrākas operācijas instrumenta trajektorija, kas iegriežas detaļas galapstrādes virsmā.
 
 **Risinājums.**
 1. Palaidiet **Simulate** un **Deviate**, lai redzētu, kur tas notiek.
-2. Izlabojiet operāciju, kas tur griež (pārbaudiet tās gludapstrādei atstāto materiālu, instrumentu un dziļumus), un ģenerējiet to no jauna.
+2. Izlabojiet operāciju, kas tur griež (pārbaudiet tās galapstrādei atstāto materiālu, instrumentu un dziļumus), un ģenerējiet to no jauna.
 3. Vēlreiz palaidiet postprocesoru.
 
 ### `stock sim did not judge this program: ...`
@@ -135,7 +135,7 @@ Tie tiek parādīti operācijas lapā un skatlogā un bloķē postprocesora izva
 
 **Nozīme.** Šajā kustībā instrumenta kāts vai turētājs iesniedzas materiālā: instruments ir par īsu šim dziļumam vai turētājs ir par platu šai vietai.
 
-**Risinājums.** Izmantojiet garāku instrumentu vai lielāku izvirzījumu no turētāja (**Tools**, instrumenta turētājs un garums), tievāku turētāju vai mazāku griešanas dziļumu solī un ģenerējiet no jauna.
+**Risinājums.** Izmantojiet garāku instrumentu vai lielāku izvirzījumu no turētāja (**Tools**, instrumenta turētājs un garums), tievāku turētāju vai mazāku pielikšanas dziļumu un ģenerējiet no jauna.
 
 ### `holder body at move <n> rubs the <part or uncut stock> - <x> mm short of clearance`
 
@@ -149,7 +149,7 @@ Tie tiek parādīti operācijas lapā un skatlogā un bloķē postprocesora izva
 
 **Nozīme.** Ātrgaitas kustība ietu caur sagatavi, nevis virs tās. Kustība ir zem drošības plaknes, vai arī tā ir drošības plaknē un pati plakne atrodas sagataves iekšpusē. Otrajā gadījumā operācijai ir arī piezīme `Clearance in stock: ...` ar augstumiem.
 
-**Risinājums.** Operācijas Heights cilnē paceliet drošības augstumu līdz sagataves augšai vai augstāk un ģenerējiet no jauna. Sagataves nofrēzēšana zemāk agrākā operācijā (plaknes frēzēšana) nenovērš to, ka drošības plakne atrodas sagataves iekšpusē: operācijas pirmajai kustībai joprojām jāiet brīvi pāri sagatavei, kāda tā bija sākumā (skatiet tālāk ierakstu par pirmo ātrgaitas kustību).
+**Risinājums.** Operācijas Heights cilnē paceliet drošības augstumu līdz sagataves augšai vai augstāk un ģenerējiet no jauna. Sagataves nofrēzēšana zemāk agrākā operācijā (plakanfrēzēšana) nenovērš to, ka drošības plakne atrodas sagataves iekšpusē: operācijas pirmajai kustībai joprojām jāiet brīvi pāri sagatavei, kāda tā bija sākumā (skatiet tālāk ierakstu par pirmo ātrgaitas kustību).
 
 Postprocesora izvadītas vai ārējas programmas NC simulācija griež sagatavi programmas secībā un katru ātrgaitas kustību vērtē attiecībā pret sagatavi, kādu to atstāj iepriekšējās kustības, tāpēc arī tur tiek atrasta ātrgaitas kustība vēl nenogrieztā sagatavē. Ātrgaitas kustībai, līdz kurai pārbaude sava resursu limita ietvaros netika, tiek rādīts "rapid move <n> was not judged (station budget spent)". Tas nenozīmē, ka pārbaude ir izturēta.
 
@@ -183,19 +183,19 @@ Postprocesora palaišana un **Verify** veic šo pārbaudi vēlreiz attiecībā p
 
 **Nozīme.** Uzstādījumā ir sagataves nostiprināšana, un palīgierīču pārbaude notika bez vārpstas korpusa, jo darbgalda apraksta failā tam nav norādīts izmērs (vai arī darbgalds nav pievienots: tad rindā ir teikts "no machine is mounted"). Instruments, kāts un turētājs tika pārbaudīti. CamCraft nekad nepieņem korpusa izmēru pēc minējuma. Šo rindu izvada gan pārbaudes atskaite, gan NC simulācija. Tā ir "not judged" (nav novērtēts) rinda, nevis izturēta pārbaude.
 
-**Risinājums.** Norādiet vārpstas ķermeņa diametru un garumu darbgalda galvai (`body_diameter` un `body_length` failā `.mch`) vai pievienojiet darbgaldu, kura failā tie ir norādīti, un veiciet pārbaudi vēlreiz. Līdz tam pārbaudiet uz darbgalda atstarpi starp vārpstas korpusu un sagataves nostiprināšanas elementiem.
+**Risinājums.** Norādiet vārpstas ķermeņa diametru un garumu darbgalda galvai (`body_diameter` un `body_length` failā `.mch`) vai pievienojiet darbgaldu, kura failā tie ir norādīti, un veiciet pārbaudi vēlreiz. Līdz tam pārbaudiet uz darbgalda drošības attālumu starp vārpstas korpusu un sagataves nostiprināšanas elementiem.
 
 ### `spindle head above the nose not checked against the workholding: <machine '<model>'> states the spindle nose only (<operations>) - the tool, shank, holder and spindle nose were checked`
 
 **Nozīme.** Uzstādījumā ir sagataves nostiprināšana, un darbgalda apraksta failā ir norādīts tikai vārpstas gals (`body_nose_only: true`). Palīgierīču pārbaude novērtēja instrumentu, kātu, turētāju un vārpstas galu, bet ne platāko vārpstas galvu virs gala. Tormach PCNC 770 un PCNC 1100 faili izvada šo rindu: Tormach publicē to vārpstas gala izmēru, bet ne pilnu galvas formu. Tā ir "not judged" (nav novērtēts) rinda, nevis izturēta pārbaude.
 
-**Risinājums.** Uz darbgalda pārbaudiet atstarpi starp vārpstas galvu un augstiem sagataves nostiprināšanas elementiem. Ja zināt savas galvas formu, savā darbgalda apraksta faila kopijā norādiet ķermeni, kas to aptver, un noņemiet `body_nose_only`.
+**Risinājums.** Uz darbgalda pārbaudiet drošības attālumu starp vārpstas galvu un augstiem sagataves nostiprināšanas elementiem. Ja zināt savas galvas formu, savā darbgalda apraksta faila kopijā norādiet ķermeni, kas to aptver, un noņemiet `body_nose_only`.
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
 **Nozīme.** Envelope pārbaudītājs pārbaudīja taisnas griešanas kustības ar nesagāztu gala frēzi ar plakanu galu vai ar noapaļotiem stūriem attiecībā pret modeļa cietķermeni, meklējot nevēlamu iegriešanos (loka vai sagāztas kustības drošības labad tiek uzskatītas par iegriešanos), bet šīm frēzēm neizmērīja atlikušo sagataves materiālu. To mēra operācijai 3D Finish Waterline ar tajā norādīto Stepdown; šo brīdinājumu tur joprojām redzat, ja modelim ir vairāk skaldņu, nekā pārbaude aptver ar paraugiem, vai ja līmeņu robežās ir uz leju vērsta skaldne. MCP `verify` par to ziņo kā par veidu `rest_unjudged`.
 
-**Risinājums.** Tā kā neizmērīts atlikušais sagataves materiāls nekad netiek uzskatīts par nulli, šis brīdinājums aiztur postprocesora izvadi. Envelope tīrapstrādes operācijām izmantojiet frēzi ar lodveida galu vai pirms postprocesora palaišanas pārbaudiet operācijas režīmu un instrumenta veidu.
+**Risinājums.** Tā kā neizmērīts atlikušais sagataves materiāls nekad netiek uzskatīts par nulli, šis brīdinājums aiztur postprocesora izvadi. Envelope galapstrādes operācijām izmantojiet frēzi ar lodveida galu vai pirms postprocesora palaišanas pārbaudiet operācijas režīmu un instrumenta veidu.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
@@ -216,7 +216,7 @@ Postprocesora palaišana un **Verify** veic šo pārbaudi vēlreiz attiecībā p
 
 **Risinājums.**
 1. Apgriezienu (rpm) gadījumā mainiet operācijas (vai instrumenta) vārpstas ātrumu.
-2. Gājiena pārsniegšanas gadījumā pārbīdiet sagataves nulles punktu vai detaļu tā, lai kustība paliktu gājiena robežās, vai izvēlieties citu darbgaldu.
+2. Gājiena pārsniegšanas gadījumā pārbīdiet darba koordinātu sistēmas nulles punktu vai detaļu tā, lai kustība paliktu gājiena robežās, vai izvēlieties citu darbgaldu.
 3. Ja skaitlis darbgalda apraksta failā ir nepareizs, izlabojiet to darbgalda redaktorā pēc darbgalda rokasgrāmatas.
 
 ## Sagatave, uzstādījumi un palīgierīces
@@ -235,9 +235,9 @@ Postprocesora palaišana un **Verify** veic šo pārbaudi vēlreiz attiecībā p
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Nozīme.** Operācija 2D Pocket, 2D Adaptive vai 2D Offset, kuras avots ir sagatave un kura apstrādā apkārt saglabājamajam detaļas materiālam, pēc apgabala ierobežojumu un gludapstrādei atstātā materiāla ņemšanas vērā nekur sagataves joslā nevar novietot griezējinstrumentu. Taisnstūrveida joslai starp sagatavi un detaļu ziņojumā ir iekļauts `(minimum side width <w>)`; liektām, ieliektām vai vairāku salu joslām šis platums netiek norādīts. Visi garumi ir dokumenta mērvienībās.
+**Nozīme.** Operācija 2D Pocket, 2D Adaptive vai 2D Offset, kuras avots ir sagatave un kura apstrādā apkārt saglabājamajam detaļas materiālam, pēc apgabala ierobežojumu un galapstrādei atstātā materiāla ņemšanas vērā nekur sagataves joslā nevar novietot griezējinstrumentu. Taisnstūrveida joslai starp sagatavi un detaļu ziņojumā ir iekļauts `(minimum side width <w>)`; liektām, ieliektām vai vairāku salu joslām šis platums netiek norādīts. Visi garumi ir dokumenta mērvienībās.
 
-**Risinājums.** Izmantojiet mazāku instrumentu, palieliniet sagataves uzlaidi lapā Setup > Stock, samaziniet gludapstrādei atstāto materiālu vai arī apstrādājiet detaļas ārpusi ar kontūru frēzēšanas operāciju **2D Contour**.
+**Risinājums.** Izmantojiet mazāku instrumentu, palieliniet sagataves uzlaidi lapā Setup > Stock, samaziniet galapstrādei atstāto materiālu vai arī apstrādājiet detaļas ārpusi ar kontūru frēzēšanas operāciju **2D Contour**.
 
 ## Rīki
 
@@ -391,7 +391,7 @@ Apstrādes režģis ir virsma, ko nolasa pārbaudes, kas meklē nevēlamu instru
 
 **Nozīme.** Detaļa ir sasvērta vai atrodas ārpus darbvārpstas centra līnijas, tāpēc, virpojot pēc izvadītās programmas, tiktu nogriezts konuss vai ekscentrs. Ziņojumā norādīts sasvērums un nobīde.
 
-**Risinājums.** Savietojiet detaļas asi ar globālo Z asi un pārvietojiet sagataves nulles punktu uz darbvārpstas, kā teikts ziņojumā, pēc tam ģenerējiet no jauna.
+**Risinājums.** Savietojiet detaļas asi ar globālo Z asi un pārvietojiet darba koordinātu sistēmas nulles punktu uz darbvārpstas, kā teikts ziņojumā, pēc tam ģenerējiet no jauna.
 
 ### `a Plasma Profile operation cannot be posted through a lathe post` (arī Probe)
 

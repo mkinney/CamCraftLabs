@@ -27,7 +27,7 @@ weight = 3
 - **Adaptive** é un tipo de operación (2D). O seu **Method** escolle **Spiral** (espiral) ou **Trochoidal** (trocoidal), con **Optimal load** e **Stock to leave** na lapela Passes (pasadas). O método Trochoidal ofrece tamén **Max engagement**, **Loop width** e **Return** (**Auto**, **Microlift** ou **Retract**). **Forward step** pertence á operación de ranura independente Trochoidal Slot. O caixeado 3D tamén ten unha estratexia adaptativa por nivel.
 - **Climb milling** é unha caixa de verificación na lapela Feeds (avances) dos tipos de fresado.
 - **3D Finish** ofrece Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral (espiral), Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph e Flow. **Steep and shallow** divide a superficie segundo a pendente, cun axuste para cada lado.
-- **Rest roughing** é unha caixa de verificación no caixeado 3D: unha escaleira de peche fai o corte do que os niveis deixan sen cortar. Entre amarres, o bruto pódese traspasar desde o amarre anterior, de modo que as comprobacións posteriores vexan o que deixou o anterior.
+- **Rest roughing** é unha caixa de verificación no caixeado 3D: unha escaleira de peche fai o corte do que os niveis deixan sen cortar. Entre amarres, a peza en bruto pódese traspasar desde o amarre anterior, de modo que as comprobacións posteriores vexan o que deixou o anterior.
 - O acabado Pencil percorre as esquinas cóncavas que unha bóla de referencia máis grande deixa sen cortar.
 
 A lista completa de tipos e dos seus axustes está na páxina [Operacións](@/guide/operations/_index.md); a súa ordenación trátase en [Orde das operacións](@/guide/check-and-post/order-of-operations.md).

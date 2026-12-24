@@ -18,9 +18,9 @@ CamCraft Cargo lan-eremu bat da. Crate bakoitzak ardura bakarra du.
 | `crates/cl` | `camcraft-cl` | Ebakitzailearen kokapenaren (CL) mugimendu-fluxua |
 | `crates/tools` | `camcraft-tools` | Erreminten liburutegia eta erremintaren legeak |
 | `crates/motion` | `camcraft-motion` | Erremintaren ibilbideen sortzaileak: 2D, 3D, zulaketa, ardatzaniztuna, torneaketa |
-| `crates/sim` | `camcraft-sim` | Lehengaiaren simulazioa eta egiaztatzailea |
-| `crates/simview` | `camcraft-simview` | `camcraft-sim` bitar autonomoa: `cl` aginduak CLFile baten ebaketa egiten du lehengai-kutxa batean; `check` aginduak post-prozesatutako 3 ardatzeko G kode fitxategi bat ebaluatzen du makina-fitxategi, post-prozesadore eta lehengai baten arabera |
-| `crates/post` | `camcraft-post` | `.cps` post-prozesadoreen motorra eta `post` bitar autonomoa |
+| `crates/sim` | `camcraft-sim` | Pieza gordinaren simulazioa eta egiaztatzailea |
+| `crates/simview` | `camcraft-simview` | `camcraft-sim` bitar autonomoa: `cl` aginduak CLFile baten ebaketa egiten du kutxa formako pieza gordin batean; `check` aginduak post-prozesatutako 3 ardatzeko G kode fitxategi bat ebaluatzen du makina-fitxategi, postprozesatzaile eta pieza gordin baten arabera |
+| `crates/post` | `camcraft-post` | `.cps` postprozesatzaileen motorra eta `post` bitar autonomoa |
 | `crates/kernel` | `camcraft-kernel` | B-rep nukleoaren juntura: `Kernel` trait mehe bat (primitiboak, eragiketa boolearrak, desplazamendua, gainazalen arteko trantsizio biribilduak (blends), neurketa) eta motor hautagaiak alderatzen dituen proba-bankua |
 | `crates/gcode` | `camcraft-gcode` | 3 ardatzeko fresaketako G kodearen (RS-274/NGC, ISO 6983) analizatzailea, CL erremintaren ibilbide bihurtzen duena |
 | `crates/nclint` | `camcraft-nclint` | Post-prozesatutako G kodea zenbakizko kontrolen dialektoen arauen arabera egiaztatzen du (kontrolen eskuliburuak aipatzen dituzten JSON datuak); lint komando tipatuak eta `nclint` CLI bitarra |
@@ -32,7 +32,7 @@ CamCraft Cargo lan-eremu bat da. Crate bakoitzak ardura bakarra du.
 | `crates/ui` | `camcraft-ui` | egui mahaigaineko interfazea |
 | `xtask` | `xtask` | Proiektuaren tresneria: proba-ateak, paketatze- eta argitalpen-urratsak |
 
-`assets/` karpetak post-prozesadoreak (`assets/posts/*.cps`), makinen definizioak (`assets/machines/*.mch`), interfazearen ikonoak, letra-tipoak eta gaiak ditu. `testdata/` karpetak proba-ereduak ditu.
+`assets/` karpetak postprozesatzaileak (`assets/posts/*.cps`), makinen definizioak (`assets/machines/*.mch`), interfazearen ikonoak, letra-tipoak eta gaiak ditu. `testdata/` karpetak proba-ereduak ditu.
 
 ## Geruzak
 
@@ -40,7 +40,7 @@ Geruzen banaketa zorrotza da: **ui → app → flecs**. Interfazeko panelek, wid
 
 ## Kodearen egitura
 
-- Iturburu-fitxategiek 400 lerro inguru baino gutxiago izaten dituzte; hazten ari den fitxategi bat bere domeinuaren junturatik zatitzen da. Post-prozesadoreen scriptak salbuetsita daude: `.cps` fitxategi bat post-prozesadoreen motorrak osorik exekutatzen duen script bakarra da.
+- Iturburu-fitxategiek 400 lerro inguru baino gutxiago izaten dituzte; hazten ari den fitxategi bat bere domeinuaren junturatik zatitzen da. Postprozesatzaileen scriptak salbuetsita daude: `.cps` fitxategi bat postprozesatzaileen motorrak osorik exekutatzen duen script bakarra da.
 - Modulu bakoitza jatorria adierazten duen lerro bakarreko iruzkin batekin hasten da: zer inplementatzen duen eta zein iturri publikotatik idatzi den.
 - Nukleoko kodean ez dago plataformaren araberako suposiziorik: iturburu bera Windows, Linux eta macOS sistemetan konpilatzen da.
 
@@ -50,7 +50,7 @@ Proiektuaren lehen araua: irteera zuzena da, edo diagnostiko batekin baztertzen 
 
 ## Gela garbia
 
-CamCraft-ek erabiltzaileak ikusten duen portaera (eragiketa motak, parametroak, lan-fluxua) berriro inplementatzen du dokumentazio publikotik, G kodearen estandarretatik (RS-274, ISO 6983) eta mekanizazio-eskuliburuetatik abiatuta. Ez da saltzaileen kode, testu, ikono, erreminta-liburutegi edo post-prozesadorerik irakurtzen edo kopiatzen, eta erremintaren ibilbideen algoritmo berriak argitaratutako literatura teknikotik abiatuta idazten dira. Protokolo osoa `AGENTS.md` fitxategian dago.
+CamCraft-ek erabiltzaileak ikusten duen portaera (eragiketa motak, parametroak, lan-fluxua) berriro inplementatzen du dokumentazio publikotik, G kodearen estandarretatik (RS-274, ISO 6983) eta mekanizazio-eskuliburuetatik abiatuta. Ez da saltzaileen kode, testu, ikono, erreminta-liburutegi edo postprozesatzailerik irakurtzen edo kopiatzen, eta erremintaren ibilbideen algoritmo berriak argitaratutako literatura teknikotik abiatuta idazten dira. Protokolo osoa `AGENTS.md` fitxategian dago.
 
 ---
 

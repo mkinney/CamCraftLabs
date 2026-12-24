@@ -11,7 +11,7 @@ aliases = ["guide/install/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-CamCraft ialah perisian pra-1.0 untuk pengujian. Sebelum anda melakukan pemotongan logam, semak setiap atur cara dalam fungsi simulasi yang ada pada mesin anda itu sendiri dan buat larian kering dengan spindal dimatikan dan Z dinaikkan.
+CamCraft ialah perisian pra-1.0 untuk pengujian. Sebelum anda melakukan pemotongan logam, semak setiap atur cara dalam fungsi simulasi yang ada pada mesin anda itu sendiri dan buat larian kering dengan pengumpar dimatikan dan Z dinaikkan.
 
 Anda tidak memerlukan akaun GitHub untuk memuat turun. Buka [keluaran terkini](https://github.com/NeoTech/Camcraft/releases/latest), tatal ke bawah ke senarai **Assets** dan klik satu fail. Abaikan dua fail bernama **Source code**: fail itu untuk pengaturcara.
 

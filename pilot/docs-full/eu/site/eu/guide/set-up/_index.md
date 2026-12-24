@@ -1,6 +1,6 @@
 +++
 title = "Prestatu lana"
-description = "Inportatu modeloa eta definitu lehengaia, makinan gordetako piezaren zero-puntua, piezaren lotura eta erremintak."
+description = "Inportatu modeloa eta definitu pieza gordina, makinan gordetako piezaren zero-puntua, piezaren lotura eta erremintak."
 sort_by = "weight"
 weight = 2
 +++
@@ -11,9 +11,9 @@ weight = 2
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Hasi [modeloa inportatzen eta lehengaia definitzen](@/guide/getting-started/first-run.md#a-first-toolpath). Irakurri [Unitateak eta koordenatuak](@/guide/reference/units-and-coordinates.md) fitxategian unitatea adierazita ez duen modelo bat inportatu aurretik.
+Hasi [modeloa inportatzen eta pieza gordina definitzen](@/guide/getting-started/first-run.md#a-first-toolpath). Irakurri [Unitateak eta koordenatuak](@/guide/reference/units-and-coordinates.md) fitxategian unitatea adierazita ez duen modelo bat inportatu aurretik.
 
-[Konfigurazioak](@/guide/set-up/setups.md) atalak azaltzen du nola dagozkion lehengaia, makina eta post-prozesadorea konfigurazio bakoitzari. Kokatu haren [makinan gordetako piezaren zero-puntua](@/guide/set-up/setups.md#work-offset), eta ondoren definitu [piezaren lotura](@/guide/set-up/workholding.md) eta [erremintak](@/guide/set-up/tools.md). Bigarren konfigurazio baterako, irakurri nola [eraman lehengaia aurrera](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Loturak](@/guide/set-up/setups.md) atalak azaltzen du nola dagozkion pieza gordina, makina eta postprozesatzailea lotura bakoitzari. Kokatu haren [makinan gordetako piezaren zero-puntua](@/guide/set-up/setups.md#work-offset), eta ondoren definitu [pieza-lotzea](@/guide/set-up/workholding.md) eta [erremintak](@/guide/set-up/tools.md). Bigarren lotura baterako, irakurri nola [eraman pieza gordina aurrera](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 

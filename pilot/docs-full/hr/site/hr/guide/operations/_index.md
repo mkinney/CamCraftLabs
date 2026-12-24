@@ -44,7 +44,7 @@ Kartice su:
 
 - **Geometry:** alat i ono što se reže. Odaberite plohe, rubove ili petlje u prozoru prikaza, zatim postavite ograničenje obrade, odmak, produljenje i dodatne ili otvorene granice obrade ondje gdje vrsta ima područje. Kad je **Source** postavljeno na Selection, gumb **Align WCS (3-2-1)** prikazuje se samo za vrste koje prihvaćaju odabir baza (ravna ploha, lanac ravnih rubova i vrh ili provrt). Rotacijska strujna obrada, Rotacijska vođena obrada, Višeosno konturno glodanje, Kontura žicom, Erozija upuštanjem i Bočna erozija upuštanjem ne prihvaćaju takve odabire, pa ne prikazuju gumb.
 - **Heights:** sigurnosna visina, visina povrata, gornja i donja visina te od čega se svaka mjeri.
-- **Passes:** bočni pomak, dubina po koraku, dodatak za završnu obradu i vlastite postavke strategije te vrste.
+- **Passes:** bočni pomak, dubina reza, dodatak za završnu obradu i vlastite postavke strategije te vrste.
 - **Lead in / Lead out:** kako alat radi prilaz, kako se kreće između razina i izlazi iz reza te spojni pomaci između rezova.
 - **Feeds:** broj okretaja vretena i brzine posmaka.
 - **Machine:** samo kod nekoliko vrsta koje upravljaju vlastitom funkcijom stroja.
@@ -74,7 +74,7 @@ Operacije se postprocesiraju redoslijedom kojim ih preglednik navodi. Koji redos
 
 ## Recepti rezanja
 
-Recept rezanja čuva postavke operacije koja je dobro rezala, tako da ih možete ponovno upotrijebiti na drugoj geometriji. Sadrži vrstu operacije, njezin alat, svaki parametar (dubine, dubinu po koraku, posmake, mostiće, ulaze i izlaze, rampe) i važeći materijal obratka. Recepti se čuvaju u vašoj vlastitoj biblioteci recepata, a ne u dokumentu.
+Recept rezanja čuva postavke operacije koja je dobro rezala, tako da ih možete ponovno upotrijebiti na drugoj geometriji. Sadrži vrstu operacije, njezin alat, svaki parametar (dubine, dubinu reza, posmake, mostiće, prilaze i odmicanja alata, rampe) i važeći materijal obratka. Recepti se čuvaju u vašoj vlastitoj biblioteci recepata, a ne u dokumentu.
 
 - **Spremanje:** kliknite desnom tipkom miša operaciju u pregledniku i odaberite **Save as Cut Recipe**. Upišite **Recipe name** i kliknite **Save**. Ako naziv već postoji u biblioteci, prije zamjene tog recepta traži se potvrda.
 - **Primjena:** kliknite desnom tipkom miša redak **Operations** i odaberite **Apply Cut Recipe…**. Odaberite recept, zatim kliknite **Apply to Current Pick** da biste operaciju dodali na model ili geometriju koju ste odabrali prije otvaranja popisa, ili **Apply to Stock**. Nova operacija čini jedan korak poništavanja i ne generira se dok je sami ne generirate.

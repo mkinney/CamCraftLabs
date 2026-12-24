@@ -22,6 +22,9 @@ $tool build  $src --out pages                       # writes pages/de/...
 $tool check  $src --out pages --report report.json  # compares the pages with the English pages
 ```
 
+Each job holds the rules of [rules.md](rules.md) and, for a language that has the file, those of `rules.d/<lang>.md`: what
+its native readers said about words. Only Dutch has one ([rules.d/nl.md](rules.d/nl.md)).
+
 When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
 text changed are in the new jobs. Such a segment has `before`: the old English text, its translation and whether that
 was reviewed. It is the most similar text that the memory has for these pages and that no page has now; a short or

@@ -1,0 +1,17 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for hr on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+25	jaw	hr	stezna čeljust	HR-OLIVARI-2017 p. 181	clamping module of a zero-point system, given as "chuck, clamping module"; not a jaw
+36	lead	hr	uspon	HR-TRUPKOVIC-2014 p. 59	lead of the drill flutes, not of a thread and not a lead-in move
+52	home	hr	nul-točka stroja	HR-OLIVARI-2017 p. 181	machine zero, not the home (reference) position
+54	burn	hr	obrada elektroerozijom	HR-TE-EDM p. 362	spark erosion machining as a process, done in several stages; not one burn
+62	air	hr	prazni hod	HR-HRSAK-GLODALICA-2012 section pp. 187, 189	fast travel between holes on p. 187; backlash of the axis on p. 189
+67	ramp	hr	pristup alata	HR-SLADE-SOLIDCAM-2013 p. 9	tool approach or entry of any kind, including a straight vertical plunge
+78	pierce	hr	probijanje	HR-DEZELJIN-2009 p. 71	punching of sheet metal
+80	stepover	hr	preklapanje	HR-SLADE-SOLIDCAM-2013 p. 8	overlap of neighbouring passes, the opposite measure
+82	wear	hr	trošenje elektrode-alata	HR-TE-EDM p. 361	the wear itself, not the correction entered on the control
+85	infeed	hr	dostavno gibanje	HR-JUG-GLODANJE section slide 4	depth setting motion in milling, not the infeed of a thread or groove
+97	neck	hr	oslobađanje	HR-HOFFMANN-206071 p. 1	relief of the shank (diameter D1), not the name of the neck
+104	stick-out	hr	duljina izboja	HR-HOFFMANN-206071 p. 1	length of the relieved part of the cutter itself (reach), not the length out of the holder
+107	balloon	hr	broj pozicije	HR-ELEMENT-82286 p. 20	item number in the parts list, not the circled mark on the drawing
+128	waterline	hr	obrada na konstantnoj visini	HR-PAVLIC-2014 p. 126	description of a pocket roughing strategy, not a name
+143	containment	hr	granice obrade	HR-MASTERCAM section Tijek tečaja	machining limits in general; kept only for boundary

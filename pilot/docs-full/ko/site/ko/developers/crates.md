@@ -19,7 +19,7 @@ CamCraft는 Cargo 워크스페이스입니다. 각 크레이트는 하나의 관
 | `crates/tools` | `camcraft-tools` | 공구 라이브러리와 공구 법칙 |
 | `crates/motion` | `camcraft-motion` | 툴패스 생성기: 2D, 3D, 드릴링, 다중 축, 선삭 |
 | `crates/sim` | `camcraft-sim` | 소재 시뮬레이션과 검증기 |
-| `crates/simview` | `camcraft-simview` | 독립 실행형 `camcraft-sim` 바이너리: `cl`은 소재 상자 안에서 CLFile을 절삭하고, `check`는 포스트 프로세서에서 출력한 3축 G코드 파일을 기계 파일, 포스트 프로세서, 소재에 대조하여 판정합니다 |
+| `crates/simview` | `camcraft-simview` | 독립 실행형 `camcraft-sim` 바이너리: `cl`은 소재 상자 안에서 CLFile을 절삭하고, `check`는 포스트 프로세서에서 출력한 3축 G코드 파일을 기계 파일, 포스트 프로세서, 소재에 대조하여 판정합니다. `window` 기능을 켜면 `camcraft-sim-window`이 추가되며, 이 바이너리는 해당 검사를 프로그램 옆에 함께 표시합니다 |
 | `crates/post` | `camcraft-post` | `.cps` 포스트 프로세서 엔진과 독립 실행형 `post` 바이너리 |
 | `crates/kernel` | `camcraft-kernel` | B-rep 커널 경계면: 얇은 `Kernel` 트레이트(기본 도형, 불리언, 오프셋, 블렌드, 측정)와 후보 엔진을 비교하는 벤치 |
 | `crates/gcode` | `camcraft-gcode` | 3축 밀링 G코드(RS-274/NGC, ISO 6983)를 CL 툴패스로 변환하는 파서 |
@@ -54,4 +54,4 @@ CamCraft는 공개 문서, G코드 표준(RS-274, ISO 6983), 가공 핸드북을
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

@@ -21,7 +21,7 @@ Dalam kerja 5 paksi serentak, **paksi mata alat bergerak secara relatif terhadap
 
 Lihat [Pemeriksaan](@/guide/multi-axis/checks.md). Secara ringkas: pemeriksaan mesin menilai gerakan berorientasi terhadap jarak gerakan paksi putar, peraturan jangkauan mata alat condong menilai batang dan pemegang alat terhadap bahagian dan lekapan, dan simulasi bahan kerja tidak menilai atur cara berorientasi.
 
-## Resipi: penyudahan dinding bergaris dengan Swarf
+## Resipi: kemasan akhir dinding bergaris dengan Swarf
 
 1. Pasang `tilthead.mch` bersama `fanuc.cps` atau `doosan-dnm.cps`.
 2. Import bahagian yang mempunyai dinding bergaris (dinding sisi berbilah atau tirus).
@@ -32,7 +32,7 @@ Lihat [Pemeriksaan](@/guide/multi-axis/checks.md). Secara ringkas: pemeriksaan m
 ## Tidak dilaksanakan
 
 - Pengelakan singulariti umum untuk sebarang konfigurasi mesin. Penyelesai sendi A/B yang disokong mengekalkan keadaan sebelumnya dan menolak pertukaran cabang semasa memotong, tetapi tidak memodelkan dinamik paksi putar bagi setiap pengawal.
-- Simulasi perlanggaran badan mesin yang lengkap. Jasad spindal yang dinyatakan turut serta dalam pemeriksaan lekapan; itu tidak membuktikan kelegaan bagi setiap kepala mesin, meja, kabel atau komponen lain.
+- Simulasi perlanggaran badan mesin yang lengkap. Jasad pengumpar yang dinyatakan turut serta dalam pemeriksaan lekapan; itu tidak membuktikan kelegaan bagi setiap kepala mesin, meja, kabel atau komponen lain.
 - Penilaian atur cara berorientasi dalam simulasi bahan kerja.
 
 ---

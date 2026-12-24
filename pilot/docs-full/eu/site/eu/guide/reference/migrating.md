@@ -11,17 +11,17 @@ aliases = ["guide/migrating/"]
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-CamCraft-ek bere formatuak eta formatu neutroak irakurtzen ditu. Ez ditu beste CAM sistemen erreminta-liburutegien fitxategiak, proiektu-fitxategiak edo postprozesadoreak irakurtzen, eta hemen ez da horrelakorik eskatzen. Pieza bat eta erreminta-zerrenda bat formatu arruntetan ekartzen dituzu, eta gainerakoa berriro sortzen duzu. Orri honek prozesu hori azaltzen du, erremintetatik hasita.
+CamCraft-ek bere formatuak eta formatu neutroak irakurtzen ditu. Ez ditu beste CAM sistemen erreminta-liburutegien fitxategiak, proiektu-fitxategiak edo postprozesatzaileak irakurtzen, eta hemen ez da horrelakorik eskatzen. Pieza bat eta erreminta-zerrenda bat formatu arruntetan ekartzen dituzu, eta gainerakoa berriro sortzen duzu. Orri honek prozesu hori azaltzen du, erremintetatik hasita.
 
 ## 0.26.0 bertsiora eguneratzea
 
-CamCraft 0.26.0 bertsioak **78** proiektu-formatuan gordetzen du. Onartutako proiektu zaharragoak irekitzen ditu eta kargatzean bihurtzen ditu. Bertsio zaharragoek, 0.25.0 barne, 0.26.0 bertsioak gordetako proiektuak baztertzen dituzte. Gorde kopia zaharrago bat beste norbaitek oraindik bertsio zaharragoa behar badu. Formatu-aldaketa honek bizarrak kentzeko eragiketaren korda-zabaleraren esanahia, konfigurazioak sortzeko ordena eta gordetako erreminta-erreserbak hartzen ditu barne.
+CamCraft 0.26.0 bertsioak **78** proiektu-formatuan gordetzen du. Onartutako proiektu zaharragoak irekitzen ditu eta kargatzean bihurtzen ditu. Bertsio zaharragoek, 0.25.0 barne, 0.26.0 bertsioak gordetako proiektuak baztertzen dituzte. Gorde kopia zaharrago bat beste norbaitek oraindik bertsio zaharragoa behar badu. Formatu-aldaketa honek bizarrak kentzeko eragiketaren korda-zabaleraren esanahia, loturak sortzeko ordena eta gordetako erreminta-erreserbak hartzen ditu barne.
 
 Sortu berriro **part-off** eragiketa bakoitza proiektu zaharrago bat postprozesatu aurretik. Ebakiaren zabalera orain osorik dago trontzaketa-planoaren barraren aldean; lehenago cachean gordetako ibilbide bat ezin da postprozesatu berriro sortu arte.
 
 Geroagoko argitalpenek berriro aldatu zuten proiektu-formatua. Argitalpen-oharrek aldaketa bakoitza zerrendatzen dute, eta CamCraft zaharrago batek proiektu berriago bat baztertzen du.
 
-Luzera-unitaterik gabeko **STEP** fitxategi baterako, mahaigaineko aplikazioak galdetzen du modeloa **millimetres** ala **inches** unitateetan marraztu den. Aukeratu nahi den unitatea; Cancel aukerak ez du ezer inportatzen. CamCraft-ek jada ez du milimetroak direnik suposatzen. MCP eta script bidezko inportazioek `units` adierazi behar dute (`"mm"` edo `"in"`). Ikusi [Unitateak eta koordenatuak](@/guide/reference/units-and-coordinates.md#imported-models), lehendik dauden unitate-arauetarako eta erreminta-etxeen eta lotura-tresnerien mugetarako.
+Luzera-unitaterik gabeko **STEP** fitxategi baterako, mahaigaineko aplikazioak galdetzen du modeloa **millimetres** ala **inches** unitateetan marraztu den. Aukeratu nahi den unitatea; Cancel aukerak ez du ezer inportatzen. CamCraft-ek jada ez du milimetroak direnik suposatzen. MCP eta script bidezko inportazioek `units` adierazi behar dute (`"mm"` edo `"in"`). Ikusi [Unitateak eta koordenatuak](@/guide/reference/units-and-coordinates.md#imported-models), lehendik dauden unitate-arauetarako eta erreminta-etxeen eta pieza-euskarrien mugetarako.
 
 ## Tresnak
 
@@ -149,7 +149,7 @@ Inportazioak egin duenaren berri ematen du (gehituak, izenez aldatuak, saltatuak
 
 ### Erreminta-etxeak
 
-Erreminta bat `holder_d` eta `holder_len` balioetatik sortutako erreminta-etxe zilindro soilarekin hasten da. Erremintak erreminta-etxearen marraztutako profil bat edo erreminta-etxearen kokatutako modelo bat ere izan dezake, erreminta-editorearen Body atalean ezarrita (**Import body...**). Liburutegi-fitxategi batek horrelako gorputzak `body` gako baten pean daramatza eta lehenespenez inportatzen ditu (`holders` egia da `cam.importTools` komandoan; eman `false` kanpoan uzteko, eta orduan laburpenak kanpoan utzitako erreminta-etxeak zenbatzen ditu). Saltzaile baten STEP fitxategitik inportatutako erreminta-etxe modelo batek [saltzaileen lotura-tresnerien gidan](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md) deskribatutako unitate- eta kokapen-egiaztapen berak jarraitzen ditu.
+Erreminta bat `holder_d` eta `holder_len` balioetatik sortutako erreminta-etxe zilindro soilarekin hasten da. Erremintak erreminta-etxearen marraztutako profil bat edo erreminta-etxearen kokatutako modelo bat ere izan dezake, erreminta-editorearen Body atalean ezarrita (**Import body...**). Liburutegi-fitxategi batek horrelako gorputzak `body` gako baten pean daramatza eta lehenespenez inportatzen ditu (`holders` egia da `cam.importTools` komandoan; eman `false` kanpoan uzteko, eta orduan laburpenak kanpoan utzitako erreminta-etxeak zenbatzen ditu). Saltzaile baten STEP fitxategitik inportatutako erreminta-etxe modelo batek [saltzaileen pieza-euskarrien gidan](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md) deskribatutako unitate- eta kokapen-egiaztapen berak jarraitzen ditu.
 
 ### Egiaztatu ebaketa egin aurretik
 
@@ -161,13 +161,13 @@ Ekarri pieza **File > Model** erabiliz. STEP da formatu hobetsia; STL eta OBJ sa
 
 STEP eredu bat triangeluzko sare bihurtzen da. Sare horren muga STEP faceta-muga da, lehenetsita 30 million triangelu. Mugarako handiegia den eredu bat sinplifikatuta inportatzen da, eta CamCraft-ek adierazten du zer zehaztasunez hurbiltzen diren haren gainazalak: ereduaren aurkako egiaztapenak zorrotzagoak dira, eta egiaztatzeko lakarregia den eredu baten gaineko eragiketak ukatu egiten dira postprozesatzean. Hori konpontzeko, inportatu berriro muga handiago batekin: ezarri **STEP facet budget (next import)** ereduaren orrian inportatu aurretik, edo pasatu script batetik, `cam.import(path, name, facetBudget)`. Bi kasuetan, 1 000 eta 60 000 000 arteko balioak onartzen ditu.
 
-## Makinak eta postprozesadoreak
+## Makinak eta postprozesatzaileak
 
-Aukeratu **Setup** atalean zure makinatik hurbilen dauden barneko makina eta postprozesadorea; ikus [Konfigurazioak](@/guide/set-up/setups.md) eta [Postprozesatzea](@/guide/check-and-post/posting.md). CamCraft-ek honako hauek dakartza: makina-fitxategiak (`.mch`) fresatzeko makina generikoetarako, torno baterako eta fresaketa-torneaketa zentro baterako (motordun erremintak dituen tornoa), eta hainbat Tormach makina eta beste makina batzuetarako; eta postprozesadoreak (`.cps` scriptak) Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera eta Fanuc Lathe sistemetarako. Halakorik ez duen makina baterako, laguntzaileentzako [Makinak gehitzeko gida](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md) gidak azaltzen du zer jasotzen duen makina-fitxategi batek eta nondik datozen haren datuak.
+Aukeratu **Setup** atalean zure makinatik hurbilen dauden barneko makina eta postprozesatzailea; ikus [Loturak](@/guide/set-up/setups.md) eta [Postprozesatzea](@/guide/check-and-post/posting.md). CamCraft-ek honako hauek dakartza: makina-fitxategiak (`.mch`) fresatzeko makina generikoetarako, torno baterako eta fresaketa-torneaketa zentro baterako (motordun erremintak dituen tornoa), eta hainbat Tormach makina eta beste makina batzuetarako; eta postprozesatzaileak (`.cps` scriptak) Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera eta Fanuc Lathe sistemetarako. Halakorik ez duen makina baterako, laguntzaileentzako [Makinak gehitzeko gida](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md) gidak azaltzen du zer jasotzen duen makina-fitxategi batek eta nondik datozen haren datuak.
 
-Zure egungo sistemaren postprozesadorea ez da eramaten, eta ez da haren irteera kopiatu behar. Sortu berriro makina `.mch` fitxategi batean zure makinaren eskuliburutik abiatuta, eta erabili edo idatzi CamCraft postprozesadore bat. Ez da ezer inportatzen beste sistema baten makina-fitxategietatik edo postprozesadore-fitxategietatik.
+Zure egungo sistemaren postprozesatzailea ez da eramaten, eta ez da haren irteera kopiatu behar. Sortu berriro makina `.mch` fitxategi batean zure makinaren eskuliburutik abiatuta, eta erabili edo idatzi CamCraft postprozesatzaile bat. Ez da ezer inportatzen beste sistema baten makina-fitxategietatik edo postprozesatzaile-fitxategietatik.
 
-CamCraft-ek makina baterako postprozesatzen duen lehen programa edozein postprozesadore berri bezala probatzen da: irakurri G kodea, egin proba hutsean ardatz nagusia geldirik eta Z igota, eta exekutatu blokez bloke, ezer ebaki aurretik. CamCraft-en egiaztapenak gainditzea ez da zure makina segurua denaren ziurtagiria.
+CamCraft-ek makina baterako postprozesatzen duen lehen programa edozein postprozesatzaile berri bezala probatzen da: irakurri G kodea, egin proba hutsean ardatz nagusia geldirik eta Z igota, eta exekutatu blokez bloke, ezer ebaki aurretik. CamCraft-en egiaztapenak gainditzea ez da zure makina segurua denaren ziurtagiria.
 
 ## Kontzeptuak
 
@@ -175,25 +175,25 @@ Zure egungo sistemak bere izenak ditu hauetarako; CamCraft-enak hauek dira:
 
 | Ideia | CamCraften |
 |---|---|
-| Piezaren lotze eta orientazio bat | **Konfigurazio** bat, nahi izanez gero bere makina eta postprozesadorearekin |
-| Laneko koordenatu-sistema | Konfigurazioaren **piezaren zero-puntua**, **Setup > Origin** bidez ezarria |
-| Jatorrizko materiala | **Stock**, aurreko konfigurazio batetik jarrai dezakeena |
-| Ebaketa-urrats bat | **operation** bat, konfigurazioaren zerrendan |
+| Piezaren lotze eta orientazio bat | **Lotura** bat, nahi izanez gero bere makina eta postprozesatzailearekin |
+| Laneko koordenatu-sistema | Loturaren **piezaren zero-puntua**, **Setup > Origin** bidez ezarria |
+| Jatorrizko materiala | **Stock**, aurreko lotura batetik jarrai dezakeena |
+| Ebaketa-urrats bat | **operation** bat, loturaren zerrendan |
 | Ebakitzaile bat | **tool** bat erreminta-liburutegian, kontrolagailu-zenbaki batekin |
-| NC fitxategiaren idazlea | **Postprozesadore** bat (`.cps`), makinaren `.mch` datuekin exekutatua |
+| NC fitxategiaren idazlea | **Postprozesatzaile** bat (`.cps`), makinaren `.mch` datuekin exekutatua |
 
-CamCraft-ek postprozesatzeari uko egiten dio ezin duenean erakutsi programa bat segurua dela ezagutzen dituen eredu, lehengai, lotura-tresneria eta makina-datuekiko. Ohituta zauden baino zorrotzagoa irudi daiteke; ikus [CamCraft-ek uko egiten duenean](@/guide/reference/refusals.md).
+CamCraft-ek postprozesatzeari uko egiten dio ezin duenean erakutsi programa bat segurua dela ezagutzen dituen eredu, pieza gordin, pieza-euskarri eta makina-datuekiko. Ohituta zauden baino zorrotzagoa irudi daiteke; ikus [CamCraft-ek uko egiten duenean](@/guide/reference/refusals.md).
 
 ## Zer ez den migratzen
 
-Lehendik dauden erremintaren ibilbideak eta NC programak ez dira inportatzen. Eragiketak berriro sortzen dira CamCraft-en piezatik abiatuta, eta programa berriro postprozesatzen da. Aitzinapenak, abiadurak eta eragiketa-parametro guztiak berriro sartzen dira; eduki zure konfigurazio-orri zaharra pantailaren ondoan hori egiten duzun bitartean. Makinak eta postprozesadoreak goian azaldu bezala sortzen dira berriro.
+Lehendik dauden erremintaren ibilbideak eta NC programak ez dira inportatzen. Eragiketak berriro sortzen dira CamCraft-en piezatik abiatuta, eta programa berriro postprozesatzen da. Aitzinapenak, abiadurak eta eragiketa-parametro guztiak berriro sartzen dira; eduki zure lotura-orri zaharra pantailaren ondoan hori egiten duzun bitartean. Makinak eta postprozesatzaileak goian azaldu bezala sortzen dira berriro.
 
 ## Lehen lanerako egiaztapen-zerrenda
 
 1. Instalatu eta egiaztatu aplikazioa ([Instalazioa](@/guide/getting-started/install.md), [Lehen exekuzioa](@/guide/getting-started/first-run.md)).
 2. Inportatu zure erreminta-zerrenda eta konparatu zure erreminta-orriarekin.
 3. Inportatu pieza eta egiaztatu kota bat, haren unitatea barne.
-4. Ezarri makina, postprozesadorea, lehengaia eta piezaren zero-puntua ([Konfigurazioak](@/guide/set-up/setups.md)).
+4. Ezarri makina, postprozesatzailea, pieza gordina eta piezaren zero-puntua ([Loturak](@/guide/set-up/setups.md)).
 5. Gehitu eragiketak eta sortu; irakurri diagnostikoak.
 6. Postprozesatu ([Postprozesatzea](@/guide/check-and-post/posting.md)). Ukapen bat emaitza bat da, ez akats bat: irakurri ([Ukapenak](@/guide/reference/refusals.md)).
 7. Irakurri G kodea. Egin proba hutsean ardatz nagusia geldirik eta Z igota, eta ondoren exekutatu blokez bloke kontrolean, materiala ebaki aurretik.

@@ -29,7 +29,7 @@ Exemples: `CreateOperation`, `DeleteOperation`, `ChangeTool`, `EditOperationPara
 
 ## Validació en el moment de la construcció
 
-Una ordre comprova la seva entrada quan es construeix, no quan s'executa. Un material en brut mal format, un nom d'estacada buit o un canvi que no canvia res es rebutgen amb un `CommandError` que indica el problema, de manera que les entrades incorrectes no arriben mai a l'historial, i `apply` / `invert` són escriptures simples que no poden fallar a mig camí.
+Una ordre comprova la seva entrada quan es construeix, no quan s'executa. Una peça en brut mal formada, un nom d'estacada buit o un canvi que no canvia res es rebutgen amb un `CommandError` que indica el problema, de manera que les entrades incorrectes no arriben mai a l'historial, i `apply` / `invert` són escriptures simples que no poden fallar a mig camí.
 
 ## Les ordres s'entreguen amb una eina MCP
 

@@ -1,4 +1,4 @@
-//! `mold check <part> [options]`, `mold make`, `mold render` and `mold mcp`.
+//! `mold check <part> [options]`, `mold make`, `mold air`, `mold render` and `mold mcp`.
 //! Provenance: our own CLI.
 
 use mold::catalog::{t, tf};
@@ -10,6 +10,10 @@ fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("make") => mold::make_cli::run(&args[1..]),
+        Some("air") => {
+            print!("{}", mold::air_cli::run(&args[1..])?);
+            Ok(())
+        }
         Some("render") => {
             print!("{}", mold::render_cli::run(&args[1..])?);
             Ok(())
@@ -140,11 +144,17 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             Ok(())
         }
+        Some("stretch") => {
+            print!("{}", mold::stretch_cli::run(&args[1..])?);
+            Ok(())
+        }
         _ => Err(format!(
-            "{}{}\n{}",
+            "{}{}\n{}\n{}\n{}",
             t("cli.check.usage"),
             t("cli.make.usage"),
-            t("cli.render.usage")
+            t("cli.air.usage"),
+            t("cli.render.usage"),
+            t("cli.stretch.usage")
         )),
     }
 }

@@ -338,6 +338,24 @@ CamCraftLabs#966; the decision is in [decisions/966-open-silicone-mold.md](decis
 
 **The one-piece open mold** (`--open-mold`, a silicone process only) is for a part that can be cast through its flat base, such as a cup: a cylinder of silicone, the part's largest radius plus the RESIN-BOX wall, with the part cut out of it. It is open at the part's flat base and stands the same wall past the other end, where the silicone joins the core to the block, so the mold is one body. There is no split, spout, gate, vent or key: turn the opening up, pour through it, and pull the casting out through it. The command finds the base itself, at the part's lowest or highest point, so `--open-mold` takes no `--parting`. It refuses a part with no flat face at either end, and a part with a pocket in each flat end. The issue's cup takes 422 cm3 of silicone this way, against 642 cm3 for the closed mold.
 
+### Trapped air
+
+    mold air part.step [--silicone-up +z] [--fill-up -z] [--pressure BAR] [--format text|json]
+
+CamCraftLabs#961; the decision is in [decisions/961-trapped-air.md](decisions/961-trapped-air.md). The command finds the pockets that air cannot rise out of (RESIN-AIR), for both pours:
+
+| Pour | Up | Where the air stays |
+|---|---|---|
+| Silicone over the master | `--silicone-up`, default +Z | under the part: a pocket or a recess that opens downward |
+| Resin or metal into the mold | `--fill-up`, default the other way (the mold is turned over) | in the part's own shape: each high point below the opening |
+
+Each pocket has the faces of its roof, its height and its volume. A hole in the side lets the air out down to the top of the hole. `--pressure` (bar above the atmosphere) adds the size of the trapped air when the material sets under pressure: smaller, but still there.
+
+    mold air data/mold/examples/blind-pocket.brep.json                     # pocket down: 3.60 cm3 stay in the silicone pour
+    mold air data/mold/examples/blind-pocket.brep.json --silicone-up -z    # pocket up: none
+
+The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and the master as clear of the board: a pocket that lies flat on the board gets no silicone at all. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about two per cent for a pocket of ordinary size, and less good for a narrow one: a width is good to one step (1 mm on a part 200 mm long). So a rib 1.5 mm thick there can read a third too large, and a rib or slot thinner than one step can read far too small. The output gives the step.
+
 ## Rotational molding
 
 CamCraftLabs#618; the decision is in [decisions/618-rotational-molding.md](decisions/618-rotational-molding.md). Large hollow parts (tanks, bins, floats, cases) are molded from powder in a closed mold, so the gate, runner, shot, clamp and weld-line rules of injection do not apply.

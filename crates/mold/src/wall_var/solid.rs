@@ -26,7 +26,7 @@ const FILLS: f64 = 0.9;
 /// across the normal of the ball's skin, is at most this many times the region's thickness (our
 /// own choice, review of CamCraftLabs#1063): a short thick end of a plate is 1.05 to 1.11 times as tall as it is
 /// wide, the plate under a low rim twice as tall as the rim is wide.
-const END_SECTION: f64 = 1.5;
+pub(super) const END_SECTION: f64 = 1.5;
 
 /// True when the region of (sample, thickness) is a wall: the inside ball fills it at one
 /// sample or more, or fills the part right beside it. One is enough: in a part about as wide as

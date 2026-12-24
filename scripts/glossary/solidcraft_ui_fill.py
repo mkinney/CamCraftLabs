@@ -3,6 +3,9 @@
 # Reads the catalogs with git only. Prints, per language, the rows written and the messages still in English.
 import json, os, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import word_case  # noqa: E402
+
 SC, REF, GDIR = sys.argv[1:4]
 CONF, NOTE = 'app UI string', 'CAD sense; not shop-reviewed'
 # catalog file -> glossary language (31 catalogs; ja, ar, de and ko have their reviewed catalog files only)
@@ -98,7 +101,8 @@ for cat, lg in sorted(CATALOGS.items(), key=lambda x: x[1]):
         if bk:  # book rows come first; say whether this UI string agrees with them
             same = native.casefold() in {b.casefold() for b in bk}
             note += '; same as book' if same else '; differs from book: ' + '; '.join(bk)
-        rows.append({'rank': t['rank'], 'term': t['term'], 'meaning': t['meaning'], 'language': lg, 'native_term': native,
+        rows.append({'rank': t['rank'], 'term': t['term'], 'meaning': t['meaning'], 'language': lg,
+                     'native_term': word_case.expected(native, lg, t['term']),  # a label starts with a capital
                      'source': 'SolidCraft assets/locales/%s.json@%s %s' % (cat, sha, key), 'confidence': CONF,
                      'note': note})
     out = os.path.join(GDIR, lg + '-solidcraft.tsv')

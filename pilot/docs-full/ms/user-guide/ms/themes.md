@@ -76,7 +76,7 @@ Pemuat menolak fail, dengan menyebut nama fail itu, apabila sesuatu warna bukan 
 | `tool_model_holder` | Pemegang alat pada pratonton mata alat 3D, dibayangi oleh cahaya |
 | `bad_ink` | Nilai yang ditolak atau perkakas pemotongan yang tidak boleh berfungsi: teks dan garis bentuk |
 | `warn_ink` | Amaran bagi pemasangan mata alat |
-| `mount_axis` | Paksi spindal pada halaman jasad mata alat, dan anak panah arah memanjang mesin larik |
+| `mount_axis` | Paksi pengumpar pada halaman jasad mata alat, dan anak panah arah memanjang mesin larik |
 | `mount_radial` | Anak panah jejarian mesin larik pada halaman jasad mata alat |
 | `mount_tip` | Titik hujung mata alat pada halaman jasad mata alat |
 | `mount_origin` | Gelang titik asal model pada halaman jasad mata alat |

@@ -6,19 +6,19 @@
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Konfigurazio bakoitzak lanaren jatorri bat du (WCS). Programak X0 Y0 Z0 deitzen duen puntua da, eta makinan erreminta ukituz hartzen duzun puntua. Makinaren zeroa eta CamCraft-en jatorria puntu bera ez badira, programak leku okerrean ebakitzen du, adibidez piezaren gaineko airean. Egiaztatu lehen ebaketa baino lehen.
+Lotura bakoitzak lanaren jatorri bat du (WCS). Programak X0 Y0 Z0 deitzen duen puntua da, eta makinan erreminta ukituz hartzen duzun puntua. Makinaren zeroa eta CamCraft-en jatorria puntu bera ez badira, programak leku okerrean ebakitzen du, adibidez piezaren gaineko airean. Egiaztatu lehen ebaketa baino lehen.
 
 ## Non esaten duen CamCraft-ek jatorria dagoela
 
-- **WCS orria** (egin klik konfigurazioaren **WCS** errenkadan, arakatzailean). Izenburuaren azpiko lerroak hitzez adierazten du non dagoen jatorria, adibidez `G54 origin: top of stock, front-left corner - the program's zero point`.
-- **Konfigurazio-orriak** hitz berberak ditu bere `origin:` lerroan, WCS zenbakien azpian.
+- **WCS orria** (egin klik loturaren **WCS** errenkadan, arakatzailean). Izenburuaren azpiko lerroak hitzez adierazten du non dagoen jatorria, adibidez `G54 origin: top of stock, front-left corner - the program's zero point`.
+- **Lotura-orriak** hitz berberak ditu bere `origin:` lerroan, WCS zenbakien azpian.
 - **Ikuspegi-leihoak** WCS ardatz-hirukote gisa marrazten du jatorria.
 
-Testuak lehengaiaren kutxarekiko adierazten du jatorria, edo, lehengairik ez dagoenean, modeloaren mugekiko. Ezkerra eta eskuina X ardatzean zehar doaz, aurrealdea eta atzealdea Y ardatzean zehar (zu aurrealdean zaude, -Y aldean), eta behealdea eta goialdea Z ardatzean zehar. Jatorria ez badago kutxaren izkina batean, ertz baten erdian edo kutxaren erdian, kutxaren ezkerreko aldetik, aurrealdetik eta goialdetik dauden distantzien bidez ematen da.
+Testuak pieza gordinaren kutxarekiko adierazten du jatorria, edo, pieza gordinik ez dagoenean, modeloaren mugekiko. Ezkerra eta eskuina X ardatzean zehar doaz, aurrealdea eta atzealdea Y ardatzean zehar (zu aurrealdean zaude, -Y aldean), eta behealdea eta goialdea Z ardatzean zehar. Jatorria ez badago kutxaren izkina batean, ertz baten erdian edo kutxaren erdian, kutxaren ezkerreko aldetik, aurrealdetik eta goialdetik dauden distantzien bidez ematen da.
 
-Testuak beti izendatzen du lehengaia makinaren mahaian dagoen bezala, makinaren aurrealdetik begiratuta. Hori betetzen da pieza lerrokatuta edo berriro lotuta (irauli edo biratuta) duen konfigurazio batean, eta laneko jatorria biratuta dagoenean ere bai: lehengaiaren kutxa mahaiaren gainean kokatzen da, eta jatorria biratzeak programaren ardatzak aldatzen ditu, ez zero-puntua dagoen izkina.
+Testuak beti izendatzen du pieza gordina makinaren mahaian dagoen bezala, makinaren aurrealdetik begiratuta. Hori betetzen da pieza lerrokatuta edo berriro lotuta (irauli edo biratuta) duen lotura batean, eta laneko jatorria biratuta dagoenean ere bai: pieza gordinaren kutxa mahaiaren gainean kokatzen da, eta jatorria biratzeak programaren ardatzak aldatzen ditu, ez zero-puntua dagoen izkina.
 
-Konfigurazio berri baten jatorria munduko jatorrian dago, zuk kokatu arte.
+Lotura berri baten jatorria munduko jatorrian dago, zuk kokatu arte.
 
 ## Nola aldatu
 
@@ -29,7 +29,7 @@ WCS orrian, egin hauetako bat:
 
 Idatzitako balioak oraindik aplikatu gabe dauden bitartean, orri-oinak **Origin not applied** erakusten du. Orria ixteak ez ditu aplikatzen. Laurden-biraketak eta **Level** berehala aplikatzen dira.
 
-Orriaren azpiko laneko zero-puntuen goitibeherako zerrendak (G54-G59) postprozesadoreak idazten duen hitza baino ez du aukeratzen. Ez du jatorria mugitzen.
+Orriaren azpiko laneko zero-puntuen goitibeherako zerrendak (G54-G59) postprozesatzaileak idazten duen hitza baino ez du aukeratzen. Ez du jatorria mugitzen.
 
 ---
 

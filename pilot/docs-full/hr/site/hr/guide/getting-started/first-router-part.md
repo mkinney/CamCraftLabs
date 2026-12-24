@@ -47,7 +47,7 @@ Na suhom drvu, MDF-u ili šperploči u svakoj operaciji postavite **Coolant = Of
 Redoslijed operacija odredite iznutra prema van kako bi okolna ploča čvrsto držala dio sve do posljednjeg reza (pogledajte [Redoslijed operacija](@/guide/check-and-post/order-of-operations.md) i [2D operacije](@/guide/operations/operations-2d.md)):
 
 1. **`Drill1` (kartica Drill > Drill).** Kliknite **Detect holes** na `router-part` da biste unijeli četiri prolazne rupe dok je ploča još potpuno netaknuta. Ostavite **Cycle** na `Auto` (`grblhal.cps` ispisuje ciklus `G73` za bušenje u koracima s lomom strugotine kada je zadan korak bušenja od `4 mm`), **Clearance** na `Top of stock + 15 mm`, **Retract** na `Top of stock + 5 mm`, a za rashladno sredstvo **Coolant = Off**. Otkrivene prolazne rupe uključuju proboj od `1 mm` preko punog promjera (plus vrh svrdla od `1.803 mm` za kut `118°`) ispod pripremka od `12 mm`: dno bušenja u postprocesiranom programu je `-14.803 mm` u `G54` (`G73 X53 Y50 Z-14.803 R0 Q4 F115` za prvu rupu). Provjerite tu dubinu prije pokretanja svrdla.
-2. **`2D Pocket1` (kartica 2D > Pocket).** Pomoću `EM-0600-4FL` odaberite plohu dna središnjeg udubljenja (džepa) dimenzija `50 × 30 × 4 mm`. Upotrijebite strategiju `Waterline`, **Entry = Helix** (polumjer zavojnice `1.2 mm`), bočni pomak `3 mm`, dubinu po koraku `2 mm`, posmak uranjanja `400 mm/min`, a za rashladno sredstvo **Coolant = Off**.
+2. **`2D Pocket1` (kartica 2D > Pocket).** Pomoću `EM-0600-4FL` odaberite plohu dna središnjeg udubljenja (džepa) dimenzija `50 × 30 × 4 mm`. Upotrijebite strategiju `Waterline`, **Entry = Helix** (polumjer zavojnice `1.2 mm`), bočni pomak `3 mm`, dubinu reza `2 mm`, posmak uranjanja `400 mm/min`, a za rashladno sredstvo **Coolant = Off**.
 3. **`2D Contour1` (kartica 2D > Contour — posljednje, s mostićima koji drže izradak).** Odaberite lance vanjskih donjih bridova na `router-part` za konturno glodanje istim ravnim vretenastim glodalom `EM-0600-4FL`, tako da slijed `Drill` -> `Pocket` -> `Contour` zahtijeva samo jednu ručnu izmjenu alata (`T1 M6` -> `T2 M6`):
    - Zadržite **Side = Outside** i kompenzaciju polumjera alata **In computer** (`G40`).
    - Postavite **Top** na `Top of stock (0 mm)`, **Bottom** na `Bottom of stock (0 mm)` i **Stepdown** na `4 mm` (tri prolaza po dubini: `-4`, `-8`, `-12 mm`).
@@ -104,7 +104,7 @@ RichAuto postprocesor prema zadanim postavkama koristi jedan alat po programu. R
 Dostupno je snimanje korisničkog sučelja bez prikaza prozora (headless). Sljedeće slike za vodič još treba snimiti i provjeriti:
 
 - Okvir pripremka (`200 × 160 × 12 mm`), model nosača i ishodište `G54` sprijeda lijevo
-- Spiralni kosi ulaz operacije `2D Pocket1` i koncentrični prolazi na konstantnoj visini Z unutar središnjeg udubljenja
+- Spiralna rampa operacije `2D Pocket1` i koncentrični prolazi na konstantnoj visini Z unutar središnjeg udubljenja
 - Putanja alata `2D Contour1` po vanjskom obodu s prikazom četiri mostića od `8 mm` koji drže izradak na posljednjem prolazu
 - Prikaz uklanjanja materijala `Simulate` + `Deviate` za gotov nosač s mostićima
 

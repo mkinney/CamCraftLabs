@@ -46,11 +46,11 @@ Gunakan senarai alat klien untuk memastikan kedua-dua sambungan. Minta SolidCraf
 
 Tanpa `--connect`, CamCraft mencipta dokumen tanpa antara muka (headless) yang berasingan. Tetingkapnya tidak akan menunjukkan suntingan tersebut. Pelayan tanpa antara mukanya merekodkan pautan model tetapi tidak menjalankan pemantau fail tetingkap.
 
-## Contoh: plat dengan satu lubang telus
+## Contoh: plat dengan satu lubang tembus
 
 Gunakan dokumen contoh yang kosong, bukan kerja sedia ada. Simpan sebarang kerja sedia ada sebelum anda bermula. Beritahu ejen:
 
-> Gunakan SolidCraft untuk membuat satu plat dalam unit milimeter, 40 kali 30 kali 10, dengan satu lubang telus 6 mm pada X20 Y15. Simpannya secara setempat. Import ke dalam CamCraft dan sediakan satu operasi gerudi pada bahan kosong yang telah disediakan saiznya. Jana dan sahkan, tetapi jangan jalankan pascapemproses. Tanya sebelum membuat perubahan pada mesin atau pascapemproses. Berhenti pada setiap ralat atau dimensi yang tidak dijangka. Jangan hantar tangkapan skrin atau data CAD kepada penyedia awan tanpa kebenaran jelas daripada saya.
+> Gunakan SolidCraft untuk membuat satu plat dalam unit milimeter, 40 kali 30 kali 10, dengan satu lubang tembus 6 mm pada X20 Y15. Simpannya secara setempat. Import ke dalam CamCraft dan sediakan satu operasi gerudi pada bahan kosong yang telah disediakan saiznya. Jana dan sahkan, tetapi jangan jalankan pascapemproses. Tanya sebelum membuat perubahan pada mesin atau pascapemproses. Berhenti pada setiap ralat atau dimensi yang tidak dijangka. Jangan hantar tangkapan skrin atau data CAD kepada penyedia awan tanpa kebenaran jelas daripada saya.
 
 ### 1. Buat dan simpan bahagian dalam SolidCraft
 
@@ -109,9 +109,9 @@ Contoh ini bermula dengan bahan kosong yang saiznya sudah mengikut kotak luar pl
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Pastikan bahawa `DR-0600` ialah gerudi 6 mm dalam katalog yang dipasang. Semak jangkauan, pemegang mata alat, kadar suapan, kelajuan spindal, koordinat lubang, kedalaman, lebihan tembus, bahan kerja dan WCS sebelum penjanaan. WCS di sini ialah bucu atas plat. `detect_holes` mengisi operasi gerudi (Drill), menggerek (Bore) atau bebenang (Thread) yang sedia ada; argumennya ialah `name` operasi, bukan model. Semak bahawa ia menemukan tepat lubang yang dimaksudkan. Jangan teruskan dengan senarai lubang yang kosong atau tidak dijangka.
+Pastikan bahawa `DR-0600` ialah gerudi 6 mm dalam katalog yang dipasang. Semak jangkauan, pemegang mata alat, kadar suapan, kelajuan pengumpar, koordinat lubang, kedalaman, lebihan tembus, bahan kerja dan WCS sebelum penjanaan. WCS di sini ialah bucu atas plat. `detect_holes` mengisi operasi gerudi (Drill), menggerek (Bore) atau bebenang (Thread) yang sedia ada; argumennya ialah `name` operasi, bukan model. Semak bahawa ia menemukan tepat lubang yang dimaksudkan. Jangan teruskan dengan senarai lubang yang kosong atau tidak dijangka.
 
-Sebaliknya, untuk bahagian yang mempunyai poket, `detect_pockets` **CamCraft** dengan `{"model":"Plate"}` menyenaraikan poket dan lurah yang dikenali tanpa mencipta operasi. Selepas pemeriksaan, panggilnya dengan `index` ciri yang dikembalikan sebagai `create`, `tool` (mata alat) dokumen yang serasi, dan `name` operasi. Contohnya, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` hanya sah selepas mata alat itu ditambah dan ciri 0 disahkan. Plat berlubang telus ini tidak memerlukan operasi poket. Pengecaman menggunakan geometri, bukan jaminan bahawa setiap ciri CAD dipetakan kepada operasi CAM.
+Sebaliknya, untuk bahagian yang mempunyai poket, `detect_pockets` **CamCraft** dengan `{"model":"Plate"}` menyenaraikan poket dan lurah yang dikenali tanpa mencipta operasi. Selepas pemeriksaan, panggilnya dengan `index` ciri yang dikembalikan sebagai `create`, `tool` (mata alat) dokumen yang serasi, dan `name` operasi. Contohnya, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` hanya sah selepas mata alat itu ditambah dan ciri 0 disahkan. Plat berlubang tembus ini tidak memerlukan operasi poket. Pengecaman menggunakan geometri, bukan jaminan bahawa setiap ciri CAD dipetakan kepada operasi CAM.
 
 ### 4. Jana, sahkan dan simpan dalam CamCraft
 

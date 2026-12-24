@@ -13,7 +13,7 @@ weight = 1
 
 [Instalirajte CamCraft](@/guide/getting-started/install.md), zatim slijedite [Prvo pokretanje](@/guide/getting-started/first-run.md) od uvoza modela do provjerenog programa ili prođite kroz posao s pločastim materijalom na CNC routeru u vodiču [Vaš prvi dio na routeru](@/guide/getting-started/first-router-part.md). [Vaš prvi 4-osni dio](@/guide/getting-started/first-4axis-part.md) reže četiri strane šipke na stroju Tormach 770MX s okretnim stolom microARC 4, a [Vaš prvi kontinuirani 4-osni program](@/guide/getting-started/first-continuous-4axis-part.md) izvodi u zraku, bez rezanja, program koji okreće stol tijekom gibanja posmakom. [Tipkovnica i miš](@/guide/getting-started/keyboard-and-mouse.md) navodi kontrole za Windows, Linux i macOS.
 
-Za određeni posao, [Uobičajeni tijekovi rada](@/guide/getting-started/workflows.md) daju postupke za poravnavanje čela, obradu pod pravim kutom, džepove, rupe, tokarenje i ponovno postprocesiranje.
+Za određeni posao, [Uobičajeni tijekovi rada](@/guide/getting-started/workflows.md) daju postupke za čeono glodanje, obradu pod pravim kutom, džepove, rupe, tokarenje i ponovno postprocesiranje.
 
 ---
 

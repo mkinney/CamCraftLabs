@@ -64,10 +64,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 37	work offset	stored zero point of the work on the machine (G54 and others)	de	Werkstückversatz	HAAS-DE-MILL-2023 p. 81	medium	also: Werkstückversätze (stored values)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehen	WFT-2-2004 p. 94	high	confirms termbase
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehbearbeitung	DE-KIEF-2013 p. 98	medium	
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Aufbohren	WFT-2-2004 p. 112	high	sense: enlarging a hole; differs from termbase: Bohrung (the hole)
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	aufbohren	WFT-2-2004 p. 112	high	sense: enlarging a hole; differs from termbase: Bohrung (the hole)
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Bohrung	DE-FRITZ-2018 p. 272	medium	sense: the hole; confirms termbase; confirms catalog
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	de	Stege	DE-RATTAT-2020 PDF p. 415	medium	sense: CAM tabs
-41	index	to rotate the work to a fixed angle	de	Teilen	DPE-II-2020 p. 195	medium	entry indexing method = Teilverfahren; also: Teilkopf (WFT-2-2004 p. 206)
+41	index	to rotate the work to a fixed angle	de	teilen	DPE-II-2020 p. 195	medium	entry indexing method = Teilverfahren; also: Teilkopf (WFT-2-2004 p. 206)
 42	rest	material left by an earlier tool (as in rest machining)	de	Restmaterial	DE-SCHOENHERR-2002 p. 299	medium	
 43	travel	how far an axis can move	de	Verfahrweg	DE-KIEF-2013 p. 58	medium	
 43	travel	how far an axis can move	de	Verfahrweg	HAAS-DE-MILL-2023 p. 95	high	agrees with Kief

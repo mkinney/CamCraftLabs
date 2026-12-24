@@ -44,7 +44,7 @@ Postprocesors noraida, ziņojumā to nosaucot: sadaļu, kurai nav lāzera jaudas
 | Augstumi | Drošais augstums (stars izslēgts) / Loksnes augša / Loksnes apakša | no uzstādījuma |
 | Gājieni | Noturēt ar materiāla tiltiņiem | izslēgts |
 | Lead in / Lead out | Pieejas un atvirzīšanas kustību forma | Loks |
-| Lead in / Lead out | Pieejas garums / Atvirzīšanas garums | 2 / 1 |
+| Lead in / Lead out | Pievirzīšanas garums / Atvirzīšanas garums | 2 / 1 |
 | Padeves | Griešanas padeve | 600 |
 | Padeves | Jauda | 50 % |
 | Padeves | Caurdedzināšanas laiks | 0.5 |

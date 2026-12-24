@@ -1,6 +1,6 @@
 +++
 title = "Ur-zorrotada bidezko ebaketa"
-description = "Waterjet Profile (ur-zorrotadako profila) eragiketa: ebakiaren zabalera, ebaketa-noranzkoa, sarrera- eta irteera-mugimenduak, material-zubiak, behar dituen ur-zorrotadako makina eta postprozesadorea, eta gehien topatuko dituzun ukapenak."
+description = "Waterjet Profile (ur-zorrotadako profila) eragiketa: ebakiaren zabalera, ebaketa-noranzkoa, sarrera- eta irteera-mugimenduak, material-zubiak, behar dituen ur-zorrotadako makina eta postprozesatzailea, eta gehien topatuko dituzun ukapenak."
 weight = 7
 +++
 
@@ -12,17 +12,17 @@ weight = 7
 
 Orri hau **Ur-zorrotada bidezko profila** (profil-ebaketa) eragiketaren erreferentzia da; [eragiketen](@/guide/operations/_index.md) zinta-barrako **Waterjet** taldeko mota bakarra da. Fitxei buruz eta klik batek zer hautatzen duen jakiteko, ikusi orri hori; ukapen batek oro har zer esan nahi duen jakiteko, ikusi [Ukapen bat irakurtzea](@/guide/reference/refusals.md).
 
-Luzerak mm-tan adierazten dira (hazbetetan, hazbeteko dokumentu batean), aitzinamenduak mm/min-tan (in/min), eta denborak segundotan.
+Luzerak mm-tan adierazten dira (hazbetetan, hazbeteko dokumentu batean), aitzinapenak mm/min-tan (in/min), eta denborak segundotan.
 
 Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta atzeratzea erakusten du; grisak pieza erakusten du. Eskema hauek ez dira sortutako NC ibilbideak, eta ez dute eskalarik.
 
-## Makina, erreminta eta post-prozesadorea
+## Makina, erreminta eta postprozesatzailea
 
-**Ur-zorrotadako makina bat.** Waterjet Profile (profil-ebaketa) eragiketak ur-zorrotadako makina duen konfigurazio bat behar du (ikusi [Makinak](@/guide/check-and-post/machines.md)).
+**Ur-zorrotadako makina bat.** Waterjet Profile (profil-ebaketa) eragiketak ur-zorrotadako makina duen lotura bat behar du (ikusi [Makinak](@/guide/check-and-post/machines.md)).
 
 **Tobera bat.** Erreminta **Waterjet nozzle** bat da, eta haren diametroa ebakiaren zabalera da. Beste erreminta mota bat ukatu egiten da ("a waterjet profile mounts a waterjet nozzle, not a ... - its diameter is the kerf width", hau da, ur-zorrotadako profilak ur-zorrotadako tobera bat muntatzen du, eta haren diametroa ebakiaren zabalera da).
 
-**Ur-zorrotadako postprozesadore bat.** ISO ur-zorrotada urratzailerako postprozesadore generikoak (`waterjet-iso.cps`) ur-zorrotadako makinetarako bakarrik balio du. Zorrotada ireki eta itxi egiten du ingerada bakoitzerako, eta arkuak lerro zuzen gisa bidal ditzake G2/G3 gabeko kontrol baterako. Zorrotadarako kakorik (hook) ez duen postprozesadore batek ur-zorrotadako sekzio bat aurkitzen duenean, postprozesadorearen abisuek izendatu egiten dute ("... does not define onJetOn / onJetOff - use a waterjet post").
+**Ur-zorrotadako postprozesatzaile bat.** ISO ur-zorrotada urratzailerako postprozesatzaile generikoak (`waterjet-iso.cps`) ur-zorrotadako makinetarako bakarrik balio du. Zorrotada ireki eta itxi egiten du ingerada bakoitzerako, eta arkuak lerro zuzen gisa bidal ditzake G2/G3 gabeko kontrol baterako. Zorrotadarako kakorik (hook) ez duen postprozesatzaile batek ur-zorrotadako sekzio bat aurkitzen duenean, postprozesatzailearen abisuek izendatu egiten dute ("... does not define onJetOn / onJetOff - use a waterjet post").
 
 ## Ur-zorrotada bidezko profila
 
@@ -39,8 +39,8 @@ Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta 
 | Geometria | Noranzkoa | Kanpoa CW, zuloak CCW; edo Alderantziz: kanpoa CCW, zuloak CW |
 | Geometria | Segida irekiaren aldea | Erdiko lerroaren gainean |
 | Geometria | Bidali arkuak zuzen gisa | desaktibatuta (lerroen perdoia 0.01 aktibatuta dagoenean) |
-| Altuerak | Lasaiera (zorrotada itzalita) / Xaflaren goialdea / Xaflaren behealdea | konfiguraziotik |
-| Pasadak | Eutsi zubitxoekin | desaktibatuta |
+| Altuerak | Lasaiera (zorrotada itzalita) / Xaflaren goialdea / Xaflaren behealdea | loturatik |
+| Iraganaldiak | Eutsi zubitxoekin | desaktibatuta |
 | Lead in / Lead out | Sarrera- eta irteera-mugimenduaren forma | Arkua |
 | Lead in / Lead out | Sarreraren luzera / Irteeraren luzera | 3 / 2 |
 | Aitzinapenak | Ebaketa-aitzinapena | 100 |

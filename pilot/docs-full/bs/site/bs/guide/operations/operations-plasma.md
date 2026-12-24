@@ -100,8 +100,8 @@ Pravila zahtijevaju da odmak za širinu reza izračuna računar, a ne G41/G42. A
 
 - "contour C...: move ... would carry the kerf into the part near X... Y...
   - refused" (kontura: pomak bi unio širinu reza u dio - odbijeno);
-- "contour C...: the torch never comes within a kerf of the part edge near X... Y... - a slot, notch or keyway narrower than the kerf (... mm) is bridged by the offset, not cut; widen it past the kerf or use a narrower kerf" (kontura: gorionik se nikada ne približi rubu dijela na udaljenost širine reza - žlijeb, zarez ili utor za klin uži od širine reza odmak premošćuje i ne izrezuje; proširite ga preko širine reza ili koristite uži rez);
-- "cut order: contour C... is cut after contour C..., which encloses it - a hole after its outline (or an island after its hole) cuts into a part already freed" (redoslijed rezova: kontura se reže nakon konture koja je obuhvata - rupa nakon svoje vanjske konture (ili otok nakon svoje rupe) reže u već oslobođen dio);
+- "contour C...: the torch never comes within a kerf of the part edge near X... Y... - a slot, notch or keyway narrower than the kerf (... mm) is bridged by the offset, not cut; widen it past the kerf or use a narrower kerf" (kontura: gorionik se nikada ne približi rubu dijela na udaljenost širine reza - kanal, zarez ili utor za klin uži od širine reza odmak premošćuje i ne izrezuje; proširite ga preko širine reza ili koristite uži rez);
+- "cut order: contour C... is cut after contour C..., which encloses it - a hole after its outline (or an island after its hole) cuts into a part already freed" (redoslijed rezova: kontura se reže nakon konture koja je obuhvata - rupa nakon svoje vanjske konture (ili ostrvo nakon svoje rupe) reže u već oslobođen dio);
 - "cut crossing: contour C...'s cut crosses contour C...'s - the kerf runs through a part already cut" (ukrštanje rezova: rez jedne konture siječe rez druge - širina reza prolazi kroz već izrezan dio);
 - "kerf crossing: contour C... comes within a kerf of contour C...'s cut - the torch height control can dive into the open kerf" (ukrštanje širine reza: kontura se približava rezu druge konture na udaljenost širine reza - regulacija visine gorionika može spustiti gorionik u otvoreni rez).
 
@@ -121,7 +121,7 @@ Još nema primjera u katalogu.
 
 Center Punch obilježava središte svake rupe koja je premala za čisto probijanje. Burgija kasnije slijedi tu oznaku. Operacija ne izvodi nikakav rez.
 
-- **Geometry.** Odaberite krugove ili koristite model: svaki zatvoreni krug u obrisu modela je kandidat. **Minimum diameter** i **Maximum diameter** čine raspon. Krug s promjerom unutar raspona dobija jednu oznaku u svom središtu. Ostali krugovi i ostale konture ne dobijaju oznaku. Ako nijedan krug nije u rasponu, operacija se odbija uz poruku koja je imenuje.
+- **Geometry.** Odaberite krugove ili koristite model: svaki zatvoreni krug u konturi modela je kandidat. **Minimum diameter** i **Maximum diameter** čine raspon. Krug s promjerom unutar raspona dobija jednu oznaku u svom središtu. Ostali krugovi i ostale konture ne dobijaju oznaku. Ako nijedan krug nije u rasponu, operacija se odbija uz poruku koja je imenuje.
 - **Dwell.** Vrijeme čekanja za svaku oznaku, od 0.001 s do 60 s.
 - **Mark with.** **Torch** pali gorionik tokom vremena čekanja: postprocesor upisuje `M200`, `M209 P<dwell>`, `G15`, `G16` i `M205`, bez ikakvog reznog pomaka. **Marking head** koristi drugu glavu mašine. Ta glava navedena je u datoteci s opisom mašine (pogledajte [Mašine](../../check-and-post/machines/)). Postprocesor šalje gorionik na položaj oznake umanjen za odmak glave te upisuje kod za uključivanje glave, `G4 P<dwell>` i njen kod za isključivanje. Gorionik se ne pali.
 

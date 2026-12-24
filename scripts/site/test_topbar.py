@@ -68,6 +68,8 @@ def build(out: Path, tools=None) -> None:
         (ex / "p1.html").write_text(EXAMPLE)
     (out / "docs").mkdir()
     (out / "docs/index.html").write_text(sl.page("docs", "<p>translations</p>", COMMIT))
+    (out / "docs/glossary").mkdir()
+    (out / "docs/glossary/index.html").write_text(sl.page("glossary", "<p>words</p>", COMMIT, depth=2))
     tb.inject_site(out, tools)
     versions.Versions(out).apply()
 
@@ -88,7 +90,7 @@ class TopBarSiteTests(unittest.TestCase):
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
         self.assertEqual([t for t, _ in tools],
-                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "https://mkinney.github.io/nc2sc/", "docs", "support"])
+                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "https://mkinney.github.io/nc2sc/", "docs", "docs/glossary", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")
@@ -140,6 +142,8 @@ class TopBarSiteTests(unittest.TestCase):
         self.assertEqual(marks["nc-lint"], "")
         marks = {label: attrs for attrs, label in current("machinability/examples/p1.html")}
         self.assertEqual(marks["machinability"], ' aria-current="true"')
+        marks = {label: attrs for attrs, label in current("docs/glossary/index.html")}
+        self.assertEqual((marks["glossary"], marks["translations"]), (' aria-current="page"', ""))
         index = tb.bar_of((self.out / "index.html").read_text())
         self.assertIn('href="./" aria-current="page"', index)
         self.assertNotIn("aria-current", tb.bar_of((self.out / "support/index.html").read_text()).split("labs-tools")[0])

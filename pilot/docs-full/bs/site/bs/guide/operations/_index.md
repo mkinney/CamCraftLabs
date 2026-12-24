@@ -17,7 +17,7 @@ Operacija je jedan korak obrade: alat, područje koje se reže i način na koji 
 
 | Grupa | Operacije |
 |---|---|
-| 2D glodanje | Čeona obrada, Kontura, Džep, Žlijeb, Trohoidni žlijeb, Podrezivanje žlijeba, Vođenje po krivoj, Adaptivna obrada, Odmak, Graviranje, V-graviranje, Skošenje, Kružna obrada, Navoj |
+| 2D glodanje | Čeona obrada, Kontura, Džep, Kanal, Trohoidni kanal, Podrezivanje kanala, Vođenje po krivoj, Adaptivna obrada, Odmak, Graviranje, V-graviranje, Skošenje, Kružna obrada, Navoj |
 | 3D glodanje | 3D džep, 3D završna obrada, Skidanje srha |
 | Bušenje | Bušenje, Izbušivanje, Sondiranje |
 | Višeosna obrada | 5-osna kontura, 5-osna paralelna obrada, Swarf, Napredni Swarf, Obrtna kontura, Obrtna paralelna obrada, Obrtni odmak, Obrtni Flow, Obrtna vođena obrada, Višeosna gruba obrada, 5-osna obrada Flow, Višeosna kontura, Višeosno skidanje srha |
@@ -57,11 +57,11 @@ Svaka vrsta struganja ima svoj odjeljak s postavkama, zadanim vrijednostima i uo
 
 Dugmad **Pick** u mirovanju imaju blijedu nijansu boje odabira. Aktivirano dugme koristi punu boju odabira i obris. Time se označava aktivno odredište odabira. Zadržite pokazivač iznad odabranog lica, ivice ili ugla u prikazu da biste istaknuli njegov red na kartici Geometry.
 
-Svaka stranica koja prima odabir iz prikaza (geometrija operacije, granice, poravnanje postavke, veze stezne naprave, radno ishodište) slijedi isto pravilo:
+Svaka stranica koja prima odabir iz prikaza (geometrija operacije, granice, poravnanje postavke, veze stezne naprave, radni koordinatni početak) slijedi isto pravilo:
 
-- **Lice je cijelo lice.** Klik bilo gdje na ravnom licu ili na glatkom zakrivljenom zidu odabire ga cijelog, a nikada jedan od trouglova kojima je model iscrtan.
-- **Klik uzima jedno lice; dvoklik uzima tangentna lica.** Običan klik odabire jedno lice pod kursorom. Dvoklik dodaje lica koja se na njega nastavljaju bez pregiba (zaobljenje i zidove koje ono spaja), u istom koraku poništavanja kao i prvi klik. Savjet u načinu rada Face to i kaže: "Click: one face · Double-click: tangent faces" (klik: jedno lice · dvoklik: tangentna lica). Odabir pravougaonikom uzima po jednu stavku za svako ravno ili zakrivljeno lice. **Do not touch** slijedi isto pravilo: klik štiti jedno lice, a dvoklik štiti tangentni pojas.
-- **Ivica je stvarna ivica modela:** mjesto gdje se dva lica sastaju na pregibu ili otvoreni rub plošnog tijela. Linije između trouglova unutar lica ili oko glatkog zida nikada se ne mogu odabrati.
+- **Lice je cijelo lice.** Klik bilo gdje na ravnom licu ili na glatkoj zakrivljenoj stijenci odabire cijelo to lice, a nikada jedan od trouglova kojima je model iscrtan.
+- **Klik uzima jedno lice; dvoklik uzima tangentna lica.** Običan klik odabire jedno lice pod kursorom. Dvoklik dodaje lica koja se na njega nastavljaju bez pregiba (zaobljenje i stijenke koje ono spaja), u istom koraku poništavanja kao i prvi klik. Savjet u načinu rada Face to i kaže: "Click: one face · Double-click: tangent faces" (klik: jedno lice · dvoklik: tangentna lica). Odabir pravougaonikom uzima po jednu stavku za svako ravno ili zakrivljeno lice. **Do not touch** slijedi isto pravilo: klik štiti jedno lice, a dvoklik štiti tangentni pojas.
+- **Ivica je stvarna ivica modela:** mjesto gdje se dva lica sastaju na pregibu ili otvoreni rub plošnog tijela. Linije između trouglova unutar lica ili oko glatke stijenke nikada se ne mogu odabrati.
 - **Tačka je ugao** u kojem se sastaju ivice modela ili kraj otvorene ivice. Vrh unutar lica ili duž okrugle ivice nije tačka.
 - **Samo ono što možete vidjeti.** Klik bira površinu koja je sprijeda, a ivicu ili ugao samo kada su tu vidljivi. Ništa iza dijela ne može se odabrati kroz njega; zakrenite pogled da to dohvatite.
 - **Samo ono što stranica traži.** Blizu nekog detalja ugao ima prednost pred ivicom, a ivica pred licem, ali samo među vrstama koje stranica prihvata: ravan se bira licem, pa nikada ne skače na ivicu.
@@ -90,7 +90,7 @@ Ovaj recept nije isto što i podaci o rezu za alat za rezanje vodenim mlazom ili
 {{ <icon name="act-generate" /> }} **Generate** izračunava putanju alata i provjerava je. Operacija može biti u jednom od tri stanja (prikazuje ga njena ikona u pregledniku):
 
 - {{ <icon name="badge-never" /> }} **No toolpath yet:** putanja alata još nikada nije generisana.
-- {{ <icon name="badge-stale" /> }} **Stale:** nešto od čega zavisi (model, pripremak, alat, pomak nulte tačke ili njene vlastite postavke) promijenilo se otkako je generisana. Generišite je ponovo.
+- {{ <icon name="badge-stale" /> }} **Stale:** nešto od čega zavisi (model, pripremak, alat, nulta tačka radnog predmeta ili njene vlastite postavke) promijenilo se otkako je generisana. Generišite je ponovo.
 - {{ <icon name="badge-ok" /> }} **Generated:** keširana putanja alata odgovara svojim ulaznim podacima.
 
 U desktop aplikaciji putanja alata generiše se u pozadini. Dok to traje, kartica pri vrhu u sredini grafičkog prikaza pokazuje **Generisanje** s imenom operacije, "(2 of 5)" kada još operacija čeka na red, broj sekundi koliko generisanje traje, traku napretka i dugme **Cancel generation**. Kartica nestaje kada putanja alata stigne, kada se generisanje odbije (razlog ostaje na kartici **Issues**) ili kada ga otkažete. Otkazivanje zadržava staru putanju alata i odbacuje operacije koje čekaju.

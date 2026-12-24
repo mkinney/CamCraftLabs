@@ -56,7 +56,7 @@
 - [Corte por láser](gl/guide/operations/operations-laser.md)
 - [Corte por plasma](gl/guide/operations/operations-plasma.md)
 - [Palpado](gl/guide/operations/operations-probing.md)
-- [Operacións de torneado](gl/guide/operations/operations-turning.md)
+- [Operacións de torneadura](gl/guide/operations/operations-turning.md)
 - [Corte por chorro de auga](gl/guide/operations/operations-waterjet.md)
 - [Referencia](gl/guide/reference/_index.md)
 - [Preguntas frecuentes](gl/guide/reference/faq.md)

@@ -16,9 +16,9 @@ weight = 2
 
 **Prečnik u odnosu na dio.** Alat ne može izrezati unutrašnji ugao oštriji od vlastitog radijusa, pa najmanji radijus unutrašnjeg ugla ograničava najveći alat za završnu obradu tog ugla. Za grubu obradu može se koristiti veći alat; manji zatim očisti ono što je ostalo (obrada ostatka materijala, pogledajte [Strategija putanje alata](@/guide/fundamentals/toolpath-strategy.md)). U uskom džepu alat mora stati i u najmanju širinu, uz prostor za kretanje.
 
-**Zubi i materijal.** Manji broj zuba ostavlja više prostora za strugotinu, što odgovara mekim, ljepljivim materijalima i dubokim žlijebovima. Veći broj zuba omogućava veći posmak pri istom posmaku po zubu i daje finiji kvalitet površine u tvrđem materijalu. Tvrdi metal radi brže i kruće od HSS-a, ali se lakše kruni pri udarnom opterećenju.
+**Zubi i materijal.** Manji broj zuba ostavlja više prostora za strugotinu, što odgovara mekim, ljepljivim materijalima i dubokim kanalima. Veći broj zuba omogućava veći posmak pri istom posmaku po zubu i daje finiji kvalitet površine u tvrđem materijalu. Tvrdi metal radi brže i kruće od HSS-a, ali se lakše kruni pri udarnom opterećenju.
 
-**Razmak za držač.** Držač je širi od reznog alata. Pri dosezanju niz zid ili u džep, držač ili drška mogu udariti u dio ili stegu prije nego vrh stigne do cilja.
+**Razmak za držač.** Držač je širi od reznog alata. Pri dosezanju niz stijenku ili u džep, držač ili drška mogu udariti u dio ili stegu prije nego vrh stigne do cilja.
 
 ## Šta radi CamCraft
 
@@ -26,7 +26,7 @@ Uz alat se pohranjuju njegov prečnik, dužina reznog dijela, prečnik i dužina
 
 - **Doseg se za bušenje provjerava pri generisanju.** Burgija ne smije ući u materijal dublje od korisne dužine svog spiralnog utora, a njen držač mora ostati slobodan od pripremka tokom svakog pokreta. Obje provjere odbijaju putanju i pritom poimenično navode problem, prije nego što putanja može doći do postprocesora.
 - **Napomene o dosegu pri glodanju** ukazuju na džep, Adaptive, Offset ili 2D konturu koja reže dublje od dužine reznog dijela alata. Sama napomena ne zaustavlja postprocesor; o tome odlučuju provjere sudara drške i držača.
-- **Sudari se provjeravaju na simuliranom programu.** Simulacija označava pokrete pri kojima drška ili držač prolaze kroz materijal, pokrete koji vode alat kroz steznu napravu i brzi hod koji prolazi kroz pripremak. Označeni pokreti obilježeni su u grafičkom prikazu, a označeni program ne prolazi kroz postprocesor. Pokret se provjerava na visini svake svoje tačke, uključujući lukove i spirale: helikoidno odmicanje alata ili glodalo za navoje koje se penje s dna rupe prijavljuje se poimenično tamo gdje njegova drška ili držač prolaze pored zida ispod vrha tog zida, a luk koji se pored zida spušta tek nakon što ga je već prošao i oslobodio ne prijavljuje se.
+- **Sudari se provjeravaju na simuliranom programu.** Simulacija označava pokrete pri kojima drška ili držač prolaze kroz materijal, pokrete koji vode alat kroz steznu napravu i brzi hod koji prolazi kroz pripremak. Označeni pokreti obilježeni su u grafičkom prikazu, a označeni program ne prolazi kroz postprocesor. Pokret se provjerava na visini svake svoje tačke, uključujući lukove i spirale: helikoidno odmicanje alata ili glodalo za navoje koje se penje s dna rupe prijavljuje se poimenično tamo gdje njegova drška ili držač prolaze pored stijenke ispod vrha te stijenke, a luk koji se pored stijenke spušta tek nakon što ju je već prošao i oslobodio ne prijavljuje se.
 - **Granice alata na mašini** (dužina i prečnik alata koje prihvata magacin alata) provjeravaju se prema montiranoj mašini kada ih ona navodi.
 
 Ono što CamCraft nema je zaseban izvještaj o "the smallest inside radius in this part against your tool" (najmanjem unutrašnjem radijusu u ovom dijelu u odnosu na vaš alat). Alat koji je prevelik za neki ugao jednostavno tamo ostavlja materijal; **Deviate** prikazuje preostali materijal, a obrada ostatka materijala manjim alatom može ga ukloniti.

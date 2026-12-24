@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Izrada i uređivanje alata
 
-Otvorite {{ <icon name="tools" /> }} **Tools** u grupi Setup na vrpci. Odaberite **New tool…**, dajte alatu jedinstven naziv i odaberite njegovu vrstu. Unesite vrijednosti za rezni dio, spiralni utor, dršku, držač alata, brzinu i posmak. Odaberite **Add tool** kako biste ga spremili.
+Otvorite {{ <icon name="tools" /> }} **Tools** u grupi Setup na vrpci. Odaberite **New tool…**, dajte alatu jedinstven naziv i odaberite njegovu vrstu. Unesite vrijednosti za rezni dio, spiralni žlijeb, dršku, držač alata, brzinu i posmak. Odaberite **Add tool** kako biste ga spremili.
 
 **Tools** otvara zaseban prozor **Tool library**, a ne usidreno okno. Možete ga držati otvorenim uz prikaz modela dok Properties prikazuje drugi predmet. Stare usidrene kartice Tool library više nema. **View > Tool library…** također otvara taj prozor. Na **Cutting tools** odaberite **Document** za alate ovog posla ili **Catalog** za ugrađene alate. Filtri po vrsti alata i nazivu primjenjuju se na oba izvora. **My library** prikazuje vaše vlastite komponente alata (pogledajte [Komponente alata i složaji](#tool-components-and-stacks)).
 
@@ -57,7 +57,7 @@ Odaberite **Edit tool shape** kako biste otvorili `Tool shape: <name>`. Najprije
 
 Bočni pretpregled crta pojaseve držača alata koje koristi provjera kolizije. Za zadani držač alata stroja koji niste promijenili uključuje i konzervativni minimalni obris u obliku valjka zadanog parametrima, koji koriste provjere. 3D prikaz tijela pojavljuje se dok je gumb Pick aktiviran za odabir vrha ili osi.
 
-3D pretpregled u prozoru biblioteke alata crta spiralne utore na svakom alatu s reznim dijelom: na vretenastim, kuglastim i torusnim glodalima, konusnom glodalu (glodalu za skošenje), glodalima za utore za klin, za T-utore, za lastin rep i lollipop glodalima, profilnom glodalu, glodalima za navoje, spiralnom svrdlu i urezniku. Broj zubi i kut zavojnice preuzimaju se iz alata. Tokarski alati, sonda, elektroda te alati sa snopom i žicom zadržavaju jednostavan rotacijski model. Spiralni utori samo su slika: provjere kolizije, neželjenog zarezivanja i verifikacije, simulacija i putanje alata zadržavaju punu rotacijsku ovojnicu alata. Tema boji držač alata, dršku i spiralne utore pomoću ključeva `tool_model_holder`, `tool_model_shank` i `tool_model_flute`.
+3D pretpregled u prozoru biblioteke alata crta spiralne žljebove na svakom alatu s reznim dijelom: na vretenastim, kuglastim i torusnim glodalima, konusnom glodalu (glodalu za skošenje), glodalima za utore za klin, za T-utore, za lastin rep i lollipop glodalima, profilnom glodalu, glodalima za navoje, spiralnom svrdlu i urezniku. Broj zubi i kut zavojnice preuzimaju se iz alata. Tokarski alati, sonda, elektroda te alati sa snopom i žicom zadržavaju jednostavan rotacijski model. Spiralni žljebovi samo su slika: provjere kolizije, neželjenog zarezivanja i verifikacije, simulacija i putanje alata zadržavaju punu rotacijsku ovojnicu alata. Tema boji držač alata, dršku i spiralne žljebove pomoću ključeva `tool_model_holder`, `tool_model_shank` i `tool_model_flute`.
 
 **Waterjet nozzle** je vrsta alata za strojeve za rezanje vodenim mlazom (pogledajte [Vrste strojeva](@/guide/check-and-post/machines.md)).
 
