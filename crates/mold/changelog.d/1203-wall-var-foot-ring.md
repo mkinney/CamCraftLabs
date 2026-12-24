@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a low foot ring under a cup for a wall, and finds the rim of a wheel also with a rib close beside it (CamCraftLabs#1203).
