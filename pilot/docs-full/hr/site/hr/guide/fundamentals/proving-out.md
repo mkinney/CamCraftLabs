@@ -15,8 +15,8 @@ weight = 7
 Program je tvrdnja da je putanja alata sigurna i da uklanja pravi materijal. Dokažite to u fazama, od kojih je svaka jeftinija od sudara:
 
 1. **Simulate** rezanje pripremka i usporedite rezultat s modelom.
-2. **Probni hod** na stroju s isključenim vretenom i alatom znatno iznad dijela (primjerice s povišenim Z odmakom), pri čemu pratite cijelu putanju alata kako biste uočili bilo što neočekivano.
-3. **Blok po blok** izvedite prve rezove: redak po redak, sa smanjenim korekcijama (override) posmaka i brzog hoda, s rukom na tipki za zaustavljanje i prateći preostali put.
+2. **Probni hod** na stroju s isključenim vretenom i alatom znatno iznad dijela (primjerice s podignutim Z offsetom), pri čemu pratite cijelu putanju alata kako biste uočili bilo što neočekivano.
+3. **Blok po blok** izvedite prve rezove: redak po redak, s nisko postavljenim overrideom posmaka i brzog hoda, s rukom na tipki za zaustavljanje i prateći preostali put.
 4. **Prvi komad.** Izradite jedan dio, izmjerite ga i tek tada pokrenite seriju.
 
 Softver provjerava podatke o modelu, pripremku, alatu i stroju koji su mu zadani. Ne može vidjeti stezaljku koju ste zaboravili unijeti ni pogrešnu duljinu alata.

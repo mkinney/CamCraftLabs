@@ -29,7 +29,7 @@ Ova stranica navodi tipke i geste pokazivača koje CamCraft trenutačno dodjelju
 | Kopiraj odabranu operaciju | Ctrl+C | Cmd+C |
 | Zalijepi kopiranu operaciju | Ctrl+V | Cmd+V |
 | Izbriši odabranu stavku | Delete | Fn+Delete (tipka za brisanje unaprijed; nije provjereno na hardveru) |
-| Potvrdi upisanu vrijednost (polja parametara i proračuna koraka) | Enter | Enter (Return) |
+| Potvrdi upisanu vrijednost (polja parametara i proračuna faceta za STEP) | Enter | Enter (Return) |
 
 Novo, otvaranje, spremanje, postprocesiranje, izlaz, kopiranje, lijepljenje i brisanje ne rade ništa dok je tekstno polje u fokusu tipkovnice, pa upisano slovo nikada ne otvara dijalog. Poništavanje i ponavljanje rade svugdje.
 

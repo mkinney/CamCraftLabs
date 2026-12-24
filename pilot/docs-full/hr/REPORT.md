@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/hr` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/hr/user-guide` and `pilot/docs-full/hr/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/hr/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/hr-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,17 +15,53 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: the segments with an instruction in them, listed by a script, read again by fresh Opus readers (see "Read 3").
+7. Read 4: read 3 still had more than 10 of class A, so the pages with a class A fault, and every other segment that read 3 changed, were read a fourth time (see "Read 4").
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 15 class A in 5157 warning segments (0.29 in 100).
+The first run stopped after read 2: its rule asks for a third read when read 2 makes more than 1 class A correction in 100 warning segments, and read 2 made 15 in 5157 (0.29 in 100). Read 3 was asked for later, and it found more than that rate suggested.
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 6 / 7 (13) | 3 / 2 (5) | not run | 1 / 18 |
-| site/content | 4770 | 4741 | 29 | 28 / 64 (89) | 12 / 19 (30) | not run | 6 / 203 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 6 / 7 (13) | 3 / 2 (5) | 1 / 13 (14) | 0 / 0 (0) | 1 / 18 |
+| site/content | 4741 | 4741 | 0 | 28 / 64 (89) | 12 / 19 (30) | 34 / 108 (142) | 1 / 27 (28) | 6 / 203 |
+
+**No segment is still refused.** The first version of this table said 4770 planned and 29 open for `site/content`. That was a fault of the count, not 29 open texts: the source has 4741 different segments there, each one has an accepted text in the memory, and `status` gives 0 segments to translate for both parts.
+
+## Read 3
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3848 of 5271 segments (349 in the user guide, 3499 in the site). The other 1423 did not get a third read.
+- **How:** 49 parts of 78 or 79 segments, one fresh Claude Opus reader for each, with the rules and the list of returning errors. Each reader logged every segment; no segment is missing from the logs. The readers were subagents of the job, not separate `claude -p` runs, which the job could not start. No planted errors were used, so the share of faults that a reader misses is not measured.
+- **What the readers named:** 134 findings, 5 of class A and 129 of class B. Each was checked beside the English before it was applied.
+- **The count in the table:** the readers did not class the same fault in the same way, so the classes were made even afterwards. A clearance height, plane or radius that was called a gap (*zračnost*) is class A everywhere. That gives 35 of class A: 26 in segments that a reader named, and 9 that only a search for the same fault over all segments found. In all, 156 segments changed, 22 of them found only by the search and one while applying.
+- **Class A faults:** clearance height as a gap; low feed and rapid overrides as small "corrections"; offsets to confirm, narrowed to one kind; a setup (*stezanje*) called a setting in a stop instruction; "nearer than the clearance" turned round.
+- **Class B, most frequent:** setup as *postavka* (setting); V-bit as a drill; edge break as a fracture; flute as a groove where the tooth or the cutting length is meant; a facet budget as a step count; added words.
+- **Not taken:** `e85cc854f8a45345` (the sentence on the less certain shop terms is there on purpose). Some others were taken with other words than the reader's.
+- One correction was refused by the tool, because it had lost an app label; it was written again with the label and accepted.
+
+## Read 4
+
+- **What was read:** 1334 segments (51 in the user guide, 1283 in the site): the instruction segments of the 12 pages with a class A fault in read 3, and every other segment that read 3 changed. 17 parts, one fresh Opus reader for each, the same method; no segment is missing from the logs.
+- **What the readers named:** 21 findings, 1 of class A and 20 of class B, most of them marked "unsure".
+- **Class A:** `bb14104363ecec88`, the feed and rapid overrides to set low before the first single-block run, still called "corrections". All other segments on overrides were then checked: no other has this fault.
+- **Class B:** leftover stock called the whole blank; "the box" (a check box) as a frame; "clear" as "go round"; a stock margin as the stock edge; two segments that did not say which overrides are low.
+- **Applied:** 28 segments: 20 of the 21 findings, and 8 more that a search for the same faults and two notes of the first run gave. Not taken: `a01ddee9d10894cf` (*utor* is the word for a groove in the whole guide).
+- Read 4 is under the limit of 10 of class A, so there was no fifth read.
+
+**For the native reader:** these pairs are both in use, or are our choice: *obaranje* / *lomljenje brida* (edge break), *polumjer* / *radijus*, *poravnavanje čela* / *čeono glodanje* (facing), *override* kept in English, *postprocesor*. All four reads were made by a model. None is a native review.
 
 ## Glossary flags kept, with the reason
+
+Changes after reads 3 and 4: `2943ffab4197af76` and `41fca171d8c727fe` below are no longer flagged. New:
+
+- `site/content` 6f5246b5753700a5: "se provjerava" is a present form of "provjeravati", the imperfective partner of the glossary verb "provjeriti"; the checker missed the form.
+- `site/content` b3d7b7a0fe5f2d96, 8c64f90aac6d0191, e71a8ef8af910c19, 8a78a5233b103c20, c291fa0f0d41e86f, f9d9a182d225805c, a8ed6d9186228663, 4fcf5f959fd61298: the flute is the tooth or the cutting length here, not the chip groove. (other sense: flute)
+- `site/content` 2f7cd5fa839fa260: "Bore" is the name of the operation, which stays in English. (other sense: bore)
+- `site/content` 4dc454590c70a60f: "a round edge" is a circular edge, not a rounded one. (other sense: round)
+- `site/content` 53788d744d25712e: the boundaries are two picked edge loops, not the machining boundary setting. (other sense: boundary)
+
+From the first run:
 
 - `docs/user-guide` b4419e565014b6c3: The text already uses the glossary word: "kote" is the nominative plural of "kota"; the checker missed the inflection.
 - `docs/user-guide` ae977f0019338907: part: "izratku" is already the locative of the glossary word "izradak" (stem izratk-, d becomes t); the checker missed the inflection.
@@ -252,7 +288,8 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 ## Check
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 364 uses, 277 ok, 71 other sense, 16 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 5523 uses, 4679 ok, 668 other sense, 176 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 5523 uses, 4670 ok, 679 other sense, 174 violations.
+- These are the numbers after read 4. The glossary of the count is a copy of `data/glossary` with `pilot/docs-i18n/hr-wordlist.tsv` as its `hr.tsv`; without it the tool finds no enforced Croatian word.
 
 ## Time and tokens
 
@@ -265,4 +302,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | retry | 26 | 104 | 235999 | 427502 | 18598 | 1.17 | 3 |
 | wordlist | 8 | 196 | 1535503 | 8454378 | 210956 | 21.67 | 34 |
 
-Wall time: 2026-12-23 19:16 PST to 2026-12-23 22:59 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-23 19:16 PST to 2026-12-23 22:59 PST. List price is what the tokens would cost on the API; the run used a subscription. Reads 3 and 4 are not in this table.

@@ -10,7 +10,7 @@ weight = 2
 
 > Ova je stranica strojno prevedena. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, točna je engleska stranica. Stručni izrazi iz radionice na ovom su jeziku manje pouzdani nego na drugim jezicima.
 
-Pri indeksiranoj obradi rotacijske osi miruju dok alat reže. Alat ili izradak drži se u jednoj orijentaciji tijekom cijele operacije, pa je sam rez obična 3-osna obrada. Koristite je za više ploha jednog izratka u jednoj postavci, za pristup kosoj plohi i za kraće alate na dubokim značajkama.
+Pri indeksiranoj obradi rotacijske osi miruju dok alat reže. Alat ili izradak drži se u jednoj orijentaciji tijekom cijele operacije, pa je sam rez obična 3-osna obrada. Koristite je za više ploha jednog izratka u jednom stezanju, za pristup kosoj plohi i za kraće alate na dubokim značajkama.
 
 CamCraft ima jednu kontrolu za obje vrste: grupu **Tilted plane (3+2)** na planarnoj operaciji. To nije zaseban način rada stroja.
 
@@ -21,13 +21,13 @@ CamCraft ima jednu kontrolu za obje vrste: grupu **Tilted plane (3+2)** na plana
 3. U svojstvima operacije označite **Tilted plane (3+2)**. Postavite **Tool axis A** i **Tool axis B** (u stupnjevima) te **Plane origin** X, Y i Z (ishodište: točka u kojoj je usidrena ravnina rezanja, u globalnim mm). Pri stvaranju naredbe A je ograničen na -90..90, a B na -180..180; sve ostalo se odbija. C se prepušta stroju.
 4. Svako gibanje operacije zadržava taj jedan položaj. Odabiri, odmaci i granice obrade te operacije očitavaju se u nagnutoj ravnini, s vlastitim osima X i Y te ravnine.
 
-Svaka operacija ima vlastiti nagib, pa jedna postavka može sadržavati više zakretanja: na svakoj operaciji postavite drukčiji nagib. Promjena nagiba obična je izmjena parametra koja se može poništiti.
+Svaka operacija ima vlastiti nagib, pa jedno stezanje može sadržavati više zakretanja: na svakoj operaciji postavite drukčiji nagib. Promjena nagiba obična je izmjena parametra koja se može poništiti.
 
 **3+1** je nagib sa zadanim A i s B na nuli na stroju s jednim stolom A (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** postavlja i A i B na stroju s dvije rotacijske osi (`tilthead.mch`).
 
 ## Nultočka obratka pri svakom zakretanju
 
-Na stroju s okretnim stolom nultočka obratka postavlja se u koordinatnom sustavu postavke, a postprocesor za indeksiranu obradu zakreće stol oko središnje osi rotacije. `tormach.cps` i `haas.cps` ispisuju nagnutu putanju alata u zakrenutom koordinatnom sustavu, pa Y0 i Z0 nultočke obratka moraju ležati na središnjoj osi A; svaki od njih to navodi u napomeni pri prvom zakretanju. Provjera zamaha pri zakretanju polazi od iste pretpostavke: ishodište WCS-a nalazi se na osi rotacije. Postavka čije je ishodište WCS-a negdje drugdje (prva strana s nultočkom obratka na vrhu pripremka) navodi koliko je ishodište udaljeno od točke zakretanja, a provjera mjeri odande ([Zamah pri zakretanju](@/guide/multi-axis/checks.md#index-swing)).
+Na stroju s okretnim stolom nultočka obratka postavlja se u koordinatnom sustavu stezanja, a postprocesor za indeksiranu obradu zakreće stol oko središnje osi rotacije. `tormach.cps` i `haas.cps` ispisuju nagnutu putanju alata u zakrenutom koordinatnom sustavu, pa Y0 i Z0 nultočke obratka moraju ležati na središnjoj osi A; svaki od njih to navodi u napomeni pri prvom zakretanju. Provjera zamaha pri zakretanju polazi od iste pretpostavke: ishodište WCS-a nalazi se na osi rotacije. Stezanje čije je ishodište WCS-a negdje drugdje (prva strana s nultočkom obratka na vrhu pripremka) navodi koliko je ishodište udaljeno od točke zakretanja, a provjera mjeri odande ([Zamah pri zakretanju](@/guide/multi-axis/checks.md#index-swing)).
 
 Način na koji se zakretanje postprocesira ovisi o postprocesoru:
 
@@ -37,9 +37,9 @@ Način na koji se zakretanje postprocesira ovisi o postprocesoru:
 - `mach4.cps` podržava indeksiranu obradu na stroju AC tipa stol-stol s izmjerenim podacima o točkama zakretanja. Odbija istodobno gibanje rotacijskih osi. Primjer nagibnog okretnog stola koristite tek nakon što njegove izmišljene mjere zamijenite izmjerenim vrijednostima.
 - Ostali postprocesori odbijaju nagib.
 
-## DXF u 3+2 postavci
+## DXF u 3+2 stezanju
 
-Kada druga postavka preuzme pripremak iz modela i zakrene ga poravnanjem izratka (na primjer A -90), stara gornja ploha pripremka stoji bočno. `import_dxf` u tu postavku polaže profil na vlastitu gornju ravninu postavke: visina je najviši Z zakrenutog pripremka u koordinatnom sustavu postavke, a to je vrh pripremka koji prikazuje `get_job`. Ravnina mora biti vodoravna u koordinatnom sustavu postavke, pa je zakret samo oko Z. Ishodište XY i zakret oko Z jednaki su onima pripremka prije poravnanja, pa poravnanje ne pomiče profil. Modelirani pripremak koji je nagnut bez poravnanja koje objašnjava taj nagib, kao i pripremak bez konačnog vrha, odbijaju se, a poruka ih navodi po imenu. `import_svg`, `insert_text` i `insert_outline_text` navode isti razlog kada pripremak nema ravan vrh. Uspravan pripremak i svaka obična 3-osna postavka zadržavaju svoj smještaj.
+Kada drugo stezanje preuzme pripremak iz modela i zakrene ga poravnanjem izratka (na primjer A -90), stara gornja ploha pripremka stoji bočno. `import_dxf` u to stezanje polaže profil na vlastitu gornju ravninu stezanja: visina je najviši Z zakrenutog pripremka u koordinatnom sustavu stezanja, a to je vrh pripremka koji prikazuje `get_job`. Ravnina mora biti vodoravna u koordinatnom sustavu stezanja, pa je zakret samo oko Z. Ishodište XY i zakret oko Z jednaki su onima pripremka prije poravnanja, pa poravnanje ne pomiče profil. Pripremak iz modela koji je nagnut bez poravnanja koje objašnjava taj nagib, kao i pripremak bez konačnog vrha, odbijaju se, a poruka ih navodi po imenu. `import_svg`, `insert_text` i `insert_outline_text` navode isti razlog kada pripremak nema ravan vrh. Uspravan pripremak i svako obično 3-osno stezanje zadržavaju svoj smještaj.
 
 ## Što se provjerava
 
@@ -54,7 +54,7 @@ Kada druga postavka preuzme pripremak iz modela i zakrene ga poravnanjem izratka
 
 Spremljena operacija sada postavlja sigurnosnu visinu na 34 mm i Top Z na 30 mm, uz dubinu po koraku od 1.5 mm. U visinskoj referenci operacije najviši je kut pripremka na 31.114 mm. Prvi rez uklanja najviše 1.114 mm pripremka, a sigurnosna visina nalazi se iznad tog kuta. Ponovno generirana putanja alata i dalje ima **51 upozorenje o zarezivanju** na mjestima gdje prelazi preko zaštićene gotove površine. Postprocesor odbija projekt dok ta upozorenja postoje.
 
-Za postavku za obradu postavite sigurnosnu visinu iznad pripremka i svih naprava. Poravnajte nagnutu ravninu i njezino ishodište s predviđenom plohom, a zatim ispravite dubinu rezanja i granicu obrade tako da glodalo ne zahvaća zaštićeni gotovi model. Ponovno generirajte putanju alata i prije postprocesiranja ili obrade provjerite da nema upozorenja o zarezivanju ni o sudaru. Program s nagnutim položajem za koji simulacija pripremka javlja "not judged" (nije ocijenjeno) nije prošao sigurnosnu provjeru. Pogledajte [Provjere](@/guide/multi-axis/checks.md).
+Za stezanje za obradu postavite sigurnosnu visinu iznad pripremka i svih naprava. Poravnajte nagnutu ravninu i njezino ishodište s predviđenom plohom, a zatim ispravite dubinu rezanja i granicu obrade tako da glodalo ne zahvaća zaštićeni gotovi model. Ponovno generirajte putanju alata i prije postprocesiranja ili obrade provjerite da nema upozorenja o zarezivanju ni o sudaru. Program s nagnutim položajem za koji simulacija pripremka javlja "not judged" (nije ocijenjeno) nije prošao sigurnosnu provjeru. Pogledajte [Provjere](@/guide/multi-axis/checks.md).
 
 ## Postupak: blok obrađen s tri strane, 3+1
 

@@ -27,7 +27,7 @@ weight = 4
 - **Stock to leave** na kartici Passes je dodatak za obradu koji ostaje za završnu obradu: gruba obrada staje za taj iznos prije modela, a kasnija operacija taj materijal obrađuje do kraja. Završnu obradu stavite na kraj redoslijeda; pogledajte [Redoslijed operacija](@/guide/check-and-post/order-of-operations.md).
 - **Mostići pri konturnom glodanju** (broj, širina i visina mostića) drže profilirani izradak spojenim s pripremkom dok se reže njegova kontura.
 - **Bočni pomak, dubina po koraku i zahvat** zadaju se za svaku operaciju zasebno, pa je lagani završni prolaz na tankoj stijenci zasebna operacija s vlastitim postavkama.
-- **Držači alata i duljina izboja** spremljeni su uz alat, a sudari s držačima alata se provjeravaju ([Odabir alata](@/guide/fundamentals/tool-selection.md)).
+- **Držači alata i duljina izboja** spremljeni su uz alat, a sudari s njima se provjeravaju ([Odabir alata](@/guide/fundamentals/tool-selection.md)).
 - **Workholding** i naprave pripadaju stezanju, a sudari s napravama se provjeravaju; pogledajte [Stezni pribor](@/guide/set-up/workholding.md).
 
 CamCraft ne modelira savijanje alata, savijanje izratka ni podrhtavanje. Ne može vas upozoriti da je stijenka pretanka ili alat predug za neki rez. Ta procjena i provjera prvog reza na vama su.

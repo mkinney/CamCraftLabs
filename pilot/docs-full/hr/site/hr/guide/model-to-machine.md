@@ -175,7 +175,7 @@ Ove datoteke s opisom stroja i postprocesori isporučuju se s CamCraftom. Datote
 
 ## Koji postprocesor odabrati?
 
-1. **Pronađite svoju upravljačku jedinicu.** Na početnom zaslonu ili natpisnoj pločici upravljačke jedinice potražite proizvođača i model: na primjer Siemens 840D sl, Fanuc 0i-MF, PathPilot, Mach4, grblHAL ili Sodick LN2W. Marka stroja nije dovoljna: isti model CNC glodala za drvo (router) može se isporučivati s različitim upravljačkim jedinicama.
+1. **Pronađite svoju upravljačku jedinicu.** Na početnom zaslonu ili natpisnoj pločici upravljačke jedinice potražite proizvođača i model: na primjer Siemens 840D sl, Fanuc 0i-MF, PathPilot, Mach4, grblHAL ili Sodick LN2W. Marka stroja nije dovoljna: isti model routera može se isporučivati s različitim upravljačkim jedinicama.
 2. **Upotrijebite točno podudaranje.** Ako CamCraft ima postprocesor za tu upravljačku jedinicu, upotrijebite njega. Upotrijebite odgovarajuću datoteku s opisom stroja ako postoji.
 3. **Inače odaberite najbliži dijalekt.** Većina glodalica Fanuc tipa čita Fanuc postprocesor. LinuxCNC i PathPilot bliski su srodnici. Siemens i Heidenhain imaju vlastite postprocesore.
 4. **Najprije probni hod u zraku.** Kada prvi put isprobavate postprocesor, pokrenite program u zraku (vreteno isključeno, Z podignut). Zabilježite svaki redak koji upravljačka jedinica odbije ili za koji javi upozorenje.

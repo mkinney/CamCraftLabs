@@ -67,12 +67,12 @@ Odmak od 0.165 mm odgovara oglednom režimu obrade (žica 0.25 mm, iskrišni raz
    - izvođenje završava na `M02` bez alarma.
 4. Isključite blokadu stroja.
 
-## Korak 2 - probni rad na suho bez udjenute žice
+## Korak 2 - probni rad bez rezanja, bez udjenute žice
 
 1. Podignite os Z tako da gornja mlaznica bude dovoljno daleko od ploče.
 2. Nemojte udijevati žicu. Strujno napajanje obrade ([ELEC]) i vodu držite isključenima.
 3. Postavite vodilice na početnu točku.
-4. Pokrenite program u načinu rada MEM s malim posmakom (način probnog rada na suho ili najmanja brzina stola). Na svakom `M00` ponovno pritisnite [START].
+4. Pokrenite program u načinu rada MEM s malim posmakom (način probnog rada bez rezanja ili najmanja brzina stola). Na svakom `M00` ponovno pritisnite [START].
 5. Promatrajte kako vodilice opisuju kvadrat. Zaustavite tipkom [HOLD] ako se mlaznica približi stezaljci.
 
 ## Korak 3 - izrežite kvadrat u otpadnom materijalu

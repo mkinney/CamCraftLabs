@@ -142,7 +142,7 @@ Potvrda ima usko područje primjene. Nepromijenjene manjkove prijavljuje samo za
 - program sadrži plamenik: plamenik uklanja materijal koji stupčani pripremak nikada ne vidi;
 - dodirna sonda radi u drugom stezanju.
 
-Program za žicu nikada ne čita tu napomenu. Simulacija pripremka u svakom slučaju odbija rez žicom i navodi zakone za žicu, jer se on provjerava prema zakonima za žicu (verifikacija).
+Program za žicu nikada ne čita tu napomenu. Simulacija pripremka u svakom slučaju odbija rez žicom i navodi zakone za žicu, jer se on provjerava prema zakonima za žicu.
 
 Program koji sadrži samo dodirne sonde ili plamenike ne reže ništa, pa njegove operacije ne ocjenjuju nikakav pripremak. Obilazak pripremka ocjenjuje taj program, a postprocesor ga odbija uz navođenje naziva kada obilazak ne može prenijeti njegov pripremak kroz stezanja.
 

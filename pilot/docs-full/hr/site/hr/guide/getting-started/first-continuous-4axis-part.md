@@ -52,7 +52,7 @@ Datoteka s opisom stroja navodi četiri podatka o osi A. Prije nego što se pouz
 
 | U datoteci s opisom stroja | Vrijednost | Što je koristi |
 |---|---|---|
-| Rotacijska os oko X | `axis` 1, 0, 0 | Prilagođena os operacije mora ležati na ovom pravcu. Slovo koje ispisuje postprocesor je A. |
+| Rotacijska os oko X | `axis` 1, 0, 0 | Os koju operacija određuje prilagodbom modelu mora ležati na ovom pravcu. Slovo koje ispisuje postprocesor je A. |
 | Hod osi A | Nije naveden | Isporučena datoteka dopušta kontinuirano brojanje kuta osi A. Ne daje granicu položaja osi A za provjeru stroja ni za postprocesor. |
 | `nose_to_axis` | 10.6 (inča) | [Provjera prostora za zakretanje pri indeksiranju](@/guide/multi-axis/checks.md). To je kataloška udaljenost od čela vretena do središnjice osi A na vrhu hoda osi Z. |
 | A `max_normal_speed` | 360 (stupnjeva u minuti) | Postprocesor ograničava svaki zakret osi A na tu brzinu. Datoteka s opisom stroja bez brzine osi A odbija se. |
@@ -114,7 +114,7 @@ Kliknite {{ <icon name="act-generate" /> }} **Generate**.
 
 Ove točke objašnjavaju brojeve:
 
-- **Zračnost je polumjer.** Rotary Parallel čita **Clearance Z** kao udaljenost od osi šipke. 0.875 in je 1/2 in izvan vanjske površine šipke. Alat se izmiče na taj polumjer prije nego što se A zakrene između dva prolaza.
+- **Sigurnosna visina je polumjer.** Rotary Parallel čita **Clearance Z** kao udaljenost od osi šipke. 0.875 in je 1/2 in izvan vanjske površine šipke. Alat se izmiče na taj polumjer prije nego što se A zakrene između dva prolaza.
 - **Gornja i donja visina obuhvaćaju cijelu šipku.** **Bottom Z** je najniža točka u kojoj alat dodiruje šipku onako kako ona leži. Na -0.375 prolazi idu skroz oko šipke. Bottom Z iznad osi ograničava rez na gornji luk šipke.
 - **Tolerancija i bočni pomak su grubi.** Zbog njih je program kratak (2871 redaka) za prvo izvođenje. Ne daju dobru površinu.
 
@@ -132,7 +132,7 @@ Kliknite {{ <icon name="act-show-paths" /> }} **Paths** i pogledajte putanju ala
 
 ![Svako gibanje programa, razvijeno: prolazi u radnom posmaku koji idu uzduž šipke pod jednim kutom A, zakreću A preko čelne plohe slobodnog kraja i vraćaju se pod drugim kutom, s brzim hodovima na kraju uz steznu glavu.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Radna gibanja čine prolaze uzduž šipke. Prolaz ide uzduž šipke pod jednim kutom A. Na slobodnom kraju prelazi kraj modela, zakreće A preko čelne plohe i vraća se pod drugim kutom. Na kraju uz steznu glavu alat se zaustavlja na X-1.25, izmiče se na polumjer zračnosti, ondje brzim hodom u malim koracima zakreće A i vraća se natrag.
+Radna gibanja čine prolaze uzduž šipke. Prolaz ide uzduž šipke pod jednim kutom A. Na slobodnom kraju prelazi kraj modela, zakreće A preko čelne plohe i vraća se pod drugim kutom. Na kraju uz steznu glavu alat se zaustavlja na X-1.25, izmiče se na sigurnosni polumjer, ondje brzim hodom u malim koracima zakreće A i vraća se natrag.
 
 **Čelna ploha slobodnog kraja.** Na slobodnom kraju prolazi idu 1/16 in (polumjer alata) iza modela i ondje se alat spušta niz čelnu plohu do središnjice osi A: program ima radna gibanja na X0.0625 sa Z ispod 0. To je gibanje alata kroz zrak jer pripremak završava na X0.
 
@@ -306,8 +306,8 @@ Simulator ne prikazuje vašu steznu glavu, duljinu vašeg alata ni smjer u kojem
 1. **Provjerite smjer osi A.** Samo za ovaj korak stavite šipku ili kazaljku u steznu glavu. U MDI načinu, s alatom dobro odmaknutim, izvršite `G0 A90` polazeći od A0. Strana koja je bila okrenuta prema vama (prednja) mora doći na vrh. Ako se gore podigne stražnja strana, stanite: smjer je za ovaj postprocesor obrnut. Nemojte pokretati program.
 2. **Ispraznite steznu glavu.** Program ide na X-1.25, a čeljusti su na X-2. Provjerite da matica stezne čahure na tom X ne zapinje o tijelo stezne glave ni o čeljusti dok je alat na polumjeru šipke.
 3. **Znajte svoj položaj G30.** Izmjena alata ide u pohranjeni položaj G30, a os A tamo se može okretati. Pohranjeni G30 Z držite na vrhu hoda.
-4. **Pokrenite početak blok po blok.** Korekcije posmaka i brzog hoda postavite nisko. Prolazite kroz retke korak po korak do prvog retka `G93` (redak 255). Pazite da `G53 G0 Z0` podigne Z prije `G0 A44.604` i da je svaki brzi hod između dva prolaza na Z0.875.
-5. **Izvedite cijeli program kao probni hod u zraku.** Stezna glava neka ostane prazna, a korekcije niske, s rukom na tipki za zaustavljanje posmaka (feed hold). Pratite da položaj osi A kod retka 2686 prijeđe kroz 180 bez skoka.
+4. **Pokrenite početak blok po blok.** Override posmaka i brzog hoda postavite nisko. Prolazite kroz retke korak po korak do prvog retka `G93` (redak 255). Pazite da `G53 G0 Z0` podigne Z prije `G0 A44.604` i da je svaki brzi hod između dva prolaza na Z0.875.
+5. **Izvedite cijeli program kao probni hod u zraku.** Stezna glava neka ostane prazna, a override posmaka i brzog hoda nisko postavljen, s rukom na tipki za zaustavljanje posmaka (feed hold). Pratite da položaj osi A kod retka 2686 prijeđe kroz 180 bez skoka.
 6. **Režite tek nakon uspješnog probnog hoda u zraku.** Ako neki od gornjih koraka nije prošao kako je opisano, stanite: nemojte za ovaj program stavljati šipku u steznu glavu.
 
 Ako je svaki korak prošao kako je opisano, vaš stroj čita kontinuiranu os A, `G93` i `G94` onako kako ih postprocesor zapisuje. Zabilježite verziju PathPilota i rezultat u novoj prijavi (issue), zajedno s verzijom CamCrafta i korištenim programom.
@@ -319,7 +319,7 @@ Program ostavlja čeonu plohu na strani stezne glave, pa ne prereže šipku. Nij
 - Pripremak u projektu mora odgovarati šipki koja je u steznoj glavi: promjera 3/4 in, 2 in izvan čeljusti, sa slobodnim krajem na G54 X0. Ako je šipka dulja ili deblja, promijenite pripremak i ponovno generirajte.
 - Prolaz u jednom rezu skida 0.035 in s polumjera šipke. Prolaz koji počinje na X-1.25 počinje uranjanjem u površinski sloj šipke.
 - Broj okretaja i posmaci su vrijednosti iz primjera. Nisu preporuka.
-- Prvi rez izvedite s niskim korekcijama i s rukom na tipki za zaustavljanje posmaka (feed hold).
+- Prvi rez izvedite s nisko postavljenim overrideom posmaka i brzog hoda i s rukom na tipki za zaustavljanje posmaka (feed hold).
 
 ---
 

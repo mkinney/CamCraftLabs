@@ -38,7 +38,7 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 - kut: **Outside corner**, jedan dodir po X i jedan dodir po Y;
 - okrugla vertikalna stijenka ili rub: **Bore centre** ili **Boss centre**.
 
-Ono što sonda ne može pouzdano dotaknuti odbija se: "the picked face is not planar - a face touch needs a flat face" (odabrana ploha nije ravninska - dodir plohe zahtijeva ravnu plohu); "the picked face looks down - the stylus only descends in Z; probe it from a side" (odabrana ploha gleda prema dolje - ticalo se spušta samo po Z; mjerite je sa strane); "the picked face stands ... off X, Y and Z - a probe touches along an axis" (odabrana ploha stoji pod kutom prema osima X, Y i Z - sonda dodiruje uzduž osi); "the picked wall is not vertical (a cone, fillet or tilted wall) - a bore or boss centre is found on a vertical round wall" (odabrana stijenka nije vertikalna, nego je konus, zaobljenje ili nagnuta stijenka - središte provrta ili ispusta nalazi se na vertikalnoj okrugloj stijenci).
+Ono što sonda ne može pouzdano dotaknuti odbija se: "the picked face is not planar - a face touch needs a flat face" (odabrana ploha nije ravninska - dodir plohe zahtijeva ravnu plohu); "the picked face looks down - the stylus only descends in Z; probe it from a side" (odabrana ploha gleda prema dolje - ticalo se spušta samo po Z; mjerite je sa strane); "the picked face stands ... off X, Y and Z - a probe touches along an axis" (odabrana ploha stoji pod kutom prema osima X, Y i Z - sonda dodiruje uzduž osi); "the picked wall is not vertical (a cone, fillet or tilted wall) - a bore or boss centre is found on a vertical round wall" (odabrana stijenka nije vertikalna, nego je konus, zaobljenje ili nagnuta stijenka - središte provrta ili ispusta određuje se na vertikalnoj okrugloj stijenci).
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
@@ -47,7 +47,7 @@ Ono što sonda ne može pouzdano dotaknuti odbija se: "the picked face is not pl
 | Geometry | Polumjer (provrt / ispust) | 10 |
 | Geometry | Duljina po X / Širina po Y (pravokutnik) | 0 / 0 (0 preskače tu os) |
 | Geometry | Očekivani dodir X / Y / Z | 0, 0, 0 (postavlja ga odabir) |
-| Visine | Zračnost (sigurna ravnina) | 25 iznad vrha pripremka |
+| Visine | Sigurnosna visina (sigurna ravnina) | 25 iznad vrha pripremka |
 | Prolazi | Prilazna zračnost | 5 |
 | Prolazi | Udaljenost mjerenja | 1 |
 | Prolazi | Odmak | 1 |

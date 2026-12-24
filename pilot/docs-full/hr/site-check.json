@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 5523,
-    "ok": 4679,
-    "other_sense": 668,
+    "ok": 4670,
+    "other_sense": 679,
     "violations": [
      {
       "page": "developers/ai-agents.md",
@@ -63,11 +63,6 @@
       "page": "guide/fundamentals/feeds-and-speeds.md",
       "hash": "e71a8ef8af910c19",
       "term": "workpiece"
-     },
-     {
-      "page": "guide/fundamentals/feeds-and-speeds.md",
-      "hash": "e71a8ef8af910c19",
-      "term": "flute"
      },
      {
       "page": "guide/fundamentals/feeds-and-speeds.md",
@@ -361,11 +356,6 @@
      },
      {
       "page": "guide/operations/_index.md",
-      "hash": "2943ffab4197af76",
-      "term": "part"
-     },
-     {
-      "page": "guide/operations/_index.md",
       "hash": "81494ea8e8db6df1",
       "term": "workpiece"
      },
@@ -393,11 +383,6 @@
       "page": "guide/operations/operations-2d.md",
       "hash": "4e756cf52ff053ee",
       "term": "part"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "41fca171d8c727fe",
-      "term": "material"
      },
      {
       "page": "guide/operations/operations-2d.md",
@@ -858,6 +843,11 @@
       "page": "guide/set-up/setups.md",
       "hash": "a7ad96ad8459bb32",
       "term": "part"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "6f5246b5753700a5",
+      "term": "verify"
      },
      {
       "page": "guide/set-up/setups.md",

@@ -19,7 +19,7 @@ Sve tri vrste rade iz samog modela: područje u kojem rade sjena je modela gleda
 
 **Nekompatibilna promjena datoteke:** zaštita Do not touch koristi verziju 73 formata projekta. Izdanja programa koja čitaju samo verziju 72 ili stariju odbijaju noviju datoteku umjesto da odbace zaštitu. Stariji projekti učitavaju se s praznom zaštitom. Sačuvajte stariju kopiju ako vam je potrebno starije izdanje programa.
 
-U postavci glodanja poravnatoj s izratkom **3D Pocket**, **3D Adaptive** i **3D Finish** čitaju model, visine i kontrole područja u koordinatnom sustavu te postavke. Ondje su podržane odabrane izvorne plohe i kontrole granice obrade (Boundary). To ne omogućuje nagib ravnine operacije ni druge neprovjerene vrste; one i dalje dobivaju odbijanja koja ih imenuju. Pogledajte [Postavke stezanja](@/guide/set-up/setups.md).
+U stezanju za glodanje poravnatom s izratkom **3D Pocket**, **3D Adaptive** i **3D Finish** čitaju model, visine i kontrole područja u koordinatnom sustavu tog stezanja. Ondje su podržane odabrane izvorne plohe i kontrole granice obrade (Boundary). To ne omogućuje nagib ravnine operacije ni druge neprovjerene vrste; one i dalje dobivaju odbijanja koja ih imenuju. Pogledajte [Postavke stezanja](@/guide/set-up/setups.md).
 
 Svaka vrsta provjerava svoj alat: 3D Pocket reže ravnim vretenastim glodalom, kuglastim ili torusnim glodalom, 3D Finish kuglastim glodalom (ili, samo u svom uzorku Waterline, ravnim vretenastim ili torusnim glodalom), a Deburr glodalom za skošenja. Pogrešan alat odbija se uz poruku koja ga imenuje ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), a za dokument bez prikladnog alata javlja se da ga treba dodati u biblioteku alata.
 
@@ -47,7 +47,7 @@ Putanja alata za grubu obradu cijelog modela čisti sve do konture pripremka, uk
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Dubina po koraku | 5 |
-| Visine | Skok ispod visine zračnosti (Povrat Z) | isključeno: svaki spojni pomak penje se na Clearance Z |
+| Visine | Skok ispod sigurnosne visine (Povrat Z) | isključeno: svaki spojni pomak penje se na Clearance Z |
 | Prolazi | Bočni pomak | 3 |
 | Prolazi | Dodatak za obradu | 0 |
 | Prolazi | Strategija | Auto (Zigzag, Waterline, Adaptive, Offset rings) |
@@ -95,13 +95,13 @@ Ako je za alat isključeno **Centre cutting (may plunge into solid)**, pri ponov
 
 **Odabrane plohe ograničavaju čišćenje.** Džep 3D Pocket s odabranim plohama čisti samo tlocrtni otisak odabranih ploha, koji se određuje onako kako ih određuje 3D Finish i obrezuje na područje obrade. Odabir koji ne može ograničiti čišćenje odbija se porukom koja ga imenuje, a ne tumači se kao cijeli model: nijedna ploha, stijenka koja se gledano duž osi alata vidi samo kao rub, odabiri na više modela ili otisak izvan područja obrade. 3D Pocket bez odabira ili na cijelom entitetu čisti cijeli model. Džep otvoren prema rubu dijela reže se i preko otvorenog ruba, kao u 2D Pocket; usjek uži od alata odbija se porukom koja ga imenuje.
 
-**Alat koji ne reže središtem (čeono glodalo).** CamCraft ulazi u svaku razinu ovim redoslijedom: iz praznog prostora, izvan dijela, pa bočnim ulaskom posmakom; inače kosim ulazom; nikada poniranjem u metal. Operacija za džep 3D Pocket na cijelom modelu ulazi u svaku razinu poniranjem u praznom prostoru izvan pripremka za svaki takav alat, na planovima Adaptive te na Offset rings i Waterline pokrenutima s **Outside**. **Stock to leave** proširuje taj pojas praznog prostora, pa se u razinu i dalje ulazi iz praznog prostora kada se ostavlja dodatak. Unutar razine, ponovni početak prolaza nakon podizanja alata najprije se spušta na najbližem kraju ranijeg pravocrtnog reza, unutar jednog promjera alata, gdje je krug već očišćen, i odatle ulazi posmakom; ako takav kraj nije dokazan, vrijedi gore navedeno pravilo ulaza. Spojni pomak za povezivanje ili ponovni početak nikada ne presijeca posmični pomak već izveden na dubini razine. Alat smije ponirati i ondje gdje je prethodni dio programa (ili vlastiti dio operacije za preostali materijal, u svom grubom prolazu) očistio sve ispod njegova kruga, pa čeono glodalo koje izvodi završnu obradu nakon grube obrade ponire ravno ondje gdje je gruba obrada uklonila pripremak, umjesto da se s vrha spušta kosim ulazom.
+**Alat koji ne reže središtem (čeono glodalo).** CamCraft ulazi u svaku razinu ovim redoslijedom: iz praznog prostora, izvan dijela, pa bočnim ulaskom posmakom; inače kosim ulazom; nikada poniranjem u metal. Operacija za džep 3D Pocket na cijelom modelu ulazi u svaku razinu poniranjem u praznom prostoru izvan pripremka za svaki takav alat, na planovima Adaptive te na Offset rings i Waterline pokrenutima s **Outside**. **Stock to leave** proširuje taj pojas praznog prostora, pa se u razinu i dalje ulazi iz praznog prostora kada se ostavlja dodatak. Unutar razine, ponovni početak prolaza nakon podizanja alata najprije se spušta na najbližem kraju ranijeg pravocrtnog reza, unutar jednog promjera alata, gdje je krug već očišćen, i odatle ulazi posmakom; ako takav kraj nije dokazan, vrijedi gore navedeno pravilo ulaza. Spojni pomak za povezivanje ili ponovni početak nikada ne presijeca posmični pomak već izveden na dubini razine. Alat smije ponirati i ondje gdje je prethodni dio programa (ili vlastiti dio operacije za preostali materijal, u svom grubom prolazu) očistio sve ispod njegova kruga, pa čeono glodalo koje izvodi završnu obradu nakon grube obrade ponire ravno ondje gdje je gruba obrada uklonila materijal pripremka, umjesto da se s vrha spušta kosim ulazom.
 
 Na razinama Offset rings i Waterline pokrenutima s **Outside**, u prsten do kojeg dopire prazan prostor pored pripremka ulazi se sa strane: alat se spušta u praznom prostoru pored pripremka i uvodi ravno od najbližeg ruba pripremka, umjesto kosim ulazom ili zavojnicom. Taj se uvodni pomak koristi samo kada je dokazano da je slobodan u odnosu na cijelu konturu pripremka i kada ne presijeca vlastiti rez razine; inače prsten zadržava gore opisani ulaz. Prsteni ovih razina postprocesiraju se kao prilagođeni lukovi, a ne kao mnogo kratkih linija.
 
 Kada je uključeno **Entry positions (pre-drilled)**, svaka razina običnog niza razina ponire ravno u dokazanu rupu operacije bušenja (Drill) koja prethodi u istom stezanju; pogledajte [Ulaz kroz prethodno izbušenu rupu](@/guide/operations/operations-2d.md#pre-drilled-entry).
 
-![CamCraft gruba obrada 3D džepa: razine konturne obrade na konstantnoj visini Z uklanjaju pripremak iznad zakrivljene plohe kupole](../../../images/guide/op-3d-pocket-roughing.png)
+![CamCraft gruba obrada 3D džepa: razine konturne obrade na konstantnoj visini Z uklanjaju materijal pripremka iznad zakrivljene plohe kupole](../../../images/guide/op-3d-pocket-roughing.png)
 
 ## 3D Finish
 
@@ -115,14 +115,14 @@ Kada je uključeno **Entry positions (pre-drilled)**, svaka razina običnog niza
 
 **Namjena:** završna obrada 3D ploha kuglastim glodalom, na zadanu toleranciju. Jedna vrsta operacije obuhvaća sve uzorke završne obrade; uzorak odaberite prema obliku terena. Upotrijebite je nakon što je džep 3D Pocket grubo obradio dio.
 
-**Odabiri:** nisu potrebni; putanja alata pokriva cijeli model. Uz postavke granice obrade (Boundary), putanja alata za cijeli model obrezuje se na to područje te ga napušta i ponovno u njega ulazi preko ravnine zračnosti.
+**Odabiri:** nisu potrebni; putanja alata pokriva cijeli model. Uz postavke granice obrade (Boundary), putanja alata za cijeli model obrezuje se na to područje te ga napušta i ponovno u njega ulazi preko sigurnosne ravnine.
 
-**Do not touch** na **Geometry > Boundary > Boundaries** štiti i plohe modela ili lance bridova u operaciji 3D Finish. Odaberite **Pick protected**, odaberite stavke, odaberite **Done**, postavite **Clearance**, a zatim pritisnite **Apply**. CamCraft ograničava područje završne obrade tako da cijeli sklop alata (rezni dio, drška i držač alata) ne dolazi u dodir sa zaštićenim stavkama na cijeloj visini, od dubina rezanja do ravnine zračnosti. Vrijednost Clearance pribraja se pozitivnoj vrijednosti **Stock to leave**. Konačna provjera obuhvaća rezove, ulaze, podizanja i spojne pomake brzim hodom; nesigurna putanja alata odbija se i ne može se postprocesirati. Zaštićene stavke ostaju istaknute dok je operacija odabrana.
+**Do not touch** na **Geometry > Boundary > Boundaries** štiti i plohe modela ili lance bridova u operaciji 3D Finish. Odaberite **Pick protected**, odaberite stavke, odaberite **Done**, postavite **Clearance**, a zatim pritisnite **Apply**. CamCraft ograničava područje završne obrade tako da cijeli sklop alata (rezni dio, drška i držač alata) ne dolazi u dodir sa zaštićenim stavkama na cijeloj visini, od dubina rezanja do sigurnosne ravnine. Vrijednost Clearance pribraja se pozitivnoj vrijednosti **Stock to leave**. Konačna provjera obuhvaća rezove, ulaze, podizanja i spojne pomake brzim hodom; nesigurna putanja alata odbija se i ne može se postprocesirati. Zaštićene stavke ostaju istaknute dok je operacija odabrana.
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Gornji Z / donji Z | vrh modela / dno modela: ravnina prvog prstena i ravnina posljednje razine |
-| Visine | Skok ispod visine zračnosti (Povrat Z) | isključeno |
+| Visine | Skok ispod sigurnosne visine (Povrat Z) | isključeno |
 | Prolazi | Uzorak | Parallel |
 | Prolazi | Visina šiljka | 0.05 |
 | Prolazi | Tolerancija tetive | Automatski: četvrtina visine šiljka |
@@ -137,13 +137,13 @@ Kada je uključeno **Entry positions (pre-drilled)**, svaka razina običnog niza
 
 **Boundary pass first** reže jedan prolaz uz rub rasterske putanje Parallel prije njezinih linija, s posmakom **Boundary feed**. Svaka linija tada počinje u materijalu koji je taj prolaz već izrezao, pa zahvaća samo širinu svojeg bočnog pomaka. Prolaz slijedi pravokutnik oko linija rasterske putanje. Za taj prolaz vrijede sljedeća ograničenja:
 
-- Radi samo s uzorkom Parallel. Svaki drugi uzorak odbija se dok je okvir uključen.
-- Potreban mu je kuglasti alat. Ravno vretenasto glodalo ili torusno glodalo odbija se dok je okvir uključen.
+- Radi samo s uzorkom Parallel. Svaki drugi uzorak odbija se dok je potvrdni okvir uključen.
+- Potreban mu je kuglasti alat. Ravno vretenasto glodalo ili torusno glodalo odbija se dok je potvrdni okvir uključen.
 - Pravokutnik mora biti rub područja koje linije režu. Okruglo područje ili područje u obliku slova L, kao i smjer zakrenut u odnosu na stranice područja, odbija se: prolaz bi ostavio dio ruba neizrezan. U poruci se navodi točka do koje prolaz ne dopire.
-- Početne i izlazne točke odbijaju se dok je okvir uključen.
-- Postavke granice obrade, odabrane plohe i stavke **Do not touch** obrezuju taj prolaz kao i svaki drugi pomak. Prolaz ne slijedi rub koji one stvaraju. Ako zarežu u rastersku putanju, operacija se odbija dok je okvir uključen: ublažite ih ili isključite okvir.
+- Početne i izlazne točke odbijaju se dok je potvrdni okvir uključen.
+- Postavke granice obrade, odabrane plohe i stavke **Do not touch** obrezuju taj prolaz kao i svaki drugi pomak. Prolaz ne slijedi rub koji one stvaraju. Ako zarežu u rastersku putanju, operacija se odbija dok je potvrdni okvir uključen: ublažite ih ili isključite potvrdni okvir.
 
-Isključite okvir da biste generirali operaciju bez tog prolaza.
+Isključite potvrdni okvir da biste generirali operaciju bez tog prolaza.
 
 **Chord tolerance** ograničava pogrešku kada prilagođene linije i lukovi slijede model. Odvojena je od postavke **Cusp height**, koja određuje razmak prolaza. Taj je redak skriven za Pencil, Corner i Geodesic, koji ne koriste ovu postavku.
 
@@ -155,11 +155,11 @@ Kada je uključeno **Ramp ring entries**, kosi ulaz na prstenu koji se ne može 
 
 **Gap link** (`gap_link`) određuje kako 3D Finish prelazi razmak između dionica na plohi. **Jump**, zadana vrijednost, zadržava preskok s povratom alata. **Straight** pokušava spojni pomak s posmakom na visinama vrha alata na krajevima dionica i provjerava volumen koji kugla pritom prijeđe u odnosu na model. Gdje bi ta linija rezala model, CamCraft zadržava spoj Jump. Straight stoga ne jamči neprekinut posmak preko svakog razmaka. Ovaj se izbor primjenjuje na dionice rasterske putanje; geodetski prstenovi zadržavaju svoje preskoke. Stariji projekti zadržavaju Jump.
 
-Kada je uključeno **Hop below clearance (Retract Z)**, spojni pomak između dvaju prstenova na istoj razini izvodi se na visini povrata alata. CamCraft provjerava taj spojni pomak u odnosu na model pomoću volumena koji kugla prijeđe. Ako bi spojni pomak dodirnuo model, izvodi se na visini zračnosti. Mijenja se samo visina tog spojnog pomaka. Spojni pomak koji ne dodiruje model zadržava visinu povrata. Spuštanje na sljedeći prsten provjerava se od visine koju spojni pomak koristi.
+Kada je uključeno **Hop below clearance (Retract Z)**, spojni pomak između dvaju prstenova na istoj razini izvodi se na visini povrata alata. CamCraft provjerava taj spojni pomak u odnosu na model pomoću volumena koji kugla prijeđe. Ako bi spojni pomak dodirnuo model, umjesto toga izvodi se na sigurnosnoj visini. Mijenja se samo visina tog spojnog pomaka. Spojni pomak koji ne dodiruje model zadržava visinu povrata. Spuštanje na sljedeći prsten provjerava se od visine koju spojni pomak koristi.
 
 S kuglastim glodalom nema dubine po koraku: razine se spuštaju za 2 x sqrt(polumjer alata x Cusp height), pa je šiljak ispod kugle približno jednak vrijednosti Cusp height (malo veći pri gruboj vrijednosti Cusp height).
 
-**Ravno vretenasto glodalo ili torusno glodalo (samo Waterline).** Odaberite uzorak Waterline i zadajte **Stepdown**. Svaka razina od Top do Bottom reže se kao cijele petlje oko izratka ravnim pomacima, isplaniranima prema stvarnom obliku glodala, pa na položitim dijelovima između razina ostaju tragovi stepenica. Alat se brzim hodom ne spušta niže od 1 mm iznad vrha modela i pripremka, a odande se s posmakom spušta i podiže. Razine se planiraju na uvezenoj mreži i provjeravaju u odnosu na nju, kao i kod kuglastog alata: zadana STEP mreža može ležati do 0.005 mm unutar stvarne plohe, pa putanja alata koja ne dira mrežu može za toliko zadirati u CAD model. Verifikacija (Verify) provjerava te rezove na neželjeno zarezivanje sa stvarnim glodalom i mjeri materijal koji ostaje za njima. Tragovi stepenica između razina prikazuju se kao napomena o šiljku i ne zaustavljaju postprocesiranje, pa se čisti Waterline može postprocesirati. Preostali materijal u kutu užem od glodala navodi se u poruci ("... mm left near move <n> where the flat or bull-nose cannot form the model" (materijal ostaje ondje gdje ravno ili torusno glodalo ne može oblikovati model)) i zaustavlja postprocesiranje: upotrijebite alat čiji polumjer odgovara kutu. Svaki drugi uzorak odbija ove alate i u poruci ih imenuje. Za njih se također odbijaju, uz poruku koja ih imenuje: popunjavanje otvora, kosi ulazi, ravni spojni pomaci preko razmaka, zadana tolerancija tetive, ograničenja područja, odabrane plohe, stavke 'Do not touch' te odabir početne ili izlazne točke.
+**Ravno vretenasto glodalo ili torusno glodalo (samo Waterline).** Odaberite uzorak Waterline i zadajte **Stepdown**. Svaka razina od Top do Bottom reže se kao cijele petlje oko izratka ravnim pomacima, isplaniranima prema stvarnom obliku glodala, pa na položitim dijelovima između razina ostaju tragovi stepenica. Alat se brzim hodom ne spušta niže od 1 mm iznad vrha modela i pripremka, a odande se s posmakom spušta i podiže. Razine se planiraju na uvezenoj mreži i provjeravaju u odnosu na nju, kao i kod kuglastog alata: zadana STEP mreža može ležati do 0.005 mm unutar stvarne plohe, pa putanja alata koja ne dira mrežu može najviše za toliko zadirati u CAD model. Verifikacija (Verify) provjerava te rezove na neželjeno zarezivanje sa stvarnim glodalom i mjeri materijal koji ostaje za njima. Tragovi stepenica između razina prikazuju se kao napomena o šiljku i ne zaustavljaju postprocesiranje, pa se čisti Waterline može postprocesirati. Preostali materijal u kutu užem od glodala navodi se u poruci ("... mm left near move <n> where the flat or bull-nose cannot form the model" (materijal ostaje ondje gdje ravno ili torusno glodalo ne može oblikovati model)) i zaustavlja postprocesiranje: upotrijebite alat čiji polumjer odgovara kutu. Svaki drugi uzorak odbija ove alate i u poruci ih imenuje. Za njih se također odbijaju, uz poruku koja ih imenuje: popunjavanje otvora, kosi ulazi, ravni spojni pomaci preko razmaka, zadana tolerancija tetive, ograničenja područja, odabrane plohe, stavke 'Do not touch' te odabir početne ili izlazne točke.
 
 ![CamCraft 3D paralelni prolazi završne obrade koji glatko teku preko sferne kupole kuglastim glodalom](../../../images/guide/op-3d-finish-parallel.png)
 
@@ -193,7 +193,7 @@ Uzorci, redoslijedom kojim su navedeni na popisu Pattern:
 
 {{ <icon name="op-deburr" /> }} ![Prikaz putanje alata koja prati izložene bridove 3D modela.](../../../operation-paths.svg#Deburr)
 
-**Namjena:** lomljenje izloženih bridova modela glodalom za skošenja: ruba otvorenog modela ili konveksnog pregiba na kojem se sastaju dvije plohe. Konus alata leži na slomljenom bridu. Odaberite ovu operaciju umjesto 2D Chamfer za lagano lomljenje vlastitih bridova modela na bilo kojoj visini; odaberite 2D Chamfer za skošenje zadane širine i kuta na odabranim bridovima.
+**Namjena:** lomljenje izloženih bridova modela glodalom za skošenja: ruba otvorenog modela ili konveksnog pregiba na kojem se sastaju dvije plohe. Konus alata leži na plohi lomljenja brida. Odaberite ovu operaciju umjesto 2D Chamfer za lagano lomljenje vlastitih bridova modela na bilo kojoj visini; odaberite 2D Chamfer za skošenje zadane širine i kuta na odabranim bridovima.
 
 **Odabiri:** lanci bridova odabiru samo izložene bridove na tim lancima. Uz cijeli model ili uz odabire koji ne sadrže nijedan lanac bridova, Deburr sam pronalazi bridove. Odabiri ploha određuju model; ne ograničavaju hod alata na tu plohu. Postavke granice obrade odbijaju se: nema područja koje bi se ograničilo. Dimenzije i broj prolaza nalaze se na kartici Geometry; nema zasebne kartice Passes ni Lead in / Lead out.
 
@@ -224,7 +224,7 @@ Najmanji kut brida uklanja blage konveksne pregibe iz automatskog skupa bridova.
 
 Postavka **Unreachable edges** određuje postupanje s bridovima strmijima od onih koje konus može dosegnuti. Opcija **Skip with note** ostavlja te bridove i javlja broj preskočenih. **Refuse** zaustavlja generiranje, navodi njihov broj i ne ostavlja nikakvu putanju alata. Bridovi izvan visinskog prozora ne broje se. Pročitajte napomene prije postprocesiranja.
 
-**Česta odbijanja:** "Deburr rides its cone over the edge - it needs a chamfer mill" (Deburr vodi konus alata po bridu - potrebno je glodalo za skošenja); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (lomljenje seže toliko mm uz bok konusa, a alat ima toliko mm žlijeba); "deburr found no exposed edge inside the programmed window" (Deburr nije pronašao nijedan izloženi brid unutar programiranog prozora); "deburr clearance plane below the window top - the plunge would start inside the cut" (sigurnosna ravnina za Deburr niža je od vrha prozora - poniranje bi počelo unutar reza).
+**Česta odbijanja:** "Deburr rides its cone over the edge - it needs a chamfer mill" (Deburr vodi konus alata po bridu - potrebno je glodalo za skošenja); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (lomljenje seže toliko mm uz bok konusa, a alat ima toliko mm duljine rezne oštrice); "deburr found no exposed edge inside the programmed window" (Deburr nije pronašao nijedan izloženi brid unutar programiranog prozora); "deburr clearance plane below the window top - the plunge would start inside the cut" (sigurnosna ravnina za Deburr niža je od vrha prozora - poniranje bi počelo unutar reza).
 
 Deburr prima početnu točku i izlaznu točku. Lanac najbliži početnoj točki reže se prvi, počevši od kraja najbližeg toj točki. Lanac najbliži izlaznoj točki reže se zadnji. Nemoguć odabir odbija se, a poruka ga navodi po imenu. To uključuje početnu točku i izlaznu točku na istom lancu dok preostaju drugi lanci.
 

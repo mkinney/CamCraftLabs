@@ -193,7 +193,7 @@ Poruku koja navodi neko mjesto možete kliknuti kako bi se to mjesto prikazalo u
 
 Potopna elektroerozija (die-sink EDM) erodira kalupnu šupljinu tako da oblikovanu elektrodu posmiče prema dolje po Z u obradak; ploha elektrode preslikava se u dio, uvećana za radni razmak. CamCraft ima dvije vrste operacija potopne erozije: **Sinker Burn**, poniranje do dubine (uz neobavezno orbitiranje na dnu), i **Sinker Side Burn**, isto poniranje nakon kojeg slijedi jedan bočni pomak koji potiskuje jednu stijenku prema van.
 
-**Stroj za potopnu elektroeroziju.** Obje vrste trebaju postavu čija datoteka s opisom stroja deklarira vrstu `sinker_edm`, a ta datoteka mora navoditi os Z ("Z axis: required for a sinker EDM machine"). Ne isporučuje se nijedna datoteka stroja za potopnu eroziju. Grupa **Sinker EDM** na vrpci prikazuje se samo kada je takav stroj postavljen. Na bilo kojem drugom stroju operacija se odbija ("a Sinker Burn operation is sinker EDM work; the setup's machine is a ... - mount a sinker EDM first"), a stroj za potopnu eroziju ne prihvaća glodanje, tokarenje, rezanje plazmom ni obradu žicom.
+**Stroj za potopnu elektroeroziju.** Obje vrste trebaju stezanje čija datoteka s opisom stroja deklarira vrstu `sinker_edm`, a ta datoteka mora navoditi os Z ("Z axis: required for a sinker EDM machine"). Ne isporučuje se nijedna datoteka stroja za potopnu eroziju. Grupa **Sinker EDM** na vrpci prikazuje se samo kada je takav stroj postavljen. Na bilo kojem drugom stroju operacija se odbija ("a Sinker Burn operation is sinker EDM work; the setup's machine is a ... - mount a sinker EDM first"), a stroj za potopnu eroziju ne prihvaća glodanje, tokarenje, rezanje plazmom ni obradu žicom.
 
 **Elektroda je alat iz biblioteke.** Za razliku od žice, elektroda je alat vrste **Sinker electrode** u biblioteci alata. Njezina ploha može biti pravokutni blok oštrih kutova ili zatvorena kontura izvučena po Z. MCP naredba `electrode_from_faces` izvodi elektrodu iz ploha kalupne šupljine, uključujući zaobljene džepove, L-oblike i zakrenute pravokutnike. Pomoću `list_features` prepoznajte vodoravno dno i svaku ravnu okomitu stijenku. Navedite te odabire, `undersize` ili id za `condition` stroja (ne oboje), vrijednost `stub` držača alata i odmak `pickup`. Neobavezni radijus `orbit` također smanjuje konturu elektrode. Provjera erodiranja primjenjuje radni razmak režima obrade na izvedenu plohu. Na stranici alata:
 
@@ -300,7 +300,7 @@ Pri pritisku na **Apply** ili pri stvaranju, za brojeve bočnog erodiranja (svak
 
 Pri pritisku na **Generate**, o stroju i režimu obrade (u porukama bočnog erodiranja stoji "Sinker Side Burn"):
 
-- "a Sinker Burn burns on a sinker EDM; the setup's machine is a ..." (Sinker Burn erodira na uronskom EDM stroju; stroj u postavci je ...);
+- "a Sinker Burn burns on a sinker EDM; the setup's machine is a ..." (Sinker Burn erodira na uronskom EDM stroju; stroj u stezanju je ...);
 - "the Sinker Burn names no EDM condition - name one of machine ...'s conditions (its spark gap places the electrode)" (Sinker Burn ne imenuje nijedan EDM režim obrade - imenujte jedan od režima stroja ...; njegov međuelektrodni razmak određuje položaj elektrode) - upišite ga na kartici Geometry;
 - "machine ... states no EDM section, so no condition \"...\"" (stroj ... nema EDM odjeljak, pa nema ni režima obrade "...") - dodajte odjeljak `edm` s `conditions` u datoteku s opisom stroja;
 - "machine ... states no EDM condition \"...\"" (stroj ... ne navodi EDM režim obrade "...") - taj ID nije u datoteci s opisom stroja;

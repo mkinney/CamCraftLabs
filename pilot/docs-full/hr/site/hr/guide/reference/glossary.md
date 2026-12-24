@@ -53,7 +53,7 @@ Svaka natuknica navodi kako CamCraft koristi pojam i povezuje na stranicu vodič
 
 **Postprocesor.** Skripta `.cps` koja operacije pretvara u NC program za jednu upravljačku jedinicu. Stezanje odabire svoj postprocesor na stranici Post ili učitava vlastiti naredbom **Load post (.cps)**. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#post-processors).
 
-**Smanjena vjernost.** STEP model uvezen s grubljom mrežom od one koju uvoznik jamči. Stranica modela to označava, a provjera programa prije postprocesiranja odbija postprocesiranje na temelju ocjena za koje ne može jamčiti dok se model ponovno ne uveze s većim proračunom koraka. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Smanjena vjernost.** STEP model uvezen s grubljom mrežom od one koju uvoznik jamči. Stranica modela to označava, a provjera programa prije postprocesiranja odbija postprocesiranje na temelju ocjena za koje ne može jamčiti dok se model ponovno ne uveze s većim ograničenjem broja STEP faceta. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Odbijanje.** CamCraft odbija radnju koju ne može učiniti sigurnom. Odbijeno postprocesiranje, izmjena ili generiranje ne zapisuje ništa i navodi razlog; to nije rušenje programa. Pogledajte [Kako čitati odbijanje](@/guide/reference/refusals.md).
 

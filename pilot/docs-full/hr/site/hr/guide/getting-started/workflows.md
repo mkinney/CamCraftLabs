@@ -1,6 +1,6 @@
 +++
 title = "Uobičajeni tijekovi rada"
-description = "Upute za zadatke, od poravnavanja bloka do ponovnog postprocesiranja za drugi stroj."
+description = "Upute za zadatke, od poravnavanja čela bloka do ponovnog postprocesiranja za drugi stroj."
 weight = 4
 aliases = ["guide/workflows/"]
 +++
@@ -88,7 +88,7 @@ Na stolu za plazmu: kliknite gumb za način rada stroja i odaberite **Plasma cut
 
 ## Korištenje biblioteke alata
 
-Izbornik **Tools** može izvesti biblioteku (**Export library…**), a **Import library…** je učitava natrag, pa se alati ponovno koriste u različitim poslovima.
+**Tools** može izvesti biblioteku (**Export library…**), a **Import library…** je učitava natrag, pa se alati ponovno koriste u različitim poslovima.
 
 ## Spremanje rasporeda ploča
 

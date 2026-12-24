@@ -18,7 +18,7 @@ Plavo je prikazano kretanje u operaciji, a sivo obradak. Shema nije generirana N
 
 ## Stroj, alat i postprocesor
 
-**Laserski rezač.** Laser Profile treba postavku čiji je stroj laserski rezač (vrsta stroja `laser`, pogledajte [Strojevi](@/guide/check-and-post/machines.md)).
+**Laserski rezač.** Laser Profile treba stezanje čiji je stroj laserski rezač (vrsta stroja `laser`, pogledajte [Strojevi](@/guide/check-and-post/machines.md)).
 
 **Laserska glava.** Alat je **Laser head**, a njegov je promjer širina reza. Početni katalog sadrži `LZ-KERF-020` (širina reza 0.2 mm). Druga vrsta alata odbija se ("a laser profile mounts a laser head, not a ... - its diameter is the kerf width").
 
@@ -41,7 +41,7 @@ Postprocesor odbija, uz poruku koja to imenuje, odsječak bez snage lasera (puta
 | Geometry | Smjer | Vanjska kontura CW, rupe CCW; ili Reversed: vanjska kontura CCW, rupe CW |
 | Geometry | Strana otvorene dionice | Na središnjoj liniji |
 | Geometry | Lukove slati kao linije | isključeno (tolerancija linija 0.01 kad je uključeno) |
-| Visine | Sigurna visina (zraka isključena) / Vrh lima / Dno lima | iz postavke |
+| Visine | Sigurna visina (zraka isključena) / Vrh lima / Dno lima | iz stezanja |
 | Prolazi | Držanje mostićima | isključeno |
 | Prilaz / izlaz alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
 | Prilaz / izlaz alata (Lead in / Lead out) | Duljina prilaza / Duljina izlaska | 2 / 1 |

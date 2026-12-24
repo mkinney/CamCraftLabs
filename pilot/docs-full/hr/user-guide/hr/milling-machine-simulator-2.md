@@ -22,9 +22,9 @@ Vrijednosti koje nisu poznate označene su s EXAMPLE u datoteci s opisom stroja 
 
 ## Priprema posla u CamCraftu
 
-1. **Stroj:** za postavku odaberite `Horizontal 5-axis A/B (G550-style, MMS2)`. Njegov je postprocesor `Fanuc`.
+1. **Stroj:** za stezanje odaberite `Horizontal 5-axis A/B (G550-style, MMS2)`. Njegov je postprocesor `Fanuc`.
 2. **Opcija postprocesora:** u opcijama postprocesora Fanuc (grupa "Behavior") postavite **Tool offset words** na **Mounted tool**. Igra uzima duljinu i polumjer alata koji je u vretenu, pa postprocesor tada ispisuje `G43`, `G43.4` i `G41`/`G42` bez riječi `H` i bez riječi `D`. Uz tu opciju postprocesor odbija kompenzaciju trošenja alata: igra primjenjuje puni polumjer alata. Iz naredbenog retka: `--option toolOffsetWords=mounted`.
-3. **Nultočka obratka (WCS):** X, Y i Z u programu moraju biti jednaki onima u igri pri A0 B0. Zakrenite WCS postavke tako da:
+3. **Nultočka obratka (WCS):** X, Y i Z u programu moraju biti jednaki onima u igri pri A0 B0. Zakrenite WCS stezanja tako da:
    - WCS X ide uzduž osi X stroja (slijeva nadesno kad ste okrenuti prema stolu);
    - WCS Y usmjerena je prema gore, iz plohe stola (za dio modeliran sa Z prema gore, WCS Y je +Z modela);
    - WCS Z usmjerena je od dijela prema vretenu (vodoravno).

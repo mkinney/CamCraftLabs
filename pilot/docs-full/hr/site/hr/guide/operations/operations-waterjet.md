@@ -18,7 +18,7 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 
 ## Stroj, alat i postprocesor
 
-**Stroj za rezanje vodenim mlazom.** Za Waterjet Profile potrebna je postavka čiji je stroj stroj za rezanje vodenim mlazom (pogledajte [Strojevi](@/guide/check-and-post/machines.md)).
+**Stroj za rezanje vodenim mlazom.** Za Waterjet Profile potrebno je stezanje čiji je stroj stroj za rezanje vodenim mlazom (pogledajte [Strojevi](@/guide/check-and-post/machines.md)).
 
 **Mlaznica.** Alat je **Waterjet nozzle**, a njezin je promjer jednak širini reza. Druga vrsta alata odbija se ("a waterjet profile mounts a waterjet nozzle, not a ... - its diameter is the kerf width" (za profil rezan vodenim mlazom montira se mlaznica za vodeni mlaz, a ne drugi alat – njezin je promjer širina reza)).
 
@@ -39,7 +39,7 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 | Geometry | Smjer | Vanjska kontura CW, rupe CCW; ili Reversed: vanjska kontura CCW, rupe CW |
 | Geometry | Strana otvorene dionice | Na središnjoj liniji |
 | Geometry | Lukove slati kao linije | isključeno (tolerancija linija 0.01 kad je uključeno) |
-| Visine | Sigurnosna visina (mlaz isključen) / Vrh lima / Dno lima | iz postavke |
+| Visine | Sigurnosna visina (mlaz isključen) / Vrh lima / Dno lima | iz stezanja |
 | Prolazi | Držanje mostićima | isključeno |
 | Prilaz / izlaz alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
 | Prilaz / izlaz alata (Lead in / Lead out) | Duljina prilaza / Duljina izlaska | 3 / 2 |

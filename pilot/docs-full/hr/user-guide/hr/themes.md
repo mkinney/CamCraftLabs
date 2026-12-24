@@ -50,7 +50,7 @@ Učitavač odbija datoteku, uz navođenje njezina naziva, kada boja nije `#rrggb
 | `axis_y` | Os Y gumba Axes i ručke |
 | `axis_z` | Os Z gumba Axes i ručke |
 | `viewport_hover` | Točka prelaska pokazivačem na kocki pogleda i faceta obrađenog dijela iznad koje je pokazivač |
-| `overlay_panel` | Pozadina ploče s napretkom generiranja iznad 3D prikaza |
+| `overlay_panel` | Pozadina ploče s napretkom generiranja preko 3D prikaza |
 | `overlay_edge` | Kontura ploče s napretkom generiranja |
 | `overlay_text` | Tekst okvira napretka generiranja te okvir i tekst naznake za ispuštanje datoteke |
 | `overlay_track` | Podloga trake napretka generiranja |

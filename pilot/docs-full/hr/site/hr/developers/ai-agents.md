@@ -89,7 +89,7 @@ Rad s agentima dobro se širi na više računala ako svako od njih ima vlastiti 
 
 - Neka **podagenti** izvode provjere, preglede i istraživanja dok glavna sesija nastavlja planirati; njihovi se rezultati vraćaju kao kratak sažetak.
 - **Nikada ne pregledavajte vlastitu izmjenu** s agentom koji ju je napisao – neovisni recenzent pronalazi ono što autorov kontekst skriva.
-- Koristite **jači model za posao sigurnosne razine** (putanje alata, postprocesore, simulaciju, geometriju), a jeftinije za provjere formalnosti PR-a (obveznih priloga i podataka) i trijažu.
+- Koristite **jači model za posao sigurnosne razine** (putanje alata, postprocesore, simulaciju, geometriju), a jeftinije za provjere dokumentacije PR-a i trijažu.
 - Upute podagentima neka budu konkretne: broj prijave ili PR-a, što provjeriti i što ne dirati.
 
 ## Ne programirate? Načini da pomognete bez agenta
@@ -162,7 +162,7 @@ Svatko ovdje daje svoje vrijeme i svaki doprinos pomaže: komentar, test na vaš
 
 **Moje je računalo malo ili sporo.** Radite na jednoj po jednoj prijavi u jednom radnom stablu (worktree), instalirajte sccache i uklonite radna stabla nakon spajanja njihovih PR-ova. Testiranje i prijavljivanje pomažu jednako kao i kod.
 
-**Imam CNC stroj, ali nemam razvojno okruženje.** Vlasnici CNC strojeva među najkorisnijim su pomagačima: stvarne upravljačke jedinice otkrivaju ono što testovi ne mogu. Pogledajte „Imam CNC stroj“ iznad i na Discordu napišite što imate; šaljemo male programe za provjeru (uvijek ih prvo izvedite kao rez u zraku ili probni hod na suho).
+**Imam CNC stroj, ali nemam razvojno okruženje.** Vlasnici CNC strojeva među najkorisnijim su pomagačima: stvarne upravljačke jedinice otkrivaju ono što testovi ne mogu. Pogledajte „Imam CNC stroj“ iznad i na Discordu napišite što imate; šaljemo male programe za provjeru (uvijek ih prvo izvedite kao rez u zraku ili probni hod bez rezanja).
 
 **Sve mi je ovo previše. Odakle uopće početi?** Pozdravite nas na Discordu i recite nam što imate i u čemu uživate. Netko će vam pokazati jednu malu stvar. Svaki je suradnik ovdje počeo s jednom malom prijavom.
 

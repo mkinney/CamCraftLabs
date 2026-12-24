@@ -43,7 +43,7 @@ Stranica operacije grupira njezine postavke na karticama. Pojedina vrsta prikazu
 Kartice su:
 
 - **Geometry:** alat i ono što se reže. Odaberite plohe, rubove ili petlje u prozoru prikaza, zatim postavite ograničenje obrade, odmak, produljenje i dodatne ili otvorene granice obrade ondje gdje vrsta ima područje. Kad je **Source** postavljeno na Selection, gumb **Align WCS (3-2-1)** prikazuje se samo za vrste koje prihvaćaju odabir baza (ravna ploha, lanac ravnih rubova i vrh ili provrt). Rotacijska strujna obrada, Rotacijska vođena obrada, Višeosno konturno glodanje, Kontura žicom, Erozija upuštanjem i Bočna erozija upuštanjem ne prihvaćaju takve odabire, pa ne prikazuju gumb.
-- **Heights:** visina zračnosti, visina povrata, gornja i donja visina te od čega se svaka mjeri.
+- **Heights:** sigurnosna visina, visina povrata, gornja i donja visina te od čega se svaka mjeri.
 - **Passes:** bočni pomak, dubina po koraku, dodatak za završnu obradu i vlastite postavke strategije te vrste.
 - **Lead in / Lead out:** kako alat radi prilaz, kako se kreće između razina i izlazi iz reza te spojni pomaci između rezova.
 - **Feeds:** broj okretaja vretena i brzine posmaka.
@@ -62,8 +62,8 @@ Svaka stranica koja prihvaća odabir iz prozora prikaza (geometrija operacije, g
 - **Ploha je cijela ploha.** Klik bilo gdje na ravnoj plohi ili na glatkoj zakrivljenoj stijenci odabire je cijelu, a nikad jedan od trokuta kojima je model iscrtan.
 - **Klik uzima jednu plohu; dvoklik uzima tangencijalne plohe.** Običan klik odabire jednu plohu ispod pokazivača. Dvoklik dodaje plohe koje se na nju nastavljaju bez pregiba (zaobljenje i stijenke koje ono spaja), u istom koraku poništavanja kao i prvi klik. Savjet načina Face to i kaže: "Click: one face · Double-click: tangent faces" (Klik: jedna ploha · Dvoklik: tangencijalne plohe). Odabir okvirom uzima po jednu stavku za svaku ravnu ili zakrivljenu plohu. **Do not touch** slijedi isto pravilo: klik štiti jednu plohu, a dvoklik štiti tangencijalni pojas.
 - **Rub je stvarni rub modela:** mjesto gdje se dvije plohe sastaju na pregibu ili otvoreni obrub plošnog tijela. Linije između trokuta unutar plohe ili oko glatke stijenke nikad se ne mogu odabrati.
-- **Točka je kut** u kojem se sastaju bridovi modela ili kraj otvorenog brida. Vrh unutar plohe ili uzduž zaobljenog brida nije točka.
-- **Samo ono što vidite.** Klik uzima površinu koja je sprijeda, a brid ili kut samo ako je ondje vidljiv. Kroz nju se ne odabire ništa što je iza dijela; zakrenite pogled da to dohvatite.
+- **Točka je kut** u kojem se sastaju bridovi modela ili kraj otvorenog brida. Vrh unutar plohe ili uzduž kružnog brida nije točka.
+- **Samo ono što vidite.** Klik uzima površinu koja je sprijeda, a brid ili kut samo ako je ondje vidljiv. Kroz dio se ne odabire ništa što je iza njega; zakrenite pogled da to dohvatite.
 - **Samo ono što stranica traži.** U blizini značajke kut ima prednost pred bridom, a brid pred plohom, ali samo među vrstama koje stranica prihvaća: ravnina se odabire plohom, pa se nikad ne hvata za brid.
 
 Način Edge odabire plohu između bridova kada pod pokazivačem nema brida; Alt+klik (Option+klik na macOS-u) odabire jedan segment brida umjesto cijelog lanca. Isto pravilo vrijedi za odabire koje AI agent obavlja preko MCP-a prema ID-u značajke: ID koji se klikom ne bi mogao odabrati odbija se, a poruka o odbijanju navodi ga po nazivu.

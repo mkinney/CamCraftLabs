@@ -18,7 +18,7 @@ weight = 5
 
 **Bušenje u koracima.** U dubokoj rupi svrdlo se između koraka djelomično ili potpuno izvlači kako bi se uklonila strugotina i kako bi rashladno sredstvo moglo doći do vrha. Rupi dubljoj od nekoliko promjera to je obično potrebno.
 
-**Zrak, uljna maglica ili obilno hlađenje.** Obilno dovođena rashladna tekućina hladi i ispire strugotine te je prikladna za čelik i duboke rezove. Uljna maglica je blaže hlađenje. Mlaz zraka uklanja strugotine i izbjegava toplinski šok tvrdog metala koji nastaje pri isprekidanom dovodu rashladnog sredstva, pa je čest izbor za aluminij i plastiku. Rashladno sredstvo kroz alat dovodi tekućinu do vrha alata u dubokom provrtu.
+**Zrak, maglica ili obilno hlađenje.** Obilno dovođena rashladna tekućina hladi i ispire strugotine te je prikladna za čelik i duboke rezove. Maglica je blaže hlađenje. Mlaz zraka uklanja strugotine i izbjegava toplinski šok tvrdog metala koji nastaje pri isprekidanom dovodu rashladnog sredstva, pa je čest izbor za aluminij i plastiku. Rashladno sredstvo kroz alat dovodi tekućinu do vrha alata u dubokom provrtu.
 
 ## Što CamCraft radi
 
