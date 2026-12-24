@@ -183,6 +183,7 @@ mod tests {
             a: mid,
             b: mid,
             mid,
+            normals: None,
         }
     }
 

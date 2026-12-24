@@ -332,6 +332,7 @@ fn edges(s: &Solid, face: &[usize], shapes: &[Shape]) -> Vec<Edge> {
                 a,
                 b,
                 mid,
+                normals: None,
             });
         }
     }

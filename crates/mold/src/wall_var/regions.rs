@@ -11,7 +11,8 @@ use crate::sample::dist;
 use machinability::geom::{V, scale, sub};
 use std::collections::BTreeSet;
 
-/// The faces that are no main wall: the marked flow `leaders`, the bosses and the ribs.
+/// The faces that are no main wall: the marked flow `leaders`, the bosses, the ribs and the rounds
+/// in the corner of two walls. `p` has the nominal wall of the rule (`with_nominal`).
 pub(super) fn no_wall(p: &Part, leaders: &[usize]) -> BTreeSet<usize> {
     let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
     for b in p.bosses {
@@ -20,6 +21,7 @@ pub(super) fn no_wall(p: &Part, leaders: &[usize]) -> BTreeSet<usize> {
     for r in crate::ribs::find(p.brep, p.field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
+    out_of_it.extend(crate::round_radius::root_rounds(p.brep, p.nominal));
     out_of_it
 }
 
@@ -47,13 +49,60 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         out_of_it: no_wall(p, leaders),
         pairs: taper::pairs(p),
     };
-    let earlier = regions_by(p, &common, By::Earlier);
+    let field = p.field;
+    let by_the_ball = (0..field.samples.len())
+        .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &common.out_of_it))
+        .filter_map(|i| field.wall(i).filter(|t| *t <= common.top).map(|t| (i, t)))
+        .collect();
+    let earlier = regions_by(p, &common, By::Earlier, by_the_ball);
     let mut out = Vec::new();
-    if taper::for_the_added(p, &mut common) {
-        out = regions_by(p, &common, By::Added);
+    if let Some(all) = taper::for_the_added(p, &mut common) {
+        let every: Vec<usize> = (0..all.len()).collect();
+        for g in Walls::new(p, &all).groups(&every) {
+            let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
+            common.pairs.ledges_of(p, &region);
+        }
+        out = regions_by(p, &common, By::Added, all);
     }
     out.extend(earlier);
     Ok(out)
+}
+
+/// The wall measures of a rule, for the groups of like thickness.
+struct Walls {
+    /// (sample, thickness, the point across the wall)
+    at: Vec<(usize, f64, V)>,
+    /// The two points of each measure.
+    points: Vec<(V, V)>,
+    near: f64,
+}
+
+impl Walls {
+    fn new(p: &Part, all: &[(usize, f64)]) -> Walls {
+        let of = |i: usize| &p.field.samples[i];
+        let across = |i: usize, t: f64| sub(of(i).p, scale(of(i).n, t));
+        let at: Vec<_> = all.iter().map(|&(i, t)| (i, t, across(i, t))).collect();
+        Walls {
+            points: at.iter().map(|w| (of(w.0).p, w.2)).collect(),
+            at,
+            near: NEAR * p.field.spacing,
+        }
+    }
+
+    /// True when two measures are beside each other and as thick.
+    fn like(&self, a: usize, b: usize) -> bool {
+        let ((ti, tj), (point, across)) = ((self.at[a].1, self.at[b].1), self.points[a]);
+        let q = self.points[b].0;
+        let d = dist(point, q).min(dist(across, q));
+        let t = ti.min(tj);
+        d <= self.near && (ti - tj).abs() <= (LIKE_SHARE * t + LIKE_SLOPE * d).min(LIKE_MOST * t)
+    }
+
+    /// The groups of like thickness among the measures `of`, as places in that list.
+    fn groups(&self, of: &[usize]) -> Vec<Vec<usize>> {
+        let points: Vec<(V, V)> = of.iter().map(|&k| self.points[k]).collect();
+        near::cluster_near(&points, self.near, |a, b| self.like(of[a], of[b]))
+    }
 }
 
 /// What both rules that pick the main walls use: the thickest a main wall may be, the share of
@@ -67,52 +116,27 @@ pub(super) struct Common {
     pub(super) pairs: taper::Pairs,
 }
 
-/// The main wall regions of the part by the rule `by`. Both rules leave the heights of rims and
-/// ledges out of the regions, but count the share of a region over all measures, those heights
-/// too: without them the width of a low rib passed the share (the ruling on CamCraftLabs#1080).
+/// The main wall regions of the part by the rule `by`, from `all` its wall measures (sample,
+/// thickness). Both rules leave the heights of rims and ledges out of the regions, but count the
+/// share of a region over all measures, those heights too: without them the width of a low rib passed the share (the ruling on CamCraftLabs#1080).
 /// In the earlier rule a left-out measure beside a region and as thick counts for it: the samples
 /// at the corners of its own skin, counted against it only, took a thick end under the share. That
 /// rule also needs the share of the measures that are left in, so that these samples lift no lip
 /// over it.
 /// Both keep a region behind a taper at an end of the part at any share: the pair of its skins and
 /// the taper are the evidence, not its area (CamCraftLabs#1068).
-fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
+fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<Region> {
     let field = p.field;
-    let (top, pad, pairs) = (common.top, common.pad, &common.pairs);
-    let at = (0..field.samples.len())
-        .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &common.out_of_it))
-        .collect::<Vec<_>>();
-    let all: Vec<(usize, f64)> = match by {
-        By::Earlier => at
-            .iter()
-            .filter_map(|&i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
-            .collect(),
-        By::Added => pair::measures(p, &at, top),
-    };
+    let (pad, pairs) = (common.pad, &common.pairs);
     // The measures of `all` that are the height of a rim or a ledge, and the others.
     let (rims, kept): (Vec<usize>, Vec<usize>) =
         (0..all.len()).partition(|&k| pairs.ledge[all[k].0]);
-    // (sample, thickness, the point across the wall)
-    let walls: Vec<(usize, f64, V)> = all
-        .iter()
-        .map(|&(i, t)| {
-            let s = &field.samples[i];
-            (i, t, sub(s.p, scale(s.n, t)))
-        })
-        .collect();
-    let measures = drafted(p, &kept.iter().map(|&k| walls[k]).collect::<Vec<_>>());
-    let near = NEAR * field.spacing;
-    let points: Vec<(V, V)> = walls.iter().map(|w| (field.samples[w.0].p, w.2)).collect();
-    let like = |a: usize, b: usize| {
-        let ((i, ti, across), (j, tj, _)) = (walls[a], walls[b]);
-        let q = field.samples[j].p;
-        let d = dist(field.samples[i].p, q).min(dist(across, q));
-        let t = ti.min(tj);
-        d <= near && (ti - tj).abs() <= (LIKE_SHARE * t + LIKE_SLOPE * d).min(LIKE_MOST * t)
-    };
-    let of_kept: Vec<(V, V)> = kept.iter().map(|&k| points[k]).collect();
-    let groups = near::cluster_near(&of_kept, near, |a, b| like(kept[a], kept[b]));
-    let beside = near::beside(&points, (&kept, &rims), near, like);
+    let walls = Walls::new(p, &all);
+    let measures = drafted(p, &kept.iter().map(|&k| walls.at[k]).collect::<Vec<_>>());
+    let groups = walls.groups(&kept);
+    let beside = near::beside(&walls.points, (&kept, &rims), walls.near, |a, b| {
+        walls.like(a, b)
+    });
     let areas = match by {
         By::Earlier => Vec::new(),
         By::Added => pair::areas(p, &all),

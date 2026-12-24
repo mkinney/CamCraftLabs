@@ -3,7 +3,8 @@
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
 //! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
 //! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`),
-//! or the width of a bar that is thinner the other way (`bar`).
+//! one to the round in the corner of two walls (`root_rounds`), or the width of a bar that is
+//! thinner the other way (`bar`).
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -23,6 +24,7 @@ use std::collections::BTreeSet;
 
 mod bar;
 mod drafted;
+mod land;
 mod leader;
 mod near;
 mod pair;

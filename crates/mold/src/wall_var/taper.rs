@@ -82,15 +82,14 @@ fn runs_across(p: &Part, i: usize) -> bool {
     dot(p.field.samples[i].n, p.settings.pull).abs() >= ACROSS
 }
 
-/// Makes `common` ready for the added measure of CamCraftLabs#1053; false when no measure is of the
-/// land behind a taper (`behind`). That measure speaks for nothing else, so a part without one needs
-/// none of its work.
+/// Makes `common` ready for the added measure of CamCraftLabs#1053 and gives its wall measures; None
+/// when no measure is of the land behind a taper (`behind`). That measure speaks for nothing else, so a
+/// part without one needs none of its work.
 ///
 /// Molded lettering is left out for it: it fills the part under the strokes of a raised label and
 /// made the label a wall at some spacings (keychain test part, review of CamCraftLabs#1063). The
-/// earlier rule never did, and stays as it was. The ledges are found among the samples that the ball
-/// of the field does not measure too.
-pub(super) fn for_the_added(p: &Part, common: &mut Common) -> bool {
+/// earlier rule never did, and stays as it was.
+pub(super) fn for_the_added(p: &Part, common: &mut Common) -> Option<Vec<(usize, f64)>> {
     let field = p.field;
     let mut within: Vec<(usize, f64)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL)
@@ -98,7 +97,7 @@ pub(super) fn for_the_added(p: &Part, common: &mut Common) -> bool {
         .filter(|r| r.1 <= common.top && !on(field, r.0, &common.out_of_it))
         .collect();
     if !behind(p, &within, &common.pairs).contains(&true) {
-        return false;
+        return None;
     }
     for island in (crate::text_find::find(p.brep).into_iter()).flat_map(|l| l.islands) {
         common.out_of_it.insert(island.cap);
@@ -106,19 +105,28 @@ pub(super) fn for_the_added(p: &Part, common: &mut Common) -> bool {
     }
     within.retain(|r| !on(field, r.0, &common.out_of_it));
     if !behind(p, &within, &common.pairs).contains(&true) {
-        return false;
+        return None;
     }
-    let pairs = &mut common.pairs;
-    for (i, t) in within {
-        if field.wall(i).is_none() && runs_across(p, i) {
-            pairs.narrow[i] = super::rim::is_narrow(p, i, p.nominal, &pairs.skins);
-            pairs.ledge[i] = super::rim::is_ledge(p, i, t, pairs);
-        }
-    }
-    true
+    let at: Vec<usize> = within.iter().map(|r| r.0).collect();
+    Some(super::pair::measures(p, &at, common.top))
 }
 
 impl Pairs {
+    /// Finds the ledges among the measures `region` that the ball of the field does not give, when
+    /// one of them is of the land behind a taper: the added measure drops every other region, with or
+    /// without its ledges, and asking each sample took a sixth of the check of a mold half.
+    pub(super) fn ledges_of(&mut self, p: &Part, region: &[(usize, f64)]) {
+        if !behind(p, region, self).contains(&true) {
+            return;
+        }
+        for &(i, t) in region {
+            if p.field.wall(i).is_none() && runs_across(p, i) {
+                self.narrow[i] = super::rim::is_narrow(p, i, p.nominal, &self.skins);
+                self.ledge[i] = super::rim::is_ledge(p, i, t, self);
+            }
+        }
+    }
+
     /// True when the taper `run` (its skins, `Skins::slope_run`) joins the skin `top` of a wall `t`
     /// thick to the wall it rises from: a skin next to the run carries a wall to the same skin `g`
     /// across, thinner than `t` by more than LIKE_MOST. A bevel that slopes away from `top` to the
