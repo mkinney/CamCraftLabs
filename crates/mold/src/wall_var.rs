@@ -30,6 +30,7 @@ mod near;
 mod pair;
 mod regions;
 mod rim;
+mod rises;
 mod skin;
 mod solid;
 mod taper;
