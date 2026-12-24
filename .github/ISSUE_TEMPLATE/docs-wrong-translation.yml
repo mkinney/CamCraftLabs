@@ -1,0 +1,43 @@
+# A wrong translation on a docs page (CamCraftLabs#1108). The links of each page open this form with the page, the language
+# and the segment filled in: tools/docs-i18n/report.py uses the ids below, and a test compares them.
+name: Wrong translation
+description: Say that a sentence of a translated docs page is wrong, and give the better wording
+title: "docs translation: "
+labels: ["docs-feedback", "documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The translated pages are a preview in CamCraftLabs. They are not the official CamCraft or SolidCraft docs.
+        Write in any language. Do not write an e-mail address or other private data.
+  - type: input
+    id: page
+    attributes:
+      label: "Page"
+      description: "The link on the page fills it in."
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: "Language"
+      description: "The link on the page fills it in."
+    validations:
+      required: true
+  - type: input
+    id: segment
+    attributes:
+      label: "Segment"
+      description: "The id of the paragraph. The flag after a paragraph fills it in."
+  - type: textarea
+    id: paragraph
+    attributes:
+      label: "The wrong sentence, as it is now"
+      description: "Copy it from the page when \"Segment\" is empty, or when only one sentence of the paragraph is wrong."
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "The better wording"
+      description: "For the sentence above, or for the whole paragraph when the field above is empty."
+    validations:
+      required: true
