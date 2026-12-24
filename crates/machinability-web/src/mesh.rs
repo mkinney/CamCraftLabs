@@ -30,6 +30,10 @@ pub trait Chart {
     fn isometric(&self) -> bool {
         false
     }
+    /// True for a surface that is none of the elementary ones: a B-spline or a swept one.
+    fn freeform(&self) -> bool {
+        false
+    }
     /// |dS/du x dS/dv| at (u, v): the surface area per unit of (u, v) area, when known.
     fn area_element(&self, _u: f64, _v: f64) -> Option<f64> {
         None
@@ -251,7 +255,7 @@ pub fn mesh_face(
     {
         kept.iter()
             .zip(&uv_loops)
-            .map(|(lp, uvs)| densify(lp, uvs, lay.ustep, lay.vstep))
+            .map(|(lp, uvs)| densify(lp, uvs, (lay.ustep, lay.vstep), chart.freeform()))
             .unzip()
     } else {
         (kept, uv_loops)

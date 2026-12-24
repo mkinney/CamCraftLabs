@@ -206,6 +206,14 @@ pub fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
     out
 }
 
+/// The full stop that code puts after a text in `language` (a tag of a catalog).
+pub fn full_stop(language: &str) -> char {
+    match language.split('-').next() {
+        Some("zh" | "ja") => '。',
+        _ => '.',
+    }
+}
+
 /// True when `message` can be the text `template` with its placeholders filled: it starts with
 /// what is before the first one and ends with what is after the last one. So code can tell one
 /// message from another in any language.

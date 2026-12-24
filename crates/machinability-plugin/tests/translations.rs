@@ -5,8 +5,9 @@
 #[path = "../../findings/tests/translation_check/mod.rs"]
 mod translation_check;
 
+use machinability_plugin::failure::{Failure, plain};
 use machinability_plugin::panel::{STATUS_ROWS, WIDTH, rows_of};
-use machinability_plugin::text::{CATALOGS, language, t};
+use machinability_plugin::text::{CATALOGS, language, t, tf};
 use plugin_panel::text::placeholders;
 use std::path::Path;
 use translation_check::{catalog_errors, file_errors};
@@ -47,31 +48,31 @@ fn filled(text: &str) -> String {
 /// The limits that tests/install_dialog.rs and tests/manifest.rs hold the English texts to.
 #[test]
 fn each_text_fits_where_it_is_shown() {
+    let mut found = Vec::new();
     for (tag, entries) in CATALOGS.others {
         for (id, text) in *entries {
-            let (at, bytes, chars) = (format!("{tag}: {id}"), text.len(), text.chars().count());
-            if id.starts_with("entry.") && id.ends_with(".title") {
-                assert!(bytes <= 80, "{at}: {bytes} bytes");
-            }
-            if id.starts_with("entry.") && id.ends_with(".text") {
-                assert!(bytes <= 160, "{at}: {bytes} bytes");
-            }
-            if id.starts_with("ribbon.") {
-                assert!(!text.contains('-') && bytes <= 80, "{at}: {text}");
-            }
-            if id.starts_with("button.") {
-                assert!(chars <= WIDTH, "{at}: {chars} characters");
-            }
-            if *id == "plugin.description" {
-                assert!(chars <= 240, "{at}: {chars} characters");
-            }
-            if id.starts_with("status.") {
-                let most = rows_of(&filled(CATALOGS.text("en", id)), 20).len();
-                let rows = rows_of(&filled(text), 20).len();
-                assert!(rows <= most.max(STATUS_ROWS), "{at}: {rows} rows");
+            let (bytes, chars) = (text.len(), text.chars().count());
+            let rows = |t: &str| rows_of(&filled(t), 20).len();
+            let kind = id.split('.').next().unwrap_or_default();
+            let last = id.rsplit('.').next().unwrap_or_default();
+            let fits = match (kind, last) {
+                ("entry", "title") => bytes <= 80,
+                ("entry", "text") => bytes <= 160,
+                ("ribbon", _) => !text.contains('-') && bytes <= 80,
+                ("button", _) => chars <= WIDTH,
+                ("plugin", "description") => chars <= 240,
+                ("status", _) => rows(text) <= rows(CATALOGS.text("en", id)).max(STATUS_ROWS),
+                _ => true,
+            };
+            if !fits {
+                found.push(format!(
+                    "{tag}: {id}: {bytes} bytes, {chars} characters, {} rows: {text}",
+                    rows(text)
+                ));
             }
         }
     }
+    assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// A text that tells the user to press a button or run a command names it as it is shown.
@@ -107,5 +108,61 @@ fn a_text_names_a_button_by_its_label() {
             }
         }
         assert!(seen > 20, "{tag}: only {seen} names");
+    }
+}
+
+/// An action has one name: that of its button here and that of the same action in the findings,
+/// and so has the count of places (review of CamCraftLabs#1135).
+#[test]
+fn an_action_and_a_count_of_places_have_one_name() {
+    let findings = &machinability::text::CATALOGS;
+    let mut pairs: Vec<(&str, &str)> = vec![
+        ("problems.place.one", "row.places.one"),
+        ("problems.place.other", "row.places.other"),
+    ];
+    for (id, en) in findings.english {
+        if id.starts_with("fix.action.") {
+            let title = |(own, text): &&(&str, &str)| own.ends_with(".title") && text == en;
+            let own = CATALOGS.english.iter().find(title);
+            pairs.push((id, own.unwrap_or_else(|| panic!("no entry for {id}")).0));
+        }
+    }
+    assert_eq!(pairs.len(), 9);
+    let mut found = Vec::new();
+    for (tag, _) in CATALOGS.others {
+        for (theirs, own) in &pairs {
+            let (a, b) = (findings.text(tag, theirs), CATALOGS.text(tag, own));
+            if a != b {
+                found.push(format!("{tag}: {theirs} `{a}`, {own} `{b}`"));
+            }
+        }
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The problem of a failed run ends with the full stop of its language, and with one only.
+#[test]
+fn a_failed_run_ends_with_the_full_stop_of_its_language() {
+    let problem = |tag: &str, f: &dyn Fn() -> Failure| {
+        machinability::text::with_language(tag, || plain(&f()).problem)
+    };
+    let memory = || {
+        Failure::Unsupported(tf(
+            "error.memory",
+            &[("need", &700), ("free", &400), ("limit", &512)],
+        ))
+    };
+    let ended = || Failure::Unsupported("完成。".into());
+    for tag in ["zh-CN", "ja"] {
+        for text in [
+            problem(tag, &|| Failure::Cancelled),
+            problem(tag, &memory),
+            problem(tag, &ended),
+        ] {
+            assert!(text.ends_with('。') && !text.ends_with("。。"), "{text}");
+        }
+    }
+    for tag in ["en", "de", "ro"] {
+        assert!(problem(tag, &memory).ends_with('.'), "{tag}");
     }
 }

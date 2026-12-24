@@ -9,11 +9,11 @@ writes job files and checks answers; it calls no model (CamCraftLabs#1106).
 2. Export the English and write the jobs, about 60 texts each:
 
    ```sh
-   cargo run -q -p machinability --example texts > texts.json
+   cargo run -q -p machinability --example machinability_texts > texts.json
    python3 scripts/plugin-text/catalog_jobs.py jobs --texts texts.json --crate machinability --lang nl --jobs jobs/1
    ```
 
-   For the panel: `-p machinability-plugin` and `--crate machinability-plugin`.
+   For the panel: `-p machinability-plugin --example machinability_plugin_texts` and `--crate machinability-plugin`.
 3. Answer each `jobs/1/nl/NN.json` with a file `NN.answer.json`: `{id: text}`, or
    `{id: {"text": text, "other_sense": [terms]}}`.
 4. Take the answers. Refused ones are named and stay open; their reasons are in `jobs/1/nl.again.json` for the next round:
@@ -31,6 +31,10 @@ writes job files and checks answers; it calls no model (CamCraftLabs#1106).
    cargo test -p machinability -p machinability-plugin --test translations
    cargo test --release -p machinability-web --test languages
    ```
+
+An action has the same name in both crates (`fix.action.*` and the title of its `entry.fix-*`), and the tests check it. A
+language that ends a sentence with another mark than "." has it in `findings::catalog::full_stop`, and one with its own
+rule for counts in `findings::plural`.
 
 A native speaker who has read a text adds its id to `_reviewed` at the top of its file:
 `"_reviewed": ["wall.what", "wall.why"]`. The tool never replaces such a text.

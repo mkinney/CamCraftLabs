@@ -10,7 +10,7 @@ use crate::catalog::{f1, f2, faces_near, sure, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
-use crate::topo::{is_concave, is_sharp, pair};
+use crate::topo::{is_concave_edge, is_sharp_edge, pair};
 use crate::walls::thick_limit;
 use machinability::brep::{Brep, Face};
 use machinability::cyl;
@@ -116,8 +116,8 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
                 (g.faces.contains(&cylf.id)
                     && other.kind == "plane"
                     && dot(other.normal, g.axis).abs() < ALONG
-                    && is_sharp(cylf, other, e.mid)
-                    && is_concave(cylf, other, e.mid))
+                    && is_sharp_edge(e, cylf, other)
+                    && is_concave_edge(e, cylf, other))
                 .then_some(other.id)
             })
             .collect();
@@ -139,7 +139,7 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
                 (g.faces.contains(&cylf.id)
                     && other.kind == "plane"
                     && dot(other.normal, g.axis).abs() > 0.99
-                    && is_concave(cylf, other, e.mid))
+                    && is_concave_edge(e, cylf, other))
                 .then_some(other.id)
             })
             .collect();
@@ -259,7 +259,7 @@ fn supporting_faces(brep: &Brep, b: &Boss) -> Vec<usize> {
             };
             (other.kind == "plane"
                 && dot(other.normal, b.axis).abs() > 0.99
-                && is_concave(a, c, e.mid))
+                && is_concave_edge(e, a, c))
             .then_some(other.id)
         })
         .collect()

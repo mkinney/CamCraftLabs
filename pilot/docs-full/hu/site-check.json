@@ -1,0 +1,196 @@
+{
+ "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "languages": {
+  "hu": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7890,
+    "ok": 6776,
+    "other_sense": 1078,
+    "violations": [
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "c070efa2726c6d6c",
+      "term": "groove"
+     },
+     {
+      "page": "guide/fundamentals/chips-and-coolant.md",
+      "hash": "dfd02a7d435df612",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2589455e59dd10fd",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c30b537f2f585d18",
+      "term": "slot"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "fd747726829d254c",
+      "term": "groove"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "71f76d16046ada99",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "af51598d694ffbdf",
+      "term": "slot"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "air"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "ball-nose"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d922d01f33d8629f",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ce5d6f8385f957b9",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "846ecb0a3412f4c5",
+      "term": "undercut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "555a0e37811d025c",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "28adb0c52fe2992f",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "6cb54d05cf66a689",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c52e74bf06f6b4ec",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c52e74bf06f6b4ec",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "6cc189d73e99581e",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "54b3d2fc0122ba82",
+      "term": "slot"
+     }
+    ]
+   }
+  }
+ }
+}

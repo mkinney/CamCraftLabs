@@ -4,6 +4,7 @@
 pub mod catalog;
 pub mod data_text;
 mod markdown;
+pub mod plural;
 mod shop;
 mod text;
 
