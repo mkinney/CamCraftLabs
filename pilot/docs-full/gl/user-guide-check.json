@@ -1,0 +1,36 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "gl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 552,
+    "ok": 499,
+    "other_sense": 49,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e56744d6c29ea158",
+      "term": "verify"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cab65056f564a26a",
+      "term": "verify"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "verify"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "341a0aa6d0eaccc5",
+      "term": "verify"
+     }
+    ]
+   }
+  }
+ }
+}

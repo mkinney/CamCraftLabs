@@ -134,6 +134,35 @@ test("each process and material of the lists is taken by the checker", async () 
   assert.equal(settings.materialsOf(choices, "injection", "bronze").selected, "pp");
 });
 
+test("the page offers each language, and no language changes a finding (CamCraftLabs#1107)", async () => {
+  const choices = module.text("choices");
+  const tags = choices.languages.map((l) => l.id);
+  assert.deepEqual(tags.slice(0, 2), ["en", "de"]);
+  assert.ok(tags.includes("nl"));
+  // The page fills its list from the module and says that nobody reviewed the texts.
+  assert.match(html, /<label for="language">/);
+  assert.match(html, /id="language-help"[^>]*>[^\n]*not reviewed by a native speaker/);
+  assert.equal(settings.options({ process: "injection", material: "pp", pull: "+z", parting: "", texture: "", unit: "mm", language: "en" }).language, undefined);
+  const same = (c) => [c.report.findings.map((f) => [f.rule_id, f.severity]), c.marks.map((m) => m.faces), c.rating.verdict, c.nominal_wall];
+  const ids = (x) => x.processes.map((p) => [p.id, p.materials.map((m) => m.id)]);
+  const texts = (c) => c.report.findings.map((f) => f.why.text);
+  for (const language of tags.slice(1)) {
+    const lists = await module.call("choices_in", "", { language }, new Uint8Array());
+    assert.equal(lists.ok, true, lists.error);
+    assert.deepEqual(ids(lists), ids(choices), language);
+    assert.notDeepEqual(lists.processes.map((p) => p.name), choices.processes.map((p) => p.name), language);
+    for (const [name, want] of CASES) {
+      const bytes = await step(want.part ?? name);
+      const english = (await check("a.step", bytes, want.settings ?? {})).check;
+      const other = await check("a.step", bytes, { ...want.settings, language });
+      assert.equal(other.ok, true, `${language} ${name}: ${other.error}`);
+      assert.deepEqual(same(other.check), same(english), `${language} ${name}`);
+      for (const [i, text] of texts(other.check).entries()) assert.notEqual(text, texts(english)[i], `${language} ${name}: ${text}`);
+    }
+  }
+  assert.match((await check("a.step", await step("clean"), { language: "xx" })).error, /^language 'xx': use one of en, de, /);
+});
+
 test("the form fields become the options of the checker", async () => {
   const form = { process: "injection", material: "pp", pull: "+z", parting: " ", texture: "", unit: "mm" };
   assert.deepEqual(settings.options(form), { process: "injection", material: "pp", pull: "+z", stl_unit: "mm" });
@@ -172,6 +201,20 @@ test("each injection press of the list is taken, as by mold check --machine (Cam
   const reader = { kinds: { plane: 6 }, faces: 6, mm_per_unit: 1 };
   const withPress = (await check("clean.step", bytes, { machine: "buster-beagle-mk2" })).check;
   assert.match(settings.summaryText(withPress, reader, false), /On the Buster Beagle MK2 .* sprue and runner not counted\. The shot counts/);
+});
+
+test("the line under the count marks the checker's own words (CamCraftLabs#1107)", async () => {
+  const bytes = await readFile(join(data, "test-parts", "rounded_box.step"));
+  const r = await check("rounded_box.step", bytes, { language: "de", machine: "buster-beagle-mk2" });
+  assert.equal(r.ok, true, r.error);
+  const parts = settings.summaryParts(r.check, r.reader, false);
+  assert.equal(parts.map((p) => p.text).join(""), settings.summaryText(r.check, r.reader, false));
+  const own = parts.filter((p) => p.own).map((p) => p.text).join("|");
+  assert.ok(own.includes(r.check.parting_note), own);
+  assert.ok(own.includes(r.check.press.line), own);
+  const page = parts.filter((p) => !p.own).map((p) => p.text).join("|");
+  assert.match(page, /^Pull .*parting plane at .*Nominal wall .*Faces: /s);
+  for (const text of [r.check.parting_note, r.check.press.line, ...r.check.press.notes]) assert.ok(!page.includes(text), page);
 });
 
 test("the page says why the parting plane was raised over a rounded lower edge (CamCraftLabs#971)", async () => {
