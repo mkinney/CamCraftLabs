@@ -18,7 +18,8 @@ const TOL: f64 = 1e-3;
 /// (docs/decisions/1084-hold-ways.md).
 const SPAN: f64 = 0.75;
 /// A contact that fills this much of the box round it is solid: not the tips of thin ribs in a T, nor
-/// the rim of a pocket, which are mostly air.
+/// the rim of a pocket, which are mostly air. Lands in one plane that fill this much of the height from
+/// the lowest to the highest are held together, however high that is (see `reach`).
 const SOLID: f64 = 0.5;
 /// With less than this much material on the way from jaw to jaw, the jaws may bend a thin wall or a fin,
 /// but not when `UNBROKEN` of the contact has material all the way: then there is a plate to press on.
@@ -52,7 +53,8 @@ pub struct Pair {
     meet: Overlap,
     /// What lies between them there.
     between: Between,
-    /// The height that the jaws touch, on these two faces and the others in the same two planes.
+    /// The height that the jaws touch, without the gaps, on these two faces and on those near them in
+    /// the same two planes.
     pub high: f64,
 }
 
@@ -66,34 +68,35 @@ impl Pair {
         ([along[1] - along[0], up[1] - up[0]], *area)
     }
 
-    /// The contact of the jaws when they close on this pair and on those of `all` that lie in the
-    /// same two planes (a slot parts one side of a block into several faces).
+    /// The contact of the jaws when they close on this pair and on those of `all` that lie near it in
+    /// the same two planes (a slot parts one side of a block into several faces).
     fn contact(&self, all: &[Pair]) -> Contact {
+        let turned = |q: &Pair| dot(self.normal, q.normal) < 0.0;
+        let turn = |q: &Pair, [a, b]: [f64; 2]| if turned(q) { [-b, -a] } else { [a, b] };
+        let level = |q: &&Pair| {
+            let ends = turn(q, q.ends);
+            let planes = (0..2).all(|i| (ends[i] - self.ends[i]).abs() < TOL);
+            dot(self.normal, q.normal).abs() > ALIGN && planes && q.meet.area > 0.0
+        };
+        // Two faces that do not lie opposite each other touch nothing.
+        let own = all.iter().filter(|_| self.meet.area > 0.0);
+        let lands: Vec<&Pair> = own.filter(level).collect();
+        let ups = lands.iter().map(|q| q.meet.up).collect();
+        let ([from, to], high) = reach(ups, self.meet.up, self.gap);
         let (mut area, mut air, mut unbroken) = (0.0, 0.0, 0.0);
         let mut touched = Vec::new();
-        let mut up = [f64::MAX, f64::MIN];
-        for q in all {
-            let same = dot(self.normal, q.normal);
-            let turn = |[a, b]: [f64; 2]| if same < 0.0 { [-b, -a] } else { [a, b] };
-            // The direction along the jaws turns with the normal.
-            let ends = turn(q.ends);
-            let planes = (0..2).all(|i| (ends[i] - self.ends[i]).abs() < TOL);
-            if same.abs() > ALIGN && planes && q.meet.area > 0.0 {
-                area += q.meet.area;
-                air += q.between.air;
-                unbroken += q.between.unbroken;
-                touched.extend(q.meet.low.iter().map(|low| turn(*low)));
-                up = [up[0].min(q.meet.up[0]), up[1].max(q.meet.up[1])];
+        for q in lands {
+            if q.meet.up[0] > to + TOL || q.meet.up[1] < from - TOL {
+                continue;
             }
+            area += q.meet.area;
+            air += q.between.air;
+            unbroken += q.between.unbroken;
+            // The direction along the jaws turns with the normal.
+            touched.extend(q.meet.low.iter().map(|low| turn(q, *low)));
         }
-        touched.sort_by(|a, b| a[0].total_cmp(&b[0]));
-        let (mut long, mut to) = (0.0, f64::MIN);
-        for [a, b] in touched {
-            long += (b - a.max(to)).max(0.0);
-            to = to.max(b);
-        }
-        let high = up[1] - up[0];
-        let solid = area >= SOLID * long * high;
+        let long = merged(touched).iter().map(|[a, b]| b - a).sum();
+        let solid = area >= SOLID * long * (to - from);
         let backed = area - air / self.gap;
         Contact {
             backed,
@@ -105,6 +108,43 @@ impl Pair {
     }
 }
 
+/// The stretches without their overlaps, in order.
+fn merged(mut all: Vec<[f64; 2]>) -> Vec<[f64; 2]> {
+    all.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    let mut out: Vec<[f64; 2]> = Vec::new();
+    for [a, b] in all {
+        match out.last_mut() {
+            Some(last) if a <= last[1] => last[1] = last[1].max(b),
+            _ => out.push([a, b]),
+        }
+    }
+    out
+}
+
+/// The lands (each a stretch of the height) that the jaws hold together with the land `own`: of the
+/// stretches round `own` that are no higher than the jaws are apart (`gap`), or that the lands fill by
+/// `SOLID`, the one with the most land. Also how much land it has. The tips of fins far apart are held
+/// one at a time.
+fn reach(lands: Vec<[f64; 2]>, own: [f64; 2], gap: f64) -> ([f64; 2], f64) {
+    let lands = merged(lands);
+    let mut best = (own, own[1] - own[0]);
+    for (i, first) in lands.iter().enumerate() {
+        if first[0] > own[0] + TOL {
+            break;
+        }
+        let mut land = 0.0;
+        for last in &lands[i..] {
+            land += last[1] - last[0];
+            let high = last[1] - first[0];
+            let near = high <= gap + TOL || land >= SOLID * high - TOL;
+            if last[1] >= own[1] - TOL && near && land > best.1 + TOL {
+                best = ([first[0], last[1]], land);
+            }
+        }
+    }
+    best
+}
+
 /// What the jaws touch.
 struct Contact {
     /// The area, less the share of the way from jaw to jaw that is air.
@@ -113,7 +153,7 @@ struct Contact {
     hollow: bool,
     /// The length along the jaws, without the gaps, low on the part.
     long: f64,
-    /// The height of the box round it.
+    /// The height, without the gaps.
     high: f64,
     solid: bool,
 }

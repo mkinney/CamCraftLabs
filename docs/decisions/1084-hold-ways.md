@@ -64,8 +64,8 @@ The conditions, with the choices that no book numbers:
 
 - `vise_pair`: of all pairs, the one with the smallest opening, but not a small one when another has
   more contact (`src/pair.rs`). The smallest opening alone gripped a plate that stands on its end by the
-  top of a 6 x 6 mm boss. So a pair gives way to one with more contact (pairs in the same two planes
-  count together, so a slot through a side does not make it small). How much more depends on the pair:
+  top of a 6 x 6 mm boss. So a pair gives way to one with more contact (pairs near each other in the same
+  two planes count together, so a slot through a side does not make it small). How much more depends on the pair:
 
   | The pair that gives way | to one that the vise takes | to one too wide for the vise | to one that a later setup cuts |
   |---|---|---|---|
@@ -98,7 +98,14 @@ The conditions, with the choices that no book numbers:
   own numbers.
   The reason gives the area when the faces fill less than 95 % of the box round it. When the jaws touch
   less than 1/5 of the height of the part, it also says so and to check that the part cannot tip. There
-  the lands between the grooves of one side count together, as they do in the choice of the pair.
+  the lands between the grooves of one side count together, as they do in the choice of the pair. The
+  gaps between them do not count as touched.
+  Lands count together when the stretch from the lowest to the highest is no higher than the jaws are
+  apart, or when the lands fill half of it (`reach` in `src/pair.rs`). Counted at any height, the tips of
+  five 4 mm fins won over the sides of a 90 x 70 x 12 mm plate on its end, although the jaws close on one
+  of them; and two pads 144 mm apart passed for a grip over the whole height, so the words about tipping
+  were lost. Dropped: only the half, because the two flanges of a beam that lies flat, 40 mm high, then
+  counted one by one and the beam was held by its ends. This rule has no new number.
   Dropped: the contact without a look at the material, because it took two 2 mm walls with 36 mm of air
   between them over the rim of a housing. Only the contact with material all the way, because a cooling
   channel through a mold half then made it ask for a larger vise. The largest contact alone, because it
