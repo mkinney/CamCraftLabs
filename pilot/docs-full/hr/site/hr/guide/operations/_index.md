@@ -17,11 +17,11 @@ Operacija je jedan korak obrade: alat, područje koje treba rezati i način reza
 
 | Grupa | Operacije |
 |---|---|
-| 2D glodanje | Čeono glodanje, Konturno glodanje, Džep, Utor, Trohoidni utor, Podrez utora, Praćenje krivulje, Adaptivno, Odmak, Graviranje, V-graviranje, Skošenje, Kružno, Navoj |
+| 2D glodanje | Face (čeono glodanje), Contour (konturno glodanje), Pocket (džep), Slot (utor), Trochoidal slot (trohoidni utor), Slot Undercut (podrez utora), Trace (praćenje krivulje), Adaptive (adaptivno), Offset (odmak), Engrave (graviranje), V-Carve (V-graviranje), Chamfer (skošenje), Circular (kružno), Thread (navoj) |
 | 3D glodanje | 3D džep, 3D završna obrada, Skidanje srha |
 | Bušenje | Bušenje, Obrada provrta, Sondiranje |
 | Višeosna obrada | 5-osno konturno glodanje, 5-osna paralelna obrada, Swarf, Napredni Swarf, Rotacijsko konturno glodanje, Rotacijska paralelna obrada, Rotacijska obrada s odmakom, Rotacijska strujna obrada, Rotacijska vođena obrada, Višeosna gruba obrada, 5-osna strujna obrada, Višeosno konturno glodanje, Višeosno skidanje srha |
-| Tokarenje | Poravnavanje čela, Gruba obrada profila, Završna obrada profila, Gruba obrada utora, Završna obrada utora, Odrezivanje, Narezivanje navoja, Skošenje, Konus, Višeprolazna obrada, Oblikovna obrada, Obrada provrta |
+| Tokarenje | Facing (poravnavanje čela), Profile Rough (gruba obrada profila), Profile Finish (završna obrada profila), Groove Rough (gruba obrada utora), Groove Finish (završna obrada utora), Part (odrezivanje), Threading (narezivanje navoja), Chamfer (skošenje), Taper (konus), Multi-Pass (višeprolazna obrada), Form (oblikovna obrada), Bore (obrada provrta) |
 | Plazma | Plazma rezanje profila, Točkanje središta |
 | Erodiranje žicom | Kontura žicom |
 | Potopno erodiranje | Erozija upuštanjem, Bočna erozija |

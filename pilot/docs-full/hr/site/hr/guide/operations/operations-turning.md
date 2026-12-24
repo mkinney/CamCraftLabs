@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Ova je stranica strojno prevedena. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, točna je engleska stranica. Stručni izrazi iz radionice na ovom su jeziku manje pouzdani nego na drugim jezicima.
 
-Ova je stranica referenca za vrste u grupi **Turning** na vrpci [operacija](@/guide/operations/_index.md): Poravnavanje čela, Gruba obrada profila, Završna obrada profila, Gruba obrada utora, Završna obrada utora, Odrezivanje, Narezivanje navoja, Skošenje, Konus, Višeprolazna obrada, Oblikovno tokarenje i Tokarenje provrta. Vrpca ih prikazuje u dokumentu za tokarilicu ili mill-turn (pogonjeni alati). Za same kartice pogledajte tu stranicu; za to što odbijanje općenito znači pogledajte [Čitanje odbijanja](@/guide/reference/refusals.md).
+Ova je stranica referenca za vrste u grupi **Turning** na vrpci [operacija](@/guide/operations/_index.md): Facing (poravnavanje čela), Profile Rough (gruba obrada profila), Profile Finish (završna obrada profila), Groove Rough (gruba obrada utora), Groove Finish (završna obrada utora), Part (odrezivanje), Threading (narezivanje navoja), Chamfer (skošenje), Taper (konus), Multi-Pass (višeprolazna obrada), Form (oblikovno tokarenje) i Bore (tokarenje provrta). Vrpca ih prikazuje u dokumentu za tokarilicu ili mill-turn (pogonjeni alati). Za same kartice pogledajte tu stranicu; za to što odbijanje općenito znači pogledajte [Čitanje odbijanja](@/guide/reference/refusals.md).
 
 > **Dva značenja pojma "mill-turn".**
 >
@@ -45,7 +45,7 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 **Ne na radnom vretenu.** Postprocesor za tokarilicu vrti obradak za vrste tokarenja i za Bušenje na osi vretena. Operacija vrste glodanja poslana postprocesoru za tokarilicu odbija se ("a <kind> operation would be posted on the work spindle
 - ..."), osim ako njezina putanja alata navodi kut C: to je rad pogonjenim alatom, pri kojem se alat vrti, a obradak drži na osi C.
 
-## Poravnavanje čela
+## Facing (poravnavanje čela)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -68,7 +68,7 @@ Dubina po koraku mora ostati manja od dvostrukog polumjera vrha pločice, inače
 
 **Česta odbijanja:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (dubina po koraku premašuje doseg vrha; smanjite dubinu po koraku); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (poravnavanje čela je luk, a ne linija; toliki polumjer vrha je matematička točka, a točka ne može poravnavati); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (nema se što poravnati; ravnina poravnavanja je na vrhu ili iznad vrha i izratka i njegova pripremka); "the facing ladder would run ... stations - the stepdown is far too fine ..." (niz stupnjeva za poravnavanje imao bi previše položaja; dubina po koraku je daleko premala).
 
-## Gruba obrada profila
+## Profile Rough (gruba obrada profila)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -94,7 +94,7 @@ Gruba obrada profila prihvaća rotacijski izradak s konusom i okomitim ramenima.
 
 **Česta odbijanja:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (dubina po koraku premašuje doseg vrha; smanjite dubinu po koraku); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (zadani dodatak za završnu obradu značio bi materijal koji treba ukloniti; sam profil pripada prolazu završne obrade); "nothing to turn - the height window holds no length of the bar" (nema se što tokariti; visinski prozor ne obuhvaća nijednu duljinu šipke); "the roughing ladder holds no rung" (niz stupnjeva grube obrade nema nijedan stupanj); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (niz stupnjeva grube obrade imao bi previše radijalnih stupnjeva; dubina po koraku je daleko premala).
 
-## Završna obrada profila
+## Profile Finish (završna obrada profila)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -116,7 +116,7 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 
 **Česta odbijanja:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile" (obrada profila je luk, a ne linija; toliki polumjer vrha je matematička točka, a točka ne može pratiti profil); "nothing to turn - the height window holds no length of the bar" (nema se što tokariti; visinski prozor ne obuhvaća nijednu duljinu šipke); "the turned profile has nothing to ride" (tokareni profil nema ništa što bi se pratilo).
 
-## Gruba obrada utora
+## Groove Rough (gruba obrada utora)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -140,7 +140,7 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 
 **Česta odbijanja:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked" (prozor je uži od noža: utor ne stane tamo gdje je zatražen); "a blade of width ... cuts no band ..." (nož te širine ne reže nikakav pojas); "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing" (zadani dodatak značio bi materijal koji treba ukloniti; dno je dno, a negativan dodatak ne postoji); "grooving needs a positive stepdown" (izrada utora zahtijeva pozitivnu dubinu po koraku); "the center sweep would run more than ... passes - the blade is far too narrow for the window ..." (prijelaz po središtima imao bi previše prolaza; nož je daleko preuzak za prozor).
 
-## Završna obrada utora
+## Groove Finish (završna obrada utora)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -161,7 +161,7 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 
 **Česta odbijanja:** odbijanja za prozor i nož kao kod Grube obrade utora te "nothing to groove - the height window holds no length of the bar" (nema se gdje izraditi utor; visinski prozor ne obuhvaća nijednu duljinu šipke).
 
-## Odrezivanje
+## Part (odrezivanje)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -194,7 +194,7 @@ Kartica Bar feeder (dodavač šipke) ne oblikuje nikakvu putanju alata: ona odre
 
 **Česta odbijanja:** "nothing to part - the parting plane stands off the end of the bar" (nema se što odrezati – ravnina odrezivanja nalazi se izvan kraja šipke); "nothing to part - the parting plane stands in the air past the bar's top" (nema se što odrezati – ravnina odrezivanja nalazi se u praznom prostoru iza vrha šipke); "parting needs a positive stepdown" (za odrezivanje je potrebna pozitivna dubina po koraku).
 
-## Narezivanje navoja
+## Threading (narezivanje navoja)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -226,7 +226,7 @@ Jezgra za navoje odbija korak navoja, dubinu ili dostavno gibanje koji nisu kona
 
 **Česta odbijanja:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (nema se gdje narezati navoj – u prozoru nema udubljenja ispod površine šipke: narezivanje navoja reže MODELIRANI navoj); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (pločica te širine ne odgovara tom koraku navoja – profil V širi je od utora koji treba izrezati); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (navoj te dubine na šipki s tim polumjerom tjemena prelazi preko osi); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (unutar vlastite tolerancije udubljenje navoja ne može se razlikovati od tjemena – povećajte dubinu navoja ili suzite toleranciju); "the bar's axis stands ... degrees off the spindle ..." (os šipke odstupa od glavnog vretena za toliko stupnjeva); "the thread would run more than ... turns ..." (navoj bi imao previše zavoja); "threading needs a positive pitch" (za narezivanje navoja potreban je pozitivan korak navoja; isto vrijedi za dubinu i dostavno gibanje).
 
-## Skošenje
+## Chamfer (skošenje)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -247,7 +247,7 @@ Jezgra za navoje odbija korak navoja, dubinu ili dostavno gibanje koji nisu kona
 
 **Česta odbijanja:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model u ovom prozoru nije skošenje s tim kutom – njegova vanjska površina na tom mjestu odstupa od zadanog stošca; modelirajte plohu ili suzite prozor na nju); "a chamfer of ... degrees is a face - facing is its own kind" (skošenje s tim kutom čeona je ploha – poravnavanje čela zasebna je vrsta operacije); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (skošenje s tim kutom je valjak – ova vrsta operacije radi samo sa stošcem).
 
-## Konus
+## Taper (konus)
 
 <!-- catalog:examples:start -->
 **Primjeri**
@@ -270,7 +270,7 @@ Promjeri su obećanje koje model mora ispuniti unutar tolerancije.
 
 **Česta odbijanja:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (model nije zadani stožac – njegova vanjska površina na tom mjestu odstupa od linije konusa; grubo obradite šipku blizu te linije ili unesite profil stošca u model); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (taj promjer nije valjana mjera – krajevi konusa nalaze se na osi ili ...); "a taper that stands on the axis at both ends is a line, not a part ..." (konus kojemu su oba kraja na osi je crta, a ne izradak).
 
-## Višestruki prolazi
+## Multi-Pass (višeprolazna obrada)
 
 <!-- catalog:examples:start -->
 **Primjeri**

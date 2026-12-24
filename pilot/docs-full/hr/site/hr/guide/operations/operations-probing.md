@@ -42,7 +42,7 @@ Ono što sonda ne može pouzdano dotaknuti odbija se: "the picked face is not pl
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
-| Geometry | Traži | Ploha (Brid, Vanjski kut, Središte provrta, Središte ispusta, Pravokutni ispust / rebro, Pravokutni džep / utor) |
+| Geometry | Traži | Face (Edge, Outside corner, Bore centre, Boss centre, Rectangular boss / web, Rectangular pocket / slot) – ploha (brid, vanjski kut, središte provrta, središte ispusta, pravokutni ispust / rebro, pravokutni džep / utor) |
 | Geometry | Dodir u smjeru | -Z (kut: smjerovi dodira po X i Y, +Y za Y) |
 | Geometry | Polumjer (provrt / ispust) | 10 |
 | Geometry | Duljina po X / Širina po Y (pravokutnik) | 0 / 0 (0 preskače tu os) |

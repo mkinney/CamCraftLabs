@@ -16,7 +16,7 @@ CamCraft radije odbija nego nagađa. Odbijanje nije rušenje aplikacije: dokumen
 ## Gdje se pojavljuju odbijanja
 
 - **Odbijeno postprocesiranje** otvara prozor **Post refused** s razlogom. U njemu piše da u datoteku ništa nije zapisano i da je program koji se već ondje nalazi nepromijenjen. To piše i u statusnom retku ("nothing was written"), a isto navode i pogreška MCP naredbe `post` i pogreška postprocesiranja u skripti, koje imenuju cilj: "nothing was written; a file already at ... is unchanged" ili, za mapu s programima, "nothing was written to ...". Prozor se otvara iznad središta vidljivog 3D prikaza. Istovrsni nalazi za istu operaciju dijele jedan redak s rasponima i brojem svojih pomaka, a iznad nalaza prikazuju se potkrijepljen uzrok (na primjer, spiralni utor kraći od reza) i jedan način popravka. **Details** zadržava cjelokupnu dijagnostiku provjere dostupnom za kopiranje. Prozor ostaje dok ga ne zatvorite, uspješno ne provedete postprocesiranje ili ne otvorite drugi dokument. Ako uredite dokument dok je prozor otvoren, on vas obavještava da se dokument u međuvremenu promijenio, pa ponovno provedite postprocesiranje kako biste ga provjerili.
-- **Odbijena promjena** (uređivanje, novi setup, promjena pripremka) prikazuje razlog na stranici koju ste uređivali ili u statusnom retku, a promjena se ne provodi.
+- **Odbijena promjena** (uređivanje, novo stezanje, promjena pripremka) prikazuje razlog na stranici koju ste uređivali ili u statusnom retku, a promjena se ne provodi.
 - **Odbijeno generiranje** prikazuje razlog na stranici operacije. Kad razlog navodi mjesto na izratku, ono je podcrtano: kliknite ga kako biste to mjesto kadrirali u grafičkom prikazu.
 - **Zasivljeni gumb** u svojem skočnom opisu navodi zašto nije dostupan.
 

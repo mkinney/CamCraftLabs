@@ -69,7 +69,7 @@ Još nema primjera u katalogu.
 
 Nema kartice Lead in / Lead out ni kartice Feeds: prilaz je ravna linija od početnog provrta, a generator upravljačke jedinice određuje brzinu rezanja prema režimu obrade.
 
-**Širina reza.** Putanja alata je središte žice: od profila je udaljena za polumjer žice + međuelektrodni razmak, na strani koju navedete. Strana se nikada ne pogađa iz geometrije. Napomene uz generiranu putanju alata navode stranu, odmak i njegova dva člana, širinu reza (dvostruki odmak) i početni provrt za uvlačenje žice.
+**Širina reza.** Putanja alata je središte žice: od profila je udaljena za polumjer žice + radni razmak, na strani koju navedete. Strana se nikada ne pogađa iz geometrije. Napomene uz generiranu putanju alata navode stranu, odmak i njegova dva člana, širinu reza (dvostruki odmak) i početni provrt za uvlačenje žice.
 
 **Kompenzacija.** Wire Contour ima način kompenzacije: computer, control ili wear. Uz kompenzaciju computer postprocesor ispisuje putanju alata središta žice. Uz kompenzaciju control postprocesor koji je podržava (Sodick LN2W postprocesor) ispisuje konturu izratka i prepušta upravljačkoj jedinici da primijeni odmak žice s G41 / G42. Pravila za žicu u svakom načinu i dalje prosuđuju putanju alata središta žice. Postprocesor koji ne može ispisati odmak za upravljačku jedinicu odbija ga i pritom ga imenuje.
 
@@ -95,7 +95,7 @@ Ondje gdje se dva profila uvijaju jedan u odnosu na drugi, ravna žica ne može 
 
 Rez za koji je zadan **Taper angle** prosuđuje se prema tetivnoj toleranciji koju jamči sama funkcija za uvoz modela, 0.005 mm. Model uvezen sa smanjenom vjernošću nikada ne proširuje tu toleranciju: grub model čini provjeru strožom, a ne blažom. Model čiju točnost CamCraft ne poznaje (projekt spremljen prije nego što je CamCraft počeo bilježiti vjernost mreže) odbija se porukom koja imenuje model; ponovno ga uvezite kako bi provjera imala poznatu točnost.
 
-**Unutarnji kutovi.** Na kartici **Geometry** opcija **Sharp inside corners at the wire radius** prema zadanim je postavkama isključena: kut, utor ili suženje koje rez ne može dosegnuti odbija se. Uključite je samo kada je prihvatljiv kutni radijus koji ostavlja sama žica. Putanja alata u oštrom unutarnjem kutu zadržava polumjer žice + međuelektrodni razmak, a njezine napomene navode najveći neizrezani ostatak i njegovo mjesto. Na primjer, žica od 0.25 mm s međuelektrodnim razmakom od 0.02 mm ostavlja kutni radijus od 0.145 mm. To dopuštenje prihvaća oštre kutove od 60 stupnjeva ili više; ne prihvaća proizvoljno uske utore ni šiljaste kutove. Odbijanje s porukom "even with sharp inside corners stated" znači da ostatak premašuje taj polumjer žice + razmak. Otvorite kut na najmanje 60 stupnjeva, napravite na njemu zaobljenje u modelu ili odaberite režim obrade s tanjom žicom.
+**Unutarnji kutovi.** Na kartici **Geometry** opcija **Sharp inside corners at the wire radius** prema zadanim je postavkama isključena: kut, utor ili suženje koje rez ne može dosegnuti odbija se. Uključite je samo kada je prihvatljiv kutni radijus koji ostavlja sama žica. Putanja alata u oštrom unutarnjem kutu zadržava polumjer žice + radni razmak, a njezine napomene navode najveći neizrezani ostatak i njegovo mjesto. Na primjer, žica od 0.25 mm s radnim razmakom od 0.02 mm ostavlja kutni radijus od 0.145 mm. To dopuštenje prihvaća oštre kutove od 60 stupnjeva ili više; ne prihvaća proizvoljno uske utore ni šiljaste kutove. Odbijanje s porukom "even with sharp inside corners stated" znači da ostatak premašuje taj polumjer žice + razmak. Otvorite kut na najmanje 60 stupnjeva, napravite na njemu zaobljenje u modelu ili odaberite režim obrade s tanjom žicom.
 
 Napomena navodi i uske zareze: plitki zarez ili utor uži od dvostrukog zbroja polumjera žice i razmaka ostaje neizrezan, i napomena to navodi uz tu širinu. Uz lagane završne prolaze žicom napomena navodi što ostaje nakon posljednjeg prolaza, jer nijedan prolaz ne ide bliže profilu od posljednjeg; završava s "(after the last pass, skim N)" i zamjenjuje napomenu prolaza grube obrade.
 
@@ -170,7 +170,7 @@ Izvoz za AgieVision sadrži nazivnu geometriju i nula radnih koraka. Upotrijebit
 
 Pri naredbi **Apply** ili pri stvaranju, u vezi s režimom obrade:
 
-- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (operacija Wire Contour treba stroj za erodiranje žicom montiran na svom stezanju; režimi obrade EDM stroja navode promjer žice i međuelektrodni razmak);
+- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (operacija Wire Contour treba stroj za erodiranje žicom montiran na svom stezanju; režimi obrade EDM stroja navode promjer žice i radni razmak);
 - "a Wire Contour names no EDM condition - choose one of machine ...'s conditions (it states ...)" (operacija Wire Contour ne navodi režim obrade EDM; odaberite jedan od režima obrade stroja) - odaberite ga na kartici Passes; "it states none - add edm.conditions to the machine file" znači da datoteka s opisom stroja ne navodi nijedan;
 - "machine ... states no EDM condition \"...\" (it states ...)" (stroj ne navodi taj režim obrade EDM) - tog ID-a nema u datoteci s opisom stroja;
 - "machine ...: EDM condition \"...\" states no gap" (ili "no wire_diameter") - dodajte broj koji nedostaje u taj režim obrade.
@@ -259,7 +259,7 @@ Nema kartice Lead in / Lead out (prilaz / izlazak alata): elektroda ulazi ravno 
 
 Napomene generirane putanje alata navode dubinu i bazu, dno erodiranja i Z vrha elektrode, radni razmak i bazu dna kalupne šupljine te uzorak, radijus i broj pomaka orbitiranja.
 
-**Dimenzioniranje za grubu i završnu obradu.** **Electrode pass** odabire Jedna elektroda, Gruba obrada (podmjerna) ili Završna obrada (na mjeru). Gruba obrada i Završna obrada navode i **Finished cavity X/Y**. Podmjera iz režima obrade određuje dimenziju elektrode. Provjera dimenzija uključuje dvostruki zbroj radnog razmaka i XY radijusa orbitiranja. Gruba obrada mora ostati unutar gotove kalupne šupljine; završna obrada mora dosegnuti njezinu mjeru. Odstojanje vrha od dna jednako je podmjeri umanjenoj za radijus orbitiranja. Vektorsko orbitiranje za završnu obradu treba broj smjerova djeljiv s četiri kako bi doseglo sve četiri stijenke. Orbitiranje koje erodira previše ili kod završne obrade ne dosegne mjeru odbija se.
+**Dimenzioniranje za grubu i završnu obradu.** **Electrode pass** odabire Single electrode (jedna elektroda), Rough (gruba obrada, podmjerna) ili Finish (završna obrada, na mjeru). Rough i Finish navode i **Finished cavity X/Y**. Podmjera iz režima obrade određuje dimenziju elektrode. Provjera dimenzija uključuje dvostruki zbroj radnog razmaka i XY radijusa orbitiranja. Gruba obrada mora ostati unutar gotove kalupne šupljine; završna obrada mora dosegnuti njezinu mjeru. Odstojanje vrha od dna jednako je podmjeri umanjenoj za radijus orbitiranja. Vektorsko orbitiranje za završnu obradu treba broj smjerova djeljiv s četiri kako bi doseglo sve četiri stijenke. Orbitiranje koje erodira previše ili kod završne obrade ne dosegne mjeru odbija se.
 
 **Slojevi i trošenje.** **Layer step** može podijeliti uranjanje u slojeve. **Measured wear** i **Measured over** navode duljinu izgubljenu na erodiranoj dubini. Obje se vrijednosti moraju zadati zajedno. Izmjereno trošenje ima prednost pred stopom trošenja iz režima obrade; bez ijednog od toga erodiranje nije kompenzirano. Bilješke putanje alata navode stopu, korak sloja, najdublji zadani položaj vrha i preostalu duljinu elektrode. Uz kompenzaciju i dalje vrijede provjere dna i duljine elektrode.
 
@@ -283,9 +283,9 @@ Kartice Geometry, Heights i Feeds te **Depth from** i **Depth** na kartici Passe
 | Prolazi | Pomak stijenke | 0.1 mm |
 | Prolazi | Podmjera elektrode | 0.2 mm (po strani) |
 
-**Dopušteni pomak.** Elektroda je na svakoj strani manja od gotove kalupne šupljine za iznos svoje podmjere; međuelektrodni razmak već zauzima dio toga. Zato se stijenka smije pomaknuti najviše za podmjeru umanjenu za međuelektrodni razmak iz režima obrade. Veći bi pomak erodirao u izradak i odbija se uz poruku koja ga imenuje, nikad se ne skraćuje umjesto vas. Početni brojevi samo su nacrt koji treba urediti, a ne vrijednosti za vaš stroj.
+**Dopušteni pomak.** Elektroda je na svakoj strani manja od gotove kalupne šupljine za iznos svoje podmjere; radni razmak već zauzima dio toga. Zato se stijenka smije pomaknuti najviše za podmjeru umanjenu za radni razmak iz režima obrade. Veći bi pomak erodirao u izradak i odbija se uz poruku koja ga imenuje, nikad se ne skraćuje umjesto vas. Početni brojevi samo su nacrt koji treba urediti, a ne vrijednosti za vaš stroj.
 
-Bilješke generirane putanje alata navode pomak i njegovu stijenku, Z erodiranja i Z vrha, podmjeru, međuelektrodni razmak i preostali dopušteni pomak.
+Bilješke generirane putanje alata navode pomak i njegovu stijenku, Z erodiranja i Z vrha, podmjeru, radni razmak i preostali dopušteni pomak.
 
 Side Burn nudi i **Layer step**, **Measured wear** i **Measured over**. Primjenjuje se samo izmjereno aksijalno trošenje; sama stopa trošenja iz režima obrade ne kompenzira bočno erodiranje. Bočni pomak i povratak izvode se na posljednjem kompenziranom položaju vrha. Bočno trošenje ne produljuje bočni pomak.
 
@@ -301,7 +301,7 @@ Pri pritisku na **Apply** ili pri stvaranju, za brojeve bočnog erodiranja (svak
 Pri pritisku na **Generate**, o stroju i režimu obrade (u porukama bočnog erodiranja stoji "Sinker Side Burn"):
 
 - "a Sinker Burn burns on a sinker EDM; the setup's machine is a ..." (Sinker Burn erodira na uronskom EDM stroju; stroj u stezanju je ...);
-- "the Sinker Burn names no EDM condition - name one of machine ...'s conditions (its spark gap places the electrode)" (Sinker Burn ne imenuje nijedan EDM režim obrade - imenujte jedan od režima stroja ...; njegov međuelektrodni razmak određuje položaj elektrode) - upišite ga na kartici Geometry;
+- "the Sinker Burn names no EDM condition - name one of machine ...'s conditions (its spark gap places the electrode)" (Sinker Burn ne imenuje nijedan EDM režim obrade - imenujte jedan od režima stroja ...; njegov radni razmak određuje položaj elektrode) - upišite ga na kartici Geometry;
 - "machine ... states no EDM section, so no condition \"...\"" (stroj ... nema EDM odjeljak, pa nema ni režima obrade "...") - dodajte odjeljak `edm` s `conditions` u datoteku s opisom stroja;
 - "machine ... states no EDM condition \"...\"" (stroj ... ne navodi EDM režim obrade "...") - taj ID nije u datoteci s opisom stroja;
 - "machine ...: EDM condition \"...\" states no gap" (stroj ...: EDM režim obrade "..." ne navodi razmak) - dodajte razmak tom režimu obrade.

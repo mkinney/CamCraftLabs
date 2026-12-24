@@ -94,7 +94,7 @@ Za izričito povezivanje postojećeg modela u **CamCraft** upotrijebite `set_mod
 
 ### 3. Izrada operacije bušenja u CamCraftu
 
-Ovaj primjer počinje s pripremkom koji već ima mjere vanjskog kvadra ploče. Ne obrađuje sirovac čeonim glodanjem i ne glođe njegovu vanjštinu. Najprije pregledajte i ručno odobrite odabir stroja za primjer. To je softverski predložak, a ne potvrđena definicija vašeg fizičkog stroja.
+Ovaj primjer počinje s pripremkom koji već ima mjere vanjskog kvadra ploče. Ne obrađuje pripremak čeonim glodanjem i ne glođe njegovu vanjštinu. Najprije pregledajte i ručno odobrite odabir stroja za primjer. To je softverski predložak, a ne potvrđena definicija vašeg fizičkog stroja.
 
 | Alat | Argumenti |
 |---|---|
@@ -109,7 +109,7 @@ Ovaj primjer počinje s pripremkom koji već ima mjere vanjskog kvadra ploče. N
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Potvrdite da je `DR-0600` svrdlo od 6 mm u instaliranom katalogu. Prije generiranja provjerite njegovu korisnu duljinu, držač alata, posmake, broj okretaja, koordinate rupa, dubine, proboj, sirovac i WCS. WCS je ovdje gornji kut ploče. `detect_holes` popunjava postojeću operaciju bušenja, obrade provrta ili izrade navoja; njegov je argument `name` operacije, a ne model. Provjerite da je pronašao točno željenu rupu. Nemojte nastaviti ako je popis rupa prazan ili neočekivan.
+Potvrdite da je `DR-0600` svrdlo od 6 mm u instaliranom katalogu. Prije generiranja provjerite njegovu korisnu duljinu, držač alata, posmake, broj okretaja, koordinate rupa, dubine, proboj, pripremak i WCS. WCS je ovdje gornji kut ploče. `detect_holes` popunjava postojeću operaciju bušenja, obrade provrta ili izrade navoja; njegov je argument `name` operacije, a ne model. Provjerite da je pronašao točno željenu rupu. Nemojte nastaviti ako je popis rupa prazan ili neočekivan.
 
 Za dio s džepovima umjesto toga u **CamCraft** `detect_pockets` uz `{"model":"Plate"}` ispisuje prepoznate džepove i utore bez stvaranja operacije. Nakon pregleda pozovite ga s vraćenim `index` značajke kao `create`, s kompatibilnim `tool` iz dokumenta i s `name` operacije. Na primjer, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` vrijedi tek nakon što se taj alat doda i značajka 0 potvrdi. Ploča s prolaznom rupom ne zahtijeva operaciju obrade džepa. Prepoznavanje se temelji na geometriji i ne jamči da svaka CAD značajka odgovara nekoj CAM operaciji.
 

@@ -95,7 +95,7 @@ RichAuto postprocesor prema zadanim postavkama koristi jedan alat po programu. R
 - **Formatiranje USB memorije (`FAT16` / `FAT32`) i nazivi datoteka `8.3`:** formatirajte USB memoriju kao **`FAT32`** (ili `FAT16`; memorije od `2–8 GB` obično su najpouzdanije — izbjegavajte exFAT i NTFS) i svaku datoteku nazovite strogo prema pravilu **`8.3`**, velikim ASCII slovima i bez razmaka (na primjer `DRILL1.MMG`, `MILL1.MMG`, `PART01.MMG`). Programe veće od nekoliko stotina kilobajta prije pritiska na start kopirajte s `U-Disk` u internu memoriju DSP-a (`512 MB`) kako prekidi USB veze ne bi mogli zaustaviti gibanje usred reza.
 - **Provjerite `G Code Setup` (`MENU -> Auto Pro Setup -> G Code Setup`):**
   - Postavite **`AbsCntr = Off`** kako bi se koristila inkrementalna središta lukova (`I`/`J`, u skladu s `G91.1`), umjesto da se `I`/`J` tumače kao apsolutne koordinate središta, što male lukove iskrivljuje u široke kružnice.
-  - Prije rezanja sirovca provjerite `Read F`, `Read S`, `CodeHead`, `Read/Ign T`, `Read/Ign G54`, `Ign G49` i `Ign G40` u odnosu na ožičenje svojeg routera.
+  - Prije rezanja pripremka provjerite `Read F`, `Read S`, `CodeHead`, `Read/Ign T`, `Read/Ign G54`, `Ign G49` i `Ign G40` u odnosu na ožičenje svojeg routera.
 - **Kalibrirajte pločicu za dodirivanje po osi Z (`C.A.D Thickness`):** pomičnim mjerilom izmjerite visinu aluminijske ili mjedene pločice u milimetrima i spremite točno tu vrijednost u **`MENU -> Machine Setup -> C.A.D Thickness`**. Ručnim pomakom (jog) dovedite X i Y u prednji lijevi kut ploče (`G54` `(0, 0)`) i pritisnite **`XY→0`** kako biste postavili X/Y ishodište obratka. **`ORIGIN/OK`** vraća na postojeće ishodište obratka; ne postavlja ishodište. Pogledajte [OEM priručnik za RichAuto A11, odjeljke 2.3 i 5.4.1](https://www.richautocontroller.com/wp-content/uploads/2023/08/DSP-A11-Manual.pdf). Položite pločicu ravno na površinu ploče ispod reznog alata (po potrebi priključite stezaljku za uzemljenje) i pritisnite **`ON/OFF + MENU`** za automatsko postavljanje nultočke Z (ili dodirnite površinu uz pomoć papirnatog listića i ručno postavite Z na nulu).
 - **Uz zadane postavke postprocesora koristite po jednu datoteku `.mmg` za svaki rezni alat.** U CamCraftu isključite operacije drugog alata, odaberite postprocesor RichAuto DSP A11 i za svaki rezni alat postprocesirajte po jednu datoteku **s jednim alatom**: `DRILL1.MMG` za `DR-0600`, zatim `MILL1.MMG` za `EM-0600-4FL`. Prije **probnog hoda u zraku** iznad obratka provjerite u programu i postavkama ručnog upravljača predviđeno ishodište obratka i sigurnosnu visinu. Uvjeti za ručnu izmjenu alata unutar jednog programa navedeni su gore.
 
@@ -103,7 +103,7 @@ RichAuto postprocesor prema zadanim postavkama koristi jedan alat po programu. R
 
 Dostupno je snimanje korisničkog sučelja bez prikaza prozora (headless). Sljedeće slike za vodič još treba snimiti i provjeriti:
 
-- Okvir sirovca (`200 × 160 × 12 mm`), model nosača i ishodište `G54` sprijeda lijevo
+- Okvir pripremka (`200 × 160 × 12 mm`), model nosača i ishodište `G54` sprijeda lijevo
 - Spiralni kosi ulaz operacije `2D Pocket1` i koncentrični prolazi na konstantnoj visini Z unutar središnjeg udubljenja
 - Putanja alata `2D Contour1` po vanjskom obodu s prikazom četiri mostića od `8 mm` koji drže izradak na posljednjem prolazu
 - Prikaz uklanjanja materijala `Simulate` + `Deviate` za gotov nosač s mostićima

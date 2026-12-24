@@ -51,6 +51,16 @@ The first run stopped after read 2: its rule asks for a third read when read 2 m
 
 **For the native reader:** these pairs are both in use, or are our choice: *obaranje* / *lomljenje brida* (edge break), *polumjer* / *radijus*, *poravnavanje čela* / *čeono glodanje* (facing), *override* kept in English, *postprocesor*. All four reads were made by a model. None is a native review.
 
+## After the review of the first version
+
+The review of PR #1191 at `0c362dac` named eight points. They are not counted in the table above.
+
+- Fixed: the word list is out of the language folder, where it stopped the site build (1); a setup is *stezanje* also in the last place, `b893edd92d390684` (2); clearance heights and planes are *sigurnosna visina/ravnina* (4, read 3); the spark gap has one name in the wire and sinker EDM page, *radni razmak* (5); ten segments with *sirovac* for the stock now say *pripremak* (6).
+- Partly fixed: the operation names (3). The headings and lists of the turning kinds, the list of milling kinds, the electrode passes and the probing kinds now show the name in the app with the Croatian in brackets. Inside the sentences of the turning page the Croatian names stay.
+- Open, for the native reader: the names of the boring bar, facet, radius and cylinder (7), the dry run (8), and *iskrišni razmak* for the spark gap in the Brother first test page.
+
+These changes touch 32 segments.
+
 ## Glossary flags kept, with the reason
 
 Changes after reads 3 and 4: `2943ffab4197af76` and `41fca171d8c727fe` below are no longer flagged. New:

@@ -162,7 +162,7 @@ Primjeri u nastavku pojedinačni su zahtjevi `tools/call`. Vanjski agent obično
 
 ## Četiri razrađena CAM zadatka
 
-Za ovaj primjer koristite STEP nosač s ravnim dnom džepa. Prije početka provjerite njegove jedinice, poravnanje i kote. Pripremak iz primjera ima 100 × 60 × 25 mm, centriran je u XY, od Z=0 do Z=25. Mora obuhvatiti vaš stvarni izradak. Prilagodite te kote i WCS svojem sirovcu i napravi. Za vježbu koristite novi dokument.
+Za ovaj primjer koristite STEP nosač s ravnim dnom džepa. Prije početka provjerite njegove jedinice, poravnanje i kote. Pripremak iz primjera ima 100 × 60 × 25 mm, centriran je u XY, od Z=0 do Z=25. Mora obuhvatiti vaš stvarni izradak. Prilagodite te kote i WCS svojem pripremku i napravi. Za vježbu koristite novi dokument.
 
 Svaki JSON blok u nastavku zaseban je zahtjev. Putanju modela, naziv iz kataloga i ID značajke zamijenite stvarnim vrijednostima iz svoje sesije. Zahtjevi prikazuju argumente alata; oni ne tvrde da je neki određeni nosač, rezni alat ili stroj siguran.
 
