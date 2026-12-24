@@ -1,13 +1,13 @@
-//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183): tells the thick edge behind a taper, whichever way the
-//! pull is, from the foot of a low rim that has a thinner tip.
+//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183, #1194): tells the thick edge behind a taper, whichever
+//! way the pull is, from the foot of a low rim that has a thinner tip.
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::skin::Skins;
 use super::taper::Pairs;
-use super::{ALONG, LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
+use super::{ALONG, LIKE_MOST, LIKE_SHARE, PARALLEL, Part, SAME_LENGTH};
 use crate::sample::dist;
 use crate::topo::middle;
-use machinability::geom::{V, dot, scale, sub};
+use machinability::geom::{V, add, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One skin of a wall measure: the skin, the point on it and the outward normal there.
@@ -22,7 +22,7 @@ type Side = (usize, V, V);
 ///
 /// A rim whose tip is thinner than its foot has such a taper too, but it leads to no wall: from the
 /// foot to the tip the rim is lower than it is thick (`length`), and the ball beside it is in the
-/// plate that it stands on (CamCraftLabs#1183).
+/// plate that it stands on (CamCraftLabs#1183). A rim on both faces of a thinner plate is one wall.
 pub(super) fn rises_to(p: &Part, region: &[(usize, f64)], t: f64, pairs: &Pairs) -> bool {
     let f = p.field;
     // The measures between each two skins.
@@ -109,14 +109,16 @@ fn thinner(
 /// How long the wall is from the far end of the region to the far end of the thinner wall `x`, `y`,
 /// across the land of the region between `a` and `b`: on each side over the skin of the region and
 /// that of the thinner wall, and the shorter of the two. The outer side of a rim goes on down the edge
-/// of the plate; its inner side ends at the plate.
+/// of the plate; its inner side ends at the plate, unless the rim goes on past it (`past_a_plate`).
 fn length(p: &Part, skins: &Skins, (a, b): (Side, Side), (x, y): (Side, Side)) -> f64 {
     // The way across the land, on a side where the taper is.
-    let land = if x.0 == a.0 { b } else { a };
-    let Some((_, d, _)) = skins.width(p.mesh, land.0, land.1, land.2) else {
+    let (land, behind) = if x.0 == a.0 { (b, a.0) } else { (a, b.0) };
+    let way = (skins.way_of_taper(p.mesh, (land.0, land.2), behind))
+        .or_else(|| Some(skins.width(p.mesh, land.0, land.1, land.2)?.1));
+    let Some(d) = way else {
         return f64::MAX;
     };
-    let over = |from: Side, to: Side| {
+    let over = |from: Side, across: Side, to: Side| {
         let (mut lo, mut hi) = (f64::MAX, f64::MIN);
         for (skin, at, _) in [from, to] {
             let from_a = dot(sub(at, a.1), d);
@@ -124,7 +126,41 @@ fn length(p: &Part, skins: &Skins, (a, b): (Side, Side), (x, y): (Side, Side)) -
             lo = lo.min(from_a + u);
             hi = hi.max(from_a + v);
         }
-        hi - lo
+        // The way from the thinner wall to the region and on.
+        let on = if dot(sub(to.1, from.1), d) > 0.0 {
+            scale(d, -1.0)
+        } else {
+            d
+        };
+        past_a_plate(p, from, across, on).map_or(hi - lo, |whole| whole.max(hi - lo))
     };
-    over(a, x).min(over(b, y))
+    over(a, b, x).min(over(b, a, y))
+}
+
+/// The whole height of a rim that stands on both faces of a plate, as that of a wheel on its web:
+/// None unless the side `a` ends at a plate on the way `on`, the plate is thinner than the rim
+/// between `a` and `b`, and the rim goes on past it, there at least as thick as the plate
+/// (CamCraftLabs#1194). A rim on a plate as thick as it is wide, or thicker, is two low rims, and
+/// each is judged by its own height.
+fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
+    let t = dist(a.1, b.1);
+    let leaves = |from: V, way: V| {
+        let (d, tri) = p.mesh.hit(from, way)?;
+        (dot(p.mesh.tris.get(tri)?.n, way) > 0.0).then_some(d)
+    };
+    // From beside the rim, half its thickness out, to the near and the far face of the plate.
+    let beside = add(a.1, scale(a.2, t / 2.0));
+    let near = p.mesh.hit(beside, on)?.0 + SAME_LENGTH;
+    let plate = leaves(add(beside, scale(on, near)), on)? + SAME_LENGTH;
+    if plate >= t - SAME_LENGTH {
+        return None;
+    }
+    // Across the rim, a little past the plate.
+    let mid = middle(&[a.1, b.1]);
+    let past = add(mid, scale(on, near + plate + LIKE_SHARE * t));
+    let there = leaves(past, a.2)? + leaves(past, scale(a.2, -1.0))?;
+    if there < plate - SAME_LENGTH {
+        return None;
+    }
+    super::solid::through(p, mid, on)
 }

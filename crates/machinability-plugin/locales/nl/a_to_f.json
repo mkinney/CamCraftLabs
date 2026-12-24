@@ -171,6 +171,8 @@
   "field.tool_min_radius": "Kleinste gereedschapsradius",
   "field.travel.axis": "Slag {axis}",
   "field.verbose": "Debug: geheugengebruik van elke uitvoering naar het SolidCraft-logboek schrijven",
+  "field.vise_width": "Breedte bankschroef",
+  "field.vise_width.help": "De breedte van de bekken van de bankschroef waartegen de opspanvoorstellen het onderdeel controleren: 101.6 mm is 4 in, 152.4 mm is 6 in. Voor een opspanning wordt een bankschroef aangeboden zolang de twee geklemde vlakken niet verder uit elkaar liggen dan dit.",
   "fillet.chamfer_faces": "het Fillet-kenmerk \"{name}\" selecteert vlakken, geen randen, dus een Chamfer (afschuining) kan ze niet gebruiken; maak de afschuining met de hand",
   "fillet.chamfer_not_constant": "het Fillet-kenmerk \"{name}\" is geen afronding met constante radius; maak de afschuining daar met de hand",
   "fillet.no_faces": "SolidCraft heeft geen enkel vlak van de afronding gevonden",
