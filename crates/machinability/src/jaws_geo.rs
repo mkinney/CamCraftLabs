@@ -5,12 +5,19 @@
 //! Provenance: our own geometry; the shapes are those of our own 4 in jaws
 //! (mkinney/cam-tools-and-fixtures, fixtures/models).
 
-use crate::geom::{V, cross, dot, len, scale, sub, unit};
+use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
+use crate::sizes::square_to;
 
-/// Distances within this (mm) count as touching, not as cutting into the part.
-pub(crate) const EPS: f64 = 1e-4;
-/// A cut is taken this far past its stated bounds, so a point on a cut counts as cut.
-pub(crate) const CUT_EPS: f64 = 1e-3;
+/// Distances within this (mm) count as touching, not as cutting into the part: the faces of a pair
+/// may lie 1e-3 mm off their planes (pair.rs).
+pub(crate) const TOUCH: f64 = 2e-3;
+/// A piece of a triangle with less than this area (mm2) is only rounding.
+const SPECK: f64 = 1e-9;
+/// A relief groove is a prism with this many sides inside its cylinder.
+const SIDES: u32 = 12;
+
+/// A half space: the points `p` with `dot(normal, p) <= limit`.
+type Half = (V, f64);
 
 /// The local frame the jaws are built in: an origin and three world axes (unit, right handed). A
 /// local point `p` is the world point `origin + p[0]*x + p[1]*y + p[2]*z`.
@@ -77,8 +84,8 @@ impl Frame {
     }
 }
 
-/// A cut out of a jaw blank: a box (the step of the step jaws), a cylinder (a relief groove), or a
-/// V wedge (the groove of the V jaws).
+/// A cut out of a jaw blank, in the local frame: a box (the step of the step jaws), a cylinder (a
+/// relief groove), or a V wedge (the groove of the V jaws).
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Cut {
     Box {
@@ -91,49 +98,95 @@ pub(crate) enum Cut {
         radius: f64,
         height: f64,
     },
-    /// A V groove: its apex line runs along `axis` through `apex`, it opens towards `open`
-    /// (square to `axis`), and its half angle is `half` in radians.
+    /// A V groove: its apex line runs along `axis` through `apex`, it opens towards the fixed jaw
+    /// (local `+y`, square to `axis`), and its half angle is `half` in radians.
     Wedge {
         apex: V,
         axis: V,
-        open: V,
         half: f64,
     },
 }
 
+/// The six sides of a box.
+fn sides(lo: V, hi: V) -> Vec<Half> {
+    let unit = |i: usize, sign: f64| {
+        let mut n = [0.0; 3];
+        n[i] = sign;
+        n
+    };
+    (0..3)
+        .flat_map(|i| [(unit(i, 1.0), hi[i]), (unit(i, -1.0), -lo[i])])
+        .collect()
+}
+
 impl Cut {
-    /// Whether the local point `p` lies in this cut; a point on a cut counts as cut.
-    pub(crate) fn holds(&self, p: V) -> bool {
-        match self {
-            Cut::Box { lo, hi } => {
-                (0..3).all(|i| p[i] >= lo[i] - CUT_EPS && p[i] <= hi[i] + CUT_EPS)
-            }
+    /// The half spaces that the cut is the common part of: each cut is convex.
+    fn halves(&self) -> Vec<Half> {
+        match *self {
+            Cut::Box { lo, hi } => sides(lo, hi),
             Cut::Cyl {
                 base,
                 axis,
                 radius,
                 height,
             } => {
-                let v = sub(p, *base);
-                let along = dot(v, *axis);
-                along >= -CUT_EPS
-                    && along <= *height + CUT_EPS
-                    && len(sub(v, scale(*axis, along))) <= *radius + CUT_EPS
+                let foot = dot(axis, base);
+                let mut out = vec![(axis, foot + height), (scale(axis, -1.0), -foot)];
+                let (u, v) = square_to(axis);
+                let inside = radius * (std::f64::consts::PI / f64::from(SIDES)).cos();
+                out.extend((0..SIDES).map(|k| {
+                    let turn = f64::from(k) * std::f64::consts::TAU / f64::from(SIDES);
+                    let n = add(scale(u, turn.cos()), scale(v, turn.sin()));
+                    (n, dot(n, base) + inside)
+                }));
+                out
             }
-            Cut::Wedge {
-                apex,
-                axis,
-                open,
-                half,
-            } => {
-                let w = sub(p, *apex);
-                let perp = sub(w, scale(*axis, dot(w, *axis)));
-                let along = dot(perp, *open);
-                let across = len(cross(perp, *open));
-                along >= 0.0 && across <= along * half.tan() + CUT_EPS
+            Cut::Wedge { apex, axis, half } => {
+                let open = [0.0, 1.0, 0.0];
+                let across = cross(axis, open);
+                [1.0, -1.0]
+                    .map(|side| {
+                        let out = scale(across, side * half.cos());
+                        let n = sub(out, scale(open, half.sin()));
+                        (n, dot(n, apex))
+                    })
+                    .to_vec()
             }
         }
     }
+}
+
+/// The parts of a flat convex outline inside and outside a half space.
+fn split(outline: &[V], (n, limit): Half) -> (Vec<V>, Vec<V>) {
+    let (mut inside, mut outside) = (Vec::new(), Vec::new());
+    for (i, a) in outline.iter().enumerate() {
+        let b = outline[(i + 1) % outline.len()];
+        let (over_a, over_b) = (dot(n, *a) - limit, dot(n, b) - limit);
+        if over_a <= 0.0 {
+            inside.push(*a);
+        }
+        if over_a >= 0.0 {
+            outside.push(*a);
+        }
+        if over_a * over_b < 0.0 {
+            let cross = add(*a, scale(sub(b, *a), over_a / (over_a - over_b)));
+            inside.push(cross);
+            outside.push(cross);
+        }
+    }
+    (inside, outside)
+}
+
+/// The area of a flat convex outline.
+fn area(outline: &[V]) -> f64 {
+    let Some((first, rest)) = outline.split_first() else {
+        return 0.0;
+    };
+    let twice = rest
+        .windows(2)
+        .map(|w| cross(sub(w[0], *first), sub(w[1], *first)))
+        .fold([0.0; 3], add);
+    len(twice) / 2.0
 }
 
 /// One jaw body in the local frame: a blank box with its cuts taken out of it.
@@ -160,15 +213,58 @@ impl Solid {
         self
     }
 
-    /// Whether the local point `p` lies in the jaw's material: strictly inside the blank, and not
-    /// in any cut.
-    pub(crate) fn holds(&self, p: V) -> bool {
-        let inside = (0..3).all(|i| p[i] > self.lo[i] + EPS && p[i] < self.hi[i] - EPS);
-        inside && !self.cuts.iter().any(|c| c.holds(p))
+    /// About how deep the local triangle `t` goes into the jaw's material, more than [`TOUCH`]
+    /// inside every side of it; `None` when it does not.
+    pub(crate) fn cut_by(&self, t: [V; 3]) -> Option<f64> {
+        let beside = |i: usize| {
+            t.iter().all(|p| p[i] <= self.lo[i] + TOUCH)
+                || t.iter().all(|p| p[i] >= self.hi[i] - TOUCH)
+        };
+        if (0..3).any(beside) {
+            return None;
+        }
+        let mut inside = t.to_vec();
+        for (n, limit) in sides(self.lo, self.hi) {
+            inside = split(&inside, (n, limit - TOUCH)).0;
+        }
+        let mut pieces = vec![inside];
+        for cut in &self.cuts {
+            let halves = cut.halves();
+            let left = pieces.iter().flat_map(|piece| {
+                // What lies outside one half space of the cut is left; the rest may be cut.
+                let mut rest = piece.clone();
+                let mut left = Vec::new();
+                for (n, limit) in &halves {
+                    let (inside, outside) = split(&rest, (*n, limit + TOUCH));
+                    left.push(outside);
+                    rest = inside;
+                }
+                left
+            });
+            pieces = left.filter(|p| area(p) > SPECK).collect();
+        }
+        pieces
+            .iter()
+            .filter(|p| area(p) > SPECK)
+            .map(|p| self.deepest(p))
+            .reduce(f64::max)
+    }
+
+    /// The deepest of an outline's corners, its middle, and the middles between them.
+    fn deepest(&self, outline: &[V]) -> f64 {
+        let sum = outline.iter().fold([0.0; 3], |s, p| add(s, *p));
+        let middle = scale(sum, 1.0 / outline.len() as f64);
+        let half = |p: &V| scale(add(*p, middle), 0.5);
+        outline
+            .iter()
+            .flat_map(|p| [*p, half(p)])
+            .chain([middle])
+            .map(|p| self.depth(p))
+            .fold(0.0, f64::max)
     }
 
     /// How far the local point `p` lies inside the blank box (mm), the depth of an overlap.
-    pub(crate) fn depth(&self, p: V) -> f64 {
+    fn depth(&self, p: V) -> f64 {
         (0..3)
             .map(|i| (p[i] - self.lo[i]).min(self.hi[i] - p[i]))
             .fold(f64::MAX, f64::min)

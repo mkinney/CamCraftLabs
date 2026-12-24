@@ -40,16 +40,6 @@ fn bodies() -> Result<Vec<String>, PluginError> {
     Ok(machinability_plugin::body_names(&reply))
 }
 
-/// The design's part bodies: the fixture bodies the Machinability plugin draws round a part
-/// (CamCraftLabs#1085, `machinability::jaws::prefix`) are not the design's shape, so the check
-/// and Make mold leave them out.
-fn parts() -> Result<Vec<String>, PluginError> {
-    Ok(bodies()?
-        .into_iter()
-        .filter(|b| !b.starts_with(machinability::jaws::prefix()))
-        .collect())
-}
-
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
@@ -227,23 +217,6 @@ fn hinge_marks(params: &Value) -> Result<Vec<Value>, PluginError> {
     Ok(marks)
 }
 
-/// The design as STEP text, by way of the approved folder: the part bodies only when the design
-/// holds fixture bodies (CamCraftLabs#1085), the whole design otherwise.
-fn export() -> Result<String, PluginError> {
-    let all = bodies()?;
-    let parts = parts()?;
-    let path = format!("grant:{}", crate::manifest::step_file());
-    if parts.len() < all.len() {
-        run("file.export", &json!({ "bodies": parts, "path": path }))?;
-    } else {
-        run("file.export_step", &json!({ "path": path }))?;
-    }
-    Ok(step_text(files::read_file(
-        crate::WORK_GRANT,
-        crate::STEP_FILE,
-    )?))
-}
-
 /// The `model.faces` replies of `bodies`. Naming is best effort: a body SolidCraft cannot list
 /// leaves its faces as `face <n>` and the check stands; the log says why.
 fn model_faces(bodies: &[String]) -> Vec<Value> {
@@ -403,9 +376,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod design;
 mod limits;
 mod make;
 mod panel;
 mod part;
+use design::{export, parts};
 
 export!(Plugin);

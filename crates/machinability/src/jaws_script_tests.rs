@@ -19,7 +19,6 @@ fn jaws(kind: JawType) -> Jaws {
             .cut(Cut::Wedge {
                 apex: [0.0, -36.2, 0.0],
                 axis: [0.0, 0.0, 1.0],
-                open: [0.0, 1.0, 0.0],
                 half: std::f64::consts::FRAC_PI_4,
             })
             .cut(Cut::Cyl {

@@ -8,9 +8,14 @@
 //! - A narrow bar (10 mm across): step jaws refuse, the lower faces would meet.
 //! - A turned or moved part: the jaws follow the faces, still clear of the part.
 
+#[path = "common/cells.rs"]
+mod cells;
 mod common;
+#[path = "common/shapes.rs"]
+mod shapes;
 
-use common::data;
+use cells::{at, joined};
+use common::{data, transform};
 use machinability::brep::Brep;
 use machinability::geom::V;
 use machinability::jaws::{self, JawType, Refusal, Sizes};
@@ -98,7 +103,7 @@ fn plain_jaws_close_on_a_block_and_clear_it() {
     let s = Settings::default();
     let b = part("plain_block");
     let setup = top_setup("plain_block", &s);
-    let j = jaws::place(&b, &setup, JawType::Plain, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
     assert_eq!(j.kind, JawType::Plain);
     assert_eq!(j.faces.len(), 2, "the two held faces");
     assert!(jaws::overlap(&b, &j).is_none(), "the jaws clear the part");
@@ -110,7 +115,7 @@ fn step_jaws_carry_a_low_plate() {
     let s = Settings::default();
     let b = part("low_plate");
     let setup = top_setup("low_plate", &s);
-    let j = jaws::place(&b, &setup, JawType::Step, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::Step, &s, &sizes()).expect("place");
     assert_eq!(j.kind, JawType::Step);
     assert!(jaws::overlap(&b, &j).is_none(), "the jaws clear the part");
     // The step grips only the lower step_h of the part.
@@ -122,7 +127,7 @@ fn v_jaws_centre_a_standing_bar() {
     let s = Settings::default();
     let b = part("round_bar");
     let setup = top_setup("round_bar", &s);
-    let j = jaws::place(&b, &setup, JawType::V, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::V, &s, &sizes()).expect("place");
     assert_eq!(j.kind, JawType::V);
     assert!(jaws::overlap(&b, &j).is_none(), "the bar sits in the V");
 }
@@ -133,13 +138,13 @@ fn a_vise_part_has_no_round_and_a_round_part_no_vise_pair() {
     let b = part("plain_block");
     let setup = top_setup("plain_block", &s);
     refuses(
-        jaws::place(&b, &setup, JawType::V, &s, &sizes()),
+        jaws::place(&b, (&setup, &[]), JawType::V, &s, &sizes()),
         Refusal::NoRound,
     );
     let bar = part("round_bar");
     let bar_setup = top_setup("round_bar", &s);
     refuses(
-        jaws::place(&bar, &bar_setup, JawType::Plain, &s, &sizes()),
+        jaws::place(&bar, (&bar_setup, &[]), JawType::Plain, &s, &sizes()),
         Refusal::NoPair,
     );
 }
@@ -152,7 +157,7 @@ fn step_jaws_refuse_a_part_narrower_than_the_step_holds() {
     let a = analyze("narrow", &b, &s).expect("analyze");
     let setup = a.setup_plan[0].clone();
     refuses(
-        jaws::place(&b, &setup, JawType::Step, &s, &sizes()),
+        jaws::place(&b, (&setup, &[]), JawType::Step, &s, &sizes()),
         Refusal::NarrowStep { gap: 10.0 },
     );
 }
@@ -162,7 +167,7 @@ fn the_jaws_refuse_a_part_they_would_cut() {
     let s = Settings::default();
     let b = part("plain_block");
     let setup = top_setup("plain_block", &s);
-    let j = jaws::place(&b, &setup, JawType::Plain, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
     // A block sitting where the fixed jaw is: its corners are inside the jaw.
     let mut intruder = block([20.0, 10.0, 10.0]);
     moved(&mut intruder, |p| {
@@ -184,7 +189,7 @@ fn turned_and_moved_parts_stay_clear() {
     let b = turned(block([60.0, 40.0, 20.0]), 90.0);
     let a = analyze("turned", &b, &s).expect("analyze");
     let setup = a.setup_plan[0].clone();
-    let j = jaws::place(&b, &setup, JawType::Plain, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
     assert!(jaws::overlap(&b, &j).is_none(), "turned 90 degrees");
     // Turned by any other angle the setup machines the turned faces (they are no longer stock
     // faces), and the jaws refuse with a reason rather than close on faces being cut.
@@ -193,7 +198,7 @@ fn turned_and_moved_parts_stay_clear() {
         let a = analyze("turned", &b, &s).expect("analyze");
         let setup = a.setup_plan[0].clone();
         assert!(
-            jaws::place(&b, &setup, JawType::Plain, &s, &sizes()).is_err(),
+            jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).is_err(),
             "turned {angle} degrees: the setup machines the side faces"
         );
     }
@@ -206,7 +211,7 @@ fn turned_and_moved_parts_stay_clear() {
     });
     let a = analyze("moved", &b, &s).expect("analyze");
     let setup = a.setup_plan[0].clone();
-    let j = jaws::place(&b, &setup, JawType::Plain, &s, &sizes()).expect("place");
+    let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
     assert!(jaws::overlap(&b, &j).is_none(), "moved");
 }
 
@@ -220,9 +225,136 @@ fn every_setup_direction_works_for_a_block() {
     let b = block([60.0, 40.0, 20.0]);
     let a = analyze("six", &b, &s).expect("analyze");
     for setup in &a.setup_plan {
-        if let Ok(j) = jaws::place(&b, setup, JawType::Plain, &s, &sizes()) {
+        if let Ok(j) = jaws::place(&b, (setup, &[]), JawType::Plain, &s, &sizes()) {
             assert!(jaws::overlap(&b, &j).is_none(), "setup {}", setup.side);
         }
+    }
+}
+
+/// The first setup of any part, with the default settings.
+fn first(b: &Brep) -> Setup {
+    let a = analyze("part", b, &Settings::default()).expect("analyze");
+    a.setup_plan.into_iter().next().expect("a setup")
+}
+
+fn by(b: &Brep, d: V) -> Brep {
+    transform(b, |p| [p[0] + d[0], p[1] + d[1], p[2] + d[2]], false)
+}
+
+/// A T extruded along x: the foot 40 wide and 15 high, the flange 80 wide over it on a neck. The jaws close on
+/// the foot, under the flange, however long the part is. A flange in the jaws is found also when
+/// every corner of it lies past the ends of the jaws (from 104 mm on).
+#[test]
+fn a_flange_through_the_jaws_is_found_however_long_it_is() {
+    let s = Settings::default();
+    for long in [104.0, 150.0, 200.0] {
+        let t = joined(&[
+            at((long, 40.0, 15.0), (0.0, 0.0, 0.0)),
+            at((long, 30.0, 3.0), (0.0, 0.0, 15.0)),
+            at((long, 80.0, 15.0), (0.0, 0.0, 18.0)),
+        ]);
+        let j = jaws::place(&t, (&first(&t), &[]), JawType::Plain, &s, &sizes()).expect("the foot");
+        assert_eq!(jaws::overlap(&t, &j), None, "{long} mm long");
+        assert!((j.grip_height - 15.0).abs() < 1e-6, "{j:?}");
+        assert!((j.grip_length - long.min(101.6)).abs() < 1e-6, "{j:?}");
+        // The same jaws with the part 5 mm lower: both sides of the flange are in them.
+        let low = by(&t, [0.0, 0.0, -5.0]);
+        let (deep, faces) = jaws::overlap(&low, &j).unwrap_or_else(|| panic!("{long}: {j:?}"));
+        assert!(deep > 1.0 && faces >= 1, "{long}: {deep} {faces}");
+    }
+}
+
+/// The bar has no corner between the ends of the jaws, so only its surface shows that it moved.
+#[test]
+fn a_standing_bar_that_moved_is_in_the_jaws() {
+    let s = Settings::default();
+    let b = part("round_bar");
+    let j = jaws::place(&b, (&first(&b), &[]), JawType::V, &s, &sizes()).expect("place");
+    assert_eq!(jaws::overlap(&b, &j), None);
+    for d in [
+        [10.0, 0.0, 0.0],
+        [-10.0, 0.0, 0.0],
+        [40.0, 0.0, 0.0],
+        [0.0, 10.0, 0.0],
+        [0.0, -10.0, 0.0],
+        [0.0, 40.0, 0.0],
+        [0.0, -40.0, 0.0],
+    ] {
+        assert!(jaws::overlap(&by(&b, d), &j).is_some(), "moved by {d:?}");
+    }
+}
+
+#[test]
+fn the_v_jaws_refuse_a_bar_that_they_cannot_hold() {
+    let s = Settings::default();
+    // Standing, 12.7 deep: the jaws meet at 2 x 12.7 / 2.4142 = 10.521 mm.
+    for (d, fits) in [(4.0, false), (10.4, false), (10.7, true), (100.0, true)] {
+        let bar = shapes::disc(d, 60.0);
+        match jaws::place(&bar, (&first(&bar), &[]), JawType::V, &s, &sizes()) {
+            Ok(j) => assert!(fits && jaws::overlap(&bar, &j).is_none(), "D{d}"),
+            Err(Refusal::RoundSize { size, min, max }) => {
+                assert!(!fits, "D{d}");
+                assert!((size - d).abs() < 1e-6 && (min - 10.521).abs() < 1e-3);
+                assert_eq!(max, 101.6);
+            }
+            Err(other) => panic!("D{d}: {other:?}"),
+        }
+    }
+    // Lying, a bar over 2 x 34.957 mm reaches below the jaws.
+    let lying = |d: f64| transform(&shapes::disc(d, 60.0), |p| [p[2], p[0], p[1]], false);
+    let bar = lying(80.0);
+    // From the top alone the round face would be cut; here another setup ends the bar.
+    let setup = Setup {
+        faces: vec![],
+        ..first(&bar)
+    };
+    match jaws::place(&bar, (&setup, &[]), JawType::V, &s, &sizes()) {
+        Err(Refusal::RoundSize { max, .. }) => assert!((max - 69.914).abs() < 1e-6),
+        other => panic!("D80 lying: {other:?}"),
+    }
+}
+
+/// The jaws close on the faces that the ways to hold name: not on one that a later setup cuts, nor
+/// wider than the vise opens.
+#[test]
+fn the_jaws_close_where_the_ways_to_hold_say() {
+    let s = Settings::default();
+    let b = part("plain_block");
+    let setup = first(&b);
+    let near = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
+    let cut = Setup {
+        faces: near.faces.clone(),
+        ..setup.clone()
+    };
+    let far = jaws::place(&b, (&setup, &[cut]), JawType::Plain, &s, &sizes()).expect("place");
+    assert!(far.faces.iter().all(|f| !near.faces.contains(f)), "{far:?}");
+    let wide = block([300.0, 200.0, 20.0]);
+    refuses(
+        jaws::place(&wide, (&first(&wide), &[]), JawType::Plain, &s, &sizes()),
+        Refusal::Wide {
+            gap: 200.0,
+            vise: 101.6,
+        },
+    );
+}
+
+/// The sides of the head start 60 mm over the foot, which is narrower: the part stands on the bed of
+/// the vise and the jaws end under them.
+#[test]
+fn jaws_that_do_not_reach_the_faces_refuse() {
+    let s = Settings::default();
+    let b = joined(&[
+        at((30.0, 2.0, 60.0), (0.0, 0.0, 0.0)),
+        at((30.0, 20.0, 10.0), (0.0, 0.0, 60.0)),
+    ]);
+    let setup = Setup {
+        faces: vec![],
+        ..first(&b)
+    };
+    // Whatever pair is the closest, a grip is at least the one of the settings.
+    match jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()) {
+        Ok(j) => assert!(j.grip_height >= s.min_grip && jaws::overlap(&b, &j).is_none()),
+        Err(e) => assert!(matches!(e, Refusal::LowGrip { .. }), "{e:?}"),
     }
 }
 
@@ -243,7 +375,7 @@ fn the_three_kinds_on_the_test_parts_of_1084_place_clear_or_refuse() {
         let a = analyze(name, &b, &s).expect("analyze");
         let setup = a.setup_plan.first().expect("a setup");
         for kind in [JawType::Plain, JawType::Step, JawType::V] {
-            if let Ok(j) = jaws::place(&b, setup, kind, &s, &sizes()) {
+            if let Ok(j) = jaws::place(&b, (setup, &[]), kind, &s, &sizes()) {
                 assert!(
                     jaws::overlap(&b, &j).is_none(),
                     "{name}: the {kind:?} jaws cut into the part"

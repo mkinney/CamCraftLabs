@@ -30,7 +30,16 @@ fn v3(v: V) -> Value {
     json!([r(v[0]), r(v[1]), r(v[2])])
 }
 
-/// The commands that draw `jaws` as one undo step: `old` are the fixture bodies of an earlier
+/// The names of the two bodies that the script leaves in the design: the fixed jaw and the other.
+pub fn bodies(jaws: &Jaws) -> [&'static str; 2] {
+    let movable = match jaws.kind {
+        JawType::V => v_jaw(),
+        _ => movable_jaw(),
+    };
+    [fixed_jaw(), movable]
+}
+
+/// The commands that draw `jaws` as one undo step: `old` are the jaws of an earlier
 /// press, taken out first (an empty list draws the jaws beside nothing else).
 pub fn commands(jaws: &Jaws, sizes: &Sizes, old: &[String]) -> Script {
     let mut out: Script = Vec::new();
@@ -40,15 +49,12 @@ pub fn commands(jaws: &Jaws, sizes: &Sizes, old: &[String]) -> Script {
             json!({"bodies": old, "name": t("jaws.remove_old")}),
         ));
     }
-    let movable = match jaws.kind {
-        JawType::V => v_jaw(),
-        _ => movable_jaw(),
-    };
-    jaw(&mut out, &jaws.fixed, fixed_jaw(), jaws, sizes);
+    let [fixed, movable] = bodies(jaws);
+    jaw(&mut out, &jaws.fixed, fixed, jaws, sizes);
     jaw(&mut out, &jaws.movable, movable, jaws, sizes);
     out.push((
         "appearance.assign".into(),
-        json!({"bodies": [fixed_jaw(), movable],
+        json!({"bodies": [fixed, movable],
          "color": sizes.color, "opacity": sizes.opacity,
          "name": t("jaws.colour")}),
     ));
@@ -107,12 +113,7 @@ fn cut_command(out: &mut Script, cut: &Cut, name: &str, i: usize, sizes: &Sizes)
                  "name": tf("jaws.relief", &[("name", &name), ("n", &(i + 1).to_string())])}),
             ));
         }
-        Cut::Wedge {
-            apex,
-            axis,
-            open: _,
-            half,
-        } => wedge(out, *apex, *axis, *half, name, sizes),
+        Cut::Wedge { apex, axis, half } => wedge(out, *apex, *axis, *half, name, sizes),
     }
 }
 

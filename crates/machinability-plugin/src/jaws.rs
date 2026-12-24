@@ -10,6 +10,7 @@ use crate::text::{field_error, t, tf};
 use machinability::Analysis;
 use machinability::brep::Brep;
 use machinability::jaws::{self, JawType, Refusal, Sizes};
+use machinability::jaws_script::{self, Names};
 use machinability::settings::Settings;
 use serde_json::{Value, json};
 
@@ -90,11 +91,11 @@ pub fn draw(
     sizes: &Sizes,
     analysis: &Analysis,
 ) -> Result<jaws::Jaws, String> {
-    let p = analysis
-        .setup_plan
-        .get(setup)
+    let from = analysis.setup_plan.get(setup..).unwrap_or_default();
+    let (p, later) = from
+        .split_first()
         .ok_or_else(|| tf("error.jaws.nosetup", &[("setup", &setup.to_string())]))?;
-    let jaws = jaws::place(brep, p, kind, s, sizes).map_err(|r| refusal(r, sizes))?;
+    let jaws = jaws::place(brep, (p, later), kind, s, sizes).map_err(|r| refusal(r, sizes))?;
     if let Some((depth, count)) = jaws::overlap(brep, &jaws) {
         return Err(tf(
             "error.jaws.overlap",
@@ -116,9 +117,21 @@ fn refusal(r: Refusal, sizes: &Sizes) -> String {
                 ("gap", &format_mm(gap)),
             ],
         ),
-        Refusal::Overlap { depth, count } => tf(
-            "error.jaws.overlap",
-            &[("depth", &format_mm(depth)), ("count", &count.to_string())],
+        Refusal::Wide { gap, vise } => tf(
+            "error.jaws.wide",
+            &[("gap", &format_mm(gap)), ("vise", &format_mm(vise))],
+        ),
+        Refusal::LowGrip { grip, min } => tf(
+            "error.jaws.lowgrip",
+            &[("grip", &format_mm(grip)), ("min", &format_mm(min))],
+        ),
+        Refusal::RoundSize { size, min, max } => tf(
+            "error.jaws.roundsize",
+            &[
+                ("size", &format_mm(size)),
+                ("min", &format_mm(min)),
+                ("max", &format_mm(max)),
+            ],
         ),
     }
 }
@@ -127,6 +140,15 @@ fn refusal(r: Refusal, sizes: &Sizes) -> String {
 fn format_mm(x: f64) -> String {
     let s = format!("{x:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+/// The two jaws as SolidCraft named them (`names`: asked name to given name). The boxes that the V
+/// groove was cut with are used up by then, so they are not in the design.
+pub fn drawn(jaws: &jaws::Jaws, names: &Names) -> Vec<String> {
+    jaws_script::bodies(jaws)
+        .iter()
+        .filter_map(|asked| names.get(*asked).cloned())
+        .collect()
 }
 
 /// The jaw kind in words, for the status line.
@@ -160,7 +182,7 @@ pub fn status(jaws: &jaws::Jaws) -> String {
 }
 
 /// The reply of a run that drew the jaws: the kind, the setup, the faces covered, the grip and
-/// the bodies drawn (by the names the script asked for; the host resolves the real ones).
+/// the bodies drawn (`names`, the two jaws as SolidCraft named them).
 pub fn reply(jaws: &jaws::Jaws, names: &[String], status: &str) -> Value {
     json!({
         "jaws": {

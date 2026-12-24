@@ -5,7 +5,7 @@
 use machinability::Analysis;
 use machinability::jaws::{JawType, Sizes};
 use machinability::settings::Settings;
-use machinability_plugin::jaws::{draw, kind_word, pick, reply, status};
+use machinability_plugin::jaws::{draw, drawn, kind_word, pick, reply, status};
 use machinability_plugin::text::t;
 use serde_json::json;
 
@@ -154,4 +154,36 @@ fn the_reply_names_the_bodies_and_the_grip() {
     assert_eq!(r["status"], json!(line));
     assert_eq!(kind_word(JawType::Step), "step");
     assert_eq!(kind_word(JawType::V), "V");
+}
+
+/// The boxes that cut the V groove are in the names of the run, but no longer in the design.
+#[test]
+fn the_reply_of_the_v_jaws_names_the_two_jaws_only() {
+    let s = Settings::default();
+    let (brep, a) = part("round_bar");
+    let jaws = draw(&brep, 0, JawType::V, &s, &sizes(), &a).expect("the jaws fit");
+    let given = [
+        ("Fixture: fixed jaw", "Fixture: fixed jaw (2)"),
+        ("Fixture: V jaw", "Fixture: V jaw"),
+        ("Fixture: V jaw wedge 1", "Fixture: V jaw wedge 1"),
+        ("Fixture: V jaw wedge 2", "Fixture: V jaw wedge 2"),
+    ];
+    let names = given.map(|(a, b)| (a.to_string(), b.to_string())).into();
+    assert_eq!(
+        drawn(&jaws, &names),
+        ["Fixture: fixed jaw (2)", "Fixture: V jaw"]
+    );
+}
+
+#[test]
+fn a_part_wider_than_the_vise_is_refused_in_words() {
+    let (brep, a) = part("plain_block");
+    let s = Settings {
+        vise_width: 30.0,
+        ..Settings::default()
+    };
+    match draw(&brep, 0, JawType::Plain, &s, &sizes(), &a) {
+        Ok(_) => panic!("the vise opens 30 mm"),
+        Err(e) => assert!(e.contains("40 mm") && e.contains("30 mm"), "{e}"),
+    }
 }

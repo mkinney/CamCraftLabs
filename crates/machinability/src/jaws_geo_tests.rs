@@ -104,9 +104,20 @@ fn to_local_reads_the_frame_back() {
     assert!(near(f.to_local(world), p, 1e-9));
 }
 
+/// Whether the point `p` lies in the material: a small triangle round it is cut.
+fn holds(jaw: &Solid, p: V) -> bool {
+    let corner = |x: f64, y: f64| add(p, [x, y, 0.0]);
+    let small = [corner(0.05, 0.0), corner(-0.05, 0.05), corner(-0.05, -0.05)];
+    jaw.cut_by(small).is_some()
+}
+
+fn cube() -> Solid {
+    Solid::blank([0.0; 3], [10.0; 3])
+}
+
 #[test]
 fn a_solid_holds_its_material_and_not_its_cuts() {
-    let jaw = Solid::blank([0.0, 0.0, 0.0], [10.0, 10.0, 10.0])
+    let jaw = cube()
         .cut(Cut::Box {
             lo: [4.0, -1.0, 4.0],
             hi: [6.0, 11.0, 6.0],
@@ -117,43 +128,57 @@ fn a_solid_holds_its_material_and_not_its_cuts() {
             radius: 1.0,
             height: 12.0,
         });
-    assert!(jaw.holds([1.0, 1.0, 1.0]), "inside the blank");
-    assert!(
-        !jaw.holds([0.0, 1.0, 1.0]),
-        "on the blank's face is not material"
-    );
-    assert!(!jaw.holds([5.0, 1.0, 5.0]), "in the step cut");
-    assert!(!jaw.holds([5.0, 2.0, 8.0]), "in the relief groove");
-    assert!(jaw.holds([5.0, 2.0, 6.5]), "between the two cuts");
-    // A point on a cut counts as cut: the step's face at y = 4.
-    assert!(!jaw.holds([5.0, 4.0, 5.0]));
+    assert!(holds(&jaw, [1.0, 1.0, 1.0]), "inside the blank");
+    assert!(!holds(&jaw, [-0.1, 1.0, 1.0]), "beside the blank");
+    assert!(!holds(&jaw, [1.0, 1.0, 0.0]), "on the blank's face");
+    assert!(!holds(&jaw, [5.0, 1.0, 5.0]), "in the step cut");
+    assert!(!holds(&jaw, [5.0, 2.0, 8.0]), "in the relief groove");
+    assert!(holds(&jaw, [5.0, 2.0, 6.5]), "between the two cuts");
+    assert!(!holds(&jaw, [5.0, 1.0, 4.0]), "on the face of the step");
 }
 
 #[test]
-fn a_v_groove_holds_its_wedge() {
-    // The groove opens along +y from the apex at the origin, half angle 45 degrees.
-    let wedge = Cut::Wedge {
-        apex: [0.0, 0.0, 0.0],
-        axis: [0.0, 0.0, 1.0],
-        open: [0.0, 1.0, 0.0],
-        half: std::f64::consts::FRAC_PI_4,
-    };
-    assert!(wedge.holds([0.0, 5.0, 3.0]), "on the groove's floor");
-    assert!(wedge.holds([2.0, 5.0, 0.0]), "inside the wedge");
-    assert!(!wedge.holds([0.0, 5.0, 0.0]) || wedge.holds([0.0, 5.0, 0.0]));
-    assert!(!wedge.holds([6.0, 5.0, 0.0]), "past the wedge's side");
-    assert!(
-        wedge.holds([4.0, 5.0, 0.0]),
-        "inside the 45 degree wedge at depth 5"
-    );
-    assert!(!wedge.holds([0.0, -1.0, 0.0]), "behind the apex");
-    assert!(wedge.holds([0.0, 0.5, 0.0]), "just past the apex");
+fn a_v_groove_opens_towards_the_fixed_jaw_along_its_axis() {
+    // A standing bar's groove runs along z, a lying bar's along x; both open along +y.
+    for (axis, side) in [([0.0, 0.0, 1.0], 0), ([1.0, 0.0, 0.0], 2)] {
+        let jaw = cube().cut(Cut::Wedge {
+            apex: [5.0; 3],
+            axis,
+            half: std::f64::consts::FRAC_PI_4,
+        });
+        let at = |along: f64, across: f64| {
+            let mut p = [5.0, 5.0 + along, 5.0];
+            p[side] += across;
+            p
+        };
+        assert!(!holds(&jaw, at(3.0, 0.0)), "in the middle of the groove");
+        assert!(!holds(&jaw, at(3.0, 2.5)) && !holds(&jaw, at(3.0, -2.5)));
+        assert!(holds(&jaw, at(3.0, 3.5)) && holds(&jaw, at(3.0, -3.5)));
+        assert!(holds(&jaw, at(-1.0, 0.0)), "behind the apex");
+        // Far along the groove it is still open.
+        let mut end = at(3.0, 0.0);
+        end[2 - side] = 1.0;
+        assert!(!holds(&jaw, end), "along the groove");
+    }
+}
+
+/// A flange that passes right through a jaw, with its corners and its edges' ends outside.
+#[test]
+fn a_triangle_with_all_its_corners_outside_is_found() {
+    let through = [[-50.0, -50.0, 5.0], [50.0, -50.0, 5.0], [0.0, 90.0, 5.0]];
+    let deep = cube().cut_by(through).expect("cut");
+    assert!((deep - 5.0).abs() < 1e-9, "{deep}");
+    // The same in the plane of the top, and past a corner of the cube.
+    assert!(cube().cut_by(through.map(|p| [p[0], p[1], 10.0])).is_none());
+    let past = [[8.0, 14.0, 5.0], [14.0, 8.0, 5.0], [14.0, 14.0, 5.0]];
+    assert!(cube().cut_by(past).is_none());
 }
 
 #[test]
-fn depth_measures_how_far_in() {
-    let jaw = Solid::blank([0.0, 0.0, 0.0], [10.0, 10.0, 10.0]);
-    assert!((jaw.depth([5.0, 5.0, 5.0]) - 5.0).abs() < 1e-12);
-    assert!((jaw.depth([1.0, 5.0, 5.0]) - 1.0).abs() < 1e-12);
-    assert_eq!(jaw.depth([-1.0, 5.0, 5.0]), 0.0, "outside the blank");
+fn a_touch_is_no_cut_and_the_depth_is_from_the_nearest_side() {
+    let at = |x: f64| [[x, 2.0, 2.0], [x, 8.0, 2.0], [x, 5.0, 8.0]];
+    assert!(cube().cut_by(at(0.0)).is_none(), "on the side");
+    assert!(cube().cut_by(at(0.001)).is_none(), "a micron in");
+    let deep = cube().cut_by(at(1.0)).expect("cut");
+    assert!((deep - 1.0).abs() < 1e-9, "{deep}");
 }

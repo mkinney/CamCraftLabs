@@ -102,6 +102,7 @@ fn only_the_commands_the_code_calls_are_asked_for() {
     // Make mold's by the script of `mold make` (CamCraftLabs#576).
     let code = crate_file("src/component.rs")
         + &crate_file("src/component/apply.rs")
+        + &crate_file("src/component/design.rs")
         + &crate_file("src/component/part.rs")
         + &crate_file("src/fix.rs")
         + &crate_file("src/pick.rs")

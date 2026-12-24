@@ -12,7 +12,7 @@ use super::{bodies, invalid, run, status, stored};
 use crate::options::{self, PANEL};
 use crate::{STEP_FILE, WORK_GRANT, jaws};
 use machinability::brep::Brep;
-use machinability::jaws::{Sizes, prefix};
+use machinability::jaws::{Sizes, is_drawn, parts};
 use machinability::jaws_script::{self, Names};
 use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, read_capped};
 use serde_json::{Value, json};
@@ -20,16 +20,9 @@ use serde_json::{Value, json};
 /// [`jaws::ENTRY`]: the whole run is one undo step — the old fixtures out, the new jaws drawn.
 pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let all = bodies()?;
-    let fixtures: Vec<String> = all
-        .iter()
-        .filter(|b| b.starts_with(prefix()))
-        .cloned()
-        .collect();
-    let parts: Vec<String> = all
-        .iter()
-        .filter(|b| !b.starts_with(prefix()))
-        .cloned()
-        .collect();
+    // Only the jaws the plugin drew: a fixture body of the user stays.
+    let old: Vec<String> = all.iter().filter(|b| is_drawn(b)).cloned().collect();
+    let parts = parts(&all);
     if parts.is_empty() {
         return Err(invalid(
             "bodies",
@@ -39,14 +32,7 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     let s = options::settings(&values).map_err(|e| invalid("settings", e))?;
     let sizes = Sizes::load().map_err(|e| invalid("jaws", e))?;
-    // The parts only: a design with fixtures is exported body by body, one without keeps the
-    // whole-design export.
-    let path = format!("grant:{}", crate::manifest::step_file());
-    if fixtures.is_empty() {
-        run("file.export_step", &json!({"path": path}))?;
-    } else {
-        run("file.export", &json!({"bodies": parts, "path": path}))?;
-    }
+    export(&all, &parts)?;
     let text = crate::step_from_bytes(files::read_file(WORK_GRANT, STEP_FILE)?);
     let brep: Brep = read_capped(&text, DEFLECTION, MAX_TRIANGLES)
         .map_err(|e| invalid("step", e.to_string()))?;
@@ -58,18 +44,25 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let (setup, kind) = jaws::pick(&analysis, params).map_err(|e| invalid("jaws", e))?;
     let drawn =
         jaws::draw(&brep, setup, kind, &s, &sizes, &analysis).map_err(|e| invalid("jaws", e))?;
-    let script = jaws_script::commands(&drawn, &sizes, &fixtures);
+    let script = jaws_script::commands(&drawn, &sizes, &old);
     let mut names = Names::new();
     draw_script(&script, &mut names)?;
-    let drawn_names: Vec<String> = names
-        .values()
-        .filter(|n| n.starts_with(prefix()))
-        .cloned()
-        .collect();
     let line = jaws::status(&drawn);
     status(&line)?;
     ui::show_panel(PANEL, true)?;
-    Ok(jaws::reply(&drawn, &drawn_names, &line))
+    Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
+}
+
+/// Exports the part to the work folder: the bodies `parts` of a design that also has fixtures in
+/// `all`, else the whole design.
+pub(super) fn export(all: &[String], parts: &[String]) -> Result<(), PluginError> {
+    let path = format!("grant:{}", crate::manifest::step_file());
+    if parts.len() < all.len() {
+        run("file.export", &json!({"bodies": parts, "path": path}))?;
+    } else {
+        run("file.export_step", &json!({"path": path}))?;
+    }
+    Ok(())
 }
 
 /// Runs the script as one undo step, resolving each asked body name to the name SolidCraft gave

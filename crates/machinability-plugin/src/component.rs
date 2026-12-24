@@ -210,24 +210,14 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
         user_storage::set("settings", &save.to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
-    // The part bodies only: the fixture bodies the plugin draws (the jaws, CamCraftLabs#1085)
-    // are not the design's shape, so the rating, the mass and the setup plan leave them out.
+    // The jaws and other fixtures (CamCraftLabs#1085) are not the part.
     let all = bodies()?;
-    let bodies: Vec<String> = all
-        .iter()
-        .filter(|b| !b.starts_with(machinability::jaws::prefix()))
-        .cloned()
-        .collect();
+    let bodies = machinability::jaws::parts(&all);
     if bodies.is_empty() {
         return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
     control::progress(0.1, t("progress.exporting"));
-    let path = format!("grant:{}", crate::manifest::step_file());
-    if all.len() > bodies.len() {
-        run("file.export", &json!({ "bodies": bodies, "path": path }))?;
-    } else {
-        run("file.export_step", &json!({ "path": path }))?;
-    }
+    show_jaws::export(&all, &bodies)?;
     let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, t("progress.naming"));
     // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.

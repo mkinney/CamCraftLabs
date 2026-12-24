@@ -2,7 +2,7 @@
 //! Provenance: our own code.
 
 use super::craft::plugin::types::PluginError;
-use super::{bodies, invalid, limits, run, to_failure};
+use super::{invalid, limits, parts, run, to_failure};
 use crate::check_part::{chosen, wanted};
 use crate::direct::Listed;
 use crate::failure;
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 fn checked(params: &Value) -> Result<Value, PluginError> {
     let ask = wanted(params).map_err(|e| invalid("params", e))?;
-    let names = chosen(&ask.bodies, bodies()?).map_err(PluginError::Unsupported)?;
+    let names = chosen(&ask.bodies, parts()?).map_err(PluginError::Unsupported)?;
     let mut listed = Vec::with_capacity(names.len());
     for name in &names {
         let faces = run("model.faces", &json!({ "body": name }))?;

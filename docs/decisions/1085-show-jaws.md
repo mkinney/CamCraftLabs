@@ -14,15 +14,28 @@ owner's 4 in jaws, measured from the models in mkinney/cam-tools-and-fixtures th
 placed by turning and moving the blanks about the part, and coloured steel grey and half
 transparent. They are named `Fixture: ...`; the whole drawing is one SolidCraft run, so one
 **Undo** takes them away, and a second press removes the old bodies first and draws again, also
-as one step. The jaws may not cut the part: the placement and the overlap are checked against the
-part's own B-rep, and the call refuses with the reason (no pair of faces, not round stock for
-the V, a part narrower than the step, an overlap with its depth and count) instead of drawing.
+as one step. The jaws may not cut the part: every triangle of the part's surface is cut to the material of
+each jaw (within 0.002 mm, which counts as touching), and the call refuses with the reason (no pair
+of faces, a pair wider than the vise, a grip below the settings, not round stock for the V, a bar
+too thin or too thick for it, a part narrower than the step, an overlap with its depth and the number
+of faces) instead of drawing.
 The status line says the grip in height and length and the faces the jaws cover. Nothing counts
 the bodies: the rating exports the part alone (`file.export` with the part bodies), the rating
 fingerprint skips them, Moldability exports the part alone, and Make Parametric's scan and skip
 list leave every `Fixture:` feature out.
 
-**Translated.** The texts live in `locales/` (CamCraftLabs#1106) in all eight languages. The `Fixture:` namespace stays English in every language - `jaws.prefix` (`Fixture: `) and the body names `jaws.fixed`, `jaws.movable` and `jaws.v` - because the rating, Moldability and Make Parametric leave the bodies out with `jaws::prefix()`, and a translated prefix would stop matching once the design is rated in another language. The other `jaws.*` feature names (the blank, the cuts, the V wedge, the colour and remove-old steps) and every plugin text are translated, keeping the `Fixture:` marker on the colour and remove-old steps, the typed values (`plain`, `step`, `v`, `top`, `right`), the placeholders and the file name `jaws-4in.json`. Shop terms follow `data/glossary` and `scripts/plugin-text/words`; none is reviewed by a native speaker yet.
+**Where they sit.** The jaws close on the pair of faces, or the round stock, that the ways to hold
+name, with the same later setups left out. Plain jaws, and V jaws on a standing bar, end level with the
+top of what they hold (the part on parallels): jaws above a low part would show the tool blocked where
+it is not. A part higher than the jaws stands on the bed. The grip in the status line is what the jaws
+touch, not the size of the part. A bar larger than the groove takes touches the two edges of the V, and
+the jaw is drawn there; a lying bar over 69.9 mm would reach below the jaws, and a bar under 10.5 mm
+standing or 5.3 mm lying lets the jaws meet, so these are refused.
+
+**Whose bodies.** A press takes away only the bodies with the names of the three jaws. Any other
+`Fixture: ...` body is the user's and stays, but is left out of the ratings like the jaws.
+
+**Translated.** The texts live in `locales/` (CamCraftLabs#1106) in every language. The `Fixture:` namespace stays English in every language - `jaws.prefix` (`Fixture: `) and the body names `jaws.fixed`, `jaws.movable` and `jaws.v` - because the rating, Moldability and Make Parametric leave the bodies out with `jaws::prefix()`, and a translated prefix would stop matching once the design is rated in another language (`crates/machinability/tests/jaws_names.rs` holds them). The other `jaws.*` feature names (the blank, the cuts, the V wedge, the colour and remove-old steps) and every plugin text are translated, keeping the `Fixture:` marker on the colour and remove-old steps, the typed values (`plain`, `step`, `v`, `top`, `right`), the placeholders and the file name `jaws-4in.json`. Shop terms follow `data/glossary` and `scripts/plugin-text/words`; none is reviewed by a native speaker yet.
 
 **Why.** The issue wants to see whether the tool gets everywhere and what is in the way, at the
 right size and place, without touching the part. The plan (#1084) already names the faces and
