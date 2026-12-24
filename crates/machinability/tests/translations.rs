@@ -24,7 +24,7 @@ fn each_locale_file_says_that_it_is_not_reviewed() {
     assert!(found.is_empty(), "{}", found.join("\n"));
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
-    for tag in ["de", "nl"] {
+    for tag in ["de", "es", "fr", "ja", "nl", "ro", "sv", "zh-cn"] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }
 }
@@ -39,6 +39,14 @@ fn a_changed_number_unit_code_or_placeholder_is_found() {
     assert_eq!(errors(en, good), Vec::<String>::new());
     // Chinese and Japanese have no spaces around a value.
     assert!(errors("wall {t} mm thick", "壁厚{t} mm").is_empty());
+    assert!(errors("{t} mm thick", "{t} mm厚").is_empty());
+    assert!(errors("over {k} x the depth", "深度的 {k} 倍以上").is_empty());
+    assert!(errors("over 3 times the depth", "深度的 3 倍以上").is_empty());
+    assert!(errors("over 3 diameters", "超过 3 倍直径").is_empty());
+    assert!(!errors("over {k} the depth", "深度的 {k} 倍以上").is_empty());
+    // A word that starts with the letter of a unit is no unit.
+    assert!(errors("and {n} more", "y {n} más").is_empty());
+    assert!(!errors("and {n} more", "y {n} m").is_empty());
     for (from, to) in [
         ("{depth} mm", "{depth} cm"),
         ("{depth} mm", "{depth}"),
@@ -92,4 +100,32 @@ fn a_language_holds_for_one_call_and_then_goes_back() {
     let stopped = std::panic::catch_unwind(|| with_language("de", || panic!("a check stops")));
     assert!(stopped.is_err());
     assert_eq!((language(), thick().as_str()), ("en", english));
+}
+
+/// Romanian says `2 locuri` and `20 de locuri` (`findings::plural`).
+#[test]
+fn a_romanian_count_has_its_de_from_20() {
+    let places = |n: &str| with_language("ro", || tf("problems.place.other", &[("n", &n)]));
+    assert_eq!([places("2"), places("20")], ["2 locuri", "20 de locuri"]);
+    let machines = |n: &str| {
+        let args: [(&str, &dyn std::fmt::Display); 3] = [("query", &"x"), ("n", &n), ("ids", &"")];
+        with_language("ro", || tf("machine.many", &args))
+    };
+    assert!(machines("2").contains(" 2 mașini"), "{}", machines("2"));
+    assert!(machines("20").contains(" 20 de mașini"));
+}
+
+/// The summary of a part with problems has no Latin full stop in Chinese and Japanese.
+#[test]
+fn a_summary_has_the_full_stop_of_its_language() {
+    let of = |tag: &str| {
+        with_language(tag, || {
+            machinability::summary::summary(1, "x", &["top".to_string()], &["y".to_string()])
+        })
+    };
+    for tag in ["zh-CN", "ja"] {
+        assert!(of(tag).starts_with("X。 "), "{}", of(tag));
+        assert!(!of(tag).contains('.'), "{}", of(tag));
+    }
+    assert!(of("en").starts_with("X. "), "{}", of("en"));
 }

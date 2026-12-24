@@ -92,6 +92,9 @@ fn collect_then_card_over_two_revisions() {
     );
     let refusal = std::fs::read_to_string(b.join("examples/catalog/2d/drill/refusal.txt")).unwrap();
     assert_eq!(refusal, "post blocked - G0 X1\n");
+    // The card's lint reads the machine of the case (CamCraftLabs#1167).
+    let case = std::fs::read_to_string(b.join("examples/catalog/2d/slots/case.toml")).unwrap();
+    assert_eq!(case, "expect = \"post\"\n");
 
     let (bt, ht) = (read_tree(&b).unwrap(), read_tree(&h).unwrap());
     let head = "0123456789abcdef0123456789abcdef01234567";

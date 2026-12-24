@@ -50,7 +50,8 @@ the plugin writes the STEP file it rates. It needs no account and sends nothing 
   [labs.craftydevs.org/machinability](https://labs.craftydevs.org/machinability/).
 - The other CamCraft Labs plugins:
   [Moldability](https://github.com/mkinney/solidcraft-moldability) checks a part for molding and
-  casting, and [Make Parametric](https://github.com/mkinney/solidcraft-make-parametric) turns the
-  numbers typed into a design into named parameters.
+  casting, [Make Parametric](https://github.com/mkinney/solidcraft-make-parametric) turns the
+  numbers typed into a design into named parameters, and
+  [nc2sc](https://github.com/mkinney/solidcraft-nc2sc) opens a G-code program as the part it cuts.
 - Questions, bugs and ideas:
   [open an issue](https://github.com/mkinney/solidcraft-machinability/issues/new/choose).

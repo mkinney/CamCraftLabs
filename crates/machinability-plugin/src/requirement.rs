@@ -15,6 +15,7 @@ use crate::Rated;
 use crate::panel::severity_id;
 use crate::text::{severity, t, tf, tn};
 use machinability::Analysis;
+use machinability::text::full_stop;
 use serde_json::{Value, json};
 
 /// The key of the requirement in the plugin's design document.
@@ -255,7 +256,7 @@ pub fn judge(text: &str, a: &Analysis) -> Judged {
             .map(|c| format!("{} ({})", c.clause, c.why))
             .collect(),
     };
-    let summary = format!("{}: {}.", verdict.label(), terms.join(", "));
+    let summary = format!("{}: {}{}", verdict.label(), terms.join(", "), full_stop());
     Judged {
         text: text.into(),
         verdict,
@@ -289,7 +290,7 @@ pub fn add(rated: &mut Rated, text: Option<&str>) {
     };
     let rating = &mut rated.model.rating;
     if let Some(score) = rating.first_mut() {
-        *score = format!("{}. {score}", j.verdict.label());
+        *score = format!("{}{} {score}", j.verdict.label(), full_stop());
     }
     let at = rating.len().min(1);
     // "Requirement failed: score>=70 (score 39), ...": the whole line is in Settings and the reply.

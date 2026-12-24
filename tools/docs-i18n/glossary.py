@@ -11,6 +11,8 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 
+from inflect import inflected
+
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SOLID = {'high', 'medium', 'confirmed', 'reviewer-term', 'keep-english'}
 NO_SPACES = {'zh-CN', 'zh-TW', 'ja', 'th', 'lo'}  # languages whose words are compared whole
@@ -49,12 +51,16 @@ def plain(s: str) -> str:
 
 
 def uses(text: str, word: str, lang: str) -> bool:
-    """The word is in the text; in inflected languages the stem of each of its parts is."""
+    """The word is in the text; in inflected languages the stem of each of its parts is, or a form with another stem."""
     if lang in NO_SPACES:
         return word.casefold() in text.casefold()
     low = plain(text)
-    parts = [p for p in re.split(r"[\s'’-]+", plain(word)) if len(p) > 2] or [plain(word)]
-    return all(p[:len(p) if len(p) <= 4 else max(4, len(p) - 2)] in low for p in parts)
+    parts = [p for p in re.split(r"[\s'’-]+", word) if len(plain(p)) > 2] or [word]
+    return all(_stem(plain(p)) in low or inflected(text, p, lang) for p in parts)
+
+
+def _stem(p: str) -> str:
+    return p[:len(p) if len(p) <= 4 else max(4, len(p) - 2)]
 
 
 class Glossary:

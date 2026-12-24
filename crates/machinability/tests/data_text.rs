@@ -6,7 +6,7 @@
 mod data_ids;
 
 use data_ids::check::{file, files_of, problems};
-use machinability::data_texts::{FINISH, FREEFORM, MACHINES, MATERIALS, PLAIN, RULE};
+use machinability::data_texts::{FINISH, FREEFORM, HOLD_WAYS, MACHINES, MATERIALS, PLAIN, RULE};
 use serde_json::Value;
 
 fn assert_good(found: Vec<String>) {
@@ -102,6 +102,28 @@ fn the_material_words_of_the_3d_finishing_feeds_have_ids() {
     let rows: Vec<&String> = table.feeds.iter().map(|f| &f.material).collect();
     assert_eq!(words.iter().collect::<Vec<_>>(), rows);
     assert!(words.iter().any(|w| w == "steel"), "{words:?}");
+}
+
+#[test]
+fn the_ways_to_hold_have_a_name_and_a_watch_by_id() {
+    let table = file("data/machinability/hold-ways.json");
+    assert_good(problems::<Value>(&HOLD_WAYS, &table));
+    let mut found = HOLD_WAYS.english("", &table[0].1).expect("json");
+    let mut want: Vec<(String, String)> = Vec::new();
+    for row in machinability::holdways::rows().expect("table") {
+        let id = format!("machinability.holdways.ways.{}", row.id);
+        want.push((format!("{id}.name"), row.name));
+        want.push((format!("{id}.watch"), row.watch));
+    }
+    found.sort();
+    want.sort();
+    assert_eq!(found, want);
+    // Another language reads its own words, and the ids that the code matches stay.
+    let german =
+        machinability::text::with_language("de", machinability::holdways::rows).expect("table");
+    assert_eq!(german[0].id, "vise");
+    assert_eq!(german[0].when, "vise_pair");
+    assert!(german[0].name.contains("Maschinenschraubstock"));
 }
 
 #[test]

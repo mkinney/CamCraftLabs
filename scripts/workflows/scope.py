@@ -7,8 +7,8 @@ round: they start on every change, except when each changed file is TEXT that no
 crate reads. Two flags:
 
 - `rust`: the workspace jobs (`rust_lint`, `rust_tests`, `machinability-step`, `ncfacts-extract`).
-- `glossary_terms`: the one Rust test that reads `data/glossary/`, for a pull request
-  that changes only text and the glossary (with `rust` on, that test runs there).
+- `glossary_terms`: the Rust tests that read `data/glossary/`, for a pull request
+  that changes only text and the glossary (with `rust` on, those tests run there).
 
 A file is text when it is under TEXT, not under READ_WHOLE, and its name does not
 occur in the files the Rust build reads (CODE). That search runs at each decision, so

@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` again finds the rim of a wheel, or of a plate with a rim on both faces, that is thicker than the web and has thinner tips (CamCraftLabs#1194).

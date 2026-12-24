@@ -63,6 +63,27 @@ pub const MACHINE: DataTexts = DataTexts {
     matched: ROW_MATCHED,
 };
 
+/// Every shown text of the files that the crate reads, as (id, English), for the check and the
+/// making of the translations (CamCraftLabs#1107).
+pub fn english() -> serde_json::Result<Vec<(String, String)>> {
+    let tables = [
+        ("processes", crate::PROCESSES_JSON),
+        ("materials", crate::MATERIALS_JSON),
+        ("crucibles", crate::CRUCIBLES_JSON),
+    ];
+    let mut out = Vec::new();
+    for (kind, files) in [
+        (RULE, crate::collected::RULES),
+        (TABLE, &tables[..]),
+        (MACHINE, crate::collected::MACHINES),
+    ] {
+        for (key, json) in files {
+            out.extend(kind.english(key, json)?);
+        }
+    }
+    Ok(out)
+}
+
 /// rules.json (its service tips are checked against the rules, and no output shows them),
 /// sources/, open_questions/ and score.json: sources and questions for maintainers.
 pub const PLAIN: DataTexts = DataTexts {

@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a low rim for a wall when the rim has a thinner tip, and again finds a thick edge behind a gentle taper on both sides of the wall (CamCraftLabs#1183).

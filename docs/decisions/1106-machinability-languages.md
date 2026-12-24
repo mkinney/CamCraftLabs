@@ -43,5 +43,5 @@ texts that had passed the program's checks. One was on `main`: the severity "uns
 **Cost to change.** A new English text needs a text in every language, or `tests/translations.rs` fails. A changed English
 text whose numbers and codes stay the same keeps its old translation and no check says so: change the translations with it
 (`catalog_jobs.py jobs --again`). A data text in a list has a new id when its English changes, so that one is found. Every
-crate that uses `machinability` compiles all its languages in: the web module grows by about 0.14 MB for each language. A language with more than two plural forms needs its rule in
-`one_or` and `tn` before its catalog. No new dependency: `serde_json` is now also a build dependency of the two crates.
+crate that uses `machinability` compiles all its languages in: the web module grows by about 0.14 MB for each language. A language that needs more than the forms for one and for other numbers has its rule in
+`findings::plural` (French and Romanian have one). No new dependency: `serde_json` is now also a build dependency of the two crates.

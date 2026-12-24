@@ -32,7 +32,7 @@ LANES: dict[str, Lane] = {
     "tooling": Lane(
         group="plugin_release",
         source="plugin-release.yml",
-        jobs=['tooling'],
+        jobs=['tooling', 'nc2sc_rehearsal'],
         events=['pull_request', 'push'],
         pull_request=[
             ".github/workflows/plugin-release.yml",
@@ -43,6 +43,7 @@ LANES: dict[str, Lane] = {
             "release/solidcraft-machinability/**",
             "release/solidcraft-moldability/**",
             "release/solidcraft-make-parametric/**",
+            "release/solidcraft-nc2sc/**",
             "crates/make-parametric-plugin/locales/en.json",
         ],
         push=[
@@ -51,6 +52,7 @@ LANES: dict[str, Lane] = {
             "release/solidcraft-machinability/**",
             "release/solidcraft-moldability/**",
             "release/solidcraft-make-parametric/**",
+            "release/solidcraft-nc2sc/**",
             "crates/make-parametric-plugin/locales/en.json",
         ],
     ),
