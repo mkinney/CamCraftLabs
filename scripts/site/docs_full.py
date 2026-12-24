@@ -47,7 +47,7 @@ CSS = """/* The full translated CamCraft guide (CamCraftLabs#1114): scripts/site
 .docs-toc .en{font-size:13px;color:#555}
 html[data-labs-page] .docs-toc .en{color:var(--labs-muted,#555)}
 .docs-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:2rem 0 0;font-size:15px}
-.docs-langs li{margin:.4rem 0}
+.docs-langs li{margin:.4rem 0}.docs-langs li strong{white-space:normal}
 /* Japanese and Chinese share code points with different glyphs: each names its own fonts before the system's. */
 html:lang(ja) body,.docs [lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",
 "Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP","Source Han Sans JP",system-ui,sans-serif;line-height:1.7}
