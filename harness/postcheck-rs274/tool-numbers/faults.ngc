@@ -1,0 +1,25 @@
+(Our own program: each block after the head names no tool, or one that is not in the table)
+G21 G17 G90 G94 G40 G49 G80
+G54
+T1 M6
+G43 H1
+S1000 M3
+G0 X0 Y0 Z5
+T1001
+G43 H1002
+G43.2 H1003
+G41 D1004
+G40
+G42 D1005
+G40
+G10 L1 P1006 Z1
+G10 L10 P1007 Z1
+G10 L11 P1008 Z1
+G10 L1 P0 Z2
+G10 L10 P0 Z2
+G10 L11 P0 Z2
+G10 L1 Z3
+G10 L10 Z3
+G10 L11 Z3
+M5
+M30

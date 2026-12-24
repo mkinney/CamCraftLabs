@@ -5,13 +5,14 @@
 //! `jaws_geo`, the command script in `jaws_script`).
 //! Provenance: the sizes and the shapes are those of our own 4 in jaws in
 //! mkinney/cam-tools-and-fixtures (fixtures/models, data/machinability/jaws-4in.json); the
-//! placement is our own geometry on the plan's faces and the `holdgeo` round stock.
+//! placement is our own geometry on the plan's faces and the `roundstock` round stock.
 
 use crate::brep::Brep;
 use crate::geom::{V, add, cross, dot, scale, sub, unit};
-use crate::holdgeo;
 use crate::jaws_geo::{Cut, EPS, Frame, Solid};
-use crate::plan::{self, Pair, Setup};
+use crate::jaws_stock::round_stock;
+use crate::pair::{self, Pair};
+use crate::plan::Setup;
 use crate::settings::Settings;
 use serde::{Deserialize, Serialize};
 
@@ -146,8 +147,14 @@ fn pair_jaws(
     s: &Settings,
     sizes: &Sizes,
 ) -> Result<Jaws, Refusal> {
-    let pair = plan::narrowest_pair(brep, setup.direction, &setup.faces, s.min_grip)
-        .ok_or(Refusal::NoPair)?;
+    let pair = pair::narrowest_pair(
+        brep,
+        setup.direction,
+        (&setup.faces, &[]),
+        s.min_grip,
+        s.vise_width,
+    )
+    .ok_or(Refusal::NoPair)?;
     if kind == JawType::Step && pair.gap < 2.0 * sizes.step_d - EPS {
         return Err(Refusal::NarrowStep { gap: pair.gap });
     }
@@ -278,7 +285,7 @@ fn v_relief(y_apex: f64, apex_z: f64, standing: bool, sizes: &Sizes) -> Cut {
 /// horizontal V. The bar's centre lies `radius / sin(half angle)` from the groove's apex, and the
 /// bar touches the fixed jaw's face, so its centre is one radius off it.
 fn v_jaws(brep: &Brep, setup: &Setup, s: &Settings, sizes: &Sizes) -> Result<Jaws, Refusal> {
-    let round = holdgeo::round_stock(brep, setup, s).ok_or(Refusal::NoRound)?;
+    let round = round_stock(brep, setup, s).ok_or(Refusal::NoRound)?;
     let r = round.radius;
     let ez = unit(setup.direction);
     let (ex, depth, apex_z, standing) = if round.standing {

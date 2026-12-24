@@ -19,16 +19,18 @@
 //!   tube on it): blocks, held in a vise. The boss is cut, and it is not the part's outline.
 //! - `round_bar` (R15 x 60): standing, a chuck or collet first, V jaws next, soft jaws bored to
 //!   the round last. Lying across the tool, V jaws first, then a chuck on an indexer, then the
-//!   vise on the two end discs. When the setup turns the round face itself, none of them: leave
+//!   vise on the two end discs; with setups from the sides only, they cut the round face, and the
+//!   end discs are all that is left. When the setup turns the round face itself, none of them: leave
 //!   stock to grip.
 //! - `thin_plate` (80 x 50 x 2): too thin for the jaws: tape, glue or a vacuum table (no clamping
 //!   pressure), toe clamps at the edges, or a frame of stock left round it.
 //! - `no_clamp` (no two parallel faces): from the top the setup cuts the two sloped sides, so
 //!   what is left are two sides at a corner: grip stock left on. Turned over, with the sides done
 //!   and staying: soft jaws cut to the outline.
-//! - `through_holes` (60 x 40 x 10, four D6): a vise, and step jaws for the low part. When the
-//!   bottom is faced in a second setup, the holes of the first one can take screws to a plate; in
-//!   the first setup there are no holes yet.
+//! - `through_holes` (60 x 40 x 10, four D6): a vise, and step jaws for the low part. In a second
+//!   setup that leaves the face round the holes, they can take screws to a plate; when that setup
+//!   faces it, the tool would meet the screw heads, so no screws. In the first setup there are no
+//!   holes yet.
 
 mod common;
 
@@ -245,7 +247,10 @@ fn a_round_bar_is_offered_a_chuck_or_v_jaws_first() {
         ..Settings::default()
     };
     let a = analyse("round_bar", &lying);
-    assert_eq!(ids(&a, 0), ["v_jaw", "chuck_collet", "vise"]);
+    // From this side alone the setup cuts the round face, so only the end discs are left; the V
+    // jaws for a lying bar are in hold_ways_shared.rs.
+    assert_eq!(a.setup_plan[0].faces, [0]);
+    assert_eq!(ids(&a, 0), ["vise"]);
     // The round face is cut in the first setup, and done and free in the second.
     let a = analyse("round_bar", &both_sides());
     assert_eq!(ids(&a, 0), ["stock_left"]);
@@ -293,10 +298,9 @@ fn the_parts_own_holes_hold_it_only_after_a_setup_made_them() {
     assert_eq!(ids(&a, 0), ["vise", "step_jaws"]);
     let a = analyse("through_holes", &both_sides());
     assert_eq!(ids(&a, 0), ["stock_left"]);
-    assert_eq!(ids(&a, 1), ["vise", "step_jaws", "own_holes"]);
-    let why = reason(&a, 1, 2);
-    assert!(why.contains("4 through holes"), "{why}");
-    // The top first, then the bottom with the holes: the first setup has none to use.
+    // The second setup faces the bottom (face 0), where the screw heads would stand.
+    assert_eq!(a.setup_plan[1].faces, [0]);
+    assert_eq!(ids(&a, 1), ["vise", "step_jaws"]);
     let b = part("through_holes");
     let setup = |side: &str, z: f64, faces: &[usize], face: usize| Setup {
         side: side.into(),
@@ -304,11 +308,22 @@ fn the_parts_own_holes_hold_it_only_after_a_setup_made_them() {
         faces: faces.to_vec(),
         hold: Hold::Seat { face },
     };
+    let mesh = Mesh::from_brep(&b);
+    // A second setup that leaves that face, and cuts a side: the four holes hold the part.
+    let plan = [
+        setup("top", 1.0, &[6, 7, 8, 9], 0),
+        setup("bottom", -1.0, &[1], 5),
+    ];
+    let ways = holdways::advices(&b, &mesh, &plan, &Settings::default()).expect("advices");
+    let held: Vec<&str> = ways[1].iter().map(|w| w.id.as_str()).collect();
+    assert_eq!(held, ["vise", "step_jaws", "own_holes"]);
+    let why = &ways[1][2].reason;
+    assert!(why.contains("4 through holes"), "{why}");
+    // The top first, then the bottom with the holes: the first setup has none to use.
     let plan = [
         setup("top", 1.0, &[5], 0),
         setup("bottom", -1.0, &[6, 7, 8, 9], 5),
     ];
-    let mesh = Mesh::from_brep(&b);
     let ways = holdways::advices(&b, &mesh, &plan, &Settings::default()).expect("advices");
     assert!(
         ways.iter().flatten().all(|w| w.id != "own_holes"),
@@ -328,7 +343,7 @@ fn the_ways_render_in_words() {
     );
     let all = holdways::lines(&a.hold_ways[0]);
     assert!(all.contains("; or "), "{all}");
-    let panel = holdways::panel_line("top", &a.hold_ways[0]);
+    let panel = holdways::panel_line(&a.setup_plan[0], &a.hold_ways[0]);
     assert!(panel.starts_with("hold top: "), "{panel}");
 }
 
@@ -370,5 +385,5 @@ fn the_vise_width_is_a_setting_the_cli_takes() {
         .expect("run machinability");
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let text = String::from_utf8(o.stdout).expect("utf-8");
-    assert!(text.contains("held in a vise on faces 0 and 1"), "{text}");
+    assert!(text.contains("held in a vise on faces 2 and 3"), "{text}");
 }

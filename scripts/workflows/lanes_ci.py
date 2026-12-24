@@ -279,12 +279,18 @@ LANES: dict[str, Lane] = {
             "Cargo.*",
             "crates/nclint-web/**",
             "crates/camcraft-nclint/**",
+            "crates/nc-lint/**",
+            "crates/findings/**",
+            "machines/wire-edm/**",
         ],
         push=[
             ".github/workflows/ci.yml",
             "Cargo.*",
             "crates/nclint-web/**",
             "crates/camcraft-nclint/**",
+            "crates/nc-lint/**",
+            "crates/findings/**",
+            "machines/wire-edm/**",
         ],
     ),
     "postcheck_lane": Lane(

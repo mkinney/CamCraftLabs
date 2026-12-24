@@ -4,6 +4,7 @@
 
 import { tooLarge } from "./files.js";
 import { load } from "./glue.js";
+import { clearTaper, runTaper, startTaper } from "./taper.js";
 
 const $ = (id) => document.getElementById(id);
 // The control the page starts on, and the one the seeded example is written for.
@@ -56,6 +57,7 @@ function run() {
   const status = $("status");
   out.replaceChildren();
   if (!linter) return;
+  const taper = runTaper(linter, $("control").value, $("program").value);
   const r = linter.lint($("control").value, $("program").value);
   if (!r.ok) {
     status.textContent = `Cannot check: ${r.error}`;
@@ -66,6 +68,8 @@ function run() {
     n === 0
       ? `No findings for ${r.title}. That is not a guarantee: check your control's manual.`
       : `${n} finding${n === 1 ? "" : "s"} for ${r.title}.`;
+  // The line above counts the rules of the control only.
+  if (taper) status.textContent += " The taper check below has something to say too.";
   out.append(...r.findings.map(renderFinding));
 }
 
@@ -88,6 +92,7 @@ async function start() {
     }
     if (controls.some((c) => c.id === DEFAULT_CONTROL)) select.value = DEFAULT_CONTROL;
     $("count").textContent = `${controls.length} control${controls.length === 1 ? "" : "s"}`;
+    startTaper(linter, run);
     $("status").textContent = "Ready. Paste a program or drop a file.";
   } catch (e) {
     $("status").textContent = `The checker did not load: ${e.message}`;
@@ -100,6 +105,7 @@ async function useFile(file) {
   if (refused) {
     // Findings of the program before must not stand under this message.
     $("findings").replaceChildren();
+    clearTaper();
     $("status").textContent = refused;
     return;
   }

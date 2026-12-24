@@ -11,7 +11,9 @@ repository.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-# No new dependency: the engine and serde_json are already in the workspace. No wasm-bindgen.
+# No new dependency: the engine, nc-lint and serde_json are already in the workspace. No wasm-bindgen.
 [dependencies]
 camcraft-nclint = { path = "../camcraft-nclint" }
+# The wire EDM machine limits and the taper check (CamCraftLabs#1086).
+nc-lint = { path = "../nc-lint" }
 serde_json = { workspace = true }

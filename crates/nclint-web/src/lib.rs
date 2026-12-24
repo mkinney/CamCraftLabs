@@ -4,3 +4,4 @@
 
 pub mod abi;
 pub mod report;
+pub mod taper;

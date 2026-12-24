@@ -4,7 +4,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::axis::Axis;
-use crate::copies::{copies, counts, on_every_copy};
+use crate::copies::{Place, copies, counts, fit, row_places, shown};
 use crate::refine::{Grid, Step};
 use crate::repeat::same_kinds;
 use crate::repeat::{closes, copy, related, same_change, steps_of_one, stood, turned_from, widen};
@@ -15,14 +15,21 @@ use machinability::geom::{Mesh, V, add, scale};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 
-/// A step that is there on every copy.
+/// A step that repeats on the copies of one feature about the pull axis (CamCraftLabs#967).
 pub(crate) struct Repeat {
-    /// The number of copies, evenly spaced around the axis.
+    /// The places that have the row's step over the tolerance, each measured there
+    /// (CamCraftLabs#1061); not the number of turns of the pattern.
     pub count: usize,
+    /// The turns of the pattern the places are looked for at, evenly spaced about the axis.
+    pub turns: usize,
     /// The steps found on any of the copies.
     pub steps: Vec<usize>,
+    /// The one of them that the row shows.
+    pub shown: usize,
     /// The faces of the steps, with all their copies.
     pub faces: Vec<usize>,
+    /// The step's change at the places it is measured, least and greatest (CamCraftLabs#1061).
+    pub range: (f64, f64),
 }
 
 /// The part turned by even turns: all the sectors are looked at as one.
@@ -87,29 +94,36 @@ pub(crate) fn repeats(
     let mut order: Vec<usize> = (0..steps.len()).collect();
     order.sort_by(|&a, &b| steps[b].2.total_cmp(&steps[a].2).then(a.cmp(&b)));
     let mut by_count: BTreeMap<usize, Found> = BTreeMap::new();
-    let mut failed = Vec::new();
-    for s in order {
-        let on = counts(&copies, faces(s)).into_iter().find_map(|n| {
+    // Puts the step `s` with the largest pattern of fewer than `below` turns that it fits. If there
+    // is none, the answer is the step, with the turns where it was under the tolerance at a copy.
+    let put = |by_count: &mut BTreeMap<usize, Found>, s: usize, below: usize| {
+        for n in counts(&copies, faces(s)).into_iter().filter(|&n| n < below) {
             let sectors = sectors(n);
             let place = sectors.fold(middle(s));
             let found = by_count.entry(n).or_default();
             let near = |q: &V| sectors.dist(place, *q) <= reach / 2.0;
             if !found.measured.iter().any(near) {
-                if !on_every_copy(part, &steps[s], n) {
-                    return None;
+                // Copies that differ may hold a smaller pattern (CamCraftLabs#1062). A step on the
+                // same walls that is under the tolerance at a copy may be a poor sample of a step
+                // of this pattern (#1061), so it waits until the steps of `n` turns are grouped.
+                match fit(part, &steps[s], n) {
+                    Some(Place::Differs) => continue,
+                    Some(_) => return Some((s, Some(n))),
+                    None => found.measured.push(place),
                 }
-                found.measured.push(place);
             }
             found.steps.push(s);
             found.places.push(place);
-            Some(())
-        });
-        if on.is_none() {
-            failed.push(s);
+            return None;
         }
+        Some((s, None))
+    };
+    let mut failed: Vec<(usize, Option<usize>)> = Vec::new();
+    for s in order {
+        failed.extend(put(&mut by_count, s, usize::MAX));
     }
     let mut out = Vec::new();
-    for (n, all) in by_count.into_iter().rev() {
+    while let Some((n, all)) = by_count.pop_last() {
         let (sectors, places) = (sectors(n), all.places);
         let grid = Grid::new(places.iter().copied().enumerate(), reach);
         // Each place within reach of `p`, with its distance.
@@ -164,7 +178,7 @@ pub(crate) fn repeats(
                 related(&close, &turns, &faces_of)
             })
             .collect();
-        for s in std::mem::take(&mut failed) {
+        for (s, under) in std::mem::take(&mut failed) {
             let place = sectors.fold(middle(s));
             let sf = faces(s);
             let fits = |k: usize| {
@@ -181,18 +195,29 @@ pub(crate) fn repeats(
                         widen(&mut rel[g], &close, &turns, f);
                     }
                 }
-                None => failed.push(s),
+                // No step of `n` turns is near: the copies where it is over the tolerance may be a
+                // smaller pattern, as every second arm is (CamCraftLabs#1098).
+                None if under == Some(n) => failed.extend(put(&mut by_count, s, n)),
+                None => failed.push((s, under)),
             }
         }
-        for steps in found {
-            let all = stood(&steps, faces)
+        for gsteps in found {
+            let all = stood(&gsteps, faces)
                 .into_iter()
                 .flat_map(|f| (0..n).map(move |k| (f, k)));
             let faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
+            // The places the row claims, and the change measured at them (CamCraftLabs#1061).
+            let Some(shown) = shown(field, steps, &gsteps) else {
+                continue;
+            };
+            let (count, range) = row_places(part, steps, (&gsteps, shown), n, reach);
             out.push(Repeat {
-                count: n,
-                steps,
+                count,
+                turns: n,
+                steps: gsteps,
+                shown,
                 faces: faces.into_iter().collect(),
+                range,
             });
         }
     }
@@ -202,87 +227,11 @@ pub(crate) fn repeats(
         let by_count = b.count.cmp(&a.count).then_with(|| a.faces.cmp(&b.faces));
         by_count.then(largest(b).total_cmp(&largest(a)))
     });
+    let mut failed: Vec<usize> = failed.into_iter().map(|f| f.0).collect();
     failed.sort_unstable();
     (out, failed)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::copies::middles;
-    use crate::repeat::Copies;
-    use crate::sample::Field;
-    use machinability::reader::load;
-
-    /// The 16 flutes of the cup of CamCraftLabs#966 stand 22.5 degrees apart.
-    #[test]
-    fn a_step_repeats_on_the_flutes_and_a_changed_flute_ends_that() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/mold/solidcraft/");
-        let brep = load(&format!("{root}fluted_cup.brep.json")).unwrap();
-        let mesh = Mesh::from_brep(&brep);
-        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
-        let copies = copies(&brep, &mesh, &axis);
-        let mut flutes = copies[68].clone().unwrap();
-        flutes.sort_unstable();
-        assert_eq!(flutes, (38..=68).step_by(2).collect::<Vec<_>>());
-        let field = Field::compute(&mesh, 3.0);
-        let walls = field.of_face(68).into_iter();
-        let mut walls: Vec<(usize, f64)> =
-            walls.filter_map(|i| Some((i, field.wall(i)?))).collect();
-        walls.sort_by(|a, b| a.1.total_cmp(&b.1));
-        let (thin, thick) = (walls[0], walls[walls.len() - 1]);
-        let step = (thin.0, thick.0, thick.1 - thin.1, 3.0);
-        assert!(step.2 > 1.0);
-        assert!(on_every_copy((&mesh, &axis, &field, &copies), &step, 16));
-        let (found, rest) = repeats((&brep, &mesh, &axis), &field, &[step], 5.0);
-        assert_eq!((found.len(), rest.len()), (1, 0));
-        assert_eq!((found[0].count, &found[0].faces), (16, &flutes));
-        // One flute 1 mm deeper: the step is not the same on all of them.
-        let mut other = Mesh::from_brep(&brep);
-        let (at, _) = middles(&brep, &mesh)[40];
-        let out = axis.polar(at).2;
-        for t in other.tris.iter_mut().filter(|t| t.face == 40) {
-            let by = axis.along([1.0, 0.0, 0.0], out - axis.polar([1e6, 0.0, 0.0]).2);
-            for p in [&mut t.a, &mut t.b, &mut t.c] {
-                *p = add(*p, scale(by, -0.9));
-            }
-        }
-        assert!(!on_every_copy((&other, &axis, &field, &copies), &step, 16));
-    }
-
-    /// The smaller patterns are tried too (CamCraftLabs#1062): every divisor of the numbers of the
-    /// copies, three or more, the largest first; a face alone suits any turn of its partner.
-    #[test]
-    fn counts_tries_every_divisor_largest_first() {
-        let ring = |len: usize| Some(vec![0; len]);
-        let copies: Copies = vec![ring(10), ring(10), ring(12), ring(8), None, None];
-        // Ten arms of two thicknesses in turn: the common divisors of the two rings, 10 first.
-        assert_eq!(counts(&copies, [0, 1]), vec![10, 5]);
-        assert_eq!(counts(&copies, [2, 3]), vec![4]);
-        // Rings without a common divisor of three or more give no turn.
-        assert_eq!(counts(&copies, [0, 3]), Vec::<usize>::new());
-        // A face alone suits any turn, so its partner's divisors are tried, and the part's own
-        // numbers when both faces are alone.
-        assert_eq!(counts(&copies, [0, 4]), vec![10, 5]);
-        assert_eq!(counts(&copies, [4, 5]), vec![36, 12, 10, 8]);
-    }
-
-    /// The steps of one group stand on the faces of one feature (CamCraftLabs#1059): the flutes of
-    /// the cup are copies of each other, and no flute face is a copy of the cone or the torus.
-    #[test]
-    fn the_steps_of_two_features_are_not_one_feature() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/mold/solidcraft/");
-        let brep = load(&format!("{root}fluted_cup.brep.json")).unwrap();
-        let mesh = Mesh::from_brep(&brep);
-        let axis = Axis::of(&mesh, [0.0, 0.0, 1.0]);
-        let copies = copies(&brep, &mesh, &axis);
-        let close = closes(&copies, 16);
-        assert!(steps_of_one(&close, [38, 38], [54, 54]));
-        assert!(steps_of_one(&close, [38, 40], [42, 44]));
-        assert!(steps_of_one(&close, [2, 3], [2, 2]));
-        assert!(steps_of_one(&close, [2, 3], [3, 3]));
-        assert!(!steps_of_one(&close, [38, 38], [2, 2]));
-        assert!(!steps_of_one(&close, [38, 40], [3, 3]));
-        assert!(!steps_of_one(&close, [38, 38], [101, 101]));
-    }
-}
+#[path = "ring_tests.rs"]
+mod tests;

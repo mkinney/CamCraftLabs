@@ -24,13 +24,13 @@ The CI workflow, the `nclint_page` job of [`.github/workflows/ci.yml`](../.githu
 
 ## What is in the page
 
-Control picker (every built-in rule set: one for each file in [`rules/generated/`](../rules/generated)), sorted by maker and then by title, both case-insensitive, grouped by maker with `<optgroup>`, starting on the Fanuc 0i-F machining-centre set, with the number of controls beside it (CamCraftLabs#520; `controls()` returns `[{id, title, maker}]` in that order). File drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
+Control picker (every built-in rule set: one for each file in [`rules/generated/`](../rules/generated)), sorted by maker and then by title, both case-insensitive, grouped by maker with `<optgroup>`, starting on the Fanuc 0i-F machining-centre set, with the number of controls beside it (CamCraftLabs#520; `controls()` returns `[{id, title, maker}]` in that order). File drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. For a wire EDM control, three more fields (machine, part thickness, setup) and the [taper check](wire-taper-check.md) under the findings (`web/taper.js`, CamCraftLabs#1086). A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
 
-No-upload and no-tracking are held by a Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`), no external script, font or image, and a test that scans `index.html`, `app.js`, `glue.js` and `files.js` and fails on an external script, a loosened policy, or the common request and navigation calls (a text scan: it is a guard, the policy is the real limit). Text is put in the page with `textContent` only.
+No-upload and no-tracking are held by a Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`), no external script, font or image, and a test that scans `index.html`, `app.js`, `glue.js`, `files.js` and `taper.js` and fails on an external script, a loosened policy, or the common request and navigation calls (a text scan: it is a guard, the policy is the real limit). Text is put in the page with `textContent` only.
 
 ## Interface of the module
 
-No wasm-bindgen: `input_buffer(n)`, `controls()`, `lint(control_len, program_len)` and `output_ptr()` over one shared buffer each way (`crates/nclint-web/src/abi.rs`); `web/glue.js` wraps it.
+No wasm-bindgen: `input_buffer(n)`, `controls()`, `machines()`, `lint(control_len, program_len)`, `taper(request_len, program_len)` and `output_ptr()` over one shared buffer each way (`crates/nclint-web/src/abi.rs`); `web/glue.js` wraps it.
 
 A program may have at most 64 MB (CamCraftLabs#379). The page looks at a file's size before it reads it (`web/files.js`), and `input_buffer` refuses more than that before it takes memory: it returns a null address, and `glue.js` gives an error answer. That also covers a pasted program.
 

@@ -83,6 +83,16 @@
       "pages": ["662", "156"]
     },
     {
+      "id": "raw_stock",
+      "name": "jaws on the raw stock",
+      "when": "raw_stock",
+      "suits": "the sides are cut by a later setup: until then the jaws hold the stock that is still on them",
+      "watch": "check that the stock has two parallel sides or is round, that the jaws open far enough for it, and that the later setup has something to hold the part by",
+      "source": "Own rule (the sides that a later setup cuts are not there yet)",
+      "source_checked": true,
+      "pages": []
+    },
+    {
       "id": "soft_jaws",
       "name": "soft jaws cut to the outline",
       "when": "soft_jaws",

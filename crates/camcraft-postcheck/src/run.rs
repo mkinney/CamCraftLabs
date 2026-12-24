@@ -11,6 +11,7 @@ use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
 use crate::rotation;
 use crate::state::{AXES, Effects, State, g, has_axis, is_cycle, is_sync};
+use crate::tool_number::TableUse;
 
 /// The running check of one program.
 pub(crate) struct Ctx<'a> {
@@ -49,21 +50,6 @@ impl<'a> Ctx<'a> {
                 r.codes().iter().map(|c| parse_code(c)).collect();
             codes.push(parsed.map_err(Error::Binding)?);
         }
-        let coverage = Category::ALL
-            .iter()
-            .map(|&category| Coverage {
-                category,
-                rules: if category == Category::SoftLimits {
-                    limits.map_or(0, Limits::count)
-                } else {
-                    binding
-                        .rules
-                        .iter()
-                        .filter(|r| r.category() == category)
-                        .count()
-                },
-            })
-            .collect();
         Ok(Self {
             binding,
             limits,
@@ -71,11 +57,12 @@ impl<'a> Ctx<'a> {
             report: Report {
                 control: binding.control.clone(),
                 findings: Vec::new(),
-                coverage,
+                coverage: Coverage::of(binding, limits),
                 checked: Default::default(),
                 skipped: Vec::new(),
                 skipped_total: 0,
                 blocks: 0,
+                tool_table: TableUse::of(binding, limits),
             },
             codes,
             feed_reported: false,
@@ -159,6 +146,7 @@ impl<'a> Ctx<'a> {
             return;
         }
         self.modal_groups(b);
+        crate::m_words::check(self, b);
         crate::words::check(self, b);
         if is_call(b) {
             self.report

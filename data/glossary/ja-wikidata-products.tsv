@@ -1,0 +1,10 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for ja: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+409	parting line	line on the part where the mold halves meet and leave a mark	ja	パーティングライン	wikidata Q3523501	low	Wikidata pass 2026-12-23; label of Parting line; same word as the agent translation
+427	sprue	main channel from the nozzle or pouring point to the runners	ja	スプルー	wikidata Q282695	low	Wikidata pass 2026-12-23; label of sprue; same word as the agent translation
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	ja	スナップフィット	wikidata Q20932620	low	Wikidata pass 2026-12-23; label of snap-fit; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	ja	るつぼ	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+523	press brake	machine that bends sheet between a punch and a die	ja	プレスブレーキ	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	ja	極座標	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	ja	プラズマ切断	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	ja	研磨材	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation

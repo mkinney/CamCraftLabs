@@ -125,5 +125,6 @@ fn edge(b: &mut Brep, a: usize, c: usize, r: f64, z: f64) {
         a: [r, 0.0, z],
         b: [-r, 0.0, z],
         mid: [0.0, r, z],
+        normals: None,
     });
 }

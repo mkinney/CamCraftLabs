@@ -9,11 +9,15 @@ use nc_lint::builtin;
 use nc_lint::lane::{self, Families, Lane};
 use nc_lint::lane_report;
 use nc_lint::readback::{IssueKind, NoiseList, WINDOW_SEGMENTED, compare, compare_with};
+use nc_lint::wire_limits::{builtin_all, is_wire_control};
+use nc_lint::wire_taper::{self, Inputs, Level};
 use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint};
 
 const USAGE: &str = "usage:
-  nc-lint lint --control <name> | --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
+  nc-lint lint --control <name> | --rules <rules.toml> [--format brief|text|markdown|json]
+               [--machine <id> --thickness <length> --setup <text>] <file.nc>...
   nc-lint --list-controls      (the built-in rule sets: id, rule count and title)
+  nc-lint --list-machines      (the wire EDM machines: id, model, unit and setups)
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
   nc-lint readback --grbl-blocks <blocks.txt> [--noise <noise.toml>] [--tol <units>]
                    <file.nc> <responses.txt>      (grbl-sim output instead of rs274)
@@ -23,6 +27,10 @@ const USAGE: &str = "usage:
   nc-lint gen <spec.toml> [--facts-dir <dir>] [--out <rules.toml> | --check <rules.toml>]
   nc-lint drift --rules <rules.toml> [--facts-dir <dir>]
   nc-lint lane <camcraft-checkout> --list-readback|--list-grbl-sim [--families <families.toml>]
+
+lint --machine compares the taper of a wire EDM program with the limit of that machine. It
+needs the part thickness (40mm, 1.5in) and the setup fitted: `standard` (as delivered), or the
+first words of a setup that --list-machines shows. docs/wire-taper-check.md.
 
 lint exits 1 when a rule of severity error fires; readback exits 1 when an
 issue is not explained by the noise list; lane exits 1 on an error finding or
@@ -39,6 +47,7 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
     let mut rules = None;
     let mut control = None;
     let mut format = "brief";
+    let (mut machine, mut thickness, mut setup) = (None, None, None);
     let mut files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -46,6 +55,9 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
             "--rules" => rules = Some(it.next().ok_or("--rules needs a file")?),
             "--control" => control = Some(it.next().ok_or("--control needs a name")?),
             "--format" => format = it.next().ok_or("--format needs a value")?,
+            "--machine" => machine = Some(it.next().ok_or("--machine needs an id")?),
+            "--thickness" => thickness = Some(it.next().ok_or("--thickness needs a length")?),
+            "--setup" => setup = Some(it.next().ok_or("--setup needs a text")?),
             _ => files.push(a),
         }
     }
@@ -66,10 +78,18 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
         }
         (None, None) => return Err("--control or --rules is required".into()),
     };
+    let inputs = Inputs::read(
+        control.map(String::as_str),
+        machine.map(String::as_str),
+        thickness.map(String::as_str),
+        setup.map(String::as_str),
+    )?;
+    let wire = inputs.machine.is_some() || is_wire_control(&set.control);
     let mut failed = false;
     let mut shared = Vec::new();
     for f in files {
-        for x in lint(&read(f)?, &set) {
+        let program = read(f)?;
+        for x in lint(&program, &set) {
             if x.severity == Severity::Error {
                 failed = true;
             }
@@ -85,6 +105,21 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
                 "{f}:{}: {sev}[{}] {} (source: {})",
                 x.line, x.rule, x.message, x.source
             );
+        }
+        if !wire {
+            continue;
+        }
+        let taper = wire_taper::check(&program, &inputs);
+        for x in &taper.items {
+            failed |= x.level == Level::Error;
+            if format == "brief" {
+                println!("{}", x.brief(f));
+            } else {
+                shared.push(x.to_shared(f));
+            }
+        }
+        if let Some(s) = taper.summary {
+            eprintln!("nc-lint: {f}: {s}");
         }
     }
     match format {
@@ -182,6 +217,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let mut fam = Families::from_toml(&read(
         opt.get("--families").unwrap_or(&"lane/families.toml"),
     )?)?;
+    fam.read_cases(checkout)?;
     if list_readback || list_grbl_sim {
         for p in fam.programs_in(checkout)? {
             let fam_of = fam.family_of(&p);
@@ -224,6 +260,9 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
             println!("{}:{}: {sev}[{}] {}", f.path, x.line, x.rule, x.message);
         }
     }
+    for f in run.files.iter().filter(|f| !f.mapped) {
+        println!("{}: not mapped to a post family, not linted", f.path);
+    }
     for s in run.seeds.iter().filter(|s| !s.caught) {
         println!(
             "seeded fault not caught: {} in {}: {}",
@@ -259,10 +298,21 @@ fn list_controls() -> Result<bool, String> {
     Ok(false)
 }
 
+/// Prints one line for each wire EDM machine: id, model, unit and the setups it knows.
+fn list_machines() -> Result<bool, String> {
+    for (id, m) in builtin_all()? {
+        let mut setups = vec!["standard".to_string()];
+        setups.extend(wire_taper::setups(&m));
+        println!("{id}\t{}\t{}\t{}", m.model, m.units, setups.join(" | "));
+    }
+    Ok(false)
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
         Some("--list-controls") => list_controls(),
+        Some("--list-machines") => list_machines(),
         Some("lint") => run_lint(&args[1..]),
         Some("readback") => run_readback(&args[1..]),
         Some("lane") => run_lane(&args[1..]),

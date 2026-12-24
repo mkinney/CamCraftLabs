@@ -134,4 +134,8 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
     for (r, (id, msg)) in hits {
         cx.emit(r, id, b.line, msg);
     }
+    // The words of a call are arguments of the called program.
+    if !call {
+        crate::tool_number::check(cx, b);
+    }
 }

@@ -1,0 +1,21 @@
+{
+ "commit": "43d50b41e467cb0c9847f048a2b3a0596c67e747",
+ "languages": {
+  "hu": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 539,
+    "ok": 429,
+    "other_sense": 109,
+    "violations": [
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a2b31a736f72dc2b",
+      "term": "slot"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -76,7 +76,7 @@ names the products whose text or planned-feature issue uses the word; a listed t
 yet carries the product the issue assigns it to. `high` means that a neighbouring shop word or the
 everyday meaning is a likely wrong translation; `confused_with` names it. A term that the other two
 files already have is not repeated, even where a product uses it in a second sense.
-`terms.tsv` also covers molding undercuts and part corners; existing native rows may cover narrower senses. Product/gap agent passes exist for 23 languages; sourced and native-checked product terms remain (CamCraftLabs#756).
+`terms.tsv` also covers molding undercuts and part corners; existing native rows may cover narrower senses. Product/gap agent passes exist for 23 languages; book rows for the molding terms in ar, de, id and ja are in `<lang>-books-products.tsv` ([book pass](product-books.md)), and Wikidata labels in 28 languages in `<lang>-wikidata-products.tsv` ([Wikidata pass](product-wikidata.md)); the rest and a native check remain (CamCraftLabs#756).
 
 `<lang>-products-agent.tsv` gives one native term for each product term, translated by an AI model from the
 English meaning (pt is Brazilian usage, with the Portuguese word in the note where it differs). It is the last

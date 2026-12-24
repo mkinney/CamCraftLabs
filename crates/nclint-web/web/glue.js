@@ -26,22 +26,36 @@ export async function load(wasmBytesOrResponse) {
     return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
   }
 
+  // Gives the module two texts in one buffer, and reads the answer of `call`.
+  function ask(call, first, program) {
+    const c = encoder.encode(first);
+    const p = encoder.encode(program);
+    const ptr = x.input_buffer(c.length + p.length);
+    // Over the module's limit: it made no buffer, so there is nowhere to write (CamCraftLabs#379).
+    if (!ptr) return { ok: false, error: `the program is larger than ${MAX_FILE_MB} MB` };
+    // The memory may have grown while the buffer was made, so the view is taken after.
+    const view = new Uint8Array(x.memory.buffer, ptr, c.length + p.length);
+    view.set(c, 0);
+    view.set(p, c.length);
+    return readOutput(call(c.length, p.length));
+  }
+
   return {
     controls() {
       return readOutput(x.controls());
     },
+    // The wire EDM machines: [{id, model, control, units, setups}].
+    machines() {
+      return readOutput(x.machines());
+    },
     // Returns {ok, control, title, findings} or {ok: false, error}.
     lint(control, program) {
-      const c = encoder.encode(control);
-      const p = encoder.encode(program);
-      const ptr = x.input_buffer(c.length + p.length);
-      // Over the module's limit: it made no buffer, so there is nowhere to write (CamCraftLabs#379).
-      if (!ptr) return { ok: false, error: `the program is larger than ${MAX_FILE_MB} MB` };
-      // The memory may have grown while the buffer was made, so the view is taken after.
-      const view = new Uint8Array(x.memory.buffer, ptr, c.length + p.length);
-      view.set(c, 0);
-      view.set(p, c.length);
-      return readOutput(x.lint(c.length, p.length));
+      return ask(x.lint, control, program);
+    },
+    // `inputs` is {control, machine, thickness, setup}. Returns {ok, wire, items, summary} or
+    // {ok: false, error}.
+    taper(inputs, program) {
+      return ask(x.taper, JSON.stringify(inputs), program);
     },
   };
 }

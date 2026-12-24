@@ -81,6 +81,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
+| M codes in a block | how many one block holds ([guide](postcheck-m-codes.md)) | 4 | 4 | 1 | 1, or 3 with a parameter set |
 | canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero, no G27 to G30 while a cycle is active |
 | state before motion | units, plane, distance mode, work offset set before the first move; the P of G10 L2 and L20 present and an integer in the control's range; an axis word on G92 | warning, all four; P of L2 from 0 to 500, of L20 from 0 to 9; G92 | work offset (#5220 picks it); P of L2 and L20 from 0 to 9; G92 | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | T before M6, G43 after M6 (warning) | not covered |
@@ -88,6 +89,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4, G154 or M96 with no P, G43 or G44 with no H, G10 with no L (warnings) | G4 with no P or X (warning) |
+| tool numbers | the P of G10 L1, L10 and L11 present and a tool number other than 0, the D of G41 and G42 a tool number; T, H, D and P in the tool table that you list ([guide](postcheck-tool-numbers.md)) | yes, also no D0; no tool table | yes, the tool table with `--limits` | not covered | not covered |
 | probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z; a G31 block with its own F and an axis word | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | G31: F and an axis word | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
@@ -190,7 +192,8 @@ in [663-cutter-comp.md](../decisions/663-cutter-comp.md).
 A word that its code needs, and a value that the control refuses, are in
 [663-dwell-offset-speed-words.md](../decisions/663-dwell-offset-speed-words.md). Haas G10 also warns when its own block
 omits the P entry selector (96-8210, PDF p. 367); selector values are not validated.
-Whether an H or a T is in the tool table is not checked: the table is not in the program.
+Whether a tool is in the tool table is checked on LinuxCNC only, and only when you list your tools:
+the table is not in the program. See [tool numbers and the tool table](postcheck-tool-numbers.md).
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.

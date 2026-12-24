@@ -7,6 +7,7 @@
 //! order of the ways is our own (docs/decisions/1084-hold-ways.md).
 
 use crate::brep::Brep;
+use crate::data_texts;
 use crate::geom::Mesh;
 use crate::holdgeo::{self, Facts};
 use crate::plan;
@@ -29,6 +30,7 @@ pub const CONDITIONS: &[&str] = &[
     TOE_CLAMPS,
     OWN_HOLES,
     PLATE_CLAMPS,
+    RAW_STOCK,
     SOFT_JAWS,
     STOCK_LEFT,
     TABS_FRAME,
@@ -41,6 +43,7 @@ pub const TAPE_GLUE_VACUUM: &str = "tape_glue_vacuum";
 pub const TOE_CLAMPS: &str = "toe_clamps";
 pub const OWN_HOLES: &str = "own_holes";
 pub const PLATE_CLAMPS: &str = "plate_clamps";
+pub const RAW_STOCK: &str = "raw_stock";
 pub const SOFT_JAWS: &str = "soft_jaws";
 pub const STOCK_LEFT: &str = "stock_left";
 pub const TABS_FRAME: &str = "tabs_frame";
@@ -94,7 +97,8 @@ struct Table {
 
 /// The rows of the table, in the order the advice offers them.
 pub fn rows() -> Result<Vec<Row>, String> {
-    let t: Table = serde_json::from_str(TABLE).map_err(|e| tr!("data.holdways", error = e))?;
+    let t: Table = data_texts::parse(&data_texts::HOLD_WAYS, "", TABLE)
+        .map_err(|e| tr!("data.holdways", error = e))?;
     Ok(t.ways)
 }
 
@@ -167,7 +171,10 @@ pub fn advices(
     Ok(plan
         .iter()
         .enumerate()
-        .map(|(i, p)| ways_for(&holdgeo::facts(brep, mesh, &plan[..i], p, s), s, &rows))
+        .map(|(i, p)| {
+            let facts = holdgeo::facts(brep, mesh, plan.split_at(i), p, s);
+            ways_for(&facts, s, &rows)
+        })
         .collect())
 }
 
@@ -231,7 +238,17 @@ pub fn lines(ways: &[Way]) -> String {
     ways.iter().map(way_line).collect::<Vec<_>>().join(&sep)
 }
 
+/// The same; a setup with no way gets the line of the plan, which names what is missing (a larger
+/// vise, a face to sit on).
+pub fn lines_or_plan(p: &plan::Setup, ways: &[Way]) -> String {
+    match ways {
+        [] => plan::hold_text(&p.hold),
+        ways => lines(ways),
+    }
+}
+
 /// One line of the panel: `hold top: ...`.
-pub fn panel_line(side: &str, ways: &[Way]) -> String {
-    tr!("holdways.panel", side = side, ways = lines(ways))
+pub fn panel_line(p: &plan::Setup, ways: &[Way]) -> String {
+    let ways = lines_or_plan(p, ways);
+    tr!("holdways.panel", side = &p.side, ways = ways)
 }

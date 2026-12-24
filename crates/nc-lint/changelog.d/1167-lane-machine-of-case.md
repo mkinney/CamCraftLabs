@@ -1,0 +1,1 @@
+- `nc-lint lane` picks the rule set of a catalog case by the machine in its `case.toml`, not only by its folder: CamCraft's Tormach program `2d/qa-q01-plate` is linted with the PathPilot rules, no longer with the Fanuc rules, and two Tormach multi-axis cases that were not linted now are. The output names each program that no post family covers (CamCraftLabs#1167).

@@ -22,6 +22,8 @@ the bodies: the rating exports the part alone (`file.export` with the part bodie
 fingerprint skips them, Moldability exports the part alone, and Make Parametric's scan and skip
 list leave every `Fixture:` feature out.
 
+**Translated.** The texts live in `locales/` (CamCraftLabs#1106) in all eight languages. The `Fixture:` namespace stays English in every language - `jaws.prefix` (`Fixture: `) and the body names `jaws.fixed`, `jaws.movable` and `jaws.v` - because the rating, Moldability and Make Parametric leave the bodies out with `jaws::prefix()`, and a translated prefix would stop matching once the design is rated in another language. The other `jaws.*` feature names (the blank, the cuts, the V wedge, the colour and remove-old steps) and every plugin text are translated, keeping the `Fixture:` marker on the colour and remove-old steps, the typed values (`plain`, `step`, `v`, `top`, `right`), the placeholders and the file name `jaws-4in.json`. Shop terms follow `data/glossary` and `scripts/plugin-text/words`; none is reviewed by a native speaker yet.
+
 **Why.** The issue wants to see whether the tool gets everywhere and what is in the way, at the
 right size and place, without touching the part. The plan (#1084) already names the faces and
 the ways to hold, so the button only has to pick and place; the geometry comes from the

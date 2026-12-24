@@ -1,0 +1,6 @@
+{
+  "control": "fanuc-0if-mc",
+  "rules": [
+    {"check": "m-words", "limit": {"max": 1, "max_with_setting": 3}, "severity": "error", "fact": {"subject": "P3404#7", "qualifier": "0i-F Plus", "predicate": "parameter_controls", "object": "maximum M codes allowed per block", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 257}}
+  ]
+}

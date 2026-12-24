@@ -233,11 +233,10 @@ class Renderer(Inline):
     def _html(self, lines, i):
         if not HTML_BLOCK.match(lines[i]):
             return None
-        body, j = [], i
-        while j < len(lines) and lines[j].strip():
-            body.append(lines[j])
-            j += 1
-        text = COMMENT.sub("", "\n".join(body)).strip()  # a comment is no content
+        j = next((k for k in range(i, len(lines)) if not lines[k].strip()), len(lines))
+        if lines[i].lstrip().startswith("<!--"):  # a comment block ends at the line with `-->`, not at a blank line
+            j = next((k + 1 for k in range(i, len(lines)) if "-->" in lines[k]), j)
+        text = COMMENT.sub("", "\n".join(lines[i:j])).strip()  # a comment is no content
         if not text:
             return "", j
         if ANCHOR.fullmatch(text.strip()):
