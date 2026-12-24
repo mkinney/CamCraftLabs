@@ -11,8 +11,19 @@ CamCraftLabs#1078, CamCraftLabs#1081), MOLD-WALL-VAR (CamCraftLabs#1068, CamCraf
 CamCraftLabs#1100) and MOLD-WALL-UNIFORM (CamCraftLabs#1060, CamCraftLabs#1061, CamCraftLabs#1062,
 CamCraftLabs#1098) changed. The new section, dated 2026-12-23, is what `publish.py` publishes as the
 release notes. Its numbers come from the plugin's own check of the same STEP files at the 0.3.6 commit
-and at this one. It also names the one change a user can take for a step back: a wall step that is
-over the limit at only some copies is now one row per copy, so some parts show more rows.
+and at this one; those on round posts, tapered tubes, the tray and the discs are from the review of
+the pull request, on the reviewer's own parts.
+
+The notes also name what a user can take for a step back:
+- a wall step that is over the limit at only some copies is now one row per copy (CamCraftLabs#1163),
+- a tapered round tube can get a new, correct sharp-edge row at the crease of cone and cylinder, and a
+  lower score; an inside rounding that is too small gets a row for each rounded corner patch.
+
+And two faults that this release has and does not fix:
+- some round posts with tangent rounded ends still get the false MOLD-STRIP, and no MOLD-DRAFT
+  (CamCraftLabs#1169),
+- a round disc whose wall halves over a taper of 3.1 to 3.6 : 1 loses its right MOLD-WALL-VAR finding
+  (CamCraftLabs#1170).
 
 **Dropped.** From the notes: the coarse face tolerance and the flat-bottom tolerance of
 CamCraftLabs#1071 and CamCraftLabs#1097, because the plugin's STEP reader gives every face a tolerance
