@@ -115,6 +115,16 @@ struct Scan {
 }
 
 impl Modal {
+    /// The code changes the active plane; false when that plane is not known.
+    pub fn changes_plane(&self, code: Code, start: Plane) -> bool {
+        !self.unknown.plane && code != self.active_plane(start)
+    }
+
+    /// The active plane is known, and it is not the XY plane.
+    pub fn off_xy(&self) -> bool {
+        !self.unknown.plane && self.plane != 170
+    }
+
     /// Takes the G and M codes and the words of a macro statement. A code whose number is an
     /// expression can be any code, and one after a keyword (`IF`, `CALL`) may not run: the modal
     /// state is not known after them, and no rule fires on it.

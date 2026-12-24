@@ -224,16 +224,6 @@ impl Modal {
         (self.r_return && (block.has_code(cycle) || block.has_code((G, 990)))).then_some(cycle)
     }
 
-    /// The code changes the active plane; false when that plane is not known.
-    pub fn changes_plane(&self, code: Code, start: Plane) -> bool {
-        !self.unknown.plane && code != self.active_plane(start)
-    }
-
-    /// The active plane is known, and it is not the XY plane.
-    pub fn off_xy(&self) -> bool {
-        !self.unknown.plane && self.plane != 170
-    }
-
     /// False for a G41 or G42 while compensation is on already (a change of side, or a
     /// repeat) and for a G40 while it is off, or when that is not known; true for every other code.
     pub fn changes_comp(&self, code: Code) -> bool {
