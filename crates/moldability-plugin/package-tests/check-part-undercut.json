@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "The open box with a window in one side, without a file: the findings of `check`.",
+  "design": "undercut.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"checked": true, "finding_count": 5, "rules": {"MOLD-UNDERCUT": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 2}}}
+  }
+}

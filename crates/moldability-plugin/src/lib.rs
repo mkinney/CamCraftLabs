@@ -17,8 +17,10 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+pub mod check_part;
 mod choices;
 mod dialog;
+pub mod direct;
 pub mod failure;
 pub mod fix;
 mod fix_out;
@@ -28,6 +30,7 @@ pub mod layout;
 pub mod make_mold;
 pub mod manifest;
 pub mod memory;
+pub mod mesh_size;
 pub mod options;
 pub mod pick;
 pub mod reply;
@@ -118,15 +121,33 @@ pub fn check_within(
     model_faces: &[Value],
     memory: Option<Memory>,
 ) -> Result<Checked, String> {
-    let brep = read_step(step_text)?;
-    memory::check(&brep, s, memory)?;
-    let s = &hinge::with_marks(s, &brep, marks)?;
+    check_brep(
+        &read_step(step_text)?,
+        s,
+        marks,
+        bodies,
+        model_faces,
+        memory,
+    )
+}
+
+/// [`check_within`] of a part that is read already, from STEP or from SolidCraft's lists (direct.rs).
+pub fn check_brep(
+    brep: &Brep,
+    s: &mold::Settings,
+    marks: &[Value],
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Checked, String> {
+    memory::check(brep, s, memory)?;
+    let s = &hinge::with_marks(s, brep, marks)?;
     let name = match bodies {
         [one] => one.clone(),
         _ => t("report.design").to_string(),
     };
-    let check = mold::check(&name, &brep, s)?;
-    let (sc, matched) = named_faces(&brep, model_faces);
+    let check = mold::check(&name, brep, s)?;
+    let (sc, matched) = named_faces(brep, model_faces);
     let rows = report::rows(&check, &sc, &matched, bodies);
     let named = matched.iter().filter(|m| m.is_some()).count();
     let hint_rows = hints::rows(&check, &sc, &matched, bodies);
