@@ -98,7 +98,8 @@ pub fn chord_length(r: f64, e: f64) -> Result<f64, FormulaError> {
     let r = positive("arc radius", r)?;
     // The sagitta of a half circle is `r`, but the sine of some systems (Windows,
     // CamCraftLabs#1132) rounds it to just above: that much is `r`, more is an error.
-    let rounded = if e > r && e <= r * (1.0 + 4.0 * f64::EPSILON) {
+    // The bound itself can overflow, so an infinite `e` is left for `within` to refuse.
+    let rounded = if e.is_finite() && e > r && e <= r * (1.0 + 4.0 * f64::EPSILON) {
         r
     } else {
         e

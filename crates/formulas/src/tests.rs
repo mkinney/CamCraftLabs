@@ -140,6 +140,17 @@ fn the_chord_of_a_half_circle_survives_rounding() {
     }
 }
 
+/// The rounding of the test above never takes a chord error that is not a finite number, also
+/// where the bound just above `r` is itself too large for an `f64`.
+#[test]
+fn a_chord_error_that_is_not_finite_is_refused() {
+    for r in [0.1, 1.0, 500.0, f64::MAX.next_down(), f64::MAX] {
+        for e in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(chord_length(r, e).is_err(), "r={r} e={e}");
+        }
+    }
+}
+
 #[test]
 fn spindle_speed_and_feed() {
     for vc in sweep(10.0, 1000.0, 20) {
