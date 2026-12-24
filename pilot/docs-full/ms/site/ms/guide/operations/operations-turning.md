@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [operasi](@/guide/operations/_index.md): Melarik penampang (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Larikan kasar alur (Groove Rough), Kemasan alur (Groove Finish), Memenggal (Part), Membenang (Threading), Serong (Chamfer), Tirus (Taper), Berbilang laluan (Multi-Pass), Bentuk (Form) dan Menggerek (Bore). Reben memaparkannya pada dokumen mesin larik atau mesin gabungan larik dan kisar (alat bermotor). Untuk tab itu sendiri, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
+Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [operasi](@/guide/operations/_index.md): Larik Muka (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Larikan kasar alur (Groove Rough), Kemasan alur (Groove Finish), Memenggal (Part), Membenang (Threading), Serong (Chamfer), Tirus (Taper), Berbilang laluan (Multi-Pass), Bentuk (Form) dan Menggerek (Bore). Reben memaparkannya pada dokumen mesin larik atau mesin gabungan larik dan kisar (alat bermotor). Untuk tab itu sendiri, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
 > **Dua maksud "mill-turn".**
 >
@@ -20,7 +20,7 @@ Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [oper
 >
 > Dalam panduan ini, "mill-turn" sentiasa bermaksud jenis dengan mata alat bermotor.
 
-Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Melarik penampang ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
+Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Larik Muka ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
 
 Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
@@ -66,7 +66,7 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 Kedalaman pemotongan (stepdown) mesti kekal di bawah dua kali jejari muncung sisipan, jika tidak rabung antara anak tangga akan tertinggal.
 
-**Penolakan lazim:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (melarik penampang ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh melarik penampang); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (tiada apa untuk dilarik penampangnya; satah melarik penampang berada pada atau di atas bahagian atas kedua-dua bahagian dan bahan kerjanya); "the facing ladder would run ... stations - the stepdown is far too fine ..." (kedalaman pemotongan terlalu halus).
+**Penolakan lazim:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (melarik muka ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh melarik muka); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (tiada apa untuk dilarik mukanya; satah melarik muka berada pada atau di atas bahagian atas kedua-dua bahagian dan bahan kerjanya); "the facing ladder would run ... stations - the stepdown is far too fine ..." (kedalaman pemotongan terlalu halus).
 
 ## Larikan Kasar Profil
 
@@ -188,7 +188,7 @@ Lebar mata pisau ialah lebar alur potongan: pemotongan alur dilakukan mengikut p
 
 **The part is** memilih kepingan yang mana satu ialah bahagian siap. **Cut-off piece** mengekalkan kepingan yang dipenggal daripada hujung bebas. **Chuck piece** mengekalkan kepingan di dalam cuk dan memotong puntung daripada hujung bebas. Seluruh alur potongan (kerf) kekal di sebelah sisa bagi satah memenggal.
 
-**Back stock** mengalihkan seluruh alur potongan (kerf) menjauhi satah memenggal. Bahagian itu menyimpan bahan sebanyak ini pada muka hujungnya untuk laluan melarik penampang kemudian. Nilai sifar meletakkan rusuk bilah pada satah itu.
+**Back stock** mengalihkan seluruh alur potongan (kerf) menjauhi satah memenggal. Bahagian itu menyimpan bahan sebanyak ini pada muka hujungnya untuk laluan melarik muka kemudian. Nilai sifar meletakkan rusuk bilah pada satah itu.
 
 Tab Bar feeder tidak membentuk sebarang laluan mata alat: ia menyatakan isyarat yang diberikan oleh atur cara yang dipascaproses di sekitar pemotongan. **Transfer to sub-spindle** ditolak di get atur cara pada mesin yang tidak menyatakan pengumpar kedua. **Probe budget** mengeluarkan pengukuran bahagian siap dalam atur cara, dan menahan pascapemprosesan apabila bahan berdiri di atas model melebihi nilai bajet itu.
 
@@ -245,7 +245,7 @@ Kernel bebenang menolak pic, kedalaman atau suapan masuk yang bukan nilai terhin
 | Laluan | Sudut dari silinder | 45° |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-**Penolakan lazim:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model bukan serong pada sudut itu dalam tetingkap ini - modelkan muka itu atau sempitkan tetingkap kepadanya); "a chamfer of ... degrees is a face - facing is its own kind" (serong pada sudut itu ialah muka - melarik penampang ialah jenis tersendiri); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (serong pada sudut itu ialah silinder - jenis ini hanya untuk kon).
+**Penolakan lazim:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model bukan serong pada sudut itu dalam tetingkap ini - modelkan muka itu atau sempitkan tetingkap kepadanya); "a chamfer of ... degrees is a face - facing is its own kind" (serong pada sudut itu ialah muka - melarik muka ialah jenis tersendiri); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (serong pada sudut itu ialah silinder - jenis ini hanya untuk kon).
 
 ## Tirus
 

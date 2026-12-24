@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 5680,
-    "ok": 4250,
+    "ok": 4260,
     "other_sense": 561,
     "violations": [
      {
@@ -1140,16 +1140,6 @@
       "term": "block"
      },
      {
-      "page": "guide/fundamentals/rigidity.md",
-      "hash": "8ec48a15a3459a6d",
-      "term": "finishing"
-     },
-     {
-      "page": "guide/fundamentals/rigidity.md",
-      "hash": "8ec48a15a3459a6d",
-      "term": "finish"
-     },
-     {
       "page": "guide/fundamentals/surface-finish.md",
       "hash": "e5a87a187ae0fa43",
       "term": "finish"
@@ -1846,16 +1836,6 @@
      },
      {
       "page": "guide/getting-started/workflows.md",
-      "hash": "6b8ec50286e733e1",
-      "term": "finish"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "66823e41fdd0b933",
-      "term": "finish"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
       "hash": "4eba6da9696f1deb",
       "term": "finish"
      },
@@ -2491,16 +2471,6 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "151425eb940cbde3",
-      "term": "finishing"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "8df505c41b3816c6",
-      "term": "finishing"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "00d8683a8f0bb09f",
       "term": "finish"
      },
@@ -2868,11 +2838,6 @@
       "page": "guide/operations/operations-3d.md",
       "hash": "78c2a11365af21af",
       "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "f1a3e0c28c417eac",
-      "term": "finishing"
      },
      {
       "page": "guide/operations/operations-3d.md",
@@ -3257,11 +3222,6 @@
      {
       "page": "guide/operations/operations-turning.md",
       "hash": "f344e896162c195c",
-      "term": "facing"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "f344e896162c195c",
       "term": "finish"
      },
      {
@@ -3308,16 +3268,6 @@
       "page": "guide/operations/operations-turning.md",
       "hash": "2c8e3ed2b9a531fa",
       "term": "insert"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "874b6c88353af466",
-      "term": "facing"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "874b6c88353af466",
-      "term": "face"
      },
      {
       "page": "guide/operations/operations-turning.md",

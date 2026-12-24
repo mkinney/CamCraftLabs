@@ -35,7 +35,7 @@ Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta 
 4. Ezarri `edm.lower_guide_z` eta `edm.upper_guide_z` zure gidarien altueretara. Ezarri `edm.awt` `false` baliora zure makinak haria automatikoki pasatzeko gailurik ez badu.
 5. Muntatu kopia loturan. Kendutako adibide-id bat izendatzen duen eragiketa errefusatu egiten da, eta mezuak id hori izendatzen du.
 
-**Postprozesatzea eta egiaztapenak.** Harizko makinetarako, barneko **Generic ISO Wire EDM** eta **Sodick Wire EDM (Mark 21)** postprozesatzaileak daude. Erabiltzailearen `.cps` postprozesatzaile batek `wireEdm = true` deklara dezake; postprozesatu aurretik, haren manifestua eta makinaren euskarria egiaztatzen dira. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md). Makinaren EDM kodeak eta baldintzak benetako kontrolaren eskuliburutik hartu behar dira. Programak hariaren ebakiaren zabalera, profila, haria sartzeko puntua, askatze-plana eta makinaren adierazitako mugak egiaztatzen ditu. Simulate-k ez du lehengairik kentzen harizko lanetan: hariaren egiaztapenek epaitzen dute lan hori.
+**Postprozesatzea eta egiaztapenak.** Harizko makinetarako, barneko **Generic ISO Wire EDM** eta **Sodick Wire EDM (Mark 21)** postprozesatzaileak daude. Erabiltzailearen `.cps` postprozesatzaile batek `wireEdm = true` deklara dezake; postprozesatu aurretik, haren manifestua eta makinaren euskarria egiaztatzen dira. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md). Makinaren EDM kodeak eta baldintzak benetako kontrolaren eskuliburutik hartu behar dira. Programak hariaren ebakiaren zabalera, profila, haria sartzeko puntua, askatze-plana eta makinaren adierazitako mugak egiaztatzen ditu. Simulate-k ez du materialik kentzen harizko lanetan: hariaren egiaztapenek epaitzen dute lan hori.
 
 Sodick postprozesatzaileak 2 ardatzeko ebaketa bertikalak soilik onartzen ditu. Konikotasuna, 4 ardatzeko profilak, onartzen ez diren angelu-hitzeko mugimenduak eta kontrolaren aldeko G41/G42 H erregistroko konpentsazioak errefusatu egiten ditu, eta mezuan eragiketaren izena aipatzen du. CamCraft-ek berak sortutako hari-zentroaren ibilbidea egiaztatzen du, ez kontrolean bereiz aukeratutako konpentsazioa. Ez dira onartzen ibilbide bereko akabera-iraganaldi arinen desplazamenduak. Harizko makinak makina-editorean bere **Tank** (urperatua edo urperatu gabea) eta **Flushing** (handia edo txikia) adierazten dituenean, Sodick postprozesatzaileak T94 / T89 eta T84 / T85 idazten ditu haria sartzeko eragiketa bakoitzaren ondoren, baldintza-hitzaren aurretik; adierazi gabe utziz gero, ez dira programatzen eta kontrolean ezartzen dira. Ez dira inoiz idazten depositua betetzeko, husteko, garbiketa-ponpako eta hari-eragingailuko hitzak. Sodick irteera oraindik ez da benetako kontrol batean egiaztatu.
 
@@ -136,7 +136,7 @@ Jarri haria sartzeko 2 mm-ko zulo osoa irekiduraren barruan. Sarrera-mugimendua 
 
 **Geometry** atalean, hautatu geratzen den altuera osoko solidoaren X edo Y ardatzarekiko paraleloa den ertz zuzen bat, 20 mm-ko pieza gordinaren aurrez aurreko aurpegietara iristen dena. Aukeratu **Left** edo **Right**, ebakiaren zabalera hondakinaren aldean jartzeko, eta kendu **Start hole stated** laukiaren marka. Ezarri **Run-out clearance** gehienez 3.6 mm-an.
 
-**Passes** atalean, berretsi **Both pieces clamped through all passes** eta **Stock centered in installed XY travel**. Postprozesatzaileak ebaketa 4 mm luzatzen du mutur bakoitzean materialetik kanpora, eta sarrera- eta irteera-puntu bereiziak kokatzen ditu 3 mm hondakinaren alderantz. Pieza gordinaren izkinak eta ibiltartea arbastu-konpentsazioarekin eta hariaren erradioarekin egiaztatzen ditu. Muntaketak hautatutako aldea eta materialetik kanpoko bi amaiera-puntu gordetzen ditu, zero bereizketarekin.
+**Passes** atalean, berretsi **Both pieces clamped through all passes** eta **Stock centered in installed XY travel**. Postprozesatzaileak ebaketa 4 mm luzatzen du mutur bakoitzean materialetik kanpora, eta sarrera- eta irteera-puntu bereiziak kokatzen ditu 3 mm hondakinaren alderantz. Pieza gordinaren izkinak eta ibiltartea arbastu-konpentsazioarekin eta hariaren erradioarekin egiaztatzen ditu. Loturak hautatutako aldea eta materialetik kanpoko bi amaiera-puntu gordetzen ditu, zero bereizketarekin.
 
 ### Bi puntzoi lan bakarrean
 
@@ -162,7 +162,7 @@ Teknologia esleitu aurretik, egiaztatu TECCUT-ek `TYPE:VS` erakusten duela eta `
 
 ### Classic Cut 2S ikuskapen nominala
 
-Erabili **Setup → Post → Agie nominal inspection** DXF irekidura itxi bakar batetik ikuskapen-muntaketa bat sortzeko. Erabili 10 mm-ko erreferentziako pieza gordina, lanaren Z zeroa haren goiko aurpegian duela, eta 0.25 mm-ko hari-erreminta bat. Zehaztu irekiduraren barruan osorik sartzen den haria sartzeko 3 mm-ko zulo baten zentroa. Hautatu gordetako eragiketa eta erabili **Export Agie inspection setup**.
+Erabili **Setup → Post → Agie nominal inspection** DXF irekidura itxi bakar batetik ikuskapen-lotura bat sortzeko. Erabili 10 mm-ko erreferentziako pieza gordina, lanaren Z zeroa haren goiko aurpegian duela, eta 0.25 mm-ko hari-erreminta bat. Zehaztu irekiduraren barruan osorik sartzen den haria sartzeko 3 mm-ko zulo baten zentroa. Hautatu gordetako eragiketa eta erabili **Export Agie inspection setup**.
 
 AgieVision esportazioak geometria nominala eta zero lan-urrats daramatza. Erabili geometria kontrolean ikuskatzeko. CLI eta MCP komandoak eta kontrolaren egiaztapen-mezuak ikusteko, ikusi [ikuskapena esportatzeko prozedura](@/guide/automate/mcp.md#agie-nominal-inspection).
 
@@ -170,7 +170,7 @@ AgieVision esportazioak geometria nominala eta zero lan-urrats daramatza. Erabil
 
 **Apply** sakatzean edo sortzean, baldintzari buruz:
 
-- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (Wire Contour eragiketak harizko elektrohigadurako makina bat behar du bere muntaketan; makinaren EDM baldintzek hariaren diametroa eta txinparta-tartea adierazten dituzte);
+- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (Wire Contour eragiketak harizko elektrohigadurako makina bat behar du bere loturan; makinaren EDM baldintzek hariaren diametroa eta txinparta-tartea adierazten dituzte);
 - "a Wire Contour names no EDM condition - choose one of machine ...'s conditions (it states ...)" (Wire Contour eragiketak ez du EDM baldintzarik izendatzen; aukeratu makinaren baldintzetako bat) - aukeratu bat Passes fitxan; "it states none - add edm.conditions to the machine file" mezuak esan nahi du makinaren fitxategiak ez duela bat ere zerrendatzen;
 - "machine ... states no EDM condition \"...\" (it states ...)" (makinak ez du EDM baldintza hori adierazten) - identifikatzailea ez dago makinaren fitxategian;
 - "machine ...: EDM condition \"...\" states no gap" (edo "no wire_diameter") - gehitu falta den zenbakia baldintza horri.

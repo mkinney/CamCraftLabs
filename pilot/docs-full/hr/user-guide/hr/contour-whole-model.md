@@ -10,7 +10,7 @@
 
 ## Nova kontura reže se u koracima po dubini počevši od Top Z
 
-Konturno glodanje ne poznaje obris pripremka. Pretpostavlja da materijal izvan dijela seže do Top Z, ili do vrha pripremka kada pripremak nadvisuje Top Z. Obris koji seže izvan svih prolaza izrezanih prije njega reže se od Top Z prema dolje, po jedna dubina po koraku. Prvi prolaz novog obrisa nikada nije ukopan u materijal na razini na kojoj se taj obris pojavljuje.
+Konturno glodanje ne poznaje obris pripremka. Pretpostavlja da materijal izvan dijela seže do Top Z, ili do vrha pripremka kada pripremak nadvisuje Top Z. Obris koji seže izvan svih prolaza izrezanih prije njega reže se od Top Z prema dolje, po jedna dubina reza. Prvi prolaz novog obrisa nikada nije ukopan u materijal na razini na kojoj se taj obris pojavljuje.
 
 ## Uska traka kod skošenja koje se sporo širi
 
@@ -18,7 +18,7 @@ Kontura koja seže manje od 0.05 mm izvan prolaza izrezanih prije nje ne reže s
 
 To se događa kod skošenja koje se sporo širi ili kod blagog nagiba stijenke: svaki dubinski pojas tada se proširi za manje od 0.05 mm. Izmjereni primjer: kružno skošenje koje se širi 0.02 mm po svakom mm dubine, uz dubinu reza od 2 mm, ostavlja trake široke 0.04 mm. Posljednji pojas reže svoju traku visoku 20 mm, od Top Z do Bottom Z.
 
-Radijalni zahvat takvog reza manji je od 0.05 mm, kao kod laganog završnog prolaza, ali po cijeloj duljini rezne oštrice koja je u rezu. Ako vaš alat ili materijal to ne podnosi, upotrijebite manju dubinu po koraku ili skošenje izrežite zasebnom operacijom.
+Radijalni zahvat takvog reza manji je od 0.05 mm, kao kod laganog završnog prolaza, ali po cijeloj duljini rezne oštrice koja je u rezu. Ako vaš alat ili materijal to ne podnosi, upotrijebite manju dubinu reza ili skošenje izrežite zasebnom operacijom.
 
 ## Napomene koje daje konturno glodanje
 

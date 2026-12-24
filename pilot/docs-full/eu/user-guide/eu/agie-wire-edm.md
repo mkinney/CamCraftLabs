@@ -92,7 +92,7 @@ Exekutatu `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/
 
 Exekutatu `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/notched-punch.camscript` 20 mm zabaleko eta 1 mm sakoneko barrurako hozka baterako. `NOTCH20` lana X−20 Y0 puntuan sartzen da, X−30 Y0 puntuko zulotik. Hozkaren mutur nominala X0 Y9 puntuan dago. Lana zero higadura-urratsekin irekitzen da, beste lanak bezala.
 
-Exekutatu `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript` matrize-irekidura baterako. Scriptak 60 × 60 × 20 mm-ko plaka baten goiko ertz osoa hautatzen du, 70 × 70 × 20 mm-ko pieza gordinean. 38 aldeko irekidurak horma zuzenak ditu X±12.5 kokapenetan eta mutur erdizirkular facetatuak. `DIE20` lana X−12.5 Y0 puntuan sartzen da horman, X−5.5 Y0 puntuko zulotik. Zero higadura-urratsekin irekitzen da. Haren muntaketa-scripta puntzoiaren muntaketa da, matrize-aldearekin.
+Exekutatu `cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/die-plate.camscript` matrize-irekidura baterako. Scriptak 60 × 60 × 20 mm-ko plaka baten goiko ertz osoa hautatzen du, 70 × 70 × 20 mm-ko pieza gordinean. 38 aldeko irekidurak horma zuzenak ditu X±12.5 kokapenetan eta mutur erdizirkular facetatuak. `DIE20` lana X−12.5 Y0 puntuan sartzen da horman, X−5.5 Y0 puntuko zulotik. Zero higadura-urratsekin irekitzen da. Haren konfigurazio-scripta puntzoiaren konfigurazioa da, matrize-aldearekin.
 
 ## Taldekatu eutsitako puntzoiak
 

@@ -32,7 +32,7 @@ Ereduak muntatze-aurpegia behera duela egon behar du, makinaren mahaiaren gainea
 ## 4. Kokatu pieza-euskarria makinan
 
 1. Ireki **Setup > Setups**, bilatu pieza-euskarria **Fixtures** atalean eta aukeratu **Locate part…** haren errenkadan.
-2. Hautatu muntaketako bat eta hiru arteko erlazio: piezaren aurpegi edo erpin bat, eta gero hura pieza-euskarriaren zein aurpegi edo erpinen gainean bermatzen den. Erlazio ohikoenak hondo bat, atzapar finko bat eta tope bat dira (hiru puntu, 3-2-1).
+2. Hautatu muntaketako bat eta hiru arteko erlazio: piezaren aurpegi edo erpin bat, eta gero hura pieza-euskarriaren zein aurpegi edo erpinen gainean bermatzen den. Erlazio ohikoenak hondo bat, baraila finko bat eta tope bat dira (hiru puntu, 3-2-1).
 3. Behar izanez gero, ezarri desplazamendu bat milimetrotan edo biraketa bat gradutan, eta aukeratu **Apply locate**. CamCraft-ek baztertu egiten du pieza-euskarriaren barruan pieza jartzen duen kokapena, eta zergatia azaltzen du.
 4. Kokapen bera ereduaren orriko piezaren **Locate in fixture** errenkadatik has daiteke.
 
@@ -43,7 +43,7 @@ Ereduak muntatze-aurpegia behera duela egon behar du, makinaren mahaiaren gainea
 
 ## 6. Ezagutu beharreko mugak
 
-- **Atzaparren irekidura finkoa.** Hornitzaile baten tornuzil-eredu batek atzapar-irekidura bakarra du. Modelatu erabiliko duzun irekiduran, edo erabili barneko tornuzil parametrikoak (PR #802, #788 bidez entregatuak).
+- **Barailen irekidura finkoa.** Hornitzaile baten tornuzil-eredu batek baraila-irekidura bakarra du. Modelatu erabiliko duzun irekiduran, edo erabili barneko tornuzil parametrikoak (PR #802, #788 bidez entregatuak).
 - **Finkapen-plaken zulo-sareta.** Barneko finkapenetarako plaka zulodunek pieza-euskarriak zulo-sareta batean kokatzen dituzte urrats bakarrean (PR #823, #819 bidez entregatua). Erabili **Locate part…** plaka baten saretan ez dagoen pieza-euskarri bat kokatzeko.
 - **Egiaztatu lasaierak.** Eredua hornitzailearen fitxategia bezain zehatza baino ez da. Egiaztatu lasaiera benetako hardwarearekin lehen ebaketa baino lehen.
 

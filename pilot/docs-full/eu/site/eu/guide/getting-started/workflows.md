@@ -1,6 +1,6 @@
 +++
 title = "Ohiko lan-fluxuak"
-description = "Zereginetarako errezetak, bloke baten aurpegiketatik beste makina baterako berriro post-prozesatzeraino."
+description = "Zereginetarako errezetak, bloke baten lauketatik beste makina baterako berriro post-prozesatzeraino."
 weight = 4
 aliases = ["guide/workflows/"]
 +++
@@ -17,10 +17,10 @@ Errezetek adibide-pieza bakarra erabiltzen dute: biltegiko `testdata/models/Mill
 
 Errezeta guztiak berdin hasten dira: {{ <icon name="folder-open" /> }} **Model** pieza inportatzeko, {{ <icon name="tree-stock" /> }} **Stock** blokea deskribatzeko, {{ <icon name="tree-wcs" /> }} **Origin** piezaren zero-puntua kokatzeko, eta {{ <icon name="tools" /> }} **Tools** > **New tool…** ebaketa-erremintak sortzeko ([Lehen exekuzioa](@/guide/getting-started/first-run.md)).
 
-## Egin pieza gordinaren goialdearen aurpegiketa
+## Egin pieza gordinaren goialdearen lauketa
 
-1. **Stock** orrian, aukeratu Box, eta erabili **Fit to Models**, blokeak pieza estal dezan. Fit to Models aukerak, lehenik, orrian zirriborratu dituzun pieza gordinaren ardatza, forma, kokapena eta biraketa aplikatzen ditu; beraz, ez duzu aurretik Apply sakatu beharrik. Kaxaren aurpegi bakoitzak bere soberakina du: eman goiko aldeari aurpegiketan kendu nahi duzun material gehigarria.
-2. Sortu fresa lau bat edo aurpegiketa-fresa bat **Tools** > **New tool…** bidez, nahi duzun iraganaldi-zabalera baino handiagoa.
+1. **Stock** orrian, aukeratu Box, eta erabili **Fit to Models**, blokeak pieza estal dezan. Fit to Models aukerak, lehenik, orrian zirriborratu dituzun pieza gordinaren ardatza, forma, kokapena eta biraketa aplikatzen ditu; beraz, ez duzu aurretik Apply sakatu beharrik. Kaxaren aurpegi bakoitzak bere soberakina du: eman goiko aldeari lauketan kendu nahi duzun material gehigarria.
+2. Sortu fresa lau bat edo lauketa-fresa bat **Tools** > **New tool…** bidez, nahi duzun iraganaldi-zabalera baino handiagoa.
 3. Gehitu **Face** **2D** fitxan. Pieza gordinaren goialdetik piezaren goialderaino ebakitzen du, 0.5 mm-ko urratsetan; ebaketa hori aldatzeko, erabili **Cut Z** eta, **Levels** atalean, **Stepdown**, **Heights** fitxan. **Passes** fitxan, ezarri **Stepover (Y spacing)**.
 4. Sakatu **Generate**, eta gero **Simulate**: erremintak pieza gordinaren goialde osoa garbitu behar du. **Deviate** aukerak geratzen den edozein material erakusten du.
 
@@ -31,7 +31,7 @@ Gehiago: [Eragiketak](@/guide/operations/_index.md).
 1. Prestatu lehen aldea goian bezala: **Face**, eta gero **Contour** kanpoaldearen inguruan, azken iraganaldirako gorde nahi duzun materiala utziz.
 2. Setup > **Setups** > **New setup**, **Carry stock and WCS over** markatuta. Lotura berria lehenengoaren pieza gordinaren eta piezaren zero-puntuaren kopia batetik abiatzen da.
 3. Kokatu berriro pieza gordina eta piezaren zero-puntua, iraulitako blokea deskribatzeko (loturaren Settings orrian dago lerrokatzea, **Flip over X** bezalako iraulketak barne).
-4. Lotura berriaren Settings orrian, ezarri pieza gordinaren iturburu gisa lehen loturak uzten duena, egiaztapenak aurpegiketa eta profila egindako blokea ikus dezan.
+4. Lotura berriaren Settings orrian, ezarri pieza gordinaren iturburu gisa lehen loturak uzten duena, egiaztapenak lauketa eta profila egindako blokea ikus dezan.
 5. Gehitu **Face** azken lodieraraino. **Generate**, **Simulate**.
 6. **Post** aukerak lotura bakoitzaren programa idazten du. CamCraft-ek ez du onartzen egiaztatu ezin duen aurreko loturatik ekarritako pieza gordinik, adibidez makina desberdinetako loturen artean.
 

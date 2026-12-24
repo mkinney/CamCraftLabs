@@ -17,14 +17,14 @@ place and checked the sense. Rules and files: [web-sources.md](web-sources.md).
 
 The two translated guides (`pilot/docs-full/ms`) against the words with `high` or `medium`. Only terms with a disagreement are listed.
 *Corrected*: the page now has the word with the source. *Other sense*: the English word means something else there, or the
-source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message, a short form of the same word, or an inflection that the check does not know.
+source word is too narrow for the sentence; the text stays. *Left*: mostly app labels, quoted messages, short forms and inflections that the check does not know; where the pages keep another word, the notes below say so.
 
 | Rank | Term | Word with a source | Page word before | Corrected | Other sense | Left | Pages corrected |
 |---|---|---|---|---|---|---|---|
-| 2 | face | muka | melarik penampang | 2 | 0 | 1 | check-and-post/order-of-operations 1, reference/refusals 1 |
+| 2 | face | muka | penampang | 3 | 0 | 0 | check-and-post/order-of-operations 1, operations/operations-turning 1, reference/refusals 1 |
 | 7 | sheet | kepingan logam |  | 0 | 13 | 40 |  |
 | 9 | fixture | lekapan |  | 0 | 2 | 1 |  |
-| 11 | finish | kemasan akhir | penyudahan | 28 | 0 | 46 | operations/operations-turning 5, multi-axis/operations-multiaxis 4, operations/operations-2d 4, check-and-post/order-of-operations 3, and 7 more |
+| 11 | finish | kemasan akhir | penyudahan | 31 | 0 | 43 | operations/operations-turning 5, multi-axis/operations-multiaxis 4, operations/operations-2d 4, check-and-post/order-of-operations 3, and 8 more |
 | 13 | fit | padanan, pemasangan |  | 0 | 49 | 0 |  |
 | 15 | drawing | lukisan kejuruteraan |  | 0 | 0 | 31 |  |
 | 18 | insert | sisipan karbida (sisipan) |  | 0 | 1 | 29 |  |
@@ -36,8 +36,8 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 38 | turning | melarik, pelarikan |  | 0 | 0 | 20 |  |
 | 52 | home | kedudukan asal |  | 0 | 2 | 1 |  |
 | 60 | chip | serpihan, serpih, cip | tatal | 26 | 1 | 1 | fundamentals/chips-and-coolant 9, fundamentals/feeds-and-speeds 6, operations/operations-2d 2, reference/post-processors 2, and 7 more |
-| 65 | facing | meratakan permukaan sisi, larik muka (melarik muka), menampang | melarik penampang | 7 | 8 | 4 | operations/operations-turning 6, operations/_index 1 |
-| 74 | finishing | kemasan akhir (pemesinan kemasan akhir) | penyudahan | 36 | 0 | 12 | multi-axis/operations-multiaxis 10, operations/operations-turning 7, operations/operations-2d 5, operations/operations-3d 3, and 10 more |
+| 65 | facing | meratakan permukaan sisi, larik muka (melarik muka), menampang | melarik penampang | 9 | 8 | 2 | operations/operations-turning 8, operations/_index 1 |
+| 74 | finishing | kemasan akhir (pemesinan kemasan akhir) | penyudahan | 40 | 0 | 8 | multi-axis/operations-multiaxis 12, operations/operations-turning 7, operations/operations-2d 5, operations/operations-3d 4, and 11 more |
 | 83 | part | bahagian |  | 0 | 0 | 4 |  |
 | 86 | view | pandangan |  | 0 | 26 | 3 |  |
 | 94 | cut | pemotongan |  | 0 | 0 | 85 |  |
@@ -49,7 +49,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 129 | spindle | pengumpar | spindal | 118 | 0 | 1 | check-and-post/machines 20, set-up/tools 10, check-and-post/posting 9, milling-machine-simulator-2 9, and 25 more |
 | 142 | boring | pengerekan |  | 0 | 0 | 10 |  |
 
-Sum: 323 uses corrected, 286 other sense, 962 left; 355 text segments changed. *Page word before* is found by comparing the texts
+Sum: 333 uses corrected, 286 other sense, 952 left; 366 text segments changed. *Page word before* is found by comparing the texts
 and is empty where no single word gave way.
 
 ## Terms with no source
@@ -64,6 +64,7 @@ setup, stock, body, post, pass, offset, link, tab, chain, round, orbit, reach, f
 - The words for spindle, wire and chip were put in by a fixed replacement; the rest was corrected by a reader.
 - Climb stays without a word: one paper names `pengisaran daki`, but does not say which direction it is.
 - Offset, draft and pass have no source either: the papers have only the English word, or a word that means just "cut".
+- `seruling` (flute) has no source, and its everyday meaning is the musical instrument. The pages still use it; a native reader should replace it.
 
 ## Not read, for a person to look at
 

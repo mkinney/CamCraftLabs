@@ -17,7 +17,7 @@ place and checked the sense. Rules and files: [web-sources.md](web-sources.md).
 
 The two translated guides (`pilot/docs-full/hr`) against the words with `high` or `medium`. Only terms with a disagreement are listed.
 *Corrected*: the page now has the word with the source. *Other sense*: the English word means something else there, or the
-source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message, a short form of the same word, or an inflection that the check does not know.
+source word is too narrow for the sentence; the text stays. *Left*: mostly app labels, quoted messages, short forms and inflections that the check does not know; where the pages keep another word, the notes below say so.
 
 | Rank | Term | Word with a source | Page word before | Corrected | Other sense | Left | Pages corrected |
 |---|---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 27 | bar | šipka |  | 0 | 0 | 1 |  |
 | 28 | wire | žica |  | 0 | 1 | 85 |  |
 | 31 | pitch | korak navoja |  | 0 | 7 | 0 |  |
-| 32 | table | radni stol |  | 0 | 65 | 76 |  |
+| 32 | table | radni stol |  | 0 | 65 | 77 |  |
 | 42 | rest | ostatak materijala |  | 0 | 21 | 15 |  |
 | 43 | travel | radni hod (osi) |  | 0 | 18 | 92 |  |
 | 49 | flute | spiralni žlijeb | spiralni utor | 11 | 3 | 2 | multi-axis/operations-multiaxis 3, operations/operations-2d 2, check-and-post/order-of-operations 1, fundamentals/chips-and-coolant 1, and 4 more |
@@ -53,7 +53,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 96 | lead-out | odmicanje alata | izlaz | 12 | 8 | 0 | multi-axis/operations-multiaxis 3, operations/operations-plasma 3, operations/operations-edm 2, check-and-post/machines 1, and 3 more |
 | 97 | neck | vrat |  | 0 | 2 | 1 |  |
 | 99 | surface | površina | ploha | 23 | 0 | 2 | operations/operations-3d 10, multi-axis/operations-multiaxis 7, operations/operations-edm 2, fundamentals/toolpath-strategy 1, and 3 more |
-| 103 | stepdown | dubina reza | dubina po koraku | 49 | 0 | 14 | multi-axis/operations-multiaxis 29, operations/operations-turning 6, operations/operations-2d 2, operations/operations-3d 2, and 9 more |
+| 103 | stepdown | dubina reza | dubina po koraku | 53 | 0 | 10 | multi-axis/operations-multiaxis 29, operations/operations-turning 9, operations/operations-3d 3, operations/operations-2d 2, and 9 more |
 | 108 | flush | ispiranje |  | 0 | 4 | 0 |  |
 | 122 | island | otok |  | 0 | 0 | 1 |  |
 | 134 | bull nose | torusno glodalo |  | 0 | 0 | 1 |  |
@@ -62,7 +62,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 147 | parallels | paralelne pločice (paralelne kladice) | paralele | 6 | 0 | 1 | set-up/workholding 6 |
 | 150 | spark gap | međuelektrodni (radni) razmak | radni razmak | 15 | 0 | 2 | operations/operations-edm 13, brother-hs70a-first-test 2 |
 
-Sum: 179 uses corrected, 426 other sense, 795 left; 200 text segments changed. *Page word before* is found by comparing the texts
+Sum: 183 uses corrected, 426 other sense, 792 left; 211 text segments changed. *Page word before* is found by comparing the texts
 and is empty where no single word gave way.
 
 ## Terms with no source

@@ -109,7 +109,7 @@ Loturaren lerrokatze-kontrolek pieza bat lerroka dezakete aurpegiak, ardatzak, h
 
 Piezaren zero-puntuaren ardatz bat iraulita dagoenean, WCS orriak iraulketa horri dagokion postprozesatzailearen ukoa erakusten du, postprozesatzaileak ukatzen badu. Postprozesatzaileak iraulketa onartzen duenean soilik esaten du orriak programa ispiluan dagoela. Iraulitako ardatzik ez badago, orriak ez du iraulketari buruzko oharrik erakusten.
 
-Face (aurpegiketa), Contour, Pocket eta 2D Adaptive eragiketek hautatutako elementuak sor ditzakete lerrokatutako fresaketa-lotura batean. **3D Pocket**, **3D Adaptive** eta **3D Finish** eragiketek ere funtzionatzen dute bertan, eremu-kontrolak eta loturaren erreferentzia-sisteman hautatutako mugak barne. 2D motetako eremu-kontrol gehigarriek, hautapenekin konbinatutako inklinazioak eta egiaztatu gabeko eragiketa-motek oraindik ere ukoak jasotzen dituzte, eta mezuak izendatzen ditu. Mantendu hautapen bakoitza dagokion loturarekin; lerrokatzea aldatzen bada, eragindako ibilbideak zaharkituta geratzen dira.
+Face (lauketa), Contour, Pocket eta 2D Adaptive eragiketek hautatutako elementuak sor ditzakete lerrokatutako fresaketa-lotura batean. **3D Pocket**, **3D Adaptive** eta **3D Finish** eragiketek ere funtzionatzen dute bertan, eremu-kontrolak eta loturaren erreferentzia-sisteman hautatutako mugak barne. 2D motetako eremu-kontrol gehigarriek, hautapenekin konbinatutako inklinazioak eta egiaztatu gabeko eragiketa-motek oraindik ere ukoak jasotzen dituzte, eta mezuak izendatzen ditu. Mantendu hautapen bakoitza dagokion loturarekin; lerrokatzea aldatzen bada, eragindako ibilbideak zaharkituta geratzen dira.
 
 <a id="carrying-stock-to-the-next-setup"></a>
 

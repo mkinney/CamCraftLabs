@@ -17,7 +17,7 @@ CamCraft-ek kontrol bakarra du bi motetarako: eragiketa lau bateko **Tilted plan
 ## Konfiguratzea
 
 1. Muntatu behar duzun ardatz birakaria duen makina-fitxategi bat (ikus [aplikazioarekin datozenen zerrenda](@/guide/multi-axis/_index.md)).
-2. Gehitu eragiketa lau bat. Hauek onartzen dute inklinazioa: Face (aurpegiketa), 2D Contour, 2D Pocket, Slot (arteka), Trace, 2D Adaptive, Offset 2D, Engrave (grabatu), 2D Chamfer (alaka) eta Circular. Zulaketak, 3D eta ardatzaniztun eragiketek, torneaketak, Trochoidal Slot, Probe (zunda) eta Plasma eragiketek ez dute inklinaziorik.
+2. Gehitu eragiketa lau bat. Hauek onartzen dute inklinazioa: Face (lauketa), 2D Contour, 2D Pocket, Slot (arteka), Trace, 2D Adaptive, Offset 2D, Engrave (grabatu), 2D Chamfer (alaka) eta Circular. Zulaketak, 3D eta ardatzaniztun eragiketek, torneaketak, Trochoidal Slot, Probe (zunda) eta Plasma eragiketek ez dute inklinaziorik.
 3. Haren propietateetan, markatu **Tilted plane (3+2)**. Ezarri **Tool axis A** eta **Tool axis B** (graduak), eta **Plane origin** X, Y eta Z (ebaketa-planoa ainguratzen den puntua, munduko mm-tan). Komandoa sortzean, A -90..90 tartera mugatuta dago eta B -180..180 tartera; beste edozer baztertu egiten da. C makinaren esku geratzen da.
 4. Eragiketaren mugimendu guztiek orientazio bakar hori mantentzen dute. Eragiketaren hautapenak, desplazamenduak eta mugak plano inklinatuan irakurtzen dira, planoaren beraren X eta Y ardatzekin.
 
@@ -48,7 +48,7 @@ Bigarren lotura batek pieza gordina eredutik hartzen duenean eta piezaren lerrok
 - Erremintaren kirtena eta erreminta-etxea piezaren eta pieza-euskarrien aurka, mugimendu inklinatuetan zehar.
 - Indexazioko biraketa: ikus [Egiaztapenak](@/guide/multi-axis/checks.md).
 
-![CamCraft-en aurpegiketa indexatuaren adibide ez-segurua, pieza angeluzuzen baten gaineko sarkada-abisuekin (gouge)](../../../images/guide/op-indexed-3plus2.png)
+![CamCraft-en lauketa indexatuaren adibide ez-segurua, pieza angeluzuzen baten gaineko sarkada-abisuekin (gouge)](../../../images/guide/op-indexed-3plus2.png)
 
 **Adibide ez-segurua. Ez post-prozesatu eta ez mekanizatu.** Pantaila-argazkiak `examples/guide-multiaxis.camproj` fitxategiko `Indexed Face1` eragiketaren lehenagoko ibilbide bat erakusten du. **30 sarkada-abisu (gouge)** erakusten ditu, fresa babestutako akabera-gainazalean sartzen den lekuetan, eta **first-traverse-low motako abisu 1**. Erreminta-aldaketa baten ondoren, lehen desplazamendu azkarrak pieza gordinaren edozein zati zeharka dezake. Pantaila-argazkian, izkina altuena planoaren jatorritik 11.114 mm-ra dago erremintaren ardatz inklinatuan zehar, eta lasaiera-altuera (clearance) 10 mm baino ez da ardatz horretan.
 
@@ -61,7 +61,7 @@ Mekanizatzeko lotura batean, ezarri lasaiera-altuera pieza gordinaren eta pieza-
 A mahaia duen makina batean (adibidez, Tormach microARC 4 fitxategia).
 
 1. Lotu blokea ardatz birakarian eta kokatu piezaren zero-puntua haren erdiko lerroan.
-2. Eragiketa 1: 2D Pocket edo Face (aurpegiketa) goialdean, inklinaziorik gabe (A0).
+2. Eragiketa 1: 2D Pocket edo Face (lauketa) goialdean, inklinaziorik gabe (A0).
 3. Eragiketa 2: kopiatu aurrekoa, markatu **Tilted plane (3+2)**, A = 90, B = 0, eta ezarri Plane origin (planoaren jatorria) aurpegi horretako puntuan.
 4. Eragiketa 3: gauza bera A = -90 balioarekin.
 5. Exekutatu eragiketa bakoitza, eta ondoren Post.
