@@ -53,18 +53,20 @@ class WorksheetTests(unittest.TestCase):
 
     def test_bad_source_is_refused_before_output_creation(self):
         samples = [
-            '("a", "one"),\n("a", "two"),',
-            '("a", concat!("one", "two")),',
-            '("a", ""),',
-            '// no entries',
-            r'("a", "\u{1234}"),',
+            "",
+            "[]",
+            "not json",
+            '{"a": ""}',
+            '{"a": 5}',
+            '{"": "x"}',
+            '{"a": "one", "a": "two"}',
         ]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            folder = root / "crates/moldability-plugin/src/text"
+            folder = root / "crates/moldability-plugin/locales"
             folder.mkdir(parents=True)
             for sample in samples:
-                (folder / "en.rs").write_text(sample, encoding="utf-8")
+                (folder / "en.json").write_text(sample, encoding="utf-8")
                 with self.subTest(sample=sample), self.assertRaises(ValueError):
                     tool.catalog("moldability", root)
             with patch.object(tool, "catalog", side_effect=ValueError("bad source")):
@@ -72,15 +74,25 @@ class WorksheetTests(unittest.TestCase):
                     tool.main(["--plugin", "moldability", "--out", str(root / "out.tsv")])
             self.assertFalse((root / "out.tsv").exists())
 
+    def test_the_catalog_keys_are_not_translated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "crates/moldability-plugin/locales"
+            folder.mkdir(parents=True)
+            (folder / "en.json").write_text(
+                '{"_note": "not reviewed", "_reviewed": "x", "a": "One"}', encoding="utf-8"
+            )
+            self.assertEqual(tool.catalog("moldability", root), {"a": "One"})
+
     def test_split_catalog_is_collected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            folder = root / "crates/moldability-plugin/src/text"
+            folder = root / "crates/machinability-plugin/src/text"
             (folder / "en").mkdir(parents=True)
-            (folder / "en.rs").write_text('// module declarations\n', encoding="utf-8")
+            (folder / "en.rs").write_text("// module declarations\n", encoding="utf-8")
             (folder / "en/a.rs").write_text('("a", "One"),\n', encoding="utf-8")
             (folder / "en/b.rs").write_text('("b", "Two"),\n', encoding="utf-8")
-            self.assertEqual(tool.catalog("moldability", root), {"a": "One", "b": "Two"})
+            self.assertEqual(tool.catalog("machinability", root), {"a": "One", "b": "Two"})
 
 
 if __name__ == "__main__":

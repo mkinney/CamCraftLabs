@@ -6,11 +6,12 @@
 //! the joint is a thick section, the finding asks for a thin connecting rib instead.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
+use crate::boss_height;
 use crate::catalog::{f1, f2, faces_near, sure, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
-use crate::topo::{is_concave, is_sharp, pair};
+use crate::topo::{is_concave_edge, is_sharp_edge, pair};
 use crate::walls::thick_limit;
 use machinability::brep::Brep;
 use machinability::cyl;
@@ -30,7 +31,9 @@ pub struct Boss {
     pub hole_faces: Vec<usize>,
     pub radius: f64,
     pub hole: Option<f64>,
+    /// From the plane it stands on to its top, over a rounded or chamfered edge.
     pub height: f64,
+    /// The middle of that height, on the axis.
     pub at: V,
     pub axis: V,
     /// The plane faces along the axis that the boss meets at a sharp inside edge: the wall or
@@ -50,16 +53,17 @@ fn line_gap(o1: V, a: V, o2: V) -> f64 {
     len(sub(d, scale(a, dot(d, a))))
 }
 
+/// (axis, origin, radius) -> faces, angle, extent along the axis.
+pub(crate) struct G {
+    pub(crate) axis: V,
+    pub(crate) origin: V,
+    pub(crate) radius: f64,
+    pub(crate) faces: Vec<usize>,
+    angle: f64,
+    pub(crate) t: (f64, f64),
+}
+
 pub fn find(brep: &Brep) -> Vec<Boss> {
-    // (axis, origin, radius) -> faces, angle, extent along the axis
-    struct G {
-        axis: V,
-        origin: V,
-        radius: f64,
-        faces: Vec<usize>,
-        angle: f64,
-        t: (f64, f64),
-    }
     let mut groups: Vec<G> = Vec::new();
     for f in &brep.faces {
         let (Some(a), Some(o), Some(r), Some(false)) = (f.axis, f.origin, f.radius, f.concave)
@@ -113,8 +117,8 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
                 (g.faces.contains(&cylf.id)
                     && other.kind == "plane"
                     && dot(other.normal, g.axis).abs() < ALONG
-                    && is_sharp(cylf, other, e.mid)
-                    && is_concave(cylf, other, e.mid))
+                    && is_sharp_edge(e, cylf, other)
+                    && is_concave_edge(e, cylf, other))
                 .then_some(other.id)
             })
             .collect();
@@ -123,20 +127,24 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
         if g.angle < ROUND && joined.is_empty() {
             continue;
         }
-        let stands = brep.edges.iter().any(|e| {
-            pair(brep, e).is_some_and(|(x, y)| {
+        let stands: Vec<usize> = brep
+            .edges
+            .iter()
+            .filter_map(|e| {
+                let (x, y) = pair(brep, e)?;
                 let (cylf, other) = if g.faces.contains(&x.id) {
                     (x, y)
                 } else {
                     (y, x)
                 };
-                g.faces.contains(&cylf.id)
+                (g.faces.contains(&cylf.id)
                     && other.kind == "plane"
                     && dot(other.normal, g.axis).abs() > 0.99
-                    && is_concave(cylf, other, e.mid)
+                    && is_concave_edge(e, cylf, other))
+                .then_some(other.id)
             })
-        });
-        if !stands {
+            .collect();
+        if stands.is_empty() {
             continue;
         }
         let inner: Vec<&cyl::CylGroup> = holes
@@ -152,17 +160,18 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
             .iter()
             .map(|h| h.radius)
             .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
-        let mid = (g.t.0 + g.t.1) / 2.0;
+        // Over the edge at the top, from the plane it stands on (CamCraftLabs#1112).
+        let (low, high) = boss_height::span(brep, &g, &stands);
         let at = add(
             sub(g.origin, scale(g.axis, dot(g.origin, g.axis))),
-            scale(g.axis, mid),
+            scale(g.axis, (low + high) / 2.0),
         );
         out.push(Boss {
             faces: g.faces,
             hole_faces: inner.iter().flat_map(|h| h.faces.clone()).collect(),
             radius: g.radius,
             hole,
-            height: g.t.1 - g.t.0,
+            height: high - low,
             at,
             axis: g.axis,
             joined,
@@ -185,7 +194,7 @@ fn supporting_faces(brep: &Brep, b: &Boss) -> Vec<usize> {
             };
             (other.kind == "plane"
                 && dot(other.normal, b.axis).abs() > 0.99
-                && is_concave(a, c, e.mid))
+                && is_concave_edge(e, a, c))
             .then_some(other.id)
         })
         .collect()

@@ -3,7 +3,7 @@
 //! Provenance: our own code; the STEP parser and the B-rep conversion are the monstertruck-io
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
-use crate::chart::{GenericChart, cylinder_chart, plane_chart};
+use crate::chart::{GenericChart, cylinder_chart, normal_at, plane_chart, torus_tube};
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
 pub use crate::read_error::ReadError;
@@ -257,6 +257,11 @@ fn add_shell(
             let radial = sub(d, scale(a, dot(d, a)));
             face.concave = Some(dot(radial, big.1) < 0.0);
         }
+        // The round that a torus is (CamCraftLabs#1081).
+        if let Some((r, away)) = torus_tube(&f.surface) {
+            face.radius = Some(r * k);
+            face.concave = Some(away != f.orientation);
+        }
         b.faces.push(face);
     }
     // Edges with exactly two faces (a seam edge has one face twice and is left out).
@@ -279,12 +284,20 @@ fn add_shell(
             continue;
         };
         let (t0, t1) = e.curve.range_tuple();
+        let mid = p(e.curve.subs((t0 + t1) / 2.0));
+        // The exact normals of its two faces there (CamCraftLabs#1081).
+        let at = |i: &usize| {
+            let f = cs.faces.get(i.checked_sub(base)?)?;
+            normal_at(&f.surface, f.orientation, mid, DEFLECTION / k)
+        };
+        let normals = at(&o[0]).zip(at(&o[1])).map(|(x, y)| [x, y]);
         b.edges.push(Edge {
             faces: o,
             line: line.len() == 2,
             a: scale(p(*a), k),
             b: scale(p(*bb), k),
-            mid: scale(p(e.curve.subs((t0 + t1) / 2.0)), k),
+            mid: scale(mid, k),
+            normals,
         });
     }
     Ok(())
@@ -370,6 +383,9 @@ fn finish(b: &mut Brep) {
             if let Some(c) = f.concave {
                 f.concave = Some(!c);
             }
+        }
+        for n in b.edges.iter_mut().filter_map(|e| e.normals.as_mut()) {
+            *n = n.map(|x| scale(x, -1.0));
         }
     }
     b.volume = vol.abs();

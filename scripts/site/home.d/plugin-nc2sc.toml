@@ -1,0 +1,6 @@
+# Home page entry (CamCraftLabs#1166).
+group = "plugins"
+order = 40
+name = "nc2sc for SolidCraft"
+line = "Opens a G-code milling program as the part it cuts, with its toolpath, and lists the errors with their line."
+plugin = "nc2sc"
