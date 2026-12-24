@@ -13,7 +13,7 @@ aliases = ["guide/glossary/"]
 
 Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz rokasgrāmatas lapu, kurā tas aprakstīts padziļināti. Termini sakārtoti alfabētiskā secībā.
 
-**Adaptive.** Milling 2D operācijas veids, kas veic laukuma rupjapstrādi ar adaptīviem gājieniem, un arī viena no 3D Pocket stratēģijām (frēzēšana ar nemainīgu instrumenta saķeri). Skatiet [Operācijas](@/guide/operations/_index.md).
+**Adaptive.** Milling 2D operācijas veids, kas veic laukuma rupjapstrādi ar adaptīviem gājieniem, un arī viena no 3D Pocket stratēģijām. Skatiet [Operācijas](@/guide/operations/_index.md).
 
 **Iespējas.** Maska, ko `.cps` postprocesors deklarē savā manifestā: 1 frēzēšanai un 2 virpošanai. Ja postprocesors masku nedeklarē, uzskata, ka tas neveic virpošanu, tāpēc CamCraft nekad nemin, ko dialekts prot. Skatiet [Postprocesēšana](@/guide/check-and-post/posting.md#post-processors).
 
@@ -31,7 +31,7 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Generate.** Aprēķina operācijas instrumenta trajektoriju un pārbauda to. Ja ģenerēšana nevar izveidot drošu trajektoriju, tā apstājas ar ziņojumu, kurā nosaukts vainīgais iestatījums vai ģeometrija, un nekad neatstāj daļēju trajektoriju. Skatiet [Operācijas](@/guide/operations/_index.md#generating).
 
-**Nevēlama iegriešanās.** Materiāls, kas noņemts no detaļas tur, kur programma iegriežas modelī. Postprocesors atsakās no programmas ar šādu iegriešanos, un Deviate parāda, kur tā ir. Skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md#common-post-refusals).
+**Nevēlama iegriešanās.** Materiāls, kas noņemts no detaļas tur, kur programma iegriežas modelī. Postprocesors atsakās no programmas ar šādu iegriešanos, un Deviate parāda, kur tā ir. Skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md#common-post-refusals).
 
 **Turētājs.** Instrumentu turētājs, kurā iestiprina griezēju. Turētāja profilu uzzīmē instrumentu redaktorā vai ņem no turētāju bibliotēkas, un turētājs, kas trāpa detaļai, operācijā tiek atzīmēts ar brīdinājumu. Sīkāka informācija rokasgrāmatā ir sadaļā [Instrumenti un instrumentu bibliotēkas](@/guide/set-up/tools.md#holders-and-profiles).
 
@@ -55,13 +55,13 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Samazināta precizitāte.** STEP modelis, kas importēts ar rupjāku režģi, nekā sola importētājs. Modeļa lapa to atzīmē, un programmas pārbaudes vārti atsakās palaist postprocesoru, pamatojoties uz slēdzieniem, par kuriem nevar galvot, līdz modelis tiek importēts vēlreiz ar lielāku soļu budžetu. Skatiet [Pirmā palaišana](@/guide/getting-started/first-run.md#a-first-toolpath).
 
-**Atteikums.** CamCraft atsakās veikt darbību, ko nevar padarīt drošu. Ja tiek atteikta postprocesora izvade, izmaiņa vai ģenerēšana, nekas netiek ierakstīts un tiek nosaukts iemesls; tā nav avārija. Skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md).
+**Atteikums.** CamCraft atsakās veikt darbību, ko nevar padarīt drošu. Ja tiek atteikta postprocesora izvade, izmaiņa vai ģenerēšana, nekas netiek ierakstīts un tiek nosaukts iemesls; tā nav avārija. Skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 **Atlikušais materiāls.** Materiāls, kas pēc iepriekšējām operācijām vēl nav nogriezts un ar ko strādā vēlākās operācijas un atlikušā materiāla apstrāde. **Frame rest** pārvieto skatu uz sliktāko nenogriezto vietu. Skatiet [Operācijas](@/guide/operations/_index.md#checking).
 
 **Uzstādījums.** Viens veids, kā detaļa tiek turēta vienā darbgaldā: tā sagatave, sagataves nulles punkts, darbgalds, postprocesors, palīgierīces, instrumenti un operācijas. Skatiet [Uzstādījumi](@/guide/set-up/setups.md).
 
-**Uzstādījuma lapa.** Viena uzstādījuma teksta lapa, kurā uzskaitīti tā instrumenti maiņas secībā, ar griešanas un ātro pārvietojumu garumiem un aprēķināto laiku. **Export setup sheets…** tās ieraksta; postprocesēšana to nedara. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#setup-sheets).
+**Darbgalda iestatīšanas lapa.** Viena uzstādījuma teksta lapa, kurā uzskaitīti tā instrumenti maiņas secībā, ar griešanas un ātro pārvietojumu garumiem un aprēķināto laiku. **Export setup sheets…** tās ieraksta; postprocesēšana to nedara. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#setup-sheets).
 
 **Single block.** Vadības sistēmas režīms, kurā tiek izpildīta viena rinda un pēc tam gaidīts. Tas ir drošs veids, kā soli pa solim iziet jaunu programmu. Skatiet [Programmas pārbaude darbgaldā](@/guide/fundamentals/proving-out.md).
 

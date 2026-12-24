@@ -13,7 +13,7 @@ weight = 7
 
 [Mērvienības un koordinātas](@/guide/reference/units-and-coordinates.md) izskaidro, ko mēra katrs skaitlis. [Glosārijs](@/guide/reference/glossary.md) definē visā rokasgrāmatā lietotos terminus.
 
-Ja uzdevums ir bloķēts, sāciet ar [Atteikuma lasīšana](@/guide/reference/refusals.md) un [Problēmu novēršana](@/guide/reference/troubleshooting.md). [Pāreja](@/guide/reference/migrating.md) salīdzina ierastās darba plūsmas ar CamCraft komandām un ierobežojumiem.
+Ja uzdevums ir bloķēts, sāciet ar [Kā lasīt atteikumu](@/guide/reference/refusals.md) un [Problēmu novēršana](@/guide/reference/troubleshooting.md). [Pāreja](@/guide/reference/migrating.md) salīdzina ierastās darba plūsmas ar CamCraft komandām un ierobežojumiem.
 
 ---
 

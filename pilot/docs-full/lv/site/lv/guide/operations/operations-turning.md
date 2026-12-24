@@ -11,16 +11,16 @@ aliases = ["guide/operations-turning/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lapa ir uzziņa par veidiem, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Turning**: Gala virsmas virpošana, Profila rupjapstrāde, Profila tīrapstrāde, Rievas rupjapstrāde, Rievas tīrapstrāde, Detaļas nogriešana, Vītņgriešana, Fāze, Konuss, Vairāku gājienu virpošana, Formas virpošana un Urbuma izvirpošana. Lente tos rāda virpas vai virpošanas-frēzēšanas (piedziņas instrumenti) dokumentā. Par pašām cilnēm skatiet minēto lapu; par to, ko atteikums nozīmē kopumā, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
+Šī lapa ir uzziņa par veidiem, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Turning**: Facing (gala virsmas virpošana), Profile Rough (profila rupjapstrāde), Profile Finish (profila tīrapstrāde), Groove Rough (rievas rupjapstrāde), Groove Finish (rievas tīrapstrāde), Part (detaļas nogriešana), Threading (vītņgriešana), Chamfer (fāze), Taper (konuss), Multi-Pass (vairāku gājienu virpošana), Form (formas virpošana) un Bore (urbuma izvirpošana). Lente tos rāda virpas vai virpošanas-frēzēšanas (piedziņas instrumenti) dokumentā. Par pašām cilnēm skatiet minēto lapu; par to, ko atteikums nozīmē kopumā, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 > **Divas "mill-turn" nozīmes.**
 >
 > - **Virpošana-frēzēšana (piedziņas instrumenti)**: virpa vai daudzfunkciju virpošanas centrs, kas arī frēzē ar piedziņas instrumentiem revolvergalvā, parasti ar C asi un dažkārt ar Y asi. Šo darbgalda veidu CamCraft sauc par **Mill-turn**: iebūvētais `millturn.mch` (Multitasking 5-axis) un lentes cilne **Mill-turning**.
-> - **Virpošana uz frēzmašīnas**: frēzmašīna, ko izmanto kā virpu. Detaļa griežas frēzmašīnas vārpstā, virpošanas instrumenti stāv uz galda, un katram instrumentam ir savs nulles punkts. Šis iestatīšanas režīms ir pieejams caur MCP, pamatojoties uz izpēti #2580. Tas atļauj virpošanu un urbšanu pa centru (Drill), bet noraida frēzēšanu un šķērsurbumu urbšanu. Pilna lietotāja saskarne un postprocesēšanas darbplūsma vēl nav pieejama.
+> - **Virpošana uz frēzmašīnas**: frēzmašīna, ko izmanto kā virpu. Detaļa griežas frēzmašīnas vārpstā, virpošanas instrumenti stāv uz galda, un katram instrumentam ir savs nulles punkts. Šis uzstādījuma režīms ir pieejams caur MCP, pamatojoties uz izpēti #2580. Tas atļauj virpošanu un urbšanu pa centru (Drill), bet noraida frēzēšanu un šķērsurbumu urbšanu. Pilna lietotāja saskarne un postprocesēšanas darbplūsma vēl nav pieejama.
 >
 > Šajā rokasgrāmatā "mill-turn" vienmēr nozīmē veidu ar piedziņas instrumentiem.
 
-Garumi ir mm (collās collu dokumentā), padeves mm/min (in/min). Tālāk norādītās noklusējuma vērtības ir tās, ar kurām sākas tikko izveidota operācija: padeve 1200, iegremdēšanas padeve 300, drošais attālums 25 virs sagataves augšas, Top of Part Z modeļa augšā, apakšējais augstums (Bottom of Part Z vai Parting Plane Z, nogriešanas plakne) modeļa apakšā un pielaide 0.05. Gala virsmas virpošana ir izņēmums: tā sākas sagataves augšā un virpo gala virsmu lejup līdz modeļa augšai. Operācija, kurai mainīts veids, saglabā skaitļus, kas tai jau bija.
+Garumi ir mm (collās collu dokumentā), padeves mm/min (in/min). Tālāk norādītās noklusējuma vērtības ir tās, ar kurām sākas tikko izveidota operācija: padeve 1200, iegremdēšanas padeve 300, drošais augstums 25 virs sagataves augšas, Top of Part Z modeļa augšā, apakšējais augstums (Bottom of Part Z vai Parting Plane Z, nogriešanas plakne) modeļa apakšā un pielaide 0.05. Gala virsmas virpošana ir izņēmums: tā sākas sagataves augšā un virpo gala virsmu lejup līdz modeļa augšai. Operācija, kurai mainīts veids, saglabā skaitļus, kas tai jau bija.
 
 Zilā krāsa rāda operācijas gājienu; oranža raustīta līnija rāda pieeju un atvirzīšanu; pelēkā krāsa rāda sagatavi. Šīs shēmas nav ģenerētas NC trajektorijas, un tām nav mēroga.
 
@@ -28,11 +28,11 @@ Zilā krāsa rāda operācijas gājienu; oranža raustīta līnija rāda pieeju 
 
 **Sākuma un izejas punkti.** Virpošanas veids strādā pēc rotācijas ķermeņa, ko modelis veido, griežoties ap savu asi: tā robeža ir paša virpotā profila siluets, ko nolasa starp abiem augstumiem, un Boundary iestatījumi netiek piemēroti. Visiem veidiem, izņemot vītņgriešanu, cilnē Geometry ir **Start point** un **Exit point**, katrs no tiem ir punkts virpas (Z, X) plaknē (MCP: `picks`, kur katrā izvēlē norāda tās `z`, un rādiusu nolasa ap virpošanas asi). Pirmais gājiens sākas sākuma punktā, un pēdējais gājiens aiziet izejas punktā. Ja punkts nav norādīts, trajektorija ir tāda pati kā iepriekš. Vītņgriešana saglabā savu sākuma noteikumu. Punkts, ko nevar izmantot, tiek noraidīts, un paziņojumā ir nosaukta operācija un punkts:
 
-- Gala virsmas virpošana, Profila rupjapstrāde, Profila tīrapstrāde, Fāze, Konuss un Vairāku gājienu virpošana (veidi ar plāksnīti, kurai ir virsotne): punktam jāatrodas brīvā telpā ārpus materiāla, ātrā pārvietošanās uz to un no tā nedrīkst šķērsot stieni, un padeves kustībai starp punktu un griezumu jānotur griežņa virsotne nost no detaļas. Neiespējamu punktu noraida, un paziņojumā tas ir nosaukts.
-- Rievas rupjapstrāde un Rievas tīrapstrāde: asmens likums pārbauda asmens platumu, nevis vienu apli. Tiek noraidīts viss šis: punkts stieņa rādiusa robežās vai pirms stieņa brīvā gala par pusi no asmens platuma; ātrā pārvietošana, kas šķērso stieni; padeve, kuras josla pieskaras detaļai kopā ar gludapstrādei atstāto materiālu (tā ka viena asmens puse izietu cauri rievas sienai); padeve, kas nepienāk asmens garenvirzienā; un punkts uz tādas asmens trajektorijas, kurā ir loks.
+- Facing, Profile Rough, Profile Finish, Chamfer, Taper un Multi-Pass (veidi ar plāksnīti, kurai ir virsotne): punktam jāatrodas brīvā telpā ārpus materiāla, ātrā pārvietošanās uz to un no tā nedrīkst šķērsot stieni, un padeves kustībai starp punktu un griezumu jānotur griežņa virsotne nost no detaļas. Neiespējamu punktu noraida, un paziņojumā tas ir nosaukts.
+- Groove Rough un Groove Finish: asmens likums pārbauda asmens platumu, nevis vienu apli. Tiek noraidīts viss šis: punkts stieņa rādiusa robežās vai pirms stieņa brīvā gala par pusi no asmens platuma; ātrā pārvietošana, kas šķērso stieni; padeve, kuras josla pieskaras detaļai kopā ar gludapstrādei atstāto materiālu (tā ka viena asmens puse izietu cauri rievas sienai); padeve, kas nepienāk asmens garenvirzienā; un punkts uz tādas asmens trajektorijas, kurā ir loks.
 - Nogriešana saglabā griezuma spraugas vidu, abas asmens sānu virsmas un izvēlēto gabalu; galīgā griezuma spraugas pārbaude notiek visā trajektorijā. Formas virpošana saglabā velvējuma profilu un radiālo griezumu katrā ieplakā, un Z maiņas gājiens notiek pa gaisu izvēlētajā rādiusā. Izvirpošana pieņem rādiusu radiālajā pievirzīšanā vai atvirzīšanā starp centrēto virsotni un sienu un, pie centrētās virsotnes rādiusa, Z vērtību aksiālajā maršrutā. Izvirpošana pārbauda virsotni, galviņu un kātu pret detaļu, neapstrādāto sagatavi un pabeigtajiem griezumiem un noraida diagonālu maršrutu, kuru tā nevar pierādīt. Pilnās maināmās plāksnītes pārbaude ietver nekustīgās palīgierīces un rotējošos žokļus, un postprocesēšana to atkārto pret pašreizējo palīgierīces novietojumu. Norādītu punktu var noraidīt blakus lokālam pakāpienam, jo ārējās apstrādes veidu drošības zona ir noteikta ar rezervi.
 
-**Griezējinstruments.** Katrs operācijas veids pārbauda sava instrumenta veidu: Gala virsmas virpošana, Profila rupjapstrāde, Profila tīrapstrāde, Nošķēlums, Konuss un Daudzgājienu apstrāde izmanto virpošanas maināmo plāksnīti; Rievas rupjapstrāde, Rievas tīrapstrāde un Nogriešana izmanto rievošanas asmeni; Vītņgriešana izmanto vītņu maināmo plāksnīti; Formas virpošana izmanto fasongriezni (form gauge); Izvirpošana izmanto izvirpošanas griezni. Nepareizs instruments tiek noraidīts, atteikumā to nosaucot vārdā ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Plāksnītes virsotnes rādiuss, asmens platums, vītņu plāksnītes platums un profila leņķis, kā arī fasongriežņa joslas platums un velvējuma rādiuss tiek iestatīti instrumentam, nevis operācijai.
+**Griezējinstruments.** Katrs operācijas veids pārbauda sava instrumenta veidu: Facing, Profile Rough, Profile Finish, Chamfer, Taper un Multi-Pass izmanto virpošanas maināmo plāksnīti; Groove Rough, Groove Finish un Part izmanto rievošanas asmeni; Threading izmanto vītņu maināmo plāksnīti; Form izmanto fasongriezni (form gauge); Bore izmanto izvirpošanas griezni. Nepareizs instruments tiek noraidīts, atteikumā to nosaucot vārdā ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Plāksnītes virsotnes rādiuss, asmens platums, vītņu plāksnītes platums un profila leņķis, kā arī fasongriežņa joslas platums un velvējuma rādiuss tiek iestatīti instrumentam, nevis operācijai.
 
 **Darbvārpstas ass.** Virpa katru diametru programmē ap globālo Z asi caur sagataves nulles punktu. Detaļa, kuras ass ir sasvērta pret globālo Z asi vai nobīdīta no sākumpunkta vairāk, nekā postprocesors spēj ierakstīt, tiek noraidīta gan pirms ģenerēšanas, gan vēlreiz postprocesorā: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
@@ -45,7 +45,7 @@ Zilā krāsa rāda operācijas gājienu; oranža raustīta līnija rāda pieeju 
 **Ne uz sagataves darbvārpstas.** Virpas postprocesors liek sagatavei rotēt virpošanas veidiem un urbšanai pa darbvārpstas asi. Frēzēšanas veids, kas nosūtīts virpas postprocesoram, tiek noraidīts ("a <kind> operation would be posted on the work spindle
 - ..."), ja vien tā trajektorijā nav norādīts C leņķis: tas ir darbs ar dzīto instrumentu, kur instruments griežas un sagatave tiek turēta ar C asi.
 
-## Gala virsmas virpošana
+## Facing (gala virsmas virpošana)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -68,7 +68,7 @@ Pielikšanas dziļumam jāpaliek mazākam par divkāršu maināmās plāksnītes
 
 **Biežākie atteikumi:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown"; "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face"; "nothing to face - the facing plane stands at or above the top of both the part and its stock"; "the facing ladder would run ... stations - the stepdown is far too fine ...".
 
-## Profila rupjapstrāde
+## Profile Rough (profila rupjapstrāde)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -78,7 +78,7 @@ Pielikšanas dziļumam jāpaliek mazākam par divkāršu maināmās plāksnītes
 
 {{ <icon name="op-profile-rough" /> }} ![Sānskats: secīgi rupjapstrādes gājieni virpota profila ārpusē.](../../../operation-paths.svg#ProfileRough)
 
-**Paredzēts:** ārējā profila rupjapstrādei pa radiālu pakāpju virkni, atstājot plānu materiāla kārtu tīrapstrādes gājienam. Izvēlieties to pirms Profila tīrapstrādes; izvēlieties Daudzgājienu apstrādi, lai rupjapstrādi un tīrapstrādi veiktu vienā operācijā.
+**Paredzēts:** ārējā profila rupjapstrādei pa radiālu pakāpju virkni, atstājot plānu materiāla kārtu tīrapstrādes gājienam. Izvēlieties to pirms Profile Finish; izvēlieties Multi-Pass, lai rupjapstrādi un tīrapstrādi veiktu vienā operācijā.
 
 | Cilne | Iestatījums | Noklusējums |
 |---|---|---|
@@ -90,11 +90,11 @@ Pielikšanas dziļumam jāpaliek mazākam par divkāršu maināmās plāksnītes
 
 Instruments veic iegremdēšanu vienā loga galā un izslīd ārā otrā.
 
-Profila rupjapstrāde pieņem rotācijas detaļu ar konusu un taisnleņķa pakāpieniem. Ģenerēšana, kas šādu modeli noraidīja, jo tā normālēm nebija kopīgas rotācijas ass, tagad no jauna piemeklē skaldiņu normāļu kopīgo punktu parastās attāluma pielaides robežās un izmanto šo jauno rezultātu tikai tad, ja visi sākotnējie saskares punkti paliek šīs pielaides robežās. Balstīšanās un noraidīšanas pārbaudes saglabā savas robežvērtības, un detaļa ar lielu izvirzījumu ārpus ass joprojām tiek noraidīta, atteikumā to nosaucot vārdā.
+Profile Rough pieņem rotācijas detaļu ar konusu un taisnleņķa pakāpieniem. Ģenerēšana, kas šādu modeli noraidīja, jo tā normālēm nebija kopīgas rotācijas ass, tagad no jauna piemeklē skaldiņu normāļu kopīgo punktu parastās attāluma pielaides robežās un izmanto šo jauno rezultātu tikai tad, ja visi sākotnējie saskares punkti paliek šīs pielaides robežās. Balstīšanās un noraidīšanas pārbaudes saglabā savas robežvērtības, un detaļa ar lielu izvirzījumu ārpus ass joprojām tiek noraidīta, atteikumā to nosaucot vārdā.
 
 **Biežākie atteikumi:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 
-## Profila tīrapstrāde
+## Profile Finish (profila tīrapstrāde)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -104,7 +104,7 @@ Profila rupjapstrāde pieņem rotācijas detaļu ar konusu un taisnleņķa pakā
 
 {{ <icon name="op-profile-finish" /> }} ![Sānskats: viens tīrapstrādes gājiens gar virpotu profilu.](../../../operation-paths.svg#ProfileFinish)
 
-**Paredzēts:** vienam maināmās plāksnītes virsotnes gājienam gar gatavo profilu. Izvēlieties to pēc Profila rupjapstrādes (vai pēc sagataves, kas jau ir tuvu gatavajai formai).
+**Paredzēts:** vienam maināmās plāksnītes virsotnes gājienam gar gatavo profilu. Izvēlieties to pēc Profile Rough (vai pēc sagataves, kas jau ir tuvu gatavajai formai).
 
 | Cilne | Iestatījums | Noklusējums |
 |---|---|---|
@@ -116,7 +116,7 @@ Pielikšanas dziļuma nav: shēma ir viens gājiens.
 
 **Biežākie atteikumi:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile"; "nothing to turn - the height window holds no length of the bar"; "the turned profile has nothing to ride".
 
-## Rievas rupjapstrāde
+## Groove Rough (rievas rupjapstrāde)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -126,7 +126,7 @@ Pielikšanas dziļuma nav: shēma ir viens gājiens.
 
 {{ <icon name="op-groove-rough" /> }} ![Sānskats: secīgas asmens iegremdēšanas pāri rievai.](../../../operation-paths.svg#GrooveRough)
 
-**Paredzēts:** rievas izveidei ar rievošanas asmeni, veicot vienu iegremdēšanu pēc otras un atstājot plānu materiāla kārtu uz sienām un dibena. Izvēlieties to Profila rupjapstrādes vietā, ja profilā ir apakšgriezums (rieva, ko maināmā plāksnīte ar virsotni nevar sasniegt); tīrapstrādi veiciet ar Rievas tīrapstrādi.
+**Paredzēts:** rievas izveidei ar rievošanas asmeni, veicot vienu iegremdēšanu pēc otras un atstājot plānu materiāla kārtu uz sienām un dibena. Izvēlieties to Profile Rough vietā, ja profilā ir apakšgriezums (rieva, ko maināmā plāksnīte ar virsotni nevar sasniegt); tīrapstrādi veiciet ar Groove Finish.
 
 | Cilne | Iestatījums | Noklusējums |
 |---|---|---|
@@ -140,7 +140,7 @@ Asmens platums ir griezuma platums: rievu izgriež pa centru pozīcijām pāri l
 
 **Biežākie atteikumi:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked"; "a blade of width ... cuts no band ..."; "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing"; "grooving needs a positive stepdown"; "the center sweep would run more than ... passes - the blade is far too narrow for the window ...".
 
-## Rievas tīrapstrāde
+## Groove Finish (rievas tīrapstrāde)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -151,7 +151,7 @@ Asmens platums ir griezuma platums: rievu izgriež pa centru pozīcijām pāri l
 
 {{ <icon name="op-groove-finish" /> }} ![Sānskats: asmens iegremdēšanas līdz gatavās rievas dibenam.](../../../operation-paths.svg#GrooveFinish)
 
-**Paredzēts:** vienai iegremdēšanai katrā centra pozīcijā līdz rievas dibenam, neatstājot materiālu. Izvēlieties to pēc Rievas rupjapstrādes.
+**Paredzēts:** vienai iegremdēšanai katrā centra pozīcijā līdz rievas dibenam, neatstājot materiālu. Izvēlieties to pēc Groove Rough.
 
 | Cilne | Iestatījums | Noklusējums |
 |---|---|---|
@@ -159,9 +159,9 @@ Asmens platums ir griezuma platums: rievu izgriež pa centru pozīcijām pāri l
 | Gājieni | Pielaide | 0.05 |
 | Padeves | Iegremdēšanas padeve | 300 |
 
-**Biežākie atteikumi:** Rievas rupjapstrādes loga un asmens atteikumi, kā arī "nothing to groove - the height window holds no length of the bar".
+**Biežākie atteikumi:** Groove Rough loga un asmens atteikumi, kā arī "nothing to groove - the height window holds no length of the bar".
 
-## Nogriešana
+## Part (detaļas nogriešana)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -194,7 +194,7 @@ Cilne Bar feeder neveido instrumenta trajektoriju: tā nosaka, kādus signālus 
 
 **Biežākie atteikumi:** "nothing to part - the parting plane stands off the end of the bar" (nav ko nogriezt – nogriešanas plakne atrodas aiz stieņa gala); "nothing to part - the parting plane stands in the air past the bar's top" (nav ko nogriezt – nogriešanas plakne atrodas tukšā telpā aiz stieņa augšas); "parting needs a positive stepdown" (nogriešanai nepieciešams pozitīvs pielikšanas dziļums).
 
-## Vītņgriešana
+## Threading (vītņgriešana)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -226,7 +226,7 @@ Vītnes aprēķina kodols noraida soli, dziļumu vai pielikšanu, kas nav galīg
 
 **Biežākie atteikumi:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (nav ko vītņot – logā nav ieplakas zem stieņa virsmas: vītņgriešana griež MODELĒTU vītni); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (šāda platuma maināmā plāksnīte neder šādam solim – V profils ir platāks par rievu, kas jāizgriež); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (šāda dziļuma vītne uz stieņa ar šādu virsotņu rādiusu sniedzas pāri asij); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (vītnes dziļums ir tās pielaides robežās, un ieplaku nevar atšķirt no virsotnes – palieliniet vītnes dziļumu vai samaziniet pielaidi); "the bar's axis stands ... degrees off the spindle ..." (stieņa ass ir nobīdīta leņķī pret vārpstu); "the thread would run more than ... turns ..." (vītnei būtu vairāk vijumu par pieļaujamo); "threading needs a positive pitch" (vītņgriešanai nepieciešams pozitīvs solis; vai dziļums, vai pielikšana).
 
-## Fāzīte
+## Chamfer (fāze)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -247,7 +247,7 @@ Vītnes aprēķina kodols noraida soli, dziļumu vai pielikšanu, kas nav galīg
 
 **Biežākie atteikumi:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (modelis šajā logā nav fāzīte ar norādīto leņķi – tā virsma attiecīgajā pozīcijā atkāpjas no uzdotā konusa; modelējiet skaldni vai sašauriniet logu līdz tai); "a chamfer of ... degrees is a face - facing is its own kind" (šāda leņķa fāzīte ir gala virsma – gala virsmas virpošana ir atsevišķs operācijas veids); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (šāda leņķa fāzīte ir cilindrs – šis operācijas veids apstrādā tikai konusu).
 
-## Konuss
+## Taper (konuss)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -270,7 +270,7 @@ Diametri ir solījums, kas modelim jāievēro pielaides robežās.
 
 **Biežākie atteikumi:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (modelis nav uzdotais konuss – tā virsma attiecīgajā pozīcijā atkāpjas no konusa līnijas; veiciet stieņa rupjapstrādi tā tuvumā vai iezīmējiet konusu modeļa profilā); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (šāds diametrs nav izmērs – konusa gali atrodas uz ass vai ...); "a taper that stands on the axis at both ends is a line, not a part ..." (konuss, kura abi gali atrodas uz ass, ir līnija, nevis detaļa).
 
-## Vairāku gājienu apstrāde
+## Multi-Pass (vairāku gājienu virpošana)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -293,7 +293,7 @@ Diametri ir solījums, kas modelim jāievēro pielaides robežās.
 
 **Biežākie atteikumi:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (vairāku gājienu virpošana bez tīrapstrādes gājiena atstāj sagataves materiālu – profilu izveido tīrapstrāde); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tik daudz tīrapstrādes gājienu ir pulēšanas secība, nevis virpošanas programma – šis operācijas veids ierobežo gājienu sēriju skaitu); Profile Rough atteikumi par pielikšanas dziļumu un atstājamo materiālu (rupjapstrādes operācijai).
 
-## Forma
+## Form (formas virpošana)
 
 <!-- catalog:examples:start -->
 **Piemēri**

@@ -179,14 +179,14 @@ Jūsu pašreizējā sistēmā tiem ir savi nosaukumi; CamCraft nosaukumi ir šā
 | Sagataves koordinātu sistēma | Uzstādījuma **nulles punkts**, ko iestata izvēlnē **Setup > Origin** |
 | Izejmateriāls | **Stock**, ko var pārņemt no iepriekšēja uzstādījuma |
 | Griešanas solis | **operation** uzstādījuma sarakstā |
-| Griezējs | **tool** instrumentu bibliotēkā ar vadības sistēmas numuru |
+| Griezējinstruments | **tool** instrumentu bibliotēkā ar vadības sistēmas numuru |
 | NC faila rakstītājs | **Postprocesors** (`.cps`), ko darbina ar darbgalda `.mch` datiem |
 
 CamCraft atsakās veikt postprocesēšanu ar postprocesoru, ja nevar pierādīt, ka programma ir droša attiecībā pret modeli, sagatavi, palīgierīcēm un tam zināmajiem darbgalda datiem. Tas var šķist stingrāk, nekā esat pieraduši; skatiet [Kad CamCraft atsaka](@/guide/reference/refusals.md).
 
 ## Ko nevar pārnest
 
-Esošās instrumenta trajektorijas un NC programmas netiek importētas. CamCraft no detaļas operācijas ģenerē no jauna, un programmu vēlreiz izvada ar postprocesoru. Padeves, griešanas ātrumus un visus operāciju parametrus ievada no jauna; to darot, turiet veco iestatīšanas lapu blakus ekrānam. Darbgaldus un postprocesorus izveido no jauna, kā aprakstīts iepriekš.
+Esošās instrumenta trajektorijas un NC programmas netiek importētas. CamCraft no detaļas operācijas ģenerē no jauna, un programmu vēlreiz izvada ar postprocesoru. Padeves, ātrumus un visus operāciju parametrus ievada no jauna; to darot, turiet veco iestatīšanas lapu blakus ekrānam. Darbgaldus un postprocesorus izveido no jauna, kā aprakstīts iepriekš.
 
 ## Pirmā darba kontrolsaraksts
 

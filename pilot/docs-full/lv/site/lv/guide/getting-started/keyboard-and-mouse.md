@@ -29,7 +29,7 @@ aliases = ["guide/keyboard-and-mouse/"]
 | Kopēt atlasīto operāciju | Ctrl+C | Cmd+C |
 | Ielīmēt nokopēto operāciju | Ctrl+V | Cmd+V |
 | Dzēst atlasīto vienumu | Delete | Fn+Delete (dzēšanas uz priekšu taustiņš; nav pārbaudīts uz aparatūras) |
-| Apstiprināt ierakstītu vērtību (parametru un soļu limita lauki) | Enter | Enter (Return) |
+| Apstiprināt ierakstītu vērtību (parametru un STEP fasešu limita lauki) | Enter | Enter (Return) |
 
 Jauna dokumenta izveide, atvēršana, saglabāšana, postprocesora palaišana, iziešana, kopēšana, ielīmēšana un dzēšana nedarbojas, kamēr tastatūras fokuss ir teksta laukā, tāpēc ierakstīts burts nekad neatver dialoglodziņu. Atsaukšana un atsaukšanas atcelšana darbojas visur.
 

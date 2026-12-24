@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 580,
-    "ok": 500,
-    "other_sense": 77,
+    "ok": 498,
+    "other_sense": 79,
     "violations": [
      {
       "page": "probe.md",

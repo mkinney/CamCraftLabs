@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/lv` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/lv/user-guide` and `pilot/docs-full/lv/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/lv/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/lv-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,17 +15,72 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: the segments with a warning, an order, a side, a limit and the like, listed by a script, read again by fresh Opus readers (see "Read 3"). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 4 class A in 5157 warning segments (0.08 in 100).
+The rule of the run did not ask for read 3; it was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 4 class A in 5157 warning segments (0.08 in 100).
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B, with the search (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 5 / 4 (9) | 1 / 1 (2) | not run | 1 / 5 |
-| site/content | 4770 | 4741 | 29 | 33 / 78 (110) | 3 / 36 (39) | not run | 4 / 132 |
+| docs/user-guide | 530 | 530 | 0 | 5 / 4 (9) | 1 / 1 (2) | 1 / 6 (7) | 1 / 5 |
+| site/content | 4741 | 4741 | 0 | 33 / 78 (110) | 3 / 36 (39) | 7 / 88 (95) | 4 / 132 |
+
+**No segment is still refused.** The first version of this table said 4770 planned and 29 open for `site/content`. No open segment was found behind that number: the source has 4741 different segments there, each has an accepted text in the memory, and `status` gave 0 segments to translate before read 3 as it does now.
+
+## Read 3
+
+A third meaning read (2026-12-24), for changed meaning only, by Claude Opus readers that had no part in the earlier steps. They were subagents of one session, not separate `claude -p` runs, because the session did not allow that command.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; "only", "not", "never", "must" and the like; an order, an axis, a direction, a side, a sign or a limit; a clamp, a spindle or a collision. That is 3681 of 5271 segments (320 of the user guide, 3361 of the site), in 46 parts of 80 or 81, one reader for each part, at most 5 at a time. Each reader had `rules.md` and a list of returning errors, and logged each segment; a script checked that none is missing. The other 1590 segments had no third read.
+- **Test of the readers:** 24 errors were planted in 12 of the parts, only in the readers' copies (a lost "only" or "not", above / below, before / after, climb / conventional, a sign, a limit). The readers found 24 of 24.
+- **Search after the read:** the faults that the readers named were looked for in all segments. A script also compared all segments for a lost "only", negation, "must", direction or limit; its hits were read, and none was a fault.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Named by the readers | 7 | 63 | 70 |
+| Same faults in other segments, found by the search | 1 | 31 | 32 |
+
+The readers named 75 findings, 7 of class A and 68 of class B. Each was compared with the English; 5 of class B were not applied, and 30 of the 70 were applied with other words than the reader's. All 102 corrections went through `plan` and `apply`; none was refused.
+
+- **A, feed and rapid override** was *korekcija*, the word for a tool offset, in the steps for the first run at the machine: "keep the corrections low". It is now a percentage, with "(override)" beside it. 6 segments: `709cc12b234df61b`, `d3c6b09c59159f0f`, `9d638fa168a2e7df`, `39be050325f4c6a1`, `1a43c6213f1316d0`, `bb14104363ecec88`.
+- **A, offsets to confirm before posting** were only geometric shifts; now work zeros and tool offsets. `c85144cd74f0b426`.
+- **A, "if needed"** could also cover the regeneration and contact check before posting, which is not optional. `f0143a8858ac6333`.
+- **B, most frequent:** probing as scanning (*skenēšana*, now *zondēšana*); an MCP software tool as a cutting tool; the flute as a groove where the cutting part is meant; a preset as a default setting; the clearance height as a distance; a chamfer as splitting an edge off; the edge break as a removal with no edge named; a work offset as a shift.
+- **Not applied:** `e85cc854f8a45345` (the sentence on the less certain shop terms is there on purpose), `8a78a5233b103c20` (*režģis* is the word for a mesh in most of the guide), `f9d96e76913e6fed` (*šķautnes noņēmums* is the word for the edge break on the operation page), `6ebe3c0e8f6896d4` and `1f18bfb4374ccab0` (*darba garums* is the word for the flute length in the whole guide).
+- **Check of the corrections:** two more fresh readers read the 102 new texts beside the English: 0 of class A, 6 of class B, 3 of them applied (`618cc4f02e62f483`, `751c64faca0c1889`, `f0143a8858ac6333`).
+
+**No fourth read:** read 3 has 8 of class A, and the limit is more than 10. The classes are a judgement: "clearance" written as a safe distance is class B here, because the number and the place it is measured from are right.
+
+## Corrections after the review of the PR
+
+The review of the first head named faults in the words. 67 segments of `site/content` were corrected (0 refused); they are not in the counts of read 3. No fresh reader read these 67 texts; the changes were looked at one by one.
+
+- The wire guides of an EDM machine were *vadīklas*, the controls of a window; now *vadotnes* (4 segments).
+- Climb milling was only *vienvirziena frēzēšana* in the lists of default settings, which can be read as one-way passes; now *līdzfrēzēšana (vienvirziena frēzēšana)* (3 segments).
+- Operations had only a Latvian name in the lists of the ribbon, in headings and in cross-references of the turning page; now the English name of the app is there, with the Latvian beside it in lists and headings. In a few sentences 2D Contour, Face, Pocket and 2D Adaptive still have only the Latvian name.
+- The page "Reading a refusal" has one name in all links to it, its own title: *Kā lasīt atteikumu*.
+- "On an open contour" said that the milling is open; now the contour is. One "tool or cutting tool" for an MCP tool is now *rīks*.
+- The overrides that the review named were already corrected by read 3.
+
+**For the native reader:** these pairs are both in use, or are our choice: *režģis* / *siets* (mesh), *mērtausts* / *irbulis* (stylus), *griešanas dziļums* / *pielikšanas dziļums* (stepdown), *atvirzīšana* for both a retract and a lead-out, *atteikums* / *noraidījums* (refusal), *skenēšanas sistēma* / *zonde* / *skārienzonde* (touch probe), *drošā attāluma plakne* / *drošais augstums* (clearance plane, clearance height), *darba garums* (flute length), *šķautnes noņēmums* (edge break) and *darbgalda iestatīšanas lapa* (setup sheet). All three reads were made by a model. None is a native review.
 
 ## Glossary flags kept, with the reason
+
+New after read 3:
+
+- `docs/user-guide` b9ceeb6cd0cfbc8c, `site/content` a9d4ff86d085ac24, 4e525dcb8df4412b, 991edf7c40fca5fb, 24ba571deb2e3120, 3e448fa4926d2e77, e14cf2cafa4d499e, add18ecccda29afc: the tool is an MCP software tool, not a cutting tool. (other sense: tool)
+- `docs/user-guide` 40e6ff305951e1a1: the workpiece list of the control holds piece records, not stock. (other sense: workpiece)
+- `site/content` 942a8c0af54ba201: the part number is the catalogue number of a tool, not of a machined part. (other sense: part)
+- `site/content` 14bd32034d1c96c3: "Milling 2D" is a name in the app and stays in English. (other sense: milling)
+
+After the review of the PR, all in `site/content`:
+
+- 5b086979f8bbeb99, 5e0c664ecd958491, f5eed098e6576b1d, e8231c48e2f66858, c6a98f012450ccbb, f53a6fa6f4efb6de, 266a2d742d62c20b, 9b1846462a67d98e, f2609ec09e5626b3: Facing, Profile Rough, Profile Finish, Groove Rough, Taper, Threading and Trochoidal slot are names of operations in the app and stay in English. (other sense: facing, rough, finish, groove, taper, threading, trochoidal)
+- a5883648d8468020, bd031a7171451821: the contour is the open line itself, not the operation. (other sense: contour)
+- a787015ea5e4fb2a: an MCP software tool. (other sense: tool)
+
+From the first run:
 
 - `docs/user-guide` 51cacb1080e91381: The installed XY datum here is the work zero set on the machine, so "nullpunkts" is right; "bāze" means a reference feature or surface on the part and would be the wrong sense. (other sense: datum)
 - `docs/user-guide` ea95bc3366c1cd12: "asi" in "pa vienu asi" is the correct accusative singular of the glossary word "ass"; the checker missed the inflection.
@@ -167,10 +222,12 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 580 uses, 500 ok, 77 other sense, 3 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7251 uses, 6378 ok, 785 other sense, 88 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 580 uses, 498 ok, 79 other sense, 3 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7251 uses, 6349 ok, 814 other sense, 88 violations.
+- These are the numbers after read 3 and the review; the violations are the same segments as before it. The glossary of the count is a copy of `data/glossary` with `pilot/docs-i18n/lv-wordlist.tsv` as its `lv.tsv`, as in the first run.
+- The word list is in `pilot/docs-i18n`, as for the other languages with a word list.
 
-## Time and tokens
+## Time and tokens (without read 3)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

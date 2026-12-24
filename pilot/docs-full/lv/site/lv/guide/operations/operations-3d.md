@@ -11,11 +11,11 @@ aliases = ["guide/operations-3d/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lapa ir uzziņa par veidiem, kas ietilpst [operāciju](@/guide/operations/_index.md) lentes grupā **Milling 3D**: 3D Pocket, 3D Finish (tīrapstrāde) un Deburr (atskarpju noņemšana). Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lapu; par to, ko atteikums nozīmē kopumā, skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md).
+Šī lapa ir uzziņa par veidiem, kas ietilpst [operāciju](@/guide/operations/_index.md) lentes grupā **Milling 3D**: 3D Pocket, 3D Finish (tīrapstrāde) un Deburr (atskarpju noņemšana). Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lapu; par to, ko atteikums nozīmē kopumā, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 Garumi ir mm (collās collu dokumentā), padeves mm/min (in/min). Tālāk norādītie noklusējumi ir tie, ar kuriem sāk tikko izveidota operācija: padeve 1200, iegremdēšanas padeve 300, līdzfrēzēšana ieslēgta, drošais augstums 25 virs sagataves augšas, augša pie modeļa augšas, apakša pie modeļa apakšas, griešanas dziļums 5 un sānu solis 3. Operācija, kurai mainīts veids, saglabā skaitļus, kas tai jau bija. Jauna 3D Pocket operācija, kas izveidota ar instrumentu, nosaka ieiešanas spirāles izmēru kā 0.4 x instrumenta rādiuss, noapaļotu līdz 0.01 mm un ierobežotu ar instrumenta rādiusu. Bez instrumenta sākotnējais spirāles rādiuss ir 1.
 
-Visi trīs veidi strādā pēc paša modeļa: apgabals, kurā tie strādā, ir modeļa ēna, skatoties no augšas, bet līmeņi, virsmas un malas tiek ņemtas no modeļa fasetēm. Deburr (atskarpju noņemšana) var sašaurināt savu malu kopu ar atlasītām ķēdēm, kā aprakstīts tālāk. 3D Pocket un 3D Finish (tīrapstrāde) izmanto cilnes Geometry iestatījumus Boundary (ierobežošanu, nobīdi, papildu robežas), lai apstrādātu mazāku apgabalu; **3D Pocket** atbalsta arī **Do not touch** aizsargātas skaldnes un malas (turot asmeņus, kātu un turētāju drošā attālumā katrā griezumā, ieiešanā, čaulas pacēlumā, atlikuma gājienā un ātrajā savienojošajā kustībā ar iestatīto **Clearance** plus **Stock to leave**; atlasīšanas laikā tās tiek izceltas skata logā). Deburr nav apgabala, ko ierobežot.
+Visi trīs veidi strādā pēc paša modeļa: apgabals, kurā tie strādā, ir modeļa ēna, skatoties no augšas, bet līmeņi, virsmas un malas tiek ņemtas no modeļa fasetēm. Deburr (atskarpju noņemšana) var sašaurināt savu malu kopu ar atlasītām ķēdēm, kā aprakstīts tālāk. 3D Pocket un 3D Finish (tīrapstrāde) izmanto cilnes Geometry iestatījumus Boundary (ierobežošanu, nobīdi, papildu robežas), lai apstrādātu mazāku apgabalu; **3D Pocket** atbalsta arī **Do not touch** aizsargātas skaldnes un malas (turot asmeņus, kātu un turētāju drošā attālumā katrā griezumā, ieiešanā, čaulas pacēlumā, atlikuma gājienā un ātrajā savienojošajā kustībā ar iestatīto **Clearance** plus **Stock to leave**; kamēr tās ir atlasītas, tās ir izceltas skata logā). Deburr nav apgabala, ko ierobežot.
 
 **Nesaderīgas faila izmaiņas:** Do not touch aizsardzība izmanto projekta formāta versiju 73. Būvējumi, kas lasa tikai versiju 72 vai vecāku, jaunāko failu noraida, nevis atmet aizsardzību. Vecāki projekti tiek ielādēti ar tukšu aizsardzību. Ja jums vajadzīgs vecāks būvējums, saglabājiet vecāku kopiju.
 
@@ -99,7 +99,7 @@ Ja instrumentam ir izslēgts iestatījums **Centre cutting (may plunge into soli
 
 Offset rings un Waterline līmeņos, kas sākti ar **Outside**, gredzenā, ko sasniedz brīvā vieta blakus sagatavei, ieiet no sāniem: instruments nolaižas brīvā vietā blakus sagatavei un taisni ievada no tuvākās sagataves malas slīpas ieiešanas vai spirāles vietā. Šī ievadīšana tiek izmantota tikai tur, kur ir pierādīts, ka tā ir brīva attiecībā pret visu sagataves kontūru, un tā nešķērso paša līmeņa griezumu; citādi gredzenam paliek iepriekš minētā ieiešana. Šo līmeņu gredzeni tiek postprocesēti kā pielāgoti loki, nevis kā daudzas īsas līnijas.
 
-Ja ir ieslēgts **Entry positions (pre-drilled)**, katrs parastās līmeņu secības līmenis iegremdējas taisni lejup pārbaudītā urbumā, ko tajā pašā uzstādījumā iepriekš izveidojusi urbšanas operācija (Drill); skatiet [Ieiešana iepriekš izurbtā urbumā](@/guide/operations/operations-2d.md#pre-drilled-entry).
+Ja ir ieslēgts **Entry positions (pre-drilled)**, katrs parastās līmeņu secības līmenis iegremdējas taisni lejup pierādītā urbumā, ko tajā pašā uzstādījumā iepriekš izveidojusi urbšanas operācija (Drill); skatiet [Ieiešana iepriekš izurbtā urbumā](@/guide/operations/operations-2d.md#pre-drilled-entry).
 
 ![CamCraft 3D kabatas rupjapstrādes nemainīga Z augstuma līmeņi, kas noņem sagataves materiālu virs izliektas kupolveida virsmas](../../../images/guide/op-3d-pocket-roughing.png)
 
@@ -183,7 +183,7 @@ Shēmas tādā secībā, kādā tās ir sarakstā Pattern:
 
 <a id="deburr"></a>
 
-## Atskarpju noņemšana
+## Deburr (atskarpju noņemšana)
 
 <!-- catalog:examples:start -->
 **Piemēri**
@@ -199,10 +199,10 @@ Shēmas tādā secībā, kādā tās ir sarakstā Pattern:
 
 | Cilne | Iestatījums | Noklusējums |
 |---|---|---|
-| Ģeometrija | Noņēmuma režīms | Constant width (vai Constant depth) |
+| Ģeometrija | Šķautnes noņēmuma režīms | Constant width (vai Constant depth) |
 | Ģeometrija | Nošķēluma platums | 0.5; redzams režīmā Constant width |
-| Ģeometrija | Noņēmuma dziļums | 0.25; redzams režīmā Constant depth |
-| Ģeometrija | Noņēmuma profils | Chamfer (Round ar pašreizējo fāzīšu frēzi tiek noraidīts) |
+| Ģeometrija | Šķautnes noņēmuma dziļums | 0.25; redzams režīmā Constant depth |
+| Ģeometrija | Šķautnes noņēmuma profils | Chamfer (Round ar pašreizējo fāzīšu frēzi tiek noraidīts) |
 | Ģeometrija | Gājienu skaits | 1 (no 1 līdz 100) |
 | Ģeometrija | Minimālais šķautnes leņķis | 40 grādi jaunai operācijai |
 | Ģeometrija | Izlaist apaļos urbumus | izslēgts; pēc izvēles minimālais un maksimālais urbuma diametrs |
@@ -216,7 +216,7 @@ Piemēram, 0.5 mm hordai uz 90 grādu šķautnes atbilst 0.25 mm perpendikulāra
 
 Plaknes **Window Top Z / Window Bottom Z** ierobežo instrumenta galu, nevis pašu šķautni. Šķautne, kas iziet ārpus loga, tiek apgriezta pa savu līniju. Visiem gājieniem jāietilpst logā: "a pass leaves the tip window" nozīmē, ka jāpaplašina logs vai jāizmanto mazāk gājienu. **Round** joprojām nav pieejams ar fāzīšu frēzi, kurai ir ass konuss: "a Round break profile needs a ball-tipped cutter"; izvēlieties **Chamfer**.
 
-**Nesaderīga faila izmaiņa:** projekta formāta 76. versija saglabā jaunos noņēmuma izmērus. Ielādējot 75. vai vecākas versijas atskarpju noņemšanas operāciju, tās vecais platums tiek reizināts ar sqrt(2), veco atkāpi uz 90 grādu šķautnes pārvēršot hordas platumā, un tiek izvēlēts viens Constant width Chamfer gājiens. Piemēram, vecais 0.5 mm platums kļūst par aptuveni 0.7071 mm. Vecākas programmas versijas nevar nolasīt jaunāko projekta formātu; ja nepieciešams, saglabājiet vecāku kopiju un pirms postprocesēšanas no jauna ģenerējiet atskarpju noņemšanas operāciju, lai pārbaudītu tās faktiskos saskares punktus ar skaldnēm.
+**Nesaderīga faila izmaiņa:** projekta formāta 76. versija saglabā jaunos šķautnes noņēmuma izmērus. Ielādējot 75. vai vecākas versijas atskarpju noņemšanas operāciju, tās vecais platums tiek reizināts ar sqrt(2), veco atkāpi uz 90 grādu šķautnes pārvēršot hordas platumā, un tiek izvēlēts viens Constant width Chamfer gājiens. Piemēram, vecais 0.5 mm platums kļūst par aptuveni 0.7071 mm. Vecākas programmas versijas nevar nolasīt jaunāko projekta formātu; saglabājiet vecāku kopiju, ja tā nepieciešama. Pirms postprocesēšanas no jauna ģenerējiet atskarpju noņemšanas operāciju, lai pārbaudītu tās faktiskos saskares punktus ar skaldnēm.
 
 Cilnē Geometry iestatījums **Exclude the picked edges** pievieno izvēlētās šķautņu ķēdes izslēgto sarakstam. Izslēgtās šķautnes paliek asas, arī tad, ja tās ir izvēlētas arī griešanai. Ja kādas izslēgtās ķēdes trūkst, tā tiek noraidīta, un paziņojumā šī ķēde ir nosaukta.
 

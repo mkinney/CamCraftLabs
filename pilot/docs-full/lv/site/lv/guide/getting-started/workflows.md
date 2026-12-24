@@ -11,7 +11,7 @@ aliases = ["guide/workflows/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Īsi pamācību apraksti, pa vienam katram uzdevumam. Tie nav uzziņu materiāls: katrā ir saite uz lapu, kas ekrānu izskaidro sīkāk. Visi apraksti beidzas vienādi: {{ <icon name="act-simulate" /> }} **Simulate**, {{ <icon name="tree-stock" /> }} **Deviate**, pēc tam {{ <icon name="act-post" /> }} **Post**, kas atsakās izpildīt un nosauc iemeslu vārdā, ja kaut kas nav drošs (skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md)). Sekmīga postprocesora izpilde nav garantija; izlasiet programmu un izmēģiniet to tukšgaitā ([Postprocesēšana](@/guide/check-and-post/posting.md)).
+Īsi pamācību apraksti, pa vienam katram uzdevumam. Tie nav uzziņu materiāls: katrā ir saite uz lapu, kas ekrānu izskaidro sīkāk. Visi apraksti beidzas vienādi: {{ <icon name="act-simulate" /> }} **Simulate**, {{ <icon name="tree-stock" /> }} **Deviate**, pēc tam {{ <icon name="act-post" /> }} **Post**, kas atsakās izpildīt un nosauc iemeslu vārdā, ja kaut kas nav drošs (skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md)). Sekmīga postprocesora izpilde nav garantija; izlasiet programmu un izmēģiniet to tukšgaitā ([Postprocesēšana](@/guide/check-and-post/posting.md)).
 
 Receptēs tiek izmantota viena parauga detaļa: repozitorijā esošais `testdata/models/Milling-test.step`, neliels STEP modelis. Tikpat labi der jebkura jūsu pašu STEP detaļa.
 

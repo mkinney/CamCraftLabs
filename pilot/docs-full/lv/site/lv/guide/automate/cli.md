@@ -33,7 +33,7 @@ Ja norādīts vairāk nekā viens fails, nezināms paplašinājums vai ceļš, k
 
 ## Atvērta loga vadība
 
-Vispirms palaidiet CamCraft. `--ui` režīms nosūta uz šo logu tos pašus [MCP instrumentus](@/guide/automate/mcp.md). Katrs izsaukums darbojas ar paša loga dokumentu un atsaukšanas vēsturi: izmaiņas parādās tur, un **Ctrl+Z** tās atsauc. Tas nekad nepārslēdzas uz atsevišķu dokumentu bez loga.
+Vispirms palaidiet CamCraft. `--ui` režīms nosūta uz šo logu tos pašus [MCP rīkus](@/guide/automate/mcp.md). Katrs izsaukums darbojas ar paša loga dokumentu un atsaukšanas vēsturi: izmaiņas parādās tur, un **Ctrl+Z** tās atsauc. Tas nekad nepārslēdzas uz atsevišķu dokumentu bez loga.
 
 Izmantojiet šādas komandu formas (tā nav ierakstīta izvade):
 
@@ -44,11 +44,11 @@ camcraft-cli --ui [--window <pid|project>] mcp
 camcraft-cli --ui --help
 ```
 
-`windows` parāda procesu ID, versijas un atvērto projektu ceļus no atklāšanas failiem. Pēc loga avārijas var palikt novecojis fails. Ja ir vairāki logi, izvēlieties vienu ar `--window` un tā procesa ID vai atvērtā projekta ceļu. `call` pieņem MCP instrumenta nosaukumu un neobligātu JSON objektu. Tas izdrukā instrumenta atbildi. `mcp` savieno aģenta stdio MCP sesiju ar logu; tas neatver citu dokumentu. `script` un `process` nepieņem `--ui`.
+`windows` parāda procesu ID, versijas un atvērto projektu ceļus no atklāšanas failiem. Pēc loga avārijas var palikt novecojis fails. Ja ir vairāki logi, izvēlieties vienu ar `--window` un tā procesa ID vai atvērtā projekta ceļu. `call` pieņem MCP rīka nosaukumu un neobligātu JSON objektu. Tas izdrukā rīka atbildi. `mcp` savieno aģenta stdio MCP sesiju ar logu; tas neatver citu dokumentu. `script` un `process` nepieņem `--ui`.
 
 - Nav neviena atvērta loga (vai ir tikai novecojuši vai neapstiprināti savienojuma faili): izejas kods 3, nekas netiek izpildīts.
 - Vairāki logi bez izvēles vai nederīgi argumenti: izejas kods 2.
-- Noraidīts instrumenta izsaukums: izejas kods 1.
+- Noraidīts rīka izsaukums: izejas kods 1.
 - Logs ir aizņemts ar citu komandu: izejas kods 4. Savienojums vienlaikus apkalpo tikai vienu klientu. Kamēr savienojumu aizņem aktīva komanda (piemēram, ilga `generate`) vai atvērta `--ui mcp` sesija, otrs `call` vai `mcp` savienojums līdz 5 sekundēm gaida sasveicināšanos (handshake), izdrukā `is busy with another call (nothing ran)` ar loga procesa ID un projektu (vai `an unsaved document`) un beidz darbu ar kodu 4. Nogaidiet, līdz aktīvais izsaukums beidzas, un mēģiniet vēlreiz, nevis restartējiet logu vai dzēsiet savienojuma failus.
 - Sekmīgs izsaukums: izejas kods 0.
 

@@ -90,7 +90,7 @@ Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New tool
 
 Izvēlieties **Add tool**. Apgriezieni un padeves šajā projektā ir piemēra skaitļi. Tie nav ieteikums jūsu darbgaldam, instrumentam vai materiālam.
 
-Spirālveida rieva ir garāka par stieņa rādiusu, 0.375 in, jo instruments iet lejup gar brīvā gala virsmu līdz A ass viduslīnijai. Skatiet [Pārbaudiet to](#check-it).
+Griezējdaļa ir garāka par stieņa rādiusu, 0.375 in, jo instruments iet lejup gar brīvā gala virsmu līdz A ass viduslīnijai. Skatiet [Pārbaudiet to](#check-it).
 
 ## Operācija
 
@@ -271,20 +271,20 @@ M30
 
 | Gadījums | Atteikuma paziņojumā ir |
 |---|---|
-| A mainās vienas operācijas laikā, bet darbgalda failā nav norādīts A padeves ātrums | `simultaneous 4-axis motion` ... `states no A feed rate` |
+| A mainās vienas operācijas laikā, bet darbgalda failā nav norādīts A ass ātrums | `simultaneous 4-axis motion` ... `states no A feed rate` |
 | A pagriežas tālāk par pielāgotā darbgalda apraksta failā norādīto A ass gājienu | `A counts on through 360 (PathPilot does not roll A over)` |
-| Loks, iebūvētais cikls vai skenēšanas sistēmas kustība, kas pagrieztu A | `the post writes a turning A on straight G0 / G1 moves only` |
+| Loks, iebūvētais cikls vai zondēšanas kustība, kas pagrieztu A | `the post writes a turning A on straight G0 / G1 moves only` |
 | Kustība, kas pagriež A no sākumpunkta, kuru postprocesors nezina | `its path and time cannot be judged` |
 | Kustība, kas pagriež A un ko nevar sadalīt pietiekami sīki, lai tā paliktu savā trajektorijā | `still bows` |
 | Sagāzums, ko A ass ap X nevar izveidot (B vai C sasvērums) | `the A axis about X cannot reach it` |
 
 Priekšpēdējā rinda attiecas uz trajektoriju starp diviem punktiem. Darbgalds pārvieto X, Y un Z pa taisnu līniju, kamēr A griežas, tāpēc instruments neiet taisni pāri detaļai. Postprocesors sadala katru šādu kustību īsākās kustībās, līdz kļūda ir mazāka par 0.0002 in. Tāpēc programmā ir daudz īsu `G93` rindu.
 
-Noraidījums nav kļūda jūsu projektā. Tas nozīmē, ka postprocesors šim gadījumam nevar uzrakstīt drošu programmu. Skatiet [Noraidījuma lasīšana](@/guide/reference/refusals.md).
+Noraidījums nav kļūda jūsu projektā. Tas nozīmē, ka postprocesors šim gadījumam nevar uzrakstīt drošu programmu. Skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 ## Pārbaudiet to PathPilot simulatorā
 
-Pirms darbgalda palaidiet programmu PathPilot simulatorā. Tormach PathPilot HUB ir 770MX simulators.
+Pirms darbgalda palaidiet programmu PathPilot simulatorā. Tormach PathPilot HUB vidē ir pieejams 770MX simulators.
 
 1. Palaidiet 770MX simulatoru. PathPilot iestatījumos ieslēdziet 4. asi. Četras testa kustības tika izpildītas ar PathPilot v2.14.4 un 4. ass tipu `4" 4th Axis`. Darbgaldam veicamie soļi ir aprakstīti Tormach microARC 4 dokumentos.
 2. Instrumentu tabulā ievadiet T1 ar garumu.
@@ -306,8 +306,8 @@ Simulators neparāda jūsu patronu, instrumenta garumu vai virzienu, kurā grie�
 1. **Pārbaudiet A virzienu.** Tikai šim solim ielieciet patronā stieni vai rādītāju. MDI režīmā, kad instruments ir labi atvirzīts, izpildiet `G0 A90` no A0. Pusei, kas bija vērsta pret jums (priekšpusei), jānonāk augšā. Ja augšā nonāk aizmugure, apstājieties: šim postprocesoram virziens ir apgriezts. Nepalaidiet programmu.
 2. **Iztukšojiet patronu.** Programma aiziet līdz X-1.25, un žokļi atrodas pie X-2. Pārliecinieties, ka cangas uzgrieznis pie šī X neskar patronas ķermeni un žokļus, kad instruments atrodas stieņa rādiusā.
 3. **Zināt savu G30 pozīciju.** Instrumenta maiņai darbgalds dodas uz saglabāto G30 pozīciju, un tur A var pagriezties. Saglabāto G30 Z turiet ass gājiena augšējā galā.
-4. **Sākumu izpildiet pa vienai rindai (single block).** Iestatiet zemas padeves un ātrās pārvietošanās korekcijas (override). Ejiet pa rindām līdz pirmajai `G93` rindai (rinda 255). Vērojiet, ka `G53 G0 Z0` paceļ Z pirms `G0 A44.604` un ka katra ātrā pārvietošanās starp diviem darba gājieniem notiek pie Z0.875.
-5. **Izpildiet visu programmu gaisā (bez griešanas).** Turiet patronu tukšu un korekcijas zemas, ar roku uz padeves apturēšanas taustiņa (feed hold). Vērojiet, ka A pozīcija netālu no rindas 2686 iziet cauri 180 bez lēciena.
+4. **Sākumu izpildiet pa vienai rindai (single block).** Iestatiet zemus padeves un ātrās pārvietošanās procentus (override). Ejiet pa rindām līdz pirmajai `G93` rindai (rinda 255). Vērojiet, ka `G53 G0 Z0` paceļ Z pirms `G0 A44.604` un ka katra ātrā pārvietošanās starp diviem darba gājieniem notiek pie Z0.875.
+5. **Izpildiet visu programmu gaisā (bez griešanas).** Turiet patronu tukšu un padeves un ātrās pārvietošanās procentus (override) zemus, ar roku uz padeves apturēšanas taustiņa (feed hold). Vērojiet, ka A pozīcija netālu no rindas 2686 iziet cauri 180 bez lēciena.
 6. **Grieziet tikai pēc veiksmīga izmēģinājuma gaisā.** Ja kāds no iepriekšējiem soļiem nenotika, kā aprakstīts, apstājieties: neievietojiet patronā stieni šai programmai.
 
 Ja katrs solis notiek, kā aprakstīts, jūsu darbgalds nolasa nepārtraukto A, `G93` un `G94` tā, kā tos raksta postprocesors. Lūdzu, ierakstiet PathPilot versiju un rezultātu jaunā problēmas pieteikumā (issue), norādot CamCraft versiju un izmantoto programmu.
@@ -319,7 +319,7 @@ Programma atstāj neapstrādātu patronas puses gala virsmu, tāpēc tā nepārg
 - Projekta sagatavei jābūt tam stienim, kas ir patronā: 3/4 in diametrā, 2 in ārpus žokļiem, ar brīvo galu pie G54 X0. Ja stienis ir garāks vai resnāks, mainiet sagataves iestatījumus projektā un ģenerējiet no jauna.
 - Darba gājiens vienā griezienā noņem 0.035 in no stieņa rādiusa. Darba gājiens, kas sākas pie X-1.25, sākas ar iegremdēšanu stieņa virskārtā.
 - Ātrums un padeves ir šī piemēra skaitļi. Tie nav ieteikums.
-- Pirmo griezienu izpildiet ar zemām korekcijām un roku uz padeves apturēšanas taustiņa (feed hold).
+- Pirmo griezienu izpildiet ar zemiem padeves un ātrās pārvietošanās procentiem (override) un roku uz padeves apturēšanas taustiņa (feed hold).
 
 ---
 

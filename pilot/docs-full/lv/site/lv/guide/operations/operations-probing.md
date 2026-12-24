@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lapa ir uzziņa par **Probe**, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Drilling**. Par pašām cilnēm un to, ko izvēlas klikšķis, skatiet minēto lapu; par to, ko kopumā nozīmē noraidījums, skatiet [Kā lasīt noraidījumu](@/guide/reference/refusals.md).
+Šī lapa ir uzziņa par **Probe**, kas atrodas [operāciju](@/guide/operations/_index.md) lentes grupā **Drilling**. Par pašām cilnēm un to, ko izvēlas klikšķis, skatiet minēto lapu; par to, ko kopumā nozīmē noraidījums, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 Garumi ir mm (collu dokumentā — collās), padeves — mm/min (in/min).
 

@@ -13,7 +13,7 @@ aliases = ["guide/workholding/"]
 
 Palīgierīce ir tērauds, pret kuru darbgalds nedrīkst atsisties. CamCraft to iekļauj sadursmju pārbaudēs: postprocesora kontrole palīgierīces nolasa tiešraidē, tāpēc instruments vai turētājs, kas ietriektos skrūvspīļu žoklī vai spīlēs, tiek noraidīts, nosaucot to vārdā, pirms postprocesors kaut ko izvada. Sagataves nostiprināšanas modelēšana ir veids, kā apstrādes rezultāta pārbaude pret modeli kļūst uzticama. Palīgierīci nekad neapstrādā; operācija, kuras avots ir palīgierīce, tiek noraidīta.
 
-Viss tālāk aprakstītais tiek pievienots uzstādījuma {{ <icon name="tree-fixture" /> }} **Fixtures** mezglā pārlūkā (katram uzstādījumam ir savas), un katra novietošana vai labošana ir viens atsaukšanas solis. Katrai darbībai ir arī MCP rīks jeb instruments, kas nosaukts pie katra veida.
+Viss tālāk aprakstītais tiek pievienots uzstādījuma {{ <icon name="tree-fixture" /> }} **Fixtures** mezglā pārlūkā (katram uzstādījumam ir savas), un katra novietošana vai labošana ir viens atsaukšanas solis. Katrai darbībai ir arī MCP rīks, kas nosaukts pie katra veida.
 
 ## Iebūvētās skrūvspīles
 

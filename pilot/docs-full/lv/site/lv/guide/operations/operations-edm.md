@@ -41,7 +41,7 @@ Sodick postprocesors atbalsta tikai vertikālus 2 asu griezumus. Tas noraida kon
 
 <a id="wire-contour"></a>
 
-## Stieples kontūrgriešana
+## Wire Contour (stieples kontūrgriešana)
 
 <!-- catalog:examples:start -->
 **Piemēri**

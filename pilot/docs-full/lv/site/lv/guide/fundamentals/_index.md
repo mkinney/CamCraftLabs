@@ -36,7 +36,7 @@ Principi ir vispārīgas apstrādes zināšanas: standarta formulas un paradumi,
 - [Izplatītākās darba plūsmas](@/guide/getting-started/workflows.md)
 - [Problēmu novēršana](@/guide/reference/troubleshooting.md)
 - [Terminu vārdnīca](@/guide/reference/glossary.md)
-- [Operācijas](@/guide/operations/_index.md), [Uzstādījumi](@/guide/set-up/setups.md), [Postprocesēšana](@/guide/check-and-post/posting.md) un [Atteikuma lasīšana](@/guide/reference/refusals.md)
+- [Operācijas](@/guide/operations/_index.md), [Uzstādījumi](@/guide/set-up/setups.md), [Postprocesēšana](@/guide/check-and-post/posting.md) un [Kā lasīt atteikumu](@/guide/reference/refusals.md)
 
 ---
 

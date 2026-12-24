@@ -277,7 +277,7 @@ Simulators nerāda jūsu patronu, instrumentu garumus un virzienu, kādā griež
 2. **Pārbaudiet cangas uzgriezni attiecībā pret patronu.** A90 plakanā virsma sniedzas vistālāk patronas virzienā. Tās instrumenta centrs sasniedz X-1 augstumā Z0.357. Pārbaudiet uzgriežņa atstarpi šajā pozīcijā, kad 1.5 in stieņa ir ārpus žokļiem.
 3. **Pārbaudiet pagrieziena aploci Z augšā.** Manuāli (jog) pārvietojiet Z līdz ass gājiena augšai (`G53 G0 Z0`) un pārliecinieties, ka instrumenta gals un uzgrieznis visā pilnā A apgriezienā neskar stieni, patronu un žokļus. Pagrieziena aploces pārbaude zina tikai sagatavi un detaļu.
 4. **Ziniet savu G30 pozīciju.** Katra instrumenta maiņa notiek saglabātajā G30 pozīcijā, un A tur var griezties. Saglabāto G30 Z turiet ass gājiena augšā un pārliecinieties, ka instruments neskar detaļu saglabātajā A leņķī.
-5. **Vispirms izmēģiniet gaisā.** Pārbīdiet G54 Z uz augšu par 1 in un palaidiet programmu viena bloka režīmā (single block) ar mazu padevi un samazinātu ātro pārvietojumu ātrumu (rapid override). Vērojiet katru `G0 A` rindu.
+5. **Vispirms izmēģiniet gaisā.** Pārbīdiet G54 Z uz augšu par 1 in un palaidiet programmu viena bloka režīmā (single block), iestatot zemus padeves un ātrās pārvietošanās procentus (feed override, rapid override). Vērojiet katru `G0 A` rindu.
 6. **Grieziet.** Pēc tam atjaunojiet G54 Z un izgrieziet detaļu. Turiet roku uz padeves apturēšanas pogas (feed hold). Pie X-0.68 in izmēriet 0.712 in starp A-90 un A90 plakanajām virsmām. Pie X-0.35 in izmēriet 0.714 in starp A0 un A180 plakanajām virsmām.
 
 <a id="what-the-post-refuses"></a>
@@ -288,7 +288,7 @@ Simulators nerāda jūsu patronu, instrumentu garumus un virzienu, kādā griež
 
 | Gadījums | Atteikuma paziņojumā ir |
 |---|---|
-| A mainās vienas operācijas laikā, bet darbgalda failā nav norādīts A padeves ātrums | `simultaneous 4-axis motion` ... `states no A feed rate` |
+| A mainās vienas operācijas laikā, bet darbgalda failā nav norādīts A ass ātrums | `simultaneous 4-axis motion` ... `states no A feed rate` |
 | A turpina griezties vienā virzienā ārpus A ass gājiena (A skaita tālāk, PathPilot to neatgriež uz skaitīšanas sākumu) | `A counts on through 360` |
 | Sagāzums, ko A ass ap X nevar izveidot (B vai C sasvērums) | `the A axis about X cannot reach it` |
 | A leņķis ārpus darbgalda failā norādītā ass gājiena | `is beyond the A axis travel` |

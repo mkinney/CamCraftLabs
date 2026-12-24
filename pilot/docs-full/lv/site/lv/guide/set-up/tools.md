@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Instrumenta izveide un rediģēšana
 
-Atveriet {{ <icon name="tools" /> }} **Tools** lentes grupā Setup. Izvēlieties **New tool…**, piešķiriet instrumentam unikālu nosaukumu un izvēlieties tā tipu. Ievadiet tā griezējdaļas, rievu, kāta, turētāja, ātruma un padeves vērtības. Izvēlieties **Add tool**, lai to saglabātu.
+Atveriet {{ <icon name="tools" /> }} **Tools** lentes grupā Setup. Izvēlieties **New tool…**, piešķiriet instrumentam unikālu nosaukumu un izvēlieties tā tipu. Ievadiet tā griezējdaļas, griezējšķautņu, kāta, turētāja, ātruma un padeves vērtības. Izvēlieties **Add tool**, lai to saglabātu.
 
 **Tools** atver atsevišķu logu **Tool library**, nevis dokojamu paneli. To var turēt atvērtu blakus skata logam, kamēr Properties rāda citu objektu. Vecās Tool library dokojamās cilnes vairs nav. Logu atver arī **View > Tool library…**. Lapā **Cutting tools** izvēlieties **Document**, lai redzētu uzdevuma instrumentus, vai **Catalog**, lai redzētu iebūvētos instrumentus. Instrumenta tipa un nosaukuma filtri attiecas uz abiem avotiem. **My library** rāda jūsu paša instrumentu komponentes (skatiet [Instrumentu komponentes un salikumi](#tool-components-and-stacks)).
 
@@ -23,7 +23,7 @@ Logam katrā lapā ir viena galvene un viena kājene. Galvenē ir atpakaļceļš
 
 **Duplicate** ir atspējota, kamēr redaktorā ir melnraksts, ko neesat lietojis: instrumenta lauki, turētāja izvēle vai Custom turētāja kontūra, importēts vai no jauna novietots ķermenis vai komponenšu salikums, kas atšķiras no saglabātā. Virs pogas parādītais teksts nosauc katru melnrakstu ar nelietotām izmaiņām un pogu Apply, kas to ieraksta. Klikšķis uz atspējotās pogas neko nedara un saglabā melnrakstu. Kad melnraksts ir lietots, Duplicate atkal darbojas.
 
-Instrumentu sarakstā ir viena galvenes rinda ar vienu meklēšanas lauku **Search tools**. Meklēšana pārbauda nosaukumu, tipu, diametru, turētāju, instrumenta numuru, detaļas numuru un piegādātāju. Galvenē redzams "N of M tools". Josla kreisajā pusē rāda katru instrumentu kategoriju. Sarakstā ir kolonna **Recipes** un kolonna **in document**.
+Instrumentu sarakstā ir viena galvenes rinda ar vienu meklēšanas lauku **Search tools**. Meklēšana pārbauda nosaukumu, tipu, diametru, turētāju, instrumenta numuru, kataloga numuru un piegādātāju. Galvenē redzams "N of M tools". Josla kreisajā pusē rāda katru instrumentu kategoriju. Sarakstā ir kolonna **Recipes** un kolonna **in document**.
 
 Noklikšķiniet uz kolonnas virsraksta, lai kārtotu sarakstu: pirmais klikšķis kārto no A līdz Z, nākamais no Z līdz A, bet trešais atgriež uzskaitījuma secību. Kolonnas ar virsrakstiem no **T** līdz **Recipes** var kārtot; rasējuma un atzīmju kolonnas nevar. Kārtošana maina tikai skatu: tā nemaina nevienu instrumentu un neko nepievieno Undo.
 
@@ -218,7 +218,7 @@ CamCraft no katras aizpildītās rindas nolasa instrumenta numuru (1–1000), di
 
 ### Hurco WinMax (.TCM)
 
-**Import library…** nolasa arī Hurco WinMax `.TCM` XML instrumentu bibliotēkas, saglabājot instrumentu numurus, nosaukumus, diametrus, rievu skaitu, rievu un instrumentu garumus, leņķus, virsotnes rādiusus, vītnes soļus, ražotāju nosaukumus un `AbsoluteGaugeLength` (kā turētāja garumu no vārpstas bāzes līnijas). Hurco `ToolType` kodi tiek stingri piesaistīti CamCraft instrumentu veidiem; jebkurš WinMax instrumenta tips, kuram CamCraft nav atbilstoša veida (piemēram, ierievjrievu, bezdelīgastes, stūru noapaļošanas vai apakšpuses cekošanas (back spotface) frēzes), tiek noraidīts, nosaucot to vārdā, nevis uzminēts.
+**Import library…** nolasa arī Hurco WinMax `.TCM` XML instrumentu bibliotēkas, saglabājot instrumentu numurus, nosaukumus, diametrus, zobu skaitu, darba garumus un instrumentu garumus, leņķus, virsotnes rādiusus, vītnes soļus, ražotāju nosaukumus un `AbsoluteGaugeLength` (kā turētāja garumu no vārpstas bāzes līnijas). Hurco `ToolType` kodi tiek stingri piesaistīti CamCraft instrumentu veidiem; jebkurš WinMax instrumenta tips, kuram CamCraft nav atbilstoša veida (piemēram, ierievjrievu, bezdelīgastes, stūru noapaļošanas vai apakšpuses cekošanas (back spotface) frēzes), tiek noraidīts, nosaucot to vārdā, nevis uzminēts.
 
 **Export library…** ar paplašinājumu `.TCM` ieraksta UTF-8 XML ar BOM un CRLF rindu beigām, kurā ir tikai tie instrumenta ģeometrijas lauki, kas pieder CamCraft. Vadības sistēmas stāvokļa dati (`UsedTime`, `Flags`, `GeometryFlags` un skenēšanas sistēmas korekciju indeksi) netiek iekļauti, lai importēšana WinMax neatiestatītu instrumenta kalpošanas laika vai skenēšanas sistēmas datus. Vai WinMax 9.01 vadības sistēma pieņem eksportētos daļējos `.TCM` failus, vēl jāpārbauda uz darbgalda.
 

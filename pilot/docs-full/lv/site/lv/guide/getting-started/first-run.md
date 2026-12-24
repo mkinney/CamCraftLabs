@@ -37,7 +37,7 @@ Ja šīs vietnes laidienam ir pārlūkprogrammas versija, [CamCraft pārlūkprog
   - Ja uzstādījumam nav mašīnas, rindā Machine ir redzams **not set** ar brīdinājuma zīmi; klikšķis atver mašīnas lapu.
   - Kamēr programmā nav nevienas operācijas, pārlūka apakšā ir padoms "Setup first: machine, stock and work zero, then the operations in program order." (vispirms uzstādījums: mašīna, sagatave un sagataves nulles punkts, pēc tam operācijas programmas secībā).
   - Tas pats stāvoklis, brīdinājumu skaits un postprocesora atteikumu skaits ir redzams joslā Properties, kapsulās, pārlūka rindā un statusa rindā. Operācija, kuru postprocesors atsaka, nekad nerāda "OK" vai "up to date" (aktuāla).
-- **Īpašību rūtī** ir redzama tā lapa, ko esat atlasījis. Instrumentam tajā ir šī instrumenta iestatījumi; instrumentu bibliotēku pārlūko atsevišķā logā **Tool library** (skatiet [Instrumenti](@/guide/set-up/tools.md)).
+- **Īpašību rūtī** ir redzama tā elementa lapa, ko esat atlasījis. Instrumentam tajā ir šī instrumenta iestatījumi; instrumentu bibliotēku pārlūko atsevišķā logā **Tool library** (skatiet [Instrumenti](@/guide/set-up/tools.md)).
 - **Skatlogā** ir redzams modelis, sagatave, instrumenta trajektorijas un simulācija. Tas aizņem vietu, ko atstāj brīvu pārlūka un īpašību kartītes, un tiek zīmēts zem tām. Tam nav cilņu joslas.
 - **Ziņojumi** parādās kā nelieli paziņojumi skatloga apakšējā labajā stūrī. Parasts ziņojums pēc dažām sekundēm pazūd; atteikums vai brīdinājums paliek, līdz to aizverat. Atteikta postprocesora izvade un neizdevies imports paliek arī kartītē **Issues**.
 - **Statusa joslā** apakšā labajā pusē ir trīs etiķetes: **mērvienības**, **sagataves nulles punkts**, ko izmanto uzstādījuma postprocesors (piemēram, G54 vai `preset 1` Heidenhain postprocesorā), un **postprocesors**. Novietojiet kursoru virs etiķetes, lai izlasītu, kas tā ir. Josla nerāda operāciju skaitu. **Regenerate all stale** darbojas fonā ar norises kartīti un pogu **Cancel**, un logs paliek lietojams.
@@ -130,7 +130,7 @@ Cilnē Issues ir viena rinda katrai atvērtai problēmai. Katra rinda ir ziņoju
 |---|---|---|
 | Instruments neatbilst operācijai | **Choose tool** | Atver operācijas lapu pie instrumenta rindas Tool |
 | Postprocesors noraida operāciju | **Show warnings** | Atver operācijas lapu |
-| Operācijas pēdējā ģenerēšana neizdevās (saglabāts stāvoklis Failed, skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md)) | **Regenerate** | Ģenerē operāciju vēlreiz, tāpat kā tās poga Generate |
+| Operācijas pēdējā ģenerēšana neizdevās (saglabāts stāvoklis Failed, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md)) | **Regenerate** | Ģenerē operāciju vēlreiz, tāpat kā tās poga Generate |
 | Ir atvērts logs **Post refused** | **Show refusal** | Izvirza šo logu priekšplānā |
 | Trajektorija ir novecojusi | **Regenerate** | Ģenerē operāciju vēlreiz, tāpat kā tās poga Generate |
 | Operācijai ir brīdinājumi, kas jāizlasa | **Show warnings** | Atver operācijas lapu |

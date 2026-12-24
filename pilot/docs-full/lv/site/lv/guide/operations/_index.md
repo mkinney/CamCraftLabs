@@ -17,14 +17,14 @@ Operācija ir viens apstrādes solis: instruments, apstrādājamais laukums un t
 
 | Grupa | Operācijas |
 |---|---|
-| 2D frēzēšana | Gala virsma, Kontūru frēzēšana, Kabata, Rieva, Trohoidāla rieva, Rievas aizgriezums, Trasēšana, Adaptīvā apstrāde, Nobīde, Gravēšana, V veida gravēšana, Fāzīte, Apļveida apstrāde, Vītne |
-| 3D frēzēšana | 3D kabata, 3D tīrapstrāde, Atskarpju noņemšana |
+| 2D frēzēšana | Face (gala virsma), Contour (kontūru frēzēšana), Pocket (kabata), Slot (rieva), Trochoidal slot (trohoidāla rieva), Slot Undercut (rievas apakšgriezums), Trace (līknes apvilkšana), Adaptive (adaptīvā apstrāde), Offset (nobīde), Engrave (gravēšana), V-Carve (V veida gravēšana), Chamfer (fāzīte), Circular (apļveida apstrāde), Thread (vītne) |
+| 3D frēzēšana | 3D Pocket (kabata), 3D Finish (tīrapstrāde), Deburr (atskarpju noņemšana) |
 | Urbumu apstrāde | Urbšana, Urbuma izvirpošana, Zondēšana |
-| Daudzasu apstrāde | 5 asu kontūru frēzēšana, 5 asu paralēlā apstrāde, Swarf, Adv. Swarf, Rotācijas kontūru frēzēšana, Rotācijas paralēlā apstrāde, Rotācijas nobīde, Rotācijas plūsma, Rotācijas vadītā apstrāde, Daudzasu rupjapstrāde, 5 asu plūsma, Daudzasu kontūru frēzēšana, Daudzasu atskarpju noņemšana |
-| Virpošana | Gala virsmas virpošana, Profila rupjapstrāde, Profila tīrapstrāde, Rievas rupjapstrāde, Rievas tīrapstrāde, Nogriešana, Vītņgriešana, Fāzīte, Konuss, Daudzgājienu apstrāde, Fasonapstrāde, Urbuma izvirpošana |
+| Daudzasu apstrāde | 5-Axis Contour (piecu asu kontūru frēzēšana), 5-Axis Parallel (piecu asu paralēlā apstrāde), Swarf, Adv. Swarf, Rotary Contour (rotācijas kontūru frēzēšana), Rotary Parallel (rotācijas paralēlā apstrāde), Rotary Offset (rotācijas nobīde), Rotary Flow (rotācijas plūsma), Rotary Guided (rotācijas vadītā apstrāde), Multi-Axis Rough (daudzasu rupjapstrāde), 5-Axis Flow (piecu asu plūsma), Multi-Axis Contour (daudzasu kontūru frēzēšana), Multi-Axis Deburr (daudzasu atskarpju noņemšana) |
+| Virpošana | Facing (gala virsmas virpošana), Profile Rough (profila rupjapstrāde), Profile Finish (profila tīrapstrāde), Groove Rough (rievas rupjapstrāde), Groove Finish (rievas tīrapstrāde), Part (detaļas nogriešana), Threading (vītņgriešana), Chamfer (fāze), Taper (konuss), Multi-Pass (vairāku gājienu virpošana), Form (formas virpošana), Bore (urbuma izvirpošana) |
 | Plazma | Plazmas profils, Centrpunkta iesišana |
-| Stieples EDM | Stieples kontūrgriešana |
-| Iegremdēšanas EDM | Tilpuma erozija, Sānu tilpuma erozija |
+| Stieples EDM | Wire Contour (stieples kontūrgriešana) |
+| Iegremdēšanas EDM | Sinker Burn (tilpuma erozija), Side Burn (sānu tilpuma erozija) |
 | Ūdens strūkla | Ūdens strūklas profils |
 | Lāzers | Lāzera profils |
 
@@ -42,7 +42,7 @@ Operācijas lapā iestatījumi ir sagrupēti cilnēs. Veidam redzamas tikai tās
 
 Cilnes ir šādas:
 
-- **Geometry:** instruments un tas, ko griezt. Skata logā izvēlieties skaldnes, šķautnes vai cilpas, pēc tam, ja veidam ir apstrādes laukums, iestatiet ierobežojošo robežu, nobīdi, pagarinājumu un papildu vai atvērtās robežas. Ja **Source** ir iestatīts uz Selection (atlase), poga **Align WCS (3-2-1)** ir redzama tikai veidiem, kas pieņem bāzes elementu izvēli (plakana skaldne, taisnu šķautņu ķēde un virsotne vai urbums). Rotācijas plūsma, Rotācijas vadītā apstrāde, Daudzasu kontūru frēzēšana, Stieples kontūrgriešana, Tilpuma erozija un Sānu tilpuma erozija šādas izvēles nepieņem, tāpēc tām pogas nav.
+- **Geometry:** instruments un tas, ko griezt. Skata logā izvēlieties skaldnes, šķautnes vai cilpas, pēc tam, ja veidam ir apstrādes laukums, iestatiet ierobežojošo robežu, nobīdi, pagarinājumu un papildu vai atvērtās robežas. Ja **Source** ir iestatīts uz Selection (atlase), poga **Align WCS (3-2-1)** ir redzama tikai veidiem, kas pieņem bāzes elementu izvēli (plakana skaldne, taisnu šķautņu ķēde un virsotne vai urbums). Rotary Flow (rotācijas plūsma), Rotary Guided (rotācijas vadītā apstrāde), Multi-Axis Contour (daudzasu kontūru frēzēšana), Wire Contour (stieples kontūrgriešana), Sinker Burn (tilpuma erozija) un Sinker Side Burn (sānu tilpuma erozija) šādas izvēles nepieņem, tāpēc tām pogas nav.
 - **Heights:** drošais augstums, atvirzīšanas augstums, augšējais un apakšējais augstums un tas, no kurienes katru mēra.
 - **Passes:** sānu solis, pielikšanas dziļums, gludapstrādei atstātais materiāls un paša veida stratēģijas iestatījumi.
 - **Lead in / Lead out:** kā instruments ieiet griezumā, pārvietojas starp līmeņiem un iziet no griezuma, kā arī savienojošās kustības starp griezumiem.
@@ -59,8 +59,8 @@ Katram virpošanas veidam ir sava sadaļa ar tā iestatījumiem, noklusējumiem 
 
 Visas lapas, kurās izvēli veic skata logā (operācijas ģeometrija, robežas, uzstādījuma izlīdzināšana, palīgierīces saskares, darba sākumpunkts), ievēro vienu un to pašu noteikumu:
 
-- **Skaldne ir visa skaldne.** Klikšķis jebkurā vietā uz plakanas skaldnes vai gludas izliektas sienas izvēlas to visu, nevis kādu no trijstūriem, ar kuriem modelis ir uzzīmēts.
-- **Klikšķis izvēlas vienu skaldni; dubultklikšķis izvēlas tangenciālās skaldnes.** Vienkāršs klikšķis izvēlas vienu skaldni zem kursora. Dubultklikšķis pievieno skaldnes, kas no tās turpinās bez lūzuma (noapaļojumu un sienas, ko tas savieno), tajā pašā atsaukšanas solī kā pirmais klikšķis. Režīma Face padoms to pasaka: "Click: one face · Double-click: tangent faces" (klikšķis: viena skaldne · dubultklikšķis: tangenciālās skaldnes). Atlase ar rāmi paņem vienu elementu par katru plakanu vai izliektu skaldni. **Do not touch** ievēro to pašu noteikumu: klikšķis aizsargā vienu skaldni, bet dubultklikšķis aizsargā tangenciālo joslu.
+- **Skaldne ir visa skaldne.** Klikšķis jebkurā vietā uz plakanas skaldnes vai gludas liektas sienas izvēlas to visu, nevis kādu no trijstūriem, ar kuriem modelis ir uzzīmēts.
+- **Klikšķis izvēlas vienu skaldni; dubultklikšķis izvēlas tangenciālās skaldnes.** Vienkāršs klikšķis izvēlas vienu skaldni zem kursora. Dubultklikšķis pievieno skaldnes, kas no tās turpinās bez lūzuma (noapaļojumu un sienas, ko tas savieno), tajā pašā atsaukšanas solī kā pirmais klikšķis. Režīma Face padoms to pasaka: "Click: one face · Double-click: tangent faces" (klikšķis: viena skaldne · dubultklikšķis: tangenciālās skaldnes). Atlase ar rāmi paņem vienu elementu par katru plakanu vai liektu skaldni. **Do not touch** ievēro to pašu noteikumu: klikšķis aizsargā vienu skaldni, bet dubultklikšķis aizsargā tangenciālo joslu.
 - **Šķautne ir īsta modeļa šķautne:** vieta, kur divas skaldnes satiekas ar lūzumu, vai loksnes atvērtā mala. Līnijas starp trijstūriem skaldnes iekšpusē vai apkārt gludai sienai nekad nevar izvēlēties.
 - **Punkts ir stūris**, kur satiekas modeļa šķautnes, vai vaļējas šķautnes gals. Virsotne skaldnes iekšpusē vai uz apaļas šķautnes nav punkts.
 - **Tikai tas, ko redzat.** Klikšķis izvēlas priekšā esošo virsmu, bet šķautni vai stūri tikai tad, ja tas tur ir redzams. Cauri detaļai nekas, kas atrodas aiz tās, netiek izvēlēts; pagrieziet skatu, lai tam piekļūtu.

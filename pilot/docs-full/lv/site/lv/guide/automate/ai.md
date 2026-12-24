@@ -100,7 +100,7 @@ Pirms `ollama serve` iestatiet šos vides mainīgos:
 | `OLLAMA_CONTEXT_LENGTH=32768` | Piešķir rīku sarakstam vairāk vietas kontekstā. Izmantojiet to, ja datoram ir pietiekami daudz atmiņas. Mazs konteksts var apraut rīku aprakstus. |
 | `OLLAMA_KEEP_ALIVE=30m` | Patur modeli ielādētu starp ziņojumiem. Tā modelis nav jāielādē no jauna katrā Send reizē. |
 
-Izmantojot **Offline local (Ollama)**, CamCraft katrā **Send** reizē vaicā Ollama, ko spēj nosauktais modelis. Modelis ar rīkiem maina projektu. Modelis bez rīkiem piedāvā izmaiņas, un jūs apstiprināt katru no tām. Modeli, kas nevar tērzēt, CamCraft noraida, nosaucot šo modeli. **Local Prompt-JSON** vienmēr pajautā pirms katras dokumenta rediģēšanas. **Local Q&A (Read-Only)** neizpilda nekādus rīkus un parāda reklāmkarogu ar paziņojumu. Šie divi saglabā savu režīmu ar jebkuru Ollama modeli.
+Izmantojot **Offline local (Ollama)**, CamCraft katrā **Send** reizē vaicā Ollama, ko spēj nosauktais modelis. Modelis ar rīkiem maina projektu. Modelis bez rīkiem piedāvā izmaiņas, un jūs apstiprināt katru no tām. Modeli, kas nevar tērzēt, CamCraft noraida, nosaucot šo modeli. **Local Prompt-JSON** vienmēr pajautā pirms katras dokumenta rediģēšanas. **Local Q&A (Read-Only)** neizpilda nekādus rīkus un parāda joslu ar paziņojumu. Šie divi saglabā savu režīmu ar jebkuru Ollama modeli.
 
 Lokālo rīku kopā ietilpst `rename_operation`, `edit_tool` un `set_work_material`. Tāpēc lokāls modelis var pārdēvēt operāciju, rediģēt griezējinstrumentu un iestatīt sagataves materiālu. Šiem rīkiem paliek to parastās pārbaudes, apstiprināšana un atsaukšana.
 
@@ -240,7 +240,7 @@ Nokopējiet atlasītās skaldnes **model** un **id** no **geometry_picks**. Vara
 {"jsonrpc":"2.0","id":28,"method":"tools/call","params":{"name":"verify","arguments":{"name":"Pocket floor"}}}
 ```
 
-Izlasiet katru **findings** ierakstu: **op**, **move**, **kind**, **message** un **blocks_post**. Konstatējumiem visas programmas līmenī var nebūt ne operācijas, ne pārvietojuma. Veiksmīgi pabeigts rīka izsaukums nepierāda, ka programma ir droša. Novērsiet bloķējošos konstatējumus un apskatiet ģenerēto trajektoriju kopā ar detaļu. Skatiet [Atteikuma nolasīšana](@/guide/reference/refusals.md).
+Izlasiet katru **findings** ierakstu: **op**, **move**, **kind**, **message** un **blocks_post**. Konstatējumiem visas programmas līmenī var nebūt ne operācijas, ne pārvietojuma. Veiksmīgi pabeigts rīka izsaukums nepierāda, ka programma ir droša. Novērsiet bloķējošos konstatējumus un apskatiet ģenerēto trajektoriju kopā ar detaļu. Skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 ## 3. Mainiet parametru un atsauciet soli
 
@@ -296,9 +296,9 @@ Mākoņa pieprasījumi nosūta izvēlētajam pakalpojuma sniedzējam uzvedni, r�
 |---|---|
 | Modelis nevar izsaukt rīkus | Ollama modelim bez rīku atbalsta CamCraft izmanto ierosinātās izmaiņas, un jūs apstiprināt katru no tām. Lai rīki tiktu izpildīti tieši, izvēlieties modeli ar rīku atbalstu. |
 | Mazs konteksta logs zaudē agrāko informāciju | Strādājiet īsos soļos, katrā ar vienu uzdevumu. Vēlreiz pieprasiet pašreizējo darbu un apskatiet rīku atbildes. Neuzskatiet nepilnīgu atbildi par pabeigtu izmaiņu. |
-| Atteikta savienojuma kļūda vai “could not be reached” (nevarēja sasniegt) | Vispirms palaidiet lokālo izpildvidi vai lietotnes klausītāju. Pārbaudiet precīzu resursdatoru un portu. Paneļa lokālajiem sākotnējiem iestatījumiem ir vajadzīga Ollama portā 11434. MCP tilts izmanto lietotnes atsevišķo portu, šajā pamācībā 7777. |
+| Atteikta savienojuma kļūda vai “could not be reached” (nevarēja sasniegt) | Vispirms palaidiet lokālo izpildvidi vai lietotnes klausītāju. Pārbaudiet precīzu resursdatoru un portu. Paneļa lokālajiem priekšiestatījumiem ir vajadzīga Ollama portā 11434. MCP tilts izmanto lietotnes atsevišķo portu, šajā pamācībā 7777. |
 | HTTP 401 vai 403, vai noraidīta atslēga | Pārbaudiet nosaukto vides mainīgo vai atslēgu krātuves kontu, piekļuvi pakalpojuma sniedzējam un modeļa ID. Novecojusi vides atslēga ir prioritāra pār atslēgu krātuvi. Pēc palaišanas vides maiņas restartējiet. Neielīmējiet atslēgu sarunā. |
-| “offline-only mode blocks cloud provider” (bezsaistes režīms bloķē mākoņa pakalpojuma sniedzēju) | Izvēlieties lokālu sākotnējo iestatījumu vai noņemiet atzīmi Offline only, ja ir paredzēts izmantot mākoni. |
+| “offline-only mode blocks cloud provider” (bezsaistes režīms bloķē mākoņa pakalpojuma sniedzēju) | Izvēlieties lokālu priekšiestatījumu vai noņemiet atzīmi Offline only, ja ir paredzēts izmantot mākoni. |
 | Rīks tiek noraidīts | Izlasiet norādīto iemeslu un apskatiet pašreizējo dokumentu. Neizdevies rīka izsaukums nav veiksmīga izmaiņa. |
 | Darbojošai lietotnei pievienots aģents nevar atvērt projektu | Atveriet to pats ar File > Open. Sesijas darbojošā lietotnē neļauj aizstāt dokumentu ar `open_project`. |
 

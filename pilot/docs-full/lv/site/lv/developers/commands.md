@@ -31,9 +31,9 @@ Piemēri: `CreateOperation`, `DeleteOperation`, `ChangeTool`, `EditOperationPara
 
 Komanda pārbauda savus ievaddatus tad, kad to izveido, nevis tad, kad to izpilda. Nepareizi veidota sagatave, tukšs uzstādījuma nosaukums vai izmaiņa, kas neko nemaina, tiek noraidīta ar `CommandError`, kurā nosaukta problēma, tāpēc nederīgi ievaddati nekad nenonāk vēsturē, un `apply` / `invert` ir vienkāršas ierakstīšanas darbības, kas nevar neizdoties pusceļā.
 
-## Komandas tiek piegādātas kopā ar MCP instrumentu
+## Komandas tiek piegādātas kopā ar MCP rīku
 
-`camcraft-cli mcp` palaiž Model Context Protocol serveri, kas ļauj MI aģentam vadīt CamCraft; tā instrumenti (mapē `crates/app/src/mcp/`) izsauc tās pašas atsaucamās komandas, ko izmanto grafiskā saskarne. Kā to palaist un lietot, aprakstīts [MI aģentu (MCP) rokasgrāmatā](@/guide/automate/mcp.md). Izmaiņu pieprasījums (pull request), kas pievieno lietotājam pieejamu komandu, pievieno arī tās MCP instrumentu vai piesaka tam turpinājuma pieteikumu (issue).
+`camcraft-cli mcp` palaiž Model Context Protocol serveri, kas ļauj MI aģentam vadīt CamCraft; tā rīki (mapē `crates/app/src/mcp/`) izsauc tās pašas atsaucamās komandas, ko izmanto grafiskā saskarne. Kā to palaist un lietot, aprakstīts [MI aģentu (MCP) rokasgrāmatā](@/guide/automate/mcp.md). Izmaiņu pieprasījums (pull request), kas pievieno lietotājam pieejamu komandu, pievieno arī tās MCP rīku vai piesaka tam turpinājuma pieteikumu (issue).
 
 ## Dzēšana atbrīvo visu
 

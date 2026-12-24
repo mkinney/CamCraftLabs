@@ -24,7 +24,7 @@ Detaļa iziet piecus soļus. Katrs solis nodod vienu lietu nākamajam.
 | 2. **CAM** | Iestata sagatavi, sagataves nostiprināšanu, instrumentus un operācijas. Ģenerē instrumenta trajektoriju, pēc tam pārbauda, vai tajā nav nevēlamu iegriezumu detaļā un sadursmju. | CamCraft | CL dati (projekta iekšienē), saglabāti kā `.cc` |
 | 3. **Post** | Pārveido neitrālo instrumenta trajektoriju vienas vadības sistēmas G koda dialektā: vārdi, skaitļu formāts, galvene, instrumenta maiņa, dzesēšanas šķidrums. | `.cps` postprocesori, ko piegādā CamCraft | G kods (`.nc` un citi paplašinājumi) |
 | 4. **Vadības sistēma** | Lasa G kodu rindu pa rindai un darbina motorus. Katrs zīmols runā savā dialektā un atsakās no tā, ko nepazīst. | PathPilot, Mach3 un Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Izpildāmā programma ar operatora iestatītajām korekcijām |
-| 5. **Machine** | Asis, vārpsta vai stieple, instrumentu mainītājs, apaļais galds. Tā izmērs un robežas nosaka, kas ir iespējams. | Tormach, Sienci AltMill, Haas | Skaidas (vai dzirksteles) |
+| 5. **Machine** | Asis, vārpsta vai stieple, instrumentu mainītājs, apaļais galds. Darbgalda izmērs un robežas nosaka, kas ir iespējams. | Tormach, Sienci AltMill, Haas | Skaidas (vai dzirksteles) |
 
 CamCraft aptver 2. un 3. soli. CAD programma aptver 1. soli. 4. un 5. solis ir darbnīcas ziņā: vadības sistēma tiek piegādāta kopā ar darbgaldu.
 
@@ -170,7 +170,7 @@ Importējot vadības sistēmas tabulu, tiek pārņemti arī tās instrumentu num
 | Mach3 frēzmašīna | Mach3 | Mach3 laika veidnes: `tormach-pcnc770.mch`, `tormach-pcnc770-s3.mch`, `tormach-pcnc1100-s1.mch`, `tormach-pcnc1100-s2.mch`, `tormach-pcnc1100-s3.mch` | `mach3.cps` | Iekļauts komplektā. Izvēlieties postprocesoru manuāli un pārbaudiet uzstādīto vadības sistēmu. |
 | Mach4 frēzmašīna | Mach4 | Īpaša faila nav | `mach4.cps` | Iekļauts komplektā |
 | Sodick ALC400G stieples EDM | **Nav apstiprināts.** Postprocesors ir rakstīts Mark 21 / EX21. | `sodick-alc400g.mch` | `sodick-wire.cps` | Iekļauts komplektā. Izvēlieties postprocesoru manuāli. Nav apstiprināts, ka ALC400G vadības sistēma atbilst Mark 21 postprocesoram. |
-| Sodick LN2W stieples EDM (AQ400L, AQ600L) | LN2W | `sodick-aq600l.mch` | `sodick-ln2w.cps` | Iekļauts komplektā. Tikai milimetros. Pirms griešanas aizstājiet tehnoloģisko vērtību piemērus (elektroerozijas režīmus, vadīklu augstumus) ar savas vadības sistēmas vērtībām. |
+| Sodick LN2W stieples EDM (AQ400L, AQ600L) | LN2W | `sodick-aq600l.mch` | `sodick-ln2w.cps` | Iekļauts komplektā. Tikai milimetros. Pirms griešanas aizstājiet tehnoloģisko vērtību piemērus (elektroerozijas režīmus, vadotņu augstumus) ar savas vadības sistēmas vērtībām. |
 | Brother HS-70A stieples EDM | Brother HS | `brother-hs70a.mch` | `brother-hs-wire.cps` | Uzmetums, nav pārbaudīts ar vadības sistēmu. Ievadiet asu gājienus un aizstājiet režīmu piemērus. Pirms pirmā griezuma izlasiet `docs/user-guide/brother-hs70a-first-test.md`. |
 
 ## Kuru postprocesoru izvēlēties?
@@ -192,7 +192,7 @@ Programma ir uzrakstīta. Pirms metāla griešanas pie vadības sistēmas jāpav
    - **Sagataves nulles punkts** (`G54` un citi) nosaka, kur atrodas detaļas nullpunkts. Atrodiet to ar malu meklētāju vai mērtaustu.
    - **Instrumentu garumus** nomēra ar pieskaršanos vai ar instrumentu mērīšanas ierīci un saglabā vadības sistēmas instrumentu tabulā pie katra instrumenta numura.
    - CamCraft iestatīšanas lapā norādīts, kādu nulles punktu un kādus instrumentus programma paredz. Skatiet [Iestatīšanas lapas](@/guide/set-up/setups.md#setup-sheets).
-3. **Pārbaudiet programmu.** Veiciet **izpildi gaisā** virs detaļas (tukšgaitas pārbaudi). Pēc tam izpildiet programmu **pa vienai rindai**, pirmajām kustībām samazinot **padeves korekciju**, un turiet roku padeves apturēšanas pogas tuvumā. Pārbaudiet pirmo iegremdēšanu un katru instrumenta maiņu, pirms ļaujat programmai darboties. Skatiet [Programmas pārbaude](@/guide/fundamentals/proving-out.md).
+3. **Pārbaudiet programmu.** Veiciet **izpildi gaisā** virs detaļas (tukšgaitas pārbaudi). Pēc tam izpildiet programmu **pa vienai rindai**, pirmajām kustībām samazinot **padeves procentu (feed override)**, un turiet roku padeves apturēšanas pogas tuvumā. Pārbaudiet pirmo iegremdēšanu un katru instrumenta maiņu, pirms ļaujat programmai darboties. Skatiet [Programmas pārbaude](@/guide/fundamentals/proving-out.md).
 
 ## Kā jūs varat palīdzēt CamCraft atbalstīt jūsu darbgaldu
 
@@ -205,7 +205,7 @@ Vairums jaunu darbgaldu un postprocesoru rodas, pateicoties īpašniekiem, kuri 
 - **Ko pieņem jūsu vadības sistēma** – saviem vārdiem. Piemēram: „tā izdod trauksmi pie G21“, „pirms vītnes griešanas tai vajag Z0“, „lokiem vajag R, nevis I/J“.
 - **Precīzi trauksmes ziņojumi** un rinda, kas izraisīja katru no tiem.
 - **Izpildes gaisā un tukšgaitas pārbaudes rezultāti** CamCraft programmām, ko jums nosūtām.
-- **Jūsu darbgalda skaitļi:** asu gājieni, vārpstas apgriezienu diapazons, instrumentu mainītāja ietilpība, rotācijas asu izkārtojums, stieples vadīklu augstumi.
+- **Jūsu darbgalda skaitļi:** asu gājieni, vārpstas apgriezienu diapazons, instrumentu mainītāja ietilpība, rotācijas asu izkārtojums, stieples vadotņu augstumi.
 
 **Lūdzu, nekopīgojiet:**
 

@@ -10,7 +10,7 @@ weight = 7
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lapa ir uzziņa par **Ūdens strūklas profils**, vienīgo veidu [operāciju](@/guide/operations/_index.md) lentes **Waterjet** grupā. Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lapu; par to, ko vispār nozīmē atteikums, skatiet [Atteikuma nolasīšana](@/guide/reference/refusals.md).
+Šī lapa ir uzziņa par **Ūdens strūklas profils**, vienīgo veidu [operāciju](@/guide/operations/_index.md) lentes **Waterjet** grupā. Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lapu; par to, ko vispār nozīmē atteikums, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 Garumi ir norādīti mm (collu dokumentā – collās), padeves – mm/min (in/min), laiks – sekundēs.
 

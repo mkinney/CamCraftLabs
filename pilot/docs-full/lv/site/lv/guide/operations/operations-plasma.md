@@ -11,7 +11,7 @@ aliases = ["guide/operations-plasma/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šī lappuse ir uzziņa par **Plasma Profile** un **Center Punch** [operāciju](@/guide/operations/_index.md) lentes grupā **Plasma**. Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lappusi; par to, ko noraidījums nozīmē vispār, skatiet [Noraidījuma lasīšana](@/guide/reference/refusals.md).
+Šī lappuse ir uzziņa par **Plasma Profile** un **Center Punch** [operāciju](@/guide/operations/_index.md) lentes grupā **Plasma**. Par pašām cilnēm un to, ko atlasa klikšķis, skatiet minēto lappusi; par to, ko noraidījums nozīmē vispār, skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md).
 
 Garumi ir mm (collu dokumentā — collās), padeves — mm/min (in/min).
 

@@ -38,8 +38,8 @@ Manifesta vērtības iestatiet augšējā līmenī, pirms āķfunkcijām. Būla 
 | `axisInversion` | Īsteno dziņa spoguļoto X/Y plūsmu, tostarp loku un kompensācijas izmaiņas. Nepieciešams arī WCS apvēršanai. |
 | `probeAxisInversion` | Īsteno pārbaudītu zondēšanu uz spoguļotām darbgalda asīm. |
 | `threadHands` | Nolasa `SpindleDirection` un ieraksta vārpstas griešanās virzienu, kas nepieciešams vītnes virzienam. |
-| `workOffsetIndex` | Saņem `WorkOffset` kā numuru, kas sākas no 1. Bez tā nobīdes 1–6 pienāk kā `G54`–`G59`. |
-| `workOffsetMax` | Lielākais atbalstītais nobīdes numurs; noklusējums ir 6. Derīga deklarācija ir vesels skaitlis no 1 līdz 1000. |
+| `workOffsetIndex` | Saņem `WorkOffset` kā numuru, kas sākas no 1. Bez tā nulles punkti 1–6 pienāk kā `G54`–`G59`. |
+| `workOffsetMax` | Lielākais atbalstītais nulles punkta numurs; noklusējums ir 6. Derīga deklarācija ir vesels skaitlis no 1 līdz 1000. |
 | `failOnWarning` | `true` noraida visu programmu, ja dzinis vai skripts ziņo par brīdinājumu. |
 | `continuousThreading` | Īsteno skaidas laušanas iegremdējumus kā vienu sinhronizētu ķēdi. Vadības sistēmas rokasgrāmatā jābūt norādītam, ka sinhronizācija pāri secīgiem blokiem tiek atbalstīta. |
 | `taperThreading` | Nolasa `TaperThread` un vītnes `Taper` (diametra izmaiņa uz garuma vienību gar vītni) un ieraksta konusveida vītni ar vadības sistēmas konusa vārdiem (`G32 X Z F` gājieni vai `G76` vārds `R` Fanuc virpas postprocesorā). Bez tā konusveida vītni noraida, to nekad neizvada kā taisnu. |
@@ -66,7 +66,7 @@ Manifesta vērtības iestatiet augšējā līmenī, pirms āķfunkcijām. Būla 
 | `wcsRotation` | Realizē WCS pagriešanu vadības sistēmas pusē. Darbgaldam arī jānorāda koordinātu pagriešanas atbalsts. |
 | `toolChangeMacros` | Neobligātas `{before: "...", after: "..."}` NC virknes ap pirmo instrumenta maiņu un katru atšķirīgu instrumenta numuru. Atkārtoti instrumentu numuri tāpat izsauc āķi. |
 
-Definējiet `workOffsetName(n)`, lai lietotāja saskarnē parādītu vadības sistēmas nosaukumu indeksētajai nobīdei `n`. Tas ir attēlošanas palīgs, nevis kustības āķis. Uzstādījumā ar detaļu vārpstā postprocesors katru sekciju izvada ar tās instrumenta galda pozīcijas sagataves nulles punktu, nevis ar uzstādījuma sagataves nulles punkta vietu. Atteikumā par pagrieztu sagataves nulles punktu ir nosaukts šis pozīcijas vārds. NC simulācija dara to pašu aktīvam uzstādījumam ar detaļu vārpstā: programma, kurā norādīts pozīcijas vārds, tiek noraidīta, atteikumā nosaucot konkrētos elementus (vārdu, galda instrumentu un uzstādījumu, un izsaucēja dots nulles punkts šo atteikumu neatceļ), un vārds, ko nenorāda neviena izmantotā pozīcija, tiek noraidīts kā neatbilstība, kurā nosaukti pozīciju vārdi. Postprocesors šādu sekciju izvieto XZ meridiānā un spoguļo `+X` pozīciju, ko simulācijas koordinātu sistēma nevar apgriezt atpakaļ. Postprocesora izvadītais G-kods nemainās. Pagriezts sagataves nulles punkts uzstādījumā ar detaļu vārpstā tiek noraidīts, norādot iemeslu: galda pozīcijas sekcija ir detaļas novietojums, skatoties no instrumenta, kas atrodas uz galda, un tajā nav WCS pagrieziena. NC simulācija noraida arī pagrieztu WCS, jo tā attēlo tikai nepagrieztu (ar asīm saskaņotu) WCS (sākumpunkts un ass zīme, bez pagrieziena).
+Definējiet `workOffsetName(n)`, lai lietotāja saskarnē parādītu vadības sistēmas nosaukumu indeksētajam nulles punktam `n`. Tas ir attēlošanas palīgs, nevis kustības āķis. Uzstādījumā ar detaļu vārpstā postprocesors katru sekciju izvada ar tās instrumenta galda pozīcijas sagataves nulles punktu, nevis ar uzstādījuma sagataves nulles punkta vietu. Atteikumā par pagrieztu sagataves nulles punktu ir nosaukts šis pozīcijas vārds. NC simulācija dara to pašu aktīvam uzstādījumam ar detaļu vārpstā: programma, kurā norādīts pozīcijas vārds, tiek noraidīta, atteikumā nosaucot konkrētos elementus (vārdu, galda instrumentu un uzstādījumu, un izsaucēja dots nulles punkts šo atteikumu neatceļ), un vārds, ko nenorāda neviena izmantotā pozīcija, tiek noraidīts kā neatbilstība, kurā nosaukti pozīciju vārdi. Postprocesors šādu sekciju izvieto XZ meridiānā un spoguļo `+X` pozīciju, ko simulācijas koordinātu sistēma nevar apgriezt atpakaļ. Postprocesora izvadītais G-kods nemainās. Pagriezts sagataves nulles punkts uzstādījumā ar detaļu vārpstā tiek noraidīts, norādot iemeslu: galda pozīcijas sekcija ir detaļas novietojums, skatoties no instrumenta, kas atrodas uz galda, un tajā nav WCS pagrieziena. NC simulācija noraida arī pagrieztu WCS, jo tā attēlo tikai nepagrieztu (ar asīm saskaņotu) WCS (sākumpunkts un ass zīme, bez pagrieziena).
 
 Nedeklarēts `serves` neatļauj plazmas vai EDM darbus. Citos darbgaldos lietotne pārbauda arī to, vai postprocesors izmanto frēzēšanas vai virpošanas dialektu.
 
@@ -88,8 +88,8 @@ Inicializācija ielādē skriptu, pārbauda opcijas un atbalstītās koordinātu
 | Kompensācija | `onRadiusCompensation(side)`, kur side ir `left`, `right` vai `off`. |
 | Vītnes cikla robežas | `onThreadCycle()` un `onThreadCycleEnd()`. Tiešie kustību darba gājieni joprojām seko; postprocesoram, kas izmanto iebūvētu ciklu, šie gājieni pašam jāatfiltrē. |
 | Detaļas pārvietošana | `onPartLoading()`, `onPartUnloading()`, `onPartTransfer()`. |
-| Mērījuma pieprasījums | `onProbe()`. Tas ir nošķirts no skenēšanas kustības. |
-| Skenēšanas kustība un rezultāts | `onProbeMove()`, `onProbeRetreat()`, `onProbeGuard()`, `onProbeResult()`. |
+| Mērījuma pieprasījums | `onProbe()`. Tas ir nošķirts no zondēšanas kustības. |
+| Zondēšanas kustība un rezultāts | `onProbeMove()`, `onProbeRetreat()`, `onProbeGuard()`, `onProbeResult()`. |
 | Plazmas galvene un deglis | `onPlasma()`, `onTorchOn()`, `onTorchOff()`. |
 | Atzīme | `onMark()`: viena atzīme punktā, kur beidzās pēdējais kustības ieraksts, zem `PLASMA` galvenes, kurā norādīts `MARK<ms>`. `properties.MarkDwell` ir laiks sekundēs. `properties.MarkHead` ir `torch` vai `marker`; ja tas ir `marker`, `machine.markingHead` dod `dx`, `dy` (mm), `on` un `off` vai arī ir `null`, ja darbgalda apraksta failā nav norādīta marķēšanas galva. Dzinis noraida `MARK`, ja skriptā nav `onMark`, ja neviena galvene nenorāda aiztures laiku vai ja deglis ir aizdedzināts. |
 | Plazmas THC bloķēšana | `onThcOff()` ieslēdz augstuma regulēšanas bloķēšanu pirms tās pirmās kustības. `onThcOn()` izbeidz bloķēšanu pēc tās pēdējās kustības. Abiem āķiem nav argumentu. |
@@ -98,7 +98,7 @@ Inicializācija ielādē skriptu, pārbauda opcijas un atbalstītās koordinātu
 | Ūdens griešanas strūkla | `onJetOn()` un `onJetOff()`: strūkla atveras pirms nākamā kustības ieraksta un aizveras pēc iepriekšējā, zem sekcijas `WATERJET` galvenes. |
 | Programmas beigas | `onClose()` |
 
-Šo kustību vai ciklu atfiltrē tikai burtiska vērtība `false` no `onCommand`. Dzinis saskaita atfiltrētos ierakstus un parāda tos trasējumā. Atfiltrēta kustība nepārvieto dziņa pozīciju: nākamais ieraksts sākas pēdējā punktā, ko programma ir ierakstījusi. Atfiltrēts cikls joprojām sāk nākamo ķēdi pie urbuma (X, Y, R). Programma ar atfiltrētu ierakstu ir nepilnīga. Lietotne to noraida un neraksta failu; atteikumā norādīts skaits un katrs postprocesora `message()`. Arī rīks `post` to noraida, ja vien nenorādāt `--allow-swallowed`. Dzīves cikla āķi, tostarp skenēšanas un degļa notikumi, apiet `onCommand`. Vairums āķu var nebūt, taču dzinis noraida trūkstošus kompensācijas, aizsargātas skenēšanas vai degļa vadības āķus, kad parādās šie ieraksti. THC bloķēšanai un nosauktajiem signāliem ir nepieciešami abi pāra āķi un aizdedzināts deglis. Citai neatbalstītai darbībai jāizsauc `message()` ar skaidru iemeslu.
+Šo kustību vai ciklu atfiltrē tikai burtiska vērtība `false` no `onCommand`. Dzinis saskaita atfiltrētos ierakstus un parāda tos trasējumā. Atfiltrēta kustība nepārvieto dziņa pozīciju: nākamais ieraksts sākas pēdējā punktā, ko programma ir ierakstījusi. Atfiltrēts cikls joprojām sāk nākamo ķēdi pie urbuma (X, Y, R). Programma ar atfiltrētu ierakstu ir nepilnīga. Lietotne to noraida un neraksta failu; atteikumā norādīts skaits un katrs postprocesora `message()`. Arī rīks `post` to noraida, ja vien nenorādāt `--allow-swallowed`. Dzīves cikla āķi, tostarp zondēšanas un degļa notikumi, apiet `onCommand`. Vairuma āķu var nebūt, taču dzinis noraida trūkstošus kompensācijas, aizsargātas zondēšanas vai degļa vadības āķus, kad parādās šie ieraksti. THC bloķēšanai un nosauktajiem signāliem ir nepieciešami abi pāra āķi un aizdedzināts deglis. Citai neatbalstītai darbībai jāizsauc `message()` ar skaidru iemeslu.
 
 ## Ievades ieraksti
 
@@ -120,10 +120,10 @@ Inicializācija ielādē skriptu, pārbauda opcijas un atbalstītās koordinātu
 | `THREAD …` / `THREAD END` | Iebūvētā vītnes griešanas cikla apraksts ap tieši norādītiem darba gājieniem. Obligātie vārdi ir uzskaitīti tālāk. |
 | `PART LOAD [ADVANCE i]`, `PART UNLOAD`, `PART TRANSFER from to` | Detaļas pārvietošana; pārneses pozīcijas numurē no 1. |
 | `PROBE i` | Mērījuma pielaides pieprasījums. |
-| `GUARD x y z F feed` | Aizsargāta skenēšanas zondes pozicionēšana ar apstāšanos pie saskares. |
-| `TOUCH x y z EXPECT x y z F feed M index` | Skenēšanas mērķis, gaidāmais nostrādes punkts, padeve un mērījuma indekss. Ja mērījuma nav, lietojiet `-`. |
+| `GUARD x y z F feed` | Aizsargāta zondes pozicionēšana ar apstāšanos pie saskares. |
+| `TOUCH x y z EXPECT x y z F feed M index` | Zondēšanas mērķis, gaidāmais nostrādes punkts, padeve un mērījuma indekss. Ja mērījuma nav, lietojiet `-`. |
 | `RETREAT dx dy dz EXPECT x y z F feed` | Inkrementāla atvirzīšanās pēc zondes nostrādes, gaidāmais galapunkts un padeve. |
-| `FOUND SET n TOL tol AXIS letter expected index…` / `FOUND CONFIRM TOL tol AXIS letter expected index…` | Skenēšanas rezultāts: iestatīt nobīdi n (0–5) vai tikai apstiprināt. Izmērītajām asīm atkārtojiet AXIS grupas. |
+| `FOUND SET n TOL tol AXIS letter expected index…` / `FOUND CONFIRM TOL tol AXIS letter expected index…` | Zondēšanas rezultāts: iestatīt nulles punktu n (0–5) vai tikai apstiprināt. Izmērītajām asīm atkārtojiet AXIS grupas. |
 | `PLASMA KERF… [CONTROL] [PIERCE…] [CUTH…] [DELAY…] [AUTOFEED] [REVERSED]` | Sekcijas griezuma platums, augstumi, aizture, kompensācija un padeves režīms. Nenorādītie augstumi un aizture ir vadības sistēmas automātikas ziņā. |
 | `TORCH ON Cid OUTER` / `INNER` / `OPEN`, pēc izvēles `PARENTid SMALLfactor` | Sākt kontūru; SMALL ir padeves koeficients, reizināts ar 1000. |
 | `TORCH OFF Cid` | Beigt to pašu kontūru. Kamēr deglis ir aizdedzināts, ātrā pārvietošana nav atļauta. |
@@ -162,10 +162,10 @@ Ciklu veidi ir `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, `B
 | `LinearMovementIncludeOpts` | `{L:[1]}` iegremdēšanas kustībām. |
 | `EndX`, `EndY`, `EndZ`, `MajorDiameter`, `MinorDiameter`, `Lead`, `ThreadHeight`, `FirstDepth`, `MinimumDepth`, `FinishAllowance`, `InfeedAngle`, `SpringPasses`, `PullOut` | Vītnes cikla galapunkts un izmēri. Leņķi ir grādos, garumi mm. |
 | `Alternating`, `RepeatEachDepth`, `ChipBreakDips` | Vītnes cikla loģiskās vērtības. Arī iepriekšējs PARAM var nosaukt ChipBreakDips. |
-| `SetWorkOffset` | Skenēšanas rezultāta mērķis: **skaitot no 0**, 0–5 atbilst G54–G59; -1 neiestata nevienu. Tas atšķiras no WorkOffset. |
-| `ExpectX`, `ExpectY`, `ExpectZ`, `Feed`, `Measure` | Skenēšanas pieskāriena nominālais nostrādes punkts mm, skenēšanas padeve mm/min un mērījuma indekss (-1, ja nav). Arī skenēšanas aizsargkustība izmanto Feed. |
-| `DeltaX`, `DeltaY`, `DeltaZ` | Skenēšanas sistēmas atkāpšanās inkrementālā kustība mm. Tās EXPECT punkts atjaunina dziņa pozīciju. |
-| `Axes` | Skenēšanas rezultātu masīvs ar `{Axis, Expected, Measures}`: ass burts, sagaidāmā koordināta mm un mērījumu indeksi. |
+| `SetWorkOffset` | Zondēšanas rezultāta mērķis: **skaitot no 0**, 0–5 atbilst G54–G59; -1 neiestata nevienu. Tas atšķiras no WorkOffset. |
+| `ExpectX`, `ExpectY`, `ExpectZ`, `Feed`, `Measure` | Zondēšanas pieskāriena nominālais nostrādes punkts mm, zondēšanas padeve mm/min un mērījuma indekss (-1, ja nav). Arī zondēšanas aizsargkustība izmanto Feed. |
+| `DeltaX`, `DeltaY`, `DeltaZ` | Zondes atkāpšanās inkrementālā kustība mm. Tās EXPECT punkts atjaunina dziņa pozīciju. |
+| `Axes` | Zondēšanas rezultātu masīvs ar `{Axis, Expected, Measures}`: ass burts, sagaidāmā koordināta mm un mērījumu indeksi. |
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | Griezuma platums mm; `control`/`computer`; neobligāti augstumi mm un aizture sekundēs; `auto`/`stated`; apgriezts virziens. Tiek notīrīts pie ENDSECTION. |
 | `Contour`, `ContourRole`, `ParentContour`, `SmallHole` | Degļa kontūras identifikators, `outer`/`inner`/`open`, neobligāta vecākkontūra un padeves koeficients. |
 | `EdmCondition`, `WireSide` | Stieples režīma iestatījumu kopas identifikators un `die`/`punch` komentārs. Stieples kustības apraksta stieples centra trajektoriju. |
@@ -212,7 +212,7 @@ Lietotne pārbauda dokumentu pirms postprocesora palaišanas. Tā noraida arī j
 | `fix the tool before posting` | Trūkstošs vai nepiemērots instruments. Pirms ģenerēšanas izvēlieties derīgu instrumentu. |
 | `no toolpath yet - generate it first` | Ģenerējiet nosaukto operāciju. |
 | `inputs moved since generation - regenerate before posting` | Ir mainījušies ievaddati. Ģenerējiet operāciju no jauna un pārbaudiet to. |
-| `post blocked -` un tam sekojošas pārbaudes problēmas | Novērsiet nosaukto nevēlamas instrumenta iegriešanās detaļā, sadursmes, ierobežojuma, sagataves nostiprināšanas, pārskatīšanas vai uzstādījuma problēmu. Skatiet [Atteikuma nolasīšana](@/guide/reference/refusals.md). |
+| `post blocked -` un tam sekojošas pārbaudes problēmas | Novērsiet nosaukto nevēlamas instrumenta iegriešanās detaļā, sadursmes, ierobežojuma, sagataves nostiprināšanas, pārskatīšanas vai uzstādījuma problēmu. Skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md). |
 | Darbgalda veida un postprocesora neatbilstība; `serves` | Izvēlieties postprocesoru faktiskajam darbgalda veidam. Pielāgotam postprocesoram jānorāda veidi, kurus tas realizē. |
 | Programmas mērvienība / `programUnits` | Izvēlieties atbalstītu programmas mērvienību vai šai mērvienībai pārbaudītu postprocesoru. |
 | `EndUnits` / `endUnits` | Noņemiet pieprasīto mērvienību maiņu beigās vai izmantojiet postprocesoru, kas to realizē. |
@@ -226,16 +226,16 @@ Lietotne pārbauda dokumentu pirms postprocesora palaišanas. Tā noraida arī j
 | `does not declare workOffsetIndex` / `expresses work offsets 1-… only` | Izvēlieties nobīdi, ko atbalsta vadības sistēma/postprocesors, vai izmantojiet postprocesoru, kas to atbalsta. |
 | `axisInversion` / `probeAxisInversion` / atteikums invertētas ass dēļ | Izmantojiet postprocesoru, kas pārbaudīts faktiskajai asu konfigurācijai. Izlabojiet neatbalstītu darbgalda ass definīciju. |
 | `WcsRotation Control` / `wcsRotation` | Izmantojiet Bake into XY vai atbalstītu vadības sistēmu un postprocesoru. Rotāciju vadības sistēmā nevar apvienot ar invertētām asīm. |
-| `on a rotated work offset is not supported` | Nosauktajai skenēšanas, EDM, vītņgriešanas, dzenamā instrumenta, rotācijas ass vai ne-XY loka darbībai izmantojiet nepagrieztu uzstādījumu. |
+| `on a rotated work offset is not supported` | Nosauktajai zondēšanas, EDM, vītņgriešanas, dzenamā instrumenta, rotācijas ass vai ne-XY loka darbībai izmantojiet nepagrieztu uzstādījumu. |
 | `does not define onRadiusCompensation` | Izmantojiet datora kompensāciju vai realizējiet vadības sistēmas kompensācijas āķus un drošas pieejas un atejas kustības. |
-| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` vai `onProbeResult` | Izmantojiet postprocesoru ar nepieciešamo aizsargātās skenēšanas protokolu. Parasta padeve nav drošs aizstājējs. |
+| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` vai `onProbeResult` | Izmantojiet postprocesoru ar nepieciešamo aizsargātās zondēšanas protokolu. Parasta padeve nav drošs aizstājējs. |
 | `wireEdm` / `does not serve a sinker EDM` | Izvēlieties pareizo EDM postprocesoru un norādiet tam darbgalda režīmu iestatījumu/kodu datus. |
 | Degļa/galvenes/kontūras brīdinājums | Izlabojiet plūsmu: viena galvene, savstarpēji atbilstoši ON/OFF identifikatori, nekādas ātrās pārvietošanas, kamēr deglis deg, un neviens deglis nedrīkst degt sadaļas vai programmas beigās. Realizējiet abus degļa āķus. |
 | `post blocked - … warning(s)` | Apskatiet katru brīdinājumu, arī plūsmas WARN un skripta message izsaukumus. Novērsiet cēloni un palaidiet postprocesoru vēlreiz. |
 | `post engine:` / skripta kļūda / parsēšanas kļūda | Izlabojiet nosaukto pirmkoda rindu, ievades ierakstu, opciju vai darbgalda datus. |
 | `post output line limit exceeded` / cilpas vai rekursijas ierobežojums | Novērsiet nekontrolētu izvēršanos vai rekursiju. Neizmantojiet nepilnīgu izvadi. |
 
-Postprocesori var atteikt arī konkrētas vadības sistēmas ierobežojumu dēļ: vārpstas ātrums, droša atvirzīšana, drošs attālums virs sagataves, fiksētā cikla padeve, vītņurbšanas atbalsts vai EDM režīma iestatījumu kopa. Izmantojiet nosaukto faktu, lai izlabotu darbgalda datus vai operāciju. Saglabājiet atteikumu, kamēr vadības sistēmas darbība nav apstiprināta.
+Postprocesori var atteikt arī konkrētas vadības sistēmas ierobežojumu dēļ: vārpstas ātrums, droša atvirzīšana, drošais augstums, fiksētā cikla padeve, vītņurbšanas atbalsts vai EDM režīma iestatījumu kopa. Izmantojiet nosaukto faktu, lai izlabotu darbgalda datus vai operāciju. Saglabājiet atteikumu, kamēr vadības sistēmas darbība nav apstiprināta.
 
 ## Postprocesora palaišana atsevišķi
 

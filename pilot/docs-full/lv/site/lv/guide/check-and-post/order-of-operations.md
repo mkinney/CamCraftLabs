@@ -50,7 +50,7 @@ Tāpēc operācijas pārvietošana var mainīt to, ko dara cita operācija. Pēc
 
 ### Atteikumi, kas atkarīgi no secības
 
-CamCraft drīzāk atsakās, nekā griež pēc sliktas programmas (skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md)). Daži atteikumi izriet no secības, jo tie vērtē griezējinstrumentu pret materiālu, kas tajā brīdī vēl ir palicis:
+CamCraft drīzāk atsakās, nekā griež pēc sliktas programmas (skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md)). Daži atteikumi izriet no secības, jo tie vērtē griezējinstrumentu pret materiālu, kas tajā brīdī vēl ir palicis:
 
 - Urbis, kura spirālveida rieva nesniedzas līdz cauruma dibenam, tiek noraidīts ar tādu ziņojumu kā "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (instrumenta ... spirālveida rieva sniedzas ... mm; aiz šīs robežas kāts ar padevi ieiet atlikušajā nenogrieztajā materiālā, un tā ir sadursme). Tā kā pārbaude nolasa iepriekšējo operāciju atstāto sagatavi, urbšanas pārvietošana aiz kabatas, kas pazemināja virsmu, var atteikumu novērst, bet pārvietošana pirms kabatas var to atjaunot.
 - Kāts vai turētājs, kas atrodas brīvā telpā, jo kāda šī paša uzstādījuma iepriekšējā operācija tur ir noņēmusi materiālu, netiek atzīts par pārkāpumu. CamCraft katru kāta vai turētāja pārkāpumu vēlreiz pārbauda pret to, ko iepriekšējās operācijas ir atstājušas, tāpat kā ātrgaitas kustībām un iegremdēšanai. Pārkāpums paliek spēkā ātrgaitas kustībai, kustībai ar sasvērtu instrumentu un cikla pirmajai kustībai, kā arī visur, kur iepriekšējo materiālu nevar nolasīt. Turētājs virs materiāla, kas vēl stāv, joprojām tiek noraidīts.
@@ -91,7 +91,7 @@ Kāpēc otrā secība ir labāka:
 - Plaknes frēzēšana tiek pārcelta uz sākumu, tāpēc katru nākamo dziļumu mēra no nofrēzētās augšas.
 - Kabatas apstrāde ir sadalīta rupjapstrādē un pēc tam tīrapstrādē. Lielā frēze noņem lielāko daļu materiāla, bet mazā tikai notīra atlikumu un veic tīrapstrādi, nevis mazā frēze dara visu.
 - Caurumus urbj pēc kabatas, tāpēc urbi nepārtrauc kabatas siena pēc rupjapstrādes, un tā izmantojamo garumu pārbauda pret virsmu, kas tagad ir izveidota.
-- Fāzīti apstrādā pēdējo, kad augšējā gala virsma un kabatas malas, ko tā nošķeļ, ir pabeigtas, tāpēc neviens vēlāks gājiens uz tās neatstāj atskabargu.
+- Fāzīti apstrādā pēdējo, kad augšējā gala virsma un kabatas malas, kurām tā noņem asumu, ir pabeigtas, tāpēc neviens vēlāks gājiens uz tās neatstāj atskabargu.
 - Lielie instrumenti strādā pirmie, bet smalkā tīrapstrāde notiek pēdējā.
 
 Lai no pirmā saraksta iegūtu otro, pārvietojiet „Augšējās gala virsmas apstrāde” un kabatas rupjapstrādi uz augšu, pēc tām kabatas tīrapstrādi un urbšanu, bet „Ārējās malas fāzīte” uz beigām. Pēc tam pirms postprocesēšanas veiciet simulāciju un pārbaudiet rezultātu.

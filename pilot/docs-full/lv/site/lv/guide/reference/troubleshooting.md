@@ -235,7 +235,7 @@ Postprocesora palaišana un **Verify** veic šo pārbaudi vēlreiz attiecībā p
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Nozīme.** Operācija 2D Pocket, 2D Adaptive vai 2D Offset, kuras avots ir sagatave un kura apstrādā apkārt saglabājamajam detaļas materiālam, pēc apgabala ierobežojumu un gludapstrādei atstātā materiāla ņemšanas vērā nekur sagataves joslā nevar novietot griezējinstrumentu. Taisnstūrveida joslai starp sagatavi un detaļu ziņojumā ir iekļauts `(minimum side width <w>)`; izliektām, ieliektām vai vairāku salu joslām šis platums netiek norādīts. Visi garumi ir dokumenta mērvienībās.
+**Nozīme.** Operācija 2D Pocket, 2D Adaptive vai 2D Offset, kuras avots ir sagatave un kura apstrādā apkārt saglabājamajam detaļas materiālam, pēc apgabala ierobežojumu un gludapstrādei atstātā materiāla ņemšanas vērā nekur sagataves joslā nevar novietot griezējinstrumentu. Taisnstūrveida joslai starp sagatavi un detaļu ziņojumā ir iekļauts `(minimum side width <w>)`; liektām, ieliektām vai vairāku salu joslām šis platums netiek norādīts. Visi garumi ir dokumenta mērvienībās.
 
 **Risinājums.** Izmantojiet mazāku instrumentu, palieliniet sagataves uzlaidi lapā Setup > Stock, samaziniet gludapstrādei atstāto materiālu vai arī apstrādājiet detaļas ārpusi ar kontūru frēzēšanas operāciju **2D Contour**.
 

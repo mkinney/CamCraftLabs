@@ -264,13 +264,13 @@ Operācijai `Contour` komandas `add_operation` un `edit_operation` pieņem neobl
 
 ### MCP rīku uzziņa un lokālā modeļa uzvedne
 
-`camcraft-cli mcp reference` izdrukā Markdown tabulu ar visiem MCP rīkiem, to argumentiem un pilnu aprakstu. Tā nolasa to pašu tabulu, ko `tools/list`, tāpēc nekad nav novecojusi. `camcraft-cli mcp prompt` izdrukā kompaktu uzvedni lokālam modelim (piemēram, ar Ollama, LM Studio vai `llama-server`): darba noteikumus un pēc tam pa vienai rindai katram rīkam. AI Chat paneļa sākotnējais iestatījums Local Prompt-JSON nosūta tos pašus noteikumus.
+`camcraft-cli mcp reference` izdrukā Markdown tabulu ar visiem MCP rīkiem, to argumentiem un pilnu aprakstu. Tā nolasa to pašu tabulu, ko `tools/list`, tāpēc nekad nav novecojusi. `camcraft-cli mcp prompt` izdrukā kompaktu uzvedni lokālam modelim (piemēram, ar Ollama, LM Studio vai `llama-server`): darba noteikumus un pēc tam pa vienai rindai katram rīkam. AI Chat paneļa priekšiestatījums Local Prompt-JSON nosūta tos pašus noteikumus.
 
 ### Izlīdzināšana un sākumpunkti
 
 `align_part_cylinder` pieņem cilindriskas sienas izvēli `pick` no `list_features`. Izvēlieties `target: "x"`, `"y"` vai `"z"` (noklusējums Z). Neobligātais `flip` apvērš asi; `angle_deg` pagriež izlīdzināto detaļu ap to. Tas maina detaļas izlīdzinājumu, nevis WCS.
 
-`place_setup_origin` saglabā WCS pagriezienu. Iestatiet `source` uz `model_box` vai `stock_box` kopā ar `point: "corner"` vai `"centre"`. Izmantojiet `source: "vertex"` ar virsotnes izvēli `pick`, lai to novietotu uz modeļa elementa. Abi instrumenti pieņem nosauktu `setup`; ja tas nav norādīts, tiek izmantots aktīvais uzstādījums. Katra izmaiņa ir viens atsaukšanas solis.
+`place_setup_origin` saglabā WCS pagriezienu. Iestatiet `source` uz `model_box` vai `stock_box` kopā ar `point: "corner"` vai `"centre"`. Izmantojiet `source: "vertex"` ar virsotnes izvēli `pick`, lai to novietotu uz modeļa elementa. Abi rīki pieņem nosauktu `setup`; ja tas nav norādīts, tiek izmantots aktīvais uzstādījums. Katra izmaiņa ir viens atsaukšanas solis.
 
 ### Postprocesora opcijas
 
@@ -294,7 +294,7 @@ Atbildē ir posmu un kustību skaits, ar paraugpunktiem aprēķinātā sagatave 
 
 `save_post_script {"file":"my-post","source":"..."}` saglabā mapē `CAMCRAFT_POSTS` vai mapē `camcraft/posts` lietotāja datu mapē. Norādiet tikai faila nosaukumu. Lai aizstātu esošu failu, izmantojiet `"overwrite": true`. Darbojošās lietotne pirms postprocesora saglabāšanas vai izvēles pieprasa apstiprinājumu. Lai atļautu saglabāšanu, palaidiet bezgrafikas (headless) serveri (`camcraft-cli mcp`) ar `--allow-post-save`.
 
-`get_readback {}` izpilda dokumentam piemontēto postprocesoru, neierakstot failu. Tas var pārbaudīt vienu programmu no iebūvētā Heidenhain Klartext postprocesora atbalstītā koordinātu sistēmā. Konsultatīvajā pārskatā ir `verdict`, `blocks_post`, `findings` un izlaisto konstatējumu skaits (`more`). Katrā konstatējumā norādīts noteikums, nopietnības pakāpe, programmas rinda vai `null` un ziņojums. Neatbalstītai izvadei spriedums ir `not-checked`, un pārskatā norādīts iemesls. Ja postprocesors noraida programmu, instruments atgriež šo atteikumu. `post` atbildē ir `readback` pārskats par tā ierakstīto programmu, arī tad, ja izmantota postprocesora aizstāšana.
+`get_readback {}` izpilda dokumentam piemontēto postprocesoru, neierakstot failu. Tas var pārbaudīt vienu programmu no iebūvētā Heidenhain Klartext postprocesora atbalstītā koordinātu sistēmā. Konsultatīvajā pārskatā ir `verdict`, `blocks_post`, `findings` un izlaisto konstatējumu skaits (`more`). Katrā konstatējumā norādīts noteikums, nopietnības pakāpe, programmas rinda vai `null` un ziņojums. Neatbalstītai izvadei spriedums ir `not-checked`, un pārskatā norādīts iemesls. Ja postprocesors noraida programmu, rīks atgriež šo atteikumu. `post` atbildē ir `readback` pārskats par tā ierakstīto programmu, arī tad, ja izmantota postprocesora aizstāšana.
 
 <a id="agie-nominal-inspection"></a>
 
@@ -306,7 +306,7 @@ Izsauciet `export_agie_inspection` ar saglabātās operācijas nosaukumu un jaun
 
 Importējiet ISO ģeometriju un skripta importa laikā turiet tās SBR failu blakus SBL failam. Izveidojiet jaunu sagatavi un pārliecinieties, ka darba soļu skaits ir nulle. Paša darbgalda izveidotajai sagatavei garums un platums ir nulle, jo fiziskās sagataves XY izmēri nav zināmi. Kontūra izmanto projekta darba nulles punktu. Fiziskās sagataves Z izmērs un asu gājiens bez norādītiem darbgalda ierobežojumiem paliek nepārbaudīti. Darbā izvēlēta vadības sistēmas noklusējuma perpendikulārā pievirze. Nostiprinājums, faktiskās ieiešanas un izejas trajektorijas un spēkā esošie erozijas iestatījumi paliek nepārbaudīti.
 
-Nepieslēgtā (offline) Classic 2S darbgaldā darba formālā pārbaude ziņo par nedefinētu tehnoloģiju (`Technologie: te definiëren`). Visas sagataves pārbaude ziņo arī, ka tās izmēri ir pārāk mazi (`Dimensions X, Y, Z: Waarde te laag`), jo pārbaudes sagatavei nezināmā garuma un platuma vietā ierakstīta nulle.
+Bezsaistes (offline) Classic 2S sistēmā darba formālā pārbaude ziņo par nedefinētu tehnoloģiju (`Technologie: te definiëren`). Visas detaļas pārbaude ziņo arī, ka tās izmēri ir pārāk mazi (`Dimensions X, Y, Z: Waarde te laag`), jo pārbaudes detaļai nezināmā garuma un platuma vietā ierakstīta nulle.
 
 ### Simulācijas uzdevums
 
@@ -361,13 +361,13 @@ Logā ir dokojams panelis, kurā var sarunāties ar AI modeli, neizejot no lieto
 Ko piedāvā panelis:
 
 - **Provider** un **Model**. Nodrošinātāji ir Anthropic (Cloud), OpenAI (ChatGPT models), Gemini (Cloud), Offline local (Ollama), Local Prompt-JSON un Local Q&A (Read-Only). **Choose model** uzskaita nodrošinātāja modeļus. Rindas zem tā norāda, kur nodrošinātājs darbojas un ko modelis spēj.
-- **Offline only** noraida jebkuru mākoņa sākotnējo iestatījumu, pirms kaut kas tiek nosūtīts.
+- **Offline only** noraida jebkuru mākoņa priekšiestatījumu, pirms kaut kas tiek nosūtīts.
 - **Attach selection** kopā ar uzvedni nosūta jūsu pašreizējo atlasi. Tā ir izslēgta, līdz to atzīmējat. **Attach screenshot** ir atspējota: panelī norādīts, ka skatloga ekrānuzņēmuma uzņemšana nav pieejama.
 - **Prompt** lauks ar **Send** un **Cancel**. Katrs rīks, ko modelis izsauc, tiek parādīts kā kartīte ar tā statusu.
 - Modelis ar rīkiem lielāko daļu no tiem palaiž tieši, bet vispirms lūdz atļauju rīkam, kas veic postprocesēšanu, kaut ko dzēš (katrs `delete_` rīks), aizstāj dokumentu, lasa vai raksta failu (jebkurš izsaukums ar `path` vai `output`) vai maina mašīnu, postprocesoru, abās pusēs balstīto sasveramo rotācijas galdu, lokšņu uzdevumu, režīmu, kurā detaļa ir vārpstā, vai sagataves nostiprināšanas nominālvērtību. Piemēri: **post**, **open_project**, **save_project**, **import_model**, **import_tool_library**, **export_tool_library** un **load_machine**. Lokāls modelis bez rīkiem un **Local Prompt-JSON** lūdz atļauju pirms katra rīka, kas maina dokumentu. **Local Q&A (Read-Only)** nepalaiž nevienu rīku un rāda paziņojuma joslu. Pieprasījuma logā parādās **Confirmation required**, rīks un tā argumenti ar **Allow** un **Deny**. Deny paziņo modelim, ka lietotājs atteica.
 - **Undo Turn** ar vienu klikšķi atceļ visas viena tērzēšanas gājiena izmaiņas. Tā ir atspējota un atsakās darboties, tiklīdz pēc tam esat veicis izmaiņu ar roku.
 
-Vietējais darbvirsmas panelis savienojas ar mākoņa nodrošinātājiem un lokālo Ollama. Atslēgas vispirms ņem no vides mainīgajiem vai no operētājsistēmas atslēgu krātuves, izmantojot **Set API key...** panelī. Visi paneļa lokālie sākotnējie iestatījumi izmanto Ollama, un panelī nav galapunkta lauka. Par nodrošinātāja iestatīšanu, ārējiem klientiem, pašreizējiem ierobežojumiem un četriem izstrādātiem CAM uzdevumu piemēriem skatiet [AI lietošana ar CamCraft](@/guide/automate/ai.md).
+Darbvirsmas lietotnē iebūvētais panelis savienojas ar mākoņa nodrošinātājiem un lokālo Ollama. Atslēgas vispirms ņem no vides mainīgajiem vai no operētājsistēmas atslēgu krātuves, izmantojot **Set API key...** panelī. Visi paneļa lokālie priekšiestatījumi izmanto Ollama, un panelī nav galapunkta lauka. Par nodrošinātāja iestatīšanu, ārējiem klientiem, pašreizējiem ierobežojumiem un četriem izstrādātiem CAM uzdevumu piemēriem skatiet [AI lietošana ar CamCraft](@/guide/automate/ai.md).
 
 ## Atsaukšana un atsaukto izmaiņu atjaunošana
 
@@ -375,7 +375,7 @@ Katrs rīks, kas veic izmaiņas, ir viens atsaukšanas solis, un `undo` / `redo`
 
 ## Atteikumi
 
-Rīks, kas nevar izdarīt prasīto, atbild ar kļūdu, kurā nosaukts rīks un iemesls, piemēram, `edit_operation: ...`, un dokuments paliek nemainīts. Rīkam nezināms arguments tiek noraidīts, nevis ignorēts, tāpēc drukas kļūda nekad netiek uztverta kā „izpildīts”. Ir spēkā tie paši iemesli, ko norāda logs: skatiet [Atteikuma lasīšana](@/guide/reference/refusals.md). Negaidīta iekšēja kļūme tiek notverta un paziņota kā atteikums; tā nepārtrauc sesiju.
+Rīks, kas nevar izdarīt prasīto, atbild ar kļūdu, kurā nosaukts rīks un iemesls, piemēram, `edit_operation: ...`, un dokuments paliek nemainīts. Rīkam nezināms arguments tiek noraidīts, nevis ignorēts, tāpēc drukas kļūda nekad netiek uztverta kā „izpildīts”. Ir spēkā tie paši iemesli, ko norāda logs: skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md). Negaidīta iekšēja kļūme tiek notverta un paziņota kā atteikums; tā nepārtrauc sesiju.
 
 `save_project` pāri pēdējam atvērtajam vai saglabātajam failam tiek noraidīts, ja šis fails diskā ir mainījies pēc tam, kad sesija to atvēra vai saglabāja. Piemēram, to ierakstīja otrs CamCraft logs, `git pull` vai kolēģis koplietotā mapē. Kļūdā ir nosaukts fails. Saglabājiet ar citu ceļu vai izsauciet rīku vēlreiz ar `overwrite: true`, lai aizstātu failu. Logā Save tādā pašā gadījumā parāda uzaicinājumu.
 
@@ -383,7 +383,7 @@ Daži labojumi netiek noraidīti, bet izdodas, un atbildes augšējā līmenī i
 
 ## Drošība
 
-Uz aģentu attiecas tie paši noteikumi, kas uz jums. `verify` ziņo, kas neļautu apstrādāt ar postprocesoru, un `post` atsakās, norādot iemeslus, ja kāda operācija ir novecojusi, operācijas pašas pārbaudes ir atradušas kaut ko nedrošu, simulācija atrod nevēlamu instrumenta iegriešanos detaļā vai ir pārsniegts kāds darbgalda ierobežojums. Aģents šīs pārbaudes nekādi nevar izlaist. Ar postprocesoru izveidotu programmu joprojām pārbauda ierastajā veidā: pārskatiet to G koda skatītājā un pirms materiāla griešanas pārbaudiet to uz darbgalda (gājiens gaisā bez griešanas, izpilde pa vienai rindai, samazināta padeves korekcija). Skatiet [Apstrāde ar postprocesoru](@/guide/check-and-post/posting.md).
+Uz aģentu attiecas tie paši noteikumi, kas uz jums. `verify` ziņo, kas neļautu apstrādāt ar postprocesoru, un `post` atsakās, norādot iemeslus, ja kāda operācija ir novecojusi, operācijas pašas pārbaudes ir atradušas kaut ko nedrošu, simulācija atrod nevēlamu instrumenta iegriešanos detaļā vai ir pārsniegts kāds darbgalda ierobežojums. Aģents šīs pārbaudes nekādi nevar izlaist. Ar postprocesoru izveidotu programmu joprojām pārbauda ierastajā veidā: pārskatiet to G koda skatītājā un pirms materiāla griešanas pārbaudiet to uz darbgalda (gājiens gaisā bez griešanas, izpilde pa vienai rindai, samazināts padeves procents (feed override)). Skatiet [Apstrāde ar postprocesoru](@/guide/check-and-post/posting.md).
 
 <a id="first-check"></a>
 
