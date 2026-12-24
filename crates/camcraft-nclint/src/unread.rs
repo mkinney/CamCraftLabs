@@ -5,7 +5,7 @@
 //! 6556, section 3.3) and ISO 6983; our own parser.
 
 use crate::check::Finding;
-use crate::state::{AXES, Modal, letter_index};
+use crate::state::{AXES, Modal, Plane, letter_index};
 use crate::token::{Block, Code, Word};
 
 /// The value of a word that is given, but whose number is not known: a rule that asks for the
