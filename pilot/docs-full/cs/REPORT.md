@@ -91,6 +91,19 @@ reader.
 reader:** a mounted machine is also *namontovaný*, *osazený* or *načtený* on some pages, and the lead angle is *předstih* or
 *předklon*; the words are not uniform.
 
+## Corrections after the last review (2026-12-24)
+
+The review of `e04a48f0` left 1 SHOULD-FIX and 3 NIT. Each was compared with the English first. 22 segments changed, all
+through `plan` and `apply`; no more readers read them.
+
+- **Two lists of operations** (`995f327f`, `0c359ef0`): each operation has its English name, the one that the app shows, with
+  the Czech in parentheses.
+- **Headings of operations** in the same form: the 8 that the review named, and 9 more with the same fault, found by a
+  search: Bore, Face, Slot, Trochoidal slot, Thread, Drill, Wire Contour, Laser Profile and Waterjet Profile.
+- **The clamp of a tool holder** (`063b7502`, `a7043088`) was *upnutí*, the word for a setup. Now *způsob upínání*: in the app
+  it is the kind of clamping, for example a shrink-fit holder.
+- **Dry run** (`42586be9`): *běh naprázdno*, as on the other pages.
+
 ## Glossary flags kept, with the reason
 
 - `docs/user-guide` f92855f84ac8181f: "component" is an element of a SolidCraft design here, apart from "part"; the glossary word "součást" is the part on this page, so "komponenta" stands.
@@ -386,8 +399,12 @@ reader:** a mounted machine is also *namontovaný*, *osazený* or *načtený* on
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 530 uses, 419 ok, 96 other sense, 15 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7638 uses, 6417 ok, 944 other sense, 277 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 530 uses, 433 ok, 96 other sense, 1 violation.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7638 uses, 6677 ok, 944 other sense, 17 violations.
+
+Before the merge of main on 2026-12-24 the check counted 15 and 277 violations. Main's list of Czech inflections
+(`tools/docs-i18n/inflect.py`) now accepts the forms that it had missed. Each flag that is left has its reason above; the
+reasons of the flags that are gone stay as a record.
 
 ## Time and tokens (without read 3 and read 4)
 

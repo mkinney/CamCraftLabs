@@ -10,7 +10,7 @@ weight = 4
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-Při souvislém 5osém obrábění se **osa nástroje pohybuje vůči součásti**, zatímco lineární osy ji sledují. Stroj může natáčet hlavu, obrobek nebo obojí. CamCraft pro to má osm operací: 5osý obrys, 5osé paralelní, 5osý Flow, Swarf, Pokročilý Swarf, Víceosové obrábění – hrubování, Víceosové obrábění – obrys a Víceosové obrábění – odjehlení, všechny ve skupině **Multi-axis**. Nastavení, výchozí hodnoty, předklon, boční naklopení, maximální naklopení, vyhýbání se stopkou a důvody odmítnutí jednotlivých operací najdete v referenční příručce [Operace víceosového obrábění](@/guide/multi-axis/operations-multiaxis.md). Tato stránka popisuje, co v této příručce chybí: co musí nabízet stroj a postprocesor, kontroly a postup.
+Při souvislém 5osém obrábění se **osa nástroje pohybuje vůči součásti**, zatímco lineární osy ji sledují. Stroj může natáčet hlavu, obrobek nebo obojí. CamCraft pro to má osm operací: 5-Axis Contour (obrys), 5-Axis Parallel (paralelní), 5-Axis Flow, Swarf, Advanced Swarf (pokročilý Swarf), Multi-Axis Rough (víceosové obrábění: hrubování), Multi-Axis Contour (víceosové obrábění: obrys) a Multi-Axis Deburr (víceosové obrábění: odjehlení), všechny ve skupině **Multi-axis**. Nastavení, výchozí hodnoty, předklon, boční naklopení, maximální naklopení, vyhýbání se stopkou a důvody odmítnutí jednotlivých operací najdete v referenční příručce [Operace víceosového obrábění](@/guide/multi-axis/operations-multiaxis.md). Tato stránka popisuje, co v této příručce chybí: co musí nabízet stroj a postprocesor, kontroly a postup.
 
 ## Co je potřeba
 

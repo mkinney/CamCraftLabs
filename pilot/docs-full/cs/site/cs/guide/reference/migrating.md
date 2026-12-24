@@ -167,7 +167,7 @@ V **Setup** vyberte vestavěný stroj a postprocesor, které jsou nejbližší v
 
 Postprocesor vašeho současného systému se nepřenáší a jeho výstup by se neměl kopírovat. Stroj znovu vytvořte v souboru `.mch` podle vlastní příručky svého stroje a použijte nebo napište postprocesor CamCraft. Ze souborů strojů ani postprocesorů jiného systému se nic neimportuje.
 
-První program, který CamCraft pro stroj vygeneruje, se ověřuje jako u každého nového postprocesoru: přečtěte G-kód, projeďte jej nanečisto s vypnutým vřetenem a zvednutou osou Z a spusťte jej blok po bloku, než provede jakýkoli řez. Úspěšné absolvování kontrol CamCraft není potvrzením, že je váš stroj bezpečný.
+První program, který CamCraft pro stroj vygeneruje, se ověřuje jako u každého nového postprocesoru: přečtěte G-kód, proveďte jeho běh naprázdno s vypnutým vřetenem a zvednutou osou Z a spusťte jej blok po bloku, než provede jakýkoli řez. Úspěšné absolvování kontrol CamCraft není potvrzením, že je váš stroj bezpečný.
 
 ## Pojmy
 

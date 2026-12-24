@@ -23,10 +23,10 @@ Operace je jeden obráběcí krok: nástroj, oblast řezu a způsob řezu. Pás 
 | Víceosové obrábění | 5-Axis Contour (obrys), 5-Axis Parallel (paralelní), Swarf, Adv. Swarf (pokročilý Swarf), Rotary Contour (obrys s rotační osou), Rotary Parallel (paralelní s rotační osou), Rotary Offset (ofset s rotační osou), Rotary Flow (Flow s rotační osou), Rotary Guided (vedené s rotační osou), Multi-Axis Rough (víceosové hrubování), 5-Axis Flow, Multi-Axis Contour (víceosý obrys), Multi-Axis Deburr (víceosé odjehlení) |
 | Soustružení | Facing (čelní soustružení), Profile Rough (hrubování profilu), Profile Finish (dokončování profilu), Groove Rough (hrubování drážky), Groove Finish (dokončování drážky), Part (upíchnutí), Threading (řezání závitu), Chamfer (zkosení), Taper (kužel), Multi-Pass (víceprůchodové), Form (tvarové), Bore (vyvrtávání) |
 | Plazma | Plazmový profil, Důlčíkování |
-| Drátová EDM | Drátový obrys |
+| Drátová EDM | Wire Contour (drátový obrys) |
 | Hloubicí EDM | Hloubení, Boční hloubení |
-| Vodní paprsek | Profil vodním paprskem |
-| Laser | Laserový profil |
+| Vodní paprsek | Waterjet Profile (profil vodním paprskem) |
+| Laser | Laser Profile (laserový profil) |
 
 Každý druh 3D frézování má vlastní oddíl s nastavením, výchozími hodnotami a běžnými důvody odmítnutí v části [Operace 3D frézování](@/guide/operations/operations-3d.md).
 
@@ -42,7 +42,7 @@ Stránka operace seskupuje její nastavení na kartách. Každý druh zobrazuje 
 
 Karty jsou tyto:
 
-- **Geometry:** nástroj a předmět řezu. Ve výřezu vyberte plochy, hrany nebo smyčky a potom u druhů, které mají oblast, nastavte omezení oblasti, ofset, prodloužení a přídavné nebo otevřené hranice. Když je **Source** nastaveno na Selection, tlačítko **Align WCS (3-2-1)** se zobrazí jen u druhů, které přijímají výběr základen (rovinná plocha, řetězec přímých hran a vrchol nebo díra). Flow s rotační osou, Vedené s rotační osou, Víceosové obrábění – obrys, Drátový obrys, Hloubení a Boční hloubení takový výběr nepřijímají, takže žádné tlačítko nezobrazují.
+- **Geometry:** nástroj a předmět řezu. Ve výřezu vyberte plochy, hrany nebo smyčky a potom u druhů, které mají oblast, nastavte omezení oblasti, ofset, prodloužení a přídavné nebo otevřené hranice. Když je **Source** nastaveno na Selection, tlačítko **Align WCS (3-2-1)** se zobrazí jen u druhů, které přijímají výběr základen (rovinná plocha, řetězec přímých hran a vrchol nebo díra). Rotary Flow (Flow s rotační osou), Rotary Guided (vedené s rotační osou), Multi-Axis Contour (víceosové obrábění: obrys), Wire Contour (drátový obrys), Sinker Burn (hloubení) a Sinker Side Burn (boční hloubení) takový výběr nepřijímají, takže žádné tlačítko nezobrazují.
 - **Heights:** výšky bezpečné vzdálenosti, odskoku, horní a dolní a to, odkud se každá z nich měří.
 - **Passes:** boční krok, hloubka řezu, přídavek a vlastní nastavení strategie daného druhu.
 - **Lead in / Lead out:** jak nástroj vstupuje do řezu, přesouvá se mezi úrovněmi a řez opouští, a také přejezdy mezi řezy.

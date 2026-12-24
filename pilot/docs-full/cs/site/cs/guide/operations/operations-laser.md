@@ -10,7 +10,7 @@ weight = 8
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-Tato stránka je referenční příručkou k operaci **Laserový profil**, jedinému druhu ve skupině **Laser** na pásu karet [operací](@/guide/operations/_index.md). O samotných kartách a o tom, co se vybere kliknutím, pojednává uvedená stránka; co obecně znamená odmítnutí, popisuje stránka [Jak číst odmítnutí](@/guide/reference/refusals.md).
+Tato stránka je referenční příručkou k operaci **Laser Profile (laserový profil)**, jedinému druhu ve skupině **Laser** na pásu karet [operací](@/guide/operations/_index.md). O samotných kartách a o tom, co se vybere kliknutím, pojednává uvedená stránka; co obecně znamená odmítnutí, popisuje stránka [Jak číst odmítnutí](@/guide/reference/refusals.md).
 
 Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min), časy v sekundách a výkon v procentech maxima laserového zdroje.
 
@@ -26,7 +26,7 @@ Modrá ukazuje pohyb operace, šedá obrobek. Schéma není vygenerovaná NC dr�
 
 Postprocesor odmítne a v hlášení jmenuje: úsek bez výkonu laseru (dráhu frézování, plazmy nebo vodního paprsku), stroj, který není laserový řezací stroj, otáčky vřetena, chladicí kapalinu, korekci v řídicím systému (**In control**, G41/G42), řez, který mění Z, pevný cyklus a řez mimo uvedený pojezd. Jiný postprocesor na laserovém řezacím stroji je odmítnut a hlášení ho jmenuje. Simulace polotovaru úběr laserem neposuzuje.
 
-## Laserový profil
+## Laser Profile (laserový profil)
 
 {{ <icon name="op-laser-profile" /> }} ![Pohled shora na paprsek, který nejprve vyřízne otvor z propálení uvnitř něj a potom obrys desky z propálení v odpadu.](../../../operation-paths.svg#LaserProfile)
 

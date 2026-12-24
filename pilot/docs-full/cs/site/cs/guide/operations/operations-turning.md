@@ -45,7 +45,7 @@ Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; 
 **Ne na vřetenu obrobku.** Postprocesor pro soustruh otáčí obrobkem u druhů soustružení a u operace vrták na ose vřetena. Druh frézování odeslaný do postprocesoru pro soustruh se odmítne ("a <kind> operation would be posted on the work spindle
 - ..."), ledaže jeho dráha uvádí úhel C: v takovém případě jde o práci s poháněným nástrojem, kdy se nástroj otáčí a obrobek je držen v ose C.
 
-## Čelní soustružení
+## Facing (čelní soustružení)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -161,7 +161,7 @@ Hloubka řezu zde není: vzorem je jeden přejezd.
 
 **Běžná odmítnutí:** odmítnutí kvůli oknu a noži jako u operace Groove Rough (hrubování drážky) a "nothing to groove - the height window holds no length of the bar".
 
-## Upíchnutí
+## Part (upíchnutí)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -194,7 +194,7 @@ Karta Podavač tyčí netvaruje žádnou dráhu nástroje: určuje, co postproce
 
 **Běžná odmítnutí:** "nothing to part - the parting plane stands off the end of the bar"; "nothing to part - the parting plane stands in the air past the bar's top"; "parting needs a positive stepdown".
 
-## Řezání závitu
+## Threading (řezání závitu)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -226,7 +226,7 @@ Jádro pro závity odmítne stoupání, hloubku nebo přísuv, které nejsou kon
 
 **Běžná odmítnutí:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (není co závitovat: v okně není žádná prohlubeň pod povrchem tyče; závitování řeže MODELOVANÝ závit); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (destička se do stoupání nevejde: tvar V je širší než drážka, kterou má vyříznout); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (závit této hloubky na tyči s tímto poloměrem vrcholu zasahuje za osu); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (hloubka závitu je v rámci jeho tolerance, takže prohlubeň nelze odlišit od vrcholu: prohlubte závit nebo zpřísněte toleranci); "the bar's axis stands ... degrees off the spindle ..." (osa tyče je odchýlená od vřetena); "the thread would run more than ... turns ..." (závit by měl více než uvedený počet otáček); "threading needs a positive pitch" (závitování vyžaduje kladné stoupání; nebo hloubku, nebo přísuv).
 
-## Zkosení
+## Chamfer (zkosení)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -247,7 +247,7 @@ Jádro pro závity odmítne stoupání, hloubku nebo přísuv, které nejsou kon
 
 **Běžná odmítnutí:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model v tomto okně není zkosení se zadaným úhlem: jeho povrch je v dané poloze mimo zadaný kužel; vymodelujte plochu, nebo na ni okno zužte); "a chamfer of ... degrees is a face - facing is its own kind" (zkosení s tímto úhlem je čelní plocha: čelní soustružení je samostatný typ operace); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (zkosení s tímto úhlem je válec: tento typ operace umí jen kužel).
 
-## Kužel
+## Taper (kužel)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -270,7 +270,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 **Běžná odmítnutí:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (model neodpovídá zadanému kuželu: jeho povrch je v dané poloze mimo linii kužele; vyhrubujte tyč v jeho blízkosti, nebo kužel zapracujte do profilu modelu); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (tento průměr není platný rozměr: konce kužele leží na ose nebo …); "a taper that stands on the axis at both ends is a line, not a part ..." (kužel, jehož oba konce leží na ose, je čára, ne součást).
 
-## Více průchodů
+## Multi-Pass (víceprůchodové soustružení)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -293,7 +293,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 **Běžná odmítnutí:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (víceprůchodové soustružení bez průchodu dokončování ponechá na součásti materiál polotovaru: za profil odpovídá dokončování); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (tolik průchodů dokončování je leštění, ne soustružnický program: tento typ operace omezuje počet odstupňovaných průchodů na šedesát čtyři); odmítnutí operace Profile Rough týkající se hloubky řezu a přídavku na dokončení.
 
-## Tvarování
+## Form (tvarové soustružení)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -315,7 +315,7 @@ Průměry jsou příslib, který musí model dodržet v rámci tolerance.
 
 **Běžná odmítnutí:** "nothing to form - no surface stands ... down from the bar in this window ..." (není co tvarovat: v tomto okně není pod povrchem tyče žádná plocha); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (zaoblení s tímto poloměrem vůbec není oblouk: rovné dno je práce pro širokou čepel); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (takto široký břit je vybroušen za dosah vlastního zaoblení: vybruste jej užší, nebo s mělčím zaoblením); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (okno obsahuje více tvarových ploch, než toto jádro naprogramuje v jedné operaci: rozdělte okno); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (zaoblení odpovídající prohlubni v dané poloze leží na ose nebo ji přesahuje: to je díra a díry se obrábějí vyvrtáváním).
 
-## Vyvrtávání otvoru
+## Bore (vyvrtávání otvoru)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**

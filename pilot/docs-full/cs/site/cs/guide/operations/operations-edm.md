@@ -41,7 +41,7 @@ Postprocesor Sodick podporuje pouze svislé 2osé řezy. Odmítá úkos, 4osé p
 
 <a id="wire-contour"></a>
 
-## Drátový obrys
+## Wire Contour (drátový obrys)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**

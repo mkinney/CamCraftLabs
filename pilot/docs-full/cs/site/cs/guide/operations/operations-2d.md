@@ -39,7 +39,7 @@ V **Heights** u operací **Face**, **2D Contour (obrys)** nebo **2D Pocket** nas
 
 Starší projekty a řezné recepty bez uloženého **Přídavek na dně** se načtou s nulou. Knihovna, která obsahuje jakýkoli nenulový přídavek, používá řezný recept verze 2. Starší CamCraft odmítne celou knihovnu, dokud má kterýkoli recept v ní nenulový přídavek. Knihovna pouze s nulovými přídavky používá verzi 1.
 
-## Čelní frézování
+## Face (čelní frézování)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -392,7 +392,7 @@ Každý řez v plné šířce nástroje je na dráze uveden. Než spustíte post
 
 **Časté důvody odmítnutí:** stejné jako u operace Pocket; výběr položky, která už je ve výběru obrábění operace nebo v hranici Include; nebo kolem chráněné položky nezbývá bezpečný prostor pro řez.
 
-## Drážka
+## Slot (drážka)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -439,7 +439,7 @@ Když je zapnuto **Entry positions (pre-drilled)**, provede drážka (operace Sl
 
 **Extend past A** a **Extend past B** prodlužují průchod za příslušný konec ve směru délky drážky. Hodnoty musí být konečné a nezáporné. Prodloužení i nadále procházejí kontrolami součásti. Prodloužení do materiálu, který má zůstat, zablokuje postprocesing.
 
-## Trochoidální drážka
+## Trochoidal slot (trochoidální drážka)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -675,7 +675,7 @@ Dno typu **Vault** zachovává pořadí prstenec po prstenci: každý prstenec m
 
 **Běžná odmítnutí:** "circle radius must be positive" (poloměr kruhu musí být kladný); "stepover must stay within the cutter radius - the last ring could leave an uncut core" (boční krok nesmí překročit poloměr frézy, jinak může zůstat neobrobené jádro).
 
-## Závit
+## Thread (závit)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -699,7 +699,7 @@ Dno typu **Vault** zachovává pořadí prstenec po prstenci: každý prstenec m
 
 **Běžná odmítnutí:** "thread milling needs at least one hole" (frézování závitu vyžaduje alespoň jeden otvor); "a thread mill needs a positive pitch to time its helix against" (závitová fréza vyžaduje kladné stoupání pro časování šroubovice); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (přísuv musí ležet mezi nulou a hloubkou závitu pro toto stoupání); "the thread at (...) reaches into the step ..." (závit zasahuje do osazení); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (osazení nad závitem stojí uvnitř velkého průměru závitu).
 
-## Vrtání
+## Drill (vrtání)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**
@@ -745,7 +745,7 @@ Operace Drill, Bore a Thread už nehlásí podříznutí při každém pohybu, k
 
 **Časté důvody odmítnutí:** "no holes to drill" (žádné díry k vrtání); "the tip meets steel ... past the mouth, short of the ... mm asked - ... match the depth and size to the model" (hrot narazí na ocel za ústím díry dříve, než dosáhne požadované hloubky - přizpůsobte hloubku a rozměr modelu); "tap leaves no thread core" (závitník neponechá žádné jádro závitu); závitování do díry, která není předem vyvrtaná.
 
-## Vyvrtávání otvoru
+## Bore (vyvrtávání otvoru)
 
 <!-- catalog:examples:start -->
 **Ukázkové příklady**

@@ -10,7 +10,7 @@ weight = 7
 
 > Tato stránka je strojový překlad. Zatím ji nezkontroloval žádný rodilý mluvčí. Pokud se liší od anglické stránky, platí anglická stránka.
 
-Tato stránka je referencí k operaci **Profil vodním paprskem**, jedinému typu ve skupině **Waterjet** na pásu karet [operací](@/guide/operations/_index.md). Samotné karty a to, co se vybírá kliknutím, popisuje uvedená stránka; co odmítnutí obecně znamená, najdete v části [Jak číst odmítnutí](@/guide/reference/refusals.md).
+Tato stránka je referencí k operaci **Waterjet Profile (profil vodním paprskem)**, jedinému typu ve skupině **Waterjet** na pásu karet [operací](@/guide/operations/_index.md). Samotné karty a to, co se vybírá kliknutím, popisuje uvedená stránka; co odmítnutí obecně znamená, najdete v části [Jak číst odmítnutí](@/guide/reference/refusals.md).
 
 Délky jsou v mm (v palcovém dokumentu v palcích), posuvové rychlosti v mm/min (in/min), časy v sekundách.
 
@@ -24,7 +24,7 @@ Modrá ukazuje pohyb operace; čárkovaná oranžová ukazuje nájezd a odskok; 
 
 **Postprocesor pro vodní paprsek.** Obecný ISO postprocesor pro abrazivní vodní paprsek (`waterjet-iso.cps`) slouží jen strojům s vodním paprskem. Pro každý obrys paprsek zapne a vypne a pro řídicí systém bez G2/G3 umí posílat oblouky jako úsečky. Když postprocesor bez obsluhy paprsku narazí na sekci vodního paprsku, upozornění postprocesoru tento postprocesor jmenovitě uvedou ("... does not define onJetOn / onJetOff - use a waterjet post") (nedefinuje onJetOn / onJetOff: použijte postprocesor pro vodní paprsek).
 
-## Profil vodním paprskem
+## Waterjet Profile (profil vodním paprskem)
 
 {{ <icon name="op-waterjet-profile" /> }} ![Pohled shora na pohyb paprsku z bodu průstřelu v odpadu po obloukovém nájezdu a kolem vnějšího profilu v plechu.](../../../operation-paths.svg#WaterjetProfile)
 
