@@ -9,6 +9,7 @@ use crate::voxels::Item;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, Tri, V, len, sub};
 use std::collections::{BinaryHeap, HashMap};
+use std::ops::Range;
 
 /// Grid steps along the longer side of the part, seen along the pour.
 const STEPS: f64 = 200.0;
@@ -72,6 +73,9 @@ pub(crate) struct Span {
     pub out: f64,
 }
 
+/// Where a column stands, and its spans.
+pub(crate) type Place = ([f64; 2], Range<usize>);
+
 pub(crate) struct Columns {
     pub step: f64,
     n: [usize; 2],
@@ -84,6 +88,8 @@ pub(crate) struct Columns {
     /// The height ranges that the surface crosses between a column and the next one along X, then
     /// along Y.
     walls: [Vec<Vec<(f64, f64)>>; 2],
+    /// More spans that each span meets, past its four neighbours: see `link`.
+    links: Vec<Vec<(usize, f64)>>,
 }
 
 impl Columns {
@@ -107,6 +113,7 @@ impl Columns {
             first: Vec::new(),
             column: Vec::new(),
             walls: [vec![Vec::new(); n[0] * n[1]], vec![Vec::new(); n[0] * n[1]]],
+            links: Vec::new(),
         };
         let mut hits: Vec<Vec<(f64, usize, bool)>> = vec![Vec::new(); n[0] * n[1]];
         for t in &mesh.tris {
@@ -146,6 +153,7 @@ impl Columns {
             }
         }
         c.first.push(c.spans.len());
+        c.links = vec![Vec::new(); c.spans.len()];
         (bad as f64 <= BAD_SHARE * hits.len() as f64).then_some(c)
     }
 
@@ -167,7 +175,7 @@ impl Columns {
     }
 
     /// The grid lines of `axis` from `a` to before `b`.
-    fn lines(&self, axis: usize, a: f64, b: f64) -> std::ops::Range<usize> {
+    fn lines(&self, axis: usize, a: f64, b: f64) -> Range<usize> {
         self.first_line(axis, a)..self.first_line(axis, b).min(self.n[axis])
     }
 
@@ -276,8 +284,21 @@ impl Columns {
         (z > floor + SAME_MM).then_some(z)
     }
 
+    /// Joins two spans that meet at `level` though their columns are no neighbours.
+    pub fn link(&mut self, a: usize, b: usize, level: f64) {
+        self.links[a].push((b, level));
+        self.links[b].push((a, level));
+    }
+
     /// The spans that meet span `s`, each with the level at which they do.
     pub fn next(&self, s: usize) -> Vec<(usize, f64)> {
+        let mut all = self.beside(s);
+        all.extend(&self.links[s]);
+        all
+    }
+
+    /// Those of them in the four neighbouring columns.
+    pub fn beside(&self, s: usize) -> Vec<(usize, f64)> {
         let k = self.column[s];
         let (i, j) = (k / self.n[1], k % self.n[1]);
         let mut near = Vec::with_capacity(4);
@@ -335,7 +356,7 @@ impl Columns {
     /// True when `s` is the middle of a block of columns of one room.
     pub fn amid(&self, s: usize, in_room: impl Fn(usize) -> bool) -> bool {
         let near = |s: usize| {
-            let mut all = self.next(s);
+            let mut all = self.beside(s);
             all.retain(|(o, _)| in_room(*o));
             all
         };
@@ -343,9 +364,25 @@ impl Columns {
         round.len() == 4 && round.iter().all(|(o, _)| near(*o).len() >= 3)
     }
 
+    /// The two columns across the corners of the grid square, one step on along X: the place of the
+    /// column of `s`, moved as in `columns_near`, then the place and the spans of each.
+    pub fn corners(&self, s: usize) -> ([f64; 2], Vec<Place>) {
+        let k = self.column[s];
+        let (i, j) = (k / self.n[1], k % self.n[1]);
+        let at = |i, j| [self.line(0, i) + ASIDE_MM[0], self.line(1, j) + ASIDE_MM[1]];
+        let mut far = Vec::with_capacity(2);
+        for j in [j.checked_sub(1), Some(j + 1)].into_iter().flatten() {
+            if i + 1 < self.n[0] && j < self.n[1] {
+                let k = (i + 1) * self.n[1] + j;
+                far.push((at(i + 1, j), self.first[k]..self.first[k + 1]));
+            }
+        }
+        (at(i, j), far)
+    }
+
     /// The columns within `r` of the point along X and along Y: where each one stands, and its
     /// spans. The place is moved a little to the side that `air_mesh::left` takes on a tie.
-    pub fn columns_near(&self, p: V, r: f64) -> Vec<([f64; 2], std::ops::Range<usize>)> {
+    pub fn columns_near(&self, p: V, r: f64) -> Vec<Place> {
         let mut near = Vec::new();
         for i in self.lines(0, p[0] - r, p[0] + r) {
             for j in self.lines(1, p[1] - r, p[1] + r) {

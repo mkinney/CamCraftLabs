@@ -72,7 +72,8 @@ fn text(file: &str, a: &Air) -> String {
             lines.push(tr!(id, volume = volume_text(p.closed_cm3)));
         }
     }
-    lines.push(t("cli.air.limits").to_string());
+    let step = a.silicone.step_mm.max(a.fill.step_mm);
+    lines.push(tr!("cli.air.limits", step = f2(step)));
     lines.join("\n") + "\n"
 }
 

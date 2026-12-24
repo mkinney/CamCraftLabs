@@ -313,7 +313,7 @@ fn what_cannot_be_measured_is_said() {
     open.faces.truncate(4);
     let rules = mold::rules::rules().expect("rules");
     let e = air(&rules, &open, &AirSettings::default()).expect_err("an open mesh");
-    assert!(e.contains("not closed"), "{e}");
+    assert!(e.contains("not one closed surface"), "{e}");
 }
 
 #[test]

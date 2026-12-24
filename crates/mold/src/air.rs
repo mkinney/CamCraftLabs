@@ -6,7 +6,7 @@
 //! Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
 
 use crate::air_columns::{Columns, Side, open_share};
-use crate::air_crowns::{Crown, crowns};
+use crate::air_crowns::{Crown, Near, crowns, join_corners};
 use crate::air_mesh::join;
 use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{HitSpec, hit};
@@ -108,6 +108,8 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         return Err(t("air.no_mesh").into());
     }
     let mut c = Columns::new(&mesh, side).ok_or_else(|| t("air.not_closed"))?;
+    let near = Near::new(&mesh, c.step);
+    join_corners(&mut c, &near);
     let tops = facing_plateaus(&b, side == Side::Inside);
     let is_open = |p: &V| side == Side::Inside && p[2] >= mesh.hi[2] - OPEN_MM;
     let mut open: Vec<(usize, f64)> = match side {
@@ -121,7 +123,7 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
             .collect(),
     };
     // A crown, a tip or a thin rib at the very top can lie between the columns.
-    let crowns = crowns(&c, &mesh, side, &tops);
+    let crowns = crowns(&c, (&mesh, &near), side, &tops);
     for (top, crowns) in tops.iter().zip(&crowns) {
         if top.iter().any(is_open) {
             open.extend(crowns.iter().flat_map(|k| k.joins.iter().copied()));
@@ -165,15 +167,17 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
             continue;
         }
         let mid = middle(top);
-        // The room whose air reaches up to this high point.
-        let deep = crowns.iter().find_map(|k| {
-            let mut joins = k.joins.iter();
-            joins.find(|(s, level)| {
-                let out = c.spans[*s].out;
-                room[*s] != usize::MAX && *level > out + ROUND_MM && k.top - out >= LEAST_HEIGHT_MM
-            })
+        // The room whose air reaches up to this high point: the one that it joins highest up. A
+        // rib's top also joins the slanting plate at its foot, and a small step of that plate is
+        // no room of the rib.
+        let joins = crowns
+            .iter()
+            .flat_map(|k| k.joins.iter().map(move |j| (k.top, j)));
+        let deep = joins.filter(|(top, (s, level))| {
+            let out = c.spans[*s].out;
+            room[*s] != usize::MAX && *level > out + ROUND_MM && top - out >= LEAST_HEIGHT_MM
         });
-        if let Some((s, _)) = deep {
+        if let Some((_, (s, _))) = deep.max_by(|a, b| a.1.1.total_cmp(&b.1.1)) {
             let peak = &mut peaks[room[*s]];
             if peak.is_none_or(|p| mid[2] > p[2]) {
                 *peak = Some(mid);
