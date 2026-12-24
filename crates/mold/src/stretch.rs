@@ -1,5 +1,7 @@
 //! How far a one-piece silicone mold must stretch to let the part out (CamCraftLabs#961, the
-//! parts of CamCraftLabs#970). The part leaves along one direction. A loop of silicone that lies
+//! parts of CamCraftLabs#970). The part leaves along one direction, and the mold comes straight
+//! off: each loop of silicone stays level. One that is peeled off over one side first leans, and
+//! can be shorter than what is said here. A loop of silicone that lies
 //! round the part at some height must let every section behind it pass. A closed curve round a
 //! section is never shorter than the section's convex hull, and the shortest loop of silicone at
 //! that height is the hull there. So the loop grows by at least the ratio of the two hull
@@ -13,18 +15,22 @@ use crate::mesh::frame;
 use crate::rules::Rules;
 use crate::settings::label;
 use crate::stretch_loops::Loops;
-use crate::stretch_section::{BESIDE_MM, way_out};
+use crate::stretch_opening::level_opening;
+use crate::stretch_section::{inside, way_out};
 use findings::{Report, Severity};
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, dot, sample_surface, scale, unit};
+use machinability::geom::{Mesh, V, add, cross, dot, len, sample_surface, scale, unit};
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const RULE: &str = "RESIN-STRETCH";
 
 /// An undercut no deeper than this is not told from the mesh, mm: the reader's mesh lies up to
 /// 0.1 mm off a round surface (tools/mold-examples/make.sh), and a little is left for rounding.
 pub const LEAST_DEPTH_MM: f64 = 0.12;
+/// A face that leans no more than this (the sine of its angle, 0.57 degrees) counts as level: a
+/// direction typed with two decimals is up to 0.005 off on each axis, so up to 0.0087 in all.
+pub const OFF_SQUARE: f64 = 0.01;
 /// The points on the faces lie this share of the part's size apart (0.3 mm at least).
 const POINTS: f64 = 100.0;
 /// A face holds the silicone when more than this area of it does, mm2.
@@ -41,7 +47,7 @@ pub struct Silicone {
 
 #[derive(Debug, Clone)]
 pub struct StretchSettings {
-    /// The way the part leaves the mold, out through the opening.
+    /// The way the part leaves the mold, out through the opening: square to the face there.
     pub out: V,
     pub silicone: Option<Silicone>,
 }
@@ -59,7 +65,7 @@ impl Default for StretchSettings {
 /// One place where the silicone lies tighter round the part than a section that must pass it.
 #[derive(Debug, Clone, Serialize)]
 pub struct Neck {
-    /// The least stretch of a loop of silicone there, per cent of its length.
+    /// The least stretch of a loop of silicone that stays level there, per cent of its length.
     pub stretch_pct: f64,
     /// How far a passing section stands out over the neck, on the side where it is most.
     pub depth_mm: f64,
@@ -84,6 +90,23 @@ pub struct Stretch {
     pub report: Report,
 }
 
+/// The least and the greatest height of each level face along `out`, by its id.
+fn level_faces(mesh: &Mesh, out: V) -> BTreeMap<usize, (f64, f64)> {
+    let mut leans = BTreeSet::new();
+    let mut ends: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
+    for t in &mesh.tris {
+        if len(cross(t.n, out)) > OFF_SQUARE {
+            leans.insert(t.face);
+        }
+        let e = ends.entry(t.face).or_insert((f64::MAX, f64::MIN));
+        for h in [t.a, t.b, t.c].map(|p| dot(p, out)) {
+            *e = (e.0.min(h), e.1.max(h));
+        }
+    }
+    ends.retain(|f, _| !leans.contains(f));
+    ends
+}
+
 /// Gives each neck its faces, and returns the faces that hold silicone outside every neck.
 fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
     let span = (0..3).map(|k| mesh.hi[k] - mesh.lo[k]).fold(0.0, f64::max);
@@ -94,6 +117,7 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
     let mut other: BTreeMap<usize, f64> = BTreeMap::new();
     let mut nearest = vec![f64::MAX; count];
     let corners = mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]);
+    let levels = level_faces(mesh, out);
     let opening = corners.map(|p| dot(p, out)).fold(f64::MIN, f64::max);
     for s in sample_surface(mesh, (span / POINTS).max(0.3)) {
         // As the part goes out, the silicone on its face goes the other way and meets the part.
@@ -101,11 +125,18 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
         let h = dot(s.p, out);
         // The mold is open at the part's last height: no silicone lies on the face there.
         let at_opening = h > opening - LEAST_DEPTH_MM && dot(s.n, out) > 0.0;
-        if at_opening || !mesh.blocked(start, back) {
+        let side = add(s.n, scale(out, -dot(s.n, out)));
+        // A level face may lean a little: just past the whole of it is the silicone, and just
+        // behind the whole of it the material.
+        let ends = levels.get(&s.face).copied();
+        let ends = ends.or((dot(side, side) < 1e-6).then_some((h, h)));
+        let level = ends.is_some();
+        // From a level face the way back is square to it: the straight wall beside the floor of a
+        // pocket does not hold the silicone because the way out leans a little.
+        let behind = scale(s.n, -dot(s.n, out).signum());
+        if at_opening || !mesh.blocked(start, if level { behind } else { back }) {
             continue;
         }
-        let side = add(s.n, scale(out, -dot(s.n, out)));
-        let level = dot(side, side) < 1e-6;
         // Silicone round the outside comes free when it widens by the depth of its neck. Silicone
         // in a hole or a pocket does not: it is not part of a loop round the outside.
         let widens = |by: f64, clear: f64| {
@@ -116,9 +147,11 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
         // The loop lies on the hull of its section. A level face is on it when it lies outside
         // that hull, on the side of the silicone; any other face when its way out of the hull is
         // free.
-        let beside = BESIDE_MM.copysign(dot(s.n, out));
-        let silicone = if level { h + beside } else { h };
-        let material = if level { h - beside } else { h };
+        let (silicone, material) = match ends {
+            Some((lo, hi)) if dot(s.n, out) > 0.0 => (loops.past(hi), loops.before(lo)),
+            Some((lo, hi)) => (loops.before(lo), loops.past(hi)),
+            None => (h, h),
+        };
         let p = flat(s.p);
         let outside = |n: usize, branch: usize| {
             let ring = loops.ring_at(n, branch, p, silicone);
@@ -131,14 +164,28 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
             })
         };
         let mut own = loops.necks_at(silicone);
+        let branch = if level || !own.is_empty() {
+            loops.branch_at(p, material)
+        } else {
+            None
+        };
         if !own.is_empty() {
-            let branch = loops.branch_at(p, material);
             own.retain(|n| branch.is_some_and(|b| outside(*n, b)));
         }
         // Just past the end of a neck the undercut is as deep as the mesh is off the surface, on
         // the face itself and on the edge that holds it.
         let slight = 2.0 * LEAST_DEPTH_MM;
-        if own.is_empty() && !level && widens(slight, slight) {
+        // A level step on the outside is as slight when it stands out no further than that.
+        let step = |b: usize| {
+            let (past, behind) = (loops.ring_of(b, silicone), loops.ring_of(b, material));
+            past.is_some_and(|r| inside(r, p) <= 0.0)
+                && behind.is_some_and(|r| inside(r, p) <= slight)
+        };
+        let shallow = || match level {
+            true => branch.is_some_and(step),
+            false => widens(slight, slight),
+        };
+        if own.is_empty() && shallow() {
             continue;
         }
         if own.is_empty() {
@@ -228,11 +275,11 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
 
 /// The stretch that a one-piece silicone mold of the part needs to let it out.
 pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretch, String> {
-    let mesh = Mesh::from_brep(brep);
+    let (u, v, w) = frame(s.out)?;
+    let mesh = Mesh::from_brep(&level_opening(brep, w));
     if mesh.tris.is_empty() {
         return Err(t("stretch.no_mesh").into());
     }
-    let (u, v, w) = frame(s.out)?;
     let turned = |p: V| [dot(p, u), dot(p, v), dot(p, w)];
     let corners = mesh.tris.iter().map(|t| [t.a, t.b, t.c].map(turned));
     let mut loops = Loops::new(&corners.collect::<Vec<_>>());

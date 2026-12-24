@@ -4,28 +4,12 @@
 //! and no other one. Provenance: our own geometry.
 
 use crate::stretch::{LEAST_DEPTH_MM, Neck};
-use crate::stretch_section::{BESIDE_MM, P, Piece, Sets, around, cut, heights, hull};
+use crate::stretch_section::{
+    BESIDE_MM, P, Piece, Sets, WAYS, around, cut, heights, hull, reach, ways,
+};
 use machinability::geom::V;
 use std::collections::BTreeMap;
-use std::f64::consts::TAU;
 use std::rc::Rc;
-
-/// Directions round the part in which the depth is measured.
-const WAYS: usize = 180;
-
-fn ways() -> Vec<P> {
-    let way = |i: usize| (TAU * i as f64 / WAYS as f64).sin_cos();
-    (0..WAYS).map(way).map(|(s, c)| [c, s]).collect()
-}
-
-/// How far the points reach each way.
-fn reach(points: &[P], ways: &[P]) -> Vec<f64> {
-    let far = |w: &P| {
-        let along = points.iter().map(|p| p[0] * w[0] + p[1] * w[1]);
-        along.fold(f64::MIN, f64::max)
-    };
-    ways.iter().map(far).collect()
-}
 
 /// The part of one branch in one cut.
 struct Step {
@@ -353,6 +337,18 @@ impl Loops {
             .filter(|k| *k < self.cuts.len())
     }
 
+    /// The height of the first cut that lies wholly past a face that ends at `h`.
+    pub fn past(&self, h: f64) -> f64 {
+        let k = self.cuts.partition_point(|c| c.0 < h + BESIDE_MM / 2.0);
+        self.cuts.get(k).map_or(h, |c| c.0)
+    }
+
+    /// The height of the last cut that lies wholly before a face that begins at `h`.
+    pub fn before(&self, h: f64) -> f64 {
+        let k = self.cuts.partition_point(|c| c.0 < h - BESIDE_MM / 2.0);
+        k.checked_sub(1).map_or(h, |k| self.cuts[k].0)
+    }
+
     /// The branch whose material is at `p`, height `h`.
     pub fn branch_at(&self, p: P, h: f64) -> Option<usize> {
         let k = self.nearest(h)?;
@@ -383,9 +379,21 @@ impl Loops {
         if !self.related(branch, l.branch) || !passes() {
             return None;
         }
-        let k = self.nearest(h)?.clamp(l.first, l.last);
-        let steps = &self.branches[l.branch].steps;
-        let at = steps.binary_search_by_key(&k, |s| s.k).ok()?;
-        Some(&steps[at].ring)
+        self.ring_in(l.branch, self.nearest(h)?.clamp(l.first, l.last))
+    }
+
+    /// The hull of the section of `branch`, or of what it has joined, at height `h`.
+    pub fn ring_of(&self, branch: usize, h: f64) -> Option<&[P]> {
+        self.ring_in(branch, self.nearest(h)?)
+    }
+
+    fn ring_in(&self, mut branch: usize, k: usize) -> Option<&[P]> {
+        loop {
+            let b = self.branches.get(branch)?;
+            if let Ok(at) = b.steps.binary_search_by_key(&k, |s| s.k) {
+                return Some(&b.steps[at].ring);
+            }
+            branch = b.joined?;
+        }
     }
 }

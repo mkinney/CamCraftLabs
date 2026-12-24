@@ -5,6 +5,7 @@
 
 use machinability::geom::{V, cross, sub};
 use std::collections::HashMap;
+use std::f64::consts::TAU;
 
 /// Just above and below a height where faces meet, mm.
 pub(crate) const BESIDE_MM: f64 = 1e-3;
@@ -112,6 +113,30 @@ pub(crate) fn way_out(ring: &[P], p: P, way: P) -> f64 {
         }
     }
     far
+}
+
+/// How far inside the ring (a hull, anticlockwise) `p` lies: below 0 outside it.
+pub(crate) fn inside(ring: &[P], p: P) -> f64 {
+    let next = ring.iter().cycle().skip(1);
+    let off = |(a, b): (&P, &P)| turn(*a, *b, p) / (b[0] - a[0]).hypot(b[1] - a[1]);
+    ring.iter().zip(next).map(off).fold(f64::MAX, f64::min)
+}
+
+/// Directions round the part in which the depth is measured.
+pub(crate) const WAYS: usize = 180;
+
+pub(crate) fn ways() -> Vec<P> {
+    let way = |i: usize| (TAU * i as f64 / WAYS as f64).sin_cos();
+    (0..WAYS).map(way).map(|(s, c)| [c, s]).collect()
+}
+
+/// How far the points reach each way.
+pub(crate) fn reach(points: &[P], ways: &[P]) -> Vec<f64> {
+    let far = |w: &P| {
+        let along = points.iter().map(|p| p[0] * w[0] + p[1] * w[1]);
+        along.fold(f64::MIN, f64::max)
+    };
+    ways.iter().map(far).collect()
 }
 
 /// Sets that are joined two at a time.
