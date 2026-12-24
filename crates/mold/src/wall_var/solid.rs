@@ -17,28 +17,6 @@ fn in_thinner_wall(f: &Field, j: usize, t: f64) -> bool {
     f.facing[j] <= PARALLEL && f.ray[j].is_some_and(|(w, _)| w < (1.0 - LIKE_SHARE) * t)
 }
 
-/// True when the region of (sample, thickness), one of `all` the wall measures, is a main wall: it
-/// has at least the share `pad` of them, and the ball fills it. A region that has the share only
-/// with the samples that the pair of faces measures needs the ball beside it: at fine samples
-/// those fill the sides of a low rib up to its edges, and the ball between them reaches down into
-/// the plate (reviews of CamCraftLabs#1063). Its share is of the skins, by `weights` (`area` of
-/// the region, `total` of all).
-pub(super) fn is_main(
-    p: &Part,
-    region: &[(usize, f64)],
-    all: &[(usize, f64)],
-    (area, total): (f64, f64),
-    pad: f64,
-) -> bool {
-    let share = |a: usize, b: usize| a as f64 >= pad * b as f64;
-    let ball = |of: &[(usize, f64)]| of.iter().filter(|w| p.field.wall(w.0).is_some()).count();
-    if share(ball(region), ball(all)) {
-        is_wall(p, region)
-    } else {
-        area >= pad * total && filled_beside(p, region)
-    }
-}
-
 /// In a main wall the inside ball reaches at least this share of the ray: it touches both skins.
 /// Where it nowhere does, the ray is a length through a solid part (our own choice).
 const FILLS: f64 = 0.9;

@@ -92,3 +92,41 @@ fn the_height_of_a_tapered_bar_taller_than_wide_is_no_wall() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+#[test]
+fn the_top_of_a_ridge_is_a_wall_only_with_the_share_of_the_area() {
+    // A plate 1.5 mm thick with a ridge across it: flat on each side, run of a side, height at the
+    // top, top, length along Y. A narrow top gets a row of samples at any spacing, so their count
+    // made the first two walls (review of CamCraftLabs#1063 at 440e040b).
+    let ridges = [
+        (8.0, 0.675, 2.175, 0.45, 25.0, false), // 2.7 % of the wall area
+        (12.0, 0.1732, 1.8, 1.0536, 40.0, false), // 4.2 %
+        (12.0, 0.1732, 1.8, 1.4536, 40.0, true), // 5.7 %
+    ];
+    let mut wrong = Vec::new();
+    for (flat, run, e, wide, y, wall) in ridges {
+        let x = [flat, flat + run, flat + run + wide, flat + 2.0 * run + wide];
+        let top = [
+            [0.0, 1.5],
+            [x[0], 1.5],
+            [x[1], e],
+            [x[2], e],
+            [x[3], 1.5],
+            [x[3] + flat, 1.5],
+        ];
+        let part = plate(&top, (0.0, y));
+        // With wide samples the 5.7 % are not sure to be found.
+        let spacings: &[f64] = if wall {
+            &[0.5, 0.25]
+        } else {
+            &[2.0, 1.0, 0.5, 0.25]
+        };
+        for &spacing in spacings {
+            let found = measured(&part, "pp", spacing);
+            if found.len() != usize::from(wall) {
+                wrong.push(format!("{wide} wide at {spacing}: {found:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

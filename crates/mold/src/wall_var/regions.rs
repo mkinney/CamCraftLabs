@@ -113,11 +113,11 @@ fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
     let of_kept: Vec<(V, V)> = kept.iter().map(|&k| points[k]).collect();
     let groups = near::cluster_near(&of_kept, near, |a, b| like(kept[a], kept[b]));
     let beside = near::beside(&points, (&kept, &rims), near, like);
-    let weight = match by {
+    let areas = match by {
         By::Earlier => Vec::new(),
-        By::Added => pair::weights(field, &all),
+        By::Added => pair::areas(p, &all),
     };
-    let total: f64 = weight.iter().sum();
+    let skin: f64 = areas.iter().sum();
     groups
         .into_iter()
         .filter_map(|g| {
@@ -145,8 +145,12 @@ fn regions_by(p: &Part, common: &Common, by: By) -> Vec<Region> {
                         && solid::is_wall_earlier(p, &region)
                 }
                 By::Added => {
-                    let area: f64 = g.iter().filter_map(|&k| weight.get(kept[k])).sum();
-                    solid::is_main(p, &region, &all, (area, total), pad)
+                    // The share is of the true area: a count of samples makes the narrow top of a
+                    // low ridge too wide (review of CamCraftLabs#1063 at 440e040b).
+                    let of: Vec<(usize, f64)> = (g.iter())
+                        .filter_map(|&k| Some((all[kept[k]].0, *areas.get(kept[k])?)))
+                        .collect();
+                    pair::skin_area(field, &of) >= pad * skin && solid::is_wall(p, &region)
                 }
             };
             (main || (region.len() >= 2 && taper::led_to_the_end(p, &region, pairs)))

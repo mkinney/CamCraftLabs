@@ -4,8 +4,8 @@
 
 use super::solid::is_wall;
 use super::{LIKE_MOST, Part};
-use crate::sample::{Field, dist};
-use machinability::geom::{V, add, scale, sub};
+use crate::sample::Field;
+use machinability::geom::{add, scale, sub};
 use std::collections::BTreeMap;
 
 /// The samples whose ray meets each face, grouped by the face they come from and their
@@ -86,38 +86,37 @@ pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
     out
 }
 
-/// The share of the wall skins that each of `all` the wall measures stands for: 1, or 2 when no
-/// wall measure is within a sample spacing of the point across the wall from it. Then the skin
-/// across has no samples there, as under an edge narrower than the spacing behind a taper, whose
-/// region counted one of its two skins and fell under the pad share (review of CamCraftLabs#1063
-/// at 92c41fc1).
-pub(super) fn weights(field: &Field, all: &[(usize, f64)]) -> Vec<f64> {
-    let s = field.spacing;
-    let cell = |q: V| q.map(|x| (x / s).floor() as i64);
-    let mut grid: BTreeMap<[i64; 3], Vec<V>> = BTreeMap::new();
-    for &(i, _) in all {
-        let q = field.samples[i].p;
-        grid.entry(cell(q)).or_default().push(q);
+/// The area of skin that each of `all` the wall measures stands for: that of its face, shared
+/// evenly by the samples of the face. A face narrower than the spacing still has a row of samples,
+/// so their count makes it look wider than it is (review of CamCraftLabs#1063 at 440e040b).
+pub(super) fn areas(p: &Part, all: &[(usize, f64)]) -> Vec<f64> {
+    let mut area: BTreeMap<usize, f64> = BTreeMap::new();
+    for t in &p.mesh.tris {
+        *area.entry(t.face).or_default() += t.area;
     }
-    let near = |q: V| {
-        let c = cell(q);
-        (-1..=1).any(|a| {
-            (-1..=1).any(|b| {
-                (-1..=1).any(|d| {
-                    grid.get(&[c[0] + a, c[1] + b, c[2] + d])
-                        .is_some_and(|l| l.iter().any(|&o| dist(o, q) <= s))
-                })
-            })
-        })
-    };
+    let mut count: BTreeMap<usize, f64> = BTreeMap::new();
+    for s in &p.field.samples {
+        *count.entry(s.face).or_default() += 1.0;
+    }
     all.iter()
-        .map(|&(i, t)| {
-            let o = &field.samples[i];
-            if near(sub(o.p, scale(o.n, t))) {
-                1.0
-            } else {
-                2.0
-            }
+        .map(|&(i, _)| {
+            let face = p.field.samples[i].face;
+            let of = |m: &BTreeMap<usize, f64>| m.get(&face).copied().unwrap_or_default();
+            of(&area) / of(&count).max(1.0)
         })
         .collect()
+}
+
+/// The skin area of a region of (sample, area): twice the smaller side of each pair of faces. The
+/// large skin under a narrow top has samples a whole spacing wide there, and the side with no
+/// sample counts as the other one.
+pub(super) fn skin_area(field: &Field, region: &[(usize, f64)]) -> f64 {
+    let mut sides: BTreeMap<(usize, usize), [f64; 2]> = BTreeMap::new();
+    for &(i, area) in region {
+        let (own, far) = (field.samples[i].face, field.ray[i].map(|r| r.1));
+        let far = far.unwrap_or(own);
+        sides.entry((own.min(far), own.max(far))).or_default()[usize::from(own > far)] += area;
+    }
+    let both = |[a, b]: [f64; 2]| 2.0 * if a.min(b) > 0.0 { a.min(b) } else { a.max(b) };
+    sides.into_values().map(both).sum()
 }
