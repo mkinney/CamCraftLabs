@@ -72,7 +72,7 @@ one. Never write a message here that was not copied from the code. -->
 
 ### `<operation>: no toolpath yet - generate it first`
 
-**משמעות.** הפעולה מעולם לא נוצרה, ולכן אין מה להעביר לפוסט-פרוססור.
+**משמעות.** מסלול הכלי של הפעולה מעולם לא נוצר, ולכן אין מה להעביר לפוסט-פרוססור.
 
 **פתרון.** בחרו את הפעולה ולחצו על **Generate**, ואז הריצו שוב את הפוסט-פרוססור.
 

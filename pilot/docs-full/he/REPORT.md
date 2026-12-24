@@ -16,18 +16,82 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 8 class A in 5157 warning segments (0.16 in 100).
+The rule of the run did not ask for read 3; it was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 8 class A in 5157 warning segments (0.16 in 100).
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 2 / 5 (7) | 0 / 2 (2) | not run | 0 / 21 |
-| site/content | 4770 | 4741 | 29 | 31 / 75 (104) | 8 / 26 (32) | not run | 12 / 278 |
+| docs/user-guide | 530 | 530 | 0 | 2 / 5 (7) | 0 / 2 (2) | 0 / 1 (1) | 0 / 21 |
+| site/content | 4770 | 4770 | 0 (29 after the first round) | 31 / 75 (104) | 8 / 26 (32) | 4 / 55 (59) | 12 / 278 |
+
+The first version of this table had 4741 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate, so no segment was open before read 3, and none is open now.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, at most 5 at a time, not separate `claude -p` runs: that command was not permitted in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3812 of the
+  5271 segments with words (346 of the user guide, 3466 of the site), in 48 parts of at most 80, one reader for each part.
+  Each reader had `rules.md` and a list of errors that came back in earlier languages and reads.
+- **The method changed on the way.** A first try with parts 1 to 5 came back in 17 to 39 seconds with one finding, too
+  fast for a careful read. These parts were read again, and from then on each reader wrote a log line for each segment: the
+  English words that carry the instruction and the Hebrew words that carry the same. A script checked that no segment is
+  missing from the logs. Most readers wrote the log after reading the whole part, not in small steps as the brief asked.
+- **Test of the readers:** parts 1 to 10 had 3 planted errors each, only in the reader's copy. One of the 30 was no error:
+  it took away an "only" that the English does not have. Of the other 29 the readers found 28; the one that they missed drops
+  *רק* (only). The errors were plain ones, and the name of the folder could tell a reader that there was a test.
+- **Quiet errors:** in parts 1 to 10 the readers named 1 real error next to the planted ones. So parts 11 to 48 had no planted
+  errors and a second look at the longest segments, and 160 segments of parts 1 to 10 (the planted ones in their true text
+  and the longest others) were read once more in 2 extra parts. The shorter segments of parts 1 to 10 had no such extra read.
+- **Search after the read:** a script compared all segments, listed or not, for a lost or added "only", "never", "must", order,
+  side and limit, and shop terms (13 patterns) for the wrong Hebrew word. It found no lost instruction word. The terms gave
+  the corrections of the second row.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 4 | 28 | 32 |
+| Found by the search after read 3 | 0 | 28 | 28 |
+| Headings that did not agree with the references to them | - | - | 3 |
+
+Each correction was compared with the English before it was applied, and some got other words than the reader proposed. All
+went through `apply`; none was refused. The readers called all their findings B; 4 were raised to A in this check. Class A
+is not above 10, so there was no read 4. The changed segments were not read again by another reader.
+
+Class A:
+
+- `42a350d7ea0a95aa` (multi-axis operations): a lead is used "off the last pass"; the Hebrew said in the descent from it.
+- `aabcdda6ae53210c` (multi-axis operations): pick an edge, not an end loop or rim; the Hebrew words for edge and rim were turned round.
+- `d9bb6b8a02cd2485` (posting): the post unclamps the rotary before the first G93 block "and clamps after"; the Hebrew said
+  that it clamps after that first block. The new text is as open as the English; the post itself was not looked at.
+- `4598e54ba2b21b15` (refusals): the spark gap of a sinker EDM condition was called by the word for clearance.
+
+Class B, in groups:
+
+- *setup* as דפינה (clamping) where the setup of the app is meant, now העמדה: 21 segments. Where it means the clamping itself, דפינה stays.
+- The wrong thing named: *punch* as a hammer; *spindle* as an axis; the turning operation *Bore* as a hole; *ream* by a word that is
+  not reaming; the *clamp* of a tool holder (its clamping type) as a work clamp; *nose centre*; *frames*; the project *format*
+  as a template; the *STEP budget* as a budget of steps; *the program* (CamCraft) as the NC program.
+- *never generated* as "never created"; *proving out* as "proof"; *climb milling* by a second term on one page.
+- A sentence tied to the wrong part: "not universally accepted" could be read as "never accepted"; which transforms are applied
+  before the hooks; what comes "first"; a question to the user in place of a condition; an added "only".
+
+**For the native reader:** *punch* is written in four ways (פונץ', פאנץ', פואנסון, פטריצה), and the lead angle of a tool is mostly
+זווית הקדמה. The meaning is not wrong, so they were left; one word for each would be better.
+
+Not read a third time: the 1459 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
+- `site/content` acb04c06249aceb4: stepover: the text has 'רוחב עיבוד קבוע', the indefinite form of the glossary word 'רוחב העיבוד'. (read 3)
+- `site/content` a43bcce1468e054a, a704308877e07fe0: clamp: how a tool holder clamps the tool (its clamping type), not the work clamp מהדק. (other sense: clamp; read 3)
+- `site/content` e5a8b2971b04e0b8, f5eed098e6576b1d: bore: the turning operation Bore, חריטה פנימית, not the hole קדח. (other sense: bore; read 3)
 - `docs/user-guide` 3573202677212b23: wall: the text already has "דפנות אנכיות"; דפנות is the regular plural of the glossary word דופן, which the checker missed.
 - `docs/user-guide` 0a6aaadf6b265acc: wall: the text already has "דפנות אנכיות", the plural of the glossary word דופן. contour: it occurs only in "Wire Contour", the name of an operation in the app, which stays in English. (other sense: contour)
 - `docs/user-guide` b4419e565014b6c3: face: the text already has "הפאות", the plural of the glossary word פאה. dimension: the text already has "המידות", the plural of the glossary word מידה. The checker missed both plurals.
@@ -330,8 +394,9 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 3 page errors, 0 segments missing; glossary: 694 uses, 602 ok, 71 other sense, 21 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9261 uses, 8202 ok, 889 other sense, 170 violations.
+- `docs/user-guide`: 0 page errors (3 before read 3: headings that did not agree with the references to them), 0 segments missing; glossary: 694 uses, 602 ok, 71 other sense, 21 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9261 uses, 8197 ok, 893 other sense, 171 violations.
+- The glossary of these numbers is `data/glossary` with `wordlist.tsv` of this folder added.
 
 ## Time and tokens
 
@@ -345,4 +410,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | retry | 89 | 356 | 945912 | 1576104 | 131575 | 5.26 | 15 |
 | wordlist | 7 | 154 | 742759 | 4195540 | 161442 | 13.13 | 31 |
 
-Wall time: 2026-12-23 19:14 PST to 2026-12-23 23:04 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-23 19:14 PST to 2026-12-23 23:04 PST. List price is what the tokens would cost on the API; the run used a subscription. Read 3 is not in the table.

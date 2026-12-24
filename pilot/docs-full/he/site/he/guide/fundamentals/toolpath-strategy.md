@@ -27,7 +27,7 @@ weight = 3
 - **Adaptive** הוא סוג פעולה (2D). בהגדרה **Method** שלו בוחרים **Spiral** או **Trochoidal**, עם **Optimal load** ו-**Stock to leave** בלשונית Passes. השיטה Trochoidal מציעה גם את **Max engagement**, **Loop width** ו-**Return** (**Auto**, **Microlift** או **Retract**). **Forward step** שייך לפעולה הנפרדת Trochoidal Slot. לפעולת הכיס 3D יש גם אסטרטגיה אדפטיבית לכל מפלס.
 - **Climb milling** היא תיבת סימון בלשונית Feeds של סוגי הכרסום.
 - **3D Finish** מציע את Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph ו-Flow. **Steep and shallow** מחלק את המשטח לפי שיפוע, עם הגדרה לכל צד.
-- **Rest roughing** היא תיבת סימון בפעולת הכיס 3D: סדרת מדרגות מסיימת (closing ladder) מבצעת חיתוך של מה שהמפלסים משאירים. בין דפינות, אפשר להעביר את חומר הגלם מהדפינה הקודמת, כך שבדיקות מאוחרות יותר רואות את מה שהדפינה המוקדמת השאירה.
+- **Rest roughing** היא תיבת סימון בפעולת הכיס 3D: סדרת מדרגות מסיימת (closing ladder) מבצעת חיתוך של מה שהמפלסים משאירים. בין העמדות, אפשר להעביר את חומר הגלם מההעמדה הקודמת, כך שבדיקות מאוחרות יותר רואות את מה שההעמדה המוקדמת השאירה.
 - עיבוד גמר מסוג Pencil עובר לאורך הפינות הקעורות שכדור ייחוס גדול יותר משאיר ללא עיבוד.
 
 הרשימה המלאה של הסוגים וההגדרות שלהם נמצאת בדף [פעולות](@/guide/operations/_index.md); קביעת הסדר של הפעולות עצמן מוסברת בדף [סדר הפעולות](@/guide/check-and-post/order-of-operations.md).

@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 9261,
-    "ok": 8202,
-    "other_sense": 889,
+    "ok": 8197,
+    "other_sense": 893,
     "violations": [
      {
       "page": "_index.md",
@@ -447,6 +447,11 @@
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "1e59fc76fcfd2ee6",
+      "term": "stepover"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "acb04c06249aceb4",
       "term": "stepover"
      },
      {
