@@ -148,3 +148,78 @@ fn a_thin_wall_across_the_corners_of_the_grid_still_parts_two_rooms() {
         one_pocket(&a.silicone, 29.8, 40.0 * 12.0, &format!("{degrees}"));
     }
 }
+
+/// The finding of a pocket the grid cannot measure its width of says the volume is not reliable
+/// (CamCraftLabs#1218).
+#[test]
+fn a_rib_thinner_than_two_steps_says_its_volume_is_not_reliable() {
+    for thick in [0.5, 0.8, 1.0, 1.5] {
+        for degrees in [0.0, 20.0, 45.0] {
+            let a = check(ribbed(60.3, thick, 11.0), UP, degrees);
+            let name = format!("{thick} mm, {degrees} degrees");
+            let marked = a
+                .report
+                .findings
+                .iter()
+                .any(|f| f.why.text.contains("not reliable"));
+            match (a.fill.pockets.is_empty(), marked) {
+                // The rib stands between the lines: the note says the air is there, unmeasured.
+                (true, _) => assert!(!a.fill.small.is_empty(), "{name}: no pocket and no note"),
+                // A pocket of the rib: its own finding says the volume is not reliable.
+                (false, true) => {
+                    for p in &a.fill.pockets {
+                        assert!(p.grid_limited, "{name}: {:?} is not marked", p);
+                        assert!(
+                            p.width_mm.is_none_or(|w| w < 2.0 * a.fill.step_mm),
+                            "{name}: {:?} reads {:?} mm wide",
+                            p,
+                            p.width_mm
+                        );
+                    }
+                }
+                (false, false) => panic!("{name}: a pocket but no finding says so: {a:?}"),
+            }
+        }
+    }
+}
+
+/// A rib wider than the grid measures within its stated error, and its finding stays quiet.
+#[test]
+fn a_rib_of_two_and_a_half_steps_is_not_marked() {
+    for degrees in [0.0, 45.0] {
+        let a = check(ribbed(127.2, 2.5, 12.85), UP, degrees);
+        let name = format!("{degrees} degrees");
+        assert_eq!(a.fill.pockets.len(), 1, "{name}: {:?}", a.fill);
+        let p = &a.fill.pockets[0];
+        assert!(!p.grid_limited, "{name}: {p:?} is marked");
+        assert!(
+            p.width_mm.is_none_or(|w| w >= 2.0 * a.fill.step_mm),
+            "{name}: {:?} reads {:?} mm wide",
+            p,
+            p.width_mm
+        );
+        assert!(
+            !a.report
+                .findings
+                .iter()
+                .any(|f| f.why.text.contains("not reliable")),
+            "{name}: a finding says the volume is not reliable"
+        );
+    }
+}
+
+/// A pocket of ordinary width is not marked.
+#[test]
+fn a_pocket_of_ordinary_width_is_not_marked() {
+    // The pocket opens downward: 30 x 30 x 20 mm.
+    let pocket = ([10.0, 10.0, 0.0], [40.0, 40.0, 20.0]);
+    let a = check(cut_box([100.0, 50.0, 30.0], &[pocket]), UP, 0.0);
+    assert_eq!(a.silicone.pockets.len(), 1, "{:?}", a.silicone);
+    let p = &a.silicone.pockets[0];
+    assert!(!p.grid_limited, "{p:?} is marked");
+    assert!(
+        p.width_mm.is_none_or(|w| w >= 2.0 * a.silicone.step_mm),
+        "{p:?} reads {:?} mm wide",
+        p.width_mm
+    );
+}

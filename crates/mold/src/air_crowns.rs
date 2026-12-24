@@ -21,6 +21,9 @@ const SQUARE: f64 = 4.0;
 const SAME_MM: f64 = 1e-6;
 /// The ends of a cut closer than this share of the line's length stand one over the other.
 const STEEP: f64 = 1e-12;
+/// A plateau at least this many grid steps wide in every direction is covered by the grid's own
+/// columns, and needs no crowns of its own (CamCraftLabs#1218).
+const COVER: f64 = 4.0;
 
 /// A column of its own at a high point.
 pub(crate) struct Crown {
@@ -62,12 +65,76 @@ pub(crate) fn join_corners(c: &mut Columns, near: &Near) {
     }
 }
 
-/// The crowns of each plateau of `tops` (`silicone_vents::facing_plateaus`).
+/// True for each plateau of `tops` that the grid's own columns cover: it is at least `COVER`
+/// steps wide in every direction (its least width over its convex hull), so every point of it
+/// stands over a column of the grid, whose spans carry its high point as exactly as a crown's
+/// would (CamCraftLabs#1218).
+pub(crate) fn covered(tops: &[Vec<V>], step: f64) -> Vec<bool> {
+    let reach = COVER * step;
+    tops.iter()
+        .map(|top| {
+            let width = narrow_width(top);
+            width.is_finite() && width >= reach
+        })
+        .collect()
+}
+
+/// The narrowest width of a set of points seen from above: the smallest gap between two parallel
+/// lines that hold every one of them, over its convex hull. Infinity when the hull has no area,
+/// so the points say nothing of a width (CamCraftLabs#1218).
+pub(crate) fn narrow_width(points: &[V]) -> f64 {
+    let mut pts: Vec<[f64; 2]> = points.iter().map(|p| [p[0], p[1]]).collect();
+    pts.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    pts.dedup();
+    let turn = |o: &[f64; 2], a: &[f64; 2], b: &[f64; 2]| {
+        (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    };
+    // The convex hull, monotone chain: lower then upper, each turn left only.
+    let mut hull: Vec<[f64; 2]> = Vec::with_capacity(pts.len() + 1);
+    for p in &pts {
+        while hull.len() >= 2 && turn(&hull[hull.len() - 2], &hull[hull.len() - 1], p) <= 0.0 {
+            hull.pop();
+        }
+        hull.push(*p);
+    }
+    let mut upper: Vec<[f64; 2]> = Vec::with_capacity(pts.len() + 1);
+    for p in pts.iter().rev() {
+        while upper.len() >= 2 && turn(&upper[upper.len() - 2], &upper[upper.len() - 1], p) <= 0.0 {
+            upper.pop();
+        }
+        upper.push(*p);
+    }
+    hull.pop();
+    upper.pop();
+    hull.extend(upper);
+    if hull.len() < 3 {
+        return f64::INFINITY;
+    }
+    // The least over the hull's edges of the farthest point from the edge's line.
+    let mut least = f64::MAX;
+    for i in 0..hull.len() {
+        let (a, b) = (hull[i], hull[(i + 1) % hull.len()]);
+        let run = (b[0] - a[0]).hypot(b[1] - a[1]);
+        if run <= 1e-12 {
+            continue;
+        }
+        let far = hull
+            .iter()
+            .map(|p| ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])).abs() / run)
+            .fold(0.0, f64::max);
+        least = least.min(far);
+    }
+    least
+}
+
+/// The crowns of each plateau of `tops` (`silicone_vents::facing_plateaus`). A plateau that
+/// `covered` marks gets no crowns: the grid's columns stand for it.
 pub(crate) fn crowns(
     c: &Columns,
     (mesh, near): (&Mesh, &Near),
     side: Side,
     tops: &[Vec<V>],
+    covered: &[bool],
 ) -> Vec<Vec<Crown>> {
     let key = |p: V| p.map(|x| (x / WELD_MM).round() as i64);
     let mut plateau: HashMap<[i64; 3], usize> = HashMap::new();
@@ -89,6 +156,9 @@ pub(crate) fn crowns(
         let middle = scale(add(add(p[0], p[1]), p[2]), 1.0 / 3.0);
         for (a, b) in [(0, 1), (1, 2), (2, 0)] {
             let Some(id) = on[a] else { continue };
+            if covered[id] {
+                continue;
+            }
             // Along a level edge, one point for each step of the grid.
             let run = sub(p[b], p[a]);
             let parts = if on[b] == Some(id) {
