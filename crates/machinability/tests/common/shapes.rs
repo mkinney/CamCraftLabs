@@ -92,6 +92,7 @@ impl Shape {
                     a,
                     b,
                     mid: scale(add(a, b), 0.5),
+                    normals: None,
                 }
             })
             .collect();
