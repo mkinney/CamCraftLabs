@@ -9,6 +9,9 @@
 //! row of triangles that leans far more than such noise counts by itself ([`Release::steep`]).
 //! The same test judges the triangles of the sample's own face that its ray meets, and those of
 //! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
+//! A rounding tangent to the cylinder it shares a rim with chords against the way out along that
+//! rim, where the surface itself is tangent and turns back along it; such rim chords do not hold
+//! (CamCraftLabs#1169).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
 use crate::undercut::{ALONG, runs_along};
@@ -44,6 +47,38 @@ fn stands_out(f: &Face, mut points: impl Iterator<Item = V>) -> bool {
     })
 }
 
+/// By face: true when the face is a rounding tangent to a convex cylinder, in that it has a
+/// vertex on the cylinder's radius that is also a vertex of the cylinder, the witness of the
+/// tangency. The mesh of such a rounding chords against the way out along the shared rim, where
+/// the surface itself is tangent to the cylinder and turns back along it (CamCraftLabs#1169). A
+/// face the file knows to be concave (a groove or an inside round) is no rounding of this kind:
+/// its chords are not let pass, so a real hook of a groove is still found.
+fn tangent_roundings(brep: &Brep) -> Vec<bool> {
+    let cylinders: Vec<(V, V, f64, &[V])> = brep
+        .faces
+        .iter()
+        .filter(|f| f.kind == "cylinder" && f.concave == Some(false))
+        .filter_map(|f| {
+            let (axis, origin, radius) = (f.axis?, f.origin?, f.radius?);
+            (len(axis) > 1e-9).then(|| (unit(axis), origin, radius, f.vertices.as_slice()))
+        })
+        .collect();
+    let mut out = vec![false; brep.faces.len()];
+    for (id, f) in brep.faces.iter().enumerate() {
+        if f.kind == "cylinder" || f.concave == Some(true) {
+            continue;
+        }
+        out[id] = cylinders.iter().any(|(axis, origin, radius, ring)| {
+            f.vertices.iter().any(|v| {
+                let d = sub(*v, *origin);
+                len(sub(d, scale(*axis, dot(d, *axis)))) >= *radius - ROUND_EPS
+                    && ring.iter().any(|w| len(sub(*v, *w)) <= ROUND_EPS)
+            })
+        });
+    }
+    out
+}
+
 /// A point or a normal by its bits, so that it can be a key (-0 and 0 are the same).
 type Bits = [u64; 3];
 
@@ -72,6 +107,10 @@ pub(crate) struct Release<'a> {
     /// By the same key, for each triangle with that normal: the normals of the triangles of the
     /// face that share an edge with it.
     beside: BTreeMap<(usize, Bits), Vec<Vec<V>>>,
+    /// By face: true when the face is a rounding tangent to a convex cylinder it shares a rim
+    /// vertex with ([`tangent_roundings`]), so its rim triangles can chord against the way out
+    /// where the surface is tangent (CamCraftLabs#1169).
+    tangent: Vec<bool>,
 }
 
 /// The normals of the triangles beside each one, for [`Release::beside`].
@@ -126,6 +165,7 @@ impl<'a> Release<'a> {
             spacing,
             smooth,
             beside: beside(mesh),
+            tangent: tangent_roundings(brep),
         }
     }
 
@@ -151,8 +191,24 @@ impl<'a> Release<'a> {
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
     /// surface through the triangle's corners decides, unless the triangle is part of a steep row
     /// ([`Self::steep`]). A lean of `least` or less does not count.
+    ///
+    /// A rounding tangent to a cylinder it shares a rim with lets its rim row lean: the chord of
+    /// the rim turns the triangles of the first rows against the way out while the surface itself
+    /// is tangent there and turns back along it (CamCraftLabs#1169). When the face is such a
+    /// rounding and its own normal does not lean against `out`, the lean of one of its triangles
+    /// is the mesh's chord, not a lean of the surface, and does not hold. Only a rounding the file
+    /// knows to be convex takes this: a face of unknown turn (a B-spline end, CamCraftLabs#1064)
+    /// is judged by the surface through its corners as before.
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
+        if leans(n)
+            && f.concave == Some(false)
+            && self.tangent.get(id).copied().unwrap_or(false)
+            && f.kind != "plane"
+            && dot(f.normal, out) >= 0.0
+        {
+            return false;
+        }
         leans(n)
             && (leans(f.normal)
                 || f.kind != "plane"
@@ -164,17 +220,18 @@ impl<'a> Release<'a> {
     }
 
     /// True when triangle `tri` of another face than `f`, which faces against `out`, is only the
-    /// mesh of a rounding that is tangent to the outside cylinder `f` along `out`: at its rim
-    /// such a rounding has a triangle with two corners on the circle and one just inside it, and
-    /// the chord between the two makes it lean against `out` by up to about a degree, over the
-    /// chord of the cylinder (CamCraftLabs#1064). Both must hold: the surface through the
-    /// triangle's corners does not lean against `out` ([`Self::against`]), and no point of the
-    /// face stands out past the cylinder's true radius, so a real hook, however small, holds.
+    /// mesh chord of a rounding tangent to the outside cylinder `f` (CamCraftLabs#1064): the face
+    /// is a rounding that shares a rim vertex with a convex cylinder and reaches its radius, its
+    /// own normal does not lean against `out`, the surface through the triangle's corners does not
+    /// lean either ([`Self::against`]), and no point of the triangle or the face stands out past
+    /// the cylinder's true radius, so a real hook, however small, holds (CamCraftLabs#1169).
     fn tangent_noise(&self, f: &Face, tri: &Tri, out: V) -> bool {
         f.kind == "cylinder"
             && f.concave == Some(false)
+            && self.tangent.get(tri.face).copied().unwrap_or(false)
             && self.brep.faces.get(tri.face).is_some_and(|g| {
-                !self.against(g, tri.face, tri.n, out, 0.0)
+                dot(g.normal, out) >= 0.0
+                    && !self.against(g, tri.face, tri.n, out, 0.0)
                     && !stands_out(
                         f,
                         [tri.a, tri.b, tri.c]
