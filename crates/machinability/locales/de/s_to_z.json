@@ -55,6 +55,7 @@
   "sheet.why": "Dies sieht nach einem gebogenen Blechteil aus. Fertigen Sie es aus flachem Rohteil durch Schneiden und Biegen, nicht durch Fräsen.",
   "shop.coolant": "Kühlschmierstoff",
   "shop.face": "Fläche {face}",
+  "shop.hold": "So spannen",
   "shop.material": "Werkstoff",
   "shop.mm": "{radius} mm",
   "shop.radius": "Kleinster Werkzeugradius",

@@ -97,6 +97,7 @@ pub const ENTRIES: Entries = &[
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
                         [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
+                        [--vise-width MM] (vise jaw width, default 101.6 (4 in); a 6 in vise is 152.4)
                         [--bored-hole FACE_ID[,FACE_ID]..] [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
@@ -181,6 +182,7 @@ pub const ENTRIES: Entries = &[
     ("data.file", "{table}: {id}.json: {error}"),
     ("data.finish", "machinability finish.json: {error}"),
     ("data.freeform", "machinability freeform.json: {error}"),
+    ("data.holdways", "machinability hold-ways.json: {error}"),
     ("data.machine_file", "machine file {id}: {error}"),
     ("data.machines", "machinability machines.json: {error}"),
     ("data.machines_json", "machines json: {error}"),

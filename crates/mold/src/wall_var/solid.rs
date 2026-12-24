@@ -3,7 +3,7 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::near::Round;
-use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part, taper};
+use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part, rises, taper};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use std::cell::OnceCell;
@@ -46,7 +46,8 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// part there is twice as tall as the rim is wide. Nor is the width of an end that is wider than
 /// it is tall: the end is as thick as it is tall (review of CamCraftLabs#1063).
 /// Behind a taper the part may be thicker across than END_SECTION: the plate runs on that way under
-/// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177).
+/// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177), but
+/// not when it only leads to the thinner tip of a low rim (`rises`, CamCraftLabs#1183).
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
@@ -80,13 +81,13 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
                 let section = least_across(p, c, s.n);
                 section >= (1.0 - LIKE_SHARE) * t
                     && (section <= END_SECTION * t
-                        || *tapered.get_or_init(|| taper::rises_to(p, region, least, pairs)))
+                        || *tapered.get_or_init(|| rises::rises_to(p, region, least, pairs)))
             }
         })
 }
 
 /// The length of the part through `c` along `n`, from skin to skin.
-fn through(p: &Part, c: V, n: V) -> Option<f64> {
+pub(super) fn through(p: &Part, c: V, n: V) -> Option<f64> {
     let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
     to(n).zip(to(scale(n, -1.0))).map(|(a, b)| a + b)
 }

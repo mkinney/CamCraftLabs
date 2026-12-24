@@ -171,6 +171,8 @@
   "field.tool_min_radius": "最小刀具半径",
   "field.travel.axis": "{axis} 轴行程",
   "field.verbose": "调试：将每次运行的内存占用写入 SolidCraft 日志",
+  "field.vise_width": "虎钳宽度",
+  "field.vise_width.help": "夹持方式建议用来核对零件的虎钳钳口宽度：101.6 mm 即 4 in，152.4 mm 即 6 in。只要被夹持的两个面的间距不超过此值，就会为该次装夹建议使用虎钳。",
   "fillet.chamfer_faces": "圆角特征 \"{name}\" 选取的是面而不是边，因此倒角特征无法使用它们；请手动创建倒角",
   "fillet.chamfer_not_constant": "圆角特征 \"{name}\" 不是等半径圆角；请在该处手动创建倒角",
   "fillet.no_faces": "SolidCraft 未找到该圆角的任何面",

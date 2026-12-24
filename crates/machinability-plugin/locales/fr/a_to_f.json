@@ -171,6 +171,8 @@
   "field.tool_min_radius": "Plus petit rayon d'outil",
   "field.travel.axis": "Course {axis}",
   "field.verbose": "Débogage : écrire l'usage mémoire de chaque exécution dans le journal de SolidCraft",
+  "field.vise_width": "Largeur de l'étau",
+  "field.vise_width.help": "La largeur des mors de l'étau avec laquelle les propositions de prise de pièce vérifient la pièce : 101.6 mm font 4 in, 152.4 mm font 6 in. Un étau est proposé pour un posage tant que l'écart entre les deux faces serrées ne dépasse pas cette valeur.",
   "fillet.chamfer_faces": "la fonction Fillet \"{name}\" sélectionne des faces, pas des arêtes, donc un Chamfer ne peut pas les prendre ; faites le chanfrein à la main",
   "fillet.chamfer_not_constant": "la fonction Fillet \"{name}\" n'est pas un congé à rayon constant ; faites le chanfrein à cet endroit à la main",
   "fillet.no_faces": "SolidCraft n'a trouvé aucune des faces de l'arrondi",
