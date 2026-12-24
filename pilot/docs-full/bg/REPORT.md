@@ -91,6 +91,18 @@ The 31 texts of read 4 were checked by the agent that ran it, not by another rea
 Not read a third time: the 1843 segments that the script did not list. The words are not fully uniform: `врязване в детайла`
 is still used for a gouge where the meaning is clear. This is not a native review.
 
+## Corrections after the reviews
+
+On 2026-12-24 the open points of the reviews of `9c52bd1b` were corrected in 66 segments. Each text was compared with the
+English by the agent that wrote it, not by another reader.
+
+- **Operation names only in Bulgarian:** a search for the names of the operation headings found them; now the English name
+  comes first, with the Bulgarian after it or, in a list of names or a second mention, alone. The same search finds none now.
+- **Clearance plane and clearance height as a distance** (`безопасно разстояние`) or as a safety plane (`равнина на
+  безопасност`): now `равнина на безопасната височина` and `безопасна височина` everywhere.
+- **Left for the native reader:** "roughing" is mostly `грубо престъргване`, also for milling, because that is the word of the
+  glossary (a book source); and "setup" has more than one word.
+
 ## Glossary flags kept, with the reason
 
 - `docs/user-guide` e56744d6c29ea158: "work datum" is the work zero set on the control, correctly "работна нулева точка"; "базисна равнина" would mean a reference plane on the part, a known error. (other sense: datum)
