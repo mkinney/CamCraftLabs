@@ -40,7 +40,7 @@ Comproveu la paraula d'unitat i unes quantes coordenades del vostre primer progr
 
 - Un fitxer de **biblioteca d'eines** (`format: camcraft-tools`) té un camp opcional `units` al nivell superior. Els lectors només accepten `mm` (o cap `units`) i rebutgen qualsevol altra cosa ("lengths are mm": les longituds són en mm). Tots els números del fitxer són mil·límetres, sigui quina sigui la unitat del document.
 - Un **fitxer de màquina** (`.mch`) indica la seva pròpia unitat de longitud a `kinematics.default.units.length`: `mm`, o bé `inch` / `inches`. Quan indica inch, el lector multiplica per 25.4 totes les distàncies i les distàncies per minut en carregar-lo, de manera que les curses, la reculada segura i els números semblants s'indiquen en la unitat del fitxer i es fan servir en mil·límetres. El full de propietats de la màquina mostra els números tal com el fitxer els indica. `units.angle` són graus. Una unitat de longitud diferent de mm o inch fa que el fitxer es rebutgi.
-- **Els portaeines i els utillatges** són malles, i per tant segueixen la regla dels models: els números de la malla són mil·límetres, tret que un fitxer STEP declari una altra cosa. Aquí es rebutja un fitxer STEP que no declara cap unitat. Les longituds que es donen a les ordres d'eines de programari i d'MCP són en mil·límetres, no en la unitat del document.
+- **Els portaeines i els utillatges** són malles, i per tant segueixen la regla dels models: els números de la malla són mil·límetres, tret que un fitxer STEP declari una altra cosa. Aquí es rebutja un fitxer STEP que no declara cap unitat. Les longituds que es donen a les ordres d'eines i d'MCP són en mil·límetres, no en la unitat del document.
 
 ## Sistemes de referència i coordenades
 

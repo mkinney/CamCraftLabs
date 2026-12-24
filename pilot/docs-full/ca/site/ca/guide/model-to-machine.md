@@ -192,7 +192,7 @@ El programa ja està escrit. Al control numèric passen tres coses abans de fer 
    - El **decalatge d'origen** (`G54` i els altres) indica on és el zero peça. Trobeu-lo amb un cercador d'arestes o un palpador.
    - Les **longituds d'eina** es prenen per contacte, o es mesuren amb un mesurador d'eines, i es desen a la taula d'eines del control numèric sota cada número d'eina.
    - El full de fase de CamCraft indica quin zero i quines eines espera el programa. Vegeu [Fulls de fase](@/guide/set-up/setups.md#setup-sheets).
-3. **Verifiqueu-lo.** Feu un **tall en buit** per sobre de la peça (una execució en sec). Després executeu-lo **bloc a bloc** amb la **correcció d'avanç** reduïda durant els primers moviments, i tingueu una mà a prop de l'aturada d'avanç. Comproveu la primera penetració i cada canvi d'eina abans de deixar que el programa s'executi. Vegeu [Verificació a la màquina](@/guide/fundamentals/proving-out.md).
+3. **Verifiqueu-lo.** Feu un **tall en buit** per sobre de la peça (una prova en buit). Després executeu-lo **bloc a bloc** amb el comandament de la **correcció d'avanç** posat a un percentatge baix durant els primers moviments, i tingueu una mà a prop de l'aturada d'avanç. Comproveu la primera penetració i cada canvi d'eina abans de deixar que el programa s'executi. Vegeu [Verificació a la màquina](@/guide/fundamentals/proving-out.md).
 
 ## Com podeu ajudar CamCraft a donar suport a la vostra màquina
 
@@ -204,7 +204,7 @@ La majoria de màquines i postprocessadors nous provenen de propietaris que ens 
 - **Els manuals del fabricant:** manuals de programació o d'operació i llistes de codis G, M i T del fabricant de la màquina o del control numèric, en PDF o amb un enllaç.
 - **Què accepta el vostre control numèric**, amb les vostres paraules. Per exemple: "fa saltar una alarma amb G21", "vol Z0 abans del roscatge", "els arcs necessiten R, no I/J".
 - **Els missatges d'alarma exactes**, i la línia que ha causat cadascun.
-- **Els resultats dels talls en buit i de les execucions en sec** dels programes de CamCraft que us enviem.
+- **Els resultats dels talls en buit i de les proves en buit** dels programes de CamCraft que us enviem.
 - **Les xifres de la vostra màquina:** curses, gamma de velocitats del capçal, capacitat del canviador d'eines, disposició dels eixos rotatius, alçades de les guies.
 
 **No compartiu, si us plau:**
@@ -235,7 +235,7 @@ Aquests termes també són al [glossari](@/guide/reference/glossary.md).
 | **Corrector d'eina** (`H`, `D`) | La longitud i el radi mesurats d'una eina, desats al control numèric sota el seu número d'eina. |
 | **Número de posició o d'eina** | El número `T` que crida el programa. Ha de coincidir amb l'eina carregada en aquesta posició de la màquina. |
 | **Bloc a bloc** | El control numèric executa una línia i després s'espera. És la manera segura de recórrer pas a pas un programa nou. |
-| **Execució en sec o tall en buit** | Executar el programa sense tallar, per trobar alarmes i moviments erronis de manera segura. |
+| **Prova en buit o tall en buit** | Executar el programa sense tallar, per trobar alarmes i moviments erronis de manera segura. |
 
 ---
 

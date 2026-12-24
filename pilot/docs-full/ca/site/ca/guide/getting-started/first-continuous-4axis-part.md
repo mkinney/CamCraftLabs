@@ -114,7 +114,7 @@ Feu clic a {{ <icon name="act-generate" /> }} **Generate**.
 
 Aquests punts expliquen els números:
 
-- **La distància de seguretat és un radi.** Rotary Parallel llegeix **Clearance Z** com una distància des de l'eix de la barra. 0.875 in queda 1/2 in enfora de la superfície exterior de la barra. L'eina surt fins a aquest radi abans que A giri entre dues passades.
+- **L'altura de seguretat és un radi.** Rotary Parallel llegeix **Clearance Z** com una distància des de l'eix de la barra. 0.875 in queda 1/2 in enfora de la superfície exterior de la barra. L'eina surt fins a aquest radi abans que A giri entre dues passades.
 - **Els valors superior i inferior abasten tota la barra.** **Bottom Z** és el punt més baix on l'eina toca la barra tal com està col·locada. A -0.375 les passades fan tota la volta a la barra. Un valor de Bottom Z per sobre de l'eix limita el tall a l'arc superior de la barra.
 - **La tolerància i l'amplada de tall són grolleres.** Mantenen el programa curt (2871 línies) per a una primera execució. No donen una bona superfície.
 

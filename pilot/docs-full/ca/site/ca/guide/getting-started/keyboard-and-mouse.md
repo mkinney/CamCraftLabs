@@ -29,7 +29,7 @@ Aquesta pàgina llista les tecles i els gestos del punter que CamCraft té assig
 | Copiar l'operació seleccionada | Ctrl+C | Cmd+C |
 | Enganxar l'operació copiada | Ctrl+V | Cmd+V |
 | Suprimir l'element seleccionat | Delete | Fn+Delete (la tecla de supressió cap endavant; no s'ha comprovat en maquinari) |
-| Confirmar un valor escrit (camps de paràmetres i de límit de passos) | Enter | Enter (Return) |
+| Confirmar un valor escrit (camps de paràmetres i de límit de facetes STEP) | Enter | Enter (Return) |
 
 Les ordres de crear, obrir, desar, postprocessar, sortir, copiar, enganxar i suprimir no fan res mentre un camp de text té el teclat, de manera que una lletra escrita no obre mai cap diàleg. Desfer i refer funcionen a tot arreu.
 

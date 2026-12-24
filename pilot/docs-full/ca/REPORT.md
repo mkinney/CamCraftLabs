@@ -15,15 +15,85 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3 and read 4: two more meaning reads by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" and "Read 4" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
+The rule of the run did not ask for read 3; it was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 6 / 4 (10) | 1 / 2 (3) | not run | 0 / 13 |
-| site/content | 4770 | 4741 | 29 | 34 / 73 (106) | 6 / 25 (30) | not run | 9 / 264 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 6 / 4 (10) | 1 / 2 (3) | 1 / 2 (2) | 0 / 0 (0) | 1 / 12 |
+| site/content | 4770 | 4770 | 0 | 34 / 73 (106) | 6 / 25 (30) | 11 / 26 (35) | 0 / 5 (2) | 9 / 266 |
+
+**Refused segments:** the first version of this report counted 29 as still refused. `status` gave 0 segments to translate
+before read 3 and gives 0 now. A script found no segment left in English apart from names, labels, code and quoted messages.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session with an empty context, not separate `claude -p` runs.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, `only`, `not`, `never`, `must`,
+  an order word, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision. That is 3295 of the 5271
+  different segments with words (267 in the user guide, 3028 on the site), in 42 parts of about 80, one reader for each part.
+- **Proof of reading:** each reader wrote, for each segment, the English and the Catalan words that carry the instruction. A
+  script found no segment missing from these lists.
+- **Test of the readers:** a script put 3 faults into the readers' copy of each of parts 1 to 24 (a lost "not" or "only",
+  before/after, above/below, at least/at most and so on). They found 69 of 72. The 3 that they missed were all *sense*
+  (without) turned into *amb* (with). From part 11 on the instructions named that fault. The true text of the 72 segments was
+  then read as a part of its own. Parts 25 to 42 had no test faults.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 12 | 28 | 37 |
+| Same faults in other segments, found by a search after read 3 | 7 | 27 | 34 |
+| Read 4 | 0 | 5 | 2 |
+
+One more segment got its heading reference corrected: it closed the one page error of the user guide. Each correction was
+compared with the English before it went through `plan` and `apply`.
+
+**How class A was counted.** The clearance height stood as a distance (*distància de seguretat*) in 13 segments. One reader
+gave it class A, the others gave the same fault class B. It is counted evenly as A here, so read 3 has more than 10 of class A
+and read 4 followed. Without the evening out it would be 4 of class A.
+
+- **A, clearance height:** a height or a plane, not a distance from the stock. Now *altura de seguretat* or *pla de
+  seguretat*. 9 from the readers, 4 from the search.
+- **A, dry run as *en sec*,** which can read as cutting without coolant. Now *prova en buit*. 3 from the search.
+- **A, low feed override as *correcció reduïda*,** which can read as a small correction. Now the control at a low percentage.
+  2 from the readers.
+- **A, offsets to confirm before a post** named only the tool offsets. Now work offsets and tool offsets. 1 from the readers.
+- **B, most frequent first:** a bore that is a hole named as the boring operation (*mandrinat*, now *forat*); words or
+  brackets that the English does not have; the source of a model named as an origin; the flute of a cutter as a groove
+  (*canal*); the STEP facet budget as a budget of steps; the stock left after a cut named as the blank; a collision of
+  machine parts made narrower; "only" tied to the wrong word.
+- **Not taken (3 of B):** the *(més de mil)* after "1,000+", which keeps the number from being read as a decimal;
+  *escaló entre passades* for a scallop, the word-list phrase; the sentence on the less certain shop terms in the notice,
+  which is there on purpose.
+- **Lost words:** a script looked in all segments for a lost "only", "not" or "without" and found none.
+- **Second look:** two fresh readers read the 72 changed segments: 0 of class A, 1 of class B, not taken (it wanted "free
+  space" where the English means the clearance height).
+
+## Read 4
+
+Fresh readers read the selected segments of the 12 pages with a class A fault again, in the same way: 1249 segments (35 in
+the user guide, 1214 on the site) in 16 parts, without test faults. No segment was missing from their lists.
+
+- **Applied (2 of B):** "ground thinner than the ball" read as a narrower area (*estreta*, now *prima*); "a supported cause"
+  read as a permitted cause (*admesa*, now *fonamentada*).
+- **Not taken (3 of B):** the *(més de mil)* again, and *escaló entre passades* for a scallop and for a cusp.
+
+The 2 segments that read 4 changed were not read again by another reader.
+
+**Open for the native reader:**
+
+- *Escaló entre passades* for a scallop or a cusp: three readers found that it reads as a step between passes. Other
+  segments say *cresta*. The word list has a source for the phrase for a scallop, and none for a cusp.
+- *Material en brut* for stock that is left after a cut, on many pages.
+- *Trencament (d'aresta)* for an edge break can read as a breakage.
+- *Estacada* and *fase* are both used for a setup, *altura* and *alçada* both for a height.
+
+Not read a third time: the 1976 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -37,7 +107,6 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `docs/user-guide` 76c0545b1afaf194: The text already uses the glossary word: "eines" (three times) is the plural of "eina" (software tool sense); the checker missed the inflection.
 - `docs/user-guide` fbd5ef4180f00a78: The text already uses the glossary word: "les cotes" is the plural of "cota"; the checker missed the inflection.
 - `docs/user-guide` ee913ef8fe3e08c9: "cares" is the regular plural of the glossary word "cara" (surface of a solid); the checker missed the inflection.
-- `docs/user-guide` c85144cd74f0b426: "les eines" is the regular plural of the glossary word "eina" (cutting tools to confirm before a post); the checker missed the inflection.
 - `docs/user-guide` 6ceb46b9a8ba48f5: "eines" is the plural of "eina" (software tools, a sense the glossary covers) and "cotes" is the plural of "cota"; the checker missed both inflections.
 - `docs/user-guide` 514ab5f06180b345: "les eines" is the plural of the glossary word "eina" (software tools, a sense the glossary covers); the checker missed the inflection.
 - `site/content` ce46454f7de68578: The text already uses the glossary word: "les eines" is the regular plural of "eina" (cutting tool); the checker missed the inflection.
@@ -263,7 +332,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 721c7db931218b9b: "tool" occurs only in "tool holder", translated "portaeines", a correct compound of the glossary word "eina" (plural "eines") that the checker missed.
 - `site/content` 25ccf8f6541149db: "Stock" is only the name of the app's Stock page here, which stays in English; the raw material itself is not mentioned. (other sense: stock)
 - `site/content` c2e53bb6c77e2fa5: The text already uses "eines", the plural of the glossary word "eina" (also in "biblioteques d'eines" and "portaeines"); the checker missed the inflection.
-- `site/content` 48f77b9eec6d3fb5: The text already uses "eines", the plural of "eina", in "portaeines" and in "eines de programari" for the software tools; the checker missed the inflection.
+- `site/content` 48f77b9eec6d3fb5: The text already uses "eines", the plural of "eina", in "portaeines" and in "ordres d'eines i d'MCP"; the checker missed the inflection.
 - `site/content` 433460c864797e6d: "Posted" and "posts as" are the verb (to output in the NC program), correctly "emesa" and "s'emet"; the glossary word "postprocessador" is the noun for the post-processor. (other sense: post)
 - `site/content` c0892918211845c3: The text already uses "eines", the plural of "eina", in "eines de programari" for the software tools; the checker missed the inflection.
 - `site/content` a321495f609654b7: "eines" is the regular plural of the glossary word "eina"; the checker missed the inflection.
@@ -304,13 +373,21 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 26dc4a4c813ff4c1: 'clamp' is a verb here (the vise jaws grip the stock), translated as 'subjectin'; 'brida' is a clamp device and would be wrong. (other sense: clamp)
 - `site/content` 12597bc5f3fc4349: Already uses 'cotes', the correct plural of the glossary word 'cota'; the checker missed the inflection.
 - `site/content` 1f9a359655ce069d: 'stock presets' means ready-made presets of standard jaw sizes, not the raw block that the part is cut from; 'mides estàndard' is right and 'material en brut' would be wrong. (other sense: stock)
+- `site/content` edc6084822f90412: "totes les eines" uses "eines", the regular plural of the glossary word "eina"; the checker missed the inflection.
+- `site/content` 090f2e6b6c565f4c: "totes les eines" uses "eines", the regular plural of the glossary word "eina"; the checker missed the inflection.
+
+Read 3 changed the words of some segments, so 24 more uses now declare another sense, most of them "bore" for a hole.
 
 ## Check
 
-- `docs/user-guide`: 1 page errors, 0 segments missing; glossary: 657 uses, 578 ok, 66 other sense, 13 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9425 uses, 8477 ok, 760 other sense, 188 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 657 uses, 578 ok, 67 other sense, 12 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9425 uses, 8454 ok, 783 other sense, 188 violations.
+
+After read 4. The glossary is `data/glossary` with `pilot/docs-full/ca/wordlist.tsv` as its Catalan list.
 
 ## Time and tokens
+
+Without read 3 and read 4: their tokens were not recorded.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

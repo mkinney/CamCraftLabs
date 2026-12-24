@@ -300,7 +300,7 @@ La resposta inclou els recomptes de seccions i de moviments, el material en brut
 
 ### Inspecció nominal Agie
 
-Munteu la plantilla Classic 2S a l'estacada activa. Col·loqueu un DXF a la part superior d'una caixa de referència de 10 mm i situeu l'origen Z de treball a la seva part superior. Utilitzeu `list_features` per identificar la cadena tancada. Passeu a `create_agie_inspection` el seu ID, el nom del dibuix, el nom de l'operació, l'eina de fil de 0.25 mm i el centre del forat de 3 mm. Les coordenades d'inici són XY globals en mil·límetres. L'operació no té cap condició de mecanització (conjunt de paràmetres del generador) i es pot desar i tornar a obrir.
+Munteu la plantilla Classic 2S a l'estacada activa. Col·loqueu un DXF a la part superior d'una caixa de referència de 10 mm i situeu l'origen Z de treball a la seva part superior. Utilitzeu `list_features` per identificar la cadena tancada. Passeu a `create_agie_inspection` el seu ID, el nom del dibuix, el nom de l'operació, l'eina de fil de 0.25 mm i el centre del forat de 3 mm. Les coordenades d'inici són XY globals en mil·límetres. L'operació no té cap condició de mecanització i es pot desar i tornar a obrir.
 
 Crideu `export_agie_inspection` amb el nom de l'operació desada i un directori nou. L'últim component del nom del directori proporciona el nom base DOS en majúscules dels fitxers. L'equivalent a la CLI és `camcraft-cli export-agie-inspection <project.cc> <operation> <new-directory>`. El formulari de creació de l'aplicació d'escriptori és a **Setup → Post → Agie nominal inspection**. Seleccioneu l'operació desada per utilitzar **Export Agie inspection setup**.
 
@@ -383,7 +383,7 @@ Algunes edicions s'executen correctament amb un camp `warning` al nivell superio
 
 ## Seguretat
 
-Un agent està subjecte a les mateixes regles que vós. `verify` informa del que bloquejaria el postprocessador, i `post` es nega a continuar i n'indica els motius quan una operació està desactualitzada, quan les comprovacions pròpies d'una operació han trobat alguna cosa insegura, quan la simulació troba un tall no desitjat dins de la peça o quan se supera un límit de la màquina. Un agent no té cap manera d'ometre aquestes comprovacions. Un programa postprocessat s'ha de provar igualment de la manera habitual: reviseu-lo al visor de codi G i proveu-lo a la màquina (prova en buit, bloc a bloc, correcció d'avanç reduïda) abans de tallar material. Vegeu [Postprocessament](@/guide/check-and-post/posting.md).
+Un agent està subjecte a les mateixes regles que vós. `verify` informa del que bloquejaria el postprocessador, i `post` es nega a continuar i n'indica els motius quan una operació està desactualitzada, quan les comprovacions pròpies d'una operació han trobat alguna cosa insegura, quan la simulació troba un tall no desitjat dins de la peça o quan se supera un límit de la màquina. Un agent no té cap manera d'ometre aquestes comprovacions. Un programa postprocessat s'ha de provar igualment de la manera habitual: reviseu-lo al visor de codi G i proveu-lo a la màquina (prova en buit, bloc a bloc, regulador d'avanç a un percentatge baix) abans de tallar material. Vegeu [Postprocessament](@/guide/check-and-post/posting.md).
 
 <a id="first-check"></a>
 

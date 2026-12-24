@@ -8,7 +8,7 @@
 
 L'operació Probe toca la peça amb un palpador de contacte i la mesura. En el mode **Bore** i **Boss** mesura el centre de l'element en X i Y, i també l'error de diàmetre en X i Y: l'amplada mesurada menys el diàmetre nominal, en la unitat del programa (mm o polzades). Un error positiu significa que l'element és més gran que el nominal, i un error negatiu, que és més petit.
 
-El programa desa cada valor en un paràmetre del control. La taula indica els paràmetres de cada postprocessador. En un mandrinat o un ressalt, les desviacions del centre són els dos primers paràmetres (X i després Y), i els errors de diàmetre són els dos següents.
+El programa desa cada valor en un paràmetre del control. La taula indica els paràmetres de cada postprocessador. En un forat o un ressalt, les desviacions del centre són els dos primers paràmetres (X i després Y), i els errors de diàmetre són els dos següents.
 
 | Postprocessador | Desviació del centre X, Y | Error de diàmetre X, Y | On es llegeixen els valors |
 |---|---|---|---|

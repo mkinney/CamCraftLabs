@@ -31,7 +31,7 @@ Una grapa tova pot partir d'una de nou preconfiguracions de mides estàndard: gr
 
 El mateix quadre de diàleg afegeix un plat de torn: un plat de 3 grapes, un plat de 4 grapes o un plat de pinça. Amb **Fit to the stock** marcat, el plat es tanca sobre el material en brut rodó de l'estacada, amb la cara a la part inferior del material en brut; la casella s'obre marcada quan el material en brut és rodó. Un plat de grapes té dues opcions més:
 
-- **Grip**: **Outside** (les grapes es tanquen sobre la peça) o **Inside (in a bore)** (les grapes s'obren dins del mandrinat de la peça; el diàmetre de subjecció és aquest mandrinat i les grapes s'estenen cap endins des d'ell). Una subjecció interior es col·loca per posició, perquè el material en brut no indica el seu mandrinat.
+- **Grip**: **Outside** (les grapes es tanquen sobre la peça) o **Inside (in a bore)** (les grapes s'obren dins del forat de la peça; el diàmetre de subjecció és aquest forat i les grapes s'estenen cap endins des d'ell). Una subjecció interior es col·loca per posició, perquè el material en brut no indica el seu forat.
 - **Step height** i **Step depth**: grapes esglaonades. La peça descansa sobre l'esglaó, de manera que la cara d'un plat ajustat queda per sota del material en brut a una distància igual a l'altura de l'esglaó. Deixeu tots dos a 0 per a grapes llises.
 
 ## Plaques de fixació i mordasses modulars

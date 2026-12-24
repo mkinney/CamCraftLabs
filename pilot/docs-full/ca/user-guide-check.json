@@ -2,14 +2,12 @@
  "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
  "languages": {
   "ca": {
-   "page_errors": [
-    "ca/agie-wire-edm.md: the reference to the section \"Request Ra 0.35 µm for one 20 mm punch\" does not give its translated heading"
-   ],
+   "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 657,
     "ok": 578,
-    "other_sense": 66,
+    "other_sense": 67,
     "violations": [
      {
       "page": "agie-wire-edm.md",
@@ -55,11 +53,6 @@
       "page": "solidcraft-camcraft-mcp.md",
       "hash": "ee913ef8fe3e08c9",
       "term": "face"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "c85144cd74f0b426",
-      "term": "tool"
      },
      {
       "page": "solidcraft-camcraft-mcp.md",

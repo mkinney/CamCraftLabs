@@ -28,7 +28,7 @@ Més informació: [Operacions](@/guide/operations/_index.md).
 
 ## Esquadrar un bloc en dues estacades
 
-1. Prepareu el primer costat com s'ha explicat més amunt: **Face** i després **Contour** al voltant de l'exterior, deixant el material en brut que vulgueu conservar per a la passada final.
+1. Prepareu el primer costat com s'ha explicat més amunt: **Face** i després **Contour** al voltant de l'exterior, deixant el material que vulgueu conservar per a la passada final.
 2. Setup > **Setups** > **New setup**, amb **Carry stock and WCS over** marcat. La nova estacada comença a partir d'una còpia del material en brut i del decalatge d'origen de la primera.
 3. Torneu a col·locar el material en brut i el decalatge d'origen per descriure el bloc girat (la pàgina Settings de l'estacada té l'alineació, inclosos els girs com ara **Flip over X**).
 4. A la pàgina Settings de la nova estacada, definiu com a origen del material en brut allò que deixa la primera estacada, de manera que la verificació vegi el bloc refrontat i perfilat.

@@ -57,7 +57,7 @@ Establiu els valors del manifest al nivell superior, abans dels hooks. Els indic
 | `explainWords` | Significats opcionals del dialecte: un text, `""` per ometre un significat, o `{said: "...", takes: "S"}` per incloure una paraula de valor. |
 | `explainTool` | `"station-offset"` per a les paraules d'eina de torn com ara T0101; en cas contrari, feu servir la interpretació d'eina compartida. |
 | `declaredOptions` | Opcions tipades que mostra l'amfitrió i que s'accepten mitjançant la CLI, l'MCP i els scripts. Vegeu més avall. |
-| `wireEdm` | Implementa les seccions de fil, inclosa la seva condició d'EDM (conjunt de paràmetres del generador). |
+| `wireEdm` | Implementa les seccions de fil, inclosa la seva condició d'EDM. |
 | `floatingTapping` | Implementa el roscatge amb mascle amb portamascles flotant quan es demana explícitament. No converteix el roscatge rígid en roscatge flotant. |
 | `tapChipBreak` | Escriu les penetracions per passos d'un roscatge amb mascle amb trencament d'encenall (un cicle de mascle amb `Q` superior a zero) en un cicle que manté sincronitzats el capçal i l'avanç, o bé el rebutja i l'anomena al missatge. Sense això, un roscatge amb mascle amb trencament d'encenall es rebutja. Només el postprocessador Fanuc ho defineix: `Q` a `G84` després d'`M29 S`, amb la seva opció **Rigid tap M29 before G84** activada. |
 | `fineBoring` | Implementa un cicle de mandrinat fi amb el desplaçament lateral mesurat. |

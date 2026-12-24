@@ -162,7 +162,7 @@ Aquí tothom hi dedica el seu propi temps, i tot ajuda: un comentari, una prova 
 
 **El meu ordinador és petit o lent.** Treballeu en una sola incidència alhora en un sol worktree, instal·leu sccache i elimineu els worktrees després que se'n fusionin les PR. Provar i informar ajuda tant com el codi.
 
-**Tinc una màquina CNC però cap entorn de desenvolupament.** Els propietaris de màquines CNC són dels col·laboradors més útils: els controls numèrics reals detecten allò que les proves no poden detectar. Vegeu "Tinc una màquina CNC", més amunt, i digueu a Discord què teniu; enviem programes petits perquè els comproveu (feu sempre primer un tall en buit o un assaig en sec).
+**Tinc una màquina CNC però cap entorn de desenvolupament.** Els propietaris de màquines CNC són dels col·laboradors més útils: els controls numèrics reals detecten allò que les proves no poden detectar. Vegeu "Tinc una màquina CNC", més amunt, i digueu a Discord què teniu; enviem programes petits perquè els comproveu (feu sempre primer un tall en buit o una prova en buit).
 
 **Estic aclaparat. Per on començo?** Saludeu a Discord i expliqueu-nos què teniu i amb què gaudiu. Algú us indicarà una cosa petita. Tots els col·laboradors d'aquí van començar amb una incidència petita.
 

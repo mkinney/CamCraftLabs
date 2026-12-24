@@ -29,7 +29,7 @@ Cada estacada apareix al navegador. Feu clic a la fila pròpia de l'estacada {{ 
 
 ## Grups del navegador
 
-Els models es poden organitzar al navegador en **grups de models** persistents. Un grup té una clau estable (`ModelGroup1`, `ModelGroup2`, ...) que no canvia mai i una etiqueta visible que podeu canviar de nom. Un model pertany com a màxim a un grup, i un grup no conté cap geometria: no és mai l'origen d'una operació, i no modifica el material en brut, la simulació ni la sortida postprocessada.
+Els models es poden organitzar al navegador en **grups de models** persistents. Un grup té una clau estable (`ModelGroup1`, `ModelGroup2`, ...) que no canvia mai i una etiqueta visible que podeu canviar de nom. Un model pertany com a màxim a un grup, i un grup no conté cap geometria: no és mai la geometria de partida d'una operació, i no modifica el material en brut, la simulació ni la sortida postprocessada.
 
 Feu clic amb el botó dret en un model i, a **Group**, trieu **Add to group…** (ofereix **New model group…** i els grups existents), **Move to group…** o **Remove from group**. Feu clic amb el botó dret a la fila d'un grup per a **Rename**, **Add models…**, **Hide group** o **Show group**, i **Delete group (keep models)**. La fila d'un grup obre la pàgina Model Group; selecciona el grup i no els seus membres. Un commutador de desplegament a la fila mostra o amaga els membres. **Hide group** amaga els membres a la vista, a més del que estableix l'ull propi de cada model, de manera que un model que havíeu amagat continua amagat quan es torna a mostrar el grup. En suprimir un grup se'n conserven els models, i en desfer la supressió d'un model, aquest torna al seu lloc dins del grup.
 
@@ -135,7 +135,7 @@ Un material en brut fet a partir d'un model pot ser una peça de fosa o una peç
 
 Amb la marca activada, un material en brut que a les seves alçades d'entrada ja és per sota de la peça continua retenint el postprocessador, com un tall no desitjat dins de la peça. Per acceptar aquest material en brut durant la sessió, confirmeu els dèficits heretats: llavors el postprocessador compara el material en brut que rep amb el material en brut que deixa el programa, sobre la mateixa graella de simulació, i informa en una nota del nombre de cel·les que es mantenen a les alçades d'entrada, de la profunditat més gran i de la seva ubicació. Un dèficit nou o més profund continua retenint el postprocessador. La confirmació està disponible a través de l'MCP: `set_raw_stock_only` amb `report_inherited_deficits`. Només dura la sessió; en obrir el projecte s'esborra i es conserva la marca.
 
-La confirmació té un abast reduït. Només informa dels dèficits sense canvis per a una sola fase vertical al motor de material en brut per columnes. No els elimina en aquests casos:
+La confirmació té un abast reduït. Informa dels dèficits sense canvis només per a una sola fase vertical al motor de material en brut per columnes. No els elimina en aquests casos:
 
 - el recorregut del material en brut abasta més d'una fase;
 - una operació planificada fa servir una fresa per a contrasortides;

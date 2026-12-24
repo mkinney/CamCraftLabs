@@ -58,7 +58,7 @@ Una recepta incorrecta es rebutja indicant el nom de l'eina. El gruix, el solc d
 | Geometry | Amplada del solc de tall | Torxa: el diàmetre de la torxa |
 | Geometry | Compensació | A l'ordinador (trajectòria desplaçada); o al control numèric (G41/G42) |
 | Geometry | Sentit | Exterior CW, forats CCW; o invertit: exterior CCW, forats CW |
-| Alçades | Distància de seguretat (torxa apagada) | 25 per sobre de la part superior del material en brut |
+| Alçades | Altura de seguretat (torxa apagada) | 25 per sobre de la part superior del material en brut |
 | Alçades | Cara superior de la placa / Cara inferior de la placa | part superior del model / part inferior del model |
 | Alçades | Alçada de perforació / Alçada de tall | Control numèric (en blanc) |
 | Passades | Forat petit per sota de | 32 |

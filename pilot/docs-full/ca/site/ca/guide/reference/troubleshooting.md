@@ -393,11 +393,11 @@ Una malla de mecanitzat és la superfície que llegeixen les comprovacions de ta
 
 **Solució.** Alineeu l'eix de la peça amb la Z global i moveu el decalatge d'origen sobre el capçal, tal com diu el missatge, i després regenereu.
 
-### `a Plasma Profile operation cannot be posted through a lathe post` (també Probe, el palpador)
+### `a Plasma Profile operation cannot be posted through a lathe post` (també Probe)
 
 **Significat.** Un postprocessador de torn fa girar la peça a la velocitat de l'eina; una operació que no és de tornejat s'escriuria malament. Un missatge que comença per `a <kind> operation would be posted on the work spindle` és el mateix rebuig per a una operació de fresatge.
 
-**Solució.** Postprocesseu-la amb el postprocessador de la seva pròpia màquina, feu-ne el tall com a eines motoritzades amb eix C si la màquina en té, o desactiveu l'operació (sense esborrar-la).
+**Solució.** Postprocesseu-la amb el postprocessador de la seva pròpia màquina, feu-ne el tall com a eines motoritzades amb eix C si la màquina en té, o desactiveu l'operació.
 
 ## Plasma
 

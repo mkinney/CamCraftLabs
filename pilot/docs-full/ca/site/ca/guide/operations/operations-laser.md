@@ -41,7 +41,7 @@ El postprocessador rebutja, amb un missatge que ho anomena, una secció sense po
 | Geometry | Sentit | Exterior CW, forats CCW; o invertit: exterior CCW, forats CW |
 | Geometry | Costat del tram obert | Sobre la línia central |
 | Geometry | Envia els arcs com a línies | desactivat (tolerància de línia 0.01 quan està activat) |
-| Alçades | Distància de seguretat (feix apagat) / Part superior de la xapa / Part inferior de la xapa | de l'estacada |
+| Alçades | Altura de seguretat (feix apagat) / Part superior de la xapa / Part inferior de la xapa | de l'estacada |
 | Passades | Subjecta amb ponts | desactivat |
 | Lead in / Lead out | Forma de l'entrada i la sortida | Arc |
 | Lead in / Lead out | Longitud d'entrada / Longitud de sortida | 2 / 1 |

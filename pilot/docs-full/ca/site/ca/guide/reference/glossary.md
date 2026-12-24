@@ -53,9 +53,9 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Postprocessador.** Un script `.cps` que converteix les operacions en el programa NC d'un control numèric concret. Una estacada tria el seu postprocessador a la pàgina Post, o en carrega un de propi amb **Load post (.cps)**. Consulteu [Postprocessament](@/guide/check-and-post/posting.md#post-processors).
 
-**Fidelitat reduïda.** Un model STEP importat amb una malla més grollera que la que promet l'importador. La pàgina del model ho assenyala, i el filtre del programa no permet el postprocessament, perquè dependria de veredictes que el filtre no pot garantir, fins que el model es torni a importar amb un pressupost de passos més alt. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Fidelitat reduïda.** Un model STEP importat amb una malla més grollera que la que promet l'importador. La pàgina del model ho assenyala, i el filtre del programa no permet el postprocessament, perquè dependria de veredictes que el filtre no pot garantir, fins que el model es torni a importar amb un pressupost de facetes STEP més alt. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
 
-**Rebuig.** CamCraft declina una acció que no pot fer de manera segura. Un postprocessament, un canvi o una generació rebutjats no escriuen res i n'indiquen el motiu; no és una fallada del postprocessador ni de l'aplicació. Consulteu [Interpretar un rebuig](@/guide/reference/refusals.md).
+**Rebuig.** CamCraft declina una acció que no pot fer de manera segura. Un postprocessament, un canvi o una generació rebutjats no escriuen res i n'indiquen el motiu; no és una fallada. Consulteu [Interpretar un rebuig](@/guide/reference/refusals.md).
 
 **Material restant.** El material que encara queda sense tallar després de les operacions anteriors, a partir del qual treballen les operacions posteriors i el mecanitzat del material restant. **Frame rest** porta la vista al pitjor punt sense tallar. Consulteu [Operacions](@/guide/operations/_index.md#checking).
 
@@ -71,7 +71,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Ample de tall (stepover).** La distància lateral entre passades adjacents, un paràmetre de la pestanya Passes. Auto aplica la llei de l'escaló entre passades (scallop) quan el tipus d'operació l'ofereix. Consulteu [Operacions](@/guide/operations/_index.md#the-settings-tabs).
 
-**Voladís.** La longitud des de la punta de l'eina fins a la cara de la punta del portaeines: els canals més el mànec, tal com es mostra al perfil del portaeines de l'eina. Consulteu [Eines i biblioteques d'eines](@/guide/set-up/tools.md#holders-and-profiles).
+**Voladís.** La longitud des de la punta de l'eina fins a la cara de la punta del portaeines: la part tallant més el mànec, tal com es mostra al perfil del portaeines de l'eina. Consulteu [Eines i biblioteques d'eines](@/guide/set-up/tools.md#holders-and-profiles).
 
 **Material en brut.** El bloc en brut del qual es talla la peça: un prisma, un cilindre o una còpia d'un model, definit amb **Stock** al grup Setup (estacada). Verify i la simulació hi fan el tall. Consulteu [Estacades](@/guide/set-up/setups.md).
 
