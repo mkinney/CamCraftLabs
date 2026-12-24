@@ -29,12 +29,25 @@ BANNER_EN = ("**Work in progress.** This is a translation preview, not the offic
              "docs, go to <{url}>.")
 FOOTER_EN = "**Suggest a change:** [fix the translation]({t}) or [fix the English text]({c})."
 LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français", "ro": "Română", "ja": "日本語",
-         "sv": "Svenska", "nl": "Nederlands", "es": "Español", "it": "Italiano"}
+         "sv": "Svenska", "nl": "Nederlands", "es": "Español", "pl": "Polski"}
 SITE = "docs"
+# The languages of the full guide only (CamCraftLabs#1150, #1155): all that tools/docs-i18n can translate into.
+LANGS |= {"uk": "Українська", "cs": "Čeština", "ko": "한국어", "ru": "Русский", "pt-BR": "Português (Brasil)",
+          "tr": "Türkçe", "it": "Italiano", "pl": "Polski", "hu": "Magyar", "da": "Dansk", "fi": "Suomi",
+          "nb": "Norsk bokmål", "ar": "العربية", "bg": "Български", "hi": "हिन्दी", "pt-PT": "Português (Portugal)",
+          "zh-TW": "繁體中文", "he": "עברית", "id": "Bahasa Indonesia", "vi": "Tiếng Việt", "bs": "Bosanski",
+          "ca": "Català", "eu": "Euskara", "gl": "Galego", "hr": "Hrvatski", "ka": "ქართული", "lo": "ລາວ",
+          "lv": "Latviešu", "ms": "Bahasa Melayu", "sr": "Српски", "el": "Ελληνικά", "fa": "فارسی", "th": "ไทย"}
+RTL = {"ar", "he", "fa"}  # written from right to left
 
 
 class DocsError(Exception):
     pass
+
+
+def tool_tag(lang: str) -> str:
+    """LANG in tools/docs-i18n and the glossary: the folder inside a part of the guide, and the form links."""
+    return {"pt-BR": "pt", "pt-PT": "pt", "nb": "no"}.get(lang, lang)
 
 
 @dataclass(frozen=True)
@@ -307,9 +320,10 @@ def unofficial(projects: list[Project], commit: str, depth: int) -> str:
 def shell(lang: str, title: str, canonical: str, here: str, body: str) -> str:
     up = "../" * len(here.split("/"))
     canon = f'<link rel="canonical" href="{escape(canonical)}">\n' if canonical else ""
+    rtl = ' dir="rtl"' if lang in RTL else ""
     return (
         "<!doctype html>\n"
-        f'<html lang="{escape(lang)}"><head><meta charset="utf-8">\n'
+        f'<html lang="{escape(lang)}"{rtl}><head><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<meta http-equiv="Content-Security-Policy" content="{sl.CSP}">\n'
         '<meta name="robots" content="noindex">\n'

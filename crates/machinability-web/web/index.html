@@ -19,7 +19,22 @@
 <button type="button" value="light" aria-pressed="false">Light</button>
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
+<div class="language">
+<label for="language">Language of the result</label>
+<select id="language" aria-describedby="language-note">
+<option value="en" selected>English</option>
+<option value="de" lang="de">Deutsch</option>
+<option value="es" lang="es">Español</option>
+<option value="fr" lang="fr">Français</option>
+<option value="nl" lang="nl">Nederlands</option>
+<option value="ro" lang="ro">Română</option>
+<option value="sv" lang="sv">Svenska</option>
+<option value="ja" lang="ja">日本語</option>
+<option value="zh-CN" lang="zh-CN">简体中文</option>
+</select>
+</div>
 </header>
+<p id="language-note" class="hint" aria-live="polite" hidden></p>
 <p class="lead">Drop a STEP file or a SolidCraft design of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.</p>
 <p class="examples">Not sure? See the <a href="examples/">example reports of the SolidCraft test parts</a>.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>

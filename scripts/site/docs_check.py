@@ -5,8 +5,10 @@ Provenance: our own code; the owner's rules for the previews in CamCraftLabs#768
     python3 -I scripts/site/docs_check.py OUT
 
 For each page under OUT/docs/: a lang attribute; robots noindex; a canonical link to an official page
-(all but /docs/ itself); the work-in-progress banner first in <main>, with an English line and a link
+(all but /docs/ and /docs/review/, which stand for two projects); the work-in-progress banner first in <main>, with an English line and a link
 to the official docs (a translated page: also a line in its language, both with its canonical page);
+on a translated page the language switch with the official English page and "Report a wrong translation"
+(CamCraftLabs#1108), each report link for that page and language and with nothing else in it;
 the "Suggest a change" footer last in <main>, with two links to the Labs issue form (a translated page:
 for that page and language); in <main> no picture, video, frame, form, inline style or event handler,
 and no script but the shared top bar's; and every link inside the site goes to a page that exists, and
@@ -22,15 +24,24 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
+
+import docs_lib as dl  # noqa: E402
+
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
-LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es", "it"}
+LANGS = {"en", "zh-CN", "de", "fr", "ro", "ja", "sv", "nl", "es", "pl"}
 ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
+NO_CANONICAL = {"docs/index.html", "docs/review/index.html"}
+LANGS |= {*dl.LANGS}  # each language with a name (CamCraftLabs#1155)
 TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")
 BANNER_P = re.compile(r'<p lang="([^"]+)"><strong>[^<]+</strong>([^<]+)<a href="([^"]*)">')  # bold start, words, link
 MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)
 WIP = re.compile(r'\A<div class="docs-wip" role="note">(.*?)</div>', re.S)
 FOOT = re.compile(r'<footer class="docs-suggest"><p>(.*?)</p></footer>\Z', re.S)
+SWITCH = re.compile(r'<nav class="docs-nav docs-langs"[^>]*>(.*?)</nav>', re.S)
+REPORT = re.compile(r'<a class="docs-report(-page)?"[^>]* href="([^"]*)"')
 LABEL = re.compile(r"<a\b[^>]*>(.*?)</a>", re.S)
 HREF = re.compile(r'\bhref="([^"]*)"')
 ID = re.compile(r'\bid="([^"]*)"')
@@ -70,6 +81,37 @@ def check_translated(rel: str, banner: str, links: list[str], canonical: list[st
     return errs
 
 
+def check_report(rel: str, body: str, canonical: list[str]) -> list[str]:
+    """A translated page: its language switch, and links that report a wrong translation of this page and language."""
+    m = TRANSLATED.fullmatch(rel)
+    if not m or m.group(1) not in ROOTS:
+        return []
+    project, lang, path = m.groups()
+    return report_errors(rel, body, canonical, project, ROOTS[project], path + ".md", lang)
+
+
+def report_errors(rel: str, body: str, canonical: list[str], project: str, root: str, path: str, lang: str) -> list[str]:
+    """The same for the page PATH below ROOT, the folder of the English pages; docs_full_check.py uses it too."""
+    errs = []
+    nav = SWITCH.search(body)
+    if not nav or not canonical or f'<a href="{canonical[0]}" hreflang="en"' not in nav.group(1) or (
+            f'<strong lang="{lang}" aria-current="page">' not in nav.group(1)):
+        errs.append(f"{rel}: no language switch with this language and the official English page")
+    found = REPORT.findall(body)
+    if sum(bool(page) for page, _ in found) != 1:
+        errs.append(f'{rel}: not one link "Report a wrong translation" for the page')
+    want = {"template": ["docs-wrong-translation.yml"], "title": [f"docs translation: {project} {path} ({lang})"],
+            "page": [f"{project}: {root}/{path}"], "language": [lang]}
+    for page, link in found:
+        link = unescape_attr(link)
+        got = parse_qs(urlsplit(link).query)
+        ids = got.pop("segment", [])
+        if not link.startswith(LABS_FORM) or got != want or not (
+                ids == [] if page else len(ids) == 1 and re.fullmatch(r"[0-9a-f]{16}", ids[0])):
+            errs.append(f"{rel}: a report link that is not for this page, language and one segment: {link}")
+    return errs
+
+
 def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     rel = page.relative_to(out).as_posix()
     text = page.read_text(encoding="utf-8")
@@ -80,7 +122,7 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     if '<meta name="robots" content="noindex">' not in text:
         errs.append(f"{rel}: no robots noindex")
     canon = re.findall(r'<link rel="canonical" href="([^"]*)">', text)
-    if rel != "docs/index.html" and (len(canon) != 1 or not unescape_attr(canon[0]).startswith(OFFICIAL)):
+    if rel not in NO_CANONICAL and (len(canon) != 1 or not unescape_attr(canon[0]).startswith(OFFICIAL)):
         errs.append(f"{rel}: no canonical link to an official page")
     main = MAIN.search(text)
     if not main:
@@ -99,6 +141,7 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     if not all(re.search(r"\w", label) for label in labels):
         errs.append(f'{rel}: a "Suggest a change" link without words to click')
     errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
+    errs += check_report(rel, body, canon)
     for m in FORBIDDEN.finditer(body):  # the top bar outside <main> has its own icons
         errs.append(f"{rel}: not allowed in a docs page: {m.group(0).strip()!r}")
     for attrs in SCRIPT.findall(text):

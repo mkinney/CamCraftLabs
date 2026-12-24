@@ -82,6 +82,7 @@ impl Builder {
             a,
             b,
             mid: scale(add(a, b), 0.5),
+            normals: None,
         });
     }
 
@@ -259,6 +260,7 @@ pub fn add_moved(part: &mut Brep, other: &Brep, by: V) {
             a: add(e.a, by),
             b: add(e.b, by),
             mid: add(e.mid, by),
+            normals: None,
         });
     }
 }

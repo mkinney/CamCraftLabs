@@ -81,6 +81,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
+| M codes in a block | how many one block holds ([guide](postcheck-m-codes.md)) | 4 | 4 | 1 | 1, or 3 with a parameter set |
 | canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero, no G27 to G30 while a cycle is active |
 | state before motion | units, plane, distance mode, work offset set before the first move; the P of G10 L2 and L20 present and an integer in the control's range; an axis word on G92 | warning, all four; P of L2 from 0 to 500, of L20 from 0 to 9; G92 | work offset (#5220 picks it); P of L2 and L20 from 0 to 9; G92 | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | T before M6, G43 after M6 (warning) | not covered |

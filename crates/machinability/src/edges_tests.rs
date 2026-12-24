@@ -25,6 +25,7 @@ fn touching(pairs: &[(usize, usize)]) -> Brep {
                 a: [0.0; 3],
                 b: [0.0; 3],
                 mid: [0.0; 3],
+                normals: None,
             })
             .collect(),
     }

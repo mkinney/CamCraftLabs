@@ -9,7 +9,8 @@ Provenance: our own code; the "Done means" of CamCraftLabs#1114. docs_check.py a
 Each page under OUT/docs/guide/: it says that it is not a page of the CamCraft project and links the project. A
 translated page (/docs/guide/<lang>/<part>/...): `lang` of its folder on <html>; its English original (the canonical
 page) and the CamCraft commit it was translated from; previous and next; and both "Suggest a change" links name this
-page and language; one title (`<h1>`), not two; and no Markdown or HTML mark that is shown to the reader as text
+page and language; the language switch and the links "Report a wrong translation" (CamCraftLabs#1108), each for this
+page and language and with nothing else in it; one title (`<h1>`), not two; and no Markdown or HTML mark that is shown to the reader as text
 (`**`, `<div>`, `<!--`), outside code. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
 bad arguments.
 """
@@ -25,7 +26,9 @@ from urllib.parse import parse_qs, urlsplit
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
+import docs_check as dc  # noqa: E402
 import docs_full_lib as fl  # noqa: E402
+import docs_lib as dl  # noqa: E402
 
 PAGE = re.compile(r"docs/guide/([^/]+)/(site|user-guide)/(?:(.+)/)?index\.html")
 SOURCE = re.compile(r'<p class="docs-full-source" lang="en"><a href="([^"]+)" hreflang="en">English original</a>'
@@ -63,12 +66,17 @@ def check_page(out: Path, page: Path) -> list[str]:
     foot = FOOT.search(text)
     links = [html.unescape(u) for u in re.findall(r'href="([^"]*)"', foot.group(1))] if foot else []
     root = fl.PARTS[part].root + "/"
+    path = ""
     for link in links or [""]:
         q = parse_qs(urlsplit(link).query)
         page_field = (q.get("page") or [""])[0].removeprefix("camcraft: ")
-        if (q.get("language") != [lang] or not page_field.startswith(root)
+        if (q.get("language") != [dl.tool_tag(lang)] or not page_field.startswith(root)
                 or fl.url_path(part, page_field[len(root):]) != where.lstrip("/")):
             errs.append(f'{rel}: a "Suggest a change" link that is not for this page and language: {link}')
+        else:
+            path = page_field[len(root):]
+    if path:  # without it the footer is wrong, which is named above
+        errs += dc.report_errors(rel, text, canon, "camcraft", fl.PARTS[part].root, path, lang)
     return errs
 
 

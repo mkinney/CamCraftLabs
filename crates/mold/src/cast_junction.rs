@@ -11,9 +11,10 @@ use crate::cast::Feeder;
 use crate::catalog::{f2, t, tr};
 use crate::corner_out::bisector;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::round_radius::straight;
 use crate::rules::Rules;
 use crate::section::{Arm, P, Section, square_to};
-use crate::topo::{cluster, is_concave, is_sharp, near, pair};
+use crate::topo::{cluster, is_concave_edge, is_sharp_edge, near, pair};
 use findings::{Confidence, Suggestion};
 use machinability::brep::Brep;
 use machinability::cyl::{self, CylGroup};
@@ -78,8 +79,8 @@ impl Spot {
 }
 
 /// The straight inside corners of the part: sharp inside edges, and the inside roundings (a
-/// concave cylinder that is no hole). A corner round a boss is not straight and is left out; its
-/// thick section is CAST-RISER's.
+/// concave cylinder that is no hole, a straight freeform one). A corner round a boss is not
+/// straight and is left out; its thick section is CAST-RISER's.
 fn corners(brep: &Brep) -> Vec<Corner> {
     let mut out = Vec::new();
     let mut add_cuts = |a: V, b: V, into: V, faces: Vec<usize>| {
@@ -99,7 +100,7 @@ fn corners(brep: &Brep) -> Vec<Corner> {
         let Some((a, b)) = pair(brep, e) else {
             continue;
         };
-        if !is_sharp(a, b, e.mid) || !is_concave(a, b, e.mid) {
+        if !is_sharp_edge(e, a, b) || !is_concave_edge(e, a, b) {
             continue;
         }
         if let (Some((_, na)), Some((_, nb))) = (near(a, e.mid), near(b, e.mid)) {
@@ -130,6 +131,10 @@ fn corners(brep: &Brep) -> Vec<Corner> {
                 vec![f.id],
             );
         }
+    }
+    // An inside round that is a freeform face (CamCraftLabs#1081).
+    for r in straight(brep).into_iter().filter(|r| r.round.inside) {
+        add_cuts(r.ends[0], r.ends[1], r.out, vec![r.face]);
     }
     out
 }

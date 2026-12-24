@@ -88,7 +88,7 @@ fn lean(f: &Face, pull: V) -> (f64, f64) {
 fn rounding_or_chamfer(f: &Face, pull: V, on_bottom: bool) -> bool {
     let (from_flat, from_pull) = lean(f, pull);
     let straight = f.kind == "plane" || f.kind == "cone";
-    f.concave != Some(true)
+    !(f.kind == "cylinder" && f.concave == Some(true))
         && from_flat > FLAT
         && (from_pull >= CHAMFER || !(straight || on_bottom))
 }

@@ -6,6 +6,7 @@
 use crate::report::Cell;
 use crate::text::tf;
 use machinability::Analysis;
+use machinability::text::full_stop;
 // The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
 // always had.
 pub use plugin_panel::{
@@ -76,7 +77,7 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
     // the tool and its passes only ("90 deg chamfer mill from the top, 1 pass per edge").
     let tools = a.tools.iter().map(|t| {
         let short = t.text.split(": ").next().unwrap_or(&t.text);
-        format!("{}: {short}.", t.rule_id)
+        format!("{}: {short}{}", t.rule_id, full_stop())
     });
     std::iter::once(score)
         .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))

@@ -196,7 +196,7 @@ fn texts_are_english_until_a_caller_gives_a_language() {
         "face 3 is 0.50 mm thick"
     );
     assert_eq!(
-        CATALOGS.text("de", "corner.sharp.measure"),
+        CATALOGS.text("xx", "corner.sharp.measure"),
         "inside radius 0 mm"
     );
 }
