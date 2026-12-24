@@ -229,9 +229,9 @@ Ciò che il file riporta come `AbsoluteGaugeLength` dipende dal portautensile de
 | Nessun corpo del portautensile | La lunghezza del portautensile dell'utensile, come inserita nell'utensile |
 | Portautensile di libreria (scelto, o quello predefinito della macchina) | La lunghezza di riferimento della libreria |
 | Corpo portautensile da tornio (una sbarra di alesaggio) | La lunghezza del portautensile dell'utensile, come inserita nell'utensile |
-| Profilo del portautensile disegnato, corpo del portautensile importato, pila di componenti | Omesso |
+| Profilo del portautensile disegnato, corpo del portautensile importato, pila di componenti | Nessun file: l'esportazione rifiuta l'utensile |
 
-Un portautensile disegnato o importato, o una pila di componenti, non dichiara una lunghezza di riferimento, quindi il file omette l'elemento. L'esportazione scrive il file e nomina ciascuno di questi utensili in un avviso (nella riga di stato e in `warnings` per MCP e script). L'importazione di quel file non assegna alcun portautensile all'utensile. Misurare o inserire la lunghezza dell'utensile sul controllo numerico.
+Un portautensile disegnato o importato, o una pila di componenti, non indica una lunghezza di riferimento, e non si sa che cosa faccia un controllo numerico WinMax con un utensile privo di tale elemento. L'esportazione rifiuta un utensile di questo tipo, indicandone il nome, e non scrive alcun file. Esportarlo in `.camtools`, che conserva il portautensile intero.
 
 L'esportazione rifiuta anche un utensile il cui diametro del portautensile non può essere riportato nel file: l'importazione assegna a un utensile con una lunghezza di riferimento un portautensile di diametro doppio rispetto a quello del gambo, di almeno 20 mm. Un portautensile più largo, come un portautensile di libreria, viene rifiutato indicandone il nome; usare `.camtools` per conservarlo.
 
@@ -261,4 +261,4 @@ Questi controlli non sostituiscono la misurazione, una tabella utensili macchina
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
