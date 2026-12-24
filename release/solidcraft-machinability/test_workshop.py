@@ -33,10 +33,13 @@ PLUGIN_JSON = {
     # CamCraftLabs#742: no `permissions` at all.
     "make-parametric": {"id": "make-parametric", "name": "Make Parametric", "version": "0.1.0",
                         "min_host_version": "0.67.0", "runtime": {}},
+    # CamCraftLabs#1166: the same; its manifest is made in mkinney/nc2sc (plugin/src/manifest.rs).
+    "nc2sc": {"id": "nc2sc", "name": "nc2sc G-code Importer", "version": "0.1.0",
+              "min_host_version": "0.67.0", "runtime": {}},
 }
 # Each plugin and its release folder.
 FOLDERS = (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability"),
-           ("make-parametric", "solidcraft-make-parametric"))
+           ("make-parametric", "solidcraft-make-parametric"), ("nc2sc", "solidcraft-nc2sc"))
 HAND = {
     "machinability": """{
   "schema": 1,
