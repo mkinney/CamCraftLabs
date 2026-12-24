@@ -159,12 +159,12 @@ fn plot_pngs_and_render_pairs_in_one_card_stay_apart() {
         assert!(v.plot_images);
         assert_eq!(v.images.len(), 4, "{:?}", v.images);
         for (p, dir, box_) in [
-            (&v.images[0], "/plots/", (0, 48, 16)),
-            (&v.images[1], "/plots/", (51, 48, 16)),
-            (&v.images[2], "/images/", (0, 48, 18)),
-            (&v.images[3], "/images/", (51, 48, 18)),
+            (&v.images[0], "plots", (0, 48, 16)),
+            (&v.images[1], "plots", (51, 48, 16)),
+            (&v.images[2], "images", (0, 48, 18)),
+            (&v.images[3], "images", (51, 48, 18)),
         ] {
-            assert!(p.file.to_string_lossy().contains(dir), "{p:?}");
+            assert!(p.file.components().any(|c| c.as_os_str() == dir), "{p:?}");
             assert_eq!((p.col, p.cols, p.rows), box_, "{p:?}");
         }
         assert!(v.images[2].line > v.images[0].line + 16, "{:?}", v.images);
