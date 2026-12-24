@@ -43,6 +43,7 @@
   "holdways.reason.own_holes": "die Aufspannungen davor haben {n} Durchgangsbohrungen in der Richtung dieser Aufspannung hergestellt, die kleinste D{d} mm: Schrauben, die hineinpassen, halten das Teil auf seiner ebenen Fläche {face}, mit den Köpfen auf einer Fläche, die in dieser Aufspannung nicht geschnitten wird",
   "holdways.reason.plate_clamps": "eine ebene Fläche unter dem ganzen Teil (Fläche {face}), und das Teil ist an der schmalsten Stelle {w} mm breit, mehr als ein Maschinenschraubstock mit {vise} mm",
   "holdways.reason.plate_sides": "eine ebene Fläche unter dem ganzen Teil (Fläche {face}), und die zwei gegenüberliegenden Seiten, die in dieser Aufspannung nicht geschnitten werden, liegen {w} mm auseinander, mehr als ein Maschinenschraubstock mit {vise} mm",
+  "holdways.reason.plate_tips": "{reason}; das Teil steht {t} mm hoch auf einem {h} mm tiefen Fuß: prüfen, dass es nicht kippen kann",
   "holdways.reason.raw_stock": "eine spätere Aufspannung schneidet die Seiten, an denen die Spannbacken das Teil halten könnten, also ist in dieser Aufspannung das Rohmaterial noch daran",
   "holdways.reason.soft_jaws": "keine zwei parallelen Flächen, die sich im Maschinenschraubstock spannen lassen, aber zwei gegenüberliegende Seiten, die in dieser Aufspannung nicht geschnitten werden; das Teil misst {w} mm von Seite zu Seite, gegenüber einem Maschinenschraubstock mit {vise} mm",
   "holdways.reason.step_jaws": "das Teil ist nur {h} mm hoch: die Stufen tragen es hoch in den Spannbacken",

@@ -197,3 +197,24 @@ fn a_second_flange_far_up_does_not_hide_a_small_grip() {
         }
     }
 }
+
+/// The plate of the audit (CamCraftLabs#1202) on its end: its sides are 120 mm apart, too wide for
+/// the vise, so the only way is the clamps on a plate. The part then stands 150 mm tall on a foot
+/// 25 mm deep: the reason says to check that it cannot tip, as the vise does.
+#[test]
+fn clamps_on_a_tall_plate_are_warned_to_tip() {
+    for b in both_orders(ribbed((150.0, 120.0, 15.0), 5, 3.0, 10.0)) {
+        let a = from_the_ends(&b);
+        for ways in &a.hold_ways {
+            assert_eq!(ways[0].id, "plate_clamps", "{}", ways[0].reason);
+            let why = &ways[0].reason;
+            assert!(why.contains("120.0 mm apart"), "{why}");
+            assert!(
+                why.contains(
+                    "the part stands 150.0 mm tall on a foot 25.0 mm deep: check that it cannot tip"
+                ),
+                "{why}"
+            );
+        }
+    }
+}

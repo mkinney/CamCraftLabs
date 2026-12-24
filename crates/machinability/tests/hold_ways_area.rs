@@ -194,3 +194,29 @@ fn of_equal_pairs_the_lower_one_is_gripped() {
     let (held, _) = setup(&a, "right");
     assert_eq!(*held, Hold::Vise { faces: [33, 34] });
 }
+
+/// The plate of the audit (CamCraftLabs#1202): a thin plate with two crossed ribs in the middle. The
+/// rib tips share more area than the sides, but they are no firm grip: the jaws close on the sides of
+/// the plate, however the faces are written and from which end.
+#[test]
+fn a_thin_plate_with_crossed_ribs_is_held_by_its_sides() {
+    let b = joined(&[
+        at((95.0, 95.0, 6.0), MIDDLE),
+        at((95.0, 4.0, 14.0), MIDDLE),
+        at((4.0, 95.0, 14.0), MIDDLE),
+    ]);
+    for written in [reversed(&b), b.clone()] {
+        for d in ENDS {
+            let held = hold(&written, d, &[], 3.0, 101.6);
+            let what = format!("{d:?}: {held:?}");
+            assert!(by_the_sides(&written, &held), "{what}");
+        }
+    }
+    let a = from(&b, &ENDS);
+    for side in ["right", "left"] {
+        let (_, why) = setup(&a, side);
+        assert!(why.contains("95.0 mm apart"), "{why}");
+        assert!(!why.contains("14.0 mm apart"), "{why}");
+        assert!(!why.contains("touch only"), "{why}");
+    }
+}

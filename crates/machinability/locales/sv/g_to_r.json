@@ -43,6 +43,7 @@
   "holdways.reason.own_holes": "uppspänningarna före den här gjorde {n} genomgående hål i den här uppspänningens riktning, det minsta D{d} mm: skruvar som passar i dem håller detaljen på dess plana yta {face}, med skallarna på en yta som den här uppspänningen inte skär",
   "holdways.reason.plate_clamps": "en plan yta under hela detaljen (yta {face}), och detaljen är {w} mm bred där den är smalast, mer än ett skruvstycke på {vise} mm",
   "holdways.reason.plate_sides": "en plan yta under hela detaljen (yta {face}), och de två motstående sidor som den här uppspänningen inte skär ligger {w} mm isär, mer än ett skruvstycke på {vise} mm",
+  "holdways.reason.plate_tips": "{reason}; detaljen står {t} mm hög på en fot som är {h} mm djup: kontrollera att den inte kan tippa",
   "holdways.reason.raw_stock": "en senare uppspänning skär de sidor som backar skulle kunna hålla i, så råämnet sitter kvar på dem i den här uppspänningen",
   "holdways.reason.soft_jaws": "inga två parallella ytor att spänna om i skruvstycket, men två motstående sidor som den här uppspänningen inte skär; detaljen är {w} mm tvärs över dem, mot ett skruvstycke på {vise} mm",
   "holdways.reason.step_jaws": "detaljen är bara {h} mm hög: stegen bär den högt upp i backarna",
