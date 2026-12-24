@@ -16,3 +16,7 @@ machinability = { path = "../machinability" }
 # serde and serde_json are already used by the findings and machinability crates; no new dependency.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# The build script reads locales/*.json with the same crate (CamCraftLabs#1107).
+[build-dependencies]
+serde_json = "1"

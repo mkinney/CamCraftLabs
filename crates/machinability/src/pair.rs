@@ -1,0 +1,356 @@
+//! The two faces that the jaws of a vise close on (CamCraftLabs#1084): of all the pairs that fit, the
+//! smallest opening, but not the top of a small boss when the sides of the part have more contact, nor
+//! two thin walls with air between them when another pair has material from jaw to jaw.
+//! Provenance: our own geometry (docs/decisions/1084-hold-ways.md).
+
+use crate::brep::{Brep, Face};
+use crate::geom::{V, cross, dot, unit};
+use crate::overlap::{Between, Overlap, overlap};
+use crate::plan::{all_vertices, planes, range, seat};
+use crate::sizes::extent;
+
+/// Normals within about 1 degree count as the same direction.
+const ALIGN: f64 = 0.9998;
+/// Positions within this (mm) count as the same.
+const TOL: f64 = 1e-3;
+/// Jaws that touch this much of the part along their length, low on it, hold all of it: not a boss on
+/// it, nor a rib across it. This and the numbers below are our own
+/// (docs/decisions/1084-hold-ways.md).
+const SPAN: f64 = 0.75;
+/// A contact that fills this much of the box round it is solid: not the tips of thin ribs in a T, nor
+/// the rim of a pocket, which are mostly air. Lands in one plane that fill this much of the height from
+/// the lowest to the highest are held together, however high that is (see `reach`).
+const SOLID: f64 = 0.5;
+/// With less than this much material on the way from jaw to jaw, the jaws may bend a thin wall or a fin,
+/// but not when `UNBROKEN` of the contact has material all the way: then there is a plate to press on.
+const FILLED: f64 = 2.0 / 3.0;
+const UNBROKEN: f64 = 1.0 / 3.0;
+/// Jaws that touch less than this much of the part's height may let it tip.
+pub const SMALL: f64 = 0.2;
+/// Jaws that touch less than this much of its length do not keep the part from turning.
+const SOME: f64 = 0.2;
+/// A pair that holds all of the part gives way only to one with more than this many times its contact.
+const WHOLE: f64 = 2.0;
+/// A pair low on the part that touches `SOME` of it gives way to one that this vise cannot take now
+/// (it is too far apart, or a later setup cuts it) only when that one has more than this many times
+/// its contact.
+const AWAY: f64 = 4.0;
+/// Any other pair gives way to one that a later setup cuts only for more than this many times its
+/// contact: the stock is still on that one.
+const STOCK: f64 = 2.0;
+
+/// Two faces that vise jaws could close on.
+#[derive(Debug, Clone)]
+pub struct Pair {
+    pub faces: [usize; 2],
+    /// The distance between the two faces: how far the vise must open.
+    pub gap: f64,
+    /// The outward normal of the first face: the jaws' closing direction.
+    pub normal: V,
+    /// The two faces along `normal` (second, first).
+    ends: [f64; 2],
+    /// Where they lie opposite each other.
+    meet: Overlap,
+    /// What lies between them there, once it is `measured`.
+    between: Between,
+    /// The height that the jaws touch, without the gaps, on these two faces and on those near them in
+    /// the same two planes.
+    pub high: f64,
+}
+
+impl Pair {
+    /// The length and the height of the box round the area where the two faces lie opposite each
+    /// other, and that area.
+    pub fn shared(&self) -> ([f64; 2], f64) {
+        let Overlap {
+            area, along, up, ..
+        } = &self.meet;
+        ([along[1] - along[0], up[1] - up[0]], *area)
+    }
+
+    /// The pair with what lies between its faces, which takes a look at every triangle of the part.
+    fn measured(mut self, brep: &Brep, d: V) -> Pair {
+        let along = unit(cross(self.normal, d));
+        self.between = self.meet.between(brep, (along, d), self.ends);
+        self
+    }
+
+    /// The contact of the jaws when they close on this pair and on those of `all` that lie near it in
+    /// the same two planes (a slot parts one side of a block into several faces).
+    fn contact(&self, all: &[Pair]) -> Contact {
+        let turned = |q: &Pair| dot(self.normal, q.normal) < 0.0;
+        let turn = |q: &Pair, [a, b]: [f64; 2]| if turned(q) { [-b, -a] } else { [a, b] };
+        let level = |q: &&Pair| {
+            let ends = turn(q, q.ends);
+            let planes = (0..2).all(|i| (ends[i] - self.ends[i]).abs() < TOL);
+            dot(self.normal, q.normal).abs() > ALIGN && planes && q.meet.area > 0.0
+        };
+        // Two faces that do not lie opposite each other touch nothing.
+        let own = all.iter().filter(|_| self.meet.area > 0.0);
+        let lands: Vec<&Pair> = own.filter(level).collect();
+        let ups = lands.iter().map(|q| q.meet.up).collect();
+        let ([from, to], high) = reach(ups, self.meet.up, self.gap);
+        let (mut area, mut air, mut unbroken) = (0.0, 0.0, 0.0);
+        let mut touched = Vec::new();
+        for q in lands {
+            if q.meet.up[0] > to + TOL || q.meet.up[1] < from - TOL {
+                continue;
+            }
+            area += q.meet.area;
+            air += q.between.air;
+            unbroken += q.between.unbroken;
+            // The direction along the jaws turns with the normal.
+            touched.extend(q.meet.low.iter().map(|low| turn(q, *low)));
+        }
+        let long = merged(touched).iter().map(|[a, b]| b - a).sum();
+        let solid = area >= SOLID * long * (to - from);
+        let backed = area - air / self.gap;
+        Contact {
+            backed,
+            hollow: backed < FILLED * area && unbroken < UNBROKEN * area,
+            long,
+            high,
+            solid,
+        }
+    }
+}
+
+/// The stretches without their overlaps, in order.
+fn merged(mut all: Vec<[f64; 2]>) -> Vec<[f64; 2]> {
+    all.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    let mut out: Vec<[f64; 2]> = Vec::new();
+    for [a, b] in all {
+        match out.last_mut() {
+            Some(last) if a <= last[1] => last[1] = last[1].max(b),
+            _ => out.push([a, b]),
+        }
+    }
+    out
+}
+
+/// The lands (each a stretch of the height) that the jaws hold together with the land `own`: of the
+/// stretches round `own` that are no higher than the jaws are apart (`gap`), or that the lands fill by
+/// `SOLID`, the one with the most land. Also how much land it has. The tips of fins far apart are held
+/// one at a time.
+fn reach(lands: Vec<[f64; 2]>, own: [f64; 2], gap: f64) -> ([f64; 2], f64) {
+    let lands = merged(lands);
+    let mut best = (own, own[1] - own[0]);
+    for (i, first) in lands.iter().enumerate() {
+        if first[0] > own[0] + TOL {
+            break;
+        }
+        let mut land = 0.0;
+        for last in &lands[i..] {
+            land += last[1] - last[0];
+            let high = last[1] - first[0];
+            let near = high <= gap + TOL || land >= SOLID * high - TOL;
+            if last[1] >= own[1] - TOL && near && land > best.1 + TOL {
+                best = ([first[0], last[1]], land);
+            }
+        }
+    }
+    best
+}
+
+/// What the jaws touch.
+struct Contact {
+    /// The area, less the share of the way from jaw to jaw that is air.
+    backed: f64,
+    /// Two thin walls or fins with air between them.
+    hollow: bool,
+    /// The length along the jaws, without the gaps, low on the part.
+    long: f64,
+    /// The height, without the gaps.
+    high: f64,
+    solid: bool,
+}
+
+/// When jaws can close on a pair: in this vise, only in a larger one, or not in this setup, because
+/// a later one cuts it.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+enum When {
+    Now,
+    Larger,
+    Later,
+}
+
+/// A pair with its contact, to compare with the others.
+struct Weighed<'a> {
+    pair: &'a Pair,
+    when: When,
+    /// The contact that has material behind it.
+    area: f64,
+    /// The height that the jaws touch.
+    high: f64,
+    /// No higher above the end that the part stands on than the jaws are apart, they touch `SOME` of
+    /// the part along them.
+    low: bool,
+    /// There they touch `SPAN` of the part, and `SMALL` of its height, and the contact is solid.
+    whole: bool,
+    hollow: bool,
+    /// This vise takes it, it is low, over `SMALL` of the height, and not hollow.
+    firm: bool,
+}
+
+impl Weighed<'_> {
+    /// `other` has so much more contact that the jaws do not belong on this pair.
+    fn gives_way(&self, other: &Weighed) -> bool {
+        let times = match (other.when > self.when, self.whole, self.low) {
+            (true, true, _) => return false,
+            (true, _, true) => AWAY,
+            (true, _, false) if other.when == When::Later => STOCK,
+            (false, true, _) => WHOLE,
+            _ => 1.0,
+        };
+        other.area > times * self.area + TOL
+    }
+}
+
+/// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
+/// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
+/// with no part of the part beside the jaws in that band (the part does not overhang them), and
+/// none of the faces `later`, which later setups cut. Of all such pairs the one that needs the
+/// smallest opening, and of equal ones the one with the most contact: the one a machinist closes the
+/// vise on (CamCraftLabs#1084). A small pair, such as the top of a boss or a rib and the underside
+/// of its plate, gives way to one with more contact. A pair low on the part gives way to one that does
+/// not fit `vise`, or is cut later, only for much more contact: the jaws can close on it. Contact counts
+/// as far as there is material behind it, and two thin walls with air between them are left out when this
+/// vise takes a firm pair.
+pub fn narrowest_pair(
+    brep: &Brep,
+    d: V,
+    (cut, later): (&[usize], &[usize]),
+    grip: f64,
+    vise: f64,
+) -> Option<Pair> {
+    if too_low(brep, d, cut, grip) {
+        return None;
+    }
+    let mut all = every(brep, d, cut, grip);
+    // One pair alone is taken as it is.
+    if all.len() > 1 {
+        all = all.into_iter().map(|p| p.measured(brep, d)).collect();
+    }
+    let is_later = |p: &Pair| p.faces.iter().any(|f| later.contains(f));
+    let there: Vec<Pair> = all.iter().filter(|p| !is_later(p)).cloned().collect();
+    let tall = extent(brep, d);
+    let weigh = |pair| {
+        let (when, among) = match pair {
+            p if is_later(p) => (When::Later, &all),
+            p if p.gap > vise + 1e-6 => (When::Larger, &there),
+            _ => (When::Now, &there),
+        };
+        let on = pair.contact(among);
+        let part = extent(brep, unit(cross(pair.normal, d)));
+        let low = on.long >= SOME * part - TOL;
+        let enough = on.high >= SMALL * tall - TOL;
+        Weighed {
+            pair,
+            when,
+            area: on.backed,
+            high: on.high,
+            low,
+            whole: on.long >= SPAN * part && enough && on.solid,
+            hollow: on.hollow,
+            firm: when == When::Now && low && enough && !on.hollow,
+        }
+    };
+    let mut pairs: Vec<Weighed> = all.iter().map(weigh).collect();
+    if pairs.iter().any(|p| p.firm) {
+        pairs.retain(|p| !p.hollow);
+    }
+    // Faces in the same two planes have the same contact: then the two that share the most of it, and
+    // of equal ones (they may differ by rounding) the lowest, then the first in the file.
+    let round = |x: f64| (x / TOL).round();
+    let own = |p: &Weighed| round(p.pair.meet.area);
+    let foot = |p: &Weighed| round(p.pair.meet.up[0]);
+    pairs.sort_by(|a, b| {
+        let gap = round(a.pair.gap).total_cmp(&round(b.pair.gap));
+        let area = round(b.area).total_cmp(&round(a.area));
+        let own = own(b).total_cmp(&own(a));
+        gap.then(area).then(own).then(foot(a).total_cmp(&foot(b)))
+    });
+    // First the pairs that this vise takes, then those for a larger one.
+    [When::Now, When::Larger].into_iter().find_map(|when| {
+        let stays = |p: &&Weighed| {
+            let mut away = pairs.iter().filter(|q| q.when > when);
+            p.when == when && !away.any(|q| p.gives_way(q))
+        };
+        let left: Vec<&Weighed> = pairs.iter().filter(stays).collect();
+        let held = left.iter().find(|p| !left.iter().any(|q| p.gives_way(q)));
+        held.map(|p| Pair {
+            high: p.high,
+            ..p.pair.clone()
+        })
+    })
+}
+
+/// A small pair needs a smaller opening than `held`, the one that `narrowest_pair` found: it gave way.
+pub fn gave_way(brep: &Brep, d: V, taken: &[usize], grip: f64, held: Option<&Pair>) -> bool {
+    let small = |p: &Pair| held.is_none_or(|h| p.gap < h.gap - TOL);
+    every(brep, d, taken, grip).iter().any(small)
+}
+
+/// A part that is lower than `grip` by the tolerance of MACH-THIN-PART gets no jaws: it sits on its
+/// flat face. One with no such face keeps its pair, because the mesh of a round part is that much low.
+pub fn too_low(brep: &Brep, d: V, cut: &[usize], grip: f64) -> bool {
+    extent(brep, d) < grip - 1e-6 && seat(brep, d, cut, grip).is_some()
+}
+
+/// Every pair of uncut plane faces that stand along the tool and that the jaws can close on.
+pub fn every(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Vec<Pair> {
+    let sides: Vec<&Face> = planes(brep)
+        .filter(|f| dot(f.normal, d).abs() < 1.0 - ALIGN && !cut.contains(&f.id))
+        .collect();
+    let foot = all_vertices(brep)
+        .map(|v| dot(*v, d))
+        .fold(f64::MAX, f64::min);
+    let two = |(i, a)| {
+        let others = sides[i + 1..].iter();
+        others.filter_map(move |b| pair(brep, (a, b), (d, foot), grip))
+    };
+    sides.iter().copied().enumerate().flat_map(two).collect()
+}
+
+/// `foot` is the level along `d` of the end that the part stands on.
+fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> Option<Pair> {
+    if dot(a.normal, b.normal) > -ALIGN {
+        return None;
+    }
+    let (ta, tb) = (dot(a.vertices[0], a.normal), dot(b.vertices[0], a.normal));
+    if tb > ta - TOL {
+        return None; // b must lie behind a: the two sides of a block
+    }
+    let along = unit(cross(a.normal, d));
+    let (ha, hb) = (range(a, d), range(b, d));
+    let (la, lb) = (range(a, along), range(b, along));
+    let (h0, h1) = (ha.0.max(hb.0), ha.1.min(hb.1));
+    let (l0, l1) = (la.0.max(lb.0), la.1.min(lb.1));
+    let band = h1 - h0 >= grip - TOL && l1 - l0 >= grip - TOL;
+    (band && clear(brep, d, (a.normal, [tb, ta]), h1)).then(|| {
+        let meet = overlap(a, b, (along, d), foot + ta - tb);
+        Pair {
+            faces: [a.id, b.id],
+            gap: ta - tb,
+            normal: a.normal,
+            ends: [tb, ta],
+            between: Between::default(),
+            high: meet.up[1] - meet.up[0],
+            meet,
+        }
+    })
+}
+
+/// Below the top of the gripped band, nothing sticks out past the jaws.
+fn clear(brep: &Brep, d: V, (normal, ends): (V, [f64; 2]), top: f64) -> bool {
+    all_vertices(brep)
+        .filter(|v| dot(**v, d) <= top + TOL)
+        .all(|v| {
+            let t = dot(*v, normal);
+            t <= ends[1] + TOL && t >= ends[0] - TOL
+        })
+}
+
+#[cfg(test)]
+#[path = "pair_tests.rs"]
+mod tests;

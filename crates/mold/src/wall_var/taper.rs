@@ -11,11 +11,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// The skins of the part (`super::skin`) and what the field's rays say of them.
 pub(super) struct Pairs {
-    skins: Skins,
+    pub(super) skins: Skins,
     /// The skin of each sample.
-    own: Vec<usize>,
+    pub(super) own: Vec<usize>,
     /// The skin that each sample's ray meets.
-    far: Vec<Option<usize>>,
+    pub(super) far: Vec<Option<usize>>,
     /// The thicknesses each skin carries back to the skin its rays meet, sorted: the two skins of a
     /// wall face each other across it (CamCraftLabs#1053).
     rays: BTreeMap<(usize, usize), Vec<f64>>,
