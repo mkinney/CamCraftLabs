@@ -1,0 +1,61 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), the open pages and documents cited by sv-web.tsv and sv-web-rejected.tsv, with the licence as each states it; citations only.
+id	kind	language	citation	url	licence	read
+SV-MFGGUIDE-ORDLISTA	dictionary	sv	Manufacturing Guide (Qimtek AB). Ordlista (each entry is its own page under /sv/ordlista/)	https://www.manufacturingguide.com/sv/ordlista	not stated	2026-12-24
+SV-MFGGUIDE-TRADGNIST	web	sv	Manufacturing Guide. Trådgnistning	https://www.manufacturingguide.com/sv/tradgnistning	not stated	2026-12-24
+SV-MFGGUIDE-SANKGNIST	web	sv	Manufacturing Guide. Sänkgnistning	https://www.manufacturingguide.com/sv/sankgnistning	not stated	2026-12-24
+SV-MFGGUIDE-KANTPRESS	web	sv	Manufacturing Guide. Kantpressning	https://www.manufacturingguide.com/sv/kantpressning	not stated	2026-12-24
+SV-SANDVIK-PLANFRAS	web	sv	Sandvik Coromant. Planfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/face-milling	not stated	2026-12-24
+SV-SANDVIK-PROFILFRAS	web	sv	Sandvik Coromant. Profilfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/profile-milling	not stated	2026-12-24
+SV-SANDVIK-HALRUM	web	sv	Sandvik Coromant. Fräsning av hål, hålrum och fickor (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/milling-holes-cavities-pockets	not stated	2026-12-24
+SV-SANDVIK-RAMPNING	web	sv	Sandvik Coromant. Rampning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/milling-holes-cavities-pockets/ramping	not stated	2026-12-24
+SV-SANDVIK-TROKOIDAL	web	sv	Sandvik Coromant. Slicing och trokoidalfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/milling-holes-cavities-pockets/slicing-trochoidal-milling	not stated	2026-12-24
+SV-SANDVIK-FICKOR	web	sv	Sandvik Coromant. Slutna fickor eller vinklar (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/milling-holes-cavities-pockets/closed-pockets-or-angles	not stated	2026-12-24
+SV-SANDVIK-STEGFRAS	web	sv	Sandvik Coromant. Fräsning i steg (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/milling-holes-cavities-pockets/peck-milling	not stated	2026-12-24
+SV-SANDVIK-SKARBANA	web	sv	Sandvik Coromant. Fräsbana och spånbildning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/cutter-path-and-chip-formation	not stated	2026-12-24
+SV-SANDVIK-HORNFRAS	web	sv	Sandvik Coromant. Hörnfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/shoulder-milling	not stated	2026-12-24
+SV-SANDVIK-SPARFRAS	web	sv	Sandvik Coromant. Spårfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/groove-or-slot-milling	not stated	2026-12-24
+SV-SANDVIK-FASFRAS	web	sv	Sandvik Coromant. Fasfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/chamfer-milling	not stated	2026-12-24
+SV-SANDVIK-VIBRATION	web	sv	Sandvik Coromant. Vibrationer vid fräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/milling/vibration	not stated	2026-12-24
+SV-SANDVIK-AVSTICK	web	sv	Sandvik Coromant. Avstickning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/parting-and-grooving/parting-off	not stated	2026-12-24
+SV-SANDVIK-GANGFRAS	web	sv	Sandvik Coromant. Gängfräsning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/threading/thread-milling	not stated	2026-12-24
+SV-SANDVIK-UTVSVARV	web	sv	Sandvik Coromant. Utvändig svarvning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/general-turning/external-turning	not stated	2026-12-24
+SV-SANDVIK-SVARVSKAR	web	sv	Sandvik Coromant. Så väljer du rätt svarvskär (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/general-turning/how-to-choose-correct-turning-insert	not stated	2026-12-24
+SV-SANDVIK-UPPBORRNING	web	sv	Sandvik Coromant. Uppborrning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/boring	not stated	2026-12-24
+SV-SANDVIK-STEGBORR	web	sv	Sandvik Coromant. Steg- och fasborrning (kunskapssida)	https://www.sandvik.coromant.com/sv-se/knowledge/drilling/step-drilling-and-chamfer-drilling	not stated	2026-12-24
+SV-SSAB-KANTBOCK	web	sv	SSAB. Kantbockning	https://www.ssab.com/sv-se/tjanster/bearbetning/kantbockning	not stated	2026-12-24
+SV-SSAB-420ML	web	sv	SSAB. SSAB Weathering 420ML	https://www.ssab.com/sv-se/varumarken-och-produkter/ssab-weathering/produktutbud/ssab-weathering-420ml	not stated	2026-12-24
+SV-HEIDENHAIN-KURS	web	sv	HEIDENHAIN. TNC7 Handhavande (1 dag), kurs 2053	https://www.heidenhain.com/sv-se/utbildningar/kurs/2053	not stated	2026-12-24
+SV-AHLSELL-PLANFORS	web	sv	Ahlsell. Planförsänkarsats PELA 26-36 mm (produktsida)	https://www.ahlsell.se/products/verktyg--maskiner/skarande-verktyg/metallforsankare---tappborr/metallforsankare/35520896---planforsankarsats-pela-26--36-mm	not stated	2026-12-24
+SV-AHLSELL-PLANFORS-TUM	web	sv	Ahlsell. Planförsänkarsats PELA tum 1/4-1 (produktsida)	https://www.ahlsell.se/products/verktyg--maskiner/skarande-verktyg/metallforsankare---tappborr/metallforsankare/35521273---planforsankarsats-pela-tum-14-1	not stated	2026-12-24
+SV-AHLSELL-CENTRUMBORR	web	sv	Ahlsell. Centrumborr IZAR 1301 HSSE-Co5 90° (produktsida)	https://www.ahlsell.se/products/verktyg--maskiner/skarande-verktyg/traborr---forsankare---frasar---hyvelstal/centrumborrar/76023434---centrumborr-izar-1301-hsse-1000-mm-90	not stated	2026-12-24
+SV-AHLSELL-CHUCK	web	sv	Ahlsell. Svarvchuck PELA 3-backar 125 mm (produktsida)	https://www.ahlsell.se/products/verktyg--maskiner/elhandverktyg-och-maskiner/metallbearbetande-maskiner/tillbehor-till-metallbearbeande-maskiner/35521395---svarvchuck-pela-3-backar-125mm	not stated	2026-12-24
+SV-AHLSELL-SKRUVSTYCKE	web	sv	Ahlsell. Maskinskruvstycke PELA 130 mm prismatisk (produktsida)	https://www.ahlsell.se/products/verktyg--maskiner/hallande-verktyg/skruvstycken/36117037---maskinskruvstycke-pela-130mm-prismatisk	not stated	2026-12-24
+SV-CERATIZIT-SCUT	manual	sv	Ceratizit. S-Cut (svensk produktbroschyr, PDF, 24 s.)	https://cdn.plansee-group.com/is/content/plansee/gd_kt_kt-nw-17-24-00268_ssv_asc_pim	not stated	2026-12-24
+SV-CERATIZIT-HSS	manual	sv	Ceratizit (WNT). Katalog 2019-01, HSS-borr (PDF, 55 s.)	https://cdn.plansee-group.com/is/content/planseemedia/sv_9909500019_katalog_2019-01_hss-borr_pim	not stated	2026-12-24
+SV-GUEHRING-SUPERLINE	manual	sv	Gühring. Superline (svensk katalog 2018, PDF, 161 s.)	https://guehring.com/wp-content/uploads/2018/dokumente/SV/GUE_Superline_SV.pdf	not stated	2026-12-24
+SV-HOFFMANN-GANGFRAS	manual	sv	Hoffmann Group. Datablad 678818, HM-gängfräs	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_678818.pdf	not stated	2026-12-24
+SV-HOFFMANN-FULLRADIE	manual	sv	Hoffmann Group. Datablad 21706, HM-fullradiefräs 207443 12	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_21706.pdf	not stated	2026-12-24
+SV-HOFFMANN-CHUCK	manual	sv	Hoffmann Group. Datablad 43873, Trebackssvarvchuck 310600 200	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_43873.pdf	not stated	2026-12-24
+SV-HOFFMANN-PLANFORS	manual	sv	Hoffmann Group. Datablad 20931, Planförsänkare 156220 11X5	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_20931.pdf	not stated	2026-12-24
+SV-HOFFMANN-KONFORS	manual	sv	Hoffmann Group. Datablad 19534, Koniska precisionsförsänkare 90 grader 150130 6,3	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_19534.pdf	not stated	2026-12-24
+SV-HOFFMANN-KARNHAL	manual	sv	Hoffmann Group. Datablad 8071, Kärnhålstappborr 117040 M8	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_8071.pdf	not stated	2026-12-24
+SV-HOFFMANN-FASFRAS	manual	sv	Hoffmann Group. Datablad 22737, HM-fasfräs för avgradning 208121 12	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_22737.pdf	not stated	2026-12-24
+SV-HOFFMANN-PARALLELL	manual	sv	Hoffmann Group. Datablad 46793, Parallellunderlägg 366770 32	https://cdn.hoffmann-group.com/dsh/sv-SE/dsh_sv-se_46793.pdf	not stated	2026-12-24
+SV-KAU-CAM	thesis	sv	Andersson, B., Fransson, A. Användning av CAD-data vid NC-programmering. Examensarbete, 2007	https://www.diva-portal.org/smash/get/diva2:6691/FULLTEXT01.pdf	not stated	2026-12-24
+SV-ORU-NOLLPUNKT	thesis	sv	Svensson, F., Wåhlstedt, S. Metodutveckling av Additivt Tillverkade (AT) produkter med efterbearbetning i CNC styrda maskiner med enkel identifiering av nollpunkt. Examensarbete, 2016	https://www.diva-portal.org/smash/get/diva2:955189/FULLTEXT01.pdf	not stated	2026-12-24
+SV-KTH-PINNFRAS	thesis	sv	Karlsson, M. Kvalitetsprocesser och mätning av pinnfräsar. Examensarbete MG202X, 2014	https://www.diva-portal.org/smash/get/diva2:750027/FULLTEXT01.pdf	not stated	2026-12-24
+SV-KTH-TRADGNIST	thesis	sv	Hölcke, C., Wahlberg, D. Varför använder sig svenska industriföretag av trådgnistning? Examensarbete MG104X	https://www.diva-portal.org/smash/get/diva2:508396/FULLTEXT01.pdf	not stated	2026-12-24
+SV-KTH-MODELL	thesis	sv	Carlander, E., Haglund, T., Holmberg, F. Metodik för modelldriven produktutveckling. Kandidatarbete, 2009	https://www.diva-portal.org/smash/get/diva2:845012/FULLTEXT01.pdf	not stated	2026-12-24
+SV-KTH-SKRUV-2006	thesis	sv	Wykman, T. Säkring av samtliga kritiska skruvförband i mellanstora asynkronmotorer. Examensarbete MMK 2006:35	https://www.diva-portal.org/smash/get/diva2:550267/FULLTEXT01.pdf	not stated	2026-12-24
+SV-KTH-SKRUV-2021	thesis	sv	Ek Jendrny, H., Varvouzos Cancro, L. Hålplantryck i skruvförband. Examensarbete, 2021	https://www.diva-portal.org/smash/get/diva2:1572387/FULLTEXT01.pdf	not stated	2026-12-24
+SV-LNU-PLAT	thesis	sv	Hansson, J., Duong, J. Studie av process och maskinduglighet på Electrolux Laundry Systems plåtberedningsmaskiner. Examensarbete, 2019	https://www.diva-portal.org/smash/get/diva2:1322231/FULLTEXT01.pdf	not stated	2026-12-24
+SV-MDH-FORMSPRUTA	thesis	sv	Najaf, A., Pezo Salas, JR. Tillämpning av additiv tillverkning för framtagning av ett hållfast formsprutningsverktyg. Examensarbete	https://www.diva-portal.org/smash/get/diva2:1836394/FULLTEXT01.pdf	not stated	2026-12-24
+SV-TRATEK-RITTEKNIK	book	sv	Klint, P., Rudolfsson, L., Larsen, J.-H. Ritteknik för möbelindustrin. Trätek, 3rd edition 1999, ISBN 91-88170-09-8	https://www.diva-portal.org/smash/get/diva2:1080041/FULLTEXT01.pdf	not stated	2026-12-24
+SV-GJUTERIHANDBOKEN-KONSTR	book	sv	Metallkompetens. Gjuterihandboken, Konstruktionsanvisningar	https://metallkompetens.se/handbok/gjuterihandboken/produktionsflodet-for-gjutning-demo/konstruktionsanvisningar/	not stated	2026-12-24
+SV-GJUTERIHANDBOKEN-MATARE	book	sv	Metallkompetens. Gjuterihandboken, Matare och dess placering	https://www.metallkompetens.se/handbok/gjuterihandboken/gjutteknik/matare-och-dess-placering/	not stated	2026-12-24
+SV-GJUTERIHANDBOKEN-AVGJUT	book	sv	Metallkompetens. Gjuterihandboken, Praktiska rekommendationer för beredning och avgjutning	https://www.metallkompetens.se/handbok/gjuterihandboken/gjutteknik/praktiska-rekommendationer-for-beredning-och-avgjutning/	not stated	2026-12-24
+SV-SWECAST-2013	course	sv	Guth, P. Utbildningsmaterial för köpare av stålgjutgods. Swerea SWECAST, rapport 2013-027, 2014	https://www.diva-portal.org/smash/get/diva2:1576936/FULLTEXT01.pdf	not stated	2026-12-24
+SV-SWECAST-2010	article	sv	Carlsson, A. Gjutning och simulering av tunt gjutgods. Swerea SWECAST, rapport 2010-005, 2011	https://www.diva-portal.org/smash/get/diva2:1576438/FULLTEXT01.pdf	not stated	2026-12-24
+SV-CHALMERS-LYFTORON	thesis	sv	Nilsson, E., Östergren, J. Förbättring av design för gjutning av lyftöron till pressverktyg. Examensarbete, 2022	https://odr.chalmers.se/bitstreams/3fdeb250-88b8-4b29-8755-cb2f62719d3e/download	not stated	2026-12-24
+SV-SKETCHUP-VISA	manual	sv	SketchUp Hjälp. Visa en modell	https://help.sketchup.com/sv/sketchup/viewing-model	not stated	2026-12-24
+SV-KTH-METALLURGI	dictionary	sv	KTH. Eng-sve metallurgical dictionary (PDF, 17 s.)	https://www.mse.kth.se/polopoly_fs/1.1216525.1671637986!/eng-sve-metallurgical-dictionary.pdf	not stated	2026-12-24

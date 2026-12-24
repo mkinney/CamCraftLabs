@@ -73,7 +73,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 71	lead-in	approach move that brings the tool onto the cut smoothly	nl			needs book source	no termbase entry; see nl-books.tsv
 72	tap	tool that cuts an internal thread in a drilled hole	nl			needs book source	no termbase entry in the shop sense
 73	allowance	material left on a surface for a later operation	nl	overmaat	IATE 1558414	high	
-74	finishing	final cutting to size with a light cut	nl	afwerking	IATE 1598113	high	
+74	finishing	final cutting to size with a light cut	nl	afwerking	IATE 1598113	low	was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 75	scallop	ridge left between neighbouring ball-end passes	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	nl	spanklauwplaat	IATE 1629196	medium	
 77	nest	arrange parts on a sheet to save material	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
 123	loft	solid blending through several profiles	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
 124	parting	cutting off the part from the bar on a lathe	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
-125	roughing	fast bulk removal of material, leaving some for finishing	nl	afruwen	IATE 1627077	medium	differs from book: grove verwerking
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	afruwen	IATE 1627077	low	differs from book: grove verwerking; was medium until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 126	title block	box on a drawing with part name, scale, author	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
 127	trunnion	tilting rotary table supported on both sides	nl			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	nl			no source found	book pass: no source found (searched Markov 1984 EN-DE-FR-NL-RU, Schlomann 1921 NL supplement vol. I, EU 2023/1230 NL; no Dutch word found in this sense)
