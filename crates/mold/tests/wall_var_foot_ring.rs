@@ -178,3 +178,69 @@ fn a_rim_that_is_thinner_on_the_other_face_keeps_its_thickness() {
         assert!(is(&found, (2.0, 3.6)), "{run}: {found:?}");
     }
 }
+
+/// A cup 15 mm tall with walls and floor of 1.5 mm, a fillet of `r` inside, and a foot ring `wide` and
+/// 0.4 times as high, sloped on both sides.
+fn filleted(wide: f64, r: f64) -> Vec<[f64; 2]> {
+    let (inner, slope, high) = (20.0 - wide, 0.12 * wide, 0.4 * wide);
+    let mut cup = vec![
+        [6.0, 0.0],
+        [inner, 0.0],
+        [inner, -0.4 * high],
+        [inner + slope, -0.7 * high],
+        [inner + slope, -high],
+        [20.0 - slope, -high],
+        [20.0 - slope, -0.7 * high],
+        [20.0, -0.4 * high],
+        [20.0, 15.0],
+        [18.5, 15.0],
+    ];
+    for k in 0..=6 {
+        let a = std::f64::consts::FRAC_PI_2 * f64::from(k) / 6.0;
+        cup.push([18.5 - r + r * a.cos(), 1.5 + r - r * a.sin()]);
+    }
+    cup.push([6.0, 1.5]);
+    cup
+}
+
+#[test]
+fn a_fillet_in_the_cup_does_not_make_the_foot_ring_a_wall() {
+    // The cups of the reviews of CamCraftLabs#1207. Just past the floor the fillet makes the part about
+    // as wide as the ring. What is left on some of them is older than CamCraftLabs#1194 and not the
+    // width of the ring: 2.7 mm, its height with the floor, and 1.71 mm.
+    for (wide, r) in [(3.0, 0.75), (3.0, 1.5), (2.55, 1.5), (2.25, 1.5)] {
+        for steps in [48, 96] {
+            for (_, run, found) in ranges(&turned(&filleted(wide, r), steps)) {
+                let ring = found.iter().any(|f| f.1 > 0.95 * wide);
+                assert!(
+                    !ring,
+                    "ring {wide}, fillet {r}, {steps} steps, {run}: {found:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_taller_thin_half_with_a_thinner_tip_keeps_the_rim() {
+    // A web of 2 mm; the rim is 3 mm thick and 1.8 mm high on one face, 2.25 mm thick and 3.15 mm high
+    // on the other, and slopes there to a tip of 1.6875 mm.
+    let wheel = [
+        [6.0, 0.0],
+        [19.0, 0.0],
+        [19.0, -0.36],
+        [19.75, -1.26],
+        [19.75, -1.8],
+        [22.0, -1.8],
+        [22.0, 5.15],
+        [20.3125, 5.15],
+        [20.3125, 4.205],
+        [19.75, 2.63],
+        [19.75, 2.0],
+        [6.0, 2.0],
+    ];
+    let runs = ranges(&turned(&wheel, 64)).into_iter();
+    for (_, run, found) in runs.filter(|r| r.1.ends_with("at 2")) {
+        assert!(is(&found, (2.0, 3.0)), "{run}: {found:?}");
+    }
+}
