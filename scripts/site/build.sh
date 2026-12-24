@@ -48,6 +48,8 @@ python3 -I "$here/moldability_examples.py" --out "$out/moldability/examples" \
 python3 -I "$here/docs_site.py" "$out" --commit "$commit" --gh "$gh_json"
 # The full translated CamCraft guide (CamCraftLabs#1114): <out>/docs/guide/, from pilot/docs-full (nothing without it).
 python3 -I "$here/docs_full.py" "$out" --commit "$commit" --gh "$gh_json"
+# The shop-term glossary (CamCraftLabs#1225): <out>/docs/glossary/, from data/glossary, and the links to it from the docs pages.
+python3 -I "$here/glossary_page.py" "$out" --commit "$commit"
 # The shared top bar (CamCraftLabs#427) on every page, from scripts/site/topbar.*: after the last page
 # is written, before the content hashes (it adds labs-bar.css and labs-bar.js at the site root).
 python3 -I "$here/topbar.py" "$out"
@@ -61,3 +63,4 @@ python3 -I "$here/check_site.py" "$out"
 python3 -I "$here/home.py" --check "$out"
 python3 -I "$here/docs_check.py" "$out"
 python3 -I "$here/docs_full_check.py" "$out"
+python3 -I "$here/glossary_page.py" --check "$out"

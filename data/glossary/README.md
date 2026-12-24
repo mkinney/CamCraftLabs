@@ -12,7 +12,7 @@ warehouse, a *setup* is not a software installation, a *pass* is not a mountain 
 words and gives the term a machinist or designer uses, with its source.
 
 It does not change any CamCraft or SolidCraft catalog. Native speakers who translate the catalogs
-decide; this list is a reference for them.
+decide; this list is a reference for them. In a browser: [`/docs/glossary/`](../../docs/glossary-page.md) of the Labs site.
 
 ## Quick start: one term, or one file
 

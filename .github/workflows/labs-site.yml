@@ -38,6 +38,9 @@ on:
       - "pilot/docs-i18n/**"
       - "pilot/scbook/**"
       - "pilot/docs-full/**"
+      # The glossary page (CamCraftLabs#1225): its words, and the scripts that join them.
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "support/**"
       - "data/support/**"
   workflow_dispatch:

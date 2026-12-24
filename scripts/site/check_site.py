@@ -78,6 +78,7 @@ SUPPORT_DATA = Path(__file__).resolve().parent.parent.parent / "data" / "support
 # host in a later pilot fails the build until it is added here.
 DOCS = "docs"
 DOCS_LINK_HOSTS = {"docs.solidcraft.io", "rustup.rs", "bugzilla.mozilla.org", "discord.gg"}
+DOCS_LINK_HOSTS |= {"iate.europa.eu", "open.canada.ca"}  # attribution of the glossary's termbases (CamCraftLabs#1225)
 DOCS_TEXT_HOSTS = DOCS_LINK_HOSTS | {"apt.solidcraft.io", "dl.flathub.org", "example.com", "example.org", "localhost",
                                      "www.apache.org"}
 DOCS_HOME_PATH = re.compile(r"/home/USER(?![\w.-])|~/\.")

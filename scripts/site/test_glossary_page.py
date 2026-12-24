@@ -1,0 +1,165 @@
+"""Tests of the glossary page of the Labs site (CamCraftLabs#1225): glossary_data.py, glossary_page.py.
+
+Provenance: our own tests, from the "Done means" of CamCraftLabs#1225. glossary-test.mjs tests the page in a browser.
+"""
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import check_site as cs  # noqa: E402
+import docs_check as dc  # noqa: E402
+import docs_lib as dl  # noqa: E402
+import docs_site as ds  # noqa: E402
+import glossary_data as gd  # noqa: E402
+import glossary_page as gp  # noqa: E402
+import sitelib as sl  # noqa: E402
+
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+
+def row(word="x", origin="books", confidence="high", source="B p. 1", note="", meaning="m", term="t"):
+    return dict(term=term, meaning=meaning, language="de", native_term=word, source=source, confidence=confidence,
+                origin=origin, note=note)
+
+
+def parsed(script: str) -> dict:
+    return json.loads(script.split("window.LABS_GLOSSARY = ", 1)[1].rstrip().removesuffix(";"))
+
+
+class SiteTests(unittest.TestCase):
+    """The page of the committed glossary, beside the committed docs previews."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.out = Path(cls.tmp.name)
+        ds.build(cls.out, COMMIT)
+        (cls.out / "site.css").write_text(sl.SITE_CSS)
+        for site in (cls.out, cls.out / "nclint-web"):
+            site.mkdir(exist_ok=True)
+            (site / "index.html").write_text(f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n")
+        gp.build(cls.out, COMMIT)
+        cls.data = gd.load()
+
+    def text(self, site: str) -> str:
+        return (self.out / site / "index.html").read_text(encoding="utf-8")
+
+    def test_the_checks_of_the_site_pass(self):
+        for check in (gp.problems, cs.check, dc.check):
+            self.assertEqual(check(self.out), [], check.__module__)
+
+    def test_the_size_stays_under_2_mb(self):
+        self.assertLess(sum(f.stat().st_size for f in (self.out / gp.SITE).iterdir()), 2_000_000)
+
+    def test_every_language_has_its_names_and_counts(self):
+        self.assertEqual(set(self.data["langs"]), set(gd.termbase.languages(str(dl.ROOT / "data" / "glossary"))))
+        for lang, (name, own, have, good, native) in self.data["langs"].items():
+            with self.subTest(lang=lang):
+                self.assertTrue(name and own)
+                self.assertTrue(len(self.data["terms"]) >= have >= good >= native >= 0 and have)
+
+    def test_the_docs_pages_link_it_with_the_language_of_the_guide(self):
+        self.assertIn('href="glossary/"', self.text("docs"))
+        self.assertIn('href="../glossary/"', self.text("docs/review"))
+        self.assertIn('href="../../glossary/?lang=de"', self.text("docs/camcraft/de"))
+        self.assertIn('href="../../../../glossary/?lang=zh-CN"', self.text("docs/solidcraft/zh-CN/guide/parameters"))
+        self.assertNotIn(gp.LINK, self.text("docs/solidcraft/licence"))
+        # The tag of the glossary, and no language that it lacks.
+        langs = self.data["langs"]
+        self.assertIn("?lang=pt\"", gp.link("docs/guide/pt-BR", "pt-BR", langs))
+        self.assertIn("?lang=no\"", gp.link("docs/guide/nb", "nb", langs))
+        self.assertNotIn("?lang", gp.link("docs/guide/zh-TW", "zh-TW", langs))
+
+    def test_a_second_run_or_a_missing_link_is_an_error(self):
+        with self.assertRaises(dl.DocsError):
+            gp.add_links(self.out, self.data["langs"])
+        page = self.out / "docs" / "index.html"
+        before = page.read_text(encoding="utf-8")
+        self.addCleanup(page.write_text, before, encoding="utf-8")
+        page.write_text(before.replace(gp.LINK, ""), encoding="utf-8")
+        self.assertEqual(gp.problems(self.out), ["docs: not one link to the glossary"])
+
+    def test_a_source_whose_terms_nobody_read_is_not_on_the_page(self):
+        text = (self.out / gp.SITE / gp.DATA).read_text(encoding="utf-8")
+        self.assertNotIn('"EURLEX-', text)
+        page = self.text(gp.SITE)
+        for line in ("© European Union", "Open Government Licence – Canada", "MIT OR Apache-2.0", "CC0"):
+            self.assertIn(line, page)
+
+    def test_each_cited_book_and_manual_has_its_citation(self):
+        ids = {s.split(" ")[0] for _, _, by in self.data["terms"] for ws in by.values() for w in ws for s, _ in w[2]}
+        plain = {"IATE", "TERMIUM", "wikidata", "agent", "native", "SolidCraft", "CamCraft"}
+        self.assertEqual({i for i in ids - set(self.data["cites"]) if i.rstrip(";") not in plain}, set())
+
+
+class DataTests(unittest.TestCase):
+    def test_the_grades(self):
+        for origin, confidence, want in (("native-review", "confirmed", 4), ("native-review", "keep-english", 4),
+                                         ("native-review", "unsure", 2), ("books", "high", 3), ("termbase", "medium", 3),
+                                         ("vendor-manual", "low", 2), ("solidcraft", "app UI string", 2),
+                                         ("agent", "agent", 1), ("agent", "agent-doubt", 1)):
+            self.assertEqual(gd.grade(row(origin=origin, confidence=confidence)), want, (origin, confidence))
+
+    def test_the_surest_word_is_first_and_keeps_all_its_sources(self):
+        got = gd.words([row("b", confidence="low"), row("a", source="C p. 2", note="n"), row("a", "agent", "agent-doubt")], "m")
+        self.assertEqual([w[:2] for w in got], [["a", 3], ["b", 2]])
+        self.assertEqual(got[0][2], [["C p. 2", "n"], ["B p. 1", "the model is not sure"]])
+
+    def test_a_native_doubt_is_shown_and_no_word_is_good(self):
+        doubt = row("", "native-review", "see-note", "native review", "another thing")
+        got = gd.words([doubt, row("a")], "m")
+        self.assertEqual([w[:2] for w in got], [["a", 2], ["", 2]])
+        self.assertIn("the native reader disagreed; another thing", got[1][2][0][1])
+
+    def test_a_row_with_another_sense_says_so_and_eur_lex_is_left_out(self):
+        self.assertEqual(gd.words([row(meaning="old")], "m")[0][2][0][1], "source meaning: old")
+        self.assertEqual(gd.words([row(source="EURLEX-2023-1230-NL p. 1")], "m"), [])
+
+    def test_a_word_with_the_divider_of_the_feedback_stops_the_build(self):
+        with self.assertRaises(dl.DocsError):
+            gd.words([row("a|b")], "m")
+
+    def test_markup_and_quotes_in_a_term_stay_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "data" / "glossary"
+            shutil.copytree(dl.ROOT / "data" / "glossary", folder)
+            evil = '</script><img src=x onerror="a()">\u2028'
+            for name in ("terms.tsv", "de.tsv", "de-books.tsv"):
+                f = folder / name
+                f.write_text(f.read_text(encoding="utf-8").replace("\tstock\t", f"\t{evil}\t"), encoding="utf-8")
+            for f in folder.glob("*.tsv"):  # the other languages: the same term
+                f.write_text(f.read_text(encoding="utf-8").replace("\tstock\t", f"\t{evil}\t"), encoding="utf-8")
+            data = gd.load(Path(tmp))
+        script = gd.script(data)
+        self.assertNotIn("<", script)
+        self.assertNotIn("\u2028", script)
+        self.assertIn(evil, [t[0] for t in parsed(script)["terms"]])
+        self.assertNotIn(evil, gp.page(data, COMMIT))
+
+    def test_the_script_puts_no_text_in_as_html(self):
+        js = (HERE / "glossary.js").read_text(encoding="utf-8")
+        self.assertNotRegex(js, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|fetch\(|XMLHttpRequest|sendBeacon")
+
+    def test_shared_notes_come_back_from_their_number(self):
+        by = {"de": [["a", 3, [["S", "same"]]], ["b", 3, [["S", "same"], ["T", "one"], ["U", ""]]]]}
+        got = parsed(gd.script({"terms": [["t", "m", by]]}))
+        self.assertEqual(got["notes"], ["same"])
+        self.assertEqual(got["terms"][0][2]["de"], [["a", 3, [["S", 0]]], ["b", 3, [["S", 0], ["T", "one"], ["U"]]]])
+
+    def test_the_legend_and_the_script_have_the_same_signs(self):
+        js = (HERE / "glossary.js").read_text(encoding="utf-8")
+        signs = dict(re.findall(r'(\d): "(.)"', re.search(r"const SIGN = \{(.*?)\}", js).group(1)))
+        self.assertEqual(signs, {str(g): s for g, s, _ in gp.LEGEND})
+
+
+if __name__ == "__main__":
+    unittest.main()
