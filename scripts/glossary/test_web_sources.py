@@ -1,4 +1,4 @@
-# Provenance: checks the web-source pass (<lang>-web.tsv and its source lists, CamCraftLabs#1223); our own code.
+# Provenance: checks the web-source pass (<lang>-web.tsv and its source lists, CamCraftLabs#1223, #1244); our own code.
 import os
 import re
 import sys
@@ -28,7 +28,8 @@ def path(lang, part=''):
 
 class WebSources(unittest.TestCase):
     def terms(self):
-        return {t['term']: t for t in tsv(os.path.join(ROOT, 'terms.tsv'))}
+        return {t['term']: t for name in ('terms.tsv', 'terms-more.tsv', 'terms-products.tsv')
+                for t in tsv(os.path.join(ROOT, name))}
 
     def test_a_web_row_is_read_before_the_app_string(self):
         with tempfile.TemporaryDirectory() as d:

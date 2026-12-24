@@ -60,7 +60,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv, and de fa fr ko no pt uk vi from the third pass) |
 | `rejected-senses.tsv` | words read on a page and not accepted, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file, and a test fails when any file but the app UI strings offers such a word for that term |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
-| `<lang>-web*.tsv`, `<lang>-web.md` | terms read on open public pages, their sources and the result for the language: [web-sources.md](web-sources.md) |
+| `<lang>-web*.tsv`, `<lang>-web.md` | terms read on open public pages, their sources and the result for the language: [web-sources.md](web-sources.md); the cards for a native reader: [questions/README.md](questions/README.md) |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg. Book-only languages (no IATE or TERMIUM coverage, so no `<lang>.tsv`): el fa he id th vi; they have
 `<lang>-books.tsv`, and a Wikidata or catalog file where one exists.

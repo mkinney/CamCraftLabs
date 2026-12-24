@@ -1,0 +1,140 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for nl: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in nl-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	nl	opspanning	NL-TUD-VERSPANEN p. 23	high	agrees with NL-KENTEQ-ZWENKBUIGEN p. 9
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	nl	opspanning	NL-KENTEQ-ZWENKBUIGEN p. 9	high	agrees with NL-TUD-VERSPANEN p. 23; sense: One clamping of a sheet on a folding machine; no cutting and no zeroing.
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	nl	opspanning	NL-SANDVIK-UITWENDIG section Zwaar draaien	low	maker's text in the language, a translation; near sense: The clamping of the work as such, not one setup with its operations.
+4	stock	the raw block, bar or plate that the part is cut from	nl	uitgangsmateriaal	NL-TUD-VERSPANEN p. 20	medium	sense: NL-KENTEQ-VERSPANEN-1 PDF p. 8 uses uitgangsmateriaal for the raw piece too: a second publisher.
+7	sheet	one page of an engineering drawing, or sheet metal stock	nl	plaatmateriaal	NL-KENTEQ-ZWENKBUIGEN p. 8	medium	sense: Sheet stock only, not a drawing sheet.
+7	sheet	one page of an engineering drawing, or sheet metal stock	nl	plaatmateriaal	NL-HUBS-PLAAT section Lasersnijden	low	maker's text in the language, a translation; weak source; sense: Sheet stock only, not a drawing sheet.
+16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	NL-SANDVIK-UITWENDIG section Instelhoek	low	maker's text in the language, a translation
+16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	NL-SIEMENS-840D p. 430	low	maker's text in the language, a translation
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	nl	planetair vonken	NL-MIKRONIEK-1984 PDF p. 9	medium	sense: EDM sense only; printed planetair (omloop-)vonken there, and planetair vonken without the insert on the same page.
+24	floor	flat bottom of a pocket or step	nl	bodem	NL-SANDVIK-HOLTES section Maken van openingen in een massief werkstuk	low	maker's text in the language, a translation; near sense: Bottom of a blind hole, not of a pocket.
+24	floor	flat bottom of a pocket or step	nl	bodem	NL-HEIDENHAIN-TNC7 p. 387	low	maker's text in the language, a translation
+25	jaw	gripping part of a vise or chuck	nl	klauw	NL-KENTEQ-DRAAIEN-1 p. 12	medium	sense: Chuck jaw only.
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	nl	constructielijn	NL-WEGWIJS-3D-21 PDF p. 3	low	maker's text in the language, perhaps a translation; weak source; sense: Construction line only, not plane or axis.
+33	nose	tip of a turning insert or of a ball/bull cutter	nl	neusradius	NL-KENTEQ-VERSPANEN-1 PDF p. 12	medium	sense: Compound: the radius, on a thread cutting tool.
+33	nose	tip of a turning insert or of a ball/bull cutter	nl	neus	NL-SANDVIK-SILENT section Punthoek wisselplaat	low	maker's text in the language, a translation; sense: Only in the compound neusradius; neus alone is not shown.
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	nl	lossend	NL-TUD-SPUITGIETEN p. 44	low	near sense: Adjective: the part can release from the mould. The taper or its angle is not named.
+41	index	to rotate the work to a fixed angle	nl	indexeren	NL-MIKRONIEK-1992-1 PDF p. 34	low	maker's text in the language, perhaps a translation
+42	rest	material left by an earlier tool (as in rest machining)	nl	resterende toegift	NL-SANDVIK-PROFIEL section Profielfreesproces	low	maker's text in the language, a translation
+42	rest	material left by an earlier tool (as in rest machining)	nl	restmateriaal	NL-HEIDENHAIN-TNC7 p. 377	low	maker's text in the language, a translation
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	nl	in de snede draaien	NL-SANDVIK-VLAK section Toepassings-checklist en tips	low	maker's text in the language, a translation; near sense: An arc move into the cut, an entry move; not rolling around a corner.
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	nl	nok	NL-MIKRONIEK-1989 p. 67	medium	
+52	home	machine reference position	nl	machinereferentiepunt	NL-HEIDENHAIN-TNC128 p. 228	low	maker's text in the language, a translation; near sense: A further fixed position set by the maker (M92), not the reference position after switching on.
+52	home	machine reference position	nl	referentiepunt	NL-SIEMENS-840D p. 23	low	maker's text in the language, a translation
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	nl	vonken	NL-MIKRONIEK-1978 p. 68	low	near sense: The process as a verb, not one burn as a step.
+56	rough	the roughing (bulk removal) stage or operation	nl	voorbewerken	NL-SANDVIK-HOLTES section Rest (resterende toegift) frezen	low	maker's text in the language, a translation; sense: Bold subheading under Verbreden van een gat of uitsparing.
+60	chip	piece of material removed by the cutting edge	nl	spaan	NL-TUD-VERSPANEN p. 20	high	agrees with NL-SANDVIK-SLEUF section Hoe te gebruiken
+60	chip	piece of material removed by the cutting edge	nl	spaan	NL-SANDVIK-SLEUF section Hoe te gebruiken	low	maker's text in the language, a translation
+60	chip	piece of material removed by the cutting edge	nl	spaan	NL-SANDVIK-UITWENDIG section Kleine instelhoek	low	maker's text in the language, a translation
+63	cusp	ridge height left between passes	nl	ribbelhoogte	NL-SANDVIK-PROFIEL section Genereren van gesculpteerde oppervlakken	low	maker's text in the language, a translation
+64	true	running without wobble; to make concentric	nl	klokken	NL-TUD-VERSPANEN p. 23	low	near sense: Checking and adjusting the clamped work with a dial, not running true as a state.
+67	ramp	sloped entry move that lets the tool reach depth gradually	nl	hellend frezen	NL-SANDVIK-HOLTES section Verbreden van een gat	low	maker's text in the language, a translation
+68	datum	reference feature or point that dimensions are measured from	nl	referentiepunt	NL-HEIDENHAIN-TNC128 p. 161	low	maker's text in the language, a translation; sense: Workpiece datum point on the control, not a datum feature on a drawing.
+69	gauge	measuring tool or fixed size check	nl	kaliber	NL-KENTEQ-DRAAIEN-2 p. 14	medium	
+73	allowance	material left on a surface for a later operation	nl	nabewerkingsovermaat	NL-HEIDENHAIN-TNC7 p. 288	low	maker's text in the language, a translation; sense: Compound: only the stock left for finishing.
+73	allowance	material left on a surface for a later operation	nl	toegift	NL-SANDVIK-PROFIEL section Productiviteit bij profiel frezen: constante voorraad	low	maker's text in the language, a translation
+73	allowance	material left on a surface for a later operation	nl	toegift	NL-KENTEQ-VERSPANEN-1 PDF p. 13	low	near sense: Only in toegiftsnijden, the light passes just before the sizing pass in thread cutting; toegift alone is not on the page.
+73	allowance	material left on a surface for a later operation	nl	werktoeslag	NL-SANDVIK-PROFIEL section Productiviteit bij profiel frezen: constante voorraad	low	maker's text in the language, a translation
+75	scallop	ridge left between neighbouring ball-end passes	nl	ribbel	NL-SANDVIK-PROFIEL section Genereren van gesculpteerde oppervlakken	low	maker's text in the language, a translation; near sense: Only in the compound ribbelhoogte. The page also has schulprandhoogte and schulprandfunctie.
+77	nest	arrange parts on a sheet to save material	nl	nesten	NL-TRUMPF-COIL section Meer componenten per meter plaat dankzij Laser Blanking	low	maker's text in the language, a translation
+81	chip load	material thickness removed by each tooth per revolution	nl	voeding per tand	NL-SANDVIK-SLEUF section Hoe te gebruiken	low	maker's text in the language, a translation
+81	chip load	material thickness removed by each tooth per revolution	nl	voeding per tand	NL-SANDVIK-DRAADFREES section Voeding per tand	low	maker's text in the language, a translation
+86	view	one projection of the part on a drawing	nl	aanzicht	NL-TUD-EXTRUSIE p. 38	high	agrees with NL-TEKLA-TEKENINGEN section Een overzichttekening wijzigen
+86	view	one projection of the part on a drawing	nl	aanzicht	NL-TEKLA-TEKENINGEN section Een overzichttekening wijzigen	low	maker's text in the language, a translation
+90	operation	one machining step with one tool and one strategy	nl	bewerking	NL-TUD-VERSPANEN p. 23	medium	
+90	operation	one machining step with one tool and one strategy	nl	bewerking	NL-SANDVIK-VLAK section Wat is succesvol heavy duty vlakfrezen?	low	maker's text in the language, a translation; near sense: Machining in general, not one step with one tool.
+91	cavity	mould half or recess that forms the part shape	nl	vormholte	NL-MIKRONIEK-1989 p. 65	high	agrees with NL-TUD-GIETEN p. 19
+91	cavity	mould half or recess that forms the part shape	nl	vormholte	NL-TUD-GIETEN p. 19	high	agrees with NL-MIKRONIEK-1989 p. 65
+91	cavity	mould half or recess that forms the part shape	nl	matrijsholte	NL-TUD-GIETEN p. 19	medium	
+95	gouge	the tool cutting into the part where it should not	nl	contourbeschadiging	NL-HEIDENHAIN-TNC7 p. 377	low	maker's text in the language, a translation
+95	gouge	the tool cutting into the part where it should not	nl	contourbeschadiging	NL-SIEMENS-840D p. 319	low	maker's text in the language, a translation
+99	surface	zero-thickness face geometry	nl	oppervlak	NL-ID-STL section Tesselatie	low	near sense: The outer surface of a 3D model, not a zero-thickness surface body.
+100	dwell	pause of the tool at a position (G4)	nl	stilstandtijd	NL-HEIDENHAIN-TNC7 p. 758	low	maker's text in the language, a translation
+100	dwell	pause of the tool at a position (G4)	nl	verblijftijd	NL-SIEMENS-840D p. 429	low	maker's text in the language, a translation
+101	rapids	rapid (G0) positioning moves	nl	ijlgang	NL-SIEMENS-840D p. 208	low	maker's text in the language, a translation
+101	rapids	rapid (G0) positioning moves	nl	ijlgang	NL-HEIDENHAIN-TNC7 p. 267	low	maker's text in the language, a translation
+104	stick-out	length the tool projects from the holder	nl	uitsteeklengte	NL-KENTEQ-VERSPANEN-1 PDF p. 15	high	agrees with NL-SANDVIK-SILENT section Tips en hints, samenvatting
+104	stick-out	length the tool projects from the holder	nl	overhang	NL-SANDVIK-AFSTEKEN section Overhang (OH)	low	maker's text in the language, a translation
+104	stick-out	length the tool projects from the holder	nl	uitsteeklengte	NL-SANDVIK-SILENT section Tips en hints, samenvatting	low	maker's text in the language, a translation
+104	stick-out	length the tool projects from the holder	nl	uitsteeklengte	NL-SANDVIK-HOLTES section Verbreden van een uitsparing	low	maker's text in the language, a translation
+108	flush	flow of dielectric fluid through the cut	nl	spoelen	NL-MIKRONIEK-1978 p. 69	medium	
+109	flutes	number of cutting edges (helical grooves) of a cutter	nl	aantal tanden	NL-HOFFMANN-TORUSFREES PDF p. 1	low	maker's text in the language, a translation; sense: Data table row, no sentence. Another data sheet of the same maker (20979) has Aantal snijkanten Z.
+111	spring pass	repeat finishing pass at the same depth to remove deflection	nl	lege snede	NL-HEIDENHAIN-TNC7 p. 621	low	maker's text in the language, a translation; sense: Only in thread turning, as an input prompt.
+112	start hole	pre-drilled hole the wire is threaded through	nl	startgat	NL-MIKRONIEK-1984 PDF p. 9	medium	
+117	through	going all the way through the part	nl	doorgaand	NL-SANDVIK-BOREN section Boren van grote gaten	low	maker's text in the language, a translation
+117	through	going all the way through the part	nl	doorgaand	NL-SANDVIK-TAPPEN section Draadsnijgereedschappen	low	maker's text in the language, a translation
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	nl	freeshouder	NL-KENTEQ-FREZEN-1 p. 12	medium	sense: Only the holder for face and shell mills; end mills go in a Clarksonhouder or Weldonhouder on the same page.
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	nl	gereedschapshouder	NL-SANDVIK-BOORTIPS section Stabiliteit, gereedschapsconfiguratie	low	maker's text in the language, a translation
+120	collet	slotted sleeve that grips a tool or bar when tightened	nl	spantang	NL-KENTEQ-DRAAIEN-1 p. 12	high	agrees with NL-LEITZ-SPANTANG section Informatie
+120	collet	slotted sleeve that grips a tool or bar when tightened	nl	spantang	NL-LEITZ-SPANTANG section Informatie	low	maker's text in the language, a translation; sense: In the table row Technische informatie.
+120	collet	slotted sleeve that grips a tool or bar when tightened	nl	spantang	NL-SANDVIK-SLEUF section Hoe te gebruiken	low	maker's text in the language, a translation; sense: Only in the compound spantanghouder.
+121	flat pattern	unfolded flat shape of a sheet metal part	nl	uitslagtekening	NL-KENTEQ-ZWENKBUIGEN p. 5	low	near sense: The drawing of the unfolded part; a section title, no sentence.
+122	island	raised area inside a pocket that must not be cut	nl	eiland	NL-HEIDENHAIN-TNC7 p. 106	low	maker's text in the language, a translation
+124	parting	cutting off the part from the bar on a lathe	nl	afsteken	NL-KENTEQ-DRAAIEN-2 p. 5	high	agrees with NL-SANDVIK-AFSTEKEN section Afsteken; sense: A chapter title in the contents of a turning book, no sentence.
+124	parting	cutting off the part from the bar on a lathe	nl	afsteken	NL-SANDVIK-AFSTEKEN section Afsteken	low	maker's text in the language, a translation
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	voorbewerken	NL-SANDVIK-KOTTEREN section Voorbewerken	low	maker's text in the language, a translation
+126	title block	box on a drawing with part name, scale, author	nl	titelblok	NL-TEKLA-TEKENINGEN section Een overzichttekening wijzigen	low	maker's text in the language, a translation
+127	trunnion	tilting rotary table supported on both sides	nl	zwenktafel	NL-HEIDENHAIN-TNC7 p. 65	low	maker's text in the language, a translation; near sense: Swivelling table in general; support on both sides is not said.
+128	waterline	toolpath of constant-Z contours around a 3D shape	nl	waterlijnfrezen	NL-SANDVIK-PROFIEL section Contourfrezen	low	maker's text in the language, a translation
+131	plate	flat stock or a flat part	nl	plaat	NL-KENTEQ-ZWENKBUIGEN p. 8	medium	
+134	bull nose	end mill with flat bottom and radiused corners	nl	torusfrees	NL-HOFFMANN-TORUSFREES PDF p. 1	low	maker's text in the language, a translation
+134	bull nose	end mill with flat bottom and radiused corners	nl	torusfrees	NL-HEIDENHAIN-TNC7 p. 763	low	maker's text in the language, a translation
+135	climb	climb (down) milling direction	nl	meelopend frezen	NL-KENTEQ-FREZEN-1 p. 5	high	agrees with NL-SANDVIK-HOEK section Toepassings-checklist en tips; sense: A section title in the contents, no sentence.
+135	climb	climb (down) milling direction	nl	meelopend frezen	NL-SANDVIK-HOEK section Toepassings-checklist en tips	low	maker's text in the language, a translation
+135	climb	climb (down) milling direction	nl	meelopend frezen	NL-SANDVIK-DRAADFREES section Meelopend frezen	low	maker's text in the language, a translation
+138	dimension	measured size shown on a drawing	nl	maatlijn	NL-TEKLA-TEKENINGEN section Een overzichttekening wijzigen	low	maker's text in the language, a translation; sense: The dimension line with its text, not the size itself.
+139	section	cut through a part shown on a drawing	nl	doorsnede	NL-TUD-EXTRUSIE p. 38	high	agrees with NL-TEKLA-TEKENINGEN section Een betontekening maken
+139	section	cut through a part shown on a drawing	nl	doorsnede	NL-TEKLA-TEKENINGEN section Een betontekening maken	low	maker's text in the language, a translation
+145	hatch	pattern of lines filling a cut area	nl	arcering	NL-TEKLA-ARCERING section Arceringen in tekeningen definiëren	low	maker's text in the language, a translation; sense: The sentence is the tooltip of a link on the page; the word is also in the page heading.
+148	rest machining	cutting only the material that the previous larger tool could not reach	nl	naruimen	NL-HEIDENHAIN-TNC7 p. 342	low	maker's text in the language, a translation
+148	rest machining	cutting only the material that the previous larger tool could not reach	nl	restfrezen	NL-SANDVIK-PROFIEL section Profielfreesproces	low	maker's text in the language, a translation; sense: Milling only.
+148	rest machining	cutting only the material that the previous larger tool could not reach	nl	restfrezen	NL-SANDVIK-HOLTES section Circulair frezen (2 assen) – grote ap	low	maker's text in the language, a translation; sense: Milling only.
+150	spark gap	gap between electrode and work during EDM	nl	vonkspleet	NL-MIKRONIEK-2000 PDF p. 2	medium	
+150	spark gap	gap between electrode and work during EDM	nl	vonkspleet	NL-MIKRONIEK-1984 PDF p. 3	medium	sense: Same author (Wijers) and same magazine as NL-MIKRONIEK-2000, so not an independent source; NL-MIKRONIEK-1978 p. 68, by another author, has the word too.
+154	entry	how the tool enters the material	nl	intrede	NL-SANDVIK-HOEK section In de snede draaien	low	maker's text in the language, a translation
+154	entry	how the tool enters the material	nl	intrede	NL-SANDVIK-DRAADFREES section In de snede draaien (roll-in methode)	low	maker's text in the language, a translation
+157	vise	machine vise: two jaws that clamp the work on the table	nl	machineklem	NL-KENTEQ-FREZEN-1 p. 11	medium	
+165	tilt	tilting a rotary axis or the tool	nl	zwenken	NL-TUD-VERSPANEN p. 25	medium	
+165	tilt	tilting a rotary axis or the tool	nl	kantelen	NL-SANDVIK-PROFIEL section Puntfrezen – schuine frees	low	maker's text in the language, a translation
+170	job	a set of setups and operations for one part	nl	opdracht	NL-SIEMENS-840D p. 40	low	maker's text in the language, a translation; near sense: Only in Opdrachtnummer, a customer order number, not a CAM job.
+174	exit	how the tool leaves the material	nl	uittreden	NL-SANDVIK-DRAADFREES section Tegenlopend frezen	low	maker's text in the language, a translation
+174	exit	how the tool leaves the material	nl	uittreden	NL-SANDVIK-HOEK section In de snede draaien	low	maker's text in the language, a translation
+195	probe	touch sensor that measures the work or tool	nl	meettaster	NL-SIEMENS-840D p. 589	low	maker's text in the language, a translation; near sense: Here it measures an axis position for the compensation table. Page 77 of the same manual lists 3D-meettaster as a tool type, which is the wanted sense: cite p. 77 instead.
+195	probe	touch sensor that measures the work or tool	nl	tastsysteem	NL-HEIDENHAIN-TNC128 p. 161	low	maker's text in the language, a translation
+204	sheet metal	parts made by bending flat sheet	nl	plaatwerk	NL-KENTEQ-ZWENKBUIGEN p. 5	medium	sense: A chapter title in the contents, no sentence.
+204	sheet metal	parts made by bending flat sheet	nl	plaatmetaal	NL-HUBS-PLAAT section Buigen	low	maker's text in the language, a translation; weak source; near sense: The material that is bent, not the parts.
+204	sheet metal	parts made by bending flat sheet	nl	plaatwerk	NL-HUBS-PLAAT section Online service voor de productie van plaatwerk	low	maker's text in the language, a translation; weak source
+217	peck	drilling in steps, backing out to clear chips	nl	kloppend frezen	NL-SANDVIK-HOLTES section Maken van openingen in een massief werkstuk	low	maker's text in the language, a translation; near sense: Peck milling with an end mill, not peck drilling.
+225	weldment	frame or structure made of welded members	nl	lasconstructie	NL-NIL-TI0740 p. 3	medium	
+228	dowel	precision pin for locating parts	nl	paspen	NL-SOM-TRANSMISSIE p. 8	high	agrees with NL-ELESAGANTER-6325 section Informatie
+228	dowel	precision pin for locating parts	nl	paspen	NL-ELESAGANTER-6325 section Informatie	low	maker's text in the language, perhaps a translation
+239	constrain	add a fixed relation to sketch geometry	nl	beperking	NL-WEGWIJS-3D-17 PDF p. 1	low	maker's text in the language, perhaps a translation; weak source; near sense: The noun, once, as a gloss for the English word that the text goes on with.
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	vlakke verzinking	NL-PFERD-BOREN PDF p. 22	low	maker's text in the language, a translation
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	vlakverzinken	NL-KENTEQ-BASIS-1 PDF p. 5	low	near sense: The operation, not the hole; printed vlak-verzinken in a simplified spelling.
+265	indicator	dial test indicator for aligning the work	nl	meetklok	NL-KENTEQ-DRAAIEN-2 p. 8	low	near sense: The dial indicator on a bore gauge, used to measure and not to align the work.
+265	indicator	dial test indicator for aligning the work	nl	meetklok	NL-HEIDENHAIN-TNC128 p. 154	low	maker's text in the language, a translation
+265	indicator	dial test indicator for aligning the work	nl	zwenktaster	NL-HOFFMANN-ZWENKTASTER PDF p. 1	low	maker's text in the language, a translation
+280	cut-off	parting the part from the bar	nl	afsteken	NL-KENTEQ-DRAAIEN-2 p. 5	high	agrees with NL-SANDVIK-AFSTEKEN section Afsteken; sense: A chapter title in the contents of a turning book, no sentence.
+280	cut-off	parting the part from the bar	nl	afsteken	NL-SANDVIK-AFSTEKEN section Afsteken	low	maker's text in the language, a translation
+286	trochoidal	looping toolpath that keeps engagement low in slots	nl	trochoïdaal	NL-SANDVIK-SLEUF section Vingerfrezen	low	maker's text in the language, a translation
+286	trochoidal	looping toolpath that keeps engagement low in slots	nl	wervelfrezen	NL-HEIDENHAIN-TNC7 p. 71	low	maker's text in the language, a translation; sense: Page 359 of the same manual has it for slots.
+290	end mill	rotating cutter that cuts with its side and end	nl	vingerfrees	NL-KENTEQ-FREZEN-1 p. 12	high	agrees with NL-TUD-VERSPANEN p. 25
+290	end mill	rotating cutter that cuts with its side and end	nl	vingerfrees	NL-TUD-VERSPANEN p. 25	high	agrees with NL-KENTEQ-FREZEN-1 p. 12
+290	end mill	rotating cutter that cuts with its side and end	nl	schachtfrees	NL-HEIDENHAIN-TNC7 p. 763	low	maker's text in the language, a translation
+290	end mill	rotating cutter that cuts with its side and end	nl	vingerfrees	NL-SANDVIK-SLEUF section Frezen van sleuven	low	maker's text in the language, a translation
+290	end mill	rotating cutter that cuts with its side and end	nl	vingerfrees	NL-SANDVIK-HOEK section Keuze van gereedschappen	low	maker's text in the language, a translation
+291	grooving	cutting narrow recesses on a lathe	nl	insteken	NL-KENTEQ-DRAAIEN-2 p. 5	high	agrees with IATE 1627088; sense: A chapter title in the contents of a turning book, no sentence.
+291	grooving	cutting narrow recesses on a lathe	nl	groefsteken	NL-SANDVIK-GROEF section Groefsteken in één snede	low	maker's text in the language, a translation
+297	boring bar	single-point tool for enlarging and truing a hole	nl	boorbaar	NL-SANDVIK-SILENT section Boorbaren – algemeen	low	maker's text in the language, a translation
+297	boring bar	single-point tool for enlarging and truing a hole	nl	kotterbaar	NL-SANDVIK-SILENT section Tips en hints, samenvatting	low	maker's text in the language, a translation
+297	boring bar	single-point tool for enlarging and truing a hole	nl	kotterbaar	NL-HEIDENHAIN-TNC7 p. 231	low	maker's text in the language, a translation; sense: Back boring bar only.
+322	tip angle	angle of a drill or engraving point	nl	punthoek	NL-KENTEQ-ONDERSTEUNEND p. 9	high	agrees with NL-PFERD-BOREN PDF p. 3
+322	tip angle	angle of a drill or engraving point	nl	punthoek	NL-PFERD-BOREN PDF p. 3	low	maker's text in the language, a translation
+322	tip angle	angle of a drill or engraving point	nl	tophoek	NL-HOFFMANN-VERZINKBOOR PDF p. 1	low	maker's text in the language, a translation; sense: A data table row of a flat counterbore (180 degrees), not a drill or an engraving tool.
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	nl	tweeplatenmatrijs	NL-TUD-SPUITGIETEN p. 46	medium	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	nl	drieplatenmatrijs	NL-TUD-SPUITGIETEN p. 47	medium	
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	nl	opkomer	NL-TUD-GIETEN p. 20	medium	
+497	overcut	material removed beyond the model surface (also over-cut)	nl	contourbeschadiging	NL-HEIDENHAIN-TNC7 p. 763	low	maker's text in the language, a translation
+560	skeleton	leftover sheet after the parts are cut out	nl	rooster	NL-TRUMPF-SORTMASTER section Smart Functions	low	maker's text in the language, a translation

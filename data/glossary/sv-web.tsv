@@ -1,0 +1,141 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for sv: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in sv-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	sv	planfräsning	SV-MFGGUIDE-ORDLISTA entry Planfräsning	high	agrees with SV-SANDVIK-PLANFRAS section Allmän planfräsning; sense: the milling operation only; not the CAD face
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	sv	planfräsning	SV-SANDVIK-PLANFRAS section Allmän planfräsning	low	maker's text in the language, a translation; sense: the milling operation only; not the CAD face
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	sv	uppspänning	SV-KAU-CAM PDF p. 21	high	agrees with HEIDENHAIN-TNC640-ISO-SV p. 340
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	sv	uppspänning	SV-HEIDENHAIN-KURS section Kursinnehåll	low	maker's text in the language, a translation; near sense: the act of clamping; one item in the course content list, not a section heading
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	sv	uppspänning	SV-ORU-NOLLPUNKT PDF p. 14	low	near sense: the act of clamping the part
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	sv	postprocessor	SV-MFGGUIDE-ORDLISTA entry Postprocessor	high	agrees with SV-KAU-CAM PDF p. 2; sense: the entry loosely says that it translates CAD models, not toolpaths
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	sv	postprocessor	SV-KAU-CAM PDF p. 2	high	agrees with SV-MFGGUIDE-ORDLISTA entry Postprocessor
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv	pass	SV-SANDVIK-PLANFRAS section Applikationschecklista och tips	low	maker's text in the language, a translation
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv	passering	SV-SANDVIK-HORNFRAS section Fräsning av djupa skuldror	low	maker's text in the language, a translation
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv	passering	SV-SANDVIK-SPARFRAS section Konventionell spårfräsning	low	maker's text in the language, a translation
+9	fixture	custom device that locates and clamps the work	sv	fixtur	SV-MFGGUIDE-ORDLISTA entry Fräsfixtur	high	agrees with SV-SANDVIK-VIBRATION section Arbetsstycket och dess fixtur
+9	fixture	custom device that locates and clamps the work	sv	fixtur	SV-SANDVIK-VIBRATION section Arbetsstycket och dess fixtur	low	maker's text in the language, a translation
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	sv	vändskär	SV-MFGGUIDE-ORDLISTA entry Vändskär	medium	sense: tooling sense only
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	sv	skär	SV-SANDVIK-SVARVSKAR section Så väljer du rätt svarvskär	low	maker's text in the language, a translation; sense: tooling sense only; the word also means cutting edge
+21	control	the CNC control unit of the machine (also UI: a control widget)	sv	styrsystem	SV-MFGGUIDE-ORDLISTA entry Styrsystem	high	agrees with SV-ORU-NOLLPUNKT PDF p. 29; sense: inblanda is the spelling on the page
+21	control	the CNC control unit of the machine (also UI: a control widget)	sv	styrsystem	SV-ORU-NOLLPUNKT PDF p. 29	high	agrees with SV-MFGGUIDE-ORDLISTA entry Styrsystem
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	sv	kretsa	SV-SKETCHUP-VISA section Visa en modell	low	maker's text in the language, a translation; sense: view sense only, not EDM; translated help
+23	reach	usable length of a necked tool; also how far a tool or axis can get	sv	utkragningslängd	SV-HOFFMANN-FULLRADIE PDF p. 1	low	maker's text in the language, a translation; sense: table label; literally the projecting length, so it can also be read as stick-out
+28	wire	the thin electrode wire of a wire EDM machine	sv	tråd	SV-MFGGUIDE-TRADGNIST section Trådgnistning	medium	
+28	wire	the thin electrode wire of a wire EDM machine	sv	trådelektrod	SV-KTH-TRADGNIST PDF p. 8	medium	
+37	work offset	stored zero point of the work on the machine (G54 and others)	sv	arbetsstyckets nollpunkt	SV-ORU-NOLLPUNKT PDF p. 29	low	near sense: the zero point of the work, not the stored offset
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	sv	uppborrning	SV-MFGGUIDE-ORDLISTA entry Grov och fin uppborrning	high	agrees with SV-SANDVIK-UPPBORRNING section Uppborrning av hål; sense: the quoted sentence does not hold the word; the next one does (grov uppborrning); the operation, not the hole
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	sv	uppborrning	SV-SANDVIK-UPPBORRNING section Uppborrning av hål	low	maker's text in the language, a translation; sense: the operation, not the hole
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	sv	spånkanal	SV-CERATIZIT-HSS PDF p. 26	low	maker's text in the language, a translation; sense: twist drills only; page 36 has it for NC drills too
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	sv	spånspår	SV-HOFFMANN-GANGFRAS PDF p. 1	low	maker's text in the language, a translation; sense: table label
+50	square	at 90 degrees; to make square	sv	rätvinklig	SV-SANDVIK-FICKOR section Fräsning av slutna fickor eller vinklar	low	maker's text in the language, a translation; near sense: square-shoulder end mill, not work at 90 degrees
+59	jaws	the gripping parts of a vise or chuck	sv	backar	SV-AHLSELL-CHUCK section SVARVCHUCK PELA 3-BACKAR 125MM	high	agrees with SV-HOFFMANN-CHUCK PDF p. 1; sense: product title; the sentence on the page says käftar
+59	jaws	the gripping parts of a vise or chuck	sv	backar	SV-AHLSELL-SKRUVSTYCKE section Maskinskruvstycke PELA 130mm prismatisk	high	agrees with SV-HOFFMANN-CHUCK PDF p. 1; sense: singular back
+59	jaws	the gripping parts of a vise or chuck	sv	backar	SV-HOFFMANN-CHUCK PDF p. 1	low	maker's text in the language, a translation
+63	cusp	ridge height left between passes	sv	rillhöjd	SV-KAU-CAM PDF p. 21	low	near sense: the meaning asks for the ridge height, and the page glosses the word as scallop-height
+63	cusp	ridge height left between passes	sv	uddhöjd	SV-SANDVIK-PROFILFRAS section Generera skulpterade ytor	low	maker's text in the language, a translation
+65	facing	cutting a flat surface across the end or top of the work	sv	planfräsning	SV-MFGGUIDE-ORDLISTA entry Planfräsning	high	agrees with SV-SANDVIK-PLANFRAS section Allmän planfräsning; sense: the milling operation only; on a lathe it is plansvarvning
+65	facing	cutting a flat surface across the end or top of the work	sv	plansvarvning	SV-MFGGUIDE-ORDLISTA section Längd-, profil- och plansvarvning	high	agrees with SV-SANDVIK-UTVSVARV section Plansvarvning; sense: lathe only; the entry is headed Längd-, profil- och plansvarvning and its text has numbers in brackets that the quote leaves out; it adds that plansvarvning is also called ändplaning
+65	facing	cutting a flat surface across the end or top of the work	sv	planfräsning	SV-SANDVIK-PLANFRAS section Allmän planfräsning	low	maker's text in the language, a translation; sense: the milling operation only; on a lathe it is plansvarvning
+65	facing	cutting a flat surface across the end or top of the work	sv	planfräsning	SV-CERATIZIT-SCUT PDF p. 5	low	maker's text in the language, a translation; sense: label in a row of operation names, no sentence; milling only
+65	facing	cutting a flat surface across the end or top of the work	sv	plansvarvning	SV-SANDVIK-UTVSVARV section Plansvarvning	low	maker's text in the language, a translation; sense: lathe only
+67	ramp	sloped entry move that lets the tool reach depth gradually	sv	rampning	SV-SANDVIK-RAMPNING section Vad är framgångsrik rampning?	low	maker's text in the language, a translation; sense: noun for the operation
+67	ramp	sloped entry move that lets the tool reach depth gradually	sv	rampning	SV-CERATIZIT-SCUT PDF p. 14	low	maker's text in the language, a translation; sense: table heading, no sentence
+71	lead-in	approach move that brings the tool onto the cut smoothly	sv	ingång	SV-SANDVIK-SKARBANA section 2. Rulla in i skärning	low	maker's text in the language, a translation; near sense: rolling the cutter into the work; the term for the move is the whole phrase rullande ingång
+75	scallop	ridge left between neighbouring ball-end passes	sv	rillhöjd	SV-KAU-CAM PDF p. 21	low	near sense: the height of the ridge, not the ridge
+75	scallop	ridge left between neighbouring ball-end passes	sv	udd	SV-SANDVIK-HORNFRAS section Yta – radiellt genererad	low	maker's text in the language, a translation; near sense: ridges left by the side of an end mill; the page puts the word in quotation marks
+77	nest	arrange parts on a sheet to save material	sv	nesting	SV-MFGGUIDE-ORDLISTA entry Nesting	medium	sense: noun; the word is in the entry title
+79	relief	clearance behind a cutting edge; also a recess	sv	frigångsyta	SV-CERATIZIT-HSS PDF p. 26	low	maker's text in the language, a translation; near sense: the relieved surface, not the relief itself; feature list
+79	relief	clearance behind a cutting edge; also a recess	sv	släppningsvinkel	SV-SANDVIK-SVARVSKAR section Positivt eller negativt svarvskärsutförande	low	maker's text in the language, a translation; near sense: the clearance angle; the KTH end mill thesis PDF p. 15 also has släppningsvinklarna
+80	stepover	sideways distance between neighbouring passes	sv	sidomatning	SV-KAU-CAM PDF p. 21	medium	
+81	chip load	material thickness removed by each tooth per revolution	sv	matning	SV-HOFFMANN-GANGFRAS PDF p. 2	low	maker's text in the language, a translation; near sense: table label; plain matning is feed in general (other Hoffmann sheets use Matning f in mm per turn), only the symbol fz says per tooth
+86	view	one projection of the part on a drawing	sv	vy	SV-TRATEK-RITTEKNIK PDF p. 28	low	maker's text in the language, perhaps a translation
+96	lead-out	exit move that takes the tool off the cut smoothly	sv	utgång	SV-SANDVIK-SKARBANA section Utgång ur skärning	low	maker's text in the language, a translation; near sense: the phase where the edge leaves the work, not a programmed move
+97	neck	reduced diameter behind the cutting part of a tool	sv	hals	SV-HOFFMANN-GANGFRAS PDF p. 2	low	maker's text in the language, a translation; sense: only inside the table label Hals-⌀ D1
+104	stick-out	length the tool projects from the holder	sv	överhäng	SV-SANDVIK-SPARFRAS section Arbetstips	low	maker's text in the language, a translation
+107	balloon	circled item number pointing to a part	sv	positionsnummer	SV-TRATEK-RITTEKNIK PDF p. 38	low	maker's text in the language, perhaps a translation; near sense: the item number, not the circle around it
+108	flush	flow of dielectric fluid through the cut	sv	skölja bort	SV-KTH-TRADGNIST PDF p. 10	low	near sense: washing the chips away; the quoted sentence has only the noun bortsköljning, the verb is in the next one
+109	flutes	number of cutting edges (helical grooves) of a cutter	sv	antal skär	SV-MFGGUIDE-ORDLISTA entry Ytjämnhet vid fräsning	medium	sense: counts cutting edges
+109	flutes	number of cutting edges (helical grooves) of a cutter	sv	spånspår	SV-HOFFMANN-GANGFRAS PDF p. 1	low	maker's text in the language, a translation; sense: the number is Antal spånspår, the bare word is the groove
+110	rib	thin wall added to stiffen a part	sv	ribba	SV-GJUTERIHANDBOKEN-KONSTR section 2.2.4 Partning/Delning	high	agrees with SV-MDH-FORMSPRUTA PDF p. 64; sense: figure text; only the plural ribbor is on the page
+110	rib	thin wall added to stiffen a part	sv	ribba	SV-MDH-FORMSPRUTA PDF p. 64	high	agrees with SV-GJUTERIHANDBOKEN-KONSTR section 2.2.4 Partning/Delning; sense: only the plural ribbor and compounds with ribb-
+112	start hole	pre-drilled hole the wire is threaded through	sv	starthål	SV-SANDVIK-HALRUM section Utvidga ett hålrum eller en ficka	low	maker's text in the language, a translation; near sense: entry hole for a milling cutter, not for a wire
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	sv	verktygshållare	SV-MFGGUIDE-ORDLISTA entry Vibrationsdämpade verktygshållare	high	agrees with SV-KAU-CAM PDF p. 27
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	sv	verktygshållare	SV-KAU-CAM PDF p. 27	high	agrees with SV-MFGGUIDE-ORDLISTA entry Vibrationsdämpade verktygshållare
+121	flat pattern	unfolded flat shape of a sheet metal part	sv	utbredning	SV-LNU-PLAT PDF p. 30	medium	
+124	parting	cutting off the part from the bar on a lathe	sv	avstickning	SV-MFGGUIDE-ORDLISTA entry Avstickning	high	agrees with SV-SANDVIK-AVSTICK section Avstickning
+124	parting	cutting off the part from the bar on a lathe	sv	avstickning	SV-SANDVIK-AVSTICK section Avstickning	low	maker's text in the language, a translation
+126	title block	box on a drawing with part name, scale, author	sv	ritningshuvud	SV-ORU-NOLLPUNKT PDF p. 30	medium	
+126	title block	box on a drawing with part name, scale, author	sv	huvudfält	SV-TRATEK-RITTEKNIK PDF p. 34	low	maker's text in the language, perhaps a translation
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	spindel	SV-KTH-MODELL PDF p. 20	high	agrees with SV-SANDVIK-VIBRATION section Skärverktyget
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	spindel	SV-SANDVIK-VIBRATION section Skärverktyget	low	maker's text in the language, a translation
+134	bull nose	end mill with flat bottom and radiused corners	sv	fräs med hörnradie	SV-KTH-PINNFRAS PDF p. 15	medium	sense: the caption splits the phrase; the running text above has fräs med hörnradie; made with Sandvik Coromant
+134	bull nose	end mill with flat bottom and radiused corners	sv	pinnfräs med hörnradie	SV-CERATIZIT-SCUT PDF p. 10	low	maker's text in the language, a translation; sense: product heading
+136	gauge length	tool length measured from the spindle gauge line	sv	skärverktygets längd	SV-MFGGUIDE-ORDLISTA entry Skärverktygets längd	low	near sense: the page does say that it is not the length of the cutter alone but relative to the spindle; a descriptive phrase, no gauge line
+139	section	cut through a part shown on a drawing	sv	snitt	SV-TRATEK-RITTEKNIK PDF p. 28	low	maker's text in the language, perhaps a translation
+145	hatch	pattern of lines filling a cut area	sv	snittmarkering	SV-TRATEK-RITTEKNIK PDF p. 29	low	maker's text in the language, perhaps a translation; sense: drawing book for the furniture trade
+147	parallels	precision ground bars that raise the work in a vise	sv	parallellunderlägg	SV-HOFFMANN-PARALLELL PDF p. 1	low	maker's text in the language, a translation; sense: the word is in the title and in the field Produktslag, not in the quoted sentence
+148	rest machining	cutting only the material that the previous larger tool could not reach	sv	restfräsning	SV-SANDVIK-PROFILFRAS section Profilfräsningsprocessen	low	maker's text in the language, a translation; sense: milling only
+150	spark gap	gap between electrode and work during EDM	sv	gnistavstånd	SV-KTH-TRADGNIST PDF p. 8	medium	sense: wire EDM; PDF p. 10 has it again
+150	spark gap	gap between electrode and work during EDM	sv	gnistgap	SV-MFGGUIDE-TRADGNIST section Trådgnistning	medium	
+150	spark gap	gap between electrode and work during EDM	sv	gnistgap	SV-MFGGUIDE-SANKGNIST section Sänkgnistning	medium	
+165	tilt	tilting a rotary axis or the tool	sv	framlutning	SV-KAU-CAM PDF p. 21	medium	sense: forward tilt (lead) only; plain lutning is on PDF p. 27
+165	tilt	tilting a rotary axis or the tool	sv	lutning	SV-KAU-CAM PDF p. 27	medium	
+165	tilt	tilting a rotary axis or the tool	sv	luta	SV-SANDVIK-PROFILFRAS section Generera skulpterade ytor	low	maker's text in the language, a translation
+168	bend	curved fold in sheet metal	sv	bock	SV-LNU-PLAT PDF p. 30	medium	
+168	bend	curved fold in sheet metal	sv	bockning	SV-MFGGUIDE-KANTPRESS section Kantpressning	medium	
+168	bend	curved fold in sheet metal	sv	bockning	SV-SSAB-KANTBOCK section Metod	low	maker's text in the language, perhaps a translation; near sense: the bending operation, not one fold
+175	scale	ratio of drawing size to real size	sv	skala	SV-TRATEK-RITTEKNIK PDF p. 34	low	maker's text in the language, perhaps a translation
+195	probe	touch sensor that measures the work or tool	sv	mätprob	SV-MFGGUIDE-ORDLISTA entry Mätprob i verktygsmaskin	medium	
+195	probe	touch sensor that measures the work or tool	sv	prob	SV-ORU-NOLLPUNKT PDF p. 30	medium	
+217	peck	drilling in steps, backing out to clear chips	sv	stegvis	SV-SANDVIK-STEGFRAS section Fräsning i steg	low	maker's text in the language, a translation; near sense: an adjective about slot milling in steps, not a drilling peck
+217	peck	drilling in steps, backing out to clear chips	sv	urspåning	SV-CERATIZIT-HSS PDF p. 54	low	maker's text in the language, a translation; sense: the chip clearing retract, counted per hole; not the depth of one peck; page 48 also has urspåning in a sentence
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	centrerborr	SV-AHLSELL-CENTRUMBORR section Centrumborr IZAR 1301 HSSE-Co5 90°	medium	sense: the page title is Centrumborr IZAR 1301 HSSE-Co5 90°; the page uses both words for one tool
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	centreringsborr	SV-MFGGUIDE-ORDLISTA entry Centreringsborr	medium	sense: the sentence ends: förbättra hålets positionstolerans
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	NC-borr	SV-CERATIZIT-HSS PDF p. 36	low	maker's text in the language, a translation; sense: the word is in the page heading and footer, not in the quoted sentence
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	NC-centrerborr	SV-GUEHRING-SUPERLINE PDF p. 73	low	maker's text in the language, a translation
+226	kerf	width of material removed by a saw, laser, plasma or wire	sv	snittbredd	SV-MFGGUIDE-ORDLISTA entry Snittbredd vid Termisk skärning	medium	sense: thermal cutting only (laser, plasma, gas); the word is in the entry title, the sentence says bredden på det snitt
+240	thread mill	cutter that makes a thread by helical interpolation	sv	gängfräs	SV-SANDVIK-GANGFRAS section Vad är gängfräsning?	low	maker's text in the language, a translation
+240	thread mill	cutter that makes a thread by helical interpolation	sv	gängfräs	SV-HOFFMANN-GANGFRAS PDF p. 1	low	maker's text in the language, a translation
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	sv	fullradiefräs	SV-KTH-PINNFRAS PDF p. 15	high	agrees with SV-HOFFMANN-FULLRADIE PDF p. 1; sense: thesis written with Sandvik Coromant, so not fully independent of Sandvik
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	sv	fullradiefräs	SV-HOFFMANN-FULLRADIE PDF p. 1	low	maker's text in the language, a translation
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	sv	fullradiepinnfräs	SV-SANDVIK-PROFILFRAS section Generera skulpterade ytor	low	maker's text in the language, a translation
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	sv	fullradiepinnfräs	SV-SANDVIK-FICKOR section Bearbetningsrekommendationer	low	maker's text in the language, a translation
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	sv	försänkning	SV-AHLSELL-PLANFORS section Planförsänkarsats PELA 26-36 mm	low	near sense: the operation for a socket head screw; the word alone does not say flat
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	sv	försänkning	SV-HOFFMANN-PLANFORS PDF p. 1	low	maker's text in the language, a translation; near sense: the operation; the tool has 180 degrees, but the word alone does not say flat
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	sv	skruvskalleförsänkning	SV-CERATIZIT-HSS PDF p. 43	low	maker's text in the language, a translation; near sense: any recess for a screw head: page 43 has it for 180 degrees (DIN 974-1), page 42 for 90 degrees, so the word does not separate counterbore from countersink
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	sv	skärhastighet	SV-MFGGUIDE-ORDLISTA entry Skärdata vid fräsning	high	agrees with SV-CERATIZIT-HSS PDF p. 48; sense: label only: Vc : Skärhastighet; the symbol fixes the sense
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	sv	skärhastighet	SV-SANDVIK-UTVSVARV section Tung svarvning	low	maker's text in the language, a translation; near sense: the sentence puts spindelvarvtal in brackets after it, so it mixes cutting speed and spindle speed
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	sv	skärhastighet	SV-CERATIZIT-HSS PDF p. 48	low	maker's text in the language, a translation; sense: table legend, with unit m/min
+272	multi-axis	machining with more than three axes moving or indexed	sv	fleraxlig	SV-SANDVIK-PROFILFRAS section Profilfräsningsprocessen	low	maker's text in the language, a translation
+280	cut-off	parting the part from the bar	sv	avstickning	SV-MFGGUIDE-ORDLISTA entry Avstickning	high	agrees with SV-SANDVIK-AVSTICK section Avstickning
+280	cut-off	parting the part from the bar	sv	avstickning	SV-SANDVIK-AVSTICK section Avstickning	low	maker's text in the language, a translation
+286	trochoidal	looping toolpath that keeps engagement low in slots	sv	trokoidal	SV-SANDVIK-SPARFRAS section Pinnfräsning	low	maker's text in the language, a translation
+286	trochoidal	looping toolpath that keeps engagement low in slots	sv	trokoidalfräsning	SV-SANDVIK-TROKOIDAL section Slicing och trokoidalfräsning	low	maker's text in the language, a translation
+288	controller	the CNC control unit	sv	styrsystem	SV-MFGGUIDE-ORDLISTA entry Styrsystem	high	agrees with SV-ORU-NOLLPUNKT PDF p. 29; sense: inblanda is the spelling on the page
+288	controller	the CNC control unit	sv	styrsystem	SV-ORU-NOLLPUNKT PDF p. 29	high	agrees with SV-MFGGUIDE-ORDLISTA entry Styrsystem
+290	end mill	rotating cutter that cuts with its side and end	sv	pinnfräs	SV-KTH-PINNFRAS PDF p. 15	high	agrees with SV-CERATIZIT-SCUT PDF p. 8; sense: made with Sandvik Coromant, so not fully independent of Sandvik
+290	end mill	rotating cutter that cuts with its side and end	sv	pinnfräs	SV-SANDVIK-SPARFRAS section Spårfräsning med pinnfräsar	low	maker's text in the language, a translation
+290	end mill	rotating cutter that cuts with its side and end	sv	pinnfräs	SV-SANDVIK-HORNFRAS section Yta – radiellt genererad	low	maker's text in the language, a translation
+290	end mill	rotating cutter that cuts with its side and end	sv	pinnfräs	SV-CERATIZIT-SCUT PDF p. 8	low	maker's text in the language, a translation; sense: product heading
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	sv	försänkning	SV-HOFFMANN-KONFORS PDF p. 1	low	maker's text in the language, a translation
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	sv	försänkning	SV-HOFFMANN-KARNHAL PDF p. 1	low	maker's text in the language, a translation
+300	deburr	removing burrs and sharp edges	sv	avgradning	SV-HOFFMANN-FASFRAS PDF p. 1	low	maker's text in the language, a translation
+300	deburr	removing burrs and sharp edges	sv	grada	SV-SANDVIK-STEGBORR section Vad är ett fasat hål?	low	maker's text in the language, a translation; sense: verb, passive form gradas
+300	deburr	removing burrs and sharp edges	sv	gradning	SV-SANDVIK-FASFRAS section Kompletterande fräsar för fasning	low	maker's text in the language, a translation
+368	probing	measuring the work or tool with a touch probe	sv	inmätning	SV-ORU-NOLLPUNKT PDF p. 30	high	agrees with SV-HEIDENHAIN-KURS section Kursinnehåll
+368	probing	measuring the work or tool with a touch probe	sv	probning	SV-ORU-NOLLPUNKT PDF p. 29	medium	
+368	probing	measuring the work or tool with a touch probe	sv	inmätning	SV-HEIDENHAIN-KURS section Kursinnehåll	low	maker's text in the language, a translation; sense: list item, not a section heading; the text says verkstycken and Grafiskt 6D-inmätning, which reads as a translation from German
+375	thickness	wall or sheet thickness	sv	godstjocklek	SV-GJUTERIHANDBOKEN-KONSTR section 2.2.8 Stelningskrympning och porositetsbildning	medium	sense: wall thickness of a casting
+375	thickness	wall or sheet thickness	sv	tjocklek	SV-SSAB-420ML section Dimensionsintervall	low	maker's text in the language, perhaps a translation
+385	inch	inch units (G20)	sv	tum	SV-KAU-CAM PDF p. 20	medium	
+385	inch	inch units (G20)	sv	tum	SV-AHLSELL-PLANFORS-TUM section Planförsänkarsats PELA 1/4	low	near sense: product title, inch sizes of a tool set, not a unit setting
+466	pour spout	funnel-like opening where liquid is poured into a mold	sv	hällkopp	SV-MFGGUIDE-ORDLISTA entry Sandgjutningsmodell	medium	sense: sand casting; list item Hällkopp
+466	pour spout	funnel-like opening where liquid is poured into a mold	sv	gjutskål	SV-GJUTERIHANDBOKEN-AVGJUT section 6.8.1 Grundäggande regler för ingjutsystemet och avgjutning	low	near sense: pouring basin of a sand mold; the word tratt is not on this page, so the remark about it is not confirmed
+466	pour spout	funnel-like opening where liquid is poured into a mold	sv	gjutskål	SV-SWECAST-2010 PDF p. 13	low	near sense: table line about a foundry pouring basin, no sentence
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	sv	matare	SV-MFGGUIDE-ORDLISTA entry Sandgjutningsmodell	high	agrees with SV-GJUTERIHANDBOKEN-MATARE section 6.3.1 Matare och dess placering
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	sv	matare	SV-GJUTERIHANDBOKEN-MATARE section 6.3.1 Matare och dess placering	high	agrees with SV-MFGGUIDE-ORDLISTA entry Sandgjutningsmodell
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	sv	matare	SV-CHALMERS-LYFTORON PDF p. 23	high	agrees with SV-MFGGUIDE-ORDLISTA entry Sandgjutningsmodell; sense: this part of the thesis cites Metallkompetens, so it is not independent of the foundry handbook
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	sv	matare	SV-SWECAST-2013 PDF p. 24	high	agrees with SV-MFGGUIDE-ORDLISTA entry Sandgjutningsmodell
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	sv	sjunkhuvud	SV-KTH-METALLURGI PDF p. 7	medium	sense: bare dictionary line for feeder, feeder head and riser together; no sentence
+476	tap drill	drill that makes the hole a tap then threads	sv	kärnhålstappborr	SV-HOFFMANN-KARNHAL PDF p. 1	low	maker's text in the language, a translation; sense: a two-step drill that also countersinks, not the plain drill
+484	clearance hole	hole slightly larger than the screw so it passes through freely	sv	frigående hål	SV-KTH-SKRUV-2021 PDF p. 18	medium	sense: 13 mm hole under a bolt head; the wording follows the Colly handbook that the thesis assesses; same publisher as the 2006 thesis
+484	clearance hole	hole slightly larger than the screw so it passes through freely	sv	frigående hål	SV-KTH-SKRUV-2006 PDF p. 11	medium	sense: symbol legend; the same page also has frigående hålets diameter in running text; KTH again, so not a second independent publisher
+484	clearance hole	hole slightly larger than the screw so it passes through freely	sv	genomgående hål	SV-CERATIZIT-HSS PDF p. 43	low	maker's text in the language, a translation; sense: the standard for clearance holes fixes the sense; alone the word means any through hole; translated catalogue
