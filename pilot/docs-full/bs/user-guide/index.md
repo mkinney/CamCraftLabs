@@ -15,4 +15,4 @@
 - [Pokretanje programa CamCraft: opcije i varijable okruženja](bs/start-options.md)
 - [Napravite temu](bs/themes.md)
 - [Korištenje STEP modela stezne naprave ili škripca od proizvođača](bs/vendor-fixtures.md)
-- [Gdje je radno ishodište i kako ga promijeniti](bs/work-origin.md)
+- [Gdje je radni koordinatni početak i kako ga promijeniti](bs/work-origin.md)

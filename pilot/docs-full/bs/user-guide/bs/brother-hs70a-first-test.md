@@ -88,7 +88,7 @@ Odmak od 0.165 mm odgovara primjeru skupa parametara (žica 0.25 mm, radni zazor
 | Opcija | Zadano | Probajte ovo kada |
 |---|---|---|
 | Format brojeva | Decimalna tačka (`X12.5`) | Kvadrat je 1000 puta premalen ili upravljačka jedinica odbija tačku: odaberite Integer um (`X12500`) |
-| Početna tačka | `G92 X Y` | Upravljačka jedinica odbija `G92`: odaberite Work offset (pomak nulte tačke) i postavite nultu tačku obratka na upravljačkoj jedinici |
+| Početna tačka | `G92 X Y` | Upravljačka jedinica odbija `G92`: odaberite Work offset (pomak nulte tačke) i postavite nultu tačku radnog predmeta na upravljačkoj jedinici |
 | Zapis G21 / G20 | uključeno | Upravljačka jedinica odbija `G21` |
 | Zapis O reda | uključeno | Upravljačka jedinica odbija red `O` u datoteci |
 | Pozivanje skupa parametara | Zaustavljanje `M00` i napomena | Potvrdite da `G210 U<n>` poziva pohranjeni skup parametara |

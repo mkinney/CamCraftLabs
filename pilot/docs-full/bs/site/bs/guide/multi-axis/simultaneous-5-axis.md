@@ -21,10 +21,10 @@ Kod simultane 5-osne obrade **osa alata se pomiče u odnosu na dio** dok je line
 
 Pogledajte [Provjere](@/guide/multi-axis/checks.md). Ukratko: provjera mašine ocjenjuje pomake sa zadanom orijentacijom alata u odnosu na hod obrtnih osa, pravila dosega za nagnuti alat ocjenjuju dršku i držač u odnosu na dio i stezne naprave, a simulacija pripremka ne ocjenjuje programe sa zadanom orijentacijom alata.
 
-## Recept: završna obrada pravčastog zida pomoću Swarf
+## Recept: završna obrada pravčaste stijenke pomoću Swarf
 
 1. Postavite `tilthead.mch` s `fanuc.cps` ili `doosan-dnm.cps`.
-2. Uvezite dio s pravčastim zidom (bočni zid lopatice ili konusni bočni zid).
+2. Uvezite dio s pravčastom stijenkom (bočna stijenka lopatice ili konusna bočna stijenka).
 3. Dodajte **Swarf** s loptastim glodalom kao alatom. Ostavite prednji nagib i bočno zakretanje na nuli, postavite Max tilt na 90 i ostavite **Stepover** prazno, tako da ga određuje visina neravnina (Cusp height).
 4. Pokrenite je. Ako je model dvostruko zakrivljen, poruka o odbijanju to navodi; umjesto toga koristite **5-Axis Parallel**.
 5. Pokrenite postprocesor, a zatim prije rezanja pročitajte provjeru mašine i sva upozorenja.

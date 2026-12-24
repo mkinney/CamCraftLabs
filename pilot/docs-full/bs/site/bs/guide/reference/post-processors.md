@@ -34,7 +34,7 @@ Vrijednosti manifesta podesite na najvišem nivou, prije hook funkcija. Logičke
 | `coolantModes` | Čita `Coolant` i ispisuje odabrani mašinski kod za rashladno sredstvo. Bez toga se odbijaju svi zahtjevi osim hlađenja mlazom (flood). |
 | `afterModes` | Implementira `AfterOperation`, uključujući zatražena zaustavljanja ili kretanja u referentnu tačku i zaustavljanja pri promjeni postavke. |
 | `liveTooling` | Implementira radijalnu obradu pogonjenim alatom s C uglovima vretena. |
-| `partInSpindle` | Na glodalici ispisuje sekciju s dijelom u vretenu: `G43 H` sirovca, nultu tačku obratka za stanicu na stolu i `M3` ili `M4`, bez izmjene alata, a X kao poluprečnik. |
+| `partInSpindle` | Na glodalici ispisuje sekciju s dijelom u vretenu: `G43 H` sirovca, nultu tačku radnog predmeta za stanicu na stolu i `M3` ili `M4`, bez izmjene alata, a X kao poluprečnik. |
 | `axisInversion` | Implementira zrcaljeni X/Y tok jezgra, uključujući promjene lukova i kompenzacije. Potrebno i za okretanja koordinatnog sistema obratka (WCS). |
 | `probeAxisInversion` | Implementira provjereno mjerenje sondom na zrcaljenim osama mašine. |
 | `threadHands` | Čita `SpindleDirection` i ispisuje smjer vretena potreban za smjer navoja. |
@@ -66,7 +66,7 @@ Vrijednosti manifesta podesite na najvišem nivou, prije hook funkcija. Logičke
 | `wcsRotation` | Implementira rotaciju koordinatnog sistema obratka na strani upravljačke jedinice. Mašina također mora navesti da podržava rotaciju koordinata. |
 | `toolChangeMacros` | Opcionalni NC nizovi `{before: "...", after: "..."}` oko prve izmjene alata i svakog različitog broja alata. Ponovljeni brojevi alata i dalje pozivaju hook. |
 
-Definišite `workOffsetName(n)` da biste u korisničkom interfejsu prikazali naziv koji upravljačka jedinica koristi za indeksirani pomak `n`. To je pomoćna funkcija za prikaz, a ne hook za kretanje. Postavka s dijelom u vretenu postprocesira svaku sekciju na nultoj tački obratka stanice stola njenog alata, a ne na mjestu za nultu tačku obratka iz postavke. Poruka o odbijanju zakrenute nulte tačke obratka navodi tu riječ stanice. NC simulacija radi isto za aktivnu postavku s dijelom u vretenu: program koji navodi riječ stanice odbija se i poruka to navodi po imenu (riječ, alat na stolu i postavku, a ishodište koje zada pozivatelj to ne poništava), a riječ koju ne navodi nijedna stanica u upotrebi odbija se kao neslaganje, uz navođenje riječi stanica. Postprocesor polaže takvu sekciju na XZ meridijan i zrcali stanicu `+X`, što koordinatni okvir simulacije ne može invertirati. Postprocesirani G-kod se ne mijenja. Zakrenuta nulta tačka obratka na postavci s dijelom u vretenu odbija se uz navođenje razloga: sekcija stanice stola je položaj dijela gledan iz alata na stolu i ne nosi rotaciju koordinatnog sistema obratka. NC simulacija također odbija zakrenuti koordinatni sistem obratka, jer preslikava samo koordinatni sistem obratka poravnat s osama (ishodište i predznak ose, bez rotacije).
+Definišite `workOffsetName(n)` da biste u korisničkom interfejsu prikazali naziv koji upravljačka jedinica koristi za indeksirani pomak `n`. To je pomoćna funkcija za prikaz, a ne hook za kretanje. Postavka s dijelom u vretenu postprocesira svaku sekciju na nultoj tački radnog predmeta stanice stola njenog alata, a ne na mjestu za nultu tačku radnog predmeta iz postavke. Poruka o odbijanju zakrenute nulte tačke radnog predmeta navodi tu riječ stanice. NC simulacija radi isto za aktivnu postavku s dijelom u vretenu: program koji navodi riječ stanice odbija se i poruka to navodi po imenu (riječ, alat na stolu i postavku, a koordinatni početak koji zada pozivatelj to ne poništava), a riječ koju ne navodi nijedna stanica u upotrebi odbija se kao neslaganje, uz navođenje riječi stanica. Postprocesor polaže takvu sekciju na XZ meridijan i zrcali stanicu `+X`, što koordinatni okvir simulacije ne može invertirati. Postprocesirani G-kod se ne mijenja. Zakrenuta nulta tačka radnog predmeta na postavci s dijelom u vretenu odbija se uz navođenje razloga: sekcija stanice stola je položaj dijela gledan iz alata na stolu i ne nosi rotaciju koordinatnog sistema obratka. NC simulacija također odbija zakrenuti koordinatni sistem obratka, jer preslikava samo koordinatni sistem obratka poravnat s osama (koordinatni početak i predznak ose, bez rotacije).
 
 Nedeklarisani `serves` ne dopušta plazma ni EDM poslove. Na ostalim mašinama aplikacija također provjerava da li postprocesor koristi dijalekt za glodanje ili struganje.
 
@@ -137,7 +137,7 @@ Vrste ciklusa su `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, 
 
 ## Svojstva dostupna hook funkcijama
 
-`properties` (također `W`) sadrži akumulirane parametre i vrijednosti trenutnog zapisa. Provjerite neobavezne vrijednosti prije upotrebe. Riječi obrtnih osa koje nedostaju ne postoje, a nisu jednake nuli. Za izlaz s nultom tačkom obratka oduzmite `OriginX/Y/Z` od apsolutnih položaja. Ne oduzimajte ishodište od inkremenata. Mehanizam primjenjuje deklarisane transformacije koordinatnog sistema obratka i osa mašine prije hook funkcija.
+`properties` (također `W`) sadrži akumulirane parametre i vrijednosti trenutnog zapisa. Provjerite neobavezne vrijednosti prije upotrebe. Riječi obrtnih osa koje nedostaju ne postoje, a nisu jednake nuli. Za izlaz s nultom tačkom radnog predmeta oduzmite `OriginX/Y/Z` od apsolutnih položaja. Ne oduzimajte koordinatni početak od inkremenata. Mehanizam primjenjuje deklarisane transformacije koordinatnog sistema obratka i osa mašine prije hook funkcija.
 
 | Svojstva | Značenje |
 |---|---|
@@ -147,7 +147,7 @@ Vrste ciklusa su `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, 
 | `FeedRate` | Posmak u mm/min. |
 | `ToolNumber`, `ToolName`, `ToolDiameter`, `ToolKind`, `ToolCornerRadius` | Identitet i geometrija alata. Radijus zaobljenja vrha uključen je samo kada je pozitivan. |
 | `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | Obrtaji u minuti (RPM); neobavezni zahtjevi `reverse` za vreteno; neobavezni rad `radial` pogonjenog alata. |
-| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Indeks pomaka ili naslijeđena G-riječ, te ishodište postavke u mm. |
+| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Indeks pomaka ili naslijeđena G-riječ, te koordinatni početak postavke u mm. |
 | `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Granice pripremka i radijus zahvata rotacije pri struganju u mm. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Slova osa X/Y s obrnutim smjerom; zakretanje koordinatnog sistema obratka oko Z u stepenima; način rotacije `bake` ili `control`. |
 | `Coolant`; `AfterOperation`; `SetupChange` | Zahtjev za rashladno sredstvo, radnja na kraju sekcije i naziv sljedeće postavke pri promjeni postavke. Nenavedeno rashladno sredstvo znači flood; nenavedena radnja znači nastavak. |
@@ -195,7 +195,7 @@ Vrste ciklusa su `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE`, 
 | `explain(...words)` | Komentar s objašnjenjem ili prazan tekst kada je Explain isključen. Prihvata i jedan niz. Postprocesor ga mora sam dodati. |
 | `rotaryRate(letter)` | Granica posmaka obrtne ose mašine, a ako je nema, granica brzog hoda, u stepenima/min; 0 kada nije navedena. |
 | `rotaryFeedCap(f,lin,turns,mode,eps)` | Ograničava posmak na osnovu linearne dužine u mm i parova `[degrees, degrees/min]`. Način je `composite` ili `path`. |
-| `rotaryFeed(p,prev,letters,mode,arc,step,org,inch)` | Vraća `{feed,capped}` ili `{refuse:text}` za postprocesiranu geometriju. prev sadrži prethodne uglove; korak i ishodište opisuju zaokruživanje izlaza. |
+| `rotaryFeed(p,prev,letters,mode,arc,step,org,inch)` | Vraća `{feed,capped}` ili `{refuse:text}` za postprocesiranu geometriju. prev sadrži prethodne uglove; korak i koordinatni početak opisuju zaokruživanje izlaza. |
 | `rotaryFeedPosted(v,inch)`; `rotaryFeedWord(v,inch)` | Očitava nazad zaokruženi posmak u mm/min; daje konzervativno zaokruženu ograničenu F riječ ili prazan tekst ispod najmanje upotrebljive vrijednosti. |
 
 Mehanizam posjeduje izlazni međuspremnik `OUT`, red na čekanju `LINE` i niz upozorenja `MESSAGES`. Koristite pomoćne funkcije umjesto da direktno mijenjate te međuspremnike. Zadana funkcija `onComment` ponavlja tekst. Zadane hook funkcije za rukovanje dijelom pišu komentare; zadana funkcija `onProbe` piše toleranciju kao komentar. Ove zadane funkcije ne implementiraju dodavač, prijenos između stanica niti protokol mjerenja.

@@ -35,7 +35,7 @@ Učitavač odbija datoteku, navodeći njen naziv, kada neka boja nije `#rrggbb` 
 | `selection_stroke` | Obris izbora |
 | `viewport` | Pozadina 3D prikaza |
 | `ribbon_ink` | Boja obične ikone na traci (ribbon) |
-| `handle_shade` | Sjena ispod ručice za pomjeranje ili okretanje, njenog očitanja i trijada ishodišta |
+| `handle_shade` | Sjena ispod ručice za pomjeranje ili okretanje, njenog očitanja i trijada koordinatnog početka |
 | `handle_text` | Tekst očitanja ručice za pomjeranje ili okretanje u 3D prikazu |
 | `pick_rim` | Rub izabrane tačke u 3D prikazu |
 | `cube_edge` | Obris lica kocke pogleda i navigacijskog dugmeta |
@@ -69,7 +69,7 @@ Učitavač odbija datoteku, navodeći njen naziv, kada neka boja nije `#rrggbb` 
 | `tool_edge` | Vanjska kontura u pregledu alata ili držača |
 | `tool_holder` | Kontura držača u pregledu profila alata i pregledu alata; njena ispuna je ove boje, djelimično prozirna |
 | `tool_note` | Napomene i oznake u pregledima alata i držača |
-| `tool_dim` | Kotne linije u prikazima držača i bočnim prikazima |
+| `tool_dim` | Kotne linije u pogledima držača i bočnim pogledima |
 | `thumb_flute` | Rezni dio na sličici u biblioteci alata |
 | `tool_model_flute` | Rezni dio (zubi) u 3D pregledu alata, sjenčen svjetlom |
 | `tool_model_shank` | Drška u 3D pregledu alata, sjenčena svjetlom |
@@ -79,7 +79,7 @@ Učitavač odbija datoteku, navodeći njen naziv, kada neka boja nije `#rrggbb` 
 | `mount_axis` | Osa obrtanja glavnog vretena na stranici tijela alata i strelica uzdužnog smjera za strug |
 | `mount_radial` | Radijalna strelica za strug na stranici tijela alata |
 | `mount_tip` | Tačka vrha alata na stranici tijela alata |
-| `mount_origin` | Prsten ishodišta modela na stranici tijela alata |
+| `mount_origin` | Prsten koordinatnog početka modela na stranici tijela alata |
 | `mount_hint` | Tekst uputstva za odabir na stranici tijela alata |
 | `close_hover` | Ispuna dugmeta za zatvaranje plutajućeg prozora kada je pokazivač iznad njega |
 | `close_ink` | Križić na dugmetu za zatvaranje kada je pokazivač iznad njega |

@@ -1,6 +1,6 @@
 +++
 title = "Instrumenta trajektorijas stratēģija"
-description = "Adaptīvā un parastā rupjapstrāde, līdzfrēzēšana un pretfrēzēšana, tīrapstrādes stratēģijas un atlikušā materiāla apstrāde."
+description = "Adaptīvā un parastā rupjapstrāde, līdzfrēzēšana un pretfrēzēšana, galapstrādes stratēģijas un atlikušā materiāla apstrāde."
 weight = 3
 +++
 
@@ -18,7 +18,7 @@ weight = 3
 
 **Līdzfrēzēšana un pretfrēzēšana.** Līdzfrēzēšanā instruments saskares punktā griežas padeves virzienā: skaida sākumā ir bieza un beigās plāna. Parasti tā dod labāku virsmas kvalitāti un mazāku berzi un ievelk instrumentu griezumā, tāpēc vajadzīga darbmašīna bez brīvkustības. Pretfrēzēšanā skaida sākumā ir plāna un beigās bieza, un instruments tiek atgrūsts. Cietas virsmas garozas (oksīda kārtas) rupjapstrādē dažkārt priekšroka ir pretfrēzēšanai. Parasti pēc noklusējuma izvēlas līdzfrēzēšanu.
 
-**Tīrapstrādes stratēģijas izvēle pēc virsmas.** Stāvām sienām piemēroti gājieni, kas seko nemainīgiem Z līmeņiem (kontūru apstrāde nemainīgā Z augstumā). Lēzeniem un plakaniem apgabaliem piemēroti paralēli gājieni turp un atpakaļ, kas seko virsmai, jo nemainīga Z gājienos attālums starp tiem pieaug, virsmai kļūstot lēzenākai. Plakaniem dibeniem piemērots viens plakans gājiens. Lielākajai daļai 3D detaļu vajag abus: sadaliet pēc slīpuma, lai katra stratēģija apstrādātu tās virsmas, kurām tā ir piemērota.
+**Galapstrādes stratēģijas izvēle pēc virsmas.** Stāvām sienām piemēroti gājieni, kas seko nemainīgiem Z līmeņiem (kontūru apstrāde nemainīgā Z augstumā). Lēzeniem un plakaniem apgabaliem piemēroti paralēli gājieni turp un atpakaļ, kas seko virsmai, jo nemainīga Z gājienos attālums starp tiem pieaug, virsmai kļūstot lēzenākai. Plakaniem dibeniem piemērots viens plakans gājiens. Lielākajai daļai 3D detaļu vajag abus: sadaliet pēc slīpuma, lai katra stratēģija apstrādātu tās virsmas, kurām tā ir piemērota.
 
 **Atlikušā materiāla apstrāde.** Pēc liela instrumenta stūros un šauros apgabalos paliek materiāls. Vēlāku operāciju ar mazāku instrumentu var ierobežot tikai ar šiem apgabaliem, lai visu negrieztu atkārtoti.
 
@@ -28,7 +28,7 @@ weight = 3
 - **Climb milling** ir izvēles rūtiņa frēzēšanas operāciju veidu cilnē Feeds.
 - **3D Finish** piedāvā Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour (kontūru frēzēšana), Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph un Flow. **Steep and shallow** sadala virsmu pēc slīpuma, un katrai pusei ir savs iestatījums.
 - **Rest roughing** ir izvēles rūtiņa 3D kabatā: noslēdzoša pakāpju virkne nogriež to, ko līmeņi atstāj nenogrieztu. Starp uzstādījumiem sagatavi var pārnest no iepriekšējā uzstādījuma, lai vēlākās pārbaudes redzētu, ko atstājis iepriekšējais.
-- Pencil gludapstrāde iet pa ieliektajiem stūriem, ko lielāka atsauces lodveida frēze atstāj neapstrādātus.
+- Pencil galapstrāde iet pa ieliektajiem stūriem, ko lielāka atsauces lodveida frēze atstāj neapstrādātus.
 
 Pilns operāciju veidu un to iestatījumu saraksts ir lapā [Operācijas](@/guide/operations/_index.md); to sakārtošana aprakstīta sadaļā [Operāciju secība](@/guide/check-and-post/order-of-operations.md).
 

@@ -32,7 +32,7 @@ Modelim jāstāv uz mašīnas galda ar montāžas skaldni uz leju.
 ## 4. Novietojiet to uz mašīnas
 
 1. Atveriet **Setup > Setups**, atrodiet palīgierīci sadaļā **Fixtures** un tās rindā izvēlieties **Locate part…** (detaļas novietošana).
-2. Izvēlieties no vienas līdz trim saskarēm: detaļas skaldni vai virsotni, pēc tam palīgierīces skaldni vai virsotni, uz kuras tā balstās. Tipiskas saskares ir pamatne, nekustīgais žoklis un atdure (trīs punkti, 3-2-1).
+2. Izvēlieties no viena līdz trim salāgojumiem: detaļas skaldni vai virsotni, pēc tam palīgierīces skaldni vai virsotni, uz kuras tā balstās. Tipiski salāgojumi ir pamatne, nekustīgais žoklis un atdure (trīs punkti, 3-2-1).
 3. Ja nepieciešams, iestatiet nobīdi milimetros vai pagriezienu grādos, pēc tam izvēlieties **Apply locate**. CamCraft noraida novietojumu, kas ievieto detaļu palīgierīces iekšpusē, un paskaidro, kāpēc.
 4. To pašu novietošanu var sākt no detaļas rindas **Locate in fixture** (novietot palīgierīcē) modeļa lapā.
 
@@ -45,7 +45,7 @@ Modelim jāstāv uz mašīnas galda ar montāžas skaldni uz leju.
 
 - **Nemainīgs žokļu atvērums.** Ražotāja skrūvspīļu modelim ir viens žokļu atvērums. Modelējiet to ar atvērumu, kādu izmantosiet, vai izmantojiet iebūvētās parametriskās skrūvspīles (ieviestas ar PR #802, #788).
 - **Stiprinājumu plāksnes urbumu tīkls.** Iebūvētās stiprinājumu plāksnes novieto palīgierīces uz urbumu tīkla vienā solī (ieviests ar PR #823, #819). Izmantojiet **Locate part…**, lai novietotu palīgierīci, kas neatrodas uz plāksnes urbumu tīkla.
-- **Pārbaudiet atstarpes.** Modelis ir tikai tik precīzs, cik precīzs ir ražotāja fails. Pirms pirmās griešanas pārbaudiet atstarpi uz reālā aprīkojuma.
+- **Pārbaudiet drošības attālumus.** Modelis ir tikai tik precīzs, cik precīzs ir ražotāja fails. Pirms pirmās griešanas pārbaudiet drošības attālumu uz reālā aprīkojuma.
 
 ---
 

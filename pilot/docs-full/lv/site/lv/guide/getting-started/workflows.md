@@ -1,6 +1,6 @@
 +++
 title = "Biežākās darba plūsmas"
-description = "Uzdevumu apraksti: no bloka plaknes frēzēšanas līdz atkārtotai postprocesēšanai citai darbmašīnai."
+description = "Uzdevumu apraksti: no bloka plakanfrēzēšanas līdz atkārtotai postprocesēšanai citai darbmašīnai."
 weight = 4
 aliases = ["guide/workflows/"]
 +++
@@ -15,7 +15,7 @@ aliases = ["guide/workflows/"]
 
 Receptēs tiek izmantota viena parauga detaļa: repozitorijā esošais `testdata/models/Milling-test.step`, neliels STEP modelis. Tikpat labi der jebkura jūsu pašu STEP detaļa.
 
-Visas receptes sākas vienādi: {{ <icon name="folder-open" /> }} **Model**, lai importētu detaļu, {{ <icon name="tree-stock" /> }} **Stock**, lai aprakstītu bloku, {{ <icon name="tree-wcs" /> }} **Origin**, lai novietotu sagataves nulles punktu, {{ <icon name="tools" /> }} **Tools** > **New tool…**, lai izveidotu griezējinstrumentus ([Pirmā palaišana](@/guide/getting-started/first-run.md)).
+Visas receptes sākas vienādi: {{ <icon name="folder-open" /> }} **Model**, lai importētu detaļu, {{ <icon name="tree-stock" /> }} **Stock**, lai aprakstītu bloku, {{ <icon name="tree-wcs" /> }} **Origin**, lai novietotu darba koordinātu sistēmas nulles punktu, {{ <icon name="tools" /> }} **Tools** > **New tool…**, lai izveidotu griezējinstrumentus ([Pirmā palaišana](@/guide/getting-started/first-run.md)).
 
 ## Sagataves augšējās skaldnes apstrāde
 
@@ -26,11 +26,11 @@ Visas receptes sākas vienādi: {{ <icon name="folder-open" /> }} **Model**, lai
 
 Vairāk: [Operācijas](@/guide/operations/_index.md).
 
-## Bloka apstrāde taisnos leņķos divos uzstādījumos
+## Bloka apstrāde līdz perpendikulārām malām divos uzstādījumos
 
 1. Iestatiet pirmo pusi, kā aprakstīts iepriekš: **Face**, pēc tam **Contour** pa ārpusi, atstājot sagataves materiālu, ko vēlaties saglabāt pēdējam gājienam.
-2. Setup > **Setups** > **New setup** ar atzīmētu **Carry stock and WCS over**. Jaunais uzstādījums sākas ar pirmā uzstādījuma sagataves un sagataves nulles punkta kopiju.
-3. Novietojiet sagatavi un sagataves nulles punktu no jauna, lai aprakstītu apgriezto bloku (uzstādījuma Settings lapā ir izlīdzināšana, tostarp apgriešana, piemēram, **Flip over X**).
+2. Setup > **Setups** > **New setup** ar atzīmētu **Carry stock and WCS over**. Jaunais uzstādījums sākas ar pirmā uzstādījuma sagataves un darba koordinātu sistēmas nulles punkta kopiju.
+3. Novietojiet sagatavi un darba koordinātu sistēmas nulles punktu no jauna, lai aprakstītu apgriezto bloku (uzstādījuma Settings lapā ir izlīdzināšana, tostarp apgriešana, piemēram, **Flip over X**).
 4. Jaunā uzstādījuma Settings lapā kā sagataves avotu iestatiet to, kas paliek pēc pirmā uzstādījuma, lai pārbaudē būtu redzams bloks ar apstrādāto augšpusi un profilu.
 5. Pievienojiet **Face** līdz galīgajam biezumam. **Generate**, **Simulate**.
 6. **Post** ieraksta programmu katram uzstādījumam. CamCraft atsaka pārnestu sagatavi, ko nevar pārbaudīt, piemēram, starp uzstādījumiem uz dažādiem darbgaldiem.
@@ -41,8 +41,8 @@ Vairāk: [Uzstādījumi](@/guide/set-up/setups.md).
 
 1. Importējiet STEP modeli un iestatiet sagatavi, kā aprakstīts iepriekš.
 2. Pievienojiet **Pocket** cilnē **2D**. Lapā **Geometry** skata logā izvēlieties kabatas apakšas skaldni vai tās cilpu (klikšķis izvēlas visu skaldni).
-3. Lapā **Heights** iestatiet **Bottom Z** kabatas apakšas līmenī un iestatiet **Stepdown** sadaļā **Levels**. Lapā **Passes** iestatiet **Stepover** un **Stock to leave** tā, lai rupjapstrāde atstātu materiālu tīrapstrādes gājienam.
-4. Noklikšķiniet uz **Generate**. Tīrapstrādes gājienam pievienojiet otru **Pocket** vai **Contour** tai pašai ģeometrijai ar **Stock to leave**, kas vienāds ar nulli, un tāpat **Contour** pa ārpusi. Sienas tīrapstrādei ar vienu instrumentu varat arī ieslēgt **Finish in this operation** operācijā **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** un **Spring passes**), nevis pievienot otru operāciju; saglabājiet atsevišķu rupjapstrādes un tīrapstrādes operāciju vienmēr, kad nepieciešams cits instruments, cita ieiešanas stratēģija vai atsevišķs **Pocket** tīrapstrādes gājiens.
+3. Lapā **Heights** iestatiet **Bottom Z** kabatas apakšas līmenī un iestatiet **Stepdown** sadaļā **Levels**. Lapā **Passes** iestatiet **Stepover** un **Stock to leave** tā, lai rupjapstrāde atstātu materiālu galapstrādes gājienam.
+4. Noklikšķiniet uz **Generate**. Galapstrādes gājienam pievienojiet otru **Pocket** vai **Contour** tai pašai ģeometrijai ar **Stock to leave**, kas vienāds ar nulli, un tāpat **Contour** pa ārpusi. Sienas galapstrādei ar vienu instrumentu varat arī ieslēgt **Finish in this operation** operācijā **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** un **Spring passes**), nevis pievienot otru operāciju; saglabājiet atsevišķu rupjapstrādes un galapstrādes operāciju vienmēr, kad nepieciešams cits instruments, cita ieiešanas stratēģija vai atsevišķs **Pocket** galapstrādes gājiens.
 5. **Simulate** un **Deviate**; pogas **Frame gouge** un **Frame rest** pārvieto skatu uz sliktākajām vietām.
 
 ## Urbumu masīva urbšana un vītņošana ar vītņurbi
@@ -58,9 +58,9 @@ Vairāk: [Uzstādījumi](@/guide/set-up/setups.md).
 2. Izmantojiet fāžu instrumentu vai nelielu lodveida frēzi; tā izmēru iestatiet sadaļā **Tools**.
 3. **Generate**, pēc tam **Deviate**, lai salīdzinātu šķautnes noņēmumu ar modeli.
 
-## Virsmas 3D rupjapstrāde un tīrapstrāde
+## Virsmas 3D rupjapstrāde un galapstrāde
 
-1. Pievienojiet **Adaptive** cilnē **2D** vai 3D rupjapstrādes stratēģiju sadaļā **3D Pocket** ar **Stock to leave** lapā **Passes** tīrapstrādei.
+1. Pievienojiet **Adaptive** cilnē **2D** vai 3D rupjapstrādes stratēģiju sadaļā **3D Pocket** ar **Stock to leave** lapā **Passes** galapstrādei.
 2. Pievienojiet **3D Finish** un izvēlieties stratēģiju (paralēlie gājieni (parallel), grēdiņu augstuma stratēģija (scallop), nemainīga Z kontūras (waterline), iekšējo stūru gājiens (pencil) un citas). Izmantojiet lodveida frēzi.
 3. Atlikušā materiāla apstrādei rupjapstrādes operācijā izmantojiet iestatījumu **Rest roughing**, lai tā apstrādātu to, ko atstāja iepriekšējā operācija.
 4. **Generate** katrai, **Simulate**, **Deviate**: vispirms meklējiet nevēlamus instrumenta iegriezumus detaļā, pēc tam atlikušo materiālu.
@@ -68,7 +68,7 @@ Vairāk: [Uzstādījumi](@/guide/set-up/setups.md).
 ## Vienkāršas detaļas virpošana uz virpas
 
 1. Noklikšķiniet uz darbgalda režīma pogas blakus lentes cilnēm un izvēlieties **Turning**. Lentē tagad ir cilne **Turn**.
-2. Iestatiet sagatavi kā cilindru un sagataves nulles punktu pie patronas vai gala virsmas.
+2. Iestatiet sagatavi kā cilindru un darba koordinātu sistēmas nulles punktu pie patronas vai gala virsmas.
 3. Pievienojiet **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** un **Part** šādā secībā, katru ar savu instrumentu.
 4. **Generate** katrai pēc kārtas, **Simulate**, pēc tam **Post** ar Fanuc Lathe postprocesoru.
 

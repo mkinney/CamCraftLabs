@@ -1,6 +1,6 @@
 +++
 title = "Nepārtrauktā 4 asu apstrāde: rotācijas operācijas"
-description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow un Rotary Guided: gludapstrāde un rupjapstrāde ar rotācijas asi."
+description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow un Rotary Guided: galapstrāde un rupjapstrāde ar rotācijas asi."
 weight = 3
 +++
 
@@ -14,9 +14,9 @@ Nepārtrauktā 4 asu apstrādē rotācijas ass griežas, kamēr instruments grie
 
 ## Kā tiek noteikta ass
 
-Cilnē Passes iestatījums **Rotation axis** norāda operācijas ass virzienu. Ja operācijai ass nav norādīta, CamCraft izmanto uzstādītā darbgalda rotācijas ass līniju caur sagataves nulles punktu. Ja nav norādīts ne viens, ne otrs, programma pielāgo asi režģim. Modelim jāatbilst noteiktajai asij. Neatbilstība tiek noraidīta, un atteikumā tā ir nosaukta.
+Cilnē Passes iestatījums **Rotation axis** norāda operācijas ass virzienu. Ja operācijai ass nav norādīta, CamCraft izmanto uzstādītā darbgalda rotācijas ass līniju caur darba koordinātu sistēmas nulles punktu. Ja nav norādīts ne viens, ne otrs, programma pielāgo asi režģim. Modelim jāatbilst noteiktajai asij. Neatbilstība tiek noraidīta, un atteikumā tā ir nosaukta.
 
-Novietojiet sagataves nulles punktu uz rotācijas ass viduslīnijas. A galdam ap X ass iet pa X virzienu. Postprocesora izvadītais burts ir atkarīgs no uzstādītā darbgalda: A darbgaldā Doosan DNM, microARC 4 vai HRT210 un C failā `millturn.mch`. Darbgalda pārbaude postprocesora izvades laikā joprojām izvērtē sniedzamību un gājienu.
+Novietojiet darba koordinātu sistēmas nulles punktu uz rotācijas ass viduslīnijas. A galdam ap X ass iet pa X virzienu. Postprocesora izvadītais burts ir atkarīgs no uzstādītā darbgalda: A darbgaldā Doosan DNM, microARC 4 vai HRT210 un C failā `millturn.mch`. Darbgalda pārbaude postprocesora izvades laikā joprojām izvērtē sniedzamību un gājienu.
 
 ## Padeve rotācijas pārvietojumā
 
@@ -36,7 +36,7 @@ Griešanās ass operācijas veic radiālā lauka pārbaudi: frēzes joslu salīd
 
 ## Gala virsmas un patrona
 
-Rotary Parallel veic visa modeļa tīrapstrādi, arī abu tā gala virsmu tīrapstrādi līdz pat asij. Stienis uz griešanās ass ir iestiprināts vienā galā. Ja modelis beidzas tur, kur stienis turpinās patronā, gājiens pa šo gala virsmu nozīmē griezienu cauri stienim. Tāpēc Rotary Parallel nolasa sagatavi. Ja sagatave turpinās aiz kāda modeļa gala vairāk nekā par vienu instrumenta diametru, lodes centrs neiet tālāk par šo galu: gala virsma paliek neapstrādāta, un piezīme pie operācijas nosauc šo galu. Ja sagatave beidzas kopā ar modeli vai turpinās par vienu instrumenta diametru vai mazāk, gala virsmu apstrādā līdz asij. Veidojiet sagatavi tikpat garu kā īsto stieni, lai CamCraft redzētu materiālu, kas tur ir, un pārbaudiet programmu ar izmēģinājuma gājienu gaisā, bez griešanas. Neviens iestatījums šo noteikumu nemaina.
+Rotary Parallel veic visa modeļa galapstrādi, arī abu tā gala virsmu galapstrādi līdz pat asij. Stienis uz griešanās ass ir iestiprināts vienā galā. Ja modelis beidzas tur, kur stienis turpinās patronā, gājiens pa šo gala virsmu nozīmē griezienu cauri stienim. Tāpēc Rotary Parallel nolasa sagatavi. Ja sagatave turpinās aiz kāda modeļa gala vairāk nekā par vienu instrumenta diametru, lodes centrs neiet tālāk par šo galu: gala virsma paliek neapstrādāta, un piezīme pie operācijas nosauc šo galu. Ja sagatave beidzas kopā ar modeli vai turpinās par vienu instrumenta diametru vai mazāk, gala virsmu apstrādā līdz asij. Veidojiet sagatavi tikpat garu kā īsto stieni, lai CamCraft redzētu materiālu, kas tur ir, un pārbaudiet programmu ar izmēģinājuma gājienu gaisā, bez griešanas. Neviens iestatījums šo noteikumu nemaina.
 
 Rotary Offset katram līmenim, kurā griež, izmanto divus griešanās ass apgriezienus. Komplektā iekļautajā microARC 4 failā nav norādīts A ass gājiena ierobežojums, un tas atļauj nepārtrauktu A skaitīšanu. Agrākais noraidījums par -360..360 gājienu vairs nav spēkā. Pielāgotā darbgalda apraksta failā var norādīt A ass gājienu; postprocesors noraida vērtību, kas pārsniedz šo ierobežojumu. Tas nepārbauda īsta darbgalda vadības sistēmas iestatījumus, kabeļus vai palīgierīces.
 
@@ -54,15 +54,15 @@ Pamācībās ([indeksētā](@/guide/getting-started/first-4axis-part.md) un [nep
 
 Šajā lapā vēl nav simulatora rādījumu ne labās puses programmai, ne PathPilot iestatījumam, kas arī apvērš A ass virzienu. Ja vadības sistēmā iestatāt šādu iestatījumu, A tiek apvērsta divas reizes (vienreiz postprocesorā, vienreiz vadības sistēmā), tāpēc izmantojiet tikai vienu no abiem un pārbaudiet to ar iepriekš aprakstīto MDI pārbaudi un izmēģinājuma gājienu gaisā, bez griešanas.
 
-## Recepte: vārpstas tīrapstrāde uz A ass galda
+## Recepte: vārpstas galapstrāde uz A ass galda
 
 1. Uzstādiet Doosan DNM vai microARC 4 darbgaldu un tā postprocesoru.
-2. Importējiet vārpstu ar tās asi gar X un novietojiet sagataves nulles punktu uz griešanās ass viduslīnijas.
+2. Importējiet vārpstu ar tās asi gar X un novietojiet darba koordinātu sistēmas nulles punktu uz griešanās ass viduslīnijas.
 3. Rupjapstrādei pievienojiet **Rotary Offset**: iestatiet radiālo **Stepdown** un augšējo un apakšējo staciju.
 4. Pievienojiet **Rotary Parallel** ar lodveida instrumentu, Cusp height 0.05, lead un sānsveres leņķis ir nulle.
 5. Palaidiet abas un izlasiet noraidījumus, ja tādi ir. Veiciet postprocesēšanu ar Doosan postprocesoru.
 
-Lai veiktu rupjapstrādi ar tiem pašiem gājieniem, ar kuriem veic detaļas tīrapstrādi, Rotary Offset vietā Rotary Parallel operācijas cilnē Passes iestatiet **Stepdown (radial)** un norādiet **Stock to leave** tīrapstrādei. Tad tā griež savus gājienus līmeņos, no sagataves ārējā rādiusa lejup līdz gludapstrādei atstātajam materiālam, un izlaiž kustības, kas grieztu tikai gaisu. Pabeidziet ar otru Rotary Parallel bez pielikšanas dziļuma. Skatiet [Pielikšanas dziļums operācijā Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
+Lai veiktu rupjapstrādi ar tiem pašiem gājieniem, ar kuriem veic detaļas galapstrādi, Rotary Offset vietā Rotary Parallel operācijas cilnē Passes iestatiet **Stepdown (radial)** un norādiet **Stock to leave** galapstrādei. Tad tā griež savus gājienus līmeņos, no sagataves ārējā rādiusa lejup līdz galapstrādei atstātajam materiālam, un izlaiž kustības, kas grieztu tikai gaisu. Pēc tam veiciet galapstrādi ar otru Rotary Parallel bez pielikšanas dziļuma. Skatiet [Pielikšanas dziļums operācijā Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
 
 <a id="rotary-flow"></a>
 
@@ -70,7 +70,7 @@ Lai veiktu rupjapstrādi ar tiem pašiem gājieniem, ar kuriem veic detaļas tī
 
 Darbvirsmas lietotnes grupā **Multi-axis** izvēlieties **Rotary Flow** vai izveidojiet `rotary_flow` operāciju, izmantojot MCP. Izmantojiet instrumentu ar lodveida galu un uz modeļa atlasiet vadošās ķēdes. Divas ķēdes ierobežo vienu joslu; ar trim vai vairāk ķēdēm apstrādā secīgas joslas. Viena spirālveida ķēde var noteikt pilnu apgriezienu. Operācija pārbauda lodes aprakstīto tilpumu attiecībā pret detaļu. Tās ass vadīklas, iestatījumi un noraidījumi ir aprakstīti [Rotary Flow uzziņā](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
 
-Lai no stieņa sagataves veiktu rupjapstrādi detaļai, kas nav apaļa (ovāls, detaļa ar izciļņiem, lāpstiņa), cilnē Passes iestatiet **Stepdown (radial)**. Tad operācija griež to pašu rakstu līmeņos, katru no tiem par vienu pielikšanas dziļumu uz iekšu no iepriekšējā līmeņa, no sagataves ārējā rādiusa lejup līdz gludapstrādei atstātajam materiālam, un izlaiž kustības, kas grieztu tikai gaisu. Josla, kas nenosedz visu sagatavi, atstāj sev blakus sienu, pret kuru dziļākā līmenī var atsisties instrumenta kāts: tad apstrādes rezultāta pārbaude bloķē postprocesēšanu ar postprocesoru. Pēc tam pabeidziet ar otru Rotary Flow bez pielikšanas dziļuma. Skatiet [Pielikšanas dziļums operācijā Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
+Lai no stieņa sagataves veiktu rupjapstrādi detaļai, kas nav apaļa (ovāls, detaļa ar izciļņiem, lāpstiņa), cilnē Passes iestatiet **Stepdown (radial)**. Tad operācija griež to pašu rakstu līmeņos, katru no tiem par vienu pielikšanas dziļumu uz iekšu no iepriekšējā līmeņa, no sagataves ārējā rādiusa lejup līdz galapstrādei atstātajam materiālam, un izlaiž kustības, kas grieztu tikai gaisu. Josla, kas nenosedz visu sagatavi, atstāj sev blakus sienu, pret kuru dziļākā līmenī var atsisties instrumenta kāts: tad apstrādes rezultāta pārbaude bloķē postprocesēšanu ar postprocesoru. Pēc tam veiciet galapstrādi ar otru Rotary Flow bez pielikšanas dziļuma. Skatiet [Pielikšanas dziļums operācijā Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
 <a id="rotary-guided"></a>
 
@@ -86,7 +86,7 @@ Izstrādāta recepte stienim, kura vērpumam mainās virziens:
 4. Iestatiet **Cusp height** (vai norādītu **Stepover**) un, lai apstrādātu daļu no garuma, **Axial window**.
 5. Ģenerējiet. Piezīmēs ir norādīts, kur mainās vērpuma virziens; tur A ass maina griešanās virzienu. Veiciet postprocesēšanu ar Tormach PathPilot postprocesoru: tieši šo postprocesoru fiksē šī operācijas veida etalonprogramma un kataloga testa gadījums.
 
-Lai pirms tīrapstrādes veiktu stieņa rupjapstrādi ar tiem pašiem gājieniem, pirmās Rotary Guided operācijas cilnē Passes iestatiet **Stepdown (radial)** un **Stock to leave** tīrapstrādei. Tā veic gājienus pa līmeņiem, katru par vienu dziļuma soli dziļāk uz iekšu nekā iepriekšējo līmeni, sākot no sagataves ārējā rādiusa uz leju, un izlaiž kustības tukšā gaisā. Tai nepieciešama uzstādījuma sagatave un lodveida gala frēze, kas griež pa centru. Pēc tam veiciet tīrapstrādi ar otru Rotary Guided operāciju bez dziļuma soļa. Skatiet [Dziļuma solis operācijā Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
+Lai pirms galapstrādes veiktu stieņa rupjapstrādi ar tiem pašiem gājieniem, pirmās Rotary Guided operācijas cilnē Passes iestatiet **Stepdown (radial)** un **Stock to leave** galapstrādei. Tā veic gājienus pa līmeņiem, katru par vienu pielikšanas dziļumu dziļāk uz iekšu nekā iepriekšējo līmeni, sākot no sagataves ārējā rādiusa uz leju, un izlaiž kustības tukšā gaisā. Tai nepieciešama uzstādījuma sagatave un lodveida gala frēze, kas griež pa centru. Pēc tam veiciet galapstrādi ar otru Rotary Guided operāciju bez pielikšanas dziļuma. Skatiet [Pielikšanas dziļums operācijā Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 
 Gala cilpa vai cita vadlīnija, kas pagriežas atpakaļ gar asi, divas vadlīnijas, kuras vienā un tajā pašā vietā gar asi nesakrīt, plakana gala instruments un norādīts priekšējais vai sānu sagāzums tiek noraidīti, ziņojumā tos nosaucot. Iestatījumi un pilns saraksts ir [Rotary Guided uzziņā](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
 

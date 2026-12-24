@@ -17,7 +17,7 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Iespējas.** Maska, ko `.cps` postprocesors deklarē savā manifestā: 1 frēzēšanai un 2 virpošanai. Ja postprocesors masku nedeklarē, uzskata, ka tas neveic virpošanu, tāpēc CamCraft nekad nemin, ko dialekts prot. Skatiet [Postprocesēšana](@/guide/check-and-post/posting.md#post-processors).
 
-**Pārnestā sagatave.** Materiāls, kas paliek pēc uzstādījuma. Vēlāks uzstādījums to var ņemt par sagataves avotu neapstrādātās sagataves vietā, tāpēc pārbaude un atlikušā materiāla apstrāde redz jau noņemto materiālu. Jauni uzstādījumi var arī pārņemt sagatavi un sagataves nulles punktu no aktīvā uzstādījuma. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+**Pārnestā sagatave.** Materiāls, kas paliek pēc uzstādījuma. Vēlāks uzstādījums to var ņemt par sagataves avotu neapstrādātās sagataves vietā, tāpēc pārbaude un atlikušā materiāla apstrāde redz jau noņemto materiālu. Jauni uzstādījumi var arī pārņemt sagatavi un darba koordinātu sistēmas nulles punktu no aktīvā uzstādījuma. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 **Sadursme.** Kustība, kas trāpa palīgierīcei. Postprocesors pārbauda, vai visā programmā nav sadursmju, un atsakās to ierakstīt, ja kāda kustība izraisa sadursmi. Skatiet [Postprocesēšana](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -59,23 +59,23 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Atlikušais materiāls.** Materiāls, kas pēc iepriekšējām operācijām vēl nav nogriezts un ar ko strādā vēlākās operācijas un atlikušā materiāla apstrāde. **Frame rest** pārvieto skatu uz sliktāko nenogriezto vietu. Skatiet [Operācijas](@/guide/operations/_index.md#checking).
 
-**Uzstādījums.** Viens veids, kā detaļa tiek turēta vienā darbgaldā: tā sagatave, sagataves nulles punkts, darbgalds, postprocesors, palīgierīces, instrumenti un operācijas. Skatiet [Uzstādījumi](@/guide/set-up/setups.md).
+**Uzstādījums.** Viens veids, kā detaļa tiek turēta vienā darbgaldā: tā sagatave, darba koordinātu sistēmas nulles punkts, darbgalds, postprocesors, palīgierīces, instrumenti un operācijas. Skatiet [Uzstādījumi](@/guide/set-up/setups.md).
 
-**Darbgalda iestatīšanas lapa.** Viena uzstādījuma teksta lapa, kurā uzskaitīti tā instrumenti maiņas secībā, ar griešanas un ātro pārvietojumu garumiem un aprēķināto laiku. **Export setup sheets…** tās ieraksta; postprocesēšana to nedara. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#setup-sheets).
+**Iestatīšanas karte.** Viena uzstādījuma teksta lapa, kurā uzskaitīti tā instrumenti maiņas secībā, ar griešanas un ātro pārvietojumu garumiem un aprēķināto laiku. **Export setup sheets…** tās ieraksta; postprocesēšana to nedara. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#setup-sheets).
 
 **Single block.** Vadības sistēmas režīms, kurā tiek izpildīta viena rinda un pēc tam gaidīts. Tas ir drošs veids, kā soli pa solim iziet jaunu programmu. Skatiet [Programmas pārbaude darbgaldā](@/guide/fundamentals/proving-out.md).
 
-**Novecojusi.** Operācija, kuras instrumenta trajektorija vairs neatbilst ievaddatiem: pēc tās ģenerēšanas ir mainīts modelis, sagatave, instruments, sagataves nulles punkts vai pašas operācijas iestatījumi. Novecojusi operācija bloķē postprocesēšanu, līdz tā tiek ģenerēta vēlreiz. Skatiet [Operācijas](@/guide/operations/_index.md#generating).
+**Novecojusi.** Operācija, kuras instrumenta trajektorija vairs neatbilst ievaddatiem: pēc tās ģenerēšanas ir mainīts modelis, sagatave, instruments, darba koordinātu sistēmas nulles punkts vai pašas operācijas iestatījumi. Novecojusi operācija bloķē postprocesēšanu, līdz tā tiek ģenerēta vēlreiz. Skatiet [Operācijas](@/guide/operations/_index.md#generating).
 
-**Griešanas dziļums.** Griešanas dziļums vienā gājienā gar instrumenta asi, iestatījums cilnē Passes. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
+**Pielikšanas dziļums.** Griešanas dziļums vienā gājienā gar instrumenta asi, iestatījums cilnē Passes. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
 
-**Sānu solis.** Sānu attālums starp blakus gājieniem, iestatījums cilnē Passes. Auto piemēro grēdiņas augstuma likumsakarību tur, kur operācijas veids to piedāvā. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
+**Sānu pielikšana.** Sānu attālums starp blakus gājieniem, iestatījums cilnē Passes. Auto piemēro grēdiņas augstuma likumsakarību tur, kur operācijas veids to piedāvā. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
 
-**Instrumenta izvirzījums.** Garums no instrumenta gala līdz turētāja priekšgala gala virsmai: rievotā daļa plus kāts, parādīts instrumenta turētāja profilā. Skatiet [Instrumenti un instrumentu bibliotēkas](@/guide/set-up/tools.md#holders-and-profiles).
+**Instrumenta izvirzījums.** Garums no instrumenta gala līdz turētāja priekšgala gala virsmai: skaidrieva plus kāts, parādīts instrumenta turētāja profilā. Skatiet [Instrumenti un instrumentu bibliotēkas](@/guide/set-up/tools.md#holders-and-profiles).
 
 **Sagatave.** Neapstrādātais bloks, no kura izgriež detaļu: paralēlskaldnis, cilindrs vai modeļa kopija, ko iestata ar **Stock** grupā Setup. Pārbaude un simulācija tajā griež. Skatiet [Uzstādījumi](@/guide/set-up/setups.md).
 
-**Gludapstrādei atstātais materiāls.** Materiāls, kas atstāts uz detaļas, lai to noņemtu vēlāka operācija; iestata kā **Stock to leave** cilnē Passes. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
+**Galapstrādei atstātais materiāls.** Materiāls, kas atstāts uz detaļas, lai to noņemtu vēlāka operācija; iestata kā **Stock to leave** cilnē Passes. Skatiet [Operācijas](@/guide/operations/_index.md#the-settings-tabs).
 
 **Instrumenta numurs.** `T` numurs, ko izsauc programma (saukts arī par ligzdas numuru). Tam jāatbilst instrumentam, kas ievietots šajā vietā darbgaldā, un instrumenta rindai vadības sistēmas instrumentu tabulā. Skatiet [Instrumenti un instrumentu bibliotēkas](@/guide/set-up/tools.md).
 
@@ -85,13 +85,13 @@ Katrā šķirklī ir pateikts, kā CamCraft lieto terminu, un dota saite uz roka
 
 **Instrumenta trajektorija.** Griezējinstrumenta kustības, ko operācija ģenerē un saglabā operācijas kešatmiņā. **Paths** parāda visas kešatmiņā saglabātās trajektorijas uzreiz. Skatiet [Operācijas](@/guide/operations/_index.md#generating).
 
-**Virpošana ar frēzmašīnu.** Frēzmašīna, ko izmanto kā virpu: detaļa griežas frēzmašīnas vārpstā, virpošanas instrumenti stāv uz galda, un katram instrumentam ir savs sagataves nulles punkts. Dažas darbnīcas arī to sauc par „mill-turn”, taču tas nav CamCraft Mill-turn veids (piedziņas instrumenti uz virpas). CamCraft frēzmašīnas uzstādījumam ir režīms ar detaļu vārpstā, ko var iestatīt tikai, izmantojot MCP. Cangas priekšgalam un blakus esošajiem uz galda novietotajiem instrumentiem sadursmes vēl netiek pārbaudītas: šos attālumus pārbaudiet pats.
+**Virpošana ar frēzmašīnu.** Frēzmašīna, ko izmanto kā virpu: detaļa griežas frēzmašīnas vārpstā, virpošanas instrumenti stāv uz galda, un katram instrumentam ir savs darba koordinātu sistēmas nulles punkts. Dažas darbnīcas arī to sauc par „mill-turn”, taču tas nav CamCraft Mill-turn veids (piedziņas instrumenti uz virpas). CamCraft frēzmašīnas uzstādījumam ir režīms ar detaļu vārpstā, ko var iestatīt tikai, izmantojot MCP. Cangas priekšgalam un blakus esošajiem uz galda novietotajiem instrumentiem sadursmes vēl netiek pārbaudītas: šos drošības attālumus pārbaudiet pats.
 
 **Verify.** Visas programmas pārbaude pirms tās ierakstīšanas: simulētajā sagatavē nav nevēlamu instrumenta iegriezumu detaļā, neviena kustība neietriecas palīgierīcē un neviena kustība nepārsniedz ierobežojumu, ko nosaka uzstādītā mašīna. Skatiet [Postprocesēšana](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
 **WCS.** Sagataves koordinātu sistēma, kurā ir rakstīta programma. Katram uzstādījumam ir sava, un postprocesors to apzīmē ar G54 līdz G59. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#work-offset).
 
-**Sagataves nulles punkts.** WCS novietojums uz sagataves, ko iestata ar **Origin** Setup grupā. Augstumi, kas mērīti no sagataves nulles punkta, izmanto uzstādījuma nulles punktu. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#work-offset).
+**Darba koordinātu sistēmas nulles punkts.** WCS novietojums uz sagataves, ko iestata ar **Origin** Setup grupā. Augstumi, kas mērīti no darba koordinātu sistēmas nulles punkta, izmanto uzstādījuma nulles punktu. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#work-offset).
 
 **Sagataves vārpsta.** Vārpsta, uz kuras virpai vai virpošanas-frēzēšanas mašīnai ir patrona. Virpošanas sadaļa tiek atvērta uz tās, un nemainīgu apgriezienu (G97) ātrums, kas pārsniedz uzstādījuma patronas pieļaujamo, tiek noraidīts, nevis ierobežots. Skatiet [Uzstādījumi](@/guide/set-up/setups.md#machines).
 

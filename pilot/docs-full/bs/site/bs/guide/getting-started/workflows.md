@@ -15,7 +15,7 @@ Kratke upute, po jedna za svaki zadatak. One nisu referentni priručnik: svaka s
 
 Postupci koriste jedan ogledni dio: `testdata/models/Milling-test.step` u repozitoriju, mali STEP model. Bilo koji vaš STEP dio funkcioniše na isti način.
 
-Svi postupci počinju na isti način: {{ <icon name="folder-open" /> }} **Model** za uvoz dijela, {{ <icon name="tree-stock" /> }} **Stock** za opis bloka, {{ <icon name="tree-wcs" /> }} **Origin** za postavljanje nulte tačke obratka, {{ <icon name="tools" /> }} **Tools** > **New tool…** za izradu reznih alata ([Prvo pokretanje](@/guide/getting-started/first-run.md)).
+Svi postupci počinju na isti način: {{ <icon name="folder-open" /> }} **Model** za uvoz dijela, {{ <icon name="tree-stock" /> }} **Stock** za opis bloka, {{ <icon name="tree-wcs" /> }} **Origin** za postavljanje nulte tačke radnog predmeta, {{ <icon name="tools" /> }} **Tools** > **New tool…** za izradu reznih alata ([Prvo pokretanje](@/guide/getting-started/first-run.md)).
 
 ## Čeona obrada vrha pripremka
 
@@ -29,8 +29,8 @@ Više: [Operacije](@/guide/operations/_index.md).
 ## Obradite blok u dvije postavke tako da strane stoje okomito jedna na drugu
 
 1. Postavite prvu stranu kao gore: **Face**, zatim **Contour** oko vanjske strane, ostavljajući onoliko materijala koliko želite zadržati za završni prolaz.
-2. Setup > **Setups** > **New setup**, uz označeno **Carry stock and WCS over**. Nova postavka počinje od kopije pripremka i nulte tačke obratka iz prve.
-3. Ponovo postavite pripremak i nultu tačku obratka tako da opisuju preokrenuti blok (stranica Settings te postavke sadrži poravnanje, uključujući preokretanja kao što je **Flip over X**).
+2. Setup > **Setups** > **New setup**, uz označeno **Carry stock and WCS over**. Nova postavka počinje od kopije pripremka i nulte tačke radnog predmeta iz prve.
+3. Ponovo postavite pripremak i nultu tačku radnog predmeta tako da opisuju preokrenuti blok (stranica Settings te postavke sadrži poravnanje, uključujući preokretanja kao što je **Flip over X**).
 4. Na stranici Settings nove postavke podesite izvor pripremka na ono što prva postavka ostavlja iza sebe, tako da provjera vidi čeono i konturno obrađen blok.
 5. Dodajte **Face** do konačne debljine. **Generate**, **Simulate**.
 6. **Post** zapisuje program za svaku postavku. CamCraft odbija preneseni pripremak koji ne može provjeriti, na primjer između postavki na različitim mašinama.
@@ -42,12 +42,12 @@ Više: [Postavke](@/guide/set-up/setups.md).
 1. Uvezite STEP model i postavite pripremak kao gore.
 2. Dodajte **Pocket** na kartici **2D**. Na **Geometry** odaberite dno džepa (lice) ili njegovu petlju u prozoru prikaza (klik bira cijelo lice).
 3. Na **Heights** podesite **Bottom Z** na dno džepa i podesite **Stepdown** pod **Levels**. Na **Passes** podesite **Stepover** i **Stock to leave** tako da gruba obrada ostavi materijal za prolaz završne obrade.
-4. Kliknite **Generate**. Dodajte drugi **Pocket** ili **Contour** na istoj geometriji, uz **Stock to leave** na nuli, za prolaz završne obrade, a na isti način i **Contour** oko vanjske strane. Za završnu obradu zida jednim alatom možete i uključiti **Finish in this operation** u **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) umjesto dodavanja druge operacije; zadržite zasebne operacije za grubu i završnu obradu kad god vam treba drugi alat, drugačija strategija ulaza u materijal ili zaseban prolaz završne obrade operacijom **Pocket**.
+4. Kliknite **Generate**. Dodajte drugi **Pocket** ili **Contour** na istoj geometriji, uz **Stock to leave** na nuli, za prolaz završne obrade, a na isti način i **Contour** oko vanjske strane. Za završnu obradu stijenke jednim alatom možete i uključiti **Finish in this operation** u **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) umjesto dodavanja druge operacije; zadržite zasebne operacije za grubu i završnu obradu kad god vam treba drugi alat, drugačija strategija ulaza u materijal ili zaseban prolaz završne obrade operacijom **Pocket**.
 5. **Simulate** i **Deviate**; dugmad **Frame gouge** i **Frame rest** pomjeraju pogled na najgora mjesta.
 
 ## Bušenje i urezivanje navoja u nizu rupa
 
-1. Dodajte **Drill** na kartici **Drill**. Kliknite **Detect holes** da pronađete rupe u modelu ili sami odaberite rupe: kliknite **Pick holes** na kartici Geometry, zatim u prikazu kliknite zid rupe ili njenu kružnu ivicu da je dodate, a kliknite rupu na popisu da je uklonite. Svaki odabir je jedan korak za poništavanje. Klikovi rade u zadanom načinu odabira Models, a drugi klik dvoklika ne uklanja rupu ponovo. Kliknite **Stop picking holes** kada završite. Operacije za izbušivanje provrta (Bore) i navoj (Thread) imaju isto dugme; preko MCP-a, `add_picked_hole` i `remove_picked_hole` rade isto.
+1. Dodajte **Drill** na kartici **Drill**. Kliknite **Detect holes** da pronađete rupe u modelu ili sami odaberite rupe: kliknite **Pick holes** na kartici Geometry, zatim u prikazu kliknite stijenku rupe ili njenu kružnu ivicu da je dodate, a kliknite rupu na popisu da je uklonite. Svaki odabir je jedan korak za poništavanje. Klikovi rade u zadanom načinu odabira Models, a drugi klik dvoklika ne uklanja rupu ponovo. Kliknite **Stop picking holes** kada završite. Operacije za izbušivanje provrta (Bore) i navoj (Thread) imaju isto dugme; preko MCP-a, `add_picked_hole` i `remove_picked_hole` rade isto.
 2. Odaberite ciklus (**Cycle**): zabušivanje, bušenje, bušenje s prekidima (peck), duboko bušenje ili urezivanje navoja. Za bušenje s prekidima (peck) podesite **Peck depth**.
 3. Dodajte po jednu operaciju za svaki alat: prvo zabušivač (kratka burgija za početak rupe), zatim burgiju, zatim ureznik (ili operaciju **Thread** na kartici **2D** za glodanje navoja).
 4. **Generate** za svaku, **Simulate** i **Post**. Kruto urezivanje navoja zahtijeva mašinu za koju je navedeno da ga podržava; mašina bez te podrške se odbija, uz navođenje njenog naziva.
@@ -68,7 +68,7 @@ Više: [Postavke](@/guide/set-up/setups.md).
 ## Tokarenje jednostavnog dijela na strugu
 
 1. Kliknite dugme za način rada mašine pored kartica trake i odaberite **Turning**. Traka sada sadrži i karticu **Turn**.
-2. Postavite pripremak kao valjak, a nultu tačku obratka na steznoj glavi ili na čelu.
+2. Postavite pripremak kao valjak, a nultu tačku radnog predmeta na steznoj glavi ili na čelu.
 3. Dodajte **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** i **Part**, tim redoslijedom, svaku sa svojim alatom.
 4. **Generate** za svaku po redoslijedu, **Simulate**, zatim **Post** s postprocesorom Fanuc Lathe.
 

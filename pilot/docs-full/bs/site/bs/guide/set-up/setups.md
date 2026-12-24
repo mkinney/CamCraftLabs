@@ -1,6 +1,6 @@
 +++
 title = "Postavke"
-description = "Pripremak, nulte tačke obratka, mašine, postprocesori i stezne naprave, za svaku postavku."
+description = "Pripremak, nulte tačke radnog predmeta, mašine, postprocesori i stezne naprave, za svaku postavku."
 weight = 1
 aliases = ["guide/setups/"]
 +++
@@ -11,21 +11,21 @@ aliases = ["guide/setups/"]
 
 > Ova stranica je mašinski prevod. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, tačna je engleska stranica. Radionički termini ovog jezika manje su pouzdani od termina drugih jezika.
 
-Postavka sadrži pripremak, nultu tačku obratka, mašinu, postprocesor, stezne naprave i alate za jedno stezanje. **Create first setup** (Setup > Setups) pretvara pripremak i nultu tačku obratka dokumenta u izričitu postavku. **New setup** dodaje još jednu. Prazna postavka bez naslijeđene mašine koristi mašinu označenu sa **Set as default** u Machines Library. Neuspjele i potisnute operacije se računaju. **Issues** objašnjava preskočene ili odbijene zadane vrijednosti dok je postavka u otvorenom projektu i nema mašinu.
+Postavka sadrži pripremak, nultu tačku radnog predmeta, mašinu, postprocesor, stezne naprave i alate za jedno stezanje. **Create first setup** (Setup > Setups) pretvara pripremak i nultu tačku radnog predmeta dokumenta u izričitu postavku. **New setup** dodaje još jednu. Prazna postavka bez naslijeđene mašine koristi mašinu označenu sa **Set as default** u Machines Library. Neuspjele i potisnute operacije se računaju. **Issues** objašnjava preskočene ili odbijene zadane vrijednosti dok je postavka u otvorenom projektu i nema mašinu.
 
 ## Postavka u pregledniku
 
 Svaka postavka prikazuje se u pregledniku. Kliknite na vlastiti red postavke {{ <icon name="tree-setup" /> }} da otvorite njenu stranicu **Settings**: je li to aktivna postavka, odakle dolazi njen pripremak, kako je dio poravnat i oznaka koordinatnog sistema obratka (WCS) koju zapisuje postprocesor. Ispod nje su redovi postavke:
 
-- {{ <icon name="tree-wcs" /> }} **WCS:** nulta tačka obratka postavke.
+- {{ <icon name="tree-wcs" /> }} **WCS:** nulta tačka radnog predmeta postavke.
 - {{ <icon name="tree-stock" /> }} **Stock:** pripremak postavke.
 - {{ <icon name="tree-op-group" /> }} **Operations:** operacije postavke.
-- {{ <icon name="tree-machine" /> }} **Machine:** mašina postavke. Ona može pratiti mašinu dokumenta ili imati vlastitu. **Load machine (.mch)** učitava datoteku s opisom mašine. U pregledniku, datoteka mašine ili postprocesora koju učitate traje tokom sesije i u listama je označena sa **(this session)**. Učitavanje datoteke čiji je naziv mašine već zauzet, a tekst joj je drugačiji, odbija se i original ostaje dostupan. Pojedinačna datoteka mašine ili postprocesora veća od 32 MiB odbija se prije nego što je preglednik pročita. Na mašini koja okreće obradak na obrtnoj osi ova stranica navodi i ishodište koordinatnog sistema obratka (WCS) postavke mjereno od pivota obrtne ose, koje je potrebno postprocesoru: pogledajte [Zakretanje pri indeksiranju](@/guide/multi-axis/checks.md#index-swing).
+- {{ <icon name="tree-machine" /> }} **Machine:** mašina postavke. Ona može pratiti mašinu dokumenta ili imati vlastitu. **Load machine (.mch)** učitava datoteku s opisom mašine. U pregledniku, datoteka mašine ili postprocesora koju učitate traje tokom sesije i u listama je označena sa **(this session)**. Učitavanje datoteke čiji je naziv mašine već zauzet, a tekst joj je drugačiji, odbija se i original ostaje dostupan. Pojedinačna datoteka mašine ili postprocesora veća od 32 MiB odbija se prije nego što je preglednik pročita. Na mašini koja okreće obradak na obrtnoj osi ova stranica navodi i koordinatni početak WCS-a postavke mjeren od pivota obrtne ose, koji je potreban postprocesoru: pogledajte [Zakretanje pri indeksiranju](@/guide/multi-axis/checks.md#index-swing).
 - {{ <icon name="act-post" /> }} **Post:** postprocesor s kojim postavka zapisuje izlaz: ugrađeni postprocesor ili **Load post (.cps)** za vlastitu skriptu.
 - {{ <icon name="tree-fixture" /> }} **Fixtures:** škripci, stege i druge stezne naprave za stezanje obratka, uvezene ili postavljene iz biblioteke steznih naprava. Pogledajte [Stezanje obratka i stezne naprave](@/guide/set-up/workholding.md).
 - {{ <icon name="tools" /> }} **Tool list:** alati koje koriste operacije ove postavke, po redoslijedu izmjene.
 
-![Pregled CamCraft postavke koji prikazuje stablo preglednika, dio, konturu pripremka, nultu tačku obratka i generisane 2D putanje alata](../../../images/guide/setup-overview.png)
+![Pregled CamCraft postavke koji prikazuje stablo preglednika, dio, konturu pripremka, nultu tačku radnog predmeta i generisane 2D putanje alata](../../../images/guide/setup-overview.png)
 
 ## Grupe u pregledniku
 
@@ -41,7 +41,7 @@ Grupe se čuvaju u datoteci projekta, a datoteka bez grupa ostaje nepromijenjena
 
 DXF crtež je profil na pripremku jedne postavke, a ne solid model. Prvo kreirajte pripremak. Na stranici **Stock** otvorite **DXF profiles** i odaberite **Add DXF profile…**. U desktop aplikaciji možete i prevući jednu `.dxf` datoteku na prozor da je uvezete na pripremak aktivne postavke. Prevlačenje bez pripremka se odbija: "make a stock first (Setup > Stock)" (prvo napravite pripremak). Prevlačenje u pregledniku se odbija; za ovaj postupak koristite desktop aplikaciju.
 
-Komande za automatizaciju `import_dxf` (MCP) i `cam.importDxf(path, { setup, units, join_tol, name })` (skripta) postavljaju ga na gornju stranu pripremka u ishodištu pripremka. Za pripremak u obliku kvadra i cilindra to ishodište je XY središte. Pripremak kojem se promijeni položaj ili veličina nosi svoj profil sa sobom.
+Komande za automatizaciju `import_dxf` (MCP) i `cam.importDxf(path, { setup, units, join_tol, name })` (skripta) postavljaju ga na gornju stranu pripremka u koordinatnom početku pripremka. Za pripremak u obliku kvadra i cilindra taj koordinatni početak je XY središte. Pripremak kojem se promijeni položaj ili veličina nosi svoj profil sa sobom.
 
 Svaki red profila ima **Profile X**, **Profile Y** i **Profile angle (deg)**. Odaberite **Place profile** da primijenite položaj, **Hide profile** ili **Show profile** da promijenite vidljivost ili **Delete profile** da ga uklonite. Na primjer, X 10 mm, Y 5 mm i ugao 90 postavljaju crtež 10 mm poprijeko i 5 mm uzduž po licu pripremka, zakrenut za četvrtinu okreta. Odgovarajuća komanda za automatizaciju je `move_dxf_profile`. Profil ostaje na tom licu; nema nezavisno pomjeranje po Z. Uvoz, postavljanje i brisanje mogu se poništiti; skrivanje je stanje prikaza.
 
@@ -53,7 +53,7 @@ Dvije greške u crtežu više ne uzrokuju gubitak cijele konture. Ponovljeni vrh
 
 Uvoz DXF-a razlaže blokove. Svaki INSERT postavlja linije, lukove, kružnice, splajnove i elipse svog bloka. Postavljanje može pomjeriti, okrenuti, skalirati i zrcaliti blok te ga može ponoviti u redovima i kolonama. Ugniježđeni blokovi čitaju se do 8 nivoa. Nejednaka mjerila, kao i splajnovi i elipse u svakoj postavljenoj veličini, pretvaraju se u tangentne lukove s odstupanjem unutar 1 µm. Blok koji sadrži samog sebe, blok koji nedostaje i previše kopija odbijaju se uz poruku koja ih imenuje. Oštećena datoteka koja skriva zapis MPOLYGON ili zapis 3D površine u sekciji bez geometrije odbija se, a ne čita se bez tog zapisa.
 
-**Podržane operacije:** 2D Contour, 2D Chamfer, Trace i operacija graviranja Engrave mogu generisati putanje iz cijelog profila ili iz odabranih lanaca ili slojeva. Chamfer zahtijeva zatvorene lance. Operacija džepa 2D Pocket te operacije 2D Adaptive i 2D Offset zahtijevaju odabrane zatvorene lance ili slojeve i odbijaju cijeli profil kao izvor. Operacije žlijeba Slot i trohoidnog žlijeba Trochoidal slot zahtijevaju jedan odabrani lanac; Wire Contour zahtijeva jedan odabrani zatvoreni lanac. Svaka vrsta zadržava vlastite provjere alata, pripremka i geometrije. Ostale vrste odbijaju generisanje iz profila uz poruku koja ih imenuje. Za preostala ograničenja glodanja pogledajte [DXF profili](@/guide/operations/operations-2d.md#dxf-profiles). 3D operacija zahtijeva solid model. Visine vrha i dna modela nemaju vrijednost za profil; koristite reference na pripremak ili fiksne reference.
+**Podržane operacije:** 2D Contour, 2D Chamfer, Trace i operacija graviranja Engrave mogu generisati putanje iz cijelog profila ili iz odabranih lanaca ili slojeva. Chamfer zahtijeva zatvorene lance. Operacija džepa 2D Pocket te operacije 2D Adaptive i 2D Offset zahtijevaju odabrane zatvorene lance ili slojeve i odbijaju cijeli profil kao izvor. Operacije kanala Slot i trohoidnog kanala Trochoidal slot zahtijevaju jedan odabrani lanac; Wire Contour zahtijeva jedan odabrani zatvoreni lanac. Svaka vrsta zadržava vlastite provjere alata, pripremka i geometrije. Ostale vrste odbijaju generisanje iz profila uz poruku koja ih imenuje. Za preostala ograničenja glodanja pogledajte [DXF profili](@/guide/operations/operations-2d.md#dxf-profiles). 3D operacija zahtijeva solid model. Visine vrha i dna modela nemaju vrijednost za profil; koristite reference na pripremak ili fiksne reference.
 
 **Nekompatibilna promjena datoteke:** profili zahtijevaju verziju formata projekta 71 ili noviju. Verzija programa koja čita samo verziju 70 ili stariju odbija noviju datoteku umjesto da otvori postavku bez njenih profila. Sačuvajte stariju kopiju ako se budete trebali vratiti na stariju verziju programa.
 
@@ -61,7 +61,7 @@ Uvoz DXF-a razlaže blokove. Svaki INSERT postavlja linije, lukove, kružnice, s
 
 Konturni tekst pravi zatvorene oblike slova u **TrueType** fontu. Razlikuje se od jednolinijskih poteza koji se koriste za graviranje teksta. Unutrašnja petlja slova, kao što je otvor u slovu O, ostaje otvor. Oblici se spremaju u projekat kao profil na gornjoj površini pripremka postavke; font nije potreban za ponovno otvaranje tog profila.
 
-Još ne postoji dijalog za konturne fontove niti birač fontova u desktop aplikaciji. Prvo napravite pripremak, a zatim pomoću [MCP agenta](@/guide/automate/mcp.md) povezanog s aplikacijom pozovite `insert_outline_text`. Na primjer, argumenti alata navedeni u nastavku postavljaju lijevi kraj osnovne linije teksta 10 mm poprijeko i 5 mm uzduž gornje površine pripremka od njegovog ishodišta. Zamijenite putanju do fonta datotekom na računaru na kojem radi CamCraft:
+Još ne postoji dijalog za konturne fontove niti birač fontova u desktop aplikaciji. Prvo napravite pripremak, a zatim pomoću [MCP agenta](@/guide/automate/mcp.md) povezanog s aplikacijom pozovite `insert_outline_text`. Na primjer, argumenti alata navedeni u nastavku postavljaju lijevi kraj osnovne linije teksta 10 mm poprijeko i 5 mm uzduž gornje površine pripremka od njegovog koordinatnog početka. Zamijenite putanju do fonta datotekom na računaru na kojem radi CamCraft:
 
 ```json
 {
@@ -77,7 +77,7 @@ Još ne postoji dijalog za konturne fontove niti birač fontova u desktop aplika
 
 `height` je visina velikih slova fonta u mm, od 0.5 do 1000. `angle` okreće osnovnu liniju suprotno od kazaljke na satu, u stepenima, gledano odozgo. `letter_spacing` dodaje razmak u mm između slova. Koristite datoteku `.ttf` ili datoteku `.otf` s TrueType konturama. CFF konture, kolekcije fontova, znakovi koji nedostaju, konture koje se sijeku ili dodiruju i prazan tekst odbijaju se uz poruku koja ih imenuje. Postavka mora imati pripremak.
 
-Rezultat se pojavljuje uz ostale **DXF profiles** na stranici Stock. Koristite **Profile X**, **Profile Y**, **Profile angle (deg)** i **Place profile** da ga pomjerite kako je gore opisano. Umetanje je jedan korak za poništavanje. Spremanjem projekta čuvaju se zatvoreni oblici. Gore navedene podržane operacije s profilima i njihova ograničenja vrijede i za konturni tekst, uključujući pravilo o preklapanju uzorkovanih područja za 2D Chamfer. Na primjer, 2D Contour može pratiti konturu slova ili 2D Chamfer može oboriti njen zatvoreni rub; nijedna od tih operacija ne tretira konturu kao solid dio niti daje dozvolu za rez u dijelu koji se zadržava. Operacija džepa 2D Pocket, Adaptive ili Offset čisti odabrane zatvorene lance slova. Unutrašnja petlja slova (na primjer u "O") je otok samo ako je i ona odabrana.
+Rezultat se pojavljuje uz ostale **DXF profiles** na stranici Stock. Koristite **Profile X**, **Profile Y**, **Profile angle (deg)** i **Place profile** da ga pomjerite kako je gore opisano. Umetanje je jedan korak za poništavanje. Spremanjem projekta čuvaju se zatvoreni oblici. Gore navedene podržane operacije s profilima i njihova ograničenja vrijede i za konturni tekst, uključujući pravilo o preklapanju uzorkovanih područja za 2D Chamfer. Na primjer, 2D Contour može pratiti konturu slova ili 2D Chamfer može oboriti njen zatvoreni rub; nijedna od tih operacija ne tretira konturu kao solid dio niti daje dozvolu za rez u dijelu koji se zadržava. Operacija džepa 2D Pocket, Adaptive ili Offset čisti odabrane zatvorene lance slova. Unutrašnja petlja slova (na primjer u "O") je ostrvo samo ako je i ona odabrana.
 
 ## Uneseni tekst za graviranje
 
@@ -97,17 +97,17 @@ Da biste zaustavili ažuriranja, kliknite desnom tipkom miša na model u pregled
 
 <a id="work-offset"></a>
 
-## Nulta tačka obratka
+## Nulta tačka radnog predmeta
 
-Svaka postavka ima jedan {{ <icon name="tree-wcs" /> }} radni koordinatni sistem. G54 do G59 samo je oznaka koju postprocesor za njega zapisuje. Visine koje se mjere od nulte tačke obratka čitaju nultu tačku obratka te postavke.
+Svaka postavka ima jedan {{ <icon name="tree-wcs" /> }} radni koordinatni sistem. G54 do G59 samo je oznaka koju postprocesor za njega zapisuje. Visine koje se mjere od nulte tačke radnog predmeta čitaju nultu tačku radnog predmeta te postavke.
 
-Na stranici koordinatnog sistema obratka (WCS), **Pick markers in viewport** prihvata markere kvadra, uglove dijela i centre kružnih ivica. Marker kvadra ima prednost kada se tačke preklapaju. Klik na ugao dijela postavlja ishodište na to mjesto; kružna ivica daje svoj centar.
+Na stranici koordinatnog sistema obratka (WCS), **Pick markers in viewport** prihvata markere kvadra, uglove dijela i centre kružnih ivica. Marker kvadra ima prednost kada se tačke preklapaju. Klik na ugao dijela postavlja koordinatni početak na to mjesto; kružna ivica daje svoj centar.
 
-Na postavci za glodanje stranica koordinatnog sistema obratka (WCS) onemogućava **Tilt about X (roll)**, **Tilt about Y (pitch)** i dugmad **Turn X+**, **Turn X-**, **Turn Y+** i **Turn Y-**, jer se pri glodanju rez izvodi duž Z ose mašine, a generisanje odbija nultu tačku obratka koja je nagnuta u odnosu na Z osu. Napomena upućuje na **Part alignment** na stranici Setup, koje umjesto toga okreće dio. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** i **Level** ostaju aktivni. **Set origin** u podnožju stranice, pored **Close**, primjenjuje upisano ishodište. Na tokarskom stroju polja za naginjanje i svih šest dugmadi za okretanje ostaju aktivni. Ako je postojeća nulta tačka obratka za glodanje već nagnuta, stranica upozorava da će je generisanje odbiti: kliknite **Level**, a zatim okrenite dio pomoću Part alignment.
+Na postavci za glodanje stranica koordinatnog sistema obratka (WCS) onemogućava **Tilt about X (roll)**, **Tilt about Y (pitch)** i dugmad **Turn X+**, **Turn X-**, **Turn Y+** i **Turn Y-**, jer se pri glodanju rez izvodi duž Z ose mašine, a generisanje odbija nultu tačku radnog predmeta koja je nagnuta u odnosu na Z osu. Napomena upućuje na **Part alignment** na stranici Setup, koje umjesto toga okreće dio. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** i **Level** ostaju aktivni. **Set origin** u podnožju stranice, pored **Close**, primjenjuje upisani koordinatni početak. Na tokarskom stroju polja za naginjanje i svih šest dugmadi za okretanje ostaju aktivni. Ako je postojeća nulta tačka radnog predmeta za glodanje već nagnuta, stranica upozorava da će je generisanje odbiti: kliknite **Level**, a zatim okrenite dio pomoću Part alignment.
 
-Komande za poravnanje u postavci mogu poravnati dio prema licima, osama, trima tačkama ili zidu cilindra. Za cilindar odaberite **Pick wall**, izaberite njegov zakrivljeni zid, odaberite ciljnu osu i, po želji, ugao ili obrtanje, a zatim odaberite **Apply cylinder**. **Place origin** može koristiti okvir pripremka, okvir modela ili izabrani vrh, pri čemu zadržava rotaciju koordinatnog sistema obratka. Ove izmjene mogu se poništiti. MCP nudi iste komande za cilindar i ishodište.
+Komande za poravnanje u postavci mogu poravnati dio prema licima, osama, trima tačkama ili stijenci cilindra. Za cilindar odaberite **Pick wall**, izaberite njegovu zakrivljenu stijenku, odaberite ciljnu osu i, po želji, ugao ili obrtanje, a zatim odaberite **Apply cylinder**. **Place origin** može koristiti okvir pripremka, okvir modela ili izabrani vrh, pri čemu zadržava rotaciju koordinatnog sistema obratka. Ove izmjene mogu se poništiti. MCP nudi iste komande za cilindar i koordinatni početak.
 
-Kada je neka osa nulte tačke obratka obrnuta, stranica koordinatnog sistema obratka prikazuje odbijanje postprocesora za to obrtanje, ako ga postprocesor odbija. Stranica navodi da je program preslikan kao u ogledalu samo kada postprocesor dopušta to obrtanje. Ako nijedna osa nije obrnuta, stranica ne prikazuje napomenu o obrtanju.
+Kada je neka osa nulte tačke radnog predmeta obrnuta, stranica koordinatnog sistema obratka prikazuje odbijanje postprocesora za to obrtanje, ako ga postprocesor odbija. Stranica navodi da je program preslikan kao u ogledalu samo kada postprocesor dopušta to obrtanje. Ako nijedna osa nije obrnuta, stranica ne prikazuje napomenu o obrtanju.
 
 Operacije Face, Contour, Pocket i 2D Adaptive mogu generisati izabrane elemente u poravnatoj postavci za glodanje. **3D Pocket**, **3D Adaptive** i **3D Finish** također rade u njoj, uključujući kontrole područja i izabrane granice u koordinatnom okviru postavke. Dodatne kontrole područja kod 2D vrsta, zakretanje u kombinaciji s izborima i neprovjerene vrste operacija i dalje dobijaju odbijanja u kojima su imenovani. Svaki izbor zadržite uz postavku kojoj je namijenjen; promjena poravnanja čini pogođene putanje alata zastarjelim.
 
@@ -115,7 +115,7 @@ Operacije Face, Contour, Pocket i 2D Adaptive mogu generisati izabrane elemente 
 
 ## Prenošenje pripremka u sljedeću postavku
 
-**New setup** s uključenom opcijom **Carry stock and WCS over** započinje novu postavku od kopije pripremka i položaja nulte tačke obratka iz aktivne postavke; premjestite kopiju tako da opisuje kako je dio ponovo stegnut.
+**New setup** s uključenom opcijom **Carry stock and WCS over** započinje novu postavku od kopije pripremka i položaja nulte tačke radnog predmeta iz aktivne postavke; premjestite kopiju tako da opisuje kako je dio ponovo stegnut.
 
 Kopija se pravi jedanput. Ako se pripremak prve postavke kasnije poveća, a nova postavka i dalje koristi vlastitu, neizmijenjenu kopiju, postprocesiranje se blokira: poruka imenuje obje postavke i navodi koliko veći pripremak seže izvan kopije. Ponovo zadajte pripremak nove postavke ili ga pustite da preuzme ono što ostavi postavka prije nje. Kopija kopije poredi se s prvim pripremkom od kojeg potiče. Pripremak koji sami zadate ne poredi se.
 
@@ -125,7 +125,7 @@ Bočna postavka može prenijeti raniji pripremak kroz bilo koju rotaciju oko X, 
 
 Kada je historija rezova prevelika da bi se tačno pročitala (broj stupaca pomnožen s brojem rezova prelazi deset miliona), kao poslije grube obrade cijelog modela, bočna postavka prenosi se kao omotač stupaca i ne odbija se. Omotač nikada nije manji od tijela, a na zarotiranom licu veći je najviše za jednu ćeliju, dok se rezovi poslije rotacije upisuju u stupce. Sljedeća postavka više se ne ocjenjuje prema sirovom bloku, pa njene provjere držača alata i drške ne označavaju neobrađeni materijal kao dio. Svako drugo odbijanje tačnog čitanja, kao što je geometrija s beskonačnim ili nevažećim vrijednostima, i dalje se javlja uz poruku koja ga imenuje.
 
-Pripremak u obliku kvadra koji čuva svoju historiju rezova pri bočnoj rotaciji, bila ona četvrtina okreta ili ne, zadržava i obrađene zidove i šupljine, a ne samo visine stupaca. Prenošenje čuva geometriju prostora koji je alat prešao i čita zasebne intervale materijala duž novih stupaca, a kasniji rezovi, obrezivanja pripremka i dalje rotacije ih zadržavaju. Provjere steznih naprava koriste te intervale, pa stezna naprava može dodirivati završno obrađen zid ili stajati u šupljini bez lažnog sudara. Kasniji rez kroz dio i dalje se otkriva.
+Pripremak u obliku kvadra koji čuva svoju historiju rezova pri bočnoj rotaciji, bila ona četvrtina okreta ili ne, zadržava i obrađene stijenke i šupljine, a ne samo visine stupaca. Prenošenje čuva geometriju prostora koji je alat prešao i čita zasebne intervale materijala duž novih stupaca, a kasniji rezovi, obrezivanja pripremka i dalje rotacije ih zadržavaju. Provjere steznih naprava koriste te intervale, pa stezna naprava može dodirivati završno obrađenu stijenku ili stajati u šupljini bez lažnog sudara. Kasniji rez kroz dio i dalje se otkriva.
 
 Ocjena zadržava neželjeno zasijecanje napravljeno prije rotacije, čak i ako ga taj omotač skriva u novom pogledu. Prije nego što zadrži neželjena zasijecanja, ona uračunava deklarirana skošenja, skidanja srha i oznake postavke koja se napušta, uključujući i slučaj kada sljedeća postavka počinje od novog bloka. Rez dublji od deklarirane završne obrade ostaje neželjeno zasijecanje; kasnija postavka ne može ga izbrisati.
 
@@ -152,7 +152,7 @@ Izvan tog opsega potpuna provjera neželjenog zasijecanja ostaje na snazi.
 
 Na stranici **Setups** (**Setup > Setups**) kliknite **Guided setup…** da otvorite prozor **Vođeno postavljanje: nova postavka**. On vodi kroz četiri koraka (ili dva kada je **Set stock and WCS now** isključeno), te pravi i aktivira novu postavku u jednom koraku koji se može poništiti:
 
-1. **Machine**: odaberite **Machine** i **Post processor** za ovu postavku, bez promjene mašine dokumenta ili bilo koje druge postavke. Lista **Post processor** sadrži postprocesore koji podržavaju izabranu mašinu i počinje vlastitim postprocesorom iz datoteke s opisom mašine (kada je to ugrađeni postprocesor koji podržava mašinu i razlikuje se od postprocesora dokumenta). Isključite **Set stock and WCS now** (uključeno po zadanom) da preskočite stranice za pripremak i ishodište obratka: postavka tada koristi zadane vrijednosti, a ranije upisani blok ili ishodište ne primjenjuju se.
+1. **Machine**: odaberite **Machine** i **Post processor** za ovu postavku, bez promjene mašine dokumenta ili bilo koje druge postavke. Lista **Post processor** sadrži postprocesore koji podržavaju izabranu mašinu i počinje vlastitim postprocesorom iz datoteke s opisom mašine (kada je to ugrađeni postprocesor koji podržava mašinu i razlikuje se od postprocesora dokumenta). Isključite **Set stock and WCS now** (uključeno po zadanom) da preskočite stranice za pripremak i koordinatni početak obratka: postavka tada koristi zadane vrijednosti, a ranije upisani blok ili koordinatni početak ne primjenjuju se.
 2. **Stock**: uključite **Replace stock with a block** (prva postavka) ili **Define a block** (kasnija postavka) da postavite blok poravnat s osama pomoću **X size**, **Y size**, **Z size**, **Centre X**, **Centre Y** i **Bottom Z**.
 3. **Work origin**: uključite **Place the origin at XYZ** da zadate **Origin X**, **Origin Y** i **Origin Z** uz zadržavanje postojeće orijentacije (za izbor u prikazu ili promjene orijentacije koristite uobičajeni uređivač).
 4. **Review**: provjerava sažetak postavke prije **Finish**. Kada pravite prvu postavku, a postoje nedodijeljene operacije, za nastavak uključite **I understand these changes affect unassigned operations**.

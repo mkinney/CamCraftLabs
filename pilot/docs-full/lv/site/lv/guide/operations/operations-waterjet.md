@@ -42,7 +42,7 @@ Zilā krāsa rāda operācijas gājienu; oranža raustīta līnija rāda pieeju 
 | Augstumi | Drošais augstums (strūkla izslēgta) / loksnes augša / loksnes apakša | no uzstādījuma |
 | Gājieni | Noturēt ar materiāla tiltiņiem | izslēgts |
 | Lead in / Lead out | Pieejas un atvirzīšanas kustību forma | Loks |
-| Lead in / Lead out | Pieejas garums / Atvirzīšanas garums | 3 / 2 |
+| Lead in / Lead out | Pievirzīšanas garums / Atvirzīšanas garums | 3 / 2 |
 | Padeves | Griešanas padeve | 100 |
 | Padeves | Caurduršanas laiks / abrazīva aizture | 1 / 0 |
 

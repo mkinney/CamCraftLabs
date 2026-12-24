@@ -1,6 +1,6 @@
 +++
 title = "Uzdevuma uzstādīšana"
-description = "Importējiet modeli un definējiet sagatavi, sagataves nulles punktu, sagataves nostiprināšanu un griezējinstrumentus."
+description = "Importējiet modeli un definējiet sagatavi, darba koordinātu sistēmas nulles punktu, sagataves nostiprināšanu un griezējinstrumentus."
 sort_by = "weight"
 weight = 2
 +++
@@ -13,7 +13,7 @@ weight = 2
 
 Sāciet ar [modeļa importu un sagatavi](@/guide/getting-started/first-run.md#a-first-toolpath). Pirms tāda modeļa importēšanas, kura failā nav norādīta mērvienība, izlasiet [Mērvienības un koordinātas](@/guide/reference/units-and-coordinates.md).
 
-[Uzstādījumi](@/guide/set-up/setups.md) paskaidro, kā sagatave, darbgalds un postprocesors pieder katram uzstādījumam. Novietojiet tā [sagataves nulles punktu](@/guide/set-up/setups.md#work-offset), pēc tam definējiet [sagataves nostiprināšanu](@/guide/set-up/workholding.md) un [griezējinstrumentus](@/guide/set-up/tools.md). Par otro uzstādījumu izlasiet, kā [pārnest sagatavi tālāk](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Uzstādījumi](@/guide/set-up/setups.md) paskaidro, kā sagatave, darbgalds un postprocesors pieder katram uzstādījumam. Novietojiet tā [darba koordinātu sistēmas nulles punktu](@/guide/set-up/setups.md#work-offset), pēc tam definējiet [sagataves nostiprināšanu](@/guide/set-up/workholding.md) un [griezējinstrumentus](@/guide/set-up/tools.md). Par otro uzstādījumu izlasiet, kā [pārnest sagatavi tālāk](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 
