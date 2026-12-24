@@ -14,15 +14,71 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like: see "Read 3". Then `build` and `check` again.
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|
-| docs/user-guide | 58 | 58 | 0 | 2 / 2 (4) | 2 / 0 (2) | 2 / 11 |
-| site/content | 4698 | 4697 | 1 | 55 / 126 (181) | 12 / 28 (40) | 8 / 459 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|
+| docs/user-guide | 58 | 58 | 0 | 2 / 2 (4) | 2 / 0 (2) | 0 / 9 (7) | 2 / 11 |
+| site/content | 4698 | 4698 | 0 | 55 / 126 (181) | 12 / 28 (40) | 1 / 425 (396) | 8 / 459 |
+
+The read 3 column has what the readers named, and in brackets how many of these were applied. The first version of this table
+had 1 segment of `site/content` still refused. `status` gives 0 segments to translate and `build` leaves 0 in English, so
+no segment is open.
+
+## Read 3
+
+A third meaning read (2026-12-24) by 44 Claude Opus readers (`claude -p`) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, `only`, `not`, `never`, `must`,
+  an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision. That is 3522 of the
+  5227 segments (310 of `docs/user-guide`, 3212 of `site/content`), in 44 parts of about 80, one reader for each part. Each
+  reader had `rules.md` and a list of returning errors. A script checked that each answer names every segment of its part as
+  read.
+- **Result:** 435 segments named, 1 of class A and 434 of class B. The agent that ran the read compared each correction with
+  the English: 403 were applied (1 A, 402 B; 6 of them were reworded first) and 32 were not. No text was refused by `apply`.
+- **No read 4:** the limit is more than 10 of class A, and read 3 has 1.
+
+| Applied | A | B | Segments |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 1 | 402 | 403 |
+| Same faults in more segments, found by a search of all 5227 | 0 | 100 | 100 |
+
+- **A, a limit that was reversed** (operations-2d, the Bore page): a ramp or helix entry works down to a hole 0.025 mm wider
+  than the tool. The text read as an upper limit; now it is `cel puțin`, at least.
+- **B, setup** is most of the 402. It was `prindere` (the clamping) or `așezare`; now it is `amplasare`, the word of the
+  glossary (`data/glossary/README.md`, "Native review and `keep-english`"). `Prindere` stays for the clamping and the
+  workholding, and a placement is now `poziționare`.
+- **B, gouge** was `pătrundere`, which is also the plunge, or a notch (`crestare`); now `supraașchiere`.
+- **B, the post** as `postul` (a station) and to post as `a posta` (to publish); now `post-procesor` and `a post-procesa`,
+  with one spelling.
+- **B, others:** the sinker electrode as a piercing electrode; a clearance as play (`joc`) or as a relief (`degajare`); an
+  infeed as a feed; tapping as threading in general; a sheet on a router as a sheet of paper; the parts of a tool stack as
+  workpieces; "the top face" as the top face of the surface.
+- **Not applied (32):** 22 that changed `filă` to `punte` for a holding tab, 9 that changed `regim de așchiere` for an EDM
+  condition, and 1 that changed `caroiaj` for a mesh. The first two are the words of the native reviewer
+  (`ro-review.tsv`), and the last is the word of the glossary.
+
+Open for the native reader:
+
+- `filă` is the holding tab and also the tab of a page. A few segments, not changed here, already have `punte`.
+- `Regim de așchiere` for an EDM condition: other segments have `regim de prelucrare` or `regim de erodare`.
+- `Față a suprafeței` (the reviewer's word) and plain `față` are both used for the face of a model.
+- "Inch" has more than one word (`inci`, `inchi`, `inch`, `țoli`).
+
+Not read a third time: the 1705 segments that the script did not list; the search for the same faults did cover them. The
+100 texts of the search and the 6 reworded texts were checked by the agent that wrote them, not by another reader. This is
+not a native review.
 
 ## Glossary flags kept, with the reason
+
+Read 3 declared another sense in more uses (31 more than before), mostly `face` (a face of the model, `față`), `drill` (the
+operation, `găurire`), `part` (a component of a tool) and `travel` (the movement of the tool). It added one flag:
+
+- `site/content` c413e0d7849686a4: "plăcuței" is an inflection of "plăcuță", the short form that the glossary note allows; the longer term would add a material that the English does not give.
+
+The flags of the first run:
 
 - `docs/user-guide` 0a6aaadf6b265acc: blind: the glossary word 'gaură înfundată' names a blind hole; here it is a blind pocket, correctly 'buzunar înfundat' with the same adjective. (other sense: blind)
 - `docs/user-guide` c34b671e8f098525: table: 'mesei mașinii' is the genitive of the glossary word 'masa mașinii'; the checker missed the inflection.
@@ -125,7 +181,7 @@
 - `site/content` 58339866b53ee365: "barei" is the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` a3903513b4c80d63: "de-a lungul barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` 89951e0b827a12a1: "Axa barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
-- `site/content` b8f2c2bd656b2808: "fețe ale suprafeței" is the plural of the glossary term "față a suprafeței"; the checker missed the inflection. A native reviewer may prefer plain "fețe", as the term reads heavily here.
+- `site/content` b8f2c2bd656b2808: the faces are the four sides that the job cuts, now plain "fețe" (read 3), the plural of "față"; "fețe ale suprafeței" would say the faces of the surface.
 - `site/content` 337679a6fa0a1c9a: "capătul liber al barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` ffbbd380bb50da56: "capătul liber al barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` 6ecd9229bc20aa36: "laturi ale barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
@@ -133,7 +189,7 @@
 - `site/content` 55c37f14f3f08104: "partea de sus a barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` e5d16463c530232a: "axei sculei" is the genitive of the glossary term "axa sculei"; the checker missed the inflection.
 - `site/content` c2fd7778f261f6b2: "de-a lungul barei" uses the genitive of the glossary word "bară"; the checker missed the inflection.
-- `site/content` 991ef57916972bf1: "fețe ale suprafeței" is the plural of the glossary term "față a suprafeței"; the checker missed the inflection. A native reviewer may prefer plain "fețe", as the term reads heavily here.
+- `site/content` 991ef57916972bf1: the four faces of the part, now plain "fețe" (read 3), the plural of "față".
 - `site/content` 03b77aae04dbfdfa: "barei" is the genitive of the glossary word "bară"; the checker missed the inflection.
 - `site/content` ee43b1ea1101a629: The table here is the rotary table on the A axis ("masa rotativă"); "masa mașinii" is the fixed machine table and would be wrong. (other sense: table)
 - `site/content` b20a03cb6e885d0c: "barei" is the genitive of the glossary word "bară"; the checker missed the inflection.
@@ -338,7 +394,7 @@
 - `site/content` 0e2113782a3d0373: "Drill" is the name of the operation here, not the tool; "burghiu" means only the drill bit, and the operation is "găurire". (other sense: drill)
 - `site/content` 696f5ed22f4554a6: "a new Drill" is a new Drill operation, not a tool; "burghiu" means only the drill bit and would be wrong here. (other sense: drill)
 - `site/content` bbf42e05fbc80368: 'air' is the empty distance between the R plane and the hole mouth, not a tool cutting air at feed; 'spațiul gol' is correct and 'așchiere în gol' would name a motion that the English does not mention. (other sense: air)
-- `site/content` 2ec17b3945effd48: 'holder clearance' is the gap between the tool holder and the part, not a safe height for rapid moves; 'jocul de siguranță al portsculei' is correct and 'înălțime de lucru sigură' would be a wrong height. (other sense: clearance)
+- `site/content` 2ec17b3945effd48: 'holder clearance' is the gap between the tool holder and the part, not a safe height for rapid moves; 'distanța liberă a portsculei' (read 3) is correct and 'înălțime de lucru sigură' would be a wrong height. (other sense: clearance)
 - `site/content` fd7933ddaaad1f07: 'cut' is a verb here (and the adjective 'uncut'), the glossary row is the noun; the text uses the matching verb of 'așchiere': 'așchiază', 'neașchiat'. (other sense: cut)
 - `site/content` 6bec3b4761a539f0: 'cuts one floor circle' is a verb, the glossary row is the noun; the text uses the matching verb of 'așchiere': 'așchiază'. (other sense: cut)
 - `site/content` 9e149e04038ba048: The glossary words are already there in the plural, which the checker missed: 'suprafețele' (suprafață) and 'fețe ale suprafețelor' (față a suprafeței).
@@ -481,7 +537,7 @@
 - `site/content` 090f2e6b6c565f4c: "plăcuței" is an inflection of "plăcuță", the short form that the glossary note allows.
 - `site/content` 02e9c0f8f102370b: "plăcuței" and "plăcuțe" are inflections of "plăcuță", the short form that the glossary note allows.
 - `site/content` cb56936ecb42a1f2: "plăcuței" is an inflection of the allowed short form "plăcuță", and "axei" is the genitive of the glossary word "axă".
-- `site/content` 7b2a393e3c942ce4: "plăcuță", "plăcuțele" and "plăcuței" are the allowed short form and its inflections. Outside this flag: "(1 to 8)" still has the English word "to".
+- `site/content` 7b2a393e3c942ce4: "plăcuță", "plăcuțele" and "plăcuței" are the allowed short form and its inflections.
 - `site/content` 5394f983c31bb89d: "plăcuțe" is an inflection of "plăcuță", the short form that the glossary note allows.
 - `site/content` 8c6f13abb552d84f: Plasma cutting removes no chips, so 'așchiere' (chip-forming machining) is the wrong technical sense; 'date de tăiere' is correct for cut feed, kerf, pierce and height data. (other sense: cutting data)
 - `site/content` 9c2251283e5712a8: The text already uses the glossary term in the plural: 'Numerele sculelor' is the plural of 'numărul sculei'.
@@ -497,8 +553,8 @@
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 894 uses, 744 ok, 121 other sense, 29 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 11897 uses, 10187 ok, 1416 other sense, 294 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 894 uses, 742 ok, 123 other sense, 29 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 11897 uses, 10157 ok, 1445 other sense, 295 violations.
 
 ## Time and tokens
 
@@ -509,5 +565,6 @@
 | read1 | 95 | 380 | 2126535 | 2724210 | 170938 | 20.98 | 25 |
 | read2 | 95 | 380 | 2051051 | 2705977 | 120865 | 19.37 | 20 |
 | retry | 11 | 44 | 74563 | 161613 | 10547 | 0.42 | 1 |
+| read3 | 44 | 88 | 1278937 | 113837 | 299806 | 16.25 | not recorded |
 
-Wall time: 2026-12-23 08:36 PST to 2026-12-23 09:37 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time without read 3: 2026-12-23 08:36 PST to 2026-12-23 09:37 PST. List price is what the tokens would cost on the API; the run used a subscription.

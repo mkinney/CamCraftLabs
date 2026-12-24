@@ -84,7 +84,7 @@
 | `close_hover` | Umplerea la trecerea cursorului peste butonul de închidere al unei ferestre flotante |
 | `close_ink` | Crucea de pe un buton de închidere peste care trece cursorul |
 
-O temă nu setează culorile care poartă o semnificație: culorile de verdict ale unei simulări (curat, material rămas, supratăiere, neevaluat), tipurile de mișcare (avans, deplasare rapidă, pătrundere), selecția, rolurile de limitare și textul de avertisment, eroare și lipsă al paginilor. Fiecare mod de vedere cromatică (Preferințe de vizualizare) are propriul set fix, iar fiecare set este testat astfel încât aceste culori să rămână distincte pentru acel ochi. Un fișier de temă cu o astfel de cheie este refuzat cu "unknown token" (simbol necunoscut).
+O temă nu setează culorile care poartă o semnificație: culorile de verdict ale unei simulări (curat, material rămas, supraașchiere, neevaluat), tipurile de mișcare (avans, deplasare rapidă, pătrundere), selecția, rolurile limitărilor și textul de avertisment, eroare și lipsă al paginilor. Fiecare mod de vedere cromatică (Preferințe de vizualizare) are propriul set fix, iar fiecare set este testat astfel încât aceste culori să rămână distincte pentru acel ochi. Un fișier de temă cu o astfel de cheie este refuzat cu "unknown token" (simbol necunoscut).
 
 ## Geometrie (`geometry`, în puncte)
 

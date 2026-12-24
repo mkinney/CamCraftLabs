@@ -14,11 +14,11 @@ Această pagină este referința pentru **Profil cu jet de apă**, singurul tip 
 
 Lungimile sunt în mm (în inch într-un document în inch), avansurile în mm/min (in/min), timpii în secunde.
 
-Albastrul arată cursa operației; portocaliul întrerupt arată apropierea și retragerea; griul arată piesa de prelucrat. Aceste scheme nu sunt trasee NC generate și nu sunt la scară.
+Albastrul arată deplasarea sculei în operație; portocaliul întrerupt arată apropierea și retragerea; griul arată piesa de prelucrat. Aceste scheme nu sunt trasee NC generate și nu sunt la scară.
 
 ## Mașina, scula și post-procesorul
 
-**O mașină cu jet de apă.** Waterjet Profile are nevoie de o prindere a cărei mașină este o mașină cu jet de apă (consultați [Mașini](@/guide/check-and-post/machines.md)).
+**O mașină cu jet de apă.** Waterjet Profile are nevoie de o amplasare a cărei mașină este o mașină cu jet de apă (consultați [Mașini](@/guide/check-and-post/machines.md)).
 
 **O duză.** Scula este o **Waterjet nozzle**, iar diametrul ei este lățimea tăieturii. Alt tip de sculă este refuzat ("a waterjet profile mounts a waterjet nozzle, not a ... - its diameter is the kerf width") (un profil cu jet de apă folosește o duză de jet de apă, nu altă sculă; diametrul ei este lățimea tăieturii).
 
@@ -39,7 +39,7 @@ Albastrul arată cursa operației; portocaliul întrerupt arată apropierea și 
 | Geometrie | Direcție | Exterior CW, găuri CCW; sau Inversat: exterior CCW, găuri CW |
 | Geometrie | Partea pentru tronsonul deschis | Pe linia de centru |
 | Geometrie | Trimite arcele ca linii | dezactivat (toleranță pentru linii 0.01 când este activat) |
-| Înălțimi | Înălțime de lucru sigură (jet oprit) / Partea de sus a tablei / Partea de jos a tablei | din prindere |
+| Înălțimi | Înălțime de lucru sigură (jet oprit) / Partea de sus a tablei / Partea de jos a tablei | din amplasare |
 | Treceri | Susținere cu file | dezactivat |
 | Apropiere / Îndepărtare | Forma mișcării lead | Arc |
 | Apropiere / Îndepărtare | Lungimea de apropiere / Lungimea de îndepărtare | 3 / 2 |

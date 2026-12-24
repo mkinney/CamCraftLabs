@@ -81,7 +81,7 @@ $ echo $?
 2
 ```
 
-## Generarea și postprocesarea unui proiect
+## Generarea și post-procesarea unui proiect
 
 `process` încarcă un proiect (`.cc` sau un `.camproj` mai vechi), îi generează traseele sculei, execută aceleași verificări ca Post și, cu `-o`, scrie programul NC. Cu `-o`, `--post-option <key=value>` suprascrie o opțiune a scriptului de post-procesor; repetați-o pentru mai multe opțiuni.
 
@@ -117,26 +117,26 @@ $ echo $?
 
 ## Exportul unei lucrări de simulare
 
-O lucrare de simulare conține ce îi trebuie unei simulări pentru o prindere: piesa, semifabricatul, elementele de prindere a piesei, sculele și traseul planificat al sculei pentru fiecare operație. Este un director `camcraft.sim-bundle.v1`.
+O lucrare de simulare conține ce îi trebuie unei simulări pentru o amplasare: piesa, semifabricatul, elementele de prindere a piesei, sculele și traseul planificat al sculei pentru fiecare operație. Este un director `camcraft.sim-bundle.v1`.
 
 ```text
 camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 ```
 
-`--setup` indică prinderea și este necesar când proiectul are mai multe. Directorul trebuie să fie nou sau gol. Traseele sculei trebuie să fie generate și actuale: `sim-job` nu generează. Ieșire: 0 scris, 1 refuzat, 2 eroare de utilizare.
+`--setup` indică amplasarea și este necesar când proiectul are mai multe. Directorul trebuie să fie nou sau gol. Traseele sculei trebuie să fie generate și actuale: `sim-job` nu generează. Ieșire: 0 scris, 1 refuzat, 2 eroare de utilizare.
 
 | Fișier | Conținut |
 |---|---|
 | `setup.json` | manifestul, originea work offset-ului și, pentru un paralelipiped sau un cilindru, semifabricatul analitic |
 | `tools.json` | sculele operațiilor: partea așchietoare, coada și portscula |
-| `part.stl` | piesa, orientată așa cum este fixată în prindere |
+| `part.stl` | piesa, orientată așa cum este fixată în amplasare |
 | `stock.stl` | semifabricatul, când nu este un paralelipiped aliniat cu axele sau un cilindru vertical |
-| `workholding/NN.stl` | dispozitivele de prindere ale prinderii respective și masa mașinii |
+| `workholding/NN.stl` | dispozitivele de prindere ale amplasării respective și masa mașinii |
 | `plan/NN.cl` | traseul centrului frezei pentru fiecare operație, în ordinea din program |
 
-Toate lungimile sunt în milimetri, în sistemul de coordonate al prinderii, inclusiv înălțimile Z din plan. O coordonată de program este o coordonată din prindere minus originea work offset-ului.
+Toate lungimile sunt în milimetri, în sistemul de coordonate al amplasării, inclusiv înălțimile Z din plan. O coordonată de program este o coordonată din amplasare minus originea work offset-ului.
 
-`sim-job` nu scrie nimic și indică motivul atunci când lucrarea nu poate reda fidel realitatea: un traseu al sculei învechit sau lipsă, lipsa semifabricatului sau a piesei, semifabricat rămas dintr-o prindere anterioară, o sculă alta decât o freză cilindrică frontală, sferică sau toroidală, o operație de strunjire, pe tablă, cu sârmă, înclinată sau cu axă rotativă, o matrice postprocesată ori un work offset rotit sau răsturnat. O lucrare descrie geometria și traseele. Nu este o dovadă că programul este lipsit de coliziuni.
+`sim-job` nu scrie nimic și indică motivul atunci când lucrarea nu poate reda fidel realitatea: un traseu al sculei învechit sau lipsă, lipsa semifabricatului sau a piesei, semifabricat rămas dintr-o amplasare anterioară, o sculă alta decât o freză cilindrică frontală, sferică sau toroidală, o operație de strunjire, pe tablă, cu sârmă, înclinată sau cu axă rotativă, o matrice post-procesată ori un work offset rotit sau răsturnat. O lucrare descrie geometria și traseele. Nu este o dovadă că programul este lipsit de coliziuni.
 
 <a id="run-a-script"></a>
 
@@ -168,7 +168,7 @@ $ echo $?
 
 (`cam.log` afișează fiecare argument pe un rând separat.) `importTools` primește modul `"add"`, `"update"` sau `"replace"`, opțional `holders`, opțional `format` (`"auto"`, `"camtools"`, `"pathpilot"` sau `"hurco"`) și opțional `units` (`"mm"` sau `"inch"`). `exportTools` primește, de asemenea, opțional `format` și `units` (sau detectează PathPilot `.csv` și Hurco `.TCM` după extensia din cale). Rezultatul său conține `warnings`: fiecare sculă pentru care un fișier Hurco `.TCM` omite lungimea de referință (gauge length). Citiți [Scule și biblioteci de scule](@/guide/set-up/tools.md) înainte de a înlocui o bibliotecă. Pagina respectivă explică formatele acceptate, numerele sculelor și refuzurile la import. Exportați o copie înainte de înlocuire dacă trebuie să păstrați biblioteca actuală.
 
-Generarea și postprocesarea unui proiect (`scratch/job.js`):
+Generarea și post-procesarea unui proiect (`scratch/job.js`):
 
 ```js
 var job = cam.load("examples/first-part.camproj");
@@ -196,12 +196,12 @@ $ echo $?
 | Cod | Semnificație | Observat în |
 |---|---|---|
 | 0 | reușit: rularea s-a încheiat și, pentru `process`, verificarea a trecut | toate rulările de mai sus |
-| 1 | refuzat sau eșuat: o postprocesare refuzată, un fișier lipsă, un nume de post-procesor necunoscut, o eroare de script | mai jos |
+| 1 | refuzat sau eșuat: o post-procesare refuzată, un fișier lipsă, un nume de post-procesor necunoscut, o eroare de script | mai jos |
 | 2 | eroare de utilizare: nicio comandă sau o comandă necunoscută, un argument lipsă, un fișier script care nu poate fi citit sau `--ui` cu mai multe ferestre și fără `--window` | mai jos |
 | 3 | numai `--ui`: nicio fereastră în execuție nu a răspuns (sau fișierele de legătură sunt învechite ori neconfirmate); nu s-a executat nimic | modul cu fereastră activă |
 | 4 | numai `--ui`: fereastra este ocupată cu alt apel; nu s-a executat nimic | modul cu fereastră activă |
 
-Refuzurile sunt afișate pe stderr, iar o postprocesare refuzată nu scrie niciun fișier.
+Refuzurile sunt afișate pe stderr, iar o post-procesare refuzată nu scrie niciun fișier.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -257,9 +257,9 @@ Linia de mai sus despre argumentul comenzii `script` arată textul actual.
 
 Instalarea refuză o legătură simbolică dacă folderul pe care îl indicați este el însuși o astfel de legătură sau dacă aceasta se află oriunde sub el, inclusiv o legătură ruptă și o joncțiune Windows, chiar și cu `--force`. Mesajul de diagnostic indică calea legăturii. O legătură simbolică deasupra folderului indicat este permisă, de exemplu `/tmp` pe macOS. `--force` înlocuiește în continuare un fișier obișnuit.
 
-## Verificarea cu camcraft-sim a unui program postprocesat
+## Verificarea cu camcraft-sim a unui program post-procesat
 
-`camcraft-sim` este un program de sine stătător. `camcraft-sim check` citește înapoi un fișier G-code postprocesat și îl evaluează în raport cu semifabricatul, sculele, fișierul mașinii și dispozitivele de prindere, fără o fereastră. Codul său de ieșire este 0 când fiecare verificare a fost executată și a trecut (pentru aceasta este necesar `--start`), 1 pentru date de intrare greșite, 2 când o verificare a eșuat (fiecare constatare indică linia sa NC) și 3 când o verificare nu a fost evaluată.
+`camcraft-sim` este un program de sine stătător. `camcraft-sim check` citește înapoi un fișier G-code post-procesat și îl evaluează în raport cu semifabricatul, sculele, fișierul mașinii și dispozitivele de prindere, fără o fereastră. Codul său de ieșire este 0 când fiecare verificare a fost executată și a trecut (pentru aceasta este necesar `--start`), 1 pentru date de intrare greșite, 2 când o verificare a eșuat (fiecare constatare indică linia sa NC) și 3 când o verificare nu a fost evaluată.
 
 ```sh
 camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \

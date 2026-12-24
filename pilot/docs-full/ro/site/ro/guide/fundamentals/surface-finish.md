@@ -1,6 +1,6 @@
 +++
 title = "Finisarea suprafeței și toleranța"
-description = "Pasul lateral și înălțimea crestei, adaosul de prelucrare pentru finisare, setările de toleranță și menținerea cotelor între așezări."
+description = "Pasul lateral și înălțimea crestei, adaosul de prelucrare pentru finisare, setările de toleranță și menținerea cotelor între amplasări."
 weight = 6
 +++
 
@@ -18,17 +18,17 @@ weight = 6
 
 **Toleranța modelului față de cea a traiectoriei sculei.** Modelul are toleranțe dimensionale (ceea ce permite desenul de execuție). Traiectoria sculei are o toleranță proprie: eroarea maximă rezultată din aproximarea curbelor prin mișcări scurte. Păstrați toleranța traiectoriei mult în interiorul toleranței piesei, de exemplu o fracțiune din aceasta. O valoare mai strânsă produce programe mai mari și o mișcare mai lentă pe mașină.
 
-**Menținerea toleranței între așezări.** Fiecare nouă strângere adaugă o eroare de poziție. Elementele care trebuie să păstreze o relație strânsă între ele este cel mai bine să fie așchiate în aceeași așezare sau poziționate față de un punct de referință comun, cum ar fi un alezaj sau o față prelucrată.
+**Menținerea toleranței între amplasări.** Fiecare nouă strângere adaugă o eroare de poziție. Elementele care trebuie să păstreze o relație strânsă între ele este cel mai bine să fie așchiate în aceeași amplasare sau poziționate față de un punct de referință comun, cum ar fi un alezaj sau o față prelucrată.
 
 ## Ce face CamCraft
 
 - **Cusp height** (înălțimea crestei) este o setare a operațiilor de frezare. La tipurile de finisare 3D, aceasta este bugetul de finisare: liniile și nivelurile sunt distanțate pe baza ei, astfel încât creasta are aproximativ înălțimea setată (puțin mai mult la o valoare mare a înălțimii crestei). Unde pasul lateral este **Auto**, CamCraft îl calculează din înălțimea crestei și din sculă, după legea crestei; un pas lateral specificat are prioritate.
 - Toleranța **Chord tolerance** este disponibilă la modelele de finisare 3D care oferă linii și arce ajustate. Ea limitează eroarea de coardă atunci când aceste mișcări urmăresc modelul. **Auto** folosește un sfert din înălțimea crestei. Aceasta reglează aproximarea curbelor, separat de înălțimea crestei dintre treceri.
-- **Verificarea crestelor** la finisarea 3D raportează o creastă care iese în afara toleranței. Aceasta este afișată și numită în cadrul operației, dar este o observație de calitate și nu blochează niciodată post-procesarea (nu este nici pătrundere nedorită în piesă, nici coliziune).
+- **Verificarea crestelor** la finisarea 3D raportează o creastă care iese în afara toleranței. Aceasta este afișată și numită în cadrul operației, dar este o observație de calitate și nu blochează niciodată post-procesarea (nu este nici supraașchiere, nici coliziune).
 - **Stock to leave** este adaosul de prelucrare pentru finisare.
-- **Setups** preiau semifabricatul și work offset de la o prindere la alta (**Carry stock and WCS over**), iar o prindere ulterioară poate vedea materialul lăsat de una anterioară. Consultați [Prinderi](@/guide/set-up/setups.md).
+- **Setups** preiau semifabricatul și work offset de la o amplasare la alta (**Carry stock and WCS over**), iar o amplasare ulterioară poate vedea materialul lăsat de una anterioară. Consultați [Amplasări](@/guide/set-up/setups.md).
 
-CamCraft nu citește toleranțele din model și nu verifică o dimensiune programată față de un desen de execuție. Programul este un traseu către geometria modelului; dacă piesa corespunde desenului de execuție se stabilește prin măsurare. Precizia prinderii de la o strângere la alta ține de prinderea piesei și de stabilirea punctului zero prin atingere (touch-off), pe care le faceți dumneavoastră; CamCraft nu o poate verifica.
+CamCraft nu citește toleranțele din model și nu verifică o dimensiune programată față de un desen de execuție. Programul este un traseu către geometria modelului; dacă piesa corespunde desenului de execuție se stabilește prin măsurare. Precizia amplasării de la o strângere la alta ține de prinderea piesei și de stabilirea punctului zero prin atingere (touch-off), pe care le faceți dumneavoastră; CamCraft nu o poate verifica.
 
 ---
 

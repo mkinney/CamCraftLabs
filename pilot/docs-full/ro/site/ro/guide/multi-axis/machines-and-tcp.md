@@ -12,10 +12,10 @@ weight = 1
 
 ## Ce îi comunică un fișier de mașină lui CamCraft
 
-Arborele `parts` din fișierul de mașină declară fiecare axă în ordinea în care se mișcă. O piesă de tip axă rotativă are o direcție `axis` (linia în jurul căreia se rotește), o `travel` în grade și piesele de sub ea. Din aceasta rezultă trei lucruri:
+Structura arborescentă `parts` din fișierul de mașină declară fiecare axă în ordinea în care se mișcă. O componentă de tip axă rotativă are o direcție `axis` (linia în jurul căreia se rotește), o `travel` în grade și componentele de sub ea. Din aceasta rezultă trei lucruri:
 
 - **Mașina înclină scula?** CamCraft răspunde la aceasta geometric. O mașină poate înclina dacă vreo axă rotativă declară o direcție care nu este coloana Z. O masă a mașinii rotativă pe C (axa de-a lungul lui Z) nu înclină nimic. O axă rotativă fără direcție declarată se consideră că nu înclină nimic: capabilitatea este declarată, niciodată presupusă.
-- **Axa rotativă rotește piesa sau scula?** O axă rotativă care are capul sub ea în arbore rotește scula; una fără cap rotește piesa. [Verificarea balansului la divizare](@/guide/multi-axis/checks.md) se aplică numai axelor rotative care rotesc piesa.
+- **Axa rotativă rotește piesa sau scula?** O axă rotativă care are capul sub ea în structura arborescentă rotește scula; una fără cap rotește piesa. [Verificarea balansului la divizare](@/guide/multi-axis/checks.md) se aplică numai axelor rotative care rotesc piesa.
 - **Ce limite se aplică?** Cursa fiecărei axe rotative este evaluată pentru fiecare mișcare, iar axele liniare sunt evaluate în raport cu propriile curse.
 
 ## Mașini cu rotire pe masa mașinii, în cap și cu cap basculant

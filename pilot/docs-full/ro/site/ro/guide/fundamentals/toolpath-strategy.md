@@ -27,7 +27,7 @@ weight = 3
 - **Adaptive** este un tip de operație (2D). Setarea sa **Method** alege **Spiral** sau **Trochoidal**, cu **Optimal load** și **Stock to leave** în fila Passes. Metoda trohoidală oferă și **Max engagement**, **Loop width** și **Return** (**Auto**, **Microlift** sau **Retract**). **Forward step** aparține operației separate Trochoidal Slot. Buzunarul 3D are și o strategie adaptivă pe fiecare nivel.
 - **Climb milling** este o casetă de bifare în fila Feeds a tipurilor de frezare.
 - **3D Finish** oferă Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph și Flow. **Steep and shallow** împarte suprafața după înclinare, cu câte o setare pentru fiecare parte.
-- **Rest roughing** este o casetă de bifare la buzunarul 3D: o scară de închidere așchiază ceea ce nivelurile lasă neprelucrat. De la o prindere la alta, semifabricatul poate fi preluat din prinderea anterioară, astfel încât verificările ulterioare să vadă ce a lăsat cea anterioară.
+- **Rest roughing** este o casetă de bifare la buzunarul 3D: o scară de închidere așchiază ceea ce nivelurile lasă neprelucrat. De la o amplasare la alta, semifabricatul poate fi preluat din amplasarea anterioară, astfel încât verificările ulterioare să vadă ce a lăsat cea anterioară.
 - Finisarea Pencil urmărește colțurile concave pe care o bilă de referință mai mare le lasă neprelucrate.
 
 Lista completă a tipurilor și a setărilor lor se află pe pagina [Operații](@/guide/operations/_index.md); stabilirea ordinii lor este tratată în [Ordinea operațiilor](@/guide/check-and-post/order-of-operations.md).

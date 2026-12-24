@@ -18,7 +18,7 @@ Albastrul arată cursa operației; griul arată piesa de prelucrat. Schema nu es
 
 ## Mașina, scula și post-procesorul
 
-**O mașină de tăiat cu laser.** Operația Laser Profile necesită o prindere a cărei mașină este o mașină de tăiat cu laser (tip de mașină `laser`, consultați [Mașini](@/guide/check-and-post/machines.md)).
+**O mașină de tăiat cu laser.** Operația Laser Profile necesită o amplasare a cărei mașină este o mașină de tăiat cu laser (tip de mașină `laser`, consultați [Mașini](@/guide/check-and-post/machines.md)).
 
 **Un cap laser.** Scula este un **Laser head**, iar diametrul său este lățimea tăieturii. Catalogul de pornire conține `LZ-KERF-020` (lățimea tăieturii 0.2 mm). Alt tip de sculă este refuzat ("a laser profile mounts a laser head, not a ... - its diameter is the kerf width" (o operație Laser Profile montează un cap laser, nu altă sculă; diametrul lui este lățimea tăieturii)).
 
@@ -41,7 +41,7 @@ Post-procesorul refuză, cu un mesaj care numește elementul respectiv: o secți
 | Geometrie | Direcție | Exterior CW, găuri CCW; sau Inversat: exterior CCW, găuri CW |
 | Geometrie | Partea pentru tronsonul deschis | Pe linia de centru |
 | Geometrie | Trimite arcele ca linii | dezactivat (toleranță pentru linii 0.01 când este activat) |
-| Înălțimi | Înălțime de lucru sigură (fascicul oprit) / Partea de sus a tablei / Partea de jos a tablei | din prindere |
+| Înălțimi | Înălțime de lucru sigură (fascicul oprit) / Partea de sus a tablei / Partea de jos a tablei | din amplasare |
 | Treceri | Susținere cu file | dezactivat |
 | Apropiere / Îndepărtare | Forma mișcării lead | Arc |
 | Apropiere / Îndepărtare | Lungimea de apropiere / Lungimea de îndepărtare | 2 / 1 |

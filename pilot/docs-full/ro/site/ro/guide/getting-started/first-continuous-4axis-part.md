@@ -32,7 +32,7 @@ Deschideți proiectul în aplicație cu **Open** sau post-procesați-l din [lini
 camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-continuous-4axis-part.nc
 ```
 
-În acest exemplu, platoul cu bacuri este amplasat în partea stângă a mesei mașinii. Pentru o masă rotativă în partea dreaptă, consultați [O masă rotativă în partea dreaptă a mesei mașinii](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
+În acest exemplu, platoul cu bacuri este poziționat în partea stângă a mesei mașinii. Pentru o masă rotativă în partea dreaptă, consultați [O masă rotativă în partea dreaptă a mesei mașinii](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
 
 ## Lucrarea și modul de prindere a barei
 
@@ -128,7 +128,7 @@ Aceste puncte deosebesc celelalte operații continue:
 
 ## Verificați
 
-Faceți clic pe {{ <icon name="act-show-paths" /> }} **Paths** și priviți traseul sculei. Imaginea de mai jos arată fiecare deplasare din programul postat, cu X de-a lungul barei și unghiul A în susul paginii.
+Faceți clic pe {{ <icon name="act-show-paths" /> }} **Paths** și priviți traseul sculei. Imaginea de mai jos arată fiecare deplasare din programul post-procesat, cu X de-a lungul barei și unghiul A în susul paginii.
 
 ![Fiecare deplasare din program, desfășurată: treceri cu avans care merg de-a lungul barei la un singur unghi A, rotesc A pe suprafața frontală liberă și se întorc la alt unghi, cu deplasări rapide la capătul dinspre platoul cu bacuri.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
@@ -159,9 +159,9 @@ CamCraft cunoaște doar semifabricatul pe care îl definiți. Faceți semifabric
 Când rulați post-procesorul, CamCraft efectuează și aceste verificări:
 
 - **Verificarea mașinii.** Dacă un fișier de mașină indică o cursă pentru A, fiecare unghi A trebuie să fie în acea cursă. Fișierul livrat și acest exemplu nu indică nicio cursă pentru A, așa că această verificare nu furnizează nicio limită de poziție pentru A.
-- **Verificarea radială.** Când operația este generată, freza este verificată față de model pentru a detecta pătrunderi nedorite în acesta.
+- **Verificarea radială.** Când operația este generată, freza este verificată față de model pentru a detecta supraașchierile.
 
-Afișarea semifabricatului poate arăta îndepărtarea de material în timp ce piesa se rotește. Verdictul privind semifabricatul nu evaluează un program cu axă rotativă. O imagine din {{ <icon name="act-simulate" /> }} **Simulate** nu este o verificare a pătrunderilor sculei în model. **Deviate** și rezultatul post-procesorului raportează că semifabricatul nu a fost evaluat. Rezultatul post-procesorului începe astfel:
+Afișarea semifabricatului poate arăta îndepărtarea de material în timp ce piesa se rotește. Verdictul privind semifabricatul nu evaluează un program cu axă rotativă. O imagine din {{ <icon name="act-simulate" /> }} **Simulate** nu este o verificare a supraașchierilor. **Deviate** și rezultatul post-procesorului raportează că semifabricatul nu a fost evaluat. Rezultatul post-procesorului începe astfel:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool

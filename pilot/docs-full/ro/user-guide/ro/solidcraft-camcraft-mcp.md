@@ -64,7 +64,7 @@ Verificați dacă unitățile documentului SolidCraft sunt milimetrii. Folosiți
 | `inspect_design` | `{}` |
 | `save` | `{"path":"/home/USER/cad-cam-demo/plate.sc"}` |
 
-Paralelipipedul începe de la colțul său inferior, nu de la centru. O gaură fără `depth` este străpunsă complet. Verificați existența unui singur corp final, limitele de la [0,0,0] la [40,30,10] și gaura prin fața superioară a suprafeței. Inspectați erorile de operație înainte de salvare. Păstrați memoria cache nativă a modelului activată la salvarea `.sc`. Nu tratați mesajul de succes al unui instrument ca dovadă a formei.
+Paralelipipedul începe de la colțul său inferior, nu de la centru. O gaură fără `depth` este străpunsă complet. Verificați existența unui singur corp final, limitele de la [0,0,0] la [40,30,10] și gaura prin fața superioară. Inspectați erorile de operație înainte de salvare. Păstrați memoria cache nativă a modelului activată la salvarea `.sc`. Nu tratați mesajul de succes al unui instrument ca dovadă a formei.
 
 CamCraft citește containerele `.sc` și `.solidcraft`, dar numai geometria lor finală din cache. Nu reia parametrii, schițele sau istoricul operațiilor din SolidCraft. Cititorul actual necesită:
 
@@ -109,7 +109,7 @@ Acest exemplu începe cu un semifabricat deja dimensionat la paralelipipedul ext
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verificați capacitatea de a ajunge, portscula, avansurile, turația, coordonatele găurii, adâncimile, străpungerea, semifabricatul și WCS înainte de generare. WCS este aici colțul superior al plăcii. `detect_holes` completează o operație existentă de găurire, alezare sau filetare; argumentul său este `name` al operației, nu modelul. Verificați dacă a găsit exact gaura dorită. Nu continuați cu o listă de găuri goală sau neașteptată.
+Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verificați lungimea utilă a burghiului, portscula, avansurile, turația, coordonatele găurii, adâncimile, străpungerea, semifabricatul și WCS înainte de generare. WCS este aici colțul superior al plăcii. `detect_holes` completează o operație existentă de găurire, alezare sau filetare; argumentul său este `name` al operației, nu modelul. Verificați dacă a găsit exact gaura dorită. Nu continuați cu o listă de găuri goală sau neașteptată.
 
 În schimb, pentru o piesă cu buzunare, **CamCraft** `detect_pockets` cu `{"model":"Plate"}` listează buzunarele și canalele recunoscute fără a crea o operație. După inspectare, apelați-l cu `index` al caracteristicii returnate ca `create`, un `tool` de document compatibil și un `name` de operație. De exemplu, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` este valid numai după ce acea sculă este adăugată și caracteristica 0 este confirmată. Placa cu gaură străpunsă nu necesită o operație de buzunar. Recunoașterea folosește geometria, nu o promisiune că fiecare caracteristică CAD se mapează la o operație CAM.
 

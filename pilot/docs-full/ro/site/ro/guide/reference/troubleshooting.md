@@ -54,7 +54,7 @@ Jurnalul poate raporta `uncaptured GPU error` sau `GPU compute device lost`. Dis
 
 Pentru a porni cu calculul pe GPU dezactivat, setați `CAMCRAFT_GPU_COMPUTE=off` înainte de a porni CamCraft. Aceasta nu selectează adaptorul care desenează fereastra. Revenirea calculului pe CPU nu înseamnă recuperarea după orice defecțiune a driverului grafic: dacă fereastra nu se poate afișa, folosiți pașii de depanare pentru fereastră de mai sus. Revenirea pe CPU nu ocolește verificarea și nu dovedește siguranța mașinii.
 
-## Postprocesare
+## Post-procesare
 
 Toate acestea apar în fereastra **Post refused**; nu s-a scris nimic în fișier.
 
@@ -151,7 +151,7 @@ Simularea NC a unui program extern (un program pe care CamCraft nu l-a generat) 
 
 **Remediere.** Ridicați înălțimea de lucru sigură în fila Heights a operației până la partea de sus a semifabricatului sau mai sus și regenerați. Coborârea feței semifabricatului prin frezare plană într-o operație anterioară nu corectează un plan de înălțime de lucru sigură aflat în interiorul semifabricatului: prima mișcare a operației trebuie totuși să treacă pe deasupra semifabricatului așa cum era la început (vedeți mai jos rubrica despre prima mișcare rapidă).
 
-Simularea NC a unui program postat sau extern efectuează așchierea semifabricatului în ordinea programului și evaluează fiecare deplasare rapidă în raport cu semifabricatul rămas după deplasările anterioare, astfel încât și acolo este găsită o deplasare rapidă în semifabricat care nu a fost încă prelucrat prin așchiere. O deplasare rapidă la care verificarea nu a putut ajunge în limita bugetului său apare ca "rapid move <n> was not judged (station budget spent)". Aceasta nu înseamnă că verificarea a fost trecută.
+Simularea NC a unui program post-procesat sau extern efectuează așchierea semifabricatului în ordinea programului și evaluează fiecare deplasare rapidă în raport cu semifabricatul rămas după deplasările anterioare, astfel încât și acolo este găsită o deplasare rapidă în semifabricat care nu a fost încă prelucrat prin așchiere. O deplasare rapidă la care verificarea nu a putut ajunge în limita bugetului său apare ca "rapid move <n> was not judged (station budget spent)". Aceasta nu înseamnă că verificarea a fost trecută.
 
 ### `tool meets the part on rapid move <n>`
 
@@ -161,7 +161,7 @@ Simularea NC a unui program postat sau extern efectuează așchierea semifabrica
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Semnificație.** După o schimbare de sculă, mașina nu știe unde se află scula deasupra mesei mașinii. Mai întâi urcă sau coboară la înălțimea de lucru sigură, apoi se deplasează la această înălțime până la începutul operației. Această deplasare poate trece peste orice parte a semifabricatului sau peste orice dispozitiv de prindere. (Post-procesorul Haas urcă în schimb la înălțimea sigură a mașinii atunci când fișierul mașinii declară una și coboară la începutul operației. Verificarea este aceeași.) Aici, înălțimea de lucru sigură `Z<h>` este mai mică decât partea de sus a semifabricatului sau a unui dispozitiv de prindere (`Z<t>`), astfel încât deplasarea ar putea intra în acesta. Verificarea ia în calcul întregul semifabricat așa cum era la început și fiecare dispozitiv de prindere din prindere, oriunde s-ar afla, deoarece locul din care vine scula nu este cunoscut. La o operație înclinată (3+2), înălțimile se măsoară de-a lungul sculei înclinate, de la originea planului înclinat.
+**Semnificație.** După o schimbare de sculă, mașina nu știe unde se află scula deasupra mesei mașinii. Mai întâi urcă sau coboară la înălțimea de lucru sigură, apoi se deplasează la această înălțime până la începutul operației. Această deplasare poate trece peste orice parte a semifabricatului sau peste orice dispozitiv de prindere. (Post-procesorul Haas urcă în schimb la înălțimea sigură a mașinii atunci când fișierul mașinii declară una și coboară la începutul operației. Verificarea este aceeași.) Aici, înălțimea de lucru sigură `Z<h>` este mai mică decât partea de sus a semifabricatului sau a unui dispozitiv de prindere (`Z<t>`), astfel încât deplasarea ar putea intra în acesta. Verificarea ia în calcul întregul semifabricat așa cum era la început și fiecare dispozitiv de prindere din amplasare, oriunde s-ar afla, deoarece locul din care vine scula nu este cunoscut. La o operație înclinată (3+2), înălțimile se măsoară de-a lungul sculei înclinate, de la originea planului înclinat.
 
 **Remediere.** Măriți înălțimea de lucru sigură din fila Heights a operației peste `Z<t>` și regenerați. Acest lucru este valabil și pentru o operație într-un buzunar în care o operație anterioară a realizat deja așchierea: înălțimea sa de lucru sigură trebuie totuși să treacă peste partea de sus a semifabricatului așa cum era la început și peste partea de sus a fiecărui dispozitiv de prindere.
 
@@ -175,25 +175,25 @@ Post-procesarea și **Verify** reiau această verificare față de dispozitivele
 
 ### `<shank|holder|spindle housing|rapid|flute> at move <n> strikes a fixture`
 
-**Semnificație.** Scula, portscula sau o deplasare rapidă lovește o menghină, o bridă sau un alt dispozitiv de prindere din prindere. Verificarea folosește scula așa cum este montată: lungimea în consolă, gâtul desenat și corpul portsculei. Simularea NC a unui program postat evaluează aceeași formă montată în raport cu dispozitivele de prindere.
+**Semnificație.** Scula, portscula sau o deplasare rapidă lovește o menghină, o bridă sau un alt dispozitiv de prindere din amplasare. Verificarea folosește scula așa cum este montată: lungimea în consolă, gâtul desenat și corpul portsculei. Simularea NC a unui program post-procesat evaluează aceeași formă montată în raport cu dispozitivele de prindere.
 
-**Remediere.** Mutați sau redimensionați dispozitivul de prindere pe pagina Fixtures a prinderii ori modificați operația astfel încât să îl evite (o sculă mai lungă, o altă apropiere) și regenerați.
+**Remediere.** Mutați sau redimensionați dispozitivul de prindere pe pagina Fixtures a amplasării ori modificați operația astfel încât să îl evite (o sculă mai lungă, o altă apropiere) și regenerați.
 
 ### `spindle housing not checked against the workholding: <machine '<model>'> states no spindle body diameter and length (<operations>) - only the tool, shank and holder were checked`
 
-**Semnificație.** Prinderea are elemente de prindere a piesei, iar verificarea dispozitivelor de prindere a rulat fără carcasa arborelui principal, deoarece fișierul mașinii nu declară nicio dimensiune pentru aceasta (sau nu este montată nicio mașină: linia spune atunci "no machine is mounted" (nu este montată nicio mașină)). Scula, coada și portscula au fost verificate. CamCraft nu presupune niciodată o dimensiune a carcasei. Atât raportul de verificare, cât și simularea NC afișează această linie. Este o linie "not judged" (neevaluat), nu o verificare trecută.
+**Semnificație.** Amplasarea are elemente de prindere a piesei, iar verificarea dispozitivelor de prindere a rulat fără carcasa arborelui principal, deoarece fișierul mașinii nu declară nicio dimensiune pentru aceasta (sau nu este montată nicio mașină: linia spune atunci "no machine is mounted" (nu este montată nicio mașină)). Scula, coada și portscula au fost verificate. CamCraft nu presupune niciodată o dimensiune a carcasei. Atât raportul de verificare, cât și simularea NC afișează această linie. Este o linie "not judged" (neevaluat), nu o verificare trecută.
 
 **Remediere.** Declarați diametrul și lungimea corpului arborelui principal la capul mașinii (`body_diameter` și `body_length` în fișierul `.mch`) sau montați o mașină care le declară și verificați din nou. Până atunci, verificați la mașină distanța liberă dintre carcasa arborelui principal și elementele de prindere a piesei.
 
 ### `spindle head above the nose not checked against the workholding: <machine '<model>'> states the spindle nose only (<operations>) - the tool, shank, holder and spindle nose were checked`
 
-**Semnificație.** Prinderea are elemente de prindere a piesei, iar fișierul mașinii declară doar nasul arborelui principal (`body_nose_only: true`). Verificarea dispozitivelor de prindere a evaluat scula, coada, portscula și nasul, dar nu și capul mai lat al arborelui principal de deasupra nasului. Fișierele Tormach PCNC 770 și PCNC 1100 produc această linie: Tormach publică dimensiunea nasului, dar nu și forma completă a capului. Este o linie "not judged" (neevaluat), nu o verificare trecută.
+**Semnificație.** Amplasarea are elemente de prindere a piesei, iar fișierul mașinii declară doar nasul arborelui principal (`body_nose_only: true`). Verificarea dispozitivelor de prindere a evaluat scula, coada, portscula și nasul, dar nu și capul mai lat al arborelui principal de deasupra nasului. Fișierele Tormach PCNC 770 și PCNC 1100 produc această linie: Tormach publică dimensiunea nasului, dar nu și forma completă a capului. Este o linie "not judged" (neevaluat), nu o verificare trecută.
 
 **Remediere.** Verificați la mașină distanța liberă dintre capul arborelui principal și elementele înalte de prindere a piesei. Dacă cunoașteți forma capului mașinii dumneavoastră, declarați în propria copie a fișierului mașinii un corp care o cuprinde și eliminați `body_nose_only`.
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
-**Semnificație.** Verificatorul Envelope a verificat față de corpul solid al modelului, pentru a detecta pătrunderi nedorite în material, deplasările de așchiere în linie dreaptă, cu scula neînclinată, ale frezei-deget cu capăt plat sau ale frezei toroidale (deplasările în arc sau înclinate sunt respinse preventiv ca pătrunderi nedorite), dar nu a măsurat semifabricatul rămas pentru aceste freze. Îl măsoară pentru o operație de finisare 3D Finish Waterline la adâncimea de așchiere (Stepdown) declarată; și acolo vedeți totuși acest avertisment atunci când modelul are mai multe fețe ale suprafeței decât eșantionează verificarea sau o față a suprafeței orientată în jos în interiorul nivelurilor. MCP `verify` raportează aceasta ca tipul `rest_unjudged`.
+**Semnificație.** Verificatorul Envelope a verificat față de corpul solid al modelului, pentru a detecta supraașchieri, deplasările de așchiere în linie dreaptă, cu scula neînclinată, ale frezei-deget cu capăt plat sau ale frezei toroidale (deplasările în arc sau înclinate sunt respinse preventiv ca supraașchieri), dar nu a măsurat semifabricatul rămas pentru aceste freze. Îl măsoară pentru o operație de finisare 3D Finish Waterline la adâncimea de așchiere (Stepdown) declarată; și acolo vedeți totuși acest avertisment atunci când modelul are mai multe fețe ale suprafeței decât eșantionează verificarea sau o față a suprafeței orientată în jos în interiorul nivelurilor. MCP `verify` raportează aceasta ca tipul `rest_unjudged`.
 
 **Remediere.** Deoarece semifabricatul rămas nemăsurat nu este niciodată considerat zero, acest avertisment reține post-procesarea. Folosiți o freză sferică pentru operațiile de finisare Envelope sau verificați modul operației și tipul sculei înainte de post-procesare.
 
@@ -219,19 +219,19 @@ Post-procesarea și **Verify** reiau această verificare față de dispozitivele
 2. Pentru o cursă, mutați work offset-ul sau piesa astfel încât deplasarea să rămână în limitele cursei ori alegeți altă mașină.
 3. Dacă numărul din fișierul mașinii este greșit, corectați-l în editorul de mașini după manualul mașinii.
 
-## Semifabricat, prinderi și dispozitive de prindere
+## Semifabricat, amplasări și dispozitive de prindere
 
 ### `(unresolved: no stock yet - set it up in Setup > Stock)`
 
-**Semnificație.** Operația are nevoie de un semifabricat pentru calcul, iar prinderea nu are niciunul.
+**Semnificație.** Operația are nevoie de un semifabricat pentru calcul, iar amplasarea nu are niciunul.
 
-**Remediere.** Accesați Setup > Stock și definiți semifabricatul (consultați [Prinderi](@/guide/set-up/setups.md)), apoi generați din nou. Dialogul menghinei spune același lucru cu alte cuvinte: o menghină strânge semifabricatul, nu modelul importat.
+**Remediere.** Accesați Setup > Stock și definiți semifabricatul (consultați [Amplasări](@/guide/set-up/setups.md)), apoi generați din nou. Dialogul menghinei spune același lucru cu alte cuvinte: o menghină strânge semifabricatul, nu modelul importat.
 
 ### `the stock reaches <n> mm into the fixed jaw - place the vise against the stock first`
 
-**Semnificație.** Menghina și semifabricatul se suprapun, astfel încât menghina nu poate fi amplasată.
+**Semnificație.** Menghina și semifabricatul se suprapun, astfel încât menghina nu poate fi poziționată.
 
-**Remediere.** Îndepărtați menghina de semifabricat (sau corectați dimensiunea ori poziția semifabricatului pe pagina Stock) și amplasați-o din nou.
+**Remediere.** Îndepărtați menghina de semifabricat (sau corectați dimensiunea ori poziția semifabricatului pe pagina Stock) și poziționați-o din nou.
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
@@ -243,7 +243,7 @@ Post-procesarea și **Verify** reiau această verificare față de dispozitivele
 
 ### `tool '<tool>' states no lathe orientation (1-9) - set it in the tool editor`
 
-**Semnificație.** O sculă de strung nu are o orientare a plăcuței din carburi metalice, astfel încât CamCraft nu poate stabili care colț este palpat pentru corecție.
+**Semnificație.** O sculă de strung nu are o orientare a plăcuței, astfel încât CamCraft nu poate stabili care colț este palpat pentru corecție.
 
 **Remediere.** Deschideți scula în editorul de scule și setați orientarea ei de strung la numărul de la 1 la 9 care corespunde plăcuței din carburi metalice.
 
@@ -257,7 +257,7 @@ Post-procesarea și **Verify** reiau această verificare față de dispozitivele
 
 ### `cannot write <path>: <reason>`
 
-**Semnificație.** Programul NC nu a putut fi salvat în locul ales. Nu s-a postat nimic.
+**Semnificație.** Programul NC nu a putut fi salvat în locul ales. Nu s-a post-procesat nimic.
 
 **Cauze.** Folderul nu există sau este doar pentru citire, fișierul este deschis în alt program sau discul este plin.
 
@@ -265,9 +265,9 @@ Post-procesarea și **Verify** reiau această verificare față de dispozitivele
 
 ### `<operation>: no post resolved for its setup`
 
-**Semnificație.** Prinderea operației nu are post-procesor.
+**Semnificație.** Amplasarea operației nu are post-procesor.
 
-**Remediere.** Deschideți pagina Post a prinderii și alegeți un post-procesor integrat sau încărcați un script de post-procesor `.cps` cu **Load post (.cps)**.
+**Remediere.** Deschideți pagina Post a amplasării și alegeți un post-procesor integrat sau încărcați un script de post-procesor `.cps` cu **Load post (.cps)**.
 
 ## Importul unui model
 
@@ -323,7 +323,7 @@ Unele fișiere se citesc cu mai puține probleme decât înainte. Un corp solid 
 
 ### modelul '<model>' a fost `imported incomplete - <hole> - so it has walls missing and no gouge check against it can be trusted; ...`
 
-**Semnificație.** Modelul s-a încărcat pentru inspecție, dar un înveliș STEP închis are pereți lipsă după generarea caroiajului. Pagina modelului și starea importului numesc gaura. Fiecare operație pe model este refuzată la post-procesare, deoarece nicio verificare a pătrunderii sculei în piesă față de acesta nu este de încredere.
+**Semnificație.** Modelul s-a încărcat pentru inspecție, dar un înveliș STEP închis are pereți lipsă după generarea caroiajului. Pagina modelului și starea importului numesc gaura. Fiecare operație pe model este refuzată la post-procesare, deoarece nicio verificare a supraașchierii față de acesta nu este de încredere.
 
 **Remediere.** Exportați din nou modelul sau importați un STL fără defecte. O limită de fațete mai mare rezolvă suprafețele grosiere, nu acești pereți lipsă. Importurile pentru corpul sculei și pentru dispozitivul de prindere refuză în continuare asemenea învelișuri, în loc să le încarce incomplet.
 
@@ -365,7 +365,7 @@ Unele fișiere se citesc cu mai puține probleme decât înainte. Un corp solid 
 
 ### Un caroiaj de prelucrare este refuzat sau regenerat
 
-Un caroiaj de prelucrare este suprafața pe care o citesc verificările de pătrundere a sculei în piesă. Dacă abaterea sa măsurată față de model depășește toleranța cerută, CamCraft îl regenerează o singură dată cu jumătate din coardă, păstrând fiecare verificare de acceptare, și înregistrează coarda mai fină în raportul caroiajului. Abaterea pe fețele suprafeței de tip spline și de revoluție se măsoară prin proiecție ortogonală, iar limita acoperă suprafața dintre punctele de eșantionare, nu doar punctele de eșantionare. Un caroiaj a cărui limită depășește încă toleranța este refuzat, iar mesajul îl numește. Exportați din nou un model cu fețe ale suprafeței mai simple sau acceptați o toleranță mai largă numai dacă piesa o permite.
+Un caroiaj de prelucrare este suprafața pe care o citesc verificările de supraașchiere. Dacă abaterea sa măsurată față de model depășește toleranța cerută, CamCraft îl regenerează o singură dată cu jumătate din coardă, păstrând fiecare verificare de acceptare, și înregistrează coarda mai fină în raportul caroiajului. Abaterea pe fețele suprafeței de tip spline și de revoluție se măsoară prin proiecție ortogonală, iar limita acoperă suprafața dintre punctele de eșantionare, nu doar punctele de eșantionare. Un caroiaj a cărui limită depășește încă toleranța este refuzat, iar mesajul îl numește. Exportați din nou un model cu fețe ale suprafeței mai simple sau acceptați o toleranță mai largă numai dacă piesa o permite.
 
 ### `Reduced fidelity: surfaces are approximated to within <tolerance>`
 
@@ -389,7 +389,7 @@ Un caroiaj de prelucrare este suprafața pe care o citesc verificările de pătr
 
 ### `the part's axis of revolution is not the lathe spindle: ...`
 
-**Semnificație.** Piesa este înclinată sau este decalată față de linia de centru a arborelui principal, așa că, strunjită conform programului generat de post, tăietura ar rezulta cu conicitate sau excentrică. Mesajul indică înclinarea și offsetul.
+**Semnificație.** Piesa este înclinată sau este decalată față de linia de centru a arborelui principal, așa că, strunjită conform programului generat de post-procesor, tăietura ar rezulta cu conicitate sau excentrică. Mesajul indică înclinarea și offsetul.
 
 **Remediere.** Aliniați axa piesei cu axa Z globală și mutați work offset pe arborele principal, așa cum indică mesajul, apoi regenerați.
 

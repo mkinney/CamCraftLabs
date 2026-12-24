@@ -1,6 +1,6 @@
 +++
 title = "Rigiditate, vibrații și încovoiere"
-description = "De ce sculele lungi, pereții subțiri și așezările slabe duc la o așchiere proastă și ce trebuie schimbat."
+description = "De ce sculele lungi, pereții subțiri și prinderile slabe duc la o așchiere proastă și ce trebuie schimbat."
 weight = 4
 +++
 
@@ -28,7 +28,7 @@ weight = 4
 - **Punțile de susținere de pe contur** (numărul, lățimea și înălțimea punților) țin o piesă profilată atașată de semifabricat în timp ce conturul ei este așchiat.
 - **Pasul lateral, adâncimea de așchiere și angajarea frezei** se stabilesc pentru fiecare operație, deci o trecere de finisare ușoară pe un perete subțire este o operație separată, cu setări proprii.
 - **Portsculele și lungimea în consolă** sunt memorate la sculă, iar coliziunile cu ele sunt verificate ([Alegerea sculei](@/guide/fundamentals/tool-selection.md)).
-- **Workholding** și dispozitivele de prindere aparțin așezării, iar coliziunile cu dispozitivele de prindere sunt verificate; consultați [Prinderea piesei](@/guide/set-up/workholding.md).
+- **Workholding** și dispozitivele de prindere aparțin amplasării, iar coliziunile cu dispozitivele de prindere sunt verificate; consultați [Prinderea piesei](@/guide/set-up/workholding.md).
 
 CamCraft nu modelează încovoierea sculei, deformarea elastică a piesei sau vibrațiile. Nu vă poate avertiza că un perete este prea subțire sau că o sculă este prea lungă pentru o așchiere. Această apreciere și verificarea primei așchieri vă revin dumneavoastră.
 

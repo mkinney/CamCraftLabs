@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 11897,
-    "ok": 10187,
-    "other_sense": 1416,
+    "ok": 10157,
+    "other_sense": 1445,
     "violations": [
      {
       "page": "guide/automate/ai.md",
@@ -1293,6 +1293,11 @@
       "page": "guide/reference/troubleshooting.md",
       "hash": "2e56509d1f955622",
       "term": "axis"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c413e0d7849686a4",
+      "term": "insert"
      },
      {
       "page": "guide/reference/troubleshooting.md",

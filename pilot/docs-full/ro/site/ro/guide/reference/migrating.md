@@ -15,9 +15,9 @@ CamCraft citește propriile formate și formate neutre. Nu citește fișierele d
 
 ## Actualizarea la 0.26.0
 
-CamCraft 0.26.0 salvează formatul de proiect **78**. Deschide proiectele mai vechi acceptate și le convertește la încărcare. Versiunile mai vechi, inclusiv 0.25.0, refuză un proiect salvat de 0.26.0. Păstrați o copie mai veche dacă o altă persoană are încă nevoie de o versiune mai veche. Această modificare de format include semnificația lățimii coardei la debavurare, ordinea de creare a prinderilor și rezervările de scule memorate.
+CamCraft 0.26.0 salvează formatul de proiect **78**. Deschide proiectele mai vechi acceptate și le convertește la încărcare. Versiunile mai vechi, inclusiv 0.25.0, refuză un proiect salvat de 0.26.0. Păstrați o copie mai veche dacă o altă persoană are încă nevoie de o versiune mai veche. Această modificare de format include semnificația lățimii coardei la debavurare, ordinea de creare a amplasărilor și rezervările de scule memorate.
 
-Generați din nou fiecare operație de **retezare** înainte de a postprocesa un proiect mai vechi. Tăietura se află acum în întregime de partea barei față de planul de retezare; un traseu păstrat anterior în cache nu poate fi postprocesat până când nu este regenerat.
+Generați din nou fiecare operație de **retezare** înainte de a post-procesa un proiect mai vechi. Tăietura se află acum în întregime de partea barei față de planul de retezare; un traseu păstrat anterior în cache nu poate fi post-procesat până când nu este regenerat.
 
 Versiunile ulterioare au schimbat din nou formatul proiectului. Notele de versiune enumeră fiecare schimbare, iar un CamCraft mai vechi refuză un proiect mai nou.
 
@@ -141,7 +141,7 @@ Rulați-l astfel: `python convert.py tools.csv shop.camtools`. Dacă fișa scule
 
 Pe pagina **Tool library** alegeți **Import library...** și selectați fișierul. Lângă buton, o opțiune de mod stabilește ce se întâmplă cu numele pe care documentul le are deja:
 
-- **Adăugare (redenumește duplicatele)**: nu suprascrie niciodată. O sculă identică cu una pe care o aveți deja este omisă; o sculă cu același nume, dar diferită, este adăugată sub un nume nou, de exemplu `Name (2)`.
+- **Add (rename duplicates)**: nu suprascrie niciodată. O sculă identică cu una pe care o aveți deja este omisă; o sculă cu același nume, dar diferită, este adăugată sub un nume nou, de exemplu `Name (2)`.
 - **Update same-named**: o sculă cu același nume preia pe loc definiția din fișier și își păstrează numărul sculei, astfel încât operațiile care o folosesc rămân atașate și apar ca neactualizate până când le regenerați. Numele care lipsesc din document sunt adăugate.
 - **Replace library**: fișierul devine întregul set de scule al documentului. Sculele care lipsesc din fișier sunt eliminate; dacă o operație folosește una dintre ele, întregul import este refuzat și nu se schimbă nimic.
 
@@ -149,25 +149,25 @@ Importul raportează ce a făcut (adăugate, redenumite, omise, actualizate și,
 
 ### Portscule
 
-O sculă pornește cu cilindrul simplu de portsculă dat de `holder_d` și `holder_len`. O sculă poate avea și un profil de portsculă desenat sau un model de portsculă amplasat, stabilit în secțiunea Body a editorului de scule (**Import body...**). Un fișier de bibliotecă păstrează astfel de corpuri sub o cheie `body` și le importă implicit (`holders` are valoarea true în `cam.importTools`; transmiteți `false` pentru a le omite, iar rezumatul numără atunci portsculele omise). Un model de portsculă importat dintr-un fișier STEP de la furnizor respectă aceleași verificări ale unităților și ale amplasării descrise în [ghidul pentru dispozitive de prindere de la furnizori](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md).
+O sculă pornește cu cilindrul simplu de portsculă dat de `holder_d` și `holder_len`. O sculă poate avea și un profil de portsculă desenat sau un model de portsculă poziționat, stabilit în secțiunea Body a editorului de scule (**Import body...**). Un fișier de bibliotecă păstrează astfel de corpuri sub o cheie `body` și le importă implicit (`holders` are valoarea true în `cam.importTools`; transmiteți `false` pentru a le omite, iar rezumatul numără atunci portsculele omise). Un model de portsculă importat dintr-un fișier STEP de la furnizor respectă aceleași verificări ale unităților și ale poziționării descrise în [ghidul pentru dispozitive de prindere de la furnizori](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md).
 
 ### Verificați înainte de așchiere
 
-După import, comparați câteva scule cu fișa sculelor: diametrul, lungimea canalelor, lungimea în consolă și numărul sculei. Numerele sculelor contează cel mai mult. Pentru o sculă fără `number`, post-procesorul scrie poziția ei din listă, iar CamCraft refuză să posteze un program în care două scule ar primi același număr.
+După import, comparați câteva scule cu fișa sculelor: diametrul, lungimea canalelor, lungimea în consolă și numărul sculei. Numerele sculelor contează cel mai mult. Pentru o sculă fără `number`, post-procesorul scrie poziția ei din listă, iar CamCraft refuză să post-proceseze un program în care două scule ar primi același număr.
 
 ## Modele
 
 Aduceți piesa cu **File > Model**. STEP este formatul preferat; sunt acceptate și caroiajele STL și OBJ. Modelul este stocat în milimetri. Un fișier STEP care declară țoli este citit în țoli și afișat în milimetri, așa că verificați o cotă cunoscută în raport cu desenul de execuție: dacă diferă de 25.4 ori, corectați fișierul înainte de a continua.
 
-Un model STEP este transformat într-un caroiaj de triunghiuri. Limita acestui caroiaj este bugetul de fațete STEP, implicit 30 de milioane de triunghiuri. Un model prea mare pentru buget este importat în formă redusă, iar CamCraft indică precizia cu care îi sunt aproximate suprafețele: verificările față de el sunt mai stricte, iar operațiile pe un model prea grosier pentru a fi verificat sunt refuzate la postare. Pentru a elimina această situație, importați-l din nou cu un buget mai mare: setați **STEP facet budget (next import)** pe pagina modelului înainte de import sau transmiteți-l dintr-un script, `cam.import(path, name, facetBudget)`. În ambele cazuri, se acceptă de la 1 000 la 60 000 000.
+Un model STEP este transformat într-un caroiaj de triunghiuri. Limita acestui caroiaj este bugetul de fațete STEP, implicit 30 de milioane de triunghiuri. Un model prea mare pentru buget este importat în formă redusă, iar CamCraft indică precizia cu care îi sunt aproximate suprafețele: verificările față de el sunt mai stricte, iar operațiile pe un model prea grosier pentru a fi verificat sunt refuzate la post-procesare. Pentru a elimina această situație, importați-l din nou cu un buget mai mare: setați **STEP facet budget (next import)** pe pagina modelului înainte de import sau transmiteți-l dintr-un script, `cam.import(path, name, facetBudget)`. În ambele cazuri, se acceptă de la 1 000 la 60 000 000.
 
 ## Mașini și post-procesoare
 
-Alegeți în **Setup** mașina și post-procesorul integrate cele mai apropiate de mașina dumneavoastră; consultați [Prinderi](@/guide/set-up/setups.md) și [Postare](@/guide/check-and-post/posting.md). CamCraft include fișiere de mașină (`.mch`) pentru mașini de frezat generice, un strung și un centru de strunjire-frezare (un strung cu scule antrenate), precum și pentru mai multe mașini Tormach și alte mașini, și post-procesoare (scripturi `.cps`) pentru Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera și Fanuc Lathe. Pentru o mașină care nu are așa ceva, ghidul pentru contributori [Integrarea unei mașini](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md) arată ce înregistrează un fișier de mașină și de unde provin datele lui.
+Alegeți în **Setup** mașina și post-procesorul integrate cele mai apropiate de mașina dumneavoastră; consultați [Amplasări](@/guide/set-up/setups.md) și [Post-procesare](@/guide/check-and-post/posting.md). CamCraft include fișiere de mașină (`.mch`) pentru mașini de frezat generice, un strung și un centru de strunjire-frezare (un strung cu scule antrenate), precum și pentru mai multe mașini Tormach și alte mașini, și post-procesoare (scripturi `.cps`) pentru Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera și Fanuc Lathe. Pentru o mașină care nu are așa ceva, ghidul pentru contributori [Integrarea unei mașini](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md) arată ce înregistrează un fișier de mașină și de unde provin datele lui.
 
 Post-procesorul sistemului actual nu se transferă, iar ceea ce generează el nu trebuie copiat. Recreați mașina într-un fișier `.mch` pe baza manualului propriei mașini și folosiți sau scrieți un post-procesor CamCraft. Nu se importă nimic din fișierele de mașină sau de post-procesor ale altui sistem.
 
-Primul program pe care CamCraft îl postează pentru o mașină se probează ca la orice post-procesor nou: citiți codul G, rulați-l în gol cu arborele principal oprit și cu Z ridicat și rulați-l bloc cu bloc înainte de a tăia ceva. Trecerea verificărilor CamCraft nu este un certificat că mașina dumneavoastră este în siguranță.
+Primul program pe care CamCraft îl post-procesează pentru o mașină se probează ca la orice post-procesor nou: citiți codul G, rulați-l în gol cu arborele principal oprit și cu Z ridicat și rulați-l bloc cu bloc înainte de a tăia ceva. Trecerea verificărilor CamCraft nu este un certificat că mașina dumneavoastră este în siguranță.
 
 ## Noțiuni
 
@@ -175,25 +175,25 @@ Sistemul dumneavoastră actual are propriile denumiri pentru acestea; cele din C
 
 | Noțiune | În CamCraft |
 |---|---|
-| O fixare și orientare a piesei | O **prindere**, cu propria mașină și propriul post-procesor, dacă doriți |
-| Sistemul de coordonate al piesei | **work offset** al prinderii, stabilit din **Setup > Origin** |
-| Materialul brut | **Stock**, care poate fi preluat dintr-o prindere anterioară |
-| Un pas de așchiere | O **operation**, în lista prinderii |
+| O fixare și orientare a piesei | O **amplasare**, cu propria mașină și propriul post-procesor, dacă doriți |
+| Sistemul de coordonate al piesei | **work offset** al amplasării, stabilit din **Setup > Origin** |
+| Materialul brut | **Stock**, care poate fi preluat dintr-o amplasare anterioară |
+| Un pas de așchiere | O **operation**, în lista amplasării |
 | O unealtă așchietoare | O **tool** din biblioteca de scule, cu un număr în echipamentul CNC |
 | Generatorul fișierului NC | Un **post-procesor** (`.cps`), rulat cu datele mașinii din `.mch` |
 
-CamCraft refuză să posteze când nu poate demonstra că un program este sigur față de modelul, semifabricatul, dispozitivele de prindere și datele mașinii pe care le cunoaște. Acest lucru poate părea mai strict decât sunteți obișnuit; consultați [Când CamCraft refuză](@/guide/reference/refusals.md).
+CamCraft refuză să post-proceseze când nu poate demonstra că un program este sigur față de modelul, semifabricatul, dispozitivele de prindere și datele mașinii pe care le cunoaște. Acest lucru poate părea mai strict decât sunteți obișnuit; consultați [Când CamCraft refuză](@/guide/reference/refusals.md).
 
 ## Ce nu se migrează
 
-Traseele de sculă și programele NC existente nu sunt importate. Operațiile sunt regenerate în CamCraft pornind de la piesă, iar programul este generat din nou de post-procesor. Avansurile, vitezele și fiecare parametru de operație se introduc din nou; țineți vechea fișă de prindere lângă ecran cât faceți acest lucru. Mașinile și post-procesoarele sunt recreate așa cum este descris mai sus.
+Traseele de sculă și programele NC existente nu sunt importate. Operațiile sunt regenerate în CamCraft pornind de la piesă, iar programul este generat din nou de post-procesor. Avansurile, vitezele și fiecare parametru de operație se introduc din nou; țineți vechea fișă de amplasare lângă ecran cât faceți acest lucru. Mașinile și post-procesoarele sunt recreate așa cum este descris mai sus.
 
 ## Listă de verificare pentru prima lucrare
 
 1. Instalați și verificați aplicația ([Instalare](@/guide/getting-started/install.md), [Prima rulare](@/guide/getting-started/first-run.md)).
 2. Importați lista de scule și comparați-o cu fișa de scule.
 3. Importați piesa și verificați o cotă, inclusiv unitatea ei de măsură.
-4. Setați mașina, post-procesorul, semifabricatul și work offset-ul ([Prinderi](@/guide/set-up/setups.md)).
+4. Setați mașina, post-procesorul, semifabricatul și work offset-ul ([Amplasări](@/guide/set-up/setups.md)).
 5. Adăugați operații și generați-le; citiți diagnosticele.
 6. Rulați post-procesorul ([Post-procesare](@/guide/check-and-post/posting.md)). Un refuz este un rezultat, nu un defect: citiți-l ([Refuzuri](@/guide/reference/refusals.md)).
 7. Citiți codul G. Faceți o rulare în gol cu arborele principal oprit și Z ridicat, apoi rulați bloc cu bloc pe sistemul de control înainte de a așchia material.

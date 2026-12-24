@@ -11,7 +11,7 @@ aliases = ["guide/workflows/"]
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Rețete practice scurte, câte una pentru fiecare sarcină. Nu sunt o referință: fiecare conține o legătură către pagina care explică ecranul în detaliu. Fiecare rețetă se termină la fel: {{ <icon name="act-simulate" /> }} **Simulate**, {{ <icon name="tree-stock" /> }} **Deviate**, apoi {{ <icon name="act-post" /> }} **Post**, care, dacă ceva este nesigur, refuză și indică pe nume problema (consultați [Citirea unui refuz](@/guide/reference/refusals.md)). O rulare reușită a post-procesorului nu este o garanție; citiți programul și faceți o rulare în gol ([Postprocesare](@/guide/check-and-post/posting.md)).
+Rețete practice scurte, câte una pentru fiecare sarcină. Nu sunt o referință: fiecare conține o legătură către pagina care explică ecranul în detaliu. Fiecare rețetă se termină la fel: {{ <icon name="act-simulate" /> }} **Simulate**, {{ <icon name="tree-stock" /> }} **Deviate**, apoi {{ <icon name="act-post" /> }} **Post**, care, dacă ceva este nesigur, refuză și indică pe nume problema (consultați [Citirea unui refuz](@/guide/reference/refusals.md)). O rulare reușită a post-procesorului nu este o garanție; citiți programul și faceți o rulare în gol ([Post-procesare](@/guide/check-and-post/posting.md)).
 
 Rețetele folosesc o singură piesă exemplu: `testdata/models/Milling-test.step` din depozit, un mic model STEP. Orice piesă STEP proprie funcționează la fel.
 
@@ -26,16 +26,16 @@ Toate rețetele încep la fel: {{ <icon name="folder-open" /> }} **Model** pentr
 
 Mai multe: [Operații](@/guide/operations/_index.md).
 
-## Aducerea unui bloc la perpendicular în două prinderi
+## Aducerea unui bloc la perpendicular în două amplasări
 
 1. Configurați prima parte ca mai sus: **Face**, apoi **Contour** în jurul exteriorului, lăsând materialul de semifabricat pe care doriți să îl păstrați pentru trecerea finală.
-2. Setup > **Setups** > **New setup**, cu **Carry stock and WCS over** bifat. Noua prindere pornește de la o copie a semifabricatului și a work offset din prima.
-3. Repoziționați semifabricatul și work offset pentru a descrie blocul întors (pagina Settings a prinderii conține alinierea, inclusiv întoarceri precum **Flip over X**).
-4. Pe pagina Settings a noii prinderi, setați sursa semifabricatului la ceea ce lasă în urmă prima prindere, astfel încât verificarea să vadă blocul frezat plan și profilat.
+2. Setup > **Setups** > **New setup**, cu **Carry stock and WCS over** bifat. Noua amplasare pornește de la o copie a semifabricatului și a work offset din prima.
+3. Repoziționați semifabricatul și work offset pentru a descrie blocul întors (pagina Settings a amplasării conține alinierea, inclusiv întoarceri precum **Flip over X**).
+4. Pe pagina Settings a noii amplasări, setați sursa semifabricatului la ceea ce lasă în urmă prima amplasare, astfel încât verificarea să vadă blocul frezat plan și profilat.
 5. Adăugați **Face** până la grosimea finală. **Generate**, **Simulate**.
-6. **Post** scrie programul pentru fiecare prindere. CamCraft refuză un semifabricat preluat pe care nu îl poate verifica, de exemplu între prinderi pe mașini diferite.
+6. **Post** scrie programul pentru fiecare amplasare. CamCraft refuză un semifabricat preluat pe care nu îl poate verifica, de exemplu între amplasări pe mașini diferite.
 
-Mai multe: [Prinderi](@/guide/set-up/setups.md).
+Mai multe: [Amplasări](@/guide/set-up/setups.md).
 
 ## Buzunar și contur pe o piesă 2D
 
@@ -63,7 +63,7 @@ Mai multe: [Prinderi](@/guide/set-up/setups.md).
 1. Adăugați **Adaptive** din fila **2D** sau o strategie de degroșare 3D din **3D Pocket**, cu **Stock to leave** în **Passes** pentru finisare.
 2. Adăugați **3D Finish** și alegeți o strategie (paralelă, cu creastă constantă, la nivel constant, creion și altele). Folosiți o freză cu cap sferic.
 3. Pentru prelucrarea materialului rămas, folosiți setarea **Rest roughing** la degroșare, astfel încât aceasta să lucreze pe ceea ce a lăsat operația anterioară.
-4. **Generate** pentru fiecare, **Simulate**, **Deviate**: căutați întâi pătrunderile nedorite ale sculei în piesă, apoi materialul rămas.
+4. **Generate** pentru fiecare, **Simulate**, **Deviate**: căutați întâi supraașchierile, apoi materialul rămas.
 
 ## Strunjirea unei piese simple pe un strung
 
@@ -80,11 +80,11 @@ Pe masa mașinii cu plasmă: faceți clic pe butonul pentru modul mașinii și a
 
 **Simulate** și **Post** ca de obicei.
 
-## Re-postarea unei lucrări pentru altă mașină
+## O nouă post-procesare a unei lucrări pentru altă mașină
 
-1. Deschideți pagina **Machine** a așezării și **Load machine (.mch)** sau alegeți altă mașină, apoi alegeți post-procesorul acesteia pe pagina **Post**.
+1. Deschideți pagina **Machine** a amplasării și **Load machine (.mch)** sau alegeți altă mașină, apoi alegeți post-procesorul acesteia pe pagina **Post**.
 2. Regenerați operațiile neactualizate (**Regenerate all stale** sau **Generate** pentru fiecare).
-3. **Post**. Citiți ce este refuzat: un refuz din cauza limitelor mașinii indică axa sau setarea și limita. Corectați așezarea, nu limita.
+3. **Post**. Citiți ce este refuzat: un refuz din cauza limitelor mașinii indică axa sau setarea și limita. Corectați amplasarea, nu limita.
 
 ## Folosirea bibliotecii de scule
 

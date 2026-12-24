@@ -64,7 +64,7 @@ Un abonament la aplicația Gemini nu include o cheie API. Creați cheia în Goog
 | OpenAI (modele ChatGPT) | OPENAI_API_KEY | `gpt-6.2-sol` | Folosește Responses API. Un model care acceptă numai Chat Completions nu poate fi folosit. |
 | Gemini (Cloud) | GEMINI_API_KEY | `gemini-4-hydrogen` | Selectați această presetare pentru a folosi modelul implicit sau alegeți ori tastați alt ID de model Google Gemini. |
 
-Debifați **Offline only** în **Settings > AI** pentru a folosi un furnizor cloud. Trimiteți o cerere numai de citire: „Citește lucrarea curentă și spune-mi care prindere este activă. Nu modifica nimic.” Verificați că prinderea returnată corespunde cu cea din Browser.
+Debifați **Offline only** în **Settings > AI** pentru a folosi un furnizor cloud. Trimiteți o cerere numai de citire: „Citește lucrarea curentă și spune-mi care amplasare este activă. Nu modifica nimic.” Verificați că amplasarea returnată corespunde cu cea din Browser.
 
 Aplicația citește mai întâi variabila de mediu, dacă nu este goală, apoi keychain-ul sistemului de operare. O cheie din mediu are prioritate față de o cheie stocată, inclusiv față de o cheie înlocuitoare pe care o salvați. Pentru a folosi cheia stocată, eliminați variabila din mediul de lansare al aplicației. Reporniți aplicația după ce îi modificați mediul de lansare. O aplicație pornită din Dock nu primește în mod normal variabilele din shell-ul dumneavoastră.
 
@@ -97,7 +97,7 @@ Setați aceste variabile de mediu înainte de `ollama serve`:
 |---|---|
 | `OLLAMA_HOST=127.0.0.1:11500` | Schimbă portul. Clientul ar avea nevoie de `http://127.0.0.1:11500/v1`. Panoul nu are încă un câmp pentru punctul de acces; păstrați adresa implicită pentru CamCraft. |
 | `OLLAMA_HOST=0.0.0.0:11434` | Expune serverul către alte calculatoare. Oricine din acea rețea îl poate folosi. Panoul local din CamCraft se conectează numai la adresa de loopback; nu se poate conecta încă la un server GPU la distanță. |
-| `OLLAMA_CONTEXT_LENGTH=32768` | Oferă listei de instrumente mai mult spațiu de context. Folosiți-o dacă calculatorul are suficientă memorie. Un context mic poate trunchia instrumentele. |
+| `OLLAMA_CONTEXT_LENGTH=32768` | Oferă listei de instrumente mai mult spațiu de context. Folosiți această setare dacă calculatorul are suficientă memorie. Un context mic poate trunchia instrumentele. |
 | `OLLAMA_KEEP_ALIVE=30m` | Păstrează modelul încărcat între mesaje. Astfel se evită reîncărcarea la fiecare Send. |
 
 Cu **Offline local (Ollama)**, CamCraft întreabă Ollama, la fiecare **Send**, ce poate face modelul numit. Un model cu instrumente modifică proiectul. Un model fără instrumente propune modificări, iar dumneavoastră confirmați fiecare modificare. Un model care nu poate conversa este refuzat, iar mesajul îi precizează numele. **Local Prompt-JSON** cere întotdeauna confirmare înaintea fiecărei editări a documentului. **Local Q&A (Read-Only)** nu rulează niciun instrument și afișează un banner. Acestea două își păstrează modul pentru orice model Ollama.
@@ -158,7 +158,7 @@ Inițializați sesiunea, trimiteți notificarea de inițializare finalizată, ap
 {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
 ```
 
-Exemplele de mai jos sunt cereri `tools/call` individuale. În mod normal, un agent extern le face pentru dumneavoastră. Un script fără interfață le poate trimite direct. Modul fără interfață nu are o solicitare de confirmare în panou, așa că operatorul scriptului trebuie să controleze căile fișierelor și postprocesarea. Salvați proiectul înainte ca procesul să se încheie dacă trebuie să-i păstrați documentul.
+Exemplele de mai jos sunt cereri `tools/call` individuale. În mod normal, un agent extern le face pentru dumneavoastră. Un script fără interfață le poate trimite direct. Modul fără interfață nu are o solicitare de confirmare în panou, așa că operatorul scriptului trebuie să controleze căile fișierelor și post-procesarea. Salvați proiectul înainte ca procesul să se încheie dacă trebuie să-i păstrați documentul.
 
 ## Patru sarcini CAM rezolvate
 
@@ -166,9 +166,9 @@ Pentru acest exemplu, folosiți un suport STEP cu un buzunar cu fund plan. Verif
 
 Fiecare bloc JSON de mai jos este o cerere separată. Înlocuiți calea modelului, numele din catalog și ID-ul elementului cu valori reale din sesiunea dumneavoastră. Cererile arată argumentele instrumentelor; ele nu afirmă că un anumit suport, o anumită freză sau o anumită mașină sunt sigure.
 
-## 1. Importați un model și creați o prindere și un semifabricat
+## 1. Importați un model și creați o amplasare și un semifabricat
 
-Instrucțiune în panou: „Importă bracket.step cu numele bracket. Creează o prindere numită Top. Setează un semifabricat paralelipipedic de 100 pe 60 pe 25 mm. Pune originea piesei de prelucrat în centrul feței de sus a acestuia. Arată-mi rezultatul și oprește-te înainte de a adăuga o operație.”
+Instrucțiune în panou: „Importă bracket.step cu numele bracket. Creează o amplasare numită Top. Setează un semifabricat paralelipipedic de 100 pe 60 pe 25 mm. Pune originea piesei de prelucrat în centrul feței de sus a acestuia. Arată-mi rezultatul și oprește-te înainte de a adăuga o operație.”
 
 Importul cere acces la fișier. Verificați calea acestuia și selectați **Allow** sau, dacă este greșită, **Deny**.
 
@@ -192,7 +192,7 @@ Importul cere acces la fișier. Verificați calea acestuia și selectați **Allo
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"get_job","arguments":{}}}
 ```
 
-Verificați în fereastră prinderea activă, amplasarea modelului, semifabricatul și WCS. O prindere declarată devine activă. Comenzile pentru semifabricat și WCS acționează asupra acelei prinderi. O altă poziție a modelului necesită o altă amplasare a semifabricatului sau o altă aliniere; cotele paralelipipedului nu sunt suficiente, singure, pentru a alinia piesa.
+Verificați în fereastră amplasarea activă, poziționarea modelului, semifabricatul și WCS. O amplasare declarată devine activă. Comenzile pentru semifabricat și WCS acționează asupra acelei amplasări. O altă poziție a modelului necesită o altă poziționare a semifabricatului sau o altă aliniere; cotele paralelipipedului nu sunt suficiente, singure, pentru a alinia piesa.
 
 ## 2. Prelucrați un buzunar pe o față selectată, generați traseele și citiți avertismentele
 
@@ -266,7 +266,7 @@ Nu trimiteți și acel apel după ce ați folosit **Undo Turn**. El ar anula o c
 
 ## 4. Verificați un program și generați codul G cu post-procesorul, cu confirmare în panou
 
-Alegeți mai întâi mașina corectă și post-procesorul corect pentru sistemul de control real. Folosiți paginile despre prindere și despre mașină pentru a verifica cursele, sculele, portsculele, dispozitivele de prindere, work offset și limitele. Și modificările mașinii necesită aprobare. Nu folosiți un post-procesor convenabil doar pentru a elimina un refuz.
+Alegeți mai întâi mașina corectă și post-procesorul corect pentru sistemul de control real. Folosiți paginile despre amplasare și despre mașină pentru a verifica cursele, sculele, portsculele, dispozitivele de prindere, work offset și limitele. Și modificările mașinii necesită aprobare. Nu folosiți un post-procesor convenabil doar pentru a elimina un refuz.
 
 Instrucțiune în panou: „Regenerează lucrarea și verifică întregul program. Explică fiecare constatare. Dacă trece verificarea, propune scrierea fișierului bracket.nc cu post-procesorul pe care l-am selectat. Așteaptă confirmarea mea.”
 
@@ -284,7 +284,7 @@ Verificați rezultatul **ok** pentru întregul program, problemele **gate** și 
 {"jsonrpc":"2.0","id":42,"method":"tools/call","params":{"name":"post","arguments":{"output":"/absolute/output/bracket.nc","post":"Fanuc"}}}
 ```
 
-Panoul afișează **Confirmation required**, instrumentul și argumentele acestuia. Verificați destinația și post-procesorul. **Allow** permite această cerere; **Deny** o refuză. În aplicația activă, post-procesarea necesită întotdeauna aprobare. Aprobarea nu ocolește bariera post-procesorului. O operație neactualizată, o pătrundere nedorită a sculei în piesă (gouge), o coliziune sau o limită a mașinii depășită duc în continuare la refuzul fișierului de ieșire.
+Panoul afișează **Confirmation required**, instrumentul și argumentele acestuia. Verificați destinația și post-procesorul. **Allow** permite această cerere; **Deny** o refuză. În aplicația activă, post-procesarea necesită întotdeauna aprobare. Aprobarea nu ocolește bariera post-procesorului. O operație neactualizată, o supraașchiere, o coliziune sau o limită a mașinii depășită duc în continuare la refuzul fișierului de ieșire.
 
 Verificați căile fișierelor returnate. Verificați programul NC în vizualizatorul de cod G și validați-l pe mașină prin procedura obișnuită din atelier înainte de așchiere. Consultați [Post-procesarea](@/guide/check-and-post/posting.md).
 
@@ -312,7 +312,7 @@ Pentru un client extern, verificați mai întâi starea serverului CamCraft și 
 
 > Folosește numai serverul CamCraft. Listează instrumentele sale, apoi apelează `list_operation_types` cu `{}`. Raportează tipurile de operații disponibile. Nu importa, nu edita, nu genera, nu salva și nu post-procesa nimic.
 
-Succesul înseamnă o listă de instrumente care nu este goală și un rezultat cu tipuri de operații, parametri și valori implicite, nu doar afirmația modelului că s-a conectat. În modul atașat, apelați și `get_job` și comparați prinderea din rezultat cu fereastra deschisă. Acest apel doar citește. În modul headless, o lucrare independentă goală este normală. Niciuna dintre verificări nu dovedește că un program de prelucrare este sigur. În caz de eșec, folosiți [Diagnosticarea conexiunii](@/guide/automate/mcp.md#connection-diagnostics). Pentru panoul din aplicație, folosiți instrucțiunea doar de citire pentru lucrarea curentă din configurarea furnizorului de mai sus; configurația clientului extern nu configurează AI Chat.
+Succesul înseamnă o listă de instrumente care nu este goală și un rezultat cu tipuri de operații, parametri și valori implicite, nu doar afirmația modelului că s-a conectat. În modul atașat, apelați și `get_job` și comparați amplasarea din rezultat cu fereastra deschisă. Acest apel doar citește. În modul headless, o lucrare independentă goală este normală. Niciuna dintre verificări nu dovedește că un program de prelucrare este sigur. În caz de eșec, folosiți [Diagnosticarea conexiunii](@/guide/automate/mcp.md#connection-diagnostics). Pentru panoul din aplicație, folosiți instrucțiunea doar de citire pentru lucrarea curentă din configurarea furnizorului de mai sus; configurația clientului extern nu configurează AI Chat.
 
 ---
 

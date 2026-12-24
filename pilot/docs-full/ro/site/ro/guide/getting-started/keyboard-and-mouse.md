@@ -114,12 +114,12 @@ Selecțiile din zona de vizualizare se adaugă la geometria operației deschise 
 | Adăugarea unei fețe a suprafeței, a unui vârf sau a unei muchii la selecții | Ctrl+clic sau Shift+clic | Cmd+clic sau Shift+clic |
 | Adăugarea unei singure muchii sau eliminarea ei dacă este deja selectată (modul Edge) | Ctrl+clic sau Shift+clic | Cmd+clic sau Shift+clic |
 | Selectarea întregului contur închis al feței suprafeței pe care se află muchia (modul Edge) | Dublu clic pe muchie | Dublu clic pe muchie |
-| Selectarea unui singur segment de caroiaj în locul întregului chain (modul Edge, limitări) | Alt+clic | Option+clic |
+| Selectarea unui singur segment de caroiaj în locul întregului chain (modul Edge, contururi de limitare) | Alt+clic | Option+clic |
 | Eliminarea unei muchii din selecții | Ctrl+clic sau Shift+clic pe muchia selectată | Cmd+clic sau Shift+clic pe muchia selectată |
 
 Acestea sunt gesturile de selectare din SolidCraft.
 
-Într-o limitare, Ctrl sau Shift (Cmd sau Shift pe macOS) comută o selecție, un dublu clic pe o muchie închide selecțiile în jurul conturului închis al feței suprafeței lor, iar Alt ia un singur segment, cu aceleași taste ca mai sus. Un dublu clic pe o față a suprafeței ia fețele tangente ale suprafeței. Un Ctrl-, Cmd- sau Shift-clic pe o față a suprafeței sau pe un vârf deja selectat îl scoate din selecție, la fel ca în cazul unei muchii.
+Într-un contur de limitare, Ctrl sau Shift (Cmd sau Shift pe macOS) comută o selecție, un dublu clic pe o muchie închide selecțiile în jurul conturului închis al feței suprafeței lor, iar Alt ia un singur segment, cu aceleași taste ca mai sus. Un dublu clic pe o față a suprafeței ia fețele tangente ale suprafeței. Un Ctrl-, Cmd- sau Shift-clic pe o față a suprafeței sau pe un vârf deja selectat îl scoate din selecție, la fel ca în cazul unei muchii.
 
 Pe macOS, tasta modificatoare pentru selectare este Cmd (tasta de comandă a platformei), astfel încât Control rămâne liberă pentru rolul său de clic secundar.
 
@@ -135,7 +135,7 @@ Trageți spre dreapta pentru a selecta elementele aflate în întregime în drep
 |---|---|---|
 | Operație în browser: meniul ei (acțiunile și lista de schimbare a tipului) | Clic dreapta pe rând | Control-clic sau clic cu două degete |
 | Model în browser: folosirea sau încetarea folosirii ca dispozitiv de prindere | Clic dreapta pe rând | La fel |
-| Rândul Operations (operații) al unei prinderi: Paste (lipire) | Clic dreapta pe rând | La fel |
+| Rândul Operations (operații) al unei amplasări: Paste (lipire) | Clic dreapta pe rând | La fel |
 | Un buton de operație din panglică: fixarea sau anularea fixării lui | Clic dreapta pe buton | La fel |
 | Un rând cu mesaj de eroare dintr-o pagină sau un dialog: Copy message (copiere mesaj) | Clic dreapta pe rând | La fel |
 
@@ -143,7 +143,7 @@ Trageți spre dreapta pentru a selecta elementele aflate în întregime în drep
 
 Fiecare câmp de introducere din paginile operațiilor are un nume accesibil pentru cititoarele de ecran: eticheta rândului său. Câmpurile unei pagini de operație urmează ordinea de parcurgere cu Tab și Enter. Aceasta include numărul de punți de susținere și unghiul de conicitate la EDM cu fir, vectorii și numărul de rotații ale orbitei la EDM cu electrod masiv, regimul de prelucrare EDM, numărul de treceri de debavurare și sarcina optimă.
 
-Într-un panou Properties îngust, de exemplu la 1280 x 720, butonul **Set** al bugetului de fațete STEP și butonul **Edit** al listei de scule a prinderii rămân accesibile.
+Într-un panou Properties îngust, de exemplu la 1280 x 720, butonul **Set** al bugetului de fațete STEP și butonul **Edit** al listei de scule a amplasării rămân accesibile.
 
 <a id="not-bound-yet"></a>
 
@@ -152,7 +152,7 @@ Fiecare câmp de introducere din paginile operațiilor are un nume accesibil pen
 Următoarele nu au în prezent nicio asociere cu tastatura sau cu mouse-ul în aplicație:
 
 - Ctrl împreună cu tastele săgeți pentru deplasarea vederii.
-- O scurtătură pentru Paths (trasee) și Deviate din panglică sau pentru grupurile Setup (prindere): Setups, Stock (semifabricat), Origin (origine), Tools (scule).
+- O scurtătură pentru Paths (trasee) și Deviate din panglică sau pentru grupurile Setup (amplasare): Setups, Stock (semifabricat), Origin (origine), Tools (scule).
 - Selectarea tuturor (Cmd+A sau Ctrl+A) în afara unui câmp de text.
 - În maparea implicită a mouse-ului: deplasarea vederii prin tragere cu Ctrl, Shift sau Alt ori numai cu butonul din mijloc. Alte mapări au aceste funcții.
 - Escape sau Enter în editorul mașinii și în editorul formei sculei. Ambele păstrează o ciornă pe care o tastați, așa că nicio tastă nu o aplică și nu o abandonează: folosiți **Apply**, **Revert to mounted** sau butonul de închidere.

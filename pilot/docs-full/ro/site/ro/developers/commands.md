@@ -29,7 +29,7 @@ Exemple: `CreateOperation`, `DeleteOperation`, `ChangeTool`, `EditOperationParam
 
 ## Validare la creare
 
-O comandă își verifică datele de intrare când este creată, nu când este executată. Un semifabricat definit greșit, un nume de prindere gol sau o modificare fără efect este refuzată cu un `CommandError` care indică problema, astfel încât datele greșite nu ajung niciodată în istoric, iar `apply` / `invert` sunt scrieri simple care nu pot eșua la jumătate.
+O comandă își verifică datele de intrare când este creată, nu când este executată. Un semifabricat definit greșit, un nume de amplasare gol sau o modificare fără efect este refuzată cu un `CommandError` care indică problema, astfel încât datele greșite nu ajung niciodată în istoric, iar `apply` / `invert` sunt scrieri simple care nu pot eșua la jumătate.
 
 ## Comenzile sunt livrate cu un instrument MCP
 

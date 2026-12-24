@@ -10,7 +10,7 @@ weight = 2
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Prelucrarea cu divizare ține axele rotative nemișcate în timp ce scula așchiază. Scula sau piesa este menținută într-o singură orientare pe toată durata operației, astfel încât așchierea în sine este o prelucrare obișnuită pe 3 axe. Folosiți-o pentru mai multe fețe ale suprafeței unei piese într-o singură prindere, pentru a ajunge la o față a suprafeței înclinată și pentru a putea folosi scule mai scurte la detalii adânci.
+Prelucrarea cu divizare ține axele rotative nemișcate în timp ce scula așchiază. Scula sau piesa este menținută într-o singură orientare pe toată durata operației, astfel încât așchierea în sine este o prelucrare obișnuită pe 3 axe. Folosiți-o pentru mai multe fețe ale suprafeței unei piese într-o singură amplasare, pentru a ajunge la o față a suprafeței înclinată și pentru a putea folosi scule mai scurte la detalii adânci.
 
 CamCraft are un singur element de comandă pentru ambele variante: grupul **Tilted plane (3+2)** de pe o operație plană. Nu este un mod separat al mașinii.
 
@@ -21,13 +21,13 @@ CamCraft are un singur element de comandă pentru ambele variante: grupul **Tilt
 3. În proprietățile operației bifați **Tilted plane (3+2)**. Setați **Tool axis A** și **Tool axis B** (în grade) și **Plane origin** X, Y și Z (punctul în care este ancorat planul de așchiere, în mm în coordonate globale). La crearea comenzii, A este limitat la -90..90, iar B la -180..180; orice altă valoare este refuzată. C rămâne la latitudinea mașinii.
 4. Fiecare mișcare a operației păstrează aceeași orientare. Selecțiile, compensările (offset) și contururile de delimitare ale operației sunt citite în planul înclinat, cu X și Y proprii ale planului.
 
-Fiecare operație are propria înclinare, deci o singură prindere poate conține mai multe divizări: setați o înclinare diferită pe fiecare operație. Schimbarea înclinării este o editare obișnuită de parametru, care poate fi anulată.
+Fiecare operație are propria înclinare, deci o singură amplasare poate conține mai multe divizări: setați o înclinare diferită pe fiecare operație. Schimbarea înclinării este o editare obișnuită de parametru, care poate fi anulată.
 
 **3+1** este o înclinare cu A setat și B la zero pe o mașină cu o singură masă rotativă A (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** setează atât A, cât și B pe o mașină cu două axe rotative (`tilthead.mch`).
 
 ## Work offset-ul la fiecare divizare
 
-Pe o mașină cu axă rotativă de masă, work offset-ul este amplasat în sistemul de coordonate al prinderii, iar post-procesorul pentru divizare rotește masa mașinii în jurul liniei de centru a axei rotative. `tormach.cps` și `haas.cps` își scriu traseul înclinat în sistemul de coordonate divizat, deci Y0 și Z0 ale work offset-ului trebuie să se afle pe linia de centru a axei A; fiecare precizează acest lucru într-o notă la prima divizare. Verificarea rotirii la divizare pornește de la aceeași presupunere: originea WCS se află pe linia axei rotative. O prindere a cărei origine WCS este în altă parte (o primă latură cu zeroul de lucru pe partea de sus a semifabricatului) specifică distanța dintre origine și pivot, iar verificarea măsoară de acolo ([Rotirea la divizare](@/guide/multi-axis/checks.md#index-swing)).
+Pe o mașină cu axă rotativă de masă, work offset-ul este amplasat în sistemul de coordonate al amplasării, iar post-procesorul pentru divizare rotește masa rotativă în jurul liniei de centru a axei rotative. `tormach.cps` și `haas.cps` își scriu traseul înclinat în sistemul de coordonate divizat, deci Y0 și Z0 ale work offset-ului trebuie să se afle pe linia de centru a axei A; fiecare precizează acest lucru într-o notă la prima divizare. Verificarea rotirii la divizare pornește de la aceeași presupunere: originea WCS se află pe linia axei rotative. O amplasare a cărei origine WCS este în altă parte (o primă latură cu zeroul de lucru pe partea de sus a semifabricatului) specifică distanța dintre origine și pivot, iar verificarea măsoară de acolo ([Rotirea la divizare](@/guide/multi-axis/checks.md#index-swing)).
 
 Modul în care o divizare este post-procesată depinde de post-procesor:
 
@@ -37,9 +37,9 @@ Modul în care o divizare este post-procesată depinde de post-procesor:
 - `mach4.cps` acceptă prelucrarea AC divizată cu două axe rotative pe masa mașinii (table-table), cu date de pivot măsurate. Refuză mișcarea rotativă simultană. Folosiți masa basculantă (trunnion) din exemplu numai după ce ați înlocuit cotele ei inventate cu valori măsurate.
 - Celelalte post-procesoare refuză înclinarea.
 
-## Un DXF într-o prindere 3+2
+## Un DXF într-o amplasare 3+2
 
-Când o a doua prindere preia semifabricatul din model și îl rotește printr-o aliniere a piesei (de exemplu A -90), vechea față a suprafeței superioare a semifabricatului stă pe o latură. `import_dxf` în acea prindere așază profilul pe planul superior propriu al prinderii: înălțimea este cel mai mare Z al semifabricatului rotit în sistemul prinderii, adică partea de sus a semifabricatului pe care o arată `get_job`. Planul trebuie să fie orizontal în sistemul prinderii, deci rotirea este numai în jurul lui Z. Originea XY și rotirea în jurul lui Z sunt cele ale semifabricatului dinaintea alinierii, astfel încât alinierea nu deplasează profilul. Un semifabricat din model care este înclinat fără o aliniere care să explice înclinarea, precum și un semifabricat fără o parte superioară finită, sunt refuzate, iar mesajul le numește. `import_svg`, `insert_text` și `insert_outline_text` indică același motiv când semifabricatul nu are o parte superioară plană. Un semifabricat drept și fiecare prindere simplă în 3 axe își păstrează amplasarea.
+Când o a doua amplasare preia semifabricatul din model și îl rotește printr-o aliniere a piesei (de exemplu A -90), vechea față a suprafeței superioare a semifabricatului stă pe o latură. `import_dxf` în acea amplasare așază profilul pe planul superior propriu al amplasării: înălțimea este cel mai mare Z al semifabricatului rotit în sistemul amplasării, adică partea de sus a semifabricatului pe care o arată `get_job`. Planul trebuie să fie orizontal în sistemul amplasării, deci rotirea este numai în jurul lui Z. Originea XY și rotirea în jurul lui Z sunt cele ale semifabricatului dinaintea alinierii, astfel încât alinierea nu deplasează profilul. Un semifabricat din model care este înclinat fără o aliniere care să explice înclinarea, precum și un semifabricat fără o parte superioară finită, sunt refuzate, iar mesajul le numește. `import_svg`, `insert_text` și `insert_outline_text` indică același motiv când semifabricatul nu are o parte superioară plană. Un semifabricat drept și fiecare amplasare simplă în 3 axe își păstrează poziționarea.
 
 ## Ce se verifică
 
@@ -48,13 +48,13 @@ Când o a doua prindere preia semifabricatul din model și îl rotește printr-o
 - Coada sculei și portscula față de piesă și de dispozitivele de prindere, de-a lungul mișcărilor înclinate.
 - Balansul la divizare: vedeți [Verificări](@/guide/multi-axis/checks.md).
 
-![Exemplu nesigur CamCraft de frezare plană divizată, cu avertismente de pătrundere nedorită peste o piesă de prelucrat dreptunghiulară](../../../images/guide/op-indexed-3plus2.png)
+![Exemplu nesigur CamCraft de frezare plană divizată, cu avertismente de supraașchiere peste o piesă de prelucrat dreptunghiulară](../../../images/guide/op-indexed-3plus2.png)
 
-**Exemplu nesigur. Nu post-procesați și nu prelucrați.** Captura de ecran arată un traseu anterior pentru `Indexed Face1` din `examples/guide-multiaxis.camproj`. Arată **30 de avertismente de pătrundere nedorită**, unde freza intră în suprafața de finisare protejată, și **1 avertisment de primă deplasare rapidă prea joasă**. După o schimbare de sculă, prima deplasare rapidă poate traversa orice parte a semifabricatului. În captura de ecran, cel mai înalt colț este la 11.114 mm de originea planului, de-a lungul axei sculei înclinate, iar înălțimea de lucru sigură este de numai 10 mm de-a lungul acelei axe.
+**Exemplu nesigur. Nu post-procesați și nu prelucrați.** Captura de ecran arată un traseu anterior pentru `Indexed Face1` din `examples/guide-multiaxis.camproj`. Arată **30 de avertismente de supraașchiere**, unde freza intră în suprafața de finisare protejată, și **1 avertisment de primă deplasare rapidă prea joasă**. După o schimbare de sculă, prima deplasare rapidă poate traversa orice parte a semifabricatului. În captura de ecran, cel mai înalt colț este la 11.114 mm de originea planului, de-a lungul axei sculei înclinate, iar înălțimea de lucru sigură este de numai 10 mm de-a lungul acelei axe.
 
-Operația salvată setează acum înălțimea de lucru sigură la 34 mm și Top Z la 30 mm, cu o adâncime de așchiere de 1.5 mm. În referința de înălțime a operației, cel mai înalt colț al semifabricatului este la 31.114 mm. Prima așchiere îndepărtează cel mult 1.114 mm din semifabricat, iar înălțimea de lucru sigură este deasupra acelui colț. Traseul regenerat are în continuare **51 de avertismente de pătrundere nedorită**, unde traversează suprafața de finisare protejată. Post-procesorul refuză proiectul cât timp aceste avertismente rămân.
+Operația salvată setează acum înălțimea de lucru sigură la 34 mm și Top Z la 30 mm, cu o adâncime de așchiere de 1.5 mm. În referința de înălțime a operației, cel mai înalt colț al semifabricatului este la 31.114 mm. Prima așchiere îndepărtează cel mult 1.114 mm din semifabricat, iar înălțimea de lucru sigură este deasupra acelui colț. Traseul regenerat are în continuare **51 de avertismente de supraașchiere**, unde traversează suprafața de finisare protejată. Post-procesorul refuză proiectul cât timp aceste avertismente rămân.
 
-Pentru o prindere de prelucrare, setați înălțimea de lucru sigură deasupra semifabricatului și a tuturor dispozitivelor de prindere. Aliniați planul înclinat și originea lui cu fața a suprafeței dorită, apoi corectați adâncimea de așchiere și limitarea de așchiere astfel încât freza să ocolească modelul finisat protejat. Regenerați traseul sculei și verificați că nu există avertismente de pătrundere nedorită sau de coliziune înainte de post-procesare sau prelucrare. Un program cu orientare setată pe care simularea semifabricatului îl raportează ca "not judged" (neevaluat) nu a trecut o verificare de siguranță. Vedeți [Verificări](@/guide/multi-axis/checks.md).
+Pentru o amplasare de prelucrare, setați înălțimea de lucru sigură deasupra semifabricatului și a tuturor dispozitivelor de prindere. Aliniați planul înclinat și originea lui cu fața dorită, apoi corectați adâncimea de așchiere și limitarea de așchiere astfel încât freza să ocolească modelul finisat protejat. Regenerați traseul sculei și verificați că nu există avertismente de supraașchiere sau de coliziune înainte de post-procesare sau prelucrare. Un program cu orientare setată pe care simularea semifabricatului îl raportează ca "not judged" (neevaluat) nu a trecut o verificare de siguranță. Vedeți [Verificări](@/guide/multi-axis/checks.md).
 
 ## Rețetă: un bloc cu trei fețe, 3+1
 
@@ -66,7 +66,7 @@ Pe o mașină cu o masă a mașinii rotativă pe A (de exemplu, fișierul Tormac
 4. Op 3: la fel, cu A = -90.
 5. Rulați fiecare operație, apoi Post.
 
-Pe o masă a mașinii cu o singură axă A, această setare pentru plan înclinat are capacitatea de a ajunge la unghiuri A de la -90 la 90 de grade. Pentru a ajunge la fața opusă a piesei, folosiți o a doua prindere cu alinierea piesei **Flip over X**. În acea prindere aliniată, folosiți operații plane fără plan înclinat; combinarea alinierii prinderii cu un plan înclinat este refuzată.
+Pe o masă a mașinii cu o singură axă A, această setare pentru plan înclinat are capacitatea de a ajunge la unghiuri A de la -90 la 90 de grade. Pentru a ajunge la fața opusă a piesei, folosiți o a doua amplasare cu alinierea piesei **Flip over X**. În acea amplasare aliniată, folosiți operații plane fără plan înclinat; combinarea alinierii amplasării cu un plan înclinat este refuzată.
 
 ## Rețetă: o gaură înclinată, 3+2
 

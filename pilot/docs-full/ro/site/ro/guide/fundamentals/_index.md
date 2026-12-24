@@ -36,7 +36,7 @@ Aceste subiecte au propriile pagini. Paginile cu noțiuni de bază le rezumă ș
 - [Fluxuri de lucru frecvente](@/guide/getting-started/workflows.md)
 - [Depanare](@/guide/reference/troubleshooting.md)
 - [Glosar](@/guide/reference/glossary.md)
-- [Operații](@/guide/operations/_index.md), [Prinderi](@/guide/set-up/setups.md), [Post-procesare](@/guide/check-and-post/posting.md) și [Cum se citește un refuz](@/guide/reference/refusals.md)
+- [Operații](@/guide/operations/_index.md), [Amplasări](@/guide/set-up/setups.md), [Post-procesare](@/guide/check-and-post/posting.md) și [Cum se citește un refuz](@/guide/reference/refusals.md)
 
 ---
 

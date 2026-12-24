@@ -13,7 +13,7 @@ weight = 2
 
 Începeți cu [importul modelului și semifabricatul](@/guide/getting-started/first-run.md#a-first-toolpath). Citiți [Unități și coordonate](@/guide/reference/units-and-coordinates.md) înainte de a importa un model al cărui fișier nu precizează unitatea.
 
-[Prinderi](@/guide/set-up/setups.md) explică modul în care semifabricatul, mașina și post-procesorul aparțin fiecărei prinderi. Poziționați [work offset-ul](@/guide/set-up/setups.md#work-offset) al prinderii, apoi definiți [prinderea piesei](@/guide/set-up/workholding.md) și [sculele](@/guide/set-up/tools.md). Pentru o a doua prindere, citiți cum să [transferați semifabricatul mai departe](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Amplasări](@/guide/set-up/setups.md) explică modul în care semifabricatul, mașina și post-procesorul aparțin fiecărei amplasări. Poziționați [work offset-ul](@/guide/set-up/setups.md#work-offset) al amplasării, apoi definiți [prinderea piesei](@/guide/set-up/workholding.md) și [sculele](@/guide/set-up/tools.md). Pentru o a doua amplasare, citiți cum să [transferați semifabricatul mai departe](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 

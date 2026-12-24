@@ -10,7 +10,7 @@ weight = 5
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Acest ghid parcurge o lucrare pe un router CNC în material în plăci, de la așezarea semifabricatului până la un fișier `.nc` verificat, folosind profilul de mașină **Sienci AltMill 4x4** din CamCraft și post-procesorul **grblHAL** integrat (`assets/posts/grblhal.cps`), plus note de atelier pentru routerele **RichAuto DSP A11** cu pupitru portabil.
+Acest ghid parcurge o lucrare pe un router CNC în material în plăci, de la definirea semifabricatului până la un fișier `.nc` verificat, folosind profilul de mașină **Sienci AltMill 4x4** din CamCraft și post-procesorul **grblHAL** integrat (`assets/posts/grblhal.cps`), plus note de atelier pentru routerele **RichAuto DSP A11** cu pupitru portabil.
 
 Proiectul însoțitor din depozit: `examples/first-router-part.camproj` (o placă suport de `140 × 100 × 12 mm`, centrată pe un semifabricat din placă de `200 × 160 × 12 mm`). Îl puteți deschide în aplicație cu **Open** sau îl puteți rula fără interfață grafică prin [ghidul CLI](@/guide/automate/cli.md):
 
@@ -24,14 +24,14 @@ Secțiunile de mai jos prezintă în detaliu piesa din proiectul însoțitor. Ac
 
 1. **Pregătiți placa și mașina.** Încărcați mașina router (de exemplu **Tormach 24R** sau **Sienci AltMill 4x4**), definiți pe pagina **Stock** un semifabricat **Box** care corespunde grosimii și cotelor plăcii și importați profilul DXF 2D pe fața de sus a semifabricatului.
 2. **Realizați tăietura conturului cu file de fixare.** Adăugați o operație **2D Contour** pe chain-ul profilului exterior, alegeți o freză-deget plată (de exemplu `EM-0400-2FL`), iar în fila **Passes** setați **Tab count**, **Tab width** și **Tab height** astfel încât piesa să rămână fixată de placă la trecerea de jos. Filele de fixare sunt active când `Tab count` este mai mare decât `0`; nu există un comutator separat. Faceți clic pe **Generate** și verificați traseul sculei în fereastra de vizualizare.
-3. **Postare și așchiere în gol.** Faceți clic pe **Post** pentru a scrie fișierul G-code pentru comanda CNC a routerului. Executați întotdeauna o așchiere în gol de probă deasupra plăcii de sacrificiu înainte de a tăia materialul.
+3. **Post-procesare și așchiere în gol.** Faceți clic pe **Post** pentru a scrie fișierul G-code pentru comanda CNC a routerului. Executați întotdeauna o așchiere în gol de probă deasupra plăcii de sacrificiu înainte de a tăia materialul.
 
 ## Mașina, semifabricatul din placă și G54 în colț
 
 1. **Selectați profilul de router și post-procesorul.** Deschideți selectorul de mașini și alegeți **Sienci AltMill 4x4** (`X ±1260 mm`, `Y ±1248 mm`, `Z ±170 mm`, arbore principal `1200–24000 RPM`). Setați post-procesorul la **grblHAL** (`grblhal.cps`). Consultați [Mașini](@/guide/check-and-post/machines.md) pentru modul în care CamCraft modelează routerele în tipul de mașină `mill`.
 2. **Definiți semifabricatul din placă (`Setup > Stock`).** Folosiți un semifabricat de tip `Box` de `200 × 160 × 12 mm` în jurul modelului de `140 × 100 × 12 mm`. Rămâne astfel pe toate cele patru laturi o margine de prindere de `30 mm` pentru bride pe perimetru, șuruburi de alamă sau bandă dublu-adezivă pe placa de sacrificiu din MDF.
 3. **Modelați bridele dacă se află lângă o tăietură.** CamCraft nu are încă un generator dedicat routerelor pentru plăci de sacrificiu, pentru masa mașinii cu vacuum sau pentru bride — modelați bridele fizice ca dispozitive de prindere (consultați [Prinderea piesei](@/guide/set-up/workholding.md)) sau păstrați înălțimea de retragere cu o rezervă sigură deasupra capetelor elementelor de fixare.
-4. **Setați un work offset în colț (`G54`).** În **Setup > Origin**, puneți `G54` în **colțul de sus din față-stânga** al semifabricatului din placă (`X = -100`, `Y = -80`, `Z = 12` în coordonatele documentului). În codul G postat (`G54`), fiecare coordonată X/Y rămâne pozitivă, în intervalul `0..200 mm × 0..160 mm`. Adâncimile de așchiere sunt negative față de partea de sus a plăcii: conturul ajunge la `-12 mm`, iar burghiul ajunge la `-14.803 mm` pentru străpungere (`1 mm` dincolo de diametrul complet plus `1.803 mm` pentru vârful de burghiu de `118°`, sub semifabricatul de `12 mm`). Aceasta corespunde unei plăci de palpare Z de colț sau unui puck de zero așezat pe placă. Consultați [Unități și coordonate](@/guide/reference/units-and-coordinates.md) pentru mai multe informații despre orientarea WCS.
+4. **Setați un work offset în colț (`G54`).** În **Setup > Origin**, puneți `G54` în **colțul de sus din față-stânga** al semifabricatului din placă (`X = -100`, `Y = -80`, `Z = 12` în coordonatele documentului). În codul G post-procesat (`G54`), fiecare coordonată X/Y rămâne pozitivă, în intervalul `0..200 mm × 0..160 mm`. Adâncimile de așchiere sunt negative față de partea de sus a plăcii: conturul ajunge la `-12 mm`, iar burghiul ajunge la `-14.803 mm` pentru străpungere (`1 mm` dincolo de diametrul complet plus `1.803 mm` pentru vârful de burghiu de `118°`, sub semifabricatul de `12 mm`). Aceasta corespunde unei plăci de palpare Z de colț sau unui puck de zero așezat pe placă. Consultați [Unități și coordonate](@/guide/reference/units-and-coordinates.md) pentru mai multe informații despre orientarea WCS.
 
 ## Alegerea sculelor (freză-deget plată și burghiu)
 
@@ -46,14 +46,14 @@ Pe lemn uscat, MDF sau placaj, setați **Coolant = Off** în fiecare operație, 
 
 Ordonați operațiile din interior spre exterior, astfel încât placa din jur să țină rigid piesa până la ultima tăietură (consultați [Ordinea operațiilor](@/guide/check-and-post/order-of-operations.md) și [Operații 2D](@/guide/operations/operations-2d.md)):
 
-1. **`Drill1` (fila Drill > Drill).** Faceți clic pe **Detect holes** pe `router-part` pentru a prelua cele patru găuri străpunse cât timp placa este complet intactă. Lăsați **Cycle** pe `Auto` (`grblhal.cps` postează găurire în trepte `G73` cu rupere de așchii când este setată o treaptă de `4 mm`), **Clearance** la `Top of stock + 15 mm`, **Retract** la `Top of stock + 5 mm` și **Coolant = Off**. Găurile străpunse detectate includ o străpungere de `1 mm` dincolo de diametrul complet (plus vârful de burghiu de `1.803 mm`, la `118°`), sub semifabricatul de `12 mm`: fundul găurii postat este `-14.803 mm` în `G54` (`G73 X53 Y50 Z-14.803 R0 Q4 F115` pentru prima gaură). Verificați această adâncime înainte de a porni burghiul.
+1. **`Drill1` (fila Drill > Drill).** Faceți clic pe **Detect holes** pe `router-part` pentru a prelua cele patru găuri străpunse cât timp placa este complet intactă. Lăsați **Cycle** pe `Auto` (`grblhal.cps` post-procesează găurire în trepte `G73` cu rupere de așchii când este setată o treaptă de `4 mm`), **Clearance** la `Top of stock + 15 mm`, **Retract** la `Top of stock + 5 mm` și **Coolant = Off**. Găurile străpunse detectate includ o străpungere de `1 mm` dincolo de diametrul complet (plus vârful de burghiu de `1.803 mm`, la `118°`), sub semifabricatul de `12 mm`: fundul găurii post-procesat este `-14.803 mm` în `G54` (`G73 X53 Y50 Z-14.803 R0 Q4 F115` pentru prima gaură). Verificați această adâncime înainte de a porni burghiul.
 2. **`2D Pocket1` (fila 2D > Pocket).** Alegeți fața suprafeței de la fundul degajării centrale de `50 × 30 × 4 mm`, folosind `EM-0600-4FL`. Folosiți strategia `Waterline`, **Entry = Helix** (raza elicei `1.2 mm`), pas lateral de `3 mm`, adâncime de așchiere de `2 mm`, avans de pătrundere de `400 mm/min` și **Coolant = Off**.
 3. **`2D Contour1` (fila 2D > Contour — ultima, cu file de fixare).** Alegeți chain-urile muchiilor exterioare de jos ale `router-part`, folosind aceeași freză-deget plată `EM-0600-4FL`, astfel încât `Drill` -> `Pocket` -> `Contour` să necesite o singură schimbare manuală a sculei (`T1 M6` -> `T2 M6`):
    - Păstrați **Side = Outside** și compensarea frezei **In computer** (`G40`).
    - Setați **Top** la `Top of stock (0 mm)`, **Bottom** la `Bottom of stock (0 mm)` și **Stepdown** la `4 mm` (trei treceri în adâncime: `-4`, `-8`, `-12 mm`).
    - În fila **Passes**, setați filele de fixare: **`Tab count = 4`**, **`Tab width = 8.0`**, **`Tab height = 3.0`**. La trecerea finală la adâncimea completă, freza trece peste patru file de `8 mm` de pe perimetru, astfel încât suportul finisat rămâne fixat de placă în loc să se smulgă și să ajungă în sculă.
 
-## Simulați, verificați distanțele libere și postați în `.nc`
+## Simulați, verificați distanțele libere și post-procesați în `.nc`
 
 Faceți clic pe **Simulate**, parcurgeți cu cursorul `Drill1` -> `2D Pocket1` -> `2D Contour1` și verificați **Deviate**:
 
@@ -77,14 +77,14 @@ S7500 M3
 
 ## Refuzuri frecvente pentru router
 
-Mai multe bariere de siguranță protejează lucrările pentru router înainte de scrierea unui fișier `.nc` (consultați [Postare și verificare](@/guide/check-and-post/posting.md) și [Referința refuzurilor](@/guide/reference/refusals.md)):
+Mai multe bariere de siguranță protejează lucrările pentru router înainte de scrierea unui fișier `.nc` (consultați [Post-procesare și verificare](@/guide/check-and-post/posting.md) și [Referința refuzurilor](@/guide/reference/refusals.md)):
 
 - **Compensarea frezei `G41` / `G42`:** `grblhal.cps` refuză compensarea din comanda CNC sau compensarea de uzură și o numește în mesaj (`control cutter compensation (G41/G42) is not supported by grblHAL - choose In computer`). Păstrați **In computer** selectat.
-- **Filetare rigidă (`G84`):** `grblhal.cps` refuză ciclurile de filetare `G84` (`rigid tapping (G84) is not in grblHAL's G-code set`).
+- **Tarodare rigidă (`G84`):** `grblhal.cps` refuză ciclurile de tarodare `G84` (`rigid tapping (G84) is not in grblHAL's G-code set`).
 - **Înălțimi de lucru sigure sau de retragere lipsă / `AfterOperation::Home`:** `grblhal.cps` refuză o operație fără un plan declarat pentru înălțimea de lucru sigură sau pentru retragere și refuză o acțiune `Home` după o operație.
 - **Limite de turație:** valorile RPM peste `24000` (sau valorile negative ori care nu sunt finite) sunt refuzate în raport cu gama arborelui principal al `Sienci AltMill 4x4`.
 - **Palpare pe grblHAL:** operațiile de palpare sunt refuzate de `grblhal.cps`.
-- **Capacitatea de a ajunge a cozii și coliziuni cu masa mașinii / dispozitivul de prindere:** decupajele adânci care depășesc `flute_len` utilizabilă, cu o coadă mai groasă, sau traseele de sculă care intră în coliziune cu dispozitivele de prindere ori cu limitele Z nu trec verificarea și blochează postarea.
+- **Capacitatea de a ajunge a cozii și coliziuni cu masa mașinii / dispozitivul de prindere:** decupajele adânci care depășesc `flute_len` utilizabilă, cu o coadă mai groasă, sau traseele de sculă care intră în coliziune cu dispozitivele de prindere ori cu limitele Z nu trec verificarea și blochează post-procesarea.
 
 ## Routere de atelier cu RichAuto DSP A11
 
@@ -97,13 +97,13 @@ Post-procesorul RichAuto folosește implicit o sculă pentru fiecare program. O 
   - Setați **`AbsCntr = Off`** astfel încât să fie folosite centre de arc incrementale (`I`/`J`, în acord cu `G91.1`), în loc ca `I`/`J` să fie interpretate drept coordonate absolute ale centrului, ceea ce transformă arcele mici în cercuri largi.
   - Verificați `Read F`, `Read S`, `CodeHead`, `Read/Ign T`, `Read/Ign G54`, `Ign G49` și `Ign G40` în raport cu cablajul routerului înainte de a tăia semifabricatul.
 - **Calibrați puck-ul de palpare Z (`C.A.D Thickness`):** măsurați cu șublerul, în milimetri, înălțimea puck-ului de palpare din aluminiu sau alamă și salvați exact această valoare în **`MENU -> Machine Setup -> C.A.D Thickness`**. Deplasați prin jog axele X și Y în colțul din față-stânga al plăcii (`G54` `(0, 0)`) și apăsați **`XY→0`** pentru a seta originea de lucru X/Y. **`ORIGIN/OK`** revine la originea de lucru existentă; nu setează originea. Consultați [manualul OEM RichAuto A11, secțiunile 2.3 și 5.4.1](https://www.richautocontroller.com/wp-content/uploads/2023/08/DSP-A11-Manual.pdf). Așezați puck-ul plat pe suprafața plăcii, sub sculă (atașați clema de masă dacă este necesar), și apăsați **`ON/OFF + MENU`** pentru aducerea automată la zero a axei Z (sau palpați cu o foaie de hârtie și puneți Z la zero manual).
-- **Folosiți câte un fișier `.mmg` pentru fiecare sculă, cu setările implicite ale post-procesorului.** Suprimați în CamCraft operațiile celeilalte scule, selectați post-procesorul RichAuto DSP A11 și postați câte un fișier **cu o singură sculă** pentru fiecare freză sau burghiu: `DRILL1.MMG` pentru `DR-0600`, apoi `MILL1.MMG` pentru `EM-0600-4FL`. Verificați setările programului și ale pendantului pentru originea de lucru dorită și pentru înălțimea de lucru sigură înainte de o **așchiere în gol** deasupra piesei de prelucrat. Condițiile pentru o schimbare manuală în cadrul unui singur program sunt precizate mai sus.
+- **Folosiți câte un fișier `.mmg` pentru fiecare sculă, cu setările implicite ale post-procesorului.** Suprimați în CamCraft operațiile celeilalte scule, selectați post-procesorul RichAuto DSP A11 și post-procesați câte un fișier **cu o singură sculă** pentru fiecare freză sau burghiu: `DRILL1.MMG` pentru `DR-0600`, apoi `MILL1.MMG` pentru `EM-0600-4FL`. Verificați setările programului și ale pendantului pentru originea de lucru dorită și pentru înălțimea de lucru sigură înainte de o **așchiere în gol** deasupra piesei de prelucrat. Condițiile pentru o schimbare manuală în cadrul unui singur program sunt precizate mai sus.
 
 ## Lista de capturi de ecran
 
 Este disponibilă capturarea interfeței fără afișaj (headless). Următoarele imagini pentru ghid mai trebuie capturate și verificate:
 
-- Caseta semifabricatului (`200 × 160 × 12 mm`), modelul suportului și originea `G54` din față-stânga
+- Semifabricatul paralelipipedic (`200 × 160 × 12 mm`), modelul suportului și originea `G54` din față-stânga
 - Rampa elicoidală `2D Pocket1` și trecerile waterline concentrice în degajarea centrală
 - Traseul pe perimetru `2D Contour1`, cu cele patru file de fixare de `8 mm` la ultima trecere
 - Vedere `Simulate` + `Deviate` a îndepărtării materialului pentru suportul finisat cu file de fixare

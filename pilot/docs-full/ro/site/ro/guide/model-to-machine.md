@@ -21,7 +21,7 @@ O piesă trece prin cinci etape. Fiecare etapă predă un lucru următoarei.
 | Etapă | Ce face | Exemple | Predă mai departe |
 |---|---|---|---|
 | 1. **CAD** | Desenează forma. Nu știe nimic despre scule sau mașini. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Definește semifabricatul, prinderea piesei, sculele și operațiile. Generează traseul sculei, apoi îl verifică pentru pătrunderi nedorite în piesă și coliziuni. | CamCraft | Date CL (în interiorul proiectului), salvate ca `.cc` |
+| 2. **CAM** | Definește semifabricatul, prinderea piesei, sculele și operațiile. Generează traseul sculei, apoi îl verifică pentru supraașchieri și coliziuni. | CamCraft | Date CL (în interiorul proiectului), salvate ca `.cc` |
 | 3. **Post** | Transformă traseul neutru al sculei în dialectul de cod G al unei anumite comenzi CNC: cuvinte, format numeric, antet, schimbarea sculei, lichid de răcire. | Post-procesoarele `.cps` pe care le livrează CamCraft | Cod G (`.nc` și alte extensii) |
 | 4. **Comandă CNC** | Citește codul G linie cu linie și acționează motoarele. Fiecare marcă vorbește propriul dialect și refuză ceea ce nu cunoaște. | PathPilot, Mach3 și Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Programul în execuție, cu offseturile operatorului |
 | 5. **Machine** | Axe, arbore principal sau sârmă, schimbător de scule, masă rotativă. Dimensiunea și limitele mașinii hotărăsc ce este posibil. | Tormach, Sienci AltMill, Haas | Așchii (sau scântei) |
@@ -35,7 +35,7 @@ Post-procesorul este un traducător și nimic mai mult. Dacă traseul sculei est
 **Programarea conversațională** sare peste etapele de la 1 la 3. La comanda CNC, operatorul completează un formular pentru o lucrare simplă (frezarea plană a unui bloc, un buzunar dreptunghiular, găurirea cu burghiul a unui cerc de găuri pentru șuruburi, așchierea unui filet), iar comanda CNC scrie singură codul G. Nu există model CAD, nici CAM și nici post-procesor.
 
 - **Potrivită pentru:** piese unicat rapide și forme simple. Este rapidă la mașină și nu este nevoie de un calculator.
-- **Folosiți în schimb CAD și CAM pentru:** forme 3D reale, multe operații, piese repetitive și orice doriți să simulați și să verificați de pătrunderi nedorite în piesă înainte de așchiere.
+- **Folosiți în schimb CAD și CAM pentru:** forme 3D reale, multe operații, piese repetitive și orice doriți să simulați și să verificați în privința supraașchierilor înainte de așchiere.
 
 Exemple de comenzi CNC conversaționale sunt PathPilot conversational (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS și partea conversațională a unei comenzi CNC Sodick pentru EDM cu sârmă. Multe ateliere folosesc ambele: programarea conversațională pentru lucrări rapide, CAM pentru rest. CamCraft nu înlocuiește o comandă CNC conversațională.
 
@@ -125,13 +125,13 @@ CamCraft îl folosește pentru planificare și verificare. Refuză un traseu la 
 - Arce (I/J sau R), cicluri fixe și work offset-uri.
 - Detalii de dialect, cum ar fi Heidenhain Klartext față de DIN/ISO.
 
-Un exemplu este `assets/posts/tormach.cps`. Consultați [Postprocesare](@/guide/check-and-post/posting.md#post-processors).
+Un exemplu este `assets/posts/tormach.cps`. Consultați [Post-procesare](@/guide/check-and-post/posting.md#post-processors).
 
 Un singur post-procesor poate deservi multe mașini. De exemplu, mai multe fișiere de mașină folosesc în comun post-procesorul Tormach PathPilot. O mașină are nevoie de post-procesorul pe care îl înțelege sistemul ei de control. Un fișier de mașină singur nu înseamnă că există un post-procesor corespunzător.
 
 ## Sculele: al treilea lucru de care are nevoie post-procesorul
 
-Pe lângă piesă și mașină, CAM are nevoie de **frezele** dumneavoastră: diametrul, canalele elicoidale, raza la colț, lungimea și portscula. Sistemul de control are propriul **tabel de scule**: numerele de buzunar și lungimile și diametrele pe care le-a măsurat. **Numărul** sculei le leagă pe cele două. Post-procesorul scrie `T5 M6`, iar sistemul de control caută scula 5.
+Pe lângă piesă și mașină, CAM are nevoie de **frezele** dumneavoastră: diametrul, canalele elicoidale, raza la colț, lungimea și portscula. Sistemul de control are propriul **tabel de scule**: numerele locurilor din magazia de scule și lungimile și diametrele pe care le-a măsurat. **Numărul** sculei le leagă pe cele două. Post-procesorul scrie `T5 M6`, iar sistemul de control caută scula 5.
 
 | În CamCraft | Import și export |
 |---|---|
@@ -151,12 +151,12 @@ Importul unui tabel din sistemul de control aduce și numerele sculelor, astfel 
 | **Tools** | `.camtools`, `.csv` PathPilot, `.TCM` Hurco, modele ale corpurilor de sculă | `.camtools`, `.csv` PathPilot, `.TCM` Hurco |
 | **Machine** | Fișiere de mașină `.mch` | Editate și salvate în proiect |
 | **Fixtures** | Modele de menghine și de dispozitive de prindere. Consultați [Prinderea piesei](@/guide/set-up/workholding.md). | |
-| **Program** | | Cod G prin post-procesorul ales și fișe de setare |
+| **Program** | | Cod G prin post-procesorul ales și fișe de amplasare |
 | **Proiect** | `.cc` (fișiere mai vechi: `.camproj`) | `.cc` (tot ce e mai sus într-un singur fișier; un fișier `.camproj` se deschide în continuare) |
 
 ## Perechi de mașini și post-procesoare
 
-Aceste fișiere de mașină și post-procesoare sunt livrate cu CamCraft. Un fișier de mașină este un punct de plecare: verificați cursa, sculele și înălțimea de lucru sigură din el în raport cu mașina dumneavoastră. [Postprocesare](@/guide/check-and-post/posting.md#post-processors) conține lista completă.
+Aceste fișiere de mașină și post-procesoare sunt livrate cu CamCraft. Un fișier de mașină este un punct de plecare: verificați cursa, sculele și distanțele de siguranță din el în raport cu mașina dumneavoastră. [Post-procesare](@/guide/check-and-post/posting.md#post-processors) conține lista completă.
 
 | Mașină | Comandă CNC | Fișier de mașină | Post-procesor | Stare |
 |---|---|---|---|---|
@@ -191,7 +191,7 @@ Programul este scris. La sistemul de control se întâmplă trei lucruri înaint
 2. **Setați work offset-ul și lungimile sculelor.**
    - **Work offset-ul** (`G54` și celelalte) spune unde este zero-ul piesei. Găsiți-l cu un detector de muchii sau cu un palpator.
    - **Lungimile sculelor** se iau prin atingere sau se măsoară cu un senzor de măsurare a sculelor (tool setter) și se memorează în tabelul de scule al sistemului de control, sub numărul fiecărei scule.
-   - Fișa de setare CamCraft indică ce punct zero și ce scule așteaptă programul. Consultați [Fișe de setare](@/guide/set-up/setups.md#setup-sheets).
+   - Fișa de amplasare CamCraft indică ce punct zero și ce scule așteaptă programul. Consultați [Fișe de amplasare](@/guide/set-up/setups.md#setup-sheets).
 3. **Verificați programul pe mașină.** Rulați o **așchiere în gol** deasupra piesei (o rulare de probă). Apoi rulați în **single block**, cu **feed override** redus pentru primele mișcări, și țineți o mână lângă butonul de oprire a avansului (feed hold). Verificați prima pătrundere și fiecare schimbare de sculă înainte de a lăsa programul să ruleze. Consultați [Verificarea programului](@/guide/fundamentals/proving-out.md).
 
 ## Cum puteți ajuta CamCraft să vă suporte mașina

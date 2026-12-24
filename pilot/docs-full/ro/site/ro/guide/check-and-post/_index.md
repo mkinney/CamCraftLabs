@@ -1,5 +1,5 @@
 +++
-title = "Verificare și postprocesare"
+title = "Verificare și post-procesare"
 description = "Inspectați așchierea simulată, verificați ordinea operațiilor și scrieți programul NC."
 sort_by = "weight"
 weight = 4
@@ -11,9 +11,9 @@ weight = 4
 
 > Această pagină este o traducere automată. Niciun vorbitor nativ nu a verificat-o încă. Dacă diferă de pagina în engleză, pagina în engleză este corectă.
 
-Folosiți [Simulate și Deviate](@/guide/operations/_index.md#checking) pentru a inspecta așchierea față de semifabricat și de model. Verificați [ordinea operațiilor](@/guide/check-and-post/order-of-operations.md) înainte de postprocesare.
+Folosiți [Simulate și Deviate](@/guide/operations/_index.md#checking) pentru a inspecta așchierea față de semifabricat și de model. Verificați [ordinea operațiilor](@/guide/check-and-post/order-of-operations.md) înainte de post-procesare.
 
-[Postprocesarea](@/guide/check-and-post/posting.md) explică post-procesoarele și [verificările](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) care trebuie trecute înainte ca CamCraft să scrie un program. Alegeți [tipul de mașină](@/guide/check-and-post/machines.md) și post-procesorul potrivite pentru lucrare. Dacă o verificare refuză programul, citiți [refuzul](@/guide/reference/refusals.md) înainte de a încerca din nou.
+[Post-procesarea](@/guide/check-and-post/posting.md) explică post-procesoarele și [verificările](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) care trebuie trecute înainte ca CamCraft să scrie un program. Alegeți [tipul de mașină](@/guide/check-and-post/machines.md) și post-procesorul potrivite pentru lucrare. Dacă o verificare refuză programul, citiți [refuzul](@/guide/reference/refusals.md) înainte de a încerca din nou.
 
 ---
 

@@ -44,7 +44,7 @@ Stratificarea este strictă: **ui → app → flecs**. Panourile, widgeturile ș
 - Fiecare modul începe cu un comentariu de proveniență pe un singur rând: ce implementează și din ce sursă publică a fost scris.
 - Fără presupuneri specifice unei platforme în codul de bază: aceeași sursă se compilează pe Windows, Linux și macOS.
 
-## Niciodată cădere a programului, niciodată pătrundere nedorită în piesă
+## Niciodată cădere a programului, niciodată supraașchiere
 
 Prima regulă a proiectului: rezultatul este corect sau este refuzat cu un diagnostic. `unwrap()`, `expect()` și `panic!()` nu se folosesc în afara testelor; erorile sunt tratate sau propagate. Datele de intrare degenerate (triunghiuri cu arie zero, fișiere STEP defecte, toleranțe absurde) produc un mesaj de eroare clar, nu o cădere sau o înghețare a programului. Orice element pe care o verificare a coliziunilor sau simularea îl semnalează ca nesigur blochează post-procesarea.
 

@@ -28,7 +28,7 @@ camcraft-cli process examples/first-4axis-part.camproj -o first-4axis-part.nc
 
 Prelucrarea continuă pe 4 axe, în care A se rotește în timpul așchierii, este o lucrare diferită și nu este parcursă aici. `tormach.cps` o post-procesează. Patru teste de mișcare scrise manual, în simulatorul PathPilot, confirmă comportamentul sistemului de control. Programul continuu post-procesat necesită încă o rulare în simulator și o verificare pe mașina fizică. Consultați [Primul program continuu pe 4 axe](@/guide/getting-started/first-continuous-4axis-part.md), [Prelucrare continuă pe 4 axe](@/guide/multi-axis/continuous-4-axis.md) și [Ce refuză post-procesorul](#what-the-post-refuses) de mai jos.
 
-În acest exemplu, platoul cu bacuri este amplasat în partea stângă a mesei mașinii. Pentru o masă rotativă în partea dreaptă, consultați [O masă rotativă în partea dreaptă a mesei mașinii](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
+În acest exemplu, platoul cu bacuri este poziționat în partea stângă a mesei mașinii. Pentru o masă rotativă în partea dreaptă, consultați [O masă rotativă în partea dreaptă a mesei mașinii](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
 
 ## Piesa și modul în care este prinsă
 
@@ -37,16 +37,16 @@ Semifabricatul este o bară rotundă de 3/4 in din aluminiu 6061, cu o lungime d
 | Operație | Divizare | Instrument | Așchiere |
 |---|---|---|---|
 | Suprafață plană A-90 | `G0 A-90` | T1, freză-deget cu capăt plat de 1/4 in | O suprafață plană la 0.020 in sub suprafața exterioară a barei |
-| Suprafață plană A0 | `G0 A0` | T1 | O suprafață plană la 0.015 in sub suprafața exterioară, pe fața suprafeței de sus |
+| Suprafață plană A0 | `G0 A0` | T1 | O suprafață plană la 0.015 in sub suprafața exterioară, pe fața de sus |
 | Suprafață plană A90 | `G0 A90` | T1 | O suprafață plană la 0.018 in sub suprafața exterioară, opusă celei de la A-90 |
 | Suprafață plană A180 | `G0 A180` | T1 | O suprafață plană la 0.021 in sub suprafața exterioară, opusă celei de la A0 |
 | Canal transversal A0 | `G0 A0` | T2, freză-deget cu capăt plat de 1/8 in | Un canal lat de 1/8 in de-a curmezișul suprafeței plane de sus, la 1/2 in de capătul liber, la 0.030 in sub suprafața exterioară a barei |
 
-Canalul transversal marchează fața suprafeței care era sus la A0.
+Canalul transversal marchează fața care era sus la A0.
 
 Fiecare suprafață plană are capete rotunjite, deoarece scula de 1/4 in o execută într-o singură trecere de-a lungul barei. Pe linia de centru a unei suprafețe plane, fiecare capăt se extinde cu 0.125 in dincolo de intervalul parcurs de centrul sculei. Modelul `first-4axis-part.obj` include aceste capete rotunjite.
 
-CamCraft nu creează câte o prindere pentru fiecare unghi. O singură prindere conține toate cele cinci operații, iar fiecare operație are propria divizare. Consultați [Prelucrarea cu divizare](@/guide/multi-axis/indexed.md) pentru regulile pe care se bazează această pagină.
+CamCraft nu creează câte o amplasare pentru fiecare unghi. O singură amplasare conține toate cele cinci operații, iar fiecare operație are propria divizare. Consultați [Prelucrarea cu divizare](@/guide/multi-axis/indexed.md) pentru regulile pe care se bazează această pagină.
 
 ## Mașina, post-procesorul și unitatea
 
@@ -57,7 +57,7 @@ CamCraft nu creează câte o prindere pentru fiecare unghi. O singură prindere 
 ## Model, semifabricat și work offset
 
 1. **Importați modelul.** Faceți clic pe {{ <icon name="folder-open" /> }} **Model** și alegeți `examples/models/first-4axis-part.obj`. Un fișier OBJ nu are unitate, iar CamCraft citește numerele din el ca milimetri. Pagina Stock (semifabricat) arată dimensiunea modelului: 1.5 x 0.75 x 0.75 in. Axa barei este axa X. Capătul liber este la X 0, iar axa trece prin Y 0, Z 0.
-2. **Potriviți semifabricatul.** În pagina Stock, alegeți **Box**, setați **Fit margin** la 0 și faceți clic pe **Fit to Models**. Semifabricatul este acum paralelipipedul în care încape bara rotundă: **Length (X)** 1.5, **Width (Y)** 0.75 și **Height (Z)** 0.75, cu **X center** -0.75, **Y center** 0 și **Z bottom** -0.375. Un semifabricat Cylinder stă întotdeauna de-a lungul lui Z, deci nu poate fi o bară de-a lungul lui X. Paralelipipedul atinge bara pe cele patru fețe ale suprafeței pe care lucrarea le prelucrează prin așchiere.
+2. **Potriviți semifabricatul.** În pagina Stock, alegeți **Box**, setați **Fit margin** la 0 și faceți clic pe **Fit to Models**. Semifabricatul este acum paralelipipedul în care încape bara rotundă: **Length (X)** 1.5, **Width (Y)** 0.75 și **Height (Z)** 0.75, cu **X center** -0.75, **Y center** 0 și **Z bottom** -0.375. Un semifabricat Cylinder stă întotdeauna de-a lungul lui Z, deci nu poate fi o bară de-a lungul lui X. Paralelipipedul atinge bara pe cele patru fețe pe care lucrarea le prelucrează prin așchiere.
 3. **Verificați work offset-ul.** Faceți clic pe {{ <icon name="tree-wcs" /> }} **Origin**. Păstrați **X origin**, **Y origin** și **Z origin** la 0. Work offset-ul G54 se află atunci la capătul liber al barei, pe linia de centru A.
 
 Work offset-ul trebuie să fie pe linia de centru A. `tormach.cps` scrie fiecare așchiere cu divizare în sistemul de referință al piesei rotite, iar acest lucru este corect numai când G54 Y0 și Z0 sunt pe linia în jurul căreia se rotește piesa. Pe mașină:
@@ -92,7 +92,7 @@ Fiecare operație este un {{ <icon name="op-slot" /> }} **Slot** din fila de flu
 2. Faceți clic pe **Rename**, tastați numele și alegeți **Apply name**.
 3. În fila **Geometry**, introduceți cele două capete în secțiunea **Manual** (**A X**, **A Y**, **B X**, **B Y**), precum și **Slot width**.
 4. În fila **Heights**, setați cele trei înălțimi și **Stepdown**. Pentru fiecare înălțime, setați **From** la **Top of stock** și introduceți **Offset**.
-5. În fila **Heights**, bifați **Tilted plane (3+2)** pentru o față a suprafeței cu divizare și introduceți **Tool axis A** și **Tool axis B**. Păstrați **Plane origin X**, **Plane origin Y** și **Plane origin Z** la 0: originea planului este atunci pe linia de centru A. Suprafața plană de la A0 și canalul transversal nu necesită înclinare.
+5. În fila **Heights**, bifați **Tilted plane (3+2)** pentru o față prelucrată cu divizare și introduceți **Tool axis A** și **Tool axis B**. Păstrați **Plane origin X**, **Plane origin Y** și **Plane origin Z** la 0: originea planului este atunci pe linia de centru A. Suprafața plană de la A0 și canalul transversal nu necesită înclinare.
 6. În fila **Feeds**, introduceți **Feed** și **Plunge feed**.
 7. Faceți clic pe {{ <icon name="act-generate" /> }} **Generate**.
 
@@ -120,25 +120,25 @@ Păstrați celelalte setări la valorile implicite. O operație nouă are **Cool
 
 Trei lucruri explică aceste numere:
 
-- **Partea de sus a semifabricatului este aceeași pe fiecare față a suprafeței.** O operație înclinată își măsoară înălțimile de-a lungul axei sculei, de la originea planului. Originea planului este pe linia de centru A, iar paralelipipedul semifabricatului este centrat pe ea, astfel că partea de sus a semifabricatului este la 0.375 in de linia de centru pe toate cele patru fețe ale suprafeței. Fiecare suprafață plană folosește un offset inferior diferit.
-- **Capetele canalului se introduc în planul înclinat.** Pentru A-90, A90 și A 0 B 180, X-ul planului este X-ul mașinii, de-a lungul barei. Folosiți intervalul X pentru acea față a suprafeței, cu Y setat la zero la ambele capete.
-- **Fața suprafeței opusă celei de sus este A 0, B 180.** Pagina acceptă **Tool axis A** numai de la -90 la 90; un unghi în afara intervalului `-90..90` este refuzat cu un mesaj care numește câmpul și indică A 0, B 180. Introduceți A 0 și B 180 pentru acea față a suprafeței. Verificarea mașinii și post-procesorul citesc această poziție ca A180.
+- **Partea de sus a semifabricatului este aceeași pe fiecare față.** O operație înclinată își măsoară înălțimile de-a lungul axei sculei, de la originea planului. Originea planului este pe linia de centru A, iar paralelipipedul semifabricatului este centrat pe ea, astfel că partea de sus a semifabricatului este la 0.375 in de linia de centru pe toate cele patru fețe. Fiecare suprafață plană folosește un offset inferior diferit.
+- **Capetele canalului se introduc în planul înclinat.** Pentru A-90, A90 și A 0 B 180, X-ul planului este X-ul mașinii, de-a lungul barei. Folosiți intervalul X pentru acea față, cu Y setat la zero la ambele capete.
+- **Fața opusă celei de sus este A 0, B 180.** Pagina acceptă **Tool axis A** numai de la -90 la 90; un unghi în afara intervalului `-90..90` este refuzat cu un mesaj care numește câmpul și indică A 0, B 180. Introduceți A 0 și B 180 pentru acea față. Verificarea mașinii și post-procesorul citesc această poziție ca A180.
 
-O operație înclinată acceptă geometrie introdusă de la tastatură sau un model întreg. Ea refuză o față a suprafeței sau o muchie selectată: "a tilted plane cannot yet index a picked selection - pick a whole model instead" (un plan înclinat nu poate încă face divizarea pentru o selecție; alegeți în schimb un model întreg). De aceea această piesă folosește canale introduse de la tastatură.
+O operație înclinată acceptă geometrie introdusă de la tastatură sau un model întreg. Ea refuză o față sau o muchie selectată: "a tilted plane cannot yet index a picked selection - pick a whole model instead" (un plan înclinat nu poate încă face divizarea pentru o selecție; alegeți în schimb un model întreg). De aceea această piesă folosește canale introduse de la tastatură.
 
 <a id="check-it"></a>
 
 ## Verificați
 
-Faceți clic pe {{ <icon name="act-show-paths" /> }} **Paths** și examinați fiecare traiectorie: o trecere de-a lungul fiecăreia dintre cele patru fețe ale suprafeței și o trecere de-a curmezișul părții de sus.
+Faceți clic pe {{ <icon name="act-show-paths" /> }} **Paths** și examinați fiecare traiectorie: o trecere de-a lungul fiecăreia dintre cele patru fețe și o trecere de-a curmezișul părții de sus.
 
 Când rulați post-procesorul, CamCraft efectuează aceste verificări asupra programului cu divizare:
 
 - **Verificarea mașinii.** Fiecare unghi A trebuie să fie în cursa declarată de fișierul mașinii.
-- **Rotirea la divizare.** Înainte de fiecare divizare, programul ridică Z la capătul de sus al cursei. Verificarea se asigură că vârful sculei trece în afara razei pe care o mătură semifabricatul și piesa când A se rotește, cu o margine de 5 mm. Folosește `nose_to_axis` din fișierul mașinii. Nu cunoaște platoul cu bacuri al dumneavoastră și nici bacurile lui. De asemenea, trebuie să știe unde se află G54 față de linia de centru A. Faceți clic pe rândul **Machine** al prinderii și bifați **This setup states its WCS origin from the rotary pivot**. X, Y și Z pornesc de la 0: în această lucrare, G54 Y0 Z0 este pe linia de centru A, deci păstrați-le. Fără aceasta, post-procesarea este refuzată (`rotary pivot not stated`).
+- **Rotirea la divizare.** Înainte de fiecare divizare, programul ridică Z la capătul de sus al cursei. Verificarea se asigură că vârful sculei trece în afara razei pe care o mătură semifabricatul și piesa când A se rotește, cu o margine de 5 mm. Folosește `nose_to_axis` din fișierul mașinii. Nu cunoaște platoul cu bacuri al dumneavoastră și nici bacurile lui. De asemenea, trebuie să știe unde se află G54 față de linia de centru A. Faceți clic pe rândul **Machine** al amplasării și bifați **This setup states its WCS origin from the rotary pivot**. X, Y și Z pornesc de la 0: în această lucrare, G54 Y0 Z0 este pe linia de centru A, deci păstrați-le. Fără aceasta, post-procesarea este refuzată (`rotary pivot not stated`).
 - **Coada și portscula.** Coada și portscula sculei sunt verificate față de semifabricat și piesă de-a lungul mișcărilor înclinate.
 
-Afișarea semifabricatului poate arăta îndepărtarea de material de către scula înclinată. Verdictul privind semifabricatul nu evaluează un program înclinat. O imagine din {{ <icon name="act-simulate" /> }} **Simulate** nu este o verificare a pătrunderii nedorite a sculei în piesă. **Deviate** și rezultatul post-procesării raportează că semifabricatul nu a fost evaluat. Rezultatul post-procesării spune:
+Afișarea semifabricatului poate arăta îndepărtarea de material de către scula înclinată. Verdictul privind semifabricatul nu evaluează un program înclinat. O imagine din {{ <icon name="act-simulate" /> }} **Simulate** nu este o verificare a supraașchierii. **Deviate** și rezultatul post-procesării raportează că semifabricatul nu a fost evaluat. Rezultatul post-procesării spune:
 
 ```text
 stock sim did not judge this program: Flat A-90: move 2: posed moves are not modelled by the column engine (its atoms stand upright on +Z; a tilted tool cut upright is a wrong verdict)
@@ -184,10 +184,10 @@ Citiți-l în această ordine:
 
 - **Divizarea.** `G53 G0 Z0` ridică Z la capătul de sus al cursei. Apoi `G0 A-90` rotește masa rotativă, singur pe linia sa. Niciun cuvânt A nu apare pe o mișcare de așchiere.
 - **Cele două note** dinaintea primei divizări îi spun operatorului unde trebuie să fie G54 și că programul nu scrie niciun cod de blocare. microARC 4 nu are dispozitiv de blocare.
-- **Așchierea.** După divizare, Z este distanța față de linia de centru. La A-90, centrul sculei parcurge cursa de la X-0.9 la X-0.4, la Z0.355. Coaja barei, la Z0.375, este partea de sus a semifabricatului.
+- **Așchierea.** După divizare, Z este distanța față de linia de centru. La A-90, centrul sculei parcurge cursa de la X-0.9 la X-0.4, la Z0.355. Suprafața exterioară a barei, la Z0.375, este partea de sus a semifabricatului.
 - Arborele principal rămâne pornit. Cele patru suprafețe plate folosesc T1 la 6000 rpm. Între ele, programul nu scrie niciun `M5`, niciun `S6000 M3` nou și niciun `M9`. Numai divizarea ridică Z la capătul de sus al cursei.
 
-Fiecare divizare aduce la sculă fața suprafeței corespunzătoare. Comparați punctele finale X și înălțimea Z din cele două linii `G1` ale fiecărei suprafețe plate. Y rămâne zero, deoarece fiecare trecere merge de-a lungul mijlocului feței suprafeței sale. Poziția A 0, B 180 este scrisă de post-procesor ca A180.
+Fiecare divizare aduce la sculă fața corespunzătoare. Comparați punctele finale X și înălțimea Z din cele două linii `G1` ale fiecărei suprafețe plate. Y rămâne zero, deoarece fiecare trecere merge de-a lungul mijlocului feței sale. Poziția A 0, B 180 este scrisă de post-procesor ca A180.
 
 ```gcode
 G0 A0
@@ -267,7 +267,7 @@ Verificați aceste puncte:
 - Există cinci linii de divizare, în această ordine: `G0 A-90`, `G0 A0`, `G0 A90`, `G0 A180`, `G0 A0`.
 - `G53 G0 Z0` este linia dinaintea fiecărei divizări, iar Z este la capătul de sus al cursei când A se rotește.
 - A se rotește numai pe linia sa proprie. Poziția A nu se schimbă în timpul unei mișcări `G1`.
-- La fiecare unghi A, suprafața plată respectă întinderea pe X și înălțimea Z pentru acea față a suprafeței.
+- La fiecare unghi A, suprafața plată respectă întinderea pe X și înălțimea Z pentru acea față.
 
 ## Pe mașină
 
@@ -298,14 +298,14 @@ Ieșirea în 4 axe continuu pentru microARC 4 este acceptată. Patru teste de mi
 
 Alte limite actuale ale prelucrării cu divizare:
 
-- Operația Drill (cu burghiu) nu acceptă o înclinare, așa că o gaură pe o față a suprafeței laterale nu este un ciclu de găurire. Consultați [Prelucrarea cu divizare](@/guide/multi-axis/indexed.md).
+- Operația Drill (cu burghiu) nu acceptă o înclinare, așa că o gaură pe o față laterală nu este un ciclu de găurire. Consultați [Prelucrarea cu divizare](@/guide/multi-axis/indexed.md).
 - Simularea semifabricatului nu evaluează un program cu înclinare (vezi mai sus).
 
 ## Imagini de adăugat
 
 Capturarea interfeței fără afișaj (headless) este disponibilă. Aceste imagini pentru ghid mai trebuie capturate și verificate:
 
-- Bara, caseta semifabricatului și work offset pe linia de centru A.
+- Bara, paralelipipedul semifabricatului și work offset-ul pe linia de centru A.
 - Fila Heights cu **Tilted plane (3+2)** bifat pentru Flat A90.
 - Cele cinci traiectorii de sculă cu **Paths** activat.
 

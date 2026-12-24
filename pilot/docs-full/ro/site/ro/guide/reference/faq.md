@@ -14,7 +14,7 @@ weight = 7
 
 Începeți cu [Depanare în Windows](@/guide/reference/windows-troubleshooting.md). Acolo sunt explicate opțiunile pentru backendul grafic, verificările pentru un calculator care se blochează și ce să includeți într-un raport de problemă. Dacă CamCraft afișează un mesaj de refuz, căutați-l în [Depanare](@/guide/reference/troubleshooting.md).
 
-## Programul meu postprocesat arată greșit într-un vizualizator G-code online
+## Programul meu post-procesat arată greșit într-un vizualizator G-code online
 
 Comparați mai întâi programul cu vederea traseului sculei din CamCraft. Dacă vederea traseului sculei arată corect, verificați setările vizualizatorului înainte de a raporta o eroare de post-procesor:
 
@@ -22,7 +22,7 @@ Comparați mai întâi programul cu vederea traseului sculei din CamCraft. Dacă
 - **Unități**: potriviți unitățile vizualizatorului (`mm` sau `inch`) cu ieșirea post-procesorului.
 - **Modul centrului arcului**: potriviți `G90.1` (absolut) sau `G91.1` (incremental) cu ceea ce emite post-procesorul.
 
-Dacă programul arată în continuare greșit după verificarea acestor setări, includeți în raportul de eroare numele post-procesorului, fișierul de proiect și codul G postprocesat.
+Dacă programul arată în continuare greșit după verificarea acestor setări, includeți în raportul de eroare numele post-procesorului, fișierul de proiect și codul G post-procesat.
 
 <a id="support-camcraft"></a>
 
