@@ -46,17 +46,17 @@ impl Step {
         let a = self.axis(o, z, x);
         self.add(format!("PLANE('',#{a})"))
     }
+    /// A cylinder of radius `r` about `z` through `o`.
+    #[allow(dead_code)] // each test file compiles this module for itself
+    pub fn cylinder(&mut self, o: P, z: P, x: P, r: f64) -> usize {
+        let a = self.axis(o, z, x);
+        self.add(format!("CYLINDRICAL_SURFACE('',#{a},{r:.9})"))
+    }
     /// A cone of radius `r` at `o` that widens along `z` by the half angle `half` (radians).
     #[allow(dead_code)] // each test file compiles this module for itself
     pub fn cone(&mut self, o: P, z: P, x: P, r: f64, half: f64) -> usize {
         let a = self.axis(o, z, x);
         self.add(format!("CONICAL_SURFACE('',#{a},{r:.9},{half:.12})"))
-    }
-    /// A cylinder of radius `r` about `z` through `o`.
-    #[allow(dead_code)]
-    pub fn cylinder(&mut self, o: P, z: P, x: P, r: f64) -> usize {
-        let a = self.axis(o, z, x);
-        self.add(format!("CYLINDRICAL_SURFACE('',#{a},{r:.9})"))
     }
     /// A torus about `z`: the middle of its tube, of radius `r`, runs `far` from `o`.
     #[allow(dead_code)]

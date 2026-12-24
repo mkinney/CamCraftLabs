@@ -9,6 +9,7 @@ use stub_run::{HEAD_A, Run, calls};
 const HARNESS: &str = "[harness]\nocl_container = \"labs-clcheck-ocl\"\ncam_container = \"labs-clcheck-cam\"\ncamcraft_dir = \"/w/cc\"\n";
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_suffix_runs_beside_another_runs_containers_with_its_own() {
     let t = Run::new("sfx");
     let cases = t.root.join("cases.toml");
@@ -52,6 +53,7 @@ fn a_suffix_runs_beside_another_runs_containers_with_its_own() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_suffixed_set_that_is_already_up_stops_the_run() {
     let t = Run::new("sfx-busy");
     let cases = t.root.join("cases.toml");
@@ -72,6 +74,7 @@ fn a_suffixed_set_that_is_already_up_stops_the_run() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_bad_suffix_or_a_cases_file_without_the_names_is_refused() {
     let t = Run::new("sfx-bad");
     for bad in ["A", "x y", ";id", "$(id)"] {
@@ -99,6 +102,7 @@ fn a_bad_suffix_or_a_cases_file_without_the_names_is_refused() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_card_copied_before_at_the_same_head_is_replaced_not_merged() {
     let t = Run::new("replace");
     let old = t.root.join(format!("fixtures/pr-6381/{HEAD_A}"));
@@ -111,6 +115,7 @@ fn a_card_copied_before_at_the_same_head_is_replaced_not_merged() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn the_same_pr_named_twice_is_one_card() {
     let t = Run::new("twice");
     let (code, out, _) = t.run("-", &["6381", "6381"], &[]);

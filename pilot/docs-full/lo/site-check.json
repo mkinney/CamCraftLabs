@@ -1,0 +1,31 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "lo": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 3790,
+    "ok": 3577,
+    "other_sense": 210,
+    "violations": [
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3d0eaece08e7ebad",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "2eb024012ef28356",
+      "term": "finish"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}

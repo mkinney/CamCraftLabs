@@ -171,6 +171,8 @@
   "field.tool_min_radius": "Cea mai mică rază de sculă",
   "field.travel.axis": "Cursa {axis}",
   "field.verbose": "Depanare: scrie în jurnalul SolidCraft memoria folosită la fiecare rulare",
+  "field.vise_width": "Lățimea menghinei",
+  "field.vise_width.help": "Lățimea bacurilor menghinei față de care modurile de prindere verifică piesa: 101.6 mm înseamnă 4 in, 152.4 mm înseamnă 6 in. Pentru o așezare se propune o menghină cât timp cele două fețe strânse nu sunt mai depărtate decât această valoare.",
   "fillet.chamfer_faces": "operația Fillet \"{name}\" selectează fețe, nu muchii, deci o operație Chamfer nu le poate prelua; faceți teșitura manual",
   "fillet.chamfer_not_constant": "operația Fillet \"{name}\" nu este o racordare cu rază constantă; faceți manual teșitura acolo",
   "fillet.no_faces": "SolidCraft nu a găsit niciuna dintre fețele racordării",

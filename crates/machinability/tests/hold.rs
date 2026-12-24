@@ -93,11 +93,11 @@ fn a_plain_block_with_a_pocket_stays_one_setup_held_in_a_vise() {
         assert_eq!(p.side, "top");
         // the pocket walls and floor (faces 6 to 10), not the stock faces
         assert_eq!(p.faces, [6, 7, 8, 9, 10]);
-        assert_eq!(p.hold, Hold::Vise { faces: [0, 5] });
+        assert_eq!(p.hold, Hold::Vise { faces: [1, 3] });
         assert!(rule(&a, "MACH-HOLD").is_empty());
         assert_eq!(
             a.setup_plan_text,
-            "top: cuts faces 6, 7, 8, 9 and 10; held in a vise on faces 0 and 5"
+            "top: cuts faces 6, 7, 8, 9 and 10; held in a vise on faces 1 and 3"
         );
     }
 }
@@ -219,13 +219,25 @@ fn the_vise_pair_must_not_be_cut_in_its_own_setup() {
     use machinability::plan::hold;
     let b = reader::load(&data("parts/sharp_corner.brep.json")).expect("load");
     let up = [0.0, 0.0, 1.0];
-    assert_eq!(hold(&b, up, &[], 3.0), Hold::Vise { faces: [0, 5] });
-    // with the X sides cut in the setup the jaws go on the Y sides
-    assert_eq!(hold(&b, up, &[0, 5], 3.0), Hold::Vise { faces: [1, 3] });
+    // the narrow way: 40 mm across Y, not 60 mm across X
+    assert_eq!(hold(&b, up, &[], 3.0, 101.6), Hold::Vise { faces: [1, 3] });
+    // with the Y sides cut in the setup the jaws go on the X sides
+    assert_eq!(
+        hold(&b, up, &[1, 3], 3.0, 101.6),
+        Hold::Vise { faces: [0, 5] }
+    );
+    // a vise that opens less than that is not enough
+    assert!(matches!(
+        hold(&b, up, &[1, 3], 3.0, 50.0),
+        Hold::WideVise { faces: [0, 5], .. }
+    ));
     // with all four sides cut, it sits on its bottom
-    assert_eq!(hold(&b, up, &[0, 1, 3, 5], 3.0), Hold::Seat { face: 4 });
+    assert_eq!(
+        hold(&b, up, &[0, 1, 3, 5], 3.0, 101.6),
+        Hold::Seat { face: 4 }
+    );
     // and with the bottom cut too, nothing holds it
-    assert_eq!(hold(&b, up, &[0, 1, 3, 4, 5], 3.0), Hold::None);
+    assert_eq!(hold(&b, up, &[0, 1, 3, 4, 5], 3.0, 101.6), Hold::None);
 }
 
 #[test]
@@ -235,14 +247,16 @@ fn the_plan_shows_in_the_text_and_the_page() {
         let a = analyze("sharp_corner", &b, &Settings::default()).expect("analyze");
         (b, a)
     };
-    let line = "setup top: cuts faces 6, 7, 8, 9 and 10; held in a vise on faces 0 and 5";
+    let line = "setup top: cuts faces 6, 7, 8, 9 and 10; held in a vise on faces 1 and 3";
     let text = machinability::textout::text(&a, Default::default());
     assert!(text.contains(line), "{text}");
     let md = machinability::textout::markdown(&a, Default::default());
     assert!(md.contains(&format!("- {line}")), "{md}");
     let page = machinability::page::html(&b, &a);
+    // The plan on the page, and the ways to hold under it (CamCraftLabs#1084).
     assert!(
-        page.contains(&format!("<li>S{}</li>", &line[1..])),
+        page.contains(&format!("<li>S{}", &line[1..])),
         "plan on the page"
     );
+    assert!(page.contains("How to hold it:"), "ways on the page");
 }

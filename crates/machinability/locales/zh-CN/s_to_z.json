@@ -55,6 +55,7 @@
   "sheet.why": "这看起来是折弯成形的钣金零件。应使用平板毛坯，通过切割和折弯制作，而不是铣削。",
   "shop.coolant": "切削液",
   "shop.face": "面 {face}",
+  "shop.hold": "夹持方式",
   "shop.material": "材料",
   "shop.mm": "{radius} mm",
   "shop.radius": "最小刀具半径",

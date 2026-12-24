@@ -166,7 +166,7 @@ fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<
                         g.iter().flat_map(|&k| &beside[k]).copied().collect();
                     share(g.len(), kept.len())
                         && share(g.len() + rims.len(), all.len())
-                        && solid::is_wall_earlier(p, &region)
+                        && solid::is_wall_earlier(p, &region, pairs)
                 }
                 By::Added => {
                     // The share is of the true area: a count of samples makes the narrow top of a

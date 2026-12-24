@@ -159,17 +159,21 @@ fn axis_findings_join_the_nc_report_and_survive_an_oracle_failure() {
 
 #[test]
 fn failing_program_is_an_error() {
+    // Windows has no sh and no cat (CamCraftLabs#1132); its `sort` ends the last line.
+    let (fails, echoes, abc): (&[&str], &str, &[u8]) = if cfg!(windows) {
+        let script = "more >nul & echo oops 1>&2 & exit 3";
+        (&["cmd", "/C", script], "sort", b"abc\r\n")
+    } else {
+        let script = "cat >/dev/null; echo oops >&2; exit 3";
+        (&["sh", "-c", script], "cat", b"abc")
+    };
     let e = Exec {
-        prefix: vec![
-            "sh".into(),
-            "-c".into(),
-            "cat >/dev/null; echo oops >&2; exit 3".into(),
-        ],
+        prefix: fails.iter().map(|w| w.to_string()).collect(),
     };
     let err = e.run(&[], b"x").expect_err("fails");
     assert!(err.contains("oops"));
     let ok = Exec {
-        prefix: vec!["cat".into()],
+        prefix: vec![echoes.into()],
     };
-    assert_eq!(ok.run(&[], b"abc").expect("runs"), b"abc");
+    assert_eq!(ok.run(&[], b"abc").expect("runs"), abc);
 }

@@ -6,6 +6,19 @@ use crate::Analysis;
 use crate::text::{f0, f2, tr};
 use findings::ShopReport;
 
+/// The ways to hold each setup as one bullet each (CamCraftLabs#1084); a setup with no way gets the
+/// line of the plan, which names what is missing (a larger vise, a face to sit on).
+fn hold_bullets(a: &Analysis) -> Vec<String> {
+    a.setup_plan
+        .iter()
+        .zip(&a.hold_ways)
+        .map(|(p, ways)| {
+            let ways = crate::holdways::lines_or_plan(p, ways);
+            tr!("holdways.bullet", side = &p.side, ways = ways)
+        })
+        .collect()
+}
+
 /// The faces of each finding as `face <k>` (the analysis's own face numbers), for a caller that
 /// has no names from the CAD program (the command line).
 pub fn face_numbers(a: &Analysis) -> Vec<Vec<String>> {
@@ -41,12 +54,17 @@ pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
         (tr!("shop.coolant"), a.coolant.label().to_string()),
         (tr!("shop.setups"), a.setups_text.clone()),
     ];
-    ShopReport::new(
+    let mut report = ShopReport::new(
         &tr!("shop.title"),
         &findings::part_name(&a.file),
         &verdict,
         settings,
         &a.report.findings,
         faces,
-    )
+    );
+    let hold = hold_bullets(a);
+    if !hold.is_empty() {
+        report.add_section(&tr!("shop.hold"), hold);
+    }
+    report
 }

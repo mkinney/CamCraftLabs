@@ -32,6 +32,7 @@ mod collected {
 mod abrupt;
 mod axis;
 pub mod boss_gaps;
+mod boss_height;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
@@ -109,6 +110,7 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+mod round_end;
 mod round_radius;
 mod rounds;
 pub mod rubber;
