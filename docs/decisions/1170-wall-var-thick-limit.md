@@ -16,7 +16,7 @@ disc from 6 to 3 mm the nominal wall became 3 mm and the limit 5.5 mm at 1 mm sa
 all measures, with the taper, is higher, and so is the limit of `MOLD-THICK`. The 6 mm middle was in
 neither rule.
 
-**Compared** with `main` at 79cfefc7, release build, pp and abs, the measured value of every finding of
+**Compared** with `main` at ed32780e, release build, pp and abs, the measured value of every finding of
 every rule:
 
 - The 177 stored parts of `data` at 2, 1 and 0.5 mm, 1,062 runs: nothing changes.
