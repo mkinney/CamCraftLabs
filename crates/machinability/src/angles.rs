@@ -15,6 +15,12 @@ use findings::Severity;
 
 /// A direction closer than this to an axis counts as square to it.
 const ALIGN_DEG: f64 = 0.5;
+/// Slack at the square-to-an-axis bound, in degrees. A wall drafted at exactly the bound
+/// (0.5 degrees, the smallest stock taper) lands a rounding error below it when the part is
+/// turned about the setup axis and seen back in its own frame (CamCraftLabs#1212); it must
+/// still count as a drafted wall, not as a face square to the axis. A truly square face is
+/// within a rounding error of 0 degrees, far below the slack.
+const ALIGN_EPS: f64 = 1e-9;
 /// Tilts that a standard single- or double-angle milling cutter makes (45 and 60 degree cutters;
 /// 30 degrees is the other side of a 60 degree face).
 const CUTTER_TILTS: [f64; 3] = [30.0, 45.0, 60.0];
@@ -36,7 +42,7 @@ pub fn tilt(d: V) -> Option<Tilt> {
     let k = (0..3).max_by(|a, b| d[*a].abs().total_cmp(&d[*b].abs()))?;
     let m = d[k].abs().min(1.0);
     let deg = m.acos().to_degrees();
-    if deg < ALIGN_DEG {
+    if deg + ALIGN_EPS < ALIGN_DEG {
         return None;
     }
     let small = ALIGN_DEG.to_radians().sin();
@@ -79,6 +85,9 @@ fn same(a: V, b: V) -> bool {
 /// drafted from a tool direction of `s` is one finding per angle and direction, MACH-DRAFT at a
 /// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side.
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
+    // The normals and the tool directions seen in the part's own frame, so that the odd angle
+    // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
+    let dirs: Vec<V> = s.directions.iter().map(|&d| brep.in_frame(d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
         .iter_mut()
@@ -97,10 +106,11 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         }),
     };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        if drafts::draft_of(f.normal, &s.directions).is_some() {
+        let n = brep.in_frame(f.normal);
+        if drafts::draft_of(n, &dirs).is_some() {
             continue;
         }
-        if let Some(t) = tilt(f.normal).filter(|t| !is_cutter_angle(t)) {
+        if let Some(t) = tilt(n).filter(|t| !is_cutter_angle(t)) {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
@@ -114,7 +124,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         } else {
             g.axis
         };
-        if let Some(t) = tilt(dir) {
+        if let Some(t) = tilt(brep.in_frame(dir)) {
             for f in &g.faces {
                 add_to(dir, t, *f, true, g.centre);
             }

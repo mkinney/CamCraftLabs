@@ -1,6 +1,6 @@
 //! The share of the stock block that the part keeps (CamCraftLabs#314, MACH-WASTE): the part's
-//! volume over the volume of its bounding box, the smallest block it is milled from. Below the
-//! limit most of the block becomes chips.
+//! volume over the volume of its smallest milling block, the least block it can be milled from.
+//! Below the limit most of the block becomes chips.
 //! Provenance: our own rule; the 15 % limit is the example value of CamCraftLabs#314.
 
 use crate::brep::Brep;
@@ -11,12 +11,96 @@ use crate::text::{f0, f1, tr};
 /// Below this share of the block the part is mostly chips.
 pub const MIN_KEPT: f64 = 0.15;
 
-/// The part's volume over the volume of its bounding box (0 to 1); None for a part with no
-/// volume or no box.
+/// The part's volume over the volume of its smallest milling block (0 to 1); None for a part
+/// with no volume or no block.
 pub fn kept(brep: &Brep) -> Option<f64> {
-    let (lo, hi) = brep.bbox();
-    let block = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
+    let block = block(brep)?;
     (block > 0.0 && brep.volume > 0.0).then(|| (brep.volume / block).min(1.0))
+}
+
+/// The volume of the smallest block the part can be milled from: the least-area rectangle round
+/// the part's plan (the convex hull of its points seen from above) times the part's height. The
+/// rectangle lies along one of the hull's own edges, so the block does not depend on how the
+/// part is turned about the vertical axis of its setup (CamCraftLabs#1212); for a part whose
+/// plan is a rectangle it is the bounding box, as before.
+fn block(brep: &Brep) -> Option<f64> {
+    let pts: Vec<(f64, f64)> = brep
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter())
+        .map(|v| (v[0], v[1]))
+        .collect();
+    let hull = hull(&pts);
+    let (lo, hi) = brep.bbox();
+    let area = rect_area(&hull)?;
+    Some(area * (hi[2] - lo[2]))
+}
+
+/// The convex hull of the points, counterclockwise (Andrew's monotone chain); two points at
+/// most for a plan with no extent.
+fn hull(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
+    let mut p = pts.to_vec();
+    p.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+    p.dedup();
+    if p.len() < 3 {
+        return p;
+    }
+    let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| {
+        (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0)
+    };
+    let mut half: Vec<(f64, f64)> = Vec::new();
+    for q in &p {
+        while half.len() >= 2 && cross(half[half.len() - 2], half[half.len() - 1], *q) <= 0.0 {
+            half.pop();
+        }
+        half.push(*q);
+    }
+    let lower = half.len();
+    for q in p.iter().rev() {
+        while half.len() > lower
+            && cross(half[half.len() - 2], half[half.len() - 1], *q) <= 0.0
+        {
+            half.pop();
+        }
+        half.push(*q);
+    }
+    half.pop();
+    half
+}
+
+/// The least area of a rectangle round the hull: one of its sides lies along one of the hull's
+/// edges (the least-area rectangle does), so every edge is tried with all the hull's points.
+fn rect_area(hull: &[(f64, f64)]) -> Option<f64> {
+    let n = hull.len();
+    if n < 3 {
+        return Some(0.0);
+    }
+    let mut least = f64::MAX;
+    for i in 0..n {
+        let (x0, y0) = hull[i];
+        let (x1, y1) = hull[(i + 1) % n];
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let len = (dx * dx + dy * dy).sqrt();
+        if len <= 0.0 {
+            continue;
+        }
+        let (ux, uy) = (dx / len, dy / len);
+        let (vx, vy) = (-uy, ux);
+        let mut amin = f64::MAX;
+        let mut amax = f64::MIN;
+        let mut bmin = f64::MAX;
+        let mut bmax = f64::MIN;
+        for &(px, py) in hull {
+            let a = px * ux + py * uy;
+            let b = px * vx + py * vy;
+            amin = amin.min(a);
+            amax = amax.max(a);
+            bmin = bmin.min(b);
+            bmax = bmax.max(b);
+        }
+        least = least.min((amax - amin) * (bmax - bmin));
+    }
+    (least.is_finite()).then_some(least)
 }
 
 pub fn run(p: &crate::checks::Part) -> Result<Vec<Hit>, String> {
@@ -29,8 +113,9 @@ pub fn check(rules: &Rules, brep: &Brep) -> Option<Hit> {
     if share >= MIN_KEPT {
         return None;
     }
+    // The block of the measure is the one the share was taken of, so the text is self-consistent.
+    let block = block(brep)?;
     let (lo, hi) = brep.bbox();
-    let block = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
     let at = scale(add(lo, hi), 0.5);
     let pct = share * 100.0;
     Some(hit(

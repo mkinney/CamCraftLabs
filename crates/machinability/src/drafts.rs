@@ -124,11 +124,13 @@ pub fn group(faces: &[Face], s: &Settings) -> Vec<Group> {
 
 /// The drafted plane faces of `brep` under the tool directions of `s`.
 pub fn faces(brep: &Brep, s: &Settings) -> Vec<Face> {
+    // The normals and the tool directions seen in the part's own frame (CamCraftLabs#1212).
+    let dirs: Vec<V> = s.directions.iter().map(|&d| brep.in_frame(d)).collect();
     brep.faces
         .iter()
         .filter(|f| f.kind == "plane")
         .filter_map(|f| {
-            draft_of(f.normal, &s.directions).map(|(deg, toward)| Face {
+            draft_of(brep.in_frame(f.normal), &dirs).map(|(deg, toward)| Face {
                 id: f.id,
                 normal: f.normal,
                 centre: brep.centre(f),
