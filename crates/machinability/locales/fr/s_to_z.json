@@ -55,6 +55,7 @@
   "sheet.why": "Cela ressemble à une pièce de tôlerie pliée. Fabriquez-la à partir d'un brut plat par découpe et pliage, et non par fraisage.",
   "shop.coolant": "Liquide de coupe",
   "shop.face": "face {face}",
+  "shop.hold": "Comment tenir la pièce",
   "shop.material": "Matière",
   "shop.mm": "{radius} mm",
   "shop.radius": "Plus petit rayon d'outil",

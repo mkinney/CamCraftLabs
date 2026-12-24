@@ -55,6 +55,7 @@
   "sheet.why": "曲げ加工した板金部品のようです。フライス加工ではなく、平らな素材から切り取りと曲げで製作してください。",
   "shop.coolant": "クーラント",
   "shop.face": "面 {face}",
+  "shop.hold": "固定方法",
   "shop.material": "材質",
   "shop.mm": "{radius} mm",
   "shop.radius": "最小工具半径",

@@ -171,6 +171,8 @@
   "field.tool_min_radius": "Minsta verktygsradie",
   "field.travel.axis": "Rörelseområde {axis}",
   "field.verbose": "Felsökning: skriv varje körnings minnesanvändning till SolidCrafts logg",
+  "field.vise_width": "Skruvstyckets bredd",
+  "field.vise_width.help": "Bredden på skruvstyckets backar som detaljen kontrolleras mot när sätten att spänna fast den tas fram: 101.6 mm är 4 in, 152.4 mm är 6 in. En uppspänning erbjuds ett skruvstycke så länge de två fastspända ytorna inte ligger längre isär än detta värde.",
   "fillet.chamfer_faces": "Fillet-funktionen \"{name}\" väljer ytor, inte kanter, så en Chamfer kan inte ta dem; gör fasen för hand",
   "fillet.chamfer_not_constant": "Fillet-funktionen \"{name}\" är inte en avrundning med konstant radie; gör fasen där för hand",
   "fillet.no_faces": "SolidCraft hittade ingen av avrundningens ytor",

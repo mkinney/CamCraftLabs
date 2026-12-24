@@ -32,6 +32,7 @@ mod collected {
 mod abrupt;
 mod axis;
 pub mod boss_gaps;
+mod boss_height;
 pub mod bosses;
 pub mod cards;
 pub mod cast;

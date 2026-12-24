@@ -55,6 +55,7 @@
   "sheet.why": "Parece una pieza de chapa metálica plegada. Fabríquela a partir de una pieza en bruto plana mediante corte y plegado, no mediante fresado.",
   "shop.coolant": "Refrigerante",
   "shop.face": "cara {face}",
+  "shop.hold": "Cómo sujetarla",
   "shop.material": "Material",
   "shop.mm": "{radius} mm",
   "shop.radius": "Radio mínimo de herramienta",

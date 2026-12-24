@@ -1,0 +1,121 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "he": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 694,
+    "ok": 602,
+    "other_sense": 71,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0a6aaadf6b265acc",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "dimension"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e263c60921781f3c",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0e95d0d32a9a2801",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "02431646c8990f66",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "efafb797a77a8adc",
+      "term": "wall"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cc6d3d1f6dc0d456",
+      "term": "wall"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "dc95eb1fb4128c34",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "7ac364d711f0909c",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "c34b671e8f098525",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "0ecfffbf0a256114",
+      "term": "face"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "9ac7972612c87e0c",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fbd5ef4180f00a78",
+      "term": "dimension"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a2b31a736f72dc2b",
+      "term": "slot"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "6ceb46b9a8ba48f5",
+      "term": "dimension"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "dbf35f4ca42f0430",
+      "term": "fixture"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "7be11b928849a88e",
+      "term": "face"
+     }
+    ]
+   }
+  }
+ }
+}

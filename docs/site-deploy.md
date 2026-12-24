@@ -16,7 +16,7 @@ The `site` job builds the site with the runner's paths remapped away and searche
 1. **Live page before the deploy**: a headless Chrome profile opens the address and keeps its cache, like a visitor (never fails).
 2. **Wait** until the address serves this build's commit on `status/` (at most 5 minutes).
 3. **Smoke test** (`scripts/site/smoke.py --follow --settle 300`): every page and file, HTTP 200, the content type, the built bytes of each page, CSS, JS and `.wasm` file, pages with `no-cache`. `--follow` because Pages sends `x.html` on to `x`. `--settle 300` because for some seconds after a deploy Pages can serve the new index and still the older build at another path (the runs of `b7fc99de`, `76c8f6f3` and `aa6c329d` on `main` failed on that). The test then asks for every file again until one whole pass is this build, at most 5 minutes; after that, the bad answers of the last pass fail the run.
-4. **Cache headers** (`scripts/site/pages_check.py`): each page `no-cache`; each CSS, JS and wasm file, asked for with its `?v=` version, `max-age=31536000, immutable`, and wasm as `application/wasm`; `_headers` itself is not served; a missing file answers 404.
+4. **Cache headers** (`scripts/site/pages_check.py --settle 300`): each page `no-cache`; each CSS, JS and wasm file, asked for with its `?v=` version, `max-age=31536000, immutable`, and wasm as `application/wasm`; `_headers` itself is not served; a missing file answers 404. An address with a bad answer is asked again for at most 5 minutes after the pass, because Pages can still answer a single path from the older build (CamCraftLabs#1197); one that stays bad fails the run.
 5. **Live page after the deploy** (`live-test.mjs after`, the same profile, a normal load): the banner shows this build, the WebAssembly checker loads, a test part is checked and "Apply fix" rounds its corners (`live-use.mjs`), the wheel zooms the 3D view without scrolling the page and Full screen enters and leaves (CamCraftLabs#382), and Light and Dark switch the colours. The profile held the build before, so this also shows that a deploy is picked up without a hard reload.
 6. **The custom domain**: when `labs.craftydevs.org` is a domain of the project and answers, steps 3 to 5 run there too; until then the job leaves a notice.
 
@@ -162,7 +162,7 @@ A `DEPLOY_PATH` variable is not needed in `--rrsync` mode, and the workflow does
 ```sh
 python3 -I -m unittest discover -s scripts/site -p 'test_deploy.py'        # both deploy.sh modes, a stub rsync
 python3 -I -m unittest discover -s scripts/site -p 'test_labs_deploy.py'   # workflow rules, items, smoke test
-python3 -I -m unittest discover -s scripts/site -p 'test_pages.py'         # Pages: stage, _headers, wrangler output, header check, the pages job
+python3 -I -m unittest discover -s scripts/site -p 'test_pages*.py'        # Pages: stage, _headers, wrangler output, header check, the pages job
 python3 -I -m unittest discover -s scripts/site -p 'test_pages_token.py'   # the two token steps: outside the checkout, a bad project list (needs jq)
 python3 -I -m unittest discover -s scripts/site -p 'test_smoke_settle.py'  # smoke.py --settle: a deploy still spreading, a build that never arrives
 python3 -I -m unittest discover -s scripts/site -p 'test_redirect.py'      # the redirect rule, its check, the LABS_PAGES_REDIRECT switch
