@@ -69,7 +69,7 @@ pub fn choke_area_in2(
 /// cooling area of its side and top) is `m`: m = D h / (4 h + D), so D = 4 m h / (h - m).
 /// None when the riser is too short to reach that modulus at any diameter.
 pub fn riser_diameter(m: f64, h: f64) -> Option<f64> {
-    (m > 0.0 && h > m * 1.0001).then(|| 4.0 * m * h / (h - m))
+    (m > 0.0 && h > m * 1.0001).then_some(4.0 * m * h / (h - m))
 }
 
 /// The modulus of an open cylindrical riser of diameter `d` and height `h`.
