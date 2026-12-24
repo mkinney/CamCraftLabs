@@ -17,7 +17,7 @@ place and checked the sense. Rules and files: [web-sources.md](web-sources.md).
 
 The two translated guides (`pilot/docs-full/gl`) against the words with `high` or `medium`. Only terms with a disagreement are listed.
 *Corrected*: the page now has the word with the source. *Other sense*: the English word means something else there, or the
-source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message or a form that the check does not know.
+source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message, a short form of the same word, or an inflection that the check does not know.
 
 | Rank | Term | Word with a source | Page word before | Corrected | Other sense | Left | Pages corrected |
 |---|---|---|---|---|---|---|---|
@@ -40,10 +40,10 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 77 | nest | aniñamento |  | 0 | 1 | 0 |  |
 | 83 | part | peza |  | 0 | 0 | 1 |  |
 | 89 | axis | eixe |  | 0 | 0 | 1 |  |
-| 90 | operation | operación |  | 1 | 0 | 0 | operations/operations-turning 1 |
-| 103 | stepdown | profundidade de pasada | stepdown | 5 | 0 | 10 | multi-axis/operations-multiaxis 5 |
+| 90 | operation | operación |  | 0 | 0 | 1 |  |
+| 103 | stepdown | profundidade de pasada | stepdown | 4 | 0 | 11 | multi-axis/operations-multiaxis 4 |
 
-Sum: 303 uses corrected, 267 other sense, 35 left; 447 text segments changed. *Page word before* is found by comparing the texts
+Sum: 301 uses corrected, 267 other sense, 37 left; 447 text segments changed. *Page word before* is found by comparing the texts
 and is empty where no single word gave way.
 
 ## Terms with no source
