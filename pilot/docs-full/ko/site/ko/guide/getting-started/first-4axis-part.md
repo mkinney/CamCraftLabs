@@ -52,12 +52,12 @@ CamCraft는 각도마다 셋업을 하나씩 만들지 않습니다. 하나의 �
 
 1. **기계를 장착하십시오.** 브라우저에서 **Machine** 행을 클릭하십시오. **Library** 목록에서 `Tormach 770MX + microARC 4`를 선택하십시오. 기계가 바로 장착됩니다. 기계 파일에는 X축을 중심으로 회전하며 이동 거리 제한이 없는 A라는 이름의 로터리 축이 지정되어 있습니다(PathPilot은 A를 소프트 리밋이 없는 연속 축으로 취급합니다). 또한 `nose_to_axis` 10.6도 지정되어 있습니다(인치 단위, Z가 최상단일 때 스핀들 노즈에서 A 중심선까지의 거리). [인덱스 스윙 검사](@/guide/multi-axis/checks.md)에서 이 값을 사용합니다.
 2. **포스트 프로세서를 선택하십시오.** 브라우저에서 **Post** 행을 클릭하고 목록에서 `Tormach PathPilot`을 선택하십시오.
-3. **단위를 설정하십시오.** 리본에서 {{ <icon name="tree-stock" /> }} **Stock**을 클릭하십시오. **Units** 행에서 **Inches**를 선택하십시오. 문서 단위는 포스트 프로세서로 출력하는 프로그램의 단위이기도 하므로, 이 프로그램은 `G20`으로 시작합니다.
+3. **단위를 설정하십시오.** 같은 페이지의 **Program units** 행에서 **Inches**를 선택하십시오. 문서 단위는 포스트 처리된 프로그램의 단위이기도 하므로, 이 프로그램은 `G20`으로 시작합니다.
 
 ## 모델, 소재, 공작물 좌표계 오프셋
 
 1. **모델을 가져오십시오.** {{ <icon name="folder-open" /> }} **Model**을 클릭하고 `examples/models/first-4axis-part.obj`를 선택하십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
-2. **소재를 모델에 맞추십시오.** Stock(소재) 페이지에서 **Box**를 선택하고 **Fit margin**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
+2. **소재를 모델에 맞추십시오.** 리본에서 {{ <icon name="tree-stock" /> }} **Stock** 버튼을 클릭하십시오. **Box**를 선택하고 **Extra material**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
 3. **공작물 좌표계 오프셋을 확인하십시오.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭하십시오. **X origin**, **Y origin**, **Z origin**은 0으로 두십시오. 그러면 공작물 좌표계 오프셋 G54는 환봉의 자유단에서 A 중심선 위에 놓입니다.
 
 공작물 좌표계 오프셋은 A 중심선 위에 있어야 합니다. `tormach.cps`는 각 인덱스 절삭을 회전된 부품의 좌표계로 출력하며, 이는 G54 Y0과 Z0이 부품의 회전 중심선 위에 있을 때만 올바릅니다. 기계에서 다음과 같이 하십시오.
@@ -311,4 +311,4 @@ microARC 4용 연속 4축 출력은 지원됩니다. PathPilot 시뮬레이터�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

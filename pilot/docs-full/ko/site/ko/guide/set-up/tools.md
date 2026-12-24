@@ -229,9 +229,9 @@ CamCraft는 내용이 입력된 각 행에서 공구 번호(1–1000), 지름, �
 | 홀더 바디 없음 | 공구에 입력된 그대로의 공구 홀더 길이 |
 | 라이브러리 홀더(선택한 것 또는 기계의 기본값) | 라이브러리 게이지 길이 |
 | 선반 홀더 바디(보링 바) | 공구에 입력된 그대로의 공구 홀더 길이 |
-| 직접 그린 홀더 프로파일, 가져온 홀더 바디, 구성 요소 스택 | 생략됨 |
+| 직접 그린 홀더 프로파일, 가져온 홀더 바디, 구성 요소 스택 | 파일 없음: 내보내기가 해당 공구를 거부합니다 |
 
-직접 그렸거나 가져온 홀더 또는 구성 요소 스택에는 게이지 길이가 명시되어 있지 않으므로 파일에서 해당 요소를 생략합니다. 내보내기는 파일을 기록하고 이러한 각 공구의 이름을 경고에 표시합니다(상태 표시줄, 그리고 MCP 및 스크립트의 경우 `warnings`). 그 파일을 가져오면 해당 공구에는 홀더가 없습니다. 컨트롤에서 공구 길이를 측정하거나 입력하십시오.
+직접 그리거나 가져온 공구 홀더, 또는 구성 요소 스택은 게이지 길이를 명시하지 않으며, 이 요소가 없는 공구를 WinMax 컨트롤이 어떻게 처리하는지는 알려져 있지 않습니다. 내보내기는 이러한 공구를 그 이름을 밝히며 거부하고 파일을 쓰지 않습니다. 공구 홀더를 온전히 유지하는 `.camtools`로 내보내십시오.
 
 내보내기는 파일에 담을 수 없는 홀더 지름을 가진 공구도 거부합니다. 가져오기를 하면 게이지 길이가 있는 공구에는 섕크 지름의 두 배이고 최소 20 mm인 홀더가 부여됩니다. 라이브러리 홀더처럼 이보다 넓은 홀더는 해당 항목의 이름을 명시하여 거부합니다. 이 홀더를 유지하려면 `.camtools`를 사용하십시오.
 
@@ -261,4 +261,4 @@ CamCraft는 내용이 입력된 각 행에서 공구 번호(1–1000), 지름, �
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

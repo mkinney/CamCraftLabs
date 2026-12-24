@@ -66,7 +66,20 @@ CamCraft에는 진공 테이블이나 슬랫 모델이 없습니다. 라우터�
 
 ## 두 번째 셋업
 
-**Carry stock and WCS over**를 선택한 상태의 **New setup**은 소재와 공작물 좌표계 오프셋을 복사합니다. 다시 클램핑한 상태를 나타내려면 복사본을 다시 배치하십시오. 소재 소스가 이전 셋업에서 남은 형상인 셋업은 그 이어받은 바디를 기준으로 고정구를 읽습니다. 이전 셋업이 남겨 둔 재료 내부에 놓인 바이스 조나 클램프는 거부됩니다. 이때 해당 셋업의 고정구에 대해 "stands inside the stock carried from"(이전 셋업에서 이어받은 소재 내부에 있음)이라는 메시지가 이전 셋업의 이름과 함께 표시되므로, 고정구를 옮기거나 고정 방법을 다시 확인하십시오. op 2용 소프트 조는 두 번째 셋업의 액세서리입니다. [Setups](@/guide/set-up/setups.md)를 참조하십시오.
+**Carry stock and WCS over**를 선택한 상태의 **New setup**은 소재와 공작물 좌표계 오프셋을 복사합니다. 다시 클램핑한 상태를 나타내려면 복사본을 다시 배치하십시오. 소재 소스가 이전 셋업에서 남은 형상인 셋업은 그 이어받은 바디를 기준으로 고정구를 읽습니다. 이전 셋업이 남겨 둔 재료 내부에 놓인 바이스 조나 클램프는 거부됩니다. 해당 셋업의 고정구가 이전 셋업에 대해 "stands inside the stock carried from"(이어받은 소재 내부에 있음) 상태라고 표시되므로, 고정구를 옮기거나 고정 방법을 다시 확인하십시오.
+
+**Fit to the stock**, **Open to stock**, 그리고 평행대, 척, mod vise 맞춤도 그 이어받은 바디를 사용합니다. 첫 번째 셋업에서 윗면을 정면 가공하고 두 번째 셋업에서 부품을 뒤집으면, 바이스는 정면 가공된 면 아래에 놓이고 조는 그 사이에 있는 것을 물게 됩니다. 이전 셋업의 작업 중 최신 상태가 아닌 것이 있으면 맞춤이 거부되며 해당 작업의 이름이 표시됩니다. 먼저 그 작업을 생성하거나, 위치를 지정하여 바이스를 배치하십시오.
+
+이러한 셋업의 내장 바이스는 그 소재에 맞는 위치에 있어야 합니다. 부품은 바이스 바닥면이나 바닥면 위에 놓인 평행대에 올려져 있어야 하며, 양쪽 조가 부품에 닿아야 합니다. 그렇지 않으면 Issues 카드에 무엇이 얼마나 잘못되었는지 표시되고, Fixture 검사를 통과하지 못하며, 포스트 프로세서 출력이 보류됩니다. 해결 방법은 두 가지입니다.
+
+- **Seat on the stock**는 바이스를 평행대와 함께 이동하고 조를 닫으며, 이는 실행 취소 한 단계로 처리됩니다. 누르기 전에는 아무것도 움직이지 않습니다.
+- **Part hangs here**는 부품을 받치는 것이 없고 조가 이 높이에서 부품을 잡고 있음을 나타냅니다. 예를 들면 평행대를 빼낸 경우입니다. 이 선택은 높이에만 적용됩니다. 소재, 조, 평행대 또는 바이스가 변경되면 CamCraft가 다시 묻습니다.
+
+바이스 없이 판, 블록 또는 평행대 위에 놓이는 부품은 그중 하나에 닿아 있어야 합니다. 판 위에 클램프나 스토퍼가 있어도 이 조건은 달라지지 않습니다. 소프트 조의 네스트 바닥면도 받침으로 인정됩니다. CamCraft는 고정구가 무엇 위에 서 있는지는 아직 검사하지 않습니다. 바이스나 블록이 판 위에 틈을 두고 있으면 포스트 프로세서가 해당 높이를 확인하라고 알려 줍니다.
+
+이전 셋업에서 부품을 프레임에서 절단해 분리한 경우, 부품이 있는 조각만 고정됩니다. 프레임은 여전히 해당 셋업의 소재에 남아 있습니다. 프레임이 있던 위치에서 클램핑하려면 셋업에 자체 소재를 지정하십시오. 가져온 바이스의 안착 상태는 검사되지 않으며, 포스트 프로세서가 이를 알려 줍니다. 모델을 실제 기계와 비교한 후 **I checked the seat**를 누르십시오. 그러면 소재, 부품 또는 고정구가 변경될 때까지 해당 줄이 사라집니다. 눕혀 놓았고 이전 셋업에서 절삭된 환봉도 해결 방법이 같습니다. 둥근 옆면은 약 반 밀리미터 정밀도로만 파악되기 때문입니다. 그보다 더 벗어난 경우는 그 거리와 함께 보류됩니다. MCP: `seat_fixture`.
+
+op 2용 소프트 조는 두 번째 셋업의 액세서리입니다. [Setups](@/guide/set-up/setups.md)를 참조하십시오.
 
 ## 자주 발생하는 거부
 
@@ -76,6 +89,8 @@ CamCraft에는 진공 테이블이나 슬랫 모델이 없습니다. 라우터�
 | 고정구를 판정할 수 없음(열린 메시) | 고정구는 바운딩 박스로 판정되며, 이때 판정은 충돌 쪽으로 치우침 | 메시를 수리하거나, 바운딩 박스 판정을 그대로 받아들임 |
 | 부품 또는 소재 안에 고정구를 배치함 | 경고: 부품이 "would sit inside the fixture"(고정구 안에 놓이게 됨), 또는 소재가 "would sink into the fixture"(고정구 속으로 파고들게 됨) | 다시 배치하거나 다시 메이트 |
 | 이어받은 셋업의 소재 안에 척 조가 있음 | 고정구가 이전 셋업에 대해 "stands inside the stock carried from"(이어받은 소재 안에 있음) | 고정구를 옮김 |
+| 이전 셋업이 안착면 쪽을 정면 가공하기 전에 바이스를 맞춤 | "the stock that 'NAME' leaves starts N mm over its floor"('NAME'이 남기는 소재가 바닥면보다 N mm 위에서 시작함) | Issues의 해당 행에 있는 **Seat on the stock** |
+| 이전 작업이 최신 상태가 아닌 셋업에서 맞춤 실행 | 이전 셋업이 남기는 소재가 "is not known"(알 수 없음) | 해당 작업을 생성한 다음 다시 맞춤 |
 | 척 정격을 초과하는 G97 | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm"(공작물 회전수가 해당 셋업의 공작물 고정 최대 회전수를 초과함) | 공구의 rpm을 낮추거나, 척의 실제 정격을 지정 |
 | C축 회전이 정격을 초과하거나, C 속도가 지정되지 않음 | "turns the work on the C axis ... over setup 'NAME''s workholding maximum"(C축에서 공작물을 회전하여 해당 셋업의 공작물 고정 최대값을 초과함), 또는 "the machine states no C rate"(기계에 C 속도가 지정되지 않음) | 척의 실제 정격 또는 기계의 C 속도를 지정 |
 | 가져온 고정구의 벌림 폭을 편집함 | "is not a built-in vise (an imported fixture has a fixed shape)"(내장 바이스가 아니며, 가져온 고정구는 형상이 고정되어 있음) | 사용할 벌림 폭으로 모델링하거나, 내장 바이스를 사용 |
@@ -87,4 +102,4 @@ CamCraft에는 소프트 조 가공과 심압대 센터를 위한 전용 모델�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
