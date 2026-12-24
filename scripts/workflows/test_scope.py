@@ -66,13 +66,15 @@ class NoCrateReadsTheText(unittest.TestCase):
         self.assertGreater(len(named), 20)
         self.assertEqual([path for path in sorted(named) if is_text(path, CODE)], [])
 
-    def test_only_one_test_file_reads_the_glossary(self):
+    def test_every_test_file_that_reads_the_glossary_is_run(self):
         code = subprocess.run(["git", "-C", str(ROOT), "grep", "-lE", r'"[^" ]*glossary"', "--", "crates/*.rs"],
                               check=True, capture_output=True, text=True).stdout.split()
-        self.assertEqual(code, ["crates/make-parametric-plugin/tests/translations.rs"],
-                         f"the job glossary_terms runs one test file; {GLOSSARY} is read by these")
+        self.assertEqual(code, ["crates/make-parametric-plugin/tests/translations.rs",
+                                "crates/moldability-plugin/tests/translations.rs"],
+                         f"the job glossary_terms runs these test files; {GLOSSARY} is read by them")
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("cargo test -p make-parametric-plugin --test translations", workflow)
+        self.assertIn("cargo test -p moldability-plugin --test translations", workflow)
 
     def test_a_common_name_is_searched_with_its_folder(self):
         self.assertEqual(needle("tools/docs-i18n/README.md"), b"docs-i18n/README.md")

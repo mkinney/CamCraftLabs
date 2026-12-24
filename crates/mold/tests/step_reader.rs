@@ -48,3 +48,20 @@ fn stored_reader_output_matches_a_fresh_read() {
         );
     }
 }
+
+/// The OpenCascade reader writes the exact normals of every edge and the tube radius and the side
+/// of a torus (CamCraftLabs#1081): the root round of the cup is an inside one of 4 mm.
+#[test]
+fn a_fresh_read_has_the_normals_and_the_tube_of_a_torus() {
+    if !enabled() {
+        eprintln!("skipped: MOLD_DOCKER_TESTS is not 1");
+        return;
+    }
+    let cup = reader::load(&data("parts/cup.step")).expect("fresh read");
+    assert!(cup.edges.iter().all(|e| e.normals.is_some()), "normals");
+    let tori: Vec<_> = cup.faces.iter().filter(|f| f.kind == "torus").collect();
+    assert!(tori.iter().all(|f| f.radius.is_some_and(|r| r > 0.0)));
+    let root = |r: f64| (r - 4.0).abs() < 1e-6;
+    let found = tori.iter().find(|f| f.radius.is_some_and(root));
+    assert_eq!(found.and_then(|f| f.concave), Some(true), "the root round");
+}

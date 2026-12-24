@@ -189,6 +189,7 @@ fn split_boss() -> Brep {
             a: [6.0, 0.0, z],
             b: [6.0, 0.0, z],
             mid: [-6.0, 0.0, z],
+            normals: None,
         });
     }
     b.faces.extend([low, high]);

@@ -7,9 +7,11 @@
 use crate::catalog::{f0, f1, f2, faces_near, tr};
 use crate::fit::MM_PER_IN;
 use crate::hit::{Hit, HitSpec, face_list, hit};
+use crate::round_radius::round_of;
 use crate::rules::Rules;
 use crate::sharp::radius_across;
-use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
+use crate::topo::{cluster, is_concave_edge, is_sharp_edge, middle, near, pair};
+use crate::whole_round::whole_rounds;
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, dot, unit};
 use std::collections::BTreeSet;
@@ -69,9 +71,27 @@ fn outside_pair<'a>(
     pair(brep, e).filter(|(a, b)| out.contains(&a.id) && out.contains(&b.id))
 }
 
+/// The least radius of the rounds that meet at the tangent edge of `a` and `b`; `f64::MAX` for none.
+/// A torus has the radius of its tube from the file, and next to it a flat, a cylinder or a cone is
+/// no round across the edge: the mesh there says nothing better (CamCraftLabs#1081). Else the round
+/// is measured from the exact normals and from the mesh at the edge (CamCraftLabs#1064), and the
+/// smaller one counts: a freeform round can be tighter at its edge than over its whole turn.
+fn across(brep: &Brep, a: &Face, b: &Face, at: V) -> f64 {
+    let known = |f: &Face| f.kind == "torus" && f.radius.is_some();
+    let beside = known(a) || known(b);
+    let of = |f: &Face| {
+        let round = round_of(brep, f).map(|r| r.radius);
+        let straight = matches!(f.kind.as_str(), "plane" | "cylinder" | "cone");
+        let mesh = !known(f) && !(beside && straight);
+        [round, mesh.then(|| radius_across(f, at)).flatten()]
+    };
+    let all = of(a).into_iter().chain(of(b)).flatten();
+    all.fold(f64::MAX, f64::min)
+}
+
 /// ROTO-CORNER: sharp edges and round faces of the outside skin with a radius under 3/16 in.
 /// Sphere faces carry no radius in the reader's data and are not measured; a torus or freeform
-/// rounding is measured across its tangent edges from the mesh (`radius_across`).
+/// rounding is measured at its tangent edges (`across`).
 pub fn corners(
     rules: &Rules,
     brep: &Brep,
@@ -79,21 +99,21 @@ pub fn corners(
     adj: &[Vec<usize>],
 ) -> Result<Vec<Hit>, String> {
     let limit = rules.limit("ROTO-CORNER", "radius_min_in")? * MM_PER_IN;
+    let whole = whole_rounds(brep);
     let mut places: Vec<Place> = Vec::new();
     for e in &brep.edges {
         let Some((a, b)) = outside_pair(brep, e, out) else {
             continue;
         };
-        if is_sharp(a, b, e.mid) {
+        if is_sharp_edge(e, a, b) {
             places.push((vec![a.id, b.id], 0.0, e.mid));
             continue;
         }
-        // A tangent edge of a rounding whose radius the file does not give (a torus, a
-        // freeform round): its radius across the edge, from the mesh (CamCraftLabs#1064).
-        let r = [a, b]
-            .into_iter()
-            .filter_map(|f| radius_across(f, e.mid))
-            .fold(f64::MAX, f64::min);
+        // The wall of a hole or of a post, as for the cylinders below.
+        if whole.contains(&a.id) || whole.contains(&b.id) {
+            continue;
+        }
+        let r = across(brep, a, b, e.mid);
         if r < limit - 1e-6 {
             places.push((vec![a.id, b.id], r, e.mid));
         }
@@ -149,7 +169,7 @@ pub fn angles(
         let Some((a, b)) = outside_pair(brep, e, out) else {
             continue;
         };
-        if !is_sharp(a, b, e.mid) || is_concave(a, b, e.mid) {
+        if !is_sharp_edge(e, a, b) || is_concave_edge(e, a, b) {
             continue;
         }
         if let (Some((_, na)), Some((_, nb))) = (near(a, e.mid), near(b, e.mid)) {

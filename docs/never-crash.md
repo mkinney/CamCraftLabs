@@ -12,6 +12,7 @@ sh harness/never-crash/run.sh fuzz 300       # nightly fuzz run (nightly Rust, c
 sh harness/never-crash/run.sh one pocket_gen 5000   # one property
 sh harness/never-crash/run.sh keep <target> <hex> [name]   # store an input in corpus/<target>/
 cargo run --release --bin replay -- --min <target> <file> [limit-ms]   # replay one input, shrink it by removing bytes
+cargo run --release --bin replay -- --describe pocket_gen <file>   # what a pocket or contour input decodes to; a pocket is also run, with no filter and no limit
 ```
 
 The harness is its own Cargo workspace, so the main workspace and its CI never need the CamCraft clone. It builds `camcraft-geometry`, `-cl`, `-pathkernel`, `-motion`, `-post` and `-gcode` only (no ECS, no UI). CamCraft's own assets are read at run time: `assets/posts/fanuc.cps` and `assets/machines/3axis-vmc.mch`.
@@ -34,7 +35,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `post_stream` | `post(fanuc.cps, 3axis-vmc.mch, stream)` on any text | an error has text; a posted program parses back with `camcraft-gcode` and stays inside its numeric range |
 | `pocket_to_nc` | region, then pocket, then CL text, then post, then G-code parse | the whole chain, with the stock-limit property on the path |
 
-Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels, or more than 20 000 passes across all levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`), 30 s in the long lane and in the fuzz run, and 120 s for the `pocket_gen` fuzz target.
+Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels, or more than 20 000 passes across all levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. An Adaptive job of more than 100 passes across is skipped too, because CamCraft plans it for up to minutes (triage of 2026-12-24). A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`), 30 s in the long lane and in the fuzz run, and 300 s for the `pocket_gen` fuzz target.
 
 Not covered yet: a STEP file that is a valid solid (the seeds are headers and fragments, so the kernel's deep paths need a real seed in `corpus/step_read/`), 3D generators, the MCP server (its crate needs the ECS), and the stock simulation.
 
@@ -68,3 +69,18 @@ The nightly run of 2026-12-13 failed twice (CamCraftLabs#536). Both were mistake
 | `pocket_gen` | **Slow, not a hang**: the fuzz step stopped after 38 s on an Adaptive job (tool 10 mm, load 0.004, a 19 mm square, one level, 481 passes). A release build finishes it in 6.3 s. More passes do not make it much slower (about 3.5 s at 100 passes, 4.1 s at 481 and at 700, on a square of that size), so a lower pass bound would not help. The `pocket_gen` fuzz target now has 120 s. Hex (50 bytes): `0b83001ca17f2b51373d373dff0020002988eb9e4cffffffffffffffff3ac5fc181d4f70a408080808080a08104811394f63` | none: the debug replay of the short lane takes more than its 10 s |
 
 The same cause, a small optimal load, can explain the slow `pocket_gen` inputs that the fuzz step of that run saved. They were not replayed.
+
+### Triage (against CamCraft main `4809c542`, 2026-12-24)
+
+The nightly run of 2026-12-24 failed on `pocket_gen` (CamCraftLabs#1180, CamCraft `7610d306`). The job is **slow, not a hang**, and the slow part is in CamCraft: its Adaptive planner.
+
+| Input | Fuzz run | Release build | What CamCraft does |
+|---|---|---|---|
+| `corpus/pocket_gen/adaptive-318-passes`: tool 0.1 mm, load 0.464, a four-point region of 14.75 x 13.75 mm, one level | stopped after 163 s | 75 to 89 s | plans the Adaptive path, finds that it crosses itself, drops it, and cuts Offset rings |
+| 61 bytes, hex `0104003a9e00019e00000089898989898989898989898989898989898989898989898989898900000200000131102800280100000000000000000027fd`: tool 13.8 mm, load 0.068, a triangle 44 mm wide, one level | 95 s (a slow unit, no failure) | 16 to 26 s | plans 616 revolutions, passes its own planning budget, drops the plan, and cuts Offset rings |
+
+The first job with Offset rings asked for directly takes under 2 ms, so nearly all of the time goes into a plan that is thrown away. CamCraft's planning budget counts path length and outline vertices, not time, and the crossing check comes only after the whole plan.
+
+The time grows with the passes across the region. A scan of 36 jobs of 100 passes (tools of 0.1, 1 and 10 mm, loads of 0.03 to 0.46, three shapes, helix entry, 12 jobs at a time, release build) took 29 s at most. So the harness now skips an Adaptive job of more than 100 passes, and the fuzz limit of `pocket_gen` is 300 s.
+
+**Also seen in that scan, for the owner:** no job with a 0.1 or 1 mm tool kept its Adaptive plan. 19 of the 24 plans crossed themselves, also in a plain square; the others left stock or were refused as too long. Offset rings were cut instead. With a 10 mm tool the plan was kept in a square at loads of 0.07 and 0.2. CamCraft says the change in the notes of the path, so it is not silent. The cause is not analysed. Nothing is filed on CamCraft; NeoTech/Camcraft#5980 is about an earlier slow input of this target, with a different cause (the ring links).

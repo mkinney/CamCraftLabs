@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 mod table;
 use table::table;
 
-/// The English status texts, as a user reads them (src/text/en.rs).
+/// The English status texts, as a user reads them (locales/en.json).
 const CHECKED: &str = "Checked. Click a finding to see its faces.";
 const CLICKED: &str = "Selected the faces of the finding. Click another one, or press Check again.";
 const STALE: &str = "The design has changed since this check: press Check again.";

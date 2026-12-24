@@ -4,7 +4,7 @@
 
 The tool calls no model. A person, an agent or a batch API answers the job files.
 
-  cargo run -q -p machinability --example texts > texts.json
+  cargo run -q -p machinability --example machinability_texts > texts.json
   catalog_jobs.py jobs  --texts texts.json --crate machinability --lang nl --jobs DIR
   catalog_jobs.py take  --texts texts.json --crate machinability --lang nl --jobs DIR
   catalog_jobs.py check --texts texts.json --crate machinability --lang nl
@@ -217,7 +217,7 @@ def answers(folder: Path) -> dict[str, dict]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('command', choices=('jobs', 'take', 'check'))
-    ap.add_argument('--texts', type=Path, required=True, help='the English, from the example `texts` of the crate')
+    ap.add_argument('--texts', type=Path, required=True, help='the English, from the example `..._texts` of the crate')
     ap.add_argument('--crate', required=True)
     ap.add_argument('--lang', required=True)
     ap.add_argument('--jobs', type=Path)

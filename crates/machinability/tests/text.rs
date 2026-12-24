@@ -14,7 +14,7 @@ use std::path::Path;
 /// Words in the code that no user reads there. They are compared with the words of a data file (the
 /// start of a source that is our own rule in rules/*.json, the list groups of materials.json), or
 /// they are a selector of the page's style.
-const NO_TEXTS: [(&str, &str); 11] = [
+const NO_TEXTS: [(&str, &str); 12] = [
     ("page.rs", ".cp svg"),
     // CSS mapping from SVG presentation attributes to theme variables, not displayed words.
     (
@@ -22,6 +22,7 @@ const NO_TEXTS: [(&str, &str); 11] = [
         r#"{scope} [{attr}=\"{}\"]{{{attr}:var(--{})}}"#,
     ),
     ("rules.rs", "Own rule"),
+    ("holdways.rs", "Own rule"),
     ("material_list.rs", "Aluminium"),
     ("material_list.rs", "Copper alloys"),
     ("material_list.rs", "Steel"),
