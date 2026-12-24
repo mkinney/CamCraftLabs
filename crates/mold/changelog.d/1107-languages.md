@@ -1,0 +1,1 @@
+- The moldability page can show the findings, fixes and lists in German and Dutch (machine translations, not reviewed by a native speaker). English stays the default (CamCraftLabs#1107).

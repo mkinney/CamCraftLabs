@@ -80,6 +80,17 @@ pub const FREEFORM: DataTexts = DataTexts {
     matched: &[],
 };
 
+/// data/machinability/hold-ways.json: the name of each way to hold a setup and the one thing to
+/// watch (CamCraftLabs#1084).
+pub const HOLD_WAYS: DataTexts = DataTexts {
+    catalogs: CATALOGS,
+    prefix: "machinability.holdways",
+    shown: &["name", "watch"],
+    // `suits` is for the people who keep the table; `id` and `when` are ids.
+    not_shown: &["note", "id", "when", "suits", "source", "pages"],
+    matched: &[],
+};
+
 /// data/machinability/machines.json: a machine is named by its maker and model, the same in every
 /// language; its notes are for the people who keep the table (the page shows them in English).
 pub const MACHINES: DataTexts = DataTexts {

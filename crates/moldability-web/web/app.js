@@ -15,7 +15,7 @@ import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
 import { createLinkFlow } from "./link.js";
 import { isStl, notChecked } from "./mold-files.js";
-import { materialsOf, options, summaryText } from "./mold-settings.js";
+import { materialsOf, options, summaryParts } from "./mold-settings.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -41,6 +41,7 @@ const values = () => ({
   texture: $("texture").value,
   cosmetic: $("cosmetic").value,
   unit: $("unit").value,
+  language: $("language").value,
 });
 
 function option(id, name) {
@@ -50,12 +51,44 @@ function option(id, name) {
   return o;
 }
 
+// `text` as a piece of a line that is in another language: the checker's words in an English line, or
+// the page's own words in a line of the checker (CamCraftLabs#1107).
+function words(text, language = $("language").value) {
+  const span = document.createElement("span");
+  span.lang = language;
+  span.textContent = text;
+  return span;
+}
+
 function showMaterials() {
   const { list: materials, selected } = materialsOf(choices, $("process").value, $("material").value);
   $("material").replaceChildren(...materials.map((m) => option(m.id, m.name)));
   $("material").value = selected;
   // A press takes injection molding only (CamCraftLabs#972).
   $("machine").disabled = $("process").value !== "injection";
+}
+
+// The lists of the module in the chosen language, with the same entries selected.
+function showChoices() {
+  const machine = $("machine").value;
+  const process = $("process").value;
+  $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
+  $("process").value = process;
+  const none = option("", "None");
+  none.lang = "en";
+  $("machine").replaceChildren(none, ...choices.machines.map((m) => option(m.id, m.name)));
+  $("machine").value = machine;
+  showMaterials();
+  // What a screen reader speaks in that language; findings.js marks its own English labels.
+  for (const id of ["process", "material", "machine", "findings", "problems"]) $(id).lang = $("language").value;
+}
+
+async function changeLanguage() {
+  const r = await module.call("choices_in", "", { language: $("language").value }, new Uint8Array());
+  if (!r.ok) return say(`Cannot change the language: ${r.error}`);
+  choices = r;
+  showChoices();
+  await run();
 }
 
 // A part with no findings: the filters and the key's lines about findings have nothing to act on.
@@ -69,9 +102,9 @@ function showResult(r, name) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
-  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : "No findings";
-  $("problems").textContent = `${c.rating.text} ${problems}`;
-  $("facts").textContent = summaryText(c, r.reader, isStl(name));
+  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : words("No findings", "en");
+  $("problems").replaceChildren(`${c.rating.text} `, problems);
+  $("facts").replaceChildren(...summaryParts(c, r.reader, isStl(name)).map((p) => (p.own ? words(p.text) : p.text)));
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({});
@@ -113,7 +146,7 @@ async function run(note = "") {
     return;
   }
   showResult(r, file.name);
-  status.textContent = `${file.name}: ${r.check.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
+  status.replaceChildren(`${file.name}: `, words(r.check.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
 }
 
 const say = (text) => {
@@ -204,10 +237,10 @@ async function start() {
     choices = started.text("choices");
     if (!choices.ok) throw new Error(choices.error);
     module = started;
-    $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
-    $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
-    showMaterials();
-    for (const id of ["process", "material", "example", "example-boss"]) $(id).disabled = false;
+    $("language").replaceChildren(...choices.languages.map((l) => option(l.id, l.name)));
+    for (const o of $("language").options) o.lang = o.value; // each name is in its own language
+    showChoices();
+    for (const id of ["language", "process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {
     say(`The checker did not load: ${e.message}`);
     return;
@@ -229,6 +262,7 @@ $("file").addEventListener("change", (e) => {
 });
 $("again").addEventListener("click", () => run());
 $("process").addEventListener("change", showMaterials);
+$("language").addEventListener("change", changeLanguage);
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: two test parts of data/mold/parts, in the build. Each fetch names its file,

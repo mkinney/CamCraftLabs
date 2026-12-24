@@ -30,7 +30,7 @@ fn junction_messages_fall_back_to_english() {
         .collect();
     assert_eq!(entries.len(), 15);
     for (id, english) in entries {
-        for language in ["", "unknown", "de"] {
+        for language in ["", "unknown", "xx"] {
             assert_eq!(CATALOGS.text(language, id), *english, "{id}");
         }
     }

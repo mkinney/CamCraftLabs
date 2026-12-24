@@ -22,6 +22,7 @@ const NO_TEXTS: [(&str, &str); 12] = [
         r#"{scope} [{attr}=\"{}\"]{{{attr}:var(--{})}}"#,
     ),
     ("rules.rs", "Own rule"),
+    ("holdways.rs", "Own rule"),
     ("material_list.rs", "Aluminium"),
     ("material_list.rs", "Copper alloys"),
     ("material_list.rs", "Steel"),

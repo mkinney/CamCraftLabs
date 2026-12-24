@@ -171,6 +171,8 @@
   "field.tool_min_radius": "最小工具半径",
   "field.travel.axis": "ストローク {axis}",
   "field.verbose": "デバッグ: 各実行のメモリ使用量を SolidCraft のログに書き込む",
+  "field.vise_width": "バイスの幅",
+  "field.vise_width.help": "固定方法の提案が部品と照らし合わせるバイスのジョーの幅です。101.6 mm は 4 in、152.4 mm は 6 in です。つかむ二つの面の間隔がこの値以下であれば、その段取りにバイスを提案します。",
   "fillet.chamfer_faces": "フィレットフィーチャー「{name}」はエッジではなく面を選択しているため、面取りフィーチャーでは扱えません。面取りは手作業で作成してください",
   "fillet.chamfer_not_constant": "フィレットフィーチャー「{name}」は半径一定のフィレットではありません。その箇所の面取りは手作業で作成してください",
   "fillet.no_faces": "SolidCraft は丸みの面をまったく見つけられませんでした",

@@ -1,0 +1,10 @@
+# What this repository's releases are built from (CamCraftLabs#1166). The plugin's
+# code is `repository` at `commit`; the build script and the release tool are
+# mkinney/CamCraftLabs at `labs_commit`. The release workflow refuses any other
+# repository, and a commit that is not on the main branch of its repository. It
+# builds the plugin package and tests it with SolidCraft headless before it
+# publishes anything. CamCraftLabs' publish.py sets both commits for a release.
+repository = "mkinney/nc2sc"
+# All zeros until the first release: the workflow refuses them.
+commit = "0000000000000000000000000000000000000000"
+labs_commit = "0000000000000000000000000000000000000000"

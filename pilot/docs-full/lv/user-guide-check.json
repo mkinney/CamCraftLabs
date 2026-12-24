@@ -1,0 +1,31 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "lv": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 580,
+    "ok": 498,
+    "other_sense": 79,
+    "violations": [
+     {
+      "page": "probe.md",
+      "hash": "ea95bc3366c1cd12",
+      "term": "axis"
+     },
+     {
+      "page": "themes.md",
+      "hash": "32bec2cd861f459a",
+      "term": "axis"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     }
+    ]
+   }
+  }
+ }
+}

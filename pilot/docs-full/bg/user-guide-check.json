@@ -1,0 +1,31 @@
+{
+ "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
+ "languages": {
+  "bg": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 106,
+    "ok": 90,
+    "other_sense": 13,
+    "violations": [
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "3d05c6325b038b38",
+      "term": "rapid"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "cbd0dea34ac7b3a7",
+      "term": "rapid"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "rapid"
+     }
+    ]
+   }
+  }
+ }
+}

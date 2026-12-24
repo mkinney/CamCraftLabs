@@ -45,9 +45,9 @@ fuzz)
   for t in $(sed -n 's/^name = "\(.*\)"$/\1/p' Cargo.toml | grep -v '^never-crash-fuzz$'); do
     mkdir -p "../corpus/$t"
     # The fuzz build is several times slower than a release build: an Adaptive
-    # pocket of 6 s passed 30 s here (docs/never-crash.md, triage).
+    # pocket of 16 to 26 s took 95 s here (docs/never-crash.md, triage).
     case "$t" in
-    pocket_gen) limit=120 ;;
+    pocket_gen) limit=300 ;;
     *) limit=30 ;;
     esac
     cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout="$limit" || bad=1

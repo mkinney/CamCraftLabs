@@ -178,6 +178,16 @@ impl Catalogs {
     }
 }
 
+/// The key of an English text, 8 hex digits: a translation names the text that it was made from, so
+/// that a changed English text is seen (CamCraftLabs#1107). FNV-1a, 32 bits, a public-domain hash.
+pub fn text_key(text: &str) -> String {
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in text.bytes() {
+        hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
+    }
+    format!("{hash:08x}")
+}
+
 /// The names of the `{name}` placeholders of `text`, sorted, each once.
 pub fn placeholders(text: &str) -> Vec<&str> {
     let mut out: Vec<&str> = text
