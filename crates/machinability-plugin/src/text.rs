@@ -41,8 +41,69 @@ pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(&plural::counted(language(), id, t(id), args), args)
 }
 
-/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. A language
-/// that needs more than these two forms has its rule in `findings::plural`.
+/// The texts that count of this plugin, each as `(one, few, many, other)`. The `few` and `many`
+/// ids are only in the catalogs of the languages whose counts need them (CamCraftLabs#1106);
+/// tests/translations.rs refuses a counted English pair that is not here.
+const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "corner.narrow.one",
+        "corner.narrow.few",
+        "corner.narrow.many",
+        "corner.narrow.other",
+    ),
+    (
+        "corner.solidcraft.one",
+        "corner.solidcraft.few",
+        "corner.solidcraft.many",
+        "corner.solidcraft.other",
+    ),
+    (
+        "fix.rounded.one",
+        "fix.rounded.few",
+        "fix.rounded.many",
+        "fix.rounded.other",
+    ),
+    (
+        "fix.rounded_some.one",
+        "fix.rounded_some.few",
+        "fix.rounded_some.many",
+        "fix.rounded_some.other",
+    ),
+    (
+        "requirement.all.one",
+        "requirement.all.few",
+        "requirement.all.many",
+        "requirement.all.other",
+    ),
+    (
+        "requirement.rule.one",
+        "requirement.rule.few",
+        "requirement.rule.many",
+        "requirement.rule.other",
+    ),
+    (
+        "requirement.severity.one",
+        "requirement.severity.few",
+        "requirement.severity.many",
+        "requirement.severity.other",
+    ),
+    (
+        "requirement.setups.one",
+        "requirement.setups.few",
+        "requirement.setups.many",
+        "requirement.setups.other",
+    ),
+    (
+        "row.places.one",
+        "row.places.few",
+        "row.places.many",
+        "row.places.other",
+    ),
+];
+
+/// The text for the number `n`, in the form of the language when its catalog holds it, with
+/// `{n}` and `args` filled. A language that needs more than these two forms has its rule in
+/// `findings::plural`.
 pub fn tn(
     (one, other): (&'static str, &'static str),
     n: usize,
@@ -50,7 +111,22 @@ pub fn tn(
 ) -> String {
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    let id = if plural::is_one(language(), n) {
+    let language = language();
+    let id = if let Some(row) = COUNTED.iter().find(|row| row.3 == other) {
+        let form = match plural::form(language, n) {
+            plural::Form::Few => row.1,
+            plural::Form::Many => row.2,
+            _ => "",
+        };
+        // A catalog without the form keeps the other text, so a partial translation stays readable.
+        if !form.is_empty() && CATALOGS.own(language, form).is_some() {
+            form
+        } else if plural::is_one(language, n) {
+            one
+        } else {
+            other
+        }
+    } else if plural::is_one(language, n) {
         one
     } else {
         other
@@ -71,4 +147,35 @@ pub fn severity(id: &str) -> &'static str {
         "costly" => "severity.costly",
         _ => "severity.note",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CATALOGS, COUNTED};
+
+    /// Every English pair that counts has its few and many ids in the table: a counting text
+    /// that is not here would show one form for every number in a language that needs the forms
+    /// (CamCraftLabs#1106).
+    #[test]
+    fn every_counted_pair_is_in_the_forms_table() {
+        for (id, _) in CATALOGS.english {
+            let Some(base) = id.strip_suffix(".one") else {
+                continue;
+            };
+            let other = format!("{base}.other");
+            let paired = CATALOGS
+                .english
+                .iter()
+                .any(|(key, _)| *key == other.as_str());
+            if !paired {
+                continue;
+            }
+            assert!(
+                COUNTED
+                    .iter()
+                    .any(|row| *row.0 == **id && row.3 == other.as_str()),
+                "`{id}` counts but is not in COUNTED"
+            );
+        }
+    }
 }

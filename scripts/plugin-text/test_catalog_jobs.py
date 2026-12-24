@@ -86,6 +86,51 @@ class Rounds(unittest.TestCase):
             self.run_tool('take', 'a')
 
 
+class Forms(unittest.TestCase):
+    """A language whose counts need them holds x.few and x.many of every counted pair (CamCraftLabs#1106)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        texts = [{'id': 'places.one', 'english': '{n} place'},
+                 {'id': 'places.other', 'english': '{n} places'},
+                 {'id': 'wall.what', 'english': 'face {face} is {t} mm thick'}]
+        (self.dir / 'texts.json').write_text(json.dumps(texts), encoding='utf-8')
+
+    def run_tool(self, command, jobs, *more):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = c.main([command, '--texts', str(self.dir / 'texts.json'), '--crate', 'machinability', '--lang', 'ru',
+                           '--jobs', str(self.dir / jobs), '--locales', str(self.dir / 'locales'), *more])
+        return code, out.getvalue()
+
+    def test_the_forms_of_every_pair_are_listed_once(self):
+        texts = {t['id']: t['english'] for t in json.loads((self.dir / 'texts.json').read_text(encoding='utf-8'))}
+        self.assertEqual(c.derived_ids(texts, 'ru'), ['places.few', 'places.many'])
+        self.assertEqual(c.derived_ids(texts, 'de'), [])
+
+    def test_a_ru_run_jobs_takes_and_checks_the_forms(self):
+        self.assertEqual(self.run_tool('jobs', 'a')[0], 0)
+        job = json.loads((self.dir / 'a' / 'ru' / '01.json').read_text(encoding='utf-8'))
+        self.assertEqual(sorted(t['id'] for t in job['texts']),
+                         ['places.few', 'places.many', 'places.one', 'places.other', 'wall.what'])
+        rows = {'places.one': '{n} место', 'places.other': '{n} мест', 'places.few': '{n} места',
+                'places.many': '{n} мест', 'wall.what': 'Грань {face} толщиной {t} mm'}
+        (self.dir / 'a' / 'ru' / '01.answer.json').write_text(json.dumps(rows), encoding='utf-8')
+        code, out = self.run_tool('take', 'a')
+        self.assertEqual(code, 0, out)
+        saved = json.loads((self.dir / 'locales' / 'ru' / 'g_to_r.json').read_text(encoding='utf-8'))
+        self.assertEqual(saved['places.few'], '{n} места')
+        self.assertEqual(saved['places.many'], '{n} мест')
+        self.assertEqual(self.run_tool('check', 'a')[0], 0)
+        saved.pop('places.many')
+        (self.dir / 'locales' / 'ru' / 'g_to_r.json').write_text(json.dumps(saved), encoding='utf-8')
+        code, out = self.run_tool('check', 'a')
+        self.assertEqual(code, 1)
+        self.assertIn('MISSING places.many', out)
+
+
 class Repository(unittest.TestCase):
     def test_a_job_says_where_a_text_is_shown(self):
         notes = c.places('machinability')
