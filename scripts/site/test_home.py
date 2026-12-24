@@ -64,7 +64,7 @@ class HomeTests(unittest.TestCase):
         self.assertNotIn("<b>", odd)
 
     def test_plugin_repository_comes_from_the_readme(self):
-        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability"])
+        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability", "nc2sc"])
         self.assertEqual(home.plugin_repo("moldability"), "mkinney/solidcraft-moldability")
         with tempfile.TemporaryDirectory() as t:
             readme = Path(t) / "release" / "solidcraft-x" / "repo" / "README.md"

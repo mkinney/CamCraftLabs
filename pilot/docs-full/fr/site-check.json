@@ -1,0 +1,56 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "fr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 12398,
+    "ok": 11126,
+    "other_sense": 1264,
+    "violations": [
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "597da8a370efefc9",
+      "term": "air"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "3356ff806ff80681",
+      "term": "air"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4e49f787bf1ee3a1",
+      "term": "offset"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "352772e35cf07f50",
+      "term": "offset"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "kerf"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c66c95d7cfbb422f",
+      "term": "bore"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "1021963a33455618",
+      "term": "offset"
+     }
+    ]
+   }
+  }
+ }
+}

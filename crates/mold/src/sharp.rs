@@ -15,7 +15,7 @@ use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The sine of the least angle between the normals of a sharp edge (about 1.1 degrees).
-const SHARP: f64 = 0.02;
+pub(crate) const SHARP: f64 = 0.02;
 /// The curves through the rows with and without the furthest one leave the edge within this
 /// sine of each other (about 0.57 degrees, half of [`SHARP`]), or neither is taken.
 pub(crate) const AGREE: f64 = SHARP / 2.0;

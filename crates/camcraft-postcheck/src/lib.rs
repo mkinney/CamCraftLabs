@@ -1,7 +1,7 @@
 //! camcraft-postcheck: checks a posted G-code program against cited facts of its control
-//! (ncfacts data): modal groups, canned cycles, state before motion, tool change, spindle, arcs,
-//! feed, dwell and offset words, required I/O words, probe moves, G53 moves, cutter compensation,
-//! codes in a G68 rotation, and soft limits from the user's machine limits. Original design over
+//! (ncfacts data): modal groups, M codes in a block, canned cycles, state before motion, tool change,
+//! spindle, arcs, feed, dwell and offset words, required I/O words, probe moves, G53 moves, cutter compensation,
+//! codes in a G68 rotation, tool numbers, and soft limits from the user's machine limits. Original design over
 //! RS-274/NGC (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no
 //! third-party code.
 //!
@@ -23,6 +23,7 @@ mod flow;
 mod io_words;
 pub mod known;
 pub mod limits;
+mod m_words;
 mod machine_move;
 mod offset_number;
 mod probe;
@@ -33,6 +34,7 @@ mod run;
 mod skip;
 pub mod state;
 mod steps;
+mod tool_number;
 mod transform;
 mod travel;
 mod unread;
@@ -40,8 +42,10 @@ pub mod words;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
 pub use block_words::WordForm;
-pub use limits::Limits;
+pub use limits::{Limits, Tools};
+pub use m_words::MWordLimit;
 pub use report::{Category, Checked, Cite, Coverage, Finding, Report};
+pub use tool_number::{TableUse, ToolWord, Zero};
 
 use camcraft_ncfacts::{FactSet, Query};
 

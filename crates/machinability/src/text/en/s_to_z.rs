@@ -66,6 +66,7 @@ pub const ENTRIES: Entries = &[
     // Shop report: verdict, problems and setup descriptions arrive already worded.
     ("shop.coolant", "Coolant"),
     ("shop.face", "face {face}"),
+    ("shop.hold", "How to hold"),
     ("shop.material", "Material"),
     ("shop.mm", "{radius} mm"),
     ("shop.radius", "Smallest tool radius"),

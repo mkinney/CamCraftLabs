@@ -15,12 +15,12 @@ GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
 # file name -> (language, kind); the kind of a plain <lang>.tsv is None
 LANG_FILE = re.compile(
-    r'^([a-z]{2}(?:-CN)?)(?:-(review|products-review|books|books-2|books-products|camcraft|solidcraft|vendor|vendor-2|'
-    r'wikidata))?\.tsv$')
+    r'^([a-z]{2}(?:-CN|-TW)?)(?:-(review|products-review|books|books-2|books-products|camcraft|solidcraft|vendor|vendor-2|'
+    r'wikidata|wikidata-products))?\.tsv$')
 # vendor: the Haas manuals (always low); vendor-2: pass 4, HEIDENHAIN, SINUMERIK and Hypertherm (high when two agree)
-# books-products: the book pass for the product terms of terms-products.tsv (CamCraftLabs#756)
+# books-products, wikidata-products: the book and Wikidata passes for the terms of terms-products.tsv (CamCraftLabs#756)
 ORIGIN = {None: 'termbase', 'books-2': 'books', 'books-products': 'books', 'vendor': 'vendor-manual',
-          'vendor-2': 'vendor-manual'}
+          'vendor-2': 'vendor-manual', 'wikidata-products': 'wikidata'}
 # a vendor manual in a maker's translation reads below a technical book and above Wikidata
 ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'vendor-manual', 'wikidata']
 CONFIDENCE = ['high', 'medium', 'low']

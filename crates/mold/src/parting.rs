@@ -34,6 +34,11 @@ const FLAT: f64 = 1e-3;
 /// of a usual chamfer).
 const CHAMFER: f64 = 0.258_819;
 
+/// A face carries on the rounding below it when it starts at most this much flatter than that one
+/// ends (the sine of 3 degrees; our own choice, over the noise of a mesh and under the turn of a
+/// side that flares out over a rounding).
+const CARRY: f64 = 0.052_336;
+
 /// What the default parting plane was raised over: the height it would have had, the height it
 /// has, and the faces of the rounding or chamfer under it.
 #[derive(Debug, Clone, Serialize)]
@@ -83,9 +88,21 @@ fn lean(f: &Face, pull: V) -> (f64, f64) {
 fn rounding_or_chamfer(f: &Face, pull: V, on_bottom: bool) -> bool {
     let (from_flat, from_pull) = lean(f, pull);
     let straight = f.kind == "plane" || f.kind == "cone";
-    f.concave != Some(true)
+    !(f.kind == "cylinder" && f.concave == Some(true))
         && from_flat > FLAT
         && (from_pull >= CHAMFER || !(straight || on_bottom))
+}
+
+/// True when face `up` carries on the rounding of face `below`: it starts higher, and it is nowhere
+/// flatter than the steepest part of `below`, as the next slice of a rounding that is cut into
+/// several faces. A side that flares out again over a rounding does not.
+fn carries_on(brep: &Brep, below: usize, up: usize, pull: V) -> bool {
+    let (Some(b), Some(u)) = (brep.faces.get(below), brep.faces.get(up)) else {
+        return false;
+    };
+    let steepest = (1.0 - lean(b, pull).0.powi(2)).max(0.0).sqrt();
+    heights(brep, &[up], pull).0 > heights(brep, &[below], pull).0 + SAME
+        && lean(u, pull).1 <= steepest + CARRY
 }
 
 /// True when a face next to the faces of `group` goes higher than `top`, the highest point of
@@ -146,7 +163,8 @@ pub fn default(
         .filter_map(|(sm, h)| h.then_some(sm.face))
         .collect();
     // The first vertical wall: the lowest point any face running along the pull reaches. A face
-    // that starts over it, when it starts over the bottom, is no part of the lower edge.
+    // that starts over it, when it starts over the bottom, is no part of the lower edge, unless it
+    // carries on a rounding that is: the wall can be of a hole, far from that rounding.
     let wall = brep
         .faces
         .iter()
@@ -155,16 +173,30 @@ pub fn default(
         .map(|v| dot(*v, pull))
         .fold(f64::MAX, f64::min);
     let over_wall = |lo: f64| wall > low + SAME && lo >= wall - SAME;
-    let (rounds, mut others): (Vec<usize>, Vec<usize>) = held.into_iter().partition(|id| {
+    let (round, mut others): (Vec<usize>, Vec<usize>) = held.into_iter().partition(|id| {
         let lo = heights(brep, &[*id], pull).0;
-        brep.faces.get(*id).is_some_and(|f| {
-            !over_wall(lo) && !runs_along(f, pull) && rounding_or_chamfer(f, pull, lo <= low + SAME)
-        })
+        brep.faces
+            .get(*id)
+            .is_some_and(|f| !runs_along(f, pull) && rounding_or_chamfer(f, pull, lo <= low + SAME))
     });
+    let adj = adjacency(brep);
+    let (mut over, mut rounds): (Vec<usize>, Vec<usize>) = round
+        .into_iter()
+        .partition(|id| over_wall(heights(brep, &[*id], pull).0));
+    let mut i = 0;
+    while let Some(below) = rounds.get(i).copied() {
+        let near = adj.get(below).map_or(&[][..], Vec::as_slice);
+        let (next, left): (Vec<usize>, Vec<usize>) = over
+            .into_iter()
+            .partition(|id| near.contains(id) && carries_on(brep, below, *id, pull));
+        rounds.extend(next);
+        over = left;
+        i += 1;
+    }
+    others.extend(over);
     // A rounding can be several faces, one above the other: the joined faces that together stand
     // on the bottom must lead to a wall. Joined faces that start higher, or that lead to none (the
     // sloped side of a recess), are no lower edge.
-    let adj = adjacency(brep);
     let (mut to, mut faces) = (low, Vec::new());
     for group in connected(&rounds, &adj) {
         let (lo, hi) = heights(brep, &group, pull);

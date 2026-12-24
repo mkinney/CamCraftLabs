@@ -1,0 +1,3 @@
+# Our own programs: tool numbers that LinuxCNC refuses, and ones that it takes.
+faults.ngc
+clean.ngc

@@ -1,30 +1,34 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711), as the Moldability
-//! plugin's. English (text/en.rs) is the catalog every language falls back to; German
-//! (text/de.rs) is the first translation. A new language is one more file like it and one more
-//! line in [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
-//! refuse a text written in the code and an id that the catalog does not have; tests/text_de.rs
-//! holds a translation to English's limits.
+//! plugin's. English (text/en.rs) is the catalog every language falls back to; every other language
+//! is a folder of `locales/`, which build.rs makes into a table (CamCraftLabs#1106), and a text
+//! that it does not have stays English. The tests (tests/text.rs) refuse a text written in the
+//! code and an id that the catalog does not have; tests/translations.rs and tests/text_de.rs hold
+//! a translation to English's limits.
 //!
 //! Not from here: the text of a finding, a verdict, a hole fix or a material, which the
 //! `machinability` crate makes for the command-line tool and the web page too (its own catalog,
 //! `machinability::text`, has those of the shape checks), and the lines for SolidCraft's log.
 //! Provenance: our own code.
 
+use plugin_panel::plural;
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
-mod de;
 mod en;
+mod locales {
+    include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+}
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[("de", de::ENTRIES)],
+    others: locales::OTHERS,
 };
 
-/// The user's language. SolidCraft's plugin API does not give it yet, so it is English. This is
-/// the one place to read it from when the API has it.
+/// The user's language, the same as that of the finding texts. SolidCraft's plugin API does not
+/// give it yet, so it is English. When the API has it, `machinability::text::with_language` around
+/// a call sets it for both.
 pub fn language() -> &'static str {
-    "en"
+    machinability::text::language()
 }
 
 /// The text `id`.
@@ -34,11 +38,11 @@ pub fn t(id: &'static str) -> &'static str {
 
 /// The text `id` with its `{name}` placeholders filled from `args`.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
-    fill(t(id), args)
+    fill(&plural::counted(language(), id, t(id), args), args)
 }
 
-/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. Two forms are
-/// enough for English; a language with more needs its rule here before its catalog.
+/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. A language
+/// that needs more than these two forms has its rule in `findings::plural`.
 pub fn tn(
     (one, other): (&'static str, &'static str),
     n: usize,
@@ -46,7 +50,12 @@ pub fn tn(
 ) -> String {
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    tf(if n == 1 { one } else { other }, &all)
+    let id = if plural::is_one(language(), n) {
+        one
+    } else {
+        other
+    };
+    tf(id, &all)
 }
 
 /// An error about the dialog field or parameter `field`.

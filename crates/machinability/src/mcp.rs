@@ -119,6 +119,7 @@ fn tool_def() -> Value {
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": t("mcp.input.stock") },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": t("mcp.input.travel") },
                 "workholding_height": { "type": "number", "description": t("mcp.input.workholding_height") },
+                "vise_width": { "type": "number", "minimum": 0, "description": t("mcp.input.vise_width") },
                 "tool_length": { "type": "number", "description": t("mcp.input.tool_length") },
                 "machine": { "type": "string", "description": t("mcp.input.machine") },
                 "material": { "type": "string", "description": t("mcp.input.material") },
@@ -233,7 +234,12 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     };
     s.stock = size("stock")?;
     s.travel = size("travel")?;
-    for name in ["workholding_height", "tool_length", "min_drill"] {
+    for name in [
+        "workholding_height",
+        "tool_length",
+        "min_drill",
+        "vise_width",
+    ] {
         let Some(v) = args.get(name).filter(|x| !x.is_null()) else {
             continue;
         };
@@ -244,6 +250,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         match name {
             "tool_length" => s.tool_length = Some(x),
             "min_drill" => s.min_drill = x,
+            "vise_width" => s.vise_width = x,
             _ => s.workholding_height = Some(x),
         }
     }
