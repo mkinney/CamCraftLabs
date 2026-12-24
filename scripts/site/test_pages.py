@@ -1,17 +1,14 @@
 """Tests of the Labs site on Cloudflare Pages (CamCraftLabs#338): the staged folder, the _headers
-rules, what the deploy job reads from wrangler, the header check, and the rules of the `pages` job.
+rules, what the deploy job reads from wrangler, and the rules of the `pages` job. The header check has
+its own file, test_pages_check.py.
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
-
-No outside network: the header check talks to a server on 127.0.0.1.
 """
 
-import http.server
 import json
 import re
 import sys
 import tempfile
-import threading
 import unittest
 from pathlib import Path
 
@@ -177,82 +174,6 @@ class WranglerTests(unittest.TestCase):
         self.assertEqual((prod["alias"], prod["environment"]), ("", "production"))
 
 
-class _Pages(http.server.BaseHTTPRequestHandler):
-    """Answers like Pages with the _headers rules; `broken` names what to get wrong."""
-
-    stage = Path()
-    broken = ""
-
-    def do_GET(self):
-        path = self.path.partition("?")[0]
-        rel = path.lstrip("/")
-        f = self.stage / rel / "index.html" if path.endswith("/") else self.stage / rel
-        status = 200
-        if (rel == "_headers" and self.broken != "headers-served") or not f.is_file():
-            # Pages serves its 404.html; the broken "spa" case falls back to the root index.html.
-            f, status = (self.stage / "index.html", 200) if self.broken == "spa" else (self.stage / "404.html", 404)
-        body = f.read_bytes()
-        self.send_response(status)
-        suffix = Path(path).suffix
-        cc = "no-cache"
-        if suffix in pages_check.ASSETS and self.broken != "asset-no-year":
-            cc = "public, max-age=31536000, immutable"
-        if path.endswith("/") and self.broken == "page-cached":
-            cc = "public, max-age=31536000, immutable"
-        self.send_header("Cache-Control", cc)
-        ctype = "application/wasm" if suffix == ".wasm" and self.broken != "wasm-type" else "application/octet-stream"
-        self.send_header("Content-Type", "text/html" if path.endswith("/") else ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, *args):
-        pass
-
-
-class PagesCheckTests(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        tmp = Path(self._tmp.name)
-        self.addCleanup(self._tmp.cleanup)
-        (tmp / "site").mkdir()
-        write_site(tmp / "site")
-        (tmp / "site" / "r1" / "app.wasm").write_bytes(b"\0asm")
-        (tmp / "site" / "r1" / "engine.0.bin").write_bytes(b"\x1f\x8b")
-        self.stage = tmp / "pages"
-        pages.stage(tmp / "site", self.stage)
-        _Pages.stage = self.stage
-        _Pages.broken = ""
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Pages)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.addCleanup(self.server.server_close)
-        self.addCleanup(self.server.shutdown)
-        self.base = f"http://127.0.0.1:{self.server.server_address[1]}/"
-
-    def test_the_rules_of_pages_headers_pass(self):
-        self.assertEqual(pages_check.check(self.base, self.stage), [])
-
-    def test_each_wrong_answer_fails(self):
-        for broken, word in (
-            ("page-cached", "want no-cache"),
-            ("asset-no-year", "max-age=31536000"),
-            ("wasm-type", "application/wasm"),
-            ("headers-served", "_headers"),
-            ("spa", "no-such-file"),
-        ):
-            with self.subTest(broken=broken):
-                _Pages.broken = broken
-                bad = pages_check.check(self.base, self.stage)
-                self.assertTrue(bad, broken)
-                self.assertTrue(any(word in b for b in bad), bad)
-
-    def test_judges(self):
-        self.assertEqual(pages_check.judge_page(200, {"cache-control": "no-cache"}), "")
-        self.assertIn("HTTP 404", pages_check.judge_page(404, {}))
-        self.assertIn("no-cache", pages_check.judge_asset("a.js", 200, {"cache-control": "no-cache, max-age=31536000, immutable"}))
-        self.assertEqual(pages_check.judge_asset("a.js", 200, {"cache-control": "public, max-age=31536000, immutable"}), "")
-
-
 class PagesJobTests(unittest.TestCase):
     """The text of labs-site.yml's `pages` job holds the rules of CamCraftLabs#338
     and of the owner's comments. Since CamCraftLabs#860 the job builds the site
@@ -332,6 +253,9 @@ class PagesJobTests(unittest.TestCase):
         at = [self.job.index(s) for s in order]
         self.assertEqual(at, sorted(at))
         self.assertIn('--commit "$GITHUB_SHA"', self.job)
+        for script in ("smoke.py --follow", "pages_check.py"):  # the address and labs.craftydevs.org
+            self.assertEqual(self.job.count(script), 2, script)
+            self.assertEqual(self.job.count(f"{script} --settle 300 "), 2, script)
         self.assertTrue(self.job[self.job.index("live-test.mjs before"):].split("\n", 1)[0].endswith("|| true"))
 
     def test_the_job_builds_a_path_free_site_before_it_deploys(self):

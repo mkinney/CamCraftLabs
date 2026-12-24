@@ -1,6 +1,6 @@
 +++
 title = "Continu 4-assig: draaitafelbewerkingen"
-description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow en Rotary Guided: afwerking en afruwen op een draaitafel."
+description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow en Rotary Guided: nabewerken en voorbewerken op een draaitafel."
 weight = 3
 +++
 
@@ -10,7 +10,7 @@ weight = 3
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Bij continu 4-assig werk draait de draaitafel terwijl het gereedschap aan het snijden is. In CamCraft omvat dit vijf **Rotary**-bewerkingen: Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow en Rotary Guided. De eerste drie bewerken een omwentelingsvorm, zoals een onbewerkt stuk voor een as of een nok. Rotary Flow bewerkt de band tussen gekozen geleideketens; Rotary Guided maakt gangen over de lengte van het stuk, gestuurd door gekozen geleideketens. De instellingen, standaardwaarden en weigeringen ervan staan in de naslag [Meerassige bewerkingen](@/guide/multi-axis/operations-multiaxis.md); deze pagina behandelt wat de naslag niet behandelt: hoe de as aansluit op de machine, de voeding, de posts en een uitgewerkt recept.
+Bij continu 4-assig werk draait de draaitafel terwijl het gereedschap verspaant. In CamCraft omvat dit vijf **Rotary**-bewerkingen: Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow en Rotary Guided. De eerste drie bewerken een omwentelingsvorm, zoals een onbewerkt stuk voor een as of een nok. Rotary Flow bewerkt de band tussen gekozen geleideketens; Rotary Guided maakt gangen over de lengte van het stuk, gestuurd door gekozen geleideketens. De instellingen, standaardwaarden en weigeringen ervan staan in de naslag [Meerassige bewerkingen](@/guide/multi-axis/operations-multiaxis.md); deze pagina behandelt wat de naslag niet behandelt: hoe de as aansluit op de machine, de voeding, de posts en een uitgewerkt recept.
 
 ## Hoe de as wordt gevonden
 
@@ -28,17 +28,17 @@ De andere meegeleverde postprocessors schrijven voor een draaibeweging een gewoo
 
 ## Postprocessors voor continue draaitafelbewegingen
 
-Postprocessors met TCP-uitvoer schrijven een draaitafel die tijdens het snijden verandert: `fanuc.cps` en `doosan-dnm.cps`. `tormach.cps` schrijft zonder TCP een A om X die binnen een bewerking verandert: hij zet zelf elk punt om naar het assenstelsel van de tafel, laat A voorbij 360 doortellen (PathPilot laat A niet opnieuw bij nul beginnen), en schrijft de bewegingen die A draaien in inverse tijd (`G93`), begrensd door de voeding en door de opgegeven A-snelheid van de machine. `haas.cps` post ook continue A-om-X-bewegingen zonder TCP, met de bovenstaande voedingsregels. Postprocessors die deze modus niet ondersteunen, weigeren die. Zie [Machines, kinematica en TCP](@/guide/multi-axis/machines-and-tcp.md).
+Postprocessors met TCP-uitvoer schrijven een draaitafel die tijdens het frezen verandert: `fanuc.cps` en `doosan-dnm.cps`. `tormach.cps` schrijft zonder TCP een A om X die binnen een bewerking verandert: hij zet zelf elk punt om naar het assenstelsel van de tafel, laat A voorbij 360 doortellen (PathPilot laat A niet opnieuw bij nul beginnen), en schrijft de bewegingen die A draaien in inverse tijd (`G93`), begrensd door de voeding en door de opgegeven A-snelheid van de machine. `haas.cps` post ook continue A-om-X-bewegingen zonder TCP, met de bovenstaande voedingsregels. Postprocessors die deze modus niet ondersteunen, weigeren die. Zie [Machines, kinematica en TCP](@/guide/multi-axis/machines-and-tcp.md).
 
 ## Checks
 
-De draaitafelbewerkingen voeren een radiale veldcontrole uit: de band van de frees wordt getoetst aan de gefitte buitenhuid, het materiaal en het stuk, om ongewenste insnijdingen te vinden. Bij een raster dat grover is geïmporteerd dan toegezegd, gaat het teveel van de toegave af, en is dat teveel groter dan de toegave, dan wordt de bewerking geweigerd. Het materiaal is het materiaallichaam van de opspanning.
+De draaitafelbewerkingen voeren een radiale veldcontrole uit: de band van de frees wordt getoetst aan de gefitte buitenhuid, het materiaal en het stuk, om ongewenste insnijdingen te vinden. Bij een raster dat grover is geïmporteerd dan toegezegd, gaat het teveel van de toegave af, en is dat teveel groter dan de toegave, dan wordt de bewerking geweigerd. Het materiaal is de materiaalbody van de opspanning.
 
 ## Kopvlakken en de klauwplaat
 
-Rotary Parallel voert de eindbewerking uit op het hele model, inclusief de twee kopvlakken, tot aan de as. Een staaf op een draaitafel is aan één einde ingespannen. Als het model eindigt waar de staaf doorloopt in de klauwplaat, is een gang op dat kopvlak een snede door de staaf. Daarom leest Rotary Parallel het materiaal. Waar het materiaal meer dan één gereedschapsdiameter voorbij een einde van het model doorloopt, gaat het middelpunt van de kogel niet voorbij dat einde: het kopvlak wordt overgeslagen, en een opmerking bij de bewerking noemt dat einde. Waar het materiaal samen met het model eindigt, of één gereedschapsdiameter of minder doorloopt, wordt het kopvlak tot aan de as gesneden. Maak het materiaal even lang als de werkelijke staaf, zodat CamCraft ziet welk materiaal er aanwezig is, en test een programma met een lege snede. Geen enkele instelling verandert deze regel.
+Rotary Parallel bewerkt het hele model na, inclusief de twee kopvlakken, tot aan de as. Een staaf op een draaitafel is aan één einde ingespannen. Als het model eindigt waar de staaf doorloopt in de klauwplaat, gaat een gang op dat kopvlak dwars door de staaf heen. Daarom leest Rotary Parallel het materiaal. Waar het materiaal meer dan één gereedschapsdiameter voorbij een einde van het model doorloopt, gaat het middelpunt van de kogel niet voorbij dat einde: het kopvlak wordt overgeslagen, en een opmerking bij de bewerking noemt dat einde. Waar het materiaal samen met het model eindigt, of één gereedschapsdiameter of minder doorloopt, wordt het kopvlak tot aan de as gefreesd. Maak het materiaal even lang als de werkelijke staaf, zodat CamCraft ziet welk materiaal er aanwezig is, en test een programma met een lege snede. Geen enkele instelling verandert deze regel.
 
-Rotary Offset gebruikt twee omwentelingen van de draaitafel voor elk niveau dat snijdt. Het meegeleverde microARC 4-bestand geeft geen slaglimiet voor A op en staat een doorlopende A-telling toe. De vroegere weigering bij een slag buiten -360..360 geldt niet meer. Een eigen machinebestand kan de slag van A opgeven; de postprocessor weigert een A-waarde voorbij die limiet. Dit verifieert niet de instellingen van de besturing, de kabels of de werkstukhouders van een werkelijke machine.
+Rotary Offset gebruikt twee omwentelingen van de draaitafel voor elk niveau waarop wordt gefreesd. Het meegeleverde microARC 4-bestand geeft geen slaglimiet voor A op en staat een doorlopende A-telling toe. De vroegere weigering bij een slag buiten -360..360 geldt niet meer. Een eigen machinebestand kan de slag van A opgeven; de postprocessor weigert een A-waarde voorbij die limiet. Dit verifieert niet de instellingen van de besturing, de kabels of de werkstukhouders van een werkelijke machine.
 
 <a id="a-rotary-on-the-right-side-of-the-table"></a>
 
@@ -54,15 +54,15 @@ In de stapsgewijze voorbeelden ([geïndexeerd](@/guide/getting-started/first-4ax
 
 Deze pagina heeft nog geen simulatoruitlezing voor een programma voor de rechterkant, en ook geen voor een PathPilot-instelling die A eveneens omkeert. Als u zo'n instelling op de besturing activeert, wordt A twee keer omgekeerd (een keer in de postprocessor, een keer in de besturing). Gebruik daarom slechts een van de twee, en test dit met de bovenstaande MDI-controle en een lege snede.
 
-## Recept: eindbewerking van een as op een A-tafel
+## Recept: nabewerking van een as op een A-tafel
 
 1. Monteer de machine Doosan DNM of microARC 4, en de bijbehorende postprocessor.
 2. Importeer de as met de aslijn langs X, en plaats de nulpuntverschuiving op de hartlijn van de draaitafel.
-3. Voeg **Rotary Offset** toe voor de grove verwerking: stel de radiale **Stepdown** en de bovenste en onderste stations in.
+3. Voeg **Rotary Offset** toe voor de voorbewerking: stel de radiale **Stepdown** en de bovenste en onderste stations in.
 4. Voeg **Rotary Parallel** toe met het kogelgereedschap, Cusp height 0.05, voorloophelling en zijwaartse helling op nul.
 5. Voer beide uit en lees de weigeringen, als die er zijn. Post met de Doosan-postprocessor.
 
-Om de grove verwerking uit te voeren met dezelfde gangen die de eindbewerking van het stuk doen, stelt u op het tabblad Passes van een Rotary Parallel een **Stepdown (radial)** in, in plaats van Rotary Offset te gebruiken, met een **Stock to leave** voor de eindbewerking. De bewerking snijdt dan haar gangen in niveaus, van de buitenradius van het materiaal omlaag tot het achter te laten materiaal, en slaat de bewegingen over die alleen een lege snede zouden maken. Voer de eindbewerking uit met een tweede Rotary Parallel zonder snedediepte. Zie [Snedediepte bij Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
+Om voor te bewerken met dezelfde gangen die het stuk nabewerken, stelt u op het tabblad Passes van een Rotary Parallel een **Stepdown (radial)** in, in plaats van Rotary Offset te gebruiken, met een **Stock to leave** voor de nabewerking. De bewerking maakt haar gangen dan in niveaus, van de buitenradius van het materiaal omlaag tot het achter te laten materiaal, en slaat de bewegingen over die alleen een lege snede zouden maken. Voer de nabewerking uit met een tweede Rotary Parallel zonder snijdiepte. Zie [Snijdiepte bij Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
 
 <a id="rotary-flow"></a>
 
@@ -70,7 +70,7 @@ Om de grove verwerking uit te voeren met dezelfde gangen die de eindbewerking va
 
 Kies **Rotary Flow** in de groep **Multi-axis** van de desktopapp, of maak via MCP een bewerking `rotary_flow` aan. Gebruik een kogelfrees als gereedschap en kies geleidingsketens op het model. Twee ketens begrenzen één band; met drie of meer worden opeenvolgende banden bewerkt. Eén schroeflijnvormige keten kan een volledige omwenteling definiëren. De bewerking controleert de baan die de kogel bestrijkt ten opzichte van het stuk. De asopties, instellingen en weigeringen staan in de [naslag voor Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
 
-Voor de grove verwerking van een stuk dat niet rond is (een ovaal, een stuk met nokken, een schoep) uit staafmateriaal stelt u op het tabblad Passes een **Stepdown (radial)** in. De bewerking snijdt dan hetzelfde patroon in niveaus, elk één snedediepte binnen het niveau erboven, van de buitenradius van het materiaal omlaag tot het achter te laten materiaal, en slaat de bewegingen over die alleen een lege snede zouden maken. Een band die niet al het materiaal bestrijkt, laat ernaast een wand staan, die de schacht op een diep niveau kan raken: de verificatie blokkeert dan het posten. Voer daarna de eindbewerking uit met een tweede Rotary Flow zonder snedediepte. Zie [Snedediepte bij Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
+Voor de voorbewerking van een stuk dat niet rond is (een ovaal, een stuk met nokken, een schoep) uit staafmateriaal stelt u op het tabblad Passes een **Stepdown (radial)** in. De bewerking freest dan hetzelfde patroon in niveaus, elk één snijdiepte binnen het niveau erboven, van de buitenradius van het materiaal omlaag tot het achter te laten materiaal, en slaat de bewegingen over die alleen een lege snede zouden maken. Een band die niet al het materiaal bestrijkt, laat ernaast een wand staan, die de schacht op een diep niveau kan raken: de verificatie blokkeert dan het posten. Voer daarna de nabewerking uit met een tweede Rotary Flow zonder snijdiepte. Zie [Snijdiepte bij Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
 <a id="rotary-guided"></a>
 
@@ -86,13 +86,13 @@ Een uitgewerkt recept voor een staaf waarvan de torsie van draairichting wisselt
 4. Stel **Cusp height** (of een opgegeven **Stepover**) in en, om een deel van de lengte te bewerken, het **Axial window**.
 5. Genereer. De opmerkingen geven aan waar de torsie van draairichting wisselt; de A-as keert daar om. Voer de postverwerking uit met de Tormach PathPilot-post: op die post zijn het referentieprogramma (golden program) van dit type en de catalogustestcase vastgelegd.
 
-Voor de grove verwerking van de staaf met dezelfde gangen vóór de eindbewerking stelt u een **Stepdown (radial)** in op het tabblad Passes van een eerste Rotary Guided, met een **Stock to leave** voor de eindbewerking. Deze bewerking snijdt de gangen in niveaus, elk op één snijdiepte binnen het niveau erboven, vanaf de buitenradius van het materiaal naar beneden, en slaat de lege snede over. Ze heeft het materiaal van de opspanning en een door het centrum snijdende kogelfrees nodig. Voer daarna de eindbewerking uit met een tweede Rotary Guided zonder snijdiepte. Zie [Snijdiepte bij Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
+Voor de voorbewerking van de staaf met dezelfde gangen vóór de nabewerking stelt u een **Stepdown (radial)** in op het tabblad Passes van een eerste Rotary Guided, met een **Stock to leave** voor de nabewerking. Deze bewerking maakt de gangen in niveaus, elk op één snijdiepte binnen het niveau erboven, vanaf de buitenradius van het materiaal naar beneden, en slaat de lege snede over. Ze heeft het materiaal van de opspanning en een door het centrum snijdende kogelfrees nodig. Voer daarna de nabewerking uit met een tweede Rotary Guided zonder snijdiepte. Zie [Snijdiepte bij Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 
 Een eindlus of een andere geleiding die langs de as terugkeert, twee geleidingen die op één station niet overeenstemmen, een vlak gereedschap en een opgegeven voorloophelling of zijwaartse helling worden geweigerd, en de melding noemt ze bij naam. De instellingen en de volledige lijst staan in de [referentie van Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
 
 ## Niet geïmplementeerd
 
-- Een 2D-tekening (graveertekst of een patroon) om een cilinder wikkelen. Engrave en Trace snijden platte vlakken; geen enkele bewerking rolt een tekening af op een draaitafel.
+- Een 2D-tekening (graveertekst of een patroon) om een cilinder wikkelen. Engrave en Trace frezen platte vlakken; geen enkele bewerking rolt een tekening af op een draaitafel.
 - Inverse-tijdvoeding voor willekeurige configuraties met een draaitafel. De continue modi van Tormach en Haas dekken een A-tafel om X.
 - Een instelling voor een axiale limiet van Rotary Parallel. Alleen het materiaal bepaalt welk eindvlak overblijft.
 

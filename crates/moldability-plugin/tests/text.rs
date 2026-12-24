@@ -6,8 +6,9 @@
 mod code_text;
 
 use code_text::{literals, reads_as_text, sources};
-use moldability_plugin::text::{self, language, t, tf, tn};
-use std::collections::BTreeSet;
+use moldability_plugin::text::{CATALOGS, language, t, tf, tn};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
@@ -64,7 +65,7 @@ fn no_user_visible_text_is_written_in_the_code() {
 
 #[test]
 fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
-    let ids: BTreeSet<&str> = text::catalog("en").keys().copied().collect();
+    let ids: BTreeSet<&str> = CATALOGS.english.iter().map(|(id, _)| *id).collect();
     let group = |id: &str| id.split('.').next().unwrap_or_default().to_string();
     let groups: BTreeSet<String> = ids.iter().map(|id| group(id)).collect();
     let code = code();
@@ -81,20 +82,17 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     assert!(unused.is_empty(), "no code uses {unused:?}");
 }
 
-/// Every catalog is an object of non-empty texts under ids of the catalog's shape; the ids are
-/// the same in every catalog but the translations' [`text::NOTE`].
+/// Every catalog is sorted, and holds non-empty texts under ids of the catalog's shape.
 #[test]
 fn the_catalogs_are_well_formed() {
-    for (lang, json) in text::CATALOGS {
-        let catalog = text::catalog(lang);
-        assert!(json.starts_with('{'), "{lang}.json is not an object");
-        for (id, text) in catalog {
+    let problems = CATALOGS.problems();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    for (lang, entries) in [("en", CATALOGS.english)].iter().chain(CATALOGS.others) {
+        for (id, text) in *entries {
             assert!(!text.trim().is_empty(), "{lang}.json: {id} has no text");
             assert!(
-                *id == text::NOTE
-                    || id
-                        .chars()
-                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || ".-_".contains(c)),
+                id.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || ".-_".contains(c)),
                 "{lang}.json: `{id}` is no id"
             );
         }
@@ -105,32 +103,42 @@ fn the_catalogs_are_well_formed() {
 fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(language(), "en");
     assert_eq!(t("button.check"), "Check again");
-    assert_eq!(text::text_in("xx", "button.check"), "Check again");
+    assert_eq!(CATALOGS.text("xx", "button.check"), "Check again");
     let forms = ("summary.hints.one", "summary.hints.other");
     assert_eq!(tn(forms, 1, &[]), "1 hint, advice only: see Hints.");
     assert_eq!(tn(forms, 3, &[]), "3 hints, advice only: see Hints.");
     assert_eq!(tf("finding.where", &[("place", &"{n}")]), "Where: {n}");
 }
 
-/// build.rs turns each JSON file into the table `text::catalog` serves: the same ids and the
+/// build.rs turns each JSON file into the table that [`CATALOGS`] serves: the same ids and the
 /// same texts, sorted by id (CamCraftLabs#1107; the listener runs on half a fixed fuel, #566, so
 /// the tables are made at compile time and no JSON is parsed while the plugin runs).
 #[test]
 fn the_served_table_is_the_json_file() {
-    for (lang, json) in text::CATALOGS {
-        let value: serde_json::Value = serde_json::from_str(json).expect("the catalog is JSON");
-        let object = value.as_object().expect("the catalog is an object");
-        let mut from_file: Vec<(&str, &str)> = object
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+    let mut served = vec![("en".to_string(), CATALOGS.english)];
+    served.extend(CATALOGS.others.iter().map(|(l, e)| (l.to_string(), *e)));
+    let files = std::fs::read_dir(&dir).expect("locales").flatten();
+    let mut count = 0;
+    for path in files.map(|e| e.path()) {
+        count += 1;
+        let lang = path.file_stem().expect("name").to_string_lossy();
+        let json = std::fs::read_to_string(&path).expect("file");
+        let file: BTreeMap<String, Value> = serde_json::from_str(&json).expect("an object");
+        let from_file: Vec<(&str, &str)> = file
             .iter()
-            .map(|(id, text)| (id.as_str(), text.as_str().expect("a text")))
+            .filter(|(id, _)| !id.starts_with('_'))
+            .map(|(id, v)| {
+                (
+                    id.as_str(),
+                    v["text"].as_str().or(v.as_str()).expect("a text"),
+                )
+            })
             .collect();
-        from_file.sort_unstable_by_key(|(id, _)| *id);
-        let served: Vec<(&str, &str)> = text::catalog(lang)
-            .into_iter()
-            .map(|&(id, text)| (id, text))
-            .collect();
-        assert_eq!(from_file, served, "{lang}.json and its table differ");
+        let table = served.iter().find(|(l, _)| *l == lang.to_ascii_lowercase());
+        assert_eq!(from_file, table.expect("a table").1, "{lang}.json");
     }
+    assert_eq!(count, served.len(), "a table without a file");
 }
 
 #[test]

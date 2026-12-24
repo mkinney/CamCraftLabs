@@ -152,19 +152,40 @@ impl Catalogs {
                         .map(|(_, en)| en.as_str())
                 };
                 let english: Option<&str> = find(self.english, id);
-                match english.or_else(in_data) {
-                    None => out.push(format!("{tag}: `{id}` is not an English id")),
+                // A `x.few` or `x.many` text of a language whose counts need them
+                // (CamCraftLabs#1106): it derives from the English `x.one`/`x.other` pair and
+                // takes the placeholders of the pair's other text.
+                let base = english
+                    .is_none()
+                    .then(|| crate::plural::form_base(tag, id))
+                    .flatten();
+                let derived = base.and_then(|base| {
+                    find(self.english, &format!("{base}.one"))?;
+                    find(self.english, &format!("{base}.other"))
+                });
+                match english.or_else(in_data).or(derived) {
                     Some(en) if placeholders(en) != placeholders(text) => {
                         out.push(format!(
                             "{tag}: `{id}` must have the placeholders of `{en}`"
                         ));
                     }
                     Some(_) => {}
+                    None => out.push(format!("{tag}: `{id}` is not an English id")),
                 }
             }
         }
         out
     }
+}
+
+/// The key of an English text, 8 hex digits: a translation names the text that it was made from, so
+/// that a changed English text is seen (CamCraftLabs#1107). FNV-1a, 32 bits, a public-domain hash.
+pub fn text_key(text: &str) -> String {
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in text.bytes() {
+        hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
+    }
+    format!("{hash:08x}")
 }
 
 /// The names of the `{name}` placeholders of `text`, sorted, each once.

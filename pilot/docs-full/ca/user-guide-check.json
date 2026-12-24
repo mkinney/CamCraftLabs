@@ -1,0 +1,21 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "ca": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 340,
+    "ok": 295,
+    "other_sense": 44,
+    "violations": [
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     }
+    ]
+   }
+  }
+ }
+}

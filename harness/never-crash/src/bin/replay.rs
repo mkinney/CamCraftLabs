@@ -1,6 +1,8 @@
 //! `replay <target> <file> [limit-ms]` runs one stored input. With `--min` it
 //! also removes bytes while the same kind of failure stays, and prints the
-//! smallest input as hex. Provenance: our own harness.
+//! smallest input as hex. With `--describe` it prints what the input decodes
+//! to; for a pocket it also runs the job, with no limit, and prints the result.
+//! Provenance: our own harness.
 
 use never_crash::guard::{Failure, run};
 use never_crash::target;
@@ -35,7 +37,11 @@ fn main() {
         std::process::exit(2);
     };
     if describe {
-        println!("{}", never_crash::gen2d::describe_contour(&data));
+        let Some(text) = never_crash::describe::describe(name, &data) else {
+            eprintln!("--describe knows pocket_gen, contour_gen and contour_gen_strict");
+            std::process::exit(2);
+        };
+        println!("{text}");
         return;
     }
     let t0 = std::time::Instant::now();

@@ -1,0 +1,201 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "gl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 5122,
+    "ok": 4600,
+    "other_sense": 485,
+    "violations": [
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "432fd8fdc3779530",
+      "term": "turning"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "89951e0b827a12a1",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "9094eed5cf3be1e3",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b5d1dda758b0977c",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b7e723ba237c0b53",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "20d7a83c4e9b5baf",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "20ff89e1a2f356e8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "32cd1f7b8ddecf1f",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "4b38ce655ea152b8",
+      "term": "operation"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "46e7438dfcb91b85",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e0dbb934e6ac4552",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0a1be068cc703068",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "171dfd842f281b3f",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "443c3faebffcbfba",
+      "term": "turning"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "10500eb5d659e31a",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "db48b18c425f4066",
+      "term": "stock"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "25ccf8f6541149db",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "ad49b7854b9a0d82",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "819b3de316c246da",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "9abf686be04563b5",
+      "term": "stock"
+     }
+    ]
+   }
+  }
+ }
+}

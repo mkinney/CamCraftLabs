@@ -22,7 +22,8 @@
 //! `rotational`, `rotational_skin`, `rotational_part` and `rotational_size`; molded rubber
 //! (CamCraftLabs#619) in `rubber`, `rubber_knife` and `rubber_part`; marked molded threads
 //! (CamCraftLabs#644) in `thread`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text` and
-//! `text_find`; the texts of the findings (CamCraftLabs#711) in `catalog`.
+//! `text_find`; the air that a silicone mold traps (CamCraftLabs#961) in `air`, `air_columns`,
+//! `air_crowns`, `air_mesh` and `air_cli`; the texts of the findings (CamCraftLabs#711) in `catalog`.
 
 /// The rule files and the sketches, as build.rs collects them (CamCraftLabs#695).
 mod collected {
@@ -30,8 +31,14 @@ mod collected {
 }
 
 mod abrupt;
+pub mod air;
+pub mod air_cli;
+mod air_columns;
+mod air_crowns;
+mod air_mesh;
 mod axis;
 pub mod boss_gaps;
+mod boss_height;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
@@ -109,6 +116,7 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+mod round_end;
 mod round_radius;
 mod rounds;
 pub mod rubber;
@@ -141,6 +149,11 @@ pub mod silicone_vents;
 pub mod snap;
 pub mod snap_root;
 mod spread;
+pub mod stretch;
+pub mod stretch_cli;
+mod stretch_loops;
+mod stretch_opening;
+mod stretch_section;
 #[cfg(test)]
 mod tangent_round_tests;
 pub mod text;

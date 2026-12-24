@@ -6,6 +6,7 @@
 #![allow(dead_code)]
 
 use findings::catalog::Catalogs;
+use findings::plural;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -151,7 +152,38 @@ pub fn catalog_errors(catalogs: &Catalogs, data: &[(String, String)]) -> Vec<Str
                 ),
             }
         }
-        let extra = have.keys().filter(|id| !english.contains_key(*id));
+        // A language whose counts need them has a `x.few` and a `x.many` text for every counted
+        // English pair, read against the pair's other text (CamCraftLabs#1106).
+        if plural::has_forms(tag) {
+            for (id, _) in catalogs.english {
+                let Some(base) = id.strip_suffix(".one") else {
+                    continue;
+                };
+                let Some(en) = english.get(format!("{base}.other").as_str()) else {
+                    continue;
+                };
+                for suffix in ["few", "many"] {
+                    let derived = format!("{base}.{suffix}");
+                    match have.get(derived.as_str()) {
+                        None => out.push(format!("{tag}: no text for `{derived}`")),
+                        Some(text) => out.extend(
+                            errors(en, text)
+                                .into_iter()
+                                .map(|e| format!("{tag}: `{derived}`: {e}")),
+                        ),
+                    }
+                }
+            }
+        }
+        let extra = have.keys().filter(|id| {
+            if english.contains_key(*id) {
+                return false;
+            }
+            plural::form_base(tag, id).is_none_or(|base| {
+                !english.contains_key(format!("{base}.one").as_str())
+                    || !english.contains_key(format!("{base}.other").as_str())
+            })
+        });
         out.extend(extra.map(|id| format!("{tag}: `{id}` is not an English id")));
     }
     out

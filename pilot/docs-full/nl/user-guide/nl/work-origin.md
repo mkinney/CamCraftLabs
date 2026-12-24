@@ -6,7 +6,7 @@
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Elke opspanning heeft één werkoorsprong (coördinatenstelsel). Het is het punt dat het programma X0 Y0 Z0 noemt, en het punt dat u op de machine aanstipt. Als het nulpunt van de machine en de oorsprong van CamCraft niet hetzelfde punt zijn, snijdt het programma op de verkeerde plaats, bijvoorbeeld in de lucht boven het stuk. Controleer het vóór de eerste snede.
+Elke opspanning heeft één werkoorsprong (coördinatenstelsel). Het is het punt dat het programma X0 Y0 Z0 noemt, en het punt dat u op de machine aanstipt. Als het nulpunt van de machine en de oorsprong van CamCraft niet hetzelfde punt zijn, wordt er op de verkeerde plaats bewerkt, bijvoorbeeld in de lucht boven het stuk. Controleer het vóór de eerste gang.
 
 ## Waar CamCraft zegt dat de oorsprong ligt
 

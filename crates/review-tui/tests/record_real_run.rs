@@ -6,6 +6,7 @@ mod stub_run;
 use stub_run::{HEAD_A, HEAD_B, Run, calls};
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn one_pr_is_recorded_between_up_and_down_and_the_cards_are_tested() {
     let t = Run::new("ok");
     let (code, out, log) = t.run("-", &["6381"], &[]);
@@ -35,6 +36,7 @@ fn one_pr_is_recorded_between_up_and_down_and_the_cards_are_tested() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn each_pr_gets_containers_at_its_own_head() {
     let t = Run::new("two");
     let (code, out, log) = t.run("-", &["6381", "6184"], &[]);
@@ -53,6 +55,7 @@ fn each_pr_gets_containers_at_its_own_head() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn another_runs_containers_stop_it_before_it_starts() {
     let t = Run::new("busy");
     let (code, out, log) = t.run(
@@ -75,6 +78,7 @@ fn another_runs_containers_stop_it_before_it_starts() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn docker_that_does_not_answer_stops_it() {
     let t = Run::new("nodocker");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_DOCKER_FAIL", "1")]);
@@ -84,6 +88,7 @@ fn docker_that_does_not_answer_stops_it() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_pr_that_is_not_open_is_refused_before_anything_starts() {
     let t = Run::new("merged");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_GH_6381", "MERGED abc")]);
@@ -93,6 +98,7 @@ fn a_pr_that_is_not_open_is_refused_before_anything_starts() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_failed_record_still_takes_the_containers_down() {
     let t = Run::new("fail");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_RECORD_FAIL", "1")]);
@@ -103,6 +109,7 @@ fn a_failed_record_still_takes_the_containers_down() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_failed_up_still_takes_the_containers_down() {
     let t = Run::new("upfail");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_UP_FAIL", "1")]);
@@ -112,6 +119,7 @@ fn a_failed_up_still_takes_the_containers_down() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_card_without_a_cl_check_report_stops_the_run() {
     let t = Run::new("noreport");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_NO_REPORT", "1")]);
@@ -122,6 +130,7 @@ fn a_card_without_a_cl_check_report_stops_the_run() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_card_at_another_head_than_the_containers_stops_the_run() {
     let t = Run::new("moved");
     let (code, out, log) = t.run("-", &["6381"], &[("STUB_RECORD_HEAD", HEAD_B)]);
@@ -145,6 +154,7 @@ fn stale(t: &Run, rel: &str) {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn an_earlier_runs_card_is_neither_copied_nor_taken_for_this_runs() {
     // Another PR's card in the same out-dir stays out of the fixtures.
     let t = Run::new("stale");
@@ -166,6 +176,7 @@ fn an_earlier_runs_card_is_neither_copied_nor_taken_for_this_runs() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn an_ssh_docker_host_is_used_for_the_check_and_the_cl_check() {
     let t = Run::new("ssh");
     let (code, out, log) = t.run("sandbox", &["6381"], &[]);
@@ -187,6 +198,7 @@ fn an_ssh_docker_host_is_used_for_the_check_and_the_cl_check() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn bad_arguments_are_usage_errors() {
     let t = Run::new("usage");
     let (code, out, log) = t.run("-", &[], &[]);

@@ -6,7 +6,7 @@
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Eén externe MCP-client, zoals Claude Code, kan in één gesprek verbinding maken met beide desktopapps. SolidCraft maakt het stuk. CamCraft importeert de opgeslagen geometrie en maakt het programma voor de sneden ervan. Dit is niet de ingebouwde AI Chat van CamCraft die als SolidCraft-client optreedt.
+Eén externe MCP-client, zoals Claude Code, kan in één gesprek verbinding maken met beide desktopapps. SolidCraft maakt het stuk. CamCraft importeert de opgeslagen geometrie en maakt het programma voor de bewerking ervan. Dit is niet de ingebouwde AI Chat van CamCraft die als SolidCraft-client optreedt.
 
 Deze gids gebruikt lokale bestanden en twee zichtbare desktopvensters. De gids stopt bij softwareverificatie. De gids laat geen machine draaien en toont niet aan dat de machine veilig is. De opdrachtvoorbeelden zijn gecontroleerd aan de hand van bron en help, niet uitgevoerd als een volledige sessie met twee apps. Gebruik de gereedschapsschema's van uw geïnstalleerde versies.
 
@@ -64,19 +64,19 @@ Controleer dat de documenteenheden van SolidCraft millimeters zijn. Gebruik het 
 | `inspect_design` | `{}` |
 | `save` | `{"path":"/home/USER/cad-cam-demo/plate.sc"}` |
 
-De box begint in de lage hoek, niet in het midden. Een gat zonder `depth` gaat door alles. Controleer op één definitief lichaam, grenzen van [0,0,0] tot [40,30,10], en het gat door het bovenvlak. Inspecteer kenmerkfouten vóór het opslaan. Houd de native modelcache ingeschakeld bij het opslaan van `.sc`. Behandel een succesmelding van een gereedschap niet als bewijs van de vorm.
+De box begint in de lage hoek, niet in het midden. Een gat zonder `depth` gaat door alles. Controleer op één definitieve body, grenzen van [0,0,0] tot [40,30,10], en het gat door het bovenvlak. Inspecteer kenmerkfouten vóór het opslaan. Houd de native modelcache ingeschakeld bij het opslaan van `.sc`. Behandel een succesmelding van een tool niet als bewijs van de vorm.
 
 CamCraft leest `.sc`- en `.solidcraft`-containers, maar alleen hun gecachte eindgeometrie. Het speelt de parameters, schetsen of kenmerkgeschiedenis van SolidCraft niet opnieuw af. De huidige lezer vereist:
 
-- één definitief B-rep-lichaam, niet meerdere lichamen, een rasterlichaam of een instantie van een samenstelling;
-- een lichaam van de root van het ontwerp, niet een lichaam in een component. CamCraft weigert bij naam een lichaam van een gekoppeld ontwerp, een geplaatste kopie of een verplaatste component. Het past de plaatsing van de component nog niet toe (#6707).
+- één definitieve B-rep-body, niet meerdere body's, een rasterbody of een instantie van een samenstelling;
+- een body van de root van het ontwerp, niet een body in een component. CamCraft weigert bij naam een body van een gekoppeld ontwerp, een geplaatste kopie of een verplaatste component. Het past de plaatsing van de component nog niet toe (#6707).
 - documenteenheden `mm`, `cm`, `m`, `in` of `ft` (het model heeft zijn ware grootte in elk);
 - een geldige cache waarvan de SHA-256-digests van het document en van de payload overeenkomen;
-- een ondersteunde container/cache-indeling en `SCBREP05`-lichaamscodering.
+- een ondersteunde container/cache-indeling en `SCBREP05`-bodycodering.
 
 De huidige cache-indelingen zijn `solidcraft-model-cache/8` en `solidcraft-model-cache/10`, met producent `solidcraft-truck-adapter/4`. Een nieuwere opslag van SolidCraft kan onverenigbaar zijn, zelfs wanneer de extensie `.sc` is. Lees een weigering; omzeil die niet en hernoem de extensie niet.
 
-Als native import wordt geweigerd, gebruik dan **SolidCraft** `export` met `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Gebruik daarna dat STEP-pad voor de CamCraft-import en de koppeling hieronder. Exporteer alleen het bedoelde stuk wanneer het ontwerp andere lichamen heeft; gebruik het `bodies`-exportfilter van SolidCraft met de werkelijke namen van de lichamen. STEP is een overdracht van geometrie, geen parametrische geschiedenisoverdracht of geschiedenisoverdracht tussen apps. Een STEP-kopie van een ontwerp met componenten (een gekoppeld ontwerp, een geplaatste kopie of een verplaatste component) is een STEP-bestand van een samenstelling. CamCraft weigert het bij naam wanneer de samenstelling een stuk verplaatst, draait of herhaalt, omdat het de plaatsingen van de samenstelling nog niet toepast (#6707).
+Als native import wordt geweigerd, gebruik dan **SolidCraft** `export` met `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Gebruik daarna dat STEP-pad voor de CamCraft-import en de koppeling hieronder. Exporteer alleen het bedoelde stuk wanneer het ontwerp andere body's heeft; gebruik het `bodies`-exportfilter van SolidCraft met de werkelijke namen van de body's. STEP is een overdracht van geometrie, geen parametrische geschiedenisoverdracht of geschiedenisoverdracht tussen apps. Een STEP-kopie van een ontwerp met componenten (een gekoppeld ontwerp, een geplaatste kopie of een verplaatste component) is een STEP-bestand van een samenstelling. CamCraft weigert het bij naam wanneer de samenstelling een stuk verplaatst, draait of herhaalt, omdat het de plaatsingen van de samenstelling nog niet toepast (#6707).
 
 ### 2. Importeer en inspecteer de koppeling in CamCraft
 

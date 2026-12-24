@@ -5,6 +5,9 @@
 has read it. No native review of the glossary terms yet; the nl rows of `data/glossary` come from IATE, TERMIUM,
 the book pass and the product catalogue.
 
+Since 2026-12-24 a native Dutch CAM user has answered on nine terms (`data/glossary/nl-review.tsv`), and the pages follow
+those answers: [the report of the full guide](../docs-full/nl/REPORT.md#answers-of-a-native-reader-2026-12-24). The text below is from before.
+
 ## Passes
 
 1. **Draft:** the `grok` CLI (model `grok-4.7`) answered the job files of tools/docs-i18n for CamCraft

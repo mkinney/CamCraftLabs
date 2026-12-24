@@ -1,52 +1,24 @@
 ---
 issue: 1107
-summary: "the Moldability plugin's texts load from one JSON catalog per language, the Make Parametric way and with its tags: de and nl complete, English fallback, each catalog turned into a static table at compile time so the plugin parses no JSON on its counted fuel budget, and tests hold every catalog to the English one (ids, placeholders, code words, numbers, units, shop terms, review mark)"
+summary: "A translation of Moldability is a file locales/<tag>.json in each crate that has texts, with the key of the English text beside each translation, turned into a static table at compile time; a language changes words only, never a finding"
 ---
 
-## CamCraftLabs#1107 - the Moldability catalogs load the Make Parametric way
+## CamCraftLabs#1107 - The catalog files of a language
 
-**Decided.** The Moldability plugin's texts live in one JSON file per language,
-`crates/moldability-plugin/locales/<tag>.json`, keyed by the stable ids the code already uses
-(CamCraftLabs#711), with the same language tags as `crates/make-parametric-plugin/locales`. The
-first two are `de` and `nl`, each complete for every id; English is the fallback. A build script
-turns each catalog into a static table of `(&'static str, &'static str)` at compile time, so
-`src/text.rs` serves the texts by binary search and the plugin parses no JSON while it runs; the
-panel's declarations and the WIT records keep the `findings::catalog::Lookup` they have today. Each
-translated catalog says under `_note` that no native speaker has reviewed it; a reviewed one is
-marked under `_reviewed` instead, and a new translation run does not overwrite a reviewed text (the
-rule is for the tooling that will one day regenerate catalogs; there is none yet). `tests/
-translations.rs` holds every catalog to the English one: every id, the same placeholders, code
-words, numbers and unit words, the same product names, the buttons named by their own labels, the
-status lines no longer than the English, the card at most 240 characters, and the shop terms of
-`data/glossary/`.
+**Decided.** A language is one file `locales/<tag>.json` in `mold` (the findings and the texts of the data files) and in `moldability-plugin` (its settings, buttons and messages). The texts that a mold report shares with `machinability` (cards, pictures, part readers) come from the catalogs of that crate, in their own form (CamCraftLabs#1106); a test refuses a language that `machinability` lacks. The tags are those of `crates/make-parametric-plugin/locales`. An entry is `"<id>": {"from": "<key>", "text": "<translation>"}`; `from` is a short hash of the English text that it was made from. `_language` is the language's own name and `_note` says that no native speaker has reviewed it. A text that a native speaker has read gets `"reviewed": "<date>"`, and `translate.py merge` refuses to replace it. The English of the plugin is `locales/en.json`, a flat object of id to text; the English of `mold` stays in its Rust catalog and its data files. An id without a translation stays English.
 
-**Why.** The issue names the way: Make Parametric already ships 24 languages as JSON locale files,
-and the same tags and the same tests keep the two plugins alike. The compile-time table is the
-deviation from Make Parametric's runtime parse, and the fuel counts decide it: SolidCraft calls
-`ui-provider.describe` before every entry on a fixed fuel (CamCraftLabs#384), the
-`design.changed` listener is checked in CI on half of a fixed fuel (CamCraftLabs#566), and the
-plugin-panel layout and the WIT glue take a `fn(&'static str) -> &'static str`. Parsing the English
-catalog at runtime spent the listener's whole half-budget (the CI fuel check of this PR caught it),
-while a static table costs one binary search per text. The JSON files stay the one source; the
-machinability plugin and the shared crates stay untouched.
+A build script turns each file into a static table at compile time (`build-support/keyed_locales.rs`), so the plugin parses no JSON while it runs: SolidCraft calls `ui-provider.describe` before every entry on a fixed fuel (CamCraftLabs#384), and CI checks the `design.changed` listener on half of a fixed fuel (CamCraftLabs#566). Parsing the English file at run time spent the listener's whole half.
 
-**Dropped.** Keeping the catalogs as Rust source files (as the machinability plugin's are): a new
-language would then need a new compiled file and a slower build for data alone, and the issue asks
-for the Make Parametric way. Parsing the JSON at runtime, the Make Parametric way: over the fuel
-above, and Make Parametric has no fuel-capped listener test to catch it (moldability does, after
-#566). Raising the plugin's fuel request: the listener budget is deliberately half (#566), so a
-bigger ask would only move the failure. A `String`-returning catalog with a new `declarations` variant: more
-shared-code change for no user-visible gain. The glossary test does not enforce "edge", "mold" or
-"wall": "edge gate" names a gate, not an edge; "mold" names the command-line tool as often as the
-tool itself; and the German plural "Wände" does not contain the stem of the glossary's "Wand", so
-the stem check would demand wrong German. The finding, hint and data texts of the `mold` crate are
-not in these catalogs yet: they are one catalog of their own, in English, and the next PRs translate
-them with the rest of the languages (the issue's own split).
+The tests refuse a catalog that lacks an id, has an id that English lacks, was made from an older English text, or changes a placeholder, a number, a unit or a code. For the plugin's own texts they also hold the product names, the buttons named by their labels, the rows of a status, the 240 characters of the card, and the shop terms of `data/glossary/`. A further test checks every stored test part in each process: a language gives the same rules, severities, faces, wall, score and verdict as English.
 
-The `glossary_terms` CI lane (CamCraftLabs#1125) runs the Rust tests that read `data/glossary/`
-when a pull request changes the glossary alone; `tests/translations.rs` reads it (the shop terms),
-so the lane runs it beside Make Parametric's, and `scripts/workflows/test_scope.py` holds the list.
+The page shows English until a person picks a language, and says beside the list that the translations are not natively reviewed. Nothing in the plugin picks a language: SolidCraft does not tell plugins its language yet.
 
-**Cost to change.** A later change of the loading way touches `build.rs`, `src/text.rs` and
-`tests/translations.rs` only; the ids and the JSON files stay. Dropping the leak would mean a
-`String`-returning catalog and a new `declarations` variant in `plugin-panel` and the WIT glue.
+**Why.** A wrong word in a finding can cost a mold, so the numbers and codes must be compared by a machine, and an English text that changes must not keep an old translation in silence. One file per crate keeps each id beside the code that has it. One entry per line keeps a correction a change of one line.
+
+**Two forms became one.** CamCraftLabs#1145 and CamCraftLabs#1134 were made at the same time, and #1145 was merged first with a flat `id: text` file for each language and a mark for a whole file (`_reviewed`). That form cannot mark one reviewed text, which the issue asks for, or show that the English moved on. #1134 keeps the English file, the compile-time tables and the tests of #1145, and its own form and texts for German and Dutch, which had been read for meaning beside the English.
+
+**Dropped.** Rust tables (`text/de.rs`): a translator should not edit code. Reading the files at run time: the fuel above, and the page has no files. Raising the plugin's fuel request: the listener's budget is a half on purpose (CamCraftLabs#566). Following the browser's language on the page: the texts are not reviewed, so a person chooses them. The glossary test does not enforce "edge", "mold" or "wall": "edge gate" names a gate, not an edge; "mold" names the command-line tool as often as the tool itself; and the German plural "Wände" does not contain the stem of "Wand", so the check would demand wrong German. For "draft" the test also takes the glossary's word for "draft angle": the Dutch word of the CAD command (aanzet) means feed, as the note of its row says.
+
+The `glossary_terms` CI lane (CamCraftLabs#1125) runs the Rust tests that read `data/glossary/` when a pull request changes the glossary alone. `tests/translations.rs` reads it, so the lane runs that file too, and `scripts/workflows/test_scope.py` holds the list.
+
+**Cost to change.** Another form needs a change of `build-support/keyed_locales.rs`, `scripts/plugin-text/translate.py` and the translation tests, and a script over the catalogs. A changed English text needs its translation made again (or its `from` updated by a person who has read both) in each language before the tests pass.
