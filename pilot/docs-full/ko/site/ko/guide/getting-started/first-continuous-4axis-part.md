@@ -46,7 +46,7 @@ microARC 4는 X를 중심으로 회전하므로 환봉의 축은 X축입니다. 
 
 1. **기계를 장착하십시오.** 브라우저에서 **Machine** 행을 클릭하십시오. **Library** 목록에서 `Tormach 770MX + microARC 4` 항목을 선택하십시오.
 2. **포스트 프로세서를 선택하십시오.** 브라우저에서 **Post** 행을 클릭하고 목록에서 `Tormach PathPilot`을 선택하십시오.
-3. **단위를 설정하십시오.** 리본에서 {{ <icon name="tree-stock" /> }} **Stock** 버튼을 클릭하십시오. **Units** 행에서 **Inches**를 선택하십시오. 이 프로그램은 `G20`으로 시작합니다.
+3. **단위를 설정하십시오.** 같은 페이지의 **Program units** 행에서 **Inches**를 선택하십시오. 이 프로그램은 `G20`으로 시작합니다.
 
 기계 파일에는 A축에 관한 네 가지 사항이 명시되어 있습니다. 프로그램을 신뢰하기 전에 각 항목을 사용 중인 기계와 비교하십시오:
 
@@ -62,7 +62,7 @@ microARC 4는 X를 중심으로 회전하므로 환봉의 축은 X축입니다. 
 ## 모델, 소재, 공작물 좌표계 오프셋
 
 1. **모델을 가져옵니다.** {{ <icon name="folder-open" /> }} **Model**을 클릭하고 `examples/models/first-continuous-4axis-part.obj`을 선택합니다. OBJ 파일에는 단위가 없으며 CamCraft는 파일의 숫자를 밀리미터로 읽습니다. 모델의 축은 X축입니다. 모델의 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
-2. **소재를 설정합니다.** Stock 페이지에서 **Box**를 선택합니다. **Length (X)** 값에 2, **Width (Y)** 값에 0.75, **Height (Z)** 값에 0.75를 입력한 다음 **X center**에 -1, **Y center**에 0, **Z bottom**에 -0.375를 입력합니다. **Apply**를 클릭합니다. 이 상자는 조 밖으로 나온 2 in 길이의 환봉입니다. Cylinder 소재는 항상 Z 방향으로 세워지므로 X 방향으로 놓인 환봉이 될 수 없습니다.
+2. **소재를 설정하십시오.** 리본에서 {{ <icon name="tree-stock" /> }} **Stock** 버튼을 클릭하십시오. **Box**를 선택하십시오. **Length (X)** 값에 2, **Width (Y)** 값에 0.75, **Height (Z)** 값에 0.75를 입력한 다음 **X center**에 -1, **Y center**에 0, **Z bottom**에 -0.375를 입력하십시오. **Apply** 버튼을 클릭하십시오. 이 상자는 환봉 중 조 밖으로 나온 2 in 부분입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다.
 3. **공작물 좌표계 오프셋을 확인합니다.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭합니다. 원점 값인 **X origin**, **Y origin**, **Z origin**은 0으로 둡니다.
 
 로터리의 위치는 CamCraft에 알려 주지 않습니다. 로터리 작업은 모델에서 회전축을 맞춰 구하며, 이 축은 기계의 A축 선 위에 있어야 합니다. 그런 다음 포스트 프로세서가 각 점을 공작물 좌표계 오프셋을 중심으로 회전시킵니다. 따라서 G54 Y0과 Z0은 테이블이 회전하는 중심선 위에 있어야 합니다. 기계에서 다음과 같이 합니다.
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
