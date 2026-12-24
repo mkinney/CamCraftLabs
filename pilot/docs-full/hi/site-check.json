@@ -1,0 +1,21 @@
+{
+ "commit": "7b82217c0dd57fa55c6a53235b818b4343225218",
+ "languages": {
+  "hi": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 668,
+    "ok": 632,
+    "other_sense": 35,
+    "violations": [
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "facing"
+     }
+    ]
+   }
+  }
+ }
+}
