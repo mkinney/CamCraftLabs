@@ -9,8 +9,11 @@
 //! row of triangles that leans far more than such noise counts by itself ([`Release::steep`]).
 //! The same test judges the triangles of the sample's own face that its ray meets, and those of
 //! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
+//! Where the exact surface is known, a triangle leans only where that surface does: the torus of a
+//! rounded end that is tangent to an outside cylinder ([`crate::round_end`], CamCraftLabs#1169).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
+use crate::round_end::rounds;
 use crate::undercut::{ALONG, runs_along};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{Mesh, Tri, V, add, dot, len, scale, sub, unit};
@@ -72,6 +75,23 @@ pub(crate) struct Release<'a> {
     /// By the same key, for each triangle with that normal: the normals of the triangles of the
     /// face that share an edge with it.
     beside: BTreeMap<(usize, Bits), Vec<Vec<V>>>,
+    /// By the same key, on a face whose exact round is known ([`rounds`]): the normals of that
+    /// round over the triangles with that normal.
+    exact: BTreeMap<(usize, Bits), Vec<V>>,
+}
+
+/// The normals of the exact rounds over their triangles, for [`Release::exact`]. A triangle where
+/// the round gives no normal counts with its own, so its mesh is judged as on any other face.
+fn exact(brep: &Brep, mesh: &Mesh) -> BTreeMap<(usize, Bits), Vec<V>> {
+    let rounds = rounds(brep);
+    let mut out: BTreeMap<(usize, Bits), Vec<V>> = BTreeMap::new();
+    for t in &mesh.tris {
+        if let Some(Some(round)) = rounds.get(t.face) {
+            let normals = round.normals(t).map_or(vec![t.n], Vec::from);
+            out.entry((t.face, bits(t.n))).or_default().extend(normals);
+        }
+    }
+    out
 }
 
 /// The normals of the triangles beside each one, for [`Release::beside`].
@@ -126,6 +146,7 @@ impl<'a> Release<'a> {
             spacing,
             smooth,
             beside: beside(mesh),
+            exact: exact(brep, mesh),
         }
     }
 
@@ -150,10 +171,14 @@ impl<'a> Release<'a> {
     /// A plane's own normal is exact. On a curved face the face's normal is that of one point
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
     /// surface through the triangle's corners decides, unless the triangle is part of a steep row
-    /// ([`Self::steep`]). A lean of `least` or less does not count.
+    /// ([`Self::steep`]). A lean of `least` or less does not count. A triangle of a known round
+    /// ([`Self::exact`]) does not lean where the round itself nowhere does by more than a face
+    /// that runs along `out`: that is the chord of its rim (CamCraftLabs#1169).
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
+        let chord = |all: &Vec<V>| all.iter().all(|m| dot(*m, out) >= -ALONG);
         leans(n)
+            && !self.exact.get(&(id, bits(n))).is_some_and(chord)
             && (leans(f.normal)
                 || f.kind != "plane"
                     && (self.steep(f, id, n, out)

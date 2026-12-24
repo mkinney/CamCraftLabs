@@ -9,7 +9,10 @@
 //! reports which height was used and why. A flat-bottomed part with a sharp edge keeps the lowest point, also
 //! when its walls are drafted and none is vertical ([`CHAMFER`], [`rises_above`]), and a real
 //! undercut (a side hole, a hook) is not held away by the move: the check runs again at the new
-//! height and reports whatever still holds.
+//! height and reports whatever still holds. The chord of the mesh at the tangent rim of the
+//! rounding does not cancel the move (CamCraftLabs#1173): there the plane crosses the rounding,
+//! the way out flips across it, and the mesh decides the sign of a sample's normal where the true
+//! surface is tangent to the wall.
 //! Provenance: our own geometry.
 
 use crate::catalog::tr;
@@ -17,7 +20,7 @@ use crate::sample::Field;
 use crate::topo::{adjacency, connected};
 use crate::undercut::{self, runs_along};
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, cross, dot, len, sub, unit};
+use machinability::geom::{Sample, V, cross, dot, len, sub, unit};
 use serde::Serialize;
 use std::collections::BTreeSet;
 
@@ -228,11 +231,21 @@ pub fn default(
     // those faces whole and hold nothing that was free (CamCraftLabs#1071).
     if !unclear.is_empty() || wall < to - SAME {
         let held_to = undercut::held(brep, mesh, field, pull, to);
+        // A sample of the rounding itself within one sampling spacing of the raised plane does
+        // not count as newly held (CamCraftLabs#1173): the plane crosses the rounding at its
+        // tangent rim there, the way out flips across the plane, and the chord of the mesh at
+        // that rim decides the sign of the sample's normal where the true surface is tangent to
+        // the wall and turns back along it. Such a sample is the mesh, not a hook: at the old
+        // plane it left along the pull, and at the new one the true surface leaves against it.
+        // A real hook on the rounding farther from the plane is still held and still cancels the
+        // raise, and a hook on any other face is caught by the re-check as before.
+        let at_rim =
+            |sm: &Sample| faces.contains(&sm.face) && (dot(sm.p, pull) - to).abs() < field.spacing;
         let harms = field
             .samples
             .iter()
             .zip(held_low.iter().zip(&held_to))
-            .any(|(sm, (was, now))| *now && (!was || unclear.contains(&sm.face)));
+            .any(|(sm, (was, now))| *now && ((!was && !at_rim(sm)) || unclear.contains(&sm.face)));
         if harms {
             return (low, None);
         }
