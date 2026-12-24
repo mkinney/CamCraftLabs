@@ -1,0 +1,71 @@
+# "Got suggestions?" (CamCraftLabs#1256): the button of the glossary page and of the translated guides opens this form with
+# what the page knows filled in. scripts/site/suggest.py and scripts/site/glossary.js use the ids below,
+# scripts/glossary/suggestions.py reads the labels, and tests compare all three with this file.
+# One label only, and none that makes an agent start: a person reads the issue first.
+name: Got suggestions?
+description: Tell us about a word or a page of the glossary or the translated guides, in any language
+title: "translation feedback: "
+labels: ["translation-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everything in this form is public.** Do not write an e-mail address, a phone number or other private data into it. If we have a question, we ask it here, through your GitHub account.
+        Only the first field must be filled. Leave out whatever you like.
+  - type: textarea
+    id: text
+    attributes:
+      label: "What do you want to tell us?"
+      description: "Write whatever you like, in English or in your language. For a better word, the word alone is enough, or one line for each: English term = your word"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: "Language"
+      description: "The language that this is about."
+  - type: input
+    id: about
+    attributes:
+      label: "Word or page"
+      description: "The button fills it in."
+  - type: input
+    id: now
+    attributes:
+      label: "Our word now"
+      description: "The button fills it in."
+  - type: textarea
+    id: marks
+    attributes:
+      label: "Your marks on the glossary page"
+      description: "The button fills it in, one line for each word that you marked."
+      render: text
+  - type: dropdown
+    id: native
+    attributes:
+      label: "Is this your native language?"
+      options:
+        - "Yes"
+        - "No"
+  - type: dropdown
+    id: how
+    attributes:
+      label: "How do you know the word?"
+      options:
+        - "Work"
+        - "School"
+        - "Book"
+        - "Another way"
+  - type: input
+    id: thanks
+    attributes:
+      label: "A name to thank in public"
+      description: "Only if you want one beside the word on the glossary page."
+  - type: dropdown
+    id: again
+    attributes:
+      label: "May we ask you again about this language?"
+      description: "We would write to your GitHub account, in a public issue."
+      options:
+        - "Yes"
+        - "No"

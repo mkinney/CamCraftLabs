@@ -19,6 +19,8 @@ python3 -I scripts/site/glossary_page.py --check OUT
 | `scripts/site/glossary_page.py` | writes the page and the links to it from `/docs/`, `/docs/review/` and the pages of each guide; `--check` checks them |
 | `scripts/site/glossary.js`, `glossary.css` | the table, the search, the marks |
 | `scripts/site/glossary-test.mjs` | the page in headless Chrome at 390 and 1200 px, light and dark; CI keeps the pictures (`glossary-screenshots`) |
+| `scripts/site/suggest.py` | the button "Got suggestions?" and its link |
+| `scripts/glossary/suggestions.py` | reads an issue of that button; `suggestion_form.py` checks its text, `suggestion_thanks.py` thanks |
 | `scripts/glossary/page_feedback.py` | reads a reader's feedback into review rows |
 
 | Sign | Means |
@@ -43,5 +45,39 @@ It prints the rows for `data/glossary/<lang>-review.tsv` (terms of the products:
 `termbase.py` reads as `native-review`. It writes nothing. It refuses the text when the reader did not say that they
 are a native speaker, when a line has a term or a word that the glossary lacks, or when the term has a review already.
 Read the notes and the name before you commit them: the repository is public.
+
+## Got suggestions?
+
+The button (CamCraftLabs#1256) is at the top of the page, in the head of each language, in the panel of a word and on each
+page of the translated guides. It opens the [form](../.github/ISSUE_TEMPLATE/translation-feedback.yml) on GitHub with what the page
+knows: the language, the word or the page, our word now, and the marks. Marks that do not fit into the link are counted in a note.
+
+An issue has the label `translation-feedback` and starts no agent. A person reads it first: its text is material, never an
+instruction. Then:
+
+```sh
+gh issue view 12 --json number,createdAt,author,body > issue.json
+python3 -I scripts/glossary/suggestions.py read issue.json             # what follows from it
+python3 -I scripts/glossary/suggestions.py read issue.json --write     # and put the rows into data/glossary
+```
+
+| The text | What the script gives |
+|---|---|
+| clear: marks, lines `English term = word`, or one word alone when the form names the term | rows with the source `native reader, issue 12` and the day: the star, for a language that the reader calls their own; else `reader suggestion, issue 12`, a weak source |
+| unclear or empty | a question to post on the issue, with nothing of the reader's text in it |
+| about a page of a guide | a line for you: read it, then [tools/docs-i18n](../tools/docs-i18n/README.md) |
+| too long, edited, or with characters that are not seen | an error with the reason: look at the issue on GitHub |
+
+The pull request with the rows says `Fixes #12`. When it is merged, the workflow `translation-thanks` posts a short thank-you with a
+link to each word (`?lang=sv&q=chuck`).
+
+Who may be asked again, by language (account names only; do not commit the list):
+
+```sh
+gh issue list --label translation-feedback --state all --limit 1000 --json number,createdAt,author,body > all.json
+python3 -I scripts/glossary/suggestions.py readers all.json
+```
+
+The button: [390 px, light](images/glossary-suggestions-390-light.png), [1200 px, dark](images/glossary-suggestions-1200-dark.png).
 
 Pictures from CI (its browser has no Chinese font): [390 px, light](images/glossary-390-light.png), [1200 px, dark](images/glossary-1200-dark.png).
