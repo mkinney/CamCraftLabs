@@ -71,7 +71,7 @@ Setiap entri menjelaskan cara CamCraft menggunakan istilah tersebut dan menautka
 
 **Step over.** Jarak ke samping antara lintasan yang bersebelahan, sebuah pengaturan pada tab Passes. Auto menerapkan hukum scallop pada jenis operasi yang menyediakannya. Lihat [Operasi](@/guide/operations/_index.md#the-settings-tabs).
 
-**Stick-out.** Panjang dari ujung pahat ke muka ujung depan (nose) pemegang pahat: galur ditambah shank, ditampilkan pada profil pemegang pahat dari pahat tersebut. Lihat [Pahat dan pustaka pahat](@/guide/set-up/tools.md#holders-and-profiles).
+**Stick-out.** Panjang dari ujung pahat ke muka ujung depan (nose) pemegang pahat: bagian mata potong (flute) ditambah shank, ditampilkan pada profil pemegang pahat dari pahat tersebut. Lihat [Pahat dan pustaka pahat](@/guide/set-up/tools.md#holders-and-profiles).
 
 **Benda kerja.** Blok mentah yang dipotong menjadi komponen: balok, silinder, atau salinan sebuah model, yang diatur dengan **Stock** pada grup Setup. Verify dan simulasi memotong ke dalamnya. Lihat [Setting benda kerja](@/guide/set-up/setups.md).
 

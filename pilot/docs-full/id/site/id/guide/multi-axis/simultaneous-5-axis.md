@@ -15,7 +15,7 @@ Pada pengerjaan 5 sumbu simultan, **sumbu pahat bergerak relatif terhadap kompon
 ## Yang dibutuhkan
 
 - Mesin yang dapat miring ke dua arah: `tilthead.mch` adalah satu-satunya file bawaan dengan dua sumbu putar yang dapat miring. Contoh trunnion `ac-trunnion-mach4.mch` miring dengan A dan memutar komponen dengan C, tetapi post-nya, `mach4.cps`, menolak gerakan simultan. File Doosan dan microARC 4 memiliki satu meja A saja, yang hanya dapat mencapai suatu posisi pada bidang yang melintang terhadap A; pemeriksaan mesin menolak posisi yang tidak dapat dicapainya.
-- Post yang menulis TCP: `fanuc.cps` atau `doosan-dnm.cps`. Semua post bawaan lainnya tidak memiliki mode 5 sumbu simultan ini. Post Tormach dan Haas mendukung pengerjaan A-mengelilingi-X kontinu, yang merupakan mode berbeda. Post Mach4 hanya mendukung pengerjaan AC terindeks. Post Haas juga menulis bagian simultan pada trunnion A B tanpa TCP: post ini menghitung sendiri posisi sambungan dan menuliskannya dalam G93 inverse time (lihat [Posting](@/guide/check-and-post/posting.md)).
+- Post yang menulis TCP: `fanuc.cps` atau `doosan-dnm.cps`. Semua post bawaan lainnya tidak memiliki mode 5 sumbu simultan ini. Post Tormach dan Haas mendukung pengerjaan A-mengelilingi-X kontinu, yang merupakan mode berbeda. Post Mach4 hanya mendukung pengerjaan AC terindeks. Post Haas juga menulis bagian simultan pada trunnion A B tanpa TCP: post ini menghitung sendiri posisi sendi (sumbu mesin) dan menuliskannya dalam G93 inverse time (lihat [Posting](@/guide/check-and-post/posting.md)).
 
 ## Checks
 
@@ -31,7 +31,7 @@ Lihat [Pemeriksaan](@/guide/multi-axis/checks.md). Singkatnya: pemeriksaan mesin
 
 ## Belum diimplementasikan
 
-- Penghindaran singularitas umum untuk konfigurasi mesin sembarang. Solver sambungan A/B yang didukung mempertahankan keadaan sebelumnya dan menolak pembalikan cabang saat pemotongan, tetapi tidak memodelkan dinamika sumbu putar setiap kontrol.
+- Penghindaran singularitas umum untuk konfigurasi mesin sembarang. Solver sendi (sumbu mesin) A/B yang didukung mempertahankan keadaan sebelumnya dan menolak pembalikan cabang saat pemotongan, tetapi tidak memodelkan dinamika sumbu putar setiap kontrol.
 - Simulasi tabrakan bodi mesin yang lengkap. Bodi spindel yang dinyatakan ikut dalam pemeriksaan fixture; hal itu tidak membuktikan adanya jarak aman untuk setiap kepala mesin, meja, kabel, atau komponen lainnya.
 - Penilaian program berorientasi dalam simulasi benda kerja.
 

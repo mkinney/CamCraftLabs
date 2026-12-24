@@ -16,7 +16,7 @@ Agen yang terhubung ke [server MCP](@/guide/automate/mcp.md) dapat membangun ula
 generate { "all": true }
 ```
 
-- Setiap operasi dalam program dibuat ulang sesuai urutan program, baik yang sudah mutakhir maupun belum.
+- Lintasan pahat setiap operasi dalam program dibuat ulang sesuai urutan program, baik yang sudah mutakhir maupun belum.
 - Seluruh panggilan merupakan satu langkah undo: satu `undo` mengembalikan semua hasil sebelumnya.
 - Operasi yang ditolak tidak menghentikan panggilan. Pesan galat menyebutkan setiap operasi yang ditolak, satu baris untuk masing-masing, kemudian `generated: A, B` berisi operasi yang berhasil dibuat.
 - `all` tidak dapat diberikan bersama `name`. `all: false` sama dengan `generate` biasa, yang melewati operasi yang sudah mutakhir.

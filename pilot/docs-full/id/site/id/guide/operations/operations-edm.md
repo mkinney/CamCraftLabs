@@ -105,7 +105,7 @@ Catatan juga menyebutkan takikan sempit: takikan dangkal atau alur yang lebih se
 
 Pasang **AGIECUT Classic 2S (template)** dan konfigurasikan untuk mesin yang terpasang. Pada pengaturan **EDM** mesin, tambahkan kondisi pengkasaran `AGIE_QN2` untuk baja cetakan pengerjaan dingin (bahan 0001) dan kawat Berco Cut 0.25 mm. Atur celah pratinjau ke 0.005 mm. Gunakan benda kerja persegi panjang dalam rentang XY 350 × 250 mm, dengan titik nol kerja pertama yang tidak diputar di permukaan atas benda kerja. Celah pratinjau menentukan posisi kawat di CamCraft. Sistem kontrol menggunakan teknologinya sendiri untuk menerapkan offset pada kontur nominal.
 
-Buat **Wire Contour** vertikal dan pilih **Agie Wire EDM (AgieVision)** di **Post**. Pilih **One program** dan direktori pekerjaan baru. Atur **Separation cut length (mm)** ke 1.0 untuk pemotongan tertutup dan 0 untuk pemotongan putus terbuka. Pekerjaan terbuka dengan nol langkah erosi. Simpan berkas ISO, SBR, dan SBL-nya bersama-sama. Tinjau kualitas efektif dan tetapkan teknologi TECCUT yang sesuai di sistem kontrol. Periksa titik nol aktual, jarak gerak sumbu, dan offset di FORMALCHECK dan GRAFICHECK sebelum memotong. Pada pemotongan tertutup, periksa pemisahan dan penopang untuk setiap bagian yang terlepas.
+Buat **Wire Contour** vertikal dan pilih **Agie Wire EDM (AgieVision)** di **Post**. Pilih **One program** dan direktori pekerjaan baru. Atur **Separation cut length (mm)** ke 1.0 untuk pemotongan tertutup dan 0 untuk pemotongan putus terbuka. Saat dibuka, pekerjaan berisi nol langkah erosi. Simpan berkas ISO, SBR, dan SBL-nya bersama-sama. Tinjau kualitas efektif dan tetapkan teknologi TECCUT yang sesuai di sistem kontrol. Periksa titik nol aktual, jarak gerak sumbu, dan offset di FORMALCHECK dan GRAFICHECK sebelum memotong. Pada pemotongan tertutup, periksa pemisahan dan penopang untuk setiap bagian yang terlepas.
 
 ### Ketebalan benda kerja dan offset QN2
 
@@ -152,7 +152,7 @@ Post processor mensyaratkan pusat, radius, dan titik ujung berada pada kisi ISO 
 
 ### Meminta CCB035 untuk satu punch
 
-Untuk satu punch poligon tertutup pada baja 20 mm dengan kawat Berco Cut 0.25 mm, tambahkan kondisi pengkasaran `AGIE_BERCO_RA035` dengan celah pratinjau 0.005 mm yang sama dan pilih di **Passes**. Pekerjaan meminta **CCB035** dengan Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm, dan opsi kecepatan diaktifkan. Pekerjaan terbuka dengan nol langkah erosi. Ketebalan lain, bukaan die, pemotongan putus terbuka, grup punch, dan punch busur DXF ditolak dengan kondisi ini.
+Untuk satu punch poligon tertutup pada baja 20 mm dengan kawat Berco Cut 0.25 mm, tambahkan kondisi pengkasaran `AGIE_BERCO_RA035` dengan celah pratinjau 0.005 mm yang sama dan pilih di **Passes**. Pekerjaan meminta **CCB035** dengan Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm, dan opsi kecepatan diaktifkan. Saat dibuka, pekerjaan berisi nol langkah erosi. Ketebalan lain, bukaan die, pemotongan putus terbuka, grup punch, dan punch busur DXF ditolak dengan kondisi ini.
 
 Sebelum menetapkan teknologi, periksa bahwa TECCUT menampilkan `TYPE:VS` dan memilih `estbca25nsn060b035020` sebagai pilihan awal. Periksa kelima offset secara berurutan: 0.234, 0.189, 0.154, 0.139, dan 0.129 mm. CamCraft menggunakan offset pertama untuk pemeriksaan jarak bebas pengkasarannya. Berhentilah jika teknologi atau offset berbeda. Ra 0.35 µm adalah kehalusan permukaan yang diminta.
 
@@ -240,7 +240,7 @@ Operasi sinker hanya memasang elektroda sinker, dan tidak ada jenis operasi lain
 |---|---|---|
 | Geometri | Bakar di X / Bakar di Y | 0 / 0 |
 | Geometri | Kondisi EDM | (kosong) - ketik id kondisi milik mesin |
-| Heights | Bidang pendekatan | bidang jarak aman pada draf |
+| Heights | Bidang pendekatan | bidang ketinggian aman pada draf |
 | Heights | Puncak benda kerja | bagian atas model |
 | Heights | Acuan dasar rongga | bagian bawah model |
 | Lintasan | Kedalaman dari | Puncak benda kerja (kedalaman ke bawah); atau Dasar rongga (jarak sisa ke atas); atau Ujung elektroda (ke bawah dari bidang pendekatan) |

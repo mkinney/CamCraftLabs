@@ -75,7 +75,7 @@ Pemuat menolak file, dengan menyebutkan nama file itu, jika suatu warna bukan `#
 | `tool_model_shank` | Shank pada pratinjau pahat 3D, diarsir oleh cahaya |
 | `tool_model_holder` | Pemegang pahat pada pratinjau pahat 3D, diarsir oleh cahaya |
 | `bad_ink` | Nilai yang ditolak atau pahat yang tidak dapat bekerja: teks dan garis luar |
-| `warn_ink` | Peringatan dari perakitan pahat |
+| `warn_ink` | Peringatan dari rakitan pahat |
 | `mount_axis` | Sumbu spindel pada halaman bodi pahat, dan panah arah memanjang bubut |
 | `mount_radial` | Panah radial bubut pada halaman bodi pahat |
 | `mount_tip` | Titik ujung pahat pada halaman bodi pahat |

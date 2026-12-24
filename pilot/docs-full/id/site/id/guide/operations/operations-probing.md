@@ -47,7 +47,7 @@ Apa yang tidak dapat disentuh probe dengan benar akan ditolak: "the picked face 
 | Geometri | Radius (lubang / boss) | 10 |
 | Geometri | Panjang pada X / Lebar pada Y (persegi panjang) | 0 / 0 (0 melewati sumbu tersebut) |
 | Geometri | Kontak yang diharapkan X / Y / Z | 0, 0, 0 (diisi oleh pemilihan) |
-| Heights | Jarak aman (bidang aman) | 25 di atas permukaan atas benda kerja |
+| Heights | Ketinggian aman (bidang aman) | 25 di atas permukaan atas benda kerja |
 | Lintasan | Jarak aman pendekatan | 5 |
 | Lintasan | Jarak probe | 1 |
 | Lintasan | Jarak mundur | 1 |

@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/id` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/id/user-guide` and `pilot/docs-full/id/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/id/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/id-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,17 +15,54 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
-
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
+6. Read 3 and read 4: a third read of the segments with an instruction, and a fourth of the pages with a class A fault (see below). Then `build` and `check` again.
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 5 / 4 (9) | 0 / 1 (1) | not run | 0 / 12 |
-| site/content | 4770 | 4741 | 29 | 42 / 69 (110) | 7 / 16 (22) | not run | 4 / 212 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 5 / 4 (9) | 0 / 1 (1) | 2 / 7 (9) | 0 / 2 (2) | 0 / 12 |
+| site/content | 4770 | 4770 | 0 | 42 / 69 (110) | 7 / 16 (22) | 10 / 85 (95) | 0 / 15 (15) | 4 / 212 |
+
+Reads 3 and 4 are counted after the check of the findings, with the same fault in other segments (see below).
+
+**Refused segments.** The first version of this report counted 29 segments of the site as still refused. They were never open: they are the 29 texts that the site shares with the user guide, and they were stored with it. `status` finds 0 segments to translate in both parts, before and after these reads. 318 texts are equal to the English; a list of the longer ones has only names, labels and quoted program messages.
+
+## Read 3
+
+- **What was read:** a script listed each segment whose English has a warning, a prohibition, "only", "not", "never", "must", an order of steps, an axis, a direction, a side, a sign, a limit, a clamp, a spindle or a collision: 3800 of 5271 segments (348 in the user guide, 3452 in the site). The other 1471 did not get a third read.
+- **How:** 48 parts of 78 to 80 segments, one fresh Claude Opus reader for each, with the rules and a list of 25 errors that came back in earlier languages. Each reader logged every segment; no segment is missing from the logs. The readers were subagents of the job, at most 5 at a time, not separate `claude -p` runs, which the job could not start. No planted errors were used, so the share of faults that a reader misses is not measured.
+- **A limit of the read:** the glossary words in the parts of reads 3 and 4 came from `data/glossary` without the word list, so the readers did not see the words that only the word list has.
+- **What the readers named:** 44 findings, 4 of class A and 40 of class B, most of them marked "unsure". Each was compared with the English before it was applied. None was rejected; 4 got other words than the reader's.
+- **The count in the table:** the readers did not class the same fault in the same way, so a clearance height that was called a distance (*jarak aman*) is class A everywhere. That makes 9 of class A and 35 of class B in the segments that a reader named. A search for the same faults over all 5271 segments then found 3 of class A and 57 of class B more. In all, 104 segments changed.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 9 | 35 | 44 |
+| Same faults in other segments, found by a search after read 3 | 3 | 57 | 60 |
+| Read 4, named by the readers | 0 | 6 | 6 |
+| Same faults in other segments, found by a search after read 4 | 0 | 11 | 11 |
+
+- **Class A faults:** the clearance height as a distance (`f7b929f504e2ea36`, `f7917fff48a3dc54`, `ddbc6f5077eab1c9`, `702893b208f2a2ae`, `706c6e4fa5f64fde`, `75e51b9e1799d22e`, and by the search `6a91cebeb570d654`, `ca2e9465dbee2572`); the origin of the stock as the work zero (`3f48fad11162c726`, and by the search `046a547cdd5bca1f`); "low feed and rapid override" as a low feed (`2fa7aa67b84747a9`); the offsets to confirm before a post, without the radius offsets (`c85144cd74f0b426`).
+- **Class B, most frequent:** the assembled tool as the act of assembling (*perakitan*, now *rakitan*); a flute as the chip groove (*galur*) where the tooth or the cutting part is meant (now *mata potong*); "generate the operation again" as making a new operation; "A about X" as A on X; "opens with zero erosion steps" as an open job; a joint of the machine as a connection (*sambungan*, now *sendi*); exposed edges as open edges; the real machine or fixture as computer hardware (*perangkat keras*); a boring bar as a drill rod; added words.
+
+## Read 4
+
+- **Why:** read 3 has 12 of class A, more than 10.
+- **What was read:** 888 segments (121 in the user guide, 767 in the site): the 827 instruction segments of the 12 pages with a class A fault in read 3, and the 61 segments of other pages that read 3 changed. 11 parts, one fresh Opus reader for each, the same method; no segment is missing from the logs.
+- **What the readers named:** 6 findings, 0 of class A and 6 of class B, all marked "unsure" and all applied, one with other words.
+- **Class B:** "the program ahead" as another program (now the earlier operations in the program, also in 4 segments that the search found); a clearance plane as a distance plane (also in 7 more); the rim as the edge; *piece*, the data object of the control, as the workpiece; "skip" that could be read as "pass through"; an allowance as leftover material.
+- Class A is not above 10, so there was no fifth read. The 17 segments that changed after read 4 were not read again by another reader.
+
+The two reads changed 118 different segments; 3 of them changed in both.
+
+**For the native reader:** *jarak aman* stays for a clearance that is a real distance, and in "clearance radius" and "clearance cylinder" (*radius jarak aman*, *silinder jarak aman*); *benda kerja* is used for the stock and for the workpiece; *galur* stays in "flute length" and "flute count". All four reads were made by a model. None is a native review.
 
 ## Glossary flags kept, with the reason
+
+After reads 3 and 4 there is no new flag. Four of the list below are no longer flagged: `0141f505d1b4deea`, `8c64f90aac6d0191`, `ec3e31df8fcb0f3c`, `f9d9a182d225805c`. 21 corrected segments declare another sense: "assembly" in 16 (the assembled tool, not the CAD assembly), "origin" in 2 (the origin of the stock, not the work zero), "stock" in 2 (material left on the part) and "offset" in 1 (all offsets of a tool table).
+
+From the first run:
 
 - `docs/user-guide` a45a6149cc010c47: "Cut" stands only in the wire product name Berco Cut, which stays as it is; "cutting steps" is already "langkah pemotongan", an inflection of potong. (other sense: cut)
 - `docs/user-guide` 80bbe0b8de544f71: The translation already uses correct inflections of potong that the checker missed: "memotong" (cut) and "gerakan pemotongan" (cutting move).
@@ -254,10 +291,13 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 478 uses, 386 ok, 84 other sense, 8 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 6557 uses, 5741 ok, 629 other sense, 187 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 478 uses, 385 ok, 85 other sense, 8 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 6557 uses, 5725 ok, 649 other sense, 183 violations.
+- These are the numbers after read 4. The glossary of the count is a copy of `data/glossary` with `pilot/docs-i18n/id-wordlist.tsv` as its `id.tsv`, as in the first run; without it the tool finds fewer enforced Indonesian words.
 
 ## Time and tokens
+
+Without read 3 and read 4: their tokens were not recorded in this form.
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

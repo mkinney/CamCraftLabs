@@ -41,7 +41,7 @@ Post menolak, dengan pesan yang menyebutkan hal yang ditolak, bagian yang tidak 
 | Geometri | Arah | Luar CW, lubang CCW; atau Reversed: luar CCW, lubang CW |
 | Geometri | Sisi rangkaian terbuka | Pada garis tengah |
 | Geometri | Kirim busur sebagai garis | nonaktif (toleransi garis 0.01 jika aktif) |
-| Heights | Jarak aman (sinar mati) / Permukaan atas lembaran / Permukaan bawah lembaran | dari setting benda kerja |
+| Heights | Ketinggian aman (sinar mati) / Permukaan atas lembaran / Permukaan bawah lembaran | dari setting benda kerja |
 | Lintasan | Tahan dengan tab | nonaktif |
 | Lead in / Lead out | Bentuk lead | Busur |
 | Lead in / Lead out | Panjang lead in / Panjang lead out | 2 / 1 |
@@ -57,7 +57,7 @@ Post menolak, dengan pesan yang menyebutkan hal yang ditolak, bagian yang tidak 
 
 **Daya.** Daya adalah persentase dari daya maksimum sumber: lebih dari 0 dan paling besar 100. Halaman menyebutkan daya yang berada di luar rentang tersebut, dan perintah menolaknya.
 
-**Kecepatan pemakanan.** Tentukan daya dan kecepatan pemakanan untuk bahan dan ketebalan lembaran berdasarkan data potong dari sumber. Nilai bawaan hanyalah titik awal.
+**Kecepatan pemakanan.** Tentukan daya dan kecepatan pemakanan untuk bahan dan ketebalan lembaran berdasarkan data potong sumber laser. Nilai bawaan hanyalah titik awal.
 
 **Penolakan yang umum:** "laser profile: no contour to cut" (tidak ada kontur untuk dipotong); "laser profile: the power must be more than 0 and at most 100 % of the source's maximum (it is ...)" (daya berada di luar rentang yang diizinkan terhadap daya maksimum sumber); "laser profile: the kerf width must be a positive number (it is ...)" (lebar kerf harus berupa bilangan positif); "laser profile: the sheet's bottom (...) stands above its top (...)" (bagian bawah lembaran berada di atas bagian atasnya).
 

@@ -14,7 +14,7 @@ Kecepatan pemakanan dan putaran adalah dua angka yang menentukan apakah suatu pe
 
 ## Prinsip-prinsipnya
 
-**Surface speed** adalah seberapa cepat mata potong bergerak melalui bahan pada diameter luar pahat. Nilainya bergantung pada bahan benda kerja dan bahan pahat, bukan pada ukuran pahat. **Beban geram** (asutan per gigi, `fz`) adalah banyaknya bahan yang diambil setiap galur per putaran. Jika terlalu kecil, mata potong menggesek alih-alih memotong dan menjadi aus; jika terlalu besar, mata potong kelebihan beban.
+**Surface speed** adalah seberapa cepat mata potong bergerak melalui bahan pada diameter luar pahat. Nilainya bergantung pada bahan benda kerja dan bahan pahat, bukan pada ukuran pahat. **Beban geram** (asutan per gigi, `fz`) adalah banyaknya bahan yang diambil setiap mata potong per putaran. Jika terlalu kecil, mata potong menggesek alih-alih memotong dan menjadi aus; jika terlalu besar, mata potong kelebihan beban.
 
 Dua rumus yang mengubahnya menjadi pengaturan mesin:
 
@@ -23,7 +23,7 @@ Dua rumus yang mengubahnya menjadi pengaturan mesin:
 
 **Kontak pahat.** Kontak radial (`ae`, yaitu step over) adalah seberapa besar bagian diameter yang memotong ke arah samping; kontak aksial (`ap`, yaitu kedalaman potong) adalah seberapa dalam. Kedalaman aksial yang besar dengan kontak radial yang ringan adalah cara yang lazim untuk memanfaatkan seluruh panjang galur.
 
-**Penipisan geram.** Jika kontak radial kurang dari setengah diameter, setiap galur keluar dari pemotongan sebelum sempat mengambil geram setebal penuh. Geram yang sebenarnya lebih tipis daripada `fz`. Untuk pemotongan dengan bahu tegak lurus, rasionya adalah `2 x sqrt(r - r^2)`, dengan `r = ae / D`. Untuk mempertahankan tebal geram yang diinginkan pada step over ringan, naikkan kecepatan pemakanan yang diprogram dengan kebalikan rasio tersebut. Kompensasi ini memiliki batas: pada step over yang sangat ringan faktornya melonjak tak terkendali, sehingga faktor itu ditahan.
+**Penipisan geram.** Jika kontak radial kurang dari setengah diameter, setiap mata potong keluar dari pemotongan sebelum sempat mengambil geram setebal penuh. Geram yang sebenarnya lebih tipis daripada `fz`. Untuk pemotongan dengan bahu tegak lurus, rasionya adalah `2 x sqrt(r - r^2)`, dengan `r = ae / D`. Untuk mempertahankan tebal geram yang diinginkan pada step over ringan, naikkan kecepatan pemakanan yang diprogram dengan kebalikan rasio tersebut. Kompensasi ini memiliki batas: pada step over yang sangat ringan faktornya melonjak tak terkendali, sehingga faktor itu ditahan.
 
 **Kecepatan pemakanan plunge dan ramp.** Plunge membebani pahat secara aksial, arah tempat pisau frais jari paling lemah dan geram tidak dapat keluar, sehingga kecepatan pemakanan plunge jauh lebih rendah daripada kecepatan pemakanan potong. Gerakan masuk ramp atau heliks menyebarkan gerak turun sepanjang lintasan yang lebih panjang.
 

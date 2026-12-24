@@ -108,7 +108,7 @@ Semua pesan ini muncul di jendela **Post refused**; tidak ada apa pun yang ditul
 
 **Perbaikan.**
 1. Jalankan **Simulate** dan **Deviate** untuk melihat lokasinya.
-2. Perbaiki operasi yang memotong di sana (periksa allowance, pahat, dan kedalamannya) lalu buat ulang.
+2. Perbaiki operasi yang memotong di sana (periksa allowance, pahat, dan kedalamannya) lalu buat ulang lintasan pahatnya.
 3. Lakukan post lagi.
 
 ### `stock sim did not judge this program: ...`
@@ -121,11 +121,11 @@ Semua pesan ini muncul di jendela **Post refused**; tidak ada apa pun yang ditul
 
 **Arti.** Lintasan pahat operasi dibuat tanpa pemeriksaan keselamatan yang berjalan saat pembuatan, sehingga tidak ada yang menilainya.
 
-**Perbaikan.** Buat ulang operasi tersebut.
+**Perbaikan.** Buat ulang lintasan pahat operasi tersebut.
 
 ## Operasi menjadi usang (stale) setelah pembaruan
 
-Build baru dapat memperbaiki cacat pada generator lintasan pahat. Jika perbaikan itu mengubah lintasan pahat, setiap lintasan pahat tersimpan (cache) yang disimpan proyek sebelum perbaikan akan terbaca usang (stale) satu kali. Buat lagi operasi-operasi tersebut sebelum Anda melakukan post. Dengan begitu, gerakan lama yang salah tidak akan pernah bisa di-post tanpa pemberitahuan.
+Build baru dapat memperbaiki cacat pada generator lintasan pahat. Jika perbaikan itu mengubah lintasan pahat, setiap lintasan pahat tersimpan (cache) yang disimpan proyek sebelum perbaikan akan terbaca usang (stale) satu kali. Buat ulang lintasan pahat operasi-operasi tersebut sebelum Anda melakukan post. Dengan begitu, gerakan lama yang salah tidak akan pernah bisa di-post tanpa pemberitahuan.
 
 ## Peringatan verifikasi (tabrakan)
 
@@ -157,7 +157,7 @@ Simulasi NC untuk program yang di-post atau program eksternal memotong benda ker
 
 **Arti.** Pahat, tangkainya (shank), atau pemegang pahatnya menyentuh komponen jadi pada gerakan cepat. Gerakan itu dapat berupa gerakan naik atau turun, tidak hanya gerakan melintang. Ini bukan pesan tentang benda kerja di atas: bidang aman (clearance) bisa saja sudah benar. Diagnostik menampilkan gerakan cepat yang mengenai komponen dalam kelompok tersendiri, terpisah dari gerakan cepat yang mengenai benda kerja, masing-masing dengan nomor gerakannya. `verify` pada MCP melaporkan jenis `rapid_in_part`. Temuan ini memblokir post.
 
-**Perbaikan.** Pilih gerakan yang disebutkan di viewport. Jauhkan gerakan masuk atau gerakan penghubung dari komponen, naikkan ketinggian penarikan (retract) atau ketinggian aman (clearance), atau gunakan perakitan pahat yang lebih pendek atau lebih ramping. Kemudian buat ulang.
+**Perbaikan.** Pilih gerakan yang disebutkan di viewport. Jauhkan gerakan masuk atau gerakan penghubung dari komponen, naikkan ketinggian penarikan (retract) atau ketinggian aman (clearance), atau gunakan rakitan pahat yang lebih pendek atau lebih ramping. Kemudian buat ulang.
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
@@ -165,7 +165,7 @@ Simulasi NC untuk program yang di-post atau program eksternal memotong benda ker
 
 **Perbaikan.** Naikkan ketinggian aman (clearance) pada tab Heights milik operasi hingga di atas `Z<t>`, lalu buat ulang. Hal ini juga berlaku untuk operasi di dalam pocket yang sudah dipotong oleh operasi sebelumnya: ketinggian amannya tetap harus melewati bagian atas benda kerja sebagaimana keadaannya pada awal, serta bagian atas setiap fixture.
 
-Saat melakukan post dan **Verify**, pemeriksaan ini dibaca lagi terhadap fixture dan benda kerja sebagaimana keadaannya sekarang, tanpa membuat ulang. Fixture yang Anda tambahkan atau tinggikan setelah Generate akan tertangkap saat post, dan fixture yang Anda pindahkan menjauh dari gerakan pertama tidak lagi menahannya. Jika pembacaan baru itu tidak dapat selesai, atau tidak dapat menilai meja mesin, hasil penilaian dari Generate terakhir tetap berlaku, dan baris post menyatakannya. Halaman operasi menampilkan hasil penilaian dari Generate terakhir sampai operasi tersebut dibuat lagi.
+Saat melakukan post dan **Verify**, pemeriksaan ini dibaca lagi terhadap fixture dan benda kerja sebagaimana keadaannya sekarang, tanpa membuat ulang. Fixture yang Anda tambahkan atau tinggikan setelah Generate akan tertangkap saat post, dan fixture yang Anda pindahkan menjauh dari gerakan pertama tidak lagi menahannya. Jika pembacaan baru itu tidak dapat selesai, atau tidak dapat menilai meja mesin, hasil penilaian dari Generate terakhir tetap berlaku, dan baris post menyatakannya. Halaman operasi menampilkan hasil penilaian dari Generate terakhir sampai lintasan pahat operasi tersebut dibuat ulang.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 

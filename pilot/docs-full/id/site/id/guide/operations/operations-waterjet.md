@@ -39,7 +39,7 @@ Biru menunjukkan gerakan operasi; garis putus-putus jingga menunjukkan pendekata
 | Geometri | Arah | Luar CW, lubang CCW; atau Reversed: luar CCW, lubang CW |
 | Geometri | Sisi rangkaian terbuka | Pada garis tengah |
 | Geometri | Kirim busur sebagai garis | nonaktif (toleransi garis 0.01 jika aktif) |
-| Heights | Jarak aman (jet mati) / Atas lembaran / Bawah lembaran | dari setting benda kerja |
+| Heights | Ketinggian aman (jet mati) / Atas lembaran / Bawah lembaran | dari setting benda kerja |
 | Lintasan | Tahan dengan tab | nonaktif |
 | Lead in / Lead out | Bentuk lead | Busur |
 | Lead in / Lead out | Panjang lead in / Panjang lead out | 3 / 2 |

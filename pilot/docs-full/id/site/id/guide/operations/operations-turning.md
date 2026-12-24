@@ -20,7 +20,7 @@ Halaman ini adalah referensi untuk jenis-jenis dalam grup **Turning** pada ribbo
 >
 > Dalam panduan ini, "mill-turn" selalu berarti jenis dengan pahat berputar bertenaga.
 
-Panjang dalam mm (inci dalam dokumen inci), kecepatan pemakanan dalam mm/min (in/min). Nilai bawaan di bawah ini adalah nilai awal operasi yang baru dibuat: kecepatan pemakanan 1200, kecepatan pemakanan plunge 300, jarak aman 25 di atas puncak benda kerja, Top of Part Z pada puncak model, ketinggian bawah (Bottom of Part Z atau bidang Parting Plane Z) pada dasar model, dan toleransi 0.05. Facing adalah pengecualian: operasi ini mulai di puncak benda kerja dan meratakan muka ke bawah sampai puncak model. Operasi yang diubah jenisnya tetap memakai angka yang sudah dimilikinya.
+Panjang dalam mm (inci dalam dokumen inci), kecepatan pemakanan dalam mm/min (in/min). Nilai bawaan di bawah ini adalah nilai awal operasi yang baru dibuat: kecepatan pemakanan 1200, kecepatan pemakanan plunge 300, ketinggian aman (clearance) 25 di atas puncak benda kerja, Top of Part Z pada puncak model, ketinggian bawah (Bottom of Part Z atau bidang Parting Plane Z) pada dasar model, dan toleransi 0.05. Facing adalah pengecualian: operasi ini mulai di puncak benda kerja dan meratakan muka ke bawah sampai puncak model. Operasi yang diubah jenisnya tetap memakai angka yang sudah dimilikinya.
 
 Biru menunjukkan gerakan operasi; garis putus-putus jingga menunjukkan pendekatan dan penarikan; abu-abu menunjukkan benda kerja. Skema ini bukan jalur NC hasil pembuatan dan tidak memiliki skala.
 
@@ -92,7 +92,7 @@ Pahat melakukan plunge masuk di satu ujung jendela dan meluncur keluar di ujung 
 
 Profile Rough menerima komponen putar dengan kerucut dan bahu tegak lurus. Pembuatan lintasan yang dahulu menolak model seperti itu karena garis-garis normalnya tidak memiliki sumbu rotasi bersama kini mencocokkan ulang titik bersama garis normal facet dalam toleransi jarak yang biasa, dan hanya memakai hasil pencocokan ulang itu jika setiap kontak asli tetap berada dalam toleransi tersebut. Pemeriksaan kontak tumpu pahat pada permukaan dan pemeriksaan penolakan tetap memakai batasnya, dan komponen dengan tonjolan besar di luar sumbu masih ditolak dengan pesan yang menyebut namanya.
 
-**Penolakan umum:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (kedalaman potong melampaui jangkauan nose; kecilkan kedalaman potong); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (nilai allowance itu berarti bahan yang harus dibuang; profil itu sendiri adalah tugas lintasan finishing); "nothing to turn - the height window holds no length of the bar" (tidak ada yang bisa dibubut; jendela ketinggian tidak memuat panjang batang sama sekali); "the roughing ladder holds no rung" (tangga roughing tidak memiliki anak tangga); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (tangga roughing akan memiliki terlalu banyak anak tangga radial; periksa kedalaman potong terhadap benda kerja).
+**Penolakan umum:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (kedalaman potong melampaui jangkauan nose; kecilkan kedalaman potong); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (nilai allowance itu berarti bahan yang harus dibuang; profil itu sendiri adalah tugas lintasan finishing); "nothing to turn - the height window holds no length of the bar" (tidak ada yang bisa dibubut; jendela ketinggian tidak memuat panjang batang sama sekali); "the roughing ladder holds no rung" (tangga roughing tidak memiliki anak tangga); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (tangga roughing akan memiliki terlalu banyak anak tangga radial; kedalaman potong jauh terlalu kecil).
 
 ## Profile Finish
 
@@ -268,7 +268,7 @@ Kernel ulir menolak pitch, kedalaman, atau pemakanan masuk yang bukan nilai berh
 
 Diameter tersebut adalah janji yang harus dipenuhi model dalam batas toleransi.
 
-**Penolakan umum:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (model bukan kerucut yang ditentukan - permukaan luarnya menyimpang dari garis tirus pada posisi tersebut; lakukan roughing batang di dekatnya atau modelkan profil kerucut pada model); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (diameter tersebut bukan ukuran - ujung tirus berada pada sumbu atau ...); "a taper that stands on the axis at both ends is a line, not a part ..." (tirus yang kedua ujungnya berada pada sumbu adalah sebuah garis, bukan komponen).
+**Penolakan umum:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (model bukan kerucut yang ditentukan - permukaan luarnya menyimpang dari garis tirus pada posisi tersebut; lakukan roughing batang sampai mendekati kerucut itu atau modelkan profil kerucut pada model); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (diameter tersebut bukan ukuran - ujung tirus berada pada sumbu atau ...); "a taper that stands on the axis at both ends is a line, not a part ..." (tirus yang kedua ujungnya berada pada sumbu adalah sebuah garis, bukan komponen).
 
 ## Multi-Lintasan
 
@@ -280,7 +280,7 @@ Diameter tersebut adalah janji yang harus dipenuhi model dalam batas toleransi.
 
 {{ <icon name="op-multipass-turning" /> }} ![Tampak samping lintasan roughing dan finishing sepanjang profil bubut.](../../../operation-paths.svg#MultiPassTurning)
 
-**Untuk:** roughing dan finishing profil luar dalam satu operasi: tahapan bertingkat Profile Rough, lalu lintasan finishing yang membagi rata sisa bahan yang ditinggalkan. Pilih operasi ini daripada pasangan Profile Rough dan Profile Finish jika satu pahat mengerjakan keduanya.
+**Untuk:** roughing dan finishing profil luar dalam satu operasi: tahapan bertingkat Profile Rough, lalu lintasan finishing yang membagi sisa bahan yang ditinggalkan di antara lintasan-lintasan itu. Pilih operasi ini daripada pasangan Profile Rough dan Profile Finish jika satu pahat mengerjakan keduanya.
 
 | Tab | Pengaturan | Bawaan |
 |---|---|---|
@@ -291,7 +291,7 @@ Diameter tersebut adalah janji yang harus dipenuhi model dalam batas toleransi.
 | Lintasan | Lintasan finishing | 3 |
 | Feeds (kecepatan pemakanan) | Kecepatan pemakanan / Kecepatan pemakanan plunge | 1200 / 300 |
 
-**Penolakan umum:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (pembubutan multi-lintasan tanpa lintasan finishing menyisakan benda kerja - finishing yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (lintasan finishing sebanyak itu adalah urutan pemolesan, bukan program pembubutan - jenis operasi ini membatasi jumlah tahapannya); penolakan kedalaman potong dan allowance dari Profile Rough.
+**Penolakan umum:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (pembubutan multi-lintasan tanpa lintasan finishing meninggalkan sisa bahan yang belum terpotong - finishing yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (lintasan finishing sebanyak itu adalah urutan pemolesan, bukan program pembubutan - jenis operasi ini membatasi jumlah tahapannya); penolakan kedalaman potong dan allowance dari Profile Rough.
 
 ## Bentuk
 
@@ -303,7 +303,7 @@ Diameter tersebut adalah janji yang harus dipenuhi model dalam batas toleransi.
 
 {{ <icon name="op-form-turning" /> }} ![Tampak samping pahat bentuk yang bergerak plunge ke dalam alur lengkung.](../../../operation-paths.svg#FormTurning)
 
-**Untuk:** membenamkan bentuk yang dimodelkan (alur putar dengan dasar lengkung) menggunakan pahat bentuk (form gauge) yang mahkota gerindanya cocok dengan bentuk tersebut. Pilih operasi ini daripada Groove Rough jika dasarnya berupa busur yang dimiliki pahat bentuk itu.
+**Untuk:** membenamkan bentuk yang dimodelkan (alur putar dengan dasar lengkung) menggunakan pahat bentuk (form gauge) yang mahkota hasil penggerindaannya cocok dengan bentuk tersebut. Pilih operasi ini daripada Groove Rough jika dasarnya berupa busur yang dimiliki pahat bentuk itu.
 
 | Tab | Pengaturan | Bawaan |
 |---|---|---|

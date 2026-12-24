@@ -26,7 +26,7 @@ Buka proyek di aplikasi dengan **Open**, atau lakukan posting dari [baris perint
 camcraft-cli process examples/first-4axis-part.camproj -o first-4axis-part.nc
 ```
 
-Pekerjaan 4 sumbu kontinu, yaitu saat A berputar selama pemotongan, adalah pekerjaan yang berbeda dan tidak dibahas langkah demi langkah di sini. `tormach.cps` dapat melakukan posting untuknya. Empat uji gerak yang ditulis tangan di simulator PathPilot mengonfirmasi perilaku sistem kontrol. Program kontinu hasil posting masih memerlukan uji jalan di simulator dan pemeriksaan pada perangkat keras. Lihat [Program 4 sumbu kontinu pertama Anda](@/guide/getting-started/first-continuous-4axis-part.md), [4 sumbu kontinu](@/guide/multi-axis/continuous-4-axis.md) dan [Apa yang ditolak post](#what-the-post-refuses) di bawah.
+Pekerjaan 4 sumbu kontinu, yaitu saat A berputar selama pemotongan, adalah pekerjaan yang berbeda dan tidak dibahas langkah demi langkah di sini. `tormach.cps` dapat melakukan posting untuknya. Empat uji gerak yang ditulis tangan di simulator PathPilot mengonfirmasi perilaku sistem kontrol. Program kontinu hasil posting masih memerlukan uji jalan di simulator dan pemeriksaan pada mesin yang sebenarnya. Lihat [Program 4 sumbu kontinu pertama Anda](@/guide/getting-started/first-continuous-4axis-part.md), [4 sumbu kontinu](@/guide/multi-axis/continuous-4-axis.md) dan [Apa yang ditolak post](#what-the-post-refuses) di bawah.
 
 Panduan langkah demi langkah ini menempatkan cekam di sisi kiri meja. Untuk sumbu putar di sisi kanan, lihat [Sumbu putar di sisi kanan meja](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
 
@@ -277,7 +277,7 @@ Simulator tidak menampilkan cekam Anda, panjang pahat Anda, atau arah putaran me
 2. **Periksa mur kolet terhadap cekam.** Permukaan rata A90 menjangkau paling jauh ke arah cekam. Pusat pahatnya mencapai X-1 pada Z0.357. Periksa jarak bebas mur pada posisi itu dengan 1.5 in batang menonjol keluar dari rahang.
 3. **Periksa ayunan di puncak Z.** Gerakkan Z secara jog ke puncak (`G53 G0 Z0`) dan pastikan bahwa ujung pahat dan mur tidak mengenai batang, cekam, dan rahang selama satu putaran penuh A. Pemeriksaan ayunan indeks hanya mengetahui benda kerja dan komponen.
 4. **Ketahui posisi G30 Anda.** Setiap pergantian pahat menuju posisi G30 yang tersimpan, dan A dapat berputar di sana. Pertahankan Z G30 yang tersimpan di puncak jarak gerak sumbu, dan pastikan bahwa pahat tidak mengenai komponen pada posisi A yang tersimpan.
-5. **Jalankan tanpa memotong bahan terlebih dahulu.** Naikkan G54 Z sebesar 1 in dan jalankan program dengan asutan rendah dan override gerakan cepat rendah, dalam mode single block. Perhatikan setiap baris `G0 A`.
+5. **Jalankan tanpa memotong bahan terlebih dahulu.** Naikkan G54 Z sebesar 1 in dan jalankan program dengan override asutan dan override gerakan cepat yang rendah, dalam mode single block. Perhatikan setiap baris `G0 A`.
 6. **Potong.** Kemudian kembalikan G54 Z dan potong komponen. Siagakan satu tangan pada tombol penahan asutan (feed hold). Pada X-0.68 in, ukur 0.712 in melintasi permukaan rata A-90 dan A90. Pada X-0.35 in, ukur 0.714 in melintasi permukaan rata A0 dan A180.
 
 <a id="what-the-post-refuses"></a>
@@ -294,7 +294,7 @@ Simulator tidak menampilkan cekam Anda, panjang pahat Anda, atau arah putaran me
 | Sudut A di luar jarak gerak sumbu pada file mesin | `is beyond the A axis travel` |
 | Busur dalam operasi berindeks | `arc on an indexed A` ... `the indexed frame posts lines only` |
 
-Keluaran 4 sumbu kontinu untuk microARC 4 didukung. Empat uji gerak yang ditulis tangan di simulator PathPilot mengonfirmasi perilaku kontrol. Program kontinu hasil post masih memerlukan uji jalan di simulator dan pemeriksaan pada perangkat keras. Jalankan program kontinu secara perlahan tanpa memotong bahan sebelum Anda memotong dengan program itu.
+Keluaran 4 sumbu kontinu untuk microARC 4 didukung. Empat uji gerak yang ditulis tangan di simulator PathPilot mengonfirmasi perilaku kontrol. Program kontinu hasil post masih memerlukan uji jalan di simulator dan pemeriksaan pada mesin yang sebenarnya. Jalankan program kontinu secara perlahan tanpa memotong bahan sebelum Anda memotong dengan program itu.
 
 Batasan lain pada pengerjaan berindeks saat ini:
 

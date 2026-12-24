@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 6557,
-    "ok": 5741,
-    "other_sense": 629,
+    "ok": 5725,
+    "other_sense": 649,
     "violations": [
      {
       "page": "developers/crates.md",
@@ -122,11 +122,6 @@
      {
       "page": "guide/fundamentals/feeds-and-speeds.md",
       "hash": "acef52ecddb13835",
-      "term": "cut"
-     },
-     {
-      "page": "guide/fundamentals/feeds-and-speeds.md",
-      "hash": "8c64f90aac6d0191",
       "term": "cut"
      },
      {
@@ -406,11 +401,6 @@
      },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "f9d9a182d225805c",
-      "term": "cut"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "d807fd4767e3158d",
       "term": "surface"
      },
@@ -602,16 +592,6 @@
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "3dd0e397fe674574",
-      "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "ec3e31df8fcb0f3c",
-      "term": "cut"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "0141f505d1b4deea",
       "term": "cut"
      },
      {

@@ -58,7 +58,7 @@ Resep yang salah ditolak dengan menyebut nama alat potongnya. Ketebalan, lebar k
 | Geometri | Lebar kerf | Obor: diameter obor |
 | Geometri | Kompensasi | In computer (lintasan digeser); atau In control (G41/G42) |
 | Geometri | Arah | Luar CW, lubang CCW; atau Reversed: luar CCW, lubang CW |
-| Heights | Jarak aman (obor mati) | 25 di atas permukaan atas benda kerja |
+| Heights | Ketinggian aman (obor mati) | 25 di atas permukaan atas benda kerja |
 | Heights | Bagian atas pelat / Bagian bawah pelat | bagian atas model / bagian bawah model |
 | Heights | Tinggi pelubangan / Tinggi potong | Kontroler (kosong) |
 | Lintasan | Batas lubang kecil | 32 |
@@ -107,7 +107,7 @@ Aturan-aturan ini memerlukan offset lebar kerf dari komputer, bukan G41/G42. App
 
 Kedua peringatan tersebut tidak menahan post. Verify mencantumkan masing-masing sebagai temuan berjenis `plasma_kerf_crossing` atau `plasma_tip_up`, dengan `blocks_post: false`. Teks yang sama ada dalam peringatan operasi. Bacalah sebelum Anda melakukan post: hasil verifikasi yang bersih tidak berarti tidak ada peringatan plasma.
 
-**Penolakan yang umum:** "plasma profile: no contour to cut" (tidak ada kontur untuk dipotong); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (kontur yang dipilih menyilang dirinya sendiri - lintasan potong tidak boleh menyilang lebar kerf-nya sendiri); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (kontur yang dipilih tidak memiliki luas - tidak ada yang dapat dipotong kelilingnya); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (kompensasi oleh kontrol memerlukan lead in lurus sepanjang minimal radius lebar kerf - kontrol membentuk offset di sepanjang lead in itu); "the clearance plane (...) must stand above the cut plane (...)" (bidang jarak aman harus berada di atas bidang potong); "plasma profile: the plate's bottom (...) stands above its top (...)" (bagian bawah pelat berada di atas bagian atasnya).
+**Penolakan yang umum:** "plasma profile: no contour to cut" (tidak ada kontur untuk dipotong); "picked contour ... crosses itself - a cut path cannot cross its own kerf" (kontur yang dipilih menyilang dirinya sendiri - lintasan potong tidak boleh menyilang lebar kerf-nya sendiri); "picked contour ... has no area (a zero-length or collinear ring) - there is nothing to cut around" (kontur yang dipilih tidak memiliki luas - tidak ada yang dapat dipotong kelilingnya); "control compensation (G41/G42) needs a straight lead-in of at least the kerf radius (... mm) - the control builds the offset over it; the lead-in is ... mm" (kompensasi oleh kontrol memerlukan lead in lurus sepanjang minimal radius lebar kerf - kontrol membentuk offset di sepanjang lead in itu); "the clearance plane (...) must stand above the cut plane (...)" (bidang ketinggian aman harus berada di atas bidang potong); "plasma profile: the plate's bottom (...) stands above its top (...)" (bagian bawah pelat berada di atas bagian atasnya).
 
 ## Center Punch
 

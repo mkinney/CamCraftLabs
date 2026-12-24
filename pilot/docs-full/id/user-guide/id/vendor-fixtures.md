@@ -6,7 +6,7 @@
 
 > Halaman ini adalah terjemahan mesin. Belum ada penutur asli yang memeriksanya. Jika isinya berbeda dengan halaman bahasa Inggris, halaman bahasa Inggris yang benar. Istilah bengkel dalam bahasa ini kurang pasti dibandingkan istilah dalam bahasa lainnya.
 
-Vendor pelat fixture, subplate, dan ragum modular menerbitkan model STEP dari perangkat keras mereka. Halaman ini menunjukkan cara memasukkan salah satunya ke CamCraft sebagai fixture, memutarnya ke orientasi yang benar, menempatkannya pada mesin, dan menyimpannya ke pustaka fixture. Label di bawah ini adalah label yang ditampilkan aplikasi.
+Vendor pelat fixture, subplate, dan ragum modular menerbitkan model STEP dari peralatan fisik mereka. Halaman ini menunjukkan cara memasukkan salah satunya ke CamCraft sebagai fixture, memutarnya ke orientasi yang benar, menempatkannya pada mesin, dan menyimpannya ke pustaka fixture. Label di bawah ini adalah label yang ditampilkan aplikasi.
 
 ## 1. Buka model: satuan dan skala
 
@@ -45,7 +45,7 @@ Model harus duduk dengan muka pemasangannya menghadap ke bawah, di atas meja mes
 
 - **Bukaan rahang tidak dapat diubah.** Model ragum dari vendor hanya memiliki satu bukaan rahang. Buat modelnya pada bukaan yang akan Anda gunakan, atau gunakan ragum parametrik bawaan (dirilis dalam PR #802, #788).
 - **Kisi lubang pelat fixture.** Pelat fixture bawaan menempatkan fixture pada kisi lubang dalam satu langkah (dirilis dalam PR #823, #819). Gunakan **Locate part…** untuk menempatkan fixture yang tidak berada pada kisi pelat.
-- **Periksa jarak bebas.** Keakuratan model hanya setara dengan keakuratan file dari vendor. Periksa jarak bebas terhadap perangkat keras yang sebenarnya sebelum potongan pertama.
+- **Periksa jarak bebas.** Keakuratan model hanya setara dengan keakuratan file dari vendor. Periksa jarak bebas terhadap peralatan fisik yang sebenarnya sebelum potongan pertama.
 
 ---
 

@@ -90,7 +90,7 @@ Klik {{ <icon name="tools" /> }} **Tools**, lalu **New tool…**. Atur **Type** 
 
 Pilih **Add tool**. Kecepatan spindel dan nilai asutan dalam proyek ini adalah angka milik contoh. Angka tersebut bukan rekomendasi untuk mesin, pahat, atau bahan Anda.
 
-Galur lebih panjang daripada radius batang, 0.375 in, karena pahat turun di muka ujung bebas sampai ke garis sumbu A. Lihat [Periksa hasilnya](#check-it).
+Bagian mata potong (flute) lebih panjang daripada radius batang, 0.375 in, karena pahat turun di muka ujung bebas sampai ke garis sumbu A. Lihat [Periksa hasilnya](#check-it).
 
 ## Operasi
 

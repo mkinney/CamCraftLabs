@@ -19,7 +19,7 @@ Sebelum program di-post, pemeriksaan mesin menilai gerakan tersimpan (cache) dar
 - gerakan memiringkan pahat tetapi mesin tidak menyatakan sumbu putar yang dapat memiringkan;
 - gerakan memerintahkan huruf sumbu putar yang sumbunya tidak dinyatakan oleh mesin;
 - sudut yang diperintahkan berada di luar jarak gerak sumbu putar tersebut (rentangnya dicetak);
-- satu sumbu putar tunggal pada X tidak dapat mencapai pose tersebut, dinilai melalui sumbu pahat;
+- satu sumbu putar tunggal yang mengelilingi X tidak dapat mencapai pose tersebut, dinilai melalui sumbu pahat;
 - putaran C spindel pada mesin tanpa sumbu C, atau di luar jarak geraknya.
 
 Mesin yang tidak menyatakan jarak gerak untuk suatu sumbu tidak diperiksa untuk sumbu itu ("the unstated-limit law", yaitu aturan batas yang tidak dinyatakan). Cocokkan angka di file mesin Anda dengan manual mesin. Jika jumlah masalah melebihi batas laporan, sisanya hanya dihitung.
@@ -42,7 +42,7 @@ Pada mesin dengan sumbu putar yang memutar benda kerja (misalnya meja A), pemuta
 
 ## Pemutaran ulang pada mesin dengan kepala miring (tilt-head)
 
-Pada mesin dengan kepala miring yang salah satu sumbu putarnya membawa sumbu putar lainnya, post processor menulis, dan pemeriksaan jarak gerak menilai, sudut sambungan yang dihitung oleh rantai kemiringan. Pemutaran ulang simulasi membaca hasil perhitungan yang sama: pita sumbu putar dan waktu tiap segmen gerak memakai sudut sambungan, dan pembacaan pada kontrol pemutaran menyatakan sudut tersebut, bukan huruf A dan B dari aliran program. Mesin tanpa rantai kemiringan tidak berubah. Ini hanya untuk tampilan dan perkiraan waktu; word yang ditulis oleh post tidak berubah.
+Pada mesin dengan kepala miring yang salah satu sumbu putarnya membawa sumbu putar lainnya, post processor menulis, dan pemeriksaan jarak gerak menilai, sudut sendi (sumbu mesin) yang dihitung oleh rantai kemiringan. Pemutaran ulang simulasi membaca hasil perhitungan yang sama: pita sumbu putar dan waktu tiap segmen gerak memakai sudut sendi, dan pembacaan pada kontrol pemutaran menyatakan sudut tersebut, bukan huruf A dan B dari aliran program. Mesin tanpa rantai kemiringan tidak berubah. Ini hanya untuk tampilan dan perkiraan waktu; word yang ditulis oleh post tidak berubah.
 
 <a id="index-swing"></a>
 

@@ -20,15 +20,15 @@ Pohon `parts` pada file mesin menyatakan setiap sumbu sesuai urutan geraknya. Ko
 
 ## Mesin meja, kepala, dan tilt-head
 
-- **Meja-meja atau hanya meja (trunnion atau meja sumbu ke-4).** Sumbu putar memutar benda kerja. `doosan-dnm.mch`, `tormach-770mx-microarc4.mch`, dan `haas-vf2-hrt210.mch` yang disertakan masing-masing memiliki satu meja A yang berputar pada X. Contoh trunnion `ac-trunnion-mach4.mch` memiliki A pada X yang membawa piringan C; angka-angkanya rekaan. Komponen berada di atas sumbu putar, sehingga titik nol benda kerja harus terletak pada garis sumbu putar tersebut (lihat [Pekerjaan berindeks](@/guide/multi-axis/indexed.md)).
-- **Kepala-kepala atau tilt-head.** Sumbu putar membawa spindel, sehingga komponen tetap diam. `tilthead.mch` termasuk jenis ini: A pada X, lalu B pada Y, lalu kepala, masing-masing dibatasi pada -120..120 derajat.
-- **Mill-turn (pahat berputar bertenaga).** `millturn.mch` memiliki sumbu C pada Z. Ini adalah sumbu putar spindel untuk pekerjaan pahat bertenaga dan pekerjaan putar, bukan kemiringan.
+- **Meja-meja atau hanya meja (trunnion atau meja sumbu ke-4).** Sumbu putar memutar benda kerja. `doosan-dnm.mch`, `tormach-770mx-microarc4.mch`, dan `haas-vf2-hrt210.mch` yang disertakan masing-masing memiliki satu meja A yang berputar mengelilingi X. Contoh trunnion `ac-trunnion-mach4.mch` memiliki A yang berputar mengelilingi X yang membawa piringan C; angka-angkanya rekaan. Komponen berada di atas sumbu putar, sehingga titik nol benda kerja harus terletak pada garis sumbu putar tersebut (lihat [Pekerjaan berindeks](@/guide/multi-axis/indexed.md)).
+- **Kepala-kepala atau tilt-head.** Sumbu putar membawa spindel, sehingga komponen tetap diam. `tilthead.mch` termasuk jenis ini: A mengelilingi X, lalu B mengelilingi Y, lalu kepala, masing-masing dibatasi pada -120..120 derajat.
+- **Mill-turn (pahat berputar bertenaga).** `millturn.mch` memiliki sumbu C yang berputar mengelilingi Z. Ini adalah sumbu putar spindel untuk pekerjaan pahat bertenaga dan pekerjaan putar, bukan kemiringan.
 
 Mengapa ini penting:
 
 - **Jangkauan.** Pemeriksaan mesin menilai sudut putar hasil perhitungan terhadap jarak geraknya dan gerakan linear terhadap langkah geraknya.
-- **Limit mana yang berlaku.** Mesin yang satu-satunya sumbu putarnya berada pada X dinilai melalui sumbu pahat: pose yang dinyatakan seperti A0 B180 dibaca sebagai A180 pada mesin itu. Untuk rantai A-pada-X dan B-pada-Y yang didukung, CamCraft menyelesaikan sudut sambungan sesuai urutan yang dinyatakan file mesin. Post, pemeriksaan jarak gerak, dan pemutaran ulang memakai solusi yang sama itu.
-- **Singularitas dan pergantian cabang.** Solver A/B yang didukung mempertahankan keadaan sambungan sebelumnya dan menolak gerakan pemotongan yang memerlukan pembalikan cabang. Ini bukan model dinamika sumbu putar dari setiap kontrol. Buktikan program dalam simulasi kontrol dan periksa limit mesin yang sebenarnya.
+- **Limit mana yang berlaku.** Mesin yang satu-satunya sumbu putarnya mengelilingi X dinilai melalui sumbu pahat: pose yang dinyatakan seperti A0 B180 dibaca sebagai A180 pada mesin itu. Untuk rantai A-mengelilingi-X dan B-mengelilingi-Y yang didukung, CamCraft menyelesaikan sudut sendi (sumbu mesin) sesuai urutan yang dinyatakan file mesin. Post, pemeriksaan jarak gerak, dan pemutaran ulang memakai solusi yang sama itu.
+- **Singularitas dan pergantian cabang.** Solver A/B yang didukung mempertahankan keadaan sendi (sumbu mesin) sebelumnya dan menolak gerakan pemotongan yang memerlukan pembalikan cabang. Ini bukan model dinamika sumbu putar dari setiap kontrol. Buktikan program dalam simulasi kontrol dan periksa limit mesin yang sebenarnya.
 
 ## TCP, RTCP, dan tanpa TCP
 
