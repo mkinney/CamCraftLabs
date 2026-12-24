@@ -40,7 +40,7 @@ Pripremak je okrugla šipka od 3/4 in u steznoj glavi microARC 4, pri čemu 2 in
 
 ![Bočni i čeoni pogled na šipku u steznoj glavi: G54 X0 na čeonoj površini slobodnog kraja, Y0 i Z0 na središnjoj liniji ose A, a model kao isprekidana kontura.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
-Osa šipke je osa X, jer se microARC 4 okreće oko X. Nulta tačka obratka G54 nalazi se na slobodnom kraju šipke, na središnjoj liniji ose A.
+Osa šipke je osa X, jer se microARC 4 okreće oko X. Nulta tačka radnog predmeta G54 nalazi se na slobodnom kraju šipke, na središnjoj liniji ose A.
 
 ## Mašina, postprocesor i jedinica
 
@@ -59,13 +59,13 @@ Datoteka mašine navodi četiri podatka o osi A. Prije nego što se pouzdate u p
 
 Brzina ose A od 360 stepeni u minuti je brzina kojom je simulator PathPilot radio u probnim kretanjima. To nije podatak proizvođača Tormach. Hod ose A nije naveden ni u isporučenoj datoteci ni u ovom primjeru projekta. Time se ne provjeravaju postavke programa PathPilot, niti kablovi i stezne naprave mašine. Ako vaša mašina ima druge vrijednosti, uredite kopiju datoteke mašine: pogledajte [Tipovi mašina](@/guide/check-and-post/machines.md).
 
-## Model, pripremak i nulta tačka obratka
+## Model, pripremak i nulta tačka radnog predmeta
 
 1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i izaberite `examples/models/first-continuous-4axis-part.obj`. OBJ datoteka nema jedinicu i CamCraft njene brojeve čita kao milimetre. Osa modela je osa X. Njegov slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
 2. **Postavite pripremak.** Na stranici Stock izaberite **Box**. Upišite **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, zatim **X center** -1, **Y center** 0 i **Z bottom** -0.375. Kliknite **Apply**. Kvadar predstavlja 2 in šipke koja viri iz čeljusti. Pripremak tipa Cylinder uvijek stoji duž ose Z, pa ne može biti šipka duž X.
-3. **Provjerite nultu tačku obratka.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0.
+3. **Provjerite nultu tačku radnog predmeta.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0.
 
-Ne zadajete CamCraftu gdje se nalazi obrtna osa. Obrtna operacija iz modela određuje osu rotacije, a ta osa mora biti na liniji ose A mašine. Postprocesor zatim okreće svaku tačku oko nulte tačke obratka. Zato G54 Y0 i Z0 moraju biti na liniji oko koje se sto okreće. Na mašini:
+Ne zadajete CamCraftu gdje se nalazi obrtna osa. Obrtna operacija iz modela određuje osu rotacije, a ta osa mora biti na liniji ose A mašine. Postprocesor zatim okreće svaku tačku oko nulte tačke radnog predmeta. Zato G54 Y0 i Z0 moraju biti na liniji oko koje se sto okreće. Na mašini:
 
 - Postavite G54 X0 na čeonu površinu slobodnog kraja šipke.
 - Pronađite središnju liniju ose A po Y: mjernim satom ili sondom dodirnite dvije strane okrugle šipke u steznoj glavi i uzmite sredinu. Tu postavite G54 Y0.
@@ -122,7 +122,7 @@ Ove tačke razlikuju ostale kontinuirane operacije:
 
 - **Rotary Contour** izvodi rezove u obliku prstenova oko šipke koja stoji na svojoj osi. Odbija šipku koja leži duž X i upućuje na Rotary Parallel.
 - **Rotary Offset** izvodi grubu obradu u prstenovima oko šipke. Svaki nivo s rezom zahtijeva dva okretaja ose A. Isporučena datoteka mašine sada dopušta kontinuirano brojanje ugla A, pa ranije odbijanje zbog hoda -360..360 više ne važi. Ovaj vodič koristi Rotary Parallel za svoj prolaz završne obrade. Ovdje nije potvrđeno nijedno izvršavanje operacije Rotary Offset na mašini.
-- Nijedna operacija ne omotava crtež (tekst ili niz utora) oko cilindra. Pogledajte [Kontinuirana 4-osna obrada](@/guide/multi-axis/continuous-4-axis.md).
+- Nijedna operacija ne omotava crtež (tekst ili niz kanala) oko cilindra. Pogledajte [Kontinuirana 4-osna obrada](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
 
@@ -301,10 +301,10 @@ Provjerite sljedeće tačke. Da prijavite rezultat, otvorite novu prijavu (issue
 
 ## Na mašini: rečenica po rečenica, zatim rez u zraku
 
-Simulator ne prikazuje vašu steznu glavu, dužinu vašeg alata ni smjer u kojem se vaš stol okreće. Postavite nultu tačku obratka sa šipkom u steznoj glavi, kao gore. Zatim izvadite šipku i izvršite ove korake redoslijedom kojim su navedeni.
+Simulator ne prikazuje vašu steznu glavu, dužinu vašeg alata ni smjer u kojem se vaš stol okreće. Postavite nultu tačku radnog predmeta sa šipkom u steznoj glavi, kao gore. Zatim izvadite šipku i izvršite ove korake redoslijedom kojim su navedeni.
 
 1. **Provjerite smjer ose A.** Stavite šipku ili pokazivač u steznu glavu samo za ovaj korak. U MDI, s alatom dobro odmaknutim, izvršite `G0 A90` polazeći od A0. Strana koja je bila okrenuta prema vama (prednja) mora doći gore. Ako gore dođe zadnja strana, stanite: smjer je obrnut za ovaj postprocesor. Ne pokrećite program.
-2. **Ispraznite steznu glavu.** Program ide do X-1.25, a čeljusti su na X-2. Uvjerite se da matica elastične čahure na tom X ne zahvata tijelo stezne glave ni čeljusti kada je alat na radijusu šipke.
+2. **Ispraznite steznu glavu.** Program ide do X-1.25, a čeljusti su na X-2. Uvjerite se da matica stezne čahure na tom X ne zahvata tijelo stezne glave ni čeljusti kada je alat na radijusu šipke.
 3. **Upoznajte svoju G30 poziciju.** Izmjena alata ide na memorisanu G30 poziciju, a A se tamo može okretati. Memorisani G30 Z držite na vrhu hoda ose.
 4. **Početak pokrenite rečenicu po rečenicu.** Postavite korekcije (override) posmaka i brzog hoda na nisku vrijednost. Idite korak po korak kroz linije do prve `G93` linije (linija 255). Pazite da `G53 G0 Z0` podigne Z prije `G0 A44.604` i da svaki brzi hod između dva prolaza bude na Z0.875.
 5. **Cijeli program izvedite na prazno.** Stezna glava neka ostane prazna, a korekcije (override) niske, s rukom na tipki za zaustavljanje posmaka (feed hold). Pratite da pozicija A blizu linije 2686 prođe kroz 180 bez skoka.

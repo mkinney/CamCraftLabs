@@ -10,11 +10,11 @@ weight = 7
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Šajā ceļvedī viens neliels apstrādes uzdevums ir izpildīts no sākuma līdz beigām uz **Tormach 770MX** ar **microARC 4** rotācijas galdu: Rotary Parallel darbgājiens gar apaļstieni. Tā ir *nepārtraukta* 4 asu apstrāde: A ass griežas operācijas laikā, un dažās padeves kustībās tā griežas vienlaikus ar X, Y un Z. Par *indeksētu* apstrādi, kurā A apstājas pirms katra griezuma, skatiet [Jūsu pirmā 4 asu detaļa](@/guide/getting-started/first-4axis-part.md).
+Šajā ceļvedī viens neliels apstrādes uzdevums ir izpildīts no sākuma līdz beigām uz **Tormach 770MX** ar **microARC 4** rotācijas galdu: Rotary Parallel darba gājiens gar apaļstieni. Tā ir *nepārtraukta* 4 asu apstrāde: A ass griežas operācijas laikā, un dažās padeves kustībās tā griežas vienlaikus ar X, Y un Z. Par *indeksētu* apstrādi, kurā A apstājas pirms katra griezuma, skatiet [Jūsu pirmā 4 asu detaļa](@/guide/getting-started/first-4axis-part.md).
 
 **Pirms ar šo programmu griežat stieni, palaidiet to gaisā bez griešanas.** Ceļvedī vispirms ir palaišana PathPilot simulatorā un izmēģinājums gaisā bez stieņa patronā, un tikai pēc tam griešana. Šie divi izmēģinājumi pierāda to, kas nepārtrauktai programmai jāpierāda vispirms: ka vadības sistēma nolasa A vārdus, `G93` padeves un atgriešanos uz `G94` tā, kā tos ierakstījis postprocesors.
 
-Stienis turpinās aiz modeļa patronas žokļos. Tāpēc Rotary Parallel atstāj neapstrādātu modeļa gala virsmu patronas pusē: darbgājiens lejup pa šo virsmu būtu griezums cauri stienim. Skatiet [Gala virsma patronas pusē](#the-chuck-side-end-face).
+Stienis turpinās aiz modeļa patronas žokļos. Tāpēc Rotary Parallel atstāj neapstrādātu modeļa gala virsmu patronas pusē: darba gājiens lejup pa šo virsmu būtu griezums cauri stienim. Skatiet [Gala virsma patronas pusē](#the-chuck-side-end-face).
 
 `tormach.cps` nepārtrauktās apstrādes izvade tika uzrakstīta, balstoties uz četrām testa kustībām PathPilot simulatorā. Neviena pilna programma vēl nav palaista ne simulatorā, ne uz darbgalda.
 
@@ -36,11 +36,11 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 ## Uzdevums un stieņa iestiprināšana
 
-Sagatave ir 3/4 in apaļstienis microARC 4 patronā, un 2 in no tā ir ārpus žokļiem. Modelis ir vienkāršs cilindrs ar diametru 0.680 in un garumu 1.25 in stieņa brīvajā galā. Viena operācija, Rotary Parallel darbgājiens ar 1/8 in lodveida gala frēzi, veic modeļa tīrapstrādi.
+Sagatave ir 3/4 in apaļstienis microARC 4 patronā, un 2 in no tā ir ārpus žokļiem. Modelis ir vienkāršs cilindrs ar diametru 0.680 in un garumu 1.25 in stieņa brīvajā galā. Viena operācija, Rotary Parallel darba gājiens ar 1/8 in lodveida gala frēzi, veic modeļa galapstrādi.
 
 ![Stieņa sānskats un gala skats patronā: G54 X0 uz brīvā gala virsmas, Y0 un Z0 uz A ass viduslīnijas, un modelis kā raustīta kontūra.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
-Stieņa ass ir X ass, jo microARC 4 griežas ap X. Sagataves nulles punkts G54 ir stieņa brīvajā galā, uz A ass viduslīnijas.
+Stieņa ass ir X ass, jo microARC 4 griežas ap X. Darba koordinātu sistēmas nulles punkts G54 ir stieņa brīvajā galā, uz A ass viduslīnijas.
 
 ## Darbgalds, postprocesors un mērvienība
 
@@ -59,13 +59,13 @@ Darbgalda failā par A asi ir norādītas četras lietas. Pirms uzticaties progr
 
 A ass ātrums 360 grādi minūtē ir ātrums, ar kādu PathPilot simulators izpildīja testa kustības. Tas nav Tormach sniegts skaitlis. A ass gājiens nav norādīts ne komplektā iekļautajā failā, ne šajā piemēra projektā. Tas nepārbauda PathPilot iestatījumus, darbgalda kabeļus un palīgierīces. Ja jūsu darbgaldam ir citas vērtības, rediģējiet darbgalda faila kopiju: skatiet [Darbgaldu tipi](@/guide/check-and-post/machines.md).
 
-## Modelis, sagatave un sagataves nulles punkts
+## Modelis, sagatave un darba koordinātu sistēmas nulles punkts
 
 1. **Importējiet modeli.** Noklikšķiniet uz {{ <icon name="folder-open" /> }} **Model** un izvēlieties `examples/models/first-continuous-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Modeļa ass ir X ass. Tā brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
 2. **Iestatiet sagatavi.** Lapā Stock izvēlieties **Box**. Ievadiet **Length (X)** 2, **Width (Y)** 0.75 un **Height (Z)** 0.75, pēc tam **X center** -1, **Y center** 0 un **Z bottom** -0.375. Noklikšķiniet uz **Apply**. Šis paralēlskaldnis ir tie 2 in stieņa, kas ir ārpus žokļiem. Cylinder tipa sagatave vienmēr stāv gar Z, tāpēc tā nevar būt stienis gar X.
-3. **Pārbaudiet sagataves nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0.
+3. **Pārbaudiet darba koordinātu sistēmas nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0.
 
-Jūs nenorādāt CamCraft, kur atrodas rotācijas ass. Rotācijas operācija pēc modeļa nosaka rotācijas ķermeņa asi, un šai asij jāatrodas uz darbgalda A ass līnijas. Pēc tam postprocesors pagriež katru punktu ap sagataves nulles punktu. Tāpēc G54 Y0 un Z0 jāatrodas uz līnijas, ap kuru griežas galds. Uz darbgalda:
+Jūs nenorādāt CamCraft, kur atrodas rotācijas ass. Rotācijas operācija pēc modeļa nosaka rotācijas ķermeņa asi, un šai asij jāatrodas uz darbgalda A ass līnijas. Pēc tam postprocesors pagriež katru punktu ap darba koordinātu sistēmas nulles punktu. Tāpēc G54 Y0 un Z0 jāatrodas uz līnijas, ap kuru griežas galds. Uz darbgalda:
 
 - Iestatiet G54 X0 uz stieņa brīvā gala virsmas.
 - Atrodiet A ass viduslīniju Y virzienā: ar indikatoru izmēriet patronā iestiprināta apaļstieņa abas puses un ņemiet vidu. Tur iestatiet G54 Y0.
@@ -75,7 +75,7 @@ Jūs nenorādāt CamCraft, kur atrodas rotācijas ass. Rotācijas operācija pē
 
 ## Instruments
 
-Izmantojiet 1/8 in lodveida gala frēzi. Tās noapaļotais gals seko darbgājiena radiālajiem saskares punktiem. Rotary Parallel plāno arī ar plakanu gala frēzi vai instrumentu ar noapaļotiem stūriem, bet šādu programmu vēl nevar izvadīt ar postprocesoru: tās atstātais sagataves materiāls netiek mērīts. Detaļai, kuru vēlaties griezt, izmantojiet lodveida instrumentu.
+Izmantojiet 1/8 in lodveida gala frēzi. Tās noapaļotais gals seko darba gājiena radiālajiem saskares punktiem. Rotary Parallel plāno arī ar plakanu gala frēzi vai instrumentu ar noapaļotiem stūriem, bet šādu programmu vēl nevar izvadīt ar postprocesoru: tās atstātais sagataves materiāls netiek mērīts. Detaļai, kuru vēlaties griezt, izmantojiet lodveida instrumentu.
 
 Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New tool…**. Iestatiet **Type** uz **Ball nose** un ievadiet šīs vērtības:
 
@@ -90,7 +90,7 @@ Noklikšķiniet uz {{ <icon name="tools" /> }} **Tools**, pēc tam uz **New tool
 
 Izvēlieties **Add tool**. Apgriezieni un padeves šajā projektā ir piemēra skaitļi. Tie nav ieteikums jūsu darbgaldam, instrumentam vai materiālam.
 
-Griezējdaļa ir garāka par stieņa rādiusu, 0.375 in, jo instruments iet lejup gar brīvā gala virsmu līdz A ass viduslīnijai. Skatiet [Pārbaudiet to](#check-it).
+Skaidrieva ir garāka par stieņa rādiusu, 0.375 in, jo instruments iet lejup gar brīvā gala virsmu līdz A ass viduslīnijai. Skatiet [Pārbaudiet to](#check-it).
 
 ## Operācija
 
@@ -114,14 +114,14 @@ Noklikšķiniet uz {{ <icon name="act-generate" /> }} **Generate**.
 
 Šie punkti izskaidro skaitļus:
 
-- **Drošais attālums ir rādiuss.** Rotary Parallel nolasa **Clearance Z** kā attālumu no stieņa ass. 0.875 in ir 1/2 in ārpus stieņa virsmas. Instruments attālinās līdz šim rādiusam, pirms A pagriežas starp diviem darbgājieniem.
-- **Augša un apakša aptver visu stieni.** **Bottom Z** ir zemākais punkts, kurā instruments pieskaras stienim tā pašreizējā stāvoklī. Pie -0.375 darbgājieni iet visapkārt stienim. Bottom Z virs ass ierobežo griešanu līdz stieņa augšējam lokam.
-- **Pielaide un sānu solis ir rupji.** Ar tiem programma pirmajai palaišanai ir īsa (2871 rindas). Tie nedod labu virsmu.
+- **Drošais attālums ir rādiuss.** Rotary Parallel nolasa **Clearance Z** kā attālumu no stieņa ass. 0.875 in ir 1/2 in ārpus stieņa virsmas. Instruments attālinās līdz šim rādiusam, pirms A pagriežas starp diviem darba gājieniem.
+- **Augša un apakša aptver visu stieni.** **Bottom Z** ir zemākais punkts, kurā instruments pieskaras stienim tā pašreizējā stāvoklī. Pie -0.375 darba gājieni iet visapkārt stienim. Bottom Z virs ass ierobežo griešanu līdz stieņa augšējam lokam.
+- **Pielaide un sānu pielikšana ir rupjas.** Ar tām programma pirmajai palaišanai ir īsa (2871 rindas). Tās nedod labu virsmu.
 
 Šie punkti parāda, ar ko atšķiras pārējās nepārtrauktās operācijas:
 
 - **Rotary Contour** griež gredzenus ap stieni, kas stāv uz savas ass. Tā noraida stieni, kas atrodas gar X, un norāda uz Rotary Parallel.
-- **Rotary Offset** veic rupjapstrādi gredzenos ap stieni. Katrs līmenis, kurā notiek griešana, prasa divus A apgriezienus. Komplektā iekļautais darbgalda fails tagad atļauj nepārtrauktu A leņķa skaitīšanu, tāpēc agrākais atteikums -360..360 ass gājiena dēļ vairs nav spēkā. Šajā ceļvedī tīrapstrādes darbgājienam izmantota Rotary Parallel. Neviena Rotary Offset palaišana uz darbgalda šeit nav apstiprināta.
+- **Rotary Offset** veic rupjapstrādi gredzenos ap stieni. Katrs līmenis, kurā notiek griešana, prasa divus A apgriezienus. Komplektā iekļautais darbgalda fails tagad atļauj nepārtrauktu A leņķa skaitīšanu, tāpēc agrākais atteikums -360..360 ass gājiena dēļ vairs nav spēkā. Šajā ceļvedī galapstrādes darba gājienam izmantota Rotary Parallel. Neviena Rotary Offset palaišana uz darbgalda šeit nav apstiprināta.
 - Neviena operācija neaptin rasējumu (tekstu vai rievu rakstu) ap cilindru. Skatiet [Nepārtraukta 4 asu apstrāde](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
@@ -130,11 +130,11 @@ Noklikšķiniet uz {{ <icon name="act-generate" /> }} **Generate**.
 
 Noklikšķiniet uz {{ <icon name="act-show-paths" /> }} **Paths** un apskatiet instrumenta trajektoriju. Attēlā zemāk parādīta katra ar postprocesoru izveidotās programmas kustība: X gar stieni un A leņķis lapā uz augšu.
 
-![Katra programmas kustība izklājumā: padeves darbgājieni, kas iet gar stieni vienā A leņķī, pagriež A pāri brīvā gala virsmai un iet atpakaļ citā leņķī, ar ātrgaitas kustībām patronas puses galā.](../../../guide-pictures/first-continuous-4axis-paths.svg)
+![Katra programmas kustība izklājumā: padeves darba gājieni, kas iet gar stieni vienā A leņķī, pagriež A pāri brīvā gala virsmai un iet atpakaļ citā leņķī, ar ātrgaitas kustībām patronas puses galā.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Padeves kustības veido darbgājienus gar stieni. Darbgājiens iet gar stieni vienā A leņķī. Brīvajā galā tas paiet garām modeļa galam, pagriež A pāri gala virsmai un iet atpakaļ citā leņķī. Galā patronas pusē instruments apstājas pie X-1.25, attālinās līdz drošā attāluma rādiusam, tur ar ātrgaitu nelielos soļos pagriež A un atgriežas.
+Padeves kustības veido darba gājienus gar stieni. Darba gājiens iet gar stieni vienā A leņķī. Brīvajā galā tas paiet garām modeļa galam, pagriež A pāri gala virsmai un iet atpakaļ citā leņķī. Galā patronas pusē instruments apstājas pie X-1.25, attālinās līdz drošā attāluma rādiusam, tur ar ātrgaitu nelielos soļos pagriež A un atgriežas.
 
-**Brīvā gala virsma.** Brīvajā galā darbgājieni iet 1/16 in (instrumenta rādiusu) aiz modeļa, un tur instruments iet lejup gar gala virsmu līdz A ass viduslīnijai: programmā ir padeves kustības pie X0.0625 ar Z zem 0. Tur ir tikai gaiss, jo sagatave beidzas pie X0.
+**Brīvā gala virsma.** Brīvajā galā darba gājieni iet 1/16 in (instrumenta rādiusu) aiz modeļa, un tur instruments iet lejup gar gala virsmu līdz A ass viduslīnijai: programmā ir padeves kustības pie X0.0625 ar Z zem 0. Tur ir tikai gaiss, jo sagatave beidzas pie X0.
 
 <a id="the-chuck-side-end-face"></a>
 
@@ -299,14 +299,14 @@ Pārbaudiet šos punktus. Lai ziņotu par rezultātu, atveriet jaunu problēmas 
 - Rinda 255, `G93 G1 X-0.0005 Y0 Z0.3399 A8.194 F7.347`, aizņem apmēram 8 sekundes.
 - Pēc programmas beigām vadības sistēma ir režīmā `G94`.
 
-## Uz darbgalda: izpilde pa vienai rindai, pēc tam izmēģinājums gaisā bez griešanas
+## Uz darbgalda: izpilde pa vienam ierakstam, pēc tam izmēģinājums gaisā bez griešanas
 
-Simulators neparāda jūsu patronu, instrumenta garumu vai virzienu, kurā griežas jūsu galds. Iestatiet sagataves nulles punktu ar stieni patronā, kā aprakstīts iepriekš. Pēc tam izņemiet stieni un veiciet šos soļus norādītajā secībā.
+Simulators neparāda jūsu patronu, instrumenta garumu vai virzienu, kurā griežas jūsu galds. Iestatiet darba koordinātu sistēmas nulles punktu ar stieni patronā, kā aprakstīts iepriekš. Pēc tam izņemiet stieni un veiciet šos soļus norādītajā secībā.
 
 1. **Pārbaudiet A virzienu.** Tikai šim solim ielieciet patronā stieni vai rādītāju. MDI režīmā, kad instruments ir labi atvirzīts, izpildiet `G0 A90` no A0. Pusei, kas bija vērsta pret jums (priekšpusei), jānonāk augšā. Ja augšā nonāk aizmugure, apstājieties: šim postprocesoram virziens ir apgriezts. Nepalaidiet programmu.
 2. **Iztukšojiet patronu.** Programma aiziet līdz X-1.25, un žokļi atrodas pie X-2. Pārliecinieties, ka cangas uzgrieznis pie šī X neskar patronas ķermeni un žokļus, kad instruments atrodas stieņa rādiusā.
 3. **Zināt savu G30 pozīciju.** Instrumenta maiņai darbgalds dodas uz saglabāto G30 pozīciju, un tur A var pagriezties. Saglabāto G30 Z turiet ass gājiena augšējā galā.
-4. **Sākumu izpildiet pa vienai rindai (single block).** Iestatiet zemus padeves un ātrās pārvietošanās procentus (override). Ejiet pa rindām līdz pirmajai `G93` rindai (rinda 255). Vērojiet, ka `G53 G0 Z0` paceļ Z pirms `G0 A44.604` un ka katra ātrā pārvietošanās starp diviem darba gājieniem notiek pie Z0.875.
+4. **Sākumu izpildiet pa vienam ierakstam (single block).** Iestatiet zemus padeves un ātrās pārvietošanās procentus (override). Ejiet pa rindām līdz pirmajai `G93` rindai (rinda 255). Vērojiet, ka `G53 G0 Z0` paceļ Z pirms `G0 A44.604` un ka katra ātrā pārvietošanās starp diviem darba gājieniem notiek pie Z0.875.
 5. **Izpildiet visu programmu gaisā (bez griešanas).** Turiet patronu tukšu un padeves un ātrās pārvietošanās procentus (override) zemus, ar roku uz padeves apturēšanas taustiņa (feed hold). Vērojiet, ka A pozīcija netālu no rindas 2686 iziet cauri 180 bez lēciena.
 6. **Grieziet tikai pēc veiksmīga izmēģinājuma gaisā.** Ja kāds no iepriekšējiem soļiem nenotika, kā aprakstīts, apstājieties: neievietojiet patronā stieni šai programmai.
 

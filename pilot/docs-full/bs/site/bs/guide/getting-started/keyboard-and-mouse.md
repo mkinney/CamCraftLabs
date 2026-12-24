@@ -152,7 +152,7 @@ U uskom oknu Properties, na primjer pri 1280 x 720, dugme **Set** za budžet fac
 Za sljedeće u aplikaciji trenutno nema prečice na tastaturi ni radnje mišem:
 
 - Ctrl s tipkama sa strelicama za pomicanje pogleda.
-- Prečica za putanje (Paths) i Deviate na traci, ili za grupe Setup (stezanja – Setups, pripremak – Stock, ishodište – Origin, alati – Tools).
+- Prečica za putanje (Paths) i Deviate na traci, ili za grupe Setup (stezanja – Setups, pripremak – Stock, koordinatni početak – Origin, alati – Tools).
 - Odabir svega (Cmd+A ili Ctrl+A) izvan tekstualnog polja.
 - U zadanom mapiranju miša: pomicanje pogleda prevlačenjem uz Ctrl, Shift ili Alt, ili samo srednjom tipkom. Druga mapiranja to imaju.
 - Escape ili Enter u uređivaču mašine i uređivaču oblika alata. Oba sadrže skicu izmjena koju vi upisujete, pa je nijedna tipka ne primjenjuje niti odbacuje: koristite **Apply**, **Revert to mounted** ili dugme za zatvaranje.

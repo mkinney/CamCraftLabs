@@ -176,7 +176,7 @@ Vaš sadašnji sistem ima vlastite nazive za ovo; u CamCraftu su to:
 | Pojam | U CamCraftu |
 |---|---|
 | Jedno stezanje i orijentacija dijela | **Postavka**, s vlastitom mašinom i postprocesorom ako želite |
-| Radni koordinatni sistem | **Nulta tačka obratka** postavke, podešava se iz **Setup > Origin** |
+| Radni koordinatni sistem | **Nulta tačka radnog predmeta** postavke, podešava se iz **Setup > Origin** |
 | Polazni materijal | **Stock**, koji se može prenijeti iz ranije postavke |
 | Korak rezanja | **operation**, na listi postavke |
 | Rezni alat | **tool** u biblioteci alata, s brojem na upravljačkoj jedinici |
@@ -193,7 +193,7 @@ Postojeće putanje alata i NC programi se ne uvoze. Operacije se u CamCraftu pon
 1. Instalirajte i provjerite aplikaciju ([Instalacija](@/guide/getting-started/install.md), [Prvo pokretanje](@/guide/getting-started/first-run.md)).
 2. Uvezite svoju listu alata i uporedite je sa svojom tabelom alata.
 3. Uvezite dio i provjerite jednu dimenziju, uključujući njenu jedinicu.
-4. Podesite mašinu, postprocesor, sirovac i nultu tačku obratka ([Postavke](@/guide/set-up/setups.md)).
+4. Podesite mašinu, postprocesor, sirovac i nultu tačku radnog predmeta ([Postavke](@/guide/set-up/setups.md)).
 5. Dodajte operacije i generišite ih; pročitajte dijagnostiku.
 6. Pokrenite postprocesor ([Postprocesiranje](@/guide/check-and-post/posting.md)). Odbijanje je rezultat, a ne kvar: pročitajte ga ([Odbijanja](@/guide/reference/refusals.md)).
 7. Pročitajte G-kod. Izvršite probni hod s isključenim vretenom i podignutom osom Z, a zatim na upravljačkoj jedinici izvršite blok po blok prije rezanja materijala.

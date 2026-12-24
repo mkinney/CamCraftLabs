@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Instrumenta izveide un rediģēšana
 
-Atveriet {{ <icon name="tools" /> }} **Tools** lentes grupā Setup. Izvēlieties **New tool…**, piešķiriet instrumentam unikālu nosaukumu un izvēlieties tā tipu. Ievadiet tā griezējdaļas, griezējšķautņu, kāta, turētāja, ātruma un padeves vērtības. Izvēlieties **Add tool**, lai to saglabātu.
+Atveriet {{ <icon name="tools" /> }} **Tools** lentes grupā Setup. Izvēlieties **New tool…**, piešķiriet instrumentam unikālu nosaukumu un izvēlieties tā tipu. Ievadiet tā griezējdaļas, skaidrievu, kāta, turētāja, ātruma un padeves vērtības. Izvēlieties **Add tool**, lai to saglabātu.
 
 **Tools** atver atsevišķu logu **Tool library**, nevis dokojamu paneli. To var turēt atvērtu blakus skata logam, kamēr Properties rāda citu objektu. Vecās Tool library dokojamās cilnes vairs nav. Logu atver arī **View > Tool library…**. Lapā **Cutting tools** izvēlieties **Document**, lai redzētu uzdevuma instrumentus, vai **Catalog**, lai redzētu iebūvētos instrumentus. Instrumenta tipa un nosaukuma filtri attiecas uz abiem avotiem. **My library** rāda jūsu paša instrumentu komponentes (skatiet [Instrumentu komponentes un salikumi](#tool-components-and-stacks)).
 
@@ -128,9 +128,9 @@ Pirms ķermeņa importēšanas pievienojiet instrumentu. Cilnē **Body** izvēli
 
 Virpošanas turētājs izmanto radiālo un vārpstas virzienu un virsotnes punktu virpošanas koordinātu sistēmā. Izvirpošanas stienim var izvēlēties tā ķermeņa koordinātu sistēmu. Pirms ķermeņa lietošanas pārbaudiet priekšskatījumu un visus maināmās plāksnītes zonas iestatījumus.
 
-Importētā ķermenī var būt vairāki moduļu elementi. Sadaļā **Assembly** ir uzskaitīts katrs elements un tā nosauktās koordinātu sistēmas. Izvēlieties **Attach piece…**, lai pievienotu STEP, STL vai OBJ adapteri vai iespīlēšanas bloku. Ja lauki **Target CSYS** un **Piece CSYS** ir tukši, tiek pieprasīta automātiska saskare starp unikālu ISO 13399 `MCS` un `CSW` pāri. Lai atrisinātu neviennozīmīgu saskari, izvēlieties **Target piece** un ievadiet abu koordinātu sistēmu nosaukumus. Elementu sarakstā indeksi sākas no nulles. **Remove** noņem vienu elementu kā atsaucamu izmaiņu; pēdējo elementu ar to noņemt nevar.
+Importētā ķermenī var būt vairāki moduļu elementi. Sadaļā **Assembly** ir uzskaitīts katrs elements un tā nosauktās koordinātu sistēmas. Izvēlieties **Attach piece…**, lai pievienotu STEP, STL vai OBJ adapteri vai iespīlēšanas bloku. Ja lauki **Target CSYS** un **Piece CSYS** ir tukši, tiek pieprasīts automātisks salāgojums starp unikālu ISO 13399 `MCS` un `CSW` pāri. Lai atrisinātu neviennozīmīgu salāgojumu, izvēlieties **Target piece** un ievadiet abu koordinātu sistēmu nosaukumus. Elementu sarakstā indeksi sākas no nulles. **Remove** noņem vienu elementu kā atsaucamu izmaiņu; pēdējo elementu ar to noņemt nevar.
 
-STL un OBJ nesatur nosauktas STEP koordinātu sistēmas. Ja automātiskajai kopsalikuma izveidei nav piemērotu koordinātu sistēmu, izmantojiet piemērotus STEP modeļus ar nosauktām sistēmām vai tiešās novietošanas opcijas, kas pieejamas caur [MCP](@/guide/automate/mcp.md). CamCraft noraida trūkstošas vai neviennozīmīgas saskares, nevis min. Apvienotais ķermenis tiek saglabāts kopā ar projektu un instrumentu bibliotēku.
+STL un OBJ nesatur nosauktas STEP koordinātu sistēmas. Ja automātiskajai kopsalikuma izveidei nav piemērotu koordinātu sistēmu, izmantojiet piemērotus STEP modeļus ar nosauktām sistēmām vai tiešās novietošanas opcijas, kas pieejamas caur [MCP](@/guide/automate/mcp.md). CamCraft noraida trūkstošus vai neviennozīmīgus salāgojumus, nevis min. Apvienotais ķermenis tiek saglabāts kopā ar projektu un instrumentu bibliotēku.
 
 **Clear body** noņem lietotu ķermeni. Pēc tam frēzēšanas instruments atgriežas pie sava turētāja cilindra. Virpošanas instrumentam bez ķermeņa turētājs netiek vērtēts. Izlasiet operācijas brīdinājumus un [atteikumus](@/guide/reference/refusals.md).
 
@@ -253,7 +253,7 @@ Diviem dažādiem instrumentiem nevar būt viens un tas pats tieši norādīts n
 | `nothing to import` | Katrs importētais instruments jau sakrīt ar dokumentu. Izmaiņas nav vajadzīgas. |
 | `replace would remove tool` | Atstājiet šo instrumentu bibliotēkā vai piešķiriet nosauktajai operācijai citu instrumentu. |
 | Saglabāts vai importēts ķermenis neder | Izlabojiet instrumenta un ķermeņa izmērus vai novietojumu. Imports neko nepiemēro. |
-| Saskare (mate) trūkst vai nav viennozīmīga | Norādiet vajadzīgās koordinātu sistēmas (frames) un izvēlieties nosauktās mērķa un daļas koordinātu sistēmas. |
+| Salāgojuma (mate) trūkst vai tas nav viennozīmīgs | Norādiet vajadzīgās koordinātu sistēmas (frames) un izvēlieties nosauktās mērķa un daļas koordinātu sistēmas. |
 | `operation <operation>: is a left-hand tap, but this post script does not declare leftHandTapping ...` | Izmantojiet Haas postprocesoru, kas kreisās vītnes vītņurbi izvada kā G74. Ar jebkuru citu postprocesoru izmantojiet labās vītnes vītņurbi vai izgrieziet vītni citā veidā. |
 | `would both post as T` | Piešķiriet abiem nosauktajiem instrumentiem atšķirīgus vadības sistēmas numurus. |
 

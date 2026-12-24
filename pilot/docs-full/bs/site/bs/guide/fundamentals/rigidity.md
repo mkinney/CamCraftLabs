@@ -1,6 +1,6 @@
 +++
 title = "Krutost, vibracije i ugib"
-description = "Zašto dugi alati, tanki zidovi i labava stezanja daju loš rez i šta promijeniti."
+description = "Zašto dugi alati, tanke stijenke i labava stezanja daju loš rez i šta promijeniti."
 weight = 4
 +++
 
@@ -12,11 +12,11 @@ weight = 4
 
 ## Principi
 
-**Odnos dužine i prečnika alata.** Alat se savija poput konzole: ugib raste s trećom potencijom prepusta, a opada s četvrtom potencijom prečnika. Kod prepusta većeg od otprilike četiri prečnika alatu su potrebni lakši rezovi, a iznad otprilike šest potrebni su mu znatno lakši. Ugnut alat reže konusni zid, pa dio ostaje širi pri dnu nego pri vrhu.
+**Odnos dužine i prečnika alata.** Alat se savija poput konzole: ugib raste s trećom potencijom prepusta, a opada s četvrtom potencijom prečnika. Kod prepusta većeg od otprilike četiri prečnika alatu su potrebni lakši rezovi, a iznad otprilike šest potrebni su mu znatno lakši. Ugnut alat reže konusnu stijenku, pa dio ostaje širi pri dnu nego pri vrhu.
 
-**Tanki zidovi i dna.** Tanak zid izmiče od alata, vraća se i zatim se ponovo reže, što uzrokuje vibracije, lošu tačnost mjere i hrapavu površinu. Tanko dno ponaša se isto pod aksijalnim opterećenjem.
+**Tanke stijenke i dna.** Tanka stijenka izmiče od alata, vraća se i zatim se ponovo reže, što uzrokuje vibracije, lošu tačnost mjere i hrapavu površinu. Tanko dno ponaša se isto pod aksijalnim opterećenjem.
 
-**Ostavite materijal radi krutosti, a završnu obradu uradite posljednju.** Grubu obradu izvedite dok je dio još debeo, krut blok. Ostavite dodatak za obradu za završnu obradu, a tanke elemente izrežite na mjeru laganim završnim prolazom, po mogućnosti u nekoliko plitkih prolaza, tako da zid bude poduprt još neodrezanim materijalom ispod alata.
+**Ostavite materijal radi krutosti, a završnu obradu uradite posljednju.** Grubu obradu izvedite dok je dio još debeo, krut blok. Ostavite dodatak za obradu za završnu obradu, a tanke elemente izrežite na mjeru laganim završnim prolazom, po mogućnosti u nekoliko plitkih prolaza, tako da stijenka bude poduprta još neodrezanim materijalom ispod alata.
 
 **Pomjeranje dijela.** Rezanje oslobađa naprezanja u materijalu, a stezanje može deformisati tanak dio. Uobičajeni načini da se dio slegne jesu gruba obrada obje strane prije završne obrade bilo koje od njih te otpuštanje i lagano ponovno stezanje prije prolaza fine obrade.
 
@@ -26,11 +26,11 @@ weight = 4
 
 - **Stock to leave** na kartici Passes je dodatak za obradu koji ostaje za završnu obradu: gruba obrada zaustavlja se na toj udaljenosti od modela, a kasnija operacija to završava. Završnu obradu stavite posljednju po redoslijedu; pogledajte [Redoslijed operacija](@/guide/check-and-post/order-of-operations.md).
 - **Mostići na konturi** (broj, širina i visina mostića) drže dio koji se obrađuje po profilu spojenim s pripremkom dok se reže njegova vanjska kontura.
-- **Razmak između prolaza, dubina rezanja i zahvat** zadaju se za svaku operaciju, pa je lagani prolaz završne obrade na tankom zidu zasebna operacija s vlastitim postavkama.
+- **Razmak između prolaza, dubina rezanja i zahvat** zadaju se za svaku operaciju, pa je lagani prolaz završne obrade na tankoj stijenci zasebna operacija s vlastitim postavkama.
 - **Držači i prepust** pohranjuju se uz alat, a sudari s njima se provjeravaju ([Izbor alata](@/guide/fundamentals/tool-selection.md)).
 - **Workholding** i stezne naprave pripadaju postavci, a sudari sa steznom napravom se provjeravaju; pogledajte [Stezanje obratka](@/guide/set-up/workholding.md).
 
-CamCraft ne modelira ugib alata, savijanje dijela niti vibracije (chatter). Ne može vas upozoriti da je zid pretanak ili alat predug za neki rez. Ta procjena i provjera prvog reza su vaša odgovornost.
+CamCraft ne modelira ugib alata, savijanje dijela niti vibracije (chatter). Ne može vas upozoriti da je stijenka pretanka ili alat predug za neki rez. Ta procjena i provjera prvog reza su vaša odgovornost.
 
 ---
 

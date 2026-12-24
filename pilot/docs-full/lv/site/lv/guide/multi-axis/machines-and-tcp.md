@@ -20,7 +20,7 @@ Darbgalda apraksta faila `parts` koks norāda visas asis tādā secībā, kādā
 
 ## Darbgaldi ar galdu, galvu un sasveramu galvu
 
-- **Galds-galds vai tikai galds (abās pusēs balstīts sasverams rotācijas galds vai 4. ass galds).** Rotācijas ass griež sagatavi. Komplektā iekļautajiem `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` un `haas-vf2-hrt210.mch` katram ir viens A galds ap X. Parauga abās pusēs balstītajam sasveramajam rotācijas galdam `ac-trunnion-mach4.mch` ir A ap X, kas nes C planšaibu; tā skaitļi ir izdomāti. Detaļa atrodas uz rotācijas ass, tāpēc sagataves nulles punktam jāatrodas uz rotācijas ass viduslīnijas (skatiet [Indeksētā apstrāde](@/guide/multi-axis/indexed.md)).
+- **Galds-galds vai tikai galds (abās pusēs balstīts sasverams rotācijas galds vai 4. ass galds).** Rotācijas ass griež sagatavi. Komplektā iekļautajiem `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` un `haas-vf2-hrt210.mch` katram ir viens A galds ap X. Parauga abās pusēs balstītajam sasveramajam rotācijas galdam `ac-trunnion-mach4.mch` ir A ap X, kas nes C planšaibu; tā skaitļi ir izdomāti. Detaļa atrodas uz rotācijas ass, tāpēc darba koordinātu sistēmas nulles punktam jāatrodas uz rotācijas ass viduslīnijas (skatiet [Indeksētā apstrāde](@/guide/multi-axis/indexed.md)).
 - **Galva-galva vai sasverama galva.** Rotācijas asis nes vārpstu, tāpēc detaļa paliek nekustīga. `tilthead.mch` ir šāds: A ap X, tad B ap Y, tad galva, katra ass ierobežota līdz -120..120 grādiem.
 - **Virpošana-frēzēšana (piedziņas instrumenti).** `millturn.mch` ir C ass ap Z. Tā ir vārpstas rotācijas ass darbam ar piedziņas instrumentiem un rotācijas apstrādei, nevis sasvēršanai.
 

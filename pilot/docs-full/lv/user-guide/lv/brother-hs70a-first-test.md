@@ -88,7 +88,7 @@ M02
 | Opcija | Noklusējums | Izmēģiniet, kad |
 |---|---|---|
 | Skaitļu formāts | Decimālpunkts (`X12.5`) | Kvadrāts ir 1000 reižu par mazu vai vadības sistēma nepieņem punktu: izvēlieties Integer um (`X12500`) |
-| Sākuma punkts | `G92 X Y` | Vadības sistēma nepieņem `G92`: izvēlieties Work offset (sagataves nulles punkts) un iestatiet sagataves nullpunktu vadības sistēmā |
+| Sākuma punkts | `G92 X Y` | Vadības sistēma nepieņem `G92`: izvēlieties Work offset (darba koordinātu sistēmas nulles punkts) un iestatiet sagataves nullpunktu vadības sistēmā |
 | Rakstīt G21 / G20 | ieslēgts | Vadības sistēma nepieņem `G21` |
 | Rakstīt O rindu | ieslēgts | Vadības sistēma nepieņem `O` rindu failā |
 | Režīma izsaukšana | `M00` apstāšanās un piezīme | Esat pārliecinājies, ka `G210 U<n>` izsauc saglabātu režīmu |

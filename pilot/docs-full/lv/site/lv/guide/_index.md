@@ -19,13 +19,13 @@ Turpmākās sadaļas seko apstrādes uzdevumam no pirmā modeļa līdz NC progra
 
 Sadaļā [CAM pamati](@/guide/fundamentals/_index.md) izskaidroti apstrādes principi, kas ir šo soļu pamatā: padeves un griešanas ātrumi, griezējinstrumenti, stratēģija, stingrība, skaidas, virsmas kvalitāte, programmas pārbaude darbgaldā un postprocesori.
 
-Uzdevumu piemērus (plaknes frēzēšana, sagataves izveidošana taisnos leņķos divos uzstādījumos, kabatas, urbumi, virpošana, atkārtota izvade ar postprocesoru) skatiet lapā [Izplatītākās darba plūsmas](@/guide/getting-started/workflows.md).
+Uzdevumu piemērus (plakanfrēzēšana, sagataves izveidošana taisnos leņķos divos uzstādījumos, kabatas, urbumi, virpošana, atkārtota izvade ar postprocesoru) skatiet lapā [Izplatītākās darba plūsmas](@/guide/getting-started/workflows.md).
 
 Lapā [Griezējinstrumenti un instrumentu bibliotēkas](@/guide/set-up/tools.md) aprakstīta griezējinstrumentu izveide, turētāji, modulārie ķermeņi, numuri vadības sistēmā, kā arī bibliotēku imports un eksports.
 
 Lapā [MI izmantošana ar CamCraft](@/guide/automate/ai.md) izskaidrota pakalpojumu sniedzēja iestatīšana, ārējie aģenti, izstrādāti CAM uzdevumu piemēri, MI gājiena atsaukšana un izvades ar postprocesoru apstiprināšana.
 
-[Vārdnīcā](@/guide/reference/glossary.md) definēti CamCraft lietotie termini, piemēram, uzstādījums, sagataves nulles punkts, novecojis, nevēlama instrumenta iegriešanās detaļā un atteikums, un katram no tiem dota saite uz tā lapu.
+[Vārdnīcā](@/guide/reference/glossary.md) definēti CamCraft lietotie termini, piemēram, uzstādījums, darba koordinātu sistēmas nulles punkts, novecojis, nevēlama instrumenta iegriešanās detaļā un atteikums, un katram no tiem dota saite uz tā lapu.
 
 Sadaļā [Daudzasu apstrāde](@/guide/multi-axis/_index.md) aplūkota indeksētā 3+1 un 3+2 apstrāde, nepārtraukta 4 asu apstrāde, vienlaicīga 5 asu apstrāde, TCP un to pārbaudes.
 

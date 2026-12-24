@@ -21,9 +21,9 @@ Divas formulas, kas tos pārvērš darbgalda iestatījumos:
 - vārpstas ātrums: `n = Vc x 1000 / (pi x D)`, kur `Vc` ir m/min, `D` ir mm un `n` ir rpm (collu mērvienībās `n = Vc x 12 / (pi x D)`, kur `Vc` ir pēdās minūtē un `D` collās);
 - padeves ātrums: `vf = fz x z x n`, kur `z` ir zobu skaits.
 
-**Saskare.** Radiālā saskare (`ae`, sānu solis) ir tas, cik liela diametra daļa sāniski atrodas griezumā; aksiālā saskare (`ap`, griešanas dziļums) ir tas, cik dziļi. Liels aksiālais dziļums ar nelielu radiālo saskari ir parastais veids, kā izmantot visu instrumenta darba garumu.
+**Saskare.** Radiālā saskare (`ae`, sānu pielikšana) ir tas, cik liela diametra daļa sāniski atrodas griezumā; aksiālā saskare (`ap`, pielikšanas dziļums) ir tas, cik dziļi. Liels aksiālais dziļums ar nelielu radiālo saskari ir parastais veids, kā izmantot visu instrumenta darba garumu.
 
-**Skaidas retināšanās.** Ja radiālā saskare ir mazāka par pusi no diametra, katrs zobs iziet no griezuma, pirms tas ir noņēmis pilna biezuma skaidu. Faktiskā skaida ir plānāka nekā `fz`. Griezumam ar taisnleņķa malu šī attiecība ir `2 x sqrt(r - r^2)`, kur `r = ae / D`. Lai pie maza sānu soļa saglabātu paredzēto skaidas biezumu, palieliniet programmēto padevi ar šīs attiecības apgriezto lielumu. Kompensācijai ir robeža: pie ļoti maza sānu soļa koeficients strauji pieaug bez robežas, tāpēc tas tiek ierobežots.
+**Skaidas retināšanās.** Ja radiālā saskare ir mazāka par pusi no diametra, katrs zobs iziet no griezuma, pirms tas ir noņēmis pilna biezuma skaidu. Faktiskā skaida ir plānāka nekā `fz`. Griezumam ar perpendikulāru malu šī attiecība ir `2 x sqrt(r - r^2)`, kur `r = ae / D`. Lai pie mazas sānu pielikšanas saglabātu paredzēto skaidas biezumu, palieliniet programmēto padevi ar šīs attiecības apgriezto lielumu. Kompensācijai ir robeža: pie ļoti mazas sānu pielikšanas koeficients strauji pieaug bez robežas, tāpēc tas tiek ierobežots.
 
 **Iegremdēšanas un slīpās ieiešanas padeves.** Iegremdēšana noslogo instrumentu aksiāli, kur gala frēze ir visvājākā un skaidas nevar izkļūt, tāpēc iegremdēšanas padeve ir daudz mazāka par griešanas padevi. Slīpa vai spirālveida ieiešana sadala nolaišanos garākā trajektorijā.
 

@@ -5,10 +5,70 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 537,
-    "ok": 455,
-    "other_sense": 64,
+    "uses": 551,
+    "ok": 407,
+    "other_sense": 63,
     "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "a45a6149cc010c47",
+      "term": "material"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "a45a6149cc010c47",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e56744d6c29ea158",
+      "term": "path"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "path"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0a6aaadf6b265acc",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "869a79f6b870e5b4",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "869a79f6b870e5b4",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ab9f6b223548c52a",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "5ae587d257605dcb",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "a464299f676f1561",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ae977f0019338907",
+      "term": "wire"
+     },
      {
       "page": "agie-wire-edm.md",
       "hash": "ae977f0019338907",
@@ -16,8 +76,98 @@
      },
      {
       "page": "agie-wire-edm.md",
+      "hash": "b362be68c6ef8432",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "44f71002b3c6d8d0",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "path"
+     },
+     {
+      "page": "agie-wire-edm.md",
       "hash": "c578256a19f741f1",
       "term": "part"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "20ecf5527eb643b6",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "eec86cf4b437e507",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "eee89f26f9f15335",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "899526236cb2c506",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b932145603bfeca5",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "5a35deb0e96c5ddc",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "588ff92303976047",
+      "term": "wire"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "f4d267cb36d74d79",
+      "term": "path"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2a0fcda7a5874745",
+      "term": "drawing"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "cab65056f564a26a",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "dd7da52e744c3cb5",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "2e431e81935ac099",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "2e431e81935ac099",
+      "term": "path"
      },
      {
       "page": "brother-hs70a-first-test.md",
@@ -26,8 +176,58 @@
      },
      {
       "page": "brother-hs70a-first-test.md",
-      "hash": "61bc533ce3f46dae",
-      "term": "clamp"
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "5e9fdd99a905db4c",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "ab3938705d585464",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "e76696f36be046eb",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "a0889e9002e92bf8",
+      "term": "table"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9990ab6675bc5f66",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "c3bcd29299abfa52",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "3631bbb01b11319b",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "38878ab5d746d43f",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9708b171f12178e0",
+      "term": "wire"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "22e7eae5993d17e6",
+      "term": "material"
      },
      {
       "page": "contour-whole-model.md",
@@ -37,12 +237,37 @@
      {
       "page": "contour-whole-model.md",
       "hash": "eb7c2f71eaea8011",
-      "term": "finish"
+      "term": "material"
      },
      {
       "page": "contour-whole-model.md",
       "hash": "81d2c6f6d76b5bfb",
       "term": "part"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "5afdb394c1d8057f",
+      "term": "material"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "ff68ce31c13bea25",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "7ac364d711f0909c",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "164b2eb060595289",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "c34b671e8f098525",
+      "term": "table"
      },
      {
       "page": "milling-machine-simulator-2.md",
@@ -56,18 +281,53 @@
      },
      {
       "page": "milling-machine-simulator-2.md",
+      "hash": "0ecfffbf0a256114",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "2ecd4e6451e0a9cb",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a1e4c53dbf2fcac3",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
       "hash": "a1e4c53dbf2fcac3",
       "term": "axis"
      },
      {
       "page": "milling-machine-simulator-2.md",
-      "hash": "3d05c6325b038b38",
-      "term": "rapid"
+      "hash": "9ac7972612c87e0c",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "afc23801e6f72d92",
+      "term": "table"
      },
      {
       "page": "milling-machine-simulator-2.md",
       "hash": "f003271c7e599d2d",
       "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "abb60ef269c7d8e9",
+      "term": "table"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "badc9a9e8424f571",
+      "term": "table"
      },
      {
       "page": "probe.md",
@@ -76,13 +336,68 @@
      },
      {
       "page": "solidcraft-camcraft-mcp.md",
-      "hash": "a2b31a736f72dc2b",
-      "term": "slot"
+      "hash": "1ef40c506378d032",
+      "term": "path"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ffa187ea499c3888",
+      "term": "path"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "404939d7886ca063",
+      "term": "path"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "341a0aa6d0eaccc5",
+      "term": "path"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "849f6610982eeb54",
+      "term": "boundary"
      },
      {
       "page": "themes.md",
       "hash": "c9877f05b22cc307",
       "term": "part"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0d00903fff2f31bf",
+      "term": "dimension"
+     },
+     {
+      "page": "themes.md",
+      "hash": "0d00903fff2f31bf",
+      "term": "holder"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "boundary"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8cbfda86efc476c4",
+      "term": "dimension"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8cbfda86efc476c4",
+      "term": "drawing"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "87f038708e2a8d55",
+      "term": "table"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "7be11b928849a88e",
+      "term": "table"
      },
      {
       "page": "vendor-fixtures.md",
