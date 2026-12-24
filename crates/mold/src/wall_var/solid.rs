@@ -3,9 +3,10 @@
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::near::Round;
-use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part};
+use super::{LIKE_MOST, LIKE_SHARE, PARALLEL, Part, taper};
 use crate::sample::{Field, ball_fits, ball_fits_slid, dist};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
+use std::cell::OnceCell;
 
 /// True when sample `j` is on a wall of its own whose two skins are parallel and that is thinner
 /// than `t` by more than LIKE_SHARE: a ball there that fills `t` within FILLS fills that thinner
@@ -44,7 +45,9 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// as tall as it is wide. The width of a low rim is not: the plate goes on under the rim, and the
 /// part there is twice as tall as the rim is wide. Nor is the width of an end that is wider than
 /// it is tall: the end is as thick as it is tall (review of CamCraftLabs#1063).
-pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
+/// Behind a taper the part may be thicker across than END_SECTION: the plate runs on that way under
+/// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177).
+pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
     if region.iter().any(|&(i, t)| fills(p, i, t)) {
@@ -55,6 +58,8 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
     let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
     let round = Round::new(region.iter().map(|r| f.samples[r.0].p), most / 2.0);
     let in_region = member(f.samples.len(), region);
+    // Asked only where the section is too thick, and once.
+    let tapered = OnceCell::new();
     (0..f.samples.len())
         .filter(|&j| f.ball[j] >= FILLS * least && !in_region[j] && round.holds(f.samples[j].p))
         .any(|j| {
@@ -72,8 +77,10 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)]) -> bool {
                 let c = sub(s.p, scale(s.n, FILLS * t / 2.0));
                 // The thinnest section across: not thinner than the region, whose width is
                 // then the long side of a block, and not much thicker, as under a low rim.
-                let least = least_across(p, c, s.n);
-                least >= (1.0 - LIKE_SHARE) * t && least <= END_SECTION * t
+                let section = least_across(p, c, s.n);
+                section >= (1.0 - LIKE_SHARE) * t
+                    && (section <= END_SECTION * t
+                        || *tapered.get_or_init(|| taper::rises_to(p, region, least, pairs)))
             }
         })
 }
