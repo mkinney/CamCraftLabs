@@ -7,11 +7,11 @@ use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
-use crate::text::{sentences, t, tr};
+use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
-    hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs,
-    stock, summary, tapped, threads, tubes, walls, workhold,
+    holdways, hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small,
+    specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -56,6 +56,9 @@ pub struct Analysis {
     pub setup_plan: Vec<plan::Setup>,
     /// The plan in words: `top: cuts faces 0 and 3; held in a vise on faces 1 and 2 | right: ...`.
     pub setup_plan_text: String,
+    /// The ways to hold each setup, best first (CamCraftLabs#1084); parallel to `setup_plan`.
+    /// Information, not a finding: the score does not change.
+    pub hold_ways: Vec<Vec<holdways::Way>>,
     /// The titles of the rules that ran (CamCraftLabs#261).
     pub checks: Vec<String>,
     /// The plain summary; shown when there are no findings, for example `No problems found: all
@@ -117,6 +120,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, &acc, &set, s);
+    // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
+    let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
@@ -284,10 +289,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         checks,
         file: file.into(),
         score,
-        verdict: verdict(impossible, sheet.is_some(), score),
+        verdict: crate::verdict::verdict(impossible, sheet.is_some(), score),
         setups: set.len(),
         setups_text: setups_text(&setup_directions),
         setup_plan_text: plan::text(&setup_plan),
+        hold_ways,
         setup_plan,
         setup_directions,
         bbox_size: size,
@@ -311,17 +317,6 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
 
 const MATERIAL: &str = "MACH-MATERIAL";
 
-/// The verdict of the score; a bent sheet part adds that it is better made another way
-/// (CamCraftLabs#314).
-fn verdict(impossible: bool, sheet: bool, score: f64) -> String {
-    let v = plain_verdict(impossible, score);
-    if sheet {
-        tr!("verdict.sheet", verdict = v)
-    } else {
-        v
-    }
-}
-
 /// The title of a rule in rules.json; the id when the table has no such rule.
 fn title(r: &Rules, id: &str) -> String {
     r.rules
@@ -338,19 +333,6 @@ pub fn sort_deductions(d: &mut [Deduction]) {
             .then(a.severity.cmp(&b.severity))
             .then(a.rule_id.cmp(&b.rule_id))
     });
-}
-
-fn plain_verdict(impossible: bool, score: f64) -> String {
-    let id = if impossible {
-        "verdict.impossible"
-    } else if score >= 90.0 {
-        "verdict.easy"
-    } else if score >= 70.0 {
-        "verdict.moderate"
-    } else {
-        "verdict.hard"
-    };
-    t(id).into()
 }
 
 /// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule

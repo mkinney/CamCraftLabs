@@ -124,7 +124,7 @@ fn casting_part_text_stays_in_the_catalog() {
         .iter()
         .filter(|(id, _)| id.starts_with("cast_part."))
     {
-        for language in ["", "unknown", "de"] {
+        for language in ["", "unknown", "xx"] {
             assert_eq!(CATALOGS.text(language, id), *english, "{id}");
         }
     }

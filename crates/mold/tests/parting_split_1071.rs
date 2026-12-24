@@ -66,6 +66,7 @@ fn join(b: &mut Brep, faces: [usize; 2], p: V, q: V) {
         a: p,
         b: q,
         mid: scale([p[0] + q[0], p[1] + q[1], p[2] + q[2]], 0.5),
+        normals: None,
     });
 }
 

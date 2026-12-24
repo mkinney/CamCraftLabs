@@ -360,7 +360,7 @@ fn a_text_is_filled_and_an_unknown_language_gives_english() {
         "D8.00 boss with a D4.00 hole"
     );
     assert_eq!(
-        CATALOGS.text("de", "corner.sharp.measure"),
+        CATALOGS.text("xx", "corner.sharp.measure"),
         "inside radius 0 mm"
     );
 }

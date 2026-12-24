@@ -70,7 +70,7 @@ pub fn rows_of(text: &str, max: usize) -> Vec<String> {
 /// `text` as a sentence (a "." added when it has no end mark), in the rows it needs, at most
 /// `max`.
 pub fn sentence(text: &str, max: usize) -> Vec<String> {
-    let end = if text.ends_with(['.', '!', '?']) {
+    let end = if text.ends_with(['.', '!', '?', '。', '！', '？']) {
         ""
     } else {
         "."

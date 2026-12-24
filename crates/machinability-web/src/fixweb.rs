@@ -3,7 +3,7 @@
 //! gives the changed STEP with the findings that are gone. Nothing is given unless the changed
 //! part passes the checks. Provenance: our own code on the machinability crate's fix module.
 
-use crate::report::{answer, error, settings};
+use crate::report::{answer, error, in_language, settings};
 use crate::{fillet, step};
 use machinability::fix::{self, Pick};
 use serde::Deserialize;
@@ -39,8 +39,12 @@ fn pick(r: &Request) -> Result<Pick, String> {
 fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
     let r: Request = serde_json::from_str(request).map_err(|e| format!("fix request: {e}"))?;
     let options = r.options.as_ref().map(Value::to_string).unwrap_or_default();
-    let s = settings(&options)?;
-    let pick = pick(&r)?;
+    in_language(&options, || fixed(name, text, &r, &options))
+}
+
+fn fixed(name: &str, text: &str, r: &Request, options: &str) -> Result<Value, String> {
+    let s = settings(options)?;
+    let pick = pick(r)?;
     let radius = r.radius.unwrap_or_else(|| fix::default_radius(&s));
     if !(radius.is_finite() && radius > 0.0 && radius <= 100.0) {
         return Err("the radius must be above 0 and at most 100 mm".into());

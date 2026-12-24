@@ -32,6 +32,7 @@ mod collected {
 mod abrupt;
 mod axis;
 pub mod boss_gaps;
+mod boss_height;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
@@ -51,6 +52,9 @@ pub mod corners;
 pub mod data;
 pub mod data_texts;
 pub mod draft;
+mod edge_normals;
+#[cfg(test)]
+mod edge_normals_tests;
 pub mod epoxy;
 mod faceids;
 pub mod fit;
@@ -106,6 +110,7 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+mod round_radius;
 mod rounds;
 pub mod rubber;
 mod rubber_flat;
@@ -124,6 +129,8 @@ pub mod shape;
 mod shape_turn;
 mod sharp;
 mod sharp_cubic;
+#[cfg(test)]
+mod sharp_edge_tests;
 pub mod shop;
 pub mod shutoff;
 pub mod side_action;
@@ -148,6 +155,7 @@ pub mod wall_var;
 pub mod walls;
 mod warp;
 mod weld;
+mod whole_round;
 
 pub use check::{Check, check};
 pub use settings::Settings;

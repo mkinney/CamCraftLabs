@@ -13,7 +13,7 @@ use crate::rubber_flat::strip_under;
 use crate::rubber_tip::tips;
 use crate::rules::Rules;
 use crate::sample::dist;
-use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
+use crate::topo::{cluster, is_concave_edge, is_sharp_edge, middle, near, pair};
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, dot, len, unit};
 
@@ -56,8 +56,8 @@ fn wedge_deg(a: &Face, b: &Face, p: V) -> Option<f64> {
 }
 
 /// True when `a` and `b` meet at an angle at `p` and form an outside (convex) edge.
-fn outside_edge(a: &Face, b: &Face, p: V) -> bool {
-    is_sharp(a, b, p) && !is_concave(a, b, p)
+fn outside_edge(e: &Edge, a: &Face, b: &Face) -> bool {
+    is_sharp_edge(e, a, b) && !is_concave_edge(e, a, b)
 }
 
 /// The knife edges of the part: `flat_min` is the least flat in mm, `wedge_max` the widest wedge
@@ -69,7 +69,7 @@ pub fn find(brep: &Brep, flat_min: f64, wedge_max: f64) -> Vec<Knife> {
         .filter(|&i| {
             let e = &brep.edges[i];
             pair(brep, e).is_some_and(|(a, b)| {
-                outside_edge(a, b, e.mid)
+                outside_edge(e, a, b)
                     && wedge_deg(a, b, e.mid).is_some_and(|w| w < wedge_max - 1e-6)
             })
         })
@@ -173,7 +173,7 @@ fn narrow_flat(brep: &Brep, f: &Face, flat_min: f64, wedge_max: f64) -> Option<K
                 (false, true) => a,
                 _ => return None,
             };
-            outside_edge(f, other, e.mid).then_some((i, e, other))
+            outside_edge(e, f, other).then_some((i, e, other))
         })
         .collect();
     let reach = 2.0 * width + MESH_OFF;

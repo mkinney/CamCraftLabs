@@ -1,4 +1,4 @@
-//! The German catalog (text/de.rs; CamCraftLabs#711): every English text has a German one, and
+//! The German catalog (locales/de/; CamCraftLabs#711): every English text has a German one, and
 //! each German text keeps the limits of the place that shows it, the words a user types and the
 //! names of the plugin's own buttons.
 //! Provenance: our own tests.

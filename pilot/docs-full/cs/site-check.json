@@ -1,0 +1,101 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "cs": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7638,
+    "ok": 6677,
+    "other_sense": 944,
+    "violations": [
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2fa7aa67b84747a9",
+      "term": "block"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "11ea814649d84283",
+      "term": "multi-axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e9541d32a1b25af4",
+      "term": "turning"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "roughing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c52e74bf06f6b4ec",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c52e74bf06f6b4ec",
+      "term": "stepdown"
+     }
+    ]
+   }
+  }
+ }
+}

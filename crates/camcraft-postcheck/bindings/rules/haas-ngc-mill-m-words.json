@@ -1,0 +1,6 @@
+{
+  "control": "haas-ngc-mill",
+  "rules": [
+    {"check": "m-words", "limit": {"max": 1}, "severity": "error", "fact": {"subject": "M-code", "qualifier": "", "predicate": "same_block", "object": "maximum one M-code allowed per block", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 467}}
+  ]
+}

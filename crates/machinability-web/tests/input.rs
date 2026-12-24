@@ -275,6 +275,12 @@ fn an_inside_out_part_reads_like_the_original() {
                 turned += 1;
             }
         }
+        for (ea, eb) in a.edges.iter().zip(&b.edges) {
+            let (na, nb) = (ea.normals.expect("normals"), eb.normals.expect("normals"));
+            for (x, y) in na.iter().flatten().zip(nb.iter().flatten()) {
+                assert!((x - y).abs() < 1e-6, "edge normals {na:?} {nb:?}");
+            }
+        }
         assert!(
             turned > 0,
             "{name}: the flip did not reach the inside-out branch"
