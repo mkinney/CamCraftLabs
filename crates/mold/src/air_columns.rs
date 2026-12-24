@@ -4,6 +4,7 @@
 //! Provenance: our own geometry. The way out is the widest-path form of Dijkstra's algorithm
 //! (published 1959): the path to the open whose lowest passage is the highest.
 
+use crate::air_mesh::{WELD_MM, crossing, left, snap};
 use crate::voxels::Item;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, Tri, V, len, sub};
@@ -15,11 +16,10 @@ const STEPS: f64 = 200.0;
 const LEAST_STEP_MM: f64 = 0.05;
 /// Two heights closer than this are one, mm.
 const SAME_MM: f64 = 1e-7;
+/// A column counts as this far off its line for a crown, along X and Y, mm.
+const ASIDE_MM: [f64; 2] = [1e-6, 1e-8];
 /// More than this share of columns that the mesh does not close: the mesh has holes.
 const BAD_SHARE: f64 = 0.005;
-
-/// Vertices are one across faces on a grid of this size, mm.
-pub(crate) const WELD_MM: f64 = 1e-4;
 
 /// The share of the mesh's edge length that has a triangle on one side only: 0 when it is closed.
 pub(crate) fn open_share(brep: &Brep) -> f64 {
@@ -87,14 +87,18 @@ pub(crate) struct Columns {
 }
 
 impl Columns {
-    /// The columns of a part whose pour rises along +Z. None when the mesh is not closed.
+    /// The columns of a part whose pour rises along +Z, from a mesh of `air_mesh::join`. None when
+    /// the mesh is not closed.
     pub fn new(mesh: &Mesh, side: Side) -> Option<Columns> {
         let size = [mesh.hi[0] - mesh.lo[0], mesh.hi[1] - mesh.lo[1]];
-        let step = (size[0].max(size[1]) / STEPS).max(LEAST_STEP_MM);
+        let step = snap((size[0].max(size[1]) / STEPS).max(LEAST_STEP_MM));
         let n = size.map(|s| (s / step).ceil() as usize + 3);
-        // One column of free space on each side, and an odd shift that keeps the lines off the
-        // mesh's edges.
-        let at = [mesh.lo[0] - step * 0.990_731, mesh.lo[1] - step * 0.989_457];
+        // One column of free space on each side. The odd shift keeps most lines off the mesh's
+        // edges; `crossing` decides for the others.
+        let at = [
+            snap(mesh.lo[0] - step * 0.990_731),
+            snap(mesh.lo[1] - step * 0.989_457),
+        ];
         let mut c = Columns {
             step,
             n,
@@ -149,29 +153,29 @@ impl Columns {
         self.at[axis] + i as f64 * self.step
     }
 
-    /// The first and the last grid line of `axis` between `a` and `b`.
+    /// The first grid line of `axis` at `x` or past it. The lines and the mesh are on one lattice,
+    /// so the comparison is exact.
+    fn first_line(&self, axis: usize, x: f64) -> usize {
+        let mut i = ((x - self.at[axis]) / self.step).ceil().max(0.0) as usize;
+        while i > 0 && self.line(axis, i - 1) >= x {
+            i -= 1;
+        }
+        while self.line(axis, i) < x {
+            i += 1;
+        }
+        i
+    }
+
+    /// The grid lines of `axis` from `a` to before `b`.
     fn lines(&self, axis: usize, a: f64, b: f64) -> std::ops::Range<usize> {
-        let to = |x: f64| ((x - self.at[axis]) / self.step).ceil().max(0.0) as usize;
-        to(a)..to(b).min(self.n[axis])
+        self.first_line(axis, a)..self.first_line(axis, b).min(self.n[axis])
     }
 
     /// Adds the points where the columns cross the triangle: height, face, and whether the
     /// column leaves the part there.
     fn cross(&self, t: &Tri, hits: &mut [Vec<(f64, usize, bool)>]) {
-        let p = [t.a, t.b, t.c];
-        let area = |a: V, b: V, x: f64, y: f64| {
-            // One order for the two ends of an edge, so that its two triangles agree on a point.
-            let swap = (a[0], a[1]) > (b[0], b[1]);
-            let (s, e) = if swap { (b, a) } else { (a, b) };
-            let d = (e[0] - s[0]) * (y - s[1]) - (e[1] - s[1]) * (x - s[0]);
-            if swap { -d } else { d }
-        };
-        let whole = area(p[0], p[1], p[2][0], p[2][1]);
-        if whole == 0.0 {
-            return;
-        }
         let ends = |k: usize| {
-            let v = p.map(|q| q[k]);
+            let v = [t.a[k], t.b[k], t.c[k]];
             (
                 v.iter().copied().fold(f64::MAX, f64::min),
                 v.iter().copied().fold(f64::MIN, f64::max),
@@ -180,16 +184,38 @@ impl Columns {
         let (x, y) = (ends(0), ends(1));
         for i in self.lines(0, x.0, x.1) {
             for j in self.lines(1, y.0, y.1) {
-                let (px, py) = (self.line(0, i), self.line(1, j));
-                let w = [(1, 2), (2, 0), (0, 1)].map(|(a, b)| area(p[a], p[b], px, py));
-                let sum = w[0] + w[1] + w[2];
-                let inside = w.iter().all(|v| *v > 0.0) || w.iter().all(|v| *v < 0.0);
-                if inside && sum != 0.0 {
-                    let z = (0..3).map(|k| w[k] * p[k][2]).sum::<f64>() / sum;
-                    hits[i * self.n[1] + j].push((z, t.face, whole > 0.0));
+                if let Some((z, leaves)) = crossing(t, [self.line(0, i), self.line(1, j)]) {
+                    hits[i * self.n[1] + j].push((z, t.face, leaves));
                 }
             }
         }
+    }
+
+    /// The last column before the point where the edge from `a` to `b` crosses line `j` of the
+    /// other axis, near `x` along `axis`. It agrees with `cross` on every tie.
+    fn slot(&self, axis: usize, j: usize, (a, b): (V, V), x: f64) -> usize {
+        // The way up the other axis has the smaller X on its left, but the smaller Y on its right.
+        let (a, b) = if a[1 - axis] < b[1 - axis] {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        let before = |i: usize| {
+            let mut p = [self.line(axis, i), self.line(1 - axis, j)];
+            if axis == 1 {
+                p.swap(0, 1);
+            }
+            left(a, b, p) == (axis == 0)
+        };
+        let last = self.n[axis] - 1;
+        let mut i = (((x - self.at[axis]) / self.step).max(0.0) as usize).min(last);
+        while i > 0 && !before(i) {
+            i -= 1;
+        }
+        while i < last && before(i + 1) {
+            i += 1;
+        }
+        i
     }
 
     /// Adds the triangle's cut with each vertical plane of the grid that runs along `axis`, as
@@ -200,29 +226,26 @@ impl Columns {
         let high = p.iter().map(|q| q[across]).fold(f64::MIN, f64::max);
         for j in self.lines(across, low, high) {
             let y = self.line(across, j);
-            let mut ends: Vec<[f64; 2]> = Vec::with_capacity(2);
+            let mut ends: Vec<([f64; 2], usize)> = Vec::with_capacity(2);
             for (a, b) in [(0, 1), (1, 2), (2, 0)] {
                 let (a, b) = (p[a], p[b]);
-                if (a[across] < y) != (b[across] < y) {
+                if (a[across] <= y) != (b[across] <= y) {
                     let k = (y - a[across]) / (b[across] - a[across]);
-                    ends.push([a[axis] + k * (b[axis] - a[axis]), a[2] + k * (b[2] - a[2])]);
+                    let x = a[axis] + k * (b[axis] - a[axis]);
+                    let slot = self.slot(axis, j, (a, b), x);
+                    ends.push(([x, a[2] + k * (b[2] - a[2])], slot));
                 }
             }
-            let [mut s, mut e] = ends[..] else { continue };
+            let [(mut s, from), (mut e, to)] = ends[..] else {
+                continue;
+            };
             if s[0] > e[0] {
                 (s, e) = (e, s);
             }
-            let slot = |x: f64| ((x - self.at[axis]) / self.step).floor().max(0.0) as usize;
-            let height = |x: f64| {
-                let run = e[0] - s[0];
-                if run <= 0.0 {
-                    s[1]
-                } else {
-                    s[1] + (e[1] - s[1]) * ((x - s[0]) / run).clamp(0.0, 1.0)
-                }
-            };
-            for i in slot(s[0])..=slot(e[0]).min(self.n[axis] - 1) {
-                let steep = slot(s[0]) == slot(e[0]);
+            let steep = from == to || s[0] == e[0];
+            let height =
+                |x: f64| s[1] + (e[1] - s[1]) * ((x - s[0]) / (e[0] - s[0])).clamp(0.0, 1.0);
+            for i in from.min(to)..=from.max(to) {
                 let (z0, z1) = if steep {
                     (s[1], e[1])
                 } else {
@@ -320,13 +343,14 @@ impl Columns {
         round.len() == 4 && round.iter().all(|(o, _)| near(*o).len() >= 3)
     }
 
-    /// The columns within `r` of the point along X and along Y: where each one stands, and its spans.
+    /// The columns within `r` of the point along X and along Y: where each one stands, and its
+    /// spans. The place is moved a little to the side that `air_mesh::left` takes on a tie.
     pub fn columns_near(&self, p: V, r: f64) -> Vec<([f64; 2], std::ops::Range<usize>)> {
         let mut near = Vec::new();
         for i in self.lines(0, p[0] - r, p[0] + r) {
             for j in self.lines(1, p[1] - r, p[1] + r) {
                 let k = i * self.n[1] + j;
-                let at = [self.line(0, i), self.line(1, j)];
+                let at = [self.line(0, i) + ASIDE_MM[0], self.line(1, j) + ASIDE_MM[1]];
                 near.push((at, self.first[k]..self.first[k + 1]));
             }
         }

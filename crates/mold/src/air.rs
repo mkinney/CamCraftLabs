@@ -7,6 +7,7 @@
 
 use crate::air_columns::{Columns, Side, open_share};
 use crate::air_crowns::{Crown, crowns};
+use crate::air_mesh::join;
 use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{HitSpec, hit};
 use crate::mesh::frame;
@@ -86,13 +87,15 @@ pub struct Air {
     pub report: Report,
 }
 
-/// The part turned so that `up` is +Z, and the axes that turn a point back.
+/// The part turned so that `up` is +Z, its shared vertices joined, and the axes that turn a point
+/// back.
 fn turned(brep: &Brep, up: V) -> Result<(Brep, [V; 3]), String> {
     let (u, v, w) = frame(up)?;
     let mut b = brep.clone();
     for p in b.faces.iter_mut().flat_map(|f| f.vertices.iter_mut()) {
         *p = [dot(*p, u), dot(*p, v), dot(*p, w)];
     }
+    join(&mut b);
     Ok((b, [u, v, w]))
 }
 

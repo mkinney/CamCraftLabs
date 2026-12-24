@@ -349,7 +349,7 @@ Each pocket has the faces of its roof, its height and its volume. A hole in the 
     mold air data/mold/examples/blind-pocket.brep.json                     # pocket down: 3.60 cm3 stay in the silicone pour
     mold air data/mold/examples/blind-pocket.brep.json --silicone-up -z    # pocket up: none
 
-The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and the master as clear of the board: a pocket that lies flat on the board gets no silicone at all. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about one per cent for a pocket of ordinary size, and less good for a very narrow one.
+The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and the master as clear of the board: a pocket that lies flat on the board gets no silicone at all. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about two per cent for a pocket of ordinary size, and less good for a very narrow one.
 
 ## Rotational molding
 

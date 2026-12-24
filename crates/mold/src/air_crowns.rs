@@ -3,7 +3,8 @@
 //! a grid column only where no surface of the part stands between the two.
 //! Provenance: our own geometry.
 
-use crate::air_columns::{Columns, Side, Span, WELD_MM};
+use crate::air_columns::{Columns, Side, Span};
+use crate::air_mesh::WELD_MM;
 use machinability::geom::{Mesh, Tri, V, add, scale, sub};
 use std::collections::HashMap;
 
