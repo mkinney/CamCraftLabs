@@ -11,6 +11,7 @@
 //! Apache-2.0), `cargo-fuzz` and `libfuzzer-sys` (MIT or Apache-2.0).
 
 pub mod bytes;
+pub mod describe;
 pub mod gen2d;
 pub mod guard;
 pub mod mesh;
