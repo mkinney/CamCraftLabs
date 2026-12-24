@@ -9,7 +9,8 @@ use common::data;
 use machinability::brep::Brep;
 use machinability::geom::scale;
 use mold::bosses::{Boss, find};
-use turned_boss::{PLAIN, Part, Post, Top, beside_wall, part, wall, with_flat};
+use turned_boss::cut::{Cut, Shape, cut};
+use turned_boss::{PLAIN, Part, Post, Top, beside_wall, part, wall, with_flat, with_rib};
 
 fn load(name: &str) -> Brep {
     machinability::reader::load(&data(name)).expect("part")
@@ -248,6 +249,82 @@ fn a_post_on_a_boss_does_not_raise_it_and_keeps_the_finding_of_the_wall() {
                     g.iter().any(|w| w.contains("D10.00 boss stands 1.50 mm")),
                     "{p:?}, a wall of {rise} mm: {g:?}"
                 );
+            }
+        }
+    }
+}
+
+/// A slot or a flat that is cut through the post and on into the boss: its side is one plane on
+/// both, and it meets the cylinder of the boss at an outside edge. With that plane taken for the
+/// top, a 6 mm boss was 14 mm high and lost its finding. A side that leans does the same.
+#[test]
+fn a_cut_through_the_post_into_the_boss_does_not_raise_it() {
+    let shapes = [
+        (Shape::Slot(1.5), Post::Round(3.0)),
+        (Shape::Slot(1.5), Post::Drafted(3.0)),
+        (Shape::Flat(2.5), Post::Round(3.5)),
+        (Shape::Flat(2.5), Post::Drafted(3.5)),
+    ];
+    for (shape, post) in shapes {
+        for top in [Top::Sharp, Top::Round(0.5), Top::Chamfer(0.5)] {
+            for (deep, lean) in [(1.0, 0.0), (1.0, 3.0), (1.0, 10.0), (2.0, 0.0)] {
+                for reversed in [false, true] {
+                    for edges_back in [false, true] {
+                        let c = Cut { shape, deep, lean };
+                        let p = Part {
+                            height: 6.0,
+                            top,
+                            post: Some(post),
+                            reversed,
+                            edges_back,
+                            ..PLAIN
+                        };
+                        let b = cut(&p, &c);
+                        let x = boss(&b, &p);
+                        assert!((x.height - 6.0).abs() < 1e-6, "{p:?} {c:?}: {}", x.height);
+                        assert!((x.at[2] - 5.0).abs() < 1e-6, "{p:?} {c:?}: {:?}", x.at);
+                        for rise in [3.1, 6.0] {
+                            let g = gaps(&wall(b.clone(), &p, 1.5, rise));
+                            assert!(
+                                g.iter().any(|w| w.contains("D10.00 boss stands 1.50 mm")),
+                                "{p:?} {c:?}, a wall of {rise} mm: {g:?}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A boss with a fillet all round its foot stands on no plane at the end of its cylinder: its
+/// height goes down to the floor, over the fillet. The wall of its drafted hole, which goes on down through the plate, is no part of its height.
+#[test]
+fn a_drafted_hole_does_not_lengthen_a_boss_with_a_filleted_foot() {
+    for (top, hole) in [
+        (Top::Sharp, 2.0),
+        (Top::Round(0.5), 2.0),
+        (Top::Chamfer(0.5), 2.0),
+        (Top::Rim(3.5), 3.5),
+    ] {
+        for (reversed, edges_back) in [(false, false), (true, false), (false, true), (true, true)] {
+            let p = Part {
+                height: 6.0,
+                foot: 0.5,
+                top,
+                hole: Some(hole),
+                drafted: true,
+                reversed,
+                edges_back,
+                ..PLAIN
+            };
+            let b = with_rib(&p, 3.0);
+            let x = boss(&b, &p);
+            assert!((x.height - 6.0).abs() < 1e-6, "{p:?}: {}", x.height);
+            assert!((x.at[2] - 5.0).abs() < 1e-6, "{p:?}: {:?}", x.at);
+            for rise in [3.1, 6.0] {
+                let g = gaps(&wall(b.clone(), &p, 1.5, rise));
+                assert_eq!(g.len(), 1, "{p:?}, a wall of {rise} mm: {g:?}");
             }
         }
     }

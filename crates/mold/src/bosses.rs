@@ -161,7 +161,7 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
             .map(|h| h.radius)
             .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
         // Over the edge at the top, from the plane it stands on (CamCraftLabs#1112).
-        let (low, high) = boss_height::span(brep, &g, &stands, &joined);
+        let (low, high) = boss_height::span(brep, &g, &stands);
         let at = add(
             sub(g.origin, scale(g.axis, dot(g.origin, g.axis))),
             scale(g.axis, (low + high) / 2.0),

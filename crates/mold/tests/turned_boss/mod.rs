@@ -4,6 +4,8 @@ use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, scale, sub};
 use std::f64::consts::TAU;
 
+pub mod cut;
+
 /// The turns of the mesh; a multiple of 4, so that it has a point at the lowest side of a slope.
 const N: usize = 48;
 
@@ -19,6 +21,8 @@ pub enum Top {
     Dome,
     /// A second plate, this much wider than the boss.
     Flange(f64),
+    /// A full round rim round a hole of this radius (the hole of the part).
+    Rim(f64),
 }
 
 /// A thinner post that stands on the flat top of the boss, `POST` high.
@@ -42,6 +46,10 @@ pub struct Part {
     pub top: Top,
     /// The radius of a cylindrical hole down to the plate.
     pub hole: Option<f64>,
+    /// The hole is drafted instead (a cone, 0.3 mm narrower at its end) and goes through the plate.
+    pub drafted: bool,
+    /// The radius of the fillet at the foot of the boss, or 0.
+    pub foot: f64,
     pub post: Option<Post>,
     /// How far the plate leans, in degrees, about the Y axis.
     pub lean: f64,
@@ -56,6 +64,8 @@ pub const PLAIN: Part = Part {
     height: 10.0,
     top: Top::Sharp,
     hole: None,
+    drafted: false,
+    foot: 0.0,
     post: None,
     lean: 0.0,
     reversed: false,
@@ -85,11 +95,26 @@ pub fn part(p: &Part) -> Brep {
     };
     // Each face is a run of rings, from the bottom of the plate outward and up to the top.
     let mut runs: Vec<(&str, Vec<Ring>)> = vec![
-        ("plane", vec![(0.0, 0.0), (PLATE, 0.0)]),
+        (
+            "plane",
+            vec![
+                (if p.drafted { inner - 0.3 } else { 0.0 }, 0.0),
+                (PLATE, 0.0),
+            ],
+        ),
         ("cylinder", vec![(PLATE, 0.0), (PLATE, FLOOR)]),
-        ("plane", vec![(PLATE, FLOOR), (r, FLOOR)]),
+        ("plane", vec![(PLATE, FLOOR), (r + p.foot, FLOOR)]),
     ];
-    let mut side = |to: f64| runs.push(("cylinder", vec![(r, FLOOR), (r, to)]));
+    if p.foot > 0.0 {
+        let arc = (0..=8).map(|i| f64::from(i) * TAU / 32.0).map(|a| {
+            (
+                r + p.foot * (1.0 - a.sin()),
+                FLOOR + p.foot * (1.0 - a.cos()),
+            )
+        });
+        runs.push(("torus", arc.collect()));
+    }
+    let mut side = |to: f64| runs.push(("cylinder", vec![(r, FLOOR + p.foot), (r, to)]));
     match p.top {
         Top::Sharp => side(end),
         Top::Round(e) => {
@@ -103,6 +128,13 @@ pub fn part(p: &Part) -> Brep {
         Top::Dome => {
             side(end - r);
             runs.push(("sphere", arc(r)));
+        }
+        Top::Rim(h) => {
+            let e = (r - h) / 2.0;
+            side(end - e);
+            let rim = (0..=16).map(|i| f64::from(i) * TAU / 32.0);
+            let rim = rim.map(|a| (r - e + e * a.cos(), end - e + e * a.sin()));
+            runs.push(("torus", rim.collect()));
         }
         Top::Flange(w) => {
             side(end);
@@ -118,7 +150,9 @@ pub fn part(p: &Part) -> Brep {
     if last.0 > inner + 1e-9 {
         runs.push(("plane", vec![last, (inner, last.1)]));
     }
-    if inner > 0.0 {
+    if p.drafted {
+        runs.push(("cone", vec![(inner, last.1), (inner - 0.3, 0.0)]));
+    } else if inner > 0.0 {
         runs.push(("cylinder", vec![(inner, last.1), (inner, FLOOR)]));
         runs.push(("plane", vec![(inner, FLOOR), (0.0, FLOOR)]));
     }
@@ -188,6 +222,19 @@ fn stand(runs: &mut Vec<(&str, Vec<Ring>)>, post: Post, edge: Ring) -> Ring {
     (top, end)
 }
 
+/// The normal of a triangle of `f`, twice as long as its area.
+fn twice(f: &Face, t: &[usize; 3]) -> V {
+    let [a, b, c] = t.map(|v| f.vertices[v]);
+    cross(sub(b, a), sub(c, a))
+}
+
+fn area(f: &Face) -> f64 {
+    f.triangles
+        .iter()
+        .map(|t| dot(twice(f, t), twice(f, t)).sqrt() / 2.0)
+        .sum()
+}
+
 fn face(
     id: usize,
     kind: &str,
@@ -218,24 +265,17 @@ fn face(
             f.triangles.extend([[a, b, c], [a, c, d]]);
         }
     }
-    let twice = |t: &[usize; 3]| {
-        let [a, b, c] = t.map(|v| f.vertices[v]);
-        cross(sub(b, a), sub(c, a))
-    };
     // A ring of no radius (the middle of a disc) gives triangles of no area.
-    f.triangles.retain(|t| dot(twice(t), twice(t)) > 1e-18);
-    let twice = |t: &[usize; 3]| {
-        let [a, b, c] = t.map(|v| f.vertices[v]);
-        cross(sub(b, a), sub(c, a))
-    };
-    f.area = f
-        .triangles
-        .iter()
-        .map(|t| dot(twice(t), twice(t)).sqrt() / 2.0)
-        .sum();
+    let mut triangles = std::mem::take(&mut f.triangles);
+    triangles.retain(|t| dot(twice(&f, t), twice(&f, t)) > 1e-18);
+    f.triangles = triangles;
+    f.area = area(&f);
     match kind {
         "plane" => {
-            let n = f.triangles.iter().fold([0.0; 3], |s, t| add(s, twice(t)));
+            let n = f
+                .triangles
+                .iter()
+                .fold([0.0; 3], |s, t| add(s, twice(&f, t)));
             f.normal = scale(n, 1.0 / dot(n, n).sqrt());
             // Far from the boss, as in a CAD file that starts a plane in a corner.
             f.origin = f.vertices.first().copied();
@@ -313,6 +353,39 @@ pub fn wall(mut b: Brep, p: &Part, gap: f64, rise: f64) -> Brep {
             [x, 20.0, low],
         ],
         triangles: vec![[0, 1, 2], [0, 2, 3]],
+    });
+    b
+}
+
+/// The part with a rib that runs into the boss: only the top of the rib, `rise` above the plate. A
+/// boss with a fillet all round its foot is found by it.
+pub fn with_rib(p: &Part, rise: f64) -> Brep {
+    let mut b = part(p);
+    let (id, z) = (b.faces.len(), FLOOR + rise);
+    let at = |x: f64, y: f64| [p.radius + x, y, z];
+    b.faces.push(Face {
+        id,
+        kind: "plane".into(),
+        area: 8.0,
+        normal: [0.0, 0.0, 1.0],
+        origin: Some(at(8.0, 0.0)),
+        axis: None,
+        radius: None,
+        concave: None,
+        tolerance: 0.0,
+        vertices: vec![at(0.0, -0.5), at(8.0, -0.5), at(8.0, 0.5), at(0.0, 0.5)],
+        triangles: vec![[0, 1, 2], [0, 2, 3]],
+    });
+    let side = b.faces.iter().position(|f| {
+        f.kind == "cylinder" && f.concave == Some(false) && f.radius == Some(p.radius)
+    });
+    b.edges.push(Edge {
+        faces: vec![side.expect("the boss"), id],
+        line: false,
+        a: at(0.0, -0.5),
+        b: at(0.0, 0.5),
+        mid: at(0.0, 0.0),
+        normals: None,
     });
     b
 }
