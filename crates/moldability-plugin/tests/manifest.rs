@@ -30,9 +30,9 @@ fn the_plugin_is_moldability_released_from_its_own_repository() {
     assert_eq!(m["runtime"]["module"], "moldability.wasm");
     // The first release was v0.1.0 (CamCraftLabs#371), then v0.1.1; v0.2.0 is
     // CamCraftLabs#659, v0.3.0 CamCraftLabs#708, v0.3.1 CamCraftLabs#887, v0.3.2 CamCraftLabs#927, v0.3.3
-    // CamCraftLabs#956, v0.3.4 CamCraftLabs#1015, v0.3.5 CamCraftLabs#1065, v0.3.6 CamCraftLabs#1072
-    // and v0.3.7 CamCraftLabs#1162. The tag must be the manifest's version.
-    assert_eq!(env!("CARGO_PKG_VERSION"), "0.3.7");
+    // CamCraftLabs#956, v0.3.4 CamCraftLabs#1015, v0.3.5 CamCraftLabs#1065, v0.3.6 CamCraftLabs#1072,
+    // v0.3.7 CamCraftLabs#1162 and v0.3.8 CamCraftLabs#1224. The tag must be the manifest's version.
+    assert_eq!(env!("CARGO_PKG_VERSION"), "0.3.8");
     // plugin-release refuses a min_host_version below 0.49.0.
     let v: Vec<u32> = MIN_HOST_VERSION
         .split('.')
