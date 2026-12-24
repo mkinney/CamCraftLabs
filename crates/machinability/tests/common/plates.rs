@@ -61,6 +61,21 @@ pub fn taper(long: f64, wide: f64, narrow: f64) -> Vec<P> {
     vec![[-x, -a], [x, -b], [x, b], [-x, a]]
 }
 
+/// The outline of a plate `wide` along X with two parallel sides `side` high and a point of two 45
+/// degree sides, square to each other. In [`plate`] the parallel sides are faces 2 and 5.
+pub fn pointed(wide: f64, side: f64) -> Vec<P> {
+    let (x, tall) = (wide / 2.0, side + wide / 2.0);
+    let y = tall / 2.0;
+    vec![[-x, -y], [x, -y], [x, side - y], [0.0, y], [-x, side - y]]
+}
+
+/// The outline of a gusset with two square legs of length `leg` along X and Y, and the square
+/// corner between them cut at 45 degrees, `cut` along each leg.
+pub fn gusset(leg: f64, cut: f64) -> Vec<P> {
+    let k = leg / 3.0;
+    vec![[cut - k, -k], [leg - k, -k], [-k, leg - k], [-k, cut - k]]
+}
+
 /// A plate 20 thick with the convex `outline` round the origin; `pocket_and_foot` adds a pocket 14
 /// deep in the top (the outline times 0.6) and a foot 5 high under it (the outline times 0.15).
 pub fn plate(outline: &[P], pocket_and_foot: bool) -> Brep {

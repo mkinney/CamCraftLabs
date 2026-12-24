@@ -44,8 +44,10 @@ enum Fit {
     Wall,
     /// The walls lie the same on both sides of it: the axis of a taper.
     Middle,
-    /// Two walls that face apart, or that are square to each other, lie along it.
-    Block,
+    /// Two walls that are square to each other lie along it.
+    Square,
+    /// Two walls that face apart lie along it: a vise can close on them.
+    Apart,
 }
 
 /// The sides within the alignment of a stock side round one direction.
@@ -59,18 +61,26 @@ struct Cluster {
 /// The cluster round `phi`. The window lies round the side itself: no fixed edge can split it.
 fn cluster(sides: &[Side], phi: f64) -> Cluster {
     let window = SIDE_ALIGN.acos();
-    let (mut sum, mut area, mut fit) = (0.0, 0.0, Fit::Wall);
-    let mut first = None;
+    let (mut sum, mut area) = (0.0, 0.0);
+    // Which of the four sides of a block along `phi` have a wall.
+    let mut there = [false; 4];
     for (p, a) in sides {
         let d = fold(p - phi);
         if d.abs() <= window {
             sum += a * d;
             area += a;
-            if between(*p, *first.get_or_insert(*p)) > FRAC_PI_4 {
-                fit = Fit::Block;
+            for (k, side) in there.iter_mut().enumerate() {
+                *side |= between(*p, phi + k as f64 * FRAC_PI_2) < FRAC_PI_4;
             }
         }
     }
+    let fit = if (there[0] && there[2]) || (there[1] && there[3]) {
+        Fit::Apart
+    } else if there.iter().filter(|side| **side).count() > 1 {
+        Fit::Square
+    } else {
+        Fit::Wall
+    };
     let mean = if area > 0.0 { sum / area } else { 0.0 };
     Cluster {
         area,
@@ -109,7 +119,7 @@ fn midways(sides: &[Side]) -> Vec<f64> {
 /// ones, the one with the most area of `all` walls, then the one nearest to the axes of the file.
 fn dominant(sides: &[Side], all: &[Side]) -> Option<f64> {
     let mut found: Vec<Cluster> = sides.iter().map(|(phi, _)| cluster(sides, *phi)).collect();
-    if found.iter().all(|c| c.fit != Fit::Block) {
+    if found.iter().all(|c| c.fit < Fit::Square) {
         found.extend(midways(sides).into_iter().map(|theta| Cluster {
             area: 0.0,
             theta,
@@ -150,9 +160,10 @@ pub(crate) fn seen(frame: Option<V>, d: V) -> V {
 
 impl Brep {
     /// The part's own horizontal direction, within 45 degrees of the X axis of the file, from the
-    /// flat walls that bound the part: along two walls that face apart or are square to each
-    /// other, else the axis of a taper, else along the largest wall; of equal fits, the one with
-    /// the most area. So one slanted side does not turn the frame, however long it is. The walls
+    /// flat walls that bound the part: along two walls that face apart, else along two that are
+    /// square to each other, else the axis of a taper, else along the largest wall; of equal fits,
+    /// the one with the most area. So one slanted side does not turn the frame, however long it is,
+    /// and neither do the two sides of a 90 degree point. The walls
     /// inside the part (pockets, windows) do not count: the stock lies along the outside. A part
     /// with no flat outer wall takes all its flat walls, and one with none its sloped faces. None
     /// when no flat face has a direction in plan. This looks at the whole part: a check finds it

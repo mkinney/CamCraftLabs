@@ -15,7 +15,7 @@ use machinability::brep::Brep;
 use machinability::geom::{V, dot};
 use machinability::plan::Hold;
 use machinability::{Analysis, Settings, analyze, drafts};
-use plates::{plate, pocketed, taper};
+use plates::{gusset, plate, pocketed, pointed, taper};
 use shapes::tray;
 use std::collections::BTreeMap;
 
@@ -197,7 +197,57 @@ fn a_tapered_plate_lies_along_its_ends() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// The same with a deep pocket and only a small foot to sit on: without the vise on its ends there
+/// The two sides of the point are square to each other and have more area than the base and the two
+/// parallel sides together. The vise closes on the parallel sides all the same, and with a deep
+/// pocket and only a small foot there is no false MACH-HOLD.
+#[test]
+fn a_pointed_plate_is_held_on_its_parallel_sides() {
+    let up = &[[0.0, 0.0, 1.0]];
+    let mut fails: Vec<String> = Vec::new();
+    let sizes = [(100.0, 5.0), (100.0, 10.0), (100.0, 20.0), (60.0, 8.0)];
+    for (wide, side) in sizes.into_iter().chain([(100.0, 40.0)]) {
+        for foot in [false, true] {
+            let b = plate(&pointed(wide, side), foot);
+            let base = signature(&rated(&b, up, 0.0));
+            for deg in [0.0, 17.0, 30.0, 45.0, 73.0, 90.0] {
+                let a = rated(&b, up, deg);
+                let hold = &a.setup_plan[0].hold;
+                // With a foot, its walls come after the five sides of the plate.
+                let on_sides = matches!(hold,
+                    Hold::Vise { faces } | Hold::WideVise { faces, .. }
+                        if faces.contains(&2) && faces.contains(&5));
+                if !on_sides || has(&a, "MACH-HOLD") {
+                    let plan = &a.setup_plan_text;
+                    fails.push(format!("{wide}/{side}, foot {foot}, at {deg}: {plan}"));
+                }
+                fails.extend(compare(&base, &signature(&a), deg));
+            }
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// Two faces that a vise can close on come before two larger ones that are square to each other: a
+/// taper with 45 degree sides, and the same shape lying on its legs, a gusset with a cut corner.
+#[test]
+fn parallel_faces_come_before_square_ones() {
+    let up = &[[0.0, 0.0, 1.0]];
+    for (name, outline) in [
+        ("taper", taper(45.0, 100.0, 10.0)),
+        ("gusset", gusset(60.0, 5.0)),
+    ] {
+        let b = plate(&outline, true);
+        for deg in [0.0, 17.0, 45.0, 73.0] {
+            let a = rated(&b, up, deg);
+            let plan = &a.setup_plan_text;
+            let held = matches!(&a.setup_plan[0].hold, Hold::Vise { faces }
+                if faces.contains(&2) && faces.contains(&4));
+            assert!(held && !has(&a, "MACH-HOLD"), "{name} at {deg}: {plan}");
+        }
+    }
+}
+
+/// A tapered plate with a deep pocket and only a small foot to sit on: without the vise on its ends there
 /// is no way left to hold it, a false MACH-HOLD.
 #[test]
 fn a_tapered_plate_on_a_small_foot_can_be_held() {

@@ -76,15 +76,24 @@ fn walled(sides: &[(f64, f64)]) -> Brep {
 }
 
 /// Each case lies straight at 0 degrees: a taper with two flat ends, one flat end or none, an
-/// isosceles triangle, and a right triangle with a long third side.
+/// isosceles triangle, a right triangle with a long third side, a plate with two short parallel
+/// sides and a large 90 degree point, and a taper with its two long sides square to each other.
 #[test]
 fn a_slanted_side_does_not_turn_the_frame() {
-    let cases: [&[(f64, f64)]; 5] = [
+    let cases: [&[(f64, f64)]; 7] = [
         &[(0.0, 30.0), (180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
         &[(180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
         &[(87.0, 100.0), (-87.0, 100.0)],
         &[(180.0, 60.0), (76.0, 124.0), (-76.0, 124.0)],
         &[(180.0, 30.0), (-90.0, 40.0), (37.0, 100.0)],
+        &[
+            (-90.0, 100.0),
+            (0.0, 5.0),
+            (180.0, 5.0),
+            (45.0, 71.0),
+            (135.0, 71.0),
+        ],
+        &[(180.0, 100.0), (0.0, 10.0), (45.0, 64.0), (-45.0, 64.0)],
     ];
     for case in cases {
         for half in -89..90 {
