@@ -1,0 +1,1 @@
+- Wall steps (MOLD-WALL-UNIFORM) that are over the limit at only some of the copies of a repeated feature are one row of the feature's pattern again, the number of places the step is measured at and no spacing, instead of a row per copy; the fluted cup goes from 18 wall step rows to 11 (CamCraftLabs#1163).

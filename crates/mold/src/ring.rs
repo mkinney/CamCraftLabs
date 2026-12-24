@@ -7,7 +7,9 @@ use crate::axis::Axis;
 use crate::copies::{Place, copies, counts, fit, row_places, shown};
 use crate::refine::{Grid, Step};
 use crate::repeat::same_kinds;
-use crate::repeat::{closes, copy, related, same_change, steps_of_one, stood, turned_from, widen};
+use crate::repeat::{
+    closes, copy, one_ring, related, same_change, steps_of_one, stood, turned_from, widen,
+};
 use crate::sample::{Field, dist};
 use crate::topo::cluster_later;
 use machinability::brep::Brep;
@@ -217,6 +219,70 @@ pub(crate) fn repeats(
                 steps: gsteps,
                 shown,
                 faces: faces.into_iter().collect(),
+                range,
+            });
+        }
+    }
+    // A step on the faces of a repeated feature that is over the tolerance at only some of its
+    // copies is one row of the feature's pattern, not a row per copy (CamCraftLabs#1163): the
+    // number of places the step is measured over the tolerance at, the turns of the pattern, and
+    // no spacing, as the step is not at every turn. The failed steps that stand on no repeated
+    // feature go on as they were, one row each.
+    let (partial, failed): (Vec<_>, Vec<_>) = failed.into_iter().partition(|&(s, _)| {
+        // The step is the same on every copy of its feature and under the tolerance at only some
+        // of them (`Place::Under`, CamCraftLabs#1061): the copies of one step. A step whose copies
+        // differ (`Place::Differs`) is not one step on the feature, and goes on as a failed step.
+        let Some(&n) = counts(&copies, faces(s)).first() else {
+            return false;
+        };
+        faces(s)
+            .iter()
+            .any(|&f| copies.get(f).is_some_and(Option::is_some))
+            && matches!(fit(part, &steps[s], n), Some(Place::Under))
+    });
+    // The steps of one pattern looked for at once, then the ones of one ring and one step.
+    let mut by_turns: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for (s, _) in &partial {
+        if let Some(&n) = counts(&copies, faces(*s)).first() {
+            by_turns.entry(n).or_default().push(*s);
+        }
+    }
+    for (n, ids) in by_turns {
+        let close = closes(&copies, n);
+        let polars: Vec<_> = ids.iter().map(|&s| axis.polar(middle(s))).collect();
+        // The copies of one step stand on the faces of one feature, at one height of the part:
+        // the same step within the reach of one ring (as `repeat::rings`, but the places of a
+        // partial pattern need not be evenly spaced, so the angle between them says nothing).
+        let alike = |i: usize, x: usize| {
+            one_ring(polars[i], polars[x])
+                && steps_of_one(&close, faces(ids[i]), faces(ids[x]))
+                && same_change(steps[ids[i]].2, steps[ids[x]].2)
+        };
+        let mut groups: Vec<Vec<usize>> = Vec::new();
+        for i in 0..ids.len() {
+            match groups.iter_mut().find(|g| g.iter().all(|&j| alike(i, j))) {
+                Some(g) => g.push(i),
+                None => groups.push(vec![i]),
+            }
+        }
+        for g in groups {
+            let gsteps: Vec<usize> = g.iter().map(|&i| ids[i]).collect();
+            let all = stood(&gsteps, faces)
+                .into_iter()
+                .flat_map(|f| (0..n).map(move |k| (f, k)));
+            let row_faces: BTreeSet<usize> = all.map(|(f, k)| copy(&copies, f, k, n)).collect();
+            // The places the row claims, and the change measured at them, as for the steps that
+            // fit their pattern (CamCraftLabs#1061).
+            let Some(shown) = shown(field, steps, &gsteps) else {
+                continue;
+            };
+            let (count, range) = row_places(part, steps, (&gsteps, shown), n, reach);
+            out.push(Repeat {
+                count,
+                turns: n,
+                steps: gsteps,
+                shown,
+                faces: row_faces.into_iter().collect(),
                 range,
             });
         }
