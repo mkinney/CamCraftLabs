@@ -1,0 +1,106 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "bs": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 537,
+    "ok": 455,
+    "other_sense": 64,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ae977f0019338907",
+      "term": "part"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c578256a19f741f1",
+      "term": "part"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "2e431e81935ac099",
+      "term": "part"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "61bc533ce3f46dae",
+      "term": "clamp"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "22e7eae5993d17e6",
+      "term": "part"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "eb7c2f71eaea8011",
+      "term": "finish"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "81d2c6f6d76b5bfb",
+      "term": "part"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "c1c813219c60dc49",
+      "term": "part"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "edb10cff640d94dc",
+      "term": "part"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "a1e4c53dbf2fcac3",
+      "term": "axis"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "3d05c6325b038b38",
+      "term": "rapid"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "f003271c7e599d2d",
+      "term": "axis"
+     },
+     {
+      "page": "probe.md",
+      "hash": "ea95bc3366c1cd12",
+      "term": "axis"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "a2b31a736f72dc2b",
+      "term": "slot"
+     },
+     {
+      "page": "themes.md",
+      "hash": "c9877f05b22cc307",
+      "term": "part"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "06da20aef5f90b2e",
+      "term": "part"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "ef1b136a76bb7cdf",
+      "term": "part"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c7fade81899dc8ed",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}
