@@ -8,12 +8,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 7	sheet	one page of an engineering drawing, or sheet metal stock	nl	plaatmateriaal	NL-HUBS-PLAAT section Lasersnijden	low	maker's text in the language, a translation; weak source; sense: Sheet stock only, not a drawing sheet.
 16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	NL-SANDVIK-UITWENDIG section Instelhoek	low	maker's text in the language, a translation
 16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	NL-SIEMENS-840D p. 430	low	maker's text in the language, a translation
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	nl	planetair vonken	NL-MIKRONIEK-1984 PDF p. 9	medium	sense: EDM sense only; printed planetair (omloop-)vonken there, and planetair vonken without the insert on the same page.
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	nl	planetair vonken	NL-MIKRONIEK-1984 PDF p. 9	low	near sense: The EDM motion only, not the view command; printed planetair (omloop-)vonken there, and planetair vonken without the insert on the same page.
 24	floor	flat bottom of a pocket or step	nl	bodem	NL-SANDVIK-HOLTES section Maken van openingen in een massief werkstuk	low	maker's text in the language, a translation; near sense: Bottom of a blind hole, not of a pocket.
 24	floor	flat bottom of a pocket or step	nl	bodem	NL-HEIDENHAIN-TNC7 p. 387	low	maker's text in the language, a translation
-25	jaw	gripping part of a vise or chuck	nl	klauw	NL-KENTEQ-DRAAIEN-1 p. 12	medium	sense: Chuck jaw only.
+25	jaw	gripping part of a vise or chuck	nl	klauw	NL-KENTEQ-DRAAIEN-1 p. 12	low	near sense: The jaw of a chuck only; a vise jaw has another word.
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	nl	constructielijn	NL-WEGWIJS-3D-21 PDF p. 3	low	maker's text in the language, perhaps a translation; weak source; sense: Construction line only, not plane or axis.
-33	nose	tip of a turning insert or of a ball/bull cutter	nl	neusradius	NL-KENTEQ-VERSPANEN-1 PDF p. 12	medium	sense: Compound: the radius, on a thread cutting tool.
+33	nose	tip of a turning insert or of a ball/bull cutter	nl	neusradius	NL-KENTEQ-VERSPANEN-1 PDF p. 12	low	near sense: The radius of the tip, on a thread cutting tool, not the tip.
 33	nose	tip of a turning insert or of a ball/bull cutter	nl	neus	NL-SANDVIK-SILENT section Punthoek wisselplaat	low	maker's text in the language, a translation; sense: Only in the compound neusradius; neus alone is not shown.
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	nl	lossend	NL-TUD-SPUITGIETEN p. 44	low	near sense: Adjective: the part can release from the mould. The taper or its angle is not named.
 41	index	to rotate the work to a fixed angle	nl	indexeren	NL-MIKRONIEK-1992-1 PDF p. 34	low	maker's text in the language, perhaps a translation

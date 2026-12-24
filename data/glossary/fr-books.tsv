@@ -236,7 +236,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 166	radial	across the cutter axis (radial depth, stepover)	fr	radial	ROUTLEDGE-FTD-1994 p. 4359	high	MECH
 167	limits	maximum travel of the machine axes	fr	limites de course	HAAS-FR-LATHE-2023 p. 159	medium	also mill manual p. 186
 168	bend	curved fold in sheet metal	fr	cintrage	ROUTLEDGE-FTD-1994 p. 501	low	angle de cintrage (PROD ENG); also: pli; was high until 2026-12-24 (CamCraftLabs#1244): pli has two publishers in fr-web.tsv
-168	bend	curved fold in sheet metal	fr	plier	ROUTLEDGE-FTD-1994 p. 502	high	verb; also: cintrer
+168	bend	curved fold in sheet metal	fr	plier	ROUTLEDGE-FTD-1994 p. 502	high	sense: the verb, to bend; the noun is pli (fr-web.tsv); also: cintrer
 169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire de l'outil	DPE-I2-2015 p. 253	high	confirms termbase
 169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire d'outil	HAAS-FR-MILL-2023 p. 101	medium	confirms termbase
 170	job	a set of setups and operations for one part	fr	tâche d'usinage	HAAS-FR-MILL-2023 p. 20	low	sense uncertain
@@ -293,7 +293,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 214	leader	line from a note to the feature it describes	fr	ligne de repère	FR-GOUSSET-2012 p. 3	medium	differs from termbase: flèche d'annotation
 216	modal	a code that stays active until changed	fr	modal	HAAS-FR-MILL-2023 p. 164	medium	also
 217	peck	drilling in steps, backing out to clear chips	fr	débourrage	HAAS-FR-MILL-2023 p. 164	medium	perçage avec débourrage (G83)
-217	peck	drilling in steps, backing out to clear chips	fr	perçage profond universel	HEIDENHAIN-TNC320-FR-2014 p. 13	low	third pass 2026-12-19; cycle 205, universal pecking in the English edition; was medium until 2026-12-24 (CamCraftLabs#1244): débourrage has two publishers in fr-web.tsv
+217	peck	drilling in steps, backing out to clear chips	fr	perçage profond universel	HEIDENHAIN-TNC320-FR-2014 p. 13	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
 219	shop	machine shop	fr	atelier	ROUTLEDGE-FTD-1994 p. 4843	high	confirms termbase
 219	shop	machine shop	fr	atelier d'usinage	HAAS-FR-MILL-2023 p. 21	medium	confirms termbase
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	fr	vitesses et avances	HAAS-FR-MILL-2023 p. 21	medium	also

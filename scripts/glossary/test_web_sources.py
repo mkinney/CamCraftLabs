@@ -69,6 +69,7 @@ class WebSources(unittest.TestCase):
                 want = terms[c['term']]
                 self.assertEqual((c['rank'], c['meaning'], c['language']), (want['rank'], want['meaning'], lang), where)
                 self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, where + ': a term, not a text')
+                self.assertNotIn('-/', c['native_term'], where + ': docs-i18n splits at "/" and would accept each half')
                 self.assertRegex(c['source'], CITE, where)
                 self.assertIn(c['confidence'], tb.CONFIDENCE, where)
                 if c['confidence'] == 'high':

@@ -52,7 +52,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 104	stick-out	length the tool projects from the holder	sv	överhäng	SV-SANDVIK-SPARFRAS section Arbetstips	low	maker's text in the language, a translation
 107	balloon	circled item number pointing to a part	sv	positionsnummer	SV-TRATEK-RITTEKNIK PDF p. 38	low	maker's text in the language, perhaps a translation; near sense: the item number, not the circle around it
 108	flush	flow of dielectric fluid through the cut	sv	skölja bort	SV-KTH-TRADGNIST PDF p. 10	low	near sense: washing the chips away; the quoted sentence has only the noun bortsköljning, the verb is in the next one
-109	flutes	number of cutting edges (helical grooves) of a cutter	sv	antal skär	SV-MFGGUIDE-ORDLISTA entry Ytjämnhet vid fräsning	medium	sense: counts cutting edges
+109	flutes	number of cutting edges (helical grooves) of a cutter	sv	antal skär	SV-MFGGUIDE-ORDLISTA entry Ytjämnhet vid fräsning	low	near sense: the number of cutting edges as a label; not the flutes themselves
 109	flutes	number of cutting edges (helical grooves) of a cutter	sv	spånspår	SV-HOFFMANN-GANGFRAS PDF p. 1	low	maker's text in the language, a translation; sense: the number is Antal spånspår, the bare word is the groove
 110	rib	thin wall added to stiffen a part	sv	ribba	SV-GJUTERIHANDBOKEN-KONSTR section 2.2.4 Partning/Delning	high	agrees with SV-MDH-FORMSPRUTA PDF p. 64; sense: figure text; only the plural ribbor is on the page
 110	rib	thin wall added to stiffen a part	sv	ribba	SV-MDH-FORMSPRUTA PDF p. 64	high	agrees with SV-GJUTERIHANDBOKEN-KONSTR section 2.2.4 Partning/Delning; sense: only the plural ribbor and compounds with ribb-

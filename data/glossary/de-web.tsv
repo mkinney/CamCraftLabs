@@ -92,7 +92,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 280	cut-off	parting the part from the bar	de	Abstechen	DE-SANDVIK-PARTING section Abstechen	low	maker's text in the language, a translation
 282	mill-turn	machine that both mills and turns	de	Dreh-Fräszentrum	DE-MM-HYPERTURN section Dreh-Fräszentrum für die Komplettbearbeitung großer Werkstücke	high	agrees with DE-ZT-EMAG section Dreh-Fräszentrum für „Heavy Parts“
 282	mill-turn	machine that both mills and turns	de	Dreh-Fräszentrum	DE-ZT-EMAG section Dreh-Fräszentrum für „Heavy Parts“	high	agrees with DE-MM-HYPERTURN section Dreh-Fräszentrum für die Komplettbearbeitung großer Werkstücke
-282	mill-turn	machine that both mills and turns	de	Dreh-/Fräszentrum	DE-ZT-NAKAMURA section Dreh und Fräszentren für die Komplettbearbeitung	medium	
 282	mill-turn	machine that both mills and turns	de	Dreh-Bohr-Fräszentrum	DE-WFL-COMPLETE PDF p. 47	medium	
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	Senkung	DE-GUEHRING-NC-ANBOHRER section NC-Anbohrer	high	agrees with DE-TUM-ZEICHNUNG PDF p. 23
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	Senkung	DE-TUM-ZEICHNUNG PDF p. 23	high	agrees with DE-GUEHRING-NC-ANBOHRER section NC-Anbohrer

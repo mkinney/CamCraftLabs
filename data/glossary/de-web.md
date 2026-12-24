@@ -81,7 +81,7 @@ In the last column "I" is the first reader, who may name a page that was dropped
 | spot drill | Zentrierbohrer | NC-Anbohrer (high) | Gühring describes Zentrierbohrer and NC-Anbohrer as two different tools, and the NC-Anbohrer is the one used before drilling. |
 | counterbore | Flachsenker | Zylindersenkung (medium), Senkbohrung (low), Senkung (low), Stirnsenkung (low), zylindrische Senkung (low) | Gühring and RUKO use Flachsenker for the tool; the recess is Senkung, and Blexon says Zylindersenkung. |
 | cosmetic thread | vereinfachte Darstellung | Gewindedarstellung (low), kosmetisches Gewinde (low) | The CAD helps name the thread in the term (kosmetisches Gewinde); the general phrase does not. |
-| mill-turn | Komplettbearbeitung | Dreh-Fräszentrum (high), Dreh-/Fräszentrum (medium), Dreh-Bohr-Fräszentrum (medium) | The articles use Dreh-Fräszentrum for the machine and Komplettbearbeitung for what is done on it. |
+| mill-turn | Komplettbearbeitung | Dreh-Fräszentrum (high), Dreh-Bohr-Fräszentrum (medium) | The articles use Dreh-Fräszentrum for the machine and Komplettbearbeitung for what is done on it. |
 | countersink | Kegelsenker | Senkung (high), Formsenkung (low), Kegelsenkung (low) | Gühring and RUKO describe the Kegelsenker as a tool with a conical head. **Second reader:** Agreed for shop German; but note that the cited Creo help names the hole profile Kegelsenker (Countersink), a loose translation. |
 | countersink | versenken | Senkung (high), Formsenkung (low), Kegelsenkung (low) | RUKO uses Versenken for sinking the screw head; the recess is Senkung or Kegelsenkung. |
 
@@ -97,7 +97,7 @@ word. A list only, nothing in the guides was changed. The word can stand there i
 | Term | Old word | New word | Segments | Pages |
 |---|---|---|---|---|
 | through | Durchgangsbohrung | Durchgangsloch | 12 | guide/check-and-post/order-of-operations, guide/getting-started/first-router-part, guide/operations/operations-2d, guide/reference/refusals, guide/set-up/tools, solidcraft-camcraft-mcp |
-| mill-turn | Komplettbearbeitung | Dreh-Fräszentrum / Dreh-/Fräszentrum / Dreh-Bohr-Fräszentrum | 2 | guide/multi-axis/operations-multiaxis, guide/set-up/workholding |
+| mill-turn | Komplettbearbeitung | Dreh-Fräszentrum / Dreh-Bohr-Fräszentrum | 2 | guide/multi-axis/operations-multiaxis, guide/set-up/workholding |
 
 ## Nothing found
 

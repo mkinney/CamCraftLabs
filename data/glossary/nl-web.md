@@ -8,8 +8,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 119 |
 |---|---|
 | have a word from two publishers (`high`) | 14 |
-| from one publisher (`medium`) | 20 |
-| only a translated page, a near sense or a weak page (`low`) | 47 |
+| from one publisher (`medium`) | 17 |
+| only a translated page, a near sense or a weak page (`low`) | 50 |
 | nothing found | 38 |
 | pages and documents cited | 52 |
 
@@ -19,8 +19,14 @@ These rows are now `low`, with the reason in their note. The word and its source
 
 | Rank | Term | Word | Source | Was | Word to use |
 |---|---|---|---|---|---|
+| 1 | tool | snijgereedschap | MARKOV-1984 p. 327 | high | the native reader's word |
+| 11 | finish | eindbewerking | MARKOV-1984 p. 126 | high | the native reader's word |
 | 56 | rough | grove verwerking | MARKOV-1984 p. 282 | high | the native reader's word |
+| 74 | finishing | eindbewerking | MARKOV-1984 p. 126 | high | the native reader's word |
+| 74 | finishing | afwerking | IATE 1598113 | high | the native reader's word |
+| 94 | cut | snede | MARKOV-1984 p. 83 | high | the native reader's word |
 | 125 | roughing | grove verwerking | MARKOV-1984 p. 282 | high | the native reader's word |
+| 125 | roughing | afruwen | IATE 1627077 | medium | the native reader's word |
 
 Both readers think that these words are wrong too, but the rows stay as they are:
 
@@ -55,7 +61,7 @@ In the last column "I" is the first reader, who may name a page that was dropped
 |---|---|---|---|
 | setup | OPSTELLING | opspanning (high) | TU Delft and Kenteq both use in één opspanning in exactly this sense, but opstelling itself was not met, so its other sense is not shown. **Second reader:** Same verdict, but opstelling is on a cited page: the Sandvik parting-off page has headings Conventionele opstelling and Opstelling voor afsteken met de Y-as, for the tool arrangement. |
 | sheet | plaatijzer | plaatmateriaal (medium) | Kenteq and Hubs use plaatmateriaal for sheet stock, but plaatijzer itself was not met on any page. |
-| jaw | klem | klauw (medium) | The ProductAdviseurs article calls the whole vise a machineklem and the jaws spanbekken. **Second reader:** The article used as proof should be dropped. Kenteq shows that machineklem is the whole vise and klauw the chuck jaw, but klem alone was not met. |
+| jaw | klem | klauw (low) | The ProductAdviseurs article calls the whole vise a machineklem and the jaws spanbekken. **Second reader:** The article used as proof should be dropped. Kenteq shows that machineklem is the whole vise and klauw the chuck jaw, but klem alone was not met. |
 | home | initiële positie,"thuis" | machinereferentiepunt (low), referentiepunt (low) | Siemens calls the position after switching on referentiepunt and Heidenhain has machinereferentiepunt, but the bad phrase itself was not met. |
 | chip | spaander | spaan (high) | Sandvik uses spaan and spanen for metal chips throughout, but spaander itself was not met. |
 | gauge | ijkmaat | kaliber (medium) | The Kenteq book defines kaliber as the fixed size check, but ijkmaat itself was not met. |
@@ -129,7 +135,7 @@ This says that the readers found no usable page, not that no word exists.
 - The sentences that the readers saw are not committed, only the word and its place.
 - PDF files over 10 MB, encrypted files, and sites that refuse automated readers or answered 403 were not read.
 - The text of a maker in several languages is mostly a translation. Such a page alone is `low`; it counts only as the second publisher beside a page written in the language.
-- The words of the native reader of 2026-12-24 (`nl-review.tsv`) stay. `grove verwerking`, which this reader refused, is now `low`.
+- The words of the native reader of 2026-12-24 (`nl-review.tsv`) stay. The words that the rules from this reader refuse (`tools/docs-i18n/rules.d/nl.md`) are now `low`; `snijden` stays, because the rules keep it for a knife, turning, wire and laser.
 - *trochoidal* and *dwell*: the hints are wrong. Heidenhain uses `wervelfrezen` and `stilstandtijd` in exactly our sense.
 - *air*: `lege snede` is a spring pass at Heidenhain. The row stays until a reader has answered, because the rules for the guides use the word.
 - Three pages were dropped: two are machine-translated and one is an anonymous advice site.

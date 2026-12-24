@@ -8,8 +8,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 110 |
 |---|---|
 | have a word from two publishers (`high`) | 19 |
-| from one publisher (`medium`) | 18 |
-| only a translated page, a near sense or a weak page (`low`) | 33 |
+| from one publisher (`medium`) | 17 |
+| only a translated page, a near sense or a weak page (`low`) | 34 |
 | nothing found | 40 |
 | pages and documents cited | 59 |
 

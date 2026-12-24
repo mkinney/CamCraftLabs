@@ -44,7 +44,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 - **Term:** gauge length
 - **Meaning:** tool length measured from the spindle gauge line
 - **Our word:** longueur d'outil
-- **Other word:** jauge L
+- **Other word:** jauge outil
 - **Sentence:** Mesurez la ___ de la fraise entre le nez de broche et la pointe.
 - **Why we ask:** Pages use jauge for length and radius together; longueur de jauge was not found.
 
@@ -214,10 +214,10 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** containment
 - **Meaning:** boundary that keeps the toolpath inside a region
-- **Our word:** (none yet)
-- **Other word:** courbe de limitation
+- **Our word:** courbes de limitation
+- **Other word:** zone de limitation
 - **Sentence:** Sélectionnez une ___ pour garder la trajectoire dans la zone.
-- **Why we ask:** Only one CAM maker was read.
+- **Why we ask:** Only one CAM maker was read; it has zone de limitation for an analysis.
 
 ## fr-228
 

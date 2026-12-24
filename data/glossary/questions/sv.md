@@ -169,10 +169,10 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** title block
 - **Meaning:** box on a drawing with part name, scale, author
-- **Our word:** (none yet)
-- **Other word:** huvudfält, ritningshuvud
+- **Our word:** ritningshuvud
+- **Other word:** huvudfält
 - **Sentence:** Skalan anges i ___ nere till höger.
-- **Why we ask:** The drawing standard and a drawing book say huvudfält, a thesis ritningshuvud.
+- **Why we ask:** A drawing book says huvudfält, a thesis ritningshuvud.
 
 ## sv-75
 

@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import questions as q  # noqa: E402
+import termbase  # noqa: E402
 
 TERMS = {'peck': {'term': 'peck', 'rank': '217', 'meaning': 'drill in steps'}}
 CARD = """# Questions
@@ -47,7 +48,13 @@ class Questions(unittest.TestCase):
         languages = [n[:-3] for n in sorted(os.listdir(folder)) if n.endswith('.md') and n != 'README.md']
         self.assertTrue(languages)
         for language in languages:
-            self.assertTrue(q.load(q.GLOSSARY, language), language)
+            solid = {r['term'] for r in termbase.language_rows(q.GLOSSARY, language)
+                     if r['confidence'] in ('high', 'medium', 'reviewer-term', 'confirmed', 'keep-english')}
+            cards = q.load(q.GLOSSARY, language)
+            self.assertTrue(cards, language)
+            for card in cards:
+                if card['our_word'] == '(none yet)':
+                    self.assertNotIn(card['term'], solid, card['id'] + ': the glossary has a word now')
 
 
 if __name__ == '__main__':

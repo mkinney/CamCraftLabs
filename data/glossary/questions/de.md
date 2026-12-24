@@ -43,8 +43,8 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** gouge
 - **Meaning:** the tool cutting into the part where it should not
-- **Our word:** (none yet)
-- **Other word:** Konturverletzung
+- **Our word:** Konturverletzung
+- **Other word:** Bauteilverletzung
 - **Sentence:** Der Fräser ist zu groß für den Innenradius, das CAM meldet eine ___.
 - **Why we ask:** Read at one publisher only (Beckhoff); Bauteilverletzung was not found.
 
@@ -178,10 +178,10 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** containment
 - **Meaning:** boundary that keeps the toolpath inside a region
-- **Our word:** (none yet)
-- **Other word:** Begrenzungskurve
+- **Our word:** Begrenzungskurve
+- **Other word:** Begrenzungskontur
 - **Sentence:** Die ___ hält den Werkzeugweg innerhalb der Tasche.
-- **Why we ask:** Read at one publisher only.
+- **Why we ask:** Read at one publisher only; Begrenzungskontur was not found.
 
 ## de-214
 

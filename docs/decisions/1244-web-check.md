@@ -16,7 +16,12 @@ words that a second model called wrong and for the first 150 terms with a weak s
   one voice. All pages of one publisher are one.
 - An older `high` or `medium` row becomes `low` only when both readers call the word wrong or too narrow, the word has one
   publisher, and another word has two. Its note keeps the old value, the date and the reason. The row is not deleted.
-- A word that a native reader settled is never changed. A word that the native reader refused by name becomes `low`.
+- A word that a native reader settled is never changed. A word that the translator's rules of a language refuse, from the
+  answers of its native reader (`tools/docs-i18n/rules.d/<lang>.md`; only Dutch has them), becomes `low`. A refusal that is
+  only in `<lang>-review.tsv` changes no row: in Romanian the books and pages often use the refused word (*ajustaj*, *avans*,
+  *așezare*). The reader's own word is read first, and both stay.
+- A word for a part or one kind of the thing is a near sense, `low`, when it would be the only word that the check accepts:
+  Dutch *klauw* is the jaw of a chuck, and would make the right word for a vise jaw an error.
 - What stays open is a card in `data/glossary/questions/<lang>.md`. The format is in the README of that folder, and
   `scripts/glossary/questions.py` is its one reader.
 
