@@ -1,0 +1,1 @@
+- The height of a boss in `MOLD-BOSS` runs to the top of the boss, over a rounded, chamfered or domed top: the raised center of the medallion of CamCraftLabs#970 is 1.6 mm high, not 0.6 mm. `MOLD-BOSS-GAP` takes the same height, so a wall lower than half of the whole boss is no longer a side wall next to a boss with a rounded, chamfered or domed top (CamCraftLabs#1112).

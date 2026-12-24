@@ -1,18 +1,19 @@
 //! Bosses (MOLD-BOSS): an outside cylinder that goes round and stands on a plane face square to
 //! its axis (an inside edge between them) is a boss; its wall is its radius less the largest
 //! hole on the same axis, or its whole radius when it has no hole. The wall is compared with
-//! the nominal wall. A cylinder that goes at least half round and meets a wall or rib face along
-//! its axis at a sharp inside edge is a boss joined to that face (CamCraftLabs#568); a thick
-//! joint asks for a thin connecting rib instead.
+//! the nominal wall. A cylinder that goes at least half round and meets a wall or rib face
+//! along its axis at a sharp inside edge is a boss joined to that face (CamCraftLabs#568); when
+//! the joint is a thick section, the finding asks for a thin connecting rib instead.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
+use crate::boss_height;
 use crate::catalog::{f1, f2, faces_near, sure, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{is_concave_edge, is_sharp_edge, pair};
 use crate::walls::thick_limit;
-use machinability::brep::{Brep, Face};
+use machinability::brep::Brep;
 use machinability::cyl;
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 
@@ -23,8 +24,6 @@ const ROUND: f64 = 5.2;
 const HALF_ROUND: f64 = std::f64::consts::PI;
 /// A face is along the axis when its normal is this close to square to it.
 const ALONG: f64 = 0.05;
-/// How far outside the radius a top-closing face may lie (mm): tessellation and reader tolerance.
-const TOP_TOL: f64 = 1e-2;
 
 #[derive(Debug, Clone)]
 pub struct Boss {
@@ -32,7 +31,9 @@ pub struct Boss {
     pub hole_faces: Vec<usize>,
     pub radius: f64,
     pub hole: Option<f64>,
+    /// From the plane it stands on to its top, over a rounded or chamfered edge.
     pub height: f64,
+    /// The middle of that height, on the axis.
     pub at: V,
     pub axis: V,
     /// The plane faces along the axis that the boss meets at a sharp inside edge: the wall or
@@ -53,13 +54,13 @@ fn line_gap(o1: V, a: V, o2: V) -> f64 {
 }
 
 /// (axis, origin, radius) -> faces, angle, extent along the axis.
-struct G {
-    axis: V,
-    origin: V,
-    radius: f64,
-    faces: Vec<usize>,
+pub(crate) struct G {
+    pub(crate) axis: V,
+    pub(crate) origin: V,
+    pub(crate) radius: f64,
+    pub(crate) faces: Vec<usize>,
     angle: f64,
-    t: (f64, f64),
+    pub(crate) t: (f64, f64),
 }
 
 pub fn find(brep: &Brep) -> Vec<Boss> {
@@ -159,90 +160,24 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
             .iter()
             .map(|h| h.radius)
             .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
-        // The height runs from the plane the boss stands on to the top of the boss
-        // (CamCraftLabs#1112): a rounded or chamfered top edge is other faces, so the walk over
-        // the neighbouring faces finds the true top. A sharp-edged boss keeps its height.
-        let (base, top) = top_and_base(brep, &g, &stands, &joined);
-        let height = (top - base).abs();
-        let mid = (base + top) / 2.0;
+        // Over the edge at the top, from the plane it stands on (CamCraftLabs#1112).
+        let (low, high) = boss_height::span(brep, &g, &stands, &joined);
         let at = add(
             sub(g.origin, scale(g.axis, dot(g.origin, g.axis))),
-            scale(g.axis, mid),
+            scale(g.axis, (low + high) / 2.0),
         );
         out.push(Boss {
             faces: g.faces,
             hole_faces: inner.iter().flat_map(|h| h.faces.clone()).collect(),
             radius: g.radius,
             hole,
-            height,
+            height: high - low,
             at,
             axis: g.axis,
             joined,
         });
     }
     out
-}
-
-/// A face that can carry the top of a boss: flat, rounded, chamfered or domed, not a hole or
-/// side wall.
-fn is_top_face(f: &Face) -> bool {
-    matches!(f.kind.as_str(), "plane" | "torus" | "cone" | "sphere")
-}
-
-/// The base level (the plane the boss stands on) and the top level of the boss along its axis:
-/// the group plus the faces that close its top, all within the radius of the axis, so a wall
-/// the boss is joined to or stands in front of does not raise the top (CamCraftLabs#1112).
-fn top_and_base(brep: &Brep, g: &G, stands: &[usize], joined: &[usize]) -> (f64, f64) {
-    let off_axis = |p: V| {
-        let d = sub(p, g.origin);
-        len(sub(d, scale(g.axis, dot(d, g.axis))))
-    };
-    let base = stands
-        .iter()
-        .filter_map(|id| brep.faces.get(*id))
-        .filter_map(|f| f.origin)
-        .map(|o| dot(o, g.axis))
-        .reduce(|a, b| {
-            let da = (a - g.t.0).abs().min((a - g.t.1).abs());
-            let db = (b - g.t.0).abs().min((b - g.t.1).abs());
-            if db < da { b } else { a }
-        })
-        .unwrap_or(g.t.0);
-    let mut have: Vec<usize> = g.faces.clone();
-    let mut grown = true;
-    while grown {
-        grown = false;
-        for e in &brep.edges {
-            let Some((x, y)) = pair(brep, e) else {
-                continue;
-            };
-            for (cur, next) in [(x, y), (y, x)] {
-                if have.contains(&cur.id)
-                    && !have.contains(&next.id)
-                    && !stands.contains(&next.id)
-                    && !joined.contains(&next.id)
-                    && next.concave != Some(true)
-                    && is_top_face(next)
-                    && !next.vertices.is_empty()
-                    && next
-                        .vertices
-                        .iter()
-                        .all(|v| off_axis(*v) <= g.radius + TOP_TOL)
-                {
-                    have.push(next.id);
-                    grown = true;
-                }
-            }
-        }
-    }
-    let top = brep
-        .faces
-        .iter()
-        .filter(|f| have.contains(&f.id))
-        .flat_map(|f| f.vertices.iter())
-        .map(|v| dot(*v, g.axis))
-        .fold(g.t.1.max(g.t.0), f64::max);
-    (base, top)
 }
 
 fn supporting_faces(brep: &Brep, b: &Boss) -> Vec<usize> {

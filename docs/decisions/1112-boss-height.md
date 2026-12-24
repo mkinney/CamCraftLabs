@@ -5,36 +5,42 @@ summary: "The MOLD-BOSS height runs from the plane the boss stands on to the top
 
 ## CamCraftLabs#1112 - MOLD-BOSS: the height in the text leaves out a rounded top
 
-**Decided.** `crates/mold/src/bosses.rs` measures a boss from the plane it stands on to the top
-of the boss, not from the vertices of the cylinder faces alone. After the cylinder group is
-found, a walk over the edges of the part adds the faces that close the top (a flat top, a
-rounded edge, a chamfer or a dome: the kinds `plane`, `torus`, `cone` and `sphere`), taking only
-faces that lie within the boss radius of its axis, and never a hole wall, a face the boss is
-joined to, or the plane it stands on. The height is the distance between the level of the
-standing plane and the highest point of that set along the axis, and `Boss::at` moves to the
-middle of the same span, so `MOLD-BOSS-GAP` keeps its meaning of "the boss rises over half its
-height". A boss with sharp edges keeps its old height and its old `at`: its top face is already
-in the walk and its standing plane is at the end of the cylinder group.
+**Decided.** `crates/mold/src/boss_height.rs` gives the two ends of a boss along its axis, and
+judges both alike:
+
+- An end that stands on a plane is the end of the cylinder there. The plane must look along the
+  boss and meet the axis at that end, as far as its lean allows.
+- A free end is the top: a walk over the edges of the part adds the faces that close it (a flat
+  top, a rounded edge, a chamfer or a dome: the kinds `plane`, `torus`, `cone` and `sphere`). It
+  takes only faces within the boss radius of the axis, and never a hole wall, a face the boss is
+  joined to, or a plane it stands on.
+
+So the direction of the cylinder axis in the file and the order of the edges do not change the
+height. `Boss::at` is the middle of the same span. A boss with a sharp top edge keeps the height
+and the `at` that it had, on a sloped floor too (the height of its longer side).
+
+`MOLD-BOSS-GAP` keeps its rule, that a wall counts when it rises over at least half of the boss
+height, and now takes the whole height. Next to a boss with a rounded, chamfered or domed top, a
+wall lower than half of the boss gave a finding when the height was that of the cylinder alone,
+and gives none now.
 
 **Why.** The medallion example (CamCraftLabs#970) has a raised center from Z 4.0 to Z 5.6 with
 its top edge rounded by 1 mm. The fillet takes the top of the cylinder face down to Z 4.6, so
-the old `height: g.t.1 - g.t.0` said 0.6 mm where the part is 1.6 mm high (CamCraftLabs#1112).
-The wall measure of the finding does not use the height and was right; only the number in the
-text was wrong.
+the length of the cylinder said 0.6 mm where the part is 1.6 mm high. The wall measure of the
+finding does not use the height and was right.
 
 **Dropped.**
+- The highest point along the cylinder axis as the top (the first version of this change): a file
+  may write the axis the other way round, and the boss then had a height of 0 and a false
+  `MOLD-BOSS-GAP`.
+- The direction of the top from the end that is nearest to the standing plane: a boss between two
+  flanges, or a pin through a plate, stands at both ends or at neither.
+- The height of a boss on a sloped floor from where its axis meets the floor: it is shorter than
+  the side down the slope, and a wall there that is a side wall lost its finding.
 - Reading the top from the bounding box or from every face near the axis: a wall or a neighbour
-  the boss stands in front of would raise the top, so the walk is restricted to faces within
-  the radius of the axis and skips joined and standing faces.
+  the boss stands in front of would raise the top.
 - Keeping `at` at the middle of the cylinder faces while the height grew: `MOLD-BOSS-GAP`
   measures the overlap of the ranges `at +- height/2`, so the two must describe the same span.
-- A tolerance of one nominal wall for the top faces (the reach of `MOLD-BOSS` joints): far too
-  wide for the height; the radius plus the tessellation tolerance (`TOP_TOL`, 0.01 mm) is the
-  shape of the boss itself.
-- A chamfered test part: no chamfered boss exists in the test data, and making one needs
-  SolidCraft, which CI and this lane do not have. The chamfer (a `cone` face) goes through the
-  same walk as the round; a part can extend the medallion test when one exists.
 
-**Cost to change.** The walk is local to `find`; a control or a rule that wants the height of
-the cylinder alone can take it from the faces again. Changing `TOP_TOL` or the face kinds in
-`is_top_face` changes which tops count.
+**Cost to change.** The two ends are found in `boss_height.rs` alone. A rule that wants the length
+of the cylinder can take it from the faces again.
