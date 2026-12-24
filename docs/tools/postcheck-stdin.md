@@ -10,10 +10,11 @@ cat program.nc | cargo run --locked -q -p camcraft-postcheck --example postcheck
 The checker reads the complete UTF-8 stream before checking it. It applies the same
 control binding, optional `--limits`, findings and coverage reporting as for a file.
 Text output labels the stream `<stdin>`. JSON has the existing report format.
-Exit status is 0 for no error findings, 1 for error findings, and 2 for usage or
-input errors, including a stream that cannot be read or is not valid UTF-8.
-No error findings does not mean every part of the program was checked: read the
-coverage and skipped-line fields too.
+Exit status is 0 for no error findings, 1 for error findings, 2 for usage or
+input errors, including a stream that cannot be read or is not valid UTF-8, and 3
+for no error findings when a part of the program was not checked (`skipped_total`
+is not 0) or the program has no block. A status of 0 does not mean that each kind
+of check has a rule for the control: read the coverage fields too.
 
 Named files and standard input can appear together, in the order to check:
 

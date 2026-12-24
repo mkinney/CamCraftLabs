@@ -109,6 +109,7 @@ impl State {
         self.feed_switched = false;
         self.length_pending = false;
         self.transforms.forget();
+        self.frame.forget();
         self.forget_moves();
     }
 
@@ -267,6 +268,7 @@ impl State {
             pos,
             cycle,
             transforms: self.transforms.merge(ran.transforms),
+            frame: self.frame.merge(ran.frame),
             ..self.clone()
         }
     }
