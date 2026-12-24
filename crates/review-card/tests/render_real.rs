@@ -19,6 +19,7 @@ use review_card::render::{self, PNG_SIGNATURE};
 use review_card::{Inputs, build};
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn collect_renders_the_real_catalog() {
     let (Some(cli), Some(repo)) = (
         std::env::var_os("REVIEW_CARD_RENDER_CLI"),

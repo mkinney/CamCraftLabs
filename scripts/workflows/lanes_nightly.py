@@ -125,4 +125,15 @@ LANES: dict[str, Lane] = {
         push=[
         ],
     ),
+    # CamCraftLabs#1132: nightly and by hand only, never on a pull request.
+    "windows": Lane(
+        group="nightly",
+        source="",  # added after the fold
+        jobs=['windows'],
+        events=[],
+        pull_request=[
+        ],
+        push=[
+        ],
+    ),
 }

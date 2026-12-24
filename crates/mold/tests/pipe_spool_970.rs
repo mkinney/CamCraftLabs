@@ -42,6 +42,18 @@ fn solidcraft() -> String {
     std::env::var("SOLIDCRAFT").unwrap_or_else(|_| "solidcraft-cli".to_string())
 }
 
+/// The Python of this system: Python for Windows is `python`, and its `python3` can be a link to a
+/// shop that only fails (CamCraftLabs#1132). `None` only on a Windows without Python.
+fn python() -> Option<&'static str> {
+    if !cfg!(windows) {
+        return Some("python3");
+    }
+    ["python3", "python"].into_iter().find(|p| {
+        let run = Command::new(p).arg("--version").output();
+        run.is_ok_and(|o| o.status.success())
+    })
+}
+
 /// The three scripts are lists of known SolidCraft commands with params, so a hand edit or a
 /// broken generator is caught in every CI, without SolidCraft.
 #[test]
@@ -92,6 +104,10 @@ fn the_pipe_spool_scripts_are_well_formed() {
 /// generator runs in a folder of its own, so it cannot touch the repository.
 #[test]
 fn the_pipe_spool_scripts_match_their_generator() {
+    let Some(python) = python() else {
+        eprintln!("skipped: this Windows has no Python to run make_pipe_spool.py");
+        return;
+    };
     let dir = std::env::temp_dir().join(format!(
         "mold-pipe-spool-{}-{}",
         std::process::id(),
@@ -103,7 +119,7 @@ fn the_pipe_spool_scripts_match_their_generator() {
     std::fs::create_dir(&dir).expect("the temp folder is new");
     let generator = format!("{}/make_pipe_spool.py", spool_dir());
     std::fs::copy(&generator, dir.join("make_pipe_spool.py")).expect("the generator copies");
-    let out = Command::new("python3")
+    let out = Command::new(python)
         .arg("make_pipe_spool.py")
         .current_dir(&dir)
         .output();
@@ -111,7 +127,7 @@ fn the_pipe_spool_scripts_match_their_generator() {
         Ok(o) => o,
         Err(e) => {
             let _ = std::fs::remove_dir_all(&dir);
-            panic!("python3 could not run make_pipe_spool.py: {e}");
+            panic!("{python} could not run make_pipe_spool.py: {e}");
         }
     };
     if !out.status.success() {

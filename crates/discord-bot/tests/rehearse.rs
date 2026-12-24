@@ -19,6 +19,7 @@ fn line<'a>(record: &'a [String], start: &str) -> &'a str {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs sh: the bot runs on Linux only")]
 fn the_rehearsal_runs_every_command_and_leaves_no_file() {
     let scratch =
         Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("rehearse-{}", std::process::id()));
