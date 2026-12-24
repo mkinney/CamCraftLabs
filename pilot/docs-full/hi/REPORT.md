@@ -14,15 +14,64 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 10 class A in 5139 warning segments (0.19 in 100).
+The rule of the run did not ask for read 3 (read 2: 10 class A in 5139 warning segments, 0.19 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 0 / 4 (4) | 3 / 0 (3) | not run | 1 / 2 |
-| site/content | 4752 | 4723 | 29 | 29 / 74 (100) | 7 / 20 (26) | not run | 10 / 27 |
+| docs/user-guide | 530 | 530 | 0 | 0 / 4 (4) | 3 / 0 (3) | 0 / 1 (1) | 1 / 2 |
+| site/content | 4752 | 4752 | 0 (29 after the first round) | 29 / 74 (100) | 7 / 20 (26) | 0 / 2 (2) | 10 / 27 |
+
+The first version of this table had 4723 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate, so no segment was open before read 3. A script also looked for segments with little or no
+Hindi: they are product names, lists of operations and quoted program messages, which stay in English.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers (subagents of one session) that had no part in the earlier steps.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3843 of the
+  5253 segments with words (355 of the user guide, 3488 of the site), in 48 parts of at most 81, one reader for each part.
+  Each reader had `rules.md`, the glossary words of the part and a list of 22 errors that came back in earlier languages,
+  and logged for each segment the English words that carry the instruction and the Hindi words that carry the same. A
+  script checked that no segment is missing from the logs.
+- **Test of the readers:** parts 1 to 30 each had 4 planted errors (a side, a limit, an order, a "not" or an "only"), only
+  in the reader's copy. The readers found 113 of 120. Of the 7 that they missed, 6 drop *केवल* (only) and one turns *above*
+  into *below*. These errors are plainer than some real ones. The true text of the 120 segments was read in 2 more parts.
+- **Changes on the way:** nearly all findings of the first parts were the planted errors, so the readers could have stopped
+  at those. From part 21 the brief asks for a second look at the long segments, and parts 31 to 48 had no planted errors.
+  Real findings: 1 in parts 1 to 30, 2 in parts 31 to 48. So parts 1 to 30 may hold a few more of class B.
+- **Search after the read:** because *केवल* was missed most, a script compared all 5253 segments, listed or not, for a lost
+  or added "only", "not", order, side and limit, and about 35 shop words for their usual Hindi word. The hits were looked
+  through in short context, and the doubtful ones were read in full beside the English.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 0 | 3 | 3 |
+| Found by the search after read 3 | 0 | 1 | 1 |
+| Headings that did not agree with the references to them | - | - | 2 |
+
+Each correction was compared with the English before it was applied. All went through `apply`; none was refused. Class A is
+not above 10, so there was no read 4. The 6 changed segments were not read again by another reader.
+
+- `4c01311647a07c2b` (Agie page): run the command so that its output goes "into a fresh `FINE20` directory"; the Hindi said
+  to run it in that directory.
+- `d869eda891d5bf28` (2D operations): a pick is refused, "not dropped"; the Hindi added "silently".
+- `cabd2a78e848323d` (EDM operations): a segment has room for its corner joins; the Hindi had the segment fit into them.
+- `3d05c6325b038b38` (milling machine simulator): "low feed and rapid override" could be read as a low feed and a rapid
+  override. Now both overrides are set low.
+- `6e541e7705d8f899`, `2c427be828a44350` (Agie page): the headings have the words of the references to them. This closes
+  the 2 page errors of the user guide.
+
+**For the native reader:** *tolerance* is *छूट* in almost all segments. It is the glossary word (`data/glossary/hi-books.tsv`),
+but it also means an exemption or a concession, and some pages use it in that sense too.
+
+Not read a third time: the 1410 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -58,7 +107,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 33 uses, 31 ok, 2 other sense, 0 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 33 uses, 31 ok, 2 other sense, 0 violations.
 - `site/content`: 0 page errors, 0 segments missing; glossary: 668 uses, 632 ok, 35 other sense, 1 violations.
 
 ## Time and tokens
@@ -71,4 +120,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read2 | 102 | 408 | 2552892 | 3249980 | 118629 | 23.45 | 19 |
 | retry | 62 | 248 | 429980 | 930557 | 47539 | 2.29 | 6 |
 
-Wall time: 2026-12-23 13:59 PST to 2026-12-23 18:11 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Read 3 is not in this table: its tokens were not recorded in the same form. Wall time of the first run, without read 3: 2026-12-23 13:59 PST to 2026-12-23 18:11 PST. List price is what the tokens would cost on the API; the run used a subscription.
