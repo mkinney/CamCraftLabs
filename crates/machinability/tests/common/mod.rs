@@ -5,6 +5,25 @@ use machinability::{Analysis, Settings};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
+/// The `sh` that runs the stand-ins, as a word of a command variable. An ordinary Windows has none
+/// on its PATH (CamCraftLabs#1132), but Git for Windows brings one: `<Git>\bin\sh.exe`.
+pub fn sh() -> String {
+    if !cfg!(windows) {
+        return "sh".to_string();
+    }
+    let out = std::process::Command::new("git")
+        .arg("--exec-path")
+        .output()
+        .expect("git");
+    let git = String::from_utf8(out.stdout).expect("utf8");
+    let sh = std::path::Path::new(git.trim())
+        .ancestors()
+        .map(|dir| dir.join("bin").join("sh.exe"))
+        .find(|sh| sh.is_file())
+        .expect("the sh of Git for Windows");
+    format!("\"{}\"", sh.display())
+}
+
 pub fn data(name: &str) -> String {
     format!(
         "{}/../../data/machinability/{name}",
