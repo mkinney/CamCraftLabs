@@ -8,7 +8,7 @@
 
 mod common;
 
-use common::data;
+use common::{data, sh};
 use machinability::fix::{self, Pick, SHARP_CORNER};
 use machinability::{Settings, analyze, apply, mcp, reader};
 use serde_json::{Value, json};
@@ -100,18 +100,18 @@ fn the_stored_fixed_parts_have_no_sharp_corner_and_grew_by_the_fillets() {
 fn use_stubs(base: &str, fixed: &str, name: &str, script_copy: &std::path::Path) {
     let dir = env!("CARGO_MANIFEST_DIR");
     let map = format!(
-        "{base}={} {fixed}={}",
+        "{base}={}\n{fixed}={}",
         data(&format!("solidcraft/{name}.brep.json")),
         data(&format!("fixed/{name}.brep.json"))
     );
     unsafe {
         std::env::set_var(
             "MACHINABILITY_SOLIDCRAFT",
-            format!("sh {dir}/tests/fix_stub.sh {fixed}"),
+            format!("{} \"{dir}/tests/fix_stub.sh\" \"{fixed}\"", sh()),
         );
         std::env::set_var(
             "MACHINABILITY_READER",
-            format!("sh {dir}/tests/reader_map_stub.sh"),
+            format!("{} \"{dir}/tests/reader_map_stub.sh\"", sh()),
         );
         std::env::set_var("READER_MAP", map);
         std::env::set_var("STUB_SCRIPT", script_copy);

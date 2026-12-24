@@ -77,6 +77,11 @@ fn braille(s: &str) -> bool {
     s.chars().any(|c| ('\u{2801}'..='\u{28ff}').contains(&c))
 }
 
+/// True when `file` is under a folder `name`, with the path separator of any system.
+fn in_folder(file: &std::path::Path, name: &str) -> bool {
+    file.components().any(|c| c.as_os_str() == name)
+}
+
 #[test]
 fn the_card_lists_text_pairs_then_png_pairs_and_writes_real_pngs() {
     let dir = fixture("card", true);
@@ -229,10 +234,10 @@ fn the_render_pairs_join_the_plot_pairs_on_a_tall_screen() {
     t.draw(|f| draw(f, &a)).expect("draw");
     let im = images(&a, size);
     assert_eq!(im.len(), 4, "{im:?}");
-    assert!(im[0].4.to_string_lossy().contains("/plots/"), "{im:?}");
-    assert!(im[1].4.to_string_lossy().contains("/plots/"), "{im:?}");
-    assert!(im[2].4.to_string_lossy().contains("/images/"), "{im:?}");
-    assert!(im[3].4.to_string_lossy().contains("/images/"), "{im:?}");
+    assert!(in_folder(&im[0].4, "plots"), "{im:?}");
+    assert!(in_folder(&im[1].4, "plots"), "{im:?}");
+    assert!(in_folder(&im[2].4, "images"), "{im:?}");
+    assert!(in_folder(&im[3].4, "images"), "{im:?}");
     let buf = t.backend().buffer().clone();
     let text: String = buf
         .content()

@@ -55,7 +55,7 @@ pub(crate) fn fit_curve(ps: &[V], t: V, frame: Option<V>) -> Option<(V, Option<f
     }
     let slope = all.c[0];
     let bend = start.abs() / (1.0 + slope * slope).powf(1.5);
-    let radius = (bend * len(far) > COLLINEAR).then(|| 1.0 / bend);
+    let radius = (bend * len(far) > COLLINEAR).then_some(1.0 / bend);
     Some((all.along(), radius))
 }
 

@@ -15,7 +15,7 @@ pictures are stored with the parts.
 | `flanged-pipe` | 54.16 | [picture](images/mold-examples/flanged-pipe.svg) | sand casting with a core | the sand-casting check: no draft on the pattern or the core (2 findings), the shrinkage and machining notes; bore 16 mm, 60 mm long, core length to diameter 3.75 | [json](../tools/mold-examples/flanged-pipe.json) | [sc](../tools/mold-examples/designs/flanged-pipe.sc) |
 | `float` | 138.75 | [picture](images/mold-examples/float.svg) | cold rotocasting | splits at mid height with no undercut; the rotational check finds none, and no sharp corner ([CamCraftLabs#1064](https://github.com/mkinney/CamCraftLabs/issues/1064)) | [json](../tools/mold-examples/float.json) | [sc](../tools/mold-examples/designs/float.sc) |
 | `housing-side-hole` | 11.18 | [picture](images/mold-examples/housing-side-hole.svg) | injection mold with a side action | one undercut along Z (`--pull -z`, the open side down): the 8 mm hole in the side, and a side action (`--side-action -y`) forms it; wall 2 mm; no draft, so the draft findings are right | [json](../tools/mold-examples/housing-side-hole.json) | [sc](../tools/mold-examples/designs/housing-side-hole.sc) |
-| `grooved-ring` | 34.08 | [picture](images/mold-examples/grooved-ring.svg) | demolding a silicone sleeve | the stretch check (32 to 40 mm diameter is a 25 % stretch) comes with [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/grooved-ring.json) | [sc](../tools/mold-examples/designs/grooved-ring.sc) |
+| `grooved-ring` | 34.08 | [picture](images/mold-examples/grooved-ring.svg) | demolding a silicone sleeve | [`mold stretch`](tools/mold-stretch.md): the silicone must stretch by at least 25.0 % (32 to 40 mm diameter); the picture marks the default check's findings | [json](../tools/mold-examples/grooved-ring.json) | [sc](../tools/mold-examples/designs/grooved-ring.sc) |
 | `blind-pocket` | 56.40 | [picture](images/mold-examples/blind-pocket.svg) | trapped air | `mold air`: 3.60 cm3 of trapped air when the silicone is poured with the pocket facing down, none with `--silicone-up -z`; the picture marks the default check's findings | [json](../tools/mold-examples/blind-pocket.json) | [sc](../tools/mold-examples/designs/blind-pocket.sc) |
 
 The parts are plain shapes on purpose. More can follow, for example a part with a living hinge or a
@@ -55,12 +55,11 @@ pictures are `mold render` of the same parts, committed under
 cargo run -p mold -- render data/mold/examples/float.brep.json --process rotational --material hdpe --parting 40 > docs/images/mold-examples/float.svg
 ```
 
-The process each part is checked under is a proposal below; a person or a second reviewer must
-compare the findings with the table of [CamCraftLabs#970](https://github.com/mkinney/CamCraftLabs/issues/970)
-before they are taken as the expected output (the issue: "after a person or a second reviewer has
-compared it with the table"). A wrong result gets its own issue. The comparison done with this PR
-is noted under each part; the silicone parts have only the trapped-air check so far (`mold air`), their
-rheology and demolding stretch (CamCraftLabs#961) are not in the tool.
+The findings were compared with the table of
+[CamCraftLabs#970](https://github.com/mkinney/CamCraftLabs/issues/970) when they were stored (the
+notes under the table) and again by a second reviewer ([the second look](#the-second-look)). A wrong
+result gets its own issue. The trapped air of the silicone parts is checked by `mold air`; the silicone
+rheology (CamCraftLabs#961) is not in the tool yet.
 
 | Part | Check | Findings |
 |---|---|---|
@@ -72,7 +71,7 @@ rheology and demolding stretch (CamCraftLabs#961) are not in the tool.
 | `float` | `--process rotational --material hdpe --parting 40` (the split at mid height) | `MOLD-DRAFT` 1 (the straight cylinder, 0 deg); no undercut, no sharp corner |
 | `housing-side-hole` | `--pull -z` | `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-HOLE-EDGE` 1, `MOLD-UNDERCUT` 1 (the side hole alone), `MOLD-WALL-UNIFORM` 4; nominal wall 2.0 mm |
 | `housing-side-hole` | with a side action, `--pull -z --side-action -y` | the same, with `MOLD-SIDE-ACTION` 1 in place of `MOLD-UNDERCUT`; score 60 |
-| `grooved-ring` | none yet (CamCraftLabs#961) | the default check's 9 findings are injection-specific; the part's own check is the demolding stretch |
+| `grooved-ring` | `mold stretch` (the part leaves along -Z) | `RESIN-STRETCH` 1: at least 25.0 % over a groove 4 mm deep; the default check's 9 findings are injection-specific |
 | `blind-pocket` | `mold air` | `RESIN-AIR` 1 (3.60 cm3, 12 mm high); the default check's 5 findings are injection-specific |
 
 Notes on the comparison with the issue's table:
@@ -115,17 +114,38 @@ Notes on the comparison with the issue's table:
   wall and the draft findings of the outside and the inside. With a side action along -Y the hole is
   `MOLD-SIDE-ACTION` and the part can be made. With `--pull +z` the parting plane is at the open
   edge and the whole cavity counts as held; that is the wrong pull for this part.
-- `fluted-cup`, `blind-pocket`: the trapped air is checked by `mold air`
-  (`crates/mold/tests/air.rs`). The demolding stretch of `grooved-ring` and the silicone rheology are [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961);
-  the parts are ready for it (script, STEP, reader output, design).
+- `fluted-cup`, `blind-pocket`: the trapped air is checked by `mold air` (`crates/mold/tests/air.rs`).
+  `grooved-ring`: the demolding stretch is checked by [`mold stretch`](tools/mold-stretch.md). The
+  silicone rheology is [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961).
 
 ## Used by CamCraftLabs#961
 
-The parts for silicone, trapped air and stretch are the ones CamCraftLabs#961 needs for its tests:
-`blind-pocket` (a blind pocket facing down, trapped air), `grooved-ring` (a ring groove with a known
-stretch) and `fluted-cup` (the synthetic fluted cup of
-[CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966)). They are available here as
-the scripts, STEP files, reader output and designs above; #961 uses them in its own tests.
+The silicone checks of CamCraftLabs#961 take these parts as their known answers:
+
+- `grooved-ring` (a ring groove with a known stretch) and `fluted-cup` (the synthetic fluted cup of
+  [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966)): the demolding stretch,
+  `crates/mold/tests/stretch.rs`. The cup's mold stretches only over the 1 mm rounded edge at its
+  open side, by at least 3.3 %, and the 1.5 degree core leaves freely.
+- `blind-pocket` (a blind pocket facing down) and `fluted-cup`: the trapped air.
+
+## The second look
+
+On 2026-12-23 a second reviewer, an agent that had not stored the results, compared each part with
+the table of CamCraftLabs#970. It is not a confirmation by the owner.
+
+| Part | Worked out apart from the check | Stored result | Agrees |
+|---|---|---|---|
+| all | six volumes from the numbers in the scripts (`crates/mold/tests/examples_970_review.rs`): 13.07, 54.16, 138.75, 11.18, 34.08, 56.40 cm3; the bottle and the cup have a spline and flutes and were not worked by hand | the volumes of the table | yes, to 0.01 cm3 |
+| `medallion` | every section above the flat back lies inside the one below it, so nothing holds along +Z | no undercut | yes |
+| `bottle-shape` | hulls of the sections: the 14 mm lip over the neck is 48.4 % | undercut at the neck, 48.89 %; none along X or Y | yes |
+| `flanged-pipe` | 60 / 16 = 3.75; the 15 mm pipe between two 27 mm flanges holds along the pipe | undercut on the pipe and the two inner flange sides | yes |
+| `float` | widest from 18 to 62 mm, so a split at 40 mm frees both halves; the straight side has no draft | no undercut; one draft finding | yes |
+| `housing-side-hole` | walls (60 - 56) / 2 = 2 mm; the hole is the only face across the pull | undercut on the hole alone; wall 2.0 mm; draft findings | yes |
+| `grooved-ring` | 40 / 32 - 1 = 25 % | at least 25.0 % | yes |
+| `blind-pocket` | 20 x 15 x 12 mm = 3.6 cm3 under the silicone poured with the pocket down | none stored by this set | the table says "silicone or resin"; in the filled mold the pocket is a silicone core, so only the silicone pour can trap that air |
+
+One number was wrong in a right finding: `MOLD-BOSS` gives the raised center of the medallion as
+0.6 mm high, and it is 1.6 mm ([CamCraftLabs#1112](https://github.com/mkinney/CamCraftLabs/issues/1112)).
 
 ## The pipe spool: a worked sand casting with a published answer
 
