@@ -149,7 +149,7 @@ NC simulacija vanjskog programa (programa koji CamCraft nije generirao) također
 
 **Značenje.** Brzi pomak prošao bi kroz pripremak umjesto iznad njega. Pomak je ispod sigurnosne ravnine ili je na sigurnosnoj ravnini, a sama je ravnina unutar pripremka. U drugom slučaju operacija nosi i napomenu `Clearance in stock: ...` s visinama.
 
-**Rješenje.** Na kartici Heights operacije podignite sigurnosnu visinu na vrh pripremka ili iznad njega te ponovno generirajte. Poravnavanje čela kojim se pripremak snizi u ranijoj operaciji ne ispravlja sigurnosnu ravninu koja je unutar pripremka: prvi pomak operacije i dalje mora proći iznad pripremka kakav je bio na početku (vidi unos o prvom brzom hodu u nastavku).
+**Rješenje.** Na kartici Heights operacije podignite sigurnosnu visinu na vrh pripremka ili iznad njega te ponovno generirajte. Čeono glodanje kojim se pripremak snizi u ranijoj operaciji ne ispravlja sigurnosnu ravninu koja je unutar pripremka: prvi pomak operacije i dalje mora proći iznad pripremka kakav je bio na početku (vidi unos o prvom brzom hodu u nastavku).
 
 NC simulacija postprocesiranog ili vanjskog programa reže pripremak redoslijedom programa i svaki brzi hod ocjenjuje prema pripremku koji ostaje nakon prethodnih pomaka, pa se ondje pronalazi i brzi hod u pripremak koji još nije izrezan. Za brzi hod do kojeg provjera nije mogla doći unutar svojeg ograničenja ispisuje se "rapid move <n> was not judged (station budget spent)" (brzi pomak nije ocijenjen, ograničenje provjere je potrošeno). To ne znači da je prošao provjeru.
 
@@ -365,7 +365,7 @@ Neke se datoteke čitaju s manje poteškoća nego prije. Tijelo se više ne odbi
 
 ### Mreža za obradu odbijena je ili se ponovno izrađuje
 
-Mreža za obradu je ploha koju čitaju provjere neželjenog zarezivanja alata u dio. Ako njezino izmjereno odstupanje od modela premašuje zadanu toleranciju, CamCraft je jedanput ponovno izrađuje s upola manjom tetivom, zadržava sve provjere prihvatljivosti i bilježi finiju tetivu u izvještaju o mreži. Odstupanje na spline i rotacijskim plohama mjeri se ortogonalnom projekcijom, a granica odstupanja obuhvaća plohu između točaka uzorkovanja, a ne samo same točke uzorkovanja. Mreža čija granica i dalje premašuje toleranciju odbija se, a poruka je imenuje. Ponovno izvezite model s jednostavnijim plohama ili prihvatite labaviju toleranciju samo ako je dio dopušta.
+Mreža za obradu je površina koju čitaju provjere neželjenog zarezivanja alata u dio. Ako njezino izmjereno odstupanje od modela premašuje zadanu toleranciju, CamCraft je jedanput ponovno izrađuje s upola manjom tetivom, zadržava sve provjere prihvatljivosti i bilježi finiju tetivu u izvještaju o mreži. Odstupanje na spline i rotacijskim plohama mjeri se ortogonalnom projekcijom, a granica odstupanja obuhvaća površinu između točaka uzorkovanja, a ne samo same točke uzorkovanja. Mreža čija granica i dalje premašuje toleranciju odbija se, a poruka je imenuje. Ponovno izvezite model s jednostavnijim plohama ili prihvatite labaviju toleranciju samo ako je dio dopušta.
 
 ### `Reduced fidelity: surfaces are approximated to within <tolerance>`
 

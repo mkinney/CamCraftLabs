@@ -23,11 +23,11 @@ U retku škripca **Jaw opening** s gumbom **Set opening** uređuje otvor, a **Op
 
 ## Dodatni pribor
 
-**Add accessory…** dodaje paralele, blok 1-2-3, stepenasti blok, pločastu stezaljku ili meku čeljust, a svaki se element generira iz nekoliko kota koje možete poslije urediti. MCP: `add_accessory`, `set_accessory`.
+**Add accessory…** dodaje paralelne pločice, blok 1-2-3, stepenasti blok, pločastu stezaljku ili meku čeljust, a svaki se element generira iz nekoliko kota koje možete poslije urediti. MCP: `add_accessory`, `set_accessory`.
 
 Meka čeljust može krenuti od jednog od devet gotovih predložaka standardnih veličina: čeljusti od 4 in dimenzija 4 x 2 x 1 i 4 x 1.5 x 1, čeljust od 5 in dimenzija 5.2 x 2 x 1, čeljusti od 6 in dimenzija 6 x 2 x 0.75, 6 x 2 x 1, 6 x 2 x 1.5 i 6 x 2.5 x 1 te čeljusti od 8 in dimenzija 8 x 3 x 1 i 8 x 3 x 1.5 (duljina x visina x debljina, u inčima). Popis služi samo kao pomoć i nije katalog dobavljača. Uz čeljust se bilježe i razmak središta vijaka, vijak (običan tekst od najviše 40 znakova) i materijal, `aluminum` ili `steel`. Razmak središta vijaka mora biti pozitivan i manji od širine čeljusti. Zasad ništa ne čita materijal. MCP `add_accessory` prima `preset`; `add_accessory` i `set_accessory` primaju `bolt_centres`, `screw` i `material`. Stariji projekti učitavaju se bez promjena.
 
-![Ugrađeni škripac od šest inča drži pripremak na paralelama, a putanje alata za čeono glodanje i glodanje konture obilaze čeljusti](../../../images/guide/workholding-vise-toolpath.png)
+![Ugrađeni škripac od šest inča drži pripremak na paralelnim pločicama, a putanje alata za čeono glodanje i glodanje konture obilaze čeljusti](../../../images/guide/workholding-vise-toolpath.png)
 
 Isti dijaloški okvir dodaje tokarsku steznu glavu: steznu glavu s 3 čeljusti, steznu glavu s 4 čeljusti ili steznu glavu sa steznom čahurom. Kada je označeno **Fit to the stock**, stezna glava zatvara se na okrugli pripremak stezanja, s čelom uz donju stranu pripremka; polje je pri otvaranju već označeno ako je pripremak okrugao. Stezna glava s čeljustima ima još dvije mogućnosti:
 
@@ -62,20 +62,20 @@ Tijelo tokarskog držača alata također se ocjenjuje u odnosu na stezni pribor 
 
 ## Router i plazma
 
-CamCraft nema model vakuumskog stola ni stola s letvama. Za ravnu ploču na routeru [posao s pločom](@/guide/check-and-post/machines.md) određuje ploču, mjesto Z nultočke (vrh ploče ili zaštitna podložna ploča stola), dopuštenu dubinu prorezivanja u zaštitnu podložnu ploču i zračnost iznad stezaljki. Naprave su čelik koji treba izbjegavati, pa se vijak ili stezaljka mogu modelirati kao uvezena naprava ili naprava iz pribora, a ništa ne drži ploču umjesto vas.
+CamCraft nema model vakuumskog stola ni stola s letvama. Za ravnu ploču na routeru [posao s pločom](@/guide/check-and-post/machines.md) određuje ploču, mjesto Z nultočke (vrh ploče ili zaštitna podložna ploča stola), dopuštenu dubinu prorezivanja u zaštitnu podložnu ploču i sigurnosno odstojanje iznad stezaljki. Naprave su čelik koji treba izbjegavati, pa se vijak ili stezaljka mogu modelirati kao uvezena naprava ili naprava iz pribora, a ništa ne drži ploču umjesto vas.
 
 ## Druga stezanja
 
 **New setup** s uključenim **Carry stock and WCS over** kopira pripremak i nultočku obratka; ponovno postavite kopiju kako biste opisali prestezanje. Stezanje čiji je izvor pripremka ono što je ostalo nakon ranijeg stezanja provjerava svoje naprave u odnosu na to preneseno tijelo. Čeljust škripca ili stezaljka koja se nalazi unutar materijala koji je ranije stezanje ostavilo odbija se: naprava stezanja "stands inside the stock carried from" (stoji unutar pripremka prenesenog iz) ranijeg stezanja, stoga pomaknite napravu ili ponovno provjerite stezanje.
 
-**Fit to the stock**, **Open to stock** te namještanje paralela, stezne glave i modularnog škripca također koriste to preneseno tijelo. Ako je prvo stezanje čeono obradilo gornju stranu, a drugo preokreće izradak, škripac stoji ispod čeono obrađene strane i čeljusti stežu ono što se nalazi između njih. Ako neka operacija ranijeg stezanja nije ažurna, namještanje se odbija uz poruku koja imenuje tu operaciju: najprije je generirajte ili postavite škripac zadavanjem položaja.
+**Fit to the stock**, **Open to stock** te namještanje paralelnih pločica, stezne glave i modularnog škripca također koriste to preneseno tijelo. Ako je prvo stezanje čeono obradilo gornju stranu, a drugo preokreće izradak, škripac stoji ispod čeono obrađene strane i čeljusti stežu ono što se nalazi između njih. Ako neka operacija ranijeg stezanja nije ažurna, namještanje se odbija uz poruku koja imenuje tu operaciju: najprije je generirajte ili postavite škripac zadavanjem položaja.
 
-Ugrađeni škripac u takvom stezanju mora biti postavljen uz taj pripremak. Izradak mora ležati na dnu škripca ili na paralelama koje stoje na dnu, i obje ga čeljusti moraju dodirivati. Ako to nije tako, kartica Issues navodi što nije u redu i za koliko, provjera Fixture check ne prolazi, a postprocesiranje je zaustavljeno. Postoje dva odgovora:
+Ugrađeni škripac u takvom stezanju mora biti postavljen uz taj pripremak. Izradak mora ležati na dnu škripca ili na paralelnim pločicama koje stoje na dnu, i obje ga čeljusti moraju dodirivati. Ako to nije tako, kartica Issues navodi što nije u redu i za koliko, provjera Fixture check ne prolazi, a postprocesiranje je zaustavljeno. Postoje dva odgovora:
 
-- **Seat on the stock** pomiče škripac zajedno s paralelama i zatvara čeljusti, u jednom koraku koji se može poništiti. Ništa se ne pomiče dok to ne pritisnete.
-- **Part hangs here** znači da izradak ništa ne podupire i da ga čeljusti drže na toj visini, primjerice zato što ste izvadili paralele. To se odnosi samo na visinu. Kada se promijene pripremak, čeljusti, paralele ili škripac, CamCraft ponovno pita.
+- **Seat on the stock** pomiče škripac zajedno s paralelnim pločicama i zatvara čeljusti, u jednom koraku koji se može poništiti. Ništa se ne pomiče dok to ne pritisnete.
+- **Part hangs here** znači da izradak ništa ne podupire i da ga čeljusti drže na toj visini, primjerice zato što ste izvadili paralelne pločice. To se odnosi samo na visinu. Kada se promijene pripremak, čeljusti, paralelne pločice ili škripac, CamCraft ponovno pita.
 
-Izradak koji leži na ploči, bloku ili paralelama bez škripca mora dodirivati neki od tih elemenata. Stezaljka ili graničnik na ploči to ne mijenjaju. Računa se i dno ležišta u mekoj čeljusti. CamCraft još ne provjerava na čemu stoje naprave: kada škripac ili blok stoji iznad ploče s razmakom, postprocesor vam poručuje da provjerite te visine.
+Izradak koji leži na ploči, bloku ili paralelnim pločicama bez škripca mora dodirivati neki od tih elemenata. Stezaljka ili graničnik na ploči to ne mijenjaju. Računa se i dno ležišta u mekoj čeljusti. CamCraft još ne provjerava na čemu stoje naprave: kada škripac ili blok stoji iznad ploče s razmakom, postprocesor vam poručuje da provjerite te visine.
 
 Kada je ranije stezanje odrezalo izradak i oslobodilo ga od okvira, drži se samo komad s izratkom. Okvir je još uvijek u pripremku trenutačnog stezanja: zadajte tom stezanju vlastiti pripremak da biste stezali na mjestu gdje je bio okvir. Nalijeganje u uvezenom škripcu ne provjerava se i postprocesor to navodi. Usporedite model sa strojem i pritisnite **I checked the seat**: redak nestaje sve dok se ne promijene pripremak, neki izradak ili naprava. Za okruglu šipku koja leži i rezana je u ranijem stezanju odgovor je isti, jer su njezine okrugle stranice poznate samo s točnošću od otprilike pola milimetra. Ono što odstupa više od toga zaustavlja postprocesiranje, uz navedeni razmak. MCP: `seat_fixture`.
 

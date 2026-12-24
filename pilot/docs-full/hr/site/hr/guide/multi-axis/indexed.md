@@ -48,11 +48,11 @@ Kada drugo stezanje preuzme pripremak iz modela i zakrene ga poravnanjem izratka
 - Drška alata i držač alata u odnosu na izradak i naprave duž nagnutih gibanja.
 - Zamah pri zakretanju: pogledajte [Provjere](@/guide/multi-axis/checks.md).
 
-![Nesiguran primjer indeksiranog poravnavanja čela u CamCraftu s upozorenjima o zarezivanju na pravokutnom obratku](../../../images/guide/op-indexed-3plus2.png)
+![Nesiguran primjer indeksiranog čeonog glodanja u CamCraftu s upozorenjima o zarezivanju na pravokutnom obratku](../../../images/guide/op-indexed-3plus2.png)
 
 **Nesiguran primjer. Nemojte ga postprocesirati ni obrađivati.** Snimka zaslona prikazuje raniju putanju alata za `Indexed Face1` u `examples/guide-multiaxis.camproj`. Prikazuje **30 upozorenja o zarezivanju** na mjestima gdje glodalo zadire u zaštićenu gotovu površinu i **1 upozorenje o preniskom prvom brzom pomaku**. Nakon izmjene alata prvi brzi pomak može prijeći preko bilo kojeg dijela pripremka. Na snimci zaslona najviši je kut 11.114 mm od ishodišta ravnine duž nagnute osi alata, a sigurnosna visina duž te osi iznosi samo 10 mm.
 
-Spremljena operacija sada postavlja sigurnosnu visinu na 34 mm i Top Z na 30 mm, uz dubinu po koraku od 1.5 mm. U visinskoj referenci operacije najviši je kut pripremka na 31.114 mm. Prvi rez uklanja najviše 1.114 mm pripremka, a sigurnosna visina nalazi se iznad tog kuta. Ponovno generirana putanja alata i dalje ima **51 upozorenje o zarezivanju** na mjestima gdje prelazi preko zaštićene gotove površine. Postprocesor odbija projekt dok ta upozorenja postoje.
+Spremljena operacija sada postavlja sigurnosnu visinu na 34 mm i Top Z na 30 mm, uz dubinu reza od 1.5 mm. U visinskoj referenci operacije najviši je kut pripremka na 31.114 mm. Prvi rez uklanja najviše 1.114 mm pripremka, a sigurnosna visina nalazi se iznad tog kuta. Ponovno generirana putanja alata i dalje ima **51 upozorenje o zarezivanju** na mjestima gdje prelazi preko zaštićene gotove površine. Postprocesor odbija projekt dok ta upozorenja postoje.
 
 Za stezanje za obradu postavite sigurnosnu visinu iznad pripremka i svih naprava. Poravnajte nagnutu ravninu i njezino ishodište s predviđenom plohom, a zatim ispravite dubinu rezanja i granicu obrade tako da glodalo ne zahvaća zaštićeni gotovi model. Ponovno generirajte putanju alata i prije postprocesiranja ili obrade provjerite da nema upozorenja o zarezivanju ni o sudaru. Program s nagnutim položajem za koji simulacija pripremka javlja "not judged" (nije ocijenjeno) nije prošao sigurnosnu provjeru. Pogledajte [Provjere](@/guide/multi-axis/checks.md).
 
