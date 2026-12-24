@@ -11,9 +11,9 @@ weight = 4
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Erabili [Simulate eta Deviate](@/guide/operations/_index.md#checking) ebaketa lehengaiarekin eta ereduarekin alderatuta ikuskatzeko. Egiaztatu [eragiketen ordena](@/guide/check-and-post/order-of-operations.md) postprozesatu aurretik.
+Erabili [Simulate eta Deviate](@/guide/operations/_index.md#checking) ebaketa pieza gordinarekin eta ereduarekin alderatuta ikuskatzeko. Egiaztatu [eragiketen ordena](@/guide/check-and-post/order-of-operations.md) postprozesatu aurretik.
 
-[Postprozesatzea](@/guide/check-and-post/posting.md) orriak postprozesadoreak eta CamCraft-ek programa bat idatzi aurretik gainditu behar diren [egiaztapenak](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) azaltzen ditu. Aukeratu lanerako egokiak diren [makina mota](@/guide/check-and-post/machines.md) eta postprozesadorea. Egiaztapen batek programa errefusatzen badu, irakurri [errefusatzea](@/guide/reference/refusals.md) berriro saiatu aurretik.
+[Postprozesatzea](@/guide/check-and-post/posting.md) orriak postprozesatzaileak eta CamCraft-ek programa bat idatzi aurretik gainditu behar diren [egiaztapenak](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) azaltzen ditu. Aukeratu lanerako egokiak diren [makina mota](@/guide/check-and-post/machines.md) eta postprozesatzailea. Egiaztapen batek programa errefusatzen badu, irakurri [errefusatzea](@/guide/reference/refusals.md) berriro saiatu aurretik.
 
 ---
 

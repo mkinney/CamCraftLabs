@@ -13,7 +13,7 @@ weight = 1
 
 [Instalatu CamCraft](@/guide/getting-started/install.md), eta ondoren jarraitu [Lehen exekuzioa](@/guide/getting-started/first-run.md) gidari, modelua inportatzetik programa egiaztatu bateraino, edo egin urratsez urrats xafla-materialeko CNC router-lan bat [Zure lehen router-pieza](@/guide/getting-started/first-router-part.md) gidan. [Zure lehen 4 ardatzeko pieza](@/guide/getting-started/first-4axis-part.md) gidak barra baten lau aurpegiren ebaketa egiten du microARC 4 plater zatitzailea duen Tormach 770MX batean, eta [Zure lehen 4 ardatzeko programa jarraitua](@/guide/getting-started/first-continuous-4axis-part.md) gidak, materialik ebaki gabe (airean), aitzinapen-mugimenduetan plater zatitzailea biratzen duen programa bat exekutatzen du. [Teklatua eta sagua](@/guide/getting-started/keyboard-and-mouse.md) orrian Windows, Linux eta macOS sistemetarako kontrolak zerrendatzen dira.
 
-Lan jakin baterako, [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md) orriak errezetak ematen ditu aurpegiketarako, eskuairatzeko, hutsuneetarako, zuloetarako, torneaketarako eta berriro postprozesatzeko.
+Lan jakin baterako, [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md) orriak errezetak ematen ditu lauketarako, eskuairatzeko, hutsuneetarako, zuloetarako, torneaketarako eta berriro postprozesatzeko.
 
 ---
 

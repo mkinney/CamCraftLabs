@@ -11,7 +11,7 @@ Proizvođači ploča s mrežom rupa za stezanje, ploča na stolu mašine koje no
 ## 1. Otvorite model: jedinice i mjerilo
 
 1. Odaberite **File > Model** (Ctrl+O) i izaberite `.step` (ili `.stp`) datoteku.
-2. STEP datoteka u kojoj su navedeni inči čita se u inčima i prikazuje u milimetrima. Provjerite jednu poznatu dimenziju prema crtežu proizvođača (na primjer, ukupnu dužinu ploče). Ako odstupa 25.4 puta, jedinica u datoteci nije ona koju navodi crtež; prije nego što nastavite, zatražite od proizvođača metrički ili ispravljeni model.
+2. STEP datoteka u kojoj su navedeni inči čita se u inčima i prikazuje u milimetrima. Provjerite jednu poznatu kotu prema crtežu proizvođača (na primjer, ukupnu dužinu ploče). Ako odstupa 25.4 puta, jedinica u datoteci nije ona koju navodi crtež; prije nego što nastavite, zatražite od proizvođača metrički ili ispravljeni model.
 3. **Setup > Stock** ima izbor **Units**: **Millimeters** ili **Inches**. On mijenja samo način na koji se brojevi prikazuju i unose. Sam model se uvijek sprema u milimetrima.
 4. STEP sklop koji pomjera, okreće ili ponavlja neki dio putem njegovih pojavljivanja u sklopu odbija se, a poruka navodi naziv tijela. CamCraft još ne primjenjuje položaje komponenti u sklopu (#6707). Prije #6707 takav se dio uvozio na pogrešno mjesto ili samo kao jedna kopija. Zatražite od proizvođača model kao jedan dio ili ga izvezite iz CAD programa kao jedan dio bez strukture sklopa.
 

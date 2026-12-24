@@ -1,0 +1,1 @@
+- New entry `check-part`, for other plugins such as MoldCraft: checks the bodies they name with their own process, material, pull and parting plane, and returns the findings. It writes no file, needs no work folder, and leaves your own settings and panel alone.

@@ -26,7 +26,7 @@ weight = 3
 
 - **Adaptive** je vrsta operacije (2D). Njezin **Method** bira **Spiral** ili **Trochoidal**, uz **Optimal load** i **Stock to leave** na kartici Passes. Metoda Trochoidal nudi i **Max engagement**, **Loop width** i **Return** (**Auto**, **Microlift** ili **Retract**). **Forward step** pripada zasebnoj operaciji Trochoidal Slot. 3D džep ima i adaptivnu strategiju po razini.
 - **Climb milling** je potvrdni okvir na kartici Feeds kod vrsta glodanja.
-- **3D Finish** nudi Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph i Flow. **Steep and shallow** dijeli plohu prema nagibu, s postavkom za svaku stranu.
+- **3D Finish** nudi Waterline, Parallel, Parallel - multi, Scallop, Radial, Spiral, Contour, Project, **Steep and shallow**, Flat, Pencil, Corner, Ramp, Morphed spiral, Geodesic, Blend, Morph i Flow. **Steep and shallow** dijeli površinu prema nagibu, s postavkom za svaku stranu.
 - **Rest roughing** je potvrdni okvir na 3D džepu: završni niz stupnjevitih prolaza reže ono što razine ostave neobrađeno. Između stezanja pripremak se može prenijeti iz prethodnog stezanja, tako da kasnije provjere vide što je ranije ostavilo.
 - Završna obrada Pencil prolazi konkavnim kutovima u kojima veća referentna kuglasta glava ostavlja materijal.
 

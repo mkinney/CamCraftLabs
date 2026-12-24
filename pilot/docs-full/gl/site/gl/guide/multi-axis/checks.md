@@ -38,7 +38,7 @@ Unha operación Rotary Flow cun eixe A que xira xa non recibe un falso rexeitame
 
 ## Reprodución cun eixe xiratorio que xira a peza
 
-Nunha máquina cun eixe xiratorio que xira a peza (por exemplo, unha mesa A), a reprodución da simulación debuxa a cinemática real. A peza, o material en bruto e a suxeición de pezas xiran arredor da liña declarada do eixe xiratorio. A ferramenta permanece vertical. As versións anteriores debuxaban a ferramenta abaneada arredor da súa propia punta. Este é só un cambio de visualización: ningunha comprobación o le. O material en bruto trazado que a reprodución mostra en lugar da simple caixa do bruto tamén xira coa peza, de modo que a caixa, a peza e o material trazado cos cortes están nun mesmo sistema de referencia, en vez de quedar o bruto onde estaba mentres a peza xira.
+Nunha máquina cun eixe xiratorio que xira a peza (por exemplo, unha mesa A), a reprodución da simulación debuxa a cinemática real. A peza, o material en bruto e a suxeición de pezas xiran arredor da liña declarada do eixe xiratorio. A ferramenta permanece vertical. As versións anteriores debuxaban a ferramenta abaneada arredor da súa propia punta. Este é só un cambio de visualización: ningunha comprobación o le. O material en bruto trazado que a reprodución mostra en lugar da simple caixa da peza en bruto tamén xira coa peza, de modo que a caixa, a peza e o material trazado cos cortes están nun mesmo sistema de referencia, en vez de quedar o material en bruto onde estaba mentres a peza xira.
 
 ## Reprodución nunha máquina de cabezal inclinable
 

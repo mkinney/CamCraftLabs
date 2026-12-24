@@ -1,14 +1,19 @@
-//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183, #1194): tells the thick edge behind a taper, whichever
-//! way the pull is, from the foot of a low rim that has a thinner tip.
+//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183, #1194, #1203): tells the thick edge behind a taper,
+//! whichever way the pull is, from the foot of a low rim that has a thinner tip.
 //! Provenance: our own geometry; the shares are our own choices.
 
 use super::skin::Skins;
+use super::solid::{END_SECTION, through};
 use super::taper::Pairs;
 use super::{ALONG, LIKE_MOST, LIKE_SHARE, PARALLEL, Part, SAME_LENGTH};
 use crate::sample::dist;
 use crate::topo::middle;
 use machinability::geom::{V, add, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// The part past a plate is followed over at most this many steps of LIKE_SHARE of the rim's thickness:
+/// twice that thickness, more than END_SECTION times (our own choice).
+const PAST_STEPS: usize = 40;
 
 /// One skin of a wall measure: the skin, the point on it and the outward normal there.
 type Side = (usize, V, V);
@@ -139,17 +144,25 @@ fn length(p: &Part, skins: &Skins, (a, b): (Side, Side), (x, y): (Side, Side)) -
 
 /// The whole height of a rim that stands on both faces of a plate, as that of a wheel on its web:
 /// None unless the side `a` ends at a plate on the way `on`, the plate is thinner than the rim
-/// between `a` and `b`, and the rim goes on past it, there at least as thick as the plate
-/// (CamCraftLabs#1194). A rim on a plate as thick as it is wide, or thicker, is two low rims, and
-/// each is judged by its own height.
+/// between `a` and `b`, and the rim goes on past it (CamCraftLabs#1194): as the same wall, at most
+/// LIKE_MOST thinner, or as a short half, at most END_SECTION times as high as it is thick and at
+/// least as thick as the plate, which is no wall without the other half. A rim on a plate as thick as
+/// it is wide, or thicker, is two low rims, and each is judged by its own height. So is a foot ring
+/// under a cup: past the floor comes the wall of the cup, a thinner and taller wall of its own
+/// (CamCraftLabs#1203). A fillet between floor and wall is as wide there as the ring, so the part is
+/// followed up to its end and measured above the fillet. The wall of a tray that is as low as a
+/// short half still counts as one.
 fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
     let t = dist(a.1, b.1);
     let leaves = |from: V, way: V| {
         let (d, tri) = p.mesh.hit(from, way)?;
         (dot(p.mesh.tris.get(tri)?.n, way) > 0.0).then_some(d)
     };
-    // From beside the rim, half its thickness out, to the near and the far face of the plate.
-    let beside = add(a.1, scale(a.2, t / 2.0));
+    // From beside the rim to the near and the far face of the plate: half the rim's thickness out, or
+    // half way to a rib that is nearer than that thickness.
+    let off = add(a.1, scale(a.2, SAME_LENGTH));
+    let free = p.mesh.hit(off, a.2).map_or(t, |h| h.0.min(t));
+    let beside = add(a.1, scale(a.2, free / 2.0));
     let near = p.mesh.hit(beside, on)?.0 + SAME_LENGTH;
     let plate = leaves(add(beside, scale(on, near)), on)? + SAME_LENGTH;
     if plate >= t - SAME_LENGTH {
@@ -157,10 +170,36 @@ fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
     }
     // Across the rim, a little past the plate.
     let mid = middle(&[a.1, b.1]);
-    let past = add(mid, scale(on, near + plate + LIKE_SHARE * t));
-    let there = leaves(past, a.2)? + leaves(past, scale(a.2, -1.0))?;
-    if there < plate - SAME_LENGTH {
+    // Up along the middle of the part past the plate, in steps, to its end: its thickness at each step.
+    let step = LIKE_SHARE * t;
+    let mut at = add(mid, scale(on, near + plate + step));
+    let mut widths = Vec::new();
+    while widths.len() < PAST_STEPS {
+        let (Some(u), Some(v)) = (leaves(at, a.2), leaves(at, scale(a.2, -1.0))) else {
+            break;
+        };
+        widths.push(u + v);
+        // Not into a second plate or a rib that stands on this side.
+        if u + v <= (1.0 + LIKE_MOST) * t {
+            at = add(at, scale(a.2, (u - v) / 2.0));
+        }
+        if leaves(at, on).is_none_or(|d| d <= step) {
+            break;
+        }
+        at = add(at, scale(on, step));
+    }
+    let high = widths.len() as f64 * step + leaves(at, on).unwrap_or(0.0).min(step);
+    // Above a fillet at the plate: at most as high up as the rim is thick, and for the short half lower
+    // down, below the slope to its tip.
+    let width = |up: f64| {
+        let k = (up.min(t) / step) as usize;
+        widths.get(k.saturating_sub(1)).copied()
+    };
+    let same = width(high / 2.0)? >= (1.0 - LIKE_MOST) * t - SAME_LENGTH;
+    let short = high <= END_SECTION * width(high / 4.0)? + SAME_LENGTH;
+    let half = short && width(0.0)? >= plate - SAME_LENGTH;
+    if !same && !half {
         return None;
     }
-    super::solid::through(p, mid, on)
+    through(p, mid, on)
 }

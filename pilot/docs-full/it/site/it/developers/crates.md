@@ -19,7 +19,7 @@ CamCraft è un workspace Cargo. Ogni crate si occupa di un solo ambito.
 | `crates/tools` | `camcraft-tools` | Libreria utensili e leggi degli utensili |
 | `crates/motion` | `camcraft-motion` | Generatori del percorso dell'utensile: 2D, 3D, foratura, a più assi, tornitura |
 | `crates/sim` | `camcraft-sim` | Simulazione del grezzo e verificatore |
-| `crates/simview` | `camcraft-simview` | Il binario autonomo `camcraft-sim`: `cl` esegue il taglio di un CLFile in un grezzo a forma di parallelepipedo; `check` valuta un file G-code a 3 assi generato dal post rispetto a un file macchina, a un post e al grezzo |
+| `crates/simview` | `camcraft-simview` | Il binario autonomo `camcraft-sim`: `cl` esegue il taglio di un CLFile in un grezzo a forma di parallelepipedo; `check` valuta un file G-code a 3 assi generato dal post rispetto a un file macchina, a un post e al grezzo. La feature `window` aggiunge `camcraft-sim-window`, che mostra tale controllo accanto al programma |
 | `crates/post` | `camcraft-post` | Il motore dei post-processor `.cps` e il binario autonomo `post` |
 | `crates/kernel` | `camcraft-kernel` | L'interfaccia verso il kernel B-rep: un trait `Kernel` snello (primitive, operazioni booleane, offset, raccordi, misure) e il banco di prova che confronta i motori candidati |
 | `crates/gcode` | `camcraft-gcode` | Parser del G-code di fresatura a 3 assi (RS-274/NGC, ISO 6983) in percorsi dell'utensile CL |
@@ -54,4 +54,4 @@ CamCraft reimplementa il comportamento visibile all'utente (tipi di lavorazione,
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20developers%2Fcrates.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20developers%2Fcrates.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fdevelopers%2Fcrates.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

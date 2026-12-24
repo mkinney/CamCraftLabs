@@ -16,13 +16,13 @@ Konturna obrada ne poznaje vanjsku konturu pripremka. Ona uzima da materijal izv
 
 Vanjska kontura koja izlazi manje od 0.05 mm izvan prolaza napravljenih prije nje ne obrađuje se po dubinama od Top Z. Reže se samo na vlastitom nivou. Taj prolaz u jednom rezu uklanja i tanku traku izvan ranijih prolaza, po punoj visini od Top Z naniže do tog prolaza.
 
-To se dešava kod skošenja koje se sporo širi ili kod blagog nagiba: svaki dubinski pojas tada se proširi za manje od 0.05 mm. Izmjereni slučaj: okruglo skošenje koje se širi 0.02 mm na svaki mm dubine, uz dubinu rezanja od 2 mm, ostavlja trake širine 0.04 mm. Posljednji pojas reže svoju traku visine 20 mm, od Top Z naniže do Bottom Z.
+To se dešava kod skošenja koje se sporo širi ili kod blagog tehnološkog nagiba: svaki dubinski pojas tada se proširi za manje od 0.05 mm. Izmjereni slučaj: okruglo skošenje koje se širi 0.02 mm na svaki mm dubine, uz dubinu rezanja od 2 mm, ostavlja trake širine 0.04 mm. Posljednji pojas reže svoju traku visine 20 mm, od Top Z naniže do Bottom Z.
 
 Radijalni zahvat takvog reza manji je od 0.05 mm, kao kod laganog prolaza fine obrade, ali po cijeloj dužini reznog dijela koja je u rezu. Ako vaš alat ili materijal to ne mogu podnijeti, koristite manju dubinu rezanja ili skošenje obradite zasebnom operacijom.
 
 ## Napomene koje daje konturna obrada
 
-- "the outline changes between Z a and Z b but has no floor level there" (vanjska kontura se mijenja između Z a i Z b, ali tu nema nivo dna): zid između dva dubinska pojasa nema nivo na kojem alat može stajati slobodno od dijela. Taj zid se ne reže, tj. na njemu nema reza. Koristite manju dubinu rezanja.
+- "the outline changes between Z a and Z b but has no floor level there" (vanjska kontura se mijenja između Z a i Z b, ali tu nema nivo dna): stijenka između dva dubinska pojasa nema nivo na kojem alat može stajati slobodno od dijela. Ta stijenka se ne reže, tj. na njoj nema reza. Koristite manju dubinu rezanja.
 - "the ring at (x, y) has no floor level between Z a and Z b" (prsten na (x, y) nema nivo dna između Z a i Z b): isto to za jednu vanjsku konturu pojasa koji pravi rez po drugim vanjskim konturama.
 - "stock stays near (x, y) between the sweeps of two outlines" (materijal pripremka ostaje blizu (x, y) između prolaza dviju vanjskih kontura): konturna obrada ne uklanja materijal pripremka između prolaza oko dviju vanjskih kontura.
 - "levels below skipped" (niži nivoi su preskočeni): vanjska kontura završava na punom materijalu dijela i nijedan kasniji pojas ne pravi rez na nivoima ispod nje. Kada se dio ne može presjeći po nivou, konturna obrada se umjesto toga tu zaustavlja uz poruku koja to navodi po imenu. Provrt koji se prema dolje sužava ne daje takvu napomenu: uži provrt reže se u sljedećem pojasu.

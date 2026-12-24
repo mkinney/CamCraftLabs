@@ -1,0 +1,71 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "ca": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 4984,
+    "ok": 4465,
+    "other_sense": 508,
+    "violations": [
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "2398dd336b85f1f7",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "4de1f761db3b30ad",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6ee07675cce83566",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6c207f7d250b14b8",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0da0b63baa0f2457",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "eef167928871126b",
+      "term": "thread"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "e1d5d4460b87120c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d97fa13ffe2133d7",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}

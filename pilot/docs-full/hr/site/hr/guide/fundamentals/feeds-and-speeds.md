@@ -21,11 +21,11 @@ Dvije formule koje ih pretvaraju u postavke stroja:
 - broj okretaja vretena: `n = Vc x 1000 / (pi x D)`, gdje je `Vc` u m/min, `D` u mm, a `n` u rpm (u colnim jedinicama `n = Vc x 12 / (pi x D)`, gdje je `Vc` u stopama u minuti, a `D` u inčima);
 - brzina posmaka: `vf = fz x z x n`, gdje je `z` broj zubi.
 
-**Zahvat.** Radijalni zahvat (`ae`, bočni pomak) govori koliki je dio promjera bočno u rezu; aksijalni zahvat (`ap`, dubina po koraku) govori koliko je rez dubok. Velika aksijalna dubina uz mali radijalni zahvat uobičajen je način da se iskoristi cijela duljina rezne oštrice.
+**Zahvat.** Radijalni zahvat (`ae`, bočni pomak) govori koliki je dio promjera bočno u rezu; aksijalni zahvat (`ap`, dubina reza) govori koliko je rez dubok. Velika aksijalna dubina uz mali radijalni zahvat uobičajen je način da se iskoristi cijela duljina rezne oštrice.
 
 **Stanjivanje strugotine.** Kada je radijalni zahvat manji od polovice promjera, svaki zub izlazi iz reza prije nego što odreže strugotinu pune debljine. Stvarna strugotina tanja je od `fz`. Za rez s okomitim ramenom omjer je `2 x sqrt(r - r^2)`, gdje je `r = ae / D`. Da biste pri malim bočnim pomacima zadržali predviđenu debljinu strugotine, povećajte programirani posmak za recipročnu vrijednost tog omjera. Kompenzacija ima granicu: pri vrlo malim bočnim pomacima faktor nekontrolirano raste, pa se ograničava.
 
-**Posmaci pri poniranju i kosom ulazu.** Poniranje opterećuje alat aksijalno, gdje je vretenasto glodalo najslabije, a strugotine ne mogu izaći, pa je posmak poniranja mnogo manji od radnog posmaka. Kosi ulaz ili ulaz po zavojnici raspoređuje spuštanje na dulju putanju alata.
+**Posmaci pri poniranju i na rampi.** Poniranje opterećuje alat aksijalno, gdje je vretenasto glodalo najslabije, a strugotine ne mogu izaći, pa je posmak poniranja mnogo manji od radnog posmaka. Rampa ili ulaz po zavojnici raspoređuje spuštanje na dulju putanju alata.
 
 **Čitanje reza.** Postojan, ujednačen zvuk znači da je sve u redu. Cviljenje ili podrhtavanje znači da su brzina ili zahvat pogrešni. Strugotine trebaju izlaziti kao čisti, ujednačeno obojeni uvojci. Plave ili tamne strugotine kod čelika, odnosno rastaljene, zavarene strugotine kod aluminija, znače previše topline za zadani posmak. To su znakovi za prve rezove, a ne brojčane vrijednosti.
 

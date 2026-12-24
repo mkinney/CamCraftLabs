@@ -11,16 +11,16 @@ aliases = ["guide/operations-turning/"]
 
 > Halaman ini ialah terjemahan mesin. Belum ada penutur asli yang menyemaknya. Jika ia berbeza daripada halaman bahasa Inggeris, halaman bahasa Inggeris yang betul. Istilah bengkel dalam bahasa ini kurang pasti berbanding dalam bahasa lain.
 
-Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [operasi](@/guide/operations/_index.md): Melarik penampang (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Larikan kasar alur (Groove Rough), Kemasan alur (Groove Finish), Memenggal (Part), Membenang (Threading), Serong (Chamfer), Tirus (Taper), Berbilang laluan (Multi-Pass), Bentuk (Form) dan Menggerek (Bore). Reben memaparkannya pada dokumen mesin larik atau mesin gabungan larik dan kisar (alat bermotor). Untuk tab itu sendiri, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
+Halaman ini ialah rujukan bagi jenis dalam kumpulan **Turning** pada reben [operasi](@/guide/operations/_index.md): Larik Muka (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Larikan kasar alur (Groove Rough), Kemasan alur (Groove Finish), Memenggal (Part), Membenang (Threading), Serong (Chamfer), Tirus (Taper), Berbilang laluan (Multi-Pass), Bentuk (Form) dan Menggerek (Bore). Reben memaparkannya pada dokumen mesin larik atau mesin gabungan larik dan kisar (alat bermotor). Untuk tab itu sendiri, lihat halaman tersebut; untuk maksud penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
 > **Dua maksud "mill-turn".**
 >
 > - **Mesin gabungan larik dan kisar (alat bermotor)**: mesin larik, atau pusat melarik berbilang tugas, yang juga mengisar dengan mata alat berpacu dalam turetnya, biasanya dengan paksi C dan kadangkala paksi Y. Inilah jenis mesin yang dipanggil **Mill-turn** oleh CamCraft: `millturn.mch` terbina dalam (Berbilang tugas 5 paksi) dan tab **Mill-turning** pada reben.
-> - **Melarik pada mesin kisar**: mesin kisar yang digunakan sebagai mesin larik. Bahagian berputar dalam spindal mesin kisar, mata alat larik berdiri di atas meja, dan setiap mata alat mempunyai ofset titik sifar bahan kerja tersendiri. Mod persediaan tersedia melalui MCP, susulan kajian dalam #2580. Ia membenarkan kerja larik dan Gerudi di pusat, tetapi menolak pengisaran dan penggerudian lubang melintang. Aliran kerja UI dan pascapemprosesan yang lengkap belum tersedia lagi.
+> - **Melarik pada mesin kisar**: mesin kisar yang digunakan sebagai mesin larik. Bahagian berputar dalam pengumpar mesin kisar, mata alat larik berdiri di atas meja, dan setiap mata alat mempunyai ofset titik sifar bahan kerja tersendiri. Mod persediaan tersedia melalui MCP, susulan kajian dalam #2580. Ia membenarkan kerja larik dan Gerudi di pusat, tetapi menolak pengisaran dan penggerudian lubang melintang. Aliran kerja UI dan pascapemprosesan yang lengkap belum tersedia lagi.
 >
 > Dalam panduan ini, "mill-turn" sentiasa bermaksud jenis dengan mata alat bermotor.
 
-Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Melarik penampang ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
+Panjang adalah dalam mm (inci dalam dokumen inci), kadar suapan dalam mm/min (in/min). Nilai lalai di bawah ialah nilai permulaan operasi yang baru dicipta: kadar suapan 1200, kadar suapan terjun 300, ketinggian kelegaan 25 di atas bahagian atas bahan kerja, Z atas bahagian pada bahagian atas model, ketinggian rendah (Z bawah bahagian atau Z satah memenggal) pada bahagian bawah model, dan toleransi 0.05. Larik Muka ialah pengecualian: ia bermula pada bahagian atas bahan kerja dan melarik muka ke bawah hingga bahagian atas model. Operasi yang ditukar jenisnya mengekalkan nombor yang sedia ada padanya.
 
 Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
@@ -28,13 +28,13 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 **Titik permulaan dan titik keluar.** Jenis melarik bekerja daripada model yang diputarkan mengelilingi paksinya: hadnya ialah siluet profil yang dilarik itu sendiri, dibaca antara dua ketinggian, dan tetapan Boundary tidak digunakan. Setiap jenis kecuali Membenang menerima **Start point** dan **Exit point** pada tab Geometry, masing-masing satu titik dalam satah (Z, X) mesin larik (MCP: `picks`, dengan setiap pilihan menyatakan `z` miliknya, dan jejari dibaca dari paksi melarik). Laluan pertama bermula di titik permulaan dan laluan terakhir beredar di titik keluar. Jika tiada titik dinyatakan, laluan alat adalah sama seperti sebelumnya. Membenang mengekalkan peraturan permulaannya sendiri. Titik yang tidak boleh digunakan akan ditolak dengan mesej yang menamakan operasi dan titik itu:
 
-- Melarik penampang (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Serong (Chamfer), Tirus (Taper) dan Berbilang laluan (Multi-Pass) (jenis yang menggunakan mata sisipan berhujung): titik itu mesti berada di ruang kosong yang bebas daripada bahan, pergerakan pantas ke dan dari titik itu tidak boleh melintasi bar, dan hantaran antara titik itu dengan pemotongan mesti memastikan hujung mata alat tidak mengenai bahagian. Titik yang mustahil ditolak dengan mesej yang menamakannya.
+- Larik muka (Facing), Larikan kasar profil (Profile Rough), Kemasan profil (Profile Finish), Serong (Chamfer), Tirus (Taper) dan Berbilang laluan (Multi-Pass) (jenis yang menggunakan mata sisipan bermuncung): titik itu mesti berada di ruang kosong yang bebas daripada bahan, pergerakan pantas ke dan dari titik itu tidak boleh melintasi bar, dan hantaran antara titik itu dengan pemotongan mesti memastikan muncung mata alat tidak mengenai bahagian. Titik yang mustahil ditolak dengan mesej yang menamakannya.
 - Larikan Kasar Alur dan Kemasan Alur: peraturan mata pisau menguji lebar mata pisau, bukan satu bulatan. Titik di dalam jejari bar atau sebelum hujung bebas bar sebanyak separuh lebar mata pisau, pergerakan pantas yang melintasi bar, pergerakan pada kadar suapan yang jalurnya menyentuh bahagian termasuk basi pemesinan (yang menyebabkan satu sisi mata pisau menembusi dinding alur), pergerakan pada kadar suapan yang tidak datang mengikut arah panjang mata pisau, dan titik pada laluan mata pisau yang mempunyai lengkok, semuanya ditolak.
 - Memenggal mengekalkan pusat alur potongan, kedua-dua rusuk mata pisau dan kepingan yang dipilih; pemeriksaan akhir alur potongan dijalankan pada seluruh laluan. Melarik Bentuk mengekalkan profil mahkota dan potongan jejarian pada setiap lembah, dan perubahan dalam Z bergerak di ruang kosong pada jejari yang dipilih. Menggerek menerima jejari pada pergerakan jejarian mendekati atau berundur antara muncung yang berpusat dan dinding, dan, pada jejari muncung berpusat, nilai Z di sepanjang laluan paksi. Menggerek memeriksa muncung, kepala dan batang terhadap bahagian, bahan kerja mentah dan potongan yang telah siap, serta menolak laluan pepenjuru yang tidak dapat dibuktikannya. Pemeriksaan sisipan penuh merangkumi lekapan tetap dan rahang yang berputar, dan pascapemprosesan mengulanginya terhadap kedudukan lekapan semasa. Titik yang dipilih boleh ditolak di sebelah tangga setempat kerana sampul kelegaan bagi jenis luaran adalah konservatif.
 
-**Mata alat.** Setiap jenis memeriksa jenis mata alatnya: Melarik Penampang, Larikan Kasar Profil, Kemasan Profil, Serong, Tirus dan Berbilang Larikan menggunakan sisipan melarik; Larikan Kasar Alur, Kemasan Alur dan Memenggal menggunakan mata pisau pengaluran; Membenang menggunakan sisipan membenang; Bentuk menggunakan mata alat bentuk; Menggerek menggunakan bar gerek. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Jejari muncung sisipan, lebar mata pisau, lebar dan sudut bentuk sisipan ulir, serta lebar jalur dan jejari mahkota mata alat bentuk ditetapkan pada mata alat, bukan pada operasi.
+**Mata alat.** Setiap jenis memeriksa jenis mata alatnya: Larik Muka, Larikan Kasar Profil, Kemasan Profil, Serong, Tirus dan Berbilang Larikan menggunakan sisipan melarik; Larikan Kasar Alur, Kemasan Alur dan Memenggal menggunakan mata pisau pengaluran; Membenang menggunakan sisipan membenang; Bentuk menggunakan mata alat bentuk; Menggerek menggunakan bar gerek. Mata alat yang salah ditolak dengan mesej yang menyebut namanya ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Jejari muncung sisipan, lebar mata pisau, lebar dan sudut bentuk sisipan ulir, serta lebar jalur dan jejari mahkota mata alat bentuk ditetapkan pada mata alat, bukan pada operasi.
 
-**Paksi spindal.** Mesin larik memprogramkan setiap diameter di sekeliling Z dunia melalui ofset titik sifar bahan kerja. Bahagian yang paksinya condong daripada Z dunia, atau terletak jauh daripada titik asal, melebihi apa yang boleh ditulis oleh pascapemproses akan ditolak, sebelum penjanaan dan sekali lagi pada pascapemproses: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (paksi putaran bahagian bukan spindal mesin larik; selaraskan paksi bahagian dengan Z dunia dan alihkan ofset titik sifar bahan kerja ke atasnya).
+**Paksi pengumpar.** Mesin larik memprogramkan setiap diameter di sekeliling Z dunia melalui ofset titik sifar bahan kerja. Bahagian yang paksinya condong daripada Z dunia, atau terletak jauh daripada titik asal, melebihi apa yang boleh ditulis oleh pascapemproses akan ditolak, sebelum penjanaan dan sekali lagi pada pascapemproses: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (paksi putaran bahagian bukan pengumpar mesin larik; selaraskan paksi bahagian dengan Z dunia dan alihkan ofset titik sifar bahan kerja ke atasnya).
 
 **Kelajuan pemotongan dan kadar suapan setiap pusingan.** Sisipan melarik, mata pisau pengaluran, mata alat bentuk atau bar gerek boleh menyatakan data melarik pada halaman mata alat: **Surface speed** (m/min, ft/min dalam dokumen inci), **Feed per rev** (mm/rev) dan **Max rpm** sendiri. Jika ia dinyatakan, setiap jenis melarik kecuali Membenang menghantar kelajuan pemotongan malar (G96) melalui pascapemproses; jika tidak, rpm mata alat yang dihantar (G97). Membenang sentiasa berjalan pada rpm malar: larikan segerak memerlukannya. Cadangan pada tab Feeds membaca diameter ayunan bahan kerja; apabila digunakan, ia menetapkan kadar suapan mm/min yang dihantar oleh pascapemproses sebagai kadar suapan setiap pusingan daripada jadual.
 
@@ -42,10 +42,10 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 **Pemegang mata alat.** Jasad mata alat yang dipegang pada mesin larik diperiksa pada setiap pergerakan terhadap bahan kerja mengikut keadaannya pada saat itu; hanya tapak pemotongan yang boleh menyentuh bahan.
 
-**Bukan pada spindal benda kerja.** Pascapemproses mesin larik memutarkan benda kerja untuk jenis melarik dan untuk operasi Gerudi pada paksi spindal. Jenis pengisaran yang dihantar ke pascapemproses mesin larik ditolak ("a <kind> operation would be posted on the work spindle
+**Bukan pada pengumpar benda kerja.** Pascapemproses mesin larik memutarkan benda kerja untuk jenis melarik dan untuk operasi Gerudi pada paksi pengumpar. Jenis pengisaran yang dihantar ke pascapemproses mesin larik ditolak ("a <kind> operation would be posted on the work spindle
 - ..."), melainkan jika laluannya menyatakan sudut C: itu ialah kerja mata alat hidup, dengan mata alat berputar dan benda kerja dipegang pada C.
 
-## Melarik Penampang
+## Larik Muka
 
 <!-- catalog:examples:start -->
 **Kes contoh**
@@ -53,20 +53,20 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 - [turning/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-facing" /> }} ![Pandangan sisi larikan jejarian yang melarik penampang hujung bar berputar.](../../../operation-paths.svg#Facing)
+{{ <icon name="op-facing" /> }} ![Pandangan sisi larikan jejarian yang melarik muka hujung bar berputar.](../../../operation-paths.svg#Facing)
 
-**Untuk:** melarik penampang hujung bar serenjang dengan paksi, masuk secara berperingkat dari atas bahagian ke satah melarik penampang. Pilih operasi ini untuk membersihkan hujung sebelum kerja profil; jenis profil melarik di sepanjang bar, bukan merentasi hujungnya.
+**Untuk:** melarik muka hujung bar serenjang dengan paksi, masuk secara berperingkat dari atas bahagian ke satah larik muka. Pilih operasi ini untuk membersihkan hujung sebelum kerja profil; jenis profil melarik di sepanjang bar, bukan merentasi hujungnya.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
-| Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Satah Melarik Penampang | 25 di atas bahagian atas bahan kerja / atas bahan kerja / atas model |
+| Ketinggian | Z Kelegaan / Z Atas Bahagian / Z Satah Larik Muka | 25 di atas bahagian atas bahan kerja / atas bahan kerja / atas model |
 | Ketinggian | Kedalaman pemotongan (stepdown; suapan masuk paksi bagi setiap anak tangga) | 0.5 |
 | Laluan | Toleransi | 0.05 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
 Kedalaman pemotongan (stepdown) mesti kekal di bawah dua kali jejari muncung sisipan, jika tidak rabung antara anak tangga akan tertinggal.
 
-**Penolakan lazim:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (melarik penampang ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh melarik penampang); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (tiada apa untuk dilarik penampangnya; satah melarik penampang berada pada atau di atas bahagian atas kedua-dua bahagian dan bahan kerjanya); "the facing ladder would run ... stations - the stepdown is far too fine ..." (kedalaman pemotongan terlalu halus).
+**Penolakan lazim:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (melarik muka ialah lengkok, bukan garisan; jejari muncung itu ialah titik matematik, dan titik tidak boleh melarik muka); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (tiada apa untuk dilarik mukanya; satah melarik muka berada pada atau di atas bahagian atas kedua-dua bahagian dan bahan kerjanya); "the facing ladder would run ... stations - the stepdown is far too fine ..." (kedalaman pemotongan terlalu halus).
 
 ## Larikan Kasar Profil
 
@@ -78,7 +78,7 @@ Kedalaman pemotongan (stepdown) mesti kekal di bawah dua kali jejari muncung sis
 
 {{ <icon name="op-profile-rough" /> }} ![Pandangan sisi larikan kasar berturutan di luar profil yang dilarik.](../../../operation-paths.svg#ProfileRough)
 
-**Untuk:** larikan kasar pada profil luar secara berperingkat ke arah paksi, mengikut anak tangga jejarian, dengan meninggalkan lapisan nipis untuk larikan penyudahan. Pilih operasi ini sebelum Kemasan Profil; pilih Berbilang Larikan untuk larikan kasar dan kemasan dalam satu operasi.
+**Untuk:** larikan kasar pada profil luar secara berperingkat ke arah paksi, mengikut anak tangga jejarian, dengan meninggalkan lapisan nipis untuk larikan kemasan akhir. Pilih operasi ini sebelum Kemasan Profil; pilih Berbilang Larikan untuk larikan kasar dan kemasan dalam satu operasi.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
@@ -92,7 +92,7 @@ Mata alat terjun masuk pada satu hujung tetingkap dan meluncur keluar pada hujun
 
 Larikan Kasar Profil menerima bahagian pusingan yang mempunyai kon dan bahu bersudut tepat. Penjanaan yang dahulunya menolak model sedemikian kerana normalnya tidak berkongsi paksi putaran kini memadankan semula titik sepunya normal faset dalam toleransi jarak yang biasa, dan menggunakan padanan semula itu hanya apabila setiap sentuhan asal kekal dalam toleransi tersebut. Pemeriksaan tumpuan dan pemeriksaan penolakan mengekalkan hadnya, dan bahagian yang mempunyai bonggol besar di luar paksi masih ditolak dengan mesej yang menyebut namanya.
 
-**Penolakan lazim:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (basi pemesinan itu ialah bahan yang perlu dibuang; larikan penyudahan yang menentukan profil itu sendiri); "nothing to turn - the height window holds no length of the bar" (tiada apa untuk dilarik; tetingkap ketinggian tidak mengandungi sebarang panjang bar); "the roughing ladder holds no rung" (tangga larikan kasar tidak mempunyai anak tangga); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (kedalaman pemotongan jauh terlalu ...).
+**Penolakan lazim:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (kedalaman pemotongan melepasi jangkauan muncung; kecilkan kedalaman pemotongan); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (basi pemesinan itu ialah bahan yang perlu dibuang; larikan kemasan akhir yang menentukan profil itu sendiri); "nothing to turn - the height window holds no length of the bar" (tiada apa untuk dilarik; tetingkap ketinggian tidak mengandungi sebarang panjang bar); "the roughing ladder holds no rung" (tangga larikan kasar tidak mempunyai anak tangga); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (kedalaman pemotongan jauh terlalu ...).
 
 ## Kemasan Profil
 
@@ -102,7 +102,7 @@ Larikan Kasar Profil menerima bahagian pusingan yang mempunyai kon dan bahu bers
 - [turning/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-profile-finish" /> }} ![Pandangan sisi satu larikan penyudahan di sepanjang profil yang dilarik.](../../../operation-paths.svg#ProfileFinish)
+{{ <icon name="op-profile-finish" /> }} ![Pandangan sisi satu larikan kemasan akhir di sepanjang profil yang dilarik.](../../../operation-paths.svg#ProfileFinish)
 
 **Untuk:** satu larian muncung sisipan di sepanjang profil siap. Pilih operasi ini selepas Larikan Kasar Profil (atau selepas bahan kerja yang sudah hampir dengan saiz).
 
@@ -126,7 +126,7 @@ Tiada kedalaman pemotongan (stepdown): coraknya ialah satu larian.
 
 {{ <icon name="op-groove-rough" /> }} ![Pandangan sisi terjunan berturutan mata pisau merentasi alur.](../../../operation-paths.svg#GrooveRough)
 
-**Untuk:** membuat alur dengan mata pisau pengaluran, terjunan demi terjunan, dengan lapisan nipis ditinggalkan pada dinding dan dasar. Pilih operasi ini berbanding Larikan Kasar Profil apabila profil mempunyai potongan bawah (alur yang tidak dapat dicapai oleh sisipan bermuncung); buat larikan penyudahan dengan Kemasan Alur.
+**Untuk:** membuat alur dengan mata pisau pengaluran, terjunan demi terjunan, dengan lapisan nipis ditinggalkan pada dinding dan dasar. Pilih operasi ini berbanding Larikan Kasar Profil apabila profil mempunyai potongan bawah (alur yang tidak dapat dicapai oleh sisipan bermuncung); buat larikan kemasan akhir dengan Kemasan Alur.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
@@ -170,7 +170,7 @@ Lebar mata pisau ialah lebar alur potongan: pemotongan alur dilakukan mengikut p
 - [turning/groove-part-off](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/groove-part-off)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-part-off" /> }} ![Pandangan sisi satu laluan memenggal jejarian ke arah paksi spindal.](../../../operation-paths.svg#Part)
+{{ <icon name="op-part-off" /> }} ![Pandangan sisi satu laluan memenggal jejarian ke arah paksi pengumpar.](../../../operation-paths.svg#Part)
 
 **Untuk:** memotong bahagian yang siap daripada bar dengan mata pisau pengaluran, pada satah memenggal. Tangga itu turun melalui seluruh ketinggian bar dan anak tangga terakhir meletakkan hujung mata pisau pada paksi. Pilih operasi ini paling akhir.
 
@@ -183,14 +183,14 @@ Lebar mata pisau ialah lebar alur potongan: pemotongan alur dilakukan mengikut p
 | Laluan | Lebihan bahan belakang | 0 |
 | Kadar suapan | Kadar suapan terjun | 300 |
 | Penyuap bar | Muatkan bar sebelum pemotongan / Pemajuan bar | mati / Penahan penyuap |
-| Penyuap bar | Keluarkan bahagian selepas pemotongan / Pindahkan ke spindal sekunder | mati / mati |
+| Penyuap bar | Keluarkan bahagian selepas pemotongan / Pindahkan ke pengumpar sekunder | mati / mati |
 | Penyuap bar | Bajet kuar | Mati |
 
 **The part is** memilih kepingan yang mana satu ialah bahagian siap. **Cut-off piece** mengekalkan kepingan yang dipenggal daripada hujung bebas. **Chuck piece** mengekalkan kepingan di dalam cuk dan memotong puntung daripada hujung bebas. Seluruh alur potongan (kerf) kekal di sebelah sisa bagi satah memenggal.
 
-**Back stock** mengalihkan seluruh alur potongan (kerf) menjauhi satah memenggal. Bahagian itu menyimpan bahan sebanyak ini pada muka hujungnya untuk laluan melarik penampang kemudian. Nilai sifar meletakkan rusuk bilah pada satah itu.
+**Back stock** mengalihkan seluruh alur potongan (kerf) menjauhi satah memenggal. Bahagian itu menyimpan bahan sebanyak ini pada muka hujungnya untuk laluan melarik muka kemudian. Nilai sifar meletakkan rusuk bilah pada satah itu.
 
-Tab Bar feeder tidak membentuk sebarang laluan mata alat: ia menyatakan isyarat yang diberikan oleh atur cara yang dipascaproses di sekitar pemotongan. **Transfer to sub-spindle** ditolak di get atur cara pada mesin yang tidak menyatakan spindal kedua. **Probe budget** mengeluarkan pengukuran bahagian siap dalam atur cara, dan menahan pascapemprosesan apabila bahan berdiri di atas model melebihi nilai bajet itu.
+Tab Bar feeder tidak membentuk sebarang laluan mata alat: ia menyatakan isyarat yang diberikan oleh atur cara yang dipascaproses di sekitar pemotongan. **Transfer to sub-spindle** ditolak di get atur cara pada mesin yang tidak menyatakan pengumpar kedua. **Probe budget** mengeluarkan pengukuran bahagian siap dalam atur cara, dan menahan pascapemprosesan apabila bahan berdiri di atas model melebihi nilai bajet itu.
 
 **Penolakan lazim:** "nothing to part - the parting plane stands off the end of the bar" (tiada apa untuk dipenggal - satah memenggal berada di luar hujung bar); "nothing to part - the parting plane stands in the air past the bar's top" (tiada apa untuk dipenggal - satah memenggal berada di udara melepasi bahagian atas bar); "parting needs a positive stepdown" (memenggal memerlukan kedalaman pemotongan yang positif).
 
@@ -218,13 +218,13 @@ Tab Bar feeder tidak membentuk sebarang laluan mata alat: ia menyatakan isyarat 
 
 Sudut V datang daripada mata alat (sudut bentuknya), bukan daripada operasi. Bebenang kanan dipascaproses dengan M03; bebenang kiri dengan M04, dengan sisipan dipasang untuk putaran songsang. Membenang dipascaproses dengan rpm malar (G97).
 
-**Repeat each depth**, yang dimatikan secara lalai pada Passes, mengulang setiap laluan larikan kasar pada kedalaman, rusuk dan fasa heliks yang sama. Ia tidak mengulang laluan penyudahan atau laluan ulangan di dasar bebenang. Output G32/G33 membawa laluan yang diulang itu; kitaran G76 Fanuc dan Tormach PathPilot menolak pilihan ini kerana kitarannya memotong setiap kedalaman larikan kasar sekali sahaja.
+**Repeat each depth**, yang dimatikan secara lalai pada Passes, mengulang setiap laluan larikan kasar pada kedalaman, rusuk dan fasa heliks yang sama. Ia tidak mengulang laluan kemasan akhir atau laluan ulangan di dasar bebenang. Output G32/G33 membawa laluan yang diulang itu; kitaran G76 Fanuc dan Tormach PathPilot menolak pilihan ini kerana kitarannya memotong setiap kedalaman larikan kasar sekali sahaja.
 
 Dengan pilihan pascapemproses **G76** Fanuc, basi kemasan dan bilangan laluan ulangan menerangkan laluan yang telah disahkan. Bebenang metrik lalai kini menulis `R0.4`, bukannya `R0`, untuk mengelakkan satu laluan tambahan pada kedalaman penuh. G32 kekal sebagai output lalai. G76 menolak suapan masuk berselang-seli, bebenang satu laluan, atau sudut rusuk yang digandakan dua di luar 0, 29, 30, 55, 60 atau 80 darjah. Ia juga menolak jadual nilai perkataan yang dibundarkan yang tidak dapat menyamai bilangan laluan yang disahkan. Ini ialah semakan perisian; kelakuan rusuk G76 Fanuc masih memerlukan larian pada pengawal. Baca atur cara dan sahkan kitaran pengawal sebelum memesin.
 
 Kernel bebenang menolak pic, kedalaman atau suapan masuk yang bukan nilai terhingga yang positif, serta kadar suapan atau kadar suapan terjun yang bukan nilai terhingga, dengan menyebut nama nilai itu. Ia tidak menulis pergerakan untuknya.
 
-**Penolakan lazim:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (tiada apa untuk dibenang - tiada lembah di bawah permukaan bar dalam tetingkap: membenang memotong bebenang yang DIMODELKAN); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (sisipan terlalu lebar untuk pic - V lebih lebar daripada lurah yang perlu dipotong); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (bebenang sedalam itu pada bar melepasi paksi); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (lembah bebenang tidak dapat dibezakan daripada puncaknya dalam toleransinya - dalamkan bebenang atau ketatkan toleransi); "the bar's axis stands ... degrees off the spindle ..." (paksi bar tersasar daripada spindal); "the thread would run more than ... turns ..." (bebenang akan melebihi had bilangan pusingan); "threading needs a positive pitch" (membenang memerlukan pic yang positif) (atau kedalaman, atau suapan masuk).
+**Penolakan lazim:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (tiada apa untuk dibenang - tiada lembah di bawah permukaan bar dalam tetingkap: membenang memotong bebenang yang DIMODELKAN); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (sisipan terlalu lebar untuk pic - V lebih lebar daripada lurah yang perlu dipotong); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (bebenang sedalam itu pada bar melepasi paksi); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (lembah bebenang tidak dapat dibezakan daripada puncaknya dalam toleransinya - dalamkan bebenang atau ketatkan toleransi); "the bar's axis stands ... degrees off the spindle ..." (paksi bar tersasar daripada pengumpar); "the thread would run more than ... turns ..." (bebenang akan melebihi had bilangan pusingan); "threading needs a positive pitch" (membenang memerlukan pic yang positif) (atau kedalaman, atau suapan masuk).
 
 ## Serong
 
@@ -245,7 +245,7 @@ Kernel bebenang menolak pic, kedalaman atau suapan masuk yang bukan nilai terhin
 | Laluan | Sudut dari silinder | 45° |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-**Penolakan lazim:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model bukan serong pada sudut itu dalam tetingkap ini - modelkan muka itu atau sempitkan tetingkap kepadanya); "a chamfer of ... degrees is a face - facing is its own kind" (serong pada sudut itu ialah muka - melarik penampang ialah jenis tersendiri); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (serong pada sudut itu ialah silinder - jenis ini hanya untuk kon).
+**Penolakan lazim:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (model bukan serong pada sudut itu dalam tetingkap ini - modelkan muka itu atau sempitkan tetingkap kepadanya); "a chamfer of ... degrees is a face - facing is its own kind" (serong pada sudut itu ialah muka - melarik muka ialah jenis tersendiri); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (serong pada sudut itu ialah silinder - jenis ini hanya untuk kon).
 
 ## Tirus
 
@@ -278,9 +278,9 @@ Diameter itu ialah janji yang mesti dipatuhi oleh model dalam lingkungan toleran
 - [turning/contour-finishes](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/contour-finishes)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-multipass-turning" /> }} ![Pandangan sisi laluan larikan kasar dan laluan penyudahan di sepanjang profil yang dilarik.](../../../operation-paths.svg#MultiPassTurning)
+{{ <icon name="op-multipass-turning" /> }} ![Pandangan sisi laluan larikan kasar dan laluan kemasan akhir di sepanjang profil yang dilarik.](../../../operation-paths.svg#MultiPassTurning)
 
-**Untuk:** larikan kasar dan larikan penyudahan profil luar dalam satu operasi: tangga Profile Rough, kemudian laluan penyudahan yang berkongsi membuang basi yang ditinggalkan. Pilihnya berbanding pasangan Profile Rough dan Profile Finish apabila satu mata alat melakukan kedua-duanya.
+**Untuk:** larikan kasar dan larikan kemasan akhir profil luar dalam satu operasi: tangga Profile Rough, kemudian laluan kemasan akhir yang berkongsi membuang basi yang ditinggalkan. Pilihnya berbanding pasangan Profile Rough dan Profile Finish apabila satu mata alat melakukan kedua-duanya.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
@@ -288,10 +288,10 @@ Diameter itu ialah janji yang mesti dipatuhi oleh model dalam lingkungan toleran
 | Laluan | Toleransi | 0.05 |
 | Laluan | Kedalaman pemotongan (stepdown) | 0.5 |
 | Laluan | Basi pemesinan | 0.25 |
-| Laluan | Laluan penyudahan | 3 |
+| Laluan | Laluan kemasan akhir | 3 |
 | Kadar suapan | Kadar suapan / Kadar suapan terjun | 1200 / 300 |
 
-**Penolakan lazim:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (melarik berbilang laluan tanpa laluan penyudahan meninggalkan basi - kemasan yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (laluan penyudahan sebanyak itu ialah urutan menggilap, bukan atur cara melarik - jenis ini mengehadkan bilangan tangga); penolakan kedalaman pemotongan (stepdown) dan basi pemesinan bagi Profile Rough.
+**Penolakan lazim:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (melarik berbilang laluan tanpa laluan kemasan akhir meninggalkan basi - kemasan yang menentukan profil); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (laluan kemasan akhir sebanyak itu ialah urutan menggilap, bukan atur cara melarik - jenis ini mengehadkan bilangan tangga); penolakan kedalaman pemotongan (stepdown) dan basi pemesinan bagi Profile Rough.
 
 ## Bentuk
 

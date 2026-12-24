@@ -4,6 +4,7 @@
 //! separate program; both are run as external programs, never linked in.
 
 use crate::brep::Brep;
+use crate::command;
 use crate::text::{t, tr};
 use std::io::Write;
 use std::path::Path;
@@ -170,7 +171,7 @@ pub fn read_step(step: &[u8]) -> Result<Brep, String> {
 }
 
 /// Runs `solidcraft-cli run <input> --out <temp>.step` and gives the output path.
-/// `MACHINABILITY_SOLIDCRAFT` replaces the command (words split on spaces), as
+/// `MACHINABILITY_SOLIDCRAFT` replaces the command (words split on spaces, `"..."` keeps them), as
 /// `MACHINABILITY_READER` does for the STEP reader.
 fn run_solidcraft(input: &Path) -> Result<std::path::PathBuf, String> {
     run_solidcraft_with(input, &[])
@@ -190,15 +191,8 @@ fn run_solidcraft_into(
     extra: &[std::ffi::OsString],
     output: std::path::PathBuf,
 ) -> Result<std::path::PathBuf, String> {
-    let mut cmd = match std::env::var("MACHINABILITY_SOLIDCRAFT") {
-        Ok(line) if !line.trim().is_empty() => {
-            let mut words = line.split_whitespace();
-            let mut c = Command::new(words.next().unwrap_or(DEFAULT_SOLIDCRAFT));
-            c.args(words);
-            c
-        }
-        _ => Command::new(DEFAULT_SOLIDCRAFT),
-    };
+    let mut cmd = command::from_env("MACHINABILITY_SOLIDCRAFT")
+        .unwrap_or_else(|| Command::new(DEFAULT_SOLIDCRAFT));
     cmd.arg("run")
         .arg(input)
         .args(extra)
@@ -250,17 +244,12 @@ fn temp_file(ext: &str) -> std::path::PathBuf {
 }
 
 /// Runs the reader with the STEP text on stdin. `MACHINABILITY_READER` replaces the
-/// command (words split on spaces; it gets `- <deflection>` as arguments), for a host
-/// that has OCP installed. Otherwise `docker run` starts the container image.
+/// command (words split on spaces, `"..."` keeps them; it gets `- <deflection>` as arguments), for
+/// a host that has OCP installed. Otherwise `docker run` starts the container image.
 fn run_reader(step: &[u8]) -> Result<String, String> {
-    let mut cmd = match std::env::var("MACHINABILITY_READER") {
-        Ok(line) if !line.trim().is_empty() => {
-            let mut words = line.split_whitespace();
-            let mut c = Command::new(words.next().unwrap_or("python3"));
-            c.args(words);
-            c
-        }
-        _ => {
+    let mut cmd = match command::from_env("MACHINABILITY_READER") {
+        Some(c) => c,
+        None => {
             let image =
                 std::env::var("MACHINABILITY_IMAGE").unwrap_or_else(|_| DEFAULT_IMAGE.into());
             let mut c = Command::new("docker");

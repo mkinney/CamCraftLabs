@@ -50,7 +50,7 @@ Het logbestand (`camcraft.log`) vermeldt welke kaart is gebruikt. Als er een twe
 
 ## GPU-berekeningen vallen terug op de CPU
 
-Het logbestand kan `uncaptured GPU error` of `GPU compute device lost` melden. Het gedeelde rekenapparaat blijft dan uitgeschakeld voor de rest van het proces. CamCraft bewaart de reden van de eerste fout, logt die één keer en gebruikt de CPU-route voor latere berekeningen van sneden in het uitgangsmateriaal. Het maakt het mislukte rekenapparaat niet herhaaldelijk opnieuw aan.
+Het logbestand kan `uncaptured GPU error` of `GPU compute device lost` melden. Het gedeelde rekenapparaat blijft dan uitgeschakeld voor de rest van het proces. CamCraft bewaart de reden van de eerste fout, logt die één keer en gebruikt de CPU-route voor latere berekeningen van het verspanen van het uitgangsmateriaal. Het maakt het mislukte rekenapparaat niet herhaaldelijk opnieuw aan.
 
 Om te starten met GPU-berekeningen uitgeschakeld, stelt u `CAMCRAFT_GPU_COMPUTE=off` in voordat u CamCraft start. Hiermee wordt niet de adapter gekozen die het venster tekent. Terugvallen van de berekeningen op de CPU is geen herstel van elke storing van het grafische stuurprogramma: als het venster niet kan worden getekend, volg dan de stappen voor het oplossen van vensterproblemen hierboven. Het terugvallen op de CPU omzeilt de verificatie niet en stelt de veiligheid van de machine niet vast.
 
@@ -84,7 +84,7 @@ Al deze meldingen verschijnen in het venster **Post refused**; er is niets naar 
 
 ### `<operation>'s tool '<tool>' is gone; ...` / `... - fix the tool before posting`
 
-**Betekenis.** Het gereedschap waarmee de bewerking is opgebouwd, is verwijderd, is geen gereedschap meer of kan dit soort bewerking niet snijden (de melding noemt wat de bewerking nodig heeft). Opnieuw genereren zou niet helpen, dus het posten wordt geblokkeerd, met vermelding van de naam.
+**Betekenis.** Het gereedschap waarmee de bewerking is opgebouwd, is verwijderd, is geen gereedschap meer of kan dit soort bewerking niet uitvoeren (de melding noemt wat de bewerking nodig heeft). Opnieuw genereren zou niet helpen, dus het posten wordt geblokkeerd, met vermelding van de naam.
 
 **Oplossing.** Open de bewerking, kies een geschikt gereedschap op het tabblad Geometry (of voeg het gereedschap opnieuw toe) en klik opnieuw op **Generate**.
 
@@ -104,11 +104,11 @@ Al deze meldingen verschijnen in het venster **Post refused**; er is niets naar 
 
 **Betekenis.** Bij het simuleren van het hele programma is gevonden dat er materiaal van het stuk is verwijderd, in een aantal rastercellen, met de grootste diepte en de plaats ervan.
 
-**Oorzaken.** Een te kleine of negatieve overmaat; een gereedschap dat te groot is voor een hoek; uitgangsmateriaal of model dat verkeerd ten opzichte van elkaar is geplaatst; een gereedschapsbaan van een eerdere bewerking die in de oppervlakte van de eindbewerking snijdt.
+**Oorzaken.** Een te kleine of negatieve overmaat; een gereedschap dat te groot is voor een hoek; uitgangsmateriaal of model dat verkeerd ten opzichte van elkaar is geplaatst; een gereedschapsbaan van een eerdere bewerking die in de oppervlakte van de nabewerking insnijdt.
 
 **Oplossing.**
 1. Voer **Simulate** en **Deviate** uit om te zien waar.
-2. Corrigeer de bewerking die daar snijdt (controleer de overmaat, het gereedschap en de diepten) en genereer die opnieuw.
+2. Corrigeer de bewerking die daar insnijdt (controleer de overmaat, het gereedschap en de diepten) en genereer die opnieuw.
 3. Post opnieuw.
 
 ### `stock sim did not judge this program: ...`
@@ -139,11 +139,11 @@ Deze verschijnen op de pagina van de bewerking en in de viewport, en blokkeren h
 
 ### `holder body at move <n> rubs the <part or uncut stock> - <x> mm short of clearance`
 
-**Betekenis.** De houder komt dichter bij het stuk of het ongesneden uitgangsmateriaal dan zijn veiligheidsafstand.
+**Betekenis.** De houder komt dichter bij het stuk of het onbewerkte uitgangsmateriaal dan zijn veiligheidsafstand.
 
 **Oplossing.** Hetzelfde als hierboven: een grotere uitsteeklengte of een kleinere houder.
 
-De NC-simulatie van een extern programma (een programma dat niet door CamCraft is gegenereerd) leest ook het gereedschap zoals het is gemonteerd: de uitsteeklengte, de getekende hals en het lichaam van de houder, beoordeeld ten opzichte van het stuk, niet als een gewone cilinder. Een kraag van de houder die in zo'n programma het stuk raakt, wordt dus gemeld als een lichaamsbevinding van de simulatie en wordt niet stilzwijgend goedgekeurd.
+De NC-simulatie van een extern programma (een programma dat niet door CamCraft is gegenereerd) leest ook het gereedschap zoals het is gemonteerd: de uitsteeklengte, de getekende hals en de houderbody, beoordeeld ten opzichte van het stuk, niet als een gewone cilinder. Een kraag van de houder die in zo'n programma het stuk raakt, wordt dus gemeld als een bodybevinding van de simulatie en wordt niet stilzwijgend goedgekeurd.
 
 ### `rapid move <n> travels through stock (below the clearance plane, or at it below the stock top)`
 
@@ -151,7 +151,7 @@ De NC-simulatie van een extern programma (een programma dat niet door CamCraft i
 
 **Oplossing.** Verhoog op het tabblad Heights van de bewerking de hoogte van de veiligheidsafstand tot de bovenkant van het uitgangsmateriaal of hoger, en genereer opnieuw. Het uitgangsmateriaal in een eerdere bewerking lager vlakfrezen verhelpt niet dat een veiligheidsafstandsvlak binnen het uitgangsmateriaal ligt: de eerste beweging van de bewerking moet nog steeds vrij blijven van het uitgangsmateriaal zoals het aan het begin was (zie hieronder het onderdeel over de eerste ijlgang).
 
-De NC-simulatie van een gepost of extern programma snijdt het uitgangsmateriaal in de volgorde van het programma en beoordeelt elke ijlgang ten opzichte van het uitgangsmateriaal dat de eerdere bewegingen overlaten, zodat een ijlgang in nog niet gesneden uitgangsmateriaal daar ook wordt gevonden. Een ijlgang die de controle niet binnen haar budget kon bereiken, wordt gemeld als "rapid move <n> was not judged (station budget spent)" (niet beoordeeld, budget verbruikt). Dat is geen goedkeuring.
+De NC-simulatie van een gepost of extern programma verspaant het uitgangsmateriaal in de volgorde van het programma en beoordeelt elke ijlgang ten opzichte van het uitgangsmateriaal dat de eerdere bewegingen overlaten, zodat een ijlgang in nog niet verspaand uitgangsmateriaal daar ook wordt gevonden. Een ijlgang die de controle niet binnen haar budget kon bereiken, wordt gemeld als "rapid move <n> was not judged (station budget spent)" (niet beoordeeld, budget verbruikt). Dat is geen goedkeuring.
 
 ### `tool meets the part on rapid move <n>`
 
@@ -163,7 +163,7 @@ De NC-simulatie van een gepost of extern programma snijdt het uitgangsmateriaal 
 
 **Betekenis.** Na een gereedschapswissel weet de machine niet waar het gereedschap boven de tafel staat. Het gaat eerst omhoog of omlaag naar de hoogte van de veiligheidsafstand en beweegt dan op die hoogte zijwaarts naar het begin van de bewerking. Die beweging kan over elk deel van het uitgangsmateriaal of over elke werkstukhouder gaan. (De Haas-post gaat in plaats daarvan omhoog naar de veilige hoogte van de machine als het machinebestand die vermeldt, en komt omlaag bij het begin van de bewerking. De controle is dezelfde.) Hier is de hoogte van de veiligheidsafstand `Z<h>` lager dan de bovenkant van het uitgangsmateriaal of van een werkstukhouder (`Z<t>`), dus de beweging zou ertegenaan kunnen lopen. De controle leest het hele uitgangsmateriaal zoals het aan het begin was en elke werkstukhouder in de opspanning, waar ze ook staan, omdat de plaats waar het gereedschap vandaan komt niet bekend is. Bij een gekantelde bewerking (3+2) worden de hoogten langs het gekantelde gereedschap gemeten, vanaf de oorsprong van het gekantelde vlak.
 
-**Oplossing.** Verhoog op het tabblad Heights van de bewerking de hoogte van de veiligheidsafstand tot boven `Z<t>` en genereer opnieuw. Dit geldt ook voor een bewerking in een pocket die een eerdere bewerking al heeft gesneden: de hoogte van de veiligheidsafstand moet nog steeds vrij zijn van de bovenkant van het uitgangsmateriaal zoals het aan het begin was, en van de bovenkant van elke werkstukhouder.
+**Oplossing.** Verhoog op het tabblad Heights van de bewerking de hoogte van de veiligheidsafstand tot boven `Z<t>` en genereer opnieuw. Dit geldt ook voor een bewerking in een pocket die een eerdere bewerking al heeft gefreesd: de hoogte van de veiligheidsafstand moet nog steeds vrij zijn van de bovenkant van het uitgangsmateriaal zoals het aan het begin was, en van de bovenkant van elke werkstukhouder.
 
 Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de werkstukhouders en het materiaal zoals ze er nu staan, zonder opnieuw te genereren. Een werkstukhouder die u na Generate toevoegt of hoger maakt, wordt bij het posten opgemerkt, en een werkstukhouder die u zo verplaatst dat de eerste beweging er vrij van blijft, houdt het posten niet meer tegen. Waar die nieuwe uitlezing niet kan worden voltooid, of de machinetafel niet kan beoordelen, blijven de oordelen van de laatste Generate gelden, en dat staat in de postregel. De pagina van de bewerking toont het oordeel van de laatste Generate totdat de bewerking opnieuw wordt gegenereerd.
 
@@ -175,7 +175,7 @@ Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de
 
 ### `<shank|holder|spindle housing|rapid|flute> at move <n> strikes a fixture`
 
-**Means.** Het gereedschap, de gereedschapshouder of een ijlgang raakt een bankschroef, een klem of een andere werkstukhouder in de opspanning. De controle gebruikt het gereedschap zoals het is ingebouwd: de uitsteeklengte, de getekende hals en het lichaam van de houder. De NC-simulatie van een gepost programma beoordeelt dezelfde ingebouwde vorm ten opzichte van de werkstukhouders.
+**Means.** Het gereedschap, de gereedschapshouder of een ijlgang raakt een bankschroef, een klem of een andere werkstukhouder in de opspanning. De controle gebruikt het gereedschap zoals het is ingebouwd: de uitsteeklengte, de getekende hals en de houderbody. De NC-simulatie van een gepost programma beoordeelt dezelfde ingebouwde vorm ten opzichte van de werkstukhouders.
 
 **Fix.** Verplaats de werkstukhouder of wijzig de afmetingen ervan op de pagina Fixtures van de opspanning, of wijzig de bewerking zodat die er vrij van blijft (een langer gereedschap, een andere benadering), en genereer opnieuw.
 
@@ -183,23 +183,23 @@ Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de
 
 **Means.** De opspanning heeft een werkstukopspanning, en de controle op de werkstukhouders is uitgevoerd zonder het spilhuis, omdat het machinebestand er geen afmeting voor opgeeft (of er is geen machine gemonteerd: de regel meldt dan "no machine is mounted" (er is geen machine gemonteerd)). Het gereedschap, de schacht en de gereedschapshouder zijn gecontroleerd. CamCraft neemt nooit een afmeting voor het spilhuis aan. Het verificatierapport en de NC-simulatie geven allebei deze regel. Het is een "not judged"-regel (niet beoordeeld), geen goedkeuring.
 
-**Fix.** Geef de diameter en de lengte van het spillichaam op bij de kop van de machine (`body_diameter` en `body_length` in het bestand `.mch`), of monteer een machine die ze opgeeft, en verifieer opnieuw. Controleer tot die tijd aan de machine de veiligheidsafstand tussen het spilhuis en de werkstukopspanning.
+**Fix.** Geef de diameter en de lengte van de spilbody op bij de kop van de machine (`body_diameter` en `body_length` in het bestand `.mch`), of monteer een machine die ze opgeeft, en verifieer opnieuw. Controleer tot die tijd aan de machine de veiligheidsafstand tussen het spilhuis en de werkstukopspanning.
 
 ### `spindle head above the nose not checked against the workholding: <machine '<model>'> states the spindle nose only (<operations>) - the tool, shank, holder and spindle nose were checked`
 
 **Means.** De opspanning heeft een werkstukopspanning, en het machinebestand geeft alleen de spilneus op (`body_nose_only: true`). De controle op de werkstukhouders heeft het gereedschap, de schacht, de gereedschapshouder en de neus beoordeeld, maar niet de bredere spilkop boven de neus. De bestanden voor de Tormach PCNC 770 en PCNC 1100 geven deze regel: Tormach publiceert de afmeting van hun neus, maar niet de volledige vorm van de kop. Het is een "not judged"-regel (niet beoordeeld), geen goedkeuring.
 
-**Fix.** Controleer aan de machine de veiligheidsafstand tussen de spilkop en een hoge werkstukopspanning. Als u de vorm van uw kop kent, geef dan in uw eigen kopie van het machinebestand een lichaam op dat de kop omvat, en verwijder `body_nose_only`.
+**Fix.** Controleer aan de machine de veiligheidsafstand tussen de spilkop en een hoge werkstukopspanning. Als u de vorm van uw kop kent, geef dan in uw eigen kopie van het machinebestand een body op die de kop omvat, en verwijder `body_nose_only`.
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
-**Means.** De Envelope-verificatie heeft rechte snijbewegingen met een rechtopstaande vlakke vingerfrees of torusfrees gecontroleerd op insnijdingen in het vaste lichaam van het model (boogbewegingen of bewegingen onder een hoek worden veiligheidshalve als insnijding afgekeurd), maar heeft voor die frezen het resterende materiaal niet gemeten. Dat meet de verificatie wel voor een eindbewerking 3D Finish Waterline bij de daarvoor opgegeven snijdiepte (Stepdown); u ziet deze waarschuwing daar toch wanneer het model meer vlakken heeft dan de controle bemonstert, of een vlak dat binnen de niveaus omlaag gericht is. MCP `verify` meldt dit als soort `rest_unjudged`.
+**Means.** De Envelope-verificatie heeft rechte snijbewegingen met een rechtopstaande vlakke vingerfrees of torusfrees gecontroleerd op insnijdingen in de body van het model (boogbewegingen of bewegingen onder een hoek worden veiligheidshalve als insnijding afgekeurd), maar heeft voor die frezen het resterende materiaal niet gemeten. Dat meet de verificatie wel voor een nabewerking 3D Finish Waterline bij de daarvoor opgegeven snijdiepte (Stepdown); u ziet deze waarschuwing daar toch wanneer het model meer vlakken heeft dan de controle bemonstert, of een vlak dat binnen de niveaus omlaag gericht is. MCP `verify` meldt dit als soort `rest_unjudged`.
 
-**Fix.** Omdat niet-gemeten resterend materiaal nooit als nul wordt behandeld, houdt deze waarschuwing het posten tegen. Gebruik een kogelfrees voor Envelope-eindbewerkingen, of controleer vóór het posten de modus van de bewerking en het soort gereedschap.
+**Fix.** Omdat niet-gemeten resterend materiaal nooit als nul wordt behandeld, houdt deze waarschuwing het posten tegen. Gebruik een kogelfrees voor Envelope-nabewerkingen, of controleer vóór het posten de modus van de bewerking en het soort gereedschap.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
-**Means.** Een eindbewerking 3D Finish Waterline met een vlakke vingerfrees of torusfrees laat materiaal staan dat de frees niet kan bereiken: als de frees zo werd geplaatst dat hij het model daar raakt, zou hij in een aangrenzend vlak snijden. De gebruikelijke oorzaak is een binnenhoek met een kleinere radius dan die van het gereedschap. Het getal is het grootste resterende materiaal, gemeten op basis van de sneden van deze bewerking. MCP `verify` meldt dit als soort `rest_unformed`.
+**Means.** Een nabewerking 3D Finish Waterline met een vlakke vingerfrees of torusfrees laat materiaal staan dat de frees niet kan bereiken: als de frees zo werd geplaatst dat hij het model daar raakt, zou hij in een aangrenzend vlak insnijden. De gebruikelijke oorzaak is een binnenhoek met een kleinere radius dan die van het gereedschap. Het getal is het grootste resterende materiaal, gemeten op basis van de gangen van deze bewerking. MCP `verify` meldt dit als soort `rest_unformed`.
 
 **Fix.** De waarschuwing houdt het posten tegen, ook wanneer een latere bewerking de hoek zou wegnemen. Gebruik een gereedschap waarvan de radius niet groter is dan die van de hoek.
 
@@ -237,7 +237,7 @@ Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de
 
 **Means.** Een 2D Pocket, 2D Adaptive of 2D Offset met materiaal als bron, rond te behouden materiaal van het stuk, kan de frees nergens plaatsen in de strook materiaal die overblijft na de gebiedsinstellingen en het te laten staan materiaal. Bij een rechthoekige band tussen materiaal en stuk bevat de melding `(minimum side width <w>)`; bij gebogen of holle banden en banden met meerdere eilanden ontbreekt die breedte. Alle lengten zijn in documenteenheden.
 
-**Fix.** Gebruik een kleiner gereedschap, vergroot de materiaaltoeslag in Setup > Stock, verminder het te laten staan materiaal, of laat in plaats daarvan de buitenkant van het stuk snijden met een **2D Contour**.
+**Fix.** Gebruik een kleiner gereedschap, vergroot de materiaaltoeslag in Setup > Stock, verminder het te laten staan materiaal, of laat in plaats daarvan de buitenkant van het stuk frezen met een **2D Contour**.
 
 ## Gereedschap
 
@@ -249,7 +249,7 @@ Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de
 
 ### `holder not set: <reason>` / `holder profile not set: <reason>`
 
-**Means.** De gereedschapshouder die u hebt getekend, geïmporteerd of uit de bibliotheek gekozen, is niet geaccepteerd. De reden volgt. Voor een houder uit de bibliotheek kan dat `a Ø<d> mm shank does not fit - the holder takes <sizes>` of `there is no holder '<name>' in the holder library` zijn; voor een gereedschapslichaam `the tool body reaches into the flutes`.
+**Means.** De gereedschapshouder die u hebt getekend, geïmporteerd of uit de bibliotheek gekozen, is niet geaccepteerd. De reden volgt. Voor een houder uit de bibliotheek kan dat `a Ø<d> mm shank does not fit - the holder takes <sizes>` of `there is no holder '<name>' in the holder library` zijn; voor een gereedschapsbody `the tool body reaches into the flutes`.
 
 **Fix.** Kies een gereedschapshouder waarin de schacht van het gereedschap past, of corrigeer het profiel zodat het aan het einde van de schacht begint, en pas het opnieuw toe. Het gereedschap behoudt zijn houdercilinder totdat een profiel is geaccepteerd.
 
@@ -287,9 +287,9 @@ Bij het posten en bij **Verify** wordt deze controle opnieuw uitgevoerd tegen de
 
 ### `STEP model not meshed: <reason>`
 
-**Means.** Het STEP-bestand is gelezen, maar CamCraft kon van één lichaam geen raster maken dat binnen de importtolerantie blijft. De reden noemt het lichaam en wat het maken van het raster heeft gestopt. Er is niets geïmporteerd: een raster dat buiten zijn tolerantie valt, wordt nooit voor een gereedschapsbaan gebruikt.
+**Means.** Het STEP-bestand is gelezen, maar CamCraft kon van één body geen raster maken dat binnen de importtolerantie blijft. De reden noemt de body en wat het maken van het raster heeft gestopt. Er is niets geïmporteerd: een raster dat buiten zijn tolerantie valt, wordt nooit voor een gereedschapsbaan gebruikt.
 
-**Causes.** Meestal een beperking van de rastergenerator, geen fout in het bestand. Zo zegt `face 0 capped at 2.702e-1 mm sag, tolerance 5e-3 mm` dat de rastergenerator is gestopt met het verfijnen van vlak 0 terwijl de driehoeken nog 0.27 mm van de oppervlakte af lagen, en de import vereist 0.005 mm. Andere redenen noemen een lichaam dat te groot is voor de tolerantie, of een raster dat niet sluit.
+**Causes.** Meestal een beperking van de rastergenerator, geen fout in het bestand. Zo zegt `face 0 capped at 2.702e-1 mm sag, tolerance 5e-3 mm` dat de rastergenerator is gestopt met het verfijnen van vlak 0 terwijl de driehoeken nog 0.27 mm van de oppervlakte af lagen, en de import vereist 0.005 mm. Andere redenen noemen een body die te groot is voor de tolerantie, of een raster dat niet sluit.
 
 **Fix.** Voor een vlak of een rand die `capped` was: exporteer die oppervlakte of curve opnieuw in een eenvoudigere vorm (bijvoorbeeld als B-spline van graad 3), of importeer een STL van het stuk. Voor de andere redenen: exporteer het model opnieuw of importeer een STL.
 
@@ -303,29 +303,29 @@ Een schil die hetzelfde vlak meer dan eens vermeldt, wordt geweigerd wanneer de 
 
 ### `open sides inside the sheet: the free edges of <the faces> run side by side within <d> mm, not stitched (a crack in the mesh)`
 
-**Betekenis.** Een opmerking, geen weigering. Een oppervlaktemodel (een plaat, geen gesloten vast lichaam) heeft twee vlakken waarvan de open randen naast elkaar lopen maar niet verbonden zijn: een scheur binnen in de plaat. De opmerking noemt elk paar vlakken één keer (de eerste acht, daarna "and N more" (en nog N)) en de breedste opening. De plaat wordt net als voorheen geïmporteerd. Bij een zeer grote plaat verschijnt in plaats daarvan "the free edges of the sheet were not checked for gaps between its faces" (de vrije randen van de plaat zijn niet gecontroleerd op openingen tussen de vlakken).
+**Betekenis.** Een opmerking, geen weigering. Een oppervlaktemodel (een plaat, geen gesloten solid body) heeft twee vlakken waarvan de open randen naast elkaar lopen maar niet verbonden zijn: een scheur binnen in de plaat. De opmerking noemt elk paar vlakken één keer (de eerste acht, daarna "and N more" (en nog N)) en de breedste opening. De plaat wordt net als voorheen geïmporteerd. Bij een zeer grote plaat verschijnt in plaats daarvan "the free edges of the sheet were not checked for gaps between its faces" (de vrije randen van de plaat zijn niet gecontroleerd op openingen tussen de vlakken).
 
 **Oplossing.** Als de scheur van belang is voor de gereedschapsbaan, hecht of naai die vlakken dan in het CAD-programma en importeer het bestand opnieuw.
 
 ### `the partial mesh left out no face, though the strict mesh left one out: the missing faces cannot be named`
 
-**Betekenis.** Een vast lichaam kon niet als gesloten raster worden opgebouwd, en CamCraft kon de vlakken die open blijven niet benoemen. Het weigert de import liever dan een model te geven met een gat waar geen enkele melding naar verwijst.
+**Betekenis.** Een body kon niet als gesloten raster worden opgebouwd, en CamCraft kon de vlakken die open blijven niet benoemen. Het weigert de import liever dan een model te geven met een gat waar geen enkele melding naar verwijst.
 
-**Oplossing.** Herstel het vaste lichaam in het CAD-programma of exporteer het opnieuw.
+**Oplossing.** Herstel de body in het CAD-programma of exporteer die opnieuw.
 
 ### STEP-import geweigerd vanwege een hoekpunt dat niet op zijn randen ligt
 
-**Betekenis.** Na het herstellen heeft het vaste lichaam bij een eindpunt nog steeds een opening die groter is dan de importlimiet. De limiet is 0.001 mm wanneer het bestand geen tolerantie vermeldt; een bestand dat er wel een vermeldt, krijgt die tolerantie, binnen 0.001 tot 0.01 mm. De weigering vermeldt de gebruikte limiet en geeft de opening en de coördinaten van het hoekpunt met de grootste opening in millimeters, bijvoorbeeld `vertex (40.000000, 40.000000, 60.500000) mm`, zodat u het in het CAD-programma kunt terugvinden.
+**Betekenis.** Na het herstellen heeft de body bij een eindpunt nog steeds een opening die groter is dan de importlimiet. De limiet is 0.001 mm wanneer het bestand geen tolerantie vermeldt; een bestand dat er wel een vermeldt, krijgt die tolerantie, binnen 0.001 tot 0.01 mm. De weigering vermeldt de gebruikte limiet en geeft de opening en de coördinaten van het hoekpunt met de grootste opening in millimeters, bijvoorbeeld `vertex (40.000000, 40.000000, 60.500000) mm`, zodat u het in het CAD-programma kunt terugvinden.
 
 **Oplossing.** Herstel het model bij dat hoekpunt of exporteer het opnieuw.
 
-Sommige bestanden worden met minder problemen gelezen dan voorheen. Een vast lichaam wordt niet meer geweigerd wanneer de kernel een gemaakte kromme op een vlak een afrondingsverschil vóór de rand ervan laat eindigen (een ellipsrand uit Fusion op een afrondingsstraal). Een bestand waarvan de gebogen randen niet op hun oppervlakten liggen en dat een tolerantie vermeldt, kan nog één keer in een raster worden omgezet met een grovere tolerantie dan de gevraagde, voor zover de openingen aan de randen dat toelaten. Dat model heeft een verminderde nauwkeurigheid, en de controles behandelen het ook zo; een bestand dat zelfs dan niet in een raster kan worden omgezet, wordt geweigerd, en de melding noemt de gevraagde tolerantie. Het annuleren van het lezen van een STEP-bestand stopt nu ook tijdens het maken van de krommen van een vlak met veel randen.
+Sommige bestanden worden met minder problemen gelezen dan voorheen. Een body wordt niet meer geweigerd wanneer de kernel een gemaakte kromme op een vlak een afrondingsverschil vóór de rand ervan laat eindigen (een ellipsrand uit Fusion op een afrondingsstraal). Een bestand waarvan de gebogen randen niet op hun oppervlakten liggen en dat een tolerantie vermeldt, kan nog één keer in een raster worden omgezet met een grovere tolerantie dan de gevraagde, voor zover de openingen aan de randen dat toelaten. Dat model heeft een verminderde nauwkeurigheid, en de controles behandelen het ook zo; een bestand dat zelfs dan niet in een raster kan worden omgezet, wordt geweigerd, en de melding noemt de gevraagde tolerantie. Het annuleren van het lezen van een STEP-bestand stopt nu ook tijdens het maken van de krommen van een vlak met veel randen.
 
 ### model '<model>' was `imported incomplete - <hole> - so it has walls missing and no gouge check against it can be trusted; ...`
 
 **Betekenis.** Het model is geladen om het te bekijken, maar bij een gesloten STEP-schil ontbreken er wanden na het omzetten in een raster. De modelpagina en de importstatus noemen het gat. Elke bewerking op het model wordt bij het posten geweigerd, omdat geen enkele controle op ongewenst insnijden ten opzichte van dat model betrouwbaar is.
 
-**Oplossing.** Exporteer het model opnieuw of importeer een deugdelijke STL. Een hoger facetbudget helpt bij grove oppervlakten, niet bij deze ontbrekende wanden. Bij de import van een gereedschapslichaam en van een werkstukhouder worden zulke schillen nog steeds geweigerd in plaats van onvolledig geladen.
+**Oplossing.** Exporteer het model opnieuw of importeer een deugdelijke STL. Een hoger facetbudget helpt bij grove oppervlakten, niet bij deze ontbrekende wanden. Bij de import van een gereedschapsbody en van een werkstukhouder worden zulke schillen nog steeds geweigerd in plaats van onvolledig geladen.
 
 ### `unsupported file type: <ext>`
 
@@ -397,7 +397,7 @@ Een raster voor de bewerking is de oppervlakte die de controles op ongewenst ins
 
 **Betekenis.** Een postprocessor voor een draaibank laat het werkstuk draaien met het toerental van het gereedschap; een bewerking die niet wordt gedraaid, zou verkeerd worden weggeschreven. Een melding die begint met `a <kind> operation would be posted on the work spindle` is dezelfde weigering voor een bewerking voor het frezen.
 
-**Oplossing.** Post de bewerking met de postprocessor voor de machine die bij die bewerking hoort, snijd deze met aangedreven gereedschap en de C-as als de machine dat heeft, of onderdruk de bewerking.
+**Oplossing.** Post de bewerking met de postprocessor voor de machine die bij die bewerking hoort, voer deze uit met aangedreven gereedschap en de C-as als de machine dat heeft, of onderdruk de bewerking.
 
 ## Plasma
 

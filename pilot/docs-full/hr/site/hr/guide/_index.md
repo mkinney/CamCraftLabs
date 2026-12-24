@@ -19,7 +19,7 @@ Odjeljci u nastavku prate posao od prvog modela do NC programa. Pomoću navigaci
 
 Odjeljak [Osnove CAM-a](@/guide/fundamentals/_index.md) objašnjava načela obrade na kojima se temelje ovi koraci: posmake i brzine, alate, strategiju, krutost, strugotine, kvalitetu površine, probnu provjeru programa i postprocesore.
 
-Upute za pojedine zadatke (poravnavanje čela, obrada pod pravim kutom u dva stezanja, džepovi, provrti, tokarenje, ponovno postprocesiranje) potražite u [Uobičajenim tijekovima rada](@/guide/getting-started/workflows.md).
+Upute za pojedine zadatke (čeono glodanje, obrada pod pravim kutom u dva stezanja, džepovi, provrti, tokarenje, ponovno postprocesiranje) potražite u [Uobičajenim tijekovima rada](@/guide/getting-started/workflows.md).
 
 [Alati i biblioteke alata](@/guide/set-up/tools.md) obuhvaćaju izradu alata, držače alata, modularna tijela, brojeve na upravljačkoj jedinici te uvoz i izvoz biblioteka.
 

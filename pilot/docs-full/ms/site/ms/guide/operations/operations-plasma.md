@@ -21,9 +21,9 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 **Meja plasma.** Plasma Profile memerlukan persediaan yang mesinnya ialah meja plasma, seperti **Tormach 1300PL** terbina dalam; mesin kisar, mesin larik atau mesin gabungan larik dan kisar (alat bermotor) ditolak ("a Plasma Profile operation is plasma cutting work; the setup's machine is a ... - mount a plasma table first" (operasi Plasma Profile ialah kerja pemotongan plasma; pasang meja plasma dahulu)). Meja plasma pula tidak menerima jenis operasi lain ("... the setup's machine is a plasma table, which cuts only plasma operations (a Plasma Profile)" (mesin persediaan ialah meja plasma, yang hanya memotong operasi plasma)).
 
-**Obor.** Mata alat ialah obor plasma, dan diameternya ialah lebar alur potongan. Apa-apa yang lain ditolak ("a plasma profile mounts a plasma torch, not a ... - its diameter is the kerf width" (profil plasma menggunakan obor plasma, dan diameternya ialah lebar alur potongan)); obor tidak menyatakan rpm ("a plasma torch turns no spindle - its rpm must be 0 ..." (obor plasma tidak memutarkan spindal, maka rpm-nya mesti sifar)).
+**Obor.** Mata alat ialah obor plasma, dan diameternya ialah lebar alur potongan. Apa-apa yang lain ditolak ("a plasma profile mounts a plasma torch, not a ... - its diameter is the kerf width" (profil plasma menggunakan obor plasma, dan diameternya ialah lebar alur potongan)); obor tidak menyatakan rpm ("a plasma torch turns no spindle - its rpm must be 0 ..." (obor plasma tidak memutarkan pengumpar, maka rpm-nya mesti sifar)).
 
-**Pascapemproses plasma.** Pascapemproses **Tormach PathPilot Plasma** berkhidmat untuk meja plasma, dan hanya untuk meja plasma. Pemeriksaan mesin menilai jarak gerakan paksi X/Y dan kadar suapan terhadap meja, dan menolak perkataan spindal, gerakan yang condong atau berputar, atau mata alat yang lebih banyak daripada yang dibawa oleh meja. Z ialah pengangkat obor: pengawal menetapkan ketinggian penembusan dan pemotongan, jadi kedalaman pemotongan dan jarak gerakan paksi Z tidak dinilai, dan simulasi bahan kerja 3D tidak dijalankan untuk obor. Sebaliknya, potongan telus dinilai oleh peraturan plasma di pintu pemeriksaan pascapemproses (di bawah).
+**Pascapemproses plasma.** Pascapemproses **Tormach PathPilot Plasma** berkhidmat untuk meja plasma, dan hanya untuk meja plasma. Pemeriksaan mesin menilai jarak gerakan paksi X/Y dan kadar suapan terhadap meja, dan menolak perkataan pengumpar, gerakan yang condong atau berputar, atau mata alat yang lebih banyak daripada yang dibawa oleh meja. Z ialah pengangkat obor: pengawal menetapkan ketinggian penembusan dan pemotongan, jadi kedalaman pemotongan dan jarak gerakan paksi Z tidak dinilai, dan simulasi bahan kerja 3D tidak dijalankan untuk obor. Sebaliknya, potongan tembus dinilai oleh peraturan plasma di pintu pemeriksaan pascapemproses (di bawah).
 
 ## Plasma Profile
 
@@ -49,9 +49,9 @@ Resipi yang tidak sah ditolak dengan menyebut nama mata alat. Ketebalan, alur po
 
 ### Tetapan operasi
 
-**Kegunaan:** memotong bahagian daripada plat rata: satu potongan telus bagi setiap kontur, dengan alur potongan diofsetkan ke sebelah sisa, gerakan masuk dan keluar berbentuk lengkok, lubang dipotong sebelum garis bentuk yang membebaskan bahagian, dan pemotongan yang lebih perlahan dengan penembusan di pusat untuk lubang kecil.
+**Kegunaan:** memotong bahagian daripada plat rata: satu potongan tembus bagi setiap kontur, dengan alur potongan diofsetkan ke sebelah sisa, gerakan masuk dan keluar berbentuk lengkok, lubang dipotong sebelum garis bentuk yang membebaskan bahagian, dan pemotongan yang lebih perlahan dengan penembusan di pusat untuk lubang kecil.
 
-**Pilihan:** kontur tertutup dan laluan terbuka yang hendak dipotong, pada tab Geometry. Tanpa pilihan, operasi ini memotong siluet telus model. Kontur tertutup dipotong dengan alur potongan di sebelah sekerap; laluan terbuka dipotong pada garis tengahnya, tanpa sebelah alur potongan dan tanpa gerakan masuk atau keluar.
+**Pilihan:** kontur tertutup dan laluan terbuka yang hendak dipotong, pada tab Geometry. Tanpa pilihan, operasi ini memotong siluet tembus model. Kontur tertutup dipotong dengan alur potongan di sebelah sekerap; laluan terbuka dipotong pada garis tengahnya, tanpa sebelah alur potongan dan tanpa gerakan masuk atau keluar.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
@@ -94,7 +94,7 @@ Resipi yang tidak sah ditolak dengan menyebut nama mata alat. Ketebalan, alur po
 
 Peraturan ini memerlukan ofset kerf oleh komputer, bukan G41/G42. Apply menyimpan kesemuanya sebagai satu suntingan yang boleh dibuat asal.
 
-**Ketinggian dan kadar suapan.** Satu potongan telus di bahagian atas plat; tiada langkah kedalaman. Ketinggian, kadar suapan dan lengah penembusan yang dibiarkan kosong diserahkan kepada pengawal (AutoFS); nilai yang dinyatakan mestilah positif ("a stated feed must be positive - leave it blank for the controller's").
+**Ketinggian dan kadar suapan.** Satu potongan tembus di bahagian atas plat; tiada langkah kedalaman. Ketinggian, kadar suapan dan lengah penembusan yang dibiarkan kosong diserahkan kepada pengawal (AutoFS); nilai yang dinyatakan mestilah positif ("a stated feed must be positive - leave it blank for the controller's").
 
 **Hukum plasma.** Penjanaan menolak sebarang gerakan dengan obor menyala yang kerfnya akan mencecah bahagian, dan sebarang tepi yang tidak akan dapat dicapai oleh kerf. Di get pascapemproses, urutan potongan dan persilangan potongan menyebabkan penolakan; persilangan kerf dan bahagian terjongket memberi amaran, yang dinamakan pada baris tersebut:
 

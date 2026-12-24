@@ -152,6 +152,7 @@ fn card_build(base: &Path, head: &Path, out: &Path) -> serde_json::Value {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn collect_renders_each_operation_and_the_card_pairs_the_changed_ones() {
     let f = fixture("pairs");
     let (b, h) = (f.root.join("base-out"), f.root.join("head-out"));
@@ -247,6 +248,7 @@ fn collect_renders_each_operation_and_the_card_pairs_the_changed_ones() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_params_change_with_the_same_picture_is_a_pair_and_a_stop_is_noted() {
     let f = fixture("params");
     let (b, h) = (f.root.join("base-out"), f.root.join("head-out"));
@@ -318,6 +320,7 @@ fn a_params_change_with_the_same_picture_is_a_pair_and_a_stop_is_noted() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn without_the_render_the_card_keeps_its_plots_only() {
     let f = fixture("off");
     let (b, h) = (f.root.join("base-out"), f.root.join("head-out"));

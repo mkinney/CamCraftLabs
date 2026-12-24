@@ -1,1 +1,0 @@
-- Finding titles, explanations, fixes and trade-offs, material names and notes, and the surface finish words now have stable text ids, so a language catalog can cover them later. English text is unchanged (Refs #711).

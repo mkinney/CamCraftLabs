@@ -181,21 +181,21 @@ Pascapemprosesan dan **Verify** membaca semula pemeriksaan ini terhadap lekapan 
 
 ### `spindle housing not checked against the workholding: <machine '<model>'> states no spindle body diameter and length (<operations>) - only the tool, shank and holder were checked`
 
-**Maksudnya.** Persediaan ini mempunyai peranti memegang benda kerja, dan pemeriksaan lekapan dijalankan tanpa perumah spindal, kerana fail mesin tidak menyatakan saiz baginya (atau tiada mesin dipasang: baris itu kemudian menyatakan "no machine is mounted" (tiada mesin dipasang)). Mata alat, batang dan pemegang alat telah diperiksa. CamCraft tidak sekali-kali mengandaikan saiz perumah. Laporan pengesahan dan simulasi NC kedua-duanya memberikan baris ini. Ia ialah baris "not judged" (tidak dinilai), bukan lulus.
+**Maksudnya.** Persediaan ini mempunyai peranti memegang benda kerja, dan pemeriksaan lekapan dijalankan tanpa perumah pengumpar, kerana fail mesin tidak menyatakan saiz baginya (atau tiada mesin dipasang: baris itu kemudian menyatakan "no machine is mounted" (tiada mesin dipasang)). Mata alat, batang dan pemegang alat telah diperiksa. CamCraft tidak sekali-kali mengandaikan saiz perumah. Laporan pengesahan dan simulasi NC kedua-duanya memberikan baris ini. Ia ialah baris "not judged" (tidak dinilai), bukan lulus.
 
-**Penyelesaian.** Nyatakan diameter dan panjang jasad spindal pada kepala mesin (`body_diameter` dan `body_length` dalam fail `.mch`), atau pasang mesin yang menyatakannya, kemudian sahkan semula. Sehingga itu, periksa kelegaan antara perumah spindal dengan peranti memegang benda kerja pada mesin.
+**Penyelesaian.** Nyatakan diameter dan panjang jasad pengumpar pada kepala mesin (`body_diameter` dan `body_length` dalam fail `.mch`), atau pasang mesin yang menyatakannya, kemudian sahkan semula. Sehingga itu, periksa kelegaan antara perumah pengumpar dengan peranti memegang benda kerja pada mesin.
 
 ### `spindle head above the nose not checked against the workholding: <machine '<model>'> states the spindle nose only (<operations>) - the tool, shank, holder and spindle nose were checked`
 
-**Maksudnya.** Persediaan ini mempunyai peranti memegang benda kerja, dan fail mesin hanya menyatakan hidung spindal (`body_nose_only: true`). Pemeriksaan lekapan telah menilai mata alat, batang, pemegang alat dan hidung spindal, tetapi bukan kepala spindal yang lebih lebar di atas hidung itu. Fail Tormach PCNC 770 dan PCNC 1100 memberikan baris ini: Tormach menerbitkan saiz hidungnya, tetapi bukan bentuk penuh kepala itu. Ia ialah baris "not judged" (tidak dinilai), bukan lulus.
+**Maksudnya.** Persediaan ini mempunyai peranti memegang benda kerja, dan fail mesin hanya menyatakan hidung pengumpar (`body_nose_only: true`). Pemeriksaan lekapan telah menilai mata alat, batang, pemegang alat dan hidung pengumpar, tetapi bukan kepala pengumpar yang lebih lebar di atas hidung itu. Fail Tormach PCNC 770 dan PCNC 1100 memberikan baris ini: Tormach menerbitkan saiz hidungnya, tetapi bukan bentuk penuh kepala itu. Ia ialah baris "not judged" (tidak dinilai), bukan lulus.
 
-**Penyelesaian.** Periksa kelegaan antara kepala spindal dengan peranti memegang benda kerja yang tinggi pada mesin. Jika anda mengetahui bentuk kepala mesin anda, nyatakan satu jasad yang merangkuminya dalam salinan fail mesin anda sendiri dan buang `body_nose_only`.
+**Penyelesaian.** Periksa kelegaan antara kepala pengumpar dengan peranti memegang benda kerja yang tinggi pada mesin. Jika anda mengetahui bentuk kepala mesin anda, nyatakan satu jasad yang merangkuminya dalam salinan fail mesin anda sendiri dan buang `body_nose_only`.
 
 ### `flat or bull-nose rest unmeasured from move <n>`
 
 **Maksudnya.** Pengesah Envelope memeriksa pergerakan pemotongan lurus dengan mata alat dalam keadaan tegak bagi pengisar hujung rata atau pengisar hujung bull-nose terhadap pepejal model untuk mengesan pemotongan yang termasuk ke dalam bahagian (pergerakan lengkok atau pergerakan dengan mata alat condong ditolak secara selamat sebagai pemotongan sedemikian), tetapi ia tidak mengukur baki bahan kerja bagi pemotong tersebut. Ia mengukurnya bagi 3D Finish Waterline pada kedalaman pemotongan (Stepdown) yang dinyatakan; anda masih melihat amaran ini di situ apabila model mempunyai lebih banyak muka daripada yang disampel oleh pemeriksaan, atau muka yang menghadap ke bawah di dalam aras-aras tersebut. MCP `verify` melaporkan perkara ini sebagai jenis `rest_unjudged`.
 
-**Penyelesaian.** Oleh sebab baki bahan kerja yang tidak diukur tidak sekali-kali dianggap sifar, amaran ini menahan pascapemprosesan. Gunakan mata alat ball-nose untuk operasi penyudahan Envelope, atau periksa mod operasi dan jenis mata alat sebelum pascapemprosesan.
+**Penyelesaian.** Oleh sebab baki bahan kerja yang tidak diukur tidak sekali-kali dianggap sifar, amaran ini menahan pascapemprosesan. Gunakan mata alat ball-nose untuk operasi kemasan akhir Envelope, atau periksa mod operasi dan jenis mata alat sebelum pascapemprosesan.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
@@ -209,13 +209,13 @@ Pascapemprosesan dan **Verify** membaca semula pemeriksaan ini terhadap lekapan 
 
 **Maksudnya.** Atur cara meminta lebih daripada kemampuan yang dinyatakan oleh mesin yang dipasang. Setiap masalah dinamakan. Dua yang akan kerap anda lihat:
 
-- `<operation>: tool <n> runs <rpm> rpm, above the machine's <max>` (atau `below`): kelajuan spindal berada di luar julat mesin.
+- `<operation>: tool <n> runs <rpm> rpm, above the machine's <max>` (atau `below`): kelajuan pengumpar berada di luar julat mesin.
 - `<operation>: move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`: satu pergerakan melepasi hujung sesuatu paksi.
 
 **Punca.** Atur cara itu benar-benar berada di luar julat mesin, atau nombor dalam fail mesin itu salah.
 
 **Pembetulan.**
-1. Untuk rpm, ubah kelajuan spindal operasi itu (atau kelajuan spindal mata alat).
+1. Untuk rpm, ubah kelajuan pengumpar operasi itu (atau kelajuan pengumpar mata alat).
 2. Untuk lejang, alihkan ofset titik sifar bahan kerja atau bahagian supaya pergerakan itu kekal di dalam lejang, atau pilih mesin lain.
 3. Jika nombor dalam fail mesin itu salah, betulkannya dalam editor mesin dengan merujuk manual mesin.
 
@@ -389,9 +389,9 @@ Jejaring pemesinan ialah permukaan yang dibaca oleh pemeriksaan pemotongan yang 
 
 ### `the part's axis of revolution is not the lathe spindle: ...`
 
-**Maksudnya.** Bahagian itu condong, atau terletak tersasar daripada garis tengah spindal, jadi jika dilarik seperti yang dipascaproses, ia akan menghasilkan potongan tirus atau eksentrik. Mesej itu memberikan kecondongan dan ofsetnya.
+**Maksudnya.** Bahagian itu condong, atau terletak tersasar daripada garis tengah pengumpar, jadi jika dilarik seperti yang dipascaproses, ia akan menghasilkan potongan tirus atau eksentrik. Mesej itu memberikan kecondongan dan ofsetnya.
 
-**Penyelesaian.** Jajarkan paksi bahagian dengan Z dunia dan alihkan ofset titik sifar bahan kerja ke spindal, seperti yang dinyatakan oleh mesej, kemudian jana semula.
+**Penyelesaian.** Jajarkan paksi bahagian dengan Z dunia dan alihkan ofset titik sifar bahan kerja ke pengumpar, seperti yang dinyatakan oleh mesej, kemudian jana semula.
 
 ### `a Plasma Profile operation cannot be posted through a lathe post` (juga Probe)
 
@@ -433,7 +433,7 @@ Buka **AI Chat** daripada **View > Panels**. Pilih **Provider** dan **Model**. B
 
 ## Belum diliputi
 
-Penolakan wire EDM dan sinker EDM belum ada di halaman ini. Jika anda menemui mesej yang tidak ada di sini, [laporkannya](https://github.com/NeoTech/Camcraft/issues) bersama teksnya dan, jika boleh, fail projek.
+Penolakan EDM dawai dan sinker EDM belum ada di halaman ini. Jika anda menemui mesej yang tidak ada di sini, [laporkannya](https://github.com/NeoTech/Camcraft/issues) bersama teksnya dan, jika boleh, fail projek.
 
 ---
 

@@ -1,0 +1,28 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for bs on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+5	body	bs	tijelo	BS-KS-OBRADA-2025 p. 6	a shape made of sheet metal, not a CAD body
+14	tab	bs	most	BS-UNMO-SILABUSI PDF p. 66	web of strip left between punched blanks, not a holding tab
+17	chain	bs	Chain	BS-MASINSTVO-2022 p. 14	right sense, but the English word is kept, no native term
+18	insert	bs	lemljena pločica	BS-MASINSTVO-1997 p. 104	brazed tip, not replaceable
+24	floor	bs	dno	BS-UNZE-SOLIDWORKS-2012 p. 7	the bottom view
+26	clearance	bs	zazor	BS-UNMO-SILABUSI PDF p. 66	gap between punch and die, not a safe height
+30	construction	bs	pomoćna linija	BS-UNZE-SOLIDWORKS-2012 p. 13	temporary inference line that shows alignment while sketching
+35	draft	bs	ugao	BS-UNZE-SOLIDWORKS-2012 p. 15	angle in general
+46	spline	bs	krivulja	BS-MASINSTVO-2022 p. 11	curve in general
+51	boss	bs	dodana karakteristika	BS-UNZE-SOLIDWORKS-2012 p. 1	any feature that adds material
+57	shell	bs	shell feature	BS-UNZE-SOLIDWORKS-2012 p. 4	right sense, English word kept
+68	datum	bs	baza	BS-UNMO-SILABUSI PDF p. 48	locating surface in process planning; a drawing datum is not stated
+68	datum	bs	referentna ravan	BS-UNZE-SOLIDWORKS-2012 p. 3	default CAD planes
+71	lead-in	bs	ulaz alata	BS-MASINSTVO-2022 p. 15	tool entry in general
+73	allowance	bs	višak materijala	BS-QUALITY-EDM-2021 p. 47	excess material that is removed
+82	wear	bs	trošenje	BS-MASINSTVO-1997 p. 105	the wear itself, not the correction on the control
+84	frame member	bs	profilisani nosači	BS-UNMO-SILABUSI PDF p. 64	rolled steel sections as products, not a member of a CAD frame
+91	cavity	bs	kalup	BS-UNZE-SOLIDWORKS-2012 p. 15	the whole mould
+91	cavity	bs	udubljenje	BS-TECHNOEDUCA-2009 p. 174	recess in a mould, general word in a student text; kalupna šupljina is preferred
+96	lead-out	bs	izlaz alata	BS-MASINSTVO-2022 p. 15	tool exit in general
+112	start hole	bs	rupa	BS-MASINSTVO-2022 p. 15	entry hole for a milling cutter, not for the EDM wire
+113	undercut	bs	mjesta uvlačenja	BS-UNMO-SILABUSI PDF p. 37	probably sink marks; not explained on the page
+123	loft	bs	loft	BS-UNZE-SOLIDWORKS-2012 section slides	right sense, English word kept
+132	slot	bs	žlijeb	BS-AKADPRIVREDNIK-2025 p. 19	turned groove
+142	boring	bs	proširivanje	BS-UNMO-SILABUSI PDF p. 33	enlarging holes with a core drill, listed between drilling and reaming; single-point tool not stated
+144	core	bs	jezgro	BS-UNMO-SILABUSI PDF p. 37	cored-out areas in a plastic part that even out the wall thickness

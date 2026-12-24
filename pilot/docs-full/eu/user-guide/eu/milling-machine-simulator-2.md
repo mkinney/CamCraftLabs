@@ -6,7 +6,7 @@
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Milling Machine Simulator 2 jokoak "Five-axis CNC mill" (bost ardatzeko CNC fresatzeko makina) bat du: Grob G550 baten antolaera duen fresatzeko makina horizontala. CamCraft-ek makina horretarako makina-fitxategi bat du, eta haren programak Fanuc postprozesadorearekin sortzen ditu. Gida honek azaltzen dizu programa bat nola postprozesatu, jokoan lehen aldiz nola exekutatu eta zer egiaztatu. Lan hau #7522 issue-an jasota dago. Kontatu han zer ikusten duzun.
+Milling Machine Simulator 2 jokoak "Five-axis CNC mill" (bost ardatzeko CNC fresatzeko makina) bat du: Grob G550 baten antolaera duen fresatzeko makina horizontala. CamCraft-ek makina horretarako makina-fitxategi bat du, eta haren programak Fanuc postprozesatzailearekin sortzen ditu. Gida honek azaltzen dizu programa bat nola postprozesatu, jokoan lehen aldiz nola exekutatu eta zer egiaztatu. Lan hau #7522 issue-an jasota dago. Kontatu han zer ikusten duzun.
 
 CamCraft ez da oraindik jokoarekin probatu. Jo programa bakoitza probatu gabetzat, beheko materialik ebakitzen ez duen proba-sorta exekutatu arte.
 
@@ -22,15 +22,15 @@ Ezagutzen ez diren balioak EXAMPLE gisa markatuta daude makina-fitxategian, edo 
 
 ## Konfiguratu lana CamCraft-en
 
-1. **Makina:** hautatu `Horizontal 5-axis A/B (G550-style, MMS2)` konfiguraziorako. Haren postprozesadorea `Fanuc` da.
-2. **Postprozesadorearen aukera:** Fanuc postprozesadorearen aukeretan ("Behavior" taldea), ezarri **Tool offset words** aukera **Mounted tool** baliora. Jokoak ardatz nagusian dagoen erremintaren luzera eta erradioa hartzen ditu; beraz, postprozesadoreak orduan `G43`, `G43.4` eta `G41`/`G42` idazten ditu, `H` hitzik eta `D` hitzik gabe. Aukera honekin postprozesadoreak higadura-konpentsazioa baztertzen du: jokoak erremintaren erradio osoa aplikatzen du. Komando-lerrotik: `--option toolOffsetWords=mounted`.
-3. **Makinan gordetako piezaren zero-puntua (WCS):** programaren X, Y eta Z balioek jokoak A0 B0 posizioan dituenak izan behar dute. Biratu konfigurazioaren WCS honela:
+1. **Makina:** hautatu `Horizontal 5-axis A/B (G550-style, MMS2)` loturarako. Haren postprozesatzailea `Fanuc` da.
+2. **Postprozesatzailearen aukera:** Fanuc postprozesatzailearen aukeretan ("Behavior" taldea), ezarri **Tool offset words** aukera **Mounted tool** baliora. Jokoak ardatz nagusian dagoen erremintaren luzera eta erradioa hartzen ditu; beraz, postprozesatzaileak orduan `G43`, `G43.4` eta `G41`/`G42` idazten ditu, `H` hitzik eta `D` hitzik gabe. Aukera honekin postprozesatzaileak higadura-konpentsazioa baztertzen du: jokoak erremintaren erradio osoa aplikatzen du. Komando-lerrotik: `--option toolOffsetWords=mounted`.
+3. **Makinan gordetako piezaren zero-puntua (WCS):** programaren X, Y eta Z balioek jokoak A0 B0 posizioan dituenak izan behar dute. Biratu loturaren WCS honela:
    - WCS X makinaren X norabidean doa (ezkerretik eskuinera, mahaiari begira zaudela);
    - WCS Y gorantz zuzentzen da, mahaiaren aurpegitik kanpora (Z gorantz duela modelatutako pieza batean, WCS Y ereduaren +Z da);
    - WCS Z piezatik ardatz nagusirantz zuzentzen da (horizontala).
 
    Egiaztatu WCS hirukotea bistaratze-leihoan postprozesatu aurretik. Orduan piezaren goiko aurpegira A90 posizioan iristen da. A0 B0 posizioko 3 ardatzeko eragiketa batek ardatz nagusira begira dagoen piezaren aurpegian egiten du ebaketa.
-4. **Jatorria:** ahal duzunean, jarri WCS jatorria B ardatzean (plater zatitzailearen, hau da, mahai birakariaren, erdian), adibidez lehengaiaren goiko aurpegiaren erdian. CamCraft-en indexazio-egiaztapenak berak A eta B lerroak jatorritik igarotzen direla suposatzen du. `G43.4` irteera ez dago horren mende: jokoak punta zuk ezartzen duzun makinan gordetako piezaren zero-puntuarekiko mantentzen du.
+4. **Jatorria:** ahal duzunean, jarri WCS jatorria B ardatzean (plater zatitzailearen, hau da, mahai birakariaren, erdian), adibidez pieza gordinaren goiko aurpegiaren erdian. CamCraft-en indexazio-egiaztapenak berak A eta B lerroak jatorritik igarotzen direla suposatzen du. `G43.4` irteera ez dago horren mende: jokoak punta zuk ezartzen duzun makinan gordetako piezaren zero-puntuarekiko mantentzen du.
 
 ## Postprozesatu
 
@@ -39,7 +39,7 @@ Postprozesatu ohi bezala eta gorde programa `.nc` fitxategi gisa. Programak:
 - `%` eta `O` zenbaki batekin hasten da, eta `G21` (mm) idazten du;
 - `G43.4` aktibatzen du lehen mugimendu inklinatuaren aurretik, eta A eta B `G00`/`G01` blokeetan idazten ditu; aitzinapena mm/min-tan dago (`G94`);
 - makinaren A eta B angeluak idazten ditu (A positiboak mahaiaren aurpegia ardatz nagusirantz biratzen du, ikus "Galdera irekiak");
-- B-ri 360 deg gainditzen uzten dio: B-k bide laburrena hartzen du azken angelutik; beraz, B 180 zeharkatzen duen pasada batek 190 baliora jarraitzen du, ez da -170 baliora itzultzen;
+- B-ri 360 deg gainditzen uzten dio: B-k bide laburrena hartzen du azken angelutik; beraz, B 180 zeharkatzen duen iraganaldi batek 190 baliora jarraitzen du, ez da -170 baliora itzultzen;
 - eragiketen artean, Z altxatzen du `G91 G28 Z0` bidez eta A eta B zerora itzultzen ditu. Une horretan B 270 edo 360 balioan badago, beste hainbeste biratzen da atzera, Z altxatuta dagoela.
 
 CamCraft-ek uko egiten dio honako hauek postprozesatzeari, eta izenez aipatzen ditu:
@@ -72,7 +72,7 @@ Erabili lehenik `docs/tester-kits/horizontal-ab-5axis-mms2/` karpetako programak
 
 ## CamCraft-ek hemen egiaztatzen ez duena
 
-- `camcraft-sim` tresnak ezin ditu A eta B hitzak dituzten programak irakurri; beraz, lehengaiaren simulazioa ez da haietan exekutatzen. Probatzailearen sortako probek erremintaren gorputza kuboarekin egiaztatzen dute, beren eredu propioa erabiliz.
+- `camcraft-sim` tresnak ezin ditu A eta B hitzak dituzten programak irakurri; beraz, pieza gordinaren simulazioa ez da haietan exekutatzen. Probatzailearen sortako probek erremintaren gorputza kuboarekin egiaztatzen dute, beren eredu propioa erabiliz.
 - CamCraft-en makina-egiaztapenak A ibiltartea, mugimendu bakoitzaren junturen adarra, eta X, Y eta Z programak adierazten dituen bezala (punta, makinan gordetako piezaren zero-puntuarekiko) ebaluatzen ditu. Ez ditu karroen posizioak ebaluatzen `G43.4` aktibo dagoenean: jokoak punta karroen posizio bihurtzen du, eta CamCraft-ek ez daki non dauden ardatz birakarien zentroak. Egiaztapena gainditzen duen programa bat, hala ere, karro baten mugara irits daiteke jokoan.
 
 ## Erantzun gabeko galderak

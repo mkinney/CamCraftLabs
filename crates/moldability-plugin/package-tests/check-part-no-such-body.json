@@ -1,0 +1,9 @@
+{
+  "entry": "check-part",
+  "description": "A body that the design does not have: a normal reply that says so, so the caller's run goes on.",
+  "design": "clean.sc",
+  "params": {"bodies": ["Nobody"]},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": false, "error": "The design has no body `Nobody`."}}
+  }
+}

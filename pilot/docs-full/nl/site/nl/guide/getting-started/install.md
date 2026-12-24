@@ -11,7 +11,7 @@ aliases = ["guide/install/"]
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-CamCraft is software van vóór versie 1.0, bedoeld om te testen. Controleer, voordat u metaal gaat snijden, elk programma in de eigen simulatie van uw machine en laat het proefdraaien met de spil uit en Z omhoog.
+CamCraft is software van vóór versie 1.0, bedoeld om te testen. Controleer, voordat u metaal gaat bewerken, elk programma in de eigen simulatie van uw machine en laat het proefdraaien met de spil uit en Z omhoog.
 
 U hebt geen GitHub-account nodig om te downloaden. Open de [nieuwste release](https://github.com/NeoTech/Camcraft/releases/latest), scrol omlaag naar de lijst **Assets** en klik op één bestand. Negeer de twee bestanden met de naam **Source code**: die zijn voor programmeurs.
 

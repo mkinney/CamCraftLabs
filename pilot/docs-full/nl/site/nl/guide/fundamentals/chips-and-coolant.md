@@ -1,6 +1,6 @@
 +++
 title = "Spaanafvoer en koelvloeistof"
-description = "Spanen uit diepe sneden afvoeren, en de koelvloeistofinstellingen die CamCraft wegschrijft."
+description = "Spanen uit diepe gangen afvoeren, en de koelvloeistofinstellingen die CamCraft wegschrijft."
 weight = 5
 +++
 
@@ -12,13 +12,13 @@ weight = 5
 
 ## De principes
 
-**Spanen moeten uit de snede weg.** Een spaan die in een diepe pocket of gleuf blijft liggen, wordt opnieuw gesneden. Dat verhit de snijkant, beschadigt de oppervlakte en kan het gereedschap laten vastlopen. Het risico neemt toe met de diepte, bij smalle gleuven (waar spanen nergens heen kunnen) en bij kleverige materialen.
+**Spanen moeten uit de bewerkingszone weg.** Een spaan die in een diepe pocket of gleuf blijft liggen, wordt opnieuw verspaand. Dat verhit de snijkant, beschadigt de oppervlakte en kan het gereedschap laten vastlopen. Het risico neemt toe met de diepte, bij smalle gleuven (waar spanen nergens heen kunnen) en bij kleverige materialen.
 
-**Diepe pockets en gleuven.** Snijd in stappen van beperkte diepte in plaats van over de volledige spaangroeflengte. In een gleuf kunnen spanen alleen via de spaangroef ontsnappen, gebruik dus een lichtere snede, een kleinere snijdiepte of een gereedschap met minder spaangroeven.
+**Diepe pockets en gleuven.** Frees in stappen van beperkte diepte in plaats van over de volledige spaangroeflengte. In een gleuf kunnen spanen alleen via de spaangroef ontsnappen, gebruik dus een lichtere gang, een kleinere snijdiepte of een gereedschap met minder spaangroeven.
 
 **Universeel-diepboren.** In een diep gat wordt de boor tussen de boorstappen gedeeltelijk of volledig teruggetrokken, zodat de spanen worden afgevoerd en de koelvloeistof de punt kan bereiken. Een gat dat dieper is dan enkele diameters heeft dit meestal nodig.
 
-**Lucht, nevel of vloedkoeling.** Vloedkoeling met koelvloeistof koelt en spoelt spanen weg, en is geschikt voor staal en diepe sneden. Nevel is lichter. Een luchtstraal verwijdert spanen en vermijdt de thermische schok die onderbroken koelvloeistoftoevoer bij hardmetaal geeft; het is een gangbare keuze voor aluminium en kunststoffen. Koelvloeistof door het gereedschap brengt vloeistof tot bij de punt in een diep gat.
+**Lucht, nevel of vloedkoeling.** Vloedkoeling met koelvloeistof koelt en spoelt spanen weg, en is geschikt voor staal en diepe gangen. Nevel is lichter. Een luchtstraal verwijdert spanen en vermijdt de thermische schok die onderbroken koelvloeistoftoevoer bij hardmetaal geeft; het is een gangbare keuze voor aluminium en kunststoffen. Koelvloeistof door het gereedschap brengt vloeistof tot bij de punt in een diep gat.
 
 ## Wat CamCraft doet
 
@@ -28,7 +28,7 @@ weight = 5
 - **De standaardinstelling komt van de machine.** Een nieuwe bewerking start met de koelvloeistof die het machinebestand als standaard opgeeft. De routers met Grbl, grblHAL, TinyG en de Sienci AltMill starten nieuwe bewerkingen op **Off**: de meeste hobbyrouters hebben geen vloedkoeling, en hun M8-pin is vaak niet aangesloten of stuurt iets anders aan. Flood en Mist blijven beschikbaar voor een router die ze heeft. Een machinebestand dat geen standaard opgeeft, start nieuwe bewerkingen op **Flood**, of op de eerste koelvloeistof van dat bestand als het geen vloedkoeling opgeeft. Een bewerking behoudt de koelvloeistof die erin is opgeslagen, dus een bestaand document wordt net als voorheen gepost.
 - **Een document bewaart een eigen kopie van de machine.** Een document dat is opgeslagen voordat deze standaardinstelling bestond, start nieuwe bewerkingen nog steeds op **Flood**. Kies de machine opnieuw in de machinekiezer om de standaardinstelling ervan te krijgen.
 
-CamCraft modelleert geen spanen en kan u dus niet vertellen dat een gleuf zal verstoppen. Beoordeel de eerste snede.
+CamCraft modelleert geen spanen en kan u dus niet vertellen dat een gleuf zal verstoppen. Beoordeel de eerste gang.
 
 ---
 

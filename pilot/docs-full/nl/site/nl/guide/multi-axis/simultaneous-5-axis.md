@@ -1,6 +1,6 @@
 +++
 title = "5-assig simultaan"
-description = "Swarf, flow, contour en grove verwerking met bewegende gereedschapsas: voorloop, zijdelingse helling en de hellingsgrens."
+description = "Swarf, flow, contour en voorbewerking met bewegende gereedschapsas: voorloop, zijdelingse helling en de hellingsgrens."
 weight = 4
 +++
 
@@ -10,7 +10,7 @@ weight = 4
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Bij simultaan 5-assig werk **beweegt de gereedschapsas ten opzichte van het werkstuk** terwijl de lineaire assen volgen. De machine kan de kop, het werkstuk of beide draaien. CamCraft heeft daarvoor acht bewerkingen: 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Swarf, Advanced Swarf, Meerassige grove verwerking, Meerassige contour en Meerassig afbramen, allemaal in de groep **Multi-axis**. De instellingen, standaardwaarden, voorloop, zijdelingse helling, maximale helling, het vermijden van botsingen met de schacht en de weigeringen van elke bewerking staan in de referentie [Meerassige bewerkingen](@/guide/multi-axis/operations-multiaxis.md). Deze pagina behandelt wat die referentie weglaat: wat de machine en de postprocessor moeten bieden, de controles en een recept.
+Bij simultaan 5-assig werk **beweegt de gereedschapsas ten opzichte van het werkstuk** terwijl de lineaire assen volgen. De machine kan de kop, het werkstuk of beide draaien. CamCraft heeft daarvoor acht bewerkingen: 5-Axis Contour, 5-Axis Parallel, 5-Axis Flow, Swarf, Advanced Swarf, Meerassig voorbewerken, Meerassige contour en Meerassig afbramen, allemaal in de groep **Multi-axis**. De instellingen, standaardwaarden, voorloop, zijdelingse helling, maximale helling, het vermijden van botsingen met de schacht en de weigeringen van elke bewerking staan in de referentie [Meerassige bewerkingen](@/guide/multi-axis/operations-multiaxis.md). Deze pagina behandelt wat die referentie weglaat: wat de machine en de postprocessor moeten bieden, de controles en een recept.
 
 ## Wat er nodig is
 
@@ -21,7 +21,7 @@ Bij simultaan 5-assig werk **beweegt de gereedschapsas ten opzichte van het werk
 
 Zie [Controles](@/guide/multi-axis/checks.md). Kort gezegd: de machinecontrole beoordeelt de gezwenkte bewegingen aan de hand van het bereik van de rotatieassen, de bereikregels voor gekanteld gereedschap beoordelen de schacht en de gereedschapshouder ten opzichte van het stuk en de werkstukhouders, en de materiaalsimulatie beoordeelt geen programma's met gezwenkte bewegingen.
 
-## Recept: eindbewerking van een regelvlakwand met Swarf
+## Recept: nabewerking van een regelvlakwand met Swarf
 
 1. Monteer `tilthead.mch` met `fanuc.cps` of `doosan-dnm.cps`.
 2. Importeer een stuk met een regelvlakwand (een zijwand met schoepen of een conische zijwand).
@@ -31,8 +31,8 @@ Zie [Controles](@/guide/multi-axis/checks.md). Kort gezegd: de machinecontrole b
 
 ## Niet geïmplementeerd
 
-- Algemene vermijding van singulariteiten voor willekeurige machineconfiguraties. De ondersteunde solver voor de A/B-asposities behoudt zijn vorige toestand en weigert omslagen van de oplossingstak tijdens het snijden, maar modelleert niet de dynamica van de rotatieassen bij elke besturing.
-- Een volledige botsingssimulatie van het machinelichaam. Een opgegeven spindellichaam doet mee in de controles op werkstukhouders; dat bewijst niet dat er voldoende veiligheidsafstand is voor elke machinekop, tafel, kabel of ander component.
+- Algemene vermijding van singulariteiten voor willekeurige machineconfiguraties. De ondersteunde solver voor de A/B-asposities behoudt zijn vorige toestand en weigert omslagen van de oplossingstak tijdens het frezen, maar modelleert niet de dynamica van de rotatieassen bij elke besturing.
+- Een volledige botsingssimulatie van de machinebody. Een opgegeven spilbody doet mee in de controles op werkstukhouders; dat bewijst niet dat er voldoende veiligheidsafstand is voor elke machinekop, tafel, kabel of ander component.
 - Het beoordelen van een programma met gezwenkte bewegingen in de materiaalsimulatie.
 
 ---

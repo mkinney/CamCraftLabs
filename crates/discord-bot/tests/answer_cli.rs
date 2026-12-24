@@ -93,6 +93,7 @@ fn the_program_answers_on_its_command_line() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs sh: the bot runs on Linux only")]
 fn the_real_reader_answers_a_part() {
     let dir =
         Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("answer-cli-{}", std::process::id()));

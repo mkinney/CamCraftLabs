@@ -117,7 +117,7 @@ Probni dijelovi su dragocjeni: stvarni oblici otkrivaju stvarne greške. Ako kon
    - upravljačku jedinicu i njenu verziju (na primjer „Mach3“, „LinuxCNC 2.9“, „Fanuc 0i-MF“);
    - hod po osama X, Y i Z, te da li su jedinice inči ili mm;
    - raspon broja obrtaja vretena, izmjenjivač alata ili ručnu izmjenu, rashladno sredstvo, sondu;
-   - koje pomake nulte tačke koristite (G54...);
+   - koje nulte tačke radnog predmeta koristite (G54...);
    - kratak program za koji se zna da ga upravljačka jedinica prihvata, a koji ste napisali ručno ili preuzeli iz priručnika upravljačke jedinice.
 3. **Prvi rez je rez u prazno.** Svaki novi program izvršite iznad dijela (ili u simulatoru upravljačke jedinice) prije nego što režete metal ili drvo, i javite šta je upravljačka jedinica uradila - alarme, liniju na kojoj je stala, sve neočekivano.
 
