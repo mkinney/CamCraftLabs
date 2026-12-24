@@ -1,0 +1,21 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "cs": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 530,
+    "ok": 433,
+    "other_sense": 96,
+    "violations": [
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "f92855f84ac8181f",
+      "term": "component"
+     }
+    ]
+   }
+  }
+ }
+}

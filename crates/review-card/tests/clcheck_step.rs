@@ -124,6 +124,7 @@ const PASS: &str =
     r#"[{"case":"3d/a","nc":{"findings":[]},"cl":{"findings":[]},"sim":null,"errors":[]}]"#;
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn the_step_checks_only_the_changed_cases_with_the_heads_program() {
     let s = Step::new("changed");
     let (code, log) = s.run(PASS);
@@ -151,6 +152,7 @@ fn the_step_checks_only_the_changed_cases_with_the_heads_program() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn no_changed_case_writes_no_report() {
     let s = Step::new("same");
     std::fs::copy(
@@ -168,6 +170,7 @@ fn no_changed_case_writes_no_report() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_cl_check_that_writes_no_report_is_a_failed_step() {
     let s = Step::new("noreport");
     let (code, log) = s.run("");
@@ -177,6 +180,7 @@ fn a_cl_check_that_writes_no_report_is_a_failed_step() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn record_set_and_the_step_parse_as_bash() {
     for f in ["record-set.sh", "clcheck.sh"] {
         let p = Path::new(env!("CARGO_MANIFEST_DIR"))

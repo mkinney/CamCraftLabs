@@ -1,0 +1,1 @@
+- The default parting plane rises over the lower rounding of a round part with a straight through hole or a shallow recess in the bottom again (CamCraftLabs#1173): the chord of the mesh at the tangent rim of the rounding no longer cancels the raise, and a real undercut keeps its finding.
