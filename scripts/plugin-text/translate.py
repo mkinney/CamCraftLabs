@@ -47,18 +47,18 @@ def write(path, catalog):
 
 
 def comments(root=ROOT):
-    """The comment above each group of texts in the English catalogs: what the texts are for."""
+    """The comment above each group of texts in mold's English catalog: what the texts are for. The
+    plugin's English is a JSON file without comments; `where` says where its texts are shown."""
     out = {}
-    for folder in ("mold/src/catalog", "moldability-plugin/src/text"):
-        for path in sorted((root / "crates" / folder).rglob("*.rs")):
-            block, fresh = [], False
-            for line in path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if line.startswith("// "):
-                    block, fresh = ([] if not fresh else block) + [line[3:]], True
-                elif match := re.match(r'\("([^"]+)",', line):
-                    fresh = False
-                    out[match[1]] = " ".join(block)
+    for path in sorted((root / "crates/mold/src/catalog").rglob("*.rs")):
+        block, fresh = [], False
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("// "):
+                block, fresh = ([] if not fresh else block) + [line[3:]], True
+            elif match := re.match(r'\("([^"]+)",', line):
+                fresh = False
+                out[match[1]] = " ".join(block)
     return out
 
 

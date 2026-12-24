@@ -1,6 +1,7 @@
 //! The translated catalogs of Moldability (CamCraftLabs#1107) against the English texts: each has
 //! every text and no other, made from the English of today, with the same placeholders, numbers,
-//! units and codes, and says that no native speaker has reviewed it.
+//! units and codes, says that no native speaker has reviewed it, and uses the glossary's word for
+//! the shop terms of the plugin's own texts. tests/translations_panel.rs has what the panel needs.
 //! Provenance: our own tests.
 
 mod all_texts;
@@ -63,6 +64,7 @@ fn the_crates_have_the_same_languages_and_the_first_two_are_there() {
                     .to_string_lossy()
                     .replace(".json", "")
             })
+            .filter(|tag| tag != "en")
             .collect();
         assert_eq!(
             files.iter().map(String::as_str).collect::<BTreeSet<_>>(),
@@ -184,6 +186,97 @@ fn a_message_names_a_button_by_its_label() {
                     text.contains(&format!("ress {en}")) || text.contains(&format!("({en}"));
                 if names_it && !CATALOGS.text(tag, id).contains(own) {
                     wrong.push(format!("{tag}: {id} does not say {own}"));
+                }
+            }
+        }
+    }
+    assert_none(wrong);
+}
+
+/// The glossary's native words for `term` in `lang`, lower case, each without its ending (a plural
+/// or a case changes it) in the scripts with upper and lower case.
+fn glossary(lang: &str, term: &str) -> Vec<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/glossary");
+    let mut out = Vec::new();
+    for part in [
+        "",
+        "-books",
+        "-books-2",
+        "-solidcraft",
+        "-products-agent",
+        "-vendor-2",
+        "-gaps-agent",
+    ] {
+        let Ok(tsv) = std::fs::read_to_string(dir.join(format!("{lang}{part}.tsv"))) else {
+            continue;
+        };
+        for line in tsv.lines().filter(|l| !l.starts_with('#')) {
+            let cells: Vec<&str> = line.split('\t').collect();
+            // The draft of a mold has a row of its own: in Dutch the word of the CAD command for
+            // `draft` (aanzet) means feed, as the note of that row says.
+            let named = cells.get(1).copied().unwrap_or_default();
+            if named != term && (term, named) != ("draft", "draft angle") {
+                continue;
+            }
+            let word = cells.get(4).copied().unwrap_or_default().to_lowercase();
+            let letters = word.chars().count();
+            let cut = match letters {
+                _ if !word.chars().any(char::is_lowercase) => 0,
+                0..=3 => 0,
+                4 => 1,
+                _ => 2,
+            };
+            let stem: String = word.chars().take(letters - cut).collect();
+            if !stem.is_empty() {
+                out.push(stem);
+            }
+        }
+    }
+    out
+}
+
+/// The shop terms of the plugin whose sense is the same in every text that names them: a gate, a
+/// draft, a wall's material… "edge" and "mold" are not here: "edge gate" names a gate, not an
+/// edge, and "mold" names the command-line tool as often as the tool itself (docs/decisions/
+/// 1107-moldability-locales.md).
+const SHOP_TERMS: [&str; 16] = [
+    "gate", "draft", "thread", "texture", "undercut", "rib", "ejector", "sprue", "runner", "part",
+    "material", "tool", "boss", "face", "plane", "radius",
+];
+
+#[test]
+fn the_shop_terms_are_the_glossarys() {
+    let mut wrong = Vec::new();
+    for (lang, _) in LANGUAGES {
+        for term in SHOP_TERMS {
+            let words = glossary(lang, term);
+            assert!(!words.is_empty(), "data/glossary has no {lang} for {term}");
+            for (id, en) in CATALOGS.english {
+                let got = CATALOGS.text(lang, id);
+                // A placeholder keeps the English name of its value, so it names no term.
+                let plain = |s: &str| -> String {
+                    let mut out = String::new();
+                    let mut rest = s;
+                    while let Some((before, after)) = rest.split_once('{') {
+                        out.push_str(before);
+                        rest = match after.split_once('}') {
+                            Some((_, tail)) => tail,
+                            None => "",
+                        };
+                    }
+                    out.push_str(rest);
+                    out.to_lowercase()
+                };
+                let en = plain(en);
+                // An underscore joins a parameter name (`hinge_faces`), which names no term.
+                let names_it = en
+                    .split(|c: char| !c.is_alphabetic() && c != '_')
+                    .any(|w| w.strip_suffix('s').unwrap_or(w) == term);
+                let got = plain(got);
+                if names_it && !words.iter().any(|w| got.contains(w.as_str())) {
+                    wrong.push(format!(
+                        "{lang}.json: {id} uses none of {words:?} for {term}: {got}"
+                    ));
                 }
             }
         }

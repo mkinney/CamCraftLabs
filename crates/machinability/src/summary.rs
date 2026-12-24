@@ -4,7 +4,7 @@
 
 use crate::rules::Rules;
 use crate::settings::Settings;
-use crate::text::{one_or, sentences, t, tr};
+use crate::text::{full_stop, one_or, sentences, t, tr};
 
 /// The end of the summary. The page links "the notes below" to its notes on what is not checked.
 pub fn not_checked() -> &'static str {
@@ -80,7 +80,7 @@ pub fn summary(findings: usize, problems: &str, sides: &[String], checks: &[Stri
     let head = match (findings, sides.is_empty()) {
         (0, false) => tr!("summary.clean", setups = setups_words(sides)),
         (0, true) => t("summary.clean_no_face").to_string(),
-        _ => format!("{}.", crate::groups::capital(problems)),
+        _ => format!("{}{}", crate::groups::capital(problems), full_stop()),
     };
     let checked = tr!("summary.checked", checks = checks.join(", "));
     sentences(&[head, checked, not_checked().to_string()])

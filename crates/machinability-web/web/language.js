@@ -13,6 +13,7 @@ export const RESULT_IDS = ["verdict", "findings", "deductions", "fix-summary", "
 
 // Keeps the choice in `storage`, shows the note for a translation, and calls `changed` after a new
 // choice. Gives `add(options)`: the options of a run with the language, and none for English.
+// `words(text)` is the same for the status line, which is English around them.
 export function createLanguage({ select, note, results }, storage, changed) {
   const tags = [...select.options].map((o) => o.value);
   const show = () => {
@@ -36,5 +37,12 @@ export function createLanguage({ select, note, results }, storage, changed) {
     show();
     changed();
   });
-  return { add: (options) => (select.value === "en" ? options : { ...options, language: select.value }) };
+  // The checker's words as a piece of an English line, marked with their language.
+  const words = (text) => {
+    const span = select.ownerDocument.createElement("span");
+    span.lang = select.value;
+    span.textContent = text;
+    return span;
+  };
+  return { words, add: (options) => (select.value === "en" ? options : { ...options, language: select.value }) };
 }

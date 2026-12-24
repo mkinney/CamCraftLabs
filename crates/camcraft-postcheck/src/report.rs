@@ -12,6 +12,7 @@ use crate::tool_number::TableUse;
 #[serde(rename_all = "kebab-case")]
 pub enum Category {
     ModalGroups,
+    MWords,
     CannedCycles,
     SetupState,
     ToolChange,
@@ -30,8 +31,9 @@ pub enum Category {
 }
 
 impl Category {
-    pub const ALL: [Category; 16] = [
+    pub const ALL: [Category; 17] = [
         Category::ModalGroups,
+        Category::MWords,
         Category::CannedCycles,
         Category::SetupState,
         Category::ToolChange,
@@ -52,6 +54,7 @@ impl Category {
     pub fn name(self) -> &'static str {
         match self {
             Category::ModalGroups => "modal groups",
+            Category::MWords => "number of M codes in a block",
             Category::CannedCycles => "canned cycles",
             Category::SetupState => "state before motion",
             Category::ToolChange => "tool change",

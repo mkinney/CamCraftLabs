@@ -1,5 +1,5 @@
-//! The text catalog (CamCraftLabs#711): no user-visible text is written in the code, every id in
-//! the code is in the catalog and every text of the catalog is used.
+//! The text catalog (CamCraftLabs#711, #1107): no user-visible text is written in the code, every
+//! id in the code is in the catalog and every text of the catalog is used.
 //! Provenance: our own tests.
 
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
@@ -7,7 +7,8 @@ mod code_text;
 
 use code_text::{literals, reads_as_text, sources};
 use moldability_plugin::text::{CATALOGS, language, t, tf, tn};
-use std::collections::BTreeSet;
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
@@ -54,7 +55,7 @@ fn no_user_visible_text_is_written_in_the_code() {
         .collect();
     assert!(
         wrong.is_empty(),
-        "move these texts to src/text/en.rs:\n{}",
+        "move these texts to locales/en.json:\n{}",
         wrong.join("\n")
     );
     for (known, _) in NOT_SHOWN {
@@ -81,10 +82,21 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     assert!(unused.is_empty(), "no code uses {unused:?}");
 }
 
+/// Every catalog is sorted, and holds non-empty texts under ids of the catalog's shape.
 #[test]
 fn the_catalogs_are_well_formed() {
     let problems = CATALOGS.problems();
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+    for (lang, entries) in [("en", CATALOGS.english)].iter().chain(CATALOGS.others) {
+        for (id, text) in *entries {
+            assert!(!text.trim().is_empty(), "{lang}.json: {id} has no text");
+            assert!(
+                id.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || ".-_".contains(c)),
+                "{lang}.json: `{id}` is no id"
+            );
+        }
+    }
 }
 
 #[test]
@@ -96,6 +108,37 @@ fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(tn(forms, 1, &[]), "1 hint, advice only: see Hints.");
     assert_eq!(tn(forms, 3, &[]), "3 hints, advice only: see Hints.");
     assert_eq!(tf("finding.where", &[("place", &"{n}")]), "Where: {n}");
+}
+
+/// build.rs turns each JSON file into the table that [`CATALOGS`] serves: the same ids and the
+/// same texts, sorted by id (CamCraftLabs#1107; the listener runs on half a fixed fuel, #566, so
+/// the tables are made at compile time and no JSON is parsed while the plugin runs).
+#[test]
+fn the_served_table_is_the_json_file() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+    let mut served = vec![("en".to_string(), CATALOGS.english)];
+    served.extend(CATALOGS.others.iter().map(|(l, e)| (l.to_string(), *e)));
+    let files = std::fs::read_dir(&dir).expect("locales").flatten();
+    let mut count = 0;
+    for path in files.map(|e| e.path()) {
+        count += 1;
+        let lang = path.file_stem().expect("name").to_string_lossy();
+        let json = std::fs::read_to_string(&path).expect("file");
+        let file: BTreeMap<String, Value> = serde_json::from_str(&json).expect("an object");
+        let from_file: Vec<(&str, &str)> = file
+            .iter()
+            .filter(|(id, _)| !id.starts_with('_'))
+            .map(|(id, v)| {
+                (
+                    id.as_str(),
+                    v["text"].as_str().or(v.as_str()).expect("a text"),
+                )
+            })
+            .collect();
+        let table = served.iter().find(|(l, _)| *l == lang.to_ascii_lowercase());
+        assert_eq!(from_file, table.expect("a table").1, "{lang}.json");
+    }
+    assert_eq!(count, served.len(), "a table without a file");
 }
 
 #[test]
