@@ -1,0 +1,21 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for ca on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+3	setup	ca	posada a punt	CA-GENCAT-GLOS16-2003 p. 6	tuning or making ready of a machine (Spanish: puesta a punto)
+4	stock	ca	estoc	CA-GENCAT-GLOS16-2003 p. 4	inventory (Spanish entry: stock)
+12	link	ca	enllaç	CA-UPC-VOCMEC-1998 entry 168	mechanical link or constraint, not a non-cutting move
+17	chain	ca	cadena cinemàtica	CA-GENCAT-GLOS16-2003 p. 3	kinematic chain
+19	joint	ca	unió	CA-EURECAT-PECES section 8. GEOMETRIES BÀSIQUES FUNCIONALS	fixed fastening of plastic parts, here with screws (the list also has riveted joints)
+23	reach	ca	abast	CA-UPC-VOCMEC-1998 entry 1	range in mechanics (Spanish: alcance), no tool sense shown
+25	jaw	ca	garres	CA-UPC-FPM-2008 PDF p. 1	item in a list of clamping devices; not clear whether jaws or clamps
+26	clearance	ca	folgança; joc	CA-GENCAT-GLOS16-2003 p. 5	play between parts
+28	wire	ca	fil de soldadura	CA-GENCAT-GLOS16-2003 p. 4	welding wire
+30	construction	ca	construcció	CA-GENCAT-GLOS16-2003 p. 4	building something, not helper geometry
+32	table	ca	taula	CA-GENCAT-GLOS16-2003 p. 8	data table (Spanish: tabla)
+57	shell	ca	closca	CA-UPC-VOCMEC-1998 entry 97	structural shell (Spanish: cáscara), not the CAD feature
+68	datum	ca	referència	CA-GENCAT-GLOS16-2003 p. 7	general reference, no drawing sense shown
+82	wear	ca	desgast	CA-GENCAT-GLOS16-2003 p. 4	physical wear, not the correction on the control
+84	frame member	ca	membre	CA-UPC-VOCMEC-1998 entry 299	member of a mechanism or structure, sense not stated
+87	envelope	ca	espai de treball	CA-TERMCAT-ROBOTICA-2026 entry 79	working space of an industrial robot, not of a machine tool
+120	collet	ca	pinça	CA-UPC-VOCMEC-1998 entry 354	pincer or clamp, sense not stated
+129	spindle	ca	capçal	CA-TERMCAT-INDUSTRIA-2026 entry 2266	headstock
+144	core	ca	nucli	CA-UPC-VOCMEC-1998 entry 324	general core or nucleus, no mould sense shown
