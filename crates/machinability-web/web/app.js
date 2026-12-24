@@ -12,6 +12,8 @@ import { showFileName } from "./file-name.js";
 import { isDesign, notChecked } from "./files.js";
 import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
+import { showHoldWays } from "./holdways.js";
+import { RESULT_IDS, createLanguage } from "./language.js";
 import { createLinkFlow } from "./link.js";
 import { offerHardened, readOptions } from "./options.js";
 import { createDropzone } from "./dropzone.js";
@@ -110,6 +112,7 @@ function showResult(r, opts) {
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
+  showHoldWays(document, $("hold-ways"), a);
   drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
@@ -132,6 +135,7 @@ function clearResult() {
   shown = null;
   full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
+  showHoldWays(document, $("hold-ways"), null);
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
@@ -149,7 +153,7 @@ async function run(note = "", failNote = "") {
   const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
   let opts;
   try {
-    opts = readOptions($);
+    opts = language.add(readOptions($));
   } catch (e) {
     failed(e.message);
     return;
@@ -166,7 +170,7 @@ async function run(note = "", failNote = "") {
     clearResult();
     return;
   }
-  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
+  status.replaceChildren(`${file.name}: `, language.words(r.analysis.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
@@ -356,6 +360,8 @@ $("file").addEventListener("change", (e) => {
   useFile(file, "Choose");
 });
 $("again").addEventListener("click", () => run());
+// Another language checks the part again: the words come from the checker (language.js).
+const language = createLanguage({ select: $("language"), note: $("language-note"), results: RESULT_IDS.map($) }, () => localStorage, () => run());
 // The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
 const showRotary = () => {
   $("rotary-settings").hidden = $("directions").value !== "4axis";

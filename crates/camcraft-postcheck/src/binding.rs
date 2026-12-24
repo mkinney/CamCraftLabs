@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{block_words::WordForm, words::WordRule};
+use crate::{block_words::WordForm, m_words::MWordLimit, tool_number::ToolWord, words::WordRule};
 
 pub use crate::builtin::BUILTIN;
 
@@ -106,6 +106,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A block holds at most this many M codes.
+    MWords {
+        limit: MWordLimit,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// A canned cycle needs these words, given in its block or kept from the same cycle run. Z
     /// stands for the depth word: that of the drilling axis.
     CycleWords {
@@ -184,6 +190,12 @@ pub enum Rule {
     /// A word that some codes need, or the values that the control takes for it.
     Word {
         word: WordRule,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A word that names a tool of the tool table.
+    ToolNumber {
+        tool: ToolWord,
         severity: Severity,
         fact: FactRef,
     },

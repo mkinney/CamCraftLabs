@@ -1,0 +1,18 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for zh-CN: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	zh-CN	卡扣连接	wikidata Q20932620	low	Wikidata pass 2026-12-23; alias of snap-fit; same word as the agent translation; agent note: also: 卡扣
+453	cure	set into a solid by chemical reaction	zh-CN	固化	wikidata Q2991861	low	Wikidata pass 2026-12-23; label of curing; same word as the agent translation
+454	resin	liquid or raw polymer that is cured or molded into a part	zh-CN	树脂	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+455	elastomer	rubber-like material that returns to shape after stretching	zh-CN	弹性体	wikidata Q252266	low	Wikidata pass 2026-12-23; label of elastomer; same word as the agent translation
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	zh-CN	邵氏硬度	wikidata Q3041558	low	Wikidata pass 2026-12-23; label of Shore durometer; same word as the agent translation
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	zh-CN	重力铸造	wikidata Q48790006	low	Wikidata pass 2026-12-23; label of Gravity casting; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	zh-CN	坩埚	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	zh-CN	冒口	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation
+485	through hole	hole that goes completely through the material	zh-CN	通孔	wikidata Q7798430	low	Wikidata pass 2026-12-23; label of through hole; same word as the agent translation
+486	blind hole	hole that ends inside the material	zh-CN	盲孔	wikidata Q2210799	low	Wikidata pass 2026-12-23; label of blind hole; same word as the agent translation
+516	quench	cool hot steel quickly to harden it	zh-CN	淬火	wikidata Q871335	low	Wikidata pass 2026-12-23; label of quenching; same word as the agent translation
+523	press brake	machine that bends sheet between a punch and a die	zh-CN	折弯机	wikidata Q515773	low	Wikidata pass 2026-12-23; alias of press brake; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	zh-CN	子程序	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	zh-CN	极坐标	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	zh-CN	激光切割	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	zh-CN	等离子切割	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation

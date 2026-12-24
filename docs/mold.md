@@ -39,7 +39,7 @@ Exit code 2 means an error (a file that cannot be read, a bad option). Findings 
 
 With no `--parting`, the plane stands at the part's lowest point; when an edge rounding or chamfer
 holds the part there and a plane at its top frees it, the plane is raised to the top of that
-rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). A side hole above the rounding, a straight through hole and a recess in the bottom no deeper than the rounding is high do not stop the raise; a hole, a recess or a wall that the raised plane would hold, and that starts under it, does, and the rounding is then reported next to it. A stepped recess whose upper faces start at or above the top of the rounding does not stop it: those faces are held at either height and stay reported (CamCraftLabs#1071, [decisions/1071-default-parting-holes.md](decisions/1071-default-parting-holes.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
+rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). A side hole above the rounding, a straight through hole and a recess in the bottom no deeper than the rounding is high do not stop the raise; a hole, a recess or a wall that the raised plane would hold, and that starts under it, does, and the rounding is then reported next to it. A stepped recess whose upper faces start at or above the top of the rounding does not stop it: those faces are held at either height and stay reported (CamCraftLabs#1071, [decisions/1071-default-parting-holes.md](decisions/1071-default-parting-holes.md)). The chord of the mesh at the tangent rim of the rounding does not stop the raise either: a sample of the rounding within one sampling spacing of the plane is the mesh, not a hook (CamCraftLabs#1173, [decisions/1173-raised-round-parts.md](decisions/1173-raised-round-parts.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
 
 Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
 
@@ -136,8 +136,11 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 - Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
 - A rib between two walls that is as high as they are splits both walls and the floor, and is not found as a rib (no `MOLD-RIB`, no `MOLD-RIB-TIP`). For a resin with no known wall range, the thin edge of a rib is not checked; the height note says so.
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
-- `MOLD-WALL-VAR` takes no main wall from a region under 5 % of the wall area, so a part made only of many small panels of different thickness gets no finding. Nor does a deep wall that tapers far by its required draft alone. The web page has no field for flow leaders.
+- `MOLD-WALL-VAR` takes no main wall from a region under 5 % of the wall area, so a part made only of many small panels of different thickness gets no finding. Nor does a deep wall that tapers far by its required draft alone. The way through the part to a turned round in the inside corner of two walls (a torus smaller than the nominal wall) is no main wall; that needs the radius that the readers write for a STEP file (CamCraftLabs#1081), and a cylinder in such a corner still counts. The web page has no field for flow leaders.
+- The wall of a hole is no inside corner, also in the bend of a bore and where the file writes it as B-spline faces (CamCraftLabs#1081). A hole whose wall is part cylinder and part freeform faces, or a bend that is cut off at a slant, can still get a false inside radius.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
+- The verdict on an edge, sharp or tangent, is the angle of the two faces' exact surface normals at its middle, which both readers write for a STEP file (CamCraftLabs#1081); a crease is found there without a fit, and the same normals say whether it is an inside or an outside edge (an edge that runs out to nothing, with opposite normals, takes its side from the mesh). A B-rep without those normals, a stored `.brep.json` or a reader that writes none, falls back to the mesh fit of CamCraftLabs#1075 and #1079, and that fit loses creases on strongly bent splines and gives some tangent edges a false corner: of 24,191 random spline creases with every row on the surface it misses 437 of 1.5 to 3 degrees, 566 of 3 to 5, 1,026 of 5 to 10 and 65 over 10, and 1,012 that the build before CamCraftLabs#1075 found; and at 0.1 mm deflection it turns 22,721 of 27,897 tangent edges of strongly bent splines into false corners, where a step turns by up to 0.3 rad.
+- Where the browser reader subdivides a boundary step it puts the new points on the step's straight chord, not on the surface, so a face and its neighbour meet without a gap (CamCraftLabs#258); a point of a freeform face can lie within the 0.1 mm deflection off the surface. Rounding noise no longer adds a point half way along a whole step of a freeform face (CamCraftLabs#1081), and the edge verdict does not read those points as surface points.
 - A hook on a curved face that is one mesh row high is found when the row leans more than 11.5 degrees against the way out and a sample lands on it (not on a cone or a cylinder, whose sides are straight); a smaller lean there reads as mesh noise, and a row lower than the spacing can fall between the samples (CamCraftLabs#1071). A face counts as held only when more than 2 % of its samples are, so a one-row hook on a tall face of many rows (for example 1 row of 151) gives no finding, neither `MOLD-UNDERCUT` nor `MOLD-STRIP`.
 - A face within its file's own tolerance of the parting plane counts as on the plane, up to 0.0001 mm; anything higher is judged as a hook. The one exception is a flat bottom: a plane that faces down, leans less than 1 in 1000 and touches the parting plane counts as on it when all of it lies within its own tolerance (CamCraftLabs#1097). When a coarse file has the bottom as two faces at slightly different heights, the higher one does not touch the plane and is reported.
 - A lower rounding made of flat facets (a mesh turned into a solid) is not seen as one rounding: a facet within 15 degrees of the pull reads as a drafted wall, so the default plane stops under it or stays at the bottom, and the facets can be reported as an undercut. Give the height with `--parting` (CamCraftLabs#1097).
@@ -335,6 +338,24 @@ CamCraftLabs#966; the decision is in [decisions/966-open-silicone-mold.md](decis
 
 **The one-piece open mold** (`--open-mold`, a silicone process only) is for a part that can be cast through its flat base, such as a cup: a cylinder of silicone, the part's largest radius plus the RESIN-BOX wall, with the part cut out of it. It is open at the part's flat base and stands the same wall past the other end, where the silicone joins the core to the block, so the mold is one body. There is no split, spout, gate, vent or key: turn the opening up, pour through it, and pull the casting out through it. The command finds the base itself, at the part's lowest or highest point, so `--open-mold` takes no `--parting`. It refuses a part with no flat face at either end, and a part with a pocket in each flat end. The issue's cup takes 422 cm3 of silicone this way, against 642 cm3 for the closed mold.
 
+### Trapped air
+
+    mold air part.step [--silicone-up +z] [--fill-up -z] [--pressure BAR] [--format text|json]
+
+CamCraftLabs#961; the decision is in [decisions/961-trapped-air.md](decisions/961-trapped-air.md). The command finds the pockets that air cannot rise out of (RESIN-AIR), for both pours:
+
+| Pour | Up | Where the air stays |
+|---|---|---|
+| Silicone over the master | `--silicone-up`, default +Z | under the part: a pocket or a recess that opens downward |
+| Resin or metal into the mold | `--fill-up`, default the other way (the mold is turned over) | in the part's own shape: each high point below the opening |
+
+Each pocket has the faces of its roof, its height and its volume. A hole in the side lets the air out down to the top of the hole. `--pressure` (bar above the atmosphere) adds the size of the trapped air when the material sets under pressure: smaller, but still there.
+
+    mold air data/mold/examples/blind-pocket.brep.json                     # pocket down: 3.60 cm3 stay in the silicone pour
+    mold air data/mold/examples/blind-pocket.brep.json --silicone-up -z    # pocket up: none
+
+The check reads the shape alone. It takes the mold as open at its highest point, and at each high point up to 0.1 mm lower (the reader's mesh is no closer than that), and the master as clear of the board: a pocket that lies flat on the board gets no silicone at all. It does not judge small bubbles, viscosity or gaps that fill slowly. The volumes are measured on a grid of 200 steps along the part, so they are good to about two per cent for a pocket of ordinary size, and less good for a narrow one: a width is good to one step (1 mm on a part 200 mm long). So a rib 1.5 mm thick there can read a third too large, and a rib or slot thinner than one step can read far too small. The output gives the step.
+
 ## Rotational molding
 
 CamCraftLabs#618; the decision is in [decisions/618-rotational-molding.md](decisions/618-rotational-molding.md). Large hollow parts (tanks, bins, floats, cases) are molded from powder in a closed mold, so the gate, runner, shot, clamp and weld-line rules of injection do not apply.
@@ -345,7 +366,7 @@ The check reads the part's outside skin, the side that the mold forms: the faces
 
 | Rule | Finding when | Limit |
 |---|---|---|
-| ROTO-CORNER | a sharp edge, or a round (cylinder) face of the outside skin under the radius | 3/16 in (4.8 mm); 1/4 in is better (pp. 2-7, 6-3) |
+| ROTO-CORNER | a sharp edge, or a round of the outside skin (a cylinder, a torus or a freeform face) under the radius | 3/16 in (4.8 mm); 1/4 in is better (pp. 2-7, 6-3) |
 | ROTO-ANGLE | an outside corner (sharp convex edge or convex round) narrower than the limit | 90 deg, our own reading of "45 and 75 degree corners rarely fill" (p. 2-7) |
 | ROTO-WALL | a face whose wall measure is under the least wall | 0.05 in (1.3 mm) (p. 6-4) |
 | ROTO-PASSAGE | where the wall has the hollow behind it, the mold (outside skin to outside skin) narrower than 4 x the nominal wall | 4 x wall (p. 5-7) |
@@ -353,7 +374,7 @@ The check reads the part's outside skin, the side that the mold forms: the faces
 | ROTO-PANEL (note) | a flat face of the outside skin wider than the limit in every direction | none in the source (pp. 2-7, 6-1); 250 mm is our own |
 | MOLD-UNDERCUT, MOLD-DRAFT | as for injection, on the outside skin only | as for injection |
 
-ROTO-TAPER (6-8 deg on deep ribs, joined double walls and handles, given for crosslinked PE), ROTO-THREAD (round or modified buttress threads) and ROTO-SHRINK (1.25-2.5 % on crosslinked PE) are rules of the table, not yet checked on the part. Sphere and torus faces carry no radius from the reader, so their radius is not measured. `mold make --process rotational` is refused with the reason, and so is **Make mold** in the plugin.
+ROTO-TAPER (6-8 deg on deep ribs, joined double walls and handles, given for crosslinked PE), ROTO-THREAD (round or modified buttress threads) and ROTO-SHRINK (1.25-2.5 % on crosslinked PE) are rules of the table, not yet checked on the part. A torus has the radius that the reader gives and a freeform round the one of its exact normals (CamCraftLabs#1081); without them it is measured from the mesh at its tangent edges. A sphere face carries no radius, so it is not measured. `mold make --process rotational` is refused with the reason, and so is **Make mold** in the plugin.
 
 ## Molded rubber
 

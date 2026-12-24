@@ -1,0 +1,17 @@
+{
+  "control": "tormach-pathpilot",
+  "rules": [
+    {"check": "tool-number", "tool": {"codes": ["G41"], "letter": "D", "zero": "refused", "whole": true, "max": 1000}, "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "mill", "predicate": "alarm_if", "object": "D is zero or not a valid tool number", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "tool-number", "tool": {"codes": ["G42"], "letter": "D", "zero": "refused", "whole": true, "max": 1000}, "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "mill", "predicate": "alarm_if", "object": "D is zero or not a valid tool number", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [1], "letter": "P", "needed": true, "zero": "refused", "whole": true, "max": 1000}, "severity": "error",
+     "fact": {"subject": "G10 L1", "qualifier": "mill", "predicate": "alarm_if", "object": "P unspecified, zero, or invalid tool number", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 8}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [10], "letter": "P", "needed": true, "zero": "refused", "whole": true, "max": 1000}, "severity": "error",
+     "fact": {"subject": "G10 L10", "qualifier": "mill", "predicate": "alarm_if", "object": "P unspecified, zero, or invalid tool number", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 8}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [11], "letter": "P", "needed": true, "zero": "allowed"}, "severity": "error",
+     "fact": {"subject": "G10 L11", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is active or P unspecified", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 8}},
+    {"check": "tool-number", "tool": {"codes": ["G10"], "l": [11], "letter": "P", "zero": "refused", "whole": true, "max": 1000}, "severity": "error",
+     "fact": {"subject": "G10 L11", "qualifier": "mill", "predicate": "alarm_if", "object": "P is zero or not a valid tool number", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 9}}
+  ]
+}

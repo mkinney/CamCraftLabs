@@ -3,19 +3,22 @@
 Provenance: our own code. It renders the committed pages of the two translation pilots
 (pilot/docs-i18n/pages, pilot/scbook; made by tools/docs-i18n) into static HTML. Nothing is translated here.
 
-    python3 -I scripts/site/docs_site.py OUT --commit SHA
+    python3 -I scripts/site/docs_site.py OUT --commit SHA [--gh FILE]
 
 writes OUT/docs/:
     /docs/                              the index: the projects, the languages, what this is
     /docs/<project>/                    the pilot's index.md: the pages of each language
     /docs/<project>/<lang>/             the pages of one language
     /docs/<project>/<lang>/<page>/      one translated page (`guide/parameters.md` -> `guide/parameters/`)
+    /docs/review/                       for reviewers: the state of each language (docs_report.py)
     /docs/solidcraft/licence/           NOTICE and the licences of the SolidCraft text (pilot/scbook)
     /docs/docs.css                      the style of these pages
 
+FILE: the issues of this repository (fetch_gh.py), for the open reports of /docs/review/.
+
 Each page starts with the work-in-progress banner in its language and English with a link to the
-official page, and ends with "Suggest a change" (both links open the Labs issue form). Exit 1 when a
-pilot page has no banner or footer, or one with another text or page; docs_check.py checks the output.
+official page, has a language switch and "Report a wrong translation", and ends with "Suggest a change" (both links
+open the Labs issue form). Exit 1 when a pilot page has no banner or footer, or one with another text or page; docs_check.py checks the output.
 Exit 2: bad arguments.
 """
 
@@ -31,6 +34,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
+import docs_report as dr  # noqa: E402
 
 SITE = dl.SITE
 CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_site.py. System fonts only. */
@@ -39,10 +43,10 @@ CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_s
 .docs-wip p{margin:.35rem 0}
 html[data-labs-page] .docs-wip{border-color:var(--labs-note-border);background:var(--labs-note-bg);
 color:var(--labs-text)}
-.docs-unofficial{border-left:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
+.docs-unofficial{border-inline-start:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
 .docs-unofficial .labs-banner{margin:.4rem 0}
 .docs-nav{font-size:14px;margin:0 0 1rem}.docs-nav a{white-space:nowrap}
-.docs blockquote{border-left:3px solid #999;margin:1rem 0;padding:0 .8rem}
+.docs blockquote{border-inline-start:3px solid #999;margin:1rem 0;padding:0 .8rem}
 .docs-table{overflow-x:auto;margin:1rem 0}.docs-table table{width:auto;min-width:50%}
 .docs pre{white-space:pre;overflow-x:auto}.docs li>p{margin:.3rem 0}
 .docs-media{display:inline-block;border:1px dashed #888;padding:.2rem .5rem;font-size:14px}
@@ -52,7 +56,7 @@ html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:system-ui,"PingFang SC","
 "Noto Sans CJK SC","Source Han Sans SC",sans-serif;line-height:1.7}
 html[data-labs-page] .docs blockquote,html[data-labs-page] .docs-unofficial{border-color:var(--labs-border)}
 @media (max-width:40rem){body{padding:0 .6rem;margin-top:.6rem}h1{font-size:1.5rem}.docs pre{font-size:12px}}
-"""
+""" + dr.CSS
 
 
 def nav(here: str, crumbs: list[tuple[str, str]], others: list[tuple[str, str, str]]) -> str:
@@ -74,15 +78,13 @@ def crumbs(p: dl.Project, lang: str = "") -> list[tuple[str, str]]:
     return out + ([(f"{SITE}/{p.name}/{lang}/", dl.LANGS[lang])] if lang else [])
 
 
-def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str) -> str:
-    paras, body, foot = parsed[id(pg)]
+def translated(pg: dl.Page, parsed: dict, pages: dict, commit: str, links: dr.Links) -> str:
+    paras, _, foot = parsed[id(pg)]
     p, here = pg.project, pg.site
-    article, _ = dl.render(pg, body, pages, here)
-    others = [(o.site + "/", o.lang, dl.LANGS[o.lang]) for o in pages.values()
-              if o.project is p and o.path == pg.path and o.lang != pg.lang]
-    others.append((p.official(pg.path), "en", "English (official)"))
+    article = links.put(dl.render(pg, links.text, pages, here)[0])
     html = "\n".join([dl.banner_html(paras, [pg.lang], here), dl.unofficial([p], commit, len(here.split("/"))),
-                      nav(here, crumbs(p, pg.lang), others), f"<article>\n{article}\n</article>", footer(foot, here)])
+                      nav(here, crumbs(p, pg.lang), []), dr.switch(pg, pages, here),
+                      f"<article>\n{article}\n</article>", footer(foot, here)])
     return dl.shell(pg.lang, f"{pg.title} ({p.title}, {pg.lang}, unofficial translation)", p.official(pg.path),
                     here, html)
 
@@ -165,8 +167,9 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
            "<p>CamCraft Labs tries a translation pipeline "
            f'(<a href="{dl.LABS}/tree/main/tools/docs-i18n">tools/docs-i18n</a>) on a few pages of the CamCraft user '
            "guide and of the SolidCraft book. A model translated them into the languages below; no one has reviewed "
-           "them yet. They are here so that readers of these languages can say what is wrong: each page ends with "
-           "two links that open an issue form in the Labs repository.</p>",
+           "them yet. They are here so that readers of these languages can say what is wrong: a flag after each "
+           "paragraph opens an issue form in the Labs repository. "
+           '<a href="review/">The state of each language, for reviewers</a>.</p>',
            "<p>The official documentation is in English: "
            + ", ".join(f'<a href="{escape(p.home)}">{escape(p.title)}</a>' for p in projects)
            + ". Use it for real work. Search engines are asked not to list these pages.</p>"]
@@ -188,9 +191,17 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
     return dl.shell("en", "Translated docs: an unofficial preview", "", here, html)
 
 
+def review_page(projects, states: dict, banners: dict, known: bool, commit: str) -> str:
+    here = dr.REVIEW
+    paras, langs = joint_banner(projects, banners)
+    html = "\n".join([dl.banner_html(paras, langs, here), dl.unofficial(list(projects), commit, 2),
+                      nav(here, [(f"{SITE}/", "Docs previews")], []), dr.review_article(projects, states, known),
+                      footer(dl.labs_footer("docs review", commit), here)])
+    return dl.shell("en", "Translated docs: the state for reviewers", "", here, html)
 
-def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) -> list[str]:
-    """Write OUT/docs/. Returns the site folders written."""
+
+def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh: Path | None = None) -> list[str]:
+    """Write OUT/docs/. Returns the site folders written. GH: the file of fetch_gh.py, for the open reports."""
     pages = dl.collect(root, projects)
     by_key = {(pg.project.name, pg.lang, pg.path): pg for pg in pages}
     langs_of = {p.name: sorted({pg.lang for pg in pages if pg.project is p}) for p in projects}
@@ -207,10 +218,17 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
         pg.ids, pg.title = frozenset(r.ids), r.title or pg.path
         parsed[id(pg)] = (paras, body, foot)
         sources.setdefault(pg.project.name, foot)
-    written = []
+    written, reports = [], dr.open_reports(gh) if gh else []
+    memory = {(p.name, lang): dr.records(root, p, lang) for p in projects for lang in langs_of[p.name]}
+    states = {(p.name, lang): dr.State(reports=dr.reports_of(reports, [p], lang)) for p in projects
+              for lang in langs_of[p.name]}
     for pg in pages:
-        dl.write(out, pg.site, translated(pg, parsed, by_key, commit))
+        links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
+        dl.write(out, pg.site, translated(pg, parsed, by_key, commit, links))
         written.append(pg.site)
+        state = states[pg.project.name, pg.lang]
+        state.pages += 1
+        state.segments.update(links.segments)
     banners = {}
     for p in projects:
         html, paras, langs = project_index(root, p, by_key, natives[p.name], commit)
@@ -223,6 +241,8 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
         if p.notice:
             dl.write(out, f"{SITE}/{p.name}/licence", licence_page(root, p, commit))
             written.append(f"{SITE}/{p.name}/licence")
+    dl.write(out, dr.REVIEW, review_page(projects, states, banners, gh is not None, commit))
+    written.append(dr.REVIEW)
     dl.write(out, SITE, docs_index(projects, by_key, banners, sources, commit))
     (out / SITE / "docs.css").write_text(CSS, encoding="utf-8")
     return [SITE, *written]
@@ -230,16 +250,18 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
 
 def main(argv: list[str]) -> int:
     args = list(argv)
-    commit = ""
-    if "--commit" in args:
-        i = args.index("--commit")
-        commit = args[i + 1] if i + 1 < len(args) else ""
-        del args[i:i + 2]
+    given = {"--commit": "", "--gh": ""}
+    for name in given:
+        if name in args:
+            i = args.index(name)
+            given[name] = args[i + 1] if i + 1 < len(args) else ""
+            del args[i:i + 2]
+    commit, gh = given.values()
     if len(args) != 1 or not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         print(__doc__, file=sys.stderr)
         return 2
     try:
-        done = build(Path(args[0]), commit)
+        done = build(Path(args[0]), commit, gh=Path(gh) if gh else None)
     except (dl.DocsError, OSError, UnicodeDecodeError) as e:
         print(f"docs_site: {e}", file=sys.stderr)
         return 1

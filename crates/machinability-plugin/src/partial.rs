@@ -9,7 +9,7 @@
 
 use crate::fix;
 use crate::room::{Blocked, down};
-use crate::text::{tf, tn};
+use crate::text::{tf, tlist, tn};
 use machinability::fix::{Outcome, Target};
 use serde_json::{Value, json};
 
@@ -131,7 +131,7 @@ pub(crate) fn left_text(left: &[Blocked]) -> String {
         })
         .collect();
     if !others.is_empty() {
-        parts.push(tn(
+        parts.push(tlist(
             ("corner.solidcraft.one", "corner.solidcraft.other"),
             others.len(),
             &[("list", &fix::numbers(&others))],

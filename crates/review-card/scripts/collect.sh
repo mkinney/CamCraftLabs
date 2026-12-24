@@ -102,6 +102,8 @@ while IFS= read -r -d '' script; do
   run="$work/run/$rel"
   mkdir -p "$run" "$out/$rel"
   cp -R "$src/." "$run/"
+  # The lint of the card picks the rule set by the machine of the case (CamCraftLabs#1167).
+  [ ! -f "$src/case.toml" ] || cp "$src/case.toml" "$out/$rel/"
   find "$run" -maxdepth 1 \( -name '*.nc' -o -name '*.ISO' -o -name '*.SBL' -o -name '*.SBR' -o -name refusal.txt \) -exec rm -f {} +
   if grep -q '^expect *= *["'"'"']refusal' "$src/case.toml" 2>/dev/null; then
     (cd "$run" && "$cli" script build.camscript >/dev/null 2>"$run/stderr.txt")

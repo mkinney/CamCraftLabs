@@ -99,7 +99,7 @@ pub fn read(text: &str) -> Program {
                     }
                     gs.push(scaled);
                 }
-                'A' | 'B' | 'C' => out.rotary = true,
+                'A'..='C' => out.rotary = true,
                 c if c.is_ascii_alphabetic() => {
                     d.insert(c, value);
                 }

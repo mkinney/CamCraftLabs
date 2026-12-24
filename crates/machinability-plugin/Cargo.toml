@@ -1,7 +1,7 @@
 [package]
 name = "machinability-plugin"
 description = "machinability as a SolidCraft plugin: rates the open design with the checks of the CLI, in a docked panel (CamCraftLabs#220)"
-version = "0.4.2"
+version = "0.5.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -29,9 +29,17 @@ plugin-panel = { path = "../plugin-panel" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
+[build-dependencies]
+# Reads the translated texts (locales/); not new, the plugin uses it already.
+serde_json = { workspace = true }
+
 # One new dependency, decided in docs/decisions/220-machinability-plugin.md: wit-bindgen
 # (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, Bytecode Alliance) generates the
 # component-model glue for SolidCraft's WIT contract (wit/plugin.wit). Only the WebAssembly
 # build uses it; native builds and tests do not compile it.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = "0.64"
+
+[dev-dependencies]
+# Our own workspace crate: the check of a translation against its English (CamCraftLabs#1106).
+findings = { path = "../findings" }

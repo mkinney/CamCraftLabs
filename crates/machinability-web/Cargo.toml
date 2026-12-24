@@ -29,3 +29,7 @@ monstertruck-topology = "0.4.3"
 spade = "2.15"
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+# Our own workspace crate: the check of a translation against its English (CamCraftLabs#1106).
+findings = { path = "../findings" }

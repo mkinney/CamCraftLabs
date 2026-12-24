@@ -129,8 +129,12 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
         s.push_str("<ul class=\"plan\">");
-        for p in &a.setup_plan {
-            let setup = tr!("page.setup", setup = crate::plan::setup_text(p));
+        for (p, ways) in a.setup_plan.iter().zip(&a.hold_ways) {
+            let mut setup = tr!("page.setup", setup = crate::plan::setup_text(p));
+            if !ways.is_empty() {
+                setup.push(' ');
+                setup.push_str(&tr!("holdways.line", ways = crate::holdways::lines(ways)));
+            }
             let _ = write!(s, "<li>{}</li>", esc(&setup));
         }
         s.push_str("</ul>\n");

@@ -1,0 +1,14 @@
+# provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for pl: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+400	injection molding	forming a part by forcing molten plastic into a closed mold	pl	formowanie wtryskowe	wikidata Q260606	low	Wikidata pass 2026-12-23; label of injection molding; same word as the agent translation; agent note: also: wtryskiwanie
+454	resin	liquid or raw polymer that is cured or molded into a part	pl	żywica	wikidata Q145205	low	Wikidata pass 2026-12-23; label of resin; same word as the agent translation
+467	crucible	vessel in which metal is melted and from which it is poured	pl	tygiel	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; same word as the agent translation
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	pl	nadlew	wikidata Q1971904	low	Wikidata pass 2026-12-23; label of riser; same word as the agent translation
+517	hardening	heat treatment that makes a metal harder	pl	hartowanie	wikidata Q1424564	low	Wikidata pass 2026-12-23; label of hardening; same word as the agent translation; agent note: by heating and fast cooling; utwardzanie is any hardening, also of resin
+523	press brake	machine that bends sheet between a punch and a die	pl	prasa krawędziowa	wikidata Q515773	low	Wikidata pass 2026-12-23; label of press brake; same word as the agent translation
+534	subprogram	separate block of program that the main program calls	pl	podprogram	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; same word as the agent translation
+542	polar coordinates	positions given as a radius and an angle	pl	współrzędne biegunowe	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; same word as the agent translation
+547	laser cutting	cutting sheet with a focused laser beam	pl	cięcie laserowe	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; same word as the agent translation
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	pl	cięcie plazmowe	wikidata Q1385316	low	Wikidata pass 2026-12-23; label of plasma cutting; same word as the agent translation
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	pl	ścierniwo	wikidata Q372301	low	Wikidata pass 2026-12-23; label of abrasive; same word as the agent translation
+567	ruled surface	surface made of straight lines joining two curves	pl	powierzchnia prostokreślna	wikidata Q840376	low	Wikidata pass 2026-12-23; label of ruled surface; same word as the agent translation

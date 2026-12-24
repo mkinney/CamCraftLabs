@@ -157,6 +157,33 @@ python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
 This is the check a STEP-reconstruction tool (CamCraftLabs#952, for tangency-labs/solidcraft#11151)
 runs against its emitted script: the script must rebuild the STEP to the same part.
 
+### Trial edits, and trees that are wrong on purpose
+
+A pair in a pairs file can also name trial edits. After the comparison passes, the check replays the
+script again, changes one dimension and rebuilds:
+
+```json
+{"step": "plate.step", "script": "plate.json",
+ "edits": [{"edit": {"command": "timeline.edit", "params": {"feature": "Corner", "set": {"radius": 5}}},
+            "holds": ["envelope", {"through": [12, 12, 0], "radius": 3}],
+            "gives": [{"through": [35, 19, 0], "radius": 5}]}]}
+```
+
+- `edit` is a `timeline.edit` that sets one field, or a `parameters.change` of one parameter.
+- `holds` is what must stay fixed: `envelope` (the box of each body), or a cylinder, given by a point on
+  its axis and its radius. A held cylinder keeps its axis, radius and area.
+- `gives` is the cylinders that the edit must make, so an edit that changes nothing fails.
+
+`"expect": "wrong_shape"` or `"wrong_on_edit"` marks a tree that is wrong on purpose. Such a pair passes
+only when the check finds the fault. `ci/trial-edits.json` has one pair of each kind, all against
+`replay/plate.step` (a 40 x 24 x 10 mm plate with one R3 corner and one 6 mm bore):
+
+| script | what it is | the check |
+|---|---|---|
+| `plate.json` | the right tree | passes; R3 to R5 keeps the envelope and the bore, 6 to 8 mm keeps the envelope and the corner |
+| `plate-bore-moved.json` | the bore 4 mm to the side: same volume, area, face count and box | the comparison fails it |
+| `plate-width-drifts.json` | the same part as the STEP, but its length is 37 mm + the corner radius | the comparison passes it; the edit to R5 fails it, because the plate becomes 42 mm long |
+
 ## Running it
 
 ```sh
@@ -171,4 +198,7 @@ python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
 python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
   --pairs crates/make-parametric-plugin/ci/step-fixtures.json \
   --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --pairs crates/make-parametric-plugin/ci/trial-edits.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/trial-edits
 ```

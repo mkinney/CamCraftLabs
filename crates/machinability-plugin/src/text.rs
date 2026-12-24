@@ -1,30 +1,34 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711), as the Moldability
-//! plugin's. English (text/en.rs) is the catalog every language falls back to; German
-//! (text/de.rs) is the first translation. A new language is one more file like it and one more
-//! line in [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
-//! refuse a text written in the code and an id that the catalog does not have; tests/text_de.rs
-//! holds a translation to English's limits.
+//! plugin's. English (text/en.rs) is the catalog every language falls back to; every other language
+//! is a folder of `locales/`, which build.rs makes into a table (CamCraftLabs#1106), and a text
+//! that it does not have stays English. The tests (tests/text.rs) refuse a text written in the
+//! code and an id that the catalog does not have; tests/translations.rs and tests/text_de.rs hold
+//! a translation to English's limits.
 //!
 //! Not from here: the text of a finding, a verdict, a hole fix or a material, which the
 //! `machinability` crate makes for the command-line tool and the web page too (its own catalog,
 //! `machinability::text`, has those of the shape checks), and the lines for SolidCraft's log.
 //! Provenance: our own code.
 
+use plugin_panel::plural;
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
-mod de;
 mod en;
+mod locales {
+    include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+}
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[("de", de::ENTRIES)],
+    others: locales::OTHERS,
 };
 
-/// The user's language. SolidCraft's plugin API does not give it yet, so it is English. This is
-/// the one place to read it from when the API has it.
+/// The user's language, the same as that of the finding texts. SolidCraft's plugin API does not
+/// give it yet, so it is English. When the API has it, `machinability::text::with_language` around
+/// a call sets it for both.
 pub fn language() -> &'static str {
-    "en"
+    machinability::text::language()
 }
 
 /// The text `id`.
@@ -34,11 +38,72 @@ pub fn t(id: &'static str) -> &'static str {
 
 /// The text `id` with its `{name}` placeholders filled from `args`.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
-    fill(t(id), args)
+    fill(&plural::counted(language(), id, t(id), args), args)
 }
 
-/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. Two forms are
-/// enough for English; a language with more needs its rule here before its catalog.
+/// The texts that count of this plugin, each as `(one, few, many, other)`. The `few` and `many`
+/// ids are only in the catalogs of the languages whose counts need them (CamCraftLabs#1106);
+/// tests/translations.rs refuses a counted English pair that is not here.
+const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "corner.narrow.one",
+        "corner.narrow.few",
+        "corner.narrow.many",
+        "corner.narrow.other",
+    ),
+    (
+        "corner.solidcraft.one",
+        "corner.solidcraft.few",
+        "corner.solidcraft.many",
+        "corner.solidcraft.other",
+    ),
+    (
+        "fix.rounded.one",
+        "fix.rounded.few",
+        "fix.rounded.many",
+        "fix.rounded.other",
+    ),
+    (
+        "fix.rounded_some.one",
+        "fix.rounded_some.few",
+        "fix.rounded_some.many",
+        "fix.rounded_some.other",
+    ),
+    (
+        "requirement.all.one",
+        "requirement.all.few",
+        "requirement.all.many",
+        "requirement.all.other",
+    ),
+    (
+        "requirement.rule.one",
+        "requirement.rule.few",
+        "requirement.rule.many",
+        "requirement.rule.other",
+    ),
+    (
+        "requirement.severity.one",
+        "requirement.severity.few",
+        "requirement.severity.many",
+        "requirement.severity.other",
+    ),
+    (
+        "requirement.setups.one",
+        "requirement.setups.few",
+        "requirement.setups.many",
+        "requirement.setups.other",
+    ),
+    (
+        "row.places.one",
+        "row.places.few",
+        "row.places.many",
+        "row.places.other",
+    ),
+];
+
+/// The text for the number `n`, in the form of the language when its catalog holds it, with
+/// `{n}` and `args` filled. A language that needs more than these two forms has its rule in
+/// `findings::plural`.
 pub fn tn(
     (one, other): (&'static str, &'static str),
     n: usize,
@@ -46,7 +111,23 @@ pub fn tn(
 ) -> String {
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    tf(if n == 1 { one } else { other }, &all)
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
+    let id = plural::pick(&CATALOGS, language(), n, forms);
+    tf(id, &all)
+}
+
+/// The text for a list of `n` things that `args` names one by one: one thing has `one`, and more
+/// are plural in every language, 21 too (Russian `21 замечание`, but `замечания 1, 2, ...`).
+pub fn tlist(
+    (one, other): (&'static str, &'static str),
+    n: usize,
+    args: &[(&str, &dyn Display)],
+) -> String {
+    let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
+    all.extend_from_slice(args);
+    let one_thing = plural::is_one(language(), n);
+    tf(if one_thing { one } else { other }, &all)
 }
 
 /// An error about the dialog field or parameter `field`.
@@ -62,4 +143,35 @@ pub fn severity(id: &str) -> &'static str {
         "costly" => "severity.costly",
         _ => "severity.note",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CATALOGS, COUNTED};
+
+    /// Every English pair that counts has its few and many ids in the table: a counting text
+    /// that is not here would show one form for every number in a language that needs the forms
+    /// (CamCraftLabs#1106).
+    #[test]
+    fn every_counted_pair_is_in_the_forms_table() {
+        for (id, _) in CATALOGS.english {
+            let Some(base) = id.strip_suffix(".one") else {
+                continue;
+            };
+            let other = format!("{base}.other");
+            let paired = CATALOGS
+                .english
+                .iter()
+                .any(|(key, _)| *key == other.as_str());
+            if !paired {
+                continue;
+            }
+            assert!(
+                COUNTED
+                    .iter()
+                    .any(|row| *row.0 == **id && row.3 == other.as_str()),
+                "`{id}` counts but is not in COUNTED"
+            );
+        }
+    }
 }
