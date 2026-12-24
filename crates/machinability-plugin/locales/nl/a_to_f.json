@@ -61,7 +61,7 @@
   "entry.rate.title": "Dit ontwerp beoordelen",
   "entry.report-save.text": "Alleen paneel: beoordeelt het ontwerp opnieuw en schrijft een werkplaatsrapport naar machinability-report.md in de werkmap.",
   "entry.report-save.title": "Werkplaatsrapport exporteren",
-  "entry.set-intent.text": "Bewaart materiaal, machine, oppervlaktekwaliteit, gereedschap, ruw materiaal en harden in het ontwerp voor elke beoordeling. In één keer ongedaan te maken.",
+  "entry.set-intent.text": "Bewaart in het ontwerp: materiaal, machine, oppervlaktekwaliteit, kleinste gereedschap, ruw materiaal en gehard of niet, voor elke beoordeling. Eén undo-stap.",
   "entry.set-intent.title": "Bewerkingsintentie instellen",
   "entry.settings.text": "Alleen paneel: opent de beoordelingsinstellingen (materiaal, gereedschapsrichtingen, gereedschap, ruw materiaal en slag van de machine).",
   "entry.settings.title": "Instellingen",

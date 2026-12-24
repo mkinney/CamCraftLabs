@@ -93,6 +93,7 @@ impl Build {
                 a,
                 b,
                 mid: scale(add(a, b), 0.5),
+                normals: None,
             });
         }
         Brep {

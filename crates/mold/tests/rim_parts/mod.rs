@@ -259,3 +259,52 @@ pub fn rimmed_cup(r: f64, h: f64, w: f64, f: f64, bw: f64, bh: f64) -> Brep {
     assert_closed(&part, volume);
     part
 }
+
+/// A square open box `s` x `s` x `h` high, walls `w`, with a ledge round the inside `lw` wide and `lh`
+/// high whose top is `down` under the rim. `f` is the floor; with None the box is a frame, open below,
+/// and the ledge is a lip at its foot (`down` is then not used). Checked closed.
+pub fn ledged_box([s, h, w]: [f64; 3], f: Option<f64>, [lw, lh, down]: [f64; 3]) -> Brep {
+    let (hs, ri) = (s / 2.0, s / 2.0 - w);
+    let rl = ri - lw;
+    let top = if f.is_some() { h - down } else { lh };
+    let mut b = Builder::default();
+    sides(&mut b, hs, 0.0, h, false);
+    b.face([0.0, 0.0, 1.0], band(ri, hs, h));
+    sides(&mut b, ri, top, h, true);
+    b.face([0.0, 0.0, 1.0], band(rl, ri, top));
+    sides(&mut b, rl, top - lh, top, true);
+    let mut volume = 4.0 * (hs * hs - ri * ri) * h + 4.0 * (ri * ri - rl * rl) * lh;
+    if let Some(f) = f {
+        b.face([0.0, 0.0, -1.0], band(rl, ri, top - lh));
+        sides(&mut b, ri, f, top - lh, true);
+        b.face([0.0, 0.0, 1.0], vec![flat(-ri, -ri, ri, ri, f)]);
+        b.face([0.0, 0.0, -1.0], vec![flat(-hs, -hs, hs, hs, 0.0)]);
+        volume += 4.0 * ri * ri * f;
+    } else {
+        b.face([0.0, 0.0, -1.0], band(rl, hs, 0.0));
+    }
+    let part: Brep = b.into();
+    assert_closed(&part, volume);
+    part
+}
+
+/// A cup: outside radius `r`, height `h`, walls and floor `w`, with a shoulder round the inside `lw`
+/// wide and `lh` high whose top is `down` under the rim. Checked closed.
+pub fn shouldered_cup([r, h, w]: [f64; 3], [lw, lh, down]: [f64; 3]) -> Brep {
+    let (ri, top) = (r - w, h - down);
+    let rl = ri - lw;
+    let mut b = Builder::default();
+    b.ring(0.0, r, 0.0, true);
+    b.ring(0.0, ri, w, false);
+    b.shell(ri, w, top - lh, true);
+    b.ring(rl, ri, top - lh, true);
+    b.shell(rl, top - lh, top, true);
+    b.ring(rl, ri, top, false);
+    b.shell(ri, top, h, true);
+    b.ring(ri, r, h, false);
+    b.shell(r, 0.0, h, false);
+    let part: Brep = b.into();
+    let volume = disk(r) * h - disk(ri) * (h - w) + (disk(ri) - disk(rl)) * lh;
+    assert_closed(&part, volume);
+    part
+}

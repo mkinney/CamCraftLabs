@@ -98,6 +98,7 @@ fn edge(faces: [usize; 2], rim: &[V]) -> Edge {
         a: rim[0],
         b: rim[rim.len() - 1],
         mid: rim[rim.len() / 2],
+        normals: None,
     }
 }
 

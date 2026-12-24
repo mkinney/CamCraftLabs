@@ -3,13 +3,14 @@
 //! system cuts a plane into faces, or how the part is turned, changes no answer of the rule.
 //! Provenance: our own geometry; the tolerances are our own choices.
 
+use super::land::{Loop, loops};
 use super::{ALONG, PARALLEL};
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Two mesh vertices within this many mm are one point (our own choice: far below a sample).
-const SAME_POINT: f64 = 1e-4;
+pub(super) const SAME_POINT: f64 = 1e-4;
 /// Two normals are the same direction when their dot product is at least this (our own choice:
 /// about 0.003 degrees).
 const SAME_WAY: f64 = 1.0 - 1e-9;
@@ -30,6 +31,8 @@ pub(super) struct Skins {
     tris: BTreeMap<usize, Vec<usize>>,
     /// The outline of each skin: the triangle edges that no other triangle of it shares.
     outline: BTreeMap<usize, Vec<(V, V)>>,
+    /// The closed lines each outline falls into.
+    loops: BTreeMap<usize, Vec<Loop>>,
     /// The skins that share an edge with each skin.
     beside: BTreeMap<usize, BTreeSet<usize>>,
     /// The skins with a triangle that is neither along the pull nor across it: a taper, or the
@@ -41,7 +44,7 @@ pub(super) struct Skins {
 /// A mesh vertex, in steps of SAME_POINT.
 type Key = [i64; 3];
 
-fn key(v: V) -> Key {
+pub(super) fn key(v: V) -> Key {
     v.map(|x| (x / SAME_POINT).round() as i64)
 }
 
@@ -120,6 +123,7 @@ impl Skins {
             of,
             tris: BTreeMap::new(),
             outline: BTreeMap::new(),
+            loops: BTreeMap::new(),
             beside: BTreeMap::new(),
             sloped: BTreeSet::new(),
         };
@@ -147,9 +151,9 @@ impl Skins {
                 }
             }
             let free = edges.into_values().filter(|e| e.0 == 1);
-            skins
-                .outline
-                .insert(skin, free.map(|e| (e.1, e.2)).collect());
+            let free: Vec<(V, V)> = free.map(|e| (e.1, e.2)).collect();
+            skins.loops.insert(skin, loops(free.clone()));
+            skins.outline.insert(skin, free);
         }
         skins
     }
@@ -157,6 +161,17 @@ impl Skins {
     /// The skin that face `f` belongs to.
     pub(super) fn of(&self, f: usize) -> usize {
         self.of.get(&f).copied().unwrap_or(f)
+    }
+
+    /// The triangles of `skin`.
+    pub(super) fn tris<'m>(&self, mesh: &'m Mesh, skin: usize) -> impl Iterator<Item = &'m Tri> {
+        let of_it = self.tris.get(&skin).into_iter().flatten();
+        of_it.filter_map(|&k| mesh.tris.get(k))
+    }
+
+    /// The closed lines of the outline of `skin`, the outer one first.
+    pub(super) fn loops(&self, skin: usize) -> &[Loop] {
+        self.loops.get(&skin).map_or(&[], Vec::as_slice)
     }
 
     /// The skins that share an edge with `skin`.
@@ -207,6 +222,18 @@ impl Skins {
     /// skin at once (a curved face met across the grain) does not narrow it; None when no direction
     /// meets the skin.
     pub(super) fn width(&self, mesh: &Mesh, skin: usize, p: V, n: V) -> Option<Width> {
+        self.width_over(mesh, skin, (p, n), |_, ends| ends)
+    }
+
+    /// The least width as `width` gives it, with the ends of each chord as `ends` changes them: it
+    /// gets the direction and the two ends.
+    pub(super) fn width_over(
+        &self,
+        mesh: &Mesh,
+        skin: usize,
+        (p, n): (V, V),
+        ends: impl Fn(V, (f64, f64)) -> (f64, f64),
+    ) -> Option<Width> {
         let e1 = self.along_the_edge(skin, p, n).unwrap_or_else(|| {
             let axis = if n[0].abs() < 0.9 {
                 [1.0, 0.0, 0.0]
@@ -220,7 +247,7 @@ impl Skins {
         for k in 0..WIDTH_DIRECTIONS {
             let a = (k as f64) * std::f64::consts::PI / WIDTH_DIRECTIONS as f64;
             let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
-            if let Some((lo, hi)) = self.chord(mesh, skin, p, d)
+            if let Some((lo, hi)) = self.chord(mesh, skin, p, d).map(|c| ends(d, c))
                 && least.is_none_or(|l| hi - lo < l.0)
             {
                 least = Some((hi - lo, d, (lo, hi)));

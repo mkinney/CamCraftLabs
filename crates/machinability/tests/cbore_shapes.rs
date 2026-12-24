@@ -73,6 +73,7 @@ fn bore(profile: &[(f64, f64)]) -> Brep {
             a: [ra, 0.0, za],
             b: [ra, 0.0, za],
             mid: [-ra, 0.0, za],
+            normals: None,
         });
     }
     let n = profile.len();
@@ -86,6 +87,7 @@ fn bore(profile: &[(f64, f64)]) -> Brep {
         a: [rt, 0.0, zt],
         b: [rt, 0.0, zt],
         mid: [-rt, 0.0, zt],
+        normals: None,
     });
     Brep {
         volume: 1.0,

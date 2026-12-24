@@ -61,7 +61,7 @@
   "entry.rate.title": "Diese Konstruktion bewerten",
   "entry.report-save.text": "Nur im Bereich: bewertet die Konstruktion neu und schreibt einen Werkstattbericht in machinability-report.md im Arbeitsordner.",
   "entry.report-save.title": "Werkstattbericht exportieren",
-  "entry.set-intent.text": "Speichert Werkstoff, Maschine, Oberfläche, Werkzeug, Rohteil und Härtung in der Konstruktion für jede Bewertung. Ein Rückgängig-Schritt.",
+  "entry.set-intent.text": "Speichert Werkstoff, Maschine, Oberfläche, kleinstes Werkzeug, Rohteil und Härtung in der Konstruktion für jede Bewertung. Ein Rückgängig-Schritt.",
   "entry.set-intent.title": "Bearbeitungsabsicht festlegen",
   "entry.settings.text": "Nur im Bereich: öffnet die Bewertungseinstellungen (Werkstoff, Werkzeugrichtungen, Werkzeug, Rohteil, Verfahrweg).",
   "entry.settings.title": "Einstellungen",

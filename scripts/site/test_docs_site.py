@@ -67,7 +67,7 @@ class PilotSiteTests(unittest.TestCase):
 
     def test_the_addresses(self):
         got = sorted(p.parent.relative_to(self.out).as_posix() for p in (self.out / "docs").rglob("index.html"))
-        want = ["docs", "docs/camcraft", "docs/solidcraft", "docs/solidcraft/licence"]
+        want = ["docs", "docs/camcraft", "docs/review", "docs/solidcraft", "docs/solidcraft/licence"]
         want += [f"docs/camcraft/{lang}" for lang in CAMCRAFT_LANGS] + [f"docs/solidcraft/{lang}" for lang in LANGS]
         want += [f"docs/{p}/{lang}/{name}" for p, lang, name, _ in self.translated()]
         self.assertEqual(got, sorted(want))

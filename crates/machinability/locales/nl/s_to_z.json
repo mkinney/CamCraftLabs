@@ -26,7 +26,7 @@
   "sheet.corner.why": "Een scherpe hoek van stempel en matrijs krijgt het eerst slijtage en brokkelt af. Een laser of waterstraal snijdt een scherpe hoek zonder deze kosten.",
   "sheet.hole.at": "in plaat van {t} mm bij {at}",
   "sheet.hole.bend.cuts": "het D{d}-gat loopt in de buiging",
-  "sheet.hole.bend.limit": "{limit} mm of meer (1.5 x t + de inwendige buigstraal)",
+  "sheet.hole.bend.limit": "{limit} mm of meer (1.5 x t + de inwendige buigradius)",
   "sheet.hole.bend.measure": "{gap} mm van het gat tot het gebogen been",
   "sheet.hole.bend.what": "het D{d}-gat ligt op {gap} mm van de binnenkant van het gebogen been",
   "sheet.hole.bend.why": "Het metaal naast een buiging rekt uit bij het buigen van het been en trekt het gat onrond.",

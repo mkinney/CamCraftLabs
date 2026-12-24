@@ -112,6 +112,7 @@ impl Builder {
             a: ends.0,
             b: ends.1,
             mid,
+            normals: None,
         });
     }
 

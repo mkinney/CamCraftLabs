@@ -38,6 +38,7 @@ fn edge(a: usize, b: usize, p: V, q: V) -> Edge {
         a: p,
         b: q,
         mid: scale([p[0] + q[0], p[1] + q[1], p[2] + q[2]], 0.5),
+        normals: None,
     }
 }
 
