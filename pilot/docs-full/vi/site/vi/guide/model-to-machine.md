@@ -46,7 +46,7 @@ Năm bước này giống nhau với mọi loại máy. Điều thay đổi là 
 | Loại | Bóc vật liệu bằng | Máy ví dụ | Trong CamCraft |
 |---|---|---|---|
 | Máy phay (3 trục) | dao quay, chi tiết cố định | Tormach 770MX và 1100MX, Haas VF-2, Makera Carvera, máy phay LinuxCNC | Có |
-| Máy phay có trục toạ độ thứ 4 hoặc thứ 5 | dao cắt cộng với bàn xoay hoặc đầu nghiêng | Tormach có microARC 4 | Có: 3+1, 4 trục và 5 trục (xem [Đa trục](@/guide/multi-axis/_index.md)) |
+| Máy phay có trục quay thứ 4 hoặc thứ 5 | dao cắt cộng với bàn xoay hoặc đầu nghiêng | Tormach có microARC 4 | Có: 3+1, 4 trục và 5 trục (xem [Đa trục](@/guide/multi-axis/_index.md)) |
 | Router | trục chính tốc độ cao chạy trên một bàn phẳng lớn | Sienci AltMill, Tormach 24R | Có |
 | Máy tiện | dao cố định, chi tiết quay | Tormach 8L, 15L, 15LX | Có: tiện (xem [Tiện](@/guide/operations/operations-turning.md)) |
 | Plasma | hồ quang điện xuyên qua kim loại tấm | Tormach 1300PL | Có (xem [Plasma](@/guide/operations/operations-plasma.md)) |

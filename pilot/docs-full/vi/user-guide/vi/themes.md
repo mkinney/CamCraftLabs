@@ -98,27 +98,27 @@ Giao diện (theme) không đặt các màu mang ý nghĩa: các màu kết lu�
 | `item_spacing_x`, `item_spacing_y` | Khoảng cách giữa các mục | 0 đến 32 |
 | `button_padding_x`, `button_padding_y` | Phần đệm của nút | 0 đến 32 |
 | `control_height` | Chiều cao tối thiểu của ô nhập | 12 đến 64 |
-| `row_height` | Chiều cao một hàng trong cây trình duyệt | 12 đến 64 |
+| `row_height` | Chiều cao một hàng trong cây Browser | 12 đến 64 |
 | `cell_h` | Chiều cao một ô trên ribbon | 24 đến 96 |
 | `cell_w` | Chiều rộng lớn nhất của một ô trên ribbon | 24 đến 96 |
 | `glyph_px` | Cạnh của biểu tượng trên ribbon | 8 đến 64 |
 | `font_label` | Chú thích dưới biểu tượng trên ribbon | 6 đến 32 |
 | `font_label_min` | Cỡ nhỏ nhất của chú thích trên ribbon khi quá dài so với ô. Cỡ này không bao giờ lớn hơn `font_label` | 6 đến 32 |
 | `font_caption` | Chú thích nhóm trên ribbon | 6 đến 32 |
-| `font_row` | Nhãn hàng trong trình duyệt | 6 đến 32 |
-| `font_row_suffix` | Hậu tố của hàng trong trình duyệt | 6 đến 32 |
+| `font_row` | Nhãn hàng trong khung Browser | 6 đến 32 |
+| `font_row_suffix` | Hậu tố của hàng trong khung Browser | 6 đến 32 |
 | `ribbon_tab_h` | Chiều cao hàng thẻ của ribbon | 12 đến 48 |
 | `ribbon_cell_top_gap` | Khoảng cách từ hàng thẻ đến các ô | 0 đến 24 |
 | `ribbon_caption_gap` | Khoảng cách từ khung ô đến hàng chú thích | 0 đến 24 |
 | `ribbon_caption_row_h` | Chiều cao hàng chú thích | 12 đến 48 |
 | `ribbon_bottom_gap` | Khoảng cách bên dưới hàng chú thích | 0 đến 24 |
-| `tree_glyph_px` | Cạnh của biểu tượng trong cây trình duyệt | 8 đến 64 |
-| `tree_inset_x` | Khoảng thụt lề trái của gốc cây trình duyệt | 0 đến 32 |
-| `tree_indent` | Khoảng thụt lề cho mỗi cấp của cây trình duyệt | 0 đến 32 |
-| `tree_eye_reserve` | Chiều rộng dành cho biểu tượng mắt hiển thị của một hàng trong trình duyệt | 12 đến 64 |
-| `tree_pad_x`, `tree_pad_y` | Phần đệm của tiêu đề và hàng trong trình duyệt | 0 đến 32 |
-| `tree_suffix_gap` | Khoảng cách từ nhãn hàng trong trình duyệt đến hậu tố của nó | 0 đến 32 |
-| `tree_header_boost` | Cỡ cộng thêm cho phông chữ tiêu đề trong trình duyệt | 0 đến 12 |
+| `tree_glyph_px` | Cạnh của biểu tượng trong cây Browser | 8 đến 64 |
+| `tree_inset_x` | Khoảng thụt lề trái của gốc cây Browser | 0 đến 32 |
+| `tree_indent` | Khoảng thụt lề cho mỗi cấp của cây Browser | 0 đến 32 |
+| `tree_eye_reserve` | Chiều rộng dành cho biểu tượng mắt hiển thị của một hàng trong khung Browser | 12 đến 64 |
+| `tree_pad_x`, `tree_pad_y` | Phần đệm của tiêu đề và hàng trong khung Browser | 0 đến 32 |
+| `tree_suffix_gap` | Khoảng cách từ nhãn hàng trong khung Browser đến hậu tố của nó | 0 đến 32 |
+| `tree_header_boost` | Cỡ cộng thêm cho phông chữ tiêu đề trong khung Browser | 0 đến 12 |
 | `highlight_stroke_px` | Độ rộng nét của đường kẻ đang hoạt động, hàng được tô sáng và đích thả | 0.5 đến 8 |
 | `window_margin` | Khoảng trống giữa mép cửa sổ nổi và nội dung bên trong | 0 đến 24 |
 | `status_h` | Chiều cao dải trạng thái ở dưới cùng | 16 đến 64 |

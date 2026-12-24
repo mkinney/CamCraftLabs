@@ -260,7 +260,7 @@ Hình học dùng chung là một danh sách chọn có tên mà các nguyên c�
 
 Đối với nguyên công `Contour`, `add_operation` và `edit_operation` nhận tham số tùy chọn `finish` (`{ "allowance": number >= 0, "passes": 1..=64, "spring_passes": 0..=4 }`, mặc định `0.25`, `1`, `0`) và `finish_feed` (số dương, mm/min). Truyền `"finish": {}` sẽ bật trình tự này với các giá trị mặc định, `"finish": null` sẽ gỡ bỏ nó, `"finish_feed": null` sẽ xóa giá trị ghi đè lượng chạy dao để các lượt gia công tinh và các lượt chạy tinh lặp lại kế thừa `feed`, còn nếu bỏ qua một trong hai khóa thì giá trị hiện tại của khóa đó được giữ nguyên.
 
-`add_accessory` nhận `preset` cho chấu kẹp mềm, là một trong chín cỡ tiêu chuẩn (xem [Gá kẹp](@/guide/set-up/workholding.md)). `add_accessory` và `set_accessory` nhận `bolt_centres`, `screw` và `material` cho chấu kẹp mềm; `null` xóa các tâm bu lông hoặc xóa vít. Một preset không xác định, `preset` dùng cho loại phụ kiện khác và một vật liệu không xác định đều bị từ chối kèm theo tên của mục đó.
+`add_accessory` nhận `preset` cho hàm mềm, là một trong chín cỡ tiêu chuẩn (xem [Gá kẹp](@/guide/set-up/workholding.md)). `add_accessory` và `set_accessory` nhận `bolt_centres`, `screw` và `material` cho hàm mềm; `null` xóa các tâm bu lông hoặc xóa vít. Một preset không xác định, `preset` dùng cho loại phụ kiện khác và một vật liệu không xác định đều bị từ chối kèm theo tên của mục đó.
 
 ### Tài liệu tham chiếu công cụ và prompt cho mô hình cục bộ
 
@@ -278,7 +278,7 @@ Hình học dùng chung là một danh sách chọn có tên mà các nguyên c�
 
 Ví dụ, `set_post_options {"setup":"Finish","per_op":true}` cho Finish các tùy chọn riêng. `set_post_options {"setup":"Finish","follow":true}` đưa nó trở lại dùng theo tài liệu. Không kết hợp `follow: true` với các trường tùy chọn. Các tùy chọn gồm `skip_stops`, `per_op`, `threading` (`g32` hoặc `g76`), `end_units` (`leave`, `inch`, `mm`), `smoothing`, `between_setups` và `explain`. Đọc `tools/list` để biết các giá trị được chấp nhận.
 
-`detect_holes` báo cáo các lỗ mà nó không tạo nguyên công trong trường `skipped`: hãy đọc trường này trước khi cho rằng mỗi lỗ đều đã thành một nguyên công. Khi nguyên công tiện lỗ (Bore) bị từ chối, chương trình không âm thầm thay nó bằng nguyên công khoan (Drill). Với `model`, mỗi lỗ có một `floor`: `through`, `confirmed`, hoặc `unresolved` (lỗ thoát ra khoảng trống, không phải đáy lỗ).
+`detect_holes` báo cáo các lỗ mà nó không tạo nguyên công trong trường `skipped`: hãy đọc trường này trước khi cho rằng mỗi lỗ đều đã thành một nguyên công. Khi nguyên công phay lỗ (Bore) bị từ chối, chương trình không âm thầm thay nó bằng nguyên công khoan (Drill). Với `model`, mỗi lỗ có một `floor`: `through`, `confirmed`, hoặc `unresolved` (lỗ thoát ra khoảng trống, không phải đáy lỗ).
 
 ### Mô phỏng NC bên ngoài
 

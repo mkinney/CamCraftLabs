@@ -19,20 +19,20 @@ Các nhà cung cấp tấm gá có lưới lỗ, tấm đế lắp trên bàn m�
 
 Mô hình phải nằm trên bàn máy với bề mặt lắp úp xuống.
 
-1. Chọn mô hình đã nhập trong cây trình duyệt để mở trang **Model** của nó. Các nút **Turn X+ / X- / Y+ / Y- / Z+ / Z-** xoay mô hình một phần tư vòng quanh các trục thế giới và áp dụng ngay.
+1. Chọn mô hình đã nhập trong cây Browser để mở trang **Model** của nó. Các nút **Turn X+ / X- / Y+ / Y- / Z+ / Z-** xoay mô hình một phần tư vòng quanh các trục thế giới và áp dụng ngay.
 2. Với góc bất kỳ khác, nhập **Tilt about X (roll)**, **Tilt about Y (pitch)** và **Turn about Z (yaw)** theo độ (và **X**, **Y**, **Z** để di chuyển mô hình), rồi nhấn **Apply**. Mỗi thay đổi là một bước hoàn tác. (Các điều khiển xoay và **Align WCS (3-2-1)** trên **Setup > Origin** di chuyển hệ tọa độ phôi của gá đặt, không di chuyển mô hình. Không dùng chúng để dựng đồ gá đứng lên.)
 3. Nhìn mô hình từ trên xuống trước khi làm tiếp: chi tiết phải đứng đúng như cách nó sẽ nằm trên máy.
 
 ## 3. Đánh dấu mô hình là đồ gá
 
-1. Trong cây trình duyệt, mở menu của mô hình và chọn **Use as fixture** (hoặc **Stop using as fixture** để bỏ đánh dấu).
+1. Trong cây Browser, mở menu của mô hình và chọn **Use as fixture** (hoặc **Stop using as fixture** để bỏ đánh dấu).
 2. Đồ gá được kiểm tra va chạm với các đường chạy dao. Nó không được gia công: CamCraft từ chối nguyên công có nguồn là đồ gá.
 3. Để thêm đồ gá trực tiếp từ một tệp, mở nút **Fixtures** của gá đặt và chọn **Import fixture…**.
 
 ## 4. Đặt đồ gá lên máy
 
 1. Mở **Setup > Setups**, tìm đồ gá trong mục **Fixtures** và chọn **Locate part…** trên hàng của nó.
-2. Chọn từ một đến ba ràng buộc: một bề mặt hoặc đỉnh của chi tiết, rồi đến bề mặt hoặc đỉnh của đồ gá mà nó tựa lên. Các ràng buộc thường gặp là mặt đáy, má tĩnh và cữ chặn (ba điểm, 3-2-1).
+2. Chọn từ một đến ba ràng buộc: một bề mặt hoặc đỉnh của chi tiết, rồi đến bề mặt hoặc đỉnh của đồ gá mà nó tựa lên. Các ràng buộc thường gặp là mặt đáy, hàm tĩnh và cữ chặn (ba điểm, 3-2-1).
 3. Nếu cần, đặt độ dịch theo milimét hoặc góc xoay theo độ, rồi chọn **Apply locate**. CamCraft từ chối vị trí đặt làm chi tiết nằm lấn vào bên trong đồ gá và cho biết lý do.
 4. Cũng có thể bắt đầu thao tác đặt này từ hàng **Locate in fixture** của chi tiết trên trang mô hình.
 

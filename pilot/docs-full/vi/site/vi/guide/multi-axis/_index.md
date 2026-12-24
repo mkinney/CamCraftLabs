@@ -33,7 +33,7 @@ Trong các tệp mô tả máy ở `assets/machines/`, có sáu tệp khai báo 
 | `haas-vf2-hrt210.mch` (Haas VF-2 + HRT210) | A quay quanh X (`table_rh`), không khai báo giới hạn hành trình A, `nose_to_axis` 457.6 mm | Bàn xoay A. Đi cặp với `haas.cps`, bộ hậu xử lý này xoay phân độ A và xuất chuyển động A quay bên trong một nguyên công (`G93`). Tệp khai báo tốc độ quay của A là 4500 degrees mỗi phút. Máy 3 trục thông thường là `haas-vf2.mch` (Haas VF-2). |
 | `tilthead.mch` (5 trục đầu nghiêng) | A quay quanh X và B quay quanh Y, mỗi trục từ -120 đến 120 degrees, mang theo đầu máy | Nghiêng kiểu đầu–đầu. Đây là máy 5 trục trong bộ này. |
 | `ac-trunnion-mach4.mch` (5 trục bàn xoay nghiêng đỡ hai đầu AC (Mach4, ví dụ)) | A quay quanh X, từ -120 đến 30 degrees, mang theo C quay quanh Z, từ -720 đến 720 degrees | Bàn xoay nghiêng đỡ hai đầu kiểu bàn–bàn cho `mach4.cps`, không có điều khiển theo mũi dao. Đây là ví dụ: mọi con số đều là tự đặt, vì vậy hãy thay các hành trình, điểm xoay của A và độ lệch của C bằng giá trị đo được trên máy của bạn. |
-| `millturn.mch` (5 trục đa nhiệm) | C quay quanh Z, từ -360 đến 360 degrees | Máy tiện phay (đầu dao động lực); trục toạ độ C không làm nghiêng gì cả. |
+| `millturn.mch` (5 trục đa nhiệm) | C quay quanh Z, từ -360 đến 360 degrees | Máy tiện phay (đầu dao động lực); trục quay C không làm nghiêng gì cả. |
 
 Để thêm một trục quay vào tệp mô tả máy của riêng bạn, hãy làm theo [`docs/MACHINE-ONBOARDING.md`](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md): khai báo thành phần trục quay cùng hướng `axis` của nó, `travel` tính bằng độ, và (đối với bàn làm xoay phôi) `nose_to_axis` của nó.
 

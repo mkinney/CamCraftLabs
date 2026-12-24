@@ -17,10 +17,10 @@ Bất cứ điều gì bị một kiểm tra đánh dấu là không an toàn đ
 Trước khi một chương trình được hậu xử lý, kiểm tra máy đối chiếu các chuyển động đã lưu đệm của mọi nguyên công với tệp của máy đang gắn, mỗi vấn đề một câu. Đối với chuyển động nghiêng và chuyển động trục quay, nó thông báo:
 
 - chuyển động làm nghiêng dao nhưng máy không khai báo trục quay nghiêng nào;
-- chuyển động ra lệnh cho một chữ cái trục quay mà máy không khai báo trục toạ độ tương ứng;
+- chuyển động ra lệnh cho một chữ cái trục quay mà máy không khai báo trục quay tương ứng;
 - góc được lệnh nằm ngoài hành trình của trục quay đó (nó in ra phạm vi);
 - một trục quay đơn lẻ quanh X không thể đạt tới tư thế đó, xét theo trục dao;
-- lệnh quay C của trục chính trên máy không có trục toạ độ C, hoặc nằm ngoài hành trình của nó.
+- lệnh quay C của trục chính trên máy không có trục quay C, hoặc nằm ngoài hành trình của nó.
 
 Máy không khai báo hành trình cho một trục toạ độ nào thì trục đó không được kiểm tra hành trình ("the unstated-limit law" (quy tắc giới hạn không khai báo)). Hãy đối chiếu các con số trong tệp mô tả máy của bạn với sổ tay của máy. Nếu số lỗi vượt quá giới hạn của báo cáo, phần còn lại chỉ được đếm số lượng.
 
@@ -34,7 +34,7 @@ Các quy tắc tầm với coi dao là thẳng đứng khi độ nghiêng của 
 
 Dọc theo các lệnh di chuyển nghiêng, bộ kiểm chứng xét chuôi dao và đầu kẹp dao của dao với phôi chưa cắt và chi tiết, đồng thời xét các dải đồ gá với dao, tại tư thế của từng lệnh di chuyển. Một lần chạm được báo là chuôi dao chạm (một lần cho mỗi lệnh di chuyển). Shank avoid trên các nguyên công 5 trục đưa tư thế ra khỏi lần chạm như vậy, trong phạm vi hình nón Max tilt, trước khi nó được báo.
 
-Nguyên công Rotary Flow trên trục quay A đang xoay không còn bị từ chối sai với thông báo "spindle housing strikes a fixture" (vỏ trục chính va vào đồ gá) khi tư thế hướng tâm đi qua đường xích đạo của đường trục toạ độ A.
+Nguyên công Rotary Flow trên trục quay A đang xoay không còn bị từ chối sai với thông báo "spindle housing strikes a fixture" (vỏ trục chính va vào đồ gá) khi tư thế hướng tâm đi qua đường xích đạo của đường trục quay A.
 
 ## Phát lại mô phỏng trên máy có trục quay làm xoay phôi
 

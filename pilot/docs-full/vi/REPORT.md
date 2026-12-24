@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/vi` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/vi/user-guide` and `pilot/docs-full/vi/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/vi/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/vi-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -62,7 +62,7 @@ letter in the middle of a sentence (*Cắt*, *Kích thước*) and are not in th
   this fault A twice and B three times, so all repeats count as A here. *Khoảng hở* stays for a real gap.
 - **B, axis of rotation** (from the search, not named by the readers): *trục toạ độ* is a coordinate axis. For the axis of a
   bar, a rotary or a spindle the text is now *trục*, *trục quay* or *đường tâm*. X, Y and Z, and most named machine axes, keep
-  *trục toạ độ*.
+  *trục toạ độ* (since the review below, the rotary axes A, B and C do not).
 - **B, boring** as *doa* (reaming): 2 named, 5 from the search. Now *tiện lỗ*, the word of the Drill page. The word list
   has *doa lỗ* for *boring*, so 2 segments declare another sense.
 - **B, STEP facet budget** as a budget of steps: 1 named, 2 from the search.
@@ -90,6 +90,29 @@ Not read a third time: 1674 of the 1675 segments that the script did not list. T
 
 **For the native reader:** *số không (zero)* is clear but heavy; a digit would be shorter, but the rules permit no digit that
 the English does not have.
+
+## After the reviews of the pull request
+
+138 segments have a new text (2026-12-24), each compared with the English by the agent that wrote it; no other reader has
+read them. The tool and the search over all segments found the places that the reviews did not name.
+
+- **Word list:** it moved from this folder to `pilot/docs-i18n/vi-wordlist.tsv`, because `scripts/site/docs_full.py` stops at
+  a file that is not a part of the guide.
+- **Radial plunge** (7 segments of the multi-axis operations): *ăn dao dọc trục* (axial) together with "radial" is now *ăn dao
+  hướng tâm* or *ăn dao theo đường bán kính*. A plunge that the English does not call radial keeps *ăn dao dọc trục*.
+- **Rotary axes:** the axes A, B and C, a 4th axis and a tilting axis are *trục quay* or *trục*, not *trục toạ độ*.
+- **The Browser panel of the app** is *khung Browser* or *cây Browser*, as the segments that describe the panel already had it.
+  *Trình duyệt* is only the web browser now.
+- **Stray capitals:** *Vật liệu* in the middle of a sentence, 7 segments. A search found no other.
+- **Jaws:** a vise jaw is *hàm* (*hàm tĩnh*, *hàm di động*), a soft jaw *hàm mềm*, and *chấu kẹp* is only a chuck jaw. The word
+  list has these words now; *hàm tĩnh* and *hàm mềm* have no source of their own, and its notes say so.
+- **Operation names:** the headings and the lists of the operations have the English name of the app in brackets. The milling
+  Bore is *phay lỗ*, not *tiện lỗ*. The heading "Bore" is one segment for the milling and the turning page, so it is the
+  neutral *Gia công lỗ (Bore)*.
+- **"At least 1 rpm"** in a refusal: the gloss has the number again, as a word.
+
+40 of these segments now declare another sense, for these reasons: *axis* is a rotation axis, the axis of the stock or a
+tilting machine axis (27 segments); *bore* is the milling operation Bore (8); *plunge* is radial (5).
 
 ## Glossary flags kept, with the reason
 
@@ -133,7 +156,7 @@ The remarks below about a stray capital in *Cắt* are closed: see "Read 3".
 - `site/content` 591e6811f41c6f24: 'feeds down to cut depth' is a verb (the tool moves down at feed), correctly translated as 'tiến dao xuống'; the glossary words name the feed rate value, which the English does not mention here. (other sense: feed)
 - `site/content` 59f4c74d03f99873: "part of a slot" means a portion (phần), not a workpiece; "feeds" is a verb of cutter motion (tiến ngang, đi ngược ra), not the feed rate that the glossary words name. (other sense: part, feed)
 - `site/content` 0b9fe0ce12b7bbc5: This is the internal thread of a tapped hole: its minor diameter is at the thread crest, while 'đường kính chân ren' (root diameter) would be the major diameter there and give a wrong drill size; 'đường kính trong của ren' is the correct term. (other sense: minor diameter)
-- `site/content` 723ee65a934a9086: The message appears to come from the Bore operation, which mills the hole with an end mill, not a single-point tool; 'tiện lỗ' matches the operation name used on this page. (other sense: boring)
+- `site/content` 723ee65a934a9086: The message appears to come from the Bore operation, which mills the hole with an end mill, not a single-point tool; since the review below the text is 'Phay lỗ (Bore)', the name of the operation. (other sense: boring)
 - `site/content` b30797e86b554c70: pocket: only in the operation name '3D Pocket', which stays in English; offset: only in the option name 'Offset rings' (parallel rings of the path), while the glossary word means tool length offset, the wrong sense here. Not a glossary matter, for review: 'nơi đĩa dao đã được làm sạch' can read as t (other sense: pocket, offset)
 - `site/content` c054d8ce4837a2a2: "Cut" occurs only in the wire product name "Berco Cut", which stays as it is; the segment names no cutting action. (other sense: cut)
 - `site/content` 274195dc5a3db251: "Actual datum" is the work zero set on the control, so "gốc tọa độ phôi" is right; "chuẩn" would read as a reference surface or datum feature on the part. (other sense: datum)
@@ -194,9 +217,9 @@ The remarks below about a stray capital in *Cắt* are closed: see "Read 3".
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 618 uses, 495 ok, 123 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9154 uses, 7880 ok, 1274 other sense, 0 violations.
-- These are the numbers after read 4. The glossary of the count is `data/glossary` with `pilot/docs-full/vi/wordlist.tsv` as its `vi.tsv`, as in the first run. Without that file the tool enforces fewer words.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 618 uses, 494 ok, 124 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9154 uses, 7841 ok, 1313 other sense, 0 violations.
+- These are the numbers after the reviews. The glossary of the count is a copy of `data/glossary` with `pilot/docs-i18n/vi-wordlist.tsv` as its `vi.tsv`, as in the first run. Without that file the tool enforces fewer words and counts 211 and 3197 uses, also with 0 violations.
 
 ## Time and tokens
 

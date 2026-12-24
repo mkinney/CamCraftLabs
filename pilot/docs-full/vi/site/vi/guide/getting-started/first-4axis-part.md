@@ -10,7 +10,7 @@ weight = 6
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Hướng dẫn này làm một chi tiết nhỏ từ đầu đến cuối trên máy **Tormach 770MX** với bàn xoay **microARC 4**: một thanh tròn có một mặt phẳng trên mỗi bề mặt trong bốn bề mặt và một rãnh ngang trên một trong số đó. Công việc này là gia công *ở góc xoay cố định*, còn gọi là 3+1: trục toạ độ A xoay thanh đến một góc rồi dừng, sau đó chạy một đường cắt 3 trục thông thường. Trục toạ độ A không bao giờ quay trong khi cắt.
+Hướng dẫn này làm một chi tiết nhỏ từ đầu đến cuối trên máy **Tormach 770MX** với bàn xoay **microARC 4**: một thanh tròn có một mặt phẳng trên mỗi bề mặt trong bốn bề mặt và một rãnh ngang trên một trong số đó. Công việc này là gia công *ở góc xoay cố định*, còn gọi là 3+1: trục quay A xoay thanh đến một góc rồi dừng, sau đó chạy một đường cắt 3 trục thông thường. Trục quay A không bao giờ quay trong khi cắt.
 
 Bạn cần tệp mô tả máy `tormach-770mx-microarc4.mch` và bộ hậu xử lý `tormach.cps`. Cả hai đều được cung cấp kèm CamCraft, dưới dạng máy `Tormach 770MX + microARC 4` và bộ hậu xử lý `Tormach PathPilot`.
 
@@ -256,7 +256,7 @@ M30
 
 Phần mô phỏng phôi của CamCraft không đánh giá chương trình này, vì vậy hãy chạy nó trong trình mô phỏng PathPilot trước khi chạy trên máy. PathPilot HUB của Tormach có trình mô phỏng 770MX.
 
-1. Khởi động trình mô phỏng 770MX. Trong phần cài đặt của PathPilot, chọn microARC 4 làm trục toạ độ thứ 4. Tài liệu microARC 4 của Tormach hướng dẫn các bước.
+1. Khởi động trình mô phỏng 770MX. Trong phần cài đặt của PathPilot, chọn microARC 4 làm trục quay thứ 4. Tài liệu microARC 4 của Tormach hướng dẫn các bước.
 2. Nhập T1 và T2 vào bảng dao, mỗi dao kèm một chiều dài.
 3. Đặt G54 sao cho chương trình có đủ chỗ: Z0 là tâm của thanh, và các đường cắt nằm ở khoảng Z0.36.
 4. Nạp `first-4axis-part.nc` và chạy.

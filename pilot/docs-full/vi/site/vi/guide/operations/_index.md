@@ -17,11 +17,11 @@ Một nguyên công là một bước gia công: một dao, một vùng cần c�
 
 | Nhóm | Nguyên công |
 |---|---|
-| Phay 2D | Mặt đầu, Biên dạng, Phay hốc, Rãnh, Rãnh phay trochoidal, Rãnh undercut, Chạy theo đường cong, Thích ứng, Offset, Khắc, V-Carve, Vát mép, Tròn, Ren |
-| Phay 3D | Phay hốc 3D, Gia công tinh 3D, Phá ba via |
-| Khoan lỗ | Khoan, Tiện lỗ, Đo dò |
-| Đa trục | Biên dạng 5 trục, Song song 5 trục, Swarf, Swarf nâng cao, Biên dạng trục quay, Song song trục quay, Offset trục quay, Flow trục quay, Trục quay có dẫn hướng, Gia công thô đa trục, Flow 5 trục, Biên dạng đa trục, Phá ba via đa trục |
-| Tiện | Tiện mặt đầu, Gia công thô biên dạng, Tinh biên dạng, Gia công thô rãnh, Tinh rãnh, Cắt đứt, Cắt ren, Vát mép, Côn, Nhiều lượt, Định hình, Tiện lỗ |
+| Phay 2D | Phay mặt đầu (Face), Biên dạng (Contour), Phay hốc (Pocket), Rãnh (Slot), Rãnh phay trochoidal (Trochoidal slot), Undercut rãnh (Slot Undercut), Chạy theo đường cong (Trace), Thích ứng (Adaptive), Offset, Khắc (Engrave), V-Carve, Vát mép (Chamfer), Tròn (Circular), Ren (Thread) |
+| Phay 3D | Phay hốc 3D (Pocket), Gia công tinh 3D (Finish), Phá ba via (Deburr) |
+| Khoan lỗ | Khoan (Drill), Phay lỗ (Bore), Đo dò (Probe) |
+| Đa trục | Biên dạng 5 trục (Contour), Song song 5 trục (Parallel), Swarf, Swarf nâng cao (Adv. Swarf), Biên dạng trục quay (Rotary Contour), Song song trục quay (Rotary Parallel), Offset trục quay (Rotary Offset), Flow trục quay (Rotary Flow), Trục quay có dẫn hướng (Rotary Guided), Gia công thô đa trục (Multi-Axis Rough), Flow 5 trục, Biên dạng đa trục (Multi-Axis Contour), Phá ba via đa trục (Multi-Axis Deburr) |
+| Tiện | Tiện mặt đầu (Facing), Gia công thô biên dạng (Profile Rough), Gia công tinh biên dạng (Profile Finish), Gia công thô rãnh (Groove Rough), Gia công tinh rãnh (Groove Finish), Cắt đứt (Part), Cắt ren (Threading), Vát mép (Chamfer), Tiện côn (Taper), Nhiều lượt chạy dao (Multi-Pass), Tiện định hình (Form), Tiện lỗ (Bore) |
 | Plasma | Biên dạng plasma, Đột dấu tâm |
 | Cắt dây EDM | Biên dạng cắt dây |
 | EDM xung định hình | Xung định hình, Xung cạnh bên |
@@ -70,13 +70,13 @@ Chế độ Edge chọn bề mặt nằm giữa các cạnh khi không có cạn
 
 ## Thứ tự
 
-Bộ hậu xử lý xuất mã G cho các nguyên công theo đúng thứ tự mà trình duyệt liệt kê chúng. Nên chọn thứ tự nào, và vì sao, được trình bày trong [Thứ tự các nguyên công](@/guide/check-and-post/order-of-operations.md).
+Bộ hậu xử lý xuất mã G cho các nguyên công theo đúng thứ tự mà khung Browser liệt kê chúng. Nên chọn thứ tự nào, và vì sao, được trình bày trong [Thứ tự các nguyên công](@/guide/check-and-post/order-of-operations.md).
 
 ## Công thức cắt
 
 Một công thức cắt lưu lại các thiết lập của một nguyên công đã cắt tốt, để bạn có thể dùng lại chúng trên hình học khác. Nó chứa loại nguyên công, dao của nguyên công, mọi tham số (các chiều sâu, chiều sâu cắt mỗi lớp, lượng chạy dao, các cầu vật liệu giữ chi tiết, các đoạn vào và ra dao, các đoạn vào dao theo đường nghiêng) và vật liệu phôi đang áp dụng. Các công thức được lưu trong thư viện công thức riêng của bạn, không lưu trong tài liệu.
 
-- **Lưu:** nhấp chuột phải vào một nguyên công trong trình duyệt và chọn **Save as Cut Recipe**. Nhập **Recipe name** và nhấp **Save**. Nếu tên đã có trong thư viện, chương trình sẽ hỏi trước khi thay thế công thức cắt đó.
+- **Lưu:** nhấp chuột phải vào một nguyên công trong khung Browser và chọn **Save as Cut Recipe**. Nhập **Recipe name** và nhấp **Save**. Nếu tên đã có trong thư viện, chương trình sẽ hỏi trước khi thay thế công thức cắt đó.
 - **Áp dụng:** nhấp chuột phải vào hàng **Operations** và chọn **Apply Cut Recipe…**. Chọn một công thức cắt, rồi nhấp **Apply to Current Pick** để thêm nguyên công trên mô hình hoặc hình học mà bạn đã chọn trước khi mở danh sách, hoặc **Apply to Stock** (áp dụng cho phôi). Nguyên công mới là một bước hoàn tác và chưa được tạo đường chạy dao cho đến khi bạn tạo nó.
 
 Một công thức bị từ chối, kèm thông báo nêu tên công thức, khi dao của nó không còn trong tài liệu, hoặc khi vật liệu của nó không phải là vật liệu đang áp dụng; mọi phép kiểm tra đối với một nguyên công mới cũng được áp dụng. Qua MCP, `save_cut_recipe`, `list_cut_recipes` và `apply_cut_recipe` làm việc tương tự. Trong cửa sổ đang mở, `save_cut_recipe`, `rename_cut_recipe` hoặc `delete_cut_recipe` của một tác tử sẽ chờ bạn cho phép ghi tệp.
@@ -87,7 +87,7 @@ Công thức này không giống với dữ liệu cắt của dao tia nước h
 
 ## Tạo đường chạy dao
 
-{{ <icon name="act-generate" /> }} **Generate** tính đường chạy dao và kiểm tra nó. Một nguyên công có thể ở một trong ba trạng thái (thể hiện bằng biểu tượng của nó trong trình duyệt):
+{{ <icon name="act-generate" /> }} **Generate** tính đường chạy dao và kiểm tra nó. Một nguyên công có thể ở một trong ba trạng thái (thể hiện bằng biểu tượng của nó trong khung Browser):
 
 - {{ <icon name="badge-never" /> }} **No toolpath yet:** (chưa có đường chạy dao) nguyên công chưa từng được tạo đường chạy dao.
 - {{ <icon name="badge-stale" /> }} **Stale:** (đã cũ) một thứ mà nó phụ thuộc vào (mô hình, phôi, dao, gốc tọa độ phôi hoặc thiết lập của chính nó) đã thay đổi kể từ khi nó được tạo. Hãy tạo lại.

@@ -30,7 +30,7 @@ Các giá trị chưa biết được đánh dấu EXAMPLE trong tệp mô tả 
    - WCS Z hướng từ chi tiết về phía trục chính (nằm ngang).
 
    Kiểm tra bộ ba trục của WCS trong khung nhìn trước khi xuất chương trình qua bộ hậu xử lý. Khi đó, bề mặt trên của chi tiết được gia công tới ở A90. Một nguyên công 3 trục tại A0 B0 cắt bề mặt của chi tiết đang hướng về phía trục chính.
-4. **Gốc tọa độ:** đặt gốc tọa độ WCS trên trục toạ độ B (tâm của bàn xoay) khi có thể, ví dụ tại tâm bề mặt trên của phôi. Phép kiểm tra xoay phôi đến góc cố định của riêng CamCraft giả định rằng đường trục A và đường trục B đi qua gốc tọa độ. Đầu ra `G43.4` không phụ thuộc vào điều đó: trò chơi giữ mũi dao theo gốc tọa độ phôi mà bạn đặt.
+4. **Gốc tọa độ:** đặt gốc tọa độ WCS trên trục quay B (tâm của bàn xoay) khi có thể, ví dụ tại tâm bề mặt trên của phôi. Phép kiểm tra xoay phôi đến góc cố định của riêng CamCraft giả định rằng đường trục A và đường trục B đi qua gốc tọa độ. Đầu ra `G43.4` không phụ thuộc vào điều đó: trò chơi giữ mũi dao theo gốc tọa độ phôi mà bạn đặt.
 
 ## Hậu xử lý
 
@@ -56,7 +56,7 @@ Sao chép tệp `.nc` vào thư mục mà trò chơi đọc chương trình từ
 
 Trước tiên hãy dùng các chương trình trong `docs/tester-kits/horizontal-ab-5axis-mms2/`. Chúng giữ mũi dao cách khối lập phương 100 mm ít nhất 10 mm và không bao giờ cắt. Đọc README của thư mục đó để biết mỗi chương trình làm gì.
 
-1. Đặt một khối lập phương 100 mm lên bàn, căn tâm trên trục toạ độ B. Dùng dao có đường kính tối đa 10 mm và chiều dài tối đa 80 mm.
+1. Đặt một khối lập phương 100 mm lên bàn, căn tâm trên trục quay B. Dùng dao có đường kính tối đa 10 mm và chiều dài tối đa 80 mm.
 2. Tại A0 B0, đặt G54 vào tâm bề mặt trên của khối lập phương. **Trong lần chạy đầu tiên, đặt G54 Y cao hơn bề mặt này 100 mm.** Khi đó mọi chuyển động đều diễn ra ở độ cao 100 mm phía trên khối lập phương.
 3. Chạy `indexed_faces.nc` ở chế độ **single block** với **mức override thấp cho tốc độ tiến dao và chạy dao nhanh**, nếu trò chơi có các chức năng này. Quan sát từng dòng lệnh trước khi bạn bắt đầu dòng tiếp theo.
 4. Khi lần chạy đầu tiên đạt yêu cầu, đặt G54 Y trở lại bề mặt và chạy lại chương trình. Sau đó chạy `tcp_cone.nc` theo cách tương tự.
@@ -79,7 +79,7 @@ Trước tiên hãy dùng các chương trình trong `docs/tester-kits/horizonta
 
 Hãy trả lời các câu hỏi này tại #7522. Mỗi câu trả lời sẽ làm thay đổi tệp mô tả máy, và một số câu làm thay đổi chương trình.
 
-1. Đường trục toạ độ A nằm ở đâu so với gốc tọa độ máy, và tâm bàn B nằm ở đâu? Mặt trên của bàn cao hơn tâm B bao nhiêu?
+1. Đường trục quay A nằm ở đâu so với gốc tọa độ máy, và tâm bàn B nằm ở đâu? Mặt trên của bàn cao hơn tâm B bao nhiêu?
 2. Bàn quay theo chiều nào với +A và với +B?
 3. Tốc độ chạy dao nhanh và tốc độ tiến dao cao nhất của X, Y, Z (mm/min) và của A và B (deg/min) là bao nhiêu?
 4. Việc thay dao diễn ra ở đâu? Z0 của máy nằm ở đâu: đó có phải là vị trí lùi dao, cách xa bàn máy không?

@@ -11,11 +11,11 @@ aliases = ["guide/operations-turning/"]
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Trang này là tài liệu tham chiếu cho các kiểu trong nhóm **Turning** của dải lệnh [nguyên công](@/guide/operations/_index.md): Tiện mặt đầu, Gia công thô biên dạng, Gia công tinh biên dạng, Gia công thô rãnh, Gia công tinh rãnh, Cắt đứt, Cắt ren, Vát mép, Tiện côn, Nhiều lượt, Tiện định hình và Tiện lỗ. Dải lệnh hiển thị chúng trong tài liệu máy tiện hoặc máy tiện phay (đầu dao động lực (live tooling)). Về bản thân các tab, xem trang đó; về ý nghĩa chung của một thông báo từ chối, xem [Đọc thông báo từ chối](@/guide/reference/refusals.md).
+Trang này là tài liệu tham chiếu cho các kiểu trong nhóm **Turning** của dải lệnh [nguyên công](@/guide/operations/_index.md): Tiện mặt đầu (Facing), Gia công thô biên dạng (Profile Rough), Gia công tinh biên dạng (Profile Finish), Gia công thô rãnh (Groove Rough), Gia công tinh rãnh (Groove Finish), Cắt đứt (Part), Cắt ren (Threading), Vát mép (Chamfer), Tiện côn (Taper), Nhiều lượt chạy dao (Multi-Pass), Tiện định hình (Form) và Tiện lỗ (Bore). Dải lệnh hiển thị chúng trong tài liệu máy tiện hoặc máy tiện phay (đầu dao động lực (live tooling)). Về bản thân các tab, xem trang đó; về ý nghĩa chung của một thông báo từ chối, xem [Đọc thông báo từ chối](@/guide/reference/refusals.md).
 
 > **Hai nghĩa của "máy tiện phay" (mill-turn).**
 >
-> - **Máy tiện phay (đầu dao động lực)**: máy tiện, hoặc trung tâm tiện đa nhiệm, còn phay được bằng các dao dẫn động trên đài dao, thường có trục toạ độ C và đôi khi có trục toạ độ Y. Đây là loại máy mà CamCraft gọi là **Mill-turn**: máy tích hợp sẵn `millturn.mch` (Multitasking 5-axis) và tab **Mill-turning** trên dải lệnh.
+> - **Máy tiện phay (đầu dao động lực)**: máy tiện, hoặc trung tâm tiện đa nhiệm, còn phay được bằng các dao dẫn động trên đài dao, thường có trục quay C và đôi khi có trục toạ độ Y. Đây là loại máy mà CamCraft gọi là **Mill-turn**: máy tích hợp sẵn `millturn.mch` (Multitasking 5-axis) và tab **Mill-turning** trên dải lệnh.
 > - **Tiện trên máy phay**: máy phay được dùng như máy tiện. Chi tiết quay trên trục chính máy phay, các dao tiện đứng trên bàn máy, và mỗi dao có gốc tọa độ phôi riêng. Chế độ gá đặt này dùng được qua MCP, theo nghiên cứu trong #2580. Nó cho phép tiện và nguyên công khoan đúng tâm, nhưng từ chối phay và khoan lỗ xuyên tâm. Giao diện và quy trình xuất chương trình hoàn chỉnh chưa có.
 >
 > Trong hướng dẫn này, "máy tiện phay" luôn có nghĩa là loại có đầu dao động lực.
@@ -32,7 +32,7 @@ Màu xanh dương thể hiện chuyển động của nguyên công; nét đứt
 - Gia công thô rãnh và Gia công tinh rãnh: quy tắc cho lưỡi dao kiểm tra theo bề rộng của lưỡi dao, không phải theo một đường tròn. Tất cả các trường hợp sau đều bị từ chối: điểm nằm bên trong bán kính thanh phôi hoặc nằm trước đầu tự do của thanh phôi một nửa bề rộng lưỡi dao; đường chạy dao nhanh cắt ngang qua thanh phôi; đường tiến dao có dải quét chạm vào chi tiết cộng lượng dư (khiến một cạnh bên của lưỡi dao đi xuyên qua thành rãnh); đường tiến dao không đi dọc theo chiều dài của lưỡi dao; và điểm trên đường chạy dao của lưỡi dao có cung tròn.
 - Cắt đứt giữ tâm mạch cắt, cả hai mặt bên của lưỡi dao và phần được chọn; phép kiểm tra mạch cắt cuối cùng chạy trên toàn bộ đường chạy dao. Tiện định hình giữ biên dạng đỉnh cong và đường cắt hướng tâm tại mỗi đáy lõm, còn thay đổi theo Z được di chuyển trong khoảng trống, không chạm vật liệu, tại bán kính đã chọn. Tiện móc lỗ nhận một bán kính trên đường tiếp cận hoặc rút ra hướng tâm giữa mũi dao đã định tâm và thành lỗ, và, tại bán kính mũi dao đã định tâm, nhận một giá trị Z dọc theo đường đi dọc trục. Tiện móc lỗ kiểm tra mũi dao, đầu dao và cán dao so với chi tiết, phôi thô và các đường cắt đã hoàn thành, và từ chối đường đi chéo mà nó không chứng minh được là an toàn. Phép kiểm tra toàn bộ mảnh cắt bao gồm cả đồ gá cố định và chấu kẹp đang quay, và khi post, phép kiểm tra này được lặp lại theo vị trí đồ gá hiện tại. Một điểm chọn nằm cạnh một bậc cục bộ có thể bị từ chối vì vùng bao khoảng hở của các loại gia công ngoài được tính theo hướng thận trọng.
 
-**Dao.** Mỗi loại nguyên công kiểm tra loại dao của nó: Tiện mặt đầu, Gia công thô biên dạng, Gia công tinh biên dạng, Vát mép, Côn và Nhiều lượt dùng mảnh cắt tiện; Gia công thô rãnh, Gia công tinh rãnh và Cắt đứt dùng lưỡi dao tiện rãnh; Cắt ren dùng mảnh cắt ren; Định hình dùng dao định hình; Tiện lỗ dùng cán dao tiện lỗ. Dao sai loại bị từ chối và thông báo nêu đích danh dao ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Bán kính mũi dao của mảnh cắt, bề rộng lưỡi dao, bề rộng và góc prôfin của mảnh cắt ren, cũng như bề rộng dải cắt và bán kính đỉnh cong của dao định hình được đặt trên dao, không đặt trên nguyên công.
+**Dao.** Mỗi loại nguyên công kiểm tra loại dao của nó: Tiện mặt đầu, Gia công thô biên dạng, Gia công tinh biên dạng, Vát mép, Tiện côn và Nhiều lượt chạy dao dùng mảnh cắt tiện; Gia công thô rãnh, Gia công tinh rãnh và Cắt đứt dùng lưỡi dao tiện rãnh; Cắt ren dùng mảnh cắt ren; Tiện định hình (Form) dùng dao định hình; Tiện lỗ (Bore) dùng cán dao tiện lỗ. Dao sai loại bị từ chối và thông báo nêu đích danh dao ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Bán kính mũi dao của mảnh cắt, bề rộng lưỡi dao, bề rộng và góc prôfin của mảnh cắt ren, cũng như bề rộng dải cắt và bán kính đỉnh cong của dao định hình được đặt trên dao, không đặt trên nguyên công.
 
 **Đường tâm trục chính.** Máy tiện lập trình mọi đường kính quanh trục Z thế giới thông qua gốc tọa độ phôi. Chi tiết có trục tròn xoay nghiêng so với Z thế giới, hoặc nằm lệch khỏi gốc tọa độ, quá mức mà bộ post có thể ghi vào chương trình thì bị từ chối, trước khi tạo đường chạy dao và một lần nữa tại bước post: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (trục tròn xoay của chi tiết không trùng với trục chính máy tiện: hãy căn trục tròn xoay của chi tiết theo Z thế giới và dời gốc tọa độ phôi lên đó).
 
@@ -45,7 +45,7 @@ Màu xanh dương thể hiện chuyển động của nguyên công; nét đứt
 **Không nằm trên trục chính mang phôi.** Bộ post máy tiện cho phôi quay đối với các loại tiện và đối với nguyên công Khoan trên đường tâm trục chính. Một loại phay gửi đến bộ post máy tiện bị từ chối ("a <kind> operation would be posted on the work spindle
 - ..."), trừ khi đường chạy dao của nó có khai báo góc C: đó là gia công bằng dao quay (live tool), trong đó dao quay và phôi được giữ trên trục C.
 
-## Tiện mặt đầu
+## Tiện mặt đầu (Facing)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -68,7 +68,7 @@ Chiều sâu cắt phải nhỏ hơn hai lần bán kính mũi dao của mảnh 
 
 **Các trường hợp từ chối thường gặp:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (chiều sâu cắt vượt quá tầm của mũi dao, hãy giảm chiều sâu cắt); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (tiện mặt đầu cần một cung tròn: bán kính mũi dao này chỉ là một điểm toán học, và một điểm không thể tiện mặt đầu); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (không có gì để tiện mặt đầu: mặt phẳng tiện mặt đầu nằm ngang hoặc cao hơn đỉnh của cả chi tiết và phôi); "the facing ladder would run ... stations - the stepdown is far too fine ..." (thang tiện mặt đầu có quá nhiều vị trí vì chiều sâu cắt quá nhỏ).
 
-## Gia công thô biên dạng
+## Gia công thô biên dạng (Profile Rough)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -94,7 +94,7 @@ Gia công thô biên dạng chấp nhận chi tiết tròn xoay có mặt côn v
 
 **Các trường hợp từ chối thường gặp:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown" (chiều sâu cắt vượt quá tầm của mũi dao: một viên bi có bán kính đó chỉ quét sạch được một lớp dày giới hạn, hãy giảm chiều sâu cắt); "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..." (giá trị lượng dư này lại thành phôi phải cắt bỏ: chính biên dạng thuộc về lượt gia công tinh); "nothing to turn - the height window holds no length of the bar" (không có gì để tiện: cửa sổ chiều cao không chứa đoạn nào của thanh phôi); "the roughing ladder holds no rung" (thang gia công thô không có bậc nào); "the roughing ladder would run ... radial rungs - the stepdown is far too ..." (thang gia công thô có quá nhiều bậc hướng tâm do chiều sâu cắt).
 
-## Gia công tinh biên dạng
+## Gia công tinh biên dạng (Profile Finish)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -116,7 +116,7 @@ Không có chiều sâu cắt: kiểu chạy chỉ gồm một lần chạy.
 
 **Các trường hợp từ chối thường gặp:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile" (gia công biên dạng cần một cung tròn: bán kính mũi dao này chỉ là một điểm toán học, và một điểm không thể chạy theo biên dạng); "nothing to turn - the height window holds no length of the bar" (không có gì để tiện: cửa sổ chiều cao không chứa đoạn nào của thanh phôi); "the turned profile has nothing to ride" (biên dạng tiện không có gì để chạy theo).
 
-## Gia công thô rãnh
+## Gia công thô rãnh (Groove Rough)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -140,7 +140,7 @@ Bề rộng lưỡi dao chính là mạch cắt: rãnh được cắt theo các 
 
 **Các trường hợp từ chối thường gặp:** "the window is ... long and the blade ... wide - narrower than the blade: a groove cannot fit where it was asked" (cửa sổ hẹp hơn lưỡi dao: rãnh không thể nằm vừa tại vị trí được yêu cầu); "a blade of width ... cuts no band ..." (lưỡi dao có bề rộng này không cắt được dải nào); "stock to leave of ... is stock to remove - the floor is the floor; negative leave is not a thing" (giá trị lượng dư này lại thành phôi phải cắt bỏ: đáy là đáy, không có lượng dư âm); "grooving needs a positive stepdown" (tiện rãnh cần chiều sâu cắt dương); "the center sweep would run more than ... passes - the blade is far too narrow for the window ..." (lượt quét các vị trí tâm cần quá nhiều lượt chạy dao: lưỡi dao quá hẹp so với cửa sổ).
 
-## Gia công tinh rãnh
+## Gia công tinh rãnh (Groove Finish)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -161,7 +161,7 @@ Bề rộng lưỡi dao chính là mạch cắt: rãnh được cắt theo các 
 
 **Các trường hợp từ chối thường gặp:** các trường hợp từ chối về cửa sổ và lưỡi dao của Gia công thô rãnh, và "nothing to groove - the height window holds no length of the bar" (không có gì để tiện rãnh: cửa sổ chiều cao không chứa đoạn nào của thanh phôi).
 
-## Cắt đứt
+## Cắt đứt (Part)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -194,7 +194,7 @@ Thẻ Bar feeder không tạo hình đường chạy dao nào: nó quy định n
 
 **Các lý do từ chối thường gặp:** "nothing to part - the parting plane stands off the end of the bar" (không có gì để cắt đứt - mặt phẳng cắt đứt nằm ngoài đầu thanh); "nothing to part - the parting plane stands in the air past the bar's top" (không có gì để cắt đứt - mặt phẳng cắt đứt nằm trong khoảng trống phía trên đỉnh thanh); "parting needs a positive stepdown" (cắt đứt cần chiều sâu cắt dương).
 
-## Cắt ren
+## Cắt ren (Threading)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -226,7 +226,7 @@ Nhân tính toán ren từ chối bước ren, chiều sâu hoặc lượng ti�
 
 **Các lý do từ chối thường gặp:** "nothing to thread - no valley ... down from the bar's surface stands in the window: threading cuts a MODELED thread ..." (không có gì để cắt ren - không có đáy rãnh nào thấp hơn bề mặt thanh nằm trong cửa sổ: cắt ren chỉ cắt ren ĐÃ DỰNG trong mô hình); "a ... wide insert does not fit a ... pitch - the V is wider than the groove it was asked to cut ..." (mảnh cắt quá rộng so với bước ren - hình chữ V rộng hơn rãnh cần cắt); "a thread ... deep on a bar of ... crest radius runs past the axis ..." (ren sâu đến mức vượt qua đường tâm của thanh, so với bán kính đỉnh ren của thanh); "a thread ... deep within its own tolerance ... has no valley that can be told from its crest - deepen the thread or tighten the tolerance" (chiều sâu ren nằm trong dung sai của chính nó nên không phân biệt được đáy ren với đỉnh ren - hãy tăng chiều sâu ren hoặc thu hẹp dung sai); "the bar's axis stands ... degrees off the spindle ..." (đường tâm của thanh lệch góc so với trục chính); "the thread would run more than ... turns ..." (ren sẽ chạy quá số vòng cho phép); "threading needs a positive pitch" (cắt ren cần bước ren dương) (hoặc chiều sâu, hoặc lượng tiến dao).
 
-## Vát mép
+## Vát mép (Chamfer)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -247,7 +247,7 @@ Nhân tính toán ren từ chối bước ren, chiều sâu hoặc lượng ti�
 
 **Các lý do từ chối thường gặp:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (trong cửa sổ này mô hình không phải là mặt vát mép với góc đã nêu - bề mặt của nó lệch khỏi mặt côn đã khai báo tại một vị trí; hãy dựng bề mặt đó trong mô hình hoặc thu hẹp cửa sổ vào đúng nó); "a chamfer of ... degrees is a face - facing is its own kind" (vát mép ở góc này là một mặt đầu - tiện mặt đầu là một loại nguyên công riêng); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (vát mép ở góc này là một mặt trụ - loại nguyên công này chỉ xử lý mặt côn).
 
-## Côn
+## Tiện côn (Taper)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -270,7 +270,7 @@ Các đường kính này là cam kết mà mô hình phải đáp ứng trong p
 
 **Các lý do từ chối thường gặp:** "the model is not the authored cone - its skin stands ... off the taper line at station ... ; rough the bar near it or profile the cone into the model" (mô hình không phải là mặt côn đã khai báo - bề mặt của nó lệch khỏi đường côn tại một vị trí; hãy gia công thô thanh đến gần đó hoặc dựng biên dạng mặt côn vào mô hình); "a diameter of ... is not a size - the taper's ends stand on the axis or ..." (đường kính này không phải là một kích thước hợp lệ - các đầu của mặt côn nằm trên đường tâm hoặc ...); "a taper that stands on the axis at both ends is a line, not a part ..." (mặt côn có cả hai đầu nằm trên đường tâm là một đường thẳng, không phải một chi tiết).
 
-## Nhiều lượt chạy dao
+## Nhiều lượt chạy dao (Multi-Pass)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -293,7 +293,7 @@ Các đường kính này là cam kết mà mô hình phải đáp ứng trong p
 
 **Các lý do từ chối thường gặp:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (tiện nhiều lượt mà không có lượt chạy tinh nào sẽ để lại phôi chưa cắt - lượt tinh mới là lượt tạo biên dạng); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (số lượt chạy gia công tinh như vậy là một chuỗi đánh bóng, không phải chương trình tiện - loại nguyên công này giới hạn số bậc); các lý do từ chối về chiều sâu cắt và lượng dư của Profile Rough.
 
-## Định hình
+## Tiện định hình (Form)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -315,7 +315,7 @@ Không có chiều sâu nào phải đặt: mô hình đã quy định nó, còn
 
 **Các lý do từ chối thường gặp:** "nothing to form - no surface stands ... down from the bar in this window ..." (không có gì để định hình - trong cửa sổ này không có bề mặt nào thấp hơn thanh); "a crown of radius ... is no arc at all - a flat floor is a wide blade ..." (đỉnh lồi với bán kính này hoàn toàn không phải là cung tròn - đáy phẳng là việc của lưỡi dao rộng); "a ... wide band is ground past the reach of its own ... crown ... grind narrower or crown shallower" (dải có bề rộng này được mài vượt quá tầm với của chính đỉnh lồi của nó - hãy mài hẹp hơn hoặc làm đỉnh lồi nông hơn); "the window holds ... formed surfaces - more than this kernel will program in one operation; split the window" (cửa sổ chứa nhiều bề mặt định hình hơn mức nhân tính toán này lập chương trình được trong một nguyên công; hãy chia cửa sổ); "the crown that fits the valley at station ... stands on the axis or through it - that is a hole, and holes are boring work" (đỉnh lồi khớp với đáy rãnh tại vị trí đó nằm trên đường tâm hoặc vượt qua đường tâm - đó là một lỗ, và lỗ là việc của tiện móc lỗ).
 
-## Tiện lỗ
+## Gia công lỗ (Bore)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**

@@ -19,7 +19,7 @@ Mọi công thức đều bắt đầu giống nhau: {{ <icon name="folder-open"
 
 ## Phay mặt đầu trên của phôi
 
-1. Trên trang **Stock**, chọn Box và dùng **Fit to Models** để khối phôi bao phủ chi tiết. Trước tiên, Fit to Models áp dụng trục toạ độ phôi, hình dạng, vị trí và góc xoay mà bạn đã soạn trên trang, vì vậy bạn không cần nhấp Apply trước đó. Mỗi bề mặt của khối hộp có lượng dư riêng: hãy cho mặt trên phần vật liệu thêm mà bạn muốn phay bỏ.
+1. Trên trang **Stock**, chọn Box và dùng **Fit to Models** để khối phôi bao phủ chi tiết. Trước tiên, Fit to Models áp dụng trục của phôi, hình dạng, vị trí và góc xoay mà bạn đã soạn trên trang, vì vậy bạn không cần nhấp Apply trước đó. Mỗi bề mặt của khối hộp có lượng dư riêng: hãy cho mặt trên phần vật liệu thêm mà bạn muốn phay bỏ.
 2. Tạo một dao phay đầu phẳng hoặc dao phay mặt đầu trong **Tools** > **New tool…**, lớn hơn bề rộng lượt chạy dao mà bạn muốn.
 3. Thêm **Face** trên thẻ **2D**. Nguyên công này cắt từ đỉnh phôi xuống đến đỉnh chi tiết, theo các bước 0.5 mm. Để thay đổi, dùng **Cut Z** và, trong **Levels**, dùng **Stepdown** trên **Heights**. Trên **Passes**, đặt **Stepover (Y spacing)**.
 4. Nhấp **Generate**, rồi **Simulate**: dao phải quét sạch toàn bộ đỉnh phôi. **Deviate** hiển thị phần vật liệu còn sót lại.
@@ -47,7 +47,7 @@ Xem thêm: [Gá đặt](@/guide/set-up/setups.md).
 
 ## Khoan và taro một mảng lỗ
 
-1. Thêm **Drill** trên thẻ **Drill**. Nhấp **Detect holes** để tìm các lỗ trong mô hình, hoặc tự chọn lỗ: nhấp **Pick holes** trên thẻ Geometry, rồi nhấp vào thành lỗ hoặc cạnh tròn của lỗ trong khung nhìn để thêm lỗ đó, và nhấp vào một lỗ trong danh sách để bỏ nó ra. Mỗi lần chọn là một bước hoàn tác. Các cú nhấp hoạt động trong chế độ chọn Models mặc định, và cú nhấp thứ hai của một lần nhấp đúp không bỏ lỗ ra lại. Nhấp **Stop picking holes** khi bạn đã chọn xong. Tiện lỗ (Bore) và ren (Thread) cũng có nút tương tự; qua MCP, `add_picked_hole` và `remove_picked_hole` làm việc tương tự.
+1. Thêm **Drill** trên thẻ **Drill**. Nhấp **Detect holes** để tìm các lỗ trong mô hình, hoặc tự chọn lỗ: nhấp **Pick holes** trên thẻ Geometry, rồi nhấp vào thành lỗ hoặc cạnh tròn của lỗ trong khung nhìn để thêm lỗ đó, và nhấp vào một lỗ trong danh sách để bỏ nó ra. Mỗi lần chọn là một bước hoàn tác. Các cú nhấp hoạt động trong chế độ chọn Models mặc định, và cú nhấp thứ hai của một lần nhấp đúp không bỏ lỗ ra lại. Nhấp **Stop picking holes** khi bạn đã chọn xong. Phay lỗ (Bore) và ren (Thread) cũng có nút tương tự; qua MCP, `add_picked_hole` và `remove_picked_hole` làm việc tương tự.
 2. Chọn chu trình (**Cycle**): khoan dấu tâm, khoan, khoan nhấp, khoan sâu hoặc taro. Với khoan nhấp, đặt **Peck depth**.
 3. Thêm một nguyên công cho mỗi dao: trước tiên là mũi khoan dấu tâm, sau đó là mũi khoan, rồi mũi taro (hoặc một nguyên công **Thread** trên thẻ **2D** để gia công bằng dao phay ren).
 4. **Generate** từng nguyên công, **Simulate**, rồi **Post**. Taro cứng cần một máy có khai báo hỗ trợ chức năng này; máy không có chức năng đó sẽ bị từ chối, kèm thông báo nêu đích danh.

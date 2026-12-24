@@ -41,7 +41,7 @@ Mỗi mục cho biết CamCraft dùng thuật ngữ đó như thế nào và li�
 
 **MCP.** Model Context Protocol. `camcraft-cli mcp` chạy CamCraft như một máy chủ MCP, nhờ đó một tác tử AI có thể điều khiển CamCraft không cần giao diện, thông qua chính các lệnh có thể hoàn tác mà cửa sổ ứng dụng sử dụng. Xem [Xuất chương trình qua post](@/guide/check-and-post/posting.md#headless-posting).
 
-**Máy tiện phay.** Trong CamCraft, đây là máy tiện (trung tâm tiện đa nhiệm) còn phay được bằng đầu dao động lực, thường trên trục toạ độ C, nên nó vừa phay vừa tiện trong một gá đặt. Chế độ Mill-turning trên nhóm Setup hiển thị cả nhóm nguyên công phay lẫn nhóm nguyên công tiện. Máy tích hợp sẵn là `millturn.mch` (Multitasking 5-axis). Từ tiếng Anh này đôi khi cũng được dùng để chỉ việc tiện trên máy phay, vốn là một kiểu gá đặt khác: xem mục đó. Xem [Gá đặt](@/guide/set-up/setups.md#machines).
+**Máy tiện phay.** Trong CamCraft, đây là máy tiện (trung tâm tiện đa nhiệm) còn phay được bằng đầu dao động lực, thường trên trục quay C, nên nó vừa phay vừa tiện trong một gá đặt. Chế độ Mill-turning trên nhóm Setup hiển thị cả nhóm nguyên công phay lẫn nhóm nguyên công tiện. Máy tích hợp sẵn là `millturn.mch` (Multitasking 5-axis). Từ tiếng Anh này đôi khi cũng được dùng để chỉ việc tiện trên máy phay, vốn là một kiểu gá đặt khác: xem mục đó. Xem [Gá đặt](@/guide/set-up/setups.md#machines).
 
 **Mô hình.** Lưới 3D, tệp STEP hoặc thiết kế SolidCraft (STL, OBJ, STEP, `.sc` hoặc `.solidcraft`) được nhập vào, mô tả chi tiết. Nhập mô hình bằng **Model** trên nhóm File. Xem [Lần chạy đầu tiên](@/guide/getting-started/first-run.md#a-first-toolpath).
 

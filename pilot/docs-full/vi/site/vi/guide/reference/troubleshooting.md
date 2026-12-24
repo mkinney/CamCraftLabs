@@ -235,7 +235,7 @@ Khi hậu xử lý và khi **Verify**, phép kiểm tra này được thực hi�
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Ý nghĩa.** Nguyên công phay hốc 2D, phay thích ứng 2D hoặc 2D Offset lấy nguồn từ phôi, chạy quanh Vật liệu của chi tiết được giữ lại, không thể đặt dao cắt ở bất kỳ đâu trong dải phôi sau khi đã tính các tùy chọn kiểm soát vùng và lượng dư chừa lại. Với dải phôi và chi tiết dạng chữ nhật, thông báo có kèm `(minimum side width <w>)`; các dải cong, lõm hoặc nhiều đảo không nêu chiều rộng đó. Mọi chiều dài đều tính theo đơn vị của tài liệu.
+**Ý nghĩa.** Nguyên công phay hốc 2D, phay thích ứng 2D hoặc 2D Offset lấy nguồn từ phôi, chạy quanh vật liệu của chi tiết được giữ lại, không thể đặt dao cắt ở bất kỳ đâu trong dải phôi sau khi đã tính các tùy chọn kiểm soát vùng và lượng dư chừa lại. Với dải phôi và chi tiết dạng chữ nhật, thông báo có kèm `(minimum side width <w>)`; các dải cong, lõm hoặc nhiều đảo không nêu chiều rộng đó. Mọi chiều dài đều tính theo đơn vị của tài liệu.
 
 **Cách khắc phục.** Dùng dao nhỏ hơn, tăng lề phôi trong phần gá đặt tại Setup > Stock, giảm lượng dư, hoặc thay vào đó cắt mặt ngoài của chi tiết bằng nguyên công phay biên dạng **2D Contour**.
 

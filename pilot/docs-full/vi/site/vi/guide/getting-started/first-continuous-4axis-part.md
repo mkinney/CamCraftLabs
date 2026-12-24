@@ -1,6 +1,6 @@
 +++
 title = "Chương trình 4 trục liên tục đầu tiên của bạn"
-description = "Thiết lập, hậu xử lý và chạy thử không cắt vào phôi một chương trình Rotary Parallel trên Tormach 770MX và microARC 4, với trục toạ độ A quay trong các chuyển động chạy theo lượng chạy dao."
+description = "Thiết lập, hậu xử lý và chạy thử không cắt vào phôi một chương trình Rotary Parallel trên Tormach 770MX và microARC 4, với trục quay A quay trong các chuyển động chạy theo lượng chạy dao."
 weight = 7
 +++
 
@@ -10,7 +10,7 @@ weight = 7
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Hướng dẫn này thực hiện một công việc nhỏ từ đầu đến cuối trên máy **Tormach 770MX** có bàn xoay **microARC 4**: một lượt chạy dao Rotary Parallel dọc theo một thanh tròn. Đây là gia công 4 trục *liên tục*: trục toạ độ A quay ngay trong nguyên công, và ở một số chuyển động theo lượng chạy dao, nó quay đồng thời với X, Y và Z. Đối với gia công *phân độ*, trong đó A dừng lại trước mỗi lần cắt, xem [Chi tiết 4 trục đầu tiên của bạn](@/guide/getting-started/first-4axis-part.md).
+Hướng dẫn này thực hiện một công việc nhỏ từ đầu đến cuối trên máy **Tormach 770MX** có bàn xoay **microARC 4**: một lượt chạy dao Rotary Parallel dọc theo một thanh tròn. Đây là gia công 4 trục *liên tục*: trục quay A quay ngay trong nguyên công, và ở một số chuyển động theo lượng chạy dao, nó quay đồng thời với X, Y và Z. Đối với gia công *phân độ*, trong đó A dừng lại trước mỗi lần cắt, xem [Chi tiết 4 trục đầu tiên của bạn](@/guide/getting-started/first-4axis-part.md).
 
 **Hãy chạy thử chương trình này trên không (không cắt vào phôi) trước khi dùng nó để cắt một thanh.** Hướng dẫn thực hiện một lần chạy trong trình mô phỏng PathPilot và một lần chạy không cắt vào phôi, không có thanh trong mâm cặp, rồi sau đó mới cắt. Hai lần chạy đó chứng minh điều mà một chương trình liên tục phải chứng minh trước tiên: bộ điều khiển đọc các từ lệnh A, các tốc độ tiến dao `G93` và lệnh trở về `G94` đúng như bộ hậu xử lý đã ghi.
 
@@ -48,7 +48,7 @@ Trục của thanh là trục toạ độ X, vì microARC 4 quay quanh X. Gốc 
 2. **Chọn bộ hậu xử lý.** Trong bảng duyệt dự án (browser) của CamCraft, nhấp vào hàng **Post** và chọn `Tormach PathPilot` trong danh sách.
 3. **Đặt đơn vị.** Nhấp {{ <icon name="tree-stock" /> }} **Stock** trên dải ribbon. Ở hàng **Units**, chọn **Inches**. Chương trình này bắt đầu bằng `G20`.
 
-Tệp mô tả máy khai báo bốn điều về trục toạ độ A. Hãy so sánh từng điều với máy của bạn trước khi tin cậy một chương trình:
+Tệp mô tả máy khai báo bốn điều về trục quay A. Hãy so sánh từng điều với máy của bạn trước khi tin cậy một chương trình:
 
 | Trong tệp mô tả máy | Giá trị | Thành phần sử dụng |
 |---|---|---|
@@ -65,7 +65,7 @@ Tốc độ A 360 độ mỗi phút là tốc độ mà trình mô phỏng PathP
 2. **Đặt phôi.** Trên trang Stock, chọn **Box**. Nhập **Length (X)** 2, **Width (Y)** 0.75 và **Height (Z)** 0.75, sau đó **X center** -1, **Y center** 0 và **Z bottom** -0.375. Nhấp **Apply**. Khối hộp này là đoạn thanh 2 in nhô ra khỏi chấu kẹp. Phôi dạng Cylinder luôn đứng dọc theo Z, nên nó không thể là một thanh nằm dọc theo X.
 3. **Kiểm tra gốc tọa độ phôi.** Nhấp {{ <icon name="tree-wcs" /> }} **Origin**. Giữ **X origin**, **Y origin** và **Z origin** (các giá trị gốc tọa độ) ở 0.
 
-Bạn không khai báo cho CamCraft bàn xoay nằm ở đâu. Một nguyên công dùng trục quay sẽ khớp trục tròn xoay (đường tâm của khối tròn xoay) từ mô hình, và trục tròn xoay đó phải nằm trên đường của trục toạ độ A của máy. Sau đó bộ hậu xử lý quay từng điểm quanh gốc tọa độ phôi. Vì vậy G54 Y0 và Z0 phải nằm trên đường mà bàn xoay quay quanh. Trên máy:
+Bạn không khai báo cho CamCraft bàn xoay nằm ở đâu. Một nguyên công dùng trục quay sẽ khớp trục tròn xoay (đường tâm của khối tròn xoay) từ mô hình, và trục tròn xoay đó phải nằm trên đường của trục quay A của máy. Sau đó bộ hậu xử lý quay từng điểm quanh gốc tọa độ phôi. Vì vậy G54 Y0 và Z0 phải nằm trên đường mà bàn xoay quay quanh. Trên máy:
 
 - Đặt G54 X0 tại mặt đầu ở đầu tự do của thanh.
 - Tìm đường tâm A theo Y: dùng đồng hồ so rà hai bên của một thanh tròn trong mâm cặp và lấy điểm giữa. Đặt G54 Y0 tại đó.
@@ -286,7 +286,7 @@ Việc từ chối không phải là lỗi trong dự án của bạn. Nó cho b
 
 Hãy chạy chương trình trong trình mô phỏng PathPilot trước khi chạy trên máy. PathPilot HUB của Tormach có trình mô phỏng 770MX.
 
-1. Khởi động trình mô phỏng 770MX. Trong phần cài đặt của PathPilot, bật trục toạ độ thứ 4. Bốn chuyển động thử đã được chạy với PathPilot v2.14.4 và loại trục thứ 4 là `4" 4th Axis`. Tài liệu microARC 4 của Tormach hướng dẫn các bước cho máy.
+1. Khởi động trình mô phỏng 770MX. Trong phần cài đặt của PathPilot, bật trục quay thứ 4. Bốn chuyển động thử đã được chạy với PathPilot v2.14.4 và loại trục thứ 4 là `4" 4th Axis`. Tài liệu microARC 4 của Tormach hướng dẫn các bước cho máy.
 2. Nhập T1 vào bảng dao, kèm theo chiều dài.
 3. Đặt G54 sao cho chương trình có đủ chỗ: Z0 là đường tâm A, và dao đi từ Z0.875 xuống thấp hơn Z0 một chút.
 4. Nạp `first-continuous-4axis-part.nc` và chạy.

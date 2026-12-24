@@ -35,16 +35,16 @@ Các phím tắt trên trang này được viết với Ctrl. Trên macOS, hãy 
   - Bàn phím dùng được trong cây: các phím mũi tên di chuyển qua các hàng, phím Left và Right thu gọn và mở rộng, phím Enter mở một hàng giống như khi nhấp chuột, còn F2 đổi tên một nhóm mô hình.
   - Các dao của tài liệu thuộc về cửa sổ **Tool library** - mở từ ô Tools trên ribbon, hoặc từ menu View của Browser này: cửa sổ liệt kê mọi dao và cho phép mở, sửa và xóa từng dao. Bên dưới một gá đặt, **Tools in this setup** liệt kê các dao mà các nguyên công của gá đặt đó sử dụng, kèm số hiệu dao.
   - Hàng Machine hiển thị **not set** kèm dấu cảnh báo khi gá đặt chưa có máy; nhấp vào sẽ mở trang máy.
-  - Khi chương trình chưa có nguyên công nào, một gợi ý ở cuối trình duyệt hiển thị "Setup first: machine, stock and work zero, then the operations in program order." (Trước tiên là gá đặt: máy, phôi và gốc tọa độ phôi, sau đó là các nguyên công theo thứ tự trong chương trình.)
-  - Cùng một trạng thái, số cảnh báo và số lần bị bộ hậu xử lý từ chối được hiển thị trong dải Properties, các nhãn dạng viên thuốc, hàng trong trình duyệt và dòng trạng thái. Nguyên công bị bộ hậu xử lý từ chối không bao giờ hiển thị "OK" hoặc "up to date" (đã cập nhật).
+  - Khi chương trình chưa có nguyên công nào, một gợi ý ở cuối khung Browser hiển thị "Setup first: machine, stock and work zero, then the operations in program order." (Trước tiên là gá đặt: máy, phôi và gốc tọa độ phôi, sau đó là các nguyên công theo thứ tự trong chương trình.)
+  - Cùng một trạng thái, số cảnh báo và số lần bị bộ hậu xử lý từ chối được hiển thị trong dải Properties, các nhãn dạng viên thuốc, hàng trong khung Browser và dòng trạng thái. Nguyên công bị bộ hậu xử lý từ chối không bao giờ hiển thị "OK" hoặc "up to date" (đã cập nhật).
 - **Ngăn thuộc tính** hiển thị trang của bất cứ thứ gì bạn đã chọn. Với một dao, ngăn này hiển thị các thiết lập của dao đó; việc duyệt thư viện dao được thực hiện trong cửa sổ **Tool library** riêng (xem [Dao](@/guide/set-up/tools.md)).
-- **Khung nhìn** hiển thị mô hình, phôi, các đường chạy dao và mô phỏng. Đó là khoảng trống mà các thẻ trình duyệt và thuộc tính chừa lại, và nó được vẽ bên dưới các thẻ đó. Nó không có thanh tab.
+- **Khung nhìn** hiển thị mô hình, phôi, các đường chạy dao và mô phỏng. Đó là khoảng trống mà các thẻ Browser và thuộc tính chừa lại, và nó được vẽ bên dưới các thẻ đó. Nó không có thanh tab.
 - **Thông báo** hiện dưới dạng các ô nhỏ ở góc dưới bên phải khung nhìn. Thông báo thông thường tự biến mất sau vài giây; thông báo từ chối hoặc cảnh báo vẫn còn cho đến khi bạn đóng nó. Lần xuất bị bộ hậu xử lý từ chối và lần nhập thất bại cũng được giữ lại trong thẻ **Issues**.
 - **Dải trạng thái** ở phía dưới hiển thị ba nhãn nhỏ ở bên phải: **đơn vị**, **gốc tọa độ phôi** mà bộ hậu xử lý của gá đặt sử dụng (ví dụ G54, hoặc `preset 1` trên bộ hậu xử lý Heidenhain) và **bộ hậu xử lý**. Di chuột lên một nhãn để đọc xem nó là gì. Dải này không hiển thị số nguyên công. **Regenerate all stale** chạy ở chế độ nền với một thẻ tiến trình và **Cancel**, và cửa sổ vẫn sử dụng được.
 
 ### Thẻ, thu gọn và nhãn dạng viên thuốc
 
-Trình duyệt, ngăn thuộc tính và các ngăn khác là những thẻ có góc bo tròn, cách nhau một khoảng nhỏ và có bóng mờ. Không gian làm việc chạy trên hệ thống quản lý bảng của SolidCraft: bạn có thể mở, đóng, thu gọn, đổi kích thước, xếp chồng và thả nổi một thẻ, và lưu cách bố trí thành một bố cục bảng (**View > Panels**). Các bố cục bảng được lưu bởi bản dựng cũ hơn sẽ được chuyển đổi khi nạp. Bố cục không chuyển đổi được sẽ bị từ chối kèm thông báo nêu tên của nó, và bố cục mặc định được giữ nguyên; việc nạp không bao giờ ghi lại tệp đã lưu, nên bản dựng cũ hơn vẫn đọc được tệp đó.
+Khung Browser, ngăn thuộc tính và các ngăn khác là những thẻ có góc bo tròn, cách nhau một khoảng nhỏ và có bóng mờ. Không gian làm việc chạy trên hệ thống quản lý bảng của SolidCraft: bạn có thể mở, đóng, thu gọn, đổi kích thước, xếp chồng và thả nổi một thẻ, và lưu cách bố trí thành một bố cục bảng (**View > Panels**). Các bố cục bảng được lưu bởi bản dựng cũ hơn sẽ được chuyển đổi khi nạp. Bố cục không chuyển đổi được sẽ bị từ chối kèm thông báo nêu tên của nó, và bố cục mặc định được giữ nguyên; việc nạp không bao giờ ghi lại tệp đã lưu, nên bản dựng cũ hơn vẫn đọc được tệp đó.
 
 Thu gọn một thẻ bên thì thẻ vẫn nằm tại chỗ dưới dạng dải tiêu đề của nó: tay nắm, tiêu đề kèm trạng thái bằng chữ, và một mũi tên mở rộng, ở đầu cột của nó và rộng bằng thẻ khi mở. Phần còn lại của cột được dành cho khung nhìn. Nhấp một lần vào mũi tên để mở lại thẻ ở đúng vị trí và kích thước cũ. Nhấp hoặc kéo trên dải đã thu gọn không chọn đối tượng và không xoay góc nhìn trong khung nhìn. Việc thu gọn là một trạng thái hiển thị: nó không phải là lệnh và không thêm gì vào Undo.
 
@@ -103,7 +103,7 @@ Khi mở tài liệu, camera được căn khung theo chi tiết và phôi vừa
 
 ### Chủ đề và trình đọc màn hình
 
-Ribbon, chú thích nhóm trên ribbon, các tab nguyên công và cây trình duyệt lấy kích thước và màu sắc từ chủ đề, nên chữ và biểu tượng hiển thị rõ ràng ở cả Horizon Day lẫn Teal Night. Các hàng trong cây trình duyệt, nút bật tắt hình con mắt của chúng và các hàng trong menu ngữ cảnh đều có nhãn trợ năng, nên trình đọc màn hình hoặc kiểm thử tự động có thể gọi tên chúng.
+Ribbon, chú thích nhóm trên ribbon, các tab nguyên công và cây Browser lấy kích thước và màu sắc từ chủ đề, nên chữ và biểu tượng hiển thị rõ ràng ở cả Horizon Day lẫn Teal Night. Các hàng trong cây Browser, nút bật tắt hình con mắt của chúng và các hàng trong menu ngữ cảnh đều có nhãn trợ năng, nên trình đọc màn hình hoặc kiểm thử tự động có thể gọi tên chúng.
 
 Danh sách chủ đề trên trang **Appearance** của **Settings** có **Dark** và **Light** đứng đầu, sau đó là các chủ đề tích hợp theo phong cách của SolidCraft, như Nord, Gruvbox, Tokyo Night và SolidCraft 95. Các danh sách chủ đề rút gọn (**View > Theme** và nút chủ đề trên ribbon) kết thúc bằng **More themes…**, mục này mở trang đó. Chủ đề thay đổi cửa sổ, menu và bảng điều khiển; khung nhìn 3D vẫn giữ nền của Dark hoặc Light, nên đường chạy dao, các chuyển động và cảnh báo hiển thị giống nhau ở mọi chủ đề. **Browse…** nạp một tệp chủ đề theo định dạng riêng của CamCraft hoặc theo định dạng chủ đề của SolidCraft. Chủ đề mà chế độ thị giác màu đang bật không đọc được sẽ bị từ chối ngay khi chọn, kèm thông báo nêu tên chủ đề đó ("theme not selected: ..."), và không có gì thay đổi.
 
@@ -137,7 +137,7 @@ Tab Issues có một hàng cho mỗi vấn đề đang mở. Mỗi hàng là m�
 | Nguyên công chỉ có các ghi chú về vào dao | **Show warnings** | Mở trang nguyên công |
 | Một gá đặt chưa có máy | **Choose machine** | Mở trang Machine của gá đặt đó |
 
-Nguyên công chưa từng được tạo đường chạy dao thì không có hàng; cây trình duyệt hiển thị nó là **never**. Các hàng đọc cùng một trạng thái nguyên công với cây trình duyệt, dải Properties và dòng trạng thái, nên bốn nơi này không bao giờ mâu thuẫn nhau. Thẻ này là nơi duy nhất cho biết lý do thất bại: khi một lần tạo thất bại, thẻ mở ra tại hàng tương ứng, còn dải Properties và hàng trong cây trình duyệt chỉ đến đó. Hàng về việc từ chối vẫn còn sau khi bạn sửa tài liệu, và có thêm dòng "The document has changed since." (tài liệu đã thay đổi kể từ đó). Hàng này biến mất khi một lần hậu xử lý thành công, khi bạn đóng cửa sổ **Post refused**, hoặc khi bạn mở hay bắt đầu một tài liệu khác.
+Nguyên công chưa từng được tạo đường chạy dao thì không có hàng; cây Browser hiển thị nó là **never**. Các hàng đọc cùng một trạng thái nguyên công với cây Browser, dải Properties và dòng trạng thái, nên bốn nơi này không bao giờ mâu thuẫn nhau. Thẻ này là nơi duy nhất cho biết lý do thất bại: khi một lần tạo thất bại, thẻ mở ra tại hàng tương ứng, còn dải Properties và hàng trong cây Browser chỉ đến đó. Hàng về việc từ chối vẫn còn sau khi bạn sửa tài liệu, và có thêm dòng "The document has changed since." (tài liệu đã thay đổi kể từ đó). Hàng này biến mất khi một lần hậu xử lý thành công, khi bạn đóng cửa sổ **Post refused**, hoặc khi bạn mở hay bắt đầu một tài liệu khác.
 
 ### Jobs
 
@@ -149,7 +149,7 @@ Thẻ Checks có ba hàng: **Collision**, **Machine travel** và **Fixture**. M�
 
 ### Nhãn Issues (Issues pill)
 
-Thu gọn hoặc đóng khung này, nó sẽ trở thành **Issues pill** ở góc dưới bên trái của khung nhìn. Nhãn này ghi "Issues", tiếp theo là một ký hiệu và các số đếm dưới dạng chữ, ví dụ "1 failed · 1 note". Một cửa sổ **Post refused** đang mở được đếm riêng là "refused" (bị từ chối), vì vậy số "failed" bằng số nguyên công bị lỗi và bị từ chối trong nhãn của trình duyệt đối tượng. Nhấp một lần vào nhãn để mở lại khung. Nút đóng của nhãn không xóa nó ("Issues cannot be cleared"): các vấn đề chỉ mất đi khi nguyên nhân của chúng được khắc phục.
+Thu gọn hoặc đóng khung này, nó sẽ trở thành **Issues pill** ở góc dưới bên trái của khung nhìn. Nhãn này ghi "Issues", tiếp theo là một ký hiệu và các số đếm dưới dạng chữ, ví dụ "1 failed · 1 note". Một cửa sổ **Post refused** đang mở được đếm riêng là "refused" (bị từ chối), vì vậy số "failed" bằng số nguyên công bị lỗi và bị từ chối trong nhãn của khung Browser. Nhấp một lần vào nhãn để mở lại khung. Nút đóng của nhãn không xóa nó ("Issues cannot be cleared"): các vấn đề chỉ mất đi khi nguyên nhân của chúng được khắc phục.
 
 <a id="a-first-toolpath"></a>
 

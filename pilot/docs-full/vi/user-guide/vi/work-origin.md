@@ -10,7 +10,7 @@ Mỗi gá đặt có một gốc tọa độ phôi (WCS). Đó là điểm mà c
 
 ## CamCraft cho biết gốc tọa độ nằm ở đâu
 
-- **Trang WCS** (nhấp vào hàng **WCS** của gá đặt trong trình duyệt). Dòng dưới tiêu đề cho biết bằng lời gốc tọa độ nằm ở đâu, ví dụ `G54 origin: top of stock, front-left corner - the program's zero point`.
+- **Trang WCS** (nhấp vào hàng **WCS** của gá đặt trong khung Browser). Dòng dưới tiêu đề cho biết bằng lời gốc tọa độ nằm ở đâu, ví dụ `G54 origin: top of stock, front-left corner - the program's zero point`.
 - **Phiếu công nghệ** có cùng nội dung mô tả đó trên dòng `origin:`, bên dưới các số WCS.
 - **Khung nhìn** vẽ gốc tọa độ dưới dạng bộ ba trục toạ độ WCS.
 

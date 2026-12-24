@@ -15,7 +15,7 @@ Trang này là tài liệu tham khảo cho các loại nguyên công trong nhóm
 
 Chiều dài tính bằng mm (inch trong tài liệu dùng inch), lượng chạy dao tính bằng mm/min (in/min). Các giá trị mặc định dưới đây là giá trị ban đầu của một nguyên công vừa được tạo: lượng chạy dao 1200, lượng chạy dao khi ăn dao dọc trục 300, bật phay thuận, chiều cao an toàn (clearance) 25 phía trên mặt trên của phôi, mặt trên tại đỉnh mô hình, đáy tại đáy mô hình, chiều sâu cắt mỗi lớp 5, bước dịch dao ngang 3 và, với loại nguyên công nào có, mặt phẳng lùi dao cao hơn mặt trên của phôi 10. Nguyên công được đổi loại vẫn giữ các số mà nó đã có. Pocket, 2D Adaptive và 2D Offset đặt kích thước đường xoắn ốc vào dao bằng 0.4 x bán kính dao khi được tạo cùng với một con dao.
 
-Mỗi loại nguyên công đều kiểm tra dao của mình. Phay mặt đầu (Face), biên dạng (Contour), phay hốc (Pocket), thích ứng (Adaptive), Offset, rãnh (Slot), rãnh phay trochoidal (Trochoidal slot), Circular và tiện lỗ (Bore) cắt bằng dao phay ngón đáy phẳng hoặc dao phay góc R; rãnh (Slot) có **Floor radius** (rãnh đáy tròn) cắt bằng dao phay ngón đầu cầu; chạy theo đường cong (Trace) và khắc (Engrave) dùng được mọi dao phay hoặc dao côn; V-Carve chỉ dùng dao vát mép (mũi V); Slot Undercut chỉ dùng dao phay rãnh chữ T, dao phay rãnh then, dao đuôi én hoặc dao lollipop. Dao sai loại bị từ chối và thông báo nêu đích danh dao đó ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), còn với tài liệu không có dao phù hợp, thông báo yêu cầu thêm một dao vào thư viện dao.
+Mỗi loại nguyên công đều kiểm tra dao của mình. Phay mặt đầu (Face), biên dạng (Contour), phay hốc (Pocket), thích ứng (Adaptive), Offset, rãnh (Slot), rãnh phay trochoidal (Trochoidal slot), Circular và phay lỗ (Bore) cắt bằng dao phay ngón đáy phẳng hoặc dao phay góc R; rãnh (Slot) có **Floor radius** (rãnh đáy tròn) cắt bằng dao phay ngón đầu cầu; chạy theo đường cong (Trace) và khắc (Engrave) dùng được mọi dao phay hoặc dao côn; V-Carve chỉ dùng dao vát mép (mũi V); Slot Undercut chỉ dùng dao phay rãnh chữ T, dao phay rãnh then, dao đuôi én hoặc dao lollipop. Dao sai loại bị từ chối và thông báo nêu đích danh dao đó ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), còn với tài liệu không có dao phù hợp, thông báo yêu cầu thêm một dao vào thư viện dao.
 
 Dùng Ctrl+click để tạo một lựa chọn feature từ nhiều cạnh. CamCraft chấp nhận cạnh đầu tiên ngay cả khi riêng cạnh đó không xác định được một vùng; **Generate** kiểm tra lựa chọn đã hoàn chỉnh. Hàng Boundary đang chờ chọn sẽ nhận bề mặt và cạnh, bất kể chế độ chọn trên thanh công cụ. Đường biên hở của nó có thể chứa các chuỗi riêng biệt, giữ lại vùng nằm giữa chúng. Các chuỗi cắt nhau, chạm nhau hoặc không rõ ràng bị từ chối; biên dạng (Contour) vẫn chỉ chạy theo một chuỗi biên hở. Đường biên Include và Exclude phải luôn khép kín. Đường biên Include hoặc Exclude cũng có thể là một chuỗi khép kín hoặc cả một lớp của bản phác thảo DXF đã đặt. Chuỗi hở ở đó bị từ chối và thông báo nêu đích danh chuỗi đó ("an include / exclude boundary must close - its picks spell an open chain; use it as the open boundary instead").
 
@@ -35,7 +35,7 @@ Với [2D Chamfer (vát mép)](#2d-chamfer), một chuỗi vẽ không cho phép
 
 ## Lượng dư phôi ở đáy (Floor stock)
 
-Trên **Heights** trong **Face**, **Biên dạng 2D** hoặc **Phay hốc 2D**, đặt **Lượng dư phôi ở đáy (Floor stock)** để điều chỉnh tầng cắt cuối cùng. Giá trị dương để lại vật liệu phía trên **Bottom Z** hoặc **Cut Z**. Giá trị âm cắt xuống dưới chiều cao đó ở nơi các kiểm tra chi tiết, phôi và đồ gá cho phép. Khi giá trị bằng không, các tầng cắt thông thường được giữ nguyên. **Stock to leave** vẫn đặt lượng dư hướng tâm trên thành. CamCraft từ chối tầng cuối nằm ngang bằng hoặc cao hơn **Top Z** của nguyên công. Với lượng dư **Face** khác không, hãy bật **Stage down to Cut Z** và đặt **Top Z** cùng **Stepdown**. **Top Z** cho CamCraft một giới hạn rõ ràng cho đường cắt cuối. Với **Face** một mặt phẳng mà không có **Top Z**, hãy để **Lượng dư phôi ở đáy (Floor stock)** bằng không.
+Trên **Heights** trong **Face**, **Biên dạng 2D (Contour)** hoặc **Phay hốc 2D (Pocket)**, đặt **Lượng dư phôi ở đáy (Floor stock)** để điều chỉnh tầng cắt cuối cùng. Giá trị dương để lại vật liệu phía trên **Bottom Z** hoặc **Cut Z**. Giá trị âm cắt xuống dưới chiều cao đó ở nơi các kiểm tra chi tiết, phôi và đồ gá cho phép. Khi giá trị bằng không, các tầng cắt thông thường được giữ nguyên. **Stock to leave** vẫn đặt lượng dư hướng tâm trên thành. CamCraft từ chối tầng cuối nằm ngang bằng hoặc cao hơn **Top Z** của nguyên công. Với lượng dư **Face** khác không, hãy bật **Stage down to Cut Z** và đặt **Top Z** cùng **Stepdown**. **Top Z** cho CamCraft một giới hạn rõ ràng cho đường cắt cuối. Với **Face** một mặt phẳng mà không có **Top Z**, hãy để **Lượng dư phôi ở đáy (Floor stock)** bằng không.
 
 Các dự án cũ và công thức cắt không lưu **Lượng dư phôi ở đáy (Floor stock)** được nạp với giá trị không. Thư viện có chứa bất kỳ lượng dư nào khác số không thì dùng công thức cắt phiên bản 2. CamCraft phiên bản cũ hơn từ chối cả thư viện chừng nào trong đó còn công thức có lượng dư khác số không. Thư viện chỉ có các lượng dư bằng số không thì dùng phiên bản 1.
 
@@ -76,7 +76,7 @@ Trên **Passes**, bật **Arc turns at row ends** để bo tròn các đoạn qu
 
 <a id="2d-contour"></a>
 
-## Biên dạng 2D
+## Biên dạng 2D (Contour)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -98,7 +98,7 @@ Trên **Passes**, bật **Arc turns at row ends** để bo tròn các đoạn qu
 - **Các dải hướng tâm:** dải gia công thô cắt tại `S + A`, mỗi lượt gia công tinh `i` (`1..=N`) cắt tại `S + A * ((N - i) / N)` sao cho lượt gia công tinh cuối cùng dừng tại `S`, và mỗi lượt tinh lặp chạy lại đường chạy dao cuối cùng trên thành tại `S`. Giá trị **Stock to leave** (`S`) cuối cùng được giữ lại trên thành và đáy. Ví dụ, `S = 0` mm, `A = 0.30` mm, `N = 2` và `1` lượt tinh lặp cho lượng dư của các dải là `0.30, 0.15, 0, 0` mm: dải gia công thô để lại `0.30` mm, lượt gia công tinh 1 để lại `0.15` mm, lượt gia công tinh 2 cắt đến `0` mm (`S`), và lượt tinh lặp chạy lại đường chạy dao trên thành ở `0` mm đó. Với `S = 0.10` mm và cùng `A`, `N` và lượt tinh lặp, lượng dư của mọi dải đều tăng thêm `0.10` mm (`0.40, 0.25, 0.10, 0.10`) và còn lại `0.10` mm lượng dư để lại trên phôi; lượng dư gia công tinh `A` là phần vật liệu nằm giữa dải gia công thô và `S`, không phải lượng dư cuối cùng trên phôi.
 - **Finish feed** (tốc độ tiến dao tinh): khi được bật, **Override finish feed** (nhóm Tool and cutting data, tức dao và chế độ cắt) sao chép giá trị **Feed** hiện tại vào **Finish feed**, rồi giữ giá trị này độc lập với các lần sửa **Feed** sau đó; khi bỏ chọn, các lượt gia công tinh và lượt tinh lặp lại kế thừa **Feed**. Giá trị ghi đè vẫn được lưu trong nguyên công khi trình tự gia công tinh đang tắt.
 - **Đường dẫn vào/ra, lùi dao và từ chối:** mọi dải đều dùng lại thiết lập đường dẫn vào/ra của nguyên công và lùi dao về mặt phẳng an toàn giữa các dải hướng tâm. Các hạn chế hiện có về bù bán kính dao (G41/G42) vẫn áp dụng, và nếu một dải về sau không thể cắt sạch, nguyên công bị từ chối kèm theo tên.
-- **Khi nào dùng nguyên công riêng:** hãy dùng nguyên công gia công thô và nguyên công tinh riêng khi gia công tinh cần dao khác hoặc cách vào dao khác, và dùng một lượt tinh **Phay hốc 2D** riêng cho việc dọn hốc thay vì lặp lại đường chạy dao dọn vùng. Apply gửi các giá trị qua cùng thao tác chỉnh sửa có thể hoàn tác như MCP, và giá trị không hợp lệ bị từ chối kèm theo tên.
+- **Khi nào dùng nguyên công riêng:** hãy dùng nguyên công gia công thô và nguyên công tinh riêng khi gia công tinh cần dao khác hoặc cách vào dao khác, và dùng một lượt tinh **Phay hốc 2D (Pocket)** riêng cho việc dọn hốc thay vì lặp lại đường chạy dao dọn vùng. Apply gửi các giá trị qua cùng thao tác chỉnh sửa có thể hoàn tác như MCP, và giá trị không hợp lệ bị từ chối kèm theo tên.
 
 Với biên dạng DXF đã được đặt, mỗi chuỗi phác thảo hở có lựa chọn **Centerline** (đường tâm), **Left** hoặc **Right** trong **Per-chain overrides**. Left và Right đặt tâm dao cách chuỗi một khoảng bằng bán kính dao cộng **Stock to leave**. Đối tượng cơ bản đầu tiên theo thứ tự nhập thuộc chuỗi sẽ xác định hướng của chuỗi. Các đối tượng trực tiếp đứng trước các INSERT đã bung; các đối tượng riêng của một block đứng trước các INSERT lồng bên trong. Phép đối xứng gương được áp dụng trước lựa chọn này. Các đối tượng cơ bản có hướng lẫn lộn thì không có một hướng vẽ duy nhất, vì vậy hãy kiểm tra các điểm đầu mút được báo và bản xem trước. Left và Right dùng hướng đó sau khi áp dụng **Reverse**; thay đổi thiết lập phay thuận của nguyên công sẽ đổi chiều cắt, không đổi phía vật lý đã chọn. Centerline giữ nguyên cách chạy dao hiện có ngay trên chuỗi. Lựa chọn Left/Right tường minh được ưu tiên hơn thiết lập Side của nguyên công đối với chuỗi đó. Các chuỗi phác thảo kín vẫn giữ các lựa chọn Auto, Inside và Outside.
 
@@ -174,7 +174,7 @@ Một danh sách chọn có thể chứa cả vòng kín lẫn đoạn hở. Khi
 
 **Chiều cao bắt đầu tiến dao.** Nhóm **Feed start** trên tab Lead in / Lead out (vào dao / ra dao), nơi ăn dao dọc trục chuyển từ chạy dao nhanh sang tốc độ tiến dao, chỉ được nguyên công biên dạng 2D Contour và nguyên công phay hốc 2D Pocket đọc. Mọi loại nguyên công khác từ chối chiều cao được chỉ định, thông báo nêu đích danh (`only 2D Contour and 2D Pocket read the feed-start height - set it to Auto for this operation`). **Auto** vẫn được chấp nhận ở mọi loại. Dự án được lưu bằng bản phát hành trước với chiều cao chỉ định trên loại nguyên công khác sẽ mở ra với chiều cao được đọc là Auto, kèm ghi chú khi tải nêu tên nguyên công.
 
-## Phay hốc 2D
+## Phay hốc 2D (Pocket)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -442,7 +442,7 @@ Khi bật **Entry positions (pre-drilled)**, nguyên công rãnh (Slot) ăn dao 
 
 **Extend past A** và **Extend past B** cho lượt chạy dao đi quá mỗi đầu, dọc theo chiều dài rãnh. Các giá trị phải hữu hạn và không âm. Các đoạn kéo dài vẫn phải qua các bước kiểm tra đối với chi tiết gia công. Đoạn kéo dài vào phần vật liệu cần giữ lại sẽ chặn việc post.
 
-## Rãnh phay trochoidal
+## Rãnh phay trochoidal (Trochoidal slot)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -597,7 +597,7 @@ Chưa có ví dụ nào trong danh mục.
 
 <a id="2d-chamfer"></a>
 
-## Vát mép 2D
+## Vát mép 2D (Chamfer)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -709,7 +709,7 @@ Với kiểu ra dao **Perpendicular**, vòng cuối của mỗi tầng rời th�
 
 **Các trường hợp từ chối thường gặp:** "thread milling needs at least one hole" (phay ren cần ít nhất một lỗ); "a thread mill needs a positive pitch to time its helix against" (dao phay ren cần bước ren dương để định nhịp cho đường xoắn ốc của nó); "infeed must sit between 0 and the ... mm thread depth this pitch stands at" (lượng lấn dao phải nằm trong khoảng từ không đến chiều sâu ren ứng với bước ren này); "the thread at (...) reaches into the step ..." (ren tại vị trí đó vươn vào bậc); "the step above the thread at (...) stands inside the thread's ... mm major diameter ..." (bậc phía trên ren nằm lấn vào trong đường kính ngoài của ren).
 
-## Khoan
+## Khoan (Drill)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -750,13 +750,13 @@ Chu trình **Bore** (chu trình tiện móc lỗ được khai triển thành c�
 
 Việc phát hiện lỗ giữ riêng các lỗ đồng trục nằm trên những tấm tách biệt. Hai lỗ tiện thẳng hàng với nhau qua một khoang kín (khoang có thành rộng hơn các thành ở mỗi bên của nó, nên dù từ đầu nào cũng không có dao thẳng nào với tới được) là hai lỗ, mỗi lỗ là lỗ kín tại khoang đó, chứ không phải một lỗ xuyên có bậc đi ngang qua khoảng trống.
 
-Trên các nguyên công Khoan, Tiện lỗ và Ren, mỗi nhóm Start point (điểm bắt đầu) và Exit point (điểm ra dao) có một nút **Pick**: nhấp vào một lỗ sẽ ghi tâm của lỗ đó. Nhấp mà không trúng lỗ nào thì không ghi gì, và dòng trạng thái cho biết điều đó. Nguyên công Khoan có taro (**Tap (rigid)**, **Tap (floating holder)**, hoặc Auto với mũi taro) từ chối lỗ chưa được khoan bởi bất cứ thứ gì. CamCraft đọc phôi thô bên trong vòng tròn đường kính trong của ren từ đỉnh xuống đến điểm thấp nhất của mũi taro, và ở chỗ phôi thô cản đường thì đọc phần phôi mà các nguyên công trước đó của gá đặt để lại. Lỗ vẫn còn kín bị từ chối, kèm thông báo nêu đích danh lỗ đó, cùng vị trí của nó, độ cao đang cản đường và đường kính trong của ren cần khoan: "add a drilling operation of at least the ... mm minor diameter, deeper than the tap, before the tap" (thêm một nguyên công khoan có đường kính tối thiểu bằng đường kính trong của ren, sâu hơn mũi taro, trước khi taro). Nếu trước đó không có gì được cắt, hoặc không đọc được một chương trình chạy trước, thì lỗ được tính là chưa mở. Gá đặt không có phôi không bao giờ được coi là khoảng trống, nên ở đó chỉ chương trình chạy trước mới có thể mở lỗ. Di chuyển nguyên công Khoan ra sau nguyên công taro sẽ đánh dấu nguyên công taro là đã lỗi thời.
+Trên các nguyên công Khoan (Drill), Phay lỗ (Bore) và Ren (Thread), mỗi nhóm Start point (điểm bắt đầu) và Exit point (điểm ra dao) có một nút **Pick**: nhấp vào một lỗ sẽ ghi tâm của lỗ đó. Nhấp mà không trúng lỗ nào thì không ghi gì, và dòng trạng thái cho biết điều đó. Nguyên công Khoan có taro (**Tap (rigid)**, **Tap (floating holder)**, hoặc Auto với mũi taro) từ chối lỗ chưa được khoan bởi bất cứ thứ gì. CamCraft đọc phôi thô bên trong vòng tròn đường kính trong của ren từ đỉnh xuống đến điểm thấp nhất của mũi taro, và ở chỗ phôi thô cản đường thì đọc phần phôi mà các nguyên công trước đó của gá đặt để lại. Lỗ vẫn còn kín bị từ chối, kèm thông báo nêu đích danh lỗ đó, cùng vị trí của nó, độ cao đang cản đường và đường kính trong của ren cần khoan: "add a drilling operation of at least the ... mm minor diameter, deeper than the tap, before the tap" (thêm một nguyên công khoan có đường kính tối thiểu bằng đường kính trong của ren, sâu hơn mũi taro, trước khi taro). Nếu trước đó không có gì được cắt, hoặc không đọc được một chương trình chạy trước, thì lỗ được tính là chưa mở. Gá đặt không có phôi không bao giờ được coi là khoảng trống, nên ở đó chỉ chương trình chạy trước mới có thể mở lỗ. Di chuyển nguyên công Khoan ra sau nguyên công taro sẽ đánh dấu nguyên công taro là đã lỗi thời.
 
-Khoan, Tiện lỗ và Ren không còn báo lẹm dao ở mọi chuyển động khi một lỗ kín có đáy mỏng nằm trên một khoảng hở phía dưới và dao lọt vừa lỗ. Đáy mỏng không còn làm khoảng hở bên dưới hiện ra như một thành của lỗ. Một thành nằm trong lỗ, chẳng hạn mặt phẳng của lỗ tiện hình chữ D, hoặc một lỗ trên mô hình hẹp hơn lỗ đã khai báo, vẫn chặn việc xuất mã.
+Khoan (Drill), Phay lỗ (Bore) và Ren (Thread) không còn báo lẹm dao ở mọi chuyển động khi một lỗ kín có đáy mỏng nằm trên một khoảng hở phía dưới và dao lọt vừa lỗ. Đáy mỏng không còn làm khoảng hở bên dưới hiện ra như một thành của lỗ. Một thành nằm trong lỗ, chẳng hạn mặt phẳng của lỗ hình chữ D, hoặc một lỗ trên mô hình hẹp hơn lỗ đã khai báo, vẫn chặn việc xuất mã.
 
 **Các trường hợp từ chối thường gặp:** "no holes to drill" (không có lỗ nào để khoan); "the tip meets steel ... past the mouth, short of the ... mm asked - ... match the depth and size to the model" (mũi dao gặp thép sau miệng lỗ, chưa đạt chiều sâu yêu cầu - hãy chỉnh chiều sâu và kích thước khớp với mô hình); "tap leaves no thread core" (mũi taro không chừa lại lõi ren); taro vào một lỗ chưa được khoan.
 
-## Tiện lỗ
+## Gia công lỗ (Bore)
 
 <!-- catalog:examples:start -->
 **Các ví dụ**
@@ -766,7 +766,7 @@ Khoan, Tiện lỗ và Ren không còn báo lẹm dao ở mọi chuyển động
 
 {{ <icon name="op-bore" /> }} ![Hình chiếu nội suy tròn bên trong một lỗ.](../../../operation-paths.svg#Bore)
 
-**Dùng cho:** phá thô và gia công tinh một lỗ bằng dao phay ngón nhỏ hơn lỗ. Chiến lược **Rings** cắt các lỗ rộng theo những vòng đồng tâm, từng tầng một: ở mỗi tầng, dao ăn xuống tại tâm, các đường quét hướng tâm mở từng dải vòng, và vòng cuối cùng gia công tinh thành lỗ. Chiến lược **Helical** cắt một lỗ bậc hoặc một lỗ có đường kính tối đa gấp đôi đường kính dao mà không ăn dao dọc trục (xem bên dưới). Hãy chọn nguyên công Tiện lỗ thay vì chu trình tiện móc lỗ của nguyên công Khoan khi không có cán dao tiện lỗ đúng kích thước.
+**Dùng cho:** phá thô và gia công tinh một lỗ bằng dao phay ngón nhỏ hơn lỗ. Chiến lược **Rings** cắt các lỗ rộng theo những vòng đồng tâm, từng tầng một: ở mỗi tầng, dao ăn xuống tại tâm, các đường quét hướng tâm mở từng dải vòng, và vòng cuối cùng gia công tinh thành lỗ. Chiến lược **Helical** cắt một lỗ bậc hoặc một lỗ có đường kính tối đa gấp đôi đường kính dao mà không ăn dao dọc trục (xem bên dưới). Hãy chọn nguyên công Phay lỗ (Bore) thay vì chu trình tiện móc lỗ của nguyên công Khoan (Drill) khi không có cán dao tiện lỗ đúng kích thước.
 
 **Chọn:** các lỗ, được tìm bằng **Detect holes**.
 
@@ -782,13 +782,13 @@ Khoan, Tiện lỗ và Ren không còn báo lẹm dao ở mọi chuyển động
 
 **Pass starts at** đặt thứ tự của các vòng ở mỗi tầng. **Auto** cắt từ tâm ra ngoài và kết thúc trên thành lỗ. Lỗ không có thành trong, nên **Inside** cho cùng thứ tự đó. **Outside** cắt vòng sát thành trước rồi đi dần vào tâm. Mỗi tầng vẫn bắt đầu bằng việc ăn xuống tại tâm.
 
-**Các trường hợp từ chối thường gặp:** "boring needs at least one hole" (tiện lỗ cần ít nhất một lỗ); "clearance plane below a hole entry" (mặt phẳng an toàn thấp hơn điểm vào dao của một lỗ).
+**Các trường hợp từ chối thường gặp:** "boring needs at least one hole" (nguyên công Phay lỗ (Bore) cần ít nhất một lỗ); "clearance plane below a hole entry" (mặt phẳng an toàn thấp hơn điểm vào dao của một lỗ).
 
 Với lỗ kín, khoảng cách giữa các vòng được tính theo tầm với của dao tại đáy, nhờ đó dao phay bo góc không để lại gờ sót trên đáy ở phía trong. Lỗ nhỏ chỉ giữ một vòng khi các dải đáy của vòng đó gặp nhau. Phương án cần hơn 4,096 (bốn nghìn không trăm chín mươi sáu) vòng sẽ bị từ chối trước khi tạo đường chạy dao; hãy xem lại kích thước lỗ và dao.
 
-Trang tiện lỗ (Bore) có nhóm **Entry**: ăn dao dọc trục (mặc định), **Ramp** hoặc **Helix**. Góc đường nghiêng và góc đường xoắn ốc khi tiếp cận giới hạn mỗi lần đi xuống. Kiểu vào dao theo đường nghiêng hoặc đường xoắn ốc dùng được cả với lỗ chỉ rộng hơn dao 0.025 mm. Kiểu vào dao Arc bị từ chối, và thông báo nêu đích danh kiểu này.
+Trang Phay lỗ (Bore) có nhóm **Entry**: ăn dao dọc trục (mặc định), **Ramp** hoặc **Helix**. Góc đường nghiêng và góc đường xoắn ốc khi tiếp cận giới hạn mỗi lần đi xuống. Kiểu vào dao theo đường nghiêng hoặc đường xoắn ốc dùng được cả với lỗ chỉ rộng hơn dao 0.025 mm. Kiểu vào dao Arc bị từ chối, và thông báo nêu đích danh kiểu này.
 
-Kiểu vào dao **Ramp** của tiện lỗ (Bore) đi zíc zắc dọc theo lượt quét hướng tâm đầu tiên. Nếu không đặt góc vào dao thì góc là 3 độ. Góc của đoạn nối được đặt riêng không làm đường vào dốc hơn. Nếu lượt quét quá ngắn, đường chạy dao ghi rõ rằng nó thay bằng ăn dao dọc trục ở tốc độ tiến dao ăn dọc trục; lần đi xuống lại một vòng cũng được nêu trong các ghi chú vào dao.
+Kiểu vào dao **Ramp** của Phay lỗ (Bore) đi zíc zắc dọc theo lượt quét hướng tâm đầu tiên. Nếu không đặt góc vào dao thì góc là 3 độ. Góc của đoạn nối được đặt riêng không làm đường vào dốc hơn. Nếu lượt quét quá ngắn, đường chạy dao ghi rõ rằng nó thay bằng ăn dao dọc trục ở tốc độ tiến dao ăn dọc trục; lần đi xuống lại một vòng cũng được nêu trong các ghi chú vào dao.
 
 ### Chiến lược Helical
 

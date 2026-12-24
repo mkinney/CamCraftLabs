@@ -13,9 +13,9 @@ aliases = ["guide/setups/"]
 
 Một gá đặt chứa phôi, gốc tọa độ phôi, máy, bộ hậu xử lý, đồ gá và dao cho một lần kẹp. **Create first setup** (Setup > Setups) biến phôi và gốc tọa độ phôi của tài liệu thành một gá đặt tường minh. **New setup** thêm một gá đặt khác. Một gá đặt trống không có máy được kế thừa sẽ dùng máy **Set as default** của Machines Library. Các nguyên công bị lỗi và bị tạm tắt (suppressed) vẫn được tính. **Issues** giải thích các giá trị mặc định bị bỏ qua hoặc bị từ chối trong khi gá đặt nằm trong dự án đang mở và chưa có máy.
 
-## Gá đặt trong trình duyệt
+## Gá đặt trong khung Browser
 
-Mỗi gá đặt xuất hiện trong trình duyệt. Nhấp vào dòng của chính gá đặt {{ <icon name="tree-setup" /> }} để mở trang **Settings** của nó: nó có phải là gá đặt đang hoạt động hay không, phôi của nó lấy từ đâu, chi tiết được căn chỉnh thế nào và nhãn WCS mà bộ hậu xử lý ghi ra. Bên dưới là các dòng của gá đặt:
+Mỗi gá đặt xuất hiện trong khung Browser. Nhấp vào dòng của chính gá đặt {{ <icon name="tree-setup" /> }} để mở trang **Settings** của nó: nó có phải là gá đặt đang hoạt động hay không, phôi của nó lấy từ đâu, chi tiết được căn chỉnh thế nào và nhãn WCS mà bộ hậu xử lý ghi ra. Bên dưới là các dòng của gá đặt:
 
 - {{ <icon name="tree-wcs" /> }} **WCS:** gốc tọa độ phôi của gá đặt.
 - {{ <icon name="tree-stock" /> }} **Stock:** phôi của gá đặt.
@@ -25,15 +25,15 @@ Mỗi gá đặt xuất hiện trong trình duyệt. Nhấp vào dòng của ch�
 - {{ <icon name="tree-fixture" /> }} **Fixtures:** ê tô, kẹp và các đồ gá kẹp khác, được nhập vào hoặc đặt từ thư viện đồ gá. Xem [Gá kẹp và đồ gá](@/guide/set-up/workholding.md).
 - {{ <icon name="tools" /> }} **Tool list:** các dao mà nguyên công của gá đặt này sử dụng, theo thứ tự thay dao.
 
-![Tổng quan gá đặt trong CamCraft, hiển thị cây trình duyệt, chi tiết, đường bao phôi, gốc tọa độ phôi và các đường chạy dao 2D đã tạo](../../../images/guide/setup-overview.png)
+![Tổng quan gá đặt trong CamCraft, hiển thị cây Browser, chi tiết, đường bao phôi, gốc tọa độ phôi và các đường chạy dao 2D đã tạo](../../../images/guide/setup-overview.png)
 
-## Nhóm trong trình duyệt
+## Nhóm trong khung Browser
 
-Các mô hình có thể được sắp xếp thành các **nhóm mô hình** được lưu lại lâu dài trong trình duyệt. Mỗi nhóm có một khóa cố định (`ModelGroup1`, `ModelGroup2`, ...) không bao giờ thay đổi và một nhãn hiển thị mà bạn có thể đổi tên. Một mô hình chỉ thuộc tối đa một nhóm, và nhóm không chứa hình học: nó không bao giờ là nguồn của một nguyên công, và không làm thay đổi phôi, mô phỏng hay kết quả xuất của bộ hậu xử lý.
+Các mô hình có thể được sắp xếp thành các **nhóm mô hình** được lưu lại lâu dài trong khung Browser. Mỗi nhóm có một khóa cố định (`ModelGroup1`, `ModelGroup2`, ...) không bao giờ thay đổi và một nhãn hiển thị mà bạn có thể đổi tên. Một mô hình chỉ thuộc tối đa một nhóm, và nhóm không chứa hình học: nó không bao giờ là nguồn của một nguyên công, và không làm thay đổi phôi, mô phỏng hay kết quả xuất của bộ hậu xử lý.
 
 Nhấp chuột phải vào một mô hình và, trong mục **Group**, chọn **Add to group…** (mục này đưa ra **New model group…** và các nhóm hiện có), **Move to group…** hoặc **Remove from group**. Nhấp chuột phải vào dòng của một nhóm để dùng **Rename**, **Add models…**, **Hide group** hoặc **Show group**, và **Delete group (keep models)**. Dòng nhóm mở trang Model Group; nó chọn nhóm chứ không chọn các thành viên. Nút mở rộng trên dòng dùng để hiện hoặc ẩn các thành viên. **Hide group** ẩn các thành viên trong khung nhìn, chồng thêm lên biểu tượng con mắt riêng của từng mô hình, nên mô hình mà bạn đã ẩn vẫn bị ẩn khi nhóm được hiện lại. Xóa một nhóm vẫn giữ lại các mô hình của nó, và hoàn tác việc xóa một mô hình sẽ đưa nó về đúng vị trí trong nhóm của nó.
 
-Các nhóm được lưu trong tệp dự án, và tệp không có nhóm thì không thay đổi. Các công cụ MCP `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group` và `remove_model_from_group` làm những việc giống như trình duyệt, mỗi công cụ là một bước hoàn tác. Biến đổi nhóm, sao chép nhóm, mảng nhóm và nhóm lồng nhau không có trong bản phát hành này.
+Các nhóm được lưu trong tệp dự án, và tệp không có nhóm thì không thay đổi. Các công cụ MCP `create_model_group`, `rename_model_group`, `set_model_group_members`, `delete_model_group`, `move_model_to_group` và `remove_model_from_group` làm những việc giống như khung Browser, mỗi công cụ là một bước hoàn tác. Biến đổi nhóm, sao chép nhóm, mảng nhóm và nhóm lồng nhau không có trong bản phát hành này.
 
 <a id="place-a-dxf-profile"></a>
 

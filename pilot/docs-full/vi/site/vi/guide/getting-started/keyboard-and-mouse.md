@@ -133,8 +133,8 @@ Kéo sang phải để chọn các đặc trưng nằm hoàn toàn trong khung. 
 
 | Hành động | Windows/Linux | macOS |
 |---|---|---|
-| Nguyên công trong trình duyệt: menu của nó (các lệnh thao tác và danh sách đổi kiểu) | Nhấp chuột phải vào hàng | Control-nhấp hoặc nhấp bằng hai ngón |
-| Mô hình trong trình duyệt: dùng hoặc ngừng dùng làm đồ gá | Nhấp chuột phải vào hàng | Giống vậy |
+| Nguyên công trong khung Browser: menu của nó (các lệnh thao tác và danh sách đổi kiểu) | Nhấp chuột phải vào hàng | Control-nhấp hoặc nhấp bằng hai ngón |
+| Mô hình trong khung Browser: dùng hoặc ngừng dùng làm đồ gá | Nhấp chuột phải vào hàng | Giống vậy |
 | Hàng Operations của một gá đặt: Paste | Nhấp chuột phải vào hàng | Giống vậy |
 | Nút nguyên công trên ribbon: ghim hoặc bỏ ghim | Nhấp chuột phải vào nút | Giống vậy |
 | Dòng thông báo lỗi trong một trang hoặc hộp thoại: Copy message | Nhấp chuột phải vào dòng đó | Giống vậy |

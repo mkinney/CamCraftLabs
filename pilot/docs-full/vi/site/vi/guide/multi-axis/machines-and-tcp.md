@@ -14,7 +14,7 @@ weight = 1
 
 Cây `parts` trong tệp mô tả máy khai báo mọi trục toạ độ theo đúng thứ tự mà nó chuyển động. Một bộ phận máy kiểu trục quay mang hướng `axis` (đường thẳng mà nó quay quanh), giá trị `travel` tính bằng độ, và các bộ phận máy nằm bên dưới nó trong cây. Từ đó suy ra ba điều:
 
-- **Máy có nghiêng dao không?** CamCraft trả lời câu hỏi này bằng hình học. Máy có thể nghiêng nếu có trục quay nào đó khai báo một hướng không phải là cột Z. Bàn C (trục toạ độ dọc theo Z) không nghiêng gì cả. Trục quay không khai báo hướng được tính là không nghiêng gì cả: khả năng phải được khai báo, không bao giờ được tự giả định.
+- **Máy có nghiêng dao không?** CamCraft trả lời câu hỏi này bằng hình học. Máy có thể nghiêng nếu có trục quay nào đó khai báo một hướng không phải là cột Z. Bàn C (trục quay dọc theo Z) không nghiêng gì cả. Trục quay không khai báo hướng được tính là không nghiêng gì cả: khả năng phải được khai báo, không bao giờ được tự giả định.
 - **Trục quay xoay phôi hay xoay dao?** Trục quay có đầu máy nằm bên dưới nó trong cây thì xoay dao; trục quay không có đầu máy bên dưới thì xoay phôi. [Kiểm tra vùng quét khi xoay phân độ](@/guide/multi-axis/checks.md) chỉ áp dụng cho các trục quay xoay phôi.
 - **Giới hạn nào được áp dụng?** Hành trình của mỗi trục quay được đánh giá theo từng chuyển động, còn các trục tịnh tiến được đánh giá theo hành trình riêng của chúng.
 
@@ -22,7 +22,7 @@ Cây `parts` trong tệp mô tả máy khai báo mọi trục toạ độ theo �
 
 - **Kiểu bàn-bàn hoặc chỉ có bàn (bàn xoay nghiêng đỡ hai đầu hoặc bàn trục thứ 4).** Trục quay xoay phôi. Các tệp `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` và `haas-vf2-hrt210.mch` đi kèm, mỗi tệp có một bàn A quay quanh X. Tệp ví dụ về bàn xoay nghiêng đỡ hai đầu `ac-trunnion-mach4.mch` có trục A quay quanh X mang một mâm xoay C; các con số trong đó là số tự đặt ra. Chi tiết nằm trên bàn xoay, vì vậy gốc tọa độ phôi phải nằm trên đường tâm của trục quay (xem [Gia công xoay phân độ](@/guide/multi-axis/indexed.md)).
 - **Kiểu đầu-đầu hoặc đầu nghiêng.** Các trục quay mang trục chính, nên chi tiết đứng yên. `tilthead.mch` là loại này: A quay quanh X, rồi đến B quay quanh Y, rồi đến đầu máy, mỗi trục giới hạn trong -120..120 độ.
-- **Máy tiện phay (đầu dao động lực).** `millturn.mch` có trục toạ độ C quay quanh Z. Đó là trục quay của trục chính dùng cho gia công bằng đầu dao động lực và gia công quay, không phải trục nghiêng.
+- **Máy tiện phay (đầu dao động lực).** `millturn.mch` có trục quay C quay quanh Z. Đó là trục quay của trục chính dùng cho gia công bằng đầu dao động lực và gia công quay, không phải trục nghiêng.
 
 Vì sao điều này quan trọng:
 

@@ -80,11 +80,11 @@ Chọn **Rotary Guided** trong nhóm **Multi-axis** của ứng dụng máy tín
 
 Quy trình mẫu chi tiết cho một thanh có chiều xoắn đổi giữa trái và phải:
 
-1. Gá thanh trên trục toạ độ A như với Rotary Parallel, với một phôi tròn bao ngoài nó.
+1. Gá thanh trên trục quay A như với Rotary Parallel, với một phôi tròn bao ngoài nó.
 2. Thêm **Rotary Guided** với dao đầu cầu (ví dụ đầu cầu 6 mm).
 3. Trên thẻ Geometry, chọn các chuỗi cạnh của một rãnh xoắn: những cạnh chạy dọc theo thanh theo hướng của các lượt chạy dao, không phải các vòng ở đầu (Rotary Flow dùng những vòng đó). Ctrl+click thêm từng đoạn của cạnh rãnh xoắn, và các thẻ nhãn hiển thị **Guide 1**. Chọn chuỗi thứ hai cho **Guide 2** ở chỗ chuỗi thứ nhất không vươn tới dọc theo trục xoay; các đường dẫn hướng chồng lên nhau dọc theo trục xoay phải xoắn giống nhau, nếu không nguyên công sẽ từ chối và nêu tên chúng.
 4. Đặt **Cusp height** (hoặc một **Stepover** xác định) và, để gia công một phần chiều dài, đặt **Axial window**.
-5. Tạo đường chạy dao. Phần ghi chú cho biết vị trí chiều xoắn đổi hướng; trục toạ độ A đảo chiều tại đó. Xuất mã bằng bộ hậu xử lý Tormach PathPilot: đây là bộ hậu xử lý mà chương trình chuẩn (golden) của loại nguyên công này và ca kiểm thử trong danh mục cố định theo.
+5. Tạo đường chạy dao. Phần ghi chú cho biết vị trí chiều xoắn đổi hướng; trục quay A đảo chiều tại đó. Xuất mã bằng bộ hậu xử lý Tormach PathPilot: đây là bộ hậu xử lý mà chương trình chuẩn (golden) của loại nguyên công này và ca kiểm thử trong danh mục cố định theo.
 
 Để gia công thô thanh phôi bằng chính các lượt chạy dao đó trước khi gia công tinh, hãy đặt **Stepdown (radial)** trên thẻ Passes của một nguyên công trục quay Rotary Guided thứ nhất, kèm **Stock to leave** cho bước gia công tinh. Nguyên công này cắt các lượt chạy dao theo từng lớp, mỗi lớp được giữ ở phía trong lớp trước nó (gần trục quay hơn) một chiều sâu cắt, tính từ bán kính ngoài của phôi trở vào, và bỏ qua phần chạy trong không khí. Nguyên công cần phôi của lần gá đặt và một dao đầu cầu cắt được ở tâm. Sau đó gia công tinh bằng một nguyên công Rotary Guided thứ hai không đặt chiều sâu cắt. Xem [Chiều sâu cắt trên Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 

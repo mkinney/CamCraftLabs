@@ -11,12 +11,12 @@ aliases = ["guide/order-of-operations/"]
 
 > Trang này là bản dịch máy. Chưa có người bản ngữ nào kiểm tra. Nếu nội dung khác với trang tiếng Anh thì trang tiếng Anh là đúng. Các thuật ngữ xưởng của ngôn ngữ này kém chắc chắn hơn so với các ngôn ngữ khác.
 
-Thứ tự của một chương trình là một quyết định gia công, và là một trong những kỹ năng chính trong CAM. Cùng các nguyên công đó nhưng theo thứ tự khác có thể cắt nhanh hơn, giữ chắc hơn, cho bề mặt tinh đẹp hơn hoặc làm gãy dao. CamCraft xuất mã các nguyên công theo đúng thứ tự mà trình duyệt hiển thị, nên thứ tự bạn chọn chính là thứ tự máy chạy.
+Thứ tự của một chương trình là một quyết định gia công, và là một trong những kỹ năng chính trong CAM. Cùng các nguyên công đó nhưng theo thứ tự khác có thể cắt nhanh hơn, giữ chắc hơn, cho bề mặt tinh đẹp hơn hoặc làm gãy dao. CamCraft xuất mã các nguyên công theo đúng thứ tự mà khung Browser hiển thị, nên thứ tự bạn chọn chính là thứ tự máy chạy.
 
 ## Các nguyên tắc và lý do
 
 - **Khỏa mặt trước tiên.** Khỏa mặt tạo ra một chuẩn phẳng và một giá trị Z đã biết. Mọi chiều sâu sau đó đều được đo từ bề mặt do bạn cắt, không phải từ mặt cưa thô.
-- **Gia công thô trước khi gia công tinh.** Gia công thô lấy đi phần lớn Vật liệu và để lại lượng dư đều. Sau đó, lượt chạy dao tinh cắt với tải nhẹ và không đổi, giữ cho độ võng và độ mòn dao ổn định, bề mặt đồng đều.
+- **Gia công thô trước khi gia công tinh.** Gia công thô lấy đi phần lớn vật liệu và để lại lượng dư đều. Sau đó, lượt chạy dao tinh cắt với tải nhẹ và không đổi, giữ cho độ võng và độ mòn dao ổn định, bề mặt đồng đều.
 - **Cắt nặng khi chi tiết còn cứng vững.** Lấy đi phần lớn vật liệu khi phôi còn là một khối đặc. Thành mỏng, gân cao và vấu nhỏ được gia công sau cùng, vì khi đã đứng riêng lẻ, chúng bị uốn, rung và có thể xê dịch dưới lực cắt.
 - **Dao lớn trước, sau đó dao nhỏ cho phần còn lại.** Dao lớn phá nhanh nhưng không vào được các góc hẹp. Sau đó, dao nhỏ hơn chỉ dọn phần còn sót, nên tốn ít thời gian cắt và ít mòn hơn.
 - **Gia công lỗ theo từng bước.** Khoan điểm hoặc khoan tâm trước để mũi khoan bắt đầu đúng tâm, sau đó khoan, rồi doa, tiện lỗ, dùng mũi taro hoặc dao phay ren. Khoan trước hay sau khi phay hốc tại cùng vị trí tùy thuộc vào việc thoát phoi và lúc khoan thủng: khoan trước tạo cho dao phay hốc một lỗ mồi, khoan sau thì mũi khoan gặp đáy phẳng thay vì đáy bị gián đoạn.
@@ -26,21 +26,21 @@ Thứ tự của một chương trình là một quyết định gia công, và 
 - **Tiện.** Khỏa mặt đầu, gia công thô mặt ngoài, gia công tinh mặt ngoài, cắt rãnh, tiện ren, rồi cắt đứt. Làm các phần việc bên trong (khoan và tiện móc lỗ) trước khi chi tiết bị yếu đi do rãnh sâu hoặc phần nhô ra dài.
 - **Đa trục.** Nhóm các lượt chạy dao có chung góc nghiêng hoặc góc phân độ, và sắp thứ tự các vị trí phân độ sao cho trục quay di chuyển ít nhất có thể.
 
-Đây là những thói quen, không phải luật. Một chi tiết mỏng và dài có thể nên được gia công tinh ở giữa chương trình để giữ độ cứng vững, còn Vật liệu mềm có thể hoàn toàn không cần gia công tinh riêng. Hãy chọn theo chi tiết đang ở trước mặt bạn.
+Đây là những thói quen, không phải luật. Một chi tiết mỏng và dài có thể nên được gia công tinh ở giữa chương trình để giữ độ cứng vững, còn vật liệu mềm có thể hoàn toàn không cần gia công tinh riêng. Hãy chọn theo chi tiết đang ở trước mặt bạn.
 
 ## CamCraft hỗ trợ thứ tự như thế nào
 
 ### Sắp xếp lại thứ tự
 
-Kéo một nguyên công trong trình duyệt để di chuyển nó, hoặc gọi công cụ MCP `reorder_operation` để chuyển một nguyên công lên trước hoặc ra sau một nguyên công khác trong cùng gá đặt. Cả hai cách đều chạy cùng một lệnh có thể hoàn tác, nên một lần hoàn tác sẽ đảo lại việc di chuyển. Việc chuyển một nguyên công sang gá đặt khác bị từ chối: nguyên công thuộc về một gá đặt, vì vậy hãy tạo nó trong gá đặt kia.
+Kéo một nguyên công trong khung Browser để di chuyển nó, hoặc gọi công cụ MCP `reorder_operation` để chuyển một nguyên công lên trước hoặc ra sau một nguyên công khác trong cùng gá đặt. Cả hai cách đều chạy cùng một lệnh có thể hoàn tác, nên một lần hoàn tác sẽ đảo lại việc di chuyển. Việc chuyển một nguyên công sang gá đặt khác bị từ chối: nguyên công thuộc về một gá đặt, vì vậy hãy tạo nó trong gá đặt kia.
 
-Thứ tự được lưu cùng dự án và là thứ tự chương trình duy nhất. Việc xuất mã đọc thứ tự này, mô phỏng và phần Vật liệu còn lại cũng vậy, nên những gì bạn thấy trong trình duyệt chính là những gì được xuất mã và mô phỏng. Xem [Xuất mã](@/guide/check-and-post/posting.md).
+Thứ tự được lưu cùng dự án và là thứ tự chương trình duy nhất. Việc xuất mã đọc thứ tự này, mô phỏng và phần vật liệu còn lại cũng vậy, nên những gì bạn thấy trong khung Browser chính là những gì được xuất mã và mô phỏng. Xem [Xuất mã](@/guide/check-and-post/posting.md).
 
 ### Nguyên công sau nhìn thấy kết quả của nguyên công trước
 
 Về bản thân các loại nguyên công, xem [Nguyên công](@/guide/operations/_index.md).
 
-CamCraft cắt phôi tiến dần theo thứ tự chương trình, nên mỗi nguyên công nhìn thấy Vật liệu mà các nguyên công trước đó để lại:
+CamCraft cắt phôi tiến dần theo thứ tự chương trình, nên mỗi nguyên công nhìn thấy vật liệu mà các nguyên công trước đó để lại:
 
 - **3D Pocket** có tùy chọn **Rest roughing**: một chuỗi bậc chạy ở cuối nguyên công, cắt phần mà các lượt chạy dao theo tầng còn để sót, với một nửa bước.
 - Các phép kiểm tra tầm với và đầu kẹp dao của **Drill** đọc bề mặt mà các nguyên công trước đó của gá đặt để lại. Việc khoan sau khi phay hốc được xét theo đáy hốc, không phải theo mặt trên ban đầu của phôi.
@@ -50,7 +50,7 @@ Vì vậy, việc di chuyển một nguyên công có thể làm thay đổi k�
 
 ### Các trường hợp từ chối phụ thuộc vào thứ tự
 
-CamCraft thà từ chối chứ không cắt theo một chương trình sai (xem [Đọc thông báo từ chối](@/guide/reference/refusals.md)). Một số trường hợp từ chối bắt nguồn từ thứ tự, vì chúng xét dao dựa trên Vật liệu đang có tại thời điểm đó:
+CamCraft thà từ chối chứ không cắt theo một chương trình sai (xem [Đọc thông báo từ chối](@/guide/reference/refusals.md)). Một số trường hợp từ chối bắt nguồn từ thứ tự, vì chúng xét dao dựa trên vật liệu đang có tại thời điểm đó:
 
 - Mũi khoan có rãnh thoát phoi không với tới đáy lỗ sẽ bị từ chối kèm một thông báo như "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (dao: rãnh thoát phoi chỉ với tới một độ sâu nhất định, quá độ sâu đó chuôi dao sẽ đi vào phôi chưa cắt, tức là va chạm). Vì phép kiểm tra đọc phôi do các nguyên công trước để lại, việc chuyển mũi khoan ra sau một nguyên công phay hốc đã hạ thấp bề mặt có thể làm hết lỗi từ chối, còn chuyển nó ra trước nguyên công phay hốc đó có thể làm lỗi xuất hiện trở lại.
 - Chuôi dao hoặc đầu kẹp dao nằm trong khoảng trống, do một nguyên công trước đó của lần gá đặt đã lấy hết vật liệu ở đó, thì không bị kết luận là vi phạm. CamCraft đọc lại từng kết luận vi phạm của chuôi dao hoặc đầu kẹp dao, đối chiếu với phần mà các nguyên công trước còn để lại, giống như cách làm đối với chạy dao nhanh và ăn dao dọc trục. Kết luận vi phạm vẫn được giữ nguyên đối với chạy dao nhanh, chuyển động nghiêng và chuyển động đầu tiên của chu trình, cũng như ở bất cứ chỗ nào không đọc được vật liệu do các nguyên công trước để lại. Đầu kẹp dao nằm trên phần vật liệu vẫn còn đó thì vẫn bị từ chối.
@@ -76,7 +76,7 @@ Một tấm nhỏ, 80 x 50 x 20 mm, có một hốc, bốn lỗ xuyên và cạn
 | 4 | Phay mặt đầu phía trên | Dao phay mặt đầu 50 mm |
 | 5 | Phay hốc (gia công thô) | Dao phay ngón 12 mm |
 
-Sau khi sắp xếp lại bằng trình duyệt (hoặc `reorder_operation`):
+Sau khi sắp xếp lại bằng khung Browser (hoặc `reorder_operation`):
 
 | # | Nguyên công | Công cụ |
 |---|---|---|

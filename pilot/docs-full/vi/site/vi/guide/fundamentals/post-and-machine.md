@@ -18,7 +18,7 @@ weight = 8
 
 **Inch hay milimét.** Bộ điều khiển bị chương trình trước để ở chế độ inch sẽ đọc các số milimét thành inch, sai lệch 25 lần. Đơn vị được khai báo bằng G20 (inch) hoặc G21 (milimét), trong một dòng lệnh riêng trước mọi chuyển động, theo RS-274.
 
-**Có điểm tâm đầu dao (TCP) hay không.** Trên máy có các trục toạ độ nghiêng, bộ điều khiển có thể giữ đầu dao tại điểm đã lập trình trong khi các trục toạ độ nghiêng (TCP, còn gọi là RTCP hoặc TCPM, với từ lệnh như G43.4), hoặc chương trình có thể được viết theo vị trí của các trục toạ độ. Máy ba trục không có cách nào trong hai cách này.
+**Có điểm tâm đầu dao (TCP) hay không.** Trên máy có các trục nghiêng, bộ điều khiển có thể giữ đầu dao tại điểm đã lập trình trong khi các trục nghiêng (TCP, còn gọi là RTCP hoặc TCPM, với từ lệnh như G43.4), hoặc chương trình có thể được viết theo vị trí của các trục toạ độ. Máy ba trục không có cách nào trong hai cách này.
 
 **Chương trình đầu tiên của máy mới.** Trước tiên hãy chạy dao trong không khí, không cắt vào phôi. Kiểm tra đơn vị, các giá trị gốc tọa độ phôi và bù chiều dài dao so với giá trị máy đang lưu, chiều quay trục chính và cách máy xử lý việc thay dao. Sau đó chuyển sang [chạy thử kiểm chứng](@/guide/fundamentals/proving-out.md).
 
