@@ -1,0 +1,76 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "gl": {
+   "page_errors": [],
+   "missing": 1,
+   "glossary": {
+    "uses": 6687,
+    "ok": 6265,
+    "other_sense": 410,
+    "violations": [
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "174d09cb6ee30386",
+      "term": "verify"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "2ffe1b267f7fc371",
+      "term": "verify"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "c193838398e7ec2c",
+      "term": "verify"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "556480b0b82ae924",
+      "term": "verify"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b28e777358247b65",
+      "term": "verify"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "4b38ce655ea152b8",
+      "term": "operation"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "63558435973c3763",
+      "term": "verify"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "fdf5f766864746be",
+      "term": "verify"
+     }
+    ]
+   }
+  }
+ }
+}
