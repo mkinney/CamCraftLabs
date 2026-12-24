@@ -15,8 +15,9 @@ English texts, not by its place, so reordering a list keeps each
 translation with its item. When an item's English changes, it gets a
 new id, and the catalog test names the old translation.
 
-A language's catalog (`crates/mold/src/catalog/`, `crates/machinability/locales/<tag>/`,
-[how to translate](catalog-translation.md)) may give a text for such an id. When the file is read in that language, the
+A language's catalog (`crates/mold/locales/<tag>.json`, [how to translate](plugin-translations.md);
+`crates/machinability/locales/<tag>/`, [how to translate](catalog-translation.md))
+may give a text for such an id. When the file is read in that language, the
 catalog's text is used, and every text the catalog lacks stays English. English,
 and any language without a catalog, reads the file as it is written. The plugins
 are English until SolidCraft tells them the user's language.

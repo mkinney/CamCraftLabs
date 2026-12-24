@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` again finds a thick edge behind a taper when the pull runs along the edge. The change for CamCraftLabs#1053 had lost some of these findings where the edge is narrower than it is thick, also at the default 1 mm sample spacing.
