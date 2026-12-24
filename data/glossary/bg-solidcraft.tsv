@@ -1,88 +1,88 @@
 # provenance: shop-term glossary (CamCraftLabs#593), bg terms from the SolidCraft UI catalog assets/locales/bg.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
-2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	bg	Повърхност	SolidCraft assets/locales/bg.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	bg	НАСТРОЙКА	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
-5	body	one solid or surface object in a design (also the body of a tool holder)	bg	Тяло	SolidCraft assets/locales/bg.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	bg	Отместване	SolidCraft assets/locales/bg.json@cd69142937 ui.offset	app UI string	CAD sense; not shop-reviewed
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	bg	Чертеж	SolidCraft assets/locales/bg.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
-17	chain	connected sequence of edges or curves picked as one path	bg	Верига	SolidCraft assets/locales/bg.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
-19	joint	relation that places components and allows motion between them; also a weld joint	bg	Ставка	SolidCraft assets/locales/bg.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: Ставка is a rate or stake; generic joint is съединение (шарнир is a hinge only); suggested: Съединение
-20	round	convex fillet on an outside edge; also round (circular) as an adjective	bg	Кръгъл	SolidCraft assets/locales/bg.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	bg	Орбита	SolidCraft assets/locales/bg.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
-27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	bg	Лента	SolidCraft assets/locales/bg.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
-30	construction	helper geometry not used to build the part (construction line, plane, axis)	bg	Конструктивна	SolidCraft assets/locales/bg.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
-31	pitch	distance between neighbouring thread crests or teeth	bg	Стъпка	SolidCraft assets/locales/bg.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	bg	НАКЛОН	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
-46	spline	smooth curve through control points; also a toothed shaft	bg	Сплайн	SolidCraft assets/locales/bg.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
-51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	bg	Издатина	SolidCraft assets/locales/bg.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
-57	shell	feature that hollows a solid, leaving walls of a set thickness	bg	Кухина	SolidCraft assets/locales/bg.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: кухина is a hollow/cavity, not the shell feature; suggested: черупка
-58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	bg	Фланец	SolidCraft assets/locales/bg.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	bg	Фаска (заобляне)	SolidCraft assets/locales/bg.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: фаска is a chamfer; suggested: заобляне
-84	frame member	one structural profile in a weldment frame	bg	Елемент на рамка	SolidCraft assets/locales/bg.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	bg	Изглед	SolidCraft assets/locales/bg.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed
-88	sketch	2D drawing on a plane that features are built from	bg	Скица	SolidCraft assets/locales/bg.json@cd69142937 ui.sketch	app UI string	CAD sense; not shop-reviewed
-89	axis	straight reference line, or a machine axis	bg	Ос	SolidCraft assets/locales/bg.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
-93	profile	outline of a part or the operation that cuts along that outline	bg	Профил	SolidCraft assets/locales/bg.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
-98	plane	flat infinite reference surface	bg	Равнина	SolidCraft assets/locales/bg.json@cd69142937 ui.plane	app UI string	CAD sense; not shop-reviewed
-99	surface	zero-thickness face geometry	bg	Повърхност	SolidCraft assets/locales/bg.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
-106	origin	zero point of a coordinate system	bg	Начало	SolidCraft assets/locales/bg.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
-110	rib	thin wall added to stiffen a part	bg	Ребро	SolidCraft assets/locales/bg.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
-114	material	workpiece material (steel, aluminium)	bg	Материал	SolidCraft assets/locales/bg.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	bg	Функция	SolidCraft assets/locales/bg.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
-116	component	one part or subassembly placed in an assembly	bg	Компонент	SolidCraft assets/locales/bg.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
-121	flat pattern	unfolded flat shape of a sheet metal part	bg	Плосък модел	SolidCraft assets/locales/bg.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
-123	loft	solid blending through several profiles	bg	Лофт (по секции)	SolidCraft assets/locales/bg.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
-130	wall	side surface of a part, pocket or boss	bg	Стена	SolidCraft assets/locales/bg.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
-132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	bg	Слот	SolidCraft assets/locales/bg.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
-137	rack	straight toothed bar meshing with a pinion	bg	Зъбна рейка	SolidCraft assets/locales/bg.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
-138	dimension	measured size shown on a drawing	bg	Размер	SolidCraft assets/locales/bg.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
-139	section	cut through a part shown on a drawing	bg	Разрез	SolidCraft assets/locales/bg.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
-140	thread	helical ridge of a screw or the cut that makes it	bg	Резба	SolidCraft assets/locales/bg.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
-145	hatch	pattern of lines filling a cut area	bg	Щриховане	SolidCraft assets/locales/bg.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	bg	ТВЪРДО ТЯЛО	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
-153	mesh	surface made of triangles (STL)	bg	МРЕЖА	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
-156	pattern	copies of a feature placed in a row or circle	bg	Модел	SolidCraft assets/locales/bg.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
-158	chamfer	small angled cut that replaces a sharp edge	bg	Фаска	SolidCraft assets/locales/bg.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
-161	tangent	touching smoothly without a corner	bg	Допирателна	SolidCraft assets/locales/bg.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
-167	limits	maximum travel of the machine axes	bg	Ограничения	SolidCraft assets/locales/bg.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
-168	bend	curved fold in sheet metal	bg	Огъване	SolidCraft assets/locales/bg.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
-192	tolerance	allowed deviation of the computed path or of a dimension	bg	Толеранс	SolidCraft assets/locales/bg.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
-193	sweep	move a profile along a path to make a solid	bg	Обхождане	SolidCraft assets/locales/bg.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
-194	extrude	sweep a sketch profile straight to make a solid	bg	Изтегляне	SolidCraft assets/locales/bg.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
-200	trim	cut curves or surfaces back to an intersection	bg	Подрязване	SolidCraft assets/locales/bg.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
-202	construction line	helper line not used to build geometry	bg	Помощна права	SolidCraft assets/locales/bg.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
-204	sheet metal	parts made by bending flat sheet	bg	ЛАМАРИНА	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_sheet_metal	app UI string	CAD sense; not shop-reviewed
-230	centerline	chain line marking an axis of symmetry	bg	Централна линия	SolidCraft assets/locales/bg.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
-239	constrain	add a fixed relation to sketch geometry	bg	ОГРАНИЧАВАНЕ	SolidCraft assets/locales/bg.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
-242	pipe	tubular routed body	bg	Тръба	SolidCraft assets/locales/bg.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	bg	Зенкер	SolidCraft assets/locales/bg.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
-253	silhouette	outline of the part seen from the tool axis	bg	Силует	SolidCraft assets/locales/bg.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
-256	corner relief	extra material removed at inside corners for clearance	bg	Освобождаване на ъгъл	SolidCraft assets/locales/bg.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
-258	revolve	turn a sketch profile around an axis to make a solid	bg	Ротиране	SolidCraft assets/locales/bg.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
-276	fully constrained	sketch whose geometry has no freedom left	bg	Напълно ограничена	SolidCraft assets/locales/bg.json@cd69142937 ui.fully_constrained	app UI string	CAD sense; not shop-reviewed
-292	pinion	the smaller gear of a pair	bg	Пиньон	SolidCraft assets/locales/bg.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
-294	unfold	lay a bent sheet metal part flat	bg	Разгъване	SolidCraft assets/locales/bg.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
-296	bend radius	inside radius of a sheet metal bend	bg	Радиус на огъване	SolidCraft assets/locales/bg.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	bg	Зенковане	SolidCraft assets/locales/bg.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
-301	interference	two parts occupying the same space	bg	Смущения	SolidCraft assets/locales/bg.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: смущения is signal disturbance, not part overlap; suggested: Взаимно проникване
-304	overall length	total length of a tool	bg	Обща дължина	SolidCraft assets/locales/bg.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
-316	thicken	give a surface a thickness to make a solid	bg	Удебеляване	SolidCraft assets/locales/bg.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
-319	bounding box	smallest box around the part	bg	Ограничаваща кутия	SolidCraft assets/locales/bg.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
-322	tip angle	angle of a drill or engraving point	bg	Ъгъл на върха	SolidCraft assets/locales/bg.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
-325	hole	round hole feature, plain or threaded	bg	Отвор	SolidCraft assets/locales/bg.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
-326	bill of materials	parts list of an assembly	bg	Спецификация на материалите	SolidCraft assets/locales/bg.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
-333	offset plane	plane parallel to another at a distance	bg	Отместена равнина	SolidCraft assets/locales/bg.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
-339	angle	angle between lines or faces	bg	Ъгъл	SolidCraft assets/locales/bg.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
-340	radius	half the diameter	bg	Радиус	SolidCraft assets/locales/bg.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
-341	length	longest size	bg	Дължина	SolidCraft assets/locales/bg.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
-342	height	vertical size	bg	Височина	SolidCraft assets/locales/bg.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
-343	depth	how deep a cut or feature goes	bg	Дълбочина	SolidCraft assets/locales/bg.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
-344	diameter	width of a circle through its centre	bg	Диаметър	SolidCraft assets/locales/bg.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
-345	width	horizontal size across	bg	Широчина	SolidCraft assets/locales/bg.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
-346	direction	cutting direction or move direction	bg	Посока	SolidCraft assets/locales/bg.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
-347	arc	part of a circle	bg	Дъга	SolidCraft assets/locales/bg.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
-375	thickness	wall or sheet thickness	bg	Дебелина	SolidCraft assets/locales/bg.json@cd69142937 ui.thickness	app UI string	CAD sense; not shop-reviewed
-381	mirror	copy reflected about a plane	bg	Огледало	SolidCraft assets/locales/bg.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
-386	clockwise	rotation direction CW (G2, M3)	bg	По часовниковата стрелка	SolidCraft assets/locales/bg.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
-388	simulation	replay of the machining to check for errors	bg	Симулация	SolidCraft assets/locales/bg.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	bg	Зъбно колело	SolidCraft assets/locales/bg.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	bg	повърхност	SolidCraft assets/locales/bg.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	bg	настройка	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	bg	тяло	SolidCraft assets/locales/bg.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	bg	отместване	SolidCraft assets/locales/bg.json@cd69142937 ui.offset	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	bg	чертеж	SolidCraft assets/locales/bg.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	bg	верига	SolidCraft assets/locales/bg.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	bg	ставка	SolidCraft assets/locales/bg.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: Ставка is a rate or stake; generic joint is съединение (шарнир is a hinge only); suggested: Съединение
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	bg	кръгъл	SolidCraft assets/locales/bg.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	bg	орбита	SolidCraft assets/locales/bg.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	bg	лента	SolidCraft assets/locales/bg.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	bg	конструктивна	SolidCraft assets/locales/bg.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	bg	стъпка	SolidCraft assets/locales/bg.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	bg	наклон	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+46	spline	smooth curve through control points; also a toothed shaft	bg	сплайн	SolidCraft assets/locales/bg.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	bg	издатина	SolidCraft assets/locales/bg.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	bg	кухина	SolidCraft assets/locales/bg.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: кухина is a hollow/cavity, not the shell feature; suggested: черупка
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	bg	фланец	SolidCraft assets/locales/bg.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	bg	фаска (заобляне)	SolidCraft assets/locales/bg.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: фаска is a chamfer; suggested: заобляне
+84	frame member	one structural profile in a weldment frame	bg	елемент на рамка	SolidCraft assets/locales/bg.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	bg	изглед	SolidCraft assets/locales/bg.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed
+88	sketch	2D drawing on a plane that features are built from	bg	скица	SolidCraft assets/locales/bg.json@cd69142937 ui.sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	bg	ос	SolidCraft assets/locales/bg.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	bg	профил	SolidCraft assets/locales/bg.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	bg	равнина	SolidCraft assets/locales/bg.json@cd69142937 ui.plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	bg	повърхност	SolidCraft assets/locales/bg.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
+106	origin	zero point of a coordinate system	bg	начало	SolidCraft assets/locales/bg.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	bg	ребро	SolidCraft assets/locales/bg.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	bg	материал	SolidCraft assets/locales/bg.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	bg	функция	SolidCraft assets/locales/bg.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	bg	компонент	SolidCraft assets/locales/bg.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	bg	плосък модел	SolidCraft assets/locales/bg.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	bg	лофт (по секции)	SolidCraft assets/locales/bg.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	bg	стена	SolidCraft assets/locales/bg.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	bg	слот	SolidCraft assets/locales/bg.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	bg	зъбна рейка	SolidCraft assets/locales/bg.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	bg	размер	SolidCraft assets/locales/bg.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	bg	разрез	SolidCraft assets/locales/bg.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	bg	резба	SolidCraft assets/locales/bg.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	bg	щриховане	SolidCraft assets/locales/bg.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	bg	твърдо тяло	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
+153	mesh	surface made of triangles (STL)	bg	мрежа	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	bg	модел	SolidCraft assets/locales/bg.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	bg	фаска	SolidCraft assets/locales/bg.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	bg	допирателна	SolidCraft assets/locales/bg.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
+167	limits	maximum travel of the machine axes	bg	ограничения	SolidCraft assets/locales/bg.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	bg	огъване	SolidCraft assets/locales/bg.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	bg	толеранс	SolidCraft assets/locales/bg.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	bg	обхождане	SolidCraft assets/locales/bg.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	bg	изтегляне	SolidCraft assets/locales/bg.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	bg	подрязване	SolidCraft assets/locales/bg.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	bg	помощна права	SolidCraft assets/locales/bg.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	bg	ламарина	SolidCraft assets/locales/bg.json@cd69142937 ui.heading_sheet_metal	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	bg	централна линия	SolidCraft assets/locales/bg.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	bg	ограничаване	SolidCraft assets/locales/bg.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	bg	тръба	SolidCraft assets/locales/bg.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	bg	зенкер	SolidCraft assets/locales/bg.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	bg	силует	SolidCraft assets/locales/bg.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	bg	освобождаване на ъгъл	SolidCraft assets/locales/bg.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	bg	ротиране	SolidCraft assets/locales/bg.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+276	fully constrained	sketch whose geometry has no freedom left	bg	напълно ограничена	SolidCraft assets/locales/bg.json@cd69142937 ui.fully_constrained	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	bg	пиньон	SolidCraft assets/locales/bg.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	bg	разгъване	SolidCraft assets/locales/bg.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	bg	радиус на огъване	SolidCraft assets/locales/bg.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	bg	зенковане	SolidCraft assets/locales/bg.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	bg	смущения	SolidCraft assets/locales/bg.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: смущения is signal disturbance, not part overlap; suggested: Взаимно проникване
+304	overall length	total length of a tool	bg	обща дължина	SolidCraft assets/locales/bg.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	bg	удебеляване	SolidCraft assets/locales/bg.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	bg	ограничаваща кутия	SolidCraft assets/locales/bg.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	bg	ъгъл на върха	SolidCraft assets/locales/bg.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	bg	отвор	SolidCraft assets/locales/bg.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	bg	спецификация на материалите	SolidCraft assets/locales/bg.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	bg	отместена равнина	SolidCraft assets/locales/bg.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	bg	ъгъл	SolidCraft assets/locales/bg.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	bg	радиус	SolidCraft assets/locales/bg.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	bg	дължина	SolidCraft assets/locales/bg.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	bg	височина	SolidCraft assets/locales/bg.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	bg	дълбочина	SolidCraft assets/locales/bg.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	bg	диаметър	SolidCraft assets/locales/bg.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	bg	широчина	SolidCraft assets/locales/bg.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	bg	посока	SolidCraft assets/locales/bg.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	bg	дъга	SolidCraft assets/locales/bg.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	bg	дебелина	SolidCraft assets/locales/bg.json@cd69142937 ui.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	bg	огледало	SolidCraft assets/locales/bg.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	bg	по часовниковата стрелка	SolidCraft assets/locales/bg.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	bg	симулация	SolidCraft assets/locales/bg.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	bg	зъбно колело	SolidCraft assets/locales/bg.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
