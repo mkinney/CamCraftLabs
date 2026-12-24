@@ -141,7 +141,7 @@ fn fix_fields_keep_their_types_and_meanings() {
 
 #[test]
 fn entry_boundary_versions_checks_and_fixes_including_panel_refusals() {
-    for entry in ["check", "fix-draft", "fix-corners"] {
+    for entry in ["check", "check-part", "fix-draft", "fix-corners"] {
         assert_eq!(
             reply::for_entry(entry, json!({"checked":false})),
             json!({"schema":1,"checked":false})

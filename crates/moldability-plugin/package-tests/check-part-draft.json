@@ -1,0 +1,11 @@
+{
+  "entry": "check-part",
+  "description": "The open box with square walls, as another plugin asks for it: the findings of `check`, with no file and the draft it asked for.",
+  "design": "draft.sc",
+  "params": {"process": "injection", "material": "pp", "pull": "+z"},
+  "expect": {
+    "reply": {"result": {"schema": 1, "checked": true, "finding_count": 3,
+      "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1},
+      "draft_used": {"outside_deg": 0.5, "inside_deg": 1.0}}}
+  }
+}
