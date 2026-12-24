@@ -57,6 +57,7 @@ fn rows_of_ends_a_cut_text_with_dots() {
 fn sentence_adds_an_end_mark_once() {
     assert_eq!(sentence("Where: faces 1, 2", 8), vec!["Where: faces 1, 2."]);
     assert_eq!(sentence("Done!", 8), vec!["Done!"]);
+    assert_eq!(sentence("完成。", 8), vec!["完成。"]);
     assert_eq!(sentence(LONG, 2).len(), 2);
 }
 

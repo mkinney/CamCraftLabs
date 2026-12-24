@@ -14,6 +14,11 @@
 # rs274 stops there. A noise entry for that error would also hide a post that
 # writes text before `%`, so the files are left out instead.
 #
+# `machines` limits a family to the catalog cases whose `case.toml` names one of
+# these machines: the catalog sorts cases by kind of work, so `2d/` holds Fanuc
+# and Tormach programs (CamCraftLabs#1167). It does not limit a program without
+# a `case.toml`. A case whose machine no family names is "not mapped".
+#
 # Paths: `*` matches inside one path segment, `**` any number of segments.
 # Post of each golden directory: the directory name is the post id in
 # CamCraft's golden tests; the top-level goldens use the default Fanuc mill
@@ -35,6 +40,7 @@ patterns = [
   "crates/app/tests/golden/nc/fanuc/probe_*.nc",
   "examples/catalog/probing/**",
 ]
+machines = ["3-axis mill"]
 rules = "fanuc-0if-mc"
 note = "Fanuc mill post, probing (G31, Macro B): linted, not read back"
 
@@ -44,6 +50,7 @@ patterns = [
   "examples/catalog/multiaxis/five-axis/**",
   "examples/catalog/multiaxis/indexed/**",
 ]
+machines = ["Tilt-head 5-axis"]
 rules = "fanuc-0if-mc"
 note = "Fanuc mill post, tilt-head 5-axis: linted, not read back"
 
@@ -56,6 +63,7 @@ patterns = [
   "examples/catalog/2d/**",
   "examples/catalog/3d/**",
 ]
+machines = ["3-axis mill"]
 rules = "fanuc-0if-mc"
 readback = true
 note = "Fanuc mill post"
@@ -93,6 +101,7 @@ patterns = [
   "crates/app/tests/golden/nc/synth_tormach.nc",
   "examples/catalog/multiaxis/wrapped/**",
 ]
+machines = ["Tormach 770MX*"]
 rules = "tormach-pathpilot"
 readback = true
 note = "Tormach PathPilot mill post: read-back baseline"
@@ -110,6 +119,20 @@ patterns = [
 ]
 rules = "tormach-pathpilot"
 note = "Tormach PathPilot mill post: linted, not read back"
+
+# After the Fanuc rows, so that a path without a `case.toml` keeps its row there.
+[[family]]
+patterns = ["examples/catalog/2d/**", "examples/catalog/3d/**"]
+machines = ["Tormach 770MX*"]
+rules = "tormach-pathpilot"
+readback = true
+note = "Tormach PathPilot mill post, 2D and 3D catalog cases"
+
+[[family]]
+patterns = ["examples/catalog/multiaxis/**", "examples/catalog/probing/**"]
+machines = ["Tormach 770MX*"]
+rules = "tormach-pathpilot"
+note = "Tormach PathPilot mill post, multi-axis and probing catalog cases: linted, not read back"
 
 [[family]]
 patterns = ["crates/app/tests/golden/nc/linuxcnc/**"]

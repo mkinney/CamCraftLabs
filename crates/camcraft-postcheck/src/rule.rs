@@ -46,6 +46,7 @@ impl Rule {
         match self {
             Rule::IoWords { fact, severity, .. }
             | Rule::ModalGroup { fact, severity, .. }
+            | Rule::MWords { fact, severity, .. }
             | Rule::CycleWords { fact, severity, .. }
             | Rule::PeckPositive { fact, severity, .. }
             | Rule::CycleRBelowZ { fact, severity }
@@ -106,6 +107,7 @@ impl Rule {
         match self {
             Rule::IoWords { .. } => C::IoWords,
             Rule::ModalGroup { .. } => C::ModalGroups,
+            Rule::MWords { .. } => C::MWords,
             Rule::CycleWords { .. }
             | Rule::PeckPositive { .. }
             | Rule::CycleRBelowZ { .. }

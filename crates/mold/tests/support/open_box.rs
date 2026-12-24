@@ -71,6 +71,7 @@ impl Builder {
             a,
             b,
             mid,
+            normals: None,
         });
     }
 

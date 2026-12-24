@@ -39,6 +39,39 @@ const paste = (link) => `(() => {
   document.getElementById("link-open").click();
 })()`;
 
+// GitHub's file host now and then answers 429 or 5xx to one request and the file to the next
+// (CamCraftLabs#1199). Only such an answer is asked for again, after each of these waits; every other
+// one counts at once.
+const WAITS = [5_000, 10_000, 20_000];
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const BUSY_STATUS = /^raw\.githubusercontent\.com did not give the file \(HTTP (429|5\d\d)\)/;
+const BUSY_CONSOLE = /^network: Failed to load resource: the server responded with a status of (429|5\d\d)\b/;
+
+// The bytes of the file at `url`, asked for from Node.
+export async function pinnedFile(url, { get = fetch, waits = WAITS, sleep = pause } = {}) {
+  for (let i = 0; ; i += 1) {
+    const r = await get(url);
+    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    const busy = r.status === 429 || r.status >= 500;
+    assert.ok(busy && i < waits.length, `${url}: HTTP ${r.status}, asked ${i + 1} time(s)`);
+    await sleep(waits[i]);
+  }
+}
+
+// Opens a link in the page (`open`) and gives the page's answer (`answer`, its status line). Chrome
+// writes each bad answer to the console too: those lines are taken out of `errors` for the tries that
+// are repeated, and only those.
+export async function openLink(open, answer, errors, { waits = WAITS, sleep = pause } = {}) {
+  for (let i = 0; ; i += 1) {
+    const before = errors.length;
+    await open();
+    const s = await answer();
+    if (!BUSY_STATUS.test(s) || i >= waits.length) return s;
+    await sleep(waits[i]);
+    errors.push(...errors.splice(before).filter((e) => !BUSY_CONSOLE.test(e)));
+  }
+}
+
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // `want`: the findings of the part as `shown` gives them (an empty result is []). `errors`: the
@@ -50,14 +83,15 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export async function checkLink({ api, evaluate, until, shown, errors, url, want, part = SHARP, done = null, tip = PLUGIN_TIP }) {
   const isDone = done ?? ((s, name) => new RegExp(`^${escape(name)}: \\d+ problems? in ${want.length} places? `).test(s));
   // The pinned commit must hold the part this checkout has (CamCraftLabs#429).
-  const pinned = new Uint8Array(await (await fetch(part.url)).arrayBuffer());
+  const pinned = await pinnedFile(part.url);
   const here = new Uint8Array(await readFile(new URL(part.path, ROOT)));
   assert.deepEqual(pinned, here, `${part.url} is not the file in this checkout; move its commit (and blob) to one with this file`);
   const query = () => evaluate("location.search");
-  const checked = async (where, link = part.url, ms = undefined) => {
+  const checked = async (where, open, link = part.url, ms = undefined) => {
     const name = link.split("/").pop();
     // "does not let" is also what a lost connection gives: stop waiting at once and say so.
-    const s = await until((x) => x.startsWith(`${name}: `) || /does not let|did not (give|work)|Cannot (check|read)/.test(x), where, ms);
+    const answer = () => until((x) => x.startsWith(`${name}: `) || /does not let|did not (give|work)|Cannot (check|read)/.test(x), where, ms);
+    const s = await openLink(open, answer, errors);
     assert.ok(isDone(s, name), `${where}: ${s}`);
     const r = await shown();
     assert.deepEqual(r.rules, want, `${where}: the findings of ${part.name}`);
@@ -65,8 +99,7 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
     assert.equal(await query(), `?url=${encodeURIComponent(link)}`, `${where}: the address can be shared`);
     return s;
   };
-  await api.send("Page.navigate", { url: `${url}?url=${encodeURIComponent(part.url)}` });
-  await checked("?url=");
+  await checked("?url=", () => api.send("Page.navigate", { url: `${url}?url=${encodeURIComponent(part.url)}` }));
   assert.equal(await evaluate(`document.getElementById("link").value`), part.url, "the box shows the shared link");
 
   const before = errors.length;
@@ -93,13 +126,11 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
   for (const e of errors.splice(before)) assert.match(e, /closed\.example|net::ERR_FAILED/, "only the refused request is in the console");
 
   // A design from a link: made into STEP in the page, the findings of its STEP file, the plugin as a tip.
-  await evaluate(paste(designUrl));
-  const s = await checked("a linked design", designUrl, 240_000);
+  const s = await checked("a linked design", () => evaluate(paste(designUrl)), designUrl, 240_000);
   assert.ok(s.endsWith(tip), `the plugin is a tip after the result: ${s}`);
   await api.send("Fetch.disable");
 
-  await evaluate(paste(part.url));
-  await checked("the link box");
+  await checked("the link box", () => evaluate(paste(part.url)));
   // Another part takes the link out of the address.
   await evaluate(`document.getElementById("example").click()`);
   await until((x) => x.startsWith(`${part.example}: `), "the example after a link");

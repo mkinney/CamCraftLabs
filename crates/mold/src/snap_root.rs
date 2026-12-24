@@ -8,7 +8,7 @@ use crate::catalog::{f2, t, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::snap::{Arm, measure};
-use crate::topo::{is_concave, is_sharp, pair};
+use crate::topo::{is_concave_edge, is_sharp_edge, pair};
 use findings::catalog::is_filled;
 use findings::{Finding, Severity};
 use machinability::brep::{Brep, edge_dir};
@@ -81,7 +81,8 @@ pub fn corner_radius(brep: &Brep, arm: &Arm, side: f64) -> Option<f64> {
             })
             .filter(|e| crosses(&mut [e.a, e.b].iter().map(|v| dot(*v, width))))
             .any(|e| {
-                pair(brep, e).is_some_and(|(a, b)| is_sharp(a, b, e.mid) && is_concave(a, b, e.mid))
+                pair(brep, e)
+                    .is_some_and(|(a, b)| is_sharp_edge(e, a, b) && is_concave_edge(e, a, b))
             })
             .then_some(0.0)
     })

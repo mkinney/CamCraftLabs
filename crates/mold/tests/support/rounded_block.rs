@@ -133,6 +133,7 @@ pub fn cut_block(r: f64, hole: &[[f64; 2]], kind: &str, cuts: &[usize]) -> Brep 
                 a: p,
                 b: q,
                 mid,
+                normals: None,
             });
         }
         under = ids;

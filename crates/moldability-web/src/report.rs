@@ -6,11 +6,12 @@
 use crate::stl;
 use machinability::brep::Brep;
 use machinability::groups;
+use machinability::text::with_language;
 use machinability_web::abi::step_text;
 use machinability_web::report::{error, faces, reader};
 use machinability_web::step;
 use mold::settings::{parse_pull, parse_side_actions, process_and_material};
-use mold::{Settings, cards, cast, data, material, rotational, rubber};
+use mold::{Settings, cards, cast, catalog, data, material, rotational, rubber};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -41,6 +42,25 @@ pub struct Options {
     /// An injection press of data/mold/machines/ to check the part's shot, clamp and size on
     /// (CamCraftLabs#972); none or empty: no press.
     pub machine: Option<String>,
+    /// The language of the findings and the lists, a tag of [`languages`]; none or empty: English
+    /// (CamCraftLabs#1107).
+    pub language: Option<String>,
+}
+
+/// The languages that the page offers, as (tag, own name): English and the mold crate's catalogs.
+pub fn languages() -> impl Iterator<Item = (&'static str, &'static str)> {
+    std::iter::once(("en", "English")).chain(catalog::LANGUAGES.iter().copied())
+}
+
+/// The language of the options, the tag of one of [`languages`].
+fn language_of(options: &str) -> Result<&'static str, String> {
+    let want = parse(options)?.language.unwrap_or_default();
+    let want = if want.is_empty() { "en" } else { &want };
+    let (tag, _) = languages().find(|(tag, _)| *tag == want).ok_or_else(|| {
+        let tags: Vec<&str> = languages().map(|(tag, _)| tag).collect();
+        format!("language '{want}': use one of {}", tags.join(", "))
+    })?;
+    Ok(tag)
 }
 
 /// The check settings of the options, and the millimetres for each unit of an STL file.
@@ -172,16 +192,22 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
             "reader": reader(&brep, unit),
         }))
     };
-    match run() {
+    match language_of(options).and_then(|tag| with_language(tag, run)) {
         Ok(v) => v.to_string(),
         Err(e) => error(&e),
     }
 }
 
 /// The processes of the page and the materials that each one takes:
-/// `{ok, processes: [{id, name, materials: [{id, name}]}], machines: [{id, name}]}`, from the
-/// tables of the mold crate; the machines are the injection presses (CamCraftLabs#972).
+/// `{ok, processes: [{id, name, materials: [{id, name}]}], machines: [{id, name}], languages: [{id,
+/// name}]}`, from the tables of the mold crate; the machines are the injection presses
+/// (CamCraftLabs#972).
 pub fn choices_json() -> String {
+    choices_in_json("")
+}
+
+/// [`choices_json`] with the names in the `language` of the options (CamCraftLabs#1107).
+pub fn choices_in_json(options: &str) -> String {
     let run = || -> Result<Value, String> {
         let (processes, materials) = (data::processes()?, data::materials()?);
         let row = |id: &String| {
@@ -217,12 +243,15 @@ pub fn choices_json() -> String {
                 json!({ "id": id, "name": name })
             })
             .collect();
+        let languages: Vec<Value> = languages()
+            .map(|(id, name)| json!({ "id": id, "name": name }))
+            .collect();
         Ok(
             json!({ "ok": true, "processes": out, "default_material": material::DEFAULT,
-                   "machines": presses }),
+                   "machines": presses, "languages": languages }),
         )
     };
-    match run() {
+    match language_of(options).and_then(|tag| with_language(tag, run)) {
         Ok(v) => v.to_string(),
         Err(e) => error(&e),
     }

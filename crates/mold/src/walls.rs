@@ -160,8 +160,12 @@ fn not_checked(rules: &Rules, brep: &Brep, nominal: f64, mat: (&str, &Material))
 }
 
 /// The section above which a sample is thick: the nominal wall over the ratio, plus half the
-/// sample spacing (the ball is measured on the sample points).
+/// sample spacing (the ball is measured on the sample points). It is never under the limit of
+/// MOLD-THICK itself, which takes the median of all wall measures of `field`: MOLD-WALL-VAR asks
+/// with a nominal wall of its own that leaves the tapers out, and a wall between the two limits
+/// was in neither rule (CamCraftLabs#1170).
 pub fn thick_limit(rules: &Rules, field: &Field, nominal: f64) -> Result<f64, String> {
+    let nominal = field.nominal().map_or(nominal, |all| all.max(nominal));
     Ok(nominal / rules.limit("MOLD-THICK", "wall_ratio")? + field.spacing / 2.0)
 }
 

@@ -1,0 +1,15 @@
+{
+ "commit": "7b82217c0dd57fa55c6a53235b818b4343225218",
+ "languages": {
+  "hi": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 33,
+    "ok": 31,
+    "other_sense": 2,
+    "violations": []
+   }
+  }
+ }
+}

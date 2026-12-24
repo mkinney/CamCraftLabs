@@ -159,7 +159,7 @@ fn setting(
             return Err(t("cli.travel_twice").into());
         }
         "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
-        "--workholding-height" | "--tool-length" | "--min-drill" => {
+        "--workholding-height" | "--tool-length" | "--min-drill" | "--vise-width" => {
             let x = value(a)?
                 .parse::<f64>()
                 .map_err(|_| tf("cli.number_mm", &[("option", &a)]))?;
@@ -167,6 +167,7 @@ fn setting(
             match a {
                 "--tool-length" => s.tool_length = Some(x),
                 "--min-drill" => s.min_drill = x,
+                "--vise-width" => s.vise_width = x,
                 _ => s.workholding_height = Some(x),
             }
         }

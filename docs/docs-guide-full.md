@@ -61,9 +61,16 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
 - `lang` on `<html>`. Japanese and Chinese name their own system fonts before `system-ui`, because the same code
   points have other glyphs in each. No script; the contents wrap on a phone.
 
-**The place for CamCraftLabs#1108.** `docs_full.EXTRAS` is a list of functions `(page, same page in all languages)
--> HTML`. Their HTML goes into the head of each page, beside the notice and the English original. The language switch
-and "Report a wrong translation" go there; this build adds nothing to it.
+- The language switch (the same page in each language that has it, and the English original) above the text, and "Report a
+  wrong translation" (CamCraftLabs#1108): a link beside the notice, and a flag after each text, as on the
+  [pilot pages](docs-previews.md#what-each-page-has). `scripts/site/docs_report.py` makes them. A text of which the segment
+  would be a guess has no flag. `docs_full_check.py` checks the switch and each link.
+
+`/docs/review/` gets a table of the guide: for each language the pages, the reviewed segments and the open reports (from
+the file of `--gh`; "not known" without it).
+
+`docs_full.EXTRAS` is a list of functions `(page, same page in all languages) -> HTML` for more in the head of each page.
+This build adds nothing to it.
 
 ## Order
 
