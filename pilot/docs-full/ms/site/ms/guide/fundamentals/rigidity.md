@@ -18,7 +18,7 @@ weight = 4
 
 **Tinggalkan sebahagian bahan tanpa dipotong untuk ketegaran, dan buat kemasannya paling akhir.** Lakukan larikan kasar semasa bahagian itu masih berupa blok yang tebal dan tegar. Tinggalkan basi untuk kemasan, dan buat pemotongan ciri nipis mengikut saiz dalam larikan akhir yang ringan, sebaik-baiknya dalam beberapa larikan cetek supaya dinding disokong oleh bahan yang belum dipotong di bawah mata alat.
 
-**Pergerakan bahagian.** Pemotongan melepaskan tegasan dalam bahan, dan pengapitan boleh mengherotkan bahagian yang nipis. Melakukan larikan kasar pada kedua-dua belah sebelum membuat kemasan pada mana-mana belah, serta melonggarkan dan mengapit semula dengan ringan sebelum larikan kemasan, ialah cara lazim untuk membiarkan bahagian itu stabil.
+**Pergerakan bahagian.** Pemotongan melepaskan tegasan dalam bahan, dan pengapitan boleh mengherotkan bahagian yang nipis. Melakukan larikan kasar pada kedua-dua belah sebelum membuat kemasan pada mana-mana belah, serta melonggarkan dan mengapit semula dengan ringan sebelum larikan kemasan akhir, ialah cara lazim untuk membiarkan bahagian itu stabil.
 
 **Apabila berlaku ketar (chatter).** Ketar ialah getaran yang teruja dengan sendirinya: nada bunyi yang sekata dan permukaan yang beralun. Ubah satu perkara pada satu masa: kurangkan sentuhan pemotong dalam arah jejarian, pendekkan juntaian, periksa kaedah memegang benda kerja, kemudian ubah kelajuan pengumpar naik atau turun sedikit (kelajuan yang mengelakkan resonans dicari melalui percubaan). Kadar suapan yang lebih rendah pada kelajuan yang sama biasanya memburukkan keadaan kerana serpihan menjadi terlalu nipis.
 

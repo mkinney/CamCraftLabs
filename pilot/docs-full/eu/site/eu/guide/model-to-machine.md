@@ -32,7 +32,7 @@ Postprozesatzailea itzultzaile bat da, besterik ez. Erremintaren ibilbidea okerr
 
 ## Elkarrizketa-programazioa: lasterbidea makinan
 
-**Elkarrizketa-programazioak** 1etik 3ra bitarteko urratsak saltatzen ditu. Kontrolean, langileak inprimaki bat betetzen du lan sinple baterako (bloke baten aurpegiketa, hutsune angeluzuzen bat, zirkunferentzia batean banatutako zuloen zulaketa, hariztadura baten mekanizazioa), eta kontrolak berak idazten du G kodea. Ez dago CAD eredurik, ez CAMik, ez postprozesatzailerik.
+**Elkarrizketa-programazioak** 1etik 3ra bitarteko urratsak saltatzen ditu. Kontrolean, langileak inprimaki bat betetzen du lan sinple baterako (bloke baten lauketa, hutsune angeluzuzen bat, zirkunferentzia batean banatutako zuloen zulaketa, hariztadura baten mekanizazioa), eta kontrolak berak idazten du G kodea. Ez dago CAD eredurik, ez CAMik, ez postprozesatzailerik.
 
 - **Egokia da:** ale bakarreko lan azkarretarako eta forma sinpleetarako. Azkarra da makinan, eta ez da ordenagailurik behar.
 - **Erabili CAD eta CAM, ordea, hauetarako:** benetako 3D formak, eragiketa asko, errepikatzen diren piezak, eta ebaketa egin aurretik simulatu eta erremintak piezan nahi gabe egindako ebaketarik dagoen egiaztatu nahi duzun edozer.

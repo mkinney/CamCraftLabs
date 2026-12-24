@@ -19,7 +19,7 @@ Beheko atalek lan bati jarraitzen diote, lehen eredutik NC programaraino. Erabil
 
 [CAMaren oinarriak](@/guide/fundamentals/_index.md) atalak urrats horien atzean dauden mekanizazio-printzipioak azaltzen ditu: aitzinapenak eta abiadurak, erremintak, estrategia, zurruntasuna, txirbilak, akabera, programaren probako egiaztapena eta postprozesatzaileak.
 
-Zereginen errezetetarako (aurpegiketa, bi konfiguraziotan eskuairatzea, hutsuneak, zuloak, tornua, berriro post-prozesatzea), ikus [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md).
+Zereginen errezetetarako (lauketa, bi loturatan eskuairatzea, hutsuneak, zuloak, tornua, berriro post-prozesatzea), ikus [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md).
 
 [Erremintak eta erreminten liburutegiak](@/guide/set-up/tools.md) orriak hauek lantzen ditu: erremintak sortzea, erreminta-etxeak, gorputz modularrak, kontrolagailuko zenbakiak, eta liburutegiak inportatzea eta esportatzea.
 

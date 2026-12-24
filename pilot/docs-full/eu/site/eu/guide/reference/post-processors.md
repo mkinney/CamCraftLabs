@@ -212,7 +212,7 @@ Aplikazioak dokumentua egiaztatzen du postprozesatzaile bat exekutatu aurretik. 
 | `fix the tool before posting` | Erreminta falta da edo ez da egokia. Hautatu baliozko erreminta bat erreminta-ibilbidea sortu aurretik. |
 | `no toolpath yet - generate it first` | Sortu izendatutako eragiketaren erreminta-ibilbidea. |
 | `inputs moved since generation - regenerate before posting` | Sarrera bat aldatu da. Sortu berriro eragiketaren erreminta-ibilbidea, eta egiaztatu eragiketa. |
-| `post blocked -` eta ondoren egiaztapen-arazoak | Konpondu izendatutako arazoa: erremintak piezan nahi gabe egindako ebaketa, talka, muga, piezaren lotura, berrikuspena edo muntaketa. Ikus [Ukapen bat irakurtzea](@/guide/reference/refusals.md). |
+| `post blocked -` eta ondoren egiaztapen-arazoak | Konpondu izendatutako arazoa: erremintak piezan nahi gabe egindako ebaketa, talka, muga, pieza-lotzea, berrikuspena edo lotura. Ikus [Ukapen bat irakurtzea](@/guide/reference/refusals.md). |
 | Makina mota eta postprozesatzailea ez datoz bat; `serves` | Hautatu benetako makina motarako postprozesatzaile bat. Postprozesatzaile pertsonalizatu batek inplementatzen dituen motak adierazi behar ditu. |
 | Programaren unitatea / `programUnits` | Hautatu onartutako programa-unitate bat, edo unitate horretarako probatutako postprozesatzaile bat. |
 | `EndUnits` / `endUnits` | Kendu eskatutako amaierako unitate-aldaketa, edo erabili hori inplementatzen duen postprozesatzaile bat. |

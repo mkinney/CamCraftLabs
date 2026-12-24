@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 8589,
-    "ok": 6734,
-    "other_sense": 1000,
+    "ok": 6703,
+    "other_sense": 1031,
     "violations": [
      {
       "page": "_index.md",
@@ -2611,6 +2611,11 @@
      },
      {
       "page": "guide/operations/operations-2d.md",
+      "hash": "cf89279eb6659d4b",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
       "hash": "c89d2bc3217f145d",
       "term": "stepdown"
      },
@@ -3053,11 +3058,6 @@
       "page": "guide/operations/operations-edm.md",
       "hash": "6c207f7d250b14b8",
       "term": "wire"
-     },
-     {
-      "page": "guide/operations/operations-edm.md",
-      "hash": "677220c40ffaafac",
-      "term": "setup"
      },
      {
       "page": "guide/operations/operations-edm.md",

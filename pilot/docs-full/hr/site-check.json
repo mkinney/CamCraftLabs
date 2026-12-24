@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 8177,
-    "ok": 6610,
+    "ok": 6614,
     "other_sense": 850,
     "violations": [
      {
@@ -2376,11 +2376,6 @@
      },
      {
       "page": "guide/operations/operations-3d.md",
-      "hash": "615710fcae0dfe08",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
       "hash": "5a11a5be565035f9",
       "term": "finish"
      },
@@ -2817,11 +2812,6 @@
      {
       "page": "guide/operations/operations-turning.md",
       "hash": "874b6c88353af466",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "874b6c88353af466",
       "term": "facing"
      },
      {
@@ -2847,11 +2837,6 @@
      {
       "page": "guide/operations/operations-turning.md",
       "hash": "480bc88d36c2a633",
-      "term": "stepdown"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "480bc88d36c2a633",
       "term": "stock"
      },
      {
@@ -2863,11 +2848,6 @@
       "page": "guide/operations/operations-turning.md",
       "hash": "33cf44bf810836a8",
       "term": "stock"
-     },
-     {
-      "page": "guide/operations/operations-turning.md",
-      "hash": "33cf44bf810836a8",
-      "term": "stepdown"
      },
      {
       "page": "guide/operations/operations-turning.md",

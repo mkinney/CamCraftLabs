@@ -27,7 +27,7 @@ Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta 
 
 {{ <icon name="op-probe" /> }} ![Haztagailu baten bista: gainazal batera hurbiltzen, neurtzen eta atzera egiten.](../../../operation-paths.svg#Probe)
 
-**Zertarako:** pieza makinan bertan neurtzeko, ardatz nagusian muntatutako ukipen-haztagailu batekin, eta bi hauetako bat egiteko: aurkitzen duenetik abiatuta piezaren zero-puntu gordetu bat (work offset) ezartzeko, edo pieza modeloarekin alderatuta egiaztatzeko. Ez du ezer ebakitzen eta ez du lehengairik kentzen.
+**Zertarako:** pieza makinan bertan neurtzeko, ardatz nagusian muntatutako ukipen-haztagailu batekin, eta bi hauetako bat egiteko: aurkitzen duenetik abiatuta piezaren zero-puntu gordetu bat (work offset) ezartzeko, edo pieza modeloarekin alderatuta egiaztatzeko. Ez du ezer ebakitzen eta ez du materialik kentzen.
 
 **Erreminta.** Ukipen-haztagailu bat; beste edozer baztertu egiten da: "a probe operation mounts a touch probe, not a ...". Orratzaren (stylus) bolaren diametroa da erremintaren diametroa.
 

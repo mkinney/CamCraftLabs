@@ -94,7 +94,7 @@ Lehendik dagoen modelo bat esplizituki estekatzeko, erabili **CamCraft** zerbitz
 
 ### 3. Egin zulaketa-eragiketa CamCraft-en
 
-Adibide hau plakaren kanpo-kutxaren neurrira jada moztuta dagoen pieza gordin batekin hasten da. Ez du pieza gordinaren aurpegiketarik egiten, ezta haren kanpoaldea fresatzen ere. Lehenik, ikuskatu eta onartu eskuz adibideko makina-hautaketa. Software-txantiloi bat da, ez zure makina fisikoaren definizio baieztatua.
+Adibide hau plakaren kanpo-kutxaren neurrira jada moztuta dagoen pieza gordin batekin hasten da. Ez du pieza gordinaren lauketarik egiten, ezta haren kanpoaldea fresatzen ere. Lehenik, ikuskatu eta onartu eskuz adibideko makina-hautaketa. Software-txantiloi bat da, ez zure makina fisikoaren definizio baieztatua.
 
 | Tresna | Argumentuak |
 |---|---|

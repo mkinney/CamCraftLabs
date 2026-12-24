@@ -17,7 +17,7 @@ place and checked the sense. Rules and files: [web-sources.md](web-sources.md).
 
 The two translated guides (`pilot/docs-full/lo`) against the words with `high` or `medium`. Only terms with a disagreement are listed.
 *Corrected*: the page now has the word with the source. *Other sense*: the English word means something else there, or the
-source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message, a short form of the same word, or an inflection that the check does not know.
+source word is too narrow for the sentence; the text stays. *Left*: mostly app labels, quoted messages, short forms and inflections that the check does not know; where the pages keep another word, the notes below say so.
 
 | Rank | Term | Word with a source | Page word before | Corrected | Other sense | Left | Pages corrected |
 |---|---|---|---|---|---|---|---|

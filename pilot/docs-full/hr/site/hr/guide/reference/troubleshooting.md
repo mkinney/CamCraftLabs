@@ -135,7 +135,7 @@ Ona se prikazuju na stranici operacije i u prozoru prikaza te blokiraju postproc
 
 **Značenje.** Drška alata ili držač alata pri tom pomaku zadire u materijal: alat je prekratak za tu dubinu ili je držač alata preširok za raspoloživi prostor.
 
-**Rješenje.** Upotrijebite dulji alat ili veći izboj (**Tools**, držač alata i duljina alata), vitkiji držač alata ili manju dubinu po koraku te ponovno generirajte.
+**Rješenje.** Upotrijebite dulji alat ili veći izboj (**Tools**, držač alata i duljina alata), vitkiji držač alata ili manju dubinu reza te ponovno generirajte.
 
 ### `holder body at move <n> rubs the <part or uncut stock> - <x> mm short of clearance`
 

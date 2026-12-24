@@ -15,7 +15,7 @@ Programa baten ordena mekanizazio-erabaki bat da, eta CAMeko trebetasun nagusiet
 
 ## Printzipioak, eta zergatik
 
-- **Aurpegiketa lehenik.** Aurpegiketak erreferentzia-plano lau bat eta Z ezagun bat sortzen ditu. Ondorengo sakonera guztiak zuk ebakitako gainazal batetik neurtzen dira, ez zerraren ebaketa zakar batetik.
+- **Lauketa lehenik.** Lauketak erreferentzia-plano lau bat eta Z ezagun bat sortzen ditu. Ondorengo sakonera guztiak zuk ebakitako gainazal batetik neurtzen dira, ez zerraren ebaketa zakar batetik.
 - **Arbastu akabera eman aurretik.** Arbastatzeak material gehiena kentzen du eta soberakin uniformea uzten du. Ondoren, akabera-iraganaldiak karga arin eta konstantearekin ebakitzen du, eta horrek flexioa eta erremintaren higadura egonkor mantentzen ditu, eta gainazala uniforme.
 - **Ebaketa astunak pieza zurruna den bitartean.** Kendu material-kantitate handia pieza gordina oraindik bloke solidoa den bitartean. Horma meheak, nerbio altuak eta abatz txikiak azkenerako uzten dira, bakarrik zutik geratzen direnean flexionatu eta bibratu egiten baitute, eta ebaketaren eraginez mugi daitezkeelako.
 - **Erreminta handiak lehenik, gero erreminta txikiak haiek utzitakorako.** Ebakitzaile handi batek azkar garbitzen du, baina ezin da izkina estuetan sartu. Gero, txikiago batek geratzen dena bakarrik garbitzen du; beraz, denbora gutxi ematen du ebakitzen eta gutxiago higatzen da.
@@ -73,14 +73,14 @@ Postprozesatu aurretik, ibili **Simulate** urratsez urrats programaren ordenan, 
 | 1 | Kanpoko ertzaren alaka | 90 graduko alakatzeko fresa |
 | 2 | Hutsunea (akabera, sakonera osoa) | 6 mm-ko fresa |
 | 3 | Lau zuloren zulaketa | 8 mm-ko barautsa |
-| 4 | Goiko aurpegiaren aurpegiketa | 50 mm-ko aurpegiketa-fresa |
+| 4 | Goiko aurpegiaren lauketa | 50 mm-ko lauketa-fresa |
 | 5 | Hutsunea (arbastaketa) | 12 mm-ko fresa |
 
 Arakatzailean (edo `reorder_operation` erabiliz) berrordenatu ondoren:
 
 | # | Eragiketa | Tresna |
 |---|---|---|
-| 1 | Goiko aurpegiaren aurpegiketa | 50 mm-ko aurpegiketa-fresa |
+| 1 | Goiko aurpegiaren lauketa | 50 mm-ko lauketa-fresa |
 | 2 | Hutsunea (arbastaketa) | 12 mm-ko fresa |
 | 3 | Hutsunea (akabera) | 6 mm-ko fresa |
 | 4 | Lau zuloren zulaketa | 8 mm-ko barautsa |
@@ -88,13 +88,13 @@ Arakatzailean (edo `reorder_operation` erabiliz) berrordenatu ondoren:
 
 Zergatik den hobea bigarren ordena:
 
-- Aurpegiketa hasierara pasatzen da, eta, beraz, ondorengo sakonera guztiak goiko ebaketa-gainazaletik neurtzen dira.
+- Lauketa hasierara pasatzen da, eta, beraz, ondorengo sakonera guztiak goiko ebaketa-gainazaletik neurtzen dira.
 - Hutsunea bitan banatzen da: arbastaketa eta gero akabera. Erreminta handiak material gehiena kentzen du, eta txikiak garbiketa eta akabera besterik ez du egiten, erreminta txikiak dena egin beharrean.
 - Zuloak hutsunearen ondoren datoz; beraz, arbastatutako hutsunearen horma batek ez du barautsa eteten, eta barautsaren irismena orain dagoen gainazalaren arabera egiaztatzen da.
 - Alaka azkena doa, kamusten dituen goiko aurpegiaren eta hutsunearen ertzak akaberatu ondoren; horrela, ondorengo iraganaldi batek ez du bizarrik uzten haren gainean.
 - Erreminta handiak lehenik aritzen dira, eta akabera delikatua azkena.
 
-Lehen zerrendatik bigarrenera igarotzeko, eraman "Goiko aurpegiaren aurpegiketa" eta hutsunearen arbastaketa goialdera, ondoren hutsunearen akabera eta zulaketa, eta "Kanpoko ertzaren alaka" amaierara. Gero, simulatu eta egiaztatu emaitza postprozesatu aurretik.
+Lehen zerrendatik bigarrenera igarotzeko, eraman "Goiko aurpegiaren lauketa" eta hutsunearen arbastaketa goialdera, ondoren hutsunearen akabera eta zulaketa, eta "Kanpoko ertzaren alaka" amaierara. Gero, simulatu eta egiaztatu emaitza postprozesatu aurretik.
 
 ---
 

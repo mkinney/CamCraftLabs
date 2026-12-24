@@ -17,7 +17,7 @@ place and checked the sense. Rules and files: [web-sources.md](web-sources.md).
 
 The two translated guides (`pilot/docs-full/bs`) against the words with `high` or `medium`. Only terms with a disagreement are listed.
 *Corrected*: the page now has the word with the source. *Other sense*: the English word means something else there, or the
-source word is too narrow for the sentence; the text stays. *Left*: an app label, a quoted message, a short form of the same word, or an inflection that the check does not know.
+source word is too narrow for the sentence; the text stays. *Left*: mostly app labels, quoted messages, short forms and inflections that the check does not know; where the pages keep another word, the notes below say so.
 
 | Rank | Term | Word with a source | Page word before | Corrected | Other sense | Left | Pages corrected |
 |---|---|---|---|---|---|---|---|
@@ -43,7 +43,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 98 | plane | ravan |  | 0 | 0 | 46 |  |
 | 105 | path | putanja alata |  | 0 | 0 | 109 |  |
 | 106 | origin | koordinatni početak | ishodište | 68 | 0 | 1 | work-origin 10, set-up/setups 7, multi-axis/indexed 6, reference/units-and-coordinates 5, and 19 more |
-| 114 | material | materijal obratka |  | 0 | 0 | 141 |  |
+| 114 | material | materijal obratka |  | 0 | 0 | 143 |  |
 | 115 | feature | karakteristika |  | 7 | 30 | 2 | model-to-machine 3, solidcraft-camcraft-mcp 3, reference/glossary 1 |
 | 118 | holder | držač alata |  | 0 | 0 | 31 |  |
 | 120 | collet | stezna čahura |  | 3 | 0 | 0 | check-and-post/machines 2, set-up/tools 1 |
@@ -55,7 +55,7 @@ source word is too narrow for the sentence; the text stays. *Left*: an app label
 | 139 | section | presjek |  | 0 | 76 | 0 |  |
 | 141 | outline | kontura | obris | 4 | 4 | 0 | operations/operations-2d 3, model-to-machine 1 |
 
-Sum: 424 uses corrected, 506 other sense, 863 left; 407 text segments changed. *Page word before* is found by comparing the texts
+Sum: 424 uses corrected, 506 other sense, 865 left; 408 text segments changed. *Page word before* is found by comparing the texts
 and is empty where no single word gave way.
 
 ## Terms with no source
@@ -69,6 +69,7 @@ body, link, tab, chain, orbit, reach, floor, clearance, construction, pitch, con
 - The rows of the Institute for Standardization were left out because of its terms of use.
 - Two Bosnian sources spell wall differently, `stjenka` and `stijenka`. The pages write `stijenka`.
 - The words for work offset and wall were first put in by a fixed replacement; readers then checked the sentences.
+- `karakteristika` (feature) rests on one set of lecture slides; a native reader should look at it first.
 
 ## Not read, for a person to look at
 

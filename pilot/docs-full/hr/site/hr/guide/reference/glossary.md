@@ -67,7 +67,7 @@ Svaka natuknica navodi kako CamCraft koristi pojam i povezuje na stranicu vodič
 
 **Zastarjelo.** Operacija čija putanja alata više ne odgovara svojim ulaznim podacima: model, pripremak, alat, nultočka obratka ili njezine vlastite postavke promijenili su se nakon što je generirana. Zastarjela operacija blokira postprocesiranje dok se ponovno ne generira. Pogledajte [Operacije](@/guide/operations/_index.md#generating).
 
-**Dubina po koraku.** Dubina rezanja po prolazu duž osi alata, postavka na kartici Passes. Pogledajte [Operacije](@/guide/operations/_index.md#the-settings-tabs).
+**Dubina reza.** Dubina rezanja po prolazu duž osi alata, postavka na kartici Passes. Pogledajte [Operacije](@/guide/operations/_index.md#the-settings-tabs).
 
 **Bočni pomak.** Bočni razmak između susjednih prolaza, postavka na kartici Passes. Auto primjenjuje zakon visine šiljka ondje gdje ga vrsta operacije nudi. Pogledajte [Operacije](@/guide/operations/_index.md#the-settings-tabs).
 
