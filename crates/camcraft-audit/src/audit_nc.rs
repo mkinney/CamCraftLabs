@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use nc_lint::{RuleSet, lint};
+use nc_lint::{RuleSet, lint_report};
 
 /// The generated rule sets shipped in `rules/generated/`, compiled in so the server needs no
 /// files next to it.
@@ -55,8 +55,8 @@ impl Rules {
         v
     }
 
-    /// The findings of `program` for `control`. `label` is the file name
-    /// that the findings show.
+    /// The findings of `program` for `control`, and a note for each part that was not checked.
+    /// `label` is the file name that they show.
     pub fn audit(
         &self,
         control: &str,
@@ -73,10 +73,10 @@ impl Rules {
                     self.controls().join(", ")
                 )
             })?;
-        let mut out: Vec<findings::Finding> = lint(program, set)
-            .iter()
-            .map(|f| f.to_shared(label))
-            .collect();
+        let report = lint_report(program, set);
+        let found = report.findings.iter().map(|f| f.to_shared(label));
+        let unchecked = report.unchecked.iter().map(|u| u.to_shared(label));
+        let mut out: Vec<findings::Finding> = found.chain(unchecked).collect();
         out.sort_by_key(|f| (f.severity, f.location.line));
         Ok(out)
     }
@@ -99,6 +99,17 @@ mod tests {
         f.validate().unwrap();
         assert_eq!(f.location.line, Some(2));
         assert!(f.why.source.document.is_some() && f.why.source.page.is_some());
+    }
+
+    #[test]
+    fn a_macro_statement_is_a_note_that_it_was_not_checked() {
+        let rules = Rules::load(None).unwrap();
+        let text = "O0001\nG90 G54 G00 X0. Y0.\nG00 X#1\nM30\n";
+        let found = rules.audit("fanuc-0if-mc", text, "a.nc").unwrap();
+        assert_eq!(found.len(), 1, "{found:?}");
+        found[0].validate().unwrap();
+        assert_eq!(found[0].location.line, Some(3));
+        assert_eq!(found[0].what, "not checked: macro statement");
     }
 
     #[test]

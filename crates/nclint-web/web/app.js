@@ -17,6 +17,14 @@ const IMPACT = {
 };
 
 let linter = null;
+// The text of the last file, and what the text box made of it: the box turns a CR into a LF, and
+// the check must see the line ends of the file.
+let lastFile = null;
+
+function programText() {
+  const shown = $("program").value;
+  return lastFile && lastFile.shown === shown ? lastFile.text : shown;
+}
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -52,25 +60,40 @@ function renderFinding(f) {
   return li;
 }
 
+function renderUnchecked(u) {
+  const li = el("li", "finding unchecked");
+  const head = el("div", "head");
+  head.append(el("span", "line", `Line ${u.line}`), el("span", "sev", "not checked"));
+  li.append(head, el("p", "message", `Not checked: ${u.reason}`));
+  if (u.block) li.append(el("pre", "block", u.block));
+  return li;
+}
+
 function run() {
   const out = $("findings");
   const status = $("status");
   out.replaceChildren();
+  $("unchecked").replaceChildren();
   if (!linter) return;
-  const taper = runTaper(linter, $("control").value, $("program").value);
-  const r = linter.lint($("control").value, $("program").value);
+  const taper = runTaper(linter, $("control").value, programText());
+  const r = linter.lint($("control").value, programText());
   if (!r.ok) {
     status.textContent = `Cannot check: ${r.error}`;
     return;
   }
   const n = r.findings.length;
+  const holes = r.unchecked.length;
   status.textContent =
     n === 0
-      ? `No findings for ${r.title}. That is not a guarantee: check your control's manual.`
+      ? `No findings for ${r.title}.${holes ? "" : " That is not a guarantee: check your control's manual."}`
       : `${n} finding${n === 1 ? "" : "s"} for ${r.title}.`;
+  if (holes) {
+    status.textContent += ` Not checked: ${holes} part${holes === 1 ? "" : "s"} of the program, listed below.`;
+  }
   // The line above counts the rules of the control only.
   if (taper) status.textContent += " The taper check below has something to say too.";
   out.append(...r.findings.map(renderFinding));
+  $("unchecked").append(...r.unchecked.map(renderUnchecked));
 }
 
 async function start() {
@@ -105,11 +128,14 @@ async function useFile(file) {
   if (refused) {
     // Findings of the program before must not stand under this message.
     $("findings").replaceChildren();
+    $("unchecked").replaceChildren();
     clearTaper();
     $("status").textContent = refused;
     return;
   }
-  $("program").value = await file.text();
+  const text = await file.text();
+  $("program").value = text;
+  lastFile = { text, shown: $("program").value };
   run();
 }
 

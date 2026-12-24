@@ -5,6 +5,7 @@
 use serde::Deserialize;
 
 use crate::token::{Block, Code};
+use crate::unread::Unknown;
 
 /// Axis letters, in the order of [`Pos`].
 pub const AXES: [char; 6] = ['X', 'Y', 'Z', 'A', 'B', 'C'];
@@ -108,7 +109,9 @@ pub struct Modal {
     /// The control's own motion codes, besides G00 to G03. Their path is not followed: a block
     /// in such a mode gives no [`Step`].
     pub motions: Vec<Code>,
-    cycle_z: Option<f64>,
+    /// The modes that a line may have changed in a way that is not known.
+    pub unknown: Unknown,
+    pub(crate) cycle_z: Option<f64>,
 }
 
 impl Default for Modal {
@@ -129,6 +132,7 @@ impl Default for Modal {
             cancelled: false,
             cycles: Vec::new(),
             motions: Vec::new(),
+            unknown: Unknown::default(),
             cycle_z: None,
         }
     }
@@ -220,10 +224,21 @@ impl Modal {
         (self.r_return && (block.has_code(cycle) || block.has_code((G, 990)))).then_some(cycle)
     }
 
+    /// The code changes the active plane; false when that plane is not known.
+    pub fn changes_plane(&self, code: Code, start: Plane) -> bool {
+        !self.unknown.plane && code != self.active_plane(start)
+    }
+
+    /// The active plane is known, and it is not the XY plane.
+    pub fn off_xy(&self) -> bool {
+        !self.unknown.plane && self.plane != 170
+    }
+
     /// False for a G41 or G42 while compensation is on already (a change of side, or a
-    /// repeat) and for a G40 while it is off; true for every other code.
+    /// repeat) and for a G40 while it is off, or when that is not known; true for every other code.
     pub fn changes_comp(&self, code: Code) -> bool {
         match code {
+            (G, 400 | 410 | 420) if self.unknown.comp => false,
             (G, 410 | 420) => !self.comp,
             (G, 400) => self.comp,
             _ => true,
@@ -245,6 +260,9 @@ impl Modal {
         }
         let motion = self.effective_motion(block);
         for (_, n) in block.codes(G) {
+            self.unknown.plane &= !matches!(n, 170 | 180 | 190);
+            self.unknown.distance &= !matches!(n, 900 | 910);
+            self.unknown.comp &= !matches!(n, 400 | 410 | 420 | 411 | 421);
             match n {
                 170 | 180 | 190 => (self.plane, self.plane_set) = (n, true),
                 980 | 990 => self.r_return = n == 990,
@@ -358,7 +376,9 @@ impl Modal {
         let mut end = self.pos;
         for (i, a) in AXES.iter().enumerate() {
             if let Some(v) = block.word(*a).and_then(|w| w.value) {
-                end[i] = if self.absolute {
+                end[i] = if self.unknown.distance {
+                    None
+                } else if self.absolute {
                     Some(v)
                 } else {
                     self.pos[i].map(|p| p + v)
