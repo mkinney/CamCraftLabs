@@ -20,12 +20,12 @@ weight = 4
 
 **Moviment de la peça.** El tall allibera tensions del material, i la força de subjecció pot deformar una peça prima. Fer el desbast de les dues cares abans de fer l'acabat de cap d'elles, i afluixar i tornar a subjectar suaument abans d'una passada d'acabat, són maneres habituals de deixar que s'assenti.
 
-**Quan hi ha vibració.** La vibració regenerativa és una vibració autoexcitada: un to regular i una superfície ondulada. Canvieu una sola cosa cada vegada: reduïu el contacte radial, escurceu el voladís, comproveu la subjecció de la peça i, després, pugeu o baixeu una mica la velocitat de gir del capçal (la velocitat que evita una ressonància es troba provant). Reduir l'avanç mantenint la mateixa velocitat normalment empitjora la situació, perquè l'encenall queda massa prim.
+**Quan hi ha vibració.** La vibració regenerativa és una vibració autoexcitada: un to regular i una superfície ondulada. Canvieu una sola cosa cada vegada: reduïu el contacte radial, escurceu el voladís, comproveu la subjecció de la peça i, després, pugeu o baixeu una mica la velocitat de gir del capçal (la velocitat que evita una ressonància es troba provant). Reduir l'avanç mantenint la mateixa velocitat normalment empitjora la situació, perquè la ferritja queda massa prima.
 
 ## Què fa CamCraft
 
 - **Stock to leave** a la pestanya Passes és l'excedent d'acabat: el desbast s'atura aquesta quantitat abans d'arribar al model, i una operació posterior fa l'acabat. Poseu l'acabat al final de la seqüència; vegeu [Ordre de les operacions](@/guide/check-and-post/order-of-operations.md).
-- **Contour tabs** (nombre, amplada i alçada dels petits ponts de material) mantenen una peça perfilada unida al material en brut mentre se'n talla el contorn.
+- **Contour tabs** (nombre, amplada i alçada dels petits ponts de material) mantenen una peça perfilada unida a la peça en brut mentre se'n talla el contorn.
 - **L'amplada de tall, la profunditat de passada i el contacte** es defineixen per operació, de manera que una passada d'acabat lleugera en una paret prima és una operació separada amb els seus propis paràmetres.
 - **Els portaeines i el voladís** es desen a l'eina, i les col·lisions amb ells es comproven ([Selecció d'eines](@/guide/fundamentals/tool-selection.md)).
 - **Workholding** i els utillatges pertanyen a l'estacada, i les col·lisions amb els utillatges es comproven; vegeu [Subjecció de la peça](@/guide/set-up/workholding.md).

@@ -48,18 +48,18 @@ Darbgaldā ar sasveramo galvu, kur viena rotācijas ass nes otru, postprocesors 
 
 ## Indeksēšanas pagrieziens
 
-Pirms rotācijas ass, kas griež sagatavi (galda A vai B ass), veic indeksēšanu, postprocesors atvirza instrumentu līdz darbgalda drošajam Z. Pēc tam postprocesora pārbaude pārliecinās, ka instrumenta gals šajā augstumā ar 5 mm rezervi ir ārpus rādiusa, ko ap rotācijas ass līniju apraksta kopā ar rotācijas asi rotējošā sagatave, detaļas un sagataves nostiprināšana. Ja attālums ir pārāk mazs, postprocesors atsakās izvadīt programmu un nosauc iemeslu.
+Pirms rotācijas ass, kas griež sagatavi (galda A vai B ass), veic indeksēšanu, postprocesors atvirza instrumentu līdz darbgalda drošajam Z. Pēc tam postprocesora pārbaude pārliecinās, ka instrumenta gals šajā augstumā ar 5 mm rezervi ir ārpus rādiusa, ko ap rotācijas ass līniju apraksta kopā ar rotācijas asi rotējošā sagatave, detaļas un sagataves nostiprināšana. Ja drošības attālums ir pārāk mazs, postprocesors atsakās izvadīt programmu un nosauc iemeslu.
 
 - Tai darbgalda apraksta failā ir vajadzīgs rotācijas ass `nose_to_axis` (attālums no vārpstas gala līdz viduslīnijai drošajā Z). Ja vērtība nav norādīta vai nav derīga, tiek atteikts, jo pārbaude nevar pierādīt, ka pagriezienā nekas neaizķersies.
 - Tā mēra aprakstīto apli no uzstādījuma šarnīrpunkta: punkta uz rotācijas ass līnijas (divām rotācijas asīm, kas griež sagatavi, tas ir punkts, kur to līnijas krustojas). Uzstādījums norāda, kur attiecībā pret šo šarnīrpunktu atrodas tā WCS sākumpunkts: WCS sākumpunkts mīnus šarnīrpunkts, mm pa dokumenta asīm. `[0, 0, 0]` nozīmē, ka sākumpunkts atrodas šarnīrpunktā.
   - **Uzstādījuma lapā.** Noklikšķiniet uz uzstādījuma rindas **Machine**. Zem rotācijas ass viduslīnijas rindām **WCS origin from the rotary pivot** rāda `not stated`, līdz uzstādījumā ir norādīta šī vērtība. Atzīmējiet **This setup states its WCS origin from the rotary pivot**: vērtība sākas ar X 0, Y 0, Z 0 (sākumpunkts šarnīrpunktā), un lapā tas ir pateikts. Laukos ierakstiet citu X, Y vai Z dokumenta mērvienībā. Katra izmaiņa ir viens atsaukšanas solis, un, noņemot atzīmi, vērtība tiek notīrīta. Lauks noraida tekstu, kas nav galīgs skaitlis, un vērtību, kas pārsniedz 100000 mm, un paskaidro iemeslu; vērtība paliek tāda, kāda bija.
   - **Izmantojot MCP.** `set_setup_wcs_from_pivot` pieņem `[x, y, z]`, un `null` notīra vērtību. Koordināta, kas nav galīga vai pārsniedz 100000 mm, un izsaukums, kas neko nemaina, tiek noraidīti. `get_rotary_stack` nolasa vērtību atpakaļ kā `stated_wcs_from_pivot`.
 
-  Aprakstītā tilpuma pārbaude pret stiprinājuma skaldni un nekustīgajām palīgierīcēm (tālāk) izmanto to pašu šarnīrpunktu. Postprocesors noraida uzstādījumu, kurā nekas nav norādīts (`rotary pivot not stated`): vērtējums attiecībā pret WCS sākumpunktu var būt pārāk augsts vai pārāk zems, ja sagataves nulles punkts ir uz sagataves augšas vai uz plāksnes.
+  Aprakstītā tilpuma pārbaude pret stiprinājuma skaldni un nekustīgajām palīgierīcēm (tālāk) izmanto to pašu šarnīrpunktu. Postprocesors noraida uzstādījumu, kurā nekas nav norādīts (`rotary pivot not stated`): vērtējums attiecībā pret WCS sākumpunktu var būt pārāk augsts vai pārāk zems, ja darba koordinātu sistēmas nulles punkts ir uz sagataves augšas vai uz plāksnes.
 - Tā izvērtē horizontālu rotācijas ass līniju (A ap X, B ap Y). Vertikāla (C) saglabā visus augstumus. Slīpu līniju tā noraida, nosaucot iemeslu.
 - Tā neattiecas uz rotācijas asi, kas nes galvu (sasveramo galvu).
 
-Pārbaude arī salīdzina rotējošās sagataves aprakstīto tilpumu ar rotācijas ass stiprinājuma skaldni un nekustīgajām palīgierīcēm. Darbgalda `axis_to_table` norāda attālumu no rotācijas ass viduslīnijas līdz tās stiprinājuma skaldnei. Sadursmes gadījumā postprocesors atsakās izvadīt programmu. Ja stiprinājuma skaldnes augstums nav norādīts vai ir nekustīgas tērauda daļas, ko rādiusa pārbaude nevar izvērtēt, rezultāts ir nosaukts "not judged" (nav izvērtēts). Šīs atstarpes pārbaudiet paši; "not judged" nenozīmē, ka drošības pārbaude ir izieta.
+Pārbaude arī salīdzina rotējošās sagataves aprakstīto tilpumu ar rotācijas ass stiprinājuma skaldni un nekustīgajām palīgierīcēm. Darbgalda `axis_to_table` norāda attālumu no rotācijas ass viduslīnijas līdz tās stiprinājuma skaldnei. Sadursmes gadījumā postprocesors atsakās izvadīt programmu. Ja stiprinājuma skaldnes augstums nav norādīts vai ir nekustīgas tērauda daļas, ko rādiusa pārbaude nevar izvērtēt, rezultāts ir nosaukts "not judged" (nav izvērtēts). Šos drošības attālumus pārbaudiet paši; "not judged" nenozīmē, ka drošības pārbaude ir izieta.
 
 ## Atteikts vai tikai brīdinājums
 
@@ -68,7 +68,7 @@ Pārbaude arī salīdzina rotējošās sagataves aprakstīto tilpumu ar rotācij
 | Sasvērums darbgaldā bez sasveramas rotācijas ass | Atsaka darbgalda pārbaude un postprocesors |
 | Rotācijas ass leņķis ārpus darbgalda gājiena | Atteikts |
 | Sasvērums ārpus izvēlētā postprocesora atbalstītajiem indeksētajiem vai vienlaicīgajiem režīmiem | Atsaka postprocesors; saskaitīts brīdinājums bloķē postprocesora izvadi |
-| Indeksēšanas pagrieziena atstarpe par mazu vai `nose_to_axis` nav norādīts | Atteikts, nosaucot iemeslu |
+| Indeksēšanas pagrieziena drošības attālums par mazu vai `nose_to_axis` nav norādīts | Atteikts, nosaucot iemeslu |
 | Kāts vai turētājs ieiet detaļā vai sagatavē | Brīdinājums, kas bloķē postprocesora izvadi |
 | Sagataves simulācija programmai ar sasvērtiem stāvokļiem | "Not judged" (nav izvērtēts), nosaucot iemeslu: kolonnu dzinis nevar izvērtēt sasvērtu instrumentu, tāpēc netiek apgalvots, ka pārbaude ir izieta |
 | Rotējošās sagataves aprakstītais tilpums pret norādītu stiprinājuma skaldni vai nekustīgu palīgierīci, ko pārbaude var izvērtēt | Sadursmes gadījumā postprocesors atsakās izvadīt programmu; nezināma ģeometrija dod "not judged" (nav izvērtēts) |

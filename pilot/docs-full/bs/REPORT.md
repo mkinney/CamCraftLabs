@@ -7,6 +7,7 @@
 - Memory: `pilot/docs-full/memory/bs` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/bs/user-guide` and `pilot/docs-full/bs/site` (`build --target labs`).
 - **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/bs-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **Later (CamCraftLabs#1223):** terms read on open public pages came into the glossary, and the pages were corrected to them. Result and counts: [data/glossary/bs-web.md](../../../data/glossary/bs-web.md). The numbers below are from the first run, against the word list; the check files beside this one are new and count only glossary terms with a source.
 
 ## Steps
 

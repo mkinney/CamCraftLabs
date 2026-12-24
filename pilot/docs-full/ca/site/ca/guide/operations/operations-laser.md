@@ -24,7 +24,7 @@ El blau mostra el recorregut de l'operació; el gris mostra la peça. L'esquema 
 
 **El postprocessador Grbl 1.1 Laser.** La plantilla de màquina inclosa `Grbl laser cutter (template)` (el mode de màquina **Laser cutting**) indica el postprocessador `Grbl 1.1 Laser`, i és l'únic postprocessador que rep una talladora làser. Per a cada tall escriu un moviment ràpid fins al punt de perforació, una perforació a potència constant (`M3` amb una parada temporitzada `G4` de la durada del temps de perforació, cap si el temps de perforació és 0), després el tall a potència dinàmica (`M4`), i `M5` abans del moviment ràpid següent. La paraula S és la potència: la potència màxima és S1000 tret que canvieu l'opció del postprocessador `maxPower`. La capçalera del programa us indica que, abans de l'execució, configureu al control numèric `$32=1` (mode làser) i `$30` amb aquest valor.
 
-El postprocessador rebutja, amb un missatge que ho anomena, una secció sense potència làser (una trajectòria de fresatge, plasma o doll d'aigua), una màquina que no és una talladora làser, una velocitat de gir del capçal, refrigerant, la compensació **In control** (G41/G42), un tall que canvia la Z, un cicle fix i un tall fora del recorregut declarat. Un altre postprocessador en una talladora làser es rebutja amb un missatge que l'anomena. La simulació del material en brut no avalua el material que elimina el làser.
+El postprocessador rebutja, amb un missatge que ho anomena, una secció sense potència làser (una trajectòria de fresatge, plasma o doll d'aigua), una màquina que no és una talladora làser, una velocitat de gir del capçal, refrigerant, la compensació **In control** (G41/G42), un tall que canvia la Z, un cicle fix i un tall fora del recorregut declarat. Un altre postprocessador en una talladora làser es rebutja amb un missatge que l'anomena. La simulació de la peça en brut no avalua el material que elimina el làser.
 
 ## Laser Profile (perfil làser)
 
@@ -32,7 +32,7 @@ El postprocessador rebutja, amb un missatge que ho anomena, una secció sense po
 
 **Per a:** tallar peces de xapa plana amb un feix làser: un tall passant per contorn, amb el solc de tall desplaçat cap al costat del retall, entrades que comencen al retall i forats tallats abans del contorn exterior que allibera la peça. El tall segueix les mateixes regles que el [perfil Waterjet Profile](@/guide/operations/operations-waterjet.md).
 
-**Seleccions:** els contorns tancats i els trams oberts que cal tallar, a la pestanya Geometry. Sense seleccions, talla la silueta passant del model. Un perfil DXF sencer col·locat també serveix com a origen: cada cadena de l'esbós es llegeix segons la seva col·locació, el solc de tall queda al costat del retall (fora del contorn exterior, dins d'un forat) i els forats es tallen primer. Un anell que no és vàlid es rebutja amb un missatge que l'anomena. Les cadenes seleccionades d'un perfil DXF encara es rebutgen amb un missatge que les anomena.
+**Seleccions:** els contorns tancats i els trams oberts que cal tallar, a la pestanya Geometry. Sense seleccions, talla la silueta passant del model. Un perfil DXF sencer col·locat també serveix com a origen: cada cadena del croquis es llegeix segons la seva col·locació, el solc de tall queda al costat del retall (fora del contorn exterior, dins d'un forat) i els forats es tallen primer. Un anell que no és vàlid es rebutja amb un missatge que l'anomena. Les cadenes seleccionades d'un perfil DXF encara es rebutgen amb un missatge que les anomena.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|

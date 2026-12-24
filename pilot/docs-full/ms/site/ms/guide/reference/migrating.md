@@ -61,7 +61,7 @@ Pustaka data mata alat ialah fail JSON dalam format `camcraft-tools` milik CamCr
 | `shank_d`, `shank_len` | Diameter dan panjang batang, mm. |
 | `holder_d`, `holder_len` | Diameter dan panjang silinder pemegang alat, mm: jasad pemegang alat ringkas yang digunakan oleh pemeriksaan perlanggaran. |
 | `material_group` | Label teks bagi bahan yang menjadi sasaran kelajuan dan suapan yang dicadangkan. |
-| `rpm`, `feed` | Kelajuan spindal (rpm) dan kadar suapan (mm/min) yang dicadangkan. |
+| `rpm`, `feed` | Kelajuan pengumpar (rpm) dan kadar suapan (mm/min) yang dicadangkan. |
 
 Medan pilihan termasuk `flutes` (bilangan mata pemotong, yang dibaca oleh cadangan hantaran setiap gigi) dan `number` (nombor mata alat pada pengawal; tanpanya, mata alat dipascaproses sebagai kedudukannya dalam senarai).
 
@@ -167,7 +167,7 @@ Pilih mesin terbina dalam dan pascapemproses yang paling hampir dengan mesin and
 
 Pascapemproses sistem semasa anda tidak dibawa bersama, dan outputnya tidak patut disalin. Cipta semula mesin itu dalam fail `.mch` berdasarkan manual mesin anda sendiri, dan gunakan atau tulis pascapemproses CamCraft. Tiada apa-apa diimport daripada fail mesin atau pascapemproses sistem lain.
 
-Atur cara pertama yang dipascaproses oleh CamCraft untuk sesuatu mesin dibuktikan seperti mana-mana pascapemproses baharu: baca G-code, buat larian kering dengan spindal dimatikan dan Z dinaikkan, dan jalankannya satu blok demi satu blok sebelum ia membuat sebarang pemotongan. Lulus semakan CamCraft bukanlah perakuan bahawa mesin anda selamat.
+Atur cara pertama yang dipascaproses oleh CamCraft untuk sesuatu mesin dibuktikan seperti mana-mana pascapemproses baharu: baca G-code, buat larian kering dengan pengumpar dimatikan dan Z dinaikkan, dan jalankannya satu blok demi satu blok sebelum ia membuat sebarang pemotongan. Lulus semakan CamCraft bukanlah perakuan bahawa mesin anda selamat.
 
 ## Konsep
 
@@ -196,7 +196,7 @@ Laluan mata alat pemotong dan atur cara NC yang sedia ada tidak diimport. Operas
 4. Tetapkan mesin, pascapemproses, bahan kerja dan ofset titik sifar bahan kerja ([Persediaan](@/guide/set-up/setups.md)).
 5. Tambah operasi dan jananya; baca diagnostik.
 6. Lakukan pascapemprosesan ([Pascapemprosesan](@/guide/check-and-post/posting.md)). Penolakan ialah satu hasil, bukan kerosakan: bacalah ia ([Penolakan](@/guide/reference/refusals.md)).
-7. Baca G-code. Buat larian kering dengan spindal dimatikan dan Z dinaikkan, kemudian jalankan satu blok demi satu blok pada pengawal sebelum memotong bahan.
+7. Baca G-code. Buat larian kering dengan pengumpar dimatikan dan Z dinaikkan, kemudian jalankan satu blok demi satu blok pada pengawal sebelum memotong bahan.
 
 ---
 

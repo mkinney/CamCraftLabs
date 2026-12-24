@@ -1,6 +1,6 @@
 +++
 title = "Geïndexeerd werk: 3+1 en 3+2"
-description = "Draai de draaitafel naar een vaste hoek en ga dan snijden met gewone 3-assige bewerkingen."
+description = "Draai de draaitafel naar een vaste hoek en ga dan verspanen met gewone 3-assige bewerkingen."
 weight = 2
 +++
 
@@ -10,7 +10,7 @@ weight = 2
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Bij geïndexeerd werk staan de rotatieassen stil terwijl het gereedschap snijdt. Het gereedschap of het stuk wordt gedurende de hele bewerking in één oriëntatie gehouden, zodat het snijden zelf gewoon 3-assig werk is. Gebruik het voor meerdere vlakken van één stuk in één opspanning, om een schuin vlak te bereiken en voor kortere gereedschappen bij diepe kenmerken.
+Bij geïndexeerd werk staan de rotatieassen stil terwijl het gereedschap verspaant. Het gereedschap of het stuk wordt gedurende de hele bewerking in één oriëntatie gehouden, zodat het verspanen zelf gewoon 3-assig werk is. Gebruik het voor meerdere vlakken van één stuk in één opspanning, om een schuin vlak te bereiken en voor kortere gereedschappen bij diepe kenmerken.
 
 CamCraft heeft één bedieningselement voor beide soorten: de groep **Tilted plane (3+2)** bij een vlakke bewerking. Het is geen aparte machinemodus.
 
@@ -18,7 +18,7 @@ CamCraft heeft één bedieningselement voor beide soorten: de groep **Tilted pla
 
 1. Monteer een machinebestand met de draaitafel die u nodig hebt (zie de [meegeleverde lijst](@/guide/multi-axis/_index.md)).
 2. Voeg een vlakke bewerking toe. Deze accepteren de helling: Face, 2D Contour, 2D Pocket, Slot, Trace, 2D Adaptive, Offset 2D, Engrave, 2D Chamfer en Circular. Boren, de 3D- en meerassige bewerkingen, draaien, Trochoidal Slot, Probe en Plasma hebben er geen.
-3. Vink in de eigenschappen ervan **Tilted plane (3+2)** aan. Stel **Tool axis A** en **Tool axis B** (graden) in, en de **Plane origin** X, Y en Z (het punt waaraan het vlak van de snede is verankerd, in wereld-mm). A is bij het aanmaken van de opdracht beperkt tot -90..90 en B tot -180..180; al het andere wordt geweigerd. C wordt aan de machine overgelaten.
+3. Vink in de eigenschappen ervan **Tilted plane (3+2)** aan. Stel **Tool axis A** en **Tool axis B** (graden) in, en de **Plane origin** X, Y en Z (het punt waaraan het bewerkingsvlak is verankerd, in wereld-mm). A is bij het aanmaken van de opdracht beperkt tot -90..90 en B tot -180..180; al het andere wordt geweigerd. C wordt aan de machine overgelaten.
 4. Elke beweging van de bewerking houdt die ene stand aan. De selecties, offsets en begrenzingen van de bewerking worden in het gekantelde vlak gelezen, met de eigen X en Y van het vlak.
 
 Elke bewerking heeft haar eigen helling, zodat één opspanning meerdere indexposities kan bevatten: stel bij elke bewerking een andere helling in. De helling wijzigen is een gewone parameterwijziging die u ongedaan kunt maken.
@@ -31,7 +31,7 @@ Op een machine met een draaitafel aan de tafelzijde wordt de nulpuntverschuiving
 
 Hoe de postverwerking van een indexpositie verloopt, hangt af van de post:
 
-- `tormach.cps` schrijft alleen A, als `G0 A..` na het terugtrekken naar de veilige Z van de machine, aan het begin van een sectie. Op een geïndexeerd vlak schrijft deze post geen A-woord bij een snijdende beweging. De post weigert een B- of C-helling, een A buiten de opgegeven slag, een boog onder een helling (een gekantelde baan bestaat uit koorden), een andere beweging dan een rechte `G0` / `G1` die A draait, en een helling op een machine zonder A om X. Een A die binnen een bewerking draait, wordt in `G93` geschreven (zie [Continu 4-assig](@/guide/multi-axis/continuous-4-axis.md)).
+- `tormach.cps` schrijft alleen A, als `G0 A..` na het terugtrekken naar de veilige Z van de machine, aan het begin van een sectie. Op een geïndexeerd vlak schrijft deze post geen A-woord bij een snijbeweging. De post weigert een B- of C-helling, een A buiten de opgegeven slag, een boog onder een helling (een gekantelde baan bestaat uit koorden), een andere beweging dan een rechte `G0` / `G1` die A draait, en een helling op een machine zonder A om X. Een A die binnen een bewerking draait, wordt in `G93` geschreven (zie [Continu 4-assig](@/guide/multi-axis/continuous-4-axis.md)).
 - `haas.cps` schrijft A op dezelfde manier, als `G53 G0 Z` naar de veilige Z van de machine en daarna `G0 A..` alleen, aan het begin van een sectie, met `M11` ervoor en `M10` erna wanneer de optie **Use rotary brake codes** aan staat. De post draait A aan het einde van het programma terug naar 0. De post weigert een B- of C-helling, een A buiten de opgegeven slag, een boog, een vaste cyclus of een sondebeweging die op een geïndexeerde A wordt uitgevoerd of die zelf A draait, een A die binnen een bewerking draait op een machine die geen A-snelheid opgeeft, en een helling op een machine zonder A om X. Een A die binnen een bewerking draait, wordt in `G93` geschreven (zie [Continu 4-assig](@/guide/multi-axis/continuous-4-axis.md)).
 - `fanuc.cps` en `doosan-dnm.cps` met `machine.rtcp` op true activeren `G43.4` en schrijven de hoeken (zie [Machines, kinematica en TCP](@/guide/multi-axis/machines-and-tcp.md)).
 - `mach4.cps` ondersteunt geïndexeerd AC-werk in tafel-tafelopstelling met gemeten draaipuntgegevens. De post weigert simultane beweging van de draaitafel. Gebruik de voorbeeld-tapdraaitafel pas nadat u de verzonnen afmetingen ervan door gemeten waarden hebt vervangen.
@@ -50,11 +50,11 @@ Wanneer een tweede opspanning het materiaal uit het model overneemt en het met e
 
 ![Onveilig voorbeeld van geïndexeerd vlakfrezen in CamCraft met waarschuwingen voor insnijding boven een rechthoekig werkstuk](../../../images/guide/op-indexed-3plus2.png)
 
-**Onveilig voorbeeld. Voer geen postverwerking uit en bewerk dit niet.** De schermafbeelding toont een eerdere baan voor `Indexed Face1` in `examples/guide-multiaxis.camproj`. Ze toont **30 waarschuwingen voor insnijding** waar de frees in de beschermde oppervlakte van de eindbewerking dringt en **1 waarschuwing voor een te lage eerste ijlgangbeweging**. Na een gereedschapswissel kan de eerste ijlgangbeweging elk deel van het materiaal kruisen. In de schermafbeelding ligt de hoogste hoek op 11.114 mm van de oorsprong van het vlak, gemeten langs de gekantelde gereedschapsas, en is de hoogte van de veiligheidsafstand slechts 10 mm langs die as.
+**Onveilig voorbeeld. Voer geen postverwerking uit en bewerk dit niet.** De schermafbeelding toont een eerdere baan voor `Indexed Face1` in `examples/guide-multiaxis.camproj`. Ze toont **30 waarschuwingen voor insnijding** waar de frees in de beschermde oppervlakte van de nabewerking dringt en **1 waarschuwing voor een te lage eerste ijlgangbeweging**. Na een gereedschapswissel kan de eerste ijlgangbeweging elk deel van het materiaal kruisen. In de schermafbeelding ligt de hoogste hoek op 11.114 mm van de oorsprong van het vlak, gemeten langs de gekantelde gereedschapsas, en is de hoogte van de veiligheidsafstand slechts 10 mm langs die as.
 
-De opgeslagen bewerking stelt nu de hoogte van de veiligheidsafstand in op 34 mm en Top Z op 30 mm, met een snijdiepte van 1.5 mm. In de hoogtereferentie van de bewerking ligt de hoogste hoek van het materiaal op 31.114 mm. De eerste snede verwijdert hoogstens 1.114 mm materiaal, en de hoogte van de veiligheidsafstand ligt boven die hoek. De opnieuw gegenereerde baan heeft nog steeds **51 gouge-waarschuwingen** waar ze de beschermde eindbewerkingsoppervlakte kruist. Post weigert het project zolang deze waarschuwingen blijven bestaan.
+De opgeslagen bewerking stelt nu de hoogte van de veiligheidsafstand in op 34 mm en Top Z op 30 mm, met een snijdiepte van 1.5 mm. In de hoogtereferentie van de bewerking ligt de hoogste hoek van het materiaal op 31.114 mm. De eerste gang verwijdert hoogstens 1.114 mm materiaal, en de hoogte van de veiligheidsafstand ligt boven die hoek. De opnieuw gegenereerde baan heeft nog steeds **51 gouge-waarschuwingen** waar ze de beschermde nabewerkingsoppervlakte kruist. Post weigert het project zolang deze waarschuwingen blijven bestaan.
 
-Stel voor een opspanning voor verspaning de hoogte van de veiligheidsafstand in boven het materiaal en alle werkstukhouders. Lijn het hellende vlak en de oorsprong ervan uit met het bedoelde vlak van het stuk en corrigeer daarna de diepte van de snede en de begrenzing voor het snijden, zodat de frees vrij blijft van het beschermde afgewerkte model. Genereer de gereedschapsbaan opnieuw en controleer vóór het posten of verspanen of er geen waarschuwingen voor gouges of botsingen zijn. Een programma met een schuine gereedschapsstand dat de materiaalsimulatie meldt als "not judged" (niet beoordeeld) heeft geen veiligheidscontrole doorstaan. Zie [Controles](@/guide/multi-axis/checks.md).
+Stel voor een opspanning voor verspaning de hoogte van de veiligheidsafstand in boven het materiaal en alle werkstukhouders. Lijn het hellende vlak en de oorsprong ervan uit met het bedoelde vlak van het stuk en corrigeer daarna de snijdiepte en de begrenzing voor het frezen, zodat de frees vrij blijft van het beschermde afgewerkte model. Genereer de gereedschapsbaan opnieuw en controleer vóór het posten of verspanen of er geen waarschuwingen voor gouges of botsingen zijn. Een programma met een schuine gereedschapsstand dat de materiaalsimulatie meldt als "not judged" (niet beoordeeld) heeft geen veiligheidscontrole doorstaan. Zie [Controles](@/guide/multi-axis/checks.md).
 
 ## Recept: een blok met drie zijden, 3+1
 
@@ -70,7 +70,7 @@ Op een tafel met één A-as bereikt dit bedieningselement voor het hellende vlak
 
 ## Recept: een schuin gat, 3+2
 
-De boorbewerking Drill van CamCraft kent geen helling, dus een gat dat van de verticaal afwijkt, wordt als cirkel gesneden: voeg op een machine met een hellingkop een bewerking **Circular** toe (een cirkelvormige pocket rond een opgegeven middelpunt en straal), vink **Tilted plane (3+2)** aan, stel A en B zo in dat de gereedschapsas in de richting van de hartlijn van het gat ligt, stel de oorsprong van het vlak in op het intredepunt van het gat en stel de diepte in. Een boorcyclus onder een hoek is niet geïmplementeerd.
+De boorbewerking Drill van CamCraft kent geen helling, dus een gat dat van de verticaal afwijkt, wordt als cirkel gefreesd: voeg op een machine met een hellingkop een bewerking **Circular** toe (een cirkelvormige pocket rond een opgegeven middelpunt en straal), vink **Tilted plane (3+2)** aan, stel A en B zo in dat de gereedschapsas in de richting van de hartlijn van het gat ligt, stel de oorsprong van het vlak in op het intredepunt van het gat en stel de diepte in. Een boorcyclus onder een hoek is niet geïmplementeerd.
 
 ## Niet geïmplementeerd
 

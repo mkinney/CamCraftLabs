@@ -1,6 +1,6 @@
 +++
 title = "Erabiltzailearen gida"
-description = "Instalatu CamCraft, prestatu lan bat, gehitu eragiketak eta sortu G kodea post-prozesadorearekin."
+description = "Instalatu CamCraft, prestatu lan bat, gehitu eragiketak eta sortu G kodea postprozesatzailearekin."
 sort_by = "weight"
 weight = 1
 +++
@@ -11,13 +11,13 @@ weight = 1
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Hasi hemen: [Instalazioa](@/guide/getting-started/install.md) → [Lehen exekuzioa](@/guide/getting-started/first-run.md) → [Konfigurazioak](@/guide/set-up/setups.md) → [Eragiketak](@/guide/operations/_index.md) → [Egiaztapena](@/guide/check-and-post/_index.md) → [Post-prozesatzea](@/guide/check-and-post/posting.md).
+Hasi hemen: [Instalazioa](@/guide/getting-started/install.md) → [Lehen exekuzioa](@/guide/getting-started/first-run.md) → [Loturak](@/guide/set-up/setups.md) → [Eragiketak](@/guide/operations/_index.md) → [Egiaztapena](@/guide/check-and-post/_index.md) → [Post-prozesatzea](@/guide/check-and-post/posting.md).
 
-CNCn berria zara, edo ez dakizu ziur zein fitxategi edo post-prozesadore behar duzun? Irakurri lehenik [Eredutik makinara](@/guide/model-to-machine.md). CADetik makinara doazen bost urratsak erakusten ditu, eta makina-fitxategia eta post-prozesadorea zertan desberdintzen diren.
+CNCn berria zara, edo ez dakizu ziur zein fitxategi edo postprozesatzaile behar duzun? Irakurri lehenik [Eredutik makinara](@/guide/model-to-machine.md). CADetik makinara doazen bost urratsak erakusten ditu, eta makina-fitxategia eta postprozesatzailea zertan desberdintzen diren.
 
 Beheko atalek lan bati jarraitzen diote, lehen eredutik NC programaraino. Erabili gidaren nabigazioa lanaren fase bat edo erreferentzia-orri bat aurkitzeko.
 
-[CAMaren oinarriak](@/guide/fundamentals/_index.md) atalak urrats horien atzean dauden mekanizazio-printzipioak azaltzen ditu: aitzinapenak eta abiadurak, erremintak, estrategia, zurruntasuna, txirbilak, akabera, programaren probako egiaztapena eta post-prozesadoreak.
+[CAMaren oinarriak](@/guide/fundamentals/_index.md) atalak urrats horien atzean dauden mekanizazio-printzipioak azaltzen ditu: aitzinapenak eta abiadurak, erremintak, estrategia, zurruntasuna, txirbilak, akabera, programaren probako egiaztapena eta postprozesatzaileak.
 
 Zereginen errezetetarako (aurpegiketa, bi konfiguraziotan eskuairatzea, hutsuneak, zuloak, tornua, berriro post-prozesatzea), ikus [Ohiko lan-fluxuak](@/guide/getting-started/workflows.md).
 
@@ -25,7 +25,7 @@ Zereginen errezetetarako (aurpegiketa, bi konfiguraziotan eskuairatzea, hutsunea
 
 [Erabili AA CamCraft-ekin](@/guide/automate/ai.md) orriak hauek azaltzen ditu: hornitzailearen konfigurazioa, kanpoko agenteak, CAM zereginen adibide landuak, txanda bat desegitea eta post-prozesatzeko berrespena.
 
-[Glosarioak](@/guide/reference/glossary.md) CamCraft-ek erabiltzen dituen terminoak definitzen ditu, hala nola konfigurazioa, makinan gordetako piezaren zero-puntua, zaharkitua, erremintak piezan nahi gabe egindako ebaketa eta ukapena, eta bakoitza bere orrira estekatzen du.
+[Glosarioak](@/guide/reference/glossary.md) CamCraft-ek erabiltzen dituen terminoak definitzen ditu, hala nola lotura, makinan gordetako piezaren zero-puntua, zaharkitua, erremintak piezan nahi gabe egindako ebaketa eta ukapena, eta bakoitza bere orrira estekatzen du.
 
 [Ardatzaniztuna](@/guide/multi-axis/_index.md) atalak hauek lantzen ditu: 3+1 eta 3+2 indexatua, 4 ardatzeko mekanizazio jarraitua, 5 ardatzeko aldibereko mekanizazioa, TCP eta horien egiaztapenak.
 

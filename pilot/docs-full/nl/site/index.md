@@ -30,7 +30,7 @@
 - [Eigenaardigheden van postprocessor en machine](nl/guide/fundamentals/post-and-machine.md)
 - [Een programma beproeven](nl/guide/fundamentals/proving-out.md)
 - [Stijfheid, ratteltrillingen en doorbuiging](nl/guide/fundamentals/rigidity.md)
-- [Oppervlakteafwerking en tolerantie](nl/guide/fundamentals/surface-finish.md)
+- [Oppervlaktekwaliteit en tolerantie](nl/guide/fundamentals/surface-finish.md)
 - [Gereedschapskeuze en bereik](nl/guide/fundamentals/tool-selection.md)
 - [Strategie voor de gereedschapsbaan](nl/guide/fundamentals/toolpath-strategy.md)
 - [Aan de slag](nl/guide/getting-started/_index.md)

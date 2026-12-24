@@ -11,7 +11,7 @@ weight = 4
 
 > Esta páxina é unha tradución automática. Ningún falante nativo a revisou aínda. Se difire da páxina en inglés, a páxina en inglés é a correcta. Os termos de taller desta lingua son menos seguros que os das outras linguas.
 
-Use [Simulate e Deviate](@/guide/operations/_index.md#checking) para inspeccionar o corte fronte ao bruto e ao modelo. Comprobe a [orde das operacións](@/guide/check-and-post/order-of-operations.md) antes de posprocesar.
+Use [Simulate e Deviate](@/guide/operations/_index.md#checking) para inspeccionar o corte fronte á peza en bruto e ao modelo. Comprobe a [orde das operacións](@/guide/check-and-post/order-of-operations.md) antes de posprocesar.
 
 [Posprocesamento](@/guide/check-and-post/posting.md) explica os posprocesadores e as [comprobacións de verificación](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) que se deben superar antes de que CamCraft escriba un programa. Escolla o [tipo de máquina](@/guide/check-and-post/machines.md) e o posprocesador axeitados para o traballo. Se unha comprobación rexeita o programa, lea o [rexeitamento](@/guide/reference/refusals.md) antes de tentalo de novo.
 

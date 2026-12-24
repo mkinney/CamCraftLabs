@@ -19,7 +19,7 @@ En el treball simultani de 5 eixos, l'**eix de l'eina es mou respecte a la peça
 
 ## Checks
 
-Vegeu [Comprovacions](@/guide/multi-axis/checks.md). En resum: la comprovació de màquina avalua els moviments amb l'eina orientada respecte a la cursa dels eixos rotatius, les regles d'abast de l'eina inclinada avaluen el mànec i el portaeines respecte a la peça i els utillatges, i la simulació del material en brut no avalua els programes amb l'eina orientada.
+Vegeu [Comprovacions](@/guide/multi-axis/checks.md). En resum: la comprovació de màquina avalua els moviments amb l'eina orientada respecte a la cursa dels eixos rotatius, les regles d'abast de l'eina inclinada avaluen el mànec i el portaeines respecte a la peça i els utillatges, i la simulació de la peça en brut no avalua els programes amb l'eina orientada.
 
 ## Recepta: acabat d'una paret reglada amb Swarf
 
@@ -33,7 +33,7 @@ Vegeu [Comprovacions](@/guide/multi-axis/checks.md). En resum: la comprovació d
 
 - Evitació general de singularitats per a configuracions de màquina arbitràries. El resolutor d'articulacions A/B admès conserva el seu estat anterior i rebutja els canvis de branca durant el tall, però no modela la dinàmica rotativa de tots els controls numèrics.
 - Una simulació completa de col·lisions del cos de la màquina. Un cos de fusell declarat participa en les comprovacions d'utillatge; això no demostra que quedi espai lliure per a cada capçal de màquina, taula, cable o altre component.
-- L'avaluació d'un programa amb l'eina orientada en la simulació del material en brut.
+- L'avaluació d'un programa amb l'eina orientada en la simulació de la peça en brut.
 
 ---
 

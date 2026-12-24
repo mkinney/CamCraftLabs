@@ -67,7 +67,7 @@ Većina proizvođača printera uputi vas na jedan od ovih. Koristite onaj koji i
 
 ## Datoteke dizajna: izvorne i neutralne
 
-Svaki CAD program sprema vlastitu **izvornu** datoteku. Ona sadrži kompletnu historiju operacija modeliranja (skice, ekstrudiranja i zaobljenja koja i dalje možete uređivati). **Neutralna** datoteka, kao što je STEP, sadrži samo konačni oblik, pa je može pročitati bilo koji program.
+Svaki CAD program sprema vlastitu **izvornu** datoteku. Ona sadrži kompletnu historiju karakteristika (skice, ekstrudiranja i zaobljenja koja i dalje možete uređivati). **Neutralna** datoteka, kao što je STEP, sadrži samo konačni oblik, pa je može pročitati bilo koji program.
 
 | Datoteka | Iz | Vrsta | Otvara li se u CamCraftu? |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Postoje dva puta iz tuđeg CAD programa:
 - **Izvezite STEP.** Zadržava samo oblik i radi svuda.
 - **Pretvorite pomoću alata Dutchman.** Zadržava historiju koja se može uređivati u SolidCraftu.
 
-**Dutchman** je zaseban pretvarač izvornih CAD datoteka u SolidCraft dizajne. Čita izvorne datoteke iz više CAD programa i piše SolidCraft dizajn (`.sc`). Zadržava operacije modeliranja koje se mogu uređivati tamo gdje ih je moguće preslikati, a zadržava konačni oblik tamo gdje nije. Zatim SolidCraft uređuje dizajn, a CamCraft obrađuje dio. Dutchman je u ranoj fazi razvoja: provjerite u njegovom rezultatu šta je preneseno. Nije dio CamCrafta.
+**Dutchman** je zaseban pretvarač izvornih CAD datoteka u SolidCraft dizajne. Čita izvorne datoteke iz više CAD programa i piše SolidCraft dizajn (`.sc`). Zadržava karakteristike koje se mogu uređivati tamo gdje ih je moguće preslikati, a zadržava konačni oblik tamo gdje nije. Zatim SolidCraft uređuje dizajn, a CamCraft obrađuje dio. Dutchman je u ranoj fazi razvoja: provjerite u njegovom rezultatu šta je preneseno. Nije dio CamCrafta.
 
 - [dutchmancad.xyz](https://dutchmancad.xyz/)
 - [github.com/dutchman-cad/dutchman](https://github.com/dutchman-cad/dutchman)
@@ -115,14 +115,14 @@ Obje datoteke opisuju stranu mašine, ali za različite čitaoce. **Datoteka s o
 - Za žičanu eroziju: njeni EDM kodovi i podaci o žici.
 - Koji postprocesor CamCraft nudi za nju, kada ga datoteka navodi.
 
-CamCraft je koristi za planiranje i provjeru. Odbija putanju koju mašina ne može dosegnuti. **Show work envelope** crta hod mašine kao obris u prikazu. Primjer je `assets/machines/tormach-770mx-microarc4.mch`. Pogledajte [Vrste mašina](@/guide/check-and-post/machines.md).
+CamCraft je koristi za planiranje i provjeru. Odbija putanju koju mašina ne može dosegnuti. **Show work envelope** crta hod mašine kao konturu u prikazu. Primjer je `assets/machines/tormach-770mx-microarc4.mch`. Pogledajte [Vrste mašina](@/guide/check-and-post/machines.md).
 
 **Postprocesor (`.cps`): "Kako ova upravljačka jedinica želi da bude zapisano?"**
 
 - G, M i T riječi i koje od njih upravljačka jedinica prihvata.
 - Format brojeva (decimalna tačka, cifre, inči ili mm).
 - Zaglavlje programa, izmjena alata, rashladno sredstvo i kraj programa.
-- Lukovi (I/J ili R), fiksni ciklusi i pomaci nulte tačke.
+- Lukovi (I/J ili R), fiksni ciklusi i nulte tačke radnog predmeta.
 - Detalji dijalekta, kao što je Heidenhain Klartext nasuprot DIN/ISO.
 
 Primjer je `assets/posts/tormach.cps`. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#post-processors).
@@ -188,8 +188,8 @@ Ove datoteke mašina i postprocesori isporučuju se uz CamCraft. Datoteka mašin
 Program je napisan. Prije nego što napravite rez u metalu, na upravljačkoj jedinici se dešavaju tri stvari.
 
 1. **Učitajte program.** Koristite USB memoriju, mrežni dijeljeni folder ili DNC. Neke mašine primaju SD karticu. PathPilot, Mach4 i LinuxCNC otvaraju datoteku direktno. Industrijske upravljačke jedinice mogu zahtijevati broj programa ili zadano ime datoteke.
-2. **Podesite nultu tačku obratka i dužine alata.**
-   - **Nulta tačka obratka** (`G54` i ostale) određuje gdje je nulta tačka dijela. Pronađite je tražilom ivica ili sondom.
+2. **Podesite nultu tačku radnog predmeta i dužine alata.**
+   - **Nulta tačka radnog predmeta** (`G54` i ostale) određuje gdje je nulta tačka dijela. Pronađite je tražilom ivica ili sondom.
    - **Dužine alata** određuju se dodirom ili se mjere uređajem za mjerenje alata i pohranjuju u tabeli alata upravljačke jedinice pod brojem svakog alata.
    - CamCraft plan stezanja navodi koju nultu tačku i koje alate program očekuje. Pogledajte [Planovi stezanja](@/guide/set-up/setups.md#setup-sheets).
 3. **Provjerite program.** Izvedite **rez u prazno** iznad dijela (probni hod). Zatim za prve pomake radite u režimu **pojedinačne rečenice** sa smanjenom **korekcijom posmaka** i držite ruku blizu tipke za zaustavljanje posmaka (feed hold). Provjerite prvo aksijalno spuštanje alata u materijal i svaku izmjenu alata prije nego što pustite program da radi. Pogledajte [Probno puštanje](@/guide/fundamentals/proving-out.md).
@@ -225,7 +225,7 @@ Ovi izrazi nalaze se i u [rječniku pojmova](@/guide/reference/glossary.md).
 | Izraz | Značenje |
 |---|---|
 | **STEP** (`.step`, `.stp`) | Neutralni format 3D modela koji čita većina CAD i CAM programa. |
-| **Izvorna datoteka** (`.f3d`, `.sldprt`) | Vlastita datoteka CAD programa, s historijom operacija modeliranja koja se može uređivati. |
+| **Izvorna datoteka** (`.f3d`, `.sldprt`) | Vlastita datoteka CAD programa, s historijom karakteristika koja se može uređivati. |
 | **Dutchman** | Konverter iz izvornih CAD datoteka u SolidCraft dizajne. |
 | **`.sc`** | Datoteka SolidCraft dizajna. CamCraft je otvara direktno. |
 | **CL podaci** | Položaj alata (cutter location): neutralna lista položaja alata koju CAM pravi prije bilo kojeg postprocesora. |

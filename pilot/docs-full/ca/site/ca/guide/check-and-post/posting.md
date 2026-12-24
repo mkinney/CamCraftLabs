@@ -73,9 +73,9 @@ L'etiqueta d'àmbit a la part superior dreta del quadre de diàleg del postproce
 
 ### Detalls dels controls
 
-- **Centroid CNC12 / Acorn (fresadora i torn):** tant `centroid-mill.cps` com `centroid-lathe.cps` estan en estat **drafted**. Un usuari amb una màquina Centroid CNC12 o Acorn fa un tall en buit per sobre del material en brut i envia un informe de suport de màquina. L'estat canvia a **supported** només després d'aquest informe.
+- **Centroid CNC12 / Acorn (fresadora i torn):** tant `centroid-mill.cps` com `centroid-lathe.cps` estan en estat **drafted**. Un usuari amb una màquina Centroid CNC12 o Acorn fa un tall en buit per sobre de la peça en brut i envia un informe de suport de màquina. L'estat canvia a **supported** només després d'aquest informe.
 - **Fresatge Tormach:** les seccions consecutives que fan servir la mateixa eina carregada ometen el G30/M6 repetit. La compensació d'eina i l'altura de seguretat continuen aplicant-se. Un programa separat comença sense cap eina carregada coneguda.
-- **Torn Tormach:** després de G30, l'aproximació al primer punt es fa eix per eix. Abans de G30, l'eina surt del material en brut en X i després en Z. Si falta informació del material en brut o de la distància de seguretat, es rebutja. Definiu i comproveu la posició G30 emmagatzemada al control abans d'executar el programa.
+- **Torn Tormach:** després de G30, l'aproximació al primer punt es fa eix per eix. Abans de G30, l'eina surt de la peça en brut en X i després en Z. Si falta informació de la peça en brut o de la distància de seguretat, es rebutja. Definiu i comproveu la posició G30 emmagatzemada al control abans d'executar el programa.
 - **Torn Haas (classic i NGC):** un sol postprocessador (`haas-lathe.cps`) serveix tant per al control clàssic del torn Haas (`control: "classic"`) com per al Next Generation Control (`control: "ngc"`). Cada secció escriu una línia d'inici segur (`G00 G18 G20/G21 G40 G80 G99`, més `G172` en NGC). Totes les paraules de longitud, avanç, arc i parada temporitzada porten punt decimal; `G76 A`, `G76 P` i l'angle d'inici de rosca `Q` es mantenen com a enters. Com a màxim apareix un codi M per bloc, i `M89` cancel·la el refrigerant d'alta pressió abans de qualsevol gir de la torreta. Els treballs amb eines motoritzades, eix C, eix Y i capçal secundari es rebutgen.
 
   | Variant de control | Script del postprocessador | Estat | Notes |
@@ -154,7 +154,7 @@ El postprocessador DIN/ISO:
 - Als forats PECK i DEEP, el postprocessador escriu la cadena comprovada com a moviments simples. El postprocessador no escriu cap `G205` ni cap `G200` de trepat per picades (peck).
 - G200 i G205 depenen del control. Els controls iTNC 530 340 49x i anteriors no reben Q395 a G200, ni Q208 ni Q395 a G205.
 - El postprocessador escriu F en mm/min sencers, de manera que un avanç inferior a 0.5 mm/min sortiria com a F0. Un avanç així es rebutja indicant-ne el nom ("... writes F0 - this post writes F in whole mm/min, so use 0.5 mm/min or more - refused, not posted"), una vegada per cada programa.
-- Un roscatge rígid amb mascle G207 amb una distància de seguretat Q200 de 0 es postprocessa, amb una línia d'avís al programa: `WARNING G207 Q200=+0 - NO SET-UP CLEARANCE TO ACCELERATE BEFORE THE THREAD`. El pla R és decisió vostra, per això el programa ho diu i el postprocessador l'escriu; comproveu que el mascle tingui espai per assolir la velocitat.
+- Un roscatge rígid amb mascle G207 amb una distància de seguretat Q200 de 0 es postprocessa, amb una línia d'avís al programa: `WARNING G207 Q200=+0 - NO SET-UP CLEARANCE TO ACCELERATE BEFORE THE THREAD`. El pla R és decisió vostra, per això el programa ho diu i el postprocessador l'escriu; comproveu que el mascle de roscar tingui espai per assolir la velocitat.
 - De les notes s'eliminen `(`, `)`, `%`, `;`, `*` i `~` abans d'escriure-les.
 - Cada parada temporitzada és G04 F.
 - Una hèlix (una entrada en rampa helicoïdal, fresatge de rosca) s'escriu com a blocs polars `G12` o `G13` amb la forma `G91 H.. Z..`. Es rebutja, indicant-ne el nom, una hèlix el punt final calculat de la qual s'aparta del final de la trajectòria més que la tolerància d'arc de la màquina, limitada a 0.016 mm.
@@ -183,7 +183,7 @@ El postprocessador és una porta de control. Només escriu el programa quan es c
 - cada operació té una eina que existeix i que pot fer el tall d'aquest tipus d'operació;
 - s'han generat totes les operacions i res del que depenen no ha canviat des d'aleshores (cap operació **stale**);
 - cap operació porta un avís que bloquegi el postprocessament;
-- el programa en conjunt supera la verificació: el material en brut simulat no mostra cap tall no desitjat dins de la peça, cap moviment topa amb un utillatge i cap moviment supera un límit indicat per la màquina muntada, com ara el recorregut d'un eix o la velocitat de gir del capçal.
+- el programa en conjunt supera la verificació: la peça en brut simulada no mostra cap tall no desitjat dins de la peça, cap moviment topa amb un utillatge i cap moviment supera un límit indicat per la màquina muntada, com ara el recorregut d'un eix o la velocitat de gir del capçal.
 
 Quan Adaptive recorre a **Offset rings** com a alternativa, es mostra un avís informatiu visible amb el nombre de zones afectades. Per exemple, una zona que el planificador no ha pogut tallar de manera adaptativa apareix com a "Adaptive fell back to Offset rings on 1 area". Llegiu les notes de la trajectòria de l'eina per veure cada zona i el motiu. Aquest avís no impedeix que el postprocessador escrigui, perquè els anells estan verificats; els avisos de col·lisió i de tall no desitjat dins de la peça sí que el continuen bloquejant.
 
@@ -199,7 +199,7 @@ Quan les estacades utilitzen màquines o postprocessadors diferents, el postproc
 
 ## Abans d'executar-lo
 
-Superar la porta de control vol dir que CamCraft no ha trobat res incorrecte al programa respecte del model, el material en brut, els utillatges i les dades de la màquina que coneix. No ho sap tot sobre la vostra màquina i la vostra estacada. Llegiu el programa, executeu-lo a la simulació del vostre control si en té, i feu una prova en buit amb el capçal apagat i la Z elevada abans de tallar material.
+Superar la porta de control vol dir que CamCraft no ha trobat res incorrecte al programa respecte del model, la peça en brut, els utillatges i les dades de la màquina que coneix. No ho sap tot sobre la vostra màquina i la vostra estacada. Llegiu el programa, executeu-lo a la simulació del vostre control si en té, i feu una prova en buit amb el capçal apagat i la Z elevada abans de tallar material.
 
 <a id="headless-posting"></a>
 

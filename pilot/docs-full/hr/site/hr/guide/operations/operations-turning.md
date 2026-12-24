@@ -60,11 +60,11 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Sigurnosni Z / Z vrha izratka / Z ravnine poravnavanja | 25 iznad vrha pripremka / vrh pripremka / vrh modela |
-| Visine | Dubina po koraku (aksijalna dostava po stupnju) | 0.5 |
+| Visine | Dubina reza (aksijalna dostava po stupnju) | 0.5 |
 | Prolazi | Tolerancija | 0.05 |
 | Posmaci | Posmak / posmak poniranja | 1200 / 300 |
 
-Dubina po koraku mora ostati manja od dvostrukog polumjera vrha pločice, inače bi između stupnjeva ostao greben.
+Dubina reza mora ostati manja od dvostrukog polumjera vrha pločice, inače bi između stupnjeva ostao greben.
 
 **Česta odbijanja:** "a stepdown of ... is past the nose's reach ... - tighten the stepdown" (dubina po koraku premašuje doseg vrha; smanjite dubinu po koraku); "facing is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot face" (poravnavanje čela je luk, a ne linija; toliki polumjer vrha je matematička točka, a točka ne može poravnavati); "nothing to face - the facing plane stands at or above the top of both the part and its stock" (nema se što poravnati; ravnina poravnavanja je na vrhu ili iznad vrha i izratka i njegova pripremka); "the facing ladder would run ... stations - the stepdown is far too fine ..." (niz stupnjeva za poravnavanje imao bi previše položaja; dubina po koraku je daleko premala).
 
@@ -83,7 +83,7 @@ Dubina po koraku mora ostati manja od dvostrukog polumjera vrha pločice, inače
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Sigurnosni Z / Z vrha izratka / Z dna izratka | 25 iznad vrha pripremka / vrh modela / dno modela |
-| Visine | Dubina po koraku (radijalni sloj po stupnju) | 0.5 |
+| Visine | Dubina reza (radijalni sloj po stupnju) | 0.5 |
 | Visine | Dodatak za obradu | 0.25 |
 | Prolazi | Tolerancija | 0.05 |
 | Posmaci | Posmak / posmak poniranja | 1200 / 300 |
@@ -112,7 +112,7 @@ Gruba obrada profila prihvaća rotacijski izradak s konusom i okomitim ramenima.
 | Prolazi | Tolerancija | 0.05 |
 | Posmaci | Posmak / posmak poniranja | 1200 / 300 |
 
-Nema dubine po koraku: niz se sastoji od jednog prolaza.
+Nema dubine reza: niz se sastoji od jednog prolaza.
 
 **Česta odbijanja:** "profiling is an arc, not a line - a nose radius of ... is a mathematical point, and a point cannot ride a profile" (obrada profila je luk, a ne linija; toliki polumjer vrha je matematička točka, a točka ne može pratiti profil); "nothing to turn - the height window holds no length of the bar" (nema se što tokariti; visinski prozor ne obuhvaća nijednu duljinu šipke); "the turned profile has nothing to ride" (tokareni profil nema ništa što bi se pratilo).
 
@@ -131,7 +131,7 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Sigurnosni Z / Z vrha izratka / Z dna izratka | 25 iznad vrha pripremka / vrh modela / dno modela |
-| Visine | Dubina po koraku | 0.5 |
+| Visine | Dubina reza | 0.5 |
 | Visine | Dodatak za obradu | 0.25 |
 | Prolazi | Tolerancija | 0.05 |
 | Posmaci | Posmak poniranja | 300 |
@@ -177,7 +177,7 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 | Kartica | Postavka | Zadano |
 |---|---|---|
 | Visine | Sigurnosni Z / Z ravnine odrezivanja | 25 iznad vrha pripremka / dno modela |
-| Visine | Dubina po koraku (radijalna dostava po stupnju) | 0.5 |
+| Visine | Dubina reza (radijalna dostava po stupnju) | 0.5 |
 | Prolazi | Tolerancija | 0.05 |
 | Prolazi | Izradak je | Odrezani komad |
 | Prolazi | Stražnji dodatak | 0 |
@@ -188,11 +188,11 @@ Nema dubine po koraku: niz se sastoji od jednog prolaza.
 
 **The part is** određuje koji je komad gotovi izradak. Uz **Cut-off piece** zadržava se komad odrezan sa slobodnog kraja. Uz **Chuck piece** zadržava se komad u steznoj glavi, a sa slobodnog se kraja odrezuje komadić. Cijela širina reza ostaje na otpadnoj strani ravnine odrezivanja.
 
-**Back stock** odmiče cijelu širinu reza od ravnine odrezivanja. Izradak na svojoj čeonoj plohi zadržava toliko materijala za kasnije poravnavanje čela. Nula postavlja bočnu stranu noža na tu ravninu.
+**Back stock** odmiče cijelu širinu reza od ravnine odrezivanja. Izradak na svojoj čeonoj plohi zadržava toliko materijala za kasniji prolaz poravnavanja čela. Nula postavlja bočnu stranu noža na tu ravninu.
 
 Kartica Bar feeder (dodavač šipke) ne oblikuje nikakvu putanju alata: ona određuje koje signale postprocesirani program daje oko reza. **Transfer to sub-spindle** se odbija pri provjeri programa na stroju koji nema navedeno drugo glavno vreteno. Uz **Probe budget** postprocesor ispisuje mjerenje gotovog izratka i zaustavlja postprocesiranje kada materijal strši iznad modela više od te vrijednosti.
 
-**Česta odbijanja:** "nothing to part - the parting plane stands off the end of the bar" (nema se što odrezati – ravnina odrezivanja nalazi se izvan kraja šipke); "nothing to part - the parting plane stands in the air past the bar's top" (nema se što odrezati – ravnina odrezivanja nalazi se u praznom prostoru iza vrha šipke); "parting needs a positive stepdown" (za odrezivanje je potrebna pozitivna dubina po koraku).
+**Česta odbijanja:** "nothing to part - the parting plane stands off the end of the bar" (nema se što odrezati – ravnina odrezivanja nalazi se izvan kraja šipke); "nothing to part - the parting plane stands in the air past the bar's top" (nema se što odrezati – ravnina odrezivanja nalazi se u praznom prostoru iza vrha šipke); "parting needs a positive stepdown" (za odrezivanje je potrebna pozitivna dubina reza).
 
 ## Threading (narezivanje navoja)
 
@@ -220,7 +220,7 @@ Kut profila V dolazi od alata (kut njegova oblika), a ne od operacije. Desni se 
 
 **Repeat each depth**, koja je na kartici Passes prema zadanim postavkama isključena, ponavlja svaki prolaz grube obrade na istoj dubini, na istom boku i u istoj fazi zavojnice. Ne ponavlja prolaze završne obrade ni ponovljene prolaze na dnu navoja. Izlaz G32/G33 sadrži tako ponovljene prolaze grube obrade; ciklusi G76 za Fanuc i Tormach PathPilot odbijaju tu opciju jer ti ciklusi svaku dubinu grube obrade režu jedanput.
 
-Uz opciju postprocesora **G76** za Fanuc, dodatak za obradu za završni prolaz i broj ponovljenih prolaza na dnu navoja (spring passes) opisuju provjerene prolaze. Zadani metrički navoj sada ispisuje `R0.4` umjesto `R0` kako bi se izbjegao dodatni prolaz na punoj dubini. G32 ostaje zadani izlaz. G76 odbija naizmjenično dostavno gibanje, navoj s jednim prolazom ili udvostručeni kut boka koji nije 0, 29, 30, 55, 60 ili 80 stupnjeva. Odbija i raspored sa zaokruženim vrijednostima riječi koji ne može odgovarati provjerenom broju prolaza. To su softverske provjere; ponašanje Fanuc ciklusa G76 pri dostavi po boku još treba provjeriti izvođenjem na upravljačkoj jedinici. Prije obrade pročitajte program i potvrdite ciklus upravljačke jedinice.
+Uz opciju postprocesora **G76** za Fanuc, dodatak za završnu obradu i broj ponovljenih prolaza na dnu navoja (spring passes) opisuju provjerene prolaze. Zadani metrički navoj sada ispisuje `R0.4` umjesto `R0` kako bi se izbjegao dodatni prolaz na punoj dubini. G32 ostaje zadani izlaz. G76 odbija naizmjenično dostavno gibanje, navoj s jednim prolazom ili udvostručeni kut boka koji nije 0, 29, 30, 55, 60 ili 80 stupnjeva. Odbija i raspored sa zaokruženim vrijednostima riječi koji ne može odgovarati provjerenom broju prolaza. To su softverske provjere; ponašanje Fanuc ciklusa G76 pri dostavi po boku još treba provjeriti izvođenjem na upravljačkoj jedinici. Prije obrade pročitajte program i potvrdite ciklus upravljačke jedinice.
 
 Jezgra za navoje odbija korak navoja, dubinu ili dostavno gibanje koji nisu konačni i pozitivni, kao i posmak ili posmak poniranja koji nisu konačni, te pritom imenuje dotičnu vrijednost. Za njih ne ispisuje gibanja.
 
@@ -286,12 +286,12 @@ Promjeri su obećanje koje model mora ispuniti unutar tolerancije.
 |---|---|---|
 | Visine | Sigurnosni Z / Z vrha izratka / Z dna izratka | 25 iznad vrha pripremka / vrh modela / dno modela |
 | Prolazi | Tolerancija | 0.05 |
-| Prolazi | Dubina po koraku | 0.5 |
+| Prolazi | Dubina reza | 0.5 |
 | Prolazi | Dodatak za obradu | 0.25 |
 | Prolazi | Prolazi završne obrade | 3 |
 | Posmaci | Posmak / posmak poniranja | 1200 / 300 |
 
-**Česta odbijanja:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (tokarenje s više prolaza bez prolaza završne obrade ostavlja dodatak na izratku – profil nastaje završnom obradom); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (toliki broj prolaza završne obrade je niz za poliranje, a ne program za tokarenje – ova vrsta operacije ograničava broj prolaza); odbijanja za dubinu po koraku i dodatak za završnu obradu kao kod grube obrade Profile Rough.
+**Česta odbijanja:** "multi-pass turning with no finishing ride leaves the stock standing - the finish owns the profile" (tokarenje s više prolaza bez prolaza završne obrade ostavlja dodatak na izratku – profil nastaje završnom obradom); "... finishing rides is a polishing sequence, not a turning program - the kind caps the ladders at 64" (toliki broj prolaza završne obrade je niz za poliranje, a ne program za tokarenje – ova vrsta operacije ograničava broj prolaza); odbijanja za dubinu reza i dodatak za završnu obradu kao kod grube obrade Profile Rough.
 
 ## Oblikovanje
 

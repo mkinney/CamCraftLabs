@@ -62,12 +62,12 @@ Ubuntu edo Debian: deskargatu `.deb`, ireki zure software-instalatzailearekin (e
 - **Snap:** `sudo snap install --dangerous ./camcraft-*.snap`, eta gero exekutatu `camcraft`.
 - **Flatpak:** `flatpak install --user ./camcraft-*.flatpak`, eta gero `flatpak run io.github.NeoTech.Camcraft`. Freedesktop exekuzio-ingurunea bereiz deskargatzen da lehen aldian.
 - **Arch Linux:** instalatu bertsioko `pkg.tar.zst`, edo konpilatu biltegiko `aur/` karpetako errezeta `makepkg -si` erabiliz.
-- **macOS ZIP:** erauzi ezazu DMG fitxategia erabili beharrean. Aplikazioa `CamCraft.app/Contents/MacOS/camcraft-ui` bidetik exekutatzen da, eta komando-lerroko tresna (`camcraft-cli`) eta postprozesadorea (`post`) `MacOS` karpeta berean daude. Fitxategia `camcraft-<version>-macos-arm64.zip` da.
+- **macOS ZIP:** erauzi ezazu DMG fitxategia erabili beharrean. Aplikazioa `CamCraft.app/Contents/MacOS/camcraft-ui` bidetik exekutatzen da, eta komando-lerroko tresna (`camcraft-cli`) eta postprozesatzailea (`post`) `MacOS` karpeta berean daude. Fitxategia `camcraft-<version>-macos-arm64.zip` da.
 - `SHA256SUMS.txt` fitxategiak fitxategi bakoitzaren egiaztapen-batura bat zerrendatzen du, deskarga bat egiaztatu nahi baduzu.
 
 ## Zer dago artxiboetan
 
-Artxibo eramangarriek hauek dakartzate: mahaigaineko aplikazioa (`camcraft-ui`), komando-lerroko tresna (`camcraft-cli`), postprozesadore autonomoa (`post`) eta aplikazioak behar dituen baliabideak: postprozesadoreak, makina-definizioak, ikonoak, letra-tipoak eta gaiak. Artxibo bakoitzeko `TESTING.md` fitxategiak eskuzko proben egiaztapenak zerrendatzen ditu.
+Artxibo eramangarriek hauek dakartzate: mahaigaineko aplikazioa (`camcraft-ui`), komando-lerroko tresna (`camcraft-cli`), postprozesatzaile autonomoa (`post`) eta aplikazioak behar dituen baliabideak: postprozesatzaileak, makina-definizioak, ikonoak, letra-tipoak eta gaiak. Artxibo bakoitzeko `TESTING.md` fitxategiak eskuzko proben egiaztapenak zerrendatzen ditu.
 
 ## Konpilatu iturburu-kodetik
 

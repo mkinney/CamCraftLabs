@@ -358,6 +358,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let result = match entry.as_str() {
             "check" => check(&p),
+            "check-part" => part::entry(&p),
             "export-report" => export_report(&p),
             "show" => show(&p),
             "settings" => settings(),
@@ -388,5 +389,6 @@ mod apply;
 mod limits;
 mod make;
 mod panel;
+mod part;
 
 export!(Plugin);

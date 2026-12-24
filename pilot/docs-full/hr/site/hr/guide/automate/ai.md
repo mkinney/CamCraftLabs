@@ -15,7 +15,7 @@ Koristite **AI Chat** za model unutar aplikacije ili povežite vanjskog MCP agen
 
 ## Postavljanje ploče u aplikaciji
 
-Koristite izvornu aplikaciju za stolno računalo. Otvorite **View > Panels > AI Chat**. Odaberite **Provider**, izaberite model iz **Choose model** ili upišite njegov naziv u **Model** i upišite tekst u **Prompt**. Odaberite **Send** da biste pokrenuli krug razgovora. **Cancel** zaustavlja daljnji rad; nakon toga pregledajte kartice dovršenih naredbi.
+Koristite izvornu aplikaciju za stolno računalo. Otvorite **View > Panels > AI Chat**. Odaberite **Provider**, izaberite model iz **Choose model** ili upišite njegov naziv u **Model** i upišite tekst u **Prompt**. Odaberite **Send** da biste pokrenuli krug razgovora. **Cancel** zaustavlja daljnji rad; nakon toga pregledajte kartice dovršenih alata.
 
 ### Pružatelji usluga u oblaku
 

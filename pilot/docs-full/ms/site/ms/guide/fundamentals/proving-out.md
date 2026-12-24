@@ -15,7 +15,7 @@ weight = 7
 Atur cara ialah satu dakwaan bahawa sesuatu laluan alat itu selamat dan membuang bahan yang betul. Buktikannya secara berperingkat, setiap satu lebih murah daripada satu kemalangan mesin:
 
 1. **Simulate** pemotongan bahan kerja, dan bandingkan hasilnya dengan model.
-2. **Larian kering** pada mesin dengan spindal dimatikan dan mata alat jauh di atas bahagian (contohnya dengan ofset Z dinaikkan), sambil memerhatikan seluruh laluan alat untuk mengesan apa-apa yang tidak dijangka.
+2. **Larian kering** pada mesin dengan pengumpar dimatikan dan mata alat jauh di atas bahagian (contohnya dengan ofset Z dinaikkan), sambil memerhatikan seluruh laluan alat untuk mengesan apa-apa yang tidak dijangka.
 3. **Blok tunggal** untuk pemotongan pertama: satu baris pada satu masa, dengan override kadar suapan dan pergerakan pantas direndahkan, sebelah tangan pada butang henti, sambil memerhatikan jarak yang masih perlu dilalui.
 4. **Artikel pertama.** Lakukan pemotongan satu bahagian, ukurnya, dan hanya selepas itu jalankan kelompok.
 

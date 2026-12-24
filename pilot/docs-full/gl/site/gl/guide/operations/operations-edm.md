@@ -103,15 +103,15 @@ A nota tamén nomea as entalladuras estreitas: unha entalladura pouco profunda o
 
 ## Electroerosión por fío Agie (AgieVision)
 
-Monte a **AGIECUT Classic 2S (template)** e configúrea para a máquina instalada. Nos axustes **EDM** da máquina, engada a condición de desbaste `AGIE_QN2` para aceiro de matrices para traballo en frío (material 0001) e fío Berco Cut de 0.25 mm. Estableza o oco de vista previa en 0.005 mm. Use un bruto rectangular dentro do ámbito XY de 350 × 250 mm, coa primeira orixe de traballo, sen rotación, na cara superior do bruto. O oco de vista previa sitúa o fío en CamCraft. O control usa a súa propia tecnoloxía para aplicar o desprazamento ao contorno nominal.
+Monte a **AGIECUT Classic 2S (template)** e configúrea para a máquina instalada. Nos axustes **EDM** da máquina, engada a condición de desbaste `AGIE_QN2` para aceiro de matrices para traballo en frío (material 0001) e fío Berco Cut de 0.25 mm. Estableza o oco de vista previa en 0.005 mm. Use unha peza en bruto rectangular dentro do ámbito XY de 350 × 250 mm, coa primeira orixe de traballo, sen rotación, na cara superior da peza en bruto. O oco de vista previa sitúa o fío en CamCraft. O control usa a súa propia tecnoloxía para aplicar o desprazamento ao contorno nominal.
 
 Xere un **Wire Contour** vertical e seleccione **Electroerosión por fío Agie (AgieVision)** en **Post**. Escolla **One program** e un novo directorio de traballo. Estableza **Separation cut length (mm)** en 1.0 para os cortes pechados e en 0 para un tronzado aberto. O traballo ábrese con cero pasos de erosión. Manteña xuntos os seus ficheiros ISO, SBR e SBL. Revise a calidade efectiva e asigne no control a tecnoloxía TECCUT correspondente. Comprobe o cero de traballo real, o percorrido e os desprazamentos en FORMALCHECK e GRAFICHECK antes de cortar. Nos cortes pechados, comprobe a separación e o apoio de cada peza liberada.
 
-### Espesor do bruto e desprazamentos en QN2
+### Espesor da peza en bruto e desprazamentos en QN2
 
-Para un punzón modelado, QN2 acepta os espesores de bruto medidos que aparecen abaixo. A matriz, o tronzado aberto recto, o grupo de dous punzóns e o punzón con arcos DXF requiren, cada un, un bruto de 20 mm. As cotas da táboa están en milímetros.
+Para un punzón modelado, QN2 acepta os espesores de peza en bruto medidos que aparecen abaixo. A matriz, o tronzado aberto recto, o grupo de dous punzóns e o punzón con arcos DXF requiren, cada un, unha peza en bruto de 20 mm. As cotas da táboa están en milímetros.
 
-| Espesor do bruto | Desbaste | Repaso 1 | Repaso 2 | Repaso 3 |
+| Espesor da peza en bruto | Desbaste | Repaso 1 | Repaso 2 | Repaso 3 |
 |---:|---:|---:|---:|---:|
 | 15 | 0.245 | 0.155 | 0.140 | 0.134 |
 | 20 | 0.245 | 0.155 | 0.140 | 0.134 |
@@ -122,7 +122,7 @@ CamCraft usa o desprazamento de desbaste medido para o espesor seleccionado para
 
 ### Punzón modelado con esquinas interiores
 
-Use un único sólido pechado e vertical con extremos planos nos planos do bruto. Seleccione o punzón completo e estableza **Side** en **Punch**. Confirme **Freed piece captured**. Coloque o burato de enfiado completo de 2 mm no material sobrante, dentro do bruto. O movemento de entrada perpendicular precisa polo menos 3 mm desde o burato e polo menos 3 mm de cara recta a cada lado da entrada.
+Use un único sólido pechado e vertical con extremos planos nos planos da peza en bruto. Seleccione o punzón completo e estableza **Side** en **Punch**. Confirme **Freed piece captured**. Coloque o burato de enfiado completo de 2 mm no material sobrante, dentro da peza en bruto. O movemento de entrada perpendicular precisa polo menos 3 mm desde o burato e polo menos 3 mm de cara recta a cada lado da entrada.
 
 Unha entalladura cara a dentro pode ser válida se o desprazamento de desbaste chega a cada esquina nominal cun erro máximo de 0.002 mm. CamCraft tamén comproba que cada segmento poida acomodar as súas unións nas esquinas e que o fío, ao longo de todo o seu movemento, non toque as caras non adxacentes. Rexeita unha entalladura demasiado estreita ou un punzón sen un movemento de entrada libre desde unha cara exterior.
 
@@ -134,21 +134,21 @@ Coloque o burato de enfiado completo de 2 mm dentro da abertura. O movemento de 
 
 ### Tronzado aberto recto
 
-En **Geometry**, seleccione unha aresta recta, paralela a X ou a Y, do sólido de altura completa que se conserva e que chegue a caras opostas dun bruto de 20 mm. Escolla **Left** ou **Right** para situar a largura do corte no lado sobrante e desmarque **Start hole stated**. Estableza **Run-out clearance** en 3.6 mm como máximo.
+En **Geometry**, seleccione unha aresta recta, paralela a X ou a Y, do sólido de altura completa que se conserva e que chegue a caras opostas dunha peza en bruto de 20 mm. Escolla **Left** ou **Right** para situar a largura do corte no lado sobrante e desmarque **Start hole stated**. Estableza **Run-out clearance** en 3.6 mm como máximo.
 
-En **Passes**, confirme **Both pieces clamped through all passes** e **Stock centered in installed XY travel**. O posprocesador prolonga o corte 4 mm fóra do material en cada extremo e coloca un punto de entrada e outro de saída, distintos, ambos desprazados 3 mm cara ao lado sobrante. Comproba as esquinas do bruto e o percorrido co desprazamento de desbaste e o raio do fío. O amarre rexistra o lado escollido e dous puntos finais fóra do material, con separación cero.
+En **Passes**, confirme **Both pieces clamped through all passes** e **Stock centered in installed XY travel**. O posprocesador prolonga o corte 4 mm fóra do material en cada extremo e coloca un punto de entrada e outro de saída, distintos, ambos desprazados 3 mm cara ao lado sobrante. Comproba as esquinas da peza en bruto e o percorrido co desprazamento de desbaste e o raio do fío. O amarre rexistra o lado escollido e dous puntos finais fóra do material, con separación cero.
 
 ### Dous punzóns nun só traballo
 
-Use dúas operacións **Wire Contour** sobre o mesmo bruto de 20 mm e o mesmo amarre. Seleccione un punzón completo diferente para cada operación. Use o mesmo fío e a mesma condición QN2. Indique o burato de enfiado e confirme a captura de cada punzón. As áreas de corte deben ter un espazo libre entre elas ao longo de X ou de Y. Cada área inclúe o punzón, o seu burato e movemento de entrada, a esquina de desbaste máis afastada e o raio do fío. CamCraft rexeita o traballo enteiro se as áreas non se poden separar ao longo de ningún dos dous eixes.
+Use dúas operacións **Wire Contour** sobre a mesma peza en bruto de 20 mm e o mesmo amarre. Seleccione un punzón completo diferente para cada operación. Use o mesmo fío e a mesma condición QN2. Indique o burato de enfiado e confirme a captura de cada punzón. As áreas de corte deben ter un espazo libre entre elas ao longo de X ou de Y. Cada área inclúe o punzón, o seu burato e movemento de entrada, a esquina de desbaste máis afastada e o raio do fío. CamCraft rexeita o traballo enteiro se as áreas non se poden separar ao longo de ningún dos dous eixes.
 
 Use un nome de traballo de ata sete letras maiúsculas ou díxitos, que comece por unha letra. O traballo ten dous obxectos ISO, un SBR e un SBL. Asigne a tecnoloxía e comprobe no control a secuencia de liberación de cada «work».
 
 ### Punzón circular ou en forma de pista desde DXF
 
-Importe un DXF, sitúeo na cara superior do bruto e seleccione unha cadea pechada en **Geometry** para un **Punch** vertical con captura. Use un bruto de 20 mm e QN2. Un círculo precisa un raio de 6 a 15 mm e un movemento de entrada radial horizontal ou vertical. Unha forma de pista precisa dous semicírculos tanxentes iguais e dous lados rectos paralelos a X ou a Y, cada un de polo menos 6 mm de longo. Coloque o burato a polo menos 3 mm do perfil e entre na forma de pista por un lado recto con polo menos 3 mm de parede recta a cada lado da entrada.
+Importe un DXF, sitúeo na cara superior da peza en bruto e seleccione unha cadea pechada en **Geometry** para un **Punch** vertical con captura. Use unha peza en bruto de 20 mm e QN2. Un círculo precisa un raio de 6 a 15 mm e un movemento de entrada radial horizontal ou vertical. Unha forma de pista precisa dous semicírculos tanxentes iguais e dous lados rectos paralelos a X ou a Y, cada un de polo menos 6 mm de longo. Coloque o burato a polo menos 3 mm do perfil e entre na forma de pista por un lado recto con polo menos 3 mm de parede recta a cada lado da entrada.
 
-O posprocesador require que os centros, os raios e os puntos finais estean na grella ISO de cinco decimais. Comproba que o corte de desbaste non toque o resto do debuxo e que quede dentro do bruto. A vista previa usa un polígono arredor dos arcos. O obxecto ISO de AgieVision escribe arcos `G03` nominais en sentido antihorario con centros `I` e `J` incrementais.
+O posprocesador require que os centros, os raios e os puntos finais estean na grella ISO de cinco decimais. Comproba que o corte de desbaste non toque o resto do debuxo e que quede dentro da peza en bruto. A vista previa usa un polígono arredor dos arcos. O obxecto ISO de AgieVision escribe arcos `G03` nominais en sentido antihorario con centros `I` e `J` incrementais.
 
 ### Solicitar CCB035 para un punzón
 
@@ -162,7 +162,7 @@ Para un punzón poligonal pechado en aceiro de 40 mm con fío Cobra Cut D de 0.2
 
 ### Inspección nominal para Classic Cut 2S
 
-Use **Setup → Post → Agie nominal inspection** para crear un amarre de inspección a partir dunha abertura DXF pechada. Use un bruto de referencia de 10 mm co cero Z de traballo na súa cara superior e unha ferramenta de fío de 0.25 mm. Especifique o centro dun burato de enfiado de 3 mm que caiba por completo dentro da abertura. Seleccione a operación gardada e use **Export Agie inspection setup**.
+Use **Setup → Post → Agie nominal inspection** para crear un amarre de inspección a partir dunha abertura DXF pechada. Use unha peza en bruto de referencia de 10 mm co cero Z de traballo na súa cara superior e unha ferramenta de fío de 0.25 mm. Especifique o centro dun burato de enfiado de 3 mm que caiba por completo dentro da abertura. Seleccione a operación gardada e use **Export Agie inspection setup**.
 
 A exportación para AgieVision contén a xeometría nominal e cero pasos de traballo. Úsea para inspeccionar a xeometría no control. Consulte o [procedemento de exportación de inspección](@/guide/automate/mcp.md#agie-nominal-inspection) para os comandos de CLI e MCP e as mensaxes de comprobación do control.
 
@@ -193,7 +193,7 @@ Pode premer nunha mensaxe que nomea un lugar para encadralo na vista. Para outra
 
 Unha máquina de electroerosión por penetración (die-sink) erosiona unha cavidade facendo avanzar un eléctrodo conformado cara abaixo en Z ata o interior da peza; a cara do eléctrodo cópiase na peza, aumentada nun oco de faísca. CamCraft inclúe dous tipos de penetración: **Sinker Burn**, unha penetración ata a profundidade (cunha órbita opcional no fondo), e **Sinker Side Burn**, a mesma penetración seguida dun movemento lateral que despraza unha parede cara a fóra.
 
-**Unha máquina de electroerosión por penetración.** Os dous tipos necesitan un amarre cuxo ficheiro de datos da máquina declare o tipo `sinker_edm`, e ese ficheiro debe indicar un eixe Z ("Z axis: required for a sinker EDM machine"). Non se inclúe ningún ficheiro de máquina de penetración. O grupo da cinta **Sinker EDM** só aparece cando hai montada unha máquina deste tipo. En calquera outra máquina a operación rexéitase ("a Sinker Burn operation is sinker EDM work; the setup's machine is a ... - mount a sinker EDM first"), e unha máquina de electroerosión por penetración non admite traballos de fresado, torneado, plasma nin fío.
+**Unha máquina de electroerosión por penetración.** Os dous tipos necesitan un amarre cuxo ficheiro de datos da máquina declare o tipo `sinker_edm`, e ese ficheiro debe indicar un eixe Z ("Z axis: required for a sinker EDM machine"). Non se inclúe ningún ficheiro de máquina de penetración. O grupo da cinta **Sinker EDM** só aparece cando hai montada unha máquina deste tipo. En calquera outra máquina a operación rexéitase ("a Sinker Burn operation is sinker EDM work; the setup's machine is a ... - mount a sinker EDM first"), e unha máquina de electroerosión por penetración non admite traballos de fresado, torneadura, plasma nin fío.
 
 **O eléctrodo é unha ferramenta da biblioteca.** A diferenza do fío, o eléctrodo é unha ferramenta do tipo **Sinker electrode** na biblioteca de ferramentas. A súa cara pode ser un bloque rectangular de esquinas vivas ou un contorno pechado extruído ao longo de Z. O comando MCP `electrode_from_faces` obtén un eléctrodo a partir das caras dunha cavidade, incluídos os baleirados redondeados, as formas en L e os rectángulos xirados. Use `list_features` para identificar o fondo nivelado e todas as paredes verticais planas. Indique esas seleccións, un `undersize` ou un id de `condition` da máquina (non os dous), o `stub` do portaferramentas e o desprazamento `pickup`. Un raio de `orbit` opcional tamén reduce o contorno do eléctrodo. A comprobación da erosión aplica o oco de faísca da condición á cara obtida. Na páxina da ferramenta:
 

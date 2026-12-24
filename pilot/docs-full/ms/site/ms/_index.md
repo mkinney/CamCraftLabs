@@ -14,7 +14,7 @@ CamCraft ialah program CAM: anda mengimport model 3D, menerangkan bahan kerja, o
 
 Setiap laluan mata alat pemotong diperiksa terhadap bahagian, bahan kerja, lekapan dan mesin sebelum ia boleh dipascaproses. Apabila CamCraft tidak dapat menunjukkan bahawa sesuatu atur cara itu selamat, ia enggan menulisnya dan menyatakan sebabnya.
 
-> **Perisian pra-1.0.** CamCraft berubah dengan cepat. Anggap setiap atur cara yang dihasilkan oleh pascapemproses sebagai draf pertama: periksanya dalam simulasi yang tersedia pada mesin anda itu sendiri dan lakukan larian kering dengan spindal dimatikan dan Z dinaikkan sebelum memotong bahan.
+> **Perisian pra-1.0.** CamCraft berubah dengan cepat. Anggap setiap atur cara yang dihasilkan oleh pascapemproses sebagai draf pertama: periksanya dalam simulasi yang tersedia pada mesin anda itu sendiri dan lakukan larian kering dengan pengumpar dimatikan dan Z dinaikkan sebelum memotong bahan.
 
 ---
 

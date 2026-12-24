@@ -10,24 +10,24 @@ weight = 1
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Voedingen en snelheden zijn de twee getallen die bepalen of een snede snel, schoon en te overleven is: hoe snel het gereedschap draait en hoe snel het beweegt.
+Voedingen en snelheden zijn de twee getallen die bepalen of een bewerking snel, schoon en te overleven is: hoe snel het gereedschap draait en hoe snel het beweegt.
 
 ## De principes
 
-**Surface speed** is hoe snel de snijkant bij de buitendiameter van het gereedschap door het materiaal beweegt. Ze hangt af van het werkstukmateriaal en het gereedschapsmateriaal, niet van de gereedschapsmaat. **Spaanbelasting** (voeding per tand, `fz`) is hoeveel materiaal elke spaangroef per omwenteling wegneemt. Bij te weinig wrijft de snijkant in plaats van te snijden en treedt er slijtage op; te veel overbelast haar.
+**Surface speed** is hoe snel de snijkant bij de buitendiameter van het gereedschap door het materiaal beweegt. Ze hangt af van het werkstukmateriaal en het gereedschapsmateriaal, niet van de gereedschapsmaat. **Spaanbelasting** (voeding per tand, `fz`) is hoeveel materiaal elke spaangroef per omwenteling wegneemt. Bij te weinig wrijft de snijkant in plaats van te verspanen en treedt er slijtage op; te veel overbelast haar.
 
 De twee formules die deze omzetten in machine-instellingen:
 
 - spiltoerental: `n = Vc x 1000 / (pi x D)`, met `Vc` in m/min, `D` in mm en `n` in rpm (in inch-eenheden `n = Vc x 12 / (pi x D)` met `Vc` in voet per minuut en `D` in inches);
 - voedingssnelheid: `vf = fz x z x n`, met `z` het aantal spaangroeven.
 
-**Ingrijping.** Radiale ingrijping (`ae`, de zijdelingse aanzet) is hoeveel van de diameter zijdelings in de snede is; axiale ingrijping (`ap`, de snijdiepte) is hoe diep. Een grote axiale diepte met een lichte radiale ingrijping is de gebruikelijke manier om de volledige spaangroeflengte te benutten.
+**Ingrijping.** Radiale ingrijping (`ae`, de zijdelingse aanzet) is hoeveel van de diameter zijdelings in het materiaal is; axiale ingrijping (`ap`, de snijdiepte) is hoe diep. Een grote axiale diepte met een lichte radiale ingrijping is de gebruikelijke manier om de volledige spaangroeflengte te benutten.
 
-**Spaanverdunning.** Wanneer de radiale ingrijping kleiner is dan de helft van de diameter, verlaat elke spaangroef de snede voordat ze een spaan van volle dikte heeft genomen. De werkelijke spaan is dunner dan `fz`. Voor een snede met een haakse schouder is de verhouding `2 x sqrt(r - r^2)`, met `r = ae / D`. Om de bedoelde spaandikte bij een lichte zijdelingse aanzet te behouden, verhoogt u de geprogrammeerde voeding met het omgekeerde van die verhouding. De correctie heeft een grens: bij een zeer lichte zijdelingse aanzet loopt de factor extreem op, daarom wordt hij vastgehouden.
+**Spaanverdunning.** Wanneer de radiale ingrijping kleiner is dan de helft van de diameter, verlaat elke spaangroef het materiaal voordat ze een spaan van volle dikte heeft genomen. De werkelijke spaan is dunner dan `fz`. Voor een gang met een haakse schouder is de verhouding `2 x sqrt(r - r^2)`, met `r = ae / D`. Om de bedoelde spaandikte bij een lichte zijdelingse aanzet te behouden, verhoogt u de geprogrammeerde voeding met het omgekeerde van die verhouding. De correctie heeft een grens: bij een zeer lichte zijdelingse aanzet loopt de factor extreem op, daarom wordt hij vastgehouden.
 
 **Voedingen voor insteken en ramp.** Insteken belast het gereedschap axiaal, waar een vingerfrees het zwakst is en spanen niet kunnen ontsnappen, dus de voeding voor het insteken is veel lager dan de snijvoeding. Een intrede via een ramp of schroeflijn spreidt de afdaling over een langere baan.
 
-**De snede beoordelen.** Een constant, gelijkmatig geluid is goed. Gieren of ratelen betekent dat de snelheid of de ingrijping niet klopt. Spanen moeten loskomen als schone, gelijkmatig gekleurde krullen. Blauwe of donkere spanen in staal, of gesmolten, vastgelaste spanen in aluminium, betekenen te veel warmte voor de voeding. Dit zijn aanwijzingen voor de eerste sneden, geen getallen.
+**De bewerking beoordelen.** Een constant, gelijkmatig geluid is goed. Gieren of ratelen betekent dat de snelheid of de ingrijping niet klopt. Spanen moeten loskomen als schone, gelijkmatig gekleurde krullen. Blauwe of donkere spanen in staal, of gesmolten, vastgelaste spanen in aluminium, betekenen te veel warmte voor de voeding. Dit zijn aanwijzingen voor de eerste gangen, geen getallen.
 
 **Bij een minder stijve machine** moeten eerst de ingrijping en de voeding omlaag, en pas daarna de snelheid. Een lichtere radiale ingrijping is meestal de eerste aanpassing.
 
@@ -46,9 +46,9 @@ Op het tabblad **Feeds** van een bewerking:
 
 **Limieten die CamCraft afdwingt.** Het voorstel wordt begrensd tot het opgegeven spilbereik en het voedingsplafond van de gemonteerde machine, en elke begrenzing wordt in het voorstel genoemd. Onafhankelijk daarvan weigert de controlepoort voor het programma het posten van een bewerking waarvan het gereedschap boven of onder het opgegeven toerental van de machine draait, en van een bewerking waarvan het geschatte spilvermogen het opgegeven vermogen van de machine overschrijdt (alleen wanneer de machine, het materiaal, de spaangroeven en de ingrijping allemaal zijn opgegeven; CamCraft doet geen uitspraak op basis van een niet-opgegeven getal).
 
-Een opspanning waarin het werkstuk draait, kan ook een **toerentalgrens van de werkstukopspanning** opgeven (de maximale waarde van de klauwplaat of spantang). Bij constante snijsnelheid wordt het toerentalplafond de laagste van die van de machine, het gereedschap en de werkstukopspanning. Bij een constant toerental wordt een bewerking boven die grens geweigerd met vermelding van haar naam, en niet afgetopt, omdat de snede met dat toerental is gepland. Dit geldt ook voor draaien met het stuk in de spil op een freesmachine, waarvoor de maximale waarde van de spantang vereist is. Bij gewoon frezen draait het werkstuk niet. Zie [Opspanningen](@/guide/set-up/setups.md) en [Werkstukopspanning](@/guide/set-up/workholding.md).
+Een opspanning waarin het werkstuk draait, kan ook een **toerentalgrens van de werkstukopspanning** opgeven (de maximale waarde van de klauwplaat of spantang). Bij constante snijsnelheid wordt het toerentalplafond de laagste van die van de machine, het gereedschap en de werkstukopspanning. Bij een constant toerental wordt een bewerking boven die grens geweigerd met vermelding van haar naam, en niet afgetopt, omdat de bewerking met dat toerental is gepland. Dit geldt ook voor draaien met het stuk in de spil op een freesmachine, waarvoor de maximale waarde van de spantang vereist is. Bij gewoon frezen draait het werkstuk niet. Zie [Opspanningen](@/guide/set-up/setups.md) en [Werkstukopspanning](@/guide/set-up/workholding.md).
 
-CamCraft meet geen geluid of spaankleur en modelleert de stijfheid van de machine niet. Bij de eerste snede merkt u of de getallen kloppen.
+CamCraft meet geen geluid of spaankleur en modelleert de stijfheid van de machine niet. Bij de eerste gang merkt u of de getallen kloppen.
 
 ---
 

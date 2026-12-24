@@ -11,7 +11,7 @@ weight = 4
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-Feu servir [Simulate i Deviate](@/guide/operations/_index.md#checking) per inspeccionar el tall en relació amb el material en brut i el model. Comproveu l'[ordre de les operacions](@/guide/check-and-post/order-of-operations.md) abans de postprocessar.
+Feu servir [Simulate i Deviate](@/guide/operations/_index.md#checking) per inspeccionar el tall en relació amb la peça en brut i el model. Comproveu l'[ordre de les operacions](@/guide/check-and-post/order-of-operations.md) abans de postprocessar.
 
 [Postprocessament](@/guide/check-and-post/posting.md) explica els postprocessadors i les [comprovacions de verificació](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) que s'han de superar abans que CamCraft escrigui un programa. Trieu el [tipus de màquina](@/guide/check-and-post/machines.md) i el postprocessador adequats per al treball. Si una comprovació rebutja el programa, llegiu el [rebuig](@/guide/reference/refusals.md) abans de tornar-ho a provar.
 

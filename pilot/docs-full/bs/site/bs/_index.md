@@ -10,7 +10,7 @@ template = "index.html"
 
 > Ova stranica je mašinski prevod. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, tačna je engleska stranica. Radionički termini ovog jezika manje su pouzdani od termina drugih jezika.
 
-CamCraft je CAM program: uvezete 3D model, opišete pripremak, nultu tačku obratka i alate, dodate operacije obrade i postprocesorom generišete NC program (G-kod) za svoju glodalicu ili strug. Radi na Windowsu, Linuxu i macOS-u i napisan je u jeziku Rust.
+CamCraft je CAM program: uvezete 3D model, opišete pripremak, nultu tačku radnog predmeta i alate, dodate operacije obrade i postprocesorom generišete NC program (G-kod) za svoju glodalicu ili strug. Radi na Windowsu, Linuxu i macOS-u i napisan je u jeziku Rust.
 
 Svaka putanja alata provjerava se u odnosu na dio, pripremak, stezne naprave i mašinu prije nego što se može ispisati kao NC kod. Kada CamCraft ne može pokazati da je program siguran, odbija ga zapisati i navodi zašto.
 

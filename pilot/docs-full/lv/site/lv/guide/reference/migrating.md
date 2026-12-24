@@ -176,7 +176,7 @@ Jūsu pašreizējā sistēmā tiem ir savi nosaukumi; CamCraft nosaukumi ir šā
 | Jēdziens | Programmā CamCraft |
 |---|---|
 | Detaļas nostiprinājums un orientācija | **Uzstādījums** ar savu darbgaldu un postprocesoru, ja vēlaties |
-| Sagataves koordinātu sistēma | Uzstādījuma **nulles punkts**, ko iestata izvēlnē **Setup > Origin** |
+| Sagataves koordinātu sistēma | Uzstādījuma **darba koordinātu sistēmas nulles punkts**, ko iestata izvēlnē **Setup > Origin** |
 | Izejmateriāls | **Stock**, ko var pārņemt no iepriekšēja uzstādījuma |
 | Griešanas solis | **operation** uzstādījuma sarakstā |
 | Griezējinstruments | **tool** instrumentu bibliotēkā ar vadības sistēmas numuru |
@@ -186,14 +186,14 @@ CamCraft atsakās veikt postprocesēšanu ar postprocesoru, ja nevar pierādīt,
 
 ## Ko nevar pārnest
 
-Esošās instrumenta trajektorijas un NC programmas netiek importētas. CamCraft no detaļas operācijas ģenerē no jauna, un programmu vēlreiz izvada ar postprocesoru. Padeves, ātrumus un visus operāciju parametrus ievada no jauna; to darot, turiet veco iestatīšanas lapu blakus ekrānam. Darbgaldus un postprocesorus izveido no jauna, kā aprakstīts iepriekš.
+Esošās instrumenta trajektorijas un NC programmas netiek importētas. CamCraft no detaļas operācijas ģenerē no jauna, un programmu vēlreiz izvada ar postprocesoru. Padeves, ātrumus un visus operāciju parametrus ievada no jauna; to darot, turiet veco iestatīšanas karti blakus ekrānam. Darbgaldus un postprocesorus izveido no jauna, kā aprakstīts iepriekš.
 
 ## Pirmā darba kontrolsaraksts
 
 1. Instalējiet un pārbaudiet lietotni ([Instalēšana](@/guide/getting-started/install.md), [Pirmā palaišana](@/guide/getting-started/first-run.md)).
 2. Importējiet savu instrumentu sarakstu un salīdziniet to ar savu instrumentu lapu.
 3. Importējiet detaļu un pārbaudiet vienu izmēru, ieskaitot tā mērvienību.
-4. Iestatiet darbgaldu, postprocesoru, sagatavi un nulles punktu ([Uzstādījumi](@/guide/set-up/setups.md)).
+4. Iestatiet darbgaldu, postprocesoru, sagatavi un darba koordinātu sistēmas nulles punktu ([Uzstādījumi](@/guide/set-up/setups.md)).
 5. Pievienojiet operācijas un ģenerējiet tās; izlasiet diagnostikas ziņojumus.
 6. Izvadiet programmu ar postprocesoru ([Postprocesēšana](@/guide/check-and-post/posting.md)). Atteikums ir rezultāts, nevis kļūme: izlasiet to ([Atteikumi](@/guide/reference/refusals.md)).
 7. Izlasiet G-kodu. Veiciet izmēģinājuma gājienu ar izslēgtu vārpstu un paceltu Z, pēc tam pirms materiāla griešanas izpildiet programmu vadības sistēmā pa vienam blokam (single-block).

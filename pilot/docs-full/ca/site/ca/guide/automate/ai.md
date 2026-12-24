@@ -166,9 +166,9 @@ Per a aquest exemple, feu servir un suport STEP amb una caixera de fons pla. Com
 
 Cada bloc JSON següent és una petició independent. Substituïu el camí del model, el nom del catàleg i l'identificador de l'element per valors reals de la vostra sessió. Les peticions mostren els arguments de les eines; no asseguren que un suport, una eina de tall o una màquina concrets siguin segurs.
 
-## 1. Importar un model i crear una estacada i el material en brut
+## 1. Importar un model i crear una estacada i la peça en brut
 
-Indicació al tauler: “Importeu bracket.step com a bracket. Creeu una estacada anomenada Top. Definiu un material en brut en forma de caixa de 100 per 60 per 25 mm. Situeu l'origen de treball al centre de la seva cara superior. Mostreu-me el resultat i atureu-vos abans d'afegir cap operació.”
+Indicació al tauler: “Importeu bracket.step com a bracket. Creeu una estacada anomenada Top. Definiu una peça en brut en forma de caixa de 100 per 60 per 25 mm. Situeu l'origen de treball al centre de la seva cara superior. Mostreu-me el resultat i atureu-vos abans d'afegir cap operació.”
 
 La importació demana accés al fitxer. Reviseu-ne el camí i seleccioneu **Allow**, o bé **Deny** si és incorrecte.
 
@@ -192,7 +192,7 @@ La importació demana accés al fitxer. Reviseu-ne el camí i seleccioneu **Allo
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"get_job","arguments":{}}}
 ```
 
-Comproveu a la finestra l'estacada activa, la col·locació del model, el material en brut i el WCS. Una estacada que es declara passa a ser l'activa. Les ordres del material en brut i del WCS actuen sobre aquesta estacada. Una posició diferent del model requereix una col·locació o una alineació diferents del material en brut; les cotes de la caixa per si soles no alineen la peça.
+Comproveu a la finestra l'estacada activa, la col·locació del model, la peça en brut i el WCS. Una estacada que es declara passa a ser l'activa. Les ordres de la peça en brut i del WCS actuen sobre aquesta estacada. Una posició diferent del model requereix una col·locació o una alineació diferents de la peça en brut; les cotes de la caixa per si soles no alineen la peça.
 
 ## 2. Fer una caixera en una cara seleccionada, generar les trajectòries de l'eina i llegir els avisos
 

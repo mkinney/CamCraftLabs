@@ -1,0 +1,80 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for gl: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in gl-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	gl	ferramenta	GL-DOG222-2008 p. 18	medium	sense: cutting tool; place: .410
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	gl	ferramenta	GL-DOG39-2010 p. 4	medium	sense: cutting tool; place: .315
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	gl	cara	GL-DOG182-2011 section 1.8.1, RA2, criterion CA2.13 (module MP0545)	low	sense: side of a wooden workpiece that is turned over; woodworking CNC; not a bounded surface of a CAD solid and not the facing operation
+4	stock	the raw block, bar or plate that the part is cut from	gl	material en bruto	GL-DOG222-2008 p. 18	medium	place: .410
+4	stock	the raw block, bar or plate that the part is cut from	gl	peza en bruto	GL-DOG151-1999 section 2.5.1 Unidade de competencia 1, realización 1.1	medium	
+7	sheet	one page of an engineering drawing, or sheet metal stock	gl	chapa	GL-DOG46-2010 p. 5	medium	sense: sheet metal stock only, not the drawing page; place: .222
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	gl	pasada	GL-DOG39-2010 p. 4	medium	sense: one trip of the tool; place: .313
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	gl	pasada	GL-DOG151-1999 section Módulo profesional 4, capacidades terminais elementais	medium	sense: one trip of the tool
+9	fixture	custom device that locates and clamps the work	gl	útil de suxeición	GL-DOG39-2010 p. 4	low	sense: any workholding device, not only a custom-made fixture; criterion CA2.3, collision check; useful as the general word; place: .317
+9	fixture	custom device that locates and clamps the work	gl	útil especial para a suxeición de pezas	GL-DOG222-2008 p. 18	low	sense: special device, sketched for the job, that holds work and tools; criterion CA2.3; the sense is near, but this is a phrase shortened from the sentence, not a fixed term; it also covers holding of tools; place: .414
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	gl	corrector	GL-DOG151-1999 section Módulo profesional 2, contidos conceptuais, Programación de máquinas de CNC	medium	sense: stored tool offset on the control only, not the parallel shift of a curve
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	gl	axuste	GL-DOG44-2010 p. 5	medium	sense: mechanical fit; place: .034
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	gl	axuste	GL-DOG222-2008 p. 18	medium	sense: mechanical fit; place: .434
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	gl	plano	GL-DOG222-2008 p. 18	medium	sense: engineering drawing sheet; place: .434
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	gl	debuxo	GL-DOG44-2010 p. 5	medium	sense: the act of drawing, not the sheet; place: .034
+16	feed	the speed at which the tool moves through the material while cutting	gl	avance	GL-DOG39-2010 p. 4	medium	place: .314
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	gl	plaquiña	GL-DOG222-2008 p. 18	medium	sense: cutting insert, not the verb; place: .410
+19	joint	relation that places components and allows motion between them; also a weld joint	gl	unión	GL-DOG44-2010 p. 5	medium	sense: welded, riveted or glued joint only, not the CAD motion relation; place: .040
+21	control	the CNC control unit of the machine (also UI: a control widget)	gl	control (numérico)	GL-DOG39-2010 p. 4	medium	place: .317
+21	control	the CNC control unit of the machine (also UI: a control widget)	gl	control (numérico computadorizado, CNC)	GL-DOG222-2008 p. 18	medium	place: .412
+28	wire	the thin electrode wire of a wire EDM machine	gl	fío	GL-DOG222-2008 p. 18	medium	place: .415
+28	wire	the thin electrode wire of a wire EDM machine	gl	fío	GL-DOG151-1999 section Módulo profesional 5, contidos conceptuais, Preparación para o mecanizado	medium	
+29	block	one line of an NC program; also a jaw block, title block or solid block	gl	bloque	GL-DOG151-1999 section Módulo profesional 2, contidos conceptuais, Programación de máquinas de CNC	medium	sense: block of an NC program only
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	gl	xeometría auxiliar	GL-DOG39-2010 p. 4	low	sense: helper geometry drawn to program CAM operations; criterion CA1.6; not named as construction lines, planes or axes of a model; place: .316
+32	table	machine table the work is mounted on (also a data table or plasma table)	gl	mesa de mecanización	GL-DOG182-2011 section 1.3, unit MP0540_22, RA1, criterion CA1.11	low	sense: table of a conventional woodworking machine on which the work is placed; near sense, but no metalworking machine table and no clamping of the work
+37	work offset	stored zero point of the work on the machine (G54 and others)	gl	traslado de orixe	GL-DOG222-2008 p. 18	medium	place: .412
+37	work offset	stored zero point of the work on the machine (G54 and others)	gl	traslado de orixe	GL-DOG46-2010 p. 5	medium	place: .232
+37	work offset	stored zero point of the work on the machine (G54 and others)	gl	cero peza	GL-DOG151-1999 section Módulo profesional 4, capacidades terminais elementais	medium	sense: the zero point of the work, set and corrected on the machine; not the word for the stored value
+38	turning	lathe work, where the part spins and a fixed tool cuts it	gl	torneadura	GL-DOG222-2008 p. 18	medium	place: .423
+38	turning	lathe work, where the part spins and a fixed tool cuts it	gl	torneadura	GL-DOG107-2014 section 4.5.2.1, RA3, criterion CA3.6 (module MP3020)	medium	
+52	home	machine reference position	gl	referencia dos eixes da máquina	GL-DOG222-2008 p. 18	low	sense: the reference of the axes taken after switch-on (homing); criterion CA1.1; a phrase for the act, not a fixed name of the position; place: .412
+52	home	machine reference position	gl	cero máquina	GL-DOG151-1999 section Módulo profesional 4, capacidades terminais elementais	low	sense: machine zero point; the page sets it against the work zero and does not say that it is the home or reference position; place: also section 2.5.2, realización 2.4
+53	mate	constraint between two parts in an assembly	gl	restrición	GL-DOG44-2010 p. 5	medium	place: .035
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	gl	electroerosión	GL-DOG222-2008 p. 18	low	sense: the EDM process as a whole; not one burn or operation, and nothing about the plasma arc; place: .417
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	gl	brida	GL-DOG44-2010 p. 5	medium	sense: pipe flange only, not the bent edge of a sheet metal part; place: .038
+60	chip	piece of material removed by the cutting edge	gl	labra	GL-DOG222-2008 p. 18	medium	place: .422
+61	blank	pre-cut piece of stock ready for machining	gl	peza en bruto	GL-DOG151-1999 section 2.5.1 Unidade de competencia 1, realización 1.1	low	sense: the raw piece before machining (stock); the page does not say that it is cut to size beforehand; same word as rank 4
+64	true	running without wobble; to make concentric	gl	centrar	GL-DOG222-2008 p. 18	low	sense: to centre the work on its holding device; criterion CA2.5; the same sentence stands in the grinding unit (p. 18.414) and the sheet cutting unit (p. 18.417), so it is general centring, not removal of runout; place: .423
+65	facing	cutting a flat surface across the end or top of the work	gl	refrontar	GL-DOG151-1999 section 3.2.1 Módulo profesional 1, contidos conceptuais, Cálculo de tempos e determinación de ofertas de mecanizado	low	sense: a cutting operation listed with threading and boring; not explained; the page has only the form 'refrontando'; the infinitive is derived and no flat or end surface is named
+68	datum	reference feature or point that dimensions are measured from	gl	superficie de referencia	GL-DOG222-2008 p. 18	medium	sense: reference surface of the part; place: .410
+68	datum	reference feature or point that dimensions are measured from	gl	cara de referencia	GL-DOG182-2011 section 1.3, unit MP0540_22, RA1, criterion CA1.10	low	sense: reference face of a wooden workpiece; woodworking, listed with the grain; not a datum for dimensions
+69	gauge	measuring tool or fixed size check	gl	galga	GL-DOG151-1999 section Módulo profesional 4, capacidades terminais elementais	medium	place: also Módulo profesional 5
+69	gauge	measuring tool or fixed size check	gl	calibre	GL-DOG39-2010 p. 4	low	sense: one measuring instrument, most likely the caliper; first item of a list beside the micrometer; not the general word for a gauge; place: .330
+72	tap	tool that cuts an internal thread in a drilled hole	gl	macho	GL-DOG213-2000 section 3.2.2 Módulo profesional 2, contidos conceptuais, Roscado	medium	
+73	allowance	material left on a surface for a later operation	gl	sobremedida	GL-DOG151-1999 section 2.5.3 Unidade de competencia 3, realización 3.1	medium	place: also Unidade de competencia 4, realización 4.1
+74	finishing	final cutting to size with a light cut	gl	acabamento	GL-DOG222-2008 p. 18	low	sense: finishing work that corrects the size or form of a cutting or forming die; criteria CA3.4 to CA3.6, repair of press tools; not a light final cut after roughing; place: .418
+74	finishing	final cutting to size with a light cut	gl	acabado	GL-DOG151-1999 section Módulo profesional 5, contidos conceptuais, Realización do mecanizado por abrasión, conformado e especiais	low	sense: abrasive surface finishing (polishing, burnishing, lapping); not a light final cut
+77	nest	arrange parts on a sheet to save material	gl	aniñamento	GL-DOG44-2010 p. 5	medium	sense: the noun (nesting); the verb is not on the page; place: .040
+83	part	one finished piece, modelled or machined	gl	peza	GL-DOG222-2008 p. 18	medium	sense: machined part; place: .413
+83	part	one finished piece, modelled or machined	gl	peza	GL-DOG39-2010 p. 4	medium	sense: part modelled in CAD; place: .316
+84	frame member	one structural profile in a weldment frame	gl	perfil	GL-DOG44-2010 p. 5	low	sense: structural section as a commercial product; criterion CA1.3; not one member of a frame; place: .037
+86	view	one projection of the part on a drawing	gl	vista	GL-DOG44-2010 p. 5	medium	place: .034
+88	sketch	2D drawing on a plane that features are built from	gl	esbozo	GL-DOG222-2008 p. 18	low	sense: technical design sketch of a tool or device, by hand or with CAD; criteria CA3.2 and CA3.5; it carries dimensions and materials and is not the 2D base of a CAD feature; place: .434
+89	axis	straight reference line, or a machine axis	gl	eixe	GL-DOG222-2008 p. 18	medium	sense: machine axis; place: .412
+89	axis	straight reference line, or a machine axis	gl	eixe	GL-DOG222-2008 p. 18	medium	sense: axis line on a drawing; place: .434
+90	operation	one machining step with one tool and one strategy	gl	operación	GL-DOG39-2010 p. 4	medium	place: .316
+94	cut	one cutting action or the material removed by it	gl	corte	GL-DOG39-2010 p. 4	low	sense: cutting in general, inside 'parámetros de corte'; criterion CA2.4; not one cut or the material removed by it; place: .317
+98	plane	flat infinite reference surface	gl	plano	GL-DOG222-2008 p. 18	low	sense: working plane of an NC program ('plano de traballo'); criterion CA1.3; not a CAD reference plane; place: .412
+99	surface	zero-thickness face geometry	gl	superficie	GL-DOG39-2010 p. 4	medium	place: .316
+103	stepdown	depth cut in one pass (axial depth per layer)	gl	profundidade de pasada	GL-DOG39-2010 p. 4	medium	sense: depth of one pass; the axial direction is not stated; place: .314
+105	path	the toolpath of an operation	gl	traxectoria	GL-DOG222-2008 p. 18	medium	place: .410
+105	path	the toolpath of an operation	gl	traxectoria	GL-DOG39-2010 p. 4	medium	place: .317
+106	origin	zero point of a coordinate system	gl	orixe	GL-DOG151-1999 section Módulo profesional 2, contidos conceptuais, Programación de máquinas de CNC	medium	
+114	material	workpiece material (steel, aluminium)	gl	material	GL-DOG222-2008 p. 18	medium	place: .410
+116	component	one part or subassembly placed in an assembly	gl	compoñente	GL-DOG222-2008 p. 18	medium	sense: a part of a product shown on a drawing, not an entry of a CAD assembly tree; place: .434
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	gl	portaferramentas	GL-DOG222-2008 p. 18	medium	place: .411
+119	program	the NC program the machine runs	gl	programa	GL-DOG222-2008 p. 18	medium	place: .413
+121	flat pattern	unfolded flat shape of a sheet metal part	gl	desenvolvemento	GL-DOG46-2010 p. 5	medium	place: .222
+121	flat pattern	unfolded flat shape of a sheet metal part	gl	desenvolvemento	GL-DOG213-2000 section Unidade de competencia 1, realización 1.1	medium	
+126	title block	box on a drawing with part name, scale, author	gl	cadro de rotulación	GL-DOG222-2008 p. 18	medium	place: .434
+126	title block	box on a drawing with part name, scale, author	gl	cadro de rotulaxe	GL-DOG39-2010 p. 4	medium	place: .310
+138	dimension	measured size shown on a drawing	gl	cota	GL-DOG44-2010 p. 5	medium	place: .034
+138	dimension	measured size shown on a drawing	gl	cota	GL-DOG222-2008 p. 18	medium	place: .434
+139	section	cut through a part shown on a drawing	gl	sección; corte	GL-DOG44-2010 p. 5	medium	place: .034
+140	thread	helical ridge of a screw or the cut that makes it	gl	rosca	GL-DOG39-2010 p. 4	medium	place: .310
+140	thread	helical ridge of a screw or the cut that makes it	gl	rosca	GL-DOG151-1999 section Módulo profesional 4, contidos conceptuais, Realización do mecanizado	medium	
+142	boring	enlarging a hole with a single-point tool	gl	mandriñado	GL-DOG151-1999 section 3.2.1 Módulo profesional 1, contidos conceptuais, Cálculo de tempos e determinación de ofertas de mecanizado	medium	
+145	hatch	pattern of lines filling a cut area	gl	raiado	GL-DOG44-2010 p. 5	medium	place: .035

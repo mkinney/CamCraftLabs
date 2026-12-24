@@ -22,9 +22,9 @@ Program svaku vrijednost čuva u parametru upravljačke jedinice. U tabeli su na
 | Siemens 840D | `R90`, `R91` | `R92`, `R93` | Samo mjerenje: `MSG` prije `M0` ih navodi |
 
 - Kod postprocesora za Haas prvi parametar određuje opcija postprocesora `probeResultVar` (190 kada nije zadana). Greške prečnika slijede iza odstupanja: kada je `probeResultVar` 500, to su `#502` i `#503`. Vrijednost koja bi pala izvan zajedničkih varijabli (`#100`-`#199`, `#500`-`#999`) ili na varijablu okidanja odbija se kada pokrenete postprocesor.
-- Upravljačke jedinice tipa Fanuc (Fanuc, Haas, Doosan DNM, Mach4, Mazak) i Siemens 840D prikazuju poruku samo uz zaustavljanje. Kada operacija postavlja nultu tačku obratka, program se ne zaustavlja radi vrijednosti: očitajte parametre na stranici varijabli upravljačke jedinice.
-- Greška prečnika se samo prijavljuje. Za nju nema provjere tolerancije i ona ne mijenja ni nultu tačku obratka ni korekciju alata.
-- Žlijeb ili pravougaonik koji se mjeri samo po jednoj osi ima jedno odstupanje i jednu grešku prečnika: kod žlijeba po osi Y to su `#190` i `#191`.
+- Upravljačke jedinice tipa Fanuc (Fanuc, Haas, Doosan DNM, Mach4, Mazak) i Siemens 840D prikazuju poruku samo uz zaustavljanje. Kada operacija postavlja nultu tačku radnog predmeta, program se ne zaustavlja radi vrijednosti: očitajte parametre na stranici varijabli upravljačke jedinice.
+- Greška prečnika se samo prijavljuje. Za nju nema provjere tolerancije i ona ne mijenja ni nultu tačku radnog predmeta ni korekciju alata.
+- Kanal ili pravougaonik koji se mjeri samo po jednoj osi ima jedno odstupanje i jednu grešku prečnika: kod kanala po osi Y to su `#190` i `#191`.
 
 ---
 

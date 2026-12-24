@@ -29,7 +29,7 @@ Adibideak: `CreateOperation`, `DeleteOperation`, `ChangeTool`, `EditOperationPar
 
 ## Balidatu eraikitzean
 
-Komando batek bere sarrera eraikitzen denean egiaztatzen du, ez exekutatzen denean. Gaizki osatutako lehengai bat, konfigurazio-izen huts bat edo ezer aldatzen ez duen aldaketa bat arazoa izendatzen duen `CommandError` batekin baztertzen da; beraz, sarrera txarra ez da inoiz historian sartzen, eta `apply` / `invert` idazketa soilak dira, erdibidean huts egin ezin dutenak.
+Komando batek bere sarrera eraikitzen denean egiaztatzen du, ez exekutatzen denean. Gaizki osatutako pieza gordin bat, lotura-izen huts bat edo ezer aldatzen ez duen aldaketa bat arazoa izendatzen duen `CommandError` batekin baztertzen da; beraz, sarrera txarra ez da inoiz historian sartzen, eta `apply` / `invert` idazketa soilak dira, erdibidean huts egin ezin dutenak.
 
 ## Komandoak MCP tresna batekin datoz
 

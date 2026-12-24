@@ -25,7 +25,7 @@ Za upute po zadacima (čeono glodanje, obrada na pravi ugao u dva stezanja, dže
 
 [Korištenje AI-a s CamCraftom](@/guide/automate/ai.md) objašnjava podešavanje dobavljača, vanjske agente, riješene CAM zadatke, poništavanje izmjena iz jednog kruga razgovora i potvrdu postprocesiranja.
 
-[Pojmovnik](@/guide/reference/glossary.md) definira pojmove koje CamCraft koristi, kao što su stezanje, pomak nulte tačke, zastarjelost (stale), neželjeno zasijecanje alata u komad (gouge) i odbijanje, te za svaki daje vezu na njegovu stranicu.
+[Pojmovnik](@/guide/reference/glossary.md) definira pojmove koje CamCraft koristi, kao što su stezanje, nulta tačka radnog predmeta, zastarjelost (stale), neželjeno zasijecanje alata u komad (gouge) i odbijanje, te za svaki daje vezu na njegovu stranicu.
 
 Odjeljak [Višeosna obrada](@/guide/multi-axis/_index.md) obuhvata indeksiranu obradu 3+1 i 3+2, kontinuiranu obradu u 4 ose, simultanu obradu u 5 osa, TCP i njihove provjere.
 

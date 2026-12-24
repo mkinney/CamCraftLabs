@@ -91,7 +91,7 @@ Fail model diimport; fail projek dibuka. Pilihan boleh disertakan bersama laluan
 
 ### Apa yang anda lihat selepas membuka dokumen
 
-Membuka dokumen membingkaikan kamera pada bahagian dan bahan kerja yang dibuka, jadi putaran orbit berpusing mengelilingi bahagian itu dan bukan mengelilingi sasaran pandangan lama. Tekan F untuk membingkaikan semula pada bila-bila masa. Pada mesin larik, port pandangan meletakkan paksi spindal dari kiri ke kanan dengan gelongsor lintang di atas (mesin gabungan larik dan kisar, iaitu mesin larik dengan alat bermotor, mengekalkan pandangan pengisaran). Ini hanya mengubah pandangan, bukan ofset titik sifar bahan kerja atau atur cara yang telah dipascaproses.
+Membuka dokumen membingkaikan kamera pada bahagian dan bahan kerja yang dibuka, jadi putaran orbit berpusing mengelilingi bahagian itu dan bukan mengelilingi sasaran pandangan lama. Tekan F untuk membingkaikan semula pada bila-bila masa. Pada mesin larik, port pandangan meletakkan paksi pengumpar dari kiri ke kanan dengan gelongsor lintang di atas (mesin gabungan larik dan kisar, iaitu mesin larik dengan alat bermotor, mengekalkan pandangan pengisaran). Ini hanya mengubah pandangan, bukan ofset titik sifar bahan kerja atau atur cara yang telah dipascaproses.
 
 ### Notis kemas kini
 

@@ -1,5 +1,5 @@
 +++
-title = "EDM wayar dan EDM sinker"
+title = "EDM dawai dan EDM sinker"
 description = "Operasi Wire Contour, Sinker Burn dan Sinker Side Burn: mesin EDM dan keadaan yang diperlukannya, tetapan dan nilai lalainya, serta penolakan yang paling mungkin anda temui."
 weight = 6
 aliases = ["guide/operations-edm/"]
@@ -13,35 +13,35 @@ aliases = ["guide/operations-edm/"]
 
 Halaman ini ialah rujukan untuk jenis EDM pada reben [operasi](@/guide/operations/_index.md): **Wire Contour**, satu-satunya jenis dalam kumpulan **Wire EDM**, serta **Sinker Burn** dan **Sinker Side Burn** (berkapsyen **Side Burn**), dua jenis dalam kumpulan **Sinker EDM**. Untuk tab itu sendiri dan apa yang dipilih oleh sesuatu klik, lihat halaman tersebut; untuk maksud sesuatu penolakan secara umum, lihat [Membaca penolakan](@/guide/reference/refusals.md).
 
-Panjang adalah dalam mm (inci dalam dokumen inci); kadar suapan adalah dalam mm/min. Jenis wayar didahulukan; jenis sinker menyusul mulai [EDM sinker](#sinker-edm).
+Panjang adalah dalam mm (inci dalam dokumen inci); kadar suapan adalah dalam mm/min. Jenis dawai didahulukan; jenis sinker menyusul mulai [EDM sinker](#sinker-edm).
 
 Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran dan tarik balik; kelabu menunjukkan benda kerja. Skematik ini bukan laluan NC yang dijana dan tidak mempunyai skala.
 
 <a id="wire-edm-the-machine-the-wire-and-the-post"></a>
 
-## EDM wayar: mesin, wayar dan pascapemproses
+## EDM dawai: mesin, dawai dan pascapemproses
 
-**Mesin EDM wayar.** Wire Contour memerlukan persediaan yang fail data kinematik dan had mesinnya mengisytiharkan jenis `wire_edm`. Pustaka ini menyertakan **Sodick ALC400G**; jarak gerakan paksi dan had tirusnya dinyatakan. Ia juga membekalkan set permulaan contoh: tiga keadaan, ketinggian pemandu dan pemasukan wayar automatik (lihat **Keadaan** di bawah). Contoh tersebut membolehkan Wire Contour yang pertama dijana dan diproses oleh pascapemproses. Nilai itu bukan angka daripada Sodick: gantikannya sebelum anda membuat pemotongan. Untuk mesin lain, sediakan fail dengan datanya sendiri (kuncinya terdapat dalam [Jenis mesin](@/guide/check-and-post/machines.md)). Kumpulan reben **Wire EDM** dipaparkan hanya apabila mesin sedemikian dipasang. Pada mana-mana mesin lain, operasi itu ditolak ("a Wire Contour operation is wire EDM work; the setup's machine is a ... - mount a wire EDM first"), dan EDM wayar pula tidak menerima jenis lain ("... - a wire EDM cuts only wire EDM operations (a Wire Contour)").
+**Mesin EDM dawai.** Wire Contour memerlukan persediaan yang fail data kinematik dan had mesinnya mengisytiharkan jenis `wire_edm`. Pustaka ini menyertakan **Sodick ALC400G**; jarak gerakan paksi dan had tirusnya dinyatakan. Ia juga membekalkan set permulaan contoh: tiga keadaan, ketinggian pemandu dan pemasukan dawai automatik (lihat **Keadaan** di bawah). Contoh tersebut membolehkan Wire Contour yang pertama dijana dan diproses oleh pascapemproses. Nilai itu bukan angka daripada Sodick: gantikannya sebelum anda membuat pemotongan. Untuk mesin lain, sediakan fail dengan datanya sendiri (kuncinya terdapat dalam [Jenis mesin](@/guide/check-and-post/machines.md)). Kumpulan reben **Wire EDM** dipaparkan hanya apabila mesin sedemikian dipasang. Pada mana-mana mesin lain, operasi itu ditolak ("a Wire Contour operation is wire EDM work; the setup's machine is a ... - mount a wire EDM first"), dan EDM dawai pula tidak menerima jenis lain ("... - a wire EDM cuts only wire EDM operations (a Wire Contour)").
 
-**Tiada mata alat pustaka.** Wayar bukan mata alat daripada pustaka data mata alat: diameternya dan sela bunga api datang daripada **keadaan** EDM mesin, satu-satunya sumber bagi kedua-duanya. Operasi yang menamakan mata alat akan ditolak ("a Wire Contour operation mounts no library tool - the wire is the machine's EDM condition; leave the tool empty (it names '...')").
+**Tiada mata alat pustaka.** Dawai bukan mata alat daripada pustaka data mata alat: diameternya dan sela bunga api datang daripada **keadaan** EDM mesin, satu-satunya sumber bagi kedua-duanya. Operasi yang menamakan mata alat akan ditolak ("a Wire Contour operation mounts no library tool - the wire is the machine's EDM condition; leave the tool empty (it names '...')").
 
-**Keadaan.** Fail data kinematik dan had mesin menyenaraikan keadaannya di bawah `edm.conditions`, setiap satu dengan `id` dan, untuk pemotongan wayar, `gap` (setiap sisi) dan `wire_diameter`, yang diambil daripada manual mesin anda. CamCraft membaca dua nombor itu sahaja; kuasa dan pembilasan kekal pada pengawal, yang memilihnya mengikut id keadaan.
+**Keadaan.** Fail data kinematik dan had mesin menyenaraikan keadaannya di bawah `edm.conditions`, setiap satu dengan `id` dan, untuk pemotongan dawai, `gap` (setiap sisi) dan `wire_diameter`, yang diambil daripada manual mesin anda. CamCraft membaca dua nombor itu sahaja; kuasa dan pembilasan kekal pada pengawal, yang memilihnya mengikut id keadaan.
 
-Fail **Sodick ALC400G** membekalkan tiga keadaan contoh untuk wayar 0.25 mm: `C110` (larikan kasar, sela 0.04 mm), `C120` (larikan susulan (skim), sela 0.02 mm) dan `C130` (kemasan, sela 0.01 mm). Setiap satu mempunyai nota "EXAMPLE - not a Sodick figure". Fail itu juga menyatakan ketinggian pemandu contoh (`edm.lower_guide_z` 0, `edm.upper_guide_z` 130 mm) dan `edm.awt: true`, maka pascapemproses Sodick menulis T91 / T90. Untuk menggantikan contoh tersebut:
+Fail **Sodick ALC400G** membekalkan tiga keadaan contoh untuk dawai 0.25 mm: `C110` (larikan kasar, sela 0.04 mm), `C120` (larikan susulan (skim), sela 0.02 mm) dan `C130` (kemasan akhir, sela 0.01 mm). Setiap satu mempunyai nota "EXAMPLE - not a Sodick figure". Fail itu juga menyatakan ketinggian pemandu contoh (`edm.lower_guide_z` 0, `edm.upper_guide_z` 130 mm) dan `edm.awt: true`, maka pascapemproses Sodick menulis T91 / T90. Untuk menggantikan contoh tersebut:
 
 1. Salin `sodick-alc400g.mch` dan beri salinan itu nama model anda sendiri.
-2. Dalam `edm.conditions`, tulis satu baris untuk setiap keadaan dalam jadual pengawal anda: nombor C-nya sebagai `id`, sela bunga apinya bagi setiap sisi sebagai `gap`, dan wayarnya sebagai `wire_diameter`.
+2. Dalam `edm.conditions`, tulis satu baris untuk setiap keadaan dalam jadual pengawal anda: nombor C-nya sebagai `id`, sela bunga apinya bagi setiap sisi sebagai `gap`, dan dawainya sebagai `wire_diameter`.
 3. Padamkan baris contoh yang tiada dalam jadual anda.
-4. Tetapkan `edm.lower_guide_z` dan `edm.upper_guide_z` kepada ketinggian pemandu anda. Tetapkan `edm.awt` kepada `false` jika mesin anda tiada pemasuk wayar automatik.
+4. Tetapkan `edm.lower_guide_z` dan `edm.upper_guide_z` kepada ketinggian pemandu anda. Tetapkan `edm.awt` kepada `false` jika mesin anda tiada pemasuk dawai automatik.
 5. Pasang salinan itu pada persediaan. Operasi yang menamakan id contoh yang telah dibuang akan ditolak, dan mesej penolakan menamakan id itu.
 
-**Pascapemprosesan dan pemeriksaan.** Pascapemproses terbina dalam **Generic ISO Wire EDM** dan **Sodick Wire EDM (Mark 21)** digunakan untuk mesin wayar. Pascapemproses `.cps` pengguna boleh mengisytiharkan `wireEdm = true`; manifesnya dan sokongan mesinnya diperiksa sebelum pascapemprosesan. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md). Kod dan set tetapan (condition) EDM mesin mesti diambil daripada manual pengawal yang sebenar. Aplikasi ini memeriksa alur potongan (kerf) wayar, profil, titik pemasukan wayar, pelan pelepasan dan had mesin yang dinyatakan. Simulate tidak membuang bahan kerja bagi kerja wayar: pemeriksaan wayar yang menilainya.
+**Pascapemprosesan dan pemeriksaan.** Pascapemproses terbina dalam **Generic ISO Wire EDM** dan **Sodick Wire EDM (Mark 21)** digunakan untuk mesin dawai. Pascapemproses `.cps` pengguna boleh mengisytiharkan `wireEdm = true`; manifesnya dan sokongan mesinnya diperiksa sebelum pascapemprosesan. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md). Kod dan set tetapan (condition) EDM mesin mesti diambil daripada manual pengawal yang sebenar. Aplikasi ini memeriksa alur potongan (kerf) dawai, profil, titik pemasukan dawai, pelan pelepasan dan had mesin yang dinyatakan. Simulate tidak membuang bahan kerja bagi kerja dawai: pemeriksaan dawai yang menilainya.
 
-Pascapemproses Sodick hanya menyokong potongan menegak 2 paksi. Ia menolak tirus, profil 4 paksi, gerakan kata sudut yang tidak disokong dan ofset daftar H G41/G42 di sisi pengawal, dengan menyebut nama operasi. CamCraft mengesahkan laluan pusat wayar yang dijananya, bukan ofset yang dipilih secara berasingan pada pengawal. Ofset larikan kemasan pada laluan yang sama tidak disokong. Apabila mesin wayar menyatakan **Tank** (tenggelam atau tidak tenggelam) dan **Flushing** (tinggi atau rendah) dalam editor mesin, pascapemproses Sodick menulis T94 / T89 dan T84 / T85 selepas setiap pemasukan wayar, sebelum perkataan set tetapan; jika tidak dinyatakan, ia tidak diprogramkan dan ditetapkan pada pengawal. Perkataan untuk pengisian tangki, penyaliran, pam pembilasan dan pemacu wayar tidak sekali-kali ditulis. Output Sodick masih belum disahkan pada pengawal sebenar.
+Pascapemproses Sodick hanya menyokong potongan menegak 2 paksi. Ia menolak tirus, profil 4 paksi, gerakan kata sudut yang tidak disokong dan ofset daftar H G41/G42 di sisi pengawal, dengan menyebut nama operasi. CamCraft mengesahkan laluan pusat dawai yang dijananya, bukan ofset yang dipilih secara berasingan pada pengawal. Ofset larikan kemasan pada laluan yang sama tidak disokong. Apabila mesin dawai menyatakan **Tank** (tenggelam atau tidak tenggelam) dan **Flushing** (tinggi atau rendah) dalam editor mesin, pascapemproses Sodick menulis T94 / T89 dan T84 / T85 selepas setiap pemasukan dawai, sebelum perkataan set tetapan; jika tidak dinyatakan, ia tidak diprogramkan dan ditetapkan pada pengawal. Perkataan untuk pengisian tangki, penyaliran, pam pembilasan dan pemacu dawai tidak sekali-kali ditulis. Output Sodick masih belum disahkan pada pengawal sebenar.
 
 <a id="wire-contour"></a>
 
-## Kontur Wayar
+## Kontur Dawai
 
 <!-- catalog:examples:start -->
 **Kes contoh**
@@ -49,18 +49,18 @@ Pascapemproses Sodick hanya menyokong potongan menegak 2 paksi. Ia menolak tirus
 Belum ada kes katalog.
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-wire-contour" /> }} ![Pandangan atas pergerakan wayar dari lubang permulaan mengelilingi profil die.](../../../operation-paths.svg#WireContour)
+{{ <icon name="op-wire-contour" /> }} ![Pandangan atas pergerakan dawai dari lubang permulaan mengelilingi profil die.](../../../operation-paths.svg#WireContour)
 
-**Kegunaan:** memotong satu profil menembusi benda kerja dengan wayar menegak atau tirus. **Die** mengekalkan bukaan (wayar bergerak di dalam profil dan sisa tengah jatuh keluar); **punch** mengekalkan bahagian (wayar bergerak di luarnya). Potongan bermula di lubang permulaan, masuk terus ke laluan, mengelilingi profil sekali mengikut lawan arah jam dan keluar semula mengikut arah ia datang.
+**Kegunaan:** memotong satu profil menembusi benda kerja dengan dawai menegak atau tirus. **Die** mengekalkan bukaan (dawai bergerak di dalam profil dan sisa tengah jatuh keluar); **punch** mengekalkan bahagian (dawai bergerak di luarnya). Potongan bermula di lubang permulaan, masuk terus ke laluan, mengelilingi profil sekali mengikut lawan arah jam dan keluar semula mengikut arah ia datang.
 
-**Pilihan:** satu profil tertutup yang hendak dipotong, pada tab Geometry. Tanpa pilihan, ia memotong siluet telus model, yang pada ketika itu mesti berupa satu garis bentuk tunggal. Operasi memenggal terbuka menggunakan satu larian terbuka yang sampai ke tepi bahan kerja pada kedua-dua hujung dan sisi **Left** atau **Right**. **Run-out clearance** menyatakan sejauh mana titik pemasukan wayar dan hujung keluar berada di luar bahan kerja.
+**Pilihan:** satu profil tertutup yang hendak dipotong, pada tab Geometry. Tanpa pilihan, ia memotong siluet tembus model, yang pada ketika itu mesti berupa satu garis bentuk tunggal. Operasi memenggal terbuka menggunakan satu larian terbuka yang sampai ke tepi bahan kerja pada kedua-dua hujung dan sisi **Left** atau **Right**. **Run-out clearance** menyatakan sejauh mana titik pemasukan dawai dan hujung keluar berada di luar bahan kerja.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
-| Geometri | Sisi | Die - wayar bergerak di dalam profil; atau Punch - wayar bergerak di luar profil |
+| Geometri | Sisi | Die - dawai bergerak di dalam profil; atau Punch - dawai bergerak di luar profil |
 | Geometri | Lubang permulaan dinyatakan | mati |
 | Geometri | X lubang permulaan / Y lubang permulaan | 0 / 0 apabila mula-mula ditandakan |
-| Geometri | Selekoh dalam yang tajam pada jejari wayar | dimatikan secara lalai |
+| Geometri | Selekoh dalam yang tajam pada jejari dawai | dimatikan secara lalai |
 | Geometri | Sudut tirus | 0 darjah (menegak) |
 | Geometri | 4 paksi (profil atas dan bawah) | mati |
 | Ketinggian | Bahagian atas benda kerja | bahagian atas model |
@@ -69,9 +69,9 @@ Belum ada kes katalog.
 
 Tiada tab Lead in / Lead out dan tiada tab Feeds (hantaran): gerakan masuk ialah garis lurus dari lubang permulaan, dan penjana pada pengawal menetapkan kadar pemotongan daripada set tetapan.
 
-**Alur potongan (kerf).** Laluan ialah pusat wayar: ia berada sejauh jejari wayar + sela bunga api dari profil, pada sisi yang anda nyatakan. Sisi itu tidak sekali-kali diteka daripada geometri. Nota pada laluan yang dijana memberikan sisi, ofset dan dua sebutannya, lebar alur potongan (dua kali ofset) dan lubang permulaan.
+**Alur potongan (kerf).** Laluan ialah pusat dawai: ia berada sejauh jejari dawai + sela bunga api dari profil, pada sisi yang anda nyatakan. Sisi itu tidak sekali-kali diteka daripada geometri. Nota pada laluan yang dijana memberikan sisi, ofset dan dua sebutannya, lebar alur potongan (dua kali ofset) dan lubang permulaan.
 
-**Pampasan.** Wire Contour mempunyai mod pampasan: computer (komputer), control (pengawal) atau wear (haus). Dengan pampasan komputer, pascapemproses menulis laluan pusat wayar. Dengan pampasan pengawal, pascapemproses yang menyokongnya (pascapemproses Sodick LN2W) menulis kontur bahagian dan membiarkan pengawal mengenakan ofset wayar di bawah G41 / G42. Peraturan wayar masih menilai laluan pusat wayar dalam setiap mod. Pascapemproses yang tidak dapat menulis ofset pengawal menolaknya dengan mesej yang menyebut namanya.
+**Pampasan.** Wire Contour mempunyai mod pampasan: computer (komputer), control (pengawal) atau wear (haus). Dengan pampasan komputer, pascapemproses menulis laluan pusat dawai. Dengan pampasan pengawal, pascapemproses yang menyokongnya (pascapemproses Sodick LN2W) menulis kontur bahagian dan membiarkan pengawal mengenakan ofset dawai di bawah G41 / G42. Peraturan dawai masih menilai laluan pusat dawai dalam setiap mod. Pascapemproses yang tidak dapat menulis ofset pengawal menolaknya dengan mesej yang menyebut namanya.
 
 **Jangkauan pemandu.** Bahagian yang titik asalnya terletak pada permukaan bawah bahagian itu boleh dipascaproses apabila pemandu bawah berada pada Z0. Pemeriksaan jangkauan pemandu tidak membaca ralat pembundaran titik apung sebagai sela, dan mesejnya tidak sekali-kali mencetak "-0.000".
 
@@ -89,13 +89,13 @@ Tiada tab Lead in / Lead out dan tiada tab Feeds (hantaran): gerakan masuk ialah
 
 **Profil 4 paksi.** Pilih satu profil atas pada satah atas dan satu profil bawah pada satah bawah. Pilih pemadanan titik mengikut panjang lengkok atau **By sync points**, dan tetapkan **Twist tolerance**. Pasangan segerak boleh ditaip atau dikumpulkan dengan **Pick sync points in the viewport**: klik bucu pada profil atas, kemudian bucu pada profil bawah. **Apply** menyimpan pasangan itu. Bentuk kipas boleh menahan satu titik hujung tidak bergerak sementara titik hujung yang satu lagi bergerak merentasi suatu jarak. Urutan pasangan yang bersilang, garis lurus penghubung profil atas dan bawah (ruling) yang sama tepat dan satu pusingan penuh yang kabur pada satu titik hujung ditolak. Larian terbuka yang berasingan tidak dicantumkan menjadi profil; pilih satu muka atau satu rantaian tepi tertutup.
 
-Di tempat kedua-dua profil berpusing bertentangan antara satu sama lain, wayar lurus tidak boleh terletak dalam permukaan di antara profil itu: wayar menjauhinya sehingga sebanyak toleransi piuhan. **Stand off** menentukan di mana. **Only where the surface twists** (lalai) memotong setiap bahagian lurus mengikut saiz dan menjauhkan wayar di tempat piuhan sahaja. **The same all round** menjauhkan setiap bahagian sejauh yang diperlukan oleh bahagian yang paling teruk. Piuhan yang memerlukan lebih daripada toleransi ditolak di tempat ia berada.
+Di tempat kedua-dua profil berpusing bertentangan antara satu sama lain, dawai lurus tidak boleh terletak dalam permukaan di antara profil itu: dawai menjauhinya sehingga sebanyak toleransi piuhan. **Stand off** menentukan di mana. **Only where the surface twists** (lalai) memotong setiap bahagian lurus mengikut saiz dan menjauhkan dawai di tempat piuhan sahaja. **The same all round** menjauhkan setiap bahagian sejauh yang diperlukan oleh bahagian yang paling teruk. Piuhan yang memerlukan lebih daripada toleransi ditolak di tempat ia berada.
 
 **Verify tolerance.** Pemeriksaan sebelum pascapemprosesan membaca faset model. Faset model loft berada di luar permukaan sebenarnya sehingga sebanyak toleransi perentas yang digunakan semasa model itu difasetkan, jadi potongan 4 paksi yang betul boleh dibaca sebagai pemotongan yang termasuk ke dalam bahagian sebanyak beberapa mikron. Nyatakan toleransi itu sebagai **Verify tolerance** bagi potongan tersebut: pemeriksaan kemudian membenarkan alur potongan masuk ke dalam faset sebanyak itu dan tidak lebih, dan laporan menyatakan bacaan paling dalam yang diluluskannya. 0 (lalai) memeriksa faset seperti sedia ada. Pemotongan yang termasuk ke dalam bahagian sentiasa ditolak dengan bacaan paling dalam pada mana-mana ketinggian, supaya anda dapat melihat sama ada toleransi model menjelaskannya. Nilai itu mestilah kurang daripada ofset alur potongan dan tidak melebihi 0.25 mm.
 
 Potongan dengan **Taper angle** dinilai mengikut jaminan perentas pengimport sendiri, iaitu 0.005 mm. Model yang diimport pada ketepatan yang dikurangkan tidak sekali-kali melebarkan toleransi itu: model yang kasar menjadikan pemeriksaan lebih ketat, bukan lebih longgar. Model yang ketepatannya tidak diketahui oleh CamCraft (projek yang disimpan sebelum CamCraft merekodkan ketepatan jejaring) ditolak dengan mesej yang menamakan model itu; import semula model itu supaya pemeriksaan mempunyai ketepatan yang diketahui.
 
-**Selekoh dalam.** Pada **Geometry**, **Sharp inside corners at the wire radius** dimatikan secara lalai: selekoh, lurah atau leher yang tidak dapat dicapai oleh alur potongan ditolak. Hidupkannya hanya apabila jejari selekoh wayar itu sendiri boleh diterima. Laluan mengekalkan jejari wayar + sela bunga api pada selekoh dalam yang tajam, dan notanya menyatakan baki bahan tidak terpotong yang paling teruk serta lokasinya. Contohnya, wayar 0.25 mm dengan sela bunga api 0.02 mm meninggalkan jejari selekoh 0.145 mm. Had yang dibenarkan ini menerima selekoh tajam 60 darjah atau lebih; ini tidak bermaksud bahawa semua lurah sempit atau selekoh bersudut lancip (acute) diterima. Penolakan yang menyatakan "even with sharp inside corners stated" (walaupun selekoh dalam yang tajam dinyatakan) bermaksud baki yang tertinggal melebihi jejari wayar + sela itu. Buka selekoh sekurang-kurangnya kepada 60 darjah, bulatkannya dalam model, atau pilih set tetapan dengan wayar yang lebih halus.
+**Selekoh dalam.** Pada **Geometry**, **Sharp inside corners at the wire radius** dimatikan secara lalai: selekoh, lurah atau leher yang tidak dapat dicapai oleh alur potongan ditolak. Hidupkannya hanya apabila jejari selekoh dawai itu sendiri boleh diterima. Laluan mengekalkan jejari dawai + sela bunga api pada selekoh dalam yang tajam, dan notanya menyatakan baki bahan tidak terpotong yang paling teruk serta lokasinya. Contohnya, dawai 0.25 mm dengan sela bunga api 0.02 mm meninggalkan jejari selekoh 0.145 mm. Had yang dibenarkan ini menerima selekoh tajam 60 darjah atau lebih; ini tidak bermaksud bahawa semua lurah sempit atau selekoh bersudut lancip (acute) diterima. Penolakan yang menyatakan "even with sharp inside corners stated" (walaupun selekoh dalam yang tajam dinyatakan) bermaksud baki yang tertinggal melebihi jejari dawai + sela itu. Buka selekoh sekurang-kurangnya kepada 60 darjah, bulatkannya dalam model, atau pilih set tetapan dengan dawai yang lebih halus.
 
 Nota itu juga menyebut takuk yang sempit: takuk atau lurah cetek yang lebih sempit daripada dua kali (jejari dawai + sela bunga api) kekal tidak dipotong, dan nota itu menyatakannya bersama lebar tersebut. Dengan laluan kemasan, nota itu memberikan apa yang ditinggalkan oleh laluan terakhir, kerana tiada laluan yang berada lebih dekat dengan profil daripada laluan terakhir; nota itu berakhir dengan "(after the last pass, skim N)" dan menggantikan nota larikan kasar.
 
@@ -126,9 +126,9 @@ Gunakan satu pepejal tertutup yang menegak dengan hujung rata pada satah bahan k
 
 Takuk ke dalam boleh lulus jika ofset larikan kasar mencapai setiap bucu nominal dalam lingkungan 0.002 mm. CamCraft juga memeriksa bahawa setiap segmen boleh muat dengan sambungan bucunya dan bahawa sapuan dawai tidak menyentuh muka yang tidak bersebelahan. CamCraft menolak takuk yang terlalu ketat atau penebuk tanpa laluan masuk yang tidak terhalang dari muka luar.
 
-### Bukaan telus cembung
+### Bukaan tembus cembung
 
-Pada **Geometry**, pilih keseluruhan bibir atas satu bukaan telus cembung dalam plat menegak 20 mm dan tetapkan **Side** kepada **Die**. Sahkan **Freed piece captured** apabila persediaan menahan cebisan buangan (slug). CamCraft memeriksa bibir yang dipilih terhadap bukaan setinggi penuh dan menolak dasar lubang buta, bibir yang tidak lengkap atau tepi luar plat.
+Pada **Geometry**, pilih keseluruhan bibir atas satu bukaan tembus cembung dalam plat menegak 20 mm dan tetapkan **Side** kepada **Die**. Sahkan **Freed piece captured** apabila persediaan menahan cebisan buangan (slug). CamCraft memeriksa bibir yang dipilih terhadap bukaan setinggi penuh dan menolak dasar lubang buta, bibir yang tidak lengkap atau tepi luar plat.
 
 Letakkan keseluruhan lubang pemasukan dawai 2 mm di dalam bukaan. Laluan masuk (lead) mesti sampai ke dinding lurus dari dalam bukaan dan tidak menyentuh dinding yang lain. CamCraft memeriksa plat yang dikekalkan dan jangkauan bucu dengan ofset larikan kasar 0.245 mm. Bucu bersudut tepat gagal dalam pemeriksaan jangkauan. Kerja itu menyatakan sisi dai, jadi pengawal mengofset ke arah dalam bukaan.
 
@@ -156,7 +156,7 @@ Untuk satu penebuk poligon tertutup pada keluli 20 mm dengan dawai Berco Cut 0.2
 
 Sebelum menetapkan teknologi, periksa bahawa TECCUT menunjukkan `TYPE:VS` dan telah memilih `estbca25nsn060b035020` terlebih dahulu. Periksa lima ofset mengikut urutan: 0.234, 0.189, 0.154, 0.139 dan 0.129 mm. CamCraft menggunakan ofset pertama untuk pemeriksaan kelegaan larikan kasarnya. Berhenti jika teknologi atau ofset berbeza. Ra 0.35 µm ialah kemasan permukaan yang diminta.
 
-### Minta Cobra Cut D 0.25 mm untuk satu penebuk 40 mm (pemotongan wayar)
+### Minta Cobra Cut D 0.25 mm untuk satu penebuk 40 mm (pemotongan dawai)
 
 Untuk satu penebuk poligon tertutup pada keluli 40 mm dengan dawai Cobra Cut D 0.25 mm, tambahkan set tetapan larikan kasar `AGIE_COBRA_RA030` (kualiti **CCD030**, Ra 0.30 µm, 4 laluan) atau `AGIE_COBRA_RA070` (kualiti **CCD070**, Ra 0.70 µm, 3 laluan) dengan sela pratonton 0.005 mm yang sama. Kedua-dua kepingan (piece) dan kerja (work) menetapkan dawai Cobra. Periksa ofset mengikut urutan: 0.250, 0.170, 0.145 dan 0.135 mm untuk CCD030; 0.245, 0.165 dan 0.140 mm untuk CCD070. Ketebalan lain, bukaan dai, pemotongan putus terbuka, kumpulan penebuk dan penebuk lengkok DXF ditolak dengan set tetapan ini.
 
@@ -170,7 +170,7 @@ Eksport AgieVision membawa geometri nominal dan sifar langkah kerja. Gunakannya 
 
 Semasa **Apply** atau penciptaan, berkenaan set tetapan:
 
-- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (Wire Contour memerlukan mesin EDM wayar yang dilekapkan pada persediaannya - set tetapan EDM mesin menyatakan diameter dawai dan sela bunga api);
+- "a Wire Contour needs a wire EDM machine mounted on its setup - the machine's EDM conditions state the wire diameter and the spark gap" (Wire Contour memerlukan mesin EDM dawai yang dilekapkan pada persediaannya - set tetapan EDM mesin menyatakan diameter dawai dan sela bunga api);
 - "a Wire Contour names no EDM condition - choose one of machine ...'s conditions (it states ...)" (Wire Contour tidak menamakan set tetapan EDM) - pilih satu pada tab Passes; "it states none - add edm.conditions to the machine file" bermaksud fail data kinematik dan had mesin tidak menyenaraikan sebarang set tetapan;
 - "machine ... states no EDM condition \"...\" (it states ...)" - id itu tiada dalam fail data kinematik dan had mesin;
 - "machine ...: EDM condition \"...\" states no gap" (atau "no wire_diameter") - tambahkan nombor yang tiada itu pada set tetapan tersebut.
@@ -206,15 +206,15 @@ EDM sinker (die-sink) membakar rongga dengan menyuap elektrod berbentuk ke bawah
 
 Bagi elektrod jasad, X dan Y ialah jangkauan luar garis bentuk. Projek dan pustaka mata alat menyimpan garis bentuk itu; mengubah saiz tanpa garis bentuk yang sepadan akan ditolak. Pratonton mata alat kekal berbentuk segi empat tepat, jadi ia tidak menunjukkan keratan sebenar jasad itu.
 
-Elektrod tidak memutarkan spindal, jadi rpmnya ialah 0 dan ia tidak mempunyai jejari selekoh. Mata alat itu ditolak apabila datanya menyatakan sebaliknya:
+Elektrod tidak memutarkan pengumpar, jadi rpmnya ialah 0 dan ia tidak mempunyai jejari selekoh. Mata alat itu ditolak apabila datanya menyatakan sebaliknya:
 
-- "a sinker electrode turns no spindle - its rpm must be 0 (it states ...)" (elektrod sinker tidak memutarkan spindal - rpmnya mesti sifar);
+- "a sinker electrode turns no spindle - its rpm must be 0 (it states ...)" (elektrod sinker tidak memutarkan pengumpar - rpmnya mesti sifar);
 - "a sinker electrode states its Y size in its width (it states ...); its diameter is the X size" (elektrod sinker menyatakan saiz Y dalam lebarnya; diameternya ialah saiz X);
 - "a sinker electrode's face is sharp-cornered - a corner radius of ... is not modelled" (muka elektrod sinker bersudut tajam - jejari selekoh tidak dimodelkan).
 
 Operasi sinker hanya memasang elektrod sinker, dan tiada jenis lain yang memasangnya: "No sinker electrode in ...'s tools - a Sinker Burn operation cuts with one; add it to the tool library" (tiada elektrod sinker dalam mata alat - operasi Sinker Burn melakukan pemotongan dengannya; tambahkannya ke pustaka mata alat), atau "'...' is a ...; a Sinker Burn operation cuts with a sinker electrode" (operasi Sinker Burn melakukan pemotongan dengan elektrod sinker).
 
-**Set tetapan.** Fail mesin menyenaraikan set tetapannya di bawah `edm.conditions`, seperti bagi EDM wayar. Set tetapan sinker menyatakan `gap` (sela bunga api bagi setiap sisi, melebihi 0 dan paling banyak 0.5 mm) dan boleh menyatakan `undersize` (pengecilan saiz elektrod bagi setiap sisi yang dikehendakinya, paling banyak 1 mm, tidak lebih kecil daripada sela); ia tidak sekali-kali menyatakan `wire_diameter` ("wire_diameter is a wire field; this is a sinker EDM machine"). Pembakaran hanya membaca sela itu: hujung elektrod berhenti sejauh itu di atas dasar pembakaran.
+**Set tetapan.** Fail mesin menyenaraikan set tetapannya di bawah `edm.conditions`, seperti bagi EDM dawai. Set tetapan sinker menyatakan `gap` (sela bunga api bagi setiap sisi, melebihi 0 dan paling banyak 0.5 mm) dan boleh menyatakan `undersize` (pengecilan saiz elektrod bagi setiap sisi yang dikehendakinya, paling banyak 1 mm, tidak lebih kecil daripada sela); ia tidak sekali-kali menyatakan `wire_diameter` ("wire_diameter is a wire field; this is a sinker EDM machine"). Pembakaran hanya membaca sela itu: hujung elektrod berhenti sejauh itu di atas dasar pembakaran.
 
 **Orbit.** Sinker Burn boleh membuat orbit di dasar. Fail mesin menyatakan corak yang ditawarkan oleh pengawalnya, di bawah `edm.orbits` (setiap satu `kind` - `circular`, `vector` atau `planetary` - dan `word` pengawal itu sendiri untuknya), serta jejari orbit terbesar yang dibenarkannya, `edm.max_orbit_radius`. Kedua-duanya tidak diandaikan: mesin yang tidak menyenaraikan orbit tidak menerima sebarang orbit, dan mesin yang tidak menyatakan nilai maksimum juga tidak menerimanya.
 
@@ -259,7 +259,7 @@ Tiada tab Lead in / Lead out: elektrod masuk terus ke bawah.
 
 Nota pada laluan alat yang dijana memberikan kedalaman dan datum, dasar pembakaran dan Z hujung, sela bunga api dan datum dasar rongga, serta corak, jejari dan bilangan gerakan orbit.
 
-**Penentuan saiz larikan kasar dan kemasan.** **Electrode pass** memilih Single electrode, Rough (saiz dikecilkan) atau Finish (ikut saiz). Rough dan Finish juga menyatakan **Finished cavity X/Y**. Pengecilan saiz dalam set tetapan menentukan saiz elektrod. Semakan saiz merangkumi dua kali jumlah sela bunga api dan jejari orbit XY. Larikan kasar mesti kekal di dalam rongga siap; larikan penyudahan mesti mencapai saiznya. Jarak hujung elektrod dari dasar ialah pengecilan saiz tolak jejari orbit. Orbit vektor untuk larikan penyudahan memerlukan bilangan arah yang boleh dibahagi dengan empat supaya dapat mencapai keempat-empat dinding. Orbit yang membakar berlebihan atau menyebabkan larikan penyudahan tidak cukup saiz akan ditolak.
+**Penentuan saiz larikan kasar dan kemasan.** **Electrode pass** memilih Single electrode, Rough (saiz dikecilkan) atau Finish (ikut saiz). Rough dan Finish juga menyatakan **Finished cavity X/Y**. Pengecilan saiz dalam set tetapan menentukan saiz elektrod. Semakan saiz merangkumi dua kali jumlah sela bunga api dan jejari orbit XY. Larikan kasar mesti kekal di dalam rongga siap; larikan kemasan akhir mesti mencapai saiznya. Jarak hujung elektrod dari dasar ialah pengecilan saiz tolak jejari orbit. Orbit vektor untuk larikan kemasan akhir memerlukan bilangan arah yang boleh dibahagi dengan empat supaya dapat mencapai keempat-empat dinding. Orbit yang membakar berlebihan atau menyebabkan larikan kemasan akhir tidak cukup saiz akan ditolak.
 
 **Lapisan dan haus.** **Layer step** boleh membahagikan terjunan kepada beberapa lapisan. **Measured wear** dan **Measured over** menyatakan panjang yang hilang berbanding kedalaman yang dibakar. Kedua-dua nilai diperlukan bersama. Haus yang diukur diutamakan berbanding kadar haus set tetapan EDM; tanpa kedua-duanya, pembakaran itu tidak dipampas. Nota laluan alat menyatakan kadar, langkah lapisan, hujung terdalam yang diperintahkan dan baki panjang elektrod. Pampasan masih mematuhi semakan dasar dan semakan panjang elektrod.
 

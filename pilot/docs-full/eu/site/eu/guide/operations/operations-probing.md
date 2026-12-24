@@ -36,7 +36,7 @@ Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta 
 - aurpegi laua: **Face** ukitze bat, aurpegiaren kanporanzko normalaren aurka;
 - ertz zuzena: **Edge** ukitze bat ertzaren azpiko alboko aurpegian;
 - izkina: **Outside corner** bat, X ukitze bat eta Y ukitze bat;
-- pareta edo ertz-eraztun biribil bertikala: **Bore centre** edo **Boss centre**.
+- horma edo ertz-eraztun biribil bertikala: **Bore centre** edo **Boss centre**.
 
 Zundak benetan ukitu ezin duena ukatu egiten da: "the picked face is not planar - a face touch needs a flat face"; "the picked face looks down - the stylus only descends in Z; probe it from a side"; "the picked face stands ... off X, Y and Z - a probe touches along an axis"; "the picked wall is not vertical (a cone, fillet or tilted wall) - a bore or boss centre is found on a vertical round wall".
 
@@ -47,18 +47,18 @@ Zundak benetan ukitu ezin duena ukatu egiten da: "the picked face is not planar 
 | Geometria | Erradioa (zuloa / abatza) | 10 |
 | Geometria | Luzera X-n / Zabalera Y-n (laukizuzena) | 0 / 0 (0 balioak ardatz hori saltatzen du) |
 | Geometria | Espero den kontaktua X / Y / Z | 0, 0, 0 (hautaketak ezartzen du) |
-| Altuerak | Lasaiera (plano segurua) | 25 lehengaiaren goiko aldearen gainetik |
-| Pasadak | Hurbiltze-lasaiera | 5 |
-| Pasadak | Zundaketa-distantzia | 1 |
-| Pasadak | Atzera-egitea | 1 |
-| Pasadak | Ertzaren azpiko sakonera / Izkinatik barrurako tartea | 3 / 5 |
+| Altuerak | Lasaiera (plano segurua) | 25 pieza gordinaren goiko aldearen gainetik |
+| Iraganaldiak | Hurbiltze-lasaiera | 5 |
+| Iraganaldiak | Zundaketa-distantzia | 1 |
+| Iraganaldiak | Atzera-egitea | 1 |
+| Iraganaldiak | Ertzaren azpiko sakonera / Izkinatik barrurako tartea | 3 / 5 |
 | Aitzinapenak | Bilaketa-aitzinapena / Neurketa-aitzinapena | 300 / 30 |
 | Makina | Emaitza | Set G54 (Report and stop, Set G54 eta G59 artean) |
 | Makina | Perdoia | 0.5 |
 
-Ukitze bakoitza bilaketa azkar bat, atzera-egite bat eta neurketa-zundaketa motel berri bat da; zentroa aurkako paretetako ukitzeen batezbestekoa da. **Abatz angeluzuzen** bat (edo nerbio bat) kanpotik barrura ukitzen da, bi ukitze X-n zehar eta bi Y-n zehar; **hutsune angeluzuzen** batean (edo arteka batean) zentrotik sartzen da eta kanporantz ukitzen da. 0 neurriak bere ardatza saltatzen du; beraz, nerbio bat edo arteka bat ardatz bakarrean zundatzen da. Laukizuzen batek zundatutako ardatz bakoitzeko tamaina-errorea ere ematen du: bi aktibazioen arteko distantzia ken distantzia nominala (orratzaren bola ezeztatu egiten da). Balio positiboak elementua handiagoa dela adierazten du. Tamaina-errorearen berri ematen da soilik; **Tolerance** zentroari aplikatzen zaio. **Probe distance** espero den kontaktutik harako bilaketa-muga da, ez helmuga bat: zunda ukitzen duen lekuan gelditzen da, eta alarma ematen du ordurako ezer aktibatu ez bada.
+Ukitze bakoitza bilaketa azkar bat, atzera-egite bat eta neurketa-zundaketa motel berri bat da; zentroa aurkako hormetako ukitzeen batezbestekoa da. **Abatz angeluzuzen** bat (edo nerbio bat) kanpotik barrura ukitzen da, bi ukitze X-n zehar eta bi Y-n zehar; **hutsune angeluzuzen** batean (edo arteka batean) zentrotik sartzen da eta kanporantz ukitzen da. 0 neurriak bere ardatza saltatzen du; beraz, nerbio bat edo arteka bat ardatz bakarrean zundatzen da. Laukizuzen batek zundatutako ardatz bakoitzeko tamaina-errorea ere ematen du: bi aktibazioen arteko distantzia ken distantzia nominala (orratzaren bola ezeztatu egiten da). Balio positiboak elementua handiagoa dela adierazten du. Tamaina-errorearen berri ematen da soilik; **Tolerance** zentroari aplikatzen zaio. **Probe distance** espero den kontaktutik harako bilaketa-muga da, ez helmuga bat: zunda ukitzen duen lekuan gelditzen da, eta alarma ematen du ordurako ezer aktibatu ez bada.
 
-**Zer idazten duen.** Postprozesadoreak ukitze bakoitza zundaketa-mugimendu (skip) gisa idazten du, atzera-egitea orratza aktibatu den lekutik abiatutako mugimendu inkremental gisa, eta ukitzeen arteko mugimenduak ustekabeko kontaktu batean gelditzen diren mugimendu babestu gisa. Ondoren emaitza dator: **Set G54..G59** aukerarekin, aurkitutako posizioa piezaren zero-puntu horretan idazten da; **Report and stop** aukerarekin ez da ezer ezartzen. Bi kasuetan, aurkitutako posizioa modelotik **Tolerance** balioa baino urrunago badago, programa mezu batekin gelditzen da, eta ezer aurkitzen ez duen ukitzeak alarma ematen du.
+**Zer idazten duen.** Postprozesatzaileak ukitze bakoitza zundaketa-mugimendu (skip) gisa idazten du, atzera-egitea orratza aktibatu den lekutik abiatutako mugimendu inkremental gisa, eta ukitzeen arteko mugimenduak ustekabeko kontaktu batean gelditzen diren mugimendu babestu gisa. Ondoren emaitza dator: **Set G54..G59** aukerarekin, aurkitutako posizioa piezaren zero-puntu horretan idazten da; **Report and stop** aukerarekin ez da ezer ezartzen. Bi kasuetan, aurkitutako posizioa modelotik **Tolerance** balioa baino urrunago badago, programa mezu batekin gelditzen da, eta ezer aurkitzen ez duen ukitzeak alarma ematen du.
 
 **Tormach (PathPilot) programa batek ematen dituen balioak.** Balio guztiak programaren unitatean daude (hazbeteak G20 programa batean, mm G21 programa batean). Balio bakoitzak `DEBUG` lerro bat du egoera-pantailan, unitatea adierazten duena; programa ez da horregatik gelditzen.
 
@@ -70,7 +70,7 @@ Ukitze bakoitza bilaketa azkar bat, atzera-egite bat eta neurketa-zundaketa mote
 
 Diametro-errore positiboak adierazten du zuloa edo abatza bere tamaina nominala baino handiagoa dela. Diametroa aurkako bi aktibazioen arteko distantzia da, gehi orratzaren bolaren diametroa (zuloa) edo ken diametro hori (abatza). Bolaren diametroa zunda-erremintaren diametroa da. Diametro-errorearen berri ematen da soilik: ez zaio perdoirik aplikatzen, eta ez du inoiz piezaren zero-puntu bat aldatzen. Laukizuzen baten tamaina-errorea balio bera da bere aurkako bi ukitzeen artean, eta haren `DEBUG` lerroak ere `DIA ERROR` dio. Ardatz bakarrean zundatutako laukizuzen batek (nerbio bat edo arteka bat) aurkitutako ardatz bakarra du: haren desbideratzea `#190` da eta haren tamaina-errorea `#191` da.
 
-Fanuc, Haas, Sinumerik, Mazak, Doosan DNM eta Tormach postprozesadoreek zundaketa idazten dute. Heidenhain eta Carvera postprozesadoreek zundaketa ukatzen dute. Zundaketa-mugimendu bat idatzi ezin duen postprozesadore-script bat ukatu egiten da, eta mezuak izenez aipatzen du ("probing: this post script does not define onProbeMove - it cannot write a probing (skip) move, so the probe operation is refused"). Tormach postprozesadoreak zulo, abatz eta laukizuzen baten tamaina-erroreen berri ematen du. Gainerako postprozesadoreek zentroa soilik ezartzen edo egiaztatzen dute.
+Fanuc, Haas, Sinumerik, Mazak, Doosan DNM eta Tormach postprozesatzaileek zundaketa idazten dute. Heidenhain eta Carvera postprozesatzaileek zundaketa ukatzen dute. Zundaketa-mugimendu bat idatzi ezin duen postprozesatzaile-script bat ukatu egiten da, eta mezuak izenez aipatzen du ("probing: this post script does not define onProbeMove - it cannot write a probing (skip) move, so the probe operation is refused"). Tormach postprozesatzaileak zulo, abatz eta laukizuzen baten tamaina-erroreen berri ematen du. Gainerako postprozesatzaileek zentroa soilik ezartzen edo egiaztatzen dute.
 
 **Babesak.**
 

@@ -152,7 +152,7 @@ Nun panel Properties estreito, por exemplo a 1280 x 720, o botón **Set** do lí
 Hoxe, o seguinte non ten asignada ningunha tecla nin acción do rato na aplicación:
 
 - Ctrl coas teclas de frecha para desprazar a vista.
-- Un atallo para Paths (traxectorias) e Deviate da cinta, ou para os grupos de Setup (Setups, Stock, Origin e Tools: amarres, bruto, orixe e ferramentas).
+- Un atallo para Paths (traxectorias) e Deviate da cinta, ou para os grupos de Setup (Setups, Stock, Origin e Tools: amarres, peza en bruto, orixe e ferramentas).
 - Seleccionar todo (Cmd+A ou Ctrl+A) fóra dun campo de texto.
 - Na asignación do rato predeterminada: desprazar a vista arrastrando con Ctrl, Shift ou Alt, ou só co botón central. Outras asignacións teñen estas accións.
 - Escape ou Enter no editor de máquinas e no editor de forma de ferramenta. Ambos conteñen un borrador que vostede escribe, polo que ningunha tecla o aplica nin o descarta: use **Apply**, **Revert to mounted** ou o botón de pechar.

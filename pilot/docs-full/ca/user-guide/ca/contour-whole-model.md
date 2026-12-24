@@ -10,13 +10,13 @@ Un **2D Contour** sense cap cara ni aresta seleccionada talla al voltant de tota
 
 ## Un contorn nou es talla baixant des de Top Z
 
-El contornejat no coneix el contorn del material en brut. Considera que el material de fora de la peça arriba fins a Top Z, o fins a la part superior del material en brut quan aquest sobresurt per damunt de Top Z. Un contorn que s'estén més enfora que totes les passades tallades abans es talla des de Top Z cap avall, amb una profunditat de passada cada vegada. La primera passada del contorn nou no entra mai enterrada en el material al nivell on apareix aquest contorn.
+El contornejat no coneix el contorn de la peça en brut. Considera que el material de fora de la peça arriba fins a Top Z, o fins a la part superior de la peça en brut quan aquesta sobresurt per damunt de Top Z. Un contorn que s'estén més enfora que totes les passades tallades abans es talla des de Top Z cap avall, amb una profunditat de passada cada vegada. La primera passada del contorn nou no entra mai enterrada en el material al nivell on apareix aquest contorn.
 
 ## La franja prima d'un xamfrà que s'eixampla molt a poc a poc
 
 Un contorn que s'estén menys de 0.05 mm enfora de les passades tallades abans no es talla baixant des de Top Z. Es talla només al seu propi nivell. Aquesta passada també talla, en un sol tall, la franja prima que queda fora de les passades anteriors, en tota l'alçària des de Top Z fins a la passada.
 
-Això passa en un xamfrà que s'eixampla molt a poc a poc o amb un angle de sortida lleuger: aleshores cada banda de profunditat s'eixampla menys de 0.05 mm. Un cas mesurat: un xamfrà rodó que s'eixampla 0.02 mm per cada mm de profunditat, amb una profunditat de passada de 2 mm, deixa franges de 0.04 mm d'amplada. L'última banda talla la seva franja amb 20 mm d'alçària, des de Top Z fins a Bottom Z.
+Això passa en un xamfrà que s'eixampla molt a poc a poc o amb un angle de desemmotllament lleuger: aleshores cada banda de profunditat s'eixampla menys de 0.05 mm. Un cas mesurat: un xamfrà rodó que s'eixampla 0.02 mm per cada mm de profunditat, amb una profunditat de passada de 2 mm, deixa franges de 0.04 mm d'amplada. L'última banda talla la seva franja amb 20 mm d'alçària, des de Top Z fins a Bottom Z.
 
 El contacte radial d'un tall així és inferior a 0.05 mm, com en una passada d'acabat lleugera, però en tota la longitud tallant que és dins del tall. Si la vostra eina o el vostre material no ho poden suportar, feu servir una profunditat de passada més petita, o talleu el xamfrà amb una operació pròpia.
 

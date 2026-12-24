@@ -24,7 +24,7 @@ Sesuatu bahagian melalui lima langkah. Setiap langkah menyerahkan satu perkara k
 | 2. **CAM** | Menetapkan bahan kerja, kaedah memegang benda kerja, mata alat dan operasi. Menjana laluan mata alat pemotong, kemudian menyemaknya untuk pemotongan yang termasuk ke dalam bahagian (gouge) dan perlanggaran. | CamCraft | Data CL (di dalam projek), disimpan sebagai `.cc` |
 | 3. **Post** | Menukar laluan mata alat pemotong yang neutral kepada dialek G-code bagi satu pengawal: perkataan, format nombor, pengepala, pertukaran mata alat, bahan pendingin. | Pascapemproses `.cps` yang disertakan bersama CamCraft | G-code (`.nc` dan sambungan fail lain) |
 | 4. **Control** | Membaca G-code baris demi baris dan memacu motor. Setiap jenama menggunakan dialeknya sendiri dan menolak apa yang tidak dikenalinya. | PathPilot, Mach3 dan Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Atur cara yang sedang berjalan, dengan ofset daripada operator |
-| 5. **Machine** | Paksi, spindal atau dawai, penukar mata alat, meja putar. Saiz dan hadnya menentukan apa yang boleh dilakukan. | Tormach, Sienci AltMill, Haas | Tatal (atau percikan api) |
+| 5. **Machine** | Paksi, pengumpar atau dawai, penukar mata alat, meja putar. Saiz dan hadnya menentukan apa yang boleh dilakukan. | Tormach, Sienci AltMill, Haas | Serpihan (atau percikan api) |
 
 CamCraft meliputi langkah 2 dan 3. Program CAD meliputi langkah 1. Langkah 4 dan 5 pula urusan bengkel: pengawal datang bersama mesin.
 
@@ -37,7 +37,7 @@ Pascapemproses hanyalah penterjemah dan tidak lebih daripada itu. Jika laluan al
 - **Sesuai untuk:** kerja sekali sahaja yang cepat dan bentuk ringkas. Ia pantas dilakukan di mesin, dan komputer tidak diperlukan.
 - **Sebaliknya, gunakan CAD dan CAM untuk:** bentuk 3D sebenar, banyak operasi, bahagian yang dihasilkan berulang kali, dan apa sahaja yang anda mahu simulasikan serta periksa sama ada mata alat akan termakan ke dalam bahagian sebelum anda membuat pemotongan.
 
-Contoh pengawal perbualan ialah PathPilot conversational (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS dan bahagian perbualan pada pengawal wayar Sodick. Banyak bengkel menggunakan kedua-duanya: pengaturcaraan perbualan untuk kerja cepat, CAM untuk yang lain. CamCraft tidak menggantikan pengawal perbualan.
+Contoh pengawal perbualan ialah PathPilot conversational (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS dan bahagian perbualan pada pengawal dawai Sodick. Banyak bengkel menggunakan kedua-duanya: pengaturcaraan perbualan untuk kerja cepat, CAM untuk yang lain. CamCraft tidak menggantikan pengawal perbualan.
 
 ## Jenis mesin CNC
 
@@ -47,11 +47,11 @@ Lima langkah itu sama untuk setiap jenis mesin. Yang berbeza ialah cara mesin me
 |---|---|---|---|
 | Mesin kisar (3 paksi) | pemotong yang berputar, bahagian tetap tidak bergerak | Tormach 770MX dan 1100MX, Haas VF-2, Makera Carvera, mesin kisar LinuxCNC | Ya |
 | Mesin kisar dengan paksi ke-4 atau ke-5 | pemotong serta meja putar atau kepala condong | Tormach dengan microARC 4 | Ya: 3+1, 4 paksi dan 5 paksi (lihat [Berbilang paksi](@/guide/multi-axis/_index.md)) |
-| Router | spindal laju di atas meja rata yang besar | Sienci AltMill, Tormach 24R | Ya |
+| Router | pengumpar laju di atas meja rata yang besar | Sienci AltMill, Tormach 24R | Ya |
 | Mesin larik | mata alat yang tetap, bahagian berputar | Tormach 8L, 15L, 15LX | Ya: kerja larik (lihat [Melarik](@/guide/operations/operations-turning.md)) |
 | Plasma | arka elektrik menembusi kepingan logam | Tormach 1300PL | Ya (lihat [Plasma](@/guide/operations/operations-plasma.md)) |
 | Jet air | jet air dan bahan pelelas bertekanan tinggi | Fail mesin jet air yang anda tulis | Operasi Waterjet Profile dan pascapemproses `waterjet-iso.cps`. Tiada fail mesin jet air disertakan. Lihat [Jet air](@/guide/operations/operations-waterjet.md). |
-| EDM wayar | percikan api daripada wayar halus, bahagian di dalam air | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Ya: Wire Contour. Pascapemproses wayar disenaraikan di bawah [Pascapemprosesan](@/guide/check-and-post/posting.md#post-processors). Lihat [EDM](@/guide/operations/operations-edm.md). |
+| EDM dawai | percikan api daripada dawai halus, bahagian di dalam air | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Ya: Wire Contour. Pascapemproses dawai disenaraikan di bawah [Pascapemprosesan](@/guide/check-and-post/posting.md#post-processors). Lihat [EDM](@/guide/operations/operations-edm.md). |
 | EDM benam | percikan api daripada elektrod berbentuk | Mana-mana mesin EDM benam dengan perkataan gaya ISO | Templat generik `sinker-edm.mch` dan pascapemproses `sinker-iso.cps`. Anda mengisi kod EDMnya. |
 
 ## Pencetakan 3D ialah laluan yang berbeza
@@ -108,11 +108,11 @@ Kedua-dua fail menerangkan sisi mesin, tetapi untuk pembaca yang berbeza. **Fail
 
 **Fail mesin (`.mch`): "Apakah yang boleh dilakukan oleh mesin ini secara fizikal?"**
 
-- Jarak gerakan dan had paksi (X, Y, Z, paksi putar A dan B, wayar U dan V).
+- Jarak gerakan dan had paksi (X, Y, Z, paksi putar A dan B, dawai U dan V).
 - Kinematik: kedudukan paksi putar dan arah putarannya.
-- Julat kelajuan spindal dan kuasa, serta had kadar suapan.
+- Julat kelajuan pengumpar dan kuasa, serta had kadar suapan.
 - Saiz penukar mata alat.
-- Untuk EDM wayar: kod EDM dan data wayarnya.
+- Untuk EDM dawai: kod EDM dan data dawainya.
 - Pascapemproses yang ditawarkan oleh CamCraft untuk mesin itu, apabila fail menyatakannya.
 
 CamCraft menggunakannya untuk merancang dan memeriksa. Ia menolak laluan alat yang tidak dapat dicapai oleh mesin. **Show work envelope** melukis jarak gerakan mesin sebagai garis bentuk dalam paparan. Contohnya ialah `assets/machines/tormach-770mx-microarc4.mch`. Lihat [Jenis mesin](@/guide/check-and-post/machines.md).
@@ -169,16 +169,16 @@ Fail mesin dan pascapemproses ini disertakan bersama CamCraft. Fail mesin ialah 
 | Mesin kisar LinuxCNC | LinuxCNC | `linuxcnc-3axis.mch` | `linuxcnc.cps` | Disertakan |
 | Mesin kisar Mach3 | Mach3 | Templat era Mach3: `tormach-pcnc770.mch`, `tormach-pcnc770-s3.mch`, `tormach-pcnc1100-s1.mch`, `tormach-pcnc1100-s2.mch`, `tormach-pcnc1100-s3.mch` | `mach3.cps` | Disertakan. Pilih pascapemproses secara manual dan periksa pengawal yang dipasang. |
 | Mesin kisar Mach4 | Mach4 | Tiada yang khusus | `mach4.cps` | Disertakan |
-| EDM wayar Sodick ALC400G | **Belum disahkan.** Pascapemproses ditulis untuk Mark 21 / EX21. | `sodick-alc400g.mch` | `sodick-wire.cps` | Disertakan. Pilih pascapemproses secara manual. Pengawal ALC400G belum disahkan sepadan dengan pascapemproses Mark 21. |
-| EDM wayar Sodick LN2W (AQ400L, AQ600L) | LN2W | `sodick-aq600l.mch` | `sodick-ln2w.cps` | Disertakan. Milimeter sahaja. Gantikan nilai teknologi contoh (tetapan penjana, ketinggian pemandu) dengan nilai pengawal anda sebelum anda membuat pemotongan. |
-| EDM wayar Brother HS-70A | Brother HS | `brother-hs70a.mch` | `brother-hs-wire.cps` | Dalam bentuk draf, belum disahkan pada pengawal. Masukkan jarak gerakan dan gantikan tetapan penjana contoh. Baca `docs/user-guide/brother-hs70a-first-test.md` sebelum pemotongan pertama. |
+| EDM dawai Sodick ALC400G | **Belum disahkan.** Pascapemproses ditulis untuk Mark 21 / EX21. | `sodick-alc400g.mch` | `sodick-wire.cps` | Disertakan. Pilih pascapemproses secara manual. Pengawal ALC400G belum disahkan sepadan dengan pascapemproses Mark 21. |
+| EDM dawai Sodick LN2W (AQ400L, AQ600L) | LN2W | `sodick-aq600l.mch` | `sodick-ln2w.cps` | Disertakan. Milimeter sahaja. Gantikan nilai teknologi contoh (tetapan penjana, ketinggian pemandu) dengan nilai pengawal anda sebelum anda membuat pemotongan. |
+| EDM dawai Brother HS-70A | Brother HS | `brother-hs70a.mch` | `brother-hs-wire.cps` | Dalam bentuk draf, belum disahkan pada pengawal. Masukkan jarak gerakan dan gantikan tetapan penjana contoh. Baca `docs/user-guide/brother-hs70a-first-test.md` sebelum pemotongan pertama. |
 
 ## Pascapemproses mana yang patut saya pilih?
 
 1. **Kenal pasti pengawal anda.** Lihat skrin permulaan pengawal atau plat nama untuk jenama dan model: contohnya Siemens 840D sl, Fanuc 0i-MF, PathPilot, Mach4, grblHAL atau Sodick LN2W. Jenama mesin sahaja tidak mencukupi: satu model mesin router boleh dibekalkan dengan pengawal yang berbeza.
 2. **Gunakan padanan yang tepat.** Jika CamCraft mempunyai pascapemproses untuk pengawal itu, gunakannya. Gunakan fail mesin yang sepadan jika ada.
 3. **Jika tidak, pilih dialek yang paling hampir.** Kebanyakan mesin kisar gaya Fanuc membaca pascapemproses Fanuc. LinuxCNC dan PathPilot berkait rapat. Siemens dan Heidenhain mempunyai pascapemproses sendiri.
-4. **Buat pemotongan udara dahulu.** Kali pertama anda mencuba sesuatu pascapemproses, lakukan pemotongan di udara (spindal dimatikan, Z dinaikkan). Catat setiap baris yang ditolak atau diberi amaran oleh pengawal.
+4. **Buat pemotongan udara dahulu.** Kali pertama anda mencuba sesuatu pascapemproses, lakukan pemotongan di udara (pengumpar dimatikan, Z dinaikkan). Catat setiap baris yang ditolak atau diberi amaran oleh pengawal.
 5. **Masih tiada yang sesuai?** Tanya di [CamCraft Discord](https://discord.gg/bBWjkAgX5) atau buka isu. Berikan model pengawal dan mesejnya. Terangkan apa yang dikehendaki oleh pengawal. Jangan hantar atur cara yang dibuat oleh perisian CAM lain.
 
 <a id="at-the-machine"></a>
@@ -205,7 +205,7 @@ Kebanyakan mesin dan pascapemproses baharu datang daripada pemilik yang memberit
 - **Apa yang diterima oleh pengawal anda**, dengan perkataan anda sendiri. Contohnya: "it alarms on G21" (ia mengeluarkan penggera pada kod itu), "it wants Z0 before threading" (ia mahu Z sifar sebelum membenang), "arcs need R, not I/J" (lengkok memerlukan R, bukan I/J).
 - **Mesej penggera yang tepat**, dan baris yang menyebabkan setiap satu.
 - **Hasil pemotongan udara dan larian kering** bagi atur cara CamCraft yang kami hantar kepada anda.
-- **Nombor mesin anda:** jarak gerakan paksi, julat spindal, saiz penukar mata alat, susun atur paksi putar, ketinggian pemandu.
+- **Nombor mesin anda:** jarak gerakan paksi, julat pengumpar, saiz penukar mata alat, susun atur paksi putar, ketinggian pemandu.
 
 **Sila jangan kongsi:**
 

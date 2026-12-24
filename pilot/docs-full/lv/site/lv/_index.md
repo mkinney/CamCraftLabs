@@ -10,7 +10,7 @@ template = "index.html"
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-CamCraft ir CAM programma: jūs importējat 3D modeli, aprakstāt sagatavi, sagataves nulles punktu un instrumentus, pievienojat apstrādes operācijas un ar postprocesoru izveidojat NC programmu (G-code) savai frēzmašīnai vai virpai. Tā darbojas operētājsistēmās Windows, Linux un macOS, un tā ir rakstīta valodā Rust.
+CamCraft ir CAM programma: jūs importējat 3D modeli, aprakstāt sagatavi, darba koordinātu sistēmas nulles punktu un instrumentus, pievienojat apstrādes operācijas un ar postprocesoru izveidojat NC programmu (G-code) savai frēzmašīnai vai virpai. Tā darbojas operētājsistēmās Windows, Linux un macOS, un tā ir rakstīta valodā Rust.
 
 Katra instrumenta trajektorija tiek pārbaudīta attiecībā pret detaļu, sagatavi, palīgierīcēm un mašīnu, pirms to var apstrādāt ar postprocesoru. Ja CamCraft nevar pierādīt, ka programma ir droša, tā atsakās to ierakstīt un paskaidro, kāpēc.
 

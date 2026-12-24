@@ -1,6 +1,6 @@
 +++
 title = "Prepareu la tasca"
-description = "Importeu el model i definiu el material en brut, el decalatge d'origen, l'amarratge i les eines."
+description = "Importeu el model i definiu la peça en brut, el decalatge d'origen, l'amarratge i les eines."
 sort_by = "weight"
 weight = 2
 +++
@@ -11,9 +11,9 @@ weight = 2
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-Comenceu per [la importació del model i el material en brut](@/guide/getting-started/first-run.md#a-first-toolpath). Llegiu [Unitats i coordenades](@/guide/reference/units-and-coordinates.md) abans d'importar un model el fitxer del qual no n'indica la unitat.
+Comenceu per [la importació del model i la peça en brut](@/guide/getting-started/first-run.md#a-first-toolpath). Llegiu [Unitats i coordenades](@/guide/reference/units-and-coordinates.md) abans d'importar un model el fitxer del qual no n'indica la unitat.
 
-[Estacades](@/guide/set-up/setups.md) explica com el material en brut, la màquina i el postprocessador pertanyen a cada estacada. Col·loqueu-ne el [decalatge d'origen](@/guide/set-up/setups.md#work-offset) i després definiu l'[amarratge](@/guide/set-up/workholding.md) i les [eines](@/guide/set-up/tools.md). Per a una segona estacada, llegiu com [traslladar el material en brut](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Estacades](@/guide/set-up/setups.md) explica com la peça en brut, la màquina i el postprocessador pertanyen a cada estacada. Col·loqueu-ne el [decalatge d'origen](@/guide/set-up/setups.md#work-offset) i després definiu l'[amarratge](@/guide/set-up/workholding.md) i les [eines](@/guide/set-up/tools.md). Per a una segona estacada, llegiu com [traslladar la peça en brut](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 
