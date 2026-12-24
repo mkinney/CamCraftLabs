@@ -87,7 +87,7 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
 }
 
 /// The length of the part through `c` along `n`, from skin to skin.
-fn through(p: &Part, c: V, n: V) -> Option<f64> {
+pub(super) fn through(p: &Part, c: V, n: V) -> Option<f64> {
     let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
     to(n).zip(to(scale(n, -1.0))).map(|(a, b)| a + b)
 }
