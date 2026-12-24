@@ -113,7 +113,8 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     let lint = match (a.get("families"), a.get("rules")) {
         (Some(f), Some(r)) => {
             let text = std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?;
-            let fam = Families::from_toml(&text)?;
+            let mut fam = Families::from_toml(&text)?;
+            fam.read_cases(head_dir)?;
             let sets = load_rule_sets(&PathBuf::from(r), &fam)?;
             Some((fam, sets))
         }

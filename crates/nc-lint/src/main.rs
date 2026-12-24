@@ -217,6 +217,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let mut fam = Families::from_toml(&read(
         opt.get("--families").unwrap_or(&"lane/families.toml"),
     )?)?;
+    fam.read_cases(checkout)?;
     if list_readback || list_grbl_sim {
         for p in fam.programs_in(checkout)? {
             let fam_of = fam.family_of(&p);
@@ -258,6 +259,9 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
             };
             println!("{}:{}: {sev}[{}] {}", f.path, x.line, x.rule, x.message);
         }
+    }
+    for f in run.files.iter().filter(|f| !f.mapped) {
+        println!("{}: not mapped to a post family, not linted", f.path);
     }
     for s in run.seeds.iter().filter(|s| !s.caught) {
         println!(
