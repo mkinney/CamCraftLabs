@@ -38,6 +38,7 @@ fn cases() -> Vec<Vec<(usize, bool)>> {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs python3: the bot runs on Linux only")]
 fn tier_rule_matches_the_python_rule() {
     let script =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../support/supportlib.py");
@@ -206,6 +207,7 @@ fn report_cases() -> Vec<Case> {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs python3: the bot runs on Linux only")]
 fn report_grade_and_link_match_the_python_module() {
     let script =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../support/reportlib.py");

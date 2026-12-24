@@ -1,0 +1,15 @@
+# Every text file has LF in every clone, also with Git's default for Windows
+# (core.autocrlf=true): tests compare bytes, and sh needs LF (CamCraftLabs#1132).
+# scripts/layout/test_line_ends.py holds each tracked file to this.
+* text=auto eol=lf
+
+# Binary files, by name: Git never changes a byte of them.
+*.pdf         binary
+*.png         binary
+*.sc          binary
+*.solidcraft  binary
+*.wasm        binary
+
+# Fuzz inputs: the bytes are the test.
+harness/never-crash/corpus/**    binary
+harness/never-crash/findings/**  binary

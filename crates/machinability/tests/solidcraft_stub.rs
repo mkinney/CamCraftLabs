@@ -7,7 +7,7 @@
 
 mod common;
 
-use common::data;
+use common::{data, sh};
 use machinability::reader;
 use std::sync::Mutex;
 
@@ -17,7 +17,7 @@ static ENV: Mutex<()> = Mutex::new(());
 /// The command MACHINABILITY_SOLIDCRAFT is set to: the stand-in, given the stored STEP to copy.
 fn stub_cmd(stored: &str) -> String {
     let stub = format!("{}/tests/solidcraft_stub.sh", env!("CARGO_MANIFEST_DIR"));
-    format!("sh {stub} {stored}")
+    format!("{} \"{stub}\" \"{stored}\"", sh())
 }
 
 fn stub_log(tag: &str) -> std::path::PathBuf {
@@ -111,6 +111,35 @@ fn solidcraft_to_step_runs_the_documented_command_and_removes_both_temp_files() 
     );
 }
 
+/// CamCraftLabs#1132: on Windows the program is often under `C:\Program Files`, and a user name
+/// can have a space. Quotes keep such a path in one piece.
+#[test]
+fn a_command_in_a_folder_with_a_space_runs() {
+    let _guard = ENV.lock().unwrap_or_else(|e| e.into_inner());
+    let stored = data("solidcraft/clean.step");
+    let log = stub_log("space");
+    let dir = std::env::temp_dir().join(format!("machinability stub {}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("folder");
+    let stub = dir.join("solidcraft_stub.sh");
+    std::fs::copy(
+        format!("{}/tests/solidcraft_stub.sh", env!("CARGO_MANIFEST_DIR")),
+        &stub,
+    )
+    .expect("copy the stand-in");
+    use_stub(&stored, &log, false, None);
+    unsafe {
+        std::env::set_var(
+            "MACHINABILITY_SOLIDCRAFT",
+            format!("{} \"{}\" \"{stored}\"", sh(), stub.display()),
+        );
+    }
+    let out = reader::solidcraft_to_step("part.json", b"x");
+    drop_stub_env();
+    std::fs::remove_dir_all(&dir).ok();
+    std::fs::remove_file(&log).ok();
+    assert_eq!(out, Ok(std::fs::read(&stored).expect("stored STEP")));
+}
+
 #[test]
 fn the_temp_input_keeps_the_design_extension() {
     // A `.sc` and a `.solidcraft` upload: `solidcraft-cli run` opens a design by its
@@ -191,7 +220,7 @@ fn a_design_loads_through_solidcraft_and_the_reader() {
     use_stub(&stored, &log, false, None);
     let reader = format!("{}/tests/reader_stub.sh", env!("CARGO_MANIFEST_DIR"));
     unsafe {
-        std::env::set_var("MACHINABILITY_READER", format!("sh {reader}"));
+        std::env::set_var("MACHINABILITY_READER", format!("{} \"{reader}\"", sh()));
         std::env::set_var("READER_BREP", data("solidcraft/clean.brep.json"));
     }
     let design = std::env::temp_dir().join(format!(
@@ -240,7 +269,7 @@ fn a_design_upload_loads_through_solidcraft_and_the_reader() {
     use_stub(&stored, &log, false, None);
     let reader = format!("{}/tests/reader_stub.sh", env!("CARGO_MANIFEST_DIR"));
     unsafe {
-        std::env::set_var("MACHINABILITY_READER", format!("sh {reader}"));
+        std::env::set_var("MACHINABILITY_READER", format!("{} \"{reader}\"", sh()));
         std::env::set_var("READER_BREP", data("solidcraft/clean.brep.json"));
     }
     let b = reader::load_upload("part.sc", b"stub design").unwrap_or_else(|e| panic!("{e}"));

@@ -154,7 +154,7 @@ const S_TO_W: Entries = &[
     ("source.none", "no source"),
     // Molded lettering, raised from a face or sunk into it. `{broken}` is a list of `text.fine`,
     // `.high`, `.narrow` and `.steep`; `{counted}` is `3 MOLD-DRAFT`, or two such with `text.and`;
-    // `{each}` is a list of other findings.
+    // `{each}` is a list of other findings and `{worst}` the severity of the worst, a `text.worst...`.
     ("text.and", "{a} and {b}"),
     ("text.fine", "stroke {stroke} mm, under {min} mm"),
     ("text.folded", "It stands for {counted} finding(s) on these faces, worst {worst}: {each}."),
@@ -164,6 +164,10 @@ const S_TO_W: Entries = &[
     ("text.raised.measure", "{height} mm high, stroke {stroke} mm, side walls {deg} deg"),
     ("text.raised.what", "raised lettering of {n} strokes on face F{base}: {broken}"),
     ("text.steep", "side walls {deg} deg, steeper than {min} deg of draft"),
+    ("text.worst.costly", "costly"),
+    ("text.worst.note", "note"),
+    ("text.worst.unsafe", "unsafe"),
+    ("text.worst.will_fail", "will fail"),
     ("text.sunk.measure", "{height} mm deep, stroke {stroke} mm, side walls {deg} deg"),
     ("text.sunk.what", "sunk lettering of {n} strokes on face F{base}: {broken}"),
     ("text.why", "This note stands for the lettering's side walls and inside corners: {draft} and {corner} do not list its faces again, and the score still counts them."),

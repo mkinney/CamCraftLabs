@@ -171,6 +171,8 @@
   "field.tool_min_radius": "Radio mínimo de herramienta",
   "field.travel.axis": "Recorrido {axis}",
   "field.verbose": "Depuración: escribir el uso de memoria de cada ejecución en el registro de SolidCraft",
+  "field.vise_width": "Ancho del tornillo de banco",
+  "field.vise_width.help": "El ancho de las mordazas del tornillo de banco con el que las formas de sujetar comprueban la pieza: 101.6 mm son 4 in, 152.4 mm son 6 in. Se ofrece un tornillo de banco para un amarre mientras las dos caras sujetas no estén más separadas que este valor.",
   "fillet.chamfer_faces": "la característica Fillet \"{name}\" selecciona caras, no aristas, por lo que un Chamfer no puede usarlas; haga el chaflán a mano",
   "fillet.chamfer_not_constant": "la característica Fillet \"{name}\" no es un redondeo de radio constante; haga ahí el chaflán a mano",
   "fillet.no_faces": "SolidCraft no encontró ninguna de las caras del redondeo",

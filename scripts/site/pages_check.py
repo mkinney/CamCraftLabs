@@ -2,7 +2,7 @@
 
 Provenance: our own script, Python's urllib. The rules are those of scripts/site/pages_headers.
 
-    python3 -I scripts/site/pages_check.py BASE_URL STAGE_DIR
+    python3 -I scripts/site/pages_check.py [--settle SECONDS] BASE_URL STAGE_DIR
 
 STAGE_DIR is the folder that was deployed (scripts/site/pages.py stage). Checked at BASE_URL:
 - each folder page (the index and every folder with an index.html): Cache-Control has no-cache;
@@ -11,17 +11,30 @@ STAGE_DIR is the folder that was deployed (scripts/site/pages.py stage). Checked
 - the _headers file itself is not served, and a missing file answers 404 (the site's 404.html), not
   the index page.
 Every bad answer is listed; exit 1 if there is one, exit 2 on bad arguments.
+
+--settle SECONDS (CamCraftLabs#1197): just after a deploy, Pages can still answer a path from the
+build before it. So the addresses with a bad answer, and only those, are asked again until each is
+good or SECONDS are over, counted from the end of the first pass; an address that is still bad fails
+the run. Not a whole new pass as in smoke.py, which runs before this and compares the content: one
+pass here is over a thousand requests and takes minutes.
 """
 
 import hashlib
+import re
 import sys
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from urllib.parse import quote
 
 ASSETS = {".css", ".js", ".mjs", ".wasm", ".bin"}
 YEAR = "max-age=31536000"
+PAUSE = 5  # seconds between two rounds of --settle
+
+Judge = Callable[[int, dict[str, str]], str]  # (status, headers) -> the problem, "" when good
 
 
 def get(url: str) -> tuple[int, dict[str, str]]:
@@ -62,35 +75,58 @@ def judge_asset(path: str, status: int, headers: dict[str, str]) -> str:
     return ""
 
 
-def check(base: str, stage: Path) -> list[str]:
+def judge_missing(want: str) -> Judge:
+    return lambda status, _headers: "" if status == 404 else f"HTTP {status}, want 404 ({want})"
+
+
+def addresses(base: str, stage: Path) -> list[tuple[str, Judge]]:
+    """Every address to ask, with the judge of its answer."""
     base = base.rstrip("/") + "/"
-    bad = []
-
-    def note(url: str, problem: str) -> None:
-        print(f"{'FAIL' if problem else 'ok  '} {url}{': ' + problem if problem else ''}")
-        if problem:
-            bad.append(f"{url}: {problem}")
-
-    pages = sorted({p.parent.relative_to(stage).as_posix() for p in stage.rglob("index.html")})
-    for rel in pages:
-        url = base + ("" if rel == "." else quote(rel) + "/")
-        note(url, judge_page(*get(url)))
+    out: list[tuple[str, Judge]] = []
+    for rel in sorted({p.parent.relative_to(stage).as_posix() for p in stage.rglob("index.html")}):
+        out.append((base + ("" if rel == "." else quote(rel) + "/"), judge_page))
     for f in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in ASSETS):
         rel = f.relative_to(stage).as_posix()
-        url = f"{base}{quote(rel)}?v={version(f)}"
-        note(url, judge_asset(rel, *get(url)))
-    status, _ = get(base + "_headers")
-    note(base + "_headers", "" if status == 404 else f"HTTP {status}, want 404 (Pages must not serve it)")
-    status, _ = get(base + "no-such-file-338.js")
-    note(base + "no-such-file-338.js", "" if status == 404 else f"HTTP {status}, want 404 (the site's 404.html)")
+        out.append((f"{base}{quote(rel)}?v={version(f)}", partial(judge_asset, rel)))
+    out.append((base + "_headers", judge_missing("Pages must not serve it")))
+    out.append((base + "no-such-file-338.js", judge_missing("the site's 404.html")))
+    return out
+
+
+def ask(todo: list[tuple[str, Judge]]) -> list[tuple[str, Judge, str]]:
+    """Asks each address once and prints each answer; the bad ones, with their problem."""
+    bad = []
+    for url, judge in todo:
+        problem = judge(*get(url))
+        print(f"{'FAIL' if problem else 'ok  '} {url}{': ' + problem if problem else ''}", flush=True)
+        if problem:
+            bad.append((url, judge, problem))
     return bad
 
 
+def check(base: str, stage: Path, settle: float = 0, clock=time.monotonic, sleep=time.sleep) -> list[str]:
+    """The addresses that are bad, and stay bad for SETTLE seconds after the first pass."""
+    bad = ask(addresses(base, stage))
+    end = clock() + settle
+    while bad and clock() + PAUSE <= end:
+        print(f"pages_check: {len(bad)} bad answer(s), the deploy may still be spreading; asked again in {PAUSE} s", flush=True)
+        sleep(PAUSE)
+        bad = ask([(url, judge) for url, judge, _ in bad])
+    return [f"{url}: {problem}" for url, _, problem in bad]
+
+
 def main(argv: list[str]) -> int:
+    settle = 0
+    if argv[:1] == ["--settle"]:
+        if len(argv) < 2 or not re.fullmatch(r"[1-9][0-9]{0,3}", argv[1]):
+            print("pages_check: --settle needs whole seconds, 1 to 9999", file=sys.stderr)
+            return 2
+        settle = int(argv[1])
+        argv = argv[2:]
     if len(argv) != 2 or not Path(argv[1]).is_dir():
         print(__doc__, file=sys.stderr)
         return 2
-    bad = check(argv[0], Path(argv[1]))
+    bad = check(argv[0], Path(argv[1]), settle)
     for b in bad:
         print(f"pages_check: {b}", file=sys.stderr)
     return 1 if bad else 0
