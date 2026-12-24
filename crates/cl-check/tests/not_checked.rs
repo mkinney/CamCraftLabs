@@ -64,7 +64,6 @@ fn a_block_before_a_gouge_never_hides_it() {
 
 #[test]
 fn the_three_axis_and_the_lathe_reader_refuse_the_same_blocks() {
-    let ops = ["a - B".to_string()];
     for blk in [
         "G10 L2 P1 X200.",
         "G16",
@@ -90,7 +89,6 @@ fn the_three_axis_and_the_lathe_reader_refuse_the_same_blocks() {
     let moves = cl_check::nc::read(nc, &["a".to_string()]).expect("a dwell is read");
     assert_eq!(moves.len(), 2);
     assert_eq!(moves[1].from, [1.0, 0.0, 1.0]);
-    let _ = ops;
     let nc = "(OPERATION: a - B - G54)\nG00 X10. Z1.\nG04 X200.\nG04 U1.\nG01 X8. F1.\n";
     let read = cl_check::lathe::nc::read(nc, true).expect("a dwell is read");
     assert_eq!(read[0].moves.len(), 2);
