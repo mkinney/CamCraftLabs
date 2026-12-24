@@ -132,11 +132,11 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 w = w,
                 vise = vise
             );
-            let ([_, high], area) = p.shared();
-            if area <= 0.0 || high >= pair::SMALL * f.height {
+            // The lands between the grooves of one side count together.
+            if p.shared().1 <= 0.0 || p.high >= pair::SMALL * f.height {
                 return reason;
             }
-            let (h, t) = (f1(high), f1(f.height));
+            let (h, t) = (f1(p.high), f1(f.height));
             tr!("holdways.reason.vise_small", reason = reason, h = h, t = t)
         }),
         ways::STEP_JAWS => gripped

@@ -78,16 +78,32 @@ The conditions, with the choices that no book numbers:
   a plate was gripped by rib tips 2 mm wide. *Low* means no higher above the end that the part stands on
   than the jaws are apart: the length is what the faces touch there, without the gaps between them.
   *Solid* means that the contact fills half of the box round it, because the area alone still lets the
-  tips of 5 mm ribs win over the sides of a thin plate. When a small pair gives way
-  to one that is too wide, the plan's line gives the opening, and no soft jaws are offered on the boss.
+  tips of 5 mm ribs win over the sides of a thin plate.
+  Contact counts as far as there is material behind it: the share of the way from jaw to jaw that is air
+  is taken off (`Overlap::between`, exact from the triangles). A pair is *hollow* when less than 2/3 of
+  that way is material and less than 1/3 of the contact has material all the way: two thin walls or fins,
+  which the jaws bend inwards. Hollow pairs are left out when this vise takes a *firm* one: low, over 1/5
+  of the height, and not hollow. So a housing on its end is held by its closed top and its rim, with the
+  walls upright between the jaws, a U-bracket by its two solid sides, and a heat sink by the ends of its
+  fins. An open box with thin walls that lies flat has no firm pair and keeps its hollow one. Both
+  numbers are needed: a heat sink with 4 mm fins is 58 % material and a
+  15 mm plate with a thin rim 63 %, but the plate has material all the way behind 3/5 of the contact and
+  the sink behind 1/5. The material is that of the finished part: stock that a later setup takes out from
+  between the walls is not counted.
+  When a small pair gives way to one that is too wide, the plan's line gives the opening, and no soft
+  jaws are offered on the boss.
   When a pair is the only one, it stays, so MACH-HOLD does not depend on this. Of two pairs with the
   same opening, the one with more contact counts, and of two with the same contact the lower one. The
-  3/4, the 1/5 (of the length and of the height), the half and the factors are our own numbers.
+  3/4, the 1/5 (of the length and of the height), the half, the 2/3, the 1/3 and the factors are our
+  own numbers.
   The reason gives the area when the faces fill less than 95 % of the box round it. When the jaws touch
-  less than 1/5 of the height of the part, it also says so and to check that the part cannot tip.
-  Dropped: the largest contact alone, because it takes a wide pair of full height over a low pair along
-  the whole part. The 3/4 at any height, because it gripped a plate on its end by a 6 mm rib across it,
-  47 mm up. Any more contact for a pair that is too wide, because a plate that fits the vise by its
+  less than 1/5 of the height of the part, it also says so and to check that the part cannot tip. There
+  the lands between the grooves of one side count together, as they do in the choice of the pair.
+  Dropped: the contact without a look at the material, because it took two 2 mm walls with 36 mm of air
+  between them over the rim of a housing. Only the contact with material all the way, because a cooling
+  channel through a mold half then made it ask for a larger vise. The largest contact alone, because it
+  takes a wide pair of full height over a low pair along the whole part. The 3/4 at any height, because
+  it gripped a plate on its end by a 6 mm rib across it, 47 mm up. Any more contact for a pair that is too wide, because a plate that fits the vise by its
   long sides was told to use a larger one.
   A part longer than the jaws is still
   offered the vise, with its ends named.
