@@ -48,7 +48,7 @@ You need SolidCraft 0.67.0 or later (the release names its own minimum in `plugi
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-nc2sc`.
-   To pin a version, add its tag: `mkinney/solidcraft-nc2sc@v0.1.0`.
+   To pin a version, add its tag: `mkinney/solidcraft-nc2sc@v0.2.0`.
 3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for. This one asks for no
    command group and no folder: it reads only the file that you open, and hands SolidCraft one
@@ -85,17 +85,21 @@ way, from the `.zip`.
 
 - 3-axis milling with a vertical tool only: no lathe, no 4th or 5th axis, no undercuts.
 - The part is a mesh. It has no features or sketches that you can edit.
-- Macros and variables, probing, and calls to a program in another file are not simulated. Each is an
-  error.
+- Macro variables with `+ - * /` and brackets are run for LinuxCNC, PathPilot, FANUC, Haas and Centroid
+  only. Each other use of a variable, IF, WHILE, GOTO, G65, functions, probing, and calls to a program
+  in another file are errors.
+- A call with `/` that sets a variable is run as with the block delete switch off, with a warning.
 - For Okuma OSP no fixed cycles are read yet, for SINUMERIK only a first part of the language, and for
   Mazak only EIA/ISO programs. A program for a control that is not in the list may give errors or be
   read wrongly.
-- The holder, the vise and the clamps, the machine's travel, and feeds and speeds are not checked,
-  apart from a shank or a holder that you describe in **Tools**.
+- The holder, the vise and the clamps, the machine's travel, and the size of a feed or a speed are not
+  checked, apart from a shank or a holder that you describe in **Tools**.
 - A guessed stock contains the whole toolpath, so rapid moves beside the real stock can show as
   errors, and it hides that the real stock is larger. Give the stock when you know it.
 - A program over 16 MiB is refused with a message. After 250,000 moves the program is cut short, and
   that is the first line of the report.
+- For a very long program the design shows a coarser part and fewer points of the path, so that
+  SolidCraft can open it. The report says so, and the checks use every move.
 - A long program can take a minute or more, and **Cancel** does not stop the cutting step while it
   runs.
 
