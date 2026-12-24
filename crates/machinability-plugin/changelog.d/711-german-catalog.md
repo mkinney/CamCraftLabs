@@ -1,1 +1,0 @@
-- German texts for the panel, dialogs, commands and errors (an agent translation, not natively reviewed; corrections welcome). They show once SolidCraft tells plugins the user's language; until then the plugin stays English (Refs #711).

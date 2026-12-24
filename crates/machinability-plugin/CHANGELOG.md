@@ -7,6 +7,19 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+- New: for each setup, the ways to hold the part and why. After a rating, the panel shows up to three ways for each setup, the best one first: for example a vise, step jaws, V jaws, a chuck or collet, tape or a vacuum table, clamps on a plate, or soft jaws. Each way gives the reason from your part and one thing to watch. A setup with no good way says what is missing, for example how far a vise must open. Scroll the rating rows at the top of the panel to see it. The exported report has it too, under **How to hold** (CamCraftLabs#1084).
+- The advice says what to try and what to check. It never says that the part will hold, and it does not change the score.
+- Known limits of the advice: it can offer a vise on two faces that do not lie opposite each other (CamCraftLabs#1201), and for a few shapes, such as a thin plate with crossed ribs or a tall plate on its end, it can choose a poor grip or not warn that the part can tip (CamCraftLabs#1202).
+- New setting: **Vise width** in the rating dialog. The advice offers a vise only when the two gripped faces are no farther apart than this. It starts at 101.6 mm (4 in); a 6 in vise is 152.4 mm (CamCraftLabs#1084).
+- The vise faces named in the setups finding are chosen better. For example, a plate that stands on its end is held by its sides, not by the top of a small boss (CamCraftLabs#1084).
+- The check for a part that nothing can hold (MACH-HOLD) now gives the same answer when the part lies at an angle in the design. Before, such a part could get this finding by mistake, or miss it. The score of such a part can change (CamCraftLabs#1084).
+- A punched hole in sheet metal must now be at least twice as wide as the sheet is thick when the material is alloy steel 4140 or stainless steel. A smaller hole is a costly finding, so the score of such a part can go down. Other sheet materials keep the limit of one thickness (CamCraftLabs#589).
+- The advice for a finishing pass no longer asks for a higher cutting speed, because no source we read gives one. It asks for one extra cut with a sharp tool and a slower feed (CamCraftLabs#589).
+- On some parts with freeform faces, the area or the share of a face that the tool cannot reach changes a little, because of a change in how these faces are read. On our test parts, no score changed by this (CamCraftLabs#1081).
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.4.2] - 2026-12-21
 
 - A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
