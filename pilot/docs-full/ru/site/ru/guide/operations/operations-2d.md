@@ -45,6 +45,7 @@ DXF-профиль относится к заготовке установа; э
 **Примеры**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -81,6 +82,7 @@ DXF-профиль относится к заготовке установа; э
 **Примеры**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Вид сверху: один смещённый профиль, по которому обходят стенку.](../../../operation-paths.svg#Contour)
@@ -179,6 +181,7 @@ MCP использует ту же настройку в `set_operation_geometry
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +471,9 @@ Adaptive и Offset rings задают расстояние между прохо
 
 На каждой глубине инструмент выполняет входное отверстие и делает перекрывающиеся петли вдоль паза. При возврате Microlift инструмент повторно проходит по только что обработанной дуге на чуть большей высоте Z. Проход продвигается в такой последовательности, чтобы каждая петля начиналась из материала, удалённого предыдущим проходом.
 
-**Типичные отказы:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (канал слишком узок, чтобы инструмент делал в нём петли: выполните проход как обычный паз); "a loop width of ... leaves the channel" (петля такой ширины выходит за пределы канала); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (при таком микроподъёме возврат на подаче шёл бы выше безопасной плоскости: чтобы перескакивать выше, используйте возврат с отводом Retract).
+**Самый длинный шаг вперёд.** Между двумя петлями на стенке остаётся небольшой гребешок, а промежуток от входного отверстия до первой петли ещё шире: в широком канале он больше одного радиуса инструмента. Операция отклоняет шаг вперёд, при котором гребешки выше, чем 6.7 % диаметра инструмента (0.67 mm для инструмента 10 mm), и называет самый длинный подходящий шаг. Шаг в один радиус инструмента подходит для узкого канала; широкому каналу нужен более короткий шаг, а в очень широком канале не подходит никакой шаг вперёд — тогда в сообщении об отказе предлагается инструмент большего размера либо операция кармана (Pocket) или Adaptive. Предел угла охвата фрезы по умолчанию, 90 градусов, укорачивает более длинный шаг. Когда чистовой проход по контуру имеет смысл, примечание называет гребешок.
+
+**Типичные отказы:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (канал слишком узок, чтобы инструмент делал в нём петли: выполните проход как обычный паз); "a loop width of ... leaves the channel" (петля такой ширины выходит за пределы канала); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (при таком шаге вперёд остаются полосы, недоступные инструменту; условие по гребешку выполняется только при шаге не больше указанного для этого инструмента и канала; в очень широком канале не подходит никакой шаг вперёд — его обработает инструмент большего размера либо операция кармана Pocket или Adaptive); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (при таком микроподъёме возврат на подаче шёл бы выше плоскости безопасного расстояния: чтобы перескакивать выше, используйте возврат с отводом Retract).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +505,15 @@ Adaptive и Offset rings задают расстояние между прохо
 
 Ширина выточки измеряется в самом широком месте фрезы: по наружной кромке фрезы для Т-образных или шпоночных пазов, по угловой вершине фрезы «ласточкин хвост», по экватору фрезы lollipop. Первый проход выполняется по осевой линии. Каждая следующая пара проходов расширяет выточку на шаг между проходами.
 
+**Самый большой шаг между проходами.** Операция выточки паза Slot Undercut отклоняет шаг между проходами, при котором между двумя проходами остаётся полоска. Фреза для Т-образных или шпоночных пазов зачищает дно на ширину плоского участка своего торца, равную диаметру её головки за вычетом двух радиусов при вершине, поэтому фреза 10 mm с радиусом при вершине 1 mm допускает не более 8 mm. Фреза «ласточкин хвост» зачищает полосу шириной с узкий конец своей головки: фрезе «ласточкин хвост» 20 mm, 60 градусов с головкой высотой 5 mm допускается не более 14.226 mm. Фреза lollipop допускает не более диаметра своей сферы; сфера оставляет на дне гребешки, и, когда они высокие, о них сообщает примечание. Паз, слишком узкий для такой полоски, допускает любой шаг между проходами.
+
 Участок входа — это расстояние от A назад вдоль линии паза до точки, в которой фреза опускается и поднимается. Располагайте эту точку вне заготовки или в кармане, обработанном предыдущей операцией.
 
 Сначала обработайте паз под шейку операцией Slot и задайте его ширину как ширину паза под шейку. Пазу «ласточкин хвост» или шпоночному пазу, открытому сверху, паз под шейку не нужен.
 
 **Проверки, не пропускающие в постпроцессор:** перемещение по Z, когда материал находится в пределах головки фрезы или над ней ("moves the undercut cutter in Z with material in or over its head" — перемещение фрезы для выточки по Z при материале в головке или над ней); шейка или держатель инструмента в материале над головкой ("shank/ holder ... collides with the uncut stock" — столкновение с несрезанной заготовкой), что и происходит, когда паза под шейку нет или он слишком узок; головка или шейка внутри детали.
 
-**Типичные отказы:** "entry slot ... mm is too narrow for the ... mm cutter neck" (входной паз слишком узок для шейки фрезы); "undercut width ... mm is narrower than the ... mm cutter head" (ширина выточки меньше головки фрезы); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (проход выточки паза выполняется только фрезой для Т-образных пазов, шпоночной, «ласточкин хвост» или lollipop).
+**Типичные отказы:** "entry slot ... mm is too narrow for the ... mm cutter neck" (входной паз слишком узок для шейки фрезы); "undercut width ... mm is narrower than the ... mm cutter head" (ширина выточки меньше головки фрезы); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (при таком шаге между проходами остаются полосы, недоступные инструменту; указан наибольший допустимый шаг для этого инструмента); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (проход выточки паза выполняется только фрезой для Т-образных пазов, шпоночной, «ласточкин хвост» или lollipop).
 
 **Моделирование:** в виде заготовки удаляется точная форма головки и шейки, поэтому выточка видна под своим сводом. Проверка программы, выполняемая перед постпроцессором, считывает заготовку сверху и оставляет заготовку в зоне выточки такой, какой она была; вместо неё выточку оценивают приведённые выше проверки.
 
@@ -586,7 +593,9 @@ Engrave принимает **Start point** и **Exit point** операции Tr
 
 Там, где фигура шире конуса на максимальной глубине, вершина останавливается на Bottom Z. Тогда Flat clearing выполняет проходы, выравнивающие это дно, с шагом между проходами по дну; если этот параметр выключен, в широких местах остаётся материал, до которого не достаёт конус.
 
-**Частые отказы:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve выполняет проход конусом V-образной фрезы — нужна фасочная фреза); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (длины режущей части конуса не хватает на максимальную глубину); "V-Carve needs Top of Part Z: set the height" (не задана высота верха детали).
+**Самый большой шаг между проходами по дну.** При выборке плоских участков отклоняется шаг между проходами по дну, при котором может остаться ребро на всю глубину. Предел равен половине ширины прохода конуса на максимальной глубине: V-образная фреза с углом 90 градусов при глубине 2 mm допускает не более 1.990 mm. Острая вершина оставляет небольшие гребешки на каждом шаге между проходами; когда они высокие, о них сообщает примечание.
+
+**Частые отказы:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve выполняет проход конусом V-образной фрезы — нужна фасочная фреза); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (длины режущей части конуса не хватает на максимальную глубину); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (при таком шаге между проходами по дну остаются полосы, недоступные инструменту; указан наибольший допустимый шаг для этой гравировки); "V-Carve needs Top of Part Z: set the height" (не задана высота верха детали).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +605,7 @@ Engrave принимает **Start point** и **Exit point** операции Tr
 **Примеры**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Вид в разрезе: конус инструмента для снятия фаски прилегает к грани фаски.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +677,8 @@ Engrave принимает **Start point** и **Exit point** операции Tr
 
 Операция Circular с плоским дном выполняет проходы по всем кольцам одного уровня за один обход на глубине, с одним входом на каждый уровень – на первом кольце в порядке, заданном **Pass starts at**. Переход от кольца к следующему – это радиальная подача в плоскости прохода, свободность которой доказана по закону колец, поэтому инструмент не поднимается и не входит заново на каждом кольце. Если свободность перехода доказать нельзя, вместо этого выполняется подъем, и примечание к траектории называет причину. Радиусы колец и дуги каждого кольца не меняются.
 
+Для плоской операции Circular задаются начальная точка и точка выхода (на вкладке Geometry или щелчком в окне просмотра). Каждая точка читается как луч из центра окружности; учитываются только её X и Y. Первое кольцо в порядке, заданном параметром **Pass starts at**, начинается на начальном луче, а каждое следующее кольцо — на противоположном луче. На последнем уровне последнее кольцо проходит полный оборот и затем продолжается в направлении прохода до луча выхода. Точка в центре, вне окружности, на операции Circular по своду или на наклонной операции Circular отклоняется, и сообщение называет это. Если точка не задана, траектория не меняется.
+
 При отводе инструмента **Perpendicular** на последнем кольце каждого уровня инструмент перед подъемом отходит от стенки на рабочей подаче прямо к середине окружности. На кольце, слишком малом для этого отвода, нет места для отхода в сторону: там инструмент выходит из собственного прохода на подаче прямо вверх, и в траектории об этом сообщается. Если отвод инструмента не задан, траектория не меняется.
 
 После перехода с подъемом инструмент снова опускается тем способом, который вы выбрали: Ramp (врезание под углом) или Helix. Там, где это невозможно, вместо этого выполняется врезание по оси. Если это врезание попадает в столб, не расчищенный ни одним предыдущим проходом, траектория выдает предупреждение `EntryStandIn` (с подсчетом каждого такого врезания), а в примечании сказано "plunged into material at the plunge feed" (врезание в материал на подаче врезания). Предупреждение носит рекомендательный характер: вывод через постпроцессор не блокируется. Инструмент без режущего центра никогда не выполняет такое врезание; после переходов с подъемом он опускается по винтовой линии. Центр, смещенный относительно микронной сетки на доли микрона, соединяет свои кольца в плоскости так же, как любой другой.
@@ -707,6 +719,7 @@ Engrave принимает **Start point** и **Exit point** операции Tr
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Вид сбоку на осевой ход сверления и отвод.](../../../operation-paths.svg#Drill)
@@ -797,4 +810,4 @@ Auto измеряет глубину каждого отверстия от ег
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).

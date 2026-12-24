@@ -229,9 +229,9 @@ CamCraft импортирует и экспортирует таблицы ин�
 | Без тела держателя | Длина держателя инструмента, как она введена у инструмента |
 | Держатель из библиотеки (выбранный или заданный станком по умолчанию) | Измерительная длина из библиотеки |
 | Тело токарного держателя (борштанга) | Длина держателя инструмента, как она введена у инструмента |
-| Начерченный профиль держателя, импортированное тело держателя, набор составных частей | Не записывается |
+| Начерченный профиль держателя, импортированное тело держателя, набор составных частей | Файла нет: экспорт отклоняет инструмент |
 
-Начерченный или импортированный держатель, а также набор составных частей не задают измерительную длину, поэтому этот элемент в файл не записывается. Экспорт записывает файл и называет каждый такой инструмент в предупреждении (в строке состояния, а для MCP и скриптов — в `warnings`). При импорте такого файла инструмент не получает держателя. Измерьте или введите длину инструмента в системе управления.
+Нарисованный или импортированный держатель инструмента, как и сборка из составных частей, не задаёт длину от базовой линии, а что делает управление WinMax с инструментом, у которого нет этого элемента, неизвестно. Экспорт отклоняет такой инструмент, называя его по имени, и не записывает файл. Экспортируйте его в `.camtools`: этот формат сохраняет держатель целиком.
 
 Экспорт отклоняет также инструмент, диаметр держателя которого файл не может передать: при импорте инструмент с измерительной длиной получает держатель диаметром в два диаметра хвостовика, но не менее 20 mm. Более широкий держатель, например держатель из библиотеки, отклоняется, и в сообщении он называется по имени; чтобы сохранить его, используйте `.camtools`.
 
@@ -261,4 +261,4 @@ CamCraft импортирует и экспортирует таблицы ин�
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
