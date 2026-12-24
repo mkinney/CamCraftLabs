@@ -41,8 +41,8 @@ Lagi: [Persediaan](@/guide/set-up/setups.md).
 
 1. Import model STEP dan tetapkan bahan kerja seperti di atas.
 2. Tambahkan **Pocket** pada tab **2D**. Pada **Geometry**, pilih muka dasar poket atau gelungnya dalam port pandangan (satu klik memilih keseluruhan muka).
-3. Pada **Heights** tetapkan **Bottom Z** pada dasar poket, dan tetapkan **Stepdown** di bawah **Levels**. Pada **Passes** tetapkan **Stepover** dan **Stock to leave** supaya larikan kasar meninggalkan bahan untuk laluan kemasan.
-4. Klik **Generate**. Tambahkan **Pocket** kedua atau **Contour** pada geometri yang sama dengan **Stock to leave** pada sifar untuk laluan kemasan, dan **Contour** di sekeliling bahagian luar dengan cara yang sama. Untuk kemasan dinding dengan satu mata alat, anda juga boleh menghidupkan **Finish in this operation** dalam **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, dan **Spring passes**) dan bukannya menambah operasi kedua; kekalkan operasi larikan kasar dan operasi kemasan yang berasingan apabila anda memerlukan mata alat yang berbeza, strategi kemasukan yang berbeza, atau laluan kemasan **Pocket** yang berasingan.
+3. Pada **Heights** tetapkan **Bottom Z** pada dasar poket, dan tetapkan **Stepdown** di bawah **Levels**. Pada **Passes** tetapkan **Stepover** dan **Stock to leave** supaya larikan kasar meninggalkan bahan untuk laluan kemasan akhir.
+4. Klik **Generate**. Tambahkan **Pocket** kedua atau **Contour** pada geometri yang sama dengan **Stock to leave** pada sifar untuk laluan kemasan akhir, dan **Contour** di sekeliling bahagian luar dengan cara yang sama. Untuk kemasan dinding dengan satu mata alat, anda juga boleh menghidupkan **Finish in this operation** dalam **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes**, dan **Spring passes**) dan bukannya menambah operasi kedua; kekalkan operasi larikan kasar dan operasi kemasan yang berasingan apabila anda memerlukan mata alat yang berbeza, strategi kemasukan yang berbeza, atau laluan kemasan akhir **Pocket** yang berasingan.
 5. **Simulate** dan **Deviate**; butang **Frame gouge** dan **Frame rest** membawa pandangan ke tempat yang paling teruk.
 
 ## Gerudi dan tap corak lubang
@@ -61,7 +61,7 @@ Lagi: [Persediaan](@/guide/set-up/setups.md).
 ## Larikan kasar dan kemasan permukaan 3D
 
 1. Tambahkan **Adaptive** pada tab **2D** atau strategi larikan kasar 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk kemasan.
-2. Tambahkan **3D Finish** dan pilih strategi (selari, laluan dengan ketinggian rabung yang malar (scallop), laluan kontur pada aras Z tetap, laluan penyudahan di sepanjang bucu dalam dan lain-lain). Gunakan mata pengisar hujung bebola untuk mengisar.
+2. Tambahkan **3D Finish** dan pilih strategi (selari, laluan dengan ketinggian rabung yang malar (scallop), laluan kontur pada aras Z tetap, laluan kemasan akhir di sepanjang bucu dalam dan lain-lain). Gunakan mata pengisar hujung bebola untuk mengisar.
 3. Untuk pemesinan baki bahan, gunakan tetapan **Rest roughing** pada operasi larikan kasar supaya ia mengerjakan apa yang ditinggalkan oleh operasi terdahulu.
 4. **Generate** setiap satu, **Simulate**, **Deviate**: cari pemotongan yang termasuk ke dalam bahagian (gouge) dahulu, baki bahan kemudian.
 

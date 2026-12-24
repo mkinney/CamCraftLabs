@@ -1,5 +1,5 @@
 +++
-title = "Postprozesadorearen eta makinaren berezitasunak"
+title = "Postprozesatzailearen eta makinaren berezitasunak"
 description = "Hasierako blokea, unitateak, erremintaren erdiko puntuaren irteera eta lehen programa makina berri batean egiaztatzea."
 weight = 8
 +++
@@ -12,7 +12,7 @@ weight = 8
 
 ## Printzipioak
 
-**Postprozesadore bat dialekto bat da.** Erremintaren ibilbide bera modu desberdinean idazten da kontrol desberdinetarako: nola deitzen den erreminta-aldaketa, nola idazten den ziklo finko bat, zein hitz onartzen dituen kontrol batek lerro bakarrean.
+**Postprozesatzaile bat dialekto bat da.** Erremintaren ibilbide bera modu desberdinean idazten da kontrol desberdinetarako: nola deitzen den erreminta-aldaketa, nola idazten den ziklo finko bat, zein hitz onartzen dituen kontrol batek lerro bakarrean.
 
 **Hasierako bloke seguru bat.** Programa batek ez luke aurrekoak utzitakoaren mende egon behar. Lehen blokeak moduak esplizituki adierazten ditu: posizionamendu absolutua (G90), fresaren erradio-konpentsazioa desaktibatuta (G40), erremintaren luzera-konpentsazioa bertan behera (G49), ziklo finkoak bertan behera (G80), piezaren zero-puntua (G54 eta antzekoak) eta planoa. Ondoren, erreminta-aldaketa eta luzera-konpentsazioa.
 
@@ -24,13 +24,13 @@ weight = 8
 
 ## CamCraft-ek egiten duena
 
-- **Barneko postprozesadoreak** script-ak dira. Adibideak: Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera eta Fanuc Lathe. Zure postprozesadorea ere kargatu dezakezu. Konfigurazioak bere postprozesadorea eta makina aukeratzen ditu; ikus [Konfigurazioak](@/guide/set-up/setups.md) eta [Makina motak](@/guide/check-and-post/machines.md).
-- **Hasierako blokeak.** Eragiketa bakoitzean, Fanuc familiako postprozesadoreak hauek idazten ditu: modu absolutua, piezaren zero-puntua, erradio-konpentsazioa desaktibatuta, luzera-konpentsazioa ezeztatuta eta ziklo finkoak ezeztatuta; ondoren, erreminta-aldaketa eta luzera-konpentsazioa. Fanuc eta Haas postprozesadoreek XY planoa adierazten dute.
-- **Unitateak.** Dokumentuaren **Units** ezarpenak milimetroak edo hazbeteak aukeratzen ditu pantailarako eta postprozesatutako programarako. Makinaren fitxategiak ez du hori aukeratzen. Fanuc eta Haas postprozesadoreek G21 (milimetroak) edo G20 (hazbeteak) idazten dute bloke propio batean, edozein mugimenduren aurretik. Carvera postprozesadoreak hazbetetan dagoen dokumentua errefusatzen du, haren firmwareak milimetroak bakarrik onartzen dituelako. Egiaztatu lehen blokea zure zenbakizko kontrolak espero dituen unitateekin.
-- **Irteera inklinatua.** Fanuc postprozesadoreak erremintaren erdiko puntuaren modua (G43.4) aktibatzen du ibilbideak erremintari inklinazioa ematen dionean. Tarteko fluxua honela zehaztuta dago: makina prismatiko mantentzen duen postprozesadore batek erregistro inklinatu bat errefusatu egiten du, beste modu batera interpretatu beharrean ([fluxuaren zehaztapena](https://github.com/NeoTech/Camcraft/blob/main/docs/CNC-INTERMEDIATE.md)). Ikus [Makina motak](@/guide/check-and-post/machines.md) eta [Ardatz anitzeko eragiketak](@/guide/multi-axis/operations-multiaxis.md).
+- **Barneko postprozesatzaileak** script-ak dira. Adibideak: Fanuc, Haas, Siemens 840D, Heidenhain, Mazak, Tormach PathPilot, Makera Carvera eta Fanuc Lathe. Zure postprozesatzailea ere kargatu dezakezu. Loturak bere postprozesatzailea eta makina aukeratzen ditu; ikus [Loturak](@/guide/set-up/setups.md) eta [Makina motak](@/guide/check-and-post/machines.md).
+- **Hasierako blokeak.** Eragiketa bakoitzean, Fanuc familiako postprozesatzaileak hauek idazten ditu: modu absolutua, piezaren zero-puntua, erradio-konpentsazioa desaktibatuta, luzera-konpentsazioa ezeztatuta eta ziklo finkoak ezeztatuta; ondoren, erreminta-aldaketa eta luzera-konpentsazioa. Fanuc eta Haas postprozesatzaileek XY planoa adierazten dute.
+- **Unitateak.** Dokumentuaren **Units** ezarpenak milimetroak edo hazbeteak aukeratzen ditu pantailarako eta postprozesatutako programarako. Makinaren fitxategiak ez du hori aukeratzen. Fanuc eta Haas postprozesatzaileek G21 (milimetroak) edo G20 (hazbeteak) idazten dute bloke propio batean, edozein mugimenduren aurretik. Carvera postprozesatzaileak hazbetetan dagoen dokumentua errefusatzen du, haren firmwareak milimetroak bakarrik onartzen dituelako. Egiaztatu lehen blokea zure zenbakizko kontrolak espero dituen unitateekin.
+- **Irteera inklinatua.** Fanuc postprozesatzaileak erremintaren erdiko puntuaren modua (G43.4) aktibatzen du ibilbideak erremintari inklinazioa ematen dionean. Tarteko fluxua honela zehaztuta dago: makina prismatiko mantentzen duen postprozesatzaile batek erregistro inklinatu bat errefusatu egiten du, beste modu batera interpretatu beharrean ([fluxuaren zehaztapena](https://github.com/NeoTech/Camcraft/blob/main/docs/CNC-INTERMEDIATE.md)). Ikus [Makina motak](@/guide/check-and-post/machines.md) eta [Ardatz anitzeko eragiketak](@/guide/multi-axis/operations-multiaxis.md).
 - **Makinen fitxategiek** datuak adierazten dituzte (ardatzen ibiltartea, ardatz nagusiaren abiadura-tartea, erreminta-aldagailua, hariztatze zurruna, hozgarriaren kodeak), eta programa adierazitako datu horien arabera egiaztatzen da. Makinaren fitxategi batek ez du bermatzen benetako makina bat segurua denik: egiaztatu haren zenbakiak eskuliburuarekin. Makina berri bat nola dokumentatu [makinak gehitzeko gidan](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md) azaltzen da.
 
-Postprozesadorearen irteera beti lehen zirriborro bat da. Irakurri lehen programa lerroz lerro zure zenbakizko kontrolaren eskuliburuarekin alderatuz, exekutatu aurretik. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md).
+Postprozesatzailearen irteera beti lehen zirriborro bat da. Irakurri lehen programa lerroz lerro zure zenbakizko kontrolaren eskuliburuarekin alderatuz, exekutatu aurretik. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md).
 
 ---
 

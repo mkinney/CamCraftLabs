@@ -2,13 +2,13 @@
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/probe.md>.
 
-# Zunda-eragiketa: non gordetzen duen emaitza postprozesadore bakoitzak
+# Zunda-eragiketa: non gordetzen duen emaitza postprozesatzaile bakoitzak
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
 Zunda-eragiketak pieza ukitze-zunda batekin ukitzen eta neurtzen du. **Bore** eta **Boss** moduetan elementuaren zentroa neurtzen du X eta Y ardatzetan, baita X eta Y diametro-errorea ere: neurtutako zabalera ken diametro nominala, programaren unitatean (mm edo inch). Errore positiboak esan nahi du elementua nominala baino handiagoa dela, eta errore negatiboak txikiagoa dela.
 
-Programak balio bakoitza kontrolaren parametro batean gordetzen du. Taulak postprozesadore bakoitzaren parametroak zerrendatzen ditu. Zulo batean edo abatz batean, zentroaren desbideratzeak lehen bi parametroak dira (X, gero Y), eta diametro-erroreak hurrengo biak.
+Programak balio bakoitza kontrolaren parametro batean gordetzen du. Taulak postprozesatzaile bakoitzaren parametroak zerrendatzen ditu. Zulo batean edo abatz batean, zentroaren desbideratzeak lehen bi parametroak dira (X, gero Y), eta diametro-erroreak hurrengo biak.
 
 | Postprozesatu | Zentroaren desbideratzea X, Y | Diametro-errorea X, Y | Non irakurtzen dituzun balioak |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Programak balio bakoitza kontrolaren parametro batean gordetzen du. Taulak postp
 | Mazak | `#190`, `#191` | `#192`, `#193` | Neurketa soilik: `M00` aurreko geldialdi-iruzkinak izendatzen ditu |
 | Siemens 840D | `R90`, `R91` | `R92`, `R93` | Neurketa soilik: `M0` aurreko `MSG` mezuak izendatzen ditu |
 
-- Haas postprozesadorean, lehen parametroa postprozesadorearen `probeResultVar` aukera da (190, ezartzen ez denean). Diametro-erroreak desbideratzeen ondoren datoz: `probeResultVar` 500 denean, `#502` eta `#503` dira. Aldagai komunetatik (`#100`-`#199`, `#500`-`#999`) kanpo edo ukipen-seinalearen (trip) aldagai batean eroriko litzatekeen balioa errefusatu egiten da postprozesatzen duzunean.
+- Haas postprozesatzailean, lehen parametroa postprozesatzailearen `probeResultVar` aukera da (190, ezartzen ez denean). Diametro-erroreak desbideratzeen ondoren datoz: `probeResultVar` 500 denean, `#502` eta `#503` dira. Aldagai komunetatik (`#100`-`#199`, `#500`-`#999`) kanpo edo ukipen-seinalearen (trip) aldagai batean eroriko litzatekeen balioa errefusatu egiten da postprozesatzen duzunean.
 - Fanuc estiloko kontrolek (Fanuc, Haas, Doosan DNM, Mach4, Mazak) eta Siemens 840D kontrolak geldialdi batekin soilik erakusten dute mezu bat. Eragiketak piezaren zero-puntu bat ezartzen duenean, programa ez da gelditzen balioak erakusteko: irakurri parametroak kontrolaren aldagaien orrian.
 - Diametro-errorearen berri ematen da, besterik ez. Ez du tolerantzia-probarik, eta ez du aldatzen ez piezaren zero-puntu bat ez erreminta-konpentsazio bat.
 - Ardatz bakarrean neurtzen den arteka edo laukizuzen batek desbideratze bakarra eta diametro-errore bakarra ditu: Y ardatzeko arteka batean `#190` eta `#191` dira.

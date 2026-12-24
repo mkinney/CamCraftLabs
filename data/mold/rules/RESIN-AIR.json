@@ -1,0 +1,26 @@
+{
+  "severity": "costly",
+  "title": "Trapped air in a silicone mold",
+  "why": "Air rises. Where the shape has a high point with no way up to the opening, the liquid closes round the air and leaves a hole in the mold or the casting.",
+  "numbers": "Vents at the high points of the cavity (Mold Star and Mold Max bulletins, pouring). No source gives a pocket size that is allowed, so every pocket is reported with its height and volume.",
+  "processes": [
+    "resin-silicone",
+    "pewter-silicone"
+  ],
+  "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, pouring; Smooth-On, Mold Max series technical bulletin, pouring",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 2",
+    "PDF p. 2"
+  ],
+  "suggestions": [
+    {
+      "fix": "Turn the part so that the pocket opens upward during this pour.",
+      "trade_off": "The opening or the parting of the mold moves."
+    },
+    {
+      "fix": "Vent the pocket at its highest point.",
+      "trade_off": "A vent mark to trim."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 +++
 title = "Vaš prvi 4-osni dio"
-description = "Rezom izradite četiri ravne plohe i poprečni žlijeb na okrugloj šipki pomoću mašine Tormach 770MX i stola microARC 4, jednu po jednu indeksiranu stranu (3+1)."
+description = "Rezom izradite četiri ravne plohe i poprečni kanal na okrugloj šipki pomoću mašine Tormach 770MX i stola microARC 4, jednu po jednu indeksiranu stranu (3+1)."
 weight = 6
 +++
 
@@ -10,7 +10,7 @@ weight = 6
 
 > Ova stranica je mašinski prevod. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, tačna je engleska stranica. Radionički termini ovog jezika manje su pouzdani od termina drugih jezika.
 
-Ovaj vodič od početka do kraja izrađuje jedan mali dio na mašini **Tormach 770MX** s obrtnim stolom **microARC 4**: okruglu šipku s ravnom plohom na svakoj od četiri strane i poprečnim žlijebom na jednoj od njih. Obrada je *indeksirana*, što se naziva i 3+1: osa A zakrene šipku na određeni ugao i stane, a zatim se izvodi obični 3-osni rez. Osa A se nikada ne okreće tokom reza.
+Ovaj vodič od početka do kraja izrađuje jedan mali dio na mašini **Tormach 770MX** s obrtnim stolom **microARC 4**: okruglu šipku s ravnom plohom na svakoj od četiri strane i poprečnim kanalom na jednoj od njih. Obrada je *indeksirana*, što se naziva i 3+1: osa A zakrene šipku na određeni ugao i stane, a zatim se izvodi obični 3-osni rez. Osa A se nikada ne okreće tokom reza.
 
 Potrebni su vam datoteka mašine `tormach-770mx-microarc4.mch` i postprocesor `tormach.cps`. Oboje se isporučuje uz CamCraft, kao mašina `Tormach 770MX + microARC 4` i postprocesor `Tormach PathPilot`.
 
@@ -40,9 +40,9 @@ Pripremak je okrugla šipka od 3/4 in od aluminija 6061, duga najmanje 2.5 in. S
 | Ploha A0 | `G0 A0` | T1 | Ravna ploha 0.015 in ispod vanjske površine na gornjoj strani |
 | Ploha A90 | `G0 A90` | T1 | Ravna ploha 0.018 in ispod vanjske površine, nasuprot A-90 |
 | Ploha A180 | `G0 A180` | T1 | Ravna ploha 0.021 in ispod vanjske površine, nasuprot A0 |
-| Poprečni žlijeb A0 | `G0 A0` | T2, ravno vretenasto glodalo od 1/8 in | Žlijeb širine 1/8 in preko gornje ravne plohe, 1/2 in od slobodnog kraja, 0.030 in ispod vanjske površine šipke |
+| Poprečni kanal A0 | `G0 A0` | T2, ravno vretenasto glodalo od 1/8 in | Kanal širine 1/8 in preko gornje ravne plohe, 1/2 in od slobodnog kraja, 0.030 in ispod vanjske površine šipke |
 
-Poprečni žlijeb označava stranu koja je bila gore pri A0.
+Poprečni kanal označava stranu koja je bila gore pri A0.
 
 Svaka ravna ploha ima zaobljene krajeve jer je alat od 1/4 in izrađuje u jednom prolazu duž šipke. Na središnjoj liniji plohe svaki kraj seže 0.125 in izvan raspona koji prelazi središte alata. Model `first-4axis-part.obj` sadrži ove zaobljene krajeve.
 
@@ -54,18 +54,18 @@ CamCraft ne pravi po jedno stezanje za svaki ugao. Jedno stezanje sadrži svih p
 2. **Odaberite postprocesor.** U pregledniku kliknite na red **Post** i u listi odaberite `Tormach PathPilot`.
 3. **Postavite jedinicu.** Na traci s alatima kliknite {{ <icon name="tree-stock" /> }} **Stock**. U redu **Units** odaberite **Inches**. Jedinica dokumenta ujedno je i jedinica programa dobijenog postprocesorom, pa ovaj program počinje s `G20`.
 
-## Model, pripremak i nulta tačka obratka
+## Model, pripremak i nulta tačka radnog predmeta
 
 1. **Uvezite model.** Kliknite {{ <icon name="folder-open" /> }} **Model** i odaberite `examples/models/first-4axis-part.obj`. OBJ datoteka nema jedinicu, a CamCraft njene brojeve čita kao milimetre. Stranica Stock prikazuje veličinu modela: 1.5 x 0.75 x 0.75 in. Osa šipke je osa X. Slobodni kraj je na X 0, a osa prolazi kroz Y 0, Z 0.
 2. **Prilagodite pripremak.** Na stranici Stock odaberite **Box**, postavite **Fit margin** na 0 i kliknite **Fit to Models**. Pripremak je sada kvadar u koji staje okrugla šipka: **Length (X)** 1.5, **Width (Y)** 0.75 i **Height (Z)** 0.75, uz **X center** -0.75, **Y center** 0 i **Z bottom** -0.375. Pripremak Cylinder uvijek stoji duž Z, pa ne može predstavljati šipku duž X. Kvadar dodiruje šipku na četiri strane koje se u ovom poslu obrađuju rezom.
-3. **Provjerite nultu tačku obratka.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0. Nulta tačka obratka G54 tada je na slobodnom kraju šipke, na središnjoj liniji ose A.
+3. **Provjerite nultu tačku radnog predmeta.** Kliknite {{ <icon name="tree-wcs" /> }} **Origin**. Ostavite **X origin**, **Y origin** i **Z origin** na 0. Nulta tačka radnog predmeta G54 tada je na slobodnom kraju šipke, na središnjoj liniji ose A.
 
-Nulta tačka obratka mora biti na središnjoj liniji ose A. Postprocesor `tormach.cps` zapisuje svaki indeksirani rez u koordinatnom sistemu zakrenutog dijela, a to je ispravno samo kada su G54 Y0 i Z0 na liniji oko koje se dio okreće. Na mašini:
+Nulta tačka radnog predmeta mora biti na središnjoj liniji ose A. Postprocesor `tormach.cps` zapisuje svaki indeksirani rez u koordinatnom sistemu zakrenutog dijela, a to je ispravno samo kada su G54 Y0 i Z0 na liniji oko koje se dio okreće. Na mašini:
 
 - Postavite G54 X0 na čeonu površinu slobodnog kraja šipke.
 - Postavite G54 Y0 na središnju liniju: komparatorom izmjerite dvije bočne strane šipke i uzmite sredinu.
 - Postavite G54 Z0 na središnju liniju: dodirnite vrh šipke i oduzmite polumjer, 0.375 in. Z0 je središte šipke, a ne njen vrh.
-- Označite liniju na vrhu šipke pri A0. Rez poprečnog žlijeba mora presjeći tu liniju.
+- Označite liniju na vrhu šipke pri A0. Rez poprečnog kanala mora presjeći tu liniju.
 
 ## Alati
 
@@ -80,7 +80,7 @@ Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Uređiva�
 | **Spindle rpm** | 6000 | 8000 |
 | Posmak (in/min) | 15 | 8 |
 
-T1 je ravno vretenasto glodalo od 1/4 in. Njegov ravni čeoni kraj izrađuje svaku plitku ravnu plohu u jednom prolazu. T2 je ravno vretenasto glodalo od 1/8 in. Njegov prečnik odgovara širini poprečnog žlijeba. Zadržite sačuvana imena `EM 1/4` i `EM 1/8` iz gornje tabele.
+T1 je ravno vretenasto glodalo od 1/4 in. Njegov ravni čeoni kraj izrađuje svaku plitku ravnu plohu u jednom prolazu. T2 je ravno vretenasto glodalo od 1/8 in. Njegov prečnik odgovara širini poprečnog kanala. Zadržite sačuvana imena `EM 1/4` i `EM 1/8` iz gornje tabele.
 
 Za svaki alat odaberite **Add tool**. Postprocesor ispisuje alate kao T1 i T2, prema redoslijedu u listi. Ako tabela alata vaše mašine koristi druge brojeve, na svakom alatu postavite **Tool number** (0 uzima sljedeći neiskorišteni broj). Pogledajte [Alati i biblioteke alata](@/guide/set-up/tools.md).
 
@@ -92,7 +92,7 @@ Svaka operacija je {{ <icon name="op-slot" /> }} **Slot** s kartice toka rada **
 2. Kliknite **Rename**, unesite ime i odaberite **Apply name**.
 3. Na kartici **Geometry** unesite dva kraja u odjeljku **Manual** (**A X**, **A Y**, **B X**, **B Y**) i vrijednost **Slot width**.
 4. Na kartici **Heights** postavite tri visine i **Stepdown**. Za svaku visinu postavite **From** na **Top of stock** i unesite vrijednost **Offset**.
-5. Na kartici **Heights** označite **Tilted plane (3+2)** za indeksiranu stranu i unesite **Tool axis A** i **Tool axis B**. Ostavite **Plane origin X**, **Plane origin Y** i **Plane origin Z** na 0: ishodište ravni tada je na središnjoj liniji ose A. Za plohu pri A0 i poprečni žlijeb nije potrebno zakretanje.
+5. Na kartici **Heights** označite **Tilted plane (3+2)** za indeksiranu stranu i unesite **Tool axis A** i **Tool axis B**. Ostavite **Plane origin X**, **Plane origin Y** i **Plane origin Z** na 0: koordinatni početak ravni tada je na središnjoj liniji ose A. Za plohu pri A0 i poprečni kanal nije potrebno zakretanje.
 6. Na kartici **Feeds** unesite **Feed** i **Plunge feed**.
 7. Kliknite {{ <icon name="act-generate" /> }} **Generate**.
 
@@ -104,7 +104,7 @@ Indeksiranje za svaku operaciju:
 | Ploha A0 | EM 1/4 | isključeno | | |
 | Ploha A90 | EM 1/4 | uključeno | 90 | 0 |
 | Ploha A180 | EM 1/4 | uključeno | 0 | 180 |
-| Poprečni žlijeb A0 | EM 1/8 | isključeno | | |
+| Poprečni kanal A0 | EM 1/8 | isključeno | | |
 
 Rez svake operacije (inči):
 
@@ -114,17 +114,17 @@ Rez svake operacije (inči):
 | Ploha A0 | -0.75, 0 | -0.25, 0 | 0.25 | 0.5 | 0 | -0.015 | 0.015 | 15 | 4 |
 | Ploha A90 | -1.00, 0 | -0.60, 0 | 0.25 | 0.5 | 0 | -0.018 | 0.018 | 15 | 4 |
 | Ploha A180 | -0.50, 0 | -0.20, 0 | 0.25 | 0.5 | 0 | -0.021 | 0.021 | 15 | 4 |
-| Poprečni žlijeb A0 | -0.5, -0.16 | -0.5, 0.16 | 0.125 | 0.5 | 0 | -0.03 | 0.01 | 8 | 2 |
+| Poprečni kanal A0 | -0.5, -0.16 | -0.5, 0.16 | 0.125 | 0.5 | 0 | -0.03 | 0.01 | 8 | 2 |
 
 Ostale postavke ostavite na zadanim vrijednostima. Kod nove operacije opcija **Coolant** postavljena je na Flood, pa program ispisuje `M8`.
 
 Tri činjenice objašnjavaju ove brojeve:
 
-- **Vrh pripremka je isti na svakom licu.** Zakrenuta operacija mjeri svoje visine duž ose alata od ishodišta ravni. Ishodište ravni je na središnjoj liniji A ose, a kvadar pripremka je centriran na njoj, pa je vrh pripremka 0.375 in od središnje linije na sva četiri lica. Svaka zaravnjena ploha koristi drugačiji donji odmak.
-- **Krajevi žlijeba unose se u zakrenutoj ravni.** Za A-90, A90 i A 0 B 180, X ravni je X mašine, duž šipke. Koristite raspon po X za to lice, s Y postavljenim na nulu na oba kraja.
+- **Vrh pripremka je isti na svakom licu.** Zakrenuta operacija mjeri svoje visine duž ose alata od koordinatnog početka ravni. Koordinatni početak ravni je na središnjoj liniji A ose, a kvadar pripremka je centriran na njoj, pa je vrh pripremka 0.375 in od središnje linije na sva četiri lica. Svaka zaravnjena ploha koristi drugačiji donji odmak.
+- **Krajevi kanala unose se u zakrenutoj ravni.** Za A-90, A90 i A 0 B 180, X ravni je X mašine, duž šipke. Koristite raspon po X za to lice, s Y postavljenim na nulu na oba kraja.
 - **Lice nasuprot vrhu je A 0, B 180.** Stranica prihvata **Tool axis A** samo od -90 do 90; ugao izvan `-90..90` se odbija, a poruka ga imenuje i upućuje na A 0, B 180. Za to lice unesite A 0 i B 180. Provjera mašine i postprocesor čitaju ovaj položaj kao A180.
 
-Zakrenuta operacija prihvata ručno unesenu geometriju ili cijeli model. Odbija odabrano lice ili ivicu: "a tilted plane cannot yet index a picked selection - pick a whole model instead" (zakrenuta ravan još ne može indeksirati odabranu selekciju - umjesto toga odaberite cijeli model). Zato ovaj dio koristi ručno unesene žljebove (utore).
+Zakrenuta operacija prihvata ručno unesenu geometriju ili cijeli model. Odbija odabrano lice ili ivicu: "a tilted plane cannot yet index a picked selection - pick a whole model instead" (zakrenuta ravan još ne može indeksirati odabranu selekciju - umjesto toga odaberite cijeli model). Zato ovaj dio koristi ručno unesene kanale.
 
 <a id="check-it"></a>
 
@@ -220,7 +220,7 @@ G1 X-0.2 Y0 Z0.354 F15
 G0 X-0.2 Y0 Z0.875
 ```
 
-Za poprečni žlijeb alat se mijenja na T2. Izmjena alata počinje s `G30`, a `G30` bez riječi osa pomjera svaku osu u pohranjeni položaj G30, uključujući A. Zato operacija nakon izmjene alata ponovo navodi svoje indeksiranje:
+Za poprečni kanal alat se mijenja na T2. Izmjena alata počinje s `G30`, a `G30` bez riječi osa pomjera svaku osu u pohranjeni položaj G30, uključujući A. Zato operacija nakon izmjene alata ponovo navodi svoje indeksiranje:
 
 ```gcode
 (OPERATION: Cross slot A0 - SLOT - G54)
@@ -240,7 +240,7 @@ G0 Z0.875
 G0 X-0.5 Y-0.16
 ```
 
-Žlijeb se spušta u koracima od 0.010 in do Z0.345, a program završava sa Z na vrhu hoda. Na kraju ne zapisuje `G30` niti kretanje A. Posljednja operacija je na A0, pa obrtni sto ostaje na A0:
+Kanal se spušta u koracima od 0.010 in do Z0.345, a program završava sa Z na vrhu hoda. Na kraju ne zapisuje `G30` niti kretanje A. Posljednja operacija je na A0, pa obrtni sto ostaje na A0:
 
 ```gcode
 G1 X-0.5 Y-0.16 Z0.345 F2
@@ -274,7 +274,7 @@ Provjerite sljedeće:
 Simulator ne prikazuje vašu steznu glavu, dužine vaših alata niti smjer u kojem se vaš obrtni sto okreće. Uradite ove korake ovim redoslijedom:
 
 1. **Provjerite smjer A ose.** U MDI, s alatom dobro odmaknutim, iz A0 izvršite `G0 A90`. Strana šipke koja je bila okrenuta prema vama (prednja) mora doći gore. Ako gore dođe zadnja strana, stanite: smjer je obrnut za ovaj postprocesor. Ne pokrećite program.
-2. **Provjerite maticu elastične čahure u odnosu na steznu glavu.** Zaravnjena ploha A90 seže najdalje prema steznoj glavi. Centar alata za nju doseže X-1 na Z0.357. Provjerite razmak matice u tom položaju sa šipkom koja viri 1.5 in iz čeljusti.
+2. **Provjerite maticu stezne čahure u odnosu na steznu glavu.** Zaravnjena ploha A90 seže najdalje prema steznoj glavi. Centar alata za nju doseže X-1 na Z0.357. Provjerite razmak matice u tom položaju sa šipkom koja viri 1.5 in iz čeljusti.
 3. **Provjerite zamah na vrhu hoda Z.** Ručno pomjerite Z na vrh (`G53 G0 Z0`) i uvjerite se da vrh alata i matica ne dodiruju šipku, steznu glavu i čeljusti tokom jednog punog okretaja A. Provjera zamaha pri indeksiranju poznaje samo pripremak i dio.
 4. **Upoznajte svoj položaj G30.** Svaka izmjena alata ide u pohranjeni položaj G30, a A se tamo može okrenuti. Držite pohranjeni G30 Z na vrhu hoda i uvjerite se da alat ne dodiruje dio pri pohranjenom A.
 5. **Prvo uradite probni hod u prazno.** Pomjerite G54 Z prema gore za 1 in i pokrenite program sa smanjenim korekcijama (override) i posmaka i brzog hoda, u režimu blok po blok. Pratite svaki red `G0 A`.
@@ -305,7 +305,7 @@ Ostala današnja ograničenja indeksirane obrade:
 
 Dostupno je snimanje korisničkog interfejsa bez prikaza na ekranu (headless). Ove slike za vodič još treba snimiti i provjeriti:
 
-- Šipka, kvadar pripremka i nulta tačka obratka na središnjoj liniji A ose.
+- Šipka, kvadar pripremka i nulta tačka radnog predmeta na središnjoj liniji A ose.
 - Kartica Heights s označenim **Tilted plane (3+2)** za Flat A90.
 - Pet putanja alata s uključenim **Paths**.
 

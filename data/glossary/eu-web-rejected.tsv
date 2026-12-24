@@ -1,0 +1,17 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for eu on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+10	offset	eu	atzeraeman	EU-ZTH-ND entry en/offset	to set back a facade (building)
+14	tab	eu	belarri	EU-EKAIA-CAM-2021 p. 393	clamping lugs of the part that are cut off later, not CAM holding bridges
+26	clearance	eu	lasaiera	EU-ELHUYAR-2002 p. 41	play between two fitted parts; EU-ZTH-ND entry en/clearance sense 2 agrees
+41	index	eu	zatigailu	EU-ELHUYAR-2002 p. 86	the dividing head, a device, not the act of rotating the work
+45	roll	eu	kulunkatze	EU-EKAIA-MAKINA-2019 p. 15	roll error of a machine slide
+49	flute	eu	txirbilarentzat ahokaleku	EU-EHU-T10-ND p. 12	chip pocket of a face mill with inserts
+51	boss	eu	protrusio	EU-OCW54-2014 PDF p. 2	the extrude or revolve feature that adds material, not a raised boss
+57	shell	eu	hustuketa	EU-OCW54-2014 PDF p. 23	a cut-out through the part (Spanish 'Vaciado' in the screenshot), not hollowing to a wall thickness
+61	blank	eu	zuriune	EU-ZTH-ND entry en/blank	blank character
+66	fillet	eu	biribiltze-erradio	EU-EKAIA-CAM-2021 p. 384	corner radius of a cutter
+67	ramp	eu	arrapala	EU-EHU-T9-ND p. 12	chute for finished parts on a lathe
+82	wear	eu	higadura	EU-EKAIA-WEDM-2019 p. 47	physical wear, not the correction entered on the control
+91	cavity	eu	barrunbe / kaxa	EU-ZTH-ND entry en/cavity	biological or anatomical cavity
+104	stick-out	eu	hegalkin	EU-ELHUYAR-2002 p. 66	length of the workpiece that projects from the chuck jaws, not of the tool
+121	flat pattern	eu	garatu	EU-OCW2-2014 p. 2	verb 'to unfold' sheet parts; no noun for the flat shape is given

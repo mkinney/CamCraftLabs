@@ -52,12 +52,20 @@ fn q(out: &mut String, x: Option<f64>) {
 }
 
 /// The design's shape from the reply text of `inspect.measure` (no `names_only`): for each body
-/// its name, volume, area and bounding box, rounded, in one line. `None` when the reply has no
+/// its name, volume, area and bounding box, rounded, in one line. The fixture bodies the plugin
+/// draws (CamCraftLabs#1085, `machinability::jaws::prefix`) are not the design's shape: drawing
+/// the jaws or taking them away never makes a rating stale. `None` when the reply has no
 /// bodies list. Two designs have the same fingerprint exactly when they have the same shape.
 pub fn fingerprint(measure: &str) -> Option<String> {
     let m: Measure = serde_json::from_str(measure).ok()?;
     let mut out = String::new();
     for b in &m.bodies {
+        if b.name
+            .as_deref()
+            .is_some_and(|n| n.starts_with(machinability::jaws::prefix()))
+        {
+            continue;
+        }
         out.push_str(&serde_json::to_string(&b.name).ok()?);
         out.push(':');
         q(&mut out, b.volume_mm3);

@@ -27,7 +27,7 @@ pub fn fixed(plan: &crate::fix::Plan, left: usize, status: &str, check: Value) -
 
 /// Adds the contract version at the host entry boundary, including panel refusals.
 pub fn for_entry(entry: &str, reply: Value) -> Value {
-    if matches!(entry, "check" | "fix-draft" | "fix-corners") {
+    if matches!(entry, "check" | "check-part" | "fix-draft" | "fix-corners") {
         versioned(reply)
     } else {
         reply

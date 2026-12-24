@@ -1,0 +1,146 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for hr: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in hr-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	hr	alat	HR-BOTAK-2009 p. 6	high	agrees with HR-MZO-CNC-2020 p. 70
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	hr	(rezni) alat	HR-MZO-CNC-2020 p. 70	high	agrees with HR-BOTAK-2009 p. 6; place: PDF p. 71
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hr	ploha	HR-TRUPKOVIC-2014 p. 59	medium	sense: bounded surface of a solid; not the operation
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hr	čeono glodanje	HR-SLADE-SOLIDCAM-2013 p. 13	medium	sense: CAM milling operation only; not a surface of a solid
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hr	stezanje	HR-PEKO-2017 p. 6	medium	sense: one clamping and the work done in it
+4	stock	the raw block, bar or plate that the part is cut from	hr	pripremak (sirovac)	HR-SLADE-SOLIDCAM-2013 p. 13	medium	
+5	body	one solid or surface object in a design (also the body of a tool holder)	hr	tijelo	HR-PAVLIC-2014 p. 125	low	sense: the shape of the spoon handle as an object; not clearly a CAD solid or surface body; the same page uses tijelo again for the Tooling Split surface bodies, but the wording there is unclear
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	hr	postprocesor	HR-BOTAK-2009 p. 10	medium	
+7	sheet	one page of an engineering drawing, or sheet metal stock	hr	lim	HR-DEZELJIN-2009 p. 72	medium	sense: sheet metal stock
+7	sheet	one page of an engineering drawing, or sheet metal stock	hr	stranica	HR-HRSAK-VENTIL-2012 p. 25	medium	sense: page of a drawing
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	hr	prolaz	HR-PAVLIC-2014 p. 126	medium	sense: one trip of the tool
+9	fixture	custom device that locates and clamps the work	hr	stezna naprava	HR-OLIVARI-2017 p. 181	high	agrees with HR-MZO-CNC-2020 p. 71
+9	fixture	custom device that locates and clamps the work	hr	stezna naprava	HR-MZO-CNC-2020 p. 71	high	agrees with HR-OLIVARI-2017 p. 181; place: PDF p. 72
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hr	korekcija alata	HR-MZO-CNC-2020 p. 66	low	sense: tool offset on the control; not the parallel shift of a curve; covers only the tool offset; the glossary term is also the parallel shift of a curve; place: PDF p. 67
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hr	korekcija alata	HR-HORVAT-2022 pp. 32-33	low	sense: tool offset on the control; not the parallel shift of a curve; covers only the tool offset; the glossary term is also the parallel shift of a curve
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	hr	završna obrada	HR-PAVLIC-2014 p. 127	medium	sense: CAM finishing stage
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	hr	povezivanje	HR-SLADE-SOLIDCAM-2013 p. 9	low	sense: the CAM settings page Link (linking in general, including entry, lead-in and lead-out); heading only; not the name of one connection move
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	hr	putanja u praznom hodu	HR-SLADE-SOLIDCAM-2013 p. 15	low	sense: non-cutting moves at the clearance or safety plane; a description, not a name: the page keeps the English Link, and what it describes also covers approach and retract; no ok row in batch 1
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	hr	dosjed	HR-FSB-TOLERANCIJE PDF p. 3	high	agrees with HR-STRUNA entry dosjed/36099; sense: mechanical fit
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	hr	dosjed	HR-STRUNA entry dosjed/36099	high	agrees with HR-FSB-TOLERANCIJE PDF p. 3; sense: mechanical fit
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hr	tehnički crtež	HR-ELEMENT-82286 p. 19	medium	sense: engineering drawing sheet
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hr	radionički crtež	HR-HRSAK-VENTIL-2012 p. 25	low	sense: workshop (manufacturing) drawing, narrower than drawing; tehnički crtež is the general word
+16	feed	the speed at which the tool moves through the material while cutting	hr	posmak	HR-TRUPKOVIC-2014 p. 62	high	agrees with HR-HORVAT-2022 pp. 32-33; sense: feed as a cutting parameter, here per revolution
+16	feed	the speed at which the tool moves through the material while cutting	hr	posmak	HR-HORVAT-2022 pp. 32-33	high	agrees with HR-TRUPKOVIC-2014 p. 62
+17	chain	connected sequence of edges or curves picked as one path	hr	lanac	HR-SLADE-SOLIDCAM-2013 p. 4	medium	
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	hr	izmjenjiva rezna pločica	HR-HOFFMANN-294500 p. 1	medium	
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	hr	pločica	HR-TRUPKOVIC-2014 p. 60	medium	
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	hr	zaobljenje	HR-HOFFMANN-294500 p. 1	medium	sense: convex rounding on an outside edge (noun); not the adjective
+21	control	the CNC control unit of the machine (also UI: a control widget)	hr	upravljačka jedinica	HR-BOTAK-2009 p. 10	high	agrees with HR-VITULIC-2011 p. 419
+21	control	the CNC control unit of the machine (also UI: a control widget)	hr	upravljačka jedinica	HR-VITULIC-2011 p. 419	high	agrees with HR-BOTAK-2009 p. 10; place: English pair in Figure 1, p. 416
+23	reach	usable length of a necked tool; also how far a tool or axis can get	hr	duljina izboja	HR-HOFFMANN-206071 p. 1	low	sense: usable length of a necked tool; covers only the usable length of a necked tool
+24	floor	flat bottom of a pocket or step	hr	dno (džepa)	HR-SLADE-SOLIDCAM-2013 p. 8	medium	
+25	jaw	gripping part of a vise or chuck	hr	(stezna) čeljust	HR-HOFFMANN-313470 section product page 313470	medium	sense: jaw of a lathe chuck
+26	clearance	safe height or gap for rapid moves above the work and clamps	hr	sigurnosno odstojanje	HR-SLADE-SOLIDCAM-2013 p. 10	medium	sense: safe gap above the material
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	hr	šipka	HR-OPALIC p. 3	medium	sense: bar stock for a lathe
+28	wire	the thin electrode wire of a wire EDM machine	hr	žica	HR-TE-EDM p. 357	medium	
+31	pitch	distance between neighbouring thread crests or teeth	hr	korak navoja	HR-GODEC-2009 p. 60	medium	sense: thread pitch
+32	table	machine table the work is mounted on (also a data table or plasma table)	hr	radni stol	HR-OLIVARI-2017 p. 184	high	agrees with HR-TE-EDM p. 360
+32	table	machine table the work is mounted on (also a data table or plasma table)	hr	radni stol	HR-TE-EDM p. 360	high	agrees with HR-OLIVARI-2017 p. 184
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	hr	režim obrade	HR-TE-EDM p. 359	low	sense: machining regime of the EDM generator (level of current), not a stored set of settings; right field, wider notion
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	hr	nagib stijenke	HR-STRUNA entry podrez/6998	low	sense: slope of a mould cavity wall, named only inside the definition of undercut (as the reverse slope); not an entry of its own and no English draft on the page; needs another source
+37	work offset	stored zero point of the work on the machine (G54 and others)	hr	nul-točka obratka	HR-PAVLIC-2014 p. 125	low	sense: zero point of the work as a CAM parameter, not the stored G54 offset; names the point, not the register on the control
+37	work offset	stored zero point of the work on the machine (G54 and others)	hr	nul-točka obratka	HR-OLIVARI-2017 p. 181	low	sense: zero point of the work, not the stored offset (G54); defined on the page as a coordinate origin; same word and same limit as the batch 1 low row from HR-PAVLIC-2014 p. 125, independent
+38	turning	lathe work, where the part spins and a fixed tool cuts it	hr	tokarenje	HR-BOTAK-2009 p. 6	high	agrees with HR-PEKO-2017 p. 6
+38	turning	lathe work, where the part spins and a fixed tool cuts it	hr	tokarenje	HR-PEKO-2017 p. 6	high	agrees with HR-BOTAK-2009 p. 6
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hr	provrt	HR-TRUPKOVIC-2014 p. 60	low	sense: any machined round hole (noun); not a precisely bored one, not the verb; the page speaks of a drilled hole whose accuracy is often not good enough before reaming, so the general word is hole; no ok row in batch 1
+42	rest	material left by an earlier tool (as in rest machining)	hr	ostatak materijala	HR-MASTERCAM section Tijek tečaja, 1. dan	medium	sense: material left by an earlier tool
+43	travel	how far an axis can move	hr	radni hod (osi)	HR-HRSAK-GLODALICA-2012 p. 187	medium	
+44	pocket	closed recess cut down into a face; also the operation that clears it	hr	džep	HR-SLADE-SOLIDCAM-2013 p. 3	high	agrees with HR-PAVLIC-2014 p. 127; sense: the recess; the operation is glodanje džepa
+44	pocket	closed recess cut down into a face; also the operation that clears it	hr	džep	HR-PAVLIC-2014 p. 127	high	agrees with HR-SLADE-SOLIDCAM-2013 p. 3; sense: the recess
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	hr	konus	HR-TRUPKOVIC-2014 p. 62	medium	sense: conical shape with a ratio; not the spindle cone, not wire tilt
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	hr	spiralni žlijeb	HR-TRUPKOVIC-2014 p. 59	medium	
+50	square	at 90 degrees; to make square	hr	okomit	HR-PEKO-2017 p. 6	medium	sense: adjective, at 90 degrees; not to make square, not the shape
+53	mate	constraint between two parts in an assembly	hr	relacija	HR-DEZELJIN-2009 p. 76	low	sense: relation between subassemblies in general; p. 75 keeps the English Mate and explains it with odnosi, so relacija is not the page's name for the constraint
+53	mate	constraint between two parts in an assembly	hr	odnos	HR-DEZELJIN-2009 p. 75	low	sense: relation between parts that the Mate function defines; the page keeps the English Mate as the name and odnosi only explains it; the same article also has relacija (low in batch 1), so no settled word; no ok row in batch 1
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	hr	električni luk	HR-PEKO-2017 p. 31	low	sense: the electric arc in plasma cutting (second sense only); general word for electric arc; must not be used for an EDM burn
+56	rough	the roughing (bulk removal) stage or operation	hr	gruba obrada	HR-TE-EDM p. 362	medium	sense: roughing stage
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hr	prirubnica	HR-HRSAK-VENTIL-2012 p. 23	medium	sense: rim on a pipe or valve end
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hr	savijeni dio	HR-DEZELJIN-2009 p. 74	low	sense: bent edge of a sheet metal part, as a description; explains Edge Flange; the page's own English is bent part or folded part
+59	jaws	the gripping parts of a vise or chuck	hr	(stezne) čeljusti	HR-HOFFMANN-313470 section product page 313470	medium	sense: jaws of a lathe chuck
+59	jaws	the gripping parts of a vise or chuck	hr	stezne čeljusti	HR-FSB-OBLIKOVANJE p. 12	medium	sense: jaws of a lathe chuck
+60	chip	piece of material removed by the cutting edge	hr	strugotina	HR-JUG-GLODANJE PDF p. 8	high	agrees with HR-TRUPKOVIC-2014 p. 63
+60	chip	piece of material removed by the cutting edge	hr	strugotina	HR-TRUPKOVIC-2014 p. 63	high	agrees with HR-JUG-GLODANJE PDF p. 8
+61	blank	pre-cut piece of stock ready for machining	hr	pripremak	HR-SLADE-SOLIDCAM-2013 p. 13	low	sense: stock in general, given as a synonym of sirovac; nothing on the page says pre-cut
+63	cusp	ridge height left between passes	hr	visina šiljka	HR-PENA-2017 p. 385	low	sense: cusp height, the ridge height between passes; right sense, but only a translated keyword of an English paper by authors from Bucharest, matched by elimination with the English keywords; no Croatian text uses it there
+65	facing	cutting a flat surface across the end or top of the work	hr	čeono glodanje	HR-SLADE-SOLIDCAM-2013 p. 13	medium	sense: facing on a mill; not facing on a lathe
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	hr	zaobljenje	HR-SLADE-SOLIDCAM-2013 p. 7	low	sense: rounding of a toolpath corner, not the blend on a part; the Corner option of the CAM operation; the word itself is ok for a convex rounding on a part (HR-HOFFMANN-294500, term round)
+67	ramp	sloped entry move that lets the tool reach depth gradually	hr	rampa	HR-MASTERCAM-MILL3D section unheaded list after the paragraph on 3+2 machining	medium	sense: sloped entry into the material
+70	land	narrow flat behind a cutting edge	hr	fazeta	HR-TRUPKOVIC-2014 p. 61	low	sense: ground facet behind the front cutting edge of a drill; Figure 5 shows the facets as the broad relief faces of the point, two per edge at two angles, not a narrow flat; no ok row in batch 1
+71	lead-in	approach move that brings the tool onto the cut smoothly	hr	prilaz alata	HR-SLADE-SOLIDCAM-2013 p. 10	medium	
+72	tap	tool that cuts an internal thread in a drilled hole	hr	ureznik (navoja)	HR-HOFFMANN-309411 p. 1	medium	
+73	allowance	material left on a surface for a later operation	hr	dodatak (za završnu obradu)	HR-PAVLIC-2014 p. 126	medium	
+74	finishing	final cutting to size with a light cut	hr	završna obrada	HR-PAVLIC-2014 p. 127	medium	
+74	finishing	final cutting to size with a light cut	hr	fina obrada	HR-PAVLIC-2014 p. 126	medium	
+75	scallop	ridge left between neighbouring ball-end passes	hr	visina šiljka	HR-PENA-2017 p. 385	low	sense: height of the ridge (cusp height), not the ridge itself; the keyword stands for cusp height; scallop height occurs only in the English text on p. 389, and šiljak alone is not on the page
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	hr	stezna glava (za tokarenje)	HR-HOFFMANN-313470 section product page 313470	medium	sense: lathe chuck
+77	nest	arrange parts on a sheet to save material	hr	gniježđenje	HR-DEZELJIN-2009 p. 77	medium	
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	hr	probijanje	HR-PEKO-2017 p. 35	medium	sense: piercing sheet in plasma cutting
+79	relief	clearance behind a cutting edge; also a recess	hr	slobodni kut	HR-HOFFMANN-206071 p. 1	low	sense: relief (clearance) angle of a cutting edge; names the angle, not the relief as such, and not a relief recess; translated maker sheet
+80	stepover	sideways distance between neighbouring passes	hr	širina zahvata	HR-HOFFMANN-206071 p. 2	low	sense: radial width of engagement ae; equals the stepover only between neighbouring passes; the same row is also given for trimming
+81	chip load	material thickness removed by each tooth per revolution	hr	posmak po zubu	HR-BOTAK-2009 p. 9	high	agrees with HR-HORVAT-2022 pp. 32-33; place: table 2
+81	chip load	material thickness removed by each tooth per revolution	hr	posmak po zubu	HR-HORVAT-2022 pp. 32-33	high	agrees with HR-BOTAK-2009 p. 9
+83	part	one finished piece, modelled or machined	hr	izradak	HR-BOTAK-2009 p. 6	medium	sense: machined piece
+83	part	one finished piece, modelled or machined	hr	dio	HR-DEZELJIN-2009 p. 72	medium	sense: modelled part in CAD
+86	view	one projection of the part on a drawing	hr	projekcija	HR-HRSAK-VENTIL-2012 p. 25	low	sense: one projection on a drawing; covers only a projection on a drawing; the glossary term is also the view of the app
+87	envelope	working volume of the machine	hr	radni prostor	HR-HRSAK-GLODALICA-2012 p. 187	medium	
+88	sketch	2D drawing on a plane that features are built from	hr	skica	HR-PAVLIC-2014 p. 124	medium	
+89	axis	straight reference line, or a machine axis	hr	os	HR-PAVLIC-2014 p. 124	medium	sense: machine axis
+90	operation	one machining step with one tool and one strategy	hr	operacija	HR-PAVLIC-2014 p. 126	medium	sense: one CAM operation
+91	cavity	mould half or recess that forms the part shape	hr	kalupna šupljina	HR-GODEC-2009 p. 54	high	agrees with HR-STRUNA entry kalupna-supljina/6686; sense: mould recess that forms the part
+91	cavity	mould half or recess that forms the part shape	hr	kalupna šupljina	HR-STRUNA entry kalupna-supljina/6686	high	agrees with HR-GODEC-2009 p. 54; sense: mould recess that forms the part
+93	profile	outline of a part or the operation that cuts along that outline	hr	profil	HR-SLADE-SOLIDCAM-2013 p. 16	medium	sense: the outline; the operation is profilno glodanje
+94	cut	one cutting action or the material removed by it	hr	rez	HR-PEKO-2017 p. 28	low	sense: the finished cut (its edge quality) in thermal cutting; the result of cutting, not one cutting action or the material removed
+94	cut	one cutting action or the material removed by it	hr	rez	HR-SLADE-SOLIDCAM-2013 p. 5	low	sense: depth of cut; occurs only inside dubina reza, which is an ok row in batch 1 for stepdown from this same source, so no independent support
+95	gouge	the tool cutting into the part where it should not	hr	kolizija alata (s bokovima džepa)	HR-SLADE-SOLIDCAM-2013 p. 10	low	sense: collision of the tool with pocket walls or islands during entry; general word for collision; Gouge check on p. 13 is left in English
+96	lead-out	exit move that takes the tool off the cut smoothly	hr	odmicanje alata	HR-SLADE-SOLIDCAM-2013 p. 10	medium	
+97	neck	reduced diameter behind the cutting part of a tool	hr	vrat	HR-JUG-GLODANJE PDF p. 11	medium	
+98	plane	flat infinite reference surface	hr	ravnina	HR-PAVLIC-2014 p. 124	medium	
+99	surface	zero-thickness face geometry	hr	površina	HR-PAVLIC-2014 p. 124	medium	
+103	stepdown	depth cut in one pass (axial depth per layer)	hr	dubina reza	HR-SLADE-SOLIDCAM-2013 p. 5	medium	sense: axial depth per layer
+105	path	the toolpath of an operation	hr	putanja alata	HR-PAVLIC-2014 p. 127	medium	
+106	origin	zero point of a coordinate system	hr	ishodište (koordinatnog sustava)	HR-OLIVARI-2017 p. 181	medium	
+108	flush	flow of dielectric fluid through the cut	hr	ispiranje	HR-TE-EDM p. 360	medium	
+109	flutes	number of cutting edges (helical grooves) of a cutter	hr	broj zubi	HR-SLADE-SOLIDCAM-2013 p. 16	medium	sense: count of cutting edges, literally number of teeth
+110	rib	thin wall added to stiffen a part	hr	rebro	HR-GODEC-2006 p. 16	medium	sense: rib of a moulded part
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	hr	podrez	HR-STRUNA entry podrez/6998	high	agrees with HR-GODEC-2009 p. 53; sense: moulding: geometry that traps the part
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	hr	podrez	HR-GODEC-2009 p. 53	high	agrees with HR-STRUNA entry podrez/6998; sense: moulding: geometry that traps the part
+114	material	workpiece material (steel, aluminium)	hr	materijal (obratka)	HR-BOTAK-2009 p. 9	medium	
+115	feature	one modelling step (extrude, hole, fillet)	hr	značajka	HR-HRSAK-VENTIL-2012 p. 24	medium	
+116	component	one part or subassembly placed in an assembly	hr	dio (sklopa)	HR-HRSAK-PRESA-2012 p. 142	low	sense: part of an assembly; does not cover a subassembly; the paper's keywords pair dio with English part, not component
+117	through	going all the way through the part	hr	kroz cijeli (profil)	HR-DEZELJIN-2009 p. 74	low	sense: cut through the whole profile (Through All); a phrase, not a term for a through hole or feature
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	hr	držač (za ER čahure)	HR-HOFFMANN-309411 p. 1	medium	sense: holder that takes ER collets
+119	program	the NC program the machine runs	hr	NC program	HR-BOTAK-2009 p. 10	medium	
+119	program	the NC program the machine runs	hr	CNC program	HR-MZO-CNC-2020 p. 72	medium	place: PDF p. 73
+120	collet	slotted sleeve that grips a tool or bar when tightened	hr	stezna čahura	HR-HOFFMANN-309411 p. 1	medium	
+121	flat pattern	unfolded flat shape of a sheet metal part	hr	razvijeni oblik (lima)	HR-DEZELJIN-2009 p. 72	medium	
+122	island	raised area inside a pocket that must not be cut	hr	otok	HR-SLADE-SOLIDCAM-2013 p. 3	medium	
+125	roughing	fast bulk removal of material, leaving some for finishing	hr	gruba obrada	HR-PAVLIC-2014 p. 126	medium	
+125	roughing	fast bulk removal of material, leaving some for finishing	hr	grubo glodanje	HR-PAVLIC-2014 p. 127	medium	sense: rough milling only
+126	title block	box on a drawing with part name, scale, author	hr	zaglavlje	HR-ELEMENT-82286 p. 19	medium	
+128	waterline	toolpath of constant-Z contours around a 3D shape	hr	konturna (constant Z) obrada	HR-MASTERCAM-MILL3D section Visokobrzinske obrade (High-Speed)	low	sense: constant-Z contour machining of steep surfaces, as a description; the same list names Waterline as a separate operation and keeps it in English; section name in the proposal was wrong
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	hr	radno vreteno	HR-HORVAT-2022 pp. 32-33	medium	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	hr	(glavno) vreteno	HR-LZMK-ALATNI section introduction, before the heading Razvoj alatnih strojeva u Hrvatskoj	medium	
+130	wall	side surface of a part, pocket or boss	hr	stijenka	HR-GODEC-2009 p. 58	medium	sense: wall of a part, with a thickness
+130	wall	side surface of a part, pocket or boss	hr	bok (džepa)	HR-SLADE-SOLIDCAM-2013 p. 8	medium	sense: side surface of a pocket or island
+131	plate	flat stock or a flat part	hr	ploča	HR-DEZELJIN-2009 p. 71	medium	sense: flat stock, here a sheet metal blank
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hr	utor	HR-BOTAK-2009 p. 7	medium	sense: slot as a machined feature
+133	boundary	limit curve that restricts where a toolpath cuts	hr	granica obrade	HR-MASTERCAM section Tijek tečaja, 1. dan	low	sense: machining limits in general; bare list item beside toolpath projection; a limit curve is not stated; dictionary form is singular
+134	bull nose	end mill with flat bottom and radiused corners	hr	torusno glodalo	HR-HOFFMANN-206071 p. 1	medium	
+135	climb	climb (down) milling direction	hr	istosmjerno glodanje	HR-JUG-GLODANJE PDF p. 8	medium	sense: climb (down) milling
+137	rack	straight toothed bar meshing with a pinion	hr	zubna letva	HR-TE-EDM p. 361	medium	
+138	dimension	measured size shown on a drawing	hr	kota	HR-FSB-TOLERANCIJE PDF p. 2	low	sense: dimension as entered on a drawing; covers only a dimension as entered on a drawing, not the size itself
+139	section	cut through a part shown on a drawing	hr	presjek	HR-HRSAK-VENTIL-2012 p. 23	medium	
+140	thread	helical ridge of a screw or the cut that makes it	hr	navoj	HR-GODEC-2009 p. 53	medium	sense: screw thread
+141	outline	outer boundary curve of a shape	hr	kontura	HR-PAVLIC-2014 p. 124	medium	
+144	core	mould half forming the inside shape	hr	jezgra	HR-GODEC-2009 p. 54	medium	
+145	hatch	pattern of lines filling a cut area	hr	šrafura	HR-BOTAK-2009 p. 8	medium	sense: hatching on a drawing
+147	parallels	precision ground bars that raise the work in a vise	hr	paralelne pločice (paralelne kladice)	HR-HOFFMANN-366741 p. 1	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	hr	obrada ostataka materijala	HR-MASTERCAM section Tijek tečaja, 1. dan	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	hr	obrada ostataka materijala	HR-MASTERCAM-MILL3D section unheaded list after the paragraph on 3+2 machining	medium	
+149	setup sheet	printed sheet telling the operator how to set the job	hr	plan stezanja	HR-HORVAT-2022 pp. 32-33	medium	sense: sheet with the clamping and the zero point; tools are on a separate plan alata
+149	setup sheet	printed sheet telling the operator how to set the job	hr	operacijski list (s planom stezanja)	HR-HORVAT-2022 p. 34	low	sense: operation sheet, which holds the setup only in the author's new form; p. 33 describes plan stezanja as the sheet with clamping and zero point, which is closer to the term
+149	setup sheet	printed sheet telling the operator how to set the job	hr	plan stezanja	HR-MZO-CNC-2020 p. 71	low	sense: clamping plan; the page shows only that it covers how the work is clamped; confirms the name used by HR-HORVAT-2022, independent; place: PDF p. 72
+150	spark gap	gap between electrode and work during EDM	hr	međuelektrodni (radni) razmak	HR-TE-EDM p. 356	medium	

@@ -37,7 +37,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Badan pemegang.** Badan pemegang mata alat, iaitu bahagian di atas muncungnya yang dilukis oleh tab Body dalam editor mata alat. Ia diperiksa terhadap bahagian, sama seperti pemegang yang selebihnya. Lihat [Mata alat dan pustaka mata alat](@/guide/set-up/tools.md#imported-and-modular-tool-bodies).
 
-**Mata alat bermotor.** Mata alat yang dipacu dalam turet mesin pelarik atau mesin mill-turn. Apabila sesuatu laluan menyatakan sudut C spindal, ia ialah kerja mata alat bermotor: kata S memacu mata alat bermotor, dan bahan kerja hanya berpusing pada C. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
+**Mata alat bermotor.** Mata alat yang dipacu dalam turet mesin pelarik atau mesin mill-turn. Apabila sesuatu laluan menyatakan sudut C pengumpar, ia ialah kerja mata alat bermotor: kata S memacu mata alat bermotor, dan bahan kerja hanya berpusing pada C. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
 
 **MCP.** Model Context Protocol. `camcraft-cli mcp` menyediakan CamCraft sebagai pelayan MCP, supaya ejen AI boleh memacunya tanpa antara muka grafik (headless) melalui arahan boleh buat asal yang sama seperti yang digunakan oleh tetingkap. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md#headless-posting).
 
@@ -81,11 +81,11 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Ofset mata alat.** Panjang (`H`) dan jejari (`D`) mata alat yang diukur, disimpan dalam pengawal di bawah nombor mata alatnya. Lihat [Daripada model ke mesin](@/guide/model-to-machine.md#at-the-machine).
 
-**Spindal mata alat.** Spindal yang memutarkan pemotong, berbeza daripada spindal bahan kerja yang memegang cuk. S daripada pascapemproses pengisaran memacunya. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
+**Pengumpar mata alat.** Pengumpar yang memutarkan pemotong, berbeza daripada pengumpar bahan kerja yang memegang cuk. S daripada pascapemproses pengisaran memacunya. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
 
 **Laluan mata alat pemotong.** Pergerakan pemotong yang dijana oleh sesuatu operasi dan disimpan dalam cache pada operasi itu. **Paths** menunjukkan secara serentak semua laluan mata alat yang disimpan dalam cache. Lihat [Operasi](@/guide/operations/_index.md#generating).
 
-**Melarik pada mesin kisar.** Mesin kisar yang digunakan sebagai mesin larik: bahagian berputar dalam spindal mesin kisar, mata alat larik diletakkan di atas meja, dan setiap mata alat mempunyai ofset titik sifar bahan kerjanya sendiri. Sesetengah bengkel turut memanggilnya "mill-turn", tetapi ia bukan jenis Mill-turn dalam CamCraft (alat bermotor pada mesin larik). CamCraft mempunyai mod bahagian dalam spindal untuk kaedah ini pada persediaan mesin kisar, yang ditetapkan melalui MCP sahaja. Hidung collet dan mata alat bersebelahan di atas meja belum diperiksa untuk perlanggaran: periksa sendiri kelegaan tersebut.
+**Melarik pada mesin kisar.** Mesin kisar yang digunakan sebagai mesin larik: bahagian berputar dalam pengumpar mesin kisar, mata alat larik diletakkan di atas meja, dan setiap mata alat mempunyai ofset titik sifar bahan kerjanya sendiri. Sesetengah bengkel turut memanggilnya "mill-turn", tetapi ia bukan jenis Mill-turn dalam CamCraft (alat bermotor pada mesin larik). CamCraft mempunyai mod bahagian dalam pengumpar untuk kaedah ini pada persediaan mesin kisar, yang ditetapkan melalui MCP sahaja. Hidung collet dan mata alat bersebelahan di atas meja belum diperiksa untuk perlanggaran: periksa sendiri kelegaan tersebut.
 
 **Verify.** Pemeriksaan ke atas seluruh atur cara sebelum ia ditulis: bahan kerja simulasi tidak mempunyai pemotongan yang termasuk ke dalam bahagian, tiada pergerakan melanggar lekapan, dan tiada pergerakan melebihi had yang dinyatakan oleh mesin yang dipasang. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -93,7 +93,7 @@ Setiap entri menyatakan cara CamCraft menggunakan istilah itu dan memautkan ke h
 
 **Ofset titik sifar bahan kerja.** Kedudukan WCS pada bahan kerja, ditetapkan dengan **Origin** dalam kumpulan Setup. Ketinggian yang diukur dari ofset titik sifar bahan kerja membaca ofset persediaan tersebut. Lihat [Persediaan](@/guide/set-up/setups.md#work-offset).
 
-**Spindal bahan kerja.** Spindal yang memegang cuk pada mesin larik atau mill-turn. Seksyen kerja larik dibuka padanya, dan kelajuan rpm malar (G97) yang melebihi kadaran cuk bagi persediaan itu akan ditolak, bukan dihadkan. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
+**Pengumpar bahan kerja.** Pengumpar yang memegang cuk pada mesin larik atau mill-turn. Seksyen kerja larik dibuka padanya, dan kelajuan rpm malar (G97) yang melebihi kadaran cuk bagi persediaan itu akan ditolak, bukan dihadkan. Lihat [Persediaan](@/guide/set-up/setups.md#machines).
 
 ---
 

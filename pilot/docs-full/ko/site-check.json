@@ -1,0 +1,36 @@
+{
+ "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
+ "languages": {
+  "ko": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 10593,
+    "ok": 9639,
+    "other_sense": 950,
+    "violations": [
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "646bb1dd6b5c1727",
+      "term": "path"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "operation"
+     }
+    ]
+   }
+  }
+ }
+}

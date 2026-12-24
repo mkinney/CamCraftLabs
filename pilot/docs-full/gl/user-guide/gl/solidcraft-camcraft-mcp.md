@@ -94,7 +94,7 @@ Para ligar explicitamente un modelo existente, use `set_model_link` de **CamCraf
 
 ### 3. Crear a operación de tradeado en CamCraft
 
-Este exemplo comeza cun material en bruto que xa ten as medidas da caixa exterior da placa. Non fai o planeado do bruto nin fresa o seu exterior. Primeiro inspeccione e aprobe manualmente a selección da máquina de exemplo. É un modelo de software, non unha definición confirmada da súa máquina física.
+Este exemplo comeza cunha peza en bruto que xa ten as medidas da caixa exterior da placa. Non fai o planeado da peza en bruto nin fresa o seu exterior. Primeiro inspeccione e aprobe manualmente a selección da máquina de exemplo. É un modelo de software, non unha definición confirmada da súa máquina física.
 
 | Ferramenta | Argumentos |
 |---|---|

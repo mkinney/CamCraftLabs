@@ -12,7 +12,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 17	chain	connected sequence of edges or curves picked as one path	de	Kette	SolidCraft assets/locales/de.json@080669c39 ui.chain	medium	partial catalog
 19	joint	relation that places components and allows motion between them; also a weld joint	de	Gelenk	SolidCraft assets/locales/de.json@080669c39 cmd.joint_create	medium	partial catalog; catalog varies; also: Verbindung (6)
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	de	Rundung	SolidCraft assets/locales/de.json@080669c39 ui.combine_offset_radius	medium	partial catalog; catalog varies; also: Radius (3)
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	de	Drehen	SolidCraft assets/locales/de.json@080669c39 navbar.orbit	medium	partial catalog; catalog varies; also: Orbit (2) / Umkreisen (2)
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	de	drehen	SolidCraft assets/locales/de.json@080669c39 navbar.orbit	medium	partial catalog; catalog varies; also: Orbit (2) / Umkreisen (2)
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	de	Rundstab	SolidCraft assets/locales/de.json@080669c39 Round Bar	medium	partial catalog; one message; catalog varies; also: Flachstab (1); differs from termbase: Stange (IATE 1626172)
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	de	Konstruktion	SolidCraft assets/locales/de.json@080669c39 ui.browser_search_construction	medium	partial catalog
 31	pitch	distance between neighbouring thread crests or teeth	de	Steigung	SolidCraft assets/locales/de.json@080669c39 parts.dimension.pitch	medium	partial catalog; differs from termbase: Teilung (IATE 1136355)
@@ -23,7 +23,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	de	Verjüngung	SolidCraft assets/locales/de.json@080669c39 help.solid.cone	medium	partial catalog; one message; catalog varies; also: kegelig (2) / Formschräge (2); differs from termbase: Kegel (IATE 1629251)
 50	square	at 90 degrees; to make square	de	senkrecht	SolidCraft assets/locales/de.json@080669c39 cmd.construct.plane.square_to_line	medium	partial catalog; catalog varies; also: rechtwinklig (3) / eckig (3)
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	de	Ansatz	SolidCraft assets/locales/de.json@080669c39 cmd.plastic_boss	medium	partial catalog; catalog varies; also: Dom (2) / Zapfen (1) / Erhebung (1) / Schraubenerhöhung (1)
-53	mate	constraint between two parts in an assembly	de	Passend	SolidCraft assets/locales/de.json@080669c39 constrain.rule_mate	medium	partial catalog; x-check 2026-12-19: passend is an adjective (fitting); book row gives Verknüpfung; suggested: Verknüpfung
+53	mate	constraint between two parts in an assembly	de	passend	SolidCraft assets/locales/de.json@080669c39 constrain.rule_mate	medium	partial catalog; x-check 2026-12-19: passend is an adjective (fitting); book row gives Verknüpfung; suggested: Verknüpfung
 55	flank	side surface of a cutting edge or tooth	de	Flanke	SolidCraft assets/locales/de.json@080669c39 shaft_spline.flank_angle	medium	partial catalog; differs from termbase: Freifläche (IATE 1626702)
 57	shell	feature that hollows a solid, leaving walls of a set thickness	de	Wandung	SolidCraft assets/locales/de.json@080669c39 ui.shell	medium	partial catalog; one message; catalog varies; also: aushöhlen (3)
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	de	Flansch	SolidCraft assets/locales/de.json@080669c39 cmd.sheet_flange	medium	partial catalog; catalog varies; also: Bordscheibe (1)
@@ -47,7 +47,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 114	material	workpiece material (steel, aluminium)	de	Material	SolidCraft assets/locales/de.json@080669c39 material.editor.state	medium	partial catalog; catalog varies; also: Werkstoff (5)
 115	feature	one modelling step (extrude, hole, fillet)	de	Merkmal	SolidCraft assets/locales/de.json@080669c39 Feature	medium	partial catalog
 116	component	one part or subassembly placed in an assembly	de	Komponente	SolidCraft assets/locales/de.json@080669c39 render.pick_component	medium	partial catalog; differs from termbase: Bauteil (IATE 1628630)
-117	through	going all the way through the part	de	Durch alles	SolidCraft assets/locales/de.json@080669c39 ui.cell_grid.through_all	medium	partial catalog; one message
+117	through	going all the way through the part	de	durch alles	SolidCraft assets/locales/de.json@080669c39 ui.cell_grid.through_all	medium	partial catalog; one message
 121	flat pattern	unfolded flat shape of a sheet metal part	de	Abwicklung	SolidCraft assets/locales/de.json@080669c39 Flat Pattern	medium	partial catalog
 123	loft	solid blending through several profiles	de	Erhebung	SolidCraft assets/locales/de.json@080669c39 ui.loft	medium	partial catalog
 126	title block	box on a drawing with part name, scale, author	de	Schriftfeld	SolidCraft assets/locales/de.json@080669c39 Title block	medium	partial catalog
@@ -66,7 +66,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 158	chamfer	small angled cut that replaces a sharp edge	de	Fase	SolidCraft assets/locales/de.json@080669c39 ui.chamfer	medium	partial catalog
 159	weld	joint made by fusing metal, or weldment features	de	Schweißnaht	SolidCraft assets/locales/de.json@080669c39 cmd.weld.create	medium	partial catalog; catalog varies; also: Naht (5); differs from termbase: Schweisse (IATE 1432413)
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	de	Bohrer	SolidCraft assets/locales/de.json@080669c39 thread.drill_range	medium	partial catalog
-161	tangent	touching smoothly without a corner	de	Tangential	SolidCraft assets/locales/de.json@080669c39 Tangent	medium	partial catalog
+161	tangent	touching smoothly without a corner	de	tangential	SolidCraft assets/locales/de.json@080669c39 Tangent	medium	partial catalog
 164	zero	reference point the program measures from	de	Nullpunkt	SolidCraft assets/locales/de.json@080669c39 dxf.zero	medium	partial catalog; one message
 167	limits	maximum travel of the machine axes	de	Grenze	SolidCraft assets/locales/de.json@080669c39 Limits	medium	partial catalog
 168	bend	curved fold in sheet metal	de	Biegung	SolidCraft assets/locales/de.json@080669c39 Bend	medium	partial catalog
@@ -77,11 +77,11 @@ rank	term	meaning	language	native_term	source	confidence	note
 181	projection	method of placing views (first or third angle)	de	Projektion	SolidCraft assets/locales/de.json@080669c39 ui.projection_of_new_drawings	medium	partial catalog
 192	tolerance	allowed deviation of the computed path or of a dimension	de	Toleranz	SolidCraft assets/locales/de.json@080669c39 Tolerance	medium	partial catalog; differs from termbase: Maßtoleranz (IATE 1628602)
 193	sweep	move a profile along a path to make a solid	de	Pfadaustragung	SolidCraft assets/locales/de.json@080669c39 ui.sweep	medium	partial catalog
-194	extrude	sweep a sketch profile straight to make a solid	de	Extrudieren	SolidCraft assets/locales/de.json@080669c39 ui.extrude	medium	partial catalog
+194	extrude	sweep a sketch profile straight to make a solid	de	extrudieren	SolidCraft assets/locales/de.json@080669c39 ui.extrude	medium	partial catalog
 196	teeth	cutting edges of a tool, or the teeth of a gear	de	Zahn	SolidCraft assets/locales/de.json@080669c39 shaft_spline.module_help	medium	partial catalog; differs from termbase: Verzahnung (IATE 1136375)
 197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	SolidCraft assets/locales/de.json@080669c39 shaft_spline.hub	medium	partial catalog
 198	shaft	rotating cylindrical machine element	de	Welle	SolidCraft assets/locales/de.json@080669c39 shaft_spline.make_shaft	medium	partial catalog
-200	trim	cut curves or surfaces back to an intersection	de	Trimmen	SolidCraft assets/locales/de.json@080669c39 ui.trim	medium	partial catalog; catalog varies; also: zuschneiden (4) / kürzen (2)
+200	trim	cut curves or surfaces back to an intersection	de	trimmen	SolidCraft assets/locales/de.json@080669c39 ui.trim	medium	partial catalog; catalog varies; also: zuschneiden (4) / kürzen (2)
 201	chord	straight segment approximating an arc	de	Sehne	SolidCraft assets/locales/de.json@080669c39 Chord length	medium	partial catalog
 202	construction line	helper line not used to build geometry	de	Konstruktionslinie	SolidCraft assets/locales/de.json@080669c39 cmd.sketch.construction_line	medium	partial catalog
 204	sheet metal	parts made by bending flat sheet	de	Blech	SolidCraft assets/locales/de.json@080669c39 Sheet Metal	medium	partial catalog
@@ -100,7 +100,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Zylindersenkung	SolidCraft assets/locales/de.json@080669c39 ui.counterbore	medium	partial catalog; catalog varies; also: Senkung (1)
 255	center mark	cross marking the centre of a circle on a drawing	de	Mittelpunktmarkierung	SolidCraft assets/locales/de.json@080669c39 Center Mark	medium	partial catalog
 256	corner relief	extra material removed at inside corners for clearance	de	Eckenentlastung	SolidCraft assets/locales/de.json@080669c39 Corner Relief	medium	partial catalog; catalog varies; also: Eckfreistellung (1)
-258	revolve	turn a sketch profile around an axis to make a solid	de	Drehen	SolidCraft assets/locales/de.json@080669c39 ui.revolve	medium	partial catalog; catalog varies; also: Rotation (3)
+258	revolve	turn a sketch profile around an axis to make a solid	de	drehen	SolidCraft assets/locales/de.json@080669c39 ui.revolve	medium	partial catalog; catalog varies; also: Rotation (3)
 262	callout	note with a symbol or value pointing to a feature	de	Bohrungsangabe	SolidCraft assets/locales/de.json@080669c39 Hole Callout	medium	partial catalog
 264	cosmetic thread	thread shown only in drawings, not modelled	de	kosmetisches Gewinde	SolidCraft assets/locales/de.json@080669c39 help.solid.thread	medium	partial catalog; one message
 273	pitch circle	reference circle of a gear where teeth mesh	de	Teilkreis	SolidCraft assets/locales/de.json@080669c39 shaft_spline.thinning_help	medium	partial catalog; catalog varies; also: Lochkreis (1)
@@ -110,6 +110,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 285	roughness	measure of fine surface texture (Ra)	de	Rauheit	SolidCraft assets/locales/de.json@080669c39 appearance.roughness	medium	partial catalog
 292	pinion	the smaller gear of a pair	de	Ritzel	SolidCraft assets/locales/de.json@080669c39 coupling.pinion	medium	partial catalog
 293	section view	view of the part cut by a plane	de	Schnittansicht	SolidCraft assets/locales/de.json@080669c39 Section View	medium	partial catalog
-294	unfold	lay a bent sheet metal part flat	de	Entfalten	SolidCraft assets/locales/de.json@080669c39 cmd.sheet_unfold	medium	partial catalog; one message; catalog varies; also: Abwicklung (1)
+294	unfold	lay a bent sheet metal part flat	de	entfalten	SolidCraft assets/locales/de.json@080669c39 cmd.sheet_unfold	medium	partial catalog; one message; catalog varies; also: Abwicklung (1)
 296	bend radius	inside radius of a sheet metal bend	de	Biegeradius	SolidCraft assets/locales/de.json@080669c39 Bend Radius	medium	partial catalog
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	Senkung	SolidCraft assets/locales/de.json@080669c39 ui.countersink	medium	partial catalog

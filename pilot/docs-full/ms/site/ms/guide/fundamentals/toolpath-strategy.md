@@ -1,6 +1,6 @@
 +++
 title = "Strategi laluan mata alat"
-description = "Larikan kasar suai dan konvensional, pengisaran potong bawah dan mengisar ke atas, strategi penyudahan dan pemesinan baki."
+description = "Larikan kasar suai dan konvensional, pengisaran potong bawah dan mengisar ke atas, strategi kemasan akhir dan pemesinan baki."
 weight = 3
 +++
 
@@ -16,9 +16,9 @@ weight = 3
 
 **Larikan kasar suai (sentuhan malar)** membentuk laluan alat supaya sentuhan mata alat kekal hampir dengan had yang ditetapkan di semua tempat, menggunakan arka dan bukannya belokan tajam. Oleh sebab bebannya stabil, ia membolehkan pemotongan paksi yang lebih dalam dan kadar suapan yang lebih tinggi, serta menyebarkan haus di sepanjang keseluruhan panjang bahagian pemotong pada mata alat.
 
-**Pengisaran potong bawah berbanding mengisar ke atas.** Dalam pengisaran potong bawah, mata alat berputar searah dengan hantaran pada titik sentuhan: tatal bermula tebal dan berakhir nipis. Ia biasanya memberikan kemasan yang lebih baik dan kurang geseran, serta menarik mata alat ke dalam potongan, jadi ia memerlukan mesin tanpa tindak balas (backlash). Pengisaran secara mengisar ke atas bermula nipis dan berakhir tebal, dan menolak mata alat menjauh. Larikan kasar pada kerak permukaan yang keras kadangkala lebih sesuai dengan cara ini. Mengisar bawah ialah pilihan lalai yang biasa.
+**Pengisaran potong bawah berbanding mengisar ke atas.** Dalam pengisaran potong bawah, mata alat berputar searah dengan hantaran pada titik sentuhan: serpihan bermula tebal dan berakhir nipis. Ia biasanya memberikan kemasan yang lebih baik dan kurang geseran, serta menarik mata alat ke dalam potongan, jadi ia memerlukan mesin tanpa tindak balas (backlash). Pengisaran secara mengisar ke atas bermula nipis dan berakhir tebal, dan menolak mata alat menjauh. Larikan kasar pada kerak permukaan yang keras kadangkala lebih sesuai dengan cara ini. Mengisar bawah ialah pilihan lalai yang biasa.
 
-**Memilih strategi penyudahan mengikut permukaan.** Dinding curam sesuai dengan laluan yang mengikut aras Z tetap (waterline). Kawasan landai dan rata sesuai dengan laluan yang mengikut permukaan secara raster, kerana pada laluan waterline jarak antara laluan bertambah apabila permukaan menjadi lebih rata. Permukaan dasar sesuai dengan satu larikan rata. Kebanyakan bahagian 3D memerlukan kedua-duanya: belah mengikut kecerunan, supaya setiap strategi membuat pemotongan pada permukaan yang sesuai dengannya.
+**Memilih strategi kemasan akhir mengikut permukaan.** Dinding curam sesuai dengan laluan yang mengikut aras Z tetap (waterline). Kawasan landai dan rata sesuai dengan laluan yang mengikut permukaan secara raster, kerana pada laluan waterline jarak antara laluan bertambah apabila permukaan menjadi lebih rata. Permukaan dasar sesuai dengan satu larikan rata. Kebanyakan bahagian 3D memerlukan kedua-duanya: belah mengikut kecerunan, supaya setiap strategi membuat pemotongan pada permukaan yang sesuai dengannya.
 
 **Pemesinan baki.** Selepas mata alat yang besar, bahan tertinggal di selekoh dan kawasan sempit. Operasi kemudian dengan mata alat yang lebih kecil boleh dihadkan kepada kawasan tersebut sahaja dan bukannya memotong semula semuanya.
 

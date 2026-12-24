@@ -171,7 +171,8 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
 
 def check(out: Path) -> list[str]:
     folder = out / "docs"
-    pages = sorted(folder.rglob("*.html"))
+    # The glossary is no translated page: it has its own script and check (glossary_page.py --check, CamCraftLabs#1225).
+    pages = sorted(p for p in folder.rglob("*.html") if p.parent != folder / "glossary")
     if not pages:
         return [f"{folder}: no docs page"]
     cache: dict = {}

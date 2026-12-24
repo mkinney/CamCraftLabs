@@ -32,7 +32,7 @@ fn covered(f: &Face) -> Option<f64> {
         t0 = t0.min(dot(*v, a));
         t1 = t1.max(dot(*v, a));
     }
-    (t1 - t0 > 1e-6 && r > 0.0).then(|| f.area / (r * (t1 - t0)))
+    (t1 - t0 > 1e-6 && r > 0.0).then_some(f.area / (r * (t1 - t0)))
 }
 
 /// One measured place: its faces, the value and a point.

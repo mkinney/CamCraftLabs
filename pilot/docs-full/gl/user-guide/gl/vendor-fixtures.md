@@ -32,7 +32,7 @@ O modelo debe asentar coa súa cara de montaxe cara abaixo, sobre a mesa da máq
 ## 4. Colóqueo na máquina
 
 1. Abra **Setup > Setups**, busque o útil de suxeición na sección **Fixtures** e escolla **Locate part…** na súa fila.
-2. Escolla de unha a tres constricións: unha cara ou un vértice da peza e despois a cara ou o vértice do útil de suxeición sobre o que asenta. As constricións habituais son un fondo, unha gadoupa fixa e un tope (tres puntos, 3-2-1).
+2. Escolla de unha a tres restricións: unha cara ou un vértice da peza e despois a cara ou o vértice do útil de suxeición sobre o que asenta. As restricións habituais son un fondo, unha gadoupa fixa e un tope (tres puntos, 3-2-1).
 3. Se é necesario, indique un desprazamento en milímetros ou un xiro en graos e despois escolla **Apply locate**. CamCraft rexeita unha colocación que meta a peza dentro do útil de suxeición e di por que.
 4. A mesma colocación pódese iniciar desde a fila **Locate in fixture** da peza na páxina do modelo.
 

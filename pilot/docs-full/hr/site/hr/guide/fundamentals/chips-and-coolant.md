@@ -14,7 +14,7 @@ weight = 5
 
 **Strugotina mora izaći iz reza.** Strugotina koja ostane u dubokom džepu ili utoru ponovno se reže. To zagrijava oštricu, oštećuje površinu i može zaglaviti alat. Rizik raste s dubinom, kod uskih utora (gdje strugotina nema kamo otići) i kod ljepljivih materijala.
 
-**Duboki džepovi i utori.** Režite u koracima ograničene dubine umjesto cijelom duljinom rezne oštrice. U utoru strugotina može izaći samo kroz žlijeb alata, stoga upotrijebite lakši rez, manju dubinu po koraku ili alat s manjim brojem zubi.
+**Duboki džepovi i utori.** Režite u koracima ograničene dubine umjesto cijelom duljinom rezne oštrice. U utoru strugotina može izaći samo kroz spiralni žlijeb alata, stoga upotrijebite lakši rez, manju dubinu reza ili alat s manjim brojem zubi.
 
 **Bušenje u koracima.** U dubokoj rupi svrdlo se između koraka djelomično ili potpuno izvlači kako bi se uklonila strugotina i kako bi rashladno sredstvo moglo doći do vrha. Rupi dubljoj od nekoliko promjera to je obično potrebno.
 

@@ -69,6 +69,12 @@ impl Pair {
         ([along[1] - along[0], up[1] - up[0]], *area)
     }
 
+    /// Where the two faces lie opposite each other: along the jaws (`normal` x the tool direction),
+    /// along the tool, and the two faces along `normal`, the second one first.
+    pub(crate) fn place(&self) -> [[f64; 2]; 3] {
+        [self.meet.along, self.meet.up, self.ends]
+    }
+
     /// The pair with what lies between its faces, which takes a look at every triangle of the part.
     fn measured(mut self, brep: &Brep, d: V) -> Pair {
         let along = unit(cross(self.normal, d));

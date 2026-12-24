@@ -28,9 +28,9 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 {{ <icon name="op-waterjet-profile" /> }} ![Pandangan atas pergerakan jet dari titik penembusan dalam sisa, di sepanjang gerakan masuk berbentuk lengkok dan mengelilingi profil luar kepingan.](../../../operation-paths.svg#WaterjetProfile)
 
-**Untuk:** memotong bahagian keluar daripada kepingan rata: satu potongan telus bagi setiap kontur, dengan alur potongan (kerf) diofset ke sebelah buangan, gerakan masuk yang bermula dalam sisa, dan lubang dipotong sebelum garis bentuk yang membebaskan bahagian itu.
+**Untuk:** memotong bahagian keluar daripada kepingan rata: satu potongan tembus bagi setiap kontur, dengan alur potongan (kerf) diofset ke sebelah buangan, gerakan masuk yang bermula dalam sisa, dan lubang dipotong sebelum garis bentuk yang membebaskan bahagian itu.
 
-**Pilihan:** kontur tertutup dan larian terbuka yang hendak dipotong, pada tab Geometry. Tanpa pilihan, ia memotong siluet telus model.
+**Pilihan:** kontur tertutup dan larian terbuka yang hendak dipotong, pada tab Geometry. Tanpa pilihan, ia memotong siluet tembus model.
 
 | Tab | Tetapan | Lalai |
 |---|---|---|
@@ -46,7 +46,7 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 | Kadar suapan | Kadar suapan potongan | 100 |
 | Kadar suapan | Masa penembusan / Lengah pelelas | 1 / 0 |
 
-**Lebar potongan (kerf).** Laluan itu ialah pusat jet: setiap gerakan pemotongan berada pada jarak separuh lebar potongan (kerf) dari bahagian, di sebelah sisa. Satu potongan telus dibuat pada permukaan atas kepingan; tiada langkah kedalaman.
+**Lebar potongan (kerf).** Laluan itu ialah pusat jet: setiap gerakan pemotongan berada pada jarak separuh lebar potongan (kerf) dari bahagian, di sebelah sisa. Satu potongan tembus dibuat pada permukaan atas kepingan; tiada langkah kedalaman.
 
 **Jambatan penahan.** **Hold with tabs** meninggalkan celah tidak dipotong selebar **Tab width** yang menahan bahagian di dalam kepingan. **Automatic tabs** meletakkan sebilangan jambatan penahan, atau satu jambatan pada setiap jarak selang, secara sekata di sekeliling setiap kontur luar, jauh daripada bucu tajam. Dengan jarak selang, tiada potongan antara dua jambatan yang lebih panjang daripada jarak selang itu: jika sesuatu jambatan mesti dialihkan dari bucu, CamCraft menambah satu jambatan lagi. Kedudukan jambatan menahan kontur yang paling hampir dengan X, Y kedudukan itu. Tindihan tetapan kontur memberikan jambatan automatik tersendiri kepada kontur yang paling hampir dengan titiknya, atau tiada langsung. **Suppress an automatic tab** (tab Passes) menggugurkan jambatan automatik yang paling hampir dengan titik yang anda berikan, dalam lingkungan lebar jambatan ditambah jejari alur potongan, supaya jambatan itu tidak dibuat; jambatan lain kekal di tempatnya. Titik yang tidak merujuk kepada mana-mana jambatan automatik, atau dua titik yang merujuk kepada jambatan yang sama, ditolak dengan menyebut namanya. MCP `edit_operation` menetapkan senarai itu dengan `{"tabs": {"suppress": [[x, y]]}}`. **Automatic tabs start offset** (tab Passes) mengalihkan jambatan automatik pertama setiap kontur sejauh nilai ini di sepanjang potongannya dari tengah tepi yang paling panjang; jambatan lain mengikutinya, bilangannya kekal, dan ofset itu berpusing mengelilingi kontur. 0 (nilai lalai) meletakkan jambatan di tempat asalnya seperti biasa. MCP `edit_operation` menetapkannya dengan `{"tabs": {"start_offset": 10}}`.
 

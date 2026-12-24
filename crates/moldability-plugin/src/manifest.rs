@@ -23,12 +23,16 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// `docs/plugins.md`, "View commands"). `file.export_step` is in the `file` command group, the
 /// only group asked for. `model.edges` reads the direction of a picked edge (CamCraftLabs#570).
 /// **Make mold** (CamCraftLabs#576) runs the commands of `mold make`'s script
-/// (`mold::make_script::COMMANDS` but `solid.draft`, which is above).
-pub const COMMANDS: [&str; 16] = [
+/// (`mold::make_script::COMMANDS` but `solid.draft`, which is above). `file.export` rates a
+/// design whose fixture bodies (CamCraftLabs#1085) are left out of the check and Make mold.
+/// `model.mesh` is read by `check-part`, which writes no STEP file.
+pub const COMMANDS: [&str; 18] = [
     "inspect.measure",
     "file.export_step",
+    "file.export",
     "model.faces",
     "model.edges",
+    "model.mesh",
     "select.set",
     "view.fit",
     "solid.draft",
@@ -56,8 +60,13 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
 /// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
 /// panel calls, as its Export report button does (CamCraftLabs#574).
-pub const ENTRIES: [(&str, &str, &str); 8] = [
+pub const ENTRIES: [(&str, &str, &str); 9] = [
     ("check", "entry.check.title", "entry.check.text"),
+    (
+        "check-part",
+        "entry.check-part.title",
+        "entry.check-part.text",
+    ),
     (
         "export-report",
         "entry.export-report.title",
@@ -103,6 +112,19 @@ fn fix_schema() -> Value {
     }})
 }
 
+/// The parameters of `check-part` (check_part.rs). They are for a caller, not for a dialog.
+fn part_schema() -> Value {
+    json!({"type": "object", "additionalProperties": false, "properties": {
+        "process": {"type": "string", "title": t("field.process")},
+        "material": {"type": "string", "title": t("field.material")},
+        "pull": {"type": "string", "title": t("field.pull")},
+        "parting": {"type": "number", "title": t("field.check_part.parting")},
+        "side_actions": {"type": "string", "title": t("field.side_actions")},
+        "bodies": {"type": "array", "items": {"type": "string"},
+                   "title": t("field.check_part.bodies")}
+    }})
+}
+
 fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
 }
@@ -115,6 +137,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "check", "effect": "edit", "job": true,
          "input_schema": named("check", options::check_schema()?)?,
          "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
+        // For other plugins (check_part.rs): read-only, with no button on the Model tab.
+        json!({"name": "check-part", "effect": "read", "job": true, "model_group": false,
+         "input_schema": named("check-part", part_schema())?}),
         // Checks again and writes the shop report to the approved folder (CamCraftLabs#574).
         json!({"name": "export-report", "effect": "edit", "job": true,
          "input_schema": named("export-report", event_schema())?}),

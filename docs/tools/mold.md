@@ -8,6 +8,7 @@ Checks a part (STEP, SolidCraft design or reader `.json`, read as machinability 
 cargo build --release -p mold
 target/release/mold check data/mold/parts/strip.step --material pp
 target/release/mold check data/mold/parts/draft.step --draft-script draft.json   # the offered draft as SolidCraft steps
+target/release/mold air data/mold/examples/blind-pocket.brep.json   # the air that a silicone mold traps (CamCraftLabs#961)
 target/release/mold mcp      # MCP server on stdio, tool check_part
 target/release/mold render data/mold/parts/boss.brep.json --page --machine pim-150a --material ps > boss.html
                              # one static page: findings marked on the part, the mold pieces (CamCraftLabs#237)
@@ -30,3 +31,4 @@ Message catalog and contributor checks: [Mold check messages](mold-check-catalog
 
 [Silicone grade reference](silicone-grade-data.md): grade-specific Mold Star
 properties for material comparison and downloadable source records.
+- `mold stretch PART` gives the least stretch that lets a one-piece silicone mold come straight off the part, beside the silicone's elongation at break: [mold stretch](mold-stretch.md).

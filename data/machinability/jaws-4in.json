@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "The sizes of our 4 in vise jaws (CamCraftLabs#1085), in mm, as the machinability plugin draws them around a part. The sizes are those of the 4 in jaws in mkinney/cam-tools-and-fixtures (fixtures/models: the soft step jaws, the V jaws and the plastic-face jaws drawn in SolidCraft); the plugin draws the jaws itself from these numbers, and leaves out the screw holes and the plastic faces (they never face the part and change no grip). `vh_z` is the model's height of the horizontal V's bottom line, midway between the counterbore top and the jaw top: (0.69 in + 5/8 in / 2 + 1.75 in) / 2. `color` and `opacity` are the jaws' colour and see-through in SolidCraft.",
+  "source": "mkinney/cam-tools-and-fixtures, fixtures/models (builder/jaws4in.py and its README): our own 4 in vise jaws, drawn in SolidCraft from published vise sizes",
+  "jaw_w": 101.6,
+  "jaw_h": 44.45,
+  "jaw_t": 38.1,
+  "step_h": 6.35,
+  "step_d": 6.35,
+  "relief_r": 1.5875,
+  "v_angle_deg": 90.0,
+  "vh_d": 6.35,
+  "vv_d": 12.7,
+  "v_relief_r": 1.5875,
+  "vh_z": 34.957,
+  "color": "#9aa4ae",
+  "opacity": 0.5
+}

@@ -29,7 +29,7 @@ Meka čeljust može se zasnovati na jednoj od devet standardnih predložaka: za 
 
 ![Ugrađeni škripac od šest inča drži pripremak na paralelnim letvama, a putanje alata za čeonu i konturnu obradu zaobilaze čeljusti](../../../images/guide/workholding-vise-toolpath.png)
 
-Isti dijalog dodaje steznu glavu za strug: steznu glavu s 3 čeljusti, steznu glavu s 4 čeljusti ili steznu glavu s elastičnom čahurom. Kada je **Fit to the stock** označeno, stezna glava steže okrugli pripremak postavke, s čelom na donjoj strani pripremka; to polje je pri otvaranju već označeno kada je pripremak okrugao. Stezna glava s čeljustima ima još dvije mogućnosti izbora:
+Isti dijalog dodaje steznu glavu za strug: steznu glavu s 3 čeljusti, steznu glavu s 4 čeljusti ili steznu glavu sa steznom čahurom. Kada je **Fit to the stock** označeno, stezna glava steže okrugli pripremak postavke, s čelom na donjoj strani pripremka; to polje je pri otvaranju već označeno kada je pripremak okrugao. Stezna glava s čeljustima ima još dvije mogućnosti izbora:
 
 - **Grip**: **Outside** (čeljusti se stežu na obradak) ili **Inside (in a bore)** (čeljusti se šire u provrt obratka; promjer stezanja je promjer tog provrta, a čeljusti se od njega pružaju prema unutra). Unutrašnje stezanje postavlja se prema položaju, jer pripremak ne navodi svoj provrt.
 - **Step height** i **Step depth**: stepenaste čeljusti. Obradak naliježe na stepenicu, pa se čelo prilagođene stezne glave nalazi ispod pripremka za visinu stepenice. Za ravne čeljusti ostavite obje vrijednosti na 0.
@@ -50,7 +50,7 @@ Postavite steznu napravu u njenom redu pomoću **Place…** (X, Y, Z i zakret ok
 
 Stezna glava je ugrađeni pribor (gore) ili uvezena stezna naprava odnosno stezna naprava iz biblioteke. Ostavite **Fixed (does not turn with the part)** isključeno za steznu glavu, koja se okreće zajedno s dijelom. Uključite ga za konjić ili radni sto, koji miruje dok obrtna osa ili obrtni sto okreće dio i koji se provjerava u koordinatnom sistemu mašine.
 
-Postavka za strug ili glodačko-strugarski centar (s pogonjenim alatima) ima i **Workholding max rpm** na stranici Setups (**Apply rpm** / **Clear rpm**), nazivni maksimum stezne glave ili elastične čahure za stezanje obratka. Ta granica se primjenjuje ovako:
+Postavka za strug ili glodačko-strugarski centar (s pogonjenim alatima) ima i **Workholding max rpm** na stranici Setups (**Apply rpm** / **Clear rpm**), nazivni maksimum stezne glave ili stezne čahure za stezanje obratka. Ta granica se primjenjuje ovako:
 
 - Konstantna brzina rezanja (G96) ograničava se na najniži od maksimuma mašine, alata i stezne naprave za stezanje obratka.
 - Operaciju s konstantnim brojem obrtaja (G97) iznad te granice postprocesor odbija i nikad je prešutno ne ograničava: rez je planiran s tim brojem obrtaja, pa ispravku morate napraviti vi.
@@ -66,7 +66,7 @@ CamCraft nema model vakuumskog stola ni stola s lamelama. Za ravni lim ili ploč
 
 ## Druge postavke
 
-**New setup** s uključenom opcijom **Carry stock and WCS over** kopira pripremak i nultu tačku obratka; ponovo postavite kopiju da opišete ponovno stezanje. Postavka čiji je izvor pripremka ono što je ranija postavka ostavila provjerava svoje stezne naprave u odnosu na to preneseno tijelo. Čeljust škripca ili stega koja se nalazi unutar materijala koji je ranija postavka ostavila odbija se: stezna naprava postavke "stands inside the stock carried from" (stoji unutar pripremka prenesenog iz) ranije postavke, pa pomjerite steznu napravu ili ponovo provjerite stezanje.
+**New setup** s uključenom opcijom **Carry stock and WCS over** kopira pripremak i nultu tačku radnog predmeta; ponovo postavite kopiju da opišete ponovno stezanje. Postavka čiji je izvor pripremka ono što je ranija postavka ostavila provjerava svoje stezne naprave u odnosu na to preneseno tijelo. Čeljust škripca ili stega koja se nalazi unutar materijala koji je ranija postavka ostavila odbija se: stezna naprava postavke "stands inside the stock carried from" (stoji unutar pripremka prenesenog iz) ranije postavke, pa pomjerite steznu napravu ili ponovo provjerite stezanje.
 
 **Fit to the stock**, **Open to stock** te uklapanja paralelnih letvi, stezne glave i modularnog škripca također koriste to preneseno tijelo. Kada je prva postavka čeono obradila gornju stranu, a druga prevrće dio na drugu stranu, škripac stoji ispod čeono obrađene strane, a čeljusti se zatvaraju na ono što se nalazi između njih. Ako je neka operacija ranije postavke zastarjela, uklapanje se odbija uz poruku koja imenuje tu operaciju: prvo je generišite ili postavite škripac zadavanjem položaja.
 

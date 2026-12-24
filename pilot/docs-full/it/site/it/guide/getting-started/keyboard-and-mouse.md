@@ -33,6 +33,8 @@ Questa pagina elenca i tasti e i gesti del puntatore che CamCraft associa oggi. 
 
 Nuovo, apri, salva, post, esci, copia, incolla ed elimina non fanno nulla mentre un campo di testo ha la tastiera, quindi una lettera digitata non apre mai una finestra di dialogo. Annulla e ripeti funzionano ovunque.
 
+Anche i tasti che modificano il documento dietro una finestra (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P e I) non hanno effetto mentre è aperta una finestra di libreria, editor, impostazioni o richiesta, come la Tool library, e la riga di stato indica quale finestra trattiene il tasto; i tasti di File (New, Open, Save, Post, Quit) continuano a funzionare.
+
 ## Finestre e richieste di conferma
 
 Escape chiude la finestra in cima a una pila: **Tips**, **Keyboard shortcuts**, **Panel setups**, l'immissione **Set API key** e finestre simili. Una pressione chiude una sola finestra, mai quella sottostante, ed Escape attende finché è aperta una richiesta di conferma. La chiusura dell'immissione **Set API key** non memorizza nulla.
@@ -160,4 +162,4 @@ Per queste funzioni oggi nell'app non esiste alcuna assegnazione a tastiera o mo
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

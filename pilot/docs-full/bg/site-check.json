@@ -1,0 +1,286 @@
+{
+ "commit": "2a9f5cb0f731be03da2670b3dbdc9f84cbf27062",
+ "languages": {
+  "bg": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 1644,
+    "ok": 1427,
+    "other_sense": 163,
+    "violations": [
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "f25bda2179b5f154",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "1e29aa6053c18a2b",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "834278b6a930cc66",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "24cc337a4c0f49a2",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "9238f380c699927c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "d9bb6b8a02cd2485",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4c2fadb533901aa2",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "d3c6b09c59159f0f",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "3d85669d51e6d426",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "31735ad502e81d7f",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "bd79bdf1de140bca",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2fa7aa67b84747a9",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "f3c01d4e86fd8c94",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "bb14104363ecec88",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "9338a482bfa99724",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "e8de5fbcc4729470",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "cba8d54340cce746",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "4670dddd059e7d4b",
+      "term": "contour"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "05786fb118244a8d",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "2fab5da858dfb01e",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "056d9637b3e5d0ab",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "9233efdb27bb5a26",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "39f9e1cd9d622818",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "e9060d78ffeec60e",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e49a9dd92fd95462",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "34e33eb7c2d21bb5",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9d3bcef0125c0a5c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e30b908c66294be9",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a18356b442f1c8ce",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2ec17b3945effd48",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6e2df2831990038",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d5a3c854d7cb1ad4",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5a11a5be565035f9",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "32bfe6410ea3dc53",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5b086979f8bbeb99",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5e0c664ecd958491",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "da320e8f344edf69",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "3f9ceee688ce7e6a",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d356c24d96262b60",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d267b54852055c7b",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "481847bdfcbe02c3",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "fb99e07c77c4ff6b",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "67db7e8495228a70",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "ca98eee57338e26f",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c0bf4e02d1f8bd9",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e43a951767aa378c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "bf3e9511b3cfe5cb",
+      "term": "rapid"
+     }
+    ]
+   }
+  }
+ }
+}

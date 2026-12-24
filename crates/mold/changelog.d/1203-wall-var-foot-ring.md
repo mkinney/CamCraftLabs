@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a low foot ring under a cup for a wall, also with a fillet between floor and wall, and finds the rim of a wheel also with a rib close beside it (CamCraftLabs#1203). On a shallow tray, whose wall stands at most 1.5 times as high over the floor as it is thick, the width of the ring can still be reported.

@@ -84,7 +84,7 @@ Tipke sa strelicama te tipke PageUp i PageDown djeluju samo kada je pokazivač i
 
 Redci Orbitiranje i Pomicanje pogleda opisuju vlastito mapiranje miša programa CamCraft, koje je zadano. Da biste promijenili što rade srednja i desna tipka, otvorite **Settings > Navigation** i odaberite **Mouse mapping**: Fusion, Onshape, SolidWorks, Creo, CATIA, NX, Inventor, Alias, Maya, Blender, Tinkercad, OpenSCAD, FreeCAD ili HFSS. Popis je isti kao u programu SolidCraft, pa oba programa mogu koristiti isto mapiranje. Redak ispod popisa opisuje što miš radi, a redak s uputama u pogledu prati mapiranje. Povlačenje lijevom tipkom orbitira u svakom mapiranju, osim ako mapiranje tom povlačenju uz pritisnutu tipku Shift ili Alt dodjeljuje drugu radnju. Odabir se pamti za vas, a ne u projektu.
 
-Gumbi Orbit, Pan i Zoom uključuju i zadržavaju funkciju za **fizički miš**. Ta funkcija preuzima povlačenje mišem bilo kojom tipkom miša. Izravni dodir i geste na preciznoj dodirnoj podlozi ne koriste tu zadržanu funkciju miša.
+Gumbi Orbit, Pan i Zoom uključuju i zadržavaju alat za **fizički miš**. Taj alat preuzima povlačenje mišem bilo kojom tipkom miša. Izravni dodir i geste na preciznoj dodirnoj podlozi ne koriste taj zadržani alat miša.
 
 Običan klik na prazan prostor u načinu rada s modelom poništava odabir. Desni klik u prozoru prikaza ne otvara izbornik; njime počinje povlačenje desnom tipkom prema mapiranju miša (zadano je pomicanje pogleda), pa desni klik bez pomaka ne radi ništa.
 
@@ -96,7 +96,7 @@ Na preciznoj dodirnoj podlozi u sustavu Windows pomicanje s dva prsta pomiče po
 
 Dok gesta traje, redak s uputama u pogledu prikazuje upravljanje dodirom ili dodirnom podlogom umjesto upravljanja mišem ("Touch: tap pick · 1 finger orbit · 2 fingers pan · pinch zoom"). Ti pokreti mijenjaju samo pogled: nisu koraci za poništavanje.
 
-Zadržana funkcija miša ne mijenja te radnje dodirom i dodirnom podlogom. Kotačić miša čiji ulaz stiže kao pomicanje po retcima ili stranicama zadržava radnju Zoom miša. Izravni dodir upravlja unosom dok su prsti na zaslonu, pa emulirano pomicanje kotačićem ne može dodati drugo pomicanje pogleda ili zumiranje.
+Zadržani alat miša ne mijenja te radnje dodirom i dodirnom podlogom. Kotačić miša čiji ulaz stiže kao pomicanje po retcima ili stranicama zadržava radnju Zoom miša. Izravni dodir upravlja unosom dok su prsti na zaslonu, pa emulirano pomicanje kotačićem ne može dodati drugo pomicanje pogleda ili zumiranje.
 
 ## Pomicanje i rotiranje pomoću šipke prozora prikaza
 

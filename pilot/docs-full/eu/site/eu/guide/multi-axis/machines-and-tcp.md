@@ -1,6 +1,6 @@
 +++
 title = "Makinak, zinematika eta TCP"
-description = "Mahai-mahai, buru-buru eta inklinazio-buruko makinak, zein ardatz-muga aplikatzen diren, eta post bakoitzak zer egiten duen inklinazioa duten mugimenduekin."
+description = "Mahai-mahai, buru-buru eta inklinazio-buruko makinak, zein ardatz-muga aplikatzen diren, eta postprozesatzaile bakoitzak zer egiten duen inklinazioa duten mugimenduekin."
 weight = 1
 +++
 
@@ -27,33 +27,33 @@ Makina-fitxategiaren `parts` zuhaitzak ardatz guztiak adierazten ditu, mugitzen 
 Zergatik den garrantzitsua:
 
 - **Irismena.** Makinaren egiaztapenak ebatzitako ardatz birakarien angeluak haien ibiltarteen arabera ebaluatzen ditu, eta mugimendu linealak beren ibiltarteen arabera.
-- **Zer muga aplikatzen diren.** Ardatz birakari bakarra X inguruan duen makina erremintaren ardatzaren bidez ebaluatzen da: adierazitako pose bat, adibidez A0 B180, haren A180 gisa irakurtzen da. Onartutako kate baterako, A X inguruan eta B Y inguruan duena, CamCraft-ek junturen angeluak makina-fitxategiak adierazten duen hurrenkeran ebazten ditu. Postprozesadoreak, ibiltarte-egiaztapenak eta erreprodukzioak soluzio bera erabiltzen dute.
+- **Zer muga aplikatzen diren.** Ardatz birakari bakarra X inguruan duen makina erremintaren ardatzaren bidez ebaluatzen da: adierazitako pose bat, adibidez A0 B180, haren A180 gisa irakurtzen da. Onartutako kate baterako, A X inguruan eta B Y inguruan duena, CamCraft-ek junturen angeluak makina-fitxategiak adierazten duen hurrenkeran ebazten ditu. Postprozesatzaileak, ibiltarte-egiaztapenak eta erreprodukzioak soluzio bera erabiltzen dute.
 - **Singulartasunak eta adar-aldaketak.** Onartutako A/B ebazleak junturen aurreko egoerari eusten dio, eta adar-jauzi bat eskatzen duen ebaketa-mugimendua ukatzen du. Hau ez da zenbakizko kontrol guztien ardatz birakarien dinamikaren eredu bat. Probatu programa zenbakizko kontrolaren simulazioan eta egiaztatu makinaren benetako mugak.
 
 ## TCP, RTCP eta TCPrik eza
 
 TCP (RTCP edo TCPM ere deitua) zenbakizko kontrolaren modu bat da: programatutako puntua erremintaren punta da, eta kontrolak ardatz linealak mugitzen ditu punta ibilbidean mantentzeko, ardatz birakariak biratzen diren bitartean. Modu hori gabe, programak konpentsazio-mugimendu linealak eduki behar ditu. `tormach.cps` eta `haas.cps` postek mugimendu horiek kalkulatzen dituzte X inguruko A mahai baterako. `mach4.cps` postak indexatutako AC trunnion lana onartzen du; ardatz birakarien aldibereko mugimendua ukatzen du.
 
-Postprozesadoreak `machine.rtcp` irakurtzen du makina-fitxategitik (egiazkoa da ardatz birakari batek Z-tik kanpoko norabide bat adierazten duenean) eta honako hau egiten du:
+Postprozesatzaileak `machine.rtcp` irakurtzen du makina-fitxategitik (egiazkoa da ardatz birakari batek Z-tik kanpoko norabide bat adierazten duenean) eta honako hau egiten du:
 
 | Postprozesatu | Inklinazioa duten mugimenduak |
 |---|---|
 | `fanuc.cps` | `machine.rtcp` egiazkoa denean, `G43.4 H<tool>` aktibatzen du behin erreminta bakoitzeko, eta ardatz birakarien hitzak modu modalean idazten ditu. Honako hauek ukatzen ditu (abisu zenbatua, postprozesua blokeatuta): inklinazio bat, makinak inklinazioa ematen duen ardatz birakaririk ez duenean; makinak ardatz birakaririk adierazten ez duen letra bat; inklinazio bat ziklo finkoen talde baten barruan; eta -X norabidean adierazitako ardatz birakari bakar bat. |
-| `doosan-dnm.cps` | `G43.4` bide bera, `machine.rtcp` egiazkoa denean. Faltsua denean, TCPrik gabeko bide batek A mahai bat bakarrik indexatzen du: makinak edo postaren aukerek deklaratutako kodeak behar ditu ardatz birakaria blokeatzeko eta desblokeatzeko, eta B edo C hitzak ukatzen ditu. |
-| `tormach.cps` | TCPrik ez. X inguruko mahai bat eragiketen artean indexatzen da; eragiketa baten barruan biratzen den A ardatz bat `G93` moduan idazten da, postprozesadoreak kalkulatzen dituen X Y Z mugimenduekin. Ikusi [Lan indexatua](@/guide/multi-axis/indexed.md) eta [4 ardatzeko lan jarraitua](@/guide/multi-axis/continuous-4-axis.md). |
-| `haas.cps` | TCPrik ez. X inguruko A mahai bat eragiketen artean indexatzen da; eragiketa baten barruan biratzen den A ardatz bat `G93` moduan idazten da, postprozesadoreak kalkulatzen dituen X Y Z mugimenduekin; beste edozein inklinazio ukatu egiten da. Ikusi [Lan indexatua](@/guide/multi-axis/indexed.md) eta [4 ardatzeko lan jarraitua](@/guide/multi-axis/continuous-4-axis.md). |
+| `doosan-dnm.cps` | `G43.4` bide bera, `machine.rtcp` egiazkoa denean. Faltsua denean, TCPrik gabeko bide batek A mahai bat bakarrik indexatzen du: makinak edo postprozesatzailearen aukerek deklaratutako kodeak behar ditu ardatz birakaria blokeatzeko eta desblokeatzeko, eta B edo C hitzak ukatzen ditu. |
+| `tormach.cps` | TCPrik ez. X inguruko mahai bat eragiketen artean indexatzen da; eragiketa baten barruan biratzen den A ardatz bat `G93` moduan idazten da, postprozesatzaileak kalkulatzen dituen X Y Z mugimenduekin. Ikusi [Lan indexatua](@/guide/multi-axis/indexed.md) eta [4 ardatzeko lan jarraitua](@/guide/multi-axis/continuous-4-axis.md). |
+| `haas.cps` | TCPrik ez. X inguruko A mahai bat eragiketen artean indexatzen da; eragiketa baten barruan biratzen den A ardatz bat `G93` moduan idazten da, postprozesatzaileak kalkulatzen dituen X Y Z mugimenduekin; beste edozein inklinazio ukatu egiten da. Ikusi [Lan indexatua](@/guide/multi-axis/indexed.md) eta [4 ardatzeko lan jarraitua](@/guide/multi-axis/continuous-4-axis.md). |
 | `mach4.cps` | TCPrik ez. AC mahai-mahai trunnion bat indexatzen du, neurtutako pibot-datuekin. Ardatz birakarien aldibereko mugimendua ukatzen du. |
-| `heidenhain.cps`, `mazak.cps`, `sinumerik.cps` | Inklinazioa duten mugimendu guztiak ukatzen dituzte: post hauek ez dute RTCP irteerarik. |
-| `carvera.cps` | Inklinazioa duten mugimendu guztiak ukatzen ditu: posta 3 ardatzekoa da. |
-| `fanuc-lathe.cps`, `tormach-lathe.cps` | Tornurako postak; `fanuc-lathe.cps` postak C ardatzeko motordun erreminten atalak kudeatzen ditu, eta A/B hitzak ukatzen ditu. |
+| `heidenhain.cps`, `mazak.cps`, `sinumerik.cps` | Inklinazioa duten mugimendu guztiak ukatzen dituzte: postprozesatzaile hauek ez dute RTCP irteerarik. |
+| `carvera.cps` | Inklinazioa duten mugimendu guztiak ukatzen ditu: postprozesatzailea 3 ardatzekoa da. |
+| `fanuc-lathe.cps`, `tormach-lathe.cps` | Tornurako postprozesatzaileak; `fanuc-lathe.cps` postprozesatzaileak C ardatzeko motordun erreminten atalak kudeatzen ditu, eta A/B hitzak ukatzen ditu. |
 
 Ukatutako inklinazio bat postprozesua blokeatzen duen abisu zenbatua da; beraz, ezin da isilean fitxategi batean sartu.
 
 ### Zure zenbakizko kontrolak TCPrik ez duenean
 
-Erabili makinaren benetako konfigurazioa onartzen duen post bat. TCPrik gabe, `tormach.cps` eta `haas.cps` postek X inguruko A ardatzaren lan jarraitua onartzen dute, eta `mach4.cps` postak indexatutako AC lana bakarrik onartzen du. Ez hedatu modu horiek ardatz birakarien beste antolamendu batera.
+Erabili makinaren benetako konfigurazioa onartzen duen postprozesatzaile bat. TCPrik gabe, `tormach.cps` eta `haas.cps` postprozesatzaileek X inguruko A ardatzaren lan jarraitua onartzen dute, eta `mach4.cps` postprozesatzaileak indexatutako AC lana bakarrik onartzen du. Ez hedatu modu horiek ardatz birakarien beste antolamendu batera.
 
-`doosan-dnm.cps` postaren TCPrik gabeko bidean, lehen indexazioa esplizitua da A0 denean ere, baita erreminta-aldaketa baten ondoren ere. Postak deklaratutako kodeak behar ditu ardatz birakaria blokeatzeko eta desblokeatzeko. Egiaztatu hautatutako postaren eskakizunak haren irteera erabili aurretik.
+`doosan-dnm.cps` postprozesatzailearen TCPrik gabeko bidean, lehen indexazioa esplizitua da A0 denean ere, baita erreminta-aldaketa baten ondoren ere. Postprozesatzaileak deklaratutako kodeak behar ditu ardatz birakaria blokeatzeko eta desblokeatzeko. Egiaztatu hautatutako postprozesatzailearen eskakizunak haren irteera erabili aurretik.
 
 ---
 
