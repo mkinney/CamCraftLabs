@@ -1,0 +1,157 @@
+//! The Show jaws entry of the plugin (CamCraftLabs#1085): the setup and the jaw kind it picks,
+//! the refusals in words, the status line and the reply. The geometry itself is tested in the
+//! machinability crate (crates/machinability/tests/jaws.rs).
+
+use machinability::Analysis;
+use machinability::jaws::{JawType, Sizes};
+use machinability::settings::Settings;
+use machinability_plugin::jaws::{draw, kind_word, pick, reply, status};
+use machinability_plugin::text::t;
+use serde_json::json;
+
+fn part(name: &str) -> (machinability::brep::Brep, Analysis) {
+    let path = format!(
+        "{}/../../data/machinability/parts/{name}.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let s = Settings::default();
+    let (brep, analysis) = machinability::analyze_with_brep(&path, &s).expect("analyze");
+    (brep, analysis)
+}
+
+fn sizes() -> Sizes {
+    Sizes::load().expect("the 4 in jaw sizes")
+}
+
+#[test]
+fn the_button_suggests_the_first_pair_of_jaws() {
+    // The clean block: the plan's first setup, and the vise is the first way that is a pair.
+    let (_, a) = part("plain_block");
+    assert_eq!(pick(&a, &json!({})), Ok((0, JawType::Plain)));
+    // A script may ask for another kind on the same setup.
+    assert_eq!(pick(&a, &json!({"jaws": "step"})), Ok((0, JawType::Step)));
+    assert_eq!(pick(&a, &json!({"jaws": "V"})), Ok((0, JawType::V)));
+    // The round bar stands in its V: the chuck is no pair of jaws, the V is.
+    let (_, round) = part("round_bar");
+    assert_eq!(pick(&round, &json!({})), Ok((0, JawType::V)));
+    // A null field is no ask: the suggestion fills it. An empty setup is a wrong ask.
+    assert_eq!(
+        pick(&a, &json!({"setup": null, "jaws": null})),
+        Ok((0, JawType::Plain))
+    );
+    assert!(pick(&a, &json!({"setup": ""})).is_err());
+}
+
+#[test]
+fn a_named_setup_closes_on_its_side() {
+    let (_, a) = part("plain_block");
+    let side = a.setup_plan[0].side.clone();
+    assert_eq!(pick(&a, &json!({"setup": &side})), Ok((0, JawType::Plain)));
+    // An upper-case side is the same side.
+    let upper = side.to_uppercase();
+    assert_eq!(pick(&a, &json!({"setup": upper})), Ok((0, JawType::Plain)));
+}
+
+#[test]
+fn a_bad_ask_is_refused_in_words() {
+    let (_, a) = part("plain_block");
+    match pick(&a, &json!({"jaws": "magnetic"})) {
+        Err(e) => assert!(
+            e.contains("jaws") && e.contains(t("error.jaws.badtype")),
+            "{e}"
+        ),
+        Ok(v) => panic!("magnetic jaws: {v:?}"),
+    }
+    match pick(&a, &json!({"setup": "bottom-ish"})) {
+        Err(e) => assert!(
+            e.contains("bottom-ish")
+                && e.contains(&t("error.jaws.badsetup").replace("{setup}", "bottom-ish")),
+            "{e}"
+        ),
+        Ok(v) => panic!("a setup below the part: {v:?}"),
+    }
+    match pick(&a, &json!({"setup": 3})) {
+        Err(e) => assert!(e.contains(t("error.jaws.badsetup_text")), "{e}"),
+        Ok(v) => panic!("a number as a side: {v:?}"),
+    }
+    // A part whose ways to hold are no pair of jaws: the panel lists them, the entry refuses.
+    let (_, none) = part("no_clamp");
+    if none
+        .hold_ways
+        .iter()
+        .flatten()
+        .all(|w| JawType::of_way(&w.id).is_none())
+    {
+        match pick(&none, &json!({})) {
+            Err(e) => assert_eq!(e, t("error.jaws.noway")),
+            Ok(v) => panic!("jaws where none fit: {v:?}"),
+        }
+    }
+}
+
+#[test]
+fn the_drawn_jaws_clear_the_part_and_say_what_they_cover() {
+    let s = Settings::default();
+    let (brep, a) = part("plain_block");
+    let jaws = draw(&brep, 0, JawType::Plain, &s, &sizes(), &a).expect("the jaws fit");
+    assert_eq!(jaws.kind, JawType::Plain);
+    assert_eq!(jaws.faces.len(), 2, "the two held faces");
+    assert!(machinability::jaws::overlap(&brep, &jaws).is_none());
+    let line = status(&jaws);
+    assert!(line.starts_with("plain jaws drawn on "), "{line}");
+    assert!(
+        line.contains(&format!(
+            "faces {}",
+            jaws.faces
+                .iter()
+                .map(|f| f.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
+        "{line}"
+    );
+    assert!(
+        line.ends_with(&format!(
+            "grip {} mm high, {} mm long.",
+            format_mm(jaws.grip_height),
+            format_mm(jaws.grip_length)
+        )),
+        "{line}"
+    );
+}
+
+/// A number in words as `format_mm` in jaws.rs writes it.
+fn format_mm(x: f64) -> String {
+    let s = format!("{x:.3}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+#[test]
+fn the_v_jaws_refuse_a_part_that_is_not_round_stock() {
+    let s = Settings::default();
+    let (brep, a) = part("plain_block");
+    match draw(&brep, 0, JawType::V, &s, &sizes(), &a) {
+        Ok(_) => panic!("the V jaws fit a block"),
+        Err(e) => assert_eq!(e, t("error.jaws.noround")),
+    }
+}
+
+#[test]
+fn the_reply_names_the_bodies_and_the_grip() {
+    let s = Settings::default();
+    let (brep, a) = part("plain_block");
+    let jaws = draw(&brep, 0, JawType::Plain, &s, &sizes(), &a).expect("the jaws fit");
+    let names = vec![
+        "Fixture: fixed jaw".to_string(),
+        "Fixture: movable jaw".to_string(),
+    ];
+    let line = status(&jaws);
+    let r = reply(&jaws, &names, &line);
+    assert_eq!(r["jaws"]["kind"], json!("plain"));
+    assert_eq!(r["jaws"]["side"], json!(jaws.side));
+    assert_eq!(r["jaws"]["faces"], json!(jaws.faces));
+    assert_eq!(r["jaws"]["bodies"], json!(names));
+    assert_eq!(r["status"], json!(line));
+    assert_eq!(kind_word(JawType::Step), "step");
+    assert_eq!(kind_word(JawType::V), "V");
+}

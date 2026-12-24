@@ -210,13 +210,24 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
         user_storage::set("settings", &save.to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
-    let bodies = bodies()?;
+    // The part bodies only: the fixture bodies the plugin draws (the jaws, CamCraftLabs#1085)
+    // are not the design's shape, so the rating, the mass and the setup plan leave them out.
+    let all = bodies()?;
+    let bodies: Vec<String> = all
+        .iter()
+        .filter(|b| !b.starts_with(machinability::jaws::prefix()))
+        .cloned()
+        .collect();
     if bodies.is_empty() {
         return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
     control::progress(0.1, t("progress.exporting"));
     let path = format!("grant:{}", crate::manifest::step_file());
-    run("file.export_step", &json!({ "path": path }))?;
+    if all.len() > bodies.len() {
+        run("file.export", &json!({ "bodies": bodies, "path": path }))?;
+    } else {
+        run("file.export_step", &json!({ "path": path }))?;
+    }
     let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, t("progress.naming"));
     // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
@@ -322,6 +333,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let result = match entry.as_str() {
             "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
+            crate::jaws::ENTRY => show_jaws::show(&p).map_err(FixFailed::from),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
@@ -346,8 +358,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // panel (CamCraftLabs#315); every other failure fails the call as before. Export report
         // rates first, so its failure is a rating's (clicks::rating_of).
         let rating = clicks::rating_of(&entry);
+        // Show jaws (CamCraftLabs#1085) is a panel button like the fixes: a press that fails
+        // ends without error and the panel says why (CamCraftLabs#315).
         let shown = options::is_panel_event(&p)
-            && logged(rating)
+            && (logged(rating) || rating == crate::jaws::ENTRY)
             && !matches!(
                 &result,
                 Err(FixFailed {
@@ -379,6 +393,7 @@ mod intent;
 mod limits;
 mod panel;
 mod requirement;
+mod show_jaws;
 mod tapped;
 mod update;
 use apply::{FixFailed, FixFrom, fix};

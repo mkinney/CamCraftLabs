@@ -9,7 +9,7 @@ use super::apply::{refuse, take_back};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log};
 use super::{
-    Last, bodies, draw, export, fingerprint, hinge_marks, keep, limits, model_faces, run, say,
+    Last, draw, export, fingerprint, hinge_marks, keep, limits, model_faces, parts, run, say,
     settings_for, status, token, values_for, with_pick,
 };
 use crate::text::{t, tf};
@@ -22,7 +22,7 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     let marks = hinge_marks(params)?;
     let values = values_for(params)?;
     let machine = options::machine(&values);
-    let bodies = bodies()?;
+    let bodies = parts()?;
     if bodies.len() != 1 {
         return refuse(&make_mold::one_body(&bodies));
     }

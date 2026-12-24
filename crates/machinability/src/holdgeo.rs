@@ -33,7 +33,11 @@ pub struct Round {
     pub length: f64,
     /// The axis is along the tool; else it lies square to the tool.
     pub standing: bool,
-    faces: Vec<usize>,
+    /// The axis direction (unit) and its middle: where the V jaws centre a bar (CamCraftLabs#1085).
+    pub axis: V,
+    pub center: V,
+    /// The round face(s) of the stock.
+    pub faces: Vec<usize>,
 }
 
 /// The sides of the part, as seen from outside along the plane square to the tool.
@@ -205,8 +209,9 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
 /// about 300 degrees or more (as `cyl` reads a hole; its faces may be halves), it is at least
 /// `min_grip` long, and its axis is along the tool or square to it. A boss on a block is none.
 /// It is the surface of the round stock, so by default it counts as uncut, like the flat faces of
-/// a stock block; with `machine_stock_faces` a setup that cuts it cannot hold it.
-fn round_stock(brep: &Brep, p: &Setup, s: &Settings) -> Option<Round> {
+/// a stock block; with `machine_stock_faces` a setup that cuts it cannot hold it. Public for the
+/// vise jaws of CamCraftLabs#1085, which centre a bar on this axis.
+pub fn round_stock(brep: &Brep, p: &Setup, s: &Settings) -> Option<Round> {
     let convex: Vec<&Face> = brep
         .faces
         .iter()
@@ -248,6 +253,8 @@ fn round_stock(brep: &Brep, p: &Setup, s: &Settings) -> Option<Round> {
             radius,
             length,
             standing: along > 0.5,
+            axis,
+            center: add(o, scale(axis, (lo + hi) / 2.0 - dot(o, axis))),
             faces,
         })
     })

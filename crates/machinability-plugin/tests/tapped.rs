@@ -168,6 +168,7 @@ fn the_top_row_has_confirm_threads_before_edit_intent() {
         [
             "rate",
             "fix-all",
+            "show-jaws",
             "report-save",
             "settings",
             "tap-confirm",

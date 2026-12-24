@@ -1,0 +1,46 @@
+---
+issue: 1085
+summary: "Show jaws draws one suggested pair (plain, step or V) from a panel button and an entry with optional setup and jaws fields; the Fixture bodies are excluded from the rating, Moldability and Make Parametric"
+---
+
+## CamCraftLabs#1085 - a button that shows the vise jaws round the part
+
+**Decided.** One **Show jaws** button at the top of the panel, and the entry `show-jaws` with
+two optional fields, `setup` (a setup's side) and `jaws` (`plain`, `step` or `v`): without them
+the first way to hold that is a pair of jaws suggests the setup and the kind. The jaws are drawn
+by the plugin as parametric bodies - a blank box per jaw, cut cylinders for the relief grooves,
+two boxes trimmed against a wedge for the V - sized from `data/machinability/jaws-4in.json` (the
+owner's 4 in jaws, measured from the models in mkinney/cam-tools-and-fixtures the issue links),
+placed by turning and moving the blanks about the part, and coloured steel grey and half
+transparent. They are named `Fixture: ...`; the whole drawing is one SolidCraft run, so one
+**Undo** takes them away, and a second press removes the old bodies first and draws again, also
+as one step. The jaws may not cut the part: the placement and the overlap are checked against the
+part's own B-rep, and the call refuses with the reason (no pair of faces, not round stock for
+the V, a part narrower than the step, an overlap with its depth and count) instead of drawing.
+The status line says the grip in height and length and the faces the jaws cover. Nothing counts
+the bodies: the rating exports the part alone (`file.export` with the part bodies), the rating
+fingerprint skips them, Moldability exports the part alone, and Make Parametric's scan and skip
+list leave every `Fixture:` feature out.
+
+**Why.** The issue wants to see whether the tool gets everywhere and what is in the way, at the
+right size and place, without touching the part. The plan (#1084) already names the faces and
+the ways to hold, so the button only has to pick and place; the geometry comes from the
+host's own parametric commands, so no mesh or STEP is imported and the bodies stay editable.
+The sizes are the owner's own vise (the issue links its models), written down as one data file
+in our own words and numbers. Refusing instead of cutting follows the issue's rule: the part is
+not changed, ever.
+
+**Dropped.** A **Show it** button next to each way to hold (the issue's first sentence): the
+panel's hold-way rows are text rows of the rating table, and SolidCraft 0.60.2's panel gives a
+plugin no per-row buttons - only fixed-position buttons - so a per-way button cannot exist
+until the host does; the `setup` field of the entry offers the same choice to scripts and
+agents, and the owner is asked whether one top button plus the fields is enough (flagged in
+the fix comment). Soft jaws cut to the outline, a plate with clamps, grip stock and a fixture
+export: the issue puts each in its own issue. Importing the jaws' STEP models instead of
+drawing them: the models are meshes of the owner's vise brand, and parametric blanks keep the
+drawing inside the plugin's own commands and sizes. Clamping and plate ways: not jaws.
+
+**Cost to change.** A per-way button later needs SolidCraft to give a panel a clickable row;
+the entry's `setup` and `jaws` fields then stay as they are and the button passes them. More
+vise sizes are rows of `jaws-4in.json`'s shape plus a setting like `vise_width`. Another jaw
+kind is a `JawType`, a text id and its cuts in `jaws_script.rs`.

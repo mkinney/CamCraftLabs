@@ -145,6 +145,12 @@ pub fn skipped(
             ("", Some(d)) => d.sketch.clone(),
             (f, _) => f.to_string(),
         };
+        // The machinability plugin's drawn vise jaws are no part of the design
+        // (CamCraftLabs#1085): they are listed nowhere, and undo or the next Show jaws takes
+        // them away, so they are not a reason the person must act on.
+        if owner.starts_with(machinability::jaws::prefix()) {
+            continue;
+        }
         if !owner.is_empty() {
             owners.insert(owner.clone());
         }
@@ -176,7 +182,9 @@ pub fn skipped(
     out.extend(
         features
             .iter()
-            .filter(|f| !owners.contains(&f.name))
+            .filter(|f| {
+                !f.name.starts_with(machinability::jaws::prefix()) && !owners.contains(&f.name)
+            })
             .map(|f| Skip {
                 owner: f.name.clone(),
                 owner_type: f.kind.clone(),
