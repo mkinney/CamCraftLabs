@@ -20,7 +20,7 @@ weight = 8
 
 **Titik tengah mata alat (TCP) atau tidak.** Pada mesin dengan paksi condong, pengawal boleh mengekalkan hujung mata alat pada titik yang diprogramkan semasa paksi mencondong (TCP, juga dipanggil RTCP atau TCPM, dengan perkataan kod seperti G43.4), atau atur cara boleh ditulis berdasarkan kedudukan paksi. Mesin tiga paksi tidak mempunyai kedua-duanya.
 
-**Atur cara pertama pada mesin baharu.** Mula-mula jalankan pemotongan di udara, tanpa menyentuh bahan. Semak unit, nilai ofset titik sifar benda kerja dan nilai panjang mata alat berbanding dengan nilai yang disimpan dalam mesin, arah spindal, dan cara mesin mengendalikan pertukaran mata alat. Kemudian teruskan ke [pembuktian atur cara](@/guide/fundamentals/proving-out.md).
+**Atur cara pertama pada mesin baharu.** Mula-mula jalankan pemotongan di udara, tanpa menyentuh bahan. Semak unit, nilai ofset titik sifar benda kerja dan nilai panjang mata alat berbanding dengan nilai yang disimpan dalam mesin, arah pengumpar, dan cara mesin mengendalikan pertukaran mata alat. Kemudian teruskan ke [pembuktian atur cara](@/guide/fundamentals/proving-out.md).
 
 ## Apa yang dilakukan oleh CamCraft
 
@@ -28,7 +28,7 @@ weight = 8
 - **Blok permulaan.** Pada setiap operasi, pascapemproses keluarga Fanuc menulis mod mutlak, ofset titik sifar bahan kerja, pampasan pemotong dimatikan, ofset panjang dibatalkan dan kitaran terbina dibatalkan, kemudian pertukaran mata alat dan ofset panjang. Kedua-dua pascapemproses Fanuc dan Haas menyatakan satah XY.
 - **Unit.** Tetapan **Program units** pada dokumen memilih milimeter atau inci untuk paparan dan atur cara yang dipascaproses. Fail mesin tidak memilihnya. Pascapemproses Fanuc dan Haas menulis G21 (milimeter) atau G20 (inci) dalam bloknya sendiri sebelum sebarang pergerakan. Pascapemproses Carvera menolak dokumen inci kerana perisian tegarnya hanya menerima milimeter. Semak blok pertama berbanding unit yang dijangka oleh pengawal anda.
 - **Output condong.** Pascapemproses Fanuc mengaktifkan mod titik pusat mata alat (G43.4) apabila laluan alat mencondongkan mata alat. Aliran perantaraan ditetapkan supaya pascapemproses yang mengekalkan mesin secara prismatik menolak rekod condong dan tidak mentafsirkannya semula ([spesifikasi aliran](https://github.com/NeoTech/Camcraft/blob/main/docs/CNC-INTERMEDIATE.md)). Lihat [Jenis mesin](@/guide/check-and-post/machines.md) dan [Operasi berbilang paksi](@/guide/multi-axis/operations-multiaxis.md).
-- **Fail mesin** menyatakan fakta (jarak gerakan paksi, julat spindal, penukar mata alat, penguliran tegar, kod bahan pendingin), dan atur cara disemak berdasarkan fakta yang dinyatakan. Fail mesin bukan jaminan bahawa mesin sebenar selamat: semak nombornya berbanding manual. Cara mendokumentasikan mesin baharu diterangkan dalam [panduan penerimaan mesin baharu](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md).
+- **Fail mesin** menyatakan fakta (jarak gerakan paksi, julat pengumpar, penukar mata alat, penguliran tegar, kod bahan pendingin), dan atur cara disemak berdasarkan fakta yang dinyatakan. Fail mesin bukan jaminan bahawa mesin sebenar selamat: semak nombornya berbanding manual. Cara mendokumentasikan mesin baharu diterangkan dalam [panduan penerimaan mesin baharu](https://github.com/NeoTech/Camcraft/blob/main/docs/MACHINE-ONBOARDING.md).
 
 Output pascapemproses sentiasa merupakan draf pertama. Baca atur cara pertama baris demi baris berbanding manual pengawal anda sebelum menjalankannya. Lihat [Pascapemprosesan](@/guide/check-and-post/posting.md).
 

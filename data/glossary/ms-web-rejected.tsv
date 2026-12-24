@@ -1,0 +1,43 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for ms on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+3	setup	ms	penetapan mesin	MS-UTHM-RITVET-2022 p. 203	setting of the machine, not one clamping with its operations
+3	setup	ms	pengesetan (setting) perkakas	MS-USM-EMG472-1994 p. 3	tool setting
+4	stock	ms	benda kerja	MS-USM-EPP201-2005 p. 4	workpiece in general
+5	body	ms	acuan jasad terpisah	MS-USM-EPP332-2008 p. 7	split body mould
+5	body	ms	jasad-bebas	MS-USM-EEM353-2014 p. 2	free-body diagram in statics
+8	pass	ms	laluan	MS-USM-EPP201-2008 p. 3	rolling mill pass; also wire drawing pass in MS-USM-IQK304-1994 p. 3
+8	pass	ms	pemotongan	MS-USM-EPP441-2003 p. 3	cut, cutting: one straight cut
+10	offset	ms	cutter offset	MS-USM-EPP441-2008 p. 6	English phrase cutter offset, quoted
+10	offset	ms	pampasan kontur	MS-USM-EPP321-2003 p. 3	contour (cutter) compensation command
+17	chain	ms	rantai	MS-USM-EEM353-2014 p. 8	roller chain of a drive
+18	insert	ms	insert	MS-USM-EPP441-2003 p. 2	English word, quoted
+24	floor	ms	lantai perkilangan	MS-USM-EPP441-2008 p. 2	shop floor
+26	clearance	ms	kelegaan	MS-USM-EMG140-1990 p. 5	clearance between fitted parts; also punch and die clearance in MS-USM-IQK304-1994 p. 5
+28	wire	ms	wayar	MS-USM-EPP331-2008 p. 3	wire as a product, not the EDM electrode
+29	block	ms	blok gage	MS-USM-EPP321-2003 p. 5	gauge block
+34	condition	ms	keadaan pemotongan	MS-USM-EPP201-2005 p. 6	cutting conditions (speed, feed, depth), not a stored EDM setting
+35	draft	ms	draft	MS-USM-IQK304-1995 p. 2	English word, quoted in a list
+36	lead	ms	masa mendahulu (lead time)	MS-USM-EMG472-1994 p. 4	production lead time
+36	lead	ms	skru tuju (lead screw)	MS-USM-IQK202-1992 p. 7	lead screw of a machine
+43	travel	ms	kembara	MS-USM-EPP441-2003 p. 6	distance covered by a guided vehicle; also travelling wire in MS-USM-IQK304-1992 p. 8
+45	roll	ms	gelekan	MS-USM-IQK304-1992 p. 3	metal rolling
+57	shell	ms	acuan kelompang (shell moulding process)	MS-USM-IQK304-1991 p. 3	shell moulding in casting; also MS-USM-EPP201-2005 p. 11
+61	blank	ms	kosong	MS-USM-IQK304-1993 p. 5	empty: literal rendering of blank, for a deep-drawing blank
+61	blank	ms	pengosongan (blanking)	MS-USM-IQK304-1991 p. 5	the press operation blanking, not the blank
+63	cusp	ms	tinggi puncak pada jalur suapan	MS-UKM-AZHAR-2024 p. 1139	peak height of the feed marks in turning (roughness)
+65	facing	ms	pengisaran awal	MS-USM-ESA224-2005 p. 5	printed for face milling but literally initial milling; looks like a mistranslation
+66	fillet	ms	kimpalan kambi	MS-USM-EPP201-2005 p. 8	fillet weld
+68	datum	ms	datum	MS-USM-IQK202-1992 p. 6	reference line of a roughness trace (Luas di atas dan di bawah datum adalah:), not a drawing datum
+73	allowance	ms	basi	MS-USM-EPP201-2006 p. 4	punch and die allowance
+73	allowance	ms	basi haus (wear allowance)	MS-USM-IQK202-1992 p. 5	wear allowance of a gauge
+78	pierce	ms	penyucukan (piercing)	MS-USM-IQK304-1991 p. 5	punching a hole in a press; tube piercing in MS-USM-IQK304-1994 p. 2
+80	stepover	ms	lebar radius	MS-UKM-OTHMAN-2018 p. 257	radial width of cut as a parameter, not the step between passes
+82	wear	ms	haus perkakas (tool wear)	MS-USM-IQK304-1991 p. 5	physical wear of the tool, not the correction on the control
+85	infeed	ms	suapan dalam	MS-USM-EPP201-2005 p. 7	infeed in grinding
+106	origin	ms	asalah	MS-USM-IQK304-1994 p. 11	origin, but misprinted
+115	feature	ms	ciri-ciri	MS-USM-IQK304-1995 p. 9	characteristics of a machining centre
+124	parting	ms	garis pembagi	MS-USM-EPP332-2008 p. 5	parting line of a mould
+124	parting	ms	parting	MS-UKM-AZHAR-2024 p. 1138	English word, quoted
+129	spindle	ms	gelendong	MS-USM-EEM353-2014 p. 9	brake drum
+135	climb	ms	pengisaran daki (climb milling)	MS-USM-IQK304-1991 p. 6	right term by its gloss (Bandingkan proses pengisaran daki (climb milling) dengan proses pengisaran lazim (conventional milling process).), but the page neither defines nor draws the direction, so no row under the brief
+141	outline	ms	gariskasar	MS-USM-IQK304-1991 p. 2	outline (summary) of a process

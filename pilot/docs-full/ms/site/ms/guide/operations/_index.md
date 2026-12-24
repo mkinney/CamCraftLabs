@@ -21,16 +21,16 @@ Operasi ialah satu langkah pemesinan: mata alat, kawasan untuk dipotong, dan car
 | Pengisaran 3D | Poket 3D, Kemasan 3D, Nyahgerigis |
 | Menggerudi | Gerudi, Menggerek, Kuar |
 | Berbilang paksi | Kontur 5 Paksi, Selari 5 Paksi, Swarf, Swarf Lanj., Kontur Putar, Selari Putar, Ofset Putar, Aliran Putar, Berpandu Putar, Larikan Kasar Berbilang Paksi, Aliran 5 Paksi, Kontur Berbilang Paksi, Nyahgerigis Berbilang Paksi |
-| Melarik | Melarik Penampang, Larikan Kasar Profil, Kemasan Profil, Larikan Kasar Alur, Kemasan Alur, Potong Putus, Membenang, Serong, Tirus, Berbilang Laluan, Bentuk, Menggerek |
+| Melarik | Larik Muka, Larikan Kasar Profil, Kemasan Profil, Larikan Kasar Alur, Kemasan Alur, Potong Putus, Membenang, Serong, Tirus, Berbilang Laluan, Bentuk, Menggerek |
 | Plasma | Profil Plasma, Penebuk Pusat |
-| EDM wayar | Kontur Wayar |
+| EDM dawai | Kontur Dawai |
 | EDM benam | Pembakaran Sinker, Pembakaran Sisi |
 | Jet air | Profil Jet Air |
 | Laser | Profil Laser |
 
 Setiap jenis pengisaran 3D mempunyai bahagiannya sendiri, dengan tetapan, nilai lalai dan penolakan lazimnya, dalam [Operasi pengisaran 3D](@/guide/operations/operations-3d.md).
 
-Sesetengah jenis mempunyai beberapa strategi. Jenis 3D merangkumi larikan kasar suai bagi setiap aras, waterline, selari, scallop, radial, lingkar, morf, aliran, pensel dan penyudahan curam/cetek. Gerudi merangkumi kitaran spot, menggerudi, peck, dalam, tap dan menggerek, dan **Detect holes** mencari lubang dalam model untuk anda. Operasi pengisaran juga boleh diindeks (3+2) kepada satah condong pada mesin yang boleh condong.
+Sesetengah jenis mempunyai beberapa strategi. Jenis 3D merangkumi larikan kasar suai bagi setiap aras, waterline, selari, scallop, radial, lingkar, morf, aliran, pensel dan kemasan akhir curam/cetek. Gerudi merangkumi kitaran spot, menggerudi, peck, dalam, tap dan menggerek, dan **Detect holes** mencari lubang dalam model untuk anda. Operasi pengisaran juga boleh diindeks (3+2) kepada satah condong pada mesin yang boleh condong.
 
 Setiap jenis pengisaran 2D dan lubang mempunyai bahagiannya sendiri, dengan tetapan, nilai lalai dan penolakan lazimnya, dalam [Operasi pengisaran 2D](@/guide/operations/operations-2d.md).
 
@@ -42,11 +42,11 @@ Halaman sesuatu operasi mengumpulkan tetapannya pada tab. Sesuatu jenis hanya me
 
 Tab-tab tersebut ialah:
 
-- **Geometry:** mata alat dan sasaran pemotongan. Pilih muka, tepi atau gelung dalam port pandang, kemudian tetapkan sempadan pengurungan, ofset, lanjutan dan sempadan tambahan atau terbuka apabila jenis itu mempunyai kawasan. Apabila **Source** ditetapkan kepada Selection, butang **Align WCS (3-2-1)** dipaparkan hanya untuk jenis yang menerima pilihan datum (muka rata, rantaian tepi lurus dan verteks atau lubang gerek). Aliran Putar, Berpandu Putar, Kontur Berbilang Paksi, Kontur Wayar, Pembakaran Sinker dan Pembakaran Sisi Sinker tidak menerima pilihan sedemikian, jadi ia tidak memaparkan butang itu.
+- **Geometry:** mata alat dan sasaran pemotongan. Pilih muka, tepi atau gelung dalam port pandang, kemudian tetapkan sempadan pengurungan, ofset, lanjutan dan sempadan tambahan atau terbuka apabila jenis itu mempunyai kawasan. Apabila **Source** ditetapkan kepada Selection, butang **Align WCS (3-2-1)** dipaparkan hanya untuk jenis yang menerima pilihan datum (muka rata, rantaian tepi lurus dan verteks atau lubang gerek). Aliran Putar, Berpandu Putar, Kontur Berbilang Paksi, Kontur Dawai, Pembakaran Sinker dan Pembakaran Sisi Sinker tidak menerima pilihan sedemikian, jadi ia tidak memaparkan butang itu.
 - **Heights:** ketinggian kelegaan, tarik balik, atas dan bawah, serta dari mana setiap satu diukur.
 - **Passes:** jarak sisi antara laluan, kedalaman pemotongan (stepdown), basi pemesinan dan tetapan strategi khusus jenis itu.
 - **Lead in / Lead out:** cara mata alat masuk, bergerak antara aras dan meninggalkan pemotongan, serta gerakan penghubung antara pemotongan.
-- **Feeds:** kelajuan spindal dan kadar suapan.
+- **Feeds:** kelajuan pengumpar dan kadar suapan.
 - **Machine:** hanya pada beberapa jenis yang memacu fungsi mesin tersendiri.
 
 Suntingan pada halaman masih belum digunakan sehingga anda mengklik **Apply** atau {{ <icon name="act-generate" /> }} **Generate**. Kedua-duanya boleh dibuat asal dengan Ctrl+Z (Cmd+Z pada macOS).
@@ -115,7 +115,7 @@ Semasa sesuatu kerja berjalan, halaman operasi dan kad kemajuan menunjukkan seja
 - {{ <icon name="act-simulate" /> }} **Simulate** memainkan atur cara pada bahan kerja. Kad main balik di bahagian bawah pandangan mempunyai butang undur, main atau jeda dan maju, garis masa dengan satu segmen bernama bagi setiap operasi, masa, kelajuan, dan **Stop**, yang keluar daripada simulasi. Klik atau seret pada garis masa untuk menggerakkan kepala main; klik nama sesuatu operasi untuk pergi ke permulaannya. Tahan tetikus di atas bahagian sesuatu operasi pada garis masa untuk membaca namanya, masanya, serta permulaan dan penamatnya. Masa semua operasi berjumlah sama dengan masa keseluruhan. Garis masa tidak mengira pertukaran mata alat, jeda atau pertukaran persediaan. Ini ialah masa simulasi: ia menggunakan kadar mesin, dan pergerakan pantas ke sesuatu operasi dikira dalam operasi itu. Masa ini berbeza daripada anggaran pada senarai mata alat, halaman operasi, helaian persediaan kerja dan dalam MCP, yang mengira laluan setiap operasi itu sendiri dengan pergerakan pantas 100 mm/s dan menambah 20 s bagi setiap pertukaran mata alat. Dalam tetingkap yang terlalu pendek untuk kad itu, Pause dan Stop kekal dalam jalur kecil di bahagian bawah kanan pandangan. **Next op** (Page Down) dan **Previous op** (Page Up) menjeda main balik pada permulaan sesuatu operasi, dengan bahan kerja yang ditinggalkan oleh operasi-operasi sebelumnya. Paparan bacaan menamakan operasi dan mata alat yang memotong, dengan nombor T-nya. Tanda halus pada garis masa menunjukkan setiap pertukaran mata alat, dan petua bagi setiap segmen memberikan nombor T operasinya. Apabila tetingkap terlalu pendek untuk kawalan main balik, jalur kecil di bahagian bawah kanan pandangan mengekalkan **Pause** (atau **Play**) dan **Stop**, supaya anda sentiasa boleh menghentikan main balik.
 - {{ <icon name="tree-stock" /> }} **Deviate** membandingkan bahan kerja yang telah dimesin dengan model dan mewarnakan tempat bahan masih tertinggal atau tempat atur cara telah memotong ke dalam bahagian. **Frame rest** dan **Frame gouge** membawa pandangan ke tempat yang paling teruk bagi setiap satu.
 
-Jenis berbilang paksi, Probe, Plasma Profile, Waterjet Profile, Laser Profile dan jenis EDM (Wire Contour, Sinker Burn, Sinker Side Burn) masing-masing mempunyai rujukan sendiri, dengan tetapan, nilai lalai dan penolakan yang lazim: [Operasi berbilang paksi](@/guide/multi-axis/operations-multiaxis.md), [Pengukuran dengan kuar](@/guide/operations/operations-probing.md), [Pemotongan plasma](@/guide/operations/operations-plasma.md), [Pemotongan jet air](@/guide/operations/operations-waterjet.md), [Pemotongan laser](@/guide/operations/operations-laser.md) dan [EDM wayar dan sinker](@/guide/operations/operations-edm.md).
+Jenis berbilang paksi, Probe, Plasma Profile, Waterjet Profile, Laser Profile dan jenis EDM (Wire Contour, Sinker Burn, Sinker Side Burn) masing-masing mempunyai rujukan sendiri, dengan tetapan, nilai lalai dan penolakan yang lazim: [Operasi berbilang paksi](@/guide/multi-axis/operations-multiaxis.md), [Pengukuran dengan kuar](@/guide/operations/operations-probing.md), [Pemotongan plasma](@/guide/operations/operations-plasma.md), [Pemotongan jet air](@/guide/operations/operations-waterjet.md), [Pemotongan laser](@/guide/operations/operations-laser.md) dan [EDM dawai dan sinker](@/guide/operations/operations-edm.md).
 
 ---
 

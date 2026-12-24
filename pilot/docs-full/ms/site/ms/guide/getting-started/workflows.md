@@ -61,7 +61,7 @@ Lagi: [Persediaan](@/guide/set-up/setups.md).
 ## Larikan kasar dan kemasan permukaan 3D
 
 1. Tambahkan **Adaptive** pada tab **2D** atau strategi larikan kasar 3D di bawah **3D Pocket**, dengan **Stock to leave** pada **Passes** untuk kemasan.
-2. Tambahkan **3D Finish** dan pilih strategi (selari, laluan dengan ketinggian rabung yang malar (scallop), laluan kontur pada aras Z tetap, laluan penyudahan di sepanjang bucu dalam dan lain-lain). Gunakan mata pengisar hujung bebola untuk mengisar.
+2. Tambahkan **3D Finish** dan pilih strategi (selari, laluan dengan ketinggian rabung yang malar (scallop), laluan kontur pada aras Z tetap, laluan kemasan akhir di sepanjang bucu dalam dan lain-lain). Gunakan mata pengisar hujung bebola untuk mengisar.
 3. Untuk pemesinan baki bahan, gunakan tetapan **Rest roughing** pada operasi larikan kasar supaya ia mengerjakan apa yang ditinggalkan oleh operasi terdahulu.
 4. **Generate** setiap satu, **Simulate**, **Deviate**: cari pemotongan yang termasuk ke dalam bahagian (gouge) dahulu, baki bahan kemudian.
 
