@@ -1,16 +1,30 @@
 //! The rating does not depend on how the part is turned about the vertical axis of its setup
 //! (CamCraftLabs#1212): every stored part, turned 30 and 45 degrees about Z, gets the same rules,
-//! the same severities and the same score as the same part lying straight. Provenance: our own
-//! geometry over the stored B-reps of `data/`, against the crate's own analysis.
+//! the same severities and the same score as the same part lying straight. So do a plate with
+//! turned pockets at other angles, and parts whose tool comes from a side and turns with them.
+//! Provenance: our own geometry over the stored B-reps of `data/` and a plate built here, against
+//! the crate's own analysis.
 
-use machinability::{Analysis, Settings, analyze};
+mod common;
+#[path = "common/shapes.rs"]
+mod shapes;
+
+use machinability::brep::Brep;
+use machinability::geom::{V, dot};
+use machinability::{Analysis, Settings, analyze, drafts};
+use shapes::{pocketed, tray};
 use std::collections::BTreeMap;
+
+/// The point or direction `v` turned `deg` degrees about the Z axis of the file.
+fn about_z(v: V, deg: f64) -> V {
+    let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin());
+    [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]]
+}
 
 /// The part turned `deg` degrees about the Z axis of the file: every point, normal and axis of
 /// the B-rep turned with it. The volume, the face areas and the triangle indices do not change.
-fn turn(b: &machinability::brep::Brep, deg: f64) -> machinability::brep::Brep {
-    let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin());
-    let point = |v: machinability::geom::V| [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]];
+fn turn(b: &Brep, deg: f64) -> Brep {
+    let point = |v: V| about_z(v, deg);
     let mut out = b.clone();
     for face in &mut out.faces {
         face.vertices = face.vertices.iter().map(|v| point(*v)).collect();
@@ -89,8 +103,7 @@ fn turned_parts_rate_as_straight() {
     for path in &paths {
         let text =
             std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-        let b = machinability::brep::Brep::from_json(&text)
-            .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let b = Brep::from_json(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let base = signature(&analyze(path.to_string_lossy().as_ref(), &b, &s).expect("analysis"));
         for deg in [30.0, 45.0] {
             let turned = turn(&b, deg);
@@ -103,4 +116,90 @@ fn turned_parts_rate_as_straight() {
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+fn from(directions: &[V]) -> Settings {
+    Settings {
+        directions: directions.to_vec(),
+        ..Settings::default()
+    }
+}
+
+/// The part turned `deg` degrees and rated, with the tool directions turned with it.
+fn rated(b: &Brep, directions: &[V], deg: f64) -> Analysis {
+    let turned: Vec<V> = directions.iter().map(|d| about_z(*d, deg)).collect();
+    analyze("part", &turn(b, deg), &from(&turned)).expect("analysis")
+}
+
+fn has(a: &Analysis, rule: &str) -> bool {
+    a.report.findings.iter().any(|f| f.rule_id == rule)
+}
+
+/// The part laid on its side: its top looks to +X.
+fn on_its_side(b: &Brep) -> Brep {
+    common::transform(b, |v| [v[2], v[1], -v[0]], false)
+}
+
+/// The walls of the deep pockets have more area than the outer sides of the plate. The plate
+/// lies straight all the same: its outer sides are the stock, and there is a face to hold it by.
+#[test]
+fn pocket_walls_do_not_turn_the_stock() {
+    for angle in [0.0, 20.0, 30.0, 45.0] {
+        let a = analyze("plate", &pocketed(angle, 15.0), &Settings::default()).expect("analysis");
+        assert!(
+            !has(&a, "MACH-HOLD"),
+            "pockets turned {angle}: score {}",
+            a.score
+        );
+    }
+}
+
+/// At no turn does rounding choose between the sides of the plate and the walls of its pockets.
+#[test]
+fn a_plate_with_turned_pockets_rates_the_same_at_every_turn() {
+    let b = pocketed(20.5, 9.0);
+    let mut fails: Vec<String> = Vec::new();
+    for directions in [
+        &[[0.0, 0.0, 1.0]][..],
+        &[[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]][..],
+    ] {
+        let base = signature(&rated(&b, directions, 0.0));
+        for deg in [7.0, 10.0, 13.0, 25.0, 30.0, 45.0, 60.0, 77.0] {
+            fails.extend(compare(&base, &signature(&rated(&b, directions, deg)), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The tool comes from the side that the slot opens to. A turn of -1e-12 degrees is a straight
+/// part with rounding in its normals.
+#[test]
+fn a_tool_from_a_side_finds_the_same_when_it_turns_with_the_part() {
+    let mut fails: Vec<String> = Vec::new();
+    for name in ["deep_slot", "slot_plate"] {
+        let path = common::data(&format!("parts/{name}.brep.json"));
+        let b = on_its_side(&machinability::reader::load(&path).expect("load"));
+        let straight = rated(&b, &[[1.0, 0.0, 0.0]], 0.0);
+        assert!(name != "deep_slot" || has(&straight, "MACH-DEEP-NARROW"));
+        let base = signature(&straight);
+        for deg in [-1e-12, 10.0, 30.0, 45.0, 77.0] {
+            let got = signature(&rated(&b, &[[1.0, 0.0, 0.0]], deg));
+            fails.extend(compare(&base, &got, deg).map(|why| format!("{name}: {why}")));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// A drafted wall names the tool direction as the settings give it, not as the part's own frame
+/// sees it. The sides of the tray look to its bottom, which looks to -X here.
+#[test]
+fn a_draft_names_the_tool_direction_of_the_file() {
+    let b = on_its_side(&tray(1.0));
+    for deg in [0.0, -1e-12, 30.0, 60.0] {
+        let d = about_z([-1.0, 0.0, 0.0], deg);
+        let found = drafts::faces(&turn(&b, deg), &from(&[d]));
+        assert!(!found.is_empty(), "turned {deg}: no drafted wall");
+        let named = found.iter().all(|f| dot(f.toward, d) > 1.0 - 1e-9);
+        assert!(named, "turned {deg}: {:?}", found[0].toward);
+    }
 }

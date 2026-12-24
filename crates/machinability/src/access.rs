@@ -72,9 +72,9 @@ impl Access {
     /// Samples of the faces that need a tool (all, or without the stock block faces).
     fn needs_tool(&self, brep: &Brep, s: &Settings) -> Vec<bool> {
         let stock: Vec<bool> = brep
-            .faces
-            .iter()
-            .map(|f| !s.machine_stock_faces && brep.is_stock_face(f))
+            .stock_faces()
+            .into_iter()
+            .map(|stock| stock && !s.machine_stock_faces)
             .collect();
         self.samples
             .iter()

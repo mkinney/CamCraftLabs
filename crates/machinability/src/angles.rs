@@ -7,6 +7,7 @@
 use crate::brep::Brep;
 use crate::cyl;
 use crate::drafts;
+use crate::frame::seen;
 use crate::geom::{V, add, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
@@ -87,7 +88,8 @@ fn same(a: V, b: V) -> bool {
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
-    let dirs: Vec<V> = s.directions.iter().map(|&d| brep.in_frame(d)).collect();
+    let frame = brep.frame();
+    let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
         .iter_mut()
@@ -106,7 +108,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         }),
     };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        let n = brep.in_frame(f.normal);
+        let n = seen(frame, f.normal);
         if drafts::draft_of(n, &dirs).is_some() {
             continue;
         }
@@ -124,7 +126,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         } else {
             g.axis
         };
-        if let Some(t) = tilt(brep.in_frame(dir)) {
+        if let Some(t) = tilt(seen(frame, dir)) {
             for f in &g.faces {
                 add_to(dir, t, *f, true, g.centre);
             }

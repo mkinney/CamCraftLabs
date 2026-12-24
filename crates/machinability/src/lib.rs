@@ -36,6 +36,7 @@ pub mod engage;
 pub mod finish;
 pub mod fix;
 mod foot;
+mod frame;
 pub mod freeform;
 pub mod geom;
 pub mod groups;
