@@ -16,6 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD = "The tagged commit is on this repository's main"
 SOURCE = "Source commit"
 SOURCE_REPO = "mkinney/CamCraftLabs"
+# CamCraftLabs#1166: a plugin whose code is in another repository, by its release folder. Its workflow
+# checks out that repository and CamCraftLabs (the build script and the release tool), and no other.
+OTHER_SOURCES = {"solidcraft-nc2sc": "mkinney/nc2sc"}
 # The nc-lint release jobs live in the plugin release workflow since CamCraftLabs#860.
 NCLINT = os.path.join(ROOT, ".github", "workflows", "plugin-release.yml")
 MACHINABILITY = os.path.join(ROOT, "release", "solidcraft-machinability", "repo", ".github", "workflows",
@@ -24,6 +27,11 @@ MACHINABILITY = os.path.join(ROOT, "release", "solidcraft-machinability", "repo"
 
 def plugin_workflows():
     return sorted(glob.glob(os.path.join(ROOT, "release", "*", "repo", ".github", "workflows", "release.yml")))
+
+
+def source_of(path):
+    """The repository with the code of the plugin whose release workflow is `path`."""
+    return OTHER_SOURCES.get(os.path.relpath(path, os.path.join(ROOT, "release")).split(os.sep)[0], SOURCE_REPO)
 
 
 def all_workflows():
@@ -115,8 +123,9 @@ def can_write(job):
     return re.search(r"(?m)^\s+([a-z-]+:\s*write|permissions:\s*write-all)\s*$", code(job)) is not None
 
 
-def problems(text, plugin):
-    """Every way a release workflow breaks the #376 rules; empty when it keeps them all."""
+def problems(text, plugin, source_repo=SOURCE_REPO):
+    """Every way a release workflow breaks the #376 rules; empty when it keeps them all. `source_repo`
+    is the repository with the plugin's code (source_of)."""
     found = []
     all_jobs = jobs(text)
     guarded = {n for n, j in all_jobs.items() if named(j, GUARD)}
@@ -155,6 +164,6 @@ def problems(text, plugin):
         if "steps.source.outputs.repository" in code(text):
             found.append("the source repository comes from source.toml")
         repos = checkout_repositories(text)
-        if not repos or any(r != SOURCE_REPO for r in repos):
+        if not repos or set(repos) != {source_repo, SOURCE_REPO}:
             found.append(f"checkouts of other repositories: {repos}")
     return found

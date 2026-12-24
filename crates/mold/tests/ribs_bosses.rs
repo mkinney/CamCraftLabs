@@ -125,3 +125,44 @@ fn a_free_standing_boss_is_not_joined() {
     assert_eq!(found.len(), 1);
     assert!(found[0].joined.is_empty(), "{:?}", found[0].joined);
 }
+
+/// CamCraftLabs#1112: the medallion's raised center (D24, Z 4.0 to 5.6, its top edge rounded
+/// by 1 mm) is a boss 1.6 mm high. The cylinder face alone ends at Z 4.6, so the height must
+/// run over the rounded edge to the top face.
+#[test]
+fn a_boss_with_a_rounded_top_is_as_high_as_its_top() {
+    let brep =
+        machinability::reader::load(&data("examples/medallion.brep.json")).expect("medallion");
+    let found = mold::bosses::find(&brep);
+    let center = found
+        .iter()
+        .find(|b| (b.radius - 12.0).abs() < 1e-6)
+        .unwrap_or_else(|| panic!("no D24 boss in {found:?}"));
+    assert!(
+        (center.height - 1.6).abs() < 1e-6,
+        "height {}, expected 1.6",
+        center.height
+    );
+    let c = mold::check_file(
+        &data("examples/medallion.brep.json"),
+        &mold::Settings::default(),
+    )
+    .expect("check");
+    let b = of(&c, "MOLD-BOSS");
+    assert_eq!(b.len(), 1, "{}", listing(&c));
+    assert!(b[0].what.contains("1.6 mm high"), "{}", listing(&c));
+}
+
+/// CamCraftLabs#1112: a boss with sharp edges keeps its height: the D12 core hole boss on a
+/// 2 mm plate stands from Z 2.0 to Z 12.0.
+#[test]
+fn a_sharp_edged_boss_keeps_its_height() {
+    let brep = machinability::reader::load(&data("parts/boss.brep.json")).expect("part");
+    let found = mold::bosses::find(&brep);
+    assert_eq!(found.len(), 1);
+    assert!(
+        (found[0].height - 10.0).abs() < 1e-6,
+        "height {}, expected 10.0",
+        found[0].height
+    );
+}
