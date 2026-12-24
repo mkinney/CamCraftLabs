@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/lo` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/lo/user-guide` and `pilot/docs-full/lo/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/lo/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/lo-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,15 +15,90 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of pages that read 3 had corrected: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 12 class A in 5157 warning segments (0.23 in 100).
+The rule of the run did not ask for read 3. It was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 12 class A in 5157 warning segments (0.23 in 100).
 
 ## Numbers
 
-| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
-|---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 3 / 3 (6) | 4 / 5 (9) | not run | 0 / 0 |
-| site/content | 4770 | 4741 | 29 | 30 / 74 (104) | 8 / 24 (32) | not run | 7 / 73 |
+| Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Read 4: A / B (applied) | Glossary flags: fixed / kept |
+|---|---:|---:|---:|---|---|---|---|---|
+| docs/user-guide | 530 | 530 | 0 | 3 / 3 (6) | 4 / 5 (9) | 2 / 0 (2) | 0 / 0 (0) | 0 / 0 |
+| site/content | 4741 | 4741 | 0 | 30 / 74 (104) | 8 / 24 (32) | 8 / 27 (35) | 0 / 2 (2) | 7 / 73 |
+
+The first version of this table had 4770 planned and 29 still refused for `site/content`. That looks like a fault of the
+count, not refused text: `status` gave 0 segments to translate before read 3 and gives 0 now, and `build` leaves none in
+English. The memory holds 5271 different segments, 530 from the user guide run and 4741 from the site run. 26 texts of the
+site were already stored by the user guide run; the other 3 are probably the texts that the build adds to each page.
+
+The columns of read 3 and read 4 hold what the readers named and was applied. The same faults that a search then found in
+other segments are in the next sections.
+
+## Read 3
+
+A third meaning read (2026-12-24) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs, because that command needed an approval that the session could not get.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; "only", "not",
+  "never", "must" and the like; an order, an axis, a direction, a side, a sign or a limit; a clamp, a spindle or a
+  collision. That is 3335 of the 5271 segments (285 of the user guide, 3050 of the site), in 42 parts of about 80, one
+  reader for each part, at most 5 at a time. Each reader logged each segment with its critical English words and the Lao
+  words that carry them. A script checked that no segment is missing from the logs and that the logged words are in the text.
+- **Test of the readers:** errors were planted in 168 segments, only in the readers' copies. 27 of them only damaged another
+  word and do not count. The readers found **126 of the other 141**. Of the 15 that they missed, 14 were a dropped "only"
+  and 1 was "before" turned into "after". The true text of the 168 segments was read in 3 more parts.
+- **Because of those misses,** a script then compared all segments for a lost "only". One was really lost
+  (`81fc7b7339744a68`: clear Offline only *only when* cloud use is intended); it is corrected and counted under read 4. For
+  before and after there was no such search.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 10 | 27 | 37 |
+| Same faults in other segments, found by the search | not classed | not classed | 92 |
+| Read 4, named by the readers | 0 | 2 | 2 |
+| Found by the searches after read 4 | 0 | 14 | 14 |
+
+144 different segments changed (one of them in both reads). All went through `plan` and `apply`.
+
+**Class A, 10 segments:**
+
+- the collision check was limited to parts of the machine against each other (`f179920751f54150`);
+- the capture of a punch read as a recording (`b362be68c6ef8432`);
+- the setup page, where travel and limits are inspected, read as the settings page (`ff5ad28997b968e2`);
+- the reach of a drill was its stick-out (`d40cdfbdb2daeeb9`);
+- the clearance height read as a gap or a distance (`fd303bbe1cd13426`, `75e51b9e1799d22e`, `118029bfa78f6895`);
+- "spindle off" could read as the rotary axis off, because both are *ແກນໝູນ* (`9808c8afac8a61e8`);
+- the fixture had the bare word of the tool holder (`df1d5ee2a317cfb9`, `79ac95791b859afb`).
+
+**Class B, 27 segments:** 12 with the clearance word and 3 with the reach word, as above but where the reader judged the
+harm smaller; the rotary axis or the spindle without its English word; a setup read as settings; a rotary clamp read as a
+part clamp; a missing tool read as a broken one; and single ones.
+
+**The same faults in other segments, 92** (3 user guide, 89 site): spindle 36, clearance 32, fixture 18, reach 3, spindle and
+fixture 1, and 2 headings. The headings close the 2 page errors of the user guide.
+
+The words are now *ແກນໝູນ (spindle)* for the spindle; *ຄວາມສູງປອດໄພ*, *ລະນາບປອດໄພ* and *ລັດສະໝີປອດໄພ* with "(clearance)" for the
+clearance height, plane and radius; *ຕົວຈັບຊິ້ນວຽກ* for a fixture; *ໄລຍະເອື້ອມ (reach)* for the reach.
+
+**Not applied:** `e85cc854f8a45345` (the notice has one more sentence, about the less certain shop terms, as intended).
+
+## Read 4
+
+Read 3 has 10 of class A by the readers' classes, which is not more than 10. But the readers gave the same clearance or reach
+fault an A in one place and a B in another. Counted evenly it is **25**, so a fourth read was done.
+
+New readers read 1349 segments (104 of the user guide, 1245 of the site) in 17 parts: the 1285 listed segments of 15 pages
+(Agie wire EDM, SolidCraft-CamCraft MCP, AI, command line, order of operations, posting, first router part, install,
+multi-axis, 2D, probing and waterjet operations, migrating, post processors, refusals) and 64 corrected segments of other pages.
+Not all segments of the pages were read, only those that the script lists. No errors were planted in read 4.
+
+**0 of class A, 3 of class B.** Two were applied: "setup" read as settings (`3ddab3db3a62de14`, `b893edd92d390684`). The third
+was the notice again. A search then found 13 more segments that speak of a setup and of settings together; they now say
+*ການຕັ້ງຄ່າຊິ້ນວຽກ (setup)*. With the lost "only" above that is 16 segments, all on the site, and no other reader read them again.
+
+**For the native reader:** about 245 other segments keep the word of the word list, *ການຕັ້ງຄ່າ*, for a setup. It is also the
+everyday word for settings. *ແກນໝູນ* is the word for both the spindle and a rotary axis. The other words settled in read 3 need
+a native opinion too. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -103,10 +178,12 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 281 uses, 261 ok, 20 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 3790 uses, 3577 ok, 210 other sense, 3 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 281 uses, 261 ok, 20 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 3790 uses, 3577 ok, 210 other sense, 3 violations (`3d0eaece08e7ebad`, `2eb024012ef28356`, `78567176cf274d26`: all kept, with the reason above).
+- These are the numbers after read 4. The glossary of these counts is a copy of `data/glossary` with `pilot/docs-i18n/lo-wordlist.tsv` as its `lo.tsv`, as in the first run.
+- The word list is in `pilot/docs-i18n`, because the site build allows no other file in the folder of a language.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4, which were not recorded)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
