@@ -6,7 +6,7 @@
    "missing": 0,
    "glossary": {
     "uses": 9261,
-    "ok": 8197,
+    "ok": 8196,
     "other_sense": 893,
     "violations": [
      {
@@ -838,6 +838,11 @@
       "page": "guide/set-up/workholding.md",
       "hash": "12597bc5f3fc4349",
       "term": "dimension"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "1f9a359655ce069d",
+      "term": "jaws"
      },
      {
       "page": "guide/set-up/workholding.md",

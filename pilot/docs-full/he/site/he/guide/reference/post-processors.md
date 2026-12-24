@@ -163,7 +163,7 @@ weight = 8
 | `EndX`, `EndY`, `EndZ`, `MajorDiameter`, `MinorDiameter`, `Lead`, `ThreadHeight`, `FirstDepth`, `MinimumDepth`, `FinishAllowance`, `InfeedAngle`, `SpringPasses`, `PullOut` | נקודת הסיום והמידות של מחזור התבריג. זוויות במעלות, אורכים ב-mm. |
 | `Alternating`, `RepeatEachDepth`, `ChipBreakDips` | ערכים בוליאניים של מחזור התבריג. PARAM קודם יכול גם לנקוב ב-ChipBreakDips. |
 | `SetWorkOffset` | היעד של תוצאת הגשוש: **מבוסס 0**, 0–5 עבור G54–G59; -1 אינו קובע אף אחד. זה שונה מ-WorkOffset. |
-| `ExpectX`, `ExpectY`, `ExpectZ`, `Feed`, `Measure` | נקודת ההפעלה הנומינלית של נגיעת הגשוש ב-mm, קידמת הגישוש ב-mm/min ואינדקס המדידה (-1 כשאין). גם ההגנה על הגשוש (probe guard) משתמשת ב-Feed. |
+| `ExpectX`, `ExpectY`, `ExpectZ`, `Feed`, `Measure` | נקודת ההפעלה הנומינלית של נגיעת הגשוש ב-mm, קידמת הגישוש ב-mm/min ואינדקס המדידה (‎-1 כשאין). גם ההגנה על הגשוש (probe guard) משתמשת ב-Feed. |
 | `DeltaX`, `DeltaY`, `DeltaZ` | מרחק הנסיגה האינקרמנטלי של הגשוש ב-mm. נקודת ה-EXPECT שלו מעדכנת את המיקום במנוע. |
 | `Axes` | מערך תוצאות הגשוש של `{Axis, Expected, Measures}`: אות הציר, הקואורדינטה הצפויה ב-mm ואינדקסי המדידות. |
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | רוחב החריץ ב-mm; `control`/`computer`; גבהים אופציונליים ב-mm והשהיה אופציונלית בשניות; `auto`/`stated`; כיוון הפוך. מתאפסים ב-ENDSECTION. |

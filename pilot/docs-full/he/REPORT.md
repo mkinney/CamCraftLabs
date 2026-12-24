@@ -6,8 +6,9 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/he` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/he/user-guide` and `pilot/docs-full/he/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/he/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
-- Right to left. The Markdown pages need nothing (GitHub sets the direction of each paragraph); the Labs site page builder (`scripts/site/docs_lib.py`) must write `dir="rtl"` before it shows them.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/he-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- Right to left. The Labs site (`scripts/site/docs_full.py`) writes `dir="rtl"` and keeps code left to right. A signed value
+  or a row `a x b x c` in the text has a left-to-right mark (U+200E) next to it, see "Round 2 after the review".
 
 ## Steps
 
@@ -25,7 +26,7 @@ The rule of the run did not ask for read 3; it was done as an extra read. Rule: 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
 | docs/user-guide | 530 | 530 | 0 | 2 / 5 (7) | 0 / 2 (2) | 0 / 1 (1) | 0 / 21 |
-| site/content | 4770 | 4770 | 0 (29 after the first round) | 31 / 75 (104) | 8 / 26 (32) | 4 / 55 (59) | 12 / 278 |
+| site/content | 4770 | 4770 | 0 (29 after the first round) | 31 / 75 (104) | 8 / 26 (32) | 4 / 55 (59) | 12 / 279 |
 
 The first version of this table had 4741 accepted and 29 still refused for `site/content`. At that commit `status` already
 gave 0 segments to translate, so no segment was open before read 3, and none is open now.
@@ -87,11 +88,41 @@ Class B, in groups:
 
 Not read a third time: the 1459 segments that the script did not list. This is not a native review.
 
+## Round 2 after the review
+
+The reviews of PR #1186 at `adf46578` and `02b63554` found no changed meaning in their samples. This round (2026-12-23)
+corrects what they name. 105 segments changed, all through `apply`; some are in two rows of the table. No new reader read
+them: the sign order was checked by a script, and the other changes were compared with the English by the agent that made them.
+
+| What | Segments |
+|---|---:|
+| Left-to-right mark (U+200E) at a signed value (`-Y`, `-120`, `Turn Y+`) or a row (`6 x 2 x 0.75`) that right-to-left text drew in another order; 96 marks | 66 |
+| Wording: see the list | 8 |
+| The reader addressed in the plural, as in the rest of the guide; a prompt to an agent, in quotes, stays singular | 33 |
+
+- `11a64880d399ab75`, `489b0ccd29814a23`, `699ead4154afa96f`: בערך (at the value) could be read as "approximately".
+- `2d928e32b8f35c09`: "from -90" was written with a prefix hyphen and a minus, `--90`.
+- `3f48fad11162c726`: a file path was מסלול (toolpath), now נתיב. `da320e8f344edf69`: *setup sheet* now has the word of the other pages.
+- `12597bc5f3fc4349`, `1f9a359655ce069d`: *soft jaw* is now לסת רכה, the word of the word list and of the other segments.
+
+The sign order was computed from the main rules of the Unicode bidirectional algorithm, not looked at in a browser. After
+the change the script finds no signed value and no such row in another order outside code marks. Settings with a slash
+(`0 / 0 / 90`) keep the order of right-to-left text. Two limits:
+
+- Inside code marks nothing was changed. The Labs site isolates code; in the Markdown preview on GitHub a code mark that
+  starts with a sign can still be drawn in another order.
+- `feedback` refuses a text with a mark that a reader does not see. A correction of one of these segments has to be given
+  without the marks, and they are put back after it.
+
+The word list moved from this folder to `pilot/docs-i18n/he-wordlist.tsv`, because `scripts/site/docs_full.py` stops at a
+file that is not a part of the guide. With the move it writes all pages, and `docs_full_check.py` passes.
+
 ## Glossary flags kept, with the reason
 
 - `site/content` acb04c06249aceb4: stepover: the text has 'רוחב עיבוד קבוע', the indefinite form of the glossary word 'רוחב העיבוד'. (read 3)
 - `site/content` a43bcce1468e054a, a704308877e07fe0: clamp: how a tool holder clamps the tool (its clamping type), not the work clamp מהדק. (other sense: clamp; read 3)
 - `site/content` e5a8b2971b04e0b8, f5eed098e6576b1d: bore: the turning operation Bore, חריטה פנימית, not the hole קדח. (other sense: bore; read 3)
+- `site/content` 1f9a359655ce069d: jaws: the segment is about soft jaws, לסתות רכות in the word list, not the jaws of a vise or chuck, לחיים. (round 2)
 - `docs/user-guide` 3573202677212b23: wall: the text already has "דפנות אנכיות"; דפנות is the regular plural of the glossary word דופן, which the checker missed.
 - `docs/user-guide` 0a6aaadf6b265acc: wall: the text already has "דפנות אנכיות", the plural of the glossary word דופן. contour: it occurs only in "Wire Contour", the name of an operation in the app, which stays in English. (other sense: contour)
 - `docs/user-guide` b4419e565014b6c3: face: the text already has "הפאות", the plural of the glossary word פאה. dimension: the text already has "המידות", the plural of the glossary word מידה. The checker missed both plurals.
@@ -395,8 +426,8 @@ Not read a third time: the 1459 segments that the script did not list. This is n
 ## Check
 
 - `docs/user-guide`: 0 page errors (3 before read 3: headings that did not agree with the references to them), 0 segments missing; glossary: 694 uses, 602 ok, 71 other sense, 21 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 9261 uses, 8197 ok, 893 other sense, 171 violations.
-- The glossary of these numbers is `data/glossary` with `wordlist.tsv` of this folder added.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 9261 uses, 8196 ok, 893 other sense, 172 violations.
+- The glossary of these numbers is `data/glossary` with `pilot/docs-i18n/he-wordlist.tsv` added as its `he.tsv`.
 
 ## Time and tokens
 
