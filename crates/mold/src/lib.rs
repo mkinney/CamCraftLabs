@@ -110,6 +110,7 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+mod round_end;
 mod round_radius;
 mod rounds;
 pub mod rubber;
