@@ -1,0 +1,44 @@
+<!-- provenance: how the glossary page of the Labs site is made and how its feedback is read (CamCraftLabs#1225); our own text. -->
+# The glossary page (CamCraftLabs#1225)
+
+`/docs/glossary/` shows [data/glossary](../data/glossary/README.md): one row per term, one column per language that the
+reader chooses. `?lang=sv,nl` in the address chooses the languages; without it the page takes those of the last visit.
+
+```sh
+python3 -I scripts/site/docs_site.py OUT --commit "$(git rev-parse HEAD)"
+python3 -I scripts/site/glossary_page.py OUT --commit "$(git rev-parse HEAD)"
+python3 -I scripts/site/glossary_page.py --check OUT
+```
+
+| File | Does |
+|---|---|
+| `scripts/site/glossary_data.py` | joins the files (with `termbase.py`), grades each word, leaves out the sources that may not be shown |
+| `scripts/site/glossary_page.py` | writes the page and the links to it from `/docs/`, `/docs/review/` and the pages of each guide; `--check` checks them |
+| `scripts/site/glossary.js`, `glossary.css` | the table, the search, the marks |
+| `scripts/site/glossary-test.mjs` | the page in headless Chrome at 390 and 1200 px, light and dark; CI keeps the pictures (`glossary-screenshots`) |
+| `scripts/glossary/page_feedback.py` | reads a reader's feedback into review rows |
+
+| Sign | Means |
+|---|---|
+| ★ | a native reader confirmed the word, or gave it |
+| ● | `high` or `medium`: a book, termbase, maker's manual or reviewed catalog of a program |
+| ◐ | `low`, a label of a program, or a word that a native reader doubted |
+| ○ | an AI model only |
+
+The share on a language's button counts the terms with ★ or ●.
+
+## Feedback of a reader
+
+The page sends nothing. The reader's marks stay in the browser until the reader pastes the text somewhere or opens the
+issue form (a long list becomes several links). To read such a text:
+
+```sh
+python3 -I scripts/glossary/page_feedback.py --date 2026-12-24 feedback.txt
+```
+
+It prints the rows for `data/glossary/<lang>-review.tsv` (terms of the products: `<lang>-products-review.tsv`), which
+`termbase.py` reads as `native-review`. It writes nothing. It refuses the text when the reader did not say that they
+are a native speaker, when a line has a term or a word that the glossary lacks, or when the term has a review already.
+Read the notes and the name before you commit them: the repository is public.
+
+Pictures from CI (its browser has no Chinese font): [390 px, light](images/glossary-390-light.png), [1200 px, dark](images/glossary-1200-dark.png).

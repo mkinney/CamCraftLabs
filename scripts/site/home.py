@@ -113,7 +113,8 @@ def docs_item(langs: list[tuple[str, str]]) -> str:
     names = ", ".join(f'<span lang="{escape(c)}">{escape(n)}</span> ({escape(c)})' for c, n in langs)
     return ('<li><a class="tool" href="docs/">Translated docs</a><span class="what">Some pages of the CamCraft '
             f"user guide and the SolidCraft book, machine translated and not reviewed yet: {names}. "
-            "The official docs are in English.</span></li>")
+            'The official docs are in English. <a href="docs/glossary/">Shop-term glossary</a>: the words of the trade '
+            "in many languages, each with its source.</span></li>")
 
 
 def render(items: list[dict], registry: dict, statuses: dict, releases: dict, langs: list[tuple[str, str]],
@@ -163,6 +164,8 @@ def problems(out: Path, root: Path = ROOT, registry: dict | None = None) -> list
     for code, _ in languages(root):
         if f'<span lang="{code}">' not in html:
             bad.append(f"index.html: the docs line does not name {code}")
+    if languages(root) and 'href="docs/glossary/"' not in html:
+        bad.append("index.html: no link to the glossary")
     if not (out / "status" / "index.html").is_file():
         bad.append("status/index.html: missing (the home page links it)")
     return bad
