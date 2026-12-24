@@ -9,7 +9,7 @@ use common::data;
 use machinability::brep::Brep;
 use machinability::geom::scale;
 use mold::bosses::{Boss, find};
-use turned_boss::{PLAIN, Part, Top, beside_wall, part};
+use turned_boss::{PLAIN, Part, Post, Top, beside_wall, part, wall, with_flat};
 
 fn load(name: &str) -> Brep {
     machinability::reader::load(&data(name)).expect("part")
@@ -208,5 +208,47 @@ fn a_stored_wall_cut_down_to_a_lip_gives_no_gap_whatever_the_axis() {
     for b in [lip.clone(), reversed(lip)] {
         let g = gaps(&b);
         assert!(g.is_empty(), "{g:?}");
+    }
+}
+
+/// A post on the boss is no part of its height, whatever its shape: a wall as high as the boss
+/// stays a side wall. With the post counted, a 6 mm boss was 14 mm high and lost its finding.
+#[test]
+fn a_post_on_a_boss_does_not_raise_it_and_keeps_the_finding_of_the_wall() {
+    let posts = [
+        None,
+        Some(Post::Round(2.5)),
+        Some(Post::Drafted(2.5)),
+        Some(Post::Filleted(2.5, 0.5)),
+        // As wide as the shoulder: no flat is left between the boss and the fillet.
+        Some(Post::Filleted(4.0, 1.0)),
+        Some(Post::Filleted(3.0, 2.0)),
+    ];
+    for post in posts {
+        for (reversed, edges_back) in [(false, false), (true, false), (false, true), (true, true)] {
+            let p = Part {
+                height: 6.0,
+                post,
+                reversed,
+                edges_back,
+                ..PLAIN
+            };
+            // Without a post: the flat of a D-shaft.
+            let b = if post.is_some() {
+                part(&p)
+            } else {
+                with_flat(&p)
+            };
+            let x = boss(&b, &p);
+            assert!((x.height - 6.0).abs() < 1e-6, "{p:?}: {}", x.height);
+            assert!((x.at[2] - 5.0).abs() < 1e-6, "{p:?}: {:?}", x.at);
+            for rise in [3.1, 6.0] {
+                let g = gaps(&wall(b.clone(), &p, 1.5, rise));
+                assert!(
+                    g.iter().any(|w| w.contains("D10.00 boss stands 1.50 mm")),
+                    "{p:?}, a wall of {rise} mm: {g:?}"
+                );
+            }
+        }
     }
 }

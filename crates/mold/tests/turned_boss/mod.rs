@@ -21,6 +21,19 @@ pub enum Top {
     Flange(f64),
 }
 
+/// A thinner post that stands on the flat top of the boss, `POST` high.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Post {
+    /// A round pin of this radius.
+    Round(f64),
+    /// A drafted pin (a cone), of this radius at its foot.
+    Drafted(f64),
+    /// A drafted pin whose foot runs out into the top with a fillet of the second radius.
+    Filleted(f64, f64),
+}
+
+pub const POST: f64 = 8.0;
+
 #[derive(Debug, Clone, Copy)]
 pub struct Part {
     pub radius: f64,
@@ -29,6 +42,7 @@ pub struct Part {
     pub top: Top,
     /// The radius of a cylindrical hole down to the plate.
     pub hole: Option<f64>,
+    pub post: Option<Post>,
     /// How far the plate leans, in degrees, about the Y axis.
     pub lean: f64,
     /// The file gives the cylinder axis pointing down.
@@ -42,6 +56,7 @@ pub const PLAIN: Part = Part {
     height: 10.0,
     top: Top::Sharp,
     hole: None,
+    post: None,
     lean: 0.0,
     reversed: false,
     edges_back: false,
@@ -96,6 +111,10 @@ pub fn part(p: &Part) -> Brep {
         }
     }
     let last = runs[runs.len() - 1].1.last().copied().unwrap_or((r, end));
+    let last = match p.post {
+        Some(post) => stand(&mut runs, post, last),
+        None => last,
+    };
     if last.0 > inner + 1e-9 {
         runs.push(("plane", vec![last, (inner, last.1)]));
     }
@@ -139,6 +158,34 @@ pub fn part(p: &Part) -> Brep {
         faces,
         edges,
     }
+}
+
+/// Puts the post on the top of the boss, which ends at `edge`; gives the outside of the post's top.
+fn stand(runs: &mut Vec<(&str, Vec<Ring>)>, post: Post, edge: Ring) -> Ring {
+    let end = edge.1 + POST;
+    let (foot, fillet) = match post {
+        Post::Round(r) | Post::Drafted(r) => (r, 0.0),
+        Post::Filleted(r, f) => (r, f),
+    };
+    // A fillet as wide as the shoulder leaves no flat between it and the boss.
+    if edge.0 > foot + fillet + 1e-9 {
+        runs.push(("plane", vec![edge, (foot + fillet, edge.1)]));
+    }
+    if fillet > 0.0 {
+        let arc = (0..=8).map(|i| f64::from(i) * TAU / 32.0).map(|a| {
+            (
+                foot + fillet - fillet * a.sin(),
+                edge.1 + fillet - fillet * a.cos(),
+            )
+        });
+        runs.push(("torus", arc.collect()));
+    }
+    let (kind, top) = match post {
+        Post::Round(r) => ("cylinder", r),
+        _ => ("cone", foot - 0.3),
+    };
+    runs.push((kind, vec![(foot, edge.1 + fillet), (top, end)]));
+    (top, end)
 }
 
 fn face(
@@ -204,10 +251,48 @@ fn face(
     f
 }
 
+/// The part with the flat of a D-shaft on the top of its boss: one side face, `POST` high, 1.5 mm
+/// from the axis. The top must be the last face of the part (a solid boss with no post).
+pub fn with_flat(p: &Part) -> Brep {
+    let mut b = part(p);
+    let (id, z) = (b.faces.len(), FLOOR + p.height);
+    let at = |y: f64, z: f64| [1.5, y, z];
+    b.faces.push(Face {
+        id,
+        kind: "plane".into(),
+        area: 4.0 * POST,
+        normal: [1.0, 0.0, 0.0],
+        origin: Some(at(0.0, z)),
+        axis: None,
+        radius: None,
+        concave: None,
+        tolerance: 0.0,
+        vertices: vec![
+            at(-2.0, z),
+            at(2.0, z),
+            at(2.0, z + POST),
+            at(-2.0, z + POST),
+        ],
+        triangles: vec![[0, 1, 2], [0, 2, 3]],
+    });
+    b.edges.push(Edge {
+        faces: vec![id - 1, id],
+        line: true,
+        a: at(-2.0, z),
+        b: at(2.0, z),
+        mid: at(0.0, z),
+        normals: None,
+    });
+    b
+}
+
 /// The part with a wall beside the boss: its inside face, `gap` mm from the boss, from the plate
 /// to `rise` above it.
 pub fn beside_wall(p: &Part, gap: f64, rise: f64) -> Brep {
-    let mut b = part(p);
+    wall(part(p), p, gap, rise)
+}
+
+pub fn wall(mut b: Brep, p: &Part, gap: f64, rise: f64) -> Brep {
     let x = p.radius + gap;
     let low = FLOOR + p.lean.to_radians().tan() * x;
     let id = b.faces.len();

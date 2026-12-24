@@ -14,10 +14,15 @@ judges both alike:
   top, a rounded edge, a chamfer or a dome: the kinds `plane`, `torus`, `cone` and `sphere`). It
   takes only faces within the boss radius of the axis, and never a hole wall, a face the boss is
   joined to, or a plane it stands on.
+- The walk stops at an inside edge, and at a fillet that starts flat and gets steeper: there a
+  post starts (the flat of a D-shaft, a square post, a drafted pin). A post stands on the top of
+  the boss and is no part of its height, whatever its shape. A cone, a flat or a dome that starts
+  at the edge of the cylinder itself, with no shoulder, is the top of the boss.
 
 So the direction of the cylinder axis in the file and the order of the edges do not change the
 height. `Boss::at` is the middle of the same span. A boss with a sharp top edge keeps the height
-and the `at` that it had, on a sloped floor too (the height of its longer side).
+and the `at` that it had, with a post on it or without, and on a sloped floor too (the height of
+its longer side).
 
 `MOLD-BOSS-GAP` keeps its rule, that a wall counts when it rises over at least half of the boss
 height, and now takes the whole height. Next to a boss with a rounded, chamfered or domed top, a
@@ -37,6 +42,9 @@ finding does not use the height and was right.
   flanges, or a pin through a plate, stands at both ends or at neither.
 - The height of a boss on a sloped floor from where its axis meets the floor: it is shorter than
   the side down the slope, and a wall there that is a side wall lost its finding.
+- A walk to every flat or cone within the radius (the second version): it climbed a post that is
+  no plain round pin. A 6 mm boss with an 8 mm D-shaft on it was 14 mm high, and a wall as high as
+  the boss lost its `MOLD-BOSS-GAP`.
 - Reading the top from the bounding box or from every face near the axis: a wall or a neighbour
   the boss stands in front of would raise the top.
 - Keeping `at` at the middle of the cylinder faces while the height grew: `MOLD-BOSS-GAP`
