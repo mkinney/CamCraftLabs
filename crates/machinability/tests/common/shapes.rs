@@ -6,8 +6,8 @@ use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeMap;
 
-const Z: V = [0.0, 0.0, 1.0];
-type P = [f64; 2];
+pub const Z: V = [0.0, 0.0, 1.0];
+pub type P = [f64; 2];
 /// The two ends of a side of a polygon, for the search of its neighbour.
 type Side = [[i64; 3]; 2];
 
@@ -112,11 +112,11 @@ fn at(p: P, z: f64) -> V {
     [p[0], p[1], z]
 }
 
-fn up(p: &[P], z: f64) -> Vec<V> {
+pub fn up(p: &[P], z: f64) -> Vec<V> {
     p.iter().map(|q| at(*q, z)).collect()
 }
 
-fn down(p: &[P], z: f64) -> Vec<V> {
+pub fn down(p: &[P], z: f64) -> Vec<V> {
     p.iter().rev().map(|q| at(*q, z)).collect()
 }
 
@@ -137,7 +137,7 @@ fn circle(r: f64) -> Vec<P> {
 }
 
 /// The walls from an open line of points at `z0` to the one at `z1`, a quad for each step.
-fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
+pub fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
     (1..low.len())
         .map(|i| {
             let (a, b) = (at(low[i - 1], z0), at(low[i], z0));
@@ -146,21 +146,21 @@ fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
         .collect()
 }
 
-fn closed(p: &[P]) -> Vec<P> {
+pub fn closed(p: &[P]) -> Vec<P> {
     let mut p = p.to_vec();
     p.push(p[0]);
     p
 }
 
 /// One plane face for each side between two outlines.
-fn walls(s: &mut Shape, low: &[P], high: &[P], z0: f64, z1: f64) {
+pub fn walls(s: &mut Shape, low: &[P], high: &[P], z0: f64, z1: f64) {
     for q in band(&closed(low), &closed(high), z0, z1) {
         let n = unit(cross(sub(q[1], q[0]), sub(q[3], q[0])));
         s.plane(n, vec![q]);
     }
 }
 
-fn rect(x: f64, y: f64) -> Vec<P> {
+pub fn rect(x: f64, y: f64) -> Vec<P> {
     let (x, y) = (x / 2.0, y / 2.0);
     vec![[-x, -y], [x, -y], [x, y], [-x, y]]
 }
@@ -260,7 +260,7 @@ pub fn knob(d: f64, wide: f64, lean: f64) -> Brep {
 }
 
 /// The top face at `z` with a pocket `inner` in it, `deep` deep.
-fn pocket(s: &mut Shape, outer: &[P], inner: &[P], z: f64, deep: f64) {
+pub fn pocket(s: &mut Shape, outer: &[P], inner: &[P], z: f64, deep: f64) {
     let (o, i) = (closed(outer), closed(inner));
     let ring = (1..o.len()).map(|k| up(&[o[k - 1], o[k], i[k], i[k - 1]], z));
     s.plane(Z, ring.collect());
@@ -358,55 +358,6 @@ pub fn bossed((x, y, h): (f64, f64, f64), (wide, tall): (f64, f64)) -> Brep {
     for (f, polygons) in end.faces.iter().zip(&end.polygons) {
         let moved = polygons.iter().map(|p| p.iter().map(|v| to(*v)).collect());
         s.plane(turn(f.normal), moved.collect());
-    }
-    s.done()
-}
-
-/// A plate 108 x 108 x 20 on a foot 8 x 8 x 5 under its middle, with 3 x 3 pockets 22 x 22 in the
-/// top, `deep` deep and each turned `turn` degrees (0 to 45) in the plate (CamCraftLabs#1212).
-pub fn pocketed(turn: f64, deep: f64) -> Brep {
-    let (low, high) = (5.0, 25.0);
-    let (sin, cos) = turn.to_radians().sin_cos();
-    let moved = |p: Vec<P>, c: P| p.iter().map(|q| [q[0] + c[0], q[1] + c[1]]).collect();
-    let mid = |k: usize| 36.0 * k as f64 - 36.0;
-    let cells: Vec<P> = (0..9).map(|k| [mid(k % 3), mid(k / 3)]).collect();
-    // The face between two outlines, in triangles: it is not convex when the inner one is turned.
-    let ring = |o: &[P], i: &[P]| -> Vec<Vec<P>> {
-        let (o, i) = (closed(o), closed(i));
-        let pair = |k: usize| [vec![o[k - 1], o[k], i[k - 1]], vec![o[k], i[k], i[k - 1]]];
-        (1..o.len()).flat_map(pair).collect()
-    };
-    let mut s = Shape::default();
-    let (mut top, mut bottom) = (Vec::new(), Vec::new());
-    for (k, c) in cells.iter().enumerate() {
-        let cell: Vec<P> = moved(rect(36.0, 36.0), *c);
-        let hole = rect(22.0, 22.0)
-            .iter()
-            .map(|p| [cos * p[0] - sin * p[1], sin * p[0] + cos * p[1]])
-            .collect();
-        let hole: Vec<P> = moved(hole, *c);
-        top.extend(ring(&cell, &hole).iter().map(|p| up(p, high)));
-        let back: Vec<P> = hole.iter().rev().copied().collect();
-        walls(&mut s, &back, &back, high - deep, high);
-        s.plane(Z, vec![up(&hole, high - deep)]);
-        if k == 4 {
-            bottom.extend(ring(&cell, &rect(8.0, 8.0)).iter().map(|p| down(p, low)));
-        } else {
-            bottom.push(down(&cell, low));
-        }
-    }
-    s.plane(Z, top);
-    s.plane([0.0, 0.0, -1.0], bottom);
-    walls(&mut s, &rect(8.0, 8.0), &rect(8.0, 8.0), 0.0, low);
-    s.plane([0.0, 0.0, -1.0], vec![down(&rect(8.0, 8.0), 0.0)]);
-    let line = |p: fn(f64) -> P| [-54.0, -18.0, 18.0, 54.0].map(p);
-    for (n, side) in [
-        ([0.0, -1.0, 0.0], line(|t| [t, -54.0])),
-        ([1.0, 0.0, 0.0], line(|t| [54.0, t])),
-        ([0.0, 1.0, 0.0], line(|t| [-t, 54.0])),
-        ([-1.0, 0.0, 0.0], line(|t| [-54.0, -t])),
-    ] {
-        s.plane(n, band(&side, &side, low, high));
     }
     s.done()
 }

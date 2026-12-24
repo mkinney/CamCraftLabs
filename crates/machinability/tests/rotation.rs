@@ -6,13 +6,17 @@
 //! the crate's own analysis.
 
 mod common;
+#[path = "common/plates.rs"]
+mod plates;
 #[path = "common/shapes.rs"]
 mod shapes;
 
 use machinability::brep::Brep;
 use machinability::geom::{V, dot};
+use machinability::plan::Hold;
 use machinability::{Analysis, Settings, analyze, drafts};
-use shapes::{pocketed, tray};
+use plates::{plate, pocketed, taper};
+use shapes::tray;
 use std::collections::BTreeMap;
 
 /// The point or direction `v` turned `deg` degrees about the Z axis of the file.
@@ -152,6 +156,69 @@ fn pocket_walls_do_not_turn_the_stock() {
             a.score
         );
     }
+}
+
+/// Each slanted side of these tapers has more area than the two ends together. The plate still
+/// lies along its ends: a vise closes on them, and both sides lean by half the taper.
+#[test]
+fn a_tapered_plate_lies_along_its_ends() {
+    let up = &[[0.0, 0.0, 1.0]];
+    let mut fails: Vec<String> = Vec::new();
+    for (long, wide, narrow) in [
+        (100.0, 40.0, 30.0),
+        (90.0, 40.0, 20.0),
+        (100.0, 60.0, 30.0),
+        (80.0, 30.0, 25.0),
+        (100.0, 30.0, 40.0),
+    ] {
+        let b = plate(&taper(long, wide, narrow), false);
+        let lean = ((wide - narrow) / 2.0 / long).atan().to_degrees().abs();
+        let lean = format!("{lean:.1} deg");
+        let base = signature(&rated(&b, up, 0.0));
+        for deg in [0.0, 7.0, 30.0, 45.0, 73.0, 90.0] {
+            let a = rated(&b, up, deg);
+            let on_ends = matches!(&a.setup_plan[0].hold,
+                Hold::Vise { faces } | Hold::WideVise { faces, .. }
+                    if faces.contains(&2) && faces.contains(&4));
+            let odd = a.report.findings.iter();
+            let odd: Vec<&str> = odd
+                .filter(|f| f.rule_id == "MACH-ODD-ANGLE")
+                .map(|f| f.what.as_str())
+                .collect();
+            if !on_ends || odd.is_empty() || !odd.iter().all(|w| w.contains(&lean)) {
+                let plan = &a.setup_plan_text;
+                fails.push(format!(
+                    "{long} x {wide}/{narrow} at {deg}: {plan}; {odd:?}"
+                ));
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The same with a deep pocket and only a small foot to sit on: without the vise on its ends there
+/// is no way left to hold it, a false MACH-HOLD.
+#[test]
+fn a_tapered_plate_on_a_small_foot_can_be_held() {
+    for deg in [0.0, 17.0, 45.0] {
+        let b = plate(&taper(100.0, 60.0, 40.0), true);
+        let a = rated(&b, &[[0.0, 0.0, 1.0]], deg);
+        assert!(!has(&a, "MACH-HOLD"), "turned {deg}: score {}", a.score);
+    }
+}
+
+/// The tool misses exactly 2 % of one pocket wall of this plate, the most that is no undercut:
+/// the rounding of a turn must not decide.
+#[test]
+fn a_wall_at_the_undercut_bound_rates_the_same_at_every_turn() {
+    let b = plate(&taper(80.0, 80.0, 50.0), true);
+    let up = &[[0.0, 0.0, 1.0]];
+    let base = signature(&rated(&b, up, 0.0));
+    let turns = [-1e-12, 7.0, 30.0, 45.0, 73.0, 90.0];
+    let fails = turns.map(|deg| compare(&base, &signature(&rated(&b, up, deg)), deg));
+    let fails: Vec<String> = fails.into_iter().flatten().collect();
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
 /// At no turn does rounding choose between the sides of the plate and the walls of its pockets.

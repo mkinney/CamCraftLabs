@@ -13,6 +13,9 @@ use findings::Severity;
 /// Smallest normal component along the tool axis that counts as facing the tool; a facet that
 /// is within about 1 degree of the axis counts as a wall (tessellated curved walls tilt a little).
 const FACING: f64 = 0.02;
+/// A face with this share of its area reached is no undercut. A share exactly at the bound is
+/// within it, also when the rounding of a turn puts it a rounding error below (CamCraftLabs#1212).
+const REACHED: f64 = 0.98;
 
 pub struct Access {
     pub samples: Vec<Sample>,
@@ -132,7 +135,7 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
             continue;
         }
         let frac = reached[f.id] / total[f.id];
-        if frac >= 0.98 {
+        if frac >= REACHED - 1e-9 {
             continue;
         }
         let dirs: Vec<String> = by_dir[f.id]

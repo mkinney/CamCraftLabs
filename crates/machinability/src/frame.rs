@@ -6,7 +6,7 @@
 use crate::brep::{Brep, Face};
 use crate::drafts::MAX_DEG;
 use crate::geom::{V, dot};
-use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
 /// Normals within about 0.8 degrees of vertical count as vertical, as the old axis check.
 const STOCK_ALIGN: f64 = 0.9999;
@@ -31,53 +31,112 @@ fn fold(a: f64) -> f64 {
     if r > FRAC_PI_4 { r - FRAC_PI_2 } else { r }
 }
 
-/// The area of the sides within the alignment of a stock side round `phi`, and their mean
-/// direction. The window lies round the side itself: no fixed edge can split a cluster.
-fn cluster(sides: &[Side], phi: f64) -> (f64, f64) {
+/// The angle between two directions in plan, at most 180 degrees (in radians).
+fn between(a: f64, b: f64) -> f64 {
+    let r = (a - b).rem_euclid(TAU);
+    r.min(TAU - r)
+}
+
+/// How well a direction fits the walls, the best last.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+enum Fit {
+    /// A wall lies along it.
+    Wall,
+    /// The walls lie the same on both sides of it: the axis of a taper.
+    Middle,
+    /// Two walls that face apart, or that are square to each other, lie along it.
+    Block,
+}
+
+/// The sides within the alignment of a stock side round one direction.
+struct Cluster {
+    area: f64,
+    /// Their mean direction, folded.
+    theta: f64,
+    fit: Fit,
+}
+
+/// The cluster round `phi`. The window lies round the side itself: no fixed edge can split it.
+fn cluster(sides: &[Side], phi: f64) -> Cluster {
     let window = SIDE_ALIGN.acos();
-    let (mut sum, mut area) = (0.0, 0.0);
+    let (mut sum, mut area, mut fit) = (0.0, 0.0, Fit::Wall);
+    let mut first = None;
     for (p, a) in sides {
         let d = fold(p - phi);
         if d.abs() <= window {
             sum += a * d;
             area += a;
+            if between(*p, *first.get_or_insert(*p)) > FRAC_PI_4 {
+                fit = Fit::Block;
+            }
         }
     }
-    (
+    let mean = if area > 0.0 { sum / area } else { 0.0 };
+    Cluster {
         area,
-        if area > 0.0 {
-            fold(phi + sum / area)
-        } else {
-            phi
-        },
-    )
+        theta: fold(phi + mean),
+        fit,
+    }
 }
 
-/// The direction with the most area of `sides`. Of equal ones, the one with the most area of
-/// `all` walls, then the one nearest to the axes of the file.
-fn dominant(sides: &[Side], all: &[Side]) -> Option<f64> {
-    let mut best: Option<(f64, f64, f64)> = None;
-    for (phi, _) in sides {
-        let (area, theta) = cluster(sides, *phi);
-        if area <= 0.0 {
-            continue;
-        }
-        let rank = (area, cluster(all, theta).0, theta);
-        if best.is_none_or(|b| before(rank, b)) {
-            best = Some(rank);
+/// True when each side has its mirror image, across `theta` or square to it, among the sides.
+fn is_middle(sides: &[Side], theta: f64) -> bool {
+    let window = 2.0 * SIDE_ALIGN.acos();
+    [0.0, PI].iter().any(|turn| {
+        sides.iter().all(|(p, _)| {
+            let image = 2.0 * theta + turn - p;
+            sides.iter().any(|(q, _)| between(*q, image) <= window)
+        })
+    })
+}
+
+/// The directions midway between two sides that would face apart if they did not lean, each by at
+/// most `MAX_DEG`: a taper with round ends has no wall along its own axis.
+fn midways(sides: &[Side]) -> Vec<f64> {
+    let most = 2.0 * MAX_DEG.to_radians();
+    let mut out = Vec::new();
+    for (i, (p, _)) in sides.iter().enumerate() {
+        for (q, _) in &sides[i + 1..] {
+            if between(*p, q + PI) <= most {
+                out.push(fold((p + q) / 2.0));
+            }
         }
     }
-    best.map(|b| b.2)
+    out
 }
 
-fn before(a: (f64, f64, f64), b: (f64, f64, f64)) -> bool {
+/// The direction that fits `sides` best ([`Fit`]); of those, the one with the most area. Of equal
+/// ones, the one with the most area of `all` walls, then the one nearest to the axes of the file.
+fn dominant(sides: &[Side], all: &[Side]) -> Option<f64> {
+    let mut found: Vec<Cluster> = sides.iter().map(|(phi, _)| cluster(sides, *phi)).collect();
+    if found.iter().all(|c| c.fit != Fit::Block) {
+        found.extend(midways(sides).into_iter().map(|theta| Cluster {
+            area: 0.0,
+            theta,
+            fit: Fit::Wall,
+        }));
+        for c in found.iter_mut().filter(|c| is_middle(sides, c.theta)) {
+            c.fit = Fit::Middle;
+        }
+    }
+    let mut best: Option<(Fit, [f64; 3])> = None;
+    for c in found {
+        let rank = [c.area, cluster(all, c.theta).area, c.theta];
+        if best.is_none_or(|(fit, b)| c.fit > fit || (c.fit == fit && before(rank, b))) {
+            best = Some((c.fit, rank));
+        }
+    }
+    best.map(|(_, [_, _, theta])| theta)
+}
+
+fn before(a: [f64; 3], b: [f64; 3]) -> bool {
     let same = |x: f64, y: f64| (x - y).abs() <= SAME_AREA * x.max(y);
-    if !same(a.0, b.0) {
-        a.0 > b.0
-    } else if !same(a.1, b.1) {
-        a.1 > b.1
+    if !same(a[0], b[0]) {
+        a[0] > b[0]
+    } else if !same(a[1], b[1]) {
+        a[1] > b[1]
     } else {
-        a.2.abs() < b.2.abs()
+        a[2].abs() < b[2].abs()
     }
 }
 
@@ -90,12 +149,14 @@ pub(crate) fn seen(frame: Option<V>, d: V) -> V {
 }
 
 impl Brep {
-    /// The part's own horizontal direction, within 45 degrees of the X axis of the file: the
-    /// direction in plan with the most area of flat walls that bound the part. The walls inside
-    /// it (pockets, windows) do not count, however large they are: the stock lies along the
-    /// outside. A part with no flat outer wall takes all its flat walls, and one with none its
-    /// sloped faces. None when no flat face has a direction in plan. This looks at the whole
-    /// part: a check finds it once, not once for each face or sample.
+    /// The part's own horizontal direction, within 45 degrees of the X axis of the file, from the
+    /// flat walls that bound the part: along two walls that face apart or are square to each
+    /// other, else the axis of a taper, else along the largest wall; of equal fits, the one with
+    /// the most area. So one slanted side does not turn the frame, however long it is. The walls
+    /// inside the part (pockets, windows) do not count: the stock lies along the outside. A part
+    /// with no flat outer wall takes all its flat walls, and one with none its sloped faces. None
+    /// when no flat face has a direction in plan. This looks at the whole part: a check finds it
+    /// once, not once for each face or sample.
     pub fn frame(&self) -> Option<V> {
         let upright = MAX_DEG.to_radians().sin();
         let sloped = |f: &&Face| f.kind == "plane" && f.normal[2].abs() <= STOCK_ALIGN;

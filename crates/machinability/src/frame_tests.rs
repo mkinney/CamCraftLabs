@@ -65,6 +65,37 @@ fn the_frame_follows_the_sides_at_every_turn() {
     }
 }
 
+/// A part with only these flat walls: the direction in plan and the area of each.
+fn walled(sides: &[(f64, f64)]) -> Brep {
+    let faces = sides.iter().enumerate();
+    Brep {
+        volume: 1.0,
+        faces: faces.map(|(id, (d, a))| face(id, plan(*d), *a)).collect(),
+        edges: Vec::new(),
+    }
+}
+
+/// Each case lies straight at 0 degrees: a taper with two flat ends, one flat end or none, an
+/// isosceles triangle, and a right triangle with a long third side.
+#[test]
+fn a_slanted_side_does_not_turn_the_frame() {
+    let cases: [&[(f64, f64)]; 5] = [
+        &[(0.0, 30.0), (180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
+        &[(180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
+        &[(87.0, 100.0), (-87.0, 100.0)],
+        &[(180.0, 60.0), (76.0, 124.0), (-76.0, 124.0)],
+        &[(180.0, 30.0), (-90.0, 40.0), (37.0, 100.0)],
+    ];
+    for case in cases {
+        for half in -89..90 {
+            let deg = f64::from(half) / 2.0;
+            let turned: Vec<_> = case.iter().map(|(d, a)| (d + deg, *a)).collect();
+            let got = turned_by(&walled(&turned));
+            assert!((got - deg).abs() < 1e-9, "{case:?} at {deg}: {got}");
+        }
+    }
+}
+
 #[test]
 fn a_part_with_no_flat_side_has_no_frame() {
     let b = Brep {
