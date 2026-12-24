@@ -1,6 +1,7 @@
 //! The public plugin repositories' files (release/solidcraft-machinability,
-//! CamCraftLabs#222, release/solidcraft-moldability, CamCraftLabs#371, and
-//! release/solidcraft-make-parametric, CamCraftLabs#742):
+//! CamCraftLabs#222, release/solidcraft-moldability, CamCraftLabs#371,
+//! release/solidcraft-make-parametric, CamCraftLabs#742, and
+//! release/solidcraft-nc2sc, CamCraftLabs#1166):
 //! one repository name and plugin id everywhere, the release workflow keeps
 //! its gates (plugin test before publishing, version from the tag, the
 //! published release checked), and the repository holds only what the owner
@@ -12,11 +13,13 @@ use std::path::{Path, PathBuf};
 
 #[path = "template/moldability_readme.rs"]
 mod moldability_readme;
+#[path = "template/nc2sc.rs"]
+mod nc2sc;
 #[path = "template/part_rules.rs"]
 mod part_rules;
 
 /// Each plugin: its release folder, its repository and its id.
-const PLUGINS: [(&str, &str, &str); 3] = [
+const PLUGINS: [(&str, &str, &str); 4] = [
     (
         "solidcraft-machinability",
         "mkinney/solidcraft-machinability",
@@ -32,6 +35,7 @@ const PLUGINS: [(&str, &str, &str); 3] = [
         "mkinney/solidcraft-make-parametric",
         "make-parametric",
     ),
+    ("solidcraft-nc2sc", "mkinney/solidcraft-nc2sc", "nc2sc"),
 ];
 
 thread_local! {
@@ -154,6 +158,9 @@ fn the_repository_holds_only_the_release_files() {
         if id == "moldability" {
             expected.push("docs/cover.png");
         }
+        if id == "nc2sc" {
+            expected.extend_from_slice(&nc2sc::FILES);
+        }
         expected.sort();
         assert_eq!(list, expected, "{repo}");
         let make = read("make-repo.sh");
@@ -203,23 +210,29 @@ fn one_name_and_id_everywhere() {
             build.contains(&format!(r#""updates": {{"github": "{repo}"}}"#)),
             "{repo}"
         );
-        assert!(build.contains(&format!("crates/{id}-plugin")), "{repo}");
-        // The plugin crate's manifest names the same id and repository.
-        let manifest = read_root(&format!("crates/{id}-plugin/src/manifest.rs"));
-        assert!(
-            manifest.contains(&format!(r#"ID: &str = "{id}";"#)),
-            "{repo}"
-        );
-        assert!(
-            manifest.contains(&format!(r#"UPDATES_REPO: &str = "{repo}";"#)),
-            "{repo}"
-        );
+        // The code of nc2sc is in its own repository (template/nc2sc.rs): the release's own
+        // checks hold its manifest to the id and the repository there.
+        let elsewhere = id == "nc2sc";
+        if !elsewhere {
+            assert!(build.contains(&format!("crates/{id}-plugin")), "{repo}");
+            // The plugin crate's manifest names the same id and repository.
+            let manifest = read_root(&format!("crates/{id}-plugin/src/manifest.rs"));
+            assert!(
+                manifest.contains(&format!(r#"ID: &str = "{id}";"#)),
+                "{repo}"
+            );
+            assert!(
+                manifest.contains(&format!(r#"UPDATES_REPO: &str = "{repo}";"#)),
+                "{repo}"
+            );
+        }
         // The release workflow builds this plugin.
         let wf = read("repo/.github/workflows/release.yml");
         let dir = release_dir();
         let name = dir.file_name().unwrap().to_str().unwrap();
+        let checkout = if elsewhere { "sh labs" } else { "sh src" };
         assert!(
-            wf.contains(&format!("sh src/release/{name}/build-package.sh")),
+            wf.contains(&format!("{checkout}/release/{name}/build-package.sh")),
             "{repo}"
         );
         // publish.py (kept in the machinability folder) releases each plugin by name, from
@@ -235,9 +248,10 @@ fn one_name_and_id_everywhere() {
         ));
         let dry = read_root("release/solidcraft-machinability/dry_run.py");
         assert!(dry.contains(r#"PLUGIN_ID = "machinability""#));
-        // The source repository is this one.
+        // The source repository is this one, or the plugin's own.
         let source = read("repo/source.toml");
         let this = env!("CARGO_PKG_REPOSITORY").trim_start_matches("https://github.com/");
+        let this = if elsewhere { nc2sc::SOURCE } else { this };
         assert!(
             source.contains(&format!(r#"repository = "{this}""#)),
             "{source}"
