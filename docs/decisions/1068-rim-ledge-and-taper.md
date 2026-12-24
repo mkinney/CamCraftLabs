@@ -9,6 +9,11 @@ Refs CamCraftLabs#1068, found in the triage of CamCraftLabs#1063. The rule is MO
 (`crates/mold/src/wall_var.rs`, the new `wall_var/rim.rs`, and the pair of skins in
 `wall_var/solid.rs`).
 
+**Changed by the join with CamCraftLabs#1053** (`1053-wall-var-narrow-edge.md`): the 5 % share is
+taken of all measures, the heights of rims and ledges too, so `deep_hole` gives nothing again and
+`three_setups` loses its finding at 2 mm (8.00 to 22.00 mm, lengths through a solid block); the pair
+of skins is in `wall_var/taper.rs` now.
+
 **Decided.** Four changes to the main walls of the rule, and the written rule for the rims.
 
 The nominal wall of this rule is the median of the wall measures whose two skins face each other
@@ -42,7 +47,7 @@ band. Near the grazing corner of a wide flat face the corner direction gives a s
 samples within it are left out too: they are edge samples, left out in the same spirit as the
 stray share trimmed at the ends of every range.
 
-A region behind a taper is a wall at any share (`solid::behind_a_taper`): every ray of the
+A region behind a taper is a wall at any share (`taper::behind_a_taper`): every ray of the
 sample's face meets the face across at this one thickness within `LIKE_MOST`, so the two skins face
 each other across a wall of it, and a leaning face -- a taper whose own rays are too angled for the
 wall list -- next to the sample's face, sharing an edge with it (an edge of the B-rep, or two

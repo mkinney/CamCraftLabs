@@ -1,247 +1,244 @@
-//! The translated catalogs against the English one (CamCraftLabs#1107, the way of Make
-//! Parametric's, CamCraftLabs#742): each has every id, with the same placeholders, code words,
-//! numbers and unit words, names the buttons by their own labels, takes no more room than the
-//! English in the places that limit it, uses the glossary's word for the shop terms, and says
-//! whether a native speaker has reviewed it.
+//! The translated catalogs of Moldability (CamCraftLabs#1107) against the English texts: each has
+//! every text and no other, made from the English of today, with the same placeholders, numbers,
+//! units and codes, says that no native speaker has reviewed it, and uses the glossary's word for
+//! the shop terms of the plugin's own texts. tests/translations_panel.rs has what the panel needs.
 //! Provenance: our own tests.
 
-use machinability_plugin::panel::{STATUS_ROWS, rows_of};
-use moldability_plugin::text::{self, CATALOGS, NOTE};
-use plugin_panel::rows::WIDTH;
+mod all_texts;
+mod marks;
+
+use marks::marks;
+use moldability_plugin::text::{CATALOGS, LANGUAGES};
 use serde_json::Value;
-use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
-/// Each language but English.
-fn translated() -> impl Iterator<Item = &'static str> {
-    CATALOGS.iter().map(|(l, _)| *l).filter(|l| *l != "en")
+fn folder(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(name)
+        .join("locales")
 }
 
-/// Each (id, English text, text in `lang`); fails on an id that `lang` lacks, has extra, or
-/// leaves empty.
-fn pairs(lang: &str) -> Vec<(String, String, String)> {
-    let own = text::catalog(lang);
-    let mut out = Vec::new();
-    let english = text::catalog("en");
-    for (id, en) in english {
-        let got = own.get(id).copied();
-        let got = got.unwrap_or_else(|| panic!("{lang}.json: no text for {id}"));
-        assert!(!got.trim().is_empty(), "{lang}.json: {id} has no text");
-        out.push((id.to_string(), en.to_string(), got.to_string()));
-    }
-    let extra: Vec<&&str> = own
-        .keys()
-        .filter(|k| ***k != *NOTE && !english.contains_key(k))
-        .collect();
+/// The file locales/<tag>.json of a crate.
+fn file(name: &str, tag: &str) -> BTreeMap<String, Value> {
+    let path = folder(name).join(format!("{tag}.json"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path:?}: {e}"));
+    serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path:?}: {e}"))
+}
+
+/// Fails with every line of `wrong`.
+fn assert_none(wrong: Vec<String>) {
     assert!(
-        extra.is_empty(),
-        "{lang}.json: ids English does not have: {extra:?}"
+        wrong.is_empty(),
+        "{} wrong:\n{}",
+        wrong.len(),
+        wrong.join("\n")
     );
-    out
 }
 
-/// The parts of `s` between `open` and `close`, as a set.
-fn marked(s: &str, open: char, close: char) -> BTreeSet<&str> {
-    let mut out = BTreeSet::new();
-    let mut rest = s;
-    while let Some((_, after)) = rest.split_once(open) {
-        let Some((inside, tail)) = after.split_once(close) else {
-            panic!("{open} without {close} in {s:?}");
-        };
-        out.insert(inside);
-        rest = tail;
-    }
-    out
-}
-
-/// The number runs of `s`, in order: digits, with a dot between two digits.
-fn numbers(s: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut word = String::new();
-    for c in s.chars() {
-        if c.is_ascii_digit()
-            || (c == '.' && word.chars().last().is_some_and(|l| l.is_ascii_digit()))
-        {
-            word.push(c);
-        } else if !word.is_empty() {
-            out.push(word.clone());
-            word.clear();
-        }
-    }
-    if !word.is_empty() {
-        out.push(word);
-    }
-    out
-}
-
-#[test]
-fn each_locale_file_is_a_catalog_and_reads() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
-    let files: BTreeSet<String> = fs::read_dir(dir)
-        .expect("locales")
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().replace(".json", ""))
-        .collect();
-    let listed: BTreeSet<String> = CATALOGS.iter().map(|(l, _)| l.to_string()).collect();
-    assert_eq!(files, listed);
-    for (lang, json) in CATALOGS {
-        let read: Value = serde_json::from_str(json).expect(lang);
-        assert!(read.is_object(), "{lang}.json is not an object");
-    }
-}
-
-/// Words of a control, a unit or a standard that no translation changes: a placeholder, a number,
-/// a unit, a code or a G-code word stays as the English has it, for each id (CamCraftLabs#1107).
-#[test]
-fn each_translation_keeps_placeholders_code_words_numbers_and_units() {
-    for lang in translated() {
-        for (id, en, got) in pairs(lang) {
-            assert_eq!(
-                marked(&en, '{', '}'),
-                marked(&got, '{', '}'),
-                "{lang}.json: placeholders of {id}"
-            );
-            assert_eq!(
-                marked(&en, '`', '`'),
-                marked(&got, '`', '`'),
-                "{lang}.json: code words of {id}"
-            );
-            assert_eq!(numbers(&en), numbers(&got), "{lang}.json: numbers of {id}");
-            for product in [
-                "Moldability",
-                "SolidCraft",
-                "STEP",
-                "MiB",
-                "Shore A",
-                "HDPE",
-                "LDPE",
-            ] {
-                assert_eq!(
-                    en.matches(product).count(),
-                    got.matches(product).count(),
-                    "{lang}.json: {product} in {id}"
-                );
+/// Calls `f(crate/tag, id, English, entry)` for each translated text that English has too.
+fn each(mut f: impl FnMut(&str, &str, &str, &Value)) {
+    for (name, english) in all_texts::all() {
+        for (tag, _) in LANGUAGES {
+            let own = file(name, tag);
+            for (id, en) in &english {
+                if let Some(entry) = own.get(id) {
+                    f(&format!("{name}/{tag}"), id, en, entry);
+                }
             }
-            let unit = "mm";
-            let count = |s: &str| {
-                s.split(|c: char| !c.is_ascii_alphanumeric())
-                    .filter(|w| *w == unit)
-                    .count()
-            };
-            assert_eq!(count(&en), count(&got), "{lang}.json: {unit} in {id}");
         }
     }
 }
 
-/// Each catalog says whether a native speaker has reviewed it: `_note` says it has not, or
-/// `_reviewed` names who has and when. A run that translates again does not overwrite a text a
-/// native reader has reviewed (docs/decisions/1107-moldability-locales.md).
 #[test]
-fn each_translation_says_whether_a_native_reviewed_it() {
-    assert!(!text::catalog("en").contains_key(NOTE));
-    assert!(!text::catalog("en").contains_key("_reviewed"));
-    for lang in translated() {
-        let catalog = text::catalog(lang);
-        let note = catalog.get(NOTE).copied();
-        let reviewed = catalog.get("_reviewed").copied();
-        assert!(
-            note.is_some() ^ reviewed.is_some(),
-            "{lang}.json: has both or neither of {NOTE} and _reviewed"
+fn the_crates_have_the_same_languages_and_the_first_two_are_there() {
+    let tags: BTreeSet<&str> = LANGUAGES.iter().map(|(tag, _)| *tag).collect();
+    assert!(tags.contains("de") && tags.contains("nl"), "{tags:?}");
+    for (name, _) in all_texts::all() {
+        let files: BTreeSet<String> = std::fs::read_dir(folder(name))
+            .expect("locales")
+            .map(|e| {
+                e.expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .replace(".json", "")
+            })
+            .filter(|tag| tag != "en")
+            .collect();
+        assert_eq!(
+            files.iter().map(String::as_str).collect::<BTreeSet<_>>(),
+            tags,
+            "{name}"
         );
-        if let Some(note) = note {
+    }
+    assert_eq!(LANGUAGES, mold::catalog::LANGUAGES);
+    // A mold report also shows texts of the machinability crate, which sets the language: without
+    // its catalog a language would stay English.
+    for tag in tags {
+        let own = machinability::text::CATALOGS.tag(tag);
+        assert_eq!(own, tag.to_ascii_lowercase(), "machinability");
+    }
+}
+
+#[test]
+fn each_language_has_every_text_and_no_other() {
+    let mut wrong = Vec::new();
+    for (name, english) in all_texts::all() {
+        for (tag, _) in LANGUAGES {
+            let own = file(name, tag);
+            let missing = english.keys().filter(|id| !own.contains_key(*id));
+            wrong.extend(missing.map(|id| format!("{name}/{tag}: no text for {id}")));
+            let extra = own
+                .keys()
+                .filter(|id| !id.starts_with('_') && !english.contains_key(*id));
+            wrong.extend(extra.map(|id| format!("{name}/{tag}: {id} is not an English id")));
+        }
+    }
+    assert_none(wrong);
+}
+
+#[test]
+fn each_text_was_made_from_the_english_of_today() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        if entry["from"] != findings::catalog::text_key(en) {
+            wrong.push(format!("{at}: {id}: the English is now {en:?}"));
+        }
+    });
+    assert_none(wrong);
+}
+
+/// The white space at both ends of a text: it joins the text to the next one.
+fn ends(text: &str) -> (&str, &str) {
+    let start = text.len() - text.trim_start().len();
+    (&text[..start], &text[text.trim_end().len()..])
+}
+
+#[test]
+fn no_placeholder_number_unit_or_code_is_changed() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        let text = entry["text"].as_str().unwrap_or_default();
+        let (want, have) = (marks(en), marks(text));
+        if want != have {
+            wrong.push(format!(
+                "{at}: {id}\n  en: {en}\n  is: {text}\n  {want:?}\n  {have:?}"
+            ));
+        }
+        if text.trim().is_empty()
+            || ends(text) != ends(en)
+            || text.contains('\n') && !en.contains('\n')
+        {
+            wrong.push(format!(
+                "{at}: {id}: empty, a new line, or not the spaces of the English at its ends"
+            ));
+        }
+    });
+    assert_none(wrong);
+}
+
+#[test]
+fn each_catalog_says_that_no_native_speaker_reviewed_it() {
+    for (name, _) in all_texts::all() {
+        for (tag, own_name) in LANGUAGES {
+            let own = file(name, tag);
+            let note = own["_note"].as_str().unwrap_or_default();
             assert!(
                 note.contains("Not reviewed by a native speaker"),
-                "{lang}.json: {NOTE}"
+                "{name}/{tag}: {note}"
             );
-        }
-        if let Some(who) = reviewed {
-            assert!(who.len() > 8, "{lang}.json: _reviewed names no one");
+            assert_eq!(own["_language"], *own_name);
         }
     }
+    // A reviewed text is marked with the date of the review, never with a name.
+    each(|at, id, _, entry| {
+        if let Some(date) = entry.get("reviewed") {
+            let date = date.as_str().unwrap_or_default();
+            let good = date.len() == 10 && date.chars().all(|c| c.is_ascii_digit() || c == '-');
+            assert!(good, "{at}: {id}: reviewed {date:?} is not a date");
+        }
+    });
 }
 
-/// The buttons of the panel: six of them share one toolbar, at most [`WIDTH`] characters each.
 #[test]
-fn button_labels_fit_the_toolbar() {
-    for lang in translated() {
-        for (id, _, got) in pairs(lang) {
-            if id.starts_with("button.") {
-                assert!(
-                    got.chars().count() <= WIDTH,
-                    "{lang}.json: {id}: {} characters",
-                    got.chars().count()
-                );
-            }
+fn the_compiled_catalogs_are_the_files_and_a_missing_text_is_english() {
+    for (tag, _) in LANGUAGES {
+        let own = file("moldability-plugin", tag);
+        for (id, _) in CATALOGS.english {
+            assert_eq!(own[*id]["text"], CATALOGS.text(tag, id), "{tag}: {id}");
         }
+        // SolidCraft takes a description of at most 240 characters.
+        let about = CATALOGS.text(tag, "plugin.description");
+        assert!(about.chars().count() <= 240, "{tag}: {about}");
     }
 }
 
-/// The install dialog and the plugin's card: at most 240 characters.
-#[test]
-fn the_plugin_description_fits_the_card() {
-    for lang in translated() {
-        let card = text::text_in(lang, "plugin.description");
-        assert!(card.chars().count() <= 240, "{lang}.json: {card}");
-        assert!(!card.chars().any(char::is_control));
-    }
+/// The names of the angles that a formula of `text` takes: `sin(angle)`, `tan(angle)`.
+fn angles(text: &str) -> BTreeSet<&str> {
+    let of = |function| text.split(function).skip(1);
+    ["sin(", "cos(", "tan("]
+        .into_iter()
+        .flat_map(of)
+        .filter_map(|rest| rest.split_once(')'))
+        .map(|(name, _)| name)
+        .collect()
 }
 
-/// A status takes no more rows than the English one, or than the status has.
 #[test]
-fn status_lines_take_no_more_rows_than_english() {
-    let filled = |text: &str| {
-        plugin_panel::text::placeholders(text)
-            .iter()
-            .fold(text.to_string(), |t, name| {
-                t.replace(&format!("{{{name}}}"), "x")
-            })
-    };
-    for lang in translated() {
-        for (id, en, got) in pairs(lang) {
-            if !id.starts_with("status.") {
-                continue;
-            }
-            let most = rows_of(&filled(&en), 20).len().max(STATUS_ROWS);
-            let rows = rows_of(&filled(&got), 20);
-            assert!(
-                rows.len() <= most,
-                "{lang}.json: {id}: {} rows: {rows:?}",
-                rows.len()
-            );
+fn a_formula_names_its_angle_with_one_word() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        let own = angles(entry["text"].as_str().unwrap_or_default());
+        if own.len() != angles(en).len() {
+            wrong.push(format!("{at}: {id}: {own:?} for {:?}", angles(en)));
         }
-    }
+    });
+    assert_none(wrong);
 }
 
-/// A message that tells the person to press a button must name it as the button does.
+/// A machine's name can have any gender in German (`Spritzgießgerät`, `Spritzgießmaschine`), so the
+/// article belongs to a word of the sentence: `die Maschine {machine}`.
+#[test]
+fn german_puts_no_article_before_the_name_of_a_machine() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        let text = entry["text"].as_str().unwrap_or_default();
+        let name = if en.contains("{name} ({machine})") {
+            "{name}"
+        } else {
+            "{machine}"
+        };
+        let before = text.split(name).next().unwrap_or_default();
+        let word = before.split_whitespace().last().unwrap_or_default();
+        let articles = ["der", "die", "das", "dem", "den", "des"];
+        if at.ends_with("/de")
+            && en.contains("{machine}")
+            && articles.contains(&word.to_lowercase().as_str())
+        {
+            wrong.push(format!("{at}: {id}: {text}"));
+        }
+    });
+    assert_none(wrong);
+}
+
+/// A message that tells the user to press a button names it by the label of that button.
 #[test]
 fn a_message_names_a_button_by_its_label() {
-    let buttons = [
-        "check",
-        "export-report",
-        "fix-corners",
-        "fix-draft",
-        "make-mold",
-        "settings",
-    ];
-    for lang in translated() {
-        for (id, en, got) in pairs(lang) {
-            if !id.starts_with("status.")
-                && !id.starts_with("error.")
-                && !id.starts_with("failure.")
-            {
-                continue;
-            }
-            for button in buttons {
-                let label = format!("button.{button}");
-                let (en_label, own) = (text::text_in("en", &label), text::text_in(lang, &label));
-                assert!(
-                    !en.contains(&en_label) || got.contains(&own),
-                    "{lang}.json: {id} does not say {own}"
-                );
+    let mut wrong = Vec::new();
+    for (tag, _) in LANGUAGES {
+        for button in ["button.check", "button.make-mold"] {
+            let (en, own) = (CATALOGS.text("en", button), CATALOGS.text(tag, button));
+            for (id, text) in CATALOGS.english {
+                let names_it =
+                    text.contains(&format!("ress {en}")) || text.contains(&format!("({en}"));
+                if names_it && !CATALOGS.text(tag, id).contains(own) {
+                    wrong.push(format!("{tag}: {id} does not say {own}"));
+                }
             }
         }
     }
+    assert_none(wrong);
 }
 
 /// The glossary's native words for `term` in `lang`, lower case, each without its ending (a plural
@@ -256,13 +253,17 @@ fn glossary(lang: &str, term: &str) -> Vec<String> {
         "-solidcraft",
         "-products-agent",
         "-vendor-2",
+        "-gaps-agent",
     ] {
-        let Ok(tsv) = fs::read_to_string(dir.join(format!("{lang}{part}.tsv"))) else {
+        let Ok(tsv) = std::fs::read_to_string(dir.join(format!("{lang}{part}.tsv"))) else {
             continue;
         };
         for line in tsv.lines().filter(|l| !l.starts_with('#')) {
             let cells: Vec<&str> = line.split('\t').collect();
-            if cells.get(1) != Some(&term) {
+            // The draft of a mold has a row of its own: in Dutch the word of the CAD command for
+            // `draft` (aanzet) means feed, as the note of that row says.
+            let named = cells.get(1).copied().unwrap_or_default();
+            if named != term && (term, named) != ("draft", "draft angle") {
                 continue;
             }
             let word = cells.get(4).copied().unwrap_or_default().to_lowercase();
@@ -293,11 +294,13 @@ const SHOP_TERMS: [&str; 16] = [
 
 #[test]
 fn the_shop_terms_are_the_glossarys() {
-    for lang in translated() {
+    let mut wrong = Vec::new();
+    for (lang, _) in LANGUAGES {
         for term in SHOP_TERMS {
             let words = glossary(lang, term);
             assert!(!words.is_empty(), "data/glossary has no {lang} for {term}");
-            for (id, en, got) in pairs(lang) {
+            for (id, en) in CATALOGS.english {
+                let got = CATALOGS.text(lang, id);
                 // A placeholder keeps the English name of its value, so it names no term.
                 let plain = |s: &str| -> String {
                     let mut out = String::new();
@@ -312,45 +315,19 @@ fn the_shop_terms_are_the_glossarys() {
                     out.push_str(rest);
                     out.to_lowercase()
                 };
-                let en = plain(&en);
+                let en = plain(en);
                 // An underscore joins a parameter name (`hinge_faces`), which names no term.
                 let names_it = en
                     .split(|c: char| !c.is_alphabetic() && c != '_')
                     .any(|w| w.strip_suffix('s').unwrap_or(w) == term);
-                let got = plain(&got);
-                assert!(
-                    !names_it || words.iter().any(|w| got.contains(w.as_str())),
-                    "{lang}.json: {id} uses none of {words:?} for {term}"
-                );
+                let got = plain(got);
+                if names_it && !words.iter().any(|w| got.contains(w.as_str())) {
+                    wrong.push(format!(
+                        "{lang}.json: {id} uses none of {words:?} for {term}: {got}"
+                    ));
+                }
             }
         }
     }
-}
-
-#[test]
-fn a_language_tag_finds_its_catalog() {
-    let scan = |lang: &str| text::text_in(lang, "button.check");
-    for (tag, label) in [
-        ("de", "Neu prüfen"),
-        ("DE", "Neu prüfen"),
-        ("de-CH", "Neu prüfen"),
-        ("de_AT", "Neu prüfen"),
-        ("nl", "Opnieuw controleren"),
-        ("NL", "Opnieuw controleren"),
-        ("nl-BE", "Opnieuw controleren"),
-        ("en", "Check again"),
-        ("EN", "Check again"),
-        // No catalog: English.
-        ("fr", "Check again"),
-        ("zh-TW", "Check again"),
-        ("den", "Check again"),
-        ("", "Check again"),
-    ] {
-        assert_eq!(scan(tag), label, "{tag:?}");
-    }
-    assert_eq!(
-        text::t("button.check"),
-        "Check again",
-        "English until the API names a language"
-    );
+    assert_none(wrong);
 }

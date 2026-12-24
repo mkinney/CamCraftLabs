@@ -15,6 +15,13 @@ function el(tag, className, text) {
   return e;
 }
 
+// The page's own words are English while the checker's can be in another language (CamCraftLabs#1107).
+function english(e) {
+  e.setAttribute("lang", "en");
+  return e;
+}
+const own = (text) => english(el("span", "", text));
+
 // A picture that the analysis drew (our own SVG, CamCraftLabs#269), put in the page as inline SVG
 // so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
 // HTML, and only drawing elements and attributes are kept: no script, no event handler, no link,
@@ -40,7 +47,7 @@ export function inlineSvg(source, doc = document) {
 // "<strong>Label:</strong> text": the labels are bold, the text after them is not.
 function labelled(className, label, text) {
   const p = el("p", className);
-  p.append(el("strong", "", `${label}:`), ` ${text}`);
+  p.append(english(el("strong", "", `${label}:`)), ` ${text}`);
   return p;
 }
 
@@ -72,7 +79,7 @@ function picture(className, svg, alt) {
   pic.setAttribute("class", className);
   pic.setAttribute("role", "img");
   pic.setAttribute("aria-label", alt);
-  return pic;
+  return english(pic);
 }
 
 // The text of a card, from its first finding (a group shares its rule, reason, source and fixes;
@@ -81,17 +88,17 @@ function picture(className, svg, alt) {
 // the rule, Where, Measured, Why it matters, the fixes with their trade-offs, the sources last.
 // look: the analysis's card of the first finding ({title, rest, sources, closeup, sketch}) or
 // undefined; select(): chooses this card in the 3D view.
-function cardBody(li, card, look, select) {
+export function cardBody(li, card, look, select) {
   const f = card.first;
   const n = card.places.length;
   const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[card.kind] ?? card.kind), el("span", "rule", f.rule_id));
-  if (n > 1) head.append(el("span", "count", `${n} places`));
+  head.append(english(el("span", "sev", SEVERITY[card.kind] ?? card.kind)), el("span", "rule", f.rule_id));
+  if (n > 1) head.append(english(el("span", "count", `${n} places`)));
   const what = el("p", "what title");
   // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
-  const rest = n > 1 ? `${n} places` : look?.rest;
+  const rest = n > 1 ? own(`${n} places`) : look?.rest;
   what.append(el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what)));
-  if (look && rest) what.append(`: ${rest}`);
+  if (look && rest) what.append(": ", rest);
   li.append(head, what);
   const pics = el("div", "pics");
   if (look?.closeup) {
@@ -112,24 +119,34 @@ function cardBody(li, card, look, select) {
   if (sketch) pics.append(sketch);
   if (pics.childElementCount) li.append(pics);
   if (n === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
-  if (f.why.measured) li.append(labelled("measure", "Measured", `${f.why.measured}; limit ${f.why.limit ?? "-"}`));
+  if (f.why.measured) {
+    const measure = labelled("measure", "Measured", f.why.measured);
+    measure.append(own("; limit"), ` ${f.why.limit ?? "-"}`);
+    li.append(measure);
+  }
   li.append(labelled("why", "Why it matters", f.why.text));
   const fixes = el("div", "fix-list");
   if ((f.suggestions ?? []).length) {
     const label = el("p");
-    label.append(el("strong", "", "Fix:"));
+    label.append(english(el("strong", "", "Fix:")));
     const list = el("ul", "fix");
     for (const s of f.suggestions) {
       const item = el("li", "", s.fix);
-      item.append(el("span", "trade", `Trade-off: ${s.trade_off}`));
+      const trade = el("span", "trade");
+      trade.append(own("Trade-off:"), ` ${s.trade_off}`);
+      item.append(trade);
       list.append(item);
     }
     fixes.append(label, list);
-  } else if (f.no_safe_suggestion) fixes.append(labelled("", "Fix", `no safe fix: ${f.no_safe_suggestion}`));
+  } else if (f.no_safe_suggestion) {
+    const none = labelled("", "Fix", "");
+    none.append(own("no safe fix:"), ` ${f.no_safe_suggestion}`);
+    fixes.append(none);
+  }
   li.append(fixes);
   const sources = look?.sources ?? [];
   if (sources.length) {
-    const box = el("details", "sources");
+    const box = english(el("details", "sources"));
     const summary = el("summary");
     summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
     const list = el("ol");
@@ -140,7 +157,7 @@ function cardBody(li, card, look, select) {
   }
   const box = { "MACH-TRAVEL": "the Envelope box", "MACH-STOCK": "the Stock box" }[f.rule_id];
   if (card.faces.length === 0)
-    li.append(el("p", "where", `This finding is about the whole part; it marks ${box ? `${box} in the 3D view` : "no face"}.`));
+    li.append(english(el("p", "where", `This finding is about the whole part; it marks ${box ? `${box} in the 3D view` : "no face"}.`)));
 }
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
@@ -228,11 +245,12 @@ export function createFindings(ui, view, extra = () => null) {
     if (card.places.length > 1) {
       // The places of a group, collapsed: each one marks its own faces.
       const det = el("details", "places");
-      det.append(el("summary", "", `The ${card.places.length} places`));
+      det.append(english(el("summary", "", `The ${card.places.length} places`)));
       const ol = el("ol");
       for (const place of card.places) {
         const f = findings[place.index];
-        const b = el("button", "place", (f && placeText(f)) || `Place ${place.index + 1}`);
+        const text = f && placeText(f);
+        const b = text ? el("button", "place", text) : english(el("button", "place", `Place ${place.index + 1}`));
         b.type = "button";
         b.addEventListener("click", (e) => {
           e.stopPropagation();
