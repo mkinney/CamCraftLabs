@@ -98,11 +98,55 @@ fn an_address_given_twice_is_not_checked() {
         "G02 X1. Y1. R5. ,R1. F100.",
         "G90 G54 G17 G01 X1. F1. M8 M3",
         "N10 G01 X1. (X2. X3.) F1.",
+        "G01 X1. Y2. , R3. F1.",
     ] {
         assert_eq!(why(FANUC, good), [], "{good}");
     }
+    // The text of a comment and a `,R` excuse no other address.
+    for control in [FANUC, "linuxcnc", "haas-ngc-mill"] {
+        for (bad, letter) in [
+            ("G98 G83 X0. Y0. Z-10. R1. Q1. Q0 F100. (PECK: DEEP)", 'Q'),
+            ("G01 X5. X50. F100. (X, CLEAR)", 'X'),
+            ("G01 X5. X50. F100. (SIDE, ROUGH)", 'X'),
+            ("G01 X5. X50. F100. ; A: B", 'X'),
+            ("G01 X5. X50. ,R1. F100.", 'X'),
+            ("G02 X1. Y1. R5. R6. ,R1. F100.", 'R'),
+            ("G01 X5. ,R1. ,R2. F100.", 'R'),
+            ("G01 X5. Y1. ,C1. R1. R2. F100.", 'R'),
+            ("G65 P9010 X1. X2.", 'X'),
+        ] {
+            let got = why(control, bad);
+            let said = format!("{letter} is given twice");
+            assert!(
+                got.len() == 1 && got[0].1.starts_with(&said),
+                "{bad}: {got:?}"
+            );
+        }
+    }
     let tnc = "%P G71 *\nN10 G200 Q200=2 Q201=-20 Q206=150*\nN99999999 %P G71 *\n";
     assert_eq!(why("heidenhain-tnc640", tnc), []);
+}
+
+#[test]
+fn a_word_that_cannot_be_read_is_listed_when_no_rule_reports_it() {
+    for (bad, raw) in [
+        ("G01 X5. Y F100.", "`Y`"),
+        ("G01 X1.2.3 F100.", "`X1.2.3`"),
+        ("G01 5. X1. F100.", "`5.`"),
+        ("G01 X- F100.", "`X-`"),
+    ] {
+        for control in ["linuxcnc", "haas-ngc-mill"] {
+            let got = why(control, bad);
+            assert!(got.len() == 1 && got[0].1.contains(raw), "{bad}: {got:?}");
+        }
+        // Here a rule reports it.
+        assert_eq!(why(FANUC, bad), [], "{bad}");
+        assert!(!lint(bad, &set(FANUC)).is_empty(), "{bad}");
+    }
+    for good in ["/2 G01 X1. F100.", ":1000\nG21", "\u{feff}%O1000\nG21"] {
+        assert_eq!(why("linuxcnc", good), [], "{good}");
+    }
+    assert_eq!(why("linuxcnc", "G01 X5. :50 F100.").len(), 1);
 }
 
 #[test]

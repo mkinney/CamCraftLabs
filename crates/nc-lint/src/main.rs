@@ -33,10 +33,10 @@ needs the part thickness (40mm, 1.5in) and the setup fitted: `standard` (as deli
 first words of a setup that --list-machines shows. docs/wire-taper-check.md.
 
 lint exits 1 when a rule of severity error fires, and 3 when none does but a part of a program
-was not checked (a macro statement, an address given twice, CR line ends, no block); each such
-part has a line \"not checked: ...\". lane exits 3 when a program has no post family; readback exits 1 when an
-issue is not explained by the noise list; lane exits 1 on an error finding or
-on a seeded fault that it does not catch. lane defaults: lane/families.toml,
+was not checked (a macro statement, an address given twice, a word that cannot be read, CR
+line ends, no block); each such part has a line \"not checked: ...\". lane exits 3 when a
+program has no post family; readback exits 1 when an issue is not explained by the noise
+list; lane exits 1 on an error finding or on a seeded fault that it does not catch. lane defaults: lane/families.toml,
 rules/generated/. --partial lints only the families that have a file in --rules-dir. gen
 writes a rule file from ncfacts claims (exit 1 with --check when the file is
 stale); drift exits 1 when a claim that a rule names is gone or changed.";

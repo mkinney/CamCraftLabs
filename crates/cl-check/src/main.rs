@@ -5,11 +5,10 @@ mod outcome;
 
 use std::process::ExitCode;
 
-use cl_check::NO_MOVES;
 use cl_check::case::CaseFile;
 use cl_check::report;
 use cl_check::run::{self, Options};
-use outcome::{Outcome, not_checked};
+use outcome::{Outcome, unread};
 
 const USAGE: &str =
     "usage: cl-check run --cases <cases.toml> --camcraft <checkout> --host <ssh-host|local>
@@ -48,8 +47,9 @@ JSON; --json also writes the JSON report.
 
 Exit status: 0 no finding, 1 a finding (for run and multiaxis-catalog also an
 error in a case), 2 a usage or data error, 3 no finding, but multiaxis or lathe
-did not check the program or a part of it: the program was refused, no move was
-read, or an operation or a threading move was left out.";
+did not check the program or a part of it: a line was refused (the moves before
+it are checked), no move was read, or an operation or a threading move was left
+out.";
 
 fn main() -> ExitCode {
     match real_main() {
@@ -65,7 +65,6 @@ fn main() -> ExitCode {
 
 /// `cl-check multiaxis`: one case file, no containers.
 fn multiaxis(args: &[String]) -> Result<Outcome, String> {
-    use camcraft_clcheck::error::Error;
     use cl_check::multiaxis::{case, check::Tolerances, report as ma};
     let (mut path, mut limit, mut format) = (None, 20usize, String::from("brief"));
     let mut it = args.iter();
@@ -89,14 +88,7 @@ fn multiaxis(args: &[String]) -> Result<Outcome, String> {
     }
     let path = path.ok_or_else(|| USAGE.to_string())?;
     let brief = format == "brief";
-    let (c, out) = match case::run_file(std::path::Path::new(&path)) {
-        Ok(ran) => ran,
-        Err(Error::Program(why)) => {
-            not_checked(brief, &path, &why);
-            return Ok(Outcome::Unchecked);
-        }
-        Err(e) => return Err(e.to_string()),
-    };
+    let (c, out) = case::run_file(std::path::Path::new(&path)).map_err(|e| e.to_string())?;
     if brief {
         print!("{}", ma::text(&c.name, &out, limit));
     } else {
@@ -117,11 +109,8 @@ fn multiaxis(args: &[String]) -> Result<Outcome, String> {
             _ => println!("{}", findings::Report::new(all).to_json()?),
         }
     }
-    if out.stats.moves == 0 {
-        not_checked(brief, &c.name, NO_MOVES);
-        return Ok(Outcome::Unchecked);
-    }
-    Ok(Outcome::clean_if(out.findings.is_empty()))
+    let rest = unread(brief, &c.name, out.refused.as_deref(), out.stats.moves);
+    Ok(Outcome::clean_if(out.findings.is_empty()).and(rest))
 }
 
 /// `cl-check multiaxis-catalog`: CamCraft's own catalog cases, run through the
@@ -167,10 +156,8 @@ fn multiaxis_catalog(args: &[String]) -> Result<Outcome, String> {
             }
         };
         print!("{}", ma::text(&c.name, &out, limit));
-        if out.stats.moves == 0 {
-            not_checked(true, &c.name, NO_MOVES);
-            ok = false;
-        }
+        let rest = unread(true, &c.name, out.refused.as_deref(), out.stats.moves);
+        ok &= rest == Outcome::Clean;
         match &tri {
             Some(t) => {
                 let (untriaged, stale) = t.split(&c.name, &out.findings);
@@ -232,19 +219,8 @@ fn lathe(args: &[String]) -> Result<Outcome, String> {
     let brief = format == "brief";
     for p in &paths {
         let (c, out) = case::run_file(std::path::Path::new(p), camcraft.as_deref())?;
-        let out = match out {
-            Ok(out) => out,
-            Err(why) => {
-                not_checked(brief, &c.name, &why);
-                outcome = outcome.and(Outcome::Unchecked);
-                continue;
-            }
-        };
         outcome = outcome.and(Outcome::clean_if(out.findings.is_empty()));
-        if out.stats.moves == 0 {
-            not_checked(brief, &c.name, NO_MOVES);
-        }
-        if out.stats.moves == 0 || out.incomplete {
+        if out.incomplete {
             outcome = outcome.and(Outcome::Unchecked);
         }
         if brief {
@@ -256,6 +232,8 @@ fn lathe(args: &[String]) -> Result<Outcome, String> {
                     .map(|f| lr::shared(f, &c.name, &c.nc, &c.tolerance, c.diameter)),
             );
         }
+        let rest = unread(brief, &c.name, out.refused.as_deref(), out.stats.moves);
+        outcome = outcome.and(rest);
     }
     match format.as_str() {
         "brief" => {}

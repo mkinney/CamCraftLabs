@@ -1,2 +1,2 @@
-- Travel limits are applied only in the work offset of the job: after G52, G92, a G10 of a work offset, a write to an offset parameter or another offset, each move is listed as not checked (CamCraftLabs#663).
+- Travel limits are applied only in the work offset of the job: after G52, G92, a G10 of a work offset, a write to an offset parameter, parameter input (G10 L50, L52, L70) or another offset, each move is listed as not checked (CamCraftLabs#663).
 - The command-line checker exits 3 when there is no error but a part of a program was not checked, or the program has no block. Line ends of CR alone are read as the end of a block and listed (CamCraftLabs#663).

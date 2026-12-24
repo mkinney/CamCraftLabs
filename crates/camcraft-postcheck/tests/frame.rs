@@ -63,6 +63,21 @@ fn a_move_after_a_change_of_the_coordinates_is_listed() {
 }
 
 #[test]
+fn parameter_input_can_write_the_work_offset() {
+    for c in ALL {
+        for l in ["L50", "L52", "L70"] {
+            let text = format!("G10 {l}\nN5221 P1 R500.\nG11\nG90 G54\nG0 X120");
+            let r = run(c, &text);
+            assert_eq!(not_applied(&r), [5], "{c} {l}: {:?}", r.skipped);
+            assert_eq!(soft_limits(&r), 0, "{c} {l}");
+        }
+        // Tool life data has no place in it.
+        let r = run(c, "G10 L3\nG11\nG0 X120");
+        assert_eq!(soft_limits(&r), 1, "{c}: {:?}", r.skipped);
+    }
+}
+
+#[test]
 fn the_coordinates_of_the_job_are_checked_again() {
     for c in ALL {
         for text in [

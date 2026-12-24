@@ -134,6 +134,8 @@ pub struct Output {
     pub notes: Vec<String>,
     /// An operation or a move was left out: see `notes`.
     pub incomplete: bool,
+    /// Why the reader refused a line, if it did: only the moves before it count.
+    pub refused: Option<String>,
     pub stats: Stats,
 }
 

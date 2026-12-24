@@ -36,7 +36,7 @@ numbers come from you; the checker has none of its own.
 
 They belong to the first work offset that the program selects, as the operator set it. After a code
 that selects another offset or changes the coordinates (G52, G92, G10 with a work offset, a write to
-an offset parameter), the same X is another place on the machine: each later move is listed as "travel
+an offset parameter, parameter input with G10 L50, L52 or L70), the same X is another place on the machine: each later move is listed as "travel
 limits not applied", until the program is back in the coordinates of the job. After G92 and after a
 write to the offset of the job it never is. A move that names an axis whose end point is not known
 (for example an incremental move at the start) is listed too.

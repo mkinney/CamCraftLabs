@@ -71,7 +71,9 @@ A single program has one of these exit statuses:
 | 3 | no failure, but not simulated to its end, or a part is listed as `NOT CHECKED` |
 
 `NOT CHECKED` is said for a program that moves before `G20` or `G21` (no fact gives the units at
-program start, so feed, travel, cycle time and collision are not compared), for one with no move,
+program start, so cycle time and collision are not compared, and feed and travel only with the limit
+that is the larger number of the two units: what is over it is a finding in inch and in mm), for one
+with no move,
 and for line ends of CR alone. The cycle time and the collision check name the machine and job
 values that they lack; that does not change the status. The lane exits 3 in the same way.
 The travel counts how far an arc reaches, not only its end point.

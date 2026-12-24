@@ -44,4 +44,4 @@ Two facts a deploy depends on:
 
 Since CamCraftLabs#89, a push to `main` deploys the site from GitHub Actions (workflow `labs-site`).
 
-Parts of the program that the rules did not read (a macro statement, an address given twice, line ends of CR alone, no block at all) are listed below the findings as "not checked", and the status line counts them, so such a program never reads as clean.
+Parts of the program that the rules did not read (a macro statement, an address given twice, a word that cannot be read, line ends of CR alone, no block at all) are listed below the findings as "not checked", and the status line counts them, so such a program never reads as clean.

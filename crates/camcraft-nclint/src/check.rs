@@ -101,8 +101,9 @@ pub fn lint_report(text: &str, set: &RuleSet) -> LintReport {
             push(&mut out, rule, &last, msg);
         }
     }
+    let format_rule = |r: &Rule| matches!(r.check, Check::WordFormat {});
     LintReport {
-        unchecked: unchecked(text, &blocks),
+        unchecked: unchecked(text, &blocks, set.rules.iter().any(format_rule)),
         findings: out,
     }
 }

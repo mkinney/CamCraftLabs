@@ -24,8 +24,23 @@ impl Outcome {
     }
 }
 
+/// Says which part of `case` was not checked, if any: from the line that the reader refused (its
+/// message begins with the line), or all of it.
+pub fn unread(brief: bool, case: &str, refused: Option<&str>, moves: usize) -> Outcome {
+    match refused {
+        Some(why) => not_checked(
+            brief,
+            case,
+            &format!("{why}; no move from there on is checked"),
+        ),
+        None if moves == 0 => not_checked(brief, case, cl_check::NO_MOVES),
+        None => return Outcome::Clean,
+    }
+    Outcome::Unchecked
+}
+
 /// Says that `case` was not checked: in the report, or beside the findings.
-pub fn not_checked(brief: bool, case: &str, why: &str) {
+fn not_checked(brief: bool, case: &str, why: &str) {
     if brief {
         println!("  NOT CHECKED {case}: {why}");
     } else {

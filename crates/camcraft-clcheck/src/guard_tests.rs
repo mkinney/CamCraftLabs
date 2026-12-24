@@ -25,7 +25,7 @@ fn a_word_given_twice_and_a_code_that_is_not_listed_are_refused() {
     let e = one("G1 X20. Y2.024 Y-5.").expect_err("twice");
     assert!(e.contains("Y is given twice"), "{e}");
     assert_eq!(one("G90 G17 M3 M8 X1"), Ok(true));
-    for t in ["M98 P2", "M97 P2", "M198 P2", "M99", "M3.5", "M100"] {
+    for t in ["M98 P2", "M97 P2", "M198 P2", "M99", "M3.5", "M100", "M12"] {
         assert!(one(t).is_err_and(|e| e.contains("not supported")), "{t}");
     }
     assert!(one("G1.23").is_err());
@@ -43,7 +43,7 @@ fn one_work_offset_is_read_and_a_change_is_refused() {
     assert!(block(&mut g, "G54.1 P2").is_err());
     // A move in an offset that the program did not name.
     let mut g = Guard::default();
-    g.move_words(&[('X', 1.0)], &['X'], false).expect("move");
+    g.words(&[('X', 1.0)], &['X'], false, true).expect("move");
     assert!(block(&mut g, "G54").is_err());
 }
 
@@ -52,7 +52,7 @@ fn a_word_that_can_change_the_path_is_refused_in_a_move() {
     let axes = ['X', 'Y', 'Z', 'A'];
     let check = |t: &str, arc| {
         let w = words(t).expect("words");
-        Guard::default().move_words(&w, &axes, arc).is_ok()
+        Guard::default().words(&w, &axes, arc, true).is_ok()
     };
     assert!(check("N1 G1 X1 A5 F100 S500 M3 T1 H1 D1", false));
     assert!(check("G2 X1 Y1 I1 J0", true) && check("G2 X1 R5", true));
@@ -64,10 +64,64 @@ fn a_word_that_can_change_the_path_is_refused_in_a_move() {
 }
 
 #[test]
+fn a_letter_that_is_not_used_is_refused_also_when_it_is_the_only_one() {
+    let check = |t: &str| {
+        let w = words(t).expect("words");
+        Guard::default().words(&w, &['X', 'Z'], false, false)
+    };
+    for t in [
+        "G1 W-5 F1",
+        "V-7",
+        "G1 U5",
+        "G1 C90 F1",
+        "G1 R5",
+        "I1",
+        "P1",
+    ] {
+        assert!(check(t).is_err(), "{t}");
+    }
+    for t in [
+        "O1000",
+        "N1 T1 M6 D1",
+        "G43 H1",
+        "G97 S1500 M3",
+        "G54.1 P1",
+        "G64 P0.01 Q0.02",
+        "M19 R45",
+        "M19 P90",
+    ] {
+        assert!(check(t).is_ok(), "{t}");
+    }
+}
+
+#[test]
+fn codes_that_change_no_path_are_read() {
+    let lathe = |t: &str| block(&mut Guard::lathe(), t);
+    for t in ["M10", "M11", "M88"] {
+        assert_eq!((one(t), lathe(t)), (Ok(true), Ok(true)), "{t}");
+    }
+    // Mirror image and a modal cycle call on some mills.
+    for t in ["M41", "M42", "M89"] {
+        assert!(one(t).is_err() && lathe(t).is_ok(), "{t}");
+    }
+    for t in ["G187", "G187 P1", "N10 G187 P3"] {
+        assert_eq!(one(t), Ok(false), "{t}");
+    }
+    // A thread milling cycle on other controls, or a tolerance.
+    for t in [
+        "G187 Z-10 J5 P1 F100",
+        "G187 P1 E0.5",
+        "G187 P1.5",
+        "G187 G1",
+    ] {
+        assert!(one(t).is_err_and(|e| e.contains("G187")), "{t}");
+    }
+}
+
+#[test]
 fn a_lone_carriage_return_is_refused() {
     for ok in ["", "G0 X1\nG0 X2", "G0 X1\r\nG0 X2\r\n", "G0 X1\r\r\nM30\r"] {
-        assert!(line_ends(ok).is_ok(), "{ok:?}");
+        assert!(ok.lines().all(|l| line_end(l).is_ok()), "{ok:?}");
     }
-    let e = line_ends("%\nG0 X1\rG0 X2").expect_err("lone").to_string();
-    assert!(e.starts_with("line 2:"), "{e}");
+    assert!(line_end("G0 X1\rG0 X2").is_err());
 }

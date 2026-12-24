@@ -66,43 +66,57 @@ pub fn profile(case: &Case, dir: &Path, camcraft: Option<&Path>) -> Result<Profi
     }
 }
 
-/// Runs `case` on the program text `nc_text`.
+/// Runs `case` on the program text `nc_text`. A program with a refused line is
+/// an error.
 pub fn run_with(
     case: &Case,
     dir: &Path,
     camcraft: Option<&Path>,
     nc_text: &str,
 ) -> Result<Output, String> {
-    let ops = nc::read(nc_text, case.diameter)?;
-    check_ops(case, dir, camcraft, &ops)
+    let out = run_until(case, dir, camcraft, nc_text)?;
+    match out.refused {
+        Some(why) => Err(why),
+        None => Ok(out),
+    }
 }
 
-fn check_ops(
+/// Checks the program up to a line that the reader refuses, if there is one.
+fn run_until(
     case: &Case,
     dir: &Path,
     camcraft: Option<&Path>,
-    ops: &[nc::Op],
+    nc_text: &str,
 ) -> Result<Output, String> {
+    let (ops, refused) = nc::read_until(nc_text, case.diameter);
     let prof = profile(case, dir, camcraft)?;
-    check::run(ops, &case.op, &case.tool, &prof, &case.tolerance)
+    let Some(why) = refused else {
+        return check::run(&ops, &case.op, &case.tool, &prof, &case.tolerance);
+    };
+    // The operations after the refused line are not in `ops`.
+    let read = |s: &&OpSpec| ops.iter().any(|o| o.name == s.name);
+    let specs: Vec<OpSpec> = case.op.iter().filter(read).cloned().collect();
+    let mut out = check::run(&ops, &specs, &case.tool, &prof, &case.tolerance)?;
+    // The rest of the last operation may cut what its first moves left.
+    if let Some(first) = ops.last().and_then(|o| o.moves.first()) {
+        out.findings
+            .retain(|f| f.kind != check::Kind::Leftover || f.line < first.line);
+    }
+    out.refused = Some(why);
+    Ok(out)
 }
 
-/// A case with its result, or with why its program was refused.
-pub type Ran = (Case, Result<Output, String>);
-
-/// Reads the files of the case at `path` and runs the check. A program
-/// that the reader refuses is a result of its own, not an error of the case.
-pub fn run_file(path: &Path, camcraft: Option<&Path>) -> Result<Ran, String> {
+/// Reads the files of the case at `path` and runs the check. When the reader
+/// refuses a line, the moves before it are checked and `Output::refused` says
+/// why the rest is not.
+pub fn run_file(path: &Path, camcraft: Option<&Path>) -> Result<(Case, Output), String> {
     let dir = match path.parent() {
         Some(d) if !d.as_os_str().is_empty() => d,
         _ => Path::new("."),
     };
     let case = Case::parse(&read(path)?)?;
     let text = read(&resolve(dir, camcraft, &case.nc)?)?;
-    let out = match nc::read(&text, case.diameter) {
-        Ok(ops) => Ok(check_ops(&case, dir, camcraft, &ops)?),
-        Err(refused) => Err(refused),
-    };
+    let out = run_until(&case, dir, camcraft, &text)?;
     Ok((case, out))
 }
 

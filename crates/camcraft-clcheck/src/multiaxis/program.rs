@@ -31,8 +31,23 @@ pub struct Waypoint {
     pub from: Option<State>,
 }
 
+/// Reads the whole program, or refuses it.
 pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
-    guard::line_ends(text)?;
+    match read_until(text, kin) {
+        (out, None) => Ok(out),
+        (_, Some(refused)) => Err(refused),
+    }
+}
+
+/// Reads the program up to the line that is refused, if there is one, and says
+/// why that line is: the moves before it can still be checked.
+pub fn read_until(text: &str, kin: &Kinematics) -> (Vec<Waypoint>, Option<Error>) {
+    let mut out = Vec::new();
+    let refused = follow(text, kin, &mut out).err();
+    (out, refused)
+}
+
+fn follow(text: &str, kin: &Kinematics, out: &mut Vec<Waypoint>) -> Result<(), Error> {
     let n = kin.rotary.len();
     let mut st = Reader {
         pos: [None; 3],
@@ -46,9 +61,9 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
         g43_height: false,
         guard: Guard::default(),
     };
-    let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
         let line = i + 1;
+        guard::line_end(raw).map_err(|e| Error::Program(format!("line {line}: {e}")))?;
         let (code, comments) = split_comments(raw);
         for c in &comments {
             if let Some(rest) = c.trim().strip_prefix("OPERATION:") {
@@ -65,7 +80,7 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
             out.push(p);
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 struct Reader {
@@ -140,6 +155,12 @@ impl Reader {
         let lin = [get('X'), get('Y'), get('Z')];
         let rot: Vec<Option<f64>> = kin.rotary.iter().map(|r| get(r.letter)).collect();
         let named = lin.iter().chain(rot.iter()).any(Option::is_some);
+        let mut axes = vec!['X', 'Y', 'Z'];
+        axes.extend(kin.rotary.iter().map(|r| r.letter));
+        // G28 and G30 have words of their own; G53 names a place.
+        if !home || words.contains(&('G', 53.0)) {
+            self.guard.words(words, &axes, false, named && !home)?;
+        }
         if home {
             self.g43_height = false;
             // A move to machine home: the axes named go to an unknown place.
@@ -165,9 +186,6 @@ impl Reader {
         if !named {
             return Ok(None);
         }
-        let mut axes = vec!['X', 'Y', 'Z'];
-        axes.extend(kin.rotary.iter().map(|r| r.letter));
-        self.guard.move_words(words, &axes, false)?;
         let height = self.is_length_offset_height(words, lin, &rot);
         if !self.tcp && kin.rtcp && !height {
             if self.g43_height {

@@ -122,15 +122,30 @@ fn program_number(code: &str) -> bool {
 
 /// `diameter`: X words are diameters (the lathe posts of the catalog).
 pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
-    guard::line_ends(text).map_err(|e| e.to_string())?;
-    let mut ops: Vec<Op> = Vec::new();
-    let mut guard = Guard::default();
+    match read_until(text, diameter) {
+        (ops, None) => Ok(ops),
+        (_, Some(refused)) => Err(refused),
+    }
+}
+
+/// Like [`read`], up to the line that is refused, if there is one, with why
+/// that line is: the moves before it can still be checked.
+pub fn read_until(text: &str, diameter: bool) -> (Vec<Op>, Option<String>) {
+    let mut ops = Vec::new();
+    let refused = follow(text, diameter, &mut ops).err();
+    (ops, refused)
+}
+
+fn follow(text: &str, diameter: bool, ops: &mut Vec<Op>) -> Result<(), String> {
+    let mut guard = Guard::lathe();
     // The tip position (X as radius, Z); None after the start or after G28.
     let (mut r, mut z): (Option<f64>, Option<f64>) = (None, None);
     let mut modal: Option<Kind> = None;
     let scale = if diameter { 0.5 } else { 1.0 };
     for (n, raw) in text.lines().enumerate() {
         let line = n + 1;
+        let at = |e: Error| format!("line {line}: {e}");
+        guard::line_end(raw).map_err(at)?;
         let (code, notes) = split_comments(raw);
         for c in &notes {
             if let Some((name, kind)) = operation_comment(c) {
@@ -150,7 +165,6 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
             continue;
         }
         let w = words(code, line)?;
-        let at = |e: Error| format!("line {line}: {e}");
         if !guard.block(&w).map_err(at)? {
             continue;
         }
@@ -214,11 +228,19 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
                 "line {line}: G50 with X or Z presets the position; not supported"
             ));
         }
+        // G28 and G30 have words of their own; G53 names a place. A threading
+        // move is marked, not followed.
+        let moves = target.0.is_some() || target.1.is_some();
+        if !(thread && moves) && (!home || w.contains(&('G', 53.0))) {
+            guard
+                .words(&w, &['X', 'Z'], false, moves && !home)
+                .map_err(at)?;
+        }
         if home {
             (r, z, modal) = (None, None, None);
             continue;
         }
-        if target.0.is_none() && target.1.is_none() {
+        if !moves {
             continue;
         }
         let Some(op) = ops.last_mut() else {
@@ -231,7 +253,6 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
             (r, z) = (None, None);
             continue;
         }
-        guard.move_words(&w, &['X', 'Z'], false).map_err(at)?;
         let kind =
             modal.ok_or_else(|| format!("line {line}: a move with no G00 or G01 in force"))?;
         let from = match (r, z) {
@@ -259,7 +280,7 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
         });
         (r, z) = (Some(to[0]), Some(to[1]));
     }
-    Ok(ops)
+    Ok(())
 }
 
 #[cfg(test)]

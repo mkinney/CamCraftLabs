@@ -126,6 +126,12 @@ impl JobFrame {
         if codes().any(|c| c == g(100)) && has_axis(b) {
             self.write(b);
         }
+        // Parameter input: the lines up to G11 can write any parameter, also one that holds a
+        // work offset (L50: FANUC 16i/18i-MB p. 487; L52: 0i-D p. 298, 30i-A p. 570; L70:
+        // Mitsubishi M700V p. 507).
+        if codes().any(|c| c == g(100)) && value(b, 'L').is_some_and(|l| l >= 50.0) {
+            self.doubt = true;
+        }
         if codes().any(|c| c == g(520)) {
             for (slot, a) in self.local.iter_mut().zip(AXES) {
                 if b.has(a) {

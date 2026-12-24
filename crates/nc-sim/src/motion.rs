@@ -114,19 +114,15 @@ impl Sim<'_> {
         });
         // A move to the machine zero is the same place in both units.
         let zero = !in_work_coords && end[..3] == [0.0; 3] && kind == MoveKind::Traverse;
-        let units = if zero {
-            self.st.units_set
-        } else {
-            self.units_known(b)
-        };
-        if in_work_coords && units {
+        if !zero {
+            self.note_units(b);
+        }
+        if in_work_coords {
             self.track_travel(b, extents(start, end, arc.as_ref()));
         }
         if matches!(kind, MoveKind::Feed | MoveKind::Arc) {
-            if units {
-                self.check_feed(b);
-                self.check_axis_feed(b, start, end, arc);
-            }
+            self.check_feed(b);
+            self.check_axis_feed(b, start, end, arc);
             if self.st.tool == 0 {
                 self.no_tool(b);
             }
@@ -157,7 +153,7 @@ impl Sim<'_> {
         if self.st.inverse_time {
             return;
         }
-        let k = self.machine.to_program(self.st.inch);
+        let k = self.limit_factor();
         let max = self.machine.feed.max_per_min * k;
         if self.st.feed > max {
             let f = self.st.feed;
@@ -179,7 +175,7 @@ impl Sim<'_> {
         if self.st.inverse_time {
             return;
         }
-        let k = self.machine.to_program(self.st.inch);
+        let k = self.limit_factor();
         let speeds = axis_speeds(start, end, arc, self.st.feed);
         for (i, v) in speeds.iter().enumerate() {
             let Some(limit) = self.machine.feed.axis(i) else {
@@ -272,7 +268,7 @@ impl Sim<'_> {
         }
         let end = self.target(b, false);
         self.push_move(b.line, MoveKind::Probe, end, None);
-        self.units_known(b);
+        self.note_units(b);
         self.st.lose_position(); // it stops at the contact, wherever that is
         Flow::Go
     }

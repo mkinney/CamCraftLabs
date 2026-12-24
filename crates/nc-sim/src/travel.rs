@@ -1,6 +1,7 @@
 //! The travel that a program needs on each axis, against the machine. The points of an arc that
 //! are farthest along an axis count too, not only its end. The units decide what the numbers are:
-//! before the program sets them (G20 or G21) no limit is applied, and the run says so.
+//! before the program sets them (G20 or G21) only a number that is over the limit in both units is a
+//! finding, and the run says that the rest is not checked.
 //! Provenance: our own geometry; the travel comes from the machine file.
 
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -13,7 +14,7 @@ use crate::interp::{AXES, Sim};
 use crate::motion::plane_axes;
 
 /// Why the numbers of a program with no G20 or G21 are not compared with the machine.
-pub const NO_UNITS: &str = "the program moves before it sets its units (G20 or G21), and the facts do not give the units at program start: feed, travel, cycle time and collision are not checked for these moves";
+pub const NO_UNITS: &str = "the program moves before it sets its units (G20 or G21), and the facts do not give the units at program start: for these moves feed and travel are compared only with the limit that is the larger number of the two units, and cycle time and collision are not checked";
 
 /// The lowest and the highest X, Y and Z that a move reaches after its start (the end of the move
 /// before, which counts there).
@@ -44,17 +45,18 @@ pub(crate) fn extents(start: [f64; 6], end: [f64; 6], arc: Option<&ArcOf>) -> [(
     out
 }
 
+/// The travel of a program that has not moved.
+pub(crate) const NO_SPAN: [(f64, f64); 3] = [(f64::MAX, f64::MIN); 3];
+
 impl Sim<'_> {
-    /// Whether the limits of the machine can be compared with the numbers of the program. When
-    /// they cannot, the run says so once, at the first move.
-    pub(crate) fn units_known(&mut self, b: &Block) -> bool {
+    /// Notes a move whose units are not known: the run says so once, at the first of them.
+    pub(crate) fn note_units(&mut self, b: &Block) {
         if !self.st.units_set {
             if self.run.moves_without_units == 0 {
                 self.run.not_checked.push((b.line, NO_UNITS.to_string()));
             }
             self.run.moves_without_units = self.run.moves.len();
         }
-        self.st.units_set
     }
 
     /// Sets the units (G20 or G21) and turns what is known so far into them.
@@ -68,16 +70,31 @@ impl Sim<'_> {
                 *p *= k;
             }
             self.st.feed *= k;
-            for s in self.span.iter_mut().filter(|_| !first) {
+            for s in &mut self.span {
                 s.0 *= k;
                 s.1 *= k;
             }
         }
+        if first {
+            // The numbers before it may be in the other unit.
+            self.span = NO_SPAN;
+        }
         changed
     }
 
+    /// Factor from the machine's unit to the numbers of the program. Before the program sets its
+    /// units it is the larger one: what is over that limit is over it in inch and in mm.
+    pub(crate) fn limit_factor(&self) -> f64 {
+        let k = |inch| self.machine.to_program(inch);
+        if self.st.units_set {
+            k(self.st.inch)
+        } else {
+            k(false).max(k(true))
+        }
+    }
+
     pub(crate) fn track_travel(&mut self, b: &Block, reach: [(f64, f64); 3]) {
-        let k = self.machine.to_program(self.st.inch);
+        let k = self.limit_factor();
         let travel = [
             self.machine.travel.x,
             self.machine.travel.y,

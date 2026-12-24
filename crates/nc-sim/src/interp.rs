@@ -10,6 +10,7 @@ use nc_lint::unread::{LINE_ENDS, lone_return};
 use crate::issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};
 use crate::machine::{Basis, Machine};
 use crate::rules::{Cite, Code, Rules};
+use crate::travel::NO_SPAN;
 
 /// Axis letters in the order X Y Z A B C.
 pub const AXES: [char; 6] = ['X', 'Y', 'Z', 'A', 'B', 'C'];
@@ -130,7 +131,7 @@ pub fn simulate(text: &str, rules: &Rules, machine: &Machine) -> Run {
             moves_without_units: 0,
             final_modal: Vec::new(),
         },
-        span: [(f64::MAX, f64::MIN); 3],
+        span: NO_SPAN,
         span_flagged: [false; 3],
     };
     if lone_return(text) {

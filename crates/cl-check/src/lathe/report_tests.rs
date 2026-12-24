@@ -62,6 +62,7 @@ fn the_measure_says_what_the_depth_is() {
 fn text_lists_findings_truncates_and_prints_notes() {
     let out = Output {
         incomplete: false,
+        refused: None,
         findings: vec![finding(Kind::Gouge), finding(Kind::Leftover)],
         notes: vec!["operation \"T\": threading (G32) moves are not checked".into()],
         stats: Stats {

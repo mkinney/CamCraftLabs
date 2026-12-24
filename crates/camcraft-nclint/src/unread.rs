@@ -6,7 +6,7 @@
 
 use crate::check::Finding;
 use crate::state::{AXES, Modal, Plane, letter_index};
-use crate::token::{Block, Code, Word};
+use crate::token::{Block, Code, FormatIssue, Word};
 
 /// The value of a word that is given, but whose number is not known: a rule that asks for the
 /// word is content, also when it asks for a positive one.
@@ -48,20 +48,53 @@ pub fn repeated(words: &[Word]) -> Option<char> {
     })
 }
 
-/// Why a block that is no macro statement is not checked in full, if so. The arguments of a macro
-/// call (G65, G66) may repeat I, J and K; `,R` and `,C` are addresses of their own beside R and C;
-/// and a `:` parts two sets of words.
-fn doubt(block: &Block) -> Option<String> {
-    let call = |c: &Code| matches!(c.1, 650 | 660 | 661);
-    let letter = repeated(&block.words)?;
-    let text = block.text.to_ascii_uppercase();
-    let own = [",R", ",C", ", R", ", C"].iter().any(|a| text.contains(a)) || text.contains(':');
-    (!own && !block.codes('G').any(|c| call(&c)))
-        .then(|| format!("{letter} is given twice; which one the control takes is not known"))
+/// Why a block that is no macro statement is not checked in full, if so: a word that cannot be
+/// read, when no rule reports it, or an address given twice. The arguments of a macro call (G65,
+/// G66) may repeat I, J and K, and `,R` and `,C` are addresses of their own beside R and C. Only
+/// the code counts: a comment excuses nothing.
+fn doubt(block: &Block, format_rule: bool) -> Option<String> {
+    let bad = block.format_issues.iter().find(|i| !no_word(block, i));
+    if let (false, Some((_, raw))) = (format_rule, bad) {
+        return Some(format!("`{raw}` cannot be read as a word"));
+    }
+    let call = block.codes('G').any(|c| matches!(c.1, 650 | 660 | 661));
+    let code: String = code_of(&block.text).into_iter().collect();
+    let after_comma = |letter: char| {
+        let parts = code.split(',').skip(1);
+        parts.filter(|p| p.trim_start().starts_with(letter)).count()
+    };
+    let twice = |w: &&Word| {
+        let same = |p: &&Word| p.letter == w.letter && p.param == w.param;
+        let all = block.words.iter().filter(same).count();
+        let own = match w.letter {
+            'R' | 'C' => after_comma(w.letter),
+            _ => 0,
+        };
+        let argument = call && matches!(w.letter, 'I' | 'J' | 'K');
+        let two = own > 1 || all.saturating_sub(own) > 1;
+        !matches!(w.letter, 'G' | 'M') && !argument && two
+    };
+    let letter = block.words.iter().find(twice)?.letter;
+    Some(format!(
+        "{letter} is given twice; which one the control takes is not known"
+    ))
 }
 
-/// Lists what the rules do not check in `blocks`, the blocks of the program `text`.
-pub(crate) fn unchecked(text: &str, blocks: &[Block]) -> Vec<Unchecked> {
+/// Text that is right without an address: the number of a block delete (`/2`), and a tape mark or
+/// a program number (`%O1000`, `:1000`), also after a byte order mark.
+fn no_word(block: &Block, (issue, raw): &(FormatIssue, String)) -> bool {
+    let mark = raw.trim_start_matches('\u{feff}');
+    let heading = mark.is_empty() || mark.starts_with(['%', ':']);
+    let number = block.text.strip_prefix('/').map(str::trim_start);
+    let digit = raw.len() == 1 && raw.starts_with(|c| matches!(c, '1'..='9'));
+    let delete = digit && number.is_some_and(|n| n.starts_with(raw.as_str()));
+    *issue == FormatIssue::NoAddress
+        && (delete || heading && block.words.iter().all(|w| w.letter == 'O'))
+}
+
+/// Lists what the rules do not check in `blocks`, the blocks of the program `text`. `format_rule`:
+/// the rule set reports the words that cannot be read.
+pub(crate) fn unchecked(text: &str, blocks: &[Block], format_rule: bool) -> Vec<Unchecked> {
     let mut out = Vec::new();
     let mut add = |b: &Block, reason: String| {
         out.push(Unchecked {
@@ -78,7 +111,7 @@ pub(crate) fn unchecked(text: &str, blocks: &[Block]) -> Vec<Unchecked> {
     for b in blocks {
         if b.is_macro {
             add(b, "macro statement".to_string());
-        } else if let Some(why) = doubt(b) {
+        } else if let Some(why) = doubt(b, format_rule) {
             add(b, why);
         }
     }

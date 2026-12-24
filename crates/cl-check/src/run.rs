@@ -118,6 +118,7 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         }
     };
     let mut nc_moves = None;
+    let mut refused = false;
     let nc_text = match std::fs::read_to_string(format!("{}/{}", opt.camcraft, case.nc)) {
         Ok(text) => Some(text),
         Err(e) => {
@@ -126,11 +127,15 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         }
     };
     if let Some(text) = &nc_text {
-        match nc::read_indexed(text, &names, &rotary) {
-            Ok(moves) if moves.is_empty() => rep.errors.push(format!("nc: {}", crate::NO_MOVES)),
-            Ok(moves) => nc_moves = Some(moves),
-            Err(e) => rep.errors.push(format!("nc: {e}")),
+        // The moves before a refused line are checked, and the line is an error.
+        let (moves, why) = nc::read_until(text, &names, &rotary);
+        refused = why.is_some();
+        if let Some(e) = why {
+            rep.errors.push(format!("nc: {e}"));
+        } else if moves.is_empty() {
+            rep.errors.push(format!("nc: {}", crate::NO_MOVES));
         }
+        nc_moves = Some(moves).filter(|m| !m.is_empty());
     }
     let cl = if opt.cl || case.indexed {
         match cl_moves(case, opt, project) {
@@ -146,7 +151,8 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
     let axis = match (&nc_moves, &cl) {
         (Some(nc), Some(cl)) => {
             let (found, error) = axis_findings(case, &rotary, nc, cl, &file.tolerance);
-            if let Some(e) = error {
+            // CL moves with no posted block are no news when the reader stopped.
+            if let Some(e) = error.filter(|_| !refused) {
                 rep.errors.push(format!("nc: {e}"));
             }
             found
