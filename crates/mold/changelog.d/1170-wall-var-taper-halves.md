@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` again finds a wall that halves over a taper: a disc that goes from 6 to 3 mm at 3.1 : 1, for example, had lost its finding, and so had some tubes and plates. A wall too thick for this rule but not thick enough for `MOLD-THICK` was in neither (CamCraftLabs#1170).
