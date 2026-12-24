@@ -13,7 +13,7 @@ aliases = ["guide/glossary/"]
 
 Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van de handleiding die de term uitgebreid behandelt. De termen staan in alfabetische volgorde.
 
-**Adaptive.** Een bewerkingstype van Milling 2D dat de grove verwerking van een gebied in adaptieve gangen uitvoert, en ook een van de strategieën van 3D Pocket. Zie [Bewerkingen](@/guide/operations/_index.md).
+**Adaptive.** Een bewerkingstype van Milling 2D dat een gebied in adaptieve gangen voorbewerkt, en ook een van de strategieën van 3D Pocket. Zie [Bewerkingen](@/guide/operations/_index.md).
 
 **Capabilities.** Het masker dat een `.cps`-post in zijn manifest opgeeft: 1 voor frezen en 2 voor draaien. Een post die geen masker opgeeft, wordt gelezen als niet geschikt voor draaien, zodat CamCraft nooit raadt wat een dialect spreekt. Zie [Posten](@/guide/check-and-post/posting.md#post-processors).
 
@@ -25,7 +25,7 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 **Dialect.** De eigen variant van G-code van de besturing, die een postscript schrijft. De pagina Post biedt de dialecten op naam aan. Zie [Posten](@/guide/check-and-post/posting.md#post-processors).
 
-**Proefrun.** Een programma uitvoeren zonder te snijden (een lege snede), om alarmen en verkeerde bewegingen veilig op te sporen. Zie [Van model tot machine](@/guide/model-to-machine.md#at-the-machine).
+**Proefrun.** Een programma uitvoeren zonder te verspanen (een lege snede), om alarmen en verkeerde bewegingen veilig op te sporen. Zie [Van model tot machine](@/guide/model-to-machine.md#at-the-machine).
 
 **Dutchman.** Een aparte converter van native CAD-bestanden naar SolidCraft-ontwerpen (`.sc`). Het is geen onderdeel van CamCraft. Zie [Van model tot machine](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -33,9 +33,9 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 **Ongewenste insnijding.** Materiaal dat van het stuk is weggenomen waar het programma in het model snijdt. De post weigert een programma met een ongewenste insnijding, en Deviate toont waar die zit. Zie [Een weigering lezen](@/guide/reference/refusals.md#common-post-refusals).
 
-**Gereedschapshouder.** De gereedschapshouder die het snijgereedschap klemt. Een houderprofiel wordt in de gereedschapseditor getekend of uit de houderbibliotheek gehaald, en een houder die het stuk raakt, wordt als waarschuwing bij de bewerking gemarkeerd. De handleiding geeft details in [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md#holders-and-profiles).
+**Gereedschapshouder.** De gereedschapshouder die het gereedschap klemt. Een houderprofiel wordt in de gereedschapseditor getekend of uit de houderbibliotheek gehaald, en een houder die het stuk raakt, wordt als waarschuwing bij de bewerking gemarkeerd. De handleiding geeft details in [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md#holders-and-profiles).
 
-**Houderlichaam.** Het lichaam van de gereedschapshouder, het deel boven de neus dat het tabblad Body van de gereedschapseditor tekent. Het wordt net als de rest van de houder gecontroleerd ten opzichte van het stuk. Zie [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md#imported-and-modular-tool-bodies).
+**Houderbody.** De body van de gereedschapshouder, het deel boven de neus dat het tabblad Body van de gereedschapseditor tekent. Deze wordt net als de rest van de houder gecontroleerd ten opzichte van het stuk. Zie [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md#imported-and-modular-tool-bodies).
 
 **Aangedreven gereedschap.** Een aangedreven gereedschap in de revolverkop van een draaibank of een frees-draaimachine. Wanneer een baan C-hoeken van de spil opgeeft, is het werk met aangedreven gereedschap: het S-woord drijft het aangedreven gereedschap aan, en het werkstuk draait alleen op C. Zie [Opspanningen](@/guide/set-up/setups.md#machines).
 
@@ -47,9 +47,9 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 **Native bestand.** Het eigen bestand van een CAD-programma (`.f3d`, `.sldprt`), met de bewerkbare kenmerkgeschiedenis. CamCraft opent het niet: exporteer STEP, of converteer het met Dutchman. Zie [Van model tot machine](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
-**Bewerking.** Eén bewerkingsstap: een gereedschap, een te snijden gebied en de manier van snijden, ingesteld op de tabbladen Geometry, Heights, Passes, Lead in / Lead out, Feeds en (bij enkele soorten) Machine. Zie [Bewerkingen](@/guide/operations/_index.md).
+**Bewerking.** Eén bewerkingsstap: een gereedschap, een te bewerken gebied en de manier van bewerken, ingesteld op de tabbladen Geometry, Heights, Passes, Lead in / Lead out, Feeds en (bij enkele soorten) Machine. Zie [Bewerkingen](@/guide/operations/_index.md).
 
-**Werkstuk.** Het fysieke stuk dat wordt bewerkt. De modellen beschrijven het, het uitgangsmateriaal wordt door snijden tot dit stuk gevormd, en Deviate vergelijkt het bewerkte materiaal ermee. Zie [Eerste gebruik](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Werkstuk.** Het fysieke stuk dat wordt bewerkt. De modellen beschrijven het, het uitgangsmateriaal wordt door verspanen tot dit stuk gevormd, en Deviate vergelijkt het bewerkte materiaal ermee. Zie [Eerste gebruik](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Post.** Een postprocessor: een `.cps`-script dat de bewerkingen omzet in het NC-programma van één besturing. Een opspanning kiest haar post op de pagina Post, of laadt een eigen post met **Load post (.cps)**. Zie [Posten](@/guide/check-and-post/posting.md#post-processors).
 
@@ -57,23 +57,23 @@ Elk item legt uit hoe CamCraft de term gebruikt en verwijst naar de pagina van d
 
 **Weigering.** CamCraft wijst een handeling af die het niet veilig kan maken. Een geweigerde post, wijziging of generatie schrijft niets en noemt de reden; het is geen crash. Zie [Een weigering lezen](@/guide/reference/refusals.md).
 
-**Restmateriaal.** Het materiaal dat na de eerdere bewerkingen nog niet is weggesneden en van waaruit latere bewerkingen en de restbewerking werken. **Frame rest** brengt het beeld naar de ergste niet-bewerkte plek. Zie [Bewerkingen](@/guide/operations/_index.md#checking).
+**Restmateriaal.** Het materiaal dat na de eerdere bewerkingen nog niet is weggenomen en van waaruit latere bewerkingen en de restbewerking werken. **Frame rest** brengt het beeld naar de ergste niet-bewerkte plek. Zie [Bewerkingen](@/guide/operations/_index.md#checking).
 
 **Opspanning.** Eén manier waarop het werkstuk op één machine wordt vastgehouden: het uitgangsmateriaal, de nulpuntverschuiving, de machine, de post, de werkstukhouders, de gereedschappen en de bewerkingen. Zie [Opspanningen](@/guide/set-up/setups.md).
 
-**Opspanningsblad.** Een tekstpagina voor één opspanning met haar gereedschappen in wisselvolgorde, met de lengtes in snede en in ijlgang en de geschatte tijd. **Export setup sheets…** schrijft deze bladen; posten doet dat niet. Zie [Opspanningen](@/guide/set-up/setups.md#setup-sheets).
+**Opspanningsblad.** Een tekstpagina voor één opspanning met haar gereedschappen in wisselvolgorde, met de lengtes van de snijbewegingen en de ijlgangbewegingen en de geschatte tijd. **Export setup sheets…** schrijft deze bladen; posten doet dat niet. Zie [Opspanningen](@/guide/set-up/setups.md#setup-sheets).
 
 **Single block.** Een modus van de besturing die één NC-regel uitvoert en dan wacht. Het is de veilige manier om een nieuw programma stap voor stap te doorlopen. Zie [Proefdraaien](@/guide/fundamentals/proving-out.md).
 
 **Verouderd.** Een bewerking waarvan de gereedschapsbaan niet meer overeenkomt met de invoer: het model, het uitgangsmateriaal, het gereedschap, de nulpuntverschuiving of de eigen instellingen zijn gewijzigd nadat de baan is gegenereerd. Een verouderde bewerking blokkeert het posten totdat ze opnieuw is gegenereerd. Zie [Bewerkingen](@/guide/operations/_index.md#generating).
 
-**Snijdiepte.** De diepte van de snede per gang langs de gereedschapsas, een instelling op het tabblad Passes. Zie [Bewerkingen](@/guide/operations/_index.md#the-settings-tabs).
+**Snijdiepte.** De verspaande diepte per gang langs de gereedschapsas, een instelling op het tabblad Passes. Zie [Bewerkingen](@/guide/operations/_index.md#the-settings-tabs).
 
 **Zijdelingse verplaatsing.** De zijwaartse afstand tussen aangrenzende gangen, een instelling op het tabblad Passes. Auto past de restribbelwet toe waar de bewerkingssoort die biedt. Zie [Bewerkingen](@/guide/operations/_index.md#the-settings-tabs).
 
 **Uitsteeklengte.** De lengte van de gereedschapspunt tot het neusvlak van de gereedschapshouder: de spaangroef plus de schacht, weergegeven op het houderprofiel van het gereedschap. Zie [Gereedschappen en gereedschapsbibliotheken](@/guide/set-up/tools.md#holders-and-profiles).
 
-**Uitgangsmateriaal.** Het ruwe blok waaruit het werkstuk wordt gesneden: een balk, een cilinder of een kopie van een model, ingesteld met **Stock** in de groep Setup. Verify en de simulatie snijden erin. Zie [Opspanningen](@/guide/set-up/setups.md).
+**Uitgangsmateriaal.** Het ruwe blok waaruit het werkstuk wordt verspaand: een balk, een cilinder of een kopie van een model, ingesteld met **Stock** in de groep Setup. Verify en de simulatie nemen er materiaal van weg. Zie [Opspanningen](@/guide/set-up/setups.md).
 
 **Overmaat.** Materiaal dat op het werkstuk blijft staan om door een latere bewerking te worden verwijderd, ingesteld als **Stock to leave** op het tabblad Passes. Zie [Bewerkingen](@/guide/operations/_index.md#the-settings-tabs).
 

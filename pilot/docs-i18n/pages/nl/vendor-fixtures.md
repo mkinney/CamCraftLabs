@@ -13,7 +13,7 @@ Leveranciers van opspanplaten, grondplaten en modulaire bankschroeven publiceren
 1. Kies **File > Model** (Ctrl+O) en selecteer het bestand `.step` (of `.stp`).
 2. Een STEP-bestand dat inches aangeeft, wordt in inches gelezen en in millimeter getoond. Controleer één bekende maat aan de hand van de tekening van de leverancier (bijvoorbeeld de totale lengte van een dikke plaat). Als die 25.4 keer afwijkt, is de eenheid van het bestand niet wat de tekening zegt; vraag de leverancier om een metrisch of gecorrigeerd model voordat u verdergaat.
 3. **Setup > Stock** heeft een keuze **Units**, **Millimeters** of **Inches**. Die wijzigt alleen hoe getallen worden getoond en ingevoerd. Het model zelf wordt altijd in millimeter opgeslagen.
-4. Een STEP-samenstelling die een stuk via de instanties ervan verplaatst, draait of herhaalt, wordt geweigerd, en het bericht noemt het lichaam. CamCraft past de plaatsingen van de samenstelling nog niet toe (#6707). Vóór #6707 kwam zo'n stuk op de verkeerde plaats binnen, of slechts één kopie. Vraag de leverancier om het model als één stuk, of exporteer het uit een CAD-toepassing als één stuk zonder de structuur van de samenstelling.
+4. Een STEP-samenstelling die een stuk via de instanties ervan verplaatst, draait of herhaalt, wordt geweigerd, en het bericht noemt de body. CamCraft past de plaatsingen van de samenstelling nog niet toe (#6707). Vóór #6707 kwam zo'n stuk op de verkeerde plaats binnen, of slechts één kopie. Vraag de leverancier om het model als één stuk, of exporteer het uit een CAD-toepassing als één stuk zonder de structuur van de samenstelling.
 
 ## 2. Oriënteer het zodat het op de opspantafel ligt
 
@@ -45,7 +45,7 @@ Het model moet met het montagevlak omlaag op de opspantafel liggen.
 
 - **Vaste bekopening.** Een model van een machine-bankschroef van een leverancier heeft één bekopening. Modelleer het op de opening die u gaat gebruiken, of gebruik de ingebouwde parametrische machine-bankschroeven (geleverd in PR #802, #788).
 - **Gatraster van de opspanplaat.** Ingebouwde opspanplaten plaatsen werkstukhouders in één stap op een raster van gaten (geleverd in PR #823, #819). Gebruik **Locate part…** om een werkstukhouder te plaatsen die niet op een raster van een opspanplaat ligt.
-- **Controleer de veiligheidsafstanden.** Het model is slechts zo nauwkeurig als het bestand van de leverancier. Controleer de veiligheidsafstand aan de echte hardware vóór een eerste snede.
+- **Controleer de veiligheidsafstanden.** Het model is slechts zo nauwkeurig als het bestand van de leverancier. Controleer de veiligheidsafstand aan de echte hardware vóór een eerste gang.
 
 ---
 
