@@ -112,6 +112,24 @@ impl Mesh {
         self.index().hit(&self.tris, o, d)
     }
 
+    /// The triangle nearest to `p` of those nearer than `below`: its index and its distance
+    /// `gap(t, most)`, of equal ones the triangle listed first; the same answer as testing every
+    /// triangle in order, from the boxes of the ray index. `gap(t, most)` is the distance from
+    /// `p` to `t`, or anything above `most` when that distance is above `most`. The search
+    /// starts from the triangle `seed`, when it is given.
+    pub fn nearest(
+        &self,
+        p: V,
+        below: f64,
+        seed: Option<usize>,
+        gap: impl Fn(&Tri, f64) -> f64,
+    ) -> Option<(usize, f64)> {
+        let tris = &self.tris;
+        self.index().nearest(p, below, seed, &mut |i, most| {
+            tris.get(i).map_or(f64::INFINITY, |t| gap(t, most))
+        })
+    }
+
     /// True when anything lies in front of `o` along `d`.
     pub fn blocked(&self, o: V, d: V) -> bool {
         self.index().blocked(&self.tris, o, d)

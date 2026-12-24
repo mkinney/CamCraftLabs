@@ -1,0 +1,26 @@
+name: Problem with the plugin
+description: A program does not open, or the part, the toolpath or the report looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach G-code made by Autodesk Fusion, HSMWorks or Inventor CAM, a `.cps` post file, or a probing macro**, also not in part or in a screenshot. This project may not read them, and we would have to delete the report unread. Everyone can read what you post here. [What is good to attach](https://github.com/mkinney/nc2sc/blob/main/docs/REPORTING.md).
+  - type: input
+    id: version
+    attributes: {label: Plugin version, description: "Preferences > Plugins shows it, e.g. 0.1.0"}
+    validations: {required: true}
+  - type: input
+    id: solidcraft
+    attributes: {label: SolidCraft version and system, description: "e.g. SolidCraft 0.67.0 on Windows 11"}
+  - type: input
+    id: options
+    attributes: {label: Control and options, description: "The control you chose, and the stock, tools and unit if you gave them"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "What you expected and what you saw. Copy the lines of the import report that matter."}
+    validations: {required: true}
+  - type: textarea
+    id: program
+    attributes: {label: A small program that shows it, description: "Ten to fifty lines that you wrote by hand, or that CamCraft or an open-source CAM program made."}

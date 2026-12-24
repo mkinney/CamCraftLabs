@@ -15,7 +15,7 @@ use camcraft_motion::machining2d::{
 };
 use camcraft_motion::path_picks::PathPicks;
 
-fn pocket_params(b: &mut Bytes) -> PocketParams {
+pub(crate) fn pocket_params(b: &mut Bytes) -> PocketParams {
     let strategy = match b.u8() % 5 {
         0 => PocketStrategy::Zigzag,
         1 => PocketStrategy::Waterline,
@@ -50,7 +50,7 @@ fn pocket_params(b: &mut Bytes) -> PocketParams {
     }
 }
 
-fn contour_params(b: &mut Bytes) -> ContourParams {
+pub(crate) fn contour_params(b: &mut Bytes) -> ContourParams {
     let lead = match b.u8() % 3 {
         0 => Lead::None,
         1 => Lead::Linear { length: b.dim() },
@@ -153,6 +153,18 @@ pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bo
     across > 500.0 || levels > 500.0 || across * levels.max(1.0) > 20_000.0
 }
 
+/// The most Adaptive passes across a region that the search runs. The time of
+/// CamCraft's Adaptive planner grows with them: up to 29 s in a release build
+/// at 100, 75 to 89 s at 318 (`docs/never-crash.md`, triage of 2026-12-24).
+const MAX_ADAPTIVE_PASSES: f64 = 100.0;
+
+/// True when an Adaptive job with this pass step takes minutes to plan.
+pub fn adaptive_too_long(region: &Region, step: f64) -> bool {
+    region
+        .bounds()
+        .is_some_and(|(lo, hi)| (hi.x - lo.x).max(hi.y - lo.y) / step > MAX_ADAPTIVE_PASSES)
+}
+
 /// A stock to leave of more than 100 m is a finding class (see
 /// `findings/contour_gen/`): CamCraft accepts it and runs out of memory, so
 /// the search skips it and goes on.
@@ -161,7 +173,7 @@ fn absurd_leave(leave: f64) -> bool {
 }
 
 /// A region from bytes: up to three loops, unioned.
-fn region_of(b: &mut Bytes) -> Result<Option<Region>, String> {
+pub(crate) fn region_of(b: &mut Bytes) -> Result<Option<Region>, String> {
     let l = loops(b, 3)?;
     Ok(Region::union_all(l).ok())
 }
@@ -188,7 +200,8 @@ pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
         &[p.tool_diameter, step],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
-    ) || absurd_leave(p.stock_to_leave)
+    ) || (p.strategy == PocketStrategy::Adaptive && adaptive_too_long(&region, step))
+        || absurd_leave(p.stock_to_leave)
     {
         return Ok(());
     }
@@ -296,16 +309,6 @@ pub fn contour_valid_path(data: &[u8]) -> Result<bool, String> {
         stock_solid: None,
     };
     run_contour(&region, &p, false)
-}
-
-/// The region box and the parameters that a contour input decodes to (for a
-/// triage note; nothing is run).
-pub fn describe_contour(data: &[u8]) -> String {
-    let mut b = Bytes::new(data);
-    let region = region_of(&mut b);
-    let p = contour_params(&mut b);
-    let bounds = region.ok().flatten().and_then(|r| r.bounds());
-    format!("box {bounds:?}\n{p:#?}")
 }
 
 fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {

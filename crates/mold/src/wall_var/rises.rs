@@ -1,0 +1,130 @@
+//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183): tells the thick edge behind a taper, whichever way the
+//! pull is, from the foot of a low rim that has a thinner tip.
+//! Provenance: our own geometry; the shares are our own choices.
+
+use super::skin::Skins;
+use super::taper::Pairs;
+use super::{ALONG, LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
+use crate::sample::dist;
+use crate::topo::middle;
+use machinability::geom::{V, dot, scale, sub};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// One skin of a wall measure: the skin, the point on it and the outward normal there.
+type Side = (usize, V, V);
+
+/// True when a taper leads up to the region from a thinner wall, whichever way the pull is: from the
+/// two skins of a measure, runs of skins that lean against them (`Skins::leaning_run`) come to the two
+/// skins of a wall thinner than `t`, the thinnest measure of the region, by more than LIKE_MOST. The
+/// taper may be on one side of the wall, whose other skin then goes on straight, or on both
+/// (CamCraftLabs#1183). `taper::led` asks for a taper that leans against the pull, and sees none on a
+/// wall that stands along the pull and thickens towards an edge along it (CamCraftLabs#1177).
+///
+/// A rim whose tip is thinner than its foot has such a taper too, but it leads to no wall: from the
+/// foot to the tip the rim is lower than it is thick (`length`), and the ball beside it is in the
+/// plate that it stands on (CamCraftLabs#1183).
+pub(super) fn rises_to(p: &Part, region: &[(usize, f64)], t: f64, pairs: &Pairs) -> bool {
+    let f = p.field;
+    // The measures between each two skins.
+    let mut between: BTreeMap<(usize, usize), Vec<(usize, f64)>> = BTreeMap::new();
+    for &(i, t_i) in region {
+        if let Some(g) = pairs.far[i] {
+            let own = pairs.own[i];
+            let of_it = between.entry((own.min(g), own.max(g))).or_default();
+            of_it.push((i, t_i));
+        }
+    }
+    between.values().any(|of_it| {
+        // Asked at the measure nearest to their middle: at a corner of a skin its least chord slants
+        // and is not the way across it.
+        let points: Vec<V> = of_it.iter().map(|m| f.samples[m.0].p).collect();
+        let mid = middle(&points);
+        let off = |m: &&(usize, f64)| dist(f.samples[m.0].p, mid);
+        let nearest = of_it.iter().min_by(|x, y| off(x).total_cmp(&off(y)));
+        let Some((&(i, t_i), g)) = nearest.and_then(|m| Some((m, pairs.far[m.0]?))) else {
+            return false;
+        };
+        let s = &f.samples[i];
+        let a = (pairs.own[i], s.p, s.n);
+        let b = (g, sub(s.p, scale(s.n, t_i)), f.back[i]);
+        let (on_a, on_b) = (
+            reached(p, &pairs.skins, a, g),
+            reached(p, &pairs.skins, b, a.0),
+        );
+        thinner(p, pairs, (a, &on_a), (b, &on_b), t)
+            .into_iter()
+            .any(|thin| length(p, &pairs.skins, (a, b), thin) >= t - SAME_LENGTH)
+    })
+}
+
+/// The skins that a wall may have on the side of `top`: `top` itself, the taper that leads up to it,
+/// and the skins next to that taper, without `across`.
+fn reached(p: &Part, skins: &Skins, (top, _, n): Side, across: usize) -> BTreeSet<usize> {
+    let run = skins.leaning_run(p.mesh, (top, n), across);
+    let beside = run.iter().flat_map(|&at| skins.beside(at));
+    let mut all: BTreeSet<usize> = beside.filter(|&h| h != across).collect();
+    all.extend(run.iter().copied());
+    all.insert(top);
+    all
+}
+
+/// The walls thinner than `t` by more than LIKE_MOST between a skin of `on_a` and one of `on_b`: for
+/// each pair of skins the measure nearest to the one between `a` and `b`, as its two sides. The two
+/// ends of a strip are next to the tapers on both of its sides, and its width is no such wall: the
+/// skins look the way of `a`.
+fn thinner(
+    p: &Part,
+    pairs: &Pairs,
+    (a, on_a): (Side, &BTreeSet<usize>),
+    (b, on_b): (Side, &BTreeSet<usize>),
+    t: f64,
+) -> Vec<(Side, Side)> {
+    let f = p.field;
+    let mut nearest: BTreeMap<(usize, usize), (f64, (Side, Side))> = BTreeMap::new();
+    for j in (0..f.samples.len()).filter(|&j| f.facing[j] <= PARALLEL) {
+        let (Some(w), Some(far)) = (f.wall(j), pairs.far[j]) else {
+            continue;
+        };
+        let s = &f.samples[j];
+        if w >= (1.0 - LIKE_MOST) * t - SAME_LENGTH || dot(s.n, a.2).abs() <= ALONG {
+            continue;
+        }
+        let near = (pairs.own[j], s.p, s.n);
+        let across = (far, sub(s.p, scale(s.n, w)), f.back[j]);
+        for (x, y) in [(near, across), (across, near)] {
+            let same = (x.0, y.0) == (a.0, b.0);
+            if same || !on_a.contains(&x.0) || !on_b.contains(&y.0) {
+                continue;
+            }
+            let d = dist(x.1, a.1);
+            let best = nearest.entry((x.0, y.0)).or_insert((d, (x, y)));
+            if d < best.0 {
+                *best = (d, (x, y));
+            }
+        }
+    }
+    nearest.into_values().map(|n| n.1).collect()
+}
+
+/// How long the wall is from the far end of the region to the far end of the thinner wall `x`, `y`,
+/// across the land of the region between `a` and `b`: on each side over the skin of the region and
+/// that of the thinner wall, and the shorter of the two. The outer side of a rim goes on down the edge
+/// of the plate; its inner side ends at the plate.
+fn length(p: &Part, skins: &Skins, (a, b): (Side, Side), (x, y): (Side, Side)) -> f64 {
+    // The way across the land, on a side where the taper is.
+    let land = if x.0 == a.0 { b } else { a };
+    let Some((_, d, _)) = skins.width(p.mesh, land.0, land.1, land.2) else {
+        return f64::MAX;
+    };
+    let over = |from: Side, to: Side| {
+        let (mut lo, mut hi) = (f64::MAX, f64::MIN);
+        for (skin, at, _) in [from, to] {
+            let from_a = dot(sub(at, a.1), d);
+            let (u, v) = skins.chord(p.mesh, skin, at, d).unwrap_or((0.0, 0.0));
+            lo = lo.min(from_a + u);
+            hi = hi.max(from_a + v);
+        }
+        hi - lo
+    };
+    over(a, x).min(over(b, y))
+}

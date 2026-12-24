@@ -4,7 +4,7 @@
 
 use super::land::Land;
 use super::skin::{Skins, Width};
-use super::solid::Pairs;
+use super::taper::Pairs;
 use super::{LIKE_MOST, PARALLEL, Part, SAME_LENGTH};
 use crate::sample::Field;
 use machinability::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
@@ -43,10 +43,10 @@ pub(super) fn nominal(field: &Field) -> Option<f64> {
 /// stands on -- and is not a ledge. The floor of a hole, a pocket or a groove is narrow too, but the
 /// part goes on past its edges under the walls round it: its measure is a wall (review of
 /// CamCraftLabs#1080).
-pub(super) fn is_ledge(p: &Part, i: usize, t: f64, nominal: f64, pairs: &Pairs) -> bool {
+pub(super) fn is_ledge(p: &Part, i: usize, t: f64, pairs: &Pairs) -> bool {
     dot(p.field.samples[i].n, p.settings.pull).abs() >= ACROSS
         && pairs.narrow[i]
-        && (t < nominal - SAME_LENGTH || !super::solid::behind_a_taper(p, i, t, pairs, true))
+        && (t < p.nominal - SAME_LENGTH || !super::taper::behind_a_taper(p, i, t, pairs, true))
 }
 
 /// A skin of a measure that is narrower than the nominal wall.
