@@ -19,6 +19,8 @@ const PAGES = {
   "docs/guide/de/site/guide/set-up/tools/": true,
   "docs/guide/ja/site/guide/set-up/tools/": true,
   "docs/guide/zh-CN/user-guide/work-origin/": true,
+  "docs/guide/he/user-guide/work-origin/": true, // right to left, and today with the note on shop terms (#1223)
+  "docs/guide/": false,
   "docs/camcraft/de/work-origin/": true,
   "docs/solidcraft/fr/guide/parameters/": true,
   "docs/review/": false,

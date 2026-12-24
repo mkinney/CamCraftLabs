@@ -11,7 +11,8 @@ translated page (/docs/guide/<lang>/<part>/...): `lang` of its folder on <html>;
 page) and the CamCraft commit it was translated from; previous and next; and both "Suggest a change" links name this
 page and language; the language switch and the links "Report a wrong translation" (CamCraftLabs#1108), each for this
 page and language and with nothing else in it; one title (`<h1>`), not two; and no Markdown or HTML mark that is shown to the reader as text
-(`**`, `<div>`, `<!--`), outside code. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
+(`**`, `<div>`, `<!--`), outside code. A translated page and the contents of a language have the note on shop terms with
+no source when the glossary says so (docs_terms.py), and only then. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
 bad arguments.
 """
 
@@ -29,7 +30,9 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_check as dc  # noqa: E402
 import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
+import docs_terms as dt  # noqa: E402
 
+CONTENTS = re.compile(r"docs/guide/([^/]+)/index\.html")
 PAGE = re.compile(r"docs/guide/([^/]+)/(site|user-guide)/(?:(.+)/)?index\.html")
 SOURCE = re.compile(r'<p class="docs-full-source" lang="en"><a href="([^"]+)" hreflang="en">English original</a>'
                     r'.*?<a href="https://github\.com/NeoTech/Camcraft/tree/([0-9a-f]{40})">')
@@ -44,6 +47,9 @@ def check_page(out: Path, page: Path) -> list[str]:
     errs = []
     if "not a page of the CamCraft project" not in text or f'<a href="{fl.REPO}">' not in text:
         errs.append(f"{rel}: it does not say that it is not a page of the CamCraft project, with a link to it")
+    m = CONTENTS.fullmatch(rel) or PAGE.fullmatch(rel)
+    if m:
+        errs += dt.errors(rel, text, m.group(1))
     m = PAGE.fullmatch(rel)
     if not m:
         return errs
