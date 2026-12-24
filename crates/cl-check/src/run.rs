@@ -127,6 +127,7 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
     };
     if let Some(text) = &nc_text {
         match nc::read_indexed(text, &names, &rotary) {
+            Ok(moves) if moves.is_empty() => rep.errors.push(format!("nc: {}", crate::NO_MOVES)),
             Ok(moves) => nc_moves = Some(moves),
             Err(e) => rep.errors.push(format!("nc: {e}")),
         }

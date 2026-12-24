@@ -74,19 +74,35 @@ pub fn run_with(
     nc_text: &str,
 ) -> Result<Output, String> {
     let ops = nc::read(nc_text, case.diameter)?;
-    let prof = profile(case, dir, camcraft)?;
-    check::run(&ops, &case.op, &case.tool, &prof, &case.tolerance)
+    check_ops(case, dir, camcraft, &ops)
 }
 
-/// Reads the files of the case at `path` and runs the check.
-pub fn run_file(path: &Path, camcraft: Option<&Path>) -> Result<(Case, Output), String> {
+fn check_ops(
+    case: &Case,
+    dir: &Path,
+    camcraft: Option<&Path>,
+    ops: &[nc::Op],
+) -> Result<Output, String> {
+    let prof = profile(case, dir, camcraft)?;
+    check::run(ops, &case.op, &case.tool, &prof, &case.tolerance)
+}
+
+/// A case with its result, or with why its program was refused.
+pub type Ran = (Case, Result<Output, String>);
+
+/// Reads the files of the case at `path` and runs the check. A program
+/// that the reader refuses is a result of its own, not an error of the case.
+pub fn run_file(path: &Path, camcraft: Option<&Path>) -> Result<Ran, String> {
     let dir = match path.parent() {
         Some(d) if !d.as_os_str().is_empty() => d,
         _ => Path::new("."),
     };
     let case = Case::parse(&read(path)?)?;
     let text = read(&resolve(dir, camcraft, &case.nc)?)?;
-    let out = run_with(&case, dir, camcraft, &text)?;
+    let out = match nc::read(&text, case.diameter) {
+        Ok(ops) => Ok(check_ops(&case, dir, camcraft, &ops)?),
+        Err(refused) => Err(refused),
+    };
     Ok((case, out))
 }
 

@@ -142,4 +142,4 @@ cargo run --release -- run --cases pilot/clcheck/seeded.toml \
 pilot/clcheck/containers.sh down <ssh-host>
 ```
 
-`cl-check` exits 0 when no case has a finding or an error, 1 otherwise, and 2 for a usage or data error.
+`cl-check run` exits 0 when no case has a finding or an error, 1 otherwise, and 2 for a usage or data error. A program that the reader refuses, or that has no move, is an error of its case ([what the readers refuse](clcheck-multiaxis.md)); `multiaxis` and `lathe` give it exit status 3.

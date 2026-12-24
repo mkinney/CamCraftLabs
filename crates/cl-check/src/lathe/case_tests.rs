@@ -24,6 +24,7 @@ fn the_committed_stub_case_parses_and_is_clean() {
     let (c, out) = run_file(&p, None).unwrap();
     assert_eq!(c.name, "stub");
     assert_eq!(c.tool.len(), 3);
+    let out = out.unwrap();
     assert_eq!(out.findings, vec![], "{:?}", out.findings);
     assert!(out.stats.ops == 3 && out.stats.samples > 500);
 }

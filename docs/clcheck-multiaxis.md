@@ -19,7 +19,17 @@ cargo run --release -p cl-check -- multiaxis-catalog \
 ```
 
 Exit status is 0 with no finding (or, for the catalog, with every finding
-triaged), 1 with a finding or an untriaged/stale triage entry, 2 on an error.
+triaged), 1 with a finding or an untriaged/stale triage entry, 2 on an error,
+and for one case 3 when it was not checked: the reader refused the program, or
+no move was read. In a catalog run such a case fails the run (1).
+
+The readers (this one, the 3-axis one and the lathe one) know a list of codes
+and refuse every other by its line, because a code that is passed over in
+silence can change the path: G10, G16, G41 and G42, G52, G92, macro and
+subprogram calls (G65, G66, M97, M98, M198), a change from one work offset to
+another, an address given twice, a corner radius or a chamfer in a straight
+move, and a line that ends with CR alone. A dwell (G4) is not a move: its X or
+U is a time (`camcraft-clcheck/src/guard.rs`).
 
 ## What it does
 

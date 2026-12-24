@@ -3,11 +3,12 @@
 //! G20/G21, G90/G91, G17-G19, G93/G94, G43.4/G43.5 and `(OPERATION: ...)`
 //! comments) as waypoints: the program position and rotary angles after each
 //! block, with the state before it when that is known. Source: our own
-//! design; the word syntax is RS-274. Arcs and canned cycles are refused by
-//! name rather than guessed.
+//! design; the word syntax is RS-274. Arcs, canned cycles and every code that
+//! is not on the list here are refused by name rather than guessed.
 
 use super::kin::Kinematics;
 use crate::error::Error;
+use crate::guard::{self, Guard};
 use crate::nc::{split_comments, words};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +32,7 @@ pub struct Waypoint {
 }
 
 pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
+    guard::line_ends(text)?;
     let n = kin.rotary.len();
     let mut st = Reader {
         pos: [None; 3],
@@ -42,6 +44,7 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
         tcp: true,
         unknown: true,
         g43_height: false,
+        guard: Guard::default(),
     };
     let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
@@ -79,6 +82,7 @@ struct Reader {
     unknown: bool,
     /// The last move was the `G00 G43 H Z` height; G43.4 must come next.
     g43_height: bool,
+    guard: Guard,
 }
 
 impl Reader {
@@ -87,6 +91,9 @@ impl Reader {
         words: &[(char, f64)],
         kin: &Kinematics,
     ) -> Result<Option<Waypoint>, Error> {
+        if !self.guard.block(words)? {
+            return Ok(None);
+        }
         let mut home = false;
         let mut here = None;
         for &(_, v) in words.iter().filter(|w| w.0 == 'G') {
@@ -97,7 +104,8 @@ impl Reader {
                         "arcs (G2/G3) are not supported by the multi-axis check".into(),
                     ));
                 }
-                170..=190 | 500 | 501 | 690 | 921 | 930 | 940 | 540..=590 => {}
+                170 | 180 | 190 | 400 | 500 | 501 | 540..=593 | 610 | 611 | 640 | 690 => {}
+                901 | 911 | 921 | 930 | 940 | 950 | 970 | 980 | 990 => {}
                 // G49 and plain G43 end tool centre point control; G43.4 and
                 // G43.5 start it.
                 490 | 430 => self.tcp = false,
@@ -125,7 +133,7 @@ impl Reader {
                         "G{v} changes the frame the words are read in and is not supported by the multi-axis check"
                     )));
                 }
-                _ => {}
+                _ => return Err(guard::unread(v)),
             }
         }
         let get = |c: char| words.iter().find(|w| w.0 == c).map(|w| w.1);
@@ -157,6 +165,9 @@ impl Reader {
         if !named {
             return Ok(None);
         }
+        let mut axes = vec!['X', 'Y', 'Z'];
+        axes.extend(kin.rotary.iter().map(|r| r.letter));
+        self.guard.move_words(words, &axes, false)?;
         let height = self.is_length_offset_height(words, lin, &rot);
         if !self.tcp && kin.rtcp && !height {
             if self.g43_height {

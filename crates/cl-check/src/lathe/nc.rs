@@ -8,6 +8,9 @@
 //! ISO 6983 (RS-274) word format and the G-code table of the Fanuc-style
 //! lathe post in the catalog programs.
 
+use camcraft_clcheck::error::Error;
+use camcraft_clcheck::guard::{self, Guard};
+
 use super::tool::P2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,9 +107,24 @@ fn words(code: &str, line: usize) -> Result<Vec<(char, f64)>, String> {
     Ok(out)
 }
 
+/// The other G codes of the lathe programs that change no path here, in
+/// tenths: plane G18, G21, cancels, work offsets, feed and spindle modes. The
+/// case is in mm, so G20 is refused.
+const READ: [i64; 18] = [
+    180, 210, 400, 500, 540, 550, 560, 570, 580, 590, 610, 640, 690, 800, 960, 970, 980, 990,
+];
+
+/// `O1234`, with nothing after it.
+fn program_number(code: &str) -> bool {
+    let number = code.strip_prefix(['O', 'o']);
+    number.is_some_and(|n| n.chars().all(|c| c.is_ascii_digit()))
+}
+
 /// `diameter`: X words are diameters (the lathe posts of the catalog).
 pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
+    guard::line_ends(text).map_err(|e| e.to_string())?;
     let mut ops: Vec<Op> = Vec::new();
+    let mut guard = Guard::default();
     // The tip position (X as radius, Z); None after the start or after G28.
     let (mut r, mut z): (Option<f64>, Option<f64>) = (None, None);
     let mut modal: Option<Kind> = None;
@@ -128,10 +146,14 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
             }
         }
         let code = code.trim();
-        if code.is_empty() || code == "%" || code.starts_with(['O', 'o']) && !code.contains(' ') {
+        if code.is_empty() || code == "%" || program_number(code) {
             continue;
         }
         let w = words(code, line)?;
+        let at = |e: Error| format!("line {line}: {e}");
+        if !guard.block(&w).map_err(at)? {
+            continue;
+        }
         let mut target: (Option<f64>, Option<f64>) = (None, None);
         let (mut home, mut thread) = (false, false);
         for &(l, v) in &w {
@@ -179,6 +201,9 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
                     // case names the whole word, so keep it whole.
                     op.tool = Some(t as u32);
                 }
+                ('G', g) if !guard::tenths(g).is_some_and(|t| READ.contains(&t)) => {
+                    return Err(at(guard::unread(g)));
+                }
                 _ => {}
             }
         }
@@ -206,6 +231,7 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
             (r, z) = (None, None);
             continue;
         }
+        guard.move_words(&w, &['X', 'Z'], false).map_err(at)?;
         let kind =
             modal.ok_or_else(|| format!("line {line}: a move with no G00 or G01 in force"))?;
         let from = match (r, z) {

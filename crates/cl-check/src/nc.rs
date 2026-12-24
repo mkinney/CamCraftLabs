@@ -10,6 +10,7 @@
 //! machine positions and each end is turned into the part frame by its
 //! angle; G93 inverse-time feed changes only F, which the check ignores.
 
+use camcraft_clcheck::guard::{self, Guard};
 use camcraft_clcheck::nc::{split_comments, words};
 
 use crate::index::{self, Rotary};
@@ -24,6 +25,7 @@ pub fn read(text: &str, ops: &[String]) -> Result<Vec<Move>, String> {
 /// an `(OPERATION: <name> - ...)` comment switches to that operation.
 /// `rotary` are the machine's rotary axes in chain order (empty: 3-axis).
 pub fn read_indexed(text: &str, ops: &[String], rotary: &[Rotary]) -> Result<Vec<Move>, String> {
+    guard::line_ends(text).map_err(|e| e.to_string())?;
     let mut st = State {
         angles: vec![0.0; rotary.len()],
         rotary: rotary.to_vec(),
@@ -65,6 +67,7 @@ struct State {
     angles: Vec<f64>,
     /// The head turned since the last move: that move's start is unknown.
     turn_pending: bool,
+    guard: Guard,
 }
 
 impl Default for State {
@@ -78,6 +81,7 @@ impl Default for State {
             rotary: Vec::new(),
             angles: Vec::new(),
             turn_pending: false,
+            guard: Guard::default(),
         }
     }
 }
@@ -86,6 +90,9 @@ impl State {
     /// Applies one block; returns the move it makes, if any (with `line`
     /// and `op` still to be set by the caller).
     fn block(&mut self, words: &[(char, f64)]) -> Result<Option<Move>, String> {
+        if !self.guard.block(words).map_err(|e| e.to_string())? {
+            return Ok(None);
+        }
         let mut home = false;
         let mut motion_here = None;
         for &(l, v) in words {
@@ -95,7 +102,8 @@ impl State {
             let g = (v * 10.0).round() as i64;
             match g {
                 0 | 10 | 20 | 30 => motion_here = Some((g / 10) as u8),
-                170 => {}
+                170 | 400 | 430 | 434 | 490 | 500 | 501 | 540..=593 | 610 | 611 | 640 => {}
+                690 | 911 | 921 | 930 | 940 | 950 | 970 | 980 | 990 => {}
                 180 | 190 => return Err("only the G17 (XY) plane is supported".into()),
                 200 => self.scale = 25.4,
                 210 => self.scale = 1.0,
@@ -108,7 +116,7 @@ impl State {
                 730 | 740 | 760 | 810..=890 => {
                     return Err(format!("canned cycle G{v} is not supported by the pilot"));
                 }
-                _ => {}
+                _ => return Err(guard::unread(v).to_string()),
             }
         }
         let get = |c: char| words.iter().find(|w| w.0 == c).map(|w| w.1);
@@ -121,6 +129,13 @@ impl State {
             }
         }
         let axis = index::tool_axis(&self.rotary, &self.angles);
+        if !home && axes.iter().any(Option::is_some) {
+            // A rotary word of a case with no such axis is not used here.
+            let letters = ['X', 'Y', 'Z', 'A', 'B', 'C'];
+            let arc = motion_here.or(self.motion).is_some_and(|m| m >= 2);
+            let checked = self.guard.move_words(words, &letters, arc);
+            checked.map_err(|e| e.to_string())?;
+        }
         if index::is_table(&self.rotary) && !home {
             if motion_here.is_some() {
                 self.motion = motion_here;
