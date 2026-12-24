@@ -1,0 +1,1711 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "bs": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7968,
+    "ok": 7090,
+    "other_sense": 539,
+    "violations": [
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "2398dd336b85f1f7",
+      "term": "part"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "17a8cd6c68de28d7",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "576f275d26e6988b",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "be7e701d74710dfd",
+      "term": "axis"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "603ee349f7939bc2",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "c8b494c429eb8f8e",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "914f381d12643817",
+      "term": "axis"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "09bb87512244105e",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "0a44881de2e01792",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "1e29aa6053c18a2b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "79efa7162a8a2d76",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ab0483f88f0c5313",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "432fd8fdc3779530",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "941e86fdad4aa957",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "90e68dba4f8f3b8e",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "2e0889f5d8230233",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "85edf25c2216bea5",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "5aa079c346253963",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "138302e2a5f1be23",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "409e9a76e01c273d",
+      "term": "plane"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "75066fa64f7f4842",
+      "term": "plane"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4c2fadb533901aa2",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "4c2fadb533901aa2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "52c916162b276ca2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "e71a8ef8af910c19",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "c00c2936e9b8d223",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "d32c295031486bcc",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "4a054d76f152cba7",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "d3c6b09c59159f0f",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "93b155ec8a7fc892",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "7c56774cc5a77578",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "0da4e07e354ebddf",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "496dff56e0899025",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "fc8f0dfb3572334e",
+      "term": "plane"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "e5d16463c530232a",
+      "term": "plane"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c2fd7778f261f6b2",
+      "term": "plane"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "32d8273ac35f35f8",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "2fa7aa67b84747a9",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "d930ee1fd264754d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "5f091a5fd41487eb",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "47de7fe1533581f4",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "c56444039d0aa13f",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "f3c01d4e86fd8c94",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "09253957241b1764",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "020c7735c0ccd353",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "0339f11d7a8a910e",
+      "term": "plane"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cebc4914d03fcafc",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "45add00bfc8ea455",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "0714c0f7f6d08f02",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b87e3bfe779c19ec",
+      "term": "plane"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "19c7ea17194c7234",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "41e4dfb9759cb3be",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "7a71772b7b45c2cf",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1799bfe3087efc80",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "0f04209110757918",
+      "term": "axis"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "95b675f58482cecd",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "c9bac8af64a3370c",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "6b0857365a2a50d0",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f2b4bd1ed5050751",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "cbf561c0cdd9eaae",
+      "term": "axis"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "98f9b76806200bea",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "65644cb00d177faa",
+      "term": "axis"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "3c524ab7c55afead",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "ee2e9f16e65a27d4",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "36325035b27ef48d",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "1a43c6213f1316d0",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "a8e884195b29fddd",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "ef9edc408c9582db",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "d3f5282af855597f",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "035ae04bd13eac69",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "b548ae6077af7f1d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fda4ce7d8fff8c8b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "20655e76d8c65486",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "c96e69748bca0a85",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "d0ab420c2ab0b901",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "3a69f72c29ea8b60",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fcd20f42aaa343c1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "2c33576908627e14",
+      "term": "tilt"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "38f5dd5c81be860c",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "b2e86c38ebb88c19",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "938f6407e8fc1368",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "e8de5fbcc4729470",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "7dfbdcf9778363dd",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "443466099c73d76d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "8a82a493123c9c51",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "19f88b14fb9a48c3",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "e94dd814fe9dd6fb",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "71f76d16046ada99",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "60aa002a65661d07",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "93dc0a3245e76c29",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "0f85c6ccae42480b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ff38692d4ff530d3",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "fc75b2cada990c0a",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "71760ffbbecf36f5",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3cebcf0cc2fee6b9",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3d0eaece08e7ebad",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3d0eaece08e7ebad",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "d8f791ad203aaffa",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "f00a860c7febeef1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "b4a062bbf398fc17",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "dcfa88055519bf91",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "de323bb2ef7269b6",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "106c18984a5e73ac",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "2df73872f5279209",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a7fc9215657f2e9a",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "fa5dcdbbfd4c8096",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "6b186a4f7fef14d2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "6b186a4f7fef14d2",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "6b186a4f7fef14d2",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "dcaabc2dc3e9c61d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7d87df8b8dc4158f",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "056d9637b3e5d0ab",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "9233efdb27bb5a26",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "37bd455e4bf148e7",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aa344b150a19814d",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "71e24c46aabb5f14",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "19a3cd4206b262a6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e82081882628cefc",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "8a5d83ac53ff7904",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "8dd9a5b914592d0e",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "ab1f143fae8f2445",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e3b15c30ac57f2d6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a547bea8ecfb86cf",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a52f8daf69e44973",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "33d42ced0eb80567",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3fdf9a286596d515",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "139bac0cd1d74883",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1346a26ae58bcab9",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a995d19a5102be60",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "06e6ee81edb95132",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b88f85ff83eafcd6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "af51598d694ffbdf",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52a29dd0ac8e3318",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c4c62f9c58f59895",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e75477ffb53b3055",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "168fff8671a3b8b1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "168fff8671a3b8b1",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "740ed85cd7160d98",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "80396506b33abb27",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7e98847482455ec9",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b8b8d28feed02d6b",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d1636c55e8d1231b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "61f35e43254ed8c4",
+      "term": "axis"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "00d8683a8f0bb09f",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "369e3483e73cd4f5",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "16b0cd29df2e089a",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c557a57a99a3b009",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "55ab82be6e499b77",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "26086e24b827bf65",
+      "term": "plane"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "70bcc2b32083d5ad",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "2943ffab4197af76",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "81494ea8e8db6df1",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8f606668f3cf7d76",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9a430e3a638d42c3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1545a530931d1f3c",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66da2ca559e9c792",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a331496251762211",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9d27c1ff73afba9f",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fbea8a653e42d4ed",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "34e33eb7c2d21bb5",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c99fde650c9fa77b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "26da1fef6bfa1c85",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6371347ce0f2b23",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7fb576ccdd97105",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ce5d6f8385f957b9",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b3a8c37f70b674b2",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "28291ef12c54f905",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fdbc9c9a18741ff9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d4d58070b8a2efc",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "15069b5d1c6b05ec",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f1d4cef1b91cab83",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7e212cde0615013",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3f5f13e1c21c4c0e",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "591e6811f41c6f24",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "591e6811f41c6f24",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "655ed7ec17bf9cc2",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c66bbe9b21eba010",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "846ecb0a3412f4c5",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "groove"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66e3298033a17271",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d5d3890bc543098f",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "13fd60da58761677",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "99e2344c58fa34d3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7ac2780302120005",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ad45bafcccb0e24",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "bbf42e05fbc80368",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "385ae123edb933ef",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2ec17b3945effd48",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2ec17b3945effd48",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6e2df2831990038",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd7933ddaaad1f07",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "77db5496b885d214",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5b3fbdb4e9eb16f8",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d84df1c2958ef399",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b4894a2e1d5c142a",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "72c6b157eb5d8a7c",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "7d7e16233551f7b0",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f85df33819f96696",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5a11a5be565035f9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "c779be6690e7cd16",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "58521c51c3b2a74f",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ed518702ab9b147e",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6cbf77c803d14188",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a76562627cef0ca8",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f84a38ce5e6514a0",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "22b53564ba514d5d",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "b8b443d7da4f53ef",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0c9bf4c792aa867d",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "08ce63707b0ccb82",
+      "term": "workpiece"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "37ef0f753da8d4fe",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "4ee216b655c191de",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e607200b916796cb",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d791476ba5ae901b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "38be9e9b51dd2b43",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "5862e7240ec984d7",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "352772e35cf07f50",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "e91af20278dda688",
+      "term": "dwell"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "4d265cc6581a1fbf",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "393f83b8f8b4d2a5",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "89549f2872840243",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "cca35acc2f3c0ce4",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "a6d7f8459be411b6",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "08761bd79afb43f8",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e9541d32a1b25af4",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "706c6e4fa5f64fde",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "706c6e4fa5f64fde",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "92f04de05b7c8275",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "92f04de05b7c8275",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5b086979f8bbeb99",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c91c6ec75f1ffbf2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c91c6ec75f1ffbf2",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c91c6ec75f1ffbf2",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "a8bc44d8e7734de6",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "a8bc44d8e7734de6",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "896f35fbd46d417b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e8231c48e2f66858",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "finish"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0052848801b1e5b9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0052848801b1e5b9",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0052848801b1e5b9",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c495255aad64987f",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c83e0986ea649140",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "bb4b3bec4b851110",
+      "term": "plane"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "28f3ec060be600f3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "96efb1dfdaf2e827",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "fd4ed86e9b255094",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c66c95d7cfbb422f",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "f7fbc1e91b025612",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "df6efd1aa95beb28",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "ae37eebfd0c63f6a",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "d818f5b115b9e2f9",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "da320e8f344edf69",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "3c59815d79c4d900",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "9d919a88e1f41248",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "deb53d2706235388",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "ecf56b7664658000",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "8bdab5749ab563fd",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d01bfe573e4c794b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "9c4a3e6d94edfd71",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "3f9ceee688ce7e6a",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "c4ca0036c56756e1",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d838af5baea7c3ef",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "e1d5d4460b87120c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d356c24d96262b60",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "ea047c6fdb7bcfc5",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d97fa13ffe2133d7",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "fe0b3321e596a639",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "45f342a3558d691b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "fb99e07c77c4ff6b",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "32d2b016fc9e9542",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "67db7e8495228a70",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "c4d404003232c681",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "5959069ec244ce13",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "01fac2f3703a7b34",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "34158fb33bbf6343",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "2d31bb98c0a88176",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "225b08f9e930fc40",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "698e048cf0e68b5c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "380a56eb9ebca521",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "7c6779ef5b07b93a",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "4bbc9bf2a18f2876",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "d440b64c08abcd5c",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "98a87bc4de1d7350",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "525ce54467bac572",
+      "term": "plane"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "c2deb704cf202243",
+      "term": "plane"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "06c0aab253d86d67",
+      "term": "plane"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "6b6dd74a2ee3b31b",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "fd9cbd2208581373",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "96851b95f1cc5800",
+      "term": "plane"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3a4d9428108fd44c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c0dfc4d273410842",
+      "term": "plane"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "2e56509d1f955622",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1ee5a7fcd8a4e861",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "9c9a20070cce2e17",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "0c017001543c67d9",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "358a8ac2b6ebecf2",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a5e3f24e35d80a3b",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a5e3f24e35d80a3b",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "4761a791a45ae56a",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "5b018240e360648e",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "f6ec5c8b6d1d9737",
+      "term": "axis"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "54a8e5854f640dec",
+      "term": "plane"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "013bf1aa3e52071d",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "a7ad96ad8459bb32",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "e43a951767aa378c",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "bf3e9511b3cfe5cb",
+      "term": "rapid"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "ea0cd2ec20d501cf",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "0f9aeae3aab19404",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "edc6084822f90412",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "cb56936ecb42a1f2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "44e732d11c331458",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "ba804eca63f168f2",
+      "term": "axis"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "ddd1a197cbbc5645",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "e0426eca978ecd5b",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}
