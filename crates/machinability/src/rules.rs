@@ -176,6 +176,9 @@ pub struct Rules {
     /// Empty in rules.json: each rule is its own file.
     #[serde(default)]
     pub rules: BTreeMap<String, Rule>,
+    /// How the rated part lies in the file: the texts name places in the axes of the file.
+    #[serde(skip)]
+    pub(crate) frame: crate::frame::Frame,
 }
 
 pub fn rules() -> Result<Rules, String> {

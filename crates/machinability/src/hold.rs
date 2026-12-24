@@ -10,7 +10,7 @@ use crate::brep::Brep;
 use crate::geom::{add, scale};
 use crate::groups::capital;
 use crate::plan::{self, Hold, Setup};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{sentences, t, tr};
 use findings::Severity;
@@ -46,7 +46,7 @@ pub fn check(rules: &Rules, brep: &Brep, setups: &[Setup], s: &Settings) -> Vec<
                     rule: "MACH-HOLD",
                     severity: Some(sev),
                     what: tr!("hold.what", side = p.side),
-                    detail: tr!("hold.at", side = p.side, at = p3(at)),
+                    detail: tr!("hold.at", side = p.side, at = rules.at(at)),
                     measure: Some((t("hold.measure").into(), tr!("hold.limit", grip = g))),
                     extra: sentences(&[
                         tr!(

@@ -6,7 +6,7 @@ use crate::access::Access;
 use crate::brep::{Brep, Face, edge_dir, edge_len};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::{Settings, label};
 use crate::text::{f1, f2, faces_near, tr};
 
@@ -52,7 +52,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                     length = f1(edge_len(e)),
                     axis = label(*axis)
                 ),
-                detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
+                detail: tr!("corner.sharp.at", a = fa, b = fb, at = rules.at(e.mid)),
                 measure: Some((
                     tr!("corner.sharp.measure"),
                     tr!("corner.sharp.limit", r = s.tool_min_radius),
@@ -130,7 +130,7 @@ pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         let at = g.centre;
         let ids: Vec<usize> = c.iter().flat_map(|g| g.faces.clone()).collect();
         let list: Vec<String> = ids.iter().map(usize::to_string).collect();
-        let place = faces_near(&list.join(", "), &p3(at));
+        let place = faces_near(&list.join(", "), &rules.at(at));
         let depth = c.iter().map(|g| g.depth).fold(0.0, f64::max);
         if g.radius < s.tool_min_radius - 1e-6 {
             out.push(hit(

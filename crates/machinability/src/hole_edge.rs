@@ -7,7 +7,7 @@ use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub};
 use crate::hole_side::{EDGE_RATIO, PARALLEL, Side, nearest_side};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, f2, tr};
 use findings::Severity;
@@ -255,11 +255,11 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
             what: tr!(
                 "web.side.what",
                 d = f1(d),
-                at = p3(g.centre),
+                at = rules.at(g.centre),
                 web = f2(side.web),
                 face = side.face
             ),
-            detail: crate::text::faces_near(&format!("{faces:?}"), &p3(g.centre)),
+            detail: crate::text::faces_near(&format!("{faces:?}"), &rules.at(g.centre)),
             measure: Some((measure, limit)),
             extra,
             faces,
@@ -279,12 +279,12 @@ fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -
             what: tr!(
                 "web.pair.what",
                 a = f1(2.0 * a.radius),
-                at = p3(a.centre),
+                at = rules.at(a.centre),
                 b = f1(2.0 * b.radius),
-                other = p3(b.centre),
+                other = rules.at(b.centre),
                 web = f2(web)
             ),
-            detail: crate::text::faces_near(&format!("{faces:?}"), &p3(at)),
+            detail: crate::text::faces_near(&format!("{faces:?}"), &rules.at(at)),
             measure: Some((
                 tr!("web.measure", web = f2(web)),
                 tr!("limit.mm", limit = s.min_wall),

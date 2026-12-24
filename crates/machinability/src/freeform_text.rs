@@ -8,7 +8,7 @@ use crate::brep::Brep;
 use crate::edgegeo;
 use crate::geom::V;
 use crate::material::Material;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f0, f1, f2, faces_near, sentences, tr};
 use findings::Severity;
@@ -114,7 +114,7 @@ pub fn check(
                 area = f0(e.area),
                 ratio = f1(ratio)
             ),
-            detail: faces_near(&names.join(", "), &p3(at)),
+            detail: faces_near(&names.join(", "), &rules.at(at)),
             measure: Some((
                 tr!("freeform.measure", area = f0(e.area), passes = e.passes),
                 tr!("freeform.limit"),

@@ -201,10 +201,11 @@ fn a_part_without_deep_features_names_the_whole_part() {
 fn a_deep_pocket_is_listed_against_the_tool_diameter() {
     // deep_slot's floor is deeper than 2 x a 6 mm tool
     let s = with("inconel-718", Coolant::Air);
+    let rules = machinability::rules::rules().expect("rules");
     let b = machinability::reader::load(&data("parts/deep_slot.brep.json")).expect("load");
     let mesh = machinability::geom::Mesh::from_brep(&b);
     let acc = machinability::access::compute(&mesh, &s);
-    let deep = coolant::deep_features(&b, &mesh, &acc, &s);
+    let deep = coolant::deep_features(&rules, &b, &mesh, &acc, &s);
     assert!(
         deep.iter().any(|f| f.text.starts_with("pocket floor face")),
         "{deep:?}"
@@ -216,7 +217,7 @@ fn a_deep_pocket_is_listed_against_the_tool_diameter() {
     };
     let acc = machinability::access::compute(&mesh, &big);
     assert!(
-        coolant::deep_features(&b, &mesh, &acc, &big)
+        coolant::deep_features(&rules, &b, &mesh, &acc, &big)
             .iter()
             .all(|f| !f.text.starts_with("pocket")),
     );

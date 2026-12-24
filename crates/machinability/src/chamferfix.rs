@@ -83,6 +83,8 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
         }
     }
     let n = outward(brep, first).ok_or_else(|| tr!("fix.chamfer.no_direction", n = number))?;
+    // The sides are those of the part laid straight, as in the finding.
+    let n = crate::frame::Frame::of(brep, &s.directions).on_part(n);
     let (tool, from) = s
         .directions
         .iter()

@@ -4,7 +4,7 @@
 use crate::brep::Brep;
 use crate::cyl::CylGroup;
 use crate::geom::{Mesh, dot, len, scale, sub};
-use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit_with, p3};
+use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit_with};
 use crate::text::{f2, sentences, tr};
 use crate::{holes, settings::Settings, through};
 use findings::Severity;
@@ -111,7 +111,7 @@ pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Ve
         rule: RULE,
         severity: Some(severity),
         what,
-        detail: tr!("hole.at", d = f2(d), at = p3(g.centre)),
+        detail: tr!("hole.at", d = f2(d), at = r.at(g.centre)),
         measure: Some(measure),
         extra,
         faces,

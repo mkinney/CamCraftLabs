@@ -5,7 +5,7 @@
 
 use crate::brep::{Brep, Face};
 use crate::geom::{V, add, cross, dot, scale, sub, unit};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f2, tr};
 
@@ -36,7 +36,7 @@ pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
             rule: "MACH-THIN-PART",
             severity: None,
             what: tr!("grip.what", t = f2(t), axis = axis),
-            detail: tr!("place.whole", at = p3(centre(brep))),
+            detail: tr!("place.whole", at = rules.at(centre(brep))),
             measure: Some((
                 tr!("wall.thin.measure", t = f2(t)),
                 tr!("grip.limit", grip = s.min_grip),
@@ -105,7 +105,7 @@ pub fn clamp(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
             rule: "MACH-CLAMP",
             severity: None,
             what: tr!("clamp.what"),
-            detail: tr!("place.whole", at = p3(at)),
+            detail: tr!("place.whole", at = rules.at(at)),
             measure: Some((tr!("clamp.measure"), tr!("clamp.limit", grip = s.min_grip))),
             extra: String::new(),
             faces: Vec::new(),

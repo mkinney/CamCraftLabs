@@ -2,6 +2,7 @@
 
 use crate::access::{self, Access};
 use crate::brep::Brep;
+use crate::frame::Frame;
 use crate::geom::{Mesh, V};
 use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
@@ -99,9 +100,20 @@ pub struct Analysis {
     pub tapped: Vec<tapped::Tapped>,
 }
 
+/// The rating of the part, which does not depend on how the part is turned about the vertical axis of
+/// its setup: a part that lies at an angle in the file is rated laid straight (CamCraftLabs#1212).
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    let frame = Frame::of(brep, &s.directions);
+    let laid = frame.lay(brep);
+    let mut a = rate(file, laid.as_ref().unwrap_or(brep), s, frame)?;
+    frame.restore(&mut a);
+    Ok(a)
+}
+
+/// The rating of the part laid straight; `frame` is how it lies in the file.
+fn rate(file: &str, brep: &Brep, s: &Settings, frame: Frame) -> Result<Analysis, String> {
     crate::bore::validate(brep, s)?;
-    let rules = rules()?;
+    let rules = Rules { frame, ..rules()? };
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
         return Err(tr!("part.no_mesh", file = file));
@@ -210,7 +222,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {
-        let deep = coolant::deep_features(brep, &mesh, &acc, s);
+        let deep = coolant::deep_features(&rules, brep, &mesh, &acc, s);
         hits.extend(coolant::check(
             &rules, &mat_id, &mat, s.coolant, &deep, middle,
         ));

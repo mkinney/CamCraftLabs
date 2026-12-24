@@ -7,7 +7,7 @@
 use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::sheet_bend::{self, SharpBend};
 use crate::text::{f0, f1, f2, one_or, tr};
@@ -163,7 +163,7 @@ pub fn sheet_hit(rules: &Rules, brep: &Brep, sh: &Sheet) -> Hit {
                 t = f2(sh.thickness),
                 n = n
             ),
-            detail: tr!("bend.at", faces = format!("{faces:?}"), at = p3(at)),
+            detail: tr!("bend.at", faces = format!("{faces:?}"), at = rules.at(at)),
             measure: Some((
                 tr!(
                     one_or(n, "sheet.measure.one", "sheet.measure.other"),
@@ -370,7 +370,7 @@ pub fn fold_hits(rules: &Rules, brep: &Brep, folds: &[Fold], s: &Settings) -> Ve
                         depth = f1(f.depth),
                         fold = f.fold
                     ),
-                    detail: tr!("fold.at", face = f.fold, at = p3(at)),
+                    detail: tr!("fold.at", face = f.fold, at = rules.at(at)),
                     measure: Some((
                         tr!("fold.measure", gap = f2(f.gap), depth = f1(f.depth)),
                         tr!("fold.limit", tool = tool),

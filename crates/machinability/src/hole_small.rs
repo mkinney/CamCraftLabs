@@ -57,7 +57,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, m: &Material) -> Vec<Hit>
                 rule: RULE,
                 severity: Some(severity),
                 what: tr!("hole.deep.what", d = f2(d), depth = f1(g.depth)),
-                detail: crate::holes::place(d, g.centre),
+                detail: crate::holes::place(rules, d, g.centre),
                 measure: Some((
                     tr!("hole.size.measure", d = f2(d)),
                     tr!("hole.small.limit", d = limit),

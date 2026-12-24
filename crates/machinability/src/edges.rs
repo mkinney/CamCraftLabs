@@ -9,7 +9,7 @@ use crate::access::Access;
 use crate::brep::Brep;
 use crate::edgegeo::{self, Round};
 use crate::geom::{V, dot};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::{Settings, label};
 use crate::text::{f0, f1, f2, faces_near, sentences, tr};
 use findings::Severity;
@@ -190,7 +190,7 @@ fn round_hit(
     };
     let at = edgegeo::middle(brep, &faces);
     let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
-    let detail = faces_near(&ids.join(", "), &p3(at));
+    let detail = faces_near(&ids.join(", "), &rules.at(at));
     let limit = stock_words();
     let spec = match stock_radius(r, first.exact) {
         Some((n, d)) => {

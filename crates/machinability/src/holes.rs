@@ -7,7 +7,7 @@ use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::hole_cross;
 use crate::hole_open;
-use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
+use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with};
 use crate::settings::Settings;
 use crate::tapdrills;
 use crate::text::{f0, f1, f2, tr};
@@ -170,10 +170,10 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
 }
 
 /// Where a hole of diameter `d` is, with the thread that this diameter is the tap drill of.
-pub(crate) fn place(d: f64, at: crate::geom::V) -> String {
+pub(crate) fn place(rules: &Rules, d: f64, at: crate::geom::V) -> String {
     match tapdrills::thread_for(d) {
-        Some(t) => tr!("hole.at_tap", d = f2(d), thread = t, at = p3(at)),
-        None => tr!("hole.at", d = f2(d), at = p3(at)),
+        Some(t) => tr!("hole.at_tap", d = f2(d), thread = t, at = rules.at(at)),
+        None => tr!("hole.at", d = f2(d), at = rules.at(at)),
     }
 }
 
@@ -186,7 +186,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
         let d = 2.0 * g.radius;
         let at = g.centre;
         let ids = g.faces.clone();
-        let place = place(d, at);
+        let place = place(rules, d, at);
         let e = ends(brep, g);
         let ratio = g.depth / d;
         out.extend(crate::bore::check(rules, brep, mesh, g, s));

@@ -3,8 +3,9 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
+use crate::frame::Frame;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, f2, face_near, tr};
 use std::collections::BTreeMap;
@@ -96,8 +97,8 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                     tr!("wall.what", face = id, t = f2(t))
                 },
                 detail: match opp {
-                    Some(o) => tr!("place.wall", face = id, other = o, at = p3(at)),
-                    None => face_near(id, &p3(at)),
+                    Some(o) => tr!("place.wall", face = id, other = o, at = rules.at(at)),
+                    None => face_near(id, &rules.at(at)),
                 },
                 measure: Some((measure, limit)),
                 extra: String::new(),
@@ -168,7 +169,7 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                         depth = f1(depth),
                         width = f1(width)
                     ),
-                    detail: face_near(face, &p3(at)),
+                    detail: face_near(face, &rules.at(at)),
                     measure: Some((
                         tr!("pocket.measure", ratio = f1(ratio)),
                         format!("{} x", s.max_depth_ratio),
@@ -188,6 +189,7 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
 /// floor; the median probe counts.
 pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Floor> {
     let mut out = Vec::new();
+    let straight = Frame::default();
     let hole_faces: Vec<usize> = crate::cyl::groups(brep)
         .iter()
         .filter(|g| g.is_hole())
@@ -218,7 +220,8 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let p = acc.samples[i].p;
-            probes.extend(across(mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
+            probes
+                .extend(across(mesh, p, *d, &straight).map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
@@ -237,13 +240,14 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 
 /// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
 /// floor (square to `d`) that have a wall on both sides, the narrower one: depth over width, the
-/// width, the depth (the lower wall) and the two wall faces.
-pub fn across(mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
-    let reference = if d[2].abs() < 0.9 {
+/// width, the depth (the lower wall) and the two wall faces. The two directions are those of the
+/// part laid straight.
+pub fn across(mesh: &Mesh, p: V, d: V, frame: &Frame) -> Option<(f64, f64, f64, [usize; 2])> {
+    let reference = frame.in_file(if frame.on_part(d)[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
     } else {
         [1.0, 0.0, 0.0]
-    };
+    });
     let u = unit(cross(d, reference));
     let v = cross(d, u);
     let o = add(p, scale(d, 0.05));

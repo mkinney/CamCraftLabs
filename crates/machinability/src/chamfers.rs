@@ -9,7 +9,7 @@ use crate::brep::Brep;
 use crate::edgegeo::{self, Chamfer};
 use crate::edges::{reaching, side};
 use crate::geom::{V, cross, dot, len, sub};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f0, f1, face_near, sentences, tr};
 use findings::Severity;
@@ -156,7 +156,7 @@ fn cut(
         rule: RULE,
         severity: Some(Severity::Costly),
         what: tr!("chamfer.odd.what", size = size, deg = f1(deg), side = from),
-        detail: face_near(c.face, &p3(at)),
+        detail: face_near(c.face, &rules.at(at)),
         measure: Some((
             tr!(
                 "chamfer.odd.measure",

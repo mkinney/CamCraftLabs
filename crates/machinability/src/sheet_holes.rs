@@ -10,7 +10,7 @@ use crate::cyl::CylGroup;
 use crate::geom::{Mesh, V, add, dot, len, scale, sub, unit};
 use crate::machines::short;
 use crate::material::Material;
-use crate::rules::{self, Hit, HitSpec, Rules, hit_with, p3};
+use crate::rules::{self, Hit, HitSpec, Rules, hit_with};
 use crate::sheet::{Sheet, cylinder, off_axis};
 use crate::sheet_corners::Corners;
 use crate::sheet_flat::{Border, Leg, Seg, bend_at, legs};
@@ -97,7 +97,11 @@ impl Leggy<'_> {
                 rule: "MACH-SHEET-HOLE",
                 severity: None,
                 what,
-                detail: tr!("sheet.hole.at", t = f2(self.leg.thickness), at = p3(at)),
+                detail: tr!(
+                    "sheet.hole.at",
+                    t = f2(self.leg.thickness),
+                    at = self.rules.at(at)
+                ),
                 measure: Some(measure),
                 extra,
                 faces,

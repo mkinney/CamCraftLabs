@@ -115,6 +115,7 @@ pub fn transform(
     }
     for e in &mut out.edges {
         (e.a, e.b, e.mid) = (f(e.a), f(e.b), f(e.mid));
+        e.normals = e.normals.map(|n| n.map(dir));
     }
     out
 }

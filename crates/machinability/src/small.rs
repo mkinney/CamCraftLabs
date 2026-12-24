@@ -4,7 +4,7 @@
 use crate::access::Access;
 use crate::brep::Brep;
 use crate::geom::Mesh;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f2, face_near, tr};
 use crate::walls::pocket_floors;
@@ -33,7 +33,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                         width = f2(f.width),
                         depth = f2(f.depth)
                     ),
-                    detail: face_near(f.face, &p3(f.at)),
+                    detail: face_near(f.face, &rules.at(f.at)),
                     measure: Some((
                         tr!("narrow.measure", width = f2(f.width)),
                         tr!("narrow.limit", tool = tool),

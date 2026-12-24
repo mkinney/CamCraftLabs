@@ -32,7 +32,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
                     rule,
                     severity: None,
                     what: tr!(what, part = p3(size), limit = p3(l)),
-                    detail: tr!("place.whole", at = p3(at)),
+                    detail: tr!("place.whole", at = rules.at(at)),
                     measure: Some((p3(size), p3(l))),
                     extra: String::new(),
                     faces: Vec::new(),

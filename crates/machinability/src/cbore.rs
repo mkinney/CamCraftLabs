@@ -9,7 +9,7 @@ use crate::brep::{Brep, Face};
 pub use crate::cbore_table::{Screw, Screws, screws};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, dot, len, scale, sub};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::tapped::Tapped;
 use crate::text::{f1, f2, sentences, tr};
 
@@ -316,7 +316,7 @@ pub fn check(rules: &Rules, brep: &Brep, tapped: &[Tapped]) -> Result<Vec<Hit>, 
                 rule: "MACH-CBORE",
                 severity: None,
                 what,
-                detail: tr!("cbore.at", at = p3(c.at)),
+                detail: tr!("cbore.at", at = rules.at(c.at)),
                 measure: Some(measure),
                 extra,
                 faces: c.faces,

@@ -5,7 +5,7 @@
 
 use crate::brep::Brep;
 use crate::geom::{V, cross, dot, len, sub, unit};
-use crate::rules::{Hit, HitSpec, Rules, SHEET_CORNER, hit_with, p3};
+use crate::rules::{Hit, HitSpec, Rules, SHEET_CORNER, hit_with};
 use crate::sheet::{cylinder, sweep};
 use crate::sheet_flat::{Border, Leg, Seg};
 use crate::sheet_holes::SLACK;
@@ -93,7 +93,7 @@ impl Corners {
                 rule: "MACH-SHEET-HOLE",
                 severity: Some(Severity::Note),
                 what,
-                detail: tr!("sheet.corner.at", t = f2(t), at = p3(at)),
+                detail: tr!("sheet.corner.at", t = f2(t), at = rules.at(at)),
                 measure: Some((measured, needs)),
                 extra: tr!("sheet.corner.why"),
                 faces: faces.into_iter().collect(),

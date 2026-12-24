@@ -5,7 +5,7 @@
 use crate::brep::Brep;
 use crate::geom::{Mesh, Sample, add, dot, scale};
 use crate::raygrid::RayGrid;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::{Settings, label};
 use crate::text::{f0, face_near, tr};
 use findings::Severity;
@@ -164,7 +164,7 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
                     area = f0(f.area),
                     percent = f0((1.0 - frac) * 100.0)
                 ),
-                detail: face_near(f.id, &p3(at)),
+                detail: face_near(f.id, &rules.at(at)),
                 measure: Some((
                     tr!("undercut.measure", percent = f0((1.0 - frac) * 100.0)),
                     "0%".into(),
@@ -204,7 +204,7 @@ pub fn setups_hit(
             rule: "MACH-SETUPS",
             severity: Some(sev),
             what: tr!("setups.what", setups = crate::settings::setups_text(&names)),
-            detail: tr!("place.whole", at = p3(at)),
+            detail: tr!("place.whole", at = rules.at(at)),
             measure: Some((tr!("setups.measure", n = set.len()), tr!("setups.limit"))),
             extra,
             faces: Vec::new(),

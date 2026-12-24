@@ -5,7 +5,7 @@ use crate::access::Access;
 use crate::brep::Brep;
 use crate::cyl;
 use crate::geom::{Mesh, add, dot, scale};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, f2, faces_near, tr};
 use crate::walls::samples_of;
@@ -86,7 +86,7 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                     t = f2(t),
                     height = f1(height)
                 ),
-                detail: faces_near(&format!("{faces:?}"), &p3(g.centre)),
+                detail: faces_near(&format!("{faces:?}"), &rules.at(g.centre)),
                 measure: Some((measure, limit)),
                 extra: String::new(),
                 faces,

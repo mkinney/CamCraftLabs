@@ -7,7 +7,7 @@ use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, dot, scale, sub};
 use crate::hole_open::{depths, frame, neighbours, off_axis, parallel, rim, side};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::text::{f2, faces, tr};
 
 const RULE: &str = "MACH-HOLE-CROSS";
@@ -201,8 +201,8 @@ fn name(g: &CylGroup) -> String {
     tr!("hole.name", d = f2(2.0 * g.radius))
 }
 
-fn place(g: &CylGroup) -> String {
-    tr!("hole.at", d = f2(2.0 * g.radius), at = p3(g.centre))
+fn place(rules: &Rules, g: &CylGroup) -> String {
+    tr!("hole.at", d = f2(2.0 * g.radius), at = rules.at(g.centre))
 }
 
 const POINT_IN_OPEN: &str = "cross.point_open";
@@ -218,8 +218,13 @@ fn point(bad: bool) -> Option<(String, String)> {
 fn crossing(rules: &Rules, brep: &Brep, mesh: &Mesh, a: &CylGroup, b: &CylGroup) -> Hit {
     let edge = rim(brep, &a.faces, &b.faces);
     let (bad_a, bad_b) = (one_sided(mesh, a, &edge), one_sided(mesh, b, &edge));
-    let first =
-        |x: &CylGroup, y: &CylGroup| tr!("cross.first", first = place(x), second = place(y));
+    let first = |x: &CylGroup, y: &CylGroup| {
+        tr!(
+            "cross.first",
+            first = place(rules, x),
+            second = place(rules, y)
+        )
+    };
     let extra = match (bad_a, bad_b) {
         (true, true) => tr!("cross.one_side"),
         (true, false) => first(a, b),
@@ -234,7 +239,7 @@ fn crossing(rules: &Rules, brep: &Brep, mesh: &Mesh, a: &CylGroup, b: &CylGroup)
             rule: RULE,
             severity: None,
             what: tr!("cross.meet.what", a = name(a), b = name(b)),
-            detail: tr!("place.two", a = place(a), b = place(b)),
+            detail: tr!("place.two", a = place(rules, a), b = place(rules, b)),
             measure: point(bad_a && bad_b),
             extra,
             faces: a.faces.iter().chain(&b.faces).copied().collect(),
@@ -257,7 +262,7 @@ fn pocket(rules: &Rules, mesh: &Mesh, g: &CylGroup, open: &[usize], edge: &[V]) 
             rule: RULE,
             severity: None,
             what: tr!("cross.side.what", hole = name(g), faces = face_list(open)),
-            detail: place(g),
+            detail: place(rules, g),
             measure: point(bad),
             extra: if bad {
                 tr!("cross.one_side")
@@ -278,7 +283,7 @@ fn curved(rules: &Rules, g: &CylGroup, ends: &[usize]) -> Hit {
             rule: RULE,
             severity: None,
             what: tr!("cross.curved.what", hole = name(g), faces = face_list(ends)),
-            detail: place(g),
+            detail: place(rules, g),
             measure: Some((tr!("cross.curved.measure"), tr!("cross.curved.limit"))),
             extra: String::new(),
             faces: g.faces.iter().chain(ends).copied().collect(),

@@ -9,7 +9,7 @@
 use crate::angles::tilt;
 use crate::brep::Brep;
 use crate::geom::{V, add, dot, scale};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::{Settings, label};
 use crate::text::{f1, faces_near, one_or, tr};
 use findings::Severity;
@@ -169,7 +169,7 @@ pub fn finding(rules: &Rules, g: Group, s: &Settings) -> Hit {
     );
     let list = angles_text(&s.draft_angles);
     let measured = tr!("draft.measure", deg = f1(g.deg), side = side);
-    let detail = faces_near(&ids, &p3(g.at));
+    let detail = faces_near(&ids, &rules.at(g.at));
     let spec = match g.stock {
         Some(a) => HitSpec {
             rule: "MACH-DRAFT",

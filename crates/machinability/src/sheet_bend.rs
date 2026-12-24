@@ -9,7 +9,7 @@ use crate::corners::is_concave;
 use crate::geom::{Mesh, V, cross, dot, len, scale, sub, unit};
 use crate::machines::short;
 use crate::material::{BendK, Material};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::sheet::Sheet;
 use crate::text::{f2, sentences, tr};
 use findings::Severity;
@@ -177,7 +177,7 @@ pub fn check(rules: &Rules, brep: &Brep, sh: &Sheet, m: &Material) -> Vec<Hit> {
                     } else {
                         tr!("bend.what", t = f2(t), r = f2(r))
                     },
-                    detail: tr!("bend.at", faces = format!("{faces:?}"), at = p3(at)),
+                    detail: tr!("bend.at", faces = format!("{faces:?}"), at = rules.at(at)),
                     measure: Some((
                         tr!("bend.measure", r = f2(r)),
                         tr!("bend.limit", r = f2(need), k = short(k.across), t = f2(t)),

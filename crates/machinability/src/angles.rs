@@ -8,13 +8,16 @@ use crate::brep::Brep;
 use crate::cyl;
 use crate::drafts;
 use crate::geom::{V, add, scale};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{f1, faces, tr};
 use findings::Severity;
 
 /// A direction closer than this to an axis counts as square to it.
 const ALIGN_DEG: f64 = 0.5;
+/// A wall drafted at 0.5 degrees, a stock taper, is not square: the last digits of its normal, which
+/// change when the part is turned in the file, do not decide it.
+const ROUNDING_DEG: f64 = 1e-6;
 /// Tilts that a standard single- or double-angle milling cutter makes (45 and 60 degree cutters;
 /// 30 degrees is the other side of a 60 degree face).
 const CUTTER_TILTS: [f64; 3] = [30.0, 45.0, 60.0];
@@ -36,10 +39,10 @@ pub fn tilt(d: V) -> Option<Tilt> {
     let k = (0..3).max_by(|a, b| d[*a].abs().total_cmp(&d[*b].abs()))?;
     let m = d[k].abs().min(1.0);
     let deg = m.acos().to_degrees();
-    if deg < ALIGN_DEG {
+    if deg < ALIGN_DEG - ROUNDING_DEG {
         return None;
     }
-    let small = ALIGN_DEG.to_radians().sin();
+    let small = (ALIGN_DEG - ROUNDING_DEG).to_radians().sin();
     let leaning: Vec<usize> = (0..3).filter(|i| *i != k && d[*i].abs() > small).collect();
     let names = ["X", "Y", "Z"];
     let from = match (k, d[k] > 0.0) {
@@ -167,7 +170,7 @@ fn finding(rules: &Rules, g: Group) -> Hit {
             rule: "MACH-ODD-ANGLE",
             severity: Some(severity),
             what,
-            detail: tr!("place.near", thing = thing, at = p3(g.at)),
+            detail: tr!("place.near", thing = thing, at = rules.at(g.at)),
             measure: Some((
                 tr!("angle.measure", deg = f1(t.deg), axis = t.from),
                 tr!("angle.limit"),

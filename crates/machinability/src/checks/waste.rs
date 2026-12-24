@@ -5,7 +5,7 @@
 
 use crate::brep::Brep;
 use crate::geom::{add, scale};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::text::{f0, f1, tr};
 
 /// Below this share of the block the part is mostly chips.
@@ -39,7 +39,7 @@ pub fn check(rules: &Rules, brep: &Brep) -> Option<Hit> {
             rule: "MACH-WASTE",
             severity: None,
             what: tr!("waste.what", kept = f0(pct), chips = f0(100.0 - pct)),
-            detail: tr!("place.whole", at = p3(at)),
+            detail: tr!("place.whole", at = rules.at(at)),
             measure: Some((
                 tr!(
                     "waste.measure",

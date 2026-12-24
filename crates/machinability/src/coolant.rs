@@ -9,7 +9,7 @@ use crate::access::Access;
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::material::Material;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use crate::text::{CATALOGS, f1, f2, language, one_or, tr};
 use findings::Severity;
@@ -102,7 +102,13 @@ pub struct Feature {
 
 /// The holes deeper than 3 x D and the pockets deeper than 2 x the tool diameter: the holes
 /// first, then the pockets, each by depth, deepest first.
-pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Feature> {
+pub fn deep_features(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    acc: &Access,
+    s: &Settings,
+) -> Vec<Feature> {
     let mut holes: Vec<(f64, Feature)> = crate::cyl::groups(brep)
         .into_iter()
         .filter(|g| g.is_hole() && g.depth > DEEP_HOLE_RATIO * 2.0 * g.radius)
@@ -113,7 +119,7 @@ pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
                 d = f2(d),
                 depth = f1(g.depth),
                 ratio = f1(g.depth / d),
-                at = p3(g.centre)
+                at = rules.at(g.centre)
             );
             (
                 g.depth,
@@ -135,7 +141,7 @@ pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
                 depth = f1(f.depth),
                 ratio = f1(f.depth / tool),
                 tool = f1(tool),
-                at = p3(f.at)
+                at = rules.at(f.at)
             );
             let mut faces = vec![f.face];
             faces.extend(f.walls.iter().filter(|w| **w != f.face));

@@ -9,7 +9,7 @@ use crate::cyl;
 use crate::geom::{Mesh, V, add, cross, len, scale};
 use crate::holes;
 use crate::material::Material;
-use crate::rules::{HARD_BLIND, HARD_EDGE, HARD_SECTION, Hit, HitSpec, Rules, hit_with, p3};
+use crate::rules::{HARD_BLIND, HARD_EDGE, HARD_SECTION, Hit, HitSpec, Rules, hit_with};
 use crate::settings::Settings;
 use crate::text::{f1, face_near, one_or, tr};
 use crate::walls::samples_of;
@@ -97,7 +97,7 @@ fn sharp_edges(rules: &Rules, brep: &Brep) -> Option<Hit> {
                 one_or(n, "harden.edge.what.one", "harden.edge.what.other"),
                 n = n
             ),
-            detail: tr!("harden.edge.at", at = p3(first)),
+            detail: tr!("harden.edge.at", at = rules.at(first)),
             measure: Some((tr!("corner.sharp.measure"), tr!("harden.edge.limit"))),
             extra: tr!("harden.edge.why"),
             faces,
@@ -124,7 +124,7 @@ fn blind_holes(rules: &Rules, brep: &Brep) -> Option<Hit> {
                 one_or(n, "harden.blind.what.one", "harden.blind.what.other"),
                 n = n
             ),
-            detail: tr!("harden.blind.at", at = p3(first)),
+            detail: tr!("harden.blind.at", at = rules.at(first)),
             measure: None,
             extra: tr!("harden.blind.why"),
             faces: blind.iter().flat_map(|g| g.faces.clone()).collect(),
@@ -214,7 +214,7 @@ fn sections(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Hit
                 thick = f1(thick),
                 n = n
             ),
-            detail: face_near(first, &p3(at)),
+            detail: face_near(first, &rules.at(at)),
             measure: Some((
                 tr!("harden.section.measure", ratio = f1(thick / t)),
                 tr!("harden.section.limit", limit = SECTION_RATIO),
