@@ -3,10 +3,11 @@
 //! Part and Mold Design: Thermoplastics p. 40), and at least 0.5 mm wide (the service guides).
 //! Provenance: our own code; the numbers and their sources are in data/mold/rules.json.
 
-use crate::catalog::{f1, f2, faces_near, tr};
+use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{Hit, HitSpec, hit};
 use crate::rules::Rules;
 use crate::text_find::Lettering;
+use findings::Severity;
 
 /// The checks whose findings a MOLD-TEXT note stands for on the lettering's faces.
 pub const COVERS: [&str; 2] = ["MOLD-DRAFT", "MOLD-CORNER"];
@@ -58,6 +59,16 @@ pub fn judge(lim: &Limits, height: f64, stroke: f64, wall_deg: f64) -> Vec<Strin
     out
 }
 
+/// The word for a severity inside a sentence, in the language of the texts.
+fn severity(worst: Severity) -> &'static str {
+    t(match worst {
+        Severity::Unsafe => "text.worst.unsafe",
+        Severity::WillFail => "text.worst.will_fail",
+        Severity::Costly => "text.worst.costly",
+        Severity::Note => "text.worst.note",
+    })
+}
+
 /// Folds the findings `hidden` (MOLD-DRAFT and MOLD-CORNER on the lettering's faces) into its
 /// MOLD-TEXT note: the note takes the most serious severity of them, never a lower one than it
 /// had, and says how many of each it stands for and what they measured.
@@ -94,7 +105,7 @@ pub fn fold(note: &mut Hit, hidden: &[Hit]) {
     note.finding.why.text.push_str(&tr!(
         "text.folded",
         counted = counted,
-        worst = worst.label(),
+        worst = severity(worst),
         each = each.join("; ")
     ));
 }

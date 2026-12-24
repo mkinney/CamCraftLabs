@@ -16,6 +16,10 @@ on:
       camcraft_ref:
         description: NeoTech/Camcraft branch, tag or commit
         default: main
+      lane:
+        # CamCraftLabs#1132: one lane by hand, without the runners of the others.
+        description: The lane to run (a key of scripts/workflows/lanes_nightly.py), or all
+        default: all
   pull_request:
     paths:
       - "crates/camcraft-*/**"
@@ -54,6 +58,10 @@ on:
       - ".github/workflows/nightly.yml"
 permissions:
   contents: read
+# As in ci.yml (CamCraftLabs#1125): only the run of an older head of a pull request is cancelled.
+concurrency:
+  group: nightly-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
@@ -70,6 +78,7 @@ jobs:
       never_crash: ${{ steps.lanes.outputs.never_crash }}
       offset_check: ${{ steps.lanes.outputs.offset_check }}
       stale_prs: ${{ steps.lanes.outputs.stale_prs }}
+      windows: ${{ steps.lanes.outputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,7 +90,49 @@ jobs:
           REF: ${{ github.ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
+          ONLY_LANE: ${{ inputs.lane }}
         run: python3 -I scripts/workflows/lanes.py decide --group nightly --out "$GITHUB_OUTPUT"
+  windows:
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
+    # CamCraftLabs#1132: the product crates on Windows. Nightly and by hand, never on a pull
+    # request (CamCraftLabs#1125). A run by hand tests the rest of the workspace too.
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: never
+      PRODUCT: >-
+        mold machinability findings formulas nc-lint ncfacts camcraft-postcheck
+        formulas-web machinability-web moldability-web nclint-web postcheck-web
+    steps:
+      - name: Git's default for Windows, so that .gitattributes is what keeps the line ends
+        run: git config --global core.autocrlf true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No text file has CRLF
+        shell: bash
+        run: |
+          git ls-files --eol > "$RUNNER_TEMP/eol.txt"
+          if grep -E 'w/(crlf|mixed)' "$RUNNER_TEMP/eol.txt"; then
+            echo "CRLF in a clone with autocrlf=true: name these files in .gitattributes"; exit 1
+          fi
+      # No cache: a Windows target folder would push the pull requests' caches out.
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: No sh on the PATH, as on an ordinary Windows with Git
+        run: |
+          $path = $env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'sh.exe')) }
+          "PATH=$($path -join ';')" >> $env:GITHUB_ENV
+      - name: The product crates
+        run: |
+          if (Get-Command sh -ErrorAction SilentlyContinue) { throw 'sh is still on the PATH' }
+          $crates = -split $env:PRODUCT | ForEach-Object { '-p', $_ }
+          cargo test --locked --no-fail-fast @crates
+      - name: The rest of the workspace (by hand only)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          $crates = -split $env:PRODUCT | ForEach-Object { '--exclude', $_ }
+          cargo test --locked --no-fail-fast --workspace @crates
   lint:
     needs: changes
     if: needs.changes.outputs.nclint_lane == 'true'

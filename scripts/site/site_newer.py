@@ -8,16 +8,20 @@ moved on with pushes that change no such path, no newer run of the workflow
 exists, and a plain "skip when not the head" would leave the site update of
 this commit undeployed.
 
-    python3 -I scripts/site/site_newer.py <labs-site.yml> <compare.json>
+    python3 -I scripts/site/site_newer.py <labs-site.yml> <compare.json> [<this-tree.json> <head-tree.json>]
 
 `compare.json` is GitHub's answer to `repos/<repo>/compare/<this>...<head>`.
 Prints `newer` when a file of the range matches a push path of the workflow
 (a newer run exists, it deploys; this run skips), or `same` when none does
-(the head builds the same site, this run deploys it). Anything it cannot be
-sure of (an error, head not ahead of this commit, a file list that GitHub
-cut at 300) stops with exit 1: nothing is deployed on a guess.
+(the head builds the same site, this run deploys it). Prints `cut` when the
+answer needs more: GitHub lists at most 300 files of a comparison, the list is
+full, and no listed file is a site input (CamCraftLabs#1148). The caller then
+adds GitHub's answers to `repos/<repo>/git/trees/<commit>?recursive=1` for this
+commit and for the head, and the changed files come from the two trees.
+Anything it cannot be sure of (an error, head not ahead of this commit, a tree
+that GitHub cut) stops with exit 1: nothing is deployed on a guess.
 Provenance: our own code; GitHub's published documentation of path filters
-and of the compare endpoint.
+and of the compare and git trees endpoints.
 """
 
 from __future__ import annotations
@@ -55,8 +59,31 @@ def push_paths(workflow_text: str) -> list[str]:
     return found
 
 
-def decide(globs: list[str], compare: object) -> str:
-    """`newer` or `same` for one compare answer (see the module text)."""
+def tree_entries(tree: object) -> dict[str, tuple[object, object]]:
+    """Path to (mode, object) of every file in one recursive git tree answer."""
+    if not isinstance(tree, dict) or not isinstance(tree.get("tree"), list):
+        raise Unsure("the tree answer has no file list")
+    if tree.get("truncated") is not False:
+        raise Unsure("GitHub cut the tree list")
+    entries = {}
+    for entry in tree["tree"]:
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) for k in ("path", "mode", "type", "sha")):
+            raise Unsure("a tree entry is not complete")
+        if entry["type"] != "tree":
+            entries[entry["path"]] = (entry["mode"], entry["sha"])
+    if not entries:
+        raise Unsure("the tree lists no file")
+    return entries
+
+
+def changed_files(this: object, head: object) -> list[str]:
+    """The files that differ between two trees; a rename gives its old and its new path."""
+    old, new = tree_entries(this), tree_entries(head)
+    return sorted(p for p in old.keys() | new.keys() if old.get(p) != new.get(p))
+
+
+def decide(globs: list[str], compare: object, trees: tuple[object, object] | None = None) -> str:
+    """`newer`, `same` or `cut` for one compare answer (see the module text)."""
     if not isinstance(compare, dict):
         raise Unsure("the compare answer is not an object")
     if compare.get("status") != "ahead":
@@ -72,19 +99,21 @@ def decide(globs: list[str], compare: object) -> str:
         for name in names:
             if isinstance(name, str) and any(p.match(name) for p in patterns):
                 return "newer"
-    if len(files) >= FILE_LIMIT:
-        raise Unsure(f"the comparison lists {len(files)} files; GitHub may have cut it")
-    return "same"
+    if len(files) < FILE_LIMIT:
+        return "same"
+    if trees is None:
+        return "cut"
+    return "newer" if any(p.match(name) for name in changed_files(*trees) for p in patterns) else "same"
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("usage: site_newer.py <workflow.yml> <compare.json>", file=sys.stderr)
+    if len(argv) not in (2, 4):
+        print("usage: site_newer.py <workflow.yml> <compare.json> [<this-tree.json> <head-tree.json>]", file=sys.stderr)
         return 1
     try:
         globs = push_paths(Path(argv[0]).read_text(encoding="utf-8"))
-        compare = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
-        print(decide(globs, compare))
+        compare, *trees = [json.loads(Path(a).read_text(encoding="utf-8")) for a in argv[1:]]
+        print(decide(globs, compare, (trees[0], trees[1]) if trees else None))
     except (OSError, ValueError, Unsure) as err:
         print(f"site_newer: {err}", file=sys.stderr)
         return 1

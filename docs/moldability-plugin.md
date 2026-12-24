@@ -79,7 +79,7 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
-| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `src/text/en.rs` ([Texts and languages](#texts-and-languages)) |
+| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `locales/` ([Texts and languages](#texts-and-languages)) |
 | Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
@@ -92,14 +92,19 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 ## Texts and languages
 
 Each text that the plugin itself shows (buttons, dialog, status, summary, errors, the name and text of
-each command) is in the catalog `src/text/en.rs`, under a stable id (CamCraftLabs#711). The code asks
-for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders. `tests/text.rs` fails
-when a text is written in the code, an id has no text, or a text has no use.
+each command) is in the catalogs `locales/<tag>.json`, under a stable id (CamCraftLabs#711, #1107).
+The code asks for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders.
+`tests/text.rs` fails when a text is written in the code, an id has no text, or a text has no use;
+`tests/translations.rs` and `tests/translations_panel.rs` hold every translated catalog to the English
+one (every id, made from the English of today, the same placeholders, code words, numbers and units,
+the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
 
-- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it
-  does not have, or an unknown language, gives the English text. We ship our own
-  translations, made with the terms of `data/glossary/`; a catalog that no native reader has
-  reviewed says so.
+- **A new language** is one file `locales/<tag>.json` here and one in `crates/mold`, with the same tags
+  as the Make Parametric plugin and no line in a list; [tools/plugin-translations.md](tools/plugin-translations.md)
+  says how to make them. A text it does not have, or an unknown language, gives the English text. Our
+  translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
+  reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
+  overwrite.
 - **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
   `src/text.rs` is the one place to read it.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the

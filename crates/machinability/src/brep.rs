@@ -14,8 +14,11 @@ pub struct Face {
     pub normal: V,
     pub origin: Option<V>,
     pub axis: Option<V>,
+    /// Cylinders: the radius. Tori: the radius of the tube, which is the radius of the round that
+    /// the torus is (CamCraftLabs#1081); None in the output of an older reader.
     pub radius: Option<f64>,
-    /// Cylinders: true for the wall of a hole or pocket (the material is outside).
+    /// Cylinders: true for the wall of a hole or pocket (the material is outside). Tori with a
+    /// radius: true for an inside round (the material is outside the tube).
     pub concave: Option<bool>,
     /// The face's own geometric tolerance from the model, in mm: how far the face may lie off
     /// its ideal surface. 0 when the file carries none (an older reader, a mesh-only source).
@@ -32,6 +35,11 @@ pub struct Edge {
     pub a: V,
     pub b: V,
     pub mid: V,
+    /// The outward surface normals of the two faces (in `faces` order) at `mid`, from the
+    /// reader's exact surface, when the file gives the surfaces (CamCraftLabs#1081). None on a
+    /// file that has none, or a reader that wrote none.
+    #[serde(default)]
+    pub normals: Option<[V; 2]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

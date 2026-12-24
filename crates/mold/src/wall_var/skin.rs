@@ -3,13 +3,14 @@
 //! system cuts a plane into faces, or how the part is turned, changes no answer of the rule.
 //! Provenance: our own geometry; the tolerances are our own choices.
 
+use super::land::{Loop, loops};
 use super::{ALONG, PARALLEL};
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Two mesh vertices within this many mm are one point (our own choice: far below a sample).
-const SAME_POINT: f64 = 1e-4;
+pub(super) const SAME_POINT: f64 = 1e-4;
 /// Two normals are the same direction when their dot product is at least this (our own choice:
 /// about 0.003 degrees).
 const SAME_WAY: f64 = 1.0 - 1e-9;
@@ -30,6 +31,8 @@ pub(super) struct Skins {
     tris: BTreeMap<usize, Vec<usize>>,
     /// The outline of each skin: the triangle edges that no other triangle of it shares.
     outline: BTreeMap<usize, Vec<(V, V)>>,
+    /// The closed lines each outline falls into.
+    loops: BTreeMap<usize, Vec<Loop>>,
     /// The skins that share an edge with each skin.
     beside: BTreeMap<usize, BTreeSet<usize>>,
     /// The skins with a triangle that is neither along the pull nor across it: a taper, or the
@@ -41,7 +44,7 @@ pub(super) struct Skins {
 /// A mesh vertex, in steps of SAME_POINT.
 type Key = [i64; 3];
 
-fn key(v: V) -> Key {
+pub(super) fn key(v: V) -> Key {
     v.map(|x| (x / SAME_POINT).round() as i64)
 }
 
@@ -120,6 +123,7 @@ impl Skins {
             of,
             tris: BTreeMap::new(),
             outline: BTreeMap::new(),
+            loops: BTreeMap::new(),
             beside: BTreeMap::new(),
             sloped: BTreeSet::new(),
         };
@@ -147,9 +151,9 @@ impl Skins {
                 }
             }
             let free = edges.into_values().filter(|e| e.0 == 1);
-            skins
-                .outline
-                .insert(skin, free.map(|e| (e.1, e.2)).collect());
+            let free: Vec<(V, V)> = free.map(|e| (e.1, e.2)).collect();
+            skins.loops.insert(skin, loops(free.clone()));
+            skins.outline.insert(skin, free);
         }
         skins
     }
@@ -157,6 +161,17 @@ impl Skins {
     /// The skin that face `f` belongs to.
     pub(super) fn of(&self, f: usize) -> usize {
         self.of.get(&f).copied().unwrap_or(f)
+    }
+
+    /// The triangles of `skin`.
+    pub(super) fn tris<'m>(&self, mesh: &'m Mesh, skin: usize) -> impl Iterator<Item = &'m Tri> {
+        let of_it = self.tris.get(&skin).into_iter().flatten();
+        of_it.filter_map(|&k| mesh.tris.get(k))
+    }
+
+    /// The closed lines of the outline of `skin`, the outer one first.
+    pub(super) fn loops(&self, skin: usize) -> &[Loop] {
+        self.loops.get(&skin).map_or(&[], Vec::as_slice)
     }
 
     /// The skins that share an edge with `skin`.
@@ -184,6 +199,62 @@ impl Skins {
         run
     }
 
+    /// The skins reached from `first` (outward normal `n`) over shared edges, without passing
+    /// `across`, that lean against `n`: a taper that leads up to `first` with the roundings at its
+    /// ends, whichever way the pull is.
+    pub(super) fn leaning_run(
+        &self,
+        mesh: &Mesh,
+        (first, n): (usize, V),
+        across: usize,
+    ) -> BTreeSet<usize> {
+        let leans = |h: usize| {
+            self.tris(mesh, h)
+                .any(|t| dot(t.n, n) > ALONG && dot(t.n, n) < SAME_WAY)
+        };
+        let mut run = BTreeSet::new();
+        let mut todo = vec![first];
+        while let Some(at) = todo.pop() {
+            for h in self.beside(at) {
+                if h != first && h != across && !run.contains(&h) && leans(h) {
+                    run.insert(h);
+                    todo.push(h);
+                }
+            }
+        }
+        run
+    }
+
+    /// The way across the round skin `skin` at a point with the outward normal `n`, when the taper
+    /// next to it (`leaning_run`) leans that way; None when it does not, or the skin is flat. The
+    /// mesh cuts a round skin into flat strips, and the least chord (`width`) of a land higher than
+    /// such a strip is wide is the width of the strip: the way across the land is along the line
+    /// between two strips (CamCraftLabs#1194).
+    pub(super) fn way_of_taper(
+        &self,
+        mesh: &Mesh,
+        (skin, n): (usize, V),
+        across: usize,
+    ) -> Option<V> {
+        let next = (self.tris(mesh, skin).map(|t| t.n))
+            .filter(|&o| dot(o, n) < SAME_WAY)
+            .max_by(|&o, &q| dot(o, n).total_cmp(&dot(q, n)))?;
+        let line = cross(n, next);
+        if len(line) < SAME_POINT {
+            return None;
+        }
+        let line = unit(line);
+        let run = self.leaning_run(mesh, (skin, n), across);
+        let mut tapers = run.iter().flat_map(|&h| self.tris(mesh, h));
+        let leans = tapers.any(|t| {
+            let up = sub(t.n, scale(n, dot(t.n, n)));
+            dot(t.n, n) > ALONG
+                && dot(t.n, n) < SAME_WAY
+                && dot(up, line).abs() >= -PARALLEL * len(up)
+        });
+        leans.then_some(line)
+    }
+
     /// The direction in the plane square to `n` of the outline edge of `skin` nearest to `p`; None
     /// when the skin has no outline or that edge runs along `n`.
     fn along_the_edge(&self, skin: usize, p: V, n: V) -> Option<V> {
@@ -207,6 +278,18 @@ impl Skins {
     /// skin at once (a curved face met across the grain) does not narrow it; None when no direction
     /// meets the skin.
     pub(super) fn width(&self, mesh: &Mesh, skin: usize, p: V, n: V) -> Option<Width> {
+        self.width_over(mesh, skin, (p, n), |_, ends| ends)
+    }
+
+    /// The least width as `width` gives it, with the ends of each chord as `ends` changes them: it
+    /// gets the direction and the two ends, and makes no chord shorter.
+    pub(super) fn width_over(
+        &self,
+        mesh: &Mesh,
+        skin: usize,
+        (p, n): (V, V),
+        ends: impl Fn(V, (f64, f64)) -> (f64, f64),
+    ) -> Option<Width> {
         let e1 = self.along_the_edge(skin, p, n).unwrap_or_else(|| {
             let axis = if n[0].abs() < 0.9 {
                 [1.0, 0.0, 0.0]
@@ -220,9 +303,10 @@ impl Skins {
         for k in 0..WIDTH_DIRECTIONS {
             let a = (k as f64) * std::f64::consts::PI / WIDTH_DIRECTIONS as f64;
             let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
-            if let Some((lo, hi)) = self.chord(mesh, skin, p, d)
-                && least.is_none_or(|l| hi - lo < l.0)
-            {
+            // `ends` makes no chord shorter: one no shorter than the least is not asked for.
+            let shorter = |c: &(f64, f64)| least.is_none_or(|l: Width| c.1 - c.0 < l.0);
+            let chord = self.chord(mesh, skin, p, d).filter(shorter);
+            if let Some((lo, hi)) = chord.map(|c| ends(d, c)).filter(shorter) {
                 least = Some((hi - lo, d, (lo, hi)));
             }
         }
@@ -235,7 +319,7 @@ impl Skins {
     /// (the ray's hit point): each triangle is met in the plane through `p` parallel to it. A skin
     /// with a hole -- a rim ring -- has its far side in another piece of the line, and the hole
     /// keeps the two apart: the width of the ring at `p` is the piece at `p`, not the whole line.
-    fn chord(&self, mesh: &Mesh, skin: usize, p: V, d: V) -> Option<(f64, f64)> {
+    pub(super) fn chord(&self, mesh: &Mesh, skin: usize, p: V, d: V) -> Option<(f64, f64)> {
         let tol = 1e-6;
         // The pieces of the line inside the skin: one interval per triangle the line meets.
         let mut pieces: Vec<(f64, f64)> = Vec::new();

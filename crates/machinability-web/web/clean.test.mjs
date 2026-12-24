@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { NO_PROBLEMS, checksLabel, cleanItem } from "./clean.js";
+import { cardBody } from "./findings.js";
 
 // A small stand-in for the DOM: elements with a tag, class, text, attributes and children.
 class Node {
@@ -25,6 +26,19 @@ class Node {
   }
   append(...xs) {
     this.children.push(...xs);
+  }
+  addEventListener() {}
+  setAttribute(name, value) {
+    this[name] = value;
+  }
+  get childElementCount() {
+    return this.children.filter((c) => typeof c !== "string").length;
+  }
+  // Every piece of text with the language that a screen reader speaks it in.
+  spoken(lang = "own") {
+    const here = this.lang || lang;
+    const own = this.text ? [[here, this.text]] : [];
+    return own.concat(...this.children.map((c) => (typeof c === "string" ? [[here, c]] : c.spoken(here))));
   }
   find(tag) {
     return this.all(tag)[0];
@@ -66,6 +80,33 @@ test("the checks are a closed list under the headline, one per line", () => {
   );
   assert.equal(checksLabel(17), "What was checked (17 checks)");
   assert.equal(checksLabel(1), "What was checked (1 check)");
+});
+
+// The list can be in another language, which the page sets on the list itself (CamCraftLabs#1107).
+test("the page's own words in a translated list are marked as English, and the checker's are not", () => {
+  const languages = (li) => (own) => li.spoken().filter(([lang, t]) => (lang === "own") === own && /\p{L}/u.test(t)).map(([, t]) => t.trim());
+  const clean = languages(cleanItem(doc, ["scharfe Innenecke"]));
+  assert.deepEqual(clean(true), ["Scharfe Innenecke"]);
+  assert.deepEqual(clean(false), ["No problems found.", "What was checked (1 check)", "Not checked: see the", "notes below"]);
+
+  globalThis.document = doc;
+  const first = { rule_id: "MOLD-WALL", what: "WAS: dünn", why: { measured: "MASS", limit: "GRENZE", text: "GRUND" }, location: { detail: "ORT" }, suggestions: [{ fix: "ABHILFE", trade_off: "KOSTEN" }] };
+  const look = { title: "TITEL", rest: "REST", sources: [{ before: "A Book, p. 1", after: "" }] };
+  const body = (card, by = look) => {
+    const li = doc.createElement("li");
+    cardBody(li, { kind: "costly", first, ...card }, by, () => {});
+    return li;
+  };
+  const one = body({ places: [{}], faces: [1] });
+  assert.deepEqual(languages(one)(true), ["MOLD-WALL", "TITEL", "REST", "ORT", "MASS", "GRENZE", "GRUND", "ABHILFE", "KOSTEN"]);
+  assert.deepEqual(languages(one)(false), ["Costly", "Where:", "Measured:", "; limit", "Why it matters:", "Fix:", "Trade-off:", "Sources", "A Book, p. 1"]);
+  assert.match(one.textContent, /Measured: MASS; limit GRENZE.*ABHILFETrade-off: KOSTEN/);
+
+  const none = { ...first, suggestions: [], no_safe_suggestion: "WARUM" };
+  const many = body({ first: none, places: [{}, {}], faces: [] });
+  assert.deepEqual(languages(many)(true), ["MOLD-WALL", "TITEL", "MASS", "GRENZE", "GRUND", "WARUM"]);
+  assert.deepEqual(languages(many)(false).filter((t) => /place|safe|whole/.test(t)), ["2 places", "2 places", "no safe fix:", "This finding is about the whole part; it marks no face."]);
+  assert.match(many.textContent, /TITEL: 2 places.*Fix: no safe fix: WARUM/);
 });
 
 test("Not checked links to the notes", () => {

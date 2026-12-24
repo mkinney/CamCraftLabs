@@ -1,0 +1,1 @@
+- Refuse a block with too many M codes (Haas: more than 1; FANUC 0i-F: more than 1, or 3 with a parameter set; LinuxCNC and PathPilot: more than 4), and two M codes of one modal group on LinuxCNC (stop, I/O, tool change, spindle, coolant, overrides) and PathPilot (M9 with M7 or M8).

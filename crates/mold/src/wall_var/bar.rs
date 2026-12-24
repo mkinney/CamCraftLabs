@@ -54,6 +54,28 @@ pub(super) fn without_widths(
         .collect()
 }
 
+/// The lands behind a taper (CamCraftLabs#1053) in two readings, by their height and by the width
+/// of the bar where that is less. The taper tells that a land is the thick end of the wall, also on
+/// a strip 3 mm wide that rises to 3.2 mm. A measure more than LIKE_MOST longer than the bar is
+/// thick across it is in neither: it is the height of a bar whose wall is its width (review of
+/// CamCraftLabs#1063).
+pub(super) fn lands(lands: Vec<Region>, p: &Part) -> [Vec<Region>; 2] {
+    let mut both = [Vec::new(), Vec::new()];
+    for r in lands {
+        let (high, wide): (Vec<Wall>, Vec<Wall>) = r
+            .walls
+            .into_iter()
+            .filter_map(|w| match across(p, w.sample, w.t) {
+                None => Some((w, w)),
+                Some(b) => (w.t <= b.t * (1.0 + LIKE_MOST)).then(|| (w, b.wall(w))),
+            })
+            .unzip();
+        both[0].extend(Region::of(high));
+        both[1].extend(Region::of(wide));
+    }
+    both
+}
+
 /// How thick the bars of the part are, in regions of like thickness, from every measure of a width
 /// up to `top` mm. That takes in the measures that are in no main wall region: with wide samples
 /// one half of a stepped bar can be too few of them for a region, or be the height of a rim. A
