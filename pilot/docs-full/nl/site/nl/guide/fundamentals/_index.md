@@ -20,7 +20,7 @@ De principes zijn algemene verspaningskennis: de standaardformules en de gewoont
 3. [Strategie voor de gereedschapsbaan](@/guide/fundamentals/toolpath-strategy.md)
 4. [Stijfheid, ratelen en uitbuiging](@/guide/fundamentals/rigidity.md)
 5. [Spaanafvoer en koelvloeistof](@/guide/fundamentals/chips-and-coolant.md)
-6. [Oppervlakteafwerking en tolerantie](@/guide/fundamentals/surface-finish.md)
+6. [Oppervlaktekwaliteit en tolerantie](@/guide/fundamentals/surface-finish.md)
 7. [Een programma inrijden](@/guide/fundamentals/proving-out.md)
 8. [Eigenaardigheden van post en machine](@/guide/fundamentals/post-and-machine.md)
 

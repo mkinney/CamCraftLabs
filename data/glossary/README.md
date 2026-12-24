@@ -50,7 +50,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
-| `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
+| `<lang>-review.tsv` | a native speaker's review of the terms (ro, nl): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
 | `<lang>-vendor.tsv` | a machine maker's own translation of its manual, aligned with the English edition by section, figure and table (pl, it: the 2025 Haas NGC mill and lathe manuals); same columns as `<lang>-books.tsv`, the note starts with the section (`§ 7.1.43`); always `low`, read after the books and before Wikidata |
@@ -183,7 +183,7 @@ language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
 ## Native review and `keep-english`
 
 `<lang>-review.tsv` records a native speaker's verdict on each term shown to them. Romanian: 50 terms,
-reviewed by a native Romanian machinist reviewer (returned 2026-12-17). Columns: the term shown (from
+reviewed by a native Romanian machinist reviewer (returned 2026-12-17). Dutch: 9 terms, answered in words by a native Dutch CAM user (returned 2026-12-24; rules for the translator: `tools/docs-i18n/rules.d/nl.md`). Columns: the term shown (from
 the book pass; empty where no book had one), the reviewer's verdict as given, the reviewer's own term,
 a status and the reviewer's note in full.
 
@@ -396,4 +396,4 @@ The counts are a guide: a term is counted in every string that contains the word
 - **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
   ...) are rare in books in any language; most of the `no source found` cells are these.
 - Terms ranked 301 and below (pass 4 filled the ones its manuals use).
-- No native speaker has reviewed the sense of the `app UI string` rows; only Romanian has a review.
+- No native speaker has reviewed the sense of the `app UI string` rows; only Romanian and, for 9 terms, Dutch have a review.
