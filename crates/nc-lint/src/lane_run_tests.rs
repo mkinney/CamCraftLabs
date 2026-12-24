@@ -85,6 +85,63 @@ fn lane_lints_each_program_with_its_family_rules() {
     );
 }
 
+/// CamCraftLabs#1167: CamCraft's `2d/qa-q01-plate` is a Tormach program. PathPilot
+/// makes the decimal point optional (Tormach Knowledge Base, Programming -
+/// 1100MX, p.2), so the lane must not lint it with the Fanuc rules.
+#[test]
+fn the_machine_of_a_catalog_case_picks_the_rule_set() {
+    const C: &str = "examples/catalog";
+    let tormach = "(Tormach 770MX)\nG21 G17 G90 G91.1 G94 G40 G49 G80\nT1 M6\nG43 H1\n\
+                   S5800 M3\nG0 X-5 Y5\nG1 X3 Y9 Z-1 F300\nM30\n";
+    let fanuc = CLEAN.replace("G01 X10.", "G01 X10");
+    let fx = Fixture::new(
+        "case",
+        &[
+            (&format!("{C}/2d/a/a.nc"), &fanuc),
+            (
+                &format!("{C}/2d/a/case.toml"),
+                "machine = \"3-axis mill\"\n",
+            ),
+            (&format!("{C}/2d/b/b.nc"), tormach),
+            (
+                &format!("{C}/2d/b/case.toml"),
+                "machine = \"Tormach 770MX\"\n",
+            ),
+            (&format!("{C}/2d/c/c.nc"), &tormach.replace(" F300", "")),
+            (
+                &format!("{C}/2d/c/case.toml"),
+                "machine = \"Tormach 770MX\"\n",
+            ),
+            (&format!("{C}/2d/d/d.nc"), CLEAN),
+            (&format!("{C}/2d/d/case.toml"), "machine = \"New mill\"\n"),
+            (&format!("{C}/2d/e/e.nc"), &fanuc),
+        ],
+    );
+    let mut f = fam();
+    f.read_cases(&fx.0).unwrap();
+    let sets = load_rule_sets(&rules_dir(), &f).unwrap();
+    let files = run(&fx.0, &f, &sets).unwrap();
+    let got: Vec<(Option<&str>, bool, usize)> = files
+        .iter()
+        .map(|x| (x.rules.as_deref(), x.mapped, x.findings.len()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            (Some("fanuc-0if-mc"), true, 1), // a Fanuc case still fails on `X10`
+            (Some("tormach-pathpilot"), true, 0),
+            (Some("tormach-pathpilot"), true, 1), // no F: a PathPilot finding
+            (None, false, 0),                     // an unknown machine is named, not guessed
+            (Some("fanuc-0if-mc"), true, 1),      // no case.toml: the path decides
+        ],
+        "{files:?}"
+    );
+
+    std::fs::write(fx.0.join(format!("{C}/2d/a/case.toml")), "machine = [").unwrap();
+    let err = fam().read_cases(&fx.0).unwrap_err();
+    assert!(err.contains("2d/a/case.toml"), "{err}");
+}
+
 #[test]
 fn seeded_faults_fail_the_lane_and_a_stale_anchor_is_not_caught() {
     let fx = Fixture::new("seed", &[(&format!("{G}/drill_peck.nc"), CLEAN)]);
@@ -140,8 +197,10 @@ fn rule_set_with_the_wrong_control_is_an_error() {
     let f = Families {
         roots: vec![],
         programs: vec![],
+        cases: BTreeMap::new(),
         families: vec![Family {
             patterns: vec!["**".into()],
+            machines: vec![],
             rules: Some("fanuc-0if-mc".into()),
             readback: false,
             grbl_sim: false,
