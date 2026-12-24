@@ -54,9 +54,9 @@ Gehiago: [Konfigurazioak](@/guide/set-up/setups.md).
 
 ## Alakatu ertzak eta bizarrak kendu
 
-1. Gehitu **Chamfer** **2D** fitxan hautatzen dituzun ertzetarako, edo **Deburr** **3D** fitxan ertz guztiak hausteko.
+1. Gehitu **Chamfer** **2D** fitxan hautatzen dituzun ertzetarako, edo **Deburr** **3D** fitxan ertz guztiak kamusteko.
 2. Erabili alaka-erreminta bat edo fresa esferiko txiki bat; ezarri haren neurria **Tools** atalean.
-3. **Generate**, eta gero **Deviate**, ertz-haustea ereduarekin alderatzeko.
+3. **Generate**, eta gero **Deviate**, ertz-kamustea ereduarekin alderatzeko.
 
 ## Gainazal baten 3D arbastaketa eta akabera
 

@@ -58,7 +58,7 @@ Erabili lehenik `docs/tester-kits/horizontal-ab-5axis-mms2/` karpetako programak
 
 1. Jarri 100 mm-ko kubo bat mahaian, B ardatzean zentratuta. Erabili gehienez 10 mm-ko diametroa eta 80 mm-ko luzera duen erreminta bat.
 2. A0 B0 posizioan, ezarri G54 kuboaren goiko aurpegiaren erdian. **Lehen exekuziorako, ezarri G54 Y aurpegia baino 100 mm gorago.** Orduan dena kuboaren gainetik 100 mm-ra exekutatzen da.
-3. Exekutatu `indexed_faces.nc` **single block** moduan, **aitzinapen eta abiadura handiko desplazamendu murriztuekin (override)**, jokoak aukera horiek baditu. Begiratu bloke bakoitza hurrengoa hasi aurretik.
+3. Exekutatu `indexed_faces.nc` **single block** moduan, **aitzinapenaren eta abiadura handiko desplazamenduen override-ak baxu jarrita**, jokoak aukera horiek baditu. Begiratu bloke bakoitza hurrengoa hasi aurretik.
 4. Lehen exekuzioa ondo badoa, ezarri G54 Y berriro aurpegian eta exekutatu programa berriz. Gero, exekutatu `tcp_cone.nc` modu berean.
 
 ## Zer egiaztatu

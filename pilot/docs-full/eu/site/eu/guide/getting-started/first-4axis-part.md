@@ -277,7 +277,7 @@ Simulagailuak ez ditu erakusten zure platera, zure erreminten luzerak, ezta zure
 2. **Egiaztatu pintzaren azkoina platerarekiko.** A90 gune laua da platerera gehien hurbiltzen dena. Haren erremintaren erdigunea X-1 puntura iristen da Z0.357 altueran. Egiaztatu azkoinaren lasaiera posizio horretan, barraren 1.5 in atzaparretatik kanpo dituela.
 3. **Egiaztatu biraketa-tartea Z-ren goialdean.** Eraman Z eskuz (jog) goraino (`G53 G0 Z0`) eta ziurtatu erremintaren punta eta azkoina ez direla barra, platera eta atzaparrak jotzen A-ren bira oso batean. Indexazioko biraketaren egiaztapenak lehengaia eta pieza bakarrik ezagutzen ditu.
 4. **Ezagutu zure G30 posizioa.** Erreminta-aldaketa bakoitza gordetako G30 posiziora joaten da, eta A han bira daiteke. Mantendu gordetako G30 Z ibiltartearen goialdean, eta ziurtatu erremintak ez duela pieza jotzen gordetako A posizioan.
-5. **Lehenik, egin proba hutsean.** Igo G54 Z 1 in eta exekutatu programa aitzinapen txikiarekin eta abiadura handiko desplazamenduen override txikiarekin, blokez bloke moduan. Begiratu `G0 A` lerro bakoitza.
+5. **Lehenik, egin proba hutsean.** Igo G54 Z 1 in eta exekutatu programa aitzinapenaren eta abiadura handiko desplazamenduen override-ak baxu jarrita, blokez bloke moduan. Begiratu `G0 A` lerro bakoitza.
 6. **Egin ebaketa.** Ondoren, itzuli G54 Z bere lekura eta egin pieza honen ebaketa. Eduki esku bat aitzinapena gelditzeko botoian (feed hold). X-0.68 in puntuan, neurtu 0.712 in A-90 eta A90 gune lauen artean. X-0.35 in puntuan, neurtu 0.714 in A0 eta A180 gune lauen artean.
 
 <a id="what-the-post-refuses"></a>

@@ -31,7 +31,7 @@ Baraila bigun bat aurrez definitutako bederatzi neurri estandarretako batetik ab
 
 Elkarrizketa-koadro berak torno-plater bat gehitzen du: 3 barailako platera, 4 barailako platera edo pintza-platera. **Fit to the stock** markatuta dagoenean, platera konfigurazioaren totxo biribilaren gainean ixten da, bere aurpegia totxoaren beheko aldean dela; totxoa biribila denean, laukia markatuta irekitzen da. Barailadun platerak beste bi aukera ditu:
 
-- **Grip**: **Outside** (barailak piezaren gainean ixten dira) edo **Inside (in a bore)** (barailak piezaren mandrinaketaren barruan irekitzen dira; helduleku-diametroa mandrinaketa horrena da, eta barailak hortik barrualderantz hedatzen dira). Barruko heldulekua posizio bidez kokatzen da, totxoak ez baitu bere mandrinaketa adierazten.
+- **Grip**: **Outside** (barailak piezaren gainean ixten dira) edo **Inside (in a bore)** (barailak piezaren zuloaren barruan irekitzen dira; helduleku-diametroa zulo horrena da, eta barailak hortik barrualderantz hedatzen dira). Barruko heldulekua posizio bidez kokatzen da, totxoak ez baitu bere zuloa adierazten.
 - **Step height** eta **Step depth**: baraila mailakatuak. Pieza mailaren gainean pausatzen da; beraz, egokitutako platerearen aurpegia totxoaren azpitik geratzen da, mailaren altuera adina. Utzi biak 0 balioan baraila lauetarako.
 
 ## Finkatze-plakak eta tornuzil modularrak

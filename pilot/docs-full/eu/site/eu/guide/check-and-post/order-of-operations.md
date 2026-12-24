@@ -22,7 +22,7 @@ Programa baten ordena mekanizazio-erabaki bat da, eta CAMeko trebetasun nagusiet
 - **Zuloak etapaka.** Lehenik markatu edo zentratu, barautsa zentratuta has dadin; gero egin zulaketa; eta ondoren otxabutu, egin mandrinaketa, hariztatu hariztatzeko ardatzarekin edo fresatu haria. Leku berean dagoen hutsune baten aurretik ala ondoren zulatu, txirbila ateratzearen eta beste aldetik irtetearen araberakoa da: lehenik zulatzeak hasierako zulo bat ematen dio hutsunearen ebakitzaileari; ondoren zulatzeak, berriz, esan nahi du barautsak hondo laua aurkitzen duela, eten bat duen baten ordez.
 - **Alakak eta bizar-kentzea azkenik.** Kamustu ertz bat hura osatzen duten aurpegiak amaitu ondoren soilik; bestela, hurrengo pasadak bizar berria uzten du edo alaka kentzen du.
 - **Erreminta-aldaketak ala elementuka taldekatzea.** Erreminta baten eragiketa guztiak batera egiteak erreminta-aldaketak aurrezten ditu. Elementu baten eragiketa guztiak batera egiteak birkokatzea aurreztu dezake, eta elementuaren arbastatzea eta akabera denboran hurbil mantentzen ditu. Bietako batek ere ez du beti irabazten: hobetsi aldaketa gutxiago, bat etorri behar duten pasaden artean pieza mugitzen edo hozten ez bada.
-- **Taldekatu konfigurazioka.** Egin lehen konfigurazioan bigarrenak pieza eusteko eta kokatzeko behar duen guztia: datum-aurpegi garbi bat, ertz eskuadratu bat, kokatzeko mandrinaketa bat. Ikusi [Konfigurazioak](@/guide/set-up/setups.md).
+- **Taldekatu konfigurazioka.** Egin lehen konfigurazioan bigarrenak pieza eusteko eta kokatzeko behar duen guztia: datum-aurpegi garbi bat, ertz eskuadratu bat, kokatzeko zulo bat. Ikusi [Konfigurazioak](@/guide/set-up/setups.md).
 - **Torneaketa.** Egin muturraren aurpegiketa, arbastu kanpoaldea, eman kanpoaldeari akabera, egin artekak, egin haria eta gero moztu pieza. Egin barruko lanak (zulaketa eta mandrinaketa) arteka sakonek edo irtengune luze batek pieza ahuldu aurretik.
 - **Ardatzaniztuna.** Taldekatu inklinazio edo indexazio-angelu bera duten pasadak, eta ordenatu indexazioak ardatz birakariak ahalik eta gutxien ibil dadin.
 
@@ -91,7 +91,7 @@ Zergatik den hobea bigarren ordena:
 - Aurpegiketa hasierara pasatzen da, eta, beraz, ondorengo sakonera guztiak goiko ebaketa-gainazaletik neurtzen dira.
 - Hutsunea bitan banatzen da: arbastaketa eta gero akabera. Erreminta handiak material gehiena kentzen du, eta txikiak garbiketa eta akabera besterik ez du egiten, erreminta txikiak dena egin beharrean.
 - Zuloak hutsunearen ondoren datoz; beraz, arbastatutako hutsunearen pareta batek ez du barautsa eteten, eta barautsaren irismena orain dagoen gainazalaren arabera egiaztatzen da.
-- Alaka azkena doa, hausten dituen goiko aurpegiaren eta hutsunearen ertzak akaberatu ondoren; horrela, ondorengo pasada batek ez du bizarrik uzten haren gainean.
+- Alaka azkena doa, kamusten dituen goiko aurpegiaren eta hutsunearen ertzak akaberatu ondoren; horrela, ondorengo pasada batek ez du bizarrik uzten haren gainean.
 - Erreminta handiak lehenik aritzen dira, eta akabera delikatua azkena.
 
 Lehen zerrendatik bigarrenera igarotzeko, eraman "Goiko aurpegiaren aurpegiketa" eta hutsunearen arbastaketa goialdera, ondoren hutsunearen akabera eta zulaketa, eta "Kanpoko ertzaren alaka" amaierara. Gero, simulatu eta egiaztatu emaitza postprozesatu aurretik.

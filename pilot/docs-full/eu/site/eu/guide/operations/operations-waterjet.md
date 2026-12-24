@@ -52,7 +52,7 @@ Urdinak eragiketaren desplazamendua erakusten du; laranja etenak hurbiltzea eta 
 
 **Izkinetako begiztak eta gainebaketa.** [Plasma Profile](@/guide/operations/operations-plasma.md) eragiketan bezala, ebaketa adierazitako angelu batean edo handiagoan biratzen duen kanpo-izkina batek triangelu- edo arku-formako begizta bat izan dezake hondakinean, eta **gainebaketak** ingerada itxi bakoitza bere hasieratik harago ebakitzen du. MCP bidez ezartzen dira (`corner_loops` eta `overcut`), errefusatu egiten dira **In control** konpentsazioarekin, eta piezarekiko eta inguruko piezekiko egiaztatzen dira, ebakiaren zabalera kontuan hartuta. Lekurik ez duen begizta bat laburtu egiten da, edo errefusatu, izena aipatuz.
 
-**Sarrerak eta irteerak.** Hasierako zulaketa soberakinean egiten da. Piezaren ondoan lekurik ez duen sarrera- edo irteera-mugimendua laburtu egiten da, eta zulo estu bat bere erdigunean zulatzen da.
+**Sarrerak eta irteerak.** Hasierako zulaketa hondakinean egiten da. Piezaren ondoan lekurik ez duen sarrera- edo irteera-mugimendua laburtu egiten da, eta zulo estu bat bere erdigunean zulatzen da.
 
 **Aitzinapenak.** Adierazi materialaren eta xaflaren lodieraren ebaketa-datuak, toberaren errezetatik hartuta. Aitzinapen lehenetsia eta zulaketa-denbora abiapuntu seguru bat baino ez dira.
 

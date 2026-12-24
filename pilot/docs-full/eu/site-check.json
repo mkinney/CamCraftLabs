@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 7161,
-    "ok": 6539,
-    "other_sense": 594,
+    "ok": 6518,
+    "other_sense": 615,
     "violations": [
      {
       "page": "guide/automate/ai.md",

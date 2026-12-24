@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/eu` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/eu/user-guide` and `pilot/docs-full/eu/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/eu/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/eu-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,17 +15,74 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
+The rule of the run did not ask for read 3 (read 2: 7 class A in 5157 warning segments, 0.14 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 7 / 12 (19) | 0 / 2 (2) | not run | 0 / 3 |
-| site/content | 4770 | 4741 | 29 | 35 / 86 (121) | 7 / 19 (26) | not run | 8 / 134 |
+| docs/user-guide | 530 | 530 | 0 | 7 / 12 (19) | 0 / 2 (2) | 1 / 1 (1) | 0 / 3 |
+| site/content | 4770 | 4770 | 0 (29 after the first round) | 35 / 86 (121) | 7 / 19 (26) | 1 / 31 (32) | 8 / 134 |
+
+**Refused segments.** The first version of this table counted 29 as still refused. `status` gave 0 segments to translate and
+`build` left 0 in English before read 3 too: the refused ones had been answered later in the run. No segment is open.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs, at most 5 at a time; their tokens are not in the table below.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3632 of the
+  5271 segments (323 of the user guide, 3309 of the site), in 45 parts of about 80, one reader for each part. Each reader had
+  `rules.md`, the word list and a list of 22 errors that came back in earlier reads, and logged for each segment the English
+  words that carry the instruction and the Basque words that carry the same. A script checked that no segment is missing from
+  the logs and that at least 8 in 10 of the logged words of each segment are in its texts.
+- **Test of the readers:** 4 of the 45 parts each had 4 planted errors (a "not", an "only", an order, a side or a limit),
+  only in the reader's copy. The readers found 15 of 16. The one that they missed drops *soilik* (only) from "read-only".
+  So a script then listed, from all 5271 segments, those whose English has "only" or a negation and whose Basque has no
+  word for it. Each hit says the same in other words. A "not" lost beside another "not" would not show in this list.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 2 | 32 | 33 |
+| The same errors in other segments, found by a search after read 3 | 1 | 12 | 13 |
+| Agie page: words that did not agree between a heading and its reference | - | - | 2 |
+
+Each correction was compared with the English before it was applied; seven got other words than the reader proposed. All went
+through `plan` and `apply`; none was refused. A fresh reader then read the 48 changed segments and the true text of the
+planted ones, and found nothing. Class A is not above 10, so there was no read 4.
+
+- **A, overrides:** `2fa7aa67b84747a9` (first 4-axis part) and, found by the search, `3d05c6325b038b38` (milling machine
+  simulator): "a low feed and rapid override" could be read as a low programmed feed. Now both overrides are set low.
+- **A, offsets:** `c85144cd74f0b426` (SolidCraft-CamCraft MCP): the list that a person confirms before a post had only the
+  tool compensation. Now it has the work zeros and the tool offsets.
+- **B, bore:** *mandrinaketa* is the boring operation. A bore that is a hole in a part, a holder or a sleeve is now *zulo*, in
+  20 segments (17 named by the readers, 3 by the search).
+- **B, edge break:** it was *haustura*, *hausketa* or *haustea*, a fracture. It is now *ertz-kamuste*, in 17 segments (8 named by
+  the readers, 9 by the search). No source was found for the word: a native reader must confirm it.
+- **B, one segment each:** `f179920751f54150` (the collision check is not only between the machine's own parts),
+  `6e3f1fbb2d02eafb` (the rotary table turns, not the machine table), `d869eda891d5bf28` (two additions that the English does
+  not have), `a086c4df25175d38` (a correct cut, not a straight one), `df6efd1aa95beb28` (scrap, not allowance),
+  `3f9ceee688ce7e6a` (a pose outside the linear travel is a position).
+- **Rejected:** `e85cc854f8a45345`, the notice. Its extra sentence, that the shop terms are less certain, is there on purpose.
+
+**Open for the native reader.**
+
+- A setup is *konfigurazio* on most pages and *muntaketa* on some (units and coordinates, posting, indexed), where
+  *muntaketa* is also a tool assembly.
+- Some names of operations stand only in Basque where the app shows them in English.
+- A work offset is *piezaren zero-puntu* and, in a few segments, *lan-desplazamendu*.
+
+Not read a third time: the 1639 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
+
+Read 3 declared another sense in 21 more places, which are not listed one by one: "bore" as a hole, "table" as the rotary
+table and "cut" as a verb.
 
 - `docs/user-guide` a06de4d1b9f053d8: "cuts" is a verb here (the band cuts its strip); the text uses the verb "ebakitzen du", same root as the glossary noun "ebaketa", which names one cutting action. (other sense: cut)
 - `docs/user-guide` 5afdb394c1d8057f: "bore" is a hole in the part model that narrows below, not a boring operation; "mandrinaketa" names the machining operation, so "zulo" is right. (other sense: bore)
@@ -167,10 +224,10 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 484 uses, 431 ok, 53 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 7161 uses, 6539 ok, 594 other sense, 28 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 484 uses, 431 ok, 53 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 7161 uses, 6518 ok, 615 other sense, 28 violations.
 
-## Time and tokens
+## Time and tokens (without read 3)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

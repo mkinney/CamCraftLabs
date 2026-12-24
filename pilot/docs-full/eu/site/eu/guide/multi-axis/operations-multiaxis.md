@@ -539,19 +539,19 @@ Haren errefusatzeak 3D Pocket eragiketarenak dira, gehi goiko orientazio-egiazta
 Oraindik ez dago katalogoko kasurik.
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-multiaxis-deburr" /> }} ![Ertz-hausketa baten gainera inklinatutako alaka-erreminta baten sekzioa, saihets bat alakaren planoan duela.](../../../operation-paths.svg#MultiAxisDeburr)
+{{ <icon name="op-multiaxis-deburr" /> }} ![Ertz-kamuste baten gainera inklinatutako alaka-erreminta baten sekzioa, saihets bat alakaren planoan duela.](../../../operation-paths.svg#MultiAxisDeburr)
 
-**Zertarako:** [Bizarrak kendu](@/guide/operations/operations-3d.md#deburr) eragiketaren ertz-hausketa, erremintaren ardatza ertz-hausketa bakoitzaren gainera inklinatuta. Konoaren saihets bat alakaren planoan kokatzen da; beraz, kono bertikal bat iristen ez den ertzek ertz-hausketa bera jasotzen dute.
+**Zertarako:** [Bizarrak kendu](@/guide/operations/operations-3d.md#deburr) eragiketaren ertz-kamustea, erremintaren ardatza ertz-kamuste bakoitzaren gainera inklinatuta. Konoaren saihets bat alakaren planoan kokatzen da; beraz, kono bertikal bat iristen ez den ertzek ertz-kamuste bera jasotzen dute.
 
-**Hautapenak:** bat ere ez; Bizarrak kendu eragiketak bezala, ereduaren agerian dauden ertzak aurkitzen ditu, ertz-iragazki eta hausketa-neurri berberekin. Lehengaiak jatorrizko eredua bera izan behar du. Konfigurazioak beste pieza batzuk izan ditzake. Mugimendu bakoitza haien arabera egiaztatzen da bere inklinazioan, eta baita inklinazioa aldatzen den bitartean ere. Erremintak ez du beste pieza bat saihesteko ibilbidea aldatzen: pieza batean sartzen den ibilbidea sortu egiten da hala ere, baina egiaztatzean markatu egiten da eta postprozesadoreak errefusatu egiten du. Egiaztapen bera berriro egiten da postprozesatzean; beraz, geroago gehitzen edo mugitzen duzun pieza bat ere aurkitzen da.
+**Hautapenak:** bat ere ez; Bizarrak kendu eragiketak bezala, ereduaren agerian dauden ertzak aurkitzen ditu, ertz-iragazki eta ertz-kamustearen neurri berberekin. Lehengaiak jatorrizko eredua bera izan behar du. Konfigurazioak beste pieza batzuk izan ditzake. Mugimendu bakoitza haien arabera egiaztatzen da bere inklinazioan, eta baita inklinazioa aldatzen den bitartean ere. Erremintak ez du beste pieza bat saihesteko ibilbidea aldatzen: pieza batean sartzen den ibilbidea sortu egiten da hala ere, baina egiaztatzean markatu egiten da eta postprozesadoreak errefusatu egiten du. Egiaztapen bera berriro egiten da postprozesatzean; beraz, geroago gehitzen edo mugitzen duzun pieza bat ere aurkitzen da.
 
-Erremintarantz biratzen den ertz-begizta itxi bat, hala nola leiho baten ahoa edo hutsune baten ertza, inguru osoan eta aldi bakarrean egiten den ebaketa batez lantzen da. Izkina bakoitzean, erreminta bi ertzen punta-lerroak elkartzen diren lekuan (ingletean) biratzen da, ez erpinean; horrela, izkinak eta ertz zuzen bakoitzaren bi muturrek ere jasotzen dute ertz-haustura.
+Erremintarantz biratzen den ertz-begizta itxi bat, hala nola leiho baten ahoa edo hutsune baten ertza, inguru osoan eta aldi bakarrean egiten den ebaketa batez lantzen da. Izkina bakoitzean, erreminta bi ertzen punta-lerroak elkartzen diren lekuan (ingletean) biratzen da, ez erpinean; horrela, izkinak eta ertz zuzen bakoitzaren bi muturrek ere jasotzen dute ertz-kamustea.
 
-**Tool:** alakatzeko fresa bat. Beste erreminta mota bat errefusatu egiten da ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ...") (ardatz anitzeko bizarrak kentzeko eragiketak konoaren saihets bat ezartzen du ertz-hausturan, eta alakatzeko fresa behar du).
+**Tool:** alakatzeko fresa bat. Beste erreminta mota bat errefusatu egiten da ("Multi-Axis Deburr lays a cone flank on the break - it needs a chamfer mill, ...") (ardatz anitzeko bizarrak kentzeko eragiketak konoaren saihets bat ezartzen du ertz-kamustean, eta alakatzeko fresa behar du).
 
 | Fitxa | Ezarpena | Lehenetsia |
 |---|---|---|
-| Geometria | Ertz-hausturaren zabalera | 0.5 |
+| Geometria | Ertz-kamustearen zabalera | 0.5 |
 | Geometria | Ertzaren gutxieneko angelua | 40 |
 | Geometria | Iritsi ezin diren ertzak | Saltatu oharrarekin (edo errefusatu) |
 | Pasadak | Ardatz modua | 5 ardatzeko inklinazioa (edo 4 ardatzeko ardatz birakaria, A X-ren inguruan) |

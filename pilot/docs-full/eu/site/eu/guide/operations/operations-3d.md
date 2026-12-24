@@ -193,16 +193,16 @@ Ereduak, Pattern zerrendaren ordenan:
 
 {{ <icon name="op-deburr" /> }} ![3D eredu baten agerian dauden ertzei jarraitzen dien erremintaren ibilbide baten bista.](../../../operation-paths.svg#Deburr)
 
-**Zertarako:** ereduaren agerian dauden ertzak alakatzeko fresa batekin hausteko: eredu ireki baten ertz-bira, edo bi aurpegi elkartzen diren tolestura ganbil bat. Konoa hausketaren gainean geratzen da. Aukeratu hau 2D Chamfer eragiketaren ordez ereduaren beraren ertzetan, edozein altueratan, hausketa arin bat egiteko; aukeratu 2D Chamfer hautatutako ertzetan zabalera eta angelu jakin bateko alaka bat egiteko.
+**Zertarako:** ereduaren agerian dauden ertzak alakatzeko fresa batekin kamusteko: eredu ireki baten ertz-bira, edo bi aurpegi elkartzen diren tolestura ganbil bat. Konoa ertz-kamustearen gainean geratzen da. Aukeratu hau 2D Chamfer eragiketaren ordez ereduaren beraren ertzetan, edozein altueratan, ertz-kamuste arin bat egiteko; aukeratu 2D Chamfer hautatutako ertzetan zabalera eta angelu jakin bateko alaka bat egiteko.
 
 **Hautapenak:** ertz-kateek kate horietan agerian dauden ertzak bakarrik hautatzen dituzte. Eredu osoarekin, edo ertz-katerik ez duten hautapenekin, Bizarrak kendu eragiketak automatikoki aurkitzen ditu ertzak. Aurpegi-hautapenek eredua izendatzen dute; ez dute ibilbidea aurpegi horretara mugatzen. Muga-ezarpenak errefusatu egiten dira: ez dago mugatzeko eremurik. Neurriak eta pasada kopurua Geometry fitxan daude; ez dago Passes edo Lead in / Lead out fitxa bereizirik.
 
 | Fitxa | Ezarpena | Lehenetsia |
 |---|---|---|
-| Geometria | Hausketa modua | Zabalera konstantea (edo Sakonera konstantea) |
-| Geometria | Ertz-hausturaren zabalera | 0.5; Zabalera konstantea moduan erakusten da |
-| Geometria | Hausketa-sakonera | 0.25; Sakonera konstantea moduan erakusten da |
-| Geometria | Hausketa-profila | Alaka (Biribila errefusatu egiten da uneko alakatzeko fresarekin) |
+| Geometria | Ertz-kamustearen modua | Zabalera konstantea (edo Sakonera konstantea) |
+| Geometria | Ertz-kamustearen zabalera | 0.5; Zabalera konstantea moduan erakusten da |
+| Geometria | Ertz-kamustearen sakonera | 0.25; Sakonera konstantea moduan erakusten da |
+| Geometria | Ertz-kamustearen profila | Alaka (Biribila errefusatu egiten da uneko alakatzeko fresarekin) |
 | Geometria | Pasada kopurua | 1 (1 eta 100 artean) |
 | Geometria | Ertzaren gutxieneko angelua | 40 gradu eragiketa berri baterako |
 | Geometria | Saltatu zulo biribilak | desaktibatuta; aukeran, zuloaren gutxieneko eta gehieneko diametroa |
@@ -212,11 +212,11 @@ Ereduak, Pattern zerrendaren ordenan:
 
 **Geometry** fitxan, **Constant width** aukerak alakaren **korda-zabalera** mantentzen du, ertzarekiko zeharka neurtuta. **Constant depth** aukerak jatorrizko ertzetik alakaren aurpegira dagoen sakonera perpendikularra mantentzen du. Bietako bat ere ez da erreminta-puntaren Z konpentsazio zuzena: CamCraft programak konoak ondoko bi aurpegiekin dituen kontaktuak aurkitzen ditu. Ertz-bira ireki batek bigarren aurpegi birtual ortogonal bat erabiltzen du. Kono-kontaktu baliodunik ez duen aurpegia errefusatu egiten da, gutxi gorabeherako ebaketa bat esleitu beharrean.
 
-Adibidez, 90 graduko ertz batean 0.5 mm-ko korda batek 0.25 mm-ko hausketa-sakonera perpendikularra du. Ezarri **Number of passes** 2 baliora hausketa hori neurri berdineko bi urratsetan lortzeko, sakonera txikitik neurri osoraino. Pasada bakoitza lasaiera-altueraraino atzeratzen da berriro sartu aurretik. **Constant width** moduak 30 gradu baino zorrotzagoak diren ziriak saltatzen ditu; **Constant depth** moduak 150 gradu baino lauagoak direnak saltatzen ditu. Ibilbidearen oharrek saltatutako ertz horien berri ematen dute.
+Adibidez, 90 graduko ertz batean 0.5 mm-ko korda batek 0.25 mm-ko ertz-kamustearen sakonera perpendikularra du. Ezarri **Number of passes** 2 baliora ertz-kamuste hori neurri berdineko bi urratsetan lortzeko, sakonera txikitik neurri osoraino. Pasada bakoitza lasaiera-altueraraino atzeratzen da berriro sartu aurretik. **Constant width** moduak 30 gradu baino zorrotzagoak diren ziriak saltatzen ditu; **Constant depth** moduak 150 gradu baino lauagoak direnak saltatzen ditu. Ibilbidearen oharrek saltatutako ertz horien berri ematen dute.
 
 **Window Top Z / Window Bottom Z** planoek erremintaren punta mugatzen dute, ez ertza bera. Ertz bat leihotik kanpora badoa, leihoaren barruko zatira mugatzen da, bere lerroari jarraituz; kanpoko zatia ez da mekanizatzen. Pasada guztiek leihoan sartu behar dute: "a pass leaves the tip window" mezuak esan nahi du leihoa zabaldu edo pasada gutxiago erabili behar dela. **Round** ez dago erabilgarri kono zorrotzeko alakatzeko fresa batekin: "a Round break profile needs a ball-tipped cutter"; aukeratu **Chamfer**.
 
-**Bateragarritasuna hausten duen fitxategi-aldaketa:** proiektu-formatuaren 76 bertsioak hausketaren neurri-sistema berria gordetzen du. 75 edo lehenagoko bertsio bateko Bizarrak kendu eragiketa bat kargatzean, haren zabalera zaharra sqrt(2) balioaz biderkatzen da, 90 graduko ertz batean ertzetiko distantzia zaharra korda-zabalera bihurtuz, eta Zabalera konstanteko alaka-pasada bakarra hautatzen da. Adibidez, 0.5 mm-ko zabalera zaharra gutxi gorabehera 0.7071 mm bihurtzen da. Bertsio zaharragoek ezin dute proiektu-formatu berriagoa irakurri; gorde kopia zaharrago bat behar izanez gero, eta birsortu Bizarrak kendu eragiketa haren benetako aurpegi-kontaktuak egiaztatzeko postprozesatu aurretik.
+**Bateragarritasuna hausten duen fitxategi-aldaketa:** proiektu-formatuaren 76 bertsioak ertz-kamustearen neurri-sistema berria gordetzen du. 75 edo lehenagoko bertsio bateko Bizarrak kendu eragiketa bat kargatzean, haren zabalera zaharra sqrt(2) balioaz biderkatzen da, 90 graduko ertz batean ertzetiko distantzia zaharra korda-zabalera bihurtuz, eta Zabalera konstanteko alaka-pasada bakarra hautatzen da. Adibidez, 0.5 mm-ko zabalera zaharra gutxi gorabehera 0.7071 mm bihurtzen da. Bertsio zaharragoek ezin dute proiektu-formatu berriagoa irakurri; gorde kopia zaharrago bat behar izanez gero, eta birsortu Bizarrak kendu eragiketa haren benetako aurpegi-kontaktuak egiaztatzeko postprozesatu aurretik.
 
 Geometry fitxan, **Exclude the picked edges** aukerak hautatutako ertz-kateak gehitzen ditu baztertuen zerrendara. Baztertutako ertzak zorrotz geratzen dira, baita ebakitzeko ere hautatuta daudenean. Baztertutako kate bat falta bada, errefusatu egiten da, eta mezuak izendatu egiten du.
 
@@ -224,7 +224,7 @@ Gutxieneko ertz-angeluak tolestura ganbil leunak kentzen ditu ertz-multzo automa
 
 **Unreachable edges** ezarpenak konoa iritsi daitekeena baino malda handiagoko ertzak kontrolatzen ditu. **Skip with note** aukerak bere horretan uzten ditu, eta saltatutakoen kopuruaren berri ematen du. **Refuse** aukerak sorrera gelditzen du, kopurua adierazten du eta ez du erremintaren ibilbiderik uzten. Altuera-leihotik kanpoko ertzak ez dira zenbatzen. Irakurri oharrak postprozesatu aurretik.
 
-**Ohiko errefusatzeak:** "Deburr rides its cone over the edge - it needs a chamfer mill" (bizarrak kendu eragiketak konoa ertzaren gainetik eramaten du: alakatzeko fresa bat behar du); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (hausketa konoaren saihetsean gora iristen da, eta erremintaren arteka-luzera da mezuko bigarren balioa); "deburr found no exposed edge inside the programmed window" (bizarrak kendu eragiketak ez du agerian dagoen ertzik aurkitu programatutako leihoan); "deburr clearance plane below the window top - the plunge would start inside the cut" (lasaiera-planoa leihoaren goialdearen azpitik dago: murgiltzea ebaketaren barruan hasiko litzateke).
+**Ohiko errefusatzeak:** "Deburr rides its cone over the edge - it needs a chamfer mill" (bizarrak kendu eragiketak konoa ertzaren gainetik eramaten du: alakatzeko fresa bat behar du); "the break reaches ... mm up the cone's flank; '<tool>' has ... mm of flute" (ertz-kamustea konoaren saihetsean gora iristen da, eta erremintaren arteka-luzera da mezuko bigarren balioa); "deburr found no exposed edge inside the programmed window" (bizarrak kendu eragiketak ez du agerian dagoen ertzik aurkitu programatutako leihoan); "deburr clearance plane below the window top - the plunge would start inside the cut" (lasaiera-planoa leihoaren goialdearen azpitik dago: murgiltzea ebaketaren barruan hasiko litzateke).
 
 Bizarrak kendu eragiketak hasiera-puntu bat eta irteera-puntu bat onartzen ditu. Hasiera-puntutik hurbilen dagoen katea ebakitzen da lehenengo, haren muturrik hurbilenetik. Irteera-puntutik hurbilen dagoen katea azkenik ebakitzen da. Ezinezko hautapena errefusatu egiten da, eta mezuak izendatu egiten du. Horren barruan sartzen da hasiera-puntu bat eta irteera-puntu bat kate berean egotea beste kate batzuk geratzen diren bitartean.
 

@@ -42,9 +42,9 @@ Zundak benetan ukitu ezin duena ukatu egiten da: "the picked face is not planar 
 
 | Fitxa | Ezarpena | Lehenetsia |
 |---|---|---|
-| Geometria | Aurkitu | Aurpegia (Ertza, Kanpoko izkina, Mandrinaketaren zentroa, Abatzaren zentroa, Abatz angeluzuzena / nerbioa, Hutsune angeluzuzena / arteka) |
+| Geometria | Aurkitu | Aurpegia (Ertza, Kanpoko izkina, Zuloaren zentroa, Abatzaren zentroa, Abatz angeluzuzena / nerbioa, Hutsune angeluzuzena / arteka) |
 | Geometria | Ukitzearen noranzkoa | -Z (izkina: X eta Y ukitze-noranzkoak, +Y Y-rako) |
-| Geometria | Erradioa (mandrinaketa / abatza) | 10 |
+| Geometria | Erradioa (zuloa / abatza) | 10 |
 | Geometria | Luzera X-n / Zabalera Y-n (laukizuzena) | 0 / 0 (0 balioak ardatz hori saltatzen du) |
 | Geometria | Espero den kontaktua X / Y / Z | 0, 0, 0 (hautaketak ezartzen du) |
 | Altuerak | Lasaiera (plano segurua) | 25 lehengaiaren goiko aldearen gainetik |
@@ -64,13 +64,13 @@ Ukitze bakoitza bilaketa azkar bat, atzera-egite bat eta neurketa-zundaketa mote
 
 | Parametroa | Aurkitu | Balioa |
 |---|---|---|
-| `#190`, `#191` | modu guztiak | aurkitutako ardatz bakoitzaren desbideratzea, X, Y, Z ordenan: aurkitutako posizioa ken espero zen posizioa. Mandrinaketa edo abatz batek zentroaren errorea ematen du X-n (`#190`) eta Y-n (`#191`) |
-| `#192` | Mandrinaketaren zentroa, Abatzaren zentroa, X-n eta Y-n zundatutako laukizuzena | X diametroaren (edo tamainaren) errorea: X ukitzeen artean neurtutako diametroa ken **Radius** balioaren bikoitza, edo laukizuzen baten kasuan neurtutako luzera ken **Length in X** |
-| `#193` | Mandrinaketaren zentroa, Abatzaren zentroa, X-n eta Y-n zundatutako laukizuzena | Y diametroaren (edo tamainaren) errorea, gauza bera Y ukitzeen artean |
+| `#190`, `#191` | modu guztiak | aurkitutako ardatz bakoitzaren desbideratzea, X, Y, Z ordenan: aurkitutako posizioa ken espero zen posizioa. Zulo edo abatz batek zentroaren errorea ematen du X-n (`#190`) eta Y-n (`#191`) |
+| `#192` | Zuloaren zentroa, Abatzaren zentroa, X-n eta Y-n zundatutako laukizuzena | X diametroaren (edo tamainaren) errorea: X ukitzeen artean neurtutako diametroa ken **Radius** balioaren bikoitza, edo laukizuzen baten kasuan neurtutako luzera ken **Length in X** |
+| `#193` | Zuloaren zentroa, Abatzaren zentroa, X-n eta Y-n zundatutako laukizuzena | Y diametroaren (edo tamainaren) errorea, gauza bera Y ukitzeen artean |
 
-Diametro-errore positiboak adierazten du mandrinaketa edo abatza bere tamaina nominala baino handiagoa dela. Diametroa aurkako bi aktibazioen arteko distantzia da, gehi orratzaren bolaren diametroa (mandrinaketa) edo ken diametro hori (abatza). Bolaren diametroa zunda-erremintaren diametroa da. Diametro-errorearen berri ematen da soilik: ez zaio perdoirik aplikatzen, eta ez du inoiz piezaren zero-puntu bat aldatzen. Laukizuzen baten tamaina-errorea balio bera da bere aurkako bi ukitzeen artean, eta haren `DEBUG` lerroak ere `DIA ERROR` dio. Ardatz bakarrean zundatutako laukizuzen batek (nerbio bat edo arteka bat) aurkitutako ardatz bakarra du: haren desbideratzea `#190` da eta haren tamaina-errorea `#191` da.
+Diametro-errore positiboak adierazten du zuloa edo abatza bere tamaina nominala baino handiagoa dela. Diametroa aurkako bi aktibazioen arteko distantzia da, gehi orratzaren bolaren diametroa (zuloa) edo ken diametro hori (abatza). Bolaren diametroa zunda-erremintaren diametroa da. Diametro-errorearen berri ematen da soilik: ez zaio perdoirik aplikatzen, eta ez du inoiz piezaren zero-puntu bat aldatzen. Laukizuzen baten tamaina-errorea balio bera da bere aurkako bi ukitzeen artean, eta haren `DEBUG` lerroak ere `DIA ERROR` dio. Ardatz bakarrean zundatutako laukizuzen batek (nerbio bat edo arteka bat) aurkitutako ardatz bakarra du: haren desbideratzea `#190` da eta haren tamaina-errorea `#191` da.
 
-Fanuc, Haas, Sinumerik, Mazak, Doosan DNM eta Tormach postprozesadoreek zundaketa idazten dute. Heidenhain eta Carvera postprozesadoreek zundaketa ukatzen dute. Zundaketa-mugimendu bat idatzi ezin duen postprozesadore-script bat ukatu egiten da, eta mezuak izenez aipatzen du ("probing: this post script does not define onProbeMove - it cannot write a probing (skip) move, so the probe operation is refused"). Tormach postprozesadoreak mandrinaketa, abatz eta laukizuzen baten tamaina-erroreen berri ematen du. Gainerako postprozesadoreek zentroa soilik ezartzen edo egiaztatzen dute.
+Fanuc, Haas, Sinumerik, Mazak, Doosan DNM eta Tormach postprozesadoreek zundaketa idazten dute. Heidenhain eta Carvera postprozesadoreek zundaketa ukatzen dute. Zundaketa-mugimendu bat idatzi ezin duen postprozesadore-script bat ukatu egiten da, eta mezuak izenez aipatzen du ("probing: this post script does not define onProbeMove - it cannot write a probing (skip) move, so the probe operation is refused"). Tormach postprozesadoreak zulo, abatz eta laukizuzen baten tamaina-erroreen berri ematen du. Gainerako postprozesadoreek zentroa soilik ezartzen edo egiaztatzen dute.
 
 **Babesak.**
 
