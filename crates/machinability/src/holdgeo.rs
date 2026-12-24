@@ -10,7 +10,8 @@ use crate::foot::Foot;
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::holdways as ways;
 use crate::outline::{Outline, outline};
-use crate::plan::{self, Pair, Setup};
+use crate::pair::{self, Pair};
+use crate::plan::{self, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
 use crate::sizes::{extent, narrowest, square_to, thickness};
@@ -71,19 +72,26 @@ pub fn facts(
     let (u, v) = square_to(d);
     let later: Vec<usize> = rest.iter().skip(1).flat_map(|p| p.faces.clone()).collect();
     let taken = [&p.faces[..], &later].concat();
-    let pair = plan::narrowest_pair(brep, d, (&p.faces, &later), s.min_grip).map(|pair| {
+    let pair = pair::narrowest_pair(brep, d, (&p.faces, &later), s.min_grip).map(|pair| {
         let along = extent(brep, unit(cross(pair.normal, d)));
         (pair, along)
     });
+    let mut outline = outline(brep, mesh, d, (&p.faces, &later), s.min_grip);
+    // The closest two sides are the small pair that gave way: no soft jaws on a boss either.
+    let held = pair.as_ref().map(|(p, _)| p);
+    let low = pair::too_low(brep, d, &p.faces, s.min_grip);
+    if !low && pair::gave_way(brep, d, &taken, s.min_grip, held) {
+        outline.jaws = held.map(|p| p.gap);
+    }
     Facts {
         height: extent(brep, d),
         thickness: thickness(brep, d),
         across: narrowest(brep, u, v),
         pair,
         round: round_stock(brep, p, &taken, s.min_grip),
-        stock_pair: plan::narrowest_pair(brep, d, (&p.faces, &[]), s.min_grip).map(|p| p.gap),
+        stock_pair: pair::narrowest_pair(brep, d, (&p.faces, &[]), s.min_grip).map(|p| p.gap),
         stock_round: round_stock(brep, p, &p.faces, s.min_grip).is_some(),
-        outline: outline(brep, mesh, d, (&p.faces, &later), s.min_grip),
+        outline,
         seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|id| {
             let face = brep.faces.iter().find(|f| f.id == *id);
             face.is_some_and(|f| Foot::of(brep, f, u, v).covers(brep, u, v))
@@ -102,26 +110,23 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
     match when {
         ways::VISE_PAIR => gripped.map(|(p, along)| {
             let [a, b] = p.faces;
-            let (gap, w) = (f1(p.gap), f1(*along));
-            if *along <= limit {
-                tr!(
-                    "holdways.reason.vise",
-                    a = a,
-                    b = b,
-                    gap = gap,
-                    w = w,
-                    vise = vise
-                )
+            let (id, w, vise) = if *along <= limit {
+                ("holdways.reason.vise", f1(*along), vise)
             } else {
-                tr!(
-                    "holdways.reason.vise_long",
-                    a = a,
-                    b = b,
-                    gap = gap,
-                    w = w,
-                    vise = vise
-                )
-            }
+                let [w, vise] = apart(*along, s.vise_width);
+                ("holdways.reason.vise_long", w, vise)
+            };
+            let ([l, h], gap) = (p.shared().map(f1), f1(p.gap));
+            tr!(
+                id,
+                a = a,
+                b = b,
+                gap = gap,
+                l = l,
+                h = h,
+                w = w,
+                vise = vise
+            )
         }),
         ways::STEP_JAWS => gripped
             .filter(|_| f.height <= LOW * s.min_grip + 1e-6)
@@ -158,7 +163,7 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
         ways::PLATE_CLAMPS => f.seat.filter(|_| gripped.is_none()).and_then(|face| {
             // The clamps press on the top or on two edges: this setup must leave one of them.
             if f.across > limit && (f.outline.top || f.outline.opposite) {
-                let w = f1(f.across);
+                let [w, vise] = apart(f.across, s.vise_width);
                 return Some(tr!(
                     "holdways.reason.plate_clamps",
                     face = face,
@@ -167,7 +172,7 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 ));
             }
             // Narrow enough, but the setup cuts the near sides and leaves the far ones.
-            let w = f1(f.outline.jaws.filter(|w| *w > limit)?);
+            let [w, vise] = apart(f.outline.jaws.filter(|w| *w > limit)?, s.vise_width);
             Some(tr!(
                 "holdways.reason.plate_sides",
                 face = face,
@@ -203,14 +208,22 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
     }
 }
 
-/// The round stock that this setup can be held by: its axis is along the tool or square to it, and
-/// its round face is none of the faces `taken`. A flat or a slot that `p` cuts along the round face
+/// A size and the vise that it does not fit, with as many digits as it takes to tell them apart.
+fn apart(size: f64, vise: f64) -> [String; 2] {
+    let with = |digits: usize| [size, vise].map(|x| format!("{x:.digits$}"));
+    let mut both = (1..=6).map(with);
+    both.find(|[a, b]| a != b).unwrap_or_else(|| with(1))
+}
+
+/// The round stock that this setup can be held by: its axis is along the tool or square to it, the
+/// part is not too low to grip, and its round face is none of the faces `taken`. A flat or a slot that `p` cuts along the round face
 /// must stop short of the jaws, or the tool meets them.
 fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) -> Option<Round> {
     let stock = roundstock::find(brep, grip)?;
     let along = dot(stock.axis, p.direction).abs();
     let square = !(0.02..ALIGN).contains(&along);
-    if !square || stock.faces.iter().any(|f| taken.contains(f)) {
+    let low = pair::too_low(brep, p.direction, &p.faces, grip);
+    if low || !square || stock.faces.iter().any(|f| taken.contains(f)) {
         return None;
     }
     let standing = along > 0.5;

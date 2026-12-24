@@ -57,6 +57,7 @@ pub mod mcp_fix;
 pub mod near;
 mod outline;
 pub mod page;
+pub mod pair;
 pub mod pictures;
 pub mod plan;
 pub mod raygrid;

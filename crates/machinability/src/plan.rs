@@ -7,10 +7,11 @@
 use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::foot::Foot;
-use crate::geom::{V, cross, dot, unit};
+use crate::geom::{V, dot};
+use crate::pair::{Pair, narrowest_pair};
 use crate::roundstock;
 use crate::settings::{Settings, label};
-use crate::sizes::{extent, square_to};
+use crate::sizes::square_to;
 use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
 
@@ -29,7 +30,7 @@ const LIST: usize = 12;
 #[serde(rename_all = "snake_case", tag = "kind")]
 pub enum Hold {
     /// Vise jaws on two opposite plane faces, neither cut in this setup: of all such pairs the one
-    /// with the smallest opening.
+    /// with the smallest opening, but not a small one when another has more contact.
     Vise { faces: [usize; 2] },
     /// The same, but the two faces are `gap` mm apart, farther than the vise of the settings opens.
     WideVise { faces: [usize; 2], gap: f64 },
@@ -158,20 +159,20 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
     (cut, flats)
 }
 
-fn planes(brep: &Brep) -> impl Iterator<Item = &Face> {
+pub(crate) fn planes(brep: &Brep) -> impl Iterator<Item = &Face> {
     brep.faces
         .iter()
         .filter(|f| f.kind == "plane" && !f.vertices.is_empty())
 }
 
-fn range(f: &Face, a: V) -> (f64, f64) {
+pub(crate) fn range(f: &Face, a: V) -> (f64, f64) {
     f.vertices
         .iter()
         .map(|p| dot(*p, a))
         .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
 }
 
-fn all_vertices(brep: &Brep) -> impl Iterator<Item = &V> {
+pub(crate) fn all_vertices(brep: &Brep) -> impl Iterator<Item = &V> {
     brep.faces.iter().flat_map(|f| f.vertices.iter())
 }
 
@@ -206,96 +207,6 @@ pub fn hold_before(
         Some(face) => Hold::Seat { face },
         None => Hold::None,
     }
-}
-
-/// Two faces that vise jaws could close on.
-#[derive(Debug, Clone)]
-pub struct Pair {
-    pub faces: [usize; 2],
-    /// The distance between the two faces: how far the vise must open.
-    pub gap: f64,
-    /// The outward normal of the first face: the jaws' closing direction.
-    pub normal: V,
-    /// The length that the two faces share along the jaws.
-    long: f64,
-    /// The two faces along `normal` (second, first), and the top of the band they share.
-    ends: [f64; 2],
-    top: f64,
-}
-
-/// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
-/// not cut in this setup, that share a band at least `grip` high (along `d`) and `grip` long,
-/// with no part of the part beside the jaws in that band (the part does not overhang them). Of
-/// all such pairs the one that needs the smallest opening, and of equal ones the longest: the one
-/// a machinist closes the vise on (CamCraftLabs#1084). None of the faces `later` either, which later
-/// setups cut. A part that is lower than `grip` by the tolerance of MACH-THIN-PART sits on its flat
-/// face; one with no such face keeps its pair, because the mesh of a round part is that much low.
-pub fn narrowest_pair(
-    brep: &Brep,
-    d: V,
-    (cut, later): (&[usize], &[usize]),
-    grip: f64,
-) -> Option<Pair> {
-    if extent(brep, d) < grip - 1e-6 && seat(brep, d, cut, grip).is_some() {
-        return None;
-    }
-    let sides = jaw_faces(brep, d, &[cut, later].concat());
-    let mut all: Vec<Pair> = pairs(&sides, d, grip).collect();
-    // Sizes that differ only by rounding are equal: then the first pair in the file.
-    let round = |x: f64| (x / TOL).round();
-    all.sort_by(|a, b| {
-        let gap = round(a.gap).total_cmp(&round(b.gap));
-        gap.then(round(b.long).total_cmp(&round(a.long)))
-    });
-    all.into_iter().find(|p| clear(brep, d, p))
-}
-
-/// The uncut plane faces that stand along the tool.
-fn jaw_faces<'a>(brep: &'a Brep, d: V, cut: &[usize]) -> Vec<&'a Face> {
-    planes(brep)
-        .filter(|f| dot(f.normal, d).abs() < 1.0 - ALIGN && !cut.contains(&f.id))
-        .collect()
-}
-
-fn pairs<'a>(sides: &'a [&'a Face], d: V, grip: f64) -> impl Iterator<Item = Pair> + 'a {
-    sides
-        .iter()
-        .enumerate()
-        .flat_map(|(i, a)| sides[i + 1..].iter().map(move |b| (*a, *b)))
-        .filter_map(move |(a, b)| pair(a, b, d, grip))
-}
-
-fn pair(a: &Face, b: &Face, d: V, grip: f64) -> Option<Pair> {
-    if dot(a.normal, b.normal) > -ALIGN {
-        return None;
-    }
-    let (ta, tb) = (dot(a.vertices[0], a.normal), dot(b.vertices[0], a.normal));
-    if tb > ta - TOL {
-        return None; // b must lie behind a: the two sides of a block
-    }
-    let along = unit(cross(a.normal, d));
-    let (ha, hb) = (range(a, d), range(b, d));
-    let (la, lb) = (range(a, along), range(b, along));
-    let (h0, h1) = (ha.0.max(hb.0), ha.1.min(hb.1));
-    let long = la.1.min(lb.1) - la.0.max(lb.0);
-    (h1 - h0 >= grip - TOL && long >= grip - TOL).then_some(Pair {
-        faces: [a.id, b.id],
-        gap: ta - tb,
-        normal: a.normal,
-        long,
-        ends: [tb, ta],
-        top: h1,
-    })
-}
-
-/// Below the top of the gripped band, nothing sticks out past the jaws.
-fn clear(brep: &Brep, d: V, p: &Pair) -> bool {
-    all_vertices(brep)
-        .filter(|v| dot(**v, d) <= p.top + TOL)
-        .all(|v| {
-            let t = dot(*v, p.normal);
-            t <= p.ends[1] + TOL && t >= p.ends[0] - TOL
-        })
 }
 
 /// A plane face at the bottom (normal `-d`, on the lowest level of the part along `d`), not cut

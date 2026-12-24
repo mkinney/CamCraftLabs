@@ -30,8 +30,8 @@ Series* items the owner named, with the series link in the docs); the thresholds
 prints are ours and are named below. One file (not one file per row like `rules/`) because the
 table has no weights and no second half to split it from, and `rules::fill` has nothing to fill.
 
-**The plan agrees with the advice.** The plan's own line takes the narrowest pair too, not the first
-one that works. A pair farther apart than the vise is the new hold `wide_vise` (`faces`, `gap`) in
+**The plan agrees with the advice.** The plan's own line takes the same pair, not the first one that
+works. A pair farther apart than the vise is the new hold `wide_vise` (`faces`, `gap`) in
 the JSON of `setup_plan`: the line says how far a vise must open. It counts as a way to hold, so
 MACH-HOLD and the score do not depend on the vise. The round face of round stock is a surface of
 the stock, so the plan does not list it as cut while a setup looks along the axis (unless
@@ -62,11 +62,20 @@ reason from this part, which is shorter).
 
 The conditions, with the choices that no book numbers:
 
-- `vise_pair`: of all pairs, the one with the smallest opening. A part longer than the jaws is still
+- `vise_pair`: of all pairs, the one with the smallest opening, but not a small one when another has
+  more contact (`src/pair.rs`). The smallest opening alone gripped a plate that stands on its end by the
+  top of a 6 x 6 mm boss. A pair is small when it touches less than 3/4 of the part along the jaws
+  (pairs in the same two planes count together, so a slot through a side does not make it small). It
+  gives way to a pair with more contact, also when the vise does not open that far: then the plan's line
+  gives the opening, and no soft jaws are offered on the boss. It gives way to a pair that a later
+  setup cuts when that has more than twice the contact: the stock is still there. When it is the only pair, it stays, so
+  MACH-HOLD does not depend on this. The 3/4 and the factor two are our own numbers. Dropped: the largest contact alone,
+  because it takes a wide pair of full height over a low pair along the whole part.
+  A part longer than the jaws is still
   offered the vise, with its ends named.
 - `step_jaws`: the part is at most 4 x `min_grip` tall (Carr Lane p. 334 says "short workpieces"
   without a number). A comparison with the part's width made almost every block "low".
-- A part that is lower than `min_grip` by the tolerance of MACH-THIN-PART gets no jaws when it has a face
+- A part that is lower than `min_grip` by the tolerance of MACH-THIN-PART gets no jaws, V jaws or chuck when it has a face
   to sit on. One with no such face keeps its pair: the mesh of a round bar is a little thinner than the bar.
 - The face to sit on is at least `min_grip` wide at its narrowest, and the part does not overhang a
   box drawn round it along one of its own straight edges. A round face has none: there the box lies along

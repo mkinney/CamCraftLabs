@@ -64,8 +64,8 @@ pub const ENTRIES: Entries = &[
     ("holdways.reason.tape_glue_vacuum", "the part is {h} mm thin with a flat face to sit on (face {face}): hold it with no clamping pressure"),
     ("holdways.reason.toe_clamps", "the part is {h} mm thin, too low for the jaws, and this setup leaves two opposite edges to clamp"),
     ("holdways.reason.v_jaw", "the part is round stock, D{d} mm over {l} mm: the V centres it"),
-    ("holdways.reason.vise", "two parallel faces ({a} and {b}) {gap} mm apart, nothing past the jaws; the part is {w} mm long in {vise} mm jaws"),
-    ("holdways.reason.vise_long", "two parallel faces ({a} and {b}) {gap} mm apart; the part is {w} mm long, so its ends stick out of {vise} mm jaws: support them, or use two vises"),
+    ("holdways.reason.vise", "two parallel faces ({a} and {b}) {gap} mm apart that share {l} x {h} mm, nothing past the jaws; the part is {w} mm long in {vise} mm jaws"),
+    ("holdways.reason.vise_long", "two parallel faces ({a} and {b}) {gap} mm apart that share {l} x {h} mm; the part is {w} mm long, so its ends stick out of {vise} mm jaws: support them, or use two vises"),
     ("holdways.way", "{name} ({reason}; watch: {watch})"),
     // Drilled holes. `{thread}` is a thread such as `M6x1`.
     ("hole.at", "hole D{d} at {at}"),

@@ -331,3 +331,33 @@ pub fn block(x: f64, y: f64, h: f64, deep: f64) -> Brep {
     }
     s.done()
 }
+
+/// A plate `x` by `y` by `h` with a square boss `wide` across and `tall` high in the middle of its
+/// top, and a pocket 6 deep in its right end.
+pub fn bossed((x, y, h): (f64, f64, f64), (wide, tall): (f64, f64)) -> Brep {
+    let (o, i) = (closed(&rect(x, y)), closed(&rect(wide, wide)));
+    let mut s = Shape::default();
+    s.plane([0.0, 0.0, -1.0], vec![down(&o[..4], 0.0)]);
+    // The side from corner 1 to corner 2 is the right end: it comes with its pocket, below.
+    for (k, n) in [
+        (0, [0.0, -1.0, 0.0]),
+        (2, [0.0, 1.0, 0.0]),
+        (3, [-1.0, 0.0, 0.0]),
+    ] {
+        s.plane(n, band(&o[k..k + 2], &o[k..k + 2], 0.0, h));
+    }
+    let ring = (1..5).map(|k| up(&[o[k - 1], o[k], i[k], i[k - 1]], h));
+    s.plane(Z, ring.collect());
+    walls(&mut s, &i[..4], &i[..4], h, h + tall);
+    s.plane(Z, vec![up(&i[..4], h + tall)]);
+    // The pocket is made in a face that looks up, and turned to the right.
+    let mut end = Shape::default();
+    pocket(&mut end, &rect(y, h), &rect(y * 0.6, h * 0.5), 0.0, 6.0);
+    let turn = |v: V| [v[2], v[0], v[1]];
+    let to = |v: V| add(turn(v), [x / 2.0, 0.0, h / 2.0]);
+    for (f, polygons) in end.faces.iter().zip(&end.polygons) {
+        let moved = polygons.iter().map(|p| p.iter().map(|v| to(*v)).collect());
+        s.plane(turn(f.normal), moved.collect());
+    }
+    s.done()
+}

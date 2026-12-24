@@ -6,19 +6,18 @@ use crate::Analysis;
 use crate::text::{f0, f2, tr};
 use findings::ShopReport;
 
-/// The ways to hold each setup as one bullet each (CamCraftLabs#1084); empty when no setup has
-/// a way (the plan itself then names what is missing, MACH-HOLD).
+/// The ways to hold each setup as one bullet each (CamCraftLabs#1084); a setup with no way gets the
+/// line of the plan, which names what is missing (a larger vise, a face to sit on).
 fn hold_bullets(a: &Analysis) -> Vec<String> {
     a.setup_plan
         .iter()
         .zip(&a.hold_ways)
-        .filter(|(_, ways)| !ways.is_empty())
         .map(|(p, ways)| {
-            tr!(
-                "holdways.bullet",
-                side = &p.side,
-                ways = crate::holdways::lines(ways)
-            )
+            let ways = match ways.as_slice() {
+                [] => crate::plan::hold_text(&p.hold),
+                ways => crate::holdways::lines(ways),
+            };
+            tr!("holdways.bullet", side = &p.side, ways = ways)
         })
         .collect()
 }

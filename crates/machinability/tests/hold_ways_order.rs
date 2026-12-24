@@ -44,7 +44,9 @@ fn stored() -> Vec<(String, Brep)> {
 }
 
 /// The clip of these parts is cut from the right and from the left: the right setup, the first,
-/// does not grip the face that the left one makes.
+/// does not grip the face that the left one makes. Nor does it close on the tip of the clip (faces 3
+/// and 13, 10 x 3.5 mm, as expected here at first): the sides of the plate, 14 and 15, share 40 x 4.
+/// The plate of `snap_root_thick` is 2.5 mm thin, too low for the jaws: there the stock holds it.
 #[test]
 fn the_first_setup_does_not_grip_what_the_second_one_cuts() {
     let sides = &six_axes()[2..];
@@ -56,14 +58,16 @@ fn the_first_setup_does_not_grip_what_the_second_one_cuts() {
     ] {
         let path = data(&format!("../mold/test-parts/{name}.brep.json"));
         let a = from(&reader::load(&path).expect("load"), sides);
-        assert_eq!(
-            a.setup_plan[0].hold,
-            Hold::Vise { faces: [3, 13] },
-            "{name}"
-        );
         assert!(a.setup_plan[1].faces.contains(&11), "{name}");
+        if name == "snap_root_thick" {
+            assert_eq!(a.setup_plan[0].hold, Hold::Stock, "{name}");
+            assert_eq!(ids(&a, 0), ["raw_stock"], "{name}");
+            continue;
+        }
+        let sides = Hold::Vise { faces: [14, 15] };
+        assert_eq!(a.setup_plan[0].hold, sides, "{name}");
         let why = &a.hold_ways[0][0].reason;
-        assert!(why.contains("(3 and 13)"), "{name}: {why}");
+        assert!(why.contains("(14 and 15)"), "{name}: {why}");
     }
 }
 
