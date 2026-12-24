@@ -221,7 +221,7 @@ fn state_times(out: &mut Out, snap: &Snapshot, range: Range, label: &str) {
     for st in State::ALL {
         let secs = in_range.get(&st).copied().unwrap_or(0);
         out.add(S_HOURS, st.name(), Some(hours(secs)), Unit::Hours);
-        let share = (total > 0).then(|| 100.0 * secs as f64 / total as f64);
+        let share = (total > 0).then_some(100.0 * secs as f64 / total as f64);
         out.add(
             S_HOURS,
             format!("{}: share", st.name()),
@@ -349,7 +349,7 @@ fn red_main(out: &mut Out, runs: &[RunRecord], until: i64, range: Range) {
     let red: i64 = spells.iter().map(|(s, e)| range.overlap(*s, *e)).sum();
     let len = range.end.min(until) - range.start;
     out.add(S_RED, "red minutes", Some(red as f64 / 60.0), Unit::Minutes);
-    let share = (len > 0).then(|| 100.0 * red as f64 / len as f64);
+    let share = (len > 0).then_some(100.0 * red as f64 / len as f64);
     out.add(S_RED, "share of the range", share, Unit::Percent);
     let started = spells.iter().filter(|(s, _)| range.contains(*s)).count();
     out.add(
