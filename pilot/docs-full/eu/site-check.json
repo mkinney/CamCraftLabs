@@ -1,0 +1,156 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "eu": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 7161,
+    "ok": 6518,
+    "other_sense": 615,
+    "violations": [
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "8c0e07eae2c22661",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e832227be6ff7c79",
+      "term": "deburr"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "995f327fae6dd752",
+      "term": "deburr"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "11ea814649d84283",
+      "term": "deburr"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "dimension"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "376cc1b98eefa96e",
+      "term": "electrode"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "68a9950992ca2f83",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "68a9950992ca2f83",
+      "term": "electrode"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ef16092c7a5e3778",
+      "term": "electrode"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "slot"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "2825d8b55ec82fd0",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "2825d8b55ec82fd0",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "979d03d62c4efa6d",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "979d03d62c4efa6d",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "86f0aab75e92f173",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "bc71b9116c31edb3",
+      "term": "operation"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "80521adc53e4c5c7",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "80521adc53e4c5c7",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "80521adc53e4c5c7",
+      "term": "bore"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "9afb5f33e2dd5ab6",
+      "term": "operation"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "probe"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "bore"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "axis"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "tolerance"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "83f831b8f7e3bf5c",
+      "term": "deburr"
+     }
+    ]
+   }
+  }
+ }
+}
