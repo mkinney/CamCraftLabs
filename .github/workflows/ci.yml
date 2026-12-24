@@ -138,7 +138,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: python3 -I scripts/workflows/shards.py run "$SHARD"
   glossary_terms:
-    # A change of the glossary alone starts only the Rust test that reads it (scope.py).
+    # A change of the glossary alone starts only the Rust tests that read it (scope.py).
     needs: changes
     if: needs.changes.outputs.glossary_terms == 'true'
     runs-on: ubuntu-latest
@@ -147,6 +147,7 @@ jobs:
       - uses: ./.github/actions/rust-cache
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - run: cargo test -p make-parametric-plugin --test translations
+      - run: cargo test -p moldability-plugin --test translations
   machinability-step:
     # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
     needs: changes
