@@ -304,13 +304,12 @@ impl Loops {
     }
 
     /// Branches that join are looked at alone and together, and the same groove is found twice:
-    /// the greater stretch stays. The order is that of the heights.
+    /// the greater stretch stays, and of equal ones the longer. The order is that of the heights.
     fn told_once(&self, mut found: Vec<Loop>) -> Vec<Loop> {
         let long = |l: &Loop| l.last - l.first;
-        found.sort_by(|a, b| {
-            let more = b.neck.stretch_pct.total_cmp(&a.neck.stretch_pct);
-            more.then(long(b).cmp(&long(a)))
-        });
+        // Equal to six decimals is equal: the digits after that are only rounding.
+        let pct = |l: &Loop| (l.neck.stretch_pct * 1e6).round();
+        found.sort_by(|a, b| pct(b).total_cmp(&pct(a)).then(long(b).cmp(&long(a))));
         let mut out: Vec<Loop> = Vec::new();
         for l in found {
             let told = out.iter().any(|m| {

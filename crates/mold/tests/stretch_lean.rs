@@ -119,6 +119,28 @@ fn the_grooved_ring_keeps_its_quarter_when_the_way_out_leans() {
 }
 
 #[test]
+fn one_groove_is_told_once_whatever_the_last_digit_is() {
+    // The groove is found alone and with what it joins, with equal stretches but for rounding. How
+    // a build reads the last digit of a number must not decide which one is told first.
+    let b = stored("examples/grooved-ring.brep.json");
+    for ulps in [-8i32, -4, 0, 4, 8] {
+        let mut near = b.clone();
+        for p in near.faces.iter_mut().flat_map(|f| &mut f.vertices) {
+            *p = p.map(|x| x * (1.0 + f64::from(ulps) * f64::EPSILON));
+        }
+        for lean in [0.005, 0.0087] {
+            for z in [-1.0, 1.0] {
+                for out in [[lean, 0.0, z], [0.0, -lean, z]] {
+                    let mut s = check(&near, out);
+                    s.necks.retain(|n| n.stretch_pct > 0.01);
+                    assert_one(&s, 25.0, 0.5, &format!("{ulps}, {out:?}"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn an_undercut_that_runs_to_the_opening_keeps_its_stretch() {
     // A foot of 20 mm radius, then a post of 16 mm radius up to the opening: the post is a neck to
     // its very end, and the last sliver of its end face must not count. 20 / 16 - 1 = 25 %.
