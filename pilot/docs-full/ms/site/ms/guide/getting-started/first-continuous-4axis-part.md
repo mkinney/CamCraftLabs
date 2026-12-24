@@ -54,7 +54,7 @@ Fail mesin menyatakan empat perkara tentang paksi A. Bandingkan setiap satu deng
 |---|---|---|
 | Paksi putar A mengelilingi X | `axis` 1, 0, 0 | Paksi yang dipadankan oleh operasi mesti berada pada garisan ini. Huruf yang ditulis oleh pascapemproses ialah A. |
 | Jarak gerakan A | Tidak dinyatakan | Fail yang disertakan membenarkan kiraan A berterusan. Ia tidak memberikan had kedudukan A untuk pemeriksaan mesin atau pascapemproses. |
-| `nose_to_axis` | 10.6 (inci) | [Pemeriksaan ayunan pengindeksan](@/guide/multi-axis/checks.md). Ini ialah jarak katalog dari hidung spindal ke garis tengah A pada kedudukan teratas Z. |
+| `nose_to_axis` | 10.6 (inci) | [Pemeriksaan ayunan pengindeksan](@/guide/multi-axis/checks.md). Ini ialah jarak katalog dari hidung pengumpar ke garis tengah A pada kedudukan teratas Z. |
 | A `max_normal_speed` | 360 (darjah seminit) | Pascapemproses mengehadkan setiap pusingan A kepada kadar ini. Fail mesin tanpa kadar A akan ditolak. |
 
 Kadar A sebanyak 360 darjah seminit ialah kadar yang dijalankan oleh simulator PathPilot dalam gerakan ujian. Ia bukan angka daripada Tormach. Jarak gerakan A tidak dinyatakan dalam fail yang disertakan dan juga dalam projek contoh ini. Ini tidak mengesahkan tetapan PathPilot atau kabel dan lekapan mesin. Jika mesin anda mempunyai nilai lain, edit satu salinan fail mesin: lihat [Jenis mesin](@/guide/check-and-post/machines.md).
@@ -121,7 +121,7 @@ Perkara berikut menerangkan nombor-nombor tersebut:
 Perkara berikut membezakan operasi berterusan yang lain:
 
 - **Rotary Contour** membuat pemotongan berbentuk gelang mengelilingi bar yang berdiri pada paksinya. Ia menolak bar yang terletak di sepanjang X dan mengarahkan anda kepada Rotary Parallel.
-- **Rotary Offset** melakukan larikan kasar dalam bentuk gelang mengelilingi bar. Setiap aras yang membuat pemotongan memerlukan dua pusingan A. Fail mesin yang disertakan kini membenarkan kiraan A berterusan, jadi penolakan jarak gerakan -360..360 yang dahulu tidak lagi terpakai. Panduan ini menggunakan Rotary Parallel untuk larikan penyudahannya. Tiada larian Rotary Offset pada mesin yang dibuktikan di sini.
+- **Rotary Offset** melakukan larikan kasar dalam bentuk gelang mengelilingi bar. Setiap aras yang membuat pemotongan memerlukan dua pusingan A. Fail mesin yang disertakan kini membenarkan kiraan A berterusan, jadi penolakan jarak gerakan -360..360 yang dahulu tidak lagi terpakai. Panduan ini menggunakan Rotary Parallel untuk larikan kemasan akhirnya. Tiada larian Rotary Offset pada mesin yang dibuktikan di sini.
 - Tiada operasi yang membalut lukisan (teks atau corak alur) mengelilingi silinder. Lihat [4 paksi berterusan](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
@@ -314,7 +314,7 @@ Jika setiap langkah adalah seperti yang diterangkan, mesin anda membaca A berter
 
 ## Sebelum anda melakukan pemotongan pada bar
 
-Atur cara ini membiarkan muka hujung di sebelah cuk, jadi pemotongannya tidak memutuskan bar. Belum ada atur cara berterusan yang lengkap dipotong pada mesin. Perkara berikut kekal menjadi tanggungjawab anda:
+Atur cara ini membiarkan muka hujung di sebelah cuk, jadi pemotongannya tidak menembusi bar. Belum ada atur cara berterusan yang lengkap dipotong pada mesin. Perkara berikut kekal menjadi tanggungjawab anda:
 
 - Bahan kerja dalam projek mestilah bar yang berada di dalam cuk: 3/4 in merentang, 2 in terkeluar dari rahang, dengan hujung bebasnya pada G54 X0. Dengan bar yang lebih panjang atau lebih tebal, tukar bahan kerja dan jana semula.
 - Laluan ini membuang 0.035 in daripada jejari bar dalam satu pemotongan. Laluan yang bermula pada X-1.25 bermula dengan terjunan ke dalam lapisan permukaan bar.

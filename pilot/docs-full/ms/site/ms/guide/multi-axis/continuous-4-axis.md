@@ -1,6 +1,6 @@
 +++
 title = "4 paksi berterusan: operasi putar"
-description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow dan Rotary Guided: kerja penyudahan dan larikan kasar pada paksi putar."
+description = "Rotary Contour, Rotary Parallel, Rotary Offset, Rotary Flow dan Rotary Guided: kerja kemasan akhir dan larikan kasar pada paksi putar."
 weight = 3
 +++
 
@@ -62,7 +62,7 @@ Halaman ini belum mempunyai bacaan simulator untuk atur cara sebelah kanan, dan 
 4. Tambah **Rotary Parallel** dengan mata alat bebola, Cusp height 0.05, condong majuan dan condong sisi pada sifar.
 5. Jalankan kedua-duanya dan baca penolakan, jika ada. Lakukan pascaproses dengan pascapemproses Doosan.
 
-Untuk membuat larikan kasar dengan laluan yang sama yang membuat kemasan pada bahagian, tetapkan **Stepdown (radial)** pada tab Passes bagi Rotary Parallel sebagai ganti Rotary Offset, dengan **Stock to leave** untuk kemasan. Ia kemudian memotong laluannya dalam beberapa aras, dari jejari luar bahan kerja turun sehingga ke basi pemesinan yang ditinggalkan, dan melangkau pergerakan yang hanya akan memotong udara. Buat larikan penyudahan dengan Rotary Parallel kedua tanpa kedalaman pemotongan (stepdown). Lihat [Kedalaman pemotongan pada Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
+Untuk membuat larikan kasar dengan laluan yang sama yang membuat kemasan pada bahagian, tetapkan **Stepdown (radial)** pada tab Passes bagi Rotary Parallel sebagai ganti Rotary Offset, dengan **Stock to leave** untuk kemasan. Ia kemudian memotong laluannya dalam beberapa aras, dari jejari luar bahan kerja turun sehingga ke basi pemesinan yang ditinggalkan, dan melangkau pergerakan yang hanya akan memotong udara. Buat larikan kemasan akhir dengan Rotary Parallel kedua tanpa kedalaman pemotongan (stepdown). Lihat [Kedalaman pemotongan pada Rotary Parallel](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-parallel).
 
 <a id="rotary-flow"></a>
 
@@ -70,7 +70,7 @@ Untuk membuat larikan kasar dengan laluan yang sama yang membuat kemasan pada ba
 
 Pilih **Rotary Flow** dalam kumpulan **Multi-axis** pada aplikasi desktop, atau cipta operasi `rotary_flow` melalui MCP. Gunakan mata alat muncung separuh sfera dan pilih rantaian panduan pada model. Dua rantaian mengapit satu jalur; tiga atau lebih memesin jalur yang berturutan. Satu rantaian heliks boleh mentakrifkan satu pusingan penuh. Operasi ini memeriksa bebola yang disapu terhadap bahagian. Kawalan paksi, tetapan dan penolakannya terdapat dalam [rujukan Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#rotary-flow).
 
-Untuk membuat larikan kasar pada bahagian yang tidak bulat (bujur, bahagian bercuping, bilah) daripada bahan kerja bar, tetapkan **Stepdown (radial)** pada tab Passes. Operasi kemudian memotong corak yang sama dalam beberapa aras, setiap satu dikekalkan satu kedalaman pemotongan (stepdown) di sebelah dalam aras di atasnya, dari jejari luar bahan kerja turun sehingga ke basi pemesinan yang ditinggalkan, dan melangkau pergerakan yang hanya akan memotong udara. Jalur yang tidak meliputi keseluruhan bahan kerja meninggalkan dinding di sebelahnya, yang boleh dilanggar oleh batang mata alat pada aras yang dalam: pengesahan (verify) kemudian menyekat pascapemprosesan. Kemudian buat larikan penyudahan dengan Rotary Flow kedua tanpa kedalaman pemotongan. Lihat [Kedalaman pemotongan pada Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
+Untuk membuat larikan kasar pada bahagian yang tidak bulat (bujur, bahagian bercuping, bilah) daripada bahan kerja bar, tetapkan **Stepdown (radial)** pada tab Passes. Operasi kemudian memotong corak yang sama dalam beberapa aras, setiap satu dikekalkan satu kedalaman pemotongan (stepdown) di sebelah dalam aras di atasnya, dari jejari luar bahan kerja turun sehingga ke basi pemesinan yang ditinggalkan, dan melangkau pergerakan yang hanya akan memotong udara. Jalur yang tidak meliputi keseluruhan bahan kerja meninggalkan dinding di sebelahnya, yang boleh dilanggar oleh batang mata alat pada aras yang dalam: pengesahan (verify) kemudian menyekat pascapemprosesan. Kemudian buat larikan kemasan akhir dengan Rotary Flow kedua tanpa kedalaman pemotongan. Lihat [Kedalaman pemotongan pada Rotary Flow](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
 <a id="rotary-guided"></a>
 
@@ -86,7 +86,7 @@ Resipi lengkap untuk bar yang arah pintalannya bertukar:
 4. Tetapkan **Cusp height** (atau **Stepover** yang dinyatakan) dan, untuk memesin sebahagian daripada panjang, **Axial window**.
 5. Janakan. Nota menyatakan tempat arah pulasan bertukar antara tangan kiri dan tangan kanan; paksi A berbalik arah di situ. Lakukan pascaproses dengan pascapemproses Tormach PathPilot: inilah pascapemproses yang ditetapkan oleh atur cara rujukan (golden program) bagi jenis operasi ini dan oleh kes katalog.
 
-Untuk membuat larikan kasar pada bar dengan laluan yang sama sebelum larikan penyudahan, tetapkan **Stepdown (radial)** pada tab Passes bagi Rotary Guided yang pertama, dengan **Stock to leave** untuk larikan penyudahan. Ia memotong laluan mengikut aras, setiap aras dikekalkan sejauh satu kedalaman pemotongan (stepdown) di sebelah dalam aras di atasnya, bermula dari jejari luar bahan kerja ke bawah, dan melangkau gerakan di ruang kosong yang tidak memotong. Ia memerlukan bahan kerja persediaan tersebut dan mata alat hujung bebola yang boleh memotong di tengah. Kemudian lakukan larikan penyudahan dengan Rotary Guided kedua tanpa kedalaman pemotongan. Lihat [Kedalaman pemotongan pada Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
+Untuk membuat larikan kasar pada bar dengan laluan yang sama sebelum larikan kemasan akhir, tetapkan **Stepdown (radial)** pada tab Passes bagi Rotary Guided yang pertama, dengan **Stock to leave** untuk larikan kemasan akhir. Ia memotong laluan mengikut aras, setiap aras dikekalkan sejauh satu kedalaman pemotongan (stepdown) di sebelah dalam aras di atasnya, bermula dari jejari luar bahan kerja ke bawah, dan melangkau gerakan di ruang kosong yang tidak memotong. Ia memerlukan bahan kerja persediaan tersebut dan mata alat hujung bebola yang boleh memotong di tengah. Kemudian lakukan larikan kemasan akhir dengan Rotary Guided kedua tanpa kedalaman pemotongan. Lihat [Kedalaman pemotongan pada Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-guided).
 
 Gelung hujung atau pandu lain yang berpatah balik di sepanjang paksi, dua pandu yang tidak sepadan pada satu kedudukan, mata alat rata dan condong depan atau condong sisi yang dinyatakan akan ditolak dengan mesej yang menyebut namanya. Tetapan dan senarai penuh terdapat dalam [rujukan Rotary Guided](@/guide/multi-axis/operations-multiaxis.md#rotary-guided).
 

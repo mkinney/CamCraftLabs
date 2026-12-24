@@ -17,7 +17,7 @@ Baru dalam CNC, atau tidak pasti fail atau pascapemproses yang mana anda perluka
 
 Bahagian-bahagian di bawah mengikut perjalanan sesuatu kerja daripada model pertama hingga atur cara NC. Gunakan navigasi panduan untuk mencari peringkat kerja atau halaman rujukan.
 
-Bahagian [Asas CAM](@/guide/fundamentals/_index.md) menerangkan prinsip pemesinan di sebalik langkah-langkah ini: kadar suapan dan kelajuan, mata alat, strategi, ketegaran, tatal, kemasan, pengesahan melalui larian percubaan dan pascapemproses.
+Bahagian [Asas CAM](@/guide/fundamentals/_index.md) menerangkan prinsip pemesinan di sebalik langkah-langkah ini: kadar suapan dan kelajuan, mata alat, strategi, ketegaran, serpihan, kemasan, pengesahan melalui larian percubaan dan pascapemproses.
 
 Untuk resipi tugasan (pengilangan muka, menyegi empat dengan dua persediaan, poket, lubang, kerja larik, pascapemprosesan semula), lihat [Aliran kerja lazim](@/guide/getting-started/workflows.md).
 

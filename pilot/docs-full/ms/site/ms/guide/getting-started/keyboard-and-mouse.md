@@ -141,7 +141,7 @@ Seret ke kanan untuk memilih ciri yang berada sepenuhnya di dalam kotak. Seret k
 
 ## Pembaca skrin dan tertib medan
 
-Setiap input pada halaman operasi mempunyai nama boleh akses untuk pembaca skrin: label barisnya. Medan pada halaman operasi mengikut tertib medan Tab dan Enter. Ini termasuk bilangan tab wayar dan sudut tirus, vektor orbit dan bilangan pusingan EDM benam, set tetapan EDM, bilangan laluan menyahgerigis dan beban optimum.
+Setiap input pada halaman operasi mempunyai nama boleh akses untuk pembaca skrin: label barisnya. Medan pada halaman operasi mengikut tertib medan Tab dan Enter. Ini termasuk bilangan tab dawai dan sudut tirus, vektor orbit dan bilangan pusingan EDM benam, set tetapan EDM, bilangan laluan menyahgerigis dan beban optimum.
 
 Dalam anak tetingkap Properties yang sempit, contohnya pada 1280 x 720, butang **Set** bagi had faset STEP dan butang **Edit** bagi senarai mata alat persediaan kekal boleh dicapai.
 
