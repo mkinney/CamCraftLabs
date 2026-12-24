@@ -1,0 +1,8 @@
+name: Idea or question
+description: A code or a control it should read, something the report should say, or a question
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Your idea or question}
+    validations: {required: true}

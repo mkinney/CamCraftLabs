@@ -5,7 +5,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::topo::closest_on_triangle;
-use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
+use machinability::geom::{Mesh, Sample, Tri, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
 /// At most about this many samples; a large part gets a wider spacing.
@@ -171,6 +171,77 @@ pub fn ball_fits(mesh: &Mesh, p: V, n: V, d: f64) -> bool {
     mesh.tris
         .iter()
         .all(|t| dist(centre, closest_on_triangle(centre, t.a, t.b, t.c)) >= 0.99 * r)
+}
+
+/// A ball that meets a side is moved at most this many times (our own choice).
+const SETTLE: usize = 16;
+
+/// True when the ball of diameter `d` that touches the surface at `p` (outward normal `n`) from
+/// inside fits, or fits after it was moved along the skin by at most `reach`: the centre keeps
+/// its depth `d / 2` below the skin and steps away from what it meets, so a ball that a narrow
+/// edge keeps out of its own samples can still sit under a taper beside them (CamCraftLabs#1053).
+/// A ball outside the part meets no skin either: the way to it, from `p` down to its depth and
+/// then along the skin, must not cross one. The sample points do not decide here, the mesh does.
+/// Returns the centre the ball fits at.
+pub fn ball_fits_slid(mesh: &Mesh, p: V, n: V, d: f64, reach: f64) -> Option<V> {
+    let r = d / 2.0;
+    let start = sub(p, scale(n, r));
+    // A wall thinner than the ball's radius puts the centre past its far skin.
+    let under = add(p, scale(n, -1e-3));
+    if mesh
+        .hit(under, scale(n, -1.0))
+        .is_some_and(|(t, _)| t + 1e-3 < r)
+    {
+        return None;
+    }
+    let mut c = start;
+    // The triangle the ball met last, often the nearest again (CamCraftLabs#1063).
+    let mut last: Option<usize> = None;
+    for _ in 0..SETTLE {
+        // The nearest triangle that the ball meets, the first of equal ones, from the mesh's
+        // index of boxes; none when the ball fits here (or the mesh has no skin at all). A
+        // triangle whose plane is farther than the nearest so far is not nearer.
+        let gap_to = |t: &Tri, most: f64| {
+            let (a, n) = (t.a, t.n);
+            let plane = (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] + (c[2] - a[2]) * n[2];
+            if plane.abs() > most + 1e-9 {
+                f64::INFINITY
+            } else {
+                dist(c, closest_on_triangle(c, t.a, t.b, t.c))
+            }
+        };
+        let meets = mesh
+            .nearest(c, 0.99 * r, last, gap_to)
+            .and_then(|(k, gap)| {
+                last = Some(k);
+                let t = mesh.tris.get(k)?;
+                Some((closest_on_triangle(c, t.a, t.b, t.c), gap))
+            });
+        let Some((q, gap)) = meets else {
+            let (way, far) = (sub(c, start), dist(c, start));
+            return if far <= 1e-9
+                || mesh
+                    .hit(start, scale(way, 1.0 / far))
+                    .is_none_or(|(t, _)| t > far)
+            {
+                Some(c)
+            } else {
+                None
+            };
+        };
+        // Away from what it meets, along the skin only: the ball keeps its depth.
+        let away = sub(c, q);
+        let side = sub(away, scale(n, dot(away, n)));
+        let share = dot(side, side);
+        if share <= 1e-6 * r * r {
+            return None;
+        }
+        c = add(c, scale(side, (r - gap) * gap / share));
+        if dist(c, start) > reach {
+            return None;
+        }
+    }
+    None
 }
 
 /// Distance between two points.

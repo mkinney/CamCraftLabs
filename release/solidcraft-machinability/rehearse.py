@@ -6,7 +6,8 @@ snapshot of the commit, tested and checked by SolidCraft headless, the plugin re
 and filled with the reviewed files, solidcraft-workshop.json is made from the zip, and the
 allowed-files check runs. What differs from publish.py:
 
-- the commit is not checked to be on main, and the report says so;
+- the CamCraftLabs commit is not checked to be on main, and the report says so. The commit of a
+  plugin whose code is in another repository (CamCraftLabs#1166) is checked to be on its main;
 - the plugin repository's releases and tags are not looked at, so a version that is already out can
   be rehearsed again; its changelog section is then kept as it is;
 - nothing is committed, and there is no --go: a command that could write to GitHub is refused.
@@ -28,16 +29,17 @@ import plugins  # noqa: E402
 import publish  # noqa: E402
 
 # The only `gh` and `git` commands a rehearsal needs: they read, or work in the scratch clone.
-READS = {("gh", "repo", "view"), ("gh", "repo", "clone"), ("git", "init")}
+READS = {("gh", "repo", "view"), ("gh", "repo", "clone"), ("git", "init"), ("git", "clone")}
 
 
 class ReadOnlyShell(publish.Shell):
-    """Refuses each `gh` and `git` command that is not in READS (and `git -C <root> archive`)."""
+    """Refuses each `gh` and `git` command that is not in READS (and `git -C <root>` with
+    `archive` or `merge-base`)."""
 
     def run(self, args, cwd=None, check=True):
         if args[0] in ("gh", "git"):
-            archive = args[:2] == ["git", "-C"] and args[3:4] == ["archive"]
-            if not (archive or tuple(args[:3]) in READS or tuple(args[:2]) in READS):
+            looks = args[:2] == ["git", "-C"] and args[3:4] in (["archive"], ["merge-base"])
+            if not (looks or tuple(args[:3]) in READS or tuple(args[:2]) in READS):
                 raise SystemExit(f"a rehearsal does not run `{' '.join(args[:4])}`")
         return super().run(args, cwd=cwd, check=check)
 
@@ -68,7 +70,8 @@ def patch(out):
 def main(argv, sh=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     p.add_argument("--plugin", required=True, choices=sorted(plugins.PLUGINS))
-    p.add_argument("--commit", required=True, help="the CamCraftLabs commit to rehearse")
+    p.add_argument("--commit", required=True, help="the commit to rehearse, of the repository with the code")
+    p.add_argument("--labs-commit", help="the CamCraftLabs commit to rehearse, only when the code is elsewhere")
     p.add_argument("--tag", required=True, help="v and the version of plugin.json")
     p.add_argument("--notes", required=True, help="file with the CHANGELOG.md text for this version")
     p.add_argument("--cli", default="solidcraft-cli", help="SolidCraft's command line")
@@ -77,7 +80,8 @@ def main(argv, sh=None):
     old = patch(a.out)
     try:
         publish.main(["--plugin", a.plugin, "--commit", a.commit, "--tag", a.tag, "--notes", a.notes,
-                      "--cli", a.cli], sh or ReadOnlyShell())
+                      "--cli", a.cli, *(["--labs-commit", a.labs_commit] if a.labs_commit else [])],
+                     sh or ReadOnlyShell())
     finally:
         for name, value in old.items():
             setattr(publish, name, value)
