@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Export plugin English catalogs for translation; provenance: our #711 catalogs."""
+"""Export plugin English catalogs for translation; provenance: our #711 catalogs.
+
+The Moldability catalog is one JSON file per language (CamCraftLabs#1107); the Machinability
+catalog is still the Rust source one-line entries of CamCraftLabs#711."""
 
 import argparse
 import csv
@@ -14,9 +17,50 @@ PLUGINS = ("machinability", "moldability")
 COLUMNS = ("id", "english", "placeholders", "translation")
 STRING = r'"(?:[^"\\]|\\.)*"'
 ENTRY = re.compile(rf'^\s*\(({STRING}),\s*({STRING})\),\s*$')
+# The entries of a JSON catalog that are about the catalog and are never translated.
+CATALOG_KEYS = ("_note", "_reviewed")
 
 
 def catalog(plugin, root=ROOT):
+    """Read the plugin's English catalog: Moldability's JSON locale, Machinability's Rust lines."""
+    if plugin == "moldability":
+        return _json_catalog(root)
+    return _rust_catalog(plugin, root)
+
+
+def _json_catalog(root):
+    """Read `locales/en.json`, refusing an unfamiliar shape or a duplicate id."""
+    path = root / "crates" / "moldability-plugin" / "locales" / "en.json"
+
+    def pairs(items):
+        seen = {}
+        for key, value in items:
+            if key in seen:
+                raise ValueError(f"duplicate catalog id: {key}")
+            seen[key] = value
+        return seen
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+    except ValueError as error:
+        raise ValueError(f"{path.name}: {error}") from error
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name}: the catalog is not an object")
+    entries = {}
+    for key, value in data.items():
+        if key in CATALOG_KEYS:
+            continue
+        if not isinstance(value, str):
+            raise ValueError(f"{path.name}: {key} is not a text")
+        if not key or not value.strip():
+            raise ValueError("empty catalog id or English text")
+        entries[key] = value
+    if not entries:
+        raise ValueError("no English catalog entries found")
+    return entries
+
+
+def _rust_catalog(plugin, root):
     """Read the one-line catalog entries, refusing unfamiliar Rust syntax."""
     folder = root / "crates" / f"{plugin}-plugin" / "src" / "text"
     files = [folder / "en.rs", *sorted((folder / "en").glob("*.rs"))]

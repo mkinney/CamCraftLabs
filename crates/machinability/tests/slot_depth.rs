@@ -89,6 +89,7 @@ fn channel(width: f64, depth: f64, length: f64, angle: f64) -> Brep {
             a: [0.; 3],
             b: [0.; 3],
             mid: [0.; 3],
+            normals: None,
         }],
     }
 }
