@@ -289,7 +289,7 @@ impl Skins {
     /// (the ray's hit point): each triangle is met in the plane through `p` parallel to it. A skin
     /// with a hole -- a rim ring -- has its far side in another piece of the line, and the hole
     /// keeps the two apart: the width of the ring at `p` is the piece at `p`, not the whole line.
-    fn chord(&self, mesh: &Mesh, skin: usize, p: V, d: V) -> Option<(f64, f64)> {
+    pub(super) fn chord(&self, mesh: &Mesh, skin: usize, p: V, d: V) -> Option<(f64, f64)> {
         let tol = 1e-6;
         // The pieces of the line inside the skin: one interval per triangle the line meets.
         let mut pieces: Vec<(f64, f64)> = Vec::new();
