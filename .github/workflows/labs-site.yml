@@ -464,7 +464,7 @@ jobs:
         if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
-        run: python3 -I scripts/site/pages_check.py "$BASE" target/pages
+        run: python3 -I scripts/site/pages_check.py --settle 300 "$BASE" target/pages
       # CamCraftLabs#338 item 6: the page loads its WebAssembly, checks a part, applies a fix and
       # switches theme; a normal load in the browser that held the old build shows this build.
       - name: Live page after the deploy (same browser profile, a normal load, check, fix, theme)
@@ -483,7 +483,7 @@ jobs:
             echo "::warning::labs.craftydevs.org is added to the project but does not answer yet (DNS record or certificate pending; docs/site-deploy.md)"
           else
             python3 -I scripts/site/smoke.py --follow --settle 300 "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
-            python3 -I scripts/site/pages_check.py "$LABS_URL" target/pages
+            python3 -I scripts/site/pages_check.py --settle 300 "$LABS_URL" target/pages
             node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
           fi
       - name: Summary
