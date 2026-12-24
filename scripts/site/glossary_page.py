@@ -80,9 +80,10 @@ def page(data: dict, commit: str) -> str:
 <main class="docs">
 <nav class="docs-nav" aria-label="Docs previews"><a href="../">Docs previews</a></nav>
 <h1>Shop-term glossary</h1>
-<p>{len(data["terms"])} words of the machine shop and of CAD in {len(data["langs"])} languages. Choose languages; the
-number is the share of the terms with a good source. Tap a word for its source, its page and the other words, and to
-say that it is right or that you know a better one.</p>
+<p>{len(data["terms"])} terms of the machine shop and of CAD in {len(data["langs"])} languages; {len(gd.open_terms(data))} of them are open: no
+language has a word yet. Choose languages; the number is the share of the terms with a good source. Tap a word for
+its source, its page and the other words, and to say that it is right or that you know a better one. Tap a – to
+suggest a word.</p>
 <ul class="gl-legend" aria-label="How sure a word is">{legend}</ul>
 <noscript><p>The table needs JavaScript. The same words are in the files of
 <a href="{dl.LABS}/tree/main/data/glossary">data/glossary</a>.</p></noscript>
@@ -90,6 +91,7 @@ say that it is right or that you know a better one.</p>
 <p><input id="gl-search" type="search" placeholder="Search in English or any language"
 aria-label="Search in English or any language" autocomplete="off"></p>
 <div id="gl-langs" class="gl-langs" role="group" aria-label="Languages"></div>
+<p><label class="gl-check"><input id="gl-open" type="checkbox"> Only the open terms: no word in any language yet</label></p>
 <section id="gl-marks" class="gl-marks" aria-label="Your marks" hidden>
 <p><strong id="gl-number" role="status"></strong>. They are only in this browser: this page sends nothing. You send
 them yourself, as text or as a public GitHub issue.</p>

@@ -1,0 +1,7 @@
+{
+  "description": "CamCraftLabs#1085: the V jaws refuse a part that is not round stock, with the reason, and the design stays as it was.",
+  "design": "clean.sc",
+  "steps": [
+    {"entry": "show-jaws", "params": {"jaws": "v"}, "expect_error": "the V jaws need round stock, and this part is not round stock"}
+  ]
+}

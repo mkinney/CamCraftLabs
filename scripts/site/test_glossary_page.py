@@ -67,6 +67,15 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(name and own)
                 self.assertTrue(len(self.data["terms"]) >= have >= good >= native >= 0 and have)
 
+    def test_the_page_has_every_term_of_the_data_and_says_how_many_are_open(self):
+        folder = dl.ROOT / "data" / "glossary"
+        want = [r["term"] for f in sorted(folder.glob("terms*.tsv")) for r in gd.termbase.tsv(str(f))]
+        shown = parsed((self.out / gp.SITE / gp.DATA).read_text(encoding="utf-8"))["terms"]
+        self.assertEqual(sorted(t[0] for t in shown), sorted(want))
+        n = len(gd.open_terms(self.data))
+        self.assertIn(f"<p>{len(want)} terms of the machine shop", self.text(gp.SITE))
+        self.assertIn(f"; {n} of them are open: no\nlanguage has a word yet.", self.text(gp.SITE))
+
     def test_the_docs_pages_link_it_with_the_language_of_the_guide(self):
         self.assertIn('href="glossary/"', self.text("docs"))
         self.assertIn('href="../glossary/"', self.text("docs/review"))
@@ -133,6 +142,26 @@ class DataTests(unittest.TestCase):
     def test_a_word_with_the_divider_of_the_feedback_stops_the_build(self):
         with self.assertRaises(dl.DocsError):
             gd.words([row("a|b")], "m")
+
+    def test_a_new_web_file_with_its_sources_closes_an_open_term(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "data" / "glossary"
+            folder.mkdir(parents=True)
+            for name in (*gd.TERM_FILES, *gd.SOURCE_FILES):
+                shutil.copy(dl.ROOT / "data" / "glossary" / name, folder)
+            before = gd.load(Path(tmp))
+            r = gd.termbase.tsv(str(folder / "terms-more.tsv"))[0]
+            (folder / "ka-web.tsv").write_text(
+                "rank\tterm\tmeaning\tlanguage\tnative_term\tsource\tconfidence\tnote\n"
+                f"{r['rank']}\t{r['term']}\t{r['meaning']}\tka\tx\tKA-A p. 1\tmedium\t\n", encoding="utf-8")
+            (folder / "ka-web-sources.tsv").write_text(
+                "id\tkind\tlanguage\tcitation\turl\tlicence\tread\nKA-A\tweb\tka\tA book\tu\tl\t2026-12-24\n",
+                encoding="utf-8")
+            after = gd.load(Path(tmp))
+        self.assertEqual(gd.open_terms(before), [t[0] for t in before["terms"]])
+        self.assertEqual(set(gd.open_terms(before)) - set(gd.open_terms(after)), {r["term"]})
+        self.assertEqual(len(after["terms"]), len(before["terms"]))
+        self.assertIn("A book", after["cites"]["KA-A"])
 
     def test_markup_and_quotes_in_a_term_stay_text(self):
         with tempfile.TemporaryDirectory() as tmp:

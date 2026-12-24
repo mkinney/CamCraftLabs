@@ -1,0 +1,14 @@
+{
+  "entry": "show-jaws",
+  "description": "CamCraftLabs#1085: Show jaws on the clean part: plain jaws close on the two sides the plan names, drawn as two `Fixture:` bodies in one undo step; the reply names the kind, the setup, the faces covered and the grip.",
+  "design": "clean.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "jaws": {"kind": "plain", "side": "top", "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]},
+        "status": "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."
+      }
+    }
+  }
+}

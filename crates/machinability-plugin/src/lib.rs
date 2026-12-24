@@ -21,6 +21,7 @@ pub mod failure;
 pub mod fix;
 pub mod fixmore;
 pub mod intent;
+pub mod jaws;
 pub mod list;
 pub mod listen;
 pub mod manifest;

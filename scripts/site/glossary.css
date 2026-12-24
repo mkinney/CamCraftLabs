@@ -32,6 +32,8 @@ html[data-labs-page] .glossary main button[aria-pressed="true"] { background: va
 .gl-box tbody th { min-width: 10rem; font-weight: 400; }
 html[data-labs-page] .gl-box tbody th { background: none; }
 .gl-small { font-size: 12.5px; color: var(--labs-muted); }
+.gl-none { font-weight: 600; }
+.gl-check { display: inline-block; min-height: 24px; }
 .gl-box summary { cursor: pointer; list-style: none; min-height: 24px; }
 .gl-box summary::-webkit-details-marker { display: none; }
 .gl-word { margin: 0.5rem 0; max-width: 22rem; overflow-wrap: anywhere; }

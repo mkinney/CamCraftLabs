@@ -1,0 +1,20 @@
+{
+  "description": "CamCraftLabs#1085: Show jaws draws the plain jaws of the clean part as two Fixture bodies; a second press replaces them; the rating never counts them; two undos take them away; the part in a component gets them too.",
+  "design": "clean.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"score": 100, "finding_count": 0}},
+    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain", "side": "top", "faces": [1, 3], "grip_height": 20, "grip_length": 60, "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]}, "status": "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."}},
+    {"command": "inspect.measure", "expect": {"body_count": 3}},
+    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain", "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 3}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"command": "edit.undo"},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"command": "component.create", "params": {"name": "Part", "parent": "root", "activate": false}},
+    {"command": "component.move_bodies", "params": {"bodies": ["Body1"], "component": "Part"}},
+    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain", "side": "top", "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 3}}
+  ]
+}
