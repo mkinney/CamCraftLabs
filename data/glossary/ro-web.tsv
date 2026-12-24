@@ -90,7 +90,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 124	parting	cutting off the part from the bar on a lathe	ro	retezare	RO-UTPRESS-CAMPEAN-2019 p. 21	medium	
 124	parting	cutting off the part from the bar on a lathe	ro	debitare	RO-TTONLINE-DEBITARE-Y section Debitarea cu axă Y maximizează potențialul mașinilor CNC	low	maker's text in the language, perhaps a translation
 127	trunnion	tilting rotary table supported on both sides	ro	masă rotativă basculantă	RO-TTONLINE-MIKRON section Masa rotativă basculantă cu acționare directă	low	maker's text in the language, perhaps a translation; near sense: Tilting rotary table; the words themselves do not say two supports, but the same article calls it 'o masă rotativă cu dublu sprijin', so the object is a trunnion table.
-128	waterline	toolpath of constant-Z contours around a 3D shape	ro	Z Level	RO-UPB-FIERA-2015 p. 10	low	near sense: constant-Z finishing of walls; English CAM name kept
+128	waterline	toolpath of constant-Z contours around a 3D shape	ro	Z level	RO-UPB-FIERA-2015 p. 10	low	near sense: constant-Z finishing of walls; English CAM name kept
 134	bull nose	end mill with flat bottom and radiused corners	ro	freză toroidală	RO-UTPRESS-OSAN-2024 PDF p. 3	high	agrees with RO-HOFFMANN-206040 PDF p. 1
 134	bull nose	end mill with flat bottom and radiused corners	ro	freză toroidală	RO-HOFFMANN-206040 PDF p. 1	low	maker's text in the language, a translation
 135	climb	climb (down) milling direction	ro	frezare în sensul avansului	RO-UTPRESS-OSAN-2024 p. 54	high	agrees with RO-UNITBV-MUPONA-2024 PDF p. 32

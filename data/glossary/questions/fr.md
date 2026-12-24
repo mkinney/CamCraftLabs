@@ -151,7 +151,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** chain
 - **Meaning:** connected sequence of edges or curves picked as one path
-- **Our word:** Chaîne
+- **Our word:** chaîne
 - **Other word:** contour
 - **Sentence:** Sélectionnez le/la ___ d'arêtes à usiner.
 - **Why we ask:** No page showed the word for picked connected edges.
@@ -187,7 +187,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** feature control frame
 - **Meaning:** box holding a geometric tolerance
-- **Our word:** Tolérancement géométrique (GPS)
+- **Our word:** tolérancement géométrique (GPS)
 - **Other word:** cadre de tolérance
 - **Sentence:** Placez le ___ sous la cote du trou.
 - **Why we ask:** Pages say only cadre; the full term was not read.
@@ -196,7 +196,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** center mark
 - **Meaning:** cross marking the centre of a circle on a drawing
-- **Our word:** Repère central
+- **Our word:** repère central
 - **Other word:** marque de centre, axe de centrage
 - **Sentence:** Ajoutez un/une ___ à chaque cercle du dessin.
 - **Why we ask:** The two programs differ: marque de centre and axe de centrage.
@@ -205,7 +205,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** frame member
 - **Meaning:** one structural profile in a weldment frame
-- **Our word:** Élément de structure
+- **Our word:** élément de structure
 - **Other word:** profilé
 - **Sentence:** Coupez chaque ___ du châssis en onglet.
 - **Why we ask:** Profilé was read for the bar itself, not clearly for a member of a frame.

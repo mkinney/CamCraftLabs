@@ -97,7 +97,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** flat pattern
 - **Meaning:** unfolded flat shape of a sheet metal part
-- **Our word:** Plant mönster
+- **Our word:** plant mönster
 - **Other word:** utbredning
 - **Sentence:** Exportera plåtdetaljen som ___ i DXF-format.
 - **Why we ask:** utbredning was read in one thesis from a sheet metal shop; is it the normal word in CAD too?
@@ -106,7 +106,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** bend
 - **Meaning:** curved fold in sheet metal
-- **Our word:** Böj
+- **Our word:** böj
 - **Other word:** bockning, bock
 - **Sentence:** Plåten har fyra ___ar på 90 grader.
 - **Why we ask:** One thesis says bockar for single folds, Manufacturing Guide says nästa bockning; which is normal?

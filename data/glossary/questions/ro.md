@@ -178,7 +178,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** countersink
 - **Meaning:** conical enlargement at a hole mouth for a flat-head screw
-- **Our word:** Frezare conică
+- **Our word:** frezare conică
 - **Other word:** zencuire / adâncire conică
 - **Sentence:** Găurile pentru șuruburi cu cap înecat primesc o ___ la 90°.
 - **Why we ask:** A Cluj guide has adâncire, which can also be cylindrical; zencuire was seen only at HEIDENHAIN.

@@ -16,7 +16,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** draft
 - **Meaning:** small taper given to walls so a moulded or cast part releases from the mould
-- **Our word:** coniciteit; AANZET (app)
+- **Our word:** coniciteit; aanzet (app)
 - **Other word:** lossingshoek, lossing, trekhoek
 - **Sentence:** Geef de wanden een ___ van 1 graad, zodat het product uit de matrijs komt.
 - **Why we ask:** The app label Aanzet is another sense. A TU Delft article only says that the product must be lossend; trekhoek was read on a machine-translated page only.
@@ -178,7 +178,7 @@ Which word does a shop say? The format of the cards is in [README.md](README.md)
 
 - **Term:** tip angle
 - **Meaning:** angle of a drill or engraving point
-- **Our word:** Puntshoek (app)
+- **Our word:** puntshoek (app)
 - **Other word:** punthoek, tophoek
 - **Sentence:** Deze spiraalboor heeft een ___ van 118 graden.
 - **Why we ask:** Kenteq, PFERD and Heidenhain have punthoek, and Hoffmann has tophoek.
