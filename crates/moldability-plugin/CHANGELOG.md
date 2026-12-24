@@ -7,6 +7,17 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-23
+
+- With the parting plane height left at -1, the plane now also goes up over a rounded or chamfered lower edge in the two cases 0.3.6 left out: a straight hole through the part, and drafted walls with a side hole. It also goes up beside a shallow recess in the bottom, a sharp vertical edge that reaches the bottom, and a rounding made of several faces one above the other. Before, the rounding was reported as an undercut there. A test box with a 2 mm rounding and a side hole, checked from the side, now gets its plane 2 mm up; only the hole is still an undercut (CamCraftLabs#1071, CamCraftLabs#1097).
+- A slightly sloped end face is no longer an undercut when it is the face the part stands on. A flat test plate with 2-degree drafted sides, checked along its length, had an undercut and no score; now it has a score of 92 (CamCraftLabs#1071).
+- Fewer false sharp corners. Whether an edge is sharp now comes from the exact surfaces of its two faces, not from the triangles. A rounding that blends smoothly into the next face is no corner, nor is the seam of a round face that the file splits in two, nor a place where two faces only nearly touch. The fluted test cup goes from 14 reported sharp inside edges to none, and from 52 to 76 points. A ring with a cone-shaped inside goes from 4 sharp edges to 2, and for casting it loses two false hot spots (CamCraftLabs#1064, CamCraftLabs#1078, CamCraftLabs#1081).
+- A round post with smoothly rounded ends is no longer "an undercut that must be stripped off". If it has no draft, it now says that instead (CamCraftLabs#1064).
+- Main walls (MOLD-WALL-VAR) no longer count the height of a rim, the width of a bar, or the length of a solid ring as a wall. A grooved test ring loses its "main walls vary too much" finding, and so does the fluted cup (CamCraftLabs#1068, CamCraftLabs#1081, CamCraftLabs#1099, CamCraftLabs#1100).
+- Wall steps (MOLD-WALL-UNIFORM) that repeat around the part now give the size of the step at each place, as "a like step of 1.37 to 1.39 mm". They count only the places where the step really is over the limit, and name the spacing only when the step is at every one. A test medallion now says "30 places", not "36 places, every 10 degrees". A taper that the rule allows on a round face is no longer reported (CamCraftLabs#1060, CamCraftLabs#1061, CamCraftLabs#1062, CamCraftLabs#1098).
+- The other side of that change: a step that is over the limit at only some of the copies is now listed once for each copy, so some parts show more rows. The fluted cup shows 18 wall step rows, where 0.3.6 showed 7.
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.3.6] - 2026-12-22
 
 - In most cases, a part with a rounded or chamfered lower edge is no longer called "cannot be made as designed" only because of that edge. For injection molding, with the parting plane height left at -1, the plane now goes to the top of the rounding or chamfer when that is the only thing under the first vertical wall. The summary in the panel gives the new height and the reason. A test box with a 2 mm rounding had an undercut finding and no score; now it has no undercut and a score of 84. A side hole above the rounding is still reported (CamCraftLabs#971).
