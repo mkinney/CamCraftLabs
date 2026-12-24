@@ -36,7 +36,7 @@ Esta guía coloca o prato no lado esquerdo da mesa. Para unha mesa xiratoria no 
 
 ## O traballo e como se suxeita a barra
 
-O bruto é unha barra redonda de 3/4 in no prato da microARC 4, con 2 in fóra das gadoupas. O modelo é un cilindro simple, de 0.680 in de diámetro e 1.25 in de longo, no extremo libre da barra. Unha única operación, unha pasada de Rotary Parallel cunha fresa cilíndrica de punta esférica de 1/8 in, fai o acabado do modelo.
+A peza en bruto é unha barra redonda de 3/4 in no prato da microARC 4, con 2 in fóra das gadoupas. O modelo é un cilindro simple, de 0.680 in de diámetro e 1.25 in de longo, no extremo libre da barra. Unha única operación, unha pasada de Rotary Parallel cunha fresa cilíndrica de punta esférica de 1/8 in, fai o acabado do modelo.
 
 ![Vistas lateral e frontal da barra no prato: G54 X0 na cara do extremo libre, Y0 e Z0 na liña central de A, e o modelo como un contorno de trazos.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
@@ -59,10 +59,10 @@ O ficheiro de máquina declara catro cousas sobre o eixe A. Compare cada unha co
 
 A velocidade de A de 360 graos por minuto é a velocidade á que o simulador de PathPilot executou os movementos de proba. Non é un dato de Tormach. O percorrido de A non está declarado nin no ficheiro incluído nin neste proxecto de exemplo. Isto non serve para verificar a configuración de PathPilot nin os cables e os útiles de suxeición da máquina. Se a súa máquina ten outros valores, edite unha copia do ficheiro de máquina: consulte [Tipos de máquina](@/guide/check-and-post/machines.md).
 
-## Modelo, bruto e cero peza
+## Modelo, peza en bruto e cero peza
 
 1. **Importe o modelo.** Prema {{ <icon name="folder-open" /> }} **Model** e escolla `examples/models/first-continuous-4axis-part.obj`. Un ficheiro OBJ non ten unidade e CamCraft le os seus números como milímetros. O eixe do modelo é o eixe X. O seu extremo libre está en X 0 e o eixe pasa por Y 0, Z 0.
-2. **Defina o bruto.** Na páxina Stock, escolla **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, despois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Prema **Apply**. A caixa son as 2 in de barra que están fóra das gadoupas. Un bruto Cylinder sempre está orientado ao longo de Z, polo que non pode ser unha barra ao longo de X.
+2. **Defina a peza en bruto.** Na páxina Stock, escolla **Box**. Escriba **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, despois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Prema **Apply**. A caixa son as 2 in de barra que están fóra das gadoupas. Unha peza en bruto Cylinder sempre está orientada ao longo de Z, polo que non pode ser unha barra ao longo de X.
 3. **Comprobe o cero peza.** Prema {{ <icon name="tree-wcs" /> }} **Origin**. Manteña **X origin**, **Y origin** e **Z origin** en 0.
 
 Non se lle indica a CamCraft onde está o eixe rotativo. Unha operación rotativa axusta o eixe de revolución a partir do modelo, e ese eixe debe estar na liña do eixe A da máquina. Despois o posprocesador xira cada punto arredor do cero peza. Por iso, G54 Y0 e Z0 deben estar na liña arredor da cal xira a mesa. Na máquina:
@@ -134,19 +134,19 @@ Prema {{ <icon name="act-show-paths" /> }} **Paths** e observe a traxectoria da 
 
 Os movementos de avance fan pasadas ao longo da barra. Unha pasada percorre a barra a un ángulo de A. No extremo libre vai máis alá do final do modelo, xira A a través da cara do extremo e volve a outro ángulo. No extremo do lado do prato, a ferramenta detense en X-1.25, sae ata o raio de seguridade, xira A alí con movementos rápidos en pequenos pasos e volve entrar.
 
-**A cara do extremo libre.** No extremo libre as pasadas van 1/16 in (o raio da ferramenta) máis alá do modelo, e alí a ferramenta baixa pola cara do extremo ata a liña central de A: o programa ten movementos de avance en X0.0625 con Z por debaixo de 0. Isto é en baleiro, porque o bruto remata en X0.
+**A cara do extremo libre.** No extremo libre as pasadas van 1/16 in (o raio da ferramenta) máis alá do modelo, e alí a ferramenta baixa pola cara do extremo ata a liña central de A: o programa ten movementos de avance en X0.0625 con Z por debaixo de 0. Isto é en baleiro, porque a peza en bruto remata en X0.
 
 <a id="the-chuck-side-end-face"></a>
 
 ### A cara do extremo do lado do prato
 
-No extremo do prato, o bruto continúa 3/4 in máis alá do modelo, dentro das gadoupas. Unha pasada que baixase por esa cara do extremo sería unha rañura de 1/8 in de ancho desde a pel da barra ata o seu centro, e a peza desprenderíase da barra. Rotary Parallel le o bruto e deixa esa cara do extremo sen mecanizar. O programa non ten ningún movemento de avance máis alá de X-1.25, e en X-1.25 a ferramenta queda no raio do modelo. A operación indícao nunha nota, en milímetros:
+No extremo do prato, a peza en bruto continúa 3/4 in máis alá do modelo, dentro das gadoupas. Unha pasada que baixase por esa cara do extremo sería unha rañura de 1/8 in de ancho desde a pel da barra ata o seu centro, e a peza desprenderíase da barra. Rotary Parallel le a peza en bruto e deixa esa cara do extremo sen mecanizar. O programa non ten ningún movemento de avance máis alá de X-1.25, e en X-1.25 a ferramenta queda no raio do modelo. A operación indícao nunha nota, en milímetros:
 
 ```text
 Rotary Parallel: the stock goes on 19.050 mm past the end of the model at (-31.750, 0.000, 0.000) - that end face is left, and the tool stops at its plane
 ```
 
-A regra é esta. Onde o bruto continúa máis alá dun extremo do modelo en máis dun diámetro da ferramenta, o centro da bóla non pasa dese extremo do modelo. A metade da bóla si o pasa, e alí non fai un corte máis fondo que a superficie do modelo. Onde o bruto remata co modelo, ou continúa un diámetro da ferramenta ou menos, o corte da cara do extremo chega ata a liña central, como no extremo libre.
+A regra é esta. Onde a peza en bruto continúa máis alá dun extremo do modelo en máis dun diámetro da ferramenta, o centro da bóla non pasa dese extremo do modelo. A metade da bóla si o pasa, e alí non fai un corte máis fondo que a superficie do modelo. Onde a peza en bruto remata co modelo, ou continúa un diámetro da ferramenta ou menos, o corte da cara do extremo chega ata a liña central, como no extremo libre.
 
 A operación ten unha segunda nota. Di que as pasadas rodean por completo a barra, polo que a máquina debe xirar a peza unha volta completa de A:
 
@@ -154,20 +154,20 @@ A operación ten unha segunda nota. Di que as pasadas rodean por completo a barr
 Rotary Parallel: the passes go all the way round the bar - the machine must turn the part on a rotary axis through the whole turn; set Bottom above the axis to cut only the upper arc
 ```
 
-CamCraft só coñece o bruto que vostede define. Faga o bruto tan longo como a barra que sobresae das gadoupas. Se o bruto remata onde remata o modelo, CamCraft interpreta que alí só hai baleiro e o corte do programa atravesa a barra.
+CamCraft só coñece a peza en bruto que vostede define. Faga a peza en bruto tan longa como a barra que sobresae das gadoupas. Se a peza en bruto remata onde remata o modelo, CamCraft interpreta que alí só hai baleiro e o corte do programa atravesa a barra.
 
 Ao posprocesar, CamCraft executa tamén estas comprobacións:
 
 - **A comprobación da máquina.** Se un ficheiro de datos da máquina indica un percorrido de A, cada ángulo de A debe estar dentro dese percorrido. O ficheiro incluído e este exemplo non indican ningún percorrido de A, polo que esta comprobación non achega ningún límite de posición de A.
 - **A comprobación radial.** Ao xerar a operación, compróbase a fresa contra o modelo para detectar cortes non desexados da ferramenta na peza.
 
-A visualización do bruto pode mostrar a eliminación de material mentres a peza xira. O veredicto do bruto non avalía un programa con eixe rotativo. Unha imaxe de {{ <icon name="act-simulate" /> }} **Simulate** non é unha comprobación de cortes non desexados na peza. **Deviate** e o resultado do posprocesamento informan de que o bruto non se avaliou. O resultado do posprocesamento comeza así:
+A visualización da peza en bruto pode mostrar a eliminación de material mentres a peza xira. O veredicto da peza en bruto non avalía un programa con eixe rotativo. Unha imaxe de {{ <icon name="act-simulate" /> }} **Simulate** non é unha comprobación de cortes non desexados na peza. **Deviate** e o resultado do posprocesamento informan de que a peza en bruto non se avaliou. O resultado do posprocesamento comeza así:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool
 ```
 
-Isto é unha indicación de que o bruto non se avaliou. Non é un aprobado. O programa posprocésase igualmente. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
+Isto é unha indicación de que a peza en bruto non se avaliou. Non é un aprobado. O programa posprocésase igualmente. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
 
 ## Posprocesar o programa
 
@@ -316,7 +316,7 @@ Se cada paso é como se describe, a súa máquina interpreta o A continuo, `G93`
 
 O programa deixa a cara do extremo do lado do prato, polo que o corte non atravesa a barra. Aínda non se cortou nunha máquina ningún programa continuo completo. Estes puntos quedan da súa conta:
 
-- O material en bruto do proxecto debe ser a barra que está no prato: 3/4 in de ancho, 2 in por fóra das gadoupas, co seu extremo libre en G54 X0. Cunha barra máis longa ou máis grosa, cambie o bruto e xere de novo.
+- A peza en bruto do proxecto debe ser a barra que está no prato: 3/4 in de ancho, 2 in por fóra das gadoupas, co seu extremo libre en G54 X0. Cunha barra máis longa ou máis grosa, cambie a peza en bruto e xere de novo.
 - A pasada quita 0.035 in do raio da barra nun só corte. Unha pasada que comeza en X-1.25 comeza cunha penetración na capa superficial da barra.
 - A velocidade e os avances son os números do exemplo. Non son unha recomendación.
 - Execute o primeiro corte cos overrides baixos e unha man na parada do avance (feed hold).

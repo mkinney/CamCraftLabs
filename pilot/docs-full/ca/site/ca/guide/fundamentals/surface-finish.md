@@ -26,7 +26,7 @@ weight = 6
 - **Chord tolerance** està disponible en els patrons d'acabat 3D que ofereixen ajust de línies i arcs. Limita l'error de corda quan aquests moviments segueixen el model. **Auto** utilitza una quarta part de l'alçada de l'escaló entre passades. Això regula l'aproximació de les corbes, independentment de l'alçada de la cresta entre passades.
 - **Una comprovació de l'escaló entre passades** en l'acabat 3D informa d'una cresta que queda fora de la tolerància. Es mostra i s'indica a l'operació, però és una nota de qualitat i mai no impedeix el postprocessador (no és ni un tall no desitjat dins de la peça ni una col·lisió).
 - **Stock to leave** és l'excedent d'acabat.
-- **Setups** traslladen el material en brut i el decalatge d'origen d'una estacada a l'altra (**Carry stock and WCS over**), i una estacada posterior pot veure el material que ha deixat una d'anterior. Vegeu [Estacades](@/guide/set-up/setups.md).
+- **Setups** traslladen la peça en brut i el decalatge d'origen d'una estacada a l'altra (**Carry stock and WCS over**), i una estacada posterior pot veure el material que ha deixat una d'anterior. Vegeu [Estacades](@/guide/set-up/setups.md).
 
 CamCraft no llegeix les toleràncies del model, i no comprova cap cota programada amb un plànol. El programa és una trajectòria cap a la geometria del model; si la peça compleix el plànol es decideix mesurant-la. La precisió de l'estacada entre una subjecció i la següent depèn de la vostra subjecció de la peça i de la presa de zero, no és una cosa que CamCraft pugui verificar.
 

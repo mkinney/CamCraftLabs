@@ -16,7 +16,7 @@ weight = 4
 
 **Paredes e fondos delgados.** Unha parede delgada flexiona afastándose da ferramenta, recupera a súa posición e entón sofre outro corte, o que produce vibracións, medidas deficientes e un acabado basto. Un fondo delgado fai o mesmo baixo carga axial.
 
-**Deixe material para dar rixidez e faga o seu acabado ao final.** Faga o desbaste mentres a peza aínda é un bloque groso e ríxido. Deixe unha demasía para o acabado e faga o corte dos elementos delgados á medida nunha pasada final lixeira, preferiblemente en varias pasadas pouco profundas, para que a parede estea apoiada no material sen cortar que hai por debaixo da ferramenta.
+**Deixe material para dar rixidez e faga o seu acabado ao final.** Faga o desbaste mentres a peza aínda é un bloque groso e ríxido. Deixe unha sobremedida para o acabado e faga o corte dos elementos delgados á medida nunha pasada final lixeira, preferiblemente en varias pasadas pouco profundas, para que a parede estea apoiada no material sen cortar que hai por debaixo da ferramenta.
 
 **Movemento da peza.** O corte libera tensións no material, e o aperte pode deformar unha peza delgada. Desbastar os dous lados antes de facer o acabado de calquera deles, e afrouxar e volver apertar lixeiramente antes dunha pasada de acabado, son formas habituais de deixar que se asente.
 
@@ -24,8 +24,8 @@ weight = 4
 
 ## Que fai CamCraft
 
-- **Stock to leave** na pestana Passes é a demasía para o acabado: o desbaste detense a esa distancia antes de chegar ao modelo, e unha operación posterior remátaa. Programe o acabado en último lugar; consulte [Orde das operacións](@/guide/check-and-post/order-of-operations.md).
-- **Pontes de suxeición no contorneado** (número de pontes, largura e altura) manteñen unida ao bruto unha peza perfilada mentres se corta o seu contorno.
+- **Stock to leave** na pestana Passes é a sobremedida para o acabado: o desbaste detense a esa distancia antes de chegar ao modelo, e unha operación posterior remátaa. Programe o acabado en último lugar; consulte [Orde das operacións](@/guide/check-and-post/order-of-operations.md).
+- **Pontes de suxeición no contorneado** (número de pontes, largura e altura) manteñen unida á peza en bruto unha peza perfilada mentres se corta o seu contorno.
 - **A distancia lateral entre pasadas, a profundidade de pasada e o contacto da fresa co material** defínense en cada operación, así que unha pasada de acabado lixeira nunha parede delgada é unha operación separada cos seus propios axustes.
 - **Os portaferramentas e o voladizo** gárdanse na ferramenta, e compróbanse as colisións con eles ([Selección de ferramentas](@/guide/fundamentals/tool-selection.md)).
 - **Workholding** e os útiles de suxeición pertencen ao amarre, e compróbanse as colisións cos útiles; consulte [Suxeición de pezas](@/guide/set-up/workholding.md).

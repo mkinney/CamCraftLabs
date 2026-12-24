@@ -10,9 +10,9 @@ template = "index.html"
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-CamCraft és un programa de CAM: importeu un model 3D, descriviu el material en brut, el decalatge d'origen i les eines, afegiu operacions de mecanització i genereu amb el postprocessador un programa CN (codi G) per a la vostra fresadora o el vostre torn. Funciona a Windows, Linux i macOS, i està escrit en Rust.
+CamCraft és un programa de CAM: importeu un model 3D, descriviu la peça en brut, el decalatge d'origen i les eines, afegiu operacions de mecanització i genereu amb el postprocessador un programa CN (codi G) per a la vostra fresadora o el vostre torn. Funciona a Windows, Linux i macOS, i està escrit en Rust.
 
-Cada trajectòria de l'eina es comprova respecte a la peça, el material en brut, els utillatges i la màquina abans que se'n pugui fer el postprocessament. Quan CamCraft no pot demostrar que un programa és segur, es nega a escriure'l i en diu el motiu.
+Cada trajectòria de l'eina es comprova respecte a la peça, la peça en brut, els utillatges i la màquina abans que se'n pugui fer el postprocessament. Quan CamCraft no pot demostrar que un programa és segur, es nega a escriure'l i en diu el motiu.
 
 > **Programari anterior a la versió 1.0.** CamCraft canvia ràpidament. Tracteu cada programa generat pel postprocessador com un primer esborrany: comproveu-lo a la simulació pròpia de la vostra màquina i feu-ne una prova en buit amb el capçal aturat i l'eix Z aixecat abans de tallar material.
 

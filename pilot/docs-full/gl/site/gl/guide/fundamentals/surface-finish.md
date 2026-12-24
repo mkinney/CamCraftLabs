@@ -1,6 +1,6 @@
 +++
 title = "Acabado da superficie e tolerancia"
-description = "Distancia lateral entre pasadas e altura da crista, demasía de acabado, axustes de tolerancia e mantemento das cotas entre amarres."
+description = "Distancia lateral entre pasadas e altura da crista, sobremedida de acabado, axustes de tolerancia e mantemento das cotas entre amarres."
 weight = 6
 +++
 
@@ -14,7 +14,7 @@ weight = 6
 
 **Altura da crista.** Unha ferramenta esférica ou de punta redondeada que avanza lateralmente sobre unha superficie curva deixa unha crista entre pasadas. Para unha esfera de raio `R` e unha distancia lateral entre pasadas `s`, a altura da crista é `h = R - sqrt(R^2 - (s/2)^2)`, aproximadamente `s^2 / (8R)`. Para acadar unha altura obxectivo, a distancia lateral entre pasadas é aproximadamente `sqrt(8 R h)`. Reducir á metade a distancia lateral entre pasadas reduce a crista á cuarta parte, co dobre de tempo de corte. Nun fondo plano cunha fresa cilíndrica de punta plana, a distancia lateral entre pasadas non deixa crista, pero as pasadas deben solaparse igualmente.
 
-**Demasía de acabado.** Deixe unha capa pequena e uniforme para a pasada de acabado e córtea cunha carga lixeira e constante. Se é demasiado pequena, a ferramenta de acabado roza sobre un desbaste irregular; se é demasiado grande, a ferramenta flexiona.
+**Sobremedida de acabado.** Deixe unha capa pequena e uniforme para a pasada de acabado e córtea cunha carga lixeira e constante. Se é demasiado pequena, a ferramenta de acabado roza sobre un desbaste irregular; se é demasiado grande, a ferramenta flexiona.
 
 **Tolerancia do modelo fronte á da traxectoria da ferramenta.** O modelo ten tolerancias dimensionais (o que permite o plano). A traxectoria da ferramenta ten a súa propia tolerancia: o maior erro ao aproximar curvas con movementos curtos. Manteña a tolerancia da traxectoria ben dentro da tolerancia da peza, por exemplo unha fracción dela. Un valor máis estrito produce programas máis grandes e un movemento máis lento na máquina.
 
@@ -25,8 +25,8 @@ weight = 6
 - **Cusp height** é un axuste das operacións de fresado. Nos tipos de acabado 3D é o orzamento de acabado: as liñas e os niveis espázanse a partir del, de xeito que a crista queda aproximadamente coa altura de crista indicada (un pouco máis cando a altura de crista é grande). Cando a distancia lateral entre pasadas está en **Auto**, CamCraft calcúlaa a partir da altura de crista e da ferramenta segundo a lei da crista entre pasadas; unha distancia lateral indicada expresamente ten prioridade sobre ese cálculo.
 - **Chord tolerance** está dispoñible nos patróns de acabado 3D que ofrecen liñas e arcos axustados. Limita o erro de corda cando eses movementos seguen o modelo. **Auto** usa un cuarto da altura de crista. Isto controla a aproximación das curvas, por separado da altura da crista entre pasadas.
 - **Unha comprobación da crista** no acabado 3D informa dunha crista que sobresae da tolerancia. Móstrase e indícase na operación, pero é unha nota de calidade e nunca bloquea o posprocesado (non é nin un corte non desexado na peza nin unha colisión).
-- **Stock to leave** é a demasía de acabado.
-- **Setups** trasladan o bruto e o cero peza entre amarres (**Carry stock and WCS over**), e un amarre posterior pode ver o material que deixou un anterior. Consulte [Amarres](@/guide/set-up/setups.md).
+- **Stock to leave** é a sobremedida de acabado.
+- **Setups** trasladan a peza en bruto e o cero peza entre amarres (**Carry stock and WCS over**), e un amarre posterior pode ver o material que deixou un anterior. Consulte [Amarres](@/guide/set-up/setups.md).
 
 CamCraft non le as tolerancias do modelo, nin comproba unha cota programada contra un plano. O programa é unha traxectoria cara á xeometría do modelo; se a peza cumpre o plano decídese medíndoa. A precisión do amarre ao volver suxeitar a peza depende da súa suxeición de pezas e da súa toma de cero, non é algo que CamCraft poida verificar.
 

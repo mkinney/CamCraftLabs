@@ -14,13 +14,13 @@ weight = 8
 
 **Un posprocesador é un dialecto.** A mesma traxectoria da ferramenta escríbese de forma distinta para controis numéricos distintos: como se chama un cambio de ferramenta, como se escribe un ciclo fixo, que palabras acepta un control numérico nunha mesma liña.
 
-**Un bloque inicial seguro.** Un programa non debe depender do que deixou o anterior. O primeiro bloque declara os modos de forma explícita: posicionamento absoluto (G90), compensación de raio da ferramenta desactivada (G40), compensación de lonxitude da ferramenta cancelada (G49), ciclos fixos cancelados (G80), o desprazamento de orixe (G54 e os relacionados) e o plano. Despois, o cambio de ferramenta e o corrector de lonxitude.
+**Un bloque inicial seguro.** Un programa non debe depender do que deixou o anterior. O primeiro bloque declara os modos de forma explícita: posicionamento absoluto (G90), compensación de raio da ferramenta desactivada (G40), compensación de lonxitude da ferramenta cancelada (G49), ciclos fixos cancelados (G80), o traslado de orixe (G54 e os relacionados) e o plano. Despois, o cambio de ferramenta e o corrector de lonxitude.
 
 **Polgadas ou milímetros.** Un control numérico que o último programa deixou en polgadas le os números en milímetros como polgadas, un erro de 25 veces. A unidade indícase con G20 (polgadas) ou G21 (milímetros), nun bloque propio antes de calquera movemento, segundo RS-274.
 
 **Punto central da ferramenta (TCP) ou non.** Nunha máquina con eixes basculantes, o control numérico pode manter a punta da ferramenta no punto programado mentres os eixes se inclinan (TCP, tamén chamado RTCP ou TCPM, cunha palabra como G43.4), ou ben o programa pode escribirse en función das posicións dos eixes. Unha máquina de tres eixes non ten ningunha das dúas cousas.
 
-**O primeiro programa dunha máquina nova.** Primeiro execute o programa en baleiro, sen corte de material. Comprobe as unidades, os valores do desprazamento de orixe e das lonxitudes de ferramenta fronte aos que ten gardados a máquina, o sentido de xiro do fuso e como xestiona un cambio de ferramenta. Despois pase á [posta a punto do programa](@/guide/fundamentals/proving-out.md).
+**O primeiro programa dunha máquina nova.** Primeiro execute o programa en baleiro, sen corte de material. Comprobe as unidades, os valores do traslado de orixe e das lonxitudes de ferramenta fronte aos que ten gardados a máquina, o sentido de xiro do fuso e como xestiona un cambio de ferramenta. Despois pase á [posta a punto do programa](@/guide/fundamentals/proving-out.md).
 
 ## Que fai CamCraft
 

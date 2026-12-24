@@ -21,10 +21,10 @@ Una peça recorre cinc passos. Cada pas lliura una cosa al següent.
 | Pas | Què fa | Exemples | Lliura |
 |---|---|---|---|
 | 1. **CAD** | Dibuixa la forma. No sap res d'eines ni de màquines. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Defineix el material en brut, la subjecció de la peça, les eines i les operacions. Genera la trajectòria de l'eina i després comprova que no hi hagi talls no desitjats dins de la peça ni col·lisions. | CamCraft | Dades CL (dins del projecte), desades com a `.cc` |
+| 2. **CAM** | Defineix la peça en brut, la subjecció de la peça, les eines i les operacions. Genera la trajectòria de l'eina i després comprova que no hi hagi talls no desitjats dins de la peça ni col·lisions. | CamCraft | Dades CL (dins del projecte), desades com a `.cc` |
 | 3. **Post** | Converteix la trajectòria de l'eina neutra al dialecte de codi G d'un control concret: paraules, format numèric, capçalera, canvi d'eina, refrigerant. | Els postprocessadors `.cps` que inclou CamCraft | Codi G (`.nc` i altres extensions) |
 | 4. **Control** | Llegeix el codi G línia per línia i acciona els motors. Cada marca parla el seu propi dialecte i rebutja el que no coneix. | PathPilot, Mach3 i Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | El programa en execució, amb els decalatges d'origen i els correctors d'eina de l'operari |
-| 5. **Machine** | Eixos, capçal o fil, canviador d'eines, taula giratòria. La seva mida i els seus límits decideixen què és possible. | Tormach, Sienci AltMill, Haas | Encenalls (o espurnes) |
+| 5. **Machine** | Eixos, capçal o fil, canviador d'eines, taula giratòria. La seva mida i els seus límits decideixen què és possible. | Tormach, Sienci AltMill, Haas | Ferritges (o espurnes) |
 
 CamCraft cobreix els passos 2 i 3. Un programa de CAD cobreix el pas 1. Els passos 4 i 5 pertanyen al taller: el control ve amb la màquina.
 
@@ -77,8 +77,8 @@ Cada programa de CAD desa el seu propi fitxer **natiu**. Conté l'historial comp
 | `.sldprt`, `.sldasm` | SolidWorks | Natiu | No. Exporteu a STEP o convertiu-lo amb Dutchman. |
 | `.ipt`, `.iam`, `.CATPart`, `.prt` | Inventor, CATIA, NX, Creo | Natiu | No. Exporteu a STEP o convertiu-lo amb Dutchman. |
 | `.stl`, `.obj` | Impressió 3D, escanejos | Només triangles | Sí, però no hi ha corbes ni cares reals. Vegeu [Primera execució](@/guide/getting-started/first-run.md). |
-| `.dxf` | Dibuixos 2D | Perfils 2D | Sí, com a perfil sobre el material en brut. Vegeu [Col·locar un perfil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). |
-| `.svg` | Inkscape, Illustrator, logotips, rètols | Gràfics vectorials 2D | Sí, com a perfil sobre el material en brut, mitjançant les ordres `import_svg` de l'MCP i dels scripts. La finestra d'escriptori encara no té cap element de menú per a SVG. |
+| `.dxf` | Dibuixos 2D | Perfils 2D | Sí, com a perfil sobre la peça en brut. Vegeu [Col·locar un perfil DXF](@/guide/set-up/setups.md#place-a-dxf-profile). |
+| `.svg` | Inkscape, Illustrator, logotips, rètols | Gràfics vectorials 2D | Sí, com a perfil sobre la peça en brut, mitjançant les ordres `import_svg` de l'MCP i dels scripts. La finestra d'escriptori encara no té cap element de menú per a SVG. |
 
 Hi ha dues vies des del programa de CAD d'una altra persona:
 

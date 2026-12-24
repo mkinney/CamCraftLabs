@@ -17,29 +17,29 @@ Les receptes fan servir una peça de mostra: `testdata/models/Milling-test.step`
 
 Totes les receptes comencen igual: {{ <icon name="folder-open" /> }} **Model** per importar la peça, {{ <icon name="tree-stock" /> }} **Stock** per descriure el bloc, {{ <icon name="tree-wcs" /> }} **Origin** per col·locar el decalatge d'origen, {{ <icon name="tools" /> }} **Tools** > **New tool…** per crear les eines de tall ([Primera execució](@/guide/getting-started/first-run.md)).
 
-## Planejat de la cara superior del material en brut
+## Planejat de la cara superior de la peça en brut
 
-1. A la pàgina **Stock** trieu Box i feu servir **Fit to Models** perquè el bloc cobreixi la peça. Fit to Models aplica primer l'eix, la forma, la posició i el gir del material en brut que heu preparat a la pàgina, de manera que no cal que feu clic a Apply abans. Cada cara de la caixa té el seu propi excedent: doneu a la cara superior el material addicional que vulgueu eliminar amb el refrontat.
+1. A la pàgina **Stock** trieu Box i feu servir **Fit to Models** perquè el bloc cobreixi la peça. Fit to Models aplica primer l'eix, la forma, la posició i el gir de la peça en brut que heu preparat a la pàgina, de manera que no cal que feu clic a Apply abans. Cada cara de la caixa té el seu propi excedent: doneu a la cara superior el material addicional que vulgueu eliminar amb el refrontat.
 2. Creeu una fresa plana o de refrontat a **Tools** > **New tool…**, més gran que l'amplada de passada que vulgueu.
-3. Afegiu **Face** a la pestanya **2D**. Talla des de la part superior del material en brut fins a la part superior de la peça, en passos de 0.5 mm. Per canviar-ho, feu servir **Cut Z** i, sota **Levels**, **Stepdown** a **Heights**. A **Passes**, definiu **Stepover (Y spacing)**.
-4. Feu clic a **Generate** i després a **Simulate**: l'eina ha de netejar tota la part superior del material en brut. **Deviate** mostra el material que quedi.
+3. Afegiu **Face** a la pestanya **2D**. Talla des de la part superior de la peça en brut fins a la part superior de la peça, en passos de 0.5 mm. Per canviar-ho, feu servir **Cut Z** i, sota **Levels**, **Stepdown** a **Heights**. A **Passes**, definiu **Stepover (Y spacing)**.
+4. Feu clic a **Generate** i després a **Simulate**: l'eina ha de netejar tota la part superior de la peça en brut. **Deviate** mostra el material que quedi.
 
 Més informació: [Operacions](@/guide/operations/_index.md).
 
 ## Esquadrar un bloc en dues estacades
 
 1. Prepareu el primer costat com s'ha explicat més amunt: **Face** i després **Contour** al voltant de l'exterior, deixant el material que vulgueu conservar per a la passada final.
-2. Setup > **Setups** > **New setup**, amb **Carry stock and WCS over** marcat. La nova estacada comença a partir d'una còpia del material en brut i del decalatge d'origen de la primera.
-3. Torneu a col·locar el material en brut i el decalatge d'origen per descriure el bloc girat (la pàgina Settings de l'estacada té l'alineació, inclosos els girs com ara **Flip over X**).
-4. A la pàgina Settings de la nova estacada, definiu com a origen del material en brut allò que deixa la primera estacada, de manera que la verificació vegi el bloc refrontat i perfilat.
+2. Setup > **Setups** > **New setup**, amb **Carry stock and WCS over** marcat. La nova estacada comença a partir d'una còpia de la peça en brut i del decalatge d'origen de la primera.
+3. Torneu a col·locar la peça en brut i el decalatge d'origen per descriure el bloc girat (la pàgina Settings de l'estacada té l'alineació, inclosos els girs com ara **Flip over X**).
+4. A la pàgina Settings de la nova estacada, definiu com a origen de la peça en brut allò que deixa la primera estacada, de manera que la verificació vegi el bloc refrontat i perfilat.
 5. Afegiu **Face** fins al gruix final. **Generate**, **Simulate**.
-6. **Post** escriu el programa de cada estacada. CamCraft rebutja un material en brut traspassat que no pot verificar, per exemple entre estacades en màquines diferents.
+6. **Post** escriu el programa de cada estacada. CamCraft rebutja una peça en brut traspassada que no pot verificar, per exemple entre estacades en màquines diferents.
 
 Més informació: [Estacades](@/guide/set-up/setups.md).
 
 ## Caixera i contornejat d'una peça 2D
 
-1. Importeu el model STEP i definiu el material en brut com s'ha explicat més amunt.
+1. Importeu el model STEP i definiu la peça en brut com s'ha explicat més amunt.
 2. Afegiu **Pocket** a la pestanya **2D**. A **Geometry**, trieu la cara del fons de la caixera o el seu llaç a la finestra gràfica (un clic selecciona tota la cara).
 3. A **Heights** definiu **Bottom Z** al fons de la caixera i definiu **Stepdown** sota **Levels**. A **Passes** definiu **Stepover** i **Stock to leave** perquè el desbast deixi material per a una passada d'acabat.
 4. Feu clic a **Generate**. Afegiu una segona **Pocket** o un **Contour** sobre la mateixa geometria amb **Stock to leave** a zero per a la passada d'acabat, i **Contour** al voltant de l'exterior de la mateixa manera. Per a l'acabat d'una paret amb una sola eina, també podeu activar **Finish in this operation** a **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) en lloc d'afegir una segona operació; mantingueu separades l'operació de desbast i la d'acabat sempre que necessiteu una eina diferent, una estratègia d'entrada diferent o una passada d'acabat de **Pocket** separada.
@@ -68,7 +68,7 @@ Més informació: [Estacades](@/guide/set-up/setups.md).
 ## Tornejar una peça senzilla en un torn
 
 1. Feu clic al botó de mode de màquina situat al costat de les pestanyes de la cinta i trieu **Turning**. Ara la cinta inclou la pestanya **Turn**.
-2. Definiu el material en brut com un cilindre i el decalatge d'origen al plat o a la cara.
+2. Definiu la peça en brut com un cilindre i el decalatge d'origen al plat o a la cara.
 3. Afegiu **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** i **Part**, en aquest ordre, cadascuna amb la seva pròpia eina.
 4. **Generate** cadascuna per ordre, **Simulate** i després **Post** amb el postprocessador Fanuc Lathe.
 

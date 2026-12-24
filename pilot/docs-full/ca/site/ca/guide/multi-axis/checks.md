@@ -38,7 +38,7 @@ Una operació Rotary Flow en un eix A que gira ja no rep un rebuig fals "spindle
 
 ## Reproducció amb un eix rotatiu que gira la peça
 
-En una màquina amb un eix rotatiu que gira la peça (per exemple, una taula A), la reproducció de la simulació dibuixa la cinemàtica real. La peça, el material en brut i la subjecció de la peça giren al voltant de la línia declarada de l'eix rotatiu. L'eina es manté vertical. Les versions anteriors dibuixaven l'eina girada al voltant de la seva pròpia punta. Això és només un canvi de visualització: cap comprovació no el llegeix. El material en brut traçat que la reproducció mostra en lloc de la simple caixa de material en brut també gira amb la peça, de manera que la caixa, la peça i el material en brut traçat amb els talls es troben en un mateix sistema de referència, en lloc que el material en brut es quedi on era mentre la peça gira.
+En una màquina amb un eix rotatiu que gira la peça (per exemple, una taula A), la reproducció de la simulació dibuixa la cinemàtica real. La peça, la peça en brut i la subjecció de la peça giren al voltant de la línia declarada de l'eix rotatiu. L'eina es manté vertical. Les versions anteriors dibuixaven l'eina girada al voltant de la seva pròpia punta. Això és només un canvi de visualització: cap comprovació no el llegeix. La peça en brut traçada que la reproducció mostra en lloc de la simple caixa de la peça en brut també gira amb la peça, de manera que la caixa, la peça i la peça en brut traçada amb els talls es troben en un mateix sistema de referència, en lloc que la peça en brut es quedi on era mentre la peça gira.
 
 ## Reproducció en una màquina amb capçal inclinable
 
@@ -48,14 +48,14 @@ En una màquina amb capçal inclinable en què un eix rotatiu porta l'altre, els
 
 ## Gir d'indexació
 
-Abans que un eix rotatiu que gira la peça (una taula A o B) la giri a un angle fix, el postprocessador recula l'eina fins a la Z segura de la màquina. Després, el filtre del postprocessador comprova que la punta de l'eina a aquesta alçada superi, amb un marge de 5 mm, el radi que el material en brut, les peces i la subjecció de la peça que giren amb l'eix rotatiu escombren al voltant de la línia d'aquest eix. Si la distància lliure és massa petita, es rebutja la sortida del postprocessador amb un missatge que ho anomena.
+Abans que un eix rotatiu que gira la peça (una taula A o B) la giri a un angle fix, el postprocessador recula l'eina fins a la Z segura de la màquina. Després, el filtre del postprocessador comprova que la punta de l'eina a aquesta alçada superi, amb un marge de 5 mm, el radi que la peça en brut, les peces i la subjecció de la peça que giren amb l'eix rotatiu escombren al voltant de la línia d'aquest eix. Si la distància lliure és massa petita, es rebutja la sortida del postprocessador amb un missatge que ho anomena.
 
 - Necessita el valor `nose_to_axis` de l'eix rotatiu (la distància des de la punta del capçal fins a la línia de centre a la Z segura) al fitxer de màquina. Un valor no declarat o no vàlid provoca un rebuig, perquè el filtre no pot demostrar que el gir quedi lliure.
 - Mesura l'escombrat des del pivot de l'estacada: un punt de la línia de l'eix rotatiu (per a dos eixos rotatius que giren la peça, el punt on es troben les seves línies). Una estacada declara on és el seu origen del WCS respecte d'aquest pivot: l'origen del WCS menys el pivot, en mm al llarg dels eixos del document. `[0, 0, 0]` declara que l'origen és sobre el pivot.
   - **A la pàgina de l'estacada.** Feu clic a la fila **Machine** de l'estacada. Sota les files de la línia de centre rotativa, **WCS origin from the rotary pivot** mostra `not stated` fins que l'estacada declara el valor. Marqueu **This setup states its WCS origin from the rotary pivot**: el valor comença a X 0, Y 0, Z 0 (l'origen sobre el pivot), i la pàgina ho indica. Escriviu una altra X, Y o Z als camps, en la unitat del document. Cada canvi és un pas de desfer, i si desmarqueu la casella s'esborra el valor. Un camp rebutja un text que no sigui un nombre finit, i un valor superior a 100000 mm, i explica per què; el valor es queda com estava.
   - **Mitjançant MCP.** `set_setup_wcs_from_pivot` accepta `[x, y, z]`, i `null` esborra el valor. Es rebutgen una coordenada que no sigui finita o que superi 100000 mm, i una crida que no canvia res. `get_rotary_stack` torna a llegir el valor com a `stated_wcs_from_pivot`.
 
-  La comprovació de la peça escombrada contra la cara de muntatge i els utillatges fixos (més avall) fa servir el mateix pivot. El postprocessador rebutja una estacada que no declara res (`rotary pivot not stated`): una lectura respecte de l'origen del WCS pot ser massa alta o massa baixa quan el zero peça és a la part superior del material en brut o sobre una placa.
+  La comprovació de la peça escombrada contra la cara de muntatge i els utillatges fixos (més avall) fa servir el mateix pivot. El postprocessador rebutja una estacada que no declara res (`rotary pivot not stated`): una lectura respecte de l'origen del WCS pot ser massa alta o massa baixa quan el zero peça és a la part superior de la peça en brut o sobre una placa.
 - Avalua una línia rotativa horitzontal (A al voltant de X, B al voltant de Y). Una de vertical (C) conserva totes les alçades. Una línia obliqua es rebutja amb un missatge que l'anomena.
 - No s'aplica a un eix rotatiu que porta el capçal (un capçal inclinable).
 
@@ -69,11 +69,11 @@ El filtre també comprova la peça escombrada contra la cara de muntatge de l'ei
 | Angle rotatiu fora del recorregut de la màquina | Rebutjat |
 | Inclinació fora dels modes indexats o simultanis que admet el postprocessador seleccionat | Rebutjat pel postprocessador; un avís comptat bloqueja la sortida del postprocessador |
 | Distància lliure massa petita en el gir d'indexació, o `nose_to_axis` no declarat | Rebutjat amb un missatge que ho anomena |
-| Mànec o portaeines dins de la peça o del material en brut | Avís que bloqueja la sortida del postprocessador |
-| Simulació del material en brut d'un programa amb postures orientades | "Not judged" (no avaluat), indicant-ne el nom: el motor de columnes no pot avaluar una eina inclinada, de manera que no es dona la comprovació per superada |
+| Mànec o portaeines dins de la peça o de la peça en brut | Avís que bloqueja la sortida del postprocessador |
+| Simulació de la peça en brut d'un programa amb postures orientades | "Not judged" (no avaluat), indicant-ne el nom: el motor de columnes no pot avaluar una eina inclinada, de manera que no es dona la comprovació per superada |
 | Peça escombrada contra una cara de muntatge declarada o un utillatge fix que el filtre pot avaluar | Una col·lisió fa que es rebutgi la sortida del postprocessador; una geometria desconeguda dona "not judged" (no avaluat) |
 | Cos del capçal declarat contra la geometria de l'utillatge | Una col·lisió detectada bloqueja la sortida del postprocessador |
-| Cos del capçal o de tota la màquina contra la peça i el material en brut | La comprovació entre capçal i utillatge no ho comprova |
+| Cos del capçal o de tota la màquina contra la peça i la peça en brut | La comprovació entre capçal i utillatge no ho comprova |
 
 ---
 

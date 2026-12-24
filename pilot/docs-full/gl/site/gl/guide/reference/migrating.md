@@ -52,7 +52,7 @@ A `definition` dunha ferramenta contén estes campos. Todos os campos son obriga
 
 | Campo | Significado |
 |---|---|
-| `kind` | `end_mill`, `ball_nose`, `bull_nose`, `drill`, `tap`, `bore`, os tipos de torneado `turning`, `groove`, `thread` e `form`, e outros; para un tipo que non apareza aquí, copie a palabra dunha exportación dunha ferramenta dese tipo (véxase máis abaixo). |
+| `kind` | `end_mill`, `ball_nose`, `bull_nose`, `drill`, `tap`, `bore`, os tipos de torneadura `turning`, `groove`, `thread` e `form`, e outros; para un tipo que non apareza aquí, copie a palabra dunha exportación dunha ferramenta dese tipo (véxase máis abaixo). |
 | `diameter` | Diámetro de corte, mm. Debe ser maior que 0 e como máximo 500. |
 | `corner_r` | Raio da esquina, mm. `0` para unha fresa cilíndrica plana; como máximo a metade do diámetro. |
 | `tip_angle` | Ángulo total da punta en graos, que se le nas brocas (por exemplo `118`). Opcional; o valor predeterminado é `0`. |
@@ -182,7 +182,7 @@ O seu sistema actual ten os seus propios nomes para estes conceptos; os de CamCr
 | Unha ferramenta de corte | Unha **tool** na biblioteca de ferramentas, cun número no control |
 | O xerador do ficheiro NC | Un **posprocesador** (`.cps`), executado cos datos do ficheiro `.mch` da máquina |
 
-CamCraft néagase a posprocesar cando non pode demostrar que un programa é seguro fronte ao modelo, ao bruto, aos útiles de suxeición e aos datos da máquina que coñece. Isto pode parecer máis estrito do que está afeito; consulte [Cando CamCraft rexeita](@/guide/reference/refusals.md).
+CamCraft néagase a posprocesar cando non pode demostrar que un programa é seguro fronte ao modelo, á peza en bruto, aos útiles de suxeición e aos datos da máquina que coñece. Isto pode parecer máis estrito do que está afeito; consulte [Cando CamCraft rexeita](@/guide/reference/refusals.md).
 
 ## Que non se migra
 
@@ -193,7 +193,7 @@ As traxectorias de ferramenta e os programas NC existentes non se importan. As o
 1. Instale e comprobe a aplicación ([Instalación](@/guide/getting-started/install.md), [Primeira execución](@/guide/getting-started/first-run.md)).
 2. Importe a súa lista de ferramentas e compárea coa súa folla de ferramentas.
 3. Importe a peza e comprobe unha cota, incluída a súa unidade.
-4. Defina a máquina, o posprocesador, o bruto e o cero peza ([Amarres](@/guide/set-up/setups.md)).
+4. Defina a máquina, o posprocesador, a peza en bruto e o cero peza ([Amarres](@/guide/set-up/setups.md)).
 5. Engada operacións e xéreas; lea os diagnósticos.
 6. Posprocese ([Posprocesado](@/guide/check-and-post/posting.md)). Un rexeitamento é un resultado, non un fallo: léao ([Rexeitamentos](@/guide/reference/refusals.md)).
 7. Lea o código G. Faga unha execución en baleiro (dry run) co fuso parado e Z elevado, e despois execute bloque a bloque no control antes de cortar material.

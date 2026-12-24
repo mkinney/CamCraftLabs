@@ -5,69 +5,14 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 657,
-    "ok": 578,
-    "other_sense": 67,
+    "uses": 340,
+    "ok": 295,
+    "other_sense": 44,
     "violations": [
      {
-      "page": "agie-wire-edm.md",
-      "hash": "b4419e565014b6c3",
-      "term": "face"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "b4419e565014b6c3",
-      "term": "dimension"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "dd74d35f1867fe1e",
-      "term": "face"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "02431646c8990f66",
-      "term": "face"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "40e6ff305951e1a1",
-      "term": "workpiece"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "a8737a6147c99a79",
-      "term": "tool"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "76c0545b1afaf194",
-      "term": "tool"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "fbd5ef4180f00a78",
-      "term": "dimension"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "ee913ef8fe3e08c9",
-      "term": "face"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "6ceb46b9a8ba48f5",
-      "term": "tool"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "6ceb46b9a8ba48f5",
-      "term": "dimension"
-     },
-     {
-      "page": "solidcraft-camcraft-mcp.md",
-      "hash": "514ab5f06180b345",
-      "term": "tool"
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
      }
     ]
    }
