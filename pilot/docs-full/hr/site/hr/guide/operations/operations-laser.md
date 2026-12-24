@@ -43,8 +43,8 @@ Postprocesor odbija, uz poruku koja to imenuje, odsječak bez snage lasera (puta
 | Geometry | Lukove slati kao linije | isključeno (tolerancija linija 0.01 kad je uključeno) |
 | Visine | Sigurna visina (zraka isključena) / Vrh lima / Dno lima | iz stezanja |
 | Prolazi | Držanje mostićima | isključeno |
-| Prilaz / izlaz alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
-| Prilaz / izlaz alata (Lead in / Lead out) | Duljina prilaza / Duljina izlaska | 2 / 1 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Duljina prilaza alata / Duljina odmicanja alata | 2 / 1 |
 | Posmaci | Posmak rezanja | 600 |
 | Posmaci | Snaga | 50 % |
 | Posmaci | Vrijeme probijanja | 0.5 |

@@ -134,16 +134,16 @@ Arrastatu eskuinera laukiaren barruan osorik dauden elementuak hautatzeko. Arras
 | Ekintza | Windows/Linux | macOS |
 |---|---|---|
 | Eragiketa bat arakatzailean: bere menua (ekintzak eta mota aldatzeko zerrenda) | Egin klik eskuineko botoiarekin errenkadan | Control-klik edo bi hatzeko klika |
-| Eredu bat arakatzailean: erabili fixture gisa (pieza kokatzeko eta lotzeko tresneria), edo utzi hala erabiltzeari | Egin klik eskuineko botoiarekin errenkadan | Berdin |
-| Konfigurazio baten eragiketen (Operations) errenkada: Itsatsi | Egin klik eskuineko botoiarekin errenkadan | Berdin |
+| Eredu bat arakatzailean: erabili pieza-euskarri (fixture) gisa, edo utzi hala erabiltzeari | Egin klik eskuineko botoiarekin errenkadan | Berdin |
+| Lotura baten eragiketen (Operations) errenkada: Itsatsi | Egin klik eskuineko botoiarekin errenkadan | Berdin |
 | Zintako eragiketa-botoi bat: ainguratu edo kendu aingura | Egin klik eskuineko botoiarekin botoian | Berdin |
 | Errore-mezu baten lerroa orri edo elkarrizketa-koadro batean: Kopiatu mezua | Egin klik eskuineko botoiarekin lerroan | Berdin |
 
 ## Pantaila-irakurleak eta eremuen ordena
 
-Eragiketa-orrietako sarrera-eremu bakoitzak izen irisgarri bat du pantaila-irakurleentzat: bere errenkadaren etiketa. Eragiketa-orri bateko eremuek Tab eta Enter teklen eremu-ordenari jarraitzen diote. Horien artean daude hari-ebaketako zubitxo kopurua eta konikotasun-angelua, sartze-EDMko (sinker) orbita-bektoreak eta birak, EDM baldintza, bizarrak kendu eragiketako pasada kopurua eta karga optimoa.
+Eragiketa-orrietako sarrera-eremu bakoitzak izen irisgarri bat du pantaila-irakurleentzat: bere errenkadaren etiketa. Eragiketa-orri bateko eremuek Tab eta Enter teklen eremu-ordenari jarraitzen diote. Horien artean daude hari-ebaketako zubitxo kopurua eta konikotasun-angelua, sartze-EDMko (sinker) orbita-bektoreak eta birak, EDM baldintza, bizarrak kendu eragiketako iraganaldi kopurua eta karga optimoa.
 
-Properties panel estu batean, adibidez 1280 x 720 bereizmenean, STEP fazeta-aurrekontuaren **Set** botoia eta konfigurazioaren erreminta-zerrendaren **Edit** botoia eskura geratzen dira.
+Properties panel estu batean, adibidez 1280 x 720 bereizmenean, STEP fazeta-aurrekontuaren **Set** botoia eta loturaren erreminta-zerrendaren **Edit** botoia eskura geratzen dira.
 
 <a id="not-bound-yet"></a>
 

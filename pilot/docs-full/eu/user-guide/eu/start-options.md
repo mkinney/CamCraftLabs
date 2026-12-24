@@ -33,7 +33,7 @@ Aukera bat `--option value` gisa edo `--option=value` gisa eman daiteke. Aukera 
 | `CAMCRAFT_LOG` | `info` | Erregistroak zenbat informazio ematen duen. `RUST_LOG` da ordezko aukera. |
 | `CAMCRAFT_CONFIG_DIR` | erabiltzailearen ezarpenen karpeta | Azken fitxategien zerrendarako karpeta. |
 | `CAMCRAFT_MACHINES` | erabiltzailearen datuen karpeta | Erabiltzailearen makina-fitxategietarako karpeta. |
-| `CAMCRAFT_FIXTURES` | erabiltzailearen datuen karpeta | Erabiltzailearen tresneria-liburutegirako (fixture) karpeta. |
+| `CAMCRAFT_FIXTURES` | erabiltzailearen datuen karpeta | Erabiltzailearen pieza-euskarrien liburutegirako (fixture) karpeta. |
 | `CAMCRAFT_THEMES` | programaren ondoko `assets/themes` | Gai-fitxategiak dituen karpeta. |
 
 Aukeren taula `crates/ui/src/cli_options.rs` fitxategian dago. Laguntza-testuak eta aukeren egiaztapenak taula hori irakurtzen dute biek.

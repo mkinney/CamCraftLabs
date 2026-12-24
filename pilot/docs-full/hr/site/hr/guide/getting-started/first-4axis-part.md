@@ -284,7 +284,7 @@ Simulator ne prikazuje vašu steznu glavu, duljine vaših alata ni smjer u kojem
 
 ## Što postprocesor odbija
 
-`tormach.cps` zakreće os A između operacija. Također generira operaciju koja okreće A dok reže (kontinuirana 4-osna obrada, na primjer Rotary Parallel): A nastavlja brojati preko 360, a gibanja koja okreću A izvode se u `G93`. Ove slučajeve odbija uz poruku koja ih imenuje i ne zapisuje datoteku:
+`tormach.cps` zakreće os A između operacija. Također postprocesira operaciju koja okreće A dok reže (kontinuirana 4-osna obrada, na primjer Rotary Parallel): A nastavlja brojati preko 360, a gibanja koja okreću A izvode se u `G93`. Ove slučajeve odbija uz poruku koja ih imenuje i ne zapisuje datoteku:
 
 | Slučaj | Poruka o odbijanju sadrži |
 |---|---|

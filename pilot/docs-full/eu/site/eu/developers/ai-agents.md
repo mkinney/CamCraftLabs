@@ -89,7 +89,7 @@ Agenteak ondo hedatzen dira hainbat makinatara, bakoitzak bere lan-multzo txikia
 
 - Utzi **azpiagenteei** gate-ak, berrikuspenak eta ikerketak egiten, saio nagusiak planifikatzen jarraitzen duen bitartean; haien emaitzak laburpen labur gisa itzultzen dira.
 - **Ez berrikusi inoiz zure aldaketa** hura idatzi duen agentearekin: berrikusle independente batek egilearen testuinguruak ezkutatzen duena aurkitzen du.
-- Erabili **modelo indartsuagoa segurtasun-mailako lanetarako** (erremintaren ibilbideak, postprozesadoreak, simulazioa, geometria) eta merkeagoak paperen egiaztapenetarako eta triajerako.
+- Erabili **modelo indartsuagoa segurtasun-mailako lanetarako** (erremintaren ibilbideak, postprozesatzaileak, simulazioa, geometria) eta merkeagoak paperen egiaztapenetarako eta triajerako.
 - Eman azpiagenteei jarraibide zehatzak: issuearen edo PRaren zenbakia, zer egiaztatu behar den eta zer ez den ukitu behar.
 
 ## Ez zara programatzailea? Agenterik gabe laguntzeko moduak
@@ -112,7 +112,7 @@ Proba-piezak baliotsuak dira: benetako formek benetako akatsak aurkitzen dituzte
 
 ## CNC makina bat dut: nola jarriko dut lanean CamCraft-en?
 
-1. **Egiaztatu zer dagoen.** CamCraft-ek makina-fitxategiak dakartza [`assets/machines/`](https://github.com/NeoTech/Camcraft/tree/main/assets/machines) karpetan, eta postprozesadoreak (G kode dialektoak) [`assets/posts/`](https://github.com/NeoTech/Camcraft/tree/main/assets/posts) karpetan: Mach3, Mach4, LinuxCNC, grbl/grblHAL, Tormach PathPilot, Fanuc, Haas, Heidenhain, Sinumerik, Mazak eta gehiago. Zure kontrolagailuaren dialektoa hor badago, aukeratu antzeko makina-fitxategi bat eta ezarri zure makinaren ibiltarteak; gaur bertan has zaitezke.
+1. **Egiaztatu zer dagoen.** CamCraft-ek makina-fitxategiak dakartza [`assets/machines/`](https://github.com/NeoTech/Camcraft/tree/main/assets/machines) karpetan, eta postprozesatzaileak (G kode dialektoak) [`assets/posts/`](https://github.com/NeoTech/Camcraft/tree/main/assets/posts) karpetan: Mach3, Mach4, LinuxCNC, grbl/grblHAL, Tormach PathPilot, Fanuc, Haas, Heidenhain, Sinumerik, Mazak eta gehiago. Zure kontrolagailuaren dialektoa hor badago, aukeratu antzeko makina-fitxategi bat eta ezarri zure makinaren ibiltarteak; gaur bertan has zaitezke.
 2. **Zure CNC makina falta bada**, ireki issue bat (edo galdetu Discord-en) `Machine: <make model>` izenburuarekin eta datu hauekin:
    - kontrolagailua eta haren bertsioa (adibidez "Mach3", "LinuxCNC 2.9", "Fanuc 0i-MF");
    - ibiltartea X, Y eta Z ardatzetan, eta hazbeteak edo mm;
@@ -126,7 +126,7 @@ Proba-piezak baliotsuak dira: benetako formek benetako akatsak aurkitzen dituzte
 CamCraft gela garbiko (clean-room) proiektu bat da: estandar publikoetatik, kontrolagailuen eta makinen eskuliburuetatik, mekanizazioari buruzko ezagutza orokorretik eta gure probetatik soilik eraikitzen da; inoiz ez beste CAM produktu baten kodetik edo irteeratik. Horri esker, proiektua aske erabil eta parteka daiteke. Praktikan:
 
 - **Ongi etorriak:** zure modeloak eta proiektu-fitxategiak; zuk eskuz idatzitako programak; kontrolagailuen eta makinen eskuliburuak; G kodearen erreferentzia publikoak (RS-274, ISO 6983); zure makinatik hartutako neurketak eta argazkiak.
-- **Mesedez, ez bidali:** beste CAM programa batek (adibidez Fusion 360 edo HSMWorks) sortutako G koderik edo postprozesadorerik, haien erreminta-liburutegirik, haien elkarrizketa-koadroen pantaila-argazkirik edo haien laguntzatik kopiatutako testurik. "Honela ikusi beharko litzateke" esateko adibide gisa ere ezin dugu irakurri. Horren ordez, deskribatu zure hitzekin nahi duzun portaera.
+- **Mesedez, ez bidali:** beste CAM programa batek (adibidez Fusion 360 edo HSMWorks) sortutako G koderik edo postprozesatzailerik, haien erreminta-liburutegirik, haien elkarrizketa-koadroen pantaila-argazkirik edo haien laguntzatik kopiatutako testurik. "Honela ikusi beharko litzateke" esateko adibide gisa ere ezin dugu irakurri. Horren ordez, deskribatu zure hitzekin nahi duzun portaera.
 
 ## Zure agenteak kodearekin ez ezik, beste gauza askorekin ere laguntzen du
 
@@ -150,7 +150,7 @@ Hemen bakoitzak bere denbora ematen du, eta ekarpen txiki guztiek laguntzen dute
 
 ## Ohiko galderak
 
-**Ez dakit Rust. Hala ere lagun al dezaket?** Bai. Agenteak idazten du Rust kodea; zuk gidatu egiten duzu, irakurri zer dioen egin duela, eta egiaztatu emaitzak issueak eskatzen duena egiten duela. Laguntza-modu askok ez dute batere koderik behar: konpilazio bat zure benetako makinan eta kontrolagailuan probatzea, modelo bat eta gaizki atera den G kodea bidaltzea, postprozesadore bat zure kontrolagailuaren eskuliburuarekin alderatuz egiaztatzea, bertsio bat probatzea eta zerk nahastu zaituen esatea, edo gida hobetzea.
+**Ez dakit Rust. Hala ere lagun al dezaket?** Bai. Agenteak idazten du Rust kodea; zuk gidatu egiten duzu, irakurri zer dioen egin duela, eta egiaztatu emaitzak issueak eskatzen duena egiten duela. Laguntza-modu askok ez dute batere koderik behar: konpilazio bat zure benetako makinan eta kontrolagailuan probatzea, modelo bat eta gaizki atera den G kodea bidaltzea, postprozesatzaile bat zure kontrolagailuaren eskuliburuarekin alderatuz egiaztatzea, bertsio bat probatzea eta zerk nahastu zaituen esatea, edo gida hobetzea.
 
 **AGENTS.md luzea da. Irakurri egin behar al dut?** Ez, zure agenteak irakurtzen du. Hasi goiko "Zure lehen ordua" atalarekin. Berrikuspen batek zerbait eskatzen duenean, iruzkinak esaten du zer eta zergatik.
 

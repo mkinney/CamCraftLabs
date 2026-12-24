@@ -15,8 +15,8 @@ Redoslijed u programu tehnološka je odluka i jedna je od glavnih vještina u CA
 
 ## Načela i razlozi
 
-- **Najprije čelo.** Poravnavanjem čela nastaju jedna ravna baza i poznat Z. Svaka dubina koja slijedi mjeri se od površine koju ste rezali, a ne od grubog reza pilom.
-- **Gruba obrada prije završne.** Gruba obrada uklanja većinu materijala i ostavlja ravnomjeran dodatak za obradu. Završni prolaz zatim reže uz malo i stalno opterećenje, što održava progib i trošenje alata ujednačenima, a površinu jednoličnom.
+- **Najprije čeono glodanje.** Čeonim glodanjem nastaju jedna ravna baza i poznat Z. Svaka dubina koja slijedi mjeri se od površine koju ste rezali, a ne od grubog reza pilom.
+- **Gruba obrada prije završne.** Gruba obrada uklanja većinu materijala i ostavlja ravnomjeran dodatak za obradu. Prolaz završne obrade zatim reže uz malo i stalno opterećenje, što održava progib i trošenje alata ujednačenima, a površinu jednoličnom.
 - **Teški rezovi dok je izradak krut.** Glavninu materijala uklonite dok je pripremak još puni blok. Tanke stijenke, visoka rebra i mali ispusti dolaze posljednji jer se, kada jednom stoje samostalno, savijaju, vibriraju i mogu se pomaknuti pod rezom.
 - **Najprije veliki alati, zatim mali za ono što su veliki ostavili.** Veliko glodalo brzo uklanja materijal, ali ne može ući u uske kutove. Manje zatim čisti samo ono što je ostalo, pa kratko reže i manje se troši.
 - **Provrti u koracima.** Najprije zabušite ili centrirajte kako bi svrdlo počelo centrično, zatim bušite, a potom razvrtajte, obradite provrt bušačkom motkom, urežite navoj ureznikom ili ga izradite glodalom za navoje. Hoće li se bušiti prije ili poslije džepa na istom mjestu ovisi o odvođenju strugotine i o proboju: bušenje prije džepa daje glodalu za džep početni provrt, a kod bušenja poslije džepa svrdlo nailazi na ravno dno umjesto na isprekidano.
@@ -52,9 +52,9 @@ Zbog toga premještanje jedne operacije može promijeniti ono što radi druga. N
 
 CamCraft radije odbija nego da reže po lošem programu (pogledajte [Kako čitati odbijanje](@/guide/reference/refusals.md)). Neka odbijanja proizlaze iz redoslijeda jer se alat provjerava prema materijalu koji u tom trenutku stoji ondje:
 
-- Svrdlo čiji spiralni utor ne doseže dno rupe odbija se uz poruku kao što je "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (spiralni utor alata prekratak je, pa drška iza njega ulazi u neobrađeni materijal, što je sudar). Budući da provjera očitava pripremak koji ostavljaju ranije operacije, premještanje bušenja iza džepa koji je spustio površinu može ukloniti to odbijanje, a premještanje ispred džepa može ga vratiti.
+- Svrdlo čiji spiralni žlijeb ne doseže dno rupe odbija se uz poruku kao što je "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (spiralni žlijeb alata prekratak je, pa drška iza njega ulazi u neobrađeni materijal, što je sudar). Budući da provjera očitava pripremak koji ostavljaju ranije operacije, premještanje bušenja iza džepa koji je spustio površinu može ukloniti to odbijanje, a premještanje ispred džepa može ga vratiti.
 - Drška ili držač alata koji se nalazi u praznom prostoru, jer je ranija operacija istog stezanja ondje uklonila materijal, ne odbija se. CamCraft svako odbijanje zbog drške ili držača alata ponovno provjerava prema onome što su ranije operacije ostavile, kao što to čini za brze hodove i poniranja. Odbijanje ostaje na snazi za brzi hod, pomak s naginjanjem i prvi pomak ciklusa te svugdje gdje se raniji materijal ne može očitati. Držač alata iznad materijala koji još stoji i dalje se odbija.
-- Ureznik se procjenjuje prema jezgri navoja. Ureznik čiji je korak pregrub da bi ostala jezgra odbija se uz poruku koja to izričito navodi ("tap leaves no thread core" (ureznik ne ostavlja jezgru navoja)).
+- Ureznik se procjenjuje prema jezgri navoja. Ureznik čiji je korak navoja pregrub da bi ostala jezgra odbija se uz poruku koja to izričito navodi ("tap leaves no thread core" (ureznik ne ostavlja jezgru navoja)).
 
 Provjerava se i redoslijed. Ureznik ili glodalo za navoje provjerava se prema pripremku kakav ostavlja program prije njega: rupa koju nijedna ranija operacija tog stezanja nije otvorila dovoljno duboko odbija se uz poruku koja tu rupu imenuje ("the hole at (x, y) is not drilled yet" (rupa na tom položaju još nije izbušena)). Poredajte operacije ovako: zabušivanje, bušenje, zatim glodanje navoja ili urezivanje, i potvrdite to simulacijom.
 
@@ -62,7 +62,7 @@ Prolazna rupa može izlaziti u otvoreni prazni prostor ispod dijela. Kada je svr
 
 ### Simulacija kao provjera
 
-Prije postprocesiranja prođite **Simulate** korak po korak, redoslijedom programa, a pomoću **Deviate** pogledajte gdje je ostao materijal ili gdje je program zarezao u dio. Pogrešan redoslijed često se najprije pokaže ondje: alat koji reže zrak, završni prolaz koji nailazi na debelu stepenicu, svrdlo koje ulazi u neobrađeni materijal.
+Prije postprocesiranja prođite **Simulate** korak po korak, redoslijedom programa, a pomoću **Deviate** pogledajte gdje je ostao materijal ili gdje je program zarezao u dio. Pogrešan redoslijed često se najprije pokaže ondje: alat koji reže zrak, prolaz završne obrade koji nailazi na debelu stepenicu, svrdlo koje ulazi u neobrađeni materijal.
 
 ## Razrađeni primjer
 
@@ -88,7 +88,7 @@ Nakon promjene redoslijeda u pregledniku (ili pomoću `reorder_operation`):
 
 Zašto je drugi redoslijed bolji:
 
-- Poravnavanje gornje plohe premješta se na početak, pa se svaka kasnija dubina mjeri od obrađene gornje plohe.
+- Čeono glodanje premješta se na početak, pa se svaka kasnija dubina mjeri od obrađene gornje plohe.
 - Džep je podijeljen na dva koraka: prvo gruba obrada, zatim završna obrada. Veliki alat uklanja glavninu materijala, a mali samo čisti i obavlja završnu obradu, umjesto da mali alat radi sve.
 - Rupe slijede nakon džepa, pa svrdlo ne prekida stijenka džepa preostala nakon grube obrade, a njegov se doseg provjerava prema površini koja tada postoji.
 - Skošenje dolazi posljednje, nakon što su dovršeni gornja ploha i rubovi džepa koje ono obara, tako da nijedan kasniji prolaz ne ostavlja srh na njemu.
