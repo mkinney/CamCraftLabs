@@ -1,0 +1,56 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "id": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 478,
+    "ok": 386,
+    "other_sense": 84,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "80bbe0b8de544f71",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ae977f0019338907",
+      "term": "cut"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "828e1932ff25ac4c",
+      "term": "cut"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "dd7da52e744c3cb5",
+      "term": "cut"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "edb10cff640d94dc",
+      "term": "cut"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "2ecd4e6451e0a9cb",
+      "term": "cut"
+     },
+     {
+      "page": "milling-machine-simulator-2.md",
+      "hash": "49f7d4e0599b987a",
+      "term": "cut"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "f99626a561f26920",
+      "term": "cut"
+     }
+    ]
+   }
+  }
+ }
+}
