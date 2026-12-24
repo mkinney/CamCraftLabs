@@ -40,7 +40,7 @@ Abra **Setup > Tools** e engada dúas ferramentas de corte do catálogo:
 - **Fresa plana (`EM-0600-4FL`):** diámetro de `6 mm`, raio da esquina de `0 mm`, lonxitude de corte de `15 mm`, diámetro do mango de `8 mm`, `9500 RPM`, avance de `1800 mm/min`. O extremo plano fai o corte do fondo do caixeado e do perfil exterior coa mesma ferramenta. Compare sempre a lonxitude útil de corte co grosor do taboleiro antes de perfilar: aquí, unha lonxitude de corte de `15 mm` supera con marxe o taboleiro de `12 mm`, mentres que un taboleiro de `18 mm` faría que o mango máis ancho, de `8 mm`, apertase contra a parede de material sen cortar e provocaría un rexeitamento por alcance.
 - **Broca (`DR-0600`):** broca helicoidal de `6 mm` (lonxitude de corte de `18 mm`, `7500 RPM`, avance de `620 mm/min`) para os catro buratos de montaxe de `Ø6.2 mm` nas esquinas. A broca helicoidal fai os buratos pasantes antes de que os cortes de fresado solten a peza.
 
-En madeira seca, MDF ou contrachapado, estableza **Coolant = Off** en cada operación para que o posprocesador non active o refrixerante por inundación (`M8`). Consulte [Ferramentas](@/guide/set-up/tools.md) e [Configuracións](@/guide/set-up/setups.md).
+En madeira seca, MDF ou contrachapado, estableza **Coolant = Off** en cada operación para que o posprocesador non active o refrixerante por inundación (`M8`). Consulte [Ferramentas](@/guide/set-up/tools.md) e [Amarres](@/guide/set-up/setups.md).
 
 ## Orde de corte e operacións
 

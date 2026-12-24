@@ -76,7 +76,7 @@ O cargador rexeita un ficheiro, e indica o seu nome, cando unha cor non é `#rrg
 | `tool_model_holder` | Portaferramentas na vista previa 3D da ferramenta, sombreado pola luz |
 | `bad_ink` | Un valor rexeitado ou unha ferramenta de corte que non pode funcionar: texto e contorno |
 | `warn_ink` | Un aviso da ensamblaxe da ferramenta |
-| `mount_axis` | Eixo do husillo da páxina do corpo da ferramenta, e a frecha lonxitudinal do torno |
+| `mount_axis` | Eixe do fuso da páxina do corpo da ferramenta, e a frecha lonxitudinal do torno |
 | `mount_radial` | Frecha radial do torno na páxina do corpo da ferramenta |
 | `mount_tip` | Punto da punta da ferramenta na páxina do corpo da ferramenta |
 | `mount_origin` | Anel da orixe do modelo na páxina do corpo da ferramenta |

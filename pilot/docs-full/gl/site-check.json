@@ -3,11 +3,11 @@
  "languages": {
   "gl": {
    "page_errors": [],
-   "missing": 1,
+   "missing": 0,
    "glossary": {
-    "uses": 6687,
-    "ok": 6265,
-    "other_sense": 410,
+    "uses": 6698,
+    "ok": 6272,
+    "other_sense": 414,
     "violations": [
      {
       "page": "guide/automate/ai.md",

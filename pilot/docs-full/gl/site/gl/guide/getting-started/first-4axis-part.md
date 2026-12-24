@@ -277,7 +277,7 @@ O simulador non mostra o seu prato, as lonxitudes das súas ferramentas nin o se
 2. **Comprobe a porca da pinza fronte ao prato.** A superficie plana A90 é a que chega máis cerca do prato. O centro da súa ferramenta chega a X-1 en Z0.357. Comprobe a folgura da porca nesa posición con 1.5 in de barra fóra das mordazas.
 3. **Comprobe o xiro no máximo de Z.** Leve Z en movemento manual ata arriba (`G53 G0 Z0`) e asegúrese de que a punta da ferramenta e a porca libran a barra, o prato e as mordazas durante unha volta completa de A. A comprobación do xiro de indexado só coñece o bruto e a peza.
 4. **Coñeza a súa posición G30.** Cada cambio de ferramenta vai á posición G30 gardada, e A pode xirar alí. Manteña o Z de G30 gardado no máximo do percorrido e asegúrese de que a ferramenta libra a peza no ángulo A gardado.
-5. **Primeiro, en baleiro.** Suba G54 Z 1 in e execute o programa cun avance baixo e unha corrección de avance rápido baixa, bloque a bloque. Vixíe cada liña `G0 A`.
+5. **Primeiro, en baleiro.** Suba G54 Z 1 in e execute o programa cos axustes manuais (overrides) do avance e do avance rápido baixos, bloque a bloque. Vixíe cada liña `G0 A`.
 6. **Corte.** Despois, devolva G54 Z ao seu sitio e corte a peza. Manteña unha man no botón de pausa do avance (feed hold). En X-0.68 in, mida 0.712 in entre as superficies planas A-90 e A90. En X-0.35 in, mida 0.714 in entre as superficies planas A0 e A180.
 
 <a id="what-the-post-refuses"></a>

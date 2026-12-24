@@ -15,15 +15,77 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. Read 3: a third meaning read by fresh Opus readers, of the segments whose English holds an instruction (see "Read 3" below). Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
+The rule of the run did not ask for read 3. It was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 7 class A in 5157 warning segments (0.14 in 100).
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 1 / 1 (2) | 1 / 0 (1) | not run | 1 / 4 |
-| site/content | 4770 | 4740 | 29 | 25 / 56 (81) | 6 / 15 (20) | not run | 6 / 45 |
+| docs/user-guide | 530 | 530 | 0 | 1 / 1 (2) | 1 / 0 (1) | 0 / 2 (1) | 1 / 4 |
+| site/content | 4770 | 4770 | 0 | 25 / 56 (81) | 6 / 15 (20) | 2 / 23 (21) | 6 / 45 |
+
+The first version of this table had 4740 accepted and 29 still refused for `site/content`. At that commit `status` gave 1
+segment to translate, so only one was open before read 3: `b30797e86b554c70` (3D operations, how a tool that is not
+centre-cutting enters a level). It is translated now, by the agent that ran read 3, and one more reader read it.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs, because that command was refused in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3343 of the
+  5271 segments with words (284 of the user guide, 3059 of the site), in 42 parts of 71 to 81, one reader for each part.
+  Each reader had `rules.md`, the usual Galician shop words and a list of 24 returning errors (from the reports of the other
+  languages, and usual mix-ups of shop terms), and logged for each segment the English words that carry the instruction and
+  the Galician words that carry the same. A script checked that no segment is missing from the logs and that the Galician
+  words are in the text.
+- **Limits of the read:** several readers wrote the log after the read and not during it. The reader of part 8 saw lines of the
+  reports of three other languages about the segment that it named (`f179920751f54150`), so that finding is not independent.
+- **Test of the readers:** a script put 24 faults (a lost "non" or "só", before/after, left/right, must/can and so on) into a
+  copy of 3 parts in which the readers had found nothing. New readers found 23 of 24 and named nothing else. Missed: a lost
+  "só". These faults are plainer than some real ones.
+- **Search after the read:** a script compared all segments, listed or not, for a lost "only", "not", order, side and limit,
+  and looked for the faults that the readers had named in other segments.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 2 | 25 | 24 |
+| Found by the search after read 3 | 2 | 18 | 20 |
+| The 48 changed or new segments, read again by one more reader | 0 | 1 | 1 |
+
+The search also gave 1 reference that did not agree with its heading and 2 spelling errors, all corrected. Each correction was
+compared with the English before it was applied; three got other words than the reader proposed. All went through `plan` and
+`apply`; none was refused. Class A is not above 10, so there was no read 4.
+
+- **A, slug** (`bfb27a34c196a9ac`): the piece that the setup must hold was *tarugo*, a billet. Now *retallo*.
+- **A, "Z offset raised" in a dry run** (`4a054d76f152cba7`) was *corrector*, the offset of one tool. The English does not say
+  which offset, so the text is now *desprazamento (offset)*.
+- **A, overrides** (`3d05c6325b038b38`, `2fa7aa67b84747a9`, from the search): "a low feed and rapid override" was a "low
+  correction", which can mean nearly full speed. Now both overrides are set low.
+- **B, setup** as *configuración* (settings). Now *amarre*. 6 segments, and 5 from the search.
+- **B, edge break** as *rotura* (breakage). Now *matado da aresta*. 6 segments.
+- **B, step budget** (the STEP facet budget) as a limit of *pasos*. Now *facetas STEP*. 3 segments.
+- **B, step marks** as *marcas de graos* (degrees, grains). Now *chanzos*. 2 segments.
+- **B, open cutoff** (wire EDM) as *corte de separación*, which is another cut on the same pages, or *corte aberto*. Now
+  *tronzado aberto*. 5 from the search.
+- **B, spindle** as *husillo* or *cabezal*. Now *fuso*, the glossary word. 5 from the search.
+- **B, work offset** as *desprazamento de traballo*. Now *cero peza*, as on the other pages. 3 from the search. In
+  `610a0f81429c6db1` "the operator's offsets" were tool offsets only.
+- **B, single ones:** a radius range that could be read as its opposite; a machine-part collision narrowed to parts of the
+  machine against each other; an added clause about angled holes; "a zero part offset" that read as the part zero.
+- **Not applied:** the sentence about less certain shop terms in the notice (`e85cc854f8a45345`), which is there on purpose; and
+  *material en exceso* for "stock to leave" (`d5a3c854d7cb1ad4`, `bdc18f8436103800`), the word of the word list and of the
+  guide's own glossary page.
+- **Page errors:** the two references on the Agie page have the words of their headings now.
+
+**For the native reader:** *material en exceso* can read as surplus material; three segments of the 2D page have *material a
+deixar*. A jaw is *gadoupa* or *mordaza*, and the stick-out is *voladizo* or a description.
+
+Not read a third time: the 1928 segments that the script did not list. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -56,7 +118,7 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` 6743a787b30e12c6: "a Slot" is the name of the CamCraft operation, which stays in English; it does not mean the groove. (other sense: slot)
 - `site/content` 8aa7afdb01530c2a: "cuts a longer step short" is an idiom for shortening the step (acurta); it is not a cutting action. (other sense: cut)
 - `site/content` 59f4c74d03f99873: "the part of a slot" means a portion of the slot (a parte dunha rañura), not a workpiece. (other sense: part)
-- `site/content` b28e777358247b65: "verifique" is the correct imperative of the glossary verb "verificar" (c becomes qu), which the checker missed. Separate typo, not changed here: "Rexenéreaa" should be "Rexenérea".
+- `site/content` b28e777358247b65: "verifique" is the correct imperative of the glossary verb "verificar" (c becomes qu), which the checker missed.
 - `site/content` b7afacb6ab3b4ed8: "only part of a solid model's edge loop" means a portion of the loop, not a workpiece, so "nunha parte" is right and "peza" would be wrong; the other "Part" is inside the app label token. (other sense: part)
 - `site/content` addabd4f0399b1e7: "Cross Drill" is the name of an operation in the app and stays in English; the other "drill" is inside a quoted program message that stays in English. (other sense: drill)
 - `site/content` bbb9beec7a18d97f: "Thread" is the name of the Thread operation (next to Bore), not the helical ridge; "rosca" would name the feature, not the operation. (other sense: thread)
@@ -76,11 +138,15 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` c0dfc4d273410842: "any part of the stock" means any portion or area of the stock, not a workpiece; "calquera parte do bruto" is right and "peza" would be wrong. (other sense: part)
 - `site/content` fdf5f766864746be: "verifique" is the formal imperative of the glossary word "verificar" (spelling change c to qu), in the right sense; the checker missed the inflection.
 - `site/content` b88ddbaec3b11ced: part: 'cutting part' is the cutting portion of the tool ('parte cortante'), not a workpiece, so 'peza' would be wrong; taper: 'taper mill' is a tool name, and 'fresa cónica' is the normal adjective form of 'cono', while the nouns 'conicidade' or 'cono' (spindle/holder cone, wire tilt) do not fit the (other sense: part, taper)
+- `site/content` 59b618fed81d4535, 6e075a15e660a388 (read 3): "cut" stands only in "open cutoff", which is "tronzado aberto", and in the wire names Berco Cut and Cobra Cut D. (other sense: cut)
+- `site/content` dba000fe3837f457 (read 3): the offset here is the work offset, "cero peza". (other sense: offset)
+- `site/content` b30797e86b554c70 (read 3): "Offset rings" is the name of a strategy in the app and stays in English. (other sense: offset)
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 552 uses, 499 ok, 49 other sense, 4 violations.
-- `site/content`: 0 page errors, 1 segments missing; glossary: 6687 uses, 6265 ok, 410 other sense, 12 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 552 uses, 499 ok, 49 other sense, 4 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 6698 uses, 6272 ok, 414 other sense, 12 violations.
+- The glossary of these counts is `data/glossary` with `wordlist.tsv` as its `gl.tsv`, as in the first run. Without that file the tool finds no enforced Galician word.
 
 ## Time and tokens
 
@@ -93,4 +159,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | retry | 19 | 76 | 166607 | 318934 | 15633 | 0.85 | 2 |
 | wordlist | 8 | 174 | 850955 | 4367449 | 182877 | 14.04 | 34 |
 
-Wall time: 2026-12-23 19:16 PST to 2026-12-23 20:02 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Read 3 is not in this table: its tokens were not recorded in the same form. Wall time of the first run, without read 3: 2026-12-23 19:16 PST to 2026-12-23 20:02 PST. List price is what the tokens would cost on the API; the run used a subscription.

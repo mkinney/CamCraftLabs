@@ -20,7 +20,7 @@ weight = 4
 
 **Movemento da peza.** O corte libera tensións no material, e o aperte pode deformar unha peza delgada. Desbastar os dous lados antes de facer o acabado de calquera deles, e afrouxar e volver apertar lixeiramente antes dunha pasada de acabado, son formas habituais de deixar que se asente.
 
-**Cando aparece vibración (chatter).** A vibración é autoexcitada: un ton regular e unha superficie ondulada. Cambie unha soa cousa de cada vez: reduza o contacto radial da ferramenta co material, acurte o voladizo, comprobe a suxeición de pezas e despois suba ou baixe un pouco a velocidade de xiro do cabezal (a velocidade que evita unha resonancia atópase probando). Reducir o avance coa mesma velocidade adoita empeoralo, porque a labra queda demasiado fina.
+**Cando aparece vibración (chatter).** A vibración é autoexcitada: un ton regular e unha superficie ondulada. Cambie unha soa cousa de cada vez: reduza o contacto radial da ferramenta co material, acurte o voladizo, comprobe a suxeición de pezas e despois suba ou baixe un pouco a velocidade de xiro do fuso (a velocidade que evita unha resonancia atópase probando). Reducir o avance coa mesma velocidade adoita empeoralo, porque a labra queda demasiado fina.
 
 ## Que fai CamCraft
 

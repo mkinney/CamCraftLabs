@@ -53,7 +53,7 @@ Cada entrada di como usa CamCraft o termo e ten unha ligazón á páxina da guí
 
 **Posprocesador.** Un script `.cps` que converte as operacións no programa NC dun control numérico concreto. Un amarre escolle o seu posprocesador na páxina Post, ou carga un propio con **Load post (.cps)**. Consulte [Posprocesado](@/guide/check-and-post/posting.md#post-processors).
 
-**Fidelidade reducida.** Un modelo STEP importado cunha malla máis grosa da que promete o importador. A páxina do modelo sinálao, e o control previo do programa rexeita posprocesar baseándose en veredictos que non pode garantir ata que o modelo se importe de novo cun orzamento de pasos maior. Consulte [Primeira execución](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Fidelidade reducida.** Un modelo STEP importado cunha malla máis grosa da que promete o importador. A páxina do modelo sinálao, e o control previo do programa rexeita posprocesar baseándose en veredictos que non pode garantir ata que o modelo se importe de novo cun orzamento de facetas STEP maior. Consulte [Primeira execución](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Rexeitamento.** CamCraft négase a realizar unha acción que non pode facer segura. Un posprocesado, un cambio ou unha xeración rexeitados non escriben nada e nomean o motivo; non é un fallo do programa. Consulte [Interpretar un rexeitamento](@/guide/reference/refusals.md).
 

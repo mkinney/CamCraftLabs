@@ -105,7 +105,7 @@ A nota tamén nomea as entalladuras estreitas: unha entalladura pouco profunda o
 
 Monte a **AGIECUT Classic 2S (template)** e configúrea para a máquina instalada. Nos axustes **EDM** da máquina, engada a condición de desbaste `AGIE_QN2` para aceiro de matrices para traballo en frío (material 0001) e fío Berco Cut de 0.25 mm. Estableza o oco de vista previa en 0.005 mm. Use un bruto rectangular dentro do ámbito XY de 350 × 250 mm, coa primeira orixe de traballo, sen rotación, na cara superior do bruto. O oco de vista previa sitúa o fío en CamCraft. O control usa a súa propia tecnoloxía para aplicar o desprazamento ao contorno nominal.
 
-Xere un **Wire Contour** vertical e seleccione **Electroerosión por fío Agie (AgieVision)** en **Post**. Escolla **One program** e un novo directorio de traballo. Estableza **Separation cut length (mm)** en 1.0 para os cortes pechados e en 0 para un corte de separación aberto. O traballo ábrese con cero pasos de erosión. Manteña xuntos os seus ficheiros ISO, SBR e SBL. Revise a calidade efectiva e asigne no control a tecnoloxía TECCUT correspondente. Comprobe o cero de traballo real, o percorrido e os desprazamentos en FORMALCHECK e GRAFICHECK antes de cortar. Nos cortes pechados, comprobe a separación e o apoio de cada peza liberada.
+Xere un **Wire Contour** vertical e seleccione **Electroerosión por fío Agie (AgieVision)** en **Post**. Escolla **One program** e un novo directorio de traballo. Estableza **Separation cut length (mm)** en 1.0 para os cortes pechados e en 0 para un tronzado aberto. O traballo ábrese con cero pasos de erosión. Manteña xuntos os seus ficheiros ISO, SBR e SBL. Revise a calidade efectiva e asigne no control a tecnoloxía TECCUT correspondente. Comprobe o cero de traballo real, o percorrido e os desprazamentos en FORMALCHECK e GRAFICHECK antes de cortar. Nos cortes pechados, comprobe a separación e o apoio de cada peza liberada.
 
 ### Espesor do bruto e desprazamentos en QN2
 
@@ -128,11 +128,11 @@ Unha entalladura cara a dentro pode ser válida se o desprazamento de desbaste c
 
 ### Abertura pasante convexa
 
-En **Geometry**, seleccione todo o bordo superior dunha abertura pasante convexa nunha placa vertical de 20 mm e estableza **Side** en **Die**. Confirme **Freed piece captured** cando o amarre suxeite o tarugo. CamCraft compara o bordo seleccionado coa abertura de altura completa e rexeita un fondo cego, un bordo incompleto ou o bordo exterior da placa.
+En **Geometry**, seleccione todo o bordo superior dunha abertura pasante convexa nunha placa vertical de 20 mm e estableza **Side** en **Die**. Confirme **Freed piece captured** cando o amarre suxeite o retallo. CamCraft compara o bordo seleccionado coa abertura de altura completa e rexeita un fondo cego, un bordo incompleto ou o bordo exterior da placa.
 
 Coloque o burato de enfiado completo de 2 mm dentro da abertura. O movemento de entrada debe chegar a unha parede recta desde dentro da abertura e non tocar as outras paredes. CamCraft comproba a placa que se conserva e o alcance das esquinas co desprazamento de desbaste de 0.245 mm. Unha esquina en escuadra non supera a comprobación de alcance. O traballo indica o lado da matriz, polo que o control aplica o desprazamento cara ao interior da abertura.
 
-### Corte de separación recto e aberto
+### Tronzado aberto recto
 
 En **Geometry**, seleccione unha aresta recta, paralela a X ou a Y, do sólido de altura completa que se conserva e que chegue a caras opostas dun bruto de 20 mm. Escolla **Left** ou **Right** para situar a largura do corte no lado sobrante e desmarque **Start hole stated**. Estableza **Run-out clearance** en 3.6 mm como máximo.
 
@@ -152,13 +152,13 @@ O posprocesador require que os centros, os radios e os puntos finais estean na g
 
 ### Solicitar CCB035 para un punzón
 
-Para un punzón poligonal pechado en aceiro de 20 mm con fío Berco Cut de 0.25 mm, engada a condición de desbaste `AGIE_BERCO_RA035` co mesmo oco de vista previa de 0.005 mm e selecciónea en **Passes**. O traballo solicita **CCB035** con Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm e a opción de velocidade activada. Ábrese con cero pasos de erosión. Con esta condición rexéitanse outros espesores, as aberturas de matriz, os cortes de separación abertos, os grupos de punzóns e os punzóns con arcos DXF.
+Para un punzón poligonal pechado en aceiro de 20 mm con fío Berco Cut de 0.25 mm, engada a condición de desbaste `AGIE_BERCO_RA035` co mesmo oco de vista previa de 0.005 mm e selecciónea en **Passes**. O traballo solicita **CCB035** con Ra 0.35 µm, Te 1.50 µm, Tkm 1.00 µm e a opción de velocidade activada. Ábrese con cero pasos de erosión. Con esta condición rexéitanse outros espesores, as aberturas de matriz, os tronzados abertos, os grupos de punzóns e os punzóns con arcos DXF.
 
 Antes de asignar a tecnoloxía, comprobe que TECCUT mostre `TYPE:VS` e preseleccione `estbca25nsn060b035020`. Comprobe os cinco desprazamentos por orde: 0.234, 0.189, 0.154, 0.139 e 0.129 mm. CamCraft usa o primeiro desprazamento para as súas comprobacións de folgura de desbaste. Deteña o proceso se a tecnoloxía ou os desprazamentos son diferentes. Ra 0.35 µm é o acabado de superficie solicitado.
 
 ### Solicitar Cobra Cut D 0.25 mm para un punzón de 40 mm
 
-Para un punzón poligonal pechado en aceiro de 40 mm con fío Cobra Cut D de 0.25 mm, engada a condición de desbaste `AGIE_COBRA_RA030` (calidade **CCD030**, Ra 0.30 µm, 4 pasadas) ou `AGIE_COBRA_RA070` (calidade **CCD070**, Ra 0.70 µm, 3 pasadas) co mesmo oco de vista previa de 0.005 mm. Tanto a peza como o «work» establecen o fío Cobra. Comprobe os desprazamentos por orde: 0.250, 0.170, 0.145 e 0.135 mm para CCD030; 0.245, 0.165 e 0.140 mm para CCD070. Con estas condicións rexéitanse outros espesores, as aberturas de matriz, os cortes de separación abertos, os grupos de punzóns e os punzóns con arcos DXF.
+Para un punzón poligonal pechado en aceiro de 40 mm con fío Cobra Cut D de 0.25 mm, engada a condición de desbaste `AGIE_COBRA_RA030` (calidade **CCD030**, Ra 0.30 µm, 4 pasadas) ou `AGIE_COBRA_RA070` (calidade **CCD070**, Ra 0.70 µm, 3 pasadas) co mesmo oco de vista previa de 0.005 mm. Tanto a peza como o «work» establecen o fío Cobra. Comprobe os desprazamentos por orde: 0.250, 0.170, 0.145 e 0.135 mm para CCD030; 0.245, 0.165 e 0.140 mm para CCD070. Con estas condicións rexéitanse outros espesores, as aberturas de matriz, os tronzados abertos, os grupos de punzóns e os punzóns con arcos DXF.
 
 ### Inspección nominal para Classic Cut 2S
 

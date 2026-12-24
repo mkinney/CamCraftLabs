@@ -29,7 +29,7 @@ Esta páxina enumera as teclas e os xestos do punteiro que CamCraft ten asignado
 | Copiar a operación seleccionada | Ctrl+C | Cmd+C |
 | Pegar a operación copiada | Ctrl+V | Cmd+V |
 | Eliminar o elemento seleccionado | Delete | Fn+Delete (a tecla de suprimir cara adiante; non comprobado no hardware) |
-| Confirmar un valor escrito (campos de parámetros e de límite de pasos) | Enter | Enter (Return) |
+| Confirmar un valor escrito (campos de parámetros e de límite de facetas STEP) | Enter | Enter (Return) |
 
 Novo, abrir, gardar, posprocesar, saír, copiar, pegar e eliminar non fan nada mentres un campo de texto ten o teclado, de modo que unha letra escrita nunca abre un diálogo. Desfacer e refacer funcionan en todas partes.
 

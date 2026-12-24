@@ -97,13 +97,13 @@ Para deter as actualizacións, prema co botón dereito no modelo no navegador e 
 
 <a id="work-offset"></a>
 
-## Desprazamento de traballo
+## Cero peza
 
-Cada amarre ten un sistema de coordenadas de traballo {{ <icon name="tree-wcs" /> }} propio. G54 a G59 é só a etiqueta que o posprocesador escribe para el. As alturas que se miden desde o desprazamento de traballo len o desprazamento do amarre.
+Cada amarre ten un sistema de coordenadas de traballo {{ <icon name="tree-wcs" /> }} propio. G54 a G59 é só a etiqueta que o posprocesador escribe para el. As alturas que se miden desde o cero peza len o cero peza do amarre.
 
 Na páxina WCS, **Pick markers in viewport** admite os marcadores da caixa, as esquinas da peza e os centros das arestas redondas. Un marcador da caixa ten prioridade cando hai puntos superpostos. Un clic nunha esquina da peza coloca alí a orixe; unha aresta redonda achega o seu centro.
 
-Nun amarre de fresado, a páxina WCS desactiva **Tilt about X (roll)**, **Tilt about Y (pitch)** e os botóns **Turn X+**, **Turn X-**, **Turn Y+** e **Turn Y-**, porque no fresado o corte faise ao longo do eixe Z da máquina e a xeración rexeita un desprazamento de traballo inclinado con respecto a Z. Unha indicación remite a **Part alignment** na páxina Setup, que o que xira é a peza. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** e **Level** seguen activos. **Set origin**, no pé da páxina, a carón de **Close**, aplica a orixe escrita. Nun torno, os campos de inclinación e os seis botóns de xiro seguen activos. Se un desprazamento de traballo de fresado existente xa está inclinado, a páxina advirte de que a xeración o rexeitará: prema **Level** e despois xire a peza con Part alignment.
+Nun amarre de fresado, a páxina WCS desactiva **Tilt about X (roll)**, **Tilt about Y (pitch)** e os botóns **Turn X+**, **Turn X-**, **Turn Y+** e **Turn Y-**, porque no fresado o corte faise ao longo do eixe Z da máquina e a xeración rexeita un cero peza inclinado con respecto a Z. Unha indicación remite a **Part alignment** na páxina Setup, que o que xira é a peza. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** e **Level** seguen activos. **Set origin**, no pé da páxina, a carón de **Close**, aplica a orixe escrita. Nun torno, os campos de inclinación e os seis botóns de xiro seguen activos. Se un cero peza de fresado existente xa está inclinado, a páxina advirte de que a xeración o rexeitará: prema **Level** e despois xire a peza con Part alignment.
 
 Os controis de aliñamento do amarre poden aliñar unha peza a partir de caras, eixes, tres puntos ou a parede dun cilindro. Para un cilindro, escolla **Pick wall**, seleccione a súa parede curva, escolla o eixe de destino e, opcionalmente, o ángulo ou a inversión, e despois escolla **Apply cylinder**. **Place origin** pode usar a caixa do bruto, a caixa do modelo ou un vértice seleccionado e conserva a rotación do WCS. Estes cambios pódense desfacer. MCP ofrece os mesmos comandos de cilindro e de orixe.
 

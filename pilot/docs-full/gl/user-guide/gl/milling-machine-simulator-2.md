@@ -58,7 +58,7 @@ Use primeiro os programas de `docs/tester-kits/horizontal-ab-5axis-mms2/`. Mante
 
 1. Coloque un cubo de 100 mm sobre a mesa, centrado no eixe B. Use unha ferramenta de como máximo 10 mm de diámetro e 80 mm de lonxitude.
 2. En A0 B0, defina G54 no centro da cara superior do cubo. **Para a primeira execución, poña o Y de G54 100 mm máis alto que a cara.** Deste modo, todo se executa 100 mm por riba do cubo.
-3. Execute `indexed_faces.nc` en **bloque a bloque** cunha **corrección baixa de avance e de avance rápido**, se o xogo ten esas funcións. Observe cada bloque antes de iniciar o seguinte.
+3. Execute `indexed_faces.nc` en **bloque a bloque** cos **axustes manuais (overrides) do avance e do avance rápido baixos**, se o xogo ten esas funcións. Observe cada bloque antes de iniciar o seguinte.
 4. Cando a primeira execución saia ben, volva poñer o Y de G54 na cara e execute o programa de novo. Despois execute `tcp_cone.nc` do mesmo xeito.
 
 ## Que comprobar

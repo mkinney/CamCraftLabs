@@ -23,7 +23,7 @@ Unha peza pasa por cinco pasos. Cada paso entrégalle unha cousa ao seguinte.
 | 1. **CAD** | Debuxa a forma. Non sabe nada de ferramentas nin de máquinas. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
 | 2. **CAM** | Define o bruto, o amarre de pezas, as ferramentas e as operacións. Xera a traxectoria da ferramenta e despois comproba que non haxa cortes non desexados na peza nin colisións. | CamCraft | Datos CL (dentro do proxecto), gardados como `.cc` |
 | 3. **Post** | Converte a traxectoria neutra da ferramenta no dialecto de código G dun control: palabras, formato dos números, cabeceira, cambio de ferramenta, refrixerante. | Os posprocesadores `.cps` que CamCraft inclúe | Código G (`.nc` e outras extensións) |
-| 4. **Control** | Le o código G liña a liña e acciona os motores. Cada marca fala o seu propio dialecto e rexeita o que non coñece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa en execución, cos correctores do operario |
+| 4. **Control** | Le o código G liña a liña e acciona os motores. Cada marca fala o seu propio dialecto e rexeita o que non coñece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa en execución, co cero peza e os correctores do operario |
 | 5. **Machine** | Eixes, fuso ou fío, cambiador de ferramentas, mesa xiratoria. O seu tamaño e os seus límites deciden o que é posible. | Tormach, Sienci AltMill, Haas | Labras (ou faíscas) |
 
 CamCraft abrangue os pasos 2 e 3. Un programa CAD abrangue o paso 1. Os pasos 4 e 5 corresponden ao taller: o control vén coa máquina.

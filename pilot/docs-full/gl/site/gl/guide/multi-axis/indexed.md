@@ -70,7 +70,7 @@ Nunha mesa cun só eixe A, este control de plano inclinado alcanza ángulos A de
 
 ## Receita: un burato inclinado, 3+2
 
-A operación Drill (tradeado) de CamCraft non admite inclinación, polo que un burato que non é vertical córtase como un círculo: nunha máquina cun cabezal de inclinación, engada unha operación **Circular** (un caixeado circular arredor dun centro e cun raio indicados), marque **Tilted plane (3+2)**, axuste A e B de modo que o eixe da ferramenta vaia ao longo do burato, coloque a orixe do plano (Plane origin) no punto de entrada do burato e axuste a profundidade. Un ciclo de tradeado en ángulo non está implementado; o corte faise como círculo.
+A operación Drill (tradeado) de CamCraft non admite inclinación, polo que un burato que non é vertical córtase como un círculo: nunha máquina cun cabezal de inclinación, engada unha operación **Circular** (un caixeado circular arredor dun centro e cun raio indicados), marque **Tilted plane (3+2)**, axuste A e B de modo que o eixe da ferramenta vaia ao longo do burato, coloque a orixe do plano (Plane origin) no punto de entrada do burato e axuste a profundidade. Un ciclo de tradeado en ángulo non está implementado.
 
 ## Sen implementar
 

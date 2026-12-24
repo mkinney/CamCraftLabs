@@ -62,7 +62,7 @@ A peza en bruto é unha caixa, un cilindro ou un sólido creado a partir do mode
 
 - Os ángulos son graos en todas partes: ficheiros de datos da máquina, percorridos xiratorios e palabras do programa.
 - O vector `axis` dun eixe xiratorio dá a súa dirección, e o signo do vector é o seu sentido: `[1, 0, 0]` significa que un A positivo xira a ferramenta arredor de +X segundo a regra da man dereita, con respecto á peza. Unha máquina que xira no sentido contrario indica `[-1, 0, 0]`, e o posprocesador Tormach cambia para ela o signo das súas palabras A.
-- Os posprocesadores de torno (Fanuc Lathe, Tormach lathe) usan X en **diámetro**: a palabra X é o dobre do raio desde o eixe do husillo, no plano G18 (ZX).
+- Os posprocesadores de torno (Fanuc Lathe, Tormach lathe) usan X en **diámetro**: a palabra X é o dobre do raio desde o eixe do fuso, no plano G18 (ZX).
 
 ## Erros habituais
 

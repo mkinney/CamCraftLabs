@@ -116,7 +116,7 @@ As pezas de proba son valiosas: as formas reais atopan erros reais. Se deseña p
 2. **Se falta a súa máquina CNC**, abra unha incidencia (ou pregunte en Discord) co título `Machine: <make model>` e indique:
    - o control e a súa versión (por exemplo «Mach3», «LinuxCNC 2.9», «Fanuc 0i-MF»);
    - o percorrido en X, Y e Z, e se traballa en polgadas ou en mm;
-   - o intervalo de velocidades de rotación do cabezal, se ten cambiador de ferramentas ou se o cambio é manual, o refrixerante e o palpador;
+   - o intervalo de velocidades de rotación do fuso, se ten cambiador de ferramentas ou se o cambio é manual, o refrixerante e o palpador;
    - os ceros peza que usa (G54...);
    - un programa curto que se saiba que o control acepta, escrito por vostede a man ou tirado do manual do control.
 3. **O primeiro corte é un corte en baleiro.** Execute cada programa novo por riba da peza (ou no simulador do control) antes de cortar metal ou madeira, e informe do que fixo o control: alarmas, a liña na que parou e calquera cousa inesperada.
