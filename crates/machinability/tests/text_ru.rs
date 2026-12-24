@@ -109,6 +109,7 @@ fn a_text_keeps_the_meaning_that_the_review_corrected() {
             "деформированная",
             "мягкой обработки",
         ),
+        ("corner.sharp.what", "направление: {axis}", "вдоль"),
         ("hole.through", "исправлений.", "материал под дном имеет {"),
     ];
     let all = texts();
@@ -250,6 +251,17 @@ fn the_headline_is_a_sentence() {
     assert!(clean(1).contains("достижимы за 1 установку (верх)."));
     assert!(clean(2).contains("достижимы за 2 установки (верх, верх)."));
     assert!(clean(5).contains("достижимы за 5 установок ("));
+}
+
+/// The code writes the label of a coolant in lower case, which an abbreviation (СОЖ) does not bear.
+#[test]
+fn a_coolant_label_has_no_abbreviation() {
+    for (id, _) in CATALOGS.english {
+        if id.starts_with("coolant.label.") {
+            let text = CATALOGS.own("ru", id).unwrap_or_default();
+            assert!(!text.is_empty() && !text.contains("СОЖ"), "{id}: {text}");
+        }
+    }
 }
 
 /// A count in the instrumental: `с 1 сгибом`, `с 2 сгибами`, `с 5 сгибами`.
