@@ -81,7 +81,8 @@ def words(rows: list[dict], meaning: str) -> list:
 
 def load(root: Path = dl.ROOT) -> dict:
     """{langs: {code: [name, own name, terms with a word, with a good source, checked]}, terms: [[term, meaning,
-    {code: words}]], cites: {source id: citation}}."""
+    {code: words}]], cites: {source id: citation}}. Every term of the term files is there, also one with no word in
+    any language ({}): there a native speaker can help most (CamCraftLabs#1243)."""
     folder = root / "data" / "glossary"
     terms = [r for name in TERM_FILES for r in termbase.tsv(str(folder / name))]
     entries = {r["term"]: [r["term"], r["meaning"], {}] for r in terms}
@@ -106,14 +107,18 @@ def load(root: Path = dl.ROOT) -> dict:
                 best.append(found[0][1])
         name = {"no": "Norsk", "pt": "Português"}.get(lang, own)
         langs[lang] = [NAMES[lang], name, len(best), sum(g >= GOOD for g in best), sum(g == NATIVE for g in best)]
-    shown = [e for e in entries.values() if e[2]]  # a term with no word in any language would be an empty row
-    used = {src.split(" ")[0] for _, _, by in shown for ws in by.values() for w in ws for src, _ in w[2]}
+    used = {src.split(" ")[0] for _, _, by in entries.values() for ws in by.values() for w in ws for src, _ in w[2]}
     cites = {r["id"]: r["citation"] for name in SOURCE_FILES for r in termbase.tsv(str(folder / name)) if r["id"] in used}
     for f in sorted(folder.glob("*-web-sources.tsv")):  # one list per language (CamCraftLabs#1223)
         # No address here: check_site.py lets no unknown host on the site. The file has it, with the licence.
         cites.update((r["id"], f"{r['citation']} [read {r['read']}; address and licence: {r['id']} in {f.name}]")
                      for r in termbase.tsv(str(f)) if r["id"] in used)
-    return {"langs": langs, "terms": shown, "cites": cites}
+    return {"langs": langs, "terms": list(entries.values()), "cites": cites}
+
+
+def open_terms(data: dict) -> list[str]:
+    """The terms that have no word in any language yet. glossary.js counts them in the same way."""
+    return [t for t, _, by in data["terms"] if not any(w[0] for ws in by.values() for w in ws)]
 
 
 def script(data: dict) -> str:

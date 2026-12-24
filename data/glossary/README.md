@@ -66,7 +66,7 @@ Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko
 `<lang>-books.tsv`, and a Wikidata or catalog file where one exists.
 
 All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
-file says where it comes from).
+file says where it comes from). Words are in lower case, by the rules of each language: [capitals.md](capitals.md).
 
 ## Product terms ([sense guide](product-terms.md))
 
