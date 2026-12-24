@@ -38,6 +38,9 @@ on:
       - "pilot/docs-i18n/**"
       - "pilot/scbook/**"
       - "pilot/docs-full/**"
+      # The note on shop terms with no source is counted from the glossary (CamCraftLabs#1223).
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "support/**"
       - "data/support/**"
   workflow_dispatch:

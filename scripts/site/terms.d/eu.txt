@@ -1,0 +1,1 @@
+Hizkuntza honetako tailerreko terminoak oraindik ez dira iturri batekin egiaztatu (liburu bat, datu-base terminologiko bat, makina-fabrikatzaile baten eskuliburu bat edo jatorrizko hiztun bat). Oraingoz iturria duten terminoak: {n} / {total}.
