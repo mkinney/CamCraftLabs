@@ -3,7 +3,8 @@
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
 //! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
 //! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`),
-//! or the width of a bar that is thinner the other way (`bar`).
+//! one to the round in the corner of two walls (`root_rounds`), or the width of a bar that is
+//! thinner the other way (`bar`).
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -166,8 +167,9 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .collect()
 }
 
-/// The faces that are no main wall: the marked flow `leaders`, the bosses and the ribs.
-fn no_wall(p: &Part, leaders: &[usize]) -> BTreeSet<usize> {
+/// The faces that are no main wall: the marked flow `leaders`, the bosses, the ribs and the rounds
+/// in the corner of two walls.
+fn no_wall(p: &Part, leaders: &[usize], nominal: f64) -> BTreeSet<usize> {
     let mut out_of_it: BTreeSet<usize> = leaders.iter().copied().collect();
     for b in p.bosses {
         out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
@@ -175,6 +177,7 @@ fn no_wall(p: &Part, leaders: &[usize]) -> BTreeSet<usize> {
     for r in crate::ribs::find(p.brep, p.field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
+    out_of_it.extend(crate::round_radius::root_rounds(p.brep, nominal));
     out_of_it
 }
 
@@ -184,7 +187,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     let nominal = rim::nominal(field).unwrap_or(p.nominal);
     let top = crate::walls::thick_limit(rules, field, nominal)?;
     let pad = rules.limit(RULE, "pad_area_share")?;
-    let out_of_it = no_wall(p, leaders);
+    let out_of_it = no_wall(p, leaders, nominal);
     let pairs = solid::pairs(p, nominal);
     // (sample, thickness, the point across the wall), without the heights of rims and ledges.
     let walls: Vec<(usize, f64, V)> = (0..field.samples.len())
@@ -284,7 +287,7 @@ pub fn check(
     // Only a part with a finding is asked for the widths of its bars: leaving them out can take a
     // finding away or correct its range, and gives none to a part that had none. The regions are
     // made with them: the ball that shows a wall may sit at a sample on the side of the bar.
-    let skip = no_wall(p, leaders);
+    let skip = no_wall(p, leaders, nominal);
     regions = bar::without_widths(regions, p, &skip);
     if over(&regions).is_none() {
         // The widths were all that told of a step: ask every bar how thick it is before the finding
