@@ -1,7 +1,8 @@
 //! The texts of the mold findings by id, in the user's language (CamCraftLabs#711), on the lookup
-//! that the plugins' own catalogs use (`findings::catalog`). English (catalog/en.rs) is the only
-//! catalog so far; a new language is one more file like it and one more line in [`CATALOGS`], and
-//! a text that it does not have yet stays English. (`text` is the check of molded lettering.)
+//! that the plugins' own catalogs use (`findings::catalog`). English is catalog/en.rs. Another
+//! language is a file locales/<tag>.json (CamCraftLabs#1107), which build.rs collects; it holds the
+//! texts of the data files too, and a text that it does not have stays English. scripts/plugin-text/translate.py
+//! makes and checks these files. (`text` is the check of molded lettering.)
 //!
 //! The texts of the checks move here a file at a time: tests/catalog.rs lists the files whose
 //! texts are still in the code, and refuses a text in the code of every other file.
@@ -16,11 +17,17 @@ use std::fmt::Display;
 
 mod en;
 mod order;
+mod locales {
+    include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+}
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[],
+    others: locales::LOCALES,
 };
+
+/// The languages of locales/, as (tag, the language's own name): what a page offers.
+pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
 
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form. The
 /// language is the one of the machinability texts, so that a report is in one language.

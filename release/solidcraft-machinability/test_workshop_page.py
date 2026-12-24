@@ -1,5 +1,5 @@
 """Tests of the Workshop's About page of each plugin, docs/workshop.md (CamCraftLabs#708, #742): the
-check that workshop.py makes of it, and the three pages of the reviewed templates. Original tests.
+check that workshop.py makes of it, and the pages of the reviewed templates. Original tests.
 """
 
 import os
@@ -122,8 +122,9 @@ class Templates(unittest.TestCase):
             self.assertLess(len(text.splitlines()), 100, plugin_id)
             parts = re.split(r"(?m)^## ", text)
             intro, sections = parts[0], parts[1:]
-            # The intro paragraph says where the button is, and is followed by the cover only.
-            self.assertIn("tab", intro, plugin_id)
+            # The intro paragraph says where the button is (an importer has none: it says how to open a
+            # file), and is followed by the cover only.
+            self.assertIn({"nc2sc": "**File > Open**"}.get(plugin_id, "tab"), intro, plugin_id)
             self.assertEqual([rel for _, rel in PICTURE.findall(intro)], [workshop.COVER], plugin_id)
             names = [s.split("\n", 1)[0] for s in sections]
             self.assertEqual(names[-2:], ["Install", "More"], plugin_id)

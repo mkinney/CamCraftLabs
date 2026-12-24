@@ -199,6 +199,32 @@ impl Skins {
         run
     }
 
+    /// The skins reached from `first` (outward normal `n`) over shared edges, without passing
+    /// `across`, that lean against `n`: a taper that leads up to `first` with the roundings at its
+    /// ends, whichever way the pull is.
+    pub(super) fn leaning_run(
+        &self,
+        mesh: &Mesh,
+        (first, n): (usize, V),
+        across: usize,
+    ) -> BTreeSet<usize> {
+        let leans = |h: usize| {
+            self.tris(mesh, h)
+                .any(|t| dot(t.n, n) > ALONG && dot(t.n, n) < SAME_WAY)
+        };
+        let mut run = BTreeSet::new();
+        let mut todo = vec![first];
+        while let Some(at) = todo.pop() {
+            for h in self.beside(at) {
+                if h != first && h != across && !run.contains(&h) && leans(h) {
+                    run.insert(h);
+                    todo.push(h);
+                }
+            }
+        }
+        run
+    }
+
     /// The direction in the plane square to `n` of the outline edge of `skin` nearest to `p`; None
     /// when the skin has no outline or that edge runs along `n`.
     fn along_the_edge(&self, skin: usize, p: V, n: V) -> Option<V> {
@@ -226,7 +252,7 @@ impl Skins {
     }
 
     /// The least width as `width` gives it, with the ends of each chord as `ends` changes them: it
-    /// gets the direction and the two ends.
+    /// gets the direction and the two ends, and makes no chord shorter.
     pub(super) fn width_over(
         &self,
         mesh: &Mesh,
@@ -247,9 +273,10 @@ impl Skins {
         for k in 0..WIDTH_DIRECTIONS {
             let a = (k as f64) * std::f64::consts::PI / WIDTH_DIRECTIONS as f64;
             let d = add(scale(e1, a.cos()), scale(e2, a.sin()));
-            if let Some((lo, hi)) = self.chord(mesh, skin, p, d).map(|c| ends(d, c))
-                && least.is_none_or(|l| hi - lo < l.0)
-            {
+            // `ends` makes no chord shorter: one no shorter than the least is not asked for.
+            let shorter = |c: &(f64, f64)| least.is_none_or(|l: Width| c.1 - c.0 < l.0);
+            let chord = self.chord(mesh, skin, p, d).filter(shorter);
+            if let Some((lo, hi)) = chord.map(|c| ends(d, c)).filter(shorter) {
                 least = Some((hi - lo, d, (lo, hi)));
             }
         }

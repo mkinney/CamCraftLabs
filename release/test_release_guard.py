@@ -19,8 +19,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from release_rules import (  # noqa: E402
-    GUARD, MACHINABILITY, NCLINT, SOURCE, SOURCE_REPO, all_workflows, can_write, checkout_repositories, code, jobs,
-    named, needs_of, plugin_workflows, problems, read, run_block,
+    GUARD, MACHINABILITY, NCLINT, OTHER_SOURCES, SOURCE, SOURCE_REPO, all_workflows, can_write,
+    checkout_repositories, code, jobs, named, needs_of, plugin_workflows, problems, read, run_block, source_of,
 )
 
 
@@ -128,12 +128,29 @@ class Layout(unittest.TestCase):
 
     def test_every_release_workflow_keeps_the_rules(self):
         for path in plugin_workflows():
-            self.assertEqual(problems(read(path), plugin=True), [], path)
+            self.assertEqual(problems(read(path), plugin=True, source_repo=source_of(path)), [], path)
         self.assertEqual(problems(read(NCLINT), plugin=False), [], NCLINT)
 
     def test_the_plugin_source_checkout_names_this_repository(self):
         for path in plugin_workflows():
             self.assertIn(f"          repository: {SOURCE_REPO}\n", read(path))
+
+    def test_only_nc2sc_has_another_source_and_its_workflow_checks_out_just_the_two(self):
+        # CamCraftLabs#1166. The other plugins' workflows name CamCraftLabs alone.
+        self.assertEqual(OTHER_SOURCES, {"solidcraft-nc2sc": "mkinney/nc2sc"})
+        others = [path for path in plugin_workflows() if source_of(path) != SOURCE_REPO]
+        self.assertEqual(len(others), 1)
+        text = read(others[0])
+        self.assertEqual(checkout_repositories(text), ["mkinney/nc2sc", SOURCE_REPO])
+        # Held to the rule of the other plugins, or with a third repository, it fails.
+        self.assertIn(f"checkouts of other repositories: ['mkinney/nc2sc', '{SOURCE_REPO}']",
+                      problems(text, plugin=True))
+        wrong = text.replace("repository: mkinney/nc2sc\n", "repository: someone/nc2sc\n")
+        self.assertIn(f"checkouts of other repositories: ['someone/nc2sc', '{SOURCE_REPO}']",
+                      problems(wrong, plugin=True, source_repo="mkinney/nc2sc"))
+        # The other plugins may not take their code from nc2sc.
+        labs = read(MACHINABILITY).replace(f"repository: {SOURCE_REPO}\n", "repository: mkinney/nc2sc\n")
+        self.assertIn("checkouts of other repositories: ['mkinney/nc2sc']", problems(labs, plugin=True))
 
 
 class Checker(unittest.TestCase):
@@ -264,6 +281,12 @@ class SourceStep(unittest.TestCase):
     """The plugin workflows' source.toml step, run on a few source.toml files."""
 
     COMMIT = "0123456789abcdef0123456789abcdef01234567"
+    LABS = "89abcdef0123456789abcdef0123456789abcdef"
+
+    def toml(self, path, repo=None, commit=COMMIT, labs=LABS):
+        """A source.toml for the workflow `path`; nc2sc's has the CamCraftLabs commit too."""
+        text = f'repository = "{repo or source_of(path)}"\ncommit = "{commit}"\n'
+        return text if source_of(path) == SOURCE_REPO or labs is None else text + f'labs_commit = "{labs}"\n'
 
     def run_source(self, path, toml):
         script = run_block(named(jobs(read(path))["build"], SOURCE))
@@ -276,24 +299,44 @@ class SourceStep(unittest.TestCase):
             got = read(out) if os.path.exists(out) else ""
         return r, got
 
-    def test_this_repository_passes(self):
+    def test_the_plugins_own_source_passes(self):
         for path in plugin_workflows():
-            r, got = self.run_source(path, f'repository = "{SOURCE_REPO}"\ncommit = "{self.COMMIT}"\n')
+            r, got = self.run_source(path, self.toml(path))
             self.assertEqual(r.returncode, 0, f"{path}: {r.stderr}")
-            self.assertEqual(got, f"commit={self.COMMIT}\n")
+            labs = "" if source_of(path) == SOURCE_REPO else f"labs_commit={self.LABS}\n"
+            self.assertEqual(got, f"commit={self.COMMIT}\n{labs}")
 
     def test_another_repository_is_refused(self):
         for path in plugin_workflows():
-            for repo in ("someone/CamCraftLabs", "mkinney/CamCraftLabs-fork", "mkinney/camcraftlabs"):
-                r, got = self.run_source(path, f'repository = "{repo}"\ncommit = "{self.COMMIT}"\n')
+            own = source_of(path)
+            wrong = {"someone/CamCraftLabs", "mkinney/CamCraftLabs-fork", "mkinney/camcraftlabs", SOURCE_REPO,
+                     "mkinney/nc2sc", "someone/nc2sc", "mkinney/nc2sc-fork", "mkinney/NC2SC"} - {own}
+            for repo in sorted(wrong):
+                r, got = self.run_source(path, self.toml(path, repo))
                 self.assertNotEqual(r.returncode, 0, f"{path}: {repo}")
-                self.assertIn("repository must be mkinney/CamCraftLabs", r.stderr)
+                self.assertIn(f"repository must be {own}", r.stderr)
                 self.assertEqual(got, "")
 
-    def test_the_template_source_toml_names_this_repository(self):
+    def test_a_commit_that_is_not_a_full_one_is_refused(self):
+        for path in plugin_workflows():
+            for bad in ("0" * 40, self.COMMIT[:12], "main", "v0.1.0", self.COMMIT.upper(), ""):
+                r, got = self.run_source(path, self.toml(path, commit=bad))
+                self.assertNotEqual(r.returncode, 0, f"{path}: {bad}")
+                self.assertIn("source.toml: set commit to the full", r.stderr)
+                self.assertEqual(got, "")
+
+    def test_nc2sc_needs_the_full_camcraftlabs_commit_too(self):
+        path = next(p for p in plugin_workflows() if source_of(p) != SOURCE_REPO)
+        for bad in (None, "0" * 40, self.LABS[:12], "main"):
+            r, got = self.run_source(path, self.toml(path, labs=bad))
+            self.assertNotEqual(r.returncode, 0, bad)
+            self.assertIn("set labs_commit to the full CamCraftLabs commit", r.stderr)
+            self.assertEqual(got, "")
+
+    def test_the_template_source_toml_names_the_plugins_source(self):
         for path in plugin_workflows():
             repo = os.path.dirname(os.path.dirname(os.path.dirname(path)))
-            self.assertIn(f'repository = "{SOURCE_REPO}"', read(os.path.join(repo, "source.toml")))
+            self.assertIn(f'repository = "{source_of(path)}"', read(os.path.join(repo, "source.toml")))
 
 
 if __name__ == "__main__":
