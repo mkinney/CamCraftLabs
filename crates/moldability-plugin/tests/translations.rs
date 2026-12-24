@@ -174,6 +174,54 @@ fn the_compiled_catalogs_are_the_files_and_a_missing_text_is_english() {
     }
 }
 
+/// The names of the angles that a formula of `text` takes: `sin(angle)`, `tan(angle)`.
+fn angles(text: &str) -> BTreeSet<&str> {
+    let of = |function| text.split(function).skip(1);
+    ["sin(", "cos(", "tan("]
+        .into_iter()
+        .flat_map(of)
+        .filter_map(|rest| rest.split_once(')'))
+        .map(|(name, _)| name)
+        .collect()
+}
+
+#[test]
+fn a_formula_names_its_angle_with_one_word() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        let own = angles(entry["text"].as_str().unwrap_or_default());
+        if own.len() != angles(en).len() {
+            wrong.push(format!("{at}: {id}: {own:?} for {:?}", angles(en)));
+        }
+    });
+    assert_none(wrong);
+}
+
+/// A machine's name can have any gender in German (`Spritzgießgerät`, `Spritzgießmaschine`), so the
+/// article belongs to a word of the sentence: `die Maschine {machine}`.
+#[test]
+fn german_puts_no_article_before_the_name_of_a_machine() {
+    let mut wrong = Vec::new();
+    each(|at, id, en, entry| {
+        let text = entry["text"].as_str().unwrap_or_default();
+        let name = if en.contains("{name} ({machine})") {
+            "{name}"
+        } else {
+            "{machine}"
+        };
+        let before = text.split(name).next().unwrap_or_default();
+        let word = before.split_whitespace().last().unwrap_or_default();
+        let articles = ["der", "die", "das", "dem", "den", "des"];
+        if at.ends_with("/de")
+            && en.contains("{machine}")
+            && articles.contains(&word.to_lowercase().as_str())
+        {
+            wrong.push(format!("{at}: {id}: {text}"));
+        }
+    });
+    assert_none(wrong);
+}
+
 /// A message that tells the user to press a button names it by the label of that button.
 #[test]
 fn a_message_names_a_button_by_its_label() {

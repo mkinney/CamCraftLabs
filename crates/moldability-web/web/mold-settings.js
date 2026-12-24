@@ -35,18 +35,25 @@ export function materialsOf(choices, process, before) {
 }
 
 // The line under the count of findings: what was checked, with which settings.
-export function summaryText(check, reader, stl) {
+export const summaryText = (check, reader, stl) => summaryParts(check, reader, stl).map((p) => p.text).join("");
+
+// The same line in pieces, [{text, own}]: `own` is a text of the checker, in the chosen language; the
+// others are the page's English (CamCraftLabs#1107).
+export function summaryParts(check, reader, stl) {
   const size = check.bbox_size.map((x) => x.toFixed(1)).join(" x ");
   const wall = check.nominal_wall === null ? "not measured" : `${check.nominal_wall.toFixed(2)} mm`;
   const kinds = Object.entries(reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ");
   const unit = { 1: "millimetres", 25.4: "inches", 1000: "metres" }[reader.mm_per_unit] ?? `units of ${reader.mm_per_unit} mm`;
   const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const press = check.press ? ` ${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
-  // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
-  const raised = check.parting_note ? ` ${check.parting_note}` : "";
-  const read = stl ? `Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : `The file is in ${unit}; shown in mm.`;
-  return (
-    `Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}.${raised} ` +
-    `Nominal wall ${wall}. Part size ${size} mm. ${read} Faces: ${reader.faces} (${kinds}).${press}`
-  ).replace(/ {2,}/g, " ");
+  const press = check.press ? `${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
+  const read = stl ? ` Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : ` The file is in ${unit}; shown in mm.`;
+  const page = (text) => ({ text, own: false });
+  const checker = (text) => (text ? [page(" "), { text: text.trim().replace(/ {2,}/g, " "), own: true }] : []);
+  return [
+    page(`Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}.`),
+    // Why the default plane is not at the part's lowest point (CamCraftLabs#971).
+    ...checker(check.parting_note),
+    page(` Nominal wall ${wall}. Part size ${size} mm.${read} Faces: ${reader.faces} (${kinds}).`),
+    ...checker(press),
+  ];
 }

@@ -87,6 +87,28 @@ fn turns(i: usize, settings: usize, all: bool) -> Vec<(usize, usize)> {
     vec![(0, i % tags), (1 + i % (settings - 1), (i + 1) % tags)]
 }
 
+/// The note for molded lettering names the worst severity of the findings that it stands for, in
+/// the language of the note.
+#[test]
+fn the_worst_severity_of_the_lettering_note_is_in_its_language() {
+    let brep = parts()
+        .into_iter()
+        .find_map(|(name, brep)| (name == "boss_dots_low").then_some(brep))
+        .expect("boss_dots_low");
+    let why = |tag| {
+        let check = || mold::check("part", &brep, &Settings::default()).expect("a check");
+        let found = with_language(tag, check).report.findings;
+        let note = found.into_iter().find(|f| f.rule_id == "MOLD-TEXT");
+        note.expect("a MOLD-TEXT note").why.text
+    };
+    let english = why("en");
+    assert!(english.contains(", worst costly: "), "{english}");
+    for (tag, _) in LANGUAGES {
+        let own = why(tag);
+        assert!(!own.contains("costly"), "{tag}: {own}");
+    }
+}
+
 #[test]
 fn a_language_changes_no_finding() {
     let (parts, settings) = (parts(), settings());
