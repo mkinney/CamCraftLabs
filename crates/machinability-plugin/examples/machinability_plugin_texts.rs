@@ -1,7 +1,7 @@
 //! Prints every English text of the plugin as JSON, `[{"id", "english"}]`, for the translation tool
 //! (scripts/plugin-text/catalog_jobs.py, CamCraftLabs#1106).
 //!
-//! `cargo run -q -p machinability-plugin --example texts`
+//! `cargo run -q -p machinability-plugin --example machinability_plugin_texts`
 //! Provenance: our own code.
 
 fn main() {

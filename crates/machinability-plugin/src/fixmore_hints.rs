@@ -7,6 +7,7 @@
 
 use crate::list::FixLines;
 use machinability::holefix;
+use machinability::text::full_stop;
 
 /// The longest line, in bytes.
 pub const LINE_BYTES: usize = 300;
@@ -17,7 +18,7 @@ pub fn fix_lines(offers: &[holefix::Offer]) -> Vec<FixLines> {
     let mut out: Vec<FixLines> = Vec::new();
     for o in offers {
         let line = if o.ok {
-            format!("{}: {}.", o.title, o.text)
+            format!("{}: {}{}", o.title, o.text, full_stop())
         } else {
             crate::text::tf("fix.not_here", &[("fix", &o.title), ("why", &o.text)])
         };
