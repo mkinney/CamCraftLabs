@@ -31,8 +31,6 @@ const NO_TEXTS: [(&str, &str); 12] = [
     ("material_list.rs", "Titanium and nickel alloys"),
     ("material_list.rs", "Plastics"),
     ("material_list.rs", "Wood and composites"),
-    // The assertion of the unit tests of src/text.rs: the forms table of CamCraftLabs#1106.
-    ("text.rs", "`{id}` counts but is not in COUNTED"),
 ];
 
 /// Every literal of the crate's code as (file, line, literal), without its unit tests.

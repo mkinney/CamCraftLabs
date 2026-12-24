@@ -111,27 +111,23 @@ pub fn tn(
 ) -> String {
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    let language = language();
-    let id = if let Some(row) = COUNTED.iter().find(|row| row.3 == other) {
-        let form = match plural::form(language, n) {
-            plural::Form::Few => row.1,
-            plural::Form::Many => row.2,
-            _ => "",
-        };
-        // A catalog without the form keeps the other text, so a partial translation stays readable.
-        if !form.is_empty() && CATALOGS.own(language, form).is_some() {
-            form
-        } else if plural::is_one(language, n) {
-            one
-        } else {
-            other
-        }
-    } else if plural::is_one(language, n) {
-        one
-    } else {
-        other
-    };
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
+    let id = plural::pick(&CATALOGS, language(), n, forms);
     tf(id, &all)
+}
+
+/// The text for a list of `n` things that `args` names one by one: one thing has `one`, and more
+/// are plural in every language, 21 too (Russian `21 замечание`, but `замечания 1, 2, ...`).
+pub fn tlist(
+    (one, other): (&'static str, &'static str),
+    n: usize,
+    args: &[(&str, &dyn Display)],
+) -> String {
+    let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
+    all.extend_from_slice(args);
+    let one_thing = plural::is_one(language(), n);
+    tf(if one_thing { one } else { other }, &all)
 }
 
 /// An error about the dialog field or parameter `field`.

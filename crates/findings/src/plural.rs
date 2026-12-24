@@ -8,6 +8,7 @@
 //! and `many` texts in its catalog.
 //! Provenance: our own code, after the public plural rules of Unicode CLDR for `fr`, `ro` and `ru`.
 
+use crate::catalog::Catalogs;
 use std::borrow::Cow;
 use std::fmt::Display;
 
@@ -61,7 +62,33 @@ pub fn form(language: &str, n: usize) -> Form {
     }
 }
 
-/// True when `n` things take the form `x.one` in `language`.
+/// The id of the text for `n` things, from the ids `(one, few, many, other)` of a counting text:
+/// the form of the language, when its catalog holds that text. A catalog without it keeps one for
+/// 1 and other for the rest, so a partial translation stays readable.
+pub fn pick(
+    catalogs: &Catalogs,
+    language: &str,
+    n: usize,
+    (one, few, many, other): (&'static str, &'static str, &'static str, &'static str),
+) -> &'static str {
+    if is_one(language, n) {
+        return one;
+    }
+    let id = match form(language, n) {
+        Form::One => one,
+        Form::Few => few,
+        Form::Many => many,
+        Form::Other => other,
+    };
+    if catalogs.own(language, id).is_some() {
+        id
+    } else {
+        other
+    }
+}
+
+/// True when `n` things are one thing in `language` (in French, none too). A Russian 21 takes the
+/// text `x.one` as a number, but is no single thing: see [`form`] and [`pick`].
 pub fn is_one(language: &str, n: usize) -> bool {
     n == 1 || (n == 0 && language == "fr")
 }
@@ -102,8 +129,8 @@ pub fn counted<'a>(
 
 #[cfg(test)]
 mod tests {
-    use super::{Form, counted, form, form_base, has_forms, is_one};
-    use crate::catalog::fill;
+    use super::{Form, counted, form, form_base, has_forms, is_one, pick};
+    use crate::catalog::{Catalogs, Entries, fill};
 
     fn holes(language: &str, id: &str, n: &str) -> String {
         let args: [(&str, &dyn std::fmt::Display); 1] = [("n", &n)];
@@ -151,6 +178,43 @@ mod tests {
         }
         for n in [0, 5, 11, 12, 14, 20, 25, 100, 111, 112, 114] {
             assert_eq!(form("ru", n), Form::Many, "{n}");
+        }
+    }
+
+    #[test]
+    fn a_count_takes_the_text_of_its_form_and_a_partial_catalog_stays_readable() {
+        const EN: Entries = &[("a.one", "one"), ("a.other", "other")];
+        const ALL: Entries = &[
+            ("a.few", "x"),
+            ("a.many", "x"),
+            ("a.one", "x"),
+            ("a.other", "x"),
+        ];
+        const SOME: Entries = &[("a.other", "x")];
+        let of = |others, language, n| {
+            let catalogs = Catalogs {
+                english: EN,
+                others,
+            };
+            pick(
+                &catalogs,
+                language,
+                n,
+                ("a.one", "a.few", "a.many", "a.other"),
+            )
+        };
+        for (n, id) in [
+            (1, "a.one"),
+            (2, "a.few"),
+            (5, "a.many"),
+            (11, "a.many"),
+            (21, "a.one"),
+            (22, "a.few"),
+        ] {
+            assert_eq!(of(&[("ru", ALL)], "ru", n), id, "{n}");
+            let part = if n == 1 { "a.one" } else { "a.other" };
+            assert_eq!(of(&[("ru", SOME)], "ru", n), part, "{n}");
+            assert_eq!(of(&[("de", ALL)], "de", n), part, "{n}");
         }
     }
 

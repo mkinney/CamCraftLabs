@@ -215,30 +215,22 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
 ];
 
 /// The id of the text for the number `n`: the form of the language when its catalog holds it
-/// (`findings::plural`), else the `one` or `other` id of the caller.
+/// (`findings::plural`), else the `one` or `other` id of the caller. For a text that shows a list
+/// and not the number, see [`faces`].
 pub(crate) fn one_or(n: usize, one: &'static str, other: &'static str) -> &'static str {
-    let language = language();
-    if let Some(row) = COUNTED.iter().find(|row| row.3 == other) {
-        let form = match plural::form(language, n) {
-            plural::Form::Few => row.1,
-            plural::Form::Many => row.2,
-            _ => "",
-        };
-        // A catalog without the form keeps the other text, so a partial translation stays readable.
-        if !form.is_empty() && CATALOGS.own(language, form).is_some() {
-            return form;
-        }
-    }
-    if plural::is_one(language, n) {
-        one
-    } else {
-        other
-    }
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
+    plural::pick(&CATALOGS, language(), n, forms)
 }
 
-/// `face 3` or `faces 3, 4`.
+/// `face 3` or `faces 3, 4`. The text shows the list and not its length, so 21 faces are plural
+/// here in every language: Russian says `21 грань`, but `грани 1, 2, ...`.
 pub(crate) fn faces(ids: &[String]) -> String {
-    let id = one_or(ids.len(), "faces.one", "faces.other");
+    let id = if plural::is_one(language(), ids.len()) {
+        "faces.one"
+    } else {
+        "faces.other"
+    };
     tr!(id, faces = ids.join(", "))
 }
 
@@ -282,32 +274,5 @@ pub fn f2(x: f64) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{CATALOGS, COUNTED};
-
-    /// Every English pair that counts has its few and many ids in the table: a counting text
-    /// that is not here would show one form for every number in a language that needs the forms
-    /// (CamCraftLabs#1106).
-    #[test]
-    fn every_counted_pair_is_in_the_forms_table() {
-        for (id, _) in CATALOGS.english {
-            let Some(base) = id.strip_suffix(".one") else {
-                continue;
-            };
-            let other = format!("{base}.other");
-            let paired = CATALOGS
-                .english
-                .iter()
-                .any(|(key, _)| *key == other.as_str());
-            if !paired {
-                continue;
-            }
-            assert!(
-                COUNTED
-                    .iter()
-                    .any(|row| *row.0 == **id && row.3 == other.as_str()),
-                "`{id}` counts but is not in COUNTED"
-            );
-        }
-    }
-}
+#[path = "text_tests.rs"]
+mod tests;
