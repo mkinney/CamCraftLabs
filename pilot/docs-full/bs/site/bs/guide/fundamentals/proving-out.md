@@ -15,7 +15,7 @@ weight = 7
 Program je tvrdnja da je putanja sigurna i da uklanja pravi materijal. Dokažite to u fazama, od kojih je svaka jeftinija od sudara:
 
 1. **Simulate** rez u pripremku i uporedite rezultat s modelom.
-2. **Probni hod na prazno** na mašini s isključenim vretenom i alatom dosta iznad dijela (na primjer s povišenom korekcijom po Z), uz praćenje cijele putanje kako biste uočili bilo šta neočekivano.
+2. **Probni hod na prazno** na mašini s isključenim vretenom i alatom dosta iznad dijela (na primjer s podignutim pomakom (offset) po Z), uz praćenje cijele putanje kako biste uočili bilo šta neočekivano.
 3. **Rečenica po rečenica** za prve rezove: jedan po jedan red, sa smanjenim korekcijama (override) posmaka i brzog hoda, s rukom na tipki za zaustavljanje i uz praćenje preostalog puta.
 4. **Prvi komad.** Izradite rezanjem jedan dio, izmjerite ga i tek onda pokrenite seriju.
 

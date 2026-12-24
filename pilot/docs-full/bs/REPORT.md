@@ -6,7 +6,7 @@
 - Source: NeoTech/Camcraft `7610d3063e`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/bs` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/bs/user-guide` and `pilot/docs-full/bs/site` (`build --target labs`).
-- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-full/bs/wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/bs-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
 
 ## Steps
 
@@ -15,15 +15,93 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read by fresh Opus readers of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages where it found a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 10 class A in 5157 warning segments (0.19 in 100).
+The rule of the run did not ask for read 3. It was done as an extra read. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 10 class A in 5157 warning segments (0.19 in 100).
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 3 / 3 (6) | 0 / 2 (2) | not run | 0 / 20 |
-| site/content | 4770 | 4741 | 29 | 32 / 49 (80) | 10 / 25 (35) | not run | 10 / 365 |
+| docs/user-guide | 530 | 530 | 0 | 3 / 3 (6) | 0 / 2 (2) | 2 / 2 (4) | 0 / 20 |
+| site/content | 4770 | 4770 | 0 | 32 / 49 (80) | 10 / 25 (35) | 7 / 20 (26) | 10 / 365 |
+
+The first version of this table had 4741 accepted and 29 still refused for `site/content`. At that commit `status` already
+gave 0 segments to translate and `build` left 0 in English, so no segment was open before read 3. The read 3 column has only
+what the readers named; the repeats are in the next section.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs, because that command was refused in the session.
+
+- **What was read:** a script listed each segment whose English has a warning, a refusal or a prohibition; `only`, `not`,
+  `never`, `must`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a
+  limit; a clamp, a jaw, a spindle, a rapid, a plunge, a retract, a clearance, a collision or a gouge. That is 3209 of the
+  5271 segments with words (260 of the user guide, 2949 of the site), in 40 parts of about 80, one reader for each part, at
+  most 5 at a time. Each reader had `rules.md` and a list of 24 returning errors (from the reports of the other languages,
+  and usual mix-ups of shop terms), and logged for each segment the English words that carry the instruction and the Bosnian
+  words that carry the same. A script checked that no segment is missing from the logs.
+- **Search after the read:** a script compared all segments, listed or not, for a lost or added "only", "not", "must",
+  order, side and limit, and looked for the faults that the readers had named in other segments.
+- **Limits of the read:** no faults were planted to test the readers. The reader of part 7 saw lines of the reports of other
+  languages about the segment that it named (`f179920751f54150`), so that finding is not independent.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 9 | 22 | 30 |
+| Same faults in other segments, and other faults found by the search | 4 | 17 | 21 |
+| Read 4 | 1 | 3 | 4 |
+
+Each correction was compared with the English before it was applied; three got other words than the reader proposed. All went
+through `plan` and `apply`; none was refused by the checks. Four more segments changed only so that references agree with
+their headings and a punch is *žig* everywhere.
+
+- **A, clearance as a distance:** the clamp clearance of a sheet job is how high the clamps stand above the sheet; the text
+  asked for a safe distance from the clamps. Now *sigurna visina za prolaz iznad stega*. 2 segments, and 1 from the search.
+  A microlift above clearance was "above the safe distance". 1 segment.
+- **A, retract radius** was *radijus odmicanja* on a page where *odmicanje* is the lead-out. Now *radijus povlačenja*.
+  1 segment, and 2 from the search.
+- **A, leads** that must clear a wall were *prilazi*, the lead-ins only. 1 segment.
+- **A, confirm the capture** of each punch was *snimanje*, a recording. Now *pridržavanje*. 1 segment.
+- **A, a hole at least 0.025 mm wider than the tool** read as at most. 1 segment.
+- **A, offsets** in a list of things that a person must confirm were tool offsets only. 1 segment.
+- **A, machine-part collision** was narrowed to parts of the machine against each other. 1 segment.
+- **A, "a low feed and rapid override"** (from the search) was a low feed and a lower rapid override. Now both overrides are
+  set low. 1 segment.
+- **B, EDM condition** as *uslov*, a circumstance. Now *skup parametara*. 4 segments, and 9 from the search.
+- **B, clearance 25 above the stock top** as *razmak*, a gap. Now *sigurnosna visina*. 3 from the search, and the clearance
+  row of the probing page and one row of the 2D page.
+- **B, setup** as *postavka* where it read as a setting. Now *stezanje*. 3 segments, and one with other words.
+- **B, step budget** (the STEP facet budget) as a budget of steps. 3 segments.
+- **B, single ones:** an end mill as a face mill; the gauge line as the line of a scale; an "ordinary" move as "usually" a
+  move; "set aside" as discarded; a lost "up"; a plunge feed of turning as axial only; a step on the part as a degree (1, and
+  1 from the search); a box stock as an approximate one; from the search also a heading with "recorded" punches, lead
+  settings as lead-in settings, and two offsets as tool offsets only.
+- **Not applied:** *Stezanja* for *Postavke* in a link of the glossary page (`1820aaead8dcee25`). *Postavka* is a word of the
+  word list, and it is the title of the page that the link opens.
+- **The 3 page errors of the user guide** (references to sections of the Agie page that did not give the translated heading)
+  are closed.
+
+## Read 4
+
+With the repeats there are 13 of class A, more than 10. So new readers read 851 segments again, in 10 parts: the segments of
+the read 3 list on the 8 pages with a class A fault or a repeat of one (Agie wire EDM, SolidCraft-CamCraft MCP, command line,
+machines, first 4-axis part, multi-axis operations, 2D operations, workholding), and all segments that read 3 had changed.
+They had two more returning errors in their list, from read 3. All 4 findings were applied:
+
+- **A** (`ca308e0f3f1de122`): the travel check includes the arc extremes, the farthest points of an arc; the text had the end
+  points of the arcs.
+- **B:** the sweeps of two outlines as retracts (`41fca171d8c727fe`); a setup as a setting on the Agie page
+  (`b362be68c6ef8432`, `8f0ce782ccb99d58`).
+
+These 4 texts were not read again by another reader. Not read a third time: the 2062 segments that the script did not list.
+This is not a native review.
+
+**For the native reader:** a setup is *postavka* in most segments and *stezanje* in others. Both are in the word list, but
+*postavka* is also a setting. A dry run is *probni hod*, mostly with "na prazno" or "bez rezanja" or with the spindle off
+beside it; alone it can read as a trial run. *Ravan sigurnog razmaka* (clearance plane) stays beside *sigurnosna ravan*, and a
+radius is *radijus*, *poluprečnik* or *polumjer*. The meaning is right, the words are not uniform.
 
 ## Glossary flags kept, with the reason
 
@@ -412,13 +490,16 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 - `site/content` ba804eca63f168f2: "osi" and "ose" are correct inflections (locative and genitive singular) of the glossary word "osa"; the checker missed them.
 - `site/content` ddd1a197cbbc5645: "dijelom" ("zajedno s dijelom") is the correct instrumental singular of the glossary word "dio"; the checker missed it.
 - `site/content` e0426eca978ecd5b: "dijela" ("unutar dijela") is the correct genitive singular of the glossary word "dio"; the checker missed it.
+- `site/content` e9541d32a1b25af4: the text already has the glossary word: "C osom" and "Y osom" are the instrumental of "osa" (axis); the checker missed the inflection.
 
 ## Check
 
-- `docs/user-guide`: 3 page errors, 0 segments missing; glossary: 537 uses, 455 ok, 64 other sense, 18 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 537 uses, 455 ok, 64 other sense, 18 violations.
 - `site/content`: 0 page errors, 0 segments missing; glossary: 7968 uses, 7090 ok, 539 other sense, 339 violations.
+- The glossary of these counts is a copy of `data/glossary` with `pilot/docs-i18n/bs-wordlist.tsv` as its `bs.tsv`, as in the first run.
+- The word list is in `pilot/docs-i18n`, because the site build allows no other file in the folder of a language.
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

@@ -62,7 +62,7 @@ Tijelo držača alata na strugu ocjenjuje se i u odnosu na stezanje obratka u po
 
 ## Ruter i plazma
 
-CamCraft nema model vakuumskog stola ni stola s lamelama. Za ravni lim ili ploču na ruteru, [Sheet job](@/guide/check-and-post/machines.md) navodi tablu, gdje je nulta tačka po Z (gornja površina table ili zamjenjiva podložna ploča), koliko duboko prolazni rez smije zaći u zamjenjivu podložnu ploču i siguran razmak iznad stega. Stezne naprave su čelik koji treba izbjegavati, pa se vijak ili stega mogu modelirati kao uvezena stezna naprava ili stezna naprava iz pribora, i ništa ne drži tablu umjesto vas.
+CamCraft nema model vakuumskog stola ni stola s lamelama. Za ravni lim ili ploču na ruteru, [Sheet job](@/guide/check-and-post/machines.md) navodi tablu, gdje je nulta tačka po Z (gornja površina table ili zamjenjiva podložna ploča), koliko duboko prolazni rez smije zaći u zamjenjivu podložnu ploču i sigurnu visinu za prolaz iznad stega. Stezne naprave su čelik koji treba izbjegavati, pa se vijak ili stega mogu modelirati kao uvezena stezna naprava ili stezna naprava iz pribora, i ništa ne drži tablu umjesto vas.
 
 ## Druge postavke
 

@@ -53,7 +53,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Postprocesor.** Skripta `.cps` koja pretvara operacije u NC program za jednu upravljačku jedinicu. Stezanje bira svoj postprocesor na stranici Post ili učitava vlastiti pomoću **Load post (.cps)**. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#post-processors).
 
-**Smanjena vjernost.** STEP model uvezen s grubljom mrežom nego što uvoznik obećava. Stranica modela to označava, a kontrolna provjera programa odbija postprocesiranje na osnovu ocjena za koje ne može jamčiti dok se model ponovo ne uveze s većim budžetom koraka. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Smanjena vjernost.** STEP model uvezen s grubljom mrežom nego što uvoznik obećava. Stranica modela to označava, a kontrolna provjera programa odbija postprocesiranje na osnovu ocjena za koje ne može jamčiti dok se model ponovo ne uveze s većim budžetom STEP faceta. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Odbijanje.** CamCraft odbija radnju koju ne može učiniti sigurnom. Odbijeno postprocesiranje (postprocesor), izmjena ili generisanje ne zapisuje ništa i navodi svoj razlog; to nije rušenje programa. Pogledajte [Čitanje odbijanja](@/guide/reference/refusals.md).
 
@@ -85,7 +85,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Putanja alata.** Kretanja reznog alata koja operacija generiše i kešira u samoj operaciji. **Paths** prikazuje sve keširane putanje alata odjednom. Pogledajte [Operacije](@/guide/operations/_index.md#generating).
 
-**Struganje na glodalici.** Glodalica koja se koristi kao strug: dio se okreće u vretenu glodalice, strugarski alati stoje na stolu, a svaki alat ima vlastiti pomak nulte tačke. Neke radionice i ovo zovu "mill-turn", ali to nije CamCraftova vrsta Mill-turn (pogonjeni alati na strugu). CamCraft za to na postavci za glodalicu ima način rada s dijelom u vretenu, koji se postavlja samo preko MCP-a. Vrh elastične čahure i susjedni alati na stolu još se ne provjeravaju na sudare: te razmake provjerite sami.
+**Struganje na glodalici.** Glodalica koja se koristi kao strug: dio se okreće u vretenu glodalice, strugarski alati stoje na stolu, a svaki alat ima vlastiti pomak nulte tačke. Neke radionice i ovo zovu "mill-turn", ali to nije CamCraftova vrsta Mill-turn (pogonjeni alati na strugu). CamCraft za to na stezanju za glodalicu ima način rada s dijelom u vretenu, koji se postavlja samo preko MCP-a. Vrh elastične čahure i susjedni alati na stolu još se ne provjeravaju na sudare: te razmake provjerite sami.
 
 **Verify.** Provjera cijelog programa prije nego što se zapiše: na simuliranom pripremku nema neželjenog zasijecanja, nijedno kretanje ne udara u steznu napravu i nijedno kretanje ne prekoračuje ograničenje koje navodi montirana mašina. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -93,7 +93,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Pomak nulte tačke.** Položaj koordinatnog sistema obratka (WCS) na pripremku, koji se postavlja pomoću **Origin** u grupi Setup. Visine mjerene od pomaka nulte tačke očitavaju pomak postavke. Pogledajte [Postavke](@/guide/set-up/setups.md#work-offset).
 
-**Radno vreteno.** Vreteno koje drži steznu glavu na strugu ili glodačko-strugarskom centru. Odjeljak struganja počinje na njemu, a brzina pri konstantnom broju obrtaja (G97) veća od one koju postavka dozvoljava za steznu glavu odbija se, a ne ograničava. Pogledajte [Postavke](@/guide/set-up/setups.md#machines).
+**Radno vreteno.** Vreteno koje drži steznu glavu na strugu ili glodačko-strugarskom centru. Odjeljak struganja počinje na njemu, a brzina pri konstantnom broju obrtaja (G97) veća od najveće dozvoljene za steznu glavu, navedene u postavci, odbija se, a ne ograničava. Pogledajte [Postavke](@/guide/set-up/setups.md#machines).
 
 ---
 

@@ -199,7 +199,7 @@ G1 X-1.25 Y0 Z0.3399 F2
 G1 X-1.1793 Y0 Z0.3399 F8
 ```
 
-Nakon prvog kretanja ose A, Z je udaljenost od središnje linije ose A. Prvi prolaz je na Z0.3399, na radijusu modela. Kretanje koje ne okreće A obično je `G94` kretanje: njegova F riječ je u inčima po minuti.
+Nakon prvog kretanja ose A, Z je udaljenost od središnje linije ose A. Prvi prolaz je na Z0.3399, na radijusu modela. Kretanje koje ne okreće A je uobičajeno `G94` kretanje: njegova F riječ je u inčima po minuti.
 
 ### Kretanje koje okreće A zajedno s X, Y i Z: G93
 

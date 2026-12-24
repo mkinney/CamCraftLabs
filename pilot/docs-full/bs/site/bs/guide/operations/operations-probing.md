@@ -47,7 +47,7 @@ Ono što sonda ne može pouzdano dodirnuti odbija se: "the picked face is not pl
 | Geometry | Radijus (provrt / ispust) | 10 |
 | Geometry | Dužina po X / Širina po Y (pravougaonik) | 0 / 0 (0 preskače tu osu) |
 | Geometry | Očekivani kontakt X / Y / Z | 0, 0, 0 (postavlja ga odabir) |
-| Visine | Siguran razmak (sigurna ravan) | 25 iznad vrha pripremka |
+| Visine | Sigurna visina (sigurna ravan) | 25 iznad vrha pripremka |
 | Prolazi | Siguran razmak pri prilazu | 5 |
 | Prolazi | Udaljenost sondiranja | 1 |
 | Prolazi | Odmak | 1 |

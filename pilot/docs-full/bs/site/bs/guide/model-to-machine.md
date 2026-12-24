@@ -23,7 +23,7 @@ Dio prolazi kroz pet koraka. Svaki korak predaje jednu stvar sljedećem.
 | 1. **CAD** | Crta oblik. Ne zna ništa o alatima ni mašinama. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
 | 2. **CAM** | Postavlja pripremak, stezanje obratka, alate i operacije. Generiše putanju alata, zatim je provjerava na neželjeno zasijecanje i sudare. | CamCraft | CL podaci (unutar projekta), spremljeni kao `.cc` |
 | 3. **Post** | Pretvara neutralnu putanju alata u dijalekt G-koda jedne upravljačke jedinice: riječi, format brojeva, zaglavlje, izmjenu alata, rashladno sredstvo. | `.cps` postprocesori koje CamCraft isporučuje | G-kod (`.nc` i druge ekstenzije) |
-| 4. **Upravljačka jedinica** | Čita G-kod red po red i pokreće motore. Svaki proizvođač govori svoj dijalekt i odbija ono što ne poznaje. | PathPilot, Mach3 i Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Program koji se izvršava, s korekcijama koje unosi operater |
+| 4. **Upravljačka jedinica** | Čita G-kod red po red i pokreće motore. Svaki proizvođač govori svoj dijalekt i odbija ono što ne poznaje. | PathPilot, Mach3 i Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Program koji se izvršava, s nultim tačkama i korekcijama koje unosi operater |
 | 5. **Machine** | Ose, vreteno ili žica, izmjenjivač alata, obrtni sto. Njena veličina i granice određuju šta je moguće. | Tormach, Sienci AltMill, Haas | Strugotina (ili iskre) |
 
 CamCraft pokriva korake 2 i 3. CAD program pokriva korak 1. Koraci 4 i 5 pripadaju radionici: upravljačka jedinica dolazi s mašinom.

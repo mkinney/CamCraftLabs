@@ -1,6 +1,6 @@
 +++
 title = "Žičana i potopna erozija"
-description = "Operacije Wire Contour, Sinker Burn i Sinker Side Burn: EDM mašina i uslovi koji su im potrebni, njihove postavke i zadane vrijednosti, te odbijanja na koja ćete najvjerovatnije naići."
+description = "Operacije Wire Contour, Sinker Burn i Sinker Side Burn: EDM mašina i skupovi parametara koji su im potrebni, njihove postavke i zadane vrijednosti, te odbijanja na koja ćete najvjerovatnije naići."
 weight = 6
 aliases = ["guide/operations-edm/"]
 +++
@@ -21,16 +21,16 @@ Plava prikazuje hod operacije; isprekidana narandžasta prikazuje prilaz i odmic
 
 ## Žičana erozija: mašina, žica i postprocesor
 
-**Mašina za žičanu eroziju.** Wire Contour zahtijeva postavku čija datoteka mašine navodi vrstu `wire_edm`. Biblioteka sadrži **Sodick ALC400G**; njen hod osa i granica konusa su navedeni. Uz nju se isporučuje i početni komplet primjera: tri uslova, visine vodilica i automatsko uvlačenje žice (vidjeti **Uslovi** u nastavku). Primjeri omogućavaju da se prvi Wire Contour generiše i obradi postprocesorom. To nisu Sodick podaci: zamijenite ih prije nego što napravite rez. Za drugu mašinu priložite datoteku s njenim vlastitim podacima (ključevi su opisani u [Vrste mašina](@/guide/check-and-post/machines.md)). Grupa **Wire EDM** na traci prikazuje se samo kada je takva mašina montirana. Na svakoj drugoj mašini operacija se odbija ("a Wire Contour operation is wire EDM work; the setup's machine is a ... - mount a wire EDM first"), a mašina za žičanu eroziju, s druge strane, ne prihvata nijednu drugu vrstu ("... - a wire EDM cuts only wire EDM operations (a Wire Contour)").
+**Mašina za žičanu eroziju.** Wire Contour zahtijeva postavku čija datoteka mašine navodi vrstu `wire_edm`. Biblioteka sadrži **Sodick ALC400G**; njen hod osa i granica konusa su navedeni. Uz nju se isporučuje i početni komplet primjera: tri skupa parametara, visine vodilica i automatsko uvlačenje žice (vidjeti **Skupovi parametara** u nastavku). Primjeri omogućavaju da se prvi Wire Contour generiše i obradi postprocesorom. To nisu Sodick podaci: zamijenite ih prije nego što napravite rez. Za drugu mašinu priložite datoteku s njenim vlastitim podacima (ključevi su opisani u [Vrste mašina](@/guide/check-and-post/machines.md)). Grupa **Wire EDM** na traci prikazuje se samo kada je takva mašina montirana. Na svakoj drugoj mašini operacija se odbija ("a Wire Contour operation is wire EDM work; the setup's machine is a ... - mount a wire EDM first"), a mašina za žičanu eroziju, s druge strane, ne prihvata nijednu drugu vrstu ("... - a wire EDM cuts only wire EDM operations (a Wire Contour)").
 
-**Bez alata iz biblioteke.** Žica nije alat iz biblioteke alata: njen prečnik i radni zazor dolaze iz EDM **uslova** mašine, koji je jedini izvor za oboje. Operacija koja navodi alat odbija se ("a Wire Contour operation mounts no library tool - the wire is the machine's EDM condition; leave the tool empty (it names '...')").
+**Bez alata iz biblioteke.** Žica nije alat iz biblioteke alata: njen prečnik i radni zazor dolaze iz EDM **skupa parametara** (condition) mašine, koji je jedini izvor za oboje. Operacija koja navodi alat odbija se ("a Wire Contour operation mounts no library tool - the wire is the machine's EDM condition; leave the tool empty (it names '...')").
 
-**Uslovi.** Datoteka mašine navodi svoje uslove pod `edm.conditions`, svaki s oznakom `id` i, za žičani rez, s vrijednostima `gap` (po strani) i `wire_diameter`, preuzetim iz priručnika vaše mašine. CamCraft čita samo ta dva broja; snaga i ispiranje ostaju na upravljačkoj jedinici, koja ih bira prema oznaci id uslova.
+**Skupovi parametara.** Datoteka mašine navodi svoje skupove parametara pod `edm.conditions`, svaki s oznakom `id` i, za žičani rez, s vrijednostima `gap` (po strani) i `wire_diameter`, preuzetim iz priručnika vaše mašine. CamCraft čita samo ta dva broja; snaga i ispiranje ostaju na upravljačkoj jedinici, koja ih bira prema oznaci id skupa parametara.
 
-Datoteka **Sodick ALC400G** sadrži tri primjera uslova za žicu od 0.25 mm: `C110` (gruba obrada, zazor 0.04 mm), `C120` (laki završni prolaz žicom, zazor 0.02 mm) i `C130` (završna obrada, zazor 0.01 mm). Svaki ima napomenu "EXAMPLE - not a Sodick figure". Datoteka navodi i primjere visina vodilica (`edm.lower_guide_z` 0, `edm.upper_guide_z` 130 mm) te `edm.awt: true`, pa Sodick postprocesor ispisuje T91 / T90. Da biste zamijenili primjere:
+Datoteka **Sodick ALC400G** sadrži tri primjera skupova parametara za žicu od 0.25 mm: `C110` (gruba obrada, zazor 0.04 mm), `C120` (laki završni prolaz žicom, zazor 0.02 mm) i `C130` (završna obrada, zazor 0.01 mm). Svaki ima napomenu "EXAMPLE - not a Sodick figure". Datoteka navodi i primjere visina vodilica (`edm.lower_guide_z` 0, `edm.upper_guide_z` 130 mm) te `edm.awt: true`, pa Sodick postprocesor ispisuje T91 / T90. Da biste zamijenili primjere:
 
 1. Kopirajte `sodick-alc400g.mch` i dajte kopiji vlastiti naziv modela.
-2. U `edm.conditions` upišite po jedan red za svaki uslov iz tabele vaše upravljačke jedinice: njegov C broj kao `id`, njegov radni zazor po strani kao `gap` i njegovu žicu kao `wire_diameter`.
+2. U `edm.conditions` upišite po jedan red za svaki skup parametara iz tabele vaše upravljačke jedinice: njegov C broj kao `id`, njegov radni zazor po strani kao `gap` i njegovu žicu kao `wire_diameter`.
 3. Izbrišite primjere redova koje vaša tabela nema.
 4. Postavite `edm.lower_guide_z` i `edm.upper_guide_z` na visine svojih vodilica. Postavite `edm.awt` na `false` ako vaša mašina nema automatsko uvlačenje žice.
 5. Montirajte kopiju na postavku. Operacija koja navodi uklonjeni id iz primjera odbija se uz navođenje tog imena.
@@ -202,7 +202,7 @@ Potopna (kalupna) elektroerozija erodira šupljinu tako što oblikovanu elektrod
 | Veličina elektrode po X | veličina erodirajućeg lica po X |
 | Veličina elektrode po Y | veličina erodirajućeg lica po Y |
 | Dužina reznog dijela | dužina elektrode ispod držača: najveća dubina do koje može erodirati a da držač ne uroni |
-| Dužina drške | odmak tačke preuzimanja, od gornjeg lica elektrode do tačke preuzimanja od koje je mjeri upravljačka jedinica |
+| Dužina drške | odmak tačke preuzimanja, od gornjeg lica elektrode prema gore do tačke preuzimanja od koje je mjeri upravljačka jedinica |
 
 Kod elektrode izvedene kao tijelo, X i Y su gabaritne mjere konture. Projekat i biblioteka alata čuvaju tu konturu; promjena veličine bez odgovarajuće konture se odbija. Pregled alata ostaje pravougaon, pa ne prikazuje stvarni presjek tijela.
 

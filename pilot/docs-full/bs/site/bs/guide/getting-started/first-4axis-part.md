@@ -277,7 +277,7 @@ Simulator ne prikazuje vašu steznu glavu, dužine vaših alata niti smjer u koj
 2. **Provjerite maticu elastične čahure u odnosu na steznu glavu.** Zaravnjena ploha A90 seže najdalje prema steznoj glavi. Centar alata za nju doseže X-1 na Z0.357. Provjerite razmak matice u tom položaju sa šipkom koja viri 1.5 in iz čeljusti.
 3. **Provjerite zamah na vrhu hoda Z.** Ručno pomjerite Z na vrh (`G53 G0 Z0`) i uvjerite se da vrh alata i matica ne dodiruju šipku, steznu glavu i čeljusti tokom jednog punog okretaja A. Provjera zamaha pri indeksiranju poznaje samo pripremak i dio.
 4. **Upoznajte svoj položaj G30.** Svaka izmjena alata ide u pohranjeni položaj G30, a A se tamo može okrenuti. Držite pohranjeni G30 Z na vrhu hoda i uvjerite se da alat ne dodiruje dio pri pohranjenom A.
-5. **Prvo uradite probni hod u prazno.** Pomjerite G54 Z prema gore za 1 in i pokrenite program s malim posmakom i smanjenom korekcijom brzog hoda, u režimu blok po blok. Pratite svaki red `G0 A`.
+5. **Prvo uradite probni hod u prazno.** Pomjerite G54 Z prema gore za 1 in i pokrenite program sa smanjenim korekcijama (override) i posmaka i brzog hoda, u režimu blok po blok. Pratite svaki red `G0 A`.
 6. **Rez.** Zatim vratite G54 Z i izrežite dio. Držite ruku na tipki za zaustavljanje posmaka (feed hold). Na X-0.68 in izmjerite 0.712 in preko zaravnjenih ploha A-90 i A90. Na X-0.35 in izmjerite 0.714 in preko zaravnjenih ploha A0 i A180.
 
 <a id="what-the-post-refuses"></a>

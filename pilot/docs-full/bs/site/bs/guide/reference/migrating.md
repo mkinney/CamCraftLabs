@@ -15,7 +15,7 @@ CamCraft čita vlastite i neutralne formate. Ne čita datoteke biblioteka alata,
 
 ## Nadogradnja na 0.26.0
 
-CamCraft 0.26.0 sprema projekte u formatu **78**. Otvara podržane starije projekte i pretvara ih pri učitavanju. Starije verzije, uključujući 0.25.0, odbijaju projekt spremljen u verziji 0.26.0. Zadržite stariju kopiju ako drugoj osobi još treba starija verzija. Ova promjena formata obuhvata značenje širine tetive kod skidanja srha, redoslijed kreiranja postavki i spremljene rezervacije alata.
+CamCraft 0.26.0 sprema projekte u formatu **78**. Otvara podržane starije projekte i pretvara ih pri učitavanju. Starije verzije, uključujući 0.25.0, odbijaju projekt spremljen u verziji 0.26.0. Zadržite stariju kopiju ako drugoj osobi još treba starija verzija. Ova promjena formata obuhvata značenje širine tetive kod skidanja srha, redoslijed kreiranja stezanja i spremljene rezervacije alata.
 
 Svaku **part-off** operaciju ponovo generišite prije nego što stariji projekt propustite kroz postprocesor. Širina reza sada u cijelosti leži na strani šipke u odnosu na ravan odsijecanja; ranija keširana putanja ne može proći kroz postprocesor dok se ponovo ne generiše.
 
