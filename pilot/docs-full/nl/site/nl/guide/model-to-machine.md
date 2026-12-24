@@ -35,7 +35,7 @@ De postprocessor is een vertaler en niets meer. Als de gereedschapsbaan fout is,
 **Conversationeel programmeren** slaat stap 1 tot en met 3 over. Aan de besturing vult de operator een formulier in voor een eenvoudige klus (een blok vlakfrezen, een rechthoekige pocket frezen, een steekcirkel boren, schroefdraad snijden) en de besturing schrijft zelf de G-code. Er is geen CAD-model, geen CAM en geen postprocessor.
 
 - **Geschikt voor:** snelle enkelstuks en eenvoudige vormen. Het gaat snel aan de machine en er is geen computer nodig.
-- **Gebruik liever CAD en CAM voor:** echte 3D-vormen, veel bewerkingen, herhaalstukken en alles wat u wilt simuleren en op ongewenst insnijden wilt controleren voordat u gaat snijden.
+- **Gebruik liever CAD en CAM voor:** echte 3D-vormen, veel bewerkingen, herhaalstukken en alles wat u wilt simuleren en op ongewenst insnijden wilt controleren voordat u gaat verspanen.
 
 Voorbeelden van conversationele besturingen zijn PathPilot conversational (Tormach), Hurco WinMax, Mazak Mazatrol, Haas VPS en de conversationele kant van een Sodick-besturing voor draadvonken. Veel werkplaatsen gebruiken beide: conversationeel voor snel werk, CAM voor de rest. CamCraft vervangt geen conversationele besturing.
 
@@ -56,7 +56,7 @@ De vijf stappen zijn voor elk soort machine gelijk. Wat verschilt, is hoe de mac
 
 ## 3D-printen is een andere route
 
-Om een werkstuk te **printen** in plaats van het te snijden, is de keten **CAD, dan STL (of 3MF), dan een slicer, dan de printer**. De slicer snijdt het model in lagen en schrijft de G-code voor de printer. Dit valt **buiten het werkterrein van CamCraft**. CamCraft maakt gereedschapsbanen om te snijden, geen lagen om te printen.
+Om een werkstuk te **printen** in plaats van het te verspanen, is de keten **CAD, dan STL (of 3MF), dan een slicer, dan de printer**. De slicer snijdt het model in lagen en schrijft de G-code voor de printer. Dit valt **buiten het werkterrein van CamCraft**. CamCraft maakt gereedschapsbanen om te verspanen, geen lagen om te printen.
 
 - **Opensourceslicers:** PrusaSlicer, OrcaSlicer, UltiMaker Cura, Bambu Studio, SuperSlicer.
 - **Commerciële slicers:** Simplify3D. Voor resinprinters: Lychee Slicer en Chitubox.
@@ -131,7 +131,7 @@ Eén postprocessor kan veel machines bedienen. Zo delen meerdere machinebestande
 
 ## Gereedschappen: het derde dat de postprocessor nodig heeft
 
-Naast het werkstuk en de machine heeft CAM uw **snijgereedschappen** nodig: diameter, spaangroeven, afrondingsstraal, lengte en gereedschapshouder. De besturing heeft een eigen **gereedschapstabel**: plaatsnummers, en de lengtes en diameters die ze heeft gemeten. Het gereedschaps**nummer** verbindt die twee. De postprocessor schrijft `T5 M6`, en de besturing zoekt gereedschap 5 op.
+Naast het werkstuk en de machine heeft CAM uw **gereedschappen** nodig: diameter, spaangroeven, afrondingsstraal, lengte en gereedschapshouder. De besturing heeft een eigen **gereedschapstabel**: plaatsnummers, en de lengtes en diameters die ze heeft gemeten. Het gereedschaps**nummer** verbindt die twee. De postprocessor schrijft `T5 M6`, en de besturing zoekt gereedschap 5 op.
 
 | In CamCraft | Importeren en exporteren |
 |---|---|
@@ -148,7 +148,7 @@ Als u een tabel uit een besturing importeert, komen de gereedschapsnummers mee, 
 |---|---|---|
 | **Werkstukmodel** | STEP, `.sc`, STL, OBJ | Blijft in het project |
 | **Profielen** | DXF, SVG | Blijft in het project |
-| **Tools** | `.camtools`, PathPilot `.csv`, Hurco `.TCM`, modellen van gereedschapslichamen | `.camtools`, PathPilot `.csv`, Hurco `.TCM` |
+| **Tools** | `.camtools`, PathPilot `.csv`, Hurco `.TCM`, modellen van gereedschapsbody's | `.camtools`, PathPilot `.csv`, Hurco `.TCM` |
 | **Machine** | `.mch`-machinebestanden | Bewerkt en opgeslagen in het project |
 | **Fixtures** | Modellen van bankschroeven en werkstukhouders. Zie [Werkstukopspanning](@/guide/set-up/workholding.md). | |
 | **Program** | | G-code via de gekozen post, en opspanningsbladen |
@@ -185,7 +185,7 @@ Deze machinebestanden en posts worden met CamCraft meegeleverd. Een machinebesta
 
 ## Aan de machine
 
-Het programma is geschreven. Aan de besturing gebeuren drie dingen voordat u metaal gaat snijden.
+Het programma is geschreven. Aan de besturing gebeuren drie dingen voordat u metaal gaat bewerken.
 
 1. **Laad het programma.** Gebruik een USB-stick, een netwerkshare of DNC. Sommige machines accepteren een SD-kaart. PathPilot, Mach4 en LinuxCNC openen het bestand direct. Industriële besturingen kunnen een programmanummer of een vaste bestandsnaam vereisen.
 2. **Stel de nulpuntverschuiving en de gereedschapslengtes in.**

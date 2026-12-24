@@ -70,6 +70,29 @@ They found 0 of class A and 3 of class B: *dikke plaat* (thick plate) where the 
 
 Not read a third time: the segments that the script did not list and that are not on those pages. This is not a native review.
 
+## Answers of a native reader, 2026-12-24
+
+A native Dutch CAM user answered on words, not on the pages: [nl-review.tsv](../../../data/glossary/nl-review.tsv). The
+rules are in [rules.d/nl.md](../../../tools/docs-i18n/rules.d/nl.md) and go into each later Dutch job. The pages are
+still a machine translation, and each segment still says `reviewed: no`.
+
+- **What was read:** each text of this guide and of the pilot with a form of snijden, snede, lichaam, snijgereedschap,
+  or a word for roughing or finishing: 924 texts, 1638 places. One Claude Opus reader judged each place beside the
+  English and proposed; another one checked meaning and grammar and corrected 45 of the 924 (3 of meaning, 4 of
+  grammar, 29 of words, 9 of style). 658 texts changed, all through `plan` and `apply`.
+- **snijden, snede, sneden, snijdt, gesneden (727 places):** frezen 218, gang 106, verspanen 56, bewerken 43, other
+  wording 73, stayed 231 (wire, laser, plasma, waterjet 133; fixed terms 62; a gouge 13; no machining 10; thread 8;
+  turning 5).
+- **Compounds of snijden (263):** stayed 161, snijgereedschap to gereedschap 42, others 60. Compounds that are always
+  a fixed term (snijdiepte, snijsnelheid, snijvoeg, snijplaatje and so on; 366) were not put to the readers.
+- **lichaam (118):** body 115, volumemodel 1; *omwentelingslichaam* stays, 2. **Roughing and finishing words (530):**
+  nabewerken 175, voorbewerken 150, other wording 8, stayed 197 (ruw materiaal, a coarse mesh, a rough surface).
+- The check has 6 glossary violations in the website and 3 in the user guide. In three the translation says the same in
+  another way (*gebruiken*, *werkt met*, *in het materiaal*); the others are forms or compounds that the check does not see (*platen*, *steekt het in*,
+  *opspanplaat*, *bewerk ... voor*).
+
+The numbers and the list of flags in the other parts of this file are from before this round.
+
 ## Glossary flags kept, with the reason
 
 - `docs/user-guide` a546f03ca0b7cfef: "Joint branch" is the inverse-kinematics solution chosen for the rotary axes in each move, not a hinge or an assembly joint; "scharnier" would be a wrong sense, and "de gekozen oplossing voor de draaiassen" says what is meant. (other sense: joint)

@@ -1,0 +1,11 @@
+# provenance: shop-term glossary (CamCraftLabs#593), native review of the nl terms by a native Dutch CAM user, returned 2026-12-24 as answers in words (CamCraftLabs#768): the term shown (from the Dutch pages), the reader's term and the reason or the rule. Several terms in one cell: the note says which one is for what.
+rank	term	meaning	language	shown_term	verdict	reviewer_term	status	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	snijgereedschap; gereedschap	Own words, see note	gereedschap	reviewer-term	'Snijden' is more commonly used for cutting with a knife or single point cutting. 'Gereedschap' is just generic 'tool', but it is what Heidenhain uses in their UI for cutting tools. (snijgereedschap: possible, not usual)
+5	body	one solid or surface object in a design (also the body of a tool holder)	nl	lichaam	Own words, see note	body	keep-english	Just use body. That is typically used here. 'Lichaam' is anatomical.
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	nl	snede; gang	Own words, see note	gang	reviewer-term	a pass at one depth: gang, plural gangen; avoid snede
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	nl	eindbewerking	Own words, see note	nabewerken	reviewer-term	to finish, in CAM; the finish of a surface was not asked
+56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	Own words, see note	voorbewerken	reviewer-term	to rough; not ruwen
+74	finishing	final cutting to size with a light cut	nl	eindbewerking	Own words, see note	nabewerken	reviewer-term	
+94	cut	one cutting action or the material removed by it	nl	snede; snijden	Own words, see note	gang; frezen; verspanen; bewerken	reviewer-term	the noun: gang, plural gangen; avoid snede. The verb by what the text is about: frezen for an end mill, verspanen when the text also covers turning or drilling, bewerken when more general; snijden only with a knife or a single point (turning)
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	Own words, see note	voorbewerken	reviewer-term	
+378	cutting	removing material with a tool edge	nl	snijden	Own words, see note	frezen; verspanen; bewerken	reviewer-term	the verb, as for cut. Not asked: wire, laser, plasma and waterjet, which keep snijden

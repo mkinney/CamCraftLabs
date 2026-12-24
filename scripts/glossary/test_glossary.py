@@ -185,7 +185,7 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertIn(c['confidence'], allowed, name + ' ' + c['term'])
 
     def test_native_reviews_record_a_verdict_per_term(self):
-        _, terms = rows('terms.tsv')
+        terms = rows('terms.tsv')[1] + rows('terms-more.tsv')[1]
         rank = {t['term']: t['rank'] for t in terms}
         names = [n for n in os.listdir(ROOT) if REVIEW_FILE.match(n)]
         self.assertTrue(names)

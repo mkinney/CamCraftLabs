@@ -107,7 +107,7 @@ Elk stuk werk aan CamCraft is een openstaande [GitHub-issue](https://github.com/
 Teststukken zijn waardevol: echte vormen vinden echte bugs. Als u stukken ontwerpt (in SolidCraft of een ander CAD-programma):
 
 - Deel **uw eigen** modellen, of modellen waarvan de licentie dat toestaat, bij de issue waarin ze een probleem laten zien (voeg een STEP-bestand toe, of het `.cc`-project met het model erin).
-- Een stuk dat "gemakkelijk zou moeten zijn, maar dat CamCraft weigert of verkeerd snijdt" is het beste soort. Vermeld wat u verwachtte dat er zou gebeuren.
+- Een stuk dat "gemakkelijk zou moeten zijn, maar dat CamCraft weigert of verkeerd bewerkt" is het beste soort. Vermeld wat u verwachtte dat er zou gebeuren.
 - Upload geen CAD-bestanden van leveranciers of gedownloade modellen waarvan de licentie delen verbiedt; beschrijf in plaats daarvan de vorm.
 
 ## Ik heb een CNC-machine - hoe krijg ik die werkend in CamCraft?
@@ -119,7 +119,7 @@ Teststukken zijn waardevol: echte vormen vinden echte bugs. Als u stukken ontwer
    - het bereik van het spiltoerental, gereedschapswisselaar of handmatige wissels, koelvloeistof, sonde;
    - welke nulpuntverschuivingen u gebruikt (G54...);
    - een kort programma waarvan bekend is dat de besturing het accepteert, dat u met de hand hebt geschreven of uit de handleiding van de besturing hebt overgenomen.
-3. **De eerste snede is een lege snede.** Voer elk nieuw programma boven het stuk uit (of in de simulator van de besturing) voordat u metaal of hout gaat snijden, en meld wat de besturing deed - alarmen, de regel waarop ze stopte, alles wat onverwacht was.
+3. **Eerst een lege snede.** Voer elk nieuw programma boven het stuk uit (of in de simulator van de besturing) voordat u metaal of hout gaat bewerken, en meld wat de besturing deed - alarmen, de regel waarop ze stopte, alles wat onverwacht was.
 
 ## Cleanroom: wat we wel en niet kunnen gebruiken
 
