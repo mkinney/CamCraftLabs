@@ -225,6 +225,36 @@ impl Skins {
         run
     }
 
+    /// The way across the round skin `skin` at a point with the outward normal `n`, when the taper
+    /// next to it (`leaning_run`) leans that way; None when it does not, or the skin is flat. The
+    /// mesh cuts a round skin into flat strips, and the least chord (`width`) of a land higher than
+    /// such a strip is wide is the width of the strip: the way across the land is along the line
+    /// between two strips (CamCraftLabs#1194).
+    pub(super) fn way_of_taper(
+        &self,
+        mesh: &Mesh,
+        (skin, n): (usize, V),
+        across: usize,
+    ) -> Option<V> {
+        let next = (self.tris(mesh, skin).map(|t| t.n))
+            .filter(|&o| dot(o, n) < SAME_WAY)
+            .max_by(|&o, &q| dot(o, n).total_cmp(&dot(q, n)))?;
+        let line = cross(n, next);
+        if len(line) < SAME_POINT {
+            return None;
+        }
+        let line = unit(line);
+        let run = self.leaning_run(mesh, (skin, n), across);
+        let mut tapers = run.iter().flat_map(|&h| self.tris(mesh, h));
+        let leans = tapers.any(|t| {
+            let up = sub(t.n, scale(n, dot(t.n, n)));
+            dot(t.n, n) > ALONG
+                && dot(t.n, n) < SAME_WAY
+                && dot(up, line).abs() >= -PARALLEL * len(up)
+        });
+        leans.then_some(line)
+    }
+
     /// The direction in the plane square to `n` of the outline edge of `skin` nearest to `p`; None
     /// when the skin has no outline or that edge runs along `n`.
     fn along_the_edge(&self, skin: usize, p: V, n: V) -> Option<V> {
