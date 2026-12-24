@@ -58,6 +58,7 @@ fn circle(faces: [usize; 2], r: f64, z: f64) -> Edge {
         a: on(r, z, 0.0),
         b: on(r, z, 0.0),
         mid: on(r, z, PI),
+        normals: None,
     }
 }
 

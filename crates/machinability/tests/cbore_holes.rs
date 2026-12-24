@@ -57,6 +57,7 @@ fn edge(a: usize, b: usize, r: f64, z: f64, at: f64) -> Edge {
         a: p,
         b: p,
         mid: p,
+        normals: None,
     }
 }
 

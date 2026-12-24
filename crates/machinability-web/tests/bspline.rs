@@ -3,6 +3,9 @@
 //! surface kind the reader does not take, is named by its kind (not "other"). The parts are
 //! written by tests/stepgen, so their exact volume and areas are known.
 
+// This file uses some of the stepgen writer but not the freeform reproductions or the B-spline
+// curve helpers, which are dead code here (CamCraftLabs#1081).
+#[allow(dead_code)]
 mod stepgen;
 
 use machinability::{Settings, analyze};

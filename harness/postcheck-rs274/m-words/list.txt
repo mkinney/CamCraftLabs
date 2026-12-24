@@ -1,0 +1,3 @@
+# Our own programs: M codes that share a block, refused by LinuxCNC and taken by it.
+faults.ngc
+clean.ngc

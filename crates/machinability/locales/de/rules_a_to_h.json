@@ -137,7 +137,7 @@
   "machinability.rule.MACH-HOLE-DEEP.suggestions.4e00db32.fix": "Einen Einlippenbohrer oder einen Tieflochbohrer verwenden.",
   "machinability.rule.MACH-HOLE-DEEP.suggestions.4e00db32.trade_off": "Eine Sondermaschine oder ein Unterlieferant.",
   "machinability.rule.MACH-HOLE-DEEP.title": "Tiefe Bohrung",
-  "machinability.rule.MACH-HOLE-DEEP.why": "Ein Spiralbohrer wird mit zunehmender Tiefe schwieriger einzusetzen: Die Späne werden nicht abgeführt, der Kühlschmierstoff kommt nicht an und der Bohrer verläuft. Ab etwa 3 Durchmessern muss mit Entspänhüben gebohrt werden, und ab etwa 8 wird ein Einlippenbohrer oder ein anderes Tieflochbohrverfahren verwendet.",
+  "machinability.rule.MACH-HOLE-DEEP.why": "Ein Spiralbohrer wird mit zunehmender Tiefe schwieriger einzusetzen: Die Späne werden nicht abgeführt, der Kühlschmierstoff kommt nicht an und der Bohrer verläuft. Ab etwa 3 Durchmessern muss mit Entspanhüben gebohrt werden, und ab etwa 8 wird ein Einlippenbohrer oder ein anderes Tieflochbohrverfahren verwendet.",
   "machinability.rule.MACH-HOLE-EDGE.suggestions.1a3860e3.fix": "Die Bohrung von der Kante oder von der anderen Bohrung weg verschieben.",
   "machinability.rule.MACH-HOLE-EDGE.suggestions.1a3860e3.trade_off": "Das Muster der Bohrungen ändert sich; das Gegenteil prüfen.",
   "machinability.rule.MACH-HOLE-EDGE.suggestions.76705ea0.fix": "Material an der Kante hinzufügen (ein Auge oder eine dickere Wand).",
