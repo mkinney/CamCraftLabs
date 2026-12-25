@@ -57,6 +57,7 @@ class FullPage:
     weight: float = 0.0
     front: dict = field(default_factory=dict)
     banner: list[str] = field(default_factory=list)  # the banner's paragraphs: the page's language, then English
+    reviewed: bool = False  # a native speaker has reviewed each segment (docs_reviewed.py), from the translation memory
     notice: str = ""  # "machine translation, not natively reviewed" in the page's language; "" when all is reviewed
     body: str = ""
     foot: str = ""    # the "Suggest a change" line

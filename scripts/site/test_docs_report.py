@@ -148,7 +148,7 @@ class SmallPilotTests(unittest.TestCase):
     def build(self, change) -> str:
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            pilot(root)
+            pilot(root, notice="")  # its counts are of the other segments
             change(root)
             ds.build(root / "out", COMMIT, root, (dl.CAMCRAFT,))
             review = (root / "out" / dr.REVIEW / "index.html").read_text(encoding="utf-8")

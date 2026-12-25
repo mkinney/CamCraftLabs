@@ -20,13 +20,14 @@ sys.path.insert(0, str(HERE))
 import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_site as ds  # noqa: E402
-from test_docs_site import COMMIT, DE_BANNER, DE_FOOTER, form, pilot  # noqa: E402
+from test_docs_site import COMMIT, DE_BANNER, DE_FOOTER, DE_NOTICE, form, pilot  # noqa: E402
 
 URL = dl.CAMCRAFT.official("a.md")
 
 
 def german_page(banner: str = "", translation: str = "", english: str = "", footer: str = DE_FOOTER) -> str:
-    return (f"> {banner or DE_BANNER.format(url=URL)}\n>\n> {dl.BANNER_EN.format(url=URL)}\n\n# Titel\n\nText.\n\n"
+    return (f"> {banner or DE_BANNER.format(url=URL)}\n>\n> {dl.BANNER_EN.format(url=URL)}\n\n# Titel\n\n"
+            f"> {DE_NOTICE}\n\nText.\n\n"
             f"---\n\n{footer.format(t=translation or form('translation'), c=english or form('English text'))}\n")
 
 
