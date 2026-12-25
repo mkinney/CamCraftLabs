@@ -1,1 +1,0 @@
-- A click on a finding (CamCraftLabs#1250): the row names the body by its place in the list without the `Fixture:` bodies, so the click looks it up in that list too; before, a design whose first body was your own `Fixture: base plate` could select a face of the plate instead of the part's.
