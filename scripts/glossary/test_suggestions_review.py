@@ -74,6 +74,18 @@ class WordTests(unittest.TestCase):
                 self.assertTrue(r.question)
                 self.assertIn('reads like a remark', r.person[0])
 
+    def test_a_longer_phrase_with_fine_as_a_word_of_the_language_is_a_word(self):
+        # The review of #1325: `fine` is a word of these languages, so the number of words says nothing there.
+        for text, lang in (('filettatura a passo fine', 'it'), ('rugosità molto fine', 'it'), ('rugosité très fine', 'fr'),
+                           ('brouillard à goutte fine', 'fr'), ('meget fine gevind', 'da'), ('svært fine gjenger', 'no')):
+            with self.subTest(text=text):
+                self.assertFalse(sg.remark(text, lang))
+        # An English opinion is a remark there too, and in the other languages the number of words still counts.
+        for text, lang in (('fine for chuck', 'it'), ('mandrin looks fine', 'fr'), ('fine, but useful', 'fr'),
+                           ('fine Italian word', 'it'), ('bad old word', 'it'), ('rugosità molto fine', 'sv')):
+            with self.subTest(text=text, lang=lang):
+                self.assertTrue(sg.remark(text, lang))
+
     def test_a_short_sentence_is_no_word(self):
         for text in ('I would say nyttord', 'chuck = I would say nyttord', 'chuck = bra', 'chuck = stämmer'):
             with self.subTest(text=text):
@@ -154,7 +166,8 @@ class LangTests(unittest.TestCase):
         for text, want in (('Mandarin Chinese', ['zh-CN']), ('Norwegian (Bokmål)', ['no']),
                            ('Deutsch (Österreich)', ['de']), ('Japanese (Japan)', ['ja']),
                            ('Spanish (España)', ['es']), ('Portuguese (Brasil)', ['pt']),
-                           ('Dutch (België)', ['nl']), ('Swedish (Sverige)', ['sv'])):
+                           ('Dutch (België)', ['nl']), ('Swedish (Sverige)', ['sv']),
+                           ('Romanian (Romania)', ['ro']), ('Romanian (Moldova)', ['ro']), ('Română (România)', ['ro'])):
             with self.subTest(text=text):
                 self.assertEqual(langs.codes(text), want)
         # A country in a script that is not Latin is not understood, as every other text in brackets is not.
@@ -234,6 +247,25 @@ class RejectedTests(unittest.TestCase):
         r = result(issue(text='%s = %s' % (bad['term'], bad['rejected_word']), language=bad['language'], native='Yes'))
         self.assertEqual(r.rows, {})
         self.assertIn('rejected-senses.tsv', ' '.join(r.person))
+
+    def test_a_word_that_the_glossary_shows_is_confirmed_in_every_way_of_writing(self):
+        # The review of #1325: the word stands in rejected-senses.tsv too, and only some ways of writing it were refused.
+        for text in ('materiaal', 'materiaal.', 'materiaal (from work)', 'materiaal. (from work)'):
+            with self.subTest(text=text):
+                row, = cells(result(issue(text='stock = ' + text, language='nl', native='Yes')), 'nl-review.tsv')
+                self.assertEqual((row['status'], row['shown_term']), ('confirmed', 'materiaal'))
+        for mark in ('right', 'better: materiaal'):
+            with self.subTest(mark=mark):
+                r = result(issue(text='see the marks', language='nl', native='Yes', marks='nl | stock | materiaal | ' + mark))
+                self.assertEqual(cells(r, 'nl-review.tsv')[0]['status'], 'confirmed')
+
+    def test_a_record_is_named_in_every_way_of_writing(self):
+        # The review of #1325: a full stop before a note in brackets hid the record.
+        for text in ('redskap', 'redskap.', 'redskap (from work)', 'redskap (from work).', 'redskap. (from work)'):
+            with self.subTest(text=text):
+                r = result(issue(text='tool = ' + text, language='sv', native='Yes'))
+                self.assertEqual(cells(r, 'sv-review.tsv')[0]['reviewer_term'], 'redskap')
+                self.assertEqual(sum('sv-web-rejected.tsv' in line for line in r.person), 1)
 
     def test_a_bracketed_record_is_found_when_the_bracket_is_cut(self):
         # The round-2 review of #1282: the bracket was cut before the rejected files were read, so the record of

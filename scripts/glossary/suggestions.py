@@ -40,6 +40,8 @@ TALK = frozenset('a all bad correct fine good great hello hi is it no nice not o
 # opinion wherever it stands: `nyttord is more common` is a remark.
 IN_WORDS = frozenset(('a', 'bad', 'fine', 'no', 'test'))
 FILLER = frozenset('by for me one to too translation looks seems'.split())  # beside an opinion, `bad translation`; no opinion by themselves
+FINE = ('it', 'fr', 'da', 'no')  # `fine` is a word of these languages: `filettatura a passo fine`, `meget fine gevind`
+ENGLISH = frozenset('by for looks seems to too'.split())  # beside `fine`, the text is an English opinion in those languages too
 CUT = re.compile(r'\+ \d+ more marks did not fit\b')
 # The last two signs are the full-width ones of a Chinese or Japanese keyboard; a dash with a space on each side is a
 # separator too, and a hyphen inside a word is not
@@ -77,8 +79,12 @@ def remark(text, lang):
         return True
     # An opinion inside a sentence is a remark too: `fine, but useful`, a language name beside an opinion
     # (`bad Swedish`), or more than two words with `fine` or `bad` in them (`fine for the chuck`). No word of the
-    # glossary stands so, in any of the 39 languages.
-    return bool(words & {'bad', 'fine'}) and (re.search(r'[,;]', text) or len(words) > 2 or {fold(w) for w in words} & NAMES)
+    # glossary stands so, in any of the 39 languages. In a language of FINE the number of words says nothing.
+    if not words & {'bad', 'fine'}:
+        return False
+    if re.search(r'[,;]', text) or {fold(w) for w in words} & NAMES:
+        return True
+    return len(words) > 2 and (lang not in FINE or bool(words & (ENGLISH | {'bad'})))
 
 
 def without_notes(text, lang, words):
@@ -153,10 +159,10 @@ def row_of(idea, base, words, reviewed, native, number, day, name, gdir, rejecte
         raise ValueError('"right", but there is no word')
     # Only rejected-senses.tsv refuses a row; the other files are a record of the page, not a ban, and the person
     # reads the record with its sense. The word as the reader wrote it is looked up too, because a record can hold
-    # a word with a note in brackets.
+    # a word with a note in brackets. A word that the glossary shows (BETTER is empty now) is confirmed, not refused.
     forms = {better.casefold()}
     whole = form.word(idea.orig)
-    if whole:
+    if whole and better:
         forms.add(whole.casefold())
     for word in sorted(forms):
         for file, _sense, ban in rejected.get((idea.lang, idea.term, word), ()):
@@ -257,7 +263,7 @@ def result(data, glossary=tb.GLOSSARY):
             person.append('%s: the full stop at the end is the end of the sentence: an abbreviation loses its stop' % where)
         whole = form.word(orig)
         told = []
-        for word in dict.fromkeys((idea.better, whole)):
+        for word in dict.fromkeys((form.word(idea.better), whole)):
             for record, sense, ban in rejected.get((idea.lang, idea.term, word.casefold()), ()):
                 if not ban and (record, sense) not in told:
                     told.append((record, sense))

@@ -29,7 +29,8 @@ PLACES = {'ca': 'espanya', 'cs': 'cesko', 'da': 'danmark',
           'gl': 'espana', 'hr': 'hrvatska', 'hu': 'magyarorszag', 'id': 'indonesia',
           'it': 'italy, switzerland, italia, svizzera', 'ja': 'japan', 'ko': 'korea', 'ms': 'malaysia',
           'nl': 'netherlands, the netherlands, belgium, nederland, belgie', 'no': 'norway, norge, bokmal',
-          'pl': 'polska', 'pt': 'brazil, portugal, brasil', 'sr': 'srbija', 'sv': 'sweden, finland, sverige',
+          'pl': 'polska', 'pt': 'brazil, portugal, brasil', 'ro': 'romania, moldova',
+          'sr': 'srbija', 'sv': 'sweden, finland, sverige',
           'tr': 'turkiye', 'zh-CN': 'china, mainland china, simplified, simplified characters'}
 TAIWAN = ('taiwan', 'traditional', 'traditional characters')  # after `Chinese` or `Mandarin`: zh-TW
 WORDS = ('No', 'It', 'Hi', 'He')  # English words, when only the first letter is a capital

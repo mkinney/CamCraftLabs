@@ -16,12 +16,18 @@ it as a separate word (checked over the 17,436 stored words), so `nyttord is mor
 semicolon, or of more than two words, or beside a name of a language (`bad Swedish`), is a remark. Why: the review
 found that all six of its examples gave a starred word where the review of #1257 had a remark. Dropped: putting every
 language name in `FILLER`, which is never complete; calling every text with `fine` or `bad` a remark, which would
-break `fine corsa`, `passe fine` and `Bad`. The cost: a reader who means a word of three or more words with `fine` or
-`bad` in it gets a question; no stored word stands so, and the sweep over the glossary lost none.
+break `fine corsa`, `passe fine` and `Bad`. In Italian, French, Danish and Norwegian `fine` is a word of the language,
+so there the number of words does not count (`filettatura a passo fine`, `rugosité très fine`), unless `bad` or an
+English word of `ENGLISH` stands beside it (`fine for chuck`). The cost: in the other languages a reader who means a
+word of three or more words with `fine` or `bad` in it gets a question, and in these four an English remark with
+`fine` and none of those words gives a row that the person reads (`is it a word, and no remark?`). No stored word is
+called a remark.
 
 **Only `rejected-senses.tsv` refuses a row; the other record files give the row and name the record.**
 `rejected-senses.tsv` is the book pass read against the sense the term wants (it has the `sense_wanted` column), so
-it refuses. The other `*rejected*.tsv` files say of themselves that they are "a record of the page, not a ban": they
+it refuses, except a word that the glossary shows for the term: a reader who writes that word confirms it, as the
+mark `right` does (3 of its 124 records: `boss = ressalto` and `counterbore = rebaixo` in pt, `countersink = зенковка`
+in ru). The other `*rejected*.tsv` files say of themselves that they are "a record of the page, not a ban": they
 give the row, and the person reads every record of the word with the sense it gives. The word as the reader wrote it
 is looked up too, so a record with a note in brackets (`masa mendahulu (lead time)`) is found when the bracket is
 cut from the word. Why: the review measured that 434 of the 652 stored rejected words gave a row before #1282 and
@@ -29,8 +35,10 @@ none gave one after it; three records say "right sense" and 39 "near sense", so 
 true of them, and `--write` could not take the word when the reader was right. Dropped: refusing every file, which
 is the choice of #1282 that the review found too far; naming only the first record, because one word stands in more
 than one file (`origine` of `datum` is in two). The cost: a word the page read in another sense reaches `--write`
-unless the person reads the line; the line is the guard, as it has been since #1257. The sweep: all 593 records of
-the other files give a row with their file and sense named, and all 124 of `rejected-senses.tsv` still refuse.
+unless the person reads the line; the line is the guard, as it has been since #1257. The sweep, with
+the word alone, with a full stop, with a note in brackets, and with a full stop before the note: the 593 records of the
+other files that have a term give a row with their file named, and 121 of the 124 of `rejected-senses.tsv` refuse. One
+gap is left: 8 Malay records that hold a bracket themselves are not named when the reader writes a second note after it.
 
 **A cut full stop is told to the person.** The one full stop at the end stays the end of the reader's sentence
 (`nyttord.` reads, as the review of #1257 asked), and every suggestion whose word ends in a cut full stop, from the

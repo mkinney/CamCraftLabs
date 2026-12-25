@@ -20,7 +20,9 @@ FILES = {
     'terms-more.tsv': (TERM, [('major diameter', 'largest diameter of a thread')]),
     'terms-products.tsv': (TERM, [('mold', 'hollow tool that gives a part its shape')]),
     'rejected-senses.tsv': ('rank term sense_wanted language rejected_word source actual_sense',
-                            [('stock', 'what the part is cut from', 'sv', 'lager', 'BOOK p. 2', 'goods in a store')]),
+                            [('stock', 'what the part is cut from', 'sv', 'lager', 'BOOK p. 2', 'goods in a store'),
+                             # a word that the glossary shows for the term too (nl-books.tsv)
+                             ('stock', 'what the part is cut from', 'nl', 'materiaal', 'BOOK p. 3', 'what a thing is made of')]),
     # a record of the web pass in the format of #1244: suggestions.py reads every *rejected*.tsv file
     'sv-web-rejected.tsv': ('rank term language rejected_word source actual_sense',
                             [('tool', 'sv', 'redskap', 'SV-TEST p. 1', 'a word for another trade')]),
