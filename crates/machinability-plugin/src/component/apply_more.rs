@@ -6,9 +6,10 @@
 //! the panel. Split from component.rs to keep each file short.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-use super::apply::{FixFailed, export, refuse};
+use super::apply::{FixFailed, FixFrom, export, refuse};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, user_storage};
+use super::relieve::{Of, relieve};
 use super::{
     bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, shown, stored, token,
 };
@@ -18,6 +19,7 @@ use crate::text::{t, tf};
 use machinability::brep::Brep;
 use machinability::chamferfix::{self, Bevel};
 use machinability::holefix::{self, Action, Edit, Round};
+use machinability::relief::Options;
 use serde_json::{Value, json};
 
 fn unchanged(err: PluginError) -> FixFailed {
@@ -103,6 +105,23 @@ fn chamfer_edit(b: &Bevel, brep: &Brep, body: &str) -> Result<Result<Edit, Strin
 /// A hole or radius fix: `from` is the action of a panel button (on the row clicked last), or
 /// `None` for the tool entry (`action` with `finding` or `near`).
 pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, FixFailed> {
+    // The two corner reliefs take every corner of the row (CamCraftLabs#1285).
+    let act = match from {
+        Some(a) => a,
+        None => fixmore::action(params).map_err(|e| unchanged(invalid("action", e)))?,
+    };
+    if let Some(shape) = act.relief() {
+        let of = match from {
+            Some(_) => Of::Fix(FixFrom::Row { like: false }),
+            None => {
+                Of::Which(fixmore::which(params).map_err(|e| unchanged(invalid("finding", e)))?)
+            }
+        };
+        let o = crate::relieve::options(params, Some(shape))
+            .map_err(|e| unchanged(invalid("wall", e)))?
+            .unwrap_or_else(|| Options::new(shape));
+        return relieve(params, of, o);
+    }
     let (act, which) = match from {
         Some(a) => match clicked(params).map_err(unchanged)? {
             None => {
@@ -113,7 +132,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             Some(n) => (a, Which::Number(n)),
         },
         None => (
-            fixmore::action(params).map_err(|e| unchanged(invalid("action", e)))?,
+            act,
             fixmore::which(params).map_err(|e| unchanged(invalid("finding", e)))?,
         ),
     };
@@ -123,7 +142,10 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     // The design's machining intent over the saved settings (CamCraftLabs#395).
     let (s, used, design) =
         super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
-    let bodies = bodies().map_err(unchanged)?;
+    // The part's bodies only: a design with the jaws of Show jaws drawn is one body still
+    // (CamCraftLabs#1250), and the export leaves the fixture bodies out too.
+    let all = bodies().map_err(unchanged)?;
+    let bodies = machinability::jaws::parts(&all);
     if bodies.len() != 1 {
         return Err(unchanged(PluginError::Unsupported(tf(
             "error.one_body",
@@ -131,7 +153,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         ))));
     }
     control::progress(0.1, t("progress.exporting"));
-    let text = export(crate::STEP_FILE).map_err(unchanged)?;
+    let text = export(crate::STEP_FILE, &all, &bodies).map_err(unchanged)?;
     control::progress(0.25, t("progress.finding_place"));
     let brep =
         machinability_web::step::read(&text).map_err(|e| unchanged(PluginError::Unsupported(e)))?;
@@ -157,7 +179,9 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     control::progress(0.4, act.title());
     for (i, c) in edit.commands.iter().enumerate() {
         let name = c["command"].as_str().unwrap_or_default();
-        match run(name, &c["params"]) {
+        // On the part's body alone: a fixture that touches it stays whole (onbody.rs).
+        let params = crate::onbody::on_body(name, &c["params"], &bodies[0]);
+        match run(name, &params) {
             Ok(reply) => {
                 if let Some(why) = fixmore::failing(&reply) {
                     return Err(PluginError::Unsupported(why).into());
@@ -175,7 +199,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         }
     }
     control::progress(0.55, t("progress.checking_again"));
-    let after = export(crate::fix::FIXED_FILE)?;
+    let after = export(crate::fix::FIXED_FILE, &all, &bodies)?;
     let outcome =
         fixmore::check(&edit, &brep, &before, &after, &s).map_err(PluginError::Unsupported)?;
     drop((brep, before));

@@ -5,15 +5,19 @@
 //! Provenance: our own geometry; the hints are general shop practice. They give no limit: the one
 //! number that they show is measured on the part.
 
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
+use crate::find_again;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
 use crate::holdways::{self, Way};
 use crate::loose;
+use crate::mark_corner;
+use crate::one_line;
 use crate::pair::{self, Pair};
 use crate::plan::{self, Setup};
 use crate::room_below;
 use crate::settings::Settings;
 use crate::sizes::{across, opening, square_to};
+use crate::small_setup;
 use crate::text::{f1, sentences, tr};
 use serde::Serialize;
 
@@ -99,6 +103,22 @@ fn setup(
     if held.as_ref().is_some_and(crushed) {
         out.push(hint("hollow", tr!("hints.hollow")));
     }
+    // What saves a setup, and how to find the part again (CamCraftLabs#1292). `one_tool` stands
+    // after these; `analysis` adds it, because it asks the findings too.
+    let others: Vec<&Setup> = before.iter().chain(after).collect();
+    if let Some(text) = small_setup::text(brep, mesh, p, &others, s) {
+        out.push(hint("small_setup", text));
+    }
+    if let Some(text) = find_again::text(brep, mesh, (before, rest), s) {
+        out.push(hint("find_again", text));
+    }
+    // Two bores on one line, and the zero corner (CamCraftLabs#1294).
+    if let Some(text) = one_line::text(brep, (before, rest), s) {
+        out.push(hint("one_line", text));
+    }
+    if let Some(text) = mark_corner::text(brep, mesh, (before, rest), s) {
+        out.push(hint("mark_corner", text));
+    }
     // The room below the holes (CamCraftLabs#1291): over the parallels, or over a plate.
     let below = if held.is_some() || PLATES.iter().any(|id| has(id)) {
         room_below::holes(brep, mesh, before, p, held.as_ref())
@@ -140,22 +160,38 @@ fn setup(
     out
 }
 
-/// No flat face but a bottom looks away from the tool: one setup cuts the top and all sides.
+/// No flat face but a bottom looks away from the tool, and nothing hangs over that bottom: one
+/// setup cuts the top and all sides. The underside of an overhang looks away from the tool too,
+/// but it lies above the bottom, so the sides under it are not cut in one go (CamCraftLabs#1290,
+/// the review of #1298).
 fn open_sides(brep: &Brep, d: V) -> bool {
-    let back = plan::planes(brep).map(|f| dot(f.normal, d));
-    let mut leaning = back.filter(|n| *n < -0.02 && *n > -0.9998);
-    leaning.next().is_none()
+    let away = |f: &Face| dot(f.normal, d);
+    let at = |f: &Face| plan::range(f, d).0;
+    let lowest = plan::planes(brep)
+        .map(|f| (away(f), at(f)))
+        .filter(|(n, _)| *n < -0.9998)
+        .map(|(_, z)| z)
+        .fold(f64::INFINITY, f64::min);
+    let leaning = plan::planes(brep)
+        .map(away)
+        .any(|n| n < -0.02 && n > -0.9998);
+    let overhang = plan::planes(brep)
+        .map(|f| (away(f), at(f)))
+        .any(|(n, z)| n < -0.9998 && z > lowest + 1e-6);
+    !leaning && !overhang
 }
 
-/// The air between the jaws is there when this setup starts: most of the walls that the lines from
-/// jaw to jaw meet first were cut by the setups `before`, and none of `rest` has work left on them.
-/// While a setup still cuts the hollow, its material holds against the jaws.
+/// The air between the jaws is there when this setup starts: a wall that the lines from jaw to jaw
+/// meet first was cut by the setups `before`, and none of `rest` has work left on it. While a setup
+/// still cuts the hollow, its material holds against the jaws. One cut wall is enough
+/// (CamCraftLabs#1290, the review of #1298): a housing with thin walls and a web in the middle is
+/// half air between the jaws, and the old "most of the walls" stayed silent on it.
 fn was_cut(mesh: &Mesh, held: &Pair, d: V, before: &[Setup], rest: &[Setup]) -> bool {
     let along = unit(cross(held.normal, d));
     let [side, up, ends] = held.place();
     let at = |[lo, hi]: [f64; 2], k: usize| lo + (hi - lo) * (k as f64 + 0.5) / RAYS as f64;
     let cuts = |of: &[Setup], f: usize| of.iter().any(|p| p.faces.contains(&f));
-    let (mut made, mut met) = (0, 0);
+    let mut made = 0;
     for (i, j) in (0..RAYS).flat_map(|i| (0..RAYS).map(move |j| (i, j))) {
         let start = scale(held.normal, ends[1] - 1e-3);
         let start = add(start, add(scale(along, at(side, i)), scale(d, at(up, j))));
@@ -165,12 +201,11 @@ fn was_cut(mesh: &Mesh, held: &Pair, d: V, before: &[Setup], rest: &[Setup]) -> 
         let Some(face) = mesh.tris.get(tri).map(|t| t.face) else {
             continue;
         };
-        if t < held.gap - 2e-3 {
-            met += 1;
-            made += usize::from(cuts(before, face) && !cuts(rest, face));
+        if t < held.gap - 2e-3 && cuts(before, face) && !cuts(rest, face) {
+            made += 1;
         }
     }
-    2 * made > met
+    made > 0
 }
 
 /// The hints that are shown at once, and the rest.

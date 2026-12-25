@@ -23,6 +23,16 @@
     {
       "fix": "Make the mark by laser engraving, etching or a printed label.",
       "trade_off": "A different process, and the mark may not be as durable."
+    },
+    {
+      "fix": "Make the thin post as its own piece: drill a hole in its place, and press in a ground pin.",
+      "trade_off": "One more part, and a joint that can come loose: give the fit, and how deep the pin sits, on the drawing.",
+      "when": "own_pin"
+    },
+    {
+      "fix": "Cut the slot with a slitting saw: it is straight and open at both ends. Lay the part on its side for it, when the spindle is upright.",
+      "trade_off": "One more setup and an arbor for the saw. The saw pulls hard on the part: hold it very firmly, and keep to the depth of cut that the maker of the saw gives.",
+      "when": "saw_slot"
     }
   ]
 }

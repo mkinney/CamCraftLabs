@@ -112,7 +112,7 @@ fn thinner(
 }
 
 /// The way across the land `land` of a wall whose other skin is `behind`.
-fn way_across(p: &Part, skins: &Skins, land: Side, behind: usize) -> Option<V> {
+pub(super) fn way_across(p: &Part, skins: &Skins, land: Side, behind: usize) -> Option<V> {
     (skins.way_of_taper(p.mesh, (land.0, land.2), behind))
         .or_else(|| Some(skins.width(p.mesh, land.0, land.1, land.2)?.1))
 }
@@ -156,7 +156,7 @@ fn length(p: &Part, skins: &Skins, (a, b): (Side, Side), (x, y): (Side, Side)) -
 /// (CamCraftLabs#1203). A fillet between floor and wall is as wide there as the ring, so the part is
 /// followed up to its end and measured above the fillet. The wall of a tray that is as low as a
 /// short half still counts as one.
-fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
+pub(super) fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
     match past(p, a, b, on)? {
         Past::Rim => through(p, middle(&[a.1, b.1]), on),
         Past::Wall { .. } => None,

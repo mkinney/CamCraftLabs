@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Alet oluşturma ve düzenleme
 
-Setup şerit grubunda {{ <icon name="tools" /> }} **Tools** öğesini açın. **New tool…** komutunu seçin, alete benzersiz bir ad verin ve türünü seçin. Kesici, kesme ağzı, sap, tutucu, devir ve ilerleme değerlerini girin. Aleti kaydetmek için **Add tool** düğmesini seçin.
+Şeridin solundaki {{ <icon name="tools" /> }} **Tools** öğesini açın. **New tool…** komutunu seçin, alete benzersiz bir ad verin ve türünü seçin. Kesici, kesme ağzı, sap, tutucu, devir ve ilerleme değerlerini girin. Aleti kaydetmek için **Add tool** düğmesini seçin.
 
 **Tools** komutu, yerleştirilebilir bir panel değil, ayrı bir **Tool library** penceresi açar. Properties başka bir konuyu gösterirken bu pencereyi görünüm alanının yanında açık tutabilirsiniz. Eski Tool library yerleşik paneli sekmesi artık yoktur. **View > Tool library…** de pencereyi açar. **Cutting tools** sayfasında işin aletleri için **Document**, yerleşik aletler için **Catalog** seçeneğini seçin. Alet türü ve ad filtreleri her iki kaynağa da uygulanır. **My library**, kendi alet parçalarınızı gösterir (bkz. [Alet parçaları ve yığınları](#tool-components-and-stacks)).
 
@@ -229,9 +229,9 @@ Dosyanın `AbsoluteGaugeLength` olarak belirttiği değer, aletin tutucusuna ba�
 | Tutucu gövdesi yok | Alette girildiği haliyle aletin tutucu boyu |
 | Kütüphane tutucusu (seçilen veya tezgahın varsayılanı) | Kütüphanedeki ölçü uzunluğu |
 | Torna tutucu gövdesi (bir delik kateri) | Alette girildiği haliyle aletin tutucu boyu |
-| Çizilmiş tutucu profili, içe aktarılmış tutucu gövdesi, parça yığını | Dahil edilmez |
+| Çizilmiş tutucu profili, içe aktarılmış tutucu gövdesi, parça yığını | Dosya yok: dışa aktarma, aleti reddeder |
 
-Çizilmiş veya içe aktarılmış bir tutucu ya da bir parça yığını ölçü uzunluğu belirtmez, bu nedenle dosya bu öğeyi dahil etmez. Dışa aktarma dosyayı yazar ve bu aletlerin her birini bir uyarıda adıyla belirtir (durum satırında ve MCP ile betikler için `warnings` içinde). Bu dosyanın içe aktarılması alete tutucu vermez. Aletin boyunu kumandada ölçün veya girin.
+Çizilmiş veya içe aktarılmış bir tutucu ya da bir parça yığını, ölçü boyu (gauge length) belirtmez ve bir WinMax kumandasının bu öğesi olmayan bir aletle ne yaptığı bilinmemektedir. Dışa aktarma, böyle bir aleti adını belirterek reddeder ve dosya yazmaz. Aleti, tutucuyu bütün olarak koruyan `.camtools` biçimine dışa aktarın.
 
 Dışa aktarma, tutucu çapını dosyanın taşıyamayacağı bir aleti de reddeder: içe aktarma, ölçü uzunluğu olan bir alete sap çapının iki katı, en az 20 mm çapında bir tutucu verir. Kütüphane tutucusu gibi daha geniş bir tutucu adı belirtilerek reddedilir; onu korumak için `.camtools` kullanın.
 
@@ -261,4 +261,4 @@ Bu denetimler ölçmenin, doğru bir tezgah alet tablosunun veya [programı dene
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

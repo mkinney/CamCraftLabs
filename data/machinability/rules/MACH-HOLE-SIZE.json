@@ -23,7 +23,7 @@
       "trade_off": "A reamer of this size, which may be a special one."
     },
     {
-      "fix": "If a pin goes in this blind hole, make the hole deeper than the pin.",
+      "fix": "Where the hole is blind and a pin goes in it, make the hole deeper than the pin.",
       "trade_off": "Check the material that is left below the hole.",
       "when": "blind_hole"
     }

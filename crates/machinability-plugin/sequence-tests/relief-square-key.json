@@ -1,0 +1,133 @@
+{
+  "description": "CamCraftLabs#1285: rate, relieve the whole group to one side from the panel, take all four cuts back with one Undo; then put a square key 0.05 mm smaller on each side in the pocket, relieve the corners on the diagonal (the key stays whole), lift the key 1 mm and measure: no overlap, and the gap is 0.05 mm.",
+  "design": "sharp_corner.sc",
+  "steps": [
+    {
+      "entry": "rate",
+      "params": {},
+      "expect": {
+        "rules": {
+          "MACH-SHARP-CORNER": 4
+        }
+      }
+    },
+    {
+      "entry": "fix-relieve-side",
+      "params": {
+        "panel": "machinability",
+        "event": "press",
+        "row": {
+          "$row": {
+            "step": 1,
+            "rule": "MACH-SHARP-CORNER",
+            "kind": "group"
+          }
+        }
+      },
+      "expect": {
+        "applied": true,
+        "shape": "side",
+        "corners": 4,
+        "sharp_corners_left": 0
+      }
+    },
+    {
+      "command": "edit.undo"
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 1,
+        "total": {
+          "volume_mm3": 44800
+        }
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -9.95,
+          -9.95,
+          12
+        ],
+        "length": 19.9,
+        "width": 19.9,
+        "height": 16,
+        "body_name": "Key",
+        "operation": "new"
+      }
+    },
+    {
+      "entry": "rate",
+      "params": {},
+      "expect": {
+        "rules": {
+          "MACH-SHARP-CORNER": 4
+        }
+      }
+    },
+    {
+      "entry": "fix-relieve-diagonal",
+      "params": {
+        "panel": "machinability",
+        "event": "press",
+        "row": {
+          "$row": {
+            "step": 6,
+            "rule": "MACH-SHARP-CORNER",
+            "kind": "group"
+          }
+        }
+      },
+      "expect": {
+        "applied": true,
+        "shape": "diagonal",
+        "corners": 4,
+        "sharp_corners_left": 0
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Key"
+        ],
+        "translate": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 2,
+        "total": {
+          "volume_mm3": 50858.34201182239
+        }
+      }
+    },
+    {
+      "command": "inspect.interference",
+      "expect": {
+        "count": 0
+      }
+    },
+    {
+      "command": "inspect.clearance",
+      "params": {
+        "clearance": 0.5
+      },
+      "expect": {
+        "overlaps": [],
+        "near": [
+          {
+            "distance_mm": 0.05
+          }
+        ]
+      }
+    }
+  ]
+}

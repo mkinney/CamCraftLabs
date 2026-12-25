@@ -5,13 +5,14 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
+use crate::other_ways::{self, OtherWay};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
-    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend,
-    small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
+    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -62,6 +63,10 @@ pub struct Analysis {
     /// The hints for the work in each setup, the most useful first (CamCraftLabs#1290); parallel to
     /// `setup_plan`. A report shows `hints::SHOWN` of them at once.
     pub setup_hints: Vec<Vec<hints::Hint>>,
+    /// Other ways to make the part, the best first (CamCraftLabs#1296): advice above the findings,
+    /// no finding. Absent when milling is right.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub other_ways: Vec<OtherWay>,
     /// The titles of the rules that ran (CamCraftLabs#261).
     pub checks: Vec<String>,
     /// The plain summary; shown when there are no findings, for example `No problems found: all
@@ -100,6 +105,9 @@ pub struct Analysis {
     /// or feature-named threads that were checked.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tapped: Vec<tapped::Tapped>,
+    /// What the file cannot say and the drawing must (CamCraftLabs#1293): threads, fits, edges, a
+    /// later treatment. The shop report ends with these questions; no finding and no points.
+    pub questions: Vec<questions::Question>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -119,13 +127,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
-    hits.extend(corners::radii(&rules, brep, s));
+    let round = radii::check(&rules, brep, &mesh, &acc, &set, s);
+    hits.extend(round.hits);
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
     // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
     let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
-    let setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
+    let mut setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
@@ -153,7 +162,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
     });
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
-    let sheet = sheet::detect(brep, &mesh, &acc);
+    // One look for a sheet serves both: its rays are a good part of the work on a large part.
+    let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
+    let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
+    let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
     if let Some(sh) = &sheet {
         hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }
@@ -201,7 +213,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
-    hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(tapped::check(&rules, (brep, &mesh), s, &tapped, &mat)?);
     hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
@@ -223,7 +235,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         specs::cite(&mut hits, m);
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
-    crate::advice::add(&rules, brep, &mesh, s, &mut hits);
+    let seen = (&round.floor[..], &setup_plan[..]);
+    crate::advice::add(&rules, (brep, &mesh), s, seen, &mut hits);
+    // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
+    let part = (brep, &mesh, &acc);
+    crate::one_tool::add(&mut setup_hints, part, &setup_plan, &hits, s);
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
@@ -289,6 +305,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         .collect();
     let checks = summary::checks(&rules, s);
     let problems = groups::summary(&groups);
+    let questions = questions::ask(brep, s, &tapped, (&mat_id, &mat))?;
     Ok(Analysis {
         summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
         checks,
@@ -300,6 +317,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         setup_plan_text: plan::text(&setup_plan),
         hold_ways,
         setup_hints,
+        other_ways,
         setup_plan,
         setup_directions,
         bbox_size: size,
@@ -310,13 +328,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material_factor: factor,
         coolant: s.coolant,
         deductions,
-        tools: cham.tools,
+        tools: round.tools.into_iter().chain(cham.tools).collect(),
         problems,
         report: Report::new(found),
         marks,
         groups,
         envelope: near::drawn(size, s, travel_failed),
         machine: spec,
+        questions,
         tapped,
     })
 }

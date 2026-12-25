@@ -18,3 +18,7 @@ Score 100 of 100 (easy): no findings.
 ## Findings
 
 No findings.
+
+## What the model does not say
+
+- The model has sharp outside edges. Should they be broken, and by how much? Say so on the drawing, and name each edge that must stay sharp.

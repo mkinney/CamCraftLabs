@@ -10,8 +10,11 @@ use crate::drill_first::{self, Block};
 use crate::geom::{Mesh, cross, dot, scale, unit};
 use crate::harden;
 use crate::holes;
+use crate::own_piece::{self, Kind};
+use crate::plan::Setup;
 use crate::rules::{Hit, Rules};
 use crate::settings::Settings;
+use crate::{bolt_down, both_ends, saw_slot, slanted_end};
 use findings::{Confidence, Suggestion};
 
 /// The conditions of the fixes that wait for this pass.
@@ -22,12 +25,19 @@ pub const CONDITIONS: &[&str] = &[
     BEFORE_HARDENING,
     NOT_A_BORE,
     DRILL_FIRST,
+    OWN_PIN,
+    OWN_BLOCK,
+    BOTH_ENDS,
+    SAW_SLOT,
+    SLANTED_END,
+    BOLT_DOWN,
 ];
 /// MACH-DEEP-RADIUS: an upright corner of a pocket or a window, not the foot of an open step.
 pub const WALLED_CORNER: &str = "walled_corner";
 /// MACH-DEEP-RADIUS: the corner goes right through, so a cutter reaches it from both sides.
 pub const OPEN_BOTH_ENDS: &str = "open_both_ends";
-/// MACH-HOLE-SIZE: the hole is blind.
+/// MACH-HOLE-SIZE: a face closes an end of the hole, so the hole is proved blind
+/// (CamCraftLabs#1290: a through hole whose open ends the file does not prove gets no pin advice).
 pub const BLIND_HOLE: &str = "blind_hole";
 /// MACH-HARDEN: the first finding of the rule, on a part that has a hole.
 pub const BEFORE_HARDENING: &str = "before_hardening";
@@ -36,15 +46,52 @@ pub const NOT_A_BORE: &str = "not_a_bore";
 /// MACH-HOLE-SLANTED, MACH-HOLE-EDGE: the hole can be drilled in the whole block, before the slope
 /// or the side is cut (`drill_first`, CamCraftLabs#1291).
 pub const DRILL_FIRST: &str = "drill_first";
+/// MACH-WASTE, MACH-SMALL-FEATURE, MACH-UNDERCUT: a thin round post causes the finding
+/// (`own_piece`, CamCraftLabs#1293).
+pub const OWN_PIN: &str = "own_pin";
+/// MACH-WASTE: a tall block on the part causes the finding.
+pub const OWN_BLOCK: &str = "own_block";
+/// MACH-TRAVEL: the work lies near the two ends of a part that is too long (`both_ends`,
+/// CamCraftLabs#1294, as the three below).
+pub const BOTH_ENDS: &str = "both_ends";
+/// MACH-DEEP-NARROW, MACH-SMALL-FEATURE: a straight slot that is open at both ends (`saw_slot`).
+pub const SAW_SLOT: &str = "saw_slot";
+/// MACH-ODD-ANGLE: an end of the part that lies level when the part is tilted in the vise
+/// (`slanted_end`).
+pub const SLANTED_END: &str = "slanted_end";
+/// MACH-HOLD: an earlier setup from the other side can make a thread to bolt the part down by
+/// (`bolt_down`).
+pub const BOLT_DOWN: &str = "bolt_down";
+/// The conditions that must hold for each place of a problem.
+const FOR_ALL: [&str; 6] = [
+    DRILL_FIRST,
+    OWN_PIN,
+    OWN_BLOCK,
+    SAW_SLOT,
+    SLANTED_END,
+    BOLT_DOWN,
+];
 
 /// Axes within about 1 degree count as the same direction (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
 
 /// Adds the fixes whose condition is met. The places of one problem are one card, which shows the
 /// fixes of its first place, so a condition that one place meets counts for all of them; but
-/// [`DRILL_FIRST`] is said only when it is right for each of them.
-pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hit]) {
+/// [`FOR_ALL`] are said only when they are right for each of them.
+/// `floor`: the faces of the rounds that are floor edges, which get no advice for a corner.
+pub fn add(
+    rules: &Rules,
+    (brep, mesh): (&Brep, &Mesh),
+    s: &Settings,
+    (floor, plan): (&[usize], &[Setup]),
+    hits: &mut [Hit],
+) {
     let groups = cyl::groups(brep);
+    let corners = |h: &Hit| -> Vec<&CylGroup> {
+        let mut all = of(&groups, h);
+        all.retain(|g| !g.faces.iter().any(|f| floor.contains(f)));
+        all
+    };
     let first_harden = (0..hits.len())
         .filter(|&i| hits[i].finding.rule_id == harden::RULE)
         .min_by_key(|&i| hits[i].finding.severity);
@@ -53,8 +100,12 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
         .iter()
         .enumerate()
         .map(|(i, h)| match h.finding.rule_id.as_str() {
-            "MACH-DEEP-RADIUS" => corner(brep, mesh, s, &of(&groups, h)),
-            "MACH-HOLE-SIZE" if of(&groups, h).iter().any(|g| holes::is_blind(brep, g)) => {
+            "MACH-DEEP-RADIUS" => corner(brep, mesh, s, &corners(h)),
+            "MACH-HOLE-SIZE"
+                if of(&groups, h)
+                    .iter()
+                    .any(|g| holes::has_closed_end(brep, g)) =>
+            {
                 vec![BLIND_HOLE]
             }
             harden::RULE if Some(i) == first_harden && groups.iter().any(CylGroup::is_hole) => {
@@ -68,6 +119,18 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
             {
                 vec![DRILL_FIRST]
             }
+            own_piece::WASTE | own_piece::SMALL | own_piece::UNDERCUT => {
+                match own_piece::helps((brep, mesh), s, h) {
+                    Some(Kind::Pin) => vec![OWN_PIN],
+                    Some(Kind::Block) => vec![OWN_BLOCK],
+                    None if is_small(h) && saw_slot::helps((brep, mesh), h) => vec![SAW_SLOT],
+                    None => Vec::new(),
+                }
+            }
+            saw_slot::DEEP if saw_slot::helps((brep, mesh), h) => vec![SAW_SLOT],
+            both_ends::RULE if both_ends::helps(brep, s, plan) => vec![BOTH_ENDS],
+            slanted_end::RULE if slanted_end::helps(brep, s, h) => vec![SLANTED_END],
+            bolt_down::RULE if bolt_down::helps(mesh, brep, s, plan, h) => vec![BOLT_DOWN],
             _ => Vec::new(),
         })
         .collect();
@@ -75,7 +138,7 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
         .map(|i| {
             let like = (0..hits.len()).filter(|&j| same_problem(&hits[i], &hits[j]));
             let like: Vec<&Vec<&str>> = like.map(|j| &met[j]).collect();
-            let right = |w: &&str| *w != DRILL_FIRST || like.iter().all(|met| met.contains(w));
+            let right = |w: &&str| !FOR_ALL.contains(w) || like.iter().all(|met| met.contains(w));
             like.iter()
                 .flat_map(|met| met.iter().copied())
                 .filter(right)
@@ -95,6 +158,10 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
             confidence: Confidence::Sure,
         }));
     }
+}
+
+fn is_small(h: &Hit) -> bool {
+    h.finding.rule_id == own_piece::SMALL
 }
 
 /// The two findings are places of one problem (as `groups::group` joins them).

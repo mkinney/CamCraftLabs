@@ -90,7 +90,7 @@ pub fn sharp(brep: &Brep, t: f64) -> Vec<SharpBend> {
 }
 
 /// The row of the material's table for a sheet of thickness `t`.
-fn row(m: &Material, t: f64) -> Option<&BendK> {
+pub(crate) fn row(m: &Material, t: f64) -> Option<&BendK> {
     m.bend_k
         .iter()
         .find(|k| k.up_to.is_none_or(|u| t <= u + SLACK))

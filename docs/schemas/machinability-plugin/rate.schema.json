@@ -44,6 +44,21 @@
       }
     },
     "deductions": {"type": "array", "description": "The points each rule took off."},
+    "other_ways": {
+      "type": "array",
+      "description": "Another way to make the part than milling it, the best first (CamCraftLabs#1296). Empty when milling is right. It is advice, not a finding, and changes no score.",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "tools", "have", "size"],
+        "properties": {
+          "id": {"type": "string", "enum": ["bend", "turn", "plate", "pieces", "print", "waste"], "description": "What the plugin saw; waste says how much of the block becomes chips."},
+          "text": {"type": "string", "description": "What to do, the sizes and what it costs, in words."},
+          "tools": {"type": "array", "items": {"type": "string"}, "description": "Any one of these does the work; empty when the entry names no machine."},
+          "have": {"type": ["boolean", "null"], "description": "Whether the setting own names one of the tools; null when it names no machine."},
+          "size": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "The stock to start from, mm: thickness, width and length, or the diameter twice and the length; null when there is no one size."}
+        }
+      }
+    },
     "requirement": {
       "type": ["object", "null"],
       "description": "The verdict of the design's pass/fail requirement; null when the design has none.",
@@ -94,7 +109,7 @@
     "faces_named": {"type": "integer", "minimum": 0, "description": "How many of them were matched to SolidCraft's faces."},
     "fixes": {
       "type": "array",
-      "description": "What each hole or radius fix would do on each finding of its rules, or why it cannot.",
+      "description": "What each hole, radius or corner relief fix would do on each finding of its rules, or why it cannot.",
       "items": {
         "type": "object",
         "required": ["finding", "rule", "action", "title", "ok", "text"],
@@ -104,6 +119,7 @@
           "action": {"type": "string"},
           "title": {"type": "string"},
           "ok": {"type": "boolean"},
+          "first": {"type": "boolean", "description": "The advice puts this corner relief before the round (CamCraftLabs#1285); left out when it does not."},
           "text": {"type": "string"}
         }
       }

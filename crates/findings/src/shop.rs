@@ -58,6 +58,8 @@ pub struct ShopReport {
     /// Blocks between the settings and the findings, in order (CamCraftLabs#1084).
     pub sections: Vec<Section>,
     pub items: Vec<ShopItem>,
+    /// Blocks after the findings, in order (CamCraftLabs#1293): the questions to the designer.
+    pub closing: Vec<Section>,
 }
 
 impl ShopReport {
@@ -82,6 +84,7 @@ impl ShopReport {
             settings,
             sections: Vec::new(),
             items,
+            closing: Vec::new(),
         }
     }
 
@@ -93,8 +96,22 @@ impl ShopReport {
         });
     }
 
+    /// A block of lines after the findings (CamCraftLabs#1293).
+    pub fn add_closing(&mut self, title: &str, lines: Vec<String>) {
+        self.closing.push(Section {
+            title: title.to_string(),
+            lines,
+        });
+    }
+
     /// The report as Markdown, the most serious findings first.
     pub fn to_markdown(&self) -> String {
+        let mut s = self.head_and_findings();
+        s.push_str(&blocks(&self.closing));
+        s
+    }
+
+    fn head_and_findings(&self) -> String {
         let mut s = format!(
             "# {} report: {}\n\n{}\n\n## Settings\n\n| Setting | Value |\n|---|---|\n",
             one_line(&self.tool),
@@ -104,12 +121,7 @@ impl ShopReport {
         for (name, value) in &self.settings {
             s.push_str(&format!("| {} | {} |\n", cell(name), cell(value)));
         }
-        for sec in &self.sections {
-            s.push_str(&format!("\n## {}\n\n", one_line(&sec.title)));
-            for line in &sec.lines {
-                s.push_str(&format!("- {}\n", one_line(line)));
-            }
-        }
+        s.push_str(&blocks(&self.sections));
         s.push_str("\n## Findings\n\n");
         let mut sorted: Vec<&ShopItem> = self.items.iter().collect();
         sorted.sort_by_key(|i| i.severity);
@@ -139,6 +151,18 @@ impl ShopReport {
         }
         s
     }
+}
+
+/// The named blocks as Markdown lists, each after an empty line.
+fn blocks(sections: &[Section]) -> String {
+    let mut s = String::new();
+    for sec in sections {
+        s.push_str(&format!("\n## {}\n\n", one_line(&sec.title)));
+        for line in &sec.lines {
+            s.push_str(&format!("- {}\n", one_line(line)));
+        }
+    }
+    s
 }
 
 /// The file name of `file` without its folder (the whole text when it has no file name).

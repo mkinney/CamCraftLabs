@@ -15,13 +15,13 @@ Krótkie przepisy, jak coś zrobić, po jednym na zadanie. To nie jest dokumenta
 
 Przepisy korzystają z jednej przykładowej części: `testdata/models/Milling-test.step` w repozytorium, to mały model STEP. Każda Twoja własna część w formacie STEP działa tak samo.
 
-Wszystkie przepisy zaczynają się tak samo: {{ <icon name="folder-open" /> }} **Model**, aby zaimportować część, {{ <icon name="tree-stock" /> }} **Stock**, aby opisać blok, {{ <icon name="tree-wcs" /> }} **Origin**, aby umieścić przesunięcie punktu zerowego, {{ <icon name="tools" /> }} **Tools** > **New tool…**, aby utworzyć frezy ([Pierwsze uruchomienie](@/guide/getting-started/first-run.md)).
+Wszystkie przepisy zaczynają się tak samo: **File > Import model…**, aby zaimportować część, {{ <icon name="tree-stock" /> }} **Stock**, aby opisać blok, {{ <icon name="tree-wcs" /> }} **Origin**, aby umieścić przesunięcie punktu zerowego, {{ <icon name="tools" /> }} **Tools** > **New tool…**, aby utworzyć frezy ([Pierwsze uruchomienie](@/guide/getting-started/first-run.md)).
 
 ## Frezowanie planowe wierzchu półfabrykatu
 
 1. Na stronie **Stock** wybierz Box i użyj **Fit to Models**, aby blok obejmował część. Fit to Models najpierw stosuje oś, kształt, położenie i obrót półfabrykatu wpisane roboczo na stronie, więc nie musisz wcześniej klikać Apply. Każda ściana prostopadłościanu ma własny naddatek: na wierzchu daj dodatkowy materiał, który chcesz usunąć przez frezowanie planowe.
 2. W **Tools** > **New tool…** utwórz frez płaski lub frez do frezowania planowego, większy niż żądana szerokość przejścia.
-3. Dodaj **Face** na karcie **2D**. Operacja skrawa od wierzchu półfabrykatu w dół do wierzchu części, krokami co 0.5 mm. Aby to zmienić, użyj **Cut Z** oraz, w sekcji **Levels**, pola **Stepdown** na stronie **Heights**. Na stronie **Passes** ustaw **Stepover (Y spacing)**.
+3. Dodaj **Face** na karcie **2D**. Operacja skrawa od wierzchu półfabrykatu w dół do wierzchu części, warstwami. Aby to zmienić, użyj **Cut Z** oraz, w sekcji **Levels**, pola **Stepdown** na stronie **Heights**. Na stronie **Passes** ustaw **Stepover**.
 4. Kliknij **Generate**, a następnie **Simulate**: narzędzie musi obrobić cały wierzch półfabrykatu. **Deviate** pokazuje pozostały materiał.
 
 Więcej: [Operacje](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Więcej: [Zamocowania](@/guide/set-up/setups.md).
 ## Kieszeń i zarys części 2D
 
 1. Zaimportuj model STEP i ustaw półfabrykat jak wyżej.
-2. Dodaj **Pocket** na karcie **2D**. Na stronie **Geometry** wskaż w widoku ścianę dna kieszeni lub jej pętlę (kliknięcie wskazuje całą ścianę).
+2. Dodaj **Pocket** z grupy 2D. Na stronie **Geometry** wskaż w widoku ścianę dna kieszeni lub jej pętlę (kliknięcie wskazuje całą ścianę).
 3. Na stronie **Heights** ustaw **Bottom Z** na dnie kieszeni oraz ustaw **Stepdown** w sekcji **Levels**. Na stronie **Passes** ustaw **Stepover** i **Stock to leave** tak, aby obróbka zgrubna pozostawiła materiał na przejście wykańczające.
 4. Kliknij **Generate**. Na przejście wykańczające dodaj na tej samej geometrii drugą operację **Pocket** lub **Contour** z **Stock to leave** równym zero, a po zewnętrznym zarysie w ten sam sposób **Contour**. Aby wykończyć ściankę jednym narzędziem, możesz też włączyć **Finish in this operation** w **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) zamiast dodawać drugą operację; zachowaj osobne operacje zgrubną i wykańczającą zawsze, gdy potrzebujesz innego narzędzia, innej strategii wejścia lub osobnego przejścia wykańczającego **Pocket**.
 5. **Simulate** i **Deviate**; przyciski **Frame gouge** i **Frame rest** przenoszą widok na najgorsze miejsca.
 
 ## Wiercenie i gwintowanie wzoru otworów
 
-1. Dodaj **Drill** na karcie **Drill**. Kliknij **Detect holes**, aby znaleźć otwory w modelu, albo wskaż otwory samodzielnie: kliknij **Pick holes** na karcie Geometry, następnie kliknij w widoku ściankę lub okrągłą krawędź otworu, aby go dodać, a kliknij otwór, który jest już na liście, aby go z niej usunąć. Każde wskazanie to jeden krok cofania. Kliknięcia działają w domyślnym trybie wyboru Models, a drugie kliknięcie dwukrotnego kliknięcia nie usuwa otworu z powrotem. Gdy skończysz, kliknij **Stop picking holes**. Bore i Thread mają ten sam przycisk; przez MCP to samo robią `add_picked_hole` i `remove_picked_hole`.
+1. Dodaj **Drill** z grupy Drill. Kliknij **Detect holes**, aby znaleźć otwory w modelu, albo wskaż otwory samodzielnie: kliknij **Pick holes** na karcie Geometry, następnie kliknij w widoku ściankę lub okrągłą krawędź otworu, aby go dodać, a kliknij otwór, który jest już na liście, aby go z niej usunąć. Każde wskazanie to jeden krok cofania. Kliknięcia działają w domyślnym trybie wyboru Models, a drugie kliknięcie dwukrotnego kliknięcia nie usuwa otworu z powrotem. Gdy skończysz, kliknij **Stop picking holes**. Bore i Thread mają ten sam przycisk; przez MCP to samo robią `add_picked_hole` i `remove_picked_hole`.
 2. Wybierz cykl (**Cycle**): nawiercanie, wiercenie, wiercenie z dziobaniem, wiercenie głębokie lub gwintowanie. Dla wiercenia z dziobaniem ustaw **Peck depth**.
-3. Dodaj po jednej operacji na każde narzędzie: najpierw wiertło punktowe, potem wiertło, a następnie gwintownik (lub operację **Thread** na karcie **2D** do frezowania gwintu).
+3. Dodaj po jednej operacji na każde narzędzie: najpierw wiertło punktowe, potem wiertło, a następnie gwintownik (lub operację **Thread**, również w grupie Drill, do frezowania gwintu).
 4. **Generate** dla każdej z nich, **Simulate** i **Post**. Gwintowanie sztywne wymaga maszyny, która deklaruje jego obsługę; maszyna bez tej obsługi jest odrzucana z podaniem jej nazwy.
 
 ## Fazowanie i usuwanie zadziorów na krawędziach
 
-1. Dodaj **Chamfer** na karcie **2D** dla wybranych przez siebie krawędzi lub **Deburr** na karcie **3D**, aby załamać wszystkie krawędzie.
+1. Dodaj **Chamfer** z grupy 2D dla wybranych przez siebie krawędzi lub **Deburr** z grupy 3D, aby załamać wszystkie krawędzie.
 2. Użyj narzędzia do fazowania lub małego frezu kulistego; jego rozmiar ustaw w **Tools**.
 3. **Generate**, a potem **Deviate**, aby sprawdzić załamanie krawędzi względem modelu.
 
 ## Obróbka zgrubna i wykańczająca powierzchni w 3D
 
-1. Dodaj **Adaptive** na karcie **2D** lub strategię obróbki zgrubnej 3D w **3D Pocket**, z **Stock to leave** na **Passes** pod obróbkę wykańczającą.
+1. Dodaj **Adaptive** z grupy 2D lub strategię obróbki zgrubnej 3D w **3D Pocket**, z **Stock to leave** na **Passes** pod obróbkę wykańczającą.
 2. Dodaj **3D Finish** i wybierz strategię (parallel, scallop, waterline, pencil i inne). Użyj frezu kulistego.
 3. Przy obróbce resztek użyj ustawienia **Rest roughing** w operacji zgrubnej, aby obrabiała to, co pozostawiła wcześniejsza operacja.
 4. **Generate** dla każdej z nich, **Simulate**, **Deviate**: szukaj najpierw wcięć w część, a w drugiej kolejności pozostawionego materiału.
 
 ## Toczenie prostej części na tokarce
 
-1. Kliknij przycisk trybu maszyny obok kart wstążki i wybierz **Turning**. Wstążka zawiera teraz kartę **Turn**.
+1. Wybierz tokarkę w grupie Machine na stronie zamocowania. Wstążka pokazuje teraz grupę Turning.
 2. Ustaw półfabrykat jako walec, a przesunięcie punktu zerowego na uchwycie lub na czole.
 3. Dodaj **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** i **Part**, w tej kolejności, każdą z własnym narzędziem.
 4. **Generate** dla każdej po kolei, **Simulate**, a potem **Post** z postprocesorem Fanuc Lathe.
@@ -106,4 +106,4 @@ Import biblioteki narzędzi z innego systemu oraz tryb maszyny router (mostki dz
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

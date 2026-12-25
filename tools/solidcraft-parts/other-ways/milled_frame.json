@@ -1,0 +1,17 @@
+{
+  "note": "CamCraftLabs#1296 test part 'milled_frame': the look-alike of a bent strip: a frame 90 x 60 x 40 mm with a wall of 10 mm and round corners, 3 mm inside and 13 mm outside. It closes on itself, so no strip can be bent to it. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 64, "width": 60, "height": 40, "corner": [13, 0, 0], "name": "Frame"}},
+    {"command": "solid.box", "params": {"length": 90, "width": 34, "height": 40, "corner": [0, 13, 0], "name": "Frame across", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 26, "height": 40, "base": [13, 13, 0], "name": "Frame corner 1", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 26, "height": 40, "base": [77, 13, 0], "name": "Frame corner 2", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 26, "height": 40, "base": [13, 47, 0], "name": "Frame corner 3", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 26, "height": 40, "base": [77, 47, 0], "name": "Frame corner 4", "operation": "join"}},
+    {"command": "solid.box", "params": {"length": 64, "width": 40, "height": 42, "corner": [13, 10, -1], "name": "Inside", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 70, "width": 34, "height": 42, "corner": [10, 13, -1], "name": "Inside across", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 42, "base": [13, 13, -1], "name": "Inside corner 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 42, "base": [77, 13, -1], "name": "Inside corner 2", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 42, "base": [13, 47, -1], "name": "Inside corner 3", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 42, "base": [77, 47, -1], "name": "Inside corner 4", "operation": "cut"}}
+  ]
+}

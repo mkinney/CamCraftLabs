@@ -7,8 +7,8 @@ build_site.py writes the page with render(). Each entry is one file of home.d/ (
 line for a machinist or designer, a group, and what it links): a web tool of the site registry
 (`tool`), or a SolidCraft plugin of release/solidcraft-<name>/ (`plugin`). A plugin links the
 repository that its README names for downloads, and shows the tag of that repository's latest
-release, which fetch_gh.py reads at build time. The line about the translated docs takes its
-languages from the pilots' pages (docs_lib.collect), so a new language shows by itself. The status
+release, which fetch_gh.py reads at build time. The lines about the translated docs count the languages of
+the full CamCraft guide and name those of the SolidCraft book from their pages, so a new language shows by itself. The status
 of each tool and the issue and PR numbers behind it are on status/, linked at the bottom.
 """
 
@@ -17,11 +17,13 @@ import sys
 import tomllib
 from html import escape
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
+import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import sitelib as sl  # noqa: E402
 import tool_registry  # noqa: E402
@@ -39,6 +41,9 @@ GROUPS = (
 RELEASE_LINK = re.compile(r"https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)/releases/latest")
 TAG = re.compile(r"v?[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.]+)?")
 NOTE = "Labs evaluation build - not a released tool: results can be wrong, so check them."
+# The page of all plugins (CamCraftLabs#1258, plugins_page.py), first in their group.
+PLUGINS_LINK = ('<p><a href="plugins/">All plugins on one page</a>: a picture of each, its version, what it asks for '
+                "and how to install it.</p>\n")
 LABELS = {"works": "works", "partial": "pilot", "planned": "planned", "unknown": "unknown"}
 
 
@@ -62,8 +67,10 @@ def entries(folder: Path = HERE / "home.d") -> list[dict]:
 
 
 def plugin_names(root: Path = ROOT) -> list[str]:
-    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md."""
-    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md"))
+    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md.
+    A folder with a NOT-PUBLISHED.md has no public repository yet, so there is nothing to link (CamCraftLabs#1297)."""
+    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md")
+                  if not (p.parent.parent / "NOT-PUBLISHED.md").is_file())
 
 
 def plugin_repo(name: str, root: Path = ROOT) -> str:
@@ -79,10 +86,16 @@ def plugin_repos(root: Path = ROOT) -> list[str]:
     return [plugin_repo(n, root) for n in plugin_names(root)]
 
 
-def languages(root: Path = ROOT) -> list[tuple[str, str]]:
-    """(code, own name) of each language that has translated pages, in the order of docs_lib.LANGS."""
-    found = {page.lang for page in dl.collect(root)}
-    return [(code, name) for code, name in dl.LANGS.items() if code in found]
+class Docs(NamedTuple):
+    """The translated docs: how many languages the full guide has, and (code, own name) of each one of the book."""
+
+    guide: int = 0
+    book: list[tuple[str, str]] = []
+
+
+def docs(root: Path = ROOT) -> Docs:
+    found = {page.lang for page in dl.collect(root, (dl.SOLIDCRAFT,))}
+    return Docs(len(fl.languages(root)), [(code, name) for code, name in dl.LANGS.items() if code in found])
 
 
 def tool_href(tool: dict) -> str:
@@ -109,25 +122,36 @@ def item(e: dict, tools: dict, statuses: dict, releases: dict, root: Path) -> st
             f'<span class="what">{escape(e["line"])}</span></li>')
 
 
-def docs_item(langs: list[tuple[str, str]]) -> str:
-    names = ", ".join(f'<span lang="{escape(c)}">{escape(n)}</span> ({escape(c)})' for c, n in langs)
-    return ('<li><a class="tool" href="docs/">Translated docs</a><span class="what">Some pages of the CamCraft '
-            f"user guide and the SolidCraft book, machine translated and not reviewed yet: {names}. "
-            'The official docs are in English. <a href="docs/glossary/">Shop-term glossary</a>: the words of the trade '
-            "in many languages, each with its source.</span></li>")
+def docs_items(d: Docs) -> list[str]:
+    """The full guide first, then the book, then the glossary."""
+    rows = []
+    if d.guide:
+        rows.append(f'<li><a class="tool" href="docs/guide/">{fl.guide_title(d.guide)}</a><span class="what">CamCraft\'s '
+                    "website and user guide, machine translated and not natively reviewed. The official docs are in "
+                    "English.</span></li>")
+    if d.book:
+        names = ", ".join(f'<span lang="{escape(c)}">{escape(n)}</span> ({escape(c)})' for c, n in d.book)
+        rows.append('<li><a class="tool" href="docs/#solidcraft">The SolidCraft book</a><span class="what">Some pages, '
+                    f"machine translated and not natively reviewed: {names}. The official book is in English. "
+                    '<a href="docs/">All translated docs</a>.</span></li>')
+    if rows:
+        rows.append('<li><a class="tool" href="docs/glossary/">Shop-term glossary</a><span class="what">The words of the '
+                    "trade in many languages, each with its source.</span></li>")
+    return rows
 
 
-def render(items: list[dict], registry: dict, statuses: dict, releases: dict, langs: list[tuple[str, str]],
+def render(items: list[dict], registry: dict, statuses: dict, releases: dict, translated: Docs,
            repo: str, commit: str, root: Path = ROOT) -> str:
     """The home page. STATUSES: web tool id -> computed status; RELEASES: owner/repo -> latest tag."""
     tools = {t["id"]: t for t in registry.get("tool", []) if t.get("web")}
     sections = []
     for key, title in GROUPS:
         rows = [item(e, tools, statuses, releases, root) for e in items if e["group"] == key]
-        if key == "docs" and langs:
-            rows.append(docs_item(langs))
+        if key == "docs":
+            rows += docs_items(translated)
         if rows:
-            sections.append(f'<section><h2>{escape(title)}</h2>\n<ul class="tool-list">\n' + "\n".join(rows) + "\n</ul></section>")
+            intro = PLUGINS_LINK if key == "plugins" else ""
+            sections.append(f'<section><h2>{escape(title)}</h2>\n{intro}<ul class="tool-list">\n' + "\n".join(rows) + "\n</ul></section>")
     short = escape(commit[:12])
     body = (
         f'<p class="labs-banner">{escape(NOTE)}</p>\n<h1>CamCraft Labs</h1>\n'
@@ -161,10 +185,13 @@ def problems(out: Path, root: Path = ROOT, registry: dict | None = None) -> list
     for name in plugin_names(root):
         if f'class="tool" href="https://github.com/{plugin_repo(name, root)}"' not in html:
             bad.append(f"index.html: no link to the plugin {name}")
-    for code, _ in languages(root):
+    d = docs(root)
+    if d.guide and f'class="tool" href="docs/guide/">{fl.guide_title(d.guide)}</a>' not in html:
+        bad.append(f"index.html: no link to the CamCraft guide in {d.guide} languages")
+    for code, _ in d.book:
         if f'<span lang="{code}">' not in html:
-            bad.append(f"index.html: the docs line does not name {code}")
-    if languages(root) and 'href="docs/glossary/"' not in html:
+            bad.append(f"index.html: the line of the SolidCraft book does not name {code}")
+    if (d.guide or d.book) and 'href="docs/glossary/"' not in html:
         bad.append("index.html: no link to the glossary")
     if not (out / "status" / "index.html").is_file():
         bad.append("status/index.html: missing (the home page links it)")

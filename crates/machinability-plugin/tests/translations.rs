@@ -127,7 +127,7 @@ fn an_action_and_a_count_of_places_have_one_name() {
             pairs.push((id, own.unwrap_or_else(|| panic!("no entry for {id}")).0));
         }
     }
-    assert_eq!(pairs.len(), 9);
+    assert_eq!(pairs.len(), 11);
     let mut found = Vec::new();
     for (tag, _) in CATALOGS.others {
         for (theirs, own) in &pairs {

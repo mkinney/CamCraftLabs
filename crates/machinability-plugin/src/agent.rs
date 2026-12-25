@@ -16,15 +16,21 @@ pub const REPLY_FORMAT: u32 = 1;
 pub const SHARP_CORNER: &str = "MACH-SHARP-CORNER";
 
 /// The calls that fix finding `n` (from 1) of rule `rule`: `fix` for a sharp inside corner, and
-/// `fix-finding` with each hole, radius, edge or slot action that `offers` says can be done on it.
+/// `fix-finding` with each hole, radius, edge, slot or relief action that `offers` says can be done
+/// on it, in the order of the advice: a relief that goes first is before the round
+/// (CamCraftLabs#1285).
 pub fn fix_calls(rule: &str, n: usize, offers: &[Offer]) -> Vec<Value> {
-    let mut out = Vec::new();
+    let can = || offers.iter().filter(|o| o.finding == n && o.ok);
+    let mut out: Vec<Value> = can()
+        .map(|o| {
+            json!({"entry": crate::fixmore::TOOL_ENTRY,
+                   "params": {"action": o.action.id(), "finding": n}})
+        })
+        .collect();
     if rule == SHARP_CORNER {
-        out.push(json!({"entry": "fix", "params": {"finding": n}}));
-    }
-    for o in offers.iter().filter(|o| o.finding == n && o.ok) {
-        out.push(json!({"entry": crate::fixmore::TOOL_ENTRY,
-                        "params": {"action": o.action.id(), "finding": n}}));
+        let round = json!({"entry": "fix", "params": {"finding": n}});
+        let at = if can().any(|o| o.first) { out.len() } else { 0 };
+        out.insert(at, round);
     }
     out
 }

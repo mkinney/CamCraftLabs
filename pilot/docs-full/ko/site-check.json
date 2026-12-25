@@ -1,14 +1,89 @@
 {
- "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
+ "commit": "e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f",
  "languages": {
   "ko": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 10593,
-    "ok": 9639,
-    "other_sense": 950,
+    "uses": 10865,
+    "ok": 9845,
+    "other_sense": 941,
     "violations": [
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "461f025d5a0377ad",
+      "term": "land"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "87844322f1031985",
+      "term": "land"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "40812f6cf106f5f8",
+      "term": "land"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "e822ded331cccddf",
+      "term": "land"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "37987df46495070e",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "da2ebc93968269fa",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "0e52712b524317fe",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "0e52712b524317fe",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "3062c9513f9d225c",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1f42a29984855399",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1f42a29984855399",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "b9f03545512a9db4",
+      "term": "cusp"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cd9e59c734a47e87",
+      "term": "land"
+     },
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "646bb1dd6b5c1727",
@@ -25,9 +100,309 @@
       "term": "tool"
      },
      {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "da47fd129b1f3410",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e38bc66199ca46c2",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "72e99ed8e2def8eb",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "bae105398be68ae5",
+      "term": "cusp"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "0057113c705292b3",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "71e24c46aabb5f14",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1b61a77821d02208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e75477ffb53b3055",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "5864b840652dc93d",
+      "term": "cusp"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "9766c860a61168d9",
+      "term": "scallop"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "455dab8a84d39bbd",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "6717a6195609b7d0",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "82765e4a8e5d2f95",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8f606668f3cf7d76",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c65bfb27ff80baa9",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "41fca171d8c727fe",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a5883648d8468020",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "bef1c250276844d3",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1b16a0bd365bf4e7",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3af4d4c240d2b924",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd59815c74ea3689",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c59f75632f1dd6e9",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a8e839f2453d2fba",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6371347ce0f2b23",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6a1e2882052e2b99",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b3a8c37f70b674b2",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "15069b5d1c6b05ec",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5e4567248214eff7",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9ceec604effa4ced",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "containment"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "197b4188d5adbc2c",
+      "term": "waterline"
+     },
+     {
       "page": "guide/operations/operations-3d.md",
       "hash": "197b4188d5adbc2c",
       "term": "operation"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "698cd077e0b1d208",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "718381da37e1f5ff",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fd59788b828ab170",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "d1f84b9197cb0b37",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "fdfbcab3bb82246a",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "1d3bd6551a446266",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "615710fcae0dfe08",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "a4d6bc66f39d9478",
+      "term": "cusp"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6ee07675cce83566",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "86e5a84d094fa366",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "c2aa10aad283e55b",
+      "term": "land"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "08761bd79afb43f8",
+      "term": "gouge"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "e39946ca0a489d02",
+      "term": "containment"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "16b775f54dd06156",
+      "term": "waterline"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "1938cbafe4cbe163",
+      "term": "land"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "6b31d2751c253463",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b88ddbaec3b11ced",
+      "term": "flutes"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "26dc4a4c813ff4c1",
+      "term": "land"
      }
     ]
    }

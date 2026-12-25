@@ -172,6 +172,7 @@ fn the_intent_sets_the_rating_settings_over_the_plugins() {
         tool_min_diameter: Some(4.0),
         stock: Some([60.0, 40.0, 30.0]),
         hardened: Some(true),
+        square_fit: Some(true),
     };
     let values = json!({"material": "stainless-304", "directions": "6", "tool_min_radius": 1});
     let (s, used) = intent::settings(&values, Some(&i)).expect("settings");
@@ -185,6 +186,8 @@ fn the_intent_sets_the_rating_settings_over_the_plugins() {
     assert_eq!(s.stock, Some([60.0, 40.0, 30.0]));
     assert!(s.hardened);
     assert_eq!(used["hardened"], true);
+    assert!(s.square_fit);
+    assert_eq!(used["square_fit"], true);
     for f in intent::FIELDS {
         assert_eq!(used["from"][f], "design", "{f}");
     }
@@ -203,10 +206,11 @@ fn the_panel_sentence_names_each_field_the_design_sets() {
         tool_min_diameter: Some(6.0),
         stock: Some([100.0, 50.0, 20.0]),
         hardened: Some(false),
+        square_fit: Some(true),
     };
     assert_eq!(
         intent::line(&i),
-        "Rated with the design's intent: aluminum-6061, 3+2: the six sides and the 45 degree directions, finish Ra 1.6 µm, smallest tool 6 mm, stock 100 x 50 x 20 mm, not hardened."
+        "Rated with the design's intent: aluminum-6061, 3+2: the six sides and the 45 degree directions, finish Ra 1.6 µm, smallest tool 6 mm, stock 100 x 50 x 20 mm, not hardened, something square goes into its pockets."
     );
     let hard = Intent {
         material: Some("tool-steel-o1".into()),

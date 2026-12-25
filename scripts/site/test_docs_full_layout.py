@@ -115,7 +115,7 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("7 pages are translated.", self.html("de"))
         self.assertIn("CamCraft may have more", self.html("de"))
         self.assertIn('<span lang="en">(de, 7 pages)</span>', self.html(""))
-        self.assertIn('<span lang="de">Deutsch</span> (7 pages)', docs)
+        self.assertIn('<li><a href="guide/de/" hreflang="de" lang="de">Deutsch</a></li>', docs)  # no number: it lacks none
         for text in (docs, self.html(""), self.html("de")):
             self.assertNotRegex(text, r"(?i)\ball (\d+ )?pages")
 
