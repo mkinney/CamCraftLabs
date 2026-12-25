@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 8514,
-    "ok": 7188,
-    "other_sense": 1306,
+    "ok": 7185,
+    "other_sense": 1308,
     "violations": [
      {
       "page": "guide/check-and-post/machines.md",
@@ -27,6 +27,11 @@
      {
       "page": "guide/multi-axis/operations-multiaxis.md",
       "hash": "5dbc48ccec15b149",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c80328a3ffa4bcc4",
       "term": "lead-in"
      },
      {
