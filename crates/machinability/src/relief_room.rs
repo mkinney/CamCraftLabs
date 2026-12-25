@@ -1,7 +1,8 @@
 //! Whether a corner relief has room (CamCraftLabs#1285), measured with rays in the body before
-//! anything is cut: from the centre of the round to all sides at several heights, over it to the
-//! tool and under it to the floor. A relief that would open the pocket, leave a wall below the
-//! thin-wall limits or touch the wall across the pocket is refused with its reason.
+//! anything is cut: from the centre of the round to all sides, over it to the tool and under it to
+//! the floor. What stands beside it at every height is in relief_wall.rs. A relief that would open
+//! the pocket, leave a wall below the thin-wall limits or touch the wall across the pocket is
+//! refused with its reason.
 //! Provenance: our own geometry; the limits are those of MACH-THIN-WALL (walls.rs, settings).
 
 use super::{Left, Relief, chord};
@@ -12,6 +13,9 @@ use crate::holefix::OVERSHOOT;
 use crate::settings::Settings;
 use crate::text::{f2, tr};
 use std::f64::consts::TAU;
+
+#[path = "relief_wall.rs"]
+mod wall;
 
 /// A wall behind a relief that is thinner than this is no wall: the relief opens the pocket, mm.
 const LAND: f64 = 0.01;
@@ -147,7 +151,13 @@ impl Corner<'_> {
                 }
             }
         }
-        self.sides(mesh, s, low, high, &round)?;
+        // The rays also see where a wall is missing; the faces are measured at every height.
+        let least = self
+            .sides(mesh, low, high, &round)?
+            .min(self.beside(mesh, s, low, high, axis)?);
+        if too_thin(least, self.depth, s) {
+            return Err(thin(n, self.radius, least, s));
+        }
         let under = self.under(mesh, s, beside, low, axis, &round)?;
         Ok(Span {
             base: sub(low, scale(axis, under)),
@@ -156,8 +166,9 @@ impl Corner<'_> {
         })
     }
 
-    /// The material round the circle, and the pocket's other walls inside it.
-    fn sides(&self, mesh: &Mesh, s: &Settings, low: V, high: V, round: &[V]) -> Result<(), String> {
+    /// The least material round the circle at a few heights, mm; an error where the pocket's other
+    /// walls lie inside it, or where there is no wall.
+    fn sides(&self, mesh: &Mesh, low: V, high: V, round: &[V]) -> Result<f64, String> {
         let (n, r) = (self.number, self.radius);
         let inward = scale(unit(add(self.normals[0], self.normals[1])), NUDGE);
         let mut least = f64::MAX;
@@ -190,10 +201,7 @@ impl Corner<'_> {
                 least = least.min(left);
             }
         }
-        if too_thin(least, self.depth, s) {
-            return Err(thin(n, r, least, s));
-        }
-        Ok(())
+        Ok(least)
     }
 
     /// How far the cylinder goes below the corner: 0 on a floor, which must go on under the
