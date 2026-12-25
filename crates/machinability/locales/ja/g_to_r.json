@@ -239,6 +239,7 @@
   "plan.hold.stock": "まだ周囲に残っている素材で保持：仕上がった側面はまだない",
   "plan.hold.vise": "面 {a} と {b} をバイスで保持",
   "plan.hold.wide": "平行な面で保持するには、面 {a} と {b} のために {gap} mm まで開くバイスが必要",
+  "plan.hold.wide_stock": "まだ周囲に残っている素材で保持：{gap} mm 以上開くバイスが必要",
   "plan.setup": "{side}：{faces}を切削、{hold}",
   "pocket.measure": "深さ {ratio} x 幅",
   "pocket.what": "ポケットまたは溝の底（面 {face}）は深さ {depth} mm、幅 {width} mm",
