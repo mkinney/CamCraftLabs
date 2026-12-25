@@ -190,7 +190,10 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
         let e = ends(brep, g);
         let ratio = g.depth / d;
         out.extend(crate::bore::check(rules, brep, mesh, g, s));
-        if !crate::bore::applies(g, s) && ratio > s.max_hole_ratio {
+        // A hole whose ratio is at the limit is within it: the comparison takes a slack of a
+        // billionth, so that the round-off of a turned part does not change the answer
+        // (CamCraftLabs#1212).
+        if !crate::bore::applies(g, s) && ratio > s.max_hole_ratio + 1e-9 {
             out.push(hit(
                 rules,
                 HitSpec {

@@ -14,6 +14,7 @@
 //! reason, so a run fails on anything unexplained.
 
 pub mod error;
+pub mod guard;
 pub mod math;
 pub mod multiaxis;
 pub mod nc;

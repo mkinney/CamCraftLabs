@@ -8,7 +8,7 @@ use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::foot::Foot;
 use crate::geom::{V, dot};
-use crate::pair::{Pair, narrowest_pair};
+use crate::pair::{Pair, narrowest_pair, stock_gap};
 use crate::roundstock;
 use crate::settings::{Settings, label};
 use crate::sizes::square_to;
@@ -112,8 +112,10 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
         let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
         !s.machine_stock_faces && set.iter().any(along)
     });
+    let stock = brep.stock_faces();
+    let on_stock = |f: &Face| stock.get(f.id).copied().unwrap_or(false);
     let flats: Vec<usize> = round.as_ref().map_or(Vec::new(), |r| {
-        let flat = |f: &&Face| brep.is_stock_face(f) && dot(f.normal, r.axis).abs() < ALIGN;
+        let flat = |f: &&Face| on_stock(f) && dot(f.normal, r.axis).abs() < ALIGN;
         brep.faces.iter().filter(flat).map(|f| f.id).collect()
     });
     let round = round.map_or(Vec::new(), |r| r.faces);
@@ -121,7 +123,7 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
         .faces
         .iter()
         .map(|f| {
-            let surface = brep.is_stock_face(f) && !flats.contains(&f.id);
+            let surface = on_stock(f) && !flats.contains(&f.id);
             if !s.machine_stock_faces && (surface || round.contains(&f.id)) {
                 return None;
             }
@@ -200,7 +202,7 @@ pub fn hold_before(
             Hold::WideVise { faces, gap }
         };
     }
-    if narrowest_pair(brep, d, (cut, &[]), grip, vise).is_some() {
+    if stock_gap(brep, d, (cut, later), grip, vise).is_some() {
         return Hold::Stock;
     }
     match seat(brep, d, cut, grip) {

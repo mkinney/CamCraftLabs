@@ -1,7 +1,7 @@
 //! JSON reports for the page: the list of controls, and the findings for one program.
 //! Original design; the shape is what `web/app.js` reads (see docs/nclint-web.md).
 
-use camcraft_nclint::{Finding, Impact, RuleSet, Severity, lint};
+use camcraft_nclint::{Finding, Impact, RuleSet, Severity, lint_report};
 use serde_json::{Value, json};
 
 /// Where a rule file is public, so that the page can link to a rule's fact.
@@ -49,15 +49,23 @@ pub fn maker(title: &str) -> String {
 }
 
 /// Lints `program` with the rule set of `control`. Always valid JSON: `{"ok": true, ...}` with
-/// the findings, or `{"ok": false, "error": "..."}` when the control is unknown.
+/// the findings and the parts that were not checked, or `{"ok": false, "error": "..."}` when the control is unknown.
 pub fn lint_json(control: &str, program: &str) -> String {
     match RuleSet::builtin(control) {
         Ok(set) => {
-            let findings: Vec<Value> = lint(program, &set)
+            let report = lint_report(program, &set);
+            let findings: Vec<Value> = report
+                .findings
                 .iter()
                 .map(|f| finding_json(control, f))
                 .collect();
-            json!({ "ok": true, "control": control, "title": set.title, "findings": findings })
+            let unchecked: Vec<Value> = report
+                .unchecked
+                .iter()
+                .map(|u| json!({ "line": u.line, "reason": u.reason, "block": u.block }))
+                .collect();
+            json!({ "ok": true, "control": control, "title": set.title, "findings": findings,
+                    "unchecked": unchecked })
         }
         Err(e) => json!({ "ok": false, "error": e.to_string() }),
     }

@@ -48,6 +48,9 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// Behind a taper the part may be thicker across than END_SECTION: the plate runs on that way under
 /// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177), but
 /// not when it only leads to the thinner tip of a low rim (`rises`, CamCraftLabs#1183).
+/// Nor does the section make the width of a low foot ring under a cup a wall: from the inner side of the
+/// ring the ball lies under the floor, short of the wall of the cup, and the section there is the
+/// height of the ring and the floor (`rises::is_foot_ring`, CamCraftLabs#1230).
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
@@ -59,8 +62,9 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
     let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
     let round = Round::new(region.iter().map(|r| f.samples[r.0].p), most / 2.0);
     let in_region = member(f.samples.len(), region);
-    // Asked only where the section is too thick, and once.
+    // Each asked only where the section needs it, and once.
     let tapered = OnceCell::new();
+    let ring = OnceCell::new();
     (0..f.samples.len())
         .filter(|&j| f.ball[j] >= FILLS * least && !in_region[j] && round.holds(f.samples[j].p))
         .any(|j| {
@@ -80,7 +84,8 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
                 // then the long side of a block, and not much thicker, as under a low rim.
                 let section = least_across(p, c, s.n);
                 section >= (1.0 - LIKE_SHARE) * t
-                    && (section <= END_SECTION * t
+                    && ((section <= END_SECTION * t
+                        && !*ring.get_or_init(|| rises::is_foot_ring(p, region, pairs)))
                         || *tapered.get_or_init(|| rises::rises_to(p, region, least, pairs)))
             }
         })
