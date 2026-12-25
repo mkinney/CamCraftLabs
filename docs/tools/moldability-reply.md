@@ -69,7 +69,7 @@ needs the `plugin` command group, `named: true`, and `path` as the full path of
 Moldability's own folder. Moldability needs its memory approved, and no folder.
 The findings can differ a little from those of `check`, which reads the exact
 STEP file. The measured differences on the mold test parts, on the released 0.3.8:
-[moldability-plugin.md](../moldability-plugin.md#check-part-the-check-another-plugin-call).
+[moldability-plugin.md](../moldability-plugin.md#check-part-the-check-another-plugin-calls).
 
 ## Fix draft
 
