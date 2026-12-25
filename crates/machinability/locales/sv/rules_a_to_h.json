@@ -49,7 +49,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "Öka innerradien eller minska hörnets djup.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "Formen ändras.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Liten innerradie på stort djup",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "Verktyget som passar denna radie har en diameter på två gånger radien och måste nå hela djupet. Vid en räckvidd över cirka 4 diametrar böjer en pinnfräs ut och vibrerar.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "Verktyget måste nå hela djupet, och i ett upprätt hörn är dess diameter högst två gånger radien. Vid en räckvidd över cirka 4 diametrar böjer en pinnfräs ut och vibrerar.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Om släppvinkeln inte behövs (detaljen är skärande bearbetad, inte formsprutad eller gjuten), gör väggarna raka mot verktygsaxeln.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "Konstruktionen ändras; en vanlig pinnfräs skär då väggarna.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "Skär väggarna med släppvinkel med en konisk pinnfräs vars vinkel per sida är släppvinkeln, från den verktygsriktning som anmärkningen anger.",

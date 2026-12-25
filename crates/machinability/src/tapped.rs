@@ -11,13 +11,14 @@
 use crate::brep::Brep;
 use crate::cyl;
 use crate::engage::Length;
-use crate::geom::V;
+use crate::geom::{Mesh, V};
 use crate::holes;
 use crate::material::Material;
 use crate::rules::{Hit, Rules};
 use crate::settings::{Settings, ThreadSpec};
 use crate::tapdrills;
 use crate::taproom::{self, TapKind};
+use crate::tapstyle;
 use crate::text::{one_or, tr};
 use crate::threads::{self, Place};
 use serde::{Deserialize, Serialize};
@@ -173,8 +174,15 @@ fn allows(t: &threads::Thread, h: &TapHole) -> Length {
 }
 
 /// The MACH-THREAD findings of the confirmed groups, hole by hole; a proposal gives none.
-pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>, String> {
+pub fn check(
+    rules: &Rules,
+    (brep, mesh): (&Brep, &Mesh),
+    s: &Settings,
+    tapped: &[Tapped],
+    m: &Material,
+) -> Result<Vec<Hit>, String> {
     let mut hits = Vec::new();
+    let groups = cyl::groups(brep);
     for x in tapped.iter().filter(|x| x.confirmed) {
         let from = tr!(if x.from == FROM_FEATURE {
             "tapped.from_feature"
@@ -192,6 +200,11 @@ pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>,
                 at: h.at,
                 faces: &h.faces,
                 from: &from,
+                could_go_through: h.blind
+                    && groups
+                        .iter()
+                        .find(|g| g.faces == h.faces)
+                        .is_some_and(|g| tapstyle::could_go_through(brep, mesh, g, s)),
             };
             hits.extend(threads::check_at(rules, &spec, allows(&t, h), m, place)?);
         }

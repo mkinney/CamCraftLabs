@@ -5,7 +5,10 @@
 # `web`     true when the tool has a browser build and a page on the site. Only these tools are listed on the
 #           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
 # `label`   the link text of a web tool in the shared top bar of every page (CamCraftLabs#427);
-#           `row` when it is not given. The bar lists every web tool, in this order.
+#           `row` when it is not given. The bar lists every web tool.
+# `menu`    the group of a web tool in that bar (CamCraftLabs#1258): program, part, plugins, language or help
+#           (MENU in topbar.py); in a group the tools keep the order of this file. Default: help.
+# `title`   optional: a longer text for the tool's link in the bar, shown when the pointer is on it.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
 # `search`  optional: the words that the titles of the tool's issues use. When work remains, the index links
 #           one GitHub search for open issues with these words in the title (CamCraftLabs#457). Default: `row`.
@@ -25,6 +28,7 @@ row = "nclint-web"
 label = "nc-lint"
 group = "check"
 web = true
+menu = "program"
 search = "nc-lint web"
 issues = [27]
 
@@ -36,6 +40,7 @@ row = "postcheck-web"
 label = "post checker"
 group = "check"
 web = true
+menu = "program"
 search = "post checker"
 issues = [663]
 
@@ -113,6 +118,7 @@ row = "formulas-web"
 label = "formulas"
 group = "facts"
 web = true
+menu = "help"
 search = ["formulas-web", "bring your own library", "evaluation site"]
 issues = [20, 88]
 
@@ -121,6 +127,7 @@ id = "machinability"
 row = "machinability"
 group = "review"
 web = true
+menu = "part"
 issues = [33, 97]
 
 # The mold checks in the browser (crates/moldability-web). Its own row, as nclint-web has its own
@@ -130,6 +137,7 @@ id = "moldability"
 row = "moldability"
 group = "review"
 web = true
+menu = "part"
 search = ["moldability", "mold: part checks"]
 issues = [232, 371, 428]
 
@@ -148,6 +156,7 @@ row = "support-tiers"
 label = "support"
 group = "review"
 web = true
+menu = "help"
 issues = [39]
 
 [[tool]]

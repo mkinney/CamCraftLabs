@@ -142,6 +142,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "En un material más blando que el tornillo, una rosca corta hecha con macho se arranca antes de que se rompa el tornillo, y el taller no puede solucionarlo. Un tornillo de acero necesita aproximadamente 1 x su diámetro de rosca en acero templado o bronce resistente, aproximadamente 1.5 x en acero o fundición de hierro, y aproximadamente 1.5 x + 1.6 mm en aluminio o magnesio. Cuando la rosca supera aproximadamente 1.5 x, una rosca del 50 al 55 % con una broca para roscar mayor es lo bastante resistente. Los plásticos, la madera y los materiales compuestos no se comprueban.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Taladre un agujero ciego al menos 5 pasos más profundo que la rosca, para que un macho de roscar semicónico pueda terminarla.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "Un agujero más profundo.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "¿Puede el agujero atravesar la pieza? Entonces el macho tiene espacio y la viruta cae por debajo.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "El agujero deja de ser estanco y se ve en el otro lado; el amarre necesita espacio debajo para la broca y el macho.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Use una medida métrica ISO de paso grueso o una UNC o UNF, con una profundidad de rosca de aproximadamente 1.5 a 2 diámetros.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Compruebe que el tornillo correspondiente ajusta.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "Frese la rosca con una fresa de roscar.",

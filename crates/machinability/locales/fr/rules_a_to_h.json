@@ -49,7 +49,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "Augmentez le rayon intérieur ou réduisez la profondeur du coin.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "La forme change.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Petit rayon intérieur à grande profondeur",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "L'outil qui convient à ce rayon a un diamètre égal à deux fois le rayon et doit atteindre toute la profondeur. Au-delà d'une portée d'environ 4 diamètres, une fraise en bout fléchit et broute.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "L'outil doit atteindre toute la profondeur et, dans un angle vertical, son diamètre est au plus égal à deux fois le rayon. Au-delà d'une portée d'environ 4 diamètres, une fraise en bout fléchit et broute.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Si la dépouille n'est pas nécessaire (la pièce est usinée, et non moulée ou coulée), rendez les parois parallèles à l'axe de l'outil.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "La conception change ; une simple fraise en bout coupe alors les parois.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "Coupez les parois en dépouille avec une fraise en bout conique ayant l'angle de dépouille par côté, depuis la direction d'outil indiquée par le constat.",
