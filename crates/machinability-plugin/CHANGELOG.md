@@ -7,6 +7,41 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+- New tab **Make it**: one way to make a small part, for a person who has never made one. Press **Make it** and answer up to three questions: heavy load, wet, sliding. You get the material and the bar to buy, how to hold the part, the steps in order with their tools, a careful first speed and feed, what to watch, the finish, and what to measure. Click a line to see why (CamCraftLabs#1295).
+- **Make it** also writes `machinability-make-it.html` in the work folder. Open it with a web browser and print it on one side of Letter or A4. The jaws are drawn on it (CamCraftLabs#1295).
+- **Make it** gives no steps when the part cannot be made as drawn, when no end mill of the page fits, or when it knows no safe hold. It then says what to solve first. It takes parts of at most 150 faces. It is advice: it does not promise that the part holds or that a program is safe (CamCraftLabs#1295).
+- **Lay the part along the X and Y axes before you press Make it.** For a part at an angle, the page can name a bar that is larger than needed, give a wrong size to measure over the sides, or give no steps (CamCraftLabs#1357).
+- New: the rating says when a part is better made another way than milled. It stands right under the score. It can say: cut and bend a strip, with the size of the flat piece; turn it on a lathe; cut it from plate; make simple pieces and join them; or print it first. It also says how much of the block becomes chips, from 80 % on. Each says what it costs. It takes no points (CamCraftLabs#1296).
+- Two new settings for this advice. **Machines you have**, for example `lathe, vise`, puts a way that you can do first. **First try with little load** lets the advice say to print the part first (CamCraftLabs#1296).
+- New fix for a sharp inside corner: the corner relief, a small round cut that goes past the corner, so that a square part fits into the pocket. **Relieve the corners** cuts on the diagonal. **Relieve to one side** cuts into one wall. A corner without room stays as it is, and the panel says why. One **Undo** takes all the cuts back. It works for a part at an angle too (CamCraftLabs#1285).
+- The intent of a design can say that something square goes into its pockets (**Edit intent**). The relief is then the first advice (CamCraftLabs#1285).
+- A part that is turned about the vertical axis is now rated like the same part lying straight, with the tool from the top. Before, a turn could give a false "nothing can hold it" (MACH-HOLD), false notes on odd angles, or a false "most of the block becomes chips" (MACH-WASTE). The score of a part at an angle can change a lot. With the tool from the sides too, the sides are still the ones of the design, so a turned part can get another answer (CamCraftLabs#1212, CamCraftLabs#1255).
+- A pocket or slot with straight, flat walls is measured across its own walls. A narrow slot that lies at an angle in its plate is no longer missed, so such a part can get a new finding (MACH-DEEP-NARROW) and a lower score (CamCraftLabs#1253).
+- A round along the floor of a pocket or at the foot of a wall is no longer called a deep corner. It is a rounded floor edge, listed with the tool that cuts it. It is a finding only when it is too deep for that tool. The false findings (MACH-DEEP-RADIUS) on trays and bent brackets are gone, and their score can go up (CamCraftLabs#1287).
+- In a design with several bodies, each body is now also checked alone for sharp inside corners. Corners that another body hides are found, so such a design can get more findings and a lower score (CamCraftLabs#1285).
+- The setups finding and the advice on how to hold the part now agree about the raw stock. A setup that the stock holds no longer gets a false MACH-HOLD. When the stock is wider than your vise, the line says how far a vise must open (CamCraftLabs#1264).
+- A wall with a draft of exactly 0.5 degrees now counts as a drafted wall. The plan of a drafted part lists every such wall (CamCraftLabs#1212).
+- Each setup can now have hints for the work, under its ways to hold. Examples: where to put a short part in the jaws, a middle piece that comes free at the end, how to find the part again after it is turned over, the one corner that forces a small tool, and how to mark a part that also fits in the wrong way round. The panel shows at most three; the exported report has the rest. Hints take no points (CamCraftLabs#1290, CamCraftLabs#1291, CamCraftLabs#1292, CamCraftLabs#1294).
+- More practical fixes for findings that were there before. Examples: drill most of a deep slot away first, drill a hole before the slope is cut, cut a narrow open slot with a slitting saw, or make a thin post as its own pin. Each shows only where the shape of the part allows it (CamCraftLabs#1290, CamCraftLabs#1291, CamCraftLabs#1293, CamCraftLabs#1294).
+- The advice for a thread names the tap: spiral point for a through hole, spiral flute for a blind hole. In free-cutting brass and gray cast iron a blind hole takes straight flutes (CamCraftLabs#1288).
+- The exported report ends with questions that the model cannot answer, for example whether a hole is for a thread (CamCraftLabs#1293).
+- The fixes now work while the jaws of **Show jaws** are drawn, and with a `Fixture: ` body of your own. A fix changes only the part. A click on a finding selects the right face, also when a `Fixture: ` body comes before the part (CamCraftLabs#1250).
+- **Show jaws** now uses the intent kept in the design, as the rating does. When it cannot draw the jaws, the panel says why (CamCraftLabs#1273).
+- Moldability 0.3.9 leaves the jaws out too. Make Parametric 0.2.0 still counts them as part of the design, so undo the jaws before you use it.
+- Known limits, at any angle:
+  - A sharp upright inside corner that is open on two sides, such as the one of an L outline, gets no finding, although an end mill from the top cannot make it sharp. 0.6.0 found it on some parts at an angle, never on straight ones (CamCraftLabs#1356).
+  - A hole in a side of a hexagon, an octagon or a plate with large cut corners can get a false note that it lies at an odd angle (MACH-ODD-ANGLE) and lose up to 2 points (CamCraftLabs#1255).
+  - A slot with no flat wall can still be measured too wide when it lies at an angle in its plate (CamCraftLabs#1311).
+  - The advice to cut a part from plate can come or go with the angle of the part (CamCraftLabs#1357).
+  - A bent strip whose bends touch gets no advice to bend it (CamCraftLabs#1335).
+  - The relief can be the first advice where it has no room, or when the intent says that nothing square goes in (CamCraftLabs#1332).
+  - The **Make it** page can leave out a slit without a floor and not say so, and for a hole in the floor of a pocket it does not say where the depth starts. Check these on your drawing (CamCraftLabs#1350).
+  - The advice for a drafted wall says to make it "square to the tool axis". It means parallel to the tool axis (CamCraftLabs#1313).
+  - A suggested vise grip can still touch only a small part of the faces. The advice gives the area, so check it (CamCraftLabs#1262).
+- The update needs no new SolidCraft permission. The oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.6.0] - 2026-12-24
 
 - New: the button **Show jaws** at the top of the panel. It draws vise jaws round the part, so you can see where they sit and what they cover. The button takes the first way to hold that names jaws: plain jaws, step jaws, or V jaws for round stock. A script or an agent can choose the setup and the kind with `machinability.show-jaws`. The jaws are two grey, half transparent bodies whose names begin with `Fixture: `, with a space after the colon. The status line gives the faces they cover and the size of the grip. A second press replaces them. Each press is one step for **Undo** (CamCraftLabs#1085).
