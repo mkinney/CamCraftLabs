@@ -373,6 +373,15 @@ test("the answer lists the hole fixes of each hole finding as text", async () =>
   assert.deepEqual(clean.fixes, []);
 });
 
+// The corner relief (CamCraftLabs#1285): the page rounds a sharp corner and says how to relieve it.
+test("the answer lists the corner relief in its two shapes as text", async () => {
+  const r = await reader.analyze("sharp_corner.step", await readFile(join(parts, "sharp_corner.step")), { directions: "top" });
+  assert.equal(r.ok, true, r.error);
+  const first = r.fixes.filter((o) => o.finding === 1);
+  assert.deepEqual(first.map((o) => [o.action, o.ok]), [["relieve-diagonal", true], ["relieve-side", true]], JSON.stringify(r.fixes));
+  for (const o of first) assert.match(o.text, /corner relief R/);
+});
+
 // The page's promises and notices (page-scan.mjs).
 test("the page makes no request except to its own files and for a given link", () => checkNoRequests(dir));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));
