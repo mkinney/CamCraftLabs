@@ -4,7 +4,7 @@
 
 use super::{OtherWay, r3};
 use crate::brep::{Brep, Face};
-use crate::cyl;
+use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::text::{f1, t, tr};
 
@@ -32,7 +32,11 @@ pub fn find(brep: &Brep) -> Option<OtherWay> {
     let middle = scale(add(lo, hi), 0.5);
     let ends = ends.iter().take(TRIED).map(|f| (unit(f.normal), middle));
     let mut all = axes.chain(ends);
-    all.find_map(|(axis, o)| about(brep, axis, o))
+    let holes: Vec<_> = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    all.find_map(|(axis, o)| about(brep, axis, o, &holes))
 }
 
 /// True for a face that is round about the axis: each normal of its mesh looks at the axis.
@@ -56,12 +60,12 @@ fn revolved(f: &Face, axis: V, o: V) -> bool {
 }
 
 /// The advice for the axis through `o` along `axis`, when the part is round about it.
-fn about(brep: &Brep, axis: V, o: V) -> Option<OtherWay> {
+fn about(brep: &Brep, axis: V, o: V, holes: &[CylGroup]) -> Option<OtherWay> {
     let off = |q: V| {
         let v = sub(q, o);
         len(sub(v, scale(axis, dot(v, axis))))
     };
-    let turned = |f: &Face| match f.kind.as_str() {
+    let is_turned = |f: &Face| match f.kind.as_str() {
         "cylinder" => {
             f.axis.is_some_and(|a| dot(unit(a), axis).abs() > 0.9998)
                 && f.origin.is_some_and(|q| off(q) < TOL)
@@ -69,24 +73,29 @@ fn about(brep: &Brep, axis: V, o: V) -> Option<OtherWay> {
         "plane" => false,
         _ => revolved(f, axis, o),
     };
+    let turned: Vec<bool> = brep.faces.iter().map(is_turned).collect();
+    // The widest place is round: a pipe with a square flange is no bar.
+    let widest = |all: bool| {
+        let faces = brep.faces.iter().zip(&turned).filter(|(_, t)| all || **t);
+        let points = faces.flat_map(|(f, _)| f.vertices.iter());
+        points.map(|q| off(*q)).fold(0.0, f64::max)
+    };
+    let radius = widest(false);
+    if radius <= 0.0 || widest(true) > radius + TOL {
+        return None;
+    }
     // A round hole beside the axis is a drill's work, whatever its area.
-    let holes: Vec<_> = cyl::groups(brep)
-        .into_iter()
-        .filter(|g| g.is_hole())
-        .filter(|g| {
-            let faces = g.faces.iter().filter_map(|&i| brep.faces.get(i));
-            faces.into_iter().any(|f| !turned(f))
-        })
-        .collect();
+    let beside = |g: &&CylGroup| g.faces.iter().any(|&i| turned.get(i) == Some(&false));
+    let holes: Vec<_> = holes.iter().filter(beside).collect();
     let (mut round, mut rest) = (0.0, 0.0);
     let mut others = 0;
     let mut left: Vec<usize> = Vec::new();
-    for f in &brep.faces {
+    for (f, turned) in brep.faces.iter().zip(&turned) {
         let square = f.kind == "plane" && dot(unit(f.normal), axis).abs() > 0.9998;
         if square {
             continue;
         }
-        if turned(f) {
+        if *turned {
             round += f.area;
             continue;
         }
@@ -96,13 +105,7 @@ fn about(brep: &Brep, axis: V, o: V) -> Option<OtherWay> {
             others += 1;
         }
     }
-    // The widest place is round: a pipe with a square flange is no bar.
-    let widest = |faces: &mut dyn Iterator<Item = &Face>| {
-        let points = faces.flat_map(|f| f.vertices.iter());
-        points.map(|q| off(*q)).fold(0.0, f64::max)
-    };
-    let radius = widest(&mut brep.faces.iter().filter(|f| turned(f)));
-    if round < ROUND * (round + rest) || widest(&mut brep.faces.iter()) > radius + TOL {
+    if round < ROUND * (round + rest) {
         return None;
     }
     let along = brep.faces.iter().flat_map(|f| f.vertices.iter());

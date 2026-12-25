@@ -8,6 +8,7 @@ use super::{CHIPS, OtherWay};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
 use crate::text::{f1, faces, t, tr};
+use std::ops::Range;
 
 /// A neck is at most this share of the section of the body on each of its sides.
 const NECK: f64 = 0.25;
@@ -36,7 +37,7 @@ struct Grid {
     solid: Vec<bool>,
 }
 
-/// One piece: its volume and the corners of its block along the axes of the grid.
+/// One piece, or what lies in some layers: its volume and the corners of its block along the axes of the grid.
 struct Piece {
     volume: f64,
     lo: V,
@@ -44,6 +45,20 @@ struct Piece {
 }
 
 impl Piece {
+    fn empty() -> Piece {
+        Piece {
+            volume: 0.0,
+            lo: [f64::MAX; 3],
+            hi: [f64::MIN; 3],
+        }
+    }
+    fn join(&mut self, p: &Piece) {
+        self.volume += p.volume;
+        for k in 0..3 {
+            self.lo[k] = self.lo[k].min(p.lo[k]);
+            self.hi[k] = self.hi[k].max(p.hi[k]);
+        }
+    }
     fn size(&self) -> V {
         sub(self.hi, self.lo)
     }
@@ -143,18 +158,29 @@ impl Grid {
 
     /// Every cell with its volume, when it is solid.
     fn each(&self) -> impl Iterator<Item = ([usize; 3], f64)> + '_ {
-        let n = self.cells();
-        let all = (0..n[0])
-            .flat_map(move |i| (0..n[1]).flat_map(move |j| (0..n[2]).map(move |k| [i, j, k])));
+        self.within(self.cells().map(|n| 0..n))
+    }
+
+    /// [`Grid::each`] for a range of cells along each axis.
+    fn within(&self, [x, y, z]: [Range<usize>; 3]) -> impl Iterator<Item = ([usize; 3], f64)> + '_ {
+        let all = x.flat_map(move |i| {
+            let z = z.clone();
+            y.clone()
+                .flat_map(move |j| z.clone().map(move |k| [i, j, k]))
+        });
         all.filter(|c| self.solid[self.index(*c)])
             .map(|c| (c, (0..3).map(|k| self.width(k, c[k])).product()))
     }
 
-    /// The solid area of each layer of cells along `axis`.
-    fn sections(&self, axis: usize) -> Vec<f64> {
-        let mut out = vec![0.0; self.cells()[axis]];
-        for (c, v) in self.each() {
-            out[c[axis]] += v / self.width(axis, c[axis]);
+    /// What is solid in each layer of cells along `axis`.
+    fn layers(&self, axis: usize) -> Vec<Piece> {
+        let mut out: Vec<Piece> = (0..self.cells()[axis]).map(|_| Piece::empty()).collect();
+        for (c, volume) in self.each() {
+            out[c[axis]].join(&Piece {
+                volume,
+                lo: [0, 1, 2].map(|k| self.lines[k][c[k]]),
+                hi: [0, 1, 2].map(|k| self.lines[k][c[k] + 1]),
+            });
         }
         out
     }
@@ -162,7 +188,9 @@ impl Grid {
     /// The area that is solid on both sides of a cut, and its least size across.
     fn contact(&self, (axis, line): Cut) -> (f64, f64) {
         let (mut area, mut lo, mut hi) = (0.0, [f64::MAX; 3], [f64::MIN; 3]);
-        for (c, v) in self.each().filter(|(c, _)| c[axis] == line) {
+        let mut layer = self.cells().map(|n| 0..n);
+        layer[axis] = line..line + 1;
+        for (c, v) in self.within(layer) {
             let mut below = c;
             below[axis] -= 1;
             if self.solid[self.index(below)] {
@@ -186,11 +214,11 @@ impl Grid {
             if std::mem::replace(&mut seen[self.index(start)], true) {
                 continue;
             }
-            let mut piece = Piece {
-                volume: 0.0,
-                lo: [f64::MAX; 3],
-                hi: [f64::MIN; 3],
-            };
+            // More pieces than that are never taken.
+            if out.len() > MOST {
+                break;
+            }
+            let mut piece = Piece::empty();
             let mut open = vec![start];
             while let Some(c) = open.pop() {
                 piece.volume += (0..3).map(|k| self.width(k, c[k])).product::<f64>();
@@ -236,9 +264,24 @@ impl Grid {
     }
 }
 
-/// The share of the block that the pieces of `cuts` save, when they are simple pieces.
-fn saved(grid: &Grid, cuts: &[Cut], block: f64, volume: f64) -> Option<(f64, Vec<Piece>)> {
-    let pieces = grid.pieces(cuts);
+/// The layers between the cuts of one axis, joined. When a neck leaves one piece on each side of each
+/// cut, these are the pieces, and they are found without a walk through the grid for each pair of
+/// cuts: a part of 500 faces has thousands of pairs.
+fn slabs(layers: &[Piece], cuts: &[Cut]) -> Vec<Piece> {
+    let mut out = vec![Piece::empty()];
+    for (i, layer) in layers.iter().enumerate() {
+        if cuts.iter().any(|c| c.1 == i) {
+            out.push(Piece::empty());
+        }
+        if let Some(last) = out.last_mut() {
+            last.join(layer);
+        }
+    }
+    out
+}
+
+/// The share of the block that these pieces save, when they are simple pieces.
+fn saved(pieces: Vec<Piece>, block: f64, volume: f64) -> Option<(f64, Vec<Piece>)> {
     let blocks: f64 = pieces.iter().map(Piece::block).sum();
     let good = (2..=MOST).contains(&pieces.len())
         && pieces
@@ -259,21 +302,27 @@ pub fn find(brep: &Brep, mesh: &Mesh, chips: f64) -> Option<OtherWay> {
     }
     let mut best: Option<(f64, Vec<Cut>, Vec<Piece>)> = None;
     // `neck`: its thickness, when the cuts are at a neck: two bodies are left, and the neck itself.
-    let mut take = |cuts: Vec<Cut>, least: f64, neck: Option<f64>| {
+    let mut take = |cuts: Vec<Cut>, layers: &[Piece], least: f64, neck: Option<f64>| {
         let bodies = |pieces: &[Piece]| {
             let thick = |t: f64| pieces.iter().filter(|p| p.thin() >= BODY * t).count();
             neck.is_none_or(|t| thick(t) == 2 && pieces.len() == 1 + cuts.len())
         };
-        if let Some((s, pieces)) = saved(&grid, &cuts, block, volume)
-            && s >= least
-            && bodies(&pieces)
-            && best.as_ref().is_none_or(|b| s > b.0 + 1e-6)
-        {
+        let good = |pieces: Vec<Piece>| {
+            saved(pieces, block, volume).filter(|(s, pieces)| {
+                *s >= least && bodies(pieces) && best.as_ref().is_none_or(|b| *s > b.0 + 1e-6)
+            })
+        };
+        if neck.is_some() && good(slabs(layers, &cuts)).is_none() {
+            return;
+        }
+        if let Some((s, pieces)) = good(grid.pieces(&cuts)) {
             best = Some((s, cuts, pieces));
         }
     };
     for axis in 0..3 {
-        let sections = grid.sections(axis);
+        let layers = grid.layers(axis);
+        let section = |(i, p): (usize, &Piece)| p.volume / grid.width(axis, i);
+        let sections: Vec<f64> = layers.iter().enumerate().map(section).collect();
         let inside = 1..grid.cells()[axis];
         let cuts: Vec<Cut> = inside
             .map(|line| (axis, line))
@@ -284,7 +333,7 @@ pub fn find(brep: &Brep, mesh: &Mesh, chips: f64) -> Option<OtherWay> {
         for (i, a) in cuts.iter().enumerate() {
             // An inside corner is a reason only when most of the block becomes chips.
             if chips >= CHIPS {
-                take(vec![*a], SAVED_CORNER, None);
+                take(vec![*a], &layers, SAVED_CORNER, None);
             }
             let left = most(&sections[..a.1]);
             if touch[i].0 > NECK * left {
@@ -294,7 +343,7 @@ pub fn find(brep: &Brep, mesh: &Mesh, chips: f64) -> Option<OtherWay> {
                 if touch[j].0 <= NECK * most(&sections[b.1..]) {
                     let mut both = vec![*a, *b];
                     both.dedup();
-                    take(both, SAVED_NECK, Some(touch[i].1.min(touch[j].1)));
+                    take(both, &layers, SAVED_NECK, Some(touch[i].1.min(touch[j].1)));
                 }
             }
         }

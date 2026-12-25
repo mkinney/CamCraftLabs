@@ -158,8 +158,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
     });
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
-    let other_ways = other_ways::find(brep, &mesh, &acc, s, (&mat_id, &mat))?;
-    let sheet = sheet::detect(brep, &mesh, &acc);
+    // One look for a sheet serves both: its rays are a good part of the work on a large part.
+    let strip = sheet::detect(brep, &mesh, &acc, other_ways::bend::THIN);
+    let other_ways = other_ways::find(brep, &mesh, strip.as_ref(), s, (&mat_id, &mat))?;
+    let sheet = strip.filter(|sh| sheet::is_thin(brep, sh.thickness, sheet::SHEET_THIN));
     if let Some(sh) = &sheet {
         hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }

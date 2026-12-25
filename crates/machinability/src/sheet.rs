@@ -47,12 +47,8 @@ fn tol(t: f64) -> f64 {
 /// value, small against the part, and it has bends (a concave cylinder face with a convex one
 /// on the same axis, its radius larger by the thickness, that do not go all the way round; or a
 /// sharp inside edge with an outside round of the thickness about it).
-pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
-    detect_thin(brep, mesh, acc, SHEET_THIN)
-}
-
-/// [`detect`] with its own limit `thin` in place of [`SHEET_THIN`] (CamCraftLabs#1296).
-pub fn detect_thin(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet> {
+/// `thin` is the limit, [`SHEET_THIN`] for the rules.
+pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet> {
     // (thickness, area it stands for)
     let mut probes: Vec<(f64, f64)> = Vec::new();
     for f in &brep.faces {
@@ -83,10 +79,7 @@ pub fn detect_thin(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<
         .map(|p| p.1)
         .sum::<f64>()
         / total;
-    let (lo, hi) = brep.bbox();
-    let mut size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
-    size.sort_by(f64::total_cmp);
-    if share < SHEET_SHARE || t > thin * size[1] {
+    if share < SHEET_SHARE || !is_thin(brep, t, thin) {
         return None;
     }
     let bends = bends(brep, t);
@@ -97,6 +90,14 @@ pub fn detect_thin(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<
         bends,
         sharp,
     })
+}
+
+/// Whether the thickness `t` is at most the share `thin` of the middle size of the part's box.
+pub fn is_thin(brep: &Brep, t: f64, thin: f64) -> bool {
+    let (lo, hi) = brep.bbox();
+    let mut size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+    size.sort_by(f64::total_cmp);
+    t <= thin * size[1]
 }
 
 /// Distance of point `p` from the line through `o` along unit `a`.

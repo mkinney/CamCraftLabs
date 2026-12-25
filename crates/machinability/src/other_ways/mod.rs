@@ -11,7 +11,6 @@ mod pieces;
 mod plate;
 mod turn;
 
-use crate::access::Access;
 use crate::brep::Brep;
 use crate::checks::waste;
 use crate::finish;
@@ -19,6 +18,7 @@ use crate::geom::Mesh;
 use crate::material::Material;
 use crate::render::esc;
 use crate::settings::Settings;
+use crate::sheet::Sheet;
 use crate::table::wrap;
 use crate::text::{f0, sentences, t, tr};
 use serde::{Deserialize, Serialize};
@@ -195,12 +195,13 @@ fn r3(x: f64) -> f64 {
     (x * 1000.0).round() / 1000.0
 }
 
+/// `strip` is the part as a sheet of at most [`bend::THIN`].
 /// The other ways for this part, the one that fits best first. With the owner's machines in the
 /// settings, the ways that can be done there come first.
 pub fn find(
     brep: &Brep,
     mesh: &Mesh,
-    acc: &Access,
+    strip: Option<&Sheet>,
     s: &Settings,
     (id, m): (&str, &Material),
 ) -> Result<Vec<OtherWay>, String> {
@@ -209,7 +210,7 @@ pub fn find(
     let mut out: Vec<OtherWay> = Vec::new();
     // The shape is one of these: the first that fits has it.
     if metal && !table.not_bent.iter().any(|x| x == id) {
-        out.extend(bend::find(brep, mesh, acc, (id, m), &table));
+        out.extend(strip.and_then(|sh| bend::find(brep, sh, (id, m), &table)));
     }
     if out.is_empty() {
         out.extend(turn::find(brep));

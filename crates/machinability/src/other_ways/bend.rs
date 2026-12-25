@@ -5,12 +5,11 @@
 //! the least radii are from the pages named in data/machinability/other-ways.json.
 
 use super::{OtherWay, Table, r3};
-use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::checks::waste::{hull, rect_sides};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
 use crate::material::Material;
-use crate::sheet::{self, Sheet, cylinder, neighbours, off_axis, wall_pieces};
+use crate::sheet::{Sheet, cylinder, neighbours, off_axis, wall_pieces};
 use crate::sheet_bend;
 use crate::sheet_flat::bend_at;
 use crate::text::{f1, f2, t, tr};
@@ -18,7 +17,7 @@ use std::f64::consts::TAU;
 
 /// The advice takes a thicker strip than MACH-SHEET-PART does: up to this share of the middle size
 /// of the part's box. Our own number.
-const THIN: f64 = 0.25;
+pub const THIN: f64 = 0.25;
 /// Two surfaces touch within this, in mm.
 const ON: f64 = 0.02;
 /// The unrolled skin is at least this share of the whole surface, or a leg was missed: one of the
@@ -30,16 +29,14 @@ const SLACK: f64 = 0.01;
 /// The bent strip, when the part is one and each of its bends is round.
 pub fn find(
     brep: &Brep,
-    mesh: &Mesh,
-    acc: &Access,
+    sh: &Sheet,
     material: (&str, &Material),
     table: &Table,
 ) -> Option<OtherWay> {
-    let sh = sheet::detect_thin(brep, mesh, acc, THIN)?;
     if sh.bends.is_empty() || !sh.sharp.is_empty() {
         return None;
     }
-    let size = flat_size(brep, &sh, table.neutral_axis.k);
+    let size = flat_size(brep, sh, table.neutral_axis.k);
     let what = match size {
         Some([thick, w, l]) => {
             tr!("way.bend.what", t = f1(thick), w = f1(w), l = f1(l))
@@ -52,7 +49,7 @@ pub fn find(
         detail.push(tr!("way.bend.flat", k = table.neutral_axis.k));
         sources.push(table.neutral_axis.source.clone());
     }
-    let (radius, source) = radius(brep, &sh, material, table)?;
+    let (radius, source) = radius(brep, sh, material, table)?;
     detail.push(radius);
     sources.extend(source);
     detail.push(t("way.bend.grain").into());
