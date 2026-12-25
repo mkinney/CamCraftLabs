@@ -1,0 +1,27 @@
+{
+  "entry": "fix",
+  "description": "CamCraftLabs#1285: the four sharp corners of the 20 x 20 pocket, 8 mm deep, are relieved on the diagonal with R3.9 (1.3 x the 3 mm tool radius), one solid.cylinder cut each: 44800 mm^3 less 4 x 8 x 3.9^2 x (pi / 2 - 1).",
+  "design": "sharp_corner.sc",
+  "params": {
+    "shape": "diagonal"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "applied": true,
+        "shape": "diagonal",
+        "corners": 4,
+        "chosen": 4,
+        "new_count": 0,
+        "sharp_corners_left": 0
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 44522.18201182239
+      }
+    },
+    "tolerance": 1e-05
+  }
+}

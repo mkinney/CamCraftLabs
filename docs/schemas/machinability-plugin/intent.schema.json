@@ -13,7 +13,8 @@
         "finish_ra": {"type": "number", "description": "Required finish, Ra in micrometres."},
         "tool_min_diameter": {"type": "number", "exclusiveMinimum": 0, "maximum": 200, "description": "Smallest tool diameter, mm."},
         "stock": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3, "description": "Stock X, Y, Z, mm."},
-        "hardened": {"type": "boolean", "description": "The part is hardened after machining (MACH-HARDEN, steels only)."}
+        "hardened": {"type": "boolean", "description": "The part is hardened after machining (MACH-HARDEN, steels only)."},
+        "square_fit": {"type": "boolean", "description": "Something with square corners goes into the part's pockets, so the advice for a sharp inside corner has the corner relief first (CamCraftLabs#1285)."}
       }
     }
   },

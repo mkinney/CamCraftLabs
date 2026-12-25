@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
 pub const FIXABLE: &str = machinability::fix::SHARP_CORNER;
 pub use crate::clean::{CHECKS_ROW, INFO_ROW, is_info_row, none_found};
+pub use crate::fixarea::chosen;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Place {
@@ -68,6 +69,9 @@ pub struct Model {
 pub struct FixLines {
     pub finding: usize,
     pub lines: Vec<String>,
+    /// The corner relief goes before the round here (CamCraftLabs#1285).
+    #[serde(default)]
+    pub first: bool,
 }
 
 /// What the work folder keeps of a design's panel (`model_file`): the list, what is open in it,
@@ -280,7 +284,7 @@ pub fn kind(row: &str) -> Option<(Kind, usize)> {
     n.parse::<usize>().ok().filter(|n| *n > 0).map(|n| (k, n))
 }
 
-fn find<'a>(m: &'a Model, row: &str) -> Option<(&'a Rule, Option<&'a Problem>)> {
+pub(crate) fn find<'a>(m: &'a Model, row: &str) -> Option<(&'a Rule, Option<&'a Problem>)> {
     for r in &m.rules {
         if r.id == row {
             return Some((r, None));
@@ -331,56 +335,3 @@ pub fn clicked(m: &Model, view: &View, row: &str) -> View {
         _ => view.clone(),
     }
 }
-
-/// The text under the fix buttons for the chosen row (CamCraftLabs#309: the fix area follows the
-/// chosen row): what **Fix chosen** will round, or, for a rule with no automatic fix, the rule's
-/// suggested changes from rules.json, with no fix.
-pub fn chosen(m: &Model, row: Option<&str>) -> Vec<String> {
-    let r = mm(m.radius);
-    let sharp: usize = m
-        .rules
-        .iter()
-        .filter(|x| x.rule_id == FIXABLE)
-        .map(|x| x.count)
-        .sum();
-    let found = row.and_then(|row| find(m, row).map(|(rule, problem)| (rule, problem, row)));
-    let Some((rule, problem, row)) = found else {
-        return vec![if sharp > 0 {
-            tf("fix.area.click", &[("n", &sharp), ("radius", &r)])
-        } else if m.rules.is_empty() {
-            t("fix.area.nothing").to_string()
-        } else {
-            t("fix.area.no_automatic").to_string()
-        }];
-    };
-    if rule.rule_id == FIXABLE {
-        let what = match (kind(row), problem) {
-            (Some((Kind::Finding, _)), _) => t("fix.area.this").to_string(),
-            // A list saved before the numbers were kept takes the wider `Pick::Like` (fix.rs).
-            (Some((Kind::Problem, _)), Some(p)) if p.findings.is_empty() => {
-                tf("fix.area.like_old", &[("n", &p.count)])
-            }
-            (Some((Kind::Problem, _)), Some(p)) => tf("fix.area.like", &[("n", &p.count)]),
-            _ => tf("fix.area.all", &[("n", &rule.count)]),
-        };
-        return vec![tf("fix.area.chosen", &[("what", &what), ("radius", &r)])];
-    }
-    // A hole, a small radius, a round edge or a deep slot (CamCraftLabs#312, #573): the fix
-    // buttons act on the row's first finding.
-    if let Some((_, n)) = kind(row)
-        && let Some(f) = m.fixes.iter().find(|f| f.finding == n)
-    {
-        let mut out = vec![tf("fix.area.buttons", &[("n", &n)])];
-        out.extend(f.lines.iter().map(|l| format!("- {l}")));
-        return out;
-    }
-    let mut out = vec![tf("fix.area.suggested", &[("rule", &rule.title)])];
-    if let Ok(rules) = machinability::rules::rules()
-        && let Some(def) = rules.rules.get(&rule.rule_id)
-    {
-        out.extend(def.suggestions.iter().map(|s| format!("- {}", s.fix)));
-    }
-    out
-}
-
-use panel::mm;

@@ -70,6 +70,18 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "fix.rounded_some.other",
     ),
     (
+        "relieve.done.one",
+        "relieve.done.few",
+        "relieve.done.many",
+        "relieve.done.other",
+    ),
+    (
+        "relieve.left.one",
+        "relieve.left.few",
+        "relieve.left.many",
+        "relieve.left.other",
+    ),
+    (
         "requirement.all.one",
         "requirement.all.few",
         "requirement.all.many",

@@ -6,6 +6,7 @@
 
 use crate::analysis::{Analysis, analyze};
 use crate::fix::{self, Outcome, Pick, Target};
+use crate::relief::Left;
 use crate::settings::Settings;
 use crate::text::tr;
 use crate::{analyze_with_brep, reader};
@@ -22,6 +23,10 @@ pub struct Applied {
     /// The SolidCraft steps that made the change.
     pub script: Value,
     pub targets: Vec<Target>,
+    /// The chosen corners that a corner relief left as they are (relief_apply.rs).
+    pub left: Vec<Left>,
+    /// What the CLI prints.
+    pub text: String,
     pub after: Analysis,
 }
 
@@ -29,6 +34,12 @@ pub struct Applied {
 pub fn is_design(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     lower.ends_with(".sc") || lower.ends_with(".solidcraft")
+}
+
+/// True for a file that a fix can change: a design or a STEP file.
+pub fn is_fixable(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    lower.ends_with(".step") || lower.ends_with(".stp") || is_design(path)
 }
 
 /// Applies the fix of `rule` to the findings that `pick` takes, with `radius` (default: the
@@ -42,8 +53,7 @@ pub fn apply_file(
     radius: Option<f64>,
     design: bool,
 ) -> Result<Applied, String> {
-    let lower = path.to_ascii_lowercase();
-    if !(lower.ends_with(".step") || lower.ends_with(".stp") || is_design(path)) {
+    if !is_fixable(path) {
         return Err(tr!("fix.bad_file", path = path));
     }
     let r = radius.unwrap_or_else(|| fix::default_radius(s));
@@ -64,9 +74,11 @@ pub fn apply_file(
     Ok(Applied {
         step,
         design: sc,
+        text: fix::text(&outcome),
         outcome,
         script,
         targets,
+        left: Vec::new(),
         after,
     })
 }

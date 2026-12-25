@@ -16,8 +16,8 @@ pub const RULE: DataTexts = DataTexts {
     catalogs: CATALOGS,
     prefix: "machinability.rule",
     shown: &["title", "why", "fix", "trade_off"],
-    // `cites` and `pages` are the books; `pages_open` and `seeded_by` are for maintainers; `when`
-    // and `severity` are ids.
+    // `cites` and `pages` are the books; `pages_open` and `seeded_by` are for maintainers; `when`,
+    // `first_when` and `severity` are ids.
     not_shown: &[
         "source",
         "cites",
@@ -26,6 +26,7 @@ pub const RULE: DataTexts = DataTexts {
         "seeded_by",
         "severity",
         "when",
+        "first_when",
     ],
     matched: &[],
 };

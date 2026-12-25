@@ -19,6 +19,7 @@ pub mod clean;
 pub mod faces;
 pub mod failure;
 pub mod fix;
+pub mod fixarea;
 pub mod fixmore;
 pub mod intent;
 pub mod jaws;
@@ -30,6 +31,7 @@ pub mod options;
 pub mod panel;
 pub mod partial;
 pub mod rated;
+pub mod relieve;
 pub mod report;
 pub mod requirement;
 pub mod room;
@@ -142,6 +144,8 @@ pub fn rate_within(
     // A hole whose face names a thread is checked as that thread (CamCraftLabs#616).
     let mut s = s.clone();
     s.hole_threads.extend(tapped::named(&brep, &sc, &matched));
+    // No corner relief on a face whose name says that it seals (CamCraftLabs#1285).
+    s.seal_faces.extend(relieve::sealing(&brep, &sc, &matched));
     let s = &s;
     let analysis = machinability::analyze(&name, &brep, s)?;
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);

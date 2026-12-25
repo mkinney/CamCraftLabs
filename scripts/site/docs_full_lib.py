@@ -57,6 +57,7 @@ class FullPage:
     weight: float = 0.0
     front: dict = field(default_factory=dict)
     banner: list[str] = field(default_factory=list)  # the banner's paragraphs: the page's language, then English
+    reviewed: bool = False  # a native speaker has reviewed each segment (docs_reviewed.py), from the translation memory
     notice: str = ""  # "machine translation, not natively reviewed" in the page's language; "" when all is reviewed
     body: str = ""
     foot: str = ""    # the "Suggest a change" line
@@ -75,6 +76,16 @@ class FullPage:
     def english(self) -> str:
         """The English original: the file in CamCraft's repository (the page the banner names)."""
         return self.project.official(self.path)
+
+
+def guide_title(n: int) -> str:
+    """The name of the guide on the home page, /docs/ and /docs/guide/; N: how many languages it has."""
+    return f"The CamCraft guide in {n} language{'' if n == 1 else 's'}"
+
+
+def languages(root: Path) -> list[str]:
+    """The languages that have a page under pilot/docs-full, in the order of dl.LANGS."""
+    return [lang for lang in dl.LANGS if any((root / SOURCE / lang).glob("*/*/**/*.md"))]
 
 
 def url_path(part: str, path: str, front: dict | None = None) -> str:

@@ -104,8 +104,8 @@ class SampleTests(unittest.TestCase):
 
     def test_the_docs_page_says_how_much_each_language_has(self):
         docs = self.page("docs")
-        self.assertIn('<span lang="de">Deutsch</span> (7 of 8 pages)', docs)
-        self.assertIn('<span lang="ja">日本語</span> (2 of 8 pages)', docs)
+        for lang, name, n in (("de", "Deutsch", 7), ("ja", "日本語", 2)):
+            self.assertIn(f'lang="{lang}">{name}</a><span class="docs-note" lang="en">{n} of 8 pages</span>', docs)
         self.assertNotIn("all pages", docs)
 
     def test_each_page_has_notice_english_original_commit_and_lang(self):
@@ -165,7 +165,8 @@ class SampleTests(unittest.TestCase):
         self.assertIn('html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:"PingFang SC"', css)
         for rel in self.written:
             text = self.page(rel)
-            self.assertNotIn("<script", text)
+            scripts = [f'src="../../{dl.SITE}/{dl.LANG_SCRIPT}"'] if rel == G else []  # the start page: CamCraftLabs#1336
+            self.assertEqual(re.findall(r"<script ([^>]*)>", text), scripts)
             self.assertIn('<meta name="viewport" content="width=device-width, initial-scale=1">', text)
             self.assertIn("guide.css", text)
 
@@ -286,8 +287,8 @@ class RefusalTests(unittest.TestCase):
                                  ("ja", "user-guide", "a.md"): "# あ\n\nText.\n"})
         site(self.root / "out", self.root)
         docs = (self.root / "out/docs/index.html").read_text(encoding="utf-8")
-        self.assertIn('<span lang="de">Deutsch</span> (2 pages, nothing of the website yet)', docs)
-        self.assertIn('<span lang="ja">日本語</span> (1 of 2 pages, nothing of the website yet)', docs)
+        for note in ("2 pages, nothing of the website yet", "1 of 2 pages, nothing of the website yet"):
+            self.assertIn(f'</a><span class="docs-note" lang="en">{note}</span>', docs)
         for text in (docs, self.html(""), self.html("de")):
             self.assertNotIn("all pages", text)
             self.assertNotIn("All 2 pages", text)

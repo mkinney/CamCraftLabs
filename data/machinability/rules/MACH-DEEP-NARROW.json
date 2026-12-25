@@ -20,8 +20,13 @@
       "trade_off": "A special tool and a long cycle time."
     },
     {
-      "fix": "Drill most of it away first, and drill the ends of a slot. Use a drill that is smaller than the slot, and stop above the floor.",
+      "fix": "Drill most of it away first, and drill the closed ends of a slot. Use a drill that is smaller than the slot, and stop above the floor.",
       "trade_off": "One more tool; the end mill still cuts the walls and the floor."
+    },
+    {
+      "fix": "Cut the slot with a slitting saw: it is straight and open at both ends. Lay the part on its side for it, when the spindle is upright.",
+      "trade_off": "One more setup and an arbor for the saw. The saw pulls hard on the part: hold it very firmly, and keep to the depth of cut that the maker of the saw gives.",
+      "when": "saw_slot"
     }
   ]
 }
