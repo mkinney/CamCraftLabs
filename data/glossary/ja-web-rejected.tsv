@@ -1,0 +1,12 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for ja on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+42	rest	ja	削残し加工	JA-IPROS section 簡単操作で削り残しを除去して品質向上！『圧倒的低価格＆充実機能 BobCAD-CAM』の「削り残し加工」について解説	rest machining (the operation), not the material
+99	surface	ja	表面	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 107	the physical top surface of the workpiece, used as the zero level for depths
+144	core	ja	中子	JA-OFFICIAL-GICHU section 鋳造に使用される中子とは？	foundry core: a separate piece of sand or the like, set in the casting mould to make a hollow
+151	solid	ja	ソリッド	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 194	solid piece as opposed to a hollow pipe (blank cylinder)
+182	trace	ja	トレース表示	JA-CGSYS-2 section CL確認	display that plays back a calculated toolpath for checking
+184	engagement	ja	かみ合う	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 774	the tool is engaged, a state and not an amount
+260	surface speed	ja	周速一定制御	JA-SURFENG section 段付き・テーパ形状での考え方	constant surface speed control (G96), the lathe function that keeps recalculating the spindle speed; not the speed itself
+299	countersink	ja	皿頭	JA-NEJI-TRIVIA section 皿もみ・座ぐりに雑学（第８８号）	the flat (countersunk) head of the screw
+426	sprue plate	ja	ランナーストリッパープレート	JA-INJECTION-FUCHU section 2プレート構造と3プレート構造：それぞれの構成と特徴、使い分け	runner stripper plate, an intermediate plate that separates the runner
+524	bend allowance	ja	曲げ代	JA-ATSUITA entry 曲げ代	extra material left beyond the finished length so that the part can be bent right up to its end; also called 製品余長
