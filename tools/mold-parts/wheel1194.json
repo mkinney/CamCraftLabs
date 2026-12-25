@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1230 mold test part 'wheel1194': the wheel of CamCraftLabs#1194 with a rib 2 mm wide and 4 mm tall on its web, 1 mm from the rim, as the turned part of crates/mold/tests/wall_var_foot_ring.rs (a_wheel_with_a_rib_close_beside_its_rim_is_found). Its MOLD-WALL-VAR (2.00 to 3.00 mm) must not be lost by the fix of CamCraftLabs#1230. The sketch runs the profile with its z negated, because the XZ sketch's second axis maps to -Z, so the STEP export stands as the turned part does; cup1203.json keeps its points as they are, so that export stands with the ring up.",
+  "commands": [
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "WheelProfile" } },
+    { "command": "sketch.line", "params": { "points": [[6, 0], [17, 0], [17, 0.3], [17.75, 1.05], [17.75, 1.5], [20, 1.5], [20, -3.5], [17.75, -3.5], [17.75, -3.05], [17, -2.3], [17, -2], [16, -2], [16, -6], [14, -6], [14, -2], [6, -2], [6, 0]] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.revolve", "params": { "axis": "y", "angle": 360, "name": "Turned", "body_name": "Wheel" } }
+  ]
+}

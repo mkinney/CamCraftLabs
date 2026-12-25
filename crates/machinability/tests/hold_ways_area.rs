@@ -94,7 +94,7 @@ fn thin_ribs_in_a_cross_or_a_t_are_not_gripped() {
                     let b = joined(&[at((x, y, h), MIDDLE), along, across]);
                     for b in [reversed(&b), b] {
                         for d in ENDS {
-                            let held = hold(&b, d, &[], 3.0, 101.6);
+                            let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                             let what = format!("{x} x {y} x {h}, {wide} x {tall}, {off}, {d:?}");
                             assert!(by_the_sides(&b, &held), "{what}: {held:?}");
                         }
@@ -119,7 +119,7 @@ fn a_low_flange_gives_way_to_sides_of_the_full_height() {
     for (plate, foot) in [((100.0, 60.0, 15.0), 14.0), ((80.0, 40.0, 15.0), 10.0)] {
         let b = joined(&bracket(plate, foot));
         for d in ENDS {
-            let held = hold(&b, d, &[], 3.0, 101.6);
+            let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
             assert!(by_the_sides(&b, &held), "{plate:?} {d:?}: {held:?}");
         }
     }
@@ -220,7 +220,14 @@ fn faces_still_in_the_stock_need_not_lie_opposite() {
         let to = |p: V| turn(ENDS[0], x)(turn(up, z)(p));
         let b = transform(&part("../mold/test-parts/tray971_low"), to, false);
         let cut = (&plan[0].faces[..], &later[..]);
-        let held = hold_before(&b, to(Y), cut, s.min_grip, s.vise_width);
+        let held = hold_before(
+            &b,
+            &Mesh::from_brep(&b),
+            to(Y),
+            cut,
+            s.min_grip,
+            s.vise_width,
+        );
         assert_eq!(held, Hold::Stock, "{z} {x}");
         let mut turned = plan.clone();
         for p in &mut turned {
@@ -249,7 +256,15 @@ fn a_boss_under_a_pocket_of_its_size_is_no_pair_however_it_is_turned() {
     for axis in [[0.0, 0.0, 1.0], ENDS[0], unit([1.0, 2.0, 3.0])] {
         for k in 0..48 {
             let to = turn(axis, 7.5 * f64::from(k));
-            let held = hold(&transform(&b, to, false), to(ENDS[0]), &cut, 3.0, 101.6);
+            let turned = transform(&b, to, false);
+            let held = hold(
+                &turned,
+                &Mesh::from_brep(&turned),
+                to(ENDS[0]),
+                &cut,
+                3.0,
+                101.6,
+            );
             assert!(!matches!(held, Hold::Vise { .. }), "{axis:?} {k}: {held:?}");
         }
     }
@@ -319,7 +334,7 @@ fn no_thin_plate_is_held_by_the_tips_of_crossed_ribs() {
             let b = joined(&[at((x, y, h), MIDDLE), along, across]);
             for b in [reversed(&b), b] {
                 for d in ENDS {
-                    let held = hold(&b, d, &[], 3.0, 101.6);
+                    let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                     let what = format!("{x} x {y} x {h}, {wide}, {d:?}");
                     assert!(by_the_sides(&b, &held), "{what}: {held:?}");
                 }
@@ -340,7 +355,7 @@ fn a_thin_plate_with_crossed_ribs_is_held_by_its_sides() {
     ]);
     for written in [reversed(&b), b.clone()] {
         for d in ENDS {
-            let held = hold(&written, d, &[], 3.0, 101.6);
+            let held = hold(&written, &Mesh::from_brep(&written), d, &[], 3.0, 101.6);
             let what = format!("{d:?}: {held:?}");
             assert!(by_the_sides(&written, &held), "{what}");
         }

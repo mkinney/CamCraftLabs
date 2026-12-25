@@ -120,7 +120,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(round.hits);
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
-    let setup_plan = plan::plan(brep, &acc, &set, s);
+    let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
     // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
     let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));

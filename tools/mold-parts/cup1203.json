@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1230 mold test part 'cup1203': the cup of CamCraftLabs#1203, radius 20, wall and floor 1.5 mm, a low foot ring 2.55 mm wide at the floor and 1 mm high (its tip 1.95 mm). The points are the profile of the turned cup of crates/mold/tests/wall_var_foot_ring.rs as they are: the XZ sketch's second axis maps to -Z, so the export stands with the ring up, the orientation of the reproduction of CamCraftLabs#1230: the false MOLD-WALL-VAR (1.42 to 2.02 mm on this export, 1.42 to 2.64 mm in the issue's) fires at the pull +Z.",
+  "commands": [
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "CupProfile" } },
+    { "command": "sketch.line", "params": { "points": [[6, 0], [17.45, 0], [17.45, -0.4], [17.75, -0.7], [17.75, -1], [19.7, -1], [19.7, -0.7], [20, -0.4], [20, 15], [18.5, 15], [18.5, 1.5], [6, 1.5], [6, 0]] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.revolve", "params": { "axis": "y", "angle": 360, "name": "Turned", "body_name": "Cup" } }
+  ]
+}
