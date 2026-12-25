@@ -73,6 +73,15 @@ class HomeTests(unittest.TestCase):
             with self.assertRaises(home.HomeError):
                 home.plugin_repos(Path(t))
 
+    def test_a_plugin_that_is_not_published_is_not_linked(self):
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t) / "release" / "solidcraft-x"
+            (folder / "repo").mkdir(parents=True)
+            (folder / "repo" / "README.md").write_text("no download link\n")
+            self.assertEqual(home.plugin_names(Path(t)), ["x"])
+            (folder / "NOT-PUBLISHED.md").write_text("")
+            self.assertEqual(home.plugin_names(Path(t)), [])
+
     def test_docs_line_takes_its_languages_from_the_data(self):
         html = build()
         line = next(li for li in items(html) if 'href="docs/"' in li)

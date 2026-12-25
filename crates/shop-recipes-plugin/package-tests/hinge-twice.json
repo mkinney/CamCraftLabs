@@ -1,0 +1,7 @@
+{
+  "entry": "hinge",
+  "description": "A design that already has a hinge's parameters is refused, so that the two do not mix.",
+  "design": "has-hinge.sc",
+  "params": {"length": "60 mm", "width": "30 mm", "thickness": "2 mm", "pin": "5 mm"},
+  "expect": {"error": "invalid_input", "message": "already has parameters that start with hinge_"}
+}

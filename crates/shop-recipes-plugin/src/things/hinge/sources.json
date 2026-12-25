@@ -1,0 +1,42 @@
+{
+  "googerty": {
+    "text": "Googerty, Practical Forging and Art Smithing, chapter X, \"Making a Hinge\" (the chapter begins on page 99): the eye is formed with a hammer round a pin of the wanted size, the fingers are cut and filed first, and a welded eye is the strongest. Way of working.",
+    "url": "https://www.gutenberg.org/ebooks/69488.txt.utf-8"
+  },
+  "hooper": {
+    "text": "Hooper and Shirley, Handcraft in Wood and Metal, \"Hinges (Figs. 4 and 5)\" (the web page gives no page number): knuckles rolled on a steel rod, then drilled, cleaned and fitted with the pin. Way of working.",
+    "url": "https://chestofbooks.com/home-improvement/woodworking/Handcraft-in-Wood-And-Metal/Hinges-Figs-4-And-5.html"
+  },
+  "ganoksin": {
+    "text": "Ganoksin, Basic Hinge Making Technique: an odd number of knuckles. Way of working.",
+    "url": "https://www.ganoksin.com/article/basic-hinge-making-technique/"
+  },
+  "ilgen": {
+    "text": "Ilgen, Forge Work, section 111, pages 118 to 122: the length of a bent bar is measured on the middle of its thickness.",
+    "url": "https://gutenberg.org/cache/epub/53854/pg53854-images.html"
+  },
+  "navy": {
+    "text": "US Navy training manual 14018, Bending Sheet Metal, page 13-20: the length used up by a bend is (0.0173 x inner radius + 0.0078 x thickness) x degrees.",
+    "url": "https://navyaviation.tpub.com/14018/css/Bending-Sheet-Metal-540.htm"
+  },
+  "to1a9": {
+    "text": "US technical manual T.O. 1-1A-9, page 2-115: bend across the grain; when a bend cracks, take a larger radius, by one thickness or more.",
+    "url": "https://aviationandaccessories.tpub.com/TM-43-0106/css/TM-43-0106_132.htm"
+  },
+  "bending": {
+    "text": "Wikipedia, Bending (metalworking): the inner radius for sheet steel is at least 0.8 to 2 times the thickness.",
+    "url": "https://en.wikipedia.org/wiki/Bending_(metalworking)"
+  },
+  "durma": {
+    "text": "Durmapress, minimum bend radius for sheet metal: the smallest inner radius as a number of thicknesses, for one bend on a press brake. The page names no source of its own.",
+    "url": "https://durmapress.com/minimum-bend-radius-for-sheet-metal-chart-formula-design-guide"
+  },
+  "en485": {
+    "text": "Color Metal, Determining the minimum bending radius: the values of EN 485-2 for a bend of 180 degrees, alloy 5754 in the soft state H111.",
+    "url": "https://color-metal.ro/en/determining-minimum-bending-radius"
+  },
+  "fit": {
+    "text": "Wikipedia, Engineering fit: H11/c11 is the loose fit for pivots and latches, with its limits by diameter.",
+    "url": "https://en.wikipedia.org/wiki/Engineering_fit"
+  }
+}
