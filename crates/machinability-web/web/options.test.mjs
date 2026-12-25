@@ -28,6 +28,7 @@ const page = {
   workholding: "",
   "tool-length": "",
   hardened: false,
+  "square-fit": false,
   prototype: false,
   ...Object.fromEntries(OWN.map((word) => [`own-${word}`, false])),
 };
@@ -52,6 +53,11 @@ test("the 4-axis choice sends the rotary axis and its re-clamp", () => {
 test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)", () => {
   assert.equal(readOptions(form(page)).hardened, undefined);
   assert.equal(readOptions(form({ ...page, hardened: true })).hardened, true);
+});
+
+test("the square box sends square_fit only when it is ticked (CamCraftLabs#1285)", () => {
+  assert.equal(readOptions(form(page)).square_fit, undefined);
+  assert.equal(readOptions(form({ ...page, "square-fit": true })).square_fit, true);
 });
 
 test("the machines that are there and a first try are sent only when they are ticked (CamCraftLabs#1296)", () => {

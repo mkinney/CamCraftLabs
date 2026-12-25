@@ -175,7 +175,7 @@ On the page, "Machine" has a search field, the maker and the model; picking one 
 
 ## Apply fix
 
-"Apply fix" changes the part so that a finding goes away, checks it again and writes the changed part (CamCraftLabs#264). The first fix is MACH-SHARP-CORNER: the flagged inside corners are rounded with one radius, by default 1.3 times the smallest tool radius (the rule's own fix text). Decisions: [decisions/264-apply-fix.md](decisions/264-apply-fix.md).
+"Apply fix" changes the part so that a finding goes away, checks it again and writes the changed part (CamCraftLabs#264). The first fix is MACH-SHARP-CORNER: the flagged inside corners are rounded with one radius, by default 1.3 times the smallest tool radius (the rule's own fix text), or relieved so that a square part fits (see **Corner relief** below). Decisions: [decisions/264-apply-fix.md](decisions/264-apply-fix.md).
 
 ```sh
 target/release/machinability fix part.step --rule MACH-SHARP-CORNER --out fixed.step              # every sharp corner, R = 1.3 x tool radius
@@ -186,9 +186,24 @@ target/release/machinability fix part.step --rule MACH-SHARP-CORNER --like 3 --o
 
 The CLI and the MCP tool give the fix to SolidCraft headless as one `solid.fillet` step (a point on each corner edge and the radius): on a design (`.sc`, `.solidcraft`) the step is added to the design, and the changed design is saved with its STEP; a STEP file is opened by SolidCraft (`--in`) and filleted the same way. The changed part is read and checked again before anything is written: if a chosen corner is still sharp, or the volume did not grow by the fillets' exact amount (within 2 %), nothing is written and the command says why. The answer lists the findings that are gone, those still there and any new ones, with the score before and after (`--format json` for all of it). `MACHINABILITY_SOLIDCRAFT` replaces the SolidCraft command as for `analyze`. Other options are those of `analyze`.
 
-MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
+MCP tool `apply_fix(path, rule, out, shape?, wall?, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
 
-The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet ([machinability-web.md](machinability-web.md)).
+The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet ([machinability-web.md](machinability-web.md)). It shows the advice about the corner relief, and does not cut one.
+
+**Corner relief** (CamCraftLabs#1285). A round corner is right for most pockets, and wrong where something square has to go in. The second fix is a round cut at each corner that goes past the corner, as deep as the pocket, one `solid.cylinder` cut each:
+
+```sh
+target/release/machinability fix part.sc --rule MACH-SHARP-CORNER --shape diagonal --out fixed.step            # through the corner point, on the line that halves the corner
+target/release/machinability fix part.sc --rule MACH-SHARP-CORNER --shape side --wall long --out fixed.step    # in one wall (short, long or a face number; default short); the other stays whole
+```
+
+- **Radius:** 1.3 times the radius of the smallest cutter that reaches the depth within `max_depth_ratio` (4 x its diameter): the smallest tool or, where that one is too short, the smallest common end mill that is long enough. `--radius` sets it.
+- **Which is first in the advice.** The round, with the relief second, except in three cases, where the finding also says why: (1) another body of the design, or the same body moved, has a flat square end that goes into the pocket and would stand on the round; (2) `--square-fit` (MCP `square_fit`, the page's box, the design's intent) says that something square goes in; (3) the pocket is closed, all its corners are sharp and alike, and it is deeper than `max_depth_ratio` times the smallest tool's diameter, so its corners need a larger cutter: then the finding says when to take which.
+- **Left, with the reason** (`left` in the JSON), while the others are relieved: walls that do not meet at 90 degrees (1.5 degrees tolerance), a curved wall, a corner that does not end on a flat floor square to it, material over the relief, a face that seals (`--seal-face`), a relief that would open the pocket or cut its opposite wall, a wall behind it below the thin-wall limits (`min_wall`, `max_wall_ratio`, stricter for some materials), and less than `min_wall` of the cut wall left beside it. The wall is measured over the whole height of the pocket, so a hole across the part behind it counts wherever it lies; as in every rule, a round face is measured on its mesh. The command fails when no chosen corner can be relieved.
+- **Checked before anything is written:** the corners are gone, the volume shrank by the reliefs, and no rule finds more than before; in a design with several bodies each cut body is judged alone, so a key may stand in its pocket.
+- **The cost:** the relief can be seen, and it weakens a thin corner under load.
+
+`tools/solidcraft-parts/relief/relief.py` relieves eight made-up parts (a pocket with its square key, an open slot, a pocket near an outside wall, two pockets back to back, a part turned on the table, one that leans, one in inches, and a deep pocket with a hole across the part behind one wall, where only the two corners away from the hole are relieved), puts a square part 0.05 mm smaller on each side in the pockets and measures with SolidCraft: no overlap, and the gap is 0.05 mm.
 
 The SolidCraft plugin applies the fix to the design open in SolidCraft: **Fix chosen**, **Fix all like chosen** and **Fix all sharp corners** in its panel, or **Fix corners** on the ribbon (**Fix sharp corners** in the Plugins menu) with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
 
@@ -204,7 +219,7 @@ A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcr
 2. **Parameters (works now).** The design keeps its parameters, so you can change a size and check again. The SolidCraft plugin rates the open design; the command-line tool and the MCP server read designs through SolidCraft headless (above), and the browser page with SolidCraft's engine in the browser.
 3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
 
-**The machining intent of a design.** The SolidCraft plugin can keep a design's machining intent in the design (material, machine, required finish, smallest tool, stock; [machinability-plugin.md](machinability-plugin.md), "Machining intent", CamCraftLabs#396). When a design dropped on the page keeps an intent, the page puts the fields it sets in its settings (tool directions with the rotary axis, no re-clamp; material; finish; tool radius = half the smallest tool diameter; stock), leaves the others as they were, checks the design with them, as the plugin rates it, and says so after the result: "It was checked with its machining intent, now in the settings above: …". For the intent the page reads only the plugin's data from the `.sc` file (`plugins/machinability/data.json` in it), in the browser; a material or finish that the page does not list stays as it was, and the status says so.
+**The machining intent of a design.** The SolidCraft plugin can keep a design's machining intent in the design (material, machine, required finish, smallest tool, stock, hardened, square fit; [machinability-plugin.md](machinability-plugin.md), "Machining intent", CamCraftLabs#396). When a design dropped on the page keeps an intent, the page puts the fields it sets in its settings (tool directions with the rotary axis, no re-clamp; material; finish; tool radius = half the smallest tool diameter; stock), leaves the others as they were, checks the design with them, as the plugin rates it, and says so after the result: "It was checked with its machining intent, now in the settings above: …". For the intent the page reads only the plugin's data from the `.sc` file (`plugins/machinability/data.json` in it), in the browser; a material or finish that the page does not list stays as it was, and the status says so.
 
 When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
 
@@ -240,6 +255,8 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | draft_tolerance | 0.05 degrees | how far a draft may be from a stock angle and still take that tool (a `Settings` field with no flag) |
 | finish_ra | `standard`: Ra 3.2 µm (125 µin) | required surface finish of the whole part (`--finish`, MCP `finish`, the page's "Required surface finish"): `standard`, an Ra in µm (`1.6`, `0.8um`) or in µin (`63uin`); MACH-FINISH, see [Required surface finish](#required-surface-finish-camcraftlabs292) |
 | hardened | false | the part is hardened (quenched) after machining (`--hardened`, MCP `hardened`, the page's "Hardened after machining" box, which is offered for the materials of the Steel group only, the plugin's rate dialog and the design's machining intent); for a steel (ISO group P) it turns on MACH-HARDEN; for any other material it does nothing (CamCraftLabs#617) |
+| square_fit | false | something with square corners goes into the pockets (`--square-fit`, MCP `square_fit`, the page's box, the design's machining intent): the advice for a sharp inside corner then has the corner relief before the round (CamCraftLabs#1285) |
+| seal_faces | none | the faces that seal, by their number (`--seal-face`, repeatable, MCP `seal_faces`): Apply fix cuts no corner relief there |
 
 The limits are rules of thumb. They are settings, and the rules table says so.
 

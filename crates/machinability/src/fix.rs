@@ -325,6 +325,12 @@ pub fn text(o: &Outcome) -> String {
         want = f3(o.volume_expected)
     );
     out.push('\n');
+    out + &lists(o)
+}
+
+/// The findings that are gone, still there and new, as lines.
+pub(crate) fn lists(o: &Outcome) -> String {
+    let mut out = String::new();
     for (head, list) in [
         ("fix.list.gone", &o.gone),
         ("fix.list.kept", &o.kept),
