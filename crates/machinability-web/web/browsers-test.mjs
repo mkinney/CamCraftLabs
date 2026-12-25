@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { openSession, webDriver } from "./browser-session.mjs";
 import { sleep } from "./chrome.mjs";
 import { checkWheelAndFull } from "./full-checks.mjs";
 import { readDesign } from "./smoke-designs.mjs";
@@ -27,25 +28,7 @@ const BROWSERS = {
 };
 const ELEMENT = "element-6066-11e4-a52e-4f735466cecf"; // the standard's key of an element
 
-async function call(method, path, body) {
-  const r = await fetch(`http://localhost:${PORT}${path}`, {
-    method,
-    headers: { "content-type": "application/json" },
-    body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
-  });
-  const { value } = await r.json();
-  if (!r.ok) throw new Error(`WebDriver ${method} ${path}: ${value?.error}: ${value?.message}`);
-  return value;
-}
-
-async function open(capabilities) {
-  for (const deadline = Date.now() + 20_000; ; await sleep(200)) {
-    const status = await call("GET", "/status").catch(() => null);
-    if (status?.ready) break;
-    assert.ok(Date.now() < deadline, "the WebDriver server did not start");
-  }
-  return call("POST", "/session", { capabilities: { alwaysMatch: capabilities } });
-}
+const call = webDriver(`http://localhost:${PORT}`);
 
 function driver(session) {
   const at = `/session/${session}`;
@@ -85,7 +68,7 @@ async function main() {
   child.once("error", (e) => (failed = e));
   let session = null;
   try {
-    const s = await open(browser.capabilities).catch((e) => {
+    const s = await openSession(call, browser.capabilities).catch((e) => {
       throw failed ?? e;
     });
     session = s.sessionId;

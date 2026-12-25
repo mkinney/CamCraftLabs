@@ -3,7 +3,7 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
-use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
+use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, f2, face_near, tr};
@@ -219,7 +219,8 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let p = acc.samples[i].p;
-            probes.extend(across(frame, mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
+            let probe = across(brep, frame, mesh, p, *d);
+            probes.extend(probe.map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
@@ -237,10 +238,18 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 }
 
 /// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
-/// floor (square to `d`) that have a wall on both sides, the narrower one: depth over width, the
-/// width, the depth (the lower wall) and the two wall faces. `frame` is [`Brep::frame`].
-pub fn across(frame: Option<V>, mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
-    // The two directions across the floor lie along the part's own sides, not along the axes
+/// floor that have a wall on both sides, the narrower one: depth over width, the width, the depth
+/// (the lower wall) and the two wall faces. Each direction starts square to `d` and then follows
+/// the plane walls that it hits on both sides ([`follow`]), so a pocket turned in its plate is
+/// measured across its own walls (CamCraftLabs#1253). `frame` is [`Brep::frame`].
+pub fn across(
+    brep: &Brep,
+    frame: Option<V>,
+    mesh: &Mesh,
+    p: V,
+    d: V,
+) -> Option<(f64, f64, f64, [usize; 2])> {
+    // The two directions across the floor start along the part's own sides, not along the axes
     // of the file, so the width does not depend on how the part is turned (CamCraftLabs#1212).
     let reference = if d[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
@@ -252,24 +261,64 @@ pub fn across(frame: Option<V>, mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f6
     let o = add(p, scale(d, 0.05));
     let mut best: Option<(f64, f64, f64, [usize; 2])> = None;
     for axis in [u, v] {
-        let (Some(a), Some(b)) = (wall(mesh, o, axis, d), wall(mesh, o, scale(axis, -1.0), d))
-        else {
+        let Some(start) = measure(mesh, o, axis, d) else {
             continue;
         };
-        let (width, depth) = (a.0 + b.0, a.1.min(b.1));
+        let (width, depth, walls, _) = follow(brep, mesh, o, d, start);
         if width > 1e-6 && best.is_none_or(|w| width < w.1) {
-            best = Some((depth / width, width, depth, [a.2, b.2]));
+            best = Some((depth / width, width, depth, walls));
         }
     }
     best
 }
 
-/// Distance from `o` to the wall along `dir`, the height of that wall along `up`, and the wall face.
-fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize)> {
+/// The width, the depth (the lower wall), the two wall faces and their normals.
+type Span = (f64, f64, [usize; 2], [V; 2]);
+
+/// The narrowest span from `o` square to a plane wall that `start` hits, on either side
+/// (CamCraftLabs#1253). One side is not enough: a ray can leave a slot through its open end and
+/// hit a wall that lies along it, and only one of two walls may be a plane. `start` itself counts
+/// when no wall hit is a plane (on a round floor the chord at the probe is the width), and when
+/// each of them is shorter than half of `start`: a tooth on a wall is not the wall. It does not
+/// count beside a longer wall, because a chord over the corner of a pocket is too narrow.
+fn follow(brep: &Brep, mesh: &Mesh, o: V, d: V, start: Span) -> Span {
+    let mut best: Option<Span> = None;
+    let mut long = false;
+    // The normals point into the pocket: `side` keeps the two walls in the order of `start`.
+    for ((&w, n), side) in start.2.iter().zip(start.3).zip([-1.0, 1.0]) {
+        let square = scale(unit(sub(n, scale(d, dot(n, d)))), side);
+        let Some(f) = brep.faces.get(w).filter(|f| f.kind == "plane") else {
+            continue;
+        };
+        if len(square) < 1e-9 {
+            continue;
+        }
+        let Some(span) = measure(mesh, o, square, d) else {
+            continue;
+        };
+        long |= 2.0 * brep.extent(f, cross(d, square)) >= start.0;
+        if best.is_none_or(|b| span.0 < b.0) {
+            best = Some(span);
+        }
+    }
+    best.filter(|b| long || b.0 < start.0).unwrap_or(start)
+}
+
+/// The span across the floor from `o` along ±`dir`.
+fn measure(mesh: &Mesh, o: V, dir: V, d: V) -> Option<Span> {
+    let a = wall(mesh, o, dir, d)?;
+    let b = wall(mesh, o, scale(dir, -1.0), d)?;
+    Some((a.0 + b.0, a.1.min(b.1), [a.2, b.2], [a.3, b.3]))
+}
+
+/// Distance from `o` to the wall along `dir`, the height of that wall along `up`, the wall face
+/// and the normal of the wall.
+fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize, V)> {
     let (t, tri) = mesh.hit(o, dir)?;
+    let tri = mesh.tris.get(tri)?;
     let inside = add(o, add(scale(dir, t), scale(dir, 0.01)));
     let (h, _) = mesh.hit(inside, up)?;
-    Some((t, h + 0.05, mesh.tris.get(tri)?.face))
+    Some((t, h + 0.05, tri.face, tri.n))
 }
 
 #[cfg(test)]
