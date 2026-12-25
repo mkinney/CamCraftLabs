@@ -7,6 +7,19 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-25
+
+- The finding for a boss (MOLD-BOSS) now gives the whole height of a boss with a rounded top in the cases where 0.3.8 left the rounding out. A boss of 12 mm radius and 8 mm height with a 1 mm rounding said 7 mm; now it says 8 mm. The raised center of our test medallion says 1.6 mm, not 0.6 mm. The finding itself was right before, and the score does not change (CamCraftLabs#1229).
+- A boss close to a wall (MOLD-BOSS-GAP) is reported when the wall is at least half as high as the boss. This uses the same height, so for such a rounded boss a wall just under half as high no longer gives a false finding (CamCraftLabs#1229).
+- The false "undercut that must be stripped off" on the narrow step of a round part is gone from the panel. An example is a part of 18 mm radius with 3 mm roundings and a step out to 18.3 mm radius half way up, pulled so that the wide end leaves last. It goes from 68 to 76 points. A narrow collar no longer shows a second, false undercut on its free side. Its real undercut is still found, also on a collar that stands out only 0.2 mm (CamCraftLabs#1231).
+- Bodies whose name begins with `Fixture: ` are left out of the check, of the two fixes and of **Make mold**. These are the vise jaws that the Machinability plugin draws round a part, and also your own bodies with such a name. You no longer need to undo the jaws before you check the part (CamCraftLabs#1085).
+- A known fault: if a `Fixture: ` body of your own comes before the part in the design, a click on a finding selects a face of the wrong body. The findings and the face names in the panel are right. Jaws that the Machinability plugin draws come after the part, and there the click is right (CamCraftLabs#1250).
+- A known fault: **Round corners** stops with an error when an edge of a `Fixture: ` body lies exactly on an edge of the part that it rounds. Nothing is changed then. Undo the jaws, round the corners, and draw the jaws again (CamCraftLabs#1305).
+- A known fault, as in 0.3.8: the width of a low foot ring under a cup or a tray can still be reported as a main wall (MOLD-WALL-VAR). Whether it shows can depend on the angle of the part. If only the ring is thicker than the rest, you can ignore this finding (CamCraftLabs#1230, CamCraftLabs#1284).
+- For authors of other plugins, already in the 0.3.8 download but not in its notes: the entry `check-part` checks the bodies you name with your own process, material, pull direction and parting plane, and returns the findings. It writes no file, needs no work folder, and leaves the user's settings and panel alone (CamCraftLabs#1228). It leaves `Fixture: ` bodies out too. On the narrow step or collar of a round part it can still return the false undercut that is gone from the panel (CamCraftLabs#1304).
+- These notes hold for a part that stands straight in the design and for the same part at an angle, with the pull direction turned with it. Where the angle matters, the entry says so.
+- The plugin uses one more SolidCraft command, `file.export`, to export the part without the `Fixture: ` bodies. It is in the `file` group that the plugin already asks for, so the update needs no new permission. SolidCraft may ask you to approve the update again. The oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.3.8] - 2026-12-24
 
 - With the parting plane height left at -1, the plane now also goes up over the rounded lower edge of a round part with a straight hole or a shallow recess in the bottom. 0.3.7 often left it at the bottom and reported the rounding as an undercut, so the part had no score. A bushing of 20 mm outside radius, 6 mm bore radius and 12 mm height with a 2 mm rounding now has no undercut and a score of 82. You no longer need to type the height for such a part (CamCraftLabs#1173).
