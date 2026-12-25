@@ -22,8 +22,8 @@ Programma katru vērtību saglabā vadības sistēmas parametrā. Tabulā ir nos
 | Siemens 840D | `R90`, `R91` | `R92`, `R93` | Tikai mērīšana: tos nosauc `MSG` pirms `M0` |
 
 - Haas postprocesorā pirmais parametrs ir postprocesora opcija `probeResultVar` (190, ja tā nav iestatīta). Diametra kļūdas seko aiz novirzēm: ja `probeResultVar` ir 500, tās ir `#502` un `#503`. Ja vērtība nonāktu ārpus kopīgajiem mainīgajiem (`#100`-`#199`, `#500`-`#999`) vai uz zondes nostrādes mainīgā, postprocesora palaišanas brīdī tā tiek noraidīta.
-- Fanuc tipa vadības sistēmas (Fanuc, Haas, Doosan DNM, Mach4, Mazak) un Siemens 840D rāda ziņojumu tikai kopā ar apstāšanos. Ja operācija iestata sagataves nulles punktu, programma neapstājas, lai parādītu vērtības: nolasiet parametrus vadības sistēmas mainīgo lapā.
-- Diametra kļūda tiek tikai paziņota. Tai nav pielaides pārbaudes, un tā nemaina ne sagataves nulles punktu, ne instrumenta korekciju.
+- Fanuc tipa vadības sistēmas (Fanuc, Haas, Doosan DNM, Mach4, Mazak) un Siemens 840D rāda ziņojumu tikai kopā ar apstāšanos. Ja operācija iestata darba koordinātu sistēmas nulles punktu, programma neapstājas, lai parādītu vērtības: nolasiet parametrus vadības sistēmas mainīgo lapā.
+- Diametra kļūda tiek tikai paziņota. Tai nav pielaides pārbaudes, un tā nemaina ne darba koordinātu sistēmas nulles punktu, ne instrumenta korekciju.
 - Rievai vai taisnstūrim, ko mēra tikai pa vienu asi, ir viena novirze un viena diametra kļūda: Y rievai tās ir `#190` un `#191`.
 
 ---

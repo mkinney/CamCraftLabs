@@ -117,7 +117,7 @@ Testa detaļas ir vērtīgas: īstas formas atklāj īstas kļūdas. Ja konstru�
    - vadības sistēmu un tās versiju (piemēram, "Mach3", "LinuxCNC 2.9", "Fanuc 0i-MF");
    - asu gājienu pa X, Y un Z, kā arī collas vai mm;
    - vārpstas ātruma diapazonu, instrumentu mainītāju vai manuālu maiņu, dzesēšanu, skenēšanas sistēmu (taustu);
-   - kurus sagataves nulles punktus izmantojat (G54...);
+   - kurus darba koordinātu sistēmas nulles punktus izmantojat (G54...);
    - īsu programmu, kuru vadības sistēma, kā zināms, pieņem un kuru esat uzrakstījis ar roku vai paņēmis no vadības sistēmas rokasgrāmatas.
 3. **Pirmā griešana notiek gaisā.** Pirms griežat metālu vai koku, palaidiet katru jaunu programmu virs detaļas (vai vadības sistēmas simulatorā) un ziņojiet, ko vadības sistēma darīja: trauksmes, rindu, kurā tā apstājās, un visu negaidīto.
 

@@ -36,7 +36,7 @@ La guia pas a pas col·loca el plat al costat esquerre de la taula. Per a un eix
 
 ## El treball i com se subjecta la barra
 
-El material en brut és una barra rodona de 3/4 in al plat del microARC 4, amb 2 in fora de les grapes. El model és un cilindre simple, de 0.680 in de diàmetre i 1.25 in de llarg, a l'extrem lliure de la barra. Una sola operació, una passada de Rotary Parallel amb una fresa de mitja bola de 1/8 in, fa l'acabat del model.
+La peça en brut és una barra rodona de 3/4 in al plat del microARC 4, amb 2 in fora de les grapes. El model és un cilindre simple, de 0.680 in de diàmetre i 1.25 in de llarg, a l'extrem lliure de la barra. Una sola operació, una passada de Rotary Parallel amb una fresa de mitja bola de 1/8 in, fa l'acabat del model.
 
 ![Vistes lateral i de l'extrem de la barra al plat: G54 X0 a la cara de l'extrem lliure, Y0 i Z0 sobre la línia central d'A, i el model com a contorn discontinu.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
@@ -59,10 +59,10 @@ El fitxer de la màquina declara quatre coses sobre l'eix A. Compareu cadascuna 
 
 La velocitat d'A de 360 graus per minut és la velocitat a què el simulador PathPilot va executar els moviments de prova. No és una xifra de Tormach. La cursa d'A no està indicada ni al fitxer subministrat ni en aquest projecte d'exemple. Això no verifica la configuració de PathPilot ni els cables i utillatges de la màquina. Si la vostra màquina té altres valors, editeu una còpia del fitxer de la màquina: vegeu [Tipus de màquina](@/guide/check-and-post/machines.md).
 
-## Model, material en brut i zero peça
+## Model, peça en brut i zero peça
 
 1. **Importeu el model.** Feu clic a {{ <icon name="folder-open" /> }} **Model** i trieu `examples/models/first-continuous-4axis-part.obj`. Un fitxer OBJ no té unitat i CamCraft en llegeix els números com a mil·límetres. L'eix del model és l'eix X. L'extrem lliure és a X 0 i l'eix passa per Y 0, Z 0.
-2. **Definiu el material en brut.** A la pàgina Stock, trieu **Box**. Escriviu **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, i després **X center** -1, **Y center** 0 i **Z bottom** -0.375. Feu clic a **Apply**. La caixa representa les 2 in de barra que queden fora de les grapes. Un material en brut Cylinder sempre va al llarg de Z, de manera que no pot ser una barra al llarg de X.
+2. **Definiu la peça en brut.** A la pàgina Stock, trieu **Box**. Escriviu **Length (X)** 2, **Width (Y)** 0.75 i **Height (Z)** 0.75, i després **X center** -1, **Y center** 0 i **Z bottom** -0.375. Feu clic a **Apply**. La caixa representa les 2 in de barra que queden fora de les grapes. Una peça en brut Cylinder sempre va al llarg de Z, de manera que no pot ser una barra al llarg de X.
 3. **Comproveu el decalatge d'origen.** Feu clic a {{ <icon name="tree-wcs" /> }} **Origin**. Deixeu **X origin**, **Y origin** i **Z origin** a 0.
 
 No heu d'indicar a CamCraft on és l'eix rotatiu. Una operació rotativa determina per ajust l'eix de revolució a partir del model, i aquest eix ha de coincidir amb la línia de l'eix A de la màquina. Després el postprocessador gira cada punt al voltant del decalatge d'origen. Per tant, G54 Y0 i Z0 han de ser sobre la línia al voltant de la qual gira la taula. A la màquina:
@@ -134,19 +134,19 @@ Feu clic a {{ <icon name="act-show-paths" /> }} **Paths** i mireu la trajectòri
 
 Els moviments d'avanç fan passades al llarg de la barra. Una passada va al llarg de la barra amb un angle A. A l'extrem lliure sobrepassa el final del model, gira A a través de la cara extrema i torna amb un altre angle. A l'extrem del costat del plat l'eina s'atura a X-1.25, surt fins al radi de seguretat, hi gira A amb moviments ràpids en passos petits i torna a entrar.
 
-**La cara de l'extrem lliure.** A l'extrem lliure les passades van 1/16 in (el radi de l'eina) més enllà del model, i allà l'eina baixa per la cara extrema fins a la línia central d'A: el programa té moviments d'avanç a X0.0625 amb Z per sota de 0. Això és en buit, perquè el material en brut s'acaba a X0.
+**La cara de l'extrem lliure.** A l'extrem lliure les passades van 1/16 in (el radi de l'eina) més enllà del model, i allà l'eina baixa per la cara extrema fins a la línia central d'A: el programa té moviments d'avanç a X0.0625 amb Z per sota de 0. Això és en buit, perquè la peça en brut s'acaba a X0.
 
 <a id="the-chuck-side-end-face"></a>
 
 ### La cara extrema del costat del plat
 
-A l'extrem del plat, el material en brut continua 3/4 in més enllà del model, fins a dins de les grapes. Una passada que baixés per aquella cara d'extrem faria una ranura de 1/8 in d'amplada des de la superfície exterior de la barra fins al seu centre, i la peça es desprendria de la barra. Rotary Parallel llegeix el material en brut i deixa aquella cara d'extrem. El programa no té cap moviment d'avanç més enllà de X-1.25, i a X-1.25 l'eina es manté al radi del model. L'operació ho indica en una nota, en mil·límetres:
+A l'extrem del plat, la peça en brut continua 3/4 in més enllà del model, fins a dins de les grapes. Una passada que baixés per aquella cara d'extrem faria una ranura de 1/8 in d'amplada des de la superfície exterior de la barra fins al seu centre, i la peça es desprendria de la barra. Rotary Parallel llegeix la peça en brut i deixa aquella cara d'extrem. El programa no té cap moviment d'avanç més enllà de X-1.25, i a X-1.25 l'eina es manté al radi del model. L'operació ho indica en una nota, en mil·límetres:
 
 ```text
 Rotary Parallel: the stock goes on 19.050 mm past the end of the model at (-31.750, 0.000, 0.000) - that end face is left, and the tool stops at its plane
 ```
 
-La regla és aquesta. Quan el material en brut continua més enllà d'un extrem del model més d'un diàmetre d'eina, el centre de la bola no passa d'aquell extrem del model. La meitat de la bola sí que en passa, i allà no talla més endins que la superfície del model. Quan el material en brut acaba on acaba el model, o continua un diàmetre d'eina o menys, la cara d'extrem es talla fins a la línia central, com a l'extrem lliure.
+La regla és aquesta. Quan la peça en brut continua més enllà d'un extrem del model més d'un diàmetre d'eina, el centre de la bola no passa d'aquell extrem del model. La meitat de la bola sí que en passa, i allà no talla més endins que la superfície del model. Quan la peça en brut acaba on acaba el model, o continua un diàmetre d'eina o menys, la cara d'extrem es talla fins a la línia central, com a l'extrem lliure.
 
 L'operació té una segona nota. Diu que les passades fan tota la volta a la barra, de manera que la màquina ha de fer girar la peça una volta completa d'A:
 
@@ -154,20 +154,20 @@ L'operació té una segona nota. Diu que les passades fan tota la volta a la bar
 Rotary Parallel: the passes go all the way round the bar - the machine must turn the part on a rotary axis through the whole turn; set Bottom above the axis to cut only the upper arc
 ```
 
-CamCraft només coneix el material en brut que definiu. Feu el material en brut tan llarg com la barra que surt de les grapes. Si el material en brut acaba on acaba el model, CamCraft hi llegeix buit i el programa fa un tall passant a la barra.
+CamCraft només coneix la peça en brut que definiu. Feu la peça en brut tan llarga com la barra que surt de les grapes. Si la peça en brut acaba on acaba el model, CamCraft hi llegeix buit i el programa fa un tall passant a la barra.
 
 Quan executeu el postprocessador, CamCraft també fa aquestes comprovacions:
 
 - **La comprovació de màquina.** Si un fitxer de descripció de la màquina indica un recorregut d'A, cada angle d'A ha de ser dins d'aquest recorregut. El fitxer subministrat i aquest exemple no indiquen cap recorregut d'A, de manera que aquesta comprovació no aporta cap límit de posició d'A.
 - **La comprovació radial.** Quan es genera l'operació, la fresa es comprova contra el model per detectar talls no desitjats dins de la peça.
 
-La visualització del material en brut pot mostrar l'eliminació de material mentre la peça gira. El veredicte sobre el material en brut no avalua un programa rotatiu. Una imatge de {{ <icon name="act-simulate" /> }} **Simulate** no és una comprovació de talls no desitjats dins de la peça. **Deviate** i el resultat del postprocessador informen que el material en brut no s'ha avaluat. El resultat del postprocessador comença així:
+La visualització de la peça en brut pot mostrar l'eliminació de material mentre la peça gira. El veredicte sobre la peça en brut no avalua un programa rotatiu. Una imatge de {{ <icon name="act-simulate" /> }} **Simulate** no és una comprovació de talls no desitjats dins de la peça. **Deviate** i el resultat del postprocessador informen que la peça en brut no s'ha avaluat. El resultat del postprocessador comença així:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool
 ```
 
-Això és una indicació que el material en brut no s'ha avaluat. No és un aprovat. El postprocessador genera igualment el programa. Vegeu [Comprovacions](@/guide/multi-axis/checks.md).
+Això és una indicació que la peça en brut no s'ha avaluat. No és un aprovat. El postprocessador genera igualment el programa. Vegeu [Comprovacions](@/guide/multi-axis/checks.md).
 
 ## Passeu el programa pel postprocessador
 
@@ -316,7 +316,7 @@ Si cada pas va tal com es descriu, la vostra màquina llegeix l'A contínua, `G9
 
 El programa deixa la cara extrema del costat del plat, de manera que no fa cap tall passant a la barra. Encara no s'ha tallat a la màquina cap programa continu complet. Aquests punts queden a càrrec vostre:
 
-- El material en brut del projecte ha de ser la barra que hi ha al plat: 3/4 in de diàmetre, 2 in fora de les grapes, amb l'extrem lliure a G54 X0. Amb una barra més llarga o més gruixuda, canvieu el material en brut i torneu a generar.
+- La peça en brut del projecte ha de ser la barra que hi ha al plat: 3/4 in de diàmetre, 2 in fora de les grapes, amb l'extrem lliure a G54 X0. Amb una barra més llarga o més gruixuda, canvieu la peça en brut i torneu a generar.
 - La passada treu 0.035 in del radi de la barra en un sol tall. Una passada que comença a X-1.25 comença amb una penetració a la capa exterior de la barra.
 - La velocitat de gir i els avanços són els números de l'exemple. No són una recomanació.
 - Feu el primer tall amb els overrides baixos i una mà a l'aturada d'avanç (feed hold).

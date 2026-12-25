@@ -5,229 +5,24 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 9324,
-    "ok": 7687,
-    "other_sense": 1581,
+    "uses": 9680,
+    "ok": 8012,
+    "other_sense": 1662,
     "violations": [
      {
-      "page": "guide/_index.md",
-      "hash": "1733b26a2dabb47c",
-      "term": "chip"
-     },
-     {
-      "page": "guide/automate/mcp.md",
-      "hash": "db06a443fae43de9",
-      "term": "path"
-     },
-     {
-      "page": "guide/check-and-post/machines.md",
-      "hash": "432fd8fdc3779530",
-      "term": "milling"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "98032782bc1960e0",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "fee08868596de756",
-      "term": "retract"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "fee08868596de756",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "829ffc0790facf11",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "5c9f400a21574d1d",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/chips-and-coolant.md",
-      "hash": "c4e32cebe1909cd7",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/feeds-and-speeds.md",
-      "hash": "ac6410f69d7e6ed9",
-      "term": "chip"
-     },
-     {
-      "page": "guide/fundamentals/feeds-and-speeds.md",
-      "hash": "8c5827d8e5ce7e72",
-      "term": "chip"
-     },
-     {
-      "page": "guide/getting-started/first-router-part.md",
-      "hash": "793daf7373222063",
-      "term": "path"
-     },
-     {
-      "page": "guide/getting-started/keyboard-and-mouse.md",
-      "hash": "4060b5d511cacbca",
-      "term": "path"
-     },
-     {
-      "page": "guide/getting-started/workflows.md",
-      "hash": "cc125f624815d9ba",
-      "term": "drill"
-     },
-     {
-      "page": "guide/model-to-machine.md",
-      "hash": "dc97043ba75c0305",
-      "term": "chip"
-     },
-     {
-      "page": "guide/model-to-machine.md",
-      "hash": "2a32a39d7ceddbe1",
-      "term": "drill"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "f221ff7f43130f6c",
-      "term": "path"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "d51a28b762b5dd40",
-      "term": "path"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "c42ef6990eaf4884",
-      "term": "retract"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "a4f837a478ef024a",
-      "term": "path"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "92c3d6baeb10dbe3",
-      "term": "path"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "813fcc361470c5a0",
-      "term": "retract"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "baf43ca403d5ff95",
-      "term": "retract"
-     },
-     {
-      "page": "guide/multi-axis/operations-multiaxis.md",
-      "hash": "258f257d7b0c07e9",
-      "term": "plunge"
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0b9543c84f9f98c5",
+      "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
-      "hash": "ff7ec6cc5c3b1448",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "9d27c1ff73afba9f",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "67aba2644ed838b6",
-      "term": "path"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "1e4ec04b17f0c9ef",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "0c1079e46d44e4fa",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "a29eefaf937b65a0",
-      "term": "trochoidal"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "d04a94c7745146ca",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "d922d01f33d8629f",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "3ca0472ac96f3ab8",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "3ca0472ac96f3ab8",
-      "term": "trochoidal"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "ce5d6f8385f957b9",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "59fc2fb4afc636c6",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "f5a2476049ff8881",
-      "term": "trochoidal"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "f969380ca80a471d",
-      "term": "path"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "6743a787b30e12c6",
-      "term": "plunge"
+      "hash": "ee5d71c7b6170a01",
+      "term": "cut"
      },
      {
       "page": "guide/operations/operations-2d.md",
       "hash": "f3e799849c24c1a3",
       "term": "plate"
-     },
-     {
-      "page": "guide/operations/operations-2d.md",
-      "hash": "c593038ff0924f3c",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "718381da37e1f5ff",
-      "term": "retract"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "d5a3c854d7cb1ad4",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "1ca927d470d08219",
-      "term": "retract"
      },
      {
       "page": "guide/operations/operations-3d.md",
@@ -236,58 +31,13 @@
      },
      {
       "page": "guide/operations/operations-3d.md",
-      "hash": "01f5e2c01a9969a2",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/operations/operations-3d.md",
-      "hash": "f7917fff48a3dc54",
-      "term": "retract"
-     },
-     {
-      "page": "guide/operations/operations-laser.md",
-      "hash": "56f2364b64fc5976",
-      "term": "pierce"
-     },
-     {
-      "page": "guide/operations/operations-laser.md",
-      "hash": "344467e197dc12da",
-      "term": "pierce"
-     },
-     {
-      "page": "guide/operations/operations-laser.md",
-      "hash": "cdd1d85e12c36688",
+      "hash": "a8ed6d9186228663",
       "term": "cut"
      },
      {
-      "page": "guide/operations/operations-plasma.md",
-      "hash": "9ef4c3f12c516ec6",
-      "term": "pierce"
-     },
-     {
-      "page": "guide/operations/operations-plasma.md",
-      "hash": "15f1585288fb788f",
-      "term": "pierce"
-     },
-     {
       "page": "guide/operations/operations-turning.md",
-      "hash": "706c6e4fa5f64fde",
-      "term": "plunge"
-     },
-     {
-      "page": "guide/reference/post-processors.md",
-      "hash": "d01bfe573e4c794b",
-      "term": "retract"
-     },
-     {
-      "page": "guide/set-up/setups.md",
-      "hash": "999e4afb14756a8a",
-      "term": "path"
-     },
-     {
-      "page": "guide/set-up/tools.md",
-      "hash": "02e9c0f8f102370b",
-      "term": "mill"
+      "hash": "96efb1dfdaf2e827",
+      "term": "rough"
      }
     ]
    }

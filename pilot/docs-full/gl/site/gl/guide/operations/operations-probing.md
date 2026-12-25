@@ -47,7 +47,7 @@ O que o palpador non pode tocar de forma fiable rexéitase: "the picked face is 
 | Xeometría | Raio (furado / saínte) | 10 |
 | Xeometría | Lonxitude en X / Anchura en Y (rectángulo) | 0 / 0 (0 omite ese eixe) |
 | Xeometría | Contacto previsto X / Y / Z | 0, 0, 0 (fíxao a selección) |
-| Alturas | Altura de seguridade (plano seguro) | 25 por riba da parte superior do bruto |
+| Alturas | Altura de seguridade (plano seguro) | 25 por riba da parte superior da peza en bruto |
 | Pasadas | Distancia de seguridade na aproximación | 5 |
 | Pasadas | Distancia de palpado | 1 |
 | Pasadas | Retroceso | 1 |

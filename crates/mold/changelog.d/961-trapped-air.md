@@ -1,0 +1,1 @@
+- New command `mold air` (rule RESIN-AIR): the pockets where a silicone mold traps air, for the silicone poured over the master and for the filling of the mold, each with its faces, height and volume, and with `--pressure` the size of that air under pressure (CamCraftLabs#961). It is not in the Moldability panel yet.

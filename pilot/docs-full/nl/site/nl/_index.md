@@ -14,7 +14,7 @@ CamCraft is een CAM-programma: u importeert een 3D-model, beschrijft het ruwe ma
 
 Elke gereedschapsbaan wordt gecontroleerd tegen het stuk, het ruwe materiaal, de werkstukhouders en de machine voordat deze gepost kan worden. Wanneer CamCraft niet kan aantonen dat een programma veilig is, weigert het dat programma te schrijven en zegt het waarom.
 
-> **Software van vóór versie 1.0.** CamCraft verandert snel. Behandel elk gepost programma als een eerste versie: controleer het in de eigen simulatie van uw machine en laat het proefdraaien met de spil uit en Z omhoog voordat u materiaal gaat snijden.
+> **Software van vóór versie 1.0.** CamCraft verandert snel. Behandel elk gepost programma als een eerste versie: controleer het in de eigen simulatie van uw machine en laat het proefdraaien met de spil uit en Z omhoog voordat u materiaal gaat verspanen.
 
 ---
 

@@ -27,21 +27,21 @@ Tetapkan nilai manifes pada peringkat teratas, sebelum hook. Bendera keupayaan B
 | `minimumRevision` | Metadata semakan versi yang bersifat deskriptif; ia tidak memilih semantik enjin. |
 | `extension` | Akhiran output, seperti `"nc"`, untuk nama fail yang dijana oleh aplikasi. CLI kendiri menggunakan laluan output yang diberikan secara jelas kepadanya. |
 | `setCodePage` | Penetapan metadata keserasian yang digunakan oleh pascapemproses sedia ada; ia tidak mengkonfigurasi pengekod output. |
-| `capabilities` | Topeng berangka: 1 untuk pengisaran, 2 untuk kerja larik. Aplikasi menggunakannya untuk menentukan spindal mana yang dipacu oleh pascapemproses. |
+| `capabilities` | Topeng berangka: 1 untuk pengisaran, 2 untuk kerja larik. Aplikasi menggunakannya untuk menentukan pengumpar mana yang dipacu oleh pascapemproses. |
 | `serves` | Rentetan atau tatasusunan jenis mesin: `mill`, `lathe`, `mill-turn`, `plasma`, `wire_edm`, `sinker_edm`, `waterjet`. Pascapemproses terbina dalam juga mempunyai identiti daftar. |
 | `programUnits` | Unit atur cara yang disokong, biasanya `"mm inch"` atau `"mm"`. Permintaan inci memerlukan `inch`. |
 | `endUnits` | Perkataan unit, seperti `"G20 G21"` atau `"G700 G710"`; `"note"` menyokong nota sebagai ganti. Diperlukan untuk pilihan EndUnits. |
 | `coolantModes` | Membaca `Coolant` dan menulis kod bahan pendingin mesin yang dipilih. Tanpanya, permintaan bukan limpahan ditolak. |
 | `afterModes` | Melaksanakan `AfterOperation`, termasuk hentian atau gerakan ke kedudukan asal yang diminta dan hentian pertukaran persediaan. |
-| `liveTooling` | Melaksanakan kerja jejarian dengan alat bermotor menggunakan sudut C spindal. |
-| `partInSpindle` | Menulis seksyen bahagian-dalam-spindal pada mesin kisar: `G43 H` bahan kerja, ofset titik sifar bahan kerja bagi stesen meja serta `M3` atau `M4`, tiada pertukaran mata alat, dan X sebagai jejari. |
+| `liveTooling` | Melaksanakan kerja jejarian dengan alat bermotor menggunakan sudut C pengumpar. |
+| `partInSpindle` | Menulis seksyen bahagian-dalam-pengumpar pada mesin kisar: `G43 H` bahan kerja, ofset titik sifar bahan kerja bagi stesen meja serta `M3` atau `M4`, tiada pertukaran mata alat, dan X sebagai jejari. |
 | `axisInversion` | Melaksanakan aliran X/Y tercermin daripada enjin, termasuk perubahan arka dan pampasan. Juga diperlukan untuk pembalikan WCS. |
 | `probeAxisInversion` | Melaksanakan pemprobaan yang disahkan pada paksi mesin yang tercermin. |
-| `threadHands` | Membaca `SpindleDirection` dan menulis arah spindal yang diperlukan untuk arah bebenang (kiri atau kanan). |
+| `threadHands` | Membaca `SpindleDirection` dan menulis arah pengumpar yang diperlukan untuk arah bebenang (kiri atau kanan). |
 | `workOffsetIndex` | Menerima `WorkOffset` sebagai nombor berasaskan 1. Tanpanya, ofset 1–6 tiba sebagai `G54`–`G59`. |
 | `workOffsetMax` | Nombor ofset tertinggi yang disokong; lalainya 6. Perisytiharan yang sah ialah nombor bulat dari 1 hingga 1000. |
 | `failOnWarning` | `true` menolak keseluruhan atur cara jika enjin atau skrip melaporkan amaran. |
-| `continuousThreading` | Melaksanakan celupan pemecah tatal sebagai satu rantaian tersegerak. Manual pengawal mesti menyokong penyegerakan merentas blok yang berturutan. |
+| `continuousThreading` | Melaksanakan celupan pemecah serpihan sebagai satu rantaian tersegerak. Manual pengawal mesti menyokong penyegerakan merentas blok yang berturutan. |
 | `taperThreading` | Membaca `TaperThread` dan `Taper` bebenang (perubahan diameter per panjang di sepanjang bebenang) lalu menulis bebenang tirus dengan perkataan tirus pengawal (laluan `G32 X Z F`, atau perkataan `R` bagi `G76`, pada pascapemproses mesin larik Fanuc). Tanpanya, bebenang tirus ditolak, tidak sekali-kali dipascaproses sebagai lurus. |
 | `rotariesBeforeTraverse` | `true` menyatakan bahawa skrip memusingkan paksi putar ke pose setiap seksyen pada Z selamat sebelum gerakan melintang X/Y yang pertama. Semakan gerakan melintang pertama kemudian membaca bahan kerja pada pose operasi itu sendiri. Tanpanya, semakan membaca setiap pose yang boleh ditinggalkan oleh atur cara sebelumnya. Skrip milik pengguna sendiri yang mengisytiharkannya mendapat nota pada laluan alat. |
 | `uprightReturn` | `true` menyatakan bahawa skrip menarik balik ke ketinggian selamat dan memusingkan paksi putar ke sifar pada permulaan setiap seksyen yang mengikuti seksyen condong, sebelum gerakan melintang X/Y pertamanya. Tanpanya, enjin menolak seksyen yang bermula tanpa sudut yang dinyatakan selepas seksyen yang meninggalkan paksi putar bukan pada sifar, dan mesej penolakan menamakan seksyen itu. |
@@ -59,14 +59,14 @@ Tetapkan nilai manifes pada peringkat teratas, sebelum hook. Bendera keupayaan B
 | `declaredOptions` | Pilihan berjenis yang dipaparkan oleh hos dan diterima melalui CLI, MCP dan skrip. Lihat di bawah. |
 | `wireEdm` | Melaksanakan seksyen dawai, termasuk keadaan EDMnya. |
 | `floatingTapping` | Melaksanakan pengetapan dengan pemegang terapung yang diminta secara eksplisit. Ia tidak mengubah pengetapan tegar menjadi pengetapan terapung. |
-| `tapChipBreak` | Menulis gerakan berperingkat (peck) bagi pengetapan dengan pemecahan tatal (kitaran pengetapan dengan `Q` melebihi sifar) dalam kitaran yang mengekalkan spindal dan kadar suapan disegerakkan, atau menolaknya dengan menyebut namanya. Tanpanya, pengetapan dengan pemecahan tatal ditolak. Hanya pascapemproses Fanuc menetapkannya: `Q` pada `G84` selepas `M29 S`, dengan pilihan **Rigid tap M29 before G84** dihidupkan. |
+| `tapChipBreak` | Menulis gerakan berperingkat (peck) bagi pengetapan dengan pemecahan serpihan (kitaran pengetapan dengan `Q` melebihi sifar) dalam kitaran yang mengekalkan pengumpar dan kadar suapan disegerakkan, atau menolaknya dengan menyebut namanya. Tanpanya, pengetapan dengan pemecahan serpihan ditolak. Hanya pascapemproses Fanuc menetapkannya: `Q` pada `G84` selepas `M29 S`, dengan pilihan **Rigid tap M29 before G84** dihidupkan. |
 | `fineBoring` | Melaksanakan kitaran pengorekan halus dengan anjakan sisinya yang telah diukur. |
 | `millSpindleReverse` | Melaksanakan M04 untuk mata alat pengisaran potongan kiri. |
 | `leftHandTapping` | Membaca `TapHand left` dan menulis kitaran pengetapan ulir kiri (G74 di bawah M04 pada pascapemproses Haas). Tanpanya, pengetapan ulir kiri ditolak. |
 | `wcsRotation` | Melaksanakan putaran WCS di pihak pengawal. Mesin juga mesti menyatakan sokongan putaran koordinat. |
 | `toolChangeMacros` | Rentetan NC `{before: "...", after: "..."}` pilihan di sekeliling pertukaran mata alat yang pertama dan setiap nombor mata alat yang berbeza. Nombor mata alat yang berulang masih memanggil hook itu. |
 
-Takrifkan `workOffsetName(n)` untuk memaparkan dalam UI nama yang digunakan pengawal bagi ofset berindeks `n`. Ia ialah pembantu paparan, bukan hook pergerakan. Persediaan bahagian-dalam-spindal memascaproses setiap seksyen pada ofset titik sifar bahan kerja bagi stesen meja mata alatnya, bukan pada slot ofset titik sifar bahan kerja bagi persediaan itu. Penolakan ofset titik sifar bahan kerja yang diputar menyebut kata stesen tersebut. Simulasi NC melakukan perkara yang sama bagi persediaan bahagian-dalam-spindal yang aktif: atur cara yang menyatakan kata stesen ditolak dengan menyebut namanya (kata itu, mata alat meja dan persediaan, dan titik asal yang dibekalkan oleh pemanggil tidak membatalkan penolakan itu), dan kata yang tidak dinyatakan oleh mana-mana stesen yang digunakan ditolak sebagai ketidakpadanan yang menyebut kata-kata stesen. Pascapemproses meletakkan seksyen sedemikian pada meridian XZ dan mencerminkan stesen `+X`, dan pencerminan itu tidak dapat disongsangkan oleh rangka simulasi. G-code yang dipascaproses tidak berubah. Ofset titik sifar bahan kerja yang diputar pada persediaan bahagian-dalam-spindal ditolak beserta sebabnya: seksyen stesen meja ialah kedudukan bahagian seperti yang dilihat dari mata alat di atas meja, dan ia tidak membawa sebarang putaran WCS. Simulasi NC juga menolak WCS yang diputar, kerana ia hanya memetakan WCS bersudut tepat (titik asal dan tanda paksi, tanpa putaran).
+Takrifkan `workOffsetName(n)` untuk memaparkan dalam UI nama yang digunakan pengawal bagi ofset berindeks `n`. Ia ialah pembantu paparan, bukan hook pergerakan. Persediaan bahagian-dalam-pengumpar memascaproses setiap seksyen pada ofset titik sifar bahan kerja bagi stesen meja mata alatnya, bukan pada slot ofset titik sifar bahan kerja bagi persediaan itu. Penolakan ofset titik sifar bahan kerja yang diputar menyebut kata stesen tersebut. Simulasi NC melakukan perkara yang sama bagi persediaan bahagian-dalam-pengumpar yang aktif: atur cara yang menyatakan kata stesen ditolak dengan menyebut namanya (kata itu, mata alat meja dan persediaan, dan titik asal yang dibekalkan oleh pemanggil tidak membatalkan penolakan itu), dan kata yang tidak dinyatakan oleh mana-mana stesen yang digunakan ditolak sebagai ketidakpadanan yang menyebut kata-kata stesen. Pascapemproses meletakkan seksyen sedemikian pada meridian XZ dan mencerminkan stesen `+X`, dan pencerminan itu tidak dapat disongsangkan oleh rangka simulasi. G-code yang dipascaproses tidak berubah. Ofset titik sifar bahan kerja yang diputar pada persediaan bahagian-dalam-pengumpar ditolak beserta sebabnya: seksyen stesen meja ialah kedudukan bahagian seperti yang dilihat dari mata alat di atas meja, dan ia tidak membawa sebarang putaran WCS. Simulasi NC juga menolak WCS yang diputar, kerana ia hanya memetakan WCS bersudut tepat (titik asal dan tanda paksi, tanpa putaran).
 
 `serves` yang tidak diisytiharkan tidak membenarkan kerja plasma atau EDM. Pada mesin lain, aplikasi juga memeriksa sama ada pascapemproses menggunakan dialek pengisaran atau kerja larik.
 
@@ -146,13 +146,13 @@ Jenis kitaran ialah `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE
 | `IJKIncrement`; `CircularPlane`; `CircularDirection` | Objek pusat mutlak `{I,J}`, `{I,K}` atau `{J,K}`; satah `XY`, `XZ`, `YZ`; arah `CW` atau `CCW`. |
 | `FeedRate` | Kadar suapan dalam mm/min. |
 | `ToolNumber`, `ToolName`, `ToolDiameter`, `ToolKind`, `ToolCornerRadius` | Identiti dan geometri mata alat. Jejari selekoh disertakan hanya apabila positif. |
-| `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | RPM; permintaan spindal `reverse` pilihan; kerja mata alat hidup (live tool) `radial` pilihan. |
+| `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | RPM; permintaan pengumpar `reverse` pilihan; kerja mata alat hidup (live tool) `radial` pilihan. |
 | `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Indeks ofset atau perkataan G legasi, dan titik asal persediaan dalam mm. |
 | `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Sempadan bahan kerja dan jejari sapuan kerja larik dalam mm. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Huruf X/Y yang diterbalikkan; sudut rewang (yaw) WCS dalam darjah; mod putaran `bake` atau `control`. |
 | `Coolant`; `AfterOperation`; `SetupChange` | Permintaan bahan pendingin, tindakan di hujung seksyen, dan nama persediaan seterusnya untuk pertukaran persediaan. Bahan pendingin yang tidak dinyatakan bermaksud banjiran (flood); tindakan yang tidak dinyatakan bermaksud teruskan. |
 | `ClearancePlane`, `RetractPlane`, `TopOfStock` | Ketinggian seksyen dalam mm. |
-| `OperationName`, `OperationKind`, `SetupName`, `ToolOrientation` | Identiti dan ulasan; orientasi mata alat larik 1–9 juga menentukan titik kawalan hujung mata alat untuk seksyen kerja larik yang berkenaan. |
+| `OperationName`, `OperationKind`, `SetupName`, `ToolOrientation` | Identiti dan ulasan; orientasi mata alat larik 1–9 juga menentukan titik kawalan muncung mata alat untuk seksyen kerja larik yang berkenaan. |
 | `command` | Nama peristiwa gerakan atau kitar hayat. |
 | `Advance`; `From`, `To`; `Tolerance` | Jarak kemaraan pemuatan dalam mm, stesen pemindahan, toleransi pengukuran dalam mm. |
 | `Compensation`, `CompensationRadius`, `CompensationType` | Sisi, jejari dalam mm, dan `control` atau `wear`. |
@@ -168,7 +168,7 @@ Jenis kitaran ialah `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `BORE
 | `Axes` | Tatasusunan hasil kuar bagi `{Axis, Expected, Measures}`: huruf paksi, koordinat jangkaan dalam mm, dan indeks pengukuran. |
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | Lebar potongan (kerf) dalam mm; `control`/`computer`; ketinggian pilihan dalam mm dan lengah dalam saat; `auto`/`stated`; arah terbalik. Dikosongkan pada ENDSECTION. |
 | `Contour`, `ContourRole`, `ParentContour`, `SmallHole` | ID kontur obor pemotong, `outer`/`inner`/`open`, induk pilihan dan faktor kadar suapan. |
-| `EdmCondition`, `WireSide` | ID set tetapan penjana wayar dan ulasan `die`/`punch`. Gerakan wayar menerangkan laluan pusat wayar. |
+| `EdmCondition`, `WireSide` | ID set tetapan penjana dawai dan ulasan `die`/`punch`. Gerakan dawai menerangkan laluan pusat dawai. |
 | `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | Set tetapan penjana EDM benam (sinker), pickup dalam mm, jenis dan jejari orbit elektrod. Pascapemproses EDM benam semasa menolak orbit. |
 | `WireTaper`, `WireU`, `WireV`, `WireFourAxis` | Darjah tirus, ofset pemandu atas dalam mm, atau perihalan pemadanan (pairing) 4 paksi. |
 | `WireTaperDialect`, `WireCorner`, `WirePlane`, `WireAngle` | Tirus dengan perkataan sudut: `angle`, `mitre`/`cone`, Z satah yang diprogramkan, sudut bertanda. Ini menggantikan U/V jika berkenaan. |
@@ -219,9 +219,9 @@ Aplikasi memeriksa dokumen sebelum menjalankan pascapemproses. Ia juga menolak s
 | `Explain G-code is on` | Lumpuhkan Explain atau laksanakan bentuk ulasan yang disokong. Betulkan commentMax atau jadual penerangan yang tidak sah. |
 | `does not declare coolantModes` | Gunakan Flood atau pascapemproses yang membaca bahan pendingin yang diminta. Kod bahan pendingin mesin yang tiada juga perlu dibetulkan. |
 | `does not declare afterModes` | Gunakan Continue, pilih mod Between setups yang sesuai, atau gunakan pascapemproses yang menulis henti/kedudukan asal yang diperlukan. |
-| `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` atau `millSpindleReverse` | Pascapemproses tidak dapat menyatakan kelakuan spindal/bebenang yang diminta. Pilih pascapemproses yang menyokongnya dan telah diuji; jangan hanya menambah bendera sahaja. |
+| `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` atau `millSpindleReverse` | Pascapemproses tidak dapat menyatakan kelakuan pengumpar/bebenang yang diminta. Pilih pascapemproses yang menyokongnya dan telah diuji; jangan hanya menambah bendera sahaja. |
 | `floatingTapping is not declared` / anjakan atau keupayaan penggerekan halus | Gunakan pascapemproses yang melaksanakan kitaran tersebut. Untuk penggerekan halus, sahkan anjakan sisi yang dijana. Pascapemproses Fanuc menulis `G76` dengan `Q` hanya apabila fail mesin menyatakan `spindle.orientation: true` dan `spindle.fine_bore_shift` (`+X`, `-X`, `+Y` atau `-Y`, mengikut tetapan parameter No. 5101 pengawal) dan anjakan operasi itu terletak di sepanjang arah tersebut. |
-| `does not declare tapChipBreak` | Gunakan pascapemproses Fanuc dengan pilihan **Rigid tap M29 before G84** dihidupkan, atau pilih kitaran tap biasa. Jangan hanya menambah bendera sahaja: pengawal mesti mengekalkan spindal dan kadar suapan disegerakkan semasa tap berundur keluar. |
+| `does not declare tapChipBreak` | Gunakan pascapemproses Fanuc dengan pilihan **Rigid tap M29 before G84** dihidupkan, atau pilih kitaran tap biasa. Jangan hanya menambah bendera sahaja: pengawal mesti mengekalkan pengumpar dan kadar suapan disegerakkan semasa tap berundur keluar. |
 | `work offset … is not a work offset number` | Tetapkan ofset integer dari 1 hingga 1000, tertakluk pada had pascapemproses. |
 | `does not declare workOffsetIndex` / `expresses work offsets 1-… only` | Pilih ofset yang disokong oleh pengawal/pascapemproses atau gunakan pascapemproses yang menyokongnya. |
 | `axisInversion` / `probeAxisInversion` / penolakan paksi songsang | Gunakan pascapemproses yang telah diuji untuk konfigurasi paksi yang sebenar. Betulkan takrifan paksi mesin yang tidak disokong. |
@@ -235,7 +235,7 @@ Aplikasi memeriksa dokumen sebelum menjalankan pascapemproses. Ia juga menolak s
 | `post engine:` / ralat skrip / ralat penghuraian | Betulkan baris sumber, rekod input, pilihan atau data mesin yang dinamakan. |
 | `post output line limit exceeded` / had gelung atau rekursi | Buang pengembangan atau rekursi yang tidak terkawal. Jangan gunakan output separa. |
 
-Pascapemproses juga boleh menolak had khusus pengawal: kelajuan spindal, tarik balik yang selamat, kelegaan, kadar suapan kitaran tetap, sokongan pengetapan atau set tetapan penjana EDM. Gunakan fakta yang dinamakan untuk membetulkan mesin atau operasi. Kekalkan penolakan apabila kelakuan pengawal masih belum disahkan.
+Pascapemproses juga boleh menolak had khusus pengawal: kelajuan pengumpar, tarik balik yang selamat, kelegaan, kadar suapan kitaran tetap, sokongan pengetapan atau set tetapan penjana EDM. Gunakan fakta yang dinamakan untuk membetulkan mesin atau operasi. Kekalkan penolakan apabila kelakuan pengawal masih belum disahkan.
 
 ## Menjalankan pascapemproses secara berasingan
 

@@ -1,0 +1,133 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for bs: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in bs-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	bs	alat	BS-MASINSTVO-2022 p. 11	high	agrees with BS-UNMO-SILABUSI PDF p. 33; sense: cutting tool
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	bs	alat	BS-UNMO-SILABUSI PDF p. 33	high	agrees with BS-MASINSTVO-2022 p. 11; sense: cutting tool
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	bs	površina	BS-UNZE-SOLIDWORKS-2012 p. 3	low	sense: bounded surface of a solid (CAD); the general word for surface; the glossary keeps face and surface apart
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	bs	čeona obrada	BS-AKADPRIVREDNIK-2025 p. 16	low	sense: the operation, on the end of a turned part; facing on a lathe, not flattening the top of milled stock; belongs to rank 65; journal takes papers in BHS languages, article does not name its language; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in; the general word for surface; the glossary keeps face and surface apart
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	bs	stezanje	BS-QUALITY-HIBRID-2019 p. 133	low	sense: one clamping of the work; covers only the clamping; zero point and the set of operations are not part of the word on the page
+4	stock	the raw block, bar or plate that the part is cut from	bs	polazni oblik materijala	BS-AKADPRIVREDNIK-2025 p. 16	low	sense: raw piece around the finished part in CAM; right object in the figure, but a descriptive caption phrase and not a set term; journal takes papers in BHS languages, article does not name its language; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	bs	postprocesor	BS-MASINSTVO-2022 p. 10	medium	
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	bs	postprocesor	BS-AKADPRIVREDNIK-2025 p. 13	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+7	sheet	one page of an engineering drawing, or sheet metal stock	bs	lim	BS-KS-OBRADA-2025 p. 6	high	agrees with BS-UNMO-SILABUSI PDF p. 43; sense: sheet metal
+7	sheet	one page of an engineering drawing, or sheet metal stock	bs	lim	BS-UNMO-SILABUSI PDF p. 43	high	agrees with BS-KS-OBRADA-2025 p. 6; sense: sheet metal
+7	sheet	one page of an engineering drawing, or sheet metal stock	bs	list	BS-KS-CRTANJE-2025 p. 6	medium	sense: drawing sheet
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	bs	prolaz	BS-MASINSTVO-2022 p. 14	high	agrees with BS-UNMO-SILABUSI PDF p. 47; sense: one trip of the tool
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	bs	prolaz	BS-UNMO-SILABUSI PDF p. 47	high	agrees with BS-MASINSTVO-2022 p. 14; sense: one trip of the tool
+9	fixture	custom device that locates and clamps the work	bs	stezna naprava	BS-MASINSTVO-2022 p. 11	medium	
+9	fixture	custom device that locates and clamps the work	bs	pomoćni pribor	BS-UNMO-SILABUSI PDF p. 50	medium	sense: device that locates and clamps the work
+9	fixture	custom device that locates and clamps the work	bs	stezna naprava	BS-UNMO-CNC-2025 PDF p. 1	low	sense: workholding device in general; outline item without explanation; does not show a custom device
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	bs	korekcija alata	BS-AKADPRIVREDNIK-2025 p. 28	low	sense: tool offset stored on the control; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	bs	offset	BS-UNZE-SOLIDWORKS-2012 p. 9	low	sense: parallel shift of a sketch curve; right sense, but the English command word is kept, no native term
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	bs	fina obrada	BS-AKADPRIVREDNIK-2025 p. 18	low	sense: final cut to size; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	bs	nalijeganje	BS-KS-CRTANJE-2025 p. 8	high	agrees with BS-UNMO-SILABUSI PDF p. 10; sense: mechanical fit
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	bs	nalijeganje	BS-UNMO-SILABUSI PDF p. 10	high	agrees with BS-KS-CRTANJE-2025 p. 8; sense: mechanical fit
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	bs	tehnički crtež	BS-UNMO-SILABUSI PDF p. 9	medium	sense: engineering drawing
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	bs	tehnički crtež	BS-AKADPRIVREDNIK-2025 p. 14	low	sense: engineering drawing; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+16	feed	the speed at which the tool moves through the material while cutting	bs	posmak	BS-MASINSTVO-1997 p. 103	high	agrees with BS-KS-OBRADA-2025 p. 6; sense: feed as a cutting parameter
+16	feed	the speed at which the tool moves through the material while cutting	bs	posmak	BS-KS-OBRADA-2025 p. 6	high	agrees with BS-MASINSTVO-1997 p. 103; sense: feed as a cutting parameter
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	bs	pločica	BS-AKADPRIVREDNIK-2025 p. 18	low	sense: replaceable cutting tip; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+19	joint	relation that places components and allows motion between them; also a weld joint	bs	spoj	BS-UNMO-SILABUSI PDF p. 25	medium	sense: weld joint (zavareni spoj)
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	bs	zaobljenje	BS-MASINSTVO-2022 p. 15	medium	sense: rounded edge, convex named
+21	control	the CNC control unit of the machine (also UI: a control widget)	bs	upravljačka jedinica	BS-QUALITY-EDM-2021 p. 50	medium	sense: CNC control unit
+21	control	the CNC control unit of the machine (also UI: a control widget)	bs	upravljačka jedinica	BS-AKADPRIVREDNIK-2025 p. 21	low	sense: CNC control unit; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+25	jaw	gripping part of a vise or chuck	bs	pakna	BS-MASINSTVO-2022 p. 12	low	sense: clamping pads of a branded workholding device; English column has pads; page does not say vise or chuck jaw; singular is inferred from the plural
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	bs	šipka	BS-TECHNOEDUCA-2009 p. 172	low	sense: rod as a delivery form of plastic; stock form is right, but no lathe and no bar feeding; student text with typing errors
+28	wire	the thin electrode wire of a wire EDM machine	bs	žica	BS-QUALITY-EDM-2021 p. 49	medium	sense: electrode wire of wire EDM
+28	wire	the thin electrode wire of a wire EDM machine	bs	žica	BS-QUALITY-EDM-2021 p. 50	medium	sense: electrode wire of wire EDM
+29	block	one line of an NC program; also a jaw block, title block or solid block	bs	blok	BS-AKADPRIVREDNIK-2025 p. 28	low	sense: one line of an NC program; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+32	table	machine table the work is mounted on (also a data table or plasma table)	bs	radni stol	BS-MASINSTVO-2022 p. 10	medium	sense: machine table
+32	table	machine table the work is mounted on (also a data table or plasma table)	bs	radni stol	BS-QUALITY-EDM-2021 p. 49	medium	sense: machine table
+33	nose	tip of a turning insert or of a ball/bull cutter	bs	vrh alata	BS-AKADPRIVREDNIK-2025 p. 22	low	sense: theoretical tip point of the tool; tool tip in general, the rounded nose is not meant; journal takes papers in BHS languages, article does not name its language; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	bs	tehnološki nagib	BS-UNMO-SILABUSI PDF p. 37	medium	sense: draft on moulded plastic parts
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	bs	kovački nagib	BS-UNMO-SILABUSI PDF p. 44	low	sense: draft of a forging; release from a forging die, not from a mould; the page has the two-word term, plural
+37	work offset	stored zero point of the work on the machine (G54 and others)	bs	nulta tačka radnog predmeta	BS-UNMO-SILABUSI PDF p. 72	medium	sense: zero point of the work set on the CNC machine
+38	turning	lathe work, where the part spins and a fixed tool cuts it	bs	struganje	BS-UNMO-SILABUSI PDF p. 34	high	agrees with BS-KS-BRAVARIJA-2025 p. 10
+38	turning	lathe work, where the part spins and a fixed tool cuts it	bs	struganje	BS-KS-BRAVARIJA-2025 p. 10	high	agrees with BS-UNMO-SILABUSI PDF p. 34
+38	turning	lathe work, where the part spins and a fixed tool cuts it	bs	struganje	BS-UNMO-CNC-2025 PDF p. 1	high	agrees with BS-KS-BRAVARIJA-2025 p. 10
+38	turning	lathe work, where the part spins and a fixed tool cuts it	bs	tokarenje	BS-MASINSTVO-2022 p. 12	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	bs	provrt	BS-UNZE-SOLIDWORKS-2012 p. 2	low	sense: drilled or machined hole in general; example under Hole feature; no precise enlarging and no single-point tool
+43	travel	how far an axis can move	bs	hod	BS-QUALITY-EDM-2021 p. 49	medium	sense: axis travel
+44	pocket	closed recess cut down into a face; also the operation that clears it	bs	džep	BS-MASINSTVO-2022 p. 14	medium	
+48	rapid	fastest non-cutting move (G0)	bs	brzi hod	BS-AKADPRIVREDNIK-2025 p. 28	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+50	square	at 90 degrees; to make square	bs	okomit	BS-UNZE-SOLIDWORKS-2012 p. 4	medium	sense: at 90 degrees (adjective)
+52	home	machine reference position	bs	referentna tačka	BS-UNMO-SILABUSI PDF p. 72	low	sense: any reference point of the machining system; plural heading for all reference points; home position is not singled out
+55	flank	side surface of a cutting edge or tooth	bs	leđna površina alata	BS-MASINSTVO-1997 p. 105	medium	sense: flank face of a cutting tool
+55	flank	side surface of a cutting edge or tooth	bs	bok	BS-UNMO-SILABUSI PDF p. 32	medium	sense: flank of a gear tooth
+56	rough	the roughing (bulk removal) stage or operation	bs	gruba obrada	BS-AKADPRIVREDNIK-2025 p. 17	low	sense: roughing step; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	bs	prirubnica	BS-QUALITY-HIBRID-2019 p. 132	medium	sense: flange as a machine part
+59	jaws	the gripping parts of a vise or chuck	bs	pakna	BS-MASINSTVO-2022 p. 12	low	sense: clamping pads of a branded workholding device; English column has pads; page does not say vise or chuck jaws; page has the plural pakne
+60	chip	piece of material removed by the cutting edge	bs	strugotina	BS-MASINSTVO-2022 p. 12	high	agrees with BS-KS-OBRADA-2025 p. 5
+60	chip	piece of material removed by the cutting edge	bs	strugotina	BS-KS-OBRADA-2025 p. 5	high	agrees with BS-MASINSTVO-2022 p. 12
+61	blank	pre-cut piece of stock ready for machining	bs	pripremak	BS-MASINSTVO-1997 p. 108	medium	sense: prepared piece before machining
+61	blank	pre-cut piece of stock ready for machining	bs	pripremak	BS-UNMO-SILABUSI PDF p. 67	low	sense: sheet blank for deep drawing; starting piece for forming, not for machining
+65	facing	cutting a flat surface across the end or top of the work	bs	čeono glodanje	BS-MASINSTVO-2022 p. 13	medium	sense: face milling across the top
+65	facing	cutting a flat surface across the end or top of the work	bs	čeona obrada	BS-AKADPRIVREDNIK-2025 p. 16	low	sense: facing the end on a lathe; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	bs	zaobljenje	BS-UNZE-SOLIDWORKS-2012 p. 2	medium	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	bs	zaobljenje	BS-UNZE-SOLIDWORKS-2012 p. 4	medium	
+69	gauge	measuring tool or fixed size check	bs	etalon	BS-QUALITY-EDM-2021 p. 48	low	sense: comparison specimen for surface roughness; a reference to compare with, neither a measuring tool nor a size check
+69	gauge	measuring tool or fixed size check	bs	mjerilo	BS-UNMO-SILABUSI PDF p. 20	low	sense: measuring tool, only inside the name of the caliper; page has pomično mjerilo (caliper); alone the word means drawing scale on PDF p. 9
+72	tap	tool that cuts an internal thread in a drilled hole	bs	ureznik	BS-MASINSTVO-1997 p. 106	high	agrees with BS-UNMO-SILABUSI PDF p. 34
+72	tap	tool that cuts an internal thread in a drilled hole	bs	ureznik	BS-UNMO-SILABUSI PDF p. 34	high	agrees with BS-MASINSTVO-1997 p. 106
+73	allowance	material left on a surface for a later operation	bs	dodatak za obradu	BS-UNMO-SILABUSI PDF p. 48	medium	sense: machining allowance
+73	allowance	material left on a surface for a later operation	bs	dodatak za obradu	BS-UNMO-SILABUSI PDF p. 44	medium	sense: machining allowance on a forging
+74	finishing	final cutting to size with a light cut	bs	završna obrada	BS-MASINSTVO-2022 p. 15	medium	
+74	finishing	final cutting to size with a light cut	bs	fina obrada	BS-AKADPRIVREDNIK-2025 p. 18	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	bs	stezna glava	BS-UNMO-SILABUSI PDF p. 49	medium	sense: work chuck of a lathe
+83	part	one finished piece, modelled or machined	bs	dio	BS-UNMO-SILABUSI PDF p. 47	medium	
+83	part	one finished piece, modelled or machined	bs	dio	BS-AKADPRIVREDNIK-2025 p. 13	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+86	view	one projection of the part on a drawing	bs	pogled	BS-UNZE-SOLIDWORKS-2012 p. 7	high	agrees with BS-UNMO-SILABUSI PDF p. 9
+86	view	one projection of the part on a drawing	bs	pogled	BS-UNMO-SILABUSI PDF p. 9	high	agrees with BS-UNZE-SOLIDWORKS-2012 p. 7
+87	envelope	working volume of the machine	bs	obradni prostor	BS-QUALITY-HIBRID-2019 p. 132	medium	sense: working volume
+87	envelope	working volume of the machine	bs	radni prostor mašine	BS-MASINSTVO-2022 p. 10	low	sense: place on the machine where the workpiece sits; explained as a location and not as the volume; the same page uses radni prostor for the software workspace
+88	sketch	2D drawing on a plane that features are built from	bs	skica	BS-UNZE-SOLIDWORKS-2012 p. 1	medium	
+88	sketch	2D drawing on a plane that features are built from	bs	skica	BS-AKADPRIVREDNIK-2025 p. 15	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+89	axis	straight reference line, or a machine axis	bs	osa	BS-UNZE-SOLIDWORKS-2012 p. 3	medium	sense: reference line
+89	axis	straight reference line, or a machine axis	bs	osa	BS-AKADPRIVREDNIK-2025 p. 21	low	sense: machine axis; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+90	operation	one machining step with one tool and one strategy	bs	operacija	BS-MASINSTVO-2022 p. 13	medium	
+90	operation	one machining step with one tool and one strategy	bs	zahvat	BS-AKADPRIVREDNIK-2025 p. 17	low	sense: one step with one tool and one strategy; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+91	cavity	mould half or recess that forms the part shape	bs	kalupna šupljina	BS-UNMO-SILABUSI PDF p. 38	medium	sense: recess that is filled and forms the part
+93	profile	outline of a part or the operation that cuts along that outline	bs	profil	BS-UNZE-SOLIDWORKS-2012 p. 2	medium	sense: 2D outline
+93	profile	outline of a part or the operation that cuts along that outline	bs	kontura	BS-MASINSTVO-2022 p. 15	medium	sense: outline that is milled
+94	cut	one cutting action or the material removed by it	bs	rez	BS-QUALITY-EDM-2021 p. 50	medium	sense: one cutting action
+98	plane	flat infinite reference surface	bs	ravan	BS-UNZE-SOLIDWORKS-2012 p. 3	medium	
+99	surface	zero-thickness face geometry	bs	ploha	BS-MASINSTVO-2022 p. 11	medium	sense: surface as a CAD geometry type
+99	surface	zero-thickness face geometry	bs	površina	BS-UNMO-SILABUSI PDF p. 21	medium	sense: surface of a surface model
+101	rapids	rapid (G0) positioning moves	bs	brzi hod	BS-AKADPRIVREDNIK-2025 p. 28	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+103	stepdown	depth cut in one pass (axial depth per layer)	bs	dubina rezanja	BS-MASINSTVO-1997 p. 105	low	sense: depth of cut in turning; parameter in a turning formula, not the axial step per layer
+105	path	the toolpath of an operation	bs	putanja alata	BS-MASINSTVO-2022 p. 16	high	agrees with BS-UNMO-SILABUSI PDF p. 72
+105	path	the toolpath of an operation	bs	putanja alata	BS-UNMO-SILABUSI PDF p. 72	high	agrees with BS-MASINSTVO-2022 p. 16
+106	origin	zero point of a coordinate system	bs	koordinatni početak	BS-UNZE-SOLIDWORKS-2012 p. 3	medium	
+109	flutes	number of cutting edges (helical grooves) of a cutter	bs	oštrica	BS-MASINSTVO-2022 p. 12	low	sense: cutting edge of a milling cutter; usable for the count of cutting edges, not for the grooves; English column has blades; page has the plural
+110	rib	thin wall added to stiffen a part	bs	rebro	BS-UNMO-SILABUSI PDF p. 37	medium	sense: stiffening rib of a plastic part
+114	material	workpiece material (steel, aluminium)	bs	materijal obratka	BS-MASINSTVO-1997 p. 103	medium	
+114	material	workpiece material (steel, aluminium)	bs	materijal	BS-AKADPRIVREDNIK-2025 p. 16	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+115	feature	one modelling step (extrude, hole, fillet)	bs	karakteristika	BS-UNZE-SOLIDWORKS-2012 p. 1	medium	
+117	through	going all the way through the part	bs	kroz cijeli model	BS-UNZE-SOLIDWORKS-2012 p. 4	low	sense: through the whole model; free phrase, not a term; the option stays English (Through All)
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	bs	držač alata	BS-UNMO-SILABUSI PDF p. 49	medium	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	bs	nosač alata	BS-UNMO-CNC-2025 PDF p. 1	low	sense: tool holder or tool carrier, not stated which; outline item without explanation; may also be the tool post
+119	program	the NC program the machine runs	bs	NC program	BS-UNMO-SILABUSI PDF p. 72	medium	
+119	program	the NC program the machine runs	bs	program	BS-AKADPRIVREDNIK-2025 p. 13	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+120	collet	slotted sleeve that grips a tool or bar when tightened	bs	stezna čahura	BS-UNMO-SILABUSI PDF p. 49	medium	sense: collet for the work
+122	island	raised area inside a pocket that must not be cut	bs	ostrvo	BS-MASINSTVO-2022 p. 14	medium	
+124	parting	cutting off the part from the bar on a lathe	bs	odsijecanje	BS-AKADPRIVREDNIK-2025 p. 20	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+125	roughing	fast bulk removal of material, leaving some for finishing	bs	gruba obrada	BS-AKADPRIVREDNIK-2025 p. 17	low	language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+126	title block	box on a drawing with part name, scale, author	bs	zaglavlje	BS-KS-CRTANJE-2025 p. 5	high	agrees with BS-UNMO-SILABUSI PDF p. 9
+126	title block	box on a drawing with part name, scale, author	bs	zaglavlje	BS-UNMO-SILABUSI PDF p. 9	high	agrees with BS-KS-CRTANJE-2025 p. 5
+127	trunnion	tilting rotary table supported on both sides	bs	okretno-nagibni stol	BS-QUALITY-HIBRID-2019 p. 133	low	sense: rotary tilting table of a 5-axis machine; wider term; support on both sides is not stated
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	bs	vreteno	BS-QUALITY-HIBRID-2019 p. 133	medium	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	bs	glavno vreteno	BS-AKADPRIVREDNIK-2025 p. 21	low	sense: main spindle; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in
+130	wall	side surface of a part, pocket or boss	bs	stjenka	BS-UNZE-SOLIDWORKS-2012 p. 4	medium	sense: wall of a shelled part
+130	wall	side surface of a part, pocket or boss	bs	stijenka	BS-UNMO-SILABUSI PDF p. 37	medium	sense: wall of an injection moulded plastic part
+130	wall	side surface of a part, pocket or boss	bs	zid	BS-UNMO-SILABUSI PDF p. 43	low	sense: wall of a deep-drawn part; only in wall thickness reduction in sheet forming
+131	plate	flat stock or a flat part	bs	ploča	BS-MASINSTVO-1997 p. 111	medium	sense: flat steel plate
+131	plate	flat stock or a flat part	bs	pločica	BS-QUALITY-EDM-2021 p. 50	low	sense: small flat test piece; diminutive; the same word is the cutting insert, ploča is the general term
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	bs	kanal	BS-MASINSTVO-2022 p. 13	medium	
+133	boundary	limit curve that restricts where a toolpath cuts	bs	granična linija	BS-MASINSTVO-2022 p. 14	medium	
+138	dimension	measured size shown on a drawing	bs	kota	BS-UNZE-SOLIDWORKS-2012 p. 9	high	agrees with BS-UNMO-SILABUSI PDF p. 9
+138	dimension	measured size shown on a drawing	bs	kota	BS-UNMO-SILABUSI PDF p. 9	high	agrees with BS-UNZE-SOLIDWORKS-2012 p. 9
+139	section	cut through a part shown on a drawing	bs	presjek	BS-UNZE-SOLIDWORKS-2012 p. 7	high	agrees with BS-KS-CRTANJE-2025 p. 8
+139	section	cut through a part shown on a drawing	bs	presjek	BS-KS-CRTANJE-2025 p. 8	high	agrees with BS-UNZE-SOLIDWORKS-2012 p. 7
+140	thread	helical ridge of a screw or the cut that makes it	bs	navoj	BS-UNMO-SILABUSI PDF p. 34	medium	
+141	outline	outer boundary curve of a shape	bs	kontura	BS-UNZE-SOLIDWORKS-2012 p. 8	medium	
+145	hatch	pattern of lines filling a cut area	bs	šrafiranje	BS-KS-CRTANJE-2025 p. 8	medium	sense: hatching of sections
+149	setup sheet	printed sheet telling the operator how to set the job	bs	plan stezanja	BS-AKADPRIVREDNIK-2025 p. 13	low	sense: clamping plan, one of several shop documents; narrower: operation sheet, tool plan and cutting plan are listed as separate documents; only a box in a flow chart; journal takes papers in BHS languages, article does not name its language; language of the source not named: the journal takes papers in the official languages of Bosnia and Herzegovina, and the article does not say which one it is in

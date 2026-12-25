@@ -22,6 +22,9 @@ on:
       - "crates/formulas/**"
       - "data/formulas/**"
       - "data/refs/**"
+      # The note on shop terms with no source is counted from the glossary (CamCraftLabs#1223).
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
       - ".github/actions/design-reader/**"
@@ -38,6 +41,9 @@ on:
       - "pilot/docs-i18n/**"
       - "pilot/scbook/**"
       - "pilot/docs-full/**"
+      # The glossary page (CamCraftLabs#1225): its words, and the scripts that join them.
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "support/**"
       - "data/support/**"
   workflow_dispatch:

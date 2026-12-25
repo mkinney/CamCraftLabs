@@ -21,8 +21,8 @@ Pepohon `parts` dalam fail mesin menyatakan setiap paksi mengikut urutan pergera
 ## Mesin meja, kepala dan kepala condong
 
 - **Meja-meja atau meja sahaja (trunnion atau meja paksi ke-4).** Paksi putar memusingkan bahan kerja. Fail `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` dan `haas-vf2-hrt210.mch` yang disertakan masing-masing mempunyai satu meja A yang berputar pada X. Contoh trunnion `ac-trunnion-mach4.mch` mempunyai A yang berputar pada X dan membawa piring C; nombor-nombornya adalah rekaan. Bahagian diletakkan di atas meja putar, jadi ofset kerja mesti berada pada garis tengah meja putar (lihat [Kerja berindeks](@/guide/multi-axis/indexed.md)).
-- **Kepala-kepala atau kepala condong.** Paksi putar membawa spindal, jadi bahagian kekal pegun. `tilthead.mch` adalah seperti ini: A berputar pada X, kemudian B pada Y, kemudian kepala, setiap satu terhad kepada -120..120 darjah.
-- **Kisar-larik (alat bermotor).** `millturn.mch` mempunyai paksi C yang berputar pada Z. Ia ialah paksi putar spindal untuk kerja alat bermotor dan kerja putar, bukan kecondongan.
+- **Kepala-kepala atau kepala condong.** Paksi putar membawa pengumpar, jadi bahagian kekal pegun. `tilthead.mch` adalah seperti ini: A berputar pada X, kemudian B pada Y, kemudian kepala, setiap satu terhad kepada -120..120 darjah.
+- **Kisar-larik (alat bermotor).** `millturn.mch` mempunyai paksi C yang berputar pada Z. Ia ialah paksi putar pengumpar untuk kerja alat bermotor dan kerja putar, bukan kecondongan.
 
 Mengapa ia penting:
 

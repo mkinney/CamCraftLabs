@@ -17,7 +17,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Mogućnosti.** Maska koju `.cps` postprocesor deklariše u svom manifestu: 1 za glodanje i 2 za struganje. Za postprocesor koji ne deklariše masku smatra se da ne podržava struganje, tako da CamCraft nikada ne nagađa šta neki dijalekt podržava. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#post-processors).
 
-**Preneseni pripremak.** Materijal koji ostaje nakon jednog stezanja. Kasnije stezanje može ga uzeti kao izvor pripremka umjesto sirovog pripremka, tako da provjera i obrada ostatka materijala vide već uklonjeni materijal. Nova stezanja mogu od aktivnog stezanja preuzeti i pripremak i pomak nulte tačke. Pogledajte [Stezanja](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+**Preneseni pripremak.** Materijal koji ostaje nakon jednog stezanja. Kasnije stezanje može ga uzeti kao izvor pripremka umjesto sirovog pripremka, tako da provjera i obrada ostatka materijala vide već uklonjeni materijal. Nova stezanja mogu od aktivnog stezanja preuzeti i pripremak i nultu tačku radnog predmeta. Pogledajte [Stezanja](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 **Sudar.** Pomak koji udara u steznu napravu. Postprocesor provjerava cijeli program na sudare i odbija ga zapisati kada neki pomak udari u nju. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -45,7 +45,7 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Model.** Uvezena 3D mreža, STEP datoteka ili SolidCraft dizajn (STL, OBJ, STEP, `.sc` ili `.solidcraft`) koji opisuje dio. Uvezite ga pomoću **Model** u grupi File. Pogledajte [Prvo pokretanje](@/guide/getting-started/first-run.md#a-first-toolpath).
 
-**Izvorna datoteka.** Vlastita datoteka CAD programa (`.f3d`, `.sldprt`), s historijom operacija modeliranja koja se može uređivati. CamCraft je ne otvara: izvezite STEP ili je konvertujte pomoću programa Dutchman. Pogledajte [Od modela do mašine](@/guide/model-to-machine.md#design-files-native-and-neutral).
+**Izvorna datoteka.** Vlastita datoteka CAD programa (`.f3d`, `.sldprt`), s historijom karakteristika koja se može uređivati. CamCraft je ne otvara: izvezite STEP ili je konvertujte pomoću programa Dutchman. Pogledajte [Od modela do mašine](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
 **Operacija.** Jedan korak obrade: alat, područje za rez i način rezanja, koji se zadaju na njenim karticama Geometry, Heights, Passes, Lead in / Lead out (prilaz alata i odmicanje alata), Feeds (posmaci) i (kod nekoliko vrsta) Machine. Pogledajte [Operacije](@/guide/operations/_index.md).
 
@@ -59,13 +59,13 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Preostali materijal.** Materijal koji je nakon ranijih operacija još neodrezan i od kojeg polaze kasnije operacije i obrada ostatka materijala. **Frame rest** pomjera pogled na najgore neodrezano mjesto. Pogledajte [Operacije](@/guide/operations/_index.md#checking).
 
-**Stezanje.** Jedan način na koji se dio drži na jednoj mašini: njegov pripremak, pomak nulte tačke, mašina, postprocesor, stezne naprave, alati i operacije. Pogledajte [Stezanja](@/guide/set-up/setups.md).
+**Stezanje.** Jedan način na koji se dio drži na jednoj mašini: njegov pripremak, nulta tačka radnog predmeta, mašina, postprocesor, stezne naprave, alati i operacije. Pogledajte [Stezanja](@/guide/set-up/setups.md).
 
 **Plan stezanja.** Tekstualna stranica za jedno stezanje s popisom njegovih alata po redoslijedu izmjene, s dužinama reza i brzog hoda te procijenjenim vremenom. **Export setup sheets…** ih zapisuje; postprocesiranje ne. Pogledajte [Stezanja](@/guide/set-up/setups.md#setup-sheets).
 
 **Pojedinačna rečenica.** Način rada upravljačke jedinice koji izvrši jedan red, a zatim čeka. To je siguran način za prolazak kroz novi program korak po korak. Pogledajte [Probna provjera](@/guide/fundamentals/proving-out.md).
 
-**Zastarjela.** Operacija čija putanja alata više ne odgovara ulaznim podacima: model, pripremak, alat, pomak nulte tačke ili njene vlastite postavke promijenjeni su nakon što je generisana. Zastarjela operacija blokira postprocesiranje dok se ponovo ne generiše. Pogledajte [Operacije](@/guide/operations/_index.md#generating).
+**Zastarjela.** Operacija čija putanja alata više ne odgovara ulaznim podacima: model, pripremak, alat, nulta tačka radnog predmeta ili njene vlastite postavke promijenjeni su nakon što je generisana. Zastarjela operacija blokira postprocesiranje dok se ponovo ne generiše. Pogledajte [Operacije](@/guide/operations/_index.md#generating).
 
 **Dubina rezanja po prolazu.** Dubina reza po prolazu duž ose alata, postavka na kartici Passes. Pogledajte [Operacije](@/guide/operations/_index.md#the-settings-tabs).
 
@@ -85,13 +85,13 @@ Svaka stavka objašnjava kako CamCraft koristi pojam i sadrži link na stranicu 
 
 **Putanja alata.** Kretanja reznog alata koja operacija generiše i kešira u samoj operaciji. **Paths** prikazuje sve keširane putanje alata odjednom. Pogledajte [Operacije](@/guide/operations/_index.md#generating).
 
-**Struganje na glodalici.** Glodalica koja se koristi kao strug: dio se okreće u vretenu glodalice, strugarski alati stoje na stolu, a svaki alat ima vlastiti pomak nulte tačke. Neke radionice i ovo zovu "mill-turn", ali to nije CamCraftova vrsta Mill-turn (pogonjeni alati na strugu). CamCraft za to na stezanju za glodalicu ima način rada s dijelom u vretenu, koji se postavlja samo preko MCP-a. Vrh elastične čahure i susjedni alati na stolu još se ne provjeravaju na sudare: te razmake provjerite sami.
+**Struganje na glodalici.** Glodalica koja se koristi kao strug: dio se okreće u vretenu glodalice, strugarski alati stoje na stolu, a svaki alat ima vlastitu nultu tačku radnog predmeta. Neke radionice i ovo zovu "mill-turn", ali to nije CamCraftova vrsta Mill-turn (pogonjeni alati na strugu). CamCraft za to na stezanju za glodalicu ima način rada s dijelom u vretenu, koji se postavlja samo preko MCP-a. Vrh stezne čahure i susjedni alati na stolu još se ne provjeravaju na sudare: te razmake provjerite sami.
 
 **Verify.** Provjera cijelog programa prije nego što se zapiše: na simuliranom pripremku nema neželjenog zasijecanja, nijedno kretanje ne udara u steznu napravu i nijedno kretanje ne prekoračuje ograničenje koje navodi montirana mašina. Pogledajte [Postprocesiranje](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
 **WCS.** Koordinatni sistem obratka u kojem je program napisan. Svaka postavka ima svoj, a postprocesor ga označava od G54 do G59. Pogledajte [Postavke](@/guide/set-up/setups.md#work-offset).
 
-**Pomak nulte tačke.** Položaj koordinatnog sistema obratka (WCS) na pripremku, koji se postavlja pomoću **Origin** u grupi Setup. Visine mjerene od pomaka nulte tačke očitavaju pomak postavke. Pogledajte [Postavke](@/guide/set-up/setups.md#work-offset).
+**Nulta tačka radnog predmeta.** Položaj koordinatnog sistema obratka (WCS) na pripremku, koji se postavlja pomoću **Origin** u grupi Setup. Visine mjerene od nulte tačke radnog predmeta očitavaju nultu tačku postavke. Pogledajte [Postavke](@/guide/set-up/setups.md#work-offset).
 
 **Radno vreteno.** Vreteno koje drži steznu glavu na strugu ili glodačko-strugarskom centru. Odjeljak struganja počinje na njemu, a brzina pri konstantnom broju obrtaja (G97) veća od najveće dozvoljene za steznu glavu, navedene u postavci, odbija se, a ne ograničava. Pogledajte [Postavke](@/guide/set-up/setups.md#machines).
 

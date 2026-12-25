@@ -30,7 +30,7 @@ Els valors que no es coneixen estan marcats com a EXAMPLE al fitxer de màquina,
    - l'eix Z del WCS apunti des de la peça cap al capçal (horitzontal).
 
    Comproveu el tríedre del WCS a la finestra gràfica abans d'executar el postprocessador. Llavors s'arriba a la cara superior d'una peça en A90. Una operació de 3 eixos en A0 B0 fa el tall a la cara de la peça que mira cap al capçal.
-4. **Origen:** quan pugueu, poseu l'origen del WCS sobre l'eix B (el centre de la taula giratòria), per exemple al centre de la cara superior del material en brut. La comprovació d'indexació del mateix CamCraft suposa que les línies A i B passen per l'origen. La sortida `G43.4` no en depèn: el joc manté la punta respecte del decalatge d'origen que fixeu.
+4. **Origen:** quan pugueu, poseu l'origen del WCS sobre l'eix B (el centre de la taula giratòria), per exemple al centre de la cara superior de la peça en brut. La comprovació d'indexació del mateix CamCraft suposa que les línies A i B passen per l'origen. La sortida `G43.4` no en depèn: el joc manté la punta respecte del decalatge d'origen que fixeu.
 
 ## Postprocessador
 
@@ -72,7 +72,7 @@ Feu servir primer els programes de `docs/tester-kits/horizontal-ab-5axis-mms2/`.
 
 ## Què no comprova CamCraft aquí
 
-- `camcraft-sim` no pot llegir programes amb paraules A i B, de manera que la simulació del material en brut no s'hi executa. Les proves del kit de verificació comproven el cos de l'eina contra el cub amb el seu propi model.
+- `camcraft-sim` no pot llegir programes amb paraules A i B, de manera que la simulació de la peça en brut no s'hi executa. Les proves del kit de verificació comproven el cos de l'eina contra el cub amb el seu propi model.
 - La comprovació de màquina de CamCraft avalua el recorregut de A, la branca articular de cada moviment, i X, Y i Z tal com les indica el programa (la punta en el decalatge d'origen). No avalua les posicions de les corredores amb `G43.4`: el joc converteix la punta en posicions de les corredores, i CamCraft no sap on són els centres dels eixos rotatius. Un programa que supera la comprovació encara pot arribar a un límit d'una corredora al joc.
 
 ## Preguntes obertes

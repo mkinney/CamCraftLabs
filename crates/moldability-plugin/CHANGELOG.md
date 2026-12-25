@@ -7,6 +7,21 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-24
+
+- With the parting plane height left at -1, the plane now also goes up over the rounded lower edge of a round part with a straight hole or a shallow recess in the bottom. 0.3.7 often left it at the bottom and reported the rounding as an undercut, so the part had no score. A bushing of 20 mm outside radius, 6 mm bore radius and 12 mm height with a 2 mm rounding now has no undercut and a score of 82. You no longer need to type the height for such a part (CamCraftLabs#1173).
+- The false "undercut that must be stripped off" on round parts with smoothly rounded ends is gone from posts, bushings, caps and knobs. If the round wall has no draft, the part now gets that finding instead. An example is a post of 20 mm radius and 40 mm height with 2 mm roundings. Real undercuts on such parts, for example a groove, a collar or a side hole, are still found (CamCraftLabs#1169).
+- Main walls (MOLD-WALL-VAR): a disc, tube or plate whose wall halves over a taper gets its finding again. We tested 100 such parts, each straight and at an angle. In 48 of these 200 checks, 0.3.7 gave neither this finding nor the one for a thick section; now that is so in 2. A disc of 40 mm radius that goes from 6 to 3 mm at 3.1 : 1 is found again (CamCraftLabs#1170).
+- Main walls also find the full thickness of the rim on more wheels, for example a 2 mm web with a low 3 mm rim that has thinner tips. They also find a narrow thick edge behind a gentle taper on both sides of the wall; 0.3.7 found that one at some angles only (CamCraftLabs#1183, CamCraftLabs#1194).
+- The finding for a boss (MOLD-BOSS) now gives the height up to the top of a chamfered edge, and of most rounded ones. A boss 8 mm high with a 1.5 mm chamfer said 6.5 mm; now it says 8 mm. Some rounded tops are still left out, for example on a boss of 12 mm radius with a 1 mm rounding, which then shows 1 mm too little (CamCraftLabs#1112, CamCraftLabs#1229).
+- A boss close to a wall (MOLD-BOSS-GAP) is reported when the wall is at least half as high as the boss. This now uses the same new height, so in the same cases a wall just under half as high as the boss no longer gives a finding (CamCraftLabs#1112).
+- What can look worse: a part that gets its main walls finding back has a lower score, mostly by 8 points. The disc above goes from 84 to 76. The finding is right; 0.3.7 missed it.
+- A known fault: the width of a low foot ring under a cup or a tray can still be reported as a main wall. On cups this is as in 0.3.7. On a few shallow trays it is new, for example on a tray of 30 mm radius with a 2 mm floor, a wall 2.1 mm thick, a height of 4 mm without the ring, and a ring 3 mm wide. Whether it shows can depend on the angle of the part. If only the ring is thicker than the rest, you can ignore this finding (CamCraftLabs#1203, CamCraftLabs#1230).
+- A known fault: a round part with a step 1 mm wide or less can still show a small false "undercut that must be stripped off" on the step. 0.3.7 had this fault too (CamCraftLabs#1231).
+- Already in the 0.3.7 download, but not in its notes: main walls find a few more very narrow thick edges behind a taper. An example is a 3 mm plate with an edge 4 mm thick and 0.96 mm wide. At an angle that edge can still be missed (CamCraftLabs#1053).
+- These notes hold for a part that stands straight in the design and for the same part at an angle, with the pull direction turned with it. Where the angle matters, the entry says so.
+- The update needs no new SolidCraft permission, and the oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.3.7] - 2026-12-23
 
 - With the parting plane height left at -1, the plane now goes up over a rounded or chamfered lower edge in more cases. These can be parts with a straight hole through them, drafted walls with a side hole, a shallow recess in the bottom, a sharp vertical edge that reaches the bottom, or a rounding made of several faces one above the other. Before, the rounding was reported as an undercut there. A test box with a 2 mm rounding and a side hole, checked from the side, now gets its plane 2 mm up; only the hole is still an undercut (CamCraftLabs#1071, CamCraftLabs#1097).

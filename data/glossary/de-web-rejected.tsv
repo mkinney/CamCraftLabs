@@ -1,0 +1,10 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for de on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+102	skin	de	Haut	DE-MM-KUPFER section So geht man die Alu- und Kupferzerspanung an	casting skin on raw copper, not a thin layer left by milling
+102	skin	de	Schmiedehaut	DE-WFL-COMPLETE PDF p. 24	hard surface of a forged blank, not a thin layer left by milling
+130	wall	de	Wandstärke	DE-PROTOLABS-GLOSSAR entry Wand	wall thickness
+222	spot drill	de	Zentrierbohrer	DE-GUEHRING-ZENTRIERBOHRER section Zentrierbohrer	centre drill with a profile, for start holes in work that is then turned or ground
+248	counterbore	de	Flachsenker	DE-GUEHRING-SENKER section Senk- und Entgratwerkzeuge	the cutting tool, not the recess
+282	mill-turn	de	Komplettbearbeitung	DE-MM-HYPERTURN section Dreh-Fräszentrum für die Komplettbearbeitung großer Werkstücke	complete machining in one clamping, a process that the machine is made for
+299	countersink	de	Kegelsenker	DE-GUEHRING-SENKER section Senk- und Entgratwerkzeuge	the cutting tool, not the recess
+299	countersink	de	versenken	DE-RUKO-SENKER section Fazit und Zusammenfassung	the action of sinking a screw head, not the recess

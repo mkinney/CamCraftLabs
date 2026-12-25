@@ -1,0 +1,1 @@
+Các thuật ngữ xưởng của ngôn ngữ này chưa được kiểm chứng với nguồn tham khảo (sách, cơ sở dữ liệu thuật ngữ, sổ tay của nhà sản xuất máy hoặc người bản ngữ). Số thuật ngữ đã có nguồn đến nay: {n} trên {total}.

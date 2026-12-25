@@ -17,7 +17,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Capacitats.** La màscara que un postprocessador `.cps` declara al seu manifest: 1 per a fresatge i 2 per a tornejat. Un postprocessador que no declara cap màscara es considera que no torneja, de manera que CamCraft mai no endevina què parla un dialecte. Consulteu [Postprocessament](@/guide/check-and-post/posting.md#post-processors).
 
-**Material en brut heretat.** El material que deixa una estacada. Una estacada posterior el pot prendre com a origen del seu material en brut en lloc del material en brut inicial, de manera que la verificació i el mecanitzat del material restant veuen el material ja eliminat. Les estacades noves també poden heretar de l'estacada activa el material en brut i el decalatge d'origen. Consulteu [Estacades](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+**Peça en brut heretada.** El material que deixa una estacada. Una estacada posterior el pot prendre com a origen de la seva peça en brut en lloc de la peça en brut inicial, de manera que la verificació i el mecanitzat del material restant veuen el material ja eliminat. Les estacades noves també poden heretar de l'estacada activa la peça en brut i el decalatge d'origen. Consulteu [Estacades](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 **Col·lisió.** Un moviment que colpeja un utillatge. El postprocessador comprova tot el programa per detectar col·lisions i es nega a escriure'l quan un moviment en toca un. Consulteu [Postprocessament](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
@@ -49,7 +49,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Operació.** Un pas de mecanitzat: una eina, una àrea per tallar i com fer-hi el tall, definits a les seves pestanyes Geometry, Heights, Passes (passades), Lead in / Lead out, Feeds (avanços) i (en alguns tipus) Machine. Consulteu [Operacions](@/guide/operations/_index.md).
 
-**Peça.** L'objecte físic que es mecanitza. Els models la descriuen, el tall es fa al material en brut per obtenir-la, i Deviate hi compara el material en brut mecanitzat. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Peça.** L'objecte físic que es mecanitza. Els models la descriuen, el tall es fa a la peça en brut per obtenir-la, i Deviate hi compara la peça en brut mecanitzada. Consulteu [Primera execució](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Postprocessador.** Un script `.cps` que converteix les operacions en el programa NC d'un control numèric concret. Una estacada tria el seu postprocessador a la pàgina Post, o en carrega un de propi amb **Load post (.cps)**. Consulteu [Postprocessament](@/guide/check-and-post/posting.md#post-processors).
 
@@ -59,13 +59,13 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Material restant.** El material que encara queda sense tallar després de les operacions anteriors, a partir del qual treballen les operacions posteriors i el mecanitzat del material restant. **Frame rest** porta la vista al pitjor punt sense tallar. Consulteu [Operacions](@/guide/operations/_index.md#checking).
 
-**Estacada.** Una manera de subjectar la peça en una màquina: el seu material en brut, decalatge d'origen, màquina, postprocessador, utillatges, eines i operacions. Consulteu [Estacades](@/guide/set-up/setups.md).
+**Estacada.** Una manera de subjectar la peça en una màquina: la seva peça en brut, decalatge d'origen, màquina, postprocessador, utillatges, eines i operacions. Consulteu [Estacades](@/guide/set-up/setups.md).
 
 **Full de fase.** Una pàgina de text per a una estacada que enumera les seves eines en l'ordre de canvi, amb les longituds de tall i de moviment ràpid i el temps estimat. **Export setup sheets…** els escriu; el postprocessament no. Consulteu [Estacades](@/guide/set-up/setups.md#setup-sheets).
 
 **Bloc a bloc.** Un mode del control numèric que executa una línia i després espera. És la manera segura de recórrer pas a pas un programa nou. Consulteu [Validació del programa](@/guide/fundamentals/proving-out.md).
 
-**Obsoleta.** Una operació la trajectòria de l'eina de la qual ja no correspon a les seves dades d'entrada: el model, el material en brut, l'eina, el decalatge d'origen o els seus propis paràmetres han canviat després de generar-la. Una operació obsoleta impedeix el postprocessament fins que es torna a generar. Consulteu [Operacions](@/guide/operations/_index.md#generating).
+**Obsoleta.** Una operació la trajectòria de l'eina de la qual ja no correspon a les seves dades d'entrada: el model, la peça en brut, l'eina, el decalatge d'origen o els seus propis paràmetres han canviat després de generar-la. Una operació obsoleta impedeix el postprocessament fins que es torna a generar. Consulteu [Operacions](@/guide/operations/_index.md#generating).
 
 **Profunditat de passada.** La profunditat de tall per passada al llarg de l'eix de l'eina, un paràmetre de la pestanya Passes. Consulteu [Operacions](@/guide/operations/_index.md#the-settings-tabs).
 
@@ -73,7 +73,7 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Voladís.** La longitud des de la punta de l'eina fins a la cara de la punta del portaeines: la part tallant més el mànec, tal com es mostra al perfil del portaeines de l'eina. Consulteu [Eines i biblioteques d'eines](@/guide/set-up/tools.md#holders-and-profiles).
 
-**Material en brut.** El bloc en brut del qual es talla la peça: un prisma, un cilindre o una còpia d'un model, definit amb **Stock** al grup Setup (estacada). Verify i la simulació hi fan el tall. Consulteu [Estacades](@/guide/set-up/setups.md).
+**Peça en brut.** El bloc en brut del qual es talla la peça: un prisma, un cilindre o una còpia d'un model, definit amb **Stock** al grup Setup (estacada). Verify i la simulació hi fan el tall. Consulteu [Estacades](@/guide/set-up/setups.md).
 
 **Sobregruix.** Material que es deixa a la peça perquè l'elimini una operació posterior, definit com a **Stock to leave** a la pestanya Passes (passades). Consulteu [Operacions](@/guide/operations/_index.md#the-settings-tabs).
 
@@ -87,11 +87,11 @@ Cada entrada explica com CamCraft utilitza el terme i enllaça amb la pàgina de
 
 **Tornejat en una fresadora.** Una fresadora utilitzada com a torn: la peça gira al capçal de la fresadora, les eines de torn estan fixes a la taula i cada eina té el seu propi decalatge d'origen. Alguns tallers també en diuen "mill-turn", però no és el tipus Mill-turn de CamCraft (eines motoritzades en un torn). CamCraft té per a això un mode de peça al capçal en una estacada de fresadora, que només es pot configurar a través d'MCP. Encara no es comproven les col·lisions de la punta de la pinça ni de les eines veïnes de la taula: comproveu vosaltres mateixos aquestes separacions.
 
-**Verify.** La comprovació de tot el programa abans d'escriure'l: el material en brut simulat no té cap tall no desitjat dins de la peça, cap moviment topa amb un utillatge i cap moviment supera un límit que declari la màquina muntada. Vegeu [Postprocessament](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
+**Verify.** La comprovació de tot el programa abans d'escriure'l: la peça en brut simulada no té cap tall no desitjat dins de la peça, cap moviment topa amb un utillatge i cap moviment supera un límit que declari la màquina muntada. Vegeu [Postprocessament](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written).
 
 **WCS.** El sistema de coordenades de treball en què està escrit el programa. Cada estacada en té un de propi, i el postprocessador l'etiqueta de G54 a G59. Vegeu [Estacades](@/guide/set-up/setups.md#work-offset).
 
-**Decalatge d'origen.** La col·locació del WCS sobre el material en brut, que es defineix amb **Origin** al grup Setup. Les altures mesurades des del decalatge d'origen llegeixen el decalatge de l'estacada. Vegeu [Estacades](@/guide/set-up/setups.md#work-offset).
+**Decalatge d'origen.** La col·locació del WCS sobre la peça en brut, que es defineix amb **Origin** al grup Setup. Les altures mesurades des del decalatge d'origen llegeixen el decalatge de l'estacada. Vegeu [Estacades](@/guide/set-up/setups.md#work-offset).
 
 **Capçal de la peça.** El capçal que porta el plat en un torn o en una màquina de tornejat i fresat. Un tram de tornejat s'obre en aquest capçal, i una velocitat a rpm constants (G97) superior al règim admès pel plat de l'estacada es rebutja, en lloc de limitar-se. Vegeu [Estacades](@/guide/set-up/setups.md#machines).
 

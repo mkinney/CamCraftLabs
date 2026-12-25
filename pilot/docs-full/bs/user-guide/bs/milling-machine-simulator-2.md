@@ -16,7 +16,7 @@ CamCraft još nije isproban u igri. Svaki program smatrajte neprovjerenim dok ne
 - **Ose:** vreteno je horizontalno, duž ose Z. X je horizontalna, a Y je usmjerena prema gore. Stol se nalazi na zakretnoj ruci (A, oko X, od -45 do +225 deg). Obrtni stol (B) nalazi se na toj ruci i okreće se bez ograničenja.
 - **Pri A0 B0 stol je okrenut prema gore.** B se tada okreće oko vertikalne linije (Y). Pri A90 površina stola gleda prema vretenu.
 - **Hodovi osa:** X 510, Y 825, Z 1350 mm (brojevi koje igra prikazuje).
-- **Upravljačka jedinica:** G-kod u stilu Fanuc s upravljanjem vrhom alata u 5 osa (`G43.4`). Program zadaje vrh alata u odnosu na nultu tačku obratka, a upravljačka jedinica okreće A i B i pomjera X, Y i Z tako da vrh ostaje na putanji. Igra postavlja nultu tačku obratka pri A0 B0.
+- **Upravljačka jedinica:** G-kod u stilu Fanuc s upravljanjem vrhom alata u 5 osa (`G43.4`). Program zadaje vrh alata u odnosu na nultu tačku radnog predmeta, a upravljačka jedinica okreće A i B i pomjera X, Y i Z tako da vrh ostaje na putanji. Igra postavlja nultu tačku radnog predmeta pri A0 B0.
 
 Vrijednosti koje nisu poznate označene su s EXAMPLE u datoteci s opisom mašine ili nisu navedene (vidite "Otvorena pitanja").
 
@@ -24,13 +24,13 @@ Vrijednosti koje nisu poznate označene su s EXAMPLE u datoteci s opisom mašine
 
 1. **Mašina:** odaberite `Horizontal 5-axis A/B (G550-style, MMS2)` za stezanje. Njen postprocesor je `Fanuc`.
 2. **Opcija postprocesora:** u opcijama postprocesora Fanuc (grupa "Behavior") postavite **Tool offset words** na **Mounted tool**. Igra uzima dužinu i radijus alata koji je u vretenu, pa postprocesor tada ispisuje `G43`, `G43.4` i `G41`/`G42` bez riječi `H` i bez riječi `D`. Uz ovu opciju postprocesor odbija kompenzaciju habanja: igra primjenjuje puni radijus alata. Iz komandne linije: `--option toolOffsetWords=mounted`.
-3. **Nulta tačka obratka (WCS):** X, Y i Z u programu moraju biti isti kao X, Y i Z u igri pri A0 B0. Zakrenite koordinatni sistem obratka (WCS) stezanja tako da:
+3. **Nulta tačka radnog predmeta (WCS):** X, Y i Z u programu moraju biti isti kao X, Y i Z u igri pri A0 B0. Zakrenite koordinatni sistem obratka (WCS) stezanja tako da:
    - osa X koordinatnog sistema obratka (WCS X) ide duž ose X mašine (slijeva nadesno kada ste okrenuti prema stolu);
    - osa Y koordinatnog sistema obratka (WCS Y) usmjerena je prema gore, iz površine stola (za dio modeliran s osom Z prema gore, WCS Y je +Z modela);
    - osa Z koordinatnog sistema obratka (WCS Z) usmjerena je od dijela prema vretenu (horizontalno).
 
    Prije nego što pokrenete postprocesor, provjerite trijadu osa koordinatnog sistema obratka (WCS) u prozoru prikaza. Gornja površina dijela tada se dostiže pri A90. Operacija u 3 ose pri A0 B0 izvodi rez na površini dijela koja gleda prema vretenu.
-4. **Ishodište:** postavite ishodište koordinatnog sistema obratka (WCS) na osu B (središte obrtnog stola) gdje je to moguće, na primjer u središte gornje površine pripremka. Vlastita provjera zakretanja obratka u CamCraftu pretpostavlja da linije osa A i B prolaze kroz ishodište. Izlaz `G43.4` ne zavisi od toga: igra drži vrh alata u odnosu na nultu tačku obratka koju ste postavili.
+4. **Koordinatni početak:** postavite koordinatni početak WCS-a na osu B (središte obrtnog stola) gdje je to moguće, na primjer u središte gornje površine pripremka. Vlastita provjera zakretanja obratka u CamCraftu pretpostavlja da linije osa A i B prolaze kroz koordinatni početak. Izlaz `G43.4` ne zavisi od toga: igra drži vrh alata u odnosu na nultu tačku radnog predmeta koju ste postavili.
 
 ## Pokretanje postprocesora
 
@@ -73,7 +73,7 @@ Prvo koristite programe iz `docs/tester-kits/horizontal-ab-5axis-mms2/`. Oni dr�
 ## Šta CamCraft ovdje ne provjerava
 
 - `camcraft-sim` ne može čitati programe s riječima A i B, pa se simulacija pripremka na njima ne izvršava. Testovi iz kompleta za testere provjeravaju tijelo alata u odnosu na kocku pomoću vlastitog modela.
-- Provjera mašine u CamCraftu ocjenjuje hod ose A, granu rješenja zglobova za svako kretanje te X, Y i Z onako kako ih program zadaje (vrh alata u odnosu na nultu tačku obratka). Ne ocjenjuje položaje klizača uz `G43.4`: igra pretvara vrh alata u položaje klizača, a CamCraft ne zna gdje se nalaze središta obrtnih osa. Program koji prođe provjeru ipak može u igri dostići granicu hoda klizača.
+- Provjera mašine u CamCraftu ocjenjuje hod ose A, granu rješenja zglobova za svako kretanje te X, Y i Z onako kako ih program zadaje (vrh alata u odnosu na nultu tačku radnog predmeta). Ne ocjenjuje položaje klizača uz `G43.4`: igra pretvara vrh alata u položaje klizača, a CamCraft ne zna gdje se nalaze središta obrtnih osa. Program koji prođe provjeru ipak može u igri dostići granicu hoda klizača.
 
 ## Otvorena pitanja
 

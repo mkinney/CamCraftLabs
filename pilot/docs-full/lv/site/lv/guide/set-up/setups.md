@@ -1,6 +1,6 @@
 +++
 title = "Uzstādījumi"
-description = "Sagatave, sagataves nulles punkti, darbgaldi, postprocesori un palīgierīces katram uzstādījumam."
+description = "Sagatave, darba koordinātu sistēmas nulles punkti, darbgaldi, postprocesori un palīgierīces katram uzstādījumam."
 weight = 1
 aliases = ["guide/setups/"]
 +++
@@ -11,13 +11,13 @@ aliases = ["guide/setups/"]
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-Uzstādījumā ir sagatave, sagataves nulles punkts, darbgalds, postprocesors, palīgierīces un griezējinstrumenti vienam iestiprinājumam. **Create first setup** (Setup > Setups) pārvērš dokumenta sagatavi un sagataves nulles punktu par atsevišķi izveidotu uzstādījumu. **New setup** pievieno vēl vienu. Tukšs uzstādījums bez mantota darbgalda izmanto darbgaldu, kas Machines Library iestatīts ar **Set as default**. Neizdevušās un apspiestās operācijas arī tiek skaitītas. **Issues** paskaidro izlaistos vai noraidītos noklusējumus, kamēr uzstādījums ir atvērtajā projektā un tam nav darbgalda.
+Uzstādījumā ir sagatave, darba koordinātu sistēmas nulles punkts, darbgalds, postprocesors, palīgierīces un griezējinstrumenti vienam iestiprinājumam. **Create first setup** (Setup > Setups) pārvērš dokumenta sagatavi un darba koordinātu sistēmas nulles punktu par atsevišķi izveidotu uzstādījumu. **New setup** pievieno vēl vienu. Tukšs uzstādījums bez mantota darbgalda izmanto darbgaldu, kas Machines Library iestatīts ar **Set as default**. Neizdevušās un apspiestās operācijas arī tiek skaitītas. **Issues** paskaidro izlaistos vai noraidītos noklusējumus, kamēr uzstādījums ir atvērtajā projektā un tam nav darbgalda.
 
 ## Uzstādījums pārlūkā
 
 Katrs uzstādījums parādās pārlūkā. Noklikšķiniet uz paša uzstādījuma rindas {{ <icon name="tree-setup" /> }}, lai atvērtu tā **Settings** lapu: vai tas ir aktīvais uzstādījums, no kurienes nāk tā sagatave, kā detaļa ir savietota un kādu WCS apzīmējumu ieraksta postprocesors. Zem tās ir uzstādījuma rindas:
 
-- {{ <icon name="tree-wcs" /> }} **WCS:** uzstādījuma sagataves nulles punkts.
+- {{ <icon name="tree-wcs" /> }} **WCS:** uzstādījuma darba koordinātu sistēmas nulles punkts.
 - {{ <icon name="tree-stock" /> }} **Stock:** uzstādījuma sagatave.
 - {{ <icon name="tree-op-group" /> }} **Operations:** uzstādījuma operācijas.
 - {{ <icon name="tree-machine" /> }} **Machine:** uzstādījuma darbgalds. Tas var sekot dokumenta darbgaldam vai izmantot savu. **Load machine (.mch)** ielādē darbgalda failu. Tīmekļa pārlūkā ielādēts darbgalda vai postprocesora fails saglabājas tikai līdz sesijas beigām un sarakstos ir atzīmēts ar **(this session)**. Ja ielādē failu, kura darbgalda nosaukums jau ir aizņemts, bet teksts atšķiras, tas tiek noraidīts, un sākotnējais paliek pieejams. Atsevišķs darbgalda vai postprocesora fails, kas lielāks par 32 MiB, tiek noraidīts, pirms tīmekļa pārlūks to nolasa. Darbgaldam, kas sagatavi pagriež ar griešanās asi, šajā lapā norāda arī uzstādījuma WCS sākumpunktu attiecībā pret griešanās ass rotācijas centru, kas nepieciešams postprocesoram: skatiet [Indeksēšanas pagrieziens](@/guide/multi-axis/checks.md#index-swing).
@@ -25,7 +25,7 @@ Katrs uzstādījums parādās pārlūkā. Noklikšķiniet uz paša uzstādījuma
 - {{ <icon name="tree-fixture" /> }} **Fixtures:** mašīnskrūvspīles, spīles un citi sagataves nostiprināšanas līdzekļi, importēti vai ievietoti no palīgierīču bibliotēkas. Skatiet [Sagataves nostiprināšana un palīgierīces](@/guide/set-up/workholding.md).
 - {{ <icon name="tools" /> }} **Tool list:** griezējinstrumenti, ko izmanto šī uzstādījuma operācijas, to maiņas secībā.
 
-![CamCraft uzstādījuma pārskats, kurā redzams pārlūka koks, detaļa, sagataves kontūra, sagataves nulles punkts un ģenerētās 2D instrumenta trajektorijas](../../../images/guide/setup-overview.png)
+![CamCraft uzstādījuma pārskats, kurā redzams pārlūka koks, detaļa, sagataves kontūra, darba koordinātu sistēmas nulles punkts un ģenerētās 2D instrumenta trajektorijas](../../../images/guide/setup-overview.png)
 
 ## Pārlūka grupas
 
@@ -77,7 +77,7 @@ Darbvirsmas lietotnē vēl nav kontūru fontu dialoga vai fontu izvēles rīka. 
 
 `height` ir fonta lielo burtu augstums milimetros, no 0.5 līdz 1000. `angle` pagriež bāzes līniju pretēji pulksteņrādītāja virzienam grādos, skatoties no augšas. `letter_spacing` pievieno atstarpi starp burtiem milimetros. Izmantojiet `.ttf` failu vai `.otf` failu ar TrueType kontūrām. CFF kontūras, fontu kolekcijas, trūkstošas rakstzīmes, krustojošās vai saskarošās kontūras un tukšs teksts tiek noraidīti, ziņojumā tos nosaucot. Uzstādījumam jābūt sagatavei.
 
-Rezultāts parādās kopā ar pārējiem **DXF profiles** lapā Stock (sagatave). Lai to pārvietotu, kā aprakstīts iepriekš, izmantojiet **Profile X**, **Profile Y**, **Profile angle (deg)** un **Place profile**. Ievietošana ir viens atsaukšanas solis. Saglabājot projektu, noslēgtās figūras tiek saglabātas. Iepriekš minētās atbalstītās profila operācijas un to ierobežojumi attiecas arī uz kontūru tekstu, tostarp 2D Chamfer noteikums par izlases punktos noteikto apgabalu pārklāšanos. Piemēram, 2D Contour (kontūru frēzēšana) var sekot burta kontūrai vai 2D Chamfer var noņemt fāzīti tā noslēgtajai malai; neviena no šīm operācijām neuzskata kontūru par cietķermeņa detaļu un nedod atļauju griezt paturamu detaļu. 2D Pocket, Adaptive vai Offset iztīra norādītās noslēgtās burtu ķēdes. Burta iekšējā cilpa (piemēram, burtā "O") ir neapstrādājams izcilnis tikai tad, ja arī tā ir norādīta.
+Rezultāts parādās kopā ar pārējiem **DXF profiles** lapā Stock (sagatave). Lai to pārvietotu, kā aprakstīts iepriekš, izmantojiet **Profile X**, **Profile Y**, **Profile angle (deg)** un **Place profile**. Ievietošana ir viens atsaukšanas solis. Saglabājot projektu, noslēgtās figūras tiek saglabātas. Iepriekš minētās atbalstītās profila operācijas un to ierobežojumi attiecas arī uz kontūru tekstu, tostarp 2D Chamfer noteikums par izlases punktos noteikto apgabalu pārklāšanos. Piemēram, 2D Contour (kontūru frēzēšana) var sekot burta kontūrai vai 2D Chamfer var noņemt fāzīti tā noslēgtajai malai; neviena no šīm operācijām neuzskata kontūru par cietķermeņa detaļu un nedod atļauju griezt paturamu detaļu. 2D Pocket, Adaptive vai Offset iztīra norādītās noslēgtās burtu ķēdes. Burta iekšējā cilpa (piemēram, burtā "O") ir sala tikai tad, ja arī tā ir norādīta.
 
 ## Rakstīts teksts gravēšanai
 
@@ -97,17 +97,17 @@ Lai apturētu atjaunināšanu, pārlūkā ar peles labo pogu noklikšķiniet uz 
 
 <a id="work-offset"></a>
 
-## Sagataves nulles punkts
+## Darba koordinātu sistēmas nulles punkts
 
-Katram uzstādījumam ir viena {{ <icon name="tree-wcs" /> }} sagataves koordinātu sistēma. G54 līdz G59 ir tikai apzīmējums, ko postprocesors tai ieraksta. Augstumi, ko mēra no sagataves nulles punkta, izmanto šī uzstādījuma nulles punktu.
+Katram uzstādījumam ir viena {{ <icon name="tree-wcs" /> }} darba koordinātu sistēma. G54 līdz G59 ir tikai apzīmējums, ko postprocesors tai ieraksta. Augstumi, ko mēra no darba koordinātu sistēmas nulles punkta, izmanto šī uzstādījuma nulles punktu.
 
 WCS lapā **Pick markers in viewport** pieņem ietverošā paralēlskaldņa marķierus, detaļas stūrus un apaļu šķautņu centrus. Ja punkti pārklājas, priekšroka ir ietverošā paralēlskaldņa marķierim. Klikšķis uz detaļas stūra novieto tur sākumpunktu; apaļa šķautne dod savu centru.
 
-Frēzēšanas uzstādījumā WCS lapa atspējo **Tilt about X (roll)**, **Tilt about Y (pitch)** un pogas **Turn X+**, **Turn X-**, **Turn Y+** un **Turn Y-**, jo frēzēšana griež pa mašīnas Z asi un ģenerēšana noraida sagataves nulles punktu, kas ir sagāzts prom no Z. Norāde vērš uz **Part alignment** lapā Setup, kas tā vietā pagriež detaļu. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** un **Level** paliek aktīvi. **Set origin** lapas kājenē, blakus **Close**, piemēro ierakstīto sākumpunktu. Virpā sagāšanas lauki un visas sešas pagriešanas pogas paliek aktīvas. Ja esošs frēzēšanas sagataves nulles punkts jau ir sagāzts, lapa brīdina, ka ģenerēšana to noraidīs: noklikšķiniet uz **Level**, pēc tam pagrieziet detaļu ar Part alignment.
+Frēzēšanas uzstādījumā WCS lapa atspējo **Tilt about X (roll)**, **Tilt about Y (pitch)** un pogas **Turn X+**, **Turn X-**, **Turn Y+** un **Turn Y-**, jo frēzēšana griež pa mašīnas Z asi un ģenerēšana noraida darba koordinātu sistēmas nulles punktu, kas ir sagāzts prom no Z. Norāde vērš uz **Part alignment** lapā Setup, kas tā vietā pagriež detaļu. **X origin**, **Y origin**, **Z origin**, **Turn about Z (yaw)**, **Turn Z+**, **Turn Z-** un **Level** paliek aktīvi. **Set origin** lapas kājenē, blakus **Close**, piemēro ierakstīto sākumpunktu. Virpā sagāšanas lauki un visas sešas pagriešanas pogas paliek aktīvas. Ja esošs frēzēšanas darba koordinātu sistēmas nulles punkts jau ir sagāzts, lapa brīdina, ka ģenerēšana to noraidīs: noklikšķiniet uz **Level**, pēc tam pagrieziet detaļu ar Part alignment.
 
 Uzstādījuma izlīdzināšanas vadīklas var izlīdzināt detaļu pēc skaldnēm, asīm, trim punktiem vai cilindra sienas. Cilindram izvēlieties **Pick wall**, atlasiet tā liekto sienu, izvēlieties mērķa asi un pēc izvēles leņķi vai apvēršanu, pēc tam izvēlieties **Apply cylinder**. **Place origin** var izmantot sagataves kasti, modeļa kasti vai atlasītu virsotni, saglabājot WCS pagriezienu. Šīs izmaiņas var atsaukt. MCP piedāvā tās pašas cilindra un sākumpunkta komandas.
 
-Ja kāda sagataves nulles punkta ass ir apvērsta, WCS lapa parāda postprocesora atteikumu šai apvēršanai, ja postprocesors to noraida. Lapa norāda, ka programma ir spoguļota, tikai tad, ja postprocesors atļauj šo apvēršanu. Ja neviena ass nav apvērsta, lapa nerāda nekādu piezīmi par apvēršanu.
+Ja kāda darba koordinātu sistēmas ass ir apvērsta, WCS lapa parāda postprocesora atteikumu šai apvēršanai, ja postprocesors to noraida. Lapa norāda, ka programma ir spoguļota, tikai tad, ja postprocesors atļauj šo apvēršanu. Ja neviena ass nav apvērsta, lapa nerāda nekādu piezīmi par apvēršanu.
 
 Gala virsmas, kontūru frēzēšanas, kabatas un 2D adaptīvās apstrādes operācijas izlīdzinātā frēzēšanas uzstādījumā var ģenerēt atlasītus elementus. Tur darbojas arī **3D Pocket**, **3D Adaptive** un **3D Finish**, tostarp apgabalu vadīklas un atlasītās robežas uzstādījuma koordinātās. Papildu apgabalu vadīklas 2D veidiem, sagāšana kopā ar atlasēm un nepārbaudīti operāciju veidi joprojām saņem atteikumus, kuros tie ir nosaukti. Katru atlasi paturiet pie tai paredzētā uzstādījuma; izlīdzinājuma maiņa padara ietekmētās trajektorijas novecojušas.
 
@@ -115,7 +115,7 @@ Gala virsmas, kontūru frēzēšanas, kabatas un 2D adaptīvās apstrādes oper�
 
 ## Sagataves pārnešana uz nākamo uzstādījumu
 
-**New setup** ar atzīmētu **Carry stock and WCS over** sāk jauno uzstādījumu no aktīvā uzstādījuma sagataves un sagataves nulles punkta novietojuma kopijas; novietojiet kopiju no jauna, lai aprakstītu, kā detaļa tiek pārstiprināta.
+**New setup** ar atzīmētu **Carry stock and WCS over** sāk jauno uzstādījumu no aktīvā uzstādījuma sagataves un darba koordinātu sistēmas nulles punkta novietojuma kopijas; novietojiet kopiju no jauna, lai aprakstītu, kā detaļa tiek pārstiprināta.
 
 Kopija tiek izveidota vienu reizi. Ja pirmā uzstādījuma sagatavi vēlāk palielina, bet jaunais uzstādījums joprojām izmanto savu nerediģēto kopiju, postprocesors aiztur izvadi: ziņojumā ir nosaukti abi uzstādījumi un tas, cik tālu lielākā sagatave sniedzas ārpus kopijas. Iestatiet jaunā uzstādījuma sagatavi vēlreiz vai ļaujiet tam pārņemt to, ko atstāj iepriekšējais uzstādījums. Kopijas kopiju salīdzina ar pirmo sagatavi, no kuras tā cēlusies. Sagatave, ko iestatāt pats, netiek salīdzināta.
 
@@ -179,7 +179,7 @@ Uzstādījumi var būt paredzēti dažādiem darbgaldiem vai postprocesoriem. Ka
 
 <a id="setup-sheets"></a>
 
-## Iestatīšanas lapas
+## Iestatīšanas kartes
 
 Lapā Setups ir uzskaitīti katra uzstādījuma instrumenti maiņas secībā, ar griešanas un ātrās pārvietošanas garumiem un aprēķināto laiku. **Export setup sheets…** izraksta vienu teksta lapu katram uzstādījumam. Postprocesēšana tās neizraksta.
 

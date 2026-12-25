@@ -19,7 +19,7 @@ Prinsip-prinsip ini ialah pengetahuan pemesinan umum: formula piawai dan amalan 
 2. [Pemilihan mata alat dan jangkauan](@/guide/fundamentals/tool-selection.md)
 3. [Strategi laluan alat](@/guide/fundamentals/toolpath-strategy.md)
 4. [Ketegaran, getaran (chatter) dan pesongan](@/guide/fundamentals/rigidity.md)
-5. [Penyingkiran tatal dan bahan pendingin](@/guide/fundamentals/chips-and-coolant.md)
+5. [Penyingkiran serpihan dan bahan pendingin](@/guide/fundamentals/chips-and-coolant.md)
 6. [Kemasan permukaan dan toleransi](@/guide/fundamentals/surface-finish.md)
 7. [Membuktikan atur cara](@/guide/fundamentals/proving-out.md)
 8. [Kerenah pascapemproses dan mesin](@/guide/fundamentals/post-and-machine.md)

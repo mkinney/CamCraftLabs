@@ -45,7 +45,7 @@ De post weigert, met vermelding van de naam, een sectie zonder laservermogen (ee
 | Gangen | Vasthouden met bruggetjes | uit |
 | Contour benaderen / Contour verlaten | Vorm van contour benaderen/verlaten | Boog |
 | Contour benaderen / Contour verlaten | Lengte contour benaderen / Lengte contour verlaten | 2 / 1 |
-| Voedingen | Voeding bij snijden | 600 |
+| Voedingen | Snijvoeding | 600 |
 | Voedingen | Vermogen | 50 % |
 | Voedingen | Doorsteektijd | 0.5 |
 

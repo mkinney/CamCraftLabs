@@ -17,7 +17,7 @@ aliases = ["guide/machines/"]
 |---|---|---|---|
 | 밀 | 2D 밀링, 3D 밀링, 드릴링, 다중 축 | 모든 밀링 포스트 프로세서 | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | 라우터 | 밀과 동일한 작업에 라우터 옵션 추가 | 모든 밀링 포스트 프로세서 | Tormach 24R, xsTECH, Sienci AltMill |
-| 선반 | 선삭 및 축 방향 드릴 | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe(초안) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
+| 선반 | 선삭 및 축 방향 드릴 | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe(808D 및 801T, 초안), Centroid CNC12 Lathe(초안), Doosan Puma Lathe(초안) | Turning center 2-axis, Tormach 8L, 15L, 15LX |
 | 밀턴(라이브 툴링) | 밀링 및 선삭 | Heidenhain Klartext를 제외한 모든 밀링 및 선반 포스트 프로세서 | Multitasking 5-axis |
 | 플라즈마 | 플라즈마 프로파일만 | Tormach PathPilot Plasma | Tormach 1300PL |
 | 와이어 / 싱커 EDM | 와이어 윤곽(Wire Contour)(와이어 EDM), 싱커 방전(Sinker Burn), 측면 방전(Side Burn)(싱커 EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM, Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L(두 파일 모두 EDM 데이터를 완성해야 함), AGIECUT Classic 2S(템플릿, Agie Wire EDM (AgieVision) 포스트 프로세서 전용), G-EDM Wire EDM(템플릿, G-EDM Wire EDM 포스트 프로세서용. 사용하는 기계의 이동 거리와 가공 조건을 입력), Brother HS-70A(이동 거리를 입력하고 예시 조건을 교체). 싱커 기계 파일은 직접 준비 |
@@ -56,6 +56,7 @@ Machines 파일 편집기에서는 기계의 축을 추가, 이동, 제거합니
 
 - `controller.haas_control`은 **Control generation**이 **From machine**으로 설정된 경우 Haas 포스트 프로세서에 `classic` 또는 `ngc`를 선택합니다. Haas VF-7 Classic 템플릿은 `classic`을 선택합니다. 이 필드가 없으면 포스트 프로세서는 NGC를 사용합니다.
 - `controller.work_offset_max`는 컨트롤의 마지막 프리셋 행입니다. 포스트 프로세서는 이보다 높은 공작물 좌표계 오프셋을 거부하고 해당 셋업의 이름을 표시합니다.
+- `general.pallet_changer` 값은 true 또는 false입니다. true는 기계에 팔레트 두 개짜리 셔틀이 있음을 뜻합니다. 이 경우 LinuxCNC 포스트 프로세서는 서로 다른 팔레트를 지정한 두 구간 사이에서, 후퇴 후에, 그 두 이름에 대해서만 M60을 출력합니다. true나 false가 아닌 값은 거부되며, 거부 메시지에 그 항목의 이름이 표시됩니다. 세 번째 팔레트를 지정하거나 일부 구간에만 팔레트를 지정한 프로그램은 거부되며, 거부 메시지에 해당 이름이 표시됩니다. 포스트 프로세서는 프로그램 스트림에서 팔레트를 읽습니다.
 - `tooling.marking_head`는 플라스마, 워터젯 또는 레이저 기계의 마킹 헤드를 명시합니다: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx`와 `dy`는 절단 헤드를 기준으로 한 마킹 헤드의 위치이며, 파일의 길이 단위를 사용합니다. `on_code`와 `off_code`는 1부터 999까지의 M 코드 번호입니다. 컨트롤이 이미 사용하는 코드(M0-M9, M30, M60, M200-M213)는 거부되며 이때 해당 코드가 명시됩니다. 서로 같은 두 코드, 값이 영인 오프셋, 다른 종류의 기계에 지정한 마킹 헤드도 마찬가지로 거부됩니다. 마킹 헤드로 마킹하는 Center Punch에는 이 블록이 필요합니다.
 - `tooling.max_tool_number`는 공구 테이블의 가장 큰 공구 번호입니다. 모든 포스트 프로세서는 이보다 큰 공구 번호를 프로그램을 쓰기 전에 그 번호를 명시하여 거부합니다: "tool number ... is above the machine tool table maximum ...". 공구 번호를 다시 매기거나 기계 파일에 컨트롤의 실제 한계를 명시하십시오. 한계를 명시하지 않은 기계에는 포스트 프로세서 자체의 규칙이 그대로 적용됩니다. 기본 제공되는 Tormach PathPilot 밀은 1000을, PathPilot 선반은 99를 명시합니다.
 - `tooling.d_number: "tool-number"`를 지정하면 Siemens 840D 포스트 프로세서가 공구 번호 T와 같은 절삭날 D를 씁니다.
@@ -101,7 +102,7 @@ LinuxCNC 밀의 경우 **LinuxCNC 3축**(`linuxcnc-3axis.mch`)를 장착하고 *
 
 Tormach 8L, 15L Slant-PRO, 15LX Slant-PRO 파일에는 리지드 태핑이 지정되어 있으므로(각 기계의 사용 설명서 기준), Machines 창에 **yes**로 표시됩니다. 뷰포트에서 선반의 스핀들 축은 왼쪽에서 오른쪽으로 놓이며, 작업 영역은 그 축을 중심으로 한 원통입니다.
 
-포스트 프로세서: Fanuc Lathe(선반의 기본값)와 Tormach PathPilot Lathe.
+포스트 프로세서: Fanuc Lathe(선반의 기본값), Tormach PathPilot Lathe, Siemens Sinumerik Lathe(808D 및 801T, 초안 — 해당 행에 **지원됨**이라고 표시되려면 먼저 해당 기계를 가진 사용자가 에어컷을 실행하고 **Machine support report**를 제출해야 합니다).
 
 자주 발생하는 거부 메시지: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>`, `<post> does not serve <machine>, a turning machine`(선반 셋업에 밀링 포스트 프로세서를 사용한 경우).
 
@@ -160,4 +161,4 @@ LN2W 포스트 프로세서는 컨트롤이 와이어 오프셋을 적용하도�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

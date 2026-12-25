@@ -16,7 +16,7 @@ Ova stranica je referenca za vrste u grupi **Turning** na traci [operacija](@/gu
 > **Dva značenja pojma "mill-turn".**
 >
 > - **Mill-turn (pogonjeni alati)**: strug, ili višezadaćni centar za struganje, koji obavlja i glodanje pogonjenim alatima u svojoj revolverskoj glavi, obično s C osom, a ponekad i s Y osom. Ovo je vrsta mašine koju CamCraft naziva **Mill-turn**: ugrađena `millturn.mch` (višezadaćna 5-osna) i kartica **Mill-turning** na traci.
-> - **Struganje na glodalici**: glodalica koja se koristi kao strug. Dio se okreće u vretenu glodalice, strugarski alati stoje na radnom stolu, a svaki alat ima vlastitu nultu tačku obratka. Ovaj način postavke dostupan je putem MCP-a, na osnovu istraživanja u #2580. Dozvoljava struganje i bušenje u osi (Drill), ali odbija glodanje i bušenje poprečnih rupa. Potpuni tok rada u korisničkom interfejsu i postprocesiranju još nije dostupan.
+> - **Struganje na glodalici**: glodalica koja se koristi kao strug. Dio se okreće u vretenu glodalice, strugarski alati stoje na radnom stolu, a svaki alat ima vlastitu nultu tačku radnog predmeta. Ovaj način postavke dostupan je putem MCP-a, na osnovu istraživanja u #2580. Dozvoljava struganje i bušenje u osi (Drill), ali odbija glodanje i bušenje poprečnih rupa. Potpuni tok rada u korisničkom interfejsu i postprocesiranju još nije dostupan.
 >
 > U ovom vodiču "mill-turn" uvijek znači vrstu s pogonjenim alatima.
 
@@ -29,16 +29,16 @@ Plava prikazuje hod operacije; isprekidana narandžasta prikazuje prilaz i odmic
 **Početna i izlazna tačka.** Vrsta struganja radi na osnovu modela zarotiranog oko njegove ose: njena granica je vlastita silueta struganog profila, očitana između dvije visine, a postavke Boundary se ne primjenjuju. Svaka vrsta osim Narezivanja navoja prima **Start point** i **Exit point** na kartici Geometry, od kojih je svaka tačka u ravni struga (Z, X) (MCP: `picks`, gdje svaki odabir navodi svoj `z`, a radijus se očitava oko ose struganja). Prvi prolaz počinje u početnoj tački, a posljednji prolaz izlazi u izlaznoj tački. Ako nijedna tačka nije navedena, putanja je ista kao prije. Narezivanje navoja zadržava vlastito pravilo početka. Tačka koja se ne može koristiti odbija se uz poruku koja imenuje operaciju i tačku:
 
 - Čeono struganje, Gruba obrada profila, Fina obrada profila, Skošenje, Konus i Višeprolazna obrada (vrste s pločicom s vrhom): tačka mora biti u slobodnom prostoru, izvan materijala, brzi hod do nje i od nje ne smije presijecati šipku, a posmak između tačke i reza mora držati vrh alata dalje od dijela. Nemoguća tačka odbija se uz poruku koja je imenuje.
-- Gruba obrada žlijeba i fina obrada žlijeba: pravilo noža provjerava širinu noža, a ne jednu kružnicu. Odbijaju se: tačka unutar poluprečnika šipke ili ispred slobodnog kraja šipke za pola širine noža, brzi hod koji presijeca šipku, posmak čiji pojas dodiruje dio uvećan za dodatak za obradu (tako da bi bočna strana noža prošla kroz zid žlijeba), posmak koji ne dolazi duž dužine noža i tačka na putanji noža koja ima luk.
-- Odsijecanje čuva sredinu širine reza, obje bočne strane noža i odabrani komad; konačna provjera širine reza izvodi se na cijeloj putanji. Profilno struganje čuva profil zaobljenja i radijalni rez u svakom udubljenju, a promjena po Z izvodi se izvan materijala na odabranom poluprečniku. Izbušivanje prihvata poluprečnik na radijalnom prilazu ili odmicanju između centriranog vrha alata i zida, a na poluprečniku centriranog vrha alata koordinatu Z duž aksijalne putanje. Izbušivanje provjerava vrh alata, glavu i dršku u odnosu na dio, sirovi pripremak i završene rezove, te odbija dijagonalnu putanju za koju ne može dokazati da je ispravna. Provjera cijele pločice obuhvata nepomične stezne naprave i rotirajuće čeljusti, a postprocesor je ponavlja prema trenutnom položaju stezne naprave. Odabrana tačka može biti odbijena pored lokalne stepenice jer je ovojnica sigurnosnog razmaka kod vanjskih vrsta konzervativna.
+- Gruba obrada žlijeba i fina obrada žlijeba: pravilo noža provjerava širinu noža, a ne jednu kružnicu. Odbijaju se: tačka unutar poluprečnika šipke ili ispred slobodnog kraja šipke za pola širine noža, brzi hod koji presijeca šipku, posmak čiji pojas dodiruje dio uvećan za dodatak za obradu (tako da bi bočna strana noža prošla kroz stijenku žlijeba), posmak koji ne dolazi duž dužine noža i tačka na putanji noža koja ima luk.
+- Odsijecanje čuva sredinu širine reza, obje bočne strane noža i odabrani komad; konačna provjera širine reza izvodi se na cijeloj putanji. Profilno struganje čuva profil zaobljenja i radijalni rez u svakom udubljenju, a promjena po Z izvodi se izvan materijala na odabranom poluprečniku. Izbušivanje prihvata poluprečnik na radijalnom prilazu ili odmicanju između centriranog vrha alata i stijenke, a na poluprečniku centriranog vrha alata koordinatu Z duž aksijalne putanje. Izbušivanje provjerava vrh alata, glavu i dršku u odnosu na dio, sirovi pripremak i završene rezove, te odbija dijagonalnu putanju za koju ne može dokazati da je ispravna. Provjera cijele pločice obuhvata nepomične stezne naprave i rotirajuće čeljusti, a postprocesor je ponavlja prema trenutnom položaju stezne naprave. Odabrana tačka može biti odbijena pored lokalne stepenice jer je ovojnica sigurnosnog razmaka kod vanjskih vrsta konzervativna.
 
 **Alat.** Svaka vrsta provjerava svoju vrstu alata: čeono struganje, gruba obrada profila, fina obrada profila, skošenje, konus i višeprolazna obrada koriste pločicu za struganje; gruba obrada žlijeba, fina obrada žlijeba i odsijecanje nož za urezivanje žljebova; narezivanje navoja pločicu za navoj; profilno struganje profilni nož; izbušivanje strugarski nož za unutrašnju obradu. Pogrešan alat odbija se uz navođenje njegovog imena ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). Poluprečnik vrha pločice, širina noža, širina i ugao profila pločice za navoj te širina pojasa i poluprečnik zaobljenja profilnog noža zadaju se na alatu, a ne na operaciji.
 
-**Osa vretena.** Tokarski program zadaje svaki prečnik oko svjetske ose Z kroz nultu tačku obratka. Dio čija je osa nagnuta u odnosu na svjetsku osu Z, ili je pomaknuta od ishodišta, više nego što postprocesor može zapisati, odbija se prije generisanja i ponovo u postprocesoru: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (osa rotacije dijela nije vreteno tokarskog stroja; poravnajte osu dijela sa svjetskom osom Z i pomjerite nultu tačku obratka na nju).
+**Osa vretena.** Tokarski program zadaje svaki prečnik oko svjetske ose Z kroz nultu tačku radnog predmeta. Dio čija je osa nagnuta u odnosu na svjetsku osu Z, ili je pomaknuta od koordinatnog početka, više nego što postprocesor može zapisati, odbija se prije generisanja i ponovo u postprocesoru: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it" (osa rotacije dijela nije vreteno tokarskog stroja; poravnajte osu dijela sa svjetskom osom Z i pomjerite nultu tačku radnog predmeta na nju).
 
 **Brzina rezanja i posmak po obrtaju.** Za pločicu za struganje, nož za urezivanje žljebova, profilni nož ili strugarski nož za unutrašnju obradu mogu se na stranici alata navesti podaci za struganje: **Surface speed** (m/min, ft/min u dokumentu u inčima), **Feed per rev** (mm/rev) i vlastiti **Max rpm**. Kada su ti podaci navedeni, za svaku vrstu struganja osim narezivanja navoja postprocesor ispisuje konstantnu brzinu rezanja (G96); bez njih ispisuje rpm alata (G97). Narezivanje navoja uvijek radi s konstantnim rpm: sinhronizirani prolaz to zahtijeva. Prijedlog na kartici Feeds očitava zamašni prečnik pripremka; kada se primijeni, postavlja posmake u mm/min koje postprocesor ispisuje kao posmak po obrtaju iz tabele.
 
-**Gornja granica rpm.** Za postavku se može navesti nazivni maksimalni rpm njene stezne glave ili elastične čahure (red za stezanje obratka na stranici Setups). Konstantna brzina rezanja ograničava se na najnižu od granica stroja, alata i te granice. Dionica s konstantnim rpm iznad te granice odbija se u postprocesoru, a nikada se ne ograničava prešutno: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating" (obradak se okreće brže od maksimuma za stezanje obratka; smanjite rpm alata ili navedite stvarnu nazivnu vrijednost stezne glave).
+**Gornja granica rpm.** Za postavku se može navesti nazivni maksimalni rpm njene stezne glave ili stezne čahure (red za stezanje obratka na stranici Setups). Konstantna brzina rezanja ograničava se na najnižu od granica stroja, alata i te granice. Dionica s konstantnim rpm iznad te granice odbija se u postprocesoru, a nikada se ne ograničava prešutno: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating" (obradak se okreće brže od maksimuma za stezanje obratka; smanjite rpm alata ili navedite stvarnu nazivnu vrijednost stezne glave).
 
 **Držač.** Tijelo alata koji se drži na tokarskom stroju provjerava se pri svakom kretanju u odnosu na pripremak kakav je u tom trenutku; materijal smije dodirivati samo rezni dio.
 
@@ -53,7 +53,7 @@ Plava prikazuje hod operacije; isprekidana narandžasta prikazuje prilaz i odmic
 - [struganje/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-facing" /> }} ![Bočni prikaz radijalnih prolaza pri čeonom struganju kraja rotirajuće šipke.](../../../operation-paths.svg#Facing)
+{{ <icon name="op-facing" /> }} ![Bočni pogled na radijalne prolaze pri čeonom struganju kraja rotirajuće šipke.](../../../operation-paths.svg#Facing)
 
 **Namjena:** čeono struganje kraja šipke okomito na osu, s postupnim ulaskom od vrha dijela do ravni čeonog struganja. Odaberite ga da očistite kraj prije obrade profila; vrsta za profil struže duž šipke, a ne preko njenog kraja.
 
@@ -76,7 +76,7 @@ Dubina rezanja mora ostati manja od dvostrukog poluprečnika vrha pločice, ina�
 - [struganje/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-profile-rough" /> }} ![Bočni prikaz uzastopnih prolaza grube obrade izvan struganog profila.](../../../operation-paths.svg#ProfileRough)
+{{ <icon name="op-profile-rough" /> }} ![Bočni pogled na uzastopne prolaze grube obrade izvan struganog profila.](../../../operation-paths.svg#ProfileRough)
 
 **Namjena:** gruba obrada vanjskog profila niz ljestvicu radijalnih stepenica, uz ostavljanje tankog sloja materijala za prolaz fine obrade. Odaberite je prije fine obrade profila; za grubu i završnu obradu u jednoj operaciji odaberite višeprolaznu obradu.
 
@@ -102,7 +102,7 @@ Gruba obrada profila prihvata rotacioni dio s konusom i okomitim ramenima. Gener
 - [struganje/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-profile-finish" /> }} ![Bočni prikaz jednog prolaza završne obrade duž struganog profila.](../../../operation-paths.svg#ProfileFinish)
+{{ <icon name="op-profile-finish" /> }} ![Bočni pogled na jedan prolaz završne obrade duž struganog profila.](../../../operation-paths.svg#ProfileFinish)
 
 **Namjena:** jedan prolaz vrha pločice duž gotovog profila. Odaberite je nakon grube obrade profila (ili nakon pripremka koji je već blizu konačnog oblika).
 
@@ -124,9 +124,9 @@ Nema dubine rezanja po slojevima: obrazac kretanja je jedan prolaz.
 - [struganje/žlijeb, odsijecanje (groove-part-off)](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/groove-part-off)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-groove-rough" /> }} ![Bočni prikaz uzastopnih poniranja noža preko žlijeba.](../../../operation-paths.svg#GrooveRough)
+{{ <icon name="op-groove-rough" /> }} ![Bočni pogled na uzastopna poniranja noža preko žlijeba.](../../../operation-paths.svg#GrooveRough)
 
-**Namjena:** izrada žlijeba nožem za urezivanje žljebova, ulazak po ulazak, uz ostavljanje tankog sloja materijala na zidovima i dnu. Odaberite je umjesto grube obrade profila kada je profil podrezan (žlijeb koji pločica s vrhom alata ne može dosegnuti); završite finom obradom žlijeba.
+**Namjena:** izrada žlijeba nožem za urezivanje žljebova, ulazak po ulazak, uz ostavljanje tankog sloja materijala na stijenkama i dnu. Odaberite je umjesto grube obrade profila kada je profil podrezan (žlijeb koji pločica s vrhom alata ne može dosegnuti); završite finom obradom žlijeba.
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
@@ -149,7 +149,7 @@ Nema dubine rezanja po slojevima: obrazac kretanja je jedan prolaz.
 - [struganje/žlijeb, odsijecanje (groove-part-off)](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/groove-part-off)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-groove-finish" /> }} ![Bočni prikaz poniranja noža do gotovog dna žlijeba.](../../../operation-paths.svg#GrooveFinish)
+{{ <icon name="op-groove-finish" /> }} ![Bočni pogled na poniranja noža do gotovog dna žlijeba.](../../../operation-paths.svg#GrooveFinish)
 
 **Namjena:** jedan ulazak po središnjem položaju do dna žlijeba, bez dodatka za obradu. Odaberite je nakon grube obrade žlijeba.
 
@@ -170,7 +170,7 @@ Nema dubine rezanja po slojevima: obrazac kretanja je jedan prolaz.
 - [struganje/žlijeb, odsijecanje (groove-part-off)](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/groove-part-off)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-part-off" /> }} ![Bočni prikaz jedne radijalne putanje odsijecanja prema osi vretena.](../../../operation-paths.svg#Part)
+{{ <icon name="op-part-off" /> }} ![Bočni pogled na jednu radijalnu putanju odsijecanja prema osi vretena.](../../../operation-paths.svg#Part)
 
 **Namjena:** odsijecanje gotovog dijela sa šipke nožem za urezivanje žljebova, na ravni odsijecanja. Ljestvica stepenica spušta se kroz cijelu visinu šipke, a posljednja stepenica dovodi vrh alata na osu. Odaberite ga posljednjeg.
 
@@ -188,7 +188,7 @@ Nema dubine rezanja po slojevima: obrazac kretanja je jedan prolaz.
 
 **The part is** određuje koji je komad gotov dio. **Cut-off piece** zadržava komad odsječen sa slobodnog kraja. **Chuck piece** zadržava komad u steznoj glavi i odsijeca patrljak sa slobodnog kraja. Cijela širina reza ostaje na otpadnoj strani ravni odsijecanja.
 
-**Back stock** pomjera cijelu širinu reza od ravni odsijecanja. Dio na svojoj čeonoj površini zadržava toliko materijala za kasnije čeono struganje. Vrijednost nula postavlja bočnu stranu noža na tu ravan.
+**Back stock** pomjera cijelu širinu reza od ravni odsijecanja. Dio na svojoj čeonoj površini zadržava toliko materijala za kasniji prolaz čeonog struganja. Vrijednost nula postavlja bočnu stranu noža na tu ravan.
 
 Kartica Bar feeder ne oblikuje nijednu putanju alata: ona određuje koje signale postprocesirani program daje oko reza. **Transfer to sub-spindle** se odbija na provjeri programa na mašini koja nema navedeno drugo vreteno. Uz **Probe budget** postprocesor upisuje mjerenje gotovog dijela i zaustavlja postprocesiranje kada materijal stoji iznad modela više od te vrijednosti.
 
@@ -323,9 +323,9 @@ Nema dubine koju treba zadati: određuje je model, a zaobljenost dolazi od alata
 - [turning/bushing](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/bushing)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-boring-turning" /> }} ![Bočni pogled na nož za unutrašnju obradu koji prati zid postojeće rupe.](../../../operation-paths.svg#BoringTurning)
+{{ <icon name="op-boring-turning" /> }} ![Bočni pogled na nož za unutrašnju obradu koji prati stijenku postojeće rupe.](../../../operation-paths.svg#BoringTurning)
 
-**Namjena:** struganje unutrašnjeg zida rupe koju dio već ima, nožem za unutrašnju obradu koji vrhom prati zid. Odaberite ovu operaciju za unutrašnji prečnik koji model ima; gdje je model pun na osi, ona odbija, jer izbušivanje ne obavlja bušenje.
+**Namjena:** struganje unutrašnje stijenke rupe koju dio već ima, nožem za unutrašnju obradu koji vrhom prati stijenku. Odaberite ovu operaciju za unutrašnji prečnik koji model ima; gdje je model pun na osi, ona odbija, jer izbušivanje ne obavlja bušenje.
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
@@ -335,7 +335,7 @@ Nema dubine koju treba zadati: određuje je model, a zaobljenost dolazi od alata
 
 Mjera koju provrt drži proizlazi iz poluprečnika vrha noža za unutrašnju obradu, zadanog na alatu.
 
-**Česta odbijanja:** "nothing to bore - no hole's air stands open in the window: at station ... the axis is solid metal, and drilling is not this op's promise" (nema se šta izbušivati - u prozoru nema otvorenog prostora rupe: na toj poziciji na osi je puni metal, a bušenje nije zadatak ove operacije za provrt); "the window's bottom stands within the nose's reach of the hole's floor ..." (dno prozora je unutar dosega vrha alata od dna rupe); "the window's top stands within the nose's reach of a ceiling ... lower top Z to at most ..." (vrh prozora je unutar dosega vrha alata od gornje površine - spustite gornji Z na zadanu vrijednost ili niže); "nothing to bore - the window holds no wall off the axis" (nema se šta izbušivati - prozor ne sadrži nijedan zid izvan ose).
+**Česta odbijanja:** "nothing to bore - no hole's air stands open in the window: at station ... the axis is solid metal, and drilling is not this op's promise" (nema se šta izbušivati - u prozoru nema otvorenog prostora rupe: na toj poziciji na osi je puni metal, a bušenje nije zadatak ove operacije za provrt); "the window's bottom stands within the nose's reach of the hole's floor ..." (dno prozora je unutar dosega vrha alata od dna rupe); "the window's top stands within the nose's reach of a ceiling ... lower top Z to at most ..." (vrh prozora je unutar dosega vrha alata od gornje površine - spustite gornji Z na zadanu vrijednost ili niže); "nothing to bore - the window holds no wall off the axis" (nema se šta izbušivati - prozor ne sadrži nijednu stijenku izvan ose).
 
 ---
 

@@ -1,0 +1,13 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for ro on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+34	condition	ro	regim de așchiere	RO-UTPRESS-RADU-2019 section Procesul tehnologic de frezare	cutting data in milling, not EDM settings
+36	lead	ro	pasul elicei	RO-TUIASI-MIHAILIDE-2013 PDF p. 20	helix lead of a twist drill flute, not of a thread
+42	rest	ro	adaos de prelucrare	RO-UPB-FIERA-2015 p. 5	finishing allowance left on purpose
+45	roll	ro	rulare	RO-UTPRESS-RADU-2019 section Frezarea danturilor cilindrice prin rulare	generating (hobbing) of gears
+51	boss	ro	proeminență	RO-UTPRESS-SZABO-2026 p. 30	spherical bulge made by the Dome feature
+68	datum	ro	punct de referință al mașinii	RO-HEIDENHAIN-TNC620-ISO-2018 p. 205	machine reference position
+420	edge gate	ro	injectare laterală	RO-UORADEA-UNGUR-2005 PDF p. 2	injection off the mould axis, not a gate in the side of the part
+424	pin gate	ro	injectare punctiformă	RO-UORADEA-HARAGAS-2006 PDF p. 2	point injection through a nozzle; the way of injecting, not the gate
+555	assist gas	ro	gaz de proces	RO-TRUMPF-DEBITARE section Debitare prin sublimare	process gas in sublimation cutting, shields only
+561	slug	ro	pastilă	RO-UPB-FIERA-2015 p. 3	forming insert of a mould
+561	slug	ro	deșeu	RO-TRUMPF-BOBINE PDF p. 2	sheet scrap in general, not the piece from one contour

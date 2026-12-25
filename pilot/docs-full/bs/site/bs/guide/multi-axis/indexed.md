@@ -17,7 +17,7 @@ CamCraft ima jednu kontrolu za obje vrste: grupu **Tilted plane (3+2)** u planar
 ## Podešavanje
 
 1. Učitajte datoteku s opisom mašine koja ima potrebnu obrtnu osu (pogledajte [spisak isporučenih datoteka](@/guide/multi-axis/_index.md)).
-2. Dodajte planarnu operaciju. Zakretanje prihvataju: Face, 2D Contour, 2D Pocket (džep), Slot (žlijeb), Trace, 2D Adaptive, Offset 2D, Engrave (graviranje), 2D Chamfer i Circular. Bušenje, 3D i višeosne operacije, struganje, Trochoidal Slot (trohoidni žlijeb), Probe i Plasma nemaju tu mogućnost.
+2. Dodajte planarnu operaciju. Zakretanje prihvataju: Face, 2D Contour, 2D Pocket (džep), Slot (kanal), Trace, 2D Adaptive, Offset 2D, Engrave (graviranje), 2D Chamfer i Circular. Bušenje, 3D i višeosne operacije, struganje, Trochoidal Slot (trohoidni kanal), Probe i Plasma nemaju tu mogućnost.
 3. U njenim svojstvima označite **Tilted plane (3+2)**. Zadajte **Tool axis A** i **Tool axis B** (u stepenima) i **Plane origin** X, Y i Z (tačka u kojoj je usidrena ravan u kojoj se izvodi rez, u mm u globalnom sistemu). A je pri kreiranju komande ograničen na -90..90, a B na -180..180; sve ostalo se odbija. C je prepušten mašini.
 4. Svako kretanje operacije zadržava taj jedan položaj. Odabiri, odmaci i granice operacije očitavaju se u zakrenutoj ravni, s vlastitim X i Y te ravni.
 
@@ -25,9 +25,9 @@ Svaka operacija nosi vlastito zakretanje, pa jedna postavka može sadržavati vi
 
 **3+1** je zakretanje sa zadanim A i s B na nuli, na mašini s jednim obrtnim stolom ose A (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** zadaje i A i B na mašini s dvije obrtne ose (`tilthead.mch`).
 
-## Nulta tačka obratka pri svakom indeksu
+## Nulta tačka radnog predmeta pri svakom indeksu
 
-Na mašini s obrtnim stolom, nulta tačka obratka postavlja se u koordinatnom okviru postavke, a indeksirani postprocesor okreće sto oko središnje linije obrtne ose. `tormach.cps` i `haas.cps` ispisuju svoju zakrenutu putanju u indeksiranom okviru, pa Y0 i Z0 nulte tačke obratka moraju ležati na središnjoj liniji ose A; svaki od njih to navodi u napomeni kod prvog indeksa. Provjera zamaha pri indeksiranju polazi od iste pretpostavke: ishodište koordinatnog sistema obratka (WCS) nalazi se na liniji obrtne ose. Postavka čije je ishodište koordinatnog sistema obratka na drugom mjestu (prva strana s nultom tačkom na vrhu pripremka) navodi koliko je ishodište udaljeno od tačke obrtanja, a provjera mjeri odatle ([Zamah pri indeksiranju](@/guide/multi-axis/checks.md#index-swing)).
+Na mašini s obrtnim stolom, nulta tačka radnog predmeta postavlja se u koordinatnom okviru postavke, a indeksirani postprocesor okreće sto oko središnje linije obrtne ose. `tormach.cps` i `haas.cps` ispisuju svoju zakrenutu putanju u indeksiranom okviru, pa Y0 i Z0 nulte tačke radnog predmeta moraju ležati na središnjoj liniji ose A; svaki od njih to navodi u napomeni kod prvog indeksa. Provjera zamaha pri indeksiranju polazi od iste pretpostavke: koordinatni početak WCS-a nalazi se na liniji obrtne ose. Postavka čiji je koordinatni početak WCS-a na drugom mjestu (prva strana s nultom tačkom na vrhu pripremka) navodi koliko je koordinatni početak udaljen od tačke obrtanja, a provjera mjeri odatle ([Zamah pri indeksiranju](@/guide/multi-axis/checks.md#index-swing)).
 
 Kako se indeks ispisuje u NC programu zavisi od postprocesora:
 
@@ -39,7 +39,7 @@ Kako se indeks ispisuje u NC programu zavisi od postprocesora:
 
 ## DXF u 3+2 postavci
 
-Kada druga postavka preuzme pripremak iz modela i okrene ga poravnanjem dijela (na primjer A -90), stara gornja površina pripremka stoji bočno. `import_dxf` u toj postavci polaže profil na vlastitu gornju ravan postavke: visina je najveći Z okrenutog pripremka u koordinatnom okviru postavke, a to je vrh pripremka koji prikazuje `get_job`. Ravan mora biti ravno položena u okviru postavke, pa je okretanje samo oko Z. XY ishodište i okretanje oko Z su oni koje je pripremak imao prije poravnanja, pa poravnanje ne pomjera profil. Pripremak iz modela koji je zakrenut bez poravnanja koje objašnjava to zakretanje, kao i pripremak bez konačnog vrha, odbijaju se, uz navođenje po imenu. `import_svg`, `insert_text` i `insert_outline_text` navode isti razlog kada pripremak nema ravan vrh. Uspravan pripremak i svaka obična 3-osna postavka zadržavaju svoj položaj.
+Kada druga postavka preuzme pripremak iz modela i okrene ga poravnanjem dijela (na primjer A -90), stara gornja površina pripremka stoji bočno. `import_dxf` u toj postavci polaže profil na vlastitu gornju ravan postavke: visina je najveći Z okrenutog pripremka u koordinatnom okviru postavke, a to je vrh pripremka koji prikazuje `get_job`. Ravan mora biti ravno položena u okviru postavke, pa je okretanje samo oko Z. XY koordinatni početak i okretanje oko Z su oni koje je pripremak imao prije poravnanja, pa poravnanje ne pomjera profil. Pripremak iz modela koji je zakrenut bez poravnanja koje objašnjava to zakretanje, kao i pripremak bez konačnog vrha, odbijaju se, uz navođenje po imenu. `import_svg`, `insert_text` i `insert_outline_text` navode isti razlog kada pripremak nema ravan vrh. Uspravan pripremak i svaka obična 3-osna postavka zadržavaju svoj položaj.
 
 ## Šta se provjerava
 
@@ -50,19 +50,19 @@ Kada druga postavka preuzme pripremak iz modela i okrene ga poravnanjem dijela (
 
 ![Nesiguran primjer indeksiranog čeonog glodanja u CamCraftu s upozorenjima o zasijecanju iznad pravougaonog obratka](../../../images/guide/op-indexed-3plus2.png)
 
-**Nesiguran primjer. Nemojte pokretati postprocesor niti obrađivati.** Snimak ekrana prikazuje raniju putanju za `Indexed Face1` u `examples/guide-multiaxis.camproj`. Prikazuje **30 upozorenja o zasijecanju** na mjestima gdje rezni alat zadire u zaštićenu površinu završne obrade i **1 upozorenje o preniskom prvom brzom prelazu**. Nakon izmjene alata, prvi brzi prelaz može proći preko bilo kojeg dijela pripremka. Na snimku ekrana najviši ugao je na 11.114 mm duž zakrenute ose alata od ishodišta ravni, a sigurnosna visina je samo 10 mm duž te ose.
+**Nesiguran primjer. Nemojte pokretati postprocesor niti obrađivati.** Snimak ekrana prikazuje raniju putanju za `Indexed Face1` u `examples/guide-multiaxis.camproj`. Prikazuje **30 upozorenja o zasijecanju** na mjestima gdje rezni alat zadire u zaštićenu površinu završne obrade i **1 upozorenje o preniskom prvom brzom prelazu**. Nakon izmjene alata, prvi brzi prelaz može proći preko bilo kojeg dijela pripremka. Na snimku ekrana najviši ugao je na 11.114 mm duž zakrenute ose alata od koordinatnog početka ravni, a sigurnosna visina je samo 10 mm duž te ose.
 
 Sačuvana operacija sada postavlja sigurnosnu visinu na 34 mm, a Top Z na 30 mm, uz dubinu rezanja po prolazu od 1.5 mm. U visinskoj referenci operacije, najviši ugao pripremka nalazi se na 31.114 mm. Prvi rez uklanja najviše 1.114 mm pripremka, a sigurnosna visina je iznad tog ugla. Ponovo generisana putanja i dalje ima **51 upozorenje o zasijecanju** na mjestima gdje prelazi preko zaštićene površine završne obrade. Postprocesor odbija projekat dok ta upozorenja postoje.
 
-Za postavku za obradu, postavite sigurnosnu visinu iznad pripremka i svih steznih naprava. Poravnajte zakrenutu ravan i njeno ishodište sa željenim licem, zatim ispravite dubinu koju dostiže rez i granicu rezanja tako da rezni alat ne zahvata zaštićeni gotovi model. Ponovo generišite putanju alata i provjerite da nema upozorenja o zasijecanju ili sudaru prije pokretanja postprocesora ili obrade. Program sa zakrenutim položajem koji simulacija pripremka prijavljuje kao "not judged" (nije ocijenjen) nije prošao sigurnosnu provjeru. Pogledajte [Provjere](@/guide/multi-axis/checks.md).
+Za postavku za obradu, postavite sigurnosnu visinu iznad pripremka i svih steznih naprava. Poravnajte zakrenutu ravan i njen koordinatni početak sa željenim licem, zatim ispravite dubinu koju dostiže rez i granicu rezanja tako da rezni alat ne zahvata zaštićeni gotovi model. Ponovo generišite putanju alata i provjerite da nema upozorenja o zasijecanju ili sudaru prije pokretanja postprocesora ili obrade. Program sa zakrenutim položajem koji simulacija pripremka prijavljuje kao "not judged" (nije ocijenjen) nije prošao sigurnosnu provjeru. Pogledajte [Provjere](@/guide/multi-axis/checks.md).
 
 ## Postupak: blok s tri strane, 3+1
 
 Na mašini s obrtnim stolom ose A (na primjer, datoteka za Tormach microARC 4).
 
-1. Stegnite blok na obrtnoj osi i postavite nultu tačku obratka na njenu središnju liniju.
+1. Stegnite blok na obrtnoj osi i postavite nultu tačku radnog predmeta na njenu središnju liniju.
 2. Operacija 1: 2D Pocket (džep) ili Face na gornjoj strani, bez zakretanja (A0).
-3. Operacija 2: kopirajte je, označite **Tilted plane (3+2)**, A = 90, B = 0, i postavite Plane origin (ishodište ravni) u tačku na tom licu.
+3. Operacija 2: kopirajte je, označite **Tilted plane (3+2)**, A = 90, B = 0, i postavite Plane origin (koordinatni početak ravni) u tačku na tom licu.
 4. Operacija 3: isto, s A = -90.
 5. Izvršite svaku operaciju, a zatim pokrenite postprocesor.
 
@@ -70,7 +70,7 @@ Na stolu s jednom osom A, ova opcija za nagnutu ravan dostiže uglove A od -90 d
 
 ## Postupak: kosa rupa, 3+2
 
-CamCraft operacija Drill nema zakretanje, pa se rupa koja nije vertikalna izrađuje rezom po krugu: na mašini s glavom za zakretanje dodajte operaciju **Circular** (kružni džep oko zadanog centra i radijusa), označite **Tilted plane (3+2)**, postavite A i B tako da se osa alata pruža duž rupe, postavite ishodište ravni u tačku ulaza u rupu i zadajte dubinu. Ciklus bušenja pod uglom nije implementiran.
+CamCraft operacija Drill nema zakretanje, pa se rupa koja nije vertikalna izrađuje rezom po krugu: na mašini s glavom za zakretanje dodajte operaciju **Circular** (kružni džep oko zadanog centra i radijusa), označite **Tilted plane (3+2)**, postavite A i B tako da se osa alata pruža duž rupe, postavite koordinatni početak ravni u tačku ulaza u rupu i zadajte dubinu. Ciklus bušenja pod uglom nije implementiran.
 
 ## Nije implementirano
 

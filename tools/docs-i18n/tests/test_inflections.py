@@ -17,6 +17,10 @@ RIGHT = [
     ('nl', 'frees', 'vlakfrezen en vingerfrezen'),
     ('nl', 'buis', 'ronde buizen'),
     ('nl', 'frezen', 'Freesbewerkingen worden geweigerd'),
+    ('nl', 'frezen', 'dicht bij een freesbaan', 'op elk freesniveau', 'wordt gefreesd'),
+    ('nl', 'verspanen', 'voordat er iets wordt verspaand', 'de zijkant verspaant'),
+    ('nl', 'nabewerken', 'Rotary Parallel bewerkt het hele model na, ook de kopvlakken.', 'de wand is nabewerkt'),
+    ('nl', 'voorbewerken', 'Om voor te bewerken met dezelfde gangen', 'een voorbewerkingsgang'),
     ('nl', 'doorsteken', 'Doorsteektijd'),
     ('nl', 'terugtrekken', 'de boor wordt teruggetrokken', 'de boor trekt terug tot de veiligheidsafstand',
      'de terugtrekhoogte'),
@@ -59,6 +63,9 @@ WRONG = [
     ('nl', 'snijden', 'het ongesneden materiaal'),
     ('nl', 'insteken', 'De frees steekt uit de houder in de spil.', 'De waarde staat in de tabel in mm'),
     ('nl', 'dikke plaat', 'afzonderlijke platen'),
+    ('nl', 'verspanen', 'de opspanning', 'spanen'),
+    ('nl', 'nabewerken', 'De frees bewerkt het stuk na elke wissel van gereedschap.', 'een nieuwe bewerking'),
+    ('nl', 'voorbewerken', 'De machine bewerkt het stuk.'),
     ('de', 'Anfahrweg', 'Zu- und Abfahrweg', 'An- und Verkauf'),
     ('de', 'Eintauchen', 'Das Werkzeug taucht in ein Bad'),
     ('de', 'Schneiden', 'die Schnittansicht zeigt'),
@@ -101,8 +108,8 @@ class Inflections(unittest.TestCase):
     def test_with_the_glossary_of_the_repository(self):
         """The word of the issue, and a wrong term in the same sentence."""
         g = Glossary(FOLDER, 'nl')
-        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Spanen uit diepe sneden afvoeren', []), [])
-        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Krullen uit diepe sneden afvoeren', []), ['chip'])
+        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Spanen uit diepe gangen afvoeren', []), [])
+        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Krullen uit diepe gangen afvoeren', []), ['chip'])
         g = Glossary(FOLDER, 'ru')
         self.assertEqual(g.violations('centred on the B axis', 'по центру оси B', []), [])
         self.assertEqual(g.violations('centred on the B axis', 'по центру вала B', []), ['axis'])

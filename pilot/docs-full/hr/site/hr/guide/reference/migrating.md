@@ -159,7 +159,7 @@ Nakon uvoza usporedite nekoliko alata sa svojom tablicom s podacima o alatima: p
 
 Izradak unesite pomoću **File > Model**. STEP je preporučeni format; prihvaćaju se i mreže STL i OBJ. Model se sprema u milimetrima. STEP datoteka koja deklarira inče čita se u inčima i prikazuje u milimetrima, stoga provjerite jednu poznatu kotu prema svojem crtežu: ako odstupa 25.4 puta, ispravite datoteku prije nego što nastavite.
 
-STEP model pretvara se u mrežu trokuta. Granica za tu mrežu je ograničenje broja STEP faceta, prema zadanim postavkama 30 milijuna trokuta. Model prevelik za to ograničenje uvozi se reduciran, a CamCraft navodi koliko su točno aproksimirane njegove plohe: provjere prema njemu su strože, a operacije na modelu koji je pregrub za provjeru odbijaju se pri postprocesiranju. Da biste to otklonili, uvezite ga ponovno s većim ograničenjem: prije uvoza postavite **STEP facet budget (next import)** na stranici modela ili ga zadajte iz skripte, `cam.import(path, name, facetBudget)`. U oba slučaja prihvaća vrijednosti od 1 000 do 60 000 000.
+STEP model pretvara se u mrežu trokuta. Granica za tu mrežu je ograničenje broja STEP faceta, prema zadanim postavkama 30 milijuna trokuta. Model prevelik za to ograničenje uvozi se reduciran, a CamCraft navodi koliko su točno aproksimirane njegove površine: provjere prema njemu su strože, a operacije na modelu koji je pregrub za provjeru odbijaju se pri postprocesiranju. Da biste to otklonili, uvezite ga ponovno s većim ograničenjem: prije uvoza postavite **STEP facet budget (next import)** na stranici modela ili ga zadajte iz skripte, `cam.import(path, name, facetBudget)`. U oba slučaja prihvaća vrijednosti od 1 000 do 60 000 000.
 
 ## Strojevi i postprocesori
 

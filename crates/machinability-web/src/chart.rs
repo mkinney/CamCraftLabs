@@ -279,7 +279,7 @@ impl Chart for GenericChart<'_> {
         } else {
             (su, sv)
         };
-        let step = |n: usize, span: f64| (n > 1).then(|| span / n as f64);
+        let step = |n: usize, span: f64| (n > 1).then_some(span / n as f64);
         Layout {
             su,
             sv,

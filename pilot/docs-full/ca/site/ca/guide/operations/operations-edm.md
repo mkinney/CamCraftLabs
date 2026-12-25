@@ -53,7 +53,7 @@ Encara no hi ha cap cas al catàleg.
 
 **Per a:** tallar un perfil passant a la peça amb un fil vertical o inclinat. Una **matriu** conserva l'obertura (el fil va per dins del perfil i el retall cau); un **punxó** conserva la peça (el fil va per fora del perfil). El tall comença en un forat previ, fa una entrada recta fins a la trajectòria, fa una volta al perfil en sentit antihorari i fa la sortida tornant per on ha vingut.
 
-**Seleccions:** l'únic perfil tancat que s'ha de tallar, a la pestanya Geometry. Sense cap selecció, talla la silueta passant del model, que llavors ha de ser un sol contorn. Un tronçat obert fa servir un tram obert que arriba a la vora del material en brut per tots dos extrems i el costat **Left** o **Right**. **Run-out clearance** indica fins on queden el punt d'enfilat i el final del recorregut més enllà del material en brut.
+**Seleccions:** l'únic perfil tancat que s'ha de tallar, a la pestanya Geometry. Sense cap selecció, talla la silueta passant del model, que llavors ha de ser un sol contorn. Un tronçat obert fa servir un tram obert que arriba a la vora de la peça en brut per tots dos extrems i el costat **Left** o **Right**. **Run-out clearance** indica fins on queden el punt d'enfilat i el final del recorregut més enllà de la peça en brut.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
@@ -75,7 +75,7 @@ No hi ha cap pestanya d'entrada i sortida (Lead in / Lead out) ni cap pestanya d
 
 **Abast de les guies.** Una peça que té l'origen a la part inferior de la peça passa pel postprocessador quan la guia inferior és a Z0. La comprovació de l'abast de les guies no interpreta l'error d'arrodoniment de coma flotant com una separació, i els seus missatges no escriuen mai "-0.000".
 
-**Forat previ.** Escriviu-ne la X i la Y; no se selecciona a la finestra gràfica. En una matriu és un forat al retall, dins del perfil; en un punxó és un forat o la vora del material en brut, fora del perfil. En qualsevol cas, ha de quedar separat del perfil més que el desplaçament del solc de tall.
+**Forat previ.** Escriviu-ne la X i la Y; no se selecciona a la finestra gràfica. En una matriu és un forat al retall, dins del perfil; en un punxó és un forat o la vora de la peça en brut, fora del perfil. En qualsevol cas, ha de quedar separat del perfil més que el desplaçament del solc de tall.
 
 **Alçades.** Una passada passant per la peça. El perfil es llegeix a la part superior i la trajectòria es programa al pla inferior; la part inferior ha de quedar per sota de la superior.
 
@@ -103,15 +103,15 @@ La nota també indica les osques estretes: una osca poc profunda o una ranura m�
 
 ## Agie Wire EDM (AgieVision)
 
-Munteu la **AGIECUT Classic 2S (template)** i configureu-la per a la màquina instal·lada. A la configuració **EDM** de la màquina, afegiu la condició de desbast `AGIE_QN2` per a acer per a treball en fred (material 0001) i fil Berco Cut de 0.25 mm. Establiu el gap de previsualització a 0.005 mm. Utilitzeu material en brut rectangular dins de l'abast XY de 350 × 250 mm, amb el primer origen de peça, sense rotació, a la cara superior del material en brut. El gap de previsualització situa el fil a CamCraft. El control numèric utilitza la seva pròpia tecnologia per desplaçar el contorn nominal.
+Munteu la **AGIECUT Classic 2S (template)** i configureu-la per a la màquina instal·lada. A la configuració **EDM** de la màquina, afegiu la condició de desbast `AGIE_QN2` per a acer per a treball en fred (material 0001) i fil Berco Cut de 0.25 mm. Establiu el gap de previsualització a 0.005 mm. Utilitzeu una peça en brut rectangular dins de l'abast XY de 350 × 250 mm, amb el primer origen de peça, sense rotació, a la cara superior de la peça en brut. El gap de previsualització situa el fil a CamCraft. El control numèric utilitza la seva pròpia tecnologia per desplaçar el contorn nominal.
 
 Genereu un **Wire Contour** vertical i seleccioneu **Agie Wire EDM (AgieVision)** a **Post**. Trieu **One program** i un directori de tasca nou. Establiu **Separation cut length (mm)** a 1.0 per als talls tancats i a 0 per a un tronçat obert. La tasca s'obre amb zero passos d'erosió. Mantingueu junts els seus fitxers ISO, SBR i SBL. Reviseu la qualitat efectiva i assigneu la tecnologia TECCUT corresponent al control numèric. Comproveu el zero peça real, la cursa i els correctors a FORMALCHECK i GRAFICHECK abans de tallar. Als talls tancats, comproveu la separació i el suport de cada peça alliberada.
 
-### Gruix del material en brut i desplaçaments per a QN2
+### Gruix de la peça en brut i desplaçaments per a QN2
 
-Per a un punxó modelat, QN2 accepta els gruixos mesurats de material en brut que s'indiquen a continuació. La matriu, el tronçat recte, el grup de dos punxons i el punxó d'arcs DXF requereixen cadascun material en brut de 20 mm. Les cotes de la taula són en mil·límetres.
+Per a un punxó modelat, QN2 accepta els gruixos mesurats de peça en brut que s'indiquen a continuació. La matriu, el tronçat recte, el grup de dos punxons i el punxó d'arcs DXF requereixen cadascun una peça en brut de 20 mm. Les cotes de la taula són en mil·límetres.
 
-| Gruix del material en brut | Desbast | Repàs 1 | Repàs 2 | Repàs 3 |
+| Gruix de la peça en brut | Desbast | Repàs 1 | Repàs 2 | Repàs 3 |
 |---:|---:|---:|---:|---:|
 | 15 | 0.245 | 0.155 | 0.140 | 0.134 |
 | 20 | 0.245 | 0.155 | 0.140 | 0.134 |
@@ -122,7 +122,7 @@ CamCraft utilitza el desplaçament de desbast mesurat per al gruix seleccionat p
 
 ### Punxó modelat amb cantonades interiors
 
-Utilitzeu un sòlid tancat i vertical amb extrems plans als plans del material en brut. Seleccioneu el punxó complet i establiu **Side** a **Punch**. Confirmeu **Freed piece captured**. Situeu el forat d'enfilat complet de 2 mm a la part sobrant, dins del material en brut. L'entrada perpendicular necessita almenys 3 mm des del forat i almenys 3 mm de cara recta a cada costat del punt d'entrada.
+Utilitzeu un sòlid tancat i vertical amb extrems plans als plans de la peça en brut. Seleccioneu el punxó complet i establiu **Side** a **Punch**. Confirmeu **Freed piece captured**. Situeu el forat d'enfilat complet de 2 mm a la part sobrant, dins de la peça en brut. L'entrada perpendicular necessita almenys 3 mm des del forat i almenys 3 mm de cara recta a cada costat del punt d'entrada.
 
 Una osca cap endins es pot acceptar si el desplaçament de desbast arriba a cada cantonada nominal amb una desviació màxima de 0.002 mm. CamCraft també comprova que cada segment admeti l'ajust de les seves unions de cantonada i que el fil, en el seu recorregut, no toqui les cares no adjacents. Rebutja una osca massa tancada o un punxó sense una entrada lliure des d'una cara exterior.
 
@@ -130,25 +130,25 @@ Una osca cap endins es pot acceptar si el desplaçament de desbast arriba a cada
 
 A **Geometry**, seleccioneu tota la vora superior d'una obertura passant convexa en una placa vertical de 20 mm i establiu **Side** a **Die**. Confirmeu **Freed piece captured** quan l'estacada subjecti el retall interior. CamCraft comprova la vora seleccionada amb l'obertura en tota l'alçària i rebutja un fons cec, una vora incompleta o la vora exterior de la placa.
 
-Situeu tot el forat d'enfilat de 2 mm dins de l'obertura. L'entrada ha d'arribar a una paret recta des de l'interior de l'obertura sense tocar les altres parets. CamCraft comprova la placa que es conserva i l'abast de les cantonades amb el desplaçament de desbast de 0.245 mm. Una cantonada en angle recte no supera la comprovació d'abast. La tasca indica el costat de la matriu, de manera que el control numèric desplaça cap a l'interior de l'obertura.
+Situeu tot el forat d'enfilat de 2 mm dins de l'obertura. L'entrada ha d'arribar a una paret recta des de l'interior de l'obertura sense tocar les altres parets. CamCraft comprova la placa que es conserva i l'abast de les cantonades amb el desplaçament de desbast de 0.245 mm. Una cantonada a escaire no supera la comprovació d'abast. La tasca indica el costat de la matriu, de manera que el control numèric desplaça cap a l'interior de l'obertura.
 
 ### Tronçat obert recte
 
-A **Geometry**, seleccioneu una aresta recta, paral·lela a X o a Y, del sòlid conservat d'alçària completa que arribi a cares oposades del material en brut de 20 mm. Trieu **Left** o **Right** per situar el solc de tall al costat sobrant i desmarqueu **Start hole stated**. Establiu **Run-out clearance** a 3.6 mm com a màxim.
+A **Geometry**, seleccioneu una aresta recta, paral·lela a X o a Y, del sòlid conservat d'alçària completa que arribi a cares oposades de la peça en brut de 20 mm. Trieu **Left** o **Right** per situar el solc de tall al costat sobrant i desmarqueu **Start hole stated**. Establiu **Run-out clearance** a 3.6 mm com a màxim.
 
-A **Passes**, confirmeu **Both pieces clamped through all passes** i **Stock centered in installed XY travel**. El postprocessador prolonga el tall 4 mm fora del material, al buit, a cada extrem i situa un punt d'entrada i un punt de sortida diferents, tots dos desplaçats 3 mm cap al costat sobrant. Comprova les cantonades del material en brut i la cursa amb el desplaçament de desbast i el radi del fil. L'estacada registra el costat triat i dos punts finals fora del material, amb separació zero.
+A **Passes**, confirmeu **Both pieces clamped through all passes** i **Stock centered in installed XY travel**. El postprocessador prolonga el tall 4 mm fora del material, al buit, a cada extrem i situa un punt d'entrada i un punt de sortida diferents, tots dos desplaçats 3 mm cap al costat sobrant. Comprova les cantonades de la peça en brut i la cursa amb el desplaçament de desbast i el radi del fil. L'estacada registra el costat triat i dos punts finals fora del material, amb separació zero.
 
 ### Dos punxons en una tasca
 
-Utilitzeu dues operacions **Wire Contour** sobre el mateix material en brut de 20 mm i la mateixa estacada. Seleccioneu un punxó complet diferent per a cada operació. Utilitzeu el mateix fil i la mateixa condició QN2. Indiqueu el forat d'enfilat i confirmeu la retenció de cada punxó. Les zones de tall han de tenir una separació lliure al llarg de X o de Y. Cada zona inclou el punxó, el seu forat i la seva entrada, la cantonada de desbast més allunyada i el radi del fil. CamCraft rebutja tota la tasca si les zones no es poden separar al llarg de cap dels dos eixos.
+Utilitzeu dues operacions **Wire Contour** sobre la mateixa peça en brut de 20 mm i la mateixa estacada. Seleccioneu un punxó complet diferent per a cada operació. Utilitzeu el mateix fil i la mateixa condició QN2. Indiqueu el forat d'enfilat i confirmeu la retenció de cada punxó. Les zones de tall han de tenir una separació lliure al llarg de X o de Y. Cada zona inclou el punxó, el seu forat i la seva entrada, la cantonada de desbast més allunyada i el radi del fil. CamCraft rebutja tota la tasca si les zones no es poden separar al llarg de cap dels dos eixos.
 
 Utilitzeu un nom de tasca de fins a set lletres majúscules o dígits, que comenci per una lletra. La tasca té dos objectes ISO, un SBR i un SBL. Assigneu la tecnologia i comproveu la seqüència d'alliberament de cada treball al control numèric.
 
 ### Punxó DXF circular o en forma de pista
 
-Importeu un DXF, situeu-lo a la cara superior del material en brut i seleccioneu una cadena tancada a **Geometry** per a un **Punch** vertical retingut. Utilitzeu material en brut de 20 mm i QN2. Un cercle necessita un radi de 6 a 15 mm i una entrada radial horitzontal o vertical. Una forma de pista necessita dos semicercles tangents iguals i dos costats rectes paral·lels a X o a Y, cadascun d'almenys 6 mm de llargada. Situeu el forat almenys a 3 mm del perfil i entreu a la forma de pista per un costat recte, amb almenys 3 mm de paret recta a cada costat del punt d'entrada.
+Importeu un DXF, situeu-lo a la cara superior de la peça en brut i seleccioneu una cadena tancada a **Geometry** per a un **Punch** vertical retingut. Utilitzeu una peça en brut de 20 mm i QN2. Un cercle necessita un radi de 6 a 15 mm i una entrada radial horitzontal o vertical. Una forma de pista necessita dos semicercles tangents iguals i dos costats rectes paral·lels a X o a Y, cadascun d'almenys 6 mm de llargada. Situeu el forat almenys a 3 mm del perfil i entreu a la forma de pista per un costat recte, amb almenys 3 mm de paret recta a cada costat del punt d'entrada.
 
-El postprocessador requereix que els centres, els radis i els punts finals siguin a la quadrícula ISO de cinc decimals. Comprova que el tall de desbast no toqui la resta del dibuix i es mantingui dins del material en brut. La previsualització utilitza un polígon al voltant dels arcs. L'objecte ISO d'AgieVision escriu arcs `G03` nominals en sentit antihorari amb centres incrementals `I` i `J`.
+El postprocessador requereix que els centres, els radis i els punts finals siguin a la quadrícula ISO de cinc decimals. Comprova que el tall de desbast no toqui la resta del dibuix i es mantingui dins de la peça en brut. La previsualització utilitza un polígon al voltant dels arcs. L'objecte ISO d'AgieVision escriu arcs `G03` nominals en sentit antihorari amb centres incrementals `I` i `J`.
 
 ### Sol·licitar CCB035 per a un punxó
 
@@ -162,7 +162,7 @@ Per a un punxó poligonal tancat en acer de 40 mm amb fil Cobra Cut D de 0.25 mm
 
 ### Inspecció nominal per a Classic Cut 2S
 
-Utilitzeu **Setup → Post → Agie nominal inspection** per crear una estacada d'inspecció a partir d'una obertura DXF tancada. Utilitzeu un material en brut de referència de 10 mm amb el zero Z de peça a la cara superior i una eina de fil de 0.25 mm. Especifiqueu el centre d'un forat d'enfilat de 3 mm que càpiga sencer dins de l'obertura. Seleccioneu l'operació desada i utilitzeu **Export Agie inspection setup**.
+Utilitzeu **Setup → Post → Agie nominal inspection** per crear una estacada d'inspecció a partir d'una obertura DXF tancada. Utilitzeu una peça en brut de referència de 10 mm amb el zero Z de peça a la cara superior i una eina de fil de 0.25 mm. Especifiqueu el centre d'un forat d'enfilat de 3 mm que càpiga sencer dins de l'obertura. Seleccioneu l'operació desada i utilitzeu **Export Agie inspection setup**.
 
 L'exportació AgieVision conté la geometria nominal i zero passos de treball. Utilitzeu-la per inspeccionar la geometria al control numèric. Consulteu el [procediment d'exportació per a inspecció](@/guide/automate/mcp.md#agie-nominal-inspection) per veure les ordres de CLI i MCP i els missatges de comprovació del control numèric.
 
@@ -220,7 +220,7 @@ Una operació de penetració només munta un elèctrode de penetració, i cap al
 
 **Postprocessament.** El postprocessador "Sinker EDM (ISO)" serveix per a una màquina d'electroerosió per penetració, i és l'únic que ho fa: qualsevol altre postprocessador s'atura amb "... does not serve ..., a sinker EDM machine". Escriu ell mateix les paraules de moviment i pren tots els codis d'electroerosió de `edm.codes` del fitxer de la màquina: la paraula d'unitats (`metric` / `inch`), `pickup` (`{tool}`), `reference` (`{offset}`), `condition` (`{id}`), `depth` (`{z}`, opcionalment `{f}`) i `end`. Un codi que la màquina no indica atura el postprocessador amb un missatge que anomena el codi. Escriu un programa Sinker Burn recte i avanços laterals alineats amb un eix per a una operació Sinker Side Burn. Un avanç lateral ha de mantenir una Z constant i una velocitat d'avanç positiva. La màquina ha de proporcionar `edm.codes.side` amb `{x}`, `{y}`, `{z}` i `{f}`. Es rebutja un moviment lateral inferior a la resolució del programa. Una condició que `edm.conditions` de la màquina no enumera i una òrbita es rebutgen amb un missatge que les anomena. No s'ha provat en un control d'electroerosió real.
 
-**Verificació.** El veredicte del programa fa el tall del material en brut amb la cara de l'elèctrode, engrandida amb el gap, a cada moviment. Un elèctrode de cos fa servir el seu contorn real; un elèctrode rectangular fa servir la seva caixa. La vista del material en brut encara no dibuixa un elèctrode de penetració i ho indica: "the stock view has no sinker electrode atom yet - the program verdict (the column engine's box atom) judges the burn" (la vista del material en brut encara no té l'àtom d'elèctrode de penetració: el veredicte del programa, amb l'àtom de caixa del motor de columnes, avalua l'erosió).
+**Verificació.** El veredicte del programa fa el tall de la peça en brut amb la cara de l'elèctrode, engrandida amb el gap, a cada moviment. Un elèctrode de cos fa servir el seu contorn real; un elèctrode rectangular fa servir la seva caixa. La vista de la peça en brut encara no dibuixa un elèctrode de penetració i ho indica: "the stock view has no sinker electrode atom yet - the program verdict (the column engine's box atom) judges the burn" (la vista de la peça en brut encara no té l'àtom d'elèctrode de penetració: el veredicte del programa, amb l'àtom de caixa del motor de columnes, avalua l'erosió).
 
 ## Sinker Burn
 

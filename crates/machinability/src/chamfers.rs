@@ -189,5 +189,5 @@ fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
         sum += dot(n, d);
         w += len(n);
     }
-    (w > 0.0).then(|| sum / w)
+    (w > 0.0).then_some(sum / w)
 }

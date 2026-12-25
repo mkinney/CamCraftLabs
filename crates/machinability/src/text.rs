@@ -69,19 +69,168 @@ macro_rules! tr {
 }
 pub(crate) use tr;
 
-/// The id of the text for the number `n`. A language that needs more than these two forms has its
-/// rule in `findings::plural`.
+/// The texts that count of this crate, each as `(one, few, many, other)`. The `few` and `many`
+/// ids are only in the catalogs of the languages whose counts need them (CamCraftLabs#1106);
+/// tests/translations.rs refuses a counted English pair that is not here.
+const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "coolant.features.one",
+        "coolant.features.few",
+        "coolant.features.many",
+        "coolant.features.other",
+    ),
+    (
+        "draft.faces.one",
+        "draft.faces.few",
+        "draft.faces.many",
+        "draft.faces.other",
+    ),
+    (
+        "draft.sides.one",
+        "draft.sides.few",
+        "draft.sides.many",
+        "draft.sides.other",
+    ),
+    ("faces.one", "faces.few", "faces.many", "faces.other"),
+    (
+        "finish.bores.one",
+        "finish.bores.few",
+        "finish.bores.many",
+        "finish.bores.other",
+    ),
+    (
+        "finish.flats.one",
+        "finish.flats.few",
+        "finish.flats.many",
+        "finish.flats.other",
+    ),
+    (
+        "finish.shaped.one",
+        "finish.shaped.few",
+        "finish.shaped.many",
+        "finish.shaped.other",
+    ),
+    (
+        "harden.blind.what.one",
+        "harden.blind.what.few",
+        "harden.blind.what.many",
+        "harden.blind.what.other",
+    ),
+    (
+        "harden.edge.what.one",
+        "harden.edge.what.few",
+        "harden.edge.what.many",
+        "harden.edge.what.other",
+    ),
+    (
+        "harden.section.what.one",
+        "harden.section.what.few",
+        "harden.section.what.many",
+        "harden.section.what.other",
+    ),
+    (
+        "picture.closeup.one",
+        "picture.closeup.few",
+        "picture.closeup.many",
+        "picture.closeup.other",
+    ),
+    (
+        "picture.part.one",
+        "picture.part.few",
+        "picture.part.many",
+        "picture.part.other",
+    ),
+    (
+        "problems.in.one",
+        "problems.in.few",
+        "problems.in.many",
+        "problems.in.other",
+    ),
+    (
+        "problems.place.one",
+        "problems.place.few",
+        "problems.place.many",
+        "problems.place.other",
+    ),
+    (
+        "report.faces.one",
+        "report.faces.few",
+        "report.faces.many",
+        "report.faces.other",
+    ),
+    (
+        "report.setups.one",
+        "report.setups.few",
+        "report.setups.many",
+        "report.setups.other",
+    ),
+    (
+        "setups.sides.one",
+        "setups.sides.few",
+        "setups.sides.many",
+        "setups.sides.other",
+    ),
+    (
+        "sheet.corner.sharp.what.one",
+        "sheet.corner.sharp.what.few",
+        "sheet.corner.sharp.what.many",
+        "sheet.corner.sharp.what.other",
+    ),
+    (
+        "sheet.corner.what.one",
+        "sheet.corner.what.few",
+        "sheet.corner.what.many",
+        "sheet.corner.what.other",
+    ),
+    (
+        "sheet.measure.one",
+        "sheet.measure.few",
+        "sheet.measure.many",
+        "sheet.measure.other",
+    ),
+    (
+        "sheet.what.one",
+        "sheet.what.few",
+        "sheet.what.many",
+        "sheet.what.other",
+    ),
+    (
+        "summary.checks.one",
+        "summary.checks.few",
+        "summary.checks.many",
+        "summary.checks.other",
+    ),
+    (
+        "summary.setups.one",
+        "summary.setups.few",
+        "summary.setups.many",
+        "summary.setups.other",
+    ),
+    (
+        "tapped.holes.one",
+        "tapped.holes.few",
+        "tapped.holes.many",
+        "tapped.holes.other",
+    ),
+];
+
+/// The id of the text for the number `n`: the form of the language when its catalog holds it
+/// (`findings::plural`), else the `one` or `other` id of the caller. For a text that shows a list
+/// and not the number, see [`faces`].
 pub(crate) fn one_or(n: usize, one: &'static str, other: &'static str) -> &'static str {
-    if plural::is_one(language(), n) {
-        one
-    } else {
-        other
-    }
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
+    plural::pick(&CATALOGS, language(), n, forms)
 }
 
-/// `face 3` or `faces 3, 4`.
+/// `face 3` or `faces 3, 4`. The text shows the list and not its length, so 21 faces are plural
+/// here in every language: Russian says `21 грань`, but `грани 1, 2, ...`.
 pub(crate) fn faces(ids: &[String]) -> String {
-    let id = one_or(ids.len(), "faces.one", "faces.other");
+    let id = if plural::is_one(language(), ids.len()) {
+        "faces.one"
+    } else {
+        "faces.other"
+    };
     tr!(id, faces = ids.join(", "))
 }
 
@@ -123,3 +272,7 @@ pub fn f1(x: f64) -> String {
 pub fn f2(x: f64) -> String {
     format!("{x:.2}")
 }
+
+#[cfg(test)]
+#[path = "text_tests.rs"]
+mod tests;

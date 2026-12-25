@@ -17,7 +17,7 @@ CamCraft ten un só control para os dous tipos: o grupo **Tilted plane (3+2)** n
 ## Como configuralo
 
 1. Monte un ficheiro de datos da máquina co eixe xiratorio que precise (consulte a [lista dos incluídos](@/guide/multi-axis/_index.md)).
-2. Engada unha operación plana. Admiten a inclinación estas: Face, 2D Contour, 2D Pocket, Slot, Trace, 2D Adaptive, Offset 2D, Engrave, 2D Chamfer e Circular. O trade, as operacións 3D e multieixe, o torneado, Trochoidal Slot, Probe e Plasma non a admiten.
+2. Engada unha operación plana. Admiten a inclinación estas: Face, 2D Contour, 2D Pocket, Slot, Trace, 2D Adaptive, Offset 2D, Engrave, 2D Chamfer e Circular. O trade, as operacións 3D e multieixe, a torneadura, Trochoidal Slot, Probe e Plasma non a admiten.
 3. Nas súas propiedades, marque **Tilted plane (3+2)**. Estableza **Tool axis A** e **Tool axis B** (graos) e a **Plane origin** X, Y e Z (o punto no que se ancora o plano de corte, en mm do sistema global). A está limitado a -90..90 e B a -180..180 ao crear o comando; calquera outro valor rexéitase. C queda a cargo da máquina.
 4. Todos os movementos da operación manteñen esa única orientación. As seleccións, os desprazamentos e os límites da operación lense no plano inclinado, cos eixes X e Y propios do plano.
 
@@ -27,7 +27,7 @@ Cada operación leva a súa propia inclinación, polo que un só amarre pode con
 
 ## O cero peza en cada posición indexada
 
-Nunha máquina cun eixe xiratorio de mesa, o cero peza colócase no sistema de referencia do amarre, e o posprocesador indexado xira a mesa arredor da liña central do eixe xiratorio. `tormach.cps` e `haas.cps` escriben a súa traxectoria inclinada no sistema de referencia indexado, polo que Y0 e Z0 do cero peza deben estar sobre a liña central de A; cada un indícao nunha nota na primeira posición indexada. A comprobación do xiro ao indexar parte da mesma suposición: a orixe do WCS está sobre a liña do eixe xiratorio. Un amarre cuxa orixe do WCS está noutro lugar (un primeiro lado co cero peza na parte superior do bruto) indica a que distancia do pivote está a orixe, e a comprobación mide desde alí ([Xiro ao indexar](@/guide/multi-axis/checks.md#index-swing)).
+Nunha máquina cun eixe xiratorio de mesa, o cero peza colócase no sistema de referencia do amarre, e o posprocesador indexado xira a mesa arredor da liña central do eixe xiratorio. `tormach.cps` e `haas.cps` escriben a súa traxectoria inclinada no sistema de referencia indexado, polo que Y0 e Z0 do cero peza deben estar sobre a liña central de A; cada un indícao nunha nota na primeira posición indexada. A comprobación do xiro ao indexar parte da mesma suposición: a orixe do WCS está sobre a liña do eixe xiratorio. Un amarre cuxa orixe do WCS está noutro lugar (un primeiro lado co cero peza na parte superior da peza en bruto) indica a que distancia do pivote está a orixe, e a comprobación mide desde alí ([Xiro ao indexar](@/guide/multi-axis/checks.md#index-swing)).
 
 A forma en que se posprocesa unha posición indexada depende do posprocesador:
 
@@ -39,7 +39,7 @@ A forma en que se posprocesa unha posición indexada depende do posprocesador:
 
 ## Un DXF nun amarre 3+2
 
-Cando un segundo amarre toma o bruto do modelo e o xira cun aliñamento da peza (por exemplo A -90), a antiga cara superior do bruto queda de lado. `import_dxf` nese amarre coloca o perfil sobre o plano superior propio do amarre: a altura é a Z máis alta do bruto xirado no sistema de referencia do amarre, que é a parte superior do bruto que mostra `get_job`. O plano debe estar horizontal no sistema de referencia do amarre, de modo que o xiro é só arredor de Z. A orixe XY e o xiro arredor de Z son os do bruto antes do aliñamento, polo que o aliñamento non move o perfil. Un bruto de modelo que está inclinado sen un aliñamento que explique a inclinación, e un bruto sen unha parte superior finita, rexéitanse cunha mensaxe que os nomea. `import_svg`, `insert_text` e `insert_outline_text` indican o mesmo motivo cando o bruto non ten a parte superior plana. Un bruto en posición vertical e todos os amarres simples de 3 eixes conservan a súa colocación.
+Cando un segundo amarre toma a peza en bruto do modelo e a xira cun aliñamento da peza (por exemplo A -90), a antiga cara superior da peza en bruto queda de lado. `import_dxf` nese amarre coloca o perfil sobre o plano superior propio do amarre: a altura é a Z máis alta da peza en bruto xirada no sistema de referencia do amarre, que é a parte superior da peza en bruto que mostra `get_job`. O plano debe estar horizontal no sistema de referencia do amarre, de modo que o xiro é só arredor de Z. A orixe XY e o xiro arredor de Z son os da peza en bruto antes do aliñamento, polo que o aliñamento non move o perfil. Unha peza en bruto de modelo que está inclinada sen un aliñamento que explique a inclinación, e unha peza en bruto sen unha parte superior finita, rexéitanse cunha mensaxe que as nomea. `import_svg`, `insert_text` e `insert_outline_text` indican o mesmo motivo cando a peza en bruto non ten a parte superior plana. Unha peza en bruto en posición vertical e todos os amarres simples de 3 eixes conservan a súa colocación.
 
 ## Que se comproba
 
@@ -50,11 +50,11 @@ Cando un segundo amarre toma o bruto do modelo e o xira cun aliñamento da peza 
 
 ![Exemplo non seguro de planeado indexado en CamCraft con avisos de corte non desexado na peza sobre unha peza rectangular](../../../images/guide/op-indexed-3plus2.png)
 
-**Exemplo non seguro. Non o posprocese nin o mecanice.** A captura de pantalla mostra unha traxectoria anterior de `Indexed Face1` en `examples/guide-multiaxis.camproj`. Mostra **30 avisos de corte non desexado na peza** onde a ferramenta invade a superficie de acabado protexida e **1 aviso de primeiro desprazamento rápido baixo**. Despois dun cambio de ferramenta, o primeiro desprazamento rápido pode cruzar calquera parte do bruto. Na captura de pantalla, a esquina máis alta está a 11.114 mm da orixe do plano ao longo do eixe inclinado da ferramenta, e a altura de seguridade é de só 10 mm ao longo dese eixe.
+**Exemplo non seguro. Non o posprocese nin o mecanice.** A captura de pantalla mostra unha traxectoria anterior de `Indexed Face1` en `examples/guide-multiaxis.camproj`. Mostra **30 avisos de corte non desexado na peza** onde a ferramenta invade a superficie de acabado protexida e **1 aviso de primeiro desprazamento rápido baixo**. Despois dun cambio de ferramenta, o primeiro desprazamento rápido pode cruzar calquera parte da peza en bruto. Na captura de pantalla, a esquina máis alta está a 11.114 mm da orixe do plano ao longo do eixe inclinado da ferramenta, e a altura de seguridade é de só 10 mm ao longo dese eixe.
 
-A operación gardada establece agora a altura de seguridade en 34 mm e Top Z en 30 mm, cunha profundidade de pasada de 1.5 mm. Na referencia de alturas da operación, a esquina máis alta do bruto está a 31.114 mm. O primeiro corte elimina como máximo 1.114 mm de bruto, e a altura de seguridade está por riba desa esquina. A traxectoria rexenerada aínda ten **51 avisos de corte non desexado na peza** onde cruza a superficie de acabado protexida. O posprocesador rexeita o proxecto mentres estes avisos se manteñan.
+A operación gardada establece agora a altura de seguridade en 34 mm e Top Z en 30 mm, cunha profundidade de pasada de 1.5 mm. Na referencia de alturas da operación, a esquina máis alta da peza en bruto está a 31.114 mm. O primeiro corte elimina como máximo 1.114 mm de material en bruto, e a altura de seguridade está por riba desa esquina. A traxectoria rexenerada aínda ten **51 avisos de corte non desexado na peza** onde cruza a superficie de acabado protexida. O posprocesador rexeita o proxecto mentres estes avisos se manteñan.
 
-Nun amarre para mecanizar, estableza a altura de seguridade por riba do bruto e de todos os útiles de suxeición. Aliñe o plano inclinado e a súa orixe coa cara prevista, despois corrixa a profundidade de corte e o límite de corte para que a ferramenta non toque o modelo acabado protexido. Rexenere a traxectoria da ferramenta e verifique que non haxa avisos de corte non desexado na peza nin de colisión antes de posprocesar ou mecanizar. Un programa con orientación inclinada que a simulación do bruto marca como "not judged" (non avaliado) non superou unha comprobación de seguridade. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
+Nun amarre para mecanizar, estableza a altura de seguridade por riba da peza en bruto e de todos os útiles de suxeición. Aliñe o plano inclinado e a súa orixe coa cara prevista, despois corrixa a profundidade de corte e o límite de corte para que a ferramenta non toque o modelo acabado protexido. Rexenere a traxectoria da ferramenta e verifique que non haxa avisos de corte non desexado na peza nin de colisión antes de posprocesar ou mecanizar. Un programa con orientación inclinada que a simulación da peza en bruto marca como "not judged" (non avaliado) non superou unha comprobación de seguridade. Consulte [Comprobacións](@/guide/multi-axis/checks.md).
 
 ## Receita: un bloque de tres lados, 3+1
 
@@ -75,7 +75,7 @@ A operación Drill (tradeado) de CamCraft non admite inclinación, polo que un b
 ## Sen implementar
 
 - Ciclos de tradeado inclinados.
-- A avaliación dun programa inclinado na simulación do bruto: dun programa con orientación inclinada infórmase, indicando o seu nome, como "not judged" (non avaliado), en vez de avalialo coma se a ferramenta estivese vertical. As comprobacións de alcance e de mango anteriores seguen a executarse.
+- A avaliación dun programa inclinado na simulación da peza en bruto: dun programa con orientación inclinada infórmase, indicando o seu nome, como "not judged" (non avaliado), en vez de avalialo coma se a ferramenta estivese vertical. As comprobacións de alcance e de mango anteriores seguen a executarse.
 
 ---
 

@@ -147,29 +147,29 @@ A simulación NC dun programa externo (un programa que CamCraft non xerou) tamé
 
 ### `rapid move <n> travels through stock (below the clearance plane, or at it below the stock top)`
 
-**Significado.** Un movemento rápido pasaría a través do bruto en vez de por riba del. O movemento está por debaixo do plano de seguridade, ou está no plano de seguridade e o propio plano está dentro do bruto. No segundo caso, a operación tamén leva a nota `Clearance in stock: ...` coas alturas.
+**Significado.** Un movemento rápido pasaría a través da peza en bruto en vez de por riba dela. O movemento está por debaixo do plano de seguridade, ou está no plano de seguridade e o propio plano está dentro da peza en bruto. No segundo caso, a operación tamén leva a nota `Clearance in stock: ...` coas alturas.
 
-**Solución.** Suba a altura de seguridade na lapela Heights da operación ata a parte superior do bruto ou por riba, e rexenere. Planear o bruto cara abaixo nunha operación anterior non corrixe un plano de seguridade que está dentro do bruto: o primeiro movemento da operación aínda ten que librar o bruto tal como estaba ao comezo (vexa abaixo a entrada sobre o primeiro movemento rápido).
+**Solución.** Suba a altura de seguridade na lapela Heights da operación ata a parte superior da peza en bruto ou por riba, e rexenere. Planear a peza en bruto cara abaixo nunha operación anterior non corrixe un plano de seguridade que está dentro da peza en bruto: o primeiro movemento da operación aínda ten que librar a peza en bruto tal como estaba ao comezo (vexa abaixo a entrada sobre o primeiro movemento rápido).
 
-A simulación NC dun programa posprocesado ou externo corta o bruto na orde do programa e avalía cada movemento rápido fronte ao bruto que deixan os movementos anteriores, polo que tamén se detecta alí un movemento rápido contra material que aínda non se cortou. Un movemento rápido que a comprobación non puido alcanzar dentro do seu orzamento aparece como "rapid move <n> was not judged (station budget spent)". Iso non é un aprobado.
+A simulación NC dun programa posprocesado ou externo corta a peza en bruto na orde do programa e avalía cada movemento rápido fronte ao material en bruto que deixan os movementos anteriores, polo que tamén se detecta alí un movemento rápido contra material que aínda non se cortou. Un movemento rápido que a comprobación non puido alcanzar dentro do seu orzamento aparece como "rapid move <n> was not judged (station budget spent)". Iso non é un aprobado.
 
 ### `tool meets the part on rapid move <n>`
 
-**Significado.** A ferramenta, o seu mango ou o seu portaferramentas toca a peza acabada nun movemento rápido. O movemento pode ser unha subida ou unha baixada, non só un desprazamento transversal. Esta non é a mensaxe do bruto de arriba: o plano de seguridade pode ser correcto. Os diagnósticos mostran os movementos rápidos contra a peza no seu propio grupo, separados dos movementos rápidos contra o bruto, cada un co seu número de movemento. MCP `verify` notifica o tipo `rapid_in_part`. Este achado bloquea o posprocesado.
+**Significado.** A ferramenta, o seu mango ou o seu portaferramentas toca a peza acabada nun movemento rápido. O movemento pode ser unha subida ou unha baixada, non só un desprazamento transversal. Esta non é a mensaxe do material en bruto de arriba: o plano de seguridade pode ser correcto. Os diagnósticos mostran os movementos rápidos contra a peza no seu propio grupo, separados dos movementos rápidos contra o material en bruto, cada un co seu número de movemento. MCP `verify` notifica o tipo `rapid_in_part`. Este achado bloquea o posprocesado.
 
 **Solución.** Seleccione na vista gráfica o movemento indicado. Afaste da peza a entrada ou o movemento de unión, suba a altura de retracción ou de seguridade, ou use un conxunto de ferramenta máis curto ou máis delgado. Despois rexenere.
 
 ### `the first rapid (move <n>) comes from an unknown X/Y at the clearance height Z<h>, under the <stock|fixture> top at Z<t> - raise the clearance height above Z<t>`
 
-**Significado.** Despois dun cambio de ferramenta, a máquina non sabe onde está a ferramenta sobre a mesa. Primeiro sobe ou baixa ata a altura de seguridade, e despois desprázase a esa altura ata o inicio da operación. Ese movemento pode pasar por riba de calquera parte do bruto ou de calquera útil de suxeición. (O posprocesador Haas, en cambio, sobe ata a altura segura da máquina cando o ficheiro de datos da máquina a indica, e baixa no inicio da operación. A comprobación é a mesma.) Aquí a altura de seguridade `Z<h>` é inferior á parte superior do bruto ou dun útil de suxeición (`Z<t>`), polo que o movemento podería chocar contra el. A comprobación le todo o bruto tal como estaba ao comezo e todos os útiles de suxeición do amarre, estean onde estean, porque non se coñece o lugar do que vén a ferramenta. Nunha operación inclinada (3+2), as alturas mídense ao longo da ferramenta inclinada, desde a orixe do plano inclinado.
+**Significado.** Despois dun cambio de ferramenta, a máquina non sabe onde está a ferramenta sobre a mesa. Primeiro sobe ou baixa ata a altura de seguridade, e despois desprázase a esa altura ata o inicio da operación. Ese movemento pode pasar por riba de calquera parte da peza en bruto ou de calquera útil de suxeición. (O posprocesador Haas, en cambio, sobe ata a altura segura da máquina cando o ficheiro de datos da máquina a indica, e baixa no inicio da operación. A comprobación é a mesma.) Aquí a altura de seguridade `Z<h>` é inferior á parte superior da peza en bruto ou dun útil de suxeición (`Z<t>`), polo que o movemento podería chocar contra el. A comprobación le toda a peza en bruto tal como estaba ao comezo e todos os útiles de suxeición do amarre, estean onde estean, porque non se coñece o lugar do que vén a ferramenta. Nunha operación inclinada (3+2), as alturas mídense ao longo da ferramenta inclinada, desde a orixe do plano inclinado.
 
-**Solución.** Suba a altura de seguridade na lapela Heights da operación por riba de `Z<t>`, e rexenere. Isto tamén se aplica a unha operación nun caixeado que unha operación anterior xa cortou: a súa altura de seguridade aínda debe librar a parte superior do bruto tal como estaba ao comezo, e a parte superior de cada útil de suxeición.
+**Solución.** Suba a altura de seguridade na lapela Heights da operación por riba de `Z<t>`, e rexenere. Isto tamén se aplica a unha operación nun caixeado que unha operación anterior xa cortou: a súa altura de seguridade aínda debe librar a parte superior da peza en bruto tal como estaba ao comezo, e a parte superior de cada útil de suxeición.
 
-O posprocesado e **Verify** volven ler esta comprobación fronte aos útiles de suxeición e ao bruto tal como están agora, sen rexenerar. Un útil de suxeición que engada ou suba despois de Generate detéctase ao posprocesar, e un útil de suxeición que afaste do primeiro movemento xa non o retén. Cando esa nova lectura non pode completarse, ou non pode avaliar a mesa da máquina, mantéñense os veredictos do último Generate, e a liña do posprocesado indícao. A páxina da operación mostra o veredicto do último Generate ata que a operación se xere de novo.
+O posprocesado e **Verify** volven ler esta comprobación fronte aos útiles de suxeición e á peza en bruto tal como están agora, sen rexenerar. Un útil de suxeición que engada ou suba despois de Generate detéctase ao posprocesar, e un útil de suxeición que afaste do primeiro movemento xa non o retén. Cando esa nova lectura non pode completarse, ou non pode avaliar a mesa da máquina, mantéñense os veredictos do último Generate, e a liña do posprocesado indícao. A páxina da operación mostra o veredicto do último Generate ata que a operación se xere de novo.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
-**Significado.** A mesma comprobación que a da entrada anterior, nunha operación inclinada (3+2). As alturas mídense ao longo da ferramenta inclinada. `<h>` é a altura de seguridade tal como a define a operación, e `<t>` é a esquina máis alta do bruto ou dun útil de suxeición, medida da mesma maneira. A esquina máis alta está no lado que a inclinación eleva, polo que pode estar máis alta que a parte superior do bruto cando o bruto está sen inclinar.
+**Significado.** A mesma comprobación que a da entrada anterior, nunha operación inclinada (3+2). As alturas mídense ao longo da ferramenta inclinada. `<h>` é a altura de seguridade tal como a define a operación, e `<t>` é a esquina máis alta da peza en bruto ou dun útil de suxeición, medida da mesma maneira. A esquina máis alta está no lado que a inclinación eleva, polo que pode estar máis alta que a parte superior da peza en bruto cando a peza en bruto está sen inclinar.
 
 **Solución.** Suba a altura de seguridade na lapela Heights da operación polo menos `<d>` mm, e rexenere.
 
@@ -219,25 +219,25 @@ O posprocesado e **Verify** volven ler esta comprobación fronte aos útiles de 
 2. Para un percorrido, mova o cero peza ou a peza para que o movemento quede dentro do percorrido, ou escolla outra máquina.
 3. Se o número do ficheiro de datos da máquina é incorrecto, corríxao no editor de máquinas consultando o manual da máquina.
 
-## Bruto, amarres e útiles de suxeición
+## Peza en bruto, amarres e útiles de suxeición
 
 ### `(unresolved: no stock yet - set it up in Setup > Stock)`
 
-**Significado.** A operación necesita un bruto para facer os cálculos e o amarre non ten ningún.
+**Significado.** A operación necesita unha peza en bruto para facer os cálculos e o amarre non ten ningunha.
 
-**Solución.** Vaia a Setup > Stock e defina o bruto (consulte [Amarres](@/guide/set-up/setups.md)); despois xere de novo. O diálogo da mordaza di o mesmo con outras palabras: a mordaza suxeita o bruto, non o modelo importado.
+**Solución.** Vaia a Setup > Stock e defina a peza en bruto (consulte [Amarres](@/guide/set-up/setups.md)); despois xere de novo. O diálogo da mordaza di o mesmo con outras palabras: a mordaza suxeita a peza en bruto, non o modelo importado.
 
 ### `the stock reaches <n> mm into the fixed jaw - place the vise against the stock first`
 
-**Significado.** A mordaza e o bruto solápanse, polo que non se pode colocar a mordaza.
+**Significado.** A mordaza e a peza en bruto solápanse, polo que non se pode colocar a mordaza.
 
-**Solución.** Aparte a mordaza do bruto (ou corrixa o tamaño ou a posición do bruto na páxina Stock) e colóquea de novo.
+**Solución.** Aparte a mordaza da peza en bruto (ou corrixa o tamaño ou a posición da peza en bruto na páxina Stock) e colóquea de novo.
 
 ### `the stock band around the part ... is narrower than the tool (<d> diameter, <leave> stock to leave per wall): no cutter position fits.`
 
-**Significado.** Unha operación 2D Pocket, 2D Adaptive ou 2D Offset con orixe no bruto, arredor de material da peza que se conserva, non pode colocar a fresa en ningún punto da franxa de bruto despois de aplicar os axustes de área e o material en exceso. Nunha franxa rectangular entre o bruto e a peza, a mensaxe inclúe `(minimum side width <w>)`; as franxas curvas, cóncavas ou con varias illas omiten ese ancho. Todas as lonxitudes están en unidades do documento.
+**Significado.** Unha operación 2D Pocket, 2D Adaptive ou 2D Offset con orixe na peza en bruto, arredor de material da peza que se conserva, non pode colocar a fresa en ningún punto da franxa de material en bruto despois de aplicar os axustes de área e o material en exceso. Nunha franxa rectangular entre a peza en bruto e a peza, a mensaxe inclúe `(minimum side width <w>)`; as franxas curvas, cóncavas ou con varias illas omiten ese ancho. Todas as lonxitudes están en unidades do documento.
 
-**Solución.** Use unha ferramenta máis pequena, aumente a marxe do bruto en Setup > Stock, reduza o material en exceso ou, no seu lugar, faga o corte do exterior da peza cun **2D Contour**.
+**Solución.** Use unha ferramenta máis pequena, aumente a marxe da peza en bruto en Setup > Stock, reduza o material en exceso ou, no seu lugar, faga o corte do exterior da peza cun **2D Contour**.
 
 ## Ferramentas
 
@@ -379,13 +379,13 @@ Unha malla de mecanizado é a superficie que len as comprobacións de cortes non
 
 **Solución.** Faga o que di a mensaxe. Para a forma xeral, volva importar o modelo cun **STEP facet budget** maior e despois rexenere. Para o tope de avaliacións ou unha cara curva sen medir, un límite maior non axuda: volva exportar o modelo desde o seu programa CAD, ou importe un STL, e despois rexenere.
 
-## Torneado
+## Torneadura
 
 ### `Facing needs a turning insert, '<tool>' is a <kind>`
 
-**Significado.** A unha operación de torneado déuselle unha ferramenta que non é unha plaquiña de torneado. O mesmo texto aparece ao comezo para Profile Rough (desbaste de perfil), Profile Finish (acabado de perfil), Chamfering, Taper Turning (torneado de conicidade) e Multi-Pass Turning.
+**Significado.** A unha operación de torneadura déuselle unha ferramenta que non é unha plaquiña de torneadura. O mesmo texto aparece ao comezo para Profile Rough (desbaste de perfil), Profile Finish (acabado de perfil), Chamfering, Taper Turning (torneadura de conicidade) e Multi-Pass Turning.
 
-**Solución.** Escolla unha plaquiña de torneado na lapela Geometry da operación.
+**Solución.** Escolla unha plaquiña de torneadura na lapela Geometry da operación.
 
 ### `the part's axis of revolution is not the lathe spindle: ...`
 
@@ -415,7 +415,7 @@ Unha malla de mecanizado é a superficie que len as comprobacións de cortes non
 
 ### `the 3D stock sim does not run for plasma`
 
-**Significado.** Non é un fallo: o informe di que un soprete se avalía coas regras do plasma (orde de corte, cruzamento da largura do corte e similares) e non coa simulación 3D do bruto.
+**Significado.** Non é un fallo: o informe di que un soprete se avalía coas regras do plasma (orde de corte, cruzamento da largura do corte e similares) e non coa simulación 3D da peza en bruto.
 
 **Solución.** Ningunha; se as regras do plasma rexeitan o programa, o posprocesador nomea o problema.
 

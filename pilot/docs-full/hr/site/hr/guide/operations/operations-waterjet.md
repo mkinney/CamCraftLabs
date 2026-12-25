@@ -41,8 +41,8 @@ Plavo prikazuje gibanje operacije; iscrtkano narančasto prikazuje prilaz i povr
 | Geometry | Lukove slati kao linije | isključeno (tolerancija linija 0.01 kad je uključeno) |
 | Visine | Sigurnosna visina (mlaz isključen) / Vrh lima / Dno lima | iz stezanja |
 | Prolazi | Držanje mostićima | isključeno |
-| Prilaz / izlaz alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
-| Prilaz / izlaz alata (Lead in / Lead out) | Duljina prilaza / Duljina izlaska | 3 / 2 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Oblik prilaza i izlaska | Luk |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Duljina prilaza alata / Duljina odmicanja alata | 3 / 2 |
 | Posmaci | Posmak rezanja | 100 |
 | Posmaci | Vrijeme probijanja / Kašnjenje abraziva | 1 / 0 |
 

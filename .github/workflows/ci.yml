@@ -364,6 +364,15 @@ jobs:
           name: docs-phone-screenshots
           path: ${{ runner.temp }}/docs-phone
           if-no-files-found: ignore
+      # CamCraftLabs#1225: the glossary at 390 and 1200 px, light and dark, with the keyboard, its marks and its links.
+      - name: The glossary page in headless Chrome (languages, search, marks, contrast)
+        run: node scripts/site/glossary-test.mjs target/site "$RUNNER_TEMP/glossary"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: glossary-screenshots
+          path: ${{ runner.temp }}/glossary
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-site

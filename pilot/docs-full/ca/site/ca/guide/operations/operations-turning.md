@@ -11,7 +11,7 @@ aliases = ["guide/operations-turning/"]
 
 > Aquesta pàgina és una traducció automàtica. Cap parlant nadiu no l'ha revisada encara. Si difereix de la pàgina en anglès, la pàgina en anglès és la correcta. La terminologia de taller d'aquest idioma és menys segura que la dels altres idiomes.
 
-Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d'[operacions](@/guide/operations/_index.md): Facing (refrontat), Profile Rough (desbast de perfil), Profile Finish (acabat de perfil), Groove Rough (desbast de ranura), Groove Finish (acabat de ranura), Part (tronçat), Threading (roscatge), Chamfer (xamfrà), Taper (conicitat), Multi-Pass (multipassada), Form (forma) i Bore (mandrinat). La cinta els mostra en un document de torn o de tornejat-fresat (eines motoritzades). Per a les pestanyes, vegeu aquella pàgina; per al significat d'un rebuig en general, vegeu [Com llegir un rebuig](@/guide/reference/refusals.md).
+Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d'[operacions](@/guide/operations/_index.md): Facing (escairament), Profile Rough (desbast de perfil), Profile Finish (acabat de perfil), Groove Rough (desbast de ranura), Groove Finish (acabat de ranura), Part (tronçat), Threading (roscatge), Chamfer (xamfrà), Taper (conicitat), Multi-Pass (multipassada), Form (forma) i Bore (mandrinat). La cinta els mostra en un document de torn o de tornejat-fresat (eines motoritzades). Per a les pestanyes, vegeu aquella pàgina; per al significat d'un rebuig en general, vegeu [Com llegir un rebuig](@/guide/reference/refusals.md).
 
 > **Dos significats de "mill-turn".**
 >
@@ -20,7 +20,7 @@ Aquesta pàgina és la referència dels tipus del grup **Turning** de la cinta d
 >
 > En aquesta guia, "mill-turn" sempre es refereix al tipus amb eines motoritzades.
 
-Les longituds són en mm (polzades en un document en polzades) i els avanços en mm/min (in/min). Els valors per defecte següents són aquells amb què comença una operació acabada de crear: avanç 1200, avanç de penetració 300, alçada de seguretat 25 per damunt de la part superior del material en brut, Z superior de la peça a la part superior del model, l'altura inferior (Z inferior de la peça o Z del pla de tronçat) a la part inferior del model i tolerància 0.05. Facing és l'excepció: comença a la part superior del material en brut i refronta cap avall fins a la part superior del model. Una operació a la qual es canvia el tipus conserva els números que ja tenia.
+Les longituds són en mm (polzades en un document en polzades) i els avanços en mm/min (in/min). Els valors per defecte següents són aquells amb què comença una operació acabada de crear: avanç 1200, avanç de penetració 300, alçada de seguretat 25 per damunt de la part superior de la peça en brut, Z superior de la peça a la part superior del model, l'altura inferior (Z inferior de la peça o Z del pla de tronçat) a la part inferior del model i tolerància 0.05. L'escairament (Facing) és l'excepció: comença a la part superior de la peça en brut i refronta cap avall fins a la part superior del model. Una operació a la qual es canvia el tipus conserva els números que ja tenia.
 
 El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'aproximació i la reculada; el gris mostra la peça. Aquests esquemes no són trajectòries NC generades i no tenen escala.
 
@@ -30,22 +30,22 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 
 - Facing, Profile Rough, Profile Finish, Chamfer, Taper i Multi-Pass (els tipus amb plaqueta amb punta): el punt ha de ser fora del material, l'avanç ràpid cap al punt i des del punt no ha de travessar la barra, i l'avanç entre el punt i el tall ha de mantenir la punta apartada de la peça. Un punt impossible es rebutja amb un missatge que l'anomena.
 - Groove Rough i Groove Finish: la regla de la fulla comprova l'amplada de la fulla, no un sol cercle. Es rebutgen tots els casos següents: un punt dins del radi de la barra o mitja amplada de fulla abans de l'extrem lliure de la barra, un moviment ràpid que travessa la barra, un avanç la banda del qual toca la peça més el sobregruix (de manera que un costat de la fulla passaria a través d'una paret de la ranura), un avanç que no arriba seguint la llargada de la fulla i un punt en una trajectòria de fulla que té un arc.
-- Part conserva el centre de l'amplada del solc de tall, tots dos flancs de la fulla i el tros seleccionat; la comprovació final del solc de tall s'executa sobre tota la trajectòria. Form conserva el perfil de la corona i el tall radial a cada vall, i un canvi en Z es fa fora del material, al radi seleccionat. Bore admet un radi en l'aproximació o la retirada radial entre la punta centrada i la paret i, al radi de la punta centrada, una Z al llarg del recorregut axial. Bore comprova la punta, el capçal i el mànec contra la peça, el material en brut i els talls ja fets, i rebutja un recorregut en diagonal que no pot demostrar. La comprovació de la plaqueta completa inclou els utillatges fixos i les grapes giratòries, i el postprocessador la repeteix contra la col·locació actual dels utillatges. Una selecció de punt es pot rebutjar al costat d'un esglaó local perquè el volum de seguretat dels tipus exteriors és conservador.
+- Part conserva el centre de l'amplada del solc de tall, tots dos flancs de la fulla i el tros seleccionat; la comprovació final del solc de tall s'executa sobre tota la trajectòria. Form conserva el perfil de la corona i el tall radial a cada vall, i un canvi en Z es fa fora del material, al radi seleccionat. Bore admet un radi en l'aproximació o la retirada radial entre la punta centrada i la paret i, al radi de la punta centrada, una Z al llarg del recorregut axial. Bore comprova la punta, el capçal i el mànec contra la peça, la peça en brut i els talls ja fets, i rebutja un recorregut en diagonal que no pot demostrar. La comprovació de la plaqueta completa inclou els utillatges fixos i les grapes giratòries, i el postprocessador la repeteix contra la col·locació actual dels utillatges. Una selecció de punt es pot rebutjar al costat d'un esglaó local perquè el volum de seguretat dels tipus exteriors és conservador.
 
 **L'eina.** Cada tipus comprova el seu tipus d'eina: Facing, Profile Rough, Profile Finish, Chamfer, Taper i Multi-Pass fan servir una plaqueta de tornejat; Groove Rough, Groove Finish i Part, una fulla de ranurar; Threading, una plaqueta de roscar; Form, una galga de forma; Bore, una barra de mandrinar. Una eina equivocada es rebutja i el missatge n'indica el nom ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."). El radi de la punta de la plaqueta, l'amplada de la fulla, l'amplada i l'angle de forma de la plaqueta de roscar, i l'amplada de banda i el radi de corona de la galga de forma es defineixen a l'eina, no a l'operació.
 
 **L'eix del capçal.** El torn programa tots els diàmetres al voltant de l'eix Z global mitjançant el decalatge d'origen. Una peça l'eix de la qual està inclinat respecte de l'eix Z global, o desplaçat de l'origen, en més del que el postprocessador pot escriure es rebutja, abans de la generació i una altra vegada al postprocessador: "the part's axis of revolution is not the lathe spindle: it leans ... degrees off world Z ...; align the part's axis with world Z and move the work offset onto it".
 
-**Velocitat de tall i avanç per volta.** Una plaqueta de tornejat, una fulla de ranurar, una galga de forma o una barra de mandrinar poden indicar dades de tornejat a la pàgina de l'eina: **Surface speed** (m/min, ft/min en un document en polzades), **Feed per rev** (mm/rev) i el seu propi **Max rpm**. Si s'indiquen, tots els tipus de tornejat excepte Threading fan que el postprocessador escrigui velocitat de tall constant (G96); si no, escriu les rpm de l'eina (G97). Threading sempre funciona a rpm constants: una passada sincronitzada ho necessita. El suggeriment de la pestanya Feeds llegeix el diàmetre de gir del material en brut; un cop aplicat, estableix els avanços en mm/min que el postprocessador escriu com l'avanç per volta de la taula.
+**Velocitat de tall i avanç per volta.** Una plaqueta de tornejat, una fulla de ranurar, una galga de forma o una barra de mandrinar poden indicar dades de tornejat a la pàgina de l'eina: **Surface speed** (m/min, ft/min en un document en polzades), **Feed per rev** (mm/rev) i el seu propi **Max rpm**. Si s'indiquen, tots els tipus de tornejat excepte Threading fan que el postprocessador escrigui velocitat de tall constant (G96); si no, escriu les rpm de l'eina (G97). Threading sempre funciona a rpm constants: una passada sincronitzada ho necessita. El suggeriment de la pestanya Feeds llegeix el diàmetre de gir de la peça en brut; un cop aplicat, estableix els avanços en mm/min que el postprocessador escriu com l'avanç per volta de la taula.
 
 **El límit màxim de rpm.** Una estacada pot indicar les rpm màximes nominals del seu plat o de la seva pinça (la fila de subjecció de la peça a la pàgina Setups). La velocitat de tall constant queda limitada al més baix d'aquests valors: el de la màquina, el de l'eina i aquest límit. Una secció a rpm constants que el superi es rebutja al postprocessador, mai no es limita sense avisar: "<op>: turns the work at ... rpm (G97), over setup '...''s workholding maximum of ... rpm - lower tool ...'s rpm or state the chuck's real rating".
 
-**El portaeines.** El cos d'una eina muntada al torn es comprova en cada moviment contra el material en brut tal com és en aquell instant; només la zona de tall pot tocar el material.
+**El portaeines.** El cos d'una eina muntada al torn es comprova en cada moviment contra la peça en brut tal com és en aquell instant; només la zona de tall pot tocar el material.
 
 **No al capçal de la peça.** Un postprocessador de torn fa girar la peça per als tipus de tornejat i per a un trepatge sobre l'eix del capçal. Un tipus de fresatge enviat a un postprocessador de torn es rebutja ("a <kind> operation would be posted on the work spindle
 - ..."), tret que la seva trajectòria indiqui un angle C: això és treball amb eina motoritzada, amb l'eina girant i la peça subjectada en C.
 
-## Facing (refrontat)
+## Facing (escairament)
 
 <!-- catalog:examples:start -->
 **Casos d'exemple**
@@ -53,13 +53,13 @@ El blau mostra el recorregut de l'operació; el taronja discontinu mostra l'apro
 - [turning/cone-thread](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/turning/cone-thread)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-facing" /> }} ![Vista lateral de passades radials que refronten l'extrem d'una barra en rotació.](../../../operation-paths.svg#Facing)
+{{ <icon name="op-facing" /> }} ![Vista lateral de passades radials d'escairament a l'extrem d'una barra en rotació.](../../../operation-paths.svg#Facing)
 
-**Per a:** fer el refrontat de l'extrem de la barra en esquadra amb l'eix, penetrant per graons des de la part superior de la peça fins al pla de refrontat. Trieu-lo per netejar l'extrem abans de perfilar; un tipus de perfil torneja al llarg de la barra, no a través del seu extrem.
+**Per a:** fer l'escairament de l'extrem de la barra a escaire amb l'eix, penetrant per graons des de la part superior de la peça fins al pla d'escairament. Trieu-lo per netejar l'extrem abans de perfilar; un tipus de perfil torneja al llarg de la barra, no a través del seu extrem.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z del pla de refrontat | 25 per sobre de la part superior del material en brut / part superior del material en brut / part superior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z del pla d'escairament | 25 per sobre de la part superior de la peça en brut / part superior de la peça en brut / part superior del model |
 | Alçades | Profunditat de passada (penetració axial per graó) | 0.5 |
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
@@ -82,7 +82,7 @@ La profunditat de passada ha de ser inferior al doble del radi de la punta de la
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Alçades | Profunditat de passada (capa radial per graó) | 0.5 |
 | Alçades | Sobregruix | 0.25 |
 | Passades | Tolerància | 0.05 |
@@ -90,7 +90,7 @@ La profunditat de passada ha de ser inferior al doble del radi de la punta de la
 
 L'eina penetra per un extrem de la finestra i surt lliscant per l'altre.
 
-Profile Rough accepta una peça de revolució amb un con i espatlles en esquadra. Una generació que rebutjava un model així perquè les seves normals no compartien cap eix de rotació ara torna a ajustar el punt comú de les normals de les facetes dins de la tolerància de distància habitual, i fa servir el nou ajust només quan tots els contactes originals es mantenen dins d'aquesta tolerància. Les comprovacions de suport i de rebuig conserven els seus límits, i una peça amb un bony gran fora de l'eix es continua rebutjant, i el missatge n'indica el nom.
+Profile Rough accepta una peça de revolució amb un con i espatlles a escaire. Una generació que rebutjava un model així perquè les seves normals no compartien cap eix de rotació ara torna a ajustar el punt comú de les normals de les facetes dins de la tolerància de distància habitual, i fa servir el nou ajust només quan tots els contactes originals es mantenen dins d'aquesta tolerància. Les comprovacions de suport i de rebuig conserven els seus límits, i una peça amb un bony gran fora de l'eix es continua rebutjant, i el missatge n'indica el nom.
 
 **Rebuigs habituals:** "a stepdown of ... is past the nose's reach: a ball of radius ... clears a shell ... thick ... - tighten the stepdown"; "stock to leave of ... is stock to remove - the finish pass owns the profile itself ..."; "nothing to turn - the height window holds no length of the bar"; "the roughing ladder holds no rung"; "the roughing ladder would run ... radial rungs - the stepdown is far too ...".
 
@@ -108,7 +108,7 @@ Profile Rough accepta una peça de revolució amb un con i espatlles en esquadra
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
 
@@ -130,7 +130,7 @@ No hi ha profunditat de passada: el patró és una sola passada.
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Alçades | Profunditat de passada | 0.5 |
 | Alçades | Sobregruix | 0.25 |
 | Passades | Tolerància | 0.05 |
@@ -155,7 +155,7 @@ L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per cen
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç de penetració | 300 |
 
@@ -176,7 +176,7 @@ L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per cen
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z del pla de tronçat | 25 per sobre de la part superior del material en brut / part inferior del model |
+| Alçades | Z de seguretat / Z del pla de tronçat | 25 per sobre de la part superior de la peça en brut / part inferior del model |
 | Alçades | Profunditat de passada (penetració radial per graó) | 0.5 |
 | Passades | Tolerància | 0.05 |
 | Passades | La peça és | Tros tallat |
@@ -188,7 +188,7 @@ L'amplada de la fulla és l'amplada del solc de tall: la ranura es talla per cen
 
 **The part is** selecciona quin tros és la peça acabada. **Cut-off piece** conserva el tros tallat de l'extrem lliure. **Chuck piece** conserva el tros que queda al plat i talla un cap de l'extrem lliure. Tot el solc de tall queda al costat del retall respecte del pla de tronçat.
 
-**Back stock** allunya tot el solc de tall del pla de tronçat. La peça conserva aquesta quantitat de material a la cara de l'extrem per a una passada posterior de refrontat. Amb zero, el flanc de la fulla queda sobre el pla.
+**Back stock** allunya tot el solc de tall del pla de tronçat. La peça conserva aquesta quantitat de material a la cara de l'extrem per a una passada posterior d'escairament. Amb zero, el flanc de la fulla queda sobre el pla.
 
 La pestanya Bar feeder (alimentador de barra) no dona forma a cap trajectòria de l'eina: indica quins senyals emet el programa postprocessat al voltant del tall. **Transfer to sub-spindle** es rebutja a la comprovació prèvia del programa en una màquina que no declara cap segon capçal. Amb un **Probe budget**, el postprocessador genera un mesurament de la peça acabada i reté la sortida quan el material sobresurt per sobre del model més que aquest valor.
 
@@ -208,7 +208,7 @@ La pestanya Bar feeder (alimentador de barra) no dona forma a cap trajectòria d
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Passades | Pas | 2 |
 | Passades | Profunditat | 1.08 |
@@ -240,12 +240,12 @@ El nucli de càlcul de rosques rebutja un pas, una profunditat o una penetració
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Passades | Angle respecte del cilindre | 45° |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
 
-**Rebuigs habituals:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (en aquesta finestra el model no és un xamfrà d'aquests graus: la seva superfície se separa del con definit en una posició; modeleu la cara o estrenyeu la finestra fins a ella); "a chamfer of ... degrees is a face - facing is its own kind" (un xamfrà d'aquests graus és una cara: el refrontat és un tipus propi); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (un xamfrà d'aquests graus és un cilindre: aquest tipus només admet un con).
+**Rebuigs habituals:** "the model is not a ...-degree chamfer in this window - its skin stands ... off the authored cone at station ... ; model the face or narrow the window to it" (en aquesta finestra el model no és un xamfrà d'aquests graus: la seva superfície se separa del con definit en una posició; modeleu la cara o estrenyeu la finestra fins a ella); "a chamfer of ... degrees is a face - facing is its own kind" (un xamfrà d'aquests graus és una cara: l'escairament és un tipus propi); "a chamfer of ... degrees is a cylinder - the kind only speaks a cone ..." (un xamfrà d'aquests graus és un cilindre: aquest tipus només admet un con).
 
 ## Taper (conicitat)
 
@@ -261,7 +261,7 @@ El nucli de càlcul de rosques rebutja un pas, una profunditat o una penetració
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Passades | Diàmetre inferior / Diàmetre superior | 20 / 16 |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
@@ -284,7 +284,7 @@ Els diàmetres són un compromís que el model ha de complir dins de la toleràn
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Passades | Profunditat de passada | 0.5 |
 | Passades | Sobregruix | 0.25 |
@@ -307,7 +307,7 @@ Els diàmetres són un compromís que el model ha de complir dins de la toleràn
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
 
@@ -329,7 +329,7 @@ No cal definir cap profunditat: la indica el model, i la corona prové de l'eina
 
 | Pestanya | Paràmetre | Per defecte |
 |---|---|---|
-| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior del material en brut / part superior del model / part inferior del model |
+| Alçades | Z de seguretat / Z superior de la peça / Z inferior de la peça | 25 per sobre de la part superior de la peça en brut / part superior del model / part inferior del model |
 | Passades | Tolerància | 0.05 |
 | Avanços | Avanç / Avanç de penetració | 1200 / 300 |
 

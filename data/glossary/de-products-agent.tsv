@@ -100,7 +100,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 496	floor edge	edge where a pocket floor meets its wall	de	Bodenkante	agent claude-opus-5-5 2026-12-19	agent	
 497	overcut	material removed beyond the model surface (also over-cut)	de	Überschnitt	agent claude-opus-5-5 2026-12-19	agent-doubt	a gouge below the model is also: Konturverletzung
 498	material left	material still standing above the model surface after cutting	de	Restmaterial	agent claude-opus-5-5 2026-12-19	agent	
-499	flip	turn the part over to machine the other side in another setup	de	Umspannen auf die Gegenseite	agent claude-opus-5-5 2026-12-19	agent	short form: Wenden
+499	flip	turn the part over to machine the other side in another setup	de	umspannen auf die Gegenseite	agent claude-opus-5-5 2026-12-19	agent	short form: Wenden
 500	re-clamp	release the part and clamp it again in a new position	de	umspannen	agent claude-opus-5-5 2026-12-19	agent	
 501	ball end mill	end mill whose tip is a half sphere	de	Kugelfräser	agent claude-opus-5-5 2026-12-19	agent	also: Radiusfräser
 502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	de	Kugelkopffräser mit abgesetztem Hals	agent claude-opus-5-5 2026-12-19	agent	shops also say: Lollipop-Fräser

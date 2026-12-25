@@ -7,7 +7,7 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
-    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, limits, run, say,
+    Last, checked, draw, export, fingerprint, hinge_marks, invalid, keep, limits, parts, run, say,
     settings_for, status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
@@ -41,7 +41,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     let s = settings_for(&with_pick(params)?)?;
     let marks = hinge_marks(params)?;
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
-    let bodies = bodies()?;
+    let bodies = parts()?;
     if bodies.len() != 1 {
         return refuse(&tf("fix.one_body", &[("n", &bodies.len())]));
     }

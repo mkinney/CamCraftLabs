@@ -4,7 +4,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 94	cut	one cutting action or the material removed by it	id	potong	HYPERTHERM-PMX-ID p. 76	medium	contents entry 85; pass 4 2026-12-19; plasma cut; verb memotong, noun potongan
 114	material	workpiece material (steel, aluminium)	id	bahan	HYPERTHERM-PMX-ID p. 33	medium	body text; pass 4 2026-12-19; in: Ketebalan bahan (material thickness); anchor #14 gives bahan baku (raw material)
 116	component	one part or subassembly placed in an assembly	id	komponen	HYPERTHERM-PMX-ID p. 109	high	contents entry 116; pass 4 2026-12-19; same as ID-MULYADI-2017 and SolidCraft id.json; hand torch components; agrees with ID-MULYADI-2017 p. 106 (medium)
-138	dimension	measured size shown on a drawing	id	Dimensi	HYPERTHERM-PMX-ID p. 110	medium	contents entry 117; pass 4 2026-12-19; same as SolidCraft id.json; dimensioned torch drawing
+138	dimension	measured size shown on a drawing	id	dimensi	HYPERTHERM-PMX-ID p. 110	medium	contents entry 117; pass 4 2026-12-19; same as SolidCraft id.json; dimensioned torch drawing
 238	workpiece	the part being machined	id	benda kerja	HYPERTHERM-PMX-ID p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma workpiece; also #109 p.97
 251	torch	the plasma or flame cutting head	id	obor	HYPERTHERM-PMX-ID p. 110	medium	contents entry 118; pass 4 2026-12-19; plasma torch; obor genggam = hand torch
 324	machine	the machine tool	id	mesin	HYPERTHERM-PMX-ID p. 73	medium	contents entry 78; pass 4 2026-12-19; in: obor mesin (machine torch)

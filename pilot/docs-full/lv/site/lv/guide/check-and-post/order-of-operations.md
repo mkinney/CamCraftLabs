@@ -15,18 +15,18 @@ Programmas secība ir apstrādes lēmums, un tā ir viena no galvenajām CAM pra
 
 ## Principi un to pamatojums
 
-- **Vispirms plaknes frēzēšana.** Plaknes frēzēšana izveido vienu līdzenu bāzi un zināmu Z. Katrs turpmākais dziļums tiek mērīts no virsmas, ko esat nogriezis, nevis no raupja zāģējuma.
-- **Rupjapstrāde pirms tīrapstrādes.** Rupjapstrāde noņem lielāko daļu materiāla un atstāj vienmērīgu uzlaidi. Pēc tam tīrapstrādes gājiens griež ar nelielu, nemainīgu slodzi, tāpēc griezējinstrumenta izliece un nodilums ir vienmērīgi un virsma ir viendabīga.
+- **Vispirms plakanfrēzēšana.** Plakanfrēzēšana izveido vienu līdzenu bāzi un zināmu Z. Katrs turpmākais dziļums tiek mērīts no virsmas, ko esat nogriezis, nevis no raupja zāģējuma.
+- **Rupjapstrāde pirms galapstrādes.** Rupjapstrāde noņem lielāko daļu materiāla un atstāj vienmērīgu uzlaidi. Pēc tam galapstrādes gājiens griež ar nelielu, nemainīgu slodzi, tāpēc griezējinstrumenta izliece un nodilums ir vienmērīgi un virsma ir viendabīga.
 - **Smagie griezumi, kamēr detaļa ir stingra.** Lielo materiāla daļu noņemiet, kamēr sagatave vēl ir viengabala bloks. Plānas sienas, augstas ribas un mazus izciļņus apstrādājiet pēdējos, jo, palikuši atsevišķi, tie izliecas, vibrē un griešanas laikā var pakustēties.
 - **Vispirms lieli griezējinstrumenti, tad mazi tam, ko lielie atstājuši.** Liela frēze ātri noņem materiālu, bet netiek šauros stūros. Pēc tam mazāka notīra tikai atlikušo, tāpēc tā griež īsu laiku un mazāk nodilst.
 - **Caurumi pa posmiem.** Vispirms ieurbiet seklu sākuma iedobi (spot) vai iecentrējiet, lai urbis sāktu precīzi, tad urbiet, pēc tam rīvējiet, izvirpojiet, iegrieziet vītni ar vītņurbi vai frēzējiet vītni. Tas, vai urbt pirms vai pēc kabatas tajā pašā vietā, ir atkarīgs no skaidu aizvadīšanas un urbja iziešanas cauri: urbjot vispirms, kabatas frēzei ir sākuma caurums, bet, urbjot pēc tam, urbis sastop plakanu apakšu, nevis pārtrauktu.
 - **Fāzes un atskarpju noņemšana pēdējās.** Noņemiet šķautnes asumu tikai tad, kad skaldnes, kas to veido, ir pilnībā apstrādātas, citādi nākamais gājiens atstāj jaunu atskarpi vai noņem fāzi.
-- **Instrumentu maiņas pret grupēšanu pēc elementiem.** Visu viena griezējinstrumenta operāciju izpilde kopā ietaupa instrumentu maiņas. Visu viena elementa operāciju izpilde kopā var ietaupīt atkārtotu pozicionēšanu un tuvina laikā elementa rupjapstrādi un tīrapstrādi. Neviena pieeja neuzvar vienmēr: dodiet priekšroku mazākam maiņu skaitam, ja vien detaļa nepakustas vai neatdziest starp gājieniem, kuriem jāsakrīt.
+- **Instrumentu maiņas pret grupēšanu pēc elementiem.** Visu viena griezējinstrumenta operāciju izpilde kopā ietaupa instrumentu maiņas. Visu viena elementa operāciju izpilde kopā var ietaupīt atkārtotu pozicionēšanu un tuvina laikā elementa rupjapstrādi un galapstrādi. Neviena pieeja neuzvar vienmēr: dodiet priekšroku mazākam maiņu skaitam, ja vien detaļa nepakustas vai neatdziest starp gājieniem, kuriem jāsakrīt.
 - **Grupējiet pēc uzstādījuma.** Pirmajā uzstādījumā izdariet visu, kas otrajam nepieciešams, lai noturētu un bāzētu detaļu: tīru bāzes skaldni, taisnā leņķī apstrādātu malu, bāzējošu urbumu. Skatiet [Uzstādījumi](@/guide/set-up/setups.md).
-- **Virpošana.** Apstrādājiet gala virsmu, veiciet ārpuses rupjapstrādi, ārpuses tīrapstrādi, izvirpojiet rievu, iegrieziet vītni, tad nogrieziet detaļu. Iekšējo apstrādi (urbšanu un izvirpošanu) veiciet, pirms detaļu vājina dziļas rievas vai liels izvirzījums.
+- **Virpošana.** Apstrādājiet gala virsmu, veiciet ārpuses rupjapstrādi, ārpuses galapstrādi, izvirpojiet rievu, iegrieziet vītni, tad nogrieziet detaļu. Iekšējo apstrādi (urbšanu un izvirpošanu) veiciet, pirms detaļu vājina dziļas rievas vai liels izvirzījums.
 - **Daudzasu apstrāde.** Grupējiet gājienus, kuriem ir kopīgs sagāzuma vai indeksēšanas leņķis, un sakārtojiet indeksēšanas pozīcijas tā, lai rotācijas ass gājiens būtu pēc iespējas mazāks.
 
-Tie ir paradumi, nevis likumi. Plānai, garai detaļai var būt labāk veikt tīrapstrādi programmas vidū, lai tā saglabātu stingrību, bet mīkstam materiālam atsevišķa tīrapstrāde var nebūt vajadzīga vispār. Izvēlieties atbilstoši detaļai, kas ir jūsu priekšā.
+Tie ir paradumi, nevis likumi. Plānai, garai detaļai var būt labāk veikt galapstrādi programmas vidū, lai tā saglabātu stingrību, bet mīkstam materiālam atsevišķa galapstrāde var nebūt vajadzīga vispār. Izvēlieties atbilstoši detaļai, kas ir jūsu priekšā.
 
 ## Kā CamCraft palīdz ar secību
 
@@ -52,9 +52,9 @@ Tāpēc operācijas pārvietošana var mainīt to, ko dara cita operācija. Pēc
 
 CamCraft drīzāk atsakās, nekā griež pēc sliktas programmas (skatiet [Kā lasīt atteikumu](@/guide/reference/refusals.md)). Daži atteikumi izriet no secības, jo tie vērtē griezējinstrumentu pret materiālu, kas tajā brīdī vēl ir palicis:
 
-- Urbis, kura spirālveida rieva nesniedzas līdz cauruma dibenam, tiek noraidīts ar tādu ziņojumu kā "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (instrumenta ... spirālveida rieva sniedzas ... mm; aiz šīs robežas kāts ar padevi ieiet atlikušajā nenogrieztajā materiālā, un tā ir sadursme). Tā kā pārbaude nolasa iepriekšējo operāciju atstāto sagatavi, urbšanas pārvietošana aiz kabatas, kas pazemināja virsmu, var atteikumu novērst, bet pārvietošana pirms kabatas var to atjaunot.
+- Urbis, kura skaidrieva nesniedzas līdz cauruma dibenam, tiek noraidīts ar tādu ziņojumu kā "tool ... flute reaches ... mm - past it the shank feeds into uncut stock (a collision)" (instrumenta ... skaidrieva sniedzas ... mm; aiz šīs robežas kāts ar padevi ieiet atlikušajā nenogrieztajā materiālā, un tā ir sadursme). Tā kā pārbaude nolasa iepriekšējo operāciju atstāto sagatavi, urbšanas pārvietošana aiz kabatas, kas pazemināja virsmu, var atteikumu novērst, bet pārvietošana pirms kabatas var to atjaunot.
 - Kāts vai turētājs, kas atrodas brīvā telpā, jo kāda šī paša uzstādījuma iepriekšējā operācija tur ir noņēmusi materiālu, netiek atzīts par pārkāpumu. CamCraft katru kāta vai turētāja pārkāpumu vēlreiz pārbauda pret to, ko iepriekšējās operācijas ir atstājušas, tāpat kā ātrgaitas kustībām un iegremdēšanai. Pārkāpums paliek spēkā ātrgaitas kustībai, kustībai ar sasvērtu instrumentu un cikla pirmajai kustībai, kā arī visur, kur iepriekšējo materiālu nevar nolasīt. Turētājs virs materiāla, kas vēl stāv, joprojām tiek noraidīts.
-- Vītņurbi vērtē pēc tā vītnes serdes. Vītņurbis, kura solis ir pārāk liels, lai paliktu serde, tiek noraidīts, ziņojumā to nosaucot ("tap leaves no thread core").
+- Vītņurbi vērtē pēc tā vītnes serdes. Vītņurbis, kura vītnes solis ir pārāk liels, lai paliktu serde, tiek noraidīts, ziņojumā to nosaucot ("tap leaves no thread core").
 
 Tiek vērtēta arī secība. Vītņurbi vai vītņfrēzi pārbauda pret sagatavi, ko atstāj programmas daļa pirms tā: caurums, ko neviena šī paša uzstādījuma iepriekšējā operācija nav atvērusi pietiekami dziļi, tiek noraidīts, ziņojumā to nosaucot ("the hole at (x, y) is not drilled yet"). Ievērojiet secību: centrēšana, urbšana, tad vītnes frēzēšana vai griešana ar vītņurbi, un pārliecinieties ar simulāciju.
 
@@ -62,7 +62,7 @@ Caurejošs caurums var iziet brīvā telpā zem detaļas. Ja urbis caur ausi ir 
 
 ### Simulācija kā pārbaude
 
-Pirms postprocesēšanas izejiet **Simulate** soli pa solim programmas secībā un izmantojiet **Deviate**, lai redzētu, kur materiāls ir palicis vai kur programma ir iegriezusies detaļā. Nepareiza secība bieži vispirms parādās tur: instruments griež gaisu, tīrapstrādes gājiens sastop biezu pakāpi, urbis ieiet atlikušajā nenogrieztajā materiālā.
+Pirms postprocesēšanas izejiet **Simulate** soli pa solim programmas secībā un izmantojiet **Deviate**, lai redzētu, kur materiāls ir palicis vai kur programma ir iegriezusies detaļā. Nepareiza secība bieži vispirms parādās tur: instruments griež gaisu, galapstrādes gājiens sastop biezu pakāpi, urbis ieiet atlikušajā nenogrieztajā materiālā.
 
 ## Praktisks piemērs
 
@@ -71,7 +71,7 @@ Neliela plāksne, 80 x 50 x 20 mm, ar kabatu, četriem caurejošiem caurumiem un
 | # | Operācija | Instruments |
 |---|---|---|
 | 1 | Ārējās malas fāzīte | 90 grādu fāžu frēze |
-| 2 | Kabata (tīrapstrāde, pilnā dziļumā) | 6 mm gala frēze |
+| 2 | Kabata (galapstrāde, pilnā dziļumā) | 6 mm gala frēze |
 | 3 | Četru caurumu urbšana | 8 mm urbis |
 | 4 | Augšējās gala virsmas apstrāde | 50 mm gala virsmas frēze |
 | 5 | Kabata (rupjapstrāde) | 12 mm gala frēze |
@@ -82,19 +82,19 @@ Pēc secības maiņas pārlūkā (vai ar `reorder_operation`):
 |---|---|---|
 | 1 | Augšējās gala virsmas apstrāde | 50 mm gala virsmas frēze |
 | 2 | Kabata (rupjapstrāde) | 12 mm gala frēze |
-| 3 | Kabata (tīrapstrāde) | 6 mm gala frēze |
+| 3 | Kabata (galapstrāde) | 6 mm gala frēze |
 | 4 | Četru caurumu urbšana | 8 mm urbis |
 | 5 | Ārējās malas fāzīte | 90 grādu fāžu frēze |
 
 Kāpēc otrā secība ir labāka:
 
-- Plaknes frēzēšana tiek pārcelta uz sākumu, tāpēc katru nākamo dziļumu mēra no nofrēzētās augšas.
-- Kabatas apstrāde ir sadalīta rupjapstrādē un pēc tam tīrapstrādē. Lielā frēze noņem lielāko daļu materiāla, bet mazā tikai notīra atlikumu un veic tīrapstrādi, nevis mazā frēze dara visu.
+- Plakanfrēzēšana tiek pārcelta uz sākumu, tāpēc katru nākamo dziļumu mēra no nofrēzētās augšas.
+- Kabatas apstrāde ir sadalīta rupjapstrādē un pēc tam galapstrādē. Lielā frēze noņem lielāko daļu materiāla, bet mazā tikai notīra atlikumu un veic galapstrādi, nevis mazā frēze dara visu.
 - Caurumus urbj pēc kabatas, tāpēc urbi nepārtrauc kabatas siena pēc rupjapstrādes, un tā izmantojamo garumu pārbauda pret virsmu, kas tagad ir izveidota.
 - Fāzīti apstrādā pēdējo, kad augšējā gala virsma un kabatas malas, kurām tā noņem asumu, ir pabeigtas, tāpēc neviens vēlāks gājiens uz tās neatstāj atskabargu.
-- Lielie instrumenti strādā pirmie, bet smalkā tīrapstrāde notiek pēdējā.
+- Lielie instrumenti strādā pirmie, bet smalkā galapstrāde notiek pēdējā.
 
-Lai no pirmā saraksta iegūtu otro, pārvietojiet „Augšējās gala virsmas apstrāde” un kabatas rupjapstrādi uz augšu, pēc tām kabatas tīrapstrādi un urbšanu, bet „Ārējās malas fāzīte” uz beigām. Pēc tam pirms postprocesēšanas veiciet simulāciju un pārbaudiet rezultātu.
+Lai no pirmā saraksta iegūtu otro, pārvietojiet „Augšējās gala virsmas apstrāde” un kabatas rupjapstrādi uz augšu, pēc tām kabatas galapstrādi un urbšanu, bet „Ārējās malas fāzīte” uz beigām. Pēc tam pirms postprocesēšanas veiciet simulāciju un pārbaudiet rezultātu.
 
 ---
 

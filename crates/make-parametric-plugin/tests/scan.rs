@@ -7,6 +7,8 @@ mod common;
 
 use make_parametric_plugin::group::{Group, unique};
 use make_parametric_plugin::scan::{self, Quantity, Source, is_plain};
+use serde_json::json;
+use std::collections::HashSet;
 
 fn plate_groups() -> Vec<Group> {
     make_parametric_plugin::scan_replies(&common::doc(), &common::details(), &common::list())
@@ -221,4 +223,37 @@ fn a_name_of_the_design_is_never_proposed() {
     // A reserved word or a name starting with a digit is made valid.
     assert_eq!(unique("mm", &[]), "p_mm");
     assert_eq!(unique("3d_size", &[]), "p_3d_size");
+}
+
+#[test]
+fn the_drawn_vise_jaws_are_neither_inputs_nor_skips() {
+    // CamCraftLabs#1085: the machinability plugin draws its `Fixture:` bodies; Make Parametric
+    // must never take them for the part, in its inputs or in its skip list.
+    let mut doc = common::doc();
+    doc.get_mut("timeline")
+        .and_then(|v| v.as_array_mut())
+        .expect("timeline")
+        .push(json!({"id": 9, "name": "Fixture: Fixed jaw", "type": "BoxFeature"}));
+    let mut list = common::list();
+    list.get_mut("parameters")
+        .and_then(|v| v.as_array_mut())
+        .expect("parameters")
+        .push(
+            json!({"name": "d50", "expression": "101.6", "unit": "mm", "value": 101.6,
+                     "error": null, "source": "feature",
+                     "feature": "Fixture: Fixed jaw", "input": "Width"}),
+        );
+    let features = scan::features(&doc);
+    let details = common::details();
+    let dims = scan::sketch_dims(&details);
+    let inputs = scan::inputs(&list, &features, &dims, &scan::operations(&details));
+    assert!(
+        inputs.iter().all(|i| !i.owner.starts_with("Fixture: ")),
+        "a jaw's number is an input: {inputs:#?}"
+    );
+    let skips = make_parametric_plugin::skip::skipped(&list, &features, &dims, &HashSet::new());
+    assert!(
+        skips.iter().all(|s| !s.owner.starts_with("Fixture: ")),
+        "a jaw is listed as a skip: {skips:#?}"
+    );
 }

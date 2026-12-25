@@ -221,7 +221,7 @@ Uobičajeni tok je `import_model`, `set_stock`, `add_tool`, `add_operation`, `ge
 | Tekst za graviranje | `insert_text` |
 | Brze operacije (oblici prema dimenzijama) | `add_sketch_recipe`, `edit_sketch_recipe`, `add_quick_op` |
 | Tekst konturnim fontom (zatvoreni oblici) | `insert_outline_text` |
-| Postavke i pomak nulte tačke | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
+| Postavke i nulte tačke radnog predmeta | `add_setup`, `finish_setup_guide`, `activate_setup`, `set_wcs`, `set_wcs_from_features`, `set_wcs_circle_centre`, `place_setup_origin`, `set_work_offset`, `load_machine`, `set_workholding_max_rpm`, `set_sheet_job`, `set_part_in_spindle`, `set_table_station`, `get_setup_trunnion`, `set_setup_trunnion`, `set_stock`, `fit_stock`, `set_raw_stock_only`, `set_setup_stock_source`, `get_setup_incoming_stock`, `set_operation_setup`, `reorder_setup`, `delete_setup`, `set_program`, `set_setup_post`, `set_wcs_flip`, `edit_machine`, `get_rotary_stack`, `set_setup_nose_to_axis`, `set_setup_wcs_from_pivot` |
 | Stezne naprave i stezanje obratka | `add_fixture`, `remove_fixture`, `move_fixture`, `locate_part`, `get_fixture_findings`, `get_fixture_clearance`, `set_fixture_clearance_threshold`, `set_fixture_fixed`, `add_builtin_vise`, `set_vise`, `seat_fixture`, `add_mod_vise_pair`, `set_mod_jaw`, `refit_mod_vise`, `add_accessory`, `set_accessory`, `add_fixture_plate`, `set_fixture_plate`, `place_on_plate`, `detect_plate_grid`, `get_plate_grid`, `turn_fixture`, `import_dxf_fixture`, `set_fixture_profile`, `derive_fixture_profile`, `get_fixture_profile`, `export_fixture_dxf` |
 | Alati i držači | `list_tool_catalog`, `add_tool`, `set_tool`, `import_tool_library`, `export_tool_library`, `list_holder_library`, `set_tool_holder`, `get_tool_cutter_profile`, `set_tool_cutter_profile`, `set_tool_cutter_params`, `edit_tool`, `delete_tool`, `duplicate_tool`, `rename_tool`, `import_tool_holder_dxf`, `export_tool_holder_dxf`, `convert_tool_step_to_profile` |
 | Materijali i režimi rezanja | `set_work_material`, `set_stock_material`, `suggest_cutting_data`, `apply_cutting_data` |
@@ -232,7 +232,7 @@ Uobičajeni tok je `import_model`, `set_stock`, `add_tool`, `add_operation`, `ge
 | Operacije | `list_operation_types`, `add_operation`, `face_to_size`, `edit_operation`, `delete_operation`, `rename_operation`, `reorder_operation`, `add_program_entry`, `edit_program_entry`, `set_operation_coolant`, `set_operation_suppressed`, `get_thread_infeed`, `set_thread_infeed`, `mark_operation_reviewed`, `electrode_from_faces`, `save_cut_recipe`, `list_cut_recipes`, `rename_cut_recipe`, `delete_cut_recipe`, `apply_cut_recipe` |
 | Mape nizova | `create_pattern_folder`, `edit_pattern_folder`, `set_pattern_members`, `set_pattern_instance_enabled`, `delete_pattern_folder` |
 | Nizovi rupa iz brojeva (bez modela) | `add_hole_pattern` |
-| Gniježđenje na ploči (raspored bez pohranjivanja stanja) | `nest_sheet` |
+| Gniježđenje na limu (raspored bez pohranjivanja stanja) | `nest_sheet` |
 | Dodavanje jedne odabrane rupe na listu rupa ili njeno uklanjanje s liste | `add_picked_hole`, `remove_picked_hole` |
 | Nagnuta ravan (3+2) planarne operacije iz jedne odabrane ravne površine | `set_tilt_from_face` |
 | Odabir geometrije | `list_features`, `get_operation_geometry`, `set_operation_geometry`, `set_operation_area`, `get_operation_do_not_touch`, `set_operation_do_not_touch`, `detect_holes`, `detect_pockets`, `pick_in_box`, `measure`, `pick_sheet_tab`, `list_sheet_tabs` |
@@ -252,7 +252,7 @@ Zajednička geometrija je imenovana lista odabira koju će operacije moći dijel
 
 `import_model` odgovara poljem `source`, koje sadrži `path` i `sha256` datoteke s kojom je model povezan, i pri prvom uvozu i pri ažuriranju. Prihvata SolidCraft datoteke `.sc` i `.solidcraft`. Ažuriranje također daje `changes`, čini operacije modela zastarjelim i ne generiše putanje niti pokreće postprocesor. `set_model_link` pripada osnovnom skupu alata koji panel AI Chat šalje lokalnom modelu.
 
-`turn_part` okreće dijelove jedne postavke kao što to rade redovi za okretanje na stranici Setups. `deg` su tri ugla oko X, Y i Z: dijelovi se okreću **na** te uglove u odnosu na modelirani položaj ili, uz `by: true`, **za** te uglove iz položaja u kojem se sada nalaze. `pivot` zadržava tačku dijela na ishodištu koordinatnog sistema obratka (WCS) (`wcs_origin`, zadano) ili zadržava središte graničnog okvira dijelova na mjestu (`part_centre`). `setup` imenuje postavku; bez toga se koristi aktivna postavka. Jedan poziv je jedan korak poništavanja. Poziv se odbija, uz poruku koja imenuje problem, za nepoznatu postavku, `deg` koji nisu tri broja, neki drugi pivot, postavku bez dijela i okretanje koje ništa ne mijenja.
+`turn_part` okreće dijelove jedne postavke kao što to rade redovi za okretanje na stranici Setups. `deg` su tri ugla oko X, Y i Z: dijelovi se okreću **na** te uglove u odnosu na modelirani položaj ili, uz `by: true`, **za** te uglove iz položaja u kojem se sada nalaze. `pivot` zadržava tačku dijela na koordinatnom početku WCS-a (`wcs_origin`, zadano) ili zadržava središte graničnog okvira dijelova na mjestu (`part_centre`). `setup` imenuje postavku; bez toga se koristi aktivna postavka. Jedan poziv je jedan korak poništavanja. Poziv se odbija, uz poruku koja imenuje problem, za nepoznatu postavku, `deg` koji nisu tri broja, neki drugi pivot, postavku bez dijela i okretanje koje ništa ne mijenja.
 
 `add_operation` i `edit_operation` prihvataju `rest.source` s bilo kojom od dvije riječi koje navodi `list_operation_types`, `entered_tool` ili `previous_operations`. Ključ koji grupa za preostali materijal (rest) nema, kao što je `rest.previous_tool`, i dalje se odbija uz navođenje njegovog imena.
 
@@ -266,9 +266,9 @@ Za operaciju `Contour`, `add_operation` i `edit_operation` prihvataju neobavezni
 
 `camcraft-cli mcp reference` ispisuje Markdown tabelu svih alata, s njihovim argumentima i punim opisom. Čita istu tabelu kao `tools/list`, pa nikada nije zastarjela. `camcraft-cli mcp prompt` ispisuje sažet prompt za lokalni model (na primjer preko programa Ollama, LM Studio ili `llama-server`): radna pravila, a zatim po jedan red za svaki alat. Preset Local Prompt-JSON na panelu AI Chat šalje ista pravila.
 
-### Poravnanje i ishodišta
+### Poravnanje i koordinatni počeci
 
-`align_part_cylinder` prihvata `pick` cilindričnog zida iz `list_features`. Odaberite `target: "x"`, `"y"` ili `"z"` (zadano Z). Neobavezni `flip` obrće smjer ose; `angle_deg` okreće poravnati dio oko nje. Time se mijenja poravnanje dijela, a ne koordinatni sistem obratka (WCS).
+`align_part_cylinder` prihvata `pick` cilindrične stijenke iz `list_features`. Odaberite `target: "x"`, `"y"` ili `"z"` (zadano Z). Neobavezni `flip` obrće smjer ose; `angle_deg` okreće poravnati dio oko nje. Time se mijenja poravnanje dijela, a ne koordinatni sistem obratka (WCS).
 
 `place_setup_origin` zadržava rotaciju koordinatnog sistema obratka (WCS). Postavite `source` na `model_box` ili `stock_box`, uz `point: "corner"` ili `"centre"`. Koristite `source: "vertex"` s `pick` vrha (vertex) da ga postavite na element modela. Oba alata prihvataju imenovani `setup`; ako se izostavi, koristi se aktivna postavka. Svaka promjena je jedan korak poništavanja.
 
@@ -300,7 +300,7 @@ Odgovor sadrži broj sekcija i pomaka, uzorkovani pripremak i odstupanje kada po
 
 ### Agie nominalna inspekcija
 
-Montirajte predložak Classic 2S na aktivnu postavku. Postavite DXF na vrh referentnog kvadra od 10 mm i postavite radno Z ishodište na njegovom vrhu. Koristite `list_features` da prepoznate zatvoreni lanac. Proslijedite njegov ID, naziv crteža, naziv operacije, žičani alat od 0.25 mm i središte rupe od 3 mm u `create_agie_inspection`. Početne koordinate su globalne XY koordinate u milimetrima. Operacija nema skup parametara generatora za rez i može se spremiti i ponovo otvoriti.
+Montirajte predložak Classic 2S na aktivnu postavku. Postavite DXF na vrh referentnog kvadra od 10 mm i postavite radni koordinatni početak po Z na njegovom vrhu. Koristite `list_features` da prepoznate zatvoreni lanac. Proslijedite njegov ID, naziv crteža, naziv operacije, žičani alat od 0.25 mm i središte rupe od 3 mm u `create_agie_inspection`. Početne koordinate su globalne XY koordinate u milimetrima. Operacija nema skup parametara generatora za rez i može se spremiti i ponovo otvoriti.
 
 Pozovite `export_agie_inspection` s nazivom spremljene operacije i novim direktorijem. Posljednji dio naziva direktorija daje osnovu imena DOS datoteke velikim slovima. CLI ekvivalent je `camcraft-cli export-agie-inspection <project.cc> <operation> <new-directory>`. Obrazac za kreiranje u desktop aplikaciji nalazi se pod **Setup → Post → Agie nominal inspection**. Odaberite spremljenu operaciju da biste koristili **Export Agie inspection setup**.
 
@@ -339,14 +339,14 @@ Dok headless radna nit za `generate` radi:
 
 ### Raspoređivanje dijelova na limu (nesting)
 
-`nest_sheet` raspoređuje 2D dijelove na pravougaone limove i vraća raspored kao prijedlog bez čuvanja stanja: položaje po limu, brojeve komada i iskorištenost, te neraspoređene dijelove s razlogom koji navodi algoritam za raspoređivanje. Svaki položaj navodi `tx`, `ty`, `angle_deg` i `mirrored`. Primijenite ih ovim redoslijedom: preslikajte po X kao u ogledalu (`x` u `-x`) kada je `mirrored` postavljeno, zatim zarotirajte u smjeru suprotnom od kazaljke na satu oko ishodišta koordinata dijela za `angle_deg`, a zatim pomjerite za `tx` i `ty`. Za preslikani dio pod 90 ili 270 stepeni, drugačiji redoslijed daje drugačiji položaj.
+`nest_sheet` raspoređuje 2D dijelove na pravougaone limove i vraća raspored kao prijedlog bez čuvanja stanja: položaje po limu, brojeve komada i iskorištenost, te neraspoređene dijelove s razlogom koji navodi algoritam za raspoređivanje. Svaki položaj navodi `tx`, `ty`, `angle_deg` i `mirrored`. Primijenite ih ovim redoslijedom: preslikajte po X kao u ogledalu (`x` u `-x`) kada je `mirrored` postavljeno, zatim zarotirajte u smjeru suprotnom od kazaljke na satu oko koordinatnog početka dijela za `angle_deg`, a zatim pomjerite za `tx` i `ty`. Za preslikani dio pod 90 ili 270 stepeni, drugačiji redoslijed daje drugačiji položaj.
 
 ## Primjer sesije
 
 Svaki poziv je `tools/call`; odgovori u nastavku su skraćeni.
 
 1. `import_model { "path": "bracket.step" }` - model se dodaje u dokument.
-2. `set_stock { "box": { "dx": 100, "dy": 60, "dz": 25 } }` - pripremak za aktivnu postavku. Kvadar ili valjak zadržava mjesto postojećeg pripremka u obliku kvadra ili valjka u toj postavci (na primjer nakon `fit_stock`); navedite `origin` ([x, y, z], mm) da biste ga postavili. Postavka koja još nema pripremak ili ima pripremak iz modela počinje u ishodištu. Pripremak iz modela nalazi se na svom modelu i odbija `origin`.
+2. `set_stock { "box": { "dx": 100, "dy": 60, "dz": 25 } }` - pripremak za aktivnu postavku. Kvadar ili valjak zadržava mjesto postojećeg pripremka u obliku kvadra ili valjka u toj postavci (na primjer nakon `fit_stock`); navedite `origin` ([x, y, z], mm) da biste ga postavili. Postavka koja još nema pripremak ili ima pripremak iz modela počinje u koordinatnom početku. Pripremak iz modela nalazi se na svom modelu i odbija `origin`.
 3. `add_tool { "catalog": "<a name from list_tool_catalog>" }` - alat se dodaje u dokument.
 4. `list_operation_types {}`, zatim `add_operation { "kind": "Pocket", "tool": "<tool name>", "source": "bracket" }` - operacija popunjena zadanim vrijednostima te vrste. Još nije generisana.
 5. `generate {}` - putanje alata za svaku operaciju koja nije ažurna.

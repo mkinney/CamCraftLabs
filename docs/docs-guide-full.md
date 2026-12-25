@@ -35,6 +35,7 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_full.py'
 | `scripts/site/docs_full_lib.py` | reads the pages: front matter, banner, notice, footer, order, where a link goes |
 | `scripts/site/docs_full.py` | writes the pages and `docs/guide/guide.css` |
 | `scripts/site/docs_full_check.py` | checks what a guide page needs beyond `docs_check.py` |
+| `scripts/site/docs_terms.py` | counts the shop terms with a source and writes the note |
 | `scripts/site/docs_full_sample.py` | a small sample in the layout of `pilot/docs-full` for the tests, made with tools/docs-i18n's own banner, notice, footer and index |
 
 When `pilot/docs-full` is in the repository, the tests build and check its real pages. The tests also build the committed pilot pages (CamCraft's user guide in 7 languages) in the `pilot/docs-full`
@@ -53,6 +54,10 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
   the text. The start and contents pages say "No native speaker has reviewed it" only when every page has the notice.
 - Its title once: from the front matter (website) or from its `# Title` (user guide). `docs_full_check.py` counts it.
 - No Markdown or HTML mark shown as text: `docs_full_check.py` names each `**`, `<div>` and `<!--` outside code.
+- When fewer than 50 shop terms of the language have a source in `data/glossary`: a note that says so, in the language
+  and in English, also on the contents of the language (CamCraftLabs#1223). `scripts/site/docs_terms.py` has the rule and
+  the number; the text is `scripts/site/terms.d/<lang>.txt`. The start page gives the count of each language. The
+  language loses the note by itself when the glossary has enough; one that comes online with the note needs the file.
 - The English original (the file in CamCraft's repository, also the canonical link) and the CamCraft commit that the
   page was translated from (`commit` of its footer links).
 - Previous and next in the order of the contents, and a link to the contents.

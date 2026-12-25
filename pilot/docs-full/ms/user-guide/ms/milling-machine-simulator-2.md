@@ -13,8 +13,8 @@ CamCraft belum lagi diuji dengan permainan tersebut. Anggap setiap atur cara seb
 ## Mesin
 
 - **Fail mesin:** `Horizontal 5-axis A/B (G550-style, MMS2)` dalam pustaka mesin (`assets/machines/horizontal-ab-5axis-g550style.mch`).
-- **Paksi:** spindal adalah mengufuk, di sepanjang Z. X mengufuk, Y menghala ke atas. Meja terletak pada lengan pusing (A, mengelilingi X, -45 hingga +225 deg). Meja putar (B) dipasang pada lengan itu dan berputar tanpa had.
-- **Pada A0 B0, meja menghadap ke atas.** B kemudiannya berputar mengelilingi garisan menegak (Y). Pada A90, muka meja menghadap spindal.
+- **Paksi:** pengumpar adalah mengufuk, di sepanjang Z. X mengufuk, Y menghala ke atas. Meja terletak pada lengan pusing (A, mengelilingi X, -45 hingga +225 deg). Meja putar (B) dipasang pada lengan itu dan berputar tanpa had.
+- **Pada A0 B0, meja menghadap ke atas.** B kemudiannya berputar mengelilingi garisan menegak (Y). Pada A90, muka meja menghadap pengumpar.
 - **Jarak gerakan:** X 510, Y 825, Z 1350 mm (nombor yang ditunjukkan oleh permainan).
 - **Pengawal:** kod G gaya Fanuc dengan kawalan titik tengah mata alat 5 paksi (`G43.4`). Atur cara menyatakan hujung mata alat dalam ofset titik sifar bahan kerja, dan pengawal memutarkan A dan B serta menggerakkan X, Y dan Z supaya hujung itu kekal pada laluan alat. Permainan menetapkan ofset titik sifar bahan kerja pada A0 B0.
 
@@ -23,13 +23,13 @@ Nilai yang tidak diketahui ditanda EXAMPLE dalam fail mesin, atau tidak dinyatak
 ## Sediakan kerja dalam CamCraft
 
 1. **Mesin:** pilih `Horizontal 5-axis A/B (G550-style, MMS2)` untuk persediaan. Pascapemprosesnya ialah `Fanuc`.
-2. **Pilihan pascapemproses:** dalam pilihan pascapemproses Fanuc (kumpulan "Behavior" (Tingkah laku)), tetapkan **Tool offset words** kepada **Mounted tool**. Permainan mengambil panjang dan jejari mata alat yang berada dalam spindal, maka pascapemproses kemudian menulis `G43`, `G43.4` dan `G41`/`G42` tanpa perkataan `H` dan tanpa perkataan `D`. Dengan pilihan ini, pascapemproses menolak pampasan haus: permainan menggunakan jejari penuh mata alat. Daripada baris arahan: `--option toolOffsetWords=mounted`.
+2. **Pilihan pascapemproses:** dalam pilihan pascapemproses Fanuc (kumpulan "Behavior" (Tingkah laku)), tetapkan **Tool offset words** kepada **Mounted tool**. Permainan mengambil panjang dan jejari mata alat yang berada dalam pengumpar, maka pascapemproses kemudian menulis `G43`, `G43.4` dan `G41`/`G42` tanpa perkataan `H` dan tanpa perkataan `D`. Dengan pilihan ini, pascapemproses menolak pampasan haus: permainan menggunakan jejari penuh mata alat. Daripada baris arahan: `--option toolOffsetWords=mounted`.
 3. **Ofset titik sifar bahan kerja (WCS):** X, Y dan Z atur cara mestilah sama dengan X, Y dan Z permainan pada A0 B0. Pusingkan WCS persediaan supaya:
    - WCS X berarah di sepanjang X mesin (kiri ke kanan semasa anda menghadap meja);
    - WCS Y menghala ke atas, keluar dari muka meja (bagi bahagian yang dimodelkan dengan Z ke atas, WCS Y ialah +Z model);
-   - WCS Z menghala dari bahagian ke arah spindal (mengufuk).
+   - WCS Z menghala dari bahagian ke arah pengumpar (mengufuk).
 
-   Periksa triad WCS dalam port pandangan sebelum anda melakukan pascaproses. Muka atas sesuatu bahagian kemudiannya dicapai pada A90. Operasi 3 paksi pada A0 B0 melakukan pemotongan pada muka bahagian yang menghadap spindal.
+   Periksa triad WCS dalam port pandangan sebelum anda melakukan pascaproses. Muka atas sesuatu bahagian kemudiannya dicapai pada A90. Operasi 3 paksi pada A0 B0 melakukan pemotongan pada muka bahagian yang menghadap pengumpar.
 4. **Titik asal:** letakkan titik asal WCS pada paksi B (pusat meja putar) jika boleh, contohnya di pusat muka atas bahan kerja. Pemeriksaan pengindeksan CamCraft sendiri menganggap bahawa garisan A dan B melalui titik asal. Output `G43.4` tidak bergantung padanya: permainan mengekalkan hujung mata alat secara relatif kepada ofset titik sifar bahan kerja yang anda tetapkan.
 
 ## Pascaproses
@@ -38,7 +38,7 @@ Lakukan pascaproses seperti biasa dan simpan atur cara sebagai fail `.nc`. Atur 
 
 - bermula dengan `%` dan nombor `O`, serta menulis `G21` (mm);
 - menghidupkan `G43.4` sebelum gerakan condong yang pertama, dan menulis A dan B pada blok `G00`/`G01`; kadar suapan adalah dalam mm/min (`G94`);
-- menulis sudut A dan B mesin (A positif memusingkan muka meja ke arah spindal, lihat "Open questions" (Soalan terbuka));
+- menulis sudut A dan B mesin (A positif memusingkan muka meja ke arah pengumpar, lihat "Open questions" (Soalan terbuka));
 - membenarkan B melepasi 360 deg: B mengambil jalan terpendek dari sudut terakhir, maka larikan yang merentasi B 180 terus ke 190, bukan berpatah balik ke -170;
 - antara operasi, mengangkat Z dengan `G91 G28 Z0` dan memusingkan A dan B kembali ke sifar. Apabila B berada pada 270 atau 360 pada ketika itu, ia berpusing balik sebanyak nilai tersebut semasa Z terangkat.
 
@@ -64,11 +64,11 @@ Gunakan atur cara dalam `docs/tester-kits/horizontal-ab-5axis-mms2/` terlebih da
 ## Perkara yang perlu diperiksa
 
 - **Atur cara dimuatkan.** Beritahu kami jika permainan menolak `%`, baris `O0001`, `G43 Z200.` tanpa `H`, atau mana-mana blok lain. Berikan baris tersebut.
-- **Arah +A.** Pada blok `A90.` yang pertama, muka meja mesti berpusing ke arah spindal. Jika ia berpusing menjauhinya, berhenti: tanda A dalam fail mesin adalah salah bagi permainan ini.
-- **Arah +B.** Dalam `indexed_faces.nc`, blok `B90.` membawa muka kubus yang berada di +X (pada A0 B0) ke spindal. Jika muka -X yang datang, tanda B adalah salah.
+- **Arah +A.** Pada blok `A90.` yang pertama, muka meja mesti berpusing ke arah pengumpar. Jika ia berpusing menjauhinya, berhenti: tanda A dalam fail mesin adalah salah bagi permainan ini.
+- **Arah +B.** Dalam `indexed_faces.nc`, blok `B90.` membawa muka kubus yang berada di +X (pada A0 B0) ke pengumpar. Jika muka -X yang datang, tanda B adalah salah.
 - **Kawalan titik tengah mata alat.** Dalam `tcp_cone.nc`, hujung mata alat mesti kekal pada satu titik semasa A dan B berpusing. Dalam `indexed_faces.nc`, empat segi empat sama di ruang atas muka atas (B0, B90, B180, B-90) mesti berada di tempat yang sama pada kubus.
 - **B diteruskan.** B meningkat hingga 270 pada bahagian sisi dan hingga 360 pada kon. Ia tidak boleh berpatah balik pada 180.
-- **Tiada perlanggaran.** CamCraft hanya memeriksa badan mata alat terhadap kubus. Ia tidak mengetahui bentuk lengan pusing, meja atau perumah spindal. Perhatikan komponen tersebut apabila A condong ke arah -45 dan ke arah 90.
+- **Tiada perlanggaran.** CamCraft hanya memeriksa badan mata alat terhadap kubus. Ia tidak mengetahui bentuk lengan pusing, meja atau perumah pengumpar. Perhatikan komponen tersebut apabila A condong ke arah -45 dan ke arah 90.
 
 ## Perkara yang CamCraft tidak periksa di sini
 
@@ -85,7 +85,7 @@ Jawab soalan-soalan ini di #7522. Setiap jawapan mengubah fail mesin, dan sebaha
 4. Di manakah pertukaran mata alat berlaku? Di manakah Z0 mesin: adakah ia kedudukan tarik balik, jauh daripada meja?
 5. Adakah permainan menolak atau mengabaikan perkataan `H` pada `G43`/`G43.4` dan perkataan `D` pada `G41`/`G42`?
 6. Adakah paparan B kembali semula pada 360 deg, atau adakah ia mengekalkan nilai berbilang pusingan (contohnya 720)?
-7. Berapakah kelajuan spindal tertinggi, dan berapakah bilangan poket mata alat yang ada?
+7. Berapakah kelajuan pengumpar tertinggi, dan berapakah bilangan poket mata alat yang ada?
 8. Adakah permainan menerima `%` dan baris nombor `O` pada permulaan atur cara?
 
 ---

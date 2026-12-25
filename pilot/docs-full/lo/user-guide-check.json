@@ -5,10 +5,16 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 281,
-    "ok": 261,
-    "other_sense": 20,
-    "violations": []
+    "uses": 33,
+    "ok": 27,
+    "other_sense": 5,
+    "violations": [
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d40cdfbdb2daeeb9",
+      "term": "thread"
+     }
+    ]
    }
   }
  }

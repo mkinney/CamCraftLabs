@@ -26,7 +26,7 @@ weight = 6
 - **Chord tolerance** dostupna je na onim obrascima 3D završne obrade koji nude prilagođene linije i lukove. Ona ograničava grešku tetive kada ti pokreti prate model. **Auto** koristi četvrtinu visine neravnina. Time se upravlja aproksimacijom krivulja, odvojeno od visine grebena između prolaza.
 - **Provjera neravnina** u 3D završnoj obradi prijavljuje greben koji izlazi izvan tolerancije. Prikazuje se i navodi na operaciji, ali je to napomena o kvalitetu i nikada ne sprečava rad postprocesora (to nije ni neželjeno zasijecanje alata u komad ni sudar).
 - **Stock to leave** je dodatak za obradu pri završnoj obradi.
-- **Setups** prenose pripremak i pomak nulte tačke između postavki (**Carry stock and WCS over**), a kasnija postavka može vidjeti materijal koji je ostavila ranija. Pogledajte [Postavke](@/guide/set-up/setups.md).
+- **Setups** prenose pripremak i nultu tačku radnog predmeta između postavki (**Carry stock and WCS over**), a kasnija postavka može vidjeti materijal koji je ostavila ranija. Pogledajte [Postavke](@/guide/set-up/setups.md).
 
 CamCraft ne čita tolerancije iz modela i ne provjerava programiranu mjeru prema crtežu. Program je putanja prema geometriji modela; da li dio odgovara crtežu utvrđuje se mjerenjem. Tačnost postavke pri ponovnim stezanjima zavisi od vašeg stezanja obratka i određivanja nulte tačke dodirom, to CamCraft ne može provjeriti.
 

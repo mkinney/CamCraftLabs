@@ -11,7 +11,7 @@ Katram uzstādījumam ir viens sagataves sākumpunkts (WCS). Tas ir punkts, ko p
 ## Kur CamCraft norāda sākumpunkta atrašanās vietu
 
 - **WCS lapa** (pārlūkā noklikšķiniet uz uzstādījuma rindas **WCS**). Rinda zem virsraksta vārdos pasaka, kur atrodas sākumpunkts, piemēram, `G54 origin: top of stock, front-left corner - the program's zero point`.
-- **Darbgalda iestatīšanas lapā** tie paši vārdi ir tās rindā `origin:`, zem WCS skaitliskajām vērtībām.
+- **Iestatīšanas kartē** tie paši vārdi ir tās rindā `origin:`, zem WCS skaitliskajām vērtībām.
 - **Skatlogs** attēlo sākumpunktu kā WCS asu trijnieku.
 
 Šie vārdi apraksta sākumpunktu attiecībā pret sagataves ietverošo paralēlskaldni vai, ja sagataves nav, pret modeļa robežām. Pa kreisi un pa labi ir X virzienā, priekšpuse un aizmugure – Y virzienā (jūs stāvat priekšpusē, -Y pusē), bet apakša un augša – Z virzienā. Ja sākumpunkts neatrodas paralēlskaldņa stūrī, malas viduspunktā vai centrā, tā vietā to norāda kā attālumus no paralēlskaldņa kreisās malas, priekšpuses un augšas.
@@ -29,7 +29,7 @@ WCS lapā veiciet vienu no šīm darbībām:
 
 Kamēr ievadītās vērtības vēl nav lietotas, kājenē redzams **Origin not applied**. Aizverot lapu, tās netiek lietotas. Ceturtdaļpagriezieni un **Level** tiek lietoti uzreiz.
 
-Sagataves nulles punkta nolaižamais saraksts (G54-G59) zem lapas tikai izvēlas vārdu, ko ieraksta postprocesors. Tas nepārvieto sākumpunktu.
+Darba koordinātu sistēmas nulles punkta nolaižamais saraksts (G54-G59) zem lapas tikai izvēlas vārdu, ko ieraksta postprocesors. Tas nepārvieto sākumpunktu.
 
 ---
 
