@@ -102,7 +102,7 @@ fn a_thin_floor_offers_both_new_fixes_and_says_why() {
         got,
         vec![
             "Allow a drill-point (cone) bottom on the drawing.",
-            "Keep the flat bottom and add an end-mill pass.",
+            "Keep the flat bottom: drill first and stop short, then make the bottom flat with an end mill that cuts to its centre.",
             DRILL,
             THROUGH
         ]
