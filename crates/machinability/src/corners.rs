@@ -116,7 +116,11 @@ pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         let near = |c: &Vec<CylGroup>| {
             c.iter().any(|o| {
                 (o.radius - g.radius).abs() < 1e-3
-                    && len(sub(o.centre, g.centre)) < 4.0 * g.radius + 1.0
+                    // The reach is a heuristic cut, and two corners that lie exactly on it
+                    // (the snap-root parts: 3.0 mm apart at r 0.5) stay two findings, not one:
+                    // a turn of the part moves the distance by a rounding error, so a distance
+                    // at the cut, within that error, does not cluster (CamCraftLabs#1255).
+                    && len(sub(o.centre, g.centre)) < 4.0 * g.radius + 1.0 - 1e-9
             })
         };
         match clusters.iter_mut().find(|c| near(c)) {

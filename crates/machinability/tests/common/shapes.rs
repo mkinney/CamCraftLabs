@@ -6,8 +6,8 @@ use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeMap;
 
-const Z: V = [0.0, 0.0, 1.0];
-type P = [f64; 2];
+pub const Z: V = [0.0, 0.0, 1.0];
+pub type P = [f64; 2];
 /// The two ends of a side of a polygon, for the search of its neighbour.
 type Side = [[i64; 3]; 2];
 
@@ -112,11 +112,11 @@ fn at(p: P, z: f64) -> V {
     [p[0], p[1], z]
 }
 
-fn up(p: &[P], z: f64) -> Vec<V> {
+pub fn up(p: &[P], z: f64) -> Vec<V> {
     p.iter().map(|q| at(*q, z)).collect()
 }
 
-fn down(p: &[P], z: f64) -> Vec<V> {
+pub fn down(p: &[P], z: f64) -> Vec<V> {
     p.iter().rev().map(|q| at(*q, z)).collect()
 }
 
@@ -137,7 +137,7 @@ fn circle(r: f64) -> Vec<P> {
 }
 
 /// The walls from an open line of points at `z0` to the one at `z1`, a quad for each step.
-fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
+pub fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
     (1..low.len())
         .map(|i| {
             let (a, b) = (at(low[i - 1], z0), at(low[i], z0));
@@ -146,21 +146,21 @@ fn band(low: &[P], high: &[P], z0: f64, z1: f64) -> Vec<Vec<V>> {
         .collect()
 }
 
-fn closed(p: &[P]) -> Vec<P> {
+pub fn closed(p: &[P]) -> Vec<P> {
     let mut p = p.to_vec();
     p.push(p[0]);
     p
 }
 
 /// One plane face for each side between two outlines.
-fn walls(s: &mut Shape, low: &[P], high: &[P], z0: f64, z1: f64) {
+pub fn walls(s: &mut Shape, low: &[P], high: &[P], z0: f64, z1: f64) {
     for q in band(&closed(low), &closed(high), z0, z1) {
         let n = unit(cross(sub(q[1], q[0]), sub(q[3], q[0])));
         s.plane(n, vec![q]);
     }
 }
 
-fn rect(x: f64, y: f64) -> Vec<P> {
+pub fn rect(x: f64, y: f64) -> Vec<P> {
     let (x, y) = (x / 2.0, y / 2.0);
     vec![[-x, -y], [x, -y], [x, y], [-x, y]]
 }
@@ -260,7 +260,7 @@ pub fn knob(d: f64, wide: f64, lean: f64) -> Brep {
 }
 
 /// The top face at `z` with a pocket `inner` in it, `deep` deep.
-fn pocket(s: &mut Shape, outer: &[P], inner: &[P], z: f64, deep: f64) {
+pub fn pocket(s: &mut Shape, outer: &[P], inner: &[P], z: f64, deep: f64) {
     let (o, i) = (closed(outer), closed(inner));
     let ring = (1..o.len()).map(|k| up(&[o[k - 1], o[k], i[k], i[k - 1]], z));
     s.plane(Z, ring.collect());
