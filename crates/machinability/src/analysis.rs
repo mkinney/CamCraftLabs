@@ -126,7 +126,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
     // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
     let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
-    let setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
+    let mut setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
@@ -225,6 +225,9 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
     crate::advice::add(&rules, brep, &mesh, s, &round.floor, &mut hits);
+    // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
+    let part = (brep, &mesh, &acc);
+    crate::one_tool::add(&mut setup_hints, part, &setup_plan, &hits, s);
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }

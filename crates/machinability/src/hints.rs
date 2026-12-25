@@ -6,6 +6,7 @@
 //! number that they show is measured on the part.
 
 use crate::brep::Brep;
+use crate::find_again;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
 use crate::holdways::{self, Way};
 use crate::loose;
@@ -14,6 +15,7 @@ use crate::plan::{self, Setup};
 use crate::room_below;
 use crate::settings::Settings;
 use crate::sizes::{across, opening, square_to};
+use crate::small_setup;
 use crate::text::{f1, sentences, tr};
 use serde::Serialize;
 
@@ -98,6 +100,15 @@ fn setup(
     let crushed = |held: &Pair| held.is_hollow(brep, d) && was_cut(mesh, held, d, before, rest);
     if held.as_ref().is_some_and(crushed) {
         out.push(hint("hollow", tr!("hints.hollow")));
+    }
+    // What saves a setup, and how to find the part again (CamCraftLabs#1292). `one_tool` stands
+    // after these; `analysis` adds it, because it asks the findings too.
+    let others: Vec<&Setup> = before.iter().chain(after).collect();
+    if let Some(text) = small_setup::text(brep, mesh, p, &others, s) {
+        out.push(hint("small_setup", text));
+    }
+    if let Some(text) = find_again::text(brep, mesh, (before, rest), s) {
+        out.push(hint("find_again", text));
     }
     // The room below the holes (CamCraftLabs#1291): over the parallels, or over a plate.
     let below = if held.is_some() || PLATES.iter().any(|id| has(id)) {
