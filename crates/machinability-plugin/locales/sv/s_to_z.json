@@ -15,6 +15,7 @@
   "status.jaws": "{kind}-backar ritade på {side}, täcker ytorna {faces}; grepp {height} mm höga, {length} mm långa.",
   "status.no_faces": "SolidCraft hittade ingen av radens ytor; dess ställen namnger dem.",
   "status.no_fix": "Ingen automatisk åtgärd för vald anmärkning ({reason}); dess ändringsförslag finns ovanför anmärkningslistan.",
+  "status.not_drawn": "Inte ritad, konstruktionen är som den var. {problem} {todo}",
   "status.not_fixed": "Inte åtgärdat, konstruktionen är som den var. {problem} {todo}",
   "status.not_rated": "Inte bedömd: bedömningen slutfördes inte.",
   "status.not_rated_yet": "Konstruktionen är inte bedömd än: tryck på Bedöm igen överst i den här panelen.",
