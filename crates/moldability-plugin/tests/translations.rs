@@ -6,6 +6,7 @@
 
 mod all_texts;
 mod marks;
+mod shop_words;
 
 use marks::marks;
 use moldability_plugin::text::{CATALOGS, LANGUAGES};
@@ -300,8 +301,9 @@ fn the_shop_terms_are_the_glossarys() {
     let mut wrong = Vec::new();
     for (lang, _) in LANGUAGES {
         for term in SHOP_TERMS {
-            let words = glossary(lang, term);
+            let mut words = glossary(lang, term);
             assert!(!words.is_empty(), "data/glossary has no {lang} for {term}");
+            words.extend(shop_words::more(lang, term));
             for (id, en) in CATALOGS.english {
                 let got = CATALOGS.text(lang, id);
                 // A placeholder keeps the English name of its value, so it names no term.
@@ -318,7 +320,7 @@ fn the_shop_terms_are_the_glossarys() {
                     out.push_str(rest);
                     out.to_lowercase()
                 };
-                let en = plain(en);
+                let en = plain(&shop_words::without_programs(en));
                 // An underscore joins a parameter name (`hinge_faces`), which names no term.
                 let names_it = en
                     .split(|c: char| !c.is_alphabetic() && c != '_')
