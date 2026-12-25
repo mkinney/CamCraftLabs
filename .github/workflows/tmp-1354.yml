@@ -27,19 +27,22 @@ jobs:
           python3 -I scripts/site/docs_full.py out --commit $c --gh gh.json
           python3 -I scripts/site/topbar.py out
           python3 -I scripts/site/versions.py out
-      - name: Loop, and a control without the hiding
+      - name: How long the wait for the first text takes
         run: |
+          sed -i 's|^  await wait(200);|  window.diag = [Math.round(performance.now()), document.visibilityState, ...performance.getEntriesByType("paint").map((e) => Math.round(e.startTime))].join(" ");\n&|' scripts/site/docs-start-look.mjs
+          sed -i 's|^        const seen = await run(look, LINKS);|&\n        console.log("WAIT", path, wanted?.[0], await run(() => window.diag));|' scripts/site/docs-start-look.mjs
+          sed -i 's|, wanted?.\[0\]||' scripts/site/docs-start-look.mjs
+          git diff
           cp -r out control
-          f=$(find control/docs -name 'docs-lang*.js')
-          sed -i '/classList.add("docs-wait")/d' $f
-          ! grep -q 'add("docs-wait")' $f
+          sed -i '/classList.add("docs-wait")/d' $(find control/docs -name 'docs-lang*.js')
           for site in out control; do
-            for i in $(seq 1 25); do
-              for j in 1 2 3; do node scripts/site/docs-phone-test.mjs $site pics$j > $site-$i-$j.txt 2>&1 & done
-              wait
+            for n in 1 3; do
+              for i in $(seq 1 6); do
+                for j in $(seq 1 $n); do node scripts/site/docs-phone-test.mjs $site pics$j > $site-$n-$i-$j.txt 2>&1 & done
+                wait
+              done
+              echo "SUM $site $n at a time: $(date +%T)"
+              cat $site-$n-*.txt | grep "^WAIT docs/.* visible" | sort | uniq -c | sort -k4,4n | tail -60
             done
-            echo "SUM $site ok: $(cat $site-*.txt | grep -c 'for a browser in .* ok')"
-            echo "SUM $site moves: $(cat $site-*.txt | grep -c 'moves while it loads')"
           done
-          echo "SUM tail"; tail -5 out-1-1.txt
-          cat control-*.txt | grep -A 7 "moves while it loads" | head -24 || true
+          tail -5 out-1-1-1.txt
