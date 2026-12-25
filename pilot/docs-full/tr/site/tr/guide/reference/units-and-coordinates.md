@@ -15,7 +15,7 @@ Birim ve koordinat hatalarının çoğu, iki sayının ortak bir birimi veya sı
 
 ## Belge birimi ve program birimi
 
-CamCraft içinde her uzunluk her zaman milimetredir. **Belge birimi** (Setup > Stock sayfasındaki **Units** ayarıyla seçilen milimetre veya inç) yalnızca bir mercektir: uzunlukların ve ilerlemelerin nasıl gösterilip yazıldığını ve mesajların bunları nasıl belirttiğini değiştirir. İnç olarak yazılan bir değer girildiği anda milimetreye dönüştürülür ve merceği geri değiştirdiğinizde kayıtlı geometri ile parametreler değişmez.
+CamCraft içinde her uzunluk her zaman milimetredir. **Belge birimi** (Post sayfasındaki **Program units** ayarıyla seçilen milimetre veya inç) yalnızca bir mercektir: uzunlukların ve ilerlemelerin nasıl gösterilip yazıldığını ve mesajların bunları nasıl belirttiğini değiştirir. İnç olarak yazılan bir değer girildiği anda milimetreye dönüştürülür ve merceği geri değiştirdiğinizde kayıtlı geometri ile parametreler değişmez.
 
 **Programın birimi**, post işlemcinin yazdığı birimdir ve belgenin birimidir: her post işlemciye bu seçim bildirilir, makine dosyasındaki seçim ise asla bildirilmez.
 
@@ -77,4 +77,4 @@ Ayrıca bkz. [Bağlamalar](@/guide/set-up/setups.md) ve [Post işlemi](@/guide/c
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

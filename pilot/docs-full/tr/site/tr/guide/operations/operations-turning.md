@@ -15,7 +15,7 @@ Bu sayfa, [operasyonlar](@/guide/operations/_index.md) şeridindeki **Turning** 
 
 > **"mill-turn" teriminin iki anlamı.**
 >
-> - **Freze-torna (tahrikli alet)**: taretindeki tahrikli aletlerle frezeleme de yapan, genellikle C eksenli ve bazen Y eksenli bir torna veya çok görevli tornalama merkezi. CamCraft'ın **Mill-turn** dediği tezgah türü budur: yerleşik `millturn.mch` (Multitasking 5-axis) ve şeritteki **Mill-turning** sekmesi.
+> - **Freze-torna (tahrikli alet)**: taretindeki tahrikli aletlerle frezeleme de yapan, genellikle C eksenli ve bazen Y eksenli bir torna veya çok görevli tornalama merkezi. CamCraft'ın **Mill-turn** dediği tezgah türü budur: yerleşik `millturn.mch` (Multitasking 5-axis) ve **Mill-turning** tezgah tipi.
 > - **Freze tezgahında tornalama**: torna olarak kullanılan bir freze tezgahı. Parça freze milinde döner, torna aletleri tezgah tablasında durur ve her aletin kendi iş parçası sıfır noktası vardır. Bu bağlama modu, #2580 araştırmasının ardından MCP üzerinden kullanılabilir. Tornalamaya ve merkezde Delme operasyonuna izin verir, ancak frezelemeyi ve çapraz delik delmeyi reddeder. Eksiksiz arayüz ve post işleme iş akışı henüz mevcut değildir.
 >
 > Bu kılavuzda "mill-turn" her zaman tahrikli aletli türü ifade eder.
@@ -339,4 +339,4 @@ Deliğin tuttuğu ölçü, alette ayarlanan kater uç yarıçapından gelir.
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).
