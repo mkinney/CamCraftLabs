@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "Un proces diferit, iar marcajul poate fi mai puțin durabil.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "Păstrați lățimea și prevedeți o microfreză-deget sau o sculă de gravat în V, cu adâncime mică.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "O sculă specială, turație mare și avansuri lente; adâncimea este mică.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "Executați știftul subțire ca piesă separată: dați o gaură în locul lui și presați un știft rectificat.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "Încă o piesă și o îmbinare care se poate slăbi: indicați pe desen ajustajul și cât de adânc stă știftul.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "Faceți elementul cel puțin la fel de lat ca scula cea mai mică (diametrul este dublul razei minime a sculei din setări).",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "Aspectul sau ajustajul elementului se modifică.",
   "machinability.rule.MACH-SMALL-FEATURE.title": "Element mai îngust decât scula cea mai mică",
@@ -160,6 +162,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "O altă mașină și un cost mai mare.",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "Deschideți elementul astfel încât un traseu drept al sculei să aibă capacitatea de a ajunge la el dintr-una dintre direcții (un canal străpuns sau o pantă).",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "Forma piesei se modifică.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "Executați știftul subțire ca piesă separată: dați o gaură în locul lui și presați un știft rectificat.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "Încă o piesă și o îmbinare care se poate slăbi: indicați pe desen ajustajul și cât de adânc stă știftul.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "Împărțiți piesa în două piese care se îmbină după prelucrare.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "O etapă de ansamblare și linia de îmbinare.",
   "machinability.rule.MACH-UNDERCUT.title": "Față la care scula nu are capacitatea de a ajunge",
@@ -168,6 +172,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "O formă specială de semifabricat sau un furnizor pentru aceasta.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "Executați piesa altfel: îndoită din tablă, sudată din plăci sau împărțită în piese mai simple care se îmbină.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "Alt proces și îmbinări sau îndoiri pe care proiectul trebuie să le permită.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "Executați știftul subțire ca piesă separată: dați o gaură în locul lui și presați un știft rectificat.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "Încă o piesă și o îmbinare care se poate slăbi: indicați pe desen ajustajul și cât de adânc stă știftul.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "Executați blocul înalt ca piesă separată și înșurubați-l sau presați-l pe rest.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "Încă o piesă și o îmbinare care se poate slăbi sau poate sta puțin deplasată.",
   "machinability.rule.MACH-WASTE.title": "Cea mai mare parte a blocului devine așchii",
   "machinability.rule.MACH-WASTE.why": "O piesă frezată se taie dintr-un bloc cel puțin cât paralelipipedul ei de încadrare. Când piesa păstrează doar o mică parte din bloc, aproape tot materialul este cumpărat și apoi îndepărtat prin așchiere: degroșare lungă, uzura sculei și așchii de evacuat. Observația compară volumul piesei cu paralelipipedul ei de încadrare și apare sub 15 %."
 }

@@ -10,6 +10,7 @@ use crate::drill_first::{self, Block};
 use crate::geom::{Mesh, cross, dot, scale, unit};
 use crate::harden;
 use crate::holes;
+use crate::own_piece::{self, Kind};
 use crate::rules::{Hit, Rules};
 use crate::settings::Settings;
 use findings::{Confidence, Suggestion};
@@ -22,6 +23,8 @@ pub const CONDITIONS: &[&str] = &[
     BEFORE_HARDENING,
     NOT_A_BORE,
     DRILL_FIRST,
+    OWN_PIN,
+    OWN_BLOCK,
 ];
 /// MACH-DEEP-RADIUS: an upright corner of a pocket or a window, not the foot of an open step.
 pub const WALLED_CORNER: &str = "walled_corner";
@@ -36,13 +39,20 @@ pub const NOT_A_BORE: &str = "not_a_bore";
 /// MACH-HOLE-SLANTED, MACH-HOLE-EDGE: the hole can be drilled in the whole block, before the slope
 /// or the side is cut (`drill_first`, CamCraftLabs#1291).
 pub const DRILL_FIRST: &str = "drill_first";
+/// MACH-WASTE, MACH-SMALL-FEATURE, MACH-UNDERCUT: a thin round post causes the finding
+/// (`own_piece`, CamCraftLabs#1293).
+pub const OWN_PIN: &str = "own_pin";
+/// MACH-WASTE: a tall block on the part causes the finding.
+pub const OWN_BLOCK: &str = "own_block";
+/// The conditions that must hold for each place of a problem.
+const FOR_ALL: [&str; 3] = [DRILL_FIRST, OWN_PIN, OWN_BLOCK];
 
 /// Axes within about 1 degree count as the same direction (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
 
 /// Adds the fixes whose condition is met. The places of one problem are one card, which shows the
 /// fixes of its first place, so a condition that one place meets counts for all of them; but
-/// [`DRILL_FIRST`] is said only when it is right for each of them.
+/// [`FOR_ALL`] are said only when they are right for each of them.
 pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hit]) {
     let groups = cyl::groups(brep);
     let first_harden = (0..hits.len())
@@ -68,6 +78,13 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
             {
                 vec![DRILL_FIRST]
             }
+            own_piece::WASTE | own_piece::SMALL | own_piece::UNDERCUT => {
+                match own_piece::helps((brep, mesh), s, h) {
+                    Some(Kind::Pin) => vec![OWN_PIN],
+                    Some(Kind::Block) => vec![OWN_BLOCK],
+                    None => Vec::new(),
+                }
+            }
             _ => Vec::new(),
         })
         .collect();
@@ -75,7 +92,7 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
         .map(|i| {
             let like = (0..hits.len()).filter(|&j| same_problem(&hits[i], &hits[j]));
             let like: Vec<&Vec<&str>> = like.map(|j| &met[j]).collect();
-            let right = |w: &&str| *w != DRILL_FIRST || like.iter().all(|met| met.contains(w));
+            let right = |w: &&str| !FOR_ALL.contains(w) || like.iter().all(|met| met.contains(w));
             like.iter()
                 .flat_map(|met| met.iter().copied())
                 .filter(right)
