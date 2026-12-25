@@ -1,0 +1,14 @@
+{
+  "description": "One hinge is one undo step: after it no body and no parameter is left, and the same hinge can be drawn again.",
+  "design": "empty.sc",
+  "steps": [
+    {"entry": "hinge", "params": {"how": "riveted", "length": "4 in", "width": "2 in", "thickness": "1/8 in", "pin": "5/16 in"},
+     "expect": {"thing": "hinge"}},
+    {"command": "edit.undo"},
+    {"command": "parameters.list", "params": {"filter": "user"}, "expect": {"count": 0}},
+    {"command": "inspect.measure", "params": {"count_only": true}, "expect": {"body_count": 0}},
+    {"entry": "hinge", "params": {"how": "milled", "length": "3 in", "width": "1 1/2 in", "thickness": "1/8 in", "pin": "1/4 in"},
+     "expect": {"thing": "hinge"}}
+  ],
+  "page": {"name": "hinge-recipe.html", "in_order": ["milled from two blocks", "0.125 in"]}
+}
