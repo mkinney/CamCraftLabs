@@ -97,6 +97,21 @@ pub struct Settings {
     /// The part is hardened after machining (MACH-HARDEN, CamCraftLabs#617); steels only.
     #[serde(default)]
     pub hardened: bool,
+    /// Something with square corners goes into the part's pockets (CamCraftLabs#1285): the
+    /// advice for a sharp inside corner then has the corner relief first.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub square_fit: bool,
+    /// Face ids that seal (a gasket or an O-ring lies on them): no corner relief is cut there
+    /// (CamCraftLabs#1285).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seal_faces: Vec<usize>,
+    /// The machines and tools that are there (ids of `other_ways::OWN`): of the other ways to make
+    /// the part (CamCraftLabs#1296), those that they can do come first. Empty: not told.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub own: Vec<String>,
+    /// The part is a prototype with little load, so a print can come first (CamCraftLabs#1296).
+    #[serde(default)]
+    pub prototype: bool,
 }
 
 fn default_draft_angles() -> Vec<f64> {
@@ -248,6 +263,10 @@ impl Default for Settings {
             draft_angles: default_draft_angles(),
             draft_tolerance: default_draft_tolerance(),
             hardened: false,
+            square_fit: false,
+            seal_faces: Vec::new(),
+            own: Vec::new(),
+            prototype: false,
         }
     }
 }

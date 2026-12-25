@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Tworzenie i edycja narzędzia
 
-Otwórz {{ <icon name="tools" /> }} **Tools** w grupie Setup (ustawienie) na wstążce. Wybierz **New tool…**, nadaj narzędziu unikatową nazwę i wybierz jego typ. Wprowadź wartości dotyczące części skrawającej, rowków wiórowych, chwytu, oprawki, prędkości i posuwu. Wybierz **Add tool**, aby je zapisać.
+Otwórz {{ <icon name="tools" /> }} **Tools** po lewej stronie wstążki. Wybierz **New tool…**, nadaj narzędziu unikatową nazwę i wybierz jego typ. Wprowadź wartości dotyczące części skrawającej, rowków wiórowych, chwytu, oprawki, prędkości i posuwu. Wybierz **Add tool**, aby je zapisać.
 
 **Tools** otwiera osobne okno **Tool library**, a nie zadokowany panel. Możesz trzymać je otwarte obok rzutni, gdy Properties pokazuje inny obiekt. Dawnej zadokowanej karty Tool library już nie ma. **View > Tool library…** także otwiera to okno. Na karcie **Cutting tools** wybierz **Document**, aby zobaczyć narzędzia zlecenia, lub **Catalog**, aby zobaczyć narzędzia wbudowane. Filtry typu i nazwy narzędzia działają dla obu źródeł. **My library** pokazuje Twoje własne części składowe narzędzi (zobacz [Części składowe narzędzi i stosy](#tool-components-and-stacks)).
 
@@ -229,9 +229,9 @@ To, co plik podaje jako `AbsoluteGaugeLength`, zależy od oprawki narzędzia:
 | Brak bryły oprawki | Długość oprawki narzędzia, wpisana przy narzędziu |
 | Oprawka z biblioteki (wybrana lub domyślna dla maszyny) | Długość bazowa z biblioteki |
 | Bryła oprawki tokarskiej (wytaczadło) | Długość oprawki narzędzia, wpisana przy narzędziu |
-| Narysowany profil oprawki, importowana bryła oprawki, stos części składowych | Pominięte |
+| Narysowany profil oprawki, importowana bryła oprawki, stos części składowych | Brak pliku: eksport odrzuca narzędzie |
 
-Narysowana lub importowana oprawka albo stos części składowych nie podaje długości bazowej, więc plik pomija ten element. Eksport zapisuje plik i wymienia każde z tych narzędzi w ostrzeżeniu (w wierszu stanu oraz w `warnings` dla MCP i skryptów). Import takiego pliku nie nadaje narzędziu oprawki. Zmierz długość narzędzia lub wprowadź ją w sterowaniu.
+Narysowana lub zaimportowana oprawka albo zestaw części składowych nie podaje długości pomiarowej (gauge length), a nie wiadomo, co sterowanie WinMax robi z narzędziem, któremu brakuje tego elementu. Eksport odrzuca takie narzędzie, wymieniając je z nazwy, i nie zapisuje żadnego pliku. Wyeksportuj je do `.camtools`, który zachowuje oprawkę w całości.
 
 Eksport odrzuca także narzędzie, którego średnicy oprawki plik nie może przenieść: import nadaje narzędziu z długością bazową oprawkę o średnicy równej dwukrotności średnicy chwytu, co najmniej 20 mm. Szersza oprawka, na przykład oprawka z biblioteki, jest odrzucana z podaniem jej nazwy; aby ją zachować, użyj `.camtools`.
 
@@ -261,4 +261,4 @@ Te kontrole nie zastępują pomiaru, poprawnej tabeli narzędzi maszyny ani [uru
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

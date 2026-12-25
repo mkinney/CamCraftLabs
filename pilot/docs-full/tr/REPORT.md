@@ -3,7 +3,9 @@
 
 **Machine translation, not natively reviewed.** Made by Claude agents; a native reader comes after.
 
-- Source: NeoTech/Camcraft `8384d13d6b`, `docs/user-guide` and `site/content`.
+- Source: NeoTech/Camcraft `c39e07785e`, `docs/user-guide` and `site/content`. The first run (2026-12-23) used `8384d13d6b`; the
+  164 segments that were new after it are in [Refresh of 2026-12-25](#refresh-of-2026-12-25). The other sections are about the
+  first run.
 - Memory: `pilot/docs-full/memory/tr` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/tr/user-guide` and `pilot/docs-full/tr/site` (`build --target labs`).
 
@@ -77,6 +79,52 @@ read 4 were checked by the tool and by the agent that ran the read, not by one m
 
 **Not read a third time:** the other 1528 segments. This is not a native review.
 
+## Refresh of 2026-12-25
+
+The English pages had 164 new or changed segments at `c39e07785e` (162 of `site/content`, 2 of `docs/user-guide`). They were
+translated into the memory that reads 1 to 4 had corrected. No older record of the memory was changed or removed.
+
+- **Draft:** Claude Opus, one `claude -p` call for each of the 8 jobs, with the translator rules, the errors that came back before
+  and the current Turkish text of the same pages. The tool refused 2 of 164 answers (`6.7 %` written as `%6.7`; a text that
+  starts like a list). Both were corrected by hand, and none is refused now.
+- **Reads:** three, each by new Claude Opus readers (`claude -p`, at most 5 at a time), of the English beside the Turkish.
+  Reads 1 and 2 had all 164 segments. Read 3 had the 140 segments that a script listed for a warning, a prohibition, `only`,
+  `not`, `never`, `must`, an order, an axis, a side, a sign, a limit, a clamp, a spindle, a collision and the like; its
+  readers also logged the critical words of each segment in both languages.
+- **Test of read 3:** a script put 19 faults (a lost "yalnızca", önce/sonra, en az/en fazla, a turned refusal and so on) into the
+  readers' copies, and one more part had the true text of these 19 segments. The readers found 18. The one that they missed is
+  a dropped "asla" (never) in a clause that stayed negative.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 1 | 0 | 15 | 15 |
+| Read 2 | 0 | 2 | 0 |
+| Read 3 | 0 | 0 | 0 |
+
+Each finding was compared with the English before it was applied. Class A is not above 10, so there was no fourth read.
+
+- **B, names on the screen (7):** Cylinder, Move types, Face, Slot, Pocket, Retract, Slot Undercut and Circular were only in Turkish.
+  Now the English name is there too. New table rows that name a setting are "English (Turkish)".
+- **B, the machining setup as `kurulum` (6):** in the new text of the workholding page it is `bağlama`. The older pages have both
+  words, and the title of the setups page is still "Kurulumlar": open for the native reader.
+- **B, single ones (2):** "at generate" as "during production"; a list of threading codes that read as one item.
+- **Not taken:** the readers asked for `alttan kesme` for the undercut of Slot Undercut (2 segments, in reads 1 and 2). The
+  glossary and the rest of the page have `serbest kesme`, so it stays. The first report has `alttan kesme (undercut)` for the cutter
+  type on another page: also open for the native reader.
+
+Check after the refresh: `docs/user-guide` 0 page errors, 0 segments missing, 444 glossary uses, 0 violations; `site/content`
+0 page errors, 0 segments missing, 6876 glossary uses, 0 violations. The 17 `cep` flags of the first run are gone, because the check
+now knows `cebi`, `cebe` and `cebin`.
+
+| Phase | Calls | Input | Cache write | Cache read | Output | List price USD |
+|---|---:|---:|---:|---:|---:|---:|
+| draft | 8 | 16 | 315446 | 11642 | 65612 | 3.84 |
+| read 1 | 5 | 10 | 85700 | 13995 | 14411 | 0.98 |
+| read 2 | 5 | 10 | 65543 | 34228 | 8226 | 0.70 |
+| read 3 | 10 | 20 | 110495 | 27990 | 48120 | 1.85 |
+
+This is not a native review.
+
 ## Glossary flags kept, with the reason
 
 - `docs/user-guide` 5ae587d257605dcb: "Contour" occurs only in "Wire Contour", the name of the app operation whose condition field is meant; app names stay in English. (other sense: contour)
@@ -146,12 +194,12 @@ read 4 were checked by the tool and by the agent that ran the read, not by one m
 - `site/content` 1aab8e1872d880ed: "tools" here are MCP software tools that agents call, not cutting tools; "araçları" is the correct Turkish software word, and "alet" would read as a cutting tool (known error). (other sense: tool)
 - `site/content` a787015ea5e4fb2a: "MCP tool" is a software command that an MCP client calls, not a cutting tool; "alet" is the cutting tool word, so "MCP aracı" is correct. (other sense: tool)
 
-## Check
+## Check (first run)
 
 - `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 443 uses, 336 ok, 107 other sense, 0 violations.
 - `site/content`: 0 page errors, 0 segments missing; glossary: 6713 uses, 5795 ok, 901 other sense, 17 violations. All 17 are `cep` with its regular softening to `ceb-`, which the check does not see (listed above).
 
-## Time and tokens (without read 3 and read 4)
+## Time and tokens of the first run (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

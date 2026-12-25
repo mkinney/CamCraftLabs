@@ -16,9 +16,10 @@ import { showHoldWays } from "./holdways.js";
 import { RESULT_IDS, createLanguage } from "./language.js";
 import { createLinkFlow } from "./link.js";
 import { offerHardened, readOptions } from "./options.js";
+import { showOtherWays } from "./otherways.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
-import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
+import { doneCard, fixTextBox, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
 import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
 import { cardWhat, fixPicks, fixTexts } from "./list.js";
 import { createFullScreen } from "./fullscreen.js";
@@ -37,9 +38,8 @@ let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let download = null; // the object URL of the last changed STEP
 let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
-// The options and findings of the shown result: a fix runs with the settings of the report it
-// was offered on, not with settings changed since (CamCraftLabs#334: "flip the part" chosen
-// after a top-only check made the fix find no sharp corner).
+// The options and findings of the shown result: a fix runs with the settings of its report, not with
+// settings changed since (CamCraftLabs#334: "flip the part" after a top-only check found no corner).
 let shown = null;
 
 // "Apply fix" (CamCraftLabs#264): the rule's own default radius, 1.3 times the smallest tool
@@ -60,18 +60,10 @@ function el(tag, className, text) {
 // a card of list.js (one finding, or the places of a group); findings: all findings of the part.
 function fixButtons(card, findings) {
   const texts = fixTexts(card, fixes);
-  if (texts.length) {
-    // The hole and radius fixes (CamCraftLabs#312): text, since the page does not change holes
-    // or radii in a STEP file; the SolidCraft plugin makes them as undoable edits.
-    const box = el("div", "fix-text");
-    box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"));
-    const ul = el("ul", "fix");
-    for (const t of texts) ul.append(el("li", "", t));
-    box.append(ul, el("p", "", "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD."));
-    return box;
-  }
   const picks = fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b), FIX_RULE);
-  if (!picks.length) return null;
+  // Fixes that only SolidCraft makes, as text: holes, radii (CamCraftLabs#312), corner relief (#1285).
+  const more = texts.length ? fixTextBox(texts, picks.length > 0) : null;
+  if (!picks.length) return more;
   // The buttons, and under them the outcome of the fix (CamCraftLabs#334).
   const wrap = el("div", "fix-card");
   const buttons = el("p", "fixes");
@@ -88,12 +80,12 @@ function fixButtons(card, findings) {
     buttons.append(b);
   }
   wrap.append(buttons, box);
+  if (more) wrap.append(more);
   return wrap;
 }
 
-// A part with no findings (CamCraftLabs#337): just "No problems found.", the checks that ran in a
-// closed list, and "Not checked" linked to the notes (clean.js). The finding filters, the list's
-// help and the key's lines about findings have nothing to act on, so they are hidden.
+// A part with no findings (CamCraftLabs#337): "No problems found.", the checks that ran and "Not checked"
+// (clean.js). The finding filters, the list's help and the key's lines about findings are hidden.
 function showClean(clean) {
   $("legend").hidden = clean;
   $("list-hint").hidden = clean;
@@ -106,6 +98,7 @@ function showResult(r, opts) {
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
+  showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
     `${a.setups_text}. ` +
     (a.setup_plan_text ? `Plan: ${a.setup_plan_text}. ` : "") +
@@ -136,6 +129,7 @@ function clearResult() {
   full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
   showHoldWays(document, $("hold-ways"), null);
+  showOtherWays(document, $("other-ways"), null);
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
@@ -374,8 +368,7 @@ createMaterialFind({ find: $("material-find"), select: $("material"), info: $("m
 for (const [id, event] of [["material", "change"], ["material-find", "input"]]) $(id).addEventListener(event, () => offerHardened($));
 offerHardened($);
 
-// Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): a file dropped anywhere is
-// checked and the browser does not open it.
+// Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): the browser does not open the file.
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of

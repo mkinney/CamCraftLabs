@@ -2,7 +2,7 @@
   "severity": "costly",
   "title": "Thread that is hard to make",
   "why": "A tapped thread is cut by a tap of that exact size and pitch. A thread outside the common series needs a special tap or a thread mill; a deep thread, a blind hole with no room below the thread for the tap's tapered start, a very small tap or a tough material each make the tap slower or more likely to break.",
-  "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): tapping speed and hole length, Table 2 Unified diameter-pitch combinations, Table 6 ISO metric diameter-pitch combinations, selection of taps and chamfer lengths, hole size and length of engagement; OSG, Tap Drill Size and Pitch Diameter Limit, Vol. 3 (2024), https://res.cloudinary.com/osg-usa-inc/image/upload/v1717093846/Literature/03%20-%20Charts%20and%20Guides/OSG_-_Chart_-_Tap_Drill_Size_and_Pitch_Diameter_Limit_-_Vol_3_-_2024_-_IA.pdf; University of Pennsylvania MEAM, Creating Threaded Holes, https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart; Cutting Tool Engineering, Tips for tapping hard materials, Part 2 (2024-09-15), https://ctemag.com/?p=94426; Nord-Lock, The Experts: Thread engagement in a tapped hole (2015), https://www.nord-lock.com/insights/bolting-tips/2015/the-experts-thread-engagement-in-a-tapped-hole/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+  "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): tapping speed and hole length, Table 2 Unified diameter-pitch combinations, Table 6 ISO metric diameter-pitch combinations, selection of taps and chamfer lengths, hole size and length of engagement; OSG, Tap Drill Size and Pitch Diameter Limit, Vol. 3 (2024), https://res.cloudinary.com/osg-usa-inc/image/upload/v1717093846/Literature/03%20-%20Charts%20and%20Guides/OSG_-_Chart_-_Tap_Drill_Size_and_Pitch_Diameter_Limit_-_Vol_3_-_2024_-_IA.pdf; University of Pennsylvania MEAM, Creating Threaded Holes, https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart; Cutting Tool Engineering, Tips for tapping hard materials, Part 2 (2024-09-15), https://ctemag.com/?p=94426; Nord-Lock, The Experts: Thread engagement in a tapped hole (2015), https://www.nord-lock.com/insights/bolting-tips/2015/the-experts-thread-engagement-in-a-tapped-hole/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/; United States Cutting Tool Institute, Tap Style Selections By Chip Management (information by GWS Tool Group), https://www.uscti.com/uscti-pages/Tap%20Style%20Selections%20By%20Chip%20Management.pdf; LittleMachineShop, Choosing the correct Tap, https://littlemachineshop.com/pages/choosing-the-correct-tap",
   "source_checked": true,
   "pages": [
     "1072, 1816, 1919, 2015, 2031",
@@ -10,7 +10,9 @@
     "tap types and chamfer lengths, read 2026-12-10",
     "tapping above 38 HRC and blind holes in hard material, read 2026-12-10",
     "engagement in steel and aluminium, read 2026-12-10",
-    "section on threads, read 2026-12-10"
+    "section on threads, read 2026-12-10",
+    "pp. 1-2, hand, spiral-point and spiral-flute taps, read 2026-12-24",
+    "straight-flute, spiral-point and spiral-flute taps, read 2026-12-24"
   ],
   "suggestions": [
     {
@@ -20,6 +22,11 @@
     {
       "fix": "Drill a blind hole at least 5 pitches deeper than the thread, so that a plug tap can finish it.",
       "trade_off": "A deeper hole."
+    },
+    {
+      "fix": "Can the hole go right through? Then the tap has room, and the chips fall out below.",
+      "trade_off": "The hole no longer seals and shows on the other side; the setup needs room below it for the drill and the tap.",
+      "when": "through_hole"
     },
     {
       "fix": "Mill the thread with a thread mill.",

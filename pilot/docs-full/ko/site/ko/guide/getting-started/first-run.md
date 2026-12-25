@@ -19,16 +19,18 @@ aliases = ["guide/first-run/"]
 
 이 페이지의 단축키는 Ctrl로 표기합니다. macOS에서는 그 대신 Cmd를 누르십시오(Cmd+N, Cmd+O 등). macOS에서 CamCraft는 단축키를 command 키에 할당합니다.
 
-- **애플리케이션 바**는 맨 위에 있는 어두운 띠입니다. 왼쪽에는 CamCraft 이름과 메뉴 **File**, **Edit**, **View**, **Operations**, **Window**, **Help**가 있고, 그다음에 빠른 실행 **Save**, **Undo**, **Redo**, **Home** 버튼(아래의 시작 페이지), 닫기 버튼이 있는 열린 문서의 탭이 있습니다. 오른쪽에는 **Donate**, **Feedback**, **Help**, **Settings**가 있습니다. 각 메뉴는 리본과 같은 명령 표에서 만들어지므로 하나의 명령은 한 메뉴에만 있으며, 대화 상자를 여는 행은 "…"로 끝납니다. **Operations**에는 Setups, Stock, Origin, 작업 섹션마다 하나씩 있는 하위 메뉴, Generate, 그리고 Simulate, Paths, Deviate가 나열됩니다. **View**에는 **Panels** 하위 메뉴(브라우저, 속성, 기계, AI Chat 창 표시 또는 숨기기, 패널 설정, 레이아웃 초기화)와 **Theme** 하위 메뉴(테마, **Browse…**, 색각 모드)가 있습니다. 창이 너무 좁으면 들어가지 않는 메뉴는 **More** 메뉴 안으로 이동합니다.
-- **리본**은 애플리케이션 바 아래에 있는 카드입니다. 탭은 작업 흐름의 순서를 따릅니다: **Setup**, 기계가 실행할 수 있는 작업 섹션마다 하나씩 있는 탭, **Simulate**, **Post**. 밀링 기계에는 Setup, 2D, 3D, Drill, Multi-axis, Simulate, Post가 있고, 선반에는 Setup, Drill, Turn, Simulate, Post가 있습니다. 작업을 열면 해당 섹션의 탭이 선택됩니다. 각 그룹의 이름은 버튼 아래에 있습니다(Setup 탭에는 File, Setup, Edit, View, 섹션 탭에는 Create, Toolpath, Inspect, Output, Simulate에는 Playback, Stock, View, Post에는 Output, File). 그룹 이름을 클릭하면 그 그룹의 모든 명령이 있는 메뉴가 열립니다. 높이가 800포인트 이상인 창에서는 버튼에 레이블이 표시되고, 그보다 낮은 창에서는 행에 아이콘만 표시되며 각 버튼의 도구 설명에 명령이 표시됩니다. 좁은 창에서는 버튼이 좁아지고, 그다음에는 그룹이 버튼 하나로 접히고, 그다음에는 행 끝의 **»** 메뉴 안으로 들어갑니다. 빠지는 명령은 없습니다. Left 키와 Right 키로 탭 사이를 이동합니다.
-  - **Setup:** File 그룹에는 {{ <icon name="file-plus" /> }} **New**(Ctrl+N), {{ <icon name="folder-open" /> }} **Model**(모델 가져오기, Ctrl+I), {{ <icon name="file-import" /> }} **Open**(프로젝트, Ctrl+O), {{ <icon name="device-floppy" /> }} **Save**(Ctrl+S), **Save As**(Ctrl+Shift+S)가 있습니다. Setup 그룹에는 {{ <icon name="tree-setup" /> }} **Setups**, {{ <icon name="tree-stock" /> }} **Stock**, {{ <icon name="tree-wcs" /> }} **Origin**(공작물 좌표계 오프셋), {{ <icon name="tools" /> }} **Tools**가 있습니다. Edit 그룹에는 **Undo**(Ctrl+Z)와 **Redo**(Ctrl+Y)가 있습니다. View 그룹에는 **Panels**와 **Theme**가 있습니다. **Panels**는 Browser, Properties, Machines, AI Chat을 표시하거나 숨깁니다. **Panel setups...** 항목은 패널 배치를 저장하고, **Reset layout**는 기본 레이아웃을 복원합니다.
-  - **기계 모드**(밀링(Milling), 선삭(Turning), 밀-선삭(Mill-turning))는 탭 행 왼쪽에 있는 버튼 하나입니다. 이 버튼을 클릭한 다음 행을 클릭하면 작업 공간이 전환됩니다.
-  - **작업 탭**은 기계 모드에 따라 달라집니다. 밀링에는 **2D**, **3D**, **Drill**, **Multi-axis**가 있고, 선반에는 **Turn**이 있습니다. Create 그룹에는 작업이 나열됩니다. 작업을 마우스 오른쪽 버튼으로 클릭하면 고정할 수 있습니다(최대 네 개). Toolpath 그룹에는 {{ <icon name="act-generate" /> }} **Generate**(Ctrl+G)와 **Delete**가 있습니다. Inspect에는 {{ <icon name="act-show-paths" /> }} **Paths**, {{ <icon name="act-simulate" /> }} **Simulate**(Ctrl+M), {{ <icon name="act-frame-all" /> }} **Frame**(F)가 있습니다. Output에는 **Post**(Ctrl+P)가 있습니다.
-  - 섹션 탭은 해당 작업들을 한 행에 표시합니다. 탭이 너무 좁으면 마지막 항목들은 그 항목을 모두 나열하는 **More** 버튼 뒤로 접힙니다. 회색으로 표시된 작업은 도구 설명에 그 이유가 나옵니다.
-  - **Simulate:** **Simulate**로 툴패스를 재생하고, **Deviate**로 가공된 소재를 비교하고, **Paths**를 표시하거나, **Frame**으로 장면을 화면에 맞춥니다.
-  - **Post:** {{ <icon name="act-post" /> }} **Post**는 프로그램을 작성합니다. **Save**와 **Save As**는 프로젝트를 저장합니다.
-  - **Search commands**는 탭 행 오른쪽 끝에 있는 입력란입니다. **S**를 누르거나(텍스트 입력란이 키보드 입력을 받고 있지 않을 때) 입력란을 클릭한 다음, 이름, 탭, 그룹 또는 메뉴 경로의 일부를 입력하고 Enter를 누르거나 행을 클릭하면, 어느 탭에 있는 명령이든 실행됩니다. 지금 실행할 수 없는 명령은 회색으로 표시되어 나열됩니다.
-  - **Fold**는 리본을 탭 행만 남기고 접어 뷰가 명령 행만큼 넓어지게 합니다. **Open**은 리본을 다시 펼칩니다. CamCraft는 이 선택을 저장하여 다음에 시작할 때도 그대로 적용합니다.
+- **애플리케이션 바**는 맨 위에 있는 어두운 띠입니다. 왼쪽에는 CamCraft 이름과 메뉴 **File**, **Edit**, **View**, **Operations**, **Window**, **Help**가 있고, 그다음에 빠른 실행 항목인 **Save**, **Undo**, **Redo**이 있으며, 이어서 **Home** 버튼(시작 페이지, 아래에서 설명)과 닫기 버튼이 있는 열린 문서의 탭이 있습니다. 오른쪽에는 **Donate**, **Feedback**, **Help**, **Settings**가 있습니다. 각 메뉴는 리본과 같은 명령 표에서 만들어지므로 하나의 명령은 한 메뉴에만 있으며, 대화 상자를 여는 행은 "…"로 끝납니다. **File**에는 최근 프로젝트(**Open recent**)와 모델(**Import recent**)도 나열됩니다. **Operations**에는 Setup, Stock, Origin, 작업 섹션마다 하나씩 있는 하위 메뉴, Generate, 그리고 Simulate, Paths, Deviate가 나열됩니다. **View**에는 **Panels** 하위 메뉴(브라우저, 속성, AI Chat 창 표시 또는 숨기기, 리본 접기, 패널 배치 구성, 레이아웃 초기화)와 **Theme** 하위 메뉴(테마, **Browse…**, 색각 모드)가 있습니다. 창이 너무 좁으면 들어가지 않는 메뉴는 **More** 메뉴 안으로 이동합니다.
+- **리본**은 애플리케이션 바 아래에 있는 카드로, 이름이 붙은 버튼이 한 줄로 놓여 있습니다. 탭은 없습니다. 리본의 내용은 활성 셋업의 기계에 따라 정해지므로, 작업을 선택하는 동안에도 바뀌지 않습니다.
+  - **Setup**에는 {{ <icon name="tree-setup" /> }} **Setup**(활성 셋업의 페이지)과 {{ <icon name="tools" /> }} **Tools**(Tool library)가 있습니다.
+  - **작업 그룹**이 그다음에 옵니다. 밀링 머신에는 2D, Drill(드릴), 3D, Probe(프로브)가 있고, 기계 파일에 로터리 축이 있으면 Multi-axis(다중 축)도 있습니다. 선반에는 Turning(선삭)과 Drill이 있습니다. 와이어 EDM 기계에는 Wire EDM이 있습니다. 버튼을 한 번 클릭하면 작업이 만들어집니다. 기계가 없는 문서에는 3축 밀링 머신의 그룹이 표시됩니다.
+  - 가장 자주 사용하는 종류가 앞에 놓입니다. 창이 넓으면 더 많은 종류가 표시됩니다. 나머지는 각 그룹의 **More** 아래에 있습니다. 회색으로 표시된 작업은 툴팁에 그 이유가 나옵니다. 작업을 마우스 오른쪽 버튼으로 클릭하면 고정할 수 있으며, 고정한 작업은 해당 그룹의 맨 앞에 놓입니다(최대 네 개까지 고정).
+  - **Run**은 항상 오른쪽에 있습니다. 여기에는 {{ <icon name="act-generate" /> }} **Generate**(Ctrl+G), {{ <icon name="act-simulate" /> }} **Simulate**(Ctrl+M), {{ <icon name="act-post" /> }} **Post**(Ctrl+P)가 있습니다. **Generate**의 아래쪽 절반을 누르면 **Regenerate stale**과 **Regenerate all**이 있는 메뉴가 열립니다.
+  - 그룹 이름을 클릭하면 그 그룹의 모든 명령이 있는 메뉴가 열립니다. 이 메뉴에서 Setup에는 **Stock**와 **Origin**(공작물 좌표계 오프셋)도 있고, Run에는 **Deviate**가 있습니다.
+  - 셋업이 둘 이상인 문서에서는 Setup 그룹의 이름으로 활성 셋업과 그 기계 유형이 표시됩니다(예: "Setup2 · Wire EDM"). 이 그룹의 메뉴에서 다른 셋업을 활성화합니다.
+  - 창이 좁으면 뒤쪽 그룹들이 줄 끝의 **»** 메뉴 안으로 이동합니다. 빠지는 명령은 없습니다.
+  - **View > Panels > Ribbon**은 리본을 그룹 이름만 남기고 접어 뷰가 그만큼 넓어지게 합니다. 각 이름을 누르면 여전히 해당 메뉴가 열립니다. **Open ribbon**을 누르면 버튼이 다시 나타납니다. CamCraft는 이 선택을 저장하여 다음에 시작할 때도 그대로 적용합니다.
+  - **Show machine type on the ribbon**(Settings > Appearance)은 줄 왼쪽에 버튼을 추가합니다. 이 버튼에는 활성 셋업의 기계 유형이 표시되며, 버튼의 목록에서 선택하면 해당 셋업의 기계가 바뀝니다.
+- **Search commands**는 애플리케이션 바 오른쪽에 있는 입력란입니다. **S**를 누르거나(텍스트 입력란이 키보드 입력을 받고 있지 않을 때) 입력란을 클릭한 다음, 이름, 그룹 또는 메뉴 경로의 일부를 입력하고 Enter를 누르거나 행을 클릭하면 명령이 실행됩니다. 지금 실행할 수 없는 명령은 회색으로 표시되어 나열됩니다.
 - **브라우저**는 문서의 내용을 나열합니다: {{ <icon name="tree-part" /> }} 모델, {{ <icon name="tree-setup" /> }} 셋업과 그 {{ <icon name="tree-stock" /> }} 소재, {{ <icon name="tree-machine" /> }} 기계, {{ <icon name="act-post" /> }} 포스트 프로세서, {{ <icon name="tree-fixture" /> }} 고정구, {{ <icon name="tools" /> }} 공구, 그리고 {{ <icon name="tree-op-group" /> }} 작업.
   - 각 작업 행에는 상태 단어가 있습니다: **current**, **never**(아직 생성하지 않음), **stale**, **review**, **refused**(포스트 프로세서가 거부함) 또는 **blocked**. 조용한 행이나 경고가 있는 행은 행 끝에 상태 단어를 표시합니다. stale 또는 review 행이나 경고가 있는 행에는 경고 표시도 붙습니다. refused 또는 blocked 행이나 생성에 실패한 행에는 오류 표시가 붙고, 상태 단어 대신 "Show ... in Issues" 버튼(작업 이름 포함)이 표시됩니다. 이 버튼은 Issues 카드를 해당 행 위치에서 열며, 그곳에 사유가 나옵니다. 마우스를 올리면 나타나는 텍스트는 상태 단어와 작업의 종류로 시작하며, 그 행의 경고를 담고 있습니다.
   - 행은 화살표로 접으며, 행의 눈 아이콘으로 숨기거나 표시합니다. 셋업 행의 라디오 버튼을 선택하면 그 셋업이 활성 셋업이 됩니다. 작업을 끌면 프로그램 순서가 바뀝니다. 행의 위쪽 30퍼센트에 놓으면 그 행 앞에 배치되고, 나머지 부분에 놓으면 그 행 뒤에 배치됩니다.
@@ -50,11 +52,11 @@ aliases = ["guide/first-run/"]
 
 ### 뷰포트에서
 
-- 아래쪽 가운데의 **Display 필**은 뷰포트 도구 모음입니다. 여기에는 **Display**와, 기본적으로 뷰 컨트롤이 있습니다. 뷰 컨트롤은 정면, 평면, 우측면, 등각 뷰와 뷰 회전, 팬, 줌, 전체 맞춤입니다. 툴패스와 와이어프레임 전환은 기본 도구 모음에 없습니다. 툴패스는 리본의 Inspect 그룹에 있는 **Paths**로 표시하고, 와이어프레임 모양은 Display 메뉴의 **Display mode**에서 선택합니다. 두 버튼 모두 도구 모음에 다시 넣을 수 있습니다. 도구 모음을 마우스 오른쪽 버튼으로 클릭하거나 **Settings > Viewport toolbar**를 열면 버튼 추가(다른 뷰, 투영, 툴패스, 와이어프레임, Generate, Simulate, Post), 제거, 왼쪽 또는 오른쪽으로 이동, 기본 버튼 복원을 할 수 있습니다. 도구 모음에는 버튼을 최대 12개까지 담을 수 있습니다. 이 선택은 프로젝트가 아니라 사용자 설정에 저장됩니다. 그 밖의 도구(이동, 객체 회전, 관통 선택, 뷰 회전, 팬, 줌, 월드 축, 투영)는 Display 메뉴 맨 위의 **Tools** 그룹에 있습니다. 뷰가 좁으면 필은 Display 버튼 하나로 줄어들고, 그 메뉴에 도구 모음 버튼이 행으로 나열됩니다. 필은 뷰가 너비 128 points, 높이 260 points가 될 때까지 계속 보입니다. 그보다 작으면 뷰에는 필도 뷰 나침반도 표시되지 않습니다.
+- 아래쪽 가운데의 **Display 필**은 뷰포트 도구 모음입니다. 여기에는 **Display**와, 기본적으로 뷰 컨트롤이 있습니다. 뷰 컨트롤은 정면, 평면, 우측면, 등각 뷰와 뷰 회전, 팬, 줌, 전체 맞춤입니다. 툴패스와 와이어프레임 전환은 기본 도구 모음에 없습니다. 툴패스는 **Operations > Paths**로 표시하고, 와이어프레임 모양은 Display 메뉴의 **Display mode**에서 선택합니다. 두 버튼 모두 도구 모음에 다시 넣을 수 있습니다. 도구 모음을 마우스 오른쪽 버튼으로 클릭하거나 **Settings > Viewport toolbar**를 열면 버튼 추가(다른 뷰, 투영, 툴패스, 와이어프레임, Generate, Simulate, Post), 제거, 왼쪽 또는 오른쪽으로 이동, 기본 버튼 복원을 할 수 있습니다. 도구 모음에는 버튼을 최대 12개까지 담을 수 있습니다. 이 선택은 프로젝트가 아니라 사용자 설정에 저장됩니다. 그 밖의 도구(Move, Rotate, 관통 선택, Orbit, Pan, Zoom, 월드 축, 투영)는 Display 메뉴 맨 위의 **Tools** 그룹에 있습니다. 뷰가 좁으면 필은 Display 버튼 하나로 줄어들고, 그 메뉴에 도구 모음 버튼이 행으로 나열됩니다. 필은 뷰가 너비 128 points, 높이 260 points가 될 때까지 계속 보입니다. 그보다 작으면 뷰에는 필도 뷰 나침반도 표시되지 않습니다.
 - **Measure features**(Display 메뉴의 **Look at** 그룹에 있는 행, **I** 키, 또는 Search commands의 **Measure**)는 **Measure** 패널을 엽니다. 도구가 켜져 있는 동안에는 이 행에 체크 표시가 됩니다. 도구를 닫으려면 이 행을 선택하거나 **I**를 다시 누르십시오. 부품, 고정구 또는 소재의 면, 모서리 또는 점을 클릭하십시오. 한 번 선택하면 해당 피처(면의 높이, 면적, 법선, 구멍의 지름과 깊이, 모서리의 길이, 점의 X Y Z)를 읽고, 두 번째로 선택하면 dX, dY, dZ, 직선 거리, 그리고 평행한 두 평면인 면의 경우 두 면 사이의 간격이 추가됩니다. 측정값은 활성 셋업의 공작물 좌표계(WCS)(기본값) 또는 World 기준이며, 모델 메시가 얼마나 정확한지도 알려 줍니다. 측정은 아무것도 변경하지 않으며 실행 취소 단계를 추가하지 않습니다. MCP에서는 `measure`로 같은 측정값을 얻습니다.
 - 필 아래의 **안내 줄**에는 활성 입력 장치의 이름이 표시됩니다. 대기 상태에서는 마우스 동작이 나열됩니다. 터치스크린 제스처에서는 탭, 한 손가락 회전, 두 손가락 팬, 핀치 줌이 표시됩니다. 정밀 터치패드 제스처에서는 팬과 핀치 줌이 표시됩니다. 드래그하는 동안에는 카메라 모드 이름도 표시됩니다.
 - 왼쪽 위의 **높이 범례**에는 열려 있는 작업의 높이가 각각의 색상 및 값과 함께 나열됩니다. Z 높이는 뷰에 평평한 평면으로 표시됩니다. 로터리 작업에서 반지름인 높이는 회전축을 중심으로 한 투명한 원통으로 표시되며, 그 값은 "R"로 시작합니다.
-- 왼쪽 위의 **이동 종류 범례**에는 뷰에 표시된 툴패스의 이동 종류(절삭 이송(Feed), 플런지(Plunge), 급속 이송(Rapid))가 각각의 경로 색상과 함께 나열됩니다. 이 범례는 경로가 표시될 때와 Simulate 탭에서 나타납니다. 작업의 Heights 그룹이 열려 있는 동안에는 높이 범례에 자리를 내주므로, 두 카드가 함께 표시되는 일은 없습니다.
+- 왼쪽 위의 **이동 종류 범례**에는 뷰에 표시된 툴패스의 이동 종류(절삭 이송(Feed), 플런지(Plunge), 급속 이송(Rapid))가 각각의 경로 색상과 함께 나열됩니다. 이 범례는 경로가 표시될 때와 시뮬레이션이 실행되는 동안 나타납니다. 작업의 Heights 그룹이 열려 있는 동안에는 높이 범례에 자리를 내주므로, 두 카드가 함께 표시되는 일은 없습니다.
 - 경로의 **방향 화살표**는 두 번째 색상(어두운 뷰포트에서는 청록색)의 속이 채워진 작은 화살표입니다. 크기는 어떤 확대 수준에서도 거의 같게 유지되며, 긴 경로에는 긴 절삭 이송 구간 하나에 화살표가 하나 표시됩니다.
 - 뷰 오른쪽 위의 **뷰 나침반**에는 축 끝점이 여섯 개 있습니다. 끝점을 클릭하면 그 축 방향으로 바라보고, 다시 클릭하면 반대쪽에서 바라봅니다. **Home**은 장면 전체가 화면에 들어오게 하며, 나침반을 드래그하면 뷰가 회전합니다. 등각 뷰는 도구 모음의 **Iso** 버튼입니다. 나침반 아래의 설명에는 활성 공작물 좌표계 오프셋과 뷰 이름이 표시됩니다.
 - **기본 뷰**는 작업자 쪽에서, 앞쪽 위(+X, -Y, +Z)에서 바라봅니다.
@@ -64,7 +66,7 @@ aliases = ["guide/first-run/"]
 
 인터페이스는 SolidCraft의 색상 팔레트, IBM Plex 서체, SolidCraft의 대비 규칙을 사용합니다. 기본 제공 테마에서 본문 텍스트는 4.5:1 이상, 보조 레이블은 3:1 이상으로 읽힙니다. 열려 있는 작업 탭과 활성화된 기본 버튼은 레이블이 이 규칙을 충족하도록 더 어두운 강조 채우기 색을 사용합니다. **Donate** 필은 애플리케이션 바와 같은 색조의 평범한 애플리케이션 바 컨트롤이므로, **Generate**가 유일한 기본 동작으로 유지됩니다. 경고, 오류, 성공은 고유의 색상을 유지합니다. 창, 대화 상자, 메뉴에는 가는 테두리, 더 둥근 모서리, 그림자가 있고, 폼 컨트롤(체크 박스, 버튼, 드롭다운, 숫자 필드)은 UI 키트의 것을 사용합니다. 아무것도 입력하지 않고 벗어난 숫자 필드는 정확한 값을 그대로 유지합니다.
 
-리본 버튼 위에 마우스를 올리면 기능 설명을 읽을 수 있습니다. 회색으로 비활성화된 작업은 도구 설명에 그 이유를 표시합니다. 예: "No tool yet - add one (Setup > Tools)"(아직 공구가 없으니 추가하라는 뜻) 또는 "No stock yet - set up stock first (Setup > Stock)"(아직 소재가 없으니 먼저 소재를 설정하라는 뜻).
+리본 버튼에 마우스를 올리면 기능 설명을 읽을 수 있습니다. 아직 공구가 없는 작업은 회색으로 표시되지 않습니다. 대신 도구 설명에 필요한 것이 표시되며(예: "Chamfer needs a chamfer mill or spot drill; add one in Tools" (모따기에는 모따기 커터 또는 스폿 드릴이 필요하며, Tools에서 추가해야 함)), 클릭하면 공구 라이브러리가 열립니다. 회색으로 비활성화된 작업에는 그 이유가 표시됩니다(예: "No stock yet - set up stock first (Setup > Stock)" (아직 소재가 없으므로 먼저 소재를 설정해야 함)).
 
 Windows, Linux, macOS의 모든 키보드 단축키와 마우스 제스처는 [키보드와 마우스](@/guide/getting-started/keyboard-and-mouse.md) 페이지에 있습니다.
 
@@ -72,11 +74,11 @@ Windows, Linux, macOS의 모든 키보드 단축키와 마우스 제스처는 [�
 
 파일을 지정하지 않고 CamCraft를 시작하면, **Reopen the last project at start**가 켜져 있는 경우(Settings > Appearance) 마지막으로 정상 종료할 때 열려 있던 프로젝트를 다시 엽니다. 그렇지 않으면 패널 자리에 시작 페이지를 표시합니다. 이 페이지에는 최근 프로젝트가 최신순으로 나열됩니다. 프로젝트를 클릭하면 열립니다. 더 이상 그 위치에 없는 프로젝트 파일은 회색으로 표시되고 **(missing)** 문구가 붙습니다. 마우스를 올리면 파일이 있던 위치를 볼 수 있습니다. 이 페이지에는 **Open project…**, **New project**, **Back to the project**도 있습니다.
 
-애플리케이션 바의 **Home** 버튼을 누르면 언제든지 이 페이지가 다시 표시됩니다. 문서로 돌아가려면 버튼을 다시 누르거나 **Back to the project**를 선택하십시오. 예를 들어 프로젝트가 열리는 경우처럼 문서가 바뀌면 페이지는 자동으로 닫힙니다. 저장하지 않은 변경 사항이 있으면, 다른 프로젝트 열기와 마찬가지로 이 페이지에서 프로젝트를 열 때도 먼저 확인을 요청합니다. 리본에는 공간이 있으면 버전 번호가 표시됩니다.
+애플리케이션 바의 **Home** 버튼을 누르면 언제든지 이 페이지가 다시 표시됩니다. 문서로 돌아가려면 버튼을 다시 누르거나 **Back to the project**를 선택하십시오. 예를 들어 프로젝트가 열리는 경우처럼 문서가 바뀌면 페이지는 자동으로 닫힙니다. 저장하지 않은 변경 사항이 있으면, 다른 프로젝트 열기와 마찬가지로 이 페이지에서 프로젝트를 열 때도 먼저 확인을 요청합니다. **Help > About CamCraft**에서는 버전 번호를 표시합니다.
 
 ### 예제 프로젝트 열기
 
-릴리스 패키지에는 프로그램 옆의 `examples` 폴더에 예제 프로젝트가 함께 제공됩니다. **Setup** 탭의 File 그룹에서 {{ <icon name="file-import" /> }} **Open**을 선택한 다음 **Open example**을 선택하고 프로젝트를 고르십시오. 목록에는 그 폴더의 프로젝트 파일(`.cc` 및 `.camproj`)이 이름순으로 표시됩니다. 폴더에 프로젝트 파일이 없으면 항목에 **No example projects**라고 표시됩니다. 폴더가 없을 때와 브라우저 빌드에서는 이 항목이 없습니다. 저장하지 않은 변경 사항이 있으면, 다른 프로젝트 열기와 마찬가지로 예제를 열 때도 먼저 확인을 요청합니다.
+릴리스 패키지에는 프로그램 옆의 `examples` 폴더에 예제 프로젝트가 함께 제공됩니다. **File > Open example**를 선택하고 프로젝트를 고르십시오. 목록에는 그 폴더의 프로젝트 파일(`.cc` 및 `.camproj`)이 이름순으로 표시됩니다. 폴더에 프로젝트 파일이 없으면 항목에 **No example projects**라고 표시됩니다. 폴더가 없을 때와 브라우저 빌드에서는 이 항목이 없습니다. 저장하지 않은 변경 사항이 있으면, 다른 프로젝트 열기와 마찬가지로 예제를 열 때도 먼저 확인을 요청합니다.
 
 ### 명령줄에서 파일 열기
 
@@ -95,7 +97,7 @@ camcraft-ui job.cc
 
 ### 업데이트 알림
 
-데스크톱 앱은 시작할 때 GitHub Releases를 확인하며, 24시간에 최대 한 번만 확인합니다. 더 새로운 버전을 찾으면 리본에 **Update available: vX.Y.Z**가 나타납니다. 이를 선택하면 브라우저에서 릴리스 노트가 열립니다. 시작 시 확인을 끄려면 **Settings**에서 **Check for updates**의 선택을 해제하십시오.
+데스크톱 앱은 시작할 때 GitHub Releases를 확인하며, 24시간에 최대 한 번만 확인합니다. 더 새로운 버전을 찾으면 뷰 위에 **Update available: vX.Y.Z**가 나타납니다. 이를 선택하면 브라우저에서 릴리스 노트가 열립니다. 시작 시 확인을 끄려면 **Settings**에서 **Check for updates**의 선택을 해제하십시오.
 
 ### 정보
 
@@ -103,9 +105,9 @@ camcraft-ui job.cc
 
 ### 테마와 화면 읽기 프로그램
 
-리본, 리본의 그룹 제목, 작업 탭, 브라우저 트리는 테마에서 크기와 색을 가져오므로, Horizon Day와 Teal Night 모두에서 글자와 기호가 또렷하게 읽힙니다. 브라우저 행, 행의 눈 모양 토글, 컨텍스트 메뉴 행에는 접근성 레이블이 있어 화면 읽기 프로그램이나 자동화 테스트가 이를 이름으로 식별할 수 있습니다.
+리본, 리본의 그룹 제목, 브라우저 트리는 테마에서 크기와 색을 가져오므로, Horizon Day와 Teal Night 모두에서 글자와 기호가 또렷하게 읽힙니다. 브라우저 행, 행의 눈 모양 토글, 컨텍스트 메뉴 행에는 접근성 레이블이 있어 화면 읽기 프로그램이나 자동화 테스트가 이를 이름으로 식별할 수 있습니다.
 
-**Settings**의 **Appearance** 페이지에 있는 테마 목록에는 **Dark**와 **Light**가 맨 앞에 있고, 그다음에 Nord, Gruvbox, Tokyo Night, SolidCraft 95처럼 SolidCraft 외관의 내장 테마가 있습니다. 짧은 테마 목록(**View > Theme** 및 리본의 테마 버튼)은 **More themes…** 항목으로 끝나며, 이 항목은 해당 페이지를 엽니다. 테마는 창, 메뉴, 패널을 바꿉니다. 3D 뷰의 바탕은 Dark 또는 Light의 것을 유지하므로 툴패스, 이동, 경고는 모든 테마에서 똑같이 읽힙니다. **Browse…** 항목은 CamCraft 자체 형식이나 SolidCraft 테마 형식의 테마 파일을 불러옵니다. 현재 색각 모드에서 읽을 수 없는 테마는 선택하는 즉시 테마 이름을 밝히며 거부되고("theme not selected: ..."), 아무것도 바뀌지 않습니다.
+**Settings**의 **Appearance** 페이지에 있는 테마 목록에는 **Dark**와 **Light**가 맨 앞에 있고, 그다음에 Nord, Gruvbox, Tokyo Night, SolidCraft 95처럼 SolidCraft 외관의 내장 테마가 있습니다. 짧은 테마 목록(**View > Theme**)은 **More themes…** 항목으로 끝나며, 이 항목은 해당 페이지를 엽니다. 테마는 창, 메뉴, 패널을 바꿉니다. 3D 뷰의 바탕은 Dark 또는 Light의 것을 유지하므로 툴패스, 이동, 경고는 모든 테마에서 똑같이 읽힙니다. **Browse…** 항목은 CamCraft 자체 형식이나 SolidCraft 테마 형식의 테마 파일을 불러옵니다. 현재 색각 모드에서 읽을 수 없는 테마는 선택하는 즉시 테마 이름을 밝히며 거부되고("theme not selected: ..."), 아무것도 바뀌지 않습니다.
 
 ### 선 두께와 안티앨리어싱
 
@@ -155,11 +157,11 @@ Checks 탭에는 세 개의 행, 즉 **Collision**, **Machine travel**, **Fixtur
 
 ## 첫 번째 툴패스
 
-1. **모델을 가져옵니다.** {{ <icon name="folder-open" /> }} **Model**을 클릭하고 STL, OBJ 또는 STEP 파일을 선택합니다. 가져온 메시에 구멍이 있으면 모델 페이지에 **Repair mesh**가 표시됩니다. 이 기능은 정점을 용접하고 구멍을 메운 뒤 변경한 내용을 알려 줍니다. 면의 감김 방향이 안쪽을 향하는 닫힌 STL 및 OBJ 쉘은 가져올 때 바깥쪽으로 뒤집히므로, 솔리드 검사는 부품의 바깥쪽을 기준으로 합니다. 메시로 만들 때 벽이 누락되는 STEP 닫힌 쉘은 보기와 셋업용으로 **Incomplete** 상태로 불러올 수 있습니다. 해당 페이지에 구멍이 명시되며, 이 모델의 모든 작업은 포스트 프로세서에서 거부됩니다. 정상적인 모델을 다시 내보내거나 STL을 가져오십시오. 패싯 한도를 높여도 누락된 벽은 복구되지 않습니다.
+1. **모델을 가져옵니다.** **File > Import model…**을 선택하고 STL, OBJ 또는 STEP 파일을 고릅니다. 가져온 메시에 구멍이 있으면 모델 페이지에 **Repair mesh**가 표시됩니다. 이 기능은 정점을 용접하고 구멍을 메운 뒤 변경한 내용을 알려 줍니다. 면의 감김 방향이 안쪽을 향하는 닫힌 STL 및 OBJ 쉘은 가져올 때 바깥쪽으로 뒤집히므로, 솔리드 검사는 부품의 바깥쪽을 기준으로 합니다. 메시로 만들 때 벽이 누락되는 STEP 닫힌 쉘은 보기와 셋업용으로 **Incomplete** 상태로 불러올 수 있습니다. 해당 페이지에 구멍이 명시되며, 이 모델의 모든 작업은 포스트 프로세서에서 거부됩니다. 정상적인 모델을 다시 내보내거나 STL을 가져오십시오. 패싯 한도를 높여도 누락된 벽은 복구되지 않습니다.
 2. **소재를 설정합니다.** {{ <icon name="tree-stock" /> }} **Stock**을 클릭합니다. 소재는 직육면체, 원통 또는 모델의 복사본입니다.
 3. **공작물 좌표계 오프셋을 배치합니다.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭하여 프로그램 작성의 기준이 되는 공작물 좌표계(WCS)를 설정합니다.
 4. **공구를 추가합니다.** {{ <icon name="tools" /> }} **Tools**를 클릭한 다음 **New tool…** 항목을 클릭합니다. 커터의 종류와 크기를 입력한 후 **Add tool**를 선택합니다. 홀더, 공구 번호, `.camtools` 라이브러리의 가져오기와 내보내기는 [공구와 공구 라이브러리](@/guide/set-up/tools.md)를 참조하십시오.
-5. **작업을 추가합니다.** 작업 그룹에서 하나를 선택합니다(예: **2D** 탭의 {{ <icon name="op-face" /> }} **Face**). 작업 페이지는 Geometry(형상), Heights(높이), Passes(패스), Lead in / Lead out(리드 인 / 리드 아웃), Feeds(이송 속도) 탭(일부 종류는 Machine 탭도 포함)과 함께 열립니다. 각 종류에는 해당 설정이 있는 탭만 표시됩니다.
+5. **작업을 추가합니다.** 작업 그룹에서 하나를 선택합니다(예: 2D 그룹의 {{ <icon name="op-face" /> }} **Face**). 작업 페이지는 Geometry(형상), Heights(높이), Passes(패스), Lead in / Lead out(리드 인 / 리드 아웃), Feeds(이송 속도) 탭(일부 종류는 Machine 탭도 포함)과 함께 열립니다. 각 종류에는 해당 설정이 있는 탭만 표시됩니다.
 6. **생성합니다.** 페이지 아래쪽의 {{ <icon name="act-generate" /> }} **Generate**를 클릭합니다. **Apply**는 생성하지 않고 편집한 설정만 확정합니다. **Clear toolpath**는 경로를 제거하지만 작업은 유지합니다.
 7. **확인합니다.** {{ <icon name="act-simulate" /> }} **Simulate**를 사용하여 소재에 대해 프로그램을 재생하고, {{ <icon name="tree-stock" /> }} **Deviate**를 사용하여 가공된 소재를 모델과 비교합니다.
 8. 프로젝트(`.cc`)를 {{ <icon name="device-floppy" /> }} **Save**하고 {{ <icon name="act-post" /> }} [포스트 프로세서로 출력](@/guide/check-and-post/posting.md)합니다.
@@ -176,4 +178,4 @@ Checks 탭에는 세 개의 행, 즉 **Collision**, **Machine travel**, **Fixtur
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-run.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-run.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-run.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-run.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-run.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-run.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-run.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-run.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

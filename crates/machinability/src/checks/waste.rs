@@ -38,7 +38,7 @@ fn block(brep: &Brep) -> Option<f64> {
 
 /// The convex hull of the points, counterclockwise (Andrew's monotone chain); two points at
 /// most for a plan with no extent.
-fn hull(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
+pub(crate) fn hull(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut p = pts.to_vec();
     p.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
     p.dedup();
@@ -66,14 +66,19 @@ fn hull(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
     half
 }
 
-/// The least area of a rectangle round the hull: one of its sides lies along one of the hull's
-/// edges (the least-area rectangle does), so every edge is tried with all the hull's points.
+/// The least area of a rectangle round the hull; 0 for a hull with no area.
 fn rect_area(hull: &[(f64, f64)]) -> Option<f64> {
-    let n = hull.len();
-    if n < 3 {
+    if hull.len() < 3 {
         return Some(0.0);
     }
-    let mut least = f64::MAX;
+    rect_sides(hull).map(|[a, b]| a * b)
+}
+
+/// The sides of the least-area rectangle round the hull, the shorter first: one of its sides lies
+/// along one of the hull's edges, so every edge is tried with all the hull's points.
+pub(crate) fn rect_sides(hull: &[(f64, f64)]) -> Option<[f64; 2]> {
+    let n = hull.len();
+    let mut least: Option<[f64; 2]> = None;
     for i in 0..n {
         let (x0, y0) = hull[i];
         let (x1, y1) = hull[(i + 1) % n];
@@ -96,9 +101,12 @@ fn rect_area(hull: &[(f64, f64)]) -> Option<f64> {
             bmin = bmin.min(b);
             bmax = bmax.max(b);
         }
-        least = least.min((amax - amin) * (bmax - bmin));
+        let (a, b) = (amax - amin, bmax - bmin);
+        if least.is_none_or(|[x, y]| a * b < x * y) {
+            least = Some([a.min(b), a.max(b)]);
+        }
     }
-    (least.is_finite()).then_some(least)
+    least
 }
 
 pub fn run(p: &crate::checks::Part) -> Result<Vec<Hit>, String> {

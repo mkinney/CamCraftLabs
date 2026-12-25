@@ -1,0 +1,13 @@
+{
+  "note": "CamCraftLabs#1285 test part: the block with a sharp slot 20 wide and 8 deep, open at one end.",
+  "commands": [
+    {"command": "solid.box", "params": {"corner": [-30, -20, 0], "length": "60 mm", "width": "40 mm", "height": "20 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [-10, -10, 12], "length": "40 mm", "width": "20 mm", "height": "8 mm", "operation": "cut", "targets": ["Block"]}}
+  ],
+  "square": [
+    {"command": "solid.box", "params": {"corner": [-9.95, -9.95, 12], "length": "40 mm", "width": "19.9 mm", "height": "16 mm", "body_name": "Key", "operation": "new"}}
+  ],
+  "up": [0, 0, 1],
+  "arguments": [],
+  "relieved": {"diagonal": 2, "side": 2}
+}

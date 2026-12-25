@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1296 test part 'chamfered_plate': the look-alike of a flat outline: a plain rectangle 100 x 60 x 6 mm with four holes and a broken edge of 0.5 mm round the top. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 100, "width": 60, "height": 6, "corner": [0, 0, 0], "name": "Plate"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.6, "height": 8, "base": [10, 10, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.6, "height": 8, "base": [90, 10, -1], "name": "Hole 2", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.6, "height": 8, "base": [10, 50, -1], "name": "Hole 3", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6.6, "height": 8, "base": [90, 50, -1], "name": "Hole 4", "operation": "cut"}},
+    {"command": "solid.chamfer", "params": {"edges": [[50, 0, 6], [100, 30, 6], [50, 60, 6], [0, 30, 6]], "distance": 0.5, "name": "Broken edge"}}
+  ]
+}

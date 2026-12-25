@@ -47,7 +47,8 @@ fn tol(t: f64) -> f64 {
 /// value, small against the part, and it has bends (a concave cylinder face with a convex one
 /// on the same axis, its radius larger by the thickness, that do not go all the way round; or a
 /// sharp inside edge with an outside round of the thickness about it).
-pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
+/// `thin` is the limit, [`SHEET_THIN`] for the rules.
+pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access, thin: f64) -> Option<Sheet> {
     // (thickness, area it stands for)
     let mut probes: Vec<(f64, f64)> = Vec::new();
     for f in &brep.faces {
@@ -78,10 +79,7 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
         .map(|p| p.1)
         .sum::<f64>()
         / total;
-    let (lo, hi) = brep.bbox();
-    let mut size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
-    size.sort_by(f64::total_cmp);
-    if share < SHEET_SHARE || t > SHEET_THIN * size[1] {
+    if share < SHEET_SHARE || !is_thin(brep, t, thin) {
         return None;
     }
     let bends = bends(brep, t);
@@ -92,6 +90,14 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
         bends,
         sharp,
     })
+}
+
+/// Whether the thickness `t` is at most the share `thin` of the middle size of the part's box.
+pub fn is_thin(brep: &Brep, t: f64, thin: f64) -> bool {
+    let (lo, hi) = brep.bbox();
+    let mut size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+    size.sort_by(f64::total_cmp);
+    t <= thin * size[1]
 }
 
 /// Distance of point `p` from the line through `o` along unit `a`.
@@ -124,15 +130,14 @@ fn bends(brep: &Brep, t: f64) -> Vec<(usize, usize)> {
         if sweep(brep, inner, a, r) > 1.9 * std::f64::consts::PI {
             continue; // a whole tube, not a bend
         }
-        let outer = brep.faces.iter().find(|f| {
-            cylinder(f).is_some_and(|(o2, a2, r2, concave)| {
-                !concave
-                    && dot(a, a2).abs() > 0.999
-                    && (r2 - r - t).abs() <= near
-                    && off_axis(o2, o, a) <= near
-            })
+        let outside = brep.faces.iter().filter_map(|f| {
+            let (o2, a2, r2, concave) = cylinder(f)?;
+            let off = off_axis(o2, o, a);
+            let fits = !concave && dot(a, a2).abs() > 0.999 && (r2 - r - t).abs() <= near;
+            (fits && off <= near).then_some(((off * 1e3).round(), f))
         });
-        if let Some(x) = outer {
+        // the nearest axis: two bends of a rolled eye may lie closer together than `near`
+        if let Some((_, x)) = outside.min_by(|a, b| a.0.total_cmp(&b.0)) {
             out.push((inner.id, x.id));
         }
     }

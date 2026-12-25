@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## Одиниця документа та одиниця програми
 
-Усередині CamCraft кожна довжина завжди в міліметрах. **Одиниця документа** (міліметри або дюйми, вибирається параметром **Units** на сторінці Setup > Stock) — це лише «лінза»: вона змінює те, як показуються та вводяться довжини й подачі і як їх наводять повідомлення. Значення, введене в дюймах, перетворюється на міліметри під час введення, а збережена геометрія та параметри не змінюються, коли ви перемикаєте «лінзу» назад.
+Усередині CamCraft кожна довжина завжди в міліметрах. **Одиниця документа** (міліметри або дюйми, вибирається параметром **Program units** на сторінці Post) — це лише «лінза»: вона змінює те, як показуються та вводяться довжини й подачі і як їх наводять повідомлення. Значення, введене в дюймах, перетворюється на міліметри під час введення, а збережена геометрія та параметри не змінюються, коли ви перемикаєте «лінзу» назад.
 
 **Одиниця програми** — це та, яку записує постпроцесор, і вона збігається з одиницею документа: кожному постпроцесору передається саме цей вибір і ніколи — одиниця з файлу верстата.
 
@@ -77,4 +77,4 @@ aliases = ["guide/units-and-coordinates/"]
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).

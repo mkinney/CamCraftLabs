@@ -34,6 +34,12 @@ pub struct Options {
     pub finish: Option<String>,
     /// The CLI's `--hardened`: a steel part hardened after machining (MACH-HARDEN).
     pub hardened: Option<bool>,
+    /// The CLI's `--square-fit`: something square goes into the pockets (CamCraftLabs#1285).
+    pub square_fit: Option<bool>,
+    /// The CLI's `--own`: the machines that are there (CamCraftLabs#1296).
+    pub own: Option<Vec<String>>,
+    /// The CLI's `--prototype`: a first try with little load.
+    pub prototype: Option<bool>,
     /// The language of the texts (`de`, `nl`); English when it is not there or has no catalog
     /// (CamCraftLabs#1106).
     pub language: Option<String>,
@@ -91,6 +97,9 @@ pub fn settings(options: &str) -> Result<Settings, String> {
         s.finish_ra = machinability::finish::parse(&f)?;
     }
     s.hardened = o.hardened.unwrap_or(false);
+    s.square_fit = o.square_fit.unwrap_or(false);
+    s.own = machinability::other_ways::parse_own(&o.own.unwrap_or_default().join(","))?;
+    s.prototype = o.prototype.unwrap_or(false);
     for t in o.threads.unwrap_or_default() {
         if !t.trim().is_empty() {
             s.threads.push(machinability::settings::parse_thread(&t)?);
@@ -143,8 +152,15 @@ pub(crate) fn answer(
 ) -> Value {
     // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
     let cards = machinability::card::cards(brep, &a);
+    // Another way to make the part (CamCraftLabs#1296), in the words of the static page.
+    let ways: Vec<Value> = a
+        .other_ways
+        .iter()
+        .map(|w| json!({ "what": w.what, "rest": w.rest() }))
+        .collect();
     json!({
         "ok": true,
+        "other_ways": { "heading": machinability::text::t("way.heading"), "ways": ways },
         "analysis": a,
         "cards": cards,
         "faces": faces(brep),

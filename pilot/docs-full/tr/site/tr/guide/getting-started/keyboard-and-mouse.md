@@ -33,6 +33,8 @@ Bu sayfa, CamCraft'ın bugün atadığı tuşları ve işaretçi hareketlerini l
 
 Klavye odağı bir metin alanındayken yeni, aç, kaydet, post, çıkış, kopyala, yapıştır ve sil komutları hiçbir şey yapmaz; böylece yazılan bir harf hiçbir zaman bir iletişim kutusu açmaz. Geri al ve yinele her yerde çalışır.
 
+Bir pencerenin arkasındaki belgeyi değiştiren tuşlar (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P ve I) da Tool library gibi bir kütüphane, düzenleyici, ayar veya onay iletisi penceresi açıkken hiçbir şey yapmaz ve durum satırı, tuşu hangi pencerenin tuttuğunu belirtir; File tuşları (New, Open, Save, Post, Quit) yine çalışır.
+
 ## Pencereler ve onay iletileri
 
 Escape, üst üste açılmış pencerelerin en üstündekini kapatır: **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** giriş penceresi ve benzeri pencereler. Bir basış tek bir pencereyi kapatır, altındakini asla kapatmaz; bir onay iletisi açıkken Escape bekler. **Set API key** giriş penceresini kapatmak hiçbir şey kaydetmez.
@@ -152,7 +154,7 @@ Dar bir Properties bölmesinde, örneğin 1280 x 720 boyutunda, STEP faset büt�
 Şu anda uygulamada bunların klavye veya fare ataması yoktur:
 
 - Görünümü kaydırmak için Ctrl ile ok tuşları.
-- Şeridin Paths ve Deviate öğeleri veya Setup grupları (Kurulumlar, Ham parça, Orijin, Aletler) için bir kısayol.
+- Paths ve Deviate için veya Setup grubunun komutları (Setup, Stock (ham parça), Origin, Tools (aletler)) için bir kısayol.
 - Bir metin alanının dışında tümünü seçme (Cmd+A veya Ctrl+A).
 - Varsayılan fare eşlemesinde: Ctrl, Shift veya Alt ile sürükleyerek ya da yalnızca orta düğmeyle görünümü kaydırma. Diğer eşlemelerde bunlar vardır.
 - Makine düzenleyicisinde ve alet şekli düzenleyicisinde Escape veya Enter. Her ikisi de yazdığınız bir taslağı tutar, bu nedenle hiçbir tuş onu uygulamaz veya atmaz: **Apply**, **Revert to mounted** veya kapatma düğmesini kullanın.
@@ -160,4 +162,4 @@ Dar bir Properties bölmesinde, örneğin 1280 x 720 boyutunda, STEP faset büt�
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

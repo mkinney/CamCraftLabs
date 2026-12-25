@@ -1,12 +1,12 @@
 {
- "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "commit": "41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1",
  "languages": {
   "ru": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 579,
-    "ok": 459,
+    "uses": 581,
+    "ok": 461,
     "other_sense": 120,
     "violations": []
    }

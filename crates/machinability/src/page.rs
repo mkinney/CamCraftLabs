@@ -127,6 +127,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         ("z", &f1(a.bbox_size[2])),
     ];
     let _ = writeln!(s, "<p>{}</p>", with_markup("page.score", &args));
+    s.push_str(&crate::other_ways::html(&a.other_ways));
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
         s.push_str("<ul class=\"plan\">");
