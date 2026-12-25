@@ -84,7 +84,14 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         .setup_plan
         .iter()
         .zip(&a.hold_ways)
-        .flat_map(|(p, ways)| wrap(&machinability::holdways::panel_line(p, ways), WIDTH));
+        .zip(&a.setup_hints)
+        .flat_map(|((p, ways), hints)| {
+            let ways = machinability::holdways::panel_line(p, ways);
+            // The hints for the work in the setup (CamCraftLabs#1290), under its ways.
+            let hints = machinability::hints::panel_line(&p.side, hints);
+            let all = std::iter::once(ways).chain(hints);
+            all.flat_map(|l| wrap(&l, WIDTH)).collect::<Vec<_>>()
+        });
     std::iter::once(score)
         .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
         .chain(hold)

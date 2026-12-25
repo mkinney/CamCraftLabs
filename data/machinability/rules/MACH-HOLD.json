@@ -17,7 +17,7 @@
       "trade_off": "Time and material for the jaws or the fixture; worth it for a batch."
     },
     {
-      "fix": "Hold the part on a fixture plate by its own holes: locator pins and screws.",
+      "fix": "Hold the part on a fixture plate by its own holes: locator pins and screws. If it has none, add two holes, far apart.",
       "trade_off": "The part needs holes in the right places; a plate to make."
     },
     {
