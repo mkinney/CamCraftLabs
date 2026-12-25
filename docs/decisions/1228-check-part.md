@@ -16,9 +16,10 @@ reply with `checked: false`.
 
 **The mesh.** `model.mesh` lists the triangles in the order of the faces and does not say whose each
 is. The list is cut by surface and area, and a cut that does not fit is refused: no check is better
-than a check of the wrong faces. A part in a moved component is refused this way, because its mesh
-is in the component's own coordinates. The number of triangles is estimated first, since a mesh over
-16,384 is a failed command.
+than a check of the wrong faces. The mesh of a part in a moved component is in the component's own
+coordinates, so mostly it does not fit and is refused. Not always: with freeform sides such a part
+can be checked in the wrong place (CamCraftLabs#1321). The number of triangles is estimated first,
+since a mesh over 16,384 is a failed command.
 
 **Accepted.** Where a rule samples the surface, the two routes measure at other points, so numbers
 differ a little. On `tray971_low`, `check` finds the knife edge where a hole breaks into the
