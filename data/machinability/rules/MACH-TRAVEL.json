@@ -12,6 +12,11 @@
     {
       "fix": "Split the part, or cut it in two clampings.",
       "trade_off": "More setups and a position error between them."
+    },
+    {
+      "fix": "Cut one end, turn the part round, and cut the other end. Find the part again with a pin in a hole near its middle that the tool reaches both times.",
+      "trade_off": "One more clamping, and a small step where the two cuts meet. The machine must be open at the side, and the end that sticks out needs a support.",
+      "when": "both_ends"
     }
   ],
   "seeded_by": "settings.rs"

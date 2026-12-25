@@ -99,6 +99,7 @@ pub mod material;
 pub mod mcp;
 pub mod mesh;
 pub mod page;
+mod partial;
 pub mod parting;
 pub mod picture;
 mod picture_size;

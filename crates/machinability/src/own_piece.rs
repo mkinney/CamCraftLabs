@@ -23,7 +23,7 @@ pub const UNDERCUT: &str = "MACH-UNDERCUT";
 const SLENDER: f64 = 4.0;
 /// A block has room for a screw when a round bar this many smallest drills wide fits into its foot.
 /// Our own number.
-const SCREW_ROOM: f64 = 2.0;
+pub(crate) const SCREW_ROOM: f64 = 2.0;
 /// Directions within about 1 degree count as the same (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
 /// Distances within this (mm) count as the same.

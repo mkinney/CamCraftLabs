@@ -5,8 +5,9 @@
 
 use crate::axis::Axis;
 use crate::copies::{Place, copies, counts, fit, row_places, shown};
+use crate::partial::add_partial;
 use crate::refine::{Grid, Step};
-use crate::repeat::same_kinds;
+use crate::repeat::{Copies, same_kinds};
 use crate::repeat::{closes, copy, related, same_change, steps_of_one, stood, turned_from, widen};
 use crate::sample::{Field, dist};
 use crate::topo::cluster_later;
@@ -31,6 +32,9 @@ pub(crate) struct Repeat {
     /// The step's change at the places it is measured, least and greatest (CamCraftLabs#1061).
     pub range: (f64, f64),
 }
+
+/// The part as the steps are measured on it: the mesh, the pull axis, the samples and the copies.
+pub(crate) type Part<'a> = (&'a Mesh, &'a Axis, &'a Field, &'a Copies);
 
 /// The part turned by even turns: all the sectors are looked at as one.
 struct Sectors<'a> {
@@ -221,13 +225,15 @@ pub(crate) fn repeats(
             });
         }
     }
+    // A step over the tolerance at only some copies of its feature is one row (CamCraftLabs#1163).
+    let failed: Vec<usize> = failed.into_iter().map(|f| f.0).collect();
+    let mut failed = add_partial(part, steps, reach, failed, &mut out);
     // The order of the steps comes from the triangles, which say nothing about the shape.
     let largest = |r: &Repeat| r.steps.iter().map(|&s| steps[s].2).fold(0.0, f64::max);
     out.sort_by(|a, b| {
         let by_count = b.count.cmp(&a.count).then_with(|| a.faces.cmp(&b.faces));
         by_count.then(largest(b).total_cmp(&largest(a)))
     });
-    let mut failed: Vec<usize> = failed.into_iter().map(|f| f.0).collect();
     failed.sort_unstable();
     (out, failed)
 }

@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Cette pièce entre aussi à l'envers dans le posage {side}, et presque tout paraît alors correct. Marquez le coin du zéro avant de sortir la pièce.",
+  "again.one_line": "Deux alésages sur une même ligne ({faces}) sont usinés depuis deux côtés : ils peuvent donc ne pas être alignés.",
+  "again.one_line_design": "S'ils doivent être alignés, modifiez la pièce pour aléser les deux depuis un seul côté : rien entre eux, et le plus large vers l'outil.",
+  "again.one_line_same": "Alésez les deux dans le posage {side}.",
   "angle.compound.what": "{thing} à angle composé, à {deg}° de {axis}",
   "angle.compound.why": "Il faut un plateau sinus composé, une table rotative inclinable, ou une machine 3+2 ou 5 axes.",
   "angle.face.why": "Il faut un plateau sinus ou un étau sinus, une équerre de montage, une table inclinable ou un 4e axe, ou une trajectoire de finition 3D avec une fraise hémisphérique.",

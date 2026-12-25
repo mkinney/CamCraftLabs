@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "이 파트는 {side} 셋업에서 반대 방향으로도 들어가며, 그래도 대부분은 맞아 보입니다. 파트를 빼기 전에 원점 모서리에 표시하십시오.",
+  "again.one_line": "한 직선 위의 두 보링 홀({faces})을 두 방향에서 절삭하므로 서로 어긋날 수 있습니다.",
+  "again.one_line_design": "두 홀이 일직선이어야 한다면 둘 다 한 방향에서 보링하도록 파트를 바꾸십시오: 사이에 아무것도 없게 하고, 더 넓은 홀을 공구 쪽에 둡니다.",
+  "again.one_line_same": "둘 다 {side} 셋업에서 보링하십시오.",
   "angle.compound.what": "{thing}, {axis}에서 {deg} deg의 복합 각도",
   "angle.compound.why": "복합 사인 플레이트, 틸팅 로터리 테이블, 또는 3+2나 5축 기계가 필요합니다.",
   "angle.face.why": "사인 플레이트나 사인 바이스, 앵글 플레이트, 틸팅 테이블이나 4축, 또는 볼 엔드밀을 쓰는 3D 정삭 경로가 필요합니다.",
