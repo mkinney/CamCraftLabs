@@ -8,6 +8,7 @@
 
 use crate::angles::tilt;
 use crate::brep::Brep;
+use crate::frame::seen;
 use crate::geom::{V, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
@@ -24,6 +25,8 @@ pub const TOLERANCE_DEG: f64 = 0.05;
 pub const MAX_DEG: f64 = 15.0;
 /// Two drafts within this many degrees are the same value (the findings print one decimal).
 pub const SAME_DEG: f64 = 0.05;
+/// Unit vectors with a dot product above this are the same direction.
+const SAME_DIR: f64 = 1.0 - 1e-9;
 
 /// The draft of a plane face with unit normal `n`: its angle in degrees from the tool direction
 /// it faces, and that direction, when it is one of `directions`. The angle is measured from that
@@ -43,7 +46,7 @@ pub fn draft_of(n: V, directions: &[V]) -> Option<(f64, V)> {
     let mut d = [0.0; 3];
     d[l] = n[l].signum();
     let deg = dot(n, d).clamp(-1.0, 1.0).asin().to_degrees();
-    let allowed = directions.iter().any(|x| dot(*x, d) > 1.0 - 1e-9);
+    let allowed = directions.iter().any(|x| dot(*x, d) > SAME_DIR);
     (allowed && deg <= MAX_DEG).then_some((deg, d))
 }
 
@@ -124,16 +127,22 @@ pub fn group(faces: &[Face], s: &Settings) -> Vec<Group> {
 
 /// The drafted plane faces of `brep` under the tool directions of `s`.
 pub fn faces(brep: &Brep, s: &Settings) -> Vec<Face> {
+    // The normals and the tool directions seen in the part's own frame (CamCraftLabs#1212).
+    let frame = brep.frame();
+    let dirs: Vec<V> = s.directions.iter().map(|&d| seen(frame, d)).collect();
     brep.faces
         .iter()
         .filter(|f| f.kind == "plane")
         .filter_map(|f| {
-            draft_of(f.normal, &s.directions).map(|(deg, toward)| Face {
+            let (deg, toward) = draft_of(seen(frame, f.normal), &dirs)?;
+            // The tool direction as the settings give it, in the axes of the file.
+            let k = dirs.iter().position(|d| dot(*d, toward) > SAME_DIR)?;
+            Some(Face {
                 id: f.id,
                 normal: f.normal,
                 centre: brep.centre(f),
                 deg,
-                toward,
+                toward: *s.directions.get(k)?,
             })
         })
         .collect()

@@ -36,6 +36,8 @@ pub(crate) struct Ctx<'a> {
     pub(crate) feed_max_reported: bool,
     /// The limits were not applied for want of units; listed once.
     pub(crate) no_units_reported: bool,
+    /// The last line listed because its coordinates are not those of the limits.
+    pub(crate) off_limits: usize,
 }
 
 impl<'a> Ctx<'a> {
@@ -75,6 +77,7 @@ impl<'a> Ctx<'a> {
             speed_reported: false,
             feed_max_reported: false,
             no_units_reported: false,
+            off_limits: 0,
         })
     }
 
@@ -307,6 +310,9 @@ impl<'a> Ctx<'a> {
             return;
         }
         let target = self.state.target(b);
+        if !transformed {
+            crate::travel::unknown(self, b, target);
+        }
         if !transformed && (mode == g(20) || mode == g(30)) {
             crate::arc_checks::check(self, b, mode == g(20), target);
         } else {

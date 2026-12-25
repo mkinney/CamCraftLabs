@@ -1,5 +1,5 @@
 +++
-title = "Postprozesadoreen APIa"
+title = "Postprozesatzaileen APIa"
 description = ".cps manifestua, hook-ak, erregistroak, funtzio laguntzaileak eta arazketarako lan-fluxua."
 weight = 8
 +++
@@ -10,31 +10,31 @@ weight = 8
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-CamCraft postprozesadore bat `.cps` luzapena duen JavaScript fitxategi arrunt bat da. Motorrak behin ebaluatzen du, eta gero haren hook-ak deitzen ditu sarrerako erregistro bakoitzeko. Ez dago inportaziorik, fitxategi-sistemaren deirik, ez kontrolagailuarekiko konexiorik. Erabili erreferentzia hau **Load post (.cps)** bidez kargatutako postprozesadore bat aztertzeko.
+CamCraft postprozesatzaile bat `.cps` luzapena duen JavaScript fitxategi arrunt bat da. Motorrak behin ebaluatzen du, eta gero haren hook-ak deitzen ditu sarrerako erregistro bakoitzeko. Ez dago inportaziorik, fitxategi-sistemaren deirik, ez kontrolagailuarekiko konexiorik. Erabili erreferentzia hau **Load post (.cps)** bidez kargatutako postprozesatzaile bat aztertzeko.
 
 Orri honek CamCraft-en formatu propioa deskribatzen du. Haren iturriak `assets/posts/AGENTS.md`, `docs/CNC-INTERMEDIATE.md` eta `crates/post/src/post/` dira. Kodeak definitzen du uneko portaera.
 
 ## Manifestua
 
-Ezarri manifestuaren balioak goiko mailan, hook-en aurretik. Gaitasunen adierazle boolearrek `true` izan behar dute. Ezarri adierazlea postprozesadoreak portaera hori inplementatu eta probatu ondoren soilik. Adierazpen batek ez du kontrolagailuaren euskarria inplementatzen.
+Ezarri manifestuaren balioak goiko mailan, hook-en aurretik. Gaitasunen adierazle boolearrek `true` izan behar dute. Ezarri adierazlea postprozesatzaileak portaera hori inplementatu eta probatu ondoren soilik. Adierazpen batek ez du kontrolagailuaren euskarria inplementatzen.
 
 | Propietatea | Balioa eta helburua |
 |---|---|
-| `description` | Postprozesadorearen izen irakurgarria, ukapenetan ere erabiltzen dena. |
-| `vendor` | Egilearen edo hornitzailearen testua. Proiektuko postprozesadore berriek `"Camcraft"` erabiltzen dute. |
+| `description` | Postprozesatzailearen izen irakurgarria, ukapenetan ere erabiltzen dena. |
+| `vendor` | Egilearen edo hornitzailearen testua. Proiektuko postprozesatzaile berriek `"Camcraft"` erabiltzen dute. |
 | `legal` | Lege-oharraren edo jatorriaren testua. |
 | `certificationLevel` | Bateragarritasunari buruzko metadatu deskribatzaileak; ez du makinaren segurtasuna ziurtatzen. |
 | `minimumRevision` | Berrikuspenari buruzko metadatu deskribatzaileak; ez du motorraren semantika hautatzen. |
 | `extension` | Irteerako atzizkia, adibidez `"nc"`, aplikazioak sortutako fitxategi-izenetarako. CLI autonomoak berariaz emandako irteerako bide-izena erabiltzen du. |
-| `setCodePage` | Lehendik dauden postprozesadoreek erabiltzen duten bateragarritasun-metadatuen esleipena; ez du irteerako kodetzailerik konfiguratzen. |
-| `capabilities` | Zenbakizko maskara: 1 fresaketarako, 2 torneaketarako. Aplikazioak postprozesadoreak zer ardatz nagusi gidatzen duen erabakitzeko erabiltzen du. |
-| `serves` | Makina-motaren katea edo array-a: `mill`, `lathe`, `mill-turn`, `plasma`, `wire_edm`, `sinker_edm`, `waterjet`. Barneko postprozesadoreek erregistro-identitate bat ere badute. |
+| `setCodePage` | Lehendik dauden postprozesatzaileek erabiltzen duten bateragarritasun-metadatuen esleipena; ez du irteerako kodetzailerik konfiguratzen. |
+| `capabilities` | Zenbakizko maskara: 1 fresaketarako, 2 torneaketarako. Aplikazioak postprozesatzaileak zer ardatz nagusi gidatzen duen erabakitzeko erabiltzen du. |
+| `serves` | Makina-motaren katea edo array-a: `mill`, `lathe`, `mill-turn`, `plasma`, `wire_edm`, `sinker_edm`, `waterjet`. Barneko postprozesatzaileek erregistro-identitate bat ere badute. |
 | `programUnits` | Onartutako programa-unitateak, normalean `"mm inch"` edo `"mm"`. Hazbetetan egindako eskaera batek `inch` behar du. |
 | `endUnits` | Unitate-hitzak, adibidez `"G20 G21"` edo `"G700 G710"`; `"note"` balioak haien ordez ohar bat onartzen du. EndUnits aukerarako beharrezkoa. |
 | `coolantModes` | `Coolant` irakurtzen du eta hautatutako makina-hozgarriaren kodea idazten du. Hori gabe, uholde-hozgarria ez den beste eskaerak ukatu egiten dira. |
-| `afterModes` | `AfterOperation` inplementatzen du, eskatutako geldialdiak edo makina-erreferentziarako mugimenduak eta konfigurazio-aldaketako geldialdiak barne. |
+| `afterModes` | `AfterOperation` inplementatzen du, eskatutako geldialdiak edo makina-jatorrirako mugimenduak eta lotura-aldaketako geldialdiak barne. |
 | `liveTooling` | Motordun erreminten lan erradiala inplementatzen du, ardatz nagusiaren C angeluekin. |
-| `partInSpindle` | Fresatzeko makina batean, pieza ardatz nagusian duen sekzio bat idazten du: lehengaiaren `G43 H`, mahaiko estazioaren piezaren zero-puntua eta `M3` edo `M4`, erreminta-aldaketarik gabe, eta X erradio gisa. |
+| `partInSpindle` | Fresatzeko makina batean, pieza ardatz nagusian duen sekzio bat idazten du: pieza gordinaren `G43 H`, mahaiko estazioaren piezaren zero-puntua eta `M3` edo `M4`, erreminta-aldaketarik gabe, eta X erradio gisa. |
 | `axisInversion` | Motorraren X/Y fluxu ispilatua inplementatzen du, arku- eta konpentsazio-aldaketak barne. WCS iraulketetarako ere beharrezkoa da. |
 | `probeAxisInversion` | Egiaztatutako haztapena inplementatzen du makinaren ardatz ispilatuetan. |
 | `threadHands` | `SpindleDirection` irakurtzen du eta hariaren noranzkorako behar den ardatz nagusiaren biraketa-noranzkoa idazten du. |
@@ -42,35 +42,35 @@ Ezarri manifestuaren balioak goiko mailan, hook-en aurretik. Gaitasunen adierazl
 | `workOffsetMax` | Onartutako zero-puntu zenbakirik handiena; lehenetsia 6. Baliozko adierazpen bat 1 eta 1000 arteko zenbaki osoa da. |
 | `failOnWarning` | `true` balioak programa osoa ukatzen du motorrak edo scriptak abisu bat ematen badu. |
 | `continuousThreading` | Txirbila hausteko sartzealdiak kate sinkronizatu bakar gisa inplementatzen ditu. Kontrolagailuaren eskuliburuak bloke jarraituen arteko sinkronizazioa onartu behar du. |
-| `taperThreading` | `TaperThread` eta hariaren `Taper` (diametro-aldaketa hariaren luzera-unitateko) irakurtzen ditu, eta hari koniko bat idazten du kontrolaren konikotasun-hitzekin (`G32 X Z F` pasadak, edo `G76` aginduaren `R` hitza, Fanuc tornoaren postprozesadorean). Hori gabe, hari konikoa ukatu egiten da; inoiz ez da hari zuzen gisa postprozesatzen. |
+| `taperThreading` | `TaperThread` eta hariaren `Taper` (diametro-aldaketa hariaren luzera-unitateko) irakurtzen ditu, eta hari koniko bat idazten du kontrolaren konikotasun-hitzekin (`G32 X Z F` iraganaldiak, edo `G76` aginduaren `R` hitza, Fanuc tornoaren postprozesatzailean). Hori gabe, hari konikoa ukatu egiten da; inoiz ez da hari zuzen gisa postprozesatzen. |
 | `rotariesBeforeTraverse` | `true` balioak adierazten du scriptak ardatz birakariak sekzio bakoitzaren orientaziora biratzen dituela Z seguruan, lehen X/Y desplazamenduaren aurretik. Orduan, lehen desplazamenduaren egiaztapenak pieza eragiketaren beraren orientazioan irakurtzen du. Hori gabe, egiaztapenak aurreko programak utz dezakeen orientazio bakoitza irakurtzen du. Hori adierazten duen erabiltzailearen script propio batek ohar bat jasotzen du ibilbidean. |
 | `uprightReturn` | `true` balioak adierazten du scriptak altuera seguru batera atzeratzen dela eta ardatz birakariak zerora biratzen dituela sekzio okertu baten ondorengo sekzio bakoitzaren hasieran, haren lehen X/Y desplazamenduaren aurretik. Hori gabe, motorrak ukatu egiten du, mezuan izendatuz, ardatz birakari bat zerotik kanpo utzi duen sekzio baten ondoren angelurik adierazi gabe hasten den sekzioa. |
 | `uprightReturnModel` | `uprightReturn` zer makina-eredutarako den baliozkoa adierazten duen ereduaren izena, ardatz birakari bat makina-eredu bakar batean idazten duen script baterako, adibidez `"FluidNC 4-axis"`. Beste edozein makinatan, motorrak `uprightReturn` adierazten ez duen script gisa irakurtzen du. Hori gabe, adierazpenak makina guztietan balio du. |
-| `traverseAtAxisTop` | `true` balioak adierazten du scriptak, sekzio bakoitzean, erremintaren ardatza bere ibiltartearen goiko muturrera atzeratzen duela, gelditu egiten dela operadoreak puntaren altuera eta X/Y ibilbidea egiazta ditzan, lehen X/Y desplazamendua goiko mutur horretan egiten duela, eta ondoren programatutako hasierara jaisten dela hasiera-puntuaren zutabean. Orduan, postprozesatzean, lehen desplazamenduaren egiaztapenak lasaiera-altuera lehengaiaren goialdearekin eta zutabe horretako lotura-tresneriekin bakarrik alderatzen du. Hori gabe, egiaztapenak lasaiera-altuera konfigurazioko lotura-tresneria bakoitzarekin alderatzen du. CamCraft-ekin datorren postprozesadore bati bakarrik onartzen zaio adierazpen hau: erabiltzailearen script propio bat adierazpen hori gabe irakurtzen da. Heidenhain Klartext postprozesadoreak ezartzen du. |
-| `manualToolChange` | Scriptak geldialdi bat idazten duen eskuzko erreminta-aldaketako moduen zerrenda, operadoreak erreminta-aldaketa bakoitza egiaztatu ahal izan dezan, adibidez `["manual-retract-top"]`. Moduak makinaren `tooling.tool_change` ezarpenekoak dira: `manual` eta `manual-retract-top`. Makinak scriptak zerrendatzen ez duen eskuzko modu bat adierazten badu, motorrak ukatu egiten du, postprozesadorea eta makina izendatuz, edozein hook exekutatu aurretik. Modu bat zerrendatzen duen scriptak, gainera, bere gelditze-sekuentzia egiaztatu ez den makina bakoitza ukatu dezake, atzeratzea eta geldialdia makinaren parametroen araberakoak baitira. |
+| `traverseAtAxisTop` | `true` balioak adierazten du scriptak, sekzio bakoitzean, erremintaren ardatza bere ibiltartearen goiko muturrera atzeratzen duela, gelditu egiten dela operadoreak puntaren altuera eta X/Y ibilbidea egiazta ditzan, lehen X/Y desplazamendua goiko mutur horretan egiten duela, eta ondoren programatutako hasierara jaisten dela hasiera-puntuaren zutabean. Orduan, postprozesatzean, lehen desplazamenduaren egiaztapenak lasaiera-altuera pieza gordinaren goialdearekin eta zutabe horretako pieza-euskarriekin bakarrik alderatzen du. Hori gabe, egiaztapenak lasaiera-altuera loturako pieza-euskarri bakoitzarekin alderatzen du. CamCraft-ekin datorren postprozesatzaile bati bakarrik onartzen zaio adierazpen hau: erabiltzailearen script propio bat adierazpen hori gabe irakurtzen da. Heidenhain Klartext postprozesatzaileak ezartzen du. |
+| `manualToolChange` | Scriptak geldialdi bat idazten duen eskuzko erreminta-aldaketako moduen zerrenda, operadoreak erreminta-aldaketa bakoitza egiaztatu ahal izan dezan, adibidez `["manual-retract-top"]`. Moduak makinaren `tooling.tool_change` ezarpenekoak dira: `manual` eta `manual-retract-top`. Makinak scriptak zerrendatzen ez duen eskuzko modu bat adierazten badu, motorrak ukatu egiten du, postprozesatzailea eta makina izendatuz, edozein hook exekutatu aurretik. Modu bat zerrendatzen duen scriptak, gainera, bere gelditze-sekuentzia egiaztatu ez den makina bakoitza ukatu dezake, atzeratzea eta geldialdia makinaren parametroen araberakoak baitira. |
 | `trunnionInverseKinematics` | `true` balioak adierazten du scriptak aldibereko 5 ardatzeko sekzio bat postprozesatzen duela RTCPrik gabeko AC mahai-mahai makina batean (`controller.rtcp: false`). Motorrak bloke bakoitza makinaren `X Y Z A C` koordenatuetara ebazten du (B 0 da), eta aitzinapen-bloke bakoitzari denboraren alderantzizko aitzinapena ematen dio `InverseTimeFeed` gisa (min^-1, G93 aginduarentzat; null desplazamendu azkar batean eta lehen kokatze-blokean). `FeedRate` balioak mm/min mantentzen du. Motorrak ukatu egiten ditu, mezuan izendatuz, arku bat, ziklo finko bat, ebakitzailearen konpentsazioa, haztapen-, hariztaketa-, soplete- edo zorrotada-erregistro bat, trunnion (bi aldeetatik eusten den mahai birakari okergarria) geometria osatugabea, eta adierazitako ibiltarte linealetik kanpo dagoen ebatzitako posizio bat. Hori gabe, scriptak fluxua aldatu gabe jasotzen du. |
-| `trunnionDatum` | `true` balioak adierazten du script-ak konfigurazioaren trunnion-aren muntaketa irakurtzen duela (`PARAM TrunnionAPivot`, `TrunnionWcsOffset`, `TrunnionWorkDatum`, bakoitza `X Y Z` mm-tan) eta sekzioaren bloke bakoitza lan-datum horretatik idazten duela. PARAM bat falta bada, bere balio lehenetsia mantentzen da: makinaren fitxategiko `A.pivot`, zero balioko piezaren desplazamendua, datuma C plateraren zentroan. Hura gabe, motorrak errefusatu egiten du hiruretako bat adierazten duen sekzioa, eta mezuan haren izena aipatzen du. Salbuespena da `trunnionInverseKinematics` iraganaldiak postprozesatzen duen aldibereko sekzio bat. |
+| `trunnionDatum` | `true` balioak adierazten du script-ak loturaren trunnion-aren muntaketa irakurtzen duela (`PARAM TrunnionAPivot`, `TrunnionWcsOffset`, `TrunnionWorkDatum`, bakoitza `X Y Z` mm-tan) eta sekzioaren bloke bakoitza lan-datum horretatik idazten duela. PARAM bat falta bada, bere balio lehenetsia mantentzen da: makinaren fitxategiko `A.pivot`, zero balioko piezaren desplazamendua, datuma C plateraren zentroan. Hura gabe, motorrak errefusatu egiten du hiruretako bat adierazten duen sekzioa, eta mezuan haren izena aipatzen du. Salbuespena da `trunnionInverseKinematics` iraganaldiak postprozesatzen duen aldibereko sekzio bat. |
 | `lineEnding` | `"lf"` (lehenetsia) edo `"crlf"`: programaren lerro bakoitzaren amaiera. Motorrak `onClose` ondoren irakurtzen du; beraz, `onOpen` funtzioak ezar dezake deklaratutako aukera batetik abiatuta. Beste balioak errefusatu egiten dira, eta mezuan haien izena aipatzen da. |
 | `linearizeArcs` | `true` balioak arku-erregistro bakoitza korda zuzen gisa idazten du `onLinear` bidez, G2/G3 ez duen kontrol batentzat. Kordaren sagita `chordTolerance` da (mm, 0.01 adierazten ez denean). Motorrak biak `onOpen` ondoren irakurtzen ditu; zenbaki positiboa ez den `chordTolerance` bat errefusatu egiten da, eta mezuan haren izena aipatzen da. |
-| `explains` | `"paren"` edo `"semi"`. Postprozesadoreak `explain(...)` erantsi behar die bere blokeei. |
+| `explains` | `"paren"` edo `"semi"`. Postprozesatzaileak `explain(...)` erantsi behar die bere blokeei. |
 | `commentMax` | Azalpen-iruzkinaren gehieneko luzera, mugatzaileak barne; lehenetsia 60. Explain aktibatuta dagoenean, 8 eta 255 arteko zenbaki oso bat izan behar du. |
 | `explainWords` | Aukerako dialekto-esanahiak: testua, `""` esanahi bat ez idazteko, edo `{said: "...", takes: "S"}` balio-hitz bat sartzeko. |
 | `explainTool` | `"station-offset"` erabili T0101 bezalako torno-erremintaren hitzetarako; bestela, erabili erreminten interpretazio partekatua. |
 | `declaredOptions` | Ostalariak erakusten dituen eta CLI, MCP eta script-en bidez onartzen diren aukera tipodunak. Ikus behean. |
 | `wireEdm` | Hari-sekzioak inplementatzen ditu, haien EDM baldintza barne. |
 | `floatingTapping` | Esplizituki eskatutako euskarri flotatzaileko hariztaketa inplementatzen du. Ez du hariztaketa zurruna hariztaketa flotatzaile bihurtzen. |
-| `tapChipBreak` | Txirbil-hausteko hariztaketaren (`Q` zero baino handiagoa duen hariztatze-ziklo bat) etenkako urratsa idazten du ardatz nagusia eta aitzinapena sinkronizatuta mantentzen dituen ziklo batean, edo errefusatu egiten du, eta mezuan haren izena aipatzen du. Hura gabe, txirbil-hausteko hariztaketa errefusatu egiten da. Fanuc postprozesadoreak soilik ezartzen du: `Q` hitza `G84` blokean, `M29 S` ondoren, bere **Rigid tap M29 before G84** aukera aktibatuta dagoela. |
+| `tapChipBreak` | Txirbil-hausteko hariztaketaren (`Q` zero baino handiagoa duen hariztatze-ziklo bat) etenkako urratsa idazten du ardatz nagusia eta aitzinapena sinkronizatuta mantentzen dituen ziklo batean, edo errefusatu egiten du, eta mezuan haren izena aipatzen du. Hura gabe, txirbil-hausteko hariztaketa errefusatu egiten da. Fanuc postprozesatzaileak soilik ezartzen du: `Q` hitza `G84` blokean, `M29 S` ondoren, bere **Rigid tap M29 before G84** aukera aktibatuta dagoela. |
 | `fineBoring` | Mandrinaketa fineko ziklo bat inplementatzen du, neurtutako alboko desplazamenduarekin. |
 | `millSpindleReverse` | M04 inplementatzen du ezkerretara ebakitzen duen fresaketa-erreminta batentzat. |
-| `leftHandTapping` | `TapHand left` irakurtzen du eta ezkerreko hariztatze-ziklo bat idazten du (G74, M04 aginduaren pean, Haas postprozesadorean). Hura gabe, ezkerreko hariztatzeko ardatza errefusatu egiten da. |
+| `leftHandTapping` | `TapHand left` irakurtzen du eta ezkerreko hariztatze-ziklo bat idazten du (G74, M04 aginduaren pean, Haas postprozesatzailean). Hura gabe, ezkerreko hariztatzeko ardatza errefusatu egiten da. |
 | `wcsRotation` | WCSaren biraketa kontrolaren aldetik inplementatzen du. Makinak ere koordenatuen biraketaren euskarria adierazi behar du. |
 | `toolChangeMacros` | Aukerako `{before: "...", after: "..."}` NC kateak, lehen erreminta-aldaketaren eta erreminta-zenbaki desberdin bakoitzaren inguruan. Errepikatutako erreminta-zenbakiek ere hook-a deitzen dute. |
 
-Definitu `workOffsetName(n)` interfazean kontrolak `n` desplazamendu indexatuari ematen dion izena erakusteko. Bistaratze-laguntzaile bat da, ez mugimenduaren hook bat. Pieza ardatz nagusian duen konfigurazio batek sekzio bakoitza bere erremintaren mahaiko estazioaren lan-desplazamenduan postprozesatzen du, ez konfigurazioaren lan-desplazamenduaren posizioan. Biratutako lan-desplazamenduaren errefusatze-mezuak estazio-hitz hori aipatzen du. NC simulazioak gauza bera egiten du pieza ardatz nagusian duen konfigurazio aktibo batekin: estazio-hitz bat adierazten duen programa errefusatu egiten da, eta mezuan izenak aipatzen dira (hitza, mahaiko erreminta eta konfigurazioa; deitzaileak emandako jatorri batek ez du errefusatzea kentzen), eta erabiltzen ari den estazio batek ere adierazten ez duen hitza bat ez datorrelako errefusatzen da, estazio-hitzak aipatzen dituen mezu batekin. Postprozesadoreak sekzio hori XZ meridianoan jartzen du eta `+X` estazio bat ispilatzen du, eta simulazioaren koordenatu-markoak ezin du hori alderantzikatu. Postprozesatutako G kodea ez da aldatzen. Pieza ardatz nagusian duen konfigurazio batean biratutako lan-desplazamendu bat errefusatu egiten da, arrazoia adierazita: mahaiko estazioaren sekzioa piezaren posizioa da mahaiko erremintatik ikusita, eta ez du WCS biraketarik. NC simulazioak biratutako WCS bat ere errefusatzen du, WCS elkarzut bat soilik mapatzen duelako (jatorri bat eta ardatzaren zeinu bat, biraketarik gabe).
+Definitu `workOffsetName(n)` interfazean kontrolak `n` desplazamendu indexatuari ematen dion izena erakusteko. Bistaratze-laguntzaile bat da, ez mugimenduaren hook bat. Pieza ardatz nagusian duen lotura batek sekzio bakoitza bere erremintaren mahaiko estazioaren lan-desplazamenduan postprozesatzen du, ez loturaren lan-desplazamenduaren posizioan. Biratutako lan-desplazamenduaren errefusatze-mezuak estazio-hitz hori aipatzen du. NC simulazioak gauza bera egiten du pieza ardatz nagusian duen lotura aktibo batekin: estazio-hitz bat adierazten duen programa errefusatu egiten da, eta mezuan izenak aipatzen dira (hitza, mahaiko erreminta eta lotura; deitzaileak emandako jatorri batek ez du errefusatzea kentzen), eta erabiltzen ari den estazio batek ere adierazten ez duen hitza bat ez datorrelako errefusatzen da, estazio-hitzak aipatzen dituen mezu batekin. Postprozesatzaileak sekzio hori XZ meridianoan jartzen du eta `+X` estazio bat ispilatzen du, eta simulazioaren koordenatu-markoak ezin du hori alderantzikatu. Postprozesatutako G kodea ez da aldatzen. Pieza ardatz nagusian duen lotura batean biratutako lan-desplazamendu bat errefusatu egiten da, arrazoia adierazita: mahaiko estazioaren sekzioa piezaren posizioa da mahaiko erremintatik ikusita, eta ez du WCS biraketarik. NC simulazioak biratutako WCS bat ere errefusatzen du, WCS elkarzut bat soilik mapatzen duelako (jatorri bat eta ardatzaren zeinu bat, biraketarik gabe).
 
-Deklaratu gabeko `serves` batek ez du plasma- edo EDM-lanik onartzen. Beste makinetan, aplikazioak egiaztatzen du, gainera, postprozesadoreak fresaketa- edo torneaketa-dialekto bat erabiltzen duen.
+Deklaratu gabeko `serves` batek ez du plasma- edo EDM-lanik onartzen. Beste makinetan, aplikazioak egiaztatzen du, gainera, postprozesatzaileak fresaketa- edo torneaketa-dialekto bat erabiltzen duen.
 
-`declaredOptions` sarrera bakoitzak `type` bat eta harekin bat datorren `default` bat ditu. Motak hauek dira: `boolean`, `integer`, `number`, `string` eta `enum`. Aukerako eremuak hauek dira: `title`, `description`, `group`, `min` eta `max`. Enum batek hutsik ez dagoen `choices` eremua behar du: kateak edo `{id, title}` objektuak. Adibidez: `declaredOptions = { pauses: {type: "boolean", default: false} };`. Postprozesadoreak ebatzitako balioa `postOptions.pauses` gisa irakurtzen du. Ostalariaren aukera-izenak erreserbatuta daude, besteak beste `Units`, `Threading`, `Smoothing`, `EndUnits`, `Explain` eta `BetweenSetups`.
+`declaredOptions` sarrera bakoitzak `type` bat eta harekin bat datorren `default` bat ditu. Motak hauek dira: `boolean`, `integer`, `number`, `string` eta `enum`. Aukerako eremuak hauek dira: `title`, `description`, `group`, `min` eta `max`. Enum batek hutsik ez dagoen `choices` eremua behar du: kateak edo `{id, title}` objektuak. Adibidez: `declaredOptions = { pauses: {type: "boolean", default: false} };`. Postprozesatzaileak ebatzitako balioa `postOptions.pauses` gisa irakurtzen du. Ostalariaren aukera-izenak erreserbatuta daude, besteak beste `Units`, `Threading`, `Smoothing`, `EndUnits`, `Explain` eta `BetweenSetups`.
 
 ## Hook-en ordena eta argumentuak
 
@@ -86,7 +86,7 @@ Hasieratzeak script-a kargatzen du, aukerak eta onartutako koordenatu-transforma
 | Zikloa | `onCommand("Drilling")`, gero `onCycle()`, `onCyclePoint()`, `onDwell(seconds)` geldialdia positiboa denean, eta `onCycleEnd()`. |
 | Abisua | `onComment(text)`. Zenbatutako abisu izaten jarraitzen du, hook-ak ezer idazten ez badu ere. |
 | Konpentsazioa | `onRadiusCompensation(side)`, non aldea `left`, `right` edo `off` den. |
-| Hariztaketa-zikloaren mugak | `onThreadCycle()` eta `onThreadCycleEnd()`. Mugimendu-pasada esplizituak ondoren datoz hala ere; ziklo natiboa erabiltzen duen postprozesadore batek berak iragazi behar ditu pasada horiek. |
+| Hariztaketa-zikloaren mugak | `onThreadCycle()` eta `onThreadCycleEnd()`. Mugimendu-iraganaldi esplizituak ondoren datoz hala ere; ziklo natiboa erabiltzen duen postprozesatzaile batek berak iragazi behar ditu iraganaldi horiek. |
 | Piezen maneiua | `onPartLoading()`, `onPartUnloading()`, `onPartTransfer()`. |
 | Neurketa-eskaera | `onProbe()`. Hau haztatze-mugimendutik bereizita dago. |
 | Haztatze-mugimendua eta emaitza | `onProbeMove()`, `onProbeRetreat()`, `onProbeGuard()`, `onProbeResult()`. |
@@ -98,7 +98,7 @@ Hasieratzeak script-a kargatzen du, aukerak eta onartutako koordenatu-transforma
 | Ur-zorrotaren zorrotada | `onJetOn()` eta `onJetOff()`: zorrotada hurrengo mugimendu-erregistroaren aurretik irekitzen da eta aurrekoaren ondoren ixten da, sekzioaren `WATERJET` goiburuaren pean. |
 | Programaren amaiera | `onClose()` |
 
-`onCommand` funtzioak itzultzen duen `false` literalak soilik iragazten du mugimendu edo ziklo hori. Motorrak iragazitako erregistroak zenbatu eta trazan erakusten ditu. Iragazitako mugimendu batek ez du motorraren posizioa mugitzen: hurrengo erregistroa programak idatzi duen azken puntuan hasten da. Iragazitako ziklo batek hala ere hurrengo katea zuloan hasten du (X, Y, R). Iragazitako erregistro bat duen programa osatugabea da. Aplikazioak errefusatu egiten du eta ez du fitxategirik idazten; errefusatze-mezuak kopurua eta postprozesadorearen `message()` bakoitza ematen ditu. `post` tresnak ere errefusatu egiten du, `--allow-swallowed` ematen ez baduzu. Bizi-zikloko hook-ek, haztatze- eta soplete-gertaerak barne, `onCommand` saihesten dute. Hook gehienak falta daitezke, baina motorrak errefusatu egiten du konpentsaziorako, haztatze babesturako edo soplete-kontrolerako hook-ak falta izatea erregistro horiek agertzen direnean. THC blokeoek eta izendun seinaleek beren bikotearen bi hook-ak eta piztutako soplete bat behar dituzte. Onartzen ez den beste edozein portaerak `message()` deitu behar du, arrazoi argi batekin.
+`onCommand` funtzioak itzultzen duen `false` literalak soilik iragazten du mugimendu edo ziklo hori. Motorrak iragazitako erregistroak zenbatu eta trazan erakusten ditu. Iragazitako mugimendu batek ez du motorraren posizioa mugitzen: hurrengo erregistroa programak idatzi duen azken puntuan hasten da. Iragazitako ziklo batek hala ere hurrengo katea zuloan hasten du (X, Y, R). Iragazitako erregistro bat duen programa osatugabea da. Aplikazioak errefusatu egiten du eta ez du fitxategirik idazten; errefusatze-mezuak kopurua eta postprozesatzailearen `message()` bakoitza ematen ditu. `post` tresnak ere errefusatu egiten du, `--allow-swallowed` ematen ez baduzu. Bizi-zikloko hook-ek, haztatze- eta soplete-gertaerak barne, `onCommand` saihesten dute. Hook gehienak falta daitezke, baina motorrak errefusatu egiten du konpentsaziorako, haztatze babesturako edo soplete-kontrolerako hook-ak falta izatea erregistro horiek agertzen direnean. THC blokeoek eta izendun seinaleek beren bikotearen bi hook-ak eta piztutako soplete bat behar dituzte. Onartzen ez den beste edozein portaerak `message()` deitu behar du, arrazoi argi batekin.
 
 ## Sarrerako erregistroak
 
@@ -117,7 +117,7 @@ Hasieratzeak script-a kargatzen du, aukerak eta onartutako koordenatu-transforma
 | Mugimenduaren atzizkia `A i B i C i` | Aginduzko erreminta-angeluak. Hauek punta kokatzen dute; ez dute biraketa-puntuaren konpentsaziorik esan nahi. |
 | `CYCLE TYPE X… Y… Z… R… ENTRY… Q… P… F… AT…` | Ziklo finkoa. R atzeratze-altuera da, ENTRY sarrera-altuera, Q etenkako urratsa, P geldialdia milisegundotan eta AT katearen aingura-puntua. |
 | `COMP LEFT radius [WEAR]`, `COMP RIGHT radius [WEAR]`, `COMP OFF` | Aktibatu edo ezeztatu konpentsazioa hurrengo mugimenduan. WEAR gabe, ondorengo ibilbidea piezaren ingerada da; WEAR erabilita, fresaren zentroaren ibilbidea da. |
-| `THREAD …` / `THREAD END` | Hariztaketa-ziklo natiboaren deskribapena, pasada esplizituak inguratzen dituena (haien aurretik eta ondoren idazten da). Nahitaezko hitzak behean zerrendatzen dira. |
+| `THREAD …` / `THREAD END` | Hariztaketa-ziklo natiboaren deskribapena, iraganaldi esplizituak inguratzen dituena (haien aurretik eta ondoren idazten da). Nahitaezko hitzak behean zerrendatzen dira. |
 | `PART LOAD [ADVANCE i]`, `PART UNLOAD`, `PART TRANSFER from to` | Piezen maneiua; transferentzia-estazioak 1etik hasita zenbatzen dira. |
 | `PROBE i` | Neurketa-perdoiaren eskaera. |
 | `GUARD x y z F feed` | Haztagailuaren posizionamendu babestua, kontaktuan gelditzen dena. |
@@ -147,10 +147,10 @@ Ziklo motak hauek dira: `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `
 | `FeedRate` | Aitzinapena, mm/min-tan. |
 | `ToolNumber`, `ToolName`, `ToolDiameter`, `ToolKind`, `ToolCornerRadius` | Erremintaren identitatea eta geometria. Izkinako erradioa positiboa denean bakarrik sartzen da. |
 | `SpindleSpeed`, `SpindleDirection`, `MillSpindle`, `LiveTool` | RPM; aukerako `reverse` ardatz nagusiaren eskaerak; aukerako `radial` erreminta motordunaren lana. |
-| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Zero-puntuaren indizea edo formatu zaharreko G hitza, eta muntaketaren jatorria mm-tan. |
-| `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Lehengaiaren mugak eta torneaketako ekortze-erradioa, mm-tan. |
+| `WorkOffset`; `OriginX`, `OriginY`, `OriginZ` | Zero-puntuaren indizea edo formatu zaharreko G hitza, eta loturaren jatorria mm-tan. |
+| `StockXYLeft`, `StockXYRight`, `StockXYFront`, `StockXYBack`, `StockZTop`, `StockTurnRadius` | Pieza gordinaren mugak eta torneaketako ekortze-erradioa, mm-tan. |
 | `WcsFlip`; `WcsYaw`; `WcsRotationMode` | Irauli diren X/Y letrak; WCSaren yaw angelua gradutan; biraketa modua `bake` edo `control`. |
-| `Coolant`; `AfterOperation`; `SetupChange` | Hozgarri-eskaera, sekzio-amaierako ekintza eta, muntaketa-aldaketa baterako, hurrengo muntaketaren izena. Adierazi gabeko hozgarriak flood (ugaria) esan nahi du; adierazi gabeko ekintzak, jarraitu. |
+| `Coolant`; `AfterOperation`; `SetupChange` | Hozgarri-eskaera, sekzio-amaierako ekintza eta, lotura-aldaketa baterako, hurrengo loturaren izena. Adierazi gabeko hozgarriak flood (ugaria) esan nahi du; adierazi gabeko ekintzak, jarraitu. |
 | `ClearancePlane`, `RetractPlane`, `TopOfStock` | Sekzioaren altuerak, mm-tan. |
 | `OperationName`, `OperationKind`, `SetupName`, `ToolOrientation` | Identitatea eta iruzkinak; tornuko 1–9 orientazioak erremintaren punta biribilduaren kontrol-puntua ere definitzen du, dagokien torneaketa-sekzioetan. |
 | `command` | Mugimenduaren edo bizi-zikloko gertaeraren izena. |
@@ -168,8 +168,8 @@ Ziklo motak hauek dira: `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `
 | `Axes` | Haztagailuaren emaitzen array-a, `{Axis, Expected, Measures}` elementuekin: ardatzaren letra, espero den koordenatua mm-tan eta neurketa-indizeak. |
 | `PlasmaKerf`, `PlasmaCompensation`, `PierceHeight`, `CutHeight`, `PierceDelay`, `PlasmaFeed`, `PlasmaReversed` | Ebakiaren zabalera mm-tan; `control`/`computer`; aukerako altuerak mm-tan eta atzerapena segundotan; `auto`/`stated`; alderantzizko noranzkoa. ENDSECTION-en garbitzen dira. |
 | `Contour`, `ContourRole`, `ParentContour`, `SmallHole` | Zuziaren ingeradaren id-a, `outer`/`inner`/`open`, aukerako ingerada gurasoa eta aitzinapen-faktorea. |
-| `EdmCondition`, `WireSide` | Alanbrearen baldintzaren id-a eta `die`/`punch` iruzkina. Alanbrearen mugimenduek alanbre-zentroaren ibilbidea deskribatzen dute. |
-| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | Murgiltze bidezko EDMaren baldintza, elektrodoa hartzeko balioa mm-tan, orbita mota eta erradioa. Murgiltze bidezko EDMaren egungo postprozesadoreak orbita ukatzen du. |
+| `EdmCondition`, `WireSide` | Hariaren baldintzaren id-a eta `die`/`punch` iruzkina. Hariaren mugimenduek hari-zentroaren ibilbidea deskribatzen dute. |
+| `SinkerCondition`, `ElectrodePickup`, `EdmOrbit`, `EdmOrbitRadius` | Murgiltze bidezko EDMaren baldintza, elektrodoa hartzeko balioa mm-tan, orbita mota eta erradioa. Murgiltze bidezko EDMaren egungo postprozesatzaileak orbita ukatzen du. |
 | `WireTaper`, `WireU`, `WireV`, `WireFourAxis` | Konikotasuna gradutan, goiko gidaren desplazamenduak mm-tan, edo 4 ardatzeko parekatzearen deskribapena. |
 | `WireTaperDialect`, `WireCorner`, `WirePlane`, `WireAngle` | Angelu-hitzen bidezko konikotasuna: `angle`, `mitre`/`cone`, programatutako planoaren Z, angelu zeinuduna. Hauek U/V ordezkatzen dituzte, dagokionean. |
 
@@ -192,10 +192,10 @@ Ziklo motak hauek dira: `SPOT`, `DRILL`, `PECK`, `DEEP`, `TAP`, `FLOATINGTAP`, `
 | `formatUnit(v,dp)`; `formatMotion(v)` | Hamartar finkoak, amaierako zeroak kenduta; lehenetsita 3 hamartar. Baliogabeko zenbakiak `"0"` bihurtzen dira; balidatu lehenik. Funtzio hauek ez dituzte unitateak bihurtzen. |
 | `formatFeed(v)` | Aitzinapen positibo eta finitu bat zenbaki oso batera biribiltzen du; balio baliogabeak edo ez-positiboak `"0"` bihurtzen dira. |
 | `setLanguageVersion(v)` | Onartzen da, eta ez da kontuan hartzen. |
-| `explain(...words)` | Azalpen-iruzkina, edo testu hutsa Explain desaktibatuta dagoenean. Array bat ere onartzen du. Postprozesadoreak erantsi egin behar du. |
+| `explain(...words)` | Azalpen-iruzkina, edo testu hutsa Explain desaktibatuta dagoenean. Array bat ere onartzen du. Postprozesatzaileak erantsi egin behar du. |
 | `rotaryRate(letter)` | Makinaren ardatz birakariaren aitzinapen-muga, gradu/min-tan; halakorik ezean, abiadura handiko desplazamenduaren muga erabiltzen da; 0 adierazi gabe dagoenean. |
 | `rotaryFeedCap(f,lin,turns,mode,eps)` | Aitzinapena mugatzen du, mm-tan emandako luzera linealetik eta `[degrees, degrees/min]` bikoteetatik abiatuta. Modua `composite` edo `path` da. |
-| `rotaryFeed(p,prev,letters,mode,arc,step,org,inch)` | `{feed,capped}` edo `{refuse:text}` itzultzen du, postprozesadoreak idatzitako geometriarako. prev-ek aurreko angeluak gordetzen ditu; urratsak eta jatorriak irteeraren biribiltzea deskribatzen dute. |
+| `rotaryFeed(p,prev,letters,mode,arc,step,org,inch)` | `{feed,capped}` edo `{refuse:text}` itzultzen du, postprozesatzaileak idatzitako geometriarako. prev-ek aurreko angeluak gordetzen ditu; urratsak eta jatorriak irteeraren biribiltzea deskribatzen dute. |
 | `rotaryFeedPosted(v,inch)`; `rotaryFeedWord(v,inch)` | Biribildutako aitzinapena berriro irakurtzen du mm/min-tan; modu kontserbadorean biribildutako F hitz mugatua sortzen du, edo testu hutsa balio erabilgarri minimoaren azpitik. |
 
 Motorrarenak dira `OUT` irteera-bufferra, zain dagoen `LINE` eta `MESSAGES` abisuen array-a. Erabili funtzio laguntzaileak, buffer horiek zuzenean aldatu beharrean. Lehenetsitako `onComment` funtzioak testua errepikatzen du. Piezaren lehenetsitako hook-ek iruzkinak idazten dituzte; lehenetsitako `onProbe` funtzioak tolerantzia iruzkin gisa idazten du. Lehenetsitako horiek ez dute inplementatzen ez elikagailurik, ez estazio arteko transferentziarik, ez neurketa-protokolorik.
@@ -204,7 +204,7 @@ Ez egon denboraren edo ausazkotasunaren mende. Sarrera berdinak irteera berdina 
 
 ## Ukapenak: kausa eta zuzenketa
 
-Aplikazioak dokumentua egiaztatzen du postprozesadore bat exekutatu aurretik. Motorraren edozein abisu ere ukatu egiten du. Ukatzen duenean, lehendik dagoen irteera-fitxategia aldatu gabe uzten du. Tresna autonomoak abisuekiko portaera desberdina du, behean deskribatua. Mezuek eragiketaren, muntaketaren, makinaren edo postprozesadorearen izena izan dezakete taula honetako testuaren aurretik. Irakurri izen horiek eragindako ezarpena aurkitzeko.
+Aplikazioak dokumentua egiaztatzen du postprozesatzaile bat exekutatu aurretik. Motorraren edozein abisu ere ukatu egiten du. Ukatzen duenean, lehendik dagoen irteera-fitxategia aldatu gabe uzten du. Tresna autonomoak abisuekiko portaera desberdina du, behean deskribatua. Mezuek eragiketaren, loturaren, makinaren edo postprozesatzailearen izena izan dezakete taula honetako testuaren aurretik. Irakurri izen horiek eragindako ezarpena aurkitzeko.
 
 | Mezuaren testua edo hitz bereizgarriak | Kausa eta zuzenketa |
 |---|---|
@@ -212,32 +212,32 @@ Aplikazioak dokumentua egiaztatzen du postprozesadore bat exekutatu aurretik. Mo
 | `fix the tool before posting` | Erreminta falta da edo ez da egokia. Hautatu baliozko erreminta bat erreminta-ibilbidea sortu aurretik. |
 | `no toolpath yet - generate it first` | Sortu izendatutako eragiketaren erreminta-ibilbidea. |
 | `inputs moved since generation - regenerate before posting` | Sarrera bat aldatu da. Sortu berriro eragiketaren erreminta-ibilbidea, eta egiaztatu eragiketa. |
-| `post blocked -` eta ondoren egiaztapen-arazoak | Konpondu izendatutako arazoa: erremintak piezan nahi gabe egindako ebaketa, talka, muga, piezaren lotura, berrikuspena edo muntaketa. Ikus [Ukapen bat irakurtzea](@/guide/reference/refusals.md). |
-| Makina mota eta postprozesadorea ez datoz bat; `serves` | Hautatu benetako makina motarako postprozesadore bat. Postprozesadore pertsonalizatu batek inplementatzen dituen motak adierazi behar ditu. |
-| Programaren unitatea / `programUnits` | Hautatu onartutako programa-unitate bat, edo unitate horretarako probatutako postprozesadore bat. |
-| `EndUnits` / `endUnits` | Kendu eskatutako amaierako unitate-aldaketa, edo erabili hori inplementatzen duen postprozesadore bat. |
+| `post blocked -` eta ondoren egiaztapen-arazoak | Konpondu izendatutako arazoa: erremintak piezan nahi gabe egindako ebaketa, talka, muga, pieza-lotzea, berrikuspena edo lotura. Ikus [Ukapen bat irakurtzea](@/guide/reference/refusals.md). |
+| Makina mota eta postprozesatzailea ez datoz bat; `serves` | Hautatu benetako makina motarako postprozesatzaile bat. Postprozesatzaile pertsonalizatu batek inplementatzen dituen motak adierazi behar ditu. |
+| Programaren unitatea / `programUnits` | Hautatu onartutako programa-unitate bat, edo unitate horretarako probatutako postprozesatzaile bat. |
+| `EndUnits` / `endUnits` | Kendu eskatutako amaierako unitate-aldaketa, edo erabili hori inplementatzen duen postprozesatzaile bat. |
 | `Explain G-code is on` | Desgaitu Explain edo inplementatu onartutako iruzkin-forma bat. Zuzendu baliogabeko commentMax edo azalpen-taula. |
-| `does not declare coolantModes` | Erabili Flood, edo eskatutako hozgarria irakurtzen duen postprozesadore bat. Makinaren hozgarri-kode bat falta bada, hori ere zuzendu behar da. |
-| `does not declare afterModes` | Erabili Continue, hautatu Between setups modu egoki bat, edo erabili beharrezko geldialdia edo makina-erreferentziara itzulera idazten duen postprozesadore bat. |
-| `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` edo `millSpindleReverse` | Postprozesadoreak ezin du adierazi eskatutako ardatz nagusiaren edo hariaren portaera. Hautatu hori onartzen duen probatutako postprozesadore bat; ez mugatu bandera bat gehitzera, hori bakarrik ez baita nahikoa. |
-| `floatingTapping is not declared` / mandrinaketa finaren desplazamendua edo gaitasuna | Erabili ziklo hori inplementatzen duen postprozesadore bat. Mandrinaketa finerako, egiaztatu sortutako alboko desplazamendua. Fanuc postprozesadoreak `G76` `Q` balioarekin idazten du soilik makina-fitxategiak `spindle.orientation: true` eta `spindle.fine_bore_shift` adierazten dituenean (`+X`, `-X`, `+Y` edo `-Y`, kontrolaren 5101 zenbakiko parametroak ezartzen duen bezala) eta eragiketaren desplazamendua noranzko horretan dagoenean. |
-| `does not declare tapChipBreak` | Erabili Fanuc postprozesadorea bere **Rigid tap M29 before G84** aukera aktibatuta, edo aukeratu hariztatzeko ardatzaren ziklo arrunta. Ez gehitu bandera soilik: kontrolak ardatz nagusia eta aitzinapena sinkronizatuta mantendu behar ditu hariztatzeko ardatza ateratzen den bitartean. |
-| `work offset … is not a work offset number` | Ezarri 1 eta 1000 arteko zero-puntu zenbaki oso bat, postprozesadorearen mugaren barruan. |
-| `does not declare workOffsetIndex` / `expresses work offsets 1-… only` | Hautatu kontrolak/postprozesadoreak onartzen duen zero-puntu bat, edo erabili hori onartzen duen postprozesadore bat. |
-| `axisInversion` / `probeAxisInversion` / alderantzikatutako ardatzaren ukapena | Erabili benetako ardatz-konfiguraziorako probatutako postprozesadore bat. Zuzendu onartzen ez den makina-ardatzaren definizioa. |
-| `WcsRotation Control` / `wcsRotation` | Erabili Bake into XY, edo onartutako kontrolagailu eta postprozesadore bat. Kontrolaren biraketa ezin da alderantzikatutako ardatzekin konbinatu. |
-| `on a rotated work offset is not supported` | Erabili biratu gabeko muntaketa bat izendatutako portaerarako: haztaketa, EDM, hariztaketa, erreminta motorduna, ardatz birakaria edo XY ez den arkua. |
+| `does not declare coolantModes` | Erabili Flood, edo eskatutako hozgarria irakurtzen duen postprozesatzaile bat. Makinaren hozgarri-kode bat falta bada, hori ere zuzendu behar da. |
+| `does not declare afterModes` | Erabili Continue, hautatu Between setups modu egoki bat, edo erabili beharrezko geldialdia edo makina-jatorrira itzulera idazten duen postprozesatzaile bat. |
+| `does not declare liveTooling`, `threadHands`, `continuousThreading`, `taperThreading` edo `millSpindleReverse` | Postprozesatzaileak ezin du adierazi eskatutako ardatz nagusiaren edo hariaren portaera. Hautatu hori onartzen duen probatutako postprozesatzaile bat; ez mugatu bandera bat gehitzera, hori bakarrik ez baita nahikoa. |
+| `floatingTapping is not declared` / mandrinaketa finaren desplazamendua edo gaitasuna | Erabili ziklo hori inplementatzen duen postprozesatzaile bat. Mandrinaketa finerako, egiaztatu sortutako alboko desplazamendua. Fanuc postprozesatzaileak `G76` `Q` balioarekin idazten du soilik makina-fitxategiak `spindle.orientation: true` eta `spindle.fine_bore_shift` adierazten dituenean (`+X`, `-X`, `+Y` edo `-Y`, kontrolaren 5101 zenbakiko parametroak ezartzen duen bezala) eta eragiketaren desplazamendua noranzko horretan dagoenean. |
+| `does not declare tapChipBreak` | Erabili Fanuc postprozesatzailea bere **Rigid tap M29 before G84** aukera aktibatuta, edo aukeratu hariztatzeko ardatzaren ziklo arrunta. Ez gehitu bandera soilik: kontrolak ardatz nagusia eta aitzinapena sinkronizatuta mantendu behar ditu hariztatzeko ardatza ateratzen den bitartean. |
+| `work offset … is not a work offset number` | Ezarri 1 eta 1000 arteko zero-puntu zenbaki oso bat, postprozesatzailearen mugaren barruan. |
+| `does not declare workOffsetIndex` / `expresses work offsets 1-… only` | Hautatu kontrolak/postprozesatzaileak onartzen duen zero-puntu bat, edo erabili hori onartzen duen postprozesatzaile bat. |
+| `axisInversion` / `probeAxisInversion` / alderantzikatutako ardatzaren ukapena | Erabili benetako ardatz-konfiguraziorako probatutako postprozesatzaile bat. Zuzendu onartzen ez den makina-ardatzaren definizioa. |
+| `WcsRotation Control` / `wcsRotation` | Erabili Bake into XY, edo onartutako kontrolagailu eta postprozesatzaile bat. Kontrolaren biraketa ezin da alderantzikatutako ardatzekin konbinatu. |
+| `on a rotated work offset is not supported` | Erabili biratu gabeko lotura bat izendatutako portaerarako: haztaketa, EDM, hariztaketa, erreminta motorduna, ardatz birakaria edo XY ez den arkua. |
 | `does not define onRadiusCompensation` | Erabili ordenagailuko konpentsazioa, edo inplementatu kontrolaren konpentsazio-hook-ak eta sarrera- eta irteera-mugimendu seguruak. |
-| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` edo `onProbeResult` | Erabili beharrezko haztaketa babestuaren protokoloa duen postprozesadore bat. Aitzinapen-mugimendu arrunt bat ez da ordezko segurua. |
-| `wireEdm` / `does not serve a sinker EDM` | Hautatu EDM postprozesadore zuzena eta eman haren makinaren baldintza- eta kode-datuak. |
+| `does not define onProbeMove`, `onProbeRetreat`, `onProbeGuard` edo `onProbeResult` | Erabili beharrezko haztaketa babestuaren protokoloa duen postprozesatzaile bat. Aitzinapen-mugimendu arrunt bat ez da ordezko segurua. |
+| `wireEdm` / `does not serve a sinker EDM` | Hautatu EDM postprozesatzaile zuzena eta eman haren makinaren baldintza- eta kode-datuak. |
 | Zuziaren, goiburuaren edo ingeradaren abisua | Zuzendu fluxua: goiburu bakarra, bat datozen ON/OFF id-ak, abiadura handiko desplazamendurik ez zuzia piztuta dagoen bitartean, eta zuzi piztuta bat ere ez sekzioaren edo programaren amaieran. Inplementatu zuziaren bi hook-ak. |
-| `post blocked - … warning(s)` | Ikuskatu abisu guztiak, fluxuko WARN-ak eta script-aren message deiak barne. Zuzendu kausa eta exekutatu berriro postprozesadorea. |
+| `post blocked - … warning(s)` | Ikuskatu abisu guztiak, fluxuko WARN-ak eta script-aren message deiak barne. Zuzendu kausa eta exekutatu berriro postprozesatzailea. |
 | `post engine:` / script-errorea / analisi-errorea | Zuzendu izendatutako iturburu-lerroa, sarrera-erregistroa, aukera edo makina-datua. |
 | `post output line limit exceeded` / begizta- edo errekurtsio-muga | Kendu kontrolik gabeko hedapena edo errekurtsioa. Ez erabili irteera partzial bat. |
 
-Postprozesadoreek kontrolagailuaren muga espezifikoak ere uka ditzakete: biraketa-abiadura, atzeratze segurua, lasaiera, ziklo finkoaren aitzinapena, hariztaketa egiteko gaitasuna edo EDM baldintza. Erabili izendatutako datua makina edo eragiketa zuzentzeko. Mantendu ukapena kontrolagailuaren portaera berretsi gabe dagoen bitartean.
+Postprozesatzaileek kontrolagailuaren muga espezifikoak ere uka ditzakete: biraketa-abiadura, atzeratze segurua, lasaiera, ziklo finkoaren aitzinapena, hariztaketa egiteko gaitasuna edo EDM baldintza. Erabili izendatutako datua makina edo eragiketa zuzentzeko. Mantendu ukapena kontrolagailuaren portaera berretsi gabe dagoen bitartean.
 
-## Exekutatu post-prozesadore bat bere kabuz
+## Exekutatu postprozesatzaile bat bere kabuz
 
 Iturburu-kodearen kopia batetik, konpilatu tresna independentea bakarrik:
 
@@ -254,7 +254,7 @@ Irakurri `example.nc`, abisuen zerrenda eta `trace.txt`. Arrastoaren bloke batek
 
 ## Adibide txiki osoa
 
-Post-prozesadore honek testu-arrasto bat sortzen du, ez exekuta daitekeen G kodea. Nahita ukatzen ditu gainerako mugimendu mota guztiak, onartzen ez den erregistro bat ikusgai gera dadin. Gorde `example.cps` izenarekin:
+Postprozesatzaile honek testu-arrasto bat sortzen du, ez exekuta daitekeen G kodea. Nahita ukatzen ditu gainerako mugimendu mota guztiak, onartzen ez den erregistro bat ikusgai gera dadin. Gorde `example.cps` izenarekin:
 
 ```javascript
 // Provenance: original example of the CamCraft hook contract.

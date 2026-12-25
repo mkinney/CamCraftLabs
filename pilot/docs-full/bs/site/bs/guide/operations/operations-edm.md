@@ -73,7 +73,7 @@ Nema kartice za prilaz alata i odmicanje alata niti kartice za posmak: prilaz je
 
 **Kompenzacija.** Wire Contour ima način kompenzacije: računar, upravljačka jedinica ili habanje. Kod kompenzacije na računaru postprocesor upisuje putanju središta žice. Kod kompenzacije na upravljačkoj jedinici postprocesor koji je podržava (postprocesor Sodick LN2W) upisuje konturu dijela i prepušta upravljačkoj jedinici da primijeni odmak žice uz G41 / G42. Pravila za žicu i dalje u svakom načinu ocjenjuju putanju središta žice. Postprocesor koji ne može upisati odmak za upravljačku jedinicu odbija ga porukom koja ga navodi po nazivu.
 
-**Doseg vodilica.** Dio čije je ishodište na dnu dijela prolazi kroz postprocesor kada je donja vodilica na Z0. Provjera dosega vodilica ne tumači grešku zaokruživanja brojeva s pomičnim zarezom kao razmak, a njene poruke nikada ne ispisuju "-0.000".
+**Doseg vodilica.** Dio čiji je koordinatni početak na dnu dijela prolazi kroz postprocesor kada je donja vodilica na Z0. Provjera dosega vodilica ne tumači grešku zaokruživanja brojeva s pomičnim zarezom kao razmak, a njene poruke nikada ne ispisuju "-0.000".
 
 **Početna rupa.** Upišite njene koordinate X i Y; ne odabire se u prozoru prikaza. Kod matrice to je rupa u otpadnoj jezgri, unutar konture; kod žiga to je rupa ili rub pripremka izvan nje. U oba slučaja mora biti udaljena od konture više od odmaka reza.
 
@@ -95,15 +95,15 @@ Tamo gdje se dvije konture uvijaju jedna u odnosu na drugu, prava žica ne može
 
 Rez s postavkom **Taper angle** ocjenjuje se prema toleranciji tetive koju garantuje sama funkcija uvoza u programu, 0.005 mm. Model uvezen sa smanjenom vjernošću nikada ne proširuje tu toleranciju: grub model čini provjeru strožom, a ne blažom. Model čiju tačnost CamCraft ne poznaje (projekt spremljen prije nego što je CamCraft počeo bilježiti vjernost mreže) odbija se porukom koja imenuje model; uvezite ga ponovo kako bi provjera imala poznatu tačnost.
 
-**Unutrašnji uglovi.** Na kartici **Geometry** opcija **Sharp inside corners at the wire radius** prema zadanim je postavkama isključena: ugao, žlijeb ili suženje do kojeg rez ne može doći se odbija. Uključite je samo ako je prihvatljiv radijus ugla koji ostavlja sama žica. Putanja na oštrom unutrašnjem uglu zadržava udaljenost od radijusa žice + radnog zazora, a njene napomene navode najveći neodrezani preostali materijal i njegovu lokaciju. Na primjer, žica od 0.25 mm s radnim zazorom od 0.02 mm ostavlja radijus ugla od 0.145 mm. Ova dopuštena granica prihvata oštre uglove od 60 stepeni ili više; ne dopušta proizvoljne uske žljebove niti šiljaste uglove. Odbijanje s porukom "even with sharp inside corners stated" (čak i kada su navedeni oštri unutrašnji uglovi) znači da ostatak premašuje taj radijus žice + zazor. Otvorite ugao na najmanje 60 stepeni, zaoblite ga na modelu ili odaberite skup parametara s tanjom žicom.
+**Unutrašnji uglovi.** Na kartici **Geometry** opcija **Sharp inside corners at the wire radius** prema zadanim je postavkama isključena: ugao, kanal ili suženje do kojeg rez ne može doći se odbija. Uključite je samo ako je prihvatljiv radijus ugla koji ostavlja sama žica. Putanja na oštrom unutrašnjem uglu zadržava udaljenost od radijusa žice + radnog zazora, a njene napomene navode najveći neodrezani preostali materijal i njegovu lokaciju. Na primjer, žica od 0.25 mm s radnim zazorom od 0.02 mm ostavlja radijus ugla od 0.145 mm. Ova dopuštena granica prihvata oštre uglove od 60 stepeni ili više; ne dopušta proizvoljne uske kanale niti šiljaste uglove. Odbijanje s porukom "even with sharp inside corners stated" (čak i kada su navedeni oštri unutrašnji uglovi) znači da ostatak premašuje taj radijus žice + zazor. Otvorite ugao na najmanje 60 stepeni, zaoblite ga na modelu ili odaberite skup parametara s tanjom žicom.
 
-Napomena navodi i uske zareze: plitak zarez ili utor uži od dvostrukog zbira polumjera žice i zazora ostaje neizrezan, a napomena to navodi s tom širinom. Kod lakih završnih prolaza žicom napomena navodi šta ostavlja posljednji prolaz, jer nijedan prolaz ne stoji bliže profilu od posljednjeg; ona završava sa "(after the last pass, skim N)" i zamjenjuje napomenu prolaza grube obrade.
+Napomena navodi i uske zareze: plitak zarez ili kanal uži od dvostrukog zbira polumjera žice i zazora ostaje neizrezan, a napomena to navodi s tom širinom. Kod lakih završnih prolaza žicom napomena navodi šta ostavlja posljednji prolaz, jer nijedan prolaz ne stoji bliže profilu od posljednjeg; ona završava sa "(after the last pass, skim N)" i zamjenjuje napomenu prolaza grube obrade.
 
 <a id="agie-wire-edm-agievision"></a>
 
 ## Agie žičana erozija (AgieVision)
 
-Montirajte **AGIECUT Classic 2S (template)** i konfigurišite je za instaliranu mašinu. U postavkama **EDM** mašine dodajte skup parametara za grubu obradu `AGIE_QN2` za čelik za hladni rad (materijal 0001) i žicu Berco Cut 0.25 mm. Postavite zazor za pregled na 0.005 mm. Koristite pravougaoni pripremak unutar XY raspona 350 × 250 mm, s prvim, nezarotiranim radnim ishodištem na gornjoj strani pripremka. Zazor za pregled određuje položaj žice u CamCraftu. Upravljačka jedinica koristi vlastitu tehnologiju za odmak nominalne konture.
+Montirajte **AGIECUT Classic 2S (template)** i konfigurišite je za instaliranu mašinu. U postavkama **EDM** mašine dodajte skup parametara za grubu obradu `AGIE_QN2` za čelik za hladni rad (materijal 0001) i žicu Berco Cut 0.25 mm. Postavite zazor za pregled na 0.005 mm. Koristite pravougaoni pripremak unutar XY raspona 350 × 250 mm, s prvim, nezarotiranim radnim koordinatnim početkom na gornjoj strani pripremka. Zazor za pregled određuje položaj žice u CamCraftu. Upravljačka jedinica koristi vlastitu tehnologiju za odmak nominalne konture.
 
 Generišite vertikalnu operaciju **Wire Contour** i odaberite **Agie žičana erozija (AgieVision)** u **Post**. Odaberite **One program** i novi direktorij posla. Postavite **Separation cut length (mm)** na 1.0 za zatvorene rezove, a na 0 za otvoreno odsijecanje. Posao se otvara s nula koraka erozije. Njegove ISO, SBR i SBL datoteke držite zajedno. Pregledajte efektivni kvalitet i na upravljačkoj jedinici dodijelite odgovarajuću TECCUT tehnologiju. Prije rezanja provjerite stvarnu nultu tačku, hod i odmake u FORMALCHECK i GRAFICHECK. Kod zatvorenih rezova provjerite odvajanje i oslanjanje svakog oslobođenog komada.
 
@@ -130,7 +130,7 @@ Zarez prema unutra može proći ako odmak za grubu obradu dosegne svaki nominaln
 
 Na **Geometry** odaberite cijeli gornji rub jednog konveksnog prolaznog otvora u vertikalnoj ploči od 20 mm i postavite **Side** na **Die**. Potvrdite **Freed piece captured** kada postavka pridržava izrezani čep. CamCraft provjerava odabrani rub prema otvoru po cijeloj visini i odbija slijepo dno, nepotpun rub ili vanjski rub ploče.
 
-Postavite cijelu rupu od 2 mm za provlačenje žice unutar otvora. Prilaz mora iz unutrašnjosti otvora dosegnuti ravan zid i ne smije dodirnuti ostale zidove. CamCraft provjerava preostalu ploču i doseg u uglovima s odmakom za grubu obradu od 0.245 mm. Ugao s okomitim stranicama ne prolazi provjeru dosega. Posao navodi stranu matrice, pa upravljačka jedinica primjenjuje odmak prema unutrašnjosti otvora.
+Postavite cijelu rupu od 2 mm za provlačenje žice unutar otvora. Prilaz mora iz unutrašnjosti otvora dosegnuti ravnu stijenku i ne smije dodirnuti ostale stijenke. CamCraft provjerava preostalu ploču i doseg u uglovima s odmakom za grubu obradu od 0.245 mm. Ugao s okomitim stranicama ne prolazi provjeru dosega. Posao navodi stranu matrice, pa upravljačka jedinica primjenjuje odmak prema unutrašnjosti otvora.
 
 ### Ravno otvoreno odsijecanje
 
@@ -146,7 +146,7 @@ Koristite naziv posla od najviše sedam velikih slova ili cifara, koji počinje 
 
 ### Žig u obliku DXF kruga ili trkačke staze
 
-Uvezite DXF, postavite ga na gornju stranu pripremka i na **Geometry** odaberite jedan zatvoreni lanac za vertikalni **Punch** čiji je komad pridržan. Koristite pripremak od 20 mm i QN2. Krug zahtijeva polumjer od 6 do 15 mm i horizontalni ili vertikalni radijalni prilaz. Oblik trkačke staze zahtijeva dva jednaka tangentna polukruga i dvije ravne stranice paralelne s X ili Y, svaku dužine najmanje 6 mm. Postavite rupu najmanje 3 mm od profila i uđite u trkačku stazu kroz ravnu stranicu s najmanje 3 mm ravnog zida sa svake strane ulaza.
+Uvezite DXF, postavite ga na gornju stranu pripremka i na **Geometry** odaberite jedan zatvoreni lanac za vertikalni **Punch** čiji je komad pridržan. Koristite pripremak od 20 mm i QN2. Krug zahtijeva polumjer od 6 do 15 mm i horizontalni ili vertikalni radijalni prilaz. Oblik trkačke staze zahtijeva dva jednaka tangentna polukruga i dvije ravne stranice paralelne s X ili Y, svaku dužine najmanje 6 mm. Postavite rupu najmanje 3 mm od profila i uđite u trkačku stazu kroz ravnu stranicu s najmanje 3 mm ravne stijenke sa svake strane ulaza.
 
 Postprocesor zahtijeva da središta, polumjeri i krajnje tačke budu na ISO mreži s pet decimala. Provjerava da li rez grube obrade ne zahvata ostatak crteža i ostaje unutar pripremka. Pregled koristi poligon oko lukova. AgieVision ISO objekat zapisuje nominalne lukove `G03` suprotno od smjera kazaljke na satu, s inkrementalnim središtima `I` i `J`.
 
@@ -180,7 +180,7 @@ Pri **Generate**, u vezi s geometrijom i početnom rupom za provlačenje žice (
 - "no profile to cut" (nema profila za rez);
 - Otvoreni profil sa stranom Die ili Punch: za podržani otvoreni rez koristite Left ili Right. Više zatvorenih profila zahtijeva zasebne operacije i početne rupe.
 - "the profile crosses itself - a wire path cannot cross its own kerf" (profil presijeca sam sebe; putanja žice ne može presjeći vlastiti prorez);
-- Profil bez površine, ili suženje, utor ili unutrašnji ugao uži nego što širina reza dozvoljava: ispravite profil ili koristite skup parametara s tanjom žicom.
+- Profil bez površine, ili suženje, kanal ili unutrašnji ugao uži nego što širina reza dozvoljava: ispravite profil ili koristite skup parametara s tanjom žicom.
 - "no start hole is stated - a closed profile is cut from a threading point (...); the wire cannot be threaded through solid material" (nije navedena početna rupa - rez zatvorenog profila počinje iz tačke provlačenja žice; žica se ne može provući kroz puni materijal) - označite **Start hole stated** i unesite X i Y;
 - Početna rupa na putanji ili unutar njenog odmaka za širinu reza: pomjerite rupu dalje od profila. Kod matrice se žica provlači unutar otpadnog komada; kod žiga se provlači izvan dijela koji se zadržava.
 - "the workpiece's bottom (...) does not stand below its top (...)" (donja strana obratka nije ispod njegove gornje strane).
@@ -191,11 +191,11 @@ Na poruku koja imenuje neko mjesto možete kliknuti da se to mjesto prikaže u k
 
 ## Uronska erozija
 
-Potopna (kalupna) elektroerozija erodira šupljinu tako što oblikovanu elektrodu pomiče po Z prema dolje u obradak; lice elektrode preslikava se u dio, veće za radni zazor. CamCraft nudi dvije vrste potopne erozije: **Sinker Burn**, spuštanje na dubinu (uz opcionalno orbitiranje na dnu), i **Sinker Side Burn**, isto takvo spuštanje nakon kojeg slijedi jedan bočni pomak koji potiskuje jedan zid prema van.
+Potopna (kalupna) elektroerozija erodira šupljinu tako što oblikovanu elektrodu pomiče po Z prema dolje u obradak; lice elektrode preslikava se u dio, veće za radni zazor. CamCraft nudi dvije vrste potopne erozije: **Sinker Burn**, spuštanje na dubinu (uz opcionalno orbitiranje na dnu), i **Sinker Side Burn**, isto takvo spuštanje nakon kojeg slijedi jedan bočni pomak koji potiskuje jednu stijenku prema van.
 
 **Mašina za potopnu elektroeroziju.** Obje vrste zahtijevaju postavku čija datoteka s opisom mašine deklariše vrstu `sinker_edm`, a ta datoteka mora navesti Z osu ("Z axis: required for a sinker EDM machine"). Ne isporučuje se nijedna datoteka mašine za potopnu eroziju. Grupa **Sinker EDM** na vrpci prikazuje se samo kada je takva mašina postavljena. Na svakoj drugoj mašini operacija se odbija ("a Sinker Burn operation is sinker EDM work; the setup's machine is a ... - mount a sinker EDM first"), a mašina za potopnu eroziju ne prima poslove glodanja, struganja, plazme ni žičane erozije.
 
-**Elektroda je alat iz biblioteke.** Za razliku od žice, elektroda je alat vrste **Sinker electrode** u biblioteci alata. Njeno lice može biti pravougaoni blok s oštrim uglovima ili zatvorena kontura izvučena po Z. MCP komanda `electrode_from_faces` izvodi elektrodu iz površina šupljine, uključujući zaobljene džepove, L oblike i zakrenute pravougaonike. Koristite `list_features` da identifikujete vodoravno dno i svaki ravni vertikalni zid. Navedite te odabire, `undersize` ili id mašinskog skupa parametara `condition` (ne oboje), `stub` držača i odmak `pickup`. Opcionalni radijus `orbit` također smanjuje konturu elektrode. Provjera erozije primjenjuje radni zazor iz skupa parametara na izvedeno lice. Na stranici alata:
+**Elektroda je alat iz biblioteke.** Za razliku od žice, elektroda je alat vrste **Sinker electrode** u biblioteci alata. Njeno lice može biti pravougaoni blok s oštrim uglovima ili zatvorena kontura izvučena po Z. MCP komanda `electrode_from_faces` izvodi elektrodu iz površina šupljine, uključujući zaobljene džepove, L oblike i zakrenute pravougaonike. Koristite `list_features` da identifikujete vodoravno dno i svaku ravnu vertikalnu stijenku. Navedite te odabire, `undersize` ili id mašinskog skupa parametara `condition` (ne oboje), `stub` držača i odmak `pickup`. Opcionalni radijus `orbit` također smanjuje konturu elektrode. Provjera erozije primjenjuje radni zazor iz skupa parametara na izvedeno lice. Na stranici alata:
 
 | Polje alata | Značenje |
 |---|---|
@@ -259,7 +259,7 @@ Nema kartice Lead in / Lead out (prilaz alata / odmicanje alata): elektroda ulaz
 
 Napomene generisane putanje navode dubinu i referencu, dno erozije i Z vrha, radni zazor i referencu dna šupljine, te obrazac, radijus i broj pomaka orbitiranja.
 
-**Dimenzionisanje za grubu i završnu obradu.** **Electrode pass** bira Single electrode (jedna elektroda), Rough (gruba obrada, s podmjerom) ili Finish (završna obrada, na mjeru). Rough i Finish također navode **Finished cavity X/Y**. Podmjera iz skupa parametara određuje veličinu elektrode. Provjera mjere uključuje dvostruki zbir radnog zazora i XY radijusa orbitiranja. Gruba obrada mora ostati unutar gotove šupljine; završna obrada mora dosegnuti njenu mjeru. Odstojanje vrha od dna jednako je podmjeri umanjenoj za radijus orbitiranja. Vektorsko orbitiranje u završnoj obradi zahtijeva broj smjerova djeljiv sa četiri kako bi doseglo sva četiri zida. Orbitiranje koje previše erodira ili ostavlja završnu obradu ispod mjere se odbija.
+**Dimenzionisanje za grubu i završnu obradu.** **Electrode pass** bira Single electrode (jedna elektroda), Rough (gruba obrada, s podmjerom) ili Finish (završna obrada, na mjeru). Rough i Finish također navode **Finished cavity X/Y**. Podmjera iz skupa parametara određuje veličinu elektrode. Provjera mjere uključuje dvostruki zbir radnog zazora i XY radijusa orbitiranja. Gruba obrada mora ostati unutar gotove šupljine; završna obrada mora dosegnuti njenu mjeru. Odstojanje vrha od dna jednako je podmjeri umanjenoj za radijus orbitiranja. Vektorsko orbitiranje u završnoj obradi zahtijeva broj smjerova djeljiv sa četiri kako bi doseglo sve četiri stijenke. Orbitiranje koje previše erodira ili ostavlja završnu obradu ispod mjere se odbija.
 
 **Slojevi i trošenje.** **Layer step** može podijeliti aksijalno spuštanje na slojeve. **Measured wear** i **Measured over** navode izgubljenu dužinu na erodiranu dubinu. Obje vrijednosti su obavezne zajedno. Izmjereno trošenje ima prednost nad stopom iz skupa parametara; bez ijednog od toga erozija nije kompenzirana. Napomene uz putanju navode stopu, korak sloja, najdublju zadanu poziciju vrha i preostalu dužinu elektrode. Kompenzacija i dalje podliježe provjerama dna i dužine elektrode.
 
@@ -271,21 +271,21 @@ Napomene generisane putanje navode dubinu i referencu, dno erozije i Z vrha, rad
 - [edm/sinker](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/edm/sinker)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-sinker-side-burn" /> }} ![Bočni pogled na elektrodu koja se aksijalno spušta, pomjera prema jednom zidu i vraća.](../../../operation-paths.svg#SinkerSideBurn)
+{{ <icon name="op-sinker-side-burn" /> }} ![Bočni pogled na elektrodu koja se aksijalno spušta, pomjera prema jednoj stijenci i vraća.](../../../operation-paths.svg#SinkerSideBurn)
 
-**Namjena:** pomjeranje jednog zida erodirane šupljine prema van za mali iznos, nakon aksijalnog spuštanja. Elektroda se spušta kao kod operacije Sinker Burn, zatim se posmakom kreće bočno duž jedne ose za iznos koji navedete, vraća se u centar i brzim hodom ide gore. Odaberite je za završnu obradu ili dovođenje na mjeru jedne strane šupljine elektrodom izrađenom s podmjerom; za ravnomjerno povećanje sa svih strana umjesto toga koristite Sinker Burn s orbitiranjem.
+**Namjena:** pomjeranje jedne stijenke erodirane šupljine prema van za mali iznos, nakon aksijalnog spuštanja. Elektroda se spušta kao kod operacije Sinker Burn, zatim se posmakom kreće bočno duž jedne ose za iznos koji navedete, vraća se u centar i brzim hodom ide gore. Odaberite je za završnu obradu ili dovođenje na mjeru jedne strane šupljine elektrodom izrađenom s podmjerom; za ravnomjerno povećanje sa svih strana umjesto toga koristite Sinker Burn s orbitiranjem.
 
 Kartice Geometry, Heights i Feeds (posmak), te **Depth from** i **Depth** na kartici Passes, iste su kao kod operacije Sinker Burn, s istim zadanim vrijednostima. Umjesto orbitiranja, kartica Passes sadrži:
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
-| Prolazi | Zid koji se erodira | +X zid; ili -X zid, +Y zid, -Y zid |
-| Prolazi | Zid se pomjera za | 0.1 mm |
+| Prolazi | Stijenka koja se erodira | +X stijenka; ili -X stijenka, +Y stijenka, -Y stijenka |
+| Prolazi | Stijenka se pomjera za | 0.1 mm |
 | Prolazi | Podmjera elektrode | 0.2 mm (po strani) |
 
-**Dozvoljeni pomak.** Elektroda je manja od gotove šupljine za svoju podmjeru na svakoj strani; radni zazor već koristi dio toga. Zato se zid smije pomjeriti najviše za podmjeru umanjenu za radni zazor iz skupa parametara. Veći pomak erodirao bi u sam dio i odbija se uz poruku koja ga imenuje, a nikada se ne skraćuje umjesto vas. Početne vrijednosti su prijedlog koji treba urediti, a ne vrijednosti za vašu mašinu.
+**Dozvoljeni pomak.** Elektroda je manja od gotove šupljine za svoju podmjeru na svakoj strani; radni zazor već koristi dio toga. Zato se stijenka smije pomjeriti najviše za podmjeru umanjenu za radni zazor iz skupa parametara. Veći pomak erodirao bi u sam dio i odbija se uz poruku koja ga imenuje, a nikada se ne skraćuje umjesto vas. Početne vrijednosti su prijedlog koji treba urediti, a ne vrijednosti za vašu mašinu.
 
-Napomene uz generisanu putanju navode pomak i njegov zid, Z erozije i Z vrha, podmjeru, radni zazor i preostali dozvoljeni pomak.
+Napomene uz generisanu putanju navode pomak i njegovu stijenku, Z erozije i Z vrha, podmjeru, radni zazor i preostali dozvoljeni pomak.
 
 Side Burn nudi i **Layer step**, **Measured wear** i **Measured over**. Primjenjuje se samo izmjereno aksijalno trošenje; sama stopa trošenja iz skupa parametara ne kompenzira side burn. Bočni pomak i povratak izvode se na posljednjoj kompenziranoj poziciji vrha. Bočno trošenje ne produžava bočni pomak.
 
@@ -293,7 +293,7 @@ Side Burn nudi i **Layer step**, **Measured wear** i **Measured over**. Primjenj
 
 Pri **Apply** ili kreiranju, odbijanja za brojeve operacije side burn (svaka poruka počinje sa "sinker side burn:"):
 
-- "a lateral amount of ... moves no wall - state a positive, finite amount" (bočni iznos ne pomjera nijedan zid - navedite pozitivan, konačan iznos);
+- "a lateral amount of ... moves no wall - state a positive, finite amount" (bočni iznos ne pomjera nijednu stijenku - navedite pozitivan, konačan iznos);
 - "an electrode undersize of ... per side is not a finite, non-negative number" (podmjera elektrode po strani nije konačan, nenegativan broj);
 - "a lateral move of ... toward ... burns into the part - it exceeds the electrode undersize ... per side" (bočni pomak erodira u sam dio - prelazi podmjeru elektrode po strani);
 - kada se navede skup parametara, i odbijanja zbog skupa parametara i dozvoljenog pomaka navedena niže pod Generate.
@@ -328,7 +328,7 @@ O dubini i elektrodi (svaka poruka počinje sa "sinker burn:"):
 O dozvoljenom pomaku kod operacije side burn (svaka poruka počinje sa "sinker side burn:"):
 
 - Zazor veći od podmjere elektrode: odaberite skup parametara čiji zazor odgovara podmjeri.
-- Pomak veći od podmjere umanjene za zazor: pomjerite zid manje ili upotrijebite elektrodu s većom podmjerom.
+- Pomak veći od podmjere umanjene za zazor: pomjerite stijenku manje ili upotrijebite elektrodu s većom podmjerom.
 - "a Sinker Side Burn moves along one axis - it takes no orbit (orbit with a Sinker Burn)" (Sinker Side Burn kreće se duž jedne ose - ne prima orbitiranje; za orbitiranje koristite Sinker Burn).
 
 ---

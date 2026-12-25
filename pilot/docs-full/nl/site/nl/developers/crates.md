@@ -19,7 +19,7 @@ CamCraft is een Cargo-workspace. Elke crate heeft één verantwoordelijkheid.
 | `crates/tools` | `camcraft-tools` | Gereedschapsbibliotheek en gereedschapswetten |
 | `crates/motion` | `camcraft-motion` | Generatoren voor gereedschapsbanen: 2D, 3D, boren, meerassig, draaien |
 | `crates/sim` | `camcraft-sim` | Simulatie van het ruwe materiaal en de verifier |
-| `crates/simview` | `camcraft-simview` | De zelfstandige binary `camcraft-sim`: `cl` laat een CLFile in een blok ruw materiaal snijden; `check` beoordeelt een gepost 3-assig G-codebestand aan de hand van een machinebestand, een post en het ruwe materiaal |
+| `crates/simview` | `camcraft-simview` | De zelfstandige binary `camcraft-sim`: `cl` verspaant een blok ruw materiaal volgens een CLFile; `check` beoordeelt een gepost 3-assig G-codebestand aan de hand van een machinebestand, een post en het ruwe materiaal |
 | `crates/post` | `camcraft-post` | De engine voor `.cps`-postprocessors en de zelfstandige binary `post` |
 | `crates/kernel` | `camcraft-kernel` | De koppellaag voor de B-rep-kernel: een dunne `Kernel`-trait (primitieven, booleaanse bewerkingen, offset, overgangsvlakken, meten) en de testbank die kandidaat-engines vergelijkt |
 | `crates/gcode` | `camcraft-gcode` | Parser die G-code voor 3-assig frezen (RS-274/NGC, ISO 6983) omzet in CL-gereedschapsbanen |

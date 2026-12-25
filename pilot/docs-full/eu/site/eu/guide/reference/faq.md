@@ -16,13 +16,13 @@ Hasi [Windows-eko arazoak konpontzea](@/guide/reference/windows-troubleshooting.
 
 ## Post-prozesatutako nire programa gaizki ikusten da lineako G kode ikustaile batean
 
-Lehenik, alderatu programa CamCraft-eko erremintaren ibilbidearen bistarekin. Erremintaren ibilbidearen bista zuzena bada, egiaztatu zure ikustailearen ezarpenak post-prozesadorearen akats baten berri eman aurretik:
+Lehenik, alderatu programa CamCraft-eko erremintaren ibilbidearen bistarekin. Erremintaren ibilbidearen bista zuzena bada, egiaztatu zure ikustailearen ezarpenak postprozesatzailearen akats baten berri eman aurretik:
 
 - **Torno- edo diametro-modua**: desaktibatu torno/diametro-modua fresaketa-programetarako (adibidez, NC Viewer-eko **Diameter Mode (Lathe)** aukerak X balioak erdira murrizten ditu eta arkuak desitxuratzen ditu).
-- **Unitateak**: egokitu ikustailearen unitateak (`mm` edo `inch`) zure post-prozesadorearen irteerara.
-- **Arku-zentroaren modua**: egokitu `G90.1` (absolutua) edo `G91.1` (inkrementala) post-prozesadoreak igortzen duenera.
+- **Unitateak**: egokitu ikustailearen unitateak (`mm` edo `inch`) zure postprozesatzailearen irteerara.
+- **Arku-zentroaren modua**: egokitu `G90.1` (absolutua) edo `G91.1` (inkrementala) postprozesatzaileak igortzen duenera.
 
-Ezarpen horiek egiaztatu ondoren programak oraindik gaizki badirudi, sartu akats-txostenean post-prozesadorearen izena, proiektu-fitxategia eta post-prozesatutako G kodea.
+Ezarpen horiek egiaztatu ondoren programak oraindik gaizki badirudi, sartu akats-txostenean postprozesatzailearen izena, proiektu-fitxategia eta post-prozesatutako G kodea.
 
 <a id="support-camcraft"></a>
 

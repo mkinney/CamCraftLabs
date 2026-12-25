@@ -18,7 +18,7 @@ Garis bentuk yang menjangkau kurang daripada 0.05 mm di luar larikan yang dibuat
 
 Ini berlaku pada serong yang melebar dengan perlahan atau sudut draf yang kecil: setiap jalur kedalaman kemudiannya melebar kurang daripada 0.05 mm. Satu kes yang diukur: serong bulat yang melebar 0.02 mm bagi setiap mm kedalaman, dengan kedalaman pemotongan (stepdown) 2 mm, meninggalkan jalur selebar 0.04 mm. Jalur kedalaman terakhir melakukan pemotongan pada jalur nipisnya setinggi 20 mm, dari Top Z hingga ke Bottom Z.
 
-Sentuhan jejarian bagi potongan sedemikian adalah di bawah 0.05 mm, seperti pada larikan penyudahan ringan, tetapi di sepanjang keseluruhan panjang alur pemotong yang berada dalam potongan. Jika mata alat atau bahan anda tidak dapat menahannya, gunakan kedalaman pemotongan (stepdown) yang lebih kecil, atau lakukan pemotongan serong itu dengan operasinya sendiri.
+Sentuhan jejarian bagi potongan sedemikian adalah di bawah 0.05 mm, seperti pada larikan kemasan akhir yang ringan, tetapi di sepanjang keseluruhan panjang alur pemotong yang berada dalam potongan. Jika mata alat atau bahan anda tidak dapat menahannya, gunakan kedalaman pemotongan (stepdown) yang lebih kecil, atau lakukan pemotongan serong itu dengan operasinya sendiri.
 
 ## Nota yang diberikan oleh kontur
 

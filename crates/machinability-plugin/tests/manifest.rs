@@ -280,6 +280,7 @@ fn the_panel_and_listener_name_real_entries() {
         [
             "rate",
             "fix-all",
+            "show-jaws",
             "report-save",
             "settings",
             "tap-confirm",

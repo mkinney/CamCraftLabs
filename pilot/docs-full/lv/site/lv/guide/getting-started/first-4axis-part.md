@@ -54,13 +54,13 @@ CamCraft neveido atsevišķu uzstādījumu katram leņķim. Vienā uzstādījum�
 2. **Izvēlieties postprocesoru.** Pārlūkā noklikšķiniet uz rindas **Post** un sarakstā izvēlieties `Tormach PathPilot`.
 3. **Iestatiet mērvienību.** Lentē noklikšķiniet uz {{ <icon name="tree-stock" /> }} **Stock**. Rindā **Units** izvēlieties **Inches**. Dokumenta mērvienība ir arī postprocesora izveidotās programmas mērvienība, tāpēc šī programma sākas ar `G20`.
 
-## Modelis, sagatave un sagataves nulles punkts
+## Modelis, sagatave un darba koordinātu sistēmas nulles punkts
 
 1. **Importējiet modeli.** Noklikšķiniet uz {{ <icon name="folder-open" /> }} **Model** un izvēlieties `examples/models/first-4axis-part.obj`. OBJ failam nav mērvienības, un CamCraft tā skaitļus nolasa kā milimetrus. Sagataves (Stock) lapā redzams modeļa izmērs: 1.5 x 0.75 x 0.75 in. Stieņa ass ir X ass. Brīvais gals ir pie X 0, un ass iet caur Y 0, Z 0.
 2. **Pielāgojiet sagatavi.** Sagataves (Stock) lapā izvēlieties **Box**, iestatiet **Fit margin** uz 0 un noklikšķiniet uz **Fit to Models**. Tagad sagatave ir kaste, kurā ietilpst apaļstienis: **Length (X)** 1.5, **Width (Y)** 0.75 un **Height (Z)** 0.75, ar **X center** -0.75, **Y center** 0 un **Z bottom** -0.375. Cylinder sagatave vienmēr ir vērsta gar Z, tāpēc tā nevar būt stienis gar X. Kaste pieskaras stienim četrās skaldnēs, kuras šajā darbā apstrādā.
-3. **Pārbaudiet sagataves nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0. Tad sagataves nulles punkts G54 ir stieņa brīvajā galā, uz A viduslīnijas.
+3. **Pārbaudiet darba koordinātu sistēmas nulles punktu.** Noklikšķiniet uz {{ <icon name="tree-wcs" /> }} **Origin**. Atstājiet **X origin**, **Y origin** un **Z origin** vērtību 0. Tad darba koordinātu sistēmas nulles punkts G54 ir stieņa brīvajā galā, uz A viduslīnijas.
 
-Sagataves nulles punktam jābūt uz A viduslīnijas. `tormach.cps` katru indeksēto griezumu ieraksta pagrieztās detaļas koordinātu sistēmā, un tas ir pareizi tikai tad, ja G54 Y0 un Z0 ir uz līnijas, ap kuru detaļa griežas. Uz darbgalda:
+Darba koordinātu sistēmas nulles punktam jābūt uz A viduslīnijas. `tormach.cps` katru indeksēto griezumu ieraksta pagrieztās detaļas koordinātu sistēmā, un tas ir pareizi tikai tad, ja G54 Y0 un Z0 ir uz līnijas, ap kuru detaļa griežas. Uz darbgalda:
 
 - Iestatiet G54 X0 uz stieņa brīvā gala virsmas.
 - Iestatiet G54 Y0 uz viduslīnijas: ar indikatoru nomēriet abas stieņa puses un ņemiet vidu.
@@ -130,7 +130,7 @@ Sagāzta operācija pieņem ievadītu ģeometriju vai veselu modeli. Tā noraida
 
 ## Pārbaudiet to
 
-Noklikšķiniet uz {{ <icon name="act-show-paths" /> }} **Paths** un apskatiet katru instrumenta trajektoriju: viens darbgājiens pa katru no četrām skaldnēm un viens darbgājiens pāri augšai.
+Noklikšķiniet uz {{ <icon name="act-show-paths" /> }} **Paths** un apskatiet katru instrumenta trajektoriju: viens darba gājiens pa katru no četrām skaldnēm un viens darba gājiens pāri augšai.
 
 Kad izmantojat postprocesoru, CamCraft indeksētajai programmai veic šādas pārbaudes:
 
@@ -148,7 +148,7 @@ Tas ir paziņojums, ka sagatave netika vērtēta. Tas nenozīmē, ka pārbaude i
 
 ## Programmas izvade ar postprocesoru
 
-Noklikšķiniet uz {{ <icon name="act-post" /> }} **Post** un saglabājiet `first-4axis-part.nc`. Statusa rinda ziņo par piecām operācijām un atkārto brīdinājumu "did not judge" (netika vērtēts). Lai katram blokam iegūtu komentāru, vispirms postprocesora lapā atzīmējiet **Explain G-code (add a comment to each block)**.
+Noklikšķiniet uz {{ <icon name="act-post" /> }} **Post** un saglabājiet `first-4axis-part.nc`. Statusa rinda ziņo par piecām operācijām un atkārto brīdinājumu "did not judge" (netika vērtēts). Lai katram ierakstam iegūtu komentāru, vispirms postprocesora lapā atzīmējiet **Explain G-code (add a comment to each block)**.
 
 Programma sākas collās, nomaina instrumentu uz T1 un veic pirmo pagriezienu:
 
@@ -187,7 +187,7 @@ Lasiet to šādā secībā:
 - **Griešana.** Pēc pagrieziena Z ir attālums no centra līnijas. Pie A-90 instrumenta centrs pārvietojas no X-0.9 līdz X-0.4 augstumā Z0.355. Stieņa virsma pie Z0.375 ir sagataves augša.
 - Vārpsta paliek ieslēgta. Četras plakanās virsmas izmanto T1 ar 6000 rpm. Starp tām programma neraksta ne `M5`, ne jaunu `S6000 M3`, ne `M9`. Tikai pagrieziens paceļ Z līdz ass gājiena augšai.
 
-Katrs pagrieziens pavērš attiecīgo skaldni pret instrumentu. Salīdziniet X galapunktus un Z augstumu katras plakanās virsmas divās `G1` rindās. Y paliek nulle, jo katrs darbgājiens iet pa savas skaldnes vidu. Pozu A 0, B 180 postprocesors izvada kā A180.
+Katrs pagrieziens pavērš attiecīgo skaldni pret instrumentu. Salīdziniet X galapunktus un Z augstumu katras plakanās virsmas divās `G1` rindās. Y paliek nulle, jo katrs darba gājiens iet pa savas skaldnes vidu. Pozu A 0, B 180 postprocesors izvada kā A180.
 
 ```gcode
 G0 A0
@@ -274,10 +274,10 @@ Pārbaudiet šos punktus:
 Simulators nerāda jūsu patronu, instrumentu garumus un virzienu, kādā griežas jūsu galds. Veiciet šos soļus norādītajā secībā:
 
 1. **Pārbaudiet A virzienu.** MDI režīmā, instrumentam esot drošā attālumā, no A0 izpildiet `G0 A90`. Stieņa pusei, kas bija vērsta pret jums (priekšpusei), jānonāk augšā. Ja augšā nonāk aizmugure, apstājieties: šim postprocesoram virziens ir apgriezts. Nepalaidiet programmu.
-2. **Pārbaudiet cangas uzgriezni attiecībā pret patronu.** A90 plakanā virsma sniedzas vistālāk patronas virzienā. Tās instrumenta centrs sasniedz X-1 augstumā Z0.357. Pārbaudiet uzgriežņa atstarpi šajā pozīcijā, kad 1.5 in stieņa ir ārpus žokļiem.
+2. **Pārbaudiet cangas uzgriezni attiecībā pret patronu.** A90 plakanā virsma sniedzas vistālāk patronas virzienā. Tās instrumenta centrs sasniedz X-1 augstumā Z0.357. Pārbaudiet uzgriežņa drošības attālumu šajā pozīcijā, kad 1.5 in stieņa ir ārpus žokļiem.
 3. **Pārbaudiet pagrieziena aploci Z augšā.** Manuāli (jog) pārvietojiet Z līdz ass gājiena augšai (`G53 G0 Z0`) un pārliecinieties, ka instrumenta gals un uzgrieznis visā pilnā A apgriezienā neskar stieni, patronu un žokļus. Pagrieziena aploces pārbaude zina tikai sagatavi un detaļu.
 4. **Ziniet savu G30 pozīciju.** Katra instrumenta maiņa notiek saglabātajā G30 pozīcijā, un A tur var griezties. Saglabāto G30 Z turiet ass gājiena augšā un pārliecinieties, ka instruments neskar detaļu saglabātajā A leņķī.
-5. **Vispirms izmēģiniet gaisā.** Pārbīdiet G54 Z uz augšu par 1 in un palaidiet programmu viena bloka režīmā (single block), iestatot zemus padeves un ātrās pārvietošanās procentus (feed override, rapid override). Vērojiet katru `G0 A` rindu.
+5. **Vispirms izmēģiniet gaisā.** Pārbīdiet G54 Z uz augšu par 1 in un palaidiet programmu viena ieraksta režīmā (single block), iestatot zemus padeves un ātrās pārvietošanās procentus (feed override, rapid override). Vērojiet katru `G0 A` rindu.
 6. **Grieziet.** Pēc tam atjaunojiet G54 Z un izgrieziet detaļu. Turiet roku uz padeves apturēšanas pogas (feed hold). Pie X-0.68 in izmēriet 0.712 in starp A-90 un A90 plakanajām virsmām. Pie X-0.35 in izmēriet 0.714 in starp A0 un A180 plakanajām virsmām.
 
 <a id="what-the-post-refuses"></a>
@@ -305,7 +305,7 @@ Citi pašreizējie indeksētās apstrādes ierobežojumi:
 
 Lietotāja saskarnes uzņemšana bez redzama loga (headless) ir pieejama. Šie rokasgrāmatas attēli vēl ir jāuzņem un jāpārbauda:
 
-- Stienis, sagataves bloks un sagataves nulles punkts uz A centra līnijas.
+- Stienis, sagataves bloks un darba koordinātu sistēmas nulles punkts uz A centra līnijas.
 - Cilne Heights ar atzīmētu **Tilted plane (3+2)** operācijai Flat A90.
 - Piecas instrumenta trajektorijas ar ieslēgtu **Paths**.
 

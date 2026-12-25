@@ -14,10 +14,30 @@ fn centre(brep: &Brep) -> V {
     scale(add(lo, hi), 0.5)
 }
 
-/// One finding when the part's smallest size is under the grip depth a vise needs.
+/// One finding when the part's smallest size is under the grip depth a vise needs. The size is
+/// measured along the part's own directions, so it does not depend on how the part is turned in
+/// the file (CamCraftLabs#1212); a part with no flat face of its own is measured along the axes
+/// of the file.
 pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
     let (lo, hi) = brep.bbox();
-    let size = sub(hi, lo);
+    let (size, dirs): (V, [V; 3]) = match brep.frame() {
+        Some(f) => {
+            let square = [-f[1], f[0], 0.0];
+            let z = [0.0, 0.0, 1.0];
+            (
+                [
+                    crate::sizes::extent(brep, f),
+                    crate::sizes::extent(brep, square),
+                    crate::sizes::extent(brep, z),
+                ],
+                [f, square, z],
+            )
+        }
+        None => (
+            sub(hi, lo),
+            [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        ),
+    };
     let k = (0..3).min_by(|a, b| size[*a].total_cmp(&size[*b]))?;
     let t = size[k];
     if t <= 0.0 || t >= s.min_grip - 1e-6 {
@@ -26,7 +46,7 @@ pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
     let faces: Vec<usize> = brep
         .faces
         .iter()
-        .filter(|f| f.kind == "plane" && f.normal[k].abs() > 0.9999)
+        .filter(|f| f.kind == "plane" && dot(f.normal, dirs[k]).abs() > 0.9999)
         .map(|f| f.id)
         .collect();
     let axis = ["X", "Y", "Z"][k];

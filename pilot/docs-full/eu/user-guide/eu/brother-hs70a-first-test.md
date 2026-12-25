@@ -2,15 +2,15 @@
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/brother-hs70a-first-test.md>.
 
-# Brother HS-70A postprozesadorea probatzea
+# Brother HS-70A postprozesatzailea probatzea
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-`brother-hs-wire.cps` postprozesadorea ("Brother HS Wire EDM") eta `brother-hs70a.mch` makina-fitxategia ("Brother HS-70A") Brother-en eskuliburuetatik abiatuta idatzi dira, ez martxan dagoen kontrol batetik abiatuta (#7518). Oraindik inork ez du haien irteera HS-70A batean exekutatu. Orri honek lehen probatzaileari azaltzen dio programa modu seguruan nola egiaztatu, urratsez urrats, eta zer jakinarazi.
+`brother-hs-wire.cps` postprozesatzailea ("Brother HS Wire EDM") eta `brother-hs70a.mch` makina-fitxategia ("Brother HS-70A") Brother-en eskuliburuetatik abiatuta idatzi dira, ez martxan dagoen kontrol batetik abiatuta (#7518). Oraindik inork ez du haien irteera HS-70A batean exekutatu. Orri honek lehen probatzaileari azaltzen dio programa modu seguruan nola egiaztatu, urratsez urrats, eta zer jakinarazi.
 
 Iturriak eta datu bakoitzaren orrialdea hemen daude: `docs/decisions/7518-brother-hs-wire-post.md`.
 
-## Postprozesadoreak idazten duena
+## Postprozesatzaileak idazten duena
 
 Aukera lehenetsiekin postprozesatutako 20 x 20 mm-ko puntzoi karratu bat programa hau da (erreferentziazko `crates/app/tests/golden/nc/brother-hs-wire/punch.nc` fitxategia):
 
@@ -83,7 +83,7 @@ M02
 4. Ebaketaren ondoren, bigarren `M00` aginduan, moztu haria eta kendu barruko hondakina.
 5. Neurtu karratua. Jakinarazi neurtu duzun neurria eta erabili dituzun haria, tartea eta konpentsazioa.
 
-## Kontrolak hitz bat onartzen ez badu probatzeko postprozesadore-aukerak
+## Kontrolak hitz bat onartzen ez badu probatzeko postprozesatzaile-aukerak
 
 | Aukera | Lehenetsia | Probatu hau honako kasuan |
 |---|---|---|
@@ -104,9 +104,9 @@ Erantzun galdera bakoitzari issue-an edo PR-an, eta erantsi alarmaren testua, al
 4. Fitxategi batean `%` eta `O` lerro bat onartzen ditu?
 5. Zein kodek deitzen dio gordetako baldintza bati (`G210 U<n>`)? Ala baldintzak pantailan bakarrik ezartzen dituzue?
 6. AWT erabiliz: zein M kodek pasatzen du haria (M522?) eta zein M kodek egiten du hariaren ebaketa?
-7. Zein kodek aktibatzen du konikotasuna, eta zein hitzek ematen du angelua? (Postprozesadoreak ez du konikotasunik onartzen hori jakin arte.)
+7. Zein kodek aktibatzen du konikotasuna, eta zein hitzek ematen du angelua? (Postprozesatzaileak ez du konikotasunik onartzen hori jakin arte.)
 8. Zuen lantegiak `G41` / `G42 H<n>` erabiltzen du (kontrolaren hari-konpentsazioa)?
-9. Kontrolak `M01` onartzen du? (Postprozesadoreak `M00` idazten du geldialdi bakoitzerako.)
+9. Kontrolak `M01` onartzen du? (Postprozesatzaileak `M00` idazten du geldialdi bakoitzerako.)
 10. Nola iristen dira programak kontrolera (Ethernet, RS-232C, disketea, USB)? Zein lerro-amaiera, baud-abiadura eta paritate?
 11. Zein dira X, Y, U, V eta Z ibiltarteak, eta zein da gehieneko konikotasun-angelua?
 12. Izkinen alaka/biribiltze funtzioa lehenespenez aktibatuta dago?

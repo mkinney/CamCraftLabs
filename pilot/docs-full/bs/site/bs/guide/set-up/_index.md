@@ -1,6 +1,6 @@
 +++
 title = "Priprema posla"
-description = "Uvezite model i definišite pripremak, nultu tačku obratka, stezanje obratka i alate."
+description = "Uvezite model i definišite pripremak, nultu tačku radnog predmeta, stezanje obratka i alate."
 sort_by = "weight"
 weight = 2
 +++
@@ -13,7 +13,7 @@ weight = 2
 
 Počnite s [uvozom modela i pripremkom](@/guide/getting-started/first-run.md#a-first-toolpath). Pročitajte [Jedinice i koordinate](@/guide/reference/units-and-coordinates.md) prije uvoza modela čija datoteka ne navodi jedinicu.
 
-[Postavke](@/guide/set-up/setups.md) objašnjava kako pripremak, mašina i postprocesor pripadaju svakoj postavki. Postavite njenu [nultu tačku obratka](@/guide/set-up/setups.md#work-offset), a zatim definišite [stezanje obratka](@/guide/set-up/workholding.md) i [alate](@/guide/set-up/tools.md). Za drugu postavku pročitajte kako [prenijeti pripremak dalje](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
+[Postavke](@/guide/set-up/setups.md) objašnjava kako pripremak, mašina i postprocesor pripadaju svakoj postavki. Postavite njenu [nultu tačku radnog predmeta](@/guide/set-up/setups.md#work-offset), a zatim definišite [stezanje obratka](@/guide/set-up/workholding.md) i [alate](@/guide/set-up/tools.md). Za drugu postavku pročitajte kako [prenijeti pripremak dalje](@/guide/set-up/setups.md#carrying-stock-to-the-next-setup).
 
 ---
 

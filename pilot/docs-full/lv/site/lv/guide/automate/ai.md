@@ -168,7 +168,7 @@ Katrs tālāk dotais JSON bloks ir atsevišķs pieprasījums. Modeļa ceļu, kat
 
 ## 1. Importējiet modeli un izveidojiet uzstādījumu un sagatavi
 
-Uzvedne panelī: „Importē bracket.step ar nosaukumu bracket. Izveido uzstādījumu ar nosaukumu Top. Iestati kastes formas sagatavi 100 × 60 × 25 mm. Novieto sagataves nulles punktu tās augšpuses centrā. Parādi man rezultātu un apstājies, pirms pievieno operāciju.”
+Uzvedne panelī: „Importē bracket.step ar nosaukumu bracket. Izveido uzstādījumu ar nosaukumu Top. Iestati kastes formas sagatavi 100 × 60 × 25 mm. Novieto darba koordinātu sistēmas nulles punktu sagataves augšpuses centrā. Parādi man rezultātu un apstājies, pirms pievieno operāciju.”
 
 Importēšana prasa piekļuvi failam. Pārbaudiet tā ceļu un izvēlieties **Allow** vai, ja ceļš ir nepareizs, **Deny**.
 
@@ -266,7 +266,7 @@ Ja esat izmantojis **Undo Turn**, nesūtiet vēl arī šo izsaukumu. Tas atsaukt
 
 ## 4. Pārbaudiet programmu un ar postprocesoru izvadiet G-kodu ar apstiprinājumu panelī
 
-Vispirms izvēlieties pareizo darbgaldu un postprocesoru reālajai vadības sistēmai. Uzstādījuma un darbgalda lapās pārbaudiet ass gājienu, griezējinstrumentus, instrumentu turētājus, palīgierīces, sagataves nulles punktu un ierobežojumus. Arī darbgalda izmaiņām ir nepieciešams apstiprinājums. Neizmantojiet ērtu postprocesoru tikai tāpēc, lai atbrīvotos no atteikuma.
+Vispirms izvēlieties pareizo darbgaldu un postprocesoru reālajai vadības sistēmai. Uzstādījuma un darbgalda lapās pārbaudiet ass gājienu, griezējinstrumentus, instrumentu turētājus, palīgierīces, darba koordinātu sistēmas nulles punktu un ierobežojumus. Arī darbgalda izmaiņām ir nepieciešams apstiprinājums. Neizmantojiet ērtu postprocesoru tikai tāpēc, lai atbrīvotos no atteikuma.
 
 Uzvedne panelī: „Ģenerē darbu no jauna un pārbaudi visu programmu. Paskaidro katru konstatējumu. Ja pārbaude ir izturēta, piedāvā ierakstīt bracket.nc ar manis izvēlēto postprocesoru. Gaidi manu apstiprinājumu.”
 

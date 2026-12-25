@@ -1,0 +1,15 @@
+{
+  "description": "CamCraftLabs#1085: Show jaws on a round bar that lies along x and is held standing (setup right), with a fixture body of the user in the design. The reply names the two jaws only, a second press takes away only what the plugin drew, and the total volume is that of the bar, the user's body and two jaws of 101.6 x 38.1 x 44.45, the V jaw less a groove 12.7 deep along the whole height and three quarters of its relief of R1.5875.",
+  "design": "clean.sc",
+  "steps": [
+    {"command": "solid.cylinder", "params": {"radius": 15, "height": 60, "base": [0, 0, 200], "axis": [1, 0, 0]}},
+    {"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10, "corner": [0, 0, -100], "body_name": "Fixture: base plate"}},
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "inspect.measure", "expect": {"body_count": 2}},
+    {"entry": "rate", "params": {"directions": "6"}},
+    {"entry": "show-jaws", "params": {"setup": "right", "jaws": "v"}, "expect": {"jaws": {"kind": "V", "side": "right", "grip_height": 44.45, "bodies": ["Fixture: fixed jaw", "Fixture: V jaw"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 4, "total": {"volume_mm3": 380106.5611893308}}},
+    {"entry": "show-jaws", "params": {"setup": "right", "jaws": "v"}, "expect": {"jaws": {"kind": "V", "side": "right", "grip_height": 44.45, "bodies": ["Fixture: fixed jaw", "Fixture: V jaw"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 4, "total": {"volume_mm3": 380106.5611893308}}}
+  ]
+}

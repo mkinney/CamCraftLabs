@@ -203,6 +203,11 @@ asks only for the `file` group and declares no `plugin.*` command, and MoldCraft
 none either. We answered from SolidCraft's documentation and code at the pinned version; we did not
 build a cross-plugin demo plugin, so no live cross-plugin call is in the results above.
 
+Since Moldability 0.3.8 the call MoldCraft needs goes the other way and needs no folder:
+MoldCraft can call `moldability.check-part` through `plugin.run` (CamCraftLabs#1228), and the
+file scope of `plugin.run` that refuses `check` there does not touch it. What the caller needs,
+and the reply it gets: [tools/moldability-reply.md](tools/moldability-reply.md).
+
 The values that map, for a part Moldability has checked and fixed:
 
 | Moldability holds | MoldCraft field | Notes |

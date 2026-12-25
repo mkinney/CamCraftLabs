@@ -13,7 +13,7 @@ weight = 1
 
 [Instale CamCraft](@/guide/getting-started/install.md) e despois siga [Primeira execución](@/guide/getting-started/first-run.md) desde a importación do modelo ata un programa comprobado, ou percorra un traballo en fresadora CNC (router) con material en taboleiro en [A súa primeira peza na fresadora router](@/guide/getting-started/first-router-part.md). [A súa primeira peza de 4 eixes](@/guide/getting-started/first-4axis-part.md) fai o corte de catro caras dunha barra nunha Tormach 770MX cunha mesa xiratoria microARC 4, e [O seu primeiro programa continuo de 4 eixes](@/guide/getting-started/first-continuous-4axis-part.md) executa en baleiro, sen cortar material, un programa que xira a mesa durante os movementos de avance. [Teclado e rato](@/guide/getting-started/keyboard-and-mouse.md) recolle os controis para Windows, Linux e macOS.
 
-Para un traballo concreto, [Fluxos de traballo habituais](@/guide/getting-started/workflows.md) ofrece receitas para planeado, escuadrado, caixeados, furados, torneado e para volver posprocesar.
+Para un traballo concreto, [Fluxos de traballo habituais](@/guide/getting-started/workflows.md) ofrece receitas para planeado, escuadrado, caixeados, furados, torneadura e para volver posprocesar.
 
 ---
 

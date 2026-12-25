@@ -77,7 +77,8 @@ fn the_plan_is_one_solid_fillet_on_the_flagged_edges() {
     let s = made_with();
     let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, r()).unwrap();
     assert_eq!(p.targets.len(), 4);
-    let fillet = fix::fillet(&p.targets, p.radius);
+    let fillet = fix::fillet(&p.targets, p.radius, "Part");
+    assert_eq!(fillet["body"], "Part"); // never a fixture's edge (CamCraftLabs#1250)
     assert_eq!(fillet["radius"], json!(r()));
     assert_eq!(fillet["edges"].as_array().map(Vec::len), Some(4));
     let one = fix::plan(

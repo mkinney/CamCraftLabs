@@ -152,14 +152,25 @@ impl Catalogs {
                         .map(|(_, en)| en.as_str())
                 };
                 let english: Option<&str> = find(self.english, id);
-                match english.or_else(in_data) {
-                    None => out.push(format!("{tag}: `{id}` is not an English id")),
+                // A `x.few` or `x.many` text of a language whose counts need them
+                // (CamCraftLabs#1106): it derives from the English `x.one`/`x.other` pair and
+                // takes the placeholders of the pair's other text.
+                let base = english
+                    .is_none()
+                    .then(|| crate::plural::form_base(tag, id))
+                    .flatten();
+                let derived = base.and_then(|base| {
+                    find(self.english, &format!("{base}.one"))?;
+                    find(self.english, &format!("{base}.other"))
+                });
+                match english.or_else(in_data).or(derived) {
                     Some(en) if placeholders(en) != placeholders(text) => {
                         out.push(format!(
                             "{tag}: `{id}` must have the placeholders of `{en}`"
                         ));
                     }
                     Some(_) => {}
+                    None => out.push(format!("{tag}: `{id}` is not an English id")),
                 }
             }
         }

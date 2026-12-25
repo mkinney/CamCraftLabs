@@ -4,7 +4,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 152	contour	operation that follows a profile wall with the tool side	de	Kontur	DE-SCHOENHERR-2002 p. 83	medium	
 154	entry	how the tool enters the material	de	Eintauchen	DE-SCHOENHERR-2002 p. 263	medium	
 155	mill	milling machine, or to cut with a rotating cutter	de	Fräsmaschine	WFT-3-2004 p. 66	high	sense: milling machine
-155	mill	milling machine, or to cut with a rotating cutter	de	Fräsen	WFT-2-2004 p. 168	high	sense: to mill
+155	mill	milling machine, or to cut with a rotating cutter	de	fräsen	WFT-2-2004 p. 168	high	sense: to mill
 156	pattern	copies of a feature placed in a row or circle	de	Muster	DE-JUNK-2022 p. 106	medium	confirms catalog
 157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	DE-SCHOENHERR-2002 p. 185	medium	
 157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	DE-RATTAT-2020 PDF p. 29	medium	second book agrees
@@ -61,7 +61,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	DE-SCHOENHERR-2002 p. 333	medium	confirms termbase; confirms catalog
 197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	DE-FACHKUNDE-2014 p. 9	medium	
 198	shaft	rotating cylindrical machine element	de	Welle	DE-SCHOENHERR-2002 p. 109	medium	confirms termbase; confirms catalog
-200	trim	cut curves or surfaces back to an intersection	de	Trimmen	DE-JUNK-2022 p. 77	medium	confirms catalog
+200	trim	cut curves or surfaces back to an intersection	de	trimmen	DE-JUNK-2022 p. 77	medium	confirms catalog
 202	construction line	helper line not used to build geometry	de	Konstruktionslinie	DE-JUNK-2022 p. 36	medium	confirms catalog
 202	construction line	helper line not used to build geometry	de	Hilfslinie	DE-HOISCHEN-2014 p. 65	medium	
 203	retract	moving the tool away (usually up) after a cut	de	Rückzug	DE-FACHKUNDE-2014 p. 199	medium	
@@ -83,7 +83,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 220	soft jaws	machinable jaws cut to fit the part	de	weiche Backen	DE-SCHOENHERR-2002 p. 138	medium	
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	de	Schnittwerte	DE-FACHKUNDE-2014 p. 143	medium	
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	NC-Anbohrer	DE-SCHOENHERR-2002 p. 150	medium	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	Zentrierbohrer	WFT-2-2004 p. 120	high	sense: centre drill (close)
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	Zentrierbohrer	WFT-2-2004 p. 120	low	sense: centre drill (close); was high until 2026-12-24 (CamCraftLabs#1244): NC-Anbohrer has two publishers in de-web.tsv
 223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	WFT-2-2004 p. 18	high	
 223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	DE-SCHOENHERR-2002 p. 295	medium	
 225	weldment	frame or structure made of welded members	de	Schweißkonstruktion	DE-FACHKUNDE-2014 p. 237	medium	differs from termbase: geschweisstes Werkstück; near catalog: Schweißteil
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 254	spindle axis	axis about which the spindle turns	de	Spindelachse	DE-FACHKUNDE-2014 p. 450	medium	second book agrees
 255	center mark	cross marking the centre of a circle on a drawing	de	Mittelkreuz	DE-JUNK-2022 p. 0	medium	contents: Mittellinien und -kreuze; differs from catalog: Mittelpunktmarkierung
 257	cross-drill	drilling across a part's axis	de	Querbohrung	DE-SCHOENHERR-2002 p. 193	medium	
-258	revolve	turn a sketch profile around an axis to make a solid	de	Rotieren	DE-JUNK-2022 p. 36	medium	CAD revolve; differs from catalog: Drehen
+258	revolve	turn a sketch profile around an axis to make a solid	de	rotieren	DE-JUNK-2022 p. 36	medium	CAD revolve; differs from catalog: Drehen
 259	spiral	path winding out from or into a centre	de	Spirale	DE-SCHOENHERR-2002 p. 152	medium	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	de	Schnittgeschwindigkeit	WFT-2-2004 p. 12	high	cutting speed vc
 261	wire EDM	electrical discharge machining with a moving wire electrode	de	Drahterosion	DPE-II-2020 p. 332	high	confirms termbase

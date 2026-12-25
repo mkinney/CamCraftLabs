@@ -9,7 +9,7 @@ use std::path::Path;
 use serde::Deserialize;
 
 use crate::glob::matches;
-use crate::{Finding, RuleSet, Severity, lint};
+use crate::{Finding, LintReport, RuleSet, Severity, Unchecked, lint, lint_report};
 
 /// The family table: which files of a checkout are programs, and which rule
 /// set applies to each. The first family whose pattern matches a file wins.
@@ -239,6 +239,8 @@ pub struct FileResult {
     pub note: String,
     pub mapped: bool,
     pub findings: Vec<Finding>,
+    /// What the rules did not check in it.
+    pub unchecked: Vec<Unchecked>,
 }
 
 /// The outcome of one seeded fault.
@@ -292,16 +294,17 @@ pub fn run(
     for path in fam.programs_in(checkout)? {
         let family = fam.family_of(&path);
         let rules = family.and_then(|f| f.rules.clone());
-        let findings = match &rules {
-            Some(id) => lint(&read(checkout, &path)?, rule_set(sets, id)?),
-            None => Vec::new(),
+        let report = match &rules {
+            Some(id) => lint_report(&read(checkout, &path)?, rule_set(sets, id)?),
+            None => LintReport::default(),
         };
         out.push(FileResult {
             path,
             rules,
             note: family.map(|f| f.note.clone()).unwrap_or_default(),
             mapped: family.is_some(),
-            findings,
+            findings: report.findings,
+            unchecked: report.unchecked,
         });
     }
     Ok(out)

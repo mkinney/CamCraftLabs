@@ -1,0 +1,8 @@
+name: Idea or question
+description: A thing that you want a recipe for, a better way to make one, or a question
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Your idea or question, description: "For a recipe: what the thing must do. A book with its page, or a standard, helps most."}
+    validations: {required: true}

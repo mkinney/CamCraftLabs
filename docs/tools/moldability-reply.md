@@ -41,6 +41,41 @@ Other check fields (settings, counts, hints, hinges) remain available but are
 outside this contract. Consumers ignore unknown fields. Display wording may
 change with catalogs; branch on identifiers and enums instead.
 
+## Check a part for another plugin
+
+A plugin cannot call `check`: SolidCraft 0.68.0 runs `plugin.run` without any
+folder, so the STEP export fails there. Call `check-part` (CamCraftLabs#1228). It
+reads the part from SolidCraft's own lists, writes no file, keeps no settings,
+shows no panel and changes nothing. All parameters are optional:
+
+| Parameter | Type and meaning |
+| --- | --- |
+| `process`, `material`, `pull`, `side_actions` | strings, as `check` takes them |
+| `parting` | number: the coordinate of the parting plane along the pull in mm, below 0 too; left out: the default plane |
+| `bodies` | array of body names; left out: all bodies, checked together |
+
+The reply is the one above, worst findings first, with at most 100 findings and
+50 face names each, `row` null and `hints` empty. It has three more fields:
+
+| Field | Type and meaning |
+| --- | --- |
+| `checked` | boolean; false for a refusal, which has `error` and `what_to_do` |
+| `findings_left_out` | integer: findings over those limits, less serious than the ones given |
+| `draft_used` | `outside_deg` and `inside_deg`, the draft asked for with this material; null for a process other than injection |
+
+Refused this way: bad parameters, a body that is not there, a mesh body, a part
+whose mesh does not fit its faces, and a part that is estimated to be too fine for
+SolidCraft's mesh limit. A part in a moved component is mostly refused too, but
+**not always**: with freeform sides it can come back as `checked: true` with the
+part in the wrong place (CamCraftLabs#1321). Do not rely on the refusal: call
+`check-part` only for a part whose component is not moved or turned.
+
+The caller needs the `plugin` command group, `named: true`, and `path` as the full path of
+Moldability's own folder. Moldability needs its memory approved, and no folder.
+The findings can differ a little from those of `check`, which reads the exact
+STEP file. The differences on the mold test parts, measured on the released 0.3.8:
+[moldability-plugin.md](../moldability-plugin.md#check-part-the-check-another-plugin-calls).
+
 ## Fix draft
 
 A normally refused fix returns `schema: 1`, `applied: false`, and `status`

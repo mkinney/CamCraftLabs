@@ -26,6 +26,11 @@
     {
       "fix": "Allow 4 or 5 axis machining, or EDM.",
       "trade_off": "A different machine and a higher cost."
+    },
+    {
+      "fix": "Make the thin post as its own piece: drill a hole in its place, and press in a ground pin.",
+      "trade_off": "One more part, and a joint that can come loose: give the fit, and how deep the pin sits, on the drawing.",
+      "when": "own_pin"
     }
   ]
 }

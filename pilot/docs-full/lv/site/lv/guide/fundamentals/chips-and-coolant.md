@@ -14,7 +14,7 @@ weight = 5
 
 **Skaidām jāizkļūst no griešanas zonas.** Skaida, kas paliek dziļā kabatā vai rievā, tiek griezta atkārtoti. Tas uzkarsē griezējšķautni, saskrāpē virsmu un var iestrēdzināt instrumentu. Risks pieaug līdz ar dziļumu, šaurās rievās (kur skaidām nav kur palikt) un lipīgos materiālos.
 
-**Dziļas kabatas un rievas.** Grieziet pakāpēs ar ierobežotu dziļumu, nevis visā instrumenta darba garumā. Rievā skaidas var izkļūt tikai pa instrumenta spirālveida kanālu, tāpēc izmantojiet vieglāku griešanas režīmu, mazāku pielikšanas dziļumu vai instrumentu ar mazāku zobu skaitu.
+**Dziļas kabatas un rievas.** Grieziet pakāpēs ar ierobežotu dziļumu, nevis visā instrumenta darba garumā. Rievā skaidas var izkļūt tikai pa instrumenta skaidrievu, tāpēc izmantojiet vieglāku griešanas režīmu, mazāku pielikšanas dziļumu vai instrumentu ar mazāku zobu skaitu.
 
 **Pakāpeniskā urbšana.** Dziļā urbumā urbis starp pakāpēm tiek daļēji vai pilnībā izvilkts, lai izvadītu skaidas un dzesēšanas šķidrums varētu nonākt līdz galam. Urbumam, kas dziļāks par dažiem diametriem, tas parasti ir nepieciešams.
 

@@ -1,0 +1,118 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for ms: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in ms-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ms	mata alat	MS-USM-EPP201-2005 p. 20	high	agrees with MS-UKM-AZHAR-2024 p. 1136
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ms	mata alat	MS-UKM-AZHAR-2024 p. 1136	high	agrees with MS-USM-EPP201-2005 p. 20
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ms	mata alat pemotong	MS-USM-EPP441-2005 p. 4	medium	
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ms	perkakas pemotong	MS-USM-IQK304-1994 p. 6	medium	
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ms	perkakas pemotongan	MS-USM-IQK304-1991 p. 5	medium	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ms	muka	MS-USM-IQK202-1991 p. 5	medium	sense: bounded flat surface of a solid (precision polygon), not the facing operation
+7	sheet	one page of an engineering drawing, or sheet metal stock	ms	kepingan logam	MS-USM-EPP201-2008 p. 3	medium	sense: sheet metal stock, not a drawing page
+7	sheet	one page of an engineering drawing, or sheet metal stock	ms	kepingan logam	MS-USM-IQK304-1994 p. 4	medium	sense: sheet metal stock, not a drawing page
+9	fixture	custom device that locates and clamps the work	ms	lekapan	MS-USM-EPP331-2008 p. 8	medium	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ms	kemasan akhir	MS-UKM-AZHAR-2024 p. 1137	medium	sense: finish machining, not surface quality
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ms	kemasan permukaan	MS-USM-IQK304-1992 p. 6	low	sense: surface finish (quality of the surface), not the final pass; right word for surface finish only
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ms	padanan	MS-USM-IQK202-1991 p. 5	medium	
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ms	padanan	MS-USM-IQK202-1992 p. 5	medium	
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ms	pemasangan	MS-USM-EMG140-1990 p. 5	medium	
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ms	lukisan kejuruteraan	MS-UTHM-OJTP-2023 p. 51	medium	sense: engineering drawing
+16	feed	the speed at which the tool moves through the material while cutting	ms	suapan	MS-USM-EPP201-2008 p. 10	medium	
+16	feed	the speed at which the tool moves through the material while cutting	ms	kadar suapan	MS-UKM-AZHAR-2024 p. 1139	medium	
+16	feed	the speed at which the tool moves through the material while cutting	ms	hantaran	MS-USM-IQK309-1997 p. 10	medium	
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ms	sisipan karbida (sisipan)	MS-UKM-OTHMAN-2018 p. 259	medium	
+19	joint	relation that places components and allows motion between them; also a weld joint	ms	sambungan	MS-USM-EPP201-2005 p. 8	medium	sense: weld joint only
+21	control	the CNC control unit of the machine (also UI: a control widget)	ms	alat kawalan	MS-UTHM-RITVET-2022 p. 203	medium	sense: CNC control of the machine
+21	control	the CNC control unit of the machine (also UI: a control widget)	ms	unit kawalan mesin	MS-USM-EPP321-2005 p. 4	medium	sense: machine control unit
+21	control	the CNC control unit of the machine (also UI: a control widget)	ms	sistem pengawal NC	MS-USM-EPP331-2008 p. 5	low	sense: type of control system (open or closed loop) of an NC machine; not clearly the control unit itself
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ms	bar	MS-USM-EPP201-2006 p. 6	medium	
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ms	batang	MS-USM-EMG472-1994 p. 10	medium	
+28	wire	the thin electrode wire of a wire EDM machine	ms	dawai	MS-USM-IQK304-1992 p. 8	medium	
+28	wire	the thin electrode wire of a wire EDM machine	ms	dawai	MS-USM-EPP212-2003 p. 9	medium	
+29	block	one line of an NC program; also a jaw block, title block or solid block	ms	blok program (blok)	MS-USM-EPP441-2008 p. 6	medium	sense: one line of an NC program
+29	block	one line of an NC program; also a jaw block, title block or solid block	ms	baris program (baris)	MS-USM-EPP441-2005 p. 5	medium	sense: one line of an NC program
+31	pitch	distance between neighbouring thread crests or teeth	ms	pic	MS-USM-EEM353-2014 p. 3	medium	
+31	pitch	distance between neighbouring thread crests or teeth	ms	pic	MS-USM-IQK202-1990 p. 5	medium	
+31	pitch	distance between neighbouring thread crests or teeth	ms	pic	MS-USM-IQK202-1992 p. 6	medium	
+32	table	machine table the work is mounted on (also a data table or plasma table)	ms	meja	MS-USM-IQK304-1994 p. 8	medium	
+32	table	machine table the work is mounted on (also a data table or plasma table)	ms	meja	MS-USM-IQK304-1995 p. 11	medium	
+33	nose	tip of a turning insert or of a ball/bull cutter	ms	muncung	MS-UKM-AZHAR-2024 p. 1139	medium	sense: tool nose, as in nose radius
+38	turning	lathe work, where the part spins and a fixed tool cuts it	ms	melarik	MS-USM-EMG140-1994 p. 5	medium	sense: verb: to turn on a lathe
+38	turning	lathe work, where the part spins and a fixed tool cuts it	ms	pelarikan	MS-USM-EPP201-2008 p. 11	medium	sense: noun: the operation
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ms	jara	MS-USM-IQK202-1991 p. 2	low	sense: noun: the hole; one metrology paper of 1991; the pages use the noun of pengerekan (boring), which has two papers
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ms	runcing	MS-USM-IQK202-1992 p. 4	medium	sense: conical shape
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ms	tirus	MS-USM-EPP201-2005 p. 4	medium	sense: conical shape
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ms	tombol hab (tombol)	MS-USM-EPP201-2006 p. 8	low	sense: hub boss of a cast wheel; drawn on p. 9; one source and only this kind of boss
+52	home	machine reference position	ms	kedudukan asal	MS-USM-IQK304-1994 p. 11	medium	
+55	flank	side surface of a cutting edge or tooth	ms	rusuk (muka rusuk)	MS-UKM-OTHMAN-2018 p. 259	low	sense: tool flank; covers only the flank of a cutting tool, not the side wall of a part
+55	flank	side surface of a cutting edge or tooth	ms	rusuk	MS-UKM-AZHAR-2024 p. 1141	low	sense: tool flank, as in flank wear; covers only the flank of a cutting tool, not the side wall of a part
+55	flank	side surface of a cutting edge or tooth	ms	rusuk	MS-USM-IQK202-1991 p. 7	low	sense: flank of a gear tooth; covers only the flank of a cutting tool, not the side wall of a part
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ms	membibir	MS-USM-EPP201-2005 p. 5	low	sense: verb: the flanging operation; the page does not name the flange itself; do not derive a noun from it
+60	chip	piece of material removed by the cutting edge	ms	serpihan	MS-USM-IQK309-1997 p. 10	medium	
+60	chip	piece of material removed by the cutting edge	ms	serpihan	MS-USM-EPP212-2005 p. 3	medium	
+60	chip	piece of material removed by the cutting edge	ms	serpih	MS-USM-IQK304-1992 p. 5	medium	
+60	chip	piece of material removed by the cutting edge	ms	cip	MS-USM-EPP201-2008 p. 10	medium	
+61	blank	pre-cut piece of stock ready for machining	ms	blank	MS-USM-IQK304-1995 p. 5	low	sense: sheet metal blank for deep drawing, not a machining blank; unadapted English loan in running Malay text
+65	facing	cutting a flat surface across the end or top of the work	ms	meratakan permukaan sisi	MS-USM-EMG140-1994 p. 5	medium	sense: facing on a lathe
+65	facing	cutting a flat surface across the end or top of the work	ms	larik muka (melarik muka)	MS-USM-EPP201-2006 p. 6	medium	sense: facing on a lathe
+65	facing	cutting a flat surface across the end or top of the work	ms	menampang	MS-USM-EPP201-2005 p. 5	medium	sense: verb: to face on a lathe
+69	gauge	measuring tool or fixed size check	ms	tolok	MS-USM-IQK202-1992 p. 5	medium	
+69	gauge	measuring tool or fixed size check	ms	tolok	MS-USM-IQK202-1991 p. 6	medium	
+74	finishing	final cutting to size with a light cut	ms	kemasan akhir (pemesinan kemasan akhir)	MS-UKM-AZHAR-2024 p. 1137	medium	sense: finish machining
+74	finishing	final cutting to size with a light cut	ms	kemasan (operasi kemasan)	MS-USM-EPP201-2005 p. 15	low	sense: finishing operations on ceramic parts in general; not the finishing pass of a machining job
+81	chip load	material thickness removed by each tooth per revolution	ms	kadar suapan (mm/gigi)	MS-UKM-OTHMAN-2018 p. 257	low	sense: feed rate, given per tooth; the general word for feed rate; only the unit gives the per-tooth sense
+81	chip load	material thickness removed by each tooth per revolution	ms	suapan (mm/gigi)	MS-USM-EPP441-2005 p. 4	low	sense: feed, given per tooth; the general word for feed; only the unit gives the per-tooth sense
+83	part	one finished piece, modelled or machined	ms	bahagian	MS-USM-EPP332-2008 p. 5	medium	sense: moulded part
+83	part	one finished piece, modelled or machined	ms	bahagian	MS-USM-EMG472-1994 p. 2	medium	
+86	view	one projection of the part on a drawing	ms	pandangan	MS-UTHM-OJTP-2023 p. 51	medium	sense: view of an object in technical drawing
+88	sketch	2D drawing on a plane that features are built from	ms	lakaran	MS-USM-EPP332-2008 p. 6	low	sense: hand sketch, not a CAD sketch; general sense only
+88	sketch	2D drawing on a plane that features are built from	ms	lakaran	MS-USM-IQK304-1995 p. 8	low	sense: hand sketch, not a CAD sketch; general sense only
+89	axis	straight reference line, or a machine axis	ms	paksi	MS-USM-IQK304-1994 p. 11	medium	sense: machine axis
+89	axis	straight reference line, or a machine axis	ms	paksi	MS-USM-IQK202-1992 p. 2	medium	sense: geometric axis
+90	operation	one machining step with one tool and one strategy	ms	operasi	MS-USM-EPP321-2005 p. 3	medium	
+90	operation	one machining step with one tool and one strategy	ms	operasi	MS-USM-EPP201-2008 p. 10	medium	
+90	operation	one machining step with one tool and one strategy	ms	pengendalian	MS-USM-IQK304-1994 p. 7	medium	
+91	cavity	mould half or recess that forms the part shape	ms	rongga	MS-USM-EPP332-2008 p. 5	medium	sense: mould cavity
+91	cavity	mould half or recess that forms the part shape	ms	rongga acuan	MS-USM-EPP201-2008 p. 8	medium	sense: mould cavity
+93	profile	outline of a part or the operation that cuts along that outline	ms	profil	MS-USM-EPP441-2008 p. 5	medium	sense: profile milling
+93	profile	outline of a part or the operation that cuts along that outline	ms	profil	MS-USM-EPP441-2008 p. 6	medium	sense: outline cut by the program
+93	profile	outline of a part or the operation that cuts along that outline	ms	susuk	MS-USM-IQK202-1991 p. 6	low	sense: measured roundness trace; glossed profile, but not an outline to cut or a sketch profile; prefer profil
+94	cut	one cutting action or the material removed by it	ms	pemotongan	MS-USM-EPP321-2003 p. 3	medium	sense: the cutting action in general
+94	cut	one cutting action or the material removed by it	ms	potong	MS-USM-IQK304-1994 p. 8	low	sense: only inside the phrase for depth of cut (ukur dalam potong); does not stand alone on the page
+98	plane	flat infinite reference surface	ms	satah	MS-USM-EPP321-2003 p. 5	medium	sense: horizontal reference plane, not a CAD text
+99	surface	zero-thickness face geometry	ms	permukaan	MS-USM-EPP201-2008 p. 11	low	sense: physical top surface of a workpiece, not CAD geometry without thickness; general sense only
+103	stepdown	depth cut in one pass (axial depth per layer)	ms	kedalaman paksi	MS-UKM-OTHMAN-2018 p. 257	low	sense: axial depth of cut, held constant; not named as the step between layers
+103	stepdown	depth cut in one pass (axial depth per layer)	ms	kedalaman pemotongan	MS-USM-EPP441-2008 p. 6	low	sense: depth of cut in general; not named as the step between layers
+106	origin	zero point of a coordinate system	ms	titik asalan	MS-USM-EPP441-2008 p. 5	medium	
+106	origin	zero point of a coordinate system	ms	titik asalan	MS-USM-EPP441-2005 p. 4	medium	
+114	material	workpiece material (steel, aluminium)	ms	bahan kerja (bahan)	MS-UKM-AZHAR-2024 p. 1136	medium	
+114	material	workpiece material (steel, aluminium)	ms	bahan (bahan benda kerja)	MS-USM-EPP201-2005 p. 6	medium	
+116	component	one part or subassembly placed in an assembly	ms	komponen	MS-USM-EMG140-1994 p. 4	medium	
+117	through	going all the way through the part	ms	tembus	MS-USM-EPP441-2008 p. 5	medium	
+117	through	going all the way through the part	ms	tembus	MS-USM-EPP441-2005 p. 4	medium	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ms	pemegang mata alat	MS-UKM-AZHAR-2024 p. 1137	medium	sense: lathe tool holder
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ms	alat pemegang	MS-USM-EMG472-1994 p. 10	low	sense: probably the tool holder; the sense is only inferred from the tool cost data
+119	program	the NC program the machine runs	ms	aturcara	MS-UTHM-RITVET-2022 p. 203	high	agrees with MS-USM-IQK304-1994 p. 11
+119	program	the NC program the machine runs	ms	aturcara	MS-USM-IQK304-1994 p. 11	high	agrees with MS-UTHM-RITVET-2022 p. 203
+119	program	the NC program the machine runs	ms	program	MS-USM-EPP441-2005 p. 5	medium	
+121	flat pattern	unfolded flat shape of a sheet metal part	ms	pengorakan (lukisan pengorakan)	MS-UTHM-OJTP-2023 p. 52	low	sense: development drawing as a topic of a school drawing subject; card models of solids are the context; sheet metal is not named and the term is not defined
+124	parting	cutting off the part from the bar on a lathe	ms	melurah	MS-USM-EMG140-1994 p. 5	low	sense: verb: parting off on a lathe, by the gloss; MS-USM-EMG472-1994 p. 9 uses lurah for a station of a transfer line beside drilling and threading, so the word is wider, near grooving
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ms	pengumpar	MS-UKM-AZHAR-2024 p. 1137	high	agrees with MS-USM-ESA224-2005 p. 10
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ms	pengumpar	MS-USM-ESA224-2005 p. 10	high	agrees with MS-UKM-AZHAR-2024 p. 1137
+130	wall	side surface of a part, pocket or boss	ms	dinding	MS-USM-EPP201-2005 p. 17	medium	
+130	wall	side surface of a part, pocket or boss	ms	dinding	MS-USM-EPP201-2008 p. 4	medium	
+131	plate	flat stock or a flat part	ms	plat	MS-USM-EPP201-2006 p. 3	medium	
+131	plate	flat stock or a flat part	ms	plat	MS-USM-IQK304-1994 p. 9	medium	
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ms	alur	MS-USM-EPP212-2003 p. 5	low	sense: groove, by the English version; the same paper also uses the word for a laser or electron beam
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ms	mengalur	MS-USM-EPP201-2005 p. 5	low	sense: verb: a lathe operation, in effect grooving; the English version says slotting, but it is not the slot itself
+138	dimension	measured size shown on a drawing	ms	ukuran	MS-USM-EMG140-1994 p. 2	medium	sense: dimension on a drawing
+138	dimension	measured size shown on a drawing	ms	dimensi	MS-USM-IQK202-1991 p. 5	medium	sense: actual size of a shaft and hole
+138	dimension	measured size shown on a drawing	ms	dimensi	MS-USM-EMG140-1990 p. 5	medium	sense: dimension on a drawing
+139	section	cut through a part shown on a drawing	ms	keratan rentas	MS-USM-EPP201-2005 p. 17	low	sense: cross-section area, not a section view on a drawing; related sense only
+140	thread	helical ridge of a screw or the cut that makes it	ms	bebenang	MS-USM-EEM353-2014 p. 3	medium	
+140	thread	helical ridge of a screw or the cut that makes it	ms	bebenang	MS-USM-EPP201-2005 p. 5	medium	
+140	thread	helical ridge of a screw or the cut that makes it	ms	ulir	MS-USM-IQK304-1991 p. 3	medium	
+140	thread	helical ridge of a screw or the cut that makes it	ms	benang skru	MS-USM-IQK202-1990 p. 5	medium	
+141	outline	outer boundary curve of a shape	ms	perimeter luar	MS-USM-EPP321-2003 p. 3	low	sense: outer perimeter of a shape to cut; shape drawn on p. 4; a description, not a term for outline
+142	boring	enlarging a hole with a single-point tool	ms	pengerekan	MS-USM-EPP201-2005 p. 5	medium	
+142	boring	enlarging a hole with a single-point tool	ms	pengerekan	MS-USM-EPP201-2006 p. 5	medium	
+142	boring	enlarging a hole with a single-point tool	ms	membuat lubang	MS-USM-EMG140-1994 p. 5	low	sense: boring by the gloss, literally making a hole; the next question uses the same phrase for making deep holes in general; prefer pengerekan
+144	core	mould half forming the inside shape	ms	teras	MS-USM-EPP201-2006 p. 8	low	sense: sand core of a casting, not the core half of a mould; related sense only

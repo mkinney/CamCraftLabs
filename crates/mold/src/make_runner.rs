@@ -154,7 +154,7 @@ pub fn area_centre(tris: &[Tri]) -> Option<P> {
             y += s * (t[0][1] + t[1][1] + t[2][1]) / 3.0;
         }
     }
-    (a > 0.0 && x.is_finite() && y.is_finite()).then(|| [x / a, y / a])
+    (a > 0.0 && x.is_finite() && y.is_finite()).then_some([x / a, y / a])
 }
 
 fn seg(piece: String, a: P, b: P, d: f64, ext: f64) -> Seg {

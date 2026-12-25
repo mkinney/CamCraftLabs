@@ -47,13 +47,13 @@ Odmak od 0.165 mm odgovara oglednom režimu obrade (žica 0.25 mm, iskrišni raz
 - `G92 X Y` znači „žica sada stoji na ovoj točki“. Žicu postavljate na to mjesto prije pokretanja ciklusa (ručnim pomicanjem, traženjem ruba ili centriranjem u rupi, s okomitom žicom), kako priručnik za rukovanje strojem HS-70A opisuje za početnu točku obrade.
 - Program se zaustavlja (`M00`) kako biste mogli udjenuti žicu i učitati režim obrade, a zatim ponovno kako biste mogli prerezati žicu i ukloniti otpadni komad.
 - Nema riječi `F`: brzinu rezanja određuje režim obrade.
-- Nema `G41` / `G42`: odmak žice (polumjer žice plus iskrišni razmak) već je uračunat u putanju alata. Postavite korekciju u upravljačkoj jedinici na nulu ili nemojte pozivati registar korekcije.
+- Nema `G41` / `G42`: odmak žice (polumjer žice plus međuelektrodni razmak) već je uračunat u putanju alata. Postavite korekciju u upravljačkoj jedinici na nulu ili nemojte pozivati registar korekcije.
 - Lukovi su `G2` / `G3`, a `I J` mjere se od početka luka.
 
 ## Prije prvog testa
 
 1. Otvorite uređivač stroja za "Brother HS-70A". Unesite hodove osi X, Y, U i V svojeg stroja. Priručnici ih ne navode, pa ih datoteka nema.
-2. Zamijenite ogledne režime obrade `1` i `2`: postavite promjer žice i iskrišni razmak režima obrade koji ćete učitati na upravljačkoj jedinici. Odmak putanje alata jednak je polovici promjera žice plus iskrišni razmak. S oglednim vrijednostima mjera izratka je pogrešna.
+2. Zamijenite ogledne režime obrade `1` i `2`: postavite promjer žice i međuelektrodni razmak režima obrade koji ćete učitati na upravljačkoj jedinici. Odmak putanje alata jednak je polovici promjera žice plus međuelektrodni razmak. S oglednim vrijednostima mjera izratka je pogrešna.
 3. Postprocesorom izradite program za kvadratni žig 20 x 20 mm (Wire Contour, strana Punch, početna točka 10 mm izvan kvadrata) na ravnoj otpadnoj ploči debljine oko 10 mm.
 
 ## Korak 1 - provjerite program na zaslonu upravljačke jedinice (bez gibanja)

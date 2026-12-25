@@ -9,20 +9,23 @@
 
 use crate::fix;
 use crate::room::{Blocked, down};
-use crate::text::{tf, tn};
+use crate::text::{tf, tlist, tn};
 use machinability::fix::{Outcome, Target};
 use serde_json::{Value, json};
 
 /// The most fillets one fix tests. One corner that SolidCraft refuses among 72 takes about 15.
 pub const TRIES: usize = 40;
 
-/// The `timeline.add` parameters that test the fillet of `targets`: the feature `solid.fillet`
-/// makes, as the design file holds it (SolidCraft 0.60.2 `crates/doc/src/document.rs`, `Fillet`).
-pub fn test_feature(targets: &[Target], radius: f64) -> Value {
+/// The `timeline.add` parameters that test the fillet of `targets` of the part `body`: the feature
+/// `solid.fillet` makes, as the design file holds it (SolidCraft 0.60.2
+/// `crates/doc/src/document.rs`, `Fillet`).
+pub fn test_feature(targets: &[Target], radius: f64, body: &str) -> Value {
+    let fillet = fix::fillet(targets, radius, body);
     json!({"feature": {
         "type": "fillet",
         "name": "Machinability corner test",
-        "edges": fix::fillet(targets, radius)["edges"],
+        "edges": fillet["edges"],
+        "body": fillet["body"],
         "radius": radius.to_string(),
         "turn": "auto",
     }})
@@ -131,7 +134,7 @@ pub(crate) fn left_text(left: &[Blocked]) -> String {
         })
         .collect();
     if !others.is_empty() {
-        parts.push(tn(
+        parts.push(tlist(
             ("corner.solidcraft.one", "corner.solidcraft.other"),
             others.len(),
             &[("list", &fix::numbers(&others))],

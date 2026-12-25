@@ -119,11 +119,19 @@ fn xy_box(pts: &[V]) -> ([f64; 2], [f64; 2]) {
 /// no neighbour higher than them. The mesh's vertices are welded across faces first, so that a
 /// face's edge sees the face next to it. In the order of their first vertex.
 pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
+    facing_plateaus(brep, true)
+}
+
+/// The high plateaus that touch a triangle facing up (`up`: the tops of the part itself), or down
+/// (the roofs of the space round the part, as the end of a pocket open downward).
+pub(crate) fn facing_plateaus(brep: &Brep, up_side: bool) -> Vec<Vec<V>> {
+    let side = if up_side { 1.0 } else { -1.0 };
     let mut ids: HashMap<[i64; 3], usize> = HashMap::new();
     let mut pos: Vec<V> = Vec::new();
     let mut edges: Vec<(usize, usize)> = Vec::new();
-    // The welded vertices that touch a triangle facing up. A plateau none of whose vertices
-    // does (the roof of a pocket or bore open downward) has the part above it, not cavity air.
+    // The welded vertices that touch a triangle facing to the wanted side.
+    // A plateau none of whose vertices faces up (the roof of a pocket or bore open downward) has
+    // the part above it, not cavity air.
     let mut up: Vec<bool> = Vec::new();
     for f in &brep.faces {
         let local: Vec<usize> = f
@@ -144,7 +152,7 @@ pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
                 edges.extend([(a, b), (b, c), (c, a)]);
                 // The triangles are wound with the outward normal (machinability::geom::Mesh).
                 let n = unit(cross(sub(pos[b], pos[a]), sub(pos[c], pos[a])));
-                if n[2] > UP_NZ {
+                if n[2] * side > UP_NZ {
                     for i in [a, b, c] {
                         up[i] = true;
                     }
@@ -182,7 +190,7 @@ pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
             }
         }
     }
-    // A plateau that faces up nowhere is not a high point of the cavity.
+    // A plateau that faces the wanted way nowhere is not a high point of that side.
     let mut faces_up = vec![false; pos.len()];
     for (i, &g) in group.iter().enumerate() {
         faces_up[g] |= up[i];

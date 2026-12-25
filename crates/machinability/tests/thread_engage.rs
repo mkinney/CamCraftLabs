@@ -169,6 +169,7 @@ fn a_hole_thread_marks_its_faces() {
         at: [1.0, 2.0, 3.0],
         faces: &faces,
         from: "named by the hole feature",
+        could_go_through: false,
     };
     let hits = check_at(&r, &spec, Length::Allowed(6.0), &m, place).expect("check");
     let h = hits

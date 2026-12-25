@@ -8,7 +8,7 @@ cargo run --release -p cl-check -- lathe --camcraft <export> \
   --case pilot/clcheck/lathe/catalog/bushing.toml [--case ...] [--format text|markdown|json]
 ```
 
-Exit status is 0 with no finding, 1 with a finding, 2 on an error (an unreadable program, a mismatch between the program and the case).
+Exit status is 0 with no finding, 1 with a finding, 2 on an error (a file that cannot be read, a mismatch between the program and the case), and 3 with no finding when something was not checked: the reader refused a line (the moves before it are checked), the program has no move, or an operation or a threading move was left out. The output says what.
 
 ## What it does
 

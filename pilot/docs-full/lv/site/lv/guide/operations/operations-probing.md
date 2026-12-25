@@ -27,7 +27,7 @@ Zilā krāsa rāda operācijas gājienu; oranža raustīta līnija rāda pieeju 
 
 {{ <icon name="op-probe" /> }} ![Skats ar zondi, kas pietuvojas virsmai, mēra un atvirzās.](../../../operation-paths.svg#Probe)
 
-**Paredzēts:** detaļas mērīšanai uz darbgalda ar vārpstā iestiprinātu skārienzondi, lai pēc izmērītā vai nu iestatītu sagataves nulles punktu, vai pārbaudītu detaļu attiecībā pret modeli. Tā neko negriež un nenoņem materiālu no sagataves.
+**Paredzēts:** detaļas mērīšanai uz darbgalda ar vārpstā iestiprinātu skārienzondi, lai pēc izmērītā vai nu iestatītu darba koordinātu sistēmas nulles punktu, vai pārbaudītu detaļu attiecībā pret modeli. Tā neko negriež un nenoņem materiālu no sagataves.
 
 **Instruments.** Skārienzonde; viss cits tiek noraidīts: "a probe operation mounts a touch probe, not a ..." (zondēšanas operācijā iestiprina skārienzondi, nevis citu instrumentu). Mērtausta lodītes diametrs ir instrumenta diametrs.
 
@@ -48,7 +48,7 @@ To, kam zonde nevar korekti pieskarties, programma noraida: "the picked face is 
 | Ģeometrija | Garums pa X / platums pa Y (taisnstūrim) | 0 / 0 (0 nozīmē, ka šo asi izlaiž) |
 | Ģeometrija | Sagaidāmais saskares punkts X / Y / Z | 0, 0, 0 (to iestata izvēle) |
 | Augstumi | Drošais attālums (drošā plakne) | 25 virs sagataves augšas |
-| Gājieni | Pieejas attālums | 5 |
+| Gājieni | Pieejas drošības attālums | 5 |
 | Gājieni | Zondēšanas attālums | 1 |
 | Gājieni | Atvirzīšanās | 1 |
 | Gājieni | Dziļums zem šķautnes / atkāpe no stūra | 3 / 5 |
@@ -58,7 +58,7 @@ To, kam zonde nevar korekti pieskarties, programma noraida: "the picked face is 
 
 Katrs pieskāriens ir ātra meklēšana, atvirzīšanās un lēna atkārtota mērīšanas zondēšana; centrs ir vidējā vērtība no pieskārieniem pretējām sienām. **Taisnstūra izcilnim** (vai tiltiņam) pieskaras no ārpuses uz iekšu: divi pieskārieni pa X un divi pa Y; **taisnstūra kabatā** (vai rievā) zonde ieiet tās centrā un pieskaras virzienā uz āru. Izmērs 0 nozīmē, ka tā asi izlaiž, tāpēc tiltiņu vai rievu zondē tikai pa vienu asi. Taisnstūrim iegūst arī izmēra kļūdu pa katru zondēto asi: attālums starp abām nostrādes vietām mīnus nominālais attālums (irbuļa lodīte savstarpēji saīsinās). Pozitīva vērtība nozīmē lielāku elementu. Par izmēra kļūdu tikai ziņo; **Tolerance** attiecas uz centru. **Probe distance** ir meklēšanas robeža aiz sagaidāmā saskares punkta, nevis galamērķis: zonde apstājas tur, kur pieskaras, un izraisa trauksmi, ja līdz tai robežai nekas nenostrādā.
 
-**Ko ieraksta programmā.** Postprocesors katru pieskārienu ieraksta kā zondēšanas (skip) kustību, atvirzīšanos kā inkrementālu kustību no vietas, kur irbulis nostrādāja, un kustības starp pieskārieniem kā aizsargātas kustības, kas apstājas negaidītas saskares gadījumā. Pēc tam seko rezultāts: ar **Set G54..G59** atrasto pozīciju ieraksta attiecīgajā nulles punktā; ar **Report and stop** neko neiestata. Abos gadījumos, ja atrastā pozīcija atšķiras no modeļa vairāk par **Tolerance**, programma apstājas ar paziņojumu, un pieskāriens, kas neko neatrod, izraisa trauksmi.
+**Ko ieraksta programmā.** Postprocesors katru pieskārienu ieraksta kā zondēšanas (skip) kustību, atvirzīšanos kā inkrementālu kustību no vietas, kur irbulis nostrādāja, un kustības starp pieskārieniem kā aizsargātas kustības, kas apstājas negaidītas saskares gadījumā. Pēc tam seko rezultāts: ar **Set G54..G59** atrasto pozīciju ieraksta attiecīgajā darba koordinātu sistēmas nulles punktā; ar **Report and stop** neko neiestata. Abos gadījumos, ja atrastā pozīcija atšķiras no modeļa vairāk par **Tolerance**, programma apstājas ar paziņojumu, un pieskāriens, kas neko neatrod, izraisa trauksmi.
 
 **Vērtības, ko ziņo Tormach (PathPilot) programma.** Visas vērtības ir programmas mērvienībās (collas G20 programmā, mm G21 programmā). Katrai vērtībai stāvokļa displejā ir `DEBUG` rinda, kurā nosaukta mērvienība; programma tās dēļ neapstājas.
 
@@ -68,7 +68,7 @@ Katrs pieskāriens ir ātra meklēšana, atvirzīšanās un lēna atkārtota mē
 | `#192` | Urbuma centrs, izciļņa centrs, pa X un Y zondēts taisnstūris | diametra (vai izmēra) kļūda pa X: izmērītais diametrs pēc pieskārieniem pa X mīnus divkāršs **Radius** vai, taisnstūrim, izmērītais garums mīnus **Length in X** |
 | `#193` | Urbuma centrs, izciļņa centrs, pa X un Y zondēts taisnstūris | diametra (vai izmēra) kļūda pa Y, tāpat pēc pieskārieniem pa Y |
 
-Pozitīva diametra kļūda nozīmē, ka urbums vai izcilnis ir lielāks par nominālo izmēru. Diametrs ir attālums starp abām pretējām nostrādes vietām plus irbuļa lodītes diametrs (urbumam) vai mīnus tas (izcilnim). Lodītes diametrs ir zondes instrumenta diametrs. Par diametra kļūdu tikai ziņo: uz to neattiecas neviena pielaide, un tā nekad nemaina nulles punktu. Taisnstūra izmēra kļūda ir tāda pati vērtība pēc tā diviem pretējiem pieskārieniem, un arī tā `DEBUG` rindā ir rakstīts `DIA ERROR`. Taisnstūrim, kas zondēts tikai pa vienu asi (tiltiņam vai rievai), ir viena atrastā ass: tās novirze ir `#190`, un izmēra kļūda ir `#191`.
+Pozitīva diametra kļūda nozīmē, ka urbums vai izcilnis ir lielāks par nominālo izmēru. Diametrs ir attālums starp abām pretējām nostrādes vietām plus irbuļa lodītes diametrs (urbumam) vai mīnus tas (izcilnim). Lodītes diametrs ir zondes instrumenta diametrs. Par diametra kļūdu tikai ziņo: uz to neattiecas neviena pielaide, un tā nekad nemaina darba koordinātu sistēmas nulles punktu. Taisnstūra izmēra kļūda ir tāda pati vērtība pēc tā diviem pretējiem pieskārieniem, un arī tā `DEBUG` rindā ir rakstīts `DIA ERROR`. Taisnstūrim, kas zondēts tikai pa vienu asi (tiltiņam vai rievai), ir viena atrastā ass: tās novirze ir `#190`, un izmēra kļūda ir `#191`.
 
 Zondēšanu programmā ieraksta Fanuc, Haas, Sinumerik, Mazak, Doosan DNM un Tormach postprocesori. Heidenhain un Carvera postprocesori zondēšanu noraida. Postprocesora skripts, kas nevar ierakstīt zondēšanas kustību, tiek noraidīts, un paziņojumā tas ir nosaukts ("probing: this post script does not define onProbeMove - it cannot write a probing (skip) move, so the probe operation is refused"). Tormach postprocesors ziņo urbuma, izciļņa un taisnstūra izmēra kļūdas. Pārējie postprocesori iestata vai pārbauda tikai centru.
 

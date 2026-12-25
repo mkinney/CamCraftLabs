@@ -59,7 +59,7 @@ De `definition` van een gereedschap bevat deze velden. Elk veld is verplicht, te
 | `pitch` | Spoed van de schroefdraad in mm per omwenteling, gelezen bij tappen. Optioneel, standaard `0`. |
 | `flute_len` | Lengte van de snijdende spaangroeven, mm. |
 | `shank_d`, `shank_len` | Diameter en lengte van de schacht, mm. |
-| `holder_d`, `holder_len` | Diameter en lengte van de houdercilinder, mm: het eenvoudige houderlichaam dat de botsingscontroles gebruiken. |
+| `holder_d`, `holder_len` | Diameter en lengte van de houdercilinder, mm: de eenvoudige houderbody die de botsingscontroles gebruiken. |
 | `material_group` | Tekstlabel van het materiaal waarvoor de voorgestelde snelheden gelden. |
 | `rpm`, `feed` | Voorgesteld spiltoerental (rpm) en voorgestelde voeding (mm/min). |
 
@@ -149,9 +149,9 @@ De import meldt wat er is gedaan (toegevoegd, hernoemd, overgeslagen, bijgewerkt
 
 ### Gereedschapshouders
 
-Een gereedschap begint met de eenvoudige houdercilinder uit `holder_d` en `holder_len`. Een gereedschap kan ook een getekend profiel van de gereedschapshouder of een geplaatst model van de gereedschapshouder hebben, in te stellen in het onderdeel Body van de gereedschapseditor (**Import body...**). Een bibliotheekbestand bevat zulke lichamen onder een sleutel `body` en importeert ze standaard (`holders` is true in `cam.importTools`; geef `false` mee om ze weg te laten, en de samenvatting telt dan de weggelaten gereedschapshouders). Voor een model van een gereedschapshouder dat uit een STEP-bestand van een leverancier is geïmporteerd, gelden dezelfde controles van eenheden en plaatsing die in de [handleiding voor werkstukhouders van leveranciers](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md) zijn beschreven.
+Een gereedschap begint met de eenvoudige houdercilinder uit `holder_d` en `holder_len`. Een gereedschap kan ook een getekend profiel van de gereedschapshouder of een geplaatst model van de gereedschapshouder hebben, in te stellen in het onderdeel Body van de gereedschapseditor (**Import body...**). Een bibliotheekbestand bevat zulke body's onder een sleutel `body` en importeert ze standaard (`holders` is true in `cam.importTools`; geef `false` mee om ze weg te laten, en de samenvatting telt dan de weggelaten gereedschapshouders). Voor een model van een gereedschapshouder dat uit een STEP-bestand van een leverancier is geïmporteerd, gelden dezelfde controles van eenheden en plaatsing die in de [handleiding voor werkstukhouders van leveranciers](https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md) zijn beschreven.
 
-### Controleer voordat u gaat snijden
+### Controleer voordat u gaat verspanen
 
 Vergelijk na het importeren een handvol gereedschappen met uw gereedschapsblad: diameter, spaangroeflengte, uitsteeklengte en gereedschapsnummer. Gereedschapsnummers zijn het belangrijkst. Een gereedschap zonder `number` wordt gepost als zijn positie in de lijst, en CamCraft weigert een programma te posten waarin twee gereedschappen hetzelfde nummer zouden posten.
 
@@ -167,7 +167,7 @@ Kies in **Setup** de ingebouwde machine en post die het dichtst bij uw machine l
 
 De postprocessor van uw huidige systeem gaat niet mee, en de uitvoer ervan zou niet moeten worden overgenomen. Maak de machine opnieuw aan in een `.mch`-bestand aan de hand van de eigen handleiding van uw machine, en gebruik of schrijf een CamCraft-post. Er wordt niets geïmporteerd uit de machine- of postbestanden van een ander systeem.
 
-Het eerste programma dat CamCraft voor een machine post, wordt beproefd zoals elke nieuwe post: lees de G-code, laat het proefdraaien met de spil uit en Z omhoog, en voer het regel voor regel (single-block) uit voordat er iets wordt gesneden. Dat de controles van CamCraft slagen, is geen certificaat dat uw machine veilig is.
+Het eerste programma dat CamCraft voor een machine post, wordt beproefd zoals elke nieuwe post: lees de G-code, laat het proefdraaien met de spil uit en Z omhoog, en voer het regel voor regel (single-block) uit voordat er iets wordt verspaand. Dat de controles van CamCraft slagen, is geen certificaat dat uw machine veilig is.
 
 ## Begrippen
 
@@ -179,7 +179,7 @@ Uw huidige systeem heeft hiervoor eigen namen; die van CamCraft zijn:
 | Het werkstukcoördinatensysteem | De **nulpuntverschuiving** van de opspanning, ingesteld via **Setup > Origin** |
 | Het ruwe materiaal | **Stock**, dat kan doorlopen vanuit een eerdere opspanning |
 | Een verspaningsstap | Een **operation**, in de lijst van de opspanning |
-| Een snijgereedschap | Een **tool** in de gereedschapsbibliotheek, met een nummer in de besturing |
+| Een gereedschap | Een **tool** in de gereedschapsbibliotheek, met een nummer in de besturing |
 | De schrijver van het NC-bestand | Een **post** (`.cps`), uitgevoerd met de `.mch`-gegevens van de machine |
 
 CamCraft weigert te posten wanneer het niet kan aantonen dat een programma veilig is ten opzichte van het model, het ruwe materiaal, de werkstukhouders en de machinegegevens die het kent. Dat kan strenger aanvoelen dan u gewend bent; zie [Wanneer CamCraft weigert](@/guide/reference/refusals.md).
@@ -196,7 +196,7 @@ Bestaande gereedschapsbanen en NC-programma's worden niet geïmporteerd. Bewerki
 4. Stel de machine, de post, het ruwe materiaal en de nulpuntverschuiving in ([Opspanningen](@/guide/set-up/setups.md)).
 5. Voeg bewerkingen toe en genereer ze; lees de diagnosemeldingen.
 6. Post ([Posten](@/guide/check-and-post/posting.md)). Een weigering is een resultaat, geen storing: lees die ([Weigeringen](@/guide/reference/refusals.md)).
-7. Lees de G-code. Laat proefdraaien met de spil uit en Z omhoog, en voer het programma daarna regel voor regel (single-block) uit op de besturing voordat u materiaal gaat snijden.
+7. Lees de G-code. Laat proefdraaien met de spil uit en Z omhoog, en voer het programma daarna regel voor regel (single-block) uit op de besturing voordat u materiaal gaat verspanen.
 
 ---
 

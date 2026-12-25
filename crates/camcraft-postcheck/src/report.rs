@@ -190,6 +190,12 @@ impl Report {
         self.findings.iter().any(|f| f.severity == Severity::Error)
     }
 
+    /// A part of the program was not checked, or the program has no block: a result with no
+    /// finding is then not a clean one.
+    pub fn incomplete(&self) -> bool {
+        self.skipped_total > 0 || self.blocks == 0
+    }
+
     /// Categories with no rule for the control.
     pub fn not_covered(&self) -> impl Iterator<Item = Category> + '_ {
         self.coverage

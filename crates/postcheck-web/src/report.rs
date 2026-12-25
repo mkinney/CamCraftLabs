@@ -110,7 +110,7 @@ fn shown(findings: &[Finding]) -> Vec<&Finding> {
 fn line_texts(program: &str, findings: &[&Finding]) -> HashMap<usize, String> {
     let mut want = findings.iter().map(|f| f.line).peekable();
     let mut out = HashMap::new();
-    for (n, text) in (1..).zip(program.lines()) {
+    for (n, text) in (1..).zip(camcraft_postcheck::lines(program)) {
         if want.peek().is_none() {
             break;
         }

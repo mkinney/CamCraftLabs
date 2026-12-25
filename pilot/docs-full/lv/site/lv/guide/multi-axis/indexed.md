@@ -25,9 +25,9 @@ Katrai operācijai ir savs sagāzums, tāpēc vienā uzstādījumā var būt vai
 
 **3+1** ir sagāzums ar iestatītu A un B vienādu ar nulli darbgaldā ar vienu A galdu (`doosan-dnm.mch`, `haas-vf2-hrt210.mch`, `tormach-770mx-microarc4.mch`). **3+2** apstrādē darbgaldā ar divām rotācijas asīm iestata gan A, gan B (`tilthead.mch`).
 
-## Sagataves nulles punkts katrā indeksēšanas pozīcijā
+## Darba koordinātu sistēmas nulles punkts katrā indeksēšanas pozīcijā
 
-Darbgaldā ar rotācijas galdu sagataves nulles punkts ir novietots uzstādījuma koordinātu sistēmā, un indeksēšanas postprocesors pagriež galdu ap rotācijas ass viduslīniju. `tormach.cps` un `haas.cps` raksta sagāzto trajektoriju indeksētajā koordinātu sistēmā, tāpēc sagataves nulles punkta Y0 un Z0 jāatrodas uz A ass viduslīnijas; katrs no tiem par to informē piezīmē pie pirmās indeksēšanas pozīcijas. Pagrieziena vēziena pārbaude pieņem to pašu: WCS sākumpunkts atrodas uz rotācijas ass līnijas. Uzstādījumā, kura WCS sākumpunkts ir citur (pirmā puse ar nulles punktu sagataves augšpusē), ir norādīts, cik tālu sākumpunkts ir no pagrieziena centra, un pārbaude mēra no turienes ([Pagrieziena vēziens](@/guide/multi-axis/checks.md#index-swing)).
+Darbgaldā ar rotācijas galdu darba koordinātu sistēmas nulles punkts ir novietots uzstādījuma koordinātu sistēmā, un indeksēšanas postprocesors pagriež galdu ap rotācijas ass viduslīniju. `tormach.cps` un `haas.cps` raksta sagāzto trajektoriju indeksētajā koordinātu sistēmā, tāpēc darba koordinātu sistēmas nulles punkta Y0 un Z0 jāatrodas uz A ass viduslīnijas; katrs no tiem par to informē piezīmē pie pirmās indeksēšanas pozīcijas. Pagrieziena vēziena pārbaude pieņem to pašu: WCS sākumpunkts atrodas uz rotācijas ass līnijas. Uzstādījumā, kura WCS sākumpunkts ir citur (pirmā puse ar nulles punktu sagataves augšpusē), ir norādīts, cik tālu sākumpunkts ir no pagrieziena centra, un pārbaude mēra no turienes ([Pagrieziena vēziens](@/guide/multi-axis/checks.md#index-swing)).
 
 Kā indeksēšanas pozīcija tiek izvadīta, ir atkarīgs no postprocesora:
 
@@ -48,11 +48,11 @@ Ja otrais uzstādījums pārņem sagatavi no modeļa un pagriež to ar detaļas 
 - Instrumenta kāts un turētājs attiecībā pret detaļu un palīgierīcēm sagāztu kustību laikā.
 - Pagrieziena vēziens: skatiet [Pārbaudes](@/guide/multi-axis/checks.md).
 
-![Nedrošs CamCraft indeksētas plaknes frēzēšanas piemērs ar brīdinājumiem par iegriešanos detaļā virs taisnstūra sagataves](../../../images/guide/op-indexed-3plus2.png)
+![Nedrošs CamCraft indeksētas plakanfrēzēšanas piemērs ar brīdinājumiem par iegriešanos detaļā virs taisnstūra sagataves](../../../images/guide/op-indexed-3plus2.png)
 
-**Nedrošs piemērs. Nelaidiet to caur postprocesoru un neapstrādājiet.** Ekrānuzņēmumā redzama agrāka trajektorija operācijai `Indexed Face1` failā `examples/guide-multiaxis.camproj`. Tajā redzami **30 brīdinājumi par iegriešanos detaļā**, kur frēze iegriežas aizsargātajā tīrapstrādes virsmā, un **1 brīdinājums par pārāk zemu pirmo pārvietojumu**. Pēc instrumenta maiņas pirmais pārvietojums var šķērsot jebkuru sagataves daļu. Ekrānuzņēmumā augstākais stūris atrodas 11.114 mm no plaknes sākumpunkta gar sagāzto instrumenta asi, bet drošais augstums gar šo asi ir tikai 10 mm.
+**Nedrošs piemērs. Nelaidiet to caur postprocesoru un neapstrādājiet.** Ekrānuzņēmumā redzama agrāka trajektorija operācijai `Indexed Face1` failā `examples/guide-multiaxis.camproj`. Tajā redzami **30 brīdinājumi par iegriešanos detaļā**, kur frēze iegriežas aizsargātajā galapstrādes virsmā, un **1 brīdinājums par pārāk zemu pirmo pārvietojumu**. Pēc instrumenta maiņas pirmais pārvietojums var šķērsot jebkuru sagataves daļu. Ekrānuzņēmumā augstākais stūris atrodas 11.114 mm no plaknes sākumpunkta gar sagāzto instrumenta asi, bet drošais augstums gar šo asi ir tikai 10 mm.
 
-Saglabātajā operācijā tagad drošais augstums ir 34 mm, Top Z ir 30 mm un dziļuma solis ir 1.5 mm. Operācijas augstuma atskaites sistēmā sagataves augstākais stūris atrodas 31.114 mm augstumā. Pirmais griezums noņem ne vairāk kā 1.114 mm no sagataves, un drošais augstums ir virs šī stūra. Pārģenerētajā trajektorijā joprojām ir **51 brīdinājums par iegriešanos detaļā** vietās, kur tā šķērso aizsargāto tīrapstrādes virsmu. Kamēr šie brīdinājumi pastāv, postprocesors projektu noraida.
+Saglabātajā operācijā tagad drošais augstums ir 34 mm, Top Z ir 30 mm un pielikšanas dziļums ir 1.5 mm. Operācijas augstuma atskaites sistēmā sagataves augstākais stūris atrodas 31.114 mm augstumā. Pirmais griezums noņem ne vairāk kā 1.114 mm no sagataves, un drošais augstums ir virs šī stūra. Pārģenerētajā trajektorijā joprojām ir **51 brīdinājums par iegriešanos detaļā** vietās, kur tā šķērso aizsargāto galapstrādes virsmu. Kamēr šie brīdinājumi pastāv, postprocesors projektu noraida.
 
 Apstrādes uzstādījumā iestatiet drošo augstumu virs sagataves un visām palīgierīcēm. Saskaņojiet sagāzto plakni un tās sākumpunktu ar paredzēto skaldni, pēc tam izlabojiet griešanas dziļumu un griešanas robežu, lai frēze neskartu aizsargāto gatavo modeli. Pārģenerējiet instrumenta trajektoriju un pirms postprocesora palaišanas vai apstrādes pārliecinieties, ka nav brīdinājumu par iegriešanos detaļā vai sadursmi. Programma ar sagāztu pozu, par kuru sagataves simulācija ziņo "not judged" (nav novērtēta), nav izturējusi drošības pārbaudi. Skatiet [Pārbaudes](@/guide/multi-axis/checks.md).
 
@@ -60,7 +60,7 @@ Apstrādes uzstādījumā iestatiet drošo augstumu virs sagataves un visām pal
 
 Darbgaldā ar A galdu (piemēram, Tormach microARC 4 fails).
 
-1. Nostipriniet bloku uz rotācijas ass un novietojiet sagataves nulles punktu uz tās viduslīnijas.
+1. Nostipriniet bloku uz rotācijas ass un novietojiet darba koordinātu sistēmas nulles punktu uz tās viduslīnijas.
 2. Operācija 1: 2D Pocket vai Face augšējā skaldnē, bez sagāzuma (A0).
 3. Operācija 2: nokopējiet to, atzīmējiet **Tilted plane (3+2)**, A = 90, B = 0 un iestatiet Plane origin uz punktu šajā skaldnē.
 4. Operācija 3: tas pats ar A = -90.

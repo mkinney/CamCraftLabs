@@ -107,7 +107,7 @@ class FreshOutputTests(unittest.TestCase):
     def test_checker_execution_failure_stops_before_interpreter_and_comparison(self):
         example = self.repo / "target" / "release" / "examples" / "postcheck"
         original = example.read_text()
-        for status in (2, 3, 126, 127, 137, 143):
+        for status in (2, 4, 126, 127, 137, 143):
             for wrote_report in (False, True):
                 with self.subTest(status=status, wrote_report=wrote_report):
                     self.calls.unlink(missing_ok=True)
@@ -138,6 +138,15 @@ class FreshOutputTests(unittest.TestCase):
         compared = json.loads((output / "postcheck" / "compare.json").read_text())["results"][0]
         self.assertEqual(compared["postcheck_errors"], 1)
         self.assertEqual(compared["postcheck_only"][0]["line"], 1)
+
+    def test_checker_incomplete_status_still_compares(self):
+        example = self.repo / "target" / "release" / "examples" / "postcheck"
+        example.write_text(example.read_text() + "exit 3\n")
+        output = self.root / "incomplete"
+        result = self.run_harness(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker", "interpreter"])
+        self.assertTrue((output / "postcheck" / "compare.json").exists())
 
     def test_report_redirection_failure_stops_before_checker_and_interpreter(self):
         programs = self.root / "programs"

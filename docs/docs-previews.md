@@ -13,6 +13,7 @@ these languages can find mistakes. They are unofficial, machine translated and n
 | `/docs/camcraft/<lang>/<page>/` | a page of CamCraft's `docs/user-guide` (`work-origin.md` -> `/docs/camcraft/de/work-origin/`) |
 | `/docs/solidcraft/<lang>/<page>/` | a page of the SolidCraft book (`guide/parameters.md` -> `/docs/solidcraft/fr/guide/parameters/`) |
 | `/docs/review/` | for reviewers: for each language the pages, the segments that a native speaker reviewed and the open reports; also for the [full guide](docs-guide-full.md) ([1108](decisions/1108-report-translation.md)) |
+| `/docs/glossary/` | the shop-term glossary, one column per chosen language ([glossary-page.md](glossary-page.md)) |
 | `/docs/solidcraft/licence/` | NOTICE, LICENSE-MIT, LICENSE-APACHE and LICENSE-BRAND of `pilot/scbook`, linked from each SolidCraft page |
 
 Languages: zh-CN, de, fr. The sources are the committed pages: `pilot/docs-i18n/pages` (8 pages) and `pilot/scbook`

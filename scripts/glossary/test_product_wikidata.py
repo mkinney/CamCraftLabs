@@ -22,10 +22,10 @@ def files():
 
 
 def others(lang):
-    """The rows of a language without this pass, by term."""
+    """The rows of a language without this pass, by term; and without the words of readers, who may answer it later."""
     out = {}
     for r in tb.language_rows(ROOT, lang):
-        if r['native_term'] and not r['note'].startswith(PASS_NOTE):
+        if r['native_term'] and not r['note'].startswith(PASS_NOTE) and r['origin'] not in ('native-review', 'reader'):
             out.setdefault(r['term'], []).append(r)
     return out
 

@@ -191,7 +191,8 @@ fn rule_set_with_the_wrong_control_is_an_error() {
         "ctl",
         &[(
             "rules/fanuc-0if-mc.toml",
-            "control = \"other\"\ntitle = \"x\"\nrule = []\n",
+            "control = \"other\"\ntitle = \"x\"\n[[rule]]\nid = \"X\"\nfact = \"x\"\n\
+             source = { doc = \"D\", page = 1 }\nkind = \"word_format\"\n",
         )],
     );
     let f = Families {

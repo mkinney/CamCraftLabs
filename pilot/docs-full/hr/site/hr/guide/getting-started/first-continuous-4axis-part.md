@@ -1,6 +1,6 @@
 +++
 title = "Vaš prvi program za kontinuiranu 4-osnu obradu"
-description = "Postavite, generirajte postprocesorom i probno pokrenite u zraku program Rotary Parallel na stroju Tormach 770MX s microARC 4, pri čemu se os A okreće tijekom radnih gibanja."
+description = "Postavite, generirajte postprocesorom i probno pokrenite u zraku program Rotary Parallel na stroju Tormach 770MX s microARC 4, pri čemu se os A okreće tijekom gibanja posmakom."
 weight = 7
 +++
 
@@ -10,7 +10,7 @@ weight = 7
 
 > Ova je stranica strojno prevedena. Još je nije provjerio nijedan izvorni govornik. Ako se razlikuje od engleske stranice, točna je engleska stranica. Stručni izrazi iz radionice na ovom su jeziku manje pouzdani nego na drugim jezicima.
 
-Ovaj vodič provodi jedan mali posao od početka do kraja na stroju **Tormach 770MX** s okretnim stolom **microARC 4**: prolaz operacije Rotary Parallel uzduž okrugle šipke. Obrada je *kontinuirana* 4-osna: os A okreće se unutar operacije, a pri nekim radnim gibanjima okreće se istodobno s X, Y i Z. Za *indeksiranu* obradu, pri kojoj se A zaustavlja prije svakog reza, pogledajte [Vaš prvi 4-osni dio](@/guide/getting-started/first-4axis-part.md).
+Ovaj vodič provodi jedan mali posao od početka do kraja na stroju **Tormach 770MX** s okretnim stolom **microARC 4**: prolaz operacije Rotary Parallel uzduž okrugle šipke. Obrada je *kontinuirana* 4-osna: os A okreće se unutar operacije, a pri nekim gibanjima posmakom okreće se istodobno s X, Y i Z. Za *indeksiranu* obradu, pri kojoj se A zaustavlja prije svakog reza, pogledajte [Vaš prvi 4-osni dio](@/guide/getting-started/first-4axis-part.md).
 
 **Izvedite ovaj program u zraku prije nego što njime režete šipku.** Vodič prolazi kroz izvođenje u simulatoru PathPilot i probni hod kroz zrak bez šipke u steznoj glavi, a tek zatim kroz rezanje. Ta dva izvođenja dokazuju ono što kontinuirani program mora najprije dokazati: da upravljačka jedinica čita riječi A, posmake `G93` i povratak na `G94` onako kako ih je postprocesor zapisao.
 
@@ -75,7 +75,7 @@ CamCraftu ne zadajete gdje se nalazi rotacijska os. Rotacijska operacija određu
 
 ## Alat
 
-Upotrijebite kuglasto vretenasto glodalo od 1/8 in. Njegov zaobljeni vrh prati radijalne dodirne točke prolaza. Rotary Parallel planira i s ravnim vretenastim glodalom ili torusnim alatom, ali takav se program još ne može postprocesirati: materijal koji ostavlja ne mjeri se. Za dio koji želite rezati upotrijebite kuglasti alat.
+Upotrijebite kuglasto vretenasto glodalo od 1/8 in. Njegov zaobljeni vrh prati radijalne dodirne točke prolaza. Rotary Parallel planira i s ravnim vretenastim glodalom ili torusnim glodalom, ali takav se program još ne može postprocesirati: materijal koji ostavlja ne mjeri se. Za dio koji želite rezati upotrijebite kuglasti alat.
 
 Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Postavite **Type** na **Ball nose** i upišite ove vrijednosti:
 
@@ -90,7 +90,7 @@ Kliknite {{ <icon name="tools" /> }} **Tools**, zatim **New tool…**. Postavite
 
 Odaberite **Add tool**. Brzina vrtnje i posmaci u ovom projektu brojevi su iz primjera. Oni nisu preporuka za vaš stroj, alat ili materijal.
 
-Spiralni utor dulji je od polumjera šipke, 0.375 in, jer se alat spušta niz čelnu plohu slobodnog kraja do središnjice osi A. Pogledajte [Provjera](#check-it).
+Spiralni žlijeb dulji je od polumjera šipke, 0.375 in, jer se alat spušta niz čelnu plohu slobodnog kraja do središnjice osi A. Pogledajte [Provjera](#check-it).
 
 ## Operacija
 
@@ -121,7 +121,7 @@ Ove točke objašnjavaju brojeve:
 Ove točke razlikuju ostale kontinuirane operacije:
 
 - **Rotary Contour** reže prstenove oko šipke koja stoji na svojoj osi. Odbija šipku koja leži uzduž X i upućuje na Rotary Parallel.
-- **Rotary Offset** izvodi grubu obradu u prstenovima oko šipke. Svaka razina koja reže traži dva okretaja osi A. Isporučena datoteka s opisom stroja sada dopušta kontinuirano brojanje kuta osi A, pa prijašnje odbijanje zbog hoda -360..360 više ne vrijedi. Ovaj vodič za završnu obradu koristi Rotary Parallel. Ovdje nije utvrđeno nijedno izvođenje operacije Rotary Offset na stroju.
+- **Rotary Offset** izvodi grubu obradu u prstenovima oko šipke. Svaka razina koja reže traži dva okretaja osi A. Isporučena datoteka s opisom stroja sada dopušta kontinuirano brojanje kuta osi A, pa prijašnje odbijanje zbog hoda -360..360 više ne vrijedi. Ovaj vodič za prolaz završne obrade koristi Rotary Parallel. Ovdje nije utvrđeno nijedno izvođenje operacije Rotary Offset na stroju.
 - Nijedna operacija ne omata crtež (tekst ili niz utora) oko valjka. Pogledajte [Kontinuirana 4-osna obrada](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
@@ -132,9 +132,9 @@ Kliknite {{ <icon name="act-show-paths" /> }} **Paths** i pogledajte putanju ala
 
 ![Svako gibanje programa, razvijeno: prolazi u radnom posmaku koji idu uzduž šipke pod jednim kutom A, zakreću A preko čelne plohe slobodnog kraja i vraćaju se pod drugim kutom, s brzim hodovima na kraju uz steznu glavu.](../../../guide-pictures/first-continuous-4axis-paths.svg)
 
-Radna gibanja čine prolaze uzduž šipke. Prolaz ide uzduž šipke pod jednim kutom A. Na slobodnom kraju prelazi kraj modela, zakreće A preko čelne plohe i vraća se pod drugim kutom. Na kraju uz steznu glavu alat se zaustavlja na X-1.25, izmiče se na sigurnosni polumjer, ondje brzim hodom u malim koracima zakreće A i vraća se natrag.
+Gibanja posmakom čine prolaze uzduž šipke. Prolaz ide uzduž šipke pod jednim kutom A. Na slobodnom kraju prelazi kraj modela, zakreće A preko čelne plohe i vraća se pod drugim kutom. Na kraju uz steznu glavu alat se zaustavlja na X-1.25, izmiče se na sigurnosni polumjer, ondje brzim hodom u malim koracima zakreće A i vraća se natrag.
 
-**Čelna ploha slobodnog kraja.** Na slobodnom kraju prolazi idu 1/16 in (polumjer alata) iza modela i ondje se alat spušta niz čelnu plohu do središnjice osi A: program ima radna gibanja na X0.0625 sa Z ispod 0. To je gibanje alata kroz zrak jer pripremak završava na X0.
+**Čelna ploha slobodnog kraja.** Na slobodnom kraju prolazi idu 1/16 in (polumjer alata) iza modela i ondje se alat spušta niz čelnu plohu do središnjice osi A: program ima gibanja posmakom na X0.0625 sa Z ispod 0. To je gibanje alata kroz zrak jer pripremak završava na X0.
 
 <a id="the-chuck-side-end-face"></a>
 

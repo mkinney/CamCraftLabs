@@ -98,6 +98,12 @@ pub fn markdown(lane: &Lane, label: &str, machine: &str) -> String {
     let _ = writeln!(s, "- accepted: {}", count(Outcome::Accepted));
     let _ = writeln!(s, "- refused: {}", count(Outcome::Refused));
     let _ = writeln!(s, "- not simulated: {}", count(Outcome::NotSimulated));
+    let _ = writeln!(s, "- with a part not checked: {}", lane.incomplete());
+    for p in &lane.programs {
+        for (line, why) in &p.run.not_checked {
+            let _ = writeln!(s, "  - `{}` line {line}: {why}", p.path);
+        }
+    }
     let _ = writeln!(s, "- agree with rs274 (same outcome, same path): {agree}");
     let _ = writeln!(s, "- differences not explained: {}", lane.unexplained());
     motion_summary(&mut s, lane);

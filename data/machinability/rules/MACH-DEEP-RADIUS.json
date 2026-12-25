@@ -1,7 +1,7 @@
 {
   "severity": "costly",
   "title": "Small inside radius at a large depth",
-  "why": "The tool that fits this radius has a diameter of twice the radius, and it must reach the full depth. Beyond about 4 diameters of reach an end mill deflects and chatters.",
+  "why": "The tool must reach the full depth, and in an upright corner its diameter is at most twice the radius. Beyond about 4 diameters of reach an end mill deflects and chatters.",
   "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, small cutters deflect and chatter; Mitsubishi Materials, Flute length and overhang, https://www.mmc-carbide.com/permanent/courses/70/length-of-cut.html; Sandvik Coromant, How to reduce vibration in milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/vibration; Harvey Tool, Miniature End Mills - Square - Long Reach, Standard Flute, https://www.harveytool.com/products/miniature-end-mills---square---long-reach-standard-flute",
   "source_checked": true,
   "pages": [
@@ -19,6 +19,16 @@
     {
       "fix": "Use a necked long-reach tool with light passes.",
       "trade_off": "A special tool and a long cycle time."
+    },
+    {
+      "fix": "Drill most of it away first, with a drill that is smaller than the opening, and stop above the floor if there is one.",
+      "trade_off": "One more tool; the end mill still cuts the walls and the floor.",
+      "when": "walled_corner"
+    },
+    {
+      "fix": "Where it goes right through, cut half from each side.",
+      "trade_off": "One more setup when the part has only one, and a small step where the cuts meet.",
+      "when": "open_both_ends"
     }
   ]
 }

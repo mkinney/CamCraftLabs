@@ -185,7 +185,13 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
         shown(&now)?;
         "rated"
     } else {
-        status(&failure::fix_status(&plain))?;
+        // The words of the status: a fix that did not run, or jaws not drawn (#1273).
+        let line = if entry == crate::jaws::ENTRY {
+            failure::jaws_status(&plain)
+        } else {
+            failure::fix_status(&plain)
+        };
+        status(&line)?;
         "applied"
     };
     ui::show_panel(PANEL, true)?;
@@ -210,13 +216,14 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
         user_storage::set("settings", &save.to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
-    let bodies = bodies()?;
+    // The jaws and other fixtures (CamCraftLabs#1085) are not the part.
+    let all = bodies()?;
+    let bodies = machinability::jaws::parts(&all);
     if bodies.is_empty() {
         return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
     control::progress(0.1, t("progress.exporting"));
-    let path = format!("grant:{}", crate::manifest::step_file());
-    run("file.export_step", &json!({ "path": path }))?;
+    show_jaws::export(crate::STEP_FILE, &all, &bodies)?;
     let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, t("progress.naming"));
     // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
@@ -322,6 +329,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let result = match entry.as_str() {
             "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
+            crate::jaws::ENTRY => show_jaws::show(&p),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
@@ -346,8 +354,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // panel (CamCraftLabs#315); every other failure fails the call as before. Export report
         // rates first, so its failure is a rating's (clicks::rating_of).
         let rating = clicks::rating_of(&entry);
+        // Show jaws (#1085) is a panel button like the fixes: a press that refuses before the
+        // first drawing command ends without error and the panel says why (#1273, #315); a
+        // failure while the jaws are drawn fails the call, so SolidCraft takes them back.
         let shown = options::is_panel_event(&p)
-            && logged(rating)
+            && (logged(rating) || rating == crate::jaws::ENTRY)
             && !matches!(
                 &result,
                 Err(FixFailed {
@@ -379,6 +390,7 @@ mod intent;
 mod limits;
 mod panel;
 mod requirement;
+mod show_jaws;
 mod tapped;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
