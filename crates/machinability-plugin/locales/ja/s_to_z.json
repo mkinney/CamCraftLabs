@@ -15,6 +15,7 @@
   "status.jaws": "{kind} ジョーを {side} に描画、面 {faces} を覆います；保持 {height} mm 高、{length} mm 長。",
   "status.no_faces": "SolidCraftはこの行の面を見つけられませんでした。面の名前は各箇所に示されています。",
   "status.no_fix": "選択した指摘事項には自動修正がありません({reason})。推奨される変更は指摘事項一覧の上にあります。",
+  "status.not_drawn": "描画されていません。設計は元のままです。{problem} {todo}",
   "status.not_fixed": "修正されていません。設計は元のままです。{problem} {todo}",
   "status.not_rated": "未評価: 評価が完了しませんでした。",
   "status.not_rated_yet": "この設計はまだ評価されていません。このパネル上部の「再評価」を押してください。",
