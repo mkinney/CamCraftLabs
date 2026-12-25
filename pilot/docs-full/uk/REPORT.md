@@ -3,7 +3,8 @@
 
 **Machine translation, not natively reviewed.** Made by Claude agents; a native reader comes after.
 
-- Source: NeoTech/Camcraft `8384d13d6b`, `docs/user-guide` and `site/content`.
+- Source: NeoTech/Camcraft `c39e07785e`, `docs/user-guide` and `site/content`. The first run (2026-12-23) had `8384d13d6b`;
+  see "Update to `c39e07785e`". The steps, the numbers and reads 1 to 4 below are of the first run.
 - Memory: `pilot/docs-full/memory/uk` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/uk/user-guide` and `pilot/docs-full/uk/site` (`build --target labs`).
 
@@ -85,6 +86,23 @@ Not read a third time: the 1808 segments that the script did not list. This is n
 
 **For the native reader:** `площина безпечної відстані` (clearance plane) and `висота безпечної відстані` (clearance height)
 stay beside `безпечна висота`. The meaning is right, the words are not uniform.
+
+## Update to `c39e07785e`
+
+On 2026-12-25 the pages were brought from `8384d13d6b` to `c39e07785e`. `plan` gave 164 new or changed segments: 2 of
+`docs/user-guide` and 162 of `site/content`. All 164 are accepted, none was refused, and no segment is open.
+
+- **Draft:** one Claude Opus agent wrote all 164, with the rules, the glossary rows, the old translation of a changed
+  segment and the wording that the memory has after read 4. (The first run had Sonnet drafts.)
+- **Meaning read, first try:** three fresh Opus readers read all 164 segments and named nothing. They were fast, and the
+  drafter then found two small additions of its own that they had passed (class B, both on `workholding`). So this read
+  does not count as evidence. The two were removed, and three wordings were made plainer.
+- **Meaning read, repeated:** four fresh Opus readers read all 164 again and had to name, for each segment, the critical
+  English words and the Ukrainian words that carry them. A script had put 15 faults (a lost "not", before/after, a
+  side, a sign, a limit, only/also) into 14 of the segments; a fourth reader had the unchanged text of those. The
+  readers found 15 of 15 and named nothing else: 0 of class A, 0 of class B. These faults are plainer than some real ones.
+- **Not run:** reads 3 and 4 were not repeated for the segments that did not change.
+- The readers of this update were subagents of one Claude Code session, not `claude -p` calls.
 
 ## Glossary flags kept, with the reason
 
@@ -253,8 +271,13 @@ stay beside `безпечна висота`. The meaning is right, the words are
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 206 uses, 154 ok, 42 other sense, 10 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 2970 uses, 2475 ok, 365 other sense, 130 violations.
+At `c39e07785e`:
+
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 207 uses, 165 ok, 42 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 3034 uses, 2663 ok, 369 other sense, 2 violations.
+
+The two are `6af3e681a9b8eb9f` and `cc140053f71804bd`, both in the list above. The first run had 140, almost all of them
+inflected forms that the check now accepts (#1113).
 
 ## Time and tokens
 
@@ -270,4 +293,4 @@ stay beside `безпечна висота`. The meaning is right, the words are
 | read 4 | 18 | 36 | 469487 | 50562 | 109234 | 5.95 | 13 |
 | read 4, its 3 changes again | 1 | 2 | 5671 | 2809 | 1298 | 0.07 | 0 |
 
-Wall time without read 3 and read 4: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
+This table is of the first run and its reads 3 and 4; the update was not measured in this way. Wall time without read 3 and read 4: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
