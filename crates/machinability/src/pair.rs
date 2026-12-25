@@ -29,7 +29,8 @@ const UNBROKEN: f64 = 1.0 / 3.0;
 pub const SMALL: f64 = 0.2;
 /// Jaws that touch less than this much of its length do not keep the part from turning.
 const SOME: f64 = 0.2;
-/// A pair that holds all of the part gives way only to one with more than this many times its contact.
+/// A pair that holds all of the part gives way only to one with more than this many times its contact,
+/// and so does a firm pair (see `Weighed`) to one that is not firm.
 const WHOLE: f64 = 2.0;
 /// A pair low on the part that touches `SOME` of it gives way to one that this vise cannot take now
 /// (it is too far apart, or a later setup cuts it) only when that one has more than this many times
@@ -209,10 +210,11 @@ struct Weighed<'a> {
 impl Weighed<'_> {
     /// `other` has so much more contact that the jaws do not belong on this pair.
     fn gives_way(&self, other: &Weighed) -> bool {
-        // A firm pair never gives way to a weaker one of the same class, and a weaker one gives way
-        // to it however little they differ in contact (CamCraftLabs#1202).
+        // Of two pairs of the same class, one firm and one not, the contact of the firm one counts
+        // `WHOLE` times: it stays, or wins, unless the other has more than that (CamCraftLabs#1202).
         if self.when == other.when && self.firm != other.firm {
-            return other.firm;
+            let worth = |p: &Weighed| p.area * if p.firm { WHOLE } else { 1.0 };
+            return worth(other) > worth(self) + TOL;
         }
         let times = match (other.when > self.when, self.whole, self.low) {
             (true, true, _) => return false,
