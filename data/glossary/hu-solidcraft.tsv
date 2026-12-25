@@ -1,90 +1,90 @@
 # provenance: shop-term glossary (CamCraftLabs#593), hu terms from the SolidCraft UI catalog assets/locales/hu.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
-2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hu	Lap	SolidCraft assets/locales/hu.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hu	BEÁLLÍTÁS	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
-5	body	one solid or surface object in a design (also the body of a tool holder)	hu	Test	SolidCraft assets/locales/hu.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hu	Eltolás	SolidCraft assets/locales/hu.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hu	Rajz	SolidCraft assets/locales/hu.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
-17	chain	connected sequence of edges or curves picked as one path	hu	Lánc	SolidCraft assets/locales/hu.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
-19	joint	relation that places components and allows motion between them; also a weld joint	hu	Csukló	SolidCraft assets/locales/hu.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
-20	round	convex fillet on an outside edge; also round (circular) as an adjective	hu	Kerekítés	SolidCraft assets/locales/hu.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	hu	Keringés	SolidCraft assets/locales/hu.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
-27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	hu	Rúd	SolidCraft assets/locales/hu.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
-30	construction	helper geometry not used to build the part (construction line, plane, axis)	hu	Szerkesztő	SolidCraft assets/locales/hu.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
-31	pitch	distance between neighbouring thread crests or teeth	hu	Emelkedés	SolidCraft assets/locales/hu.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Osztás; Menetemelkedés
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	hu	DŐLÉS	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hu	Furat	SolidCraft assets/locales/hu.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
-51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	hu	Dudor	SolidCraft assets/locales/hu.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
-57	shell	feature that hollows a solid, leaving walls of a set thickness	hu	Héjazás	SolidCraft assets/locales/hu.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
-58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hu	Perem	SolidCraft assets/locales/hu.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	hu	Lekerekítés	SolidCraft assets/locales/hu.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
-84	frame member	one structural profile in a weldment frame	hu	Szerkezeti elem	SolidCraft assets/locales/hu.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-88	sketch	2D drawing on a plane that features are built from	hu	Vázlat	SolidCraft assets/locales/hu.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
-89	axis	straight reference line, or a machine axis	hu	Tengely	SolidCraft assets/locales/hu.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
-93	profile	outline of a part or the operation that cuts along that outline	hu	Profil	SolidCraft assets/locales/hu.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
-98	plane	flat infinite reference surface	hu	Sík	SolidCraft assets/locales/hu.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed
-99	surface	zero-thickness face geometry	hu	Felület	SolidCraft assets/locales/hu.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
-106	origin	zero point of a coordinate system	hu	Origó	SolidCraft assets/locales/hu.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
-110	rib	thin wall added to stiffen a part	hu	Borda	SolidCraft assets/locales/hu.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
-114	material	workpiece material (steel, aluminium)	hu	Anyag	SolidCraft assets/locales/hu.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	hu	Elem	SolidCraft assets/locales/hu.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
-116	component	one part or subassembly placed in an assembly	hu	Komponens	SolidCraft assets/locales/hu.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
-121	flat pattern	unfolded flat shape of a sheet metal part	hu	Lapminta	SolidCraft assets/locales/hu.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: literal; the unfolded sheet is kiterítés / kiterített lemez; suggested: Kiterített lemez
-123	loft	solid blending through several profiles	hu	Áthúzás	SolidCraft assets/locales/hu.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
-130	wall	side surface of a part, pocket or boss	hu	Fal	SolidCraft assets/locales/hu.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
-132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hu	Horony	SolidCraft assets/locales/hu.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
-137	rack	straight toothed bar meshing with a pinion	hu	Fogasléc	SolidCraft assets/locales/hu.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
-138	dimension	measured size shown on a drawing	hu	Méret	SolidCraft assets/locales/hu.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
-139	section	cut through a part shown on a drawing	hu	Metszet	SolidCraft assets/locales/hu.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
-140	thread	helical ridge of a screw or the cut that makes it	hu	Menet	SolidCraft assets/locales/hu.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
-145	hatch	pattern of lines filling a cut area	hu	Sraffozás	SolidCraft assets/locales/hu.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	hu	SZILÁRD TEST	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
-153	mesh	surface made of triangles (STL)	hu	HÁLÓ	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
-156	pattern	copies of a feature placed in a row or circle	hu	Minta	SolidCraft assets/locales/hu.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
-158	chamfer	small angled cut that replaces a sharp edge	hu	Letörés	SolidCraft assets/locales/hu.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
-161	tangent	touching smoothly without a corner	hu	Érintő	SolidCraft assets/locales/hu.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
-167	limits	maximum travel of the machine axes	hu	Korlátok	SolidCraft assets/locales/hu.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
-168	bend	curved fold in sheet metal	hu	Hajlítás	SolidCraft assets/locales/hu.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
-192	tolerance	allowed deviation of the computed path or of a dimension	hu	Tűrés	SolidCraft assets/locales/hu.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
-193	sweep	move a profile along a path to make a solid	hu	Söprés	SolidCraft assets/locales/hu.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
-194	extrude	sweep a sketch profile straight to make a solid	hu	Kihúzás	SolidCraft assets/locales/hu.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
-200	trim	cut curves or surfaces back to an intersection	hu	Vágás	SolidCraft assets/locales/hu.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
-202	construction line	helper line not used to build geometry	hu	Szerkesztőegyenes	SolidCraft assets/locales/hu.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
-204	sheet metal	parts made by bending flat sheet	hu	Lemez	SolidCraft assets/locales/hu.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed
-230	centerline	chain line marking an axis of symmetry	hu	Középvonal	SolidCraft assets/locales/hu.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
-239	constrain	add a fixed relation to sketch geometry	hu	KÉNYSZEREK	SolidCraft assets/locales/hu.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
-242	pipe	tubular routed body	hu	Cső	SolidCraft assets/locales/hu.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hu	Süllyesztett furat	SolidCraft assets/locales/hu.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
-253	silhouette	outline of the part seen from the tool axis	hu	Körvonal	SolidCraft assets/locales/hu.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
-256	corner relief	extra material removed at inside corners for clearance	hu	Sarokkiengedés	SolidCraft assets/locales/hu.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
-258	revolve	turn a sketch profile around an axis to make a solid	hu	Forgatás	SolidCraft assets/locales/hu.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hu	lap	SolidCraft assets/locales/hu.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hu	beállítás	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	hu	test	SolidCraft assets/locales/hu.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hu	eltolás	SolidCraft assets/locales/hu.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hu	rajz	SolidCraft assets/locales/hu.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	hu	lánc	SolidCraft assets/locales/hu.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	hu	csukló	SolidCraft assets/locales/hu.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	hu	kerekítés	SolidCraft assets/locales/hu.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	hu	keringés	SolidCraft assets/locales/hu.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	hu	rúd	SolidCraft assets/locales/hu.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	hu	szerkesztő	SolidCraft assets/locales/hu.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	hu	emelkedés	SolidCraft assets/locales/hu.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Osztás; Menetemelkedés
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	hu	dőlés	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hu	furat	SolidCraft assets/locales/hu.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	hu	dudor	SolidCraft assets/locales/hu.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	hu	héjazás	SolidCraft assets/locales/hu.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hu	perem	SolidCraft assets/locales/hu.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	hu	lekerekítés	SolidCraft assets/locales/hu.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	hu	szerkezeti elem	SolidCraft assets/locales/hu.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+88	sketch	2D drawing on a plane that features are built from	hu	vázlat	SolidCraft assets/locales/hu.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	hu	tengely	SolidCraft assets/locales/hu.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	hu	profil	SolidCraft assets/locales/hu.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	hu	sík	SolidCraft assets/locales/hu.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	hu	felület	SolidCraft assets/locales/hu.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
+106	origin	zero point of a coordinate system	hu	origó	SolidCraft assets/locales/hu.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	hu	borda	SolidCraft assets/locales/hu.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	hu	anyag	SolidCraft assets/locales/hu.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	hu	elem	SolidCraft assets/locales/hu.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	hu	komponens	SolidCraft assets/locales/hu.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	hu	lapminta	SolidCraft assets/locales/hu.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: literal; the unfolded sheet is kiterítés / kiterített lemez; suggested: Kiterített lemez
+123	loft	solid blending through several profiles	hu	áthúzás	SolidCraft assets/locales/hu.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	hu	fal	SolidCraft assets/locales/hu.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hu	horony	SolidCraft assets/locales/hu.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	hu	fogasléc	SolidCraft assets/locales/hu.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	hu	méret	SolidCraft assets/locales/hu.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	hu	metszet	SolidCraft assets/locales/hu.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	hu	menet	SolidCraft assets/locales/hu.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	hu	sraffozás	SolidCraft assets/locales/hu.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	hu	szilárd test	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
+153	mesh	surface made of triangles (STL)	hu	háló	SolidCraft assets/locales/hu.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	hu	minta	SolidCraft assets/locales/hu.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	hu	letörés	SolidCraft assets/locales/hu.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	hu	érintő	SolidCraft assets/locales/hu.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
+167	limits	maximum travel of the machine axes	hu	korlátok	SolidCraft assets/locales/hu.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	hu	hajlítás	SolidCraft assets/locales/hu.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	hu	tűrés	SolidCraft assets/locales/hu.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	hu	söprés	SolidCraft assets/locales/hu.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	hu	kihúzás	SolidCraft assets/locales/hu.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	hu	vágás	SolidCraft assets/locales/hu.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	hu	szerkesztőegyenes	SolidCraft assets/locales/hu.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	hu	lemez	SolidCraft assets/locales/hu.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	hu	középvonal	SolidCraft assets/locales/hu.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	hu	kényszerek	SolidCraft assets/locales/hu.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	hu	cső	SolidCraft assets/locales/hu.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hu	süllyesztett furat	SolidCraft assets/locales/hu.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	hu	körvonal	SolidCraft assets/locales/hu.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	hu	sarokkiengedés	SolidCraft assets/locales/hu.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	hu	forgatás	SolidCraft assets/locales/hu.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	hu	teljesen meghatározott	SolidCraft assets/locales/hu.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Teljesen kényszerezett
-292	pinion	the smaller gear of a pair	hu	Fogaskerék	SolidCraft assets/locales/hu.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
-294	unfold	lay a bent sheet metal part flat	hu	Kiterítés	SolidCraft assets/locales/hu.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
-296	bend radius	inside radius of a sheet metal bend	hu	Hajlítási sugár	SolidCraft assets/locales/hu.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	hu	Kúpos süllyesztés	SolidCraft assets/locales/hu.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
-301	interference	two parts occupying the same space	hu	Interferencia	SolidCraft assets/locales/hu.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
-304	overall length	total length of a tool	hu	Teljes hossz	SolidCraft assets/locales/hu.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
-316	thicken	give a surface a thickness to make a solid	hu	Vastagítás	SolidCraft assets/locales/hu.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
-319	bounding box	smallest box around the part	hu	Befoglaló doboz	SolidCraft assets/locales/hu.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
-322	tip angle	angle of a drill or engraving point	hu	Csúcsszög	SolidCraft assets/locales/hu.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
-323	edge	curve where two faces meet	hu	Él	SolidCraft assets/locales/hu.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Szél
-325	hole	round hole feature, plain or threaded	hu	Furat	SolidCraft assets/locales/hu.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
-326	bill of materials	parts list of an assembly	hu	Anyagjegyzék	SolidCraft assets/locales/hu.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
-333	offset plane	plane parallel to another at a distance	hu	Eltolt sík	SolidCraft assets/locales/hu.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
-339	angle	angle between lines or faces	hu	Szög	SolidCraft assets/locales/hu.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
-340	radius	half the diameter	hu	Sugár	SolidCraft assets/locales/hu.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
-341	length	longest size	hu	Hossz	SolidCraft assets/locales/hu.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
-342	height	vertical size	hu	Magasság	SolidCraft assets/locales/hu.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
-343	depth	how deep a cut or feature goes	hu	Mélység	SolidCraft assets/locales/hu.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
-344	diameter	width of a circle through its centre	hu	Átmérő	SolidCraft assets/locales/hu.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
-345	width	horizontal size across	hu	Szélesség	SolidCraft assets/locales/hu.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
-346	direction	cutting direction or move direction	hu	Irány	SolidCraft assets/locales/hu.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
-347	arc	part of a circle	hu	Ív	SolidCraft assets/locales/hu.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
-375	thickness	wall or sheet thickness	hu	Vastagság	SolidCraft assets/locales/hu.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
-381	mirror	copy reflected about a plane	hu	Tükrözés	SolidCraft assets/locales/hu.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
-385	inch	inch units (G20)	hu	Hüvelyk	SolidCraft assets/locales/hu.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
-386	clockwise	rotation direction CW (G2, M3)	hu	Óramutató járásával megegyező	SolidCraft assets/locales/hu.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
-388	simulation	replay of the machining to check for errors	hu	Szimuláció	SolidCraft assets/locales/hu.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	hu	Fogaskerék	SolidCraft assets/locales/hu.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
-393	metric	millimetre units (G21)	hu	Metrikus	SolidCraft assets/locales/hu.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	hu	fogaskerék	SolidCraft assets/locales/hu.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	hu	kiterítés	SolidCraft assets/locales/hu.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	hu	hajlítási sugár	SolidCraft assets/locales/hu.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	hu	kúpos süllyesztés	SolidCraft assets/locales/hu.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	hu	interferencia	SolidCraft assets/locales/hu.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	hu	teljes hossz	SolidCraft assets/locales/hu.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	hu	vastagítás	SolidCraft assets/locales/hu.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	hu	befoglaló doboz	SolidCraft assets/locales/hu.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	hu	csúcsszög	SolidCraft assets/locales/hu.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	hu	él	SolidCraft assets/locales/hu.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Szél
+325	hole	round hole feature, plain or threaded	hu	furat	SolidCraft assets/locales/hu.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	hu	anyagjegyzék	SolidCraft assets/locales/hu.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	hu	eltolt sík	SolidCraft assets/locales/hu.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	hu	szög	SolidCraft assets/locales/hu.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	hu	sugár	SolidCraft assets/locales/hu.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	hu	hossz	SolidCraft assets/locales/hu.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	hu	magasság	SolidCraft assets/locales/hu.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	hu	mélység	SolidCraft assets/locales/hu.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	hu	átmérő	SolidCraft assets/locales/hu.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	hu	szélesség	SolidCraft assets/locales/hu.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	hu	irány	SolidCraft assets/locales/hu.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	hu	ív	SolidCraft assets/locales/hu.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	hu	vastagság	SolidCraft assets/locales/hu.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	hu	tükrözés	SolidCraft assets/locales/hu.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	hu	hüvelyk	SolidCraft assets/locales/hu.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	hu	óramutató járásával megegyező	SolidCraft assets/locales/hu.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	hu	szimuláció	SolidCraft assets/locales/hu.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	hu	fogaskerék	SolidCraft assets/locales/hu.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	hu	metrikus	SolidCraft assets/locales/hu.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

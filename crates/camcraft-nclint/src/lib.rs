@@ -16,7 +16,9 @@ pub mod source;
 pub mod state;
 pub mod token;
 mod trigger;
+pub mod unread;
 
 pub use advice::{Advice, Impact};
-pub use check::{Finding, lint};
+pub use check::{Finding, lint, lint_report};
 pub use rules::{Error, RuleSet, Severity};
+pub use unread::{LintReport, Unchecked};

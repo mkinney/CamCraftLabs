@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 텍스트 필드에 키보드 포커스가 있는 동안에는 새로 만들기, 열기, 저장, 포스트 실행, 종료, 복사, 붙여넣기, 삭제가 동작하지 않으므로, 입력한 문자 때문에 대화 상자가 열리는 일은 없습니다. 실행 취소와 다시 실행은 어디에서나 동작합니다.
 
+창 뒤의 문서를 변경하는 키(Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P, I)도 Tool library와 같은 라이브러리, 편집기, 설정 또는 프롬프트 창이 열려 있는 동안에는 아무 동작도 하지 않으며, 상태 표시줄에 어느 창이 키를 차지하고 있는지 표시됩니다. File 키(New, Open, Save, Post, Quit)는 계속 작동합니다.
+
 ## 창과 확인 프롬프트
 
 Escape는 겹쳐 있는 창 중 맨 위의 창을 닫습니다. **Tips**, **Keyboard shortcuts**, **Panel setups**, **Set API key** 입력 창과 이와 비슷한 창이 해당합니다. 한 번 누르면 창 하나만 닫히고 그 아래의 창은 닫히지 않으며, 프롬프트가 열려 있는 동안에는 Escape가 창을 닫지 않고 대기합니다. **Set API key** 입력 창을 닫으면 아무것도 저장되지 않습니다.
@@ -160,4 +162,4 @@ macOS에서 선택 보조 키는 Cmd(플랫폼 명령 키)이므로, Control은 
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

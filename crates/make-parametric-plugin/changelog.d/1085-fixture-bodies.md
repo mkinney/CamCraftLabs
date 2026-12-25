@@ -1,0 +1,1 @@
+- The features of the vise jaws that the Machinability plugin draws round a part (CamCraftLabs#1085, `Fixture: ...`) are neither offered as parameters nor listed as skipped.

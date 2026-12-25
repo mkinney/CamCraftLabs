@@ -4,6 +4,9 @@
 //! drop-cutter Z values and with a simulated cut stock; both oracles
 //! (OpenCAMLib, CAMotics) run as external programs in a throwaway container.
 
+/// Why a program with no move has no result: a clean one would say nothing.
+pub const NO_MOVES: &str = "no move was read, so nothing was checked";
+
 pub mod advice;
 pub mod axis_report;
 pub mod camotics;

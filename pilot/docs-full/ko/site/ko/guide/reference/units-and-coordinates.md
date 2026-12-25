@@ -15,7 +15,7 @@ aliases = ["guide/units-and-coordinates/"]
 
 ## 문서 단위와 프로그램 단위
 
-CamCraft 내부에서 모든 길이는 항상 밀리미터입니다. **문서 단위**(밀리미터 또는 인치, Setup(셋업) > Stock(소재) 페이지의 **Units** 설정으로 선택)는 보는 렌즈일 뿐입니다. 길이와 이송 속도를 표시하고 입력하는 방식, 그리고 메시지에서 이를 표기하는 방식만 바꿉니다. 인치로 입력한 값은 입력할 때 밀리미터로 변환되며, 렌즈를 다시 바꿔도 저장된 지오메트리와 파라미터는 변하지 않습니다.
+CamCraft 내부에서 모든 길이는 항상 밀리미터입니다. **문서 단위**(밀리미터 또는 인치, Post(포스트 프로세서) 페이지의 **Program units** 설정으로 선택)는 보는 렌즈일 뿐입니다. 길이와 이송 속도를 표시하고 입력하는 방식, 그리고 메시지에서 이를 표기하는 방식만 바꿉니다. 인치로 입력한 값은 입력할 때 밀리미터로 변환되며, 렌즈를 다시 바꿔도 저장된 지오메트리와 파라미터는 변하지 않습니다.
 
 **프로그램 단위**는 포스트 프로세서가 출력하는 단위이며, 문서 단위와 같습니다. 각 포스트 프로세서에는 이 선택이 전달되며, 기계 파일의 단위가 전달되는 일은 없습니다.
 
@@ -77,4 +77,4 @@ CamCraft 내부에서 모든 길이는 항상 밀리미터입니다. **문서 �
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Funits-and-coordinates.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Funits-and-coordinates.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

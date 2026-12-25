@@ -11,6 +11,10 @@
     {
       "fix": "Widen the slot so a smaller tool can cut it in passes, cut in depth steps, or use a slitting saw.",
       "trade_off": "Check fit and tool access; another tool or more passes may be needed."
+    },
+    {
+      "fix": "Drill most of it away first, and drill the ends of a slot. Use a drill that is smaller than the slot, and stop above the floor.",
+      "trade_off": "One more tool; the end mill still cuts the walls and the floor."
     }
   ]
 }

@@ -8,7 +8,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 7	sheet	one page of an engineering drawing, or sheet metal stock	sv	plåt	IATE 1145791	medium	sheet metal only; not a drawing sheet; same as book
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv			needs book source	no termbase entry in the shop sense
-9	fixture	custom device that locates and clamps the work	sv	fastspänningsanordning för arbetsstycke	IATE 1629148	medium	
+9	fixture	custom device that locates and clamps the work	sv	fastspänningsanordning för arbetsstycke	IATE 1629148	low	was medium until 2026-12-24 (CamCraftLabs#1244): fixtur has two publishers in sv-web.tsv
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv			needs book source	no termbase entry in the shop sense
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv			needs book source	accepted entry has no term in this language
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
@@ -128,7 +128,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 126	title block	box on a drawing with part name, scale, author	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 127	trunnion	tilting rotary table supported on both sides	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 128	waterline	toolpath of constant-Z contours around a 3D shape	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	arbetspindel	IATE 1628672	medium	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	arbetspindel	IATE 1628672	low	was medium until 2026-12-24 (CamCraftLabs#1244): spindel has two publishers in sv-web.tsv
 130	wall	side surface of a part, pocket or boss	sv	vägg	IATE 1629086	medium	
 131	plate	flat stock or a flat part	sv			needs book source	no termbase entry in the shop sense
 132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	sv	spår	IATE 1628866	medium	same as book
@@ -279,7 +279,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 277	raster	parallel back-and-forth toolpath	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 278	subplate	plate mounted on the table to carry fixtures	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 279	verify	check the cut result against the model	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-280	cut-off	parting the part from the bar	sv	kapa	IATE 1421694	medium	
+280	cut-off	parting the part from the bar	sv	kapa	IATE 1421694	low	was medium until 2026-12-24 (CamCraftLabs#1244): avstickning has two publishers in sv-web.tsv
 281	engrave	cutting shallow text or lines with a pointed tool	sv			needs book source	no termbase entry in the shop sense
 282	mill-turn	machine that both mills and turns	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 283	minor diameter	smallest diameter of a thread	sv			needs book source	no termbase entry; see sv-books.tsv

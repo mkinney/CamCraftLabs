@@ -1,9 +1,9 @@
 # provenance: product-term glossary (CamCraftLabs#756), Wikidata pass for vi: labels and aliases (CC0) of items whose English description was read for the product sense; always low confidence.
 rank	term	meaning	language	native_term	source	confidence	note
-409	parting line	line on the part where the mold halves meet and leave a mark	vi	Đường phân chia khuôn	wikidata Q3523501	low	Wikidata pass 2026-12-23; label of Parting line; no other source has a word
-467	crucible	vessel in which metal is melted and from which it is poured	vi	Chén nung	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; no other source has a word
-516	quench	cool hot steel quickly to harden it	vi	Tôi	wikidata Q871335	low	Wikidata pass 2026-12-23; label of quenching; no other source has a word
+409	parting line	line on the part where the mold halves meet and leave a mark	vi	đường phân chia khuôn	wikidata Q3523501	low	Wikidata pass 2026-12-23; label of Parting line; no other source has a word
+467	crucible	vessel in which metal is melted and from which it is poured	vi	chén nung	wikidata Q390417	low	Wikidata pass 2026-12-23; label of crucible; no other source has a word
+516	quench	cool hot steel quickly to harden it	vi	tôi	wikidata Q871335	low	Wikidata pass 2026-12-23; label of quenching; no other source has a word
 534	subprogram	separate block of program that the main program calls	vi	chương trình con	wikidata Q190686	low	Wikidata pass 2026-12-23; label of subroutine; no other source has a word
-542	polar coordinates	positions given as a radius and an angle	vi	Tọa độ cực	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; no other source has a word
-547	laser cutting	cutting sheet with a focused laser beam	vi	Cắt bằng laser	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; no other source has a word
-549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	vi	Cắt bằng tia nước	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; no other source has a word
+542	polar coordinates	positions given as a radius and an angle	vi	tọa độ cực	wikidata Q62494	low	Wikidata pass 2026-12-23; alias of polar coordinate system; no other source has a word
+547	laser cutting	cutting sheet with a focused laser beam	vi	cắt bằng laser	wikidata Q593053	low	Wikidata pass 2026-12-23; label of laser cutting; no other source has a word
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	vi	cắt bằng tia nước	wikidata Q660875	low	Wikidata pass 2026-12-23; label of water jet cutter; no other source has a word

@@ -217,16 +217,6 @@ fn hinge_marks(params: &Value) -> Result<Vec<Value>, PluginError> {
     Ok(marks)
 }
 
-/// The design as STEP text, by way of the approved folder.
-fn export() -> Result<String, PluginError> {
-    let path = format!("grant:{}", crate::manifest::step_file());
-    run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(
-        crate::WORK_GRANT,
-        crate::STEP_FILE,
-    )?))
-}
-
 /// The `model.faces` replies of `bodies`. Naming is best effort: a body SolidCraft cannot list
 /// leaves its faces as `face <n>` and the check stands; the log says why.
 fn model_faces(bodies: &[String]) -> Vec<Value> {
@@ -286,7 +276,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
         user_storage::set(hinge::KEY, &json!(marks).to_string())?;
     }
     control::progress(0.05, t("progress.reading"));
-    let bodies = bodies()?;
+    let bodies = parts()?;
     if bodies.is_empty() {
         return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
@@ -386,9 +376,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod design;
 mod limits;
 mod make;
 mod panel;
 mod part;
+use design::{export, parts};
 
 export!(Plugin);

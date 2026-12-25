@@ -22,6 +22,7 @@ tool = "od"
 fn the_committed_stub_case_parses_and_is_clean() {
     let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/lathe/stub.toml");
     let (c, out) = run_file(&p, None).unwrap();
+    assert_eq!(out.refused, None);
     assert_eq!(c.name, "stub");
     assert_eq!(c.tool.len(), 3);
     assert_eq!(out.findings, vec![], "{:?}", out.findings);

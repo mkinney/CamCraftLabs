@@ -16,7 +16,10 @@ Every bad answer is listed; exit 1 if there is one, exit 2 on bad arguments.
 build before it. So the addresses with a bad answer, and only those, are asked again until each is
 good or SECONDS are over, counted from the end of the first pass; an address that is still bad fails
 the run. Not a whole new pass as in smoke.py, which runs before this and compares the content: one
-pass here is over a thousand requests and takes minutes.
+pass here is thousands of requests.
+
+AT_ONCE addresses are asked at a time (CamCraftLabs#1276): one after the other took almost 9 minutes
+for 2,600 pages. The answers are still printed and listed in the order of the addresses.
 """
 
 import hashlib
@@ -26,6 +29,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 from urllib.parse import quote
@@ -33,6 +37,7 @@ from urllib.parse import quote
 ASSETS = {".css", ".js", ".mjs", ".wasm", ".bin"}
 YEAR = "max-age=31536000"
 PAUSE = 5  # seconds between two rounds of --settle
+AT_ONCE = 8  # requests at a time
 
 Judge = Callable[[int, dict[str, str]], str]  # (status, headers) -> the problem, "" when good
 
@@ -96,11 +101,13 @@ def addresses(base: str, stage: Path) -> list[tuple[str, Judge]]:
 def ask(todo: list[tuple[str, Judge]]) -> list[tuple[str, Judge, str]]:
     """Asks each address once and prints each answer; the bad ones, with their problem."""
     bad = []
-    for url, judge in todo:
-        problem = judge(*get(url))
-        print(f"{'FAIL' if problem else 'ok  '} {url}{': ' + problem if problem else ''}", flush=True)
-        if problem:
-            bad.append((url, judge, problem))
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        # map gives the answers in the order of TODO, whichever comes first.
+        for (url, judge), answer in zip(todo, pool.map(get, [url for url, _ in todo])):
+            problem = judge(*answer)
+            print(f"{'FAIL' if problem else 'ok  '} {url}{': ' + problem if problem else ''}", flush=True)
+            if problem:
+                bad.append((url, judge, problem))
     return bad
 
 

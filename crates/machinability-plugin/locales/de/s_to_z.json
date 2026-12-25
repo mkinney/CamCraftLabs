@@ -12,6 +12,7 @@
   "size.stock": "Rohteil",
   "size.travel": "Verfahrweg der Maschine",
   "status.intent_changed": "Die Bearbeitungsabsicht der Konstruktion ist neu: „Neu bewerten“ bewertet mit ihr.",
+  "status.jaws": "{kind}-Backen auf {side} gezeichnet, decken die Flächen {faces}; Spann {height} mm hoch, {length} mm lang.",
   "status.no_faces": "SolidCraft hat keine Fläche dieser Zeile gefunden; ihre Stellen nennen sie.",
   "status.no_fix": "Keine automatische Korrektur für den gewählten Befund ({reason}); seine vorgeschlagenen Änderungen stehen über der Befundliste.",
   "status.not_fixed": "Nicht behoben, die Konstruktion ist unverändert. {problem} {todo}",

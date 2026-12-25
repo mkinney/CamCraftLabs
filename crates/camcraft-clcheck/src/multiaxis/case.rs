@@ -144,7 +144,9 @@ fn read(p: &Path) -> Result<String, Error> {
     })
 }
 
-/// Reads the files of the case at `path` and runs the checks.
+/// Reads the files of the case at `path` and runs the checks. When the reader
+/// refuses a line, the moves before it are checked and `Output::refused` says
+/// why the rest is not.
 pub fn run_file(path: &Path) -> Result<(Case, Output), Error> {
     let dir = path.parent().unwrap_or(Path::new("."));
     let dir = if dir.as_os_str().is_empty() {
@@ -154,16 +156,21 @@ pub fn run_file(path: &Path) -> Result<(Case, Output), Error> {
     };
     let case = Case::parse(&read(path)?)?;
     let nc = read(&dir.join(&case.nc))?;
-    let out = run_with(&case, dir, &nc)?;
+    let out = run_until(&case, dir, &nc)?;
     Ok((case, out))
 }
 
 /// Runs `case` on the program text `nc` (the case's own files otherwise,
-/// from `dir`): the seeded faults of the tests change only the program.
+/// from `dir`): the seeded faults of the tests change only the program. A
+/// program with a refused line is an error.
 pub fn run_with(case: &Case, dir: &Path, nc: &str) -> Result<Output, Error> {
+    run_until(case, dir, nc)?.whole()
+}
+
+fn run_until(case: &Case, dir: &Path, nc: &str) -> Result<Output, Error> {
     case.tolerance.validate()?;
     let kin = Kinematics::from_mch(&read(&dir.join(&case.machine))?)?;
-    let waypoints = program::read(nc, &kin)?;
+    let (waypoints, refused) = program::read_until(nc, &kin);
     let tool = Assembly::new(&case.tool)?;
     let mut fixtures = Vec::new();
     for (i, s) in case.fixture.iter().enumerate() {
@@ -193,6 +200,7 @@ pub fn run_with(case: &Case, dir: &Path, nc: &str) -> Result<Output, Error> {
     };
     let mut out = check::run(&waypoints, &kin, &tool, &scene, &tol, &lim)?;
     out.stats.coarsened = coarsened;
+    out.refused = refused.map(|e| e.to_string());
     Ok(out)
 }
 
