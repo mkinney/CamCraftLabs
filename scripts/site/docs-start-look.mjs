@@ -58,17 +58,23 @@ function look(links) {
   };
 }
 
-// Runs in the page: each layout shift so far, with its time and what moved from where to where (CSS px).
-function shifts() {
+// Runs in the page: each layout shift until 200 ms after its text is on the screen, with the time and what moved from
+// where to where (CSS px). Read it before a picture: Chrome's screenshot lays the page out anew, a shift of its own (#1354).
+async function shifts() {
   const box = (r) => `${r.x},${r.y} ${r.width}x${r.height}`;
   const name = (n) => (n ? `${n.nodeName.toLowerCase()}${n.id ? `#${n.id}` : ""}${n.className ? `.${n.className}` : ""}` : "?");
-  return new Promise((ok) => {
-    const seen = [];
-    const keep = (l) => l.getEntries().forEach((e) => seen.push(
-      `${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${e.sources.map((s) => `${name(s.node)} ${box(s.previousRect)} -> ${box(s.currentRect)}`).join("; ")}`));
-    new PerformanceObserver(keep).observe({ type: "layout-shift", buffered: true });
-    setTimeout(() => ok(seen), 200);
+  const seen = [];
+  const keep = (l) => l.getEntries().forEach((e) => {
+    const moved = e.sources.map((s) => `${name(s.node)} ${box(s.previousRect)} -> ${box(s.currentRect)}`);
+    seen.push(`${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${moved.join("; ")}`);
   });
+  new PerformanceObserver(keep).observe({ type: "layout-shift", buffered: true });
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const drawn = () => performance.getEntriesByName("first-contentful-paint").length > 0;
+  for (let i = 0; i < 50 && !drawn(); i += 1) await wait(100);
+  if (!drawn()) seen.push("no text on the screen after 5 s");
+  await wait(200);
+  return seen;
 }
 
 function judge(what, seen, width) {
@@ -134,7 +140,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
     for (const path of ["docs/", "docs/guide/"]) {
       await attempt(`/${path} for a browser in ${wanted.join(", ")}`, async () => {
         await open(path);
-        const early = await run(shifts);
+        const moved = await run(shifts); // before the picture
         const seen = await run(look, LINKS);
         const what = `/${path} for ${wanted.join(", ")}`;
         await picture(`${path.replaceAll("/", "-")}browser-${wanted[0]}`, 360, 740);
@@ -147,10 +153,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
         assert.equal(seen.below.includes(first[0]), false, `${what}: a warning twice`);
         assert.equal(seen.path, `/${path}`, `${what}: it opened another page`);
         assert.equal(seen.stored, 0, `${what}: it stored something`);
-        const late = await run(shifts);
-        const marks = await run(() => JSON.stringify([...performance.getEntriesByType("paint").map((e) => [e.name, e.startTime]), performance.getEntriesByType("navigation").map((e) => [e.domInteractive, e.domContentLoadedEventEnd, e.loadEventEnd]), innerWidth, innerHeight, scrollY]));
-        console.log(`DIAG ${what} early=${early.length} late=${late.length} ${marks}`);
-        assert.deepEqual([early, late], [[], []], `${what}: the page moves while it loads`);
+        assert.deepEqual(moved, [], `${what}: the page moves while it loads`);
       });
     }
   }

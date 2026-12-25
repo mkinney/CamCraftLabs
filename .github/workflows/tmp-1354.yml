@@ -27,16 +27,19 @@ jobs:
           python3 -I scripts/site/docs_full.py out --commit $c --gh gh.json
           python3 -I scripts/site/topbar.py out
           python3 -I scripts/site/versions.py out
-      - name: Loop
+      - name: Loop, and a control without the hiding
         run: |
-          google-chrome --version
-          for i in $(seq 1 25); do
-            for j in 1 2 3; do node scripts/site/docs-phone-test.mjs out pics$j > log-$i-$j.txt 2>&1 & done
-            wait
+          cp -r out control
+          f=$(find control/docs -name 'docs-lang*.js')
+          sed -i '/classList.add("docs-wait")/d' $f
+          ! grep -q 'add("docs-wait")' $f
+          for site in out control; do
+            for i in $(seq 1 25); do
+              for j in 1 2 3; do node scripts/site/docs-phone-test.mjs $site pics$j > $site-$i-$j.txt 2>&1 & done
+              wait
+            done
+            echo "SUM $site ok: $(cat $site-*.txt | grep -c 'for a browser in .* ok')"
+            echo "SUM $site moves: $(cat $site-*.txt | grep -c 'moves while it loads')"
           done
-          cat log-*.txt | grep -c DIAG || true
-          cat log-*.txt | grep DIAG | sed -E 's/\[\[.*//' | sort | uniq -c
-          grep -h -A 30 "moves while it loads" log-*.txt | head -300 || true
-          grep -h "DIAG.*late=[1-9]" log-*.txt | head -40 || true
-          grep -h "DIAG.*late=0" log-*.txt | head -20 || true
-          tail -30 log-1-1.txt
+          echo "SUM tail"; tail -5 out-1-1.txt
+          cat control-*.txt | grep -A 7 "moves while it loads" | head -24 || true
