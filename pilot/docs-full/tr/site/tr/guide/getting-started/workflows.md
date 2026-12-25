@@ -15,13 +15,13 @@ Her görev için bir tane olmak üzere kısa nasıl yapılır tarifleri. Bunlar 
 
 Tariflerde tek bir örnek parça kullanılır: depodaki `testdata/models/Milling-test.step`, küçük bir STEP modeli. Kendinize ait herhangi bir STEP parçası da aynı şekilde çalışır.
 
-Tüm tarifler aynı şekilde başlar: parçayı içe aktarmak için {{ <icon name="folder-open" /> }} **Model**, bloğu tanımlamak için {{ <icon name="tree-stock" /> }} **Stock**, iş parçası sıfır noktasını yerleştirmek için {{ <icon name="tree-wcs" /> }} **Origin**, kesicileri oluşturmak için {{ <icon name="tools" /> }} **Tools** > **New tool…** ([İlk çalıştırma](@/guide/getting-started/first-run.md)).
+Tüm tarifler aynı şekilde başlar: parçayı içe aktarmak için **File > Import model…**, bloğu tanımlamak için {{ <icon name="tree-stock" /> }} **Stock**, iş parçası sıfır noktasını yerleştirmek için {{ <icon name="tree-wcs" /> }} **Origin**, kesicileri oluşturmak için {{ <icon name="tools" /> }} **Tools** > **New tool…** ([İlk çalıştırma](@/guide/getting-started/first-run.md)).
 
 ## Ham parçanın üstüne satıh frezeleme
 
 1. **Stock** sayfasında Box seçeneğini seçin ve bloğun parçayı kaplaması için **Fit to Models** kullanın. Fit to Models önce sayfada taslak olarak girdiğiniz ham parça eksenini, şeklini, konumunu ve dönüşünü uygular; bu nedenle ondan önce Apply'a tıklamanız gerekmez. Kutunun her yüzünün kendi ek ölçüsü vardır: üst yüze, satıh frezeleme ile alınmasını istediğiniz fazladan malzemeyi verin.
 2. **Tools** > **New tool…** altında, istediğiniz paso genişliğinden daha büyük bir düz freze veya satıh frezeleme kafası oluşturun.
-3. **2D** sekmesinde **Face** ekleyin. Ham parçanın üstünden parçanın üstüne kadar 0.5 mm'lik adımlarla kesim yapar. Bunu değiştirmek için **Cut Z** öğesini ve **Heights** üzerinde **Levels** altındaki **Stepdown** öğesini kullanın. **Passes** üzerinde **Stepover (Y spacing)** değerini ayarlayın.
+3. **2D** sekmesinde **Face** ekleyin. Ham parçanın üstünden parçanın üstüne kadar adım adım kesim yapar. Bunu değiştirmek için **Cut Z** öğesini ve **Heights** sekmesinde **Levels** altındaki **Stepdown** öğesini kullanın. **Passes** sekmesinde **Stepover** değerini ayarlayın.
 4. **Generate**, ardından **Simulate** düğmesine tıklayın: alet ham parçanın üst yüzeyinin tamamını temizlemelidir. **Deviate** kalan malzemeyi gösterir.
 
 Daha fazlası: [Operasyonlar](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ Daha fazlası: [Bağlamalar](@/guide/set-up/setups.md).
 ## 2D bir parçada cep ve kontur işleme
 
 1. STEP modelini içe aktarın ve ham parçayı yukarıdaki gibi ayarlayın.
-2. **2D** sekmesinde **Pocket** ekleyin. **Geometry** üzerinde, görüntü alanında cebin taban yüzünü veya çevrimini seçin (bir tıklama yüzün tamamını seçer).
+2. 2D grubundan **Pocket** ekleyin. **Geometry** sekmesindeyken görünüm alanında cebin taban yüzünü veya çevrimini seçin (bir tıklama yüzün tamamını seçer).
 3. **Heights** üzerinde **Bottom Z** değerini cep tabanına ayarlayın ve **Levels** altında **Stepdown** değerini ayarlayın. **Passes** üzerinde, kaba talaş işleminin finiş pasosu için malzeme bırakması amacıyla **Stepover** ve **Stock to leave** değerlerini ayarlayın.
 4. **Generate** düğmesine tıklayın. Finiş pasosu için aynı geometri üzerinde **Stock to leave** değeri sıfır olan ikinci bir **Pocket** veya bir **Contour** ekleyin ve dış çevreye aynı şekilde **Contour** ekleyin. Tek aletle cidar finişi için, ikinci bir operasyon eklemek yerine **2D Contour** içinde **Finish in this operation** seçeneğini de açabilirsiniz (**Passes** -> **Finish allowance**, **Finishing passes** ve **Spring passes**); farklı bir alete, farklı bir giriş stratejisine veya ayrı bir **Pocket** finiş pasosuna ihtiyaç duyduğunuzda kaba ve finiş operasyonlarını ayrı tutun.
 5. **Simulate** ve **Deviate**; **Frame gouge** ve **Frame rest** düğmeleri görünümü en kötü noktalara götürür.
 
 ## Bir delik dizisini delme ve kılavuz çekme
 
-1. **Drill** sekmesinde **Drill** ekleyin. Modeldeki delikleri bulmak için **Detect holes** düğmesine tıklayın veya delikleri kendiniz seçin: Geometri sekmesinde **Pick holes** düğmesine tıklayın, ardından bir deliği eklemek için görünümde cidarına veya yuvarlak kenarına tıklayın, çıkarmak için de listedeki deliğe tıklayın. Her seçim bir geri alma adımıdır. Tıklamalar varsayılan Models seçim modunda çalışır ve çift tıklamanın ikinci tıklaması deliği yeniden çıkarmaz. İşiniz bittiğinde **Stop picking holes** düğmesine tıklayın. Bore (delik büyütme) ve Thread (diş açma) operasyonlarında da aynı düğme vardır; MCP üzerinden `add_picked_hole` ve `remove_picked_hole` aynı işi yapar.
+1. Drill grubundan **Drill** ekleyin. Modeldeki delikleri bulmak için **Detect holes** düğmesine tıklayın veya delikleri kendiniz seçin: Geometry sekmesinde **Pick holes** düğmesine tıklayın, ardından bir deliği eklemek için görünümde deliğin cidarına veya yuvarlak kenarına, çıkarmak için de listelenmiş bir deliğe tıklayın. Her seçim bir geri alma adımıdır. Tıklamalar varsayılan Models seçim modunda çalışır ve çift tıklamanın ikinci tıklaması deliği yeniden çıkarmaz. İşiniz bittiğinde **Stop picking holes** düğmesine tıklayın. Bore (delik büyütme) ve Thread (diş açma) operasyonlarında da aynı düğme vardır; MCP üzerinden `add_picked_hole` ve `remove_picked_hole` aynı işi yapar.
 2. Döngüyü (**Cycle**) seçin: punta, delme, gagalamalı delik delme, derin delik delme veya kılavuz çekme. Gagalamalı delik delme için **Peck depth** değerini ayarlayın.
-3. Her alet için bir operasyon ekleyin: önce bir punta matkabı, sonra matkap, sonra bir kılavuz (veya diş frezelemek için **2D** sekmesinde bir **Thread** operasyonu).
+3. Her alet için bir operasyon ekleyin: önce bir punta matkabı, sonra matkap, sonra bir kılavuz (veya diş frezelemek için yine Drill grubunda bulunan bir **Thread** operasyonu).
 4. Her biri için **Generate**, ardından **Simulate** ve **Post**. Rijit kılavuz çekme, bunu desteklediğini belirten bir makine gerektirir; desteklemeyen makine reddedilir ve adı belirtilir.
 
 ## Kenarlara pah kırma ve çapak alma
 
-1. Seçtiğiniz kenarlar için **2D** sekmesinde **Chamfer** ekleyin veya tüm kenarları kırmak için **3D** sekmesinde **Deburr** ekleyin.
+1. Seçtiğiniz kenarlar için 2D grubundan **Chamfer** ekleyin veya tüm kenarları kırmak için 3D grubundan **Deburr** ekleyin.
 2. Bir pah aleti veya küçük bir küresel uçlu freze kullanın; boyutunu **Tools** altında ayarlayın.
 3. **Generate**, ardından kenar kırımını modele göre kontrol etmek için **Deviate**.
 
 ## Bir yüzeyi 3D kaba ve finiş işleme
 
-1. **2D** sekmesinde **Adaptive** veya **3D Pocket** altında bir 3D kaba talaş stratejisi ekleyin; finiş için **Passes** üzerinde **Stock to leave** verin.
+1. 2D grubundan **Adaptive** veya **3D Pocket** altındaki bir 3D kaba talaş stratejisini ekleyin; finiş için **Passes** sekmesinde **Stock to leave** değerini verin.
 2. **3D Finish** ekleyin ve bir strateji seçin (paralel, tepecik, su hattı, kalem ve diğerleri). Küresel uçlu freze kullanın.
 3. Artık malzeme işleme için, kaba talaş operasyonunda **Rest roughing** ayarını kullanın; böylece operasyon önceki operasyonun bıraktığı malzeme üzerinde çalışır.
 4. Her biri için **Generate**, ardından **Simulate** ve **Deviate**: önce fazla kesmeye, sonra kalan malzemeye bakın.
 
 ## Torna tezgahında basit bir parça tornalama
 
-1. Şerit sekmelerinin yanındaki makine modu düğmesine tıklayın ve **Turning** seçeneğini seçin. Şerit artık **Turn** sekmesini de içerir.
+1. Bağlamanın sayfasındaki Machine grubunda bir torna tezgahı seçin. Şerit artık Turning (tornalama) grubunu gösterir.
 2. Ham parçayı silindir olarak, iş parçası sıfır noktasını da aynada veya alın yüzeyinde ayarlayın.
 3. Her biri kendi aletiyle olmak üzere, sırasıyla **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** ve **Part** ekleyin.
 4. Sırayla her biri için **Generate**, ardından **Simulate** ve sonra Fanuc Lathe post işlemcisiyle **Post**.
@@ -106,4 +106,4 @@ Başka bir sistemden alet kütüphanesi içe aktarma ve router makine modu (tutm
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

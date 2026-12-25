@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1296 test part 'two_way_bracket': a base of 2 mm sheet, 60 x 40 mm, with a wall bent up in the middle of two edges that meet in a corner, so the bends run both ways. Our own design. The K-factor 0.445 is the neutral axis that data/machinability/other-ways.json names.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "2 mm", "k_factor": 0.445, "bend_radius": "3 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Base"}},
+    {"command": "sketch.rectangle.two_point", "params": {"p0": [0, 0], "p1": [60, 40]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"sketch": "Base", "body_name": "Bracket"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[60, 20, 2]], "angle": "90 deg", "height": "20 mm", "start_setback": "10 mm", "end_setback": "10 mm"}},
+    {"command": "sheet.flange", "params": {"type": "edge", "edges": [[30, 40, 2]], "angle": "90 deg", "height": "25 mm", "start_setback": "15 mm", "end_setback": "15 mm"}}
+  ]
+}

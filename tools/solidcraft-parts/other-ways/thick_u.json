@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#1296 test part 'thick_u': a U of 10 mm plate, 60 mm wide, with an inside radius of only 2 mm: the shape of a bent strip, but such a bend probably cracks. The K-factor 0.445 is the neutral axis that data/machinability/other-ways.json names. Our own design.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "10 mm", "k_factor": 0.445, "bend_radius": "2 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "Contour"}},
+    {"command": "sketch.line", "params": {"points": [[0, -90], [0, 0], [60, 0], [60, -90]], "ids": ["c1", "c2", "c3"]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"type": "contour", "sketch": "Contour", "curves": ["c1", "c2", "c3"], "distance": 60, "orientation": "side1", "body_name": "Strip"}}
+  ]
+}

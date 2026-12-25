@@ -53,7 +53,7 @@ fn the_sheet_is_found_with_its_thickness_and_bends() {
     let b = load("sheet_bracket");
     let mesh = Mesh::from_brep(&b);
     let acc = access::compute(&mesh, &Settings::default());
-    let sh = sheet::detect(&b, &mesh, &acc).expect("a sheet part");
+    let sh = sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN).expect("a sheet part");
     assert!((sh.thickness - 1.5).abs() < 0.01, "{}", sh.thickness);
     assert!(sh.share > 0.9, "{}", sh.share);
     // the two bends of the base: R1.5 inside, R3 outside, on one axis
@@ -80,7 +80,11 @@ fn a_part_of_one_thickness_without_bends_or_a_whole_tube_is_no_sheet_part() {
         let b = load(name);
         let mesh = Mesh::from_brep(&b);
         let acc = access::compute(&mesh, &Settings::default());
-        assert_eq!(sheet::detect(&b, &mesh, &acc), None, "{name}");
+        assert_eq!(
+            sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN),
+            None,
+            "{name}"
+        );
         let a = analyze(name, &b, &six_sides()).expect("analyze");
         assert!(of(&a, "MACH-SHEET-PART").is_empty(), "{name}");
         assert!(!a.verdict.contains("another way"), "{name}: {}", a.verdict);

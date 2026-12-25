@@ -24,7 +24,7 @@ export const MACHINES = {
 };
 // The intent's fields (intent.rs FIELDS, docs/schemas/machinability-plugin/intent.schema.json),
 // each optional: a field the design leaves out stays the page's setting.
-export const FIELDS = ["material", "machine", "finish_ra", "tool_min_diameter", "stock", "hardened"];
+export const FIELDS = ["material", "machine", "finish_ra", "tool_min_diameter", "stock", "hardened", "square_fit"];
 // The standard finish, Ra 3.2 µm: the page's "standard" choice.
 const STANDARD_RA = 3.2;
 
@@ -84,7 +84,9 @@ export function checkIntent(i) {
   if (has("stock") && !(Array.isArray(i.stock) && i.stock.length === 3 && i.stock.every((x) => positive(x, 100000)))) {
     return { error: "its stock is not three sizes in mm" };
   }
-  if (has("hardened") && typeof i.hardened !== "boolean") return { error: "its hardened is not true or false" };
+  for (const k of ["hardened", "square_fit"]) {
+    if (has(k) && typeof i[k] !== "boolean") return { error: `its ${k} is not true or false` };
+  }
   return { intent: Object.fromEntries(FIELDS.filter(has).map((k) => [k, i[k]])) };
 }
 
@@ -133,6 +135,7 @@ export function pageSettings(i) {
   if (i.tool_min_diameter !== undefined) s.radius = String(i.tool_min_diameter / 2);
   if (i.stock !== undefined) s.stock = i.stock.join(", ");
   if (i.hardened !== undefined) s.hardened = i.hardened;
+  if (i.square_fit !== undefined) s.squareFit = i.square_fit;
   return s;
 }
 
@@ -146,6 +149,7 @@ export function intentNote(i, materialName) {
   if (i.tool_min_diameter !== undefined) parts.push(`${i.tool_min_diameter} mm smallest tool (radius ${i.tool_min_diameter / 2} mm)`);
   if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
   if (i.hardened !== undefined) parts.push(i.hardened ? "hardened after machining" : "not hardened");
+  if (i.square_fit !== undefined) parts.push(i.square_fit ? "something square goes into its pockets" : "nothing square goes into its pockets");
   return `It was checked with its machining intent, now in the settings above: ${parts.join(", ")}.`;
 }
 
@@ -180,6 +184,7 @@ export function applyIntent(r, get, showRotary) {
   if (s.radius !== undefined) get("radius").value = s.radius;
   if (s.stock !== undefined) get("stock").value = s.stock;
   if (s.hardened !== undefined) get("hardened").checked = s.hardened;
+  if (s.squareFit !== undefined) get("square-fit").checked = s.squareFit;
   const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
   return `${intentNote(r.intent, name)}${kept.length ? ` (${kept.join("; ")})` : ""}`;
 }

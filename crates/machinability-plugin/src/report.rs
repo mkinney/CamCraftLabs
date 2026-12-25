@@ -39,6 +39,15 @@ pub fn reply(a: &Analysis, face_names: &[Vec<String>], bodies: &[String]) -> Val
                    "faces": face_names.get(i).cloned().unwrap_or_default()})
         })
         .collect();
+    // Another way to make the part (CamCraftLabs#1296), the best first; none when milling is right.
+    let other_ways: Vec<Value> = a
+        .other_ways
+        .iter()
+        .map(|w| {
+            json!({"id": w.id, "text": w.text(), "tools": w.tools, "have": w.have,
+                   "size": w.size})
+        })
+        .collect();
     json!({
         "score": a.score,
         "verdict": a.verdict,
@@ -51,6 +60,7 @@ pub fn reply(a: &Analysis, face_names: &[Vec<String>], bodies: &[String]) -> Val
         "finding_count": a.report.findings.len(),
         "findings": findings,
         "deductions": a.deductions,
+        "other_ways": other_ways,
     })
 }
 

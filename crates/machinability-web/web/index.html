@@ -162,6 +162,8 @@ Coming: thread and hole data taken from the design instead of typed in.
 <p id="coolant-help" class="hint">Stainless steel, titanium and nickel alloys want flood coolant; aluminium wants at least mist; plastics want an air blast. With less, the part gets a finding that lists its deep holes and pockets, where the chips must be carried out. A picked machine fills this when its data names its coolant.</p>
 <label><input id="hardened" type="checkbox" aria-describedby="hardened-help"> Hardened after machining (steels only)</label>
 <p id="hardened-help" class="hint">A steel part that is quenched after milling can crack or warp. With this on, the check reports sharp inside edges (floor edges too), blind holes, and a thin section that joins one more than 4 times as thick. Off by default; the box is greyed out until the material is one of the Steel group.</p>
+<label><input id="square-fit" type="checkbox" aria-describedby="square-fit-help"> Something square goes into the pockets</label>
+<p id="square-fit-help" class="hint">A key, a bar or a block with sharp corners stands on the round of a rounded corner and does not go in. With this on, the advice for a sharp inside corner has the corner relief first: a small round cut that goes past the corner. Off by default; the check sees it by itself when such a part is a body of the design.</p>
 <label for="radius">Smallest tool radius (mm)</label>
 <input id="radius" type="number" min="0.05" max="100" step="0.01" value="3" list="radius-tools" aria-describedby="radius-help">
 <datalist id="radius-tools">
@@ -191,6 +193,20 @@ Coming: thread and hole data taken from the design instead of typed in.
 <label for="tool-length">Longest tool with its holder, below the spindle (mm; for the Z room; empty: 100, at most a quarter of the Z travel)</label>
 <input id="tool-length" type="number" min="0" max="10000" step="1" placeholder="100, at most Z travel / 4">
 <p class="hint">The 100 mm defaults are round planning values, not a measured vise or tool: set yours.</p>
+<fieldset class="own" aria-describedby="own-help">
+<legend>Which of these do you have? (optional)</legend>
+<label><input id="own-mill" type="checkbox"> Mill</label>
+<label><input id="own-lathe" type="checkbox"> Lathe</label>
+<label><input id="own-press" type="checkbox"> Press (to bend sheet)</label>
+<label><input id="own-vise" type="checkbox"> Bench vise</label>
+<label><input id="own-saw" type="checkbox"> Saw</label>
+<label><input id="own-waterjet" type="checkbox"> Waterjet</label>
+<label><input id="own-laser" type="checkbox"> Laser cutter</label>
+<label><input id="own-printer" type="checkbox"> 3D printer</label>
+</fieldset>
+<p id="own-help" class="hint">Some parts are better bent, turned, cut from plate or made in pieces than milled. The result then says so above the findings. With a tick here, a way that your machines can do comes first.</p>
+<label><input id="prototype" type="checkbox" aria-describedby="prototype-help"> A first try that carries little load</label>
+<p id="prototype-help" class="hint">The result can then say to print the part first, to see whether it fits. For a plastic it does so without a tick.</p>
 <label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
 <textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
 </div>
@@ -206,6 +222,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <p id="status">Loading the reader...</p>
 <div id="score" class="score" hidden>
 <p><span id="score-value" class="value"></span> <span id="verdict"></span></p>
+<div id="other-ways" class="other-ways" hidden></div>
 <p id="setups"></p>
 <ul id="hold-ways" class="hint" hidden></ul>
 <table id="deductions"><thead><tr><th>Rule</th><th class="num">Problems</th><th class="num">Places</th><th class="num">Points off</th></tr></thead><tbody></tbody><tfoot></tfoot></table>

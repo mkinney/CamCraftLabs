@@ -64,11 +64,17 @@ The reply is the one above, worst findings first, with at most 100 findings and
 | `draft_used` | `outside_deg` and `inside_deg`, the draft asked for with this material; null for a process other than injection |
 
 Refused this way: bad parameters, a body that is not there, a mesh body, a part
-in a moved component, and a part too fine for SolidCraft's mesh limit. The caller
-needs the `plugin` command group, `named: true`, and `path` as the full path of
+whose mesh does not fit its faces, and a part that is estimated to be too fine for
+SolidCraft's mesh limit. A part in a moved component is mostly refused too, but
+**not always**: with freeform sides it can come back as `checked: true` with the
+part in the wrong place (CamCraftLabs#1321). Do not rely on the refusal: call
+`check-part` only for a part whose component is not moved or turned.
+
+The caller needs the `plugin` command group, `named: true`, and `path` as the full path of
 Moldability's own folder. Moldability needs its memory approved, and no folder.
 The findings can differ a little from those of `check`, which reads the exact
-STEP file.
+STEP file. The differences on the mold test parts, measured on the released 0.3.8:
+[moldability-plugin.md](../moldability-plugin.md#check-part-the-check-another-plugin-calls).
 
 ## Fix draft
 

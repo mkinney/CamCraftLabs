@@ -56,8 +56,8 @@ CamCraft는 각도마다 셋업을 하나씩 만들지 않습니다. 하나의 �
 
 ## 모델, 소재, 공작물 좌표계 오프셋
 
-1. **모델을 가져오십시오.** {{ <icon name="folder-open" /> }} **Model**을 클릭하고 `examples/models/first-4axis-part.obj`를 선택하십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
-2. **소재를 모델에 맞추십시오.** 리본에서 {{ <icon name="tree-stock" /> }} **Stock** 버튼을 클릭하십시오. **Box**를 선택하고 **Extra material**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
+1. **모델을 가져오십시오.** **File** > **Import model…**을 선택하고 `examples/models/first-4axis-part.obj`를 고르십시오. OBJ 파일에는 단위가 없으며 CamCraft는 그 숫자를 밀리미터로 읽습니다. Stock(소재) 페이지에 모델 크기 1.5 x 0.75 x 0.75 in가 표시됩니다. 환봉 축은 X축입니다. 자유단은 X 0에 있고 축은 Y 0, Z 0을 관통합니다.
+2. **소재를 모델에 맞추십시오.** **Setup** 그룹의 메뉴를 열고(버튼 아래에 있는 그룹 이름을 클릭) {{ <icon name="tree-stock" /> }} **Stock**을 선택하십시오. **Box**를 선택하고 **Extra material**을 0으로 설정한 다음 **Fit to Models**를 클릭하십시오. 이제 소재는 둥근 환봉이 딱 들어가는 상자가 됩니다. **Length (X)** 값은 1.5, **Width (Y)** 값은 0.75, **Height (Z)** 값은 0.75이고 **X center**는 -0.75, **Y center**는 0, **Z bottom**은 -0.375입니다. Cylinder 소재는 항상 Z 방향으로 서 있으므로 X 방향의 환봉이 될 수 없습니다. 상자는 이 가공에서 절삭하는 네 면에서 환봉에 닿습니다.
 3. **공작물 좌표계 오프셋을 확인하십시오.** {{ <icon name="tree-wcs" /> }} **Origin**을 클릭하십시오. **X origin**, **Y origin**, **Z origin**은 0으로 두십시오. 그러면 공작물 좌표계 오프셋 G54는 환봉의 자유단에서 A 중심선 위에 놓입니다.
 
 공작물 좌표계 오프셋은 A 중심선 위에 있어야 합니다. `tormach.cps`는 각 인덱스 절삭을 회전된 부품의 좌표계로 출력하며, 이는 G54 Y0과 Z0이 부품의 회전 중심선 위에 있을 때만 올바릅니다. 기계에서 다음과 같이 하십시오.
@@ -86,7 +86,7 @@ T1은 1/4 in 플랫 엔드밀입니다. 평평한 끝날로 각 얕은 평탄면
 
 ## 다섯 개의 작업
 
-각 작업은 **2D** 워크플로 탭의 {{ <icon name="op-slot" /> }} **Slot**으로, 입력한 두 점 사이를 지나는 하나의 직선 패스입니다. 아래 표의 각 행에 대해 다음과 같이 하십시오.
+각 작업은 리본의 **2D** 그룹에 있는 {{ <icon name="op-slot" /> }} **Slot**으로, 입력한 두 점 사이를 지나는 하나의 직선 패스입니다. 아래 표의 각 행에 대해 다음과 같이 하십시오.
 
 1. **Slot**을 추가하십시오. **Tool**을 설정하고 **Source**는 Stock(소재)으로 두십시오.
 2. **Rename**을 클릭하고 이름을 입력한 다음 **Apply name**을 선택하십시오.
@@ -311,4 +311,4 @@ microARC 4용 연속 4축 출력은 지원됩니다. PathPilot 시뮬레이터�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-4axis-part.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-4axis-part.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

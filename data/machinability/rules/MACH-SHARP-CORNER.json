@@ -16,8 +16,9 @@
       "trade_off": "The mating part must have an outside corner radius or a chamfer that clears it."
     },
     {
-      "fix": "Add a dog-bone relief at the corner, a small round cut that goes past the corner.",
-      "trade_off": "The relief shows on the part; it does not suit a sealing or a cosmetic face."
+      "fix": "Add a corner relief (also called a dogbone or Mickey Mouse ears): a small round cut that goes past the corner, so that a square part fits.",
+      "trade_off": "The relief can be seen and weakens a thin corner under load; it does not suit a sealing face.",
+      "first_when": "square_part"
     },
     {
       "fix": "Make the corner by EDM or broaching.",

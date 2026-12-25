@@ -92,7 +92,11 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
             let all = std::iter::once(ways).chain(hints);
             all.flat_map(|l| wrap(&l, WIDTH)).collect::<Vec<_>>()
         });
+    // Another way to make the part (CamCraftLabs#1296) comes before all that is about milling it.
+    let other = machinability::other_ways::lines(&a.other_ways);
+    let other = other.iter().flat_map(|l| wrap(l, WIDTH));
     std::iter::once(score)
+        .chain(other)
         .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
         .chain(hold)
         .collect()

@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1296 test part 'gusset': a gusset of 6 mm plate, one outline with three holes. Our own design.",
+  "commands": [
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Outline"}},
+    {"command": "sketch.line", "params": {"points": [[0, 0], [100, 0], [100, 20], [30, 80], [0, 80]], "closed": true}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 6, "name": "Gusset"}},
+    {"command": "solid.cylinder", "params": {"diameter": 9, "height": 8, "base": [15, 15, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 9, "height": 8, "base": [80, 12, -1], "name": "Hole 2", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 9, "height": 8, "base": [14, 65, -1], "name": "Hole 3", "operation": "cut"}}
+  ]
+}

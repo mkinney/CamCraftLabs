@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Ця сторінка — машинний переклад. Носій мови його ще не перевіряв. Якщо вона відрізняється від англійської сторінки, правильною є англійська.
 
-Ця сторінка є довідкою про **Probe** у групі **Drilling** стрічки [операцій](@/guide/operations/_index.md). Про самі вкладки та про те, що вибирається клацанням, див. ту сторінку; про те, що загалом означає відмова, див. [Як читати відмову](@/guide/reference/refusals.md).
+Ця сторінка є довідкою про **Probe** у групі **Probe** стрічки [операцій](@/guide/operations/_index.md). Про самі вкладки та про те, що вибирається клацанням, див. ту сторінку; про те, що загалом означає відмова, див. [Як читати відмову](@/guide/reference/refusals.md).
 
 Довжини задано в mm (у дюймовому документі — в дюймах), подачі — в mm/min (in/min).
 
@@ -81,4 +81,4 @@ aliases = ["guide/operations-probing/"]
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).

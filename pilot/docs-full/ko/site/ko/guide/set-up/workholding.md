@@ -64,6 +64,10 @@ MCP: `set_workholding_max_rpm`.
 
 CamCraft에는 진공 테이블이나 슬랫 모델이 없습니다. 라우터에서 평평한 시트를 가공할 때는 [Sheet job](@/guide/check-and-post/machines.md)에서 시트, Z 원점의 위치(시트 윗면 또는 스포일보드), 관통 절삭이 스포일보드 안으로 들어가도 되는 여유량, 클램프 안전 거리를 지정합니다. 고정구는 피해야 할 강재이므로 나사나 클램프는 가져온 고정구 또는 액세서리 고정구로 모델링할 수 있으며, 시트를 대신 잡아 주는 것은 없습니다.
 
+## 서로 위에 놓이는 고정구
+
+기계에서 블록이나 바이스는 그 아래에 있는 것 위에 놓입니다. 모델에서 부품 아래의 고정구와 그 밑의 고정구 사이에 틈이 보이면, 아래쪽 고정구가 기계에서는 모델보다 높이 있는 것이므로 절삭이 거기에 닿을 수 있습니다. 이 경우 포스트 프로세서 출력이 보류됩니다: "is modelled 2.000 mm over fixture ... and stands on nothing"(고정구 위에 틈을 두고 모델링되어 있으며 아무것도 딛고 있지 않음). **Issues**에도 같은 줄이 표시됩니다. **Place…**로 높이를 바로잡으십시오. 기계에도 그 틈이 있으면 **Gap is right**를 누르십시오. 이 응답은 이 거리에만 적용되며, 틈이 달라지면 다시 묻습니다. 메시의 면이 너무 많아 읽을 수 없으면, 메시지에 판정하지 못한 고정구의 이름이 각각 표시됩니다. 확인하기 전에 해당 높이를 기계와 비교하십시오. 가장 아래의 고정구는 기계 테이블 위에 놓이므로 응답이 필요 없습니다. 판에 매달려 있기만 한 핀, 볼트 또는 너트는 아무것도 받치지 않습니다. 이 경우 메시지에는 고정구가 그것 위에 "rests only on"(그 위에만 얹혀 있음), "which is not shown to stand"(그것이 딛고 서 있는지는 확인되지 않음)라고 표시됩니다. 평평하고 수평인 접촉만 인정됩니다. 환봉, V블록 또는 쐐기는 높이가 맞더라도 "touches ... on a line or a slope only"(선 또는 경사면에서만 접촉함)라고 표시되거나 거리가 표시됩니다. 기계와 비교한 후 **Gap is right**를 누르십시오. 아래가 떠 있는 클램프는 판정하지 않습니다. MCP: `confirm_fixture_gap`.
+
 ## 두 번째 셋업
 
 **Carry stock and WCS over**를 선택한 상태의 **New setup**은 소재와 공작물 좌표계 오프셋을 복사합니다. 다시 클램핑한 상태를 나타내려면 복사본을 다시 배치하십시오. 소재 소스가 이전 셋업에서 남은 형상인 셋업은 그 이어받은 바디를 기준으로 고정구를 읽습니다. 이전 셋업이 남겨 둔 재료 내부에 놓인 바이스 조나 클램프는 거부됩니다. 해당 셋업의 고정구가 이전 셋업에 대해 "stands inside the stock carried from"(이어받은 소재 내부에 있음) 상태라고 표시되므로, 고정구를 옮기거나 고정 방법을 다시 확인하십시오.
@@ -89,6 +93,7 @@ op 2용 소프트 조는 두 번째 셋업의 액세서리입니다. [Setups](@/
 | 고정구를 판정할 수 없음(열린 메시) | 고정구는 바운딩 박스로 판정되며, 이때 판정은 충돌 쪽으로 치우침 | 메시를 수리하거나, 바운딩 박스 판정을 그대로 받아들임 |
 | 부품 또는 소재 안에 고정구를 배치함 | 경고: 부품이 "would sit inside the fixture"(고정구 안에 놓이게 됨), 또는 소재가 "would sink into the fixture"(고정구 속으로 파고들게 됨) | 다시 배치하거나 다시 메이트 |
 | 이어받은 셋업의 소재 안에 척 조가 있음 | 고정구가 이전 셋업에 대해 "stands inside the stock carried from"(이어받은 소재 안에 있음) | 고정구를 옮김 |
+| 고정구가 틈 위에 떠 있게 모델링됨 | 고정구 "is modelled N mm over fixture ... and stands on nothing"(고정구 위에 틈을 두고 모델링되어 있으며 아무것도 딛고 있지 않음) | 높이를 바로잡거나 Issues에서 **Gap is right**를 누르십시오 |
 | 이전 셋업이 안착면 쪽을 정면 가공하기 전에 바이스를 맞춤 | "the stock that 'NAME' leaves starts N mm over its floor"('NAME'이 남기는 소재가 바닥면보다 N mm 위에서 시작함) | Issues의 해당 행에 있는 **Seat on the stock** |
 | 이전 작업이 최신 상태가 아닌 셋업에서 맞춤 실행 | 이전 셋업이 남기는 소재가 "is not known"(알 수 없음) | 해당 작업을 생성한 다음 다시 맞춤 |
 | 척 정격을 초과하는 G97 | "turns the work at N rpm (G97), over setup 'NAME''s workholding maximum of M rpm"(공작물 회전수가 해당 셋업의 공작물 고정 최대 회전수를 초과함) | 공구의 rpm을 낮추거나, 척의 실제 정격을 지정 |
@@ -102,4 +107,4 @@ CamCraft에는 소프트 조 가공과 심압대 센터를 위한 전용 모델�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Fworkholding.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Fworkholding.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

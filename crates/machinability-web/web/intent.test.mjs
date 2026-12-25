@@ -157,3 +157,11 @@ test("a hardened intent ticks the page's box and says so (CamCraftLabs#617)", ()
   assert.equal(intentNote(i, "Tool steel O1"), "It was checked with its machining intent, now in the settings above: Tool steel O1, hardened after machining.");
   assert.match(checkIntent({ hardened: "yes" }).error, /hardened is not true or false/);
 });
+
+test("an intent with something square ticks the page's box and says so (CamCraftLabs#1285)", () => {
+  const i = { material: "aluminum-6061", square_fit: true };
+  assert.deepEqual(checkIntent(i), { intent: i });
+  assert.equal(pageSettings(i).squareFit, true);
+  assert.equal(intentNote(i, "Aluminium 6061"), "It was checked with its machining intent, now in the settings above: Aluminium 6061, something square goes into its pockets.");
+  assert.match(checkIntent({ square_fit: "yes" }).error, /square_fit is not true or false/);
+});

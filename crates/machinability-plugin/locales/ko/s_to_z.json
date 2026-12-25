@@ -15,6 +15,7 @@
   "status.jaws": "{side}에 {kind} 조를 그렸습니다. 가려진 면: {faces}. 물림 높이 {height} mm, 길이 {length} mm.",
   "status.no_faces": "SolidCraft가 이 행의 면을 찾지 못했습니다. 위치들이 면을 이름으로 표시합니다.",
   "status.no_fix": "선택한 지적 사항에 자동 수정이 없습니다({reason}). 제안된 변경은 지적 사항 목록 위에 있습니다.",
+  "status.not_drawn": "그리지 않았습니다. 설계는 그대로입니다. {problem} {todo}",
   "status.not_fixed": "수정하지 않았습니다. 설계는 그대로입니다. {problem} {todo}",
   "status.not_rated": "평가하지 않았습니다: 평가가 끝나지 않았습니다.",
   "status.not_rated_yet": "이 설계는 아직 평가하지 않았습니다. 이 패널 맨 위에서 다시 평가를 누르세요.",
