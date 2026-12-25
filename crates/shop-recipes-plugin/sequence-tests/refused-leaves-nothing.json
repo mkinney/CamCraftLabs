@@ -1,0 +1,8 @@
+{
+  "description": "A hinge that would not turn as far as asked is refused in plain words.",
+  "design": "empty.sc",
+  "steps": [
+    {"entry": "hinge", "params": {"length": "60 mm", "width": "30 mm", "thickness": "2 mm", "pin": "5 mm", "opening": 270},
+     "expect_error": "Type that angle or a smaller one"}
+  ]
+}

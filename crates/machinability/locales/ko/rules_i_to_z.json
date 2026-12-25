@@ -144,6 +144,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "볼트보다 무른 재질에서는 짧은 탭 나사의 나사산이 볼트가 부러지기 전에 뭉개지고, 작업장에서 이를 고칠 수 없습니다. 강 볼트에 필요한 나사 길이는 경화 강이나 고강도 청동에서 직경의 약 1 x, 강이나 주철에서 약 1.5 x, 알루미늄이나 마그네슘에서 약 1.5 x + 1.6 mm입니다. 나사가 약 1.5 x보다 길면, 더 큰 탭 드릴로 만든 50~55 % 나사도 충분히 강합니다. 플라스틱, 목재, 복합재는 검사하지 않습니다.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "블라인드 홀은 나사보다 적어도 5 피치 더 깊게 드릴링하여, 플러그 탭으로 나사를 끝까지 낼 수 있게 하십시오.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "홀이 더 깊어집니다.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "홀을 완전히 관통시킬 수 있습니까? 그러면 탭이 들어갈 공간이 생기고 칩이 아래로 떨어집니다.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "홀이 더 이상 밀봉되지 않고 반대쪽에 드러납니다. 셋업에는 드릴과 탭이 나올 공간이 홀 아래에 필요합니다.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "ISO 미터식 보통 나사, 또는 UNC나 UNF 치수를 사용하고, 나사 깊이는 직경의 약 1.5~2배로 하십시오.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "맞물리는 나사가 맞는지 확인하십시오.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "스레드 밀로 나사를 밀링하십시오.",

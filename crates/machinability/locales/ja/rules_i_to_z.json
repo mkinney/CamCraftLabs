@@ -144,6 +144,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "ねじより軟らかい材質では、タップ加工した短いねじは、ねじが折れる前にねじ山がつぶれ、工場では修正できません。鋼のねじに必要なねじ長さは、焼入れ鋼または高強度の青銅では直径の約 1 x、鋼または鋳鉄では約 1.5 x、アルミニウムまたはマグネシウムでは約 1.5 x + 1.6 mm です。ねじ長さが約 1.5 x を超えれば、大きめの下穴ドリルによる 50～55 % のねじでも十分な強度があります。プラスチック、木材、複合材はチェックしません。",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "中タップで仕上げられるように、止まり穴はねじより少なくとも 5 ピッチ深くドリルで加工します。",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "穴が深くなります。",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "穴を貫通させられますか？ そうすればタップに余裕ができ、切粉は下に落ちます。",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "穴は密閉できなくなり、反対側に現れます。段取りでは穴の下にドリルとタップのための隙間が必要です。",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "ISOメートル並目、UNC、UNF のいずれかのサイズを使い、ねじ深さは直径の約 1.5～2 倍にします。",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "相手ねじとのはめあいを確認してください。",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "ねじフライスでねじをフライス加工します。",

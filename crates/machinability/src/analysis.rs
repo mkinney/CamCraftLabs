@@ -10,7 +10,7 @@ use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
-    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, sheet,
+    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii, sheet,
     sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
@@ -122,7 +122,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
-    hits.extend(corners::radii(&rules, brep, s));
+    let round = radii::check(&rules, brep, &mesh, &acc, &set, s);
+    hits.extend(round.hits);
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
@@ -204,7 +205,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
-    hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(tapped::check(&rules, (brep, &mesh), s, &tapped, &mat)?);
     hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
@@ -226,7 +227,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         specs::cite(&mut hits, m);
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
-    crate::advice::add(&rules, brep, &mesh, s, &mut hits);
+    crate::advice::add(&rules, brep, &mesh, s, &round.floor, &mut hits);
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
@@ -314,7 +315,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material_factor: factor,
         coolant: s.coolant,
         deductions,
-        tools: cham.tools,
+        tools: round.tools.into_iter().chain(cham.tools).collect(),
         problems,
         report: Report::new(found),
         marks,

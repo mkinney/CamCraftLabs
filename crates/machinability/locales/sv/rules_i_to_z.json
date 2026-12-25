@@ -144,6 +144,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "I ett material som är mjukare än skruven dras en kort gänga skuren med gängtapp sönder innan skruven går av, och det kan verkstaden inte åtgärda. En stålskruv behöver en gänglängd på cirka 1 x sin diameter i härdat stål eller höghållfast brons, cirka 1.5 x i stål eller gjutjärn och cirka 1.5 x + 1.6 mm i aluminium eller magnesium. När gängan är längre än cirka 1.5 x är en 50 till 55 % gänga från en större borr för gänghål tillräckligt stark. Plast, trä och kompositer kontrolleras inte.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Borra ett bottenhål minst 5 gängstigningar djupare än gängan, så att en mellantapp kan färdigbearbeta den.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "Ett djupare hål.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "Kan hålet gå rakt igenom? Då får gängtappen plats, och spånen faller ut nedtill.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "Hålet tätar inte längre och syns på andra sidan; uppspänningen behöver plats under det för borren och gängtappen.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Använd en grov metrisk ISO-gänga eller en UNC- eller UNF-storlek, med ett gängdjup på cirka 1.5 till 2 diametrar.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Kontrollera att motskruven får rätt passning.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "Fräs gängan med ett verktyg för gängfräsning.",

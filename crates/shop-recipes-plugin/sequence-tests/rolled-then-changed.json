@@ -1,0 +1,15 @@
+{
+  "description": "A rolled hinge is drawn, checked and written to a page. A longer pin axis typed later in the parameters rebuilds it, and it still turns without touching.",
+  "design": "empty.sc",
+  "steps": [
+    {"entry": "hinge", "params": {"length": "60 mm", "width": "30 mm", "thickness": "2 mm", "pin": "5 mm"},
+     "expect": {"page": "hinge-recipe.html"}},
+    {"command": "parameters.change", "params": {"name": "hinge_length", "expression": "90 mm"}},
+    {"command": "parameters.change", "params": {"name": "hinge_angle", "expression": "0 deg"}},
+    {"command": "inspect.clearance", "params": {"pairs": [["Leaf A", "Leaf B"]], "clearance": 0.4, "min_volume": 0},
+     "expect": {"overlaps": [], "near": [], "bodies": 2}}
+  ],
+  "page": {"name": "hinge-recipe.html",
+           "in_order": ["<!DOCTYPE html>", "What can hurt you", "Nobody has made this hinge", "Sizes", "Tools",
+                        "How to make it", "side by side", "Checked on the drawing", "Nothing touches", "Sources"]}
+}

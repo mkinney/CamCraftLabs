@@ -53,8 +53,21 @@ const ALIGN: f64 = 0.9998;
 /// Adds the fixes whose condition is met. The places of one problem are one card, which shows the
 /// fixes of its first place, so a condition that one place meets counts for all of them; but
 /// [`FOR_ALL`] are said only when they are right for each of them.
-pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hit]) {
+/// `floor`: the faces of the rounds that are floor edges, which get no advice for a corner.
+pub fn add(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    s: &Settings,
+    floor: &[usize],
+    hits: &mut [Hit],
+) {
     let groups = cyl::groups(brep);
+    let corners = |h: &Hit| -> Vec<&CylGroup> {
+        let mut all = of(&groups, h);
+        all.retain(|g| !g.faces.iter().any(|f| floor.contains(f)));
+        all
+    };
     let first_harden = (0..hits.len())
         .filter(|&i| hits[i].finding.rule_id == harden::RULE)
         .min_by_key(|&i| hits[i].finding.severity);
@@ -63,7 +76,7 @@ pub fn add(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, hits: &mut [Hi
         .iter()
         .enumerate()
         .map(|(i, h)| match h.finding.rule_id.as_str() {
-            "MACH-DEEP-RADIUS" => corner(brep, mesh, s, &of(&groups, h)),
+            "MACH-DEEP-RADIUS" => corner(brep, mesh, s, &corners(h)),
             "MACH-HOLE-SIZE" if of(&groups, h).iter().any(|g| holes::is_blind(brep, g)) => {
                 vec![BLIND_HOLE]
             }
