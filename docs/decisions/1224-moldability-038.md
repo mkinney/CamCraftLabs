@@ -1,6 +1,6 @@
 ---
 issue: 1224
-summary: "Moldability 0.3.8 (patch: the default parting plane goes up on round parts with a hole or a recess, no false strip finding on rounded ends, main walls found again behind a taper, whole boss heights, no new SolidCraft permission)"
+summary: "Moldability 0.3.8 (patch: the check-part entry for other plugins, the default parting plane goes up on round parts with a hole or a recess, no false strip finding on rounded ends, main walls found again behind a taper, whole boss heights, no new SolidCraft permission)"
 ---
 
 ## CamCraftLabs#1224 - Moldability 0.3.8
@@ -25,9 +25,18 @@ mesh is not the one of the crate's tests, and these faults stay:
 CamCraftLabs#1053 is in the 0.3.7 download, because it was merged before the release commit, but not in
 its notes. This section names it and says so.
 
+**Fragments.** CamCraftLabs#1228 (`check-part`) merged into main before the release merge commit, so the
+0.3.8 download holds it. Its entry is in the 0.3.8 section and its `changelog.d` fragment is gone, so the
+next release does not announce it as new. The built `plugin.json` then differs from the published v0.3.7
+zip in `version`, in the entry `check-part` and in the command `model.mesh`; the permissions are the same,
+checked with SolidCraft 0.68.0 on the merged manifest. The plugin's other fragment
+(`1085-fixture-bodies`, CamCraftLabs#1085) merged after the release commit and waits for the next release.
+
 **Dropped.** From the notes: the commands `mold air` and `mold stretch` (CamCraftLabs#961,
 CamCraftLabs#970), which are not in the panel; the texts of CamCraftLabs#1107, because the panel and the
 findings look the same; CamCraftLabs#1177, a fault of CamCraftLabs#1053 that no part of the comparison
-showed in 0.3.7. The plugin had no fragments of its own; the mold crate's fragments stay for its fold-in.
+showed in 0.3.7; the wheel rim entry of CamCraftLabs#1183 and CamCraftLabs#1194, after the audit
+of the release (CamCraftLabs#1224), because no sweep showed a change a user can see
+(docs/decisions/1224-notes-audit.md). The mold crate's fragments stay for its fold-in.
 
 **Why.** `publish.py` refuses a tag that is not the manifest's version, so the version changes on main first.
