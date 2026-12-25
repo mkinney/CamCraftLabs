@@ -52,6 +52,8 @@ pub struct Pair {
     ends: [f64; 2],
     /// Where they lie opposite each other.
     meet: Overlap,
+    /// They share more than a line that rounding makes a little wider (CamCraftLabs#1201).
+    opposite: bool,
     /// What lies between them there, once it is `measured`.
     between: Between,
     /// The height that the jaws touch, without the gaps, on these two faces and on those near them in
@@ -90,11 +92,9 @@ impl Pair {
         let level = |q: &&Pair| {
             let ends = turn(q, q.ends);
             let planes = (0..2).all(|i| (ends[i] - self.ends[i]).abs() < TOL);
-            dot(self.normal, q.normal).abs() > ALIGN && planes && q.meet.area > 0.0
+            dot(self.normal, q.normal).abs() > ALIGN && planes
         };
-        // Two faces that do not lie opposite each other touch nothing.
-        let own = all.iter().filter(|_| self.meet.area > 0.0);
-        let lands: Vec<&Pair> = own.filter(level).collect();
+        let lands: Vec<&Pair> = all.iter().filter(level).collect();
         let ups = lands.iter().map(|q| q.meet.up).collect();
         let ([from, to], high) = reach(ups, self.meet.up, self.gap);
         let (mut area, mut air, mut unbroken) = (0.0, 0.0, 0.0);
@@ -218,11 +218,11 @@ impl Weighed<'_> {
 /// with no part of the part beside the jaws in that band (the part does not overhang them), and
 /// none of the faces `later`, which later setups cut. Of all such pairs the one that needs the
 /// smallest opening, and of equal ones the one with the most contact: the one a machinist closes the
-/// vise on (CamCraftLabs#1084). Two faces that share no area are no pair (CamCraftLabs#1201). A small pair, such as the top of a boss or a rib and the underside
-/// of its plate, gives way to one with more contact. A pair low on the part gives way to one that does
-/// not fit `vise`, or is cut later, only for much more contact: the jaws can close on it. Contact counts
-/// as far as there is material behind it, and two thin walls with air between them are left out when this
-/// vise takes a firm pair.
+/// vise on (CamCraftLabs#1084). Two faces that share no area are no pair (CamCraftLabs#1201). A small
+/// pair, such as the top of a boss or a rib and the underside of its plate, gives way to one with more
+/// contact. A pair low on the part gives way to one that does not fit `vise`, or is cut later, only for
+/// much more contact: the jaws can close on it. Contact counts as far as there is material behind it,
+/// and two thin walls with air between them are left out when this vise takes a firm pair.
 pub fn narrowest_pair(
     brep: &Brep,
     d: V,
@@ -292,6 +292,28 @@ pub fn narrowest_pair(
     })
 }
 
+/// How far the jaws open at least to hold the stock that is still on the part, when no pair is finished:
+/// the closest two faces that this setup leaves and that a later one cuts. The jaws close on the block
+/// and not on these faces, so the two need not lie opposite each other (CamCraftLabs#1201). The plan's
+/// line and the advice both ask this, so they agree.
+pub fn stock_gap(
+    brep: &Brep,
+    d: V,
+    (cut, later): (&[usize], &[usize]),
+    grip: f64,
+    vise: f64,
+) -> Option<f64> {
+    if let Some(p) = narrowest_pair(brep, d, (cut, &[]), grip, vise) {
+        return Some(p.gap);
+    }
+    if too_low(brep, d, cut, grip) {
+        return None;
+    }
+    let all = facing(brep, d, cut, grip).into_iter();
+    let still = all.filter(|p| p.faces.iter().any(|f| later.contains(f)));
+    still.map(|p| p.gap).min_by(f64::total_cmp)
+}
+
 /// A small pair needs a smaller opening than `held`, the one that `narrowest_pair` found: it gave way.
 pub fn gave_way(brep: &Brep, d: V, taken: &[usize], grip: f64, held: Option<&Pair>) -> bool {
     let small = |p: &Pair| held.is_none_or(|h| p.gap < h.gap - TOL);
@@ -306,6 +328,13 @@ pub fn too_low(brep: &Brep, d: V, cut: &[usize], grip: f64) -> bool {
 
 /// Every pair of uncut plane faces that stand along the tool and that the jaws can close on.
 pub fn every(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Vec<Pair> {
+    let mut all = facing(brep, d, cut, grip);
+    all.retain(|p| p.opposite);
+    all
+}
+
+/// The same, with the pairs whose faces do not lie opposite each other: only the boxes round them do.
+fn facing(brep: &Brep, d: V, cut: &[usize], grip: f64) -> Vec<Pair> {
     let sides: Vec<&Face> = planes(brep)
         .filter(|f| dot(f.normal, d).abs() < 1.0 - ALIGN && !cut.contains(&f.id))
         .collect();
@@ -338,9 +367,10 @@ fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> 
         return None;
     }
     let meet = overlap(a, b, (along, d), foot + ta - tb);
-    // Two faces that share no area do not lie opposite each other: the jaws would press on air
-    // between them (CamCraftLabs#1201), so they are no pair at all.
-    (meet.area > 0.0).then(|| Pair {
+    // Faces that touch along a line share a strip of rounding error when the part is turned: a strip
+    // thinner than `TOL` round the band is no area.
+    let opposite = meet.area > TOL * (h1 - h0 + l1 - l0);
+    Some(Pair {
         faces: [a.id, b.id],
         gap: ta - tb,
         normal: a.normal,
@@ -348,6 +378,7 @@ fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> 
         between: Between::default(),
         high: meet.up[1] - meet.up[0],
         meet,
+        opposite,
     })
 }
 

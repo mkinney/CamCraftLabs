@@ -1,47 +1,49 @@
 ---
 issue: 1201
-summary: "Two faces that share no area are no vise pair: the pair is dropped where it is built, so the plan's line and the advice drop it together and MACH-HOLD may be added"
+summary: "Two faces that share no area, or only touch along a line, are no vise pair; while a later setup still cuts one of them the stock holds the part. MACH-HOLD may be added"
 ---
 
 ## CamCraftLabs#1201 - a vise pair must share area
 
-**Decided.** Two plane faces whose overlap area is zero are not a pair at all: `pair::pair`
-(the one place a `Pair` is built) drops them, so `every`, `narrowest_pair`, `gave_way`, the
-plan's `hold` and the hold-ways advice all stop offering them together. The plan's line and
-the advice therefore agree by construction, and a setup that was held only by such a pair
-becomes `Hold::None`: MACH-HOLD fires for it, and when no setup of the plan is held the
-finding is `WillFail` ("cannot be made as designed") instead of `Costly`. The reason text
-`holdways.shared.none` ("0 mm² (they do not lie opposite each other)") and its eight locale
-entries are removed: no pair reaches the advice with zero area, so the message is unreachable.
+**Decided.** Jaws close only on two plane faces that lie opposite each other. `pair::every`, and
+with it `narrowest_pair`, `gave_way`, the plan's `hold`, the advice and the drawn jaws, leaves out
+two faces whose common area is no more than a strip of `TOL` (0.001 mm) round the band that they
+share. A setup that was held only by such a pair becomes `Hold::None`, and MACH-HOLD fires for it:
+`WillFail` when no setup of the plan is held, else `Costly`.
 
-**Why.** The issue's part `tray971_low` offered a vise on faces 4 and 8 from the sides with the
-stock faces cut: the bottom pad (face 4, z 0) lies under the hole of the top rim (face 8, z 20),
-so the two faces share no area and the jaws would press on air between them, twisting the part.
-The pair passed the geometric gates because they compare the *boxes* round the faces (the pad's
-box is inside the rim's), and only the reason admitted the 0 mm². Fixing it where the pair is
-built keeps the plan's line, the advice and MACH-HOLD on one answer: the issue's "why it is not
-a small fix" is exactly that a advice-only drop would leave the line naming the pair. The
-contact machinery already treated a zero-area pair as touching nothing (`Pair::contact` skips
-them), so nothing that counted on such a pair loses information; the score change is the
-finding MACH-HOLD, which the issue accepts ("`MACH-HOLD` can be added, and the score changes").
+Whether the stock can still be gripped is another question, with one answer for the plan's line and
+the advice: `pair::stock_gap`. While a later setup cuts one of the two faces, the jaws close on the
+block and not on the finished faces, so these need not lie opposite each other. The setup is then
+`Hold::Stock`, the advice is `raw_stock`, and there is no MACH-HOLD finding.
 
-On the 109 stored brep parts of `data/machinability/parts` and `data/mold/test-parts`, from the
-top, from the six sides, from +x, from the four sides, from the four sides with the stock faces
-cut, and from the six sides with the stock faces cut (654 runs), the only change is the issue's
-own case: `tray971_low` from the four sides with the stock faces cut, where the back setup loses
-`Vise { faces: [4, 8] }`, MACH-HOLD goes from one `Costly` to two `WillFail` (no setup of the
-plan is held any more), and the score goes from 10 to 6.3. No finding main gives is lost.
+The reason text `holdways.shared.none` ("0 mm² (they do not lie opposite each other)") and its
+entries in the nine locales are removed: no pair with zero area reaches the advice.
 
-**Dropped.** Dropping the pair only in the advice (`holdgeo`): the plan's line would still name
-faces 4 and 8, and the issue asks for the line and the advice to agree. Dropping it only in
-`plan::hold_before`: the advice and MACH-HOLD would still count the pair. Keeping the
-`holdways.shared.none` message as a guard: unreachable after the fix, and a dead text in eight
-locale files. A new `Hold` kind for soft jaws or stock: the plan's `Hold` models the ways that
-count for MACH-HOLD (vise, wide vise, stock, seat); the advice already offers `stock_left` and
-`soft_jaws` for this setup, and widening `Hold` would change MACH-HOLD's meaning beyond the
-issue.
+**Why.** From the four sides with the stock faces cut, `tray971_low` was offered a vise on faces 4
+and 8. The bottom pad (face 4) lies under the hole of the top rim (face 8), so the jaws would press
+on air and twist the part. The pair passed because the checks compare the boxes round the faces.
 
-**Cost to change.** A future rule that wants faces that face apart but share no area (for
-example a strap clamp across two offset faces) would need its own pair notion; `Pair` stays
-"the faces the jaws close on". Re-adding the message means adding the key back to the English
-text and the eight locales.
+The two faces touch along a line. With the exact test `area > 0`, rounding brought the vise back when
+the part was turned (areas of about 1e-13 mm²), so the limit is a strip of the tolerance that the
+other checks of the pair use.
+
+With the sides before the top and the bottom, the back of the same tray is cut first, and later
+setups cut faces 4 and 8. Leaving the pair out there too gave a false MACH-HOLD, against the advice
+that the raw stock holds the part.
+
+All 181 stored B-rep parts of `data/`, from nine sets of sides, with and without the stock faces cut,
+for vises of 60 and 101.6 mm (6516 runs), give the same analysis as `main`, but for one setup, at
+both vise widths: the back of `tray971_low` from the four sides with the stock faces cut. It goes from
+`Vise { faces: [4, 8] }` to `Hold::None` and from the advice `vise` to `soft_jaws`. MACH-HOLD is
+added for it, the one of the right setup goes from `Costly` to `WillFail`, because no setup of the
+plan is held any more, and the score goes from 10 to 6.3. No other finding changes.
+
+**Dropped.** Leaving the pair out only in the advice: the plan's line would still name the faces.
+Only in `plan::hold_before`: the advice would still name them. Asking for a larger shared area, such
+as `min_grip` squared: that is a rule about how good a grip is, which the choice between the pairs
+answers, and it would change parts that the issue does not name. A new `Hold` kind for soft jaws: it
+would change what MACH-HOLD counts, beyond the issue.
+
+**Cost to change.** The limit is one line in `pair::pair`. A rule that wants faces which face apart
+but share no area (a strap clamp across two offset faces) can start from `pair::facing`. The removed
+text would have to come back in English and in the nine locales.
