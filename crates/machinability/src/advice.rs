@@ -30,7 +30,8 @@ pub const CONDITIONS: &[&str] = &[
 pub const WALLED_CORNER: &str = "walled_corner";
 /// MACH-DEEP-RADIUS: the corner goes right through, so a cutter reaches it from both sides.
 pub const OPEN_BOTH_ENDS: &str = "open_both_ends";
-/// MACH-HOLE-SIZE: the hole is blind.
+/// MACH-HOLE-SIZE: a face closes an end of the hole, so the hole is proved blind
+/// (CamCraftLabs#1290: a through hole whose open ends the file does not prove gets no pin advice).
 pub const BLIND_HOLE: &str = "blind_hole";
 /// MACH-HARDEN: the first finding of the rule, on a part that has a hole.
 pub const BEFORE_HARDENING: &str = "before_hardening";
@@ -77,7 +78,11 @@ pub fn add(
         .enumerate()
         .map(|(i, h)| match h.finding.rule_id.as_str() {
             "MACH-DEEP-RADIUS" => corner(brep, mesh, s, &corners(h)),
-            "MACH-HOLE-SIZE" if of(&groups, h).iter().any(|g| holes::is_blind(brep, g)) => {
+            "MACH-HOLE-SIZE"
+                if of(&groups, h)
+                    .iter()
+                    .any(|g| holes::has_closed_end(brep, g)) =>
+            {
                 vec![BLIND_HOLE]
             }
             harden::RULE if Some(i) == first_harden && groups.iter().any(CylGroup::is_hole) => {

@@ -5,7 +5,8 @@ docs/user-guide, and the full guide has the same pages at /docs/guide/<lang>/use
 split its readers and its reports, so the old address holds a small page that sends the browser on (`http-equiv=refresh`,
 HTML Living Standard: it needs no script and no rule of the server) and has a link to the new address.
 
-The contents of a language and of the pilot go on too, once each page below them does.
+The contents of a language and of the pilot go on too, once each page below them does. Each of these pages says in its
+language and in English that the translation is not natively reviewed (CamCraftLabs#1346).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_full_lib as fl  # noqa: E402
 import docs_full_parts as fp  # noqa: E402
 import docs_lib as dl  # noqa: E402
+import docs_reviewed as rv  # noqa: E402
 
 OLD = f"{dl.SITE}/{dl.CAMCRAFT.name}"  # /docs/camcraft/
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]*)">')
@@ -38,17 +40,24 @@ def old_site(pg: fl.FullPage) -> str:
     return dl.site_dir(dl.CAMCRAFT, pg.lang, pg.path)
 
 
-def page(lang: str, title: str, english: str, banner: str, notice: str, old: str, new: str, commit: str) -> str:
-    """The page at OLD that sends the browser to NEW. LANG: the language of TITLE and NOTICE."""
+def page(lang: str, title: str, english: str, banner: str, review: list[tuple[str, str]], old: str, new: str, commit: str) -> str:
+    """The page at OLD that sends the browser to NEW. LANG: the language of TITLE. REVIEW: (language, "not natively
+    reviewed" in it); none when a native speaker has reviewed all of it."""
     href = escape(dl.relative(f"{new}/", old))
-    review = f'<p class="docs-full-review" lang="{lang}">{escape(notice)}</p>\n' if notice else ""
+    lines = "".join(f'<p class="docs-full-review" lang="{tag}">{escape(words)}</p>\n' for tag, words in review)
     html = "\n".join([
-        banner, fp.unofficial(commit), f'<h1>{escape(title)}</h1>\n{review}<p lang="en">This page is now a part of the '
+        banner, fp.unofficial(commit), f'<h1>{escape(title)}</h1>\n{lines}<p lang="en">This page is now a part of the '
         f'full CamCraft guide:</p>\n<p class="docs-big"><a href="{href}">{escape(title)}</a></p>',
         f'<footer class="docs-suggest"><p>{fp.dl_footer(f"moved page {old}", commit)}</p></footer>'])
     text = fp.shell(lang, f"{title} (moved)", english, old, html)
     return text.replace('<meta name="robots"', f'<meta http-equiv="refresh" content="0; url={href}">\n'
                                                '<meta name="robots"', 1)
+
+
+def review(lang: str, pages: list[fl.FullPage], english: str) -> list[tuple[str, str]]:
+    """The line of a page in LANG that stands for PAGES, in LANG and in ENGLISH; none when no page has the notice."""
+    notice = next((pg.notice for pg in pages if pg.notice), "")
+    return [(lang, notice), ("en", english)] if notice else []
 
 
 def forward(out: Path, pages: list[fl.FullPage], commit: str) -> set[str]:
@@ -60,18 +69,22 @@ def forward(out: Path, pages: list[fl.FullPage], commit: str) -> set[str]:
     for pg in pages:
         site = old_site(pg)
         if pg.part == "user-guide" and site in old:
-            dl.write(out, site, page(pg.lang, pg.title, pg.english, dl.banner_html(pg.banner, [pg.lang], site),
-                                     pg.notice, site, pg.site, commit))
+            html = page(pg.lang, pg.title, pg.english, dl.banner_html(pg.banner, [pg.lang], site),
+                        review(pg.lang, [pg], fl.NOTICE_EN), site, pg.site, commit)
+            dl.write(out, site, rv.mark(html, pg.reviewed))
             moved.add(site)
     langs = [lang for lang in dl.LANGS if f"{OLD}/{lang}" in old]
     for lang in langs:
         site = f"{OLD}/{lang}"
         if all(s in moved for s in old if s.startswith(site + "/")):
-            dl.write(out, site, page(lang, f"CamCraft: {dl.LANGS[lang]}", fl.REPO, fp.home_banner(pages, [lang], site), "",
-                                     site, f"{fl.SITE}/{lang}", commit))
+            mine = [pg for pg in pages if pg.lang == lang]
+            html = page(lang, f"CamCraft: {dl.LANGS[lang]}", fl.REPO, fp.home_banner(pages, [lang], site),
+                        review(lang, mine, f"Machine translated. {fp.review(mine)}"), site, f"{fl.SITE}/{lang}", commit)
+            dl.write(out, site, rv.mark(html, all(pg.reviewed for pg in mine)))
             moved.add(site)
     if langs and all(f"{OLD}/{lang}" in moved for lang in langs):
-        dl.write(out, OLD, page("en", "The CamCraft guide", fl.REPO, fp.home_banner(pages, [], OLD), "", OLD, fl.SITE, commit))
+        dl.write(out, OLD, page("en", "The CamCraft guide", fl.REPO, fp.home_banner(pages, [], OLD),
+                                [("en", f"Machine translated. {fp.review(pages)}")], OLD, fl.SITE, commit))
         moved.add(OLD)
     return moved
 

@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_report as dr  # noqa: E402
+import docs_reviewed as rv  # noqa: E402
 import suggest  # noqa: E402
 
 SITE = dl.SITE
@@ -248,7 +249,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS, gh
               for lang in langs_of[p.name]}
     for pg in pages:
         links = dr.Links(pg, parsed[id(pg)][1], memory[pg.project.name, pg.lang])
-        dl.write(out, pg.site, translated(pg, parsed, by_key, commit, links))
+        dl.write(out, pg.site, rv.mark(translated(pg, parsed, by_key, commit, links), rv.complete(links.segments)))
         written.append(pg.site)
         state = states[pg.project.name, pg.lang]
         state.pages += 1
