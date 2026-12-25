@@ -11,7 +11,7 @@ mod shapes;
 use cells::{at, joined};
 use common::data;
 use machinability::brep::Brep;
-use machinability::geom::{V, dot};
+use machinability::geom::{Mesh, V, dot};
 use machinability::plan::{Hold, hold, hold_before};
 use machinability::{Analysis, Settings, analyze, reader};
 
@@ -115,7 +115,7 @@ fn a_low_step_along_the_part_is_gripped() {
     let b = joined(&step);
     // Also with the step on top: the plate lies wide enough for its height.
     for d in [TOP, [0.0, 0.0, -1.0]] {
-        let held = hold(&b, d, &[], 3.0, 101.6);
+        let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
         assert!(vise_along(&b, &held, Y), "{d:?}: {held:?}");
     }
 }
@@ -144,7 +144,7 @@ fn a_rib_across_the_plate_is_no_place_for_the_jaws() {
                 let plate = joined(&[at((x, y, h), (0.0, 0.0, 0.0)), rib]);
                 for (i, b) in orders(&plate).iter().enumerate() {
                     for d in ENDS {
-                        let held = hold(b, d, &[], 3.0, 101.6);
+                        let held = hold(b, &Mesh::from_brep(b), d, &[], 3.0, 101.6);
                         let what = format!("{x} x {y} x {h}, {wide}, {flange}, {d:?}, {i}");
                         assert!(vise_along(b, &held, Y), "{what}: {held:?}");
                         setups += 1;
@@ -161,7 +161,7 @@ fn a_rib_across_the_plate_is_no_place_for_the_jaws() {
 fn a_rib_does_not_come_back_for_a_small_vise() {
     let plate = at((150.0, 120.0, 15.0), (0.0, 0.0, 0.0));
     let b = joined(&[plate, at((6.0, 120.0, 25.0), (0.0, 0.0, 0.0))]);
-    let wide = hold(&b, ENDS[0], &[], 3.0, 101.6);
+    let wide = hold(&b, &Mesh::from_brep(&b), ENDS[0], &[], 3.0, 101.6);
     let opens = |gap: f64| (gap - 120.0).abs() < 1e-6;
     assert!(
         matches!(wide, Hold::WideVise { gap, .. } if opens(gap)),
@@ -169,12 +169,12 @@ fn a_rib_does_not_come_back_for_a_small_vise() {
     );
     let long = |f: &&machinability::brep::Face| dot(f.normal, Y).abs() > 0.999;
     let sides: Vec<usize> = b.faces.iter().filter(long).map(|f| f.id).collect();
-    let first = hold_before(&b, ENDS[0], (&[], &sides), 3.0, 150.0);
+    let first = hold_before(&b, &Mesh::from_brep(&b), ENDS[0], (&[], &sides), 3.0, 150.0);
     assert_eq!(first, Hold::Stock);
     // Nor does a rib that runs up the plate: the jaws touch 4 or 14 of the 120 mm.
     for rib in [4.0, 14.0] {
         let b = joined(&[plate, at((150.0, rib, 25.0), (0.0, 0.0, 0.0))]);
-        let wide = hold(&b, ENDS[0], &[], 3.0, 101.6);
+        let wide = hold(&b, &Mesh::from_brep(&b), ENDS[0], &[], 3.0, 101.6);
         assert!(
             matches!(wide, Hold::WideVise { gap, .. } if opens(gap)),
             "{rib}: {wide:?}"

@@ -105,10 +105,13 @@ def _plain(text, marks, digits):
 
 
 def word(text):
-    """The word as it may stand in a data cell, or '' when it may not: too long, an address, markup, a formula, a sentence."""
+    """The word as it may stand in a data cell, or '' when it may not: too long, an address, markup, a formula, a sentence.
+    One full stop at the end is the end of the reader's sentence, not part of the word: `nyttord.` gives `nyttord`."""
     text = _plain(text, MARKS, 6)
+    if text.endswith('.') and not text.endswith('..'):
+        text = text[:-1].rstrip()
     dotted = re.search(r'\w\.\w{2,}', text)  # www.example.com
-    return '' if len(text) > WORD_MAX or dotted or text.endswith('.') else text
+    return '' if not text or text.endswith('.') or len(text) > WORD_MAX or dotted else text
 
 
 def name(text):

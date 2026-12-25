@@ -1,0 +1,40 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), the open pages and documents cited by zh-CN-web.tsv and zh-CN-web-rejected.tsv, with the licence as each states it; citations only.
+id	kind	language	citation	url	licence	read
+ZH-BUAA	article	zh-CN	航空学报编辑部. 含孤岛型腔铣削加工的螺旋刀轨生成算法. 2015-05-08	https://hkxb.buaa.edu.cn/CN/abstract/article/1000-6893/16013	版权所有 © 航空学报编辑部	2026-12-24
+ZH-CATOCNC	web	zh-CN	巨冈精工（广东）股份有限公司. A15L五轴卧式摇篮加工中心	https://www.catocnc.com/products_details/10.html	not stated	2026-12-24
+ZH-CIMTSHOW	article	zh-CN	中国机床工具工业协会. CIMT2023部分电加工类机床展品评述. 2023-07-24	http://www.cimtshow.com/253/202307/7580.html	not stated	2026-12-24
+ZH-CNC-SCHOOL	course	zh-CN	兰生智能制造学院. UG编程非切削参数设置. 2021-01-15	https://www.cnc-school.com/article_1653.htm	not stated	2026-12-24
+ZH-CNC-SCHOOL-2	course	zh-CN	兰生智能制造学院. UG编程中残料开粗的干货分享. 2020-11-05	https://www.cnc-school.com/article_1376.htm	not stated	2026-12-24
+ZH-COROMANT	web	zh-CN	Sandvik Coromant. zh-cn page on vibration in milling	https://www.sandvik.coromant.com/zh-cn/knowledge/milling/vibration	not stated	2026-12-24
+ZH-COROMANT-2	web	zh-CN	Sandvik Coromant. 刀具路径和切屑形成	https://www.sandvik.coromant.com/zh-cn/knowledge/milling/cutter-path-and-chip-formation	not stated	2026-12-24
+ZH-COROMANT-3	web	zh-CN	Sandvik Coromant. 钻削提示 (drilling-tips)	https://www.sandvik.coromant.com/zh-cn/knowledge/drilling/drilling-tips	not stated	2026-12-24
+ZH-CUG	article	zh-CN	jogg.cug.edu.cn. 数控雕刻的走刀方式对比及加工特点	https://jogg.cug.edu.cn/cn/article/doi/10.15964/j.cnki.027jgg.2025.06.013	not stated	2026-12-24
+ZH-DGFENGBAO	web	zh-CN	丰堡精密机械有限公司. 铣床用平口钳装夹工件操作步骤. 2024-07-29	https://www.dgfengbao.com/hyxw/186.html	not stated	2026-12-24
+ZH-FANSTARMOLD	web	zh-CN	东莞市范仕达智能科技有限公司. 双分型面注塑模具的工作原理及特点. 2023-04-07	https://www.fanstarmold.com/show-593.html	not stated	2026-12-24
+ZH-GSTARCAD	web	zh-CN	浩辰CAD. CAD形位公差的应用. 2019-12-11	https://www.gstarcad.com/cmsDetail/12460/	not stated	2026-12-24
+ZH-GYMF	article	zh-CN	广州光亚法兰克福展览有限公司. 如何用圆周铣铣削 垂直面和平行面的铣削方法. 2016-07-13	https://asiametal.gymf.com.cn/news/10902	not stated	2026-12-24
+ZH-HEIDENHAIN-TNC-ERROR-MESSAGES	manual	zh-CN	HEIDENHAIN. TNC-error-messages (SW20), SW20	https://content.heidenhain.de/doku/tnc_guide/pdf_files/Fehlermeldungen_TNC/pdf_mls19/Errors_zh_SW20.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES	manual	zh-CN	HEIDENHAIN. TNC7-machining-cycles (81762x-19), 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/zyklen_bearbeitung/1358775-Z3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+ZH-HEIDENHAIN-TNC7-MEASURING-CYCLES	manual	zh-CN	HEIDENHAIN. TNC7-measuring-cycles (81762x-19), 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/zyklen_messen/1358777-Z3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING	manual	zh-CN	HEIDENHAIN. TNC7-programming-and-testing (81762x-19), 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/bhb/1358773-Z3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+ZH-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN	manual	zh-CN	HEIDENHAIN. TNC7-setup-and-program-run (81762x-19), 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/einrichten/1358774-Z3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+ZH-HEP	article	zh-CN	东北大学学报（自然科学版）. 基于曲面修剪的直齿轮铣削刀具与工件切触区域的计算. 2025-09-15	https://cjournal.hep.com.cn/1005-3026/CN/10.12068/j.issn.1005-3026.2025.20240004	not stated	2026-12-24
+ZH-HYPERTHERM	web	zh-CN	Hypertherm. Powermax45 XP专业级机用等离子切割系统	https://www.hypertherm.com/zh/china/powermax/powermax45-xp-mechanized/	not stated	2026-12-24
+ZH-JLC-CNC	web	zh-CN	嘉立创CNC. CNC加工的低成本设计技巧. 2024-03-18	https://www.jlc-cnc.com/techArticleDetails/35e7c401e2524de18a78bea55b1ff39c/1	not stated	2026-12-24
+ZH-LASERFAIR	article	zh-CN	laserfair.com. 光纤激光切割机软件系统的操作流程. 2021-01-12	https://www.laserfair.com/yingyong/202101/12/78398.html	not stated	2026-12-24
+ZH-MISUMI	web	zh-CN	米思米. MISUMI直刃型立铣刀技术信息. 2022-10-26	https://techinfo.misumi.com.cn/exportarticle/article/2768/	Copyright © MISUMI Corporation All Rights Reserved	2026-12-24
+ZH-MISUMI-2	web	zh-CN	米思米. 利用圆弧角型立铣刀进行仿形加工有哪些优点？. 2021-11-16	https://techinfo.misumi.com.cn/exportarticle/article/1778/	not stated	2026-12-24
+ZH-MISUMI-3	web	zh-CN	米思米. 悬伸较长时的切削条件？. 2021-11-16	https://techinfo.misumi.com.cn/exportarticle/article/1788/	not stated	2026-12-24
+ZH-MISUMI-4	article	zh-CN	MISUMI. 浇口套的喷嘴接触部位形状. 2022-02-16	https://techinfo.misumi.com.cn/exportarticle/article/2139/	Copyright © MISUMI Corporation All Rights Reserved.	2026-12-24
+ZH-MMC-CARBIDE	course	zh-CN	Mitsubishi Materials. 各部位的名称与作用	https://www.mmc-carbide.com/permanent/courses/111/parts-names-and-functions.html	not stated	2026-12-24
+ZH-MMC-CARBIDE-2	course	zh-CN	Mitsubishi Materials. 立铣刀的分类	https://www.mmc-carbide.com/permanent/courses/111/classification.html	not stated	2026-12-24
+ZH-ONSHAPE	manual	zh-CN	Onshape. 视图导航和视图立方体. 2026-12-14	https://cad.onshape.com/help/zh_CN/Content/View/view_navigation_and_the_view_cube.htm	not stated	2026-12-24
+ZH-PINGTAI	web	zh-CN	汉新量具制造（沧州）有限公司. T型槽弯板 / 铸铁弯板系列产品	https://www.pingtai.cn/zhutiewanban/58.html	汉新量具制造（沧州）有限公司 版权所有.	2026-12-24
+ZH-ROEHM-PRODUCT-OVERVIEW-CLAMPING-AND-GRIP	manual	zh-CN	Roehm. Product-overview-clamping-and-gripping (2024-2026), 2024-2026	https://www.roehm.biz/fileadmin/user_upload/produkte/Produktuebersicht/cn_Produktuebersicht_ES_240619_rz.pdf	no terms text seen; free download page https://www.roehm.biz/en/downloads/catalogue-flyer/	2026-12-24
+ZH-SINBO-MACHINING	web	zh-CN	鑫博精密. 孔设计 - 设计指南 (DFM)	https://www.sinbo-machining.com/zh/wiki/dfm/hole-design/	© 2025 鑫博精密	2026-12-24
+ZH-TAKETOW	article	zh-CN	苏州特可特沃三维逆向扫描测绘设计有限公司. 三维扫描替代传统检具：全尺寸比对让质检件件可查. 2026-09-17	https://www.taketow.com/work/news-2026-09-17-3d-scan-quality-inspection.html	not stated	2026-12-24
+ZH-TUNGALOY	web	zh-CN	泰珂洛超硬工具（上海）有限公司. 掌握螺旋铣削：刀具选择、坡走角计算及切削参数优化的完整指南	https://tungaloy.com/cn/whats-new/tips_helical-milling/	© 1999 – 2026 Tungaloy Corporation. All Rights Reserved.	2026-12-24
+ZH-ZHENGNATECH	web	zh-CN	正纳科技. CNC机加工设计避坑指南：6个让成本翻倍的图纸错误. 2026-08-10	https://www.zhengnatech.com/article-detail/BOkzZozB	not stated	2026-12-24
+ZH-ZWSOFT	web	zh-CN	广州中望龙腾软件股份有限公司. 中望3D：CAM加工刀轨编辑在制造业的高效应用. 2014-06-09	https://www.zwsoft.cn/support/303-5801.html	not stated	2026-12-24
+ZH-ZWSOFT-2	web	zh-CN	广州中望龙腾软件股份有限公司. 三维CAD/CAM高级教程：中望3D等高线切削实现高速加工. 2015-09-15	https://www.zwsoft.cn/support/87-1520.html	版权所有 Copyright © 2005-2026 广州中望龙腾软件股份有限公司 All rights reserved.	2026-12-24
+ZH-ZWSOFT-3	web	zh-CN	广州中望龙腾软件股份有限公司. 中望3D角度限制精加工技巧. 2014-09-25	https://www.zwsoft.cn/support/87-5768.html	not stated	2026-12-24

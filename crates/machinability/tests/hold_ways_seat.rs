@@ -118,7 +118,7 @@ fn no_stored_part_is_held_by_holes_that_are_still_to_be_cut() {
             let pairs = [[0, 1], [1, 0], [2, 3], [3, 2], [4, 5], [5, 4]];
             let sets = orders.iter().map(|o| &o[..]);
             for set in sets.chain(pairs.iter().map(|p| &p[..])) {
-                let setups = plan::plan(b, &acc, set, &s);
+                let setups = plan::plan(b, &mesh, &acc, set, &s);
                 let all = holdways::advices(b, &mesh, &setups, &s).expect("advices");
                 for (i, ways) in all.iter().enumerate() {
                     if ways.iter().all(|w| w.id != "own_holes") {
@@ -159,7 +159,11 @@ fn the_width_of_the_seat_does_not_depend_on_how_the_part_lies_in_the_file() {
             assert!(!ways.contains(&way.to_string()), "at {degrees}: {ways:?}");
         }
         // The line of the plan and MACH-HOLD say the same as the advice.
-        assert_eq!(hold(&b, UP, &cut, 3.0, 101.6), Hold::None, "at {degrees}");
+        assert_eq!(
+            hold(&b, &Mesh::from_brep(&b), UP, &cut, 3.0, 101.6),
+            Hold::None,
+            "at {degrees}"
+        );
         let a = analyze("strip", &b, &Settings::default()).expect("analyze");
         assert_eq!(a.setup_plan[0].hold, Hold::None, "at {degrees}");
         let found = a.report.findings.iter().any(|f| f.rule_id == "MACH-HOLD");
@@ -168,7 +172,7 @@ fn the_width_of_the_seat_does_not_depend_on_how_the_part_lies_in_the_file() {
         let b = transform(&sheet, turn(UP, degrees), false);
         let ways = &ids(&b, &[setup("top", 1.0, &cut)])[0];
         assert_eq!(ways[0], "tape_glue_vacuum", "at {degrees}");
-        let on = hold(&b, UP, &cut, 3.0, 101.6);
+        let on = hold(&b, &Mesh::from_brep(&b), UP, &cut, 3.0, 101.6);
         assert!(matches!(on, Hold::Seat { .. }), "at {degrees}: {on:?}");
     }
 }
@@ -199,21 +203,32 @@ fn the_line_of_the_plan_does_not_depend_on_how_a_part_lies_in_the_file() {
     };
     let oblique = unit([1.0, 2.0, 3.0]);
     for (name, b) in &stored() {
-        let acc = access::compute(&Mesh::from_brep(b), &six);
+        let mesh = Mesh::from_brep(b);
+        let acc = access::compute(&mesh, &six);
         for machine_stock_faces in [false, true] {
             let s = Settings {
                 machine_stock_faces,
                 ..six.clone()
             };
             for k in 0..6 {
-                let p = &plan::plan(b, &acc, &[k], &s)[0];
+                let p = &plan::plan(b, &mesh, &acc, &[k], &s)[0];
                 for (axis, degrees) in [(p.direction, 7.0), (p.direction, 45.0), (oblique, 33.0)] {
                     let to = turn(axis, degrees);
                     let b = transform(b, to, false);
-                    let now = hold(&b, to(p.direction), &p.faces, s.min_grip, s.vise_width);
+                    let now = hold(
+                        &b,
+                        &Mesh::from_brep(&b),
+                        to(p.direction),
+                        &p.faces,
+                        s.min_grip,
+                        s.vise_width,
+                    );
                     let same = match (&now, &p.hold) {
                         (Hold::WideVise { faces: a, .. }, Hold::WideVise { faces: b, .. }) => {
                             a == b
+                        }
+                        (Hold::WideStock { gap: x }, Hold::WideStock { gap: y }) => {
+                            (x - y).abs() < 1e-6
                         }
                         (a, b) => a == b,
                     };
@@ -241,7 +256,7 @@ fn the_advice_and_the_line_of_the_plan_name_the_same_seat() {
             };
             let acc = access::compute(&mesh, &s);
             for k in 0..6 {
-                let setups = plan::plan(b, &acc, &[k], &s);
+                let setups = plan::plan(b, &mesh, &acc, &[k], &s);
                 let ways = holdways::advices(b, &mesh, &setups, &s).expect("advices");
                 let d = setups[0].direction;
                 let thin = machinability::sizes::extent(b, d) < s.min_grip - 1e-6;

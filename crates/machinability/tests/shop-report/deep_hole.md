@@ -14,6 +14,7 @@ Score 90 of 100 (easy): 2 problems in 2 places.
 ## How to hold
 
 - top: a vise with plain jaws on parallels (two parallel faces (0 and 5) 40.0 mm apart that share 40.0 x 30.0 mm, nothing past the jaws; the part is 40.0 mm long in 101.6 mm jaws; watch: the milling force presses the part down and out: check that the vise opens this far, and that a short part does not lift)
+- top: Good to know: Put the part in the middle of the jaws. If it must sit at one end, put a packing piece at the other end.
 
 ## Findings
 
