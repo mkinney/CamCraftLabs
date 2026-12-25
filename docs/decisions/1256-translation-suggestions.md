@@ -11,15 +11,18 @@ button. The form says that all of it is public and has no field for an e-mail ad
 the name to thank only when it has no address or number in it. The list of readers who may be asked again has account names
 only. `suggestions.py readers` prints it from the issues; it is not a file here.
 
-**No kind label.** The form gives an issue the label `translation-feedback` alone, as CamCraftLabs#1256 asks. This differs from
-the rule of AGENTS.md that a new issue has a kind label, because that label makes an agent start. The person who reads the
-issue adds one when there is work to do.
+**Labels.** The form gives an issue `translation-feedback`, the kind label `documentation` and `needs-owner`. AGENTS.md asks for
+one kind label on each new issue; CamCraftLabs#1256 asks that no agent starts by itself. `needs-owner` does the second: the
+pick order skips it (CamCraftLabs#833). The person who reads the issue takes it off when there is work for an agent.
 
 **Text from outside.** `suggestion_form.py` refuses the whole issue when a field is too long, when a heading of the form is
 there twice, or when it has a control, direction or other unseen character. A word reaches a row only when it is made of
 letters, digits and a few marks, at most 60 characters: no markup, no address, no formula. The reader's note is not
-copied; the row names the issue. No text of an issue reaches a shell, a file name, or a comment that we post. The script prints
-rows; `--write` puts them into the files, and a pull request shows them to a second person.
+copied; the row names the issue. A line `term = text` with a word of an English opinion (`this is wrong`) gives no row, and the
+script names each word that came from the free text, so that the person who reads looks for remarks in other languages. A
+language that is typed and not understood gives no row: a guess could put a word into the wrong language. No text of an issue
+reaches a shell, a file name, or a comment that we post. The script prints rows; `--write` puts them into the files, and a pull
+request shows them to a second person.
 
 **Data format.** Two sources are new:
 

@@ -25,26 +25,41 @@ import page_feedback as pf  # noqa: E402
 import suggestion_form as form  # noqa: E402
 import termbase as tb  # noqa: E402
 import word_case  # noqa: E402
+from suggestion_langs import codes  # noqa: E402
 
 READER_COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'note']
 READER_NOTE = "a reader's suggestion: no book, no native reader"
 TERM_FILES = (('terms.tsv', 'review'), ('terms-more.tsv', 'review'), ('terms-products.tsv', 'products-review'))
-TAGS = {'pt-BR': 'pt', 'pt-PT': 'pt', 'nb': 'no'}  # languages of the guides with another name in the glossary
 NO_SPACES = ('ja', 'zh-CN', 'th', 'lo')  # a sentence looks like one word: only a short text is one
 # A text of these words is an opinion, not a word of the trade
 TALK = frozenset('a all bad correct fine good great hello hi is it no nice not ok okay right test thank thanks that the this '
-                 'very what why word wrong yes you'.split())
+                 'very what why word wrong yes you better worse incorrect strange weird nonsense idea know sure unsure '
+                 "maybe should think don't isn't it's".split())
+IN_WORDS = frozenset(('a', 'no', 'test'))  # of TALK, but words of other languages in the glossary have them too
 CUT = re.compile(r'\+ \d+ more marks did not fit\b')
-LINE = re.compile(r'(.+?)\s*(?:=|:|->|=>|\u2192)\s*(.+)')
+# The last two signs are the full-width ones of a Chinese or Japanese keyboard
+LINE = re.compile(r'(.+?)\s*(?:[-=\u2013\u2014]+>|[=:\u2192\uff1d\uff1a])\s*(.+)')
+BULLET = re.compile(r'(?:[-*+\u2022\u00b7]|\d{1,2}[.)])\s+')
+QUOTES = ('""', "''", '\u201c\u201d', '\u201e\u201c', '\u201e\u201d', '\u201d\u201d', '\u2018\u2019', '\u00ab\u00bb',
+          '\u00bb\u00ab', '\u300c\u300d')
 
-Idea = namedtuple('Idea', 'lang term present better whole')  # better: '' when the reader says that PRESENT is right
+# better: '' when the reader says that PRESENT is right; free: taken from the free text, so it can be a remark
+Idea = namedtuple('Idea', 'lang term present better free')
 Result = namedtuple('Result', 'number day native rows person question')
 
 
-def codes(text):
-    """The languages of the field `Language`, as the glossary names them: `Swedish (sv), Dutch (nl)`, or `sv`."""
-    found = re.findall(r'\(([a-z]{2}(?:-[A-Z]{2})?)\)', text) or re.findall(r'\A[a-z]{2}(?:-[A-Z]{2})?\Z', text)
-    return list(dict.fromkeys(TAGS.get(c, c) for c in found))
+def bare(text):
+    """TEXT without the quotation marks round all of it."""
+    for a, b in QUOTES:
+        if len(text) > 2 and text[0] == a and text[-1] == b and not set(text[1:-1]) & {a, b}:
+            return text[1:-1].strip()
+    return text
+
+
+def remark(text):
+    """TEXT, given as the word for a term, has a word of an English opinion: `this is wrong`. `not` alone is a Danish word."""
+    words = text.casefold().replace('\u2019', "'").split()
+    return words == ['no'] or words != ['not'] and bool(set(words) & (TALK - IN_WORDS))
 
 
 def ideas(given, langs, term, terms):
@@ -55,6 +70,8 @@ def ideas(given, langs, term, terms):
     for where, text in (('marks', given['marks']), ('text', given['text'])):
         for raw in text.split('\n'):
             line = ' '.join(raw.split()).removeprefix('> ')
+            if where == 'text' and not CUT.match(line):
+                line = line[m.end():] if (m := BULLET.match(line)) else line
             if not line or line == pf.TITLE or line.startswith(('```', 'Name:', 'Native speaker:')):
                 continue
             if CUT.match(line):
@@ -68,13 +85,15 @@ def ideas(given, langs, term, terms):
             else:
                 free.append(line)
     loose = 0
-    for line in free:
+    for line in map(bare, free):
         m = LINE.fullmatch(line)
-        left = m.group(1).strip().casefold() if m else ''
-        if m and lang and left in terms:
-            found.append(Idea(lang, terms[left], '', m.group(2), False))
-        elif m and lang and term and left == 'better':
-            found.append(Idea(lang, term, given['now'], m.group(2), False))
+        left, right = (bare(m.group(1)).casefold(), bare(m.group(2))) if m else ('', '')
+        named = terms.get(left) or (term if left == 'better' else '')
+        if lang and named and remark(right):
+            loose += 1
+            unread.append('%s | %s: the text after the term reads like a remark, not a word: read it on the issue' % (lang, named))
+        elif lang and named:
+            found.append(Idea(lang, named, '' if left in terms else given['now'], right, True))
         elif lang and term and len(free) == 1 and one_word(line, lang):
             found.append(Idea(lang, term, given['now'], line, True))
         else:
@@ -134,7 +153,7 @@ def question(langs, term):
              'Is it about %s? Then please answer with one line for each word:' % known, '',
              '    %s = your word' % (term or 'English term')]
     if len(langs) != 1:
-        lines += ['', 'Please also tell us the language.']
+        lines += ['', 'Please also tell us the language, for example: Swedish. One answer for each language, please.']
     return '\n'.join(lines + ['', 'You can write the rest in your own language. This issue is public: '
                               'please write no e-mail address or phone number.'])
 
@@ -178,8 +197,8 @@ def result(data, glossary=tb.GLOSSARY):
         except ValueError as error:
             person.append('%s: %s' % (where, error))
             continue
-        if idea.whole:
-            person.append('%s: the whole text was taken as the word: is it one?' % where)
+        if idea.free:
+            person.append('%s: from the free text: is it a word, and no remark?' % where)
         rows.setdefault(file, (cols, []))[1].append(row)
     guide = about.startswith('page:') and about != 'page: docs/glossary/'
     if guide and not found:

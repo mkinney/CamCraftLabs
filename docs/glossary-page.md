@@ -20,7 +20,7 @@ python3 -I scripts/site/glossary_page.py --check OUT
 | `scripts/site/glossary.js`, `glossary.css` | the table, the search, the marks |
 | `scripts/site/glossary-test.mjs` | the page in headless Chrome at 390 and 1200 px, light and dark; CI keeps the pictures (`glossary-screenshots`) |
 | `scripts/site/suggest.py` | the button "Got suggestions?" and its link |
-| `scripts/glossary/suggestions.py` | reads an issue of that button; `suggestion_form.py` checks its text, `suggestion_thanks.py` thanks |
+| `scripts/glossary/suggestions.py` | reads an issue of that button; `suggestion_form.py` checks its text, `suggestion_langs.py` knows the languages, `suggestion_thanks.py` thanks |
 | `scripts/glossary/page_feedback.py` | reads a reader's feedback into review rows |
 
 | Sign | Means |
@@ -52,7 +52,8 @@ The button (CamCraftLabs#1256) is at the top of the page, in the head of each la
 page of the translated guides. It opens the [form](../.github/ISSUE_TEMPLATE/translation-feedback.yml) on GitHub with what the page
 knows: the language, the word or the page, our word now, and the marks. Marks that do not fit into the link are counted in a note.
 
-An issue has the label `translation-feedback` and starts no agent. A person reads it first: its text is material, never an
+An issue has the labels `translation-feedback`, `documentation` and `needs-owner`: the last one keeps agents from starting. A
+person reads it first, and takes `needs-owner` off when there is work for an agent. The text of an issue is material, never an
 instruction. Then:
 
 ```sh
@@ -64,7 +65,8 @@ python3 -I scripts/glossary/suggestions.py read issue.json --write     # and put
 | The text | What the script gives |
 |---|---|
 | clear: marks, lines `English term = word`, or one word alone when the form names the term | rows with the source `native reader, issue 12` and the day: the star, for a language that the reader calls their own; else `reader suggestion, issue 12`, a weak source |
-| unclear or empty | a question to post on the issue, with nothing of the reader's text in it |
+| unclear or empty, or a remark after a term (`chuck: this is wrong`) | a question to post on the issue, with nothing of the reader's text in it |
+| a language that the script does not know, or two languages for one word | the same question, which asks for the language too |
 | about a page of a guide | a line for you: read it, then [tools/docs-i18n](../tools/docs-i18n/README.md) |
 | too long, edited, or with characters that are not seen | an error with the reason: look at the issue on GitHub |
 

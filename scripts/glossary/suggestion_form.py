@@ -50,9 +50,7 @@ def fields(body):
         value = '' if value in EMPTY else value
         if name == 'marks':
             value = re.sub(r'\A```\w*\n|\n?```\Z', '', value)
-        value = value.replace('\t', ' ')
-        if name == 'text':
-            value = value.replace('\ufe0f', '')  # a phone writes it after an emoji
+        value = value.replace('\t', ' ').replace('\ufe0f', '')  # a phone writes U+FE0F after an emoji, in any field
         if len(value) > most:
             raise Refused('the field "%s" is longer than %d characters' % (label, most))
         bad = next((c for c in value if c != '\n' and unsafe(c)), None)
