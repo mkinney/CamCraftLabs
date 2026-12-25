@@ -6,9 +6,10 @@
 
 use crate::brep::{Brep, Face};
 use crate::checks::waste;
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use crate::hole_cross::MAX_DRILL;
 use crate::hole_small;
+use crate::own_piece_room as room;
 use crate::rules::Hit;
 use crate::settings::Settings;
 use crate::sizes::{hull, square_to};
@@ -20,7 +21,8 @@ pub const UNDERCUT: &str = "MACH-UNDERCUT";
 
 /// A post is thin when it is at least this many times as high as it is wide. Our own number.
 const SLENDER: f64 = 4.0;
-/// A block has room for a screw when it is this many smallest drills wide. Our own number.
+/// A block has room for a screw when a round bar this many smallest drills wide fits into its foot.
+/// Our own number.
 const SCREW_ROOM: f64 = 2.0;
 /// Directions within about 1 degree count as the same (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
@@ -44,6 +46,8 @@ struct Standing {
     top: f64,
     volume: f64,
     kind: Option<Kind>,
+    /// A point on the axis and the diameter, when it is a plain round post.
+    round: Option<(V, f64)>,
 }
 
 /// What the part must be made of so that the finding `h` goes away.
@@ -51,14 +55,14 @@ pub fn helps((brep, mesh): (&Brep, &Mesh), s: &Settings, h: &Hit) -> Option<Kind
     if h.finding.rule_id == WASTE {
         // The block of the rule stands along Z.
         let z = [[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]];
-        return z.into_iter().find_map(|d| less_waste(brep, s, d));
+        return z.into_iter().find_map(|d| less_waste((brep, mesh), s, d));
     }
     let next = neighbours(brep);
     let marked = |p: &Standing| p.faces.iter().any(|f| h.faces.contains(f));
     let pin = |d: &V| {
         let mut all = levels(brep, *d).into_iter();
         all.any(|z| {
-            let on = standing(brep, &next, s, *d, z);
+            let on = standing((brep, mesh), &next, s, *d, z);
             let mut pins = on.iter().filter(|p| p.kind == Some(Kind::Pin));
             pins.any(|p| marked(p) && open(brep, mesh, p, *d))
         })
@@ -66,33 +70,37 @@ pub fn helps((brep, mesh): (&Brep, &Mesh), s: &Settings, h: &Hit) -> Option<Kind
     s.directions.iter().any(pin).then_some(Kind::Pin)
 }
 
-/// The part keeps enough of its block when all that stands higher than the rest is made apart.
-fn less_waste(brep: &Brep, s: &Settings, d: V) -> Option<Kind> {
+/// The part keeps enough of its block when all pins that stand higher than the rest are made apart,
+/// or else all pins and blocks. What is neither belongs to the rest, such as a low boss.
+fn less_waste((brep, mesh): (&Brep, &Mesh), s: &Settings, d: V) -> Option<Kind> {
     let kept = waste::kept(brep)?;
     let next = neighbours(brep);
     let along = |f: &Face| {
-        f.vertices
-            .iter()
-            .map(|v| dot(*v, d))
-            .fold(f64::MIN, f64::max)
+        let on = f.vertices.iter().map(|v| dot(*v, d));
+        on.fold(f64::MIN, f64::max)
     };
     let low = brep.faces.iter().flat_map(|f| f.vertices.iter());
     let low = low.map(|v| dot(*v, d)).fold(f64::MAX, f64::min);
     let high = brep.faces.iter().map(along).fold(f64::MIN, f64::max);
     levels(brep, d).into_iter().find_map(|z| {
-        let on = standing(brep, &next, s, d, z);
-        let apart = |f: &&Face| on.iter().any(|p| p.faces.contains(&f.id));
-        let rest = brep.faces.iter().filter(|f| !apart(f));
-        let rest = rest.map(along).fold(f64::MIN, f64::max);
-        let over: Vec<&Standing> = on.iter().filter(|p| p.top > rest + TOL).collect();
-        let kinds: Option<Vec<Kind>> = over.iter().map(|p| p.kind).collect();
-        let kinds = kinds.filter(|k| !k.is_empty())?;
-        // What stands on the face but is no higher than the rest stays on it.
-        let left = brep.volume - over.iter().map(|p| p.volume).sum::<f64>();
-        let share = kept * (left / brep.volume) * (high - low) / (rest - low).max(TOL);
-        let all_pins = kinds.iter().all(|k| *k == Kind::Pin);
-        let kind = if all_pins { Kind::Pin } else { Kind::Block };
-        (share >= waste::MIN_KEPT).then_some(kind)
+        let on = standing((brep, mesh), &next, s, d, z);
+        let sets = [&[Kind::Pin][..], &[Kind::Pin, Kind::Block][..]];
+        sets.into_iter().find_map(|set| {
+            let made = on
+                .iter()
+                .filter(|p| p.kind.is_some_and(|k| set.contains(&k)));
+            let made: Vec<&Standing> = made.collect();
+            let apart = |f: &&Face| made.iter().any(|p| p.faces.contains(&f.id));
+            let rest = brep.faces.iter().filter(|f| !apart(f));
+            let rest = rest.map(along).fold(f64::MIN, f64::max);
+            // A pin or a block that is no higher than the rest stays on it.
+            let over: Vec<&&Standing> = made.iter().filter(|p| p.top > rest + TOL).collect();
+            let left = brep.volume - over.iter().map(|p| p.volume).sum::<f64>();
+            let share = kept * (left / brep.volume) * (high - low) / (rest - low).max(TOL);
+            let all_pins = over.iter().all(|p| p.kind == Some(Kind::Pin));
+            let kind = if all_pins { Kind::Pin } else { Kind::Block };
+            (!over.is_empty() && share >= waste::MIN_KEPT).then_some(kind)
+        })
     })
 }
 
@@ -127,7 +135,13 @@ fn levels(brep: &Brep, d: V) -> Vec<f64> {
 
 /// What stands along `d` on the flat faces at `z`: faces that hang together without them, none of
 /// which goes below `z`. A wall at the edge of a plate goes on down its side, so it is none.
-fn standing(brep: &Brep, next: &[Vec<usize>], s: &Settings, d: V, z: f64) -> Vec<Standing> {
+fn standing(
+    (brep, mesh): (&Brep, &Mesh),
+    next: &[Vec<usize>],
+    s: &Settings,
+    d: V,
+    z: f64,
+) -> Vec<Standing> {
     let seat = |f: usize| {
         let at = brep.faces.get(f).and_then(|f| level(f, d));
         at.is_some_and(|at| (at - z).abs() < TOL)
@@ -159,16 +173,38 @@ fn standing(brep: &Brep, next: &[Vec<usize>], s: &Settings, d: V, z: f64) -> Vec
         }
         if stands && top > z + TOL {
             let volume = volume(brep, &faces, d, z);
-            let kind = kind(brep, &faces, s, d, (top - z, volume));
+            let own: Vec<&Face> = faces.iter().filter_map(|f| brep.faces.get(*f)).collect();
+            let round = round(&own, d);
+            let kind = kind(mesh, &own, s, (d, z, top - z), round);
             out.push(Standing {
                 faces,
                 top,
                 volume,
                 kind,
+                round,
             });
         }
     }
+    // Two pins side by side need a wall between their holes too.
+    let pins = |p: &&Standing| p.kind == Some(Kind::Pin);
+    let axes: Vec<(V, f64)> = out.iter().filter(pins).filter_map(|p| p.round).collect();
+    for p in out.iter_mut().filter(|p| p.kind == Some(Kind::Pin)) {
+        let near = |(o, wide): &(V, f64)| {
+            p.round.is_some_and(|(own, own_wide)| {
+                let apart = across(sub(*o, own), d);
+                apart > TOL && apart - (wide + own_wide) / 2.0 < s.min_wall - TOL
+            })
+        };
+        if axes.iter().any(near) {
+            p.kind = None;
+        }
+    }
     out
+}
+
+/// The length of `w` square to `d`.
+fn across(w: V, d: V) -> f64 {
+    len(sub(w, scale(d, dot(w, d))))
 }
 
 /// The volume over the plane at `z` that the faces close (the divergence theorem along `d`: the
@@ -186,19 +222,20 @@ fn volume(brep: &Brep, faces: &[usize], d: V, z: f64) -> f64 {
     each.sum()
 }
 
+/// What the piece of the faces can be made as; it stands along `d` on the plane at `z`, `high` high.
 fn kind(
-    brep: &Brep,
-    faces: &[usize],
+    mesh: &Mesh,
+    faces: &[&Face],
     s: &Settings,
-    d: V,
-    (high, volume): (f64, f64),
+    (d, z, high): (V, f64, f64),
+    round: Option<(V, f64)>,
 ) -> Option<Kind> {
-    let faces: Vec<&Face> = faces.iter().filter_map(|f| brep.faces.get(*f)).collect();
     let drill = hole_small::limit(s);
-    if let Some(wide) = round(&faces, d) {
+    if let Some((o, wide)) = round {
         let thin = high >= SLENDER * wide - TOL;
         if thin && wide >= drill - TOL && wide <= MAX_DRILL + TOL {
-            return Some(Kind::Pin);
+            let foot = add(o, scale(d, z - dot(o, d)));
+            return room::pin(mesh, d, foot, wide / 2.0, s.min_wall).then_some(Kind::Pin);
         }
     }
     let (u, v) = square_to(d);
@@ -208,20 +245,21 @@ fn kind(
         hull.iter().map(to).fold(0.0, f64::max)
     };
     let widest = hull.iter().map(far).fold(0.0, f64::max);
-    let room = (volume / high).max(0.0).sqrt() >= SCREW_ROOM * drill;
-    (high > widest + TOL && room).then_some(Kind::Block)
+    if high <= widest + TOL {
+        return None;
+    }
+    let own = |t: &&Tri| faces.iter().any(|f| f.id == t.face);
+    let own: Vec<Tri> = mesh.tris.iter().filter(own).copied().collect();
+    room::screw(&own, d, z, SCREW_ROOM * drill).then_some(Kind::Block)
 }
 
-/// The diameter of a plain round post along `d`: one round face all the way round, with flat ends
+/// A point on the axis and the diameter of a plain round post along `d`: one round face all the way round, with flat ends
 /// square to it, an edge that is broken, and a round at its foot.
-fn round(faces: &[&Face], d: V) -> Option<f64> {
+fn round(faces: &[&Face], d: V) -> Option<(V, f64)> {
     let sides: Vec<&&Face> = faces.iter().filter(|f| f.kind == "cylinder").collect();
     let first = sides.first()?;
     let (origin, radius) = (first.origin?, first.radius?);
-    let off = |q: V| {
-        let w = sub(q, origin);
-        len(sub(w, scale(d, dot(w, d))))
-    };
+    let off = |q: V| across(sub(q, origin), d);
     let same = |f: &&Face| {
         f.concave == Some(false)
             && f.axis.is_some_and(|a| dot(unit(a), d).abs() > ALIGN)
@@ -243,7 +281,7 @@ fn round(faces: &[&Face], d: V) -> Option<f64> {
     let good = sides.iter().all(|f| same(f))
         && faces.iter().all(plain)
         && area >= ROUND * radius * (hi - lo);
-    good.then_some(2.0 * radius)
+    good.then_some((origin, 2.0 * radius))
 }
 
 fn within(f: &Face, off: &impl Fn(V) -> f64, radius: f64) -> bool {

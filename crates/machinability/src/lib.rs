@@ -68,6 +68,7 @@ pub mod near;
 mod outline;
 mod overlap;
 mod own_piece;
+mod own_piece_room;
 pub mod page;
 pub mod pair;
 pub mod pictures;

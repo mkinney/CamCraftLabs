@@ -70,7 +70,7 @@ pub fn near_wall(
 
 /// Points round the circle, from -135 degrees: the first of each side of the plate is on the line
 /// to its corner.
-fn circle(r: f64) -> Vec<P> {
+pub fn circle(r: f64) -> Vec<P> {
     let n = 4 * STEPS;
     let at = |i: usize| -3.0 * FRAC_PI_4 + TAU * i as f64 / n as f64;
     (0..n).map(|i| [r * at(i).cos(), r * at(i).sin()]).collect()
@@ -84,7 +84,7 @@ fn round_ring(outer: &[P], c: &[P]) -> Vec<Vec<P>> {
 }
 
 /// The face between the plate's outline and the circle in it.
-fn square_ring(outer: &[P], c: &[P]) -> Vec<Vec<P>> {
+pub fn square_ring(outer: &[P], c: &[P]) -> Vec<Vec<P>> {
     let mut ring = Vec::new();
     for (k, a) in outer.iter().enumerate() {
         let b = outer[(k + 1) % 4];

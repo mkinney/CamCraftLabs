@@ -10,8 +10,8 @@ use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
-    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii, sheet,
-    sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
+    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;

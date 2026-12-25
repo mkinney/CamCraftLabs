@@ -106,7 +106,8 @@ fn a_thread_that_is_named_already_is_not_asked_for() {
 
 #[test]
 fn a_plain_clearance_hole_is_not_asked_about() {
-    for d in [5.5, 6.6, 11.0] {
+    // 3.25, 4.25 and 5.25 mm are ordinary sizes too.
+    for d in [5.5, 6.6, 11.0, 5.25, 5.75, 7.25] {
         assert_eq!(ids(&drilled(d)), ["edges"], "D{d}");
     }
 }

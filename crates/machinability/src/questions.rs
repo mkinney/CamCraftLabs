@@ -21,8 +21,9 @@ const WIDE: f64 = 16.0;
 /// A size within this (mm) of a step is that step. The tap drills use a wider one, for a drill cuts
 /// no better than that; here 22.01 is not 22.
 const EXACT: f64 = 0.002;
-/// The steps of sizes that nobody gave with care: 0.1 mm, 0.01 inch and 1/64 inch.
-const STEPS: [f64; 3] = [0.1, 0.254, 25.4 / 64.0];
+/// The steps of sizes that nobody gave with care: 0.1 mm, a quarter of a mm (3.25 is an ordinary
+/// size), 0.01 inch and 1/64 inch. Our own choice.
+const STEPS: [f64; 4] = [0.1, 0.25, 0.254, 25.4 / 64.0];
 /// An outside edge is sharp when its two faces turn by more than this cosine says: 60 degrees, so
 /// that the two edges of a 45 degree chamfer are not. Our own number.
 const SHARP: f64 = 0.5;
