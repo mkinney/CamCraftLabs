@@ -279,9 +279,10 @@ def dialog_fields(review):
     }
 
 
-def install_zip(zip_path, solidcraft, scratch):
-    """Installs the release zip into `scratch` the way Install does. Returns the SolidCraft
-    command prefix, the installed folder, the approval and the problems found."""
+def install_zip(zip_path, solidcraft, scratch, plugin_id="machinability"):
+    """Installs the release zip into `scratch` the way Install does. `plugin_id` is the plugin the
+    zip installs (CamCraftLabs#1305: the Moldability plugin runs the same sequences). Returns the
+    SolidCraft command prefix, the installed folder, the approval and the problems found."""
     plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
     os.makedirs(plugins, exist_ok=True)
     os.makedirs(work, exist_ok=True)
@@ -307,9 +308,9 @@ def install_zip(zip_path, solidcraft, scratch):
     listed = first_json(run(sc + ["exec", "plugin.list"]))
     ids = [p.get("manifest", {}).get("id") for p in listed.get("plugins", [])]
     print("plugin.list:", ids)
-    if "machinability" not in ids:
+    if plugin_id not in ids:
         fails.append(f"plugin.list: {ids}")
-    return sc, os.path.join(plugins, "machinability"), approval, fails
+    return sc, os.path.join(plugins, plugin_id), approval, fails
 
 
 def install(zip_path, design, case_file, solidcraft, scratch):

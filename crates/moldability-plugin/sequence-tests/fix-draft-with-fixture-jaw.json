@@ -1,0 +1,12 @@
+{
+  "description": "CamCraftLabs#1305: the same design with the `Fixture: movable jaw` whose back face lies on the part's +Y face. Check, then fix-draft: the draft goes on the part's faces alone and the jaw keeps its 9000 mm^3.",
+  "design": "draft.sc",
+  "steps": [
+    {"command": "solid.box", "params": {"length": 60, "width": 10, "height": 15, "corner": [-30, 20, 0], "body_name": "Fixture: movable jaw"}},
+    {"entry": "check", "params": {}, "expect": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}},
+    {"entry": "fix-draft", "params": {}, "expect": {"applied": true, "left_of_this_kind": 0}},
+    {"command": "inspect.measure", "expect": {"body_count": 2, "bodies": [
+      {"name": "Body1", "volume_mm3": 10724.568054735018},
+      {"name": "Fixture: movable jaw", "volume_mm3": 9000.0}]}}
+  ]
+}
