@@ -56,7 +56,6 @@
   "holdways.reason.vise_long": "两个平行面（{a} 和 {b}）相距 {gap} mm，共有 {shared} 的区域；零件长 {w} mm，因此两端伸出 {vise} mm 的钳口：支撑两端，或使用两台虎钳",
   "holdways.reason.vise_small": "{reason}；零件立起来高 {t} mm，钳口只接触其中 {h} mm：检查零件不会倾倒",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm²（两个面不相对）",
   "holdways.shared.part": "{l} x {h} mm 中的 {area} mm²",
   "holdways.way": "{name}（{reason}；注意：{watch}）",
   "hole.at": "D{d} 孔，位于 {at}",

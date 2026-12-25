@@ -56,7 +56,6 @@
   "holdways.reason.vise_long": "deux faces parallèles ({a} et {b}) distantes de {gap} mm, partageant {shared} ; la pièce a {w} mm de long, donc ses extrémités dépassent des mors de {vise} mm : les soutenir, ou utiliser deux étaux",
   "holdways.reason.vise_small": "{reason} ; les mors ne touchent que {h} mm d'une pièce haute de {t} mm : vérifier qu'elle ne peut pas basculer",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (elles ne sont pas en vis-à-vis)",
   "holdways.shared.part": "{area} mm² sur {l} x {h} mm",
   "holdways.way": "{name} ({reason} ; attention : {watch})",
   "hole.at": "trou D{d} à {at}",

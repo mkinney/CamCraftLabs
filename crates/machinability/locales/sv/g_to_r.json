@@ -56,7 +56,6 @@
   "holdways.reason.vise_long": "två parallella ytor ({a} och {b}) {gap} mm isär med {shared} gemensamt; detaljen är {w} mm lång, så ändarna sticker ut ur backar på {vise} mm: stöd dem, eller använd två skruvstycken",
   "holdways.reason.vise_small": "{reason}; backarna tar bara i {h} mm av en detalj som står {t} mm hög: kontrollera att den inte kan tippa",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (de ligger inte mitt emot varandra)",
   "holdways.shared.part": "{area} mm² av {l} x {h} mm",
   "holdways.way": "{name} ({reason}; se upp: {watch})",
   "hole.at": "hål D{d} vid {at}",

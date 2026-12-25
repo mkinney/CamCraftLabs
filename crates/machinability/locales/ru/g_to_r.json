@@ -62,7 +62,6 @@
   "holdways.reason.vise_long": "две параллельные грани ({a} и {b}) на расстоянии {gap} mm, перекрытие {shared}; длина детали {w} mm, поэтому её концы выступают из губок {vise} mm: подоприте их или возьмите двое тисков",
   "holdways.reason.vise_small": "{reason}; губки касаются только {h} mm детали высотой {t} mm: проверьте, что она не может опрокинуться",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (они не лежат друг против друга)",
   "holdways.shared.part": "{area} mm² из {l} x {h} mm",
   "holdways.way": "{name} ({reason}; внимание: {watch})",
   "hole.at": "отверстие D{d} на {at}",

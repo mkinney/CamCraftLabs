@@ -56,7 +56,6 @@
   "holdways.reason.vise_long": "zwei parallele Flächen ({a} und {b}) im Abstand von {gap} mm mit {shared} Überdeckung; das Teil ist {w} mm lang, also ragen seine Enden aus Spannbacken von {vise} mm heraus: die Enden abstützen oder zwei Maschinenschraubstöcke verwenden",
   "holdways.reason.vise_small": "{reason}; die Spannbacken fassen nur {h} mm eines Teils, das {t} mm hoch steht: prüfen, dass es nicht kippen kann",
   "holdways.shared.all": "{l} x {h} mm",
-  "holdways.shared.none": "0 mm² (sie liegen sich nicht gegenüber)",
   "holdways.shared.part": "{area} mm² von {l} x {h} mm",
   "holdways.way": "{name} ({reason}; beachten: {watch})",
   "hole.at": "Bohrung D{d} bei {at}",
