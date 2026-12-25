@@ -52,6 +52,7 @@ jobs:
       postcheck_web: ${{ steps.lanes.outputs.postcheck_web }}
       rust: ${{ steps.scope.outputs.rust }}
       schema_fingerprint: ${{ steps.lanes.outputs.schema_fingerprint }}
+      shop_recipes_plugin: ${{ steps.lanes.outputs.shop_recipes_plugin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -714,6 +715,59 @@ jobs:
             target/make-parametric-plugin/out
             target/make-parametric-plugin/pictures
             target/make-parametric-plugin/release-repo
+  # CamCraftLabs#1297: the shop recipes plugin, built, tested and measured.
+  shop_recipes_plugin:
+    needs: changes
+    if: needs.changes.outputs.shop_recipes_plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PKG: target/shop-recipes-plugin/shop-recipes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: cargo fmt -p shop-recipes-plugin --check
+      - run: cargo clippy -p shop-recipes-plugin --all-targets -- -D warnings
+      - name: Clippy on the component glue (built for wasm32 only)
+        run: cargo clippy -p shop-recipes-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
+      - name: Install wasm-tools and SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-shop-recipes/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Build the plugin package as the release workflow does (build-package.sh)
+        run: sh release/solidcraft-shop-recipes/build-package.sh "$PKG"
+      - name: SolidCraft checks the package
+        run: solidcraft-cli plugin check "$PKG"
+      - name: The plugin's test cases through SolidCraft headless (every entry has a case)
+        run: solidcraft-cli plugin test "$PKG" --require-cases --out target/shop-recipes-plugin/out
+      - name: Draw every size, measure volumes and gaps, change sizes and measure again
+        run: python3 -I crates/shop-recipes-plugin/ci/design_check.py target/shop-recipes-plugin/designs
+      - name: Install it and click through the sequences
+        run: >-
+          python3 -I crates/shop-recipes-plugin/ci/sequence_check.py
+          --package "$PKG" --sequences crates/shop-recipes-plugin/sequence-tests
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: The release zip, made and read as a release does (publishes nothing)
+        run: |
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG/plugin.json")
+          cargo run --quiet --locked -p plugin-release -- package --dir "$PKG" --tag "v$version" \
+            --repo mkinney/solidcraft-shop-recipes --out target/shop-recipes-plugin/zip
+          solidcraft-cli plugin check "target/shop-recipes-plugin/zip/shop-recipes-$version.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shop-recipes-plugin
+          path: |
+            target/shop-recipes-plugin/zip
+            target/shop-recipes-plugin/designs
+            target/shop-recipes-plugin/out
   # CamCraftLabs#803: a dimension set back by hand, through a parameter made by hand and through the
   # plugin's. The plugin must do what the parameter made by hand does (ci/parameter_return.py).
   parameter-return:
@@ -1539,6 +1593,7 @@ jobs:
       - postcheck_lane
       - isolation
       - schema_fingerprint
+      - shop_recipes_plugin
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

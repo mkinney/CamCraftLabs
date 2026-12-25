@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Shop Recipes</title>
+<path d="M 5 12 L 25 12 L 25 52 L 5 52 Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round"/>
+<path d="M 39 12 L 59 12 L 59 52 L 39 52 Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round"/>
+<path d="M 25 12 L 39 12 L 39 25.3 L 25 25.3 Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round"/>
+<path d="M 25 25.3 L 39 25.3 L 39 38.7 L 25 38.7 Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round"/>
+<path d="M 25 38.7 L 39 38.7 L 39 52 L 25 52 Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round"/>
+<path d="M 32 5 L 32 12 M 32 52 L 32 59" fill="none" stroke="#236ead" stroke-width="5" stroke-linecap="round"/>
+<circle cx="15" cy="22" r="3" fill="#e2e8ef" stroke="#34465b" stroke-width="2"/>
+<circle cx="15" cy="42" r="3" fill="#e2e8ef" stroke="#34465b" stroke-width="2"/>
+<circle cx="49" cy="22" r="3" fill="#e2e8ef" stroke="#34465b" stroke-width="2"/>
+<circle cx="49" cy="42" r="3" fill="#e2e8ef" stroke="#34465b" stroke-width="2"/>
+</svg>

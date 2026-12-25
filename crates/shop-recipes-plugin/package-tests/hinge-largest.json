@@ -1,0 +1,23 @@
+{
+  "entry": "hinge",
+  "description": "The largest hinge that the form accepts, with the most holes, knuckles and places to measure, is drawn and checked within the plugin's time.",
+  "params": {
+    "how": "welded",
+    "length": "300 mm",
+    "width": "150 mm",
+    "thickness": "5 mm",
+    "pin": "18 mm",
+    "opening": 200,
+    "with_holes": 10,
+    "with_holes_size": "6.5 mm",
+    "with_own_knuckles": 15
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "thing": "hinge",
+        "page": "hinge-recipe.html"
+      }
+    }
+  }
+}

@@ -62,8 +62,10 @@ def entries(folder: Path = HERE / "home.d") -> list[dict]:
 
 
 def plugin_names(root: Path = ROOT) -> list[str]:
-    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md."""
-    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md"))
+    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md.
+    A folder with a NOT-PUBLISHED.md has no public repository yet, so there is nothing to link (CamCraftLabs#1297)."""
+    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md")
+                  if not (p.parent.parent / "NOT-PUBLISHED.md").is_file())
 
 
 def plugin_repo(name: str, root: Path = ROOT) -> str:
