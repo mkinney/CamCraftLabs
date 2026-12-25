@@ -9,12 +9,15 @@ CI (scripts/site/redirect_apache.py, the `site` job), as it needs docker.
 
 import http.server
 import re
+import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -169,6 +172,40 @@ class RedirectCheckTests(unittest.TestCase):
         self.assertEqual(len(rc.moved_retry(old, NEW, self.paths, 0, sleep=waits.append)), 3)
         self.assertEqual(waits, [])
 
+    def test_no_answer_is_told_apart_from_a_wrong_answer(self):
+        # CamCraftLabs#1301: the runner got no answer, and the job took a good redirect down.
+        old = self.host + "/labs/"
+        dead = "http://127.0.0.1:1/labs/"
+        self.assertEqual(rc.main(["moved", dead, NEW, *self.paths]), 3)
+        _Old.broken = "302"
+        self.assertEqual(rc.main(["moved", old, NEW, *self.paths]), 1)
+        # One wrong answer is enough for the way back, whatever the others say.
+        silent, wrong = rc.moved(dead, NEW, ["."]), rc.moved(old, NEW, ["."])
+        self.assertEqual([rc.silent(b) for b in (silent, wrong, silent + wrong, [])], [True, False, False, False])
+        self.assertIn("no answer (", silent[0])
+        # `restored` has one exit code: no page is no page.
+        self.assertEqual(rc.main(["restored", dead, "."]), 1)
+
+    def test_a_wrong_answer_counts_when_the_second_pass_gets_no_answer(self):
+        old = self.host + "/labs/"
+
+        def die(_):
+            self.server.shutdown()
+            self.server.server_close()
+
+        _Old.broken = "302"
+        bad = rc.moved_retry(old, NEW, ["."], 30, sleep=die)
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("HTTP 302", bad[0])
+        self.assertFalse(rc.silent(bad))
+
+    def test_a_wrong_answer_that_healed_does_not_count(self):
+        answers = iter([(503, ""), (0, "timed out"), (301, NEW), (0, "timed out")])
+        with mock.patch.object(rc, "answer", lambda url, follow: next(answers)):
+            bad = rc.moved_retry("http://old/", NEW, [".", "support/"], 30, sleep=lambda _: None)
+        self.assertEqual(len(bad), 1, bad)
+        self.assertTrue(rc.silent(bad))
+
     def test_moved_retry_arguments(self):
         old = self.host + "/labs/"
         self.assertEqual(rc.main(["moved", "--retry", "1", old, NEW, "."]), 0)
@@ -244,12 +281,28 @@ class SwitchTests(unittest.TestCase):
         restored = self.redirect.index('redirect_check.py restored "$SITE_URL" $PATHS')
         self.assertLess(moved, back)
         self.assertLess(back, restored)
-        guard = "if: failure() && steps.upload.outcome == 'success'"
+        # Not when the old host gave no answer (CamCraftLabs#1301). An empty code starts it.
+        guard = f"if: failure() && steps.upload.outcome == 'success' && steps.moved.outputs.code != '{rc.NO_ANSWER}'\n"
         self.assertEqual(self.redirect.count(guard), 2)
         for at in (back, restored):
             step = self.redirect[self.redirect.rindex("- name:", 0, at):at]
             self.assertIn(guard, step)
         self.assertIn("StrictHostKeyChecking=yes", self.redirect[self.redirect.rindex("- name:", 0, back):back])
+
+    def test_the_check_step_hands_on_its_exit_code(self):
+        # The step as the runner runs it (bash -e), with a stub for python3.
+        at = self.redirect.index("redirect_check.py moved")
+        step = self.redirect[self.redirect.rindex("- name:", 0, at):self.redirect.index("- name:", at)]
+        self.assertIn("id: moved\n", step)
+        script = textwrap.dedent(step[step.index("run: |\n") + len("run: |\n"):].rstrip(" "))
+        for code in (0, 1, 3):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as t:
+                stub = Path(t) / "python3"
+                stub.write_text(f"#!/bin/sh\nexit {code}\n")
+                stub.chmod(0o755)
+                env = {"PATH": f"{t}:/usr/bin:/bin", "GITHUB_OUTPUT": f"{t}/out", "SITE_URL": "o", "LABS_URL": "n", "PATHS": "."}
+                run = subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True)
+                self.assertEqual((run.returncode, Path(t, "out").read_text()), (code, f"code={code}\n"), run.stderr)
 
     def test_the_paths_cover_every_web_tool_and_the_examples(self):
         m = re.search(r'PATHS: "([^"]+)"', self.redirect)

@@ -10,7 +10,7 @@ import termbase as tb  # noqa: E402
 from camcraft_terms import tsv  # noqa: E402
 
 ROOT = tb.GLOSSARY
-WEB_FILE = re.compile(r'^([a-z]{2})-web\.tsv$')
+WEB_FILE = re.compile(r'^([a-z]{2}(?:-CN)?)-web\.tsv$')
 COLUMNS = 'rank term meaning language native_term source confidence note'.split()
 SOURCE_COLUMNS = 'id kind language citation url licence read'.split()
 REJECTED_COLUMNS = 'rank term language rejected_word source actual_sense'.split()

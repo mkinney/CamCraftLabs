@@ -75,7 +75,7 @@ fn a_part_that_overhangs_its_round_foot_is_still_found() {
             for degrees in [0.0, 11.0, 45.0] {
                 let b = turned(&shapes::knob(d, d * wide, lean), degrees);
                 assert_eq!(
-                    hold(&b, UP, &[], 3.0, 101.6),
+                    hold(&b, &Mesh::from_brep(&b), UP, &[], 3.0, 101.6),
                     Hold::None,
                     "D{d} x {wide} at {degrees}"
                 );
@@ -83,9 +83,15 @@ fn a_part_that_overhangs_its_round_foot_is_still_found() {
         }
     }
     let narrow = shapes::flats(2.98, 12.0, 6.0, (1, 91.0));
-    assert_eq!(hold(&narrow, UP, &[], 3.0, 101.6), Hold::None);
+    assert_eq!(
+        hold(&narrow, &Mesh::from_brep(&narrow), UP, &[], 3.0, 101.6),
+        Hold::None
+    );
     let enough = shapes::flats(3.0, 12.0, 6.0, (1, 91.0));
-    assert_eq!(hold(&enough, UP, &[], 3.0, 101.6), Hold::Seat { face: 0 });
+    assert_eq!(
+        hold(&enough, &Mesh::from_brep(&enough), UP, &[], 3.0, 101.6),
+        Hold::Seat { face: 0 }
+    );
 }
 
 /// These parts lie on their left side, and the boss or the logo on their top hangs over the edge of
@@ -105,7 +111,14 @@ fn a_boss_that_hangs_over_a_square_side_is_still_found() {
             assert!(has(&straight, "MACH-HOLD"), "{name}");
             let cut = &straight.setup_plan[0].faces;
             let b = transform(&part(name), about_x, false);
-            let on = hold(&b, right.directions[0], cut, 3.0, 101.6);
+            let on = hold(
+                &b,
+                &Mesh::from_brep(&b),
+                right.directions[0],
+                cut,
+                3.0,
+                101.6,
+            );
             assert_eq!(on, Hold::None, "{name} at {degrees}");
         }
     }
@@ -253,7 +266,14 @@ fn a_part_that_is_too_thin_to_grip_gets_no_jaws() {
     let height = machinability::sizes::extent(&bar, [1.0, 0.0, 0.0]);
     assert!(height < 3.0 - 1e-6 && height > 2.999, "{height}");
     assert_eq!(
-        hold(&bar, [1.0, 0.0, 0.0], &[1], 3.0, 101.6),
+        hold(
+            &bar,
+            &Mesh::from_brep(&bar),
+            [1.0, 0.0, 0.0],
+            &[1],
+            3.0,
+            101.6
+        ),
         Hold::Vise { faces: [0, 2] }
     );
 }

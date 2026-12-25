@@ -258,7 +258,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 231	coolant	cutting fluid or air that cools and clears chips	es	refrigerante	ES-KRAR-2002 p. 198	high	also HAAS-ES-MILL-2023 p. 3, ES-GIESECKE-2012 p. 349
 232	overlap	how far a closed cut continues past its start	es	solape	ES-JEFFUS-2009 PDF p. 3	low	weld lap joint only (junta de solape); differs from termbase: recubrimiento
 234	cycle	a built-in control routine such as a drilling cycle	es	ciclo fijo	HAAS-ES-MILL-2023 p. 51	high	also ES-SALUENA-2000 p. 225
-234	cycle	a built-in control routine such as a drilling cycle	es	ciclo de taladrado	ES-KRAR-2002 p. 597	medium	G83 list
+234	cycle	a built-in control routine such as a drilling cycle	es	ciclo de taladrado	ES-KRAR-2002 p. 597	low	G83 list; was medium until 2026-12-24 (CamCraftLabs#1244): ciclo fijo has two publishers in es-web.tsv
 235	milling	cutting with a rotating multi-tooth cutter	es	fresado	ES-GERLING-1984 p. 141	high	also ES-KRAR-2002 PDF p. 6, ES-RUBIO-2011 PDF p. 7; confirms termbase
 236	threading	cutting a screw thread	es	roscado	ES-RUBIO-2011 p. 65	high	also ES-SALUENA-2000 p. 14, HAAS-ES-LATHE-2023 p. 42
 236	threading	cutting a screw thread	es	fileteado	ES-SALUENA-2000 p. 14	medium	also ES-KRAR-2002 p. 6
