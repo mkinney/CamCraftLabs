@@ -1,6 +1,6 @@
 ---
 issue: 1106
-summary: "Korean completes both Machinability catalogs (1,257 + 310 texts) with no count forms of its own: one word per thing from a 197-entry word list after data/glossary/ko*.tsv, the checks of every language, the page offers 한국어, and two independent reads beside the English"
+summary: "Korean completes both Machinability catalogs (1,315 + 329 texts) with no count forms of its own: one word per thing from a 205-entry word list after data/glossary/ko*.tsv, the checks of every language, the page offers 한국어, and the independent reads beside the English"
 ---
 
 <!-- provenance: decision record for the Korean catalogs (CamCraftLabs#1106); our own text. -->
@@ -17,7 +17,8 @@ the Russian forms in [1106-russian-forms.md](1106-russian-forms.md). This file r
   traditional-Chinese mapping in `findings::catalog` to change first.
 - *No count forms of its own.* Korean does not mark the plural, so its `x.one` and `x.other` texts are the same text
   (`위치 {n}개` for 1 and for 21), `findings::plural` keeps one and other for it, and no derived id exists.
-- *One word for one thing* in `scripts/plugin-text/words/ko.json` (197 entries, the same keys as the Russian list):
+- *One word for one thing* in `scripts/plugin-text/words/ko.json` (205 entries: the keys of the Russian list, and the
+  words that the reviews asked for):
   the word of `data/glossary/ko*.tsv` where the glossary has one in this sense, else an agent's choice, marked
   `(agent)`. Not reviewed by a native speaker.
 - *Style.* The register is the polite `-습니다` of Korean technical manuals in full sentences and terse noun phrases
@@ -29,9 +30,15 @@ the Russian forms in [1106-russian-forms.md](1106-russian-forms.md). This file r
   taps (1번 탭, 2번 탭) carry digits, so the word list names 테이퍼 탭, 플러그 탭 and 보텀 탭 instead; the glossary
   rows stay as they are.
 - *The page offers 한국어*, and `the_page_offers_every_language` holds the list against the catalogs.
-- *The independent reads of item 4 ran inside this PR*: one agent that did not translate read all 1,567 texts beside
-  the English, and a second read the texts that warn or limit again; what they found is corrected here and held by
-  `tests/text_ko.rs` of each crate. The catalogs say "not natively reviewed" until a native speaker reads them.
+- *The word for a thing where the glossary's row is an agent's doubt or another sense*: a scallop is 스캘럽, surface
+  finish is 표면 거칠기 (정삭 is only the finishing operation), free-cutting is 쾌삭, a built-up edge is 구성인선, and
+  flank milling is 측면 절삭, because 이면 is the reverse side.
+- *The names of the drawn jaw bodies stay English* (`Fixture: fixed jaw`), as in every catalog: a design is read by them.
+- *The independent reads of item 4 ran inside this PR*: one agent that did not translate read all texts beside the
+  English, and a second read the texts that warn or limit again. The reviews of the PR then found meanings that these
+  reads had missed, so the texts were corrected and two more agents that did not translate read all 1,644 again. What
+  was found is held by `tests/text_ko.rs` of each crate and `crates/machinability/tests/text_ko_review.rs`. The
+  catalogs say "not natively reviewed" until a native speaker reads them.
 
 **Why.** Korean is the language with the most shop terms to honour after Russian, and the first of the rest whose
 glossary is largest; doing it first keeps the glossary-first order of the issue. Korean needs no new plural machinery,

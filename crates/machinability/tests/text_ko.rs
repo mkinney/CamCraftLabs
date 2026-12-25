@@ -35,7 +35,7 @@ fn a_text_keeps_the_meaning_the_read_corrected() {
     let ko = |id: &str| CATALOGS.own("ko", id).unwrap_or("");
     // A larger scallop means a rougher required finish, not a finer one.
     let fix = ko("machinability.rule.MACH-FREEFORM-FINISH.suggestions.3ca2f06e.fix");
-    assert!(fix.contains("더 거친 요구 표면거칠기"), "{fix}");
+    assert!(fix.contains("더 거친 요구 표면 거칠기"), "{fix}");
     // Annealed tool steels say 풀림, never a word for quenching.
     for id in [
         "machinability.materials.materials.tool-steel-a2.name",
