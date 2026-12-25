@@ -1,0 +1,120 @@
+{
+  "note": "The short list behind the Make it page (CamCraftLabs#1295): the materials it suggests, the starting values, the bar sizes and the finishes. Change it here. Every number has a source with its page, read on 2026-12-25. A number that no page gave is left out (null or no row), and the page then says what to look up. Inch values are kept in inches, as the sources print them. The drill feeds are those of EML2322L, sheet 4, table 2; under 1/8 in the table prints a maximum of 0.002 in per turn, and we take half of it.",
+  "materials": {
+    "aluminum-6061": {
+      "reason": "Easy to cut, easy to buy, and it does not rust.",
+      "reason_source": "Alro Steel Metals Guide, section 6 Aluminum, pp. 6-2 and 6-19 (good corrosion resistance, moderate strength): https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/006-Aluminum.pdf",
+      "mill": {
+        "sfm": 500, "flutes": 2, "ipt": [0.0010, 0.0015, 0.0020, 0.0030], "slot_depth": 0.5,
+        "source": "RedLine Tools, General Purpose Carbide Endmills Speeds & Feeds, p. 216, aluminum alloys, uncoated: https://redlinetools.com/customer/docs/SKUDocs/General-Purpose-Carbide-Endmills-Speeds-Feeds-p216.pdf",
+        "slot_source": "Haas Tooling, Speeds and Feeds, end mill series HM42 3FL, sheet 2, slotting, wrought aluminum alloy (series HSAM2 allows 1.0 there; we take the lower): https://www.haascnc.com/content/dam/haascnc/ecommerce-assets/linedrawings/milling/end_mills/speeds-and-feeds/Speeds%20and%20Feeds_HM42-3FL.pdf"
+      },
+      "drill_sfm": 250,
+      "drill_source": "University of Florida, EML2322L Drilling and Milling Speeds and Feeds, sheets 3 and 4, tables 1 and 2: https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf",
+      "bars": {
+        "source": "Alro Steel Metals Guide, section 6 Aluminum, pp. 6-25 to 6-28: https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/006-Aluminum.pdf",
+        "sizes": [
+          { "thick": 0.5, "wide": [0.5, 0.625, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] },
+          { "thick": 0.625, "wide": [0.625, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8] },
+          { "thick": 0.75, "wide": [0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 6, 6.5, 7, 7.5, 8] },
+          { "thick": 1, "wide": [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8] },
+          { "thick": 1.25, "wide": [1.25, 1.5, 1.625, 1.75, 2, 2.25, 2.5, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] },
+          { "thick": 1.5, "wide": [1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 4, 4.25, 4.5, 5, 5.5, 6, 6.5, 7, 8] },
+          { "thick": 2, "wide": [2, 2.25, 2.5, 3, 3.5, 4, 4.5, 5, 6, 6.5, 7, 8] }
+        ]
+      },
+      "finish": "Nothing more is needed indoors. For a hard, coloured or weatherproof skin, have it anodized.",
+      "finish_effect": "Anodizing grows on every surface: a thread gets tighter and a hole smaller. Thin sharp edges take it badly, so round them first. Tell the finisher which threads and fits to plug.",
+      "finish_source": "MIL-A-8625F (10 September 1993), 6.10.1 to 6.10.3, pp. 16 and 17: https://www.ibiblio.org/apollo/Documents/assist.dla.mil/MIL_A_8625F.pdf"
+    },
+    "steel-1018": {
+      "reason": "Steel bends about a third as much as aluminium under the same load; it rusts, so keep it dry.",
+      "reason_source": "Young's modulus of aluminium 68 GPa and of A36 steel 200 GPa: https://en.wikipedia.org/wiki/Young%27s_modulus (read 2026-12-25)",
+      "mill": {
+        "sfm": 200, "flutes": 4, "ipt": [0.0007, 0.0010, 0.0015, 0.0020], "slot_depth": 1.0,
+        "source": "RedLine Tools, General Purpose Carbide Endmills Speeds & Feeds, p. 216, low carbon steel, uncoated: https://redlinetools.com/customer/docs/SKUDocs/General-Purpose-Carbide-Endmills-Speeds-Feeds-p216.pdf",
+        "slot_source": "Haas Tooling, Speeds and Feeds, End Mills 03-3136 to 03-3155, sheet 1, slotting, non-alloy steel: https://www.haascnc.com/content/dam/haascnc/ecommerce-assets/linedrawings/milling/end_mills/speeds-and-feeds/End%20Mills_03-3136%20to%2003-3155,%20HTM,%20Speeds%20and%20Feeds,%20Inch.pdf"
+      },
+      "drill_sfm": 100,
+      "drill_source": "University of Florida, EML2322L Drilling and Milling Speeds and Feeds, sheets 3 and 4, tables 1 and 2: https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf",
+      "bars": {
+        "source": "Alro Steel Metals Guide, section 1 Steel Bars, cold finished flats, pp. 1-11 to 1-13: https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/001-Steel-Bars.pdf",
+        "sizes": [
+          { "thick": 0.5, "wide": [0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 0.625, "wide": [0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 0.75, "wide": [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 1, "wide": [1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 1.25, "wide": [1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 1.5, "wide": [1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8] },
+          { "thick": 2, "wide": [2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 6, 7, 8] }
+        ]
+      },
+      "finish": "Black oxide (bluing), and oil on it, or it still rusts.",
+      "finish_effect": "The layer is so thin that threads and fits stay as they are.",
+      "finish_source": "https://en.wikipedia.org/wiki/Black_oxide (read 2026-12-25)"
+    },
+    "stainless-304": {
+      "reason": "As stiff as steel, and it does not rust when it gets wet; it is the hardest of the list to cut.",
+      "reason_source": "https://en.wikipedia.org/wiki/Austenitic_stainless_steel (read 2026-12-25); Young's modulus of steel 200 GPa: https://en.wikipedia.org/wiki/Young%27s_modulus",
+      "mill": {
+        "sfm": 200, "flutes": 4, "ipt": [0.0005, 0.0008, 0.0010, 0.0015], "slot_depth": 0.5,
+        "source": "RedLine Tools, General Purpose Carbide Endmills Speeds & Feeds, p. 216, austenitic stainless steel, uncoated: https://redlinetools.com/customer/docs/SKUDocs/General-Purpose-Carbide-Endmills-Speeds-Feeds-p216.pdf",
+        "slot_source": "Haas Tooling, Speeds and Feeds, End Mills 03-3136 to 03-3155, sheet 2, slotting, austenitic stainless steel: https://www.haascnc.com/content/dam/haascnc/ecommerce-assets/linedrawings/milling/end_mills/speeds-and-feeds/End%20Mills_03-3136%20to%2003-3155,%20HTM,%20Speeds%20and%20Feeds,%20Inch.pdf"
+      },
+      "drill_sfm": 20,
+      "drill_source": "University of Florida, EML2322L Drilling and Milling Speeds and Feeds, sheets 3 and 4, tables 1 and 2 (work hardening stainless steel): https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf",
+      "bars": {
+        "source": "Alro Steel Metals Guide, section 5 Stainless Steel, pp. 5-18 and 5-19: https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/005-Stainless-Steel.pdf",
+        "sizes": [
+          { "thick": 0.5, "wide": [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 8] },
+          { "thick": 0.625, "wide": [0.625, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6] },
+          { "thick": 0.75, "wide": [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6] },
+          { "thick": 1, "wide": [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6] },
+          { "thick": 1.25, "wide": [1.25, 1.5, 2, 2.5, 3, 4, 6] },
+          { "thick": 1.5, "wide": [1.5, 2, 2.5, 3, 4, 6] },
+          { "thick": 2, "wide": [2, 2.5, 3, 4] }
+        ]
+      },
+      "finish": "Passivate it: an acid bath takes off the iron that the tools left, which would rust.",
+      "finish_effect": "It is a bath and no coating. Our source does not say what it does to threads and fits: ask the finisher.",
+      "finish_source": "https://en.wikipedia.org/wiki/Passivation_(chemistry) (read 2026-12-25)"
+    },
+    "acetal": {
+      "reason": "A plastic that slides well, wet or dry, and is easy to cut.",
+      "reason_source": "Curbell Plastics, Acetal data sheet MAP1554C, sheet 1: https://www.curbellplastics.com/wp-content/uploads/2022/11/Acetal-Data-Sheet.pdf",
+      "mill": {
+        "sfm": 250, "flutes": 2, "ipt": [0.0010, 0.0015, 0.0020, 0.0030], "slot_depth": null,
+        "source": "RedLine Tools, General Purpose Carbide Endmills Speeds & Feeds, p. 216, plastics, uncoated: https://redlinetools.com/customer/docs/SKUDocs/General-Purpose-Carbide-Endmills-Speeds-Feeds-p216.pdf"
+      },
+      "drill_sfm": 250,
+      "drill_source": "University of Florida Design Lab, Speeds and Feeds, acetal: https://web.mae.ufl.edu/designlab/Advanced%20Manufacturing/Speeds%20and%20Feeds/Speeds%20and%20Feeds.htm (read 2026-12-25); feed: EML2322L Drilling and Milling Speeds and Feeds, sheet 4, table 2",
+      "bars": null,
+      "finish": "Nothing: only take off the burrs with a sharp knife.",
+      "finish_effect": "Threads and fits stay as they were cut. Measure it at room temperature: plastic grows more than metal when it is warm.",
+      "finish_source": null
+    },
+    "brass-c360": {
+      "reason": "It slides well, carries more than plastic, and resists corrosion.",
+      "reason_source": "https://en.wikipedia.org/wiki/Brass (read 2026-12-25)",
+      "mill": {
+        "sfm": 250, "flutes": 2, "ipt": [0.0007, 0.0010, 0.0015, 0.0020], "slot_depth": 1.0,
+        "source": "RedLine Tools, General Purpose Carbide Endmills Speeds & Feeds, p. 216, the brass and bronze rows (it names bronzes, not C360), uncoated: https://redlinetools.com/customer/docs/SKUDocs/General-Purpose-Carbide-Endmills-Speeds-Feeds-p216.pdf",
+        "slot_source": "Haas Tooling, Speeds and Feeds, end mill series HSAM2 (03-3063 to 03-3075), sheet 1, slotting, copper alloys (bronze and brass): https://www.haascnc.com/content/dam/haascnc/ecommerce-assets/linedrawings/milling/end_mills/speeds-and-feeds/End%20Mills,%2003-3063%20to%203075,%20HSAM2,%20Speeds%20and%20Feeds.pdf"
+      },
+      "drill_sfm": 250,
+      "drill_source": "University of Florida, EML2322L Drilling and Milling Speeds and Feeds, sheets 3 and 4, tables 1 and 2: https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf",
+      "bars": null,
+      "finish": "Nothing: it goes dull with time, which does no harm.",
+      "finish_effect": "Threads and fits stay as they were cut.",
+      "finish_source": null
+    }
+  },
+  "end_mills_in": [0.125, 0.25, 0.375, 0.5],
+  "drill_feed": [
+    { "up_to_in": 0.125, "ipr": 0.001 },
+    { "up_to_in": 0.25, "ipr": 0.002 },
+    { "up_to_in": 0.5, "ipr": 0.004 }
+  ],
+  "start_share": 0.5,
+  "start_source": "University of Florida, EML2322L Drilling and Milling Speeds and Feeds, sheet 2: start at about half the speed and build up: https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf"
+}

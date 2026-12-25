@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1295 example 'knob': a D40x18 knob with four finger grips (R10) and a D5 hole through the middle (the tap drill of M6). Our own part.",
+  "commands": [
+    { "command": "solid.cylinder", "params": { "diameter": 40, "height": 18, "base": [0, 0, 0], "name": "Knob" } },
+    { "command": "solid.cylinder", "params": { "diameter": 20, "height": 20, "base": [19, 19, -1], "operation": "cut", "name": "Grip1" } },
+    { "command": "solid.cylinder", "params": { "diameter": 20, "height": 20, "base": [-19, 19, -1], "operation": "cut", "name": "Grip2" } },
+    { "command": "solid.cylinder", "params": { "diameter": 20, "height": 20, "base": [19, -19, -1], "operation": "cut", "name": "Grip3" } },
+    { "command": "solid.cylinder", "params": { "diameter": 20, "height": 20, "base": [-19, -19, -1], "operation": "cut", "name": "Grip4" } },
+    { "command": "solid.cylinder", "params": { "diameter": 5, "height": 20, "base": [0, 0, -1], "operation": "cut", "name": "ScrewHole" } }
+  ]
+}

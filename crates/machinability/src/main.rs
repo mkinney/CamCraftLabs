@@ -13,6 +13,8 @@ use machinability::{
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
+mod make_command;
+
 /// `what`, with the usage text after it.
 fn with_usage(what: String) -> String {
     format!("{what}\n{}", t("cli.usage"))
@@ -291,11 +293,13 @@ fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("fix") => run_fix(&args[1..]),
+        Some("make") => make_command::run(&args[1..]),
         Some("machines") => run_machines(&args[1..]),
         Some("materials") => run_materials(&args[1..]),
         Some("finishes") => run_finishes(&args[1..]),
         Some("--help" | "-h" | "help") => {
-            println!("{}\n\n{}", t("cli.usage"), finish::help()?);
+            let (usage, make) = (t("cli.usage"), t("worksheet.usage"));
+            println!("{usage}\n{make}\n\n{}", finish::help()?);
             Ok(())
         }
         Some("analyze" | "render") => {
