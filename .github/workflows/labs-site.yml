@@ -22,6 +22,9 @@ on:
       - "crates/formulas/**"
       - "data/formulas/**"
       - "data/refs/**"
+      # The note on shop terms with no source is counted from the glossary (CamCraftLabs#1223).
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
       - ".github/actions/design-reader/**"
@@ -33,6 +36,14 @@ on:
       - "build-support/**"
       - "tools/solidcraft-parts/**"
       - "scripts/site/**"
+      # The translated docs: their pages and memory, and the tool whose modules and labels the build reads.
+      - "tools/docs-i18n/**"
+      - "pilot/docs-i18n/**"
+      - "pilot/scbook/**"
+      - "pilot/docs-full/**"
+      # The glossary page (CamCraftLabs#1225): its words, and the scripts that join them.
+      - "data/glossary/**"
+      - "scripts/glossary/**"
       - "support/**"
       - "data/support/**"
   workflow_dispatch:
@@ -164,7 +175,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT == 'on'
     runs-on: ubuntu-latest
     environment: labs-site
-    timeout-minutes: 15
+    timeout-minutes: 25 # room for the new tries of both uploads when ssh fails (CamCraftLabs#1280)
     permissions:
       contents: read
     env:
@@ -196,7 +207,7 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
       # A failed pass is checked once more after 30 s, so a brief 5xx or network error does not
@@ -220,7 +231,7 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules
       - name: After the way back, every old address serves its page again
@@ -238,7 +249,7 @@ jobs:
     # `labs-pages` of the `site` job. scripts/workflows/pr_secrets.py holds this `if:` and environment.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # room above a normal run; the site grows with each docs language (CamCraftLabs#1276)
     permissions:
       contents: read
       issues: read # the site build reads issue and pull request data with gh (read only)
@@ -278,6 +289,8 @@ jobs:
       # the commits after this one change none of them, no newer run exists, so this run deploys
       # (the head builds the same site). scripts/site/site_newer.py reads GitHub's comparison of
       # this commit with the head; an answer it cannot be sure of stops the job.
+      # CamCraftLabs#1148: GitHub lists at most 300 files of a comparison. When the list is full
+      # and names no site input, the answer is `cut`, and the two git trees give the whole list.
       - name: Only the newest commit is deployed
         id: newest
         env:
@@ -294,6 +307,11 @@ jobs:
           if [ "$head" != "$COMMIT" ]; then
             gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$head" > "$RUNNER_TEMP/compare.json"
             newer=$(python3 -I scripts/site/site_newer.py .github/workflows/labs-site.yml "$RUNNER_TEMP/compare.json")
+            if [ "$newer" = cut ]; then
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$COMMIT?recursive=1" > "$RUNNER_TEMP/this-tree.json"
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$head?recursive=1" > "$RUNNER_TEMP/head-tree.json"
+              newer=$(python3 -I scripts/site/site_newer.py .github/workflows/labs-site.yml "$RUNNER_TEMP/compare.json" "$RUNNER_TEMP/this-tree.json" "$RUNNER_TEMP/head-tree.json")
+            fi
           fi
           if [ "$newer" = same ]; then
             if [ "$head" != "$COMMIT" ]; then
@@ -452,7 +470,7 @@ jobs:
         if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
-        run: python3 -I scripts/site/pages_check.py "$BASE" target/pages
+        run: python3 -I scripts/site/pages_check.py --settle 300 "$BASE" target/pages
       # CamCraftLabs#338 item 6: the page loads its WebAssembly, checks a part, applies a fix and
       # switches theme; a normal load in the browser that held the old build shows this build.
       - name: Live page after the deploy (same browser profile, a normal load, check, fix, theme)
@@ -471,7 +489,7 @@ jobs:
             echo "::warning::labs.craftydevs.org is added to the project but does not answer yet (DNS record or certificate pending; docs/site-deploy.md)"
           else
             python3 -I scripts/site/smoke.py --follow --settle 300 "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
-            python3 -I scripts/site/pages_check.py "$LABS_URL" target/pages
+            python3 -I scripts/site/pages_check.py --settle 300 "$LABS_URL" target/pages
             node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
           fi
       - name: Summary

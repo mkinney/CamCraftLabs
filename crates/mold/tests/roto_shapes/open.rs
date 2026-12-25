@@ -45,6 +45,7 @@ fn join(b: &mut Brep, f: usize, g: usize) {
         a: p,
         b: p,
         mid: p,
+        normals: None,
     });
 }
 

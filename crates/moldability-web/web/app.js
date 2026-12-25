@@ -15,7 +15,7 @@ import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
 import { createLinkFlow } from "./link.js";
 import { isStl, notChecked } from "./mold-files.js";
-import { materialsOf, options, summaryText } from "./mold-settings.js";
+import { materialsOf, options, summaryParts } from "./mold-settings.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -51,6 +51,15 @@ function option(id, name) {
   return o;
 }
 
+// `text` as a piece of a line that is in another language: the checker's words in an English line, or
+// the page's own words in a line of the checker (CamCraftLabs#1107).
+function words(text, language = $("language").value) {
+  const span = document.createElement("span");
+  span.lang = language;
+  span.textContent = text;
+  return span;
+}
+
 function showMaterials() {
   const { list: materials, selected } = materialsOf(choices, $("process").value, $("material").value);
   $("material").replaceChildren(...materials.map((m) => option(m.id, m.name)));
@@ -65,11 +74,13 @@ function showChoices() {
   const process = $("process").value;
   $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
   $("process").value = process;
-  $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
+  const none = option("", "None");
+  none.lang = "en";
+  $("machine").replaceChildren(none, ...choices.machines.map((m) => option(m.id, m.name)));
   $("machine").value = machine;
   showMaterials();
   // What a screen reader speaks in that language; findings.js marks its own English labels.
-  for (const id of ["process", "material", "findings", "problems"]) $(id).lang = $("language").value;
+  for (const id of ["process", "material", "machine", "findings", "problems"]) $(id).lang = $("language").value;
 }
 
 async function changeLanguage() {
@@ -91,9 +102,9 @@ function showResult(r, name) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
-  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : "No findings";
-  $("problems").textContent = `${c.rating.text} ${problems}`;
-  $("facts").textContent = summaryText(c, r.reader, isStl(name));
+  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : words("No findings", "en");
+  $("problems").replaceChildren(`${c.rating.text} `, problems);
+  $("facts").replaceChildren(...summaryParts(c, r.reader, isStl(name)).map((p) => (p.own ? words(p.text) : p.text)));
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({});
@@ -135,7 +146,7 @@ async function run(note = "") {
     return;
   }
   showResult(r, file.name);
-  status.textContent = `${file.name}: ${r.check.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
+  status.replaceChildren(`${file.name}: `, words(r.check.problems), ` (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`);
 }
 
 const say = (text) => {

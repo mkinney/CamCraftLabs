@@ -1,0 +1,15 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for sv on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+3	setup	sv	omspänning	SV-MFGGUIDE-ORDLISTA entry Omspänning	re-clamping the work between two setups, not the setup itself
+28	wire	sv	trådelektrod	SV-MFGGUIDE-ORDLISTA entry Trådelektrod	the filler wire in gas metal arc welding, not the EDM wire
+79	relief	sv	släppvinkel	SV-MFGGUIDE-ORDLISTA entry Släppvinkel	the draft angle of a cast or molded part, not the clearance behind a cutting edge
+232	overlap	sv	överlappa	SV-KTH-METALLURGI PDF p. 11	a lap in metallurgy, not a closed cut that runs past its start
+232	overlap	sv	överlapp	SV-KTH-MODELL PDF p. 29	overlap between scanned areas, not of a toolpath
+240	thread mill	sv	gängfräsning	SV-MFGGUIDE-ORDLISTA entry Gängfräsning	the operation, not the cutter
+248	counterbore	sv	planförsänkare	SV-AHLSELL-PLANFORS section Planförsänkarsats PELA 26-36 mm	the counterboring tool, not the stepped hole
+252	dovetail	sv	laxstjärt	SV-MFGGUIDE-ORDLISTA entry laxstjärt	the forked tail of a welding symbol on a drawing, not a work-holding form
+299	countersink	sv	försänkningsborr	SV-MFGGUIDE-ORDLISTA entry Försänkningsborr	the cutting tool, not the conical form at the hole mouth
+299	countersink	sv	försänkt	SV-SANDVIK-STEGBORR section Stegborrning eller steg- och fasborrning	participle that describes a sunk screw or bolt, not the conical form at the hole mouth
+300	deburr	sv	avgradare	SV-MFGGUIDE-ORDLISTA entry Avgradare	the hand tool that removes burrs, not the action
+448	vent land	sv	avluftningskanal	SV-MDH-FORMSPRUTA PDF p. 45	the whole vent channel of a mold, not its shallow land
+476	tap drill	sv	gängkärnhål	SV-CERATIZIT-HSS PDF p. 45	names the hole, not the drill

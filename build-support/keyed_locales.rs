@@ -5,7 +5,8 @@
 //!
 //! A file is one object: `_language` (the language's own name), `_note` (who translated it), and
 //! for each id `{"from": "<key of the English>", "text": "..."}`, with `"reviewed": "<date>"` once
-//! a native speaker has read it.
+//! a native speaker has read it. A crate that keeps its English in a file too has `en.json`, one flat
+//! object of id to text.
 //! Provenance: our own code; serde_json is already a dependency of these crates.
 
 use serde_json::Value;
@@ -14,7 +15,8 @@ use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-/// Writes `LOCALES: &[(tag in lower case, texts)]` and `LANGUAGES: &[(tag, own name)]` to `out`.
+/// Writes `LOCALES: &[(tag in lower case, texts)]` and `LANGUAGES: &[(tag, own name)]` to `out`, and
+/// `ENGLISH: Entries` when the folder has an `en.json`.
 pub fn write(dir: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -24,6 +26,7 @@ pub fn write(dir: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
     files.sort();
     let mut tables =
         String::from("pub const LOCALES: &[(&str, findings::catalog::Entries)] = &[\n");
+    let mut english = String::new();
     let mut names = String::from("pub const LANGUAGES: &[(&str, &str)] = &[\n");
     for path in &files {
         let at = path.display();
@@ -34,6 +37,19 @@ pub fn write(dir: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
         let tag = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
         let all: BTreeMap<String, Value> = serde_json::from_str(&std::fs::read_to_string(path)?)
             .map_err(|e| format!("{at}: {e}"))?;
+        if tag == "en" {
+            writeln!(
+                english,
+                "pub const ENGLISH: findings::catalog::Entries = &["
+            )?;
+            for (id, text) in &all {
+                let text = text.as_str();
+                let text = text.ok_or_else(|| format!("{at}: {id} is not a text"))?;
+                writeln!(english, "    ({id:?}, {text:?}),")?;
+            }
+            writeln!(english, "];")?;
+            continue;
+        }
         let name = all.get("_language").and_then(Value::as_str);
         let name = name.ok_or_else(|| format!("{at}: no _language"))?;
         writeln!(names, "    ({tag:?}, {name:?}),")?;
@@ -45,6 +61,6 @@ pub fn write(dir: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
         }
         writeln!(tables, "    ]),")?;
     }
-    std::fs::write(out, format!("{tables}];\n{names}];\n"))?;
+    std::fs::write(out, format!("{english}{tables}];\n{names}];\n"))?;
     Ok(())
 }

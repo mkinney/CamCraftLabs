@@ -1,7 +1,8 @@
 # Translate Moldability
 
 The texts of a language are in `locales/<tag>.json` of `crates/mold` and
-`crates/moldability-plugin`. The texts that a mold report shares with machinability
+`crates/moldability-plugin` (whose `en.json` is the English, one flat object).
+The texts that a mold report shares with machinability
 (cards, pictures, part readers) are in `crates/machinability/locales/<tag>/`, in another
 form: [catalog-translation.md](catalog-translation.md). A language needs both. One line
 is one text:

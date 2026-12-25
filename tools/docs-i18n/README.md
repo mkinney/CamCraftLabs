@@ -22,6 +22,9 @@ $tool build  $src --out pages                       # writes pages/de/...
 $tool check  $src --out pages --report report.json  # compares the pages with the English pages
 ```
 
+Each job holds the rules of [rules.md](rules.md) and, for a language that has the file, those of `rules.d/<lang>.md`: what
+its native readers said about words. Only Dutch has one ([rules.d/nl.md](rules.d/nl.md)).
+
 When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
 text changed are in the new jobs. Such a segment has `before`: the old English text, its translation and whether that
 was reviewed. It is the most similar text that the memory has for these pages and that no page has now; a short or
@@ -122,6 +125,38 @@ built from.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.
 
+### Report a wrong translation
+
+On the Labs site each translated text has a flag (⚑), and the machine translation notice has the link "Report a wrong
+translation" ([report.py](report.py)). They open the
+[wrong translation form](../../.github/ISSUE_TEMPLATE/docs-wrong-translation.yml) with the page and the language filled
+in; a flag also fills in the id of the segment. The reader adds the better wording. `feedback` takes such an issue in the
+same way, and finds the paragraph by the id:
+
+- `Page` in the issue says which `--path` to use. A page of `site/content` is in the full guide only: `--memory
+  pilot/docs-full/memory`. A page of `docs/user-guide` is there and in the pilot (`pilot/docs-i18n/memory`): run it for the
+  memory whose text is wrong, or for both.
+- With no sentence in the issue, the proposal is the text of the whole segment; a much shorter one gets a `note`.
+- A flag that was copied with the text is removed.
+- When no segment of the page has the id (the English text changed after the report), it looks for the sentence; with no
+  sentence it stops and says so.
+- Before `--accept` it also prints the glossary words of each term in the segment.
+
+**A term that is wrong in the glossary:** correct the row in `data/glossary` first. Then list the segments that use it:
+
+```sh
+$tool status $src --term stock      # the English term; repeat --term for more
+```
+
+Each segment has its id, its pages, its text and a state: `glossary word`, `no glossary word` (to correct now),
+`another sense`, `only in a label`, `term not enforced` or `not translated`; `reviewed` when a person has read it.
+
+The label of the link in a language is the file `report.d/<lang>.txt`; without the file it is English. The links are not
+in the Markdown pages: the site finds the segment of each text in the memory, so pages that were built before get them
+too. Two English texts with the same translation (Option, Options) get no flag, because the id would be a guess; the link at the
+notice is for these. `/docs/review/` of the site shows, for each language, the pages, the reviewed segments and the open
+reports.
+
 Feedback exports whose JSON nesting exceeds the parser limit return status 2 and name the input file.
 See [feedback nesting recovery](../../docs/tools/docs-feedback-nesting.md) for a fresh export and retry.
 
@@ -150,6 +185,12 @@ A term is enforced when the glossary has a `high` or `medium` word for it (nativ
 catalogue of the two projects). One of these words, or an inflection, must be in the translation. The translator can
 name a term in `other_sense` when the English word means something else there; the report counts these apart. The check
 compares words, not senses, so read both lists.
+
+An inflection counts when it starts as the glossary word does (all but the last two letters, at least four), or when it is
+one of the regular forms of [inflect.py](inflect.py): `spanen` for `spaan`, `teruggetrokken` for `terugtrekken`, `осей` for
+`ось`, `cebi` for `cep`. These forms are closed lists for nl, de, fr, it, pl, cs, ru, uk, tr and sv, and are compared with
+whole words. Spanish and Portuguese need none. Romanian has the same fault (`axă`, `axe`) and has no list yet. A compound
+that is not listed (Swedish `ytnormalen` for `yta`) is still reported.
 
 ## Projects and pages
 

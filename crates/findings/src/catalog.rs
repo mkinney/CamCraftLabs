@@ -152,14 +152,25 @@ impl Catalogs {
                         .map(|(_, en)| en.as_str())
                 };
                 let english: Option<&str> = find(self.english, id);
-                match english.or_else(in_data) {
-                    None => out.push(format!("{tag}: `{id}` is not an English id")),
+                // A `x.few` or `x.many` text of a language whose counts need them
+                // (CamCraftLabs#1106): it derives from the English `x.one`/`x.other` pair and
+                // takes the placeholders of the pair's other text.
+                let base = english
+                    .is_none()
+                    .then(|| crate::plural::form_base(tag, id))
+                    .flatten();
+                let derived = base.and_then(|base| {
+                    find(self.english, &format!("{base}.one"))?;
+                    find(self.english, &format!("{base}.other"))
+                });
+                match english.or_else(in_data).or(derived) {
                     Some(en) if placeholders(en) != placeholders(text) => {
                         out.push(format!(
                             "{tag}: `{id}` must have the placeholders of `{en}`"
                         ));
                     }
                     Some(_) => {}
+                    None => out.push(format!("{tag}: `{id}` is not an English id")),
                 }
             }
         }
@@ -214,6 +225,14 @@ pub fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// The full stop that code puts after a text in `language` (a tag of a catalog).
+pub fn full_stop(language: &str) -> char {
+    match language.split('-').next() {
+        Some("zh" | "ja") => '。',
+        _ => '.',
+    }
 }
 
 /// True when `message` can be the text `template` with its placeholders filled: it starts with

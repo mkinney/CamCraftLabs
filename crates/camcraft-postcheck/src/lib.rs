@@ -1,6 +1,6 @@
 //! camcraft-postcheck: checks a posted G-code program against cited facts of its control
-//! (ncfacts data): modal groups, canned cycles, state before motion, tool change, spindle, arcs,
-//! feed, dwell and offset words, required I/O words, probe moves, G53 moves, cutter compensation,
+//! (ncfacts data): modal groups, M codes in a block, canned cycles, state before motion, tool change,
+//! spindle, arcs, feed, dwell and offset words, required I/O words, probe moves, G53 moves, cutter compensation,
 //! codes in a G68 rotation, tool numbers, and soft limits from the user's machine limits. Original design over
 //! RS-274/NGC (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no
 //! third-party code.
@@ -20,9 +20,11 @@ mod comp;
 mod cycle;
 mod cycle_words;
 mod flow;
+mod frame;
 mod io_words;
 pub mod known;
 pub mod limits;
+mod m_words;
 mod machine_move;
 mod offset_number;
 mod probe;
@@ -39,9 +41,12 @@ mod travel;
 mod unread;
 pub mod words;
 
+pub use camcraft_nclint::token::lines;
+
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
 pub use block_words::WordForm;
 pub use limits::{Limits, Tools};
+pub use m_words::MWordLimit;
 pub use report::{Category, Checked, Cite, Coverage, Finding, Report};
 pub use tool_number::{TableUse, ToolWord, Zero};
 
@@ -67,6 +72,10 @@ pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Resul
     let blocks = blocks::read(program, binding.semicolon_ends_block.is_some());
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
     cx.state.transforms = transform::Transforms::of(&blocks);
+    cx.state.frame = frame::JobFrame::of(&blocks);
+    if camcraft_nclint::unread::lone_return(program) {
+        cx.report.skip(1, camcraft_nclint::unread::LINE_ENDS);
+    }
     for b in &blocks {
         if !cx.unreadable(b) {
             cx.block(b);

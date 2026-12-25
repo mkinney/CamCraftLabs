@@ -1,0 +1,15 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for lv on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+14	tab	lv	tilts	LV-HEID-ITNC530-2007 p. 81	ridge milled on a cylinder surface
+17	chain	lv	izmēru ķēde	LV-VISC-VIRP PDF p. 66	dimension chain
+26	clearance	lv	spēle	LV-VISC-VIRP PDF p. 65	play between mating parts in a fit
+35	draft	lv	slīpums	LV-VISC-VIRP PDF p. 46	slope of a cone side
+41	index	lv	universālā dalīšanas galva	LV-VISC-MET003 PDF p. 8	dividing head, a device; the action is not described
+43	travel	lv	pārvietošanās ārpus robežām	LV-IRCNC-2025 p. 33	overtravel error, not the length that an axis can move
+46	spline	lv	splains	LV-TEZAURS entry splains	piecewise polynomial function in computational mathematics; no curve through control points, no toothed shaft
+62	air	lv	tukšgaita	LV-RTU-RA0334 PDF p. 2	dry run of a program without a blank
+64	true	lv	darbvārpstas sišanās	LV-VISC-VIRP PDF p. 32	spindle runout, the opposite
+87	envelope	lv	darba laukums	LV-IRCNC-2025 p. 24	flat work area of the machine bed seen from above
+97	neck	lv	kakliņš	LV-VISC-VIRP PDF p. 54	journal of a shaft
+104	stick-out	lv	izbīdīta	LV-VISC-MAPE-VIRPA p. 6	right idea (the tool must be extended little) but only a participle, no term for the length
+134	bull nose	lv	rādiusa gala frēze	LV-VISC-MET003 PDF p. 7	radius end mill with inserts, type not stated: ball end or corner radius

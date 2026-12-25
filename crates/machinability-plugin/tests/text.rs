@@ -15,7 +15,7 @@ use std::path::Path;
 const LOG: &str = "machinability: ";
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
-const NOT_SHOWN: [(&str, &str); 20] = [
+const NOT_SHOWN: [(&str, &str); 21] = [
     (
         "Machinability",
         "the plugin's name, the same in every language",
@@ -63,6 +63,10 @@ const NOT_SHOWN: [(&str, &str); 20] = [
         "{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02} UTC",
         "a time, the same in every language",
     ),
+    (
+        "`{id}` counts but is not in COUNTED",
+        "the assertion of the unit tests of src/text.rs, CamCraftLabs#1106",
+    ),
 ];
 
 /// Every literal of the plugin's code as (file:line, literal).
@@ -99,6 +103,17 @@ fn no_user_visible_text_is_written_in_the_code() {
     }
 }
 
+/// `x.few` and `x.many` are the forms of the counted pair `x.one`/`x.other` in a language whose
+/// counts need them (CamCraftLabs#1106): the code of the forms table names the forms, and the
+/// English catalog holds the pair, not the forms.
+fn is_a_form_of_an_english_pair(id: &str, ids: &BTreeSet<&str>) -> bool {
+    let base = id.strip_suffix(".few").or_else(|| id.strip_suffix(".many"));
+    base.is_some_and(|base| {
+        ids.contains(&format!("{base}.one").as_str())
+            && ids.contains(&format!("{base}.other").as_str())
+    })
+}
+
 #[test]
 fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     let ids: BTreeSet<&str> = CATALOGS.english.iter().map(|(id, _)| *id).collect();
@@ -110,7 +125,7 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
         let shaped = s.contains('.')
             && s.chars()
                 .all(|c| c.is_ascii_lowercase() || ".-_".contains(c));
-        if shaped && groups.contains(&group(s)) {
+        if shaped && groups.contains(&group(s)) && !is_a_form_of_an_english_pair(s, &ids) {
             assert!(ids.contains(s.as_str()), "{at}: no text `{s}`");
         }
     }

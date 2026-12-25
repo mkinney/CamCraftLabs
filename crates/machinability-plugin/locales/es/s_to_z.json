@@ -12,6 +12,7 @@
   "size.stock": "pieza en bruto",
   "size.travel": "recorrido de la máquina",
   "status.intent_changed": "La intención de mecanizado del diseño ha cambiado: pulse Volver a valorar para valorar con ella.",
+  "status.jaws": "Mordazas {kind} dibujadas en {side}, cubren las caras {faces}; agarre {height} mm de alto, {length} mm de largo.",
   "status.no_faces": "SolidCraft no ha encontrado ninguna cara de esta fila; sus lugares las nombran.",
   "status.no_fix": "Sin corrección automática para el hallazgo elegido ({reason}); sus cambios sugeridos están sobre la lista de hallazgos.",
   "status.not_fixed": "No corregido, el diseño sigue como estaba. {problem} {todo}",

@@ -33,6 +33,9 @@ from glossary import Glossary  # noqa: E402
 
 NOTE = ('Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a '
         'CamCraftLabs issue. An id in _reviewed was read by a native speaker.')
+# The languages whose catalogs hold `x.few` and `x.many` beside `x.one` and `x.other`: the same
+# set as `findings::plural::has_forms` (CamCraftLabs#1106).
+FORM_LANGS = ('ru',)
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
 STRING = r'"(?:[^"\\]|\\.)*"'
 ENTRY = re.compile(rf'^\s*\(({STRING}),\s*({STRING})\),\s*$')
@@ -75,6 +78,36 @@ def errors(english: str, text: str) -> list[str]:
         out += checks.diff('names', Counter(checks.NAME.findall(a)), Counter(checks.NAME.findall(b)))
     for what, pattern in (('code', r'`[^`]*`'), ('tags', TAG.pattern), ('rule ids', r'MACH-[A-Z0-9-]*[A-Z0-9]')):
         out += checks.diff(what, Counter(re.findall(pattern, english)), Counter(re.findall(pattern, text)))
+    return out
+
+
+def english_of(text_id: str, lang: str, texts: dict[str, str]) -> str | None:
+    """The English text to translate: the id's own, or the pair's other text for a few/many id
+    of a language whose counts need them (CamCraftLabs#1106), None when the id has no English."""
+    if text_id in texts:
+        return texts[text_id]
+    if lang not in FORM_LANGS:
+        return None
+    base, _, suffix = text_id.rpartition('.')
+    if suffix in ('few', 'many') and base + '.one' in texts and base + '.other' in texts:
+        return texts[base + '.other']
+    return None
+
+
+def derived_ids(texts: dict[str, str], lang: str) -> list[str]:
+    """The `x.few` and `x.many` ids that a language of FORM_LANGS holds beside every counted
+    English pair (CamCraftLabs#1106)."""
+    if lang not in FORM_LANGS:
+        return []
+    out, seen = [], set()
+    for i in texts:
+        base, _, suffix = i.rpartition('.')
+        if suffix in ('one', 'other') and base + '.one' in texts and base + '.other' in texts:
+            for form in ('few', 'many'):
+                d = '%s.%s' % (base, form)
+                if d not in seen:
+                    seen.add(d)
+                    out.append(d)
     return out
 
 
@@ -180,11 +213,19 @@ def write_jobs(folder: Path, lang: str, todo: list[str], texts: dict[str, str], 
     count = 0
     for at in range(0, len(todo), size):
         batch = todo[at:at + size]
-        terms = list(dict.fromkeys(t for i in batch for t in glossary.find(texts[i]) if t in glossary.entries))
+        terms = list(dict.fromkeys(t for i in batch for t in glossary.find(english_of(i, lang, texts) or '')
+                                   if t in glossary.entries))
         cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
-        rows = [{'id': i, 'english': texts[i], 'where': where(i, texts, notes),
-                 'terms': glossary.enforced(texts[i]), **({'limit': limit(i)} if plugin and limit(i) else {}),
-                 **({'before': old[i]} if i in old else {}), **({'wrong': why[i]} if i in why else {})} for i in batch]
+        rows = []
+        for i in batch:
+            en = english_of(i, lang, texts) or ''
+            base, _, suffix = i.rpartition('.')
+            at_row = where(i, texts, notes)
+            if i not in texts:
+                at_row = 'the %s form of `%s.other` of a language whose counts need it' % (suffix, base)
+            rows.append({'id': i, 'english': en, 'where': at_row,
+                         'terms': glossary.enforced(en), **({'limit': limit(i)} if plugin and limit(i) else {}),
+                         **({'before': old[i]} if i in old else {}), **({'wrong': why[i]} if i in why else {})})
         count += 1
         named = {en: own for en, own in labels(texts, old).items() if any(en in texts[i] for i in batch)}
         job = {'language': lang, 'rules': rules, 'words': words, 'labels': named, 'glossary': cards, 'texts': rows}
@@ -235,6 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'jobs':
         again = json.loads(args.again.read_text(encoding='utf-8')) if args.again else {}
         todo = [i for i in texts if (i not in have or i in again) and i not in done]
+        todo += [d for d in derived_ids(texts, args.lang) if d not in have and d not in todo]
         n = write_jobs(args.jobs, args.lang, todo, texts, places(args.crate), have, glossary, args.size, again,
                        args.crate.endswith('-plugin'))
         print('%d texts in %d jobs' % (len(todo), n))
@@ -245,17 +287,18 @@ def main(argv: list[str] | None = None) -> int:
     bad = 0
     reasons: dict[str, str] = {}
     for text_id, row in given.items():
-        if text_id not in texts or (args.command == 'take' and text_id in done):
-            wrong = ['not an English id' if text_id not in texts else 'reviewed: not replaced']
+        en = english_of(text_id, args.lang, texts)
+        if en is None or (args.command == 'take' and text_id in done):
+            wrong = ['not an English id' if en is None else 'reviewed: not replaced']
         else:
-            wrong = errors(texts[text_id], row['text'])
+            wrong = errors(en, row['text'])
         for w in wrong:
             print('REFUSED %s: %s' % (text_id, w))
             reasons[text_id] = '%s [%s]' % (row['text'], w)
         bad += bool(wrong)
         if wrong or args.command == 'check':
             continue
-        for term in glossary.violations(texts[text_id], row['text'], row['other_sense']):
+        for term in glossary.violations(en, row['text'], row['other_sense']):
             if any(re.search(r'\b%s\b' % re.escape(term), k) for k in words):
                 continue  # words/<lang>.json names the word for this thing
             print('GLOSSARY %s: "%s" needs one of %s' % (text_id, term, glossary.entries[term].words))
@@ -271,10 +314,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'take':
         (args.jobs / (args.lang + '.again.json')).write_text(
             json.dumps(reasons, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        save(folder, {i: t for i, t in have.items() if i in texts}, done)
+        derived = set(derived_ids(texts, args.lang))
+        save(folder, {i: t for i, t in have.items() if i in texts or i in derived}, done)
     missing = [i for i in texts if i not in have]
+    lack = [d for d in derived_ids(texts, args.lang) if d not in have]
+    for d in lack:
+        print('MISSING %s: no few/many form of a counted pair' % d)
     print('%s: %d of %d texts, %d refused, %d reviewed' % (args.lang, len(texts) - len(missing), len(texts), bad, len(done)))
-    return 1 if bad or missing else 0
+    return 1 if bad or missing or lack else 0
 
 
 if __name__ == '__main__':

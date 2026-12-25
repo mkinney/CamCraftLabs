@@ -326,6 +326,9 @@ impl RuleSet {
     /// state follows each code that a rule looks for in it (the rule could never fire).
     pub fn from_toml(text: &str) -> Result<Self, String> {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
+        if set.rules.is_empty() {
+            return Err("rule file: no rule, so nothing would be checked (the generated sets are in rules/generated)".to_string());
+        }
         for c in set.cycles.iter().chain(&set.motions) {
             parse_code(c).map_err(|e| format!("cycles or motions: {e}"))?;
         }

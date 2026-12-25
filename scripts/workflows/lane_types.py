@@ -15,7 +15,7 @@ class Lane:
     """One job group of a folded workflow, and the paths that start it."""
 
     group: str
-    source: str  # the workflow file it came from (for the mapping and the tests)
+    source: str  # the workflow file it came from (for the mapping and the tests); "": a newer lane
     jobs: tuple[str, ...]
     events: tuple[str, ...]  # the triggers it had: pull_request, push, schedule, tag
     pull_request: tuple[str, ...] = field(default_factory=tuple)

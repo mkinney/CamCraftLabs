@@ -2,6 +2,8 @@
 
 How the plugin of CamCraftLabs#220 reaches SolidCraft users and gets its updates (CamCraftLabs#222).
 The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-plugin-release.md).
+The nc2sc plugin, whose code is in another repository, takes a second commit:
+[nc2sc-plugin-release.md](nc2sc-plugin-release.md).
 
 ## The pieces
 
@@ -124,7 +126,7 @@ python3 -I release/solidcraft-machinability/workshop.py --repo ../solidcraft-mac
 
 The last command writes the file from the zip's `plugin.json` and checks it against the Workshop's
 rules; it stops when the zip is not the tag's version. It lists the cover and the gallery pictures
-(`docs/cover.png`, `GALLERY` in `workshop.py`) that the repository has, so copy them from
+(`docs/cover.png`, `GALLERY` in `listings.py`) that the repository has, so copy them from
 `release/solidcraft-machinability/repo/` first if they are missing or have changed. The zip is only read: the release workflow builds and publishes its own.
 
 ### First release by hand
@@ -179,9 +181,9 @@ there by hand would be deleted by the next release and the Workshop would stop u
 | `min_app_version` | `plugin.json`'s `min_host_version` |
 | `licence` | `Apache-2.0` (this repository's LICENSE) |
 | `permissions` | `runtime.permissions`: each `command_groups` entry as `commands:<group>`, a file grant that reads as `files:read` and one that writes as `files:write`, then `clock`, `settings`, `input_folder` when set. A network permission is refused, and so is one with no Workshop name (add its mapping to `workshop.py` first) |
-| `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: they began as the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories) and name the current kinds of check since CamCraftLabs#708; each plugin has all 10 tags. A change of text is a change of that file here |
-| `description` | `META` in `workshop.py`: `docs/workshop.md`, the Workshop's own page (below) |
-| `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png`, then each gallery picture of `GALLERY` in `workshop.py` that the template ships, as `image`, in that order |
+| `summary`, `category`, `tags` | `META` in `listings.py`, per plugin: they began as the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories) and name the current kinds of check since CamCraftLabs#708; each plugin has all 10 tags. A change of text is a change of that file here |
+| `description` | `META` in `listings.py`: `docs/workshop.md`, the Workshop's own page (below) |
+| `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png`, then each gallery picture of `GALLERY` in `listings.py` that the template ships, as `image`, in that order |
 
 The file is in the allowed-file set (`CORE`) and `only_allowed` checks it before anything is
 committed: no key the Workshop does not know (it answers `Unrecognized key`), `tags` up to 10 of

@@ -58,6 +58,7 @@ fn scratch(tag: &str) -> PathBuf {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn collect_then_card_over_two_revisions() {
     let root = scratch("collect");
     let repo = root.join("repo");
@@ -91,6 +92,9 @@ fn collect_then_card_over_two_revisions() {
     );
     let refusal = std::fs::read_to_string(b.join("examples/catalog/2d/drill/refusal.txt")).unwrap();
     assert_eq!(refusal, "post blocked - G0 X1\n");
+    // The card's lint reads the machine of the case (CamCraftLabs#1167).
+    let case = std::fs::read_to_string(b.join("examples/catalog/2d/slots/case.toml")).unwrap();
+    assert_eq!(case, "expect = \"post\"\n");
 
     let (bt, ht) = (read_tree(&b).unwrap(), read_tree(&h).unwrap());
     let head = "0123456789abcdef0123456789abcdef01234567";
@@ -123,6 +127,7 @@ fn collect_then_card_over_two_revisions() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn same_revision_twice_is_class_a() {
     let root = scratch("same");
     let repo = root.join("repo");
@@ -162,6 +167,7 @@ fn same_revision_twice_is_class_a() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn an_empty_catalog_is_an_error_not_class_a() {
     let root = scratch("empty");
     let repo = root.join("repo");
@@ -207,6 +213,7 @@ fn out(dir: &Path, prog: &str, args: &[&str]) -> String {
 /// built over the merge-base of main and the head, and would wrongly be
 /// class B over main itself (main's own additions would show as removed).
 #[test]
+#[cfg_attr(windows, ignore = "needs bash: this tool runs on Linux only")]
 fn a_stale_head_with_no_own_change_is_class_a_at_its_merge_base() {
     let root = scratch("stale");
     let repo = root.join("repo");

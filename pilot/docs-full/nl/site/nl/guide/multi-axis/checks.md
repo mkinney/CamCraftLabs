@@ -32,13 +32,13 @@ De bereikregels beschouwen een gereedschap als rechtopstaand wanneer de helling 
 
 ## Botsing van schacht, gereedschapshouder en werkstukhouder
 
-Langs bewegingen onder helling toetst de verificatie de schacht en de gereedschapshouder van het gereedschap aan het ongesneden materiaal en het stuk, en de banden van de werkstukhouder aan het gereedschap, in de stand van elke beweging. Een treffer wordt gemeld als een treffer van de schacht (eenmaal per beweging). Shank avoid bij de 5-assige bewerkingen verplaatst de stand binnen de kegel van Max tilt weg van zo'n treffer, voordat die wordt gemeld.
+Langs bewegingen onder helling toetst de verificatie de schacht en de gereedschapshouder van het gereedschap aan het onbewerkte materiaal en het stuk, en de banden van de werkstukhouder aan het gereedschap, in de stand van elke beweging. Een treffer wordt gemeld als een treffer van de schacht (eenmaal per beweging). Shank avoid bij de 5-assige bewerkingen verplaatst de stand binnen de kegel van Max tilt weg van zo'n treffer, voordat die wordt gemeld.
 
 Een Rotary Flow op een draaiende A-as krijgt niet langer een valse weigering "spindle housing strikes a fixture" (spindelhuis raakt een werkstukhouder) wanneer de radiale stand de evenaar van de A-lijn kruist.
 
 ## Afspelen bij een draaitafel die het werk draait
 
-Op een machine met een draaitafel die het werk draait (bijvoorbeeld een tafel A) tekent het afspelen van de simulatie de werkelijke kinematica. Het stuk, het materiaal en de werkstukopspanning draaien om de vermelde aslijn van de draaitafel. Het gereedschap blijft rechtop. Eerdere builds tekenden het gereedschap gezwenkt om de eigen punt. Dit is alleen een wijziging in de weergave: geen enkele controle leest dit. Het getraceerde materiaal dat bij het afspelen in plaats van het eenvoudige materiaalblok wordt getoond, draait ook met het werk mee. Zo staan het blok, het stuk en het getraceerde gesneden materiaal in één assenstelsel, in plaats van dat het materiaal blijft staan terwijl het stuk draait.
+Op een machine met een draaitafel die het werk draait (bijvoorbeeld een tafel A) tekent het afspelen van de simulatie de werkelijke kinematica. Het stuk, het materiaal en de werkstukopspanning draaien om de vermelde aslijn van de draaitafel. Het gereedschap blijft rechtop. Eerdere builds tekenden het gereedschap gezwenkt om de eigen punt. Dit is alleen een wijziging in de weergave: geen enkele controle leest dit. Het getraceerde materiaal dat bij het afspelen in plaats van het eenvoudige materiaalblok wordt getoond, draait ook met het werk mee. Zo staan het blok, het stuk en het getraceerde bewerkte materiaal in één assenstelsel, in plaats van dat het materiaal blijft staan terwijl het stuk draait.
 
 ## Afspelen op een machine met een kop met helling
 
@@ -72,8 +72,8 @@ De poortcontrole controleert het bestreken werk ook tegen het montagevlak van de
 | Schacht of gereedschapshouder in het stuk of het materiaal | Waarschuwing die de post blokkeert |
 | Materiaalsimulatie van een programma met standen | "Not judged" (niet beoordeeld), met vermelding bij naam: de kolomengine kan een gereedschap onder helling niet beoordelen, dus er wordt geen goedkeuring geclaimd |
 | Bestreken werk tegen een vermeld montagevlak of een vaste werkstukhouder die de poortcontrole kan beoordelen | Bij een botsing wordt de post geweigerd; onbekende geometrie geeft "not judged" |
-| Vermeld spindellichaam tegen de geometrie van de werkstukhouder | Een gedetecteerde botsing blokkeert de post |
-| Spil of volledig machinelichaam tegen het stuk en het materiaal | Niet gecontroleerd door de controle van spil tegen werkstukhouder |
+| Vermelde spilbody tegen de geometrie van de werkstukhouder | Een gedetecteerde botsing blokkeert de post |
+| Spil of volledige machinebody tegen het stuk en het materiaal | Niet gecontroleerd door de controle van spil tegen werkstukhouder |
 
 ---
 

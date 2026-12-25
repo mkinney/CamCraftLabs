@@ -173,7 +173,18 @@ async function main() {
       await expectPart("boss.step", expected.boss.rules);
       return evaluate(`[document.getElementById("problems").textContent, document.getElementById("findings").lang, document.getElementById("process").selectedOptions[0].textContent, document.getElementById("process").value]`);
     };
-    const [german, english] = [await language("de"), await language("en")];
+    const german = await language("de");
+    // What a screen reader speaks as German holds none of the page's own words.
+    const spoken = await evaluate(`(() => {
+      const walk = document.createTreeWalker(document.getElementById("workspace"), NodeFilter.SHOW_TEXT);
+      const out = [];
+      while (walk.nextNode()) if (walk.currentNode.parentElement.closest("[lang]").lang === "de") out.push(walk.currentNode.textContent.trim());
+      return out.filter(Boolean);
+    })()`);
+    assert.ok(spoken.length > 5, spoken.join(" | "));
+    assert.deepEqual(spoken.filter((t) => /^(:? ?\d+ places|; limit|Trade-off:|no safe fix|The \d+ places|Place \d|This finding|Fix:|Where:|Measured:|Why it matters:|Sources)/.test(t)), []);
+    assert.equal(await evaluate(`document.getElementById("machine").lang + document.getElementById("machine").options[0].lang`), "deen");
+    const english = await language("en");
     assert.deepEqual([german[1], german[3], english[1], english[3]], ["de", "injection", "en", "injection"]);
     assert.ok(german[0] !== english[0] && german[2] !== english[2], `${german} / ${english}`);
 

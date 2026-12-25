@@ -21,7 +21,7 @@ Alle stappenplannen beginnen op dezelfde manier: {{ <icon name="folder-open" /> 
 
 1. Kies op de pagina **Stock** de optie Box en gebruik **Fit to Models**, zodat het blok het stuk bedekt. Fit to Models past eerst de as, vorm, plaats en draaiing van het ruwe materiaal toe die u op de pagina als concept hebt ingevoerd, dus u hoeft vooraf niet op Apply te klikken. Elk vlak van de box heeft zijn eigen toegave: geef de bovenkant het extra materiaal dat u wilt laten vlakfrezen.
 2. Maak onder **Tools** > **New tool…** een vlakke frees of een frees om te vlakfrezen, groter dan de gewenste gangbreedte.
-3. Voeg **Face** toe op het tabblad **2D**. De snede loopt van de bovenkant van het ruwe materiaal omlaag tot de bovenkant van het stuk, in stappen van 0.5 mm. Om dit te wijzigen gebruikt u **Cut Z** en, onder **Levels**, **Stepdown** op **Heights**. Stel op **Passes** de waarde **Stepover (Y spacing)** in.
+3. Voeg **Face** toe op het tabblad **2D**. De bewerking loopt van de bovenkant van het ruwe materiaal omlaag tot de bovenkant van het stuk, in stappen van 0.5 mm. Om dit te wijzigen gebruikt u **Cut Z** en, onder **Levels**, **Stepdown** op **Heights**. Stel op **Passes** de waarde **Stepover (Y spacing)** in.
 4. Klik op **Generate** en daarna op **Simulate**: het gereedschap moet de hele bovenkant van het ruwe materiaal bewerken. **Deviate** toont eventueel achtergebleven materiaal.
 
 Meer: [Bewerkingen](@/guide/operations/_index.md).
@@ -41,8 +41,8 @@ Meer: [Opspanningen](@/guide/set-up/setups.md).
 
 1. Importeer het STEP-model en stel het ruwe materiaal in zoals hierboven.
 2. Voeg **Pocket** toe op het tabblad **2D**. Kies op **Geometry** in de viewport het bodemvlak van de pocket of de omtrek ervan (een klik kiest het hele vlak).
-3. Stel op **Heights** de waarde **Bottom Z** in op de bodem van de pocket en stel **Stepdown** in onder **Levels**. Stel op **Passes** de waarden **Stepover** en **Stock to leave** zo in dat het afruwen materiaal laat staan voor een gang voor de eindbewerking.
-4. Klik op **Generate**. Voeg voor de gang voor de eindbewerking een tweede **Pocket** of een **Contour** toe op dezelfde geometrie, met **Stock to leave** op nul, en op dezelfde manier **Contour** rond de buitenkant. Voor de eindbewerking van een wand met één gereedschap kunt u in **2D Contour** ook **Finish in this operation** inschakelen (**Passes** -> **Finish allowance**, **Finishing passes** en **Spring passes**) in plaats van een tweede bewerking toe te voegen; houd de grove verwerking en de eindbewerking in aparte bewerkingen wanneer u een ander gereedschap, een andere insteekstrategie of een aparte gang voor de eindbewerking met **Pocket** nodig hebt.
+3. Stel op **Heights** de waarde **Bottom Z** in op de bodem van de pocket en stel **Stepdown** in onder **Levels**. Stel op **Passes** de waarden **Stepover** en **Stock to leave** zo in dat de voorbewerking materiaal laat staan voor een nabewerkingsgang.
+4. Klik op **Generate**. Voeg voor de nabewerkingsgang een tweede **Pocket** of een **Contour** toe op dezelfde geometrie, met **Stock to leave** op nul, en op dezelfde manier **Contour** rond de buitenkant. Voor de nabewerking van een wand met één gereedschap kunt u in **2D Contour** ook **Finish in this operation** inschakelen (**Passes** -> **Finish allowance**, **Finishing passes** en **Spring passes**) in plaats van een tweede bewerking toe te voegen; houd de voorbewerking en de nabewerking in aparte bewerkingen wanneer u een ander gereedschap, een andere insteekstrategie of een aparte nabewerkingsgang met **Pocket** nodig hebt.
 5. **Simulate** en **Deviate**; de knoppen **Frame gouge** en **Frame rest** brengen het beeld naar de slechtste plekken.
 
 ## Een gatenpatroon bewerken met boor en tap
@@ -58,12 +58,12 @@ Meer: [Opspanningen](@/guide/set-up/setups.md).
 2. Gebruik een gereedschap voor een afschuining of een kleine bolfrees; stel de maat ervan in onder **Tools**.
 3. **Generate** en daarna **Deviate** om de gebroken rand met het model te vergelijken.
 
-## 3D: grove verwerking en eindbewerking van een oppervlakte
+## 3D: voorbewerking en nabewerking van een oppervlakte
 
-1. Voeg **Adaptive** toe op het tabblad **2D** of een 3D-strategie voor het afruwen onder **3D Pocket**, met **Stock to leave** op **Passes** voor de eindbewerking.
+1. Voeg **Adaptive** toe op het tabblad **2D** of een 3D-strategie voor het voorbewerken onder **3D Pocket**, met **Stock to leave** op **Passes** voor de nabewerking.
 2. Voeg **3D Finish** toe en kies een strategie (parallel, scallop, waterline, pencil en andere). Gebruik een bolfrees.
-3. Gebruik voor restbewerking de instelling **Rest roughing** bij de bewerking voor het afruwen, zodat die werkt op wat de eerdere bewerking heeft laten staan.
-4. **Generate** voor elke bewerking, **Simulate**, **Deviate**: controleer eerst of er ergens te diep in het stuk is gesneden en daarna of er restmateriaal is.
+3. Gebruik voor restbewerking de instelling **Rest roughing** bij de voorbewerking, zodat die werkt op wat de eerdere bewerking heeft laten staan.
+4. **Generate** voor elke bewerking, **Simulate**, **Deviate**: controleer eerst of er ergens te diep in het stuk is gefreesd en daarna of er restmateriaal is.
 
 ## Een eenvoudig stuk draaien op een draaibank
 

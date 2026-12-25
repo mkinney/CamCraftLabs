@@ -9,8 +9,14 @@
 //! row of triangles that leans far more than such noise counts by itself ([`Release::steep`]).
 //! The same test judges the triangles of the sample's own face that its ray meets, and those of
 //! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
+//! Where the exact surface is known, a triangle leans only where that surface does: the torus of a
+//! rounded end that is tangent to an outside cylinder ([`crate::round_end`], CamCraftLabs#1169).
+//! A ray that leaves the part through such a torus meets its rim chords from inside when the
+//! sample sits on the chord sliver of a narrow ring over the rounding; those chords do not hold
+//! either (CamCraftLabs#1231).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
+use crate::round_end::rounds;
 use crate::undercut::{ALONG, runs_along};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{Mesh, Tri, V, add, dot, len, scale, sub, unit};
@@ -72,6 +78,23 @@ pub(crate) struct Release<'a> {
     /// By the same key, for each triangle with that normal: the normals of the triangles of the
     /// face that share an edge with it.
     beside: BTreeMap<(usize, Bits), Vec<Vec<V>>>,
+    /// By the same key, on a face whose exact round is known ([`rounds`]): the normals of that
+    /// round over the triangles with that normal.
+    exact: BTreeMap<(usize, Bits), Vec<V>>,
+}
+
+/// The normals of the exact rounds over their triangles, for [`Release::exact`]. A triangle where
+/// the round gives no normal counts with its own, so its mesh is judged as on any other face.
+fn exact(brep: &Brep, mesh: &Mesh) -> BTreeMap<(usize, Bits), Vec<V>> {
+    let rounds = rounds(brep);
+    let mut out: BTreeMap<(usize, Bits), Vec<V>> = BTreeMap::new();
+    for t in &mesh.tris {
+        if let Some(Some(round)) = rounds.get(t.face) {
+            let normals = round.normals(t).map_or(vec![t.n], Vec::from);
+            out.entry((t.face, bits(t.n))).or_default().extend(normals);
+        }
+    }
+    out
 }
 
 /// The normals of the triangles beside each one, for [`Release::beside`].
@@ -126,6 +149,7 @@ impl<'a> Release<'a> {
             spacing,
             smooth,
             beside: beside(mesh),
+            exact: exact(brep, mesh),
         }
     }
 
@@ -150,10 +174,13 @@ impl<'a> Release<'a> {
     /// A plane's own normal is exact. On a curved face the face's normal is that of one point
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
     /// surface through the triangle's corners decides, unless the triangle is part of a steep row
-    /// ([`Self::steep`]). A lean of `least` or less does not count.
+    /// ([`Self::steep`]). A lean of `least` or less does not count. A triangle of a known round
+    /// ([`Self::exact`]) does not lean where the round itself nowhere does by more than a face
+    /// that runs along `out`: that is the chord of its rim (CamCraftLabs#1169).
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
         leans(n)
+            && !self.chord(id, n, out)
             && (leans(f.normal)
                 || f.kind != "plane"
                     && (self.steep(f, id, n, out)
@@ -161,6 +188,16 @@ impl<'a> Release<'a> {
                             .smooth
                             .get(&(id, bits(n)))
                             .is_none_or(|m| leans(unit(*m)))))
+    }
+
+    /// True when the exact round of face `id` at normal `n` ([`Self::exact`]) nowhere leans
+    /// against `out` by more than a face that runs along it: a triangle with that mesh normal
+    /// leans only by the chord of its rim, and neither the facing test nor a ray holds it
+    /// (CamCraftLabs#1169).
+    fn chord(&self, id: usize, n: V, out: V) -> bool {
+        self.exact
+            .get(&(id, bits(n)))
+            .is_some_and(|all| all.iter().all(|m| dot(*m, out) >= -ALONG))
     }
 
     /// True when triangle `tri` of another face than `f`, which faces against `out`, is only the
@@ -189,8 +226,11 @@ impl<'a> Release<'a> {
     /// that runs along it: a wall of 1 degree is met here, close by) or is at least the sampling
     /// spacing away, and is stepped past otherwise; a face that runs along `out` never holds its
     /// own points. A triangle of another face blocks when it faces against `out`: one that faces
-    /// along it is met from behind, by a ray that starts inside a chord. The one exception is
-    /// [`Self::tangent_noise`].
+    /// along it is met from behind, by a ray that starts inside a chord. Two exceptions are the
+    /// mesh, not the part: [`Self::tangent_noise`], and a triangle of a known round whose exact
+    /// surface nowhere leans against `out` ([`Self::chord`]): a ray from a sample of a narrow
+    /// ring runs a chord sliver over the rounding below and meets its rim chords from inside
+    /// (CamCraftLabs#1231).
     fn blocked(&self, o: V, out: V, f: &Face, id: usize) -> bool {
         let along = runs_along(f, out);
         let (mut from, mut walked) = (o, 0.0);
@@ -204,7 +244,9 @@ impl<'a> Release<'a> {
             let holds = if tri.face == id {
                 !along && (walked + t >= self.spacing || self.against(f, id, tri.n, out, ALONG))
             } else {
-                dot(tri.n, out) < 0.0 && !(along && self.tangent_noise(f, tri, out))
+                dot(tri.n, out) < 0.0
+                    && !(along && self.tangent_noise(f, tri, out))
+                    && !self.chord(tri.face, tri.n, out)
             };
             if holds {
                 return true;

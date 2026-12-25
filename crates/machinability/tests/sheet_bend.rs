@@ -136,6 +136,7 @@ fn angle(t: f64, r: f64, square: bool) -> Brep {
         a: [p[0], p[1], 0.0],
         b: [p[0], p[1], len],
         mid: [p[0], p[1], len / 2.0],
+        normals: None,
     };
     let mut edges = Vec::new();
     if r == 0.0 {

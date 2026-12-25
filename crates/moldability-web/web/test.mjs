@@ -203,6 +203,20 @@ test("each injection press of the list is taken, as by mold check --machine (Cam
   assert.match(settings.summaryText(withPress, reader, false), /On the Buster Beagle MK2 .* sprue and runner not counted\. The shot counts/);
 });
 
+test("the line under the count marks the checker's own words (CamCraftLabs#1107)", async () => {
+  const bytes = await readFile(join(data, "test-parts", "rounded_box.step"));
+  const r = await check("rounded_box.step", bytes, { language: "de", machine: "buster-beagle-mk2" });
+  assert.equal(r.ok, true, r.error);
+  const parts = settings.summaryParts(r.check, r.reader, false);
+  assert.equal(parts.map((p) => p.text).join(""), settings.summaryText(r.check, r.reader, false));
+  const own = parts.filter((p) => p.own).map((p) => p.text).join("|");
+  assert.ok(own.includes(r.check.parting_note), own);
+  assert.ok(own.includes(r.check.press.line), own);
+  const page = parts.filter((p) => !p.own).map((p) => p.text).join("|");
+  assert.match(page, /^Pull .*parting plane at .*Nominal wall .*Faces: /s);
+  for (const text of [r.check.parting_note, r.check.press.line, ...r.check.press.notes]) assert.ok(!page.includes(text), page);
+});
+
 test("the page says why the parting plane was raised over a rounded lower edge (CamCraftLabs#971)", async () => {
   const bytes = await readFile(join(data, "test-parts", "rounded_box.step"));
   const raised = await check("rounded_box.step", bytes);

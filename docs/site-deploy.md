@@ -16,7 +16,7 @@ The `site` job builds the site with the runner's paths remapped away and searche
 1. **Live page before the deploy**: a headless Chrome profile opens the address and keeps its cache, like a visitor (never fails).
 2. **Wait** until the address serves this build's commit on `status/` (at most 5 minutes).
 3. **Smoke test** (`scripts/site/smoke.py --follow --settle 300`): every page and file, HTTP 200, the content type, the built bytes of each page, CSS, JS and `.wasm` file, pages with `no-cache`. `--follow` because Pages sends `x.html` on to `x`. `--settle 300` because for some seconds after a deploy Pages can serve the new index and still the older build at another path (the runs of `b7fc99de`, `76c8f6f3` and `aa6c329d` on `main` failed on that). The test then asks for every file again until one whole pass is this build, at most 5 minutes; after that, the bad answers of the last pass fail the run.
-4. **Cache headers** (`scripts/site/pages_check.py`): each page `no-cache`; each CSS, JS and wasm file, asked for with its `?v=` version, `max-age=31536000, immutable`, and wasm as `application/wasm`; `_headers` itself is not served; a missing file answers 404.
+4. **Cache headers** (`scripts/site/pages_check.py --settle 300`): each page `no-cache`; each CSS, JS and wasm file, asked for with its `?v=` version, `max-age=31536000, immutable`, and wasm as `application/wasm`; `_headers` itself is not served; a missing file answers 404. An address with a bad answer is asked again for at most 5 minutes after the pass, because Pages can still answer a single path from the older build (CamCraftLabs#1197); one that stays bad fails the run.
 5. **Live page after the deploy** (`live-test.mjs after`, the same profile, a normal load): the banner shows this build, the WebAssembly checker loads, a test part is checked and "Apply fix" rounds its corners (`live-use.mjs`), the wheel zooms the 3D view without scrolling the page and Full screen enters and leaves (CamCraftLabs#382), and Light and Dark switch the colours. The profile held the build before, so this also shows that a deploy is picked up without a hard reload.
 6. **The custom domain**: when `labs.craftydevs.org` is a domain of the project and answers, steps 3 to 5 run there too; until then the job leaves a notice.
 
@@ -41,7 +41,7 @@ The project is not made by hand: the first run of the `pages` job makes it, and 
 To turn it on, the owner sets the repository variable **`LABS_PAGES_REDIRECT`** to `on` (Settings, Secrets and variables, Actions, Variables, New repository variable). Then the owner runs `labs-site` by hand (Actions, `labs-site`, "Run workflow", branch `main`). From then on, `labs-site.yml` runs the `redirect` job and never the `deploy` job:
 
 1. `redirect_check.py live`: the new name answers 200 for the index, every web tool and the machinability examples. If not, the job stops and nothing is uploaded, so no old address ever points to a name that does not answer.
-2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server).
+2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server). When ssh fails (exit code 255 of ssh itself; rsync then ends with 255 or 12), the script tries again after 30 and then 90 seconds, here and in step 4. After the third failure the job is red.
 3. `redirect_check.py moved --retry 30`: each old address answers 301 to its new one. A failed pass is checked once more after 30 seconds, and only that second pass counts, so a brief 5xx or network error does not start step 4.
 4. Only when step 3 fails after step 2 went up (for example, the host refuses the rule and answers 500): `deploy.sh --rrsync <host>: cache-rules` puts the cache rules (`scripts/site/htaccess`) back as the labs folder's `.htaccess`, and `redirect_check.py restored` checks that each old address answers 200 itself again. The old site's files are still there (nothing is deleted), so the old addresses work as before. The job stays red so the owner sees it; the variable is still `on`, so the next run tries the redirect again.
 
@@ -162,7 +162,7 @@ A `DEPLOY_PATH` variable is not needed in `--rrsync` mode, and the workflow does
 ```sh
 python3 -I -m unittest discover -s scripts/site -p 'test_deploy.py'        # both deploy.sh modes, a stub rsync
 python3 -I -m unittest discover -s scripts/site -p 'test_labs_deploy.py'   # workflow rules, items, smoke test
-python3 -I -m unittest discover -s scripts/site -p 'test_pages.py'         # Pages: stage, _headers, wrangler output, header check, the pages job
+python3 -I -m unittest discover -s scripts/site -p 'test_pages*.py'        # Pages: stage, _headers, wrangler output, header check, the pages job
 python3 -I -m unittest discover -s scripts/site -p 'test_pages_token.py'   # the two token steps: outside the checkout, a bad project list (needs jq)
 python3 -I -m unittest discover -s scripts/site -p 'test_smoke_settle.py'  # smoke.py --settle: a deploy still spreading, a build that never arrives
 python3 -I -m unittest discover -s scripts/site -p 'test_redirect.py'      # the redirect rule, its check, the LABS_PAGES_REDIRECT switch
@@ -177,6 +177,7 @@ The workflow tests read the text of `labs-site.yml`. They fail if a `pull_reques
 ## When a run fails
 
 - **Host key error.** `KNOWN_HOSTS` does not match the server. Get the line again and check it.
+- **`Connection timed out` in the `redirect` job.** The old host did not answer ssh in three tries, so the `.htaccess` that was there before stays. Run the failed job again when the host answers. ssh ends with 255 for a host key error and for `Permission denied` too, so the log shows those three times in this job: it is one fault, not three.
 - **`Permission denied`.** The key or the `authorized_keys` line is wrong, or `DEPLOY_HOST` has the wrong user.
 - **rsync error about the destination.** `rrsync` refused a path. Look at its log on the server. The workflow sends only `./` and `<tool>/`.
 - **Smoke test fails with HTTP 404 or a wrong content type.** The upload went to a folder that the web server does not serve at `SITE_URL`, or the server does not know `application/wasm`. Add the type on the server (for example `AddType application/wasm .wasm`).

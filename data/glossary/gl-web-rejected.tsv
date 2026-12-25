@@ -1,0 +1,14 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for gl on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+3	setup	gl	amarre	GL-DOG222-2008 p. 18	the clamping of parts and tools ('Amarre de pezas e ferramentas.'), without the zero and the operations of a setup
+6	post	gl	posprocesamento	GL-DOG39-2010 p. 4	the act of post-processing the CAM program, not the post-processor itself
+34	condition	gl	condicións de corte	GL-DOG39-2010 p. 4	cutting conditions in general, not a stored EDM generator setting
+41	index	gl	prato divisor	GL-DOG151-1999 section Módulo profesional 3	the dividing head or plate (a device), not the act of indexing
+43	travel	gl	percorrido	GL-DOG151-1999 section Módulo profesional 4	the way the tool covers during the work ('minimizar percorridos e tempos'), not how far an axis can move
+62	air	gl	en baleiro	GL-DOG222-2008 p. 18	dry run of the program ('simulación en baleiro')
+73	allowance	gl	demasía	GL-DOG213-2000 section Unidade de competencia 1, criterio 1.1	a line type in marking out sheet and sections, not material left for a later machining step
+82	wear	gl	desgaste	GL-DOG39-2010 p. 4	the wear of the tool itself, not the correction entered on the control
+93	profile	gl	perfil	GL-DOG44-2010 p. 5	rolled structural section ('perfís comerciais'), not the outline of a part
+126	title block	gl	rotulación	GL-DOG222-2008 p. 18	alone it is lettering; only 'cadro de rotulación' is the title block
+144	core	gl	macho	GL-DOG213-2000 section Módulo 2 (mecanizado)	thread tap
+149	setup sheet	gl	folla de mecanización	GL-DOG39-2010 p. 4	a machining sheet with no stated content, most likely the process sheet

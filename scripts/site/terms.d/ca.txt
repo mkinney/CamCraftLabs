@@ -1,0 +1,1 @@
+La terminologia de taller d'aquest idioma encara no s'ha comprovat amb cap font (un llibre, una base de dades terminològica, un manual d'un fabricant de màquines o un lector nadiu). Termes que ja tenen una font: {n} de {total}.

@@ -73,7 +73,8 @@ fn number(c: &[char]) -> usize {
 }
 
 /// The unit that follows the number or placeholder `mark`. `in` is one after a digit, but not before
-/// an article, and after a placeholder of [`INCHES`] ("at {place} in the mold" has none); `um`
+/// an article, and after a placeholder of [`INCHES`], the second of a range too (`{d}-{max} in`; "at
+/// {place} in the mold" has none); `um`
 /// (German for "by") only after a digit.
 fn unit(tag: &str, c: &[char], mark: &str) -> String {
     let after_placeholder = mark.contains('{');
@@ -93,7 +94,7 @@ fn unit(tag: &str, c: &[char], mark: &str) -> String {
             .next()
             .is_some_and(|w| ARTICLES.contains(&w.trim_end_matches(',')));
     let plain = match word.as_str() {
-        "in" if after_placeholder => !INCHES.contains(&mark),
+        "in" if after_placeholder => !INCHES.contains(&mark.trim_start_matches('-')),
         "in" => article,
         "um" => after_placeholder,
         _ => false,
@@ -216,6 +217,7 @@ fn marks_are_the_numbers_units_placeholders_and_codes() {
         ("{a} and {b}", "{a} und {a}"),
         ("1/4 in", "1/4 Zoll"),
         ("a hole of {inches} in", "ein Loch von {inches} Zoll"),
+        ("{d} in, {d}-{max} in", "{d} in, {d}-{max} Zoll"),
         ("MOLD-WALL", "FORM-WAND"),
     ] {
         assert_ne!(marks("en", a), marks("de", b), "{a}: {b}");

@@ -24,7 +24,7 @@ fn each_locale_file_says_that_it_is_not_reviewed() {
     assert!(found.is_empty(), "{}", found.join("\n"));
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
-    for tag in ["de", "es", "fr", "ja", "nl", "ro", "sv", "zh-cn"] {
+    for tag in ["de", "es", "fr", "ja", "nl", "ro", "ru", "sv", "zh-cn"] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }
 }
@@ -102,9 +102,80 @@ fn a_language_holds_for_one_call_and_then_goes_back() {
     assert_eq!((language(), thick().as_str()), ("en", english));
 }
 
+/// A language whose counts need them has the few and many of every counted pair, read against
+/// the pair's other text, and no id of its own beyond them (CamCraftLabs#1106).
+#[test]
+fn a_forms_language_has_the_few_and_many_of_every_counted_pair() {
+    const ENGLISH: Entries = &[
+        ("a.one", "{n} one"),
+        ("a.other", "{n} many"),
+        ("b.other", "{n} b"),
+    ];
+    const GOOD: Entries = &[
+        ("a.few", "{n} fewo"),
+        ("a.many", "{n} manyo"),
+        ("a.one", "{n} uniq"),
+        ("a.other", "{n} pluri"),
+        ("b.other", "{n} b"),
+    ];
+    let catalogs = Catalogs {
+        english: ENGLISH,
+        others: &[("ru", GOOD)],
+    };
+    assert_eq!(catalog_errors(&catalogs, &[]), Vec::<String>::new());
+    const WITHOUT_MANY: Entries = &[
+        ("a.few", "{n} fewo"),
+        ("a.one", "{n} uniq"),
+        ("a.other", "{n} pluri"),
+        ("b.other", "{n} b"),
+    ];
+    let catalogs = Catalogs {
+        english: ENGLISH,
+        others: &[("ru", WITHOUT_MANY)],
+    };
+    assert_eq!(catalog_errors(&catalogs, &[]), ["ru: no text for `a.many`"]);
+    const EXTRA: Entries = &[
+        ("a.few", "{n} fewo"),
+        ("a.many", "{n} manyo"),
+        ("a.one", "{n} uniq"),
+        ("a.other", "{n} pluri"),
+        ("b.other", "{n} b"),
+        ("z.few", "{n} z"),
+    ];
+    let catalogs = Catalogs {
+        english: ENGLISH,
+        others: &[("ru", EXTRA)],
+    };
+    assert_eq!(
+        catalog_errors(&catalogs, &[]),
+        ["ru: `z.few` is not an English id"]
+    );
+}
+
 /// Romanian says `2 locuri` and `20 de locuri` (`findings::plural`).
 #[test]
 fn a_romanian_count_has_its_de_from_20() {
     let places = |n: &str| with_language("ro", || tf("problems.place.other", &[("n", &n)]));
     assert_eq!([places("2"), places("20")], ["2 locuri", "20 de locuri"]);
+    let machines = |n: &str| {
+        let args: [(&str, &dyn std::fmt::Display); 3] = [("query", &"x"), ("n", &n), ("ids", &"")];
+        with_language("ro", || tf("machine.many", &args))
+    };
+    assert!(machines("2").contains(" 2 mașini"), "{}", machines("2"));
+    assert!(machines("20").contains(" 20 de mașini"));
+}
+
+/// The summary of a part with problems has no Latin full stop in Chinese and Japanese.
+#[test]
+fn a_summary_has_the_full_stop_of_its_language() {
+    let of = |tag: &str| {
+        with_language(tag, || {
+            machinability::summary::summary(1, "x", &["top".to_string()], &["y".to_string()])
+        })
+    };
+    for tag in ["zh-CN", "ja"] {
+        assert!(of(tag).starts_with("X。 "), "{}", of(tag));
+        assert!(!of(tag).contains('.'), "{}", of(tag));
+    }
+    assert!(of("en").starts_with("X. "), "{}", of("en"));
 }

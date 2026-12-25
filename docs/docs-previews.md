@@ -12,6 +12,8 @@ these languages can find mistakes. They are unofficial, machine translated and n
 | `/docs/<project>/<lang>/` | the pages of one language |
 | `/docs/camcraft/<lang>/<page>/` | a page of CamCraft's `docs/user-guide` (`work-origin.md` -> `/docs/camcraft/de/work-origin/`) |
 | `/docs/solidcraft/<lang>/<page>/` | a page of the SolidCraft book (`guide/parameters.md` -> `/docs/solidcraft/fr/guide/parameters/`) |
+| `/docs/review/` | for reviewers: for each language the pages, the segments that a native speaker reviewed and the open reports; also for the [full guide](docs-guide-full.md) ([1108](decisions/1108-report-translation.md)) |
+| `/docs/glossary/` | the shop-term glossary, one column per chosen language ([glossary-page.md](glossary-page.md)) |
 | `/docs/solidcraft/licence/` | NOTICE, LICENSE-MIT, LICENSE-APACHE and LICENSE-BRAND of `pilot/scbook`, linked from each SolidCraft page |
 
 Languages: zh-CN, de, fr. The sources are the committed pages: `pilot/docs-i18n/pages` (8 pages) and `pilot/scbook`
@@ -33,7 +35,9 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 | `scripts/site/docs_md.py`, `docs_inline.py` | Markdown to HTML, Python standard library only (no new dependency) |
 | `scripts/site/docs_lib.py` | the projects, the official addresses, banner and footer, where a link goes |
 | `scripts/site/docs_site.py` | writes the pages and `docs/docs.css` |
+| `scripts/site/docs_report.py` | the language switch, the "Report a wrong translation" links and `/docs/review/`; `--gh FILE` of `docs_site.py` (the file of `fetch_gh.py`) gives the open reports, and without it they are "not known" |
 | `scripts/site/docs_check.py` | checks the output |
+| `scripts/site/docs-phone-test.mjs` | opens pages of the built site in headless Chrome at 360 px with scripts off: no sideways scrolling, the switch and the report links in view and large enough to tap, no flag in a copied text. CI keeps its pictures (`docs-phone-screenshots`) |
 
 ## What each page has
 
@@ -43,6 +47,10 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
   memory (`memory/<lang>/*.jsonl`): so the warning cannot get lost and leave only the link.
 - Under it, in English: unofficial, a machine translation, not reviewed, the English page is right; for SolidCraft
   "not affiliated with Tangency Labs", the licence (MIT OR Apache-2.0) and a link to the licences and notices.
+- A language switch: the same page in each language that has it, and the official English page.
+- Beside the machine translation notice "Report a wrong translation", and a flag (⚑) after each text. They are plain
+  links to an issue form of Labs with the page and the language (a flag: also the segment) filled in, so they need no
+  script. A flag is not selected with the text, and it stands after a heading, not in it. [How such a report is handled](../tools/docs-i18n/README.md#report-a-wrong-translation).
 - **Last**, "Suggest a change": the pilot page's two links to the Labs issue form (`docs-feedback`). The build stops
   when a page has none, or when a field of a link (form, title, page, language) is not the one that tools/docs-i18n
   writes for that page, or its commit is not the one of the English pages that the pilot translated (`commit` of the
@@ -74,9 +82,13 @@ script but the top bar's, and every link inside the site goes to a page that exi
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
+The full guide under `docs/guide/` has three more lists (`GUIDE_LINK_HOSTS`, `GUIDE_TEXT_HOSTS`, `GUIDE_HOME_PATH`): what
+CamCraft's own English guide links and names. No other page may use them.
 
 ## Add a language or a page
 
 Commit the pilot pages (tools/docs-i18n `build --target labs`); the next build of `main` publishes them. A new
-language needs its name in `LANGS` of `docs_lib.py` (the build stops otherwise) and in `docs_check.py`. A new project
+language needs its name in `LANGS` of `docs_lib.py` (`test_docs_languages.py` and the build fail otherwise), a place in
+`RTL` there when it is written from right to left, and the label of the report link in
+`tools/docs-i18n/report.d/<lang>.txt` (else the label is English). A new project
 needs a `Project` in `docs_lib.py`.

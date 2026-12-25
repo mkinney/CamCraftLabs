@@ -12,6 +12,7 @@ use crate::tool_number::TableUse;
 #[serde(rename_all = "kebab-case")]
 pub enum Category {
     ModalGroups,
+    MWords,
     CannedCycles,
     SetupState,
     ToolChange,
@@ -30,8 +31,9 @@ pub enum Category {
 }
 
 impl Category {
-    pub const ALL: [Category; 16] = [
+    pub const ALL: [Category; 17] = [
         Category::ModalGroups,
+        Category::MWords,
         Category::CannedCycles,
         Category::SetupState,
         Category::ToolChange,
@@ -52,6 +54,7 @@ impl Category {
     pub fn name(self) -> &'static str {
         match self {
             Category::ModalGroups => "modal groups",
+            Category::MWords => "number of M codes in a block",
             Category::CannedCycles => "canned cycles",
             Category::SetupState => "state before motion",
             Category::ToolChange => "tool change",
@@ -185,6 +188,12 @@ impl Report {
     /// The program fails: at least one error.
     pub fn fails(&self) -> bool {
         self.findings.iter().any(|f| f.severity == Severity::Error)
+    }
+
+    /// A part of the program was not checked, or the program has no block: a result with no
+    /// finding is then not a clean one.
+    pub fn incomplete(&self) -> bool {
+        self.skipped_total > 0 || self.blocks == 0
     }
 
     /// Categories with no rule for the control.

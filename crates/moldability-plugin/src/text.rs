@@ -1,7 +1,9 @@
-//! The plugin's texts by id, in the user's language (CamCraftLabs#711). English (text/en.rs) is
-//! the fallback catalog. Another language is a file locales/<tag>.json (CamCraftLabs#1107), which
-//! build.rs collects; a text that it does not have stays English. The tests (tests/text.rs)
-//! refuse a text written in the code and an id that the catalog does not have.
+//! The plugin's texts by id, in the user's language (CamCraftLabs#711, #1107). English is
+//! locales/en.json, the catalog that every other language falls back to. Another language is a file
+//! locales/<tag>.json with the key of the English text beside each translation; a text that it does
+//! not have stays English. build.rs makes a table of each file, so no JSON is parsed while the
+//! plugin runs on its fixed fuel (CamCraftLabs#384, #566). The tests (tests/text.rs) refuse a text
+//! written in the code and an id that the catalog does not have.
 //!
 //! Not from here: the text of a finding, a hint or a material, which the `mold` crate makes for
 //! the command-line tool and the web page too, and the lines for SolidCraft's log.
@@ -10,13 +12,12 @@
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
-mod en;
 mod locales {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
 
 pub const CATALOGS: Catalogs = Catalogs {
-    english: en::ENTRIES,
+    english: locales::ENGLISH,
     others: locales::LOCALES,
 };
 

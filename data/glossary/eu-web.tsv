@@ -1,0 +1,156 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for eu: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in eu-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	eu	erreminta	EU-ELHUYAR-2002 p. 81	medium	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	eu	aurpegi	EU-EHU-T8-ND p. 20	medium	sense: flat face of a workpiece
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	eu	aurpegi	EU-OCW1-2014 p. 4	medium	sense: face of a CAD object
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	eu	lotura	EU-EKAIA-CAM-2021 p. 381	medium	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	eu	lotura	EU-EKAIA-CAM-2021 p. 382	medium	
+4	stock	the raw block, bar or plate that the part is cut from	eu	pieza gordin	EU-EKAIA-CAM-2021 p. 397	medium	
+4	stock	the raw block, bar or plate that the part is cut from	eu	totxo	EU-EKAIA-TENP-2017 p. 156	medium	sense: raw block or round bar
+5	body	one solid or surface object in a design (also the body of a tool holder)	eu	gorputz	EU-EHU-T8-ND p. 13	medium	sense: second sense: body of a tool, not the CAD body
+5	body	one solid or surface object in a design (also the body of a tool holder)	eu	solido	EU-OCW1-2014 p. 3	low	sense: solid object only; surfaces are a separate word on the page, so it does not cover the whole glossary sense
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	eu	postprozesatzaile	EU-EHU-T17-ND p. 13	medium	
+7	sheet	one page of an engineering drawing, or sheet metal stock	eu	orri	EU-ARAUKETA-1990 p. 12	medium	sense: first sense: drawing sheet
+7	sheet	one page of an engineering drawing, or sheet metal stock	eu	xafla	EU-OCW2-2014 p. 2	medium	sense: second sense: sheet metal
+7	sheet	one page of an engineering drawing, or sheet metal stock	eu	txapa	EU-ZTH-ND entry en/sheet	medium	sense: second sense: sheet metal
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	eu	iraganaldi	EU-ELHUYAR-2002 p. 92	high	agrees with EU-EHU-T8-ND p. 22
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	eu	iraganaldi	EU-EHU-T8-ND p. 22	high	agrees with EU-ELHUYAR-2002 p. 92
+9	fixture	custom device that locates and clamps the work	eu	pieza-euskarri	EU-EKAIA-CAM-2021 p. 382	medium	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	eu	akabera	EU-ELHUYAR-2002 p. 96	medium	sense: finishing stage
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	eu	doikuntza	EU-ZTH-ND entry en/fit	medium	
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	eu	plano	EU-OCW2-2014 p. 2	medium	sense: first sense: engineering drawing
+16	feed	the speed at which the tool moves through the material while cutting	eu	aitzinapen	EU-ELHUYAR-2002 p. 90	medium	
+16	feed	the speed at which the tool moves through the material while cutting	eu	aitzinapen-abiadura	EU-EKAIA-CAM-2021 p. 385	medium	sense: feed rate
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	eu	plakatxo	EU-EHU-T8-ND p. 13	medium	
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	eu	plakatxo trukagarri	EU-ELHUYAR-2002 p. 89	medium	sense: replaceable insert
+19	joint	relation that places components and allows motion between them; also a weld joint	eu	juntura	EU-ZTH-ND entry en/joint	low	sense: connection between parts in general (Spanish junta); sense 6 says nothing of motion between the parts; not the CAD joint; covers only a joint that allows motion
+19	joint	relation that places components and allows motion between them; also a weld joint	eu	artikulazio	EU-EKAIA-MAKINA-2019 p. 22	low	sense: first sense: joint that allows motion (kinematic pair); covers only a joint that allows motion
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	eu	borobiltze	EU-OCW54-2014 PDF p. 17	medium	sense: first sense: convex rounding
+21	control	the CNC control unit of the machine (also UI: a control widget)	eu	zenbakizko kontrol	EU-EKAIA-CAM-2021 p. 383	medium	
+21	control	the CNC control unit of the machine (also UI: a control widget)	eu	zenbakizko kontrol	EU-EHU-T17-ND p. 3	medium	
+24	floor	flat bottom of a pocket or step	eu	hondo	EU-ARAUKETA-1990 p. 28	medium	sense: bottom of a machined recess (keyway)
+25	jaw	gripping part of a vise or chuck	eu	atzapar	EU-ELHUYAR-2002 p. 66	medium	sense: chuck jaw
+25	jaw	gripping part of a vise or chuck	eu	atzapar	EU-ZTH-ND entry en/chuck jaw	medium	sense: chuck jaw
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	eu	barra	EU-EHU-T9-ND p. 12	high	agrees with EU-ELHUYAR-2002 p. 96
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	eu	barra	EU-ELHUYAR-2002 p. 96	high	agrees with EU-EHU-T9-ND p. 12
+28	wire	the thin electrode wire of a wire EDM machine	eu	hari	EU-EKAIA-WEDM-2019 p. 47	medium	
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	eu	eraikuntza plano	EU-OCW1-2014 p. 5	low	sense: construction plane, construction geometry kept apart from the solid; corrected: the text (pp. 3, 5) has only eraikuntza plano and eraikuntza geometriko; the proposed eraikuntza-geometria is not there
+31	pitch	distance between neighbouring thread crests or teeth	eu	hari-neurri	EU-ZTH-ND entry en/pitch of thread	medium	sense: thread pitch
+31	pitch	distance between neighbouring thread crests or teeth	eu	hari-neurri	EU-ELHUYAR-2002 p. 73	low	sense: pitch of a knurl; distance between neighbouring grooves of a knurl, not a thread or gear; same publisher as the other row
+32	table	machine table the work is mounted on (also a data table or plasma table)	eu	mahai	EU-ELHUYAR-2002 p. 83	medium	sense: machine table
+33	nose	tip of a turning insert or of a ball/bull cutter	eu	punta	EU-EHU-T8-ND p. 10	high	agrees with EU-ELHUYAR-2002 p. 97
+33	nose	tip of a turning insert or of a ball/bull cutter	eu	punta	EU-ELHUYAR-2002 p. 97	high	agrees with EU-EHU-T8-ND p. 10
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	eu	ebaketa-baldintza	EU-EKAIA-WEDM-2019 p. 48	low	sense: cutting conditions of a wire EDM cut, given in a table; not said to be a set stored in the control; EU-EKAIA-CAM-2021 p. 385 uses the word for ordinary cutting data
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	eu	erremintaren sarrera / erremintaren irteera	EU-EKAIA-CAM-2021 p. 402	low	sense: entry and exit of the tool in general; no named lead move; the thread lead is not covered
+38	turning	lathe work, where the part spins and a fixed tool cuts it	eu	torneaketa	EU-EHU-T9-ND p. 3	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	eu	mandrinaketa	EU-ZTH-ND entry en/boring	medium	sense: first sense: the operation, as a noun
+43	travel	how far an axis can move	eu	ibiltarte	EU-EHU-T17-ND p. 8	medium	
+44	pocket	closed recess cut down into a face; also the operation that clears it	eu	hutsune	EU-EHU-T10-ND p. 10	medium	
+44	pocket	closed recess cut down into a face; also the operation that clears it	eu	hutsune	EU-EKAIA-CAM-2021 p. 386	low	sense: milled recess used as a reference; the figures show a notch open to the side, not clearly a closed pocket
+46	spline	smooth curve through control points; also a toothed shaft	eu	ardatz ildokatu	EU-ZTH-ND entry en/spline	medium	sense: second sense: toothed shaft
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	eu	konikotasun	EU-ELHUYAR-2002 p. 77	low	sense: taper ratio; change of diameter per unit of length, not the conical shape; covers only the cone of a spindle or holder, not a tapered wall or the amount of taper
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	eu	kono	EU-ELHUYAR-2002 p. 48	low	sense: first sense: Morse taper of the spindle or holder; covers only the cone of a spindle or holder, not a tapered wall or the amount of taper
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	eu	ildaska	EU-ZTH-ND entry en/flute	low	sense: fine groove in any surface (Spanish estría, synonym groove); mechanical technology label, but no cutter, edge or chip is named
+50	square	at 90 degrees; to make square	eu	elkarzut	EU-ELHUYAR-2002 p. 62	medium	sense: first sense: at 90 degrees (adjective)
+52	home	machine reference position	eu	makina-jatorri / makina-zero-puntu	EU-EKAIA-MAKINA-2019 p. 14	medium	sense: machine zero, to which the axes go at power-up
+53	mate	constraint between two parts in an assembly	eu	erlazio	EU-OCW2-2014 p. 3	medium	
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	eu	elektrohigadura	EU-ZTH-ND entry es/electroerosión	low	sense: spark erosion as a process; English equivalents are spark machining and spark erosion; not one single operation, plasma not covered
+55	flank	side surface of a cutting edge or tooth	eu	azpijan-aurpegi	EU-EHU-T8-ND p. 9	low	sense: flank face of a cutting tool; covers only the flank of a cutting tool, not the side wall of a part
+56	rough	the roughing (bulk removal) stage or operation	eu	arbastu	EU-ELHUYAR-2002 p. 96	medium	sense: roughing stage, used as a noun
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	eu	erlaitz	EU-ZTH-ND entry en/flange	medium	sense: second sense: projecting rim of a part
+59	jaws	the gripping parts of a vise or chuck	eu	atzapar	EU-EHU-T9-ND p. 6	medium	sense: chuck jaws
+60	chip	piece of material removed by the cutting edge	eu	txirbil	EU-ELHUYAR-2002 p. 97	high	agrees with EU-EHU-T10-ND p. 18
+60	chip	piece of material removed by the cutting edge	eu	txirbil	EU-EHU-T10-ND p. 18	high	agrees with EU-ELHUYAR-2002 p. 97
+61	blank	pre-cut piece of stock ready for machining	eu	pieza gordin	EU-EKAIA-CAM-2021 p. 397	medium	
+62	air	tool moving at feed in empty space	eu	hutseko mugimendu	EU-EKAIA-CAM-2021 p. 402	low	sense: non-cutting moves of the tool, return moves included; nothing says that they run at feed speed
+64	true	running without wobble; to make concentric	eu	zentratu	EU-ELHUYAR-2002 p. 96	medium	sense: second sense: to make concentric (verb)
+65	facing	cutting a flat surface across the end or top of the work	eu	aurpegiketa	EU-ELHUYAR-2002 p. 64	medium	sense: facing on the lathe
+65	facing	cutting a flat surface across the end or top of the work	eu	aurpegiketa	EU-ZTH-ND entry es/refrentado	medium	sense: facing on the lathe
+65	facing	cutting a flat surface across the end or top of the work	eu	lauketa	EU-EHU-T10-ND p. 8	medium	sense: face milling
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	eu	biribiltze	EU-OCW1-2014 p. 5	medium	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	eu	biribildura	EU-ARAUKETA-1990 p. 26	low	sense: rounded end of a threaded shank; figure 7.11 shows a domed screw end, not a blend between two faces
+68	datum	reference feature or point that dimensions are measured from	eu	erreferentzia-plano	EU-ARAUKETA-1990 p. 30	medium	sense: reference plane for dimensions
+69	gauge	measuring tool or fixed size check	eu	galga	EU-ZTH-ND entry en/gauge	medium	sense: fixed size check
+71	lead-in	approach move that brings the tool onto the cut smoothly	eu	erremintaren sarrera	EU-EKAIA-CAM-2021 p. 402	low	sense: entry of the tool in general; not a named CAM move
+72	tap	tool that cuts an internal thread in a drilled hole	eu	hariztatzeko ardatz	EU-ZTH-ND entry en/tap	medium	
+73	allowance	material left on a surface for a later operation	eu	soberakin	EU-EKAIA-CAM-2021 p. 388	high	agrees with EU-IVAC-2009 p. 18
+73	allowance	material left on a surface for a later operation	eu	soberakin	EU-IVAC-2009 p. 18	high	agrees with EU-EKAIA-CAM-2021 p. 388
+74	finishing	final cutting to size with a light cut	eu	akabera	EU-EKAIA-CAM-2021 p. 386	medium	
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	eu	plater	EU-ELHUYAR-2002 p. 66	high	agrees with EU-EHU-T9-ND p. 6; sense: lathe chuck
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	eu	plater	EU-EHU-T9-ND p. 6	high	agrees with EU-ELHUYAR-2002 p. 66; sense: lathe chuck
+79	relief	clearance behind a cutting edge; also a recess	eu	azpijan	EU-ZTH-ND entry en/clearance	medium	sense: first sense: clearance behind a cutting edge
+80	stepover	sideways distance between neighbouring passes	eu	iraganaldi-zabalera	EU-ELHUYAR-2002 p. 83	low	sense: width of cut of one pass; not said to be the distance between neighbouring passes
+80	stepover	sideways distance between neighbouring passes	eu	iraganaldiko sakonera erradial	EU-EKAIA-CAM-2021 p. 385	low	sense: radial depth of cut ae; not said to be the distance between neighbouring passes
+81	chip load	material thickness removed by each tooth per revolution	eu	hortzeko aitzinapen	EU-EHU-T10-ND p. 16	high	agrees with EU-ELHUYAR-2002 p. 91
+81	chip load	material thickness removed by each tooth per revolution	eu	hortzeko aitzinapen	EU-ELHUYAR-2002 p. 91	high	agrees with EU-EHU-T10-ND p. 16
+83	part	one finished piece, modelled or machined	eu	pieza	EU-EKAIA-CAM-2021 p. 386	medium	
+83	part	one finished piece, modelled or machined	eu	pieza	EU-OCW4-2014 p. 1	medium	sense: part of an assembly
+85	infeed	how the tool steps into a thread or groove pass by pass	eu	sartze-higidura	EU-ELHUYAR-2002 p. 60	low	sense: motion that brings the lathe tool to depth; not the pass-by-pass infeed of a thread or groove
+86	view	one projection of the part on a drawing	eu	bista	EU-ARAUKETA-1990 p. 21	medium	
+87	envelope	working volume of the machine	eu	lan-eremu	EU-EKAIA-MAKINA-2019 p. 19	low	sense: working area of the machine; said only as the place from which heat sources must be kept away; no reachable volume or limits
+88	sketch	2D drawing on a plane that features are built from	eu	bozeto	EU-OCW54-2014 PDF p. 15	medium	
+88	sketch	2D drawing on a plane that features are built from	eu	krokis	EU-ZTH-ND entry en/sketch	low	sense: schematic sketch in technical drawing (Spanish croquis); not the CAD sketch that features are built from
+89	axis	straight reference line, or a machine axis	eu	ardatz	EU-EHU-T17-ND p. 7	high	agrees with EU-ELHUYAR-2002 p. 62
+89	axis	straight reference line, or a machine axis	eu	ardatz	EU-ELHUYAR-2002 p. 62	high	agrees with EU-EHU-T17-ND p. 7
+90	operation	one machining step with one tool and one strategy	eu	eragiketa	EU-ELHUYAR-2002 p. 63	medium	
+93	profile	outline of a part or the operation that cuts along that outline	eu	profil	EU-OCW1-2014 p. 3	medium	sense: first sense: outline
+94	cut	one cutting action or the material removed by it	eu	ebaketa	EU-EKAIA-WEDM-2019 p. 48	high	agrees with EU-ELHUYAR-2002 p. 97; sense: one cut
+94	cut	one cutting action or the material removed by it	eu	ebaketa	EU-ELHUYAR-2002 p. 97	high	agrees with EU-EKAIA-WEDM-2019 p. 48; sense: cutting action
+96	lead-out	exit move that takes the tool off the cut smoothly	eu	erremintaren irteera	EU-EKAIA-CAM-2021 p. 402	low	sense: exit of the tool in general; not a named CAM move
+97	neck	reduced diameter behind the cutting part of a tool	eu	lepo	EU-ELHUYAR-2002 p. 69	low	sense: narrowed width behind the edge of a lathe grooving tool; a width, not a reduced diameter, but with the same purpose (no rubbing)
+98	plane	flat infinite reference surface	eu	plano	EU-OCW1-2014 p. 4	medium	sense: work plane in CAD
+98	plane	flat infinite reference surface	eu	erreferentzia-plano	EU-OCW2-2014 p. 3	medium	sense: reference plane in CAD
+99	surface	zero-thickness face geometry	eu	gainazal	EU-OCW1-2014 p. 3	medium	sense: CAD surface
+103	stepdown	depth cut in one pass (axial depth per layer)	eu	iraganaldi-sakonera	EU-ELHUYAR-2002 p. 92	medium	
+103	stepdown	depth cut in one pass (axial depth per layer)	eu	iraganaldiko sakonera axial	EU-EKAIA-CAM-2021 p. 385	medium	
+105	path	the toolpath of an operation	eu	ibilbide	EU-EKAIA-CAM-2021 p. 399	medium	
+105	path	the toolpath of an operation	eu	erremintaren ibilbide	EU-EHU-T17-ND p. 4	medium	
+106	origin	zero point of a coordinate system	eu	jatorri	EU-ZTH-ND entry en/origin	medium	
+108	flush	flow of dielectric fluid through the cut	eu	garbitu	EU-EKAIA-WEDM-2019 p. 48	low	sense: to clean the wire EDM slot (verb); tied to dielectric pressure, but the glossary wants the flow itself
+109	flutes	number of cutting edges (helical grooves) of a cutter	eu	hortz-kopuru	EU-ELHUYAR-2002 p. 90	low	sense: number of cutting teeth z; covers only the number of teeth, not the flutes themselves
+109	flutes	number of cutting edges (helical grooves) of a cutter	eu	hortz-kopuru	EU-EHU-T10-ND p. 16	low	sense: number of cutting teeth z; covers only the number of teeth, not the flutes themselves
+110	rib	thin wall added to stiffen a part	eu	nerbio	EU-EKAIA-CAM-2021 p. 396	high	agrees with EU-ZTH-ND entry en/rib
+110	rib	thin wall added to stiffen a part	eu	nerbio	EU-ZTH-ND entry en/rib	high	agrees with EU-EKAIA-CAM-2021 p. 396; sense: stiffener of building and machine parts
+110	rib	thin wall added to stiffen a part	eu	errefortzu	EU-OCW54-2014 PDF p. 17	medium	sense: CAD rib feature
+114	material	workpiece material (steel, aluminium)	eu	material	EU-EKAIA-WEDM-2019 p. 47	medium	
+115	feature	one modelling step (extrude, hole, fillet)	eu	eragiketa	EU-OCW2-2014 p. 3	medium	
+115	feature	one modelling step (extrude, hole, fillet)	eu	elementu	EU-OCW1-2014 p. 4	medium	
+116	component	one part or subassembly placed in an assembly	eu	osagai	EU-OCW4-2014 p. 2	medium	
+117	through	going all the way through the part	eu	alderik alde	EU-EKAIA-CAM-2021 p. 382	medium	sense: adverb
+117	through	going all the way through the part	eu	aldez aldeko	EU-OCW54-2014 PDF p. 7	medium	sense: adjective
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	eu	erreminta-euskarri	EU-EKAIA-MAKINA-2019 p. 15	medium	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	eu	erreminta-etxe	EU-IVAC-2009 p. 17	medium	
+119	program	the NC program the machine runs	eu	CNC programa	EU-EHU-T17-ND p. 11	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	eu	matxarda	EU-EKAIA-MAKINA-2019 p. 15	medium	sense: collet for the tool
+120	collet	slotted sleeve that grips a tool or bar when tightened	eu	matxarda	EU-EHU-T9-ND p. 7	medium	sense: collet for the work
+124	parting	cutting off the part from the bar on a lathe	eu	trontzaketa	EU-ELHUYAR-2002 p. 70	high	agrees with EU-EHU-T8-ND p. 21
+124	parting	cutting off the part from the bar on a lathe	eu	trontzaketa	EU-EHU-T8-ND p. 21	high	agrees with EU-ELHUYAR-2002 p. 70
+125	roughing	fast bulk removal of material, leaving some for finishing	eu	arbastaketa	EU-EKAIA-CAM-2021 p. 386	high	agrees with EU-ELHUYAR-2002 p. 96
+125	roughing	fast bulk removal of material, leaving some for finishing	eu	arbastaketa	EU-ELHUYAR-2002 p. 96	high	agrees with EU-EKAIA-CAM-2021 p. 386
+126	title block	box on a drawing with part name, scale, author	eu	datu-koadro	EU-ARAUKETA-1990 p. 18	medium	
+126	title block	box on a drawing with part name, scale, author	eu	izendapen-lauki	EU-ARAUKETA-1990 p. 5	low	sense: named box on a drawing that carries lettering; its contents and place are not given, so the sense is likely but not fixed by the page
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	eu	ardatz nagusi	EU-ELHUYAR-2002 p. 51	high	agrees with EU-EHU-T9-ND p. 4
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	eu	ardatz nagusi	EU-EHU-T9-ND p. 4	high	agrees with EU-ELHUYAR-2002 p. 51
+130	wall	side surface of a part, pocket or boss	eu	horma	EU-EHU-T18-ND p. 9	medium	
+131	plate	flat stock or a flat part	eu	plaka	EU-OCW1-2014 p. 4	high	agrees with EU-ZTH-ND entry en/plate; sense: flat part
+131	plate	flat stock or a flat part	eu	plaka	EU-ZTH-ND entry en/plate	high	agrees with EU-OCW1-2014 p. 4; sense: flat part or material
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	eu	arteka	EU-ELHUYAR-2002 p. 85	medium	
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	eu	arteka	EU-EHU-T8-ND p. 21	low	sense: turned groove; groove cut on a lathe, not a milled slot
+134	bull nose	end mill with flat bottom and radiused corners	eu	fresaketa-erreminta toriko	EU-EKAIA-CAM-2021 p. 384	medium	
+135	climb	climb (down) milling direction	eu	aldeko fresaketa	EU-EKAIA-CAM-2021 p. 386	medium	
+137	rack	straight toothed bar meshing with a pinion	eu	kremailera	EU-ZTH-ND entry en/rack	medium	
+138	dimension	measured size shown on a drawing	eu	kota	EU-ARAUKETA-1990 p. 23	medium	sense: dimension as written on a drawing
+139	section	cut through a part shown on a drawing	eu	ebakidura	EU-ARAUKETA-1990 p. 20	medium	
+140	thread	helical ridge of a screw or the cut that makes it	eu	hari	EU-EHU-T8-ND p. 22	medium	
+140	thread	helical ridge of a screw or the cut that makes it	eu	hari	EU-OCW54-2014 PDF p. 10	medium	
+141	outline	outer boundary curve of a shape	eu	inguru	EU-ARAUKETA-1990 p. 14	low	two publishers agree on the word, but in a running sentence it reads as around or area; the pages keep their word
+141	outline	outer boundary curve of a shape	eu	inguru	EU-OCW1-2014 p. 4	low	two publishers agree on the word, but in a running sentence it reads as around or area; the pages keep their word
+142	boring	enlarging a hole with a single-point tool	eu	mandrinaketa	EU-ZTH-ND entry en/boring	medium	
+142	boring	enlarging a hole with a single-point tool	eu	mandrinaketa	EU-ELHUYAR-2002 p. 85	low	sense: named milling machine operation, not explained; bare list item that fixes no sense; same publisher (Elhuyar) as the ZTH row
+142	boring	enlarging a hole with a single-point tool	eu	barne-torneaketa	EU-ELHUYAR-2002 p. 71	low	sense: all internal turning in a drilled hole; wider than boring; same book as the row above
+144	core	mould half forming the inside shape	eu	ar	EU-ZTH-ND entry en/core	low	sense: foundry core placed in the mould to form hollows (Spanish macho, French noyau); metallurgy label; not the core half of an injection mould
+145	hatch	pattern of lines filling a cut area	eu	marradura	EU-ZTH-ND entry en/hatching	medium	
+145	hatch	pattern of lines filling a cut area	eu	marrakadura	EU-ARAUKETA-1990 p. 14	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	eu	berrarbastaketa	EU-EKAIA-CAM-2021 p. 386	low	sense: re-roughing of what the general roughing left; table 4 gives the same 12 mm tool for both, so not a cut after a larger tool
+149	setup sheet	printed sheet telling the operator how to set the job	eu	prozesu-orri	EU-IVAC-2009 p. 17	low	sense: process sheet: operations, tools, holders, workholding, inspection; planning document; clamping position and zero point are not named
+150	spark gap	gap between electrode and work during EDM	eu	elektrodoaren eta piezaren arteko distantzia	EU-EKAIA-WEDM-2019 p. 49	low	sense: description of the gap, not a term; the same article uses arteka for the discharge gap on pp. 49 and 52, which is a better candidate

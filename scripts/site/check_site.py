@@ -22,6 +22,7 @@ finding cards (CamCraftLabs#269). The script link.js, which gets a part from a l
 (CamCraftLabs#429), may name the two public sites it knows (LINK_HOSTS); no other file may.
 The translated docs under docs/ (CamCraftLabs#768) have their own lists: DOCS_LINK_HOSTS, DOCS_TEXT_HOSTS and
 DOCS_HOME_PATH, and no bare-name rule (docs_check.py checks their banner, footer and links).
+CamCraft's guide under docs/guide/ has the GUIDE_ lists on top of them (CamCraftLabs#1150).
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -77,9 +78,23 @@ SUPPORT_DATA = Path(__file__).resolve().parent.parent.parent / "data" / "support
 # host in a later pilot fails the build until it is added here.
 DOCS = "docs"
 DOCS_LINK_HOSTS = {"docs.solidcraft.io", "rustup.rs", "bugzilla.mozilla.org", "discord.gg"}
+# attribution of the glossary's sources (CamCraftLabs#1225)
+DOCS_LINK_HOSTS |= {"iate.europa.eu", "open.canada.ca", "creativecommons.org"}
 DOCS_TEXT_HOSTS = DOCS_LINK_HOSTS | {"apt.solidcraft.io", "dl.flathub.org", "example.com", "example.org", "localhost",
                                      "www.apache.org"}
 DOCS_HOME_PATH = re.compile(r"/home/USER(?![\w.-])|~/\.")
+# CamCraft's own guide (docs/guide/ only, CamCraftLabs#1150): the hosts that its English pages link, the loopback
+# address in text (never a link) and the one macOS settings file that its MCP page names, whole.
+GUIDE = (DOCS, "guide")
+GUIDE_LINK_HOSTS = {
+    "ai.google.dev", "aistudio.google.com", "claude.com", "cli.github.com", "code.claude.com", "content.heidenhain.de",
+    "cursor.com", "developers.openai.com", "docs.ollama.com", "dutchmancad.xyz", "ko-fi.com", "modelcontextprotocol.io",
+    "ollama.com", "platform.claude.com", "platform.openai.com", "support.apple.com", "www.amd.com", "www.craftydevs.org",
+    "www.hwinfo.com", "www.intel.com", "www.memtest86.com", "www.nvidia.com", "www.ocbase.com",
+    "www.richautocontroller.com",
+}
+GUIDE_TEXT_HOSTS = GUIDE_LINK_HOSTS | {"127.0.0.1"}
+GUIDE_HOME_PATH = re.compile(r"~/Library/Application Support/Claude/claude_desktop_config\.json(?![\w./-])")
 
 
 def known_files(data: Path = SUPPORT_DATA) -> set[str]:
@@ -203,6 +218,8 @@ def check(out: Path) -> list[str]:
                 if link in source_links or link in tool_links:
                     continue
                 allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
+                if rel.parts[:2] == GUIDE:
+                    allowed = allowed | GUIDE_LINK_HOSTS
                 if parts.scheme != "https" or parts.hostname not in allowed:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
@@ -216,7 +233,7 @@ def check(out: Path) -> list[str]:
         if not f.is_file() or f.suffix not in TEXT_SUFFIXES:
             continue
         rel = f.relative_to(out)
-        docs = rel.parts[0] == DOCS
+        docs, guide = rel.parts[0] == DOCS, rel.parts[:2] == GUIDE
         try:
             text = f.read_text(encoding="utf-8")
         except UnicodeDecodeError:
@@ -224,6 +241,8 @@ def check(out: Path) -> list[str]:
             continue
         for rx, what in ((HOME_PATH, "home path"), (EMAIL, "e-mail address")):
             for m in rx.finditer(text):
+                if guide and rx is HOME_PATH and GUIDE_HOME_PATH.match(text, m.start()):
+                    continue
                 if not (docs and rx is HOME_PATH and DOCS_HOME_PATH.match(m.group(0))):
                     errs.append(f"{rel}: {what}: {m.group(0)!r}")
                     break
@@ -233,6 +252,8 @@ def check(out: Path) -> list[str]:
                               if HREF.search(m.group(0)) and HREF.search(m.group(0)).group(1) in EXTERNAL_TOOLS
                               else m.group(0), text)
         known = LINK_HOSTS if f.name == LINK_SCRIPT else DOCS_TEXT_HOSTS if docs else set()
+        if guide:
+            known = known | GUIDE_TEXT_HOSTS
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:
             if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS | known:
