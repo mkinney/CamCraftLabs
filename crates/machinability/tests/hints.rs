@@ -178,3 +178,78 @@ fn the_reports_show_the_hints_under_the_ways_to_hold() {
     // Two hints: nothing is left to open.
     assert!(!page.contains("More hints:"));
 }
+
+/// A plate 60 x 40 on a foot 40 x 20, 6 high in all (CamCraftLabs#1290, the review of #1298).
+fn plate_on_a_foot() -> Brep {
+    let foot = at((40.0, 20.0, 3.0), (0.0, 0.0, 0.0));
+    let plate = at((60.0, 40.0, 3.0), (0.0, 0.0, 3.0));
+    joined(&[foot, plate])
+}
+
+#[test]
+fn a_plate_on_a_foot_is_not_cut_in_one_go() {
+    // The underside of the plate hangs over the foot, and the same report calls the sides
+    // undercut: the sides are not cut in one go, so the part gets no thicker-stock hint.
+    let b = plate_on_a_foot();
+    let a = rated(&b);
+    assert!(
+        a.report
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "MACH-UNDERCUT"),
+        "the sides are undercut"
+    );
+    assert!(!has(&of(&a, "top"), "thick_stock"), "{:?}", a.setup_hints);
+}
+
+#[test]
+fn a_low_plate_with_a_channel_in_two_sides_is_not_cut_in_one_go() {
+    // A plate 60 x 40 x 10 with a channel 4 x 4 in two sides at mid height: the channel roofs
+    // hang over the bottom, and the report calls them undercut (CamCraftLabs#1290, the review of
+    // #1298).
+    let below = at((60.0, 40.0, 3.0), (0.0, 0.0, 0.0));
+    let above = at((60.0, 40.0, 3.0), (0.0, 0.0, 7.0));
+    let middle = at((56.0, 40.0, 4.0), (-2.0, 0.0, 3.0));
+    let b = joined(&[below, above, middle]);
+    let a = rated(&b);
+    assert!(
+        a.report
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "MACH-UNDERCUT"),
+        "the channel roofs are undercut"
+    );
+    assert!(!has(&of(&a, "top"), "thick_stock"), "{:?}", a.setup_hints);
+}
+
+/// A box 80 x 50 x 30 with walls of 1 mm and a 5 mm web in the middle (CamCraftLabs#1290, the
+/// review of #1298). The faces of the two pockets, in the order the boxes above make them:
+/// the top pocket is bounded by the inner walls at 17.5 to 29 and by the web at 17.5 (faces
+/// 2, 4, 8, 11, 14, 17), the bottom one by the inner walls at 1 to 12.5 and the web at 12.5
+/// (faces 1, 3, 7, 10, 13, 16).
+fn housing() -> Brep {
+    let bottom = at((80.0, 50.0, 1.0), (0.0, 0.0, 0.0));
+    let top = at((80.0, 50.0, 1.0), (0.0, 0.0, 29.0));
+    let wx1 = at((1.0, 50.0, 28.0), (-39.5, 0.0, 1.0));
+    let wx2 = at((1.0, 50.0, 28.0), (39.5, 0.0, 1.0));
+    let wy1 = at((78.0, 1.0, 28.0), (0.0, -24.5, 1.0));
+    let wy2 = at((78.0, 1.0, 28.0), (0.0, 24.5, 1.0));
+    let web = at((78.0, 48.0, 5.0), (0.0, 0.0, 12.5));
+    joined(&[bottom, top, wx1, wx2, wy1, wy2, web])
+}
+
+#[test]
+fn jaws_can_crush_a_housing_whose_first_pocket_is_already_cut() {
+    // The first setup cuts the top pocket; the second holds the part on the thin walls with the
+    // first pocket's air between the jaws, so it gets the hollow hint too (CamCraftLabs#1290, the
+    // review of #1298).
+    let b = housing();
+    let plan = [
+        setup("top", 1.0, &[2, 4, 8, 11, 14, 17]),
+        setup("bottom", -1.0, &[1, 3, 7, 10, 13, 16]),
+    ];
+    let all = planned(&b, &plan, &Settings::default());
+    // The first setup cuts the hollow: its material still stands between the jaws.
+    assert!(!has(&all[0], "hollow"), "{all:?}");
+    assert!(has(&all[1], "hollow"), "{all:?}");
+}

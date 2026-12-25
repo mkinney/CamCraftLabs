@@ -166,6 +166,7 @@ pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
         &crate::list::chosen(m, saved.chosen.as_deref()),
     ));
     out.extend(crate::list::rows(m, &saved.view));
+    out.extend(crate::make_it::rows(m.make_it.as_ref()));
     out
 }
 
@@ -183,11 +184,15 @@ pub const PANEL_TITLE: &str = "panel.title";
 /// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
 /// copies them into the WIT records without any JSON (CamCraftLabs#384). Node 0 is the root.
 /// Each label is a text id; the declarations look it up (text.rs).
-pub const LAYOUT: [Widget; 12] = [
+pub const LAYOUT: [Widget; 15] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
     table("/summary", "panel.summary"),
-    Widget::Tabs(&[("panel.tab.findings", 4), ("panel.tab.log", 9)]),
+    Widget::Tabs(&[
+        ("panel.tab.findings", 4),
+        ("panel.tab.make_it", 12),
+        ("panel.tab.log", 9),
+    ]),
     Widget::Group(&[5, 6, 7, 8]),
     Widget::Toolbar(&crate::manifest::FIX_BUTTONS),
     // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
@@ -202,6 +207,14 @@ pub const LAYOUT: [Widget; 12] = [
     Widget::Group(&[10, 11]),
     Widget::Toolbar(&crate::manifest::LOG_BUTTONS),
     table("/log", "panel.log"),
+    // The Make it page (CamCraftLabs#1295): a click on a line opens its why.
+    Widget::Group(&[13, 14]),
+    Widget::Toolbar(&crate::manifest::MAKE_BUTTONS),
+    Widget::Table {
+        bind: "/make",
+        label: "panel.make_it",
+        on_select: Some("show"),
+    },
 ];
 
 /// The panel's declarations, as `runtime.ui` in plugin.json holds them. The component's
@@ -210,8 +223,8 @@ pub const LAYOUT: [Widget; 12] = [
 ///
 /// Every table has one text column: SolidCraft 0.60.2 gives each column the same width and cuts
 /// a cell's text at its edge (CamCraftLabs#309). At the top: the buttons for the whole design,
-/// then the status and the rating; under them two tabs, the findings with the fix buttons for
-/// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
+/// then the status and the rating; under them three tabs: the findings with the fix buttons
+/// for the chosen row above them, the Make it page, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
     plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT, t)

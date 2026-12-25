@@ -130,6 +130,19 @@ pub fn solidcraft_apply(
     result
 }
 
+/// What SolidCraft measures of the design or STEP file at `base` (`solidcraft-cli eval`): its
+/// bodies by name, each with its box and volume (CamCraftLabs#1285).
+pub fn solidcraft_measure(base: &Path) -> Result<serde_json::Value, String> {
+    let mut cmd = command::from_env("MACHINABILITY_SOLIDCRAFT")
+        .unwrap_or_else(|| Command::new(DEFAULT_SOLIDCRAFT));
+    let out = cmd
+        .arg("eval")
+        .arg(base)
+        .output()
+        .map_err(|e| tr!("solidcraft.no_start", error = e))?;
+    serde_json::from_slice(&out.stdout).map_err(|e| tr!("solidcraft.no_step", error = e))
+}
+
 fn apply_in(
     dir: &Path,
     base: &Path,

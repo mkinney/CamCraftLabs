@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "Le bloc mesure {height} mm selon la direction de démoulage ; la {machine} accepte {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm d'empilage"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Aucune source ne donne sous forme de nombres les dimensions de moule de la {machine} ; contrôlez à la main le bloc de {block}"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} sur la {machine}, {n} empreintes, direction de démoulage {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} sur la {machine}, {n} empreintes, direction de démoulage {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} sur la {machine}, {n} empreinte, direction de démoulage {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "Un trou débouchant change la fonction ; évider l'autre côté avec un noyau modifie sa surface."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "au moins {min} mm ({ratio} x diamètre)"},

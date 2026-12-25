@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#1285 test part: a sharp 20x20 pocket 20 deep, with a 4 mm hole across the part behind one wall, 7.5 mm above the floor. The two corners beside the hole have no room: the relief would leave 0.06 mm of wall (diagonal) or cut into the hole (to one side).",
+  "commands": [
+    {"command": "solid.box", "params": {"corner": [-30, -25, 0], "length": "60 mm", "width": "50 mm", "height": "30 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [-10, -10, 10], "length": "20 mm", "width": "20 mm", "height": "20 mm", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.cylinder", "params": {"radius": "2 mm", "height": "62 mm", "base": [-31, 13.2, 17.5], "axis": [1, 0, 0], "operation": "cut", "targets": ["Block"]}}
+  ],
+  "square": [
+    {"command": "solid.box", "params": {"corner": [-9.95, -9.95, 10], "length": "19.9 mm", "width": "19.9 mm", "height": "28 mm", "body_name": "Key", "operation": "new"}}
+  ],
+  "up": [0, 0, 1],
+  "arguments": [],
+  "relieved": {"diagonal": 2, "side": 2}
+}

@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#1295 example 'soft_jaw': one jaw of a soft-jaw pair, 100x40x20, with two D9 holes and D15 counterbores 9 deep for M8 socket head screws. The pair is two of these. Our own part; the hole distance of a real vise is measured on the vise.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 100, "width": 40, "height": 20, "corner": [0, 0, 0], "name": "SoftJaw" } },
+    { "command": "solid.cylinder", "params": { "diameter": 9, "height": 22, "base": [20, 20, -1], "operation": "cut", "name": "Hole1" } },
+    { "command": "solid.cylinder", "params": { "diameter": 9, "height": 22, "base": [80, 20, -1], "operation": "cut", "name": "Hole2" } },
+    { "command": "solid.cylinder", "params": { "diameter": 15, "height": 10, "base": [20, 20, 11], "operation": "cut", "name": "Counterbore1" } },
+    { "command": "solid.cylinder", "params": { "diameter": 15, "height": 10, "base": [80, 20, 11], "operation": "cut", "name": "Counterbore2" } }
+  ]
+}

@@ -84,7 +84,9 @@ plugins from a file only.)
    are fine for a first try. Then the **Machinability** panel opens on the right with the score, the
    verdict, the setups and the findings. If the list is cut off, make the panel taller.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
-   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. For a hole or a
+   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. When a square part
+   has to fit in the pocket, **Relieve the corners** or **Relieve to one side** cuts a small round
+   past the corner instead. For a hole or a
    small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,
    **Smaller common drill**, **Larger common drill** and **Grow the radius to the tool** fix the
    chosen row, each also as one step that **Undo** takes back. For a round on an outside edge,
@@ -93,6 +95,10 @@ plugins from a file only.)
    refuses with the reason when it cannot be done, and **Undo** takes either one back.
 5. When the rating proposes threads for tap drill holes ("looks like a tap drill for M5 x 0.8"),
    **Confirm threads** keeps them in the design and rates again, with those holes checked as threads.
+6. New to machining? **Make it** (in the panel and in the Plugins menu) asks up to three questions
+   about the use of the part and gives one way to make it: material, holding, steps, tools, a careful
+   first speed and feed, and what to measure. It also saves a page to print,
+   `machinability-make-it.html`. It is advice: run the program in the air first.
 
 After you change the design, the panel says the rating is out of date: click **Rate again**. The
 full guide, with every button and setting, is
@@ -143,7 +149,8 @@ and
 
 - `machinability.set-intent` keeps the machining intent in the design: `material`, `machine`
   (`3axis`, `6`, `3+2`, `4axis`, `4axis-b`), `finish_ra` (Ra in micrometres), `tool_min_diameter`
-  (mm), the stock (`stock_x`, `stock_y`, `stock_z`) and `hardened` (`yes` or `no`). Every
+  (mm), the stock (`stock_x`, `stock_y`, `stock_z`), `hardened` and `square_fit` (`yes` or `no`;
+  something square goes into the pockets). Every
   rating of the design then uses it, whoever rates it. `machinability.intent` reads it back.
 - `machinability.rate` rates the open design: `score`, `verdict`, `setups`, `requirement` (the
   design's pass/fail line, if it has one), `intent` (the values used and where each came from) and

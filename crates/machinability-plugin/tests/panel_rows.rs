@@ -49,6 +49,7 @@ fn two_groups() -> list::Model {
         rating: Vec::new(),
         fixes: Vec::new(),
         checks: Vec::new(),
+        make_it: None,
     }
 }
 

@@ -128,6 +128,8 @@ fn tool_def() -> Value {
                 "bored_holes": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": t("mcp.input.bored_holes") },
                 "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] },
                 "hardened": { "type": "boolean", "description": t("mcp.input.hardened") },
+                "square_fit": { "type": "boolean", "description": t("mcp.input.square_fit") },
+                "seal_faces": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": t("mcp.input.seal_faces") },
                 "own": { "type": "array", "items": { "type": "string", "enum": crate::other_ways::OWN }, "description": t("mcp.input.own") },
                 "prototype": { "type": "boolean", "description": t("mcp.input.prototype") }
             },
@@ -310,6 +312,18 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         None | Some(Value::Null) => {}
         Some(Value::Bool(b)) => s.hardened = *b,
         Some(_) => return Err(t("mcp.hardened").into()),
+    }
+    match args.get("square_fit") {
+        None | Some(Value::Null) => {}
+        Some(Value::Bool(b)) => s.square_fit = *b,
+        Some(_) => return Err(t("mcp.square_fit").into()),
+    }
+    if let Some(list) = args.get("seal_faces").filter(|v| !v.is_null()) {
+        let id = |v: &Value| v.as_u64().and_then(|id| usize::try_from(id).ok());
+        s.seal_faces = list
+            .as_array()
+            .and_then(|l| l.iter().map(id).collect())
+            .ok_or(t("mcp.seal_faces"))?;
     }
     if let Some(list) = args.get("own").filter(|v| !v.is_null()) {
         let words = list.as_array().map(|a| a.iter().map(Value::as_str));

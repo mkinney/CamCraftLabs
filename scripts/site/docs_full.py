@@ -37,6 +37,7 @@ import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_moved as dm  # noqa: E402
 import docs_report as dr  # noqa: E402
+import docs_reviewed as rv  # noqa: E402
 import docs_start as ds  # noqa: E402
 import docs_terms as dt  # noqa: E402
 
@@ -182,7 +183,8 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, gh: Path | None = None) 
         seq = [by_key[(lang, *k)] for k, _ in entries if (lang, *k) in by_key]
         for pg in seq:
             links = dr.Links(pg, pg.body, records, dr.front_texts(pg.text) if pg.front else (), elsewhere=True)
-            dl.write(out, pg.site, page_html(pg, seq, by_key, commit, links))
+            pg.reviewed = not pg.notice and rv.complete(links.segments)
+            dl.write(out, pg.site, rv.mark(page_html(pg, seq, by_key, commit, links), pg.reviewed))
             state.pages += 1
             state.segments.update(links.segments)
             written.append(pg.site)

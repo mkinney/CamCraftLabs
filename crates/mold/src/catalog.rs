@@ -29,6 +29,24 @@ pub const CATALOGS: Catalogs = Catalogs {
 /// The languages of locales/, as (tag, the language's own name): what a page offers.
 pub const LANGUAGES: &[(&str, &str)] = locales::LANGUAGES;
 
+/// The texts that count of this crate, each as `(one, few, many, other)`. The `few` and `many`
+/// ids are only in the catalogs of the languages whose counts need them (CamCraftLabs#1107);
+/// the test below refuses a counted English pair that is not here.
+pub const COUNTED: &[(&str, &str, &str, &str)] = &[(
+    "fit.where.one",
+    "fit.where.few",
+    "fit.where.many",
+    "fit.where.other",
+)];
+
+/// The id of the text for the number `n`: the form of the language when its catalog holds it
+/// (`findings::plural`), else the `one` or `other` id of the caller (CamCraftLabs#1107).
+pub fn counted_id(n: usize, one: &'static str, other: &'static str) -> &'static str {
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
+    findings::plural::pick(&CATALOGS, machinability::text::language(), n, forms)
+}
+
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form. The
 /// language is the one of the machinability texts, so that a report is in one language.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
@@ -81,5 +99,36 @@ pub(crate) fn sure(fix: String, trade_off: String) -> Suggestion {
         fix,
         trade_off,
         confidence: Confidence::Sure,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CATALOGS, COUNTED};
+
+    /// Every English pair that counts has its few and many ids in the table: a counting text
+    /// that is not here would show one form for every number in a language that needs the forms
+    /// (CamCraftLabs#1107).
+    #[test]
+    fn every_counted_pair_is_in_the_forms_table() {
+        for (id, _) in CATALOGS.english {
+            let Some(base) = id.strip_suffix(".one") else {
+                continue;
+            };
+            let other = format!("{base}.other");
+            let paired = CATALOGS
+                .english
+                .iter()
+                .any(|(key, _)| *key == other.as_str());
+            if !paired {
+                continue;
+            }
+            assert!(
+                COUNTED
+                    .iter()
+                    .any(|row| *row.0 == **id && row.3 == other.as_str()),
+                "`{id}` counts but is not in COUNTED"
+            );
+        }
     }
 }

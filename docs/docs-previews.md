@@ -21,7 +21,8 @@ these languages can find mistakes. They are unofficial, machine translated and n
 The full guide has each page of the CamCraft pilot. So `/docs/camcraft/<lang>/<page>/` holds a small page that sends the
 browser on to `/docs/guide/<lang>/user-guide/<page>/` (`http-equiv="refresh"`: no script and no rule of the server) and
 links it. `/docs/camcraft/<lang>/` and `/docs/camcraft/` go on to `/docs/guide/<lang>/` and `/docs/guide/`. A `#part` of an
-old address is lost on the way. `docs_full.py` does this page by page (`docs_moved.py`): a pilot page that the guide lacks
+old address is lost on the way. For a browser that does not go on, each of these pages says in its language and in English that
+no native speaker has reviewed the translation (CamCraftLabs#1346). `docs_full.py` does this page by page (`docs_moved.py`): a pilot page that the guide lacks
 stays, and stays in the lists of `/docs/` and `/docs/review/`.
 
 ### The start pages (CamCraftLabs#1336)
@@ -53,6 +54,7 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 | `scripts/site/docs_report.py` | the language switch, the "Report a wrong translation" links and `/docs/review/`; `--gh FILE` of `docs_site.py` (the file of `fetch_gh.py`) gives the open reports, and without it they are "not known" |
 | `scripts/site/docs_start.py`, `docs-lang.js` | the guide on top of `/docs/`, and `/docs/guide/`; the languages of the reader's browser first |
 | `scripts/site/docs_moved.py` | the old addresses of the CamCraft pilot |
+| `scripts/site/docs_reviewed.py` | the line "not natively reviewed": the check of it, and the mark of a page that needs none |
 | `scripts/site/docs_check.py` | checks the output |
 | `scripts/site/docs-phone-test.mjs` | opens pages of the built site in headless Chrome at 360 px with scripts off: no sideways scrolling, the switch and the report links in view and large enough to tap, no flag in a copied text. With `docs-start-look.mjs`: the home page, `/docs/` and `/docs/guide/` at 360 and 1200 px in light and dark (on the phone links of 44 px; contrast 7:1 on the docs pages), the languages of four browsers first, and the old addresses. CI keeps its pictures (`docs-phone-screenshots`) |
 
@@ -95,7 +97,11 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 `docs_check.py`: on every page under `docs/`, the banner first and the footer last (on a translated page also: the
 banner has words in both languages and the canonical link, and the footer names this page and language), noindex,
 canonical (but `/docs/`), `lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no
-script but the top bar's (the start pages: also `docs-lang.js`), and every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
+script but the top bar's (the start pages: also `docs-lang.js`), and every link inside the site goes to a page that exists and to an id on it.
+It also fails when a translated page is without the line "not natively reviewed" in its language (an old address: also in
+English; the contents of a language: in English). A page needs no line only when the translation memory says that a native
+speaker reviewed each of its segments; the build then writes `<meta name="labs-native-review" content="yes">` in it. A page
+that has neither lost its notice (CamCraftLabs#1346). `check_site.py` keeps its privacy check
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.

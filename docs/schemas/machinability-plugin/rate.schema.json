@@ -109,7 +109,7 @@
     "faces_named": {"type": "integer", "minimum": 0, "description": "How many of them were matched to SolidCraft's faces."},
     "fixes": {
       "type": "array",
-      "description": "What each hole or radius fix would do on each finding of its rules, or why it cannot.",
+      "description": "What each hole, radius or corner relief fix would do on each finding of its rules, or why it cannot.",
       "items": {
         "type": "object",
         "required": ["finding", "rule", "action", "title", "ok", "text"],
@@ -119,6 +119,7 @@
           "action": {"type": "string"},
           "title": {"type": "string"},
           "ok": {"type": "boolean"},
+          "first": {"type": "boolean", "description": "The advice puts this corner relief before the round (CamCraftLabs#1285); left out when it does not."},
           "text": {"type": "string"}
         }
       }

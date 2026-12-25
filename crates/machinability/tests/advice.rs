@@ -43,6 +43,10 @@ fn a_deep_slot_is_drilled_first() {
         // The slot has a floor: no cut from the other side.
         assert!(none(&told(&a, rule, HALF)), "{rule}");
     }
+    // The ends a drill reaches are the closed ones (CamCraftLabs#1290, the review of #1298).
+    for rule in ["MACH-DEEP-NARROW", "MACH-SLOT-DEPTH"] {
+        assert!(all(&told(&a, rule, "closed ends")), "{rule}");
+    }
 }
 
 #[test]
@@ -73,6 +77,19 @@ fn only_a_blind_hole_is_made_deeper_than_its_pin() {
     }
     assert!(all(&told(&blind, rule, pin)));
     assert!(none(&told(&through, rule, pin)));
+    // The words hold for a blind and a through hole of one problem (CamCraftLabs#1290, the review
+    // of #1298): the fix asks where the hole is blind, so the through place reads it right.
+    assert!(all(&told(&blind, rule, "Where the hole is blind")));
+}
+
+#[test]
+fn a_through_hole_whose_rim_is_split_is_not_called_blind() {
+    // The solidcraft file splits the rim of the through hole into two edges whose middles are not
+    // at the end of the hole, so the program cannot prove the hole open (CamCraftLabs#1290, the
+    // review of #1298). The pin advice waits for a face that closes an end, so it stays silent.
+    let a = plain("solidcraft/odd_hole");
+    assert!(all(&told(&a, "MACH-HOLE-SIZE", "then ream it to size")));
+    assert!(none(&told(&a, "MACH-HOLE-SIZE", "deeper than the pin")));
 }
 
 #[test]
@@ -141,9 +158,9 @@ fn the_material_note_says_what_to_take_care_of() {
     };
     for (material, words) in [
         ("copper-c110", "Copper is gummy"),
-        ("stainless-303", "Stainless hardens"),
-        ("stainless-304", "Stainless hardens"),
-        ("stainless-316", "Stainless hardens"),
+        ("stainless-303", "Keep the drill feeding"),
+        ("stainless-304", "Keep the drill feeding"),
+        ("stainless-316", "Keep the drill feeding"),
         ("steel-a36", "mill scale"),
     ] {
         let why = why(material);
@@ -151,7 +168,7 @@ fn the_material_note_says_what_to_take_care_of() {
     }
     for material in ["steel-1018", "aluminum-6061"] {
         let why = why(material);
-        for words in ["gummy", "Stainless hardens", "mill scale"] {
+        for words in ["gummy", "Keep the drill feeding", "mill scale"] {
             assert!(!why.contains(words), "{material}: {why}");
         }
     }

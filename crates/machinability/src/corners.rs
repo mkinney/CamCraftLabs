@@ -2,32 +2,45 @@
 //! Provenance: a rotating tool leaves its own radius in an inside corner (machining texts, rules.json);
 //! the geometry is our own.
 
-use crate::access::Access;
-use crate::brep::{Brep, Face, edge_dir, edge_len};
+use crate::access::{self, Access};
+use crate::bodies;
+use crate::brep::{Brep, Edge, Face, edge_dir, edge_len};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, SQUARE_PART, hit_with, p3};
 use crate::settings::{Settings, label};
-use crate::text::{f1, tr};
+use crate::squarefit;
+use crate::text::{f1, sentences, tr};
 
-/// Sharp inside corners: a concave edge between two planes that runs along a tool axis,
+/// A sharp inside corner: its edge (an index in `brep.edges`) and the tool axis it runs along.
+type Corner = (usize, V);
+
+/// True when the edge is a straight inside corner between two planes.
+fn sharp_edge(brep: &Brep, e: &Edge) -> bool {
+    let (Some(a), Some(b)) = (
+        e.faces.first().and_then(|f| brep.faces.get(*f)),
+        e.faces.get(1).and_then(|f| brep.faces.get(*f)),
+    ) else {
+        return false;
+    };
+    e.faces.len() == 2
+        && e.line
+        && a.kind == "plane"
+        && b.kind == "plane"
+        && edge_len(e) >= 0.5
+        && len(cross(a.normal, b.normal)) >= 0.02
+        && is_concave(a, b, e.mid)
+}
+
+/// The sharp inside corners: a concave edge between two planes that runs along a tool axis,
 /// with the void closed on at least three sides across that axis.
-pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+fn sharp_corners(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Corner> {
     let mut out = Vec::new();
     let frame = brep.frame();
-    for e in &brep.edges {
-        let [fa, fb] = match e.faces.as_slice() {
-            [a, b] => [*a, *b],
-            _ => continue,
-        };
-        let (Some(a), Some(b)) = (brep.faces.get(fa), brep.faces.get(fb)) else {
-            continue;
-        };
-        if !e.line || a.kind != "plane" || b.kind != "plane" || edge_len(e) < 0.5 {
+    for (i, e) in brep.edges.iter().enumerate() {
+        if !sharp_edge(brep, e) {
             continue;
         }
-        if len(cross(a.normal, b.normal)) < 0.02 || !is_concave(a, b, e.mid) {
-            continue;
-        }
+        let (fa, fb) = (e.faces[0], e.faces[1]);
         // The corner counts for a direction that runs along the edge and that reaches both walls.
         let d = edge_dir(e);
         let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
@@ -37,10 +50,68 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         }) else {
             continue;
         };
-        if !enclosed(frame, mesh, e.mid, a.normal, b.normal, *axis) {
-            continue;
+        let (na, nb) = (brep.faces[fa].normal, brep.faces[fb].normal);
+        if enclosed(frame, mesh, e.mid, na, nb, *axis) {
+            out.push((i, *axis));
         }
-        out.push(hit(
+    }
+    out
+}
+
+/// The findings of the sharp inside corners. In a design with several bodies each body is also
+/// looked at alone: a key that stands in its pocket hides the corners it has to fit into, and the
+/// pocket is milled without it (CamCraftLabs#1285).
+pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+    let mut found = sharp_corners(brep, mesh, acc, s);
+    let all = bodies::bodies(brep);
+    // The mesh of each body with a corner, for the advice.
+    let mut alone: Vec<Option<Mesh>> = (0..all.count).map(|_| None).collect();
+    if all.count > 1 {
+        let body = |e: &Edge| e.faces.first().and_then(|f| all.of.get(*f)).copied();
+        let along = |e: &Edge| {
+            let d = edge_dir(e);
+            s.directions.iter().any(|t| dot(*t, d).abs() > 0.9999)
+        };
+        for (k, slot) in alone.iter_mut().enumerate() {
+            let edges: Vec<usize> = (0..brep.edges.len())
+                .filter(|i| body(&brep.edges[*i]) == Some(k))
+                .collect();
+            let hidden = edges.iter().any(|i| {
+                let e = &brep.edges[*i];
+                along(e) && sharp_edge(brep, e) && !found.iter().any(|(j, _)| j == i)
+            });
+            if !hidden && !found.iter().any(|(i, _)| edges.contains(i)) {
+                continue;
+            }
+            // `part` keeps the edges of the body in their order.
+            let (part, _) = bodies::part(brep, &all, k);
+            let mesh = Mesh::from_brep(&part);
+            if hidden {
+                let acc = access::compute(&mesh, s);
+                for (i, axis) in sharp_corners(&part, &mesh, &acc, s) {
+                    if let Some(i) = edges.get(i).filter(|i| !found.iter().any(|(j, _)| j == *i)) {
+                        found.push((*i, axis));
+                    }
+                }
+            }
+            *slot = Some(mesh);
+        }
+        found.sort_by_key(|(i, _)| *i);
+    }
+    let ends = if found.is_empty() {
+        Vec::new()
+    } else {
+        squarefit::square_ends(brep)
+    };
+    let mut out = Vec::new();
+    for (i, axis) in found {
+        let e = &brep.edges[i];
+        let (fa, fb) = (e.faces[0], e.faces[1]);
+        let own = all.of.get(fa).and_then(|k| alone.get(*k)?.as_ref());
+        let why = squarefit::why(brep, own.unwrap_or(mesh), i, &ends, s);
+        let extra = tr!("corner.sharp.why", r = s.tool_min_radius);
+        let met: &[&str] = if why.is_some() { &[SQUARE_PART] } else { &[] };
+        out.push(hit_with(
             rules,
             HitSpec {
                 rule: "MACH-SHARP-CORNER",
@@ -50,17 +121,21 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                     a = fa,
                     b = fb,
                     length = f1(edge_len(e)),
-                    axis = label(*axis)
+                    axis = label(axis)
                 ),
                 detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
                 measure: Some((
                     tr!("corner.sharp.measure"),
                     tr!("corner.sharp.limit", r = s.tool_min_radius),
                 )),
-                extra: tr!("corner.sharp.why", r = s.tool_min_radius),
+                extra: match why {
+                    Some(w) => sentences(&[extra, w.text(s)]),
+                    None => extra,
+                },
                 faces: vec![fa, fb],
                 at: e.mid,
             },
+            met,
         ));
     }
     out

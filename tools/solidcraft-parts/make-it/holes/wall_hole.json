@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1295 test part 'wall_hole': a 70x50x20 block with a 58x38 pocket 12 deep, R6.5 corners, and one D5 hole through the 6 mm front wall only. The drill must stop in the pocket. Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 70, "width": 50, "height": 20, "corner": [0, 0, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "21", "name": "PocketSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [6, 6], "p1": [64, 44], "radius": 6.5 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 13, "direction": "negative", "operation": "cut", "name": "Pocket" } },
+    { "command": "solid.cylinder", "params": { "diameter": 5, "height": 9, "base": [35, -1, 14], "axis": [0, 1, 0], "operation": "cut", "name": "WallHole" } }
+  ]
+}

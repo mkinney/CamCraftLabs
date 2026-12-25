@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "模块沿脱模方向为 {height} mm;{machine} 可容纳 {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm 模具厚度"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "没有资料来源以数值给出 {machine} 的模具尺寸；请手动核对 {block} 的模块"},
-  "fit.where.many": {"from": "16f86075", "text": "{machine} 上的 {material},{n} 个型腔，脱模方向 {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{machine} 上的 {material},{n} 个型腔，脱模方向 {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{machine} 上的 {material},{n} 个型腔，脱模方向 {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "改为通孔会改变功能；从另一侧掏料会改变那一侧的表面。"},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "至少 {min} mm（{ratio} x 直径）"},

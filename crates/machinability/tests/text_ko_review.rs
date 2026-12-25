@@ -155,7 +155,9 @@ fn particles_and_spaces_are_right() {
             }
         }
         // The usage of the command line and the head of a report line up with spaces.
-        if !["cli.usage", "report.head"].contains(&id.as_str()) && text.contains("  ") {
+        if !["cli.usage", "report.head", "worksheet.usage"].contains(&id.as_str())
+            && text.contains("  ")
+        {
             found.push(format!("{id}: a double space"));
         }
     }

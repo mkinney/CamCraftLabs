@@ -1,0 +1,7 @@
+{
+  "entry": "make-it",
+  "description": "Make it (CamCraftLabs#1295): rates the clean block, makes its page and writes machinability-make-it.html to the work folder.",
+  "design": "clean.sc",
+  "params": {"load": "yes", "wet": "", "slide": ""},
+  "expect": {"reply": {"result": {"saved": "machinability-make-it.html", "make_it": {"schema": "machinability-worksheet/1", "material": "steel-1018", "ready": true}}}}
+}

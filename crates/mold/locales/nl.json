@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "Het blok is {height} mm in de lossingsrichting; de {machine} neemt {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm stapelhoogte"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Geen bron geeft de matrijsmaat van de {machine} in getallen; controleer het blok van {block} met de hand"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} op de {machine}, {n} indrukken, lossingsrichting {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} op de {machine}, {n} indrukken, lossingsrichting {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} op de {machine}, {n} indruk, lossingsrichting {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "Een doorlopend gat verandert de functie; uitsparen van de andere kant verandert het oppervlak daar."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "ten minste {min} mm ({ratio} x de diameter)"},

@@ -1,6 +1,7 @@
 //! Every command that a hole or slot fix plans on SolidCraft's exports names the part's body, so a
-//! fixture that touches the part stays whole (CamCraftLabs#1250). The same through SolidCraft
-//! headless: sequence-tests/fixture-*.json. Original tests.
+//! fixture that touches the part stays whole (CamCraftLabs#1250), and the same for the Moldability
+//! plugin's draft and corner fixes (CamCraftLabs#1305). The same through SolidCraft headless:
+//! sequence-tests/fixture-*.json. Original tests.
 
 use machinability::Settings;
 use machinability::holefix::{Action, DEEP, DEEP_NARROW};
@@ -41,6 +42,17 @@ fn a_hole_and_a_slot_fix_name_the_parts_body() {
     assert_eq!(command, "solid.offset_face");
     assert_eq!(got["body"], "Part");
     assert_eq!(got["faces"], params["faces"]);
+}
+
+#[test]
+fn a_draft_step_names_the_parts_body() {
+    // The Moldability plugin's Fix draft (CamCraftLabs#1305): `solid.draft` looks its face points
+    // up on every body too, and SolidCraft 0.60.2 takes `body` on it.
+    let params = json!({"faces": [[0.0, 20.0, 10.0]], "angle": "3 deg", "pull": [0.0, 0.0, 1.0]});
+    let got = on_body("solid.draft", &params, "Part");
+    assert_eq!(got["body"], "Part");
+    assert_eq!(got["faces"], params["faces"]);
+    assert_eq!(got["angle"], params["angle"]);
 }
 
 #[test]

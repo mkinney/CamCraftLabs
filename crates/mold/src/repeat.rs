@@ -39,14 +39,18 @@ const SAME_MM: f64 = 1e-6;
 /// step even when the counts are far apart).
 const STOOD_SHARE: f64 = 0.25;
 
+/// As [`same_ring`], without the arc between the places: the copies of one step of a partial
+/// pattern stand on the faces of one feature, at any angle between them (CamCraftLabs#1163).
+pub(crate) fn one_ring(a: (f64, f64, f64), b: (f64, f64, f64)) -> bool {
+    (a.0 - b.0).abs() <= REPEAT_JOIN_MM && (a.1 - b.1).abs() <= REPEAT_SPAN_MM
+}
+
 /// True when two places, each as (distance from the axis, height along it, angle around it),
 /// stand on one ring: the same distance and the same height, at two angles.
 fn same_ring(a: (f64, f64, f64), b: (f64, f64, f64)) -> bool {
     let turn = (a.2 - b.2).rem_euclid(TAU);
     let arc = a.0.min(b.0) * turn.min(TAU - turn);
-    (a.0 - b.0).abs() <= REPEAT_JOIN_MM
-        && (a.1 - b.1).abs() <= REPEAT_SPAN_MM
-        && arc >= REPEAT_ARC_MM
+    one_ring(a, b) && arc >= REPEAT_ARC_MM
 }
 
 /// True when two wall changes (mm) are near enough to be the same step.
