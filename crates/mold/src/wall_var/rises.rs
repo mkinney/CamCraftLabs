@@ -343,7 +343,8 @@ fn ring_side(
 /// the floor -- stands a wall at most as wide as the ring and at least END_SECTION times as high as
 /// it is thick (CamCraftLabs#1284). The wheel's rim is no such column: above its tip face there is
 /// nothing for the way to meet. Nor is the thick end of a plate: past its end the part does not end
-/// into a recess with a plate beyond it.
+/// into a recess with a plate beyond it. Nor is a pad under the floor, or the floor beside a groove:
+/// the wall does not begin over it.
 fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
     let Some((w, d, (lo, hi))) = wa else {
         return false;
@@ -352,11 +353,11 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
     let up = scale(a.2, -1.0);
     let past_end = 0.05 * w + SAME_LENGTH;
     let end = |x: f64| {
-        // The end of the chord, the way out of the ring past it, and back across the ring again.
-        let (off, way) = if x <= 0.0 {
-            (-1.0, d)
+        // Out of the ring past the end of the chord, the way back across it, and how far it goes there.
+        let (off, way, over) = if x <= 0.0 {
+            (-1.0, d, hi)
         } else {
-            (1.0, scale(d, -1.0))
+            (1.0, scale(d, -1.0), -lo)
         };
         // The point just past the end of the tip face, in its plane: the recess air beside the ring.
         let q = add(a.1, scale(d, x + off * past_end));
@@ -371,12 +372,12 @@ fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
             return false;
         }
         // The wall beyond the plate, read above any fillet at the floor: its inner face is met
-        // across the way, and it is at most as wide as the ring.
+        // across the way, over the ring and not past it, and it is at most as wide as the ring.
         let c = add(b.1, scale(up, w + SAME_LENGTH));
         let Some((u, k)) = p.mesh.hit(c, way) else {
             return false;
         };
-        if p.mesh.tris.get(k).is_none_or(|tri| dot(tri.n, way) >= 0.0) {
+        if u >= over || (p.mesh.tris.get(k)).is_none_or(|tri| dot(tri.n, way) >= 0.0) {
             return false;
         }
         let Some((wall_t, m)) = p.mesh.hit(add(c, scale(way, u + SAME_LENGTH)), way) else {

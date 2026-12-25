@@ -99,3 +99,76 @@ fn the_even_cups_give_no_wall_variance_at_45_degrees() {
     let bad = findings([half, 0.0, half]);
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// The measured ranges of MOLD-WALL-VAR on the part turned from `outline`, upright and at 45 degrees.
+fn ranges(outline: &[[f64; 2]], spacing: f64) -> Vec<Vec<String>> {
+    let step = turned_step(&lines(outline));
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    let at = |pull| {
+        let s = Settings {
+            pull,
+            spacing,
+            ..Settings::default()
+        };
+        let c = moldability_plugin::check(&step, &s, &["Cup".to_string()], &[]).expect("plugin");
+        let found = c.check.report.findings.iter();
+        found
+            .filter(|f| f.rule_id == "MOLD-WALL-VAR")
+            .map(|f| f.why.measured.clone().unwrap_or_default())
+            .collect()
+    };
+    vec![at([0.0, 0.0, 1.0]), at([half, 0.0, half])]
+}
+
+/// Each pull gives one finding, whose range ends at `thick`, the thickness of the pad or the floor.
+fn assert_found(what: &str, outline: &[[f64; 2]], spacing: f64, thick: &str) {
+    let all = ranges(outline, spacing);
+    let to = format!("to {thick} mm");
+    assert!(
+        all.iter().all(|f| f.len() == 1 && f[0].contains(&to)),
+        "{what} at {spacing}: {all:?}"
+    );
+}
+
+/// A pad under the middle of the floor is no foot ring: the wall of the cup does not stand over it.
+#[test]
+fn a_thick_pad_away_from_the_wall_keeps_its_finding() {
+    for (high, spacing, thick) in [(1.5, 1.0, "3.00"), (2.0, 2.0, "3.50")] {
+        let pad = [
+            [3.0, -high],
+            [12.0, -high],
+            [12.0, 0.0],
+            [20.0, 0.0],
+            [20.0, 15.0],
+            [18.5, 15.0],
+            [18.5, 1.5],
+            [3.0, 1.5],
+        ];
+        assert_found(&format!("pad {high} high"), &pad, spacing, thick);
+    }
+}
+
+/// Nor is the underside of a thick floor beside a groove.
+#[test]
+fn a_thick_floor_with_a_groove_keeps_its_finding() {
+    for (tall, spacing) in [(15.0, 1.0), (25.0, 1.0), (25.0, 2.0)] {
+        let floor = [
+            [3.0, 0.0],
+            [12.0, 0.0],
+            [12.0, 0.5],
+            [13.0, 0.5],
+            [13.0, 0.0],
+            [20.0, 0.0],
+            [20.0, tall],
+            [18.5, tall],
+            [18.5, 3.0],
+            [3.0, 3.0],
+        ];
+        assert_found(
+            &format!("floor of a cup {tall} tall"),
+            &floor,
+            spacing,
+            "3.00",
+        );
+    }
+}
