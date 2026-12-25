@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Dit onderdeel past in de opspanning {side} ook verkeerd om, en het meeste lijkt dan goed. Markeer de nulpunthoek voordat u het onderdeel eruit haalt.",
+  "again.one_line": "Twee boringen op één lijn ({faces}) worden van twee kanten gesneden en kunnen daardoor uit lijn raken.",
+  "again.one_line_design": "Als ze in lijn moeten liggen, verander het onderdeel dan zo dat beide van één kant worden gekotterd: niets ertussen, en de wijdste naar het gereedschap toe.",
+  "again.one_line_same": "Kotter beide in de opspanning {side}.",
   "angle.compound.what": "{thing} onder een samengestelde hoek, {deg}° ten opzichte van {axis}",
   "angle.compound.why": "Hiervoor is een samengestelde sinustafel, een kantelbare draaitafel of een 3+2- of 5-assige machine nodig.",
   "angle.face.why": "Hiervoor is een sinustafel of sinusbankschroef, een hoekplaat, een kanteltafel of een 4e as nodig, of een 3D-afwerkingsbaan met een kogelfrees.",

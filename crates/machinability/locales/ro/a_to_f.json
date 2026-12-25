@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Această piesă intră și invers în așezarea {side}, iar atunci cea mai mare parte pare corectă. Marcați colțul de zero înainte de a scoate piesa.",
+  "again.one_line": "Două alezaje pe aceeași linie ({faces}) sunt prelucrate din două părți, deci pot ieși nealiniate.",
+  "again.one_line_design": "Dacă trebuie să fie aliniate, modificați piesa astfel încât ambele să fie alezate dintr-o singură parte: nimic între ele, iar cel mai larg spre sculă.",
+  "again.one_line_same": "Alezați-le pe ambele în așezarea {side}.",
   "angle.compound.what": "{thing} la un unghi compus, {deg}° față de {axis}",
   "angle.compound.why": "Necesită o placă sinus compusă, o masă rotativă înclinabilă sau o mașină 3+2 ori în 5 axe.",
   "angle.face.why": "Necesită o placă sinus sau o menghină sinus, o placă unghiulară, o masă înclinabilă sau o a 4-a axă, ori un traseu de finisare 3D cu o freză sferică.",

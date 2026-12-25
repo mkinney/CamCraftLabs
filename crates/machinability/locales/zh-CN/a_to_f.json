@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "这个零件在{side}装夹中反着也能放进去，而且大部分看起来仍然正确。取下零件之前，先标记零点角。",
+  "again.one_line": "同一直线上的两个镗孔（{faces}）从两侧加工，因此可能不同轴。",
+  "again.one_line_design": "如果它们必须同轴，请修改零件，使两个孔都从一侧镗削：中间没有阻挡，较大的孔朝向刀具。",
+  "again.one_line_same": "两个孔都在{side}装夹中镗削。",
   "angle.compound.what": "{thing}呈复合角度，与 {axis} 轴成 {deg}°",
   "angle.compound.why": "需要复合正弦板、倾斜回转工作台，或 3+2 定位或 5 轴机床。",
   "angle.face.why": "需要正弦板或正弦虎钳、角板、倾斜工作台或第 4 轴，或者用球头立铣刀走 3D 精加工刀路。",

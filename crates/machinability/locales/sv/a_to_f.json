@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Den här detaljen passar även åt fel håll i uppspänningen {side}, och det mesta ser då rätt ut. Märk nollhörnet innan du tar ut detaljen.",
+  "again.one_line": "Två lopp på en linje ({faces}) skärs från två sidor, så de kan hamna ur linje.",
+  "again.one_line_design": "Om de måste ligga i linje, ändra detaljen så att båda arborras från en sida: inget mellan dem, och det vidare mot verktyget.",
+  "again.one_line_same": "Arborra båda i uppspänningen {side}.",
   "angle.compound.what": "{thing} i sammansatt vinkel, {deg} grader från {axis}",
   "angle.compound.why": "Det kräver en sammansatt sinusplatta, ett tippbart rundmatningsbord eller en 3+2- eller 5-axlig maskin.",
   "angle.face.why": "Det kräver en sinusplatta eller ett sinusskruvstycke, en vinkelplatta, ett tippbart bord eller en 4:e axel, eller en 3D-bana för finbearbetning med kulfräs.",
