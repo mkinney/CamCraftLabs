@@ -1,0 +1,1 @@
+- The height of a boss with a rounded top is whole in the panel and the report, read from a STEP file: the medallion says 1.6 mm high, not 0.6 mm, and a round given as a B-spline (a spindle torus, the round deeper than half the boss) is counted to the top (CamCraftLabs#1229).
