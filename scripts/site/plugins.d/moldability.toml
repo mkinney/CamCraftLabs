@@ -15,4 +15,4 @@ text = "the file commands, to export the open design to a STEP file"
 
 [[asks]]
 permissions = ["files:read", "files:write"]
-text = "one folder that you choose, to write that STEP file and read it back"
+text = "one folder that you choose, to write that STEP file and read it back, and to save the report when you click Export report"

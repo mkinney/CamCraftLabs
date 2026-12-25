@@ -15,7 +15,12 @@ text = "the file commands, to export the open design to a STEP file"
 
 [[asks]]
 permissions = ["files:read", "files:write"]
-text = "one folder that you choose, to read and write its own files: the STEP file that it rates, its saved panels and its log"
+text = "one folder that you choose, to read and write its own files: the STEP file that it rates, its saved panels, its log and the report when you click Export report"
+
+# Not a permission of the listing but the capability storage@0.1 (README, install step 7), so it is always said.
+[[asks]]
+permissions = []
+text = "data in the design: one small document of its own with your pass/fail requirement and machining intent, saved in the .sc file"
 
 [[asks]]
 permissions = ["clock"]

@@ -94,6 +94,17 @@ class PluginsPageTests(unittest.TestCase):
         self.assertNotIn("one folder that you choose", part)
         self.assertIn("<b>Asks for:</b> no permission.", section(pp.render(data(), COMMIT), "nc2sc"))
 
+    def test_the_reasons_name_all_that_a_plugin_writes(self):
+        html = pp.render(data(), COMMIT)
+        asks = {name: re.search(r"<p><b>Asks for:</b>.*?</p>", section(html, name)).group(0)
+                for name in ("machinability", "moldability")}
+        for name, said in asks.items():  # `report_save` and `export_report` of the two plugins write into the folder
+            with self.subTest(plugin=name):
+                self.assertRegex(said, r"one folder that you choose, [^;]*\breport when you click Export report")
+        # `storage@0.1` is a capability: the listing's permissions never have it, so only the entry can say it.
+        self.assertRegex(asks["machinability"], r"data in the design: [^;]*pass/fail requirement[^;]*\.sc file")
+        self.assertNotIn("data in the design", asks["moldability"])
+
     def test_every_release_folder_needs_its_file(self):
         with tempfile.TemporaryDirectory() as t:
             for path in (HERE / "plugins.d").glob("*.toml"):

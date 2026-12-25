@@ -105,7 +105,8 @@ def facts_html(f: dict) -> str:
 
 def asks_html(e: dict, f: dict) -> str:
     """The permissions of the release and why; nothing when they are not known. One that the entry gives no reason for
-    is shown by its own name, so a new permission is never hidden."""
+    is shown by its own name, so a new permission is never hidden. A reason with `permissions = []` is for what the
+    listing cannot name (a capability), and is always said."""
     if "permissions" not in f:
         return ""
     left = list(f["permissions"])
