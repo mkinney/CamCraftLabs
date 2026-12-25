@@ -168,15 +168,19 @@ pub fn why(brep: &Brep, mesh: &Mesh, index: usize, ends: &[[f64; 2]], s: &Settin
     (deep && closed_alike(brep, index).is_some()).then_some(Why::Deep(depth))
 }
 
-/// True when the advice of a MACH-SHARP-CORNER finding has the relief first.
-pub fn goes_first(f: &findings::Finding) -> bool {
-    let first = f.suggestions.first().map(|g| g.fix.as_str());
-    crate::rules::rules().is_ok_and(|r| {
-        r.rules
-            .get(crate::fix::SHARP_CORNER)
-            .and_then(|r| r.suggestions.iter().find(|g| g.first_when.is_some()))
-            .is_some_and(|g| Some(g.fix.as_str()) == first)
-    })
+/// The text of the relief in the rule table: the advice of a MACH-SHARP-CORNER finding that
+/// starts with it has the relief first ([`goes_first`]). It reads the whole table, so a caller
+/// with many findings asks once.
+pub fn relief_advice() -> Option<String> {
+    let rules = crate::rules::rules().ok()?;
+    let fixes = &rules.rules.get(crate::fix::SHARP_CORNER)?.suggestions;
+    let relief = fixes.iter().find(|g| g.first_when.is_some())?;
+    Some(relief.fix.clone())
+}
+
+/// True when the advice of a finding starts with `relief`, the [`relief_advice`].
+pub fn goes_first(f: &findings::Finding, relief: Option<&str>) -> bool {
+    relief.is_some() && f.suggestions.first().map(|g| g.fix.as_str()) == relief
 }
 
 #[cfg(test)]

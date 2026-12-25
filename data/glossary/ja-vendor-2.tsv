@@ -5,6 +5,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 114	material	workpiece material (steel, aluminium)	ja	材料	HYPERTHERM-PMX-JA p. 33	high	body text; pass 4 2026-12-19; same as TW-DEJ-2002 and SolidCraft ja.json; in: 材料厚 (material thickness); anchor #14 is 原材料; agrees with TW-DEJ-2002 p. 63 (medium), SolidCraft assets/locales/ja.json@080669c39 Material (medium)
 116	component	one part or subassembly placed in an assembly	ja	コンポーネント	HYPERTHERM-PMX-JA p. 110	high	contents entry 116; pass 4 2026-12-19; same as SolidCraft ja.json; hand torch components; #6 uses 部品; agrees with SolidCraft assets/locales/ja.json@080669c39 render.pick_component (high); conflict: 構成部品 (TW-DEJ-2002 p. 19)
 251	torch	the plasma or flame cutting head	ja	トーチ	HYPERTHERM-PMX-JA p. 111	medium	contents entry 118; pass 4 2026-12-19; plasma torch; ハンドトーチ = hand torch
+288	controller	the CNC control unit	ja	制御装置	SIEMENS-840D-PGF-JA-2018 p. 74	medium	body text; pass 4 2026-12-19; the same manual and page as control (term 21), which names the same unit; added 2026-12-25 (CamCraftLabs#1244)
 311	helical	following a helix (spiral) path	ja	ヘリカル	SIEMENS-840D-PGF-JA-2018 p. 237	medium	§ 10.7; pass 4 2026-12-19; in: ヘリカル補間 (helical interpolation)
 317	tool change	swapping the tool in the spindle (M6)	ja	工具交換	SIEMENS-840D-PGF-JA-2018 p. 63	medium	§ 5; pass 4 2026-12-19; M6 tool change; heading
 324	machine	the machine tool	ja	機械	SIEMENS-840D-PGF-JA-2018 p. 444	medium	§ 16.1.4; pass 4 2026-12-19; in: 機械軸, 機械座標系; hyp uses マシン (マシントーチ)

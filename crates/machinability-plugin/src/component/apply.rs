@@ -81,9 +81,12 @@ pub(super) fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
     Ok(reply)
 }
 
-pub(super) fn export(file: &str) -> Result<String, PluginError> {
-    let path = format!("grant:{}/{file}", crate::WORK_GRANT);
-    run("file.export_step", &json!({ "path": path }))?;
+/// Exports the design to the work folder as STEP, without the fixture bodies when the design
+/// holds any (the jaws of Show jaws, CamCraftLabs#1250): `all` is every body of the design and
+/// `parts` the part's bodies only (`machinability::jaws::parts`), so a fix never counts or rates
+/// the drawn jaws, before or after it.
+pub(super) fn export(file: &str, all: &[String], parts: &[String]) -> Result<String, PluginError> {
+    super::show_jaws::export(file, all, parts)?;
     Ok(crate::step_from_bytes(files::read_file(
         crate::WORK_GRANT,
         file,
@@ -109,6 +112,9 @@ struct Prepared {
     /// The reply's `intent` and the design's intent (CamCraftLabs#395).
     used: Value,
     design: Option<crate::intent::Intent>,
+    /// Every body of the design, the fixture bodies of Show jaws included (CamCraftLabs#1250).
+    all: Vec<String>,
+    /// The part's bodies only, `machinability::jaws::parts(&all)`.
     bodies: Vec<String>,
     /// The fix of the corners that fit.
     plan: crate::fix::Plan,
@@ -138,7 +144,10 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
         _ => machinability::fix::default_radius(&s),
     };
-    let bodies = bodies()?;
+    // The part's bodies only: a design with the jaws of Show jaws drawn is one body still
+    // (CamCraftLabs#1250), and the export leaves the fixture bodies out too.
+    let all = bodies()?;
+    let bodies = machinability::jaws::parts(&all);
     if bodies.len() != 1 {
         return Err(PluginError::Unsupported(tf(
             "error.one_body",
@@ -146,7 +155,7 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         )));
     }
     control::progress(0.1, t("progress.exporting"));
-    let before = export(crate::STEP_FILE)?;
+    let before = export(crate::STEP_FILE, &all, &bodies)?;
     control::progress(0.25, t("progress.finding_corners"));
     let mut plan = match crate::fix::plan(&before, &s, &pick, radius) {
         Ok(plan) => plan,
@@ -175,6 +184,7 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         s,
         used,
         design,
+        all,
         bodies,
         plan,
         left,
@@ -191,10 +201,11 @@ fn take_back(command: &str, reply: &Value) -> Result<(), PluginError> {
     run("timeline.delete", &json!({ "features": [id] })).map(|_| ())
 }
 
-/// Tests one fillet of exactly `set` and takes it back: `None` when SolidCraft builds it, else its
-/// reason (partial.rs).
-fn attempt(set: &[Target], radius: f64) -> Result<Option<String>, PluginError> {
-    let reply = run("timeline.add", &crate::partial::test_feature(set, radius))?;
+/// Tests one fillet of exactly `set` on the part `body` and takes it back: `None` when SolidCraft
+/// builds it, else its reason (partial.rs).
+fn attempt(set: &[Target], radius: f64, body: &str) -> Result<Option<String>, PluginError> {
+    let test = crate::partial::test_feature(set, radius, body);
+    let reply = run("timeline.add", &test)?;
     take_back("timeline.add", &reply)?;
     Ok(crate::partial::failed(&reply))
 }
@@ -202,7 +213,7 @@ fn attempt(set: &[Target], radius: f64) -> Result<Option<String>, PluginError> {
 /// Checks the design SolidCraft changed and rates it; nothing is kept or shown yet.
 fn checked(p: &Prepared) -> Result<(Outcome, crate::Rated), PluginError> {
     control::progress(0.55, t("progress.checking_again"));
-    let after = export(crate::fix::FIXED_FILE)?;
+    let after = export(crate::fix::FIXED_FILE, &p.all, &p.bodies)?;
     let outcome = crate::fix::check(&p.plan, &after, &p.s).map_err(PluginError::Unsupported)?;
     control::progress(0.75, t("progress.rating_again"));
     let faces = model_faces(&p.bodies);
@@ -237,7 +248,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     control::progress(0.35, t("progress.testing"));
     let radius = p.plan.radius;
     let (rounded, refused) = crate::partial::most(&p.plan.targets, crate::partial::TRIES, |set| {
-        attempt(set, radius)
+        attempt(set, radius, &p.bodies[0])
     })?;
     p.left.extend(refused);
     p.left.sort_by_key(|b| b.number);
@@ -247,7 +258,9 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     }
     p.plan.targets = rounded;
     control::progress(0.45, t("progress.rounding"));
-    let made = run("solid.fillet", &crate::fix::fillet(&p.plan.targets, radius))?;
+    // On the part's body alone, as its test: a fixture may share the corner's edge (onbody.rs).
+    let fillet = crate::fix::fillet(&p.plan.targets, radius, &p.bodies[0]);
+    let made = run("solid.fillet", &fillet)?;
     let (outcome, rated) = match checked(&p) {
         Ok(done) => done,
         Err(e @ PluginError::Cancelled) => return Err(e.into()),

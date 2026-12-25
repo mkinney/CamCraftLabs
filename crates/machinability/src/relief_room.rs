@@ -7,7 +7,7 @@
 use super::{Left, Relief, chord};
 use crate::brep::{Brep, Edge, edge_dir};
 use crate::cornerwall::{self, PLACES};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use crate::holefix::OVERSHOOT;
 use crate::settings::Settings;
 use crate::text::{f2, tr};
@@ -97,6 +97,27 @@ impl Corner<'_> {
         out
     }
 
+    /// The triangles of the body near the round, over it and under it. A rating asks for the room
+    /// of two reliefs at each sharp corner, with about a thousand rays each: on a part with
+    /// hundreds of corners the rays must not search the whole body.
+    fn near(&self, mesh: &Mesh, s: &Settings) -> Mesh {
+        // Past this the wall behind the relief is thick enough ([`too_thin`]).
+        let reach = self.radius + s.min_wall.max(self.depth / s.max_wall_ratio) + 1.0;
+        let centre = add(self.edge.mid, self.off);
+        let close = |t: &&Tri| {
+            self.normals.iter().all(|n| {
+                let d = [t.a, t.b, t.c].map(|p| dot(sub(p, centre), *n));
+                d.iter().any(|x| *x <= reach) && d.iter().any(|x| *x >= -reach)
+            })
+        };
+        Mesh {
+            tris: mesh.tris.iter().filter(close).copied().collect(),
+            lo: mesh.lo,
+            hi: mesh.hi,
+            index: Default::default(),
+        }
+    }
+
     /// The cylinder's height when the relief has room, else the reason that it has none.
     pub fn room(&self, mesh: &Mesh, s: &Settings) -> Result<Span, String> {
         let (n, e) = (self.number, self.edge);
@@ -113,6 +134,7 @@ impl Corner<'_> {
             .map(|d| scale(along, dot(*d, along).signum()))
             .find(|d| !mesh.blocked(beside, *d))
             .ok_or_else(|| tr!("fix.relief.above", n = n))?;
+        let mesh = &self.near(mesh, s);
         let up = dot(along, axis) > 0.0;
         let (low, high) = if up { (e.a, e.b) } else { (e.b, e.a) };
         let round = self.round(axis);
@@ -158,10 +180,10 @@ impl Corner<'_> {
                 let opens = || tr!("fix.relief.opens", n = n, r = f2(r));
                 let wall = first.filter(|t| *t < r).ok_or_else(opens)?;
                 let start = add(centre, scale(*w, wall + NUDGE));
-                let left = match mesh.hit(start, *w) {
-                    Some((t, _)) => wall + NUDGE + t - r,
-                    None => return Err(opens()),
-                };
+                // No far side near the round: the wall is thicker than any limit asks.
+                let left = mesh
+                    .hit(start, *w)
+                    .map_or(f64::MAX, |(t, _)| wall + NUDGE + t - r);
                 if left < LAND {
                     return Err(opens());
                 }

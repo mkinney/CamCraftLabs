@@ -142,7 +142,10 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     // The design's machining intent over the saved settings (CamCraftLabs#395).
     let (s, used, design) =
         super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
-    let bodies = bodies().map_err(unchanged)?;
+    // The part's bodies only: a design with the jaws of Show jaws drawn is one body still
+    // (CamCraftLabs#1250), and the export leaves the fixture bodies out too.
+    let all = bodies().map_err(unchanged)?;
+    let bodies = machinability::jaws::parts(&all);
     if bodies.len() != 1 {
         return Err(unchanged(PluginError::Unsupported(tf(
             "error.one_body",
@@ -150,7 +153,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         ))));
     }
     control::progress(0.1, t("progress.exporting"));
-    let text = export(crate::STEP_FILE).map_err(unchanged)?;
+    let text = export(crate::STEP_FILE, &all, &bodies).map_err(unchanged)?;
     control::progress(0.25, t("progress.finding_place"));
     let brep =
         machinability_web::step::read(&text).map_err(|e| unchanged(PluginError::Unsupported(e)))?;
@@ -176,7 +179,9 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     control::progress(0.4, act.title());
     for (i, c) in edit.commands.iter().enumerate() {
         let name = c["command"].as_str().unwrap_or_default();
-        match run(name, &c["params"]) {
+        // On the part's body alone: a fixture that touches it stays whole (onbody.rs).
+        let params = crate::onbody::on_body(name, &c["params"], &bodies[0]);
+        match run(name, &params) {
             Ok(reply) => {
                 if let Some(why) = fixmore::failing(&reply) {
                     return Err(PluginError::Unsupported(why).into());
@@ -194,7 +199,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         }
     }
     control::progress(0.55, t("progress.checking_again"));
-    let after = export(crate::fix::FIXED_FILE)?;
+    let after = export(crate::fix::FIXED_FILE, &all, &bodies)?;
     let outcome =
         fixmore::check(&edit, &brep, &before, &after, &s).map_err(PluginError::Unsupported)?;
     drop((brep, before));

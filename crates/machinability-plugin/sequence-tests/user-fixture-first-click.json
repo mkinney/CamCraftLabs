@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#1250: a Fixture body of the user comes before the part; a click on a finding selects the part's faces, not the fixture's (before the fix the click failed with \"no face of Fixture: base plate\").",
+  "design": "clean.sc",
+  "steps": [
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "solid.box", "params": {"length": 20, "width": 20, "height": 10, "corner": [0, 0, 0], "body_name": "Fixture: base plate"}},
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 20, "corner": [80, 0, 0], "body_name": "Part"}},
+    {"command": "solid.box", "params": {"length": 20, "width": 20, "height": 10, "corner": [100, 10, 10], "operation": "cut", "targets": ["Part"]}},
+    {"entry": "rate", "params": {}, "expect": {"bodies": ["Part"], "rules": {"MACH-SHARP-CORNER": 4}}},
+    {"entry": "show", "params": {"row": {"$row": {"step": 5, "rule": "MACH-SHARP-CORNER"}}},
+     "expect": {"selected": 2}}
+  ]
+}

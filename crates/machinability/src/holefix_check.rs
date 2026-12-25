@@ -122,6 +122,7 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
     }
     let mesh = Mesh::from_brep(brep);
     let reliefs = relief_offers(brep, a, s);
+    let advice = crate::squarefit::relief_advice();
     for (i, f) in a.report.findings.iter().enumerate() {
         for action in actions_for(&f.rule_id) {
             let n = i + 1;
@@ -148,7 +149,8 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
                 action,
                 title: action.title().into(),
                 ok,
-                first: action.relief().is_some() && crate::squarefit::goes_first(f),
+                first: action.relief().is_some()
+                    && crate::squarefit::goes_first(f, advice.as_deref()),
                 text,
             });
         }

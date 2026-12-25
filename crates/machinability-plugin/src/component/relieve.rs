@@ -5,10 +5,10 @@
 //! Unlike the round, this fix takes a design with several bodies: a key may stand in its pocket.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-use super::apply::{FixFailed, FixFrom, model_faces, refuse, row_pick, show_fixed};
+use super::apply::{FixFailed, FixFrom, export, model_faces, refuse, row_pick, show_fixed};
 use super::craft::plugin::control;
 use super::craft::plugin::types::PluginError;
-use super::{bodies, invalid, memory, run, show_jaws, stored};
+use super::{bodies, invalid, memory, run, stored};
 use crate::fixmore::{self, Which};
 use crate::relieve as rules;
 use crate::text::t;
@@ -63,7 +63,7 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
         return Err(unchanged(why));
     }
     control::progress(0.1, t("progress.exporting"));
-    let text = show_jaws::export_to(&all, &parts, STEP_FILE).map_err(unchanged)?;
+    let text = export(STEP_FILE, &all, &parts).map_err(unchanged)?;
     control::progress(0.25, t("progress.finding_corners"));
     let unsupported = |e: String| unchanged(PluginError::Unsupported(e));
     let start = rules::start(&text, &s, &model_faces(&parts)).map_err(unsupported)?;
@@ -116,7 +116,7 @@ pub(super) fn relieve(params: &Value, of: Of, o: Options) -> Result<Value, FixFa
         }
     }
     control::progress(0.55, t("progress.checking_again"));
-    let after = show_jaws::export_to(&all, &parts, crate::fix::FIXED_FILE)?;
+    let after = export(crate::fix::FIXED_FILE, &all, &parts)?;
     let outcome = match rules::check(&start, &plan.reliefs, &after) {
         Ok(outcome) => outcome,
         Err(why) => {

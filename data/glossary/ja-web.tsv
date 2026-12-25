@@ -22,6 +22,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 26	clearance	safe height or gap for rapid moves above the work and clamps	ja	安全高さ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 155	low	publisher's text in the language, a translation
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja	棒材	JA-CITIZEN section 給材機（材料供給装置）	high	agrees with JA-MIRAIAL-TOHOKU section バーフィーダー(自動棒材供給機)
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja	棒材	JA-MIRAIAL-TOHOKU section バーフィーダー(自動棒材供給機)	high	agrees with JA-CITIZEN section 給材機（材料供給装置）
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja	棒	JA-CITIZEN section 給材機（材料供給装置）	medium	the lathe page writes 長い棒（例えば3ｍ）の材料 and 棒をつかみ替え for bar work (ja-web.md, bar); as the name of the stock, 棒材 has two publishers
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ja	タブ	JA-LEFIXEA section 固定方法3：捨て代と固定用タブで重要面への接触を避ける	medium	
 41	index	to rotate the work to a fixed angle	ja	割り出し	JA-CUTTING-NAVI section 3次元曲面の加工には非対応	low	near sense: indexed (positional) 5-axis machining: rotate and tilt to a position, then cut in 3 axes
 41	index	to rotate the work to a fixed angle	ja	割り出し加工	JA-NAKAMURA-TOME section 同時加工と割り出し加工	low	near sense: indexed machining: cutting after the rotary axes are positioned
@@ -39,7 +40,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 62	air	tool moving at feed in empty space	ja	エアカット	JA-SEIBUSHOKO section エアカットとは	high	agrees with JA-CAMCRAFT section エアカット削除機能（最適化機能）
 62	air	tool moving at feed in empty space	ja	エア加工	JA-SEIBUSHOKO section エアカットとは	medium	
 62	air	tool moving at feed in empty space	ja	エアカット	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 198	low	publisher's text in the language, a translation
-63	cusp	ridge height left between passes	ja	カスプハイト	JA-NS-TOOL-2 p. 872	medium	
+63	cusp	ridge height left between passes	ja	カスプハイト	JA-NS-TOOL-2 p. 872	low	near sense: the cusp height only, with its qualifier; the bare カスプ would be an error; it would be the only word that the check accepts
 63	cusp	ridge height left between passes	ja	カスプ	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	low	near sense: cusp as a pointed part; a remark on the origin of the word
 63	cusp	ridge height left between passes	ja	カスプハイト	JA-LSV section カスプハイトとは一体なにか？具体的な計算方法を解説!	low	weak source: a private page or blog with no company, school or publisher behind it
 67	ramp	sloped entry move that lets the tool reach depth gradually	ja	ランピング加工	JA-TUNGALOY-2 section 3. ヘリカル加工での工具選定のポイント	low	near sense: ramping, as a capability of a milling cutter
@@ -65,7 +66,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 90	operation	one machining step with one tool and one strategy	ja	加工工程	JA-BIPROGY-UEL section 加工工程（プロセス）の設計	low	near sense: the machining process or sequence: the order in which the part is cut
 91	cavity	mould half or recess that forms the part shape	ja	キャビティ	JA-FISA section キャビコア（キャビティとコア）	high	agrees with JA-SHIBAURA-MACHINE-2 entry キャビティ
 91	cavity	mould half or recess that forms the part shape	ja	キャビティ	JA-SHIBAURA-MACHINE-2 entry キャビティ	high	agrees with JA-FISA section キャビコア（キャビティとコア）
-92	skim	light finishing pass in wire EDM	ja	セカンドカット	JA-KUMAMOTO-PCT PDF p. 2	medium	
+92	skim	light finishing pass in wire EDM	ja	セカンドカット	JA-KUMAMOTO-PCT PDF p. 2	low	near sense: the second cut only; card ja-92: the patent uses it for pass number two, the school report for every finishing pass
 94	cut	one cutting action or the material removed by it	ja	切り取る	JA-KYOTO p. 1	low	near sense: to cut the part out of a larger plate by wire EDM
 94	cut	one cutting action or the material removed by it	ja	切削	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 491	low	publisher's text in the language, a translation
 94	cut	one cutting action or the material removed by it	ja	切削加工	JA-BROTHER section マシニングセンタは「各種切削加工を1台で行える工作機械」	low	near sense: cutting (machining) as a kind of process, such as drilling and milling

@@ -69,7 +69,12 @@ fn a_plain_pocket_gets_the_round_first_and_then_the_relief() {
     assert!(!why.contains("corner relief"), "{why}");
     let relief = fixes.iter().position(|f| f.contains("corner relief"));
     assert!(relief.is_some_and(|i| i > 0), "{fixes:?}");
-    assert!(a.report.findings.iter().all(|f| !goes_first(f)));
+    assert!(
+        a.report
+            .findings
+            .iter()
+            .all(|f| !goes_first(f, relief_advice().as_deref()))
+    );
 }
 
 #[test]
@@ -95,7 +100,13 @@ fn the_intent_and_a_deep_closed_pocket_put_the_relief_first() {
         assert!(why.contains(says), "{why}");
         assert!(fixes[0].contains("corner relief"), "{fixes:?}");
         let sharp = |f: &&findings::Finding| f.rule_id == crate::fix::SHARP_CORNER;
-        assert!(a.report.findings.iter().filter(sharp).all(goes_first));
+        assert!(
+            a.report
+                .findings
+                .iter()
+                .filter(sharp)
+                .all(|f| goes_first(f, relief_advice().as_deref()))
+        );
     }
     // Both are offered with one sentence each on when to take which.
     let (why, _) = advice(&rated("sharp_corner", &short));
