@@ -113,7 +113,7 @@ fn setup(
         out.push(hint("find_again", text));
     }
     // Two bores on one line, and the zero corner (CamCraftLabs#1294).
-    if let Some(text) = one_line::text(brep, mesh, (before, rest), s) {
+    if let Some(text) = one_line::text(brep, (before, rest), s) {
         out.push(hint("one_line", text));
     }
     if let Some(text) = mark_corner::text(brep, mesh, (before, rest), s) {

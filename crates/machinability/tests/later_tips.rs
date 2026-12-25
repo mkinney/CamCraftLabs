@@ -1,11 +1,9 @@
 //! The advice of CamCraftLabs#1294: a part that is too long is turned round, a slitting saw for an
-//! open slot, a slanted end tilted in the vise, a thread to bolt the part down by, two bores on one
-//! line, and the mark on the zero corner. Each one speaks on a part where it helps and is silent on
-//! a common one, and none changes a finding or the score.
+//! open slot, a slanted end tilted in the vise, a thread to bolt the part down by, and the mark on
+//! the zero corner (two bores on one line: `one_line.rs`). Each one speaks on a part where it helps
+//! and is silent on a common one, and none changes a finding or the score.
 //! Provenance: our own tests and our own test parts.
 
-#[path = "common/bores.rs"]
-mod bores;
 mod common;
 #[path = "common/drilled.rs"]
 mod drilled;
@@ -18,7 +16,6 @@ mod shapes;
 #[path = "common/turned.rs"]
 mod turned;
 
-use bores::{LOWER, UPPER, bored, both_sides};
 use common::data;
 use drilled::{Cut, Strip, flat, plate, strips};
 use housing::housing;
@@ -26,7 +23,7 @@ use machinability::brep::Brep;
 use machinability::geom::{Mesh, V};
 use machinability::plan::{Hold, Setup};
 use machinability::settings::{Rotary, four_axis, label, six_axes};
-use machinability::{Settings, advice, analyze, hints, hold, holdways, reader, rules};
+use machinability::{Settings, advice, analyze, both_ends, hints, hold, holdways, reader, rules};
 
 const UP: V = [0.0, 0.0, 1.0];
 const DOWN: V = [0.0, 0.0, -1.0];
@@ -114,6 +111,25 @@ fn a_long_bar_that_one_clamping_reaches_is_not_turned_round() {
         let found = on_travel(&bar(500.0, holes), [300.0, 200.0, 200.0]);
         assert_eq!(found, [false], "{holes:?}");
     }
+}
+
+#[test]
+fn a_setup_with_work_at_one_end_only_does_not_turn_the_part() {
+    let b = bar(500.0, &[-200.0, 200.0]);
+    let s = Settings {
+        travel: Some([300.0, 200.0, 200.0]),
+        ..six()
+    };
+    let at = |x: f64| {
+        let near = |f: &&machinability::brep::Face| {
+            f.kind != "plane" && f.vertices.iter().all(|v| (v[0] - x).abs() < 10.0)
+        };
+        b.faces.iter().find(near).expect("the hole").id
+    };
+    let (left, right) = (at(-200.0), at(200.0));
+    let apart = [setup(UP, &[left]), setup(DOWN, &[right])];
+    assert!(!both_ends::helps(&b, &s, &apart));
+    assert!(both_ends::helps(&b, &s, &[setup(UP, &[left, right])]));
 }
 
 #[test]
@@ -248,65 +264,6 @@ fn a_part_that_nothing_holds_is_bolted_down_by_a_thread() {
     assert!(!bolted(&b, BACK));
     // Too thin for a flat and a thread.
     assert!(!bolted(&shapes::block(60.0, 40.0, 5.0, 0.0), UP));
-}
-
-// Two bores on one line.
-
-fn line(b: &Brep, s: &Settings) -> Option<String> {
-    let plan = [setup(UP, &[UPPER]), setup(DOWN, &[LOWER])];
-    assert_eq!(hint(b, &plan, 0, "one_line", s), None);
-    hint(b, &plan, 1, "one_line", s)
-}
-
-#[test]
-fn two_blind_bores_on_one_line_may_end_up_out_of_line() {
-    let b = bored((22.0, 10.0), (22.0, 10.0));
-    let text = line(&b, &six()).expect("the hint");
-    assert!(text.contains("(faces 6 and 7)"), "{text}");
-    assert!(text.contains("nothing between them"), "{text}");
-    // The plan of the rating comes to the same two setups.
-    let a = analyze("part", &b, &six()).expect("analyze");
-    let of = |h: &Vec<hints::Hint>| h.iter().any(|h| h.id == "one_line");
-    let told: Vec<bool> = a.setup_hints.iter().map(of).collect();
-    assert_eq!(told, [false, true], "{:?}", a.setup_directions);
-}
-
-#[test]
-fn a_stepped_hole_is_bored_from_its_wide_side() {
-    let b = bored((30.0, 15.0), (20.0, 25.0));
-    let text = line(&b, &six()).expect("the hint");
-    assert!(text.contains("Bore both in the top setup"), "{text}");
-    // The rating cuts it all from the top already: nothing to say.
-    let a = analyze("part", &b, &six()).expect("analyze");
-    let told = a.setup_hints.iter().flatten().any(|h| h.id == "one_line");
-    assert!(!told, "{:?}", a.setup_directions);
-}
-
-#[test]
-fn of_two_bores_of_nearly_one_size_the_wider_one_is_towards_the_tool() {
-    for (top, bottom) in [(22.0, 20.0), (52.0, 47.0)] {
-        let b = bored((top, 15.0), (bottom, 25.0));
-        let text = line(&b, &six()).expect("the hint");
-        assert!(text.contains("Bore both in the top setup"), "{text}");
-    }
-}
-
-#[test]
-fn two_pockets_with_round_ends_are_no_bores() {
-    // The round ends of the two pockets lie on one axis, half a turn each.
-    let b = both_sides(&housing(&[[15.0; 4]]));
-    let a = analyze("part", &b, &six()).expect("analyze");
-    assert_eq!(a.setup_directions, ["top", "bottom"]);
-    let told: Vec<&hints::Hint> = a.setup_hints.iter().flatten().collect();
-    assert!(told.iter().all(|h| h.id != "one_line"), "{told:?}");
-}
-
-#[test]
-fn a_screw_hole_and_a_rotary_table_need_no_line() {
-    // The head of an M10 screw: only one of the two is wide.
-    assert_eq!(line(&bored((18.0, 11.0), (11.0, 29.0)), &six()), None);
-    let s = turned::from(&four_axis(Rotary::A, false));
-    assert_eq!(line(&bored((22.0, 10.0), (22.0, 10.0)), &s), None);
 }
 
 // The zero corner.

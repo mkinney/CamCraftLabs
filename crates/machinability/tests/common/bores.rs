@@ -16,6 +16,15 @@ pub const LOWER: usize = 7;
 /// `top` and `bottom`: the diameter and the depth of each bore. When the depths add up to the height
 /// of the block, the two make one stepped hole, and the wider one is at the top.
 pub fn bored(top: (f64, f64), bottom: (f64, f64)) -> Brep {
+    build(top, None, bottom)
+}
+
+/// As [`bored`], with a hole of `between` in what is left between the two bores.
+pub fn shouldered(top: (f64, f64), between: f64, bottom: (f64, f64)) -> Brep {
+    build(top, Some(between), bottom)
+}
+
+fn build(top: (f64, f64), between: Option<f64>, bottom: (f64, f64)) -> Brep {
     let [x, y, h] = BLOCK;
     let (o, a, b) = (rect(x, y), circle(top.0 / 2.0), circle(bottom.0 / 2.0));
     let (upper, lower) = (h - top.1, bottom.1);
@@ -29,17 +38,27 @@ pub fn bored(top: (f64, f64), bottom: (f64, f64)) -> Brep {
         let back: Vec<P> = closed(c).into_iter().rev().collect();
         s.round(d / 2.0, band(&back, &back, z[0], z[1]));
     }
-    if upper > lower + 1e-9 {
+    let next = |k: usize| (k + 1) % a.len();
+    let ring = |o: &[P], i: &[P], k: usize| [o[k], o[next(k)], i[next(k)], i[k]];
+    if let Some(d) = between {
+        let c = circle(d / 2.0);
+        let all = 0..a.len();
+        let ledge = all.clone().map(|k| up(&ring(&a, &c, k), upper));
+        s.plane(Z, ledge.collect());
+        let ledge = all.map(|k| down(&ring(&b, &c, k), lower));
+        s.plane([0.0, 0.0, -1.0], ledge.collect());
+        let back: Vec<P> = closed(&c).into_iter().rev().collect();
+        s.round(d / 2.0, band(&back, &back, lower, upper));
+    } else if upper > lower + 1e-9 {
         s.plane(Z, vec![up(&a, upper)]);
         s.plane([0.0, 0.0, -1.0], vec![down(&b, lower)]);
     } else {
-        let next = |k: usize| (k + 1) % a.len();
-        let quad = |k: usize| up(&[a[k], a[next(k)], b[next(k)], b[k]], upper);
+        let quad = |k: usize| up(&ring(&a, &b, k), upper);
         s.plane(Z, (0..a.len()).map(quad).collect());
     }
     let mut out = s.done();
-    for f in [UPPER, LOWER] {
-        out.faces[f].concave = Some(true);
+    for f in out.faces.iter_mut().filter(|f| f.kind != "plane") {
+        f.concave = Some(true);
     }
     out
 }

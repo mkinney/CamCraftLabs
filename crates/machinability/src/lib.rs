@@ -17,7 +17,7 @@ pub mod approach;
 pub mod bodies;
 mod bolt_down;
 pub mod bore;
-mod both_ends;
+pub mod both_ends;
 pub mod brep;
 pub mod bvh;
 pub mod card;
