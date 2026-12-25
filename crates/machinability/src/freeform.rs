@@ -110,15 +110,25 @@ pub struct Estimate {
     pub path: f64,
 }
 
-/// Two unit vectors square to `d` and to each other.
-fn basis(d: V) -> (V, V) {
-    let a = if d[0].abs() < 0.9 {
+/// Two unit vectors square to `d` and to each other, along the part's own sides rather than the
+/// axes of the file, so the pass count does not depend on how the part is turned in the file
+/// (CamCraftLabs#1212). They come back to the file's axes, where the mesh and the rays are.
+fn basis(d: V, frame: Option<V>) -> (V, V) {
+    let (c, s) = match frame {
+        Some([c, s, _]) => (c, s),
+        None => (1.0, 0.0),
+    };
+    // `d` seen in the part's own frame.
+    let ds = [c * d[0] + s * d[1], c * d[1] - s * d[0], d[2]];
+    let a = if ds[0].abs() < 0.9 {
         [1.0, 0.0, 0.0]
     } else {
         [0.0, 1.0, 0.0]
     };
-    let u = unit(cross(d, a));
-    (u, cross(d, u))
+    let u = unit(cross(ds, a));
+    let v = cross(ds, u);
+    let back = |w: V| [c * w[0] - s * w[1], s * w[0] + c * w[1], w[2]];
+    (back(u), back(v))
 }
 
 #[derive(Default)]
@@ -160,6 +170,7 @@ fn steps(span: f64, size: f64) -> u64 {
 /// Facets that are floors or walls of their direction are left out.
 pub fn estimate(brep: &Brep, faces: &[(usize, V)], step: f64) -> Estimate {
     let flat = FLAT_DEG.to_radians();
+    let frame = brep.frame();
     let steep = STEEP_DEG.to_radians();
     let mut e = Estimate::default();
     let mut height = Span::default();
@@ -169,7 +180,7 @@ pub fn estimate(brep: &Brep, faces: &[(usize, V)], step: f64) -> Estimate {
         let Some(f) = brep.faces.get(id) else {
             continue;
         };
-        let (u, v) = basis(d);
+        let (u, v) = basis(d, frame);
         let gi = match groups.iter().position(|g| dot(g.0, d) > 0.9999) {
             Some(i) => i,
             None => {
@@ -299,9 +310,10 @@ pub fn faces(brep: &Brep, s: &Settings, largest_ball: f64) -> Vec<usize> {
         .collect()
 }
 
-/// The plan area of the part square to `d`, mm².
-fn plan_area(brep: &Brep, d: V) -> f64 {
-    let (u, v) = basis(d);
+/// The plan area of the part square to `d`, mm²: the part's own footprint, however it is
+/// turned in the file (CamCraftLabs#1212).
+fn plan_area(brep: &Brep, d: V, frame: Option<V>) -> f64 {
+    let (u, v) = basis(d, frame);
     let mut span = Span::default();
     for p in brep.faces.iter().flat_map(|f| f.vertices.iter()) {
         span.take([dot(*p, u), dot(*p, v), 0.0]);

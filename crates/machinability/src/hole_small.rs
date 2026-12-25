@@ -33,7 +33,9 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, m: &Material) -> Vec<Hit>
         if d >= limit - SLACK {
             continue;
         }
-        let deep = g.depth / d > s.max_hole_ratio;
+        // The slack of a billionth keeps the round-off of a turned part from flipping the
+        // answer at the limit (CamCraftLabs#1212).
+        let deep = g.depth / d > s.max_hole_ratio + 1e-9;
         // No number of this one hole here: equal holes group by their reason text.
         let mut reasons = Vec::new();
         if deep {

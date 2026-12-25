@@ -185,22 +185,21 @@ fn the_jaws_refuse_a_part_they_would_cut() {
 #[test]
 fn turned_and_moved_parts_stay_clear() {
     let s = Settings::default();
-    // A whole quarter turn keeps the faces square to the axes: the jaws follow the turned faces.
-    let b = turned(block([60.0, 40.0, 20.0]), 90.0);
-    let a = analyze("turned", &b, &s).expect("analyze");
+    // The sides of a block are its stock faces at every turn (CamCraftLabs#1212): no setup cuts
+    // them, and the jaws close on the same two faces as on the straight block.
+    let straight = block([60.0, 40.0, 20.0]);
+    let a = analyze("straight", &straight, &s).expect("analyze");
     let setup = a.setup_plan[0].clone();
-    let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
-    assert!(jaws::overlap(&b, &j).is_none(), "turned 90 degrees");
-    // Turned by any other angle the setup machines the turned faces (they are no longer stock
-    // faces), and the jaws refuse with a reason rather than close on faces being cut.
-    for angle in [7.0, 45.0] {
-        let b = turned(block([60.0, 40.0, 20.0]), angle);
+    let held = jaws::place(&straight, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
+    for angle in [7.0, 45.0, 90.0] {
+        let b = turned(straight.clone(), angle);
         let a = analyze("turned", &b, &s).expect("analyze");
         let setup = a.setup_plan[0].clone();
-        assert!(
-            jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).is_err(),
-            "turned {angle} degrees: the setup machines the side faces"
-        );
+        let j = jaws::place(&b, (&setup, &[]), JawType::Plain, &s, &sizes()).expect("place");
+        assert!(jaws::overlap(&b, &j).is_none(), "turned {angle} degrees");
+        assert_eq!(j.faces, held.faces, "turned {angle} degrees");
+        assert!((j.grip_length - held.grip_length).abs() < 1e-6);
+        assert!((j.grip_height - held.grip_height).abs() < 1e-6);
     }
     // Moved off the origin: the jaws follow the faces.
     let mut b = block([60.0, 40.0, 20.0]);

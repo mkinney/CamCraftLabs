@@ -188,6 +188,7 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
 /// floor; the median probe counts.
 pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Floor> {
     let mut out = Vec::new();
+    let frame = brep.frame();
     let hole_faces: Vec<usize> = crate::cyl::groups(brep)
         .iter()
         .filter(|g| g.is_hole())
@@ -218,7 +219,8 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let p = acc.samples[i].p;
-            probes.extend(across(brep, mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
+            let probe = across(brep, frame, mesh, p, *d);
+            probes.extend(probe.map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
@@ -239,12 +241,20 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 /// floor that have a wall on both sides, the narrower one: depth over width, the width, the depth
 /// (the lower wall) and the two wall faces. Each direction starts square to `d`, then follows the
 /// wall the ray hits when that wall is a plane, so a pocket turned in its plate is measured across
-/// its own walls and not along a slanted line (CamCraftLabs#1253).
-pub fn across(brep: &Brep, mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
+/// its own walls and not along a slanted line (CamCraftLabs#1253). `frame` is [`Brep::frame`].
+pub fn across(
+    brep: &Brep,
+    frame: Option<V>,
+    mesh: &Mesh,
+    p: V,
+    d: V,
+) -> Option<(f64, f64, f64, [usize; 2])> {
+    // The two directions across the floor start along the part's own sides, not along the axes
+    // of the file, so the width does not depend on how the part is turned (CamCraftLabs#1212).
     let reference = if d[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
     } else {
-        [1.0, 0.0, 0.0]
+        frame.unwrap_or([1.0, 0.0, 0.0])
     };
     let u = unit(cross(d, reference));
     let v = cross(d, u);
@@ -255,7 +265,7 @@ pub fn across(brep: &Brep, mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [u
             continue;
         };
         // A plane wall gives the direction across the pocket, square to the wall itself and not
-        // to the axes of the file: the width of a turned pocket is its own width
+        // to the sides of the part: the width of a turned pocket is its own width
         // (CamCraftLabs#1253). A curved wall keeps the measure along the axis: the chord at the
         // probe is the width of a round floor. When the wall gives no direction square to the
         // floor, or the ray along it finds no wall, the measure along the axis stands.
