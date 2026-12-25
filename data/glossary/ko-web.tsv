@@ -57,7 +57,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 85	infeed	how the tool steps into a thread or groove pass by pass	ko	진입	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 631	low	publisher's text in the language, a translation
 87	envelope	working volume of the machine	ko	작업공간	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 248	low	publisher's text in the language, a translation; near sense: Working space of the machine, as the place where a vise is mounted
 91	cavity	mould half or recess that forms the part shape	ko	캐비티	KO-KIDD-4 section [기고] 사출성형 중 3단 금형에 대하여	medium	
-92	skim	light finishing pass in wire EDM	ko	2차 가공	KO-KOREASCIENCE-13 section 2차 가공이 와이어 컷 방전가공면 표면조도 분포에 미치는 영향에 관한 연구	medium	
+92	skim	light finishing pass in wire EDM	ko	2차 가공	KO-KOREASCIENCE-13 section 2차 가공이 와이어 컷 방전가공면 표면조도 분포에 미치는 영향에 관한 연구	low	near sense: the second machining only; a skim pass can be the third or a later one, and the guide texts use 스킴 for any number
 93	profile	outline of a part or the operation that cuts along that outline	ko	윤곽	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 278	low	publisher's text in the language, a translation
 93	profile	outline of a part or the operation that cuts along that outline	ko	프로파일	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 411	low	publisher's text in the language, a translation; near sense: Profile (form) of a gear tooth flank
 93	profile	outline of a part or the operation that cuts along that outline	ko	프로필	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 672	low	publisher's text in the language, a translation; near sense: Profile (outline) of a grinding wheel, programmed as a closed contour for dressing
