@@ -74,6 +74,37 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   parting, nominal wall, `rules` (rule id to count), `finding_count`, and each finding with its rule,
   severity, text, faces, row id and point.
 
+## check-part: the check another plugin calls
+
+Entry `check-part` (CamCraftLabs#1228; the reason:
+[decisions/1228-check-part.md](decisions/1228-check-part.md); the contract for callers:
+[tools/moldability-reply.md](tools/moldability-reply.md)) is `check` for a plugin caller such as
+MoldCraft. It reads the part from SolidCraft's own lists (`model.faces`, `model.edges`,
+`model.mesh`): no STEP export, no folder, no saved settings, no panel, nothing changed. `check`
+keeps the STEP route and stays the full check. The caller needs SolidCraft's `plugin` command
+group; Moldability needs only its memory approved, and no folder: with just the memory approved,
+`check` is refused for want of the `file` group while `check-part` answers (measured on
+`tray971_low`: 12 findings, cannot be made as designed). A part Moldability refuses comes back
+as a normal reply (`checked: false`, `error`, `what_to_do`), never as a failed command that
+would end the caller's run.
+
+**Measured on the mold test parts.** The 17 scripts of [tools/mold-parts](../tools/mold-parts),
+their designs made by SolidCraft headless; the released `moldability-0.3.8.zip` on
+`solidcraft-cli` 0.68.0; both entries called through `plugin.run` with the defaults (injection,
+PP, pull +Z, the default parting plane). Every difference below is the two reading routes, not
+the rules: both run the same `mold::check`.
+
+| Parts | What both give |
+|---|---|
+| `boss`, `clean`, `draft`, `filleted`, `hole`, `hole_edge`, `rib`, `rounded_box`, `strip`, `thick`, `undercut`, `wall`, `wall_uniform` (13 of 17) | the same rules, the same severities and the same rating. `check-part` adds `checked: true`, `draft_used` and `findings_left_out`. |
+| `tray971_low` | both say cannot be made as designed, but `check` finds three findings `check-part` does not: the 0.17 mm knife edge where the hole breaks into the rounding (MOLD-WALL, will_fail) and two abrupt wall changes (MOLD-WALL-UNIFORM, costly). The two routes sample the surface at other points; there the STEP route sees the edge and the list route does not. 15 findings against 12. |
+| `rounded_box_hole` | the same rules and severities; the wall-change findings count 10 against 8, and each measured change differs a little (for example 11.95 mm within 21.34 mm against 11.90 mm within 19.13 mm): the same sampling difference. |
+| `cup966`, `fluted_cup` | `check` checks them (score 76, costly: MOLD-DRAFT and 19 MOLD-WALL-UNIFORM). `check-part` refuses with a normal reply: SolidCraft's mesh of the part does not fit its faces, so the part was not checked, and `what_to_do` says to check it in Moldability itself. A part in a moved component does this too. Refusing is the rule: no check is better than a check of the wrong faces. |
+
+The first comparison of the two entries (CamCraftLabs#1233) ran before the reply was shortened
+and left `fluted_cup` uncompared; the table above is the repeat on the released package, and it
+is what a caller installs and sees.
+
 ## Code
 
 | Piece | Where |
