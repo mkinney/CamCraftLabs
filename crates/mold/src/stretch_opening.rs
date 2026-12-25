@@ -106,7 +106,8 @@ impl Corners {
 /// when it looks out of the mold, nearly along the way out, reaches the last height, and falls away
 /// from there by no more than `LEAST_DEPTH_MM` and what `OFF_SQUARE` adds on the way. The other faces
 /// on the plane of a flat one are at the opening too: two feet of one part stand on one plane.
-pub(crate) fn level_opening(brep: &Brep, out: V) -> Brep {
+/// With it, whether there is such a face: on a round end or an edge there is none.
+pub(crate) fn level_opening(brep: &Brep, out: V) -> (Brep, bool) {
     let mut level = brep.clone();
     let height = |p: &V| dot(*p, out);
     let corners = || brep.faces.iter().flat_map(|f| &f.vertices);
@@ -140,5 +141,5 @@ pub(crate) fn level_opening(brep: &Brep, out: V) -> Brep {
             *p = add(*p, scale(out, top - height(p)));
         }
     }
-    level
+    (level, at_opening.contains(&true))
 }

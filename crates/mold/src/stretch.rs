@@ -16,7 +16,8 @@ use crate::rules::Rules;
 use crate::settings::label;
 use crate::stretch_loops::Loops;
 use crate::stretch_opening::{level_opening, square_to};
-use crate::stretch_section::{inside, way_out, ways};
+use crate::stretch_section::{inside, way_out};
+use crate::stretch_space::Space;
 use findings::{Report, Severity};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, cross, dot, len, sample_surface, scale, unit};
@@ -83,9 +84,10 @@ pub struct Neck {
 pub struct Stretch {
     pub out: V,
     pub silicone: Option<Silicone>,
-    /// True when the way out is square (to within half a degree) to a flat face at the opening,
-    /// so the numbers are measured; on a round end or an edge they are not (CamCraftLabs#1219).
-    pub square: bool,
+    /// False when the stretch of an undercut round the outside is not measured, because the part
+    /// has no face at the opening to stand on: `necks` is then empty, and that does not say that
+    /// there is no undercut (CamCraftLabs#1219).
+    pub measured: bool,
     pub necks: Vec<Neck>,
     /// Faces that hold the silicone where a loop round the outside does not tell the stretch: in a
     /// hole, a pocket or a hollow.
@@ -110,42 +112,33 @@ fn level_faces(mesh: &Mesh, out: V) -> BTreeMap<usize, (f64, f64)> {
     ends
 }
 
-/// True when silicone can reach the place just outside `start`: a level way out of the part that
-/// runs into nothing, straight or with one bend - level for at most `BEND_MM`, then away from the
-/// board. The board (the half-space at and beyond the opening) and the part's own material close
-/// the other places: a recess that opens only through the opening, and a sealed hollow (the
-/// findings of CamCraftLabs#1219 items 2 and 3; the bend is the step in a bore, whose test is
-/// `a_shallow_step_in_a_bore_is_still_said_to_be_not_measured`).
-fn reaches(mesh: &Mesh, start: V, way_back: V, across: &[V]) -> bool {
-    /// How far a way may run level before it turns away from the board, mm: the groove of a bore
-    /// is reached from its wall over the width of the groove.
-    const BEND_MM: f64 = 3.5;
-    if across.iter().any(|w| !mesh.blocked(start, *w)) {
-        return true;
-    }
-    [0.5, 1.0, 2.0, BEND_MM].iter().any(|&by| {
-        across
-            .iter()
-            .any(|w| !mesh.blocked(add(start, scale(*w, by)), way_back))
-    })
+/// True when silicone at `p`, just off a face with normal `n`, stands between two walls of the part:
+/// that face and one across from it, or one on either side of it. The lines run along the face, not
+/// level, so a way out that leans makes no wall of the ledge below.
+fn between(mesh: &Mesh, p: V, n: V, (u, v, out): (V, V, V)) -> bool {
+    let both = |w: V| mesh.blocked(p, w) && mesh.blocked(p, scale(w, -1.0));
+    let across = cross(n, out);
+    mesh.blocked(p, n)
+        || if len(across) > OFF_SQUARE {
+            both(unit(across))
+        } else {
+            both(u) || both(v)
+        }
 }
 
-/// Gives each neck its faces, and returns the faces that hold silicone outside every neck.
-fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
+/// Gives each neck its faces, and returns the faces that hold silicone outside every neck. Where
+/// the necks are not `measured`, they do not tell what is outside, and only a face where silicone
+/// stands between two walls of the part is returned: in a bore or a groove.
+fn held(mesh: &Mesh, (u, v, out): (V, V, V), measured: bool, loops: &mut Loops) -> Vec<usize> {
     let span = (0..3).map(|k| mesh.hi[k] - mesh.lo[k]).fold(0.0, f64::max);
     let back = scale(out, -1.0);
-    // The level ways across the part: a face holds silicone only where one of them runs out of the
-    // part into nothing (CamCraftLabs#1219).
-    let across: Vec<V> = ways()
-        .iter()
-        .map(|[c, s]| add(scale(u, *c), scale(v, *s)))
-        .collect();
     let flat = |p: V| [dot(p, u), dot(p, v)];
     let count = loops.necks.len();
     let mut of_neck: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); count];
     let mut other: BTreeMap<usize, f64> = BTreeMap::new();
-    // Whether silicone reaches each face, decided by its first sample: a face lies in one place.
-    let mut reached: BTreeMap<usize, bool> = BTreeMap::new();
+    // Where silicone runs to with the board closed: asked only when a face would hold it
+    // (CamCraftLabs#1219).
+    let mut space: Option<Space> = None;
     let mut nearest = vec![f64::MAX; count];
     let corners = mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]);
     let levels = level_faces(mesh, out);
@@ -221,10 +214,11 @@ fn held(mesh: &Mesh, (u, v, out): (V, V, V), loops: &mut Loops) -> Vec<usize> {
             continue;
         }
         if own.is_empty() {
-            let ok = *reached
-                .entry(s.face)
-                .or_insert_with(|| reaches(mesh, start, way_back, &across));
-            if !ok {
+            if !measured && !between(mesh, start, s.n, (u, v, out)) {
+                continue;
+            }
+            let space = space.get_or_insert_with(|| Space::new(mesh, opening, (u, v, out)));
+            if !space.reaches(mesh, s.p, s.n) {
                 continue;
             }
             *other.entry(s.face).or_insert(0.0) += s.w;
@@ -311,8 +305,8 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
     )
 }
 
-/// The finding that stands in place of every number when the way out is not square to a flat face
-/// at the opening (CamCraftLabs#1219).
+/// The finding that stands in place of every number when no face lies at the opening for the part
+/// to stand on (CamCraftLabs#1219).
 fn unmeasured_hit(rules: &Rules, out: V) -> Hit {
     hit(
         rules,
@@ -335,40 +329,38 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     let (_, _, w) = frame(s.out)?;
     // A lean of up to about half a degree is taken as square: the way out is snapped to a flat
     // face at the opening when one stands square to it, so the cuts do not lean across a ledge
-    // (CamCraftLabs#1219).
-    let snapped = square_to(brep, w);
-    let square = snapped.is_some();
+    // (CamCraftLabs#1219). An axis is typed exactly: it is not turned to a side with draft.
+    let axis = s.out.iter().filter(|x| **x != 0.0).count() == 1;
+    let snapped = square_to(brep, w).filter(|_| !axis);
     let (u, v, w) = frame(snapped.unwrap_or(w))?;
-    let mesh = Mesh::from_brep(&level_opening(brep, w));
+    let (level, stands) = level_opening(brep, w);
+    let mesh = Mesh::from_brep(&level);
     if mesh.tris.is_empty() {
         return Err(t("stretch.no_mesh").into());
     }
     let turned = |p: V| [dot(p, u), dot(p, v), dot(p, w)];
     let corners = mesh.tris.iter().map(|t| [t.a, t.b, t.c].map(turned));
     let mut loops = Loops::new(&corners.collect::<Vec<_>>());
-    let not_measured = held(&mesh, (u, v, w), &mut loops);
-    let necks: Vec<Neck> = loops.necks.into_iter().map(|l| l.neck).collect();
-    // On a round end or an edge no face stands square at the opening, and no number is to be used
+    // On a round end or an edge no face lies at the opening, and no number is to be used
     // (CamCraftLabs#1219).
-    let measured = square || necks.is_empty();
-    let report = if measured {
-        let mut hits: Vec<Hit> = necks.iter().map(|n| neck_hit(rules, n, s)).collect();
-        if !not_measured.is_empty() {
-            hits.push(inside_hit(rules, brep, &not_measured, s.out));
-        }
-        Report::new(hits.into_iter().map(|h| h.finding).collect())
-    } else {
-        Report::new(vec![unmeasured_hit(rules, s.out).finding])
-    };
-    let (necks, not_measured) = if measured {
-        (necks, not_measured)
-    } else {
-        (Vec::new(), Vec::new())
-    };
+    let measured = stands || loops.necks.is_empty();
+    let not_measured = held(&mesh, (u, v, w), measured, &mut loops);
+    let mut necks: Vec<Neck> = loops.necks.into_iter().map(|l| l.neck).collect();
+    let mut hits: Vec<Hit> = Vec::new();
+    if !measured {
+        necks.clear();
+        hits.push(unmeasured_hit(rules, s.out));
+    }
+    hits.extend(necks.iter().map(|n| neck_hit(rules, n, s)));
+    // The faces inside are held whatever the part stands on.
+    if !not_measured.is_empty() {
+        hits.push(inside_hit(rules, brep, &not_measured, s.out));
+    }
+    let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
     Ok(Stretch {
         out: s.out,
         silicone: s.silicone.clone(),
-        square,
+        measured,
         necks,
         not_measured,
         report,

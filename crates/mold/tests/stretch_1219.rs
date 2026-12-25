@@ -31,10 +31,7 @@ fn stored(name: &str) -> Brep {
 }
 
 fn assert_one(s: &Stretch, pct: f64, by: f64, label: &str) {
-    assert!(
-        s.square,
-        "{label}: the way out is not square to a flat face"
-    );
+    assert!(s.measured, "{label}: not measured");
     assert_eq!(s.necks.len(), 1, "{label}: {:?}", s.necks);
     let got = s.necks[0].stretch_pct;
     assert!((got - pct).abs() <= by, "{label}: {got}, not {pct}");
@@ -188,7 +185,7 @@ fn a_round_end_gets_no_number() {
     for out in [DOWN, [0.002, 0.0, -1.0]] {
         let s = check(&b, out);
         let label = format!("{out:?}");
-        assert!(!s.square, "{label}");
+        assert!(!s.measured, "{label}");
         assert!(s.necks.is_empty(), "{label}: {:?}", s.necks);
         assert!(s.not_measured.is_empty(), "{label}: {:?}", s.not_measured);
         assert_eq!(s.report.findings.len(), 1, "{label}: {:?}", s.report);
@@ -204,7 +201,7 @@ fn a_lean_beyond_half_a_degree_gets_no_number() {
     // The docs take a lean of up to about half a degree as square; beyond that the way out is not
     // square to any flat face at the opening, and no number is to be used (CamCraftLabs#1219).
     let s = check(&l_block(), [0.05, 0.0, 1.0]);
-    assert!(!s.square);
+    assert!(!s.measured);
     assert!(s.necks.is_empty(), "{:?}", s.necks);
     assert_eq!(s.report.findings.len(), 1, "{:?}", s.report);
     assert_eq!(s.report.findings[0].severity, Severity::Costly);

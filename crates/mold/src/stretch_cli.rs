@@ -93,7 +93,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
 }
 
 fn text(file: &str, r: &Stretch) -> String {
-    let summary = if r.square || r.necks.is_empty() {
+    let summary = if r.measured {
         let most = r.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max);
         tr!(
             "cli.stretch.summary",
