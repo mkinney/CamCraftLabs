@@ -5,6 +5,7 @@
 use machinability::Analysis;
 use machinability::jaws::{JawType, Sizes};
 use machinability::settings::Settings;
+use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::jaws::{draw, drawn, kind_word, pick, reply, status};
 use machinability_plugin::text::t;
 use serde_json::json;
@@ -21,6 +22,57 @@ fn part(name: &str) -> (machinability::brep::Brep, Analysis) {
 
 fn sizes() -> Sizes {
     Sizes::load().expect("the 4 in jaw sizes")
+}
+
+/// The bent sheet part of CamCraftLabs#641, analysed with the given approach directions.
+fn sheet_holes(directions: &str) -> Analysis {
+    let s = Settings {
+        directions: machinability::settings::parse_directions(directions).expect("directions"),
+        ..Default::default()
+    };
+    let path = format!(
+        "{}/../../data/machinability/parts/sheet_holes_bad.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    machinability::analyze_with_brep(&path, &s)
+        .expect("analyze")
+        .1
+}
+
+#[test]
+fn the_settings_of_the_rating_decide_the_jaws() {
+    // CamCraftLabs#1273: on this part the plan has no pair of jaws with top only, but plain
+    // jaws on its right with six sides, so the button must use the settings the rating uses:
+    // the design's intent over the plugin's settings, the merge of `rate` (CamCraftLabs#395).
+    let top = sheet_holes("3axis");
+    assert!(pick(&top, &json!({})).is_err());
+    let six = sheet_holes("6");
+    assert_eq!(pick(&six, &json!({})), Ok((2, JawType::Plain)));
+    assert_eq!(six.setup_plan[2].side, "right");
+
+    // The settings say six sides, the design's intent says top only: the intent wins, as it
+    // does for the rating, and the button refuses as the rating does.
+    let kept = Intent {
+        machine: Some("3axis".to_string()),
+        ..Default::default()
+    };
+    let (s, _) = intent::settings(&json!({"directions": "6"}), Some(&kept)).expect("settings");
+    let path = format!(
+        "{}/../../data/machinability/parts/sheet_holes_bad.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let (_, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
+    assert!(pick(&a, &json!({})).is_err());
+
+    // The settings say top only, the design's intent says six sides: the button draws the
+    // jaws of the rating's plan, not of the settings.
+    let kept = Intent {
+        machine: Some("6".to_string()),
+        ..Default::default()
+    };
+    let (s, _) = intent::settings(&json!({"directions": "3axis"}), Some(&kept)).expect("settings");
+    let (_, a) = machinability::analyze_with_brep(&path, &s).expect("analyze");
+    assert_eq!(pick(&a, &json!({})), Ok((2, JawType::Plain)));
 }
 
 #[test]

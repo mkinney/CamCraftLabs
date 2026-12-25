@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` finds the thick rim of a wheel on fine meshes too: the wheel of CamCraftLabs#1194 gave no finding on many meshes of 112 and more steps at a sample spacing of 1 mm or less. The width of a low rim or a foot ring stays no wall (CamCraftLabs#1213).
