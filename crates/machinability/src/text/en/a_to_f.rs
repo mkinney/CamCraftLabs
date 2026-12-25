@@ -103,6 +103,8 @@ pub const ENTRIES: Entries = &[
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
                         [--hardened] (a steel part hardened after machining: MACH-HARDEN) [--all] [--sources]
+                        [--square-fit] (something square goes into the pockets: the corner relief is offered first)
+                        [--seal-face FACE_ID[,FACE_ID]..] (faces that seal: no corner relief there)
                         text and markdown: the score table, then one card per problem; --all lists
                         every place of a problem, --sources prints the sources [n] in full; colour
                         on a terminal only (not when piped or with NO_COLOR); json: everything;
@@ -118,6 +120,9 @@ pub const ENTRIES: Entries = &[
                         and writes it; findings are numbered from 1 as analyze lists them (default: all of
                         the rule; --like N: all in the group of finding N); the radius defaults to 1.3 x
                         --tool-min-radius; a design input also gets the changed design (default fixed.sc)
+                        [--shape round|diagonal|side] [--wall short|long|FACE_ID]
+                        diagonal and side relieve the corners instead, so that a square part fits: a
+                        round cut through the corner point, on the diagonal or into one wall
   machinability machines [WORDS..] [--format text|json]
                         the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
                         (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
@@ -156,6 +161,9 @@ pub const ENTRIES: Entries = &[
     ("corner.deep.what", "inside radius R{r} is {depth} mm deep"),
     ("corner.deep.why", "The tool is {d} mm in diameter and must reach {depth} mm."),
     ("corner.sharp.at", "edge between face {a} and face {b} at {at}"),
+    ("corner.sharp.deep", "The pocket is {depth} mm deep, more than {ratio} x the smallest tool ({d} mm), so its corners need a larger cutter. Take the round when nothing square has to fit: the corner stays strong and one cutter makes it. Take the corner relief when a square part goes in."),
+    ("corner.sharp.fit_body", "A body of this design, or the same body moved, fits here with a square corner: on a rounded corner it would stand on the round, so the corner relief comes first."),
+    ("corner.sharp.fit_intent", "Something square goes in here, as the settings or the design's intent say: on a rounded corner it would stand on the round, so the corner relief comes first."),
     ("corner.sharp.limit", "at least {r} mm"),
     ("corner.sharp.measure", "inside radius 0 mm"),
     ("corner.sharp.what", "inside corner of faces {a} and {b}, {length} mm long, along {axis}"),
@@ -257,6 +265,8 @@ pub const ENTRIES: Entries = &[
     ("fix.action.chamfer", "Chamfer instead of the round"),
     ("fix.action.grow", "Grow the radius to the tool"),
     ("fix.action.larger", "Larger common drill"),
+    ("fix.action.relieve_diagonal", "Relieve the corners"),
+    ("fix.action.relieve_side", "Relieve to one side"),
     ("fix.action.shorten", "Shorten the hole"),
     ("fix.action.smaller", "Smaller common drill"),
     ("fix.action.through", "Make it a through hole"),
@@ -293,6 +303,27 @@ pub const ENTRIES: Entries = &[
     ("fix.radius.done", "inside radius R{r} grown to R{tool} (Fillet feature {feature})"),
     ("fix.radius.not_small", "finding {n}: R{r} is not below the tool radius R{tool}"),
     ("fix.radius.offer", "inside radius R{r} grown to R{tool} by the Fillet feature that made it"),
+    ("fix.relief.above", "finding {n}: material stands over the relief, so the cutter does not get there"),
+    ("fix.relief.angle", "finding {n}: the walls meet at {deg} deg; a corner relief is for two flat walls at about 90 deg"),
+    ("fix.relief.bad_shape", "the shape is round, diagonal or side"),
+    ("fix.relief.bad_wall", "the wall is short, long or the number of a face, and goes with the shape side only"),
+    ("fix.relief.cost", "a square part then fits; the relief can be seen, and it weakens a thin corner under load"),
+    ("fix.relief.diagonal", "corner relief R{r} through the corner point, {depth} mm deep"),
+    ("fix.relief.done", "{n} corner(s) relieved with R{r}: score {before} -> {after} ({verdict}), volume {grown} mm^3 (reliefs {want})"),
+    ("fix.relief.floor", "finding {n}: the corner does not end on a flat floor square to it"),
+    ("fix.relief.left", "left as they are ({n}):"),
+    ("fix.relief.narrow", "finding {n}: face {face} is {width} mm wide at the corner, reliefs with R{r} take {need} mm of it and {land} mm must stay; R{max} or less fits"),
+    ("fix.relief.new", "after the relief the check finds new problems ({list}); {nothing}"),
+    ("fix.relief.no_body", "finding {n}: SolidCraft does not name the body of this corner"),
+    ("fix.relief.none", "no corner can be relieved: {why}"),
+    ("fix.relief.note", "machinability Apply fix (CamCraftLabs#1285): {n} sharp inside corner(s) relieved"),
+    ("fix.relief.opens", "finding {n}: the relief R{r} would open the pocket to the outside, a hole or another pocket"),
+    ("fix.relief.opposite", "finding {n}: the relief R{r} would cut into another wall of the pocket"),
+    ("fix.relief.seal", "finding {n}: face {face} seals, and a relief would lead past the seal"),
+    ("fix.relief.side", "corner relief R{r} in face {wall}, {depth} mm deep; face {whole} stays whole"),
+    ("fix.relief.thin", "finding {n}: the relief R{r} would leave {left} mm of wall, below the thin-wall limits ({wall} mm, height at most {ratio} x the thickness)"),
+    ("fix.relief.volume", "the volume of the changed part changed by {grown} mm^3, not the {want} mm^3 of the reliefs; {nothing}"),
+    ("fix.relief.wall", "finding {n}: face {face} is not a wall of this corner"),
     ("fix.script", "fix script: {error}"),
     ("fix.script_note", "machinability Apply fix (CamCraftLabs#264): {n} sharp inside corner(s) rounded with R{r}"),
     ("fix.shorten.done", "D{d} hole shortened from {from} to {to} mm ({ratio} x D)"),

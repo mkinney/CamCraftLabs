@@ -5,9 +5,9 @@
 //! Provenance: our own code; plane geometry (the tangent length of a circle of radius r between
 //! two lines that meet at angle a is r / tan(a/2)).
 
-use machinability::brep::{Brep, Edge, edge_dir};
+use machinability::brep::{Brep, Edge};
 use machinability::fix::Target;
-use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{V, len, sub};
 
 /// A corner the fix cannot round, and why.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,62 +40,11 @@ pub fn short(x: f64) -> String {
     t.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-/// Where along the corner edge the wall is measured; the narrowest place counts.
-const PLACES: [f64; 5] = [0.02, 0.25, 0.5, 0.75, 0.98];
-
 /// The wall `f` at the corner edge `e`: its width across from the edge, and the angle of the
 /// inside corner at its other side when that one is sharp too (radians, in the void).
 fn wall(brep: &Brep, e: &Edge, f: usize) -> Option<(f64, Option<f64>)> {
-    let face = brep.faces.get(f).filter(|x| x.kind == "plane")?;
-    let along = edge_dir(e);
-    let across = unit(cross(face.normal, along));
-    if !across.iter().all(|c| c.is_finite()) {
-        return None;
-    }
-    let other = e.faces.iter().find(|o| **o != f);
-    let other = other.and_then(|o| brep.faces.get(*o));
-    // From an inside corner the wall runs to the side the other wall faces.
-    let into = match other.map(|o| dot(o.normal, across)) {
-        Some(d) if d > 1e-6 => across,
-        Some(d) if d < -1e-6 => scale(across, -1.0),
-        _ => return Some((brep.extent(face, across), None)),
-    };
-    let mut near: Option<(f64, &Edge)> = None;
-    for place in PLACES {
-        let p = add(e.a, scale(sub(e.b, e.a), place));
-        // Only an edge parallel to the corner ends the wall: a sloped floor or top edge starts at
-        // the corner and crosses the first or last place close to it.
-        for g in brep.edges.iter().filter(|g| {
-            g.line
-                && g.faces.contains(&f)
-                && !std::ptr::eq(*g, e)
-                && dot(edge_dir(g), along).abs() > 0.999
-        }) {
-            let (a, b) = (sub(g.a, p), sub(g.b, p));
-            let (wa, wb) = (dot(a, along), dot(b, along));
-            if (wa < 0.0) == (wb < 0.0) {
-                continue;
-            }
-            let t = wa / (wa - wb);
-            let u = dot(a, into) * (1.0 - t) + dot(b, into) * t;
-            if u > 1e-6 && near.is_none_or(|(w, _)| u < w) {
-                near = Some((u, g));
-            }
-        }
-    }
-    let Some((width, g)) = near else {
-        return Some((brep.extent(face, across), None));
-    };
-    let far = g
-        .faces
-        .iter()
-        .find(|o| **o != f)
-        .and_then(|o| brep.faces.get(*o))
-        .filter(|o| o.kind == "plane")
-        // An inside corner: the wall lies on the side the far face looks to.
-        .filter(|o| dot(into, o.normal) < -1e-6)
-        .map(|o| std::f64::consts::PI - dot(face.normal, o.normal).clamp(-1.0, 1.0).acos());
-    Some((width, far))
+    let w = machinability::cornerwall::across(brep, e, f)?;
+    Some((w.width, w.far.map(|(angle, _)| angle)))
 }
 
 /// The corners whose walls are too narrow for the radius. A fillet of radius `r` in a square

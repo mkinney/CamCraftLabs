@@ -448,6 +448,8 @@ jobs:
           python3 -I crates/machinability-plugin/ci/plugin_ci.py parity
           --scripts tools/solidcraft-parts --cli target/release/machinability
           --solidcraft solidcraft-cli --tests "$PKG/tests"
+      - name: A square part fits the relieved corners of the made-up parts (CamCraftLabs#1285)
+        run: python3 -I tools/solidcraft-parts/relief/relief.py --cli target/release/machinability
       - name: The plugin's test cases through SolidCraft headless
         run: solidcraft-cli plugin test "$PKG" --require-cases --out target/machinability-plugin/out
       - name: Memory of each rating within half the manifest's limit (the times are in the step above)

@@ -9,6 +9,10 @@ use std::collections::BTreeMap;
 
 const RULES_JSON: &str = include_str!("../../../data/machinability/rules.json");
 
+#[path = "rule_conditions.rs"]
+mod conditions;
+pub use conditions::*;
+
 #[derive(Debug, Deserialize)]
 pub struct Weights {
     pub will_fail: f64,
@@ -56,42 +60,11 @@ pub struct RuleSuggestion {
     /// the fix is left out of the finding. None: the fix is always offered.
     #[serde(default)]
     pub when: Option<String>,
+    /// A condition the check must find for this fix to go before the others (one of
+    /// [`CONDITIONS`], CamCraftLabs#1285); without it the fix keeps its place.
+    #[serde(default)]
+    pub first_when: Option<String>,
 }
-
-/// The conditions a fix may wait for, and the check that sets each.
-/// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
-/// square on an outside face (CamCraftLabs#274).
-/// `hard_edge`, `hard_blind`, `hard_section`: harden.rs, the cause of a MACH-HARDEN finding
-/// (CamCraftLabs#617).
-/// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is
-/// (CamCraftLabs#641).
-pub const CONDITIONS: &[&str] = &[
-    THROUGH_HOLE,
-    HARD_EDGE,
-    HARD_BLIND,
-    HARD_SECTION,
-    SHEET_SMALL,
-    SHEET_SMALL_2T,
-    SHEET_CLOSE,
-    SHEET_BEND,
-    SHEET_TAB,
-    SHEET_CORNER,
-];
-pub const THROUGH_HOLE: &str = "through_hole";
-pub const HARD_EDGE: &str = "hard_edge";
-pub const HARD_BLIND: &str = "hard_blind";
-pub const HARD_SECTION: &str = "hard_section";
-/// A hole smaller than the sheet is thick; `_2t`: than 2 t, in a material whose `pierce_k` is 2.
-pub const SHEET_SMALL: &str = "sheet_small_hole";
-pub const SHEET_SMALL_2T: &str = "sheet_small_hole_2t";
-/// A hole too close to another hole or to a cut edge.
-pub const SHEET_CLOSE: &str = "sheet_close_hole";
-/// A hole too close to a bend.
-pub const SHEET_BEND: &str = "sheet_hole_at_bend";
-/// A tab or web that is too narrow.
-pub const SHEET_TAB: &str = "sheet_narrow_tab";
-/// A corner of the blank with too small a radius.
-pub const SHEET_CORNER: &str = "sheet_sharp_corner";
 
 #[derive(Debug, Deserialize)]
 pub struct Rule {
@@ -266,9 +239,10 @@ fn check_fixes(id: &str, r: &Rule) -> Vec<String> {
                 ));
             }
         }
-        if let Some(w) = &g.when
-            && !CONDITIONS.contains(&w.as_str())
-        {
+        for w in g.when.iter().chain(&g.first_when) {
+            if CONDITIONS.contains(&w.as_str()) {
+                continue;
+            }
             out.push(tr!("rule.check.when", id = id, n = n, condition = w));
         }
     }
@@ -314,7 +288,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
 }
 
 /// A finding whose check found the conditions in `met`: a fix with a `when` is offered only
-/// when its condition is among them.
+/// when its condition is among them, and one whose `first_when` is there goes first.
 pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
     let (rule, unknown) = (rules.rules.get(s.rule), t("rule.unknown"));
     let (title, why, document, page, sev, sugg) = match rule {
@@ -324,9 +298,8 @@ pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
             (!r.source.is_empty()).then(|| r.document()),
             r.page(),
             r.severity,
-            r.suggestions
-                .iter()
-                .filter(|g| g.when.as_deref().is_none_or(|w| met.contains(&w)))
+            in_order(r, met)
+                .into_iter()
                 .map(|g| Suggestion {
                     fix: g.fix.clone(),
                     trade_off: g.trade_off.clone(),
@@ -373,6 +346,18 @@ pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
         at: s.at,
         points: None,
     }
+}
+
+/// The fixes of a rule that the conditions in `met` offer, in the order they are shown.
+fn in_order<'a>(r: &'a Rule, met: &[&str]) -> Vec<&'a RuleSuggestion> {
+    let mut out: Vec<&RuleSuggestion> = r
+        .suggestions
+        .iter()
+        .filter(|g| g.when.as_deref().is_none_or(|w| met.contains(&w)))
+        .collect();
+    // A stable sort: the others keep their order.
+    out.sort_by_key(|g| !g.first_when.as_deref().is_some_and(|w| met.contains(&w)));
+    out
 }
 
 pub fn p3(v: V) -> String {

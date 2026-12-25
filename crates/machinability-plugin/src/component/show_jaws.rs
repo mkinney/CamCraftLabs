@@ -56,7 +56,21 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
 /// Exports the part to the work folder: the bodies `parts` of a design that also has fixtures in
 /// `all`, else the whole design.
 pub(super) fn export(all: &[String], parts: &[String]) -> Result<(), PluginError> {
-    let path = format!("grant:{}", crate::manifest::step_file());
+    write(all, parts, STEP_FILE)
+}
+
+/// [`export`] to the file `file` of the work folder, and its text.
+pub(super) fn export_to(
+    all: &[String],
+    parts: &[String],
+    file: &str,
+) -> Result<String, PluginError> {
+    write(all, parts, file)?;
+    Ok(crate::step_from_bytes(files::read_file(WORK_GRANT, file)?))
+}
+
+fn write(all: &[String], parts: &[String], file: &str) -> Result<(), PluginError> {
+    let path = format!("grant:{WORK_GRANT}/{file}");
     if parts.len() < all.len() {
         run("file.export", &json!({"bodies": parts, "path": path}))?;
     } else {

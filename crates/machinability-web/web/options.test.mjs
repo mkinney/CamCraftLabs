@@ -27,6 +27,7 @@ const page = {
   workholding: "",
   "tool-length": "",
   hardened: false,
+  "square-fit": false,
 };
 
 test("the controls as they stand give the default settings", () => {
@@ -49,6 +50,11 @@ test("the 4-axis choice sends the rotary axis and its re-clamp", () => {
 test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)", () => {
   assert.equal(readOptions(form(page)).hardened, undefined);
   assert.equal(readOptions(form({ ...page, hardened: true })).hardened, true);
+});
+
+test("the square box sends square_fit only when it is ticked (CamCraftLabs#1285)", () => {
+  assert.equal(readOptions(form(page)).square_fit, undefined);
+  assert.equal(readOptions(form({ ...page, "square-fit": true })).square_fit, true);
 });
 
 test("the hardened box is offered for steels only, and a greyed tick is not sent (CamCraftLabs#617)", () => {

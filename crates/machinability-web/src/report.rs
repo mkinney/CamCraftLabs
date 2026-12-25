@@ -34,6 +34,8 @@ pub struct Options {
     pub finish: Option<String>,
     /// The CLI's `--hardened`: a steel part hardened after machining (MACH-HARDEN).
     pub hardened: Option<bool>,
+    /// The CLI's `--square-fit`: something square goes into the pockets (CamCraftLabs#1285).
+    pub square_fit: Option<bool>,
     /// The language of the texts (`de`, `nl`); English when it is not there or has no catalog
     /// (CamCraftLabs#1106).
     pub language: Option<String>,
@@ -91,6 +93,7 @@ pub fn settings(options: &str) -> Result<Settings, String> {
         s.finish_ra = machinability::finish::parse(&f)?;
     }
     s.hardened = o.hardened.unwrap_or(false);
+    s.square_fit = o.square_fit.unwrap_or(false);
     for t in o.threads.unwrap_or_default() {
         if !t.trim().is_empty() {
             s.threads.push(machinability::settings::parse_thread(&t)?);

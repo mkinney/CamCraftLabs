@@ -242,6 +242,7 @@ fn the_manifest_declares_set_intent_and_intent_for_agents() {
             "machine",
             "material",
             "remove",
+            "square_fit",
             "stock_x",
             "stock_y",
             "stock_z",

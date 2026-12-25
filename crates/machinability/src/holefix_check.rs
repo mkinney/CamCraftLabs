@@ -73,7 +73,39 @@ pub struct Offer {
     pub action: Action,
     pub title: String,
     pub ok: bool,
+    /// The advice of the finding puts this fix before the round (CamCraftLabs#1285).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub first: bool,
     pub text: String,
+}
+
+/// The corner reliefs of every sharp corner (CamCraftLabs#1285), each as if it were fixed
+/// alone: the action, the finding's number, and what it does or why it cannot.
+fn relief_offers(
+    brep: &Brep,
+    a: &Analysis,
+    s: &Settings,
+) -> Vec<(Action, usize, Result<String, String>)> {
+    let mut out = Vec::new();
+    let Ok(targets) = fix::targets(brep, a, fix::SHARP_CORNER, &fix::Pick::All) else {
+        return out;
+    };
+    for action in Action::ALL {
+        let Some(shape) = action.relief() else {
+            continue;
+        };
+        let o = crate::relief::Options::new(shape);
+        let Ok(got) = crate::relief::plan_alone(brep, &targets, &o, s) else {
+            continue;
+        };
+        out.extend(
+            got.reliefs
+                .iter()
+                .map(|r| (action, r.number, Ok(crate::relief::words(r)))),
+        );
+        out.extend(got.left.into_iter().map(|l| (action, l.number, Err(l.why))));
+    }
+    out
 }
 
 /// The hole and radius fixes of every finding that has one (the page shows them as text, the
@@ -89,10 +121,17 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
         return out;
     }
     let mesh = Mesh::from_brep(brep);
+    let reliefs = relief_offers(brep, a, s);
     for (i, f) in a.report.findings.iter().enumerate() {
         for action in actions_for(&f.rule_id) {
             let n = i + 1;
             let got = match action {
+                Action::RelieveDiagonal | Action::RelieveSide => {
+                    match reliefs.iter().find(|(x, m, _)| (*x, *m) == (action, n)) {
+                        Some((_, _, got)) => got.clone(),
+                        None => continue,
+                    }
+                }
                 Action::GrowRadius => round(brep, a, n, s)
                     .map(|r| tr!("fix.radius.offer", r = f2(r.radius), tool = r.new_radius)),
                 Action::Chamfer => crate::chamferfix::bevel(brep, a, n, s)
@@ -109,6 +148,7 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
                 action,
                 title: action.title().into(),
                 ok,
+                first: action.relief().is_some() && crate::squarefit::goes_first(f),
                 text,
             });
         }
