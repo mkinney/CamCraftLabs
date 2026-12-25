@@ -46,7 +46,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 
 1. **Задайте станок.** В браузере щёлкните строку **Machine**. В списке **Library** выберите `Tormach 770MX + microARC 4`.
 2. **Выберите постпроцессор.** В браузере щёлкните строку **Post** и выберите в списке `Tormach PathPilot`.
-3. **Задайте единицы измерения.** Щёлкните {{ <icon name="tree-stock" /> }} **Stock** на ленте. В строке **Units** выберите **Inches**. Эта программа начинается с `G20`.
+3. **Задайте единицы измерения.** На той же странице в строке **Program units** выберите **Inches**. Эта программа начинается с `G20`.
 
 Файл станка задаёт четыре параметра оси A. Прежде чем доверять программе, сравните каждый из них со своим станком:
 
@@ -62,7 +62,7 @@ camcraft-cli process examples/first-continuous-4axis-part.camproj -o first-conti
 ## Модель, заготовка и смещение нуля
 
 1. **Импортируйте модель.** Нажмите {{ <icon name="folder-open" /> }} **Model** и выберите `examples/models/first-continuous-4axis-part.obj`. В файле OBJ нет единиц измерения, и CamCraft читает числа из него как миллиметры. Ось модели — это ось X. Её свободный конец находится в X 0, а ось проходит через Y 0, Z 0.
-2. **Задайте заготовку.** На странице Stock выберите **Box**. Введите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затем **X center** -1, **Y center** 0 и **Z bottom** -0.375. Нажмите **Apply**. Прямоугольный блок — это 2 in прутка, выступающие из кулачков. Заготовка типа Cylinder всегда стоит вдоль Z, поэтому она не может быть прутком вдоль X.
+2. **Задайте заготовку.** Щёлкните {{ <icon name="tree-stock" /> }} **Stock** на ленте. Выберите **Box**. Введите **Length (X)** 2, **Width (Y)** 0.75 и **Height (Z)** 0.75, затем **X center** -1, **Y center** 0 и **Z bottom** -0.375. Нажмите **Apply**. Прямоугольный блок — это 2 in прутка, выступающие из кулачков. Заготовка типа Cylinder всегда стоит вдоль Z, поэтому она не может быть прутком вдоль X.
 3. **Проверьте смещение нуля.** Нажмите {{ <icon name="tree-wcs" /> }} **Origin**. Оставьте **X origin**, **Y origin** и **Z origin** равными 0.
 
 Вы не указываете CamCraft, где находится ось вращения. Операция с осью вращения определяет по модели её ось тела вращения, и эта ось должна лежать на линии оси A станка. Затем постпроцессор поворачивает каждую точку относительно смещения нуля. Поэтому G54 Y0 и Z0 должны находиться на линии, вокруг которой поворачивает стол. На станке:
@@ -323,4 +323,4 @@ M30
 
 ---
 
-**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Предложить изменение:** [исправить перевод](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1) или [исправить английский текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28ru%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=ru&commit=41717ed7a4a3faea54854d6e4b8d6e8b4a468dc1).
