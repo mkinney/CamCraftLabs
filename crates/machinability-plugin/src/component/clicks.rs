@@ -33,7 +33,9 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     if row == list::CHECKS_ROW {
         return checks(row);
     }
-    let selected = match crate::select_params(row, &bodies()?) {
+    // The row names the body by its place in the list without the fixture bodies (the jaws of
+    // Show jaws, CamCraftLabs#1250), so the click looks it up in that list too.
+    let selected = match crate::select_params(row, &machinability::jaws::parts(&bodies()?)) {
         Ok(args) => {
             let reply = run("select.set", &args)?;
             run("view.fit", &json!({}))?;

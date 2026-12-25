@@ -1,0 +1,14 @@
+{
+  "description": "CamCraftLabs#1250: a D2 x 40 Fixture: pin stands in the D4 x 24 hole of the deep hole part. Shorten the hole fills the part's hole to 11.99 mm deep and joins nothing to the pin (before the fix the fill joined the pin to the part, and the check refused the fix with a volume that names no pin).",
+  "design": "deep_hole.sc",
+  "steps": [
+    {"command": "solid.cylinder", "params": {"radius": 1, "height": 40, "base": [0, 0, 6], "body_name": "Fixture: pin"}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1}, "expect": {"rules": {"MACH-HOLE-DEEP": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 2, "rule": "MACH-HOLE-DEEP"}}}},
+    {"entry": "fix-shorten", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "action": "shorten", "rule": "MACH-HOLE-DEEP"}},
+    {"command": "inspect.measure", "expect": {"body_count": 2, "bodies": [
+      {"volume_mm3": 47849.32922},
+      {"name": "Fixture: pin", "volume_mm3": 125.6637061}]}}
+  ]
+}

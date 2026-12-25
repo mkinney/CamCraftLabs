@@ -15,13 +15,13 @@ weight = 6
 Başka bir grafik arka ucunu deneyin: bu, CamCraft'ın penceresini çizmek için kullandığı yoldur. CamCraft'ı kapatın, Windows kısayoluna sağ tıklayın, **Properties** öğesini seçin ve **Target** alanını düzenleyin. Yürütülebilir dosyanın yolunu tırnak içinde bırakın ve seçeneği kapanış tırnağından sonra ekleyin. Örneğin, yolu kendi kurulumunuzunkiyle değiştirerek:
 
 ```text
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 **Apply** düğmesine tıklayın ve bu kısayolu başlatın. Her seferinde tek bir arka uç deneyin:
 
-- `--gpu-backend dx12`, Windows'un yerel grafik arayüzü olan Direct3D 12'yi kullanır.
-- `--gpu-backend vulkan`, uyumlu bir grafik sürücüsünün sağladığı alternatif bir grafik arayüzü olan Vulkan'ı kullanır.
+- `--gpu-backend vulkan`, Vulkan'ı kullanır. Tümleşik bir AMD bağdaştırıcısında CamCraft zaten Direct3D 12'den önce Vulkan'ı dener. Otomatik seçimde ekran kararırsa bu seçenekle başlayın.
+- `--gpu-backend dx12`, Windows'un yerel grafik arayüzü olan Direct3D 12'yi kullanır. Harici bir ekran kartı ve hibrit bir dizüstü bilgisayar yine önce bu arka ucu dener.
 - `--gpu-backend gl`, bir sürücü diğer arka uçlarla sorun yaşadığında yardımcı olabilecek başka bir grafik arayüzü olan OpenGL'i kullanır.
 
 Bu seçenekler bir sürücüyü onarmaz ve bir arka ucun bilgisayarınızda çalışacağını garanti etmez. Hangilerinin başarıyla başladığını not edin. Otomatik seçime dönmek için seçeneği kaldırın. Adı belirtilen bir hata mesajı için [Sorun giderme](@/guide/reference/troubleshooting.md) sayfasına bakın.
@@ -60,7 +60,7 @@ CamCraft bir günlük dosyası tutar (`%APPDATA%\camcraft\camcraft.log`) ve ayn�
 Farklı bir grafik arka ucunu denemek için **Command Prompt** (`cmd.exe`) penceresini açın ve yürütülebilir dosyanızın yolunu kullanarak aşağıdakini çalıştırın:
 
 ```bat
-"C:\CamCraft\camcraft-ui.exe" --gpu-backend dx12
+"C:\CamCraft\camcraft-ui.exe" --gpu-backend vulkan
 ```
 
 Sorunu yeniden oluşturun ve CamCraft'ı kapatın. Günlüğü paylaşmadan önce kişisel bilgi içerip içermediğini inceleyin. Tüm bilgisayarın donması, son mesajların yazılmasını engelleyebilir.
@@ -75,4 +75,4 @@ Bildirilen bir Parallels ARM sanal makinesi, CamCraft'ı bir yazılım işleyici
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fwindows-troubleshooting.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fwindows-troubleshooting.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

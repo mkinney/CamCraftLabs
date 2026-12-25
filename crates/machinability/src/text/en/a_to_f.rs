@@ -102,7 +102,10 @@ pub const ENTRIES: Entries = &[
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
-                        [--hardened] (a steel part hardened after machining: MACH-HARDEN) [--all] [--sources]
+                        [--hardened] (a steel part hardened after machining: MACH-HARDEN)
+                        [--own lathe,vise,..] (the machines you have, of mill|lathe|press|vise|saw|waterjet|laser|printer:
+                        another way to make the part that they can do comes first)
+                        [--prototype] (a first try with little load: a 3D print can come first) [--all] [--sources]
                         text and markdown: the score table, then one card per problem; --all lists
                         every place of a problem, --sources prints the sources [n] in full; colour
                         on a terminal only (not when piped or with NO_COLOR); json: everything;
@@ -155,6 +158,13 @@ pub const ENTRIES: Entries = &[
     ("corner.deep.measure", "depth {ratio} x tool diameter"),
     ("corner.deep.what", "inside radius R{r} is {depth} mm deep"),
     ("corner.deep.why", "The tool is {d} mm in diameter and must reach {depth} mm."),
+    ("corner.floor.ball", "A ball end mill of this radius is {d} mm in diameter and must reach {depth} mm."),
+    ("corner.floor.deep", "rounded floor edge, R{r}, {depth} mm deep"),
+    ("corner.floor.room", "The thickest tool that has room here is {d} mm in diameter and must reach {depth} mm."),
+    ("corner.floor.thicker", "A thicker bull-nose end mill with the same corner also has room here, and it is stiffer."),
+    ("corner.floor.tool", "bull-nose or ball end mill with an R{r} corner: rounded floor edge, faces {faces}"),
+    ("corner.floor.what", "rounded floor edge, R{r}"),
+    ("corner.floor.why", "The round lies along the floor: a bull-nose or ball end mill with an R{r} corner cuts it."),
     ("corner.sharp.at", "edge between face {a} and face {b} at {at}"),
     ("corner.sharp.limit", "at least {r} mm"),
     ("corner.sharp.measure", "inside radius 0 mm"),
@@ -187,6 +197,7 @@ pub const ENTRIES: Entries = &[
     ("data.machines", "machinability machines.json: {error}"),
     ("data.machines_json", "machines json: {error}"),
     ("data.materials", "machinability materials.json: {error}"),
+    ("data.other_ways", "machinability other-ways.json: {error}"),
     ("data.own_file", "{table}: {id} belongs in its own file"),
     ("data.rule", "{rule}.json: {error}"),
     ("data.rules", "machinability rules"),

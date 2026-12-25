@@ -49,7 +49,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "增大内圆角半径，或减小拐角深度。",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "形状会改变。",
   "machinability.rule.MACH-DEEP-RADIUS.title": "大深度处的小内圆角半径",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "适合此半径的刀具，直径为半径的两倍，且可达长度必须达到全深。可达长度超过约 4 倍直径时，立铣刀会挠曲并颤振。",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "刀具必须达到全深，在竖直内角处其直径最多为半径的两倍。可达长度超过约 4 倍直径时，立铣刀会挠曲并颤振。",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "如果不需要拔模（零件是机加工的，不是模制或铸造的），请使侧壁与刀轴方向平直（不带锥度）。",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "设计会改变；之后用普通立铣刀即可切削侧壁。",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "用单侧锥角等于拔模角度的锥度立铣刀，从检查发现中指明的刀具方向切削拔模侧壁。",

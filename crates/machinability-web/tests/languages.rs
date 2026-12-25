@@ -16,7 +16,7 @@ use translation_check::errors;
 fn parts() -> Vec<(String, String)> {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/machinability");
     let mut out = Vec::new();
-    for folder in ["parts", "solidcraft", "fixed", "fixes"] {
+    for folder in ["parts", "solidcraft", "fixed", "fixes", "other-ways"] {
         for entry in std::fs::read_dir(data.join(folder)).expect(folder) {
             let path = entry.expect("entry").path();
             if path.extension().is_some_and(|e| e == "step") {

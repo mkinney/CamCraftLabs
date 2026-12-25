@@ -1,0 +1,9 @@
+# An entry of the page /plugins/ (CamCraftLabs#1258). Its words come from the plugin's README and docs/workshop.md
+# in release/solidcraft-make-parametric/repo/. Version, date, SolidCraft version and permissions are never written here.
+order = 40
+name = "Make Parametric"
+what = "Turns the typed-in numbers of a finished design into named parameters. Scan lists the numbers, you tick and name them, and Apply makes the parameters: change one value and every hole or radius that uses it follows. Apply does not change the part's shape, and one Undo takes all of it back."
+who = "People who have a finished design with fixed numbers and now need to change its sizes."
+source = "https://github.com/mkinney/CamCraftLabs/tree/main/crates/make-parametric-plugin"
+after = "The Make Parametric button is then on the Model tab."
+none = "It reads the design, adds parameters and sets feature and sketch values, the same as you can by hand."

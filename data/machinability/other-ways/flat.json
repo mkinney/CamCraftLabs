@@ -1,0 +1,40 @@
+{
+  "note": "The flat pattern of each bent part as SolidCraft 0.68.0 gives it (sheet.flat_pattern, flat_size_mm: thickness, then the sides, the shorter first, in mm), with the K-factor 0.445 of ../other-ways.json. tests/other_ways.rs compares our unrolling with it (CamCraftLabs#1296).",
+  "flat_size_mm": {
+    "hinge_leaf": [
+      3.0,
+      40.0,
+      84.8282
+    ],
+    "l_bracket": [
+      2.0,
+      30.0,
+      96.5396
+    ],
+    "thick_u": [
+      10.0,
+      60.0,
+      212.2633
+    ],
+    "two_way_bracket": [
+      2.0,
+      61.1104,
+      76.1104
+    ],
+    "u_channel": [
+      1.5,
+      50.0,
+      101.3802
+    ],
+    "window_bracket": [
+      2.0,
+      40.0,
+      96.1104
+    ],
+    "z_bracket": [
+      2.0,
+      40.0,
+      88.2208
+    ]
+  }
+}

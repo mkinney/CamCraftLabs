@@ -24,12 +24,12 @@ class ExternalTools(unittest.TestCase):
         entries = bs.compute_entries('## Utilities\n| Tool | Description | Status |\n| --- | --- | --- |\n| Remote | A tool | yes |\n', tools, {'issues': [], 'prs': []})
         self.assertEqual(entries[0]['url'], 'https://example.org/tool/')
         # web_tools accepts the same schema whether loaded from tools.toml or a fragment.
-        self.assertEqual(topbar.web_tools(tools), [('https://example.org/tool/', 'Remote')])
+        self.assertEqual(topbar.web_tools(tools), [('https://example.org/tool/', 'Remote', 'help', '')])
 
     def test_menu_order_and_docs_current(self):
         tools = topbar.web_tools()
-        keys = [key for key, _ in tools]
-        self.assertEqual(keys[-4:], ['https://mkinney.github.io/nc2sc/', 'docs', 'docs/glossary', 'support'])
+        keys = [t.id for t in tools]
+        self.assertEqual(keys[-4:], ['docs', 'docs/glossary', 'formulas-web', 'support'])
         for path, mark in [('docs/index.html', 'page'), ('docs/de/guide.html', 'true')]:
             bar = topbar.render(Path(path), tools)
             up = '../' * (len(Path(path).parts) - 1)

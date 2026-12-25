@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#1296 test part 'open_tray': a deep tray with 3 mm walls: four fifths of the block becomes chips. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 100, "width": 80, "height": 40, "corner": [0, 0, 0], "name": "Tray"}},
+    {"command": "solid.box", "params": {"length": 94, "width": 74, "height": 38, "corner": [3, 3, 3], "name": "Inside", "operation": "cut"}}
+  ]
+}

@@ -45,6 +45,7 @@ Projetos e receitas de corte mais antigos sem **Sobremetal no fundo** salvo são
 **Casos de exemplo**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -69,7 +70,9 @@ Em **Passes**, ative **Arc turns at row ends** para arredondar as voltas entre a
 
 **Do not touch** está em **Geometry > Boundary > Boundaries**. Escolha **Pick protected**, selecione faces do modelo ou cadeias de arestas, depois escolha **Done** e **Apply**. **Clearance** acrescenta uma distância de segurança em torno do conjunto completo da ferramenta (canais, haste e porta-ferramenta). As linhas de faceamento param antes dos itens protegidos quando todos os níveis mantêm espaço seguro; o material ali fica sem faceamento. Quando um item protegido bloqueia um ou mais níveis inferiores de faceamento, de modo que a face pararia acima de **Cut Z**, o CamCraft recusa a operação com uma mensagem que a nomeia (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) em vez de parar antes apenas com uma nota. Quando nenhum nível tem espaço seguro para o faceamento, o CamCraft recusa com `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Os itens protegidos permanecem destacados enquanto a operação está selecionada.
 
-**O maior passo lateral.** Um faceamento recusa um passo lateral maior do que a largura que sua ferramenta limpa em uma linha: ficaria uma nervura entre duas linhas. Uma fresa de topo limpa o seu diâmetro. Uma fresa toroidal limpa a sua parte plana, ou seja, o diâmetro menos dois raios de canto: uma fresa toroidal de 10 mm com raio de canto de 1 mm aceita no máximo 8 mm. Uma fresa de facear com pastilhas intercambiáveis limpa o seu diâmetro de corte na ponta (DC) menos dois raios de ponta, e não o diâmetro maior no topo do seu corte: uma fresa de 45 graus com DC 50 e ponta de 0.8 mm aceita no máximo 48.4 mm. Junto a uma parede, essa fresa deixa uma faixa que não consegue alcançar, e a operação informa isso. Um novo faceamento começa com 3 mm para qualquer ferramenta, portanto defina um passo lateral menor para uma fresa de topo de 2 mm. Um faceamento que precisa de apenas uma linha não lê o passo lateral.
+**O maior passo lateral.** Um faceamento recusa um passo lateral maior do que a largura que sua ferramenta limpa em uma linha: ficaria uma nervura entre duas linhas. Uma fresa de topo limpa o seu diâmetro. Uma fresa toroidal limpa a sua parte plana, ou seja, o diâmetro menos dois raios de canto: uma fresa toroidal de 10 mm com raio de canto de 1 mm aceita no máximo 8 mm. Uma fresa de facear com pastilhas intercambiáveis limpa o seu diâmetro de corte na ponta (DC) menos dois raios de ponta, e não o diâmetro maior no topo do seu corte: uma fresa de 45 graus com DC 50 e ponta de 0.8 mm aceita no máximo 48.4 mm. Um novo faceamento começa com 3 mm para qualquer ferramenta, portanto defina um passo lateral menor para uma fresa de topo de 2 mm. Um faceamento que precisa de apenas uma linha não lê o passo lateral.
+
+**O que a parte plana não alcança.** Uma fresa toroidal ou uma fresa com ângulo de posição deixa material acima de Cut Z onde sua parte plana não alcança: ao longo de uma parede, ao longo das bordas de uma face mais larga do que a parte plana e que precisa de apenas uma linha, e ao lado de um furo sobre o qual o passe passa direto. A operação então aparece como incompleta, e a sua nota informa o tamanho: a largura de uma faixa, a altura e a largura de uma crista de canto ou a área ao lado dos furos. Uma fresa de topo reto não deixa essa crista.
 
 **Recusas comuns:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (o passo lateral deixa faixas que a ferramenta não alcança; há um máximo para essa ferramenta); "staged facing needs a positive stepdown" (o faceamento em etapas precisa de uma profundidade de corte positiva); "Top Z (first cut level) is below Cut Z" (Top Z, o primeiro nível de corte, está abaixo de Cut Z); "clearance plane not above the first cut level" (o plano de distância de segurança não está acima do primeiro nível de corte); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (não é possível fazer o faceamento até Cut Z sem invadir os itens protegidos 'Do not touch').
 
@@ -81,6 +84,7 @@ Em **Passes**, ative **Arc turns at row ends** para arredondar as voltas entre a
 **Casos de exemplo**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Vista superior de um perfil deslocado seguido em torno de uma parede.](../../../operation-paths.svg#Contour)
@@ -179,6 +183,7 @@ Uma única lista de seleção pode conter anéis fechados junto com trechos aber
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +473,9 @@ Com **Entry positions (pre-drilled)** ativado, uma Ranhura mergulha por um furo 
 
 Em cada profundidade, a ferramenta abre um furo de entrada e corta laços sobrepostos ao longo da ranhura. Um retorno Microlift refaz o arco que ela acabou de cortar em um Z ligeiramente mais alto. O corte avança nessa sequência para que cada laço comece a partir de material removido pelo corte anterior.
 
-**Recusas comuns:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (o canal é estreito demais para a ferramenta fazer laços nele; corte-o como uma Ranhura simples); "a loop width of ... leaves the channel" (a largura de laço sai do canal); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (o microlevantamento faria o retorno em avanço acima do plano de distância de segurança; use o retorno com retirada para subir mais).
+**O maior passo à frente.** Entre dois laços fica uma pequena crista na parede, e o intervalo entre o furo de entrada e o primeiro laço é ainda maior: em um canal largo, ele é maior do que um raio da ferramenta. A operação recusa um passo à frente cujas cristas sejam mais altas do que 6.7 % do diâmetro da ferramenta (0.67 mm para uma ferramenta de 10 mm) e informa o maior passo que serve. Um passo de um raio da ferramenta serve para um canal estreito; um canal largo precisa de um passo mais curto, e em um canal muito largo nenhum passo à frente serve: a mensagem de recusa indica uma ferramenta maior, ou um Pocket ou um Adaptive. O limite de engajamento padrão de 90 graus encurta um passo mais longo. Uma nota informa a crista quando vale a pena fazer um contorno de acabamento.
+
+**Recusas comuns:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (o canal é estreito demais para a ferramenta fazer laços nele; corte-o como uma Ranhura simples); "a loop width of ... leaves the channel" (a largura de laço sai do canal); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (o passo à frente deixa faixas que a ferramenta não consegue alcançar: a regra das cristas é atendida com passos até o máximo informado para esta ferramenta e este canal; em um canal muito largo, nenhum passo à frente atende, e uma ferramenta maior, ou um Pocket ou um Adaptive, faz o corte); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (o microlevantamento faria o retorno em avanço acima do plano de distância de segurança; use o retorno com retirada para subir mais).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Ainda não há caso no catálogo.
 
 A largura do contradesmolde é medida no ponto mais largo da fresa: a borda de uma fresa para ranhura em T ou para rasgo de chaveta, o canto da ponta de uma fresa rabo de andorinha, o equador de uma fresa pirulito. O primeiro passe percorre a linha de centro. Cada par de passes depois dele alarga o contradesmolde no valor do passo lateral.
 
+**O maior passo lateral.** O Contradesmolde de ranhura recusa um passo lateral que deixe uma faixa entre dois passes. Uma fresa para ranhura em T ou para rasgo de chaveta limpa a parte plana no seu fundo: o diâmetro da cabeça menos dois raios de canto, de modo que uma fresa de 10 mm com raio de canto de 1 mm aceita no máximo 8 mm. Uma fresa rabo de andorinha limpa a extremidade estreita da sua cabeça: uma rabo de andorinha de 20 mm e 60 graus, com uma cabeça de 5 mm de altura, aceita no máximo 14.226 mm. Uma fresa pirulito aceita no máximo o diâmetro da sua esfera; a esfera deixa cristas no fundo, e uma nota as cita quando são altas. Uma ranhura estreita demais para que sobre uma faixa aceita qualquer passo lateral.
+
 A aproximação de entrada é a distância a partir de A, recuando ao longo da linha da ranhura, até o ponto em que a fresa desce e sobe. Coloque esse ponto fora da matéria-prima ou em um bolsão que uma operação anterior tenha cortado.
 
 Corte primeiro a ranhura para o pescoço, com uma operação Ranhura, e informe a largura dela como a largura da ranhura do pescoço. Um rabo de andorinha ou um rasgo de chaveta aberto em cima não precisa de ranhura para o pescoço.
 
 **Verificações que retêm o pós-processamento:** um movimento em Z enquanto há material na cabeça da fresa ou sobre ela ("moves the undercut cutter in Z with material in or over its head"); o pescoço ou o porta-ferramenta em material acima da cabeça ("shank/ holder ... collides with the uncut stock", ou seja, o encabadouro ou o porta-ferramenta colide com a matéria-prima não cortada), que é o resultado de uma ranhura para o pescoço ausente ou estreita demais; a cabeça ou o pescoço dentro da peça.
 
-**Recusas comuns:** "entry slot ... mm is too narrow for the ... mm cutter neck" (a ranhura de entrada é estreita demais para o pescoço da fresa); "undercut width ... mm is narrower than the ... mm cutter head" (a largura do contradesmolde é menor que a cabeça da fresa); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (o Contradesmolde de ranhura corta com uma fresa para ranhura em T, para rasgo de chaveta, rabo de andorinha ou pirulito).
+**Recusas comuns:** "entry slot ... mm is too narrow for the ... mm cutter neck" (a ranhura de entrada é estreita demais para o pescoço da fresa); "undercut width ... mm is narrower than the ... mm cutter head" (a largura do contradesmolde é menor que a cabeça da fresa); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (o passo lateral deixa faixas que a ferramenta não alcança; há um valor máximo para esta ferramenta); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (o Contradesmolde de ranhura faz o corte com uma fresa para ranhura em T, para rasgo de chaveta, rabo de andorinha ou pirulito).
 
 **Simulação:** a vista da matéria-prima remove a forma real da cabeça e do pescoço, de modo que o contradesmolde aparece sob o seu teto. A verificação do programa executada antes de um pós-processamento lê a matéria-prima por cima e deixa a matéria-prima de um contradesmolde como estava; em vez disso, são as verificações acima que avaliam o contradesmolde.
 
@@ -586,7 +595,9 @@ A linha central é o **eixo medial**: os centros dos círculos que cabem dentro 
 
 Onde a forma é mais larga que o cone na profundidade máxima, a ponta para em Bottom Z. A limpeza plana então faz o corte desse fundo, deixando-o plano, com o passo lateral no fundo; com ela desativada, os locais largos mantêm o material que o cone não alcança.
 
-**Recusas comuns:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (o V-Carve faz o corte com o cone de uma fresa em V e precisa de uma fresa de chanfrar); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (o canelado do cone é mais curto que a profundidade máxima deste V-Carve); "V-Carve needs Top of Part Z: set the height" (o V-Carve precisa do Z do topo da peça: defina a altura).
+**O maior passo lateral no fundo.** A limpeza do fundo recusa um passo lateral no fundo que possa deixar uma nervura com a profundidade total. O limite é a metade da largura que o cone corta na profundidade máxima: uma fresa em V de 90 graus a 2 mm de profundidade aceita no máximo 1.990 mm. A ponta viva deixa pequenas cristas a cada passo lateral; uma nota as cita quando são altas.
+
+**Recusas comuns:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (o V-Carve faz o corte com o cone de uma fresa em V e precisa de uma fresa de chanfrar); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (o canal do cone é mais curto que a profundidade máxima deste V-Carve); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (o passo lateral no fundo deixa faixas que a ferramenta não alcança; a mensagem informa o máximo para esta gravação); "V-Carve needs Top of Part Z: set the height" (o V-Carve precisa do Z do topo da peça: defina a altura).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +607,7 @@ Onde a forma é mais larga que o cone na profundidade máxima, a ponta para em B
 **Casos de exemplo**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Vista de seção do cone da ferramenta de chanfro apoiado ao longo da face do chanfro.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +679,8 @@ Em um passe fechado a partir de um modelo, o chanfro 2D grava arcos com interpol
 
 Uma operação Circular plana corta todos os anéis de um nível em um único percurso na profundidade, com uma entrada para cada nível, no primeiro anel da ordem definida em **Pass starts at**. A ligação de um anel ao seguinte é um avanço radial no plano de corte, comprovadamente livre pela regra dos anéis; por isso, a ferramenta não sobe nem entra novamente a cada anel. Uma ligação cuja liberdade não possa ser comprovada é feita com levantamento, e uma nota na trajetória informa o motivo. Os raios dos anéis e os arcos de cada anel não mudam.
 
+Uma operação Circular plana usa um ponto inicial e um ponto de saída (a aba Geometry ou um clique na janela de visualização). Cada ponto é lido como um raio que parte do centro do círculo; apenas o seu X e o seu Y contam. O primeiro anel da ordem de **Pass starts at** começa no raio inicial, e cada anel seguinte começa no raio oposto. No último nível, o último anel corta uma volta completa e depois continua, no sentido de corte, até o raio de saída. Um ponto no centro, fora do círculo, em uma Circular de abóbada ou em uma Circular inclinada é recusado com uma mensagem que o cita pelo nome. Sem nenhum ponto definido, a trajetória não muda.
+
 Com uma saída do contorno **Perpendicular**, o último anel de cada nível deixa a parede no avanço de corte, em linha reta em direção ao meio do círculo, antes que a ferramenta suba. Um anel pequeno demais para o movimento de saída não tem espaço para sair lateralmente: nesse caso, a ferramenta sobe em avanço, reto para cima, saindo do próprio corte, e a trajetória informa isso. Sem saída do contorno definida, a trajetória não muda.
 
 Uma ligação com levantamento volta a descer pela rampa ou hélice que você escolheu. Onde isso não é possível, a ferramenta mergulha. Se esse mergulho entrar em uma coluna que nenhum corte anterior tenha liberado, a trajetória avisa com `EntryStandIn` (contando cada mergulho desse tipo), e a nota diz "plunged into material at the plunge feed" (mergulhou no material com o avanço de mergulho). O aviso é apenas informativo: o pós-processamento não é bloqueado. Uma ferramenta que não corta pelo centro nunca recebe esse mergulho; suas ligações com levantamento voltam a descer por uma hélice. Um centro que esteja fora da grade de mícrons por uma fração de mícron tem seus anéis ligados no plano como qualquer outro.
@@ -707,6 +721,7 @@ Um fundo **Vault** mantém a ordem anel por anel: cada anel tem sua própria seq
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Vista lateral de um curso de furação axial e da retirada.](../../../operation-paths.svg#Drill)
@@ -797,4 +812,4 @@ Exemplo: um rebaixamento M6, Ø11 x 7 de profundidade, com uma fresa de topo ret
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).

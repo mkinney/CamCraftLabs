@@ -127,6 +127,21 @@ Score 90.
 }
 
 #[test]
+fn a_closing_block_shows_after_the_findings() {
+    let of = |list: &[Finding]| {
+        let mut r = ShopReport::new("T", "p", "v", vec![], list, &[]);
+        r.add_closing("Open", vec!["Is it\nso?".into()]);
+        r.to_markdown()
+    };
+    let none = of(&[]);
+    let end = "No findings.\n\n## Open\n\n- Is it so?\n";
+    assert!(none.ends_with(end), "{none}");
+    let one = of(&[finding("F", Severity::Note, Some("Nothing to do."))]);
+    let end = "   - Fix: Nothing to do.\n\n## Open\n\n- Is it so?\n";
+    assert!(one.ends_with(end), "{one}");
+}
+
+#[test]
 fn a_part_with_no_findings_says_so() {
     let md = ShopReport::new(
         "Machinability",
