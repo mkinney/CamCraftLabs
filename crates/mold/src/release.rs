@@ -11,6 +11,9 @@
 //! a rounded end that is tangent to an outside cylinder along the way out (CamCraftLabs#1064).
 //! Where the exact surface is known, a triangle leans only where that surface does: the torus of a
 //! rounded end that is tangent to an outside cylinder ([`crate::round_end`], CamCraftLabs#1169).
+//! A ray that leaves the part through such a torus meets its rim chords from inside when the
+//! sample sits on the chord sliver of a narrow ring over the rounding; those chords do not hold
+//! either (CamCraftLabs#1231).
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
 use crate::round_end::rounds;
@@ -176,9 +179,8 @@ impl<'a> Release<'a> {
     /// that runs along `out`: that is the chord of its rim (CamCraftLabs#1169).
     fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
         let leans = |n: V| dot(n, out) < -least;
-        let chord = |all: &Vec<V>| all.iter().all(|m| dot(*m, out) >= -ALONG);
         leans(n)
-            && !self.exact.get(&(id, bits(n))).is_some_and(chord)
+            && !self.chord(id, n, out)
             && (leans(f.normal)
                 || f.kind != "plane"
                     && (self.steep(f, id, n, out)
@@ -186,6 +188,16 @@ impl<'a> Release<'a> {
                             .smooth
                             .get(&(id, bits(n)))
                             .is_none_or(|m| leans(unit(*m)))))
+    }
+
+    /// True when the exact round of face `id` at normal `n` ([`Self::exact`]) nowhere leans
+    /// against `out` by more than a face that runs along it: a triangle with that mesh normal
+    /// leans only by the chord of its rim, and neither the facing test nor a ray holds it
+    /// (CamCraftLabs#1169).
+    fn chord(&self, id: usize, n: V, out: V) -> bool {
+        self.exact
+            .get(&(id, bits(n)))
+            .is_some_and(|all| all.iter().all(|m| dot(*m, out) >= -ALONG))
     }
 
     /// True when triangle `tri` of another face than `f`, which faces against `out`, is only the
@@ -214,8 +226,11 @@ impl<'a> Release<'a> {
     /// that runs along it: a wall of 1 degree is met here, close by) or is at least the sampling
     /// spacing away, and is stepped past otherwise; a face that runs along `out` never holds its
     /// own points. A triangle of another face blocks when it faces against `out`: one that faces
-    /// along it is met from behind, by a ray that starts inside a chord. The one exception is
-    /// [`Self::tangent_noise`].
+    /// along it is met from behind, by a ray that starts inside a chord. Two exceptions are the
+    /// mesh, not the part: [`Self::tangent_noise`], and a triangle of a known round whose exact
+    /// surface nowhere leans against `out` ([`Self::chord`]): a ray from a sample of a narrow
+    /// ring runs a chord sliver over the rounding below and meets its rim chords from inside
+    /// (CamCraftLabs#1231).
     fn blocked(&self, o: V, out: V, f: &Face, id: usize) -> bool {
         let along = runs_along(f, out);
         let (mut from, mut walked) = (o, 0.0);
@@ -229,7 +244,9 @@ impl<'a> Release<'a> {
             let holds = if tri.face == id {
                 !along && (walked + t >= self.spacing || self.against(f, id, tri.n, out, ALONG))
             } else {
-                dot(tri.n, out) < 0.0 && !(along && self.tangent_noise(f, tri, out))
+                dot(tri.n, out) < 0.0
+                    && !(along && self.tangent_noise(f, tri, out))
+                    && !self.chord(tri.face, tri.n, out)
             };
             if holds {
                 return true;
