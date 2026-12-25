@@ -48,10 +48,9 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// Behind a taper the part may be thicker across than END_SECTION: the plate runs on that way under
 /// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177), but
 /// not when it only leads to the thinner tip of a low rim (`rises`, CamCraftLabs#1183).
-/// The section alone does not make a region the width of a rim a wall either: on the foot ring of
-/// a cup the section under the ball is the width of the ring's foot, where the measures are of its
-/// thinner tip, and the region is of narrow skins that stand out of the part (`is_rim_width`,
-/// CamCraftLabs#1230).
+/// Nor does the section make the width of a low foot ring under a cup a wall: from the inner side of the
+/// ring the ball lies under the floor, short of the wall of the cup, and the section there is the
+/// height of the ring and the floor (`rises::is_foot_ring`, CamCraftLabs#1230).
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
@@ -63,8 +62,9 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
     let most = region.iter().map(|r| r.1).fold(0.0, f64::max);
     let round = Round::new(region.iter().map(|r| f.samples[r.0].p), most / 2.0);
     let in_region = member(f.samples.len(), region);
-    // Asked only where the section is too thick, and once.
+    // Each asked only where the section needs it, and once.
     let tapered = OnceCell::new();
+    let ring = OnceCell::new();
     (0..f.samples.len())
         .filter(|&j| f.ball[j] >= FILLS * least && !in_region[j] && round.holds(f.samples[j].p))
         .any(|j| {
@@ -84,19 +84,11 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
                 // then the long side of a block, and not much thicker, as under a low rim.
                 let section = least_across(p, c, s.n);
                 section >= (1.0 - LIKE_SHARE) * t
-                    && ((section <= END_SECTION * t && !is_rim_width(region, pairs))
+                    && ((section <= END_SECTION * t
+                        && !*ring.get_or_init(|| rises::is_foot_ring(p, region, pairs)))
                         || *tapered.get_or_init(|| rises::rises_to(p, region, least, pairs)))
             }
         })
-}
-
-/// True when the region is the width of a rim: every measure of it is of a skin that is narrower
-/// than the nominal wall and stands out of the part (`taper::Pairs::narrow`, CamCraftLabs#1068).
-/// The end of a plate is not such a region: its skins are as wide as the end is thick. The tip of
-/// a low foot ring is: the ring stands out of the part beside the floor, and the skin of its side
-/// is narrower than the wall, so every measure of the tip band is of such a skin (CamCraftLabs#1230).
-fn is_rim_width(region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
-    !region.is_empty() && region.iter().all(|r| pairs.narrow[r.0])
 }
 
 /// The length of the part through `c` along `n`, from skin to skin.
