@@ -12,6 +12,16 @@
     {
       "fix": "Make the part another way: bent from sheet, welded from plates, or split into simpler parts that are joined.",
       "trade_off": "Another process, and joints or bends that the design must allow."
+    },
+    {
+      "fix": "Make the thin post as its own piece: drill a hole in its place, and press in a ground pin.",
+      "trade_off": "One more part, and a joint that can come loose: give the fit, and how deep the pin sits, on the drawing.",
+      "when": "own_pin"
+    },
+    {
+      "fix": "Make the tall block as its own piece, and screw or press it onto the rest.",
+      "trade_off": "One more part, and a joint that can come loose or sit a little out of place.",
+      "when": "own_block"
     }
   ]
 }

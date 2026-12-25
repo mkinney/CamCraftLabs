@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "Другой процесс, и метка может быть менее долговечной.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "Сохраните ширину и спланируйте микроконцевую фрезу или гравировальный инструмент V-формы с небольшой глубиной.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "Специальный инструмент, высокая частота вращения шпинделя и медленные подачи; глубина мала.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "Сделайте тонкий штырь отдельной деталью: просверлите на его месте отверстие и запрессуйте шлифованный штифт.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "Ещё одна деталь и соединение, которое может ослабнуть: укажите на чертеже посадку и глубину запрессовки штифта.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "Сделайте ширину элемента не меньше диаметра наименьшего инструмента (он вдвое больше наименьшего радиуса инструмента в настройках).",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "Вид или посадка элемента меняются.",
   "machinability.rule.MACH-SMALL-FEATURE.title": "Элемент уже самого маленького инструмента",
@@ -162,6 +164,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "Другой станок и выше цена.",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "Раскройте элемент так, чтобы прямой траектории инструмента доставало до него с одного из направлений (сквозной паз или наклон).",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "Форма детали меняется.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "Сделайте тонкий штырь отдельной деталью: просверлите на его месте отверстие и запрессуйте шлифованный штифт.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "Ещё одна деталь и соединение, которое может ослабнуть: укажите на чертеже посадку и глубину запрессовки штифта.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "Разделите деталь на две части, которые соединяют после обработки.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "Шаг сборки и линия стыка.",
   "machinability.rule.MACH-UNDERCUT.title": "Грань, до которой не достаёт инструмент",
@@ -170,6 +174,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "Специальная форма заготовки или поставщик для неё.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "Сделайте деталь другим способом: гнутую из листа, сваренную из плит или разделив на более простые части, которые соединяют.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "Другой процесс, и стыки или гибы, которые конструкция должна допускать.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "Сделайте тонкий штырь отдельной деталью: просверлите на его месте отверстие и запрессуйте шлифованный штифт.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "Ещё одна деталь и соединение, которое может ослабнуть: укажите на чертеже посадку и глубину запрессовки штифта.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "Сделайте высокий блок отдельной деталью и привинтите или напрессуйте его на остальное.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "Ещё одна деталь и соединение, которое может ослабнуть или сесть с небольшим смещением.",
   "machinability.rule.MACH-WASTE.title": "Большая часть блока становится стружкой",
   "machinability.rule.MACH-WASTE.why": "Фрезерованная деталь вырезается из блока не меньше её ограничивающего короба. Когда деталь занимает лишь малую долю этого блока, почти весь материал покупается, а потом срезается: долгое черновое время, износ инструмента и стружка, которую нужно убрать. Замечание сравнивает объём детали с её ограничивающим коробом и появляется ниже 15 %."
 }
