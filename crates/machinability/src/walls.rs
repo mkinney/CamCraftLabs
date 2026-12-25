@@ -239,9 +239,9 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 
 /// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
 /// floor that have a wall on both sides, the narrower one: depth over width, the width, the depth
-/// (the lower wall) and the two wall faces. Each direction starts square to `d`, then follows the
-/// wall the ray hits when that wall is a plane, so a pocket turned in its plate is measured across
-/// its own walls and not along a slanted line (CamCraftLabs#1253). `frame` is [`Brep::frame`].
+/// (the lower wall) and the two wall faces. Each direction starts square to `d` and then follows
+/// the plane walls that it hits on both sides ([`follow`]), so a pocket turned in its plate is
+/// measured across its own walls (CamCraftLabs#1253). `frame` is [`Brep::frame`].
 pub fn across(
     brep: &Brep,
     frame: Option<V>,
@@ -261,27 +261,10 @@ pub fn across(
     let o = add(p, scale(d, 0.05));
     let mut best: Option<(f64, f64, f64, [usize; 2])> = None;
     for axis in [u, v] {
-        let Some((width, depth, walls, n)) = measure(mesh, o, axis, d) else {
+        let Some(start) = measure(mesh, o, axis, d) else {
             continue;
         };
-        // A plane wall gives the direction across the pocket, square to the wall itself and not
-        // to the sides of the part: the width of a turned pocket is its own width
-        // (CamCraftLabs#1253). A curved wall keeps the measure along the axis: the chord at the
-        // probe is the width of a round floor. When the wall gives no direction square to the
-        // floor, or the ray along it finds no wall, the measure along the axis stands.
-        let square = unit(sub(n, scale(d, dot(n, d))));
-        let planar = walls
-            .first()
-            .is_some_and(|&w| brep.faces.get(w).is_some_and(|f| f.kind == "plane"));
-        let refined = if len(square) > 1e-9 && planar {
-            measure(mesh, o, square, d)
-        } else {
-            None
-        };
-        let (width, depth, walls) = match refined {
-            Some((w, dp, ws, _)) => (w, dp, ws),
-            None => (width, depth, walls),
-        };
+        let (width, depth, walls, _) = follow(brep, mesh, o, d, start);
         if width > 1e-6 && best.is_none_or(|w| width < w.1) {
             best = Some((depth / width, width, depth, walls));
         }
@@ -289,12 +272,43 @@ pub fn across(
     best
 }
 
-/// The width across the floor from `o` along ±`dir`: the distance to the two walls, the depth
-/// (the lower wall), the two wall faces, and the normal of the wall in front of `o`.
-fn measure(mesh: &Mesh, o: V, dir: V, d: V) -> Option<(f64, f64, [usize; 2], V)> {
+/// The width, the depth (the lower wall), the two wall faces and their normals.
+type Span = (f64, f64, [usize; 2], [V; 2]);
+
+/// The narrowest span from `o` square to a plane wall that `start` hits, on either side
+/// (CamCraftLabs#1253). One side is not enough: a ray can leave a slot through its open end and
+/// hit a wall that lies along it, and only one of two walls may be a plane. `start` itself counts
+/// when no wall hit is a plane (on a round floor the chord at the probe is the width), and when
+/// each of them is shorter than half of `start`: a tooth on a wall is not the wall. It does not
+/// count beside a longer wall, because a chord over the corner of a pocket is too narrow.
+fn follow(brep: &Brep, mesh: &Mesh, o: V, d: V, start: Span) -> Span {
+    let mut best: Option<Span> = None;
+    let mut long = false;
+    // The normals point into the pocket: `side` keeps the two walls in the order of `start`.
+    for ((&w, n), side) in start.2.iter().zip(start.3).zip([-1.0, 1.0]) {
+        let square = scale(unit(sub(n, scale(d, dot(n, d)))), side);
+        let Some(f) = brep.faces.get(w).filter(|f| f.kind == "plane") else {
+            continue;
+        };
+        if len(square) < 1e-9 {
+            continue;
+        }
+        let Some(span) = measure(mesh, o, square, d) else {
+            continue;
+        };
+        long |= 2.0 * brep.extent(f, cross(d, square)) >= start.0;
+        if best.is_none_or(|b| span.0 < b.0) {
+            best = Some(span);
+        }
+    }
+    best.filter(|b| long || b.0 < start.0).unwrap_or(start)
+}
+
+/// The span across the floor from `o` along ±`dir`.
+fn measure(mesh: &Mesh, o: V, dir: V, d: V) -> Option<Span> {
     let a = wall(mesh, o, dir, d)?;
     let b = wall(mesh, o, scale(dir, -1.0), d)?;
-    Some((a.0 + b.0, a.1.min(b.1), [a.2, b.2], a.3))
+    Some((a.0 + b.0, a.1.min(b.1), [a.2, b.2], [a.3, b.3]))
 }
 
 /// Distance from `o` to the wall along `dir`, the height of that wall along `up`, the wall face

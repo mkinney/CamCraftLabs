@@ -9,7 +9,7 @@ mod parts;
 
 use machinability::access;
 use machinability::brep::Brep;
-use machinability::geom::Mesh;
+use machinability::geom::{Mesh, cross, dot, sub, unit};
 use machinability::walls::{self, Floor};
 use machinability::{Analysis, Settings, analyze};
 use parts::{disc_with_flat_and_slot, plate_with_pocket};
@@ -173,5 +173,23 @@ fn a_slot_in_a_disc_keeps_its_width_and_deep_narrow_however_the_flat_lies() {
             "flat {flat}: the finding says {}",
             deep_narrow[0].what
         );
+    }
+}
+
+/// The builders turn as they say: at 0 degrees the slot lies along X, and every plane face, the
+/// flat of the disc too, has the normal of its own triangles.
+#[test]
+fn the_parts_of_these_tests_are_built_as_they_say() {
+    let slot = plate_with_pocket(0.0, 30.0, 3.0, 14.0, 20.0);
+    let floor = &slot.faces[6];
+    assert!((slot.extent(floor, [1.0, 0.0, 0.0]) - 30.0).abs() < 1e-9);
+    let turned = [0.0, 20.0, 30.0, 45.0].map(|t| plate_with_pocket(t, 30.0, 3.0, 14.0, 20.0));
+    let discs = [0.0, 30.0, 45.0, 60.0].map(disc_with_flat_and_slot);
+    for b in turned.iter().chain(&discs) {
+        for f in b.faces.iter().filter(|f| f.kind == "plane") {
+            let [p, q, r] = f.triangles[0].map(|i| f.vertices[i]);
+            let n = unit(cross(sub(q, p), sub(r, p)));
+            assert!(dot(n, f.normal) > 0.9999, "face {}: {n:?}", f.id);
+        }
     }
 }

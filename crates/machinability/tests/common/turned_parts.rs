@@ -75,7 +75,7 @@ fn edge(faces: [usize; 2], a: V, b: V) -> Edge {
 /// The corners of a rectangle `long` by `wide` about the origin, its long side along X, turned
 /// `turn` degrees counterclockwise.
 fn rect_corners(long: f64, wide: f64, turn: f64) -> Vec<P> {
-    let (c, s) = turn.to_radians().sin_cos();
+    let (s, c) = turn.to_radians().sin_cos();
     let (h, w) = (long / 2.0, wide / 2.0);
     [[-h, -w], [h, -w], [h, w], [-h, w]]
         .map(|p| [c * p[0] - s * p[1], s * p[0] + c * p[1]])
@@ -245,7 +245,7 @@ pub fn disc_with_flat_and_slot(flat_deg: f64) -> Brep {
     // The flat: the chord between the ends of the arc, the normal out along the flat's angle.
     let (end, start) = (up(outline[n - 1], 0.0), up(outline[0], 0.0));
     let (end_h, start_h) = (up(outline[n - 1], h), up(outline[0], h));
-    let (c, s) = flat_deg.to_radians().sin_cos();
+    let (s, c) = flat_deg.to_radians().sin_cos();
 
     // The top: the outline less the slot, in four convex bands (north, south, east, west).
     let bands = [
