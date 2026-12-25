@@ -7,6 +7,8 @@
 
 #[path = "common/cuts.rs"]
 mod cuts;
+#[path = "common/open_slots.rs"]
+mod open_slots;
 #[path = "common/plates.rs"]
 mod plates;
 #[path = "common/shapes.rs"]
@@ -14,9 +16,10 @@ mod shapes;
 #[path = "common/turned.rs"]
 mod turned;
 
-use cuts::{chamfered, two_points, with_hole, with_slot};
+use cuts::{chamfered, hole_in, slotted, two_points, with_hole, with_slot};
 use machinability::geom::V;
 use machinability::plan::Hold;
+use open_slots::ears;
 use plates::{gusset, plate, pointed, polygon};
 use shapes::P;
 use turned::{compare, has, rated, signature};
@@ -216,7 +219,7 @@ fn the_plates_with_45_degree_sides_keep_their_hole_and_slot() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// The convex `outline` turned so that its side `k` is the first one, along X and looking to -Y, as
+/// The `outline` turned so that its side `k` is the first one, along X and looking to -Y, as
 /// `with_hole` expects.
 fn from_side(outline: &[P], k: usize) -> Vec<P> {
     let n = outline.len();
@@ -233,7 +236,8 @@ fn from_side(outline: &[P], k: usize) -> Vec<P> {
 /// A corner cut is an outer wall too, but a hole square to it needs the part tilted: the part keeps
 /// the direction of its long sides, and the hole keeps its odd angle at every turn. One cut, a cut
 /// at 20 degrees, two cuts beside each other, two opposite each other, and four, up to the size
-/// where the cuts are longer than the short sides that are left (CamCraftLabs#1255).
+/// where the cuts are longer than the short sides that are left, also with an open slot in the sides
+/// (CamCraftLabs#1255).
 #[test]
 fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
     let along = [[0.0, 0.0, 1.0], [0.0, -1.0, 0.0]];
@@ -261,6 +265,10 @@ fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
         ]
     };
     let four = |c: f64| chamfered(100.0, 80.0, [c; 4]);
+    let square = || chamfered(100.0, 100.0, [20.0; 4]);
+    // The sides of `chamfered` that are not cuts, the two along X first.
+    let all = [0, 4, 2, 6];
+    let slots = |o: Vec<P>, sides: &[usize], deep: f64| slotted(&o, sides, 10.0, deep);
     let mut fails = Vec::new();
     for (name, outline, deg_off) in [
         ("one cut", one(30.0, 30.0), "45.0 deg"),
@@ -270,9 +278,18 @@ fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
         ("two opposite cuts", apart(30.0), "45.0 deg"),
         ("four cuts", four(20.0), "45.0 deg"),
         ("four large cuts", four(25.0), "45.0 deg"),
-        ("a square", chamfered(100.0, 100.0, [20.0; 4]), "45.0 deg"),
+        ("a square", square(), "45.0 deg"),
+        // A slot leaves each side in two faces, both shorter than a cut: they count together.
+        ("slots all round", slots(square(), &all, 12.0), "45.0 deg"),
+        ("slots, 100 x 80", slots(four(25.0), &all, 8.0), "45.0 deg"),
+        (
+            "slots, long sides",
+            slots(four(26.0), &all[..2], 8.0),
+            "45.0 deg",
+        ),
     ] {
-        let b = with_hole(&from_side(&outline, outline.len() - 1), 8.0, 15.0);
+        let outline = from_side(&outline, outline.len() - 1);
+        let b = hole_in(&outline, &ears(&outline), 8.0, 15.0);
         for directions in [&along[..1], &along[..]] {
             let base = signature(&rated(&b, directions, 0.0));
             for deg in TURNS {

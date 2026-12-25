@@ -211,7 +211,7 @@ struct Block {
     sides: usize,
     /// All the walls together.
     total: f64,
-    /// The most that two walls have opposite each other, where a vise can close on them.
+    /// The most that two sides have opposite each other, where a vise can close on them.
     pair: f64,
 }
 
@@ -228,10 +228,11 @@ impl Block {
         }
         // A wall shares all of itself with itself.
         let total = walls.iter().flatten().map(|f| boxed(f, f)).sum();
-        let pairs = (0..2).flat_map(|k| {
+        // A side may be in several faces, as in `gripped`: a slot must not make it look small.
+        let pairs = (0..2).map(|k| {
             let other = &walls[k + 2];
-            let shared = |a: &&Face| other.iter().map(|b| boxed(a, b)).fold(0.0, f64::max);
-            walls[k].iter().map(shared).collect::<Vec<f64>>()
+            let shared = |a: &&Face| other.iter().map(|b| boxed(a, b)).sum::<f64>();
+            walls[k].iter().map(shared).sum::<f64>()
         });
         Block {
             sides: walls.iter().filter(|w| !w.is_empty()).count(),

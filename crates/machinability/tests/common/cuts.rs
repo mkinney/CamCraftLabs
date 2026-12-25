@@ -39,6 +39,25 @@ pub fn chamfered(x: f64, y: f64, c: [f64; 4]) -> Vec<P> {
     ]
 }
 
+/// The outline with an open slot `wide` wide and `deep` deep in the middle of each of its `sides`.
+pub fn slotted(outline: &[P], sides: &[usize], wide: f64, deep: f64) -> Vec<P> {
+    let mut out = Vec::new();
+    for (k, a) in outline.iter().enumerate() {
+        out.push(*a);
+        if sides.contains(&k) {
+            let b = outline[(k + 1) % outline.len()];
+            let (x, y) = (b[0] - a[0], b[1] - a[1]);
+            let long = x.hypot(y);
+            let (x, y) = (x / long, y / long);
+            // `u` along the side from its start, `v` into the plate.
+            let at = |u: f64, v: f64| [a[0] + u * x - v * y, a[1] + u * y + v * x];
+            let (from, to) = ((long - wide) / 2.0, (long + wide) / 2.0);
+            out.extend([at(from, 0.0), at(from, deep), at(to, deep), at(to, 0.0)]);
+        }
+    }
+    out
+}
+
 /// The part of a convex polygon where `n . p` is at least `least`.
 fn clip(p: &[P], n: P, least: f64) -> Vec<P> {
     let over = |q: P| n[0] * q[0] + n[1] * q[1] - least;
@@ -80,14 +99,20 @@ pub fn with_slot(outline: &[P], (lo, hi): (P, P), deep: f64) -> Brep {
 /// A plate 20 thick with the convex `outline`, its first side along X and looking to -Y, and a blind
 /// hole of diameter `d` in the middle of that side, `deep` deep and square to it.
 pub fn with_hole(outline: &[P], d: f64, deep: f64) -> Brep {
+    hole_in(outline, &[outline.to_vec()], d, deep)
+}
+
+/// The same for an outline that need not be convex; `pieces` are the convex pieces of its area.
+pub fn hole_in(outline: &[P], pieces: &[Vec<P>], d: f64, deep: f64) -> Brep {
     let (a, b) = (outline[0], outline[1]);
     let (mid, half) = ((a[0] + b[0]) / 2.0, (b[0] - a[0]) / 2.0);
     // A point of the side: `u` along X from its middle, `v` up from half its height, `w` into it.
     let at = |[u, v]: P, w: f64| -> V { [mid + u, a[1] + w, HIGH / 2.0 + v] };
     let flat = |p: &[P], w: f64| -> Vec<V> { p.iter().map(|q| at(*q, w)).collect() };
     let mut s = Shape::default();
-    s.plane([0.0, 0.0, -1.0], vec![down(outline, 0.0)]);
-    s.plane(Z, vec![up(outline, HIGH)]);
+    let bottom = pieces.iter().map(|p| down(p, 0.0)).collect();
+    s.plane([0.0, 0.0, -1.0], bottom);
+    s.plane(Z, pieces.iter().map(|p| up(p, HIGH)).collect());
     for k in 1..outline.len() {
         let (p, q) = (outline[k], outline[(k + 1) % outline.len()]);
         let long = (q[0] - p[0]).hypot(q[1] - p[1]);

@@ -20,7 +20,8 @@ the frame follows: another outer wall lies opposite or square to it, and
 - where no two do, its walls together have at least 0.7 of the area of the walls along the frame
   (`LEG_SHARE`).
 
-The areas are those of the box round a wall, so the hole itself takes nothing away.
+The areas are those of the box round a wall, so the hole itself takes nothing away. All the faces of
+a side count together, so an open slot in a side does not make it look small beside a cut.
 
 **Why.** Both are the faults CamCraftLabs#1255 names, now that the part frame of CamCraftLabs#1217
 is merged. The kite of the issue has sides that lean 18.0 degrees off its long axis, further than
@@ -57,10 +58,15 @@ each other on the 100 x 80 plate have 0.27 at 25 mm and 0.54 at 39 mm.
 
 **What it can hide, and what it still reports.** A plate and its corner cuts pass into each other
 without a step: a square plate with two large opposite cuts is the plate with two points. So a hole
-in a cut that is nearly as large as the sides gets no note, and the bounds decide where. The
-other way, a gusset with its two tips cut off square has two small walls that face its legs; these
+in a cut that is nearly as large as the sides gets no note, and the bounds decide where. Two cuts
+that meet in a 90 degree point are such cuts: a plate 100 wide with a point and side walls up to
+about 50 mm long gets no note for a hole square to a side of the point, also where it is clearly
+held on its side walls. With short side walls the same outline is a gusset with its two tips cut
+off, held on its long side, and there the silence is right; the walls alone do not tell them apart.
+The other way, a gusset with its two tips cut off square has two small walls that face its legs; these
 share little area, so a hole in its leg can keep the note. So can one in a gusset whose cut is more
-than a third of the leg. A hole square to a side with a draft
+than a third of the leg. A regular polygon with an odd number of flats has no wall opposite or
+square to a flat, so a hole square to a flat keeps the note, as before this change. A hole square to a side with a draft
 keeps its note also: the wall is not upright, so the hole points up or down by the draft.
 
 **Dropped.** Skipping a hole square to any outer wall, or to any wall with a partner: see above.

@@ -124,7 +124,7 @@ fn with_hole(outer: &[P], hole: &[P]) -> Vec<P> {
 }
 
 /// The triangles of a polygon that need not be convex, counterclockwise.
-fn ears(line: &[P]) -> Vec<Vec<P>> {
+pub fn ears(line: &[P]) -> Vec<Vec<P>> {
     let turn = |a: P, b: P, c: P| (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     let mut left = line.to_vec();
     let mut out = Vec::new();
