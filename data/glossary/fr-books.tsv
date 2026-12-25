@@ -107,7 +107,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 69	gauge	measuring tool or fixed size check	fr	calibre	ROUTLEDGE-FTD-1994 p. 2257	high	confirms termbase; also: jauge
 69	gauge	measuring tool or fixed size check	fr	jauge	HAAS-FR-MILL-2023 p. 6	medium	sense: gauge instrument (pressure)
 70	land	narrow flat behind a cutting edge	fr	listel	WFT-2-2004 p. 131	high	termbase empty
-70	land	narrow flat behind a cutting edge	fr	saillie	ROUTLEDGE-FTD-1994 p. 2961	high	of drill
+70	land	narrow flat behind a cutting edge	fr	saillie	ROUTLEDGE-FTD-1994 p. 2961	low	of drill; was high until 2026-12-24 (CamCraftLabs#1244): listel has two publishers in fr-web.tsv
 71	lead-in	approach move that brings the tool onto the cut smoothly	fr	approche du contour	HEIDENHAIN-TNC320-FR-2014 p. 192	medium	third pass 2026-12-19
 72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	ROUTLEDGE-FTD-1994 p. 5318	high	termbase empty
 72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	WFT-2-2004 p. 127	high	taraud à entrée hélicoïdale
@@ -130,7 +130,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 85	infeed	how the tool steps into a thread or groove pass by pass	fr	avance en plongée	ROUTLEDGE-FTD-1994 p. 2710	high	differs from termbase: mise en position radiale
 86	view	one projection of the part on a drawing	fr	vue	FR-BARBEY-1979 p. 6	high	confirms termbase; also FR-GOUSSET-2012 p. 10 (vue de face)
 87	envelope	working volume of the machine	fr	zone de travail	HAAS-FR-MILL-2023 p. 17	medium	work area; termbase empty
-88	sketch	2D drawing on a plane that features are built from	fr	croquis	ROUTLEDGE-FTD-1994 p. 4917	high	also: esquisse (termbase)
+88	sketch	2D drawing on a plane that features are built from	fr	croquis	ROUTLEDGE-FTD-1994 p. 4917	low	also: esquisse (termbase); was high until 2026-12-24 (CamCraftLabs#1244): esquisse has two publishers in fr-web.tsv
 88	sketch	2D drawing on a plane that features are built from	fr	esquisse	FR-GOUSSET-2012 p. 2	medium	confirms termbase; design-stage sense
 89	axis	straight reference line, or a machine axis	fr	axe	HAAS-FR-MILL-2023 p. 18	medium	machine axes; confirms termbase
 89	axis	straight reference line, or a machine axis	fr	axe de symétrie	FR-BARBEY-1979 p. 85	medium	drawing sense
@@ -235,8 +235,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 165	tilt	tilting a rotary axis or the tool	fr	inclinaison	ROUTLEDGE-FTD-1994 p. 5463	low	camera tilt sense only
 166	radial	across the cutter axis (radial depth, stepover)	fr	radial	ROUTLEDGE-FTD-1994 p. 4359	high	MECH
 167	limits	maximum travel of the machine axes	fr	limites de course	HAAS-FR-LATHE-2023 p. 159	medium	also mill manual p. 186
-168	bend	curved fold in sheet metal	fr	cintrage	ROUTLEDGE-FTD-1994 p. 501	high	angle de cintrage (PROD ENG); also: pli
-168	bend	curved fold in sheet metal	fr	plier	ROUTLEDGE-FTD-1994 p. 502	high	verb; also: cintrer
+168	bend	curved fold in sheet metal	fr	cintrage	ROUTLEDGE-FTD-1994 p. 501	low	angle de cintrage (PROD ENG); also: pli; was high until 2026-12-24 (CamCraftLabs#1244): pli has two publishers in fr-web.tsv
+168	bend	curved fold in sheet metal	fr	plier	ROUTLEDGE-FTD-1994 p. 502	high	sense: the verb, to bend; the noun is pli (fr-web.tsv); also: cintrer
 169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire de l'outil	DPE-I2-2015 p. 253	high	confirms termbase
 169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire d'outil	HAAS-FR-MILL-2023 p. 101	medium	confirms termbase
 170	job	a set of setups and operations for one part	fr	tâche d'usinage	HAAS-FR-MILL-2023 p. 20	low	sense uncertain
@@ -274,7 +274,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 199	tool library	stored list of available tools with their data	fr	tableau d'outils	HAAS-FR-MILL-2023 p. 52	medium	tool table page
 201	chord	straight segment approximating an arc	fr	corde	ROUTLEDGE-FTD-1994 p. 927	high	confirms termbase
 202	construction line	helper line not used to build geometry	fr	ligne de construction	FR-BARBEY-1979 p. 17	high	confirms termbase; also FR-GOUSSET-2012 p. 29
-203	retract	moving the tool away (usually up) after a cut	fr	rétracter	HAAS-FR-LATHE-2023 p. 21	medium	tailstock retract; tool retract not confirmed
+203	retract	moving the tool away (usually up) after a cut	fr	rétracter	HAAS-FR-LATHE-2023 p. 21	low	tailstock retract; tool retract not confirmed; was medium until 2026-12-24 (CamCraftLabs#1244): retrait has two publishers in fr-web.tsv
 204	sheet metal	parts made by bending flat sheet	fr	tôle	ROUTLEDGE-FTD-1994 p. 4827	high	confirms termbase
 204	sheet metal	parts made by bending flat sheet	fr	tôlerie	FR-GOUSSET-2012 p. 41	medium	sheet-metal work
 205	groove	narrow recess cut around or into a part	fr	gorge	ROUTLEDGE-FTD-1994 p. 2364	high	confirms termbase; also: rainure
@@ -372,4 +372,4 @@ rank	term	meaning	language	native_term	source	confidence	note
 298	corner radius	small radius ground on the corner of an end mill or insert	fr	rayon d'angle	FR-COL-2010 p. 493	medium	confirms termbase
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	fr	fraisure	ROUTLEDGE-FTD-1994 p. 1199	high	confirms termbase
 300	deburr	removing burrs and sharp edges	fr	ébavurage	DPE-I2-2015 p. 6	high	confirms termbase (ébavurer)
-300	deburr	removing burrs and sharp edges	fr	bavures	FR-GUICHARD-2013 PDF p. 88	medium	removing drilling burrs
+300	deburr	removing burrs and sharp edges	fr	bavures	FR-GUICHARD-2013 PDF p. 88	low	removing drilling burrs; was medium until 2026-12-24 (CamCraftLabs#1244): ébavurer has two publishers in fr-web.tsv

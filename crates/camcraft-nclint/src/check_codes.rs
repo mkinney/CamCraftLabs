@@ -1,6 +1,8 @@
-//! The codes that each check of the rule data model names. Our own design (CamCraftLabs#440).
+//! The codes that each check of the rule data model names, and how a finding shows its code and
+//! its measured value. Our own design (CamCraftLabs#440).
 
 use crate::rules::{Check, When};
+use crate::token::{Block, Code};
 
 impl Check {
     /// Every list of codes in the check; each code must parse.
@@ -41,5 +43,40 @@ impl Check {
             Check::CycleReturnR { cycles } => cycles,
             _ => &[],
         }
+    }
+}
+
+/// The measured value and the limit of a check that compares a number.
+pub(crate) fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
+    match check {
+        Check::WordRange { word, min, max, .. } => {
+            let w = block.word(*word)?;
+            Some((w.raw.clone(), format!("{min}..{max}")))
+        }
+        Check::MaxPerBlock { letter, max } => {
+            let n = block.words.iter().filter(|w| w.letter == *letter).count();
+            Some((format!("{n} {letter} words"), format!("at most {max}")))
+        }
+        Check::ParamRange {
+            letter,
+            param,
+            min,
+            max,
+        } => {
+            let w = block
+                .words
+                .iter()
+                .find(|w| w.letter == *letter && w.param == Some(*param))?;
+            Some((w.raw.clone(), format!("{min}..{max}")))
+        }
+        _ => None,
+    }
+}
+
+pub(crate) fn show(c: Code) -> String {
+    if c.1 % 10 == 0 {
+        format!("{}{:02}", c.0, c.1 / 10)
+    } else {
+        format!("{}{:02}.{}", c.0, c.1 / 10, c.1 % 10)
     }
 }

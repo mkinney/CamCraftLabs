@@ -46,9 +46,13 @@ fn family_table_names_generated_rule_sets_that_load() {
 #[test]
 fn hand_written_rule_sets_are_retired_pointers() {
     let f = fam();
-    let sets = load_rule_sets(&hand_rules_dir(), &f).unwrap();
-    assert_eq!(sets.len(), f.rule_set_ids().len());
-    assert!(sets.values().all(|set| set.rules.is_empty()));
+    // A pointer has no rule: a run with it would pass every program, so it does not load.
+    for id in f.rule_set_ids() {
+        let text = std::fs::read_to_string(hand_rules_dir().join(format!("{id}.toml"))).unwrap();
+        assert!(text.contains("rule = []"), "{id}");
+        let e = RuleSet::from_toml(&text).unwrap_err();
+        assert!(e.contains("nothing would be checked"), "{id}: {e}");
+    }
 }
 
 #[test]

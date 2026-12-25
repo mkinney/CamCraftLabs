@@ -80,6 +80,19 @@ pub struct Stats {
 pub struct Output {
     pub findings: Vec<Finding>,
     pub stats: Stats,
+    /// Why the reader refused a line of the program, if it did: the findings
+    /// are of the moves before that line only.
+    pub refused: Option<String>,
+}
+
+impl Output {
+    /// The output of a program that was read to its end, or why it was not.
+    pub fn whole(self) -> Result<Self, Error> {
+        match self.refused {
+            Some(why) => Err(Error::Program(why)),
+            None => Ok(self),
+        }
+    }
 }
 
 /// Total pose samples for `lim`.
@@ -202,6 +215,7 @@ pub fn run(
             seconds: t0.elapsed().as_secs_f64(),
             coarsened: None,
         },
+        refused: None,
     })
 }
 

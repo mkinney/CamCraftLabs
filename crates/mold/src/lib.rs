@@ -154,6 +154,7 @@ pub mod stretch_cli;
 mod stretch_loops;
 mod stretch_opening;
 mod stretch_section;
+mod stretch_space;
 #[cfg(test)]
 mod tangent_round_tests;
 pub mod text;

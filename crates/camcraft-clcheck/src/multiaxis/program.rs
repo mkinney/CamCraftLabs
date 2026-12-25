@@ -3,11 +3,12 @@
 //! G20/G21, G90/G91, G17-G19, G93/G94, G43.4/G43.5 and `(OPERATION: ...)`
 //! comments) as waypoints: the program position and rotary angles after each
 //! block, with the state before it when that is known. Source: our own
-//! design; the word syntax is RS-274. Arcs and canned cycles are refused by
-//! name rather than guessed.
+//! design; the word syntax is RS-274. Arcs, canned cycles and every code that
+//! is not on the list here are refused by name rather than guessed.
 
 use super::kin::Kinematics;
 use crate::error::Error;
+use crate::guard::{self, Guard};
 use crate::nc::{split_comments, words};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -30,7 +31,23 @@ pub struct Waypoint {
     pub from: Option<State>,
 }
 
+/// Reads the whole program, or refuses it.
 pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
+    match read_until(text, kin) {
+        (out, None) => Ok(out),
+        (_, Some(refused)) => Err(refused),
+    }
+}
+
+/// Reads the program up to the line that is refused, if there is one, and says
+/// why that line is: the moves before it can still be checked.
+pub fn read_until(text: &str, kin: &Kinematics) -> (Vec<Waypoint>, Option<Error>) {
+    let mut out = Vec::new();
+    let refused = follow(text, kin, &mut out).err();
+    (out, refused)
+}
+
+fn follow(text: &str, kin: &Kinematics, out: &mut Vec<Waypoint>) -> Result<(), Error> {
     let n = kin.rotary.len();
     let mut st = Reader {
         pos: [None; 3],
@@ -42,10 +59,11 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
         tcp: true,
         unknown: true,
         g43_height: false,
+        guard: Guard::default(),
     };
-    let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
         let line = i + 1;
+        guard::line_end(raw).map_err(|e| Error::Program(format!("line {line}: {e}")))?;
         let (code, comments) = split_comments(raw);
         for c in &comments {
             if let Some(rest) = c.trim().strip_prefix("OPERATION:") {
@@ -62,7 +80,7 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
             out.push(p);
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 struct Reader {
@@ -79,6 +97,7 @@ struct Reader {
     unknown: bool,
     /// The last move was the `G00 G43 H Z` height; G43.4 must come next.
     g43_height: bool,
+    guard: Guard,
 }
 
 impl Reader {
@@ -87,6 +106,9 @@ impl Reader {
         words: &[(char, f64)],
         kin: &Kinematics,
     ) -> Result<Option<Waypoint>, Error> {
+        if !self.guard.block(words)? {
+            return Ok(None);
+        }
         let mut home = false;
         let mut here = None;
         for &(_, v) in words.iter().filter(|w| w.0 == 'G') {
@@ -97,7 +119,8 @@ impl Reader {
                         "arcs (G2/G3) are not supported by the multi-axis check".into(),
                     ));
                 }
-                170..=190 | 500 | 501 | 690 | 921 | 930 | 940 | 540..=590 => {}
+                170 | 180 | 190 | 400 | 500 | 501 | 540..=593 | 610 | 611 | 640 | 690 => {}
+                901 | 911 | 921 | 930 | 940 | 950 | 970 | 980 | 990 => {}
                 // G49 and plain G43 end tool centre point control; G43.4 and
                 // G43.5 start it.
                 490 | 430 => self.tcp = false,
@@ -125,13 +148,19 @@ impl Reader {
                         "G{v} changes the frame the words are read in and is not supported by the multi-axis check"
                     )));
                 }
-                _ => {}
+                _ => return Err(guard::unread(v)),
             }
         }
         let get = |c: char| words.iter().find(|w| w.0 == c).map(|w| w.1);
         let lin = [get('X'), get('Y'), get('Z')];
         let rot: Vec<Option<f64>> = kin.rotary.iter().map(|r| get(r.letter)).collect();
         let named = lin.iter().chain(rot.iter()).any(Option::is_some);
+        let mut axes = vec!['X', 'Y', 'Z'];
+        axes.extend(kin.rotary.iter().map(|r| r.letter));
+        // G28 and G30 have words of their own; G53 names a place.
+        if !home || words.contains(&('G', 53.0)) {
+            self.guard.words(words, &axes, false, named && !home)?;
+        }
         if home {
             self.g43_height = false;
             // A move to machine home: the axes named go to an unknown place.

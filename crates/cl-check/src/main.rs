@@ -1,11 +1,14 @@
 //! cl-check CLI: runs the gouge and stock checks of the cases in a cases
 //! file and writes the findings as JSON and text. Source: our own design.
 
+mod outcome;
+
 use std::process::ExitCode;
 
 use cl_check::case::CaseFile;
 use cl_check::report;
 use cl_check::run::{self, Options};
+use outcome::{Outcome, unread};
 
 const USAGE: &str =
     "usage: cl-check run --cases <cases.toml> --camcraft <checkout> --host <ssh-host|local>
@@ -40,13 +43,19 @@ cut-stock check (--no-sim skips it). The containers must be up
 (pilot/clcheck/containers.sh).
 Prints the brief report (the default), or with --format each finding in the
 shared form (what, why, severity, suggestions, rule id) as text, Markdown or
-JSON; --json also writes the JSON report. Exit status 1
-when there is a finding or an error.";
+JSON; --json also writes the JSON report.
+
+Exit status: 0 no finding, 1 a finding (for run and multiaxis-catalog also an
+error in a case), 2 a usage or data error, 3 no finding, but multiaxis or lathe
+did not check the program or a part of it: a line was refused (the moves before
+it are checked), no move was read, or an operation or a threading move was left
+out.";
 
 fn main() -> ExitCode {
     match real_main() {
-        Ok(true) => ExitCode::SUCCESS,
-        Ok(false) => ExitCode::from(1),
+        Ok(Outcome::Clean) => ExitCode::SUCCESS,
+        Ok(Outcome::Found) => ExitCode::from(1),
+        Ok(Outcome::Unchecked) => ExitCode::from(3),
         Err(e) => {
             eprintln!("cl-check: {e}");
             ExitCode::from(2)
@@ -55,7 +64,7 @@ fn main() -> ExitCode {
 }
 
 /// `cl-check multiaxis`: one case file, no containers.
-fn multiaxis(args: &[String]) -> Result<bool, String> {
+fn multiaxis(args: &[String]) -> Result<Outcome, String> {
     use cl_check::multiaxis::{case, check::Tolerances, report as ma};
     let (mut path, mut limit, mut format) = (None, 20usize, String::from("brief"));
     let mut it = args.iter();
@@ -78,8 +87,9 @@ fn multiaxis(args: &[String]) -> Result<bool, String> {
         }
     }
     let path = path.ok_or_else(|| USAGE.to_string())?;
+    let brief = format == "brief";
     let (c, out) = case::run_file(std::path::Path::new(&path)).map_err(|e| e.to_string())?;
-    if format == "brief" {
+    if brief {
         print!("{}", ma::text(&c.name, &out, limit));
     } else {
         let tol = Tolerances {
@@ -99,13 +109,14 @@ fn multiaxis(args: &[String]) -> Result<bool, String> {
             _ => println!("{}", findings::Report::new(all).to_json()?),
         }
     }
-    Ok(out.findings.is_empty())
+    let rest = unread(brief, &c.name, out.refused.as_deref(), out.stats.moves);
+    Ok(Outcome::clean_if(out.findings.is_empty()).and(rest))
 }
 
 /// `cl-check multiaxis-catalog`: CamCraft's own catalog cases, run through the
 /// multi-axis check with their part meshes, every finding triaged
 /// (CamCraftLabs#23, #95).
-fn multiaxis_catalog(args: &[String]) -> Result<bool, String> {
+fn multiaxis_catalog(args: &[String]) -> Result<Outcome, String> {
     use cl_check::multiaxis::{catalog, report as ma};
     let (mut cases, mut checkout, mut triage, mut limit) = (None, None, None, 20usize);
     let mut it = args.iter();
@@ -145,6 +156,8 @@ fn multiaxis_catalog(args: &[String]) -> Result<bool, String> {
             }
         };
         print!("{}", ma::text(&c.name, &out, limit));
+        let rest = unread(true, &c.name, out.refused.as_deref(), out.stats.moves);
+        ok &= rest == Outcome::Clean;
         match &tri {
             Some(t) => {
                 let (untriaged, stale) = t.split(&c.name, &out.findings);
@@ -171,11 +184,11 @@ fn multiaxis_catalog(args: &[String]) -> Result<bool, String> {
             None => ok &= out.findings.is_empty(),
         }
     }
-    Ok(ok)
+    Ok(Outcome::clean_if(ok))
 }
 
 /// `cl-check lathe`: one or more lathe case files, no containers.
-fn lathe(args: &[String]) -> Result<bool, String> {
+fn lathe(args: &[String]) -> Result<Outcome, String> {
     use cl_check::lathe::{case, report as lr};
     let (mut paths, mut camcraft, mut limit) = (Vec::new(), None, 20usize);
     let mut format = String::from("brief");
@@ -202,11 +215,15 @@ fn lathe(args: &[String]) -> Result<bool, String> {
     if paths.is_empty() {
         return Err(USAGE.into());
     }
-    let (mut all, mut clean) = (Vec::new(), true);
+    let (mut all, mut outcome) = (Vec::new(), Outcome::Clean);
+    let brief = format == "brief";
     for p in &paths {
         let (c, out) = case::run_file(std::path::Path::new(p), camcraft.as_deref())?;
-        clean &= out.findings.is_empty();
-        if format == "brief" {
+        outcome = outcome.and(Outcome::clean_if(out.findings.is_empty()));
+        if out.incomplete {
+            outcome = outcome.and(Outcome::Unchecked);
+        }
+        if brief {
             print!("{}", lr::text(&c.name, &out, limit, c.diameter));
         } else {
             all.extend(
@@ -215,6 +232,8 @@ fn lathe(args: &[String]) -> Result<bool, String> {
                     .map(|f| lr::shared(f, &c.name, &c.nc, &c.tolerance, c.diameter)),
             );
         }
+        let rest = unread(brief, &c.name, out.refused.as_deref(), out.stats.moves);
+        outcome = outcome.and(rest);
     }
     match format.as_str() {
         "brief" => {}
@@ -224,10 +243,10 @@ fn lathe(args: &[String]) -> Result<bool, String> {
         "markdown" => println!("{}", findings::render_markdown(&all)),
         _ => println!("{}", findings::Report::new(all).to_json()?),
     }
-    Ok(clean)
+    Ok(outcome)
 }
 
-fn real_main() -> Result<bool, String> {
+fn real_main() -> Result<Outcome, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((cmd, rest)) = args.split_first() else {
         return Err(USAGE.into());
@@ -326,7 +345,6 @@ fn real_main() -> Result<bool, String> {
         let s = serde_json::to_string_pretty(&reports).map_err(|e| e.to_string())?;
         std::fs::write(&j, s + "\n").map_err(|e| format!("{j}: {e}"))?;
     }
-    Ok(reports
-        .iter()
-        .all(|r| r.finding_count() == 0 && r.errors.is_empty()))
+    let clean = |r: &report::CaseReport| r.finding_count() == 0 && r.errors.is_empty();
+    Ok(Outcome::clean_if(reports.iter().all(clean)))
 }
