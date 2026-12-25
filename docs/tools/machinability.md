@@ -34,6 +34,8 @@ COSTLY  Deep hole  D4.00 hole, 24.0 mm deep                           [1]
                - Two setups and a small step where the holes meet.
             3. Use a gun drill or a deep-hole drill.
                - A special machine or a sub-contractor.
+            4. With a plain twist drill, pull out often to clear the chips.
+               - A longer cycle.
   Sources:  [1] [2] [3] [4]   (--sources to print them)
 
 NOTE  Blind hole with a flat bottom  D4.00 hole, 24.0 mm deep         [2]
@@ -42,7 +44,8 @@ NOTE  Blind hole with a flat bottom  D4.00 hole, 24.0 mm deep         [2]
             operation with an end mill.
   Fix:      1. Allow a drill-point (cone) bottom on the drawing.
                - The hole must be a little deeper for the same usable depth.
-            2. Keep the flat bottom and add an end-mill pass.
+            2. Keep the flat bottom: drill first and stop short, then make the bottom flat with
+               an end mill that cuts to its centre.
                - An extra tool and an extra operation.
   Sources:  [5] [6] [7]   (--sources to print them)
 ```

@@ -1,5 +1,5 @@
-"""Tests of the header check of the Labs site on Cloudflare Pages (pages_check.py, CamCraftLabs#338
-and #1197).
+"""Tests of the header check of the Labs site on Cloudflare Pages (pages_check.py, CamCraftLabs#338,
+#1197 and #1276).
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
@@ -10,8 +10,10 @@ import http.server
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -129,6 +131,21 @@ class PagesCheckTests(unittest.TestCase):
             with self.subTest(broken=broken):
                 _Pages.late, _Pages.broken = {}, broken
                 self.assertTrue(self.settled(20)[0])
+
+    def test_addresses_are_asked_at_the_same_time_and_listed_in_order(self):
+        # CamCraftLabs#1276. No answer comes before AT_ONCE requests wait together: one request
+        # after the other breaks the barrier. In each group the first address answers last.
+        n = pages_check.AT_ONCE
+        together = threading.Barrier(n, timeout=10)
+
+        def get(url: str) -> tuple[int, dict[str, str]]:
+            together.wait()
+            time.sleep((n - int(url) % n) * 0.01)
+            return (404 if int(url) % 2 else 200), {"cache-control": "no-cache"}
+
+        with mock.patch.object(pages_check, "get", get):
+            bad = pages_check.ask([(str(i), pages_check.judge_page) for i in range(2 * n)])
+        self.assertEqual([url for url, _, _ in bad], [str(i) for i in range(1, 2 * n, 2)])
 
     def test_arguments(self):
         stage = str(self.stage)

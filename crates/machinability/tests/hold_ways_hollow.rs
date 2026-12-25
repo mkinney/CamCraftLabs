@@ -11,7 +11,7 @@ mod shapes;
 use cells::{Box3, at, joined};
 use common::data;
 use machinability::brep::Brep;
-use machinability::geom::{V, dot};
+use machinability::geom::{Mesh, V, dot};
 use machinability::plan::{Hold, hold};
 use machinability::{Analysis, Settings, analyze, reader};
 
@@ -132,7 +132,7 @@ fn a_heat_sink_is_not_held_by_its_outer_fins() {
             sink.extend((0..fins).map(fin));
             for b in both_orders(joined(&sink)) {
                 for d in Z {
-                    let held = hold(&b, d, &[], 3.0, 101.6);
+                    let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                     let what = format!("{x} x {y} x {h}, {thick}, {d:?}: {held:?}");
                     assert!(vise_along(&b, &held, Y[0]), "{what}");
                 }
@@ -150,13 +150,13 @@ fn an_open_box_keeps_its_vise() {
     let mut open = walls((x, y, h), wall, 0.0).to_vec();
     open.extend([side(1.0), side(-1.0)]);
     for b in both_orders(joined(&open)) {
-        let held = hold(&b, Z[0], &[], 3.0, 101.6);
+        let held = hold(&b, &Mesh::from_brep(&b), Z[0], &[], 3.0, 101.6);
         assert!(vise_along(&b, &held, Y[0]), "{held:?}");
     }
     open.push(at((8.0, 8.0, 8.0), (0.0, 0.0, -8.0)));
     for b in both_orders(joined(&open)) {
         for d in X {
-            let Hold::Vise { faces } = hold(&b, d, &[], 3.0, 101.6) else {
+            let Hold::Vise { faces } = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6) else {
                 panic!("no vise");
             };
             assert!(faces.iter().all(|f| b.faces[*f].area > 100.0), "{faces:?}");
@@ -211,7 +211,7 @@ fn a_solid_plate_or_block_is_not_taken_for_thin_walls() {
         let rimmed = joined(&[plate, side(1.0), side(-1.0), end(1.0), end(-1.0)]);
         for b in both_orders(rimmed) {
             for d in X {
-                let held = hold(&b, d, &[], 3.0, 101.6);
+                let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                 assert!(vise_along(&b, &held, Y[0]), "{rim} x {tall}: {held:?}");
             }
         }
@@ -219,7 +219,7 @@ fn a_solid_plate_or_block_is_not_taken_for_thin_walls() {
     let half = data("../mold/make/clean-morgan.halves.brep.json");
     let b = reader::load(&half).expect("load");
     for d in Y {
-        let held = hold(&b, d, &[], 3.0, 101.6);
+        let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
         assert!(matches!(held, Hold::Vise { .. }), "{d:?}: {held:?}");
     }
 }

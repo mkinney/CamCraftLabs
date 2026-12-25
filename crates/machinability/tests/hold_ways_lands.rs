@@ -11,7 +11,7 @@ mod shapes;
 use cells::{Box3, at, joined};
 use common::data;
 use machinability::brep::Brep;
-use machinability::geom::{V, dot};
+use machinability::geom::{Mesh, V, dot};
 use machinability::plan::{Hold, hold};
 use machinability::{Analysis, Settings, analyze, reader};
 
@@ -90,7 +90,7 @@ fn thin_fins_across_a_plate_are_not_gripped() {
                 for tall in [8.0, 10.0, 20.0, 30.0] {
                     for b in both_orders(ribbed(plate, n, wide, tall)) {
                         for d in ENDS {
-                            let held = hold(&b, d, &[], 3.0, 101.6);
+                            let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                             if !by_the_sides(&b, &held) {
                                 wrong.push(format!("{plate:?}, {n} x {wide} x {tall}, {held:?}"));
                             }
@@ -151,7 +151,7 @@ fn the_two_flanges_of_a_beam_count_together() {
         let web = at((x, 4.0, h), (0.0, 0.0, 0.0));
         for b in both_orders(joined(&[flange(0.0), flange(h - 4.0), web])) {
             for d in [[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]] {
-                let held = hold(&b, d, &[], 3.0, 101.6);
+                let held = hold(&b, &Mesh::from_brep(&b), d, &[], 3.0, 101.6);
                 assert!(by_the_sides(&b, &held), "{x} x {y}: {held:?}");
             }
         }

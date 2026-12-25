@@ -140,3 +140,68 @@ fn walls_on_the_grid_lines_give_the_air_of_walls_just_beside_them() {
     }
     assert!(with_air * 4 > parts, "{with_air}");
 }
+
+/// The audit box of CamCraftLabs#1218: dividing its faces must not change the pockets or their
+/// volumes. The count in the note about small high points can still change with the mesh; the
+/// decision of CamCraftLabs#1218 says so, and this test does not assert it.
+#[test]
+fn the_audit_box_keeps_its_pockets_when_its_faces_are_divided() {
+    let size: P = [60.0, 40.0, 30.0];
+    let cuts: Vec<(P, P)> = vec![
+        ([28.964, 6.539, 3.054], [41.120, 22.657, 13.850]),
+        ([39.355, 30.650, 9.500], [63.402, 46.312, 20.099]),
+        ([10.261, 20.092, 6.536], [34.649, 25.100, 12.632]),
+        ([8.437, 16.191, 7.820], [16.608, 36.154, 15.962]),
+        ([26.725, 28.739, 19.845], [45.048, 46.330, 28.203]),
+    ];
+    let s = AirSettings {
+        silicone_up: UP,
+        fill_up: Some([0.006, 0.008, 1.0]),
+        ..AirSettings::default()
+    };
+    let plain = air(
+        &mold::rules::rules().expect("rules"),
+        &cut_box(size, &cuts),
+        &s,
+    )
+    .expect("a closed part");
+    // Zero-width cut planes at the places of the audit: they divide the faces and remove nothing.
+    let mut divided = cuts.clone();
+    for x in [5.210, 36.778, 48.576, 39.630] {
+        divided.push(([x, 0.0, 0.0], [x, 40.0, 30.0]));
+    }
+    for y in [30.287, 22.921, 25.783, 28.802] {
+        divided.push(([0.0, y, 0.0], [60.0, y, 30.0]));
+    }
+    let again = air(
+        &mold::rules::rules().expect("rules"),
+        &cut_box(size, &divided),
+        &s,
+    )
+    .expect("a closed part");
+    for (name, one, other) in [
+        ("silicone", &plain.silicone, &again.silicone),
+        ("fill", &plain.fill, &again.fill),
+    ] {
+        assert_eq!(
+            one.pockets.len(),
+            other.pockets.len(),
+            "{name}: {:?} and {:?}",
+            one.pockets,
+            other.pockets
+        );
+        let sum = |p: &Pour| p.pockets.iter().map(|k| k.volume_cm3).sum::<f64>();
+        assert!(
+            (sum(one) - sum(other)).abs() < 1e-9,
+            "{name}: {} and {} cm3",
+            sum(one),
+            sum(other)
+        );
+        assert!(
+            (one.closed_cm3 - other.closed_cm3).abs() < 1e-9,
+            "{name}: {} and {} cm3 closed",
+            one.closed_cm3,
+            other.closed_cm3
+        );
+    }
+}

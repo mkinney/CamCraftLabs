@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a low foot ring under some cups for a wall on the plugin's coarser STEP mesh, the cup of CamCraftLabs#1203 among them. Wheels and plates with a thick end keep their finding at every pull (CamCraftLabs#1230).

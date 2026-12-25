@@ -183,7 +183,7 @@ pub(crate) fn v_jaws(
     sizes: &Sizes,
 ) -> Result<Jaws, Refusal> {
     let taken = [&setup.faces[..], later].concat();
-    let round = holdgeo::round_stock(brep, setup, &taken, s.min_grip)
+    let round = holdgeo::round_stock(brep, setup.direction, &setup.faces, &taken, s.min_grip)
         .filter(|r| r.v_jaw)
         .ok_or(Refusal::NoRound)?;
     let (stock, standing) = (&round.stock, round.standing);

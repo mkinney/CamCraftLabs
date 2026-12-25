@@ -17,7 +17,7 @@
       "trade_off": "The hole must be a little deeper for the same usable depth."
     },
     {
-      "fix": "Keep the flat bottom and add an end-mill pass.",
+      "fix": "Keep the flat bottom: drill first and stop short, then make the bottom flat with an end mill that cuts to its centre.",
       "trade_off": "An extra tool and an extra operation."
     },
     {
