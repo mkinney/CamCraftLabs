@@ -17,6 +17,11 @@
     {
       "fix": "Mill a flat spot first and then drill.",
       "trade_off": "An extra operation."
+    },
+    {
+      "fix": "If you start from a square block, drill this hole first, from the flat face of the block. Cut the slope after that.",
+      "trade_off": "The drill goes deeper, through material that is cut away later. It does not work for a casting, or for stock that is sawn to shape.",
+      "when": "drill_first"
     }
   ]
 }
