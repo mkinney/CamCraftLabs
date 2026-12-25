@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > Esta página é uma tradução automática. Nenhum falante nativo a revisou ainda. Se ela for diferente da página em inglês, vale a página em inglês.
 
-Esta página é a referência de **Probe**, no grupo **Drilling** da faixa de opções de [operações](@/guide/operations/_index.md). Para as abas em si e o que um clique seleciona, consulte essa página; para o significado geral de uma recusa, consulte [Como ler uma recusa](@/guide/reference/refusals.md).
+Esta página é a referência de **Probe**, no grupo **Probe** da faixa de opções de [operações](@/guide/operations/_index.md). Para as abas em si e o que um clique seleciona, consulte essa página; para o significado geral de uma recusa, consulte [Como ler uma recusa](@/guide/reference/refusals.md).
 
 Os comprimentos estão em mm (polegadas em um documento em polegadas), os avanços em mm/min (in/min).
 
@@ -81,4 +81,4 @@ Os pós-processadores Fanuc, Haas, Sinumerik, Mazak, Doosan DNM e Tormach gravam
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).

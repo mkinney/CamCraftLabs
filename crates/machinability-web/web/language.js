@@ -9,7 +9,7 @@ const NOTE =
   "The result is a machine translation that no native speaker has checked. If it and the English differ, the English is right. The page's own labels are in English.";
 
 // The parts of the page that show the checker's words.
-export const RESULT_IDS = ["verdict", "findings", "deductions", "fix-summary", "fix-lines"];
+export const RESULT_IDS = ["verdict", "other-ways", "findings", "deductions", "fix-summary", "fix-lines"];
 
 // Keeps the choice in `storage`, shows the note for a translation, and calls `changed` after a new
 // choice. Gives `add(options)`: the options of a run with the language, and none for English.

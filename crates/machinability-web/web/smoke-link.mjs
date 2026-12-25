@@ -47,11 +47,11 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const BUSY_STATUS = /^raw\.githubusercontent\.com did not give the file \(HTTP (429|5\d\d)\)/;
 const BUSY_CONSOLE = /^network: Failed to load resource: the server responded with a status of (429|5\d\d)\b/;
 
-// The bytes of the file at `url`, asked for from Node.
+// The file at `url`, asked for from Node: its bytes, and which pages may read it (`allow`, null for none).
 export async function pinnedFile(url, { get = fetch, waits = WAITS, sleep = pause } = {}) {
   for (let i = 0; ; i += 1) {
     const r = await get(url);
-    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    if (r.ok) return { bytes: new Uint8Array(await r.arrayBuffer()), allow: r.headers.get("access-control-allow-origin") };
     const busy = r.status === 429 || r.status >= 500;
     assert.ok(busy && i < waits.length, `${url}: HTTP ${r.status}, asked ${i + 1} time(s)`);
     await sleep(waits[i]);
@@ -60,16 +60,43 @@ export async function pinnedFile(url, { get = fetch, waits = WAITS, sleep = paus
 
 // Opens a link in the page (`open`) and gives the page's answer (`answer`, its status line). Chrome
 // writes each bad answer to the console too: those lines are taken out of `errors` for the tries that
-// are repeated, and only those.
-export async function openLink(open, answer, errors, { waits = WAITS, sleep = pause } = {}) {
+// are repeated, and only those. GitHub can stay busy for Chrome and give Node the same file
+// (CamCraftLabs#1333): when the waits are used up, `standIn` puts Node's file in the place of GitHub's
+// answer, and the link is opened one last time.
+export async function openLink(open, answer, errors, { waits = WAITS, sleep = pause, standIn = null } = {}) {
   for (let i = 0; ; i += 1) {
     const before = errors.length;
     await open();
     const s = await answer();
-    if (!BUSY_STATUS.test(s) || i >= waits.length) return s;
-    await sleep(waits[i]);
+    if (!BUSY_STATUS.test(s) || i > waits.length || (i === waits.length && !standIn)) return s;
+    if (i < waits.length) await sleep(waits[i]);
+    else await standIn();
     errors.push(...errors.splice(before).filter((e) => !BUSY_CONSOLE.test(e)));
   }
+}
+
+// Answers the browser's requests for chosen addresses here, not on the network; every other request
+// goes out as usual. `serve(url, file)`: `file` is {bytes, allow, status = 200}, as pinnedFile gives it;
+// a second call for the same address replaces the first. `asked`: the addresses answered, in order.
+export function localAnswers(api) {
+  const files = new Map();
+  const asked = [];
+  api.on((m) => {
+    if (m.method !== "Fetch.requestPaused") return;
+    const { requestId, request } = m.params;
+    const { bytes, allow, status = 200 } = files.get(request.url);
+    asked.push(request.url);
+    const responseHeaders = allow ? [{ name: "Access-Control-Allow-Origin", value: allow }] : [];
+    api.send("Fetch.fulfillRequest", { requestId, responseCode: status, body: Buffer.from(bytes).toString("base64"), responseHeaders }).catch(() => {});
+  });
+  return {
+    asked,
+    serve: (url, file) => {
+      files.set(url, file);
+      return api.send("Fetch.enable", { patterns: [...files.keys()].map((urlPattern) => ({ urlPattern })) });
+    },
+    stop: () => api.send("Fetch.disable"),
+  };
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -85,13 +112,19 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
   // The pinned commit must hold the part this checkout has (CamCraftLabs#429).
   const pinned = await pinnedFile(part.url);
   const here = new Uint8Array(await readFile(new URL(part.path, ROOT)));
-  assert.deepEqual(pinned, here, `${part.url} is not the file in this checkout; move its commit (and blob) to one with this file`);
+  assert.deepEqual(pinned.bytes, here, `${part.url} is not the file in this checkout; move its commit (and blob) to one with this file`);
   const query = () => evaluate("location.search");
-  const checked = async (where, open, link = part.url, ms = undefined) => {
+  const local = localAnswers(api);
+  let stoodIn = 0;
+  const standIn = () => {
+    stoodIn += 1;
+    return local.serve(part.url, pinned);
+  };
+  const checked = async (where, open, link = part.url, { ms = undefined, waits = WAITS } = {}) => {
     const name = link.split("/").pop();
     // "does not let" is also what a lost connection gives: stop waiting at once and say so.
     const answer = () => until((x) => x.startsWith(`${name}: `) || /does not let|did not (give|work)|Cannot (check|read)/.test(x), where, ms);
-    const s = await openLink(open, answer, errors);
+    const s = await openLink(open, answer, errors, { waits, standIn });
     assert.ok(isDone(s, name), `${where}: ${s}`);
     const r = await shown();
     assert.deepEqual(r.rules, want, `${where}: the findings of ${part.name}`);
@@ -105,35 +138,34 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
   const before = errors.length;
   // A site that allows every page, with the same part as a design. Answered here, not on the network.
   const designUrl = `https://open.example/${part.design.split("/").pop()}`;
-  const design = (await readFile(new URL(part.design, ROOT))).toString("base64");
-  await api.send("Fetch.enable", { patterns: [{ urlPattern: "https://closed.example/*" }, { urlPattern: "https://open.example/*" }] });
-  let asked = 0;
-  api.on((m) => {
-    if (m.method !== "Fetch.requestPaused") return;
-    const { requestId, request } = m.params;
-    const answer = { requestId, responseCode: 200, body: Buffer.from("ISO-10303-21;").toString("base64") };
-    if (request.url === designUrl) Object.assign(answer, { body: design, responseHeaders: [{ name: "Access-Control-Allow-Origin", value: "*" }] });
-    else asked += 1;
-    api.send("Fetch.fulfillRequest", answer).catch(() => {});
-  });
+  await local.serve(designUrl, { bytes: await readFile(new URL(part.design, ROOT)), allow: "*" });
+  await local.serve(CLOSED, { bytes: "ISO-10303-21;", allow: null });
   await evaluate(paste(CLOSED));
   const refused = await until((x) => !x.startsWith(part.name) && !x.startsWith("Getting the file"), "a refused link");
   assert.equal(refused, REFUSED);
-  assert.equal(asked, 1, "the request went out: the policy of the page allows it, the site does not");
+  assert.equal(local.asked.filter((x) => x === CLOSED).length, 1, "the request went out: the policy of the page allows it, the site does not");
   const r = await shown();
   assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], "a refused link clears the old result");
   assert.equal(await query(), "", "a refused link takes the earlier link out of the address");
   for (const e of errors.splice(before)) assert.match(e, /closed\.example|net::ERR_FAILED/, "only the refused request is in the console");
 
   // A design from a link: made into STEP in the page, the findings of its STEP file, the plugin as a tip.
-  const s = await checked("a linked design", () => evaluate(paste(designUrl)), designUrl, 240_000);
+  const s = await checked("a linked design", () => evaluate(paste(designUrl)), designUrl, { ms: 240_000 });
   assert.ok(s.endsWith(tip), `the plugin is a tip after the result: ${s}`);
-  await api.send("Fetch.disable");
 
   await checked("the link box", () => evaluate(paste(part.url)));
+  const busy = stoodIn > 0;
+  // A GitHub that is busy for the browser, made here, so that the stand-in is tried in every run and not
+  // only on a bad day (CamCraftLabs#1333).
+  const tries = local.asked.length;
+  await local.serve(part.url, { bytes: "", allow: "*", status: 503 });
+  await checked("a busy GitHub", () => evaluate(paste(part.url)), part.url, { waits: [] });
+  assert.deepEqual(local.asked.slice(tries), [part.url, part.url], "a busy GitHub: the 503, then Node's file");
+  await local.stop();
   // Another part takes the link out of the address.
   await evaluate(`document.getElementById("example").click()`);
   await until((x) => x.startsWith(`${part.example}: `), "the example after a link");
   assert.equal(await query(), "", "the address has no link after another part");
-  return `link: ${part.name} from raw GitHub checked from ?url= and from the box, and its design from a link (${want.length} findings each); a refused request gives the plain message`;
+  const from = busy ? "raw GitHub (busy for the browser, so with the file that Node got)" : "raw GitHub";
+  return `link: ${part.name} from ${from} checked from ?url= and from the box, and its design from a link (${want.length} findings each); a refused request gives the plain message`;
 }

@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1296 test part 'split_collar': a collar of 60 mm with a bore of 30 mm, 15 mm long, and a slot of 4 mm through one side: still a turned part. Our own design.",
+  "commands": [
+    {"command": "solid.cylinder", "params": {"diameter": 60, "height": 15, "base": [0, 0, 0], "name": "Collar"}},
+    {"command": "solid.cylinder", "params": {"diameter": 30, "height": 17, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 40, "width": 4, "height": 17, "corner": [0, -2, -1], "name": "Slot", "operation": "cut"}}
+  ]
+}

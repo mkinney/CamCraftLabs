@@ -105,6 +105,13 @@ pub struct Settings {
     /// (CamCraftLabs#1285).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub seal_faces: Vec<usize>,
+    /// The machines and tools that are there (ids of `other_ways::OWN`): of the other ways to make
+    /// the part (CamCraftLabs#1296), those that they can do come first. Empty: not told.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub own: Vec<String>,
+    /// The part is a prototype with little load, so a print can come first (CamCraftLabs#1296).
+    #[serde(default)]
+    pub prototype: bool,
 }
 
 fn default_draft_angles() -> Vec<f64> {
@@ -258,6 +265,8 @@ impl Default for Settings {
             hardened: false,
             square_fit: false,
             seal_faces: Vec::new(),
+            own: Vec::new(),
+            prototype: false,
         }
     }
 }

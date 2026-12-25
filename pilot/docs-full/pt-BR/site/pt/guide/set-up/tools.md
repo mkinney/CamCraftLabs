@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## Criar e editar uma ferramenta
 
-Abra {{ <icon name="tools" /> }} **Tools** no grupo Setup da faixa de opções. Escolha **New tool…**, dê à ferramenta um nome exclusivo e selecione o tipo dela. Insira os valores de fresa, canais, haste, porta-ferramenta, velocidade e avanço. Escolha **Add tool** para salvá-la.
+Abra {{ <icon name="tools" /> }} **Tools** à esquerda da faixa de opções. Escolha **New tool…**, dê à ferramenta um nome exclusivo e selecione o tipo dela. Insira os valores de fresa, canal, haste, porta-ferramenta, velocidade e avanço. Escolha **Add tool** para salvá-la.
 
 **Tools** abre a janela separada **Tool library**, e não um painel encaixado. Você pode mantê-la aberta ao lado da área de visualização enquanto Properties mostra outro assunto. A antiga aba encaixada Tool library não existe mais. **View > Tool library…** também abre a janela. Em **Cutting tools**, escolha **Document** para as ferramentas do trabalho ou **Catalog** para as ferramentas integradas. Os filtros de tipo e de nome de ferramenta se aplicam às duas origens. **My library** mostra seus próprios componentes de ferramenta (veja [Componentes e montagens de ferramenta](#tool-components-and-stacks)).
 
@@ -229,9 +229,9 @@ O que o arquivo declara como `AbsoluteGaugeLength` depende do porta-ferramenta d
 | Sem corpo de porta-ferramenta | O comprimento do porta-ferramenta da ferramenta, conforme informado na ferramenta |
 | Porta-ferramenta da biblioteca (escolhido, ou o padrão da máquina) | O comprimento de referência da biblioteca |
 | Corpo de porta-ferramenta de torno (uma barra de mandrilar) | O comprimento do porta-ferramenta da ferramenta, conforme informado na ferramenta |
-| Perfil de porta-ferramenta desenhado, corpo de porta-ferramenta importado, pilha de componentes | Não incluído |
+| Perfil de porta-ferramenta desenhado, corpo de porta-ferramenta importado, pilha de componentes | Nenhum arquivo: a exportação recusa a ferramenta |
 
-Um porta-ferramenta desenhado ou importado, ou uma pilha de componentes, não declara um comprimento de referência, por isso o arquivo não inclui o elemento. A exportação grava o arquivo e cita cada uma dessas ferramentas em um aviso (na linha de status e em `warnings` para MCP e scripts). Uma importação desse arquivo não atribui porta-ferramenta à ferramenta. Meça ou informe o comprimento da ferramenta no comando.
+Um porta-ferramenta desenhado ou importado, ou uma pilha de componentes, não informa um comprimento de referência (gauge length), e não se sabe o que um comando WinMax faz com uma ferramenta sem esse elemento. A exportação recusa essa ferramenta, citando-a pelo nome, e não grava nenhum arquivo. Exporte-a para `.camtools`, que mantém o porta-ferramenta completo.
 
 A exportação também recusa uma ferramenta cujo diâmetro de porta-ferramenta o arquivo não consegue registrar: a importação dá a uma ferramenta com comprimento de referência um porta-ferramenta com o dobro do diâmetro da haste, no mínimo 20 mm. Um porta-ferramenta mais largo, como um porta-ferramenta da biblioteca, é recusado, com o nome citado; use `.camtools` para mantê-lo.
 
@@ -261,4 +261,4 @@ Essas verificações não substituem a medição, uma tabela de ferramentas da m
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).

@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1296 test part 'window_bracket': an L of 2 mm sheet, 40 mm wide, with a window through the bend, so that its two legs are joined by two bends side by side. The K-factor 0.445 is the neutral axis that data/machinability/other-ways.json names. Our own design.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "2 mm", "k_factor": 0.445, "bend_radius": "3 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "Contour"}},
+    {"command": "sketch.line", "params": {"points": [[0, -40], [0, 0], [60, 0]], "ids": ["c1", "c2"]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"type": "contour", "sketch": "Contour", "curves": ["c1", "c2"], "distance": 40, "orientation": "side1", "body_name": "Strip"}},
+    {"command": "solid.box", "params": {"length": 30, "width": 16, "height": 30, "corner": [-10, 12, -15], "name": "Window", "operation": "cut"}}
+  ]
+}

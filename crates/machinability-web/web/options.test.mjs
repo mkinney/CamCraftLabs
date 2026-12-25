@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HARDEN_GROUP, offerHardened, readOptions } from "./options.js";
+import { OWN } from "./otherways.js";
 
 // The page's form: `values[id]` is a control's value (or {value, checked}); a missing id is a fault.
 const form = (values) => (id) => {
@@ -28,6 +29,8 @@ const page = {
   "tool-length": "",
   hardened: false,
   "square-fit": false,
+  prototype: false,
+  ...Object.fromEntries(OWN.map((word) => [`own-${word}`, false])),
 };
 
 test("the controls as they stand give the default settings", () => {
@@ -55,6 +58,11 @@ test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)"
 test("the square box sends square_fit only when it is ticked (CamCraftLabs#1285)", () => {
   assert.equal(readOptions(form(page)).square_fit, undefined);
   assert.equal(readOptions(form({ ...page, "square-fit": true })).square_fit, true);
+});
+
+test("the machines that are there and a first try are sent only when they are ticked (CamCraftLabs#1296)", () => {
+  const o = readOptions(form({ ...page, "own-vise": true, "own-lathe": true, prototype: true }));
+  assert.deepEqual([o.own, o.prototype], [["lathe", "vise"], true]);
 });
 
 test("the hardened box is offered for steels only, and a greyed tick is not sent (CamCraftLabs#617)", () => {

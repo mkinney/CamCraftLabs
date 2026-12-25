@@ -192,6 +192,8 @@ fn setting(
         "--hardened" => s.hardened = true,
         "--square-fit" => s.square_fit = true,
         "--seal-face" => s.seal_faces.extend(numbers(&value(a)?)?),
+        "--own" => s.own = machinability::other_ways::parse_own(&value(a)?)?,
+        "--prototype" => s.prototype = true,
         _ => return Ok(false),
     }
     Ok(true)

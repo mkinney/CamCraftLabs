@@ -1,14 +1,25 @@
 {
- "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
+ "commit": "e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f",
  "languages": {
   "ko": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 752,
-    "ok": 683,
+    "uses": 786,
+    "ok": 715,
     "other_sense": 69,
-    "violations": []
+    "violations": [
+     {
+      "page": "probe.md",
+      "hash": "21212674bc29d263",
+      "term": "land"
+     },
+     {
+      "page": "themes.md",
+      "hash": "4166ef8c944cb0b0",
+      "term": "flutes"
+     }
+    ]
    }
   }
  }

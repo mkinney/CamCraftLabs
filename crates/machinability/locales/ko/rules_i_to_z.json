@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "공정이 달라지고, 마크의 내구성이 떨어질 수 있습니다.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "폭은 유지하고 마이크로 엔드밀이나 V자형 각인 공구를 준비하며, 깊이는 얕게 하십시오.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "특수 공구, 높은 주축 회전수, 느린 이송 속도가 필요하고, 깊이는 얕습니다.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "가는 포스트를 별도의 파트로 만드십시오: 그 자리에 구멍을 뚫고 연삭 핀을 압입하십시오.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "파트가 하나 늘고, 이음부가 헐거워질 수 있습니다: 끼워맞춤과 핀이 들어가는 깊이를 도면에 표시하십시오.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "피처 폭을 적어도 가장 작은 공구만큼 하십시오(그 직경은 설정에 있는 가장 작은 공구 반경의 두 배입니다).",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "피처의 겉모양이나 끼워 맞춤이 바뀝니다.",
   "machinability.rule.MACH-SMALL-FEATURE.title": "가장 작은 공구보다 좁은 피처",
@@ -162,6 +164,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "다른 기계가 필요하고 비용이 높아집니다.",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "공구 방향 중 하나에서 직선 공구 경로가 닿을 수 있게 피처를 여십시오(관통 슬롯 또는 경사).",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "파트의 모양이 바뀝니다.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "가는 포스트를 별도의 파트로 만드십시오: 그 자리에 구멍을 뚫고 연삭 핀을 압입하십시오.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "파트가 하나 늘고, 이음부가 헐거워질 수 있습니다: 끼워맞춤과 핀이 들어가는 깊이를 도면에 표시하십시오.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "파트를 두 파트로 분할하여, 가공한 다음 접합하십시오.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "어셈블리 단계가 늘고 이음선이 생깁니다.",
   "machinability.rule.MACH-UNDERCUT.title": "공구가 닿을 수 없는 면",
@@ -170,6 +174,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "특수한 소재 형태나 그 공급업체가 필요합니다.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "파트를 다른 방식으로 만드십시오: 시트를 벤딩하거나, 판을 용접하거나, 더 단순한 파트로 분할하여 접합하십시오.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "공정이 달라지고, 설계가 이음부나 벤드를 허용해야 합니다.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "가는 포스트를 별도의 파트로 만드십시오: 그 자리에 구멍을 뚫고 연삭 핀을 압입하십시오.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "파트가 하나 늘고, 이음부가 헐거워질 수 있습니다: 끼워맞춤과 핀이 들어가는 깊이를 도면에 표시하십시오.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "높은 블록을 별도의 파트로 만들어 나머지에 나사로 고정하거나 압입하십시오.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "파트가 하나 늘고, 이음부가 헐거워지거나 조금 어긋날 수 있습니다.",
   "machinability.rule.MACH-WASTE.title": "블록의 대부분이 칩이 됨",
   "machinability.rule.MACH-WASTE.why": "밀링 파트는 적어도 경계 상자만큼 큰 블록에서 절삭합니다. 파트가 그 블록의 작은 일부만 남기면, 거의 모든 재료를 사서 잘라 내는 셈입니다. 황삭 시간이 길고, 공구가 마모되며, 치워야 할 칩이 많아집니다. 이 지적 사항은 파트의 부피를 경계 상자와 비교하고 15 % 미만이면 나타납니다."
 }

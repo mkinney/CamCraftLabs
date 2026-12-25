@@ -30,7 +30,7 @@ aliases = ["guide/machines/"]
 
 ## 밀
 
-기본값입니다. 리본에는 밀링 섹션(2D, 3D, 드릴링, 다중 축)이 표시됩니다. 파일에 로터리 축이 있으면 로터리 및 다중 축 작업을 사용할 수 있습니다. 기울어지는 방향을 명시한 축(틸팅 헤드 또는 트러니언)은 커터를 기울이지만, C 테이블은 부품을 돌리기만 합니다. 기계가 구현할 수 없는 틸팅을 요구하는 프로그램은 해당 항목의 이름을 표시하며 거부합니다.
+기본값입니다. 리본에는 밀링 그룹(2D, Drill(드릴), 3D, Probe(프로브))이 표시됩니다. 파일에 로터리 축이 있으면 로터리 및 다중 축 작업이 있는 Multi-axis 그룹이 추가됩니다. 기울어지는 방향을 명시한 축(틸팅 헤드 또는 트러니언)은 커터를 기울이지만, C 테이블은 부품을 돌리기만 합니다. 기계가 구현할 수 없는 틸팅을 요구하는 프로그램은 거부되며, 메시지에 해당 항목의 이름이 표시됩니다.
 
 3+2, 연속 4축 및 5축 작업의 설정 방법, 이를 허용하는 기계와 포스트 프로세서, 검사 항목은 [4축 및 5축 가공](@/guide/multi-axis/_index.md)을 참조하십시오.
 
@@ -96,7 +96,7 @@ LinuxCNC 밀의 경우 **LinuxCNC 3축**(`linuxcnc-3axis.mch`)를 장착하고 *
 
 ## 선반
 
-워크 스핀들이 부품을 회전시키며, X는 지름입니다. 리본에는 Drilling(축 방향 드릴)과 Turning(선삭)이 표시됩니다. 선반에서는 밀링 작업이 거부되며, 드릴은 스핀들 축을 따라 뚫는 구멍이 터렛에서 가장 단순한 구멍이기 때문에 허용될 뿐입니다. 축에서 벗어난 구멍은 해당 항목의 이름을 명시하여 거부됩니다.
+워크 스핀들이 부품을 회전시키며, X는 지름입니다. 리본에는 Turning(선삭)과 Drill(축 방향 드릴)이 표시됩니다. 선반에서는 밀링 작업이 거부되며, Drill(드릴)은 스핀들 축을 따라 뚫는 구멍이 터렛에서 가장 단순한 구멍이기 때문에 허용될 뿐입니다. 축에서 벗어난 구멍은 거부되며, 메시지에 해당 항목의 이름이 표시됩니다.
 
 선반 셋업에는 척 또는 콜릿의 정격 최댓값인 **공작물 고정 rpm 한계**를 지정할 수 있습니다. 주속 일정 제어(G96)에서는 포스트 프로세서가 출력하는 rpm 상한이 기계, 공구, 공작물 고정 장치의 한계 중 가장 낮은 값이 됩니다. 회전수 일정 제어(G97)에서는 한계를 넘는 작업이 프로그램 게이트에서 거부되며, 알림 없이 값을 제한하는 일은 없습니다. 슬라이드 스트로크는 포스트 프로세서가 출력한 경로를 기준으로 판정합니다.
 
@@ -161,4 +161,4 @@ LN2W 포스트 프로세서는 컨트롤이 와이어 오프셋을 적용하도�
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

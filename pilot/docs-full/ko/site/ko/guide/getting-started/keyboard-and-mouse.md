@@ -154,7 +154,7 @@ macOS에서 선택 보조 키는 Cmd(플랫폼 명령 키)이므로, Control은 
 다음 항목에는 현재 앱에서 키보드 또는 마우스 할당이 없습니다:
 
 - Ctrl과 화살표 키로 화면 이동.
-- 리본의 Paths(경로)와 Deviate, 또는 Setup(셋업) 그룹(Setups(셋업), Stock(소재), Origin(원점), Tools(공구))의 단축키.
+- Paths(경로)와 Deviate의 단축키, 또는 Setup(셋업) 그룹의 명령(Setup(셋업), Stock(소재), Origin(원점), Tools(공구))의 단축키.
 - 텍스트 필드 밖에서 모두 선택(Cmd+A 또는 Ctrl+A).
 - 기본 마우스 매핑에서: Ctrl, Shift 또는 Alt를 누른 채 끌거나 가운데 버튼만으로 화면 이동. 다른 매핑에는 이 기능이 있습니다.
 - 기계 편집기와 공구 형상 편집기의 Escape 또는 Enter. 두 편집기 모두 사용자가 입력 중인 초안을 보관하므로, 어떤 키도 초안을 적용하거나 버리지 않습니다. **Apply**, **Revert to mounted** 또는 닫기 버튼을 사용하십시오.
@@ -162,4 +162,4 @@ macOS에서 선택 보조 키는 Cmd(플랫폼 명령 키)이므로, Control은 
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

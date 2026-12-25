@@ -16,6 +16,7 @@ import { showHoldWays } from "./holdways.js";
 import { RESULT_IDS, createLanguage } from "./language.js";
 import { createLinkFlow } from "./link.js";
 import { offerHardened, readOptions } from "./options.js";
+import { showOtherWays } from "./otherways.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
 import { doneCard, fixTextBox, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
@@ -37,9 +38,8 @@ let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let download = null; // the object URL of the last changed STEP
 let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
-// The options and findings of the shown result: a fix runs with the settings of the report it
-// was offered on, not with settings changed since (CamCraftLabs#334: "flip the part" chosen
-// after a top-only check made the fix find no sharp corner).
+// The options and findings of the shown result: a fix runs with the settings of its report, not with
+// settings changed since (CamCraftLabs#334: "flip the part" after a top-only check found no corner).
 let shown = null;
 
 // "Apply fix" (CamCraftLabs#264): the rule's own default radius, 1.3 times the smallest tool
@@ -84,9 +84,8 @@ function fixButtons(card, findings) {
   return wrap;
 }
 
-// A part with no findings (CamCraftLabs#337): just "No problems found.", the checks that ran in a
-// closed list, and "Not checked" linked to the notes (clean.js). The finding filters, the list's
-// help and the key's lines about findings have nothing to act on, so they are hidden.
+// A part with no findings (CamCraftLabs#337): "No problems found.", the checks that ran and "Not checked"
+// (clean.js). The finding filters, the list's help and the key's lines about findings are hidden.
 function showClean(clean) {
   $("legend").hidden = clean;
   $("list-hint").hidden = clean;
@@ -99,6 +98,7 @@ function showResult(r, opts) {
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
+  showOtherWays(document, $("other-ways"), r);
   $("setups").textContent =
     `${a.setups_text}. ` +
     (a.setup_plan_text ? `Plan: ${a.setup_plan_text}. ` : "") +
@@ -129,6 +129,7 @@ function clearResult() {
   full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
   showHoldWays(document, $("hold-ways"), null);
+  showOtherWays(document, $("other-ways"), null);
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
@@ -367,8 +368,7 @@ createMaterialFind({ find: $("material-find"), select: $("material"), info: $("m
 for (const [id, event] of [["material", "change"], ["material-find", "input"]]) $(id).addEventListener(event, () => offerHardened($));
 offerHardened($);
 
-// Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): a file dropped anywhere is
-// checked and the browser does not open it.
+// Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): the browser does not open the file.
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of

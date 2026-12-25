@@ -15,7 +15,7 @@ aliases = ["guide/tools/"]
 
 ## 공구 생성 및 편집
 
-Setup(셋업) 리본 그룹에서 {{ <icon name="tools" /> }} **Tools**를 여십시오. **New tool…** 항목을 선택하고, 공구에 고유한 이름을 지정한 다음 유형을 선택하십시오. 커터, 플루트, 섕크, 홀더, 속도 및 이송 속도 값을 입력하십시오. **Add tool**를 선택하여 저장하십시오.
+리본 왼쪽에 있는 {{ <icon name="tools" /> }} **Tools**를 여십시오. **New tool…** 항목을 선택하고, 공구에 고유한 이름을 지정한 다음 유형을 선택하십시오. 커터, 플루트, 섕크, 홀더, 속도 및 이송 속도 값을 입력하십시오. **Add tool**를 선택하여 저장하십시오.
 
 **Tools**는 도킹 창이 아닌 별도의 **Tool library** 창을 엽니다. Properties에 다른 대상이 표시되는 동안에도 이 창을 뷰포트 옆에 열어 둘 수 있습니다. 이전의 Tool library 도킹 탭은 없어졌습니다. **View > Tool library…** 항목으로도 이 창을 열 수 있습니다. **Cutting tools**에서 작업 문서의 공구는 **Document**를, 내장 공구는 **Catalog**를 선택하십시오. 공구 유형 필터와 이름 필터는 두 소스에 모두 적용됩니다. **My library**에는 사용자의 공구 구성 요소가 표시됩니다([공구 구성 요소와 스택](#tool-components-and-stacks) 참조).
 
@@ -261,4 +261,4 @@ CamCraft는 내용이 입력된 각 행에서 공구 번호(1–1000), 지름, �
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fset-up%2Ftools.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fset-up%2Ftools.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

@@ -42,8 +42,7 @@ pub const ENTRIES: Entries = &[
     ("corner.together", "{reason} (together with the other corners)"),
     ("corner.wall", "its wall is {width} mm wide and a fillet of R{radius} needs {need} mm; R{max} or less fits"),
     ("corner.wall_two", "its wall is {width} mm wide and the 2 fillets of R{radius} at its ends need {need} mm; R{max} or less fits"),
-    // Each command of the plugin: its name in SolidCraft's menu (`.title`; some are a button of the
-    // panel too), and what it does (`.text`). An agent reads the second text too.
+    // Each command: its name in the menu (`.title`) and what it does (`.text`, an agent reads it too).
     ("entry.changed.text", "Runs by itself after each design change and marks the panel's rating as out of date; it changes nothing."),
     ("entry.changed.title", "Is the machinability rating current?"),
     ("entry.fix-all.text", "Panel only: rounds every sharp inside corner of the design."),
@@ -207,6 +206,9 @@ pub const ENTRIES: Entries = &[
     ("field.machine.help", "A machine marked \"limits from the operator manual\" also checks the spindle speed, and its findings cite the manual page."),
     ("field.material", "Material"),
     ("field.near", "A point near the finding, mm"),
+    ("field.own", "Machines you have (optional)"),
+    ("field.own.help", "For example: lathe, vise. The words are {words}. When there is a better way to make the part than milling it, one that these can do comes first."),
+    ("field.prototype", "First try with little load (a 3D print can come first)"),
     ("field.radius", "Radius (0 = 1.3 x the radius of the tool)"),
     ("field.requirement", "Pass/fail requirement (kept in the design)"),
     ("field.requirement.help", "For example {example}. Empty: keep the design's requirement; {clear}: remove it."),
@@ -233,8 +235,7 @@ pub const ENTRIES: Entries = &[
     ("fillet.own_radii", "the Fillet feature \"{name}\" gives its edges their own radii; change this edge's radius there"),
     ("fillet.suppressed", "the Fillet feature \"{name}\" is suppressed or rolled back"),
     ("fillet.unknown", "SolidCraft does not say which feature made this radius (a body imported from STEP has no features); change the radius where it was made"),
-    // The fixes. `fix.area` is the text above the findings list; `{score}` is `fix.score` or
-    // `fix.score_new`.
+    // The fixes. `fix.area` stands above the findings; `{score}` is `fix.score` or `fix.score_new`.
     ("fix.after_marker", "the feature is after the timeline marker, so the change is not built; move the marker to the end and try again"),
     ("fix.area.all", "all {n} sharp inside corners"),
     ("fix.area.buttons", "Finding {n}: press one of its fix buttons. Undo goes back."),

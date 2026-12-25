@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1296 test part 'waisted_block': the look-alike of the two blocks: one block with a waist that is still thick. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 130, "width": 40, "height": 30, "corner": [0, 0, 0], "name": "Block"}},
+    {"command": "solid.box", "params": {"length": 30, "width": 8, "height": 32, "corner": [50, -1, -1], "name": "Waist front", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 30, "width": 8, "height": 32, "corner": [50, 33, -1], "name": "Waist back", "operation": "cut"}}
+  ]
+}
