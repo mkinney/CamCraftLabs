@@ -46,8 +46,12 @@
   "hinge.does": "A hinge joins two parts so that one swings on the other, as a lid on a box or a door on a cupboard. This one opens from closed to {opening} degrees.",
   "hinge.made": "Nobody has made this hinge from this page yet. The sizes are calculated and the drawing is checked, but no metal was cut. Make a trial piece first.",
 
+  "hinge.made.milled": "Nobody has made this hinge from this page yet. The sizes are calculated and the drawing is checked, but no metal was cut. Try the long hole and the round eye on a piece of scrap first.",
+
   "hinge.danger.load": "Never use this hinge where something can fall on a person: no loft hatch, no lifted lid without a stay, no swing, seat, ladder or lifting gear. Its strength was not calculated.",
-  "hinge.danger.weld": "Welding: grind any zinc coating and paint off first, because their smoke is poisonous. Wear a welding helmet, gloves and long sleeves, work in moving air, and take away everything near you that can burn.",
+  "hinge.danger.weld": "Welding: the smoke of every metal can cause lung cancer. Have it sucked away right at the weld, keep your head out of it, and wear a mask that is made for welding smoke. Grind any zinc coating and paint off first, because their smoke makes you ill. Wear a welding helmet, gloves and long sleeves, and take away everything near you that can burn.",
+  "hinge.danger.weld_stainless": "Welding stainless steel: clean metal gives bad smoke too. It has chromium and nickel in it, which can cause cancer and asthma. Do not weld it without suction and a mask, or choose the rolled or the riveted hinge.",
+  "hinge.danger.weld_copper": "Welding {material}: the bad smoke comes from the metal itself, so cleaning does not help. It can give you metal fume fever. Do not weld it without suction and a mask, or choose the rolled or the riveted hinge.",
   "hinge.danger.eyes": "Wear safety glasses for every step. A hammer, a drill and a saw all throw chips.",
   "hinge.danger.edges": "Cut metal is as sharp as a knife. File every edge smooth before you handle the part.",
   "hinge.danger.drill": "Clamp the metal down before you drill, never hold it by hand: when the drill breaks through, it can seize the part and spin it. No gloves and no loose sleeves at a drill or a mill.",
@@ -110,7 +114,7 @@
   "hinge.tool.saw": "A metal saw and a flat file for the cut-outs, or a laser cutting service.",
   "hinge.tool.mill": "A milling machine with a vise, an end mill and a file.",
   "hinge.tool.drill": "A drill press, drill bits and a clamp.",
-  "hinge.tool.weld": "A welding set for thin metal, and a grinder or a file.",
+  "hinge.tool.weld": "A welding set for thin metal, suction for its smoke, and a grinder or a file.",
   "hinge.tool.measure": "A caliper, a scriber and a square.",
 
   "hinge.pic.above": "The hinge open, from above.",

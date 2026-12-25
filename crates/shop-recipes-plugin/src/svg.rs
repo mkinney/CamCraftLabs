@@ -168,7 +168,13 @@ impl Drawing {
         let _ = write!(d, "M{:.3} {:.3}L{:.3} {:.3}", qa.0, qa.1, qb.0, qb.1);
         let _ = writeln!(self.body, r#"<path d="{d}" {}/>"#, Style::Dim.attributes());
         let mid = ((qa.0 + qb.0) / 2.0, (qa.1 + qb.1) / 2.0);
-        if level {
+        // About 0.6 of the height for a letter: words wider than their line stand on its left, where
+        // the lines of the next sizes do not run through them.
+        let wide = words.chars().count() as f64 * TEXT * 0.6;
+        if level && wide > (qa.0 - qb.0).abs() {
+            let x = qa.0.min(qb.0) - 1.4;
+            self.words((x, mid.1 + TEXT / 3.0), "end", words);
+        } else if level {
             let down = if off > 0.0 { TEXT + 0.6 } else { -1.0 };
             self.words((mid.0, mid.1 + down), "middle", words);
         } else {

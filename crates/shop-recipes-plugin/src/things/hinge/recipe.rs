@@ -115,6 +115,8 @@ pub fn recipe(s: &Sizes) -> Recipe {
     let folded = s.way.folded();
     let strip = s.way != Way::Milled;
     let holes = s.holes > 0;
+    // Whether a step drills or mills: screw holes, rivet holes, or the bore of a milled eye.
+    let drills = holes || s.way == Way::Riveted || !strip;
     // A list with the lines that hold for these sizes.
     let pick = |all: &[(&'static str, bool)]| -> Vec<&'static str> {
         all.iter().filter(|(_, on)| *on).map(|(k, _)| *k).collect()
@@ -134,12 +136,14 @@ pub fn recipe(s: &Sizes) -> Recipe {
         dangers: w.list(&pick(&[
             ("danger.load", true),
             ("danger.weld", weld),
+            ("danger.weld_stainless", weld && s.material.id == "stainless"),
+            ("danger.weld_copper", weld && ["brass", "copper"].contains(&s.material.id)),
             ("danger.eyes", true),
             ("danger.edges", true),
-            ("danger.drill", holes),
+            ("danger.drill", drills),
             ("danger.pinch", true),
         ])),
-        made: w.say("made"),
+        made: w.say(if strip { "made" } else { "made.milled" }),
         words: w.rows(&pick(&[
             ("word.leaf", true),
             ("word.eye", true),
@@ -175,7 +179,7 @@ pub fn recipe(s: &Sizes) -> Recipe {
             ("tool.spacer", s.way == Way::Rolled),
             ("tool.saw", strip),
             ("tool.mill", !strip),
-            ("tool.drill", holes || rivet || !strip),
+            ("tool.drill", drills),
             ("tool.weld", weld),
             ("tool.measure", true),
         ])),
@@ -224,6 +228,8 @@ pub fn recipe(s: &Sizes) -> Recipe {
             ("durma", strip && !sheet_alu),
             ("en485", strip && sheet_alu),
             ("fit", true),
+            ("ccohs", weld),
+            ("hse", weld),
         ]),
     }
 }

@@ -39,6 +39,31 @@ impl Unit {
         }
     }
 
+    /// The same, rounded up: a least size that is typed as printed is enough.
+    pub fn show_up(self, mm: f64) -> String {
+        self.show(self.on_step(mm, f64::ceil))
+    }
+
+    /// The same, rounded down, for a largest size.
+    pub fn show_down(self, mm: f64) -> String {
+        self.show(self.on_step(mm, f64::floor))
+    }
+
+    /// `mm` on a printed step. What is on a step but for the last bits of the number stays there.
+    fn on_step(self, mm: f64, round: fn(f64) -> f64) -> f64 {
+        let step = match self {
+            Unit::Mm => 0.01,
+            Unit::Inch => 0.001 * MM_PER_INCH,
+        };
+        let (steps, whole) = (mm / step, (mm / step).round());
+        let steps = if (steps - whole).abs() < 1e-6 {
+            whole
+        } else {
+            round(steps)
+        };
+        steps * step
+    }
+
     /// `mm` millimetres as an expression of a design parameter, not rounded to the page's places.
     pub fn expression(self, mm: f64) -> String {
         match self {

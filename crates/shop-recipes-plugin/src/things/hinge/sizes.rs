@@ -62,12 +62,13 @@ pub struct Sizes {
     pub tab: f64,
 }
 
-/// The smallest and the largest value of each length, mm. Our own limits: the span in which the
-/// recipe is tested.
-const LIMITS: [(&str, f64, f64); 7] = [
-    ("length", 10.0, 1000.0),
-    ("width", 5.0, 500.0),
-    ("thickness", 0.5, 6.0),
+/// The smallest and the largest value of each length, mm. Our own limits: each one is the size of a
+/// hinge in ci/design-cases.json that SolidCraft draws and measures (a test holds them to it), and
+/// the largest hinge is drawn and checked well within the plugin's time (manifest::DEADLINE_MS).
+pub const LIMITS: [(&str, f64, f64); 7] = [
+    ("length", 10.0, 300.0),
+    ("width", 5.0, 150.0),
+    ("thickness", 1.0, 5.0),
     ("pin", 1.0, 18.0),
     ("with_own_play", 0.02, 1.0),
     ("with_own_gap", 0.1, 3.0),
@@ -75,10 +76,11 @@ const LIMITS: [(&str, f64, f64); 7] = [
 ];
 pub const OPENING: (f64, f64) = (30.0, 270.0);
 pub const KNUCKLES: (u32, u32) = (3, 31);
-pub const HOLES: u32 = 20;
+pub const HOLES: u32 = 10;
 
-/// The play of a pin of `pin` mm when none is typed: the most that H11/c11 allows, H11's upper
-/// limit plus c11's, rounded up to 0.01 mm, so that a bought rod turns in an eye made round it.
+/// The play of a pin of `pin` mm when none is typed, from the fit H11/c11: the upper limit of H11 plus
+/// the play that c11 always leaves (its limit nearer to zero), rounded up to 0.01 mm. The fit itself
+/// allows more: a pin at the small end of c11 has more play than this.
 pub fn default_play(pin: f64) -> f64 {
     match pin {
         p if p <= 3.0 => 0.12,
@@ -107,7 +109,7 @@ fn length(p: &Value, field: &'static str) -> Result<Option<Length>, Refusal> {
     let got = parse(v).ok_or_else(|| refuse("hinge.no.length", &[("typed", &typed)]))?;
     for (name, low, high) in LIMITS {
         if name == field && !(low - 1e-9..=high + 1e-9).contains(&got.mm) {
-            let (low, high) = (got.unit.show(low), got.unit.show(high));
+            let (low, high) = (got.unit.show_up(low), got.unit.show_down(high));
             return Err(refuse(
                 "hinge.no.range",
                 &[("typed", &typed), ("low", &low), ("high", &high)],
@@ -218,7 +220,7 @@ impl Sizes {
                     ("least", &show(least)),
                     ("material", &t(self.material.text)),
                     ("t", &show(self.t())),
-                    ("pin", &show(pin)),
+                    ("pin", &self.unit.show_up(pin)),
                 ];
                 return Err(Refusal::new("pin", tf("hinge.no.tight", &words)));
             }
@@ -228,7 +230,7 @@ impl Sizes {
             return Err(Refusal::new("with_own_gap", tf("hinge.no.gap", &words)));
         }
         if self.way.folded() && 2.0 * self.r() - self.t() < self.gap.mm {
-            let words = [("pin", &*show(self.t() + self.gap.mm))];
+            let words = [("pin", &*self.unit.show_up(self.t() + self.gap.mm))];
             return Err(Refusal::new("pin", tf("hinge.no.tab", &words)));
         }
         let finger = self.pitch() - self.gap.mm;
@@ -244,7 +246,7 @@ impl Sizes {
             2.0 * self.hole.mm
         };
         if free < web {
-            let words = [("least", &*show(self.leaf_start() + web))];
+            let words = [("least", &*self.unit.show_up(self.leaf_start() + web))];
             return Err(Refusal::new("width", tf("hinge.no.narrow", &words)));
         }
         if self.holes > 0 && self.length.mm / f64::from(self.holes) < 2.0 * self.hole.mm {
@@ -252,7 +254,7 @@ impl Sizes {
         }
         let free_to = sweep::opens_to(self);
         if free_to < self.opening {
-            let words = [("max", &*number(free_to, 0))];
+            let words = [("max", &*number(free_to.floor(), 0))];
             return Err(Refusal::new("opening", tf("hinge.no.turn", &words)));
         }
         Ok(())

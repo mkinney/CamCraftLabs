@@ -38,5 +38,13 @@
   "fit": {
     "text": "Wikipedia, Engineering fit: H11/c11 is the loose fit for pivots and latches, with its limits by diameter.",
     "url": "https://en.wikipedia.org/wiki/Engineering_fit"
+  },
+  "ccohs": {
+    "text": "Canadian Centre for Occupational Health and Safety, Welding - Fumes and Gases, table 1 and the section on prevention: metal fume fever from zinc coatings and from alloys such as brass; chromium and nickel in the smoke of stainless steel; suction close to the weld, and breathing protection.",
+    "url": "https://www.ccohs.ca/oshanswers/safety_haz/welding/fumes.html"
+  },
+  "hse": {
+    "text": "UK Health and Safety Executive, Health risks from welding: all welding fume can cause lung cancer; the metals in the fume of stainless steel can cause asthma.",
+    "url": "https://www.hse.gov.uk/welding/health-risks-welding.htm"
   }
 }

@@ -4,7 +4,11 @@
 
 use serde_json::{Value, json};
 use shop_recipes_plugin::length::Unit;
-use shop_recipes_plugin::things::hinge::{bends, draw, sizes::Sizes, sizes::Way, sweep};
+use shop_recipes_plugin::things::{
+    self,
+    hinge::sizes::{HOLES, KNUCKLES, LIMITS, Sizes, Way},
+    hinge::{bends, draw, sweep},
+};
 use std::f64::consts::PI;
 
 /// The form values of each case, and those of its later change.
@@ -206,8 +210,8 @@ fn wrong_sizes_are_refused_at_their_field() {
         (json!({"length": ""}), "length", "Type this size"),
         (json!({"length": "long"}), "length", "is not a length"),
         (json!({"length": "2 m"}), "length", "is not a length"),
-        (json!({"thickness": "9 mm"}), "thickness", "0.5 mm to 6 mm"),
-        (json!({"pin": "1 in"}), "pin", "in to 0.709 in"),
+        (json!({"thickness": "9 mm"}), "thickness", "1 mm to 5 mm"),
+        (json!({"pin": "1 in"}), "pin", "in to 0.708 in"),
         (json!({"with_own_knuckles": 4}), "with_own_knuckles", "odd"),
         (
             json!({"with_own_knuckles": 31}),
@@ -215,7 +219,7 @@ fn wrong_sizes_are_refused_at_their_field() {
             "fewer",
         ),
         (json!({"with_holes": 1.5}), "with_holes", "whole number"),
-        (json!({"with_holes": 12}), "with_holes", "too near"),
+        (json!({"with_holes": 10}), "with_holes", "too near"),
         (json!({"width": "12 mm"}), "width", "wide or wider"),
         (json!({"opening": 260}), "opening", "Type that angle"),
         (json!({"opening": 10}), "opening", "30 to 270"),
@@ -234,18 +238,142 @@ fn wrong_sizes_are_refused_at_their_field() {
     }
 }
 
+/// The size that stands in `reason` after `before`, with its unit, as a person would type it.
+fn named(reason: &str, before: &str) -> Option<String> {
+    let mut words = reason.split(before).nth(1)?.split(' ');
+    Some(format!("{} {}", words.next()?, words.next()?))
+}
+
 #[test]
-fn the_width_that_a_refusal_names_is_accepted() {
-    for how in ["rolled", "welded", "milled"] {
-        let form = |w: &str| json!({"how": how, "length": "60 mm", "width": w, "thickness": "2 mm", "pin": "5 mm"});
-        let (_, reason) = refused(form("10 mm"));
-        let named = reason
-            .split("Make it ")
-            .nth(1)
-            .and_then(|r| r.split(" wide").next());
-        let w = named.expect("a width");
-        let n: f64 = w.trim_end_matches(" mm").parse().expect("a number");
-        // The page rounds to 0.01 mm; the next hundredth is always enough.
-        read(&form(&format!("{} mm", n + 0.01)));
+fn a_size_that_a_refusal_names_is_accepted_as_it_is_printed() {
+    let mut seen = 0;
+    for how in ["rolled", "welded", "riveted", "milled"] {
+        for unit in ["mm", "in"] {
+            for step in 0..15 {
+                // Thicknesses and pins that are on no round step of the page.
+                let t = 1.0 + f64::from(step) * 0.2637;
+                let (t, pin) = if unit == "mm" {
+                    (t, 2.3 * t)
+                } else {
+                    (t / 25.4, 2.3 * t / 25.4)
+                };
+                for field in ["width", "pin"] {
+                    let mut form = json!({"how": how, "length": "200 mm", "width": "100 mm",
+                        "thickness": format!("{t:.4} {unit}"), "pin": format!("{pin:.4} {unit}")});
+                    form[field] = json!(if field == "width" { "5 mm" } else { "1 mm" });
+                    let Err(r) = Sizes::read(&form) else { continue };
+                    let before = if field == "width" {
+                        "Make it "
+                    } else {
+                        "Take a pin of "
+                    };
+                    let Some(size) = named(&r.reason, before) else {
+                        continue;
+                    };
+                    seen += 1;
+                    form[field] = json!(size);
+                    if let Err(again) = Sizes::read(&form) {
+                        assert_ne!(again.field, field, "{form}: {}", again.reason);
+                    }
+                }
+            }
+        }
+    }
+    assert!(seen > 150, "{seen}");
+    // The ends of a range too: 18 mm is 0.7087 in, and 0.709 in is more.
+    for (field, low, high) in LIMITS {
+        let form = |typed: &str| {
+            let mut form =
+                json!({"length": "3 in", "width": "2 in", "thickness": "0.1 in", "pin": "0.3 in"});
+            form[field] = json!(typed);
+            form
+        };
+        let (_, reason) = refused(form("99 in"));
+        let least = named(&reason, "tested for: ").expect("a least size");
+        let most = named(&reason, " to ")
+            .expect("a largest size")
+            .replace("in.", "in");
+        for typed in [least, most] {
+            if let Err(r) = Sizes::read(&form(&typed)) {
+                assert!(
+                    !r.reason.contains("tested for"),
+                    "{low} {high} {typed}: {}",
+                    r.reason
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn every_limit_of_the_form_is_a_size_that_is_drawn() {
+    let all: Vec<Sizes> = cases().iter().map(|(_, f)| read(f)).collect();
+    for (field, low, high) in LIMITS {
+        let of = |s: &Sizes| match field {
+            "length" => s.length.mm,
+            "width" => s.width.mm,
+            "thickness" => s.thickness.mm,
+            "pin" => s.pin.mm,
+            "with_own_play" => s.play.mm,
+            "with_own_gap" => s.gap.mm,
+            _ => s.hole.mm,
+        };
+        for limit in [low, high] {
+            assert!(
+                all.iter().any(|s| near(of(s), limit, 1e-9)),
+                "{field}: {limit}"
+            );
+        }
+    }
+    assert!(all.iter().any(|s| s.holes == HOLES) && all.iter().any(|s| s.knuckles == KNUCKLES.1));
+}
+
+#[test]
+fn a_page_warns_of_the_work_that_its_steps_ask_for() {
+    let hinge = things::find("hinge").expect("the hinge");
+    for how in Way::ALL {
+        for holes in [0, 2] {
+            for m in &bends::MATERIALS {
+                let form = json!({"how": how.id(), "material": m.id, "with_holes": holes,
+                    "length": "60 mm", "width": "40 mm", "thickness": "2 mm", "pin": "8 mm"});
+                let recipe = (hinge.plan)(&form).expect("a plan").recipe;
+                let dangers = recipe.dangers.join(" ");
+                let steps: Vec<String> = recipe
+                    .steps
+                    .iter()
+                    .map(|s| format!("{} {}", s.title, s.text))
+                    .collect();
+                let steps = steps.join(" ");
+                let drills = steps.contains("Drill ") || steps.contains("Mill ");
+                assert_eq!(
+                    dangers.contains("Clamp the metal down before you drill"),
+                    drills,
+                    "{form}"
+                );
+                assert_eq!(
+                    drills,
+                    holes > 0 || matches!(how, Way::Riveted | Way::Milled),
+                    "{form}"
+                );
+                let weld = steps.contains("Weld ");
+                assert_eq!(dangers.contains("can cause lung cancer"), weld, "{form}");
+                assert_eq!(
+                    dangers.contains("chromium"),
+                    weld && m.id == "stainless",
+                    "{form}"
+                );
+                assert_eq!(
+                    dangers.contains("fume fever"),
+                    weld && ["brass", "copper"].contains(&m.id),
+                    "{form}"
+                );
+                // It asks for a trial piece only when a step makes one.
+                assert_eq!(
+                    recipe.made.contains("trial piece"),
+                    steps.contains("trial piece"),
+                    "{form}"
+                );
+            }
+        }
     }
 }

@@ -11,7 +11,8 @@ summary: "Shop Recipes plugin: a recipe is a folder with its form, sizes, drawin
   It returns a `Plan`: the commands that draw the design, the volume of each body, the movement to
   check and the page. The frame draws, checks and lays out the page, the same for each recipe.
 - **What can hurt somebody stands first** on the page, before any size or step. There is no recipe
-  for a thing that holds a load over people, and the page says so.
+  for a thing that holds a load over people, and the page says so. Each kind of work that a step asks
+  for has its warning, and a test compares the two for every way, material and with no holes.
 - **A number that decides whether the part works or is safe has a source that was opened**, named on
   the page with what was taken from it. Our own choices (the gap, the width of a knuckle) are listed
   as our own. Where no readable source was found, the page gives no number: it gives no rivet size.
@@ -20,9 +21,11 @@ summary: "Shop Recipes plugin: a recipe is a folder with its form, sizes, drawin
 - **The drawn bodies are measured, not only the formula.** Each volume must be the calculated one,
   and no two parts may come nearer than their gap at any tested place of the movement. If one check
   fails or gives no answer, nothing is kept and no page is written.
-- **A size that cannot work is refused** at its field, with a size that does work. The smallest bend
-  radii are for one bend on a press or for half a turn, and an eye goes further round. The page says
-  this.
+- **The form accepts only what is tested.** Each limit is the size of a hinge that CI draws and
+  measures.
+- **A size that cannot work is refused** at its field, with a size that does work as it is printed.
+  The smallest bend radii are for one bend on a press or for half a turn, and an eye goes further
+  round. The page says this.
 - **The flat pattern counts the length on the middle of the thickness**, so it has exactly the
   leaf's volume. The Navy manual's bend rule gives a shorter one. The page prints both and says to
   cut the longer one and file.

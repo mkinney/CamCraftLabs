@@ -4,7 +4,8 @@ A SolidCraft plugin for people who make things in a shop. Pick a thing and type 
 the parts as a design whose sizes you can still change, and one page to print that says how to make
 it: what can hurt you, what to buy, the flat pattern, the tools and every step.
 
-The first recipe is a **hinge**: two leaves and a pin, from strip or plate of 1 to 5 mm.
+The first recipe is a **hinge**: two leaves and a pin, from strip or plate of 1 to 5 mm,
+up to 300 mm long.
 
 It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing over the network.
 
@@ -28,7 +29,7 @@ There are four ways to make it, and the page shows the metal and the waste of ea
 | Way | What you need |
 |---|---|
 | Rolled from strip | a vise, a hammer and a round bar |
-| Bent and welded | the same, and a welding set |
+| Bent and welded | the same, a welding set and suction for its smoke |
 | Bent and riveted | the same, and rivets |
 | Milled from two blocks | a milling machine |
 

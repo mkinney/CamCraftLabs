@@ -62,7 +62,9 @@ In this order it goes fast:
    instead, tools, steps, the other ways with their waste, what the page does not know.
 5. **Look.** Open the page and read it as somebody who has never made a part. Can each step be done
    with only what stands above it?
-6. **Tests.** Add the sizes to `ci/design-cases.json` and a `package-tests/` case for the entry.
+6. **Tests.** Add the sizes to `ci/design-cases.json`, with each limit of the form, and a
+   `package-tests/` case for the entry and one for its largest size: a run may take 30 s.
+   Test that the page warns of each kind of work that its steps ask for.
 
 The tests hold each recipe to the rules: `tests/page.rs` runs over all of them.
 
@@ -71,7 +73,7 @@ The tests hold each recipe to the rules: `tests/page.rs` runs over all of them.
 | What | Where |
 |---|---|
 | Sizes, flat pattern, gaps and refusals, calculated | `cargo test -p shop-recipes-plugin` |
-| 16 hinges from 1 to 5 mm and 1/16 to 1/8 in, drawn and measured by SolidCraft | `ci/design_check.py` |
+| 24 hinges from 1 to 5 mm and 1/16 to 1/8 in, with the smallest and the largest that the form accepts, drawn and measured by SolidCraft | `ci/design_check.py` |
 | The package and its entries | `solidcraft-cli plugin check` and `plugin test --require-cases` |
 | Installed as a user does, then changed by hand and undone | `ci/sequence_check.py` with `sequence-tests/` |
 
