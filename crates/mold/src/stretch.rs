@@ -285,16 +285,10 @@ fn neck_hit(rules: &Rules, n: &Neck, s: &StretchSettings) -> Hit {
     )
 }
 
-/// The faces that hold the silicone in a place that no loop round the outside measures. On a round end
-/// the list of faces is not complete, and the text says so (CamCraftLabs#1275).
-fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V, measured: bool) -> Hit {
+/// The faces that hold the silicone in a place that no loop round the outside measures.
+fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
     let first = brep.faces.iter().find(|f| faces.first() == Some(&f.id));
     let at = first.map_or([0.0; 3], |f| brep.centre(f));
-    let why = if measured {
-        "stretch.inside.why"
-    } else {
-        "stretch.inside.why.unmeasured"
-    };
     hit(
         rules,
         HitSpec {
@@ -303,7 +297,7 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V, measured: boo
             what: tr!("stretch.inside.what", out = label(out)),
             detail: faces_near(faces, at),
             measure: None,
-            extra: t(why).into(),
+            extra: t("stretch.inside.why").into(),
             first_fix: None,
             faces: faces.to_vec(),
             at,
@@ -312,7 +306,8 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V, measured: boo
 }
 
 /// The finding that stands in place of every number when no face lies at the opening for the part
-/// to stand on (CamCraftLabs#1219).
+/// to stand on (CamCraftLabs#1219). The faces inside are then not all named, and the text says so,
+/// also when none is named (CamCraftLabs#1275).
 fn unmeasured_hit(rules: &Rules, out: V) -> Hit {
     hit(
         rules,
@@ -360,7 +355,7 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     hits.extend(necks.iter().map(|n| neck_hit(rules, n, s)));
     // The faces inside are held whatever the part stands on.
     if !not_measured.is_empty() {
-        hits.push(inside_hit(rules, brep, &not_measured, s.out, measured));
+        hits.push(inside_hit(rules, brep, &not_measured, s.out));
     }
     let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
     Ok(Stretch {
