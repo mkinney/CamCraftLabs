@@ -69,7 +69,6 @@ pub const ENTRIES: Entries = &[
     ("holdways.reason.vise_long", "two parallel faces ({a} and {b}) {gap} mm apart that share {shared}; the part is {w} mm long, so its ends stick out of {vise} mm jaws: support them, or use two vises"),
     ("holdways.reason.vise_small", "{reason}; the jaws touch only {h} mm of a part that stands {t} mm tall: check that it cannot tip"),
     ("holdways.shared.all", "{l} x {h} mm"),
-    ("holdways.shared.none", "0 mm² (they do not lie opposite each other)"),
     ("holdways.shared.part", "{area} mm² of {l} x {h} mm"),
     ("holdways.way", "{name} ({reason}; watch: {watch})"),
     // Drilled holes. `{thread}` is a thread such as `M6x1`.

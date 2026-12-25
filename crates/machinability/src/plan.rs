@@ -8,7 +8,7 @@ use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::foot::Foot;
 use crate::geom::{V, dot};
-use crate::pair::{Pair, narrowest_pair};
+use crate::pair::{Pair, narrowest_pair, stock_gap};
 use crate::roundstock;
 use crate::settings::{Settings, label};
 use crate::sizes::square_to;
@@ -200,7 +200,7 @@ pub fn hold_before(
             Hold::WideVise { faces, gap }
         };
     }
-    if narrowest_pair(brep, d, (cut, &[]), grip, vise).is_some() {
+    if stock_gap(brep, d, (cut, later), grip, vise).is_some() {
         return Hold::Stock;
     }
     match seat(brep, d, cut, grip) {
