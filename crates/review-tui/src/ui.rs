@@ -188,6 +188,7 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
         let (tag, col) = match k.status {
             CheckStatus::Pass => ("pass", Color::Green),
             CheckStatus::Fail => ("FAIL", Color::Red),
+            CheckStatus::Incomplete => ("incomplete", Color::Yellow),
             CheckStatus::NotRun => ("not run", Color::DarkGray),
         };
         v.push(Line::from(vec![

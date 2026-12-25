@@ -7,11 +7,12 @@
 use crate::access::Access;
 use crate::brep::{Brep, Face};
 use crate::foot::Foot;
-use crate::geom::{V, dot};
+use crate::geom::{Mesh, V, dot};
 use crate::pair::{Pair, narrowest_pair};
 use crate::roundstock;
 use crate::settings::{Settings, label};
 use crate::sizes::square_to;
+use crate::stockhold;
 use crate::text::{f1, faces, t, tr};
 use serde::Serialize;
 
@@ -34,9 +35,12 @@ pub enum Hold {
     Vise { faces: [usize; 2] },
     /// The same, but the two faces are `gap` mm apart, farther than the vise of the settings opens.
     WideVise { faces: [usize; 2], gap: f64 },
-    /// No such pair is finished: the jaws hold the stock on sides that a later setup cuts, or the
-    /// round stock that this setup cuts flats on.
+    /// No such pair is finished: the jaws hold the stock on sides that a later setup cuts, on the
+    /// outline that the mesh finds, or on the round stock that this setup cuts flats on.
     Stock,
+    /// The stock is there, but the vise must open to `gap` mm at least, as `WideVise` is for a
+    /// pair (CamCraftLabs#1264): a way to hold with a larger vise, and no MACH-HOLD.
+    WideStock { gap: f64 },
     /// No vise pair: the part sits on this plane face (a fixture plate, tape or glue, vacuum).
     Seat { face: usize },
     /// No clamp pair and no flat face to sit on.
@@ -57,19 +61,20 @@ pub struct Setup {
 }
 
 /// The plan of the chosen setups `set` (direction indices).
-pub fn plan(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup> {
+pub fn plan(brep: &Brep, mesh: &Mesh, acc: &Access, set: &[usize], s: &Settings) -> Vec<Setup> {
     let (cut, flats) = assign(brep, acc, set, s);
     set.iter()
         .enumerate()
         .map(|(j, &k)| {
             let d = s.directions[k];
             let later = cut[j + 1..].concat();
-            let hold = match hold_before(brep, d, (&cut[j], &later), s.min_grip, s.vise_width) {
+            let hold = match hold_before(brep, mesh, d, (&cut[j], &later), s.min_grip, s.vise_width)
+            {
                 // The flats of a bar are cut out of round stock, which is there to hold it by.
                 Hold::None if !flats.is_empty() => {
                     let mut rest = cut[j].clone();
                     rest.retain(|f| !flats.contains(f));
-                    match hold(brep, d, &rest, s.min_grip, s.vise_width) {
+                    match hold(brep, mesh, d, &rest, s.min_grip, s.vise_width) {
                         Hold::None => Hold::None,
                         _ => Hold::Stock,
                     }
@@ -112,8 +117,10 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
         let along = |&k: &usize| dot(r.axis, s.directions[k]).abs() > ALIGN;
         !s.machine_stock_faces && set.iter().any(along)
     });
+    let stock = brep.stock_faces();
+    let on_stock = |f: &Face| stock.get(f.id).copied().unwrap_or(false);
     let flats: Vec<usize> = round.as_ref().map_or(Vec::new(), |r| {
-        let flat = |f: &&Face| brep.is_stock_face(f) && dot(f.normal, r.axis).abs() < ALIGN;
+        let flat = |f: &&Face| on_stock(f) && dot(f.normal, r.axis).abs() < ALIGN;
         brep.faces.iter().filter(flat).map(|f| f.id).collect()
     });
     let round = round.map_or(Vec::new(), |r| r.faces);
@@ -121,7 +128,7 @@ fn assign(brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> (Vec<Vec<us
         .faces
         .iter()
         .map(|f| {
-            let surface = brep.is_stock_face(f) && !flats.contains(&f.id);
+            let surface = on_stock(f) && !flats.contains(&f.id);
             if !s.machine_stock_faces && (surface || round.contains(&f.id)) {
                 return None;
             }
@@ -179,15 +186,19 @@ pub(crate) fn all_vertices(brep: &Brep) -> impl Iterator<Item = &V> {
 /// How the part can be held with the tool along `d` (the part's side `d` up), when the faces
 /// `cut` are machined in this setup: a vise pair first, else a face to sit on. `vise` is how far
 /// the vise opens; a pair farther apart still counts as a way to hold (a larger vise).
-pub fn hold(brep: &Brep, d: V, cut: &[usize], grip: f64, vise: f64) -> Hold {
-    hold_before(brep, d, (cut, &[]), grip, vise)
+pub fn hold(brep: &Brep, mesh: &Mesh, d: V, cut: &[usize], grip: f64, vise: f64) -> Hold {
+    hold_before(brep, mesh, d, (cut, &[]), grip, vise)
 }
 
 /// The same, when setups after this one cut the faces `later`: until then the stock is still on
-/// them, so the jaws do not close on them. Whether the part can be held does not depend on `later`.
-/// A face to sit on may be cut later: the stock under it is as flat.
+/// them, so the jaws do not close on them. Whether the part can be held does depend on `later`:
+/// the stock on a face that a later setup cuts is there until then (CamCraftLabs#1201). The stock
+/// question has one answer for the plan and the advice (CamCraftLabs#1264): `stockhold::holds`
+/// over the mesh, which the plane faces of the pair alone do not reach. A face to sit on may be
+/// cut later: the stock under it is as flat.
 pub fn hold_before(
     brep: &Brep,
+    mesh: &Mesh,
     d: V,
     (cut, later): (&[usize], &[usize]),
     grip: f64,
@@ -200,12 +211,13 @@ pub fn hold_before(
             Hold::WideVise { faces, gap }
         };
     }
-    if narrowest_pair(brep, d, (cut, &[]), grip, vise).is_some() {
-        return Hold::Stock;
-    }
-    match seat(brep, d, cut, grip) {
-        Some(face) => Hold::Seat { face },
-        None => Hold::None,
+    match stockhold::holds(brep, mesh, d, (cut, later), grip, vise, true) {
+        stockhold::Stock::Holds => Hold::Stock,
+        stockhold::Stock::Wide(gap) => Hold::WideStock { gap },
+        stockhold::Stock::None => match seat(brep, d, cut, grip) {
+            Some(face) => Hold::Seat { face },
+            None => Hold::None,
+        },
     }
 }
 
@@ -251,6 +263,7 @@ pub fn hold_text(h: &Hold) -> String {
             tr!("plan.hold.wide", a = a, b = b, gap = f1(*gap))
         }
         Hold::Stock => t("plan.hold.stock").into(),
+        Hold::WideStock { gap } => tr!("plan.hold.wide_stock", gap = f1(*gap)),
         Hold::Seat { face } => tr!("plan.hold.seat", face = face),
         Hold::None => t("plan.hold.none").into(),
     }

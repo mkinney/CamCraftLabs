@@ -29,6 +29,7 @@ pub mod settle;
 pub mod setup;
 pub mod timing;
 pub mod trajectory;
+pub mod travel;
 
 pub use interp::simulate;
 pub use issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};

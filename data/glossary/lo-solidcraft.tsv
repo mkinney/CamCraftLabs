@@ -14,7 +14,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 31	pitch	distance between neighbouring thread crests or teeth	lo	ໄລຍະກ້າວເກຼຍວ	SolidCraft assets/locales/lo.json@cd69142937 coupling.pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ໄລຍະກຽວ; ໄລຍະຫ່າງຮູ; ໄລຍະກ້ຽວ
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	lo	ມຸມອຽງລອກແບບ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	lo	ຂະໜາດຮູໃນ	SolidCraft assets/locales/lo.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
-46	spline	smooth curve through control points; also a toothed shaft	lo	ເສັ້ນໂຄ້ງສະປລາຍ (Spline)	SolidCraft assets/locales/lo.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+46	spline	smooth curve through control points; also a toothed shaft	lo	ເສັ້ນໂຄ້ງສະປລາຍ (spline)	SolidCraft assets/locales/lo.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	lo	ເດືອຍຍຶດ	SolidCraft assets/locales/lo.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
 57	shell	feature that hollows a solid, leaving walls of a set thickness	lo	ຄວ້ານກວາງ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	lo	ປີກແຜ່ນພັບ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
@@ -81,7 +81,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 344	diameter	width of a circle through its centre	lo	ເສັ້ນຜ່າໃຈກາງ	SolidCraft assets/locales/lo.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
 345	width	horizontal size across	lo	ຄວາມກວ້າງ	SolidCraft assets/locales/lo.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
 346	direction	cutting direction or move direction	lo	ທິດທາງ	SolidCraft assets/locales/lo.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
-347	arc	part of a circle	lo	ເສັ້ນໂຄ້ງວົງມົນ (Arc)	SolidCraft assets/locales/lo.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	lo	ເສັ້ນໂຄ້ງວົງມົນ (arc)	SolidCraft assets/locales/lo.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	lo	ຄວາມໜາ	SolidCraft assets/locales/lo.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
 381	mirror	copy reflected about a plane	lo	ສະທ້ອນເງົາ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_mirror	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	lo	ຕາມເຂັມໂມງ	SolidCraft assets/locales/lo.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed

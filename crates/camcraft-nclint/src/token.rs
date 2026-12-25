@@ -118,10 +118,17 @@ pub fn tokenize(text: &str) -> Vec<Block> {
 /// Like [`tokenize`], and skips the bare `keywords` (upper case) of a control
 /// instead of treating their block as a macro statement.
 pub fn tokenize_with(text: &str, keywords: &[String]) -> Vec<Block> {
-    text.lines()
+    lines(text)
         .enumerate()
         .map(|(i, line)| tokenize_line(i + 1, line, keywords))
         .collect()
+}
+
+/// The lines of a program. A CR with no LF ends a line too, so that a file with CR line ends is
+/// not one long block; a CR more before the LF is not another line.
+pub fn lines(text: &str) -> impl Iterator<Item = &str> {
+    text.lines()
+        .flat_map(|l| l.trim_end_matches('\r').split('\r'))
 }
 
 /// Like [`tokenize_with`]; a line that starts with `mark` (the Okuma OSP `$`) adds

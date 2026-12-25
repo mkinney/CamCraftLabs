@@ -18,7 +18,7 @@ const LEAST_STEP_MM: f64 = 0.05;
 /// Two heights closer than this are one, mm.
 const SAME_MM: f64 = 1e-7;
 /// A column counts as this far off its line for a crown, along X and Y, mm.
-const ASIDE_MM: [f64; 2] = [1e-6, 1e-8];
+pub(crate) const ASIDE_MM: [f64; 2] = [1e-6, 1e-8];
 /// More than this share of columns that the mesh does not close: the mesh has holes.
 const BAD_SHARE: f64 = 0.005;
 

@@ -1,120 +1,120 @@
 # provenance: shop-term glossary (CamCraftLabs#593), vi terms from the SolidCraft UI catalog assets/locales/vi.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
-2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	vi	Bề mặt	SolidCraft assets/locales/vi.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Mặt
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	vi	THIẾT LẬP	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
-4	stock	the raw block, bar or plate that the part is cut from	vi	PHÔI	SolidCraft assets/locales/vi.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
-5	body	one solid or surface object in a design (also the body of a tool holder)	vi	Thân khối	SolidCraft assets/locales/vi.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Thân
-7	sheet	one page of an engineering drawing, or sheet metal stock	vi	Tờ	SolidCraft assets/locales/vi.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	vi	Độ lệch	SolidCraft assets/locales/vi.json@cd69142937 constrain.offset	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Khoảng dời (Offset)
-13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	vi	Lắp ghép	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.fit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Độ lắp
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	vi	Bản vẽ 2D	SolidCraft assets/locales/vi.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
-17	chain	connected sequence of edges or curves picked as one path	vi	Chuỗi đường phác thảo	SolidCraft assets/locales/vi.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Chuỗi
-19	joint	relation that places components and allows motion between them; also a weld joint	vi	Khớp nối cơ khí	SolidCraft assets/locales/vi.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
-20	round	convex fillet on an outside edge; also round (circular) as an adjective	vi	Bo tròn	SolidCraft assets/locales/vi.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	vi	Xoay góc nhìn	SolidCraft assets/locales/vi.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Xoay quanh tâm (Orbit)
-27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	vi	Thép thanh	SolidCraft assets/locales/vi.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
-30	construction	helper geometry not used to build the part (construction line, plane, axis)	vi	Dựng hình	SolidCraft assets/locales/vi.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đường gióng dựng hình
-31	pitch	distance between neighbouring thread crests or teeth	vi	Bước ren	SolidCraft assets/locales/vi.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Bước răng; vòng chia; Bước lỗ; Bước xoắn
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	vi	ĐỘ DỐC THOÁT KHUÔN	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	vi	Đường kính lỗ	SolidCraft assets/locales/vi.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Lỗ
-46	spline	smooth curve through control points; also a toothed shaft	vi	Đường cong Spline	SolidCraft assets/locales/vi.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
-51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	vi	Vấu bắt ốc vỏ nhựa	SolidCraft assets/locales/vi.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: two reviews say a plastic-housing screw lug, not a boss in general; suggested: vấu lồi; third view: the message is the plastic screw-boss command, so it fits it
-53	mate	constraint between two parts in an assembly	vi	Áp mặt	SolidCraft assets/locales/vi.json@cd69142937 constrain.rule_mate	app UI string	CAD sense; not shop-reviewed
-57	shell	feature that hollows a solid, leaving walls of a set thickness	vi	TẠO VỎ MỎNG	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tạo vỏ mỏng (Shell)
-58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	vi	Chấn gập mép tôn	SolidCraft assets/locales/vi.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	vi	Bo tròn mép	SolidCraft assets/locales/vi.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; catalog varies; also: BO TRÒN
-68	datum	reference feature or point that dimensions are measured from	vi	Chuẩn	SolidCraft assets/locales/vi.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
-84	frame member	one structural profile in a weldment frame	vi	Phần tử khung kết cấu	SolidCraft assets/locales/vi.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	vi	Xem	SolidCraft assets/locales/vi.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hình chiếu; x-check 2026-12-19: the verb 'see'; catalog also Hình chiếu; suggested: Hình chiếu
-88	sketch	2D drawing on a plane that features are built from	vi	Phác thảo	SolidCraft assets/locales/vi.json@cd69142937 Sketch	app UI string	CAD sense; not shop-reviewed
-89	axis	straight reference line, or a machine axis	vi	Trục	SolidCraft assets/locales/vi.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
-93	profile	outline of a part or the operation that cuts along that outline	vi	Biên dạng	SolidCraft assets/locales/vi.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
-98	plane	flat infinite reference surface	vi	Mặt phẳng	SolidCraft assets/locales/vi.json@cd69142937 cmd.construct.plane	app UI string	CAD sense; not shop-reviewed
-99	surface	zero-thickness face geometry	vi	Bề mặt	SolidCraft assets/locales/vi.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; catalog varies; also: MẶT CONG
-106	origin	zero point of a coordinate system	vi	Gốc tọa độ	SolidCraft assets/locales/vi.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
-107	balloon	circled item number pointing to a part	vi	Bóng chú thích	SolidCraft assets/locales/vi.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
-110	rib	thin wall added to stiffen a part	vi	Gân tăng cứng (Rib)	SolidCraft assets/locales/vi.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
-114	material	workpiece material (steel, aluminium)	vi	Vật liệu	SolidCraft assets/locales/vi.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	vi	Tính năng	SolidCraft assets/locales/vi.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đặc trưng
-116	component	one part or subassembly placed in an assembly	vi	Thành phần	SolidCraft assets/locales/vi.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
-121	flat pattern	unfolded flat shape of a sheet metal part	vi	Bản khai triển phẳng	SolidCraft assets/locales/vi.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
-123	loft	solid blending through several profiles	vi	CHUYỂN TIẾP BIÊN DẠNG	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Vuốt nối biên dạng (Loft)
-126	title block	box on a drawing with part name, scale, author	vi	Khung tên	SolidCraft assets/locales/vi.json@cd69142937 Title block	app UI string	CAD sense; not shop-reviewed
-130	wall	side surface of a part, pocket or boss	vi	Thành vách	SolidCraft assets/locales/vi.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
-131	plate	flat stock or a flat part	vi	Tấm	SolidCraft assets/locales/vi.json@cd69142937 ui.plate.ribbon_label	app UI string	CAD sense; not shop-reviewed
-132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	vi	Rãnh then	SolidCraft assets/locales/vi.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a keyway only; suggested: Rãnh
-137	rack	straight toothed bar meshing with a pinion	vi	Thanh răng	SolidCraft assets/locales/vi.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
-138	dimension	measured size shown on a drawing	vi	Kích thước	SolidCraft assets/locales/vi.json@cd69142937 parameters.redesign.dimension	app UI string	CAD sense; not shop-reviewed
-139	section	cut through a part shown on a drawing	vi	Mặt cắt	SolidCraft assets/locales/vi.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
-140	thread	helical ridge of a screw or the cut that makes it	vi	Tạo ren	SolidCraft assets/locales/vi.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Ren
-141	outline	outer boundary curve of a shape	vi	Chỉ đường viền	SolidCraft assets/locales/vi.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đường bao; Biên dạng
-145	hatch	pattern of lines filling a cut area	vi	Gạch mặt cắt	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	vi	Khối đặc	SolidCraft assets/locales/vi.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed
-153	mesh	surface made of triangles (STL)	vi	Lưới	SolidCraft assets/locales/vi.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed; catalog varies; also: LƯỚI ĐA GIÁC
-156	pattern	copies of a feature placed in a row or circle	vi	Mảng	SolidCraft assets/locales/vi.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; catalog varies; also: SAO CHÉP MẪU
-158	chamfer	small angled cut that replaces a sharp edge	vi	Vát mép	SolidCraft assets/locales/vi.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
-159	weld	joint made by fusing metal, or weldment features	vi	Mối hàn	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.weld	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hàn hình
-161	tangent	touching smoothly without a corner	vi	Tiếp tuyến	SolidCraft assets/locales/vi.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tiếp xúc
-167	limits	maximum travel of the machine axes	vi	Giới hạn	SolidCraft assets/locales/vi.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
-168	bend	curved fold in sheet metal	vi	Góc uốn	SolidCraft assets/locales/vi.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
-172	assembly	design made of several placed parts	vi	CỤM LẮP RÁP	SolidCraft assets/locales/vi.json@cd69142937 ASSEMBLY	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Lắp ráp
-192	tolerance	allowed deviation of the computed path or of a dimension	vi	Dung sai	SolidCraft assets/locales/vi.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
-193	sweep	move a profile along a path to make a solid	vi	QUÉT BIÊN DẠNG	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_sweep	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Quét theo đường dẫn
-194	extrude	sweep a sketch profile straight to make a solid	vi	Đùn khối	SolidCraft assets/locales/vi.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
-196	teeth	cutting edges of a tool, or the teeth of a gear	vi	Răng	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.show_teeth	app UI string	CAD sense; not shop-reviewed
-197	hub	central boss of a wheel or gear mounted on a shaft	vi	Moay-ơ	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.hub	app UI string	CAD sense; not shop-reviewed
-198	shaft	rotating cylindrical machine element	vi	Trục	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed
-200	trim	cut curves or surfaces back to an intersection	vi	CẮT XÉN	SolidCraft assets/locales/vi.json@cd69142937 TRIM	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Cắt tỉa
-202	construction line	helper line not used to build geometry	vi	Đường thẳng dựng hình	SolidCraft assets/locales/vi.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
-204	sheet metal	parts made by bending flat sheet	vi	Kim Loại Tấm	SolidCraft assets/locales/vi.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tôn tấm
-205	groove	narrow recess cut around or into a part	vi	Rãnh	SolidCraft assets/locales/vi.json@cd69142937 Groove	app UI string	CAD sense; not shop-reviewed
-212	dogbone	small round relief cut into inside corners so square parts fit	vi	Khoét góc (dogbone)	SolidCraft assets/locales/vi.json@cd69142937 cmd.solid_dogbone	app UI string	CAD sense; not shop-reviewed; catalog varies; also: KHOÉT GÓC
-213	gusset	triangular stiffening plate in a corner	vi	Tấm gia cường	SolidCraft assets/locales/vi.json@cd69142937 cmd.frame.gusset	app UI string	CAD sense; not shop-reviewed
-214	leader	line from a note to the feature it describes	vi	Đường dẫn chú thích	SolidCraft assets/locales/vi.json@cd69142937 Leader	app UI string	CAD sense; not shop-reviewed
-230	centerline	chain line marking an axis of symmetry	vi	Đường tâm	SolidCraft assets/locales/vi.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
-239	constrain	add a fixed relation to sketch geometry	vi	Ràng buộc	SolidCraft assets/locales/vi.json@cd69142937 cmd.assembly_constraint_create	app UI string	CAD sense; not shop-reviewed
-242	pipe	tubular routed body	vi	Ống	SolidCraft assets/locales/vi.json@cd69142937 forms.prototype.pipe	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ĐƯỜNG ỐNG
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	vi	Lỗ khoét loe (Counterbore)	SolidCraft assets/locales/vi.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
-253	silhouette	outline of the part seen from the tool axis	vi	Phân tích đường bao bóng (Silhouette)	SolidCraft assets/locales/vi.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
-255	center mark	cross marking the centre of a circle on a drawing	vi	Dấu tâm	SolidCraft assets/locales/vi.json@cd69142937 Center Mark	app UI string	CAD sense; not shop-reviewed
-256	corner relief	extra material removed at inside corners for clearance	vi	Rãnh thoát góc chấn	SolidCraft assets/locales/vi.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Khoảng hở ở góc
-258	revolve	turn a sketch profile around an axis to make a solid	vi	Xoay tròn tạo khối	SolidCraft assets/locales/vi.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	vi	bề mặt	SolidCraft assets/locales/vi.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Mặt
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	vi	thiết lập	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+4	stock	the raw block, bar or plate that the part is cut from	vi	phôi	SolidCraft assets/locales/vi.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	vi	thân khối	SolidCraft assets/locales/vi.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Thân
+7	sheet	one page of an engineering drawing, or sheet metal stock	vi	tờ	SolidCraft assets/locales/vi.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	vi	độ lệch	SolidCraft assets/locales/vi.json@cd69142937 constrain.offset	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Khoảng dời (Offset)
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	vi	lắp ghép	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.fit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Độ lắp
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	vi	bản vẽ 2D	SolidCraft assets/locales/vi.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	vi	chuỗi đường phác thảo	SolidCraft assets/locales/vi.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Chuỗi
+19	joint	relation that places components and allows motion between them; also a weld joint	vi	khớp nối cơ khí	SolidCraft assets/locales/vi.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	vi	bo tròn	SolidCraft assets/locales/vi.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	vi	xoay góc nhìn	SolidCraft assets/locales/vi.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Xoay quanh tâm (Orbit)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	vi	thép thanh	SolidCraft assets/locales/vi.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	vi	dựng hình	SolidCraft assets/locales/vi.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đường gióng dựng hình
+31	pitch	distance between neighbouring thread crests or teeth	vi	bước ren	SolidCraft assets/locales/vi.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Bước răng; vòng chia; Bước lỗ; Bước xoắn
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	vi	độ dốc thoát khuôn	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	vi	đường kính lỗ	SolidCraft assets/locales/vi.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Lỗ
+46	spline	smooth curve through control points; also a toothed shaft	vi	đường cong spline	SolidCraft assets/locales/vi.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	vi	vấu bắt ốc vỏ nhựa	SolidCraft assets/locales/vi.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: two reviews say a plastic-housing screw lug, not a boss in general; suggested: vấu lồi; third view: the message is the plastic screw-boss command, so it fits it
+53	mate	constraint between two parts in an assembly	vi	áp mặt	SolidCraft assets/locales/vi.json@cd69142937 constrain.rule_mate	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	vi	tạo vỏ mỏng	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tạo vỏ mỏng (Shell)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	vi	chấn gập mép tôn	SolidCraft assets/locales/vi.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	vi	bo tròn mép	SolidCraft assets/locales/vi.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; catalog varies; also: BO TRÒN
+68	datum	reference feature or point that dimensions are measured from	vi	chuẩn	SolidCraft assets/locales/vi.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	vi	phần tử khung kết cấu	SolidCraft assets/locales/vi.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	vi	xem	SolidCraft assets/locales/vi.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hình chiếu; x-check 2026-12-19: the verb 'see'; catalog also Hình chiếu; suggested: Hình chiếu
+88	sketch	2D drawing on a plane that features are built from	vi	phác thảo	SolidCraft assets/locales/vi.json@cd69142937 Sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	vi	trục	SolidCraft assets/locales/vi.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	vi	biên dạng	SolidCraft assets/locales/vi.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	vi	mặt phẳng	SolidCraft assets/locales/vi.json@cd69142937 cmd.construct.plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	vi	bề mặt	SolidCraft assets/locales/vi.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; catalog varies; also: MẶT CONG
+106	origin	zero point of a coordinate system	vi	gốc tọa độ	SolidCraft assets/locales/vi.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+107	balloon	circled item number pointing to a part	vi	bóng chú thích	SolidCraft assets/locales/vi.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	vi	gân tăng cứng (rib)	SolidCraft assets/locales/vi.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	vi	vật liệu	SolidCraft assets/locales/vi.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	vi	tính năng	SolidCraft assets/locales/vi.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đặc trưng
+116	component	one part or subassembly placed in an assembly	vi	thành phần	SolidCraft assets/locales/vi.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	vi	bản khai triển phẳng	SolidCraft assets/locales/vi.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	vi	chuyển tiếp biên dạng	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Vuốt nối biên dạng (Loft)
+126	title block	box on a drawing with part name, scale, author	vi	khung tên	SolidCraft assets/locales/vi.json@cd69142937 Title block	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	vi	thành vách	SolidCraft assets/locales/vi.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+131	plate	flat stock or a flat part	vi	tấm	SolidCraft assets/locales/vi.json@cd69142937 ui.plate.ribbon_label	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	vi	rãnh then	SolidCraft assets/locales/vi.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a keyway only; suggested: Rãnh
+137	rack	straight toothed bar meshing with a pinion	vi	thanh răng	SolidCraft assets/locales/vi.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	vi	kích thước	SolidCraft assets/locales/vi.json@cd69142937 parameters.redesign.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	vi	mặt cắt	SolidCraft assets/locales/vi.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	vi	tạo ren	SolidCraft assets/locales/vi.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Ren
+141	outline	outer boundary curve of a shape	vi	chỉ đường viền	SolidCraft assets/locales/vi.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Đường bao; Biên dạng
+145	hatch	pattern of lines filling a cut area	vi	gạch mặt cắt	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	vi	khối đặc	SolidCraft assets/locales/vi.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed
+153	mesh	surface made of triangles (STL)	vi	lưới	SolidCraft assets/locales/vi.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed; catalog varies; also: LƯỚI ĐA GIÁC
+156	pattern	copies of a feature placed in a row or circle	vi	mảng	SolidCraft assets/locales/vi.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; catalog varies; also: SAO CHÉP MẪU
+158	chamfer	small angled cut that replaces a sharp edge	vi	vát mép	SolidCraft assets/locales/vi.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+159	weld	joint made by fusing metal, or weldment features	vi	mối hàn	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.weld	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hàn hình
+161	tangent	touching smoothly without a corner	vi	tiếp tuyến	SolidCraft assets/locales/vi.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tiếp xúc
+167	limits	maximum travel of the machine axes	vi	giới hạn	SolidCraft assets/locales/vi.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	vi	góc uốn	SolidCraft assets/locales/vi.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+172	assembly	design made of several placed parts	vi	cụm lắp ráp	SolidCraft assets/locales/vi.json@cd69142937 ASSEMBLY	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Lắp ráp
+192	tolerance	allowed deviation of the computed path or of a dimension	vi	dung sai	SolidCraft assets/locales/vi.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	vi	quét biên dạng	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_sweep	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Quét theo đường dẫn
+194	extrude	sweep a sketch profile straight to make a solid	vi	đùn khối	SolidCraft assets/locales/vi.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+196	teeth	cutting edges of a tool, or the teeth of a gear	vi	răng	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.show_teeth	app UI string	CAD sense; not shop-reviewed
+197	hub	central boss of a wheel or gear mounted on a shaft	vi	moay-ơ	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.hub	app UI string	CAD sense; not shop-reviewed
+198	shaft	rotating cylindrical machine element	vi	trục	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	vi	cắt xén	SolidCraft assets/locales/vi.json@cd69142937 TRIM	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Cắt tỉa
+202	construction line	helper line not used to build geometry	vi	đường thẳng dựng hình	SolidCraft assets/locales/vi.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	vi	kim loại tấm	SolidCraft assets/locales/vi.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tôn tấm
+205	groove	narrow recess cut around or into a part	vi	rãnh	SolidCraft assets/locales/vi.json@cd69142937 Groove	app UI string	CAD sense; not shop-reviewed
+212	dogbone	small round relief cut into inside corners so square parts fit	vi	khoét góc (dogbone)	SolidCraft assets/locales/vi.json@cd69142937 cmd.solid_dogbone	app UI string	CAD sense; not shop-reviewed; catalog varies; also: KHOÉT GÓC
+213	gusset	triangular stiffening plate in a corner	vi	tấm gia cường	SolidCraft assets/locales/vi.json@cd69142937 cmd.frame.gusset	app UI string	CAD sense; not shop-reviewed
+214	leader	line from a note to the feature it describes	vi	đường dẫn chú thích	SolidCraft assets/locales/vi.json@cd69142937 Leader	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	vi	đường tâm	SolidCraft assets/locales/vi.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	vi	ràng buộc	SolidCraft assets/locales/vi.json@cd69142937 cmd.assembly_constraint_create	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	vi	ống	SolidCraft assets/locales/vi.json@cd69142937 forms.prototype.pipe	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ĐƯỜNG ỐNG
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	vi	lỗ khoét loe (counterbore)	SolidCraft assets/locales/vi.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	vi	phân tích đường bao bóng (silhouette)	SolidCraft assets/locales/vi.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+255	center mark	cross marking the centre of a circle on a drawing	vi	dấu tâm	SolidCraft assets/locales/vi.json@cd69142937 Center Mark	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	vi	rãnh thoát góc chấn	SolidCraft assets/locales/vi.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Khoảng hở ở góc
+258	revolve	turn a sketch profile around an axis to make a solid	vi	xoay tròn tạo khối	SolidCraft assets/locales/vi.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	vi	ràng buộc hoàn toàn	SolidCraft assets/locales/vi.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
-283	minor diameter	smallest diameter of a thread	vi	Đường kính chân	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-292	pinion	the smaller gear of a pair	vi	Bánh răng nhỏ (Pinion)	SolidCraft assets/locales/vi.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
-293	section view	view of the part cut by a plane	vi	Hình cắt	SolidCraft assets/locales/vi.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hiển thị mặt cắt
-294	unfold	lay a bent sheet metal part flat	vi	Trải phẳng tạm thời	SolidCraft assets/locales/vi.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Trải phẳng
-296	bend radius	inside radius of a sheet metal bend	vi	Bán kính chấn uốn	SolidCraft assets/locales/vi.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	vi	Lỗ vát miệng (Countersink)	SolidCraft assets/locales/vi.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
-301	interference	two parts occupying the same space	vi	Kiểm tra va chạm	SolidCraft assets/locales/vi.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
-302	major diameter	largest diameter of a thread	vi	Đường kính đỉnh	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.major_diameter	app UI string	CAD sense; not shop-reviewed
-304	overall length	total length of a tool	vi	Chiều dài tổng thể	SolidCraft assets/locales/vi.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
-312	midsurface	surface halfway through a thin part	vi	Mặt giữa	SolidCraft assets/locales/vi.json@cd69142937 cmd.surface_midsurface	app UI string	CAD sense; not shop-reviewed
-316	thicken	give a surface a thickness to make a solid	vi	Tạo độ dày cho mặt cong	SolidCraft assets/locales/vi.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
-319	bounding box	smallest box around the part	vi	Hộp bao ngoài	SolidCraft assets/locales/vi.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
-322	tip angle	angle of a drill or engraving point	vi	Góc đỉnh mũi khoan	SolidCraft assets/locales/vi.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
-323	edge	curve where two faces meet	vi	Cạnh	SolidCraft assets/locales/vi.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
-325	hole	round hole feature, plain or threaded	vi	Tạo lỗ	SolidCraft assets/locales/vi.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
-326	bill of materials	parts list of an assembly	vi	Bảng kê vật tư (BOM)	SolidCraft assets/locales/vi.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
-333	offset plane	plane parallel to another at a distance	vi	MẶT PHẲNG OFFSET	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_offset_plane	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Mặt phẳng song song cách khoảng (Offset Plane)
-338	third angle	projection method used mainly in North America	vi	Góc chiếu thứ ba	SolidCraft assets/locales/vi.json@cd69142937 ui.third_angle	app UI string	CAD sense; not shop-reviewed
-339	angle	angle between lines or faces	vi	Góc	SolidCraft assets/locales/vi.json@cd69142937 constrain.angle	app UI string	CAD sense; not shop-reviewed
-340	radius	half the diameter	vi	Bán kính	SolidCraft assets/locales/vi.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
-341	length	longest size	vi	Chiều dài	SolidCraft assets/locales/vi.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
-342	height	vertical size	vi	Chiều cao	SolidCraft assets/locales/vi.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
-343	depth	how deep a cut or feature goes	vi	Độ sâu	SolidCraft assets/locales/vi.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
-344	diameter	width of a circle through its centre	vi	Đường kính	SolidCraft assets/locales/vi.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
-345	width	horizontal size across	vi	Bề rộng	SolidCraft assets/locales/vi.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Chiều rộng
-346	direction	cutting direction or move direction	vi	Hướng	SolidCraft assets/locales/vi.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
-347	arc	part of a circle	vi	Cung tròn	SolidCraft assets/locales/vi.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
-353	detail view	enlarged view of a small area	vi	Hình chiếu chi tiết	SolidCraft assets/locales/vi.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hình chi tiết
-356	feature control frame	box holding a geometric tolerance	vi	Dung sai hình học	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the tolerances, not the frame; suggested: Khung dung sai hình học
-359	first angle	projection method used mainly in Europe	vi	Góc chiếu thứ nhất	SolidCraft assets/locales/vi.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
-365	outside diameter	outer diameter of a turned part	vi	Đường kính ngoài	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
-375	thickness	wall or sheet thickness	vi	Độ dày	SolidCraft assets/locales/vi.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed
-381	mirror	copy reflected about a plane	vi	Lấy đối xứng	SolidCraft assets/locales/vi.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
-384	steel	iron-carbon alloy	vi	Thép	SolidCraft assets/locales/vi.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
-386	clockwise	rotation direction CW (G2, M3)	vi	Theo chiều kim đồng hồ	SolidCraft assets/locales/vi.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
-388	simulation	replay of the machining to check for errors	vi	Mô phỏng	SolidCraft assets/locales/vi.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	vi	Khớp bánh răng	SolidCraft assets/locales/vi.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a gear coupling, not one wheel; suggested: Bánh răng
-393	metric	millimetre units (G21)	vi	Hệ mét	SolidCraft assets/locales/vi.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed
+283	minor diameter	smallest diameter of a thread	vi	đường kính chân	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	vi	bánh răng nhỏ (pinion)	SolidCraft assets/locales/vi.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+293	section view	view of the part cut by a plane	vi	hình cắt	SolidCraft assets/locales/vi.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hiển thị mặt cắt
+294	unfold	lay a bent sheet metal part flat	vi	trải phẳng tạm thời	SolidCraft assets/locales/vi.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Trải phẳng
+296	bend radius	inside radius of a sheet metal bend	vi	bán kính chấn uốn	SolidCraft assets/locales/vi.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	vi	lỗ vát miệng (countersink)	SolidCraft assets/locales/vi.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	vi	kiểm tra va chạm	SolidCraft assets/locales/vi.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+302	major diameter	largest diameter of a thread	vi	đường kính đỉnh	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.major_diameter	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	vi	chiều dài tổng thể	SolidCraft assets/locales/vi.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+312	midsurface	surface halfway through a thin part	vi	mặt giữa	SolidCraft assets/locales/vi.json@cd69142937 cmd.surface_midsurface	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	vi	tạo độ dày cho mặt cong	SolidCraft assets/locales/vi.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	vi	hộp bao ngoài	SolidCraft assets/locales/vi.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	vi	góc đỉnh mũi khoan	SolidCraft assets/locales/vi.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	vi	cạnh	SolidCraft assets/locales/vi.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	vi	tạo lỗ	SolidCraft assets/locales/vi.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	vi	bảng kê vật tư (BOM)	SolidCraft assets/locales/vi.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	vi	mặt phẳng offset	SolidCraft assets/locales/vi.json@cd69142937 ui.heading_offset_plane	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Mặt phẳng song song cách khoảng (Offset Plane)
+338	third angle	projection method used mainly in North America	vi	góc chiếu thứ ba	SolidCraft assets/locales/vi.json@cd69142937 ui.third_angle	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	vi	góc	SolidCraft assets/locales/vi.json@cd69142937 constrain.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	vi	bán kính	SolidCraft assets/locales/vi.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	vi	chiều dài	SolidCraft assets/locales/vi.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	vi	chiều cao	SolidCraft assets/locales/vi.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	vi	độ sâu	SolidCraft assets/locales/vi.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	vi	đường kính	SolidCraft assets/locales/vi.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	vi	bề rộng	SolidCraft assets/locales/vi.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Chiều rộng
+346	direction	cutting direction or move direction	vi	hướng	SolidCraft assets/locales/vi.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	vi	cung tròn	SolidCraft assets/locales/vi.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+353	detail view	enlarged view of a small area	vi	hình chiếu chi tiết	SolidCraft assets/locales/vi.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Hình chi tiết
+356	feature control frame	box holding a geometric tolerance	vi	dung sai hình học	SolidCraft assets/locales/vi.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the tolerances, not the frame; suggested: Khung dung sai hình học
+359	first angle	projection method used mainly in Europe	vi	góc chiếu thứ nhất	SolidCraft assets/locales/vi.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
+365	outside diameter	outer diameter of a turned part	vi	đường kính ngoài	SolidCraft assets/locales/vi.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	vi	độ dày	SolidCraft assets/locales/vi.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	vi	lấy đối xứng	SolidCraft assets/locales/vi.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+384	steel	iron-carbon alloy	vi	thép	SolidCraft assets/locales/vi.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	vi	theo chiều kim đồng hồ	SolidCraft assets/locales/vi.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	vi	mô phỏng	SolidCraft assets/locales/vi.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	vi	khớp bánh răng	SolidCraft assets/locales/vi.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a gear coupling, not one wheel; suggested: Bánh răng
+393	metric	millimetre units (G21)	vi	hệ mét	SolidCraft assets/locales/vi.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

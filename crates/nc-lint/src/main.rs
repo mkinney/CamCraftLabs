@@ -11,7 +11,7 @@ use nc_lint::lane_report;
 use nc_lint::readback::{IssueKind, NoiseList, WINDOW_SEGMENTED, compare, compare_with};
 use nc_lint::wire_limits::{builtin_all, is_wire_control};
 use nc_lint::wire_taper::{self, Inputs, Level};
-use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint};
+use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint_report};
 
 const USAGE: &str = "usage:
   nc-lint lint --control <name> | --rules <rules.toml> [--format brief|text|markdown|json]
@@ -32,9 +32,11 @@ lint --machine compares the taper of a wire EDM program with the limit of that m
 needs the part thickness (40mm, 1.5in) and the setup fitted: `standard` (as delivered), or the
 first words of a setup that --list-machines shows. docs/wire-taper-check.md.
 
-lint exits 1 when a rule of severity error fires; readback exits 1 when an
-issue is not explained by the noise list; lane exits 1 on an error finding or
-on a seeded fault that it does not catch. lane defaults: lane/families.toml,
+lint exits 1 when a rule of severity error fires, and 3 when none does but a part of a program
+was not checked (a macro statement, an address given twice, a word that cannot be read, CR
+line ends, no block); each such part has a line \"not checked: ...\". lane exits 3 when a
+program has no post family; readback exits 1 when an issue is not explained by the noise
+list; lane exits 1 on an error finding or on a seeded fault that it does not catch. lane defaults: lane/families.toml,
 rules/generated/. --partial lints only the families that have a file in --rules-dir. gen
 writes a rule file from ncfacts claims (exit 1 with --check when the file is
 stale); drift exits 1 when a claim that a rule names is gone or changed.";
@@ -43,7 +45,19 @@ fn read(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
 }
 
-fn run_lint(args: &[String]) -> Result<bool, String> {
+/// The exit status when nothing failed but something was not checked.
+const INCOMPLETE: u8 = 3;
+
+/// The exit status of a check: 1 when it failed, else 3 when a part was not checked, else 0.
+fn status(failed: bool, not_checked: bool) -> u8 {
+    match (failed, not_checked) {
+        (true, _) => 1,
+        (false, true) => INCOMPLETE,
+        (false, false) => 0,
+    }
+}
+
+fn run_lint(args: &[String]) -> Result<u8, String> {
     let mut rules = None;
     let mut control = None;
     let mut format = "brief";
@@ -60,6 +74,9 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
             "--setup" => setup = Some(it.next().ok_or("--setup needs a text")?),
             _ => files.push(a),
         }
+    }
+    if files.is_empty() {
+        return Err("lint needs at least one program".into());
     }
     if !["brief", "text", "markdown", "json"].contains(&format) {
         return Err(format!("unknown --format `{format}`"));
@@ -85,11 +102,12 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
         setup.map(String::as_str),
     )?;
     let wire = inputs.machine.is_some() || is_wire_control(&set.control);
-    let mut failed = false;
+    let (mut failed, mut not_checked) = (false, false);
     let mut shared = Vec::new();
     for f in files {
         let program = read(f)?;
-        for x in lint(&program, &set) {
+        let report = lint_report(&program, &set);
+        for x in report.findings {
             if x.severity == Severity::Error {
                 failed = true;
             }
@@ -105,6 +123,14 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
                 "{f}:{}: {sev}[{}] {} (source: {})",
                 x.line, x.rule, x.message, x.source
             );
+        }
+        for x in &report.unchecked {
+            not_checked = true;
+            if format == "brief" {
+                println!("{f}:{}: not checked: {}: `{}`", x.line, x.reason, x.block);
+            } else {
+                shared.push(x.to_shared(f));
+            }
         }
         if !wire {
             continue;
@@ -130,7 +156,7 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
         "json" => println!("{}", findings::Report::new(shared).to_json()?),
         _ => {}
     }
-    Ok(failed)
+    Ok(status(failed, not_checked))
 }
 
 fn run_readback(args: &[String]) -> Result<bool, String> {
@@ -190,7 +216,7 @@ fn run_readback(args: &[String]) -> Result<bool, String> {
     Ok(failed)
 }
 
-fn run_lane(args: &[String]) -> Result<bool, String> {
+fn run_lane(args: &[String]) -> Result<u8, String> {
     let mut opt: BTreeMap<&str, &str> = BTreeMap::new();
     let mut checkout = None;
     let mut list_readback = false;
@@ -231,7 +257,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
                 println!("{p}");
             }
         }
-        return Ok(false);
+        return Ok(0);
     }
     let dir = Path::new(opt.get("--rules-dir").unwrap_or(&"rules/generated"));
     let sets = if partial {
@@ -263,6 +289,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     for f in run.files.iter().filter(|f| !f.mapped) {
         println!("{}: not mapped to a post family, not linted", f.path);
     }
+    run.unchecked_lines().for_each(|l| println!("{l}"));
     for s in run.seeds.iter().filter(|s| !s.caught) {
         println!(
             "seeded fault not caught: {} in {}: {}",
@@ -278,7 +305,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     }
     println!(
         "lane: {}: {} programs, {} linted, {} errors, {} warnings, {} of {} seeded faults caught",
-        if run.failed() { "FAIL" } else { "PASS" },
+        run.result(),
         run.files.len(),
         run.files.iter().filter(|f| f.rules.is_some()).count(),
         run.errors(),
@@ -286,7 +313,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
         run.seeds.iter().filter(|s| s.caught).count(),
         run.seeds.len()
     );
-    Ok(run.failed())
+    Ok(status(run.failed(), run.incomplete()))
 }
 
 /// Prints one line for each built-in rule set: id, rule count and title.
@@ -311,18 +338,17 @@ fn list_machines() -> Result<bool, String> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
-        Some("--list-controls") => list_controls(),
-        Some("--list-machines") => list_machines(),
+        Some("--list-controls") => list_controls().map(u8::from),
+        Some("--list-machines") => list_machines().map(u8::from),
         Some("lint") => run_lint(&args[1..]),
-        Some("readback") => run_readback(&args[1..]),
+        Some("readback") => run_readback(&args[1..]).map(u8::from),
         Some("lane") => run_lane(&args[1..]),
-        Some("gen") => nc_lint::generate::run_gen(&args[1..]),
-        Some("drift") => nc_lint::generate::run_drift(&args[1..]),
+        Some("gen") => nc_lint::generate::run_gen(&args[1..]).map(u8::from),
+        Some("drift") => nc_lint::generate::run_drift(&args[1..]).map(u8::from),
         _ => Err(USAGE.to_string()),
     };
     match result {
-        Ok(false) => ExitCode::SUCCESS,
-        Ok(true) => ExitCode::from(1),
+        Ok(code) => ExitCode::from(code),
         Err(e) => {
             eprintln!("nc-lint: {e}");
             ExitCode::from(2)

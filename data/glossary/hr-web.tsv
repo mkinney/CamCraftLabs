@@ -120,7 +120,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 125	roughing	fast bulk removal of material, leaving some for finishing	hr	gruba obrada	HR-PAVLIC-2014 p. 126	medium	
 125	roughing	fast bulk removal of material, leaving some for finishing	hr	grubo glodanje	HR-PAVLIC-2014 p. 127	medium	sense: rough milling only
 126	title block	box on a drawing with part name, scale, author	hr	zaglavlje	HR-ELEMENT-82286 p. 19	medium	
-128	waterline	toolpath of constant-Z contours around a 3D shape	hr	konturna (Constant Z) obrada	HR-MASTERCAM-MILL3D section Visokobrzinske obrade (High-Speed)	low	sense: constant-Z contour machining of steep surfaces, as a description; the same list names Waterline as a separate operation and keeps it in English; section name in the proposal was wrong
+128	waterline	toolpath of constant-Z contours around a 3D shape	hr	konturna (constant Z) obrada	HR-MASTERCAM-MILL3D section Visokobrzinske obrade (High-Speed)	low	sense: constant-Z contour machining of steep surfaces, as a description; the same list names Waterline as a separate operation and keeps it in English; section name in the proposal was wrong
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	hr	radno vreteno	HR-HORVAT-2022 pp. 32-33	medium	
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	hr	(glavno) vreteno	HR-LZMK-ALATNI section introduction, before the heading Razvoj alatnih strojeva u Hrvatskoj	medium	
 130	wall	side surface of a part, pocket or boss	hr	stijenka	HR-GODEC-2009 p. 58	medium	sense: wall of a part, with a thickness

@@ -7,6 +7,7 @@ mod common;
 use common::{data, six_sides, transform};
 use findings::Severity;
 use machinability::analysis::Analysis;
+use machinability::geom::Mesh;
 use machinability::plan::Hold;
 use machinability::{Settings, analyze, reader};
 
@@ -218,26 +219,33 @@ fn a_setup_that_cannot_be_held_is_costly_while_another_can() {
 fn the_vise_pair_must_not_be_cut_in_its_own_setup() {
     use machinability::plan::hold;
     let b = reader::load(&data("parts/sharp_corner.brep.json")).expect("load");
+    let mesh = Mesh::from_brep(&b);
     let up = [0.0, 0.0, 1.0];
     // the narrow way: 40 mm across Y, not 60 mm across X
-    assert_eq!(hold(&b, up, &[], 3.0, 101.6), Hold::Vise { faces: [1, 3] });
+    assert_eq!(
+        hold(&b, &mesh, up, &[], 3.0, 101.6),
+        Hold::Vise { faces: [1, 3] }
+    );
     // with the Y sides cut in the setup the jaws go on the X sides
     assert_eq!(
-        hold(&b, up, &[1, 3], 3.0, 101.6),
+        hold(&b, &mesh, up, &[1, 3], 3.0, 101.6),
         Hold::Vise { faces: [0, 5] }
     );
     // a vise that opens less than that is not enough
     assert!(matches!(
-        hold(&b, up, &[1, 3], 3.0, 50.0),
+        hold(&b, &mesh, up, &[1, 3], 3.0, 50.0),
         Hold::WideVise { faces: [0, 5], .. }
     ));
     // with all four sides cut, it sits on its bottom
     assert_eq!(
-        hold(&b, up, &[0, 1, 3, 5], 3.0, 101.6),
+        hold(&b, &mesh, up, &[0, 1, 3, 5], 3.0, 101.6),
         Hold::Seat { face: 4 }
     );
     // and with the bottom cut too, nothing holds it
-    assert_eq!(hold(&b, up, &[0, 1, 3, 4, 5], 3.0, 101.6), Hold::None);
+    assert_eq!(
+        hold(&b, &mesh, up, &[0, 1, 3, 4, 5], 3.0, 101.6),
+        Hold::None
+    );
 }
 
 #[test]

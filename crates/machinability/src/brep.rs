@@ -75,19 +75,6 @@ impl Brep {
         }
     }
 
-    /// A planar face that lies on the part's bounding box with its normal along an axis:
-    /// a face of the stock block that the part is cut from.
-    pub fn is_stock_face(&self, f: &Face) -> bool {
-        let (lo, hi) = self.bbox();
-        let (Some(o), "plane") = (f.origin, f.kind.as_str()) else {
-            return false;
-        };
-        (0..3).any(|k| {
-            f.normal[k].abs() > 0.9999
-                && ((o[k] - lo[k]).abs() < 1e-3 || (o[k] - hi[k]).abs() < 1e-3)
-        })
-    }
-
     /// Extent of a face's vertices along a direction.
     pub fn extent(&self, f: &Face, d: V) -> f64 {
         let (mut a, mut b) = (f64::MAX, f64::MIN);

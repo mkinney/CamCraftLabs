@@ -1,0 +1,18 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for ko on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+10	offset	ko	공구 오프셋	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 571	tool displacement caused by tilted rotary axes, taken into account by M144; not a stored tool correction
+12	link	ko	연결	KO-KOREASCIENCE section 포켓가공을 위한 오프셋 공구경로 연결 알고리즘	linking of offset tool-path elements into one path; the act of linking, not the non-cutting link move itself
+20	round	ko	라운딩	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 574	unwanted rounding-off of an outside corner by the tool path, not a designed round
+41	index	ko	인덱스	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 54	keyword index of the manual
+42	rest	ko	잔삭 가공	KO-KOREASCIENCE-7 section 곡면 경계부 미절삭 체적의 잔삭 가공에 관한 연구	rest machining: the operation that removes the uncut volume, not the leftover material itself
+43	travel	ko	이동 거리	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 116	distance-to-go: what is left of the present move, not the axis travel
+52	home	ko	기계 원점	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 51	Machine-specific positions, i.e. positions programmed in machine coordinates with M91
+54	burn	ko	버닝	KO-OSG section 여유각	Heat burning of a drill whose lip relief angle is too small
+55	flank	ko	날 측면	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 466	Tooth flank of a gear wheel being cut, not the flank of a cutting tool
+104	stick-out	ko	돌출	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 328	projecting, said of a long projecting tool; not the name of the length
+136	gauge length	ko	게이지 라인	KO-HELLOT-2 section (3) 크로스 레일(W축)이 있는 기계 구성	spindle gauge line: the reference line itself, not a length
+146	optional stop	ko	조건부 중지	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 387	conditional stop at breakpoints, such as a change to rapid traverse; a function of the override controller, not M1
+148	rest machining	ko	잔삭	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 309	the residual material left in inside corners after roughing, not the operation that removes it
+315	smoothing	ko	스무딩	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 521	contour smoothing in turning: a pass along the contour after roughing cuts
+315	smoothing	ko	평활	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 521	contour smoothing in turning: a pass along the contour after the cuts
+536	control dialect	ko	G-코드 방식	KO-BARO-ORDER-2 section 디지털 트윈의 강자 - 지멘스	G-code programming as a method, as opposed to conversational or high-level-language programming; not one maker's variant of G-code.

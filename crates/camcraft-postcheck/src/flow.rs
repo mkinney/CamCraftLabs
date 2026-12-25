@@ -4,12 +4,12 @@
 //! IR 6556, section 3.3); our own parser.
 
 use camcraft_nclint::token::{Block, Word};
+use camcraft_nclint::unread::repeated;
 
 use crate::blocks::{open_comment, with_open_comment};
 use crate::known::is_probe;
 use crate::run::Ctx;
 use crate::state::{g, m};
-use crate::unread::repeated;
 
 /// The block numbers that a GOTO of the program can reach.
 #[derive(Debug, Default)]
@@ -68,6 +68,7 @@ impl Ctx<'_> {
             Line::Offsets => {
                 self.state.pos = [None; 3];
                 self.state.transforms.assign(&text);
+                self.state.frame.assign(&text);
             }
             // An address given twice: which of the two the control takes is not known.
             Line::Words(words) if repeated(&words).is_some() => self.state.forget_all(),

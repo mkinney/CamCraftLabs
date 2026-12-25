@@ -23,6 +23,10 @@
     {
       "fix": "Leave tabs that join the part to the stock plate, and cut them after.",
       "trade_off": "Tab marks to clean up."
+    },
+    {
+      "fix": "Use a small end mill, not a big face mill, and leave some stock at the bottom until the last pass.",
+      "trade_off": "More passes and a longer cycle."
     }
   ]
 }

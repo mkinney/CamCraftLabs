@@ -1,0 +1,1 @@
+- The moldability page can also show the findings, fixes and lists in French, Spanish, Swedish, Romanian, Japanese and Simplified Chinese (machine translations, not reviewed by a native speaker) (CamCraftLabs#1107).

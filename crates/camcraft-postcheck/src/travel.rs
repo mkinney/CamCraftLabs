@@ -2,7 +2,7 @@
 //! extreme, hole depth and R plane) against the travel, the spindle speed and the feed. Our own
 //! code (CamCraftLabs#663); the limits and their source come from the user.
 
-use camcraft_nclint::token::Code;
+use camcraft_nclint::token::{Block, Code};
 
 use crate::known::{FeedMode, Mode};
 use crate::report::{Category, Cite};
@@ -16,11 +16,19 @@ fn cite(cx: &Ctx<'_>) -> Cite {
 }
 
 /// Checks a point in program units against the travel. The first point past each end of each
-/// axis is a finding; [`finish`] adds the count of all of them.
+/// axis is a finding; [`finish`] adds the count of all of them. A move in coordinates that are not
+/// those of the limits is listed as not checked.
 pub(crate) fn point(cx: &mut Ctx<'_>, line: usize, p: [Option<f64>; 3]) {
     let Some(limits) = cx.limits else { return };
     let travel = limits.travel();
     if travel.iter().all(Option::is_none) {
+        return;
+    }
+    if let Some(why) = cx.state.frame.reason() {
+        if cx.off_limits != line {
+            cx.off_limits = line;
+            cx.report.skip(line, why);
+        }
         return;
     }
     let Some(k) = limits.factor(cx.state.units.get()) else {
@@ -56,6 +64,20 @@ pub(crate) fn point(cx: &mut Ctx<'_>, line: usize, p: [Option<f64>; 3]) {
     }
 }
 
+/// Lists the axes that a move names and that have a travel limit, but whose end point is not
+/// known: an incremental move from a position that is not known.
+pub(crate) fn unknown(cx: &mut Ctx<'_>, b: &Block, target: [Option<f64>; 3]) {
+    let Some(limits) = cx.limits else { return };
+    let travel = limits.travel();
+    let open = |i: &usize| b.has(AXES[*i]) && travel[*i].is_some() && target[*i].is_none();
+    let names: Vec<String> = (0..3).filter(open).map(|i| AXES[i].to_string()).collect();
+    if !names.is_empty() {
+        let names = names.join(" and ");
+        let why = format!("travel limit of {names} not applied: the end point is not known here");
+        cx.report.skip(b.line, why);
+    }
+}
+
 /// Lists, once, that the travel and feed limits were not applied.
 fn no_units(cx: &mut Ctx<'_>, line: usize) {
     if !cx.no_units_reported {
@@ -69,7 +91,7 @@ fn no_units(cx: &mut Ctx<'_>, line: usize) {
 
 /// Checks the spindle speed of a block with an S word. The maximum is in rpm, so an S that is a
 /// surface speed (G96), or may be one, is listed as not checked.
-pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &camcraft_nclint::token::Block) {
+pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &Block) {
     let (Some(max), Some(s)) = (cx.limits.and_then(|l| l.spindle_max), value(block, 'S')) else {
         return;
     };

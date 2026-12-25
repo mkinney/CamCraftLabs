@@ -66,7 +66,7 @@ fn each_setup(check: impl Fn(&Case)) {
                         vise_width,
                         ..six.clone()
                     };
-                    let setups = plan::plan(brep, &acc, set, &s);
+                    let setups = plan::plan(brep, &mesh, &acc, set, &s);
                     let all = holdways::advices(brep, &mesh, &setups, &s).expect("advices");
                     for (setup, ways) in setups.iter().zip(&all) {
                         check(&Case {
@@ -294,7 +294,7 @@ fn the_advice_does_not_depend_on_how_a_part_lies_in_the_file() {
                     ..six.clone()
                 };
                 for k in 0..6 {
-                    let plan = plan::plan(b, &acc, &[k], &s);
+                    let plan = plan::plan(b, &mesh, &acc, &[k], &s);
                     let as_is = holdways::advices(b, &mesh, &plan, &s).expect("advices");
                     let tool = plan[0].direction;
                     for (axis, degrees) in [(tool, 7.0), (tool, 40.0), (oblique, 33.0)] {

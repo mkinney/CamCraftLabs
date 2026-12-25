@@ -26,7 +26,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	de	Passung	DE-FRITZ-2018 p. 196	medium	confirms termbase
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	de	Steg	DE-RATTAT-2020 PDF p. 415	medium	small bridges holding the part; sense: CAM tab
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	de	technische Zeichnung	DE-JUNK-2022 p. 132	medium	confirms termbase; confirms catalog
-15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	de	Zeichnung, technische	WFT-3-2004 p. 228	high	index entry; confirms termbase
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	de	Zeichnung, technische	WFT-3-2004 p. 228	low	index entry; confirms termbase; was high until 2026-12-24 (CamCraftLabs#1244): Zeichnung has two publishers in de-web.tsv
 16	feed	the speed at which the tool moves through the material while cutting	de	Vorschub	DPE-II-2020 p. 35	high	confirms termbase
 16	feed	the speed at which the tool moves through the material while cutting	de	Vorschub	DE-RATTAT-2020 PDF p. 33	medium	confirms termbase
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	de	Wendeschneidplatte	DPE-II-2020 p. 106	high	indexable insert; differs from termbase: Schneidplatte (broader)
@@ -64,10 +64,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 37	work offset	stored zero point of the work on the machine (G54 and others)	de	Werkstückversatz	HAAS-DE-MILL-2023 p. 81	medium	also: Werkstückversätze (stored values)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehen	WFT-2-2004 p. 94	high	confirms termbase
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehbearbeitung	DE-KIEF-2013 p. 98	medium	
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Aufbohren	WFT-2-2004 p. 112	high	sense: enlarging a hole; differs from termbase: Bohrung (the hole)
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	aufbohren	WFT-2-2004 p. 112	high	sense: enlarging a hole; differs from termbase: Bohrung (the hole)
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Bohrung	DE-FRITZ-2018 p. 272	medium	sense: the hole; confirms termbase; confirms catalog
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	de	Stege	DE-RATTAT-2020 PDF p. 415	medium	sense: CAM tabs
-41	index	to rotate the work to a fixed angle	de	Teilen	DPE-II-2020 p. 195	medium	entry indexing method = Teilverfahren; also: Teilkopf (WFT-2-2004 p. 206)
+41	index	to rotate the work to a fixed angle	de	teilen	DPE-II-2020 p. 195	medium	entry indexing method = Teilverfahren; also: Teilkopf (WFT-2-2004 p. 206)
 42	rest	material left by an earlier tool (as in rest machining)	de	Restmaterial	DE-SCHOENHERR-2002 p. 299	medium	
 43	travel	how far an axis can move	de	Verfahrweg	DE-KIEF-2013 p. 58	medium	
 43	travel	how far an axis can move	de	Verfahrweg	HAAS-DE-MILL-2023 p. 95	high	agrees with Kief
@@ -150,7 +150,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 91	cavity	mould half or recess that forms the part shape	de	Kavität	DE-FRITZ-2018 p. 87	medium	differs from termbase: Gesenkhohlraum
 91	cavity	mould half or recess that forms the part shape	de	Kavität	DE-DIETRICH-2020 p. 466	medium	
 92	skim	light finishing pass in wire EDM	de	Nachschnitt	DE-FRITZ-2018 p. 340	medium	wire EDM skim cuts
-92	skim	light finishing pass in wire EDM	de	Nachschnitttechnologie	WFT-2-2004 p. 322	high	W-EDM super-finishing after main cut
+92	skim	light finishing pass in wire EDM	de	Nachschnitttechnologie	WFT-2-2004 p. 322	low	W-EDM super-finishing after main cut; was high until 2026-12-24 (CamCraftLabs#1244): Nachschnitt has two publishers in de-web.tsv
 93	profile	outline of a part or the operation that cuts along that outline	de	Kontur	DE-RATTAT-2020 PDF p. 406	medium	differs from catalog: Profil
 93	profile	outline of a part or the operation that cuts along that outline	de	Kontur	DE-SCHOENHERR-2002 p. 83	medium	
 94	cut	one cutting action or the material removed by it	de	Schnitt	DE-SCHOENHERR-2002 p. 5	medium	interrupted cut; confirms termbase

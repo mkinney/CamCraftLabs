@@ -90,7 +90,8 @@ def note_is_not_a_pass_note(row):
 
 class GlossaryFiles(unittest.TestCase):
     def test_files_stay_under_400_lines(self):
-        for name in os.listdir(ROOT):
+        names = [os.path.relpath(os.path.join(d, n), ROOT) for d, _, files in os.walk(ROOT) for n in files]
+        for name in names:
             with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
                 self.assertLess(len(fh.read().splitlines()), 400, name)
 
