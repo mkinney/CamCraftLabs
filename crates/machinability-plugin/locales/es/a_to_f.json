@@ -146,6 +146,7 @@
   "failure.export": "SolidCraft no pudo exportar el diseño a STEP: {reason}",
   "failure.export.todo": "Compruebe que la carpeta de trabajo elegida en la instalación todavía existe y que se puede escribir en ella, y pulse Volver a valorar.",
   "failure.input.todo": "Abra Ajustes, corrija el valor y pulse Volver a valorar.",
+  "failure.jaws.todo": "Cambie la pieza o la sujeción y pulse Mostrar mordazas.",
   "failure.limit": "el plugin alcanzó un límite de SolidCraft: {reason}",
   "failure.limit.todo": "Exporte el diseño a un archivo STEP y valórelo con la herramienta de línea de comandos o la página web de machinability, que no tienen límites del plugin.",
   "failure.no_body.todo": "Abra un diseño con un cuerpo sólido y pulse Volver a valorar.",

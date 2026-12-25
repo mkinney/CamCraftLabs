@@ -185,7 +185,13 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
         shown(&now)?;
         "rated"
     } else {
-        status(&failure::fix_status(&plain))?;
+        // The words of the status: a fix that did not run, or jaws not drawn (#1273).
+        let line = if entry == crate::jaws::ENTRY {
+            failure::jaws_status(&plain)
+        } else {
+            failure::fix_status(&plain)
+        };
+        status(&line)?;
         "applied"
     };
     ui::show_panel(PANEL, true)?;
@@ -323,7 +329,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let result = match entry.as_str() {
             "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
-            crate::jaws::ENTRY => show_jaws::show(&p).map_err(FixFailed::from),
+            crate::jaws::ENTRY => show_jaws::show(&p),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
@@ -348,8 +354,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // panel (CamCraftLabs#315); every other failure fails the call as before. Export report
         // rates first, so its failure is a rating's (clicks::rating_of).
         let rating = clicks::rating_of(&entry);
-        // Show jaws (CamCraftLabs#1085) is a panel button like the fixes: a press that fails
-        // ends without error and the panel says why (CamCraftLabs#315).
+        // Show jaws (#1085) is a panel button like the fixes: a press that refuses before the
+        // first drawing command ends without error and the panel says why (#1273, #315); a
+        // failure while the jaws are drawn fails the call, so SolidCraft takes them back.
         let shown = options::is_panel_event(&p)
             && (logged(rating) || rating == crate::jaws::ENTRY)
             && !matches!(

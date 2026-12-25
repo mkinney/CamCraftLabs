@@ -64,6 +64,10 @@ pub fn plain(f: &Failure) -> Plain {
         Failure::InvalidInput { field, reason } if field == "row" => {
             (reason.clone(), "failure.row.todo")
         }
+        // A refusal of **Show jaws** (CamCraftLabs#1273): the part or the ask, not a value.
+        Failure::InvalidInput { field, reason } if field == "jaws" => {
+            (reason.clone(), "failure.jaws.todo")
+        }
         Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
         Failure::Trap(r) => (tf("failure.trap", &[("reason", r)]), "failure.trap.todo"),
         Failure::Cancelled => (t("failure.cancelled").into(), "failure.cancelled.todo"),
@@ -98,6 +102,15 @@ pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
 pub fn fix_status(p: &Plain) -> String {
     tf(
         "status.not_fixed",
+        &[("problem", &p.problem), ("todo", &p.todo)],
+    )
+}
+
+/// The status line after **Show jaws** refused before it drew any jaw (CamCraftLabs#1273): the
+/// design has no jaws, and the rating above it still stands.
+pub fn jaws_status(p: &Plain) -> String {
+    tf(
+        "status.not_drawn",
         &[("problem", &p.problem), ("todo", &p.todo)],
     )
 }

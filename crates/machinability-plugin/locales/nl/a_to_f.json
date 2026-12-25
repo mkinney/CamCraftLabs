@@ -146,6 +146,7 @@
   "failure.export": "SolidCraft kon het ontwerp niet naar STEP exporteren: {reason}",
   "failure.export.todo": "Controleer of de bij de installatie gekozen werkmap nog bestaat en beschrijfbaar is en druk dan op Opnieuw beoordelen.",
   "failure.input.todo": "Open Instellingen, corrigeer de waarde en druk op Opnieuw beoordelen.",
+  "failure.jaws.todo": "Wijzig het stuk of de opspanning en druk dan op Bekken tonen.",
   "failure.limit": "de plugin heeft een limiet van SolidCraft bereikt: {reason}",
   "failure.limit.todo": "Exporteer het ontwerp naar een STEP-bestand en beoordeel het met het opdrachtregelgereedschap of de webpagina van machinability, die geen pluginlimieten hebben.",
   "failure.no_body.todo": "Open een ontwerp met een vast lichaam en druk dan op Opnieuw beoordelen.",

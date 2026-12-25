@@ -146,6 +146,7 @@
   "failure.export": "SolidCraft nu a putut exporta proiectul în STEP: {reason}",
   "failure.export.todo": "Verificați că folderul de lucru ales la instalare există încă și permite scrierea, apoi apăsați Evaluează din nou.",
   "failure.input.todo": "Deschideți Setări, corectați valoarea și apăsați Evaluează din nou.",
+  "failure.jaws.todo": "Schimbați piesa sau prinderea, apoi apăsați Arată bacurile.",
   "failure.limit": "pluginul a atins o limită SolidCraft: {reason}",
   "failure.limit.todo": "Exportați proiectul într-un fișier STEP și evaluați-l cu utilitarul în linie de comandă machinability sau cu pagina web, care nu au limitele pluginului.",
   "failure.no_body.todo": "Deschideți un proiect cu un corp solid, apoi apăsați Evaluează din nou.",
