@@ -251,6 +251,7 @@
   "plan.hold.stock": "tenue par le brut qui l'entoure encore : ses côtés finis n'existent pas encore",
   "plan.hold.vise": "serrée dans un étau sur les faces {a} et {b}",
   "plan.hold.wide": "tenue par ses faces parallèles, elle demande un étau qui s'ouvre à {gap} mm, pour les faces {a} et {b}",
+  "plan.hold.wide_stock": "tenue par le brut qui l'entoure encore : un étau qui s'ouvre à {gap} mm ou plus",
   "plan.setup": "{side} : usinage : {faces} ; {hold}",
   "pocket.measure": "profondeur {ratio} x largeur",
   "pocket.what": "le fond de poche ou de rainure (face {face}) a {depth} mm de profondeur et {width} mm de largeur",

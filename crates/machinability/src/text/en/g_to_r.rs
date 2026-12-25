@@ -291,6 +291,7 @@ pub const ENTRIES: Entries = &[
     ("plan.hold.stock", "held by the stock that is still round it: its finished sides are not there yet"),
     ("plan.hold.vise", "held in a vise on faces {a} and {b}"),
     ("plan.hold.wide", "held by its parallel faces it needs a vise that opens to {gap} mm, for faces {a} and {b}"),
+    ("plan.hold.wide_stock", "held by the stock that is still round it: a vise that opens to {gap} mm or more"),
     ("plan.setup", "{side}: cuts {faces}; {hold}"),
     // Deep narrow pockets and slots.
     ("pocket.measure", "depth {ratio} x width"),

@@ -251,6 +251,7 @@
   "plan.hold.stock": "ținută de semifabricatul care este încă în jurul ei: laturile ei finite nu există încă",
   "plan.hold.vise": "prinsă în menghină pe fețele {a} și {b}",
   "plan.hold.wide": "ținută de fețele ei paralele, are nevoie de o menghină care se deschide la {gap} mm, pentru fețele {a} și {b}",
+  "plan.hold.wide_stock": "ținută de semifabricatul care este încă în jurul ei: o menghină care se deschide la {gap} mm sau mai mult",
   "plan.setup": "{side}: așchiază {faces}; {hold}",
   "pocket.measure": "adâncime {ratio} x lățime",
   "pocket.what": "fundul de buzunar sau de canal (fața {face}) are {depth} mm adâncime și {width} mm lățime",

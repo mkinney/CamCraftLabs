@@ -251,6 +251,7 @@
   "plan.hold.stock": "hålls i råämnet som fortfarande sitter runt den: dess färdiga sidor finns inte än",
   "plan.hold.vise": "spänd i skruvstycke på ytorna {a} och {b}",
   "plan.hold.wide": "hållen i sina parallella ytor behöver den ett skruvstycke som öppnar till {gap} mm, för ytorna {a} och {b}",
+  "plan.hold.wide_stock": "hållen i råämnet som fortfarande sitter runt den: ett skruvstycke som öppnar till {gap} mm eller mer",
   "plan.setup": "{side}: skär {faces}; {hold}",
   "pocket.measure": "djup {ratio} x bredd",
   "pocket.what": "botten i ficka eller spår (yta {face}) är {depth} mm djup och {width} mm bred",

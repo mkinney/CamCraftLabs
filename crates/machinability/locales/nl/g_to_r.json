@@ -251,6 +251,7 @@
   "plan.hold.stock": "vastgehouden aan het ruwe materiaal dat er nog omheen zit: de afgewerkte zijden zijn er nog niet",
   "plan.hold.vise": "in een bankschroef geklemd op de vlakken {a} en {b}",
   "plan.hold.wide": "vastgehouden bij zijn evenwijdige vlakken heeft het een bankschroef nodig die tot {gap} mm opent, voor de vlakken {a} en {b}",
+  "plan.hold.wide_stock": "vastgehouden aan het ruwe materiaal dat er nog omheen zit: een bankschroef die tot {gap} mm of meer opent",
   "plan.setup": "{side}: snijden van {faces}; {hold}",
   "pocket.measure": "diepte {ratio} x breedte",
   "pocket.what": "bodem van kamer of sleuf (vlak {face}) is {depth} mm diep en {width} mm breed",
