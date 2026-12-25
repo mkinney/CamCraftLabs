@@ -93,6 +93,10 @@ plugins from a file only.)
    refuses with the reason when it cannot be done, and **Undo** takes either one back.
 5. When the rating proposes threads for tap drill holes ("looks like a tap drill for M5 x 0.8"),
    **Confirm threads** keeps them in the design and rates again, with those holes checked as threads.
+6. New to machining? **Make it** (in the panel and in the Plugins menu) asks up to three questions
+   about the use of the part and gives one way to make it: material, holding, steps, tools, a careful
+   first speed and feed, and what to measure. It also saves a page to print,
+   `machinability-make-it.html`. It is advice: run the program in the air first.
 
 After you change the design, the panel says the rating is out of date: click **Rate again**. The
 full guide, with every button and setting, is
