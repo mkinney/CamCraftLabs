@@ -49,7 +49,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "Aumente el radio interior o reduzca la profundidad de la esquina.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "La forma cambia.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Radio interior pequeño a gran profundidad",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "La herramienta que cabe en este radio tiene un diámetro del doble del radio y debe alcanzar toda la profundidad. Con un alcance de más de unos 4 diámetros, una fresa de vástago flexiona y vibra.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "La herramienta debe alcanzar toda la profundidad, y en una esquina vertical su diámetro es como máximo el doble del radio. Con un alcance de más de unos 4 diámetros, una fresa de vástago flexiona y vibra.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Si la conicidad no es necesaria (la pieza se mecaniza, no se moldea ni se funde), escuadre las paredes con el eje de la herramienta.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "El diseño cambia; entonces una fresa de vástago normal corta las paredes.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "Corte las paredes con conicidad con una fresa de vástago cónica con el ángulo de conicidad por lado, desde la dirección de herramienta que indica el hallazgo.",

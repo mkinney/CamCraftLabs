@@ -3,7 +3,8 @@
 
 /// The conditions a fix may wait for, and the check that sets each.
 /// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
-/// square on an outside face (CamCraftLabs#274).
+/// square on an outside face (CamCraftLabs#274); tapstyle.rs, the same for a tapped blind hole
+/// (CamCraftLabs#1288).
 /// `hard_edge`, `hard_blind`, `hard_section`: harden.rs, the cause of a MACH-HARDEN finding
 /// (CamCraftLabs#617).
 /// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is

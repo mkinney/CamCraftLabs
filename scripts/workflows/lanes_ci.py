@@ -348,4 +348,33 @@ LANES: dict[str, Lane] = {
         push=[
         ],
     ),
+    # CamCraftLabs#1297: a newer lane, never a workflow of its own.
+    "shop_recipes_plugin": Lane(
+        group="ci",
+        source="",
+        jobs=['shop_recipes_plugin'],
+        events=['pull_request', 'push'],
+        pull_request=[
+            ".github/workflows/ci.yml",
+            "Cargo.*",
+            "crates/shop-recipes-plugin/**",
+            "crates/machinability-plugin/ci/**",
+            "crates/machinability-plugin/wit/**",
+            "crates/plugin-panel/**",
+            "crates/findings/**",
+            "crates/plugin-release/**",
+            "release/solidcraft-shop-recipes/**",
+        ],
+        push=[
+            ".github/workflows/ci.yml",
+            "Cargo.*",
+            "crates/shop-recipes-plugin/**",
+            "crates/machinability-plugin/ci/**",
+            "crates/machinability-plugin/wit/**",
+            "crates/plugin-panel/**",
+            "crates/findings/**",
+            "crates/plugin-release/**",
+            "release/solidcraft-shop-recipes/**",
+        ],
+    ),
 }

@@ -142,6 +142,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "In een materiaal dat zachter is dan de schroef, stript een korte getapte schroefdraad voordat de schroef breekt, en de werkplaats kan dat niet verhelpen. Een stalen schroef heeft ongeveer 1 x zijn diameter aan schroefdraad nodig in gehard staal of sterk brons, ongeveer 1.5 x in staal of gietijzer, en ongeveer 1.5 x + 1.6 mm in aluminium of magnesium. Is de schroefdraad langer dan ongeveer 1.5 x, dan is een schroefdraad van 50 tot 55 % met een grotere tapboor sterk genoeg. Kunststoffen, hout en composieten worden niet gecontroleerd.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Een blind gat minstens 5 maal de spoed dieper boren dan de schroefdraad, zodat een middentap de draad kan afmaken.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "Een dieper gat.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "Kan het gat helemaal doorlopen? Dan heeft de tap ruimte en vallen de spanen er onderuit.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "Het gat dicht niet meer af en is aan de andere kant zichtbaar; de opspanning heeft eronder ruimte nodig voor de boor en de tap.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Een grove metrische ISO-maat of een UNC- of UNF-maat gebruiken, met een schroefdraaddiepte van ongeveer 1.5 tot 2 diameters.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Controleer de passing van de bijbehorende schroef.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "De schroefdraad frezen met een draadfrees.",
