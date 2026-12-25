@@ -14,6 +14,9 @@ TEXTS = {"mold": {"a.fix": {"en": "Add draft", "from": "11111111"}, "a.why": {"e
          "moldability-plugin": {"button.check": {"en": "Check again", "from": "44444444"}}}
 GERMAN = {"mold/a.fix": "Formschräge ergänzen", "mold/a.why": "{n} nicht ziehen", "mold/a.end": "; Schritt {n}",
           "moldability-plugin/button.check": "Neu prüfen"}
+RU_TEXTS = {"mold": {"a.one": {"en": "{n} cavity", "from": "11111111"},
+                     "a.other": {"en": "{n} cavities", "from": "22222222"},
+                     "b.other": {"en": "{n} holes", "from": "33333333"}}}
 
 
 class Translate(unittest.TestCase):
@@ -58,7 +61,8 @@ class Translate(unittest.TestCase):
         catalog = self.catalog()
         catalog["a.why"]["from"] = "00000000"
         translate.write(translate.locale("mold", "de", self.root), catalog)
-        self.assertEqual(translate.wanted(TEXTS, "de", self.root), [("mold", "a.why", "Do not pull {n}")])
+        self.assertEqual(translate.wanted(TEXTS, "de", self.root),
+                         [("mold", "a.why", "Do not pull {n}", None)])
 
     def test_unknown_ids_empty_texts_and_lost_spaces_are_refused(self):
         for answer in ({"mold/a.other": "x"}, {"mold/a.fix": " "}, {"mold/a.fix": "Text "}, {"mold/a.end": " ; Schritt {n}"},
@@ -79,6 +83,53 @@ class Translate(unittest.TestCase):
         lines = translate.locale("mold", "de", self.root).read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 2 + 2 + 3)
         self.assertEqual(lines[1:-1], sorted(lines[1:-1]))
+
+    def test_a_forms_language_asks_for_the_few_and_many_of_every_counted_pair(self):
+        self.assertEqual(translate.wanted(RU_TEXTS, "ru", self.root),
+                         [("mold", "a.one", "{n} cavity", None),
+                          ("mold", "a.other", "{n} cavities", None),
+                          ("mold", "b.other", "{n} holes", None),
+                          ("mold", "a.few", "{n} cavities", "few"),
+                          ("mold", "a.many", "{n} cavities", "many")])
+        self.assertEqual(translate.wanted(RU_TEXTS, "de", self.root),
+                         [("mold", "a.one", "{n} cavity", None),
+                          ("mold", "a.other", "{n} cavities", None),
+                          ("mold", "b.other", "{n} holes", None)])
+
+    def test_merge_writes_a_form_from_the_key_of_the_pair_other_and_keeps_it(self):
+        answers = {"mold/a.one": "1 гніздо", "mold/a.other": "{n} гнізд",
+                   "mold/b.other": "{n} отворів",
+                   "mold/a.few": "{n} гнізда", "mold/a.many": "{n} гнізд"}
+        (self.root / "answer-01.json").write_text(json.dumps(answers), encoding="utf-8")
+        self.assertEqual(translate.merge(RU_TEXTS, "ru", self.root, "a model, 2026-12-25", self.root), [])
+        catalog = translate.read(translate.locale("mold", "ru", self.root))
+        self.assertEqual(catalog["a.few"], {"from": "22222222", "text": "{n} гнізда"})
+        self.assertEqual(catalog["a.many"], {"from": "22222222", "text": "{n} гнізд"})
+        self.assertEqual(translate.wanted(RU_TEXTS, "ru", self.root), [])
+        # A text English no longer has is dropped; the forms of a counted pair stay, and a form of
+        # no counted pair goes.
+        catalog["a.gone"] = {"from": "55555555", "text": "weg"}
+        catalog["b.few"] = {"from": "11111111", "text": "x"}
+        translate.write(translate.locale("mold", "ru", self.root), catalog)
+        translate.merge(RU_TEXTS, "ru", self.root, "", self.root)
+        catalog = translate.read(translate.locale("mold", "ru", self.root))
+        self.assertNotIn("a.gone", catalog)
+        self.assertIn("a.few", catalog)
+        self.assertNotIn("b.few", catalog)
+
+    def test_a_form_is_asked_for_again_when_the_pair_english_changes(self):
+        answers = {"mold/a.one": "1 гніздо", "mold/a.other": "{n} гнізд",
+                   "mold/a.few": "{n} гнізда", "mold/a.many": "{n} гнізд"}
+        (self.root / "answer-01.json").write_text(json.dumps(answers), encoding="utf-8")
+        translate.merge(RU_TEXTS, "ru", self.root, "a model, 2026-12-25", self.root)
+        changed = {"mold": {"a.one": {"en": "{n} cavity", "from": "11111111"},
+                            "a.other": {"en": "{n} cavities, pull {pull}", "from": "99999999"},
+                            "b.other": {"en": "{n} holes", "from": "33333333"}}}
+        self.assertEqual(translate.wanted(changed, "ru", self.root),
+                         [("mold", "a.other", "{n} cavities, pull {pull}", None),
+                          ("mold", "b.other", "{n} holes", None),
+                          ("mold", "a.few", "{n} cavities, pull {pull}", "few"),
+                          ("mold", "a.many", "{n} cavities, pull {pull}", "many")])
 
     def test_a_warning_is_read_twice(self):
         for text in ("Do not cast wet", "it tears", "only one", "at least 2 mm", "the core breaks"):

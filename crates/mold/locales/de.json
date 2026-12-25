@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "Der Block misst {height} mm in Entformungsrichtung; die Maschine {machine} nimmt {max} mm auf"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm Bauhöhe"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Keine Quelle gibt die Formgröße der Maschine {machine} in Zahlen an; prüfen Sie den Block von {block} von Hand"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} auf der Maschine {machine}, {n} Kavitäten, Entformungsrichtung {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} auf der Maschine {machine}, {n} Kavitäten, Entformungsrichtung {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} auf der Maschine {machine}, {n} Kavität, Entformungsrichtung {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "Eine Durchgangsbohrung ändert die Funktion; das Auskernen der anderen Seite ändert deren Oberfläche."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "mindestens {min} mm ({ratio} x Durchmesser)"},

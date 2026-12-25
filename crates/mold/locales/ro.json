@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "Blocul are {height} mm pe direcția de demulare; mașina {machine} acceptă {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm înălțime a pachetului"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Nicio sursă nu dă în cifre dimensiunea matriței pentru mașina {machine}; verificați manual blocul de {block}"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} pe mașina {machine}, cavități: {n}, direcție de demulare {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} pe mașina {machine}, cavități: {n}, direcție de demulare {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} pe mașina {machine}, {n} cavitate, direcție de demulare {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "O gaură străpunsă schimbă funcția; evidarea cu miez a celeilalte părți îi schimbă suprafața."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "cel puțin {min} mm ({ratio} x diametrul)"},

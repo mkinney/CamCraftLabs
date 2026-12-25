@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "Blocket är {height} mm längs släppriktningen; {machine} tar {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm bygghöjd"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Ingen källa anger formstorleken för {machine} i siffror; kontrollera blocket på {block} för hand"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} i {machine}, {n} formrum, släppriktning {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} i {machine}, {n} formrum, släppriktning {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} i {machine}, {n} formrum, släppriktning {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "Ett genomgående hål ändrar funktionen; urkärning från andra sidan ändrar den sidans yta."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "minst {min} mm ({ratio} x diametern)"},

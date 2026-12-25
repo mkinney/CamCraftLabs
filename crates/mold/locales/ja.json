@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "ブロックは型抜き方向に {height} mm です。{machine} が受け入れるのは {max} mm です"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "積み高さ {max} mm"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "{machine} の金型サイズを数値で示す出典がありません。{block} のブロックは手作業で検査してください"},
-  "fit.where.many": {"from": "16f86075", "text": "{machine} で {material}、{n} キャビティ、型抜き方向 {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{machine} で {material}、{n} キャビティ、型抜き方向 {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{machine} で {material}、{n} キャビティ、型抜き方向 {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "貫通穴にすると機能が変わります。反対側を肉盗みすると、その表面が変わります。"},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "少なくとも {min} mm（{ratio} x 直径）"},
