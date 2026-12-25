@@ -1,0 +1,19 @@
+{
+  "description": "CamCraftLabs#1250: a 60 x 40 x 20 part with two D4 cross holes, each 38 deep and ending 2 mm short of the face one of the drawn jaws holds. With the jaws drawn, Make it a through hole cuts the part alone: both jaws keep 101.6 x 38.1 x 44.45 = 172064.172 mm^3 (before the fix the jaw behind the hole lost 12.566 mm^3).",
+  "design": "clean.sc",
+  "steps": [
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "Part"}},
+    {"command": "solid.cylinder", "params": {"radius": 2, "height": 38, "base": [15, 0, 10], "axis": [0, 1, 0], "operation": "cut", "targets": ["Part"]}},
+    {"command": "solid.cylinder", "params": {"radius": 2, "height": 38, "base": [45, 2, 10], "axis": [0, 1, 0], "operation": "cut", "targets": ["Part"]}},
+    {"entry": "rate", "params": {}, "expect": {"bodies": ["Part"], "rules": {"MACH-HOLE-FLAT-BOTTOM": 2}}},
+    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain", "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 5, "rule": "MACH-HOLE-FLAT-BOTTOM"}}}},
+    {"entry": "fix-through", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "action": "through", "rating": {"bodies": ["Part"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 3, "bodies": [
+      {"name": "Part", "volume_mm3": 47019.82309},
+      {"name": "Fixture: fixed jaw", "volume_mm3": 172064.172},
+      {"name": "Fixture: movable jaw", "volume_mm3": 172064.172}]}}
+  ]
+}
