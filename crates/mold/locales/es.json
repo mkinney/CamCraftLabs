@@ -357,7 +357,7 @@
   "fit.size.stack": {"from": "83815acc", "text": "El bloque mide {height} mm en la dirección de desmoldeo; la {machine} admite {max} mm"},
   "fit.size.stack.limit": {"from": "514c1d13", "text": "{max} mm de altura de apilado"},
   "fit.size.unknown": {"from": "2450c6d1", "text": "Ninguna fuente da en números el tamaño de molde de la {machine}; compruebe a mano el bloque de {block}"},
-  "fit.where.many": {"from": "16f86075", "text": "{material} en la {machine}, {n} cavidades, dirección de desmoldeo {pull}"},
+  "fit.where.other": {"from": "16f86075", "text": "{material} en la {machine}, {n} cavidades, dirección de desmoldeo {pull}"},
   "fit.where.one": {"from": "07ae1795", "text": "{material} en la {machine}, {n} cavidad, dirección de desmoldeo {pull}"},
   "floor.cost": {"from": "b6b0fe6d", "text": "Un agujero pasante cambia la función; vaciar el otro lado cambia su superficie."},
   "floor.diameter.limit": {"from": "30a6c5e4", "text": "al menos {min} mm ({ratio} x diámetro)"},

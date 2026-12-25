@@ -30,6 +30,48 @@ pub fn language() -> &'static str {
     machinability::text::language()
 }
 
+/// The texts that count of this plugin, each as `(one, few, many, other)`. The `few` and `many`
+/// ids are only in the catalogs of the languages whose counts need them (CamCraftLabs#1107);
+/// tests/translations.rs refuses a counted English pair that is not here.
+pub const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "fix.both.one",
+        "fix.both.few",
+        "fix.both.many",
+        "fix.both.other",
+    ),
+    (
+        "fix.draft.one",
+        "fix.draft.few",
+        "fix.draft.many",
+        "fix.draft.other",
+    ),
+    (
+        "fix.inside.one",
+        "fix.inside.few",
+        "fix.inside.many",
+        "fix.inside.other",
+    ),
+    (
+        "fix.outside.one",
+        "fix.outside.few",
+        "fix.outside.many",
+        "fix.outside.other",
+    ),
+    (
+        "summary.findings.one",
+        "summary.findings.few",
+        "summary.findings.many",
+        "summary.findings.other",
+    ),
+    (
+        "summary.hints.one",
+        "summary.hints.few",
+        "summary.hints.many",
+        "summary.hints.other",
+    ),
+];
+
 /// The text `id`.
 pub fn t(id: &'static str) -> &'static str {
     CATALOGS.text(language(), id)
@@ -40,16 +82,21 @@ pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(t(id), args)
 }
 
-/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled. Two forms are
-/// enough for English; a language with more needs its rule here before its catalog.
+/// The text for the number `n`, `one` or `other`, with `{n}` and `args` filled: the form of the
+/// language when its catalog holds it (`findings::plural`, CamCraftLabs#1107), else one or other.
 pub fn tn(
     (one, other): (&'static str, &'static str),
     n: usize,
     args: &[(&str, &dyn Display)],
 ) -> String {
+    let row = COUNTED.iter().find(|row| row.3 == other);
+    let forms = row.map_or((one, other, other, other), |r| (one, r.1, r.2, other));
     let mut all: Vec<(&str, &dyn Display)> = vec![("n", &n)];
     all.extend_from_slice(args);
-    tf(if n == 1 { one } else { other }, &all)
+    tf(
+        plugin_panel::plural::pick(&CATALOGS, language(), n, forms),
+        &all,
+    )
 }
 
 /// An error about the dialog field or parameter `field`.
@@ -65,4 +112,30 @@ pub fn severity(id: &str) -> &'static str {
         "costly" => "severity.costly",
         _ => "severity.note",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CATALOGS, COUNTED};
+
+    /// Every English pair that counts has its few and many ids in the table: a counting text
+    /// that is not here would show one form for every number in a language that needs the forms
+    /// (CamCraftLabs#1107).
+    #[test]
+    fn every_counted_pair_is_in_the_forms_table() {
+        let missing: Vec<&str> = CATALOGS
+            .english
+            .iter()
+            .filter(|(id, _)| {
+                let Some(base) = id.strip_suffix(".one") else {
+                    return false;
+                };
+                let other = format!("{base}.other");
+                CATALOGS.english.iter().any(|(key, _)| *key == other)
+                    && !COUNTED.iter().any(|row| row.0 == *id)
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        assert!(missing.is_empty(), "{missing:?}");
+    }
 }

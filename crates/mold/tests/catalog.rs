@@ -15,7 +15,7 @@ use code_text::{literals, sources};
 use filled::assert_filled;
 use markup::is_text;
 use mold::Settings;
-use mold::catalog::{CATALOGS, tf, without_step};
+use mold::catalog::{CATALOGS, COUNTED, tf, without_step};
 use mold::thread::parse_threads;
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -114,6 +114,9 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
 #[test]
 fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     let ids: BTreeSet<&str> = CATALOGS.english.iter().map(|(id, _)| *id).collect();
+    // The derived ids of the counted pairs: `x.few` and `x.many` are only in the catalogs of the
+    // languages whose counts need them (CamCraftLabs#1107).
+    let derived: BTreeSet<&str> = COUNTED.iter().flat_map(|row| [row.1, row.2]).collect();
     let group = |id: &str| id.split('.').next().unwrap_or_default().to_string();
     let groups: BTreeSet<String> = ids.iter().map(|id| group(id)).collect();
     let code = code();
@@ -122,7 +125,7 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
         let shaped = s.contains('.')
             && s.chars()
                 .all(|c| c.is_ascii_lowercase() || "._".contains(c));
-        if shaped && groups.contains(&group(s)) {
+        if shaped && groups.contains(&group(s)) && !derived.contains(s.as_str()) {
             assert!(ids.contains(s.as_str()), "{file}:{line}: no text `{s}`");
         }
     }
