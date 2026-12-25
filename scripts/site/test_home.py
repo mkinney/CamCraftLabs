@@ -49,7 +49,8 @@ class HomeTests(unittest.TestCase):
         for raw in ("nclint-web", "postcheck-web", "support-tiers", "formulas-web"):
             self.assertNotIn(f">{raw}<", html)
         self.assertIn('<a class="tool" href="nclint-web/">nc-lint</a>', html)
-        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">G-code to SolidCraft</a>', html)
+        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">nc2sc</a>', html)
+        self.assertIn("G-code to SolidCraft: simulate", html)  # CamCraftLabs#1258: the longer text is the description
         for li in items(html):
             self.assertRegex(li, r'<span class="what">[^<]{20,}', li)
 
@@ -72,6 +73,15 @@ class HomeTests(unittest.TestCase):
             readme.write_text("no download link\n")
             with self.assertRaises(home.HomeError):
                 home.plugin_repos(Path(t))
+
+    def test_a_plugin_that_is_not_published_is_not_linked(self):
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t) / "release" / "solidcraft-x"
+            (folder / "repo").mkdir(parents=True)
+            (folder / "repo" / "README.md").write_text("no download link\n")
+            self.assertEqual(home.plugin_names(Path(t)), ["x"])
+            (folder / "NOT-PUBLISHED.md").write_text("")
+            self.assertEqual(home.plugin_names(Path(t)), [])
 
     def test_docs_line_takes_its_languages_from_the_data(self):
         html = build()
@@ -110,6 +120,8 @@ class HomeTests(unittest.TestCase):
             (out / "docs").mkdir(exist_ok=True)
             (out / "docs" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary").mkdir()
+            (out / "plugins").mkdir()
+            (out / "plugins" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs" / "glossary" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "status").mkdir()
             (out / "status" / "index.html").write_text(bs.status_html([], REPO, COMMIT))

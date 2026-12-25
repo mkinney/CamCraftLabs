@@ -23,7 +23,7 @@ The plugin calls only these twenty-two SolidCraft commands. Only the Apply fix e
 | Command | Why |
 |---|---|
 | `file.export_step` | Exports the open design to the work folder as STEP, the file it rates |
-| `file.export` | Show jaws: exports only the part bodies to the work folder, so a rating never sees the drawn jaws (CamCraftLabs#1085) |
+| `file.export` | Show jaws, and the fixes while its jaws are drawn: exports only the part bodies to the work folder, so a rating and a fix never see the drawn jaws (CamCraftLabs#1085, #1250) |
 | `solid.box` | Show jaws: makes each jaw's blank box, before its cuts shape the jaw (CamCraftLabs#1085) |
 | `solid.combine` | Show jaws: trims the V jaws' blanks against a wedge, to leave the V groove (CamCraftLabs#1085) |
 | `solid.move` | Show jaws: turns each jaw blank and moves it into place round the part (CamCraftLabs#1085) |
@@ -197,7 +197,7 @@ The reply of `rate` has the groups in `tapped` (each with `thread`, `from` `geom
 
 ### Show jaws
 
-**Show jaws** (the panel's button, the entry `show-jaws`, `machinability.show-jaws` for scripts and agents) draws the vise jaws that would hold the part in the setup whose side the jaws close on (CamCraftLabs#1085). There are three kinds of jaw, sized for a 4-inch vise (`data/machinability/jaws-4in.json`): **plain** (a flat face), **step** (with a step for taller work) and **V** (a 90 degree groove for round stock). The button draws the jaws of the first way to hold that is a pair of jaws: the first setup whose ways to hold include one, and the kind that way suggests. A script or an agent names the setup with `setup` (its side, as the panel's `hold <side>:` rows do) and the kind with `jaws` (`plain`, `step` or `v`); either field may be left out and the suggestion fills it.
+**Show jaws** (the panel's button, the entry `show-jaws`, `machinability.show-jaws` for scripts and agents) draws the vise jaws that would hold the part in the setup whose side the jaws close on (CamCraftLabs#1085). There are three kinds of jaw, sized for a 4-inch vise (`data/machinability/jaws-4in.json`): **plain** (a flat face), **step** (for a low part: its step carries the part high in the jaws, as the ways to hold offer them when the part is at most 4 x `min_grip` tall) and **V** (a 90 degree groove for round stock). The button draws the jaws of the first way to hold that is a pair of jaws: the first setup whose ways to hold include one, and the kind that way suggests. A script or an agent names the setup with `setup` (its side, as the panel's `hold <side>:` rows do) and the kind with `jaws` (`plain`, `step` or `v`); either field may be left out and the suggestion fills it.
 
 ![The three kinds of vise jaws the plugin draws, plain, step and V, each from above and from the front, to scale from the sizes of the 4 in jaws](images/show-jaws.svg)
 
@@ -205,11 +205,11 @@ The jaws are bodies named `Fixture: ...` (the fixed jaw and the movable jaw; the
 
 Where the jaws sit: plain jaws, and V jaws on a standing bar, end level with the top of the faces they hold, as with the part on parallels, so they do not stand in the way of the tool; a part higher than the jaws stands on the bed of the vise. Step jaws carry the part on their step. The jaws close only on faces that no later setup cuts, as the ways to hold say.
 
-The plugin never cuts the part: when the jaws would overlap it, the call refuses with the depth and the number of faces it would cut into, and the design stays as it was. It also refuses, with the reason, when the design holds no part, when the setup's ways to hold have no pair of jaws (for example a setup that machines its own sides), when the part has no face pair the jaws could close on, when step jaws would need a part narrower than the vise's step, when the V jaws meet a part that is not round stock or a bar too thin or too thick for them, when the faces are further apart than the vise of the settings opens, or when the jaws would touch less of the height than the grip of the settings. The status line then says what was drawn: "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."
+The plugin never cuts the part: when the jaws would overlap it, the call refuses with the depth and the number of faces it would cut into, and the design stays as it was. It also refuses, with the reason, when the design holds no part, when the setup's ways to hold have no pair of jaws (for example a setup that machines its own sides), when the part has no face pair the jaws could close on, when step jaws would need a part narrower than twice the depth of the step (12.7 mm), when the V jaws meet a part that is not round stock or a bar too thin or too thick for them, when the faces are further apart than the vise of the settings opens, or when the jaws would touch less of the height than the grip of the settings. A press of the button that is refused gives its reason, and what to do, in the panel's status line, and jaws of an earlier press stay. When the jaws are drawn, the status line says so: "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."
 
-The rating and the check that follows a press ignore the bodies whose name begins with `Fixture: `, with the space: drawing the jaws does not mark the rating out of date. Moldability and Make Parametric see the part alone only in versions after Moldability 0.3.8 and Make Parametric 0.2.0. Those two versions and older ones count the jaws as part of the design, so undo the jaws before you use them.
+The rating and the check that follows a press ignore the bodies whose name begins with `Fixture: `, with the space: drawing the jaws does not mark the rating out of date, and the fixes work on the part alone (CamCraftLabs#1250). Moldability and Make Parametric see the part alone only in versions after Moldability 0.3.8 and Make Parametric 0.2.0. Those two versions and older ones count the jaws as part of the design, so undo the jaws before you use them.
 
-**Show jaws** uses the plugin settings, not the intent kept in the design, which the rating uses. With an intent in the design, the jaws can belong to a setup that the panel does not list (CamCraftLabs#1273).
+**Show jaws** uses the settings of the rating: the intent kept in the design comes before the plugin settings, as for **Rate** (CamCraftLabs#1273).
 
 ### Log
 

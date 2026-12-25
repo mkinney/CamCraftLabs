@@ -1,0 +1,8 @@
+{
+  "entry": "hinge",
+  "description": "The form's own sizes give a rolled hinge with its blanks, checked on the drawn bodies, and the page in the approved folder.",
+  "params": {"length": "60 mm", "width": "30 mm", "thickness": "2 mm", "pin": "5 mm"},
+  "expect": {
+    "reply": {"result": {"thing": "hinge", "page": "hinge-recipe.html"}}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "entry": "hinge",
+  "description": "Without an approved folder for the page the run ends with SolidCraft's message, which names the folder, and nothing stays drawn.",
+  "params": {"how": "milled", "length": "60 mm", "width": "30 mm", "thickness": "3 mm", "pin": "5 mm"},
+  "grants": {},
+  "expect": {"error": "permission_denied"}
+}

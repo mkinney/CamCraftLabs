@@ -1,0 +1,15 @@
+/* The page of the SolidCraft plugins (CamCraftLabs#1258): our own style. Colours come from the shared bar's palette. */
+.plugins-page { overflow-wrap: break-word; }
+.plugins-page .plugins-all { padding-left: 1.2rem; }
+.plugins-page .plugins-jump a { display: inline-block; padding: 0.3rem 0; margin-right: 1rem; }
+.plugin { border-top: 1px solid var(--labs-border, #bbb); margin-top: 1.5rem; padding-top: 1rem; }
+.plugin h2 { margin: 0 0 0.4rem; }
+.plugin p { margin: 0 0 0.6rem; }
+.plugin figure { margin: 0 0 0.7rem; }
+.plugin img { display: block; width: 100%; height: auto; border: 1px solid var(--labs-border, #bbb); border-radius: 4px; box-sizing: border-box; }
+.plugin figcaption, .plugin .plugin-facts { font-size: 14px; color: var(--labs-muted, #555); }
+.plugin .plugin-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; list-style: none; margin: 0; padding: 0; }
+.plugin .plugin-links a { display: inline-block; padding: 0.35rem 0; }
+@media (min-width: 48.01rem) {
+  .plugin { display: grid; grid-template-columns: 24rem minmax(0, 1fr); gap: 0 1.5rem; }
+}

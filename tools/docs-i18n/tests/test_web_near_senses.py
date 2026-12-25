@@ -26,6 +26,9 @@ NARROW = [
     ('ja', 'tab', '固定用タブ', 'Cut the tab', 'タブを切断します'),
     ('ko', 'nose', '노오즈', 'The nose of the insert', '인서트의 노즈'),
     ('ko', 'spark gap', '방전갭', 'Set the spark gap', '방전 갭을 설정하십시오'),
+    ('ja', 'cusp', 'カスプハイト', 'The cusp is too high.', 'カスプが高すぎます。'),
+    ('ja', 'skim', 'セカンドカット', 'The third skim', 'サードカット'),
+    ('ko', 'skim', '2차 가공', 'The third skim', '3차 가공'),
 ]
 
 

@@ -1,0 +1,20 @@
+{
+  "entry": "hinge",
+  "description": "A hinge where SolidCraft's kernel cannot measure one pair at one place (seen in 0.68.0) is measured just beside it, and drawn.",
+  "params": {
+    "how": "rolled",
+    "length": "260 mm",
+    "width": "70 mm",
+    "thickness": "5 mm",
+    "pin": "18 mm",
+    "with_holes": 10
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "thing": "hinge",
+        "page": "hinge-recipe.html"
+      }
+    }
+  }
+}

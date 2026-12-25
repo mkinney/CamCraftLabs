@@ -9,14 +9,16 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 83 |
 |---|---|
 | have a word from two publishers (`high`) | 2 |
-| from one publisher (`medium`) | 17 |
-| only a translated page, a near sense or a weak page (`low`) | 54 |
+| from one publisher (`medium`) | 16 |
+| only a translated page, a near sense or a weak page (`low`) | 55 |
 | nothing found | 10 |
 | pages and documents cited | 69 |
 
 ## What changed in the older rows
 
-No older row changed.
+No older row changed. One new row was lowered after the review of the first head (CamCraftLabs#1244): rank 92,
+skim, 2차 가공, KO-KOREASCIENCE-13, was medium and is `low` now, a near sense: the second machining only; a skim
+pass can be the third or a later one. The rule is in `1244-web-check.md`.
 
 Every new word is in `ko-web.tsv`.
 

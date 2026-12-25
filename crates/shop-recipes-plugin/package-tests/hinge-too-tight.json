@@ -1,0 +1,6 @@
+{
+  "entry": "hinge",
+  "description": "A pin that is too thin for the strip is refused before anything is drawn, and the message names a pin that works.",
+  "params": {"length": "60 mm", "width": "30 mm", "thickness": "3 mm", "pin": "3 mm"},
+  "expect": {"error": "invalid_input", "message": "Take a pin of 5.9 mm or thicker"}
+}

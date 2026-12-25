@@ -1,0 +1,4 @@
+{"commands": [
+  {"command": "parameters.add", "params": {"name": "hinge_length", "expression": "60 mm"}},
+  {"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}
+]}

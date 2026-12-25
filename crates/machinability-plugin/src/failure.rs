@@ -49,10 +49,15 @@ pub fn plain(f: &Failure) -> Plain {
             tf("failure.permission", &[("reason", r)]),
             "failure.permission.todo",
         ),
-        Failure::CommandFailed { command, reason } if command == "file.export_step" => (
-            tf("failure.export", &[("reason", reason)]),
-            "failure.export.todo",
-        ),
+        // `file.export` when the design holds fixture bodies (CamCraftLabs#1250).
+        Failure::CommandFailed { command, reason }
+            if command == "file.export_step" || command == "file.export" =>
+        {
+            (
+                tf("failure.export", &[("reason", reason)]),
+                "failure.export.todo",
+            )
+        }
         Failure::CommandFailed { command, reason } => (
             tf(
                 "failure.command",
@@ -63,6 +68,16 @@ pub fn plain(f: &Failure) -> Plain {
         Failure::LimitExceeded(r) => (tf("failure.limit", &[("reason", r)]), "failure.limit.todo"),
         Failure::InvalidInput { field, reason } if field == "row" => {
             (reason.clone(), "failure.row.todo")
+        }
+        // The refusals of **Show jaws** (CamCraftLabs#1273), which has no field to correct: a
+        // design with no part, then a part that does not read, rate or fit the jaws.
+        Failure::InvalidInput { field, reason } if field == "bodies" => {
+            (reason.clone(), "failure.noparts.todo")
+        }
+        Failure::InvalidInput { field, reason }
+            if matches!(field.as_str(), "jaws" | "step" | "analyze") =>
+        {
+            (reason.clone(), "failure.jaws.todo")
         }
         Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
         Failure::Trap(r) => (tf("failure.trap", &[("reason", r)]), "failure.trap.todo"),
@@ -98,6 +113,16 @@ pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
 pub fn fix_status(p: &Plain) -> String {
     tf(
         "status.not_fixed",
+        &[("problem", &p.problem), ("todo", &p.todo)],
+    )
+}
+
+/// The status line after **Show jaws** refused before it drew any jaw (CamCraftLabs#1273): the
+/// design is as it was, with the jaws of an earlier press if it had any, and the rating above
+/// it still stands.
+pub fn jaws_status(p: &Plain) -> String {
+    tf(
+        "status.not_drawn",
         &[("problem", &p.problem), ("todo", &p.todo)],
     )
 }
