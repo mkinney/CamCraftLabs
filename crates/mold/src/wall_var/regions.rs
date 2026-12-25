@@ -4,7 +4,7 @@
 
 use super::{
     LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, drafted, near, on, pair,
-    solid, taper, wheel, with_nominal,
+    rises, solid, taper, wheel, with_nominal,
 };
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -48,16 +48,31 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         pad: rules.limit(RULE, "pad_area_share")?,
         out_of_it: no_wall(p, leaders),
         pairs: taper::pairs(p),
+        rings: BTreeSet::new(),
     };
     let field = p.field;
-    let by_the_ball = (0..field.samples.len())
+    let by_the_ball: Vec<(usize, f64)> = (0..field.samples.len())
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &common.out_of_it))
         .filter_map(|i| field.wall(i).filter(|t| *t <= common.top).map(|t| (i, t)))
+        .collect();
+    // The measures of a low foot ring under a cup are the width of the ring, not a wall of the part
+    // (CamCraftLabs#1284): both rules leave them out of their regions, as they do the heights of
+    // rims and ledges, and count them in the share over all measures.
+    common.rings = by_the_ball
+        .iter()
+        .filter(|&&(i, t)| rises::is_ring_measure(p, i, t, &common.pairs))
+        .map(|&(i, _)| i)
         .collect();
     let mut earlier = regions_by(p, &common, By::Earlier, by_the_ball);
     earlier.extend(wheel::rims(p, &common, &earlier));
     let mut out = Vec::new();
     if let Some(all) = taper::for_the_added(p, &mut common) {
+        // A ring measure the ball rejects is no measure of the added rule either.
+        for &(i, t) in &all {
+            if !common.rings.contains(&i) && rises::is_ring_measure(p, i, t, &common.pairs) {
+                common.rings.insert(i);
+            }
+        }
         let every: Vec<usize> = (0..all.len()).collect();
         for g in Walls::new(p, &all).groups(&every) {
             let region: Vec<_> = g.iter().map(|&k| all[k]).collect();
@@ -115,6 +130,9 @@ pub(super) struct Common {
     pub(super) pad: f64,
     pub(super) out_of_it: BTreeSet<usize>,
     pub(super) pairs: taper::Pairs,
+    /// The samples whose measure is the width of a low foot ring under a cup
+    /// (`rises::is_ring_measure`, CamCraftLabs#1284).
+    pub(super) rings: BTreeSet<usize>,
 }
 
 /// The main wall regions of the part by the rule `by`, from `all` its wall measures (sample,
@@ -129,9 +147,10 @@ pub(super) struct Common {
 fn regions_by(p: &Part, common: &Common, by: By, all: Vec<(usize, f64)>) -> Vec<Region> {
     let field = p.field;
     let (pad, pairs) = (common.pad, &common.pairs);
-    // The measures of `all` that are the height of a rim or a ledge, and the others.
+    // The measures of `all` that are the height of a rim or a ledge, the width of a foot ring
+    // (CamCraftLabs#1284), and the others.
     let (rims, kept): (Vec<usize>, Vec<usize>) =
-        (0..all.len()).partition(|&k| pairs.ledge[all[k].0]);
+        (0..all.len()).partition(|&k| pairs.ledge[all[k].0] || common.rings.contains(&all[k].0));
     let walls = Walls::new(p, &all);
     let measures = drafted(p, &kept.iter().map(|&k| walls.at[k]).collect::<Vec<_>>());
     let groups = walls.groups(&kept);

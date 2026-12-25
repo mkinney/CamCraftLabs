@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the width of a low foot ring under an even cup for a wall at any pull: the measures of the ring, across its side or up through its tip, are left out of the wall regions of both rules, and the cup of CamCraftLabs#1284 gives no finding while wheels and plates with a thick end keep theirs (CamCraftLabs#1284).
