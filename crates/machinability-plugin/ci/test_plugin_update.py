@@ -55,7 +55,7 @@ class Update(unittest.TestCase):
             s = json.load(f)
         notes = [step["expect"].get("update_note") for step in s["steps"] if "entry" in step]
         self.assertEqual([n is not None for n in notes], [True, True, False, False])
-        with open(os.path.join(CRATE, "src", "text", "en.rs"), encoding="utf-8") as f:
+        with open(os.path.join(CRATE, "src", "text", "en", "p_to_z.rs"), encoding="utf-8") as f:
             self.assertIn(f'("status.updated", {json.dumps(notes[0])}),', f.read())
         # No version in the data: 0.2.2 and older stored none.
         self.assertNotIn("update", s["user_data"])

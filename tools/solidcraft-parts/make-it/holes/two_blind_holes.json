@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1295 test part 'two_blind_holes': a 60x40x20 block with two D6 holes on one line, 8 deep from the top and 5 deep from the bottom, and 7 mm of metal between them. Neither goes through. Our own part.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [0, 0, 0], "name": "Block" } },
+    { "command": "solid.cylinder", "params": { "diameter": 6, "height": 9, "base": [30, 20, 12], "operation": "cut", "name": "FromTheTop" } },
+    { "command": "solid.cylinder", "params": { "diameter": 6, "height": 6, "base": [30, 20, -1], "operation": "cut", "name": "FromTheBottom" } }
+  ]
+}

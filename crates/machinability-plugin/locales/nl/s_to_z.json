@@ -13,6 +13,7 @@
   "size.travel": "slag van de machine",
   "status.intent_changed": "De bewerkingsintentie van het ontwerp is gewijzigd: kies Opnieuw beoordelen om daarmee te beoordelen.",
   "status.jaws": "{kind}-bekken op {side} getekend, dekken de vlakken {faces}; klem {height} mm hoog, {length} mm lang.",
+  "status.make_it": "De pagina Maken is klaar. Open {file} in de werkmap met een webbrowser om de pagina af te drukken.",
   "status.no_faces": "SolidCraft vond geen van de vlakken van deze rij; de plaatsen ervan noemen ze.",
   "status.no_fix": "Geen automatische correctie voor de gekozen bevinding ({reason}); voorgestelde wijzigingen: boven de bevindingenlijst.",
   "status.not_drawn": "Niet getekend, het ontwerp is zoals het was. {problem} {todo}",

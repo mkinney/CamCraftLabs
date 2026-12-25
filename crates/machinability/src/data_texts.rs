@@ -92,6 +92,24 @@ pub const HOLD_WAYS: DataTexts = DataTexts {
     matched: &[],
 };
 
+/// data/machinability/worksheet.json: why each material of the Make it page, its finish and what
+/// the finish does (CamCraftLabs#1295).
+pub const WORKSHEET: DataTexts = DataTexts {
+    catalogs: CATALOGS,
+    prefix: "machinability.worksheet",
+    shown: &["reason", "care", "finish", "finish_effect"],
+    not_shown: &[
+        "note",
+        "source",
+        "reason_source",
+        "drill_source",
+        "slot_source",
+        "finish_source",
+        "start_source",
+    ],
+    matched: &[],
+};
+
 /// data/machinability/machines.json: a machine is named by its maker and model, the same in every
 /// language; its notes are for the people who keep the table (the page shows them in English).
 pub const MACHINES: DataTexts = DataTexts {

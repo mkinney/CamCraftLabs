@@ -13,6 +13,7 @@
   "size.travel": "maskinens rörelseområde",
   "status.intent_changed": "Konstruktionens bearbetningsavsikt har ändrats: Bedöm igen för att bedöma med den.",
   "status.jaws": "{kind}-backar ritade på {side}, täcker ytorna {faces}; grepp {height} mm höga, {length} mm långa.",
+  "status.make_it": "Sidan Tillverka den är klar. Skriv ut den genom att öppna {file} i arbetsmappen med en webbläsare.",
   "status.no_faces": "SolidCraft hittade ingen av radens ytor; dess ställen namnger dem.",
   "status.no_fix": "Ingen automatisk åtgärd för vald anmärkning ({reason}); dess ändringsförslag finns ovanför anmärkningslistan.",
   "status.not_drawn": "Inte ritad, konstruktionen är som den var. {problem} {todo}",

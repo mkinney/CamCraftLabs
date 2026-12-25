@@ -4,12 +4,19 @@
 //! `.other` the one for every other number. Words in backticks, names before a colon
 //! (`tool_min_radius:`) and the words of a requirement (`no costly`) are what a script or a user
 //! types, so they are not translated.
+//! The texts from `p` on are in `en/p_to_z.rs`, to keep each file short.
 //! Provenance: our own wording.
 
-use plugin_panel::text::Entries;
+use plugin_panel::text::{Entries, count, join};
+
+mod p_to_z;
+
+const PARTS: &[Entries] = &[A_TO_O, p_to_z::ENTRIES];
+static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
+pub const ENTRIES: Entries = &ALL;
 
 #[rustfmt::skip]
-pub const ENTRIES: Entries = &[
+const A_TO_O: Entries = &[
     // The buttons of the panel that do not have the name of their entry. Short: six share a toolbar.
     ("button.fix-like", "Fix all like chosen"),
     ("button.fix-row", "Fix chosen"),
@@ -22,13 +29,16 @@ pub const ENTRIES: Entries = &[
     ("choice.directions.six", "Six sides (+X -X +Y -Y +Z -Z)"),
     ("choice.directions.six_tilted", "Six sides and the 45 degree directions (3+2)"),
     ("choice.directions.top", "Top only (+Z)"),
+    ("choice.no", "No"),
     ("choice.no_limit", "No limit"),
+    ("choice.not_said", "Not sure"),
     ("choice.shape.diagonal", "Relieve on the diagonal, so that a square part fits"),
     ("choice.shape.round", "Round the corners"),
     ("choice.shape.side", "A relief in one wall; the other wall stays whole"),
     ("choice.stock.given", "Enter the stock size"),
     ("choice.travel.custom", "Enter the travel"),
     ("choice.travel.specs", "{machine}, limits from the operator manual"),
+    ("choice.yes", "Yes"),
     // Why corners are left as they are, in the panel's status and the fix's reply.
     ("corner.fillet_said", "SolidCraft's fillet said: {reason}"),
     ("corner.more", "{list} and {n} more"),
@@ -79,6 +89,10 @@ pub const ENTRIES: Entries = &[
     ("entry.intent.title", "Show the machining intent"),
     ("entry.log-save.text", "Panel only: writes the panel's last runs to machinability-log.txt in the work folder."),
     ("entry.log-save.title", "Save the log to a file"),
+    ("entry.make-it-ask.text", "Panel only: opens the dialog of the Make it page with the last answers."),
+    ("entry.make-it-ask.title", "Ask for the Make it page"),
+    ("entry.make-it.text", "Rates the design and makes one page for the shop: material, holding, steps, tools, first speeds and checks. It promises nothing."),
+    ("entry.make-it.title", "Make it"),
     ("entry.rate.text", "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Rating results panel."),
     ("entry.rate.title", "Rate this design"),
     ("entry.report-save.text", "Panel only: rates the design again and writes a shop report to machinability-report.md in the work folder."),
@@ -122,6 +136,8 @@ pub const ENTRIES: Entries = &[
     ("error.jaws.overlap", "the jaws would cut into the part: {depth} mm deep at {count} places; change the setup or the part"),
     ("error.jaws.roundsize", "in this setup the V jaws hold round stock from {min} mm to {max} mm across, and this part is {size} mm across"),
     ("error.jaws.wide", "the jaws would have to open {gap} mm, and the vise of the settings opens {vise} mm"),
+    ("error.make_it.answer", "{field}: say yes, no, or nothing"),
+    ("error.make_it.faces", "The design has {n} faces. The Make it page is for simple parts of at most {most} faces."),
     ("error.memory", "this design is too large for the plugin's memory: rating it needs about {need} MiB, and the plugin has {free} MiB left of the {limit} MiB it may use. Use the command-line tool or the web page for it"),
     ("error.no_body", "the design has no body to rate"),
     ("error.no_entry", "no entry `{entry}`"),
@@ -204,6 +220,9 @@ pub const ENTRIES: Entries = &[
     ("field.like", "Every finding like number (0 = off)"),
     ("field.machine", "Machine"),
     ("field.machine.help", "A machine marked \"limits from the operator manual\" also checks the spindle speed, and its findings cite the manual page."),
+    ("field.make_it.load", "Does it carry a heavy load?"),
+    ("field.make_it.slide", "Does something slide on it?"),
+    ("field.make_it.wet", "Does it get wet?"),
     ("field.material", "Material"),
     ("field.near", "A point near the finding, mm"),
     ("field.own", "Machines you have (optional)"),
@@ -293,107 +312,5 @@ pub const ENTRIES: Entries = &[
     ("machine.six", "3-axis mill, the part turned to any of its six sides"),
     ("machine.six_tilted", "3+2: the six sides and the 45 degree directions"),
     ("machine.top", "3-axis mill, from the top only"),
-    // The panel's title (SolidCraft puts the plugin's name before it), its tabs and its tables.
-    ("panel.findings", "Findings, most points first: click one"),
-    ("panel.fix", "Fix"),
-    ("panel.log", "Last runs, newest first"),
-    ("panel.summary", "Machinability"),
-    ("panel.tab.findings", "Findings"),
-    ("panel.tab.log", "Log"),
-    ("panel.title", "Rating results"),
-    // The install dialog and the plugin's card: at most 240 characters.
-    ("plugin.description", "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp corners and fixes holes and small radii, as normal undoable edits. Runs on your computer; no network access."),
-    // What a running command does now.
-    ("progress.checking", "checking the part"),
-    ("progress.checking_again", "checking the changed design"),
-    ("progress.exporting", "exporting the design to STEP"),
-    ("progress.finding_corners", "finding the corners"),
-    ("progress.finding_place", "finding the place to fix"),
-    ("progress.naming", "naming the faces"),
-    ("progress.rating_again", "rating the changed design"),
-    ("progress.reading", "reading the bodies"),
-    ("progress.relieving", "relieving the corners"),
-    ("progress.rounding", "rounding the corners"),
-    ("progress.testing", "testing which corners can be rounded"),
-    // The rows of a rating. `{verdict}`, `{setups}` and `{holes}` come from the rating.
-    ("rating.part", "{part}: {x} x {y} x {z} mm, {n} faces."),
-    ("rating.score", "Score {score} of 100: {verdict}."),
-    ("rating.setups", "{setups}. {material} (score x {factor})."),
-    ("rating.threads", "Tapped holes: {holes}."),
-    ("rating.threads_ask", "Tapped holes: {holes}. Confirm threads checks them as tapped holes."),
-    // The corner relief (CamCraftLabs#1285), in the status line.
-    ("relieve.done.one", "Relieved {n} corner with R{radius}. {score}"),
-    ("relieve.done.other", "Relieved {n} corners with R{radius}. {score}"),
-    ("relieve.left.one", "{n} corner is as it was: {why}."),
-    ("relieve.left.other", "{n} corners are as they were: {why}."),
-    ("relieve.more", "{n} more (findings {list})"),
-    ("relieve.none", "Relieved none of the {n} corner(s): {why}. The design is as it was."),
-    ("relieve.too_many", "finding {n}: one fix relieves at most {most} corners; run it again for the rest"),
-    // The name of a design with several bodies in the shop report.
-    ("report.design", "design"),
-    // The design's pass/fail requirement. The verdict is the first word of the score row.
-    ("requirement.all.one", "{n} finding in all"),
-    ("requirement.all.other", "{n} findings in all"),
-    ("requirement.failed", "Failed"),
-    ("requirement.needs_review", "Needs review"),
-    ("requirement.not_run", "{rule} not rated: {setting}"),
-    ("requirement.not_run.finish", "no finish finer than the standard one is given"),
-    ("requirement.not_run.other", "these settings do not run it"),
-    ("requirement.not_run.stock", "no stock size is given"),
-    ("requirement.not_run.thread", "no thread is given"),
-    ("requirement.not_run.travel", "no machine travel is given"),
-    ("requirement.passed", "Passed"),
-    ("requirement.row", "Requirement {verdict}"),
-    ("requirement.rule.one", "{n} finding of {rule}"),
-    ("requirement.rule.other", "{n} findings of {rule}"),
-    ("requirement.score", "score {score}"),
-    ("requirement.setups.one", "{n} setup"),
-    ("requirement.setups.other", "{n} setups"),
-    ("requirement.severity.one", "{n} finding {severity}"),
-    ("requirement.severity.other", "{n} findings {severity}"),
-    ("requirement.unreadable", "Needs review: the requirement does not read ({reason})."),
-    // The short labels of the ribbon buttons.
-    ("ribbon.fix", "Fix corners"),
-    ("ribbon.fix-finding", "Fix finding"),
-    ("ribbon.intent-edit", "Intent"),
-    ("ribbon.rate", "Rate"),
-    // The rows of the findings list.
-    ("row.places.one", "{n} place"),
-    ("row.places.other", "{n} places"),
-    ("row.points", ", -{points} points"),
-    // The headings of the rating dialog.
-    ("section.log", "Log"),
-    ("section.requirement", "Requirement"),
-    ("section.stock", "Stock"),
-    ("section.tool", "Tool"),
-    ("section.travel", "Machine travel"),
-    // How serious a finding is.
-    ("severity.costly", "Costly"),
-    ("severity.note", "Note"),
-    ("severity.unsafe", "Unsafe"),
-    ("severity.will_fail", "Cannot be made as designed"),
-    // The sizes that an error names.
-    ("size.stock", "stock"),
-    ("size.travel", "machine travel"),
-    // The status line of the panel: at most three rows of 44 characters, else it is cut.
-    ("status.intent_changed", "The design's machining intent changed: Rate again to rate with it."),
-    ("status.jaws", "{kind} jaws drawn on {side}, covering faces {faces}; grip {height} mm high, {length} mm long."),
-    ("status.no_faces", "SolidCraft found none of this row's faces; its places name them."),
-    ("status.no_fix", "No automatic fix for the chosen finding ({reason}); its suggested changes are above the findings list."),
-    ("status.not_drawn", "Not drawn, the design is as it was. {problem} {todo}"),
-    ("status.not_fixed", "Not fixed, the design is as it was. {problem} {todo}"),
-    ("status.not_rated", "Not rated: the rating did not finish."),
-    ("status.not_rated_yet", "This design is not rated yet: press Rate again at the top of this panel."),
-    ("status.other_design", "The panel shows the rating of another open design: press Rate again to rate this one."),
-    ("status.place_still_fixes", "Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Rate again: the saved list does not read."),
-    ("status.rated", "Rated the design as it is now."),
-    ("status.saved_failed", "The panel's saved list cannot be read ({reason}): press Rate again."),
-    ("status.saved_log", "Saved the last {n} runs to {file} in the plugin's work folder."),
-    ("status.saved_report", "Rated, and saved the shop report to {file} in the plugin's work folder."),
-    ("status.saved_unreadable", "The panel's saved list does not read ({reason}): press Rate again."),
-    ("status.selected", "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."),
-    ("status.stale", "The design has changed since this rating: press Rate again."),
-    ("status.threads.nothing", "No tap drill hole to confirm: the rating shown proposes no thread. Rate again first."),
-    ("status.threads.unchanged", "The design's confirmed threads are as they were."),
-    ("status.updated", "Plugin updated: restart SolidCraft to finish the update if \"could not refresh\" still shows above."),
+    ("make_it.none", "No page yet. Press Make it: three questions, then one way to make the part."),
 ];

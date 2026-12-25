@@ -13,6 +13,7 @@
   "size.travel": "机床行程",
   "status.intent_changed": "设计的加工意图已更改：请重新评级，以按新意图评定。",
   "status.jaws": "{kind} 钳口绘在 {side}，覆盖面 {faces}；夹持 {height} mm 高、{length} mm 长。",
+  "status.make_it": "“制作零件”页面已生成。要打印，请用网页浏览器打开工作文件夹中的 {file}。",
   "status.no_faces": "SolidCraft 未找到此行的任何面；该行的各处位置列出了这些面的名称。",
   "status.no_fix": "所选检查发现没有自动修正措施（{reason}）；其建议的更改位于检查发现列表上方。",
   "status.not_drawn": "未绘制，设计保持原样。{problem} {todo}",

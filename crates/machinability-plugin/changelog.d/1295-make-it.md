@@ -1,0 +1,4 @@
+- New tab **Make it** (CamCraftLabs#1295): one way to make a small part, for a person who has never made one. Answer up to three questions (heavy load, wet, sliding), and it gives the material and the bar to buy, how to hold each clamping, the steps in order with their tools, a careful first speed and feed with its source, what to watch, the finish and what to measure. A click on a line opens its why.
+- The page is saved as `machinability-make-it.html` in the work folder, to print on one side of Letter or A4, with the jaws drawn (CamCraftLabs#1295).
+- When the part cannot be made or held as it is drawn, the page gives no steps and says what to solve first (CamCraftLabs#1295).
+- The page counts each drill depth to the end of that hole, and it stops when the jaws would close on a thin leg, on free walls or on too narrow a strip (CamCraftLabs#1295).
