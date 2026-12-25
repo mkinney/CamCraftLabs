@@ -1,5 +1,5 @@
-//! How well the contact of a firm pair fills the box round it (CamCraftLabs#1262): sides that are
-//! mostly air give way to a fuller pair with more contact, and solid sides do not.
+//! Sides of a plate that fill little of the box round them stay the grip (CamCraftLabs#1262): the tips
+//! of ribs and a boss fill theirs better, and do not take the jaws from them.
 //! Provenance: our own test.
 
 #[path = "common/cells.rs"]
@@ -61,6 +61,22 @@ fn parted_crossed_ribs_are_not_gripped() {
                 held_by_the_sides(&boxes, &format!("{x} x {y} x {h}, {wide}, {gap}"));
             }
         }
+    }
+}
+
+/// One rib across the middle of a plate on its end: its tip is one full strip with more contact than the
+/// sides, halfway up the part. The sides fill less than half of their box and touch the whole height.
+#[test]
+fn the_tip_of_one_rib_is_not_gripped() {
+    let plates = [
+        ((95.0, 95.0, 6.0), (10.0, 8.0)),
+        ((95.0, 95.0, 6.0), (8.0, 8.0)),
+        ((80.0, 80.0, 5.0), (8.0, 10.0)),
+        ((100.0, 80.0, 8.0), (12.0, 12.0)),
+    ];
+    for ((x, y, h), (wide, high)) in plates {
+        let boxes = [at((x, y, h), MIDDLE), at((wide, y, h + high), MIDDLE)];
+        held_by_the_sides(&boxes, &format!("{x} x {y} x {h}, {wide} x {high}"));
     }
 }
 

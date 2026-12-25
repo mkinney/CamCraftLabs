@@ -1,1 +1,0 @@
-- The ways to hold: the vise no longer closes on two sides that are mostly air when another pair of faces has more contact and fills its box better. A plate with a wall along one end is now held by its underside and the top of the wall, not by its L-shaped sides (CamCraftLabs#1262).

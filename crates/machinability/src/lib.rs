@@ -100,7 +100,6 @@ pub mod through;
 pub mod tubes;
 mod verdict;
 pub mod walls;
-mod weighed;
 pub mod workhold;
 
 pub use analysis::{Analysis, analyze};
