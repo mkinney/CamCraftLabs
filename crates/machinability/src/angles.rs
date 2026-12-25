@@ -85,8 +85,8 @@ fn same(a: V, b: V) -> bool {
 /// The odd angles of `brep`, and its drafted walls (drafts.rs, CamCraftLabs#426): a plane wall
 /// drafted from a tool direction of `s` is one finding per angle and direction, MACH-DRAFT at a
 /// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side. A hole whose
-/// axis is square to an outer wall of the part is not reported: the wall may lie at an angle to
-/// the axes of the file, but the hole is square to the part itself (CamCraftLabs#1255).
+/// axis is square to one of [`Brep::square_walls`] is not reported: the part's own direction
+/// follows other walls, but the hole is square to the part itself (CamCraftLabs#1255).
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     // The normals and the tool directions seen in the part's own frame, so that the odd angle
     // and the draft do not depend on how the part is turned in the file (CamCraftLabs#1212).
@@ -118,7 +118,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
     }
-    let outer_walls = brep.outer_wall_normals();
+    let square_walls = brep.square_walls();
     let square_cos = ALIGN_DEG.to_radians().cos();
     for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
         // a hole axis has no sign: use the one whose largest part is positive
@@ -131,10 +131,11 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             g.axis
         };
         if let Some(t) = tilt(seen(frame, dir)) {
-            // A hole square to an outer wall of the part is not at an odd angle (CamCraftLabs#1255):
-            // the wall may lie at an angle to the axes of the file, as the hypotenuse of a gusset
-            // does, but the hole is square to the part itself.
-            let square = outer_walls.iter().any(|n| dot(*n, dir).abs() >= square_cos);
+            // Square to the part along a second block direction, as a hole in the leg of a gusset
+            // that is held on its long side (CamCraftLabs#1255). Not square to a corner cut.
+            let square = square_walls
+                .iter()
+                .any(|n| dot(*n, dir).abs() >= square_cos);
             if !square {
                 for f in &g.faces {
                     add_to(dir, t, *f, true, g.centre);

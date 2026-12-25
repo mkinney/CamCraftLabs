@@ -6,7 +6,7 @@
 use crate::brep::{Brep, Face};
 use crate::drafts::MAX_DEG;
 use crate::geom::{V, dot};
-use crate::overlap::overlap;
+use crate::overlap::{Overlap, overlap};
 use crate::settings::default_grip;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
@@ -147,17 +147,24 @@ fn dominant(sides: &[Side], all: &[Side]) -> Option<f64> {
     best.map(|(_, [_, _, theta])| theta)
 }
 
-/// The area that `a` and `b`, two walls that face apart, have opposite each other, when a vise can
-/// close on it: at least the default least grip long and high. Else 0.
-fn opposite(a: &Face, b: &Face) -> f64 {
+/// What `a` and `b`, two parallel walls, have opposite each other, when a vise can close on it: at
+/// least the default least grip long and high.
+fn shared(a: &Face, b: &Face) -> Option<Overlap> {
     let (s, c) = a.normal[1].atan2(a.normal[0]).sin_cos();
     let both = overlap(a, b, ([-s, c, 0.0], [0.0, 0.0, 1.0]), 0.0);
     let grips = |[lo, hi]: [f64; 2]| hi - lo >= default_grip() - STOCK_TOL;
-    if grips(both.along) && grips(both.up) {
-        both.area
-    } else {
-        0.0
-    }
+    (grips(both.along) && grips(both.up)).then_some(both)
+}
+
+/// The area of [`shared`], 0 when there is none.
+fn opposite(a: &Face, b: &Face) -> f64 {
+    shared(a, b).map_or(0.0, |both| both.area)
+}
+
+/// The area of the box round [`shared`], 0 when there is none.
+fn boxed(a: &Face, b: &Face) -> f64 {
+    let long = |[lo, hi]: [f64; 2]| hi - lo;
+    shared(a, b).map_or(0.0, |both| long(both.along) * long(both.up))
 }
 
 /// The direction along the two sides that have the most area opposite each other, of the walls
@@ -186,6 +193,62 @@ fn gripped(outer: &[&Face], all: &[Side]) -> Option<f64> {
         }
     }
     best.map(|[.., theta]| theta)
+}
+
+/// The two walls of a block direction that face each other are as good as those of the frame when
+/// they share at least this part of the area. The short sides of a plate with large corner cuts
+/// have 0.94 of it, the cuts of a plate with clear sides less than half (CamCraftLabs#1255).
+const PAIR_SHARE: f64 = 0.75;
+/// With no two walls that face each other, the walls together must have at least this part of the
+/// area of those along the frame. The legs of a gusset have it up to a cut of a third of the leg;
+/// two cuts beside each other on a plate have at most 0.54 of it (CamCraftLabs#1255).
+const LEG_SHARE: f64 = 0.7;
+
+/// The outer walls along the four sides of a block in one direction, as areas of the box round
+/// each wall: a hole in a wall takes nothing away.
+struct Block {
+    /// How many of the four sides have a wall.
+    sides: usize,
+    /// All the walls together.
+    total: f64,
+    /// The most that two walls have opposite each other, where a vise can close on them.
+    pair: f64,
+}
+
+impl Block {
+    fn along(outer: &[&Face], phi: f64) -> Block {
+        let window = SIDE_ALIGN.acos();
+        let mut walls: [Vec<&Face>; 4] = Default::default();
+        for f in outer {
+            for (k, there) in walls.iter_mut().enumerate() {
+                if between(side(f).0, phi + k as f64 * FRAC_PI_2) <= window {
+                    there.push(f);
+                }
+            }
+        }
+        // A wall shares all of itself with itself.
+        let total = walls.iter().flatten().map(|f| boxed(f, f)).sum();
+        let pairs = (0..2).flat_map(|k| {
+            let other = &walls[k + 2];
+            let shared = |a: &&Face| other.iter().map(|b| boxed(a, b)).fold(0.0, f64::max);
+            walls[k].iter().map(shared).collect::<Vec<f64>>()
+        });
+        Block {
+            sides: walls.iter().filter(|w| !w.is_empty()).count(),
+            total,
+            pair: pairs.fold(0.0, f64::max),
+        }
+    }
+
+    /// A hole square to a wall of this block is as square to the part as one along `held`.
+    fn as_good_as(&self, held: &Block) -> bool {
+        self.sides > 1
+            && if self.pair > 0.0 {
+                self.pair >= PAIR_SHARE * held.pair
+            } else {
+                self.total >= LEG_SHARE * held.total
+            }
+    }
 }
 
 /// `a` comes before `b`: the first area that differs is larger, or the angle, the last, is smaller.
@@ -234,15 +297,25 @@ impl Brep {
         Some([theta.cos(), theta.sin(), 0.0])
     }
 
-    /// The outward normals of the part's outer walls: the flat walls, within [`MAX_DEG`] of the
-    /// vertical, that bound the part, in the directions of the file. A hole square to one of them
-    /// is square to the part itself, whatever angle the part lies at in the file
-    /// (CamCraftLabs#1255).
-    pub fn outer_wall_normals(&self) -> Vec<V> {
-        let upright = MAX_DEG.to_radians().sin();
-        self.faces
+    /// The outward normals, in the directions of the file, of the upright outer walls that a hole
+    /// can be square to and so be square to the part itself (CamCraftLabs#1255): the walls of a
+    /// block direction as good as the one of [`Brep::frame`], such as the legs of a gusset that is
+    /// held on its long side, or another pair of flats of a hexagon. A corner cut is not one: a
+    /// hole square to it needs the part tilted.
+    pub fn square_walls(&self) -> Vec<V> {
+        let Some([c, s, _]) = self.frame() else {
+            return Vec::new();
+        };
+        let leaning = |f: &Face, most: f64| f.normal[2].abs() <= most;
+        let wall = |f: &&Face| f.kind == "plane" && leaning(f, MAX_DEG.to_radians().sin());
+        let outer = self.faces.iter().filter(wall).filter(|f| self.bounds(f));
+        let outer: Vec<&Face> = outer.collect();
+        let held = Block::along(&outer, s.atan2(c));
+        let upright = SIDE_ALIGN.acos().sin();
+        outer
             .iter()
-            .filter(|f| f.kind == "plane" && f.normal[2].abs() <= upright && self.bounds(f))
+            .filter(|f| leaning(f, upright))
+            .filter(|f| Block::along(&outer, side(f).0).as_good_as(&held))
             .map(|f| f.normal)
             .collect()
     }

@@ -1,7 +1,8 @@
 //! The direction of the part comes from the two sides that a vise can close on: walls that lie
 //! opposite each other, not walls that only face apart (CamCraftLabs#1212). What the part's frame
-//! measures keeps its answer at every turn: a hole square to an outer wall of the part and a slot
-//! along a leg keep their findings whatever the frame follows (CamCraftLabs#1255).
+//! measures keeps its answer at every turn: a hole square to a side of the part and a slot along a
+//! leg keep their findings whatever the frame follows, and so does a hole square to a corner cut
+//! (CamCraftLabs#1255).
 //! Provenance: our own geometry over plates built here, against the crate's own analysis.
 
 #[path = "common/cuts.rs"]
@@ -140,7 +141,7 @@ fn a_small_chamfer_on_a_gusset_tilts_no_hole() {
 fn a_large_chamfer_on_a_gusset_keeps_its_hole_and_slot() {
     let up = &[[0.0, 0.0, 1.0]];
     let mut fails = Vec::new();
-    for cut in [5.0, 10.0] {
+    for cut in [5.0, 10.0, 20.0] {
         let slot = with_slot(&gusset(60.0, cut), ([-12.0, -1.5], [12.0, 1.5]), 14.0);
         let base = signature(&rated(&slot, up, 0.0));
         for deg in TURNS {
@@ -210,6 +211,80 @@ fn the_plates_with_45_degree_sides_keep_their_hole_and_slot() {
                 }
             }
             fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The convex `outline` turned so that its side `k` is the first one, along X and looking to -Y, as
+/// `with_hole` expects.
+fn from_side(outline: &[P], k: usize) -> Vec<P> {
+    let n = outline.len();
+    let (a, b) = (outline[k], outline[(k + 1) % n]);
+    let (x, y) = (b[0] - a[0], b[1] - a[1]);
+    let long = x.hypot(y);
+    let (c, s) = (x / long, y / long);
+    (0..n)
+        .map(|i| outline[(k + i) % n])
+        .map(|p| [c * p[0] + s * p[1], c * p[1] - s * p[0]])
+        .collect()
+}
+
+/// A corner cut is an outer wall too, but a hole square to it needs the part tilted: the part keeps
+/// the direction of its long sides, and the hole keeps its odd angle at every turn. One cut, a cut
+/// at 20 degrees, two cuts beside each other, two opposite each other, and four, up to the size
+/// where the cuts are longer than the short sides that are left (CamCraftLabs#1255).
+#[test]
+fn a_hole_square_to_a_corner_cut_keeps_its_odd_angle() {
+    let along = [[0.0, 0.0, 1.0], [0.0, -1.0, 0.0]];
+    let (x, y, b) = (50.0, 40.0, 50.0);
+    let a = b * 20f64.to_radians().tan();
+    let one = |a: f64, b: f64| vec![[a - x, -y], [x, -y], [x, y], [-x, y], [-x, b - y]];
+    let two = |c: f64| {
+        vec![
+            [c - x, -y],
+            [x - c, -y],
+            [x, c - y],
+            [x, y],
+            [-x, y],
+            [-x, c - y],
+        ]
+    };
+    let apart = |c: f64| {
+        vec![
+            [c - x, -y],
+            [x, -y],
+            [x, y - c],
+            [x - c, y],
+            [-x, y],
+            [-x, c - y],
+        ]
+    };
+    let four = |c: f64| chamfered(100.0, 80.0, [c; 4]);
+    let mut fails = Vec::new();
+    for (name, outline, deg_off) in [
+        ("one cut", one(30.0, 30.0), "45.0 deg"),
+        ("one cut at 20 degrees", one(a, b), "20.0 deg"),
+        ("two cuts", two(25.0), "45.0 deg"),
+        ("two large cuts", two(39.0), "45.0 deg"),
+        ("two opposite cuts", apart(30.0), "45.0 deg"),
+        ("four cuts", four(20.0), "45.0 deg"),
+        ("four large cuts", four(25.0), "45.0 deg"),
+        ("a square", chamfered(100.0, 100.0, [20.0; 4]), "45.0 deg"),
+    ] {
+        let b = with_hole(&from_side(&outline, outline.len() - 1), 8.0, 15.0);
+        for directions in [&along[..1], &along[..]] {
+            let base = signature(&rated(&b, directions, 0.0));
+            for deg in TURNS {
+                let a = rated(&b, directions, deg);
+                let holes = a.report.findings.iter().map(|f| &f.what);
+                let holes: Vec<&String> = holes.filter(|w| w.contains("hole axis")).collect();
+                if holes.len() != 1 || !holes[0].contains(deg_off) {
+                    let n = directions.len();
+                    fails.push(format!("{name}, {n} directions, at {deg}: {holes:?}"));
+                }
+                fails.extend(compare(&base, &signature(&a), deg));
+            }
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
