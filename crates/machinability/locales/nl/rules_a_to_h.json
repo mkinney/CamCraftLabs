@@ -43,7 +43,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "De binnenradius vergroten, of de diepte van de hoek verkleinen.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "De vorm verandert.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Kleine binnenradius op grote diepte",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "Het gereedschap dat in deze radius past, heeft een diameter van tweemaal de radius en moet de volle diepte bereiken. Bij een bereik van meer dan ongeveer 4 diameters buigt een vingerfrees door en gaat die trillen.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "Het gereedschap moet de volle diepte bereiken, en in een staande hoek is de diameter hoogstens tweemaal de radius. Bij een bereik van meer dan ongeveer 4 diameters buigt een vingerfrees door en gaat die trillen.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Als de lossingshoek niet nodig is (het onderdeel wordt verspaand, niet spuitgegoten of gegoten), de wanden haaks op de gereedschapsas maken.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "Het ontwerp verandert; een gewone vingerfrees kan dan de wanden snijden.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "De wanden met lossingshoek snijden met een conische vingerfrees met de lossingshoek per zijde, vanuit de gereedschapsrichting die de bevinding noemt.",

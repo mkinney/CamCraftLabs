@@ -7,8 +7,8 @@ summary: "a round along a floor is a rounded floor edge, as deep as the wall ove
 
 **Decided.**
 
-1. **A round is an upright corner or a floor edge.** Its axis within 45 degrees of the tool direction: an upright corner, as deep as it is long. Else a floor edge, as deep as the wall over it.
-2. **The tool of a floor edge.** The corner of a bull-nose end mill makes it, so the tool may be as thick as the pocket has room for. A round under the smallest tool of the settings is measured as cut by a ball end mill of its own radius, so a small round deep in a pocket stays a finding.
+1. **A round is an upright corner or a floor edge.** Its axis within 45 degrees of the tool direction: an upright corner, as deep as it is long. Else a floor edge, as deep as the wall over it. A ledge narrower than the shank (the diameter of the smallest tool, or twice the radius when that is more) counts as wall. Material between two stretches of a round makes them two places, each measured on its own; the worst counts.
+2. **The tool of a floor edge.** The corner of a bull-nose end mill makes it, so the tool may be as thick as the pocket has room for. A round under the smallest tool of the settings is measured as cut by a ball end mill of its own radius, so a small round deep in a pocket stays a finding; its text says when a thicker bull-nose has room.
 3. **The tap.** Through hole: spiral point. Blind hole: spiral flute, but straight flutes in free-cutting brass and gray cast iron. By hand: a plain hand tap.
 4. **Two new sources for MACH-THREAD**, both public web pages that were opened on 2026-12-24: United States Cutting Tool Institute, *Tap Style Selections By Chip Management*, pp. 1-2, and LittleMachineShop, *Choosing the correct Tap*. The rule cites them in our own words.
 

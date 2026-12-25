@@ -43,7 +43,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "Măriți raza interioară sau reduceți adâncimea colțului.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "Forma se schimbă.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Rază interioară mică la adâncime mare",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "Scula potrivită pentru această rază are diametrul egal cu dublul razei și trebuie să ajungă la toată adâncimea. La o lungime de lucru de peste circa 4 diametre, o freză-deget se deformează elastic și vibrează.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "Scula trebuie să ajungă la toată adâncimea, iar într-un colț vertical diametrul ei este cel mult dublul razei. La o lungime de lucru de peste circa 4 diametre, o freză-deget se deformează elastic și vibrează.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Dacă înclinarea nu este necesară (piesa este prelucrată, nu injectată sau turnată), faceți pereții paraleli cu axa sculei.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "Proiectul se schimbă; apoi o freză-deget cilindrică așchiază pereții.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "Așchiați pereții înclinați cu o freză-deget conică având unghiul pe fiecare parte egal cu înclinarea, din direcția sculei indicată în observație.",

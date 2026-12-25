@@ -23,10 +23,10 @@ pub struct Radii {
     pub tools: Vec<ToolLine>,
 }
 
-type Round = (CylGroup, Option<Fit>);
+type Round = (CylGroup, Fit);
 
 fn is_floor(r: &Round) -> bool {
-    r.1.is_some_and(|f| f.kind == Kind::FloorEdge)
+    r.1.kind == Kind::FloorEdge
 }
 
 /// Inside radii (arcs that do not go round) against the smallest tool and the depth.
@@ -65,8 +65,7 @@ pub fn check(
         let found = findings(rules, c, s);
         if let ([], Some(first)) = (
             found.as_slice(),
-            c.first()
-                .filter(|r| is_floor(r) && r.1.is_some_and(|f| f.reached)),
+            c.first().filter(|r| is_floor(r) && r.1.reached),
         ) {
             let r = first.0.radius;
             let ids = c.iter().flat_map(|g| g.0.faces.clone());
@@ -126,20 +125,27 @@ fn findings(rules: &Rules, c: &[Round], s: &Settings) -> Vec<Hit> {
             },
         ));
     }
-    let worst = c
-        .iter()
-        .filter_map(|g| g.1)
-        .fold(None, |a: Option<Fit>, b| match a {
-            Some(a) if a.ratio() >= b.ratio() => Some(a),
-            _ => Some(b),
-        });
-    if let Some(f) = worst.filter(|f| f.ratio() > s.max_depth_ratio) {
+    let deeper = |a: Fit, b: Fit| if b.ratio() > a.ratio() { b } else { a };
+    let f = c.iter().map(|g| g.1).fold(first.1, deeper);
+    if f.too_deep(s) {
         let what = if floor {
             "corner.floor.deep"
         } else {
             "corner.deep.what"
         };
-        let reach = tr!("corner.deep.why", d = f1(f.tool), depth = f1(f.depth));
+        let (d, depth) = (f1(f.tool), f1(f.depth));
+        let reach = if !floor {
+            tr!("corner.deep.why", d = d, depth = depth)
+        } else if r < s.tool_min_radius - 1e-6 {
+            tr!("corner.floor.ball", d = d, depth = depth)
+        } else {
+            tr!("corner.floor.room", d = d, depth = depth)
+        };
+        let thicker = if f.thicker {
+            tr!("corner.floor.thicker")
+        } else {
+            String::new()
+        };
         out.push(hit(
             rules,
             HitSpec {
@@ -151,7 +157,7 @@ fn findings(rules: &Rules, c: &[Round], s: &Settings) -> Vec<Hit> {
                     tr!("corner.deep.measure", ratio = f1(f.ratio())),
                     format!("{} x", s.max_depth_ratio),
                 )),
-                extra: sentences(&[tool, reach]),
+                extra: sentences(&[tool, reach, thicker]),
                 faces: ids,
                 at,
             },

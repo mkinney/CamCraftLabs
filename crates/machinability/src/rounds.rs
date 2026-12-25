@@ -17,6 +17,10 @@ const REACHED: f64 = 0.5;
 /// An arc over about 120 degrees is the bottom of a groove: it opens along its middle, not along
 /// the floor and the wall at its two ends.
 const GROOVE: f64 = 2.1;
+/// How far over the top of a wall the next one is looked for, mm.
+const STEP: f64 = 0.02;
+/// The most steps and strips of a rounded rim that one wall is followed over.
+const CLIMBS: usize = 100;
 /// The places along a round where its wall is measured, as shares of its length.
 const PLACES: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
 
@@ -38,19 +42,103 @@ pub struct Fit {
     pub tool: f64,
     /// False when no tool direction of the settings reaches the round.
     pub reached: bool,
+    /// A floor edge under the smallest tool, with room for a thicker bull-nose with its corner.
+    pub thicker: bool,
 }
 
 impl Fit {
     pub fn ratio(&self) -> f64 {
         self.depth / self.tool
     }
+
+    /// Deeper than the limit of the settings; at the limit, within a rounding error (a turned part
+    /// has one), is not over it.
+    pub fn too_deep(&self, s: &Settings) -> bool {
+        self.ratio() > s.max_depth_ratio + 1e-9
+    }
 }
 
-/// The best fit: an upright corner within the depth limit, else a floor edge within it, else the
+/// The fit of a round. Material between two stretches of it (the web between a pocket from the top
+/// and one from the bottom, a rib across a pocket) makes them two places for a tool: each is
+/// measured on its own, and the one that is the deepest for its tool counts.
+pub fn fit(mesh: &Mesh, acc: &Access, set: &[usize], s: &Settings, g: &CylGroup) -> Fit {
+    let mut parts = stretches(mesh, g)
+        .into_iter()
+        .map(|p| fit_one(mesh, acc, set, s, &p).unwrap_or_else(|| closed_in(mesh, set, s, &p)));
+    let first = parts.next().unwrap_or_else(|| upright(g, 1.0));
+    parts.fold(first, |a, b| Fit {
+        reached: a.reached || b.reached,
+        ..if b.ratio() > a.ratio() { b } else { a }
+    })
+}
+
+/// A round that opens to no direction is not dropped: it is measured as the tool directions of the
+/// setups would cut it.
+fn closed_in(mesh: &Mesh, set: &[usize], s: &Settings, g: &CylGroup) -> Fit {
+    let of = |k: &usize| s.directions.get(*k).map(|d| from(mesh, s, g, *d));
+    Fit {
+        reached: false,
+        ..least(s, set.iter().filter_map(of))
+            .or_else(|| least(s, s.directions.iter().map(|d| from(mesh, s, g, *d))))
+            .unwrap_or_else(|| upright(g, 1.0))
+    }
+}
+
+/// A part of a round along its axis: from, to, the angle that it covers, its faces.
+type Span = (f64, f64, f64, Vec<usize>);
+
+/// The stretches of a group along its axis that material parts from each other.
+fn stretches(mesh: &Mesh, g: &CylGroup) -> Vec<CylGroup> {
+    const IN: f64 = 1e-3;
+    let mid = dot(g.centre, g.axis);
+    let at = |t: f64| add(g.centre, scale(g.axis, t - mid));
+    let span = |&f: &usize| -> Option<Span> {
+        let (mut lo, mut hi, mut area) = (f64::MAX, f64::MIN, 0.0);
+        for t in mesh.tris.iter().filter(|t| t.face == f) {
+            for p in [t.a, t.b, t.c] {
+                lo = lo.min(dot(p, g.axis));
+                hi = hi.max(dot(p, g.axis));
+            }
+            area += t.area;
+        }
+        (hi > lo).then(|| (lo, hi, area / (g.radius * (hi - lo)), vec![f]))
+    };
+    let mut spans: Vec<Span> = g.faces.iter().filter_map(span).collect();
+    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut out: Vec<Span> = Vec::new();
+    for (lo, hi, angle, faces) in spans {
+        let joined = |end: f64| {
+            let gap = lo - end;
+            let next = || mesh.hit(at(end - IN), g.axis);
+            gap < IN || next().is_none_or(|h| h.0 > gap + 2.0 * IN)
+        };
+        match out.last_mut().filter(|p| joined(p.1)) {
+            Some(p) => {
+                p.1 = p.1.max(hi);
+                p.2 += angle;
+                p.3.extend(faces);
+            }
+            None => out.push((lo, hi, angle, faces)),
+        }
+    }
+    if out.len() < 2 {
+        return vec![g.clone()];
+    }
+    let part = |(lo, hi, angle, faces): Span| CylGroup {
+        faces,
+        depth: hi - lo,
+        centre: at((lo + hi) / 2.0),
+        angle,
+        ..g.clone()
+    };
+    out.into_iter().map(part).collect()
+}
+
+/// The best fit of one stretch: an upright corner within the depth limit, else a floor edge within it, else the
 /// least depth for its tool. Over the directions of the setups `set`, else over
 /// all directions. For a round that none of them reaches, over the directions that it opens to:
 /// the part has to be turned for it. None when it opens to no direction.
-pub fn fit(mesh: &Mesh, acc: &Access, set: &[usize], s: &Settings, g: &CylGroup) -> Option<Fit> {
+fn fit_one(mesh: &Mesh, acc: &Access, set: &[usize], s: &Settings, g: &CylGroup) -> Option<Fit> {
     let share = reach(acc, g, s.directions.len());
     let of = |k: usize| -> Option<Fit> {
         let d = *s.directions.get(k)?;
@@ -72,7 +160,7 @@ pub fn fit(mesh: &Mesh, acc: &Access, set: &[usize], s: &Settings, g: &CylGroup)
 }
 
 fn least(s: &Settings, fits: impl Iterator<Item = Fit>) -> Option<Fit> {
-    let deep = |f: &Fit| f.ratio() > s.max_depth_ratio;
+    let deep = |f: &Fit| f.too_deep(s);
     let floor = |f: &Fit| !deep(f) && f.kind == Kind::FloorEdge;
     fits.min_by(|a, b| {
         (deep(a), floor(a))
@@ -124,39 +212,46 @@ fn openings(mesh: &Mesh, g: &CylGroup) -> Vec<V> {
     out
 }
 
+/// An upright corner, as deep as it is long along the tool.
+fn upright(g: &CylGroup, along: f64) -> Fit {
+    Fit {
+        kind: Kind::Upright,
+        depth: if along > ALONG {
+            g.depth
+        } else {
+            g.depth * along
+        },
+        tool: 2.0 * g.radius,
+        reached: true,
+        thicker: false,
+    }
+}
+
 fn from(mesh: &Mesh, s: &Settings, g: &CylGroup, d: V) -> Fit {
     let along = dot(g.axis, d).abs();
     if along > UPRIGHT {
-        return Fit {
-            kind: Kind::Upright,
-            depth: if along > ALONG {
-                g.depth
-            } else {
-                g.depth * along
-            },
-            tool: 2.0 * g.radius,
-            reached: true,
-        };
+        return upright(g, along);
     }
-    let (depth, room) = foot(mesh, g, d);
+    // The shank of a thin tool is as thick as the smallest tool in use.
+    let shank = 2.0 * g.radius.max(s.tool_min_radius);
+    let (depth, room) = foot(mesh, g, d, shank);
     // The corner of a bull-nose end mill makes the round, so the tool may be as thick as the room
     // allows. A round under the smallest tool in use is taken as cut by a ball of its own radius.
     let own = 2.0 * g.radius;
+    let small = g.radius < s.tool_min_radius - 1e-6;
     Fit {
         kind: Kind::FloorEdge,
         depth,
-        tool: if g.radius < s.tool_min_radius - 1e-6 {
-            own
-        } else {
-            own.max(room)
-        },
+        tool: if small { own } else { own.max(room) },
         reached: true,
+        thicker: small && room >= shank,
     }
 }
 
 /// The height of the wall over a floor edge, from the bottom of the round, and the room for a tool
 /// between that wall, the wall across from it and the walls at the two ends (infinite when open).
-fn foot(mesh: &Mesh, g: &CylGroup, d: V) -> (f64, f64) {
+/// A ledge in the wall that is narrower than `shank` is a part of the wall.
+fn foot(mesh: &Mesh, g: &CylGroup, d: V, shank: f64) -> (f64, f64) {
     let up = unit(sub(d, scale(g.axis, dot(g.axis, d))));
     let side = cross(g.axis, up);
     let lean = dot(middle(mesh, g), side);
@@ -177,23 +272,46 @@ fn foot(mesh: &Mesh, g: &CylGroup, d: V) -> (f64, f64) {
         room = room.min(far(o, side) + far(o, scale(side, -1.0)));
         room = room.min(far(o, g.axis) + far(o, scale(g.axis, -1.0)));
         for w in &walls {
-            let high = height(mesh, o, *w, d, 1.5 * g.radius + 0.1);
+            let high = height(mesh, o, *w, d, (1.5 * g.radius + 0.1, shank));
             depth = depth.max(high.map_or(0.0, |h| bottom + lift + h));
         }
     }
     (depth, room)
 }
 
-/// How far the wall beside `o` goes on along `d`: up along the wall itself, just under its
-/// surface, so a drafted wall is followed. None when no wall is within `near`.
-fn height(mesh: &Mesh, o: V, w: V, d: V, near: f64) -> Option<f64> {
-    let (t, tri) = mesh.hit(o, w)?;
-    let n = mesh.tris.get(tri).filter(|_| t <= near)?.n;
+/// How far the wall beside `o` goes on along `d`. None when no wall is within `near`. Over the top
+/// of the wall the shank of the tool stands beside it, so a wall that is set back by less than
+/// `shank` from the foot (over a narrow ledge, a chamfer or a rounded rim) goes on.
+fn height(mesh: &Mesh, o: V, w: V, d: V, (near, shank): (f64, f64)) -> Option<f64> {
+    let first = mesh.hit(o, w).filter(|h| h.0 <= near)?;
+    let most = first.0 + shank;
+    let mut high = climb(mesh, o, w, d, first)?.0;
+    for _ in 0..CLIMBS {
+        let p = add(o, scale(d, high + STEP));
+        let Some(h) = mesh.hit(p, w).filter(|h| h.0 < most) else {
+            break;
+        };
+        let Some((rise, back)) = climb(mesh, p, w, d, h) else {
+            break;
+        };
+        // A slope counts only as far as it is beside the shank.
+        let beside = most - h.0;
+        let share = if back > beside { beside / back } else { 1.0 };
+        high += STEP + rise * share;
+    }
+    Some(high)
+}
+
+/// From `o`, up along the wall that the ray along `w` meets, just under its surface, so a drafted
+/// wall is followed: how far it rises along `d`, and how far it goes back along `w`.
+fn climb(mesh: &Mesh, o: V, w: V, d: V, (t, tri): (f64, usize)) -> Option<(f64, f64)> {
+    let n = mesh.tris.get(tri)?.n;
     let along = sub(d, scale(n, dot(n, d)));
     if len(along) < 1e-6 {
         return None;
     }
     let along = unit(along);
     let inside = sub(add(o, scale(w, t)), scale(n, 0.01));
-    mesh.hit(inside, along).map(|(h, _)| h * dot(along, d))
+    let (h, _) = mesh.hit(inside, along)?;
+    Some((h * dot(along, d), h * dot(along, w)))
 }

@@ -43,7 +43,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "Den Innenradius vergrößern oder die Tiefe der Ecke verringern.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "Die Form ändert sich.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "Kleiner Innenradius in großer Tiefe",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "Das Werkzeug, das zu diesem Radius passt, hat einen Durchmesser vom Doppelten des Radius und muss die volle Tiefe erreichen. Ab etwa 4 Durchmessern Reichweite biegt sich ein Schaftfräser durch und rattert.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "Das Werkzeug muss die volle Tiefe erreichen, und in einer senkrechten Ecke ist sein Durchmesser höchstens das Doppelte des Radius. Ab etwa 4 Durchmessern Reichweite biegt sich ein Schaftfräser durch und rattert.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "Wenn die Formschräge nicht benötigt wird (das Teil wird zerspant, nicht spritzgegossen oder gegossen), die Wände senkrecht entlang der Werkzeugachse ausführen.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "Die Konstruktion ändert sich; dann schneidet ein einfacher Schaftfräser die Wände.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "Die Wände mit Formschräge mit einem konischen Schaftfräser schneiden, dessen Winkel je Seite dem Formschrägenwinkel entspricht, aus der Werkzeugrichtung, die der Befund nennt.",
