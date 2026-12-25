@@ -67,6 +67,10 @@ pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
         &a.report.findings,
         faces,
     );
+    let ways: Vec<String> = a.other_ways.iter().map(|w| w.text()).collect();
+    if !ways.is_empty() {
+        report.add_section(&tr!("way.heading"), ways);
+    }
     let hold = hold_bullets(a);
     if !hold.is_empty() {
         report.add_section(&tr!("shop.hold"), hold);

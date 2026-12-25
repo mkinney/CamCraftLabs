@@ -1,0 +1,129 @@
+//! A turned part (CamCraftLabs#1296): round about one axis nearly everywhere, with a few flats or
+//! holes beside the axis left for the mill and the drill.
+//! Provenance: our own geometry; the limits are our own.
+
+use super::{OtherWay, r3};
+use crate::brep::{Brep, Face};
+use crate::cyl;
+use crate::geom::{V, add, cross, dot, len, scale, sub, unit};
+use crate::text::{f1, t, tr};
+
+/// The least share of the surface beside the ends that is round about the axis. Our own number.
+const ROUND: f64 = 0.8;
+/// Distances within this (mm) count as the same.
+const TOL: f64 = 1e-3;
+/// The axes of this many of the largest round faces are tried.
+const TRIED: usize = 8;
+/// A normal of the mesh misses the axis by at most this share of its distance from it. A flat
+/// triangle of a round face does not look exactly at the axis. Our own number.
+const MISS: f64 = 0.1;
+
+pub fn find(brep: &Brep) -> Option<OtherWay> {
+    let round = brep.faces.iter().filter(|f| f.concave != Some(true));
+    let mut round: Vec<&Face> = round.filter(|f| f.kind == "cylinder").collect();
+    round.sort_by(|a, b| b.area.total_cmp(&a.area));
+    let axes = round.iter().take(TRIED);
+    let axes = axes.filter_map(|f| Some((unit(f.axis?), f.origin?)));
+    // The reader gives a cone and a torus no axis: then the ends of the part are square to it, and
+    // it runs through the middle of the part.
+    let mut ends: Vec<&Face> = brep.faces.iter().filter(|f| f.kind == "plane").collect();
+    ends.sort_by(|a, b| b.area.total_cmp(&a.area));
+    let (lo, hi) = brep.bbox();
+    let middle = scale(add(lo, hi), 0.5);
+    let ends = ends.iter().take(TRIED).map(|f| (unit(f.normal), middle));
+    let mut all = axes.chain(ends);
+    all.find_map(|(axis, o)| about(brep, axis, o))
+}
+
+/// True for a face that is round about the axis: each normal of its mesh looks at the axis.
+fn revolved(f: &Face, axis: V, o: V) -> bool {
+    let corners = |t: &[usize; 3]| {
+        let [a, b, c] = t.map(|i| f.vertices.get(i).copied());
+        Some((a?, b?, c?))
+    };
+    let mut seen = false;
+    let good = f.triangles.iter().filter_map(corners).all(|(a, b, c)| {
+        let n = cross(sub(b, a), sub(c, a));
+        if len(n) < 1e-9 {
+            return true;
+        }
+        seen = true;
+        let v = sub(scale(add(add(a, b), c), 1.0 / 3.0), o);
+        let far = len(sub(v, scale(axis, dot(v, axis))));
+        dot(axis, cross(v, unit(n))).abs() <= MISS * far
+    });
+    good && seen
+}
+
+/// The advice for the axis through `o` along `axis`, when the part is round about it.
+fn about(brep: &Brep, axis: V, o: V) -> Option<OtherWay> {
+    let off = |q: V| {
+        let v = sub(q, o);
+        len(sub(v, scale(axis, dot(v, axis))))
+    };
+    let turned = |f: &Face| match f.kind.as_str() {
+        "cylinder" => {
+            f.axis.is_some_and(|a| dot(unit(a), axis).abs() > 0.9998)
+                && f.origin.is_some_and(|q| off(q) < TOL)
+        }
+        "plane" => false,
+        _ => revolved(f, axis, o),
+    };
+    // A round hole beside the axis is a drill's work, whatever its area.
+    let holes: Vec<_> = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .filter(|g| {
+            let faces = g.faces.iter().filter_map(|&i| brep.faces.get(i));
+            faces.into_iter().any(|f| !turned(f))
+        })
+        .collect();
+    let (mut round, mut rest) = (0.0, 0.0);
+    let mut others = 0;
+    let mut left: Vec<usize> = Vec::new();
+    for f in &brep.faces {
+        let square = f.kind == "plane" && dot(unit(f.normal), axis).abs() > 0.9998;
+        if square {
+            continue;
+        }
+        if turned(f) {
+            round += f.area;
+            continue;
+        }
+        left.push(f.id);
+        if !holes.iter().any(|g| g.faces.contains(&f.id)) {
+            rest += f.area;
+            others += 1;
+        }
+    }
+    // The widest place is round: a pipe with a square flange is no bar.
+    let widest = |faces: &mut dyn Iterator<Item = &Face>| {
+        let points = faces.flat_map(|f| f.vertices.iter());
+        points.map(|q| off(*q)).fold(0.0, f64::max)
+    };
+    let radius = widest(&mut brep.faces.iter().filter(|f| turned(f)));
+    if round < ROUND * (round + rest) || widest(&mut brep.faces.iter()) > radius + TOL {
+        return None;
+    }
+    let along = brep.faces.iter().flat_map(|f| f.vertices.iter());
+    let (lo, hi) = along
+        .map(|q| dot(*q, axis))
+        .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
+    let (d, l) = (2.0 * radius, hi - lo);
+    let what = tr!("way.turn.what", d = f1(d), l = f1(l));
+    let rest = if left.is_empty() {
+        Vec::new()
+    } else {
+        vec![tr!("way.turn.rest", others = others, holes = holes.len())]
+    };
+    // A part that the lathe finishes costs nothing more than milling it.
+    let cost = if left.is_empty() {
+        ""
+    } else {
+        t("way.turn.cost")
+    };
+    let mut way = OtherWay::new("turn", what, &rest, cost.into(), &["lathe"]);
+    way.faces = left;
+    way.size = Some([d, d, l].map(r3));
+    Some(way)
+}

@@ -63,6 +63,7 @@ pub mod material_list;
 pub mod mcp;
 pub mod mcp_fix;
 pub mod near;
+pub mod other_ways;
 mod outline;
 mod overlap;
 pub mod page;

@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1296 test part 'turned_pin': a stepped pin, 30 and 20 mm round and 80 mm long, with a flat and a cross hole. Our own design.",
+  "commands": [
+    {"command": "solid.cylinder", "params": {"diameter": 30, "height": 15, "base": [0, 0, 0], "name": "Head"}},
+    {"command": "solid.cylinder", "params": {"diameter": 20, "height": 65, "base": [0, 0, 15], "name": "Shank", "operation": "join"}},
+    {"command": "solid.box", "params": {"length": 10, "width": 40, "height": 21, "corner": [8, -20, 60], "name": "Flat", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "CrossSketch"}},
+    {"command": "sketch.circle.center", "params": {"center": [0, -40], "diameter": 5}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 60, "direction": "symmetric", "operation": "cut", "name": "Cross hole"}}
+  ]
+}

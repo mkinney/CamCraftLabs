@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#1296 test part 'sensor_clip': a small holder for a sensor, for the plastic advice: an open box with a clip opening and two ears. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 40, "width": 30, "height": 25, "corner": [-20, -15, 0], "name": "Body"}},
+    {"command": "solid.box", "params": {"length": 34, "width": 24, "height": 24, "corner": [-17, -12, 3], "name": "Inside", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 12, "width": 8, "height": 12, "corner": [-6, -18, 14], "name": "Opening", "operation": "cut"}},
+    {"command": "solid.box", "params": {"length": 15, "width": 30, "height": 4, "corner": [-35, -15, 0], "name": "Ear left", "operation": "join"}},
+    {"command": "solid.box", "params": {"length": 15, "width": 30, "height": 4, "corner": [20, -15, 0], "name": "Ear right", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5, "height": 6, "base": [-28, 0, -1], "name": "Hole left", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5, "height": 6, "base": [28, 0, -1], "name": "Hole right", "operation": "cut"}}
+  ]
+}

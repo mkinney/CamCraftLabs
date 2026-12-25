@@ -1,0 +1,16 @@
+{
+  "note": "Numbers of the advice 'another way to make it' (CamCraftLabs#1296, docs/decisions/1296-other-way.md). neutral_axis.k: where the length of a bend is counted, in sheet thicknesses from its inside. bend_radius: the least inside radius of a bend of 90 degrees in sheet thicknesses, one row for each thickness up to up_to mm (the source gives 1/64, 1/32, 1/16 and 1/8 in, and nothing thicker), for materials that have no bend_k of their own in materials.json; the source is for a press brake with air bend dies and does not name the grain, so only the advice uses these rows and no finding does. not_bent: metals of the list that are castings, not sheet.",
+  "neutral_axis": {
+    "k": 0.445,
+    "source": "Aero Guide, Making Straight Line Bends, aircraftsystemstech.com (2017)"
+  },
+  "bend_radius": {
+    "source": "United Aluminum, Technical Manual (2022), p. 9",
+    "rows": {
+      "aluminum-6061": [{ "up_to": 0.4, "k": 1.0 }, { "up_to": 0.79, "k": 1.0 }, { "up_to": 1.59, "k": 1.5 }, { "up_to": 3.18, "k": 2.5 }],
+      "aluminum-2024": [{ "up_to": 0.4, "k": 2.5 }, { "up_to": 0.79, "k": 3.0 }, { "up_to": 1.59, "k": 4.0 }, { "up_to": 3.18, "k": 5.0 }],
+      "aluminum-7075": [{ "up_to": 0.4, "k": 3.0 }, { "up_to": 0.79, "k": 4.0 }, { "up_to": 1.59, "k": 5.0 }, { "up_to": 3.18, "k": 6.0 }]
+    }
+  },
+  "not_bent": ["aluminum-cast-a356", "bronze-c932", "cast-iron-gray"]
+}

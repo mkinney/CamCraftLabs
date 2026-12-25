@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#1296 test part 'ribbed_flange': the look-alike of a bent part: a flange with ribs of the same 5 mm thickness all over. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 80, "width": 60, "height": 5, "corner": [-40, -30, 0], "name": "Flange"}},
+    {"command": "solid.box", "params": {"length": 80, "width": 5, "height": 25, "corner": [-40, -2.5, 5], "name": "Rib long", "operation": "join"}},
+    {"command": "solid.box", "params": {"length": 5, "width": 60, "height": 25, "corner": [-2.5, -30, 5], "name": "Rib cross", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 7, "base": [-28, -18, -1], "name": "Hole 1", "operation": "cut"}},
+    {"command": "solid.cylinder", "params": {"diameter": 6, "height": 7, "base": [28, 18, -1], "name": "Hole 2", "operation": "cut"}}
+  ]
+}
