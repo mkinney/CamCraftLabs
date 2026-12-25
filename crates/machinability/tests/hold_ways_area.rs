@@ -194,3 +194,76 @@ fn of_equal_pairs_the_lower_one_is_gripped() {
     let (held, _) = setup(&a, "right");
     assert_eq!(*held, Hold::Vise { faces: [33, 34] });
 }
+
+/// The part of the review of CamCraftLabs#1202: a firm pair 60 mm apart shares a strip 3 mm wide, and
+/// the pair 15 mm apart has ten times its contact. Firmness counts for a factor, not for any amount:
+/// the jaws stay on the large contact.
+#[test]
+fn a_firm_grip_on_a_narrow_strip_gives_way_to_much_more_contact() {
+    let b = joined(&[
+        at((95.0, 50.0, 8.0), MIDDLE),
+        at((40.0, 40.0, 10.0), (0.0, -15.0, 5.0)),
+    ]);
+    for written in [reversed(&b), b] {
+        let a = from(&written, &ENDS);
+        for side in ["right", "left"] {
+            let (_, why) = setup(&a, side);
+            assert!(why.contains("15.0 mm apart"), "{why}");
+            assert!(why.contains("share 30.0 x 40.0 mm"), "{why}");
+        }
+    }
+}
+
+/// Thin plates with crossed ribs in a sweep like the audit's (CamCraftLabs#1202): ribs 2 to 5 mm wide
+/// and 8 mm high on plates 5 to 12 mm thick. None is held by the rib tips.
+#[test]
+fn no_thin_plate_is_held_by_the_tips_of_crossed_ribs() {
+    let plates = [
+        (80.0, 80.0, 5.0),
+        (80.0, 80.0, 8.0),
+        (95.0, 95.0, 6.0),
+        (100.0, 60.0, 6.0),
+        (100.0, 80.0, 10.0),
+        (100.0, 80.0, 12.0),
+    ];
+    for (x, y, h) in plates {
+        for wide in [2.0, 3.0, 4.0, 5.0] {
+            let along = at((x, wide, h + 8.0), MIDDLE);
+            let across = at((wide, y, h + 8.0), MIDDLE);
+            let b = joined(&[at((x, y, h), MIDDLE), along, across]);
+            for b in [reversed(&b), b] {
+                for d in ENDS {
+                    let held = hold(&b, d, &[], 3.0, 101.6);
+                    let what = format!("{x} x {y} x {h}, {wide}, {d:?}");
+                    assert!(by_the_sides(&b, &held), "{what}: {held:?}");
+                }
+            }
+        }
+    }
+}
+
+/// The plate of the audit (CamCraftLabs#1202): a thin plate with two crossed ribs in the middle. The
+/// rib tips share more area than the sides, but they are no firm grip: the jaws close on the sides of
+/// the plate, however the faces are written and from which end.
+#[test]
+fn a_thin_plate_with_crossed_ribs_is_held_by_its_sides() {
+    let b = joined(&[
+        at((95.0, 95.0, 6.0), MIDDLE),
+        at((95.0, 4.0, 14.0), MIDDLE),
+        at((4.0, 95.0, 14.0), MIDDLE),
+    ]);
+    for written in [reversed(&b), b.clone()] {
+        for d in ENDS {
+            let held = hold(&written, d, &[], 3.0, 101.6);
+            let what = format!("{d:?}: {held:?}");
+            assert!(by_the_sides(&written, &held), "{what}");
+        }
+    }
+    let a = from(&b, &ENDS);
+    for side in ["right", "left"] {
+        let (_, why) = setup(&a, side);
+        assert!(why.contains("95.0 mm apart"), "{why}");
+        assert!(!why.contains("14.0 mm apart"), "{why}");
+        assert!(!why.contains("touch only"), "{why}");
+    }
+}

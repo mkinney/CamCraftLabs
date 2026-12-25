@@ -56,6 +56,7 @@ pub const ENTRIES: Entries = &[
     ("holdways.reason.own_holes", "the setups before this one made {n} through holes along this setup's direction, the smallest D{d} mm: screws that fit them hold the part on its flat face {face}, with their heads on a face that this setup does not cut"),
     ("holdways.reason.plate_clamps", "a flat face under the whole part (face {face}), and the part is {w} mm across at its narrowest, more than a {vise} mm vise"),
     ("holdways.reason.plate_sides", "a flat face under the whole part (face {face}), and the two opposite sides that this setup does not cut are {w} mm apart, more than a {vise} mm vise"),
+    ("holdways.reason.plate_tips", "{reason}; the part stands {t} mm tall on a foot {h} mm deep: check that it cannot tip"),
     ("holdways.reason.raw_stock", "a later setup cuts the sides that jaws could hold, so the stock is still on them in this setup"),
     ("holdways.reason.soft_jaws", "no two parallel faces to grip within the vise, but two opposite sides that this setup does not cut; the part is {w} mm across them, against a {vise} mm vise"),
     ("holdways.reason.step_jaws", "the part is only {h} mm tall: the steps carry it high in the jaws"),

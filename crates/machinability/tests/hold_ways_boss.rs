@@ -195,3 +195,27 @@ fn a_size_just_over_the_vise_has_enough_digits() {
         assert!(want.iter().all(|w| why.contains(w)), "{vise}: {why}");
     }
 }
+
+/// The two bosses of the audit (CamCraftLabs#1202): the jaws close on the top of one D8 boss, 8 mm of
+/// a part that stands 40 mm tall. The other boss counts with it in the choice of the pair, but the
+/// jaws touch only one of them: the reason says to check that the part cannot tip, from both sides.
+#[test]
+fn two_bosses_are_named_as_a_small_grip() {
+    let b = reader::load(&data("../mold/test-parts/boss_pair_far.brep.json")).expect("load");
+    let a = from(&b, &[Y, [0.0, -1.0, 0.0]], 101.6);
+    assert_eq!(a.setup_plan.len(), 2);
+    for (p, ways) in a.setup_plan.iter().zip(&a.hold_ways) {
+        assert!(
+            matches!(p.hold, Hold::Vise { .. }),
+            "{}: {:?}",
+            p.side,
+            p.hold
+        );
+        let why = &ways[0].reason;
+        assert!(
+            why.contains("the jaws touch only 8.0 mm of a part that stands 40.0 mm tall: check that it cannot tip"),
+            "{}: {why}",
+            p.side
+        );
+    }
+}

@@ -29,7 +29,8 @@ const UNBROKEN: f64 = 1.0 / 3.0;
 pub const SMALL: f64 = 0.2;
 /// Jaws that touch less than this much of its length do not keep the part from turning.
 const SOME: f64 = 0.2;
-/// A pair that holds all of the part gives way only to one with more than this many times its contact.
+/// A pair that holds all of the part gives way only to one with more than this many times its contact,
+/// and so does a firm pair (see `Weighed`) to one that is not firm.
 const WHOLE: f64 = 2.0;
 /// A pair low on the part that touches `SOME` of it gives way to one that this vise cannot take now
 /// (it is too far apart, or a later setup cuts it) only when that one has more than this many times
@@ -56,6 +57,9 @@ pub struct Pair {
     /// The height that the jaws touch, without the gaps, on these two faces and on those near them in
     /// the same two planes.
     pub high: f64,
+    /// The stretch from the lowest to the highest of those lands, the gaps between them included:
+    /// how far the grip reaches over the part (CamCraftLabs#1202).
+    pub stretch: f64,
 }
 
 impl Pair {
@@ -116,6 +120,7 @@ impl Pair {
             hollow: backed < FILLED * area && unbroken < UNBROKEN * area,
             long,
             high,
+            stretch: to - from,
             solid,
         }
     }
@@ -168,6 +173,8 @@ struct Contact {
     long: f64,
     /// The height, without the gaps.
     high: f64,
+    /// The stretch from the lowest to the highest land that counts, the gaps included.
+    stretch: f64,
     solid: bool,
 }
 
@@ -188,6 +195,8 @@ struct Weighed<'a> {
     area: f64,
     /// The height that the jaws touch.
     high: f64,
+    /// The stretch the lands that count together reach over, the gaps included.
+    stretch: f64,
     /// No higher above the end that the part stands on than the jaws are apart, they touch `SOME` of
     /// the part along them.
     low: bool,
@@ -201,6 +210,12 @@ struct Weighed<'a> {
 impl Weighed<'_> {
     /// `other` has so much more contact that the jaws do not belong on this pair.
     fn gives_way(&self, other: &Weighed) -> bool {
+        // Of two pairs of the same class, one firm and one not, the contact of the firm one counts
+        // `WHOLE` times: it stays, or wins, unless the other has more than that (CamCraftLabs#1202).
+        if self.when == other.when && self.firm != other.firm {
+            let worth = |p: &Weighed| p.area * if p.firm { WHOLE } else { 1.0 };
+            return worth(other) > worth(self) + TOL;
+        }
         let times = match (other.when > self.when, self.whole, self.low) {
             (true, true, _) => return false,
             (true, _, true) => AWAY,
@@ -255,6 +270,7 @@ pub fn narrowest_pair(
             when,
             area: on.backed,
             high: on.high,
+            stretch: on.stretch,
             low,
             whole: on.long >= SPAN * part && enough && on.solid,
             hollow: on.hollow,
@@ -286,6 +302,7 @@ pub fn narrowest_pair(
         let held = left.iter().find(|p| !left.iter().any(|q| p.gives_way(q)));
         held.map(|p| Pair {
             high: p.high,
+            stretch: p.stretch,
             ..p.pair.clone()
         })
     })
@@ -342,6 +359,7 @@ fn pair(brep: &Brep, (a, b): (&Face, &Face), (d, foot): (V, f64), grip: f64) -> 
             ends: [tb, ta],
             between: Between::default(),
             high: meet.up[1] - meet.up[0],
+            stretch: meet.up[1] - meet.up[0],
             meet,
         }
     })
