@@ -136,6 +136,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "在比螺钉软的材料中，过短的攻制螺纹会在螺钉断裂之前脱扣，而车间无法修复这种情况。钢螺钉所需的螺纹长度：在淬硬钢或高强度青铜中约为 1 x 螺钉直径，在钢或铸铁中约为 1.5 x，在铝或镁中约为 1.5 x + 1.6 mm。当螺纹长度超过约 1.5 x 时，用较大的螺纹底孔钻头得到的 50 至 55 % 螺纹已足够牢固。塑料、木材和复合材料不做检查。",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "钻一个比螺纹至少深 5 个螺距的盲孔，使二锥能够完成攻丝。",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "孔更深。",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "孔能否打通？这样丝锥就有空间，切屑也会从下方落出。",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "孔不再密封，并会在另一面露出；装夹时孔下方需要为钻头和丝锥留出空间。",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "使用 ISO 公制粗牙，或 UNC 或 UNF 规格，螺纹深度约为 1.5 至 2 倍直径。",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "检查配合螺钉是否匹配。",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "用螺纹铣刀铣削螺纹。",

@@ -10,8 +10,8 @@ use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
-    holdways, hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small,
-    specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    holdways, hole_cross, hole_edge, hole_small, holes, material, plan, radii, sheet, sheet_bend,
+    small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -116,7 +116,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
-    hits.extend(corners::radii(&rules, brep, s));
+    let round = radii::check(&rules, brep, &mesh, &acc, &set, s);
+    hits.extend(round.hits);
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
     let setup_plan = plan::plan(brep, &acc, &set, s);
@@ -197,7 +198,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
-    hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(tapped::check(&rules, (brep, &mesh), s, &tapped, &mat)?);
     hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
@@ -304,7 +305,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material_factor: factor,
         coolant: s.coolant,
         deductions,
-        tools: cham.tools,
+        tools: round.tools.into_iter().chain(cham.tools).collect(),
         problems,
         report: Report::new(found),
         marks,

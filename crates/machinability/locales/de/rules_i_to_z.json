@@ -136,6 +136,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "In einem Werkstoff, der weicher als die Schraube ist, reißt ein kurzes geschnittenes Gewinde aus, bevor die Schraube bricht, und die Werkstatt kann das nicht beheben. Eine Stahlschraube braucht etwa 1 x ihren Durchmesser an Gewinde in gehärtetem Stahl oder fester Bronze, etwa 1.5 x in Stahl oder Gusseisen und etwa 1.5 x + 1.6 mm in Aluminium oder Magnesium. Ist das Gewinde länger als etwa 1.5 x, ist ein 50 bis 55 % Gewinde mit einem größeren Kernlochbohrer fest genug. Kunststoffe, Holz und Verbundwerkstoffe werden nicht geprüft.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Ein Sackloch mindestens 5 Gewindesteigungen tiefer als das Gewinde bohren, damit ein Gewindebohrer mit mittlerem Anschnitt das Gewinde fertig schneiden kann.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "Eine tiefere Bohrung.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "Kann die Bohrung ganz durchgehen? Dann hat der Gewindebohrer Platz, und die Späne fallen unten heraus.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "Die Bohrung dichtet nicht mehr ab und ist auf der anderen Seite sichtbar; die Aufspannung braucht darunter Platz für den Bohrer und den Gewindebohrer.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Eine ISO-metrische Regelgewindegröße oder eine UNC- oder UNF-Größe mit einer Gewindetiefe von etwa 1.5 bis 2 Durchmessern verwenden.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Prüfen, ob die Gegenschraube passt.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "Das Gewinde mit einem Gewindefräser fräsen.",

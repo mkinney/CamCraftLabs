@@ -136,6 +136,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "Dans une matière plus tendre que la vis, un filetage taraudé court s'arrache avant que la vis casse, et l'atelier ne peut pas y remédier. Une vis en acier demande environ 1 x son diamètre de filetage dans l'acier trempé ou le bronze résistant, environ 1.5 x dans l'acier ou la fonte, et environ 1.5 x + 1.6 mm dans l'aluminium ou le magnésium. Dès que le filetage dépasse environ 1.5 x, un filetage à 50 à 55 % obtenu avec un foret d'avant-trou plus grand est assez résistant. Les plastiques, le bois et les composites ne sont pas vérifiés.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Percer un trou borgne d'au moins 5 pas plus profond que le filetage, pour qu'un taraud intermédiaire puisse le terminer.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "Un trou plus profond.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "Le trou peut-il traverser la pièce ? Le taraud a alors la place, et les copeaux tombent en dessous.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "Le trou n'est plus étanche et se voit de l'autre côté ; le posage a besoin de place en dessous pour le foret et le taraud.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Utiliser une taille métrique ISO à pas gros ou une taille UNC ou UNF, avec une profondeur de filetage d'environ 1.5 à 2 diamètres.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Vérifier que la vis à assembler s'ajuste.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "Fraiser le filetage avec une fraise à fileter.",

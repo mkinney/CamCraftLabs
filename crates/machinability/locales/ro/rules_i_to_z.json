@@ -136,6 +136,8 @@
   "machinability.rule.MACH-THREAD-ENGAGE.why": "Într-un material mai moale decât șurubul, un filet scurt tăiat cu tarodul se smulge înainte ca șurubul să se rupă, iar atelierul nu poate remedia acest lucru. Un șurub de oțel are nevoie de un filet de aproximativ 1 x diametrul său în oțel călit sau bronz rezistent, de aproximativ 1.5 x în oțel sau fontă și de aproximativ 1.5 x + 1.6 mm în aluminiu sau magneziu. Când filetul este mai lung de aproximativ 1.5 x, un filet de 50 până la 55 % obținut cu un burghiu pentru filetare mai mare este suficient de rezistent. Materialele plastice, lemnul și compozitele nu se verifică.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.fix": "Executați cu burghiul o gaură înfundată cu cel puțin 5 pași mai adâncă decât filetul, astfel încât un tarod cu atac mediu să îl poată termina.",
   "machinability.rule.MACH-THREAD.suggestions.ae33e0a2.trade_off": "O gaură mai adâncă.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.fix": "Poate gaura să treacă prin toată piesa? Atunci tarodul are loc, iar așchiile cad pe dedesubt.",
+  "machinability.rule.MACH-THREAD.suggestions.b1ac0b88.trade_off": "Gaura nu mai etanșează și se vede pe partea cealaltă; prinderea are nevoie de loc dedesubt pentru burghiu și tarod.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.fix": "Folosiți un filet metric ISO cu pas mare sau o dimensiune UNC ori UNF, cu o adâncime a filetului de aproximativ 1.5 până la 2 diametre.",
   "machinability.rule.MACH-THREAD.suggestions.e5e2d0c4.trade_off": "Verificați că șurubul conjugat se potrivește.",
   "machinability.rule.MACH-THREAD.suggestions.f5722e56.fix": "Frezați filetul cu o freză de filetat.",

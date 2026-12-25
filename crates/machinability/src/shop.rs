@@ -1,5 +1,6 @@
 //! One rating as a shop report (CamCraftLabs#574): the part, the material, tool radius,
-//! coolant and setups, the score and verdict, and each finding with its faces and fix.
+//! coolant and setups, the score and verdict, the tap of each thread that has a finding, and each
+//! finding with its faces and fix.
 //! Provenance: our own code (the layout is the `findings` crate's).
 
 use crate::Analysis;
@@ -65,6 +66,14 @@ pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
     let hold = hold_bullets(a);
     if !hold.is_empty() {
         report.add_section(&tr!("shop.hold"), hold);
+    }
+    // The tap by the kind of the hole (CamCraftLabs#1288): the list of findings has no room for it.
+    // The rules were read for the rating, so they load here too.
+    let taps = crate::rules::rules()
+        .map(|r| crate::tapstyle::lines(&r, &a.report.findings, faces))
+        .unwrap_or_default();
+    if !taps.is_empty() {
+        report.add_section(&tr!("shop.taps"), taps);
     }
     report
 }

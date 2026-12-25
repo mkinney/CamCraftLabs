@@ -264,8 +264,10 @@ fn a_through_hole_in_a_thin_plate_is_too_short() {
         }],
         text: String::new(),
     };
+    let b = crate::tests::block_with_hole(5.0, 16.0);
+    let mesh = Mesh::from_brep(&b);
     let engage = |depth: f64| -> Vec<String> {
-        check(&r, &[group(depth)], &m)
+        check(&r, (&b, &mesh), &Settings::default(), &[group(depth)], &m)
             .unwrap_or_else(|e| panic!("{e}"))
             .into_iter()
             .filter(|h| h.finding.rule_id == "MACH-THREAD-ENGAGE")
