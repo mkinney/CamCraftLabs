@@ -152,10 +152,10 @@ while IFS= read -r f; do
     echo "postcheck: cannot write checker report for $f; comparison not run" >&2
     exit 2
   fi
-  # Status 1 is a completed report with G-code errors. Input errors and crashes
-  # are failed runs, even if the process managed to write JSON before failing.
+  # Status 1 is a completed report with G-code errors, 3 one with no error in which
+  # a part of the program was not checked. Input errors and crashes are failed runs, even if the process managed to write JSON before failing.
   case $status in
-    0 | 1) ;;
+    0 | 1 | 3) ;;
     *)
       echo "postcheck: checker failed for $f (exit $status); comparison not run" >&2
       exit 2

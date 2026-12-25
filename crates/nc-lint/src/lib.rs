@@ -22,9 +22,11 @@ pub mod source;
 pub mod state;
 pub mod token;
 mod trigger;
+pub mod unread;
 pub mod wire_limits;
 pub mod wire_taper;
 
 pub use advice::Advice;
-pub use check::{Finding, lint};
+pub use check::{Finding, lint, lint_report};
 pub use rules::{RuleSet, Severity};
+pub use unread::{LintReport, Unchecked};

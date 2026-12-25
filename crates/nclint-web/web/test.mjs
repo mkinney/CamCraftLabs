@@ -46,6 +46,16 @@ test("a seeded faulty program shows the expected findings with citations", () =>
   }
 });
 
+test("a macro statement and CR line ends are listed as not checked, not as a clean program", () => {
+  const lines = ["O1000", "G90 G54 G00 X0. Y0.", "G01 X5. Y5. Z[0] F100.", "M30", ""];
+  const r = linter.lint("fanuc-0if-mc", lines.join("\n"));
+  assert.deepEqual(r.findings, []);
+  assert.deepEqual(r.unchecked, [{ line: 3, reason: "macro statement", block: lines[2] }]);
+  const cr = linter.lint("fanuc-0if-mc", lines.join("\r"));
+  assert.deepEqual(cr.unchecked.map((u) => u.line), [1, 3]);
+  assert.deepEqual(linter.lint("fanuc-0if-mc", example).unchecked, []);
+});
+
 test("every control checks the program", () => {
   for (const c of linter.controls()) assert.equal(linter.lint(c.id, example).ok, true, c.id);
 });

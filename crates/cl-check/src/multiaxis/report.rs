@@ -249,6 +249,7 @@ mod tests {
                 seconds: 0.5,
                 coarsened: Some(1.5),
             },
+            refused: None,
         };
         let t = text("c", &out, 1);
         assert!(t.contains("== c (2 findings): 4 moves, 90 poses"));

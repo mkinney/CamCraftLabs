@@ -22,7 +22,7 @@ fn run(control: &str, text: &str) -> Report {
 }
 
 /// Whether a move past the Y limit after `text` is listed because of a rotated offset. If it is
-/// not listed it must be a finding.
+/// not listed it must be a finding, or the block has moved the coordinates (tests/frame.rs).
 fn rotated(control: &str, text: &str) -> bool {
     let r = run(control, &format!("{text}\nG0 X1 Y99"));
     let line = HEAD.lines().count() + text.lines().count() + 1;
@@ -30,6 +30,9 @@ fn rotated(control: &str, text: &str) -> bool {
         .skipped
         .iter()
         .any(|s| s.line == line && s.reason.starts_with("a work offset is or may be rotated"));
+    let line_reasons = r.skipped.iter().filter(|s| s.line == line);
+    let mut reasons = line_reasons.map(|s| s.reason.as_str());
+    let shifted = reasons.any(|t| t.starts_with("travel limits not applied"));
     // A P out of the control's range (P12 on LinuxCNC) is its own finding (tests/offset_number.rs).
     let ids: Vec<&str> = r
         .findings
@@ -37,7 +40,11 @@ fn rotated(control: &str, text: &str) -> bool {
         .map(|f| f.check)
         .filter(|c| *c != "offset-number")
         .collect();
-    let want: &[&str] = if listed { &[] } else { &["soft-limit"] };
+    let want: &[&str] = if listed || shifted {
+        &[]
+    } else {
+        &["soft-limit"]
+    };
     assert_eq!(ids, want, "{control} {text}: {:?}", r.skipped);
     listed
 }

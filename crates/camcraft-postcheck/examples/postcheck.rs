@@ -4,7 +4,8 @@
 //! cargo run -p camcraft-postcheck --example postcheck -- --control tormach-pathpilot \
 //!     [--limits limits.json] [--json] [--max N] program.nc ...
 //!
-//! Exit code: 0 no errors, 1 at least one program has an error, 2 usage or input error.
+//! Exit code: 0 no errors and every line checked, 1 at least one program has an error, 2 usage or
+//! input error, 3 no errors but a part of a program was not checked (or it has no block).
 
 use std::collections::BTreeMap;
 use std::io::{self, Read};
@@ -96,6 +97,9 @@ fn print(path: &str, r: &Report, max: usize, table_given: bool) {
         r.findings.len(),
         r.skipped_total
     );
+    if !r.fails() && r.incomplete() {
+        println!("  INCOMPLETE: no error, but a part of the program was not checked");
+    }
     let c = r.checked;
     println!(
         "  checked: {} feed moves, {} arcs ({} radius pairs compared), {} cycle blocks, {} tool changes",
@@ -168,7 +172,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let mut failed = false;
+    let (mut failed, mut incomplete) = (false, false);
     let stdin = io::stdin();
     let mut input = stdin.lock();
     for path in &args.files {
@@ -188,6 +192,7 @@ fn main() -> ExitCode {
             }
         };
         failed |= report.fails();
+        incomplete |= report.incomplete();
         if args.json {
             match serde_json::to_string(&report) {
                 Ok(j) => println!("{j}"),
@@ -198,10 +203,10 @@ fn main() -> ExitCode {
             print(label, &report, args.max, table);
         }
     }
-    if failed {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
+    match (failed, incomplete) {
+        (true, _) => ExitCode::from(1),
+        (false, true) => ExitCode::from(3),
+        (false, false) => ExitCode::SUCCESS,
     }
 }
 

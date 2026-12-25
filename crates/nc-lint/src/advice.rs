@@ -6,6 +6,7 @@ use findings::{Confidence, Location, Severity, Source, Suggestion, Why};
 use serde::Deserialize;
 
 use crate::check::Finding;
+use crate::unread::Unchecked;
 
 /// One suggested fix, as written in a rule file.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -96,6 +97,39 @@ impl Finding {
             },
             suggestions,
             no_safe_suggestion: none,
+        }
+    }
+}
+
+/// The rule id of a part of the program that was not checked, in the shared form.
+pub const NOT_CHECKED: &str = "NC-LINT-NOT-CHECKED";
+
+impl Unchecked {
+    /// The part that was not checked in the shared form: a note, never a pass.
+    pub fn to_shared(&self, file: &str) -> findings::Finding {
+        findings::Finding {
+            tool: "nc-lint".into(),
+            rule_id: NOT_CHECKED.into(),
+            severity: Severity::Note,
+            what: format!("not checked: {}", self.reason),
+            location: Location {
+                file: Some(file.to_string()),
+                line: Some(self.line),
+                block: Some(self.block.clone()),
+                detail: None,
+            },
+            why: Why {
+                text: "The control can do something here that the rules did not look at.".into(),
+                measured: None,
+                limit: None,
+                source: Source {
+                    document: Some("nc-lint own rule (no manual page)".into()),
+                    page: None,
+                    ncfact: None,
+                },
+            },
+            suggestions: Vec::new(),
+            no_safe_suggestion: Some("Check this part of the program by hand.".into()),
         }
     }
 }

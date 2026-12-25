@@ -1,0 +1,139 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for fr: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in fr-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	posage	FR-TOPSOLID-WN2021 p. 48	medium	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	posage	FR-TOPSOLID-WN2022 p. 77	medium	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	sous-phase	FR-ULILLE-APEF PDF p. 4	medium	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	configuration	FR-ONSHAPE-CAM section Création d'une configuration	low	maker's text in the language, a translation
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	phase	FR-ULILLE-APEF PDF p. 4	low	near sense: all operations on one machine; one clamping is a sous-phase; school and process-planning word; wider than one clamping
+5	body	one solid or surface object in a design (also the body of a tool holder)	fr	corps	FR-ONSHAPE-SHELL section Coque	low	maker's text in the language, a translation
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	fr	post-processeur	FR-TOPSOLID-WN2021 p. 78	high	agrees with FR-ONSHAPE-CAM section Création d'une machine
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	fr	post-processeur	FR-ONSHAPE-CAM section Création d'une machine	low	maker's text in the language, a translation
+25	jaw	gripping part of a vise or chuck	fr	mors	FR-TIVOLY-FORET PDF p. 1	high	agrees with FR-ROEHM-DURO p. 48; sense: jaws of a drill chuck; drill chuck
+25	jaw	gripping part of a vise or chuck	fr	mors	FR-ROEHM-DURO p. 48	low	maker's text in the language, a translation
+25	jaw	gripping part of a vise or chuck	fr	mors	FR-HOFFMANN-ETAU section Fonctionnement	low	maker's text in the language, a translation
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	fr	barre	FR-EDUSCOL-DECOLLETAGE-2022 PDF p. 7	high	agrees with HAAS-FR-LATHE-2023 p. 21
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	fr	régime d'usinage	FR-CHARMILLES-EP0378278 PDF p. 6	low	near sense: set of generator settings used for a wire EDM cut; the running regime, not a stored numbered set; text of a Geneva EDM maker
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr	pas	FR-TRANSROL-EP0514261 PDF p. 3	high	agrees with IATE 1627504; sense: axial advance per turn of a screw; thread sense only; the text gives avance par tour as the same thing
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr	approche	FR-TOPSOLID-WN2021 p. 61	medium	sense: lead-in move; lead-in only; the lead-out is retrait
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr	avance par tour	FR-TRANSROL-EP0514261 PDF p. 3	medium	sense: axial advance per turn of a screw; thread sense only; in cutting data the same words mean feed per revolution
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr	retrait	FR-TOPSOLID-WN2021 p. 61	medium	sense: lead-out move; lead-out only
+42	rest	material left by an earlier tool (as in rest machining)	fr	matière résiduelle	FR-TOPSOLID-WN2022 p. 64	medium	
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	goujure	FR-PFERD-CARBURE p. 57	low	maker's text in the language, a translation
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	goujures	FR-HOFFMANN-CENTRER section Foret à centrer CN HSS-E 90° N	low	maker's text in the language, a translation
+52	home	machine reference position	fr	origine machine	FR-CETIM-CN PDF p. 2	low	near sense: machine zero, one of the origins of a CNC; the two words stand apart in a list
+52	home	machine reference position	fr	origine machine	FR-LINUXCNC-USER-23 p. 13	low	maker's text in the language, a translation
+53	mate	constraint between two parts in an assembly	fr	contrainte	FR-EPFL-SOLIDWORKS PDF p. 22	high	agrees with FR-ONSHAPE-MATES section Contraintes
+53	mate	constraint between two parts in an assembly	fr	contrainte	FR-ONSHAPE-MATES section Contraintes	low	maker's text in the language, a translation
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	fr	étincelage	FR-EPFL-EDM section L'usinage par étincelage	low	near sense: spark erosion as a process; names the process, not one burn
+57	shell	feature that hollows a solid, leaving walls of a set thickness	fr	coque	FR-EPFL-SOLIDWORKS PDF p. 27	high	agrees with FR-ONSHAPE-SHELL section Coque
+57	shell	feature that hollows a solid, leaving walls of a set thickness	fr	coque	FR-ONSHAPE-SHELL section Coque	low	maker's text in the language, a translation
+59	jaws	the gripping parts of a vise or chuck	fr	mors	FR-TIVOLY-FORET PDF p. 1	high	agrees with FR-ROEHM-DURO p. 52; sense: jaws of a drill chuck; drill chuck
+59	jaws	the gripping parts of a vise or chuck	fr	mors	FR-ROEHM-DURO p. 52	low	maker's text in the language, a translation
+59	jaws	the gripping parts of a vise or chuck	fr	mors	FR-HOFFMANN-ETAU section Etau de contrôle et de rectification avec vis	low	maker's text in the language, a translation
+63	cusp	ridge height left between passes	fr	crête	FR-TOPSOLID-VIS section Finition	medium	
+63	cusp	ridge height left between passes	fr	hauteur de crête	FR-TOPSOLID-ALTITUDES section Reprise	medium	
+70	land	narrow flat behind a cutting edge	fr	listel	FR-UMC-PERCAGE PDF p. 1	high	agrees with FR-GUEHRING-ALESOIRS PDF p. 206; sense: guiding margins of a twist drill; drill margin
+70	land	narrow flat behind a cutting edge	fr	listel	FR-GUEHRING-ALESOIRS PDF p. 206	low	maker's text in the language, a translation
+74	finishing	final cutting to size with a light cut	fr	finition	FR-TOPSOLID-WN2021 p. 61	high	agrees with HEIDENHAIN-TNC640-CYC-FR p. 184
+75	scallop	ridge left between neighbouring ball-end passes	fr	crête	FR-TOPSOLID-VIS section Finition	medium	
+84	frame member	one structural profile in a weldment frame	fr	profilé	FR-TOPSOLID-WN2021 p. 17	low	near sense: one structural profile in a design; the profile itself, whether or not in a frame
+85	infeed	how the tool steps into a thread or groove pass by pass	fr	prise de passe	FR-TOPSOLID-WN2022 p. 64	low	near sense: depth taken per pass in milling; not thread infeed
+85	infeed	how the tool steps into a thread or groove pass by pass	fr	pénétration	FR-SANDVIK-PENETRATION section Méthodes conventionnelles de filetage au tour	low	maker's text in the language, a translation
+85	infeed	how the tool steps into a thread or groove pass by pass	fr	pénétration	FR-LINUXCNC-USER-23 p. 92	low	maker's text in the language, a translation
+88	sketch	2D drawing on a plane that features are built from	fr	esquisse	FR-TOPSOLID-WN2021 p. 7	high	agrees with FR-EPFL-SOLIDWORKS PDF p. 5
+88	sketch	2D drawing on a plane that features are built from	fr	esquisse	FR-EPFL-SOLIDWORKS PDF p. 5	high	agrees with FR-TOPSOLID-WN2021 p. 7
+92	skim	light finishing pass in wire EDM	fr	finition	FR-ETS-GARTSIDE PDF p. 41	low	near sense: Here finition is the resulting surface state (Trim 3, Trim 5, even "finition d'ébauche"), not the name of the pass.
+95	gouge	the tool cutting into the part where it should not	fr	gouge	FR-ONSHAPE-CAM section Prévisualisation de l'opération	low	maker's text in the language, a translation; sense: Sense is right, but it is a literal loan in one translated help; no French-written page confirms it.
+97	neck	reduced diameter behind the cutting part of a tool	fr	dégagement	FR-FRAISA-SUPRACARB PDF p. 9	low	maker's text in the language, a translation
+97	neck	reduced diameter behind the cutting part of a tool	fr	dégagement arrière	FR-PFERD-CARBURE p. 8	low	maker's text in the language, a translation
+104	stick-out	length the tool projects from the holder	fr	porte-à-faux	FR-PFERD-CARBURE p. 3	low	maker's text in the language, a translation
+108	flush	flow of dielectric fluid through the cut	fr	injection	FR-CHARMILLES-EP0378278 PDF p. 9	medium	
+109	flutes	number of cutting edges (helical grooves) of a cutter	fr	goujures	FR-HOFFMANN-EBAUCHE section Fraise ébauche carbure monobloc, non revêtu, ⌀ d11 DC: 4mm	low	maker's text in the language, a translation
+109	flutes	number of cutting edges (helical grooves) of a cutter	fr	goujures	FR-PFERD-CARBURE p. 3	low	maker's text in the language, a translation
+115	feature	one modelling step (extrude, hole, fillet)	fr	fonction	FR-EPFL-SOLIDWORKS PDF p. 41	high	agrees with FR-ONSHAPE-PATTERN section Répétition linéaire
+115	feature	one modelling step (extrude, hole, fillet)	fr	fonction	FR-ONSHAPE-PATTERN section Répétition linéaire	low	maker's text in the language, a translation
+116	component	one part or subassembly placed in an assembly	fr	composant	FR-TOPSOLID-WN2022 p. 8	high	agrees with FR-EPFL-SOLIDWORKS PDF p. 45
+116	component	one part or subassembly placed in an assembly	fr	composant	FR-EPFL-SOLIDWORKS PDF p. 45	high	agrees with FR-TOPSOLID-WN2022 p. 8
+116	component	one part or subassembly placed in an assembly	fr	composant	FR-ONSHAPE-INSERT section Insérer les pièces et les assemblages	low	maker's text in the language, a translation
+117	through	going all the way through the part	fr	débouchant	FR-TOPSOLID-WN2021 p. 58	high	agrees with FR-TIVOLY-FORET PDF p. 1
+117	through	going all the way through the part	fr	débouchant	FR-TIVOLY-FORET PDF p. 1	high	agrees with FR-TOPSOLID-WN2021 p. 58
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince de serrage	FR-EDUSCOL-DECOLLETAGE-2022 PDF p. 7	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince	FR-HOFFMANN-ER PDF p. 1	low	maker's text in the language, a translation
+123	loft	solid blending through several profiles	fr	lisser	FR-ONSHAPE-LOFT section Lisser	low	maker's text in the language, a translation
+125	roughing	fast bulk removal of material, leaving some for finishing	fr	ébauche	FR-TOPSOLID-WN2021 p. 61	high	agrees with FR-PROTOLABS-USINAGE-AZ section Ébauche
+125	roughing	fast bulk removal of material, leaving some for finishing	fr	dégrossissage	FR-PFERD-CARBURE p. 3	low	maker's text in the language, a translation
+125	roughing	fast bulk removal of material, leaving some for finishing	fr	ébauche	FR-PROTOLABS-USINAGE-AZ section Ébauche	low	maker's text in the language, perhaps a translation
+127	trunnion	tilting rotary table supported on both sides	fr	berceau	FR-MACHPROD-SPINNER section Centres universels 5 axes avancés de Spinner	medium	
+127	trunnion	tilting rotary table supported on both sides	fr	table roto-basculante sur berceau	FR-HURON-UMILL5 section U Mill 5	medium	
+128	waterline	toolpath of constant-Z contours around a 3D shape	fr	Z constant	FR-TOPSOLID-WN2021 p. 59	medium	
+136	gauge length	tool length measured from the spindle gauge line	fr	jauge	FR-CETIM-CN PDF p. 2	low	near sense: tool geometry offsets, as opposed to wear offsets; all tool dimensions, not only length
+136	gauge length	tool length measured from the spindle gauge line	fr	jauge	FR-EDUSCOL-TU-REF PDF p. 16	low	near sense: tool offset values; length and radius
+136	gauge length	tool length measured from the spindle gauge line	fr	jauge outil	FR-EDUSCOL-FRAISAGE p. 5	low	near sense: tool offsets from the spindle reference point; table column L is the length; covers length and radius
+143	containment	boundary that keeps the toolpath inside a region	fr	courbes de limitation	FR-TOPSOLID-WN2021 p. 59	medium	
+143	containment	boundary that keeps the toolpath inside a region	fr	zone de limitation	FR-TOPSOLID-WN2021 p. 51	low	near sense: region that limits an analysis; for analysis; toolpath pages say courbes de limitation
+147	parallels	precision ground bars that raise the work in a vise	fr	cales de précision	FR-EPFL-FRAISAGE section Fixation des pièces	low	near sense: precision spacers used in milling; page does not say how they are used in the vise
+147	parallels	precision ground bars that raise the work in a vise	fr	cales parallèles	FR-HOFFMANN-CALES section Jeu de cales parallèles (9 paires)	low	maker's text in the language, a translation
+148	rest machining	cutting only the material that the previous larger tool could not reach	fr	usinage de reprise	FR-TOPSOLID-WN2022 p. 64	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	fr	réusinage	FR-ONSHAPE-CAM section Création d'une trajectoire d'outil	low	maker's text in the language, a translation; near sense: The sentence speaks only of settings that optimise the toolpath; it does not say that left material is cut.
+149	setup sheet	printed sheet telling the operator how to set the job	fr	contrat de phase	FR-ULILLE-APEF PDF p. 1	low	near sense: sheet that fixes how one phase is made; school and process-planning document
+149	setup sheet	printed sheet telling the operator how to set the job	fr	contrat de phase	FR-EDUSCOL-TU-REF PDF p. 16	low	near sense: sheet that fixes how one phase is made; list entry
+153	mesh	surface made of triangles (STL)	fr	maillage	FR-ONSHAPE-MIXED section Modélisation mixte	low	maker's text in the language, a translation
+156	pattern	copies of a feature placed in a row or circle	fr	répétition	FR-TOPSOLID-WN2021 p. 7	high	agrees with FR-ONSHAPE-PATTERN section Répétition linéaire
+156	pattern	copies of a feature placed in a row or circle	fr	motif	FR-TOPSOLID-REPETITION section Répétition	low	near sense: layout that the repetition follows; the layout, not the command
+156	pattern	copies of a feature placed in a row or circle	fr	répétition	FR-ONSHAPE-PATTERN section Répétition linéaire	low	maker's text in the language, a translation
+168	bend	curved fold in sheet metal	fr	pli	FR-TOPSOLID-WN2021 p. 15	high	agrees with FR-EPFL-PLIEUSES section Plieuses
+168	bend	curved fold in sheet metal	fr	pli	FR-EPFL-PLIEUSES section Plieuses	high	agrees with FR-TOPSOLID-WN2021 p. 15
+168	bend	curved fold in sheet metal	fr	pli	FR-CETIM-PLIAGE PDF p. 2	high	agrees with FR-TOPSOLID-WN2021 p. 15
+168	bend	curved fold in sheet metal	fr	pli	FR-ONSHAPE-FLANGE section Outils de tôlerie supplémentaires	low	maker's text in the language, a translation
+168	bend	curved fold in sheet metal	fr	pliage	FR-CETIM-PLIAGE PDF p. 2	low	near sense: bending operation; the operation
+170	job	a set of setups and operations for one part	fr	gamme d'usinage	FR-TOPSOLID-WN2021 p. 75	low	near sense: ordered list of the operations of a part; the process plan
+170	job	a set of setups and operations for one part	fr	gamme d'usinage	FR-ULILLE-APEF PDF p. 2	low	near sense: process plan of a part; the process plan
+170	job	a set of setups and operations for one part	fr	tâche d'usinage	FR-ONSHAPE-CAM section Barre d'outils	low	maker's text in the language, a translation
+195	probe	touch sensor that measures the work or tool	fr	palpeur	FR-EDUSCOL-TU-REF PDF p. 37	high	agrees with FR-LINUXCNC-USER-23 p. 89
+195	probe	touch sensor that measures the work or tool	fr	palpeur	FR-LINUXCNC-USER-23 p. 89	low	maker's text in the language, a translation
+195	probe	touch sensor that measures the work or tool	fr	palpeur 3D	FR-HEIDENHAIN-CYC-2015 p. 440	low	maker's text in the language, a translation
+197	hub	central boss of a wheel or gear mounted on a shaft	fr	moyeu	FR-SPIROL-MOYEU PDF p. 1	low	maker's text in the language, a translation
+197	hub	central boss of a wheel or gear mounted on a shaft	fr	moyeu	FR-PROTOLABS-USINAGE-AZ section Rainure de clavette	low	maker's text in the language, perhaps a translation
+199	tool library	stored list of available tools with their data	fr	bibliothèque d'outils	FR-ONSHAPE-CAM section Importation de bibliothèques d'outils	low	maker's text in the language, a translation
+203	retract	moving the tool away (usually up) after a cut	fr	retrait	FR-TOPSOLID-WN2021 p. 82	high	agrees with FR-LINUXCNC-USER-23 p. 96
+203	retract	moving the tool away (usually up) after a cut	fr	dégagement	FR-HEIDENHAIN-CYC-2015 p. 80	low	maker's text in the language, a translation
+203	retract	moving the tool away (usually up) after a cut	fr	retrait	FR-LINUXCNC-USER-23 p. 96	low	maker's text in the language, a translation
+211	blind	hole or pocket that does not go through	fr	borgne	FR-ONSHAPE-HOLE section Perçage	low	maker's text in the language, a translation
+217	peck	drilling in steps, backing out to clear chips	fr	débourrage	FR-LINUXCNC-USER-23 p. 96	low	maker's text in the language, a translation
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr	foret à pointer	FR-UMC-PERCAGE PDF p. 3	high	agrees with FR-JANIN-POINTER PDF p. 1
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr	foret à pointer	FR-JANIN-POINTER PDF p. 1	high	agrees with FR-UMC-PERCAGE PDF p. 3
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr	foret à centrer CN	FR-HOFFMANN-CENTRER section Foret à centrer CN HSS-E 90° N	low	maker's text in the language, a translation
+228	dowel	precision pin for locating parts	fr	goupille	FR-MAURIN-GOUPILLES section LES GOUPILLES : ASSEMBLAGE, MAINTIEN ET POSITIONNEMENT	high	agrees with FR-BARBEY-1979 p. 22
+228	dowel	precision pin for locating parts	fr	goupille cylindrique	FR-UMC-ASSEMBLAGES p. 2	medium	
+228	dowel	precision pin for locating parts	fr	goupille cylindrique	FR-MEUSBURGER-GOUPILLES section Goupilles cylindriques	low	maker's text in the language, a translation; near sense: Only the page title and menu label (under Éléments de fixation) could be read; no sentence says that the pin locates parts.
+238	workpiece	the part being machined	fr	pièce à usiner	FR-HEIDENHAIN-CYC-2015 p. 433	low	maker's text in the language, a translation
+238	workpiece	the part being machined	fr	pièce à usiner	FR-HOFFMANN-CALES section Jeu de cales parallèles (9 paires)	low	maker's text in the language, a translation
+247	compensation	control-side adjustment for tool radius or length	fr	compensation de rayon d'outil	FR-LINUXCNC-USER-23 p. 13	low	maker's text in the language, a translation
+247	compensation	control-side adjustment for tool radius or length	fr	correction de rayon	FR-HEIDENHAIN-CYC-2015 p. 208	low	maker's text in the language, a translation
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	chambrage	FR-ONSHAPE-HOLE section Perçage	low	maker's text in the language, a translation
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	lamage	FR-HEIDENHAIN-CYC-2015 p. 87	low	maker's text in the language, a translation; sense: back counterbore; back counterbore cycle
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	lamage	FR-ONSHAPE-HOLE section Perçage	low	maker's text in the language, a translation
+249	fixed jaw	the jaw of a vise that does not move	fr	mors fixe	FR-EDUSCOL-FRAISAGE p. 4	medium	
+255	center mark	cross marking the centre of a circle on a drawing	fr	marque de centre	FR-ONSHAPE-TOLERANCE section Tolérances géométriques	low	maker's text in the language, a translation
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	fr	vitesse de coupe	FR-EDUSCOL-DECOLLETAGE-2022 PDF p. 9	high	agrees with FR-PFERD-CARBURE p. 7
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	fr	vitesse de coupe	FR-PFERD-CARBURE p. 7	low	maker's text in the language, a translation
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	fr	fraise à chanfreiner	FR-HOFFMANN-CHANFREIN section Fraise à chanfreiner carbure monobloc 90°	low	maker's text in the language, a translation
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	fr	fraise à chanfreiner	FR-PFERD-CARBURE p. 8	low	maker's text in the language, a translation
+289	cross hole	hole drilled across a cylindrical part	fr	perçage transversal	FR-GUEHRING-EBAVURAGE PDF p. 4	low	maker's text in the language, a translation
+289	cross hole	hole drilled across a cylindrical part	fr	perçage transversal	FR-GUEHRING-ALESOIRS PDF p. 166	low	maker's text in the language, a translation
+296	bend radius	inside radius of a sheet metal bend	fr	rayon intérieur de pliage	FR-EPFL-PLIEUSES section Plieuses	medium	
+296	bend radius	inside radius of a sheet metal bend	fr	rayon de courbure	FR-ONSHAPE-FLANGE section Bord tombé en tôle	low	maker's text in the language, a translation
+300	deburr	removing burrs and sharp edges	fr	ébavurer	FR-TOPSOLID-WN2022 p. 68	high	agrees with TERMIUM JN-7190
+300	deburr	removing burrs and sharp edges	fr	ébavurage	FR-PFERD-CARBURE p. 36	low	maker's text in the language, a translation
+347	arc	part of a circle	fr	arc de cercle	FR-HEIDENHAIN-CYC-2015 p. 299	low	maker's text in the language, a translation
+356	feature control frame	box holding a geometric tolerance	fr	cadre	FR-TOPSOLID-TOLERANCE section Tolérances éditées	high	agrees with FR-ONSHAPE-TOLERANCE section Tolérances géométriques
+356	feature control frame	box holding a geometric tolerance	fr	cadre	FR-ONSHAPE-TOLERANCE section Tolérances géométriques	low	maker's text in the language, a translation
+413	core pin	slender pin in the mold that forms a hole in the part	fr	broche	FR-PROTOLABS-GLOSSAIRE entry Broche	low	maker's text in the language, a translation
+413	core pin	slender pin in the mold that forms a hole in the part	fr	tige noyau	FR-MEUSBURGER-TIGES section Tiges noyau	low	maker's text in the language, a translation; near sense: Only the page title and menu label (under Éjecteurs) could be read; no sentence on the page shows the sense.
+436	void	empty bubble trapped inside a wall or casting	fr	retassure interne	FR-EDUSCOL-FONDERIE PDF p. 5	low	near sense: shrinkage cavity inside a casting; not a void in a plastic part
+436	void	empty bubble trapped inside a wall or casting	fr	vides	FR-PROTOLABS-EPAISSEUR section Modification nécessaire : zone épaisse	low	maker's text in the language, a translation
+436	void	empty bubble trapped inside a wall or casting	fr	vides internes	FR-PROTOLABS-EPAISSEUR section Modification nécessaire : zone épaisse	low	maker's text in the language, a translation
+513	mist coolant	fine spray of cutting fluid carried by air	fr	arrosage par brouillard	FR-LINUXCNC-USER-23 p. 102	low	maker's text in the language, a translation
+513	mist coolant	fine spray of cutting fluid carried by air	fr	micro-lubrification	FR-KNOLL-WISPATECH PDF p. 1	low	maker's text in the language, a translation; near sense: minimum quantity lubrication; MQL, a narrower method than mist coolant
+513	mist coolant	fine spray of cutting fluid carried by air	fr	microlubrification	FR-INRS-FLUIDES section Mesures de protection collective	low	near sense: minimum quantity lubrication; MQL; spelled without a hyphen
+536	control dialect	the particular variant of G-code that one maker's control accepts	fr	dialecte	FR-LINUXCNC-USER-23 p. 4	low	maker's text in the language, a translation

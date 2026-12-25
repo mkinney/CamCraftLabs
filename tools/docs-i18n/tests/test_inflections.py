@@ -108,8 +108,8 @@ class Inflections(unittest.TestCase):
     def test_with_the_glossary_of_the_repository(self):
         """The word of the issue, and a wrong term in the same sentence."""
         g = Glossary(FOLDER, 'nl')
-        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Spanen uit diepe sneden afvoeren', []), [])
-        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Krullen uit diepe sneden afvoeren', []), ['chip'])
+        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Spanen uit diepe gangen afvoeren', []), [])
+        self.assertEqual(g.violations('Getting chips out of deep cuts', 'Krullen uit diepe gangen afvoeren', []), ['chip'])
         g = Glossary(FOLDER, 'ru')
         self.assertEqual(g.violations('centred on the B axis', 'по центру оси B', []), [])
         self.assertEqual(g.violations('centred on the B axis', 'по центру вала B', []), ['axis'])

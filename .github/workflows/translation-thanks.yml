@@ -1,0 +1,30 @@
+name: translation-thanks
+# CamCraftLabs#1256: when a pull request puts a reader's word into the glossary and closes the reader's issue, the issue
+# gets a short thank-you with a link to the word. scripts/glossary/suggestion_thanks.py finds the word in data/glossary by
+# the number of the issue; with no such row it posts nothing. It never reads the text of the issue.
+on:
+  issues:
+    types: [closed]
+permissions: {}
+concurrency:
+  group: translation-thanks-${{ github.event.issue.number }}
+jobs:
+  thanks:
+    if: github.event.issue.state_reason == 'completed' && contains(github.event.issue.labels.*.name, 'translation-feedback')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Thank the reader
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: python3 -I scripts/glossary/suggestion_thanks.py "$ISSUE"
