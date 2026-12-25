@@ -151,6 +151,12 @@ impl Lane {
             .count()
     }
 
+    /// Programs that ran, but not to the end here or not compared with the machine.
+    pub fn incomplete(&self) -> usize {
+        let programs = self.programs.iter();
+        programs.filter(|p| p.run.incomplete()).count()
+    }
+
     pub fn failed(&self) -> bool {
         self.refused() > 0
             || self.collided() > 0

@@ -177,7 +177,9 @@ pub fn cycle_time(run: &Run, machine: &Machine) -> CycleTime {
         (Outcome::Refused, _) => Some("the control refuses the program".to_string()),
         (_, Some((line, _))) => Some(format!("the program is not simulated from line {line}")),
         (Outcome::NotSimulated, None) => Some("the program is not simulated".to_string()),
-        (Outcome::Accepted, None) => None,
+        (Outcome::Accepted, None) => {
+            (run.moves_without_units > 0).then(|| "the program moves before G20 or G21".to_string())
+        }
     };
     if let Some(r) = stopped {
         ct.not_simulated.push(r);

@@ -7,13 +7,14 @@
 //! (G68.1, G68.3 and G68.4 have no fact there: decision file); our own code.
 
 use camcraft_nclint::token::{Block, Code};
+use camcraft_nclint::unread::repeated;
 
 use crate::blocks::with_open_comment;
 use crate::flow::{squeeze, words};
 use crate::known::Mode;
 use crate::run::fmt_num;
 use crate::state::{AXES, g, value};
-use crate::unread::{repeated, unread_g};
+use crate::unread::unread_g;
 
 /// The transforms that are active independently of each other. The first three are the mirror
 /// image of X, Y and Z, because a cancel can name one axis only.

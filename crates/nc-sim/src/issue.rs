@@ -201,6 +201,19 @@ pub enum Outcome {
     NotSimulated,
 }
 
+impl Run {
+    /// The control refuses the program, or it cannot run on this machine as it is.
+    pub fn fails(&self) -> bool {
+        let stops = |i: &Issue| i.refusal || i.severity == Severity::WillFail;
+        self.outcome == Outcome::Refused || self.issues.iter().any(stops)
+    }
+
+    /// The program, or a part of it, was not simulated or not compared with the machine.
+    pub fn incomplete(&self) -> bool {
+        self.outcome == Outcome::NotSimulated || !self.not_checked.is_empty()
+    }
+}
+
 /// The result of one run.
 #[derive(Debug, Clone)]
 pub struct Run {
@@ -211,6 +224,10 @@ pub struct Run {
     pub events: Vec<Event>,
     /// Line and reason of the first construct that is not simulated.
     pub not_simulated: Option<(usize, String)>,
+    /// What was not compared with the machine though the program ran: the line and the reason.
+    pub not_checked: Vec<(usize, String)>,
+    /// The number of moves, from the first, that were made before the program set its units.
+    pub moves_without_units: usize,
     /// The modal state at the end, as `name=value` words.
     pub final_modal: Vec<String>,
 }
