@@ -1,0 +1,20 @@
+{
+  "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "choice.no": "Nu",
+  "choice.not_said": "Nu știu sigur",
+  "choice.yes": "Da",
+  "entry.make-it-ask.text": "Numai din panou: deschide dialogul paginii „Execută piesa” cu ultimele răspunsuri.",
+  "entry.make-it-ask.title": "Cere pagina „Execută piesa”",
+  "entry.make-it.text": "Evaluează proiectul și face o pagină pentru atelier: material, prindere, pași, scule, primele turații și verificări. Nu promite nimic.",
+  "entry.make-it.title": "Execută piesa",
+  "error.make_it.answer": "{field}: răspundeți yes, no sau nimic",
+  "error.make_it.faces": "Proiectul are {n} de fețe. Pagina „Execută piesa” este pentru piese simple (numărul maxim de fețe: {most}).",
+  "field.make_it.load": "Poartă o sarcină mare?",
+  "field.make_it.slide": "Alunecă ceva pe ea?",
+  "field.make_it.wet": "Se udă?",
+  "make_it.none": "Încă nicio pagină. Apăsați Execută piesa: trei întrebări, apoi un mod de a face piesa.",
+  "panel.make_it": "Execută piesa: faceți clic pe un rând ca să vedeți de ce",
+  "panel.tab.make_it": "Execută piesa",
+  "progress.make_it": "Se face pagina",
+  "status.make_it": "Pagina „Execută piesa” este gata. Ca să o tipăriți, deschideți {file} din folderul de lucru cu un browser web."
+}
