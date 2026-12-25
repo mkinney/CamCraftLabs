@@ -26,6 +26,8 @@ pub const ENTRIES: Entries = &[
     ("harden.section.why", "The thin section cools first; the stress against the thick one cracks or bends it."),
     // The hints for the work in a setup (CamCraftLabs#1290), sentences after `hints.line`; `{side}` is
     // a side of the part (`top`), `{line}` the text of `hints.line`.
+    ("hints.find_edges", "To find the part again after it is turned over, measure from the same two edges both times (faces {a} and {b})."),
+    ("hints.find_pins", "To find the part again after it is turned over, use the two through holes that are farthest apart (faces {a} and {b}, {apart} mm): a round pin in one, a relieved (diamond) pin in the other. Ream or bore both holes. For a rough part, the same two edges both times are enough."),
     ("hints.hollow", "The jaws can crush this part: put a fitted block inside, or hold it with screws."),
     ("hints.jack", "The ends stick out of the jaws. A jack under an end should only just touch."),
     ("hints.line", "Good to know: {hints}"),
@@ -35,11 +37,18 @@ pub const ENTRIES: Entries = &[
     ("hints.more.all", "More hints: {n} (--all shows them)."),
     ("hints.more.open", "More hints: {n}"),
     ("hints.more.report", "More hints: {n} (in the exported report)."),
+    ("hints.one_tool", "Only one spot needs a tool of {small} mm or less ({faces}). All other upright corners, slots and pockets take one of up to {rest} mm. Make this spot larger if nothing has to fit there. (We say so from a step of {step} x, our own limit.)"),
     ("hints.panel", "{side}: {line}"),
     ("hints.room_jaws", "The drill comes out below the part close to the jaws ({faces}): keep the parallels clear of it, or put scrap under the part."),
     ("hints.room_plate", "The drill comes out below the part ({faces}): put scrap under the part, or leave room for the drill in the plate."),
     ("hints.side_clamps", "Many side clamps push only sideways: tap the part down and take light cuts."),
+    ("hints.small_back", "A back-chamfer tool may cut them in the {side} setup: check its reach, and keep the edge clear of the jaws, for example on a plate smaller than the part."),
+    ("hints.small_chamfers", "This setup is only for chamfers ({faces})."),
+    ("hints.small_file", "If their size is not critical, make them by hand with a file."),
+    ("hints.small_hole", "This setup is only for one side hole ({faces})."),
     ("hints.small_plate", "A small plate with threaded holes can sit in the vise."),
+    ("hints.small_slot", "A slot that is open to the {side} side saves it, but a slot does not hold like a hole."),
+    ("hints.small_without", "Check whether the part can do without it, or drill it by hand."),
     ("hints.tape", "Face {face} gives {area} cm² for the tape. If that is little, add a screw or a strap."),
     ("hints.thick_stock", "You can start with thicker stock: cut the top and all sides in one go, then flip the part and cut the rest off."),
     // A setup in which nothing can hold the part. `{side}` is a side of the part (`top`), `{faces}` the

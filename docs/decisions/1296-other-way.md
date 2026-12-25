@@ -35,7 +35,8 @@ summary: "Another way to make the part, above the findings: bent, turned, cut fr
   laser 20 mm for carbon manganese steel, 12 mm for stainless steel and 10 mm for aluminium (TWI, Job Knowledge 52);
   plasma torch 50 mm (TWI, *Principal cutting process advantages and disadvantages*); waterjet 100 mm, not for wood and
   composites (Yale University, *Abrasive Water Jet Cutting*); band saw 305 mm, the capacity of one machine (DoALL
-  2012-VH). No page was opened that says which plastics a laser may cut without harm, so none is named for them.
+  2012-VH). The pages are on twi-global.com, research.yale.edu and doallsaws.com. The texts name the publisher and the
+  title only, because the site's check lets no host name onto a page. No page was opened that says which plastics a laser may cut without harm, so none is named for them.
 - *A weld is offered only for metals of the families that TWI, Job Knowledge 19, 20 and 21 call weldable.* The
   aluminium page advises against fusion welding of high strength 7xxx and most 2xxx alloys, so 7075 and 2024 are to be
   screwed, pinned or riveted, and so is each metal that no opened page covers.

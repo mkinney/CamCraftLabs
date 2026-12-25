@@ -308,11 +308,10 @@ fn the_numbers_about_bending_name_their_page() {
         machinability::material::lookup(id).expect("a material of the list");
     }
     let pages = t.cut.rows.iter().map(|r| &r.source).chain(&t.weld.sources);
-    assert!(
-        pages
-            .into_iter()
-            .all(|s| s.contains(".com") || s.contains(".edu"))
-    );
+    // The publisher and the title, with no web address: the example pages of the site show these
+    // lines, and its check lets no host name through.
+    let named = |s: &String| s.contains(", ") && !s.contains(".com") && !s.contains(".edu");
+    assert!(pages.into_iter().all(named));
 }
 
 #[test]
