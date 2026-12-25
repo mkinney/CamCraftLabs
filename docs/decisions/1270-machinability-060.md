@@ -13,14 +13,20 @@ The notes say that the drawn jaws are an aid to look at, and name what they do n
 stock, the vise under the jaws, the tool and its holder, the clamping force, and whether the part
 bends, slips or tips. They say again that the advice names what to try and what to check, and is no
 promise that the part will hold. One line names the known limits that are open at this release:
-CamCraftLabs#1212, CamCraftLabs#1250, CamCraftLabs#1253, CamCraftLabs#1262 and CamCraftLabs#1264.
+CamCraftLabs#1212, CamCraftLabs#1250, CamCraftLabs#1253, CamCraftLabs#1262, CamCraftLabs#1264 and
+CamCraftLabs#1273.
+
+CamCraftLabs#1273 has its own entry in the notes too, because it can make the picture show a hold that
+the rating does not offer: **Show jaws** plans with the plugin settings, and the rating puts the intent
+kept in the design on top of them. The entry on a refusal says that the button stops with an error,
+and that the panel does not show the reason.
 
 The update asks for approval again, for six more SolidCraft commands: `file.export`, `solid.box`,
 `solid.combine`, `solid.move`, `solid.remove` and `appearance.assign`.
 
 **Not as the fragment said.** The fragment of CamCraftLabs#1085 says that Moldability and Make
 Parametric see the part alone. That is so on `main`, but not in their published versions, 0.3.8 and
-0.2.0, which know nothing of the `Fixture:` bodies. So the notes tell the user to undo the jaws before
+0.2.0, which know nothing of the `Fixture: ` bodies. So the notes tell the user to undo the jaws before
 they use these plugins, and also before a fix of this plugin (CamCraftLabs#1250).
 
 **Dropped.** From the notes: the texts in more languages (CamCraftLabs#1106), because SolidCraft does
