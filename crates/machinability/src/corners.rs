@@ -1,14 +1,13 @@
-//! Inside corners: zero radius, radius below the smallest tool, and radius too deep for its tool.
+//! Sharp inside corners: zero radius. The rounded ones are in radii.rs.
 //! Provenance: a rotating tool leaves its own radius in an inside corner (machining texts, rules.json);
 //! the geometry is our own.
 
 use crate::access::Access;
 use crate::brep::{Brep, Face, edge_dir, edge_len};
-use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
-use crate::text::{f1, f2, faces_near, tr};
+use crate::text::{f1, tr};
 
 /// Sharp inside corners: a concave edge between two planes that runs along a tool axis,
 /// with the void closed on at least three sides across that axis.
@@ -109,73 +108,4 @@ pub(crate) fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
             .map(|(_, c)| c)
     };
     near(b).is_some_and(|c| dot(sub(c, mid), a.normal) > 1e-6)
-}
-
-/// Inside radii (arcs that do not go round) against the smallest tool and the depth.
-/// Arcs of one radius that lie close together (the corners at one end of a slot) are one finding.
-pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
-    let mut clusters: Vec<Vec<CylGroup>> = Vec::new();
-    for g in cyl::groups(brep).into_iter().filter(|g| !g.is_hole()) {
-        let near = |c: &Vec<CylGroup>| {
-            c.iter().any(|o| {
-                (o.radius - g.radius).abs() < 1e-3
-                    // The reach is a heuristic cut, and two corners that lie exactly on it
-                    // (the snap-root parts: 3.0 mm apart at r 0.5) stay two findings, not one:
-                    // a turn of the part moves the distance by a rounding error, so a distance
-                    // at the cut, within that error, does not cluster (CamCraftLabs#1255).
-                    && len(sub(o.centre, g.centre)) < 4.0 * g.radius + 1.0 - 1e-9
-            })
-        };
-        match clusters.iter_mut().find(|c| near(c)) {
-            Some(c) => c.push(g),
-            None => clusters.push(vec![g]),
-        }
-    }
-    let mut out = Vec::new();
-    for c in &clusters {
-        let Some(g) = c.first() else { continue };
-        let at = g.centre;
-        let ids: Vec<usize> = c.iter().flat_map(|g| g.faces.clone()).collect();
-        let list: Vec<String> = ids.iter().map(usize::to_string).collect();
-        let place = faces_near(&list.join(", "), &p3(at));
-        let depth = c.iter().map(|g| g.depth).fold(0.0, f64::max);
-        if g.radius < s.tool_min_radius - 1e-6 {
-            out.push(hit(
-                rules,
-                HitSpec {
-                    rule: "MACH-SMALL-RADIUS",
-                    severity: None,
-                    what: tr!("corner.small.what", r = f2(g.radius)),
-                    detail: place.clone(),
-                    measure: Some((
-                        tr!("corner.small.measure", r = f2(g.radius)),
-                        tr!("corner.small.limit", r = s.tool_min_radius),
-                    )),
-                    extra: String::new(),
-                    faces: ids.clone(),
-                    at,
-                },
-            ));
-        }
-        let ratio = depth / (2.0 * g.radius);
-        if ratio > s.max_depth_ratio {
-            out.push(hit(
-                rules,
-                HitSpec {
-                    rule: "MACH-DEEP-RADIUS",
-                    severity: None,
-                    what: tr!("corner.deep.what", r = f2(g.radius), depth = f1(depth)),
-                    detail: place,
-                    measure: Some((
-                        tr!("corner.deep.measure", ratio = f1(ratio)),
-                        format!("{} x", s.max_depth_ratio),
-                    )),
-                    extra: tr!("corner.deep.why", d = f1(2.0 * g.radius), depth = f1(depth)),
-                    faces: ids,
-                    at,
-                },
-            ));
-        }
-    }
-    out
 }

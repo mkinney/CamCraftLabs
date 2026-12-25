@@ -6,9 +6,11 @@
 use crate::engage::{self, Length};
 use crate::geom::V;
 use crate::material::Material;
-use crate::rules::{Hit, HitSpec, Rules, hit};
+use crate::rules::{Hit, Rules};
 use crate::settings::ThreadSpec;
 use crate::taproom;
+pub use crate::tapstyle::Place;
+use crate::tapstyle::{self, Out};
 use crate::text::{f1, f2, tr};
 use findings::Severity;
 use serde::Deserialize;
@@ -250,58 +252,13 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
     ))
 }
 
-/// Where a thread is, and what named it (the settings, a hole feature, a tap drill match).
-pub struct Place<'a> {
-    pub at: V,
-    pub faces: &'a [usize],
-    pub from: &'a str,
-}
-
-impl Place<'_> {
-    /// `thread M6x1 (named in the settings)`.
-    pub(crate) fn text(&self, spec: &ThreadSpec) -> String {
-        tr!("thread.at", thread = spec.spec, from = self.from)
-    }
-}
-
-struct Out<'a> {
-    rules: &'a Rules,
-    spec: &'a ThreadSpec,
-    tool: String,
-    place: Place<'a>,
-    hits: Vec<Hit>,
-}
-
-impl Out<'_> {
-    fn add(
-        &mut self,
-        severity: Severity,
-        what: String,
-        measure: Option<(String, String)>,
-        why: String,
-    ) {
-        self.hits.push(hit(
-            self.rules,
-            HitSpec {
-                rule: "MACH-THREAD",
-                severity: Some(severity),
-                what: format!("{}: {what}", self.spec.spec),
-                detail: self.place.text(self.spec),
-                measure,
-                extra: tr!("thread.extra", why = why, tool = self.tool),
-                faces: self.place.faces.to_vec(),
-                at: self.place.at,
-            },
-        ));
-    }
-}
-
 /// The findings of one thread named in the settings, in a part of this material.
 pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Vec<Hit>, String> {
     let place = Place {
         at,
         faces: &[],
         from: &tr!("thread.from_settings"),
+        could_go_through: false,
     };
     check_at(rules, spec, Length::Given(spec.depth), m, place)
 }
@@ -324,6 +281,7 @@ pub fn check_at(
         rules,
         spec,
         tool,
+        style: tapstyle::advice(&t, spec.hole_depth.is_some(), m),
         place,
         hits: Vec::new(),
     };
