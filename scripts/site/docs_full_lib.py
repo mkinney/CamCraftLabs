@@ -77,6 +77,16 @@ class FullPage:
         return self.project.official(self.path)
 
 
+def guide_title(n: int) -> str:
+    """The name of the guide on the home page, /docs/ and /docs/guide/; N: how many languages it has."""
+    return f"The CamCraft guide in {n} language{'' if n == 1 else 's'}"
+
+
+def languages(root: Path) -> list[str]:
+    """The languages that have a page under pilot/docs-full, in the order of dl.LANGS."""
+    return [lang for lang in dl.LANGS if any((root / SOURCE / lang).glob("*/*/**/*.md"))]
+
+
 def url_path(part: str, path: str, front: dict | None = None) -> str:
     """The address of a page below the root of its part, as Zola makes it (`guide/set-up/` for
     `guide/set-up/_index.md`, `guide/set-up/tools/` for `guide/set-up/tools.md`); "" for the root section."""

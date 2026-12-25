@@ -1,0 +1,15 @@
+{
+  "note": "CamCraftLabs#1285 test part: the block with the pocket, leaning 45 degrees, for a 3+2 machine.",
+  "commands": [
+    {"command": "solid.box", "params": {"corner": [-30, -20, 0], "length": "60 mm", "width": "40 mm", "height": "20 mm", "body_name": "Block"}},
+    {"command": "solid.box", "params": {"corner": [-10, -10, 12], "length": "20 mm", "width": "20 mm", "height": "8 mm", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.move", "params": {"bodies": ["Block"], "axis": [1, 0, 0], "angle": "45 deg", "origin": [0, 0, 0]}}
+  ],
+  "square": [
+    {"command": "solid.box", "params": {"corner": [-9.95, -9.95, 12], "length": "19.9 mm", "width": "19.9 mm", "height": "16 mm", "body_name": "Key", "operation": "new"}},
+    {"command": "solid.move", "params": {"bodies": ["Key"], "axis": [1, 0, 0], "angle": "45 deg", "origin": [0, 0, 0]}}
+  ],
+  "up": [0, -0.7071067811865476, 0.7071067811865476],
+  "arguments": ["--directions", "3+2"],
+  "relieved": {"diagonal": 4, "side": 4}
+}

@@ -298,7 +298,10 @@ async function main() {
       fixShown: !document.getElementById("fix").hidden,
       buttons: document.querySelectorAll("#findings .fixes button").length,
       cards: [...document.querySelectorAll("#findings > li")].map((li) => Number(li.dataset.places)),
+      relief: [...document.querySelectorAll("#findings .fix-text li")].filter((li) => li.textContent.includes("corner relief")).length,
     }))()`);
+    // The corner relief is text beside the button, in its two shapes (CamCraftLabs#1285).
+    assert.equal(offered.relief, 2, `the corner relief is explained: ${JSON.stringify(offered)}`);
     // The 4 equal corners are one card (CamCraftLabs#263) whose button fixes all of them.
     assert.ok(offered.fixShown && offered.buttons >= 1, `Apply fix is offered: ${JSON.stringify(offered)}`);
     assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);

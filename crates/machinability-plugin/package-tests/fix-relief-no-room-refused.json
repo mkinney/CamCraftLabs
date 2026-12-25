@@ -1,0 +1,24 @@
+{
+  "entry": "fix",
+  "description": "CamCraftLabs#1285: two reliefs of R9.9 to one side do not fit a 20 mm wall: nothing changes, and the reply names each corner with the largest radius that fits.",
+  "design": "sharp_corner.sc",
+  "params": {
+    "shape": "side",
+    "radius": 9.9
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "applied": false,
+        "corners": 0,
+        "chosen": 4
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 44800
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#1285: one corner of the pocket is relieved to one side: a half round of R3.9 in one wall, 8 mm deep (44800 mm^3 less 8 x pi x 3.9^2 / 2); the other three corners stay sharp.",
+  "design": "sharp_corner.sc",
+  "params": {
+    "action": "relieve-side",
+    "finding": 1
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "applied": true,
+        "shape": "side",
+        "corners": 1,
+        "sharp_corners_left": 3
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 44608.865502955596
+      }
+    },
+    "tolerance": 1e-05
+  }
+}
