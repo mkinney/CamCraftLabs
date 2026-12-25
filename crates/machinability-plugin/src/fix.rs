@@ -24,9 +24,10 @@ pub struct Plan {
     pub brep: Brep,
 }
 
-/// The parameters of the one `solid.fillet` command that rounds `targets`.
-pub fn fillet(targets: &[Target], radius: f64) -> Value {
-    fix::solidcraft_script(targets, radius)["commands"][0]["params"].clone()
+/// The parameters of the one `solid.fillet` command that rounds `targets` of the part `body`.
+pub fn fillet(targets: &[Target], radius: f64, body: &str) -> Value {
+    let script = fix::solidcraft_script(targets, radius);
+    crate::onbody::on_body("solid.fillet", &script["commands"][0]["params"], body)
 }
 
 fn positive(params: &Value, key: &str) -> Result<Option<usize>, String> {
