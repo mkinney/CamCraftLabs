@@ -326,7 +326,7 @@ pub(crate) fn round_stock(
 
 /// Nothing of the part lies in a hole or over its ends: a screw goes in and through. Two blind holes
 /// from both sides on one line are read as one hole, with the wall between them inside it.
-fn clear(mesh: &Mesh, g: &CylGroup) -> bool {
+pub(crate) fn clear(mesh: &Mesh, g: &CylGroup) -> bool {
     let axis = unit(g.axis);
     let (u, v) = square_to(axis);
     let far = len(sub(mesh.hi, mesh.lo)) + 1.0;
