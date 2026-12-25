@@ -207,7 +207,9 @@ Where the jaws sit: plain jaws, and V jaws on a standing bar, end level with the
 
 The plugin never cuts the part: when the jaws would overlap it, the call refuses with the depth and the number of faces it would cut into, and the design stays as it was. It also refuses, with the reason, when the design holds no part, when the setup's ways to hold have no pair of jaws (for example a setup that machines its own sides), when the part has no face pair the jaws could close on, when step jaws would need a part narrower than twice the depth of the step (12.7 mm), when the V jaws meet a part that is not round stock or a bar too thin or too thick for them, when the faces are further apart than the vise of the settings opens, or when the jaws would touch less of the height than the grip of the settings. The status line then says what was drawn: "plain jaws drawn on top, covering faces 1, 3; grip 20 mm high, 60 mm long."
 
-The rating and the check that follows a press ignore the `Fixture:` bodies: drawing the jaws does not mark the rating out of date, the fixes work on the part alone (CamCraftLabs#1250), and Moldability and Make Parametric still see the part alone.
+The rating and the check that follows a press ignore the bodies whose name begins with `Fixture: `, with the space: drawing the jaws does not mark the rating out of date, and the fixes work on the part alone (CamCraftLabs#1250). Moldability and Make Parametric see the part alone only in versions after Moldability 0.3.8 and Make Parametric 0.2.0. Those two versions and older ones count the jaws as part of the design, so undo the jaws before you use them.
+
+**Show jaws** uses the plugin settings, not the intent kept in the design, which the rating uses. With an intent in the design, the jaws can belong to a setup that the panel does not list (CamCraftLabs#1273).
 
 ### Log
 

@@ -221,7 +221,7 @@ pub fn widen(
         .get(floor)
         .ok_or_else(|| tr!("fix.widen.no_floor", n = number))?;
     let d = unit(f.normal);
-    let (_, width, depth, probe) = crate::walls::across(mesh, mark.at, d)
+    let (_, width, depth, probe) = crate::walls::across(brep.frame(), mesh, mark.at, d)
         .ok_or_else(|| tr!("fix.widen.no_walls", n = number))?;
     let c = cutter_for(width, depth, s.max_depth_ratio).ok_or_else(|| {
         tr!(
