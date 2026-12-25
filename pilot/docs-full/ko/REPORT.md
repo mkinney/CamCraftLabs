@@ -3,7 +3,7 @@
 
 **Machine translation, not natively reviewed.** Made by Claude agents; a native reader comes after.
 
-- Source: NeoTech/Camcraft `97e7fdadf5`, `docs/user-guide` and `site/content`.
+- Source: NeoTech/Camcraft `e2ef5d822b`, `docs/user-guide` and `site/content`.
 - Memory: `pilot/docs-full/memory/ko` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/ko/user-guide` and `pilot/docs-full/ko/site` (`build --target labs`).
 
@@ -15,36 +15,32 @@
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
 
-Third meaning read: yes. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 2 class A in 107 warning segments (1.87 in 100).
+Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 0 class A in 65 warning segments (0.00 in 100).
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 1 | 1 | 0 | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 |
-| site/content | 106 | 106 | 0 | 3 / 1 (4) | 2 / 0 (2) | 0 / 0 (0) | 0 / 4 |
+| docs/user-guide | 1 | 1 | 0 | 0 / 0 (0) | 0 / 0 (0) | not run | 0 / 0 |
+| site/content | 64 | 64 | 0 | 0 / 0 (0) | 0 / 1 (1) | not run | 0 / 1 |
 
 ## Glossary flags kept, with the reason
 
-- `site/content` c359cb21fd25ca01: "post that tool as its own program" is the verb (to output the G-code), not the post-processor itself; "포스트 처리" says this correctly. (other sense: post)
-- `site/content` 8aa7afdb01530c2a: "cuts a longer step short" is an idiom for limiting the step length, not a cutting action; 짧게 줄입니다 says this correctly. (other sense: cut)
-- `site/content` 345e1c2066069800: "Undercut" occurs only in the operation name Slot Undercut, which stays in English; the text does not use the shop term by itself. (other sense: undercut)
-- `site/content` 2aa76d08b931e040: 'round' is the adjective (circular) in 'round bar' and 'round sides'; 환봉 and 둥근 옆면 are correct, while 둥글기 means a convex edge fillet, which the bar does not have. (other sense: round)
+- `site/content` 5b4707d5cef06814: "Cut" occurs only in "Cut Z", the name of an app field that stays in English; the segment has no other "cut" to translate. (other sense: cut)
 
 ## Check
 
-- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 752 uses, 683 ok, 69 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 10593 uses, 9639 ok, 950 other sense, 4 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 786 uses, 715 ok, 69 other sense, 2 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 10865 uses, 9845 ok, 941 other sense, 79 violations.
 
 ## Time and tokens
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| draft | 6 | 24 | 180633 | 170867 | 42765 | 1.17 | 4 |
-| glossary | 3 | 12 | 17243 | 40790 | 915 | 0.16 | 0 |
-| read1 | 6 | 24 | 131457 | 155117 | 7871 | 1.24 | 1 |
-| read2 | 6 | 24 | 121718 | 163827 | 6816 | 1.14 | 1 |
-| read4 | 6 | 24 | 120745 | 163873 | 5826 | 1.12 | 1 |
-| retry | 3 | 12 | 24588 | 48154 | 2954 | 0.13 | 0 |
+| draft | 4 | 16 | 110771 | 104765 | 21229 | 0.67 | 2 |
+| glossary | 1 | 4 | 5266 | 13117 | 303 | 0.05 | 0 |
+| read1 | 4 | 16 | 74868 | 87186 | 2937 | 0.68 | 1 |
+| read2 | 4 | 16 | 66997 | 95883 | 3762 | 0.63 | 1 |
+| retry | 1 | 4 | 7936 | 16263 | 513 | 0.04 | 0 |
 
-Wall time: 2026-12-24 12:56 PST to 2026-12-24 12:59 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-25 07:56 PST to 2026-12-25 07:58 PST. List price is what the tokens would cost on the API; the run used a subscription.

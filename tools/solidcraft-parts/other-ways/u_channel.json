@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#1296 test part 'u_channel': a U of 1.5 mm sheet, 50 mm wide, two round bends with an inside radius of 2 mm. Our own design. The K-factor 0.445 is the neutral axis that data/machinability/other-ways.json names.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "1.5 mm", "k_factor": 0.445, "bend_radius": "2 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "Contour"}},
+    {"command": "sketch.line", "params": {"points": [[0, -30], [0, 0], [47, 0], [47, -30]], "ids": ["c1", "c2", "c3"]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"type": "contour", "sketch": "Contour", "curves": ["c1", "c2", "c3"], "distance": 50, "orientation": "side1", "body_name": "Strip"}}
+  ]
+}

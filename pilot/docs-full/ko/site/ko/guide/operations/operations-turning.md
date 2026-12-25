@@ -15,7 +15,7 @@ aliases = ["guide/operations-turning/"]
 
 > **"밀턴(mill-turn)"의 두 가지 의미.**
 >
-> - **Mill-turn(라이브 툴링)**: 터릿의 구동 공구로 밀링도 하는 선반 또는 복합 선삭 센터이며, 보통 C축이 있고 Y축이 있는 경우도 있습니다. CamCraft에서 **Mill-turn**이라고 부르는 기계 종류가 이것입니다. 내장 `millturn.mch`(Multitasking 5-axis)과 리본의 **Mill-turning** 탭이 해당합니다.
+> - **Mill-turn(라이브 툴링)**: 터릿의 구동 공구로 밀링도 하는 선반 또는 복합 선삭 센터이며, 보통 C축이 있고 Y축이 있는 경우도 있습니다. CamCraft에서 **Mill-turn**이라고 부르는 기계 종류가 이것입니다. 내장 `millturn.mch`(Multitasking 5-axis)과 기계 유형 **Mill-turning**가 해당합니다.
 > - **밀링 머신에서의 선삭**: 밀링 머신을 선반으로 사용하는 것입니다. 부품은 밀링 스핀들에서 회전하고, 선반 공구는 테이블 위에 세워 고정하며, 각 공구에는 자체 공작물 좌표계 오프셋이 있습니다. 이 셋업 모드는 #2580의 연구에 따라 MCP를 통해 사용할 수 있습니다. 선삭과 중심 위치의 드릴(Drill) 작업은 허용하지만, 밀링과 교차 구멍 드릴 가공은 거부합니다. 전체 UI와 포스트 프로세서 출력 절차는 아직 제공되지 않습니다.
 >
 > 이 안내서에서 "밀턴"은 항상 라이브 툴링 방식을 뜻합니다.
@@ -339,4 +339,4 @@ Fanuc **G76** 포스트 프로세서 옵션을 사용하면 정삭 여유량과 
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

@@ -21,7 +21,7 @@
 | `--gpu-backend` | `dx12`, `metal`, `vulkan` 또는 `gl` | `CAMCRAFT_GPU_BACKEND` | 자동 | 이 그래픽 시스템을 먼저 시도합니다. |
 | `--gpu` | 어댑터 이름의 일부 | `CAMCRAFT_GPU` | 자동 | 이름에 이 텍스트가 포함된 그래픽 카드를 사용합니다. |
 | `--mcp-port` | 포트 번호 | `CAMCRAFT_MCP_PORT` | 꺼짐 | 이 로컬 포트에서 AI 에이전트용 MCP 서버를 엽니다. |
-| `--mcp-idle-timeout` | 정수 초(u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | 라이브 MCP 클라이언트와 인증된 UI 링크 클라이언트의 유휴 허용 시간입니다. `0`은 유휴 만료를 비활성화합니다. UI 링크 hello에는 여전히 자체 제한 시간인 오 초가 적용됩니다. |
+| `--mcp-idle-timeout` | 정수 초(u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | 라이브 MCP 클라이언트와 인증된 UI 링크 클라이언트의 유휴 허용 시간입니다. `0`은 유휴 만료와 세션 양보 제한을 비활성화합니다. 토큰이 없는 `--mcp-port` 세션은 30분(이 허용 시간이 더 길면 이 허용 시간)이 지난 후 다른 클라이언트가 연결하면 양보합니다. UI 링크 hello에는 여전히 자체 제한 시간인 오 초가 적용됩니다. |
 | `--no-activate` | 없음 | 없음 | 꺼짐 | 창을 표시하되 전경 창으로 만들지 않습니다. 포커스가 있는 창이 포커스를 그대로 유지합니다. |
 | `--minimized` | 없음 | 없음 | 꺼짐 | 창을 최소화한 상태로 시작합니다. 이 창은 포커스를 가져가지 않으며 다른 창을 가리지 않습니다. 이 옵션은 `--no-activate`도 함께 설정합니다. |
 | `--read-only` | 없음 | 없음 | 꺼짐 | 프로젝트 파일을 읽기 전용으로 엽니다. Save는 파일을 덮어쓰지 않고 Save As를 열어 사용자의 별도 사본을 저장합니다. 제목 표시줄에 읽기 전용이라고 표시됩니다. 변경은 허용됩니다. 모델 파일은 평소처럼 가져옵니다. |
@@ -40,4 +40,4 @@
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

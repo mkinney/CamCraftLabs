@@ -18,14 +18,17 @@ pub const PANEL: &str = "machinability";
 /// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
 /// directions, hardened, material, stock (the choice, then its sizes), tool_min_radius, travel
 /// (the machine picker, then the sizes of a machine entered by hand), verbose, vise_width (the
-/// vise the ways to hold check the part against, CamCraftLabs#1084). The dialog's
+/// vise the ways to hold check the part against, CamCraftLabs#1084). `own` and `prototype` (after
+/// material) are for another way to make the part (CamCraftLabs#1296). The dialog's
 /// `requirement` field (after material) is not a setting: it is kept in the design
 /// (requirement.rs), so it is not in this list.
-pub const FIELDS: [&str; 15] = [
+pub const FIELDS: [&str; 17] = [
     "material",
     "coolant",
     "directions",
     "hardened",
+    "own",
+    "prototype",
     "tool_min_radius",
     "stock",
     "stock_x",
@@ -104,6 +107,14 @@ fn number(params: &Value, key: &str) -> Result<Option<f64>, String> {
     }
 }
 
+fn flag(params: &Value, key: &str) -> Result<bool, String> {
+    match params.get(key) {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(b)) => Ok(*b),
+        Some(_) => Err(field_error(key, t("error.true_false"))),
+    }
+}
+
 /// A size of three fields (`<what>_x`, `_y`, `_z`): none when all three are 0 or left out, else
 /// each must be above 0 and at most 100000 mm, as on the page. `label` is the text id of its name.
 fn size(params: &Value, what: &str, label: &'static str) -> Result<Option<[f64; 3]>, String> {
@@ -175,11 +186,11 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         // so no prose lives in this file (the plugin's text test checks that).
         s.vise_width = machinability::settings::length("vise_width", x)?;
     }
-    match params.get("hardened") {
-        None | Some(Value::Null) => {}
-        Some(Value::Bool(b)) => s.hardened = *b,
-        Some(_) => return Err(field_error("hardened", t("error.true_false"))),
+    if let Some(own) = text("own") {
+        s.own = machinability::other_ways::parse_own(own).map_err(|e| field_error("own", &e))?;
     }
+    s.hardened = flag(params, "hardened")?;
+    s.prototype = flag(params, "prototype")?;
     Ok(s)
 }
 
@@ -315,6 +326,17 @@ pub fn rate_schema() -> Result<Value, String> {
         "hardened".into(),
         json!({"type": "boolean", "title": t("field.hardened"),
                "default": false}),
+    );
+    // Another way to make the part (CamCraftLabs#1296): what is there, and a first try.
+    props.insert(
+        "own".into(),
+        json!({"type": "string", "title": t("field.own"), "default": "",
+               "description": tf("field.own.help", &[
+                   ("words", &machinability::other_ways::OWN.join(", "))])}),
+    );
+    props.insert(
+        "prototype".into(),
+        json!({"type": "boolean", "title": t("field.prototype"), "default": false}),
     );
     props.insert(
         "verbose".into(),

@@ -11,7 +11,7 @@ aliases = ["guide/operations-probing/"]
 
 > 이 페이지는 기계 번역본입니다. 아직 원어민이 검토하지 않았습니다. 영어 페이지와 다른 부분이 있으면 영어 페이지가 맞습니다.
 
-이 페이지는 [작업](@/guide/operations/_index.md) 리본의 **Drilling** 그룹에 있는 **Probe**에 대한 참조 문서입니다. 탭 자체와 클릭으로 선택되는 대상은 해당 페이지를 참조하고, 거부가 일반적으로 무엇을 의미하는지는 [거부 메시지 읽기](@/guide/reference/refusals.md)를 참조하세요.
+이 페이지는 [작업](@/guide/operations/_index.md) 리본의 **Probe** 그룹에 있는 **Probe**에 대한 참조 문서입니다. 탭 자체와 클릭으로 선택되는 대상은 해당 페이지를 참조하고, 거부가 일반적으로 무엇을 의미하는지는 [거부 메시지 읽기](@/guide/reference/refusals.md)를 참조하십시오.
 
 길이 단위는 mm(인치 문서에서는 인치), 이송 속도는 mm/min(in/min)입니다.
 
@@ -81,4 +81,4 @@ Fanuc, Haas, Sinumerik, Mazak, Doosan DNM, Tormach 포스트 프로세서는 프
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-probing.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-probing.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

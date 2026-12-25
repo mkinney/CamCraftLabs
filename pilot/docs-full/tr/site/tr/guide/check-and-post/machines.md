@@ -17,7 +17,7 @@ Bir tezgah dosyası (`.mch`) bir **tür** bildirir: `mill`, `router`, `lathe`, `
 |---|---|---|---|
 | Freze | Frezeleme 2D, Frezeleme 3D, Delik delme, Çok eksenli | tüm frezeleme post işlemcileri | VMC 3-axis, Tilt-head 5-axis, Tormach, Carvera |
 | Router | Freze ile aynı operasyonlar, router seçenekleriyle | tüm frezeleme post işlemcileri | Tormach 24R, xsTECH, Sienci AltMill |
-| Torna | Tornalama, ayrıca eksenel Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (taslak) | 2 eksenli tornalama merkezi, Tormach 8L, 15L, 15LX |
+| Torna | Tornalama, ayrıca eksenel Drill | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D ve 801T, taslak), Centroid CNC12 Lathe (taslak), Doosan Puma Lathe (taslak) | 2 eksenli tornalama merkezi, Tormach 8L, 15L, 15LX |
 | Torna-freze (tahrikli aletler) | frezeleme ve tornalama | Heidenhain Klartext dışında tüm frezeleme ve torna post işlemcileri | Multitasking 5-axis |
 | Plazma | Yalnızca Plazma Profil | Tormach PathPilot Plasma | Tormach 1300PL |
 | Tel / dalma EDM | Tel Kontur (tel EDM); Dalma Yakma, Yan Yakma (dalma EDM) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (EDM verilerini tamamlayın), AGIECUT Classic 2S (şablon, yalnızca Agie Wire EDM (AgieVision) post işlemcisi için), G-EDM Wire EDM (şablon, G-EDM Wire EDM post işlemcisi için; kendi eksen hareket mesafelerinizi ve koşullarınızı girin), Brother HS-70A (eksen hareket mesafelerini girin; örnek koşulları değiştirin); dalma EDM için tezgah dosyasını siz sağlayın |
@@ -30,7 +30,7 @@ Seçici, bağlamanın tezgah türüne ait post işlemcileri listeler. Yüklenen 
 
 ## Freze
 
-Varsayılan türdür. Şerit, frezeleme bölümlerini (2D, 3D, Delik delme, Çok eksenli) gösterir. Dosyadaki döner eksenler, döner eksen ve çok eksenli operasyonların kilidini açar; bir eğilme yönü bildiren eksen (eğilebilen kafa veya trunnion) kesici aleti eğer, C tablası ise yalnızca parçayı döndürür. Tezgahın sağlayamayacağı bir eğme isteyen program adı belirtilerek reddedilir.
+Varsayılan türdür. Şerit, frezeleme gruplarını (2D, Drill, 3D, Probe) gösterir. Dosyadaki döner eksenler, döner eksen operasyonlarını ve çok eksenli operasyonları içeren Multi-axis grubunu ekler; bir eğilme yönü bildiren eksen (eğilebilen kafa veya trunnion) kesici aleti eğer, C tablası ise yalnızca parçayı döndürür. Tezgahın sağlayamayacağı bir eğme isteyen program adı belirtilerek reddedilir.
 
 3+2, sürekli 4 eksenli ve 5 eksenli işlerin kurulumu, hangi tezgah ve post işlemcilerin buna izin verdiği ve nelerin denetlendiği için [4 eksenli ve 5 eksenli işleme](@/guide/multi-axis/_index.md) sayfasına bakın.
 
@@ -56,6 +56,7 @@ Post işlemci, aşağıdaki kumanda ve takımlama ayarlarını tezgah dosyasınd
 
 - `controller.haas_control`, **Control generation** ayarı **From machine** olduğunda Haas post işlemcisi için `classic` veya `ngc` seçer. Haas VF-7 Classic şablonu `classic` seçer. Alan yoksa post işlemci NGC kullanır.
 - `controller.work_offset_max`, kumandanın son preset satırıdır. Post işlemci, numarası bu satırdan büyük olan bir iş parçası sıfır noktasını reddeder ve bağlamayı adıyla belirtir.
+- `general.pallet_changer` true veya false değerini alır. True, tezgahta iki paletli bir mekik sistemi bulunduğu anlamına gelir. Bu durumda LinuxCNC postu, farklı palet adları veren iki bölüm arasına, geri çekme hareketinden sonra ve yalnızca bu iki ad için M60 yazar. True veya false olmayan bir değer, adı belirtilerek reddedilir. Üçüncü bir palet adı veren veya yalnızca bazı bölümlerde palet adı veren bir program, adı belirtilerek reddedilir. Post, paleti program akışından okur.
 - `tooling.marking_head`, bir plazma, su jeti veya lazer tezgahının markalama kafasını bildirir: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` ve `dy`, dosyanın uzunluk birimiyle, markalama kafasının kesme kafasına göre konumudur. `on_code` ve `off_code`, 1 ile 999 arasındaki M kodu numaralarıdır. Kumandanın zaten kullandığı bir kod (M0-M9, M30, M60, M200-M213) reddedilir ve iletide adıyla belirtilir; birbirine eşit iki kod, sıfır ofset ve farklı bir tezgah türündeki markalama kafası da aynı şekilde reddedilir. Markalama kafasıyla markalayan bir Center Punch için bu blok gereklidir.
 - `tooling.max_tool_number`, alet tablosundaki en yüksek alet numarasıdır. Her post, daha yüksek bir alet numarasını programı yazmadan önce reddeder ve iletide o numarayı belirtir: "tool number ... is above the machine tool table maximum ..." (alet numarası, tezgahın alet tablosundaki en yüksek değerin üzerinde). Aleti yeniden numaralandırın veya kumandanın gerçek sınırını makine dosyasında belirtin. Sınır belirtmeyen bir tezgahta postun kendi kuralı geçerli kalır. Birlikte gelen Tormach PathPilot freze tezgahları 1000, PathPilot torna tezgahları ise 99 bildirir.
 - `tooling.d_number: "tool-number"`, Siemens 840D postunun T alet numarasına eşit bir D kesici kenarı yazmasını sağlar.
@@ -95,13 +96,13 @@ Kütüphane ayrıca **grblHAL** postuyla eşleştirilmiş **Sienci AltMill 2x4**
 
 ## Torna
 
-İş mili parçayı döndürür; X bir çaptır. Şerit, Delik Delme (eksenel Drill) ve Tornalama seçeneklerini gösterir. Torna tezgahında frezeleme operasyonları reddedilir; Drill ise yalnızca mil ekseni boyunca açılan delik taretin en basit deliği olduğu için kabul edilir: eksen dışındaki bir delik, adı belirtilerek reddedilir.
+İş mili parçayı döndürür; X bir çaptır. Şerit, Turning ve Drill (eksenel Drill) gruplarını gösterir. Torna tezgahında frezeleme operasyonları reddedilir; Drill ise yalnızca mil ekseni boyunca açılan delik taretin en basit deliği olduğu için kabul edilir: eksen dışındaki bir delik, adı belirtilerek reddedilir.
 
 Bir torna bağlaması, aynanın veya pensin anma azami değeri olan bir **iş parçası bağlama devir sınırı** belirtebilir. Sabit kesme hızında (G96), post edilen devir üst sınırı tezgahın, aletin ve iş parçası bağlamanın sınırlarından en düşük olanıdır. Sabit devirde (G97), sınırı aşan bir operasyon program denetim kapısında reddedilir; asla sessizce sınırlanmaz. Kızak strokları post edilen yol üzerinden değerlendirilir.
 
 Tormach 8L, 15L Slant-PRO ve 15LX Slant-PRO dosyaları rijit kılavuz çekmeyi belirtir (operatör el kitaplarından alınmıştır); bu nedenle Machines penceresi bunlar için **yes** gösterir. Görüntüleme alanında torna tezgahının mil ekseni soldan sağa uzanır ve çalışma hacmi bu eksen çevresinde bir silindirdir.
 
-Post işlemciler: Fanuc Lathe (torna tezgahı için varsayılan) ve Tormach PathPilot Lathe.
+Postlar: Fanuc Lathe (torna tezgahı için varsayılan), Tormach PathPilot Lathe ve Siemens Sinumerik Lathe (808D ve 801T, taslak — tezgaha sahip bir kullanıcı, satırda **supported** yazmadan önce bir boş kesim yapmalı ve bir **Machine support report** göndermelidir).
 
 Sık görülen ret mesajları: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` ve `<post> does not serve <machine>, a turning machine` (torna bağlamasında bir frezeleme post işlemcisi).
 
@@ -160,4 +161,4 @@ Operasyonlar post sırasında tezgaha göre değerlendirilir; bu yüzden bir ba�
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

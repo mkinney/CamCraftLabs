@@ -127,7 +127,9 @@ fn tool_def() -> Value {
                 "threads": { "type": "array", "items": { "type": "string" }, "description": t("mcp.input.threads") },
                 "bored_holes": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": t("mcp.input.bored_holes") },
                 "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] },
-                "hardened": { "type": "boolean", "description": t("mcp.input.hardened") }
+                "hardened": { "type": "boolean", "description": t("mcp.input.hardened") },
+                "own": { "type": "array", "items": { "type": "string", "enum": crate::other_ways::OWN }, "description": t("mcp.input.own") },
+                "prototype": { "type": "boolean", "description": t("mcp.input.prototype") }
             },
             "required": ["path"]
         }
@@ -308,6 +310,16 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         None | Some(Value::Null) => {}
         Some(Value::Bool(b)) => s.hardened = *b,
         Some(_) => return Err(t("mcp.hardened").into()),
+    }
+    if let Some(list) = args.get("own").filter(|v| !v.is_null()) {
+        let words = list.as_array().map(|a| a.iter().map(Value::as_str));
+        let words: Option<Vec<&str>> = words.and_then(Iterator::collect);
+        s.own = crate::other_ways::parse_own(&words.ok_or(t("mcp.own"))?.join(","))?;
+    }
+    match args.get("prototype") {
+        None | Some(Value::Null) => {}
+        Some(Value::Bool(b)) => s.prototype = *b,
+        Some(_) => return Err(t("mcp.prototype").into()),
     }
     Ok(s)
 }

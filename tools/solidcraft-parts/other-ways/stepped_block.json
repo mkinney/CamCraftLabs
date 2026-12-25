@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#1296 test part 'stepped_block': the look-alike of the post: a step so thick that the block is well used. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 100, "width": 60, "height": 20, "corner": [0, 0, 0], "name": "Base"}},
+    {"command": "solid.box", "params": {"length": 50, "width": 60, "height": 25, "corner": [0, 0, 20], "name": "Step", "operation": "join"}}
+  ]
+}
