@@ -73,6 +73,8 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `intent-edit` | Edit the machining intent | Opens **Set the machining intent** filled with the design's intent (Inspect tab as **Intent**, Plugins menu, **Edit intent** in the panel; see **Edit intent**) |
 | `tap-confirm` | Confirm threads | Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again (the **Confirm threads** button; see **Tapped holes**) |
 | `show-jaws` | Show jaws | Panel only: draws the vise jaws of the ways to hold round the part as `Fixture:` bodies, in one undo step; a second press replaces them (the **Show jaws** button; see **Show jaws**) |
+| `make-it` | Make it | Asks three questions about the use of the part, rates the design and makes one page that says how to make it (Plugins menu, a tool for agents; see **Make it**) |
+| `make-it-ask` | Ask for the Make it page | Panel only: opens the questions of **Make it** with the last answers (the **Make it** button) |
 
 SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed`, `set-intent` and `intent` too: `"model_group": false` only keeps their buttons out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
@@ -217,6 +219,10 @@ The rating and the check that follows a press ignore the bodies whose name begin
 
 **Show jaws** uses the settings of the rating: the intent kept in the design comes before the plugin settings, as for **Rate** (CamCraftLabs#1273).
 
+### Make it
+
+The **Make it** tab (CamCraftLabs#1295) says how to make a small part, one way, for a person who has never made one: [machinability-make-it.md](machinability-make-it.md) describes the page. The **Make it** button asks at most three questions (a heavy load, wet, something slides on it; **Not sure** is an answer), rates the design again and fills the tab, one row for each line. A click on a line opens its why and its source, and a second click closes it. The same page with the jaws drawn is written to `machinability-make-it.html` in the work folder: open it with a web browser and print it, on one side of Letter or A4. With no answer the material is the one of the settings or of the design's intent. A new rating empties the tab, so an old page never stands beside a changed part. A design with more than 150 faces is refused.
+
 ### Log
 
 The panel's **Log** tab lists the last 50 runs of **Rate**, the fixes and their buttons, newest first: the time (UTC), the entry, the bodies, the faces, the memory used of the limit, the seconds taken and the result or the error in plain words. **Save the log to a file** writes them, oldest first, to `machinability-log.txt` in the work folder, to attach to a bug report (SolidCraft gives a plugin no clipboard). A run that SolidCraft stops (out of memory or fuel, or cancelled) leaves no line: SolidCraft keeps a run's settings and files only when it ends well. A run that worked but whose line could not be stored stands as it is (a fix is not taken back); only SolidCraft's plugin log then has a line ("the … run worked but is not in the panel's Log tab"), not the panel's Log tab.
@@ -233,6 +239,7 @@ SolidCraft lists every entry of an installed plugin as a tool for agents and MCP
 | `machinability.fix` | `finding` (its number), `like`, `radius` | What changed, and the new rating under `rating` (see **Apply fix: round sharp inside corners**) |
 | `machinability.fix-finding` | `action` and `finding` or `near` | What changed, and the new rating under `rating` (see **Apply fix: holes and small radii**) |
 | `machinability.show-jaws` | Optional: `setup` (a setup's side) and `jaws` (`plain`, `step` or `v`) | `jaws` (the kind, the side, the faces covered, the grip's height and length, the bodies drawn) and `status` (see **Show jaws**) |
+| `machinability.make-it` | Optional: `load`, `wet`, `slide` (each `yes` or `no`) | The rating, the page under `make_it` (`machinability-worksheet/1`), and the name of the written file in `saved` (see **Make it**) |
 
 **The rating** (`rate`, and `rating` in a fix's reply) is the object of [rate.schema.json](schemas/machinability-plugin/rate.schema.json), `reply_format` 1: `score` (0 to 100), `verdict`, `setups` and `setup_directions`, `material`, `finding_count` and `findings`. Each finding has its `rule_id`, `severity`, `what`, the SolidCraft names of its `faces`, its point `at` (mm), its panel `row`, and `fix_calls`: the calls that fix it, ready to send, such as `{"entry": "fix", "params": {"finding": 3}}` for a sharp inside corner or `{"entry": "fix-finding", "params": {"action": "shorten", "finding": 5}}` for a deep hole. An empty `fix_calls` means no automatic fix; `fixes` says why for the hole and radius rules, and the web page's suggested changes are in the panel. `requirement` is the verdict of the design's pass/fail requirement (see **Pass/fail requirement**), and `intent` the settings used and where each came from. A field may be added without a new `reply_format`; one removed or renamed, or a changed type, raises it. CI checks every reply of the test parts against the schema (`tests/agent.rs`).
 

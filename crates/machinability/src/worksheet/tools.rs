@@ -64,6 +64,18 @@ pub fn end_mills(table: &Table, narrow: &[f64]) -> Result<Vec<f64>, f64> {
     })
 }
 
+/// What to say when the outline goes deeper than `most` diameters of the first end mill; none when
+/// it reaches.
+pub fn too_far(mills: &[f64], reach: f64, most: f64) -> Option<Line> {
+    let d = *mills.first()?;
+    (reach > most * d * 25.4).then(|| {
+        let tool = Tool::Mill(d).name();
+        let text = tr!("worksheet.too_far", reach = f0(reach.ceil()), tool = tool);
+        let most = f0(most);
+        Line::new(text, tr!("worksheet.too_far.why", most = most))
+    })
+}
+
 /// What a tool starts with.
 struct Start {
     rpm: f64,
@@ -124,13 +136,22 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
                 feed = feed.map(|f| f * DRY_FEED);
             }
             let found = feed.and_then(|ipr| start(table, a, r.drill_sfm, d, ipr));
-            let why = tr!("worksheet.drill.why", peck = f1(mm / 2.0));
-            (found, Some(&r.drill_source), why)
+            (
+                found,
+                Some(&r.drill_source),
+                t("worksheet.drill.why").into(),
+            )
         }
-        (Tool::Tap(_), _) => (None, None, t("worksheet.tap.why").into()),
+        (Tool::Tap(_), _) => (None, None, t("worksheet.step.tap.why").into()),
         _ => (None, None, t("worksheet.look_up.why").into()),
     };
     let flutes = row.map_or(0.0, |r| r.mill.flutes);
+    // Half of its size at a time: our own careful choice.
+    let peck = if let Tool::Drill(mm, _) = tool {
+        mm / 2.0
+    } else {
+        0.0
+    };
     let text = match (&found, tool) {
         (Some(s), Tool::Mill(_)) => tr!(
             "worksheet.mill.start",
@@ -143,6 +164,7 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
         (Some(s), _) => tr!(
             "worksheet.drill.start",
             tool = name,
+            peck = f1(peck),
             rpm = f0(s.rpm),
             mm = f0(s.feed * 25.4),
             inch = f1(s.feed)
@@ -151,7 +173,7 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
         (None, _) => tr!("worksheet.look_up", tool = name),
     };
     if let Some(s) = &found {
-        why = sentences(&[why, tr!("worksheet.start.why", full = f0(down(s.full)))]);
+        why = sentences(&[why, tr!("worksheet.values.why", full = f0(down(s.full)))]);
     }
     let long = match tool {
         Tool::Mill(d) if reach > LONG * d * 25.4 => tr!("worksheet.mill.long", reach = f0(reach)),
@@ -171,21 +193,32 @@ pub fn line(tool: &Tool, reach: f64, table: &Table, row: Option<&Row>, a: &Analy
     }
 }
 
-/// How deep the first layer may be: a quarter of the table's limit for a slot, or what to ask.
-pub fn layer(row: Option<&Row>, mills: &[f64]) -> Line {
-    let limit = row.and_then(|r| r.mill.slot_depth.zip(r.mill.slot_source.clone()));
-    let Some(((limit, source), d)) = limit.zip(mills.first()) else {
-        return Line {
-            text: t("worksheet.layer.ask").into(),
-            why: t("worksheet.layer.ask.why").into(),
-            ..Line::default()
-        };
-    };
-    let most = limit * d * 25.4;
-    Line {
-        text: tr!("worksheet.layer", first = f1(most / 4.0), most = f1(most)),
-        why: t("worksheet.layer.why").into(),
-        source: Some(source),
+/// How deep each layer is: a quarter of the table's limit for a slot. None when no source gives a
+/// limit; [`layer_ask`] then says what to look up.
+pub fn layer(row: Option<&Row>, mills: &[f64]) -> Option<Line> {
+    let mill = &row?.mill;
+    let most = mill.slot_depth? * mills.last()? * 25.4;
+    Some(Line {
+        text: tr!("worksheet.layer", first = f1(most / 4.0)),
+        why: tr!("worksheet.layer.why", most = f1(most)),
+        source: Some(mill.slot_source.clone()?),
         ..Line::default()
+    })
+}
+
+/// What stands in for [`layer`] when no source gives a limit.
+pub fn layer_ask() -> Line {
+    Line::new(t("worksheet.layer.ask"), t("worksheet.layer.ask.why"))
+}
+
+/// What the numbers want of the coolant: some materials are not cut without it, and the drill feeds
+/// are for coolant that runs unless the settings say otherwise.
+pub fn coolant(tools: &[Tool], a: &Analysis, row: Option<&Row>) -> Option<Line> {
+    if row.is_some_and(|r| r.coolant_only) {
+        let why = t("worksheet.coolant.only.why");
+        return Some(Line::new(t("worksheet.coolant.only"), why));
     }
+    let drills = tools.iter().any(|t| matches!(t, Tool::Drill(..)));
+    let line = || Line::new(t("worksheet.coolant"), t("worksheet.coolant.why"));
+    (drills && a.coolant == Coolant::Flood).then(line)
 }

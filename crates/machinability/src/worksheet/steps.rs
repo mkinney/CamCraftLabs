@@ -3,15 +3,26 @@
 //! Provenance: our own wording and order, general shop practice; it promises no hold.
 
 use super::Line;
-use super::features::{Features, Holes};
+use super::features::Features;
 use super::route::{Clamp, Kind};
 use super::stock::{CLEAR, Stock};
 use super::tools::{Tool, size};
+use crate::geom::V;
+use crate::holdways::SOFT_JAWS;
 use crate::settings::Settings;
-use crate::text::{f0, f1, t, tr};
+use crate::text::{f0, f1, sentences, t, tr};
 
 /// How far the outline goes below the part into the rest of the block, mm. Our own choice.
 pub const BELOW: f64 = 0.5;
+/// The most that may come off the top before the tool gets too near to the jaws, mm: with it the
+/// outline still ends more than 1 mm above them.
+const SKIM_MOST: f64 = 1.0;
+/// The point of a common drill (118 degrees) is this share of its size long: 0.5 / tan(59 degrees).
+const POINT: f64 = 0.3;
+/// The tip of a drill goes this much farther than its point needs, mm. Our own choice.
+const PAST: f64 = 1.0;
+/// The jaws touch little of the part under this share of its length. Our own choice.
+const EVEN: f64 = 0.6;
 
 /// The end mills of the part: the first for most of it, the last for the narrow places.
 pub struct Mills {
@@ -58,59 +69,118 @@ fn line(text: String, why: &'static str) -> Line {
     }
 }
 
-/// How the part is held in `c`. `None` in the second place: no hold is known.
-pub fn hold(c: &Clamp, stock: &Stock, s: &Settings) -> (Line, bool) {
-    if c.kind == Kind::First {
-        let (width, grip) = (f1(stock.width), f0((stock.foot - CLEAR).floor()));
-        if stock.width > s.vise_width + 1e-6 {
-            let vise = f1(s.vise_width);
-            let text = tr!("worksheet.hold.wide", width = width, vise = vise);
-            return (line(text, "worksheet.hold.wide.why"), false);
-        }
-        let text = tr!(
-            "worksheet.hold.block",
-            side = c.setup.side,
-            width = width,
-            grip = grip,
-            clear = CLEAR
-        );
-        return (line(text, "worksheet.hold.block.why"), true);
+/// What the steps count from: the block, the size of the part along x, y and z, and what the first
+/// clamping cut.
+pub struct Part<'a> {
+    pub stock: &'a Stock,
+    pub size: V,
+    /// The first clamping cut a pocket, which is down when the part is turned over.
+    pub pocket: bool,
+    /// The part is turned once more after the second clamping.
+    pub more: bool,
+}
+
+impl Part<'_> {
+    /// How high the part stands along `d`, and its two other sizes.
+    fn stands(&self, d: V) -> (f64, [f64; 2]) {
+        let k = (0..3).find(|&k| d[k].abs() > 0.5).unwrap_or(2);
+        (
+            self.size[k],
+            [self.size[(k + 1) % 3], self.size[(k + 2) % 3]],
+        )
     }
-    let turned = match c.kind {
-        Kind::Turn => t("worksheet.hold.turn").to_string(),
-        _ => tr!("worksheet.hold.side", side = c.setup.side),
+}
+
+fn first_hold(c: &Clamp, stock: &Stock, s: &Settings) -> (Line, bool) {
+    let width = f1(stock.width);
+    if stock.width > s.vise_width + 1e-6 {
+        let vise = f1(s.vise_width);
+        let text = tr!("worksheet.hold.wide", width = width, vise = vise);
+        return (line(text, "worksheet.hold.wide.why"), false);
+    }
+    let text = tr!(
+        "worksheet.hold.block",
+        side = c.setup.side,
+        width = width,
+        grip = f0((stock.foot - CLEAR).floor())
+    );
+    let why = tr!("worksheet.hold.block.why", clear = CLEAR);
+    (Line::new(text, why), true)
+}
+
+/// How the part is held in `c`. False in the second place: no hold is known.
+pub fn hold(c: &Clamp, part: &Part, s: &Settings) -> (Line, bool) {
+    if c.kind == Kind::First {
+        return first_hold(c, part.stock, s);
+    }
+    let turned = if c.kind == Kind::Turn {
+        t("worksheet.hold.turn").to_string()
+    } else {
+        let (_, [a, b]) = part.stands(c.setup.direction);
+        let (a, b) = (size(a.max(b)), size(a.min(b)));
+        tr!("worksheet.hold.side", side = c.setup.side, a = a, b = b)
     };
     let Some(w) = &c.way else {
         let text = tr!("worksheet.hold.none", turned = turned);
         return (line(text, "worksheet.hold.none.why"), false);
     };
-    let text = match &c.jaws {
-        Some(j) => {
-            let id = if c.kind == Kind::Turn {
-                "worksheet.hold.jaws_low"
-            } else {
-                "worksheet.hold.jaws"
-            };
-            let grip = f0(j.grip_height.floor());
-            tr!(
-                id,
-                turned = turned,
-                way = w.name,
-                grip = grip,
-                clear = CLEAR
-            )
+    let mut why = vec![tr!(
+        "worksheet.hold.why",
+        reason = w.reason,
+        watch = w.watch
+    )];
+    let mut text = Vec::new();
+    if c.kind == Kind::Turn && part.more {
+        text.push(t("worksheet.hold.mark").to_string());
+    }
+    let (way, clear) = (&w.name, CLEAR);
+    if let Some(j) = &c.jaws {
+        let grip = size((j.grip_height * 10.0).floor() / 10.0);
+        text.push(if c.kind == Kind::Turn {
+            let id = "worksheet.hold.jaws_low";
+            tr!(id, turned = turned, way = way, grip = grip, clear = clear)
+        } else {
+            let id = "worksheet.hold.jaws";
+            tr!(id, turned = turned, way = way, grip = grip)
+        });
+        let along: f64 = (0..3).map(|k| j.along()[k].abs() * part.size[k]).sum();
+        if j.grip_length < EVEN * along {
+            text.push(tr!("worksheet.hold.even", n = f0(j.grip_length.floor())));
         }
-        None => tr!("worksheet.hold.way", turned = turned, way = w.name),
-    };
-    let mut out = line(text, "worksheet.hold.block.why");
-    out.why = tr!("worksheet.hold.watch", reason = w.reason, watch = w.watch);
-    (out, true)
+        if c.kind == Kind::Turn && part.pocket {
+            text.push(t("worksheet.hold.pocket").into());
+        }
+        why.push(t("worksheet.hold.strip").into());
+    } else {
+        let id = "worksheet.hold.other";
+        text.push(tr!(id, turned = turned, way = way, clear = clear));
+    }
+    (Line::new(sentences(&text), sentences(&why)), true)
+}
+
+/// What to have or to know before the first cut: no surprise comes in the middle of the job.
+pub fn start(clamps: &[Clamp], layer: Option<Line>) -> Vec<Line> {
+    let mut out = vec![
+        line(
+            t("worksheet.start.program").into(),
+            "worksheet.start.program.why",
+        ),
+        line(t("worksheet.start.body").into(), "worksheet.start.body.why"),
+    ];
+    let soft = clamps.iter().filter_map(|c| c.way.as_ref());
+    if let Some(w) = soft.into_iter().find(|w| w.id == SOFT_JAWS) {
+        let why = tr!("worksheet.start.soft_jaws.why", reason = w.reason);
+        out.push(Line::new(t("worksheet.start.soft_jaws"), why));
+    }
+    out.extend(layer);
+    out
 }
 
 /// The steps of the clamping.
-pub fn steps(c: &Clamp, f: &Features, tall: f64, mills: &Mills, used: &mut Used) -> Vec<Line> {
+pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Used) -> Vec<Line> {
     let mut out = Vec::new();
     let Used { tools, threads } = used;
+    let (high, _) = part.stands(c.setup.direction);
     let mut take = |tool: Tool| {
         let name = tool.name();
         match tools.iter_mut().find(|t| t.name() == name) {
@@ -129,15 +199,20 @@ pub fn steps(c: &Clamp, f: &Features, tall: f64, mills: &Mills, used: &mut Used)
     match c.kind {
         Kind::First => {
             out.push(line(
-                tr!("worksheet.step.top", tool = tool),
+                tr!("worksheet.step.top", tool = tool, most = SKIM_MOST),
                 "worksheet.step.top.why",
             ));
-            let deep = f1(tall + BELOW);
+            let deep = f1(high + BELOW);
             let text = tr!("worksheet.step.outline", tool = tool, deep = deep);
             out.push(line(text, "worksheet.step.outline.why"));
         }
         Kind::Turn => {
-            let text = tr!("worksheet.step.foot", tool = tool, tall = size(tall));
+            let text = tr!(
+                "worksheet.step.foot",
+                high = f1(high + part.stock.foot),
+                tool = tool,
+                tall = size(high)
+            );
             out.push(line(text, "worksheet.step.foot.why"));
             out.extend(threads.drain(..).map(|thread| tap(thread, &mut take)));
         }
@@ -160,20 +235,20 @@ pub fn steps(c: &Clamp, f: &Features, tall: f64, mills: &Mills, used: &mut Used)
         out.push(line(text, "worksheet.step.spot.why"));
     }
     for h in drilled() {
-        let tool = take(Tool::Drill(h.diameter, h.depth));
+        take(Tool::Drill(h.diameter, h.depth));
         let (n, d) = (h.count, size(h.diameter));
+        let tip = f1(high + POINT * h.diameter + PAST);
         let text = match (h.through, c.kind) {
-            (true, Kind::First) => tr!("worksheet.step.drill.foot", n = n, d = d, tool = tool),
-            (true, _) => tr!("worksheet.step.drill.through", n = n, d = d, tool = tool),
+            (true, Kind::First) => tr!("worksheet.step.drill.first", n = n, d = d, tip = tip),
+            (true, _) => {
+                // Room for the point of the drill, and 2 mm more.
+                let free = f0((POINT * h.diameter + PAST + 2.0).ceil());
+                let id = "worksheet.step.drill.through";
+                tr!(id, n = n, d = d, tip = tip, free = free)
+            }
             (false, _) => {
                 let deep = size(h.depth);
-                tr!(
-                    "worksheet.step.drill.blind",
-                    n = n,
-                    d = d,
-                    tool = tool,
-                    deep = deep
-                )
+                tr!("worksheet.step.drill.blind", n = n, d = d, deep = deep)
             }
         };
         out.push(line(text, "worksheet.step.drill.why"));
@@ -235,8 +310,10 @@ pub fn check(clamps: &[Clamp], all: &[Features], plan: [f64; 2], tall: f64) -> V
         out.push(line(text, "worksheet.check.why"));
     }
     let mut seen: Vec<String> = Vec::new();
-    for h in all.iter().flat_map(|f| &f.holes) {
-        let d = hole(h);
+    // No screw goes into a hole that waits for its thread.
+    let holes = all.iter().flat_map(|f| &f.holes);
+    for h in holes.filter(|h| h.thread.is_none()) {
+        let d = size(h.diameter);
         if !seen.contains(&d) {
             seen.push(d);
         }
@@ -250,8 +327,4 @@ pub fn check(clamps: &[Clamp], all: &[Features], plan: [f64; 2], tall: f64) -> V
         out.push(line(text, "worksheet.check.why"));
     }
     out
-}
-
-fn hole(h: &Holes) -> String {
-    tr!("worksheet.check.hole", d = size(h.diameter))
 }

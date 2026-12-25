@@ -5,7 +5,7 @@
 //! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`:
 //! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
-//! (`clicks.rs`), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
+//! (`clicks.rs`), the Make it page (`make_it.rs`, #1295), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
@@ -198,13 +198,19 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
     Ok(json!({key: false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
+/// What a rating makes beside its reply: the shop report, and the settings it used.
+struct Made {
+    report: String,
+    settings: machinability::Settings,
+}
+
 /// `updated`: the status says to restart SolidCraft to finish the plugin's update (update.rs).
 fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
     rate_run(params, updated).map(|(reply, _)| reply)
 }
 
-/// Rates the design, draws the panel and keeps the rating; gives the reply and the shop report.
-fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginError> {
+/// Rates the design, draws the panel and keeps the rating; gives the reply and what else it made.
+fn rate_run(params: &Value, updated: bool) -> Result<(Value, Made), PluginError> {
     let values = if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
@@ -245,7 +251,10 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
     crate::requirement::add(&mut rated, requirement.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());
     drop(text);
-    let report = std::mem::take(&mut rated.report);
+    let made = Made {
+        report: std::mem::take(&mut rated.report),
+        settings: rated.settings.clone(),
+    };
     let now = token()?;
     tapped::keep(&now, &rated.analysis)?; // what Confirm threads confirms (#616)
     let mut saved = Saved {
@@ -274,7 +283,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
         );
     }
     reply["usage"] = used;
-    Ok((reply, report))
+    Ok((reply, made))
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -286,27 +295,6 @@ fn settings() -> Result<Value, PluginError> {
     let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
     forms::open("rate", &values.to_string())?;
     Ok(json!({"opened": "rate"}))
-}
-
-/// The `design.changed` listener (and the same check from the Plugins menu): when the design's
-/// shape is not the rated one, the panel says so; a new token with the same shape (a row click,
-/// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
-/// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
-/// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
-/// read-only command. It reads only its own small record (listen.rs, CamCraftLabs#384): the
-/// whole `ratings` would cost too much of its fixed fuel.
-fn changed(params: &Value) -> Result<Value, PluginError> {
-    let now = match options::event_design(params) {
-        Some(d) => d,
-        None => token()?,
-    };
-    let text = user_storage::get(crate::listen::KEY)?;
-    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
-    let (reply, text) = crate::listen::check(&state, &now, fingerprint);
-    if let Some(text) = text {
-        status(&text)?;
-    }
-    Ok(reply)
 }
 
 /// Notes which design the panel now shows, for the listener (listen.rs).
@@ -330,11 +318,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
             crate::jaws::ENTRY => show_jaws::show(&p),
+            crate::make_it::ENTRY => make_it::make(&p).map_err(FixFailed::from),
+            crate::make_it::ASK_ENTRY => make_it::ask().map_err(FixFailed::from),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
-            "changed" => changed(&p).map_err(FixFailed::from),
+            "changed" => changed::changed(&p).map_err(FixFailed::from),
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
             "intent" => intent::get().map_err(FixFailed::from),
             crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
@@ -385,9 +375,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 
 mod apply;
 mod apply_more;
+mod changed;
 mod clicks;
 mod intent;
 mod limits;
+mod make_it;
 mod panel;
 mod requirement;
 mod show_jaws;

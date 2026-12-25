@@ -25,6 +25,10 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         .ok_or_else(|| invalid("row", t("error.click_first")))?;
     // A row of a sentence (the clean part's "No problems found") names no faces: the click
     // changes nothing and is not an error (review of PR #352).
+    if let Some(n) = crate::make_it::line_of(row) {
+        // A line of the Make it page opens its why (CamCraftLabs#1295).
+        return super::make_it::open(n);
+    }
     if list::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
     }
@@ -143,8 +147,12 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
 /// **Export report** (CamCraftLabs#574): rates the design again, so the report is of the shape
 /// that is open, and writes the shop report to the work folder.
 pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
-    let (mut reply, report) = rate_run(params, false)?;
-    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, report.as_bytes())?;
+    let (mut reply, made) = rate_run(params, false)?;
+    files::write_file(
+        crate::WORK_GRANT,
+        crate::REPORT_FILE,
+        made.report.as_bytes(),
+    )?;
     status(&tf("status.saved_report", &[("file", &crate::REPORT_FILE)]))?;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)

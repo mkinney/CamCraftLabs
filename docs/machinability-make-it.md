@@ -1,0 +1,60 @@
+# The Make it page
+
+One proven way to make a small part, on one sheet of paper, for a person who has never made one (CamCraftLabs#1295). The [machinability tool](machinability.md) says what is wrong with a part. This page says how to make it: the material and the bar to buy, how to hold it, the steps in order with their tools, a careful first speed and feed, what to watch, the finish, and what to measure.
+
+It is advice from the shape of the part and from tables. It changes no score, and it promises neither that a part holds nor that a program is safe. The page says so itself.
+
+## Get the page
+
+- **In SolidCraft:** the **Make it** tab of the [plugin's panel](machinability-plugin.md#make-it). Press **Make it**, answer up to three questions, and the lines come into the tab. A click on a line opens its why. The page to print is `machinability-make-it.html` in the work folder; open it with a web browser.
+- **From the command line:** `machinability make part.step` prints the page as text, `--why` with the reason and the source of each line. `--format html > page.html` writes the page to print, and `--format json` the data (`schema` `machinability-worksheet/1`).
+
+The questions are `--load yes|no` (does it carry a heavy load?), `--wet yes|no` and `--slide yes|no` (does something slide on it?). With an answer the page picks the material from its short list. Without one it takes the material of the settings (`--material`). The options of `analyze` (machine, vise width, coolant ...) work here too.
+
+## What is on it
+
+| Part of the page | Where it comes from |
+|---|---|
+| Another way to make it | The advice of CamCraftLabs#1296, first, when it fits |
+| Material | At most three questions and a list of five: 6061, 1018, 304, acetal, brass. The bar is the next size of a seller's list that leaves enough to hold |
+| Before you start | The run in the air, glasses, the emergency stop, and what is still missing (soft jaws, a depth that no source gives) |
+| The clampings | The block in the vise, then the part turned over, then each other side that has something to cut; with a drawing of the jaws |
+| Tools | One end mill that fits every place, or a strong one and a small one, and the drills in order of use |
+| Watch out | At most three: what the material asks for, then the findings that cost most |
+| Finish | Deburr, then what suits the material and what it does to threads and fits |
+| Measure | What can still be corrected while the part is in the vise |
+
+The way is always the same: a block that is thicker than the part is held at its bottom, and the top, the whole outline, the pockets and the holes are cut in one clamping. Then the part is turned over, and the rest of the block is cut off. A thread is cut when its hole is open at both ends.
+
+## When it stops
+
+The page gives no steps, only what to solve first, when
+
+- the analysis has a finding that cannot be made or is unsafe,
+- no end mill of 1/8 to 1/2 inch fits the narrowest place,
+- the outline is deeper than 4 times the end mill (the setting for the depth ratio),
+- the block does not fit in the vise, or no hold is known for a clamping.
+
+## The numbers
+
+Each number is in `data/machinability/worksheet.json` with its public source and page. Where no page that we opened gives one, the page says what to look up:
+
+- **Speed and feed:** half of the speed of the source, and never faster than the machine of the settings.
+- **Depth of a layer:** a quarter of what the source allows in a slot. No source gives one for acetal, so the page says to look it up before the first cut.
+- **Bars:** no list was found for acetal and brass, so the page gives the least size of the block.
+- **Coolant:** the drill feeds are for coolant that runs; without it, 0.6 of them. Stainless steel is not cut without it.
+
+These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at most), 2.5 mm free above the jaws, at least 8 mm in the jaws, 3 mm more than the part in width and length, and 1 mm that a drill goes past its point.
+
+## The example parts
+
+`data/machinability/make-it/` has five simple, useful parts, made by `tools/solidcraft-parts/make-it/make.sh` with SolidCraft headless: a bracket, a spacer block, a soft jaw (make two for a pair), a knob, and a cover with a pocket. CI makes the page of each, prints it on Letter and on A4, and fails when one needs a second side; the PDFs are the `make-it-pages` artifact of the run.
+
+## Limits
+
+- A small part, held in a vise. Not a part with more than 150 faces in the plugin, not a round part on a lathe, not clamps on a table.
+- It does not know the condition of the machine, the real size of the bar, the force of the vise or the program.
+- It names the faces that it has no step for (rounds and slopes) and does not say how to cut them.
+- No translation was read by a native speaker yet.
+
+The code is `crates/machinability/src/worksheet/`. Decision: [decisions/1295-make-it.md](decisions/1295-make-it.md).

@@ -60,6 +60,9 @@ pub struct Model {
     /// The checks that ran (the analysis's `checks`), listed under a clean rating (CamCraftLabs#337).
     #[serde(default)]
     pub checks: Vec<String>,
+    /// The Make it page, once it was asked for (CamCraftLabs#1295); a new rating drops it.
+    #[serde(default)]
+    pub make_it: Option<crate::make_it::Tab>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -177,6 +180,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         rating: Vec::new(),
         fixes: Vec::new(),
         checks: a.checks.clone(),
+        make_it: None,
     }
 }
 

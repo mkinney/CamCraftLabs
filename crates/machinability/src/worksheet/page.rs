@@ -14,7 +14,7 @@ const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--m
 body{font-family:sans-serif;line-height:1.35;max-width:1000px;margin:1em auto;padding:0 1em;color:var(--text);background:var(--bg)}\
 h1{font-size:1.35em;margin:.2em 0}h2{font-size:1.05em;margin:0 0 .2em;border-bottom:2px solid var(--border)}\
 main{columns:2 26em;column-gap:1.6em}section{break-inside:avoid;margin:0 0 .9em}\
-section.unknown,section.fix_first{border:2px solid var(--bad);padding:.4em .6em}\
+section.start,section.fix_first{border:2px solid var(--bad);padding:.4em .6em}\
 .l{margin:.25em 0}.l.s{padding-left:1.7em;text-indent:-1.7em}.l.s>*{text-indent:0}.l b{display:inline-block;width:1.7em;text-indent:0}\
 details{margin:0 0 0 1.7em;color:var(--muted);font-size:.86em}summary{cursor:pointer}details p{margin:.2em 0;overflow-wrap:anywhere}\
 .pic svg{width:100%;height:auto;max-height:15em}.pic svg .mv-bg{fill:none}.pic svg .mv-line{stroke:var(--muted)}\

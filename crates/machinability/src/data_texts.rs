@@ -96,7 +96,7 @@ pub const HOLD_WAYS: DataTexts = DataTexts {
 pub const WORKSHEET: DataTexts = DataTexts {
     catalogs: CATALOGS,
     prefix: "machinability.worksheet",
-    shown: &["reason", "finish", "finish_effect"],
+    shown: &["reason", "care", "finish", "finish_effect"],
     not_shown: &[
         "note",
         "source",

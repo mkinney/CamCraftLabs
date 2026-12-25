@@ -149,7 +149,8 @@ fn the_panel_only_entries_say_so() {
             "fix-chamfer-edge",
             "fix-widen-slot",
             "tap-confirm",
-            "show-jaws"
+            "show-jaws",
+            "make-it-ask"
         ]
     );
 }

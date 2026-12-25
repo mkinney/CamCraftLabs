@@ -119,8 +119,11 @@ pub fn svg(brep: &Brep, mesh: &Mesh, c: &Clamp, stock: &Stock) -> Option<String>
     };
     let (lo, hi) = brep.bbox();
     let size = (0..3).map(|k| hi[k] - lo[k]).fold(1.0, f64::max);
+    // The back of a closed part is never seen; without it the page is less than half as long.
+    let (eye, _) = View::Iso.axes();
+    let seen = mesh.tris.iter().map(tri).filter(|t| dot(t.n, eye) > 0.0);
     let stood = Mesh {
-        tris: cut(mesh.tris.iter().map(tri), size / 12.0),
+        tris: cut(seen, size / 6.0),
         ..Mesh::default()
     };
     let scene = Scene {

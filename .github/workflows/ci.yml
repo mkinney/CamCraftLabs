@@ -342,6 +342,17 @@ jobs:
       # inside the report pictures switch with it, and the choice holds on the next page.
       - name: The machinability example pages follow the top bar theme in headless Chrome
         run: node crates/machinability-web/web/examples-theme-test.mjs target/site
+      # CamCraftLabs#1295: each example of the Make it page fits one printed side of Letter and of A4.
+      - name: The Make it pages of the example parts, printed on one side in headless Chrome
+        run: |
+          sh tools/solidcraft-parts/make-it/pages.sh "$RUNNER_TEMP/make-it"
+          node crates/machinability-web/web/make-it-print.mjs "$RUNNER_TEMP/make-it" "$RUNNER_TEMP/make-it-print"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: make-it-pages
+          path: ${{ runner.temp }}/make-it-print
+          if-no-files-found: ignore
       # CamCraftLabs#329: after a deploy, a visit and a normal reload show the new build under the
       # cache rules of scripts/site/htaccess (and, as controls, the old build with fixed names).
       - name: Cache rules in headless Chrome (a deploy is picked up without a hard reload)

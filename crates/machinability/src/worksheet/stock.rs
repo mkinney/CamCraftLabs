@@ -17,7 +17,7 @@ use serde::Serialize;
 /// (or a quarter of the part's height) sits in them; `SIDE` is there to cut off at both sides.
 pub const SKIM: f64 = 0.5;
 pub const CLEAR: f64 = 2.5;
-pub const HELD: f64 = 6.0;
+pub const HELD: f64 = 8.0;
 const SIDE: f64 = 3.0;
 
 /// The block that the part is cut from, in mm: `height` along the tool of the first clamping.
@@ -68,13 +68,15 @@ pub fn block(brep: &Brep, size: V, up: usize, bars: Option<&Bars>) -> Stock {
         }
     }
     let (height, width) = best.map_or((need.ceil(), narrow.ceil()), |(_, h, w)| (h, w));
+    let chips = 100.0 * (1.0 - brep.volume / (height * width * length)).clamp(0.0, 1.0);
+    let short = |x: f64| (x * 100.0).round() / 100.0;
     Stock {
-        height,
-        width,
+        height: short(height),
+        width: short(width),
         length,
         bar_in: best.map(|(b, _, _)| b),
-        chips_percent: 100.0 * (1.0 - brep.volume / (height * width * length)).clamp(0.0, 1.0),
-        foot: height - SKIM - tall,
+        chips_percent: short(chips),
+        foot: short(height - SKIM - tall),
     }
 }
 
@@ -118,7 +120,7 @@ pub fn lines((id, row): (&str, Option<&Row>), a: &Answers, s: &Stock) -> Result<
                 chips = f0(s.chips_percent)
             ),
             None => tr!(
-                "worksheet.stock.ask",
+                "worksheet.stock.block",
                 height = h,
                 width = w,
                 length = l,

@@ -1,0 +1,6 @@
+{
+  "entry": "make-it-ask",
+  "description": "The Make it button (CamCraftLabs#1295) opens the three questions with the last answers; a program gets SolidCraft's refusal instead of a window.",
+  "params": {"panel": "machinability", "event": "press", "path": "make-it-ask", "row": null, "value": null},
+  "expect": {"error": "any"}
+}

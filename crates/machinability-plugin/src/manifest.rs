@@ -79,7 +79,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 24] = [
+pub const ENTRIES: [(&str, &str, &str); 26] = [
     ("rate", "entry.rate.title", "entry.rate.text"),
     ("show", "entry.show.title", "entry.show.text"),
     ("settings", "entry.settings.title", "entry.settings.text"),
@@ -160,6 +160,17 @@ pub const ENTRIES: [(&str, &str, &str); 24] = [
         "entry.show-jaws.title",
         "entry.show-jaws.text",
     ),
+    // The Make it page, and the panel's button for its dialog (CamCraftLabs#1295).
+    (
+        crate::make_it::ENTRY,
+        "entry.make-it.title",
+        "entry.make-it.text",
+    ),
+    (
+        crate::make_it::ASK_ENTRY,
+        "entry.make-it-ask.title",
+        "entry.make-it-ask.text",
+    ),
 ];
 /// The buttons at the top of the panel (here and below, the entry and the text id of the label): always there, above the rating (CamCraftLabs#309), with
 /// **Edit intent** for the design's machining intent (CamCraftLabs#396), **Export report**
@@ -197,6 +208,8 @@ pub const FIX_BUTTONS: [(&str, &str); 3] = [
 ];
 /// The button of the Log tab.
 pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "entry.log-save.title")];
+/// The button of the Make it tab.
+pub const MAKE_BUTTONS: [(&str, &str); 1] = [(crate::make_it::ASK_ENTRY, "entry.make-it.title")];
 /// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
 /// Plugins menu and the dialogs keep the entries' full names. Every entry SolidCraft gives a
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
@@ -321,6 +334,17 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     entries.push(
         json!({"name": crate::jaws::ENTRY, "effect": "edit", "job": true,
      "input_schema": named(crate::jaws::ENTRY, crate::jaws::schema()?)?}),
+    );
+    // **Make it** (CamCraftLabs#1295): rates the design and makes its page; `make-it-ask` opens the
+    // dialog with the last answers. Neither has a button in the Model tab's Plugins group.
+    entries.push(
+        json!({"name": crate::make_it::ENTRY, "effect": "edit", "job": true,
+     "model_group": false,
+     "input_schema": named(crate::make_it::ENTRY, crate::make_it::schema())?}),
+    );
+    entries.push(
+        json!({"name": crate::make_it::ASK_ENTRY, "effect": "read", "model_group": false,
+     "input_schema": named(crate::make_it::ASK_ENTRY, event_schema())?}),
     );
     Ok(json!({
         "id": ID,

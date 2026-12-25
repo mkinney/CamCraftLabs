@@ -24,6 +24,7 @@ pub mod intent;
 pub mod jaws;
 pub mod list;
 pub mod listen;
+pub mod make_it;
 pub mod manifest;
 pub mod onbody;
 pub mod options;
@@ -69,6 +70,8 @@ pub struct Rated {
     pub model: list::Model,
     /// The shop report in Markdown, with the faces named as the panel names them.
     pub report: String,
+    /// The settings of the analysis, with the threads that the design names.
+    pub settings: machinability::Settings,
 }
 
 /// The text of an exported STEP file. STEP text is ASCII by the standard; a file that is not
@@ -92,6 +95,14 @@ pub fn body_names(reply: &Value) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// The solids of the STEP text that SolidCraft exported.
+fn read(step_text: &str) -> Result<Brep, String> {
+    read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
+        ReadError::Other(e) => e,
+    })
 }
 
 /// Reads the STEP text SolidCraft exported, analyzes it, and names the faces from the
@@ -122,10 +133,7 @@ pub fn rate_within(
     model_faces: &[Value],
     memory: Option<Memory>,
 ) -> Result<Rated, String> {
-    let brep: Brep = read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
-        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
-        ReadError::Other(e) => e,
-    })?;
+    let brep = read(step_text)?;
     if let Some(m) = memory {
         failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
     }
@@ -186,6 +194,7 @@ pub fn rate_within(
         cells,
         model,
         report,
+        settings: s.clone(),
     };
     // The tap drill proposals and the checked threads (CamCraftLabs#616).
     tapped::add(&mut rated);

@@ -48,6 +48,12 @@ pub struct Row {
     pub drill_sfm: f64,
     pub drill_source: String,
     pub bars: Option<Bars>,
+    /// Not to be cut without coolant that runs.
+    #[serde(default)]
+    pub coolant_only: bool,
+    /// What to watch in the cut, when there is something.
+    #[serde(default)]
+    pub care: Option<String>,
     pub finish: String,
     pub finish_effect: String,
     pub finish_source: Option<String>,

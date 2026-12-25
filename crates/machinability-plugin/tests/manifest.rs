@@ -296,7 +296,9 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-chamfer-edge",
             "fix-widen-slot",
             "show",
-            "log-save"
+            "log-save",
+            "make-it-ask",
+            "show"
         ]
     );
     // Tall enough for the list when it is first docked (SolidCraft takes at most 1200).
@@ -313,7 +315,7 @@ fn the_panel_and_listener_name_real_entries() {
         .flat_map(|n| n["widget"]["tabs"].as_array().into_iter().flatten())
         .filter_map(|t| t["label"].as_str())
         .collect();
-    assert_eq!(tabs, ["Findings", "Log"]);
+    assert_eq!(tabs, ["Findings", "Make it", "Log"]);
     assert!(named.iter().all(|n| names.contains(n)));
     // Apply fix (CamCraftLabs#264, #312) changes the design, so its entries are edits (one
     // undo step each).

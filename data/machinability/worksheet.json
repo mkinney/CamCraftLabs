@@ -49,12 +49,12 @@
           { "thick": 2, "wide": [2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 6, 7, 8] }
         ]
       },
-      "finish": "Black oxide (bluing), and oil on it, or it still rusts.",
+      "finish": "Have it blackened (black oxide, or bluing) and keep oil on it, or it still rusts.",
       "finish_effect": "The layer is so thin that threads and fits stay as they are.",
       "finish_source": "https://en.wikipedia.org/wiki/Black_oxide (read 2026-12-25)"
     },
     "stainless-304": {
-      "reason": "As stiff as steel, and it does not rust when it gets wet; it is the hardest of the list to cut.",
+      "reason": "As stiff as steel, and it resists rust when it gets wet. It is hard to cut, so it is no good first part.",
       "reason_source": "https://en.wikipedia.org/wiki/Austenitic_stainless_steel (read 2026-12-25); Young's modulus of steel 200 GPa: https://en.wikipedia.org/wiki/Young%27s_modulus",
       "mill": {
         "sfm": 200, "flutes": 4, "ipt": [0.0005, 0.0008, 0.0010, 0.0015], "slot_depth": 0.5,
@@ -75,7 +75,9 @@
           { "thick": 2, "wide": [2, 2.5, 3, 4] }
         ]
       },
-      "finish": "Passivate it: an acid bath takes off the iron that the tools left, which would rust.",
+      "coolant_only": true,
+      "care": "Keep the tool moving in the cut. Where it rubs or stands still, this steel gets hard and breaks the tool.",
+      "finish": "Have a finishing shop passivate it: an acid bath takes off the iron that the tools left, which would rust.",
       "finish_effect": "It is a bath and no coating. Our source does not say what it does to threads and fits: ask the finisher.",
       "finish_source": "https://en.wikipedia.org/wiki/Passivation_(chemistry) (read 2026-12-25)"
     },
@@ -89,7 +91,7 @@
       "drill_sfm": 250,
       "drill_source": "University of Florida Design Lab, Speeds and Feeds, acetal: https://web.mae.ufl.edu/designlab/Advanced%20Manufacturing/Speeds%20and%20Feeds/Speeds%20and%20Feeds.htm (read 2026-12-25); feed: EML2322L Drilling and Milling Speeds and Feeds, sheet 4, table 2",
       "bars": null,
-      "finish": "Nothing: only take off the burrs with a sharp knife.",
+      "finish": "Nothing more.",
       "finish_effect": "Threads and fits stay as they were cut. Measure it at room temperature: plastic grows more than metal when it is warm.",
       "finish_source": null
     },
