@@ -4,12 +4,14 @@
 //! way fits and what it costs. It stands above the findings, is no finding and changes no score;
 //! when milling is right it says nothing.
 //! Provenance: our own geometry on the reader's faces and mesh. The limits are our own; the numbers
-//! about bending are in data/machinability/other-ways.json with the page that each is from.
+//! about bending and cutting, and the metals that are welded, are in
+//! data/machinability/other-ways.json with the page that each is from.
 
 pub mod bend;
 mod pieces;
 mod plate;
 mod turn;
+mod unroll;
 
 use crate::brep::Brep;
 use crate::checks::waste;
@@ -23,6 +25,7 @@ use crate::table::wrap;
 use crate::text::{f0, sentences, t, tr};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::f64::consts::PI;
 
 /// From this share of the block on, the advice names how much becomes chips (CamCraftLabs#1296).
 pub const CHIPS: f64 = 0.8;
@@ -45,7 +48,7 @@ pub struct OtherWay {
     pub detail: String,
     /// What this way costs against milling.
     pub cost: String,
-    /// Any one of these does the work (ids of [`OWN`]); empty when the way needs none.
+    /// Any one of these does the work (ids of [`OWN`]); empty when none of them does.
     pub tools: Vec<String>,
     /// Whether the owner has one of `tools`; None when the settings do not say what is there.
     pub have: Option<bool>,
@@ -53,7 +56,7 @@ pub struct OtherWay {
     pub faces: Vec<usize>,
     /// The stock in mm: thickness, width and length of the flat piece, or diameter twice and length.
     pub size: Option<[f64; 3]>,
-    /// Where the numbers about bending are from.
+    /// Where the numbers about bending or cutting are from.
     pub sources: Vec<String>,
 }
 
@@ -142,6 +145,48 @@ pub struct Table {
     pub neutral_axis: NeutralAxis,
     pub bend_radius: BendRadius,
     pub not_bent: Vec<String>,
+    pub cut: Cut,
+    pub weld: Weld,
+}
+
+/// How thick each tool cuts a plate.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cut {
+    pub rows: Vec<CutRow>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CutRow {
+    pub tool: String,
+    /// The groups of materials, and the single materials, that the row is for.
+    #[serde(default)]
+    pub groups: Vec<String>,
+    #[serde(default)]
+    pub materials: Vec<String>,
+    /// In mm.
+    pub up_to: f64,
+    pub source: String,
+}
+
+impl Cut {
+    /// The source that says that `tool` cuts this material at `thick` mm; None when none does.
+    fn takes(&self, tool: &str, (id, m): (&str, &Material), thick: f64) -> Option<&str> {
+        let fits = |r: &&CutRow| {
+            let named = r.groups.contains(&m.group) || r.materials.iter().any(|x| x == id);
+            r.tool == tool && named && thick <= r.up_to + 0.01
+        };
+        self.rows.iter().find(fits).map(|r| r.source.as_str())
+    }
+}
+
+/// The metals of the list that an opened page calls weldable.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Weld {
+    pub materials: Vec<String>,
+    pub sources: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -185,7 +230,7 @@ pub fn parse_own(text: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-/// A metal: only a metal is bent cold, and a laser or a plasma torch is not named for the others.
+/// A metal: only a metal is bent cold.
 fn is_metal(m: &Material) -> bool {
     matches!(m.group.as_str(), "P" | "M" | "K" | "N" | "S")
 }
@@ -195,9 +240,20 @@ fn r3(x: f64) -> f64 {
     (x * 1000.0).round() / 1000.0
 }
 
-/// `strip` is the part as a sheet of at most [`bend::THIN`].
+/// Whether the way leaves far fewer chips than the block: a print is a trial and makes no part, and
+/// a thin ring turned from a bar is mostly chips too. A flat piece and pieces of their own are cut
+/// near to size.
+fn saves(w: &OtherWay, volume: f64) -> bool {
+    match (w.id.as_str(), w.size) {
+        ("print", _) => false,
+        ("turn", Some([d, _, l])) => 1.0 - volume / (PI / 4.0 * d * d * l) < CHIPS,
+        _ => true,
+    }
+}
+
 /// The other ways for this part, the one that fits best first. With the owner's machines in the
-/// settings, the ways that can be done there come first.
+/// settings, the ways that can be done there come first. `strip` is the part as a sheet of at most
+/// [`bend::THIN`].
 pub fn find(
     brep: &Brep,
     mesh: &Mesh,
@@ -207,6 +263,9 @@ pub fn find(
 ) -> Result<Vec<OtherWay>, String> {
     let table = table()?;
     let metal = is_metal(m);
+    let weld = table.weld.materials.iter().any(|x| x == id);
+    let strip = strip.filter(|sh| !sh.bends.is_empty());
+    let strip = strip.map(|sh| (sh, unroll::skin(brep, sh, table.neutral_axis.k)));
     let mut out: Vec<OtherWay> = Vec::new();
     // The shape is one of these: the first that fits has it.
     if metal && !table.not_bent.iter().any(|x| x == id) {
@@ -216,13 +275,15 @@ pub fn find(
         out.extend(turn::find(brep));
     }
     if out.is_empty() {
-        out.extend(plate::find(brep, mesh, metal));
+        out.extend(plate::find(brep, mesh, (id, m), &table.cut));
     }
     let Some(chips) = waste::kept(brep).map(|k| 1.0 - k) else {
         return Ok(out);
     };
-    if out.is_empty() {
-        out.extend(pieces::find(brep, mesh, chips));
+    // A tube is bought as a tube, not made of four plates.
+    let ring = strip.is_some_and(|(_, skin)| skin == unroll::Skin::Closed);
+    if out.is_empty() && !ring {
+        out.extend(pieces::find(brep, mesh, chips, (metal, weld)));
     }
     let try_first = m.group == "plastic" || s.prototype;
     if try_first && chips >= PRINT_CHIPS && s.finish_ra >= finish::STANDARD_UM {
@@ -243,10 +304,12 @@ pub fn find(
     }
     if chips >= CHIPS {
         let what = tr!("way.waste.what", percent = f0(100.0 * chips));
-        let next = if out.is_empty() {
+        let next = if out.iter().any(|w| saves(w, brep.volume)) {
+            t("way.waste.fits")
+        } else if metal {
             t("way.waste.none")
         } else {
-            t("way.waste.fits")
+            t("way.waste.none_soft")
         };
         out.push(OtherWay::new(
             "waste",

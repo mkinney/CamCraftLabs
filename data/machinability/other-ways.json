@@ -1,5 +1,5 @@
 {
-  "note": "Numbers of the advice 'another way to make it' (CamCraftLabs#1296, docs/decisions/1296-other-way.md). neutral_axis.k: where the length of a bend is counted, in sheet thicknesses from its inside. bend_radius: the least inside radius of a bend of 90 degrees in sheet thicknesses, one row for each thickness up to up_to mm (the source gives 1/64, 1/32, 1/16 and 1/8 in, and nothing thicker), for materials that have no bend_k of their own in materials.json; the source is for a press brake with air bend dies and does not name the grain, so only the advice uses these rows and no finding does. not_bent: metals of the list that are castings, not sheet.",
+  "note": "Numbers of the advice 'another way to make it' (CamCraftLabs#1296, docs/decisions/1296-other-way.md). neutral_axis.k: where the length of a bend is counted, in sheet thicknesses from its inside. bend_radius: the least inside radius of a bend of 90 degrees in sheet thicknesses, one row for each thickness up to up_to mm (the source gives 1/64, 1/32, 1/16 and 1/8 in, and nothing thicker), for materials that have no bend_k of their own in materials.json; the source is for a press brake with air bend dies and does not name the grain, so only the advice uses these rows and no finding does. not_bent: metals of the list that are castings, not sheet. cut: the thickest plate in mm that the named page gives for a tool; a tool is named only up to it, and only for a material that has a row. The laser page names carbon manganese steel, stainless steel and aluminium; the waterjet page calls layered and water-sensitive materials difficult, so wood and composites have no row; the saw is the capacity of one machine. weld: the metals of the list in the families that the pages call readily or generally weldable; the aluminium page advises against fusion welding of high strength 7xxx and most 2xxx alloys, so 7075 and 2024 are not here, and neither is a metal that no opened page covers.",
   "neutral_axis": {
     "k": 0.445,
     "source": "Aero Guide, Making Straight Line Bends, aircraftsystemstech.com (2017)"
@@ -12,5 +12,23 @@
       "aluminum-7075": [{ "up_to": 0.4, "k": 3.0 }, { "up_to": 0.79, "k": 4.0 }, { "up_to": 1.59, "k": 5.0 }, { "up_to": 3.18, "k": 6.0 }]
     }
   },
-  "not_bent": ["aluminum-cast-a356", "bronze-c932", "cast-iron-gray"]
+  "not_bent": ["aluminum-cast-a356", "bronze-c932", "cast-iron-gray"],
+  "cut": {
+    "rows": [
+      { "tool": "waterjet", "groups": ["P", "M", "K", "N", "S", "plastic"], "up_to": 100, "source": "Yale University, Abrasive Water Jet Cutting, research.yale.edu" },
+      { "tool": "laser", "materials": ["steel-a36", "steel-1018", "steel-sheet", "steel-1045"], "up_to": 20, "source": "TWI, Job Knowledge 52, Laser Cutting, twi-global.com" },
+      { "tool": "laser", "groups": ["M"], "up_to": 12, "source": "TWI, Job Knowledge 52, Laser Cutting, twi-global.com" },
+      { "tool": "laser", "materials": ["aluminum-6061", "aluminum-6063", "aluminum-2024", "aluminum-7075", "aluminum-1050-h14", "aluminum-cast-a356"], "up_to": 10, "source": "TWI, Job Knowledge 52, Laser Cutting, twi-global.com" },
+      { "tool": "plasma", "groups": ["P", "M", "K", "N", "S"], "up_to": 50, "source": "TWI, Principal cutting process advantages and disadvantages, twi-global.com" },
+      { "tool": "saw", "groups": ["P", "M", "K", "N", "S", "plastic", "wood", "composite"], "up_to": 305, "source": "DoALL, 2012-VH Vertical Contour Band Saw, doallsaws.com" }
+    ]
+  },
+  "weld": {
+    "materials": ["aluminum-1050-h14", "aluminum-6061", "aluminum-6063", "steel-a36", "steel-1018", "steel-sheet", "stainless-304", "stainless-316"],
+    "sources": [
+      "TWI, Job Knowledge 21, Weldability of Materials - Aluminium Alloys, twi-global.com",
+      "TWI, Job Knowledge 19, Weldability of Materials - Carbon Manganese and Low Alloy Steels, twi-global.com",
+      "TWI, Job Knowledge 20, Weldability of Materials - Stainless Steel, twi-global.com"
+    ]
+  }
 }

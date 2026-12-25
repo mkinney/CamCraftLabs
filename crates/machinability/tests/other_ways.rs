@@ -13,11 +13,13 @@ use machinability::other_ways::{OtherWay, parse_own, table};
 use machinability::{Analysis, Settings, analyze, mcp, page, reader, shop, textout};
 use std::collections::BTreeMap;
 
-const BENT: [&str; 5] = [
+const BENT: [&str; 7] = [
     "hinge_leaf",
     "l_bracket",
+    "thick_u",
     "two_way_bracket",
     "u_channel",
+    "window_bracket",
     "z_bracket",
 ];
 
@@ -49,12 +51,23 @@ fn each_case_speaks_and_its_look_alike_stays_a_milled_part() {
         ("two_way_bracket", &["bend", "waste"]),
         ("u_channel", &["bend", "waste"]),
         ("z_bracket", &["bend", "waste"]),
+        ("window_bracket", &["bend", "waste"]),
+        ("thick_u", &["bend"]),
+        ("curved_plate", &["bend"]),
         ("machined_angle", &[]),
+        ("milled_frame", &[]),
+        ("square_tube", &["waste"]),
         ("ribbed_flange", &[]),
         ("turned_pin", &["turn"]),
+        ("split_collar", &["turn"]),
+        ("thin_ring", &["turn", "waste"]),
         ("block_with_boss", &[]),
+        ("ring_pad", &[]),
         ("gusset", &["plate"]),
+        ("thick_outline", &["plate"]),
         ("gusset_pocket", &[]),
+        ("chamfered_plate", &[]),
+        ("countersunk_plate", &[]),
         ("neck_blocks", &["pieces"]),
         ("waisted_block", &[]),
         ("post_on_base", &["pieces", "waste"]),
@@ -88,10 +101,13 @@ fn the_flat_piece_is_the_one_that_solidcraft_unfolds() {
 
 #[test]
 fn a_part_that_is_turned_in_space_gets_the_same_advice() {
-    for part in BENT
-        .into_iter()
-        .chain(["turned_pin", "gusset", "neck_blocks", "post_on_base"])
-    {
+    for part in BENT.into_iter().chain([
+        "turned_pin",
+        "split_collar",
+        "gusset",
+        "neck_blocks",
+        "post_on_base",
+    ]) {
         let b = reader::load(&data(&format!("other-ways/{part}.brep.json"))).expect("load");
         let straight = ways(part);
         let turned = analyze(part, &turned::turn(&b, 30.0), &Settings::default()).expect("analyze");
@@ -287,9 +303,16 @@ fn the_numbers_about_bending_name_their_page() {
             "{id}"
         );
     }
-    for id in &t.not_bent {
+    let cuts = t.cut.rows.iter().flat_map(|r| &r.materials);
+    for id in t.not_bent.iter().chain(cuts).chain(&t.weld.materials) {
         machinability::material::lookup(id).expect("a material of the list");
     }
+    let pages = t.cut.rows.iter().map(|r| &r.source).chain(&t.weld.sources);
+    assert!(
+        pages
+            .into_iter()
+            .all(|s| s.contains(".com") || s.contains(".edu"))
+    );
 }
 
 #[test]

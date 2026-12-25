@@ -7,7 +7,7 @@
 use super::{CHIPS, OtherWay};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
-use crate::text::{f1, faces, t, tr};
+use crate::text::{f1, faces, sentences, t, tr};
 use std::ops::Range;
 
 /// A neck is at most this share of the section of the body on each of its sides.
@@ -292,7 +292,8 @@ fn saved(pieces: Vec<Piece>, block: f64, volume: f64) -> Option<(f64, Vec<Piece>
 }
 
 /// The split that saves the most; `chips` is the share of the block that milling takes away.
-pub fn find(brep: &Brep, mesh: &Mesh, chips: f64) -> Option<OtherWay> {
+/// `metal` and `weld` say how the pieces can be joined.
+pub fn find(brep: &Brep, mesh: &Mesh, chips: f64, (metal, weld): (bool, bool)) -> Option<OtherWay> {
     let grid = Grid::new(brep, mesh)?;
     let volume: f64 = grid.each().map(|(_, v)| v).sum();
     let whole = [0, 1, 2].map(|k| grid.lines[k].last().map_or(0.0, |hi| hi - grid.lines[k][0]));
@@ -365,12 +366,20 @@ pub fn find(brep: &Brep, mesh: &Mesh, chips: f64) -> Option<OtherWay> {
         tr!("way.pieces.split", faces = faces(&names)),
         tr!("way.pieces.sizes", sizes = sizes.join("; ")),
     ];
-    let (what, cost) = (t("way.pieces.what"), t("way.pieces.cost"));
+    let what = match (metal, weld) {
+        (_, true) => t("way.pieces.what_weld"),
+        (true, _) => t("way.pieces.what"),
+        _ => t("way.pieces.what_soft"),
+    };
+    let mut cost = vec![t("way.pieces.cost").to_string()];
+    if weld {
+        cost.push(t("way.pieces.heat").to_string());
+    }
     let mut way = OtherWay::new(
         "pieces",
         what.into(),
         &detail,
-        cost.into(),
+        sentences(&cost),
         &["mill", "saw"],
     );
     way.faces = at;

@@ -17,6 +17,11 @@ const TRIED: usize = 8;
 /// A normal of the mesh misses the axis by at most this share of its distance from it. A flat
 /// triangle of a round face does not look exactly at the axis. Our own number.
 const MISS: f64 = 0.1;
+/// The turned surface lies this far to one side of the axis at most: 0 when it goes all the way
+/// round, near 1 when it is on one side only. An arc of 240 degrees has 0.41 and half a ring 0.64,
+/// so a slice of a ring is no turned part, and a split collar or a bar with a flat is. Our own
+/// number.
+const ONE_SIDED: f64 = 0.4;
 
 pub fn find(brep: &Brep) -> Option<OtherWay> {
     let round = brep.faces.iter().filter(|f| f.concave != Some(true));
@@ -59,6 +64,27 @@ fn revolved(f: &Face, axis: V, o: V) -> bool {
     good && seen
 }
 
+/// How far to one side of the axis the faces lie: the length of the mean of the directions from the
+/// axis to their surface, each counted with its area.
+fn one_sided<'a>(faces: impl Iterator<Item = &'a Face>, axis: V, o: V) -> f64 {
+    let (mut sum, mut total) = ([0.0; 3], 0.0);
+    for f in faces {
+        for corners in &f.triangles {
+            let [Some(a), Some(b), Some(c)] = corners.map(|i| f.vertices.get(i).copied()) else {
+                continue;
+            };
+            let area = len(cross(sub(b, a), sub(c, a))) / 2.0;
+            let v = sub(scale(add(add(a, b), c), 1.0 / 3.0), o);
+            let out = sub(v, scale(axis, dot(v, axis)));
+            total += area;
+            if len(out) > TOL {
+                sum = add(sum, scale(unit(out), area));
+            }
+        }
+    }
+    if total > 0.0 { len(sum) / total } else { 1.0 }
+}
+
 /// The advice for the axis through `o` along `axis`, when the part is round about it.
 fn about(brep: &Brep, axis: V, o: V, holes: &[CylGroup]) -> Option<OtherWay> {
     let off = |q: V| {
@@ -82,6 +108,10 @@ fn about(brep: &Brep, axis: V, o: V, holes: &[CylGroup]) -> Option<OtherWay> {
     };
     let radius = widest(false);
     if radius <= 0.0 || widest(true) > radius + TOL {
+        return None;
+    }
+    let faces = brep.faces.iter().zip(&turned).filter(|(_, t)| **t);
+    if one_sided(faces.map(|(f, _)| f), axis, o) > ONE_SIDED {
         return None;
     }
     // A round hole beside the axis is a drill's work, whatever its area.

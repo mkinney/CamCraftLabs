@@ -1,6 +1,6 @@
 ---
 issue: 1296
-summary: "Another way to make the part, above the findings: bent, turned, cut from plate, made in pieces, printed first, or mostly chips; no finding and no points; bend numbers only from two pages that were opened; no laser named for a material that is no metal"
+summary: "Another way to make the part, above the findings: bent, turned, cut from plate, made in pieces, printed first, or mostly chips; no finding and no points; numbers for bending, cutting and welding only from pages that were opened; closed frames, slices of a ring and plain rectangles stay silent"
 ---
 
 <!-- provenance: decision record for CamCraftLabs#1296; our own text. -->
@@ -28,10 +28,22 @@ summary: "Another way to make the part, above the findings: bent, turned, cut fr
   to ask the seller of the sheet.
 - *The aluminium radii serve the advice only.* Their page is for a press brake with air bend dies and does not name the
   grain, so MACH-SHEET-PART still says that it does not check the radius of these alloys.
-- *No laser and no plasma torch for a material that is no metal*: we have opened no page that says which plastics
-  and composites a laser may cut without harm. The text then names a waterjet, or a saw and a file.
+- *"Do not mill it" only with a radius from a table.* Above the last row of the table the text says that the shape could
+  perhaps be bent, and warns when the radius is under what the last row asks for: a thicker sheet needs at least as
+  many thicknesses. For a metal with no table it says to ask the seller.
+- *A tool that cuts plate is named only up to a thickness from a page*, and only for a material that the page covers:
+  laser 20 mm for carbon manganese steel, 12 mm for stainless steel and 10 mm for aluminium (TWI, Job Knowledge 52);
+  plasma torch 50 mm (TWI, *Principal cutting process advantages and disadvantages*); waterjet 100 mm, not for wood and
+  composites (Yale University, *Abrasive Water Jet Cutting*); band saw 305 mm, the capacity of one machine (DoALL
+  2012-VH). No page was opened that says which plastics a laser may cut without harm, so none is named for them.
+- *A weld is offered only for metals of the families that TWI, Job Knowledge 19, 20 and 21 call weldable.* The
+  aluminium page advises against fusion welding of high strength 7xxx and most 2xxx alloys, so 7075 and 2024 are to be
+  screwed, pinned or riveted, and so is each metal that no opened page covers.
+- *Three shapes that stay silent.* A frame or a tube, because a ring needs a joined seam; a slice of a ring, because the
+  bar would be many times the part; a plain rectangle with broken edges or countersinks, because its outline is still a
+  piece of bar.
 - *Our own limits* (the bounds of the shapes) are constants with a comment in the code, each marked as our own. They
-  were set on 18 made-up parts, six cases with their look-alikes, and then checked on every stored part.
+  were set on 29 made-up parts, six cases with their look-alikes, and then checked on every stored part.
 
 **Why.** For a bent strip or a round pin the findings are true and useless: they tell a person how to mill a thing that
 nobody should mill. Standing above them, with the size of the piece to start from, the advice can be acted on at once.
