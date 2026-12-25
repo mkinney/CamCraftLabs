@@ -1,6 +1,8 @@
 # Provenance: our own tests of the fixes of the reviews of the readers' suggestions (CamCraftLabs#1256).
 """The nits of the reviews of #1257: a list with a plain dash, words of other languages, short sentences, a note in
-brackets, a full stop at the end, more than one native language, and the other rejected-sense files."""
+brackets, a full stop at the end, more than one native language, and the other rejected-sense files. And the findings
+of the round-2 review of #1282: an opinion inside a longer remark, the record files, a bracketed record, the full
+stop of an abbreviation, and the country of the language itself."""
 import contextlib
 import io
 import sys
@@ -58,6 +60,19 @@ class WordTests(unittest.TestCase):
                 self.assertEqual(r.rows, {})
                 self.assertTrue(r.question)
 
+    def test_an_opinion_inside_a_longer_text_is_a_remark(self):
+        # The round-2 review of #1282 found an opinion word inside a longer remark: every one of these gave a
+        # starred word. `is` is no word of any language of the glossary; `looks` and `seems` are FILLER; a language
+        # name beside an opinion is a remark about the language; `fine` or `bad` in a comma or three words is a remark.
+        for text in ('chuck = nyttord is more common', 'chuck = nyttord is used in Sweden',
+                     'chuck = fine, but nyttord is common', 'chuck = looks fine', 'chuck = seems bad',
+                     'chuck = bad Swedish', 'chuck = bad Deutsch', 'chuck = fine for chuck', 'chuck = fine, but useful'):
+            with self.subTest(text=text):
+                r = result(chuck(text, now=now('sv', 'chuck')))
+                self.assertEqual(r.rows, {})
+                self.assertTrue(r.question)
+                self.assertIn('reads like a remark', r.person[0])
+
     def test_a_short_sentence_is_no_word(self):
         for text in ('I would say nyttord', 'chuck = I would say nyttord', 'chuck = bra', 'chuck = stämmer'):
             with self.subTest(text=text):
@@ -101,6 +116,17 @@ class WordTests(unittest.TestCase):
         self.assertEqual(form.word('...'), '')
         self.assertEqual(form.word('x..'), '')
 
+    def test_the_person_is_told_when_a_full_stop_was_the_end_of_the_sentence(self):
+        # The round-2 review of #1282: an abbreviation loses its full stop, so the person is told of every cut stop.
+        r = result(chuck('chuck = innendurchm.', 'German (de)', now=now('de', 'chuck')))
+        row, = cells(r, 'de-review.tsv')
+        self.assertEqual(row['reviewer_term'], 'innendurchm')
+        self.assertIn('full stop', ' '.join(r.person))
+        r = result(chuck('chuck = nyttord.'))
+        self.assertIn('full stop', ' '.join(r.person))
+        r = result(chuck('chuck = nyttord'))
+        self.assertNotIn('full stop', ' '.join(r.person))
+
 
 class LangTests(unittest.TestCase):
     def test_a_qualifier_and_the_word_language_are_set_aside(self):
@@ -112,6 +138,18 @@ class LangTests(unittest.TestCase):
         # A qualifier that is a code still names the language of the code, and a name that is not understood stays out.
         self.assertEqual(langs.codes('Swedish (sv)'), ['sv'])
         self.assertEqual(langs.codes('Klingon (Empire)'), [])
+
+    def test_the_country_of_the_language_itself_is_set_aside(self):
+        # The round-2 review of #1282: `Mandarin Chinese`, `Norwegian (Bokmål)`, `Deutsch (Österreich)`,
+        # `Japanese (Japan)` gave the question.
+        for text, want in (('Mandarin Chinese', ['zh-CN']), ('Norwegian (Bokmål)', ['no']),
+                           ('Deutsch (Österreich)', ['de']), ('Japanese (Japan)', ['ja']),
+                           ('Spanish (España)', ['es']), ('Portuguese (Brasil)', ['pt']),
+                           ('Dutch (België)', ['nl']), ('Swedish (Sverige)', ['sv'])):
+            with self.subTest(text=text):
+                self.assertEqual(langs.codes(text), want)
+        # A country in a script that is not Latin is not understood, as every other text in brackets is not.
+        self.assertEqual(langs.codes('Japanese (日本語)'), [])
 
     def test_a_bracket_that_can_change_the_language_is_no_guess(self):
         for text, want in (('Chinese (Taiwan)', ['zh-TW']), ('Mandarin (Taiwan)', ['zh-TW']), ('Chinese language (Taiwan)', ['zh-TW']),
@@ -148,11 +186,37 @@ class NativeTests(unittest.TestCase):
 
 
 class RejectedTests(unittest.TestCase):
-    def test_every_rejected_file_is_read_and_its_name_is_given(self):
+    def test_a_word_of_another_record_gives_a_row_and_the_record_is_named(self):
+        # The round-2 review of #1282: the other *rejected*.tsv files are a record of the page, not a ban. The row
+        # goes in, and the person reads the record with its sense, for a native reader as for any other.
         bad = tb.tsv(str(Path(GLOSSARY) / 'sv-web-rejected.tsv'))[0]
-        r = result(issue(text='%s = %s' % (bad['term'], bad['rejected_word']), language='sv', native='Yes'))
+        cases = (('Yes', 'sv-review.tsv', 'reviewer_source', 'native reader, issue 12; Åsa Ek'),
+                 ('No', 'sv-reader.tsv', 'source', 'reader suggestion, issue 12, 2026-12-24; Åsa Ek'))
+        for native, file, column, source in cases:
+            with self.subTest(native=native):
+                r = result(issue(text='%s = %s' % (bad['term'], bad['rejected_word']), language='sv', native=native,
+                                 thanks='Åsa Ek'))
+                row, = cells(r, file)
+                self.assertEqual(row['term'], bad['term'])
+                self.assertEqual(row[column], source)
+                self.assertIn('sv-web-rejected.tsv', ' '.join(r.person))
+                self.assertIn('a word for another trade', ' '.join(r.person))
+
+    def test_rejected_senses_still_refuses_the_word(self):
+        # rejected-senses.tsv is the book pass read against the sense the term wants: it refuses the row.
+        bad = tb.tsv(str(Path(GLOSSARY) / 'rejected-senses.tsv'))[0]
+        r = result(issue(text='%s = %s' % (bad['term'], bad['rejected_word']), language=bad['language'], native='Yes'))
         self.assertEqual(r.rows, {})
-        self.assertIn('sv-web-rejected.tsv', ' '.join(r.person))
+        self.assertIn('rejected-senses.tsv', ' '.join(r.person))
+
+    def test_a_bracketed_record_is_found_when_the_bracket_is_cut(self):
+        # The round-2 review of #1282: the bracket was cut before the rejected files were read, so the record of
+        # `masa mendahulu (lead time)` gave no hint. The record names the word as the reader wrote it.
+        r = result(issue(text='chuck = kerah (collet)', language='ms', native='Yes'))
+        row, = cells(r, 'ms-review.tsv')
+        self.assertEqual(row['reviewer_term'], 'kerah')
+        self.assertIn('ms-web-rejected.tsv', ' '.join(r.person))
+        self.assertIn('the collet, not the chuck', ' '.join(r.person))
 
 
 if __name__ == '__main__':

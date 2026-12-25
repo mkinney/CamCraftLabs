@@ -16,13 +16,20 @@ MORE = {'brazilian portuguese': 'pt', 'portuguese (brazil)': 'pt', 'portuguese (
         'simplified chinese': 'zh-CN', 'chinese (simplified)': 'zh-CN', '中文': 'zh-CN',
         'traditional chinese': 'zh-TW', 'chinese (traditional)': 'zh-TW',
         # Mandarin is the standard speech, and the page has it as zh-CN; Flemish is Dutch in Belgium
-        'mandarin': 'zh-CN', 'flemish': 'nl'}
-# What may stand in brackets after a name without a change of the language. Any other text there can be another language
-# or script, `Chinese (Cantonese)`, or a remark, `Swedish (not native)`: it is not understood, and the reader is asked.
-PLACES = {'de': 'germany, austria, switzerland', 'es': 'spain, mexico, argentina, chile, colombia, peru, latin america',
-          'fr': 'france, belgium, canada, switzerland', 'it': 'italy, switzerland', 'nl': 'netherlands, the netherlands, belgium',
-          'pt': 'brazil, portugal', 'ro': 'romania, moldova', 'sv': 'sweden, finland',
-          'zh-CN': 'china, mainland china, simplified, simplified characters'}
+        'mandarin': 'zh-CN', 'flemish': 'nl', 'mandarin chinese': 'zh-CN'}
+# What may stand in brackets after a name without a change of the language: the countries and the written forms of the
+# language, in English and in the language itself. Any other text there can be another language or script,
+# `Chinese (Cantonese)`, or a remark, `Swedish (not native)`: it is not understood, and the reader is asked. A country
+# in a script that is not Latin (Greek, Cyrillic, Arabic, Han, ...) gives the question, as every other text does.
+PLACES = {'ca': 'espanya', 'cs': 'cesko', 'da': 'danmark',
+          'de': 'germany, austria, switzerland, deutschland, osterreich, schweiz',
+          'es': 'spain, mexico, argentina, chile, colombia, peru, latin america, espana',
+          'fi': 'suomi', 'fr': 'france, belgium, canada, switzerland, belgique, suisse',
+          'gl': 'espana', 'hr': 'hrvatska', 'hu': 'magyarorszag', 'id': 'indonesia',
+          'it': 'italy, switzerland, italia, svizzera', 'ja': 'japan', 'ko': 'korea', 'ms': 'malaysia',
+          'nl': 'netherlands, the netherlands, belgium, nederland, belgie', 'no': 'norway, norge, bokmal, nynorsk',
+          'pl': 'polska', 'pt': 'brazil, portugal, brasil', 'sr': 'srbija', 'sv': 'sweden, finland, sverige',
+          'tr': 'turkiye', 'zh-CN': 'china, mainland china, simplified, simplified characters'}
 TAIWAN = ('taiwan', 'traditional', 'traditional characters')  # after `Chinese` or `Mandarin`: zh-TW
 WORDS = ('No', 'It', 'Hi', 'He')  # English words, when only the first letter is a capital
 TAG = r'[a-z]{2}(?:-[A-Z]{2})?'
@@ -35,6 +42,7 @@ def fold(name):
 
 BY_NAME = {fold(name): code for table in ({v: k for k, v in gd.NAMES.items()}, {v: k for k, v in gd.dl.LANGS.items()}, MORE)
            for name, code in table.items()}
+NAMES = frozenset(BY_NAME)  # every name of a language, folded; `suggestions.py` reads a name beside an opinion
 
 
 def one(text):
