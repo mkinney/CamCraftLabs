@@ -239,6 +239,7 @@
   "plan.hold.stock": "gehalten am Rohmaterial, das noch darum steht: seine fertigen Seiten gibt es noch nicht",
   "plan.hold.vise": "im Maschinenschraubstock an den Flächen {a} und {b} gespannt",
   "plan.hold.wide": "an seinen parallelen Flächen gehalten braucht es einen Maschinenschraubstock, der sich auf {gap} mm öffnet, für die Flächen {a} und {b}",
+  "plan.hold.wide_stock": "gehalten am Rohmaterial, das noch darum steht: ein Maschinenschraubstock, der sich auf {gap} mm oder mehr öffnet",
   "plan.setup": "{side}: bearbeitet {faces}; {hold}",
   "pocket.measure": "Tiefe {ratio} x Breite",
   "pocket.what": "Der Boden der Tasche oder Nut (Fläche {face}) ist {depth} mm tief und {width} mm breit",

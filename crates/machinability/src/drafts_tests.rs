@@ -42,6 +42,70 @@ fn what_is_not_a_draft() {
     assert_eq!(draft_of(turned, &top_only()), None);
 }
 
+/// One number moved a few last bits in the direction of its size, as another reader of the same
+/// part file gives (CamCraftLabs#1274): serde_json's default parser rounds some numbers of a part
+/// file one ulp away from the correctly rounded value.
+fn shifted(x: f64, k: i64) -> f64 {
+    let sign = x.signum();
+    let m = x.abs().to_bits();
+    let m = if k >= 0 {
+        m + k as u64
+    } else {
+        m.saturating_sub((-k) as u64)
+    };
+    sign * f64::from_bits(m)
+}
+
+/// A wall at exactly the square-to-an-axis bound (0.5 degrees, the smallest stock taper) is a
+/// drafted wall, not a face square to the axis, and the last bits of its numbers do not decide
+/// (CamCraftLabs#1274). A few last bits below the bound are still the draft of the slack
+/// (`angles::ALIGN_EPS`, CamCraftLabs#1212); clearly under the bound the face is square to the
+/// axis and no draft finding remains; clearly over the bound, a draft.
+#[test]
+fn a_wall_at_the_square_bound_and_just_under_and_over_it() {
+    let rules = crate::rules::rules().expect("rules");
+    let s = Settings::default();
+    // At the bound, and the same wall with each of its numbers moved a few last bits: every one
+    // is a draft of the stock 0.5 degrees.
+    let exact = wall(0, 1.0, 0.5);
+    let mut walls = vec![exact];
+    for k in [1_i64, -1, 3, -3] {
+        for j in 0..3 {
+            let mut v = exact;
+            v[j] = shifted(v[j], k);
+            walls.push(v);
+        }
+    }
+    for n in walls {
+        let (deg, toward) = draft_of(n, &top_only()).expect("a draft, not a square face");
+        assert!((deg - 0.5).abs() < 1e-9, "{deg}");
+        let g = group(&[face(1, n, deg, toward)], &s).remove(0);
+        assert_eq!(g.stock, Some(0.5), "{deg}");
+        assert_eq!(
+            finding(&rules, g, &s).finding.rule_id,
+            "MACH-DRAFT",
+            "{deg}"
+        );
+    }
+    // A few last bits below the bound: still a draft, within the slack of ALIGN_EPS.
+    let (deg, _) =
+        draft_of(wall(0, 1.0, 0.5 - 1e-12), &top_only()).expect("a draft within the slack");
+    assert!((deg - 0.5).abs() < 1e-9, "{deg}");
+    assert_eq!(
+        stock_angle(deg, &s.draft_angles, s.draft_tolerance),
+        Some(0.5)
+    );
+    // Clearly under the bound: square to the axis, no draft finding.
+    assert_eq!(draft_of(wall(0, 1.0, 0.499999), &top_only()), None);
+    // Clearly over the bound: a draft of the stock 0.5 degrees.
+    let over = wall(0, 1.0, 0.500001);
+    let (deg, toward) = draft_of(over, &top_only()).expect("a draft");
+    assert!(deg > 0.5, "{deg}");
+    let g = group(&[face(1, over, deg, toward)], &s).remove(0);
+    assert_eq!(g.stock, Some(0.5), "{deg}");
+    assert_eq!(finding(&rules, g, &s).finding.rule_id, "MACH-DRAFT");
+}
+
 /// A wall drafted towards +Z and turned a little in plan (under the compound limit): its draft is
 /// the angle from the tool axis, so 0.9 degrees turned by 0.45 is 0.9, not the 1.006 degrees from
 /// +X, and a stock tool is recommended only when it matches that angle.

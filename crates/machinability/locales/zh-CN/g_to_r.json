@@ -239,6 +239,7 @@
   "plan.hold.stock": "通过仍在零件周围的毛坯来夹持：其成品侧面此时尚未加工出来",
   "plan.hold.vise": "用虎钳夹持面 {a} 和面 {b}",
   "plan.hold.wide": "以平行面夹持时，需要能张开到 {gap} mm 的虎钳，用于面 {a} 和面 {b}",
+  "plan.hold.wide_stock": "通过仍在零件周围的毛坯来夹持：需要能张开到 {gap} mm 或更大的虎钳",
   "plan.setup": "{side}：切削{faces}；{hold}",
   "pocket.measure": "深度 {ratio} x 宽度",
   "pocket.what": "型腔或槽的底面（面 {face}）深 {depth} mm，宽 {width} mm",

@@ -15,6 +15,7 @@ use crate::plan::{self, Setup};
 use crate::roundstock;
 use crate::settings::Settings;
 use crate::sizes::{across, extent, opening, square_to, thickness};
+use crate::stockhold;
 use crate::text::{f1, tr};
 
 /// A part up to this many grip heights tall is low: the case for step jaws. Our own number.
@@ -57,6 +58,9 @@ pub struct Facts {
     /// The opening of the closest pair, and round stock, that a later setup may still cut.
     stock_pair: Option<f64>,
     stock_round: bool,
+    /// The one answer of the stock question, for the plan's line and this advice alike
+    /// (CamCraftLabs#1264): `stockhold::holds` over the same geometry.
+    stock: stockhold::Stock,
     outline: Outline,
     /// The flat face under the whole part.
     seat: Option<usize>,
@@ -83,6 +87,7 @@ pub fn facts(
         let along = opening(brep, unit(cross(pair.normal, d)));
         (pair, along)
     });
+    let pair_none = pair.is_none();
     let mut outline = outline(brep, mesh, d, cut, s.min_grip);
     // The closest two sides are the small pair that gave way: no soft jaws on a boss either.
     let held = pair.as_ref().map(|(p, _)| p);
@@ -95,9 +100,10 @@ pub fn facts(
         thickness: thickness(brep, d),
         across: across(brep, u, v),
         pair,
-        round: round_stock(brep, p, &taken, s.min_grip),
+        round: round_stock(brep, d, &p.faces, &taken, s.min_grip),
         stock_pair: pair::stock_gap(brep, d, cut, s.min_grip, s.vise_width),
-        stock_round: round_stock(brep, p, &p.faces, s.min_grip).is_some(),
+        stock_round: round_stock(brep, d, &p.faces, &p.faces, s.min_grip).is_some(),
+        stock: stockhold::holds(brep, mesh, d, cut, s.min_grip, s.vise_width, pair_none),
         outline,
         seat: plan::seat(brep, d, &p.faces, s.min_grip).filter(|id| {
             let face = brep.faces.iter().find(|f| f.id == *id);
@@ -213,12 +219,12 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
             Some(reason)
         }),
         ways::RAW_STOCK => {
-            // The jaws open at least this far: the stock is no smaller than the part.
-            let opens = |w: Option<f64>| w.is_some_and(|w| w <= limit);
-            let none = f.round.is_none() && f.outline.jaws.is_none();
-            let sides = f.stock_round || (!thin && opens(f.outline.stock_jaws));
-            let stock = f.pair.is_none() && (opens(f.stock_pair) || (none && sides));
-            stock.then(|| tr!("holdways.reason.raw_stock"))
+            // The one answer of the stock question, the same the plan's line asks
+            // (CamCraftLabs#1264): the stock holds, and the vise opens far enough for it.
+            match f.stock {
+                stockhold::Stock::Holds => Some(tr!("holdways.reason.raw_stock")),
+                stockhold::Stock::Wide(_) | stockhold::Stock::None => None,
+            }
         }
         ways::SOFT_JAWS => f
             .outline
@@ -259,25 +265,31 @@ fn apart(size: f64, vise: f64) -> [String; 2] {
 }
 
 /// The round stock that this setup can be held by: its axis is along the tool or square to it, the
-/// part is not too low to grip, and its round face is none of the faces `taken`. A flat or a slot that `p` cuts along the round face
-/// must stop short of the jaws, or the tool meets them.
-pub(crate) fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) -> Option<Round> {
+/// part is not too low to grip, and its round face is none of the faces `taken`. A flat or a slot
+/// that the setup (the faces `cut`) cuts along the round face must stop short of the jaws, or the
+/// tool meets them.
+pub(crate) fn round_stock(
+    brep: &Brep,
+    d: V,
+    cut: &[usize],
+    taken: &[usize],
+    grip: f64,
+) -> Option<Round> {
     let stock = roundstock::find(brep, grip)?;
-    let along = dot(stock.axis, p.direction).abs();
+    let along = dot(stock.axis, d).abs();
     let square = !(0.02..ALIGN).contains(&along);
-    let low = pair::too_low(brep, p.direction, &p.faces, grip);
+    let low = pair::too_low(brep, d, cut, grip);
     if low || !square || stock.faces.iter().any(|f| taken.contains(f)) {
         return None;
     }
     let standing = along > 0.5;
-    // The faces that `p` cuts and that open the round face.
+    // The faces that the setup cuts and that open the round face.
     let off = |q: V| {
         let w = sub(q, stock.origin);
         len(sub(w, scale(stock.axis, dot(w, stock.axis))))
     };
-    let opens = |f: &&Face| {
-        p.faces.contains(&f.id) && f.vertices.iter().any(|q| off(*q) > stock.radius - TOL)
-    };
+    let opens =
+        |f: &&Face| cut.contains(&f.id) && f.vertices.iter().any(|q| off(*q) > stock.radius - TOL);
     let open: Vec<&Face> = brep.faces.iter().filter(opens).collect();
     let low = |f: &Face, a: V| {
         f.vertices
@@ -295,14 +307,12 @@ pub(crate) fn round_stock(brep: &Brep, p: &Setup, taken: &[usize], grip: f64) ->
         open.iter().all(|f| low(f, a) >= foot + grip - TOL)
     };
     let (v_jaw, chuck) = if standing {
-        let foot = end(p.direction);
+        let foot = end(d);
         (foot, foot)
     } else {
         // V jaws hold a lying bar up to its middle; the chuck takes one of its ends.
-        let middle = dot(stock.origin, p.direction);
-        let over = |f: &&Face| {
-            dot(f.normal, stock.axis).abs() > ALIGN || low(f, p.direction) > middle + TOL
-        };
+        let middle = dot(stock.origin, d);
+        let over = |f: &&Face| dot(f.normal, stock.axis).abs() > ALIGN || low(f, d) > middle + TOL;
         let ends = end(stock.axis) || end(scale(stock.axis, -1.0));
         (open.iter().all(over), ends)
     };
