@@ -72,6 +72,12 @@ fn every_failure_says_what_to_do() {
         "{p:?}"
     );
     assert!(p.todo.contains("work folder"), "{p:?}");
+    // The export of a design with fixture bodies gets the same advice (CamCraftLabs#1250).
+    let fixtures = Failure::CommandFailed {
+        command: "file.export".into(),
+        reason: "no such folder".into(),
+    };
+    assert_eq!(plain(&fixtures), p);
     assert!(plain(&all[0]).todo.contains("Install the plugin again"));
     assert!(plain(&all[4]).todo.contains("Settings"));
     assert!(plain(&all[5]).todo.contains("click the finding"));

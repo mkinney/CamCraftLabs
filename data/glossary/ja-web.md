@@ -9,8 +9,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 78 |
 |---|---|
 | have a word from two publishers (`high`) | 24 |
-| from one publisher (`medium`) | 26 |
-| only a translated page, a near sense or a weak page (`low`) | 26 |
+| from one publisher (`medium`) | 24 |
+| only a translated page, a near sense or a weak page (`low`) | 28 |
 | nothing found | 2 |
 | pages and documents cited | 124 |
 
@@ -29,6 +29,16 @@ Both readers think that these words are wrong too, but the rows stay as they are
 - exit, *後退*: no other word with two publishers
 - speeds and feeds, *切削速度*: no other word with two publishers
 - surface speed, *周速一定制御*: no other word with two publishers
+
+## Rows lowered after the review of the first head
+
+The review of #1266 found two more words that are a near sense and would be the only word that the check accepts.
+They are `low` now, with the reason in their note (CamCraftLabs#1244); the rule is in `1244-web-check.md`.
+
+| Rank | Term | Word | Source | Was |
+|---|---|---|---|---|
+| 63 | cusp | カスプハイト | JA-NS-TOOL-2 p. 872 | medium |
+| 92 | skim | セカンドカット | JA-KUMAMOTO-PCT PDF p. 2 | medium |
 
 Every new word is in `ja-web.tsv`.
 
@@ -52,7 +62,7 @@ The verdict is that of the second reader; where the first one saw it in another 
 |---|---|---|---|
 | control | 制御器 | NC装置 (high), 数値制御装置 (medium), 制御装置 (low) | Not met on any page opened, and no page calls it wrong. Pages for the CNC unit use NC装置, 数値制御装置 and 制御装置, so 制御装置 or NC装置 should lead. |
 | clearance | 隙間 | クリアランスエリア (low), クリアランス点 (low), 安全な高さ (low), 安全高さ (low) | Not met in this sense, and no page rules it out. The manual has 安全高さ for clearance height; other pages have クリアランス in compounds. Our own note gives 隙間 only as mechanical play. |
-| bar | 棒 | 棒材 (high) | The hint goes too far: Citizen's lathe page writes 長い棒（例えば3ｍ）の材料 and 棒をつかみ替え for bar work. But as the name of the stock, both lathe pages use 棒材. |
+| bar | 棒 | 棒 (medium), 棒材 (high) | The hint goes too far: Citizen's lathe page writes 長い棒（例えば3ｍ）の材料 and 棒をつかみ替え for bar work, so 棒 is a row of its own (medium, the same section as 棒材). As the name of the stock, both lathe pages use 棒材. |
 | flank | 歯面 | フランク摩耗 (low), 歯面 (low), 逃げ面 (low) | Right for the side of a gear tooth, as the TNC7 manual uses it. For a cutting edge the tool maker's page uses 逃げ面, so 歯面 does not cover the whole meaning. |
 | shell | 殻 | シェル (high) | Neither CAD page has 殻; both use only シェル for the feature. That does not prove 殻 wrong, but シェル should stand alone for this meaning. 肉抜き was not met either. |
 | ramp | 揺動切り込み | ランピング加工 (low), ランピング角 (low), ランプ (low), 傾斜 (low) | Not met on the pages opened. By our own note it is the back-and-forth ramped plunge, one kind of ramp. Pages opened use ランプ, ランピング and 傾斜; 斜め切り込み was not met as a term. |
@@ -74,7 +84,7 @@ The verdict is that of the second reader; where the first one saw it in another 
 | spot drill | スポットドリリング | スポットドリル (low) | The dealer's page calls the tool NCスポットドリル and the operation モミツケ加工; スポットドリリング was not met. |
 | dowel | ダボ | ダウエルピン (medium), ノックピン (medium), 平行ピン (low) | The pin maker uses ダウエルピン and ノックピン and not ダボ; a private designer's blog gives ダボピン as an everyday name of the same pin, which speaks against the hint. Bare ダボ was not met. |
 | start point | 出発点 | 始点 (low), 輪郭開始点 (low) | The start of tool movement is 始点 on all pages read. 出発点 stands in the TNC7 cycles manual (PDF p. 435) for the surface from which the infeed is calculated, so it is not a toolpath start there, but 'never used' was not shown. |
-| controller | 制御器 | NC装置 (medium), 数値制御装置 (medium), コントローラ (low) | 制御器 was not met on any page opened, nor in the four HEIDENHAIN manuals, so nothing read shows that it is wrong. The pages use 数値制御装置, NC装置 and コントローラ, which are better supported. |
+| controller | 制御器 | NC装置 (medium), 数値制御装置 (medium), 制御装置 (medium, ja-vendor-2.tsv), コントローラ (low) | 制御器 was not met on any page opened, nor in the four HEIDENHAIN manuals, so nothing read shows that it is wrong. The pages use 数値制御装置, NC装置 and コントローラ, which are better supported. After the review of the first head, controller also has 制御装置 from the Siemens manual (the row that control has); コントローラ stays a hint until #1310 decides it. |
 | grooving | 溝切 | 溝入れ (medium), 溝入れ加工 (medium), 溝加工 (medium), 溝切り (low) | 溝入れ, 溝入れ加工 and 溝加工 are the words on the native pages. The HEIDENHAIN manual (a translation) uses 溝切り for the turning recess and once 溝切工具幅 for the recessing tool width, so the stem does occur in turning; bare 溝切 as a noun was not met. |
 | grooving | 溝削り | 溝入れ (medium), 溝入れ加工 (medium), 溝加工 (medium), 溝切り (low) | The hint's reason does not hold fully: the HEIDENHAIN setup manual, PDF p. 463, has 溝削り工具 and 溝削りバイト for the recessing tool in the turning tool table. That is a translation, and no native page read uses 溝削り, so 溝入れ is better supported. |
 | boring bar | 中ぐり棒 | ボーリングバー (high) | 中ぐり棒 was not met on any page opened, which does not prove it wrong or archaic. The two native pages and the HEIDENHAIN manual all use ボーリングバー; 中ぐり occurs only for the operation. |

@@ -1,0 +1,16 @@
+{
+  "description": "CamCraftLabs#1250: Rate, Show jaws, then Fix all sharp corners: the fix counts and rates the part's bodies alone, the export leaves the drawn jaws out, the jaws stay drawn, and two undos take the fix and the jaws away.",
+  "design": "sharp_corner.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 4}}},
+    {"entry": "show-jaws", "params": {}, "expect": {"jaws": {"kind": "plain", "side": "top", "bodies": ["Fixture: fixed jaw", "Fixture: movable jaw"]}}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "corners": 4, "gone_count": 4, "new_count": 0, "sharp_corners_left": 0,
+                "rating": {"bodies": ["Body1"], "finding_count": 0}}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"command": "inspect.measure", "expect": {"body_count": 3}},
+    {"command": "edit.undo"},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1}}
+  ]
+}
