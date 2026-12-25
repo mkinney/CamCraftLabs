@@ -192,7 +192,7 @@ pub fn text(a: &Analysis, o: Options) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
     let _ = writeln!(s, "{}", facts(a));
-    for line in plan_lines(&a.setup_plan, &a.hold_ways) {
+    for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "  {line}");
     }
     let tools = a.tools.iter().map(|t| t.line());
@@ -298,7 +298,7 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         head_line(a, &md(file_name(a))),
         md(&facts(a))
     );
-    for line in plan_lines(&a.setup_plan, &a.hold_ways) {
+    for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "- {}", md(&line));
     }
     s += &crate::chamfers::tool_lines(&a.tools, &format!("- {} ", t("report.tool")), &md);

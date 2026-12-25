@@ -26,6 +26,10 @@
     {
       "fix": "Flank-mill steep walls on a 3+2 or 5-axis machine: the side of the tool cuts the wall in few passes.",
       "trade_off": "A 5-axis machine and its programming; more cost per hour."
+    },
+    {
+      "fix": "Will the part be sandblasted? Then the finest passes are not needed.",
+      "trade_off": "Not for faces that must fit or seal."
     }
   ]
 }
