@@ -64,7 +64,7 @@ Gemini aplikazioaren harpidetzak ez du API gakorik barne hartzen. Sortu gakoa Go
 | OpenAI (ChatGPT models) | OPENAI_API_KEY | `gpt-6.2-sol` | Responses API erabiltzen du. Chat Completions soilik onartzen duen eredu bat ezin da erabili. |
 | Gemini (Cloud) | GEMINI_API_KEY | `gemini-4-hydrogen` | Hautatu aurrezarpen hau lehenetsia erabiltzeko, edo aukeratu edo idatzi beste Google Gemini eredu-ID bat. |
 
-Desmarkatu **Offline only** **Settings > AI** atalean hodeiko hornitzaile bat erabiltzeko. Bidali irakurtzeko soilik den eskaera bat: “Irakurri uneko lana eta esan zein konfigurazio dagoen aktibo. Ez aldatu ezer.” Egiaztatu itzulitako konfigurazioa bat datorrela Browser-ekoarekin.
+Desmarkatu **Offline only** **Settings > AI** atalean hodeiko hornitzaile bat erabiltzeko. Bidali irakurtzeko soilik den eskaera bat: “Irakurri uneko lana eta esan zein lotura dagoen aktibo. Ez aldatu ezer.” Egiaztatu itzulitako lotura Browser-ekoarekin bat datorrela.
 
 Aplikazioak lehenik hutsik ez dagoen ingurune-aldagaia irakurtzen du, eta gero sistema eragilearen giltzatakoa. Inguruneko gako batek lehentasuna du gordetako gako baten aurretik, baita gordetzen duzun ordezko baten aurretik ere. Gordetako gakoa erabiltzeko, kendu aldagaia aplikazioaren abiarazte-ingurunetik. Berrabiarazi aplikazioa haren abiarazte-ingurunea aldatu ondoren. Dock-etik abiarazitako aplikazio batek normalean ez ditu zure shell-eko aldagaiak jasotzen.
 
@@ -162,13 +162,13 @@ Beheko adibideak `tools/call` eskaera indibidualak dira. Normalean kanpoko agent
 
 ## CAM lau zeregin, urratsez urrats
 
-Adibide honetarako, erabili hutsune-hondo laua duen STEP euskarri bat (bracket). Egiaztatu haren unitateak, lerrokatzea eta kotak hasi aurretik. Adibideko lehengaia 100 × 60 × 25 mm-koa da, XY planoan zentratua, Z=0 eta Z=25 artean. Zure benetako pieza bere barruan hartu behar du. Egokitu kota horiek eta WCS zure totxora eta pieza kokatzeko eta lotzeko tresneriara. Erabili dokumentu berri bat ariketarako.
+Adibide honetarako, erabili hutsune-hondo laua duen STEP euskarri bat (bracket). Egiaztatu haren unitateak, lerrokatzea eta kotak hasi aurretik. Adibideko pieza gordina 100 × 60 × 25 mm-koa da, XY planoan zentratua, Z=0 eta Z=25 artean. Zure benetako pieza bere barruan hartu behar du. Egokitu kota horiek eta WCS zure pieza gordinera eta pieza-euskarrira. Erabili dokumentu berri bat ariketarako.
 
 Beheko JSON bloke bakoitza eskaera bereizi bat da. Ordeztu modeloaren bide-izena, katalogoko izena eta elementuaren IDa zure saioko benetako balioekin. Eskaerek tresnen argumentuak erakusten dituzte; ez dute baieztatzen euskarri, ebaketa-erreminta edo makina jakin bat segurua denik.
 
-## 1. Inportatu modelo bat eta sortu konfigurazio bat eta lehengaia
+## 1. Inportatu modelo bat eta sortu lotura bat eta pieza gordina
 
-Paneleko gonbita: “Inportatu bracket.step bracket izenarekin. Sortu Top izeneko konfigurazio bat. Ezarri 100 x 60 x 25 mm-ko kutxa formako lehengaia. Jarri lanaren jatorria haren goiko aldearen erdian. Erakutsi emaitza eta gelditu eragiketa bat gehitu aurretik.”
+Paneleko gonbita: “Inportatu bracket.step bracket izenarekin. Sortu Top izeneko lotura bat. Ezarri 100 x 60 x 25 mm-ko kutxa formako pieza gordina. Jarri lanaren jatorria haren goiko aldearen erdian. Erakutsi emaitza eta gelditu eragiketa bat gehitu aurretik.”
 
 Inportazioak fitxategia atzitzeko baimena eskatzen du. Ikuskatu haren bide-izena eta hautatu **Allow**, edo **Deny** okerra bada.
 
@@ -192,7 +192,7 @@ Inportazioak fitxategia atzitzeko baimena eskatzen du. Ikuskatu haren bide-izena
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"get_job","arguments":{}}}
 ```
 
-Egiaztatu leihoan konfigurazio aktiboa, modeloaren kokapena, lehengaia eta WCSa. Deklaratutako konfigurazioa aktibo bihurtzen da. Lehengaiaren eta WCSaren komandoek konfigurazio horretan eragiten dute. Modeloaren beste kokapen batek lehengaiaren beste kokapen edo lerrokatze bat behar du; kutxaren kotek bakarrik ez dute pieza lerrokatzen.
+Egiaztatu leihoan lotura aktiboa, modeloaren kokapena, pieza gordina eta WCSa. Deklaratutako lotura aktibo bihurtzen da. Pieza gordinaren eta WCSaren komandoek lotura horretan eragiten dute. Modeloaren beste kokapen batek pieza gordinaren beste kokapen edo lerrokatze bat behar du; kutxaren kotek bakarrik ez dute pieza lerrokatzen.
 
 ## 2. Egin hutsune bat hautatutako aurpegi batean, sortu erremintaren ibilbideak eta irakurri abisuak
 
@@ -266,9 +266,9 @@ Ez bidali dei hori ere **Undo Turn** erabili ondoren. Aurreko komando bat desegi
 
 ## 4. Egiaztatu programa bat eta postprozesatu G kodea paneleko berrespenarekin
 
-Aukeratu lehenik makina zuzena eta benetako kontrolagailurako postprozesadorea. Erabili konfigurazioaren eta makinaren orriak ibiltartea, erremintak, erreminta-etxeak, lotura-tresneria, piezaren zero-puntu gordea (work offset) eta mugak ikuskatzeko. Makinaren aldaketek ere onespena behar dute. Ez erabili postprozesadore eroso bat errefusa bat kentzeko soilik.
+Aukeratu lehenik makina zuzena eta benetako kontrolagailurako postprozesatzailea. Erabili loturaren eta makinaren orriak ibiltartea, erremintak, erreminta-etxeak, pieza-euskarriak, piezaren zero-puntu gordea (work offset) eta mugak ikuskatzeko. Makinaren aldaketek ere onespena behar dute. Ez erabili postprozesatzaile eroso bat errefusa bat kentzeko soilik.
 
-Paneleko gonbita: “Sortu berriro lana eta egiaztatu programa osoa. Azaldu aurkikuntza bakoitza. Egiaztapena gainditzen badu, proposatu bracket.nc idaztea hautatu dudan postprozesadorearekin. Itxaron nire berrespena.”
+Paneleko gonbita: “Sortu berriro lana eta egiaztatu programa osoa. Azaldu aurkikuntza bakoitza. Egiaztapena gainditzen badu, proposatu bracket.nc idaztea hautatu dudan postprozesatzailearekin. Itxaron nire berrespena.”
 
 ```json
 {"jsonrpc":"2.0","id":40,"method":"tools/call","params":{"name":"generate","arguments":{}}}
@@ -278,13 +278,13 @@ Paneleko gonbita: “Sortu berriro lana eta egiaztatu programa osoa. Azaldu aurk
 {"jsonrpc":"2.0","id":41,"method":"tools/call","params":{"name":"verify","arguments":{}}}
 ```
 
-Egiaztatu programa osoaren **ok** emaitza, **gate** arazoak eta **findings**. Konpondu lehenik blokeatzen duten aurkikuntza guztiak. Hurrengo adibideak Fanuc erabiltzen du, hautatutako makinarekin eta kontrolagailuarekin bat datorrenean bakarrik; bestela, ordeztu zure postprozesadore integratu zuzenaren izenarekin edo .cps fitxategiaren bide-izenarekin.
+Egiaztatu programa osoaren **ok** emaitza, **gate** arazoak eta **findings**. Konpondu lehenik blokeatzen duten aurkikuntza guztiak. Hurrengo adibideak Fanuc erabiltzen du, hautatutako makinarekin eta kontrolagailuarekin bat datorrenean bakarrik; bestela, ordeztu zure postprozesatzaile integratu zuzenaren izenarekin edo .cps fitxategiaren bide-izenarekin.
 
 ```json
 {"jsonrpc":"2.0","id":42,"method":"tools/call","params":{"name":"post","arguments":{"output":"/absolute/output/bracket.nc","post":"Fanuc"}}}
 ```
 
-Panelak **Confirmation required**, tresna eta haren argumentuak erakusten ditu. Ikuskatu helburua eta postprozesadorea. **Allow** aukerak eskaera hau baimentzen du; **Deny** aukerak errefusatu egiten du. Postprozesatzeak beti behar du onespena aplikazio zuzenean. Onespenak ez du postprozesatzeko atea saihesten. Eragiketa zaharkitu batek, erremintak piezan nahi gabe egindako ebaketa batek, talka batek edo gainditutako makina-muga batek irteera errefusatzen dute hala ere.
+Panelak **Confirmation required**, tresna eta haren argumentuak erakusten ditu. Ikuskatu helburua eta postprozesatzailea. **Allow** aukerak eskaera hau baimentzen du; **Deny** aukerak errefusatu egiten du. Postprozesatzeak beti behar du onespena aplikazio zuzenean. Onespenak ez du postprozesatzeko atea saihesten. Eragiketa zaharkitu batek, erremintak piezan nahi gabe egindako ebaketa batek, talka batek edo gainditutako makina-muga batek irteera errefusatzen dute hala ere.
 
 Egiaztatu itzulitako fitxategien bide-izenak. Ikuskatu NC programa G kodearen ikustailean eta probatu makinan lantegiko ohiko prozedurarekin ebaki aurretik. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md).
 
@@ -312,7 +312,7 @@ Kanpoko bezero baten kasuan, ikuskatu lehenik haren CamCraft zerbitzariaren egoe
 
 > Erabili CamCraft zerbitzaria soilik. Zerrendatu haren tresnak, eta gero deitu `list_operation_types` tresnari `{}` argumentuarekin. Eman erabilgarri dauden eragiketa-moten berri. Ez inportatu, editatu, sortu, gorde edo postprozesatu ezer.
 
-Arrakasta da tresna-zerrenda ez-huts bat eta eragiketa-motak, parametroak eta balio lehenetsiak dituen emaitza bat lortzea, ez soilik modeloak konektatu dela esatea. Erantsitako moduan, deitu `get_job` tresnari ere, eta alderatu haren konfigurazioa irekitako leihoarekin. Hau irakurtzeko soilik da. Leihorik gabeko moduan, normala da lan independente huts bat izatea. Bi egiaztapenetako batek ere ez du frogatzen mekanizazio-programa bat segurua denik. Hutsegiteetarako, erabili [Konexio-diagnostikoak](@/guide/automate/mcp.md#connection-diagnostics). Aplikazio barruko panelerako, erabili goiko hornitzailearen konfigurazioan dagoen uneko lanaren irakurtzeko soilik den gonbita; kanpoko bezeroaren konfigurazioak ez du AI Chat konfiguratzen.
+Arrakasta da tresna-zerrenda ez-huts bat eta eragiketa-motak, parametroak eta balio lehenetsiak dituen emaitza bat lortzea, ez soilik modeloak konektatu dela esatea. Erantsitako moduan, deitu `get_job` tresnari ere, eta alderatu haren lotura irekitako leihoarekin. Hau irakurtzeko soilik da. Leihorik gabeko moduan, normala da lan independente huts bat izatea. Bi egiaztapenetako batek ere ez du frogatzen mekanizazio-programa bat segurua denik. Hutsegiteetarako, erabili [Konexio-diagnostikoak](@/guide/automate/mcp.md#connection-diagnostics). Aplikazio barruko panelerako, erabili goiko hornitzailearen konfigurazioan dagoen uneko lanaren irakurtzeko soilik den gonbita; kanpoko bezeroaren konfigurazioak ez du AI Chat konfiguratzen.
 
 ---
 

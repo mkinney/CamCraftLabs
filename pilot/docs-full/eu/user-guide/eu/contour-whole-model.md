@@ -10,21 +10,21 @@ Aurpegirik edo ertzik hautatu gabeko **2D Contour** eragiketak pieza osoaren ing
 
 ## Ingerada berri bat Top Z-tik behera mekanizatzen da, mailaka
 
-Profilaketak ez du lehengaiaren ingerada ezagutzen. Piezaz kanpoko materiala Top Z-raino iristen dela jotzen du, edo lehengaiaren goialderaino, lehengaia Top Z-ren gainetik dagoenean. Aurretik ebakitako pasada guztietatik kanpora iristen den ingerada Top Z-tik behera ebakitzen da, aldiko iraganaldi-sakonera bat jaitsiz. Ingerada berriaren lehen pasada ez da inoiz materialean lurperatuta geratzen ingerada hori agertzen den mailan.
+Profilaketak ez du pieza gordinaren ingerada ezagutzen. Piezaz kanpoko materiala Top Z-raino iristen dela jotzen du, edo pieza gordinaren goialderaino, pieza gordina Top Z-ren gainetik dagoenean. Aurretik ebakitako iraganaldi guztietatik kanpora iristen den ingerada Top Z-tik behera ebakitzen da, aldiko iraganaldi-sakonera bat jaitsiz. Ingerada berriaren lehen iraganaldia ez da inoiz materialean lurperatuta geratzen ingerada hori agertzen den mailan.
 
 ## Ia bertikala den alaka baten zerrenda mehea
 
-Aurretik ebakitako pasadetatik kanpora 0.05 mm baino gutxiago iristen den ingerada ez da Top Z-tik behera mailaka mekanizatzen. Bere mailan bakarrik egiten zaio ebaketa. Pasada horrek aurreko pasadetatik kanpoko zerrenda mehea ere ebakitzen du, Top Z-tik pasadaraino doan altuera osoan, ebaketa bakarrean.
+Aurretik ebakitako iraganaldietatik kanpora 0.05 mm baino gutxiago iristen den ingerada ez da Top Z-tik behera mailaka mekanizatzen. Bere mailan bakarrik egiten zaio ebaketa. Iraganaldi horrek aurreko iraganaldietatik kanpoko zerrenda mehea ere ebakitzen du, Top Z-tik iraganaldiraino doan altuera osoan, ebaketa bakarrean.
 
 Hori ia bertikala den alaka batean edo moldetik ateratzeko inklinazio txiki batean gertatzen da: orduan sakonera-tarte bakoitza 0.05 mm baino gutxiago hazten da. Neurtutako kasu bat: sakonerako mm bakoitzeko 0.02 mm hazten den alaka biribil batek, 2 mm-ko iraganaldi-sakonerarekin, 0.04 mm zabaleko zerrendak uzten ditu. Azken tarteak 20 mm-ko altuera duen zerrenda bat ebakitzen du, Top Z-tik Bottom Z-raino.
 
-Ebaketa horren murgilketa erradiala 0.05 mm baino txikiagoa da, akabera-pasada arin batean bezala, baina ebaketan dagoen ebaketa-zatiaren luzera osoan. Zure erremintak edo materialak hori jasan ezin badu, erabili iraganaldi-sakonera txikiagoa, edo egin alakaren ebaketa berezko eragiketa batekin.
+Ebaketa horren murgilketa erradiala 0.05 mm baino txikiagoa da, akabera-iraganaldi arin batean bezala, baina ebaketan dagoen ebaketa-zatiaren luzera osoan. Zure erremintak edo materialak hori jasan ezin badu, erabili iraganaldi-sakonera txikiagoa, edo egin alakaren ebaketa berezko eragiketa batekin.
 
 ## Profilaketak ematen dituen oharrak
 
 - "the outline changes between Z a and Z b but has no floor level there" (ingerada Z a eta Z b artean aldatzen da, baina han ez du hondo-mailarik): bi sakonera-tarteren arteko horma batek ez du erreminta pieza ukitu gabe egon daitekeen mailarik. Horma horren ebaketa ez da egiten. Erabili iraganaldi-sakonera txikiagoa.
 - "the ring at (x, y) has no floor level between Z a and Z b" (x, y puntuko eraztunak ez du hondo-mailarik Z a eta Z b artean): gauza bera, beste ingerada batzuen ebaketa egiten duen tarte bateko ingerada baterako.
-- "stock stays near (x, y) between the sweeps of two outlines" (lehengaia geratzen da x, y inguruan, bi ingeradaren ekortzeen artean): profilaketak ez du kentzen bi ingeradaren inguruko pasaden arteko lehengaia.
+- "stock stays near (x, y) between the sweeps of two outlines" (materiala geratzen da x, y inguruan, bi ingeradaren ekortzeen artean): profilaketak ez du kentzen bi ingeradaren inguruko iraganaldien arteko materiala.
 - "levels below skipped" (beheko mailak saltatu dira): ingerada bat piezaren material solidoaren gainean amaitzen da, eta ondorengo tarte batek ere ez du haren azpiko mailen ebaketarik egiten. Pieza sekzionatu ezin den lekuan, ordea, profilaketa han gelditzen da eta arazoa berariaz izendatzen du. Beherantz estutzen den zulo batek ez du horrelako oharrik ematen: zulo estuagoaren ebaketa hurrengo tartean egiten da.
 
 ---

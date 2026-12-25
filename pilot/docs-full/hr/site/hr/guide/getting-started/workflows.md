@@ -1,6 +1,6 @@
 +++
 title = "Uobičajeni tijekovi rada"
-description = "Upute za zadatke, od poravnavanja čela bloka do ponovnog postprocesiranja za drugi stroj."
+description = "Upute za zadatke, od čeonog glodanja bloka do ponovnog postprocesiranja za drugi stroj."
 weight = 4
 aliases = ["guide/workflows/"]
 +++
@@ -41,8 +41,8 @@ Više: [Stezanja](@/guide/set-up/setups.md).
 
 1. Uvezite STEP model i postavite pripremak kao gore.
 2. Dodajte **Pocket** na kartici **2D**. Na **Geometry** u prozoru prikaza odaberite plohu dna džepa ili njezinu petlju (klik odabire cijelu plohu).
-3. Na **Heights** postavite **Bottom Z** na dno džepa i postavite **Stepdown** pod **Levels**. Na **Passes** postavite **Stepover** i **Stock to leave** tako da gruba obrada ostavi materijal za završni prolaz.
-4. Kliknite **Generate**. Za završni prolaz dodajte drugi **Pocket** ili **Contour** na istoj geometriji, s **Stock to leave** postavljenim na nulu, a na isti način i **Contour** po vanjskoj strani. Za završnu obradu stijenke jednim alatom možete i uključiti **Finish in this operation** u operaciji konturnog glodanja **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) umjesto dodavanja druge operacije; zadržite zasebne operacije grube i završne obrade kad god trebate drukčiji alat, drukčiju strategiju ulaza alata ili zaseban završni prolaz operacije **Pocket**.
+3. Na **Heights** postavite **Bottom Z** na dno džepa i postavite **Stepdown** pod **Levels**. Na **Passes** postavite **Stepover** i **Stock to leave** tako da gruba obrada ostavi materijal za prolaz završne obrade.
+4. Kliknite **Generate**. Za prolaz završne obrade dodajte drugi **Pocket** ili **Contour** na istoj geometriji, s **Stock to leave** postavljenim na nulu, a na isti način i **Contour** po vanjskoj strani. Za završnu obradu stijenke jednim alatom možete i uključiti **Finish in this operation** u operaciji konturnog glodanja **2D Contour** (**Passes** -> **Finish allowance**, **Finishing passes** i **Spring passes**) umjesto dodavanja druge operacije; zadržite zasebne operacije grube i završne obrade kad god trebate drukčiji alat, drukčiju strategiju ulaza alata ili zaseban prolaz završne obrade operacije **Pocket**.
 5. **Simulate** i **Deviate**; gumbi **Frame gouge** i **Frame rest** usmjeravaju pogled na najlošija mjesta.
 
 ## Bušenje i urezivanje navoja u nizu rupa

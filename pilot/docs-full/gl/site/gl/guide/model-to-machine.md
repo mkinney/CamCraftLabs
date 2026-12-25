@@ -21,7 +21,7 @@ Unha peza pasa por cinco pasos. Cada paso entrégalle unha cousa ao seguinte.
 | Paso | Que fai | Exemplos | Entrega |
 |---|---|---|---|
 | 1. **CAD** | Debuxa a forma. Non sabe nada de ferramentas nin de máquinas. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Define o bruto, o amarre de pezas, as ferramentas e as operacións. Xera a traxectoria da ferramenta e despois comproba que non haxa cortes non desexados na peza nin colisións. | CamCraft | Datos CL (dentro do proxecto), gardados como `.cc` |
+| 2. **CAM** | Define a peza en bruto, o amarre de pezas, as ferramentas e as operacións. Xera a traxectoria da ferramenta e despois comproba que non haxa cortes non desexados na peza nin colisións. | CamCraft | Datos CL (dentro do proxecto), gardados como `.cc` |
 | 3. **Post** | Converte a traxectoria neutra da ferramenta no dialecto de código G dun control: palabras, formato dos números, cabeceira, cambio de ferramenta, refrixerante. | Os posprocesadores `.cps` que CamCraft inclúe | Código G (`.nc` e outras extensións) |
 | 4. **Control** | Le o código G liña a liña e acciona os motores. Cada marca fala o seu propio dialecto e rexeita o que non coñece. | PathPilot, Mach3 e Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | O programa en execución, co cero peza e os correctores do operario |
 | 5. **Machine** | Eixes, fuso ou fío, cambiador de ferramentas, mesa xiratoria. O seu tamaño e os seus límites deciden o que é posible. | Tormach, Sienci AltMill, Haas | Labras (ou faíscas) |
@@ -48,7 +48,7 @@ Os cinco pasos son os mesmos para todo tipo de máquina. O que cambia é a forma
 | Fresadora (3 eixes) | unha fresa que xira, coa peza fixa | Tormach 770MX e 1100MX, Haas VF-2, Makera Carvera, fresadoras con LinuxCNC | Si |
 | Fresadora cun 4.º ou 5.º eixe | unha fresa máis unha mesa xiratoria ou un cabezal basculante | Tormach cun microARC 4 | Si: 3+1, 4 eixes e 5 eixes (consulte [Mecanizado multieixe](@/guide/multi-axis/_index.md)) |
 | Router | un fuso rápido sobre unha mesa plana grande | Sienci AltMill, Tormach 24R | Si |
-| Torno | unha ferramenta fixa, coa peza xirando | Tormach 8L, 15L, 15LX | Si: torneado (consulte [Torneado](@/guide/operations/operations-turning.md)) |
+| Torno | unha ferramenta fixa, coa peza xirando | Tormach 8L, 15L, 15LX | Si: torneadura (consulte [Torneadura](@/guide/operations/operations-turning.md)) |
 | Plasma | un arco eléctrico a través de chapa | Tormach 1300PL | Si (consulte [Plasma](@/guide/operations/operations-plasma.md)) |
 | Chorro de auga | un chorro de auga e abrasivo a alta presión | Ficheiros de máquina de chorro de auga que escribe vostede | A operación de perfil por chorro de auga (Waterjet Profile) e o posprocesador `waterjet-iso.cps`. Non se inclúe ningún ficheiro de máquina de chorro de auga. Consulte [Chorro de auga](@/guide/operations/operations-waterjet.md). |
 | Electroerosión por fío | faíscas dun fío fino, coa peza en auga | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Si: Wire Contour. Os posprocesadores de fío aparecen en [Posprocesamento](@/guide/check-and-post/posting.md#post-processors). Consulte [Electroerosión](@/guide/operations/operations-edm.md). |

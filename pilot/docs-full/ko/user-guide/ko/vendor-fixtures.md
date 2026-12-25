@@ -12,7 +12,7 @@
 
 1. **File > Model**(Ctrl+O)를 선택하고 `.step`(또는 `.stp`) 파일을 고르십시오.
 2. 인치를 선언한 STEP 파일은 인치로 읽어 밀리미터로 표시합니다. 알고 있는 치수 하나를 공급업체의 도면과 대조하여 확인하십시오(예: 판의 전체 길이). 25.4배 차이가 나면 파일의 단위가 도면에 적힌 것과 다른 것입니다. 계속하기 전에 공급업체에 미터법 모델이나 수정된 모델을 요청하십시오.
-3. **Setup > Stock**에는 **Units** 선택 항목이 있으며, **Millimeters** 또는 **Inches**를 고를 수 있습니다. 이 항목은 숫자를 표시하고 입력하는 방식만 바꿉니다. 모델 자체는 항상 밀리미터로 저장됩니다.
+3. 셋업의 **Post** 페이지에는 **Program units** 선택 항목이 있으며, **Millimeters** 또는 **Inches**를 고를 수 있습니다. 이 항목은 숫자를 표시하고 입력하는 방식과 포스트 출력되는 프로그램의 단위를 바꿉니다. 모델 자체는 항상 밀리미터로 저장됩니다.
 4. 인스턴스(occurrence)를 통해 부품을 이동, 회전 또는 반복하는 STEP 어셈블리는 거부되며, 메시지에 해당 바디의 이름이 표시됩니다. CamCraft는 아직 어셈블리 배치를 적용하지 않습니다(#6707). #6707 이전에는 이러한 부품이 잘못된 위치에 들어오거나 사본 하나만 들어왔습니다. 공급업체에 모델을 단일 부품으로 요청하거나, CAD 프로그램에서 어셈블리 구조가 없는 단일 부품으로 내보내십시오.
 
 ## 2. 테이블에 놓이도록 방향 맞추기
@@ -49,4 +49,4 @@
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28ko%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28ko%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

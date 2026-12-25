@@ -50,7 +50,7 @@ CamCraft tidak membuat satu persediaan untuk setiap sudut. Satu persediaan memua
 
 ## Mesin, pascapemproses dan unit
 
-1. **Pasang mesin.** Dalam panel pelayar aplikasi CamCraft, klik baris **Machine**. Dalam senarai **Library**, pilih `Tormach 770MX + microARC 4`. Mesin dipasang serta-merta. Fail mesin menyatakan paksi putar bernama A mengelilingi X tanpa had jarak gerakan (PathPilot menganggap A sebagai berterusan, tanpa had lembut). Fail itu juga menyatakan `nose_to_axis` 10.6 (inci, dari hidung spindal ke garis tengah A apabila Z berada di kedudukan paling atas). [Semakan ayunan indeks](@/guide/multi-axis/checks.md) menggunakan nombor itu.
+1. **Pasang mesin.** Dalam panel pelayar aplikasi CamCraft, klik baris **Machine**. Dalam senarai **Library**, pilih `Tormach 770MX + microARC 4`. Mesin dipasang serta-merta. Fail mesin menyatakan paksi putar bernama A mengelilingi X tanpa had jarak gerakan (PathPilot menganggap A sebagai berterusan, tanpa had lembut). Fail itu juga menyatakan `nose_to_axis` 10.6 (inci, dari hidung pengumpar ke garis tengah A apabila Z berada di kedudukan paling atas). [Semakan ayunan indeks](@/guide/multi-axis/checks.md) menggunakan nombor itu.
 2. **Pilih pascapemproses.** Dalam panel pelayar aplikasi CamCraft, klik baris **Post** dan pilih `Tormach PathPilot` dalam senarai.
 3. **Tetapkan unit.** Pada halaman yang sama, dalam baris **Program units**, pilih **Inches**. Unit dokumen juga ialah unit atur cara yang dipascaproses, jadi atur cara ini bermula dengan `G20`.
 
@@ -92,7 +92,7 @@ Setiap operasi ialah {{ <icon name="op-slot" /> }} **Slot** daripada tab aliran 
 2. Klik **Rename**, taip nama itu dan pilih **Apply name**.
 3. Pada tab **Geometry**, taip kedua-dua hujung dalam ruangan **Manual** (**A X**, **A Y**, **B X**, **B Y**) dan **Slot width**.
 4. Pada tab **Heights**, tetapkan tiga ketinggian dan **Stepdown**. Untuk setiap ketinggian, tetapkan **From** kepada **Top of stock** dan taip **Offset**.
-5. Pada tab **Heights**, tandakan **Tilted plane (3+2)** untuk muka terindeks dan taip **Tool axis A** dan **Tool axis B**. Kekalkan **Plane origin X**, **Plane origin Y** dan **Plane origin Z** pada 0: asalan satah kemudiannya berada pada garis tengah A. Permukaan rata pada A0 dan lurah melintang tidak memerlukan kecondongan.
+5. Pada tab **Heights**, tandakan **Tilted plane (3+2)** untuk muka terindeks dan taip **Tool axis A** dan **Tool axis B**. Kekalkan **Plane origin X**, **Plane origin Y** dan **Plane origin Z** pada 0: titik asalan satah kemudiannya berada pada garis tengah A. Permukaan rata pada A0 dan lurah melintang tidak memerlukan kecondongan.
 6. Pada tab **Feeds**, taip **Feed** dan **Plunge feed**.
 7. Klik {{ <icon name="act-generate" /> }} **Generate**.
 
@@ -185,7 +185,7 @@ Bacalah mengikut urutan ini:
 - **Pengindeksan.** `G53 G0 Z0` mengangkat Z ke kedudukan tertinggi jarak gerakannya. Kemudian `G0 A-90` memutarkan meja, bersendirian pada barisnya. Tiada perkataan A pada gerakan pemotongan.
 - **Dua nota** sebelum pengindeksan pertama memberitahu operator di mana G54 mesti berada, dan bahawa atur cara tidak menulis sebarang kod pengapit paksi putar. microARC 4 tidak mempunyai pengapit paksi putar.
 - **Pemotongan.** Selepas pengindeksan, Z ialah jarak dari garis tengah. Pada A-90, pusat mata alat bergerak dari X-0.9 ke X-0.4 pada Z0.355. Kulit bar pada Z0.375 ialah bahagian atas bahan kerja.
-- Spindal kekal hidup. Empat rataan itu menggunakan T1 pada 6000 rpm. Di antara rataan tersebut, atur cara tidak menulis `M5`, tidak menulis `S6000 M3` yang baharu dan tidak menulis `M9`. Hanya pengindeksan mengangkat Z ke kedudukan tertinggi jarak gerakannya.
+- Pengumpar kekal hidup. Empat rataan itu menggunakan T1 pada 6000 rpm. Di antara rataan tersebut, atur cara tidak menulis `M5`, tidak menulis `S6000 M3` yang baharu dan tidak menulis `M9`. Hanya pengindeksan mengangkat Z ke kedudukan tertinggi jarak gerakannya.
 
 Setiap pengindeksan membawa mukanya kepada mata alat. Bandingkan titik hujung X dan ketinggian Z dalam dua baris `G1` bagi setiap rataan. Y kekal sifar kerana setiap laluan bergerak di sepanjang tengah mukanya. Kedudukan A 0, B 180 dijana oleh pascapemproses sebagai A180.
 

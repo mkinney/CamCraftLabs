@@ -17,6 +17,11 @@ const MOST_INSET: f64 = 0.5;
 /// A crown joins the columns this near, and the squares of `Near` are this wide, in grid steps.
 const REACH: f64 = 1.5;
 const SQUARE: f64 = 4.0;
+/// `Near` lists the triangles this near to a square, in grid steps: a crown's reach, and the width
+/// that `air_width` looks for.
+pub(crate) const MARGIN: f64 = 2.0;
+/// Room for round-off when a triangle's box is held against a crown's reach, mm.
+const PAD_MM: f64 = 1e-3;
 /// Two heights closer than this are one, mm.
 const SAME_MM: f64 = 1e-6;
 /// The ends of a cut closer than this share of the line's length stand one over the other.
@@ -116,9 +121,9 @@ pub(crate) struct Near<'a> {
 }
 
 impl<'a> Near<'a> {
-    /// Each square lists the triangles whose box comes within a crown's reach of it.
+    /// Each square lists the triangles whose box comes within `MARGIN` of it.
     pub fn new(mesh: &'a Mesh, step: f64) -> Near<'a> {
-        let (side, r) = (SQUARE * step, REACH * step);
+        let (side, r) = (SQUARE * step, MARGIN * step);
         let (lo, mut squares) = (mesh.lo, HashMap::<[i64; 2], Vec<&Tri>>::new());
         for t in &mesh.tris {
             let ends = |k: usize| {
@@ -136,14 +141,29 @@ impl<'a> Near<'a> {
         Near { side, lo, squares }
     }
 
-    fn at(&self, p: V) -> &[&'a Tri] {
+    pub fn at(&self, p: V) -> &[&'a Tri] {
         let to = |k: usize| ((p[k] - self.lo[k]) / self.side).floor() as i64;
         self.squares.get(&[to(0), to(1)]).map_or(&[], Vec::as_slice)
     }
 }
 
+/// The triangles whose box reaches between `lo` and `hi` along each of the axes `axes`.
+fn within<'a>(near: &[&'a Tri], axes: std::ops::Range<usize>, lo: V, hi: V) -> Vec<&'a Tri> {
+    let reaches = |t: &&Tri| {
+        axes.clone().all(|k| {
+            let v = [t.a[k], t.b[k], t.c[k]];
+            v.iter().any(|x| *x > lo[k]) && v.iter().any(|x| *x < hi[k])
+        })
+    };
+    near.iter().copied().filter(reaches).collect()
+}
+
 /// The column that ends at the point `p` of a roof, and what it joins.
 fn crown(c: &Columns, near: &[&Tri], side: Side, p: V) -> Crown {
+    // A dense mesh has hundreds of triangles here (CamCraftLabs#1218). Only one in the crown's
+    // reach can be its floor, or stand between it and a column.
+    let r = REACH * c.step + PAD_MM;
+    let near = within(near, 0..2, p.map(|x| x - r), p.map(|x| x + r));
     // Often right over the diagonal of the face below: one of its two triangles must count.
     let foot = [snap(p[0]), snap(p[1])];
     let floors = near.iter().filter_map(|t| Some(crossing(t, foot)?.0));
@@ -154,11 +174,13 @@ fn crown(c: &Columns, near: &[&Tri], side: Side, p: V) -> Crown {
         roof: None,
         out: f64::NEG_INFINITY,
     };
+    // And only one between its floor and its top can lower the level at which it joins a column.
+    let near = within(&near, 2..3, [own.lo; 3], [own.hi; 3]);
     let mut joins = Vec::new();
     // Inside the part a column always has a floor.
     if side == Side::Outside || own.lo.is_finite() {
         for (at, spans) in c.columns_near(p, REACH * c.step) {
-            let walls = between(near, [p[0], p[1]], at);
+            let walls = between(&near, [p[0], p[1]], at);
             for s in spans {
                 let level = Columns::level(&own, &c.spans[s], &walls);
                 joins.extend(level.map(|z| (s, z)));

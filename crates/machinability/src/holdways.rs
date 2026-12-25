@@ -9,6 +9,7 @@
 use crate::brep::Brep;
 use crate::data_texts;
 use crate::geom::Mesh;
+use crate::hints::Hint;
 use crate::holdgeo::{self, Facts};
 use crate::plan;
 use crate::settings::Settings;
@@ -210,14 +211,21 @@ fn rank(when: &str, standing: bool) -> usize {
 }
 
 /// The plan of the text report, one line per setup (CamCraftLabs#336): `setup top: cuts face 0;
-/// held in a vise on faces 1 and 3`, and the ways to hold it under it.
-pub fn plan_lines(plan: &[plan::Setup], ways: &[Vec<Way>]) -> Vec<String> {
+/// held in a vise on faces 1 and 3`, and under it the ways to hold it and the hints for the work
+/// (CamCraftLabs#1290; the ones over `hints::SHOWN` with `all`).
+pub fn plan_lines(
+    plan: &[plan::Setup],
+    ways: &[Vec<Way>],
+    hints: &[Vec<Hint>],
+    all: bool,
+) -> Vec<String> {
     let mut out = Vec::new();
-    for (p, ways) in plan.iter().zip(ways) {
+    for ((p, ways), hints) in plan.iter().zip(ways).zip(hints) {
         out.push(tr!("report.setup", setup = plan::setup_text(p)));
         if !ways.is_empty() {
             out.push(tr!("holdways.line", ways = lines(ways)));
         }
+        out.extend(crate::hints::report_line(hints, all));
     }
     out
 }

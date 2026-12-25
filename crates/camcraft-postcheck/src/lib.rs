@@ -20,6 +20,7 @@ mod comp;
 mod cycle;
 mod cycle_words;
 mod flow;
+mod frame;
 mod io_words;
 pub mod known;
 pub mod limits;
@@ -39,6 +40,8 @@ mod transform;
 mod travel;
 mod unread;
 pub mod words;
+
+pub use camcraft_nclint::token::lines;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
 pub use block_words::WordForm;
@@ -69,6 +72,10 @@ pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Resul
     let blocks = blocks::read(program, binding.semicolon_ends_block.is_some());
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
     cx.state.transforms = transform::Transforms::of(&blocks);
+    cx.state.frame = frame::JobFrame::of(&blocks);
+    if camcraft_nclint::unread::lone_return(program) {
+        cx.report.skip(1, camcraft_nclint::unread::LINE_ENDS);
+    }
     for b in &blocks {
         if !cx.unreadable(b) {
             cx.block(b);

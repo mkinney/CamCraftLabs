@@ -187,7 +187,11 @@ fn steps(t: &Tri, spacing: f64) -> usize {
     let longest = len(sub(t.b, t.a))
         .max(len(sub(t.c, t.b)))
         .max(len(sub(t.a, t.c)));
-    ((longest / spacing).ceil() as usize).clamp(1, 60)
+    // A side that is a whole number of spacings, to within the rounding of the arithmetic (a
+    // turned part never has an exact side), takes that many steps: the ceil must not flip with
+    // the last bit of a turn, or the sample grid respaces and the findings of the part change
+    // with a turn of a few rounding errors (CamCraftLabs#1255).
+    (((longest / spacing) - 1e-9).ceil() as usize).clamp(1, 60)
 }
 
 /// How many points [`sample_surface`] makes on `mesh`, without making them: the size of the

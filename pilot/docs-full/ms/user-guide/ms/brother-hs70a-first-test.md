@@ -42,18 +42,18 @@ M02
 %
 ```
 
-Ofset 0.165 mm ialah set tetapan contoh (wayar 0.25 mm, sela 0.04 mm).
+Ofset 0.165 mm ialah set tetapan contoh (dawai 0.25 mm, sela 0.04 mm).
 
-- `G92 X Y` bermaksud "wayar berada pada titik ini sekarang". Anda meletakkan wayar di situ sebelum mula kitaran (jog, pencarian tepi atau pemusatan lubang, wayar menegak), seperti yang diterangkan dalam manual operasi HS-70A untuk titik permulaan pemesinan.
-- Atur cara berhenti (`M00`) supaya anda boleh memasukkan wayar dan memuatkan set tetapan, dan sekali lagi supaya anda boleh memutuskan wayar dan mengeluarkan slug.
+- `G92 X Y` bermaksud "dawai berada pada titik ini sekarang". Anda meletakkan dawai di situ sebelum mula kitaran (jog, pencarian tepi atau pemusatan lubang, dawai menegak), seperti yang diterangkan dalam manual operasi HS-70A untuk titik permulaan pemesinan.
+- Atur cara berhenti (`M00`) supaya anda boleh memasukkan dawai dan memuatkan set tetapan, dan sekali lagi supaya anda boleh memutuskan dawai dan mengeluarkan slug.
 - Tiada perkataan `F`: set tetapan menentukan kadar pemotongan.
-- Tiada `G41` / `G42`: ofset wayar (jejari wayar campur sela bunga api) sudah termasuk dalam laluan. Tetapkan ofset pada pengawal kepada sifar, atau jangan panggil daftar ofset.
+- Tiada `G41` / `G42`: ofset dawai (jejari dawai campur sela bunga api) sudah termasuk dalam laluan. Tetapkan ofset pada pengawal kepada sifar, atau jangan panggil daftar ofset.
 - Lengkok ialah `G2` / `G3` dengan `I J` diukur dari permulaan lengkok.
 
 ## Sebelum ujian pertama
 
 1. Buka Machine editor pada "Brother HS-70A". Masukkan jarak gerakan paksi X, Y, U dan V mesin anda. Manual tidak memberikannya, jadi fail itu tidak mengandungi sebarang nilai tersebut.
-2. Gantikan set tetapan contoh `1` dan `2`: tetapkan diameter wayar dan sela bunga api bagi set tetapan yang akan anda muatkan pada pengawal. Ofset laluan ialah separuh diameter wayar campur sela. Dengan nombor contoh, saiz bahagian adalah salah.
+2. Gantikan set tetapan contoh `1` dan `2`: tetapkan diameter dawai dan sela bunga api bagi set tetapan yang akan anda muatkan pada pengawal. Ofset laluan ialah separuh diameter dawai campur sela. Dengan nombor contoh, saiz bahagian adalah salah.
 3. Jana dengan pascapemproses satu penebuk segi empat sama 20 x 20 mm (Wire Contour, side Punch, titik permulaan 10 mm di luar segi empat sama) pada plat skrap rata setebal kira-kira 10 mm.
 
 ## Langkah 1 - periksa atur cara pada skrin pengawal (tiada gerakan)
@@ -67,21 +67,21 @@ Ofset 0.165 mm ialah set tetapan contoh (wayar 0.25 mm, sela 0.04 mm).
    - larian berakhir pada `M02` tanpa penggera.
 4. Matikan kunci mesin.
 
-## Langkah 2 - larian kering tanpa memasukkan wayar
+## Langkah 2 - larian kering tanpa memasukkan dawai
 
 1. Naikkan Z supaya muncung atas berada cukup jauh dari plat.
-2. Jangan masukkan wayar. Pastikan kuasa pemesinan ([ELEC]) dan air kekal dimatikan.
-3. Letakkan pemandu wayar pada titik permulaan.
+2. Jangan masukkan dawai. Pastikan kuasa pemesinan ([ELEC]) dan air kekal dimatikan.
+3. Letakkan pemandu dawai pada titik permulaan.
 4. Jalankan atur cara dalam mod MEM dengan kadar suapan yang perlahan (mod larian kering atau kelajuan meja mesin paling rendah). Pada setiap `M00`, tekan [START] sekali lagi.
-5. Perhatikan pemandu wayar mengikut segi empat sama itu. Hentikan dengan [HOLD] jika muncung menghampiri pengapit.
+5. Perhatikan pemandu dawai mengikut segi empat sama itu. Hentikan dengan [HOLD] jika muncung menghampiri pengapit.
 
 ## Langkah 3 - pemotongan segi empat sama pada bahan skrap
 
 1. Gunakan set tetapan yang lembut daripada jadual set tetapan anda sendiri (kuasa rendah).
-2. Masukkan wayar pada titik permulaan, wayar menegak.
+2. Masukkan dawai pada titik permulaan, dawai menegak.
 3. Jalankan atur cara. Pada `M00` pertama, muatkan set tetapan, kemudian tekan [START].
-4. Selepas pemotongan, pada `M00` kedua, putuskan wayar dan keluarkan slug.
-5. Ukur segi empat sama itu. Laporkan saiz yang anda ukur serta wayar, sela dan ofset yang anda gunakan.
+4. Selepas pemotongan, pada `M00` kedua, putuskan dawai dan keluarkan slug.
+5. Ukur segi empat sama itu. Laporkan saiz yang anda ukur serta dawai, sela dan ofset yang anda gunakan.
 
 ## Pilihan pascapemproses untuk dicuba jika pengawal menolak sesuatu perkataan
 
@@ -103,9 +103,9 @@ Sila jawab setiap soalan dalam isu atau PR, berserta teks penggera jika ada.
 3. Adakah ia menerima `G92 X Y`? Jika tidak, kod manakah yang menetapkan titik permulaan?
 4. Adakah ia menerima `%` dan baris `O` dalam fail?
 5. Kod manakah yang memanggil set tetapan yang disimpan (`G210 U<n>`)? Atau adakah anda menetapkan set tetapan pada skrin sahaja?
-6. Dengan AWT: kod M manakah yang memasukkan wayar (M522?) dan kod M manakah yang memutuskan wayar itu?
+6. Dengan AWT: kod M manakah yang memasukkan dawai (M522?) dan kod M manakah yang memutuskan dawai itu?
 7. Kod manakah yang menghidupkan tirus, dan perkataan manakah yang memberikan sudutnya? (Pascapemproses menolak tirus sehingga perkara ini diketahui.)
-8. Adakah bengkel anda menggunakan `G41` / `G42 H<n>` (ofset wayar pada pengawal)?
+8. Adakah bengkel anda menggunakan `G41` / `G42 H<n>` (ofset dawai pada pengawal)?
 9. Adakah pengawal menerima `M01`? (Pascapemproses menulis `M00` untuk setiap hentian.)
 10. Bagaimanakah atur cara dihantar ke pengawal (Ethernet, RS-232C, cakera liut, USB)? Penamat baris, kadar baud dan pariti yang manakah?
 11. Apakah lejang X, Y, U, V dan Z, serta sudut tirus maksimum?

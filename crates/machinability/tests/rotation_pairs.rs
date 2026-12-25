@@ -1,0 +1,131 @@
+//! The direction of the part comes from the two sides that a vise can close on: walls that lie
+//! opposite each other, not walls that only face apart (CamCraftLabs#1212).
+//! Provenance: our own geometry over plates built here, against the crate's own analysis.
+
+#[path = "common/cuts.rs"]
+mod cuts;
+#[path = "common/plates.rs"]
+mod plates;
+#[path = "common/shapes.rs"]
+mod shapes;
+#[path = "common/turned.rs"]
+mod turned;
+
+use cuts::{chamfered, two_points, with_hole, with_slot};
+use machinability::geom::V;
+use machinability::plan::Hold;
+use plates::{gusset, plate};
+use shapes::P;
+use turned::{compare, has, rated, signature};
+
+const UP: [V; 1] = [[0.0, 0.0, 1.0]];
+const TURNS: [f64; 7] = [0.0, -1e-12, 7.0, 17.0, 45.0, 73.0, 90.0];
+
+/// What is wrong with the plate, plain and with a pocket and a small foot, when it must be held on
+/// the two `sides` at every turn, with no MACH-HOLD.
+fn not_held(name: &str, outline: &[P], sides: [usize; 2]) -> Vec<String> {
+    let mut fails = Vec::new();
+    for foot in [false, true] {
+        let b = plate(outline, foot);
+        let base = signature(&rated(&b, &UP, 0.0));
+        for deg in TURNS {
+            let a = rated(&b, &UP, deg);
+            let on_sides = matches!(&a.setup_plan[0].hold,
+                Hold::Vise { faces } | Hold::WideVise { faces, .. }
+                    if sides.iter().all(|f| faces.contains(f)));
+            if !on_sides || has(&a, "MACH-HOLD") {
+                let plan = &a.setup_plan_text;
+                fails.push(format!("{name}, foot {foot}, at {deg}: {plan}"));
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    fails
+}
+
+/// The slanted sides of the two points face apart and have more area than the side walls, but they
+/// lie past each other: a vise closes on the side walls only.
+#[test]
+fn a_plate_with_two_points_is_held_on_its_side_walls() {
+    let mut fails = Vec::new();
+    for (side, wide) in [
+        (60.0, 60.0),
+        (84.0, 60.0),
+        (35.0, 30.0),
+        (120.0, 100.0),
+        (70.0, 50.0),
+        (50.0, 40.0),
+    ] {
+        let name = format!("two points {side}/{wide}");
+        fails.extend(not_held(&name, &two_points(side, wide), [1, 4]));
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The same with four large corner chamfers.
+#[test]
+fn a_plate_with_large_chamfers_is_held_on_its_long_sides() {
+    let mut fails = Vec::new();
+    for (x, y, c) in [(110.0, 60.0, 26.0), (120.0, 60.0, 28.0), (80.0, 40.0, 19.0)] {
+        let name = format!("{x} x {y} chamfer {c}");
+        fails.extend(not_held(&name, &chamfered(x, y, [c; 4]), [1, 5]));
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// A chamfer too narrow for a vise at the square corner of a gusset does not turn the direction of
+/// the part: a narrow slot along a leg keeps its width and its finding.
+#[test]
+fn a_small_chamfer_on_a_gusset_hides_no_narrow_slot() {
+    let mut fails = Vec::new();
+    let (short, long) = (([-10.0, -8.0], [14.0, -5.0]), ([-15.0, -1.5], [15.0, 1.5]));
+    for (leg, cut, slot) in [
+        (60.0, 0.5, short),
+        (60.0, 2.0, short),
+        (90.0, 0.5, long),
+        (90.0, 2.0, long),
+    ] {
+        let b = with_slot(&gusset(leg, cut), slot, 14.0);
+        let base = signature(&rated(&b, &UP, 0.0));
+        for deg in TURNS {
+            let a = rated(&b, &UP, deg);
+            let mut found = a.report.findings.iter();
+            let narrow = found.find(|f| f.rule_id == "MACH-DEEP-NARROW");
+            if !narrow.is_some_and(|f| f.what.contains("3.0 mm")) {
+                let what = narrow.map(|f| &f.what);
+                fails.push(format!("leg {leg}, cut {cut}, at {deg}: {what:?}"));
+            }
+            fails.extend(compare(&base, &signature(&a), deg));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// Nor does a hole that is square to the leg get an odd angle.
+#[test]
+fn a_small_chamfer_on_a_gusset_tilts_no_hole() {
+    let six: [V; 6] = [
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, -1.0],
+        [1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, -1.0, 0.0],
+    ];
+    let mut fails = Vec::new();
+    for cut in [0.5, 2.0] {
+        let b = with_hole(&gusset(60.0, cut), 8.0, 15.0);
+        for directions in [&six[..1], &six[..2], &six[..]] {
+            for deg in TURNS {
+                let a = rated(&b, directions, deg);
+                for f in a.report.findings.iter() {
+                    if f.what.contains("hole axis") {
+                        let n = directions.len();
+                        fails.push(format!("cut {cut}, {n} directions, at {deg}: {}", f.what));
+                    }
+                }
+            }
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}

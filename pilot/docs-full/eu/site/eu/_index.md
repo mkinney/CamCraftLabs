@@ -10,9 +10,9 @@ template = "index.html"
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-CamCraft CAM programa bat da: 3D eredu bat inportatzen duzu, lehengaia, piezaren zero-puntua eta erremintak deskribatzen dituzu, mekanizazio-eragiketak gehitzen dituzu, eta zure fresatzeko makinarako edo tornurako NC programa bat (G kodea) postprozesatzen duzu. Windows, Linux eta macOS sistemetan dabil, eta Rust lengoaian idatzita dago.
+CamCraft CAM programa bat da: 3D eredu bat inportatzen duzu, pieza gordina, piezaren zero-puntua eta erremintak deskribatzen dituzu, mekanizazio-eragiketak gehitzen dituzu, eta zure fresatzeko makinarako edo tornurako NC programa bat (G kodea) postprozesatzen duzu. Windows, Linux eta macOS sistemetan dabil, eta Rust lengoaian idatzita dago.
 
-Erremintaren ibilbide bakoitza piezaren, lehengaiaren, lotze-tresnen eta makinaren aurka egiaztatzen da postprozesatu ahal izan aurretik. CamCraft-ek ezin duenean frogatu programa bat segurua dela, ez du idazten, eta zergatik esaten du.
+Erremintaren ibilbide bakoitza piezaren, pieza gordinaren, pieza-euskarrien eta makinaren aurka egiaztatzen da postprozesatu ahal izan aurretik. CamCraft-ek ezin duenean frogatu programa bat segurua dela, ez du idazten, eta zergatik esaten du.
 
 > **1.0 aurreko softwarea.** CamCraft azkar aldatzen da. Hartu postprozesatutako programa oro lehen zirriborrotzat: egiaztatu zure makinaren simulazioan eta egin hutseko proba ardatz nagusia geldituta eta Z igota, materiala ebaki aurretik.
 

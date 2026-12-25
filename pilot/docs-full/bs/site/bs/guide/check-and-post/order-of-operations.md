@@ -17,7 +17,7 @@ Redoslijed u programu je tehnološka odluka i jedna od glavnih vještina u CAM-u
 
 - **Prvo čeona obrada.** Čeono glodanje daje jednu ravnu baznu površinu i poznati Z. Svaka dubina koja slijedi mjeri se od površine koju ste obradili rezom, a ne od grubo otpiljenog reza.
 - **Gruba obrada prije završne obrade.** Gruba obrada uklanja većinu materijala i ostavlja ravnomjeran dodatak za obradu. Prolaz završne obrade zatim reže s malim, stalnim opterećenjem (lagan rez), što održava ujednačenim otklon i trošenje alata te daje ujednačenu površinu.
-- **Teški rezovi dok je dio krut.** Glavninu materijala uklonite dok je pripremak još pun blok. Tanki zidovi, visoka rebra i mali ispusti idu posljednji, jer kada ostanu da stoje sami, savijaju se, vibriraju i mogu se pomjeriti pod rezom.
+- **Teški rezovi dok je dio krut.** Glavninu materijala uklonite dok je pripremak još pun blok. Tanke stijenke, visoka rebra i mali ispusti idu posljednji, jer kada ostanu da stoje sami, savijaju se, vibriraju i mogu se pomjeriti pod rezom.
 - **Prvo veliki alati, a zatim mali alati za ono što su veliki ostavili.** Veliko glodalo brzo uklanja materijal, ali ne može ući u uske uglove. Manje glodalo zatim čisti samo ono što je preostalo, pa kratko reže i manje se troši.
 - **Rupe u fazama.** Prvo zabušite ili centrirajte da burgija krene bez bacanja, zatim izbušite, pa razvrtite, izradite provrt izbušivanjem, urežite navoj ureznikom ili ga izglodajte glodalom za navoje. Hoće li se bušiti prije ili poslije džepa na istom mjestu zavisi od odvođenja strugotine i od probijanja: ako se buši prvo, glodalo za džep dobija početnu rupu, a ako se buši poslije, burgija nailazi na ravno dno umjesto na isprekidano.
 - **Skošenja i skidanje srha posljednji.** Ivicu oborite tek kada su površine koje je čine završno obrađene, inače sljedeći prolaz ostavlja novi srh ili uklanja skošenje.
@@ -90,7 +90,7 @@ Zašto je drugi redoslijed bolji:
 
 - Čeono glodanje prelazi na početak, tako da se svaka kasnija dubina mjeri od obrađene gornje površine dobivene rezom.
 - Džep je podijeljen na grubu obradu, a zatim završnu obradu. Veliki rezni alat skida glavninu materijala, a mali samo čisti i radi završnu obradu, umjesto da mali rezni alat radi sve.
-- Rupe dolaze nakon džepa, tako da burgiju ne prekida zid džepa iz grube obrade, a njena korisna dužina alata provjerava se prema površini koja sada postoji.
+- Rupe dolaze nakon džepa, tako da burgiju ne prekida stijenka džepa iz grube obrade, a njena korisna dužina alata provjerava se prema površini koja sada postoji.
 - Skošenje ide posljednje, nakon što su završeni gornje lice i ivice džepa koje ono obara, tako da nijedan kasniji prolaz ne ostavlja srh na njemu.
 - Veliki alati rade prvi, a osjetljiva završna obrada dolazi na kraju.
 

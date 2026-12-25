@@ -14,8 +14,8 @@ writes OUT/docs/guide/ (nothing when pilot/docs-full has no page):
 and the guide's part of /docs/ and of /docs/review/, which docs_site.py wrote before. FILE: as for docs_site.py.
 
 Each page: the work-in-progress banner first, "not natively reviewed" in its language, the English original and the
-CamCraft commit, the language switch and "Report a wrong translation" (docs_report.py), previous and next, and its
-"Suggest a change" line last. Exit 1 when a page has no banner or footer
+CamCraft commit, the language switch and "Report a wrong translation" (docs_report.py), the note on shop terms with
+no source (docs_terms.py), previous and next, and its "Suggest a change" line last. Exit 1 when a page has no banner or footer
 (or one for another page, or in other words than the translation memory), 2 for bad arguments. docs_check.py and docs_full_check.py check the output.
 """
 
@@ -34,6 +34,7 @@ import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_report as dr  # noqa: E402
+import docs_terms as dt  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 SITE = fl.SITE
@@ -46,7 +47,7 @@ CSS = """/* The full translated CamCraft guide (CamCraftLabs#1114): scripts/site
 .docs-toc .en{font-size:13px;color:#555}
 html[data-labs-page] .docs-toc .en{color:var(--labs-muted,#555)}
 .docs-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:2rem 0 0;font-size:15px}
-.docs-langs li{margin:.4rem 0}
+.docs-langs li{margin:.4rem 0}.docs-langs li strong{white-space:normal}
 /* Japanese and Chinese share code points with different glyphs: each names its own fonts before the system's. */
 html:lang(ja) body,.docs [lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",
 "Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP","Source Han Sans JP",system-ui,sans-serif;line-height:1.7}
@@ -115,7 +116,7 @@ def page_html(pg: fl.FullPage, seq: list[fl.FullPage], by_key: dict, commit: str
         article = f"{dr.heading(f'<h1>{escape(pg.title)}</h1>', links.front.get('title', ''))}\n{article}"
     words = docs_md.Renderer(lambda u: None, dl.media_html).inline(pg.notice)
     notice = f'<p class="docs-full-review" lang="{pg.lang}">{words}</p>' if pg.notice else ""
-    notice += f"<p>{dr.page_link(pg)}</p>"
+    notice += f"{dt.note(pg.lang)}<p>{dr.page_link(pg)}</p>"
     source = (f'<p class="docs-full-source" lang="en"><a href="{escape(pg.english)}" hreflang="en">English original</a>'
               f' · translated from CamCraft at <a href="{fl.REPO}/tree/{pg.commit}"><code>{pg.commit[:10]}</code></a>'
               "</p>")
@@ -198,6 +199,7 @@ def lang_page(lang: str, pages: list[fl.FullPage], entries: list, by_key: dict, 
     html = "\n".join([home_banner(pages, [lang], here), unofficial(commit), crumbs(here, top()),
                       f'<h1><span lang="{lang}">{escape(dl.LANGS[lang])}</span>: CamCraft guide</h1>',
                       f'<p lang="en">{status} {UNKNOWN} Machine translated. {review(mine)}</p>',
+                      f'<div class="docs-full-head">{dt.note(lang)}</div>' if dt.few(lang) else "",
                       toc_html(lang, entries, by_key),
                       f'<footer class="docs-suggest"><p>{dl_footer(f"guide {lang} contents", commit)}</p></footer>'])
     return shell(lang, title, fl.REPO, here, html)
@@ -219,7 +221,7 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
         n = sum(pg.lang == lang for pg in pages)
         note = ("partly translated: " if n < total or absent else "") + amount(n, total, absent)
         items.append(f'<li><a href="{lang}/" hreflang="{lang}" lang="{lang}">{escape(dl.LANGS[lang])}</a> '
-                     f'<span lang="en">({lang}, {note})</span></li>')
+                     f'<span lang="en">({lang}, {note})</span> <span lang="en">· {dt.amount(lang)}</span></li>')
     commits = sorted({pg.commit for pg in pages})
     made = ", ".join(f'<a href="{fl.REPO}/tree/{c}"><code>{c[:10]}</code></a>' for c in commits)
     html = "\n".join([
@@ -228,6 +230,8 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
         f"<p>CamCraft's documentation (its website and its user guide), translated by a model for CamCraft Labs. "
         f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>. {review(pages)} '
         "Use the English documentation for real work. Each page links its English original.</p>",
+        "<p>A shop term has a source when a book, a term database, a machine manufacturer's manual or a native reader "
+        f"gives it. Each page of a language with fewer than {dt.FEW} such terms says that they are not checked yet.</p>",
         f'<ul class="docs-langs">{"".join(items)}</ul>',
         f"<p>Translated from CamCraft at {made}. The pages: "
         f'<a href="{dl.LABS}/tree/main/{fl.SOURCE}">{fl.SOURCE}</a>.</p>',

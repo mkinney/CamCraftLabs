@@ -20,7 +20,7 @@ Stablo `parts` u datoteci s opisom mašine navodi svaku osu redoslijedom kojim s
 
 ## Mašine sa stolom, glavom i glavom za zakretanje
 
-- **Sto-sto ili samo sto (nagibni obrtni sto oslonjen na obje strane ili sto 4. ose).** Obrtna osa okreće obradak. Isporučene datoteke `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` i `haas-vf2-hrt210.mch` imaju po jedan A sto oko X. Primjer nagibnog obrtnog stola `ac-trunnion-mach4.mch` ima A oko X koji nosi C ploču; njegovi brojevi su izmišljeni. Dio stoji na obrtnoj osi, pa nulta tačka obratka mora ležati na središnjici obrtne ose (pogledajte [Indeksirana obrada](@/guide/multi-axis/indexed.md)).
+- **Sto-sto ili samo sto (nagibni obrtni sto oslonjen na obje strane ili sto 4. ose).** Obrtna osa okreće obradak. Isporučene datoteke `doosan-dnm.mch`, `tormach-770mx-microarc4.mch` i `haas-vf2-hrt210.mch` imaju po jedan A sto oko X. Primjer nagibnog obrtnog stola `ac-trunnion-mach4.mch` ima A oko X koji nosi C ploču; njegovi brojevi su izmišljeni. Dio stoji na obrtnoj osi, pa nulta tačka radnog predmeta mora ležati na središnjici obrtne ose (pogledajte [Indeksirana obrada](@/guide/multi-axis/indexed.md)).
 - **Glava-glava ili glava za zakretanje.** Obrtne ose nose vreteno, pa dio ostaje nepomičan. Takva je `tilthead.mch`: A oko X, zatim B oko Y, zatim glava, svaka ograničena na -120..120 stepeni.
 - **Glodačko-strugarski centar (pogonjeni rotirajući alati).** `millturn.mch` ima osu C oko Z. To je obrtna osa vretena za rad s pogonjenim alatima i rotacijsku obradu, a ne zakretanje.
 

@@ -19,6 +19,7 @@ from pages import NOTICE, page_id
 from protect import has_words, hide, link_errors, restore, token_errors
 
 RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
+LANG_RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.d')  # <lang>.md: more rules for one language
 
 
 def walk(pages: dict[str, str], extra: tuple[str, ...] = (NOTICE,)):
@@ -76,19 +77,27 @@ def batches(todo: list[dict], words: int) -> list[list[dict]]:
     return out
 
 
+def rules(lang: str) -> list[str]:
+    """The rules for each language, then those of `lang`, which come from its native readers."""
+    out = []
+    for path in (RULES, os.path.join(LANG_RULES, lang + '.md')):
+        if path == RULES or os.path.exists(path):
+            with open(path, encoding='utf-8') as fh:
+                out += [line.rstrip('\n') for line in fh if line.strip() and not line.startswith('<!--')]
+    return out
+
+
 def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: int) -> list[str]:
     target = os.path.join(folder, lang)
     os.makedirs(target, exist_ok=True)
     old = [n for n in os.listdir(target) if re.fullmatch(r'\d+(\.answer)?\.json', n)]
     if old:
         raise ValueError('%s has job files already; give each round a new --jobs folder' % target)
-    with open(RULES, encoding='utf-8') as fh:
-        rules = [line.rstrip('\n') for line in fh if line.strip() and not line.startswith('<!--')]
     names = []
     for n, batch in enumerate(batches(todo, words), 1):
         terms = list(dict.fromkeys(t for s in batch for t in glossary.find(s['text']) if t in glossary.entries))
         cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
-        job = {'language': lang, 'rules': rules, 'glossary': cards, 'segments': [
+        job = {'language': lang, 'rules': rules(lang), 'glossary': cards, 'segments': [
             {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': ', '.join(s['kinds']), 'text': s['text'],
              'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
              'terms': glossary.enforced(s['text']),

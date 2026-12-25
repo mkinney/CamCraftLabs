@@ -45,6 +45,7 @@ I progetti meno recenti e le ricette di taglio senza un valore **Sovrametallo su
 **Casi di esempio**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -81,6 +82,7 @@ In **Passes**, attivare **Arc turns at row ends** per arrotondare le inversioni 
 **Casi di esempio**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Vista dall'alto di un profilo in offset seguito intorno a una parete.](../../../operation-paths.svg#Contour)
@@ -179,6 +181,7 @@ Un elenco di selezione può contenere anelli chiusi insieme a tratti aperti. Ogn
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +471,9 @@ Con **Entry positions (pre-drilled)** attivo, una lavorazione di scanalatura ese
 
 A ogni profondità, l'utensile apre un foro di inserimento ed esegue il taglio di anelli sovrapposti lungo la scanalatura. Il ritorno Microlift ripercorre l'arco appena tagliato a una Z leggermente più alta. Il taglio procede in questa sequenza, così che ogni anello parta da materiale liberato dal taglio precedente.
 
-**Rifiuti comuni:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (il canale è troppo stretto perché l'utensile possa eseguirvi gli anelli: eseguire il taglio come scanalatura semplice); "a loop width of ... leaves the channel" (la larghezza dell'anello esce dal canale); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (il microsollevamento porterebbe il ritorno in avanzamento sopra il piano di sicurezza: usare il ritorno con ritiro per saltare più in alto).
+**Il passo in avanti più lungo.** Tra due anelli resta una piccola cresta sulla parete, e l'intervallo tra il foro di inserimento e il primo anello è ancora più largo: in un canale largo supera un raggio dell'utensile. La lavorazione rifiuta un passo in avanti le cui creste superano in altezza il 6.7 % del diametro dell'utensile (0.67 mm per un utensile da 10 mm) e indica il passo più lungo ammissibile. Un passo di un raggio dell'utensile va bene per un canale stretto; un canale largo richiede un passo più corto, e in un canale molto largo nessun passo in avanti è adatto: il messaggio di rifiuto indica un utensile più grande, oppure una lavorazione Pocket (tasca) o Adaptive. Il limite di impegno predefinito di 90 gradi accorcia un passo più lungo. Una nota indica la cresta quando conviene una contornatura di finitura.
+
+**Rifiuti comuni:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (il canale è troppo stretto perché l'utensile possa eseguirvi gli anelli: eseguire il taglio come scanalatura semplice); "a loop width of ... leaves the channel" (la larghezza dell'anello esce dal canale); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (il passo in avanti lascia fasce che l'utensile non può raggiungere: la legge delle creste vale solo fino al passo massimo indicato per questo utensile e questo canale; in un canale molto largo nessun passo in avanti è valido: lo si taglia con un utensile più grande, oppure con una lavorazione di tasca Pocket o con una Adaptive); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (il microsollevamento porterebbe il ritorno in avanzamento sopra il piano della distanza di sicurezza: usare il ritorno con ritiro per saltare più in alto).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +505,15 @@ Ancora nessun caso nel catalogo.
 
 La larghezza del sottosquadro è misurata nel punto più largo della fresa: il bordo di una fresa per scanalature a T o per sedi di linguetta, lo spigolo di punta di una fresa a coda di rondine, l'equatore di una fresa lollipop. La prima passata segue la linea centrale. Ogni coppia di passate successiva allarga il sottosquadro del passo laterale.
 
+**L'incremento laterale più ampio.** La lavorazione Slot Undercut (scanalatura con sottosquadro) rifiuta un incremento laterale che lascia una striscia tra due passate. Una fresa per scanalature a T o per sedi di linguetta asporta sul fondo una fascia larga quanto la propria parte piana: il diametro della testa meno due raggi di arrotondamento sugli spigoli, perciò una fresa da 10 mm con un raggio di arrotondamento sugli spigoli di 1 mm accetta al massimo 8 mm. Una fresa a coda di rondine asporta una fascia larga quanto l'estremità stretta della propria testa: una fresa a coda di rondine da 20 mm e 60 gradi con una testa alta 5 mm accetta al massimo 14.226 mm. Una fresa lollipop accetta al massimo il diametro della propria sfera; la sfera lascia creste sul fondo, e una nota le segnala quando sono alte. Una scanalatura troppo stretta perché resti una striscia accetta qualsiasi incremento laterale.
+
 Il tratto di inserimento è la distanza da A, all'indietro lungo la linea della scanalatura, fino al punto in cui la fresa scende e risale. Collocare quel punto all'esterno del grezzo, oppure in una tasca tagliata da una lavorazione precedente.
 
 Eseguire prima il taglio della scanalatura per il collo, con una lavorazione di scanalatura, e indicarne la larghezza come larghezza della scanalatura per il collo. Una coda di rondine o una sede per linguetta aperta in alto non richiede alcuna scanalatura per il collo.
 
 **Controlli che bloccano la postprocessazione:** un movimento in Z mentre c'è materiale nella testa della fresa o sopra di essa ("moves the undercut cutter in Z with material in or over its head", cioè muove in Z la fresa per sottosquadro con materiale nella testa o sopra di essa); il collo o il portautensile nel materiale sopra la testa ("shank/ holder ... collides with the uncut stock", cioè il gambo o il portautensile collide con il grezzo non tagliato), che è ciò che succede quando la scanalatura per il collo manca o è troppo stretta; la testa o il collo dentro il pezzo.
 
-**Rifiuti comuni:** "entry slot ... mm is too narrow for the ... mm cutter neck" (la scanalatura di inserimento è troppo stretta per il collo della fresa); "undercut width ... mm is narrower than the ... mm cutter head" (la larghezza del sottosquadro è inferiore alla testa della fresa); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (la scanalatura con sottosquadro esegue il taglio con una fresa per scanalature a T, per sedi di linguetta, a coda di rondine o lollipop).
+**Rifiuti comuni:** "entry slot ... mm is too narrow for the ... mm cutter neck" (la scanalatura di inserimento è troppo stretta per il collo della fresa); "undercut width ... mm is narrower than the ... mm cutter head" (la larghezza del sottosquadro è inferiore alla testa della fresa); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (l'incremento laterale lascia fasce che l'utensile non può raggiungere: è indicato il massimo per questo utensile); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (la scanalatura con sottosquadro esegue il taglio con una fresa per scanalature a T, per sedi di linguetta, a coda di rondine o lollipop).
 
 **Simulazione:** la vista del grezzo asporta la forma reale della testa e del collo, quindi il sottosquadro è visibile sotto la sua volta. Il controllo del programma che viene eseguito prima della postprocessazione legge il grezzo dall'alto e lascia invariato il grezzo di un sottosquadro; il sottosquadro viene invece valutato dai controlli indicati sopra.
 
@@ -586,7 +593,9 @@ La linea centrale è l'**asse mediale**: i centri dei cerchi che stanno all'inte
 
 Dove la forma è più larga del cono alla profondità massima, la punta si ferma a Bottom Z. Lo svuotamento in piano esegue quindi il taglio di quel fondo, rendendolo piano, con il passo laterale sul fondo; se è disattivato, nelle zone larghe rimane il materiale che il cono non raggiunge.
 
-**Rifiuti comuni:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve esegue il taglio con il cono di una fresa a V: richiede una fresa per smussi (fresa a V)); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (il cono di ... ha ... mm di tagliente, meno della profondità massima di ... mm di questa V-Carve); "V-Carve needs Top of Part Z: set the height" (V-Carve richiede la quota superiore Z del pezzo: impostare l'altezza).
+**L'incremento laterale più ampio sul fondo.** La spianatura delle zone piane rifiuta un incremento laterale sul fondo che può lasciare una nervatura alta quanto l'intera profondità. Il limite è la metà della larghezza del taglio eseguito dal cono alla profondità massima: una fresa a V a 90 gradi a 2 mm di profondità accetta al massimo 1.990 mm. La punta acuminata lascia piccole creste a ogni incremento laterale; una nota le segnala quando sono alte.
+
+**Rifiuti comuni:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve esegue il taglio con il cono di una fresa a V: richiede una fresa per smussi (fresa a V)); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (il cono di ... ha ... mm di tagliente, meno della profondità massima di ... mm di questa V-Carve); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (l'incremento laterale sul fondo lascia fasce che l'utensile non può raggiungere: è indicato il massimo per questa incisione); "V-Carve needs Top of Part Z: set the height" (V-Carve richiede la quota superiore Z del pezzo: impostare l'altezza).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +605,7 @@ Dove la forma è più larga del cono alla profondità massima, la punta si ferma
 **Casi di esempio**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Vista in sezione del cono dell'utensile per smusso appoggiato lungo la faccia dello smusso.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +677,8 @@ In una passata chiusa ricavata da una sorgente modello, lo smusso 2D Chamfer scr
 
 Una lavorazione Circolare piatta taglia tutti gli anelli di un livello in un unico percorso continuo in profondità, con un solo inserimento per ogni livello, sul primo anello dell'ordine **Pass starts at**. Il collegamento da un anello al successivo è un avanzamento radiale nel piano di taglio, dimostrato libero dalla legge degli anelli, quindi l'utensile non risale per rientrare a ogni anello. Un collegamento che non può essere dimostrato libero viene invece eseguito con un sollevamento, e una nota sulla traiettoria ne indica il motivo. I raggi degli anelli e gli archi di ogni anello non cambiano.
 
+Una lavorazione Circular piana accetta un punto di inizio e un punto di estrazione (la scheda Geometry, o un clic nella vista). Ogni punto è letto come una semiretta che parte dal centro del cerchio; contano solo la sua X e la sua Y. Il primo anello nell'ordine di **Pass starts at** inizia sulla semiretta di inizio, e ogni anello successivo inizia sulla semiretta opposta. Sull'ultimo livello, l'ultimo anello esegue un giro completo di taglio e poi prosegue, nel verso di taglio, fino alla semiretta di estrazione. Un punto al centro, fuori dal cerchio, oppure su una Circular a volta o su una Circular inclinata, viene rifiutato, e il messaggio lo nomina. Se non è impostato alcun punto, la traiettoria non cambia.
+
 Con un allontanamento **Perpendicular**, l'ultimo anello di ogni livello lascia la parete con l'avanzamento di taglio, in linea retta verso il centro del cerchio, prima che l'utensile si sollevi. Un anello troppo piccolo per il movimento di allontanamento non ha spazio per uscire lateralmente: in quel caso l'utensile si allontana in avanzamento verticalmente verso l'alto dal proprio taglio, e la traiettoria lo segnala. Se non è impostato alcun allontanamento, la traiettoria non cambia.
 
 Un collegamento sollevato ridiscende con la Ramp o la Helix (elica) scelta. Dove ciò non è possibile, l'utensile esegue invece una penetrazione. Se tale penetrazione entra in una colonna che nessun taglio precedente ha liberato, la traiettoria emette l'avviso `EntryStandIn` (conteggiando ogni penetrazione di questo tipo), e la nota riporta "plunged into material at the plunge feed" (penetrazione nel materiale con l'avanzamento di penetrazione). L'avviso è solo informativo: il post non viene bloccato. Un utensile che non taglia al centro non esegue mai tale penetrazione; i suoi collegamenti sollevati ridiscendono con un'elica. Un centro che è fuori dalla griglia al micron di una frazione di micron collega i suoi anelli nel piano come qualsiasi altro.
@@ -707,6 +719,7 @@ Un fondo **Vault** mantiene l'ordine anello per anello: ogni anello ha la propri
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Vista laterale di una corsa di foratura assiale e del ritiro.](../../../operation-paths.svg#Drill)
@@ -797,4 +810,4 @@ Esempio: una lamatura per M6, Ø11 x 7 di profondità, con una fresa a candela p
 
 ---
 
-**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=it&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Proporre una modifica:** [correggere la traduzione](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28it%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) o [correggere il testo inglese](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28it%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=it&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

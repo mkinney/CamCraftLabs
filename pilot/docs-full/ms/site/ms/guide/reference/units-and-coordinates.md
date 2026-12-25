@@ -62,7 +62,7 @@ Bahan kerja ialah kotak, silinder atau pepejal daripada model yang diletakkan da
 
 - Sudut adalah dalam darjah di mana-mana: fail mesin, jarak gerakan paksi putar dan kata atur cara.
 - Vektor `axis` bagi paksi putar memberikan arah paksi itu, dan tanda vektor itu menentukan arah putaran positifnya: `[1, 0, 0]` bermakna A positif memutarkan mata alat mengikut peraturan tangan kanan mengelilingi +X relatif kepada bahagian. Mesin yang berputar ke arah sebaliknya menyatakan `[-1, 0, 0]`, dan pascapemproses Tormach menterbalikkan tanda kata A untuknya.
-- Pascapemproses mesin larik (Fanuc Lathe, Tormach lathe) menggunakan X **diameter**: kata X ialah dua kali jejari dari paksi spindal, dalam satah G18 (ZX).
+- Pascapemproses mesin larik (Fanuc Lathe, Tormach lathe) menggunakan X **diameter**: kata X ialah dua kali jejari dari paksi pengumpar, dalam satah G18 (ZX).
 
 ## Kesilapan biasa
 

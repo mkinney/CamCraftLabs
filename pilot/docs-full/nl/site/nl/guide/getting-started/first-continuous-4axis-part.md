@@ -10,11 +10,11 @@ weight = 7
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Deze handleiding doorloopt één kleine opgave van begin tot eind op een **Tormach 770MX** met een **microARC 4**-draaitafel: een Rotary Parallel-gang langs een ronde staaf. Het werk is *doorlopend* 4-assig: de A-as draait binnen de bewerking, en bij sommige voedingsbewegingen draait hij samen met X, Y en Z. Voor *geïndexeerd* werk, waarbij A vóór elke snede stopt, zie [Uw eerste 4-assige werkstuk](@/guide/getting-started/first-4axis-part.md).
+Deze handleiding doorloopt één kleine opgave van begin tot eind op een **Tormach 770MX** met een **microARC 4**-draaitafel: een Rotary Parallel-gang langs een ronde staaf. Het werk is *doorlopend* 4-assig: de A-as draait binnen de bewerking, en bij sommige voedingsbewegingen draait hij samen met X, Y en Z. Voor *geïndexeerd* werk, waarbij A vóór elke gang stopt, zie [Uw eerste 4-assige werkstuk](@/guide/getting-started/first-4axis-part.md).
 
-**Draai met dit programma eerst een lege snede voordat u er een staaf mee snijdt.** De handleiding behandelt een run in de PathPilot-simulator en een lege snede zonder staaf in de klauwplaat, en pas daarna een snede. Die twee runs bewijzen wat bij een doorlopend programma eerst bewezen moet worden: dat de besturing de A-woorden, de `G93`-voedingen en de terugkeer naar `G94` leest zoals de post ze heeft geschreven.
+**Draai met dit programma eerst een lege snede voordat u er een staaf mee freest.** De handleiding behandelt een run in de PathPilot-simulator en een lege snede zonder staaf in de klauwplaat, en pas daarna het frezen. Die twee runs bewijzen wat bij een doorlopend programma eerst bewezen moet worden: dat de besturing de A-woorden, de `G93`-voedingen en de terugkeer naar `G94` leest zoals de post ze heeft geschreven.
 
-De staaf loopt voorbij het model door tot in de klauwen van de klauwplaat. Rotary Parallel slaat daarom het eindvlak van het model aan de kant van de klauwplaat over: een gang omlaag langs dat vlak zou een snede dwars door de staaf zijn. Zie [Het eindvlak aan de kant van de klauwplaat](#the-chuck-side-end-face).
+De staaf loopt voorbij het model door tot in de klauwen van de klauwplaat. Rotary Parallel slaat daarom het eindvlak van het model aan de kant van de klauwplaat over: een gang omlaag langs dat vlak zou dwars door de staaf frezen. Zie [Het eindvlak aan de kant van de klauwplaat](#the-chuck-side-end-face).
 
 De doorlopende uitvoer van `tormach.cps` is geschreven op basis van vier testbewegingen in de PathPilot-simulator. Er is nog geen volledig programma in de simulator of op een machine gedraaid.
 
@@ -36,7 +36,7 @@ In deze doorloop staat de klauwplaat aan de linkerkant van de tafel. Voor een dr
 
 ## De opgave en hoe de staaf wordt vastgehouden
 
-Het uitgangsmateriaal is een ronde staaf van 3/4 in in de klauwplaat van de microARC 4, die 2 in uit de klauwen steekt. Het model is een eenvoudige cilinder, 0.680 in in doorsnede en 1.25 in lang, aan het vrije uiteinde van de staaf. Eén bewerking, een Rotary Parallel-gang met een vingerfrees van 1/8 in van het type kogelfrees, doet de eindbewerking van het model.
+Het uitgangsmateriaal is een ronde staaf van 3/4 in in de klauwplaat van de microARC 4, die 2 in uit de klauwen steekt. Het model is een eenvoudige cilinder, 0.680 in in doorsnede en 1.25 in lang, aan het vrije uiteinde van de staaf. Eén bewerking, een Rotary Parallel-gang met een vingerfrees van 1/8 in van het type kogelfrees, doet de nabewerking van het model.
 
 ![Zij- en eindaanzicht van de staaf in de klauwplaat: G54 X0 op het vrije eindvlak, Y0 en Z0 op de hartlijn van A, en het model als gestreepte omtrek.](../../../guide-pictures/first-continuous-4axis-setup.svg)
 
@@ -75,7 +75,7 @@ U geeft CamCraft niet op waar de draaitafel staat. Een draaitafelbewerking bepaa
 
 ## Het gereedschap
 
-Gebruik een vingerfrees van 1/8 in van het type kogelfrees. De afgeronde punt ervan volgt de radiale contactpunten van de gang. Rotary Parallel plant ook met een vlakke vingerfrees of een bull-nose-gereedschap, maar zo'n programma kan nog niet worden gepost: het materiaal dat het laat staan, wordt niet gemeten. Gebruik voor een werkstuk dat u wilt snijden het gereedschap van het type kogelfrees.
+Gebruik een vingerfrees van 1/8 in van het type kogelfrees. De afgeronde punt ervan volgt de radiale contactpunten van de gang. Rotary Parallel plant ook met een vlakke vingerfrees of een bull-nose-gereedschap, maar zo'n programma kan nog niet worden gepost: het materiaal dat het laat staan, wordt niet gemeten. Gebruik voor een werkstuk dat u wilt frezen het gereedschap van het type kogelfrees.
 
 Klik op {{ <icon name="tools" /> }} **Tools** en daarna op **New tool…**. Stel **Type** in op **Ball nose** en typ deze waarden:
 
@@ -115,13 +115,13 @@ Klik op {{ <icon name="act-generate" /> }} **Generate**.
 Deze punten lichten de getallen toe:
 
 - **De veiligheidsafstand is een straal.** Rotary Parallel leest **Clearance Z** als een afstand tot de as van de staaf. 0.875 in is 1/2 in buiten de mantel van de staaf. Het gereedschap gaat naar buiten tot deze straal voordat A tussen twee gangen draait.
-- **Boven en onder behouden de hele staaf.** **Bottom Z** is het laagste punt waar het gereedschap de staaf raakt zoals die ligt. Bij -0.375 gaan de gangen helemaal rond de staaf. Een Bottom Z boven de as beperkt de snede tot de bovenste boog van de staaf.
+- **Boven en onder behouden de hele staaf.** **Bottom Z** is het laagste punt waar het gereedschap de staaf raakt zoals die ligt. Bij -0.375 gaan de gangen helemaal rond de staaf. Een Bottom Z boven de as beperkt de bewerking tot de bovenste boog van de staaf.
 - **De tolerantie en de zijdelingse aanzet zijn grof.** Ze houden het programma kort (2871 regels) voor een eerste run. Ze geven geen goede oppervlakte.
 
 Deze punten onderscheiden de andere continue bewerkingen:
 
-- **Rotary Contour** snijdt ringen om een staaf die op zijn as staat. Het weigert een staaf die langs X ligt en verwijst naar Rotary Parallel.
-- **Rotary Offset** voert de grove verwerking uit in ringen rond de staaf. Elk niveau dat snijdt, vraagt twee omwentelingen van A. Het meegeleverde machinebestand staat nu continue A-tellingen toe, dus de vroegere weigering vanwege de slag van -360..360 is niet meer van toepassing. Deze handleiding gebruikt Rotary Parallel voor zijn eindbewerkingsgang. Een machinerun met Rotary Offset is hier niet aangetoond.
+- **Rotary Contour** freest ringen om een staaf die op zijn as staat. Het weigert een staaf die langs X ligt en verwijst naar Rotary Parallel.
+- **Rotary Offset** voert de voorbewerking uit in ringen rond de staaf. Elk niveau waarop wordt gefreesd, vraagt twee omwentelingen van A. Het meegeleverde machinebestand staat nu continue A-tellingen toe, dus de vroegere weigering vanwege de slag van -360..360 is niet meer van toepassing. Deze handleiding gebruikt Rotary Parallel voor zijn nabewerkingsgang. Een machinerun met Rotary Offset is hier niet aangetoond.
 - Geen enkele bewerking wikkelt een tekening (tekst of een patroon van gleuven) rond een cilinder. Zie [Continue 4-assige bewerking](@/guide/multi-axis/continuous-4-axis.md).
 
 <a id="check-it"></a>
@@ -146,7 +146,7 @@ Aan de kant van de klauwplaat loopt het materiaal 3/4 in voorbij het model door,
 Rotary Parallel: the stock goes on 19.050 mm past the end of the model at (-31.750, 0.000, 0.000) - that end face is left, and the tool stops at its plane
 ```
 
-De regel is als volgt. Waar het materiaal meer dan één gereedschapsdiameter voorbij een uiteinde van het model doorloopt, gaat het middelpunt van de kogel niet voorbij dat uiteinde van het model. De helft van de kogel gaat er wel voorbij, en daar snijdt die niet dieper dan de oppervlakte van het model. Waar het materiaal samen met het model eindigt, of één gereedschapsdiameter of minder doorloopt, wordt het kopvlak tot de hartlijn gesneden, zoals aan het vrije uiteinde.
+De regel is als volgt. Waar het materiaal meer dan één gereedschapsdiameter voorbij een uiteinde van het model doorloopt, gaat het middelpunt van de kogel niet voorbij dat uiteinde van het model. De helft van de kogel gaat er wel voorbij, en daar freest die niet dieper dan de oppervlakte van het model. Waar het materiaal samen met het model eindigt, of één gereedschapsdiameter of minder doorloopt, wordt het kopvlak tot de hartlijn gefreesd, zoals aan het vrije uiteinde.
 
 De bewerking heeft een tweede opmerking. Die zegt dat de gangen helemaal rond de staaf gaan, dus de machine moet het werkstuk een volledige omwenteling van A draaien:
 
@@ -154,14 +154,14 @@ De bewerking heeft een tweede opmerking. Die zegt dat de gangen helemaal rond de
 Rotary Parallel: the passes go all the way round the bar - the machine must turn the part on a rotary axis through the whole turn; set Bottom above the axis to cut only the upper arc
 ```
 
-CamCraft kent alleen het materiaal dat u instelt. Maak het materiaal zo lang als het deel van de staaf dat uit de klauwen steekt. Als het materiaal eindigt waar het model eindigt, gaat CamCraft ervan uit dat daar lucht is (geen materiaal) en snijdt het programma door de staaf.
+CamCraft kent alleen het materiaal dat u instelt. Maak het materiaal zo lang als het deel van de staaf dat uit de klauwen steekt. Als het materiaal eindigt waar het model eindigt, gaat CamCraft ervan uit dat daar lucht is (geen materiaal) en freest het programma door de staaf heen.
 
 Wanneer u post, voert CamCraft ook deze controles uit:
 
 - **De machinecontrole.** Als een machinebestand een A-slag vermeldt, moet elke A-hoek binnen die slag liggen. Het meegeleverde bestand en dit voorbeeld vermelden geen A-slag, dus deze controle levert geen grens voor de A-positie.
 - **De radiale controle.** De frees wordt tegen het model gecontroleerd op ongewenste insnijdingen wanneer de bewerking wordt gegenereerd.
 
-De materiaalweergave kan de materiaalafname tonen terwijl het werkstuk draait. Het materiaaloordeel beoordeelt geen rotatieprogramma (een programma waarin het werkstuk tijdens het snijden draait). Een afbeelding van {{ <icon name="act-simulate" /> }} **Simulate** is geen controle op ongewenste insnijdingen. **Deviate** en het resultaat van het posten melden dat het materiaal niet is beoordeeld. Het resultaat van het posten begint met:
+De materiaalweergave kan de materiaalafname tonen terwijl het werkstuk draait. Het materiaaloordeel beoordeelt geen rotatieprogramma (een programma waarin het werkstuk tijdens het frezen draait). Een afbeelding van {{ <icon name="act-simulate" /> }} **Simulate** is geen controle op ongewenste insnijdingen. **Deviate** en het resultaat van het posten melden dat het materiaal niet is beoordeeld. Het resultaat van het posten begint met:
 
 ```text
 stock sim did not judge this program: Journal: a rotary program turns the part under a posed tool
@@ -304,22 +304,22 @@ Controleer deze punten. Om een resultaat te melden, opent u een nieuw issue met 
 De simulator toont niet uw klauwplaat, uw gereedschapslengte of de richting waarin uw tafel draait. Stel de nulpuntverschuiving in met de staaf in de klauwplaat, zoals hierboven. Haal daarna de staaf eruit en voer deze stappen op volgorde uit.
 
 1. **Controleer de A-richting.** Plaats alleen voor deze stap een staaf of een aanwijzer in de klauwplaat. Voer in MDI, met het gereedschap ruim uit de weg, `G0 A90` uit vanaf A0. De zijde die naar u toe was gericht (de voorkant) moet naar boven komen. Als de achterkant omhoog komt, stop dan: de richting is omgekeerd voor deze postprocessor. Voer het programma niet uit.
-2. **Maak de klauwplaat leeg.** Het programma gaat naar X-1.25, en de klauwen staan op X-2. Controleer of de moer van de spantang bij die X vrij blijft van het klauwplaatlichaam en de klauwen, met het gereedschap op de straal van de staaf.
+2. **Maak de klauwplaat leeg.** Het programma gaat naar X-1.25, en de klauwen staan op X-2. Controleer of de moer van de spantang bij die X vrij blijft van de klauwplaatbody en de klauwen, met het gereedschap op de straal van de staaf.
 3. **Ken uw G30-positie.** De gereedschapswissel gaat naar de opgeslagen G30-positie, en A kan daar draaien. Houd de opgeslagen G30 Z aan de bovenkant van de slag.
 4. **Voer het begin NC-regel voor NC-regel uit.** Zet de overrides voor voeding en ijlgang laag. Stap door de regels tot de eerste `G93`-regel (regel 255). Let erop dat `G53 G0 Z0` Z omhoog brengt vóór `G0 A44.604`, en dat elke ijlgang tussen twee gangen op Z0.875 is.
 5. **Voer het hele programma uit als lege snede.** Houd de klauwplaat leeg en de overrides laag, met een hand bij de voedingsstop. Let erop dat de A-positie nabij regel 2686 zonder sprong door 180 gaat.
-6. **Ga pas snijden na een goede lege snede.** Als een stap hierboven niet verliep zoals beschreven, stop dan: plaats voor dit programma geen staaf in de klauwplaat.
+6. **Ga pas frezen na een goede lege snede.** Als een stap hierboven niet verliep zoals beschreven, stop dan: plaats voor dit programma geen staaf in de klauwplaat.
 
 Als elke stap verloopt zoals beschreven, leest uw machine doorlopende A, `G93` en `G94` zoals de postprocessor ze schrijft. Noteer de PathPilot-versie en het resultaat in een nieuw issue, met de CamCraft-versie en het gebruikte programma.
 
-## Voordat u de staaf gaat snijden
+## Voordat u de staaf gaat frezen
 
-Het programma laat het eindvlak aan de kant van de klauwplaat staan, dus het snijdt niet door de staaf heen. Er is nog geen enkel doorlopend programma in zijn geheel op een machine gesneden. Deze punten blijven uw verantwoordelijkheid:
+Het programma laat het eindvlak aan de kant van de klauwplaat staan, dus het freest niet door de staaf heen. Er is nog geen enkel doorlopend programma in zijn geheel op een machine gefreesd. Deze punten blijven uw verantwoordelijkheid:
 
 - Het uitgangsmateriaal in het project moet de staaf zijn die in de klauwplaat zit: 3/4 in dik, 2 in uit de klauwen, met het vrije uiteinde op G54 X0. Wijzig bij een langere of dikkere staaf het uitgangsmateriaal en genereer opnieuw.
-- De gang neemt in één snede 0.035 in van de straal van de staaf af. Een gang die op X-1.25 begint, begint met insteken in de buitenlaag van de staaf.
+- De gang neemt in één keer 0.035 in van de straal van de staaf af. Een gang die op X-1.25 begint, begint met insteken in de buitenlaag van de staaf.
 - De snelheid en de voedingen zijn de getallen van het voorbeeld. Ze zijn geen aanbeveling.
-- Voer de eerste snede uit met lage overrides en een hand bij de voedingsstop.
+- Voer de eerste gang uit met lage overrides en een hand bij de voedingsstop.
 
 ---
 

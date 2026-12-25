@@ -6,7 +6,8 @@
 # usage: lane/nc-sim.sh <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]
 #
 # Environment: NC_SIM (default target/release/nc-sim), LABEL (text for the report).
-# Writes <fresh-out-dir>/report.md; exits 1 when the lane fails (see `nc-sim --help`).
+# Writes <fresh-out-dir>/report.md; exits 1 when the lane fails, and 3 when
+# nothing failed but a program was not simulated to its end (see `nc-sim --help`).
 set -eu
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then

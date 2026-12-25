@@ -10,19 +10,19 @@
 
 ## Jauna kontūra tiek apstrādāta pakāpeniski no Top Z uz leju
 
-Kontūru frēzēšana nezina sagataves kontūru. Tā pieņem, ka materiāls ārpus detaļas sniedzas līdz Top Z vai līdz sagataves augšai, ja sagatave ir augstāka par Top Z. Kontūru, kas iziet ārpus visiem pirms tās grieztajiem gājieniem, griež no Top Z uz leju, pa vienam griešanas dziļumam. Jaunās kontūras pirmajā gājienā instruments nekad nav dziļi iegremdēts materiālā tajā līmenī, kur šī kontūra parādās.
+Kontūru frēzēšana nezina sagataves kontūru. Tā pieņem, ka materiāls ārpus detaļas sniedzas līdz Top Z vai līdz sagataves augšai, ja sagatave ir augstāka par Top Z. Kontūru, kas iziet ārpus visiem pirms tās grieztajiem gājieniem, griež no Top Z uz leju, pa vienam pielikšanas dziļumam. Jaunās kontūras pirmajā gājienā instruments nekad nav dziļi iegremdēts materiālā tajā līmenī, kur šī kontūra parādās.
 
 ## Šaurā josla pie fāzītes, kas paplašinās lēni
 
 Kontūru, kas iziet mazāk nekā 0.05 mm ārpus pirms tās grieztajiem gājieniem, neapstrādā pakāpeniski no Top Z. To griež tikai tās līmenī. Šis gājiens vienā griezumā nogriež arī šauro joslu ārpus iepriekšējiem gājieniem visā augstumā no Top Z līdz gājiena līmenim.
 
-Tā notiek pie fāzītes, kas paplašinās lēni, vai neliela slīpuma gadījumā: tad katra dziļuma josla paplašinās par mazāk nekā 0.05 mm. Izmērīts gadījums: apaļa fāzīte, kas uz katru dziļuma mm paplašinās par 0.02 mm, ar griešanas dziļumu 2 mm atstāj 0.04 mm platas joslas. Pēdējā josla savu šauro materiāla joslu nogriež 20 mm augstumā, no Top Z līdz Bottom Z.
+Tā notiek pie fāzītes, kas paplašinās lēni, vai neliela slīpuma gadījumā: tad katra dziļuma josla paplašinās par mazāk nekā 0.05 mm. Izmērīts gadījums: apaļa fāzīte, kas uz katru dziļuma mm paplašinās par 0.02 mm, ar pielikšanas dziļumu 2 mm atstāj 0.04 mm platas joslas. Pēdējā josla savu šauro materiāla joslu nogriež 20 mm augstumā, no Top Z līdz Bottom Z.
 
-Šāda griezuma radiālā saskare ir mazāka par 0.05 mm, kā vieglā tīrapstrādes gājienā, taču visā griešanā iesaistītajā instrumenta darba garumā. Ja jūsu instruments vai materiāls to neiztur, izmantojiet mazāku griešanas dziļumu vai grieziet fāzīti ar atsevišķu operāciju.
+Šāda griezuma radiālā saskare ir mazāka par 0.05 mm, kā vieglā galapstrādes gājienā, taču visā griešanā iesaistītajā instrumenta darba garumā. Ja jūsu instruments vai materiāls to neiztur, izmantojiet mazāku pielikšanas dziļumu vai grieziet fāzīti ar atsevišķu operāciju.
 
 ## Kontūru frēzēšanas sniegtās piezīmes
 
-- "the outline changes between Z a and Z b but has no floor level there" (kontūra mainās starp diviem Z līmeņiem, bet tur nav dibena līmeņa): sienai starp divām dziļuma joslām nav līmeņa, kurā instruments var stāvēt, neskarot detaļu. Šī siena netiek griezta. Izmantojiet mazāku griešanas dziļumu.
+- "the outline changes between Z a and Z b but has no floor level there" (kontūra mainās starp diviem Z līmeņiem, bet tur nav dibena līmeņa): sienai starp divām dziļuma joslām nav līmeņa, kurā instruments var stāvēt, neskarot detaļu. Šī siena netiek griezta. Izmantojiet mazāku pielikšanas dziļumu.
 - "the ring at (x, y) has no floor level between Z a and Z b" (gredzenam nav dibena līmeņa starp diviem Z līmeņiem): tas pats attiecas uz vienu kontūru joslā, kas griež citas kontūras.
 - "stock stays near (x, y) between the sweeps of two outlines" (starp divu kontūru gājieniem paliek sagataves materiāls): kontūru frēzēšana nenoņem sagataves materiālu starp gājieniem ap divām kontūrām.
 - "levels below skipped" (zemākie līmeņi izlaisti): kontūra beidzas uz viengabalaina detaļas materiāla, un neviena vēlāka josla negriež zemākos līmeņus. Ja detaļai nevar izveidot šķērsgriezumu, kontūru frēzēšana tā vietā tur apstājas un ziņojumā to nosauc. Urbums, kas lejāk sašaurinās, šādu piezīmi nerada: šaurāko urbumu griež nākamajā joslā.

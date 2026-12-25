@@ -29,6 +29,7 @@ REPO_URL = "https://github.com/mkinney/CamCraftLabs"
 CSS_NAME = "labs-bar.css"
 JS_NAME = "labs-bar.js"
 BAR_ID = 'id="labs-bar"'
+GLOSSARY = "docs/glossary"  # a page below docs/ with a link of its own (CamCraftLabs#1225)
 # A page with its own theme control (machinability web, CamCraftLabs#270) keeps its own colours.
 OWN_THEME = 'id="theme"'
 CSP = re.compile(r"""(<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=")([^"]*)(")""", re.I)
@@ -46,7 +47,7 @@ def web_tools(registry: dict | None = None) -> list[tuple[str, str]]:
         registry = tool_registry.load()
         tools = web_tools(registry)
         at = next((i for i, (key, _) in enumerate(tools) if key == "support"), len(tools))
-        tools.insert(at, ("docs", "translations"))
+        tools[at:at] = [("docs", "translations"), (GLOSSARY, "glossary")]
         return tools
     return [(tool_registry.external_url(t["url"]) if "url" in t else t["id"], t.get("label", t["row"])) for t in registry.get("tool", []) if t.get("web")]
 
@@ -61,6 +62,8 @@ def page_place(rel: Path) -> tuple[int, str, bool]:
     """(depth below the site root, the tool folder or "", True when the page is that folder's index)."""
     parts = rel.parts
     depth = len(parts) - 1
+    if rel.as_posix() == f"{GLOSSARY}/index.html":
+        return depth, GLOSSARY, True
     tool = parts[0] if depth else ""
     return depth, tool, depth == 1 and parts[-1] == "index.html"
 

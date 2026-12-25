@@ -1,6 +1,6 @@
 +++
 title = "Eredutik makinara"
-description = "Nola iristen den pieza bat 3D eredu batetik mugitzen ari den makina batera: CAD, CAM, postprozesadorea, kontrola eta makina, eta non kokatzen diren makina-fitxategia (.mch) eta postprozesadorea (.cps)."
+description = "Nola iristen den pieza bat 3D eredu batetik mugitzen ari den makina batera: CAD, CAM, postprozesatzailea, kontrola eta makina, eta non kokatzen diren makina-fitxategia (.mch) eta postprozesatzailea (.cps)."
 weight = 0
 +++
 
@@ -10,7 +10,7 @@ weight = 0
 
 > Orri hau itzulpen automatikoa da. Oraindik ez du jatorrizko hiztun batek egiaztatu. Ingelesezko orritik desberdina bada, ingelesezko orria da zuzena. Hizkuntza honetako tailerreko terminoak beste hizkuntzetakoak baino ziurtasun txikiagokoak dira.
 
-Orri honek erabiltzaile berriek lehenik egiten dituzten galderei erantzuten die. Zer da postprozesadore bat? Zertan desberdintzen da makina-fitxategitik? Zein postprozesadore dagokio nire kontrolari? Zein fitxategi ekartzen dut nire CAD programatik? Non kokatzen da 3D inprimaketa? Atal bakoitzak xehetasunak dituen orrira eramaten du.
+Orri honek erabiltzaile berriek lehenik egiten dituzten galderei erantzuten die. Zer da postprozesatzaile bat? Zertan desberdintzen da makina-fitxategitik? Zein postprozesatzaile dagokio nire kontrolari? Zein fitxategi ekartzen dut nire CAD programatik? Non kokatzen da 3D inprimaketa? Atal bakoitzak xehetasunak dituen orrira eramaten du.
 
 <a id="the-five-steps"></a>
 
@@ -21,18 +21,18 @@ Pieza bat bost urratsetatik igarotzen da. Urrats bakoitzak gauza bat ematen dio 
 | Urratsa | Zer egiten duen | Adibideak | Hurrengoari ematen diona |
 |---|---|---|---|
 | 1. **CAD** | Forma marrazten du. Ez daki ezer erreminta edo makinei buruz. | SolidCraft, Fusion, SolidWorks, Onshape, FreeCAD | STEP, `.sc`, DXF (2D) |
-| 2. **CAM** | Lehengaia, piezaren lotura, erremintak eta eragiketak ezartzen ditu. Erremintaren ibilbidea sortzen du, eta gero egiaztatzen du ea nahi gabeko ebaketarik edo talkarik duen. | CamCraft | CL datuak (proiektuaren barruan), `.cc` gisa gordeak |
-| 3. **Post** | Erremintaren ibilbide neutroa kontrol jakin baten G kode dialekto bihurtzen du: hitzak, zenbaki-formatua, goiburua, erreminta-aldaketa, hozgarria. | CamCraft-ekin datozen `.cps` postprozesadoreak | G kodea (`.nc` eta beste luzapen batzuk) |
+| 2. **CAM** | Pieza gordina, piezaren lotura, erremintak eta eragiketak ezartzen ditu. Erremintaren ibilbidea sortzen du, eta gero egiaztatzen du ea nahi gabeko ebaketarik edo talkarik duen. | CamCraft | CL datuak (proiektuaren barruan), `.cc` gisa gordeak |
+| 3. **Post** | Erremintaren ibilbide neutroa kontrol jakin baten G kode dialekto bihurtzen du: hitzak, zenbaki-formatua, goiburua, erreminta-aldaketa, hozgarria. | CamCraft-ekin datozen `.cps` postprozesatzaileak | G kodea (`.nc` eta beste luzapen batzuk) |
 | 4. **Kontrola** | G kodea lerroz lerro irakurtzen du eta motorrak gidatzen ditu. Marka bakoitzak bere dialektoa hitz egiten du, eta ezagutzen ez duena errefusatzen du. | PathPilot, Mach3 eta Mach4, LinuxCNC, grblHAL, Fanuc, Haas, Heidenhain, Siemens, Sodick | Exekutatzen ari den programa, operadorearen piezaren zero-puntuekin eta erreminta-konpentsazioekin |
-| 5. **Machine** | Ardatzak, ardatz nagusia edo alanbrea, erreminta-aldagailua, mahai birakaria. Makinaren neurriak eta mugek erabakitzen dute zer den posible. | Tormach, Sienci AltMill, Haas | Txirbilak (edo txinpartak) |
+| 5. **Machine** | Ardatzak, ardatz nagusia edo haria, erreminta-aldagailua, mahai birakaria. Makinaren neurriak eta mugek erabakitzen dute zer den posible. | Tormach, Sienci AltMill, Haas | Txirbilak (edo txinpartak) |
 
 CamCraftek 2. eta 3. urratsak egiten ditu. CAD programa batek 1. urratsa egiten du. Lantegiari dagozkio 4. eta 5. urratsak: kontrola makinarekin batera dator.
 
-Postprozesadorea itzultzaile bat da, besterik ez. Erremintaren ibilbidea okerra bada, postprozesadoreak kode okerra idazten du, zintzo-zintzo. Horregatik, CamCraftek programa egiaztatzen du postprozesatu aurretik. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md) eta [Postprozesadorearen eta makinaren berezitasunak](@/guide/fundamentals/post-and-machine.md).
+Postprozesatzailea itzultzaile bat da, besterik ez. Erremintaren ibilbidea okerra bada, postprozesatzaileak kode okerra idazten du, zintzo-zintzo. Horregatik, CamCraftek programa egiaztatzen du postprozesatu aurretik. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md) eta [Postprozesatzailearen eta makinaren berezitasunak](@/guide/fundamentals/post-and-machine.md).
 
 ## Elkarrizketa-programazioa: lasterbidea makinan
 
-**Elkarrizketa-programazioak** 1etik 3ra bitarteko urratsak saltatzen ditu. Kontrolean, langileak inprimaki bat betetzen du lan sinple baterako (bloke baten aurpegiketa, hutsune angeluzuzen bat, zirkunferentzia batean banatutako zuloen zulaketa, hariztadura baten mekanizazioa), eta kontrolak berak idazten du G kodea. Ez dago CAD eredurik, ez CAMik, ez postprozesadorerik.
+**Elkarrizketa-programazioak** 1etik 3ra bitarteko urratsak saltatzen ditu. Kontrolean, langileak inprimaki bat betetzen du lan sinple baterako (bloke baten lauketa, hutsune angeluzuzen bat, zirkunferentzia batean banatutako zuloen zulaketa, hariztadura baten mekanizazioa), eta kontrolak berak idazten du G kodea. Ez dago CAD eredurik, ez CAMik, ez postprozesatzailerik.
 
 - **Egokia da:** ale bakarreko lan azkarretarako eta forma sinpleetarako. Azkarra da makinan, eta ez da ordenagailurik behar.
 - **Erabili CAD eta CAM, ordea, hauetarako:** benetako 3D formak, eragiketa asko, errepikatzen diren piezak, eta ebaketa egin aurretik simulatu eta erremintak piezan nahi gabe egindako ebaketarik dagoen egiaztatu nahi duzun edozer.
@@ -41,7 +41,7 @@ Elkarrizketa-kontrolen adibideak dira PathPilot-en elkarrizketa-modua (Tormach),
 
 ## CNC makina motak
 
-Bost urratsak berdinak dira makina mota guztietan. Aldatzen dena da makinak materiala nola kentzen duen, eta, beraz, zein eragiketa, makina-fitxategi eta postprozesadore behar dituzun. [Makina motak](@/guide/check-and-post/machines.md) orrian dago mota bakoitzak zer onartzen duen.
+Bost urratsak berdinak dira makina mota guztietan. Aldatzen dena da makinak materiala nola kentzen duen, eta, beraz, zein eragiketa, makina-fitxategi eta postprozesatzaile behar dituzun. [Makina motak](@/guide/check-and-post/machines.md) orrian dago mota bakoitzak zer onartzen duen.
 
 | Mota | Materiala nola kentzen duen | Makinen adibideak | CamCraften |
 |---|---|---|---|
@@ -50,9 +50,9 @@ Bost urratsak berdinak dira makina mota guztietan. Aldatzen dena da makinak mate
 | Router-a | ardatz nagusi azkar bat mahai lau handi baten gainean | Sienci AltMill, Tormach 24R | Bai |
 | Tornua | erreminta finko bat, pieza biraka | Tormach 8L, 15L, 15LX | Bai: torneaketa (ikus [Torneaketa](@/guide/operations/operations-turning.md)) |
 | Plasma | arku elektriko bat xafla zeharkatuz | Tormach 1300PL | Bai (ikus [Plasma](@/guide/operations/operations-plasma.md)) |
-| Ur-zorrotada | presio handiko ur eta urratzaile zorrotada bat | Zuk idazten dituzun ur-zorrotadako makina-fitxategiak | Waterjet Profile eragiketa (ur-zorrotadako profila) eta `waterjet-iso.cps` postprozesadorea. Ez da ur-zorrotadako makina-fitxategirik banatzen. Ikus [Ur-zorrotada](@/guide/operations/operations-waterjet.md). |
-| Harizko elektrohigadura | hari mehe batetik sortutako txinpartak, pieza uretan | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Bai: Wire Contour. Hari-postprozesadoreak [Postprozesatzea](@/guide/check-and-post/posting.md#post-processors) atalean zerrendatuta daude. Ikus [EDM](@/guide/operations/operations-edm.md). |
-| Sartze bidezko elektrohigadura | forma emandako elektrodo batetik sortutako txinpartak | ISO estiloko hitzak dituen sartze bidezko edozein elektrohigadura-makina | `sinker-edm.mch` txantiloi generiko bat eta `sinker-iso.cps` postprozesadorea. Bere EDM kodeak zuk bete behar dituzu. |
+| Ur-zorrotada | presio handiko ur eta urratzaile zorrotada bat | Zuk idazten dituzun ur-zorrotadako makina-fitxategiak | Waterjet Profile eragiketa (ur-zorrotadako profila) eta `waterjet-iso.cps` postprozesatzailea. Ez da ur-zorrotadako makina-fitxategirik banatzen. Ikus [Ur-zorrotada](@/guide/operations/operations-waterjet.md). |
+| Harizko elektrohigadura | hari mehe batetik sortutako txinpartak, pieza uretan | Sodick ALC400G, Sodick AQ600L (LN2W), Agie Classic Cut 2S | Bai: Wire Contour. Hari-postprozesatzaileak [Postprozesatzea](@/guide/check-and-post/posting.md#post-processors) atalean zerrendatuta daude. Ikus [EDM](@/guide/operations/operations-edm.md). |
+| Sartze bidezko elektrohigadura | forma emandako elektrodo batetik sortutako txinpartak | ISO estiloko hitzak dituen sartze bidezko edozein elektrohigadura-makina | `sinker-edm.mch` txantiloi generiko bat eta `sinker-iso.cps` postprozesatzailea. Bere EDM kodeak zuk bete behar dituzu. |
 
 ## 3D inprimaketa beste bide bat da
 
@@ -67,7 +67,7 @@ Inprimagailu-fabrikatzaile gehienek horietako bat gomendatzen dute. Erabili zure
 
 ## Diseinu-fitxategiak: natiboak eta neutroak
 
-CAD programa bakoitzak bere fitxategi **natiboa** gordetzen du. Elementuen historia osoa dauka (oraindik editatu ditzakezun krokisak, estrusioak eta biribilketak). Fitxategi **neutro** batek, STEP adibidez, azken forma bakarrik dauka, eta horregatik edozein programak irakur dezake.
+CAD programa bakoitzak bere fitxategi **natiboa** gordetzen du. Elementuen historia osoa dauka (oraindik editatu ditzakezun bozetoak, estrusioak eta biribiltzeak). Fitxategi **neutro** batek, STEP adibidez, azken forma bakarrik dauka, eta horregatik edozein programak irakur dezake.
 
 | Fitxategia | Jatorria | Mota | CamCraften irekitzen da? |
 |---|---|---|---|
@@ -77,8 +77,8 @@ CAD programa bakoitzak bere fitxategi **natiboa** gordetzen du. Elementuen histo
 | `.sldprt`, `.sldasm` | SolidWorks | Natiboa | Ez. Esportatu STEP, edo bihurtu Dutchman-ekin. |
 | `.ipt`, `.iam`, `.CATPart`, `.prt` | Inventor, CATIA, NX, Creo | Natiboa | Ez. Esportatu STEP, edo bihurtu Dutchman-ekin. |
 | `.stl`, `.obj` | 3D inprimaketa, eskaneatzeak | Triangeluak bakarrik | Bai, baina ez dago benetako kurbarik ez aurpegirik. Ikus [Lehen exekuzioa](@/guide/getting-started/first-run.md). |
-| `.dxf` | 2D planoak | 2D profilak | Bai, lehengaiaren gaineko profil gisa. Ikus [Kokatu DXF profil bat](@/guide/set-up/setups.md#place-a-dxf-profile). |
-| `.svg` | Inkscape, Illustrator, logotipoak, errotuluak | 2D grafiko bektorialak | Bai, lehengaiaren gaineko profil gisa, MCP eta script bidezko `import_svg` komandoekin. Mahaigaineko leihoak ez du oraindik SVGrako menu-elementurik. |
+| `.dxf` | 2D planoak | 2D profilak | Bai, pieza gordinaren gaineko profil gisa. Ikus [Kokatu DXF profil bat](@/guide/set-up/setups.md#place-a-dxf-profile). |
+| `.svg` | Inkscape, Illustrator, logotipoak, errotuluak | 2D grafiko bektorialak | Bai, pieza gordinaren gaineko profil gisa, MCP eta script bidezko `import_svg` komandoekin. Mahaigaineko leihoak ez du oraindik SVGrako menu-elementurik. |
 
 Bi bide daude beste norbaiten CAD programatik abiatzeko:
 
@@ -94,17 +94,17 @@ Bi bide daude beste norbaiten CAD programatik abiatzeko:
 
 | Software-multzoa | CAD | CAM | Postprozesatu | Kontrola | Makina | Oharra |
 |---|---|---|---|---|---|---|
-| SolidCraft eta CamCraft | Bai | Bai | Bai | | | Bi aplikazio. CamCraftek `.sc` eta STEP zuzenean irekitzen ditu, eta bere postprozesadoreak dakartza. |
-| Fusion | Bai | Bai | Bai | | | Aplikazio bakarra diseinurako, CAMerako eta postprozesadoreetarako. |
-| SolidWorks eta CAM gehigarri bat | Bai | Bai | Bai | | | CAD SolidWorks-ena. CAM eta postprozesadoreak gehigarriarenak. |
+| SolidCraft eta CamCraft | Bai | Bai | Bai | | | Bi aplikazio. CamCraftek `.sc` eta STEP zuzenean irekitzen ditu, eta bere postprozesatzaileak dakartza. |
+| Fusion | Bai | Bai | Bai | | | Aplikazio bakarra diseinurako, CAMerako eta postprozesatzaileetarako. |
+| SolidWorks eta CAM gehigarri bat | Bai | Bai | Bai | | | CAD SolidWorks-ena. CAM eta postprozesatzaileak gehigarriarenak. |
 | Tormach eta PathPilot | | | | Bai | Bai | Makinaren fabrikatzaileak kontrola ere ematen du. PathPilot LinuxCNC-n oinarrituta dago. |
 | Mach3 edo Mach4 | | | | Bai | | PC bidezko kontrol-programa bat, zaletuen makina eta berritutako makina askotarako. Mugimendu-txartel bat behar du. |
 
 <a id="machine-file-and-post-what-each-one-answers"></a>
 
-## Makina-fitxategia eta postprozesadorea: bakoitzak zeri erantzuten dion
+## Makina-fitxategia eta postprozesatzailea: bakoitzak zeri erantzuten dion
 
-Bi fitxategiek makinaren aldea deskribatzen dute, baina irakurle desberdinentzat. **Makina-fitxategia** CamCraftentzat da. **Postprozesadorea** kontrolarentzat da.
+Bi fitxategiek makinaren aldea deskribatzen dute, baina irakurle desberdinentzat. **Makina-fitxategia** CamCraftentzat da. **Postprozesatzailea** kontrolarentzat da.
 
 **Makina-fitxategia (`.mch`): "Zer egin dezake fisikoki makina honek?"**
 
@@ -113,11 +113,11 @@ Bi fitxategiek makinaren aldea deskribatzen dute, baina irakurle desberdinentzat
 - Ardatz nagusiaren biraketa-abiaduraren tartea eta potentzia, eta aitzinapen-mugak.
 - Erreminta-aldagailuaren tamaina.
 - Harizko elektrohiguradurarako: bere EDM kodeak eta hariaren datuak.
-- CamCraftek makina horretarako zein postprozesadore eskaintzen duen, fitxategiak bat adierazten duenean.
+- CamCraftek makina horretarako zein postprozesatzaile eskaintzen duen, fitxategiak bat adierazten duenean.
 
 CamCraftek planifikatzeko eta egiaztatzeko erabiltzen du. Makinak irits ezin daitekeen ibilbidea baztertu egiten du. **Show work envelope** aukerak makinaren ibiltartea ingerada gisa marrazten du bistan. Adibide bat `assets/machines/tormach-770mx-microarc4.mch` da. Ikus [Makina motak](@/guide/check-and-post/machines.md).
 
-**Postprozesadorea (`.cps`): "Nola nahi du kontrol honek idatzita?"**
+**Postprozesatzailea (`.cps`): "Nola nahi du kontrol honek idatzita?"**
 
 - G, M eta T hitzak, eta horietatik zein onartzen dituen kontrolak.
 - Zenbaki-formatua (puntu dezimala, digituak, inch edo mm).
@@ -127,11 +127,11 @@ CamCraftek planifikatzeko eta egiaztatzeko erabiltzen du. Makinak irits ezin dai
 
 Adibide bat `assets/posts/tormach.cps` da. Ikus [Postprozesatzea](@/guide/check-and-post/posting.md#post-processors).
 
-Postprozesadore batek makina askotarako balio dezake. Adibidez, hainbat makina-fitxategik Tormach PathPilot postprozesadorea partekatzen dute. Makina batek bere kontrolak ulertzen duen postprozesadorea behar du. Makina-fitxategi bat izateak bakarrik ez du esan nahi dagokion postprozesadorea dagoenik.
+Postprozesatzaile batek makina askotarako balio dezake. Adibidez, hainbat makina-fitxategik Tormach PathPilot postprozesatzailea partekatzen dute. Makina batek bere kontrolak ulertzen duen postprozesatzailea behar du. Makina-fitxategi bat izateak bakarrik ez du esan nahi dagokion postprozesatzailea dagoenik.
 
-## Erremintak: postprozesadoreak behar duen hirugarren gauza
+## Erremintak: postprozesatzaileak behar duen hirugarren gauza
 
-Piezaz eta makinaz gain, CAMek zure **ebaketa-erremintak** behar ditu: diametroa, hortz-kopurua, izkinako erradioa, luzera eta erreminta-etxea. Kontrolak bere **erreminta-taula** du: biltegiko posizio-zenbakiak, eta berak neurtutako luzerak eta diametroak. Erremintaren **zenbakiak** lotzen ditu biak. Postprozesadoreak `T5 M6` idazten du, eta kontrolak 5 zenbakiko erreminta bilatzen du.
+Piezaz eta makinaz gain, CAMek zure **ebaketa-erremintak** behar ditu: diametroa, hortz-kopurua, izkinako erradioa, luzera eta erreminta-etxea. Kontrolak bere **erreminta-taula** du: biltegiko posizio-zenbakiak, eta berak neurtutako luzerak eta diametroak. Erremintaren **zenbakiak** lotzen ditu biak. Postprozesatzaileak `T5 M6` idazten du, eta kontrolak 5 zenbakiko erreminta bilatzen du.
 
 | CamCraften | Inportatzea eta esportatzea |
 |---|---|
@@ -150,13 +150,13 @@ Kontroladore baten taula inportatzean, haren erreminta-zenbakiak ere ekartzen di
 | **Profilak** | DXF, SVG | Proiektuan geratzen da |
 | **Tools** | `.camtools`, PathPilot `.csv`, Hurco `.TCM`, erremintaren gorputzaren ereduak | `.camtools`, PathPilot `.csv`, Hurco `.TCM` |
 | **Machine** | `.mch` makina-fitxategiak | Proiektuan editatu eta gordetzen da |
-| **Fixtures** | Tornuzilen eta lotura-tresnerien ereduak. Ikus [Piezaren lotura](@/guide/set-up/workholding.md). | |
-| **Program** | | G kodea, aukeratutako postprozesadorearen bidez, eta konfigurazio-orriak |
+| **Fixtures** | Tornuzilen eta pieza-euskarrien ereduak. Ikus [Piezaren lotura](@/guide/set-up/workholding.md). | |
+| **Program** | | G kodea, aukeratutako postprozesatzailearen bidez, eta lotura-orriak |
 | **Proiektua** | `.cc` (fitxategi zaharragoak: `.camproj`) | `.cc` (goiko guztia fitxategi bakarrean; `.camproj` fitxategi bat ere ireki daiteke oraindik) |
 
-## Makina eta postprozesadore bikoteak
+## Makina eta postprozesatzaile bikoteak
 
-Makina-fitxategi eta postprozesadore hauek CamCraftekin batera datoz. Makina-fitxategi bat abiapuntu bat da: egiaztatu haren ibiltartea, erremintak eta tarte librea zure makinarekin alderatuz. Zerrenda osoa [Postprozesatzea](@/guide/check-and-post/posting.md#post-processors) atalean dago.
+Makina-fitxategi eta postprozesatzaile hauek CamCraftekin batera datoz. Makina-fitxategi bat abiapuntu bat da: egiaztatu haren ibiltartea, erremintak eta tarte librea zure makinarekin alderatuz. Zerrenda osoa [Postprozesatzea](@/guide/check-and-post/posting.md#post-processors) atalean dago.
 
 | Makina | Kontrola | Makina-fitxategia | Postprozesatu | Egoera |
 |---|---|---|---|---|
@@ -167,18 +167,18 @@ Makina-fitxategi eta postprozesadore hauek CamCraftekin batera datoz. Makina-fit
 | Heidenhain kontrola duen fresatzeko makina | Heidenhain TNC (DIN/ISO) | Berariazkorik ez | `heidenhain.cps` | Barne dator |
 | Fehlmann Picomax 55 | iTNC 530 (Klartext) | `fehlmann-picomax55.mch` | `heidenhain-klartext.cps` | Barne dator |
 | LinuxCNC fresatzeko makina | LinuxCNC | `linuxcnc-3axis.mch` | `linuxcnc.cps` | Barne dator |
-| Mach3 fresatzeko makina | Mach3 | Mach3 garaiko txantiloiak: `tormach-pcnc770.mch`, `tormach-pcnc770-s3.mch`, `tormach-pcnc1100-s1.mch`, `tormach-pcnc1100-s2.mch`, `tormach-pcnc1100-s3.mch` | `mach3.cps` | Barne dator. Hautatu postprozesadorea eskuz eta egiaztatu instalatutako kontrola. |
+| Mach3 fresatzeko makina | Mach3 | Mach3 garaiko txantiloiak: `tormach-pcnc770.mch`, `tormach-pcnc770-s3.mch`, `tormach-pcnc1100-s1.mch`, `tormach-pcnc1100-s2.mch`, `tormach-pcnc1100-s3.mch` | `mach3.cps` | Barne dator. Hautatu postprozesatzailea eskuz eta egiaztatu instalatutako kontrola. |
 | Mach4 fresatzeko makina | Mach4 | Berariazkorik ez | `mach4.cps` | Barne dator |
-| Sodick ALC400G harizko elektrohigadura | **Baieztatu gabe.** Postprozesadorea Mark 21 / EX21 kontrolerako idatzita dago. | `sodick-alc400g.mch` | `sodick-wire.cps` | Barne dator. Hautatu postprozesadorea eskuz. Ez da baieztatu ALC400G kontrola Mark 21 postprozesadorearekin bat datorrenik. |
+| Sodick ALC400G harizko elektrohigadura | **Baieztatu gabe.** Postprozesatzailea Mark 21 / EX21 kontrolerako idatzita dago. | `sodick-alc400g.mch` | `sodick-wire.cps` | Barne dator. Hautatu postprozesatzailea eskuz. Ez da baieztatu ALC400G kontrola Mark 21 postprozesatzailearekin bat datorrenik. |
 | Sodick LN2W harizko elektrohigadura (AQ400L, AQ600L) | LN2W | `sodick-aq600l.mch` | `sodick-ln2w.cps` | Barne dator. Milimetrotan bakarrik. Ebaketa egin aurretik, ordeztu adibideko teknologia-balioak (baldintzak, gidarien altuerak) zure kontrolaren balioekin. |
 | Brother HS-70A harizko elektrohigadura | Brother HS | `brother-hs70a.mch` | `brother-hs-wire.cps` | Zirriborroa da, kontrol batean egiaztatu gabea. Sartu ibiltarteak eta ordeztu adibideko baldintzak. Irakurri `docs/user-guide/brother-hs70a-first-test.md` lehen ebaketaren aurretik. |
 
-## Zein postprozesadore aukeratu behar dut?
+## Zein postprozesatzaile aukeratu behar dut?
 
 1. **Aurkitu zure kontrola.** Begiratu kontrolaren hasierako pantailan edo identifikazio-plakan marka eta modeloa: adibidez Siemens 840D sl, Fanuc 0i-MF, PathPilot, Mach4, grblHAL edo Sodick LN2W. Makinaren marka ez da nahikoa: router modelo bera kontrol desberdinekin saldu daiteke.
-2. **Erabili zehatz-mehatz bat datorrena.** CamCraft-ek kontrol horretarako postprozesadore bat badu, erabili. Erabili dagokion makina-fitxategia, halakorik dagoenean.
-3. **Bestela, aukeratu dialekto hurbilena.** Fanuc estiloko fresatzeko makina gehienek Fanuc postprozesadorearen irteera irakurtzen dute. LinuxCNC eta PathPilot oso antzekoak dira. Siemens eta Heidenhain kontrolek beren postprozesadoreak dituzte.
-4. **Lehenik, aireko ebaketa.** Postprozesadore bat probatzen duzun lehen aldian, egin ebaketa airean (ardatz nagusia geldirik, Z altxatuta). Idatzi kontrolak baztertzen duen edo abisua ematen duen lerro bakoitza.
+2. **Erabili zehatz-mehatz bat datorrena.** CamCraft-ek kontrol horretarako postprozesatzaile bat badu, erabili. Erabili dagokion makina-fitxategia, halakorik dagoenean.
+3. **Bestela, aukeratu dialekto hurbilena.** Fanuc estiloko fresatzeko makina gehienek Fanuc postprozesatzailearen irteera irakurtzen dute. LinuxCNC eta PathPilot oso antzekoak dira. Siemens eta Heidenhain kontrolek beren postprozesatzaileak dituzte.
+4. **Lehenik, aireko ebaketa.** Postprozesatzaile bat probatzen duzun lehen aldian, egin ebaketa airean (ardatz nagusia geldirik, Z altxatuta). Idatzi kontrolak baztertzen duen edo abisua ematen duen lerro bakoitza.
 5. **Oraindik ez dago egokirik?** Galdetu [CamCraft Discord](https://discord.gg/bBWjkAgX5) zerbitzarian edo ireki gai bat (issue). Eman kontrolaren modeloa eta haren mezuak. Deskribatu kontrolak zer behar duen. Ez bidali beste CAM software batzuek egindako programak.
 
 <a id="at-the-machine"></a>
@@ -191,12 +191,12 @@ Programa idatzita dago. Metalean ebaketa egin aurretik, hiru gauza egiten dira k
 2. **Ezarri piezaren zero-desplazamendua eta erremintaren luzerak.**
    - **Piezaren zero-desplazamenduak** (`G54` eta besteak) pieza-zeroa non dagoen adierazten du. Aurkitu ertz-bilatzaile batekin edo haztagailu batekin.
    - **Erremintaren luzerak** erremintaz ukituz hartzen dira, edo erreminta-neurgailu batekin neurtzen dira, eta kontrolaren erreminta-taulan gordetzen dira, erreminta-zenbaki bakoitzaren azpian.
-   - CamCraft-en konfigurazio-orriak adierazten du programak zer zero eta zer erreminta espero dituen. Ikus [Konfigurazio-orriak](@/guide/set-up/setups.md#setup-sheets).
+   - CamCraft-en lotura-orriak adierazten du programak zer zero eta zer erreminta espero dituen. Ikus [Lotura-orriak](@/guide/set-up/setups.md#setup-sheets).
 3. **Egiaztatu.** Egin **aireko ebaketa** bat piezaren gainetik (hutseko proba, dry run). Ondoren, exekutatu **single block** moduan, lehen mugimenduetarako **feed override** jaitsita, eta izan esku bat aitzinapena gelditzeko botoitik (feed hold) hurbil. Egiaztatu lehen murgiltzea eta erreminta-aldaketa bakoitza programari jarraitzen utzi aurretik. Ikus [Programaren egiaztapena](@/guide/fundamentals/proving-out.md).
 
 ## Nola lagundu dezakezun CamCraft-ek zure makina onar dezan
 
-Makina eta postprozesadore berri gehienak beren kontrolak zer egiten duen kontatzen diguten jabeengandik datoz. Benetako makinetan egindako egiaztapenak dira lor dezakegun frogarik onena.
+Makina eta postprozesatzaile berri gehienak beren kontrolak zer egiten duen kontatzen diguten jabeengandik datoz. Benetako makinetan egindako egiaztapenak dira lor dezakegun frogarik onena.
 
 **Partekatu, mesedez:**
 
@@ -210,7 +210,7 @@ Makina eta postprozesadore berri gehienak beren kontrolak zer egiten duen kontat
 **Ez partekatu, mesedez:**
 
 - Beste CAM software batzuek egindako programak.
-- Beste CAM produktu batzuen postprozesadore-fitxategiak.
+- Beste CAM produktu batzuen postprozesatzaile-fitxategiak.
 - Beste CAM software batzuen pantaila-argazkiak edo dokumentuak.
 - Konfidentzialtasun-akordio (NDA) baten pean dagoen edozer, edo beste inori pasatzeko baimenik ez duzun fitxategiak.
 

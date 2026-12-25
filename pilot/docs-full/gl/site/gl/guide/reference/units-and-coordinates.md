@@ -50,13 +50,13 @@ Comprobe a palabra de unidade e algunhas coordenadas do seu primeiro programa an
 4. **Palabra de cero peza.** De `G54` a `G59` é só a etiqueta que o posprocesador escribe para o WCS do amarre. Cambiala non move nada; non selecciona ningunha orixe gardada. Un amarre sen etiqueta escribe `G54`. Rexéitase un programa dun só ficheiro no que dous amarres escriben a mesma palabra con colocacións distintas, porque o control ten un só rexistro por palabra.
 5. **Sistema da máquina.** As coordenadas propias do control. O programa está en termos do WCS: o posprocesador resta a orixe do WCS das coordenadas globais e, durante a execución, o control volve sumar o valor `G54` que ten gardado. O cero máquina é o que vostede fixe no control ao facer o toque.
 
-O posprocesador aplica a translación e, nos posprocesadores e operacións que o admiten, un cero peza rotado arredor de Z (incorporado en XY, ou mediante a rotación propia do control). Un cero peza inclinado rexéitase cunha mensaxe que o nomea. Unha rotación arredor de Z tamén se rexeita onde non está verificada, por exemplo en palpado, EDM, torneado, traballos xiratorios, multieixe e 3+2 inclinados; use alí o aliñamento da peza do amarre.
+O posprocesador aplica a translación e, nos posprocesadores e operacións que o admiten, un cero peza rotado arredor de Z (incorporado en XY, ou mediante a rotación propia do control). Un cero peza inclinado rexéitase cunha mensaxe que o nomea. Unha rotación arredor de Z tamén se rexeita onde non está verificada, por exemplo en palpado, EDM, torneadura, traballos xiratorios, multieixe e 3+2 inclinados; use alí o aliñamento da peza do amarre.
 
 **Por que importa o cero Z.** Cada Z posprocesado é relativo á orixe do WCS. Se a orixe está na parte superior da peza en bruto, unha profundidade de 5 mm escríbese como `Z-5`; se está na mesa, o mesmo corte escríbese como un Z positivo. Faga o toque no control no lugar onde puxo a orixe do WCS, ou o programa quedará desprazado pola diferenza.
 
 ## Peza en bruto
 
-A peza en bruto é unha caixa, un cilindro ou un sólido creado a partir do modelo, colocado no sistema do amarre, como o WCS. A orixe do WCS é o cero desde o que se escribe o programa, e a peza en bruto é só o material; ningún dos dous define o outro. Nunha caixa ou un cilindro que estea en escuadra co amarre, ao xirar a peza consérvase a demasía da peza en bruto en cada lado, de modo que a parte superior segue sendo a superior. Un segundo amarre pode, no seu lugar, tomar o material que deixa o amarre anterior.
+A peza en bruto é unha caixa, un cilindro ou un sólido creado a partir do modelo, colocado no sistema do amarre, como o WCS. A orixe do WCS é o cero desde o que se escribe o programa, e a peza en bruto é só o material; ningún dos dous define o outro. Nunha caixa ou un cilindro que estea en escuadra co amarre, ao xirar a peza consérvase a sobremedida da peza en bruto en cada lado, de modo que a parte superior segue sendo a superior. Un segundo amarre pode, no seu lugar, tomar o material que deixa o amarre anterior.
 
 ## Eixes xiratorios e tornos
 

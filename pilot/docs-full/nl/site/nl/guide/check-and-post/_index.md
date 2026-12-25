@@ -1,6 +1,6 @@
 +++
 title = "Controleren en posten"
-description = "Inspecteer de gesimuleerde snede, controleer de volgorde van de bewerkingen en schrijf het NC-programma."
+description = "Inspecteer de gesimuleerde verspaning, controleer de volgorde van de bewerkingen en schrijf het NC-programma."
 sort_by = "weight"
 weight = 4
 +++
@@ -11,7 +11,7 @@ weight = 4
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Gebruik [Simulate en Deviate](@/guide/operations/_index.md#checking) om de snede te vergelijken met het materiaal en het model. Controleer de [volgorde van de bewerkingen](@/guide/check-and-post/order-of-operations.md) voordat u gaat posten.
+Gebruik [Simulate en Deviate](@/guide/operations/_index.md#checking) om de verspaning te vergelijken met het materiaal en het model. Controleer de [volgorde van de bewerkingen](@/guide/check-and-post/order-of-operations.md) voordat u gaat posten.
 
 [Posten](@/guide/check-and-post/posting.md) legt de postprocessors uit en de [verificatiecontroles](@/guide/check-and-post/posting.md#what-is-checked-before-anything-is-written) waaraan moet worden voldaan voordat CamCraft een programma schrijft. Kies het juiste [machinetype](@/guide/check-and-post/machines.md) en de juiste post voor de taak. Als een controle het programma weigert, lees dan de [weigering](@/guide/reference/refusals.md) voordat u het opnieuw probeert.
 

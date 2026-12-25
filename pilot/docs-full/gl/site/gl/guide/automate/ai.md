@@ -162,13 +162,13 @@ Os exemplos seguintes son peticións `tools/call` individuais. Normalmente, un a
 
 ## Catro tarefas CAM resoltas
 
-Para este exemplo, use un soporte STEP cun caixeado de fondo plano. Comprobe as súas unidades, o aliñamento e as cotas antes de comezar. O bruto do exemplo mide 100 × 60 × 25 mm, centrado en XY, desde Z=0 ata Z=25. Debe conter a súa peza real. Axuste estas cotas e o WCS ao seu material en bruto e ao seu útil de suxeición. Use un documento novo para o exercicio.
+Para este exemplo, use un soporte STEP cun caixeado de fondo plano. Comprobe as súas unidades, o aliñamento e as cotas antes de comezar. A peza en bruto do exemplo mide 100 × 60 × 25 mm, centrada en XY, desde Z=0 ata Z=25. Debe conter a súa peza real. Axuste estas cotas e o WCS ao seu material en bruto e ao seu útil de suxeición. Use un documento novo para o exercicio.
 
 Cada bloque JSON de abaixo é unha solicitude independente. Substitúa a ruta do modelo, o nome do catálogo e o ID da característica por valores reais da súa sesión. As solicitudes amosan os argumentos das ferramentas; non afirman que unha escuadra, unha fresa ou unha máquina en particular sexan seguras.
 
-## 1. Importar un modelo e crear un amarre e un bruto
+## 1. Importar un modelo e crear un amarre e unha peza en bruto
 
-Petición no panel: “Importe bracket.step como bracket. Cree un amarre chamado Top. Defina un bruto en forma de caixa de 100 por 60 por 25 mm. Coloque a orixe de traballo no centro da súa parte superior. Amóseme o resultado e deteña antes de engadir unha operación.”
+Petición no panel: “Importe bracket.step como bracket. Cree un amarre chamado Top. Defina unha peza en bruto en forma de caixa de 100 por 60 por 25 mm. Coloque a orixe de traballo no centro da súa parte superior. Amóseme o resultado e deteña antes de engadir unha operación.”
 
 A importación pide acceso ao ficheiro. Revise a súa ruta e seleccione **Allow**, ou **Deny** se é incorrecta.
 
@@ -192,7 +192,7 @@ A importación pide acceso ao ficheiro. Revise a súa ruta e seleccione **Allow*
 {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"get_job","arguments":{}}}
 ```
 
-Comprobe na xanela o amarre activo, a colocación do modelo, o bruto e o WCS. Un amarre declarado pasa a ser o activo. As ordes de bruto e de WCS actúan sobre ese amarre. Unha posición distinta do modelo require unha colocación do bruto ou un aliñamento distintos; as cotas da caixa por si soas non aliñan a peza.
+Comprobe na xanela o amarre activo, a colocación do modelo, a peza en bruto e o WCS. Un amarre declarado pasa a ser o activo. As ordes de peza en bruto e de WCS actúan sobre ese amarre. Unha posición distinta do modelo require unha colocación da peza en bruto ou un aliñamento distintos; as cotas da caixa por si soas non aliñan a peza.
 
 ## 2. Facer un caixeado nunha cara seleccionada, xerar as traxectorias e ler os avisos
 

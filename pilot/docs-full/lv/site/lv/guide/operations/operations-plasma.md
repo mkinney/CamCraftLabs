@@ -35,7 +35,7 @@ Kataloga piemēra vēl nav.
 
 {{ <icon name="op-plasma-profile" /> }} ![Skats no augšas uz degļa gājienu no caurdedzes punkta pa pieejas gājienu un plāksnes ārējo profilu.](../../../operation-paths.svg#PlasmaProfile)
 
-Plasma Profile izmanto sākumpunktu un izejas punktu. Caurdedze notiek tās pieejas sākumā, kas nonāk sākumpunktā. Atvirzīšanās un degļa izslēgšana notiek izejas punktā. Atlase, kuru nevar izpildīt atbilstoši kādam plazmas noteikumam, tiek noraidīta ar paziņojumu, kurā tā nosaukta.
+Plasma Profile izmanto sākumpunktu un izejas punktu. Caurdedze notiek tās pievirzīšanas sākumā, kas nonāk sākumpunktā. Atvirzīšana un degļa izslēgšana notiek izejas punktā. Atlase, kuru nevar izpildīt atbilstoši kādam plazmas noteikumam, tiek noraidīta ar paziņojumu, kurā tā nosaukta.
 
 <a id="stored-torch-recipes"></a>
 
@@ -65,14 +65,14 @@ Nederīga recepte tiek noraidīta, norādot instrumenta nosaukumu. Biezumam, gri
 | Gājieni | Mazo caurumu padeve | 65 % |
 | Gājieni | Pārdedzināšana | 0 |
 | Gājieni | Noturēt ar materiāla tiltiņiem | izslēgts |
-| Lead in / Lead out | Pieejas garums / Atvirzīšanas garums | 5 / 3 |
+| Lead in / Lead out | Pievirzīšanas garums / Atvirzīšanas garums | 5 / 3 |
 | Padeves | Griešanas padeve / Caurdedzes aizture | AutoFS (tukšs: vadības sistēmas materiālu tabula) |
 
 **Griezuma platums.** Trajektorija ir degļa centrs: katrs gājiens ar ieslēgtu loku atrodas pusi griezuma platuma nost no detaļas atkritumu pusē. **In control** postprocesorā izvada detaļas kontūru ar G41/G42 un ļauj vadības sistēmai to nobīdīt; tam nepieciešami taisni pieejas un atvirzīšanās gājieni, kuru garums ir vismaz griezuma rādiuss.
 
 **Virziens.** Pēc noklusējuma ārējās kontūras griež pulksteņrādītāja virzienā, bet caurumus — pretēji pulksteņrādītāja virzienam, tāpēc loka veidotā perpendikulārā mala ir detaļas pusē, bet slīpā mala — atgriezuma pusē. **Reversed** apmaina abus, un trajektorija to norāda.
 
-**Pieejas un atvirzīšanās gājieni.** Loki atgriezuma pusē. Gājiens, kuram blakus detaļai nav vietas, tiek saīsināts, un trajektorija to nosauc ("lead-in shortened to ... mm - the stated ... mm found no room beside the part"). Vietu pārbauda visā gājiena garumā, hordu pa hordai, tāpēc plāna kaimiņu detaļa starp diviem gājiena punktiem nekad netiek šķērsota: gājiens tiek saīsināts vai, ja neder neviens garums, noraidīts ar paziņojumu, kurā tas nosaukts. Tāda pati pārbaude attiecas uz ūdens strūklas un lāzera pieejas un atvirzīšanās gājieniem, mazā cauruma pieeju un caurdedzes līniju.
+**Pievirzīšanas un atvirzīšanas gājieni.** Loki atgriezuma pusē. Gājiens, kuram blakus detaļai nav vietas, tiek saīsināts, un trajektorija to nosauc ("lead-in shortened to ... mm - the stated ... mm found no room beside the part"). Vietu pārbauda visā gājiena garumā, hordu pa hordai, tāpēc plāna kaimiņu detaļa starp diviem gājiena punktiem nekad netiek šķērsota: gājiens tiek saīsināts vai, ja neder neviens garums, noraidīts ar paziņojumu, kurā tas nosaukts. Tāda pati pārbaude attiecas uz ūdens strūklas un lāzera pievirzīšanas un atvirzīšanas gājieniem, mazā cauruma pievirzīšanu un caurdedzes līniju.
 
 **Mazi caurumi.** Caurumā, kura šķērsizmērs ir mazāks par **Small hole below** vai mazāks par 1.5x plāksnes biezuma, pieeja sākas tuvu tā centram, atvirzīšanās gājiena nav (tā vietā **Overburn** turpina griezumu aiz sākuma), un griešana notiek ar **Small hole feed** no griešanas padeves.
 
@@ -89,7 +89,7 @@ Nederīga recepte tiek noraidīta, norādot instrumenta nosaukumu. Biezumam, gri
 - **Lock THC on small holes** mazos caurumos bloķē degļa augstuma vadību.
 - **Corner rule:** stūri, kas ir mazāks par **Corner under angle**, griež ar **Corner feed** padevi, sākot **Corner before** attālumā pirms stūra un beidzot **Corner after** attālumā aiz tā, pēc izvēles ar **Corner THC lock**. **Corner dwell** (pēc noklusējuma izslēgts) katrā šādā stūrī aptur iedegtu degli uz **Corner dwell time** laiku, no 0.001 līdz 60 s. Tormach PathPilot plazmas postprocesors tur ieraksta `G4 P<seconds>`; postprocesors, kas nevar ierakstīt aizturi, to noraida, ziņojumā to nosaucot. Aizturi stūros nevar apvienot ar cilpām stūros.
 - **Cut end rule:** griezuma pēdējo **Cut end distance** posmu griež ar **Cut end feed** padevi, pēc izvēles ar bloķēšanu.
-- **Lead-in rule** (cilne Lead in / Lead out): pieejas gājiens notiek ar **Lead-in feed**, pēc izvēles ar bloķēšanu.
+- **Lead-in rule** (cilne Lead in / Lead out): pievirzīšanas gājiens notiek ar **Lead-in feed**, pēc izvēles ar bloķēšanu.
 - **Action points:** **Add action point** nosaka punktu (X, Y), garumu, padeves koeficientu, THC bloķēšanu un neobligātu signāla nosaukumu (A-Z, 0-9, `_`). Punkts iedarbojas uz griezuma posmu, kas ir vistuvāk tā atrašanās vietai, visā punkta garumā. Tiek saglabāti ne vairāk kā 256 punkti; **Remove action point** dzēš vienu.
 
 Noteikumiem ir vajadzīga datora aprēķinātā griezuma platuma nobīde, nevis G41/G42. Apply tos apstiprina kā vienu atsaucamu labojumu.

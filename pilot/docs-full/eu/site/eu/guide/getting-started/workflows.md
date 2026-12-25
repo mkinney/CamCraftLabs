@@ -1,6 +1,6 @@
 +++
 title = "Ohiko lan-fluxuak"
-description = "Zereginetarako errezetak, bloke baten aurpegiketatik beste makina baterako berriro post-prozesatzeraino."
+description = "Zereginetarako errezetak, bloke baten lauketatik beste makina baterako berriro post-prozesatzeraino."
 weight = 4
 aliases = ["guide/workflows/"]
 +++
@@ -17,32 +17,32 @@ Errezetek adibide-pieza bakarra erabiltzen dute: biltegiko `testdata/models/Mill
 
 Errezeta guztiak berdin hasten dira: {{ <icon name="folder-open" /> }} **Model** pieza inportatzeko, {{ <icon name="tree-stock" /> }} **Stock** blokea deskribatzeko, {{ <icon name="tree-wcs" /> }} **Origin** piezaren zero-puntua kokatzeko, eta {{ <icon name="tools" /> }} **Tools** > **New tool…** ebaketa-erremintak sortzeko ([Lehen exekuzioa](@/guide/getting-started/first-run.md)).
 
-## Egin lehengaiaren goialdearen aurpegiketa
+## Egin pieza gordinaren goialdearen lauketa
 
-1. **Stock** orrian, aukeratu Box, eta erabili **Fit to Models**, blokeak pieza estal dezan. Fit to Models aukerak, lehenik, orrian zirriborratu dituzun lehengaiaren ardatza, forma, kokapena eta biraketa aplikatzen ditu; beraz, ez duzu aurretik Apply sakatu beharrik. Kaxaren aurpegi bakoitzak bere soberakina du: eman goiko aldeari aurpegiketan kendu nahi duzun material gehigarria.
-2. Sortu fresa lau bat edo aurpegiketa-fresa bat **Tools** > **New tool…** bidez, nahi duzun pasada-zabalera baino handiagoa.
-3. Gehitu **Face** **2D** fitxan. Lehengaiaren goialdetik piezaren goialderaino ebakitzen du, 0.5 mm-ko urratsetan; ebaketa hori aldatzeko, erabili **Cut Z** eta, **Levels** atalean, **Stepdown**, **Heights** fitxan. **Passes** fitxan, ezarri **Stepover (Y spacing)**.
-4. Sakatu **Generate**, eta gero **Simulate**: erremintak lehengaiaren goialde osoa garbitu behar du. **Deviate** aukerak geratzen den edozein material erakusten du.
+1. **Stock** orrian, aukeratu Box, eta erabili **Fit to Models**, blokeak pieza estal dezan. Fit to Models aukerak, lehenik, orrian zirriborratu dituzun pieza gordinaren ardatza, forma, kokapena eta biraketa aplikatzen ditu; beraz, ez duzu aurretik Apply sakatu beharrik. Kaxaren aurpegi bakoitzak bere soberakina du: eman goiko aldeari lauketan kendu nahi duzun material gehigarria.
+2. Sortu fresa lau bat edo lauketa-fresa bat **Tools** > **New tool…** bidez, nahi duzun iraganaldi-zabalera baino handiagoa.
+3. Gehitu **Face** **2D** fitxan. Pieza gordinaren goialdetik piezaren goialderaino ebakitzen du, 0.5 mm-ko urratsetan; ebaketa hori aldatzeko, erabili **Cut Z** eta, **Levels** atalean, **Stepdown**, **Heights** fitxan. **Passes** fitxan, ezarri **Stepover (Y spacing)**.
+4. Sakatu **Generate**, eta gero **Simulate**: erremintak pieza gordinaren goialde osoa garbitu behar du. **Deviate** aukerak geratzen den edozein material erakusten du.
 
 Gehiago: [Eragiketak](@/guide/operations/_index.md).
 
-## Elkarzutu bloke bat bi konfiguraziotan
+## Elkarzutu bloke bat bi loturatan
 
-1. Prestatu lehen aldea goian bezala: **Face**, eta gero **Contour** kanpoaldearen inguruan, azken pasadarako gorde nahi duzun lehengaia utziz.
-2. Setup > **Setups** > **New setup**, **Carry stock and WCS over** markatuta. Konfigurazio berria lehenengoaren lehengaiaren eta piezaren zero-puntuaren kopia batetik abiatzen da.
-3. Kokatu berriro lehengaia eta piezaren zero-puntua, iraulitako blokea deskribatzeko (konfigurazioaren Settings orrian dago lerrokatzea, **Flip over X** bezalako iraulketak barne).
-4. Konfigurazio berriaren Settings orrian, ezarri lehengaiaren iturburu gisa lehen konfigurazioak uzten duena, egiaztapenak aurpegiketa eta profila egindako blokea ikus dezan.
+1. Prestatu lehen aldea goian bezala: **Face**, eta gero **Contour** kanpoaldearen inguruan, azken iraganaldirako gorde nahi duzun materiala utziz.
+2. Setup > **Setups** > **New setup**, **Carry stock and WCS over** markatuta. Lotura berria lehenengoaren pieza gordinaren eta piezaren zero-puntuaren kopia batetik abiatzen da.
+3. Kokatu berriro pieza gordina eta piezaren zero-puntua, iraulitako blokea deskribatzeko (loturaren Settings orrian dago lerrokatzea, **Flip over X** bezalako iraulketak barne).
+4. Lotura berriaren Settings orrian, ezarri pieza gordinaren iturburu gisa lehen loturak uzten duena, egiaztapenak lauketa eta profila egindako blokea ikus dezan.
 5. Gehitu **Face** azken lodieraraino. **Generate**, **Simulate**.
-6. **Post** aukerak konfigurazio bakoitzaren programa idazten du. CamCraft-ek ez du onartzen egiaztatu ezin duen aurreko konfiguraziotik ekarritako lehengairik, adibidez makina desberdinetako konfigurazioen artean.
+6. **Post** aukerak lotura bakoitzaren programa idazten du. CamCraft-ek ez du onartzen egiaztatu ezin duen aurreko loturatik ekarritako pieza gordinik, adibidez makina desberdinetako loturen artean.
 
-Gehiago: [Konfigurazioak](@/guide/set-up/setups.md).
+Gehiago: [Loturak](@/guide/set-up/setups.md).
 
 ## Egin 2D pieza baten hutsunea eta ingerada
 
-1. Inportatu STEP eredua eta ezarri lehengaia goian bezala.
+1. Inportatu STEP eredua eta ezarri pieza gordina goian bezala.
 2. Gehitu **Pocket** **2D** fitxan. **Geometry** fitxan, hautatu leiho grafikoan hutsunearen hondoko aurpegia edo haren begizta (klik batek aurpegi osoa hautatzen du).
-3. **Heights** fitxan, ezarri **Bottom Z** hutsunearen hondoan, eta ezarri **Stepdown**, **Levels** atalean. **Passes** fitxan, ezarri **Stepover** eta **Stock to leave**, arbastatzeak akabera-pasada baterako materiala utz dezan.
-4. Sakatu **Generate**. Gehitu bigarren **Pocket** bat edo **Contour** bat geometria berean, **Stock to leave** zero balioan duela, akabera-pasadarako, eta **Contour** kanpoaldearen inguruan era berean. Erreminta bakarreko horma-akaberarako, **Finish in this operation** ere aktiba dezakezu **2D Contour** eragiketan (**Passes** -> **Finish allowance**, **Finishing passes** eta **Spring passes**), bigarren eragiketa bat gehitu beharrean; mantendu arbastatzeko eta akaberako eragiketak bereizita beste erreminta bat, beste sarrera-estrategia bat edo **Pocket** akabera-pasada bereizi bat behar duzun bakoitzean.
+3. **Heights** fitxan, ezarri **Bottom Z** hutsunearen hondoan, eta ezarri **Stepdown**, **Levels** atalean. **Passes** fitxan, ezarri **Stepover** eta **Stock to leave**, arbastatzeak akabera-iraganaldi baterako materiala utz dezan.
+4. Sakatu **Generate**. Gehitu bigarren **Pocket** bat edo **Contour** bat geometria berean, **Stock to leave** zero balioan duela, akabera-iraganaldirako, eta **Contour** kanpoaldearen inguruan era berean. Erreminta bakarreko horma-akaberarako, **Finish in this operation** ere aktiba dezakezu **2D Contour** eragiketan (**Passes** -> **Finish allowance**, **Finishing passes** eta **Spring passes**), bigarren eragiketa bat gehitu beharrean; mantendu arbastatzeko eta akaberako eragiketak bereizita beste erreminta bat, beste sarrera-estrategia bat edo **Pocket** akabera-iraganaldi bereizi bat behar duzun bakoitzean.
 5. **Simulate** eta **Deviate**; **Frame gouge** eta **Frame rest** botoiek bista puntu txarrenetara eramaten dute.
 
 ## Zulo-eredu baten zulaketa eta hariztatzeko ardatzarekin hariztatzea
@@ -68,9 +68,9 @@ Gehiago: [Konfigurazioak](@/guide/set-up/setups.md).
 ## Torneatu pieza sinple bat tornu batean
 
 1. Sakatu zinta-fitxen ondoko makina-moduaren botoia eta aukeratu **Turning**. Orain zintak **Turn** fitxa dauka.
-2. Ezarri lehengaia zilindro gisa, eta piezaren zero-puntua platerean edo aurpegian.
+2. Ezarri pieza gordina zilindro gisa, eta piezaren zero-puntua platerean edo aurpegian.
 3. Gehitu **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading** eta **Part**, ordena horretan, bakoitza bere erremintarekin.
-4. **Generate** bakoitza ordenan, **Simulate**, eta gero **Post** Fanuc Lathe postprozesadorearekin.
+4. **Generate** bakoitza ordenan, **Simulate**, eta gero **Post** Fanuc Lathe postprozesatzailearekin.
 
 ## Egin xafla-pieza baten ebaketa
 
@@ -82,9 +82,9 @@ Plasma-mahai batean: sakatu makina-moduaren botoia eta aukeratu **Plasma cutting
 
 ## Postprozesatu berriro lan bat beste makina baterako
 
-1. Ireki konfigurazioaren **Machine** orria eta **Load machine (.mch)**, edo aukeratu beste makina bat, eta gero aukeratu haren postprozesadorea **Post** orrian.
+1. Ireki loturaren **Machine** orria eta **Load machine (.mch)**, edo aukeratu beste makina bat, eta gero aukeratu haren postprozesatzailea **Post** orrian.
 2. Sortu berriro zaharkitutako eragiketak (**Regenerate all stale**, edo **Generate** bakoitzean).
-3. **Post**. Irakurri zer errefusatzen den: makinaren muga dela-eta egindako errefusatze-mezuak ardatza edo ezarpena eta muga aipatzen ditu. Zuzendu konfigurazioa, ez muga.
+3. **Post**. Irakurri zer errefusatzen den: makinaren muga dela-eta egindako errefusatze-mezuak ardatza edo ezarpena eta muga aipatzen ditu. Zuzendu lotura, ez muga.
 
 ## Erabili erreminta-liburutegia
 

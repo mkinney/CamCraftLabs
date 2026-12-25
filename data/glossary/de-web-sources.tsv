@@ -1,0 +1,90 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), the open pages and documents cited by de-web.tsv and de-web-rejected.tsv, with the licence as each states it; citations only.
+id	kind	language	citation	url	licence	read
+DE-SANDVIK-INFEED	web	de	Sandvik Coromant. Wahl der Zustellmethode beim Gewindedrehen	https://www.sandvik.coromant.com/de-de/knowledge/threading/thread-turning/how-to-choose-infeed-method-in-thread-turning-operations	not stated	2026-12-24
+DE-SANDVIK-PARTING	web	de	Sandvik Coromant. Abstechen: So führen Sie Abstechoperationen aus	https://www.sandvik.coromant.com/de-de/knowledge/parting-and-grooving/parting-off	not stated	2026-12-24
+DE-SANDVIK-SHOULDER	web	de	Sandvik Coromant. Schulterfräsen	https://www.sandvik.coromant.com/de-de/knowledge/milling/shoulder-milling	not stated	2026-12-24
+DE-SANDVIK-PROFILE	web	de	Sandvik Coromant. Profilfräser	https://www.sandvik.coromant.com/de-de/knowledge/milling/profile-milling	not stated	2026-12-24
+DE-SANDVIK-CHAMFER	web	de	Sandvik Coromant. Fasfräsen/Entgraten	https://www.sandvik.coromant.com/de-de/knowledge/milling/chamfer-milling	not stated	2026-12-24
+DE-SANDVIK-DRILL	web	de	Sandvik Coromant. Bohrungsherstellung	https://www.sandvik.coromant.com/de-de/knowledge/drilling	not stated	2026-12-24
+DE-GUEHRING-FRAESER	web	de	Gühring. Wichtige Begriffe am Fräser: Ein Glossar von Gühring	https://guehring.com/faq/der-fraeser-wichtige-begriffe-am-werkzeug/	not stated	2026-12-24
+DE-GUEHRING-SPIRALBOHRER	web	de	Gühring. Gühring Glossar: Aufbau eines Spiralbohrers erklärt	https://guehring.com/faq/wie-ist-ein-spiralbohrer-aufgebaut/	not stated	2026-12-24
+DE-GUEHRING-NC-ANBOHRER	web	de	Gühring. NC-Anbohrer für Präzisionsbohrungen	https://guehring.com/faq/nc-anbohrer/	not stated	2026-12-24
+DE-GUEHRING-ZENTRIERBOHRER	web	de	Gühring. Zentrierbohrer und Titanbearbeitung: Eine Anleitung	https://guehring.com/faq/zentrierbohrer	not stated	2026-12-24
+DE-GUEHRING-FRAESWERKZEUGE	web	de	Gühring. Fräswerkzeuge mit schier endlosem Standweg	https://guehring.com/produkte/fraeswerkzeuge/	not stated	2026-12-24
+DE-GUEHRING-SENKER	web	de	Gühring. Senk- und Entgratwerkzeuge	https://guehring.com/produkte/senk-und-entgratwerkzeuge/	not stated	2026-12-24
+DE-RUKO-SENKER	web	de	RUKO. Der Aufbau und die Anwendung von Senkern	https://ruko.de/de/wissen/know-how/der-aufbau-und-die-anwendung-von-senkern/	not stated	2026-12-24
+DE-HOFFMANN-NC-ANBOHRER	web	de	Hoffmann Group. NC-Anbohrer HSS-E 120° N, unbeschichtet, 8 mm (product page 112103 8)	https://www.hoffmann-group.com/AT/de/hoa/p/112103-8	not stated	2026-12-24
+DE-EMUGE-LOLLIPOP	web	de	EMUGE-FRANKEN. Hartmetall Kugelfräser Turbine „Lollipop“ (product page H300758)	https://www.emuge-franken-group.com/de/de/frastechnik/fraswerkzeuge-mit-zylinderschaft/hartmetall-kugelfraser-turbine-lollipop/p/H300758	not stated	2026-12-24
+DE-BAER-SACKLOCH	web	de	BAER. Sackloch - Definition beim Gewindeschneiden	https://baer.tools/lexikon/sackloch	not stated	2026-12-24
+DE-BAER-DURCHGANGSLOCH	web	de	BAER. Durchgangsloch - Definition beim Gewindeschneiden	https://baer.tools/lexikon/durchgangsloch	not stated	2026-12-24
+DE-BAER-ZERSPANUNG	web	de	BAER. Zerspanung - Materialabtrag beim Gewindeschneiden (Lexikon)	https://baer.tools/lexikon/zerspanung	not stated	2026-12-24
+DE-ONSHAPE-DIMENSION	manual	de	Onshape-Hilfe. Bemaßung (Skizze)	https://cad.onshape.com/help/de_DE/Content/Sketch/dimension.htm	not stated	2026-12-24
+DE-ONSHAPE-NOTE	manual	de	Onshape-Hilfe. Bezugstext	https://cad.onshape.com/help/de_DE/Content/Drawing/note.htm	not stated	2026-12-24
+DE-ONSHAPE-FEATURE	manual	de	Onshape-Hilfe. Grundlagen von Features	https://cad.onshape.com/help/de_DE/Content/PartStudio/feature_basics.htm	not stated	2026-12-24
+DE-ONSHAPE-HOLE	manual	de	Onshape-Hilfe. Bohrung	https://cad.onshape.com/help/de_DE/Content/PartStudio/hole.htm	not stated	2026-12-24
+DE-ONSHAPE-MATES	manual	de	Onshape-Hilfe. Verknüpfungen	https://cad.onshape.com/help/de_DE/Content/Assembly/mates.htm	not stated	2026-12-24
+DE-ONSHAPE-CALLOUT	manual	de	Onshape-Hilfe. Zeichnung - Bohrungs-/Gewindebeschreibung	https://cad.onshape.com/help/de_DE/Content/Drawing/hole_thread_callout.htm	not stated	2026-12-24
+DE-CREO-REFDIM	manual	de	PTC Creo Parametric Hilfe 11.0. Allgemeine Einführung: Referenzbemaßungen	https://support.ptc.com/help/creo/creo_pma/r11.0/german/part_modeling/sketcher/About_Reference_Dimensions.html	not stated	2026-12-24
+DE-CREO-THREADS	manual	de	PTC Creo Parametric Hilfe 12. Allgemeine Einführung: Kosmetische Gewinde	https://support.ptc.com/help/creo/creo_pma/r12/german/part_modeling/part_modeling/About_Cosmetic_Threads.html	not stated	2026-12-24
+DE-CREO-HOLE	manual	de	PTC Creo Parametric Hilfe 9.0. Allgemeine Einführung: Benutzeroberfläche für Bohrungs-KEs	https://support.ptc.com/help/creo/creo_pma/r9.0/german/part_modeling/part_modeling/About_the_Hole_Feature_User_Interface.html	not stated	2026-12-24
+DE-CREO-LEADER	manual	de	PTC Creo Parametric Hilfe 9.0. So erzeugen Sie Hinweisliniennotizen	https://support.ptc.com/help/creo/creo_pma/r9.0/german/detail/To_Create_a_Leader_Note.html	not stated	2026-12-24
+DE-CREO-VIEWS	manual	de	PTC Creo Parametric Hilfe 11.0. Allgemeine Einführung: Mit Zeichnungsansichten arbeiten	https://support.ptc.com/help/creo/creo_pma/r11.0/german/detail/views_about_working.html	not stated	2026-12-24
+DE-CREO-FINISHING	manual	de	PTC Creo Parametric Hilfe 11.0. Spezifische Fräsparameter für das Schlichten	https://support.ptc.com/help/creo/creo_pma/r11.0/german/manufacturing/nc/milling_parameters_specific_to_finishing.html	not stated	2026-12-24
+DE-CREO-MILLING	manual	de	PTC Creo Parametric Hilfe 12. Fräsparameter	https://support.ptc.com/help/creo/creo_pma/r12/german/manufacturing/nc/milling_parameters.html	not stated	2026-12-24
+DE-3DS-DRAWING	web	de	Dassault Systèmes. Technische Zeichnung für CNC-Bearbeitung	https://www.3ds.com/de/make/solutions/blog/technical-drawing-cnc-machining	not stated	2026-12-24
+DE-BECKHOFF-G54	manual	de	Beckhoff. TF5200 Programmieranleitung: Nullpunktverschiebungen (G53/G54/...G59)	https://infosys.beckhoff.com/content/1031/tf5200_programming_manual/206487307.html	not stated	2026-12-24
+DE-BECKHOFF-NPV-NCI	manual	de	Beckhoff. TwinCAT NC I: Nullpunktverschiebungen	https://infosys.beckhoff.com/content/1031/tcnci/471079947.html	not stated	2026-12-24
+DE-BECKHOFF-G70	manual	de	Beckhoff. TwinCAT CNC Programmieranleitung: Maßeinheiten (G70/G71)	https://infosys.beckhoff.com/content/1031/tccncprogramming/15556685451.html	not stated	2026-12-24
+DE-BECKHOFF-PROBE	manual	de	Beckhoff. TF5225 CNC Messzyklen: Parameter	https://infosys.beckhoff.com/content/1031/tf5225_tc3_cnc_cycles_measurement/303534091.html	not stated	2026-12-24
+DE-BECKHOFF-DIAG	manual	de	Beckhoff. TwinCAT CNC Diagnose: ID-Bereich 90000-90249	https://infosys.beckhoff.com/content/1031/tccncdiagnosis/15651623819.html	not stated	2026-12-24
+DE-BECKHOFF-POCKET	manual	de	Beckhoff. TF5293 CNC Fräszyklen: Ablauf (Konturtasche)	https://infosys.beckhoff.com/content/1031/tf5293_tc3_cnc_cycles_millingbase/780313867.html	not stated	2026-12-24
+DE-BECKHOFF-MELDUNG	manual	de	Beckhoff. CNC Zyklen: Plausibilitätsprüfungen und Meldungen	https://infosys.beckhoff.com/content/1031/cnccycles/15423613707.html	not stated	2026-12-24
+DE-BECKHOFF-EDM	manual	de	Beckhoff. TF5292 CNC EDM Plus: Vorzeitiger Wechsel der Generatoreinstellungen	https://infosys.beckhoff.com/content/1031/tf5292_tc3_cnc_edm_plus/800199307.html	not stated	2026-12-24
+DE-MM-HYPERTURN	article	de	Gillhuber, A. Dreh-Fräszentrum für die Komplettbearbeitung großer Werkstücke. MM MaschinenMarkt, 2018	https://www.maschinenmarkt.vogel.de/dreh-fraeszentrum-fuer-die-komplettbearbeitung-grosser-werkstuecke-a-693619/	not stated	2026-12-24
+DE-MM-DRAHT	article	de	Klocke, F., Smeets, G., Klink, A. Drahtfunkenerosive Bearbeitung schwer zerspanbarer Werkstoffe. MM MaschinenMarkt, 2017	https://www.maschinenmarkt.vogel.de/drahtfunkenerosive-bearbeitung-schwer-zerspanbarer-werkstoffe-a-658433/	not stated	2026-12-24
+DE-MM-JEBENS	article	de	MM MaschinenMarkt. Schwere Baugruppen präzise und gekonnt Schweißen	https://www.maschinenmarkt.vogel.de/schwere-baugruppen-praezise-und-gekonnt-schweissen-a-520573/?p=2	not stated	2026-12-24
+DE-MM-STAHLNAHT	article	de	Königsreuther, P. Fehlerfreie Stahlschweißnähte an Bagger, Kran & Co. MM MaschinenMarkt, 2021	https://www.maschinenmarkt.vogel.de/fehlerfreie-stahlschweissnaehte-an-bagger-kran-co-a-1032462/	not stated	2026-12-24
+DE-MM-BLUM	article	de	Drechsel, T. Automatisierte Messungen ein Maschinenleben lang. MM MaschinenMarkt, 2022	https://www.maschinenmarkt.vogel.de/automatisierte-messungen-ein-maschinenleben-lang-a-c1b5f56656028f5da8fb9b3fd97e9218/	not stated	2026-12-24
+DE-MM-SPANNSYSTEM	article	de	Königsreuther, P. Flexibles Werkstückspannsystem macht 5-Seitenbearbeitung zum Kinderspiel. MM MaschinenMarkt, 2019	https://www.maschinenmarkt.vogel.de/flexibles-werkstueckspannsystem-macht-5-seitenbearbeitung-zum-kinderspiel-a-845670/	not stated	2026-12-24
+DE-MM-FRAESEN-SCHLEIFEN	article	de	Stanik, M., Kroh, R. Fräsen oder Schleifen? Antworten zum richtigen Bearbeitungsverfahren. MM MaschinenMarkt, 2015	https://www.maschinenmarkt.vogel.de/fraesen-oder-schleifen-antworten-zum-richtigen-bearbeitungsverfahren-a-506341/	not stated	2026-12-24
+DE-MM-HYPERMILL	article	de	Scholz, G., Michel, S. Schneller Programmieren und Fräsen. MM MaschinenMarkt, 2017	https://www.maschinenmarkt.vogel.de/schneller-programmieren-und-fraesen-a-639137/	not stated	2026-12-24
+DE-MM-GASDRUCK	article	de	MM MaschinenMarkt. Mit Gasdruckfedern im Werkzeug zum produktiveren Spritzgießen	https://www.maschinenmarkt.vogel.de/mit-gasdruckfedern-im-werkzeugzum-produktiveren-spritzgiessen-a-336579/?p=2	not stated	2026-12-24
+DE-MM-ADDITIV-QS	article	de	Käsemann, J. Qualitätssicherung in der Additiven Fertigung. MM MaschinenMarkt, 2020	https://www.maschinenmarkt.vogel.de/qualitaetssicherung-in-der-additiven-fertigung-a-899588/	not stated	2026-12-24
+DE-MM-WAERMEBILD	article	de	Liebelt, F., Smorscek, P., Wandelt, M. Wärmebildkameras optimieren die Fertigung von Instrumententafeln im Automobilbau. MM MaschinenMarkt, 2008	https://www.maschinenmarkt.vogel.de/waermebildkameras-optimieren-die-fertigung-von-instrumententafeln-im-automobilbau-a-106606/	not stated	2026-12-24
+DE-MM-KUPFER	article	de	MM MaschinenMarkt. So geht man die Alu- und Kupferzerspanung an	https://www.maschinenmarkt.vogel.de/so-geht-man-die-alu-und-kupferzerspanung-an-a-873284/?p=2	not stated	2026-12-24
+DE-ZT-NAKAMURA	article	de	Zerspanungstechnik.de. Dreh und Fräszentren für die Komplettbearbeitung. 2018	https://www.zerspanungstechnik.de/blog/2018/08/29/dreh-und-fraeszentren-fuer-die-komplettbearbeitung/	not stated	2026-12-24
+DE-ZT-AUFSPANNUNG	article	de	Zerspanungstechnik.de. Das Verhältnis von Rohteil und Aufspannung. 2012	https://www.zerspanungstechnik.de/blog/2012/05/04/das-verhaeltnis-von-rohteil-und-aufspannung/	not stated	2026-12-24
+DE-ZT-DRAHT-GF	article	de	Zerspanungstechnik.de. GF definiert neue Leistungsgrenzen beim Drahterodieren. 2014	https://www.zerspanungstechnik.de/blog/2014/10/04/gf-definiert-neue-leistungsgrenzen-beim-drahterodieren/	not stated	2026-12-24
+DE-ZT-ABSTECHEN	article	de	Zerspanungstechnik.de. Kein Streß im Raum zwischen den Flanken. 2026	https://www.zerspanungstechnik.de/blog/2026/06/24/kein-stress-im-raum-zwischen-den-flanken/	not stated	2026-12-24
+DE-ZT-BLUM	article	de	Zerspanungstechnik.de. Blum-Messsysteme in der Lohnfertigung. 2018	https://www.zerspanungstechnik.de/blog/2018/11/14/blum-messsysteme-in-der-lohnfertigung/	not stated	2026-12-24
+DE-ZT-KAVITAETEN	article	de	Zerspanungstechnik.de. Tiefe Kavitäten mit dem richtigen Werkzeug. 2024	https://www.zerspanungstechnik.de/blog/2024/08/21/tiefe-kavitaeten-mit-dem-richtigen-werkzeug/	not stated	2026-12-24
+DE-ZT-LOLLIPOP	article	de	Zerspanungstechnik.de. Prozesssicher entgraten. 2020	https://www.zerspanungstechnik.de/blog/2020/09/15/prozesssicher-entgraten/	not stated	2026-12-24
+DE-ZT-TEBIS	article	de	Zerspanungstechnik.de. Tebis 4.1 Release 3 mit neuen Funktionen. 2022	https://www.zerspanungstechnik.de/blog/2022/04/24/tebis-4-1-release-3-mit-neuen-funktionen/	not stated	2026-12-24
+DE-ZT-HYPERMILL	article	de	Zerspanungstechnik.de. CAM-Komplettlösung hyperMILL optimiert. 2021	https://www.zerspanungstechnik.de/blog/2021/12/17/cam-komplettloesung-hypermill-optimiert/	not stated	2026-12-24
+DE-CSM-DRAHT	web	de	CSM Feinwerktechnik. Welche Toleranzen und Oberflächen sind beim Drahterodieren erreichbar?	https://csm-feinwerktechnik.de/ratgeber/toleranzen-und-oberflaechen/	not stated	2026-12-24
+DE-DAKAN-SCHWEISS	web	de	DAKAN. Schweißbaugruppen nach Zeichnung - geschweißt, bearbeitet, einbaufertig	https://dakan.at/schweissbaugruppen/	not stated	2026-12-24
+DE-PROTOLABS-GLOSSAR	web	de	Protolabs. Glossar	https://www.protolabs.com/de-de/ressourcen/glossar/	not stated	2026-12-24
+DE-SPANNSYSTEME-ASC	web	de	spannsysteme-shop.de. 5-Achs-Spanner BB: 75 mm ASC-75x115	https://www.spannsysteme-shop.de/5-achs-spanner-asc-75x115-spanntechnik.html	not stated	2026-12-24
+DE-PRECUPA-3PLATTEN	web	de	Precupa. Dreiplattenwerkzeuge für Thermoplast und Duroplast	https://www.precupa.de/spritzgusswerkzeuge/dreiplattenwerkzeuge	not stated	2026-12-24
+DE-3DMESS-OPTISCH	web	de	3d-messtechnik.de. Optische 3D-Messtechnik & 3D-Scanning	https://www.3d-messtechnik.de/koordinatenmesstechnik/optische-vermessung/	not stated	2026-12-24
+DE-DEGNER-VERMESSUNG	web	de	Degner & Partner. 3D-Bauteilvermessung & Lohnmessung	https://www.degnerpartner.com/3d-bauteil-vermessung/	not stated	2026-12-24
+DE-ALGONA-ERSTMUSTER	web	de	Algona. 3D-Messtechnik für Qualitätskontrolle & CAD-Abgleich	https://algona.de/3d-scan-fuer-die-erstmusterpruefung/	not stated	2026-12-24
+DE-FHOOE-GLOSSAR	dictionary	de	Glossar zur Zerspantechnik Deutsch - Englisch, Version 07/2017	https://fh-ooe.at/assets/files/degree-programs/Wels/PDK-Ba/projekte/Glossar_zur_Zerspantechnik_Deutsch_Englisch_Version_07_2017.pdf	not stated	2026-12-24
+DE-TUM-ZEICHNUNG	course	de	TUM. Grundlagen des Technischen Zeichnens (Zeichnungserstellung)	https://www.epe.ed.tum.de/fileadmin/w00bzo/ewt/Werkstatt/Zeichnungserstellung.pdf	not stated	2026-12-24
+DE-SOLIDEDGE-DRAFT	course	de	Solid Edge. Erstellen von detaillierten Zeichnungen, spse01545 (ST4)	https://support.industrysoftware.automation.siemens.com/training/se/de/ST4/pdf/spse01545-s-1040_en.pdf	not stated	2026-12-24
+DE-SOLIDEDGE-ASM	course	de	Solid Edge. Modellieren von Baugruppen, spse01540 (ST3)	https://support.industrysoftware.automation.siemens.com/training/se/de/ST3/pdf/spse01540.pdf	not stated	2026-12-24
+DE-MUM-INVENTOR	course	de	Mensch und Maschine. Inventor 2022 Grundlagen, Leseprobe	https://www.mum.de/-/media/mum/downloads/trainingshandbuecher/leseprobe-autodesk-inventor-2022.pdf	not stated	2026-12-24
+DE-UDE-BAUGRUPPE	course	de	Universität Duisburg-Essen. Übung Baugruppen (SolidWorks), 2013	https://www.uni-due.de/imperia/md/content/vip/uebung_bgr__201401-1.pdf	not stated	2026-12-24
+DE-EUROPA-TZ	book	de	Gomeringer, R. u. a. Technisches Zeichnen Maschinenbau. 1. Auflage, Europa-Lehrmittel, 2026 (Leseprobe)	https://www.europa-lehrmittel.de/leseprobe/51356-1.pdf	all rights reserved	2026-12-24
+DE-BASS-LITELINE	web	de	BASS. LITELINE Gewindebohrer (brochure)	https://www.bass-tools.com/fileadmin/uploads/02_service/downloads/de/bass_de_liteline.pdf	not stated	2026-12-24
+DE-WFL-COMPLETE	article	de	WFL. COMPLETE 02/26	https://www.wfl.at/fileadmin/user_upload/COMPLETE/2026_02/COMPLETE_02_26_WFL_DE.pdf	not stated	2026-12-24
+DE-ZT-EMAG	article	de	Dreh-Fräszentrum für Heavy Parts, 2019-12-03	https://www.zerspanungstechnik.de/blog/2019/12/03/dreh-fraeszentrum-fuer-heavy-parts/	not stated	2026-12-24
+DE-TRUMPF-BEVEL	article	de	TRUMPF. Sechs Fälle für EdgeLine Bevel	https://www.trumpf.com/de_DE/newsroom/stories/sechs-faelle-fuer-edgeline-bevel/download-pdf.html	not stated	2026-12-24
+DE-HOFFMANN-FASENFRAESER	web	de	Hoffmann Group. VHM-Fasenfräser spiralisiert 90°, Nr. 208088	https://www.hoffmann-group.com/DE/de/hom/p/208088-10	not stated	2026-12-24
+DE-HOFFMANN-FASEN-MONO	web	de	Hoffmann Group. VHM-Fasenfräser 90°, Nr. 208070	https://www.hoffmann-group.com/DE/de/hom/p/208070-10	not stated	2026-12-24
+DE-SMTOOLS-LOLLIPOP	web	de	smtools.ch. VHM Lollipopfräser 2.80 mm	https://smtools.ch/VHM-Lollipopfraeser-2.80-mm/EXM1-M26-0123-2.8	not stated	2026-12-24
+DE-SPPW-LOLLIPOP	web	de	SPPW. Kugelfräser VHM+X.Cut 260° Radius für Hinterschnitte	https://www.sppw.de/de/kugelfraeser/kugelfraeser-lang-260-grad-kugel	not stated	2026-12-24
+DE-MESSTRONIK-CT	web	de	Messtronik. Industrielle Computertomographie	https://www.messtronik.de/leistungen/industrielle-computertomographie/	not stated	2026-12-24
+DE-BLEXON-SENKUNG	web	de	Blexon. Konstruktionshinweise Senkungen	https://blexon.com/hilfe/konstruktionshinweise-senkungen/	not stated	2026-12-24
+DE-TOPSOLID-SENKUNG	manual	de	TopSolid'Design 7.15 Hilfe. Zylindrische Senkung	https://help.topsolid.com/7.15/de/TopSolid'Design/TopSolid/Cad/Design/UI/Drillings/Standards/Documents/SpotFacingStandardDocumentWindowFactory.htm	not stated	2026-12-24
+DE-BECKHOFF-WRK	manual	de	Beckhoff TF5200. Werkzeugradiuskorrektur (WRK)	https://infosys.beckhoff.com/content/1031/tf5200_programming_manual/207729163.html	not stated	2026-12-24

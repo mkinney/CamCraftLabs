@@ -7,6 +7,7 @@
 - Memory: `pilot/docs-full/memory/ms` (no pilot memory: it started empty).
 - Pages: `pilot/docs-full/ms/user-guide` and `pilot/docs-full/ms/site` (`build --target labs`).
 - **The shop terms are less certain** than in the other languages: the glossary was thin, so a word list came first (`pilot/docs-i18n/ms-wordlist.tsv`: word, source, confidence). Each page says so in its notice.
+- **Later (CamCraftLabs#1223):** terms read on open public pages came into the glossary, and the pages were corrected to them. Result and counts: [data/glossary/ms-web.md](../../../data/glossary/ms-web.md). The numbers below are from the first run, against the word list; the check files beside this one are new and count only glossary terms with a source.
 
 ## Steps
 

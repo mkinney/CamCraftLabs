@@ -29,7 +29,7 @@ class ExternalTools(unittest.TestCase):
     def test_menu_order_and_docs_current(self):
         tools = topbar.web_tools()
         keys = [key for key, _ in tools]
-        self.assertEqual(keys[-3:], ['https://mkinney.github.io/nc2sc/', 'docs', 'support'])
+        self.assertEqual(keys[-4:], ['https://mkinney.github.io/nc2sc/', 'docs', 'docs/glossary', 'support'])
         for path, mark in [('docs/index.html', 'page'), ('docs/de/guide.html', 'true')]:
             bar = topbar.render(Path(path), tools)
             up = '../' * (len(Path(path).parts) - 1)

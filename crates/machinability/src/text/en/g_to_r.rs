@@ -24,6 +24,20 @@ pub const ENTRIES: Entries = &[
     ("harden.section.what.one", "a {thin} mm section joins a {thick} mm section ({n} face)"),
     ("harden.section.what.other", "a {thin} mm section joins a {thick} mm section ({n} faces)"),
     ("harden.section.why", "The thin section cools first; the stress against the thick one cracks or bends it."),
+    // The hints for the work in a setup (CamCraftLabs#1290), sentences after `hints.line`; `{side}` is
+    // a side of the part (`top`), `{line}` the text of `hints.line`.
+    ("hints.hollow", "The jaws can crush this part: put a fitted block inside, or hold it with screws."),
+    ("hints.jack", "The ends stick out of the jaws. A jack under an end should only just touch."),
+    ("hints.line", "Good to know: {hints}"),
+    ("hints.middle", "Put the part in the middle of the jaws. If it must sit at one end, put a packing piece at the other end."),
+    ("hints.more.all", "More hints: {n} (--all shows them)."),
+    ("hints.more.open", "More hints: {n}"),
+    ("hints.more.report", "More hints: {n} (in the exported report)."),
+    ("hints.panel", "{side}: {line}"),
+    ("hints.side_clamps", "Many side clamps push only sideways: tap the part down and take light cuts."),
+    ("hints.small_plate", "A small plate with threaded holes can sit in the vise."),
+    ("hints.tape", "Face {face} gives {area} cm² for the tape. If that is little, add a screw or a strap."),
+    ("hints.thick_stock", "You can start with thicker stock: cut the top and all sides in one go, then flip the part and cut the rest off."),
     // A setup in which nothing can hold the part. `{side}` is a side of the part (`top`), `{faces}` the
     // faces as in `plan.setup`, and `hold.others.*` ends `hold.why`.
     ("hold.at", "{side} setup, part centre {at}"),
@@ -56,6 +70,7 @@ pub const ENTRIES: Entries = &[
     ("holdways.reason.own_holes", "the setups before this one made {n} through holes along this setup's direction, the smallest D{d} mm: screws that fit them hold the part on its flat face {face}, with their heads on a face that this setup does not cut"),
     ("holdways.reason.plate_clamps", "a flat face under the whole part (face {face}), and the part is {w} mm across at its narrowest, more than a {vise} mm vise"),
     ("holdways.reason.plate_sides", "a flat face under the whole part (face {face}), and the two opposite sides that this setup does not cut are {w} mm apart, more than a {vise} mm vise"),
+    ("holdways.reason.plate_tips", "{reason}; the part stands {t} mm tall on a foot {h} mm deep: check that it cannot tip"),
     ("holdways.reason.raw_stock", "a later setup cuts the sides that jaws could hold, so the stock is still on them in this setup"),
     ("holdways.reason.soft_jaws", "no two parallel faces to grip within the vise, but two opposite sides that this setup does not cut; the part is {w} mm across them, against a {vise} mm vise"),
     ("holdways.reason.step_jaws", "the part is only {h} mm tall: the steps carry it high in the jaws"),
@@ -68,7 +83,6 @@ pub const ENTRIES: Entries = &[
     ("holdways.reason.vise_long", "two parallel faces ({a} and {b}) {gap} mm apart that share {shared}; the part is {w} mm long, so its ends stick out of {vise} mm jaws: support them, or use two vises"),
     ("holdways.reason.vise_small", "{reason}; the jaws touch only {h} mm of a part that stands {t} mm tall: check that it cannot tip"),
     ("holdways.shared.all", "{l} x {h} mm"),
-    ("holdways.shared.none", "0 mm² (they do not lie opposite each other)"),
     ("holdways.shared.part", "{area} mm² of {l} x {h} mm"),
     ("holdways.way", "{name} ({reason}; watch: {watch})"),
     // Drilled holes. `{thread}` is a thread such as `M6x1`.
@@ -87,6 +101,24 @@ pub const ENTRIES: Entries = &[
     ("hole.small.tough", "{material} work-hardens or is tough"),
     ("hole.small.why", "It is costly here because {reasons}."),
     ("hole.through", "The material under the floor is {floor} mm (less than {ratio} x the diameter), and a drill would come out square on an outside face (face {face}), so a through hole is one of the fixes."),
+    // The vise jaws the plugin draws round the part (CamCraftLabs#1085): the names of the
+    // fixture bodies and of the features that draw them, as the person sees them in the design.
+    ("jaws.blank", "{name} blank"),
+    ("jaws.box", "{body} box"),
+    ("jaws.colour", "Fixture: colour"),
+    ("jaws.cut", "{name} cut {n}"),
+    ("jaws.fixed", "Fixture: fixed jaw"),
+    ("jaws.movable", "Fixture: movable jaw"),
+    ("jaws.place", "{name} place"),
+    ("jaws.prefix", "Fixture: "),
+    ("jaws.relief", "{name} relief {n}"),
+    ("jaws.remove_old", "Fixture: remove old jaws"),
+    ("jaws.sizes_broken", "the jaw sizes file jaws-4in.json cannot be read: {error}"),
+    ("jaws.turn", "{body} turn"),
+    ("jaws.v", "Fixture: V jaw"),
+    ("jaws.v_cut", "{name} V cut"),
+    ("jaws.wedge", "{name} wedge {n}"),
+    ("jaws.wedge_join", "{name} wedge"),
     // Limits that several rules use.
     ("limit.mm", "{limit} mm or more"),
     ("limit.ratio", "ratio {limit} or less"),
@@ -259,6 +291,7 @@ pub const ENTRIES: Entries = &[
     ("plan.hold.stock", "held by the stock that is still round it: its finished sides are not there yet"),
     ("plan.hold.vise", "held in a vise on faces {a} and {b}"),
     ("plan.hold.wide", "held by its parallel faces it needs a vise that opens to {gap} mm, for faces {a} and {b}"),
+    ("plan.hold.wide_stock", "held by the stock that is still round it: a vise that opens to {gap} mm or more"),
     ("plan.setup", "{side}: cuts {faces}; {hold}"),
     // Deep narrow pockets and slots.
     ("pocket.measure", "depth {ratio} x width"),

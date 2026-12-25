@@ -25,7 +25,7 @@
 - [Ordre de les operacions](ca/guide/check-and-post/order-of-operations.md)
 - [Postprocessament](ca/guide/check-and-post/posting.md)
 - [Fonaments del CAM](ca/guide/fundamentals/_index.md)
-- [Evacuació d'encenalls i refrigerant](ca/guide/fundamentals/chips-and-coolant.md)
+- [Evacuació de ferritges i refrigerant](ca/guide/fundamentals/chips-and-coolant.md)
 - [Avanços i velocitats](ca/guide/fundamentals/feeds-and-speeds.md)
 - [Particularitats del postprocessador i de la màquina](ca/guide/fundamentals/post-and-machine.md)
 - [Posada a prova d'un programa](ca/guide/fundamentals/proving-out.md)

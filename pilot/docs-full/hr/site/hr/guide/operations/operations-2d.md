@@ -13,7 +13,7 @@ aliases = ["guide/operations-2d/"]
 
 Ova je stranica referenca za vrste u grupama **Milling 2D** i **Drilling** na vrpci [operacija](@/guide/operations/_index.md) (za Probe pogledajte [Mjerenje sondom](@/guide/operations/operations-probing.md)). Za same kartice i ono što klik odabire pogledajte tu stranicu; što odbijanje općenito znači, pogledajte na stranici [Kako čitati odbijanje](@/guide/reference/refusals.md).
 
-Duljine su u mm (u inčima u dokumentu s inčima), a posmaci u mm/min (in/min). Zadane vrijednosti u nastavku su one s kojima počinje novostvorena operacija: posmak 1200, posmak poniranja 300, istosmjerno glodanje uključeno, sigurnosna visina 25 iznad vrha pripremka, gornja visina na vrhu modela, donja visina na dnu modela, dubina po koraku 5, bočni pomak 3 i, gdje je vrsta ima, ravnina povrata 10 iznad vrha pripremka. Operacija kojoj je promijenjena vrsta zadržava brojeve koje je već imala. Pocket, 2D Adaptive i 2D Offset postavljaju veličinu svoje ulazne zavojnice na 0.4 x polumjer alata kada se stvore s alatom.
+Duljine su u mm (u inčima u dokumentu s inčima), a posmaci u mm/min (in/min). Zadane vrijednosti u nastavku su one s kojima počinje novostvorena operacija: posmak 1200, posmak poniranja 300, istosmjerno glodanje uključeno, sigurnosna visina 25 iznad vrha pripremka, gornja visina na vrhu modela, donja visina na dnu modela, dubina reza 5, bočni pomak 3 i, gdje je vrsta ima, ravnina povrata 10 iznad vrha pripremka. Operacija kojoj je promijenjena vrsta zadržava brojeve koje je već imala. Pocket, 2D Adaptive i 2D Offset postavljaju veličinu svoje ulazne zavojnice na 0.4 x polumjer alata kada se stvore s alatom.
 
 Svaka vrsta operacije provjerava svoj alat. Čeono glodanje, konturno glodanje, džep, adaptivna obrada, odmak, utor, trohoidni utor, kružna obrada i obrada provrta režu ravnim vretenastim glodalom ili torusnim glodalom; utor s **Floor radius** (utor sa zaobljenjem na dnu) reže kuglastim vretenastim glodalom; praćenje krivulje i graviranje prihvaćaju bilo koje glodalo ili konusni alat; V-Carve prihvaća samo glodalo za skošenja (V-glodalo); podrez utora prihvaća samo glodalo za T-utore, glodalo za utore za klin, glodalo za lastin rep ili lollipop glodalo. Pogrešan alat odbija se porukom koja ga imenuje ("'<tool>' is a <kind>; a <operation> operation cuts with a ..."), a za dokument bez prikladnog alata javlja se da ga dodate u biblioteku alata.
 
@@ -49,11 +49,11 @@ Stariji projekti i recepture rezanja bez spremljene vrijednosti **Dodatak na dnu
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
-{{ <icon name="op-face" /> }} ![Pogled odozgo na paralelne prolaze poravnavanja čela preko vrha pripremka.](../../../operation-paths.svg#Face)
+{{ <icon name="op-face" /> }} ![Pogled odozgo na paralelne prolaze čeonog glodanja preko vrha pripremka.](../../../operation-paths.svg#Face)
 
 **Namjena:** uklanjanje materijala pripremka iznad izratka, obično kao prva operacija. Nova operacija čeonog glodanja reže u koracima od vrha pripremka prema dolje do vrha izratka. Na kartici **Geometry** skupine Start point (početna točka) i Exit point (izlazna točka) imaju svaka svoj gumb **Pick**: klik na izradak ili pripremak upisuje točku, a generator je prianja na kut plohe. Odabir je aktivan samo na toj kartici. Odaberite ovu operaciju umjesto džepa kad je područje koje treba očistiti cijeli vrh pripremka, a ne područje unutar izratka.
 
-**Odabiri:** nisu potrebni. Prema zadanim postavkama čeono obrađuje cijelu konturu pripremka; odabirima se obrada ograničava na manje područje.
+**Odabiri:** nisu potrebni. Prema zadanim postavkama čeono glodanje obuhvaća cijelu konturu pripremka; odabirima se obrada ograničava na manje područje.
 
 Kad odaberete plohu, legenda visina u prozoru prikaza pokazuje redak **Picked face** ispod **Cut**: visinu plohe i materijal pripremka iznad nje. Taj redak ne mijenja nijednu visinu. Ako odabir ne daje ravninu, redak navodi zašto i što umjesto toga odabrati. Na primjer, "open body" (otvoreno tijelo) ima rupu u svojoj mreži: popravite mrežu ili odaberite plohu zatvorenog tijela. U uskom prikazu redak zauzima dva reda ili prikazuje samo visinu ili uzrok.
 
@@ -66,13 +66,13 @@ Kad odaberete plohu, legenda visina u prozoru prikaza pokazuje redak **Picked fa
 | Prolazi | Rupe | Podizanje preko (ili Rezanje preko zraka, podizanje preko otoka; Rezanje ravno kroz) |
 | Prolazi | Prolaz počinje na | Auto, ne koristi se: redovi idu od ruba do ruba, pa nema redoslijeda iznutra ni izvana |
 
-Na **Passes** uključite **Arc turns at row ends** za zaobljenje okreta između redova poravnavanja čela. Uz **Arc radius = half the row spacing** okret je polukrug ondje gdje stane. Za postavljanje manjeg **Arc radius** isključite taj potvrdni okvir. Gdje ima mjesta, CamCraft spaja dva četvrtkružna luka ravnim gibanjem izvan područja poravnavanja čela.
+Na **Passes** uključite **Arc turns at row ends** za zaobljenje okreta između redova čeonog glodanja. Uz **Arc radius = half the row spacing** okret je polukrug ondje gdje stane. Za postavljanje manjeg **Arc radius** isključite taj potvrdni okvir. Gdje ima mjesta, CamCraft spaja dva četvrtkružna luka ravnim gibanjem izvan područja čeonog glodanja.
 
 **Do not touch** nalazi se na **Geometry > Boundary > Boundaries**. Odaberite **Pick protected**, odaberite plohe modela ili lance bridova, zatim odaberite **Done** i **Apply**. **Clearance** dodaje prostor oko cijelog sklopa alata (rezni dio, drška i držač alata). Redovi poravnavanja čela zaustavljaju se prije zaštićenih stavki kad svaka razina zadržava sigurnu udaljenost; materijal ondje ostaje neporavnat. Kad zaštićena stavka blokira jednu ili više nižih razina poravnavanja čela tako da bi se čeono glodanje zaustavilo iznad **Cut Z**, CamCraft odbija operaciju porukom koja je imenuje (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) umjesto da se zaustavi ranije samo uz napomenu. Kad nijedna razina nema siguran prostor za poravnavanje čela, CamCraft odbija operaciju porukom `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Zaštićene stavke ostaju istaknute dok je operacija odabrana.
 
 **Najveći bočni pomak.** Čeono glodanje odbija bočni pomak veći od širine koju njegov alat očisti u jednom redu: između dvaju redova ostalo bi rebro. Vretenasto glodalo čisti širinu jednaku svojem promjeru. Torusno glodalo čisti širinu svojeg ravnog dijela, to jest promjer umanjen za dva kutna radijusa: torusno glodalo promjera 10 mm s kutnim radijusom 1 mm dopušta najviše 8 mm. Čeono glodalo s izmjenjivim pločicama čisti širinu jednaku reznom promjeru na vrhu (DC) umanjenom za dva radijusa vrha, a ne veći promjer na gornjem kraju rezne oštrice: glodalo od 45 degree s DC 50 i radijusom vrha 0.8 mm dopušta najviše 48.4 mm. Uz stijenku takvo glodalo ostavlja pojas koji ne može dosegnuti, i operacija to javlja. Novo čeono glodanje za svaki alat počinje s 3 mm, stoga za vretenasto glodalo od 2 mm zadajte manji bočni pomak. Čeono glodanje kojem je dovoljan samo jedan red ne uzima u obzir bočni pomak.
 
-**Česta odbijanja:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (bočni pomak ostavlja pojaseve koje alat ne može dosegnuti); "staged facing needs a positive stepdown" (poravnavanje po razinama treba pozitivnu dubinu po koraku); "Top Z (first cut level) is below Cut Z" (Top Z, prva razina rezanja, ispod je Cut Z); "clearance plane not above the first cut level" (sigurnosna ravnina nije iznad prve razine rezanja); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (poravnavanje ne može doći do Cut Z a da ne zahvati zaštićene stavke).
+**Česta odbijanja:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (bočni pomak ostavlja pojaseve koje alat ne može dosegnuti); "staged facing needs a positive stepdown" (poravnavanje po razinama treba pozitivnu dubinu reza); "Top Z (first cut level) is below Cut Z" (Top Z, prva razina rezanja, ispod je Cut Z); "clearance plane not above the first cut level" (sigurnosna ravnina nije iznad prve razine rezanja); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (poravnavanje ne može doći do Cut Z a da ne zahvati zaštićene stavke).
 
 <a id="2d-contour"></a>
 
@@ -98,7 +98,7 @@ Na **Passes** uključite **Arc turns at row ends** za zaobljenje okreta između 
 - **Radijalni pojasevi:** pojas grube obrade reže na `S + A`, svaki prolaz završne obrade `i` (`1..=N`) reže na `S + A * ((N - i) / N)`, tako da posljednji prolaz završne obrade dolazi na `S`, a svaki ponovljeni prolaz ponavlja tu završnu putanju alata uz stijenku na `S`. Konačna vrijednost **Stock to leave** (`S`) ostaje na stijenci i na dnu. Na primjer, `S = 0` mm, `A = 0.30` mm, `N = 2` i `1` ponovljeni prolaz daju sljedeće dodatke za obradu po pojasevima: `0.30, 0.15, 0, 0` mm. Pojas grube obrade ostavlja `0.30` mm, prvi prolaz završne obrade (1) ostavlja `0.15` mm, drugi prolaz završne obrade (2) reže do `0` mm (`S`), a ponovljeni prolaz ponavlja tu putanju alata uz stijenku na `0` mm. Uz `S = 0.10` mm i isti `A`, `N` i ponovljeni prolaz svaki je pojas veći za `0.10` mm (`0.40, 0.25, 0.10, 0.10`) i ostaje `0.10` mm ostavljenog materijala; dodatak za obradu u završnoj obradi `A` materijal je između pojasa grube obrade i `S`, a ne konačni ostavljeni materijal.
 - **Posmak završne obrade:** **Override finish feed** (skupina Tool and cutting data), kada se uključi, kopira trenutačnu vrijednost **Feed** u **Finish feed** i zatim je zadržava neovisno o kasnijim izmjenama polja **Feed**; kada se isključi, prolazi završne obrade i ponovljeni prolazi ponovno nasljeđuju **Feed**. Zasebno zadana vrijednost ostaje u operaciji dok je slijed isključen.
 - **Ulazni i izlazni pomaci, odmicanja i odbijanja:** svaki pojas ponovno koristi postavke ulaznih i izlaznih pomaka operacije i između radijalnih pojaseva odmiče alat na sigurnosnu ravninu. Vrijede postojeća ograničenja kompenzacije alata (G41/G42), a ako se neki kasniji pojas ne može čisto izrezati, operacija se odbija, a poruka je imenuje.
-- **Kada koristiti zasebnu operaciju:** upotrijebite zasebnu operaciju grube i zasebnu operaciju završne obrade kada završna obrada treba drukčiji alat ili drukčiju strategiju ulaza alata, a za pražnjenje džepa upotrijebite zaseban završni prolaz operacije **2D džep** umjesto ponavljanja putanje alata za pražnjenje površine. Apply šalje vrijednosti kroz istu izmjenu s mogućnošću poništavanja kao MCP, a neispravna se vrijednost odbija i poruka je imenuje.
+- **Kada koristiti zasebnu operaciju:** upotrijebite zasebnu operaciju grube i zasebnu operaciju završne obrade kada završna obrada treba drukčiji alat ili drukčiju strategiju ulaza alata, a za pražnjenje džepa upotrijebite zaseban prolaz završne obrade operacije **2D džep** umjesto ponavljanja putanje alata za pražnjenje površine. Apply šalje vrijednosti kroz istu izmjenu s mogućnošću poništavanja kao MCP, a neispravna se vrijednost odbija i poruka je imenuje.
 
 Za postavljeni DXF profil svaki otvoreni lanac skice ima izbor **Centerline**, **Left** ili **Right** pod **Per-chain overrides**. Left i Right postavljaju središte alata na udaljenost od lanca jednaku jednom polumjeru glodala uvećanom za **Stock to leave**. Prvi primitiv tog lanca po redoslijedu uvoza određuje njegov smjer. Izravni entiteti prethode razloženim INSERT-ima; vlastite stavke bloka prethode ugniježđenim INSERT-ima. Zrcaljenje se primjenjuje prije ovog izbora. Primitivi različitih smjerova nemaju jedinstven nacrtani smjer, stoga provjerite prijavljene krajnje točke i pretpregled. Left i Right koriste taj smjer nakon naredbe **Reverse**; promjena postavke istosmjernog glodanja u operaciji mijenja smjer rezanja, a ne odabranu fizičku stranu. Centerline zadržava dosadašnje kretanje alata po samom lancu. Izričit izbor Left/Right ima za taj lanac prednost pred postavkom Side operacije. Zatvoreni lanci skice zadržavaju izbore Auto, Inside i Outside.
 
@@ -118,19 +118,19 @@ Uz **Do not touch** pretpregled i dalje prikazuje nazivno kretanje alata. Čita 
 |---|---|---|
 | Geometry | Strana | Auto (Inside, Outside); Auto iz odabranih prstenova može odrediti Inside i to javlja |
 | Visine | Povrat alata (između prolaza) | vrh pripremka + 10 |
-| Visine | Dubina po koraku | 5 |
+| Visine | Dubina reza | 5 |
 | Visine | Dodatak na dnu | 0 |
 | Prolazi | Dodatak za obradu | 0 |
 | Prolazi | Broj / širina / visina mostića | 0 / 5 / 1 |
-| Prilaz / izlaz alata (Lead in / Lead out) | Prilaz/odlaz alata | Linear, duljina 8 (None, Arc, Tangential, Perpendicular) |
-| Prilaz / izlaz alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Prilaz/odmicanje alata | Linear, duljina 8 (None, Arc, Tangential, Perpendicular) |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
 | Točnost i izlaz | Tolerancija | 0.01 |
 
 Mostić ne smije biti viši od reza. Kada su mostići uključeni, visina mostića veća od dubine reza (Top Z minus Bottom Z) odbija se uz navođenje razloga, na primjer "tab height 14.7 mm is more than the cut depth 5 mm (top minus bottom)", tako da se skok preko mostića nikada ne može podići iznad sigurnosne ravnine.
 
 **Položaji mostića.** Prema zadanim postavkama mostići se ravnomjerno raspoređuju po svakom zatvorenom prstenu. Da biste svaki mostić postavili ondje gdje ga posao zahtijeva, navedite njegov položaj kao točku X/Y modela: na MCP-u `edit_operation` s `"params": { "tab_count": 2, "picks": { "tabs": [[10, -20], [30, 5]] } }` (broj mostića mora biti jednak broju položaja); projektna datoteka čuva ih pod `picks.tabs`, a takva se datoteka sprema kao verzija 104, tako da je stariji CamCraft odbija umjesto da mostiće rasporedi ravnomjerno. Stranica Contour zasad prikazuje samo broj mostića. Svaki položaj pripada njemu najbližem zatvorenom prstenu – odaberite točku na stijenci ili pokraj nje, na udaljenosti od putanje alata glodala ne većoj od jednog i pol promjera alata plus dodatak za obradu – i ondje se centrira jedan mostić. Svaki prsten na koji bi broj mostića stavio mostiće – svaki prsten rezan ispod vrha mostića, a kod konturnog glodanja cijelog modela prstenovi svakog dubinskog pojasa – treba barem jedan položaj: prsten bez položaja mogao bi osloboditi svoj izradak, pa se konturno glodanje odbija, a lokacija u poruci o odbijanju označava taj prsten. Samo prsten na koji ne stane nijedan mostić ostaje cijeli ispod vrha mostića, kao i kada se zadaje broj mostića. Poruka o odbijanju navodi mostić po njegovu broju na popisu. Za mostić vrijedi isto pravilo kao za mostić zadan brojem: ispod vrha mostića ostaje neodrezana njegova širina plus promjer alata, i više ondje gdje kut ili ulazni ili izlazni pomak to zahtijeva da bi se očuvala širina, a mostić se nikada ne pomiče. Položaj na kojem se to pravilo ne može ispuniti odbija se uz navođenje razloga i ništa se ne reže: položaj izvan svih prstenova, dva mostića koja se preklapaju ili srastaju u jedan, mostić dulji od svog prstena, prsten koji se ne reže ispod vrha mostića, mostić u koji zarezuje drugi rez. Početna točka uz navedene položaje, nagnuto (3+2) konturno glodanje, izvor iz DXF skice, otvorene putanje i stavke **Do not touch** zasad dovode do odbijanja navedenih položaja; njihovo odabiranje u prozoru prikaza i popis na stranici Contour dolaze u sljedećoj fazi.
 
-**Side Auto na odabranom prstenu** očitava izradak na razini samog prstena. Gleda neposredno ispod vrha i neposredno iznad dna raspona visina odabranih elemenata i provjerava na kojoj se strani nalazi materijal. Rub slijepog provrta stoga se reže iznutra, iako dno provrta gledano odozgo ispunjava obris izratka. Ako se te dvije razine ne slažu ili je materijal na obje strane, Auto odbija uz navođenje razloga: "Side Auto cannot tell which side of the picked ring holds the material at Z ...: ... - set Side to Inside or Outside". Tada sami postavite Side. Ako ni na jednoj razini nema materijala ni s jedne strane (izradak modeliran samo kao ploha, bez volumena), odlučuje obris izratka.
+**Side Auto na odabranom prstenu** očitava izradak na razini samog prstena. Gleda neposredno ispod vrha i neposredno iznad dna raspona visina odabranih elemenata i provjerava na kojoj se strani nalazi materijal. Rub slijepog provrta stoga se reže iznutra, iako dno provrta gledano odozgo ispunjava konturu izratka. Ako se te dvije razine ne slažu ili je materijal na obje strane, Auto odbija uz navođenje razloga: "Side Auto cannot tell which side of the picked ring holds the material at Z ...: ... - set Side to Inside or Outside". Tada sami postavite Side. Ako ni na jednoj razini nema materijala ni s jedne strane (izradak modeliran samo kao ploha, bez volumena), odlučuje kontura izratka.
 
 Odabrani prsten čija odabrana strana na svakoj razini zadire u izradak također se odbija, umjesto da se reže samo gornja ravnina u zraku. Na primjer, Outside na stijenci rupe: poruka navodi prsten, vrh izratka i rješenje: "the picked ring at (x, y) meets its wall at no level below the part top Z ...: the cutter Outside this ring stands in the part material - if the ring bounds a hole, set Side to Inside; else check the tool containment". Konturno glodanje (Contour) cijelog modela nije promijenjeno. Ondje gdje konturno glodanje cijelog modela ostavi neodrezan materijal pripremka između prijelaza dvaju obrisa, napomena navodi mjesto i visinu ("whole-model contour: stock stays near (x, y) between the sweeps of two outlines, up to Top Z ... - the contour does not clear it, and a thin wall there can break off"). Putanja alata je ista; uklonite taj materijal obradom džepa ili provjerite može li stijenka ostati stajati.
 
@@ -200,9 +200,9 @@ Na DXF profilu odaberite zatvorene lance ili sloj profila. Lanac unutar drugog o
 | Prolazi | Dodatak za obradu | 0 |
 | Prolazi | Optimal load (% od D) | približno 14.6 (koristi ga Offset rings) |
 | Prolazi | Prolaz počinje na | Auto (Inside, Outside); koriste ga Waterline i Offset rings |
-| Visine | Dubina po koraku | 5 |
+| Visine | Dubina reza | 5 |
 | Visine | Dodatak na dnu | 0 |
-| Prilaz / izlaz alata (Lead in / Lead out) | Ulaz alata | Helix, polumjer 1 (Plunge, Ramp, Arc) |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Ulaz alata | Helix, polumjer 1 (Plunge, Ramp, Arc) |
 
 **Korak premalen za postprocesiranje.** Razmak prolaza (bočni pomak ili korak koji daje **Optimal load**) mora biti najmanje 0.001 mm, što je najmanji korak koji postprocesirana koordinata može prikazati. Manji bi korak dao pomake koji se zaokružuju na istu riječ, pa se odbija uz poruku koja ga imenuje, prije nego što se izgradi ikakva geometrija ("stepover ... mm is below the 0.001 mm posting lattice" ili "optimal-load step ...").
 
@@ -250,7 +250,7 @@ Slijepi utor u obliku slova U može koristiti plohu svojeg dna ili sva tri gornj
 
 **Arc turns at corners and links** izvodi zaobljenje kutova u operacijama iz skupine Pocket. Njegova neobavezna postavka **Arc radius**, ako nije navedena, jednaka je polumjeru alata. Navedeni polumjer mora biti najmanje 0.01 mm i ne veći od polumjera alata. Napomene uz putanju alata navode materijal koji zbog zaobljenja ostaje u kutovima. Metoda Trochoidal u Adaptive odbija ovu opciju jer njezine petlje već osiguravaju lučno gibanje.
 
-**Rest machining** na **Passes** omogućuje da manji alat izreže ono što je ostalo nakon prethodne grube obrade. Uključite tu opciju, odaberite **Rest stock from > Previous operations**, a zatim **Apply**. CamCraft na svakoj dubini rezanja očitava pripremak koji su ostavile prethodne operacije ovog stezanja; pritom skriva unesene dimenzije prethodnog alata. **Rest allowance** proširuje područje ostatka tako da se preklapa s prethodnim rezom. Na primjer, grubo obradite džep glodalom od 12 mm, a zatim iza te operacije dodajte Pocket od 6 mm kako biste očistili preostale kutove. Generirajte program po redoslijedu. Ako prethodne operacije na tim dubinama nisu ništa uklonile, reže se cijeli džep; ako ne ostaje ništa, generiranje javlja "no rest material" (nema preostalog materijala).
+**Rest machining** na **Passes** omogućuje da manji alat izreže ono što je ostalo nakon prethodne grube obrade. Uključite tu opciju, odaberite **Rest stock from > Previous operations**, a zatim **Apply**. CamCraft na svakoj dubini rezanja očitava pripremak koji su ostavile prethodne operacije ovog stezanja; pritom skriva unesene dimenzije prethodnog alata. **Rest allowance** proširuje područje ostatka materijala tako da se preklapa s prethodnim rezom. Na primjer, grubo obradite džep glodalom od 12 mm, a zatim iza te operacije dodajte Pocket od 6 mm kako biste očistili preostale kutove. Generirajte program po redoslijedu. Ako prethodne operacije na tim dubinama nisu ništa uklonile, reže se cijeli džep; ako ne ostaje ništa, generiranje javlja "no rest material" (nema ostatka materijala).
 
 Obrada ostataka materijala podržava Waterline, Offset rings i Zigzag; Auto koristi Waterline. Stara strategija Pocket Adaptive odbija se. Prethodne putanje alata koje nedostaju ili su zastarjele odbijaju se uz poruku: "generate the program in order" (generirajte program po redoslijedu) ili "regenerate the program in order" (ponovno generirajte program po redoslijedu). Ranija isključena operacija sa zabilježenim rezom također uzrokuje odbijanje; ponovno je uključite ili odaberite **Entered tool**, koji se oslanja na dimenzije koje unesete umjesto da očitava prethodne rezove. Obrada ostataka prema prethodnim operacijama odbija se na nagnutoj operaciji Pocket; uklonite nagib ili upotrijebite Entered tool. Ulaz kroz prethodno izbušenu rupu i obrada ostataka materijala ne mogu se kombinirati; isključite jedno od toga.
 
@@ -272,7 +272,7 @@ Nepotvrđena rupa nikada se ne smatra praznim prostorom. Ako nijedna rupa nije p
 
 - **2D Pocket:** koristi se potvrđena rupa iz koje rez može krenuti dalje; svaka razina ponire niz nju.
 - **Slot:** prolaz duž utora dijeli se u točki najbližoj rupi: završni dio reže se prema naprijed, a zatim se, nakon novog ulaza niz rupu, početni dio reže unatrag. Utor sa zaobljenim dnom (**Floor radius** veći od 0) još ne očitava rupe i to javlja porukom koja ga imenuje.
-- **2D Adaptive:** plan Spiral (spirala) širi se iz rupe, pri čemu krug alata čini njegov početni provrt, a svaka razina ponire niz nju bez zavojnice i bez kosog ulaza. Za to su potrebni rupa za koju je potvrđeno da je otvorena do posljednje razine rezanja, njezino središte najmanje 0.05 mm unutar područja središta alata, alat koji reže preko središta i **Pass starts at** postavljen na Auto. Obrada ostataka materijala, metoda Trochoidal i stavke **Do not touch** još ne očitavaju rupe, i svaka od njih to navodi u napomeni.
+- **2D Adaptive:** plan Spiral (spirala) širi se iz rupe, pri čemu krug alata čini njegov početni provrt, a svaka razina ponire niz nju bez zavojnice i bez rampe. Za to su potrebni rupa za koju je potvrđeno da je otvorena do posljednje razine rezanja, njezino središte najmanje 0.05 mm unutar područja središta alata, alat koji reže preko središta i **Pass starts at** postavljen na Auto. Obrada ostataka materijala, metoda Trochoidal i stavke **Do not touch** još ne očitavaju rupe, i svaka od njih to navodi u napomeni.
 - **3D Pocket:** na običnom slijedu razina svaka razina ponire niz rupu koja je otvorena do ravnine te razine, čije središte leži unutar područja središta alata na toj razini i iz koje jedna tetiva unutar tog područja doseže plan bez križanja planiranog prolaza. **Pass starts at** Inside ili Outside, kao i razine koje obrađuje HSM plan, zadržavaju vlastiti ulaz.
 
 **Ručno upisana točka ulaza (2D Pocket).** Rupa koju nije izradila nijedna operacija Drill može se zadati ručno, putem MCP `edit_operation` s `links.approach.predrilled_point` (`x`, `y`, `diameter`, `bottom_z` i `hole_exists`). Točka se prihvaća samo uz izričit odabir `hole_exists: true`, kojim se potvrđuje da rupa stvarno postoji, i samo na operaciji 2D Pocket s uključenim ulazom kroz prethodno izbušenu rupu. Bez tog odabira, na drugoj vrsti operacije ili s neupotrebljivim brojem, odbija se uz poruku koja je imenuje. Pri generiranju točka se odbija, uz navođenje brojčanih vrijednosti, kada je promjer manji od promjera alata uvećanog za 0.1 mm sa svake strane, kada joj središte leži izvan područja koje džep reže, kada je `bottom_z` iznad najdubljeg reza, kada je džep u 3+2 položaju ili kada njezin stupac poniranja ulazi u zaštićeno područje **Do not touch**. Točka koja prođe provjeru pridružuje se rupama prethodnih operacija Drill; putanja alata ima jednu napomenu koja imenuje točku i navodi da ona počiva na vašem odabiru, jer je nijedna operacija ne potvrđuje. Uređivanjem točke putanja alata postaje zastarjela.
@@ -295,12 +295,12 @@ Nepotvrđena rupa nikada se ne smatra praznim prostorom. Ako nijedna rupa nije p
 |---|---|---|
 | Prolazi | Optimal load (% od D) | približno 14.6 |
 | Prolazi | Dodatak za obradu | 0 |
-| Visine | Dubina po koraku | 5 |
-| Prilaz / izlaz alata (Lead in / Lead out) | Ulaz alata | Helix, polumjer 1 |
+| Visine | Dubina reza | 5 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Ulaz alata | Helix, polumjer 1 |
 
 Adaptive i Offset rings razmiču svoje prolaze prema **Optimal load** x promjer alata, a ne prema bočnom pomaku. MCP ili skriptni poziv koji navodi `stepover` za 2D Adaptive, ili za 2D ili 3D Pocket s Adaptive ili Offset rings, odbija se uz poruku koja ga imenuje: postavite `optimal_load` (bočni pomak / promjer alata, najviše 0.5) i izostavite `stepover`. Bočni pomak koji je pohranio neki raniji poziv ne odbija se.
 
-Ulaz alata po zavojnici drži se dovoljno plitkim da prvi krug nakon njega ostane unutar granice opterećenja koju koristi planer. Strmiji korak zavojnice zadržava se na toj granici, a putanja alata to javlja ("adaptive: helix pitch held at ... mm"). Kada granica zahtijeva više zavoja nego što se kod zavojnice može postprocesirati, džep se odbija, a poruka ga imenuje; upotrijebite kosi ulaz ili ulaz poniranjem, ili dublju razinu.
+Ulaz alata po zavojnici drži se dovoljno plitkim da prvi krug nakon njega ostane unutar granice opterećenja koju koristi planer. Strmiji korak zavojnice zadržava se na toj granici, a putanja alata to javlja ("adaptive: helix pitch held at ... mm"). Kada granica zahtijeva više zavoja nego što se kod zavojnice može postprocesirati, džep se odbija, a poruka ga imenuje; upotrijebite ulaz po rampi ili ulaz poniranjem, ili dublju razinu.
 
 Trohoidni prolazi čišćenja (Trochoidal) u operacijama 2D i 3D Adaptive provjeravaju se prema granici zahvata. Ako prolaz čišćenja zahvaća više od te granice, taj se prolaz sam izvodi u više koraka po dubini, a putanja alata prikazuje imenovano savjetodavno upozorenje.
 
@@ -372,7 +372,7 @@ Svaki rez punom širinom alata naveden je na putanji alata. Pročitajte te napom
 
 **Start point and Exit point** (kartica Lead in / Lead out) određuju gdje alat ulazi u svaku razinu i gdje iz nje izlazi. Upišite X i Y modela ili kliknite **Pick start** ili **Pick exit**, a zatim kliknite u prozor prikaza.
 
-- Prvi prsten svake razine počinje u svojoj točki najbližoj početnoj točki. Tamo se alat spušta poniranjem, po zavojnici ili kosim ulazom. Kod ulaza Arc alat se spušta u zraku izvan pripremka, a njegov luk tamo dolazi na prsten. **Pass starts at** određuje koji je prsten prvi.
+- Prvi prsten svake razine počinje u svojoj točki najbližoj početnoj točki. Tamo se alat spušta poniranjem, po zavojnici ili po rampi. Kod ulaza Arc alat se spušta u zraku izvan pripremka, a njegov luk tamo dolazi na prsten. **Pass starts at** određuje koji je prsten prvi.
 - Posljednji prsten svake razine nastavlja se do svoje točke najbliže izlaznoj točki i alat se tamo odiže.
 - Točka može biti udaljena od svog prstena najviše 1.5 promjera alata. Udaljenija točka, ili ulaz alata za koji tamo nema mjesta, odbija se, a poruka to imenuje. Točka se ne pomiče.
 - Nagnuta (3+2) operacija 2D Offset ne prihvaća te točke.
@@ -383,13 +383,13 @@ Svaki rez punom širinom alata naveden je na putanji alata. Pročitajte te napom
 
 **Lučni ulaz kroz zrak:** kod prstenastih prolaza oko izratka, kada je **Pass starts at** postavljeno na **Inside** ili **Outside** (ili na **Auto** nakon što se razriješi), odabirom **Entry > Type = Arc** dobiva se ulaz **Arc** koji ponire u zraku izvan obuhvatnog kvadra pripremka, na udaljenosti jednakoj polumjeru alata uvećanom za **Approach distance**, spušta se posmakom na dubinu rezanja i u ravnini rezanja prelazi na prvi prsten tangencijalnim lukom G17. Zadana vrijednost za **Arc radius** je promjer alata (`Auto`), a za **Arc sweep** 90 degrees (`Auto`, najviše 90 degrees); ako nazivni polumjer ne stane, CamCraft pokušava s najviše četiri uzastopna prepolavljanja i dodaje napomenu kada upotrijebi manji polumjer. Nazivni polumjer i ta četiri manja polumjera daju najviše pet pokušaja. Kada uz **Outside** i **Arc** nijedan ulaz kroz zrak ne stane, generiranje se odbija uz izričitu poruku (`entry refused: no air room for an Outside entry...`) umjesto da se prijeđe na zavojnicu ili kosi ulaz; kada nakon podizanja alata ponovni ulaz pada na materijal, najprije pokušava uvod kroz zrak, zatim poniranje na dno već obrađeno na toj dubini, a ako nijedno ne stane, odbija uz izričitu poruku. Prostor u zraku određuje cijela silueta pripremka gledana duž alata, pa se računa i tanka prirubnica pripremka zadanog modelom: 2D Offset, kao i 2D Adaptive koji prijeđe na svoje prstenove, nikada se ne spuštaju kroz nju. Gdje nijedan uvod iz zraka ne dopire do izratka pokraj prirubnice, razina se odbija uz izričitu poruku ("no air room for an Outside entry"). Jednostrana prirubnica šira od tijela odbija se za **Outside**, a 2D Offset s postavkom **Auto** blizu takve prirubnice također se odbija, bez zamjenskog prelaska na Inside. Uz **Inside** i **Arc**, kada nijedan ulaz kroz zrak ne stane, CamCraft upotrebljava imenovani zamjenski ulaz Helix ili Ramp (savjetodavno upozorenje `entry_stand_in`) ili odbija uz izričitu poruku ako nijedan ne stane.
 
-**Upozorenje o zamjenskom poniranju:** u operaciji 2D Pocket (džep) i ostalim planarnim nizovima razina, gdje odabrani ulaz (zavojnica, kosi ulaz ili luk) ne stane na nekoj razini, umjesto njega izvodi se aksijalno poniranje posmakom poniranja. Operacija tada nosi jedno savjetodavno upozorenje (`stand_in_dive` preko MCP-a) koje broji razine i navodi prvi pomak; napomene uz putanju alata navode gdje svako poniranje ulazi u materijal. Prije su to navodile samo napomene. Postprocesiranje se ne zadržava jer je rez i dalje provjeren. Upotrijebite manji polumjer zavojnice, kut kosog ulaza ili polumjer luka, ili šire područje, tako da odabrani ulaz stane, a ako zadržite zamjensko poniranje, upotrijebite alat koji može rezati pri poniranju.
+**Upozorenje o zamjenskom poniranju:** u operaciji 2D Pocket (džep) i ostalim planarnim nizovima razina, gdje odabrani ulaz (zavojnica, rampa ili luk) ne stane na nekoj razini, umjesto njega izvodi se aksijalno poniranje posmakom poniranja. Operacija tada nosi jedno savjetodavno upozorenje (`stand_in_dive` preko MCP-a) koje broji razine i navodi prvi pomak; napomene uz putanju alata navode gdje svako poniranje ulazi u materijal. Prije su to navodile samo napomene. Postprocesiranje se ne zadržava jer je rez i dalje provjeren. Upotrijebite manji polumjer zavojnice, kut rampe ili polumjer luka, ili šire područje, tako da odabrani ulaz stane, a ako zadržite zamjensko poniranje, upotrijebite alat koji može rezati pri poniranju.
 
 **Automatski prelazak na Arc u operaciji 2D Offset:** ako promijenite **Pass starts at** s **Auto** na **Inside** ili **Outside** dok je **Entry > Type** još na zadanoj vrijednosti **Helix**, **Entry** se automatski prebacuje na **Arc** kada odaberete **Apply** ili **Generate** (jedan korak Undo vraća i **Auto** i **Helix**). Isti prelazak vrijedi za MCP `add_operation` i `edit_operation` kada je `"entry"` izostavljen. CamCraft zadržava vaš odabrani ulaz kada je `"entry"` izričito zadan u istom MCP pozivu, kada se primijeni recept rezanja, kada je već bio odabran **Plunge** ili **Ramp**, kada se vratite na **Auto** ili kada ponovno odaberete **Helix** nakon prelaska na **Inside** ili **Outside**.
 
 **Izričito odabran ulaz Helix, Ramp ili Plunge:** sve četiri vrste ulaza (**Plunge**, **Ramp**, **Helix** i **Arc**) mogu se i dalje odabrati u **Lead in / Lead out > Entry > Type**. Kada je **Pass starts at** postavljeno na **Inside** ili **Outside** i zadržite **Helix**, **Ramp** ili **Plunge**, CamCraft izvodi odabrani ulaz onako kako je odabran (nema automatskog zamjenskog prelaska na kosi ulaz kada nema drugog izlaza), prikazuje preporuku za Arc neposredno ispod **Type** na stranici **Lead in / Lead out** operacije **2D Offset** i pri generiranju izdaje jedno savjetodavno upozorenje koje ne blokira (`entry_not_recommended`: `Pass starts at <Inside|Outside>: the <Plunge|Ramp|Helix> entry is used as selected, but Arc is recommended, because an Arc entry starts in the air outside the stock where it fits and never plunges into the material`). Postprocesiranje se ne zadržava zbog ovog savjetodavnog upozorenja nakon što je rez provjeren.
 
-**Do not touch** (kartica Geometry, **Boundaries**): odaberite plohe ili lance rubova koje treba zaštititi od svakog reza, poniranja, kosog ulaza, zavojnice, povezivanja bez podizanja alata i spojnog pomaka u brzom hodu, i to za cijeli sklop alata (rezni dio, drška i držač alata). **Clearance** zadaje dodatni 3D razmak uz **Stock to leave**. Zaštićene plohe i rubovi ostaju istaknuti u prikazu dok je operacija odabrana.
+**Do not touch** (kartica Geometry, **Boundaries**): odaberite plohe ili lance rubova koje treba zaštititi od svakog reza, poniranja, rampe, zavojnice, povezivanja bez podizanja alata i spojnog pomaka u brzom hodu, i to za cijeli sklop alata (rezni dio, drška i držač alata). **Clearance** zadaje dodatni 3D razmak uz **Stock to leave**. Zaštićene plohe i rubovi ostaju istaknuti u prikazu dok je operacija odabrana.
 
 **Nekompatibilna promjena datoteke:** zaštićene operacije zahtijevaju format projekta verzije 73. Starije izdanje programa koje podržava samo verziju 72 ili raniju odbija noviju datoteku. Ne može je otvoriti i zanemariti zaštitu. Stariji projekti učitavaju se bez zaštićenih odabira. Sačuvajte stariju kopiju ako se morate vratiti na starije izdanje.
 
@@ -415,8 +415,8 @@ Svaki rez punom širinom alata naveden je na putanji alata. Pročitajte te napom
 | Geometry | Polumjer dna | 0 (ravno dno) |
 | Prolazi | Bočni pomak / Dodatak za obradu | 3 / 0 |
 | Prolazi | Prolaz počinje na | Auto (fiksno) |
-| Visine | Dubina po koraku | 5 |
-| Prilaz / izlaz alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
+| Visine | Dubina reza | 5 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
 
 Operacija Utor na svakoj dubini reže jedan neprekinuti prolaz. Kada je širina rezanja jednaka promjeru alata, prati središnju liniju. Kod šireg reza redovi se povezuju, a rez završava obilaskom uz stijenke.
 
@@ -461,7 +461,7 @@ Kad je uključeno **Entry positions (pre-drilled)**, operacija utora (Slot) poni
 | Geometry | A / B | (-20, 0) / (20, 0) |
 | Geometry | Širina utora | 16 |
 | Geometry | Širina petlje | Sav raspoloživi prostor (širina umanjena za alat) |
-| Visine | Dubina po koraku | 5 |
+| Visine | Dubina reza | 5 |
 | Prolazi | Korak naprijed | 1 |
 | Prolazi | Najveći zahvat | 90 deg |
 | Prolazi | Povratak | Microlift, visina 0.3 (ili Retract) |
@@ -549,7 +549,7 @@ Operacija Trace prima **Start point** i **Exit point**, upisane u X i Y koordina
 
 **Odabiri i postavke:** kao kod operacije Trace.
 
-**Do not touch** na **Geometry > Boundary > Boundaries** vrijedi i za graviranje. Odaberite zaštićene plohe modela ili lance rubova i postavite **Clearance** kao kod operacije Trace. Putanja alata ostavlja praznine oko njih i drži spiralne utore, dršku i držač alata podalje od njih, uključujući pri ulazima, podizanjima i spojnim pomacima brzim hodom. Rez za koji nema sigurnog prostora odbija se. Odaberite **Apply** kako biste potvrdili odabire.
+**Do not touch** na **Geometry > Boundary > Boundaries** vrijedi i za graviranje. Odaberite zaštićene plohe modela ili lance rubova i postavite **Clearance** kao kod operacije Trace. Putanja alata ostavlja praznine oko njih i drži spiralne žljebove, dršku i držač alata podalje od njih, uključujući pri ulazima, podizanjima i spojnim pomacima brzim hodom. Rez za koji nema sigurnog prostora odbija se. Odaberite **Apply** kako biste potvrdili odabire.
 
 Operacija graviranja prima **Start point** i **Exit point** iz operacije Trace, s istim dosegom od 1.5 promjera alata i istim odbijanjima: petlja najbliža početnoj točki reže se prva, od mjesta na kojem se točka s njom susreće, a petlja najbliža izlaznoj točki reže se zadnja. Odabir zajedno sa stavkama **Do not touch**, na graviranju poteza iz skice ili na nagnutom (3+2) graviranju odbija se uz poruku koja ga imenuje, a ne zanemaruje se. Bez odabira putanja alata ostaje nepromijenjena.
 
@@ -577,7 +577,7 @@ Još nema primjera u katalogu.
 
 Središnja crta je **medijalna os**: središta kružnica koje stanu unutar konture i dodiruju njezine stijenke. Njihov lokalni polumjer i vršni kut V-glodala određuju dubinu vrha ispod Top Z. Na primjer, V-glodalo od 90 stupnjeva u ravnom potezu širine 2 mm treba dubinu od približno 1 mm (putanja alata zadržava mali dodatak za obradu na stijenci); uži potez diže se prema površini. **Bottom Z** na **Heights** ograničava tu dubinu. Ako je Bottom Z samo 0.5 mm ispod Top Z, na tom potezu ostaje neočišćeno dno, osim ako je uključeno **Flat clearing** na **Passes**. Odaberite zatvorene konture i V-glodalo; odbijanja za alat i za visinu koja nedostaje, navedena u nastavku, imenuju što treba ispraviti.
 
-**Alat:** glodalo za skošenja (V-glodalo). Kut njegova vrha određuje konus, a njegov spiralni utor mora pokriti najdublji rez.
+**Alat:** glodalo za skošenja (V-glodalo). Kut njegova vrha određuje konus, a njegov spiralni žlijeb mora pokriti najdublji rez.
 
 **Odabiri:** zatvorene konture. V-glodalo reže unutar njih.
 
@@ -585,7 +585,7 @@ Središnja crta je **medijalna os**: središta kružnica koje stanu unutar kontu
 |---|---|---|
 | Visine | Top Z | vrh modela (početna dubina) |
 | Visine | Bottom Z | 2 ispod Top Z (najveća dubina vrha) |
-| Visine | Dubina po koraku | 5 |
+| Visine | Dubina reza | 5 |
 | Prolazi | Flat clearing | isključeno |
 | Prolazi | Floor stepover | 0.25 (prikazuje se samo kad je Flat clearing uključen) |
 
@@ -593,7 +593,7 @@ Gdje je oblik širi od konusa na najvećoj dubini, vrh se zaustavlja na Bottom Z
 
 **Najveći bočni pomak na dnu.** Flat clearing odbija bočni pomak na dnu koji može ostaviti rebro pune dubine. Granica je polovica širine koju konus reže na najvećoj dubini: V-glodalo od 90 stupnjeva na dubini 2 mm dopušta najviše 1.990 mm. Oštri vrh ostavlja male grebene pri svakom bočnom pomaku; napomena ih navodi kad su visoki.
 
-**Česta odbijanja:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve reže konusom V-glodala – potrebno je glodalo za skošenja); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (spiralni utor na konusu alata prekratak je za najveću dubinu ove operacije V-Carve); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (bočni pomak na dnu ostavlja trake koje alat ne može dosegnuti); "V-Carve needs Top of Part Z: set the height" (V-Carve treba Z vrha dijela: postavite visinu).
+**Česta odbijanja:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve reže konusom V-glodala – potrebno je glodalo za skošenja); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (spiralni žlijeb na konusu alata prekratak je za najveću dubinu ove operacije V-Carve); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (bočni pomak na dnu ostavlja trake koje alat ne može dosegnuti); "V-Carve needs Top of Part Z: set the height" (V-Carve treba Z vrha dijela: postavite visinu).
 
 <a id="2d-chamfer"></a>
 
@@ -670,14 +670,14 @@ Kod zatvorenog prolaza iz izvora modela, operacija 2D Chamfer (skošenje) zapisu
 | Geometry | Polumjer | 25 |
 | Geometry | Svod - kupolasto dno | isključeno |
 | Prolazi | Bočni pomak / Dodatak za obradu | 3 / 0 |
-| Visine | Dubina po koraku | 5 |
-| Prilaz / izlaz alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
+| Visine | Dubina reza | 5 |
+| Prilaz / odmicanje alata (Lead in / Lead out) | Ulaz alata | Plunge, polumjer zavojnice 1 |
 
 Ravni Circular reže sve prstenove jedne razine u jednom obilasku na dubini, s jednim ulazom alata za svaku razinu, na prvom prstenu redoslijeda **Pass starts at**. Spojni pomak od jednog prstena do sljedećeg radijalni je posmak u ravnini rezanja, za koji je pravilom prstenova dokazano da je slobodan, pa se alat ne podiže i ne ulazi ponovno na svakom prstenu. Spojni pomak za koji se to ne može dokazati umjesto toga se podiže, a napomena na putanji alata navodi razlog. Polumjeri prstenova i lukovi svakog prstena ne mijenjaju se.
 
 Ravni Circular prima početnu točku i točku izlaska (kartica Geometry ili klik u prozoru prikaza). Svaka se točka čita kao zraka iz sredine kružnice; uzimaju se samo njezini X i Y. Prvi prsten redoslijeda **Pass starts at** počinje na početnoj zraci, a svaki sljedeći prsten počinje na suprotnoj zraci. Na posljednjoj razini posljednji prsten reže puni krug, a zatim nastavlja, u smjeru rezanja, do izlazne zrake. Točka u sredini, izvan kružnice, na operaciji Circular sa svodom ili na nagnutoj operaciji Circular odbija se uz navođenje naziva. Kada nijedna točka nije zadana, putanja alata se ne mijenja.
 
-Uz izlazak alata **Perpendicular** posljednji prsten svake razine napušta stijenku posmakom za rezanje, ravno prema sredini kružnice, prije nego što se alat podigne. Prsten premalen za izlazni pomak nema mjesta za bočni izlazak: ondje alat posmakom ide ravno gore iz vlastitog reza, a putanja alata to navodi. Kada izlazak alata nije zadan, putanja alata se ne mijenja.
+Uz odmicanje alata **Perpendicular** posljednji prsten svake razine napušta stijenku posmakom za rezanje, ravno prema sredini kružnice, prije nego što se alat podigne. Prsten premalen za to odmicanje nema mjesta za bočni izlazak: ondje alat posmakom ide ravno gore iz vlastitog reza, a putanja alata to navodi. Kada odmicanje alata nije zadano, putanja alata se ne mijenja.
 
 Podignuti spojni pomak vraća se dolje s Ramp ili Helix koji ste odabrali. Ako to nije moguće, alat umjesto toga ponire. Ako to poniranje uđe u stupac koji nijedan prethodni rez nije očistio, putanja alata upozorava s `EntryStandIn` (broji se svako takvo poniranje), a napomena glasi "plunged into material at the plunge feed" (poniranje u materijal posmakom poniranja). Upozorenje je savjetodavno: postprocesiranje se ne zadržava. Alat koji ne reže središtem nikada ne dobiva takvo poniranje; njegovi se podignuti spojni pomaci vraćaju dolje po zavojnici. Središte koje je od mikronske rešetke pomaknuto za djelić mikrona spaja svoje prstenove u ravnini kao i svako drugo.
 
@@ -695,9 +695,9 @@ Dno **Vault** zadržava redoslijed prsten po prsten: svaki prsten ima vlastiti s
 
 {{ <icon name="op-thread" /> }} ![Pogled na zavojno gibanje alata oko unutarnjeg navoja.](../../../operation-paths.svg#Thread)
 
-**Namjena:** glodanje unutarnjeg navoja zavojnim glodalom za navoje. Odaberite ga umjesto ciklusa urezivanja ureznikom za velike navoje, tvrde materijale ili stroj čije vreteno ne podržava kruto urezivanje navoja. Korak dolazi od alata.
+**Namjena:** glodanje unutarnjeg navoja zavojnim glodalom za navoje. Odaberite ga umjesto ciklusa urezivanja ureznikom za velike navoje, tvrde materijale ili stroj čije vreteno ne podržava kruto urezivanje navoja. Korak navoja dolazi od alata.
 
-**Odabiri:** provrti, pronađeni s **Detect holes**. Alat: glodalo za navoje (alat tipa ureznik koji nosi korak).
+**Odabiri:** provrti, pronađeni s **Detect holes**. Alat: glodalo za navoje (alat tipa ureznik koji nosi korak navoja).
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
@@ -772,7 +772,7 @@ Operacije bušenja, obrade provrta i navoja više ne prijavljuju neželjeno zare
 
 | Kartica | Postavka | Zadano |
 |---|---|---|
-| Visine | Dubina po koraku (korak zavojnice za Helical) | 5 |
+| Visine | Dubina reza (korak zavojnice za Helical) | 5 |
 | Visine | Bottom Z | vlastito dno svake rupe |
 | Prolazi | Strategija | Rings (razinu po razinu) |
 | Prolazi | Ponovljeni završni prolaz (samo Helical) | isključeno |
@@ -786,15 +786,15 @@ Operacije bušenja, obrade provrta i navoja više ne prijavljuju neželjeno zare
 
 Kod slijepe rupe razmak prstenova određuje se prema dosegu rezača na dnu, tako da torusno glodalo ne ostavlja unutarnji greben na dnu. Male rupe zadržavaju jedan prsten kada se njegovi pojasevi na dnu spajaju. Plan koji zahtijeva više od 4,096 (četiri tisuće devedeset šest) prstenova odbija se prije generiranja; provjerite veličine rupe i alata.
 
-Stranica operacije Bore ima grupu **Entry**: poniranje (zadano), **Ramp** ili **Helix**. Kutovi kosog prilaza i zavojnice ograničavaju svako spuštanje. Kosi ulaz ili ulaz po zavojnici radi sve do provrta koji je 0.025 mm širi od alata. Ulaz Arc odbija se uz poruku koja ga imenuje.
+Stranica operacije Bore ima grupu **Entry**: poniranje (zadano), **Ramp** ili **Helix**. Kutovi prilazne rampe i zavojnice ograničavaju svako spuštanje. Ulaz po rampi ili po zavojnici radi sve do provrta koji je 0.025 mm širi od alata. Ulaz Arc odbija se uz poruku koja ga imenuje.
 
 Ulaz **Ramp** operacije Bore ide cik-cak duž prvog radijalnog pomaka. Nezadani kut ulaza znači 3 stupnja. Zaseban kut spojnog pomaka ne čini ga strmijim. Ako je taj radijalni pomak prekratak, putanja alata navodi da se kosi ulaz zamjenjuje poniranjem s posmakom poniranja; povratno spuštanje na prsten također je navedeno u napomenama o ulazu.
 
 ### Strategija Helical
 
-Postavite **Strategy** na **Helical** na kartici Passes. Za svaki provrt alat se pomiče iznad provrta na sigurnosnoj visini i spušta se na visinu poniranja iznad materijala. Zatim reže jednu neprekinutu zavojnicu, s reznim rubom glodala na gotovoj stijenci, od te visine do dna provrta. Na dnu napravi jedan puni ravni krug kako bi uklonio stepenicu koju ostavlja kosi ulaz. Zatim se odmiče od stijenke prema središtu i povlači se. **Spring pass** dodaje drugi krug na dnu bez dodatne dubine. Kod prolaznog provrta zavojnica se nastavlja ispod dna za iznos proboja.
+Postavite **Strategy** na **Helical** na kartici Passes. Za svaki provrt alat se pomiče iznad provrta na sigurnosnoj visini i spušta se na visinu poniranja iznad materijala. Zatim reže jednu neprekinutu zavojnicu, s reznim rubom glodala na gotovoj stijenci, od te visine do dna provrta. Na dnu napravi jedan puni ravni krug kako bi uklonio stepenicu koju ostavlja rampa. Zatim se odmiče od stijenke prema središtu i povlači se. **Spring pass** dodaje drugi krug na dnu bez dodatne dubine. Kod prolaznog provrta zavojnica se nastavlja ispod dna za iznos proboja.
 
-Kartica Heights dubinu po koraku naziva **Helix pitch**: to je spuštanje po svakom okretaju zavojnice. **Climb milling** na kartici Feeds određuje smjer (istosmjerno glodanje je suprotno od kazaljke na satu, G3). Zavojnica koristi posmak kosog ulaza s kartice Lead-in ako ga zadate, a inače posmak rezanja. Kada je na kartici Lead-in uključeno ograničenje **Engagement**, posmak zavojnice i posmak prvog kruga na dnu skaliraju se prema tom ograničenju, i to je navedeno u napomenama putanje alata. Ponovljeni završni prolaz zadržava posmak rezanja. Spojni pomaci među razinama s kartice Lead-in ne primjenjuju se jer zavojnica nema razina.
+Kartica Heights dubinu reza naziva **Helix pitch**: to je spuštanje po svakom okretaju zavojnice. **Climb milling** na kartici Feeds određuje smjer (istosmjerno glodanje je suprotno od kazaljke na satu, G3). Zavojnica koristi posmak rampe s kartice Lead-in ako ga zadate, a inače posmak rezanja. Kada je na kartici Lead-in uključeno ograničenje **Engagement**, posmak zavojnice i posmak prvog kruga na dnu skaliraju se prema tom ograničenju, i to je navedeno u napomenama putanje alata. Ponovljeni završni prolaz zadržava posmak rezanja. Spojni pomaci među razinama s kartice Lead-in ne primjenjuju se jer zavojnica nema razina.
 
 Jedna zavojnica očisti dno samo kada unutarnji rub glodala dosegne središte. S ravnim vretenastim glodalom najveći je provrt jednak dvostrukom promjeru alata (uvećano za dvostruki dodatak za obradu): vretenasto glodalo Ø6 reže provrte do Ø12. **Detect holes** preskače širi provrt i imenuje ga. Za takav provrt upotrijebite strategiju Rings ili veći alat.
 

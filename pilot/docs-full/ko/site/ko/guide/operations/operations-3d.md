@@ -62,6 +62,17 @@ aliases = ["guide/operations-3d/"]
 
 Adaptive는 각 레벨을 일정한 부하로 계획합니다. 플래너가 거부한 레벨은 오프셋 링으로 절삭되며, 경로에 이 사실이 표시됩니다. 이러한 레벨은 **Pass starts at**에서 지정한 위치(Inside 또는 Outside)에서 링을 시작합니다. Auto인 경우에는 오프셋 링의 순서를 유지하며, 경로 노트에 어느 쪽인지 표시됩니다. Adaptive에서는 **Method**로 나선 또는 트로코이드를 선택합니다. 트로코이드는 해당 레벨의 영역 안에 머무는 루프로 각 레벨을 제거합니다. 루프는 자체 보링 헬리컬로 진입하고 후퇴 평면 위에서 연결되므로, 트로코이드 레벨에서는 Entry 설정과 연결 설정을 읽지 않습니다. 루프로 절삭할 수 없는 레벨은 나선 계획으로 절삭되며, 경로에 해당 Z가 표시됩니다. 오프셋 쉘과 잔삭 황삭은 오프셋 링을 유지합니다. **Offset shells**를 사용하면 링이 레벨 사이에서 모델의 표면을 따라가므로, 가파른 벽이 계단 모양이 아니라 워터라인처럼 절삭됩니다. **Rest roughing**은 레벨 가공 후 남는 부분을 위해 절반 간격의 마무리 레벨들을 추가합니다. **Feed optimization**는 절삭 부하가 큰 구간의 속도를 프로그램된 이송 속도보다 낮춥니다(그보다 높이지는 않습니다).
 
+**가장 넓은 스텝 오버.** Zigzag와 Auto는 공구 직경까지의 스텝 오버를 허용합니다. Waterline은 허용값이 더 작습니다. 스텝 오버가 더 넓으면 포켓 가운데에 기둥이 남을 수 있기 때문입니다. 한계는 공구 끝 형상에 따라 다릅니다:
+
+| 도구 | Waterline의 가장 넓은 스텝 오버 |
+|---|---|
+| 직각 엔드밀 | 직경의 절반 |
+| 불노즈 | 평탄부의 절반: 직경에서 코너 반경 두 개를 뺀 값의 절반 |
+| 볼 커터 | 직경의 0.3배. 이때 남는 능선은 직경의 십분의 일 이하 |
+| 리드각이 90도 미만인 인덱서블 밀 | 끝부분 평탄부의 절반: 45도 페이스 밀의 경우 24.2 mm(표기 직경은 60 mm) |
+
+이보다 넓은 스텝 오버는 그 이름을 명시하여 거부됩니다("stepover ... mm leaves bands the tool cannot reach (at most ... mm for the Waterline strategy: ...)" (스텝 오버 때문에 공구가 닿지 못하는 띠가 남으며, Waterline 전략에 허용되는 최댓값이 있음)). Rotary Offset(로터리 오프셋)과 Multi-Axis Rough(다중 축 황삭)에도 같은 한계가 적용됩니다.
+
 **3D Adaptive**가 오프셋 링으로 대체되면 **Adaptive fell back to Offset rings** 경고가 발생하며, 대체된 레벨(및 영역)마다 하나씩 셉니다. 작업 페이지의 상태에는 경고 아래에 각 대체 노트가 나열됩니다. 노트에는 각 영역과 적응형 플래너가 그 영역을 절삭할 수 없었던 이유가 표시됩니다. 예를 들어 오프셋 쉘은 적응형 계획의 들어 올려 복귀하는 이동이 평면에서 검증되기 때문에 오프셋 링을 유지합니다. 이 대체 경고는 참고용입니다. 링은 여전히 검증을 거치므로 **포스트 프로세서 출력은 보류되지 않습니다**. 충돌 또는 과절삭(gouge) 경고는 여전히 포스트 프로세서 출력을 차단합니다. 계획을 변경하려면 표시된 영역을 확인하고 전략이나 파라미터를 조정한 다음 다시 생성하십시오.
 
 **남은 소재 옆의 연결 이동.** 앞선 작업이 벽에 소재를 남긴 곳(예: 정삭 여유가 있거나, 공구가 너무 굵어 코너에 들어가지 못한 경우)에서는 그 벽 옆으로 내려가는 연결 이동이 남은 소재를 급속 이송으로 관통하지 않습니다. 남은 소재 바로 위까지 급속 이송으로 내려간 다음, 같은 직선상에서 플런지 이송 속도로 계속 내려갑니다. 볼 커터나 불노즈 공구에서는 공구의 코너도 함께 고려합니다. 둥근 코너가 벽 옆의 남은 소재를 스윕하며 지나가게 되는 급속 이송도 같은 방식으로 이송 속도를 적용해 이동합니다. 경로 주석에 이 내용이 표시되며, Verify는 이러한 소재를 관통하는 급속 이송이 프로그램에 아직 남아 있으면 그 이름을 명시하여 거부합니다.
@@ -223,4 +234,4 @@ Deburr(디버링)에는 시작점과 종료점을 지정할 수 있습니다. �
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ko&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-3d.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-3d.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).

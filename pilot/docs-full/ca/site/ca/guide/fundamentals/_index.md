@@ -19,7 +19,7 @@ Els principis són coneixements generals de mecanització: les fórmules estànd
 2. [Selecció de l'eina i abast](@/guide/fundamentals/tool-selection.md)
 3. [Estratègia de la trajectòria de l'eina](@/guide/fundamentals/toolpath-strategy.md)
 4. [Rigidesa, vibracions i flexió](@/guide/fundamentals/rigidity.md)
-5. [Evacuació d'encenalls i refrigerant](@/guide/fundamentals/chips-and-coolant.md)
+5. [Evacuació de ferritges i refrigerant](@/guide/fundamentals/chips-and-coolant.md)
 6. [Acabat de la superfície i tolerància](@/guide/fundamentals/surface-finish.md)
 7. [Posada a punt d'un programa](@/guide/fundamentals/proving-out.md)
 8. [Particularitats del postprocessador i de la màquina](@/guide/fundamentals/post-and-machine.md)

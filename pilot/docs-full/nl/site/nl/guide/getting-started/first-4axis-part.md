@@ -1,6 +1,6 @@
 +++
 title = "Uw eerste 4-assige werkstuk"
-description = "Vier vlakke kanten en een dwarsgleuf in een ronde staaf snijden met de Tormach 770MX en de microARC 4, één geïndexeerd vlak per keer (3+1)."
+description = "Vier vlakke kanten en een dwarsgleuf in een ronde staaf frezen met de Tormach 770MX en de microARC 4, één geïndexeerd vlak per keer (3+1)."
 weight = 6
 +++
 
@@ -10,7 +10,7 @@ weight = 6
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-Deze handleiding maakt van begin tot eind één klein werkstuk op een **Tormach 770MX** met een **microARC 4**-draaitafel: een ronde staaf met een vlakke kant op elk van vier zijden en een dwarsgleuf in een daarvan. Het werk is *geïndexeerd*, ook 3+1 genoemd: de A-as draait de staaf naar een hoek en stopt, en daarna wordt een gewone 3-assige snede uitgevoerd. De A-as draait nooit tijdens een snede.
+Deze handleiding maakt van begin tot eind één klein werkstuk op een **Tormach 770MX** met een **microARC 4**-draaitafel: een ronde staaf met een vlakke kant op elk van vier zijden en een dwarsgleuf in een daarvan. Het werk is *geïndexeerd*, ook 3+1 genoemd: de A-as draait de staaf naar een hoek en stopt, en daarna wordt een gewone 3-assige freesbewerking uitgevoerd. De A-as draait nooit tijdens het frezen.
 
 U hebt het machinebestand `tormach-770mx-microarc4.mch` en de postprocessor `tormach.cps` nodig. Beide worden met CamCraft meegeleverd, als de machine `Tormach 770MX + microARC 4` en de postprocessor `Tormach PathPilot`.
 
@@ -26,15 +26,15 @@ Open het project in de app met **Open**, of post het vanaf de [opdrachtregel](@/
 camcraft-cli process examples/first-4axis-part.camproj -o first-4axis-part.nc
 ```
 
-Continu 4-assig werk, waarbij A tijdens de snede draait, is een andere opgave en wordt hier niet doorlopen. `tormach.cps` post het. Vier met de hand geschreven bewegingstests in de PathPilot-simulator bevestigen het gedrag van de besturing. Het geposte continue programma moet nog in de simulator worden uitgevoerd en op de hardware worden gecontroleerd. Zie [Uw eerste continue 4-assige programma](@/guide/getting-started/first-continuous-4axis-part.md), [Continu 4-assig](@/guide/multi-axis/continuous-4-axis.md) en [Wat de postprocessor weigert](#what-the-post-refuses) hieronder.
+Continu 4-assig werk, waarbij A tijdens het frezen draait, is een andere opgave en wordt hier niet doorlopen. `tormach.cps` post het. Vier met de hand geschreven bewegingstests in de PathPilot-simulator bevestigen het gedrag van de besturing. Het geposte continue programma moet nog in de simulator worden uitgevoerd en op de hardware worden gecontroleerd. Zie [Uw eerste continue 4-assige programma](@/guide/getting-started/first-continuous-4axis-part.md), [Continu 4-assig](@/guide/multi-axis/continuous-4-axis.md) en [Wat de postprocessor weigert](#what-the-post-refuses) hieronder.
 
 In deze doorloop staat de klauwplaat aan de linkerkant van de tafel. Voor een draaitafel aan de rechterkant, zie [Een draaitafel aan de rechterkant van de tafel](@/guide/multi-axis/continuous-4-axis.md#a-rotary-on-the-right-side-of-the-table).
 
 ## Het werkstuk en hoe het wordt vastgehouden
 
-Het ruwe materiaal is een 3/4 in ronde staaf van 6061-aluminium, minimaal 2.5 in lang. Span deze in de microARC 4-klauwplaat met 1.5 in buiten de klauwen. Elke snede is ondiep, dus een eerste run heeft een klein risico.
+Het ruwe materiaal is een 3/4 in ronde staaf van 6061-aluminium, minimaal 2.5 in lang. Span deze in de microARC 4-klauwplaat met 1.5 in buiten de klauwen. Elke gang is ondiep, dus een eerste run heeft een klein risico.
 
-| Bewerking | Indexstand | Gereedschap | Snede |
+| Bewerking | Indexstand | Gereedschap | Gang |
 |---|---|---|---|
 | Vlakke kant A-90 | `G0 A-90` | T1, 1/4 in vlakke vingerfrees | Een vlakke kant 0.020 in onder de buitenhuid van de staaf |
 | Vlakke kant A0 | `G0 A0` | T1 | Een vlakke kant 0.015 in onder de buitenhuid aan de bovenzijde |
@@ -44,7 +44,7 @@ Het ruwe materiaal is een 3/4 in ronde staaf van 6061-aluminium, minimaal 2.5 in
 
 De dwarsgleuf markeert het vlak dat bij A0 boven lag.
 
-Elke vlakke kant heeft ronde uiteinden omdat het 1/4 in snijgereedschap deze in één gang langs de staaf maakt. Op de hartlijn van een vlakke kant steekt elk uiteinde 0.125 in uit voorbij het bereik van het midden van het snijgereedschap. Het model `first-4axis-part.obj` bevat deze ronde uiteinden.
+Elke vlakke kant heeft ronde uiteinden omdat het 1/4 in gereedschap deze in één gang langs de staaf maakt. Op de hartlijn van een vlakke kant steekt elk uiteinde 0.125 in uit voorbij het bereik van het midden van het gereedschap. Het model `first-4axis-part.obj` bevat deze ronde uiteinden.
 
 CamCraft maakt niet voor elke hoek een aparte opspanning. Eén opspanning bevat alle vijf bewerkingen, en elke bewerking heeft een eigen indexstand. Zie [Geïndexeerd werk](@/guide/multi-axis/indexed.md) voor de regels achter deze pagina.
 
@@ -57,10 +57,10 @@ CamCraft maakt niet voor elke hoek een aparte opspanning. Eén opspanning bevat 
 ## Model, ruw materiaal en nulpuntverschuiving
 
 1. **Importeer het model.** Klik op {{ <icon name="folder-open" /> }} **Model** en kies `examples/models/first-4axis-part.obj`. Een OBJ-bestand heeft geen eenheid en CamCraft leest de getallen als millimeters. De pagina Stock toont de modelafmetingen: 1.5 x 0.75 x 0.75 in. De as van de staaf is de X-as. Het vrije uiteinde ligt op X 0 en de as gaat door Y 0, Z 0.
-2. **Pas het ruwe materiaal aan.** Kies op de pagina Stock **Box**, zet **Fit margin** op 0 en klik op **Fit to Models**. Het ruwe materiaal is nu het blok waarin de ronde staaf past: **Length (X)** 1.5, **Width (Y)** 0.75 en **Height (Z)** 0.75, met **X center** -0.75, **Y center** 0 en **Z bottom** -0.375. Ruw materiaal van het type Cylinder staat altijd langs Z en kan dus geen staaf langs X zijn. Het blok raakt de staaf op de vier vlakken die de opgave moet snijden.
+2. **Pas het ruwe materiaal aan.** Kies op de pagina Stock **Box**, zet **Fit margin** op 0 en klik op **Fit to Models**. Het ruwe materiaal is nu het blok waarin de ronde staaf past: **Length (X)** 1.5, **Width (Y)** 0.75 en **Height (Z)** 0.75, met **X center** -0.75, **Y center** 0 en **Z bottom** -0.375. Ruw materiaal van het type Cylinder staat altijd langs Z en kan dus geen staaf langs X zijn. Het blok raakt de staaf op de vier vlakken die de opgave moet frezen.
 3. **Controleer de nulpuntverschuiving.** Klik op {{ <icon name="tree-wcs" /> }} **Origin**. Laat **X origin**, **Y origin** en **Z origin** op 0 staan. De nulpuntverschuiving G54 (de oorsprong van het programma) ligt dan aan het vrije uiteinde van de staaf, op de hartlijn van A.
 
-De nulpuntverschuiving moet op de hartlijn van A liggen. `tormach.cps` schrijft elke geïndexeerde snede in het coördinatenstelsel van het geroteerde werkstuk, en dat is alleen juist als G54 Y0 en Z0 op de lijn liggen waar het werkstuk om draait. Op de machine:
+De nulpuntverschuiving moet op de hartlijn van A liggen. `tormach.cps` schrijft elke geïndexeerde gang in het coördinatenstelsel van het geroteerde werkstuk, en dat is alleen juist als G54 Y0 en Z0 op de lijn liggen waar het werkstuk om draait. Op de machine:
 
 - Zet G54 X0 op het kopvlak aan het vrije uiteinde van de staaf.
 - Zet G54 Y0 op de hartlijn: tast beide zijkanten van de staaf aan en neem het midden.
@@ -106,7 +106,7 @@ De indexering van elke bewerking:
 | Vlakke kant A180 | EM 1/4 | aan | 0 | 180 |
 | Dwarsgleuf A0 | EM 1/8 | uit | | |
 
-De snede van elke bewerking (inch):
+De gang van elke bewerking (inch):
 
 | Bewerking | **A X**, **A Y** | **B X**, **B Y** | **Slot width** | **Clearance Z** | **Top Z** | **Bottom Z** | **Stepdown** | **Feed** | **Plunge feed** |
 |---|---|---|---|---|---|---|---|---|---|
@@ -184,7 +184,7 @@ Lees het in deze volgorde:
 
 - **De indexering.** `G53 G0 Z0` zet Z omhoog tot het einde van de slag. Daarna draait `G0 A-90` de tafel; er staat niets anders op die regel. Op geen enkele snijbeweging staat een A-woord.
 - **De twee opmerkingen** vóór de eerste indexering vertellen de operator waar G54 moet liggen, en dat het programma geen code voor de klem schrijft. De microARC 4 heeft geen klem.
-- **De snede.** Na de indexering is Z de afstand tot de hartlijn. Bij A-90 beweegt het midden van het gereedschap van X-0.9 naar X-0.4 op Z0.355. De buitenkant van de staaf op Z0.375 is de bovenkant van het materiaal.
+- **De gang.** Na de indexering is Z de afstand tot de hartlijn. Bij A-90 beweegt het midden van het gereedschap van X-0.9 naar X-0.4 op Z0.355. De buitenkant van de staaf op Z0.375 is de bovenkant van het materiaal.
 - De spil blijft draaien. De vier aanvlakkingen gebruiken T1 bij 6000 rpm. Daartussen schrijft het programma geen `M5`, geen nieuwe `S6000 M3` en geen `M9`. Alleen bij de indexering gaat Z omhoog tot het einde van de slag.
 
 Elke indexering brengt het bijbehorende vlak naar het gereedschap. Vergelijk de X-eindpunten en de Z-hoogte in de twee `G1`-regels van elke aanvlakking. Y blijft nul, omdat elke gang over het midden van het vlak loopt. De stand A 0, B 180 wordt gepost als A180.
@@ -258,7 +258,7 @@ De materiaalsimulatie van CamCraft beoordeelt dit programma niet, dus draai het 
 
 1. Start een 770MX-simulator. Selecteer in de instellingen van PathPilot de microARC 4 als 4e as. De documenten van Tormach over de microARC 4 geven de stappen.
 2. Voer T1 en T2 in de gereedschapstabel in, elk met een lengte.
-3. Stel G54 zo in dat het programma ruimte heeft: Z0 is het midden van de staaf, en de sneden liggen op ongeveer Z0.36.
+3. Stel G54 zo in dat het programma ruimte heeft: Z0 is het midden van de staaf, en de gangen liggen op ongeveer Z0.36.
 4. Laad `first-4axis-part.nc` en voer het uit.
 
 Controleer deze punten:
@@ -278,13 +278,13 @@ De simulator toont niet uw klauwplaat, uw gereedschapslengtes of de richting waa
 3. **Controleer de zwaairuimte boven in Z.** Jog Z naar boven (`G53 G0 Z0`) en zorg ervoor dat de punt van het gereedschap en de moer gedurende één volle omwenteling van A vrij blijven van de staaf, de klauwplaat en de klauwen. De zwaaicontrole van de indextafel kent alleen het uitgangsmateriaal en het werkstuk.
 4. **Ken uw G30-positie.** Elke gereedschapswissel gaat naar de opgeslagen G30-positie, en A kan daar draaien. Houd de opgeslagen G30 Z boven aan de slag, en zorg ervoor dat het gereedschap bij de opgeslagen A vrij blijft van het werkstuk.
 5. **Eerst een lege snede.** Verplaats G54 Z 1 in omhoog en draai het programma met een lage voeding en een lage ijlgang-override, NC-regel voor NC-regel (single block). Let op elke `G0 A`-regel.
-6. **Snijden.** Zet daarna G54 Z terug en snijd het werkstuk. Houd een hand op de voedingsstop (feed hold). Meet bij X-0.68 in 0.712 in over de vlakke kanten A-90 en A90. Meet bij X-0.35 in 0.714 in over de vlakke kanten A0 en A180.
+6. **Frezen.** Zet daarna G54 Z terug en frees het werkstuk. Houd een hand op de voedingsstop (feed hold). Meet bij X-0.68 in 0.712 in over de vlakke kanten A-90 en A90. Meet bij X-0.35 in 0.714 in over de vlakke kanten A0 en A180.
 
 <a id="what-the-post-refuses"></a>
 
 ## Wat de post weigert
 
-`tormach.cps` draait A als een indextafel tussen de bewerkingen. Hij post ook een bewerking die A draait terwijl er gesneden wordt (doorlopend 4-assig, bijvoorbeeld Rotary Parallel): A telt door voorbij 360, en de bewegingen die A draaien, lopen in `G93`. In de volgende gevallen weigert hij, noemt hij het geval in de melding en schrijft hij geen bestand:
+`tormach.cps` draait A als een indextafel tussen de bewerkingen. Hij post ook een bewerking die A draait terwijl er gefreesd wordt (doorlopend 4-assig, bijvoorbeeld Rotary Parallel): A telt door voorbij 360, en de bewegingen die A draaien, lopen in `G93`. In de volgende gevallen weigert hij, noemt hij het geval in de melding en schrijft hij geen bestand:
 
 | Geval | De weigeringsmelding bevat |
 |---|---|
@@ -294,7 +294,7 @@ De simulator toont niet uw klauwplaat, uw gereedschapslengtes of de richting waa
 | Een A-hoek buiten de slag in het machinebestand | `is beyond the A axis travel` |
 | Een boog in een geïndexeerde bewerking | `arc on an indexed A` ... `the indexed frame posts lines only` |
 
-Doorlopende 4-assige uitvoer voor de microARC 4 wordt ondersteund. Vier met de hand geschreven bewegingstests in de PathPilot-simulator bevestigen het gedrag van de besturing. Voor het geposte doorlopende programma zijn nog een run in de simulator en een controle op de hardware nodig. Draai met een doorlopend programma eerst langzaam een lege snede voordat u ermee gaat snijden.
+Doorlopende 4-assige uitvoer voor de microARC 4 wordt ondersteund. Vier met de hand geschreven bewegingstests in de PathPilot-simulator bevestigen het gedrag van de besturing. Voor het geposte doorlopende programma zijn nog een run in de simulator en een controle op de hardware nodig. Draai met een doorlopend programma eerst langzaam een lege snede voordat u ermee gaat frezen.
 
 Andere beperkingen van geïndexeerd werk op dit moment:
 

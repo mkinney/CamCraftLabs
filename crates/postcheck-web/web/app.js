@@ -11,6 +11,14 @@ const $ = (id) => document.getElementById(id);
 const EXAMPLE_CONTROL = "tormach-pathpilot";
 
 let checker = null;
+// The text of the last file, and what the text box made of it: the box turns a CR into a LF, and
+// the check must see the line ends of the file.
+let lastFile = null;
+
+function programText() {
+  const shown = $("program").value;
+  return lastFile && lastFile.shown === shown ? lastFile.text : shown;
+}
 // Counts the checks and file reads, so that a slow one never writes over a later one.
 let turn = 0;
 
@@ -131,7 +139,7 @@ async function run() {
   if (mine !== turn) return;
   let r;
   try {
-    r = await checker.check($("control").value, limits, $("program").value);
+    r = await checker.check($("control").value, limits, programText());
   } catch (e) {
     if (mine === turn) clear(`Cannot check: ${e?.message ?? String(e)}.`);
     return;
@@ -164,6 +172,7 @@ async function useFile(file) {
   }
   if (mine !== turn) return;
   $("program").value = text;
+  lastFile = { text, shown: $("program").value };
   await run();
 }
 

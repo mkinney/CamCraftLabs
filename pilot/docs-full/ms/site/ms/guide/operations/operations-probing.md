@@ -27,7 +27,7 @@ Biru menunjukkan gerakan operasi; jingga bergaris putus menunjukkan penghampiran
 
 {{ <icon name="op-probe" /> }} ![Pandangan kuar yang menghampiri permukaan, mengukur dan berundur.](../../../operation-paths.svg#Probe)
 
-**Kegunaan:** mengukur bahagian pada mesin dengan kuar sentuh spindal, dan sama ada menetapkan ofset titik sifar bahan kerja daripada apa yang ditemuinya atau menyemak bahagian itu terhadap model. Ia tidak membuat sebarang pemotongan dan tidak membuang sebarang bahan kerja.
+**Kegunaan:** mengukur bahagian pada mesin dengan kuar sentuh pengumpar, dan sama ada menetapkan ofset titik sifar bahan kerja daripada apa yang ditemuinya atau menyemak bahagian itu terhadap model. Ia tidak membuat sebarang pemotongan dan tidak membuang sebarang bahan kerja.
 
 **Mata alat.** Kuar sentuh; apa-apa yang lain akan ditolak: "a probe operation mounts a touch probe, not a ...". Diameter bebola stilus ialah diameter mata alat.
 

@@ -6,7 +6,7 @@
 
 > Šī lapa ir mašīntulkojums. Neviens, kam šī ir dzimtā valoda, to vēl nav pārbaudījis. Ja tā atšķiras no angļu lapas, pareiza ir angļu lapa. Šīs valodas ražošanas termini ir mazāk droši nekā citu valodu termini.
 
-CamCraft tieši ieraksta nominālo kontūru, resursu manifestu un detaļas skriptu. Uzdevumā sākumā ir nulle erozijas soļu. Tas pieprasa aukstās štancēšanas instrumentu tēraudu (materiāls 0001), Berco Cut 0.25 mm stiepli un mērķa virsmas raupjumu Ra 0.30 µm. Pirms piešķirat jebkādus griešanas soļus, uzstādītajā vadības sistēmā pārbaudiet faktiski spēkā esošo apstrādes tehnoloģiju. Vadības sistēma aprēķina nobīdes un apdares gājienus. CamCraft stieples centra priekšskatījumā izmanto reprezentatīvu 0.005 mm spraugu tīrapstrādei.
+CamCraft tieši ieraksta nominālo kontūru, resursu manifestu un detaļas skriptu. Uzdevumā sākumā ir nulle erozijas soļu. Tas pieprasa aukstās štancēšanas instrumentu tēraudu (materiāls 0001), Berco Cut 0.25 mm stiepli un mērķa virsmas raupjumu Ra 0.30 µm. Pirms piešķirat jebkādus griešanas soļus, uzstādītajā vadības sistēmā pārbaudiet faktiski spēkā esošo apstrādes tehnoloģiju. Vadības sistēma aprēķina nobīdes un apdares gājienus. CamCraft stieples centra priekšskatījumā izmanto reprezentatīvu 0.005 mm spraugu galapstrādei.
 
 ## Izvade ar postprocesoru no Wire EDM darbvietas
 
@@ -20,7 +20,7 @@ CamCraft tieši ieraksta nominālo kontūru, resursu manifestu un detaļas skrip
 
 Izmantojiet 20 mm biezu paliekošo plāksni ar vienu caurejošu atveri, plakanām gala virsmām un vertikālām sienām. Citi plāksnes biezumi tiek noraidīti: vadības sistēma matricas ciklu pārbaudīja tikai ar 20 mm. Wire Contour cilnē **Geometry** izvēlieties **Edges** un veiciet dubultklikšķi uz vienas atveres augšējās apmales šķautnes, lai paņemtu visu apmali, vai ar Ctrl+klikšķi vai Shift+klikšķi pa vienai atlasiet tās savienotās šķautnes. Iestatiet stieples pusi uz **Die** un iestatiet **Freed piece captured**, ja uzstādījums notur atbrīvoto izgriezto gabalu. CamCraft salīdzina atlasīto apmali ar plāksnes pilna augstuma atveri. Necaurejoša kabata, ārēja šķautne vai nepilnīga apmale tiek noraidīta.
 
-Atverei jābūt izliektai (convex). Vadības sistēma matricai nobīda trajektoriju uz atveres iekšpusi, tāpēc katrs atveres stūris ir plāksnes iekšējais stūris. Katrs stūris neiztur pārbaudi, ja 20 mm rindas rupjapstrādes nobīde (0.245 mm) nominālajā virsotnē atstāj vairāk nekā 0.002 mm. Taisnleņķa stūris neiztur pārbaudi. Sīkas fasetes, piemēram, piemēra fasetētajos galos, iztur pārbaudi. Starp katru sienu un sagataves malu atstājiet vismaz 0.4 mm plāksnes un sagataves materiāla.
+Atverei jābūt izliektai (convex). Vadības sistēma matricai nobīda trajektoriju uz atveres iekšpusi, tāpēc katrs atveres stūris ir plāksnes iekšējais stūris. Katrs stūris neiztur pārbaudi, ja 20 mm rindas rupjapstrādes nobīde (0.245 mm) nominālajā virsotnē atstāj vairāk nekā 0.002 mm. Stūris ar perpendikulārām malām neiztur pārbaudi. Sīkas fasetes, piemēram, piemēra fasetētajos galos, iztur pārbaudi. Starp katru sienu un sagataves malu atstājiet vismaz 0.4 mm plāksnes un sagataves materiāla.
 
 Novietojiet visu 2 mm stieples ievēršanas atveri atveres iekšpusē. CamCraft ieiet tuvākajā taisnajā sienā, kurai ir vismaz 3 mm garš ievadceļš no ievēršanas atveres un vismaz 3 mm taisnas sienas katrā perpendikulārās ieejas pusē. Ieejas punkts paliek vismaz 0.4 mm no katras citas sienas. ISO objektā nominālā atvere ir uzskaitīta pretēji pulksteņrādītāja virzienam, sākot no ieejas, un uzstādījuma skripts norāda matricas pusi (`c_die`).
 
@@ -51,13 +51,13 @@ Agie Control aprēķināja šīs stieples centra nobīdes uz sintētiska taisnst
 | 40 | 0.260 | 0.170 | 0.140 | 0.130 |
 | 80 | 0.266 | 0.176 | 0.143 | 0.133 |
 
-Brīvās vietas pārbaude noapaļo rupjapstrādes nobīdes un stieples rādiusa summu uz augšu līdz nākamajai milimetra desmitdaļai. Šiem četriem biezumiem uz taisnas skaldnes tas dod 0.4 mm. Smailā stūrī postprocesors atsevišķi pārbauda nobīdīto līniju savienojuma smaili (miter) šim biezumam. Citi biezumi tiek noraidīti. Tiem nepieciešami savi mērījumi vadības sistēmā.
+Drošības attāluma pārbaude noapaļo rupjapstrādes nobīdes un stieples rādiusa summu uz augšu līdz nākamajai milimetra desmitdaļai. Šiem četriem biezumiem uz taisnas skaldnes tas dod 0.4 mm. Smailā stūrī postprocesors atsevišķi pārbauda nobīdīto līniju savienojuma smaili (miter) šim biezumam. Citi biezumi tiek noraidīti. Tiem nepieciešami savi mērījumi vadības sistēmā.
 
 ### Ra 0.35 µm pieprasīšana vienam 20 mm puansonam
 
 Vienam slēgtas daudzstūra formas puansonam no 20 mm bieza aukstās štancēšanas instrumenttērauda CCB030 vietā varat pieprasīt kvalitāti **CCB035**. Pievienojiet uzstādītu mašīnas režīmu ar ID **AGIE_BERCO_RA035**, rupjapstrādes lomu **rough**, stieples diametru **0.25 mm** un priekšskatījuma spraugu **0.005 mm**. Wire Contour režīma laukā atlasiet **AGIE_BERCO_RA035**. Projekta fails saglabā šo izvēli. Uzdevums pieprasa **Ra 0.35**, **Te 1.50** un **Tkm 1.00** ar ieslēgtu ātruma opciju (vadības sistēmā **Snelheid**) un atspējotām pārējām divām opcijām. Uzdevums neaktivizē nevienu tehnoloģiju: pēc importēšanas darbā redzams **CCB035[0]**. Visi pārējie uzdevuma faili ir tādi paši kā CCB030 gadījumā.
 
-Bezsaistes vadības sistēmā šī pieprasījuma TECCUT galvenē redzams **TYPE:VS**, un TECCUT iepriekš atlasa Ra 0.35 tehnoloģiju **`estbca25nsn060b035020`**. Identificējiet tehnoloģiju pēc šī nosaukuma. Skaitlis pirmajā TECCUT kolonnā ir atbilstības attālums, kas mainās atkarībā no pieprasījuma; tas nav rindas numurs. Kad šī tehnoloģija ir piešķirta, darbam ir **5 passes** (galvenais griezums un četri apdares gājieni) ar šādām nobīdēm: **0.234, 0.189, 0.154, 0.139 un 0.129 mm**. Pēdējais apdares gājiens virzās galvenā griezuma virzienā un beidzas uz kontūras skaldnes. Ja galvene, iepriekš atlasītā tehnoloģija, gājienu skaits vai nobīdes atšķiras, apstājieties un negrieziet. Ra ir pieprasītā vērtība; virsmu var izmērīt tikai pēc reāla griezuma.
+Bezsaistes vadības sistēmā šī pieprasījuma TECCUT galvenē redzams **TYPE:VS**, un TECCUT iepriekš atlasa Ra 0.35 tehnoloģiju **`estbca25nsn060b035020`**. Identificējiet tehnoloģiju pēc šī nosaukuma. Skaitlis pirmajā TECCUT kolonnā ir atbilstības attālums, kas mainās atkarībā no pieprasījuma; tas nav rindas numurs. Kad šī tehnoloģija ir piešķirta, darbam ir **5 darba gājieni** (galvenais griezums un četri apdares gājieni) ar šādām nobīdēm: **0.234, 0.189, 0.154, 0.139 un 0.129 mm**. Pēdējais apdares gājiens virzās galvenā griezuma virzienā un beidzas uz kontūras skaldnes. Ja galvene, iepriekš atlasītā tehnoloģija, gājienu skaits vai nobīdes atšķiras, apstājieties un negrieziet. Ra ir pieprasītā vērtība; virsmu var izmērīt tikai pēc reāla griezuma.
 
 CamCraft noraida AGIE_BERCO_RA035 citiem sagataves biezumiem, matricas atvērumam, atvērtai nogriešanai, puansonu grupai un DXF riņķa līnijai vai skrejceļa formai. Neviens fails netiek ierakstīts. Šiem uzdevumiem izmantojiet AGIE_QN2.
 
@@ -121,7 +121,7 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/punch-grid.
 
 Izmantojiet 20 mm biezu aukstās štancēšanas instrumenttēraudu, Berco Cut 0.25 mm un AGIE_QN2. Modelējiet paliekošo cietķermeni kā vienu prizmu pilnā augstumā. Atlasiet taisnu, X vai Y asij paralēlu sienas šķautni, kas sniedzas līdz taisnstūra sagataves pretējām skaldnēm. Sadaļā **Geometry** izvēlieties **Left** vai **Right** tā, lai, ejot pa atlasīto ķēdi, griezuma sprauga atrastos atkritumu pusē. Noņemiet atzīmi **Start hole stated**. AgieVision postprocesors katru nominālā griezuma galu pagarina par 4 mm ārpus materiāla, gaisā. Katrā galā tas izmanto atsevišķu perpendikulāru pievirzīšanos.
 
-Nostipriniet abus iegūtos gabalus neatkarīgi vienu no otra. Spīles nedrīkst atrasties nevienā vietā stieples trajektorijā, 4 mm galu posmos un abos 3 mm pievirzīšanās posmos. Rupjapstrādes gājiens atdala atgriezumu pirms trim turpmākajiem apdares gājieniem. Ja ir tikai uztvērējs, atgriezums var izkustēties. Centrējiet sagatavi uzstādīto X un Y asu gājienu viduspunktos. Sadaļā **Passes** apstipriniet **Both pieces clamped through all passes** un **Stock centered in installed XY travel**. Postprocesors pārbauda ārpus materiāla esošos galu posmus, pievirzīšanās punktus, darba nulles punktu un stieples darba apjomu attiecībā pret centrēto 350 × 250 mm asu gājienu. Tas izmanto 20 mm rindas rupjapstrādes nobīdi (0.245 mm) plus 0.125 mm stieples rādiusu. Izmantojiet izskrējiena atstarpi 3.6 mm vai mazāku.
+Nostipriniet abus iegūtos gabalus neatkarīgi vienu no otra. Spīles nedrīkst atrasties nevienā vietā stieples trajektorijā, 4 mm galu posmos un abos 3 mm pievirzīšanās posmos. Rupjapstrādes gājiens atdala atgriezumu pirms trim turpmākajiem apdares gājieniem. Ja ir tikai uztvērējs, atgriezums var izkustēties. Centrējiet sagatavi uzstādīto X un Y asu gājienu viduspunktos. Sadaļā **Passes** apstipriniet **Both pieces clamped through all passes** un **Stock centered in installed XY travel**. Postprocesors pārbauda ārpus materiāla esošos galu posmus, pievirzīšanās punktus, darba nulles punktu un stieples darba apjomu attiecībā pret centrēto 350 × 250 mm asu gājienu. Tas izmanto 20 mm rindas rupjapstrādes nobīdi (0.245 mm) plus 0.125 mm stieples rādiusu. Izmantojiet izskrējiena drošības attālumu 3.6 mm vai mazāku.
 
 Izvēlieties **Agie Wire EDM (AgieVision)**, iestatiet **Separation cut length (mm)** uz nulli un izvēlieties jaunu izvades mapi. CNC vadības sistēma secīgos gājienos pamīšus maina kustības virzienu pāri detaļai. Pēc TECCUT četri 20 mm rindas gājieni ir nobīdīti par 0.245, 0.155, 0.140 un 0.134 mm atkritumu virzienā. Pirms apstrādes apskatiet formālo pārbaudi un attēlotos četrus griešanas gājienus.
 
@@ -138,7 +138,7 @@ Piemēri atlasa sintētiskas 80 × 60 × 20 mm sagataves pretējās puses. Katrs
 
 Izveidojiet 20 mm biezu taisnstūra sagatavi, importējiet vienu DXF profilu un novietojiet to uz sagataves augšpuses. Izveidojiet vertikālu **Wire Contour** puansonu ar noturētu (captured) atbrīvoto gabalu. Sadaļā **Geometry** izvēlieties puansona kontūras noslēgto ķēdi. Ķēdei jābūt vienam DXF `CIRCLE` vai ovālai formai (racetrack) no divām taisnēm un diviem pieskarīgiem pusapaļiem `ARC` elementiem ar vienādu rādiusu. Taisnajām malām jābūt vismaz 6 mm garām. Pārējai rasējuma ģeometrijai jāpaliek nost no griezuma.
 
-Ģenerators un stieples likumi izmanto daudzstūri, kas aptver katru patieso loku 0.000025 mm robežās. AgieVision ISO objektā ir nominālie loki: `G03` rindas ar precīziem loku centriem kā inkrementālām `I` un `J` vērtībām. Vadības sistēma pielieto savu stieples nobīdi. Uzstādījuma skripts ir tāds pats kā modelētajam puansonam.
+Ģenerators un stieples likumi izmanto daudzstūri, kas aptver katru patieso loku 0.000025 mm robežās. AgieVision ISO objektā ir nominālie loki: `G03` ieraksti ar precīziem loku centriem kā inkrementālām `I` un `J` vērtībām. Vadības sistēma pielieto savu stieples nobīdi. Uzstādījuma skripts ir tāds pats kā modelētajam puansonam.
 
 AgieVision uzdevumam ir šādi ierobežojumi:
 
@@ -190,7 +190,7 @@ Noslēgta DXF ķēde no `LINE` un `ARC` elementiem var būt viens matricas atvē
 - Visiem savienojumiem un loku centriem jāatrodas uz ISO režģa ar pieciem cipariem aiz komata, un abos katra loka galos rādiusu kvadrātiem jābūt vienādiem. Vadības sistēma pārvieto centru lokam, kura rādiusi nedaudz atšķiras, un neattēlo trajektoriju, ja tie atšķiras vairāk.
 - Starp katru atvēruma sienu un loka galējo punktu un sagataves malu atstājiet vismaz 0.4 mm plāksnes materiāla. Cita rasējuma ģeometrija nedrīkst pieskarties atvērumam vai ieiet tajā.
 
-ISO objektā nominālais atvērums ir uzskaitīts pretēji pulksteņrādītāja virzienam, sākot no ieejas, ar `G01`, `G02` un `G03` rindām un inkrementāliem `I`/`J` centriem. Uzstādījuma skripts ir matricas uzstādījums (`c_die`).
+ISO objektā nominālais atvērums ir uzskaitīts pretēji pulksteņrādītāja virzienam, sākot no ieejas, ar `G01`, `G02` un `G03` ierakstiem un inkrementāliem `I`/`J` centriem. Uzstādījuma skripts ir matricas uzstādījums (`c_die`).
 
 ```sh
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-die.camscript

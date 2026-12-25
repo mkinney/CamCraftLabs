@@ -60,27 +60,27 @@ De lader weigert het bestand en noemt de naam ervan wanneer een kleur niet `#rrg
 | `plate_hole` | Gatkruizen en rij- en kolomnamen van een opspanplaat |
 | `plate_dowel` | Paspenruiten van een opspanplaat |
 | `gcode_line` | De beweging van de geselecteerde G-code-regel, in de 3D-weergave |
-| `tool_ground` | Achtergrond van de voorbeelden van snijgereedschap, gereedschapshouder en profiel |
-| `tool_axis` | Hartlijn van een voorbeeld van het snijgereedschap |
-| `tool_grid` | Niveaulijnen van het voorbeeld van het profiel van het snijgereedschap |
-| `tool_flute` | Snijband van een voorbeeld van het snijgereedschap |
-| `tool_shank` | Schacht van een voorbeeld van het snijgereedschap en van een bibliotheekminiatuur |
-| `tool_body` | Lichaam van de gereedschapshouder in een voorbeeld van een snijgereedschap of gereedschapshouder |
-| `tool_edge` | Omtrek van een voorbeeld van een snijgereedschap of gereedschapshouder |
-| `tool_holder` | Omtrek van de gereedschapshouder in het profiel van het snijgereedschap en in het voorbeeld van het snijgereedschap; de vulling is deze kleur, deels transparant |
-| `tool_note` | Notities en labels in de voorbeelden van het snijgereedschap en de gereedschapshouder |
+| `tool_ground` | Achtergrond van de voorbeelden van gereedschap, gereedschapshouder en profiel |
+| `tool_axis` | Hartlijn van een voorbeeld van het gereedschap |
+| `tool_grid` | Niveaulijnen van het voorbeeld van het profiel van het gereedschap |
+| `tool_flute` | Snijband van een voorbeeld van het gereedschap |
+| `tool_shank` | Schacht van een voorbeeld van het gereedschap en van een bibliotheekminiatuur |
+| `tool_body` | Houderbody in een voorbeeld van een gereedschap of gereedschapshouder |
+| `tool_edge` | Omtrek van een voorbeeld van een gereedschap of gereedschapshouder |
+| `tool_holder` | Omtrek van de gereedschapshouder in het profiel van het gereedschap en in het voorbeeld van het gereedschap; de vulling is deze kleur, deels transparant |
+| `tool_note` | Notities en labels in de voorbeelden van het gereedschap en de gereedschapshouder |
 | `tool_dim` | Maatlijnen van de gereedschapshouder en de zijaanzichten |
-| `thumb_flute` | Snijdend deel van een miniatuur in de bibliotheek van snijgereedschap |
-| `tool_model_flute` | Snijdend deel (spaangroeven) van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
-| `tool_model_shank` | Schacht van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
-| `tool_model_holder` | Gereedschapshouder van het 3D-voorbeeld van het snijgereedschap, door het licht beschaduwd |
+| `thumb_flute` | Snijdend deel van een miniatuur in de gereedschapsbibliotheek |
+| `tool_model_flute` | Snijdend deel (spaangroeven) van het 3D-voorbeeld van het gereedschap, door het licht beschaduwd |
+| `tool_model_shank` | Schacht van het 3D-voorbeeld van het gereedschap, door het licht beschaduwd |
+| `tool_model_holder` | Gereedschapshouder van het 3D-voorbeeld van het gereedschap, door het licht beschaduwd |
 | `bad_ink` | Een geweigerde waarde of een frees die niet kan werken: tekst en omtrek |
-| `warn_ink` | Een waarschuwing van de samenstelling van het snijgereedschap |
-| `mount_axis` | Spilas van de pagina van het lichaam van het snijgereedschap, en de langspijl van de draaibank |
-| `mount_radial` | De radiaal geplaatste pijl van de draaibank op de pagina van het lichaam van het snijgereedschap |
-| `mount_tip` | Stip van de punt van het snijgereedschap op de pagina van het lichaam van het snijgereedschap |
-| `mount_origin` | Ring van de modeloorsprong op de pagina van het lichaam van het snijgereedschap |
-| `mount_hint` | Hinttekst voor het aanwijzen op de pagina van het lichaam van het snijgereedschap |
+| `warn_ink` | Een waarschuwing van de samenstelling van het gereedschap |
+| `mount_axis` | Spilas van de pagina van de gereedschapsbody, en de langspijl van de draaibank |
+| `mount_radial` | De radiaal geplaatste pijl van de draaibank op de pagina van de gereedschapsbody |
+| `mount_tip` | Stip van de punt van het gereedschap op de pagina van de gereedschapsbody |
+| `mount_origin` | Ring van de modeloorsprong op de pagina van de gereedschapsbody |
+| `mount_hint` | Hinttekst voor het aanwijzen op de pagina van de gereedschapsbody |
 | `close_hover` | Hover-vulling van de sluitknop van een zwevend venster |
 | `close_ink` | Het kruis op een sluitknop bij zweven |
 

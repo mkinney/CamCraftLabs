@@ -168,7 +168,7 @@ Svaki JSON blok u nastavku je zaseban zahtjev. Zamijenite putanju modela, naziv 
 
 ## 1. Uvezite model i kreirajte stezanje i pripremak
 
-Upit u panelu: „Uvezi bracket.step kao bracket. Kreiraj stezanje pod nazivom Top. Postavi kvadarski pripremak 100 puta 60 puta 25 mm. Postavi ishodište obratka u središte njegove gornje strane. Pokaži mi rezultat i stani prije nego što dodaš operaciju.“
+Upit u panelu: „Uvezi bracket.step kao bracket. Kreiraj stezanje pod nazivom Top. Postavi kvadarski pripremak 100 puta 60 puta 25 mm. Postavi koordinatni početak obratka u središte njegove gornje strane. Pokaži mi rezultat i stani prije nego što dodaš operaciju.“
 
 Uvoz traži pristup datoteci. Provjerite njenu putanju i odaberite **Allow**, ili **Deny** ako je pogrešna.
 
@@ -266,7 +266,7 @@ Nemojte dodatno slati taj poziv nakon što ste upotrijebili **Undo Turn**. On bi
 
 ## 4. Verifikujte program i postprocesorom ispišite G-code uz potvrdu u panelu
 
-Prvo odaberite ispravnu mašinu i postprocesor za stvarnu upravljačku jedinicu. Na stranicama o stezanju i mašini provjerite hod osa, alate, držače alata, stezne naprave, nultu tačku obratka i granice. Izmjene mašine također zahtijevaju odobrenje. Nemojte koristiti neki pogodan postprocesor samo da biste uklonili odbijanje.
+Prvo odaberite ispravnu mašinu i postprocesor za stvarnu upravljačku jedinicu. Na stranicama o stezanju i mašini provjerite hod osa, alate, držače alata, stezne naprave, nultu tačku radnog predmeta i granice. Izmjene mašine također zahtijevaju odobrenje. Nemojte koristiti neki pogodan postprocesor samo da biste uklonili odbijanje.
 
 Upit u panelu: „Ponovo generiši posao i verifikuj cijeli program. Objasni svaki nalaz. Ako prođe, predloži zapisivanje datoteke bracket.nc pomoću postprocesora koji sam odabrao. Sačekaj moju potvrdu.“
 
