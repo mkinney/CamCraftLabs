@@ -24,7 +24,7 @@ impl Shape {
     }
 
     /// A round face of radius `r` about the vertical axis.
-    fn round(&mut self, r: f64, polygons: Vec<Vec<V>>) {
+    pub fn round(&mut self, r: f64, polygons: Vec<Vec<V>>) {
         self.face("cylinder", [1.0, 0.0, 0.0], Some(r), polygons);
     }
 

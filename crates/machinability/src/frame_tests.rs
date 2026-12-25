@@ -65,44 +65,99 @@ fn the_frame_follows_the_sides_at_every_turn() {
     }
 }
 
-/// A part with only these flat walls: the direction in plan and the area of each.
-fn walled(sides: &[(f64, f64)]) -> Brep {
-    let faces = sides.iter().enumerate();
+/// A plate 10 high with this convex outline, turned `deg` degrees, with only its walls. The sides
+/// `round` are not flat: they are there, but they give no direction.
+fn walled(outline: &[[f64; 2]], round: &[usize], deg: f64) -> Brep {
+    let (s, c) = deg.to_radians().sin_cos();
+    let at = |[x, y]: [f64; 2], z: f64| [c * x - s * y, s * x + c * y, z];
+    let wall = |k: usize| {
+        let (p, q) = (outline[k], outline[(k + 1) % outline.len()]);
+        let long = (q[0] - p[0]).hypot(q[1] - p[1]);
+        let n = at([(q[1] - p[1]) / long, (p[0] - q[0]) / long], 0.0);
+        let mut f = face(k, n, 10.0 * long);
+        f.vertices = vec![at(p, 0.0), at(q, 0.0), at(q, 10.0), at(p, 10.0)];
+        f.origin = Some(f.vertices[0]);
+        f.triangles = vec![[0, 1, 2], [0, 2, 3]];
+        if round.contains(&k) {
+            f.kind = "cylinder".into();
+        }
+        f
+    };
     Brep {
         volume: 1.0,
-        faces: faces.map(|(id, (d, a))| face(id, plan(*d), *a)).collect(),
+        faces: (0..outline.len()).map(wall).collect(),
         edges: Vec::new(),
     }
 }
 
-/// Each case lies straight at 0 degrees: a taper with two flat ends, one flat end or none, an
-/// isosceles triangle, a right triangle with a long third side, a plate with two short parallel
-/// sides and a large 90 degree point, and a taper with its two long sides square to each other.
+/// Each outline lies straight at 0 degrees, whatever the area of its slanted sides.
 #[test]
 fn a_slanted_side_does_not_turn_the_frame() {
-    let cases: [&[(f64, f64)]; 7] = [
-        &[(0.0, 30.0), (180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
-        &[(180.0, 40.0), (87.0, 100.0), (-87.0, 100.0)],
-        &[(87.0, 100.0), (-87.0, 100.0)],
-        &[(180.0, 60.0), (76.0, 124.0), (-76.0, 124.0)],
-        &[(180.0, 30.0), (-90.0, 40.0), (37.0, 100.0)],
-        &[
-            (-90.0, 100.0),
-            (0.0, 5.0),
-            (180.0, 5.0),
-            (45.0, 71.0),
-            (135.0, 71.0),
-        ],
-        &[(180.0, 100.0), (0.0, 10.0), (45.0, 64.0), (-45.0, 64.0)],
+    let taper: &[[f64; 2]] = &[[-50.0, -20.0], [50.0, -15.0], [50.0, 15.0], [-50.0, 20.0]];
+    let isosceles = &[[-40.0, -30.0], [80.0, 0.0], [-40.0, 30.0]];
+    let right = &[[0.0, 0.0], [40.0, 0.0], [0.0, 30.0]];
+    let pointed = &[
+        [-50.0, 0.0],
+        [50.0, 0.0],
+        [50.0, 5.0],
+        [0.0, 55.0],
+        [-50.0, 5.0],
     ];
-    for case in cases {
+    let steep = &[[-20.0, -50.0], [25.0, -5.0], [25.0, 5.0], [-20.0, 50.0]];
+    // The sides of its two points face apart, but they lie past each other.
+    let two_points = &[
+        [-30.0, -30.0],
+        [30.0, -30.0],
+        [60.0, 0.0],
+        [30.0, 30.0],
+        [-30.0, 30.0],
+        [-60.0, 0.0],
+    ];
+    // A gusset with a chamfer at its square corner, too narrow for a vise.
+    let gusset = &[[2.0, 0.0], [60.0, 0.0], [0.0, 60.0], [0.0, 2.0]];
+    let cases: [(&[[f64; 2]], &[usize]); 9] = [
+        (taper, &[]),
+        (taper, &[1]),
+        (taper, &[1, 3]),
+        (isosceles, &[]),
+        (right, &[]),
+        (pointed, &[]),
+        (steep, &[]),
+        (two_points, &[]),
+        (gusset, &[]),
+    ];
+    for (outline, round) in cases {
         for half in -89..90 {
             let deg = f64::from(half) / 2.0;
-            let turned: Vec<_> = case.iter().map(|(d, a)| (d + deg, *a)).collect();
-            let got = turned_by(&walled(&turned));
-            assert!((got - deg).abs() < 1e-9, "{case:?} at {deg}: {got}");
+            let got = turned_by(&walled(outline, round, deg));
+            assert!((got - deg).abs() < 1e-9, "{outline:?} at {deg}: {got}");
         }
     }
+}
+
+/// The same gusset with a wider cut lies along the two sides that a vise can then close on: the
+/// long side and the cut. The least that counts is 3 mm.
+#[test]
+fn a_cut_wide_enough_to_grip_gives_the_direction() {
+    for (cut, deg) in [(2.0, 0.0), (2.2, -45.0), (20.0, -45.0)] {
+        let outline = [[cut, 0.0], [60.0, 0.0], [0.0, 60.0], [0.0, cut]];
+        let got = turned_by(&walled(&outline, &[], 5.0));
+        let want = if deg == 0.0 { 5.0 } else { deg + 5.0 };
+        assert!((got - want).abs() < 1e-9, "cut {cut}: {got}");
+    }
+}
+
+/// A plate 80 x 60 with its corners cut by 25 mm. Each of the three faces of a long side is shorter
+/// than what two cuts have opposite each other (21 mm), all three together are longer (30 mm).
+#[test]
+fn a_side_in_several_faces_counts_as_one() {
+    let half = [[-15.0, -30.0], [-5.0, -30.0], [5.0, -30.0], [15.0, -30.0]];
+    let mut outline = half.to_vec();
+    outline.extend([[40.0, -5.0], [40.0, 5.0]]);
+    outline.extend(half.map(|p| p.map(|x| -x)));
+    outline.extend([[-40.0, 5.0], [-40.0, -5.0]]);
+    let got = turned_by(&walled(&outline, &[], 7.0));
+    assert!((got - 7.0).abs() < 1e-9, "{got}");
 }
 
 #[test]

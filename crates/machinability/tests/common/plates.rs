@@ -1,6 +1,7 @@
 //! Plates whose walls do not all lie along their outside (CamCraftLabs#1212): turned pockets, and
 //! outlines with slanted sides, as B-rep facts with a mesh. All sizes in mm.
 //! Provenance: our own geometry, with the helpers of `shapes.rs`.
+#![allow(dead_code)]
 
 use crate::shapes::{P, Shape, Z, band, closed, down, pocket, rect, up, walls};
 use machinability::brep::Brep;
