@@ -1,0 +1,126 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), the open pages and documents cited by ja-web.tsv and ja-web-rejected.tsv, with the licence as each states it; citations only.
+id	kind	language	citation	url	licence	read
+JA-2SYOKUSEIKEI	article	ja	角一化成株式会社. 2色成形の「見切り」による金型構造の工夫	https://2syokuseikei.com/column/890/	©︎2023 角一化成株式会社	2026-12-24
+JA-3DCAD-PRODUCTIONTECH	web	ja	よくわかる3D CAD導入ガイド【製造・生産技術現場版】. ソリッド／サーフェス. 2020-06-17, updated 2024-01-11	https://www.3dcad-productiontech.net/terminology/solid_surface.html	Copyright (C) よくわかる3D CAD導入ガイド All Rights Reserved.	2026-12-24
+JA-ADRISE	course	ja	CADRISE. シェル. 2021-08-19	https://adrise.jp/cadrise/manual/shell/	not stated	2026-12-24
+JA-ALUMI-MILLING	article	ja	株式会社淀川金属. アルミニウムのフライス加工で品質が変わる理由 — 切削油の役割を正しく理解する. 2026-02-05 (updated 2026-02-18)	https://alumi-milling.com/aluminum-frais-kakou-cutting-fluid-role/	© 株式会社淀川金属.	2026-12-24
+JA-AMADA	course	ja	株式会社アマダ. 板金加工の基礎講座 第8回 レーザ加工 (Part1)	https://www.sheetmetal.amada.co.jp/column/course/basis08/	not stated	2026-12-24
+JA-AMADA-2	course	ja	株式会社アマダ. 板金加工の基礎講座 | 第13回 皿もみ加工・溶接ナット他	https://www.sheetmetal.amada.co.jp/column/course/basis13/	© AMADA CO., LTD. All Rights Reserved.	2026-12-24
+JA-APPBANK	web	ja	CNC自動旋盤ナビ. 周速（切削速度）とは？意味を解説. 2026-10-19 (updated)	https://monodukuri360.appbank.net/cnc/glossary/cutting-speed/	© 2026 CNC自動旋盤ナビ	2026-12-24
+JA-ATSUITA	dictionary	ja	厚板プレス工業株式会社. 曲げ代 - 厚板プレス工業株式会社	https://atsuita.com/glossary/%E6%9B%B2%E3%81%92%E4%BB%A3/	Copyright(C)2014 Atsuita Press Industry Co.,Ltd. All Right Reserved.	2026-12-24
+JA-BIPROGY-UEL	web	ja	UEL株式会社. CAMとは？仕組み・種類・CADとの違いをわかりやすく解説｜製造業の必須技術を網羅した完全ガイド. 2025-11-21 (updated 2026-02-17)	https://www.biprogy-uel.co.jp/blog/manufacturing-industry/what-is-cam/	© 2026 UEL Corporation	2026-12-24
+JA-BROTHER	web	ja	ブラザー工業. マシニングセンタとは？ 構造・種類・メリットなどの基礎知識. 2024-02-21	https://www.brother.co.jp/product/machine/speedio-navi/articles/a0037/	not stated	2026-12-24
+JA-CAD-KENKYUJO	article	ja	キャド研. 【2026】ネスティングとは？おすすめ自動ネスティングソフトやメリットも解説. 2026/12/24	https://cad-kenkyujo.com/nest/	not stated	2026-12-24
+JA-CADJAPAN	web	ja	大塚商会. SOLIDWORKS CAMでNCプログラムを作成する方法	https://www.cadjapan.com/products/items/solidworks_cam/topics/2018/180412_nc.html	Copyright(C) OTSUKA CORPORATION All Rights Reserved.	2026-12-24
+JA-CAMCRAFT	web	ja	キャムクラフト株式会社. CAM-TOOL. 2016	http://camcraft.co.jp/cadcam/camtool/3dcam.html	Copyright 2016 CAMCRAFT Co.,Ltd.	2026-12-24
+JA-CGSYS	web	ja	C&G SYSTEMS INC.. CAM-TOOL 3DCAM/2DCAM/HOLE	https://www.cgsys.co.jp/jp/cam-tool/function_3dcam.html	© Copyright 2010- C&G SYSTEMS INC. All Rights Reserved.	2026-12-24
+JA-CGSYS-2	web	ja	C&G SYSTEMS INC.. Parts CAM	https://www.cgsys.co.jp/jp/excess/function_parts.html	© Copyright 2010- C&G SYSTEMS INC. All Rights Reserved.	2026-12-24
+JA-CGSYS-3	web	ja	C&G SYSTEMS INC.. CG CAM-TOOL 製品情報	https://www.cgsys.co.jp/jp/cg/cgct.html	© Copyright 2010- C&G SYSTEMS INC. All Rights Reserved.	2026-12-24
+JA-CITIZEN	web	ja	シチズンマシナリー株式会社. 早わかりCNC自動旋盤	https://cmj.citizen.co.jp/special/	not stated	2026-12-24
+JA-CONIC	manual	ja	株式会社コニック. ２－３）抜き加工におけるカス上がり対策 | 実践編 | テクニカルガイド	https://www.conic.co.jp/tech/punch/practice/2_3.html	not stated	2026-12-24
+JA-CUTTING-NAVI	web	ja	切削加工機メディア～切削ナビ～. NCルータの同時5軸加工・割り出し5軸加工とは. 2023-12-26	https://www.cutting-navi.com/knowledge-nc/5axis-machining.html	not stated	2026-12-24
+JA-DMGMORI	web	ja	DMG森精機. 基礎から分かる5軸加工｜DMG森精機	https://www.dmgmori.co.jp/sp/5axis/	Copyright © DMG MORI CO., LTD. All rights reserved.	2026-12-24
+JA-DOKUGAKU-JUKU	course	ja	CAD利用技術者2級 独学講座. 3次元CADの基礎知識｜2次元CAD利用技術者試験 2級の解説	https://dokugaku-juku.jp/shikaku/cad/kaisetsu/cad-3d/	© CAD利用技術者2級 独学講座	2026-12-24
+JA-FA-PARTS-MACHINING	web	ja	株式会社長津製作所. 型彫放電加工とは？原理・仕組みから特徴まで、まとめて解説！. 2020-12-03	https://fa-parts-machining.com/column029/	Copyright© 精密部品加工センター.com 2026 All Rights Reserved.	2026-12-24
+JA-FISA	dictionary	ja	フィーサ株式会社. キャビコア（キャビティとコア）	https://www.fisa.co.jp/molding_term/Cavity-Core.html	All rights reserved, Copyright © FISA Co.,Ltd.	2026-12-24
+JA-FUUGADO	web	ja	ハンドメイドな毎日. エポキシレジンの立体モールドを自作！前後分割式シリコン型の作り方を解説！. 2025-04-22	https://fuugado.com/resin-3dmold/	© 2025 ハンドメイドな毎日.	2026-12-24
+JA-GODO	web	ja	株式会社ゴードーソリューション. 2D CAM 2.5D CAM マシニング/フライス用 NAZCA5 CAM Mill	https://www.godo.co.jp/all-products/nazca5-cam-mill	Copyright © Godo Solution Inc. All rights reserved.	2026-12-24
+JA-HASEGAWA-KAKOSHO	article	ja	有限会社 長谷川加工所. 切削油剤の供給方法とは？──加工効率と工具寿命を左右する“注ぎ方”の工夫. 2025-06-02	https://hasegawa-kakosho.com/sessakuyuzai-2/	©︎ 2023 有限会社 長谷川加工所	2026-12-24
+JA-HATTA	web	ja	八田工業株式会社. ワイヤーカット放電加工・細穴放電加工│機械加工は大阪堺市の八田工業へ	https://www.hatta.co.jp/sp/machine/wire.html	not stated	2026-12-24
+JA-HEIDENHAIN-TNC7-MACHINING-CYCLES	manual	ja	HEIDENHAIN. TNC7 加工サイクルのユーザーマニュアル, 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/zyklen_bearbeitung/1358775-Y3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING	manual	ja	HEIDENHAIN. TNC7 プログラミングとテストのユーザーマニュアル, 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/bhb/1358773-Y3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+JA-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN	manual	ja	HEIDENHAIN. TNC7 setup and program run (Japanese edition), 81762x-19	https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC7/81762x-19/einrichten/1358774-Y3.pdf	no terms text found; free without login at https://content.heidenhain.de/doku/tnc_guide/html/en/index.html	2026-12-24
+JA-HEXAGON-TECHBEE	article	ja	Hexagon Manufacturing Intelligence Japan. 射出成形の概要と金型設計の重要性、および現場課題を解決する最新DX技術. 2025-07-29	https://hexagon-techbee.co.jp/archives/column/injection-molding/	© Hexagon Manufacturing Intelligence Japan	2026-12-24
+JA-INJECTION-FUCHU	article	ja	府中プラ株式会社. 射出成形部品設計者のための金型完全解説（第4回）：ゲート・ランナー・温調系. 2026-08-25 (updated)	https://injection-fuchu.com/column/1669/	©︎府中プラ株式会社	2026-12-24
+JA-INJECTION-FUCHU-2	article	ja	府中プラ株式会社. 「リブやボス周りのヒケ」がなくならない理由：設計・金型で防ぐ“局所収縮”の実践知識. 2026-01-09 (updated)	https://injection-fuchu.com/column/2073/	©︎府中プラ株式会社	2026-12-24
+JA-IPROS	web	ja	株式会社システムクリエイト. 【マルスゴ】仕上げ加工の負担を軽減する削残し加工！BobCAM. 2025-12-24	https://mono.ipros.com/product/detail/2000972259	not stated	2026-12-24
+JA-IPROS-2	web	ja	WinTool. CAM連携｜WinTool 工具管理ソフトウェア. 2025-10-01	https://mono.ipros.com/product/detail/2000385247	not stated	2026-12-24
+JA-ITMEDIA	article	ja	MONOist. 火花のエネルギーで金属を非接触加工する「放電加工」の技術. 2020-03-23	https://monoist.itmedia.co.jp/mn/articles/2003/23/news015.html	Copyright © ITmedia, Inc. All Rights Reserved.	2026-12-24
+JA-JBM	web	ja	ジェービーエムエンジニアリング株式会社. ポストプロセッサとは	https://www.jbm.co.jp/technology/library/detail/31	not stated	2026-12-24
+JA-JBM-2	web	ja	ジェービーエムエンジニアリング株式会社. ツールパスとは	https://www.jbm.co.jp/technology/library/detail/29	© JBM Engineering Corporation	2026-12-24
+JA-JBM-3	web	ja	ジェービーエムエンジニアリング株式会社. Mastercam関連製品 JBMエンジニアリングオリジナル	https://www.jbm.co.jp/products/mastercam/jbm_related/	© JBM Engineering Corporation	2026-12-24
+JA-JSPE	dictionary	ja	公益社団法人 精密工学会. ポストプロセッサ (Precipedia 設計・生産システム用語). 2016/05/10	http://precipedia.jspe.or.jp/wiki/index.php?title=%E3%83%9D%E3%82%B9%E3%83%88%E3%83%97%E3%83%AD%E3%82%BB%E3%83%83%E3%82%B5	Copyright The Japan Society for Precision Engineering, All Rights reserved	2026-12-24
+JA-JST	article	ja	公益社団法人 精密工学会. エンドミルを用いたポケット加工隅Rの高精度加工に関する一考察. 2023-03-01	https://www.jstage.jst.go.jp/article/pscjspe/2023S/0/2023S_615/_article/-char/ja/	© 2023 公益社団法人 精密工学会	2026-12-24
+JA-KAKOU-CONSUL	article	ja	加工コンサル. 金型加工と部品加工、それぞれCAMに求める機能の違いについて. 2026-03-02	https://kakou-consul.com/faq/difference-of-function-to-be-required-for-cam/	not stated	2026-12-24
+JA-KAZUBAN	web	ja	kazuban.com. リニアライゼーション・「Gコード」円弧補間を微小直線化（フリーソフト公開）. 2024-11-04, updated 2025-01-24	https://www.kazuban.com/blog/linearization/	not stated	2026-12-24
+JA-KEYENCE	web	ja	キーエンス. ヒケをすばやく正確に測定する方法 | 測定課題解決ライブラリ	https://www.keyence.co.jp/ss/products/microscope/measurement-solutions/sink-mark.jsp	Copyright © 2026 KEYENCE CORPORATION. All Rights Reserved.	2026-12-24
+JA-KEZURIBA	web	ja	ケズリバ. Gコード・Mコード一覧｜ファナック系のマシニング・旋盤	https://kezuriba.net/nc/	© 2026 ケズリバ（KEZURIBA）。	2026-12-24
+JA-KIKAI-HANBAI	article	ja	機械販売センター. NC装置の種類と違い ― FANUC・MAZATROL・OSPを比較する. 2026-08-17 (updated)	https://kikai-hanbai.com/2026/08/17/nc-controller-types-comparison/	© 2026 Ekuipp株式会社	2026-12-24
+JA-KOBE-KOSEN	course	ja	神戸市立工業高等専門学校. 立フライス盤における工作物の固定方法	http://www.kobe-kosen.ac.jp/groups/kikai/digital_manual/milling/tate-kousakubutu.html	not stated	2026-12-24
+JA-KOUSAKUKIKAISEKKEI	web	ja	エイ・テイ・シイ株式会社. 工具･ツールホルダーのQ&A Vol.4	https://www.kousakukikaisekkei.com/tech/33/	Copyright © 2020 ATC CO., LTD. All Rights Reserved.	2026-12-24
+JA-KUMAMOTO-PCT	thesis	ja	熊本県立技術短期大学校. ワイヤー放電加工による精密製品製作	https://www.kumamoto-pct.ac.jp/common/upload/freearea/4_252_up_i184imtt.pdf	not stated	2026-12-24
+JA-KYOCERA	web	ja	京セラ株式会社. インサート材種 | 機械工具 | 京セラ	https://www.kyocera.co.jp/prdct/tool/product/ceratip/ccx/	not stated	2026-12-24
+JA-KYOTO	article	ja	京都府. ワイヤ放電加工の断線防止対策について	https://www.pref.kyoto.jp/oriki/documents/kenkyuhokoku_h26_12.pdf	not stated	2026-12-24
+JA-LASER-CADCAM	dictionary	ja	LASER CAD/CAM-MAGAZINE. 用語集	https://www.laser-cadcam.com/yougo/	(C) 【PR】LASER CAD/CAM-MAGAZINE; 無断転用禁止	2026-12-24
+JA-LASER-MACHINE	article	ja	レーザー加工ブログ. CypCut「ジョイント」（マイクロジョイント）の設定方法｜切り落とした部品の跳ね上がり・ヘッド衝突を防ぐ. 2026-10-28	https://blog.laser-machine.com/daily/9214	© 2014 レーザー加工ブログ.	2026-12-24
+JA-LEFIXEA	article	ja	レフィクシア株式会社. フライス加工依頼でクランプ痕を防ぐ5つの固定方法の相談ポイント. 2026-10-18	https://lefixea.jp/mfg/articles/milling-service-request33	not stated	2026-12-24
+JA-LSV	article	ja	生産技術の森. カスプハイトとは一体なにか？具体的な計算方法を解説!. 2023-11-03	https://machining7071.lsv.jp/2023/11/03/%E3%82%AB%E3%82%B9%E3%83%97%E3%83%8F%E3%82%A4%E3%83%88%E3%81%A8%E3%81%AF%E4%B8%80%E4%BD%93%E3%81%AA%E3%81%AB%E3%81%8B%EF%BC%9F%E5%85%B7%E4%BD%93%E7%9A%84%E3%81%AA%E8%A8%88%E7%AE%97%E6%96%B9%E6%B3%95/	© 2023 生産技術の森	2026-12-24
+JA-MAKINO	web	ja	牧野フライス製作所. FFCAM2016.x – MAKINO 3D CAM System FFCAM	https://www.ffcam.makino.co.jp/products/ffcam-ja/products/vup/vup2016x/	Copyright © Makino All rights reserved.	2026-12-24
+JA-MARUSANK	web	ja	株式会社マルサン木型製作所. 湯口 - アルミ鋳物 課題解決センター	https://marusank.jp/glossary/%E6%B9%AF%E5%8F%A3/	Copyright © 株式会社マルサン木型製作所 All Rights Reserved.	2026-12-24
+JA-MAZAK	web	ja	ヤマザキマザック. 立形マシニングセンタ VCN - 製品情報	https://www.mazak.com/jp-ja/products/vcn/	Copyright (C) 2024 YAMAZAKI MAZAK CORPORATION. All Rights Reserved.	2026-12-24
+JA-MECHANICAL-ENGINEER48	web	ja	機械設計者とAI設計アドバイザーのメモ. 【保存版】ノックピン（ダウエルピン）と平行ピンの違いと使い分け｜公差と過剰拘束対策. 2019-12-08, updated 2026-11-21	https://mechanical-engineer48.com/post-3715/	© 2026 機械設計者とAI設計アドバイザーのメモ	2026-12-24
+JA-METROL	web	ja	株式会社メトロール. 工具長補正とは？Gコードの使い方・設定手順・トラブル対策まで徹底解説. 2024-08-06 (updated 2026-10-26)	https://www.metrol.co.jp/blog/2024/08/06/68437/	© METROL Inc. All Rights Reserved.	2026-12-24
+JA-MIRAIAL-TOHOKU	web	ja	株式会社ミライアル東北. 旋盤	https://miraial-tohoku.co.jp/factory/%E6%97%8B%E7%9B%A4%E5%8A%A0%E5%B7%A5/	not stated	2026-12-24
+JA-MITSU-RI	article	ja	Mitsuri Media. 金型の構造と動作を詳しく解説. 2023-10-03 (updated 2025-01-15)	https://mitsu-ri.net/articles/mold-structure	©Catallaxy,Inc.	2026-12-24
+JA-MITSUBISHIELECTRIC	web	ja	三菱電機. 数値制御装置（CNC） | 製品情報 | 三菱電機FA	https://www.mitsubishielectric.co.jp/fa/products/cnt/cnc/index.html	not stated	2026-12-24
+JA-MITSUBISHIELECTRIC-2	web	ja	三菱電機. 放電加工機(EDM) 製品特長 | 三菱電機FA	https://www.mitsubishielectric.co.jp/fa/products/mecha/edm/pmerit/index.html	not stated	2026-12-24
+JA-MITSUBISHIELECTRIC-3	course	ja	三菱電機. 3.4.2 パラメータ(軸パラメータ) / 詳細パラメータ1	https://www.mitsubishielectric.co.jp/fa/ssl/learn/el/eln/course/fa_0215/cha_3/03040204.html	not stated	2026-12-24
+JA-MITSUBISHIELECTRIC-4	web	ja	三菱電機. 数値制御装置（CNC） | 製品情報 | 三菱電機FA	https://www.mitsubishielectric.co.jp/fa/products/cnt/cnc/	not stated	2026-12-24
+JA-MIYUKI-MOLD	article	ja	株式会社三幸. アンダーカット処理とは｜スライド・傾斜・回転・無理抜き. 2026-10-09	https://www.miyuki-mold.co.jp/column/undercut/	© 2026 Miyuki inc.	2026-12-24
+JA-MMC-CARBIDE	course	ja	三菱マテリアル. 工具損傷の要因	https://www.mmc-carbide.com/permanent/courses/79/causes-of-tool-damage.html	not stated	2026-12-24
+JA-MMC-CARBIDE-2	course	ja	三菱マテリアル. エンドミル加工の特徴	https://www.mmc-carbide.com/permanent/courses/72/features-of-end-milling.html	not stated	2026-12-24
+JA-MOLD-SUPPORT	web	ja	株式会社モリヨシ技研. 射出成形金型における「食い切り」とはどのようなものですか？	https://www.mold-support.net/faq/629.html	© (株)モリヨシ技研.	2026-12-24
+JA-MONOTO	article	ja	株式会社モノト（はじめの工作機械）. NCプログラムとは？NC装置とよく使われるNCコードの種類を解説. 2025/10/15	https://monoto.co.jp/nc/	not stated	2026-12-24
+JA-MONOTO-2	web	ja	株式会社モノト. マシンバイスとは｜工作物を固定する工具. 2025-09-29	https://monoto.co.jp/glossary-machinevise-495/	© 2020–2026 Monoto Inc. All rights reserved.	2026-12-24
+JA-MONOTO-3	dictionary	ja	はじめの工作機械. ミクロジョイントとは｜板金加工で残す微細なつなぎ部分. 2025-09-29	https://monoto.co.jp/glossary-microjoint-1035/	(C) 2020- 2026 Monoto Inc. All Rights Reserved.	2026-12-24
+JA-MSGROUP	web	ja	メイクスタート株式会社. 金型のコアとキャビティの違いとは？それぞれの役割をわかりやすく解説. 2024-12-05, updated 2026-10-28	https://msgroup.co.jp/blog/mold-core-cabity/	© 2024 メイクスタート株式会社	2026-12-24
+JA-MURAKI-LTD	web	ja	株式会社ムラキ. Nine9(ナイン・ナイン) NCスポットドリル 製品情報	https://www.muraki-ltd.co.jp/tool/products/cut/spotdrill.html	Copyright© muraki co.,ltd. All Rights Reserved.	2026-12-24
+JA-MURATEC	article	ja	村田機械. 板金の展開図とは？目的・必要性・作り方の基本をわかりやすく解説	https://machinetools.muratec.net/sheetmetal/blog/33	not stated	2026-12-24
+JA-MYNAVI	article	ja	マイナビニュース TECH+. 公差って何?これだけは知っておきたい3D CAD知識(7) 3D CADで必ず遭遇する「フィーチャーベースモデリング」とは. 2016-12-07	https://news.mynavi.jp/techplus/article/3dcad_basic-7/	Copyright © Mynavi Corporation	2026-12-24
+JA-N-BANKIN	article	ja	株式会社 仁張工作所. 先を見たネスティングで歩留りを向上させる技術. 2019-12-27	https://n-bankin.jp/media/kiji.php?n=9	not stated	2026-12-24
+JA-NAGOYA-U	article	ja	名古屋大学. Z 軸送り制御による走査線ワイヤ放電加工法の開発	https://www.tech.nagoya-u.ac.jp/archive/h30/Vol14/honkou/P7.pdf	not stated	2026-12-24
+JA-NAKAMURA-TOME	article	ja	中村留精密工業株式会社. 5軸加工とは？軸が多いとどんなメリットがある？. 2025-10-16	https://www.nakamura-tome.co.jp/2022/01/26/article_00043/	not stated	2026-12-24
+JA-NAKAMURA-TOME-2	article	ja	中村留精密工業株式会社. ヘリカル補間（ヘリカル加工）プログラムの解説. 2025-10-16	https://www.nakamura-tome.co.jp/2021/08/24/article_00023/	not stated	2026-12-24
+JA-NAMU-TECHNO	web	ja	株式会社ナムテクノ. 初めての方へ｜岐阜県可児市でワイヤーカット放電加工／微細穴加工／細穴放電加工／精密金型ならナムテクノ	https://www.namu-techno.com/qa.php	©︎2025 NAMU-TECHNO	2026-12-24
+JA-NC-NET	web	ja	瑞井精工 株式会社. 特注位置決めピン JIS B1354平行ピン JIS B1355ノックピン,ダウエルピン JIS B1506針状ころ	https://ja.nc-net.or.jp/company/80885/product/detail/178830/	Copyright © NC Network Co., Ltd. All Rights Reserved. Since 1998.	2026-12-24
+JA-NC-NET-2	web	ja	株式会社イワサキ. レーザー加工のポイントを紹介 丸パイプ 切断 穴あけ	https://ja.nc-net.or.jp/company/81947/product/detail/208431/	Copyright © NC Network Co., Ltd. All Rights Reserved. Since 1998.	2026-12-24
+JA-NEJI-TRIVIA	article	ja	ねじの山崎. 皿もみ・座ぐりに雑学（第８８号）. 2016-10-01	https://neji-trivia.jp/2016/10/01/trivia88/	© YAMAZAKI CORPORATION All rights reserved.	2026-12-24
+JA-NIPPON-KOSAKU	web	ja	ニッポンのコウサク. 適切な加工を行うための切削条件とは？設定方法や注意点	https://www.nippon-kosaku.com/howto/condition.html	Copyright (C) ニッポンのコウサク All Rights Reserved.	2026-12-24
+JA-NS-TOOL	web	ja	日進工具株式会社. 銅電極加工用ロングネックエンドミル	https://www.ns-tool.com/ja/download/ebook/copper/9/	not stated	2026-12-24
+JA-NS-TOOL-2	web	ja	日進工具株式会社. 総合カタログVol.21	https://www.ns-tool.com/ja/download/ebook/CATALOG_Vol21_2404/872/	not stated	2026-12-24
+JA-OFFICIAL-GICHU	web	ja	岐鋳. 鋳造に用いられる中子とは？鋳造に必要な中子の製造方法	https://official-gichu.com/column/manufacturing-casting-core/	Copyright © 2021	2026-12-24
+JA-OGIC-LATHE	article	ja	自動旋盤加工 コストダウンセンター.com. 旋盤加工とフライス加工の違いとは？	https://ogic-lathe.com/tec-column/4/	Copyright © 2021 Ogic.co.,ltd. All rights reserved.	2026-12-24
+JA-ONSHAPE	manual	ja	Onshape. CAM Studio (ヘルプ)	https://cad.onshape.com/help/ja_JP/Content/CAMStudio/cam_studios.htm	not stated	2026-12-24
+JA-ONSHAPE-2	manual	ja	Onshape. シェル (ヘルプ). 2026-12-14	https://cad.onshape.com/help/ja_JP/Content/PartStudio/shell.htm	not stated	2026-12-24
+JA-ORIST	article	ja	大阪産業技術研究所. 金型製作における放電加工面のトラブル事例とその対策 (Technical Sheet No. 98018). 1998-10-14	https://orist.jp/technicalsheet/98018.pdf	not stated	2026-12-24
+JA-OTSUKA-SHOKAI	course	ja	大塚商会. 「ソリッド」と「サーフェス」を理解する【モデリング手法／第2回】. 2018-03-06	https://mypage.otsuka-shokai.co.jp/contents/business-oyakudachi/cad-lecture/2018/03.html	Copyright(C) OTSUKA CORPORATION All Rights Reserved.	2026-12-24
+JA-OTSUKA-SHOKAI-2	course	ja	大塚商会. 「フィーチャーの履歴」を理解する【モデリング手法／第3回】. 2018-05-08	https://mypage.otsuka-shokai.co.jp/contents/business-oyakudachi/cad-lecture/2018/05.html	Copyright(C) OTSUKA CORPORATION All Rights Reserved.	2026-12-24
+JA-PLABASE	article	ja	PlaBase. 【肉厚】量産のための製品設計その2：射出成形の基本（２）. 2018-06-13	https://plabase.com/news/681	©2017 PlaBase	2026-12-24
+JA-PROTEG	web	ja	プロテグ日本の製造業. 旋盤加工とは	https://proteg.jp/metalworking/lathe-processing/	Copyright © 2022-2026 プロテグ日本の製造業 All Rights Reserved.	2026-12-24
+JA-PURA-KK	web	ja	北野化成. 成形金型構造	https://pura-kk.com/kanagatac/	not stated	2026-12-24
+JA-ROBOIN-FA	article	ja	製造DXドットコム. 板金の展開長はどう計算する？曲げR・K係数・最小曲げ半径の基本と図面指示の注意点を図解で解説【2026年版】. 2026-08-11 (updated 2026-09-11)	https://roboin-fa.com/2026/08/11/sheet-metal-bend-allowance-flat-pattern-k-factor-guide-2026/	© 2026 株式会社New Innovations All Rights Reserved.	2026-12-24
+JA-S-PROJECTS	web	ja	NCプログラム基礎知識. NCプログラムの基本は軸移動【初めてのNCプログラミング】	https://nc-program.s-projects.net/column/n14.html	Copyright (C) ＮＣプログラム基礎知識 All Rights Reserved.	2026-12-24
+JA-SAIKENMA	web	ja	株式会社宮本製作所. 【加工シーン別】エンドミルの2枚刃と4枚刃の使い分けについて解説！	https://saikenma.com/service/service-1637/	COPYRIGHT© miyamoto seisakusyo. ALL RIGHTS RESERVED.	2026-12-24
+JA-SAITAMA-U	course	ja	埼玉大学 機械工作実習. 令和元年度 機械工作実習 マシニングセンタ 使用マニュアル. 2019 (令和元年度)	https://jisshu.mech.saitama-u.ac.jp/jisshu/pdf/MC2019M.pdf	not stated	2026-12-24
+JA-SAKUSAKUEC	web	ja	さくさく株式会社. エンドミルの使い方は？種類別の使い方やアップカットとダウンカットの違いなどを解説	https://sakusakuec.com/shop/pg/1endmill01/	Copyright © SAKUSAKU Co., Ltd. All rights reserved.	2026-12-24
+JA-SANWAKEIGOUKIN	article	ja	株式会社 三和軽合金製作所. アルミ鋳物の基礎知識⑦ 砂型鋳造方案の名称と役割を解説. 2021-05-29 (updated 2025-10-13)	https://sanwakeigoukin.co.jp/aluminum_news/sand_casting_method_role/	©2020-2025 株式会社 三和軽合金製作所	2026-12-24
+JA-SEIBUSHOKO	article	ja	西部商工株式会社. 切削負荷のモニタリングによる切削時間短縮と生産性向上のメカニズム. 2024-09-25	https://seibushoko.com/solution/3267/	not stated	2026-12-24
+JA-SHARINGFACTORY	article	ja	Sharing FACTORY. 旋盤チップとは？型番の読み方・種類・選び方を解説. 2026-08-15	https://sharingfactory.jp/2026/08/15/senbanchip/	© 2026 Sharing FACTORY	2026-12-24
+JA-SHARINGFACTORY-2	article	ja	Sharing FACTORY. 旋盤加工とは？加工の種類・手順・メリットをわかりやすく解説. 2026-05-03	https://sharingfactory.jp/2026/05/03/senbankakou/	© 2026 Sharing FACTORY	2026-12-24
+JA-SHIBAURA-MACHINE	dictionary	ja	芝浦機械株式会社. 固定サイクル	https://www.shibaura-machine.co.jp/jp/product/machinetool/glossary/ichiran/026_1.html	not stated	2026-12-24
+JA-SHIBAURA-MACHINE-2	dictionary	ja	芝浦機械株式会社. 射出成形機 用語の解説	https://www.shibaura-machine.co.jp/jp/product/shashutsu/glossary/	© SHIBAURA MACHINE CO., LTD. All Rights Reserved.	2026-12-24
+JA-SHIBAURA-MACHINE-3	dictionary	ja	芝浦機械株式会社. G02/G03	https://www.shibaura-machine.co.jp/jp/product/machinetool/glossary/ichiran/142.html	© SHIBAURA MACHINE CO., LTD. All Rights Reserved.	2026-12-24
+JA-SHOKUNIN-TENSHOKU	web	ja	キカイネット. 旋盤での内径加工の方法、ポイントを現役旋盤工が解説！！. 2022-07-02 (updated 2026-09-25)	https://shokunin-tenshoku.com/8202	© 2019 キカイネット.	2026-12-24
+JA-SODICK	web	ja	ソディック. 放電加工の原理と電極無消耗回路	https://www.sodick.co.jp/st/tech/principle.html	Copyright © sodick All rights reserved	2026-12-24
+JA-SURFENG	article	ja	株式会社サーフ・エンジニアリング. 旋盤の切削速度とは｜回転数の計算式と材質別の目安. 2026-10-14	https://surfeng.co.jp/archives/23165	Surf Engineering Co.Ltd. All rights reserved.	2026-12-24
+JA-SYSTEMCREATE-INC	web	ja	株式会社システムクリエイト. 「境界」機能で、3D仕上げパスを明確に当てて"表面品質"を追求！	https://systemcreate-inc.co.jp/marusugo/marusugo_bob_3axisrealm	Copyright(C) 2000 - 2026 Systemcreate Co., Ltd. All Rights Reserved.	2026-12-24
+JA-TAIYOPARTS	article	ja	太陽パーツ株式会社. アンダーカット処理の種類～外側スライドコア方式～. 2012-09-11 (updated 2020-07-09)	https://www.taiyoparts.co.jp/blog/1035/	Copyright © TAIYOPARTS CO., Ltd.	2026-12-24
+JA-TAKAHASI-K	article	ja	金属塑性加工.com. 板金加工：レーザタレパン複合機について	https://takahasi-k.jp/archives/7298	Copyright©2020-2024 金属塑性加工.com All Rights Reserved.	2026-12-24
+JA-TAKAMAZ	article	ja	高松機械工業. NC旋盤とは？汎用旋盤やマシニングセンタとの違いについて解説！. 2023.02.02	https://www.takamaz.co.jp/column/6369/	not stated	2026-12-24
+JA-TOOLREMAKE	web	ja	ツールリメイク. こんなにもあるの？エンドミルの種類と使い分けを再研磨屋が解説. 2022-04-11	https://toolremake.com/type-of-end-mills/	© 2026 切削工具の再研磨・製作・レンタルはツールリメイク	2026-12-24
+JA-TUNGALOY	web	ja	株式会社タンガロイ. 旋削ねじ切りの加工方法	https://tungaloy.com/jp/technical-knowledge/threading/guide-turning_machining-way/	not stated	2026-12-24
+JA-TUNGALOY-2	article	ja	株式会社タンガロイ. ヘリカル加工で、もう迷わない！工具選定・ランピング角計算・加工条件の決め方を詳しく解説	https://tungaloy.com/jp/technical-knowledge/tips_helical-milling/	not stated	2026-12-24
+JA-ULTRAPRECISION-NANOMACHINING-CENTER	article	ja	株式会社木村製作所. カスプハイト（スキャロップハイト）とは？表面粗さを向上するための超精密加工について解説！. 2023/6/2	https://ultraprecision-nanomachining-center.com/column/%E3%82%AB%E3%82%B9%E3%83%97%E3%83%8F%E3%82%A4%E3%83%88%EF%BC%88%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%AD%E3%83%83%E3%83%97%E3%83%8F%E3%82%A4%E3%83%88%EF%BC%89%E3%81%A8%E3%81%AF%EF%BC%9F%E8%A1%A8%E9%9D%A2	not stated	2026-12-24
+JA-YAMAZEN	article	ja	山善. 切削条件の決め方｜4要素の基本と現場での調整手順. 2026-06-04	https://monoken.yamazen.co.jp/blog/articles/milling-machine/cutting-conditions	Copyright (c) YAMAZEN CORPORATION. ALL RIGHTS RESERVED.	2026-12-24
+JA-YZPHOUSE	web	ja	YZPハウス. フィギュア複製を徹底解説！シリコンを使ってレジンを流す型を作ってみよう！	https://yzphouse.com/hukusei-silicone/	© 2026 YZPハウス All rights reserved.	2026-12-24
+JA-ZWSOFT	web	ja	ZWSOFT Japan株式会社. 3Dモデリングの種類と手法を解説｜ソリッド・サーフェス・パラメトリック・ダイレクト	https://www.zwsoft.co.jp/blog/3d-modeling-types/	©2026 ZWSOFT CO., LTD.（Guangzhou）	2026-12-24

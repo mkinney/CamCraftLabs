@@ -587,6 +587,8 @@ jobs:
         run: node --test crates/machinability-web/web/view.test.mjs
       - name: Test the wheel, drag and pinch of the 3D view and its full screen (CamCraftLabs#382)
         run: node --test crates/machinability-web/web/gestures.test.mjs
+      - name: Test the start of a browser that is slow to come up (CamCraftLabs#1308)
+        run: node --test crates/machinability-web/web/browser-session.test.mjs
       - name: Test the envelope drawing (rows, costly colour, bar geometry)
         run: node --test crates/machinability-web/web/envelope.test.mjs
       - name: Test the machine picker and the view boxes (CamCraftLabs#276)

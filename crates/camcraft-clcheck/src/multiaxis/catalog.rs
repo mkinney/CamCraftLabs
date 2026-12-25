@@ -82,19 +82,25 @@ impl Catalog {
     }
 }
 
-/// Runs one catalog case from the CamCraft checkout at `root`.
+/// Runs one catalog case from the CamCraft checkout at `root`. When the reader
+/// refuses a line, the moves before it are checked and `Output::refused` says
+/// why the rest is not.
 pub fn run(root: &Path, c: &Case) -> Result<Output, Error> {
     let nc = read(&root.join(&c.nc))?;
-    run_with(root, c, &nc)
+    run_until(root, c, &nc)
 }
 
 /// Runs the catalog case `c` against the program text `nc` (the case's own
 /// files otherwise, from `root`): the seeded faults of the tests change only
-/// the program.
+/// the program. A program with a refused line is an error.
 pub fn run_with(root: &Path, c: &Case, nc: &str) -> Result<Output, Error> {
+    run_until(root, c, nc)?.whole()
+}
+
+fn run_until(root: &Path, c: &Case, nc: &str) -> Result<Output, Error> {
     c.tolerance.validate()?;
     let kin = Kinematics::from_mch_with_rtcp(&read(&root.join(&c.machine))?, c.rtcp)?;
-    let waypoints = program::read(nc, &kin)?;
+    let (waypoints, refused) = program::read_until(nc, &kin);
     let proj = read(&root.join(&c.camproj))?;
     let mut tool = Assembly::new(&project::tool(&proj, &c.tool)?)?;
     if let Some((d, l)) = project::spindle(&proj)? {
@@ -128,6 +134,7 @@ pub fn run_with(root: &Path, c: &Case, nc: &str) -> Result<Output, Error> {
     };
     let mut out = check::run(&waypoints, &kin, &tool, &scene, &tol, &lim)?;
     out.stats.coarsened = coarsened;
+    out.refused = refused.map(|e| e.to_string());
     if out.stats.poses != check::count(&waypoints, &lim) {
         return Err(Error::Case(format!(
             "case {}: the sampler made {} poses, the count said {}",

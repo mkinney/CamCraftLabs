@@ -26,6 +26,11 @@
     {
       "fix": "Plan a second process where milling does not reach the finish: honing or roller burnishing for bores, grinding or lapping for flat faces, chosen for the material.",
       "trade_off": "Another machine or a finishing shop, more handling and a higher cost; roller burnishing needs a ductile metal."
+    },
+    {
+      "fix": "Will the part be sandblasted? Then the finest passes are not needed.",
+      "trade_off": "Not for faces that must fit or seal.",
+      "when": "not_a_bore"
     }
   ],
   "seeded_by": "finish.rs"

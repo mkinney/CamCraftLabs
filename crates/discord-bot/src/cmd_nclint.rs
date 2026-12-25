@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use nc_lint::{RuleSet, lint};
+use nc_lint::{RuleSet, lint_report};
 use serde_json::Value;
 
 use crate::Route;
@@ -105,13 +105,18 @@ pub fn run(
     } else {
         at.name
     };
-    let mut shared: Vec<_> = lint(&text, set)
-        .iter()
-        .map(|f| f.to_shared(&name))
-        .collect();
+    let report = lint_report(&text, set);
+    let mut shared: Vec<_> = report.findings.iter().map(|f| f.to_shared(&name)).collect();
     shared.sort_by_key(|f| f.severity);
-    let total = shared.len();
-    let head = if total == 0 {
+    let (total, holes) = (shared.len(), report.unchecked.len());
+    shared.extend(report.unchecked.iter().map(|u| u.to_shared(&name)));
+    let head = if holes > 0 {
+        format!(
+            "`{name}` on **{}**: {total} finding(s), and {holes} part(s) of the program **not checked**: \
+             read those by hand.\n",
+            set.title
+        )
+    } else if total == 0 {
         format!(
             "`{name}` on **{}**: no findings from {} rules. That is not a proof that the program is safe.\n",
             set.title,

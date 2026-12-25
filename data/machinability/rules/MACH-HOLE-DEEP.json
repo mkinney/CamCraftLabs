@@ -22,6 +22,10 @@
     {
       "fix": "Use a gun drill or a deep-hole drill.",
       "trade_off": "A special machine or a sub-contractor."
+    },
+    {
+      "fix": "With a plain twist drill, pull out often to clear the chips.",
+      "trade_off": "A longer cycle."
     }
   ]
 }

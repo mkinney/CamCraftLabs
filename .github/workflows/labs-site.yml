@@ -177,7 +177,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT == 'on'
     runs-on: ubuntu-latest
     environment: labs-site
-    timeout-minutes: 15
+    timeout-minutes: 25 # room for the new tries of both uploads when ssh fails (CamCraftLabs#1280)
     permissions:
       contents: read
     env:
@@ -209,19 +209,26 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
       # A failed pass is checked once more after 30 s, so a brief 5xx or network error does not
-      # start the way back (review of PR #406).
+      # start the way back (review of PR #406). Exit code 3: the old host gave this runner no answer
+      # at all. That says nothing about the rule, so the redirect stays and the job is red
+      # (CamCraftLabs#1301). Any other failure, also one of the check itself, starts the way back.
       - name: Every old address answers 301 to the same path on labs.craftydevs.org
-        run: python3 -I scripts/site/redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS
-      # The way back: the redirect went up but the old addresses do not answer 301 as they should
+        id: moved
+        run: |
+          code=0
+          python3 -I scripts/site/redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+      # The way back: the redirect went up but an old address gave a wrong HTTP answer
       # (for example the host refuses the rule and answers 500). The cache rules go back, so the old
       # addresses serve the old site again (its files are still there: nothing is ever deleted), and
       # the job stays red. docs/site-deploy.md, "Undo the redirect".
       - name: The check failed after the upload, so the cache rules go back (the labs folder's .htaccess)
-        if: failure() && steps.upload.outcome == 'success'
+        if: failure() && steps.upload.outcome == 'success' && steps.moved.outputs.code != '3'
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
@@ -233,11 +240,11 @@ jobs:
           trap 'rm -f "$key" "$known"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           printf '%s\n' "$KNOWN_HOSTS" > "$known"
-          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules
       - name: After the way back, every old address serves its page again
-        if: failure() && steps.upload.outcome == 'success'
+        if: failure() && steps.upload.outcome == 'success' && steps.moved.outputs.code != '3'
         run: python3 -I scripts/site/redirect_check.py restored "$SITE_URL" $PATHS
   pages:
     # CamCraftLabs#338, #860: the Labs site on Cloudflare Pages. A push to main that changes the
@@ -251,7 +258,7 @@ jobs:
     # `labs-pages` of the `site` job. scripts/workflows/pr_secrets.py holds this `if:` and environment.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # room above a normal run; the site grows with each docs language (CamCraftLabs#1276)
     permissions:
       contents: read
       issues: read # the site build reads issue and pull request data with gh (read only)

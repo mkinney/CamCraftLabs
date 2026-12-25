@@ -49,10 +49,15 @@ pub fn plain(f: &Failure) -> Plain {
             tf("failure.permission", &[("reason", r)]),
             "failure.permission.todo",
         ),
-        Failure::CommandFailed { command, reason } if command == "file.export_step" => (
-            tf("failure.export", &[("reason", reason)]),
-            "failure.export.todo",
-        ),
+        // `file.export` when the design holds fixture bodies (CamCraftLabs#1250).
+        Failure::CommandFailed { command, reason }
+            if command == "file.export_step" || command == "file.export" =>
+        {
+            (
+                tf("failure.export", &[("reason", reason)]),
+                "failure.export.todo",
+            )
+        }
         Failure::CommandFailed { command, reason } => (
             tf(
                 "failure.command",

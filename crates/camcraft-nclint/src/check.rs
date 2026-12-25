@@ -2,10 +2,13 @@
 //! block, with the modal state of RS-274 / ISO 6983 mill controls.
 
 use crate::advice::Advice;
+use crate::check_codes::measure;
+pub(crate) use crate::check_codes::show;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, codes};
 use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
 use crate::trigger::{superseded, triggered};
+use crate::unread::{LintReport, unchecked};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,8 +32,14 @@ pub struct Finding {
     pub advice: Advice,
 }
 
-/// Lints a program's text with a rule set.
+/// Lints a program's text with a rule set. The findings only: [`lint_report`] also says what was
+/// not checked.
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
+    lint_report(text, set).findings
+}
+
+/// Lints a program's text with a rule set, and lists what the rules did not check.
+pub fn lint_report(text: &str, set: &RuleSet) -> LintReport {
     let mut modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
     let mut out = Vec::new();
     let blocks = match set.dialect {
@@ -54,6 +63,9 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             }
         }
         if block.is_macro {
+            if set.dialect == Dialect::WordAddress {
+                modal.follow(block, &set.keywords);
+            }
             continue;
         }
         for rule in &set.rules {
@@ -89,7 +101,11 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             push(&mut out, rule, &last, msg);
         }
     }
-    out
+    let format_rule = |r: &Rule| matches!(r.check, Check::WordFormat {});
+    LintReport {
+        unchecked: unchecked(text, &blocks, set.rules.iter().any(format_rule)),
+        findings: out,
+    }
 }
 
 /// Checks that look at the state before the block.
@@ -104,7 +120,7 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             comp_change,
         } => {
             let mut list = codes(c);
-            list.retain(|&c| !*plane_change || c != modal.active_plane(*start_plane));
+            list.retain(|&c| !*plane_change || modal.changes_plane(c, *start_plane));
             list.retain(|&c| !*comp_change || modal.changes_comp(c));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
@@ -137,41 +153,6 @@ fn push(out: &mut Vec<Finding>, rule: &Rule, block: &Block, message: String) {
     });
 }
 
-/// The measured value and the limit of a check that compares a number.
-fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
-    match check {
-        Check::WordRange { word, min, max, .. } => {
-            let w = block.word(*word)?;
-            Some((w.raw.clone(), format!("{min}..{max}")))
-        }
-        Check::MaxPerBlock { letter, max } => {
-            let n = block.words.iter().filter(|w| w.letter == *letter).count();
-            Some((format!("{n} {letter} words"), format!("at most {max}")))
-        }
-        Check::ParamRange {
-            letter,
-            param,
-            min,
-            max,
-        } => {
-            let w = block
-                .words
-                .iter()
-                .find(|w| w.letter == *letter && w.param == Some(*param))?;
-            Some((w.raw.clone(), format!("{min}..{max}")))
-        }
-        _ => None,
-    }
-}
-
-pub(crate) fn show(c: Code) -> String {
-    if c.1 % 10 == 0 {
-        format!("{}{:02}", c.0, c.1 / 10)
-    } else {
-        format!("{}{:02}.{}", c.0, c.1 / 10, c.1 % 10)
-    }
-}
-
 /// A code of `list` in a forbidden state: on before the block, or (`same_block`, true) set in it.
 fn forbidden_now(
     block: &Block,
@@ -187,7 +168,7 @@ fn forbidden_now(
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time && !has(940) && !has(950),
         State::ConstantSurfaceSpeed => modal.css && !has(970),
-        State::NotXyPlane => modal.plane != 170 && !has(170) && !has(180) && !has(190),
+        State::NotXyPlane => modal.off_xy() && !has(170) && !has(180) && !has(190),
     };
     if before {
         return list
@@ -225,7 +206,7 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
         State::ConstantSurfaceSpeed => modal.css,
-        State::NotXyPlane => modal.plane != 170,
+        State::NotXyPlane => modal.off_xy(),
     }
 }
 
@@ -352,7 +333,8 @@ fn check_after(
         }
         Check::FullCircleR {} => {
             let s = step?;
-            if !matches!(s.kind, MoveKind::Arc { .. }) || s.radius.is_none() {
+            let arc = matches!(s.kind, MoveKind::Arc { .. }) && !modal.unknown.plane;
+            if !arc || s.radius.is_none() {
                 return None;
             }
             let (a, b) = s.plane_axes();

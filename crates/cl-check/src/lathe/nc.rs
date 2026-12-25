@@ -8,6 +8,9 @@
 //! ISO 6983 (RS-274) word format and the G-code table of the Fanuc-style
 //! lathe post in the catalog programs.
 
+use camcraft_clcheck::error::Error;
+use camcraft_clcheck::guard::{self, Guard};
+
 use super::tool::P2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,15 +107,45 @@ fn words(code: &str, line: usize) -> Result<Vec<(char, f64)>, String> {
     Ok(out)
 }
 
+/// The other G codes of the lathe programs that change no path here, in
+/// tenths: plane G18, G21, cancels, work offsets, feed and spindle modes. The
+/// case is in mm, so G20 is refused.
+const READ: [i64; 18] = [
+    180, 210, 400, 500, 540, 550, 560, 570, 580, 590, 610, 640, 690, 800, 960, 970, 980, 990,
+];
+
+/// `O1234`, with nothing after it.
+fn program_number(code: &str) -> bool {
+    let number = code.strip_prefix(['O', 'o']);
+    number.is_some_and(|n| n.chars().all(|c| c.is_ascii_digit()))
+}
+
 /// `diameter`: X words are diameters (the lathe posts of the catalog).
 pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
-    let mut ops: Vec<Op> = Vec::new();
+    match read_until(text, diameter) {
+        (ops, None) => Ok(ops),
+        (_, Some(refused)) => Err(refused),
+    }
+}
+
+/// Like [`read`], up to the line that is refused, if there is one, with why
+/// that line is: the moves before it can still be checked.
+pub fn read_until(text: &str, diameter: bool) -> (Vec<Op>, Option<String>) {
+    let mut ops = Vec::new();
+    let refused = follow(text, diameter, &mut ops).err();
+    (ops, refused)
+}
+
+fn follow(text: &str, diameter: bool, ops: &mut Vec<Op>) -> Result<(), String> {
+    let mut guard = Guard::lathe();
     // The tip position (X as radius, Z); None after the start or after G28.
     let (mut r, mut z): (Option<f64>, Option<f64>) = (None, None);
     let mut modal: Option<Kind> = None;
     let scale = if diameter { 0.5 } else { 1.0 };
     for (n, raw) in text.lines().enumerate() {
         let line = n + 1;
+        let at = |e: Error| format!("line {line}: {e}");
+        guard::line_end(raw).map_err(at)?;
         let (code, notes) = split_comments(raw);
         for c in &notes {
             if let Some((name, kind)) = operation_comment(c) {
@@ -128,10 +161,13 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
             }
         }
         let code = code.trim();
-        if code.is_empty() || code == "%" || code.starts_with(['O', 'o']) && !code.contains(' ') {
+        if code.is_empty() || code == "%" || program_number(code) {
             continue;
         }
         let w = words(code, line)?;
+        if !guard.block(&w).map_err(at)? {
+            continue;
+        }
         let mut target: (Option<f64>, Option<f64>) = (None, None);
         let (mut home, mut thread) = (false, false);
         for &(l, v) in &w {
@@ -179,6 +215,9 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
                     // case names the whole word, so keep it whole.
                     op.tool = Some(t as u32);
                 }
+                ('G', g) if !guard::tenths(g).is_some_and(|t| READ.contains(&t)) => {
+                    return Err(at(guard::unread(g)));
+                }
                 _ => {}
             }
         }
@@ -189,11 +228,19 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
                 "line {line}: G50 with X or Z presets the position; not supported"
             ));
         }
+        // G28 and G30 have words of their own; G53 names a place. A threading
+        // move is marked, not followed.
+        let moves = target.0.is_some() || target.1.is_some();
+        if !(thread && moves) && (!home || w.contains(&('G', 53.0))) {
+            guard
+                .words(&w, &['X', 'Z'], false, moves && !home)
+                .map_err(at)?;
+        }
         if home {
             (r, z, modal) = (None, None, None);
             continue;
         }
-        if target.0.is_none() && target.1.is_none() {
+        if !moves {
             continue;
         }
         let Some(op) = ops.last_mut() else {
@@ -233,7 +280,7 @@ pub fn read(text: &str, diameter: bool) -> Result<Vec<Op>, String> {
         });
         (r, z) = (Some(to[0]), Some(to[1]));
     }
-    Ok(ops)
+    Ok(())
 }
 
 #[cfg(test)]

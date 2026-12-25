@@ -166,11 +166,16 @@ pub fn json_setup(
         .moves
         .iter()
         .zip(&ct.move_s)
-        .map(|(m, t)| {
+        .enumerate()
+        .map(|(i, (m, t))| {
             json!({
                 "line": m.line,
                 "kind": kind_word(m.kind),
-                "units": if m.inch { "inch" } else { "mm" },
+                "units": match (i < run.moves_without_units, m.inch) {
+                    (true, _) => "not set",
+                    (false, true) => "inch",
+                    (false, false) => "mm",
+                },
                 "start": m.start,
                 "end": m.end,
                 "feed": m.feed,
@@ -194,6 +199,9 @@ pub fn json_setup(
         "outcome": outcome_word(run.outcome),
         "not_simulated": run.not_simulated.as_ref()
             .map(|(line, why)| json!({"line": line, "reason": why})),
+        "not_checked": run.not_checked.iter()
+            .map(|(line, why)| json!({"line": line, "reason": why}))
+            .collect::<Vec<_>>(),
         "moves": run.moves.len(),
         "path": path,
         "cycle_time": {

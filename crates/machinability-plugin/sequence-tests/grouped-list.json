@@ -11,7 +11,8 @@
      "expect": {"only": "MACH-THIN-WALL", "open": null, "fix_area": [
        "Thin wall or floor has no automatic fix. Suggested changes:",
        "- Make the wall thicker, or lower, or add a rib that supports it.",
-       "- Cut the wall last, in light finishing passes, with support (a fixture or wax)."]}},
+       "- Cut the wall last, in light finishing passes, with support (a fixture or wax).",
+       "- Use a small end mill, not a big face mill, and leave some stock at the bottom until the last pass."]}},
     {"entry": "fix-row", "params": {"panel": "machinability", "event": "press"},
      "expect": {"applied": false, "corners": 0}},
     {"entry": "show-all", "params": {"panel": "machinability", "event": "press"},
