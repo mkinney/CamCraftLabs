@@ -26,6 +26,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
+import docs_moved as dm  # noqa: E402
 import glossary_data as gd  # noqa: E402
 import sitelib as sl  # noqa: E402
 import suggest  # noqa: E402
@@ -138,7 +139,8 @@ def targets(out: Path) -> list[tuple[Path, str, str]]:
         parts = here.split("/")
         if here in OVERVIEWS or here == f"{dl.SITE}/guide":
             found.append((f, here, ""))
-        elif len(parts) > 2 and parts[2] in dl.LANGS:
+        elif len(parts) > 2 and parts[2] in dl.LANGS and not (
+                here.startswith(dm.OLD + "/") and dm.target(f.read_text(encoding="utf-8"))):  # an old address goes on
             found.append((f, here, parts[2]))
     return found
 
@@ -148,7 +150,8 @@ def add_links(out: Path, langs) -> int:
     for f, here, lang in done:
         text = f.read_text(encoding="utf-8")
         nav = SWITCH.search(text) or CRUMBS.search(text)
-        at = nav.end() if lang and nav else text.rfind(FOOT)
+        others = dl.OTHERS.search(text)  # a start page: above the banner in the other languages
+        at = nav.end() if lang and nav else others.start() if others else text.rfind(FOOT)
         if at < 0 or LINK in text:
             raise dl.DocsError(f"{here}: no place for the link to the glossary, or it has one already")
         added = link(here, lang, langs) + (f"\n{suggest.button(here, lang)}" if lang else "")

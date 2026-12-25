@@ -1,6 +1,6 @@
 // The translated docs on a phone, with scripts off (CamCraftLabs#1108): no sideways scrolling, the language switch and
 // "Report a wrong translation" can be seen and tapped, and a copied text has no flag in it. CI runs it after the site
-// build and uploads the pictures.
+// build and uploads the pictures. The start pages and the old addresses of the pilot: docs-start-look.mjs (#1336).
 // Original code over headless Chrome's DevTools protocol; no npm packages: Node 22+.
 //
 // Usage: node scripts/site/docs-phone-test.mjs <site-dir> <picture-dir> [--chrome <path>]
@@ -10,6 +10,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { close, connect, findChrome, launch, sleep } from "../../crates/machinability-web/web/chrome.mjs";
+import { startPages } from "./docs-start-look.mjs";
 
 const WIDTH = 360;
 const TAP = 24; // CSS px: the smallest target of WCAG 2.2, success criterion 2.5.8
@@ -20,8 +21,6 @@ const PAGES = {
   "docs/guide/ja/site/guide/set-up/tools/": true,
   "docs/guide/zh-CN/user-guide/work-origin/": true,
   "docs/guide/he/user-guide/work-origin/": true, // right to left, and today with the note on shop terms (#1223)
-  "docs/guide/": false,
-  "docs/camcraft/de/work-origin/": true,
   "docs/solidcraft/fr/guide/parameters/": true,
   "docs/review/": false,
 };
@@ -96,24 +95,39 @@ async function main(argv) {
     const loads = [];
     api.on((m) => m.method === "Page.loadEventFired" && loads.shift()?.());
     await api.send("Page.enable");
-    await api.send("Emulation.setScriptExecutionDisabled", { value: true });
-    await api.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 740, deviceScaleFactor: 2, mobile: true });
-    for (const [path, translated] of Object.entries(PAGES)) {
+    const scripts = (on) => api.send("Emulation.setScriptExecutionDisabled", { value: !on });
+    const size = (width, height) =>
+      api.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: width > WIDTH ? 1 : 2, mobile: width <= WIDTH });
+    const open = async (path) => {
       const loaded = new Promise((ok) => loads.push(ok));
       await api.send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/${path}` });
       await Promise.race([loaded, sleep(15_000)]);
-      const { result, exceptionDetails } = await api.send("Runtime.evaluate", { expression: `(${look})()`, returnByValue: true });
-      const clip = { x: 0, y: 0, width: WIDTH, height: 2200, scale: 1 };
+    };
+    const run = async (f, ...args) => {
+      const expression = `(${f})(${args.map((a) => JSON.stringify(a)).join(", ")})`;
+      const { result, exceptionDetails } = await api.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+      assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
+      return result.value;
+    };
+    const picture = async (name, width, height, y = 0) => {
+      const clip = { x: 0, y, width, height, scale: 1 };
       const shot = await api.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip });
-      await writeFile(join(out, `${path.replaceAll("/", "-")}phone.png`), Buffer.from(shot.data, "base64"));
+      await writeFile(join(out, `${name}.png`), Buffer.from(shot.data, "base64"));
+    };
+    await scripts(false);
+    await size(WIDTH, 740);
+    for (const [path, translated] of Object.entries(PAGES)) {
       try {
-        assert.ok(!exceptionDetails, `${path}: ${exceptionDetails?.exception?.description}`);
-        judge(path, result.value, translated);
-        console.log(`docs-phone: ${path} ok (${result.value.wide} px wide, ${result.value.flags.length} flags in the text)`);
+        await open(path);
+        const seen = await run(look);
+        await picture(`${path.replaceAll("/", "-")}phone`, WIDTH, 2200);
+        judge(path, seen, translated);
+        console.log(`docs-phone: ${path} ok (${seen.wide} px wide, ${seen.flags.length} flags in the text)`);
       } catch (e) {
-        failed.push(e.message);
+        failed.push(`${path}: ${e.message}`);
       }
     }
+    failed.push(...(await startPages({ api, open, run, picture, size, scripts })));
     ws.close();
   } finally {
     await close(browser);

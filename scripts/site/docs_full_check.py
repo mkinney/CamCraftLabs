@@ -12,7 +12,8 @@ page) and the CamCraft commit it was translated from; previous and next; and bot
 page and language; the language switch and the links "Report a wrong translation" (CamCraftLabs#1108), each for this
 page and language and with nothing else in it; one title (`<h1>`), not two; and no Markdown or HTML mark that is shown to the reader as text
 (`**`, `<div>`, `<!--`), outside code. A translated page and the contents of a language have the note on shop terms with
-no source when the glossary says so (docs_terms.py), and only then. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
+no source when the glossary says so (docs_terms.py), and only then. Each page of the CamCraft pilot that the
+guide has too goes on to it. Exit 0 when all pass (or there is no guide), 1 otherwise, 2 for
 bad arguments.
 """
 
@@ -30,6 +31,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_check as dc  # noqa: E402
 import docs_full_lib as fl  # noqa: E402
 import docs_lib as dl  # noqa: E402
+import docs_moved as dm  # noqa: E402
 import docs_terms as dt  # noqa: E402
 
 CONTENTS = re.compile(r"docs/guide/([^/]+)/index\.html")
@@ -90,7 +92,19 @@ def check(out: Path) -> list[str]:
     folder = out / fl.SITE
     if not folder.is_dir():
         return []
-    return [e for page in sorted(folder.rglob("index.html")) for e in check_page(out, page)]
+    return [e for page in sorted(folder.rglob("index.html")) for e in check_page(out, page)] + check_moved(out)
+
+
+def check_moved(out: Path) -> list[str]:
+    """Each page of the pilot that the guide has too sends the browser on to the page of the guide (CamCraftLabs#1336)."""
+    errs = []
+    for old in sorted((out / dm.OLD).glob("*/**/index.html")):
+        lang, _, path = old.parent.relative_to(out / dm.OLD).as_posix().partition("/")
+        new = out / fl.SITE / lang / "user-guide" / path if path else out / fl.SITE / lang
+        to = dm.target(old.read_text(encoding="utf-8"))
+        if to is None and path and (new / "index.html").is_file() or to and (old.parent / to).resolve() != new.resolve():
+            errs.append(f"{old.relative_to(out).as_posix()}: the guide has this page, and the old address does not go there")
+    return errs
 
 
 def main(argv: list[str]) -> int:
