@@ -3,6 +3,7 @@
 //! are in the files of MACH-DEEP-NARROW and MACH-SMALL-FEATURE.
 //! Provenance: our own geometry; the slitting saw is general shop practice. No page was read for the
 //! width, the diameter or the depth of cut of a saw, so the text gives none.
+//! The widest slot that gets the advice is our own number.
 
 use crate::brep::{Brep, Face};
 use crate::corners::is_concave;
@@ -12,6 +13,8 @@ use crate::rules::Hit;
 
 /// The rules of a slot that is too deep, or too narrow, for an end mill.
 pub const DEEP: &str = "MACH-DEEP-NARROW";
+/// A slot wider than this (mm) is not called one for a saw: our own number.
+const NARROW: f64 = 6.0;
 /// Directions within about 1 degree count as square to each other, and as the same.
 const SQUARE: f64 = 0.02;
 const ALIGN: f64 = 0.9998;
@@ -38,6 +41,11 @@ fn open(brep: &Brep, mesh: &Mesh, floor: &Face) -> bool {
     };
     let both = walls.iter().any(|w| dot(w.normal, first) < 0.0);
     if !both || !walls.iter().all(level) {
+        return false;
+    }
+    let across = walls.iter().map(|w| range(w, first));
+    let (from, to) = across.fold((f64::MAX, f64::MIN), |a, b| (a.0.min(b.0), a.1.max(b.1)));
+    if to - from > NARROW + TOL {
         return false;
     }
     // The arbor of the saw passes over the walls.

@@ -5,7 +5,8 @@
 
 use crate::posts::{circle, square_ring};
 use crate::shapes::{P, Shape, Z, band, closed, down, rect, up, walls};
-use machinability::brep::Brep;
+use machinability::brep::{Brep, Face};
+use machinability::geom::V;
 
 /// The size of the block, and its faces.
 pub const BLOCK: [f64; 3] = [80.0, 60.0, 40.0];
@@ -41,4 +42,46 @@ pub fn bored(top: (f64, f64), bottom: (f64, f64)) -> Brep {
         out.faces[f].concave = Some(true);
     }
     out
+}
+
+/// The part and its mirror image below z = 0 as one solid: what is in its top is in both sides. The
+/// faces of the image follow those of the part, in the same order.
+pub fn both_sides(b: &Brep) -> Brep {
+    let down = |v: V| [v[0], v[1], -v[2]];
+    let is_under = |f: &&Face| f.normal[2] < -0.5;
+    let under = b.faces.iter().find(is_under).expect("an underside").id;
+    let half = b.faces.len() - 1;
+    let id = |f: usize| if f > under { f - 1 } else { f };
+    let mut faces: Vec<Face> = b.faces.iter().filter(|f| f.id != under).cloned().collect();
+    let image = faces.clone();
+    faces.extend(image.into_iter().map(|mut f| {
+        f.vertices = f.vertices.into_iter().map(down).collect();
+        f.triangles = f.triangles.iter().map(|t| [t[0], t[2], t[1]]).collect();
+        (f.normal, f.origin) = (down(f.normal), f.origin.map(down));
+        f
+    }));
+    for (k, f) in faces.iter_mut().enumerate() {
+        f.id = k;
+    }
+    let mut edges = Vec::new();
+    for e in &b.edges {
+        let own: Vec<usize> = e.faces.iter().filter(|f| **f != under).copied().collect();
+        let (mut one, mut two) = (e.clone(), e.clone());
+        if let [side] = own[..] {
+            // Where the underside was, the side meets its image.
+            one.faces = vec![id(side), id(side) + half];
+            edges.push(one);
+            continue;
+        }
+        one.faces = own.iter().map(|f| id(*f)).collect();
+        two.faces = own.iter().map(|f| id(*f) + half).collect();
+        (two.a, two.b, two.mid) = (down(e.a), down(e.b), down(e.mid));
+        edges.extend([one, two]);
+    }
+    let volume = 2.0 * b.volume;
+    Brep {
+        volume,
+        faces,
+        edges,
+    }
 }

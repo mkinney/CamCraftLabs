@@ -43,10 +43,14 @@ pub(crate) fn text(
             if let Some(b) = all.iter().find(|b| only(b, p) && on_line(a, b)) {
                 let mut faces = [&a.faces[..], &b.faces[..]].concat();
                 faces.sort_unstable();
-                let side = if clear(mesh, a, d) {
+                // `clear` looks a little inside the wall, so the widths are compared as well.
+                let through = |far: &CylGroup, near: &CylGroup, d: V| {
+                    far.radius <= near.radius + LINE && clear(mesh, far, d)
+                };
+                let side = if through(a, b, d) {
                     Some(&p.side)
                 } else {
-                    clear(mesh, b, q.direction).then_some(&q.side)
+                    through(b, a, q.direction).then_some(&q.side)
                 };
                 let way = match side {
                     Some(side) => tr!("again.one_line_same", side = side),
@@ -60,7 +64,8 @@ pub(crate) fn text(
     None
 }
 
-/// The wide bores along `d`, each stretch of a line on its own: `cyl` joins two of one size.
+/// The wide bores along `d`, each stretch of a line on its own: `cyl` joins two of one size. It also
+/// joins the round ends of two pockets, one on each side, so each stretch must go round by itself.
 fn bores(brep: &Brep, d: V) -> Vec<CylGroup> {
     let mut out: Vec<CylGroup> = Vec::new();
     let wide = |g: &CylGroup| {
@@ -82,7 +87,10 @@ fn bores(brep: &Brep, d: V) -> Vec<CylGroup> {
         }
         out.extend(stretches.into_iter().map(|((lo, hi), faces)| {
             let middle = (lo + hi) / 2.0 - dot(g.centre, g.axis);
+            let own = faces.iter().filter_map(|f| brep.faces.get(*f));
+            let area: f64 = own.map(|f| f.area).sum();
             CylGroup {
+                angle: area / (g.radius * (hi - lo)),
                 faces,
                 depth: hi - lo,
                 centre: add(g.centre, scale(g.axis, middle)),
@@ -90,6 +98,7 @@ fn bores(brep: &Brep, d: V) -> Vec<CylGroup> {
             }
         }));
     }
+    out.retain(CylGroup::is_hole);
     out
 }
 

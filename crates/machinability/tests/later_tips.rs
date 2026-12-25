@@ -18,7 +18,7 @@ mod shapes;
 #[path = "common/turned.rs"]
 mod turned;
 
-use bores::{LOWER, UPPER, bored};
+use bores::{LOWER, UPPER, bored, both_sides};
 use common::data;
 use drilled::{Cut, Strip, flat, plate, strips};
 use housing::housing;
@@ -101,6 +101,22 @@ fn a_long_bar_with_work_near_its_ends_is_turned_round() {
 }
 
 #[test]
+fn a_long_bar_that_one_clamping_reaches_is_not_turned_round() {
+    let one: [&[f64]; 5] = [
+        &[-200.0],
+        &[-200.0, -100.0],
+        &[0.0],
+        &[-20.0, 20.0],
+        // From neither end, but with both ends past the table.
+        &[-130.0, 130.0],
+    ];
+    for holes in one {
+        let found = on_travel(&bar(500.0, holes), [300.0, 200.0, 200.0]);
+        assert_eq!(found, [false], "{holes:?}");
+    }
+}
+
+#[test]
 fn a_part_that_two_clampings_do_not_reach_is_not_turned_round() {
     let ends = [-200.0, 200.0];
     // The two ends do not meet in the middle, so no hole finds the part again.
@@ -139,6 +155,20 @@ fn a_saw_cuts_a_slot_that_is_open_at_both_ends() {
     // Wide enough for an end mill: no finding.
     let wide = fixes(&slot(20.0, [30.0; 2]), &s, "MACH-DEEP-NARROW", SAW);
     assert!(wide.is_empty());
+}
+
+#[test]
+fn a_wide_slot_is_not_for_a_saw() {
+    let s = Settings::default();
+    for (gap, tall, saw) in [
+        (6.0, 50.0, true),
+        (7.0, 60.0, false),
+        (12.0, 80.0, false),
+        (40.0, 204.0, false),
+    ] {
+        let found = fixes(&slot(gap, [tall; 2]), &s, "MACH-DEEP-NARROW", SAW);
+        assert_eq!(found, [saw], "{gap}");
+    }
 }
 
 #[test]
@@ -250,6 +280,25 @@ fn a_stepped_hole_is_bored_from_its_wide_side() {
     let a = analyze("part", &b, &six()).expect("analyze");
     let told = a.setup_hints.iter().flatten().any(|h| h.id == "one_line");
     assert!(!told, "{:?}", a.setup_directions);
+}
+
+#[test]
+fn of_two_bores_of_nearly_one_size_the_wider_one_is_towards_the_tool() {
+    for (top, bottom) in [(22.0, 20.0), (52.0, 47.0)] {
+        let b = bored((top, 15.0), (bottom, 25.0));
+        let text = line(&b, &six()).expect("the hint");
+        assert!(text.contains("Bore both in the top setup"), "{text}");
+    }
+}
+
+#[test]
+fn two_pockets_with_round_ends_are_no_bores() {
+    // The round ends of the two pockets lie on one axis, half a turn each.
+    let b = both_sides(&housing(&[[15.0; 4]]));
+    let a = analyze("part", &b, &six()).expect("analyze");
+    assert_eq!(a.setup_directions, ["top", "bottom"]);
+    let told: Vec<&hints::Hint> = a.setup_hints.iter().flatten().collect();
+    assert!(told.iter().all(|h| h.id != "one_line"), "{told:?}");
 }
 
 #[test]

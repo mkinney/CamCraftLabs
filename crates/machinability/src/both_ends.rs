@@ -17,7 +17,7 @@ const TOL: f64 = 1e-3;
 
 /// Only the length of the part is too much for the machine, each face that needs a tool lies within
 /// the travel from one of the two ends, and the tool reaches a stretch in the middle both times, for
-/// the hole that finds the part again.
+/// the hole that finds the part again. Not when one clamping reaches all of the work.
 pub fn helps(brep: &Brep, s: &Settings, plan: &[Setup]) -> bool {
     let Some([x, y, z]) = s.travel else {
         return false;
@@ -48,6 +48,9 @@ pub fn helps(brep: &Brep, s: &Settings, plan: &[Setup]) -> bool {
             && extent(brep, cross(d, along)) <= side + TOL
             && p.faces.iter().all(near_an_end)
     };
-    let mut work = plan.iter().filter(|p| !p.faces.is_empty()).peekable();
-    work.peek().is_some() && work.all(|p| fits(&p))
+    let faces = plan.iter().flat_map(|p| &p.faces);
+    let spans = faces.filter_map(|f| brep.faces.get(*f).map(|f| range(f, along)));
+    let (from, to) = spans.fold((f64::MAX, f64::MIN), |a, b| (a.0.min(b.0), a.1.max(b.1)));
+    let mut work = plan.iter().filter(|p| !p.faces.is_empty());
+    to - from > reach + TOL && work.all(|p| fits(&p))
 }
