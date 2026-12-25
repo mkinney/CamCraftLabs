@@ -89,6 +89,12 @@ impl Pair {
         self
     }
 
+    /// The jaws press on two thin walls or fins with air between them (CamCraftLabs#1290).
+    pub(crate) fn is_hollow(&self, brep: &Brep, d: V) -> bool {
+        let pair = self.clone().measured(brep, d);
+        pair.contact(std::slice::from_ref(&pair)).hollow
+    }
+
     /// The contact of the jaws when they close on this pair and on those of `all` that lie near it in
     /// the same two planes (a slot parts one side of a block into several faces).
     fn contact(&self, all: &[Pair]) -> Contact {

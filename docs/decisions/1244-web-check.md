@@ -21,7 +21,10 @@ words that a second model called wrong and for the first 150 terms with a weak s
   only in `<lang>-review.tsv` changes no row: in Romanian the books and pages often use the refused word (*ajustaj*, *avans*,
   *așezare*). The reader's own word is read first, and both stay.
 - A word for a part or one kind of the thing is a near sense, `low`, when it would be the only word that the check accepts:
-  Dutch *klauw* is the jaw of a chuck, and would make the right word for a vise jaw an error.
+  Dutch *klauw* is the jaw of a chuck, and would make the right word for a vise jaw an error. The same holds for a word that
+  covers one of two shop senses of the term (Italian *orbitazione* is the EDM orbit, not the view), for a phrase whose
+  qualifier would make the bare word an error (Spanish *pestaña de sujeción*), and for one of two spellings (Korean
+  *노오즈*, *노즈*).
 - What stays open is a card in `data/glossary/questions/<lang>.md`. The format is in the README of that folder, and
   `scripts/glossary/questions.py` is its one reader.
 

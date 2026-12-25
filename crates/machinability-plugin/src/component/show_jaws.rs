@@ -32,7 +32,7 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let values = stored("settings")?.unwrap_or_else(|| json!({}));
     let s = options::settings(&values).map_err(|e| invalid("settings", e))?;
     let sizes = Sizes::load().map_err(|e| invalid("jaws", e))?;
-    export(&all, &parts)?;
+    export(STEP_FILE, &all, &parts)?;
     let text = crate::step_from_bytes(files::read_file(WORK_GRANT, STEP_FILE)?);
     let brep: Brep = read_capped(&text, DEFLECTION, MAX_TRIANGLES)
         .map_err(|e| invalid("step", e.to_string()))?;
@@ -53,10 +53,10 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(jaws::reply(&drawn, &jaws::drawn(&drawn, &names), &line))
 }
 
-/// Exports the part to the work folder: the bodies `parts` of a design that also has fixtures in
-/// `all`, else the whole design.
-pub(super) fn export(all: &[String], parts: &[String]) -> Result<(), PluginError> {
-    let path = format!("grant:{}", crate::manifest::step_file());
+/// Exports the part to `file` in the work folder: the bodies `parts` of a design that also has
+/// fixtures in `all`, else the whole design.
+pub(super) fn export(file: &str, all: &[String], parts: &[String]) -> Result<(), PluginError> {
+    let path = format!("grant:{WORK_GRANT}/{file}");
     if parts.len() < all.len() {
         run("file.export", &json!({"bodies": parts, "path": path}))?;
     } else {

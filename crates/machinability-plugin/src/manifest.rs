@@ -3,7 +3,7 @@
 //! SolidCraft's manifest as its `docs/plugins.md` and plugin guide describe it (v0.60.2).
 
 use crate::text::t;
-use crate::{STEP_FILE, WORK_GRANT, options, report};
+use crate::{WORK_GRANT, options, report};
 use serde_json::{Value, json};
 
 /// The plugin's id: its folder name and the prefix of its commands (`machinability.rate`).
@@ -346,9 +346,4 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": 30000, "stack_kib": 1024}
         }
     }))
-}
-
-/// The file the design is exported to, for the guide and the tests.
-pub fn step_file() -> String {
-    format!("{WORK_GRANT}/{STEP_FILE}")
 }

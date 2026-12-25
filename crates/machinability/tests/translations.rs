@@ -24,7 +24,9 @@ fn each_locale_file_says_that_it_is_not_reviewed() {
     assert!(found.is_empty(), "{}", found.join("\n"));
     let listed: Vec<&str> = CATALOGS.others.iter().map(|(tag, _)| *tag).collect();
     assert_eq!(tags.iter().map(String::as_str).collect::<Vec<_>>(), listed);
-    for tag in ["de", "es", "fr", "ja", "nl", "ro", "ru", "sv", "zh-cn"] {
+    for tag in [
+        "de", "es", "fr", "ja", "ko", "nl", "ro", "ru", "sv", "zh-cn",
+    ] {
         assert!(tags.contains(tag), "no {tag} in {tags:?}");
     }
 }
