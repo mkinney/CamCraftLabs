@@ -25,7 +25,7 @@ import page_feedback as pf  # noqa: E402
 import suggestion_form as form  # noqa: E402
 import termbase as tb  # noqa: E402
 import word_case  # noqa: E402
-from suggestion_langs import NAMES, codes  # noqa: E402
+from suggestion_langs import NAMES, codes, fold  # noqa: E402
 
 READER_COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'note']
 READER_NOTE = "a reader's suggestion: no book, no native reader"
@@ -78,7 +78,7 @@ def remark(text, lang):
     # An opinion inside a sentence is a remark too: `fine, but useful`, a language name beside an opinion
     # (`bad Swedish`), or more than two words with `fine` or `bad` in them (`fine for the chuck`). No word of the
     # glossary stands so, in any of the 39 languages.
-    return bool(words & {'bad', 'fine'}) and (re.search(r'[,;]', text) or len(words) > 2 or words & NAMES)
+    return bool(words & {'bad', 'fine'}) and (re.search(r'[,;]', text) or len(words) > 2 or {fold(w) for w in words} & NAMES)
 
 
 def without_notes(text, lang, words):
@@ -253,15 +253,15 @@ def result(data, glossary=tb.GLOSSARY):
             continue
         if bracket:
             person.append('%s: a note in brackets is not part of the word: it stays on the issue' % where)
-        if idea.free and idea.better.endswith('.'):
+        if idea.better.endswith('.'):  # of a mark of the page too
             person.append('%s: the full stop at the end is the end of the sentence: an abbreviation loses its stop' % where)
         whole = form.word(orig)
         told = []
         for word in dict.fromkeys((idea.better, whole)):
-            for name, sense, ban in rejected.get((idea.lang, idea.term, word.casefold()), ()):
-                if not ban and (name, sense) not in told:
-                    told.append((name, sense))
-                    person.append('%s: %s has this word: %s' % (where, name, sense))
+            for record, sense, ban in rejected.get((idea.lang, idea.term, word.casefold()), ()):
+                if not ban and (record, sense) not in told:
+                    told.append((record, sense))
+                    person.append('%s: %s has this word: %s' % (where, record, sense))
         if idea.free:
             person.append('%s: from the free text: is it a word, and no remark?' % where)
         rows.setdefault(file, (cols, []))[1].append(row)

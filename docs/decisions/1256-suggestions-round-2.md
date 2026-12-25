@@ -33,9 +33,9 @@ unless the person reads the line; the line is the guard, as it has been since #1
 the other files give a row with their file and sense named, and all 124 of `rejected-senses.tsv` still refuse.
 
 **A cut full stop is told to the person.** The one full stop at the end stays the end of the reader's sentence
-(`nyttord.` reads, as the review of #1257 asked), and every suggestion whose word ends in a cut full stop gets a
-line: the stop is read as the end of the sentence, so an abbreviation (`innendurchm.`) loses its stop and the person
-catches it. Why: the round-2 review found the abbreviation reaches a row with no word of its own; `main` before
+(`nyttord.` reads, as the review of #1257 asked), and every suggestion whose word ends in a cut full stop, from the
+free text or from a mark of the page, gets a line: the stop is read as the end of the sentence, so an abbreviation
+(`innendurchm.`) loses its stop and the person catches it. Why: the round-2 review found the abbreviation reaches a row with no word of its own; `main` before
 #1282 refused every `X.`, which is the bug the review of #1257 found. Dropped: refusing every word that ends in a
 stop, which is that bug again; keeping the stop for abbreviations, for no rule tells an abbreviation from the end of
 a sentence and the glossary holds no word with a stop. The cost: one line per suggestion that ends in a stop.
@@ -44,7 +44,8 @@ a sentence and the glossary holds no word with a stop. The cost: one line per su
 language in the language itself: `Deutsch (Österreich)`, `Norwegian (Bokmål)`, `Japanese (Japan)`,
 `Spanish (España)`, `Swedish (Sverige)`, and so on; `Mandarin Chinese` is zh-CN. Why: the review listed the four
 names that gave the question. Dropped: a country in a script that is not Latin (`Japanese (日本語)`), which gives
-the question as every other text in brackets does, because a guess about the script is what #1282 refuses; and
+the question as every other text in brackets does, because a guess about the script is what #1282 refuses;
+`Norwegian (Nynorsk)`, the other written standard, because the names of `no` are Bokmål; and
 `Mandarin` to zh-TW, which the page does not have as a name. The cost: a reader who writes the country in another
 script gets the question.
 

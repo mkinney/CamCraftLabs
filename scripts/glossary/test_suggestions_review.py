@@ -66,7 +66,8 @@ class WordTests(unittest.TestCase):
         # name beside an opinion is a remark about the language; `fine` or `bad` in a comma or three words is a remark.
         for text in ('chuck = nyttord is more common', 'chuck = nyttord is used in Sweden',
                      'chuck = fine, but nyttord is common', 'chuck = looks fine', 'chuck = seems bad',
-                     'chuck = bad Swedish', 'chuck = bad Deutsch', 'chuck = fine for chuck', 'chuck = fine, but useful'):
+                     'chuck = bad Swedish', 'chuck = bad Deutsch', 'chuck = bad Français', 'chuck = fine Türkçe',
+                     'chuck = fine for chuck', 'chuck = fine, but useful'):
             with self.subTest(text=text):
                 r = result(chuck(text, now=now('sv', 'chuck')))
                 self.assertEqual(r.rows, {})
@@ -126,6 +127,14 @@ class WordTests(unittest.TestCase):
         self.assertIn('full stop', ' '.join(r.person))
         r = result(chuck('chuck = nyttord'))
         self.assertNotIn('full stop', ' '.join(r.person))
+        # A mark of the page loses its stop too, and it has no line that asks "is it a word".
+        for better, told in (('innendurchm.', True), ('innendurchm', False)):
+            with self.subTest(mark=better):
+                r = result(issue(text='see the marks', language='German (de)', native='Yes',
+                                 marks='de | chuck | %s | better: %s' % (now('de', 'chuck'), better)))
+                row, = cells(r, 'de-review.tsv')
+                self.assertEqual(row['reviewer_term'], 'innendurchm')
+                self.assertEqual('full stop' in ' '.join(r.person), told)
 
 
 class LangTests(unittest.TestCase):
@@ -150,6 +159,10 @@ class LangTests(unittest.TestCase):
                 self.assertEqual(langs.codes(text), want)
         # A country in a script that is not Latin is not understood, as every other text in brackets is not.
         self.assertEqual(langs.codes('Japanese (日本語)'), [])
+        # Nynorsk is the other written standard: the names of `no` are Bokmål, so it gives the question, as alone.
+        for text in ('Nynorsk', 'Norwegian (Nynorsk)'):
+            with self.subTest(text=text):
+                self.assertEqual(langs.codes(text), [])
 
     def test_a_bracket_that_can_change_the_language_is_no_guess(self):
         for text, want in (('Chinese (Taiwan)', ['zh-TW']), ('Mandarin (Taiwan)', ['zh-TW']), ('Chinese language (Taiwan)', ['zh-TW']),
@@ -201,6 +214,19 @@ class RejectedTests(unittest.TestCase):
                 self.assertEqual(row[column], source)
                 self.assertIn('sv-web-rejected.tsv', ' '.join(r.person))
                 self.assertIn('a word for another trade', ' '.join(r.person))
+
+    def test_a_record_does_not_change_the_name_to_thank_of_the_next_word(self):
+        # The review of #1325: the file name of the record took the place of the reader's name in every later row.
+        bad = tb.tsv(str(Path(GLOSSARY) / 'sv-web-rejected.tsv'))[0]
+        text = '%s = %s\nchuck = nyttord' % (bad['term'], bad['rejected_word'])
+        for native, file, column, source in (('Yes', 'sv-review.tsv', 'reviewer_source', 'native reader, issue 12'),
+                                             ('No', 'sv-reader.tsv', 'source', 'reader suggestion, issue 12, 2026-12-24')):
+            for thanks, end in (('Åsa Ek', '; Åsa Ek'), ('', '')):
+                with self.subTest(native=native, thanks=thanks):
+                    r = result(issue(text=text, language='sv', native=native, thanks=thanks))
+                    self.assertIn('sv-web-rejected.tsv', ' '.join(r.person))
+                    self.assertEqual({row['term']: row[column] for row in cells(r, file)},
+                                     {bad['term']: source + end, 'chuck': source + end})
 
     def test_rejected_senses_still_refuses_the_word(self):
         # rejected-senses.tsv is the book pass read against the sense the term wants: it refuses the row.
