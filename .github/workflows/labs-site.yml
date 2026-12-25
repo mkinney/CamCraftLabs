@@ -249,7 +249,7 @@ jobs:
     # `labs-pages` of the `site` job. scripts/workflows/pr_secrets.py holds this `if:` and environment.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # room above a normal run; the site grows with each docs language (CamCraftLabs#1276)
     permissions:
       contents: read
       issues: read # the site build reads issue and pull request data with gh (read only)
