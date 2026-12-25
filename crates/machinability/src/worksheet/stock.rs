@@ -144,6 +144,17 @@ pub fn lines((id, row): (&str, Option<&Row>), a: &Answers, s: &Stock) -> Result<
 /// The size of the part. The points of the file sit a little inside a round side, since they are
 /// joined by straight lines, so a round side counts with its radius where the file has it.
 pub fn full_size(brep: &Brep) -> V {
+    let (lo, hi) = full_box(brep);
+    sub(hi, lo)
+}
+
+/// The top of the part along `d`, in the same way.
+pub fn level(brep: &Brep, d: V) -> f64 {
+    let (lo, hi) = full_box(brep);
+    (0..3).map(|k| (d[k] * lo[k]).max(d[k] * hi[k])).sum()
+}
+
+fn full_box(brep: &Brep) -> (V, V) {
     let (mut lo, mut hi) = brep.bbox();
     for f in brep.faces.iter().filter(|f| f.concave == Some(false)) {
         let (Some(axis), Some(c), Some(r)) = (f.axis, f.origin, f.radius) else {
@@ -168,5 +179,5 @@ pub fn full_size(brep: &Brep) -> V {
             }
         }
     }
-    sub(hi, lo)
+    (lo, hi)
 }

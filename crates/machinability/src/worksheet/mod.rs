@@ -6,7 +6,9 @@
 //! Provenance: our own form and order of work; the numbers come from data/machinability/worksheet.json,
 //! which names the page of each, and the setups, holds and findings from the analysis.
 
+mod depth;
 pub mod features;
+mod grip;
 pub mod page;
 mod picture;
 pub mod route;

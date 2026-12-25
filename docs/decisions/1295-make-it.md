@@ -13,6 +13,20 @@ summary: "The Make it page: one way to make a small part on one sheet; speeds, l
 - *It stops rather than guess.* With a finding that cannot be made or is unsafe, no end mill that fits, an outline deeper
   than `max_depth_ratio` times the end mill, a block wider than the vise, or no known hold, the page has no steps, no
   tools and no bar to buy, only what to solve first (`ready` is false).
+- *A hold is only what the page can show.* It knows a vise with plain jaws, V jaws, a chuck or a collet, and soft jaws;
+  tape, glue, vacuum, step jaws, clamps and screws through the part's own holes are no hold here. What the jaws touch is
+  measured on the metal with rays, and not taken from the outer limits of two faces. It is no hold when
+  - less than `min_grip` of the height is touched, 2.5 mm under the cut; a height counts when the jaws touch at least
+    half of the longest line there,
+  - less than two thirds of the way from jaw to jaw is metal, and less than a third of the contact has metal all the way,
+  - over 5 % of what is cut stands out over nothing by more than 3 times its own thickness, or beside the jaws by more
+    than they are apart. What stands on the parallels between the jaws is not over nothing.
+
+  These limits are our own choice, on the careful side.
+- *A drill goes as deep as this hole, and not as this part.* A hole through one wall stops 1 mm after the point of the
+  drill is out of the wall. Without 1 mm more of air behind that, the hole is named under "Not on this page". A bore
+  under a counterbore is blind when it has a floor. Two blind holes on one line are two holes. A depth that does not
+  start at the top of the part says that it counts from there.
 - *A number only from a page that was opened*, in `data/machinability/worksheet.json`, each with its source:
   - End mills: RedLine Tools, *General Purpose Carbide Endmills Speeds & Feeds*, p. 216 (uncoated, the low end).
   - Drills, half speed for a first run, half feed in a deep hole, 0.6 of the feed without flood coolant: University of

@@ -5,6 +5,7 @@
 //! Provenance: our own order of work, general shop practice; the sides and the ways to hold are
 //! those of the setup plan and of hold-ways.json.
 
+use super::grip;
 use super::stock::CLEAR;
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -14,11 +15,13 @@ use crate::holdways::{self, Way};
 use crate::jaws::{self, JawType, Jaws, Sizes};
 use crate::plan::{self, Hold, Setup};
 use crate::settings::Settings;
+use crate::sizes::extent;
 
 /// Normals within about 1 degree count as the same direction (as in plan.rs).
 pub const ALIGN: f64 = 0.9998;
-/// These ways need stock that is gone when the part is turned over.
-const NEEDS_STOCK: [&str; 3] = ["raw_stock", "stock_left", "tabs_frame"];
+/// The ways to hold that this page knows. The others need stock that is gone when the part is turned
+/// over, clamps where the tool goes, or experience: tape and glue let go when they get warm or wet.
+const KNOWN: [&str; 4] = ["vise", "v_jaw", "chuck_collet", "soft_jaws"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -37,6 +40,8 @@ pub struct Clamp {
     /// The best way to hold it that is left; none for the first clamping, which holds the block.
     pub way: Option<Way>,
     pub jaws: Option<Jaws>,
+    /// The jaws close on it, but on too little metal: that is no hold.
+    pub weak: bool,
 }
 
 /// The clampings of the part, in order.
@@ -106,30 +111,40 @@ pub fn route(brep: &Brep, mesh: &Mesh, a: &Analysis, s: &Settings) -> Result<Vec
             }
         };
         let mut chosen = (None, None);
+        // Only of use when no way is left.
+        let mut weak = false;
         if kind != Kind::First {
-            let left = ways
-                .into_iter()
-                .filter(|w| !NEEDS_STOCK.contains(&w.id.as_str()));
-            for w in left {
+            // The tool cuts the whole upper face of the turned part, so all that holds it stays under it.
+            let lower = if kind == Kind::Turn { CLEAR } else { 0.0 };
+            let enough = extent(brep, p.direction) - lower >= s.min_grip - 1e-6;
+            let left = ways.into_iter();
+            weak = !enough;
+            for w in left.filter(|w| enough && KNOWN.contains(&w.id.as_str())) {
                 let Some(jaw) = JawType::of_way(&w.id) else {
                     chosen = (Some(w), None);
                     break;
                 };
-                // The tool cuts the whole upper face of the turned part, so the jaws stay under it.
-                let lower = if kind == Kind::Turn { CLEAR } else { 0.0 };
                 let placed = jaws::place(brep, (&p, rest), jaw, s, &sizes);
+                // A bar that lies in the V touches it along its length.
                 let fits = |j: &Jaws| {
                     let lying = jaw == JawType::V && j.grip_length > j.grip_height + 1e-6;
-                    lying || j.grip_height - lower >= s.min_grip
+                    lying || j.grip_height >= s.min_grip - 1e-6
                 };
-                if let Some(mut j) = placed.ok().filter(fits) {
-                    let drop = scale(p.direction, -lower);
-                    j.frame.origin = crate::geom::add(j.frame.origin, drop);
-                    j.grip_height -= lower;
-                    if jaws::overlap(brep, &j).is_none() {
+                let Some(mut j) = placed.ok() else {
+                    continue;
+                };
+                let drop = scale(p.direction, -lower);
+                j.frame.origin = crate::geom::add(j.frame.origin, drop);
+                j.grip_height -= lower;
+                if !fits(&j) || jaws::overlap(brep, &j).is_some() {
+                    continue;
+                }
+                match grip::real(brep, mesh, j, &p, kind).filter(fits) {
+                    Some(j) => {
                         chosen = (Some(w), Some(j));
                         break;
                     }
+                    None => weak = true,
                 }
             }
         }
@@ -137,6 +152,7 @@ pub fn route(brep: &Brep, mesh: &Mesh, a: &Analysis, s: &Settings) -> Result<Vec
             kind,
             setup: p,
             way: chosen.0,
+            weak,
             jaws: chosen.1,
         });
     }

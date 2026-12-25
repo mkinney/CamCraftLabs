@@ -3,6 +3,7 @@
 //! Provenance: our own wording and order, general shop practice; it promises no hold.
 
 use super::Line;
+use super::depth::{PAST, POINT};
 use super::features::Features;
 use super::route::{Clamp, Kind};
 use super::stock::{CLEAR, Stock};
@@ -17,12 +18,11 @@ pub const BELOW: f64 = 0.5;
 /// The most that may come off the top before the tool gets too near to the jaws, mm: with it the
 /// outline still ends more than 1 mm above them.
 const SKIM_MOST: f64 = 1.0;
-/// The point of a common drill (118 degrees) is this share of its size long: 0.5 / tan(59 degrees).
-const POINT: f64 = 0.3;
-/// The tip of a drill goes this much farther than its point needs, mm. Our own choice.
-const PAST: f64 = 1.0;
 /// The jaws touch little of the part under this share of its length. Our own choice.
 const EVEN: f64 = 0.6;
+
+/// A hole that starts this much under the top has its depth from the top, mm.
+const LOWER: f64 = 0.01;
 
 /// The end mills of the part: the first for most of it, the last for the narrow places.
 pub struct Mills {
@@ -122,7 +122,12 @@ pub fn hold(c: &Clamp, part: &Part, s: &Settings) -> (Line, bool) {
     };
     let Some(w) = &c.way else {
         let text = tr!("worksheet.hold.none", turned = turned);
-        return (line(text, "worksheet.hold.none.why"), false);
+        let why = if c.weak {
+            "worksheet.hold.none.weak"
+        } else {
+            "worksheet.hold.none.why"
+        };
+        return (line(text, why), false);
     };
     let mut why = vec![tr!(
         "worksheet.hold.why",
@@ -237,14 +242,23 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
     for h in drilled() {
         take(Tool::Drill(h.diameter, h.depth));
         let (n, d) = (h.count, size(h.diameter));
-        let tip = f1(high + POINT * h.diameter + PAST);
+        // With nothing behind the hole the drill goes on to the bottom: a counterbore from there may
+        // not be cut yet.
+        let end = if h.behind { h.end } else { high };
+        let tip = f1(end + POINT * h.diameter + PAST);
         let text = match (h.through, c.kind) {
+            (true, _) if h.behind => tr!("worksheet.step.drill.wall", n = n, d = d, tip = tip),
             (true, Kind::First) => tr!("worksheet.step.drill.first", n = n, d = d, tip = tip),
             (true, _) => {
                 // Room for the point of the drill, and 2 mm more.
                 let free = f0((POINT * h.diameter + PAST + 2.0).ceil());
                 let id = "worksheet.step.drill.through";
                 tr!(id, n = n, d = d, tip = tip, free = free)
+            }
+            // The hole starts lower than the top, in a pocket or under a counterbore.
+            (false, _) if h.start > LOWER => {
+                let deep = size(h.end);
+                tr!("worksheet.step.drill.low", n = n, d = d, deep = deep)
             }
             (false, _) => {
                 let deep = size(h.depth);
@@ -254,7 +268,7 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
         out.push(line(text, "worksheet.step.drill.why"));
         if let Some((name, sure)) = &h.thread {
             let thread = (h.diameter, name.clone(), *sure);
-            if h.through && c.kind == Kind::First {
+            if h.through && !h.behind && c.kind == Kind::First {
                 threads.push(thread);
             } else {
                 out.push(tap(thread, &mut take));
@@ -263,7 +277,7 @@ pub fn steps(c: &Clamp, f: &Features, part: &Part, mills: &Mills, used: &mut Use
     }
     for h in f.holes.iter().filter(|h| h.milled) {
         let tool = take(mills.last());
-        let deep = if h.through && c.kind == Kind::First {
+        let deep = if h.through && !h.behind && c.kind == Kind::First {
             h.depth + BELOW
         } else {
             h.depth

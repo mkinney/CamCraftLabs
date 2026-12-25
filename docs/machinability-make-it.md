@@ -33,7 +33,7 @@ The page gives no steps, only what to solve first, when
 - the analysis has a finding that cannot be made or is unsafe,
 - no end mill of 1/8 to 1/2 inch fits the narrowest place,
 - the outline is deeper than 4 times the end mill (the setting for the depth ratio),
-- the block does not fit in the vise, or no hold is known for a clamping.
+- the block does not fit in the vise, or no hold is known for a clamping. The jaws must close on enough metal: a thin leg, two free walls with air between them, a strip lower than the least grip, or a part that stands far out over nothing is no hold. Tape and glue are none either.
 
 ## The numbers
 
@@ -44,7 +44,7 @@ Each number is in `data/machinability/worksheet.json` with its public source and
 - **Bars:** no list was found for acetal and brass, so the page gives the least size of the block.
 - **Coolant:** the drill feeds are for coolant that runs; without it, 0.6 of them. Stainless steel is not cut without it.
 
-These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at most), 2.5 mm free above the jaws, at least 8 mm in the jaws, 3 mm more than the part in width and length, and 1 mm that a drill goes past its point.
+These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at most), 2.5 mm free above the jaws, at least 8 mm in the jaws, 3 mm more than the part in width and length, and 1 mm that a drill goes past its point. The limits of a hold are in the [decision](decisions/1295-make-it.md).
 
 ## The example parts
 
@@ -54,6 +54,7 @@ These are our own choices, named in the code: 0.5 mm to clean the top (1 mm at m
 
 - A small part, held in a vise. Not a part with more than 150 faces in the plugin, not a round part on a lathe, not clamps on a table.
 - It does not know the condition of the machine, the real size of the bar, the force of the vise or the program.
+- Known limits that hurt nobody are in CamCraftLabs#1350, such as a slit without a floor that no step cuts.
 - It names the faces that it has no step for (rounds and slopes) and does not say how to cut them.
 - No translation was read by a native speaker yet.
 
