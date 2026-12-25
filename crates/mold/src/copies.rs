@@ -212,7 +212,7 @@ pub(crate) fn on_every_copy(part: (&Mesh, &Axis, &Field, &Copies), step: &Step, 
 }
 
 /// The thinner and the thicker wall of a step where it was found.
-fn walls_of(field: &Field, step: &Step) -> [f64; 2] {
+pub(crate) fn walls_of(field: &Field, step: &Step) -> [f64; 2] {
     let [a, b] = [step.0, step.1].map(|i| field.wall(i).unwrap_or(0.0));
     [a.min(b), a.max(b)]
 }
@@ -241,7 +241,7 @@ type At = (usize, [f64; 2]);
 /// the ray's times the cosine of the slope. Two samples of the flat face under the ramp count less
 /// too, though they read the true wall: from the two normals alone the faces look the same. That
 /// only leaves the choice to a sample off the ramp, if the row has one.
-fn square(field: &Field, step: &Step) -> f64 {
+pub(crate) fn square(field: &Field, step: &Step) -> f64 {
     let (i, j) = (step.0, step.1);
     let one = |a: V, b: V| dot(a, b) >= 1.0 - FLAT;
     let flat = one(field.samples[i].n, field.samples[j].n) && one(field.back[i], field.back[j]);

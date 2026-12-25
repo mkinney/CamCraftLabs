@@ -60,11 +60,30 @@ from the start, but a step runs along the whole width of its feature.
   whole pattern), and the row then shows that sample and its range goes up to it. Before, a step read
   as 0.34 and 0.35 mm kept a row for each reading. A step with a larger change keeps its own row.
 
-On a sweep of 6048 generated parts (3 to 6 arms, 4 to 40 mm wide, one low arm at each position, two
+On a sweep of 6048 generated parts with one step on each arm (3 to 6 arms, 4 to 40 mm wide, one low arm at each position, two
 walls, four pairs of heights, two ramps, the low arm's ramp 0 to 0.2 mm later) `main` gives 22 876
 rows and this 10 804. No part has more rows than on `main`, no face that `main` marks is lost and no
 low arm is marked. Of the 1512 parts whose arms are one step by `copies::place`, 1475 give one row (1
 on `main`).
+
+**Changed after the third review of CamCraftLabs#1184.** On arms with two steps, one above the other,
+two different steps could become one row, and the text named only one of them.
+- A sample or a row joins only when it is at the same part of the wall: the walls of the two share more
+  than 40 % of the smaller change (`PART_SHARE`, `crates/mold/src/partial/readings.rs`). The value is
+  our own, between two measures: some samples of one step of the fluted cup, whose walls taper, share
+  less than 45 %, and two different steps on arms that differ were seen to share 38 %. The room between
+  the two is small. A half, as in `copies::claims`, gives the cup 12 rows; a third loses a step on one
+  of 1296 parts.
+- The walls are compared as measured squarely to the flat face. The ray of a sample on a ramp runs along
+  the ramp's normal and is longer than the wall, so 2.00 to 2.35 mm reads as 2.83 to 3.32 mm on a 45
+  degree ramp. This is done only where the ray lands on a flat face; the cup has none.
+- A row of a whole pattern joins only when all the turns of one of its samples are places of the row.
+  The turns were asked of any sample, so a step on every arm joined a row that left one arm out.
+
+On 1200 random parts with two steps on each arm (3 to 6 arms, 1 to 8 mm between the steps) `main` gives
+5720 rows and this 4366. No step that `main` names and no face that it marks is lost; 38 parts have a
+step named that `main` does not name. 25 parts have more rows than on `main`: where two steps are near
+each other, `main` reads them as one, or names only one of them.
 
 **Left as on `main`.** A part with no round face takes the middle of its surface as the axis
 (`axis::Axis::of`), and one low arm moves that middle. On four arms 8 mm wide the turned step then

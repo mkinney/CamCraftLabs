@@ -2,14 +2,17 @@
 //! the number of places, and only the faces of those places (CamCraftLabs#1163).
 //! Provenance: our own rule; no outside source.
 
-use crate::copies::{Place, SAME_MM, claims, counts, fit, shown, square_change, wall_at, wall_tol};
+use crate::copies::{Place, SAME_MM, claims, counts, fit, shown, wall_at, wall_tol};
 use crate::refine::{Grid, Step, tolerance};
 use crate::repeat::{closes, copy, one_ring, same_change, steps_of_one};
 use crate::ring::{Part, Repeat};
 use crate::sample::dist;
 use machinability::geom::{V, add, dot, scale, sub};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
+
+mod readings;
+use readings::{level, same_part};
 
 /// Added to the change of a step (mm) when its copies are looked at, so that rounding does not choose
 /// between a copy that is under the tolerance and one that differs. Far below any measure.
@@ -19,7 +22,6 @@ const TIE_MM: f64 = 1e-5;
 const GAP: f64 = 3.0;
 /// The step is measured at least once in this many mm of a gap (our own choice, as the samples).
 const GAP_MM: f64 = 1.0;
-
 /// A sample of a step, turned by `k` of the even turns of its row, at the turn `turn` of the feature.
 struct Spot {
     p: V,
@@ -33,6 +35,8 @@ struct Row {
     repeat: Repeat,
     /// The largest change that the row was made with (`Look::change`).
     most: f64,
+    /// The thinner and the thicker wall of the step that the row was made with (`Look::walls`).
+    walls: [f64; 2],
     /// The turns of the feature that the row claims as places.
     claimed: Vec<usize>,
     /// The turn that each face with copies stands at, for the faces that the step stands on.
@@ -47,23 +51,11 @@ struct Look<'a> {
     part: Part<'a>,
     steps: &'a [Step],
     reach: f64,
+    /// The faces that have a sample whose ray meets the other side squarely: no ramps.
+    level: BTreeSet<usize>,
 }
 
 impl Look<'_> {
-    fn faces(&self, s: usize) -> [usize; 2] {
-        [self.steps[s].0, self.steps[s].1].map(|i| self.part.2.samples[i].face)
-    }
-
-    fn middle(&self, s: usize) -> V {
-        let [a, b] = [self.steps[s].0, self.steps[s].1].map(|i| self.part.2.samples[i].p);
-        scale(add(a, b), 0.5)
-    }
-
-    /// The change of a step, as the samples of a row are compared.
-    fn change(&self, s: usize) -> f64 {
-        square_change(self.part.2, &self.steps[s])
-    }
-
     /// True for a face with copies about the axis. A face alone does not tell one copy from another.
     fn repeated(&self, face: usize) -> bool {
         self.part.3.get(face).is_some_and(Option::is_some)
@@ -103,7 +95,7 @@ impl Look<'_> {
     }
 
     /// The row of the steps `group`, and the steps of it that stand at none of the places that the
-    /// row claims. The faces are those of the claimed places only: the other copies are within the
+    /// row claims, or at another part of the wall. The faces are those of the claimed places only: the other copies are within the
     /// limit.
     fn row(&self, group: &[usize], n: usize) -> Option<(Row, Vec<usize>)> {
         let shown = shown(self.part.2, self.steps, group)?;
@@ -120,13 +112,15 @@ impl Look<'_> {
                 range,
             },
             most: self.change(shown),
+            walls: self.walls(shown),
             claimed: turns,
             turn_of: BTreeMap::new(),
             at: Vec::new(),
         };
         self.learn(&mut row, on, 0);
-        let claimed = |&s: &usize| self.turn(&row, s).is_some_and(|k| row.claimed.contains(&k));
-        let (steps, rest): (Vec<usize>, Vec<usize>) = group.iter().partition(|s| claimed(s));
+        let claimed = |s: usize| self.turn(&row, s).is_some_and(|k| row.claimed.contains(&k));
+        let of_row = |&&s: &&usize| claimed(s) && same_part(self.walls(s), row.walls);
+        let (steps, rest): (Vec<usize>, Vec<usize>) = group.iter().partition(of_row);
         self.join(&mut row, steps);
         Some((row, rest))
     }
@@ -201,35 +195,48 @@ impl Look<'_> {
         Grid::new(row.at.iter().map(|x| x.p).enumerate(), self.reach)
     }
 
-    /// True when the step `s` can be a sample of the step of `row`: no larger, or so little larger
-    /// that it is the same step, as for a whole pattern in `ring`. The row then shows that sample.
-    fn within(&self, row: &Row, s: usize) -> bool {
+    /// True when the change of the step `s` is no larger than that of the step of `row`, or so little
+    /// larger that it is the same step, as for a whole pattern in `ring`. The row then shows that
+    /// sample.
+    fn no_larger(&self, row: &Row, s: usize) -> bool {
         let change = self.change(s);
         change <= row.most + SAME_MM || same_change(change, row.most)
     }
 
-    /// True when the partial row `other` is the step of `row` further along the same places: its
-    /// steps can be samples of it, and each place that it claims is a place of the row.
+    /// True when the step `s` can be a sample of the step of `row`: at the same part of the wall, and
+    /// no larger.
+    fn within(&self, row: &Row, s: usize) -> bool {
+        self.no_larger(row, s) && same_part(self.walls(s), row.walls)
+    }
+
+    /// True when the partial row `other` is the step of `row` further along the same places: it is at
+    /// the same part of the wall, its steps are no larger, and each place that it claims is a place of
+    /// the row. The walls are those of the rows: on a curved wall, a single sample can be off them.
     fn holds(&self, row: &Row, grid: &Grid, other: &Row) -> bool {
         let touches = |k: &usize| {
             let mut there = other.at.iter().filter(|x| x.turn == *k);
             there.any(|x| self.place_of(row, grid, x.p).is_some())
         };
         let steps = &other.repeat.steps;
-        steps.iter().all(|&s| self.within(row, s)) && other.claimed.iter().all(touches)
+        same_part(other.walls, row.walls)
+            && steps.iter().all(|&s| self.no_larger(row, s))
+            && other.claimed.iter().all(touches)
     }
 
     /// As [`Look::holds`], for a row of a whole pattern: each of its even turns is a place. A larger
     /// pattern keeps its row, which names its spacing.
     fn holds_pattern(&self, row: &Row, grid: &Grid, other: &Repeat) -> bool {
-        let touches = |k: usize| {
-            let angle = TAU * k as f64 / other.turns as f64;
-            let there = |&s: &usize| self.part.1.turned(self.middle(s), angle);
-            let mut places = other.steps.iter().map(there);
-            places.any(|p| self.place_of(row, grid, p).is_some())
+        // All the turns of one sample: those of different samples can start on different copies, and
+        // then none asks for the copy that the row does not claim.
+        let every = |&s: &usize| {
+            let turned = |k: usize| TAU * k as f64 / other.turns as f64;
+            let mut there = (0..other.turns).map(|k| self.part.1.turned(self.middle(s), turned(k)));
+            there.all(|p| self.place_of(row, grid, p).is_some())
         };
-        let no_larger = |&s: &usize| self.change(s) <= row.most + SAME_MM;
-        other.steps.iter().all(no_larger) && (0..other.turns).all(touches)
+        let fits = |&s: &usize| self.change(s) <= row.most + SAME_MM;
+        same_part(self.walls(other.shown), row.walls)
+            && other.steps.iter().all(fits)
+            && other.steps.iter().any(every)
     }
 
     /// The steps `more` join the row. Each is over the tolerance on the faces it was found on. Its
@@ -316,7 +323,12 @@ pub(crate) fn add_partial(
     failed: Vec<usize>,
     rows: &mut Vec<Repeat>,
 ) -> Vec<usize> {
-    let look = Look { part, steps, reach };
+    let look = Look {
+        part,
+        steps,
+        reach,
+        level: level(part.2),
+    };
     let mut by_turns: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     let mut rest = Vec::new();
     for s in failed {
