@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use findings::Finding;
 use nc_lint::lane::Families;
-use nc_lint::{RuleSet, Severity, lint};
+use nc_lint::{RuleSet, Severity, lint_report};
 use serde::{Deserialize, Serialize};
 
 use crate::card::{Kind, Output, Status, Tree};
@@ -18,6 +18,8 @@ use crate::card::{Kind, Output, Status, Tree};
 pub enum CheckStatus {
     Pass,
     Fail,
+    /// Nothing failed, but a part of the input was not checked: not a pass.
+    Incomplete,
     NotRun,
 }
 
@@ -218,7 +220,7 @@ pub fn nc_lint(
     sets: &BTreeMap<String, RuleSet>,
 ) -> CheckResult {
     let mut files = Vec::new();
-    let (mut skipped, mut seen) = (0, 0);
+    let (mut skipped, mut seen, mut holes) = (0, 0, 0);
     for o in outputs {
         let moved = matches!(o.status, Status::Changed | Status::Added);
         let Some(text) = head
@@ -233,7 +235,10 @@ pub fn nc_lint(
             skipped += 1;
             continue;
         };
-        let found = lint(text, set);
+        let report = lint_report(text, set);
+        holes += report.unchecked.len();
+        let found = report.findings;
+        let unchecked = report.unchecked.iter();
         let count = |sev: Severity| found.iter().filter(|f| f.severity == sev).count();
         files.push(CheckFile {
             path: o.path.clone(),
@@ -242,8 +247,9 @@ pub fn nc_lint(
             warnings: count(Severity::Warning),
             findings: found
                 .iter()
-                .take(SHOWN)
                 .map(|f| format!("line {}: {}: {}", f.line, f.rule, f.message))
+                .chain(unchecked.map(|u| format!("line {}: not checked: {}", u.line, u.reason)))
+                .take(SHOWN)
                 .collect(),
         });
     }
@@ -253,11 +259,13 @@ pub fn nc_lint(
         name: "nc-lint".to_string(),
         status: if errors > 0 {
             CheckStatus::Fail
+        } else if holes > 0 {
+            CheckStatus::Incomplete
         } else {
             CheckStatus::Pass
         },
         detail: format!(
-            "{seen} changed programs, {} linted, {skipped} without a rule set; {errors} errors, {warnings} warnings",
+            "{seen} changed programs, {} linted, {skipped} without a rule set; {errors} errors, {warnings} warnings, {holes} parts not checked",
             files.len()
         ),
         files,
@@ -318,6 +326,19 @@ note = "t"
         let r = nc_lint(&head, &outs(&Tree::new(), &head), &fam, &rules());
         assert!(r.detail.contains("1 without a rule set"), "{}", r.detail);
         assert!(r.files.is_empty());
+    }
+
+    #[test]
+    fn a_program_with_a_macro_statement_is_not_a_pass() {
+        let fam = Families::from_toml(FAM).unwrap();
+        let p = "examples/catalog/2d/a/a.nc".to_string();
+        let head: Tree = [(p, "%\nG90 G54 G00 X0. Y0.\nG00 X#1\nM30\n%\n".to_string())].into();
+        let r = nc_lint(&head, &outs(&Tree::new(), &head), &fam, &rules());
+        assert_eq!(r.status, CheckStatus::Incomplete, "{r:?}");
+        assert_eq!(
+            r.files[0].findings,
+            ["line 3: not checked: macro statement"]
+        );
     }
 
     #[test]

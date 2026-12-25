@@ -7,6 +7,7 @@ use std::f64::consts::TAU;
 use crate::motion::plane_axes;
 
 /// An arc of a feed move: its plane (170, 180, 190), centre and direction.
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct ArcOf {
     pub plane: i64,
     pub centre: [f64; 3],

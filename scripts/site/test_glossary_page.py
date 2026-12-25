@@ -97,6 +97,14 @@ class SiteTests(unittest.TestCase):
         page.write_text(before.replace(gp.LINK, ""), encoding="utf-8")
         self.assertEqual(gp.problems(self.out), ["docs: not one link to the glossary"])
 
+    def test_the_glossary_and_each_page_of_a_guide_have_the_button_for_suggestions(self):
+        for site, lang in (("docs/camcraft/de", "de"), ("docs/solidcraft/zh-CN/guide/parameters", "zh-CN")):
+            self.assertIn(gp.suggest.button(site, lang), self.text(site))
+        self.assertNotIn(gp.suggest.MARK, self.text("docs"))
+        page = self.text(gp.SITE)
+        self.assertLess(page.index('id="gl-ideas"'), page.index('id="gl-app"'))  # there without JavaScript too
+        self.assertIn(gp.suggest.SAYS, page)
+
     def test_a_source_whose_terms_nobody_read_is_not_on_the_page(self):
         text = (self.out / gp.SITE / gp.DATA).read_text(encoding="utf-8")
         self.assertNotIn('"EURLEX-', text)
@@ -107,7 +115,7 @@ class SiteTests(unittest.TestCase):
 
     def test_each_cited_book_and_manual_has_its_citation(self):
         ids = {s.split(" ")[0] for _, _, by in self.data["terms"] for ws in by.values() for w in ws for s, _ in w[2]}
-        plain = {"IATE", "TERMIUM", "wikidata", "agent", "native", "SolidCraft", "CamCraft"}
+        plain = {"IATE", "TERMIUM", "wikidata", "agent", "native", "reader", "SolidCraft", "CamCraft"}
         self.assertEqual({i for i in ids - set(self.data["cites"]) if i.rstrip(";") not in plain}, set())
 
     def test_a_web_source_says_where_its_address_and_licence_are(self):

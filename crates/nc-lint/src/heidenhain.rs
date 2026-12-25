@@ -13,7 +13,7 @@ use crate::token::{Block, FormatIssue, Word};
 
 /// Splits a Heidenhain ISO program into blocks, one per line.
 pub fn tokenize(text: &str) -> Vec<Block> {
-    text.lines()
+    crate::token::lines(text)
         .enumerate()
         .map(|(i, line)| tokenize_line(i + 1, line))
         .collect()

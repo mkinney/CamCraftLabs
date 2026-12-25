@@ -34,6 +34,8 @@ For a wire EDM program, `--machine`, `--thickness` and `--setup` add a check of 
 
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
 
+**What was not checked is a result of its own.** A line `not checked: ...` names each part that the rules did not read: a macro statement (its G and M codes still count for the modal state), an address given twice in a block, a word that cannot be read (`X1.2.3`, `Y` with no number) when the rule set has no rule for it, line ends of CR alone, a program with no block. When no rule of severity `error` fires but such a part is there, the command exits 3, not 0. Exit status 2 is a usage or input error: no program given, or a rule file with no rule.
+
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the first 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
 **Regenerate the rule sets after a new ncfacts batch.** Each set is written from its spec in [`rules/generated/spec/`](../../rules/generated/spec) and the verified claims in `data/ncfacts/<control>.jsonl`. After a batch changes the data, one command rewrites every set and the fold-in JSON copies, then runs the generated-set tests (good and bad program of every rule, drift, parity):
@@ -59,7 +61,7 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults. Results: [docs/pilot-report.md](../pilot-report.md).
 
-**Lane.** `nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated` lints every posted program and catalog example of a CamCraft checkout with the generated rule set of its post family (`lane/families.toml`). It fails on an `error` finding; every generated rule also has a clean and faulty program in its spec, and tests check that the rule fires only on the faulty program. The [`nightly.yml`](../../.github/workflows/nightly.yml) workflow runs it every night (the `lint` job; CamCraftLabs#860 folded it from `nclint-lane.yml`). When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](../nclint-lane.md).
+**Lane.** `nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated` lints every posted program and catalog example of a CamCraft checkout with the generated rule set of its post family (`lane/families.toml`). It exits 1 on an `error` finding, and 3 when there is none but a program has no family or has parts that were not checked; every generated rule also has a clean and faulty program in its spec, and tests check that the rule fires only on the faulty program. The [`nightly.yml`](../../.github/workflows/nightly.yml) workflow runs it every night (the `lint` job; CamCraftLabs#860 folded it from `nclint-lane.yml`). When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](../nclint-lane.md).
 
 ```sh
 target/release/nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated --report lane-report.md

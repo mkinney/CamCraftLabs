@@ -6,6 +6,8 @@ Provenance: our own script, Python's urllib.
         Each OLD_BASE + PATH answers 301 with Location NEW_BASE + PATH (the redirect is not followed).
         With --retry, a failed pass is checked once more after SECONDS, and only the second pass
         counts: a brief 5xx or network error does not start the way back (review of PR #406).
+        Exit 3 when no address gave a wrong HTTP answer but some gave no answer at all (a timeout):
+        that says nothing about the redirect, so labs-site.yml leaves it up (CamCraftLabs#1301).
     python3 -I scripts/site/redirect_check.py live NEW_BASE PATH...
         Each NEW_BASE + PATH answers 200 (redirects followed): the new site serves the page. The
         DreamHost redirect is uploaded only after this passes, so no old address ever points to a
@@ -17,7 +19,7 @@ Provenance: our own script, Python's urllib.
         The paths to check for a built site: the index, each tool folder and each examples folder.
 
 PATH is relative to the base ("." is the base itself, "machinability/" a tool). Every bad answer is
-listed; exit 1 if there is one, exit 2 on bad arguments.
+listed; exit 1 if there is one (3: see moved), exit 2 on bad arguments.
 """
 
 import sys
@@ -27,6 +29,11 @@ import urllib.request
 from pathlib import Path
 
 TIMEOUT = 30
+NO_ANSWER = 3  # the exit code of `moved` when the old host did not answer; labs-site.yml reads it
+
+
+class NoAnswer(str):
+    """A line of the list of bad answers for an address that gave no HTTP answer."""
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -66,19 +73,27 @@ def moved(old: str, new: str, paths: list[str]) -> list[str]:
         status, location = answer(url, follow=False)
         ok = status == 301 and location == want
         if not ok:
-            bad.append(f"{url}: HTTP {status} to '{location}', want 301 to {want}")
+            line = f"{url}: HTTP {status} to '{location}', want 301 to {want}"
+            bad.append(line if status else NoAnswer(f"{url}: no answer ({location}), want 301 to {want}"))
         print(f"{'ok  ' if ok else 'FAIL'} {status} {url} -> {location or '-'}")
     return bad
 
 
 def moved_retry(old: str, new: str, paths: list[str], wait: float, sleep=time.sleep) -> list[str]:
-    """moved(), and once more after WAIT seconds if it failed; the second pass decides."""
+    """moved(), and once more after WAIT seconds if it failed; the second pass decides. An
+    address that gives no answer in that pass keeps its wrong answer of the first: the last one known."""
     bad = moved(old, new, paths)
     if bad and wait > 0:
         print(f"{len(bad)} bad answer(s); checking again in {wait:g} s", file=sys.stderr)
         sleep(wait)
-        bad = moved(old, new, paths)
+        wrong = {b.split(": ")[0]: b for b in bad if not isinstance(b, NoAnswer)}
+        bad = [wrong.get(b.split(": ")[0], b) if isinstance(b, NoAnswer) else b for b in moved(old, new, paths)]
     return bad
+
+
+def silent(bad: list[str]) -> bool:
+    """Something is bad, and each bad line is an address that gave no answer."""
+    return bool(bad) and all(isinstance(b, NoAnswer) for b in bad)
 
 
 def live(new: str, paths: list[str], follow: bool = True) -> list[str]:
@@ -129,6 +144,9 @@ def main(argv: list[str]) -> int:
         return 2
     for b in bad:
         print(f"redirect: {b}", file=sys.stderr)
+    if silent(bad):
+        print("redirect: no wrong answer, only missing ones: this says nothing about the redirect", file=sys.stderr)
+        return NO_ANSWER
     return 1 if bad else 0
 
 

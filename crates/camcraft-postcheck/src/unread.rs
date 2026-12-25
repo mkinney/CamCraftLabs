@@ -2,19 +2,11 @@
 //! points, a number with no address, an address given twice, or a comment that is not closed. Word
 //! and block format from RS-274/NGC (NIST IR 6556, section 3.3) and ISO 6983; our own code.
 
-use camcraft_nclint::token::{Block, FormatIssue, Word};
+use camcraft_nclint::token::{Block, FormatIssue};
+use camcraft_nclint::unread::repeated;
 
 use crate::blocks::open_comment;
 use crate::run::Ctx;
-
-/// The first address letter, other than G and M, that the words have more than once.
-pub(crate) fn repeated(words: &[Word]) -> Option<char> {
-    let mut seen = words.iter().enumerate();
-    seen.find_map(|(i, w)| {
-        let again = words[..i].iter().any(|p| p.letter == w.letter);
-        (again && !matches!(w.letter, 'G' | 'M')).then_some(w.letter)
-    })
-}
 
 /// The block has a G word whose number cannot be read: it can be any code.
 pub(crate) fn unread_g(b: &Block) -> bool {

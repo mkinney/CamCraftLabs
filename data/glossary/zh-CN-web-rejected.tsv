@@ -1,0 +1,5 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for zh-CN on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+154	entry	zh-CN	进入	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 200	the tool moving into and out of a hole, a parameter for spindle speed, not the way of cutting into material
+184	engagement	zh-CN	切触区域	ZH-HEP section 摘要	cutter-workpiece engagement region: the area of contact, not the amount
+222	spot drill	zh-CN	定心钻	ZH-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 150	pilot drill: drills a hole for the milling cutter to enter a pocket

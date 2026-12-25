@@ -93,14 +93,23 @@ pub fn run(args: &[String]) -> Result<String, String> {
 }
 
 fn text(file: &str, r: &Stretch) -> String {
-    let most = r.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max);
-    let mut lines = vec![tr!(
-        "cli.stretch.summary",
-        file = file,
-        out = label(r.out),
-        n = r.necks.len(),
-        pct = f1(most)
-    )];
+    let summary = if r.measured {
+        let most = r.necks.iter().map(|n| n.stretch_pct).fold(0.0, f64::max);
+        tr!(
+            "cli.stretch.summary",
+            file = file,
+            out = label(r.out),
+            n = r.necks.len(),
+            pct = f1(most)
+        )
+    } else {
+        tr!(
+            "cli.stretch.summary.unsquare",
+            file = file,
+            out = label(r.out)
+        )
+    };
+    let mut lines = vec![summary];
     lines.extend(r.report.findings.iter().map(findings::render_text));
     lines.push(t("cli.stretch.limits").to_string());
     lines.join("\n") + "\n"

@@ -325,6 +325,10 @@ impl RuleSet {
     pub fn from_json(text: &str) -> Result<Self, Error> {
         let set: RuleSet =
             serde_json::from_str(text).map_err(|e| Error::Rule(format!("rule file: {e}")))?;
+        if set.rules.is_empty() {
+            let why = "rule file: no rule, so nothing would be checked";
+            return Err(Error::Rule(why.into()));
+        }
         for c in set.cycles.iter().chain(&set.motions) {
             parse_code(c).map_err(|e| Error::Rule(format!("cycles or motions: {e}")))?;
         }

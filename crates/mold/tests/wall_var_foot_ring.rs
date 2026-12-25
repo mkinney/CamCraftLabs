@@ -244,3 +244,39 @@ fn a_taller_thin_half_with_a_thinner_tip_keeps_the_rim() {
         assert!(is(&found, (2.0, 3.0)), "{run}: {found:?}");
     }
 }
+
+#[test]
+fn a_plate_with_a_thick_end_is_found_at_every_pull() {
+    // A plate of 2 mm with a square step on both faces to an end that is taller than it is wide (the
+    // review of CamCraftLabs#1268).
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for (tall, wide) in [(3.5, 2.4), (4.0, 3.0)] {
+        let (lo, hi, inner) = (1.0 - tall / 2.0, 1.0 + tall / 2.0, 30.0 - wide);
+        let end = [
+            [0.0, 0.0],
+            [inner, 0.0],
+            [inner, lo],
+            [30.0, lo],
+            [30.0, hi],
+            [inner, hi],
+            [inner, 2.0],
+            [0.0, 2.0],
+        ];
+        for pull in [[0.0, 0.0, 1.0], [0.34202, 0.0, 0.93969], [half, 0.0, half]] {
+            let s = Settings {
+                spacing: 2.0,
+                pull,
+                ..Settings::default()
+            };
+            let c = mold::check("part", &prism(&end, 20.0), &s).expect("check");
+            let found: Vec<_> = (c.report.findings.iter())
+                .filter(|f| f.rule_id == "MOLD-WALL-VAR")
+                .map(|f| range(f.why.measured.as_deref().unwrap_or_default()))
+                .collect();
+            assert!(
+                is(&found, (2.0, wide)),
+                "end {tall} x {wide}, {pull:?}: {found:?}"
+            );
+        }
+    }
+}

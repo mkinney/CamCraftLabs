@@ -132,6 +132,10 @@ pub struct Output {
     pub findings: Vec<Finding>,
     /// Operations or moves that were not checked, and why.
     pub notes: Vec<String>,
+    /// An operation or a move was left out: see `notes`.
+    pub incomplete: bool,
+    /// Why the reader refused a line, if it did: only the moves before it count.
+    pub refused: Option<String>,
     pub stats: Stats,
 }
 
@@ -169,6 +173,7 @@ pub fn run(
             .find(|s| s.name == op.name)
             .ok_or_else(|| format!("program operation {:?} has no case data", op.name))?;
         if let Some(why) = &spec.skip {
+            out.incomplete = true;
             out.notes
                 .push(format!("operation {:?} not checked: {why}", op.name));
             continue;
@@ -195,6 +200,7 @@ pub fn run(
             ));
         }
         if op.threaded {
+            out.incomplete = true;
             out.notes.push(format!(
                 "operation {:?}: threading (G32) moves are not checked",
                 op.name
@@ -306,6 +312,7 @@ fn check_op(
     }
     out.findings.extend(gouge.into_iter().flatten());
     if !op.moves.iter().any(|m| m.kind == MoveKind::Feed) {
+        out.incomplete = true;
         out.notes.push(format!(
             "operation {:?} has no feed move: leftover not checked",
             op.name

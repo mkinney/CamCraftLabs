@@ -8,8 +8,9 @@ sh harness/postcheck-rs274/run.sh programs programs.txt out/check-1 linuxcnc -
 ```
 
 The checker example returns 0 for a report without errors, 1 for a report
-with G-code errors, and 2 for usage or input errors. The harness accepts 0
-and 1 and continues to the interpreter and comparison. Differences between
+with G-code errors, 2 for usage or input errors, and 3 for a report without
+errors in which a part of the program was not checked. The harness accepts 0,
+1 and 3 and continues to the interpreter and comparison. Differences between
 completed reports remain non-blocking.
 
 Any other checker status stops the harness with exit 2. Its diagnostic names

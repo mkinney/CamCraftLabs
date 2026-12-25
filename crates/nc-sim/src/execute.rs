@@ -216,23 +216,7 @@ impl Sim<'_> {
 
     fn modes(&mut self, b: &Block, codes: &[Code]) -> Option<Flow> {
         let has = |n: i64| codes.contains(&('G', n));
-        let was_inch = self.st.inch;
-        if has(200) {
-            self.st.inch = true;
-        }
-        if has(210) {
-            self.st.inch = false;
-        }
-        if was_inch != self.st.inch {
-            let k = if self.st.inch { 1.0 / 25.4 } else { 25.4 };
-            for p in self.st.pos.iter_mut().take(3) {
-                *p *= k;
-            }
-            self.st.feed *= k;
-            for s in self.span.iter_mut() {
-                s.0 *= k;
-                s.1 *= k;
-            }
+        if (has(200) || has(210)) && self.set_units(has(200)) {
             // No fact says which units such an F is in, so it is never guessed.
             if num(b, 'F').is_some() {
                 return Some(self.not_sim(

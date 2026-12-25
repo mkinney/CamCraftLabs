@@ -15,8 +15,11 @@ cargo run -p camcraft-postcheck --example postcheck -- --control tormach-pathpil
 cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limits limits.json --json program.nc
 ```
 
-Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
-program has an error finding, 2 on a usage or input error.
+Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 0 when
+there is no error finding and each line was checked, 1 when a program has an error finding, 2 on a
+usage or input error, 3 when there is no error finding but a part of a program was not checked (each
+one is listed) or a program has no block. Kinds of check with no cited rule for the control do not
+change the exit code; they are in the "not covered" line.
 
 A dash reads a program from standard input; see [piped input and literal filenames](postcheck-stdin.md)
 for shell examples and input-selection rules.
@@ -30,6 +33,13 @@ for shell examples and input-selection rules.
 
 The travel is in the work coordinates of the job (machine travel minus the work offset). The
 numbers come from you; the checker has none of its own.
+
+They belong to the first work offset that the program selects, as the operator set it. After a code
+that selects another offset or changes the coordinates (G52, G92, G10 with a work offset, a write to
+an offset parameter, parameter input with G10 L50, L52 or L70), the same X is another place on the machine: each later move is listed as "travel
+limits not applied", until the program is back in the coordinates of the job. After G92 and after a
+write to the offset of the job it never is. A move that names an axis whose end point is not known
+(for example an incremental move at the start) is listed too.
 
 Travel endpoints must be finite and ordered from minimum to maximum. Spindle and feed maxima
 must be finite and nonnegative. Equal travel endpoints and zero maxima are allowed and enforced;
