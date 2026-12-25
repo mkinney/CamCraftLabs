@@ -7,6 +7,21 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+- New: the button **Show jaws** at the top of the panel. It draws vise jaws round the part, so you can see where they sit and what they cover. The button takes the first way to hold that names jaws: plain jaws, step jaws, or V jaws for round stock. A script or an agent can choose the setup and the kind with `machinability.show-jaws`. The jaws are two grey, half transparent bodies whose names begin with `Fixture:`. The status line gives the faces they cover and the size of the grip. A second press replaces them. Each press is one step for **Undo** (CamCraftLabs#1085).
+- The drawn jaws are an aid to look at, not a check of the setup. The plugin only checks that they do not cut into the finished part, that they fit the faces or the round stock they close on, and that plain and step jaws touch at least 3 mm of its height. It does not check the raw stock, the vise under the jaws, the tool and its holder, the clamping force, or whether the part bends, slips or tips.
+- The jaws always have the size of one set of 4 in jaws: 101.6 mm wide and 44.45 mm high. **Vise width** in the settings changes how far they may open, not their size.
+- When no jaws can be drawn, the panel says why, for example that the part is not round stock or that the jaws would cut into it. The design then stays as it was.
+- The rating leaves out every body whose name begins with `Fixture:`, also your own. **Show jaws** takes away only the jaws that it drew.
+- Undo the jaws before you use a fix, Moldability or Make Parametric. The fixes refuse a design with the jaws in it (CamCraftLabs#1250). Moldability 0.3.8 and Make Parametric 0.2.0 still count the jaws as part of the design.
+- Better advice on how to hold the part: it no longer offers a vise on two faces that do not lie opposite each other. When a setup was held only by such a pair, the finding that nothing can hold it (MACH-HOLD) can now appear, and the score can go down (CamCraftLabs#1201).
+- A thin plate with crossed ribs is now held by its sides, not by the tips of the ribs. On some other parts the advice and the setups finding also name another pair of faces than before (CamCraftLabs#1202).
+- The advice now also says to check that the part cannot tip when a tall plate is clamped on a narrow foot, and when the jaws touch only one small boss of a tall part (CamCraftLabs#1202).
+- The advice still says what to try and what to check. It is no promise that the part will hold.
+- Known limits: a part that lies at an angle can get a false MACH-HOLD (CamCraftLabs#1212), the setups finding can say that nothing holds a setup while the advice offers the raw stock (CamCraftLabs#1264), a suggested vise grip can touch only a small part of the faces (CamCraftLabs#1262), a narrow pocket that is turned in its plate can be missed (CamCraftLabs#1253), and with a `Fixture:` body of your own before the part, a click on a finding can select a wrong face (CamCraftLabs#1250).
+- The update asks for your approval again, because **Show jaws** uses six more SolidCraft commands: `file.export`, `solid.box`, `solid.combine`, `solid.move`, `solid.remove` and `appearance.assign`. The oldest SolidCraft version it runs on is still 0.60.2.
+
 ## [0.5.0] - 2026-12-24
 
 - New: for each setup, the ways to hold the part and why. After a rating, the panel shows up to three ways for each setup, the best one first: for example a vise, step jaws, V jaws, a chuck or collet, tape or a vacuum table, clamps on a plate, or soft jaws. Each way gives the reason from your part and one thing to watch. A setup with no good way says what is missing, for example how far a vise must open. Scroll the rating rows at the top of the panel to see it. The exported report has it too, under **How to hold** (CamCraftLabs#1084).
