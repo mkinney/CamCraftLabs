@@ -117,6 +117,14 @@ impl Pair {
         let long = merged(touched).iter().map(|[a, b]| b - a).sum();
         let solid = area >= SOLID * long * (to - from);
         let backed = area - air / self.gap;
+        let [alo, ahi] = self.meet.along;
+        let [ulo, uhi] = self.meet.up;
+        let room: f64 = (ahi - alo) * (uhi - ulo);
+        let fill = if room > TOL {
+            (area / room).min(1.0)
+        } else {
+            1.0
+        };
         Contact {
             backed,
             hollow: backed < FILLED * area && unbroken < UNBROKEN * area,
@@ -124,6 +132,7 @@ impl Pair {
             high,
             stretch: to - from,
             solid,
+            fill,
         }
     }
 }
@@ -141,6 +150,8 @@ struct Contact {
     /// The stretch from the lowest to the highest land that counts, the gaps included.
     stretch: f64,
     solid: bool,
+    /// How much of the box round the contact (the one the reason gives) it fills: low is a rim.
+    fill: f64,
 }
 
 /// When jaws can close on a pair: in this vise, only in a larger one, or not in this setup, because
@@ -170,6 +181,8 @@ struct Weighed<'a> {
     hollow: bool,
     /// This vise takes it, it is low, over `SMALL` of the height, and not hollow.
     firm: bool,
+    /// How much of the box round its contact the contact fills (CamCraftLabs#1262).
+    fill: f64,
 }
 
 impl Weighed<'_> {
@@ -177,9 +190,15 @@ impl Weighed<'_> {
     fn gives_way(&self, other: &Weighed) -> bool {
         // Of two pairs of the same class, one firm and one not, the contact of the firm one counts
         // `WHOLE` times: it stays, or wins, unless the other has more than that (CamCraftLabs#1202).
+        // The count is the firm pair's only while its contact fills at least as much of the box round
+        // it as the other's: a pair that fills its box better and has more contact is the better grip,
+        // firm or not (CamCraftLabs#1262).
         if self.when == other.when && self.firm != other.firm {
-            let worth = |p: &Weighed| p.area * if p.firm { WHOLE } else { 1.0 };
-            return worth(other) > worth(self) + TOL;
+            let worth = |p: &Weighed, against: &Weighed| {
+                let firm = p.firm && p.fill >= against.fill;
+                p.area * if firm { WHOLE } else { 1.0 }
+            };
+            return worth(other, self) > worth(self, other) + TOL;
         }
         let times = match (other.when > self.when, self.whole, self.low) {
             (true, true, _) => return false,
@@ -240,6 +259,7 @@ pub fn narrowest_pair(
             whole: on.long >= SPAN * part && enough && on.solid,
             hollow: on.hollow,
             firm: when == When::Now && low && enough && !on.hollow,
+            fill: on.fill,
         }
     };
     let mut pairs: Vec<Weighed> = all.iter().map(weigh).collect();

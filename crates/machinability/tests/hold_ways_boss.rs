@@ -219,3 +219,44 @@ fn two_bosses_are_named_as_a_small_grip() {
         );
     }
 }
+
+/// The wall part of CamCraftLabs#1262, solid boss: a plate with a wall and a boss along one end.
+/// The sides of the block are an L-shaped rim that fills a fifth of its box; the firm pair gives
+/// way to the underside and the top of the wall, which fill their box better and have more contact,
+/// from both ends.
+#[test]
+fn a_wall_part_is_held_by_its_underside_and_the_top_of_its_wall() {
+    let b = reader::load(&data("../mold/test-parts/boss_wall_solid.brep.json")).expect("load");
+    for d in [Y, [0.0, -1.0, 0.0]] {
+        let a = from(&b, &[d], 101.6);
+        let p = &a.setup_plan[0];
+        assert_eq!(p.hold, Hold::Vise { faces: [0, 8] }, "{d:?}: {:?}", p.hold);
+        let why = &a.hold_ways[0][0].reason;
+        assert!(why.contains("(0 and 8) 12.0 mm apart"), "{d:?}: {why}");
+        assert!(why.contains("166.5 mm"), "{d:?}: {why}");
+        assert!(why.contains("60.0 x 9.0 mm"), "{d:?}: {why}");
+        // The contact of the two faces reaches over 1/5 of the height: no words about tipping.
+        assert!(!why.contains("cannot tip"), "{d:?}: {why}");
+    }
+}
+
+/// The same part with a hole through the boss (CamCraftLabs#1262): the top of the wall reaches a
+/// little less, under the fifth of the height, so the reason also says to check that the part
+/// cannot tip, from both ends.
+#[test]
+fn a_cored_wall_part_is_held_the_same_way_and_warns_of_tipping() {
+    let b = reader::load(&data("../mold/test-parts/boss_wall_cored.brep.json")).expect("load");
+    for d in [Y, [0.0, -1.0, 0.0]] {
+        let a = from(&b, &[d], 101.6);
+        let p = &a.setup_plan[0];
+        assert_eq!(p.hold, Hold::Vise { faces: [0, 8] }, "{d:?}: {:?}", p.hold);
+        let why = &a.hold_ways[0][0].reason;
+        assert!(why.contains("(0 and 8) 12.0 mm apart"), "{d:?}: {why}");
+        assert!(why.contains("68.8 mm"), "{d:?}: {why}");
+        assert!(why.contains("30.0 x 7.7 mm"), "{d:?}: {why}");
+        assert!(
+            why.contains("the jaws touch only 7.7 mm of a part that stands 40.0 mm tall: check that it cannot tip"),
+            "{d:?}: {why}"
+        );
+    }
+}
