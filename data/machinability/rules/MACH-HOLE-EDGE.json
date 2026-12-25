@@ -17,6 +17,11 @@
     {
       "fix": "Add material at the edge (a lug or a thicker wall).",
       "trade_off": "More weight and material, and a larger part."
+    },
+    {
+      "fix": "If you start from a square block, drill this hole first, from the flat face of the block. Cut the side next to it after that.",
+      "trade_off": "The thin wall is then left for the end mill: take light cuts. It does not work for a casting, or for stock that is sawn to shape.",
+      "when": "drill_first"
     }
   ],
   "pages_open": "Nobody has read its pages yet (CamCraftLabs#612, review of CamCraftLabs#629)."
