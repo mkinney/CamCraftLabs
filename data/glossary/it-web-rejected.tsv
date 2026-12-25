@@ -1,0 +1,27 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for it on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+11	finish	it	passata di finitura	IT-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 421	thin rubbing cuts that should be avoided; the English edition says 'to avoid abrasive cuts'
+17	chain	it	concatenamento	IT-MASTERCAM-2 section Concatenamento automatico delle regioni per il 2D	chaining: the act or function of picking regions, not the chain itself
+33	nose	it	raggio di punta	IT-WUERTH section 1ª, 2ª e 3ª coppia di numeri: la dimensioni degli inserti e come calcolarle	nose radius: the size of the rounding, not the nose itself
+41	index	it	dispositivo divisore	IT-EUR-LEX-EU-COMBINED-NOMENCLATURE-2025 PDF p. 603	dividing heads: the device, not the act of indexing
+42	rest	it	ripresa del materiale residuo	IT-AUTONSISTEMI section Ripresa automatica del materiale residuo	by its words, automatic re-machining of leftover material: the operation, not the material
+42	rest	it	ripresa di materiale residuo	IT-CAM-PRO section Cicli di sgrossatura 2,5D	rest machining passes: the operation, not the leftover material itself
+45	roll	it	cerchio di raccordo	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 426	transitional arc: the path the tool follows round an outside corner, not the act of rolling
+52	home	it	posizione base	IT-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 150	home position of the axes, their basic orientation, not the point used for referencing
+68	datum	it	origine	IT-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 178	origin of a coordinate system on the control, not a datum feature on a drawing or part
+82	wear	it	usura	IT-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 471	the physical wear of the tool, found by automatic measurement (LTOL, wear tolerance)
+101	rapids	it	rapido	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 218	rapid traverse as a feed mode or rate, not the single moves
+118	holder	it	portautensili	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 205	tool carrier reference point: the machine-side seat of the tool at the spindle nose, not the holder body
+120	collet	it	pinza elastica	IT-HOFFMANN-GROUP PDF p. 1	segmented clamping head (Hainbuch Top 65) that grips bar or raw stock in a chuck: a kind of collet, not a plain slotted sleeve
+124	parting	it	troncatura	IT-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 491	recessing: cutting grooves on a lathe, not parting off
+137	rack	it	dentiera	IT-EUR-LEX-EU-COMBINED-NOMENCLATURE-2025 PDF p. 292	dentures (false teeth)
+142	boring	it	alesatura	IT-CNOS-FAP-MANUALE-PER-I-MECCANICI PDF p. 25	reaming, by hand or machine, in a bench-work unit
+280	cut-off	it	troncatura	IT-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 548	Recessing: cutting rectangular grooves in recess turning (English: 'to recess right-angled slots').
+294	unfold	it	vista piatta	IT-ONSHAPE-7 section Tabella lamiera e vista semplice	Flat view: the panel that shows the flat pattern, not the act of unfolding.
+297	boring bar	it	bareno	IT-TRECCANI-3 entry bareno	A boring machine, not the bar.
+381	mirror	it	specularità	IT-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 244	Mirroring as a coordinate transformation on the control (Cycle 8); the machining is run mirrored. It is not a mirrored CAD copy.
+381	mirror	it	ribaltamento	IT-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 349	Mirroring of contours or positions about one or more axes by an NC function; not a mirrored copy.
+471	feeder	it	alimentatore	IT-JODOVIT section VOLUMIX NETCORE	Feeder sleeve: an exothermic-insulating fibre product set in the mold around the feeder, not the metal reservoir itself.
+471	feeder	it	alimentatore	IT-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 471	Electrical power supply of the drive system.
+543	air cut	it	passata a vuoto	IT-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 689	Spring pass in thread turning: a repeated pass at finished depth with no further infeed.
+543	air cut	it	taglio in aria	IT-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 585	Unwanted, time-wasting moves at cutting feed where the material is already gone; not a deliberate trial run.

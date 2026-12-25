@@ -222,3 +222,39 @@ fn two_bosses_are_named_as_a_small_grip() {
         );
     }
 }
+
+/// The two wall parts of CamCraftLabs#1262, a plate 2 mm thick with a wall and a boss along one end:
+/// the first way from `d`, and that no words about tipping come with it.
+fn wall_part(name: &str, d: V) -> String {
+    let b = reader::load(&data(&format!("../mold/test-parts/{name}.brep.json"))).expect("load");
+    let a = from(&b, &[d], 101.6);
+    let held = &a.setup_plan[0].hold;
+    assert!(matches!(held, Hold::Vise { .. }), "{name} {d:?}: {held:?}");
+    let why = a.hold_ways[0][0].reason.clone();
+    assert!(!why.contains("cannot tip"), "{name} {d:?}: {why}");
+    why
+}
+
+const SIDES: &str = "(1 and 2) 60.0 mm apart that share 100.0 mm² of 12.0 x 40.0 mm";
+
+/// The sides are an L-shaped rim that fills a fifth of its box, but the jaws touch the whole height.
+/// With the wall at the top, its thin upper edge does not take the jaws from them.
+#[test]
+fn a_wall_part_with_the_wall_at_the_top_is_held_by_its_sides() {
+    for name in ["boss_wall_solid", "boss_wall_cored"] {
+        let why = wall_part(name, Y);
+        assert!(why.contains(SIDES), "{name}: {why}");
+    }
+}
+
+/// With the wall at the bottom, the jaws close on it when it reaches over 1/5 of the height (both
+/// pairs are firm, and it has more contact). With the hole in the boss it reaches less: the sides stay.
+#[test]
+fn a_wall_at_the_bottom_is_gripped_only_when_it_reaches_a_fifth_of_the_height() {
+    let down = [0.0, -1.0, 0.0];
+    let why = wall_part("boss_wall_solid", down);
+    let wall = "(0 and 8) 12.0 mm apart that share 166.5 mm² of 60.0 x 9.0 mm";
+    assert!(why.contains(wall), "{why}");
+    let why = wall_part("boss_wall_cored", down);
+    assert!(why.contains(SIDES), "{why}");
+}

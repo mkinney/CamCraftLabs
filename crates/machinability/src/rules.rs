@@ -239,10 +239,11 @@ fn check_fixes(id: &str, r: &Rule) -> Vec<String> {
                 ));
             }
         }
-        for w in g.when.iter().chain(&g.first_when) {
-            if CONDITIONS.contains(&w.as_str()) {
-                continue;
-            }
+        let known = |w: &&String| CONDITIONS.contains(&w.as_str());
+        // The advice pass (advice.rs) adds whole fixes, it does not order them: only `when`.
+        let advised = |w: &&String| crate::advice::CONDITIONS.contains(&w.as_str());
+        let when = g.when.iter().filter(|w| !known(w) && !advised(w));
+        for w in when.chain(g.first_when.iter().filter(|w| !known(w))) {
             out.push(tr!("rule.check.when", id = id, n = n, condition = w));
         }
     }

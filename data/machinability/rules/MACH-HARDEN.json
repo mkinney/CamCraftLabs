@@ -27,6 +27,11 @@
     {
       "fix": "Use an air-hardening steel such as A2, which hardens with less distortion than an oil or water quench (Leed, Table 5-5, p. 82, lists A2 with an air quench).",
       "trade_off": "A different material and its price."
+    },
+    {
+      "fix": "Drill, tap, ream and mark the part before it is hardened.",
+      "trade_off": "Exact holes and threads may need work after it, because the part can warp.",
+      "when": "before_hardening"
     }
   ],
   "seeded_by": "harden.rs"
