@@ -202,8 +202,9 @@ class PilotSiteTests(unittest.TestCase):
                 self.assertIn(f"docs/index.html: {what}", cs.check(self.out))
 
     def test_the_front_page_links_the_docs(self):
-        html = home.render([], {}, {}, {}, [("de", "Deutsch")], "owner/labs", COMMIT)
-        self.assertIn('<a class="tool" href="docs/">Translated docs</a>', html)
+        html = home.render([], {}, {}, {}, home.Docs(3, [("de", "Deutsch")]), "owner/labs", COMMIT)
+        self.assertIn('<a class="tool" href="docs/guide/">The CamCraft guide in 3 languages</a>', html)
+        self.assertIn('<a href="docs/">All translated docs</a>', html)
 
 
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."

@@ -11,8 +11,10 @@ on a translated page the language switch with the official English page and "Rep
 (CamCraftLabs#1108), each report link for that page and language and with nothing else in it;
 the "Suggest a change" footer last in <main>, with two links to the Labs issue form (a translated page:
 for that page and language); in <main> no picture, video, frame, form, inline style or event handler,
-and no script but the shared top bar's; and every link inside the site goes to a page that exists, and
-to an id on it when it has a #part.
+and no script but the shared top bar's (the two start pages: also docs-lang.js); and every link inside the site goes to a page that exists, and
+to an id on it when it has a #part. A start page, /docs/ and /docs/guide/ (CamCraftLabs#1336): the languages
+before the banner in the other languages. An old address of the CamCraft pilot goes on to a page of the guide
+(docs_moved.py), and no other page links one.
 Exit 0 when all pass, 1 otherwise, 2 for bad arguments.
 """
 
@@ -28,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
 import docs_lib as dl  # noqa: E402
+import docs_moved as dm  # noqa: E402
 
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
@@ -49,6 +52,8 @@ FORBIDDEN = re.compile(r"<(img|video|audio|iframe|object|embed|form|input|style|
                        r"|\sstyle=|\son[a-z]+\s*=|javascript:", re.I)
 SCRIPT = re.compile(r"<script\b([^>]*)>", re.I)
 TOPBAR_JS = re.compile(r'^\s*src="(\.\./)*labs-bar\.js(\?v=[0-9a-f]+)?"\s*$')
+LANG_JS = re.compile(r'^\s*src="(\.\./)*docs/docs-lang\.js(\?v=[0-9a-f]+)?"\s*$')
+START = {"docs/index.html", "docs/guide/index.html"}  # the pages with the languages; only they have docs-lang.js
 
 
 def _ids(page: Path, cache: dict) -> set[str]:
@@ -112,7 +117,22 @@ def report_errors(rel: str, body: str, canonical: list[str], project: str, root:
     return errs
 
 
-def check_page(out: Path, page: Path, cache: dict) -> list[str]:
+def check_start(rel: str, body: str, banner: str) -> list[str]:
+    """A start page (CamCraftLabs#1336): the banner on top in English only, the languages before the banner in the other
+    languages, and a line on the review above each list."""
+    errs = []
+    if re.findall(r'<p lang="([^"]+)">', banner) != ["en"]:
+        errs.append(f"{rel}: the banner above the languages is not in English only")
+    others, lists = body.find('<section id="docs-others">'), [m.start() for m in re.finditer(r'<ul class="docs-(?:pick|pages)"', body)]
+    if not lists or others < max(lists):
+        errs.append(f"{rel}: the banner in the other languages is not below the languages")
+    said = [m.start() for m in re.finditer(r'<p class="docs-review">[^<]*(?:reviewed)', body)]
+    if not said or not lists or said[0] > lists[0]:
+        errs.append(f"{rel}: it does not say above the languages that they are not natively reviewed")
+    return errs
+
+
+def check_page(out: Path, page: Path, cache: dict, moved: frozenset[Path] = frozenset()) -> list[str]:
     rel = page.relative_to(out).as_posix()
     text = page.read_text(encoding="utf-8")
     errs = []
@@ -140,12 +160,17 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     labels = [html.unescape(re.sub(r"<[^>]*>", "", a)) for a in LABEL.findall(foot.group(1))] if foot else []
     if not all(re.search(r"\w", label) for label in labels):
         errs.append(f'{rel}: a "Suggest a change" link without words to click')
-    errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
-    errs += check_report(rel, body, canon)
+    if 'http-equiv="refresh"' in text.lower():
+        errs += dm.errors(out, page, text, body)
+    else:
+        errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
+        errs += check_report(rel, body, canon)
+    if rel in START:
+        errs += check_start(rel, body, wip.group(1) if wip else "")
     for m in FORBIDDEN.finditer(body):  # the top bar outside <main> has its own icons
         errs.append(f"{rel}: not allowed in a docs page: {m.group(0).strip()!r}")
     for attrs in SCRIPT.findall(text):
-        if not TOPBAR_JS.match(attrs):
+        if not TOPBAR_JS.match(attrs) and not (rel in START and LANG_JS.match(attrs)):
             errs.append(f"{rel}: a script that is not the shared top bar's: <script{attrs}>")
     for href in HREF.findall(text):
         href = unescape_attr(href)
@@ -164,6 +189,8 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
             continue
         if not target.is_file():
             errs.append(f"{rel}: a broken link: {href}")
+        elif target in moved and not rel.startswith(dm.OLD + "/"):
+            errs.append(f"{rel}: a link to an old address: {href}")
         elif parts.fragment and target.suffix == ".html" and unquote(parts.fragment) not in _ids(target, cache):
             errs.append(f"{rel}: a link to a part that is not on its page: {href}")
     return errs
@@ -176,7 +203,8 @@ def check(out: Path) -> list[str]:
     if not pages:
         return [f"{folder}: no docs page"]
     cache: dict = {}
-    return [e for page in pages for e in check_page(out, page, cache)]
+    moved = frozenset(p.resolve() for p in (out / dm.OLD).rglob("index.html") if dm.target(p.read_text(encoding="utf-8")))
+    return [e for page in pages for e in check_page(out, page, cache, moved)]
 
 
 def main(argv: list[str]) -> int:

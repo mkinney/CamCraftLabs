@@ -7,14 +7,29 @@ these languages can find mistakes. They are unofficial, machine translated and n
 
 | Address | What |
 |---|---|
-| `/docs/` | the index: the two projects, the languages, what this is; the front page links it |
-| `/docs/camcraft/`, `/docs/solidcraft/` | each pilot's `index.md`: the pages of every language |
+| `/docs/` | the start page: the [full CamCraft guide](docs-guide-full.md) with its languages, then the pages of the SolidCraft book, then what this is; the front page links it |
+| `/docs/camcraft/`, `/docs/solidcraft/` | each pilot's `index.md`: the pages of every language (CamCraft: see "Old addresses") |
 | `/docs/<project>/<lang>/` | the pages of one language |
 | `/docs/camcraft/<lang>/<page>/` | a page of CamCraft's `docs/user-guide` (`work-origin.md` -> `/docs/camcraft/de/work-origin/`) |
 | `/docs/solidcraft/<lang>/<page>/` | a page of the SolidCraft book (`guide/parameters.md` -> `/docs/solidcraft/fr/guide/parameters/`) |
 | `/docs/review/` | for reviewers: for each language the pages, the segments that a native speaker reviewed and the open reports; also for the [full guide](docs-guide-full.md) ([1108](decisions/1108-report-translation.md)) |
 | `/docs/glossary/` | the shop-term glossary, one column per chosen language ([glossary-page.md](glossary-page.md)) |
 | `/docs/solidcraft/licence/` | NOTICE, LICENSE-MIT, LICENSE-APACHE and LICENSE-BRAND of `pilot/scbook`, linked from each SolidCraft page |
+
+### Old addresses (CamCraftLabs#1336)
+
+The full guide has each page of the CamCraft pilot. So `/docs/camcraft/<lang>/<page>/` holds a small page that sends the
+browser on to `/docs/guide/<lang>/user-guide/<page>/` (`http-equiv="refresh"`: no script and no rule of the server) and
+links it. `/docs/camcraft/<lang>/` and `/docs/camcraft/` go on to `/docs/guide/<lang>/` and `/docs/guide/`. A `#part` of an
+old address is lost on the way. `docs_full.py` does this page by page (`docs_moved.py`): a pilot page that the guide lacks
+stays, and stays in the lists of `/docs/` and `/docs/review/`.
+
+### The start pages (CamCraftLabs#1336)
+
+`/docs/` and `/docs/guide/` have the English warning on top, then the languages as large links (at least 44 px), and the
+warning in the other languages below them. `docs-lang.js` puts the languages of the reader's browser first
+(`navigator.languages`) and moves the warning in the first of them to the top. It opens no page, stores nothing and
+sends nothing. Without scripts the pages are complete, in the order of `LANGS`.
 
 Languages: zh-CN, de, fr. The sources are the committed pages: `pilot/docs-i18n/pages` (8 pages) and `pilot/scbook`
 (4 pages), made by [tools/docs-i18n](../tools/docs-i18n/README.md). The site build translates nothing and reads no
@@ -36,8 +51,10 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 | `scripts/site/docs_lib.py` | the projects, the official addresses, banner and footer, where a link goes |
 | `scripts/site/docs_site.py` | writes the pages and `docs/docs.css` |
 | `scripts/site/docs_report.py` | the language switch, the "Report a wrong translation" links and `/docs/review/`; `--gh FILE` of `docs_site.py` (the file of `fetch_gh.py`) gives the open reports, and without it they are "not known" |
+| `scripts/site/docs_start.py`, `docs-lang.js` | the guide on top of `/docs/`, and `/docs/guide/`; the languages of the reader's browser first |
+| `scripts/site/docs_moved.py` | the old addresses of the CamCraft pilot |
 | `scripts/site/docs_check.py` | checks the output |
-| `scripts/site/docs-phone-test.mjs` | opens pages of the built site in headless Chrome at 360 px with scripts off: no sideways scrolling, the switch and the report links in view and large enough to tap, no flag in a copied text. CI keeps its pictures (`docs-phone-screenshots`) |
+| `scripts/site/docs-phone-test.mjs` | opens pages of the built site in headless Chrome at 360 px with scripts off: no sideways scrolling, the switch and the report links in view and large enough to tap, no flag in a copied text. With `docs-start-look.mjs`: the home page, `/docs/` and `/docs/guide/` at 360 and 1200 px in light and dark (on the phone links of 44 px; contrast 7:1 on the docs pages), the languages of four browsers first, and the old addresses. CI keeps its pictures (`docs-phone-screenshots`) |
 
 ## What each page has
 
@@ -71,14 +88,14 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
   the site (`img-src 'self'`) would block them anyway.
 - Everything is escaped. Of raw HTML only `<a id="x"></a>` (the anchors that tools/docs-i18n writes) becomes an id;
   a block of `<img>`/`<video>` tags becomes the picture note; any other tag is shown as text. Links are https only.
-- No script, font, picture or style from outside; the site's CSP is unchanged.
+- But for `docs-lang.js` on the start pages, no script of their own. No script, font, picture or style from outside; the site's CSP is unchanged.
 
 ## Checks
 
 `docs_check.py`: on every page under `docs/`, the banner first and the footer last (on a translated page also: the
 banner has words in both languages and the canonical link, and the footer names this page and language), noindex,
 canonical (but `/docs/`), `lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no
-script but the top bar's, and every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
+script but the top bar's (the start pages: also `docs-lang.js`), and every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.
