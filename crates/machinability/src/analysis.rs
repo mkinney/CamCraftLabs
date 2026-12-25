@@ -7,11 +7,11 @@ use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
-use crate::text::{sentences, t, tr};
+use crate::text::{sentences, tr};
 use crate::{
-    angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
-    hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs,
-    stock, summary, tapped, threads, tubes, walls, workhold,
+    angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
+    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
+    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -56,6 +56,12 @@ pub struct Analysis {
     pub setup_plan: Vec<plan::Setup>,
     /// The plan in words: `top: cuts faces 0 and 3; held in a vise on faces 1 and 2 | right: ...`.
     pub setup_plan_text: String,
+    /// The ways to hold each setup, best first (CamCraftLabs#1084); parallel to `setup_plan`.
+    /// Information, not a finding: the score does not change.
+    pub hold_ways: Vec<Vec<holdways::Way>>,
+    /// The hints for the work in each setup, the most useful first (CamCraftLabs#1290); parallel to
+    /// `setup_plan`. A report shows `hints::SHOWN` of them at once.
+    pub setup_hints: Vec<Vec<hints::Hint>>,
     /// The titles of the rules that ran (CamCraftLabs#261).
     pub checks: Vec<String>,
     /// The plain summary; shown when there are no findings, for example `No problems found: all
@@ -94,6 +100,9 @@ pub struct Analysis {
     /// or feature-named threads that were checked.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tapped: Vec<tapped::Tapped>,
+    /// What the file cannot say and the drawing must (CamCraftLabs#1293): threads, fits, edges, a
+    /// later treatment. The shop report ends with these questions; no finding and no points.
+    pub questions: Vec<questions::Question>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -113,10 +122,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
-    hits.extend(corners::radii(&rules, brep, s));
+    let round = radii::check(&rules, brep, &mesh, &acc, &set, s);
+    hits.extend(round.hits);
     hits.extend(access::undercuts(&rules, brep, &acc, s));
     // The plan: the faces and the hold of each setup (CamCraftLabs#336).
-    let setup_plan = plan::plan(brep, &acc, &set, s);
+    let setup_plan = plan::plan(brep, &mesh, &acc, &set, s);
+    // The ways to hold each setup (CamCraftLabs#1084): advice from the geometry the plan has.
+    let hold_ways = holdways::advices(brep, &mesh, &setup_plan, s)?;
+    let mut setup_hints = hints::hints(brep, &mesh, &setup_plan, &hold_ways, s);
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
@@ -192,7 +205,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
-    hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(tapped::check(&rules, (brep, &mesh), s, &tapped, &mat)?);
     hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
@@ -214,6 +227,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         specs::cite(&mut hits, m);
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
+    crate::advice::add(&rules, brep, &mesh, s, &round.floor, &mut hits);
+    // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
+    let part = (brep, &mesh, &acc);
+    crate::one_tool::add(&mut setup_hints, part, &setup_plan, &hits, s);
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
@@ -279,15 +296,18 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         .collect();
     let checks = summary::checks(&rules, s);
     let problems = groups::summary(&groups);
+    let questions = questions::ask(brep, s, &tapped, (&mat_id, &mat))?;
     Ok(Analysis {
         summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
         checks,
         file: file.into(),
         score,
-        verdict: verdict(impossible, sheet.is_some(), score),
+        verdict: crate::verdict::verdict(impossible, sheet.is_some(), score),
         setups: set.len(),
         setups_text: setups_text(&setup_directions),
         setup_plan_text: plan::text(&setup_plan),
+        hold_ways,
+        setup_hints,
         setup_plan,
         setup_directions,
         bbox_size: size,
@@ -298,29 +318,19 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material_factor: factor,
         coolant: s.coolant,
         deductions,
-        tools: cham.tools,
+        tools: round.tools.into_iter().chain(cham.tools).collect(),
         problems,
         report: Report::new(found),
         marks,
         groups,
         envelope: near::drawn(size, s, travel_failed),
         machine: spec,
+        questions,
         tapped,
     })
 }
 
 const MATERIAL: &str = "MACH-MATERIAL";
-
-/// The verdict of the score; a bent sheet part adds that it is better made another way
-/// (CamCraftLabs#314).
-fn verdict(impossible: bool, sheet: bool, score: f64) -> String {
-    let v = plain_verdict(impossible, score);
-    if sheet {
-        tr!("verdict.sheet", verdict = v)
-    } else {
-        v
-    }
-}
 
 /// The title of a rule in rules.json; the id when the table has no such rule.
 fn title(r: &Rules, id: &str) -> String {
@@ -338,19 +348,6 @@ pub fn sort_deductions(d: &mut [Deduction]) {
             .then(a.severity.cmp(&b.severity))
             .then(a.rule_id.cmp(&b.rule_id))
     });
-}
-
-fn plain_verdict(impossible: bool, score: f64) -> String {
-    let id = if impossible {
-        "verdict.impossible"
-    } else if score >= 90.0 {
-        "verdict.easy"
-    } else if score >= 70.0 {
-        "verdict.moderate"
-    } else {
-        "verdict.hard"
-    };
-    t(id).into()
 }
 
 /// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule

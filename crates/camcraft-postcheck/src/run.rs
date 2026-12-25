@@ -11,6 +11,7 @@ use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
 use crate::rotation;
 use crate::state::{AXES, Effects, State, g, has_axis, is_cycle, is_sync};
+use crate::tool_number::TableUse;
 
 /// The running check of one program.
 pub(crate) struct Ctx<'a> {
@@ -35,6 +36,8 @@ pub(crate) struct Ctx<'a> {
     pub(crate) feed_max_reported: bool,
     /// The limits were not applied for want of units; listed once.
     pub(crate) no_units_reported: bool,
+    /// The last line listed because its coordinates are not those of the limits.
+    pub(crate) off_limits: usize,
 }
 
 impl<'a> Ctx<'a> {
@@ -49,21 +52,6 @@ impl<'a> Ctx<'a> {
                 r.codes().iter().map(|c| parse_code(c)).collect();
             codes.push(parsed.map_err(Error::Binding)?);
         }
-        let coverage = Category::ALL
-            .iter()
-            .map(|&category| Coverage {
-                category,
-                rules: if category == Category::SoftLimits {
-                    limits.map_or(0, Limits::count)
-                } else {
-                    binding
-                        .rules
-                        .iter()
-                        .filter(|r| r.category() == category)
-                        .count()
-                },
-            })
-            .collect();
         Ok(Self {
             binding,
             limits,
@@ -71,11 +59,12 @@ impl<'a> Ctx<'a> {
             report: Report {
                 control: binding.control.clone(),
                 findings: Vec::new(),
-                coverage,
+                coverage: Coverage::of(binding, limits),
                 checked: Default::default(),
                 skipped: Vec::new(),
                 skipped_total: 0,
                 blocks: 0,
+                tool_table: TableUse::of(binding, limits),
             },
             codes,
             feed_reported: false,
@@ -88,6 +77,7 @@ impl<'a> Ctx<'a> {
             speed_reported: false,
             feed_max_reported: false,
             no_units_reported: false,
+            off_limits: 0,
         })
     }
 
@@ -159,6 +149,7 @@ impl<'a> Ctx<'a> {
             return;
         }
         self.modal_groups(b);
+        crate::m_words::check(self, b);
         crate::words::check(self, b);
         if is_call(b) {
             self.report
@@ -319,6 +310,9 @@ impl<'a> Ctx<'a> {
             return;
         }
         let target = self.state.target(b);
+        if !transformed {
+            crate::travel::unknown(self, b, target);
+        }
         if !transformed && (mode == g(20) || mode == g(30)) {
             crate::arc_checks::check(self, b, mode == g(20), target);
         } else {

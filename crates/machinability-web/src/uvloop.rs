@@ -111,16 +111,35 @@ pub fn open_poles(
     (pts, qs)
 }
 
+/// A segment whose (u, v) length is within [`NOISE`] of a whole number of grid steps is that
+/// whole number: rounding noise must not turn a ratio of 1 into 2 parts and put a point half way
+/// along the chord of a boundary step (CamCraftLabs#1081).
+const NOISE: f64 = 1e-9;
+
 /// A closed loop (3D points and their (u, v), in step) with extra points on each segment so
 /// that no segment is longer than the grid steps in (u, v); the new points are on the segment's
-/// straight chord in 3D and in (u, v) (CamCraftLabs#258).
-pub fn densify(lp: &[V], uvs: &[(f64, f64)], ustep: Option<f64>, vstep: Option<f64>) -> LoopUv {
+/// straight chord in 3D and in (u, v) (CamCraftLabs#258) -- the chord, not the surface: a point
+/// of one face's boundary is a point of the neighbour's, so the faces meet without a gap
+/// (tests/fine_mesh.rs of machinability-web). On a freeform face a segment that is a whole number
+/// of steps within [`NOISE`] keeps its points: rounding noise must not turn a ratio of 1 into 2
+/// parts and put a point half way along the chord of a boundary step (CamCraftLabs#1081). The mesh
+/// of a cone, a sphere or a torus stays as it was: nothing is fitted to its points where the file
+/// gives the surface, and another mesh moves the wall measures that lie next to a limit.
+pub fn densify(
+    lp: &[V],
+    uvs: &[(f64, f64)],
+    (ustep, vstep): (Option<f64>, Option<f64>),
+    freeform: bool,
+) -> LoopUv {
+    let noise = if freeform { NOISE } else { 0.0 };
     let (mut pts, mut qs) = (Vec::new(), Vec::new());
     for i in 0..lp.len().min(uvs.len()) {
         let j = (i + 1) % lp.len();
         let (a, b, qa, qb) = (lp[i], lp[j], uvs[i], uvs[j]);
-        let parts =
-            |d: f64, s: Option<f64>| s.filter(|s| *s > 0.0).map_or(1.0, |s| (d.abs() / s).ceil());
+        let parts = |d: f64, s: Option<f64>| {
+            s.filter(|s| *s > 0.0)
+                .map_or(1.0, |s| ((d.abs() / s) - noise).ceil().max(1.0))
+        };
         let n = parts(qb.0 - qa.0, ustep)
             .max(parts(qb.1 - qa.1, vstep))
             .clamp(1.0, 400.0) as usize;

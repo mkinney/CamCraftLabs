@@ -6,6 +6,7 @@ use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Binding;
 use crate::comp::Lead;
+use crate::frame::JobFrame;
 use crate::known::{FeedMode, Mode, Spindle, is_setting, reads_axes_in_active_mode};
 use crate::transform::Transforms;
 
@@ -127,6 +128,8 @@ pub struct State {
     pub pos: [Option<f64>; 3],
     pub cycle: CycleWords,
     pub(crate) transforms: Transforms,
+    /// Where the coordinates are against those of the travel limits.
+    pub(crate) frame: JobFrame,
     /// The program has made a move in machine coordinates (G53, G28, G30).
     pub machine_seen: bool,
     /// The program has made a move in work coordinates.
@@ -333,6 +336,7 @@ impl State {
                 _ => {}
             }
         }
+        self.frame.apply(block, self.motion_seen);
         // G10 comes after the choice of the work offset in its block.
         if self.transforms.rotate_offset(block, self.offset) {
             self.pos = [None; 3];

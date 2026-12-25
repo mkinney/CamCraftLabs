@@ -6,7 +6,7 @@ The lane for CamCraftLabs#7, extended beyond the pilot by CamCraftLabs#125. It f
 
 | Part | What it is |
 |---|---|
-| [`lane/families.toml`](../lane/families.toml) | Data. For each post family: path patterns, its rule set (or none), and whether the program goes into the read-back job. The first family that matches wins. A program that no family matches is listed as "not mapped" in the report. |
+| [`lane/families.toml`](../lane/families.toml) | Data. For each post family: path patterns, its rule set (or none), and whether the program goes into the read-back job. The first family that matches wins. `machines` limits a family to the catalog cases whose `case.toml` names one of these machines: `examples/catalog/2d` holds programs of more than one control (CamCraftLabs#1167). A program that no family matches is listed as "not mapped" in the report and in the output. |
 | [`rules/generated/spec/*.toml`](../rules/generated/spec), [`rules/generated/*.toml`](../rules/generated) | Data. A spec per control holds the reviewed checks, cited `ncfacts` claims and one clean and one faulty program per rule; the generator writes the rule set. `every_rule_has_facts_and_a_test_that_fires_it` checks all 140 rules. |
 | `crates/nc-lint/src/lane.rs`, `lane_report.rs`, `glob.rs` | Code. The checkout walk, the family lookup, lint, optional seeding and the Markdown report. These use only `lint` and `RuleSet` from the rest of the crate. |
 | `nc-lint lane <checkout>` | CLI. Options: `--partial`, `--rules-dir <dir>`, `--faults <file>` (may be given more than once), `--report <md>`, `--label <text>`, `--list-readback`. Exit codes: 0 pass, 1 fail, 2 usage or I/O error. |
@@ -33,7 +33,7 @@ A rule is `error` only when all of these hold. Otherwise it is `warning`. This i
 
 1. **Verified.** The facts behind the rule are verified in `ncfacts`, at the manual and page the rule cites.
 2. **Clean and fault.** The spec holds one clean and one faulty program for the rule. `every_rule_has_facts_and_a_test_that_fires_it` checks that the rule does not fire on the clean program and does fire on the faulty one.
-3. **Zero findings.** The rule gives no findings on the whole golden and catalog set, or each finding is triaged as a real CamCraft bug. The nightly run checks this: an `error` finding fails it.
+3. **Zero findings.** The rule gives no findings on the whole golden and catalog set, or each finding is triaged as a real CamCraft bug. The nightly run checks this: an `error` finding fails it. Exit status 3 (no error, but a program or a part of it was not checked) does not fail the run: the report lists each one under "Not checked", and the run shows a notice.
 
 When a nightly run fails on a new finding, there are three outcomes. (a) It is a real post bug: file it on CamCraft. (b) The rule is wrong or too broad: fix the rule, or set `severity = "warning"` and record why in the PR. (c) The family table is wrong: fix `lane/families.toml`.
 

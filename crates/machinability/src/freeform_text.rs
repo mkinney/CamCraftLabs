@@ -75,7 +75,7 @@ pub fn check(
             area(a.0).total_cmp(&area(b.0))
         })
         .map_or([0.0, 0.0, 1.0], |x| x.1);
-    let facing = plan_area(brep, main) / (2.0 * ball);
+    let facing = plan_area(brep, main, brep.frame()) / (2.0 * ball);
     let ratio = if facing > 0.0 { e.path / facing } else { 0.0 };
     let severity = severity(ratio);
     let mut ids: Vec<usize> = found.iter().map(|x| x.0).collect();
@@ -93,7 +93,7 @@ pub fn check(
             step = f2(step),
             path = f0(e.path),
             ratio = f1(ratio),
-            plan = f0(plan_area(brep, main))
+            plan = f0(plan_area(brep, main, brep.frame()))
         ),
         tr!(
             "freeform.scallop",

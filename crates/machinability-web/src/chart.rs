@@ -62,6 +62,22 @@ pub fn cylinder_chart(c: &CylindricalSurface, surface: &Surface) -> Result<Cylin
     })
 }
 
+/// The radius of the tube of a STEP `toroidal_surface` (model units), and whether the surface's
+/// normal points away from the middle of the tube. None for any other surface.
+pub fn torus_tube(surface: &Surface) -> Option<(f64, bool)> {
+    let Surface::ElementarySurface(ElementarySurface::ToroidalSurface(_)) = surface else {
+        return None;
+    };
+    // v goes round the tube (ISO 10303-42): two points half a turn apart are a diameter.
+    let (a, b) = (
+        p(surface.subs(0.0, 0.0)),
+        p(surface.subs(0.0, std::f64::consts::PI)),
+    );
+    let r = len(sub(a, b)) / 2.0;
+    let away = dot(w(surface.normal(0.0, 0.0)), sub(a, b)) > 0.0;
+    (r > 1e-9 && r.is_finite()).then_some((r, away))
+}
+
 fn mid_params(s: &Surface) -> (f64, f64) {
     let (ur, vr) = s.try_range_tuple();
     let mid = |r: Option<(f64, f64)>| {
@@ -206,6 +222,9 @@ impl Chart for GenericChart<'_> {
     fn periods(&self) -> (Option<f64>, Option<f64>) {
         (self.s.period_u(), self.s.period_v())
     }
+    fn freeform(&self) -> bool {
+        !matches!(self.s, Surface::ElementarySurface(_))
+    }
     fn area_element(&self, u: f64, v: f64) -> Option<f64> {
         let a = len(cross(w(self.s.uder(u, v)), w(self.s.vder(u, v))));
         a.is_finite().then_some(a)
@@ -260,7 +279,7 @@ impl Chart for GenericChart<'_> {
         } else {
             (su, sv)
         };
-        let step = |n: usize, span: f64| (n > 1).then(|| span / n as f64);
+        let step = |n: usize, span: f64| (n > 1).then_some(span / n as f64);
         Layout {
             su,
             sv,
@@ -268,4 +287,23 @@ impl Chart for GenericChart<'_> {
             vstep: step(nv, hi.1 - lo.1),
         }
     }
+}
+
+/// The normal of a face's surface at a 3D point of the face, turned to the face's own outward
+/// sense by `orientation`, as the mesher does: the chart of the surface finds (u, v) of the point
+/// and its normal there. None when the point lies further than `on` from the surface or the
+/// normal is not a unit vector (CamCraftLabs#1081, the edge normals of the B-rep).
+pub fn normal_at(surface: &Surface, orientation: bool, point: V, on: f64) -> Option<V> {
+    let chart: Box<dyn Chart + '_> = match surface {
+        Surface::ElementarySurface(ElementarySurface::Plane(pl)) => Box::new(plane_chart(pl)),
+        Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
+            Box::new(cylinder_chart(c, surface).ok()?)
+        }
+        _ => Box::new(GenericChart::new(surface, on)),
+    };
+    let (u, v) = chart.uv(point, None)?;
+    let n = chart.normal(u, v);
+    (len(n) > 0.5 && n.iter().all(|x| x.is_finite()))
+        .then(|| unit(n))
+        .map(|n| if orientation { n } else { scale(n, -1.0) })
 }

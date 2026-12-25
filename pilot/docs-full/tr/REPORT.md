@@ -14,15 +14,68 @@
 3. Full meaning read: a fresh Claude Opus reader per job read each segment beside the English for changed meaning only, and wrote corrections (class A: safety or instruction; B: other). They went through the tool's checks.
 4. Pages with a warning word in English got a second read by another fresh Opus reader that saw only the final text and the English; its findings were applied the same way and are counted apart.
 5. `build` and `check`. For each glossary violation that `check` reported, a fresh Opus agent either put in a glossary word that fits, or kept the text with a reason (another sense declared, or an inflection that the check does not see). Then `build` and `check` again.
+6. A third meaning read of the segments with a warning, an order, a side, a limit and the like, and a fourth read of the pages with a class A fault: see "Read 3" and "Read 4". Then `build` and `check` again.
 
-Third meaning read: no. Rule: when read 2 makes more than 1 class A correction in 100 warning segments, the pages with a warning word get a third read by another fresh Opus reader. Read 2: 11 class A in 5113 warning segments (0.22 in 100).
+The rule of the run did not ask for read 3 (read 2: 11 class A in 5113 warning segments, 0.22 in 100). It was done as an extra read.
 
 ## Numbers
 
 | Part | Segments planned | Accepted | Still refused (open) | Read 1: A / B (applied) | Read 2: A / B (applied) | Read 3: A / B (applied) | Glossary flags: fixed / kept |
 |---|---:|---:|---:|---|---|---|---|
-| docs/user-guide | 530 | 530 | 0 | 5 / 5 (10) | 1 / 2 (3) | not run | 2 / 3 |
-| site/content | 4726 | 4697 | 29 | 42 / 81 (123) | 10 / 21 (30) | not run | 8 / 63 |
+| docs/user-guide | 530 | 530 | 0 | 5 / 5 (10) | 1 / 2 (3) | 0 / 1 (1) | 2 / 3 |
+| site/content | 4726 | 4726 | 0 | 42 / 81 (123) | 10 / 21 (30) | 7 / 17 (24) | 8 / 63 |
+
+The first version of this table had 4697 accepted and 29 still refused for `site/content`. These 29 are the segments that the
+site shares with the user guide: they were stored from there. `status` gave 0 segments to translate before read 3, so none was open.
+
+## Read 3
+
+A third meaning read (2026-12-23) by Claude Opus readers that had no part in the earlier steps. They were subagents of one
+session, not separate `claude -p` runs: that command was not permitted in the session. At most 5 ran at a time.
+
+- **What was read:** a script listed each segment whose English has a warning, refusal or failure word; `only`, `not`, `never`,
+  `must`, `may`, `no`, `without`, `unless`, `until`; an order word or a step; an axis; a direction or a side; a sign; a limit; or
+  `clamp`, `jaw`, `spindle`, `rapid`, `plunge`, `retract`, `clearance`, `collision`, `gouge`, `offset`, `override`, `air` and the
+  like. That is 3419 of the 5227 segments with words (287 of `docs/user-guide`, 3132 of `site/content`), in 43 parts of about 80,
+  one reader for each part.
+- **The readers' log:** each reader had `rules.md` and a list of 24 returning errors (from the reports of the other languages, and
+  usual mix-ups), and wrote for each segment the critical English words and the Turkish words that carry them. A script checked
+  that no segment is missing in the logs and that the Turkish words are in the text.
+- **Test of the reader:** 24 faults (a lost "yalnızca", önce/sonra, üstünde/altında, en az/en fazla, a lost negation and so on) were
+  put by a script into copies of 2 parts in which the readers had found nothing. Fresh readers found 24 of 24 and named nothing
+  else. These faults are plainer than some real ones.
+
+| | A | B | Applied |
+|---|---:|---:|---:|
+| Read 3, named by the readers | 7 | 18 | 25 |
+| Same faults in other segments, and two references to headings, found by a search | 0 | 7 | 7 |
+| Read 4 | 0 | 2 | 2 |
+
+Each correction was compared with the English before it was applied; none was rejected, and two got other words than the
+reader proposed. All went through `plan` and `apply`; none was refused by the checks.
+
+- **A, "holds the post" as a delay:** `bekletir` says that the post waits. The English says that it is blocked. Now `engeller`. The
+  readers gave the same fault A in 7 segments and B in 7 others. A search after the read found no more. In one of the 7 (stock
+  that a ball cannot reach) a condition was also wider than in the English.
+- **B, clearance as a height:** a move to clearance, or "clearance 25 above the stock top", was `güvenlik mesafesi`, a distance. Now
+  `güvenlik mesafesi yüksekliği` or `düzlemi`, as in most segments. 3 from the readers, 5 from the search, 2 from read 4.
+- **B, single ones:** axis travel as axis motion (2), a clamp that an M code works as a hand-set clamp, a revolved part as a
+  rotating part, the retained plate as a gripped plate, "unrolls onto a rotary" as wrapping and unwrapping, the machine-part
+  collision narrowed to parts of the machine against each other, and an added explanation.
+- **The two page errors of `docs/user-guide`** (references to "Group captured punches" and "Post a straight open cutoff" that did
+  not give the translated heading) are closed. The heading had captured punches as caught (`yakalanan`); now held (`tutulan`), as in the text.
+
+## Read 4
+
+Counted evenly, the "hold" fault is 14 of class A, more than 10. So new readers read all 1158 segments of the 8 pages that had it,
+listed or not (`solidcraft-camcraft-mcp`, `proving-out`, `operations-multiaxis`, `operations-2d`, `operations-3d`,
+`operations-probing`, `troubleshooting`, `setups`), and the 11 segments that read 3 changed on other pages: 15 parts, after the
+corrections of read 3, with the same log and check. They found 0 of class A and 2 of class B (clearance as a height again).
+
+After read 4, two segments that said "a tool with a ball end" got the glossary word `bilye frezesi`. These 2 and the 2 corrections of
+read 4 were checked by the tool and by the agent that ran the read, not by one more reader.
+
+**Not read a third time:** the other 1528 segments. This is not a native review.
 
 ## Glossary flags kept, with the reason
 
@@ -95,10 +148,10 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 
 ## Check
 
-- `docs/user-guide`: 2 page errors, 0 segments missing; glossary: 443 uses, 336 ok, 107 other sense, 0 violations.
-- `site/content`: 0 page errors, 0 segments missing; glossary: 6713 uses, 5793 ok, 901 other sense, 19 violations.
+- `docs/user-guide`: 0 page errors, 0 segments missing; glossary: 443 uses, 336 ok, 107 other sense, 0 violations.
+- `site/content`: 0 page errors, 0 segments missing; glossary: 6713 uses, 5795 ok, 901 other sense, 17 violations. All 17 are `cep` with its regular softening to `ceb-`, which the check does not see (listed above).
 
-## Time and tokens
+## Time and tokens (without read 3 and read 4)
 
 | Phase | Calls | Input | Cache write | Cache read | Output | List price USD | Agent minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|

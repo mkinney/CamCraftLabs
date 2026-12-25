@@ -1,0 +1,31 @@
+{
+ "commit": "97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a",
+ "languages": {
+  "it": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 9419,
+    "ok": 7953,
+    "other_sense": 1463,
+    "violations": [
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "contour"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "kerf"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     }
+    ]
+   }
+  }
+ }
+}

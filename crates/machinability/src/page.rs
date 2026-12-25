@@ -14,6 +14,7 @@ use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::card::{self, Card};
 use crate::groups::{self, Group};
+use crate::hints::{self, Hint};
 use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
 use crate::summary;
@@ -129,9 +130,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
         s.push_str("<ul class=\"plan\">");
-        for p in &a.setup_plan {
-            let setup = tr!("page.setup", setup = crate::plan::setup_text(p));
-            let _ = write!(s, "<li>{}</li>", esc(&setup));
+        let setups = a.setup_plan.iter().zip(&a.hold_ways).zip(&a.setup_hints);
+        for ((p, ways), hints) in setups {
+            let mut setup = tr!("page.setup", setup = crate::plan::setup_text(p));
+            if !ways.is_empty() {
+                setup.push(' ');
+                setup.push_str(&tr!("holdways.line", ways = crate::holdways::lines(ways)));
+            }
+            let _ = write!(s, "<li>{}{}</li>", esc(&setup), setup_hints(hints));
         }
         s.push_str("</ul>\n");
     }
@@ -179,6 +185,24 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let notes = te("page.notes");
     let _ = writeln!(s, "<p class=\"dim\" id=\"notes\">{notes}</p></body></html>");
     s
+}
+
+/// The hints for the work in a setup (CamCraftLabs#1290): the first ones in one line, the rest in
+/// a list that is closed until opened.
+pub(crate) fn setup_hints(all: &[Hint]) -> String {
+    let (first, rest) = hints::split(all);
+    let Some(line) = hints::line(first, None) else {
+        return String::new();
+    };
+    let mut out = format!("<p class=\"dim\">{}</p>", esc(&line));
+    if !rest.is_empty() {
+        let (more, text) = (esc(&hints::more(rest.len())), esc(&hints::text(rest)));
+        let _ = write!(
+            out,
+            "<details class=\"dim\"><summary>{more}</summary>{text}</details>"
+        );
+    }
+    out
 }
 
 /// A report with no findings (CamCraftLabs#337, docs/decisions/337-clean-report.md): one plain

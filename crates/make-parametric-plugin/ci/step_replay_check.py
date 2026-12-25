@@ -14,12 +14,17 @@ identical within its own 0.01 mm tolerance. Before comparing, the check inventor
 bodies and requires a complete one-to-one correspondence with the replayed bodies: a STEP that
 carries bodies the script does not rebuild, or misses bodies it does, fails the pair. The command
 exits 1 when a pair fails. Commands run as argument lists, never through a shell.
+A pair can also name trial edits of the replayed design, or say that its tree is wrong on purpose
+and must fail ("edits" and "expect", described in trial_edit.py; CamCraftLabs#1116).
 """
 import json
 import os
 import subprocess
 import sys
 from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trial_edit  # noqa: E402
 
 REPLAY_PREFIX = "replay__"
 
@@ -65,7 +70,8 @@ def parse_args(argv):
 
 
 def load_pairs(path):
-    """The (step, script) pairs of a pairs file, resolved against the file's own folder."""
+    """The (step, script, entry) of each pair of a pairs file, the two paths resolved against the
+    file's own folder. `entry` holds the pair's "expect" and "edits", if any."""
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
@@ -78,8 +84,11 @@ def load_pairs(path):
     for i, entry in enumerate(data):
         if not isinstance(entry, dict) or "step" not in entry or "script" not in entry:
             raise CheckError(f"{path}: pair {i} is not an object with \"step\" and \"script\"")
+        problem = trial_edit.pair_problem(entry)
+        if problem:
+            raise CheckError(f"{path}: pair {i}: {problem}")
         pairs.append((os.path.normpath(os.path.join(base, entry["step"])),
-                      os.path.normpath(os.path.join(base, entry["script"]))))
+                      os.path.normpath(os.path.join(base, entry["script"])), entry))
     return pairs
 
 
@@ -210,10 +219,44 @@ def coverage_fails(imported, names):
     return fails
 
 
-def check_pair(sc, step, script, work):
+def run_results(sc, script, work, name, what):
+    """Runs a command script in `work` and gives the result of each of its steps."""
+    path, out = os.path.join(work, f"{name}.json"), os.path.join(work, f"{name}-out.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(script, f)
+    run_quiet(sc + ["run", path, "--results", "--json-out", out, "--quiet"], what)
+    with open(out, encoding="utf-8") as f:
+        data = json.load(f)
+    return data if isinstance(data, list) else data.get("results", [])
+
+
+def check_edits(sc, cmds, names, edits, work):
+    """The trial edits of a tree that rebuilds its STEP: (lines, broken). Each edit starts from
+    the design as the script draws it."""
+    lines, broken = [], []
+    for i, edit in enumerate(edits):
+        what = f"edit {trial_edit.label(edit['edit'])}"
+        results = run_results(sc, trial_edit.edit_script(cmds, names, edit["edit"]), work,
+                              f"edit-{i}", what)
+        try:
+            measured = trial_edit.split_results(results, len(cmds), len(names))
+            moved, spec = trial_edit.edit_fails(edit, *measured)
+        except (AttributeError, KeyError, TypeError, ValueError) as e:
+            raise CheckError(f"{what}: unexpected answer: {type(e).__name__}: {e}") from e
+        if spec:
+            raise CheckError(f"{what}: {'; '.join(spec)}")
+        lines.append(f"  {what}: {'; '.join(moved) or 'what must stay fixed did'}")
+        broken += [f"{what}: {m}" for m in moved]
+    return lines, broken
+
+
+def check_pair(sc, step, script, work, entry=None):
     """One pair: (lines, failures). Lines say what each part measured; failures are empty when
     the STEP's bodies correspond one-to-one with the replayed bodies and the replay matches the
-    STEP within the kernel's tolerance."""
+    STEP within the kernel's tolerance, and each trial edit of `entry` holds what it must. For a
+    tree that is wrong on purpose, failures are empty when the check finds that it is wrong."""
+    entry = entry or {}
+    expect = entry.get("expect", "right")
     cmds = commands_of(script)
     names = replayed_bodies(sc, cmds, work)
     step = os.path.abspath(step)
@@ -221,15 +264,23 @@ def check_pair(sc, step, script, work):
     uncovered = coverage_fails(imported_bodies(sc, cmds, names, step, work, prefix), names)
     if uncovered:
         return [], uncovered
-    cmp_script = os.path.join(work, "compare.json")
-    with open(cmp_script, "w", encoding="utf-8") as f:
-        json.dump(compare_script(cmds, names, step, prefix), f)
-    out = os.path.join(work, "compare-out.json")
-    run_quiet(sc + ["run", cmp_script, "--results", "--json-out", out, "--quiet"], "compare")
-    with open(out, encoding="utf-8") as f:
-        data = json.load(f)
-    results = data if isinstance(data, list) else data.get("results", [])
-    return summarize(results, names)
+    results = run_results(sc, compare_script(cmds, names, step, prefix), work, "compare", "compare")
+    lines, fails = summarize(results, names)
+    if expect == "wrong_shape":
+        return lines, trial_edit.wrong_shape_fails(results, names, fails)
+    if fails:
+        return lines, fails
+    edit_lines, broken = check_edits(sc, cmds, names, entry.get("edits", []), work)
+    if expect == "wrong_on_edit":
+        broken = [] if broken else ["wrong on purpose, but every trial edit passed it"]
+    return lines + edit_lines, broken
+
+
+def all_ok(pairs):
+    """The summary line of a run with no failure."""
+    wrong = sum(entry.get("expect", "right") != "right" for _, _, entry in pairs)
+    text = f"All {len(pairs) - wrong} fixtures replay to the same part as their STEP."
+    return text + (f" All {wrong} trees that are wrong on purpose are found.\n" if wrong else "\n")
 
 
 def main(argv):
@@ -243,13 +294,15 @@ def main(argv):
             print("FAIL", e)
             return 1
     else:
-        pairs = [(os.path.abspath(f["--step"]), os.path.abspath(f["--script"]))]
+        pairs = [(os.path.abspath(f["--step"]), os.path.abspath(f["--script"]), {})]
     fails = []
-    for i, (step, script) in enumerate(pairs):
+    for i, (step, script, entry) in enumerate(pairs):
         tag = f"{i:02d}-{os.path.splitext(os.path.basename(script))[0]}"
         try:
-            lines, pair_fails = check_pair(sc, step, script, os.path.join(scratch, tag))
-            print(f"{tag}: {'ok' if not pair_fails else 'FAILED'}")
+            lines, pair_fails = check_pair(sc, step, script, os.path.join(scratch, tag), entry)
+            wrong = entry.get("expect", "right") != "right"
+            ok = "ok, the wrong tree is found" if wrong else "ok"
+            print(f"{tag}: {ok if not pair_fails else 'FAILED'}")
             for line in lines:
                 print(line)
         except CheckError as e:
@@ -263,7 +316,7 @@ def main(argv):
         with open(summary, "a", encoding="utf-8") as fh:
             fh.write("## STEP fixtures, replay and compare\n\n" +
                      ("\n".join(f"- {e}" for e in fails) if fails else
-                      f"All {len(pairs)} fixtures replay to the same part as their STEP.\n"))
+                      all_ok(pairs)))
     return 1 if fails else 0
 
 

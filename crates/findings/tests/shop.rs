@@ -88,6 +88,60 @@ Score 80.
 }
 
 #[test]
+fn a_section_shows_between_the_settings_and_the_findings() {
+    let list = [finding("F", Severity::Note, Some("Nothing to do."))];
+    let mut r = ShopReport::new(
+        "Machinability",
+        "p.step",
+        "Score 90.",
+        settings(),
+        &list,
+        &[],
+    );
+    r.add_section("How to hold", vec!["top: a vise; or step jaws.".into()]);
+    let md = r.to_markdown();
+    let want = "# Machinability report: p.step
+
+Score 90.
+
+## Settings
+
+| Setting | Value |
+|---|---|
+| Material | pp |
+| Pull | +Z |
+
+## How to hold
+
+- top: a vise; or step jaws.
+
+## Findings
+
+1 finding, the most serious first.
+
+1. **note** `F`: what of F
+   - Faces: not named
+   - Fix: Nothing to do.
+";
+    assert_eq!(md, want);
+}
+
+#[test]
+fn a_closing_block_shows_after_the_findings() {
+    let of = |list: &[Finding]| {
+        let mut r = ShopReport::new("T", "p", "v", vec![], list, &[]);
+        r.add_closing("Open", vec!["Is it\nso?".into()]);
+        r.to_markdown()
+    };
+    let none = of(&[]);
+    let end = "No findings.\n\n## Open\n\n- Is it so?\n";
+    assert!(none.ends_with(end), "{none}");
+    let one = of(&[finding("F", Severity::Note, Some("Nothing to do."))]);
+    let end = "   - Fix: Nothing to do.\n\n## Open\n\n- Is it so?\n";
+    assert!(one.ends_with(end), "{one}");
+}
+
+#[test]
 fn a_part_with_no_findings_says_so() {
     let md = ShopReport::new(
         "Machinability",

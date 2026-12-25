@@ -1,10 +1,29 @@
 //! One rating as a shop report (CamCraftLabs#574): the part, the material, tool radius,
-//! coolant and setups, the score and verdict, and each finding with its faces and fix.
+//! coolant and setups, the score and verdict, the tap of each thread that has a finding, and each
+//! finding with its faces and fix.
 //! Provenance: our own code (the layout is the `findings` crate's).
 
 use crate::Analysis;
 use crate::text::{f0, f2, tr};
 use findings::ShopReport;
+
+/// The ways to hold each setup as one bullet each (CamCraftLabs#1084); a setup with no way gets the
+/// line of the plan, which names what is missing (a larger vise, a face to sit on).
+fn hold_bullets(a: &Analysis) -> Vec<String> {
+    a.setup_plan
+        .iter()
+        .zip(&a.hold_ways)
+        .zip(&a.setup_hints)
+        .flat_map(|((p, ways), hints)| {
+            let ways = crate::holdways::lines_or_plan(p, ways);
+            let ways = tr!("holdways.bullet", side = &p.side, ways = ways);
+            // A report on paper opens nothing: it has every hint (CamCraftLabs#1290).
+            let hints = crate::hints::line(hints, None);
+            let hints = hints.map(|h| tr!("hints.panel", side = &p.side, line = h));
+            std::iter::once(ways).chain(hints)
+        })
+        .collect()
+}
 
 /// The faces of each finding as `face <k>` (the analysis's own face numbers), for a caller that
 /// has no names from the CAD program (the command line).
@@ -41,12 +60,30 @@ pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
         (tr!("shop.coolant"), a.coolant.label().to_string()),
         (tr!("shop.setups"), a.setups_text.clone()),
     ];
-    ShopReport::new(
+    let mut report = ShopReport::new(
         &tr!("shop.title"),
         &findings::part_name(&a.file),
         &verdict,
         settings,
         &a.report.findings,
         faces,
-    )
+    );
+    let hold = hold_bullets(a);
+    if !hold.is_empty() {
+        report.add_section(&tr!("shop.hold"), hold);
+    }
+    // The tap by the kind of the hole (CamCraftLabs#1288): the list of findings has no room for it.
+    // The rules were read for the rating, so they load here too.
+    let taps = crate::rules::rules()
+        .map(|r| crate::tapstyle::lines(&r, &a.report.findings, faces))
+        .unwrap_or_default();
+    if !taps.is_empty() {
+        report.add_section(&tr!("shop.taps"), taps);
+    }
+    // What the file cannot say (CamCraftLabs#1293) comes last: the findings are first.
+    if !a.questions.is_empty() {
+        let all = a.questions.iter().map(|q| q.text.clone()).collect();
+        report.add_closing(&tr!("shop.questions"), all);
+    }
+    report
 }

@@ -88,6 +88,7 @@ fn report_json(r: &Report, program: &str) -> Value {
         "findings": findings,
         "no_fact": no_fact,
         "checked": r.checked,
+        "tool_table": r.tool_table,
         "skipped": r.skipped,
         "skipped_total": r.skipped_total,
     })
@@ -109,7 +110,7 @@ fn shown(findings: &[Finding]) -> Vec<&Finding> {
 fn line_texts(program: &str, findings: &[&Finding]) -> HashMap<usize, String> {
     let mut want = findings.iter().map(|f| f.line).peekable();
     let mut out = HashMap::new();
-    for (n, text) in (1..).zip(program.lines()) {
+    for (n, text) in (1..).zip(camcraft_postcheck::lines(program)) {
         if want.peek().is_none() {
             break;
         }

@@ -68,6 +68,15 @@ EXTRAS = {
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
     },
+    # CamCraftLabs#1166: the headless pictures of mkinney/nc2sc#143, and the issue forms.
+    "nc2sc": {
+        workshop.COVER,
+        workshop.DESCRIPTION,
+        *workshop.GALLERY["nc2sc"],
+        ".github/ISSUE_TEMPLATE/bug.yml",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        ".github/ISSUE_TEMPLATE/idea.yml",
+    },
 }
 # What a plugin repository may hold: the core plus the templates' extras. A
 # repository gets only its own template's files: refresh() removes the rest.
@@ -139,13 +148,14 @@ def refresh(repo, template, license_path):
     return dropped
 
 
-def set_source(repo, commit):
+def set_source(repo, commit, key="commit"):
+    """Sets source.toml's `commit`, or its `labs_commit` (a plugin whose code is not in CamCraftLabs)."""
     path = os.path.join(repo, "source.toml")
     with open(path) as f:
         text = f.read()
-    new, n = re.subn(r'(?m)^commit = "[0-9a-f]{40}"$', f'commit = "{commit}"', text, count=1)
+    new, n = re.subn(rf'(?m)^{key} = "[0-9a-f]{{40}}"$', f'{key} = "{commit}"', text, count=1)
     if n != 1:
-        raise SystemExit('source.toml has no `commit = "<40 hex>"` line')
+        raise SystemExit(f'source.toml has no `{key} = "<40 hex>"` line')
     with open(path, "w") as f:
         f.write(new)
 

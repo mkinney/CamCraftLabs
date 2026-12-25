@@ -15,14 +15,16 @@ GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
 # file name -> (language, kind); the kind of a plain <lang>.tsv is None
 LANG_FILE = re.compile(
-    r'^([a-z]{2}(?:-CN)?)(?:-(review|products-review|books|books-2|books-products|camcraft|solidcraft|vendor|vendor-2|'
-    r'wikidata))?\.tsv$')
+    r'^([a-z]{2}(?:-CN|-TW)?)(?:-(review|products-review|books|books-2|books-products|camcraft|solidcraft|vendor|vendor-2|'
+    r'web|wikidata|wikidata-products|reader))?\.tsv$')
+# reader: words of readers who are not native readers, by the button "Got suggestions?" (CamCraftLabs#1256); always low
+# web: open web pages, PDFs and national termbases, each row read by two readers (CamCraftLabs#1223); it reads as a book
 # vendor: the Haas manuals (always low); vendor-2: pass 4, HEIDENHAIN, SINUMERIK and Hypertherm (high when two agree)
-# books-products: the book pass for the product terms of terms-products.tsv (CamCraftLabs#756)
-ORIGIN = {None: 'termbase', 'books-2': 'books', 'books-products': 'books', 'vendor': 'vendor-manual',
-          'vendor-2': 'vendor-manual'}
+# books-products, wikidata-products: the book and Wikidata passes for the terms of terms-products.tsv (CamCraftLabs#756)
+ORIGIN = {None: 'termbase', 'books-2': 'books', 'books-products': 'books', 'web': 'books',
+          'vendor': 'vendor-manual', 'vendor-2': 'vendor-manual', 'wikidata-products': 'wikidata'}
 # a vendor manual in a maker's translation reads below a technical book and above Wikidata
-ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'vendor-manual', 'wikidata']
+ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'vendor-manual', 'wikidata', 'reader']
 CONFIDENCE = ['high', 'medium', 'low']
 HEADER = [
     '# provenance: shop-term glossary (CamCraftLabs#593), joined from data/glossary by scripts/glossary/termbase.py.',
@@ -31,8 +33,9 @@ HEADER = [
     '# Terminology from IATE, © European Union, https://iate.europa.eu (Download IATE, European Union, 2019).',
     '# Contains information licensed under the Open Government Licence – Canada (TERMIUM Plus).',
     '# UI terms from SolidCraft, © SolidCraft contributors, MIT OR Apache-2.0. Book ids: data/glossary/book-sources.tsv',
-    '#   and book-sources-products.tsv.',
+    '#   and book-sources-products.tsv; web sources, with the licence of each: data/glossary/<lang>-web-sources.tsv.',
     '# Labels from Wikidata (CC0), cited by item id (wikidata Q...); always low confidence.',
+    '# Rows of origin reader: a word that a reader suggested on GitHub, no book and no native check; always low.',
     '# Vendor-manual rows (origin vendor-manual): maker translations, term and page only; Haas rows always low, other',
     '#   makers high where two independent sources agree (ids: data/glossary/vendor-sources.tsv).',
     '# Check the attribution wording (data/glossary/README.md) before this file is published elsewhere.',

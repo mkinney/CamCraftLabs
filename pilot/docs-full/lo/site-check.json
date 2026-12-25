@@ -1,0 +1,286 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "lo": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 135,
+    "ok": 75,
+    "other_sense": 6,
+    "violations": [
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "76efec64aa4d824a",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "4de1f761db3b30ad",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "96a3ea15735d816b",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "09bb87512244105e",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "15c4a1fabf3497d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "618cc4f02e62f483",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "df2998311c1c52c9",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "27a854cb8f7fbf4d",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "081fe60f250cdaa5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "516d403e881176d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "f658398576f69716",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4e277e03a8a976b1",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "f54ac4b24925749d",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "d2378b76ed4635b6",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "7898544935d52bd5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "5f4b8597b0ebb7a1",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "b0858ae617c17cd0",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "596c2903ef5b1a9e",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "2ff3035587fb0c11",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "08a0052f709f5503",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "6c64133ec81bcfaa",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "796cc2e7715d4ab5",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "b2d7df422b4585ca",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "d78639771de9d015",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "1e4918e5f46ff66e",
+      "term": "thread"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f2b4bd1ed5050751",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "69f2a6299f5305d3",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "c7a9ff00ae0db82c",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7a226cffd7bb61a",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5373c7f8a5a69019",
+      "term": "thread"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "bbb9beec7a18d97f",
+      "term": "thread"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "d9c4dc551af584f2",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "ddbc6f5077eab1c9",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "5862e7240ec984d7",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "4783bf2e54c274d8",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "cdd1d85e12c36688",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "853c821ca8d15037",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "1c2b0dca11f3a64f",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "3d0b0b72f2977829",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "75e51b9e1799d22e",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "f7fbc1e91b025612",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "de860f3aac72b491",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "7bd77d0863e0af4b",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "35c6b8461c72abb3",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "f6af639cd54ed3c6",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "a208d61076bb34dd",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "1f18bfb4374ccab0",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "64868ead0ef5bdb9",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c01b9d56291ad51d",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "b2bb7f6e83f360fa",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "91d701a2e5ab766d",
+      "term": "sheet"
+     }
+    ]
+   }
+  }
+ }
+}

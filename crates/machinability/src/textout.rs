@@ -8,6 +8,7 @@
 use crate::analysis::Analysis;
 use crate::card;
 use crate::groups;
+use crate::holdways::plan_lines;
 use crate::table::{self, Paint, points, wrap};
 use crate::text::{f0, f1, one_or, t, tr};
 use findings::{Finding, Severity};
@@ -139,15 +140,6 @@ fn facts(a: &Analysis) -> String {
     )
 }
 
-/// The setup plan, one line per setup (CamCraftLabs#336): `setup top: cuts face 0; held in a
-/// vise on faces 1 and 3`.
-fn plan_lines(a: &Analysis) -> Vec<String> {
-    a.setup_plan
-        .iter()
-        .map(|p| tr!("report.setup", setup = crate::plan::setup_text(p)))
-        .collect()
-}
-
 fn file_name(a: &Analysis) -> &str {
     std::path::Path::new(&a.file)
         .file_name()
@@ -200,7 +192,7 @@ pub fn text(a: &Analysis, o: Options) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
     let _ = writeln!(s, "{}", facts(a));
-    for line in plan_lines(a) {
+    for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "  {line}");
     }
     let tools = a.tools.iter().map(|t| t.line());
@@ -306,7 +298,7 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         head_line(a, &md(file_name(a))),
         md(&facts(a))
     );
-    for line in plan_lines(a) {
+    for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "- {}", md(&line));
     }
     s += &crate::chamfers::tool_lines(&a.tools, &format!("- {} ", t("report.tool")), &md);

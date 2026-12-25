@@ -68,7 +68,7 @@ Parçayı perdahlayan aynı pasolarla kaba işlemek için, Rotary Offset yerine 
 
 ## Rotary Flow
 
-Masaüstü uygulamasının **Multi-axis** grubunda **Rotary Flow** seçeneğini seçin veya MCP üzerinden bir `rotary_flow` operasyonu oluşturun. Bilye uçlu bir alet kullanın ve model üzerinde kılavuz zincirleri seçin. İki zincir bir bandı sınırlar; üç veya daha fazlası art arda gelen bantları işler. Tek bir helisel zincir tam bir devri tanımlayabilir. Operasyon, süpürülen bilyeyi parçaya göre kontrol eder. Eksen denetimleri, ayarları ve ret durumları [Rotary Flow başvuru bölümünde](@/guide/multi-axis/operations-multiaxis.md#rotary-flow) yer alır.
+Masaüstü uygulamasının **Multi-axis** grubunda **Rotary Flow** seçeneğini seçin veya MCP üzerinden bir `rotary_flow` operasyonu oluşturun. Alet olarak bir bilye frezesi kullanın ve model üzerinde kılavuz zincirleri seçin. İki zincir bir bandı sınırlar; üç veya daha fazlası art arda gelen bantları işler. Tek bir helisel zincir tam bir devri tanımlayabilir. Operasyon, süpürülen bilyeyi parçaya göre kontrol eder. Eksen denetimleri, ayarları ve ret durumları [Rotary Flow başvuru bölümünde](@/guide/multi-axis/operations-multiaxis.md#rotary-flow) yer alır.
 
 Yuvarlak olmayan bir parçayı (oval, loblu bir parça, bir kanatçık) çubuk ham parçadan kaba işlemek için Passes sekmesinde bir **Stepdown (radial)** değeri ayarlayın. Operasyon bu durumda aynı deseni, her biri üstteki kademeden bir talaş derinliği kadar daha içeride tutulan kademeler halinde, ham parçanın dış yarıçapından finiş payına kadar inerek keser ve yalnızca boş kesim yapacak hareketleri atlar. Ham parçanın tamamını kaplamayan bir bant, yanında bir cidar bırakır; derin bir kademede alet sapı bu cidara çarpabilir: bu durumda doğrulama post işlemini engeller. Ardından talaş derinliği olmayan ikinci bir Rotary Flow ile finiş işlemini yapın. Bkz. [Rotary Flow'da talaş derinliği](@/guide/multi-axis/operations-multiaxis.md#stepdown-on-rotary-flow).
 
@@ -76,7 +76,7 @@ Yuvarlak olmayan bir parçayı (oval, loblu bir parça, bir kanatçık) çubuk h
 
 ## Rotary Guided
 
-Masaüstü uygulamasının **Multi-axis** grubunda, Rotary Flow'un yanındaki **Rotary Guided** seçeneğini seçin veya MCP üzerinden bir `rotary_guided` operasyonu oluşturun. Bilye uçlu bir alet kullanın ve model üzerinde bir veya daha fazla kılavuz zinciri seçin; örneğin burulmuş bir çubuğun oluk kenarı. Her paso, kılavuzlar gibi bükülerek parçanın boyunu tek yönde kat eder: kılavuzlar pasoları yönlendirir, alanı sınırlamaz. Pasolar parçayı çepeçevre kaplar; Passes sekmesindeki bir **Axial window**, pasoları eksen boyunca sınırlar.
+Masaüstü uygulamasının **Multi-axis** grubunda, Rotary Flow'un yanındaki **Rotary Guided** seçeneğini seçin veya MCP üzerinden bir `rotary_guided` operasyonu oluşturun. Alet olarak bir bilye frezesi kullanın ve model üzerinde bir veya daha fazla kılavuz zinciri seçin; örneğin burulmuş bir çubuğun oluk kenarı. Her paso, kılavuzlar gibi bükülerek parçanın boyunu tek yönde kat eder: kılavuzlar pasoları yönlendirir, alanı sınırlamaz. Pasolar parçayı çepeçevre kaplar; Passes sekmesindeki bir **Axial window**, pasoları eksen boyunca sınırlar.
 
 Burulma yönü değişen bir çubuk için uygulamalı bir tarif:
 
@@ -92,7 +92,7 @@ Bir uç halkası veya eksen boyunca geri dönen başka bir kılavuz, tek bir ist
 
 ## Uygulanmayanlar
 
-- 2D bir çizimi (yazı kazıma veya bir desen) bir silindirin etrafına sarma. Engrave ve Trace düz düzlemlerde kesim yapar; hiçbir operasyon bir çizimi döner eksen üzerine sarıp açmaz.
+- 2D bir çizimi (yazı kazıma veya bir desen) bir silindirin etrafına sarma. Engrave ve Trace düz düzlemlerde kesim yapar; hiçbir operasyon bir çizimi döner eksen üzerine sarmaz.
 - Her türlü döner eksen yapılandırması için ters zaman ilerlemesi. Tormach ve Haas sürekli modları, X etrafındaki bir A tablasını kapsar.
 - Rotary Parallel için eksenel sınır ayarı. Hangi uç yüzeyin işlenmeden bırakılacağını yalnızca ham parça belirler.
 

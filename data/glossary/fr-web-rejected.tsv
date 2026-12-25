@@ -1,0 +1,12 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for fr on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+36	lead	fr	pas	FR-SANDVIK-PENETRATION section Méthodes conventionnelles de filetage au tour	thread pitch
+97	neck	fr	col	FR-HOFFMANN-EBAUCHE section Fraise ébauche carbure monobloc, non revêtu, ⌀ d11 DC: 4mm	Projecting length, not neck: the German page of the same article has "Auskraglänge A 20 mm" for this label, it equals the usable length L1, and the ER chuck sheet uses the same label for 120 mm. It is nearer to stick-out.
+111	spring pass	fr	passes à vide	FR-TOPSOLID-WN2021 p. 52	passes that cut only air
+120	collet	fr	mandrin à pinces	FR-HOFFMANN-ER PDF p. 1	the collet chuck that holds the collet
+203	retract	fr	rétracter	FR-LINUXCNC-USER-23 p. 111	pulling back the probe tip, not a cutter after a cut
+222	spot drill	fr	foret à centrer	FR-UMC-PERCAGE PDF p. 3	centre drill, types A, B and R
+289	cross hole	fr	trous sécants	FR-SANDVIK-PERCAGE section Stabilité, montage de l'outil	holes that cut into each other
+300	deburr	fr	bavures	FR-SANDVIK-PERCAGE section Perçage des alliages d'aluminium	the burrs themselves
+436	void	fr	retassure	FR-PROTOLABS-GLOSSAIRE entry Retassure	sink mark on the surface
+513	mist coolant	fr	brouillards d'huile	FR-INRS-FLUIDES section Mesures de protection collective	oil mist in the shop air that must be extracted

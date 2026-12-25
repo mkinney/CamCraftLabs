@@ -1,0 +1,17 @@
+{
+  "description": "CamCraftLabs#1250: a 40 x 40 x 30 part with a D4 blind hole 28 deep stands on the user's own Fixture: base plate. Make it a through hole cuts the part alone (48000 less a D4 x 30 hole); the 80 x 80 x 10 plate keeps its 64000 mm^3 (before the fix it lost a D4 x 1 recess, 63987.434 mm^3).",
+  "design": "clean.sc",
+  "steps": [
+    {"command": "solid.remove", "params": {"bodies": ["Body1"]}},
+    {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 30, "corner": [0, 0, 0], "body_name": "Part"}},
+    {"command": "solid.cylinder", "params": {"radius": 2, "height": 28, "base": [20, 20, 2], "operation": "cut", "targets": ["Part"]}},
+    {"command": "solid.box", "params": {"length": 80, "width": 80, "height": 10, "corner": [-20, -20, -10], "body_name": "Fixture: base plate"}},
+    {"entry": "rate", "params": {}, "expect": {"bodies": ["Part"], "rules": {"MACH-HOLE-FLAT-BOTTOM": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 5, "rule": "MACH-HOLE-FLAT-BOTTOM"}}}},
+    {"entry": "fix-through", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "action": "through", "rating": {"bodies": ["Part"]}}},
+    {"command": "inspect.measure", "expect": {"body_count": 2, "bodies": [
+      {"name": "Part", "volume_mm3": 47623.00888},
+      {"name": "Fixture: base plate", "volume_mm3": 64000}]}}
+  ]
+}

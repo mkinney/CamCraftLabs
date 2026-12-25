@@ -6,7 +6,7 @@
 One source for every page of the site (the index, each tool page, the machinability examples, the
 support page): the partial `topbar.html`, the style `topbar.css` and the script `topbar.js`, all
 beside this file. The tool links come from the `web = true` entries of `tools.toml`, so a new web
-tool shows in the bar of every page. build.sh runs this after every page is written and before
+tool shows in the bar of every page, in the group that its `menu` names (MENU). build.sh runs this after every page is written and before
 versions.py, which then gives the two shared files their content hash.
 
 Each page gets: the bar right after <body>; in <head>, the shared style and the script (a plain
@@ -21,6 +21,7 @@ import sys
 from html import escape
 from pathlib import Path
 from string import Template
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -29,6 +30,7 @@ REPO_URL = "https://github.com/mkinney/CamCraftLabs"
 CSS_NAME = "labs-bar.css"
 JS_NAME = "labs-bar.js"
 BAR_ID = 'id="labs-bar"'
+GLOSSARY = "docs/glossary"  # a page below docs/ with a link of its own (CamCraftLabs#1225)
 # A page with its own theme control (machinability web, CamCraftLabs#270) keeps its own colours.
 OWN_THEME = 'id="theme"'
 CSP = re.compile(r"""(<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=")([^"]*)(")""", re.I)
@@ -36,19 +38,40 @@ BODY = re.compile(r"<body\b[^>]*>", re.I)
 HTML_TAG = re.compile(r"<html\b[^>]*>", re.I)
 
 
+# The groups of the menu, in their order (CamCraftLabs#1258): key -> the name that a narrow screen shows.
+MENU = {"program": "Check a program", "part": "Check a part", "plugins": "SolidCraft", "language": "Language",
+        "help": "Help"}
+
+
 class TopbarError(Exception):
     pass
 
 
-def web_tools(registry: dict | None = None) -> list[tuple[str, str]]:
-    """(id, label) of each web tool of tools.toml, in its order. The label is `label`, else `row`."""
-    if registry is None:
-        registry = tool_registry.load()
-        tools = web_tools(registry)
-        at = next((i for i, (key, _) in enumerate(tools) if key == "support"), len(tools))
-        tools.insert(at, ("docs", "translations"))
-        return tools
-    return [(tool_registry.external_url(t["url"]) if "url" in t else t["id"], t.get("label", t["row"])) for t in registry.get("tool", []) if t.get("web")]
+class Entry(NamedTuple):
+    """One link of the bar: a folder of the site or an https address, its text, its group, a longer text or ""."""
+
+    id: str
+    label: str
+    group: str = "help"
+    title: str = ""
+
+
+# The pages of the menu that are no web tool of the registry.
+PAGES = [Entry("plugins", "plugins", "plugins", "Plugins for SolidCraft"), Entry("docs", "translations", "language"),
+         Entry(GLOSSARY, "glossary", "language")]
+
+
+def web_tools(registry: dict | None = None) -> list[Entry]:
+    """The links of the menu, group by group: each web tool of the registry (its text is `label`, else
+    `row`), and for the site's own registry also PAGES."""
+    pages = [] if registry is not None else PAGES
+    registry = tool_registry.load() if registry is None else registry
+    tools = [Entry(tool_registry.external_url(t["url"]) if "url" in t else t["id"], t.get("label", t["row"]),
+                   t.get("menu", "help"), t.get("title", "")) for t in registry.get("tool", []) if t.get("web")]
+    for t in tools:
+        if t.group not in MENU:
+            raise TopbarError(f"{t.id}: menu must be one of {', '.join(MENU)}, not {t.group!r}")
+    return sorted([*tools, *pages], key=lambda t: list(MENU).index(t.group))
 
 
 def partial() -> Template:
@@ -61,23 +84,31 @@ def page_place(rel: Path) -> tuple[int, str, bool]:
     """(depth below the site root, the tool folder or "", True when the page is that folder's index)."""
     parts = rel.parts
     depth = len(parts) - 1
+    if rel.as_posix() == f"{GLOSSARY}/index.html":
+        return depth, GLOSSARY, True
     tool = parts[0] if depth else ""
     return depth, tool, depth == 1 and parts[-1] == "index.html"
 
 
-def render(rel: Path, tools: list[tuple[str, str]], template: Template | None = None) -> str:
+def render(rel: Path, tools: list[Entry], template: Template | None = None) -> str:
     """The bar of the page at REL (a path below the site root). Every link is relative to the page,
     so the site works at any address. The current tool has aria-current: "page" on its own page,
     "true" on a page below it (the machinability examples)."""
     depth, here_tool, is_index = page_place(rel)
     up = "../" * depth
     items = []
-    for tool_id, label in tools:
-        current = ""
-        if tool_id == here_tool:
-            current = ' aria-current="page"' if is_index else ' aria-current="true"'
-        href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
-        items.append(f'<li><a href="{escape(href, quote=True)}"{current}>{escape(label)}</a></li>')
+    for key, name in MENU.items():
+        rows = []
+        for tool in (t for t in tools if t.group == key):
+            current = ""
+            if tool.id == here_tool:
+                current = ' aria-current="page"' if is_index else ' aria-current="true"'
+            href = tool.id if tool.id.startswith("https://") else f"{up}{tool.id}/"
+            title = f' title="{escape(tool.title, quote=True)}"' if tool.title else ""
+            rows.append(f'<li><a href="{escape(href, quote=True)}"{current}{title}>{escape(tool.label)}</a></li>')
+        if rows:
+            items.append(f'<li class="labs-group"><span class="labs-group-name" id="labs-group-{key}">{escape(name)}</span>\n'
+                         f'<ul aria-labelledby="labs-group-{key}">\n' + "\n".join(rows) + "\n</ul></li>")
     return (template or partial()).substitute(
         home=up or "./",
         home_current=' aria-current="page"' if rel.as_posix() == "index.html" else "",
@@ -101,7 +132,7 @@ def widen_csp(policy: str) -> str:
     return "; ".join(parts)
 
 
-def inject(html: str, rel: Path, tools: list[tuple[str, str]], template: Template | None = None) -> str:
+def inject(html: str, rel: Path, tools: list[Entry], template: Template | None = None) -> str:
     """The page with the bar, the shared style and script, and the wider CSP. Refuses a page that
     already has the bar or has no <head>/<body> to put it in."""
     if BAR_ID in html:
@@ -122,7 +153,7 @@ def inject(html: str, rel: Path, tools: list[tuple[str, str]], template: Templat
     return html[: m.end()] + "\n" + render(rel, tools, template) + html[m.end() :]
 
 
-def inject_site(out: Path, tools: list[tuple[str, str]] | None = None) -> int:
+def inject_site(out: Path, tools: list[Entry] | None = None) -> int:
     """Add the bar to every page of OUT and write the two shared files. Returns the number of pages."""
     tools = web_tools() if tools is None else tools
     template = partial()
@@ -142,7 +173,7 @@ def bar_of(html: str) -> str:
     return html[i:j] if i >= 0 and j >= 0 else ""
 
 
-def problems(out: Path, tools: list[tuple[str, str]] | None = None) -> list[str]:
+def problems(out: Path, tools: list[Entry] | None = None) -> list[str]:
     """Each page without the bar exactly once, a link to every web tool, the shared style and script."""
     tools = web_tools() if tools is None else tools
     bad = [f"no {name}" for name in (CSS_NAME, JS_NAME) if not (out / name).is_file()]
@@ -155,7 +186,7 @@ def problems(out: Path, tools: list[tuple[str, str]] | None = None) -> list[str]
             continue
         up = "../" * page_place(rel)[0]
         bar = bar_of(html)
-        for tool_id, _ in tools:
+        for tool_id in (t.id for t in tools):
             href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
             if f'href="{escape(href, quote=True)}"' not in bar:
                 bad.append(f"{rel}: the top bar has no link to {tool_id}")

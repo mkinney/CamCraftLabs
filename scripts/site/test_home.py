@@ -49,7 +49,8 @@ class HomeTests(unittest.TestCase):
         for raw in ("nclint-web", "postcheck-web", "support-tiers", "formulas-web"):
             self.assertNotIn(f">{raw}<", html)
         self.assertIn('<a class="tool" href="nclint-web/">nc-lint</a>', html)
-        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">G-code to SolidCraft</a>', html)
+        self.assertIn('<a class="tool" href="https://mkinney.github.io/nc2sc/">nc2sc</a>', html)
+        self.assertIn("G-code to SolidCraft: simulate", html)  # CamCraftLabs#1258: the longer text is the description
         for li in items(html):
             self.assertRegex(li, r'<span class="what">[^<]{20,}', li)
 
@@ -64,7 +65,7 @@ class HomeTests(unittest.TestCase):
         self.assertNotIn("<b>", odd)
 
     def test_plugin_repository_comes_from_the_readme(self):
-        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability"])
+        self.assertEqual(home.plugin_names(ROOT), ["machinability", "make-parametric", "moldability", "nc2sc"])
         self.assertEqual(home.plugin_repo("moldability"), "mkinney/solidcraft-moldability")
         with tempfile.TemporaryDirectory() as t:
             readme = Path(t) / "release" / "solidcraft-x" / "repo" / "README.md"
@@ -72,6 +73,15 @@ class HomeTests(unittest.TestCase):
             readme.write_text("no download link\n")
             with self.assertRaises(home.HomeError):
                 home.plugin_repos(Path(t))
+
+    def test_a_plugin_that_is_not_published_is_not_linked(self):
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t) / "release" / "solidcraft-x"
+            (folder / "repo").mkdir(parents=True)
+            (folder / "repo" / "README.md").write_text("no download link\n")
+            self.assertEqual(home.plugin_names(Path(t)), ["x"])
+            (folder / "NOT-PUBLISHED.md").write_text("")
+            self.assertEqual(home.plugin_names(Path(t)), [])
 
     def test_docs_line_takes_its_languages_from_the_data(self):
         html = build()
@@ -109,6 +119,10 @@ class HomeTests(unittest.TestCase):
                     (out / tool["id"] / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "docs").mkdir(exist_ok=True)
             (out / "docs" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
+            (out / "docs" / "glossary").mkdir()
+            (out / "plugins").mkdir()
+            (out / "plugins" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
+            (out / "docs" / "glossary" / "index.html").write_text(f"{cs.BANNER} Build commit: <code>{COMMIT}</code>")
             (out / "status").mkdir()
             (out / "status" / "index.html").write_text(bs.status_html([], REPO, COMMIT))
             langs = home.languages(ROOT)
@@ -119,11 +133,11 @@ class HomeTests(unittest.TestCase):
             page = (out / "index.html").read_text()
             cut = re.sub(r'<li><a class="tool" href="(nclint-web/|https://github.com/mkinney/solidcraft-moldability'
                          r'|https://mkinney.github.io/nc2sc/)".*?</li>', "", page)
-            cut = cut.replace('<span lang="ja">', "<span>")
+            cut = cut.replace('<span lang="ja">', "<span>").replace('href="docs/glossary/"', "")
             (out / "index.html").write_text(cut)
             bad = home.problems(out)
-            self.assertEqual(len(bad), 4, bad)
-            for what in ("web tool nclint-web", "web tool nc2sc", "plugin moldability", "name ja"):
+            self.assertEqual(len(bad), 5, bad)
+            for what in ("web tool nclint-web", "web tool nc2sc", "plugin moldability", "name ja", "the glossary"):
                 self.assertTrue(any(what in b for b in bad), (what, bad))
 
     def test_a_different_short_commit_fails_the_output_check(self):

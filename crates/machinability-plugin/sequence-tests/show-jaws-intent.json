@@ -1,0 +1,82 @@
+{
+  "description": "CamCraftLabs#1273: Show jaws uses the settings of the rating, the design's intent over the plugin's. The settings say six sides and the intent says top only, so the rating has one setup and the press refuses as the rating does; with the intent removed the settings' six sides draw the plain jaws on the right. The design is the sheet part of CamCraftLabs#641 (sheet_holes_bad), imported from data/machinability/parts/sheet_holes_bad.step with solidcraft-cli 0.60.2 (run <step> --save <design>); it sits in designs/sequences/ because the design lanes gate every design of the folder above on expected.json, and this part is not one of them.",
+  "design": "sequences/sheet_holes_bad.sc",
+  "user_data": {
+    "settings": {
+      "directions": "6"
+    }
+  },
+  "steps": [
+    {
+      "entry": "set-intent",
+      "params": {
+        "machine": "3axis"
+      },
+      "expect": {
+        "changed": true,
+        "intent": {
+          "machine": "3axis"
+        }
+      }
+    },
+    {
+      "entry": "rate",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "setups": 1
+      }
+    },
+    {
+      "entry": "show-jaws",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "applied": false,
+        "error": "No way to hold this part is a pair of jaws; the panel lists the ways to hold it."
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 1
+      }
+    },
+    {
+      "entry": "set-intent",
+      "params": {
+        "remove": "all"
+      },
+      "expect": {
+        "changed": true
+      }
+    },
+    {
+      "entry": "show-jaws",
+      "params": {
+        "panel": "machinability",
+        "event": "press"
+      },
+      "expect": {
+        "jaws": {
+          "kind": "plain",
+          "side": "right",
+          "bodies": [
+            "Fixture: fixed jaw",
+            "Fixture: movable jaw"
+          ]
+        }
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 3
+      }
+    }
+  ]
+}

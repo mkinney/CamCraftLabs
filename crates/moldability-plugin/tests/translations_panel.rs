@@ -1,0 +1,209 @@
+//! The translated texts of the plugin where the panel sets a limit (CamCraftLabs#1107): the same
+//! product names and code words, buttons that fit and are named by their labels, a description that
+//! fits the card, and status lines no longer than the English. tests/translations.rs has the checks
+//! that hold for the mold crate's texts too. Provenance: our own tests.
+
+use machinability_plugin::panel::{STATUS_ROWS, rows_of};
+use moldability_plugin::text::{CATALOGS, LANGUAGES, t};
+use plugin_panel::rows::WIDTH;
+use std::collections::BTreeSet;
+
+/// Each (id, English text, text in `lang`).
+fn pairs(lang: &str) -> Vec<(&'static str, &'static str, &'static str)> {
+    let own = CATALOGS.english.iter();
+    own.map(|(id, en)| (*id, *en, CATALOGS.text(lang, id)))
+        .collect()
+}
+
+/// The parts of `s` between `open` and `close`, as a set.
+fn marked(s: &str, open: char, close: char) -> BTreeSet<&str> {
+    let mut out = BTreeSet::new();
+    let mut rest = s;
+    while let Some((_, after)) = rest.split_once(open) {
+        let Some((inside, tail)) = after.split_once(close) else {
+            panic!("{open} without {close} in {s:?}");
+        };
+        out.insert(inside);
+        rest = tail;
+    }
+    out
+}
+
+/// The number runs of `s`, in order: digits, with a dot between two digits.
+fn numbers(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut word = String::new();
+    for c in s.chars() {
+        if c.is_ascii_digit()
+            || (c == '.' && word.chars().last().is_some_and(|l| l.is_ascii_digit()))
+        {
+            word.push(c);
+        } else if !word.is_empty() {
+            out.push(word.clone());
+            word.clear();
+        }
+    }
+    if !word.is_empty() {
+        out.push(word);
+    }
+    out
+}
+
+/// Words of a control, a unit or a standard that no translation changes: a placeholder, a number,
+/// a unit, a code or a G-code word stays as the English has it, for each id (CamCraftLabs#1107).
+#[test]
+fn each_translation_keeps_placeholders_code_words_numbers_and_units() {
+    for (lang, _) in LANGUAGES {
+        for (id, en, got) in pairs(lang) {
+            assert_eq!(
+                marked(en, '{', '}'),
+                marked(got, '{', '}'),
+                "{lang}.json: placeholders of {id}"
+            );
+            assert_eq!(
+                marked(en, '`', '`'),
+                marked(got, '`', '`'),
+                "{lang}.json: code words of {id}"
+            );
+            assert_eq!(numbers(en), numbers(got), "{lang}.json: numbers of {id}");
+            for product in [
+                "Moldability",
+                "SolidCraft",
+                "STEP",
+                "MiB",
+                "Shore A",
+                "HDPE",
+                "LDPE",
+            ] {
+                assert_eq!(
+                    en.matches(product).count(),
+                    got.matches(product).count(),
+                    "{lang}.json: {product} in {id}"
+                );
+            }
+            let unit = "mm";
+            let count = |s: &str| {
+                s.split(|c: char| !c.is_ascii_alphanumeric())
+                    .filter(|w| *w == unit)
+                    .count()
+            };
+            assert_eq!(count(en), count(got), "{lang}.json: {unit} in {id}");
+        }
+    }
+}
+
+/// The buttons of the panel: six of them share one toolbar, at most [`WIDTH`] characters each.
+#[test]
+fn button_labels_fit_the_toolbar() {
+    for (lang, _) in LANGUAGES {
+        for (id, _, got) in pairs(lang) {
+            if id.starts_with("button.") {
+                assert!(
+                    got.chars().count() <= WIDTH,
+                    "{lang}.json: {id}: {} characters",
+                    got.chars().count()
+                );
+            }
+        }
+    }
+}
+
+/// The install dialog and the plugin's card: at most 240 characters.
+#[test]
+fn the_plugin_description_fits_the_card() {
+    for (lang, _) in LANGUAGES {
+        let card = CATALOGS.text(lang, "plugin.description");
+        assert!(card.chars().count() <= 240, "{lang}.json: {card}");
+        assert!(!card.chars().any(char::is_control));
+    }
+}
+
+/// A status takes no more rows than the English one, or than the status has.
+#[test]
+fn status_lines_take_no_more_rows_than_english() {
+    let filled = |text: &str| {
+        plugin_panel::text::placeholders(text)
+            .iter()
+            .fold(text.to_string(), |t, name| {
+                t.replace(&format!("{{{name}}}"), "x")
+            })
+    };
+    for (lang, _) in LANGUAGES {
+        for (id, en, got) in pairs(lang) {
+            if !id.starts_with("status.") {
+                continue;
+            }
+            let most = rows_of(&filled(en), 20).len().max(STATUS_ROWS);
+            let rows = rows_of(&filled(got), 20);
+            assert!(
+                rows.len() <= most,
+                "{lang}.json: {id}: {} rows: {rows:?}",
+                rows.len()
+            );
+        }
+    }
+}
+
+/// A message that tells the person to press a button must name it as the button does.
+#[test]
+fn a_message_names_a_button_by_its_label() {
+    let buttons = [
+        "button.check",
+        "button.export-report",
+        "button.fix-corners",
+        "button.fix-draft",
+        "button.make-mold",
+        "button.settings",
+    ];
+    for (lang, _) in LANGUAGES {
+        for (id, en, got) in pairs(lang) {
+            if !id.starts_with("status.")
+                && !id.starts_with("error.")
+                && !id.starts_with("failure.")
+            {
+                continue;
+            }
+            for label in buttons {
+                let (en_label, own) = (CATALOGS.text("en", label), CATALOGS.text(lang, label));
+                assert!(
+                    !en.contains(en_label) || got.contains(own),
+                    "{lang}.json: {id} does not say {own}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_language_tag_finds_its_catalog() {
+    let scan = |lang: &str| CATALOGS.text(lang, "button.check");
+    for (tag, label) in [
+        ("de", "Neu prüfen"),
+        ("DE", "Neu prüfen"),
+        ("de-CH", "Neu prüfen"),
+        ("de_AT", "Neu prüfen"),
+        ("nl", "Opnieuw controleren"),
+        ("NL", "Opnieuw controleren"),
+        ("nl-BE", "Opnieuw controleren"),
+        ("en", "Check again"),
+        ("EN", "Check again"),
+        ("fr", "Vérifier à nouveau"),
+        ("es-MX", "Comprobar de nuevo"),
+        ("sv", "Kontrollera igen"),
+        ("ro", "Verifică din nou"),
+        ("ja", "再検査"),
+        ("zh-CN", "重新检查"),
+        // No catalog: English.
+        ("it", "Check again"),
+        ("zh-TW", "Check again"),
+        ("den", "Check again"),
+        ("", "Check again"),
+    ] {
+        assert_eq!(scan(tag), label, "{tag:?}");
+    }
+    assert_eq!(
+        t("button.check"),
+        "Check again",
+        "English until the API names a language"
+    );
+}

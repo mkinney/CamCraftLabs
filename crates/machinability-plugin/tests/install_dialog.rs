@@ -148,7 +148,8 @@ fn the_panel_only_entries_say_so() {
             "fix-grow-radius",
             "fix-chamfer-edge",
             "fix-widen-slot",
-            "tap-confirm"
+            "tap-confirm",
+            "show-jaws"
         ]
     );
 }
@@ -341,6 +342,15 @@ fn the_guide_says_which_entries_are_in_the_plugins_menu() {
 fn the_guide_gives_a_reason_for_each_requested_command() {
     let rows = guide_commands();
     assert_eq!(rows.len(), COMMANDS.len());
+    // The install line's count is the manifest's: it must not drift when a command is added
+    // (CamCraftLabs#1085 found the line one behind the manifest).
+    assert!(
+        GUIDE.contains(&format!(
+            "**Use of {} SolidCraft commands**",
+            COMMANDS.len()
+        )),
+        "the guide's install line counts the manifest's commands"
+    );
     let m = m();
     let listed: Vec<&str> = m["runtime"]["commands"]
         .as_array()

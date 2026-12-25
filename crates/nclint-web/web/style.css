@@ -16,11 +16,11 @@ textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monos
 .drop label { display: inline; margin: 0; }
 .buttons { margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 button { padding: 0.4rem 0.9rem; cursor: pointer; }
-#findings, #taper { padding-left: 0; list-style: none; }
+#findings, #unchecked, #taper { padding-left: 0; list-style: none; }
 .finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
 .finding.error { border-left-color: #b3261e; }
 .finding.warning { border-left-color: #b26a00; }
-.finding.note { border-left-color: #2a5bd7; }
+.finding.unchecked, .finding.note { border-left-color: #2a5bd7; }
 .head span { margin-right: 0.6rem; }
 .head .line { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; }

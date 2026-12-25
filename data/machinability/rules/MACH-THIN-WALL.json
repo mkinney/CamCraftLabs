@@ -19,6 +19,10 @@
     {
       "fix": "Cut the wall last, in light finishing passes, with support (a fixture or wax).",
       "trade_off": "More time and a special fixture."
+    },
+    {
+      "fix": "Use a small end mill, not a big face mill, and leave some stock at the bottom until the last pass.",
+      "trade_off": "More passes and a longer cycle."
     }
   ]
 }

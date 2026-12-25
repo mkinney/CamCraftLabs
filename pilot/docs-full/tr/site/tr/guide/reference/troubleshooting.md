@@ -165,7 +165,7 @@ Post edilmiş veya harici bir programın NC simülasyonu, ham parçada program s
 
 **Çözüm.** Operasyonun Heights sekmesindeki güvenlik mesafesi yüksekliğini `Z<t>` değerinin üzerine çıkarın ve yeniden üretin. Bu, daha önceki bir operasyonun kesim yaparak açtığı bir cep içindeki operasyon için de geçerlidir: onun güvenlik mesafesi yüksekliği yine de ham parçanın başlangıçtaki üst noktasının ve her bağlama aparatının üst noktasının üzerinde kalmalıdır.
 
-Post işlemi ve **Verify**, yeniden üretme yapmadan bu kontrolü bağlama aparatlarının ve ham parçanın şu anki durumuna göre yeniden okur. Generate işleminden sonra eklediğiniz veya yükselttiğiniz bir bağlama aparatı post sırasında yakalanır; ilk hareketin yolundan çektiğiniz bir bağlama aparatı ise artık post işlemini bekletmez. Bu yeni okuma tamamlanamazsa veya makine tablasını değerlendiremezse, son Generate işleminin kararları geçerli kalır ve post satırı bunu belirtir. Operasyon sayfası, operasyon yeniden üretilene kadar son Generate işleminin kararını gösterir.
+Post işlemi ve **Verify**, yeniden üretme yapmadan bu kontrolü bağlama aparatlarının ve ham parçanın şu anki durumuna göre yeniden okur. Generate işleminden sonra eklediğiniz veya yükselttiğiniz bir bağlama aparatı post sırasında yakalanır; ilk hareketin yolundan çektiğiniz bir bağlama aparatı ise artık post işlemini engellemez. Bu yeni okuma tamamlanamazsa veya makine tablasını değerlendiremezse, son Generate işleminin kararları geçerli kalır ve post satırı bunu belirtir. Operasyon sayfası, operasyon yeniden üretilene kadar son Generate işleminin kararını gösterir.
 
 ### `the first rapid (move <n>) comes from an unknown position at the clearance height <h> mm, under the <stock|fixture> top at <t> mm (both measured along the tilted tool axis) - raise the clearance height by at least <d> mm`
 
@@ -195,13 +195,13 @@ Post işlemi ve **Verify**, yeniden üretme yapmadan bu kontrolü bağlama apara
 
 **Anlamı.** Envelope doğrulayıcısı, düz parmak freze veya köşe radyüslü frezenin alet dik dururken yaptığı doğrusal kesme hareketlerini parçaya dalma açısından model katısına göre kontrol etti (yay veya eğik hareketler güvenli tarafta kalınarak parçaya dalma sayılır), ancak bu freze türleri için kalan ham parça miktarını ölçmedi. Bunu 3D Finish Waterline için belirtilen talaş derinliğinde (Stepdown) ölçer; modelde kontrolün örneklediğinden daha fazla yüzey varsa veya seviyelerin içinde aşağıya bakan bir yüzey varsa bu uyarıyı orada da görürsünüz. MCP `verify` bunu `rest_unjudged` türü olarak bildirir.
 
-**Çözüm.** Ölçülmemiş kalan ham parça hiçbir zaman sıfır sayılmadığı için bu uyarı post işlemini bekletir. Envelope finiş paso operasyonlarında bilye frezesi kullanın veya post işleminden önce operasyon modunu ve alet türünü kontrol edin.
+**Çözüm.** Ölçülmemiş kalan ham parça hiçbir zaman sıfır sayılmadığı için bu uyarı post işlemini engeller. Envelope finiş paso operasyonlarında bilye frezesi kullanın veya post işleminden önce operasyon modunu ve alet türünü kontrol edin.
 
 ### `<mm> mm left near move <n> where the flat or bull-nose cannot form the model (a corner tighter than the cutter)`
 
 **Anlamı.** Düz parmak freze veya köşe radyüslü freze ile yapılan 3D Finish Waterline, frezenin ulaşamadığı ham parça malzemesi bırakıyor: freze orada modele değecek şekilde konumlandırılsaydı komşu bir yüzeyi keserdi. Olağan neden, yarıçapı aletin yarıçapından küçük bir iç köşedir. Sayı, bu operasyonun kesim hareketlerinden ölçülen, kalan en fazla ham parça miktarıdır. MCP `verify` bunu `rest_unformed` türü olarak bildirir.
 
-**Çözüm.** Daha sonraki bir operasyon köşeyi işleyecek olsa bile uyarı post işlemini bekletir. Yarıçapı köşenin yarıçapından büyük olmayan bir alet kullanın.
+**Çözüm.** Daha sonraki bir operasyon köşeyi işleyecek olsa bile uyarı post işlemini engeller. Yarıçapı köşenin yarıçapından büyük olmayan bir alet kullanın.
 
 ## Makine sınırları
 

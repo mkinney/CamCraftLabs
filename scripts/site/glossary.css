@@ -1,0 +1,56 @@
+/* The glossary page (CamCraftLabs#1225): our own style, on the palette of topbar.css. System fonts only.
+   The four --gl-* colours meet WCAG AA (4.5:1) on the page and on a panel, in light and dark. */
+:root { --gl-4: #0a6d31; --gl-3: #1b1b1b; --gl-2: #855600; --gl-1: #b3261e; --gl-on: #2563eb; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --gl-4: #5bd48a; --gl-3: #e6e6e6; --gl-2: #e5b04c; --gl-1: #ff8a80; }
+}
+:root[data-theme="dark"] { --gl-4: #5bd48a; --gl-3: #e6e6e6; --gl-2: #e5b04c; --gl-1: #ff8a80; }
+body.glossary { max-width: 100rem; }
+.glossary h1 { font-size: 1.5rem; margin: 0.4rem 0; }
+.gl-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* "Got suggestions?" (CamCraftLabs#1256): a link that looks like a button, small in the head of a column. */
+.glossary main a.gl-suggest { display: inline-block; box-sizing: border-box; min-height: 28px; padding: 0.25rem 0.6rem;
+  border: 1px solid currentColor; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.glossary main thead a.gl-suggest { min-height: 24px; margin-top: 0.2rem; padding: 0.1rem 0.4rem; font-size: 12px; }
+.gl-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.5rem 0; padding: 0; }
+.g4 { color: var(--gl-4); font-weight: 600; }
+.g3 { color: var(--gl-3); }
+.g2 { color: var(--gl-2); }
+.g1 { color: var(--gl-1); }
+.gl-sign { display: inline-block; min-width: 1.1em; font-weight: 400; }
+.glossary input[type="search"], .glossary input[type="text"] {
+  font: inherit; padding: 0.5rem; border-radius: 8px; box-sizing: border-box; max-width: 100%;
+}
+.glossary input[type="search"] { width: 22rem; }
+.glossary main button { font: inherit; font-size: 13px; border-radius: 8px; padding: 0.3rem 0.6rem; min-height: 28px; cursor: pointer; }
+.glossary main :focus-visible { outline: 3px solid var(--labs-focus); outline-offset: 1px; }
+.gl-langs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.6rem 0; }
+.glossary main .gl-langs button { border-radius: 14px; }
+html[data-labs-page] .glossary main button[aria-pressed="true"] { background: var(--gl-on); border-color: var(--gl-on); color: #ffffff; }
+/* The table scrolls in its own box, so its head stays in view and the page never scrolls sideways. */
+/* relative: the hidden labels (.gl-hide) are placed in the box, or they would widen the page. */
+.gl-box { position: relative; overflow: auto; max-height: 85vh; border: 1px solid var(--labs-border); }
+.gl-box table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.gl-box th, .gl-box td { border-width: 0 0 1px; padding: 0.45rem 0.6rem; min-width: 8.5rem; }
+.gl-box thead th { position: sticky; top: 0; z-index: 1; }
+.gl-box tbody th { min-width: 10rem; font-weight: 400; }
+html[data-labs-page] .gl-box tbody th { background: none; }
+.gl-small { font-size: 12.5px; color: var(--labs-muted); }
+.gl-none { font-weight: 600; }
+.gl-check { display: inline-block; min-height: 24px; }
+.gl-box summary { cursor: pointer; list-style: none; min-height: 24px; }
+.gl-box summary::-webkit-details-marker { display: none; }
+.gl-word { margin: 0.5rem 0; max-width: 22rem; overflow-wrap: anywhere; }
+.gl-word p { margin: 0.2rem 0; font-size: 12.5px; color: var(--labs-muted); }
+.gl-act { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.3rem 0; }
+.gl-act input { flex: 1 1 9rem; min-width: 0; }
+.gl-mark { display: block; font-size: 12.5px; font-weight: 600; }
+.gl-marks { border: 2px solid var(--gl-on); border-radius: 8px; padding: 0.5rem 0.8rem; margin: 0.8rem 0; background: var(--labs-card); }
+.gl-marks p { margin: 0.4rem 0; }
+.gl-marks textarea { width: 100%; box-sizing: border-box; font: 13px/1.4 ui-monospace, monospace; }
+[hidden] { display: none !important; }
+.gl-links { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+@media (max-width: 40rem) {
+  .gl-box th, .gl-box td { padding: 0.4rem; min-width: 7rem; }
+  .gl-box tbody th { min-width: 8rem; }
+}

@@ -29,13 +29,18 @@ const USAGE: &str = "usage:
          [--set <dir>] [--report <report.md>]
 
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
-A single program exits 1 when the control would refuse it. For its
+A single program exits 1 when the control would refuse it, when it needs more travel than
+the machine has, or on a collision; else 3 when it is not simulated to its end, or a part
+is listed as not checked (a move before G20 or G21, no move at all). The cycle time and
+the collision check say for themselves what they lack; that alone does not change the
+exit status. For its
 collision check, --work-offset is the machine position of the program's zero (the work
 offset that the control shows, tool lengths measured from the spindle nose),
 --start-position the machine position of the spindle when the program starts, and
 --tool-envelope the tool and holder of the job, all in the machine file's units. lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
-explained, or a seeded fault is missed. runs compares each real timed air cut in
+explained, or a seeded fault is missed, and else 3 when a program is not simulated to its end
+or has a part not checked. runs compares each real timed air cut in
 --records (default data/machine-runs/<name>) with the cycle time in the band of
 docs/decisions/121-nc-sim-cycle-runs.md, and exits 1 when one is outside it without a
 cycle_time_difference, or has no estimate. A motion value whose source names a run
@@ -135,7 +140,16 @@ fn outcome_word(o: Outcome) -> &'static str {
     }
 }
 
-fn single(o: &Opts) -> Result<bool, String> {
+/// The exit status: 1 for a failure, 3 when there is none but something was not checked.
+fn status(failed: bool, incomplete: bool) -> u8 {
+    match (failed, incomplete) {
+        (true, _) => 1,
+        (false, true) => 3,
+        (false, false) => 0,
+    }
+}
+
+fn single(o: &Opts) -> Result<u8, String> {
     let [file] = o.positional.as_slice() else {
         return Err("give exactly one program".to_string());
     };
@@ -147,13 +161,18 @@ fn single(o: &Opts) -> Result<bool, String> {
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     setup.check(&machine)?;
     let run = simulate(&read(file)?, &rules, &machine);
+    let collision = nc_sim::collision::check_setup(&run, &machine, &setup);
+    let status = status(
+        run.fails() || !collision.issues.is_empty(),
+        run.incomplete(),
+    );
     if o.format == "json" {
         let out = report::json_setup(&run, file, &machine, &setup)?;
         println!(
             "{}",
             serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?
         );
-        return Ok(run.outcome != Outcome::Refused);
+        return Ok(status);
     }
     let verdict = match &o.canon {
         Some(c) => Some(compare(&run, &canon::parse(&read(c)?))),
@@ -163,6 +182,9 @@ fn single(o: &Opts) -> Result<bool, String> {
     println!("{file}: {word} ({} moves)", run.moves.len());
     if let Some((line, why)) = &run.not_simulated {
         println!("  line {line}: not simulated: {why}");
+    }
+    for (line, why) in &run.not_checked {
+        println!("  line {line}: NOT CHECKED: {why}");
     }
     for i in &run.issues {
         let src = i.source_line(file);
@@ -175,7 +197,6 @@ fn single(o: &Opts) -> Result<bool, String> {
         );
     }
     println!("  final state: {}", run.final_modal.join(" "));
-    let collision = nc_sim::collision::check_setup(&run, &machine, &setup);
     println!("  collision: {}", report::collision_line(&collision));
     if run.outcome == Outcome::Accepted {
         let ct = nc_sim::cycle_time(&run, &machine);
@@ -194,10 +215,10 @@ fn single(o: &Opts) -> Result<bool, String> {
         Some(v) => println!("  rs274: {v:?}"),
         None => {}
     }
-    Ok(run.outcome != Outcome::Refused)
+    Ok(status)
 }
 
-fn run_lane(o: &Opts) -> Result<bool, String> {
+fn run_lane(o: &Opts) -> Result<u8, String> {
     let [checkout] = o.positional.as_slice() else {
         return Err("give the CamCraft checkout".to_string());
     };
@@ -206,7 +227,7 @@ fn run_lane(o: &Opts) -> Result<bool, String> {
         for p in lane::programs_in(Path::new(checkout), &cfg)? {
             println!("{p}");
         }
-        return Ok(true);
+        return Ok(0);
     }
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     let faults = match &o.faults {
@@ -232,15 +253,16 @@ fn run_lane(o: &Opts) -> Result<bool, String> {
         None => print!("{md}"),
     }
     eprintln!(
-        "nc-sim lane: {} programs, {} refused, {} with a collision, {} unexplained differences, {} seeded faults missed, {} faults where rs274 acts unexpectedly",
+        "nc-sim lane: {} programs, {} refused, {} with a part not checked, {} with a collision, {} unexplained differences, {} seeded faults missed, {} faults where rs274 acts unexpectedly",
         result.programs.len(),
         result.refused(),
+        result.incomplete(),
         result.collided(),
         result.unexplained(),
         result.missed_seeds(),
         result.reader_surprises()
     );
-    Ok(!result.failed())
+    Ok(status(result.failed(), result.incomplete() > 0))
 }
 
 /// Writes each faulty program as `<id>.nc` and the list `list.txt`, for the rs274 run.
@@ -283,7 +305,7 @@ fn emit(o: &Opts, md: &str) -> Result<(), String> {
 }
 
 /// Compares every machine run with nc-sim and lists what is left (CamCraftLabs#174).
-fn run_settle(o: &Opts) -> Result<bool, String> {
+fn run_settle(o: &Opts) -> Result<u8, String> {
     if !o.positional.is_empty() {
         return Err("settle takes no program".to_string());
     }
@@ -298,11 +320,11 @@ fn run_settle(o: &Opts) -> Result<bool, String> {
         s.open(),
         s.missing.len()
     );
-    Ok(s.settled())
+    Ok(status(!s.settled(), false))
 }
 
 /// Compares each real timed air cut with the cycle time (CamCraftLabs#121, #178).
-fn run_runs(o: &Opts) -> Result<bool, String> {
+fn run_runs(o: &Opts) -> Result<u8, String> {
     if !o.positional.is_empty() {
         return Err("runs takes no program".to_string());
     }
@@ -322,10 +344,10 @@ fn run_runs(o: &Opts) -> Result<bool, String> {
         checks.failed(),
         checks.explained()
     );
-    Ok(checks.failed() == 0)
+    Ok(status(checks.failed() > 0, false))
 }
 
-fn run_rules(o: &Opts) -> Result<bool, String> {
+fn run_rules(o: &Opts) -> Result<u8, String> {
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     println!(
         "{} ({}, {}): {} codes in the facts",
@@ -345,7 +367,7 @@ fn run_rules(o: &Opts) -> Result<bool, String> {
             Support::Documented(_) | Support::Unknown => {}
         }
     }
-    Ok(true)
+    Ok(0)
 }
 
 fn main() -> ExitCode {
@@ -362,8 +384,7 @@ fn main() -> ExitCode {
         Some(_) => parse(&args).and_then(|o| single(&o)),
     };
     match result {
-        Ok(true) => ExitCode::SUCCESS,
-        Ok(false) => ExitCode::from(1),
+        Ok(status) => ExitCode::from(status),
         Err(e) => {
             eprintln!("nc-sim: {e}\n\n{USAGE}");
             ExitCode::from(2)

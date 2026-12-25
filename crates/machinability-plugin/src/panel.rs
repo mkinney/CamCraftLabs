@@ -6,6 +6,7 @@
 use crate::report::Cell;
 use crate::text::tf;
 use machinability::Analysis;
+use machinability::text::full_stop;
 // The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
 // always had.
 pub use plugin_panel::{
@@ -76,10 +77,24 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
     // the tool and its passes only ("90 deg chamfer mill from the top, 1 pass per edge").
     let tools = a.tools.iter().map(|t| {
         let short = t.text.split(": ").next().unwrap_or(&t.text);
-        format!("{}: {short}.", t.rule_id)
+        format!("{}: {short}{}", t.rule_id, full_stop())
     });
+    // The ways to hold each setup (CamCraftLabs#1084), or what is missing for one, in full rows.
+    let hold = a
+        .setup_plan
+        .iter()
+        .zip(&a.hold_ways)
+        .zip(&a.setup_hints)
+        .flat_map(|((p, ways), hints)| {
+            let ways = machinability::holdways::panel_line(p, ways);
+            // The hints for the work in the setup (CamCraftLabs#1290), under its ways.
+            let hints = machinability::hints::panel_line(&p.side, hints);
+            let all = std::iter::once(ways).chain(hints);
+            all.flat_map(|l| wrap(&l, WIDTH)).collect::<Vec<_>>()
+        });
     std::iter::once(score)
         .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
+        .chain(hold)
         .collect()
 }
 

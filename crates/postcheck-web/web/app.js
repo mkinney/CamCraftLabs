@@ -4,13 +4,21 @@
 
 import { tooLarge } from "./files.js";
 import { load } from "./glue.js";
-import { AXES, limitsJson, notGiven } from "./limits.js";
+import { AXES, limitsJson, notGiven, tableNote } from "./limits.js";
 
 const $ = (id) => document.getElementById(id);
 // The control that the seeded example is written for.
 const EXAMPLE_CONTROL = "tormach-pathpilot";
 
 let checker = null;
+// The text of the last file, and what the text box made of it: the box turns a CR into a LF, and
+// the check must see the line ends of the file.
+let lastFile = null;
+
+function programText() {
+  const shown = $("program").value;
+  return lastFile && lastFile.shown === shown ? lastFile.text : shown;
+}
 // Counts the checks and file reads, so that a slow one never writes over a later one.
 let turn = 0;
 
@@ -64,6 +72,8 @@ function gaps(r, limits) {
   }
   const missing = notGiven(limits);
   if (missing.length) out.push(`Not checked, because no machine limit is typed in: ${missing.join(", ")}.`);
+  const table = tableNote(limits, r.tool_table, r.title);
+  if (table) out.push(table);
   const reasons = new Map();
   for (const s of r.skipped) {
     if (!reasons.has(s.reason)) reasons.set(s.reason, new Set());
@@ -107,6 +117,7 @@ function typedLimits() {
     source: value("source"),
     spindle_max: value("spindle-max"),
     feed_max: value("feed-max"),
+    tools: value("tools"),
     ...Object.fromEntries(AXES.map((a) => [a, [value(`${a}-min`), value(`${a}-max`)]])),
   });
 }
@@ -128,7 +139,7 @@ async function run() {
   if (mine !== turn) return;
   let r;
   try {
-    r = await checker.check($("control").value, limits, $("program").value);
+    r = await checker.check($("control").value, limits, programText());
   } catch (e) {
     if (mine === turn) clear(`Cannot check: ${e?.message ?? String(e)}.`);
     return;
@@ -161,6 +172,7 @@ async function useFile(file) {
   }
   if (mine !== turn) return;
   $("program").value = text;
+  lastFile = { text, shown: $("program").value };
   await run();
 }
 

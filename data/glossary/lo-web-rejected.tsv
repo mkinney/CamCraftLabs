@@ -1,0 +1,5 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), words read for lo on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+1	tool	lo	ເຄື່ອງມື	LO-LS-STANDARDS entry LS-94	hand-held motor-driven power tool (router, trimmer), not the cutting tool in a spindle
+19	joint	lo	ຮອຍຈອດ	LO-LS-STANDARDS section list entry id=710 (radiographic testing of the weld seam of welded steel tubes)	weld seam, not the joint between two parts
+28	wire	lo	ລວດເຫຼັກ / ສາຍເຫຼັກ	LO-LS-STANDARDS section list entry id=685 (Steel wire and wire products)	steel wire as a product, not the electrode wire of a wire EDM machine

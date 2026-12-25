@@ -1,7 +1,7 @@
 [package]
 name = "moldability-plugin"
 description = "Moldability: the mold part checks (draft, undercuts, walls, corners, ribs, bosses) as a SolidCraft plugin, findings in a docked panel (CamCraftLabs#371)"
-version = "0.3.6"
+version = "0.3.9"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -15,7 +15,8 @@ crate-type = ["cdylib", "rlib"]
 # No new outside dependency: the checks are the mold crate's, the STEP reader the web page's
 # (machinability-web), the face matching and panel text the machinability plugin's (without its
 # WIT glue), and wit-bindgen is the one the machinability plugin already uses
-# (docs/decisions/220-machinability-plugin.md).
+# (docs/decisions/220-machinability-plugin.md). The build script reads the locale catalogs with
+# the serde_json this crate already uses at runtime (CamCraftLabs#1107).
 [dependencies]
 findings = { path = "../findings" }
 machinability = { path = "../machinability" }
@@ -24,6 +25,9 @@ machinability-web = { path = "../machinability-web" }
 mold = { path = "../mold" }
 # The panel layout shared with the machinability plugin (CamCraftLabs#575).
 plugin-panel = { path = "../plugin-panel" }
+serde_json = { workspace = true }
+
+[build-dependencies]
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

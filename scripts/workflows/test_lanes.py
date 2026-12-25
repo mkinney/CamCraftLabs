@@ -12,6 +12,7 @@ import re
 import unittest
 
 from lanes import LANES, decide, glob_to_regex, group_lanes, matches, union
+from scope import FLAGS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
@@ -41,6 +42,22 @@ class Decide(unittest.TestCase):
                 flags = decide(group, event=event, ref="refs/heads/main", changed=None)
                 self.assertTrue(all(flags.values()), (group, event))
                 self.assertEqual(set(flags), {k for k, v in LANES.items() if v.group == group})
+
+    def test_a_run_by_hand_can_ask_for_one_lane(self):
+        def ask(event, only):
+            flags = decide("nightly", event=event, ref="", changed=None, only=only)
+            return {key for key, value in flags.items() if value}
+        every = set(group_lanes("nightly"))
+        self.assertEqual(ask("workflow_dispatch", "windows"), {"windows"})
+        self.assertEqual(ask("workflow_dispatch", "all"), every)
+        self.assertEqual(ask("schedule", "windows"), every)
+        with self.assertRaises(ValueError):
+            ask("workflow_dispatch", "window")
+
+    def test_windows_never_runs_on_a_pull_request_or_a_push(self):
+        for event in ("pull_request", "push"):
+            flags = decide("nightly", event=event, ref="refs/heads/main", changed=None)
+            self.assertFalse(flags["windows"], event)
 
     def test_pull_request_uses_the_lane_paths(self):
         flags = decide("nightly", event="pull_request", ref="", changed=["rules/haas-ngc-mill.toml"])
@@ -142,6 +159,10 @@ class ChangesJobCoversTheLanes(unittest.TestCase):
             keys = set(group_lanes(group))
             for key in keys:
                 self.assertIn(f"      {key}: ${{{{ steps.lanes.outputs.{key} }}}}", text, (name, key))
+            if group == "ci":  # the two flags of scope.py (CamCraftLabs#1125)
+                for key in FLAGS:
+                    self.assertIn(f"      {key}: ${{{{ steps.scope.outputs.{key} }}}}", text, key)
+                keys |= set(FLAGS)
             used = set(re.findall(r"needs\.changes\.outputs\.([a-z0-9_]+)", text))
             self.assertEqual(used, keys, name)
 

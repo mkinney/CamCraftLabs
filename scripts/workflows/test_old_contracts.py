@@ -256,7 +256,8 @@ def passes(name: str, trigger: str, path: str) -> bool:
 
 class EveryOldFileHasAHome(unittest.TestCase):
     def test_every_old_file_is_a_lane_or_kept_whole(self):
-        sources = {lane.source for lane in LANES.values()}
+        # A lane that is newer than the fold has no old file (CamCraftLabs#1132).
+        sources = {lane.source for lane in LANES.values() if lane.source}
         self.assertEqual(sources, set(OLD))
         for old, new in WHOLE.items():
             self.assertTrue(os.path.exists(os.path.join(WORKFLOWS, new)), old)

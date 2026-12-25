@@ -1,0 +1,153 @@
+# provenance: shop-term glossary (CamCraftLabs#1223), web-source pass for lv: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in lv-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	lv	instruments	LV-HEID-ITNC530-2007 p. 12	medium	
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	lv	griezējinstruments	LV-VISC-MAPE-VIRPA p. 8	medium	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	lv	gala virsma	LV-VISC-VIRP PDF p. 30	low	sense: end face of a turned part only; figure confirms the end face; does not cover any bounded face of a CAD solid; place: task 2.116
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	lv	uzstādījums	LV-VISC-VIRP PDF p. 42	medium	sense: work done in one clamping; place: task 2.216
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	lv	uzstāde	LV-VISC-VIRP PDF p. 41	medium	sense: part of an operation done without changing the clamping; place: task 2.206
+4	stock	the raw block, bar or plate that the part is cut from	lv	sagatave	LV-VISC-VIRP PDF p. 41	high	agrees with LV-HEID-ITNC530-2007 p. 6; place: task 2.203
+4	stock	the raw block, bar or plate that the part is cut from	lv	sagatave	LV-HEID-ITNC530-2007 p. 6	high	agrees with LV-VISC-VIRP PDF p. 41
+5	body	one solid or surface object in a design (also the body of a tool holder)	lv	ķermenis	LV-RTU-BM0393 PDF p. 1	medium	sense: solid body in CAD
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	lv	postprocesors	LV-COLLA-POST section Postprocesoru Mastercam sistēmai izstrāde un atbalsts	medium	
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	lv	postprocesēšana	LV-PS123-2019 p. 8	low	sense: the action of post-processing; not the program itself; use postprocesors for that; place: 4.20
+7	sheet	one page of an engineering drawing, or sheet metal stock	lv	lapa	LV-RTU-RA0446 PDF p. 1	medium	sense: drawing sheet
+7	sheet	one page of an engineering drawing, or sheet metal stock	lv	loksne	LV-VISC-MET003 PDF p. 18	medium	sense: sheet metal stock; place: Mašīnbūves tehniķis, item 2.7
+7	sheet	one page of an engineering drawing, or sheet metal stock	lv	lokšņu metāls	LV-RTU-BM0393 PDF p. 2	medium	sense: sheet metal as a material
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	lv	darba gājiens	LV-VISC-VIRP PDF p. 34	medium	place: task 2.142
+9	fixture	custom device that locates and clamps the work	lv	palīgierīce	LV-VISC-VIRP PDF p. 68	low	sense: any auxiliary device that locates a workpiece or a tool, also for assembly and inspection; question fixes the sense, but it is wider than a workholding fixture; answer option; place: task 5.1
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	lv	korekcija	LV-HEID-ITNC530-2007 p. 120	medium	sense: tool compensation (radius, length); place: G41
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	lv	nobīde	LV-IRCNC-2025 p. 26	medium	sense: stored shift of a coordinate system
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	lv	galapstrāde	LV-HEID-SMARTNC p. 71	medium	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	lv	tīrais darba gājiens	LV-VISC-VIRP PDF p. 35	medium	sense: finish pass in turning; place: task 2.155
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	lv	sēža	LV-VISC-VIRP PDF p. 65	medium	place: task 4.54
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	lv	rasējums	LV-VISC-VIRP PDF p. 6	high	agrees with LV-RTU-RA0446 PDF p. 1; place: task 1.11
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	lv	rasējums	LV-RTU-RA0446 PDF p. 1	high	agrees with LV-VISC-VIRP PDF p. 6
+16	feed	the speed at which the tool moves through the material while cutting	lv	padeve	LV-VISC-VIRP PDF p. 43	high	agrees with LV-HEID-SMARTNC p. 38; sense: feed motion; place: task 2.227
+16	feed	the speed at which the tool moves through the material while cutting	lv	padeve	LV-HEID-SMARTNC p. 38	high	agrees with LV-VISC-VIRP PDF p. 43; sense: feed rate F
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	lv	cietsakausējuma plāksnīte	LV-VISC-MAPE-VIRPA p. 8	low	names a carbide insert only
+19	joint	relation that places components and allows motion between them; also a weld joint	lv	savienojums	LV-VISC-VIRP PDF p. 10	medium	sense: connection between parts, including a weld joint; place: task 1.25
+21	control	the CNC control unit of the machine (also UI: a control widget)	lv	vadības sistēma	LV-HEID-ITNC530-2007 p. 3	high	agrees with LV-PS123-2019 p. 8
+21	control	the CNC control unit of the machine (also UI: a control widget)	lv	vadības sistēma	LV-PS123-2019 p. 8	high	agrees with LV-HEID-ITNC530-2007 p. 3; place: 4.19
+24	floor	flat bottom of a pocket or step	lv	iedobes pamatne	LV-HEID-ITNC530-2007 p. 64	low	sense: bottom of a pocket; names the bottom of a pocket only
+25	jaw	gripping part of a vise or chuck	lv	žoklis	LV-VISC-MAPE-VIRPA p. 6	medium	
+26	clearance	safe height or gap for rapid moves above the work and clamps	lv	drošības attālums	LV-HEID-SMARTNC p. 38	medium	sense: safe gap between tool and work
+26	clearance	safe height or gap for rapid moves above the work and clamps	lv	drošs augstums	LV-HEID-SMARTNC p. 40	medium	sense: clearance height
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	lv	stienis	LV-VISC-VIRP PDF p. 68	medium	place: task 5.9
+28	wire	the thin electrode wire of a wire EDM machine	lv	stieple	LV-UDBU-SODICK section Kas ir elektroerozija un kāpēc tā ir vajadzīga	low	blog of a machine seller, no named author
+29	block	one line of an NC program; also a jaw block, title block or solid block	lv	ieraksts	LV-HEID-ITNC530-2007 p. 16	medium	
+29	block	one line of an NC program; also a jaw block, title block or solid block	lv	komandu bloks	LV-IRCNC-2025 p. 12	low	sense: group of commands typed in MDI; the page does not say that a block is one line
+31	pitch	distance between neighbouring thread crests or teeth	lv	vītnes solis	LV-VISC-VIRP PDF p. 17	medium	place: task 2.1
+31	pitch	distance between neighbouring thread crests or teeth	lv	vītnes kāpums	LV-HEID-ITNC530-2007 p. 56	medium	sense: thread pitch, crest to crest in the figure
+32	table	machine table the work is mounted on (also a data table or plasma table)	lv	darba galds	LV-IRCNC-2025 p. 16	medium	
+32	table	machine table the work is mounted on (also a data table or plasma table)	lv	apaļais galds	LV-HEID-ITNC530-2007 p. 79	low	sense: rotary table only; figure shows a rotary table; nominative derived
+33	nose	tip of a turning insert or of a ball/bull cutter	lv	griežņa virsotne	LV-VISC-MAPE-VIRPA p. 6	medium	
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	lv	pievirzīšana un atvirzīšana	LV-HEID-ITNC530-2007 p. 16	low	sense: approach and departure moves; sense is right, but it is a phrase from a heading with two words, not one term
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	lv	vītnes kāpums	LV-HEID-ITNC530-2007 p. 56	low	sense: thread pitch parameter; figure shows the pitch; the page does not separate lead from pitch
+37	work offset	stored zero point of the work on the machine (G54 and others)	lv	darba koordinātu sistēmas nulles punkts	LV-IRCNC-2025 p. 22	medium	sense: stored work zero G54
+37	work offset	stored zero point of the work on the machine (G54 and others)	lv	nulles punkta nobīde	LV-HEID-ITNC530-2007 p. 119	low	sense: datum shift written in the program; G54 on this control is the datum shift cycle (p. 88), not a stored work zero; place: G54
+38	turning	lathe work, where the part spins and a fixed tool cuts it	lv	virpošana	LV-VISC-MAPE-VIRPA p. 2	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	lv	izvirpošana	LV-VISC-VIRP PDF p. 33	low	sense: the action of boring; covers only the action of boring, not the bored hole; place: task 2.138
+42	rest	material left by an earlier tool (as in rest machining)	lv	atlikuma materiāls	LV-HEID-SMARTNC p. 87	medium	
+44	pocket	closed recess cut down into a face; also the operation that clears it	lv	iedobe	LV-HEID-ITNC530-2007 p. 73	medium	
+44	pocket	closed recess cut down into a face; also the operation that clears it	lv	kabata	LV-RTU-RA0334 PDF p. 2	medium	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	lv	konuss	LV-VISC-VIRP PDF p. 47	medium	sense: tool cone; place: task 2.263
+48	rapid	fastest non-cutting move (G0)	lv	ātrgaita	LV-HEID-ITNC530-2007 p. 116	medium	place: G00
+48	rapid	fastest non-cutting move (G0)	lv	ātrā pārvietošanās	LV-IRCNC-2025 p. 34	medium	sense: manual rapid traverse
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	lv	skaidrieva	LV-VISC-VIRP PDF p. 21	medium	place: task 2.40
+50	square	at 90 degrees; to make square	lv	perpendikulārs	LV-VISC-VIRP PDF p. 43	medium	sense: at 90 degrees; place: task 2.228
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	lv	tapa	LV-HEID-ITNC530-2007 p. 63	low	sense: stud left standing by a milling cycle; cycle name; the word also means pin or stud, and no CAD boss is meant
+52	home	machine reference position	lv	mašīnas nulle	LV-IRCNC-2025 p. 16	medium	
+52	home	machine reference position	lv	atsauces punkts	LV-IRCNC-2025 p. 37	medium	sense: reference point of G28; place: G28
+53	mate	constraint between two parts in an assembly	lv	salāgojums	LV-RTU-BM0393 PDF p. 2	medium	
+53	mate	constraint between two parts in an assembly	lv	salāgojums	LV-RTU-RA0446 PDF p. 1	medium	
+55	flank	side surface of a cutting edge or tooth	lv	mugurvirsma	LV-VISC-VIRP PDF p. 19	low	sense: flank of a cutting tool; covers only the flank of a cutting tool, not the side wall of a part; place: task 2.25
+56	rough	the roughing (bulk removal) stage or operation	lv	rupjapstrāde	LV-HEID-ITNC530-2007 p. 76	medium	
+56	rough	the roughing (bulk removal) stage or operation	lv	rupjais darba gājiens	LV-VISC-VIRP PDF p. 34	medium	sense: rough pass in turning; place: task 2.150
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	lv	atloks	LV-TEZAURS entry atloks	medium	sense: rim on a pipe or shaft with holes for bolts; place: sense 3
+59	jaws	the gripping parts of a vise or chuck	lv	žokļi	LV-VISC-MAPE-VIRPA p. 6	medium	
+60	chip	piece of material removed by the cutting edge	lv	skaida	LV-VISC-VIRP PDF p. 44	medium	place: task 2.233
+61	blank	pre-cut piece of stock ready for machining	lv	sagatave	LV-VISC-MAPE-VIRPA p. 6	medium	
+65	facing	cutting a flat surface across the end or top of the work	lv	gala virsmas apvirpošana	LV-VISC-VIRP PDF p. 31	medium	sense: facing on a lathe; place: task 2.124
+65	facing	cutting a flat surface across the end or top of the work	lv	plakanfrēzēšana	LV-HEID-ITNC530-2007 p. 86	medium	sense: face milling
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	lv	noapaļošana	LV-HEID-ITNC530-2007 p. 120	low	sense: rounding of a contour corner in the program; the action on a 2D corner, not the CAD feature; place: G25
+67	ramp	sloped entry move that lets the tool reach depth gradually	lv	nolaišana ar svārstībām	LV-HEID-SMARTNC p. 39	low	sense: zigzag entry into the material; covers only the to-and-fro ramp; reads as a literal translation; p. 39 has the verb, the noun phrase is on p. 72
+68	datum	reference feature or point that dimensions are measured from	lv	bāze	LV-VISC-VIRP PDF p. 42	medium	place: task 2.214
+69	gauge	measuring tool or fixed size check	lv	kalibrs	LV-VISC-VIRP PDF p. 60	medium	sense: fixed-size gauge; place: task 4.18
+70	land	narrow flat behind a cutting edge	lv	vadlentīte	LV-VISC-VIRP PDF p. 20	low	sense: margin of a twist drill; figure marks the narrow guiding strip along the flute, not the land behind a cutting edge in general; place: task 2.36
+71	lead-in	approach move that brings the tool onto the cut smoothly	lv	pievirzīšana	LV-HEID-SMARTNC p. 92	medium	
+72	tap	tool that cuts an internal thread in a drilled hole	lv	vītņurbis	LV-VISC-VIRP PDF p. 18	medium	place: task 2.12
+73	allowance	material left on a surface for a later operation	lv	uzlaide	LV-VISC-VIRP PDF p. 34	medium	place: task 2.146
+73	allowance	material left on a surface for a later operation	lv	virsizmērs	LV-HEID-ITNC530-2007 p. 64	medium	sense: stock left for finishing
+74	finishing	final cutting to size with a light cut	lv	galapstrāde	LV-HEID-SMARTNC p. 71	medium	
+74	finishing	final cutting to size with a light cut	lv	gludā virpošana	LV-VISC-VIRP PDF p. 28	medium	sense: finish turning; place: task 2.104
+74	finishing	final cutting to size with a light cut	lv	nolīdzināšana	LV-HEID-SMARTNC p. 90	low	sense: finishing of a pocket side after roughing; sense is right, but the word means levelling and looks like a literal translation; prefer galapstrāde
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	lv	patrona	LV-VISC-MAPE-VIRPA p. 6	medium	
+79	relief	clearance behind a cutting edge; also a recess	lv	mugurleņķis	LV-VISC-VIRP PDF p. 19	low	sense: relief angle; question fixes the angle; not relief as a space or recess; answer option; place: task 2.25
+80	stepover	sideways distance between neighbouring passes	lv	sānu pielikšana	LV-HEID-SMARTNC p. 39	medium	
+82	wear	small correction entered on the control for tool wear	lv	nodilums	LV-HEID-ITNC530-2007 p. 13	low	sense: the tool wear itself; only an example in brackets for the delta value; the correction has another name
+83	part	one finished piece, modelled or machined	lv	detaļa	LV-VISC-VIRP PDF p. 41	high	agrees with LV-RTU-RA0446 PDF p. 1; place: task 2.203
+83	part	one finished piece, modelled or machined	lv	detaļa	LV-RTU-RA0446 PDF p. 1	high	agrees with LV-VISC-VIRP PDF p. 41
+85	infeed	how the tool steps into a thread or groove pass by pass	lv	pielikšana	LV-HEID-ITNC530-2007 p. 51	low	sense: step of a drill into the hole; drilling cycle; not the infeed of a thread or groove in turning
+86	view	one projection of the part on a drawing	lv	skats	LV-VISC-VIRP PDF p. 12	medium	place: task 1.29
+88	sketch	2D drawing on a plane that features are built from	lv	skice	LV-RTU-RA0446 PDF p. 1	medium	
+89	axis	straight reference line, or a machine axis	lv	ass	LV-IRCNC-2025 p. 12	high	agrees with LV-VISC-VIRP PDF p. 38; sense: machine axis
+89	axis	straight reference line, or a machine axis	lv	ass	LV-VISC-VIRP PDF p. 38	high	agrees with LV-IRCNC-2025 p. 12; sense: centre line of a hole; place: task 2.177
+90	operation	one machining step with one tool and one strategy	lv	operācija	LV-VISC-VIRP PDF p. 41	low	sense: all work done at one workplace; task 2.205 defines it wider than one tool and one strategy; tehnoloģiskā pāreja in task 2.207 is nearer; place: task 2.203
+91	cavity	mould half or recess that forms the part shape	lv	dobums	LV-UDBU-SODICK section Kas ir elektroerozija un kāpēc tā ir vajadzīga	low	sense: recess sunk by EDM; blog of a machine seller, no named author
+93	profile	outline of a part or the operation that cuts along that outline	lv	profils	LV-VISC-VIRP PDF p. 51	low	sense: shape of a form tool; answer option; not the outline used for a CAD or CAM operation; the word that the pages use for contour; the glossary keeps the two terms apart; place: task 2.308
+93	profile	outline of a part or the operation that cuts along that outline	lv	kontūra	LV-HEID-ITNC530-2007 p. 78	low	sense: outline that the tool follows; the word that the pages use for contour; the glossary keeps the two terms apart
+94	cut	one cutting action or the material removed by it	lv	griezums	LV-HEID-ITNC530-2007 p. 84	medium	sense: one cutting pass, counted
+96	lead-out	exit move that takes the tool off the cut smoothly	lv	atvirzīšana	LV-HEID-ITNC530-2007 p. 120	medium	place: G27
+98	plane	flat infinite reference surface	lv	plakne	LV-VISC-VIRP PDF p. 45	medium	place: task 2.247
+99	surface	zero-thickness face geometry	lv	virsma	LV-VISC-VIRP PDF p. 43	medium	sense: physical surface of the work; place: task 2.230
+100	dwell	pause of the tool at a position (G4)	lv	aiztures laiks	LV-HEID-SMARTNC p. 39	medium	
+100	dwell	pause of the tool at a position (G4)	lv	pauze	LV-IRCNC-2025 p. 37	medium	place: G04
+101	rapids	rapid (G0) positioning moves	lv	ātrgaita	LV-HEID-ITNC530-2007 p. 116	medium	place: G00
+103	stepdown	depth cut in one pass (axial depth per layer)	lv	pielikšanas dziļums	LV-HEID-SMARTNC p. 83	medium	
+103	stepdown	depth cut in one pass (axial depth per layer)	lv	griešanas dziļums	LV-VISC-VIRP PDF p. 34	low	sense: depth of cut in turning, radial; not the axial depth per layer in milling; the question fixes the sense of the answer option; place: task 2.142
+105	path	the toolpath of an operation	lv	trajektorija	LV-RTU-RA0334 PDF p. 2	medium	
+105	path	the toolpath of an operation	lv	instrumenta trajektorija	LV-COLLA-POST section Postprocesoru Mastercam sistēmai izstrāde un atbalsts	medium	
+106	origin	zero point of a coordinate system	lv	nulles punkts	LV-HEID-ITNC530-2007 p. 10	medium	
+106	origin	zero point of a coordinate system	lv	sākuma punkts	LV-IRCNC-2025 p. 15	medium	
+107	balloon	circled item number pointing to a part	lv	pozīcijas numurs	LV-RTU-RA0446 PDF p. 1	low	sense: item number of a part on an assembly drawing; names the number; circle and leader are not mentioned; singular derived
+108	flush	flow of dielectric fluid through the cut	lv	skalošana	LV-CASTING-EDM section Galvenie apsvērumi EDM apstrādei	low	sense: flushing in EDM; machine-translated page; the flush step itself is labelled there with a word for blushing; reads as machine translated
+110	rib	thin wall added to stiffen a part	lv	riba	LV-UDBU-SODICK section Kas ir elektroerozija un kāpēc tā ir vajadzīga	low	sense: rib shape made by EDM; only named in a list; stiffening is not said; singular derived; blog of a machine seller, no named author
+114	material	workpiece material (steel, aluminium)	lv	materiāls	LV-VISC-VIRP PDF p. 35	medium	place: task 2.156
+114	material	workpiece material (steel, aluminium)	lv	materiāls	LV-PS123-2019 p. 6	medium	place: 4.12
+115	feature	one modelling step (extrude, hole, fillet)	lv	elements	LV-RTU-BM0393 PDF p. 2	medium	
+115	feature	one modelling step (extrude, hole, fillet)	lv	operācija	LV-RTU-RA0446 PDF p. 1	medium	sense: modelling step such as Extrude or Revolve
+116	component	one part or subassembly placed in an assembly	lv	komponente	LV-RTU-RA0322 PDF p. 2	low	sense: item in the parts list of a mechanical system; not a part placed in a CAD assembly; nominative derived
+117	through	going all the way through the part	lv	caurejošs	LV-VISC-VIRP PDF p. 8	medium	place: task 1.17
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	lv	griežņu turētājs	LV-VISC-MAPE-VIRPA p. 3	low	sense: tool post of a lathe; labelled part of the lathe in the figure; not a holder for the spindle taper
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	lv	frēžu turētājs	LV-IRCNC-2025 p. 5	low	sense: holder in which milling cutters are fastened; the page adds auto, perhaps for the tool changer; spindle taper is not mentioned
+119	program	the NC program the machine runs	lv	programma	LV-IRCNC-2025 p. 12	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	lv	spīļčaula	LV-VISC-MET003 PDF p. 8	medium	place: Frēzētājs, item 1.58
+120	collet	slotted sleeve that grips a tool or bar when tightened	lv	canga	LV-VISC-MET003 PDF p. 6	medium	place: Frēzētājs, item 1.22
+121	flat pattern	unfolded flat shape of a sheet metal part	lv	izklājums	LV-HEID-ITNC530-2007 p. 79	low	sense: unrolled surface of a cylinder; not the unfolded shape of a sheet metal part
+122	island	raised area inside a pocket that must not be cut	lv	sala	LV-HEID-SMARTNC p. 83	medium	
+123	loft	solid blending through several profiles	lv	elements pa šķēlumiem	LV-RTU-BM0393 PDF p. 2	low	sense: feature made through sections, glossed LOFT; sense is exact, but it is a descriptive phrase and not a fixed term
+124	parting	cutting off the part from the bar on a lathe	lv	nogriešana	LV-VISC-MAPE-VIRPA p. 9	medium	
+125	roughing	fast bulk removal of material, leaving some for finishing	lv	rupjapstrāde	LV-HEID-SMARTNC p. 89	high	agrees with LV-VISC-MAPE-VIRPA p. 9
+125	roughing	fast bulk removal of material, leaving some for finishing	lv	rupjapstrāde	LV-VISC-MAPE-VIRPA p. 9	high	agrees with LV-HEID-SMARTNC p. 89
+126	title block	box on a drawing with part name, scale, author	lv	rakstlaukums	LV-RTU-RA0322 PDF p. 1	medium	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	lv	darbvārpsta	LV-VISC-VIRP PDF p. 37	medium	place: task 2.167
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	lv	vārpsta	LV-HEID-ITNC530-2007 p. 50	medium	
+130	wall	side surface of a part, pocket or boss	lv	sānu siena	LV-HEID-ITNC530-2007 p. 80	medium	sense: side wall of a slot
+131	plate	flat stock or a flat part	lv	plāksne	LV-CASTING-SHEET section 4.3 Ūdensjeta griešana	low	sense: thick flat stock; machine-translated page; reads as machine translated
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	lv	rieva	LV-HEID-SMARTNC p. 75	medium	
+135	climb	climb (down) milling direction	lv	vienvirziena frēzēšana	LV-HEID-ITNC530-2007 p. 78	low	no page read defines or draws the direction; the sense rests on the pair with pretvirziena frēzēšana. Check the direction before use
+137	rack	straight toothed bar meshing with a pinion	lv	zobstienis	LV-TEZAURS entry zobstienis	high	agrees with LV-IRCNC-2025 p. 5; place: sense 1 (tehnika
+137	rack	straight toothed bar meshing with a pinion	lv	zobstienis	LV-IRCNC-2025 p. 5	high	agrees with LV-TEZAURS entry zobstienis
+138	dimension	measured size shown on a drawing	lv	izmērs	LV-VISC-VIRP PDF p. 6	medium	place: task 1.11
+139	section	cut through a part shown on a drawing	lv	griezums	LV-VISC-VIRP PDF p. 8	medium	place: task 1.19
+140	thread	helical ridge of a screw or the cut that makes it	lv	vītne	LV-VISC-VIRP PDF p. 11	medium	place: task 1.28
+141	outline	outer boundary curve of a shape	lv	kontūra	LV-VISC-VIRP PDF p. 5	medium	sense: outer line of a section on a drawing; place: task 1.5
+142	boring	enlarging a hole with a single-point tool	lv	izvirpošana	LV-HEID-ITNC530-2007 p. 50	high	agrees with LV-VISC-MAPE-VIRPA p. 9
+142	boring	enlarging a hole with a single-point tool	lv	izvirpošana	LV-VISC-MAPE-VIRPA p. 9	high	agrees with LV-HEID-ITNC530-2007 p. 50
+145	hatch	pattern of lines filling a cut area	lv	iesvītrošana	LV-VISC-VIRP PDF p. 5	medium	sense: the action of hatching cut areas; place: task 1.5
+146	optional stop	program stop active only when switched on (M1)	lv	izvēles apturēšana	LV-IRCNC-2025 p. 38	medium	place: M01
+146	optional stop	program stop active only when switched on (M1)	lv	programmas izpildes apturēšana pēc izvēles	LV-HEID-ITNC530-2007 p. 123	medium	place: M01
+148	rest machining	cutting only the material that the previous larger tool could not reach	lv	pārurbšana	LV-HEID-SMARTNC p. 87	low	sense: recutting a roughed pocket with a smaller tool; sense is exact but the word is a mistranslation: LV-VISC-VIRP task 2.172 uses it for drilling a hole larger; do not use as the main word
+149	setup sheet	printed sheet telling the operator how to set the job	lv	iestatīšanas karte	LV-VISC-VIRP PDF p. 48	medium	place: task 2.270
+150	spark gap	gap between electrode and work during EDM	lv	dzirksteļu sprauga	LV-CASTING-EDM section Kā darbojas EDM	low	sense: gap between electrode and work; defined on the page, but the page is machine translated; reads as machine translated
+150	spark gap	gap between electrode and work during EDM	lv	sprauga	LV-UDBU-SODICK section Kāpēc Sodick	low	sense: gap that the EDM drive reacts to; the gap is not defined; the word alone means any gap; nominative derived; blog of a machine seller, no named author

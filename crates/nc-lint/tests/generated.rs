@@ -132,9 +132,9 @@ fn hand_written_rule_sets_are_retired_and_generated_counts_match_decision() {
     ];
     let mut total = 0;
     for (control, count) in EXPECTED {
-        let hand = RuleSet::from_toml(&read(&format!("rules/{control}.toml"))).unwrap();
+        let hand = RuleSet::from_toml(&read(&format!("rules/{control}.toml")));
         assert!(
-            hand.rules.is_empty(),
+            hand.is_err_and(|e| e.contains("no rule")),
             "{control} hand-written file still has rules"
         );
         let generated = generated(control);

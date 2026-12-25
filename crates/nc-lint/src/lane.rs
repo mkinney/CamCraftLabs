@@ -9,7 +9,7 @@ use std::path::Path;
 use serde::Deserialize;
 
 use crate::glob::matches;
-use crate::{Finding, RuleSet, Severity, lint};
+use crate::{Finding, LintReport, RuleSet, Severity, Unchecked, lint, lint_report};
 
 /// The family table: which files of a checkout are programs, and which rule
 /// set applies to each. The first family whose pattern matches a file wins.
@@ -22,6 +22,15 @@ pub struct Families {
     pub programs: Vec<String>,
     #[serde(rename = "family")]
     pub families: Vec<Family>,
+    /// Machine of each catalog case, by its directory: see [`Families::read_cases`].
+    #[serde(skip)]
+    pub cases: BTreeMap<String, String>,
+}
+
+/// The one key of a catalog case's `case.toml` that the lane needs.
+#[derive(Debug, Deserialize)]
+struct Case {
+    machine: Option<String>,
 }
 
 /// One post family.
@@ -30,6 +39,11 @@ pub struct Families {
 pub struct Family {
     /// Path patterns relative to the checkout (`*` in a segment, `**` for segments).
     pub patterns: Vec<String>,
+    /// Machine names (`*` as in a path segment) whose programs belong to this
+    /// family. It limits only a program whose catalog case names its machine;
+    /// empty means any machine.
+    #[serde(default)]
+    pub machines: Vec<String>,
     /// Rule set id (`rules/<id>.toml`); none means the file is not linted.
     pub rules: Option<String>,
     /// The file goes into the rs274 read-back job.
@@ -73,11 +87,36 @@ impl Families {
         toml::from_str(text).map_err(|e| format!("family file: {e}"))
     }
 
-    /// The family of a program path, if any.
+    /// Reads the machine of every catalog case (`case.toml` beside the program)
+    /// under the roots. A catalog directory sorts cases by kind of work, not by
+    /// control, so the path alone does not tell the post (CamCraftLabs#1167).
+    pub fn read_cases(&mut self, checkout: &Path) -> Result<(), String> {
+        let mut files = Vec::new();
+        for root in &self.roots {
+            let dir = checkout.join(root);
+            if dir.is_dir() {
+                walk(&dir, root, &|n| n == "case.toml", &mut files)?;
+            }
+        }
+        for path in files {
+            let case: Case =
+                toml::from_str(&read(checkout, &path)?).map_err(|e| format!("{path}: {e}"))?;
+            if let (Some((dir, _)), Some(m)) = (path.rsplit_once('/'), case.machine) {
+                self.cases.insert(dir.to_string(), m);
+            }
+        }
+        Ok(())
+    }
+
+    /// The family of a program path, if any. A case whose machine no family
+    /// names has none: it is "not mapped", not linted with another control's rules.
     pub fn family_of(&self, path: &str) -> Option<&Family> {
-        self.families
-            .iter()
-            .find(|f| f.patterns.iter().any(|p| matches(p, path)))
+        let machine = path.rsplit_once('/').and_then(|(d, _)| self.cases.get(d));
+        self.families.iter().find(|f| {
+            f.patterns.iter().any(|p| matches(p, path))
+                && (f.machines.is_empty()
+                    || machine.is_none_or(|m| f.machines.iter().any(|p| matches(p, m))))
+        })
     }
 
     /// Leaves a family without a rule set when its set is not in `loaded`
@@ -119,27 +158,33 @@ impl Families {
             if !dir.is_dir() {
                 return Err(format!("{}: root not found in checkout", dir.display()));
             }
-            self.walk(&dir, root, &mut out)?;
+            walk(&dir, root, &|n| self.is_program(n), &mut out)?;
         }
         out.sort();
         Ok(out)
     }
+}
 
-    fn walk(&self, dir: &Path, rel: &str, out: &mut Vec<String>) -> Result<(), String> {
-        let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        for entry in entries {
-            let entry = entry.map_err(|e| format!("{}: {e}", dir.display()))?;
-            let name = entry.file_name().to_string_lossy().into_owned();
-            let path = format!("{rel}/{name}");
-            let kind = entry.file_type().map_err(|e| format!("{path}: {e}"))?;
-            if kind.is_dir() {
-                self.walk(&entry.path(), &path, out)?;
-            } else if kind.is_file() && self.is_program(&name) {
-                out.push(path);
-            }
+/// Adds the files under `dir` whose name `keep` accepts, as `rel/...` paths.
+fn walk(
+    dir: &Path,
+    rel: &str,
+    keep: &dyn Fn(&str) -> bool,
+    out: &mut Vec<String>,
+) -> Result<(), String> {
+    let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("{}: {e}", dir.display()))?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = format!("{rel}/{name}");
+        let kind = entry.file_type().map_err(|e| format!("{path}: {e}"))?;
+        if kind.is_dir() {
+            walk(&entry.path(), &path, keep, out)?;
+        } else if kind.is_file() && keep(&name) {
+            out.push(path);
         }
-        Ok(())
     }
+    Ok(())
 }
 
 /// Loads `rules/<id>.toml` for every rule set the table names, and checks
@@ -194,6 +239,8 @@ pub struct FileResult {
     pub note: String,
     pub mapped: bool,
     pub findings: Vec<Finding>,
+    /// What the rules did not check in it.
+    pub unchecked: Vec<Unchecked>,
 }
 
 /// The outcome of one seeded fault.
@@ -247,16 +294,17 @@ pub fn run(
     for path in fam.programs_in(checkout)? {
         let family = fam.family_of(&path);
         let rules = family.and_then(|f| f.rules.clone());
-        let findings = match &rules {
-            Some(id) => lint(&read(checkout, &path)?, rule_set(sets, id)?),
-            None => Vec::new(),
+        let report = match &rules {
+            Some(id) => lint_report(&read(checkout, &path)?, rule_set(sets, id)?),
+            None => LintReport::default(),
         };
         out.push(FileResult {
             path,
             rules,
             note: family.map(|f| f.note.clone()).unwrap_or_default(),
             mapped: family.is_some(),
-            findings,
+            findings: report.findings,
+            unchecked: report.unchecked,
         });
     }
     Ok(out)

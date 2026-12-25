@@ -1,0 +1,3581 @@
+{
+ "commit": "7610d3063e03536d7ea8f03aa14d12302a5dab9f",
+ "languages": {
+  "hr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 8177,
+    "ok": 6614,
+    "other_sense": 850,
+    "violations": [
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "2398dd336b85f1f7",
+      "term": "part"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "7b02e463b306871a",
+      "term": "travel"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "a56845de7107748c",
+      "term": "travel"
+     },
+     {
+      "page": "developers/ai-agents.md",
+      "hash": "17a8cd6c68de28d7",
+      "term": "part"
+     },
+     {
+      "page": "developers/commands.md",
+      "hash": "574458eb5fb0fcb9",
+      "term": "rest"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "6328189a720770e0",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/automate/ai.md",
+      "hash": "ff5ad28997b968e2",
+      "term": "travel"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "03dc75ef96c37646",
+      "term": "wire"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "bc81e880698636c5",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "65ce78dd78694496",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "91c6df1ebf914a10",
+      "term": "travel"
+     },
+     {
+      "page": "guide/automate/cli.md",
+      "hash": "91c6df1ebf914a10",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "c8b494c429eb8f8e",
+      "term": "part"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "a0fcfd655c666cd7",
+      "term": "finish"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "bdbb333ba55148d1",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/automate/mcp.md",
+      "hash": "09bb87512244105e",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "e8c524b7c1847d0d",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "d096dbf6a42088f7",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "ca308e0f3f1de122",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "0a44881de2e01792",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "b4e94f70b0ac68b0",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "6b347c80fb948c44",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "8923d223095189f3",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "59b94d04b638a0a0",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "c147ee6bc082a46a",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "3a02f7253e280bd5",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "28bfcb38ba7cd931",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "15c4a1fabf3497d7",
+      "term": "setup"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "df2998311c1c52c9",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "c7a68b3e9a53cfbe",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "73971d885f41e660",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "73971d885f41e660",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "73d0a7c981e4351a",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "aba59a8fa5754291",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "27a854cb8f7fbf4d",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "90e68dba4f8f3b8e",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "90e68dba4f8f3b8e",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "2e0889f5d8230233",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "2e0889f5d8230233",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "1763ecda24d5e6b4",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "d650ac96b0e2e4fa",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "b7791ebebc0736c6",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "7853c0288b44e7e9",
+      "term": "rest"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "56c1106e17fc2006",
+      "term": "floor"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "4e053c56da6ba8fa",
+      "term": "feed"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "85edf25c2216bea5",
+      "term": "part"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "f994835bf89076b3",
+      "term": "face"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "118029bfa78f6895",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "118029bfa78f6895",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "03f764d31099e726",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "29eddee50d1413e3",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "a2994f7a0f5b2d9e",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "f8e1f28c32a389bc",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "89e1d183bd5d37d1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "cf5958c6bac3794c",
+      "term": "wire"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "409e9a76e01c273d",
+      "term": "finish"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "9238f380c699927c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "43a799ea3acadad1",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "43a799ea3acadad1",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "ba7520cc2cba5c80",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "ba7520cc2cba5c80",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "df1d5ee2a317cfb9",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "df1d5ee2a317cfb9",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "df1d5ee2a317cfb9",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "58ee9b459bc4c8b8",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "d9bb6b8a02cd2485",
+      "term": "table"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "5e73f6da4e9a7fba",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "34931afd0e82603f",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "f7b929f504e2ea36",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "f480f7354b838788",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "88a0e8095d082f96",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "2ffe1b267f7fc371",
+      "term": "travel"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "52c916162b276ca2",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/check-and-post/posting.md",
+      "hash": "52c916162b276ca2",
+      "term": "travel"
+     },
+     {
+      "page": "guide/fundamentals/_index.md",
+      "hash": "2090e70d600f5558",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/fundamentals/feeds-and-speeds.md",
+      "hash": "d32c295031486bcc",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/post-and-machine.md",
+      "hash": "dc3e622965f0ecea",
+      "term": "travel"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "4a054d76f152cba7",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "3d85669d51e6d426",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "b88c95f948b78314",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "b88c95f948b78314",
+      "term": "flute"
+     },
+     {
+      "page": "guide/fundamentals/proving-out.md",
+      "hash": "da2ebc93968269fa",
+      "term": "rest"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "9ad40b1e1934a6e2",
+      "term": "pass"
+     },
+     {
+      "page": "guide/fundamentals/rigidity.md",
+      "hash": "7c56774cc5a77578",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "70cd58ef387d6b3c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "3815655e1f0cc778",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "3815655e1f0cc778",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/surface-finish.md",
+      "hash": "4abc2e8553a49f60",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "bd79bdf1de140bca",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/fundamentals/tool-selection.md",
+      "hash": "0da4e07e354ebddf",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "floor"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "158334c20d548829",
+      "term": "part"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "2feb33fe48ab38be",
+      "term": "pass"
+     },
+     {
+      "page": "guide/fundamentals/toolpath-strategy.md",
+      "hash": "788eb2f188275f27",
+      "term": "feed"
+     },
+     {
+      "page": "guide/getting-started/_index.md",
+      "hash": "6e3f1fbb2d02eafb",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "0000632d7e136712",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "496dff56e0899025",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "a195c743ccb44321",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "89951e0b827a12a1",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "9094eed5cf3be1e3",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "92e980d0938d96c0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "690e5f79bee78cca",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "feee8ad707b8fd97",
+      "term": "post"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "cd4b98e34fb0fc29",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "cd4b98e34fb0fc29",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "e3db662dd077dbae",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "ee43b1ea1101a629",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "ee43b1ea1101a629",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "dba400952e50136a",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "c4b3fc9acafd0a3b",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "e347220b9819ba95",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "badb5ca4db0ee30f",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-4axis-part.md",
+      "hash": "d56a57e94944c8e0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "795b63ab45293cd3",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "a1f024beed54297b",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "c63041e94924408a",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "c63041e94924408a",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "9b2f165f4307d016",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "5f091a5fd41487eb",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "e966b5c17b5e4319",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "b9215ba549e3dfb6",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "3906cc83fe79d254",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "6997de712efea929",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "31b960fbcd0bd800",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "f3c01d4e86fd8c94",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "564deaa6d9ab2c18",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "09253957241b1764",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "edf807adb58b267e",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-continuous-4axis-part.md",
+      "hash": "db7f8a265b9c91d0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "c0d20945cc0313b1",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4e277e03a8a976b1",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "e27789487fefe1c6",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "d4a94764a7820726",
+      "term": "chain"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "4bab450789331e90",
+      "term": "control"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "0339f11d7a8a910e",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "a81216f3c517d545",
+      "term": "table"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "a81216f3c517d545",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/getting-started/first-router-part.md",
+      "hash": "cebc4914d03fcafc",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b5d1dda758b0977c",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b7e723ba237c0b53",
+      "term": "setup"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b7e723ba237c0b53",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "77d3ce4c9edfbe80",
+      "term": "setup"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "0b1a08f68fdb16bf",
+      "term": "post"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "45add00bfc8ea455",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "36c4a04557d96462",
+      "term": "setup"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "26102b0ac2dd2f5b",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b75a18537e476707",
+      "term": "travel"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "b75a18537e476707",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "19c7ea17194c7234",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "3c90b77ed14cfb5a",
+      "term": "pass"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "3c90b77ed14cfb5a",
+      "term": "feed"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "e4155529446921ea",
+      "term": "control"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "6c25037dc7b22a2c",
+      "term": "tap"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "a0931376f5724ab5",
+      "term": "face"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "0257e6653c8faf10",
+      "term": "chain"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "f762a6ee08f01a7a",
+      "term": "control"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "a0b524b2de97f727",
+      "term": "face"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "5eb146d731a2b8f9",
+      "term": "wire"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "4060b5d511cacbca",
+      "term": "stock"
+     },
+     {
+      "page": "guide/getting-started/keyboard-and-mouse.md",
+      "hash": "4060b5d511cacbca",
+      "term": "tool"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "019342d9a7320016",
+      "term": "face"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "95b675f58482cecd",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "c9bac8af64a3370c",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "6339ad1dab6691ea",
+      "term": "floor"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "655273e7d4ce9530",
+      "term": "rest"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "6b0857365a2a50d0",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "f2b4bd1ed5050751",
+      "term": "part"
+     },
+     {
+      "page": "guide/getting-started/workflows.md",
+      "hash": "954d7e851e913c33",
+      "term": "table"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "336cbcdfff6b7b99",
+      "term": "table"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "2916dbb96b7787ec",
+      "term": "wire"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "fe035f5f322c6134",
+      "term": "table"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "6521874e8b37da1d",
+      "term": "table"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "c8d1cf084bc68855",
+      "term": "wire"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "780e2c23a3455e9f",
+      "term": "wire"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "5a3962ed91c6d02d",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b4e5f0c8c83f45e8",
+      "term": "control"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "5454d1d121c85f09",
+      "term": "travel"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "5454d1d121c85f09",
+      "term": "wire"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "baaa60cdf663b41f",
+      "term": "wire"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b5d1f5c5961abbfe",
+      "term": "travel"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "3c524ab7c55afead",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "ee2e9f16e65a27d4",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "232d142876991af1",
+      "term": "travel"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "b0be3e9a3efb3113",
+      "term": "travel"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "36325035b27ef48d",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "1a43c6213f1316d0",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "8bb5c9a4cc6aa747",
+      "term": "travel"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "a8e884195b29fddd",
+      "term": "part"
+     },
+     {
+      "page": "guide/model-to-machine.md",
+      "hash": "a8e884195b29fddd",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "1040ffea7141e5d8",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "7501bbafefe8a657",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "07948ac772ae7969",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "9b2101eb728fc36b",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "ec3672889f21c1fe",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "1c62773f7aac7758",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "b48b55de1862b40f",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "fbdfe24a9150d432",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "fbdfe24a9150d432",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/_index.md",
+      "hash": "d968e65b2412395a",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "e90552631c5a4880",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "035ae04bd13eac69",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "7738f2fb9e8c6eaf",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fda4ce7d8fff8c8b",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "20655e76d8c65486",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "60b07f3a0d943562",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "33fd1d10fc8f4e7c",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "c96e69748bca0a85",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "c96e69748bca0a85",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "d0ab420c2ab0b901",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "3a69f72c29ea8b60",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "f7ec273446bd0e96",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fcd20f42aaa343c1",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "fcd20f42aaa343c1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "1832bfbded076f14",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "1832bfbded076f14",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "84852c1c36e7be81",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "38f5dd5c81be860c",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "e3103732629501a8",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "7e461721a0b4ddb7",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/checks.md",
+      "hash": "2fe1c40e649c1606",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "b2e86c38ebb88c19",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "938f6407e8fc1368",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "0ef2b304f7ad7d42",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "0ef2b304f7ad7d42",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "e8de5fbcc4729470",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ac6d23b9b034e7d0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ac6d23b9b034e7d0",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "8a82a493123c9c51",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "4a211dffd50d9858",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "b80d8b611b6182ae",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "71f76d16046ada99",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ff38692d4ff530d3",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/multi-axis/continuous-4-axis.md",
+      "hash": "ea89793c0a077b28",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "e9fdc5bcb47ccbd0",
+      "term": "face"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "2edf0957d9b080ef",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "4c100009bc3d02fb",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "e3cc94542755f36c",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "6fc08dd84c99b500",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3563a144edf01e0b",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "71760ffbbecf36f5",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "da44a7415c2cc291",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "d23aee13c7a30faa",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "3d0eaece08e7ebad",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "2eb024012ef28356",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "c193838398e7ec2c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "95bfff1ec3548d6c",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "dbb60345911965e9",
+      "term": "face"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "caf1c7e4ee23008e",
+      "term": "post"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "f00a860c7febeef1",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/indexed.md",
+      "hash": "f00a860c7febeef1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "dd92410f91d7e322",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "e8bbfa7b4806328c",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "dd1ee5390d786c83",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "bec64304f9626bb6",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "ada6d15f27aee4e7",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "fe79f836fa03ddbc",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "5219e3c6cc9315ce",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "6d279a86c6c5e5e4",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "78f168bd4d0d17b9",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "6752b33284e420c6",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "af75a4b9074a10d1",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/machines-and-tcp.md",
+      "hash": "f548c46639dcf723",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a5cf1440f2864439",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3c04030c683ca53d",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f89173813920858d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "83a40d10c8769246",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "efe2b953b665363c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d93f182104832804",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c8c0717461363bbb",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c8c0717461363bbb",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "f9f758dbf447cdf9",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "05786fb118244a8d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "52c92c4055765852",
+      "term": "finish"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "11c43d570b949b9d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a7fc9215657f2e9a",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "056d9637b3e5d0ab",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "9233efdb27bb5a26",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c42ef6990eaf4884",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "37bd455e4bf148e7",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a307acfc8474bbed",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "19a3cd4206b262a6",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "19a3cd4206b262a6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "8a5d83ac53ff7904",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "bar"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "setup"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "operation"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "bull nose"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c1756c39ece1e257",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d51fb27163c2827a",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "ab1f143fae8f2445",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e1a2c10549f010fa",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e3b15c30ac57f2d6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a767c26c2875017c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "24d1dda83cbbc8a5",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a3e6664df819ad86",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e917b2c8a44b122f",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "413ecf4c7f074361",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "7f5d581c77e47515",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "3fdf9a286596d515",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "139bac0cd1d74883",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1346a26ae58bcab9",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "1346a26ae58bcab9",
+      "term": "rest"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "39f9e1cd9d622818",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "a995d19a5102be60",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "06e6ee81edb95132",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b88f85ff83eafcd6",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "6899bc198649ffe3",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e52d7716aa389207",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "182b906ba9d847b7",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "813fcc361470c5a0",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "surface"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "d807fd4767e3158d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "e75477ffb53b3055",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "168fff8671a3b8b1",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "971421962b749439",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "80396506b33abb27",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "chain"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "b8b8d28feed02d6b",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "20c8bb39b32ba320",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "61f35e43254ed8c4",
+      "term": "pass"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "42a350d7ea0a95aa",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "369e3483e73cd4f5",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "16b0cd29df2e089a",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "277ca1ed83c88fc8",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "setup"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "aabcdda6ae53210c",
+      "term": "stock"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "20d7a83c4e9b5baf",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "20d7a83c4e9b5baf",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "c557a57a99a3b009",
+      "term": "part"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "70bcc2b32083d5ad",
+      "term": "table"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "bc8c1491c7791cb8",
+      "term": "travel"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "bc8c1491c7791cb8",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "5864b840652dc93d",
+      "term": "tool"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "30e313325f0bc053",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/multi-axis/simultaneous-5-axis.md",
+      "hash": "30e313325f0bc053",
+      "term": "table"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "30534a0ab5163839",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "0c359ef074ba9030",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "17f193c08d05cdff",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/_index.md",
+      "hash": "36bae3d8ca2fd681",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ff7ec6cc5c3b1448",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8f606668f3cf7d76",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9b112e2358d46e30",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9a430e3a638d42c3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4ebb8076181e1867",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1545a530931d1f3c",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c89d2bc3217f145d",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "1029e94488d82fec",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "57757270fec7258c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ba8994850fe548f",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ba8994850fe548f",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6ba8994850fe548f",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "4e756cf52ff053ee",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fc91aa9885e8dd83",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "71af4ba132b479ac",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66da2ca559e9c792",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a331496251762211",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "db349a577a7dcb94",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0cabc366e99e122f",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d24beb001e6e72f1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d24beb001e6e72f1",
+      "term": "control"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d3bd5f6b82181c0",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d3bd5f6b82181c0",
+      "term": "island"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d2ee1ad4f22751d",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cdebfa6aa17a9847",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c99fde650c9fa77b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a7f2a7cefda3027d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7bd7fed5b17f82fb",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "26da1fef6bfa1c85",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a6371347ce0f2b23",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b05da172a6276fad",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7fb576ccdd97105",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "373053de5d909d92",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fd303bbe1cd13426",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b3a8c37f70b674b2",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "acde5e0476a46f08",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "007beef5fdfbf0cb",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "fdbc9c9a18741ff9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a47340126e21222b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6d4d58070b8a2efc",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "15069b5d1c6b05ec",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f1d4cef1b91cab83",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5e4567248214eff7",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d7e212cde0615013",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "3f5f13e1c21c4c0e",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "12514f8ba73a089e",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "591e6811f41c6f24",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2f833d718acf5482",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "17407a5cdc3dcf4c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "283b1abbc53f8cc7",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f6211efc48ebd631",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a218a15ff2eaa3d6",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "655ed7ec17bf9cc2",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c66bbe9b21eba010",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0954e768dd96158f",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "846ecb0a3412f4c5",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8855d01216a77174",
+      "term": "neck"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5ba32f13db1fc554",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "20ff89e1a2f356e8",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "20ff89e1a2f356e8",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "20ff89e1a2f356e8",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66e3298033a17271",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "66e3298033a17271",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "9d3bcef0125c0a5c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ec3e31df8fcb0f3c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "d5d3890bc543098f",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a428e6e71e738254",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "13fd60da58761677",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "13fd60da58761677",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "99e2344c58fa34d3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cf0862074cd6beee",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "cf0862074cd6beee",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "7ac2780302120005",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "54de1edf3e6f83a4",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "b28e777358247b65",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c05a163c5986f76c",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "e2c0e601c8efa476",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8d287ca4bbff7cdf",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ae3a997f7c8bdf40",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6889685e750acd2c",
+      "term": "core"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "addabd4f0399b1e7",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "723ee65a934a9086",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "2cb0e8bdcfef82f8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c593038ff0924f3c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "c593038ff0924f3c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "af17fdcf1866cf0c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "6bec3b4761a539f0",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "32cd1f7b8ddecf1f",
+      "term": "core"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "32cd1f7b8ddecf1f",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "32cd1f7b8ddecf1f",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "ef7b402e95e7c9b9",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9e149e04038ba048",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "77db5496b885d214",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5b3fbdb4e9eb16f8",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f16e317af7bcbf3c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "eb4bc6b9ba685144",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "e7efd8685a14ffc0",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "718381da37e1f5ff",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "331ac1ca9599faed",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "e177fcb8094cb399",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "3a9b52c1301d3d2b",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "72c6b157eb5d8a7c",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b30797e86b554c70",
+      "term": "rest"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "7d7e16233551f7b0",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "chain"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "be1190f0425486c3",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "9267d847b272aab3",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "78c2a11365af21af",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "099bca547b66a5cd",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5a11a5be565035f9",
+      "term": "finish"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "5a11a5be565035f9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "f7917fff48a3dc54",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "a8ed6d9186228663",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6ee07675cce83566",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "fd60590143519d3d",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "91d1d52a52c3e7e6",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "91d1d52a52c3e7e6",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e9b35d16b35a82b6",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "7b1b78cda0bc5cc6",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "657700ca59f7648d",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a93f4cb4c86f3325",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a5581d0c7eeff23f",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e434cc162e8369c0",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "e434cc162e8369c0",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ba17a5406c9266d5",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a9c97ff5db55e0bc",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a9c97ff5db55e0bc",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "30249dbd91c26d6d",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6cbf77c803d14188",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6cbf77c803d14188",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f84a38ce5e6514a0",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "521c4176ecb16dea",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "c054d8ce4837a2a2",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "274195dc5a3db251",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0afbae78a38d8c19",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "63e6136e2b3d5308",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "63e6136e2b3d5308",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "37e2a3f938d702a5",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "399023d665dfd76b",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "59b618fed81d4535",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "6e075a15e660a388",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "9d5b33e75055e734",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "677220c40ffaafac",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "677220c40ffaafac",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "86e5a84d094fa366",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "86e5a84d094fa366",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0da0b63baa0f2457",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ff0f26bdd66ddcb5",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "be55a1947fd295d4",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "0c9bf4c792aa867d",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "2e31c30b8993c825",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "37ef0f753da8d4fe",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "816d00e94844b902",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f5683e1f8b924722",
+      "term": "tool"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d79e16f558b7d9f9",
+      "term": "wire"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d79e16f558b7d9f9",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "37d2eed92e507526",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a3c48a342442abc3",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a92e49ea2cdc459b",
+      "term": "feed"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a92e49ea2cdc459b",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "ef16092c7a5e3778",
+      "term": "spark gap"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d344f7cab09d5c8c",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "c9a1f6b7b1e19ad8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "9db7296b34be1b0f",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "f3b38ab2373f89ce",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "ddbc6f5077eab1c9",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "5862e7240ec984d7",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "853c821ca8d15037",
+      "term": "sheet"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "5697fe8bb7283602",
+      "term": "table"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "4831e0a629b2c417",
+      "term": "table"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "d8750ee16c48caab",
+      "term": "table"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "d8750ee16c48caab",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "9ef4c3f12c516ec6",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "702893b208f2a2ae",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "352772e35cf07f50",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "c74b921a55b0d3c0",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "41381e2aa5f4d971",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "6b3f339d8605929c",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "9dd4d59dd0d7a341",
+      "term": "pass"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "0893372640a65315",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "86f0aab75e92f173",
+      "term": "control"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "3b027cfe8e84545d",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "1f3a2e0171701c58",
+      "term": "travel"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "4d265cc6581a1fbf",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "ca2e9465dbee2572",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-probing.md",
+      "hash": "0ea00ffd73c80e46",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f344e896162c195c",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "706c6e4fa5f64fde",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "706c6e4fa5f64fde",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5b086979f8bbeb99",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5b139e02df4f3f47",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "5b139e02df4f3f47",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c91c6ec75f1ffbf2",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "a8bc44d8e7734de6",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "a8bc44d8e7734de6",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "face"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "874b6c88353af466",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "896f35fbd46d417b",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "896f35fbd46d417b",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "480bc88d36c2a633",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f53a6fa6f4efb6de",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "33cf44bf810836a8",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "95e6656b0b940292",
+      "term": "floor"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "0052848801b1e5b9",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c495255aad64987f",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "c83e0986ea649140",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "28f3ec060be600f3",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "39f5dff1cc8b2433",
+      "term": "finish"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "e1b2b7ec9002df32",
+      "term": "facing"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "577cfd081e416190",
+      "term": "stock"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "75e51b9e1799d22e",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/operations/operations-waterjet.md",
+      "hash": "f7fbc1e91b025612",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "76d507d7c3fe1cdc",
+      "term": "pass"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "76d507d7c3fe1cdc",
+      "term": "feed"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "3c59815d79c4d900",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "3c59815d79c4d900",
+      "term": "pass"
+     },
+     {
+      "page": "guide/reference/glossary.md",
+      "hash": "83fd9ad63f2414fa",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "cfc94b7611c11a67",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "56935c7865b81d8d",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "2da9c4bf37c09ea1",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "deb53d2706235388",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "79ac95791b859afb",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/migrating.md",
+      "hash": "ecf56b7664658000",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "8bdab5749ab563fd",
+      "term": "table"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "36168f0b2f3cf2c8",
+      "term": "travel"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "36168f0b2f3cf2c8",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "3f9ceee688ce7e6a",
+      "term": "table"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "3f9ceee688ce7e6a",
+      "term": "travel"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "c4ca0036c56756e1",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "c1febad82fcc1d45",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d838af5baea7c3ef",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d838af5baea7c3ef",
+      "term": "table"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "e1d5d4460b87120c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "98dd9bbfb57ed41b",
+      "term": "chain"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "ea047c6fdb7bcfc5",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "d97fa13ffe2133d7",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "f4876ed063f4262a",
+      "term": "tap"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "f079d4ac53b73a94",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "8892f86b0df23b54",
+      "term": "control"
+     },
+     {
+      "page": "guide/reference/post-processors.md",
+      "hash": "ffd83866da72b7d1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "c4d404003232c681",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "5959069ec244ce13",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "2d31bb98c0a88176",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "b29939219c8901a9",
+      "term": "rest"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "10500eb5d659e31a",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "61546a5b94bfeb27",
+      "term": "rest"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "225b08f9e930fc40",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "225b08f9e930fc40",
+      "term": "rest"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "698e048cf0e68b5c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "01c1c496cb9c1d10",
+      "term": "chain"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "7c6779ef5b07b93a",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "0a21e171af4ab2fa",
+      "term": "floor"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "1b697dcae2d10111",
+      "term": "tap"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "682c832184b53741",
+      "term": "tap"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "18c5a3af845be88c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "df8cf88974eb85c1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "cf5f3e602ada74af",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "5c79d88f0eb3c8a3",
+      "term": "chain"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "941f496d21483923",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "284d5e064d46982c",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "d4056a429ffdd655",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "6a91cebeb570d654",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "a03e42ddff053c11",
+      "term": "wire"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "06c0aab253d86d67",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/refusals.md",
+      "hash": "e8834be451561408",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "6b6dd74a2ee3b31b",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "fd9cbd2208581373",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "849bbf96578e7871",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "96851b95f1cc5800",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "34853e3f8ac403a2",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3a4d9428108fd44c",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "3a4d9428108fd44c",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c0dfc4d273410842",
+      "term": "table"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "c0dfc4d273410842",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1a328a48485e3ff1",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1a328a48485e3ff1",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "5690013905800145",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "5690013905800145",
+      "term": "table"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "8b508d6776898e5b",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "8b508d6776898e5b",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "9d552612253c7439",
+      "term": "clearance"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "finish"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1c7d38110b0481f6",
+      "term": "stepdown"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "16b775f54dd06156",
+      "term": "finish"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "1ee5a7fcd8a4e861",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "9c9a20070cce2e17",
+      "term": "setup"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "9c9a20070cce2e17",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "0c017001543c67d9",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a68e806ff756c0b7",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "8cd6fc15614b24af",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "358a8ac2b6ebecf2",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/troubleshooting.md",
+      "hash": "a5e3f24e35d80a3b",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "db48b18c425f4066",
+      "term": "setup"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "db48b18c425f4066",
+      "term": "stock"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "721c7db931218b9b",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "fb915bd8b4b8ba32",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "25ccf8f6541149db",
+      "term": "stock"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "5216ee7f0879f3bb",
+      "term": "travel"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "48f77b9eec6d3fb5",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "4761a791a45ae56a",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "5b018240e360648e",
+      "term": "part"
+     },
+     {
+      "page": "guide/reference/units-and-coordinates.md",
+      "hash": "e46baf2ce6b85c7e",
+      "term": "travel"
+     },
+     {
+      "page": "guide/reference/windows-troubleshooting.md",
+      "hash": "304ee5a58addf606",
+      "term": "parallels"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "44b47a7ac917d6cf",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "18e1b89436cd3463",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "0ad587b9ed7b7063",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "92340ebed3471d11",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "ad49b7854b9a0d82",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "0b0303c8a2b03a43",
+      "term": "wire"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "819b3de316c246da",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "819b3de316c246da",
+      "term": "chain"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "013bf1aa3e52071d",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "5dcf3eafdf04dd08",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "a7ad96ad8459bb32",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "6f5246b5753700a5",
+      "term": "wire"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "9abf686be04563b5",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/setups.md",
+      "hash": "8813feb612becd0e",
+      "term": "travel"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "cf8bcf665ea92cdf",
+      "term": "setup"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b767009c371ce6be",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "6b31d2751c253463",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b88ddbaec3b11ced",
+      "term": "flute"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "b88ddbaec3b11ced",
+      "term": "wire"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "1007297858b03ea3",
+      "term": "facing"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "a704308877e07fe0",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "30d749dc47529e25",
+      "term": "drawing"
+     },
+     {
+      "page": "guide/set-up/tools.md",
+      "hash": "02e9c0f8f102370b",
+      "term": "face"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "c2b76c270fc61d96",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "f7635e4d2c9944d3",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "8208bab5021d3f28",
+      "term": "table"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "ddd1a197cbbc5645",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "91d701a2e5ab766d",
+      "term": "table"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "63a840fc4dc1c5a5",
+      "term": "floor"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "63a840fc4dc1c5a5",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "6be256a8019248d2",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "ecca37167bb096a3",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "8d486443e7f4201d",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "364c61553559aee6",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "e0426eca978ecd5b",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "e0426eca978ecd5b",
+      "term": "part"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "f527e3da526e65ec",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "aa2901839a2d9db7",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "cf1c7fee4a0bfda8",
+      "term": "stock"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "cf1c7fee4a0bfda8",
+      "term": "floor"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "db43ee543da14b19",
+      "term": "setup"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "34f8e4167c66afed",
+      "term": "setup"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "1c75c936994521aa",
+      "term": "fixture"
+     },
+     {
+      "page": "guide/set-up/workholding.md",
+      "hash": "36ff8ddc3233de09",
+      "term": "fixture"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -125,3 +125,106 @@ fn a_rule_sketch_shows_once_on_a_page() {
         .count();
     assert_eq!(odd, 2);
 }
+
+/// The mold part `data/mold/make/draft-tormach.part.brep.json` has four walls at exactly the
+/// square-to-an-axis bound (0.5 degrees, the smallest stock taper) and four at 1 degree
+/// (CamCraftLabs#1274). The part file is read with the same bits in every build (the workspace
+/// serde_json with float_roundtrip, crates/machinability/Cargo.toml), so the command line built
+/// alone and any build beside the plugins give the same findings. The numbers of the marks are
+/// pinned to the bit: they are computed from the parsed numbers of the file, so a build that
+/// reads the file with another last bit moves them (the build without the feature moved the
+/// first mark to 2.220446049250313e-15).
+#[test]
+fn the_walls_at_the_draft_bound_are_the_same_findings_in_every_build() {
+    let path = format!(
+        "{}/../../data/mold/make/draft-tormach.part.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let (_, a) = analyze_with_brep(&path, &Settings::default()).expect("analysis");
+    assert_eq!(a.score, 97.5);
+    let rules: Vec<&str> = a
+        .report
+        .findings
+        .iter()
+        .map(|f| f.rule_id.as_str())
+        .collect();
+    assert_eq!(
+        rules,
+        ["MACH-DRAFT", "MACH-DRAFT"],
+        "{:?}",
+        a.report.findings
+    );
+    assert_eq!(
+        a.report.findings[0].what,
+        "Drafted walls: 0.5 deg, 4 sides, 4 faces: a tapered end mill of 0.5 deg per side from the top"
+    );
+    assert_eq!(
+        a.report.findings[1].what,
+        "Drafted walls: 1.0 deg, 4 sides, 4 faces: a tapered end mill of 1 deg per side from the top"
+    );
+    assert_eq!(a.marks.len(), 2);
+    assert_eq!(
+        (a.marks[0].faces.clone(), a.marks[0].at),
+        (
+            vec![1, 2, 3, 9],
+            [1.7763568394002505e-15, -8.881784197001252e-16, 10.065]
+        )
+    );
+    assert_eq!(
+        (a.marks[1].faces.clone(), a.marks[1].at),
+        (vec![6, 7, 8, 10], [-2.220446049250313e-15, 0.0, 11.0715])
+    );
+    // The six sides too: the thin wall joins, and the two drafts stay the same walls.
+    let (_, a) = analyze_with_brep(&path, &six_sides()).expect("analysis");
+    assert_eq!(a.score, 89.5);
+    let rules: Vec<&str> = a
+        .report
+        .findings
+        .iter()
+        .map(|f| f.rule_id.as_str())
+        .collect();
+    assert_eq!(
+        rules,
+        ["MACH-THIN-WALL", "MACH-DRAFT", "MACH-DRAFT"],
+        "{:?}",
+        a.report.findings
+    );
+    assert_eq!(a.marks.len(), 3);
+    assert_eq!(a.marks[0].faces, vec![0, 5]);
+    assert_eq!(
+        a.marks[0].at,
+        [
+            1.7763568394002505e-15,
+            -8.881784197001252e-16,
+            1.396799342856525e-17
+        ]
+    );
+    assert_eq!(a.marks[1].faces, vec![1, 2, 3, 9]);
+    assert_eq!(
+        a.marks[1].at,
+        [1.7763568394002505e-15, -8.881784197001252e-16, 10.065]
+    );
+    assert_eq!(a.marks[2].faces, vec![6, 7, 8, 10]);
+    assert_eq!(a.marks[2].at, [-2.220446049250313e-15, 0.0, 11.0715]);
+}
+
+/// The part file is read with the same bits in every build (CamCraftLabs#1274). serde_json's
+/// default parser rounds 0.9999619230641713, the cos component of the 0.5-degree wall normal of
+/// draft-tormach, one ulp below the correctly rounded value (0x3fefffb02599c9cc, not
+/// 0x3fefffb02599c9cd); the workspace serde_json with float_roundtrip that
+/// crates/machinability/Cargo.toml names gives the correctly rounded one. This test fails on a
+/// build whose reader gives the number another last bit.
+#[test]
+fn the_part_file_is_read_with_the_same_bits_in_every_build() {
+    let text = std::fs::read_to_string(format!(
+        "{}/../../data/mold/make/draft-tormach.part.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .expect("the part file");
+    let v: serde_json::Value = serde_json::from_str(&text).expect("the part file parses");
+    let n = &v["faces"][1]["normal"];
+    assert_eq!(
+        n[0].as_f64().expect("a number").to_bits(),
+        0x3fefffb02599c9cd
+    );
+}

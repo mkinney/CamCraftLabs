@@ -4,13 +4,14 @@
 //! cargo run -p camcraft-postcheck --example postcheck -- --control tormach-pathpilot \
 //!     [--limits limits.json] [--json] [--max N] program.nc ...
 //!
-//! Exit code: 0 no errors, 1 at least one program has an error, 2 usage or input error.
+//! Exit code: 0 no errors and every line checked, 1 at least one program has an error, 2 usage or
+//! input error, 3 no errors but a part of a program was not checked (or it has no block).
 
 use std::collections::BTreeMap;
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-use camcraft_postcheck::{Binding, Limits, Report, check};
+use camcraft_postcheck::{Binding, Limits, Report, TableUse, check};
 
 struct Args {
     control: String,
@@ -71,7 +72,20 @@ fn read_program(path: &str, stdin: &mut impl Read) -> io::Result<String> {
     Ok(text)
 }
 
-fn print(path: &str, r: &Report, max: usize) {
+/// What the report says about the tool table of the limits; `given` when the limits have one.
+fn table_note(used: TableUse, given: bool) -> Option<&'static str> {
+    match used {
+        TableUse::NotGiven => {
+            Some("not checked: tools against the tool table (give \"tools\" in --limits)")
+        }
+        TableUse::NoRule if given => {
+            Some("not checked: tools against the tool table (no fact for this control)")
+        }
+        _ => None,
+    }
+}
+
+fn print(path: &str, r: &Report, max: usize, table_given: bool) {
     let errors = r
         .findings
         .iter()
@@ -83,6 +97,9 @@ fn print(path: &str, r: &Report, max: usize) {
         r.findings.len(),
         r.skipped_total
     );
+    if !r.fails() && r.incomplete() {
+        println!("  INCOMPLETE: no error, but a part of the program was not checked");
+    }
     let c = r.checked;
     println!(
         "  checked: {} feed moves, {} arcs ({} radius pairs compared), {} cycle blocks, {} tool changes",
@@ -116,6 +133,9 @@ fn print(path: &str, r: &Report, max: usize) {
             "  not checked: {why} ({n} of the first {} kept)",
             r.skipped.len()
         );
+    }
+    if let Some(note) = table_note(r.tool_table, table_given) {
+        println!("  {note}");
     }
     let not: Vec<&str> = r.not_covered().map(|c| c.name()).collect();
     if !not.is_empty() {
@@ -152,7 +172,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let mut failed = false;
+    let (mut failed, mut incomplete) = (false, false);
     let stdin = io::stdin();
     let mut input = stdin.lock();
     for path in &args.files {
@@ -172,19 +192,21 @@ fn main() -> ExitCode {
             }
         };
         failed |= report.fails();
+        incomplete |= report.incomplete();
         if args.json {
             match serde_json::to_string(&report) {
                 Ok(j) => println!("{j}"),
                 Err(e) => eprintln!("{path}: {e}"),
             }
         } else {
-            print(label, &report, args.max);
+            let table = limits.as_ref().is_some_and(|l| l.tools.is_some());
+            print(label, &report, args.max, table);
         }
     }
-    if failed {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
+    match (failed, incomplete) {
+        (true, _) => ExitCode::from(1),
+        (false, true) => ExitCode::from(3),
+        (false, false) => ExitCode::SUCCESS,
     }
 }
 
@@ -194,6 +216,15 @@ mod tests {
 
     fn args(words: &[&str]) -> Result<Args, String> {
         parse(words.iter().map(|w| (*w).into()))
+    }
+
+    #[test]
+    fn a_tool_table_that_is_missing_or_not_used_is_said() {
+        let note = |t, given| table_note(t, given).unwrap_or_default();
+        assert!(note(TableUse::NotGiven, false).contains("--limits"));
+        assert!(note(TableUse::NoRule, true).contains("no fact"));
+        assert_eq!(table_note(TableUse::NoRule, false), None);
+        assert_eq!(table_note(TableUse::Checked, true), None);
     }
 
     #[test]

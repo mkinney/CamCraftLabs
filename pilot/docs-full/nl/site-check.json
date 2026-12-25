@@ -1,0 +1,46 @@
+{
+ "commit": "322142d5cf2901be4c9e3dea06ccb520d668ee07",
+ "languages": {
+  "nl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 9680,
+    "ok": 8012,
+    "other_sense": 1662,
+    "violations": [
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "0b9543c84f9f98c5",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "ee5d71c7b6170a01",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "f3e799849c24c1a3",
+      "term": "plate"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "b4894a2e1d5c142a",
+      "term": "plunge"
+     },
+     {
+      "page": "guide/operations/operations-3d.md",
+      "hash": "a8ed6d9186228663",
+      "term": "cut"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "96efb1dfdaf2e827",
+      "term": "rough"
+     }
+    ]
+   }
+  }
+ }
+}

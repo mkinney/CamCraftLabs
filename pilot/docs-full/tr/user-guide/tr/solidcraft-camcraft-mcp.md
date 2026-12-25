@@ -137,7 +137,7 @@ Bir SolidCraft `.sc` tasarımı (model önbellek biçimi 10), her yüzün SolidC
 
 Model yeniden içe aktarıldığında, bir operasyonun yüz veya yama seçimi, yüzünü SolidCraft adına göre izler. Bir seçim yalnızca adlar kuşkuya yer bırakmadığında izler: aynı türden tam olarak bir yeni yüz aynı adları taşır. Bu izleme, güncellemenin geri alma adımının bir parçasıdır.
 
-Seçimi, yüzünü izleyerek yeni modele taşınmış olan bir operasyona bir inceleme satırı eklenir. İnceleme satırı, siz operasyonu incelendi olarak işaretleyene kadar post işlemini bekletir. Yüzünü izleyemeyen her seçim, yeniden içe aktarma iletisinde ve `import_model` sonucunun `picks` anahtarında adıyla belirtilir. Bu yüzleri yeniden seçin. Proje dosyası, modelin kaynak yüz kaydını isteğe bağlı `source_faces` anahtarı altında kaydeder.
+Seçimi, yüzünü izleyerek yeni modele taşınmış olan bir operasyona bir inceleme satırı eklenir. İnceleme satırı, siz operasyonu incelendi olarak işaretleyene kadar post işlemini engeller. Yüzünü izleyemeyen her seçim, yeniden içe aktarma iletisinde ve `import_model` sonucunun `picks` anahtarında adıyla belirtilir. Bu yüzleri yeniden seçin. Proje dosyası, modelin kaynak yüz kaydını isteğe bağlı `source_faces` anahtarı altında kaydeder.
 
 ## Geri alma, onay ve gizlilik sınırlamaları
 

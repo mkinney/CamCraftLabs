@@ -1,0 +1,116 @@
+{
+ "commit": "8384d13d6b021992e901fd94d44e89c5d7c2e122",
+ "languages": {
+  "ru": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 8310,
+    "ok": 7005,
+    "other_sense": 1285,
+    "violations": [
+     {
+      "page": "guide/check-and-post/machines.md",
+      "hash": "2e0889f5d8230233",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/check-and-post/order-of-operations.md",
+      "hash": "6af3e681a9b8eb9f",
+      "term": "datum"
+     },
+     {
+      "page": "guide/getting-started/first-run.md",
+      "hash": "3c90b77ed14cfb5a",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "5dbc48ccec15b149",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/multi-axis/operations-multiaxis.md",
+      "hash": "cc140053f71804bd",
+      "term": "datum"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "5980ac2394c34694",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "8e26839cc9ebc37d",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "a0e9b38dc04a958b",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-2d.md",
+      "hash": "95c3bd9d13d2e13c",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "a9c97ff5db55e0bc",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "f84a38ce5e6514a0",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-edm.md",
+      "hash": "d3808ee8cf9e8835",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-laser.md",
+      "hash": "c05bf9b910cf3159",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "c2aa10aad283e55b",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "301408b4caab6e98",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "a18b2de888a8e77f",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "contour"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "78567176cf274d26",
+      "term": "part"
+     },
+     {
+      "page": "guide/operations/operations-plasma.md",
+      "hash": "3b027cfe8e84545d",
+      "term": "lead-in"
+     },
+     {
+      "page": "guide/operations/operations-turning.md",
+      "hash": "f5eed098e6576b1d",
+      "term": "turning"
+     }
+    ]
+   }
+  }
+ }
+}

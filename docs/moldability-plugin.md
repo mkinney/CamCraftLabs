@@ -74,12 +74,62 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
   parting, nominal wall, `rules` (rule id to count), `finding_count`, and each finding with its rule,
   severity, text, faces, row id and point.
 
+## check-part: the check another plugin calls
+
+Entry `check-part` (CamCraftLabs#1228; the reason:
+[decisions/1228-check-part.md](decisions/1228-check-part.md); the contract for callers:
+[tools/moldability-reply.md](tools/moldability-reply.md)) is `check` for a plugin caller such as
+MoldCraft. It reads the part from SolidCraft's own lists (`model.faces`, `model.edges`,
+`model.mesh`): no STEP export, no folder, no saved settings, no panel, nothing changed. `check`
+keeps the STEP route and stays the full check. The caller needs SolidCraft's `plugin` command
+group; Moldability needs only its memory approved, and no folder: with just the memory approved,
+`check` is refused for want of the `file` group while `check-part` answers (measured on
+`tray971_low`: 12 findings, cannot be made as designed). A part Moldability refuses comes back
+as a normal reply (`checked: false`, `error`, `what_to_do`).
+
+Two limits of 0.3.8 that a caller must know:
+
+- **A part in a moved component is not always refused.** SolidCraft gives its mesh in the
+  component's own coordinates. Mostly that mesh does not fit the faces, and the part is refused. But
+  with freeform sides and a move parallel to its flat faces, the part is checked in the wrong place:
+  `bottle-shape` moved 100 mm in X gives `checked: true` with the findings where the bottle was
+  before. Moved 5 mm in Z it is refused. Do not rely on the refusal (CamCraftLabs#1321).
+- **Some parts still end the caller's run**: those that need more fuel than the entry has, or whose
+  mesh is over SolidCraft's limit although the estimate was under it
+  ([measured parts](https://github.com/mkinney/CamCraftLabs/issues/1228#issuecomment-8056098888)).
+
+**Measured on the mold test parts.** The 19 scripts of [tools/mold-parts](../tools/mold-parts),
+their designs made by SolidCraft headless; the released `moldability-0.3.8.zip` on
+`solidcraft-cli` 0.68.0; both entries called through `plugin.run` with the defaults (injection,
+PP, pull +Z, the default parting plane). Every difference below is the two reading routes, not
+the rules: both run the same `mold::check`.
+
+| Parts | What both give |
+|---|---|
+| `boss`, `clean`, `draft`, `filleted`, `hole`, `hole_edge`, `rib`, `rounded_box`, `strip`, `thick`, `undercut`, `wall`, `wall_uniform`, `cup1203` (14 of 19) | the same rules, the same severities and the same rating. `check-part` adds `checked: true`, `draft_used` and `findings_left_out`. |
+| `tray971_low` | both say cannot be made as designed, but `check` finds three findings `check-part` does not: the 0.17 mm knife edge where the hole breaks into the rounding (MOLD-WALL, will_fail) and two abrupt wall changes (MOLD-WALL-UNIFORM, costly). The two routes sample the surface at other points; there the STEP route sees the edge and the list route does not. 15 findings against 12. |
+| `rounded_box_hole` | the same rules and severities; the wall-change findings count 10 against 8, and each measured change differs a little (for example 11.95 mm within 21.34 mm against 11.90 mm within 19.13 mm): the same sampling difference. |
+| `wheel1194` | the same rules, severities and rating; 2 wall-change findings against 1. |
+| `cup966`, `fluted_cup` | `check` checks them (score 76, costly: 1 MOLD-DRAFT and 19 MOLD-WALL-UNIFORM, 20 findings). `check-part` refuses with a normal reply: SolidCraft's mesh of the part does not fit its faces, and `what_to_do` says to check it in Moldability itself. The two scripts make the same part. |
+
+**The two cups.** They are not in a moved component, although the error text names that cause. For
+this part `check-part` asks for a coarse mesh (a chord of 0.4 mm), and on a small rounding of
+1.94 mm² the triangles cover less than 75 % of the face, which is the least it accepts (found with
+a model of the reader on SolidCraft's own lists, CamCraftLabs#1321). The number of wall changes that `check` finds depends on the file: 19 on the
+design made from the script, 13 when the stored STEP file is opened in SolidCraft, and 18 in the
+review of CamCraftLabs#1263, which read the stored STEP file with a native build. `check-part` refuses the stored STEP
+files too, there because of the estimated size of the mesh.
+
+The first comparison (CamCraftLabs#1233) said that `check-part` checks `cup966`, and that the cause
+of the `fluted_cup` refusal was fixed. Neither holds for the code that was merged: 0.3.8 was built
+with the same reader and refuses both. What that comparison ran on is not recorded.
+
 ## Code
 
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
-| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `src/text/en.rs` ([Texts and languages](#texts-and-languages)) |
+| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `locales/` ([Texts and languages](#texts-and-languages)) |
 | Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
@@ -92,14 +142,19 @@ parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 ## Texts and languages
 
 Each text that the plugin itself shows (buttons, dialog, status, summary, errors, the name and text of
-each command) is in the catalog `src/text/en.rs`, under a stable id (CamCraftLabs#711). The code asks
-for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders. `tests/text.rs` fails
-when a text is written in the code, an id has no text, or a text has no use.
+each command) is in the catalogs `locales/<tag>.json`, under a stable id (CamCraftLabs#711, #1107).
+The code asks for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders.
+`tests/text.rs` fails when a text is written in the code, an id has no text, or a text has no use;
+`tests/translations.rs` and `tests/translations_panel.rs` hold every translated catalog to the English
+one (every id, made from the English of today, the same placeholders, code words, numbers and units,
+the shop terms of `data/glossary/`, the review mark, texts that fit the panel).
 
-- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it
-  does not have, or an unknown language, gives the English text. We ship our own
-  translations, made with the terms of `data/glossary/`; a catalog that no native reader has
-  reviewed says so.
+- **A new language** is one file `locales/<tag>.json` here and one in `crates/mold`, with the same tags
+  as the Make Parametric plugin and no line in a list; [tools/plugin-translations.md](tools/plugin-translations.md)
+  says how to make them. A text it does not have, or an unknown language, gives the English text. Our
+  translations are made with the terms of `data/glossary/`; `_note` says that no native speaker has
+  reviewed them, and a text that one has read is marked `"reviewed": "<date>"`, which a new run does not
+  overwrite.
 - **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
   `src/text.rs` is the one place to read it.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
