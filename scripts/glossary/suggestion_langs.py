@@ -14,7 +14,9 @@ CODES = {c.casefold(): c for c in [*gd.NAMES, *gd.dl.LANGS]} | {'zh': 'zh-CN'}
 MORE = {'brazilian portuguese': 'pt', 'portuguese (brazil)': 'pt', 'portuguese (portugal)': 'pt', 'português': 'pt',
         'norsk': 'no', 'bokmål': 'no', 'norwegian bokmål': 'no', 'farsi': 'fa', 'castellano': 'es', 'srpski': 'sr',
         'simplified chinese': 'zh-CN', 'chinese (simplified)': 'zh-CN', '中文': 'zh-CN',
-        'traditional chinese': 'zh-TW', 'chinese (traditional)': 'zh-TW'}
+        'traditional chinese': 'zh-TW', 'chinese (traditional)': 'zh-TW',
+        # Mandarin is the standard speech, and the page has it as zh-CN; Flemish is Dutch in Belgium
+        'mandarin': 'zh-CN', 'flemish': 'nl'}
 WORDS = ('No', 'It', 'Hi', 'He')  # English words, when only the first letter is a capital
 TAG = r'[a-z]{2}(?:-[A-Z]{2})?'
 
@@ -29,12 +31,22 @@ BY_NAME = {fold(name): code for table in ({v: k for k, v in gd.NAMES.items()}, {
 
 
 def one(text):
-    """The code of one language: its name in English or in the language itself, `sv`, `SV` or `sv-SE`; or ''."""
+    """The code of one language: its name in English or in the language itself, `sv`, `SV` or `sv-SE`; or ''. A
+    qualifier that is no code, such as `(Finland)`, and the word `language` after a name are set aside."""
     text = ' '.join(text.split()).rstrip('.!')
-    code = CODES.get(text.casefold(), '') if text not in WORDS else ''
-    if not code and re.fullmatch(r'[a-z]{2}-[A-Za-z]{2}', text) and not text.startswith('zh'):
-        code = CODES.get(text[:2], '')
-    return code or BY_NAME.get(fold(text), '')
+    for _ in range(3):
+        code = CODES.get(text.casefold(), '') if text not in WORDS else ''
+        if not code and re.fullmatch(r'[a-z]{2}-[A-Za-z]{2}', text) and not text.startswith('zh'):
+            code = CODES.get(text[:2], '')
+        if not code:
+            code = BY_NAME.get(fold(text), '')
+        if code:
+            return code
+        smaller = re.sub(r'\s*\([^()]*\)$|\s+language$', '', text, count=1, flags=re.IGNORECASE).strip()
+        if not smaller or smaller == text:
+            return ''
+        text = smaller
+    return ''
 
 
 def codes(text):
