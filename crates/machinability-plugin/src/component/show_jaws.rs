@@ -11,11 +11,12 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{files, ui};
 use super::{bodies, invalid, run, status, stored};
 use crate::options::PANEL;
+use crate::text::tf;
 use crate::{STEP_FILE, WORK_GRANT, jaws};
 use machinability::brep::Brep;
 use machinability::jaws::{Sizes, is_drawn, parts};
 use machinability::jaws_script::{self, Names};
-use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, read_capped};
+use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
 use serde_json::{Value, json};
 
 /// A failure before the first drawing command: the design is as it was, so a press in the panel
@@ -48,13 +49,22 @@ pub(super) fn show(params: &Value) -> Result<Value, FixFailed> {
     // The settings of the rating (CamCraftLabs#1273): the plugin's stored settings — which a
     // tool rating saves, and a panel press uses — with the design's intent on top, the merge
     // `rate` makes (#395), so the button and the rating agree.
-    let values = stored("settings")?.unwrap_or_else(|| json!({}));
+    let values = stored("settings")
+        .map_err(undrawn)?
+        .unwrap_or_else(|| json!({}));
     let (s, _, _) = super::intent::settings(&values).map_err(undrawn)?;
     let sizes = Sizes::load().map_err(|e| undrawn(invalid("jaws", e)))?;
     export(&all, &parts).map_err(undrawn)?;
     let text = crate::step_from_bytes(files::read_file(WORK_GRANT, STEP_FILE).map_err(undrawn)?);
-    let brep: Brep = read_capped(&text, DEFLECTION, MAX_TRIANGLES)
-        .map_err(|e| undrawn(invalid("step", e.to_string())))?;
+    // Too large: the words and the advice of the rating (`rate_within`), in the user's language.
+    let brep: Brep = read_capped(&text, DEFLECTION, MAX_TRIANGLES).map_err(|e| {
+        undrawn(match e {
+            ReadError::TooLarge { most } => {
+                PluginError::Unsupported(tf("error.too_large", &[("most", &most)]))
+            }
+            ReadError::Other(e) => invalid("step", e),
+        })
+    })?;
     let name = match parts.as_slice() {
         [one] => one.clone(),
         _ => super::super::text::t("report.design").to_string(),

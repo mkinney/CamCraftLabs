@@ -2,12 +2,13 @@
 //! before a rating (CamCraftLabs#315).
 
 use machinability::Settings;
+use machinability::text::with_language;
 use machinability_plugin::failure::{
-    BYTES_PER_SAMPLE, FIXED_BYTES, Failure, Plain, check_memory, fix_status, memory_need, plain,
-    rate_cells,
+    BYTES_PER_SAMPLE, FIXED_BYTES, Failure, Plain, check_memory, fix_status, jaws_status,
+    memory_need, plain, rate_cells,
 };
 use machinability_plugin::report::Cell;
-use machinability_plugin::text::{t, tf};
+use machinability_plugin::text::{CATALOGS, t, tf};
 use machinability_plugin::{Memory, rate_within};
 
 const USE_THE_CLI: &str = "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits.";
@@ -78,6 +79,45 @@ fn every_failure_says_what_to_do() {
     assert_eq!(plain(&all[3]).todo, USE_THE_CLI);
     let triangles = tf("error.too_large", &[("most", &80)]);
     assert_eq!(plain(&Failure::Unsupported(triangles)).todo, USE_THE_CLI);
+}
+
+/// Each refusal of **Show jaws** (component/show_jaws.rs) with advice that fits it, in every
+/// language (CamCraftLabs#1273): no setting is wrong in a design that holds fixtures only.
+#[test]
+fn a_refusal_of_show_jaws_gives_advice_that_fits() {
+    let refused = |field: &str, reason: &str| {
+        plain(&Failure::InvalidInput {
+            field: field.into(),
+            reason: reason.into(),
+        })
+    };
+    let fixtures = refused("bodies", t("error.jaws.noparts"));
+    assert_eq!(
+        jaws_status(&fixtures),
+        "Not drawn, the design is as it was. The design has no part to draw jaws round: it holds fixtures only. Add a part or open a design with one, then press Show jaws again."
+    );
+    for field in ["jaws", "step", "analyze"] {
+        let todo = refused(field, "no").todo;
+        assert_eq!(
+            todo,
+            "Change the part, the way to hold it or the settings, then press Show jaws again."
+        );
+    }
+    for (code, _) in CATALOGS.others {
+        with_language(code, || {
+            let button = t("button.show-jaws");
+            for field in ["bodies", "jaws"] {
+                let todo = refused(field, "no").todo;
+                assert!(todo.contains(button), "{code} {field}: {todo}");
+            }
+            // The rating's own words and advice for a part over the triangle limit.
+            let large = plain(&Failure::Unsupported(tf(
+                "error.too_large",
+                &[("most", &80)],
+            )));
+            assert_eq!(large.todo, t("failure.limit.todo"), "{code}");
+        });
+    }
 }
 
 #[test]

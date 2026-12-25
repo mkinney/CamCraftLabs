@@ -64,8 +64,14 @@ pub fn plain(f: &Failure) -> Plain {
         Failure::InvalidInput { field, reason } if field == "row" => {
             (reason.clone(), "failure.row.todo")
         }
-        // A refusal of **Show jaws** (CamCraftLabs#1273): the part or the ask, not a value.
-        Failure::InvalidInput { field, reason } if field == "jaws" => {
+        // The refusals of **Show jaws** (CamCraftLabs#1273), which has no field to correct: a
+        // design with no part, then a part that does not read, rate or fit the jaws.
+        Failure::InvalidInput { field, reason } if field == "bodies" => {
+            (reason.clone(), "failure.noparts.todo")
+        }
+        Failure::InvalidInput { field, reason }
+            if matches!(field.as_str(), "jaws" | "step" | "analyze") =>
+        {
             (reason.clone(), "failure.jaws.todo")
         }
         Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
@@ -107,7 +113,8 @@ pub fn fix_status(p: &Plain) -> String {
 }
 
 /// The status line after **Show jaws** refused before it drew any jaw (CamCraftLabs#1273): the
-/// design has no jaws, and the rating above it still stands.
+/// design is as it was, with the jaws of an earlier press if it had any, and the rating above
+/// it still stands.
 pub fn jaws_status(p: &Plain) -> String {
     tf(
         "status.not_drawn",
