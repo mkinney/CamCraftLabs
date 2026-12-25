@@ -26,8 +26,8 @@ stays, and stays in the lists of `/docs/` and `/docs/review/`.
 
 ### The start pages (CamCraftLabs#1336)
 
-`/docs/` and `/docs/guide/` have the English warning on top, then the languages as large links (at least 44 px), and the
-warning in the other languages below them. `docs-lang.js` puts the languages of the reader's browser first
+`/docs/` and `/docs/guide/` have the English warning on top, a line that says unofficial and not reviewed, then the languages as
+large links (at least 44 px); below them the full "Unofficial" notice and the warning in the other languages. `docs-lang.js` puts the languages of the reader's browser first
 (`navigator.languages`) and moves the warning in the first of them to the top. It opens no page, stores nothing and
 sends nothing. Without scripts the pages are complete, in the order of `LANGS`.
 
@@ -62,7 +62,7 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
   page of the official docs (the index: to both projects' docs). The build stops when a pilot page has no banner, one
   that names another page or has no English line, or one whose other line is not the text of the pilot's translation
   memory (`memory/<lang>/*.jsonl`): so the warning cannot get lost and leave only the link.
-- Under it, in English: unofficial, a machine translation, not reviewed, the English page is right; for SolidCraft
+- Under it (on the start pages below the languages), in English: unofficial, a machine translation, not reviewed, the English page is right; for SolidCraft
   "not affiliated with Tangency Labs", the licence (MIT OR Apache-2.0) and a link to the licences and notices.
 - A language switch: the same page in each language that has it, and the official English page.
 - Beside the machine translation notice "Report a wrong translation", and a flag (⚑) after each text. They are plain

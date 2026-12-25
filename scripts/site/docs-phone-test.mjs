@@ -109,8 +109,8 @@ async function main(argv) {
       assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
       return result.value;
     };
-    const picture = async (name, width, height) => {
-      const clip = { x: 0, y: 0, width, height, scale: 1 };
+    const picture = async (name, width, height, y = 0) => {
+      const clip = { x: 0, y, width, height, scale: 1 };
       const shot = await api.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip });
       await writeFile(join(out, `${name}.png`), Buffer.from(shot.data, "base64"));
     };

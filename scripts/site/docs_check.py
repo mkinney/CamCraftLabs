@@ -126,9 +126,9 @@ def check_start(rel: str, body: str, banner: str) -> list[str]:
     others, lists = body.find('<section id="docs-others">'), [m.start() for m in re.finditer(r'<ul class="docs-(?:pick|pages)"', body)]
     if not lists or others < max(lists):
         errs.append(f"{rel}: the banner in the other languages is not below the languages")
-    said = [m.start() for m in re.finditer(r'<p class="docs-review">[^<]*(?:reviewed)', body)]
+    said = [m.start() for m in re.finditer(r'<p class="docs-review">[^<]*Unofficial[^<]*reviewed', body)]
     if not said or not lists or said[0] > lists[0]:
-        errs.append(f"{rel}: it does not say above the languages that they are not natively reviewed")
+        errs.append(f"{rel}: it does not say above the languages that they are unofficial and not natively reviewed")
     return errs
 
 

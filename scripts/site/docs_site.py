@@ -68,6 +68,7 @@ font-size:1.1rem;font-weight:600;text-decoration:none}
 .docs-big a{display:inline-flex}
 .docs-pick a:hover,.docs-pages a:hover,.docs-big a:hover{text-decoration:underline}
 .docs-pick .docs-yours{grid-column:1/-1}.docs-pick .docs-yours a{border-color:var(--labs-accent,#2a5bd7);font-size:1.3rem}
+.docs-wait .docs{visibility:hidden}
 .docs-note{display:block;font-size:14px;margin:.2rem 0 0}
 .docs :is(.docs-guide,.docs-project) :is(h2,h3) a{display:inline-block;min-width:44px;padding:.7rem 0;color:var(--labs-text,#1b1b1b)}
 :is(.docs-guide,.docs-project) h2{margin:1rem 0 0}.docs-project h3{margin:.4rem 0 0}
@@ -197,7 +198,7 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
         mine = [pg for pg in pages.values() if pg.project is p]
         src = re.search(r"commit=([0-9a-f]{7,40})", sources.get(p.name, ""))
         out.append(f'<section class="docs-project">\n<h2 id="{p.name}"><a href="{p.name}/">{HEADINGS[p.name]}</a></h2>')
-        out.append('<p class="docs-review">Machine translated. No native speaker has reviewed it.</p>')
+        out.append('<p class="docs-review">Unofficial and machine translated. No native speaker has reviewed it.</p>')
         source = (f"<p>Pages of <code>{escape(p.root)}</code> in the {escape(p.title)} repository"
                    + (f", at commit <code>{src.group(1)[:10]}</code>" if src else "")
                    + f'. The pilot folder: <a href="{dl.LABS}/tree/main/{escape(p.pages)}">{escape(p.pages)}</a>.'
@@ -208,7 +209,7 @@ def docs_index(projects, pages: dict, banners: dict, sources: dict, commit: str)
             out.append(f'<h3 lang="{lang}"><a href="{p.name}/{lang}/">{escape(dl.LANGS[lang])}</a> '
                        f'<span lang="en">({lang})</span></h3>\n<ul class="docs-pages" lang="{lang}">{items}</ul>')
         out.append(f"{source}\n</section>")
-    html = "\n".join([dl.banner_html(paras[-1:], [], here), dl.unofficial(list(projects), commit, 1), *out, *about,
+    html = "\n".join([dl.banner_html(paras[-1:], [], here), *out, dl.unofficial(list(projects), commit, 1), *about,
                       dl.others_html(list(zip(langs, paras)), here),
                       footer(dl.labs_footer("docs index", commit), here)])
     return dl.with_lang_script(dl.shell("en", "Translated docs: an unofficial preview", "", here, html), here)

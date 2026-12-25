@@ -66,6 +66,7 @@ class StartTests(Built):
                 self.assertEqual([lang for lang, _ in dl.other_lines(box.group(0))], langs)
                 self.assertLess(html.rindex('<ul class="docs-pick">'), box.start())
                 self.assertLess(html.index('class="docs-review"'), html.index('<ul class="docs-pick">'))
+                self.assertLess(html.index('<ul class="docs-pick">'), html.index('<div class="docs-unofficial"'))
 
     def test_the_number_of_languages_comes_from_the_pages(self):
         self.assertIn("<h1>The CamCraft guide in 2 languages</h1>", self.html("docs/guide"))
@@ -116,7 +117,7 @@ class StartTests(Built):
             (NEW, "</head>", script, "not the shared top bar's"),
             ("docs/guide", '<p lang="en"><strong>Work', '<p lang="de">x</p><p lang="en"><strong>Work', "not in English only"),
             ("docs/guide", '<section id="docs-others">', "<section>", "not below the languages"),
-            ("docs", 'class="docs-review"', 'class="x"', "not natively reviewed"),
+            ("docs", 'class="docs-review"', 'class="x"', "unofficial and not natively reviewed"),
         )
         for site, old, new, what in cases:
             with self.subTest(what=what):

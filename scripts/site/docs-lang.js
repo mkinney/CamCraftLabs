@@ -1,7 +1,8 @@
 // The languages of the reader's browser first, on /docs/ and /docs/guide/ (CamCraftLabs#1336). Our own code.
 // It only changes the order of what the page has: the links of those languages move to the start of the list, and the
 // work-in-progress note in the first of them moves above the English one. It opens no page, sends nothing and stores
-// nothing. Without it the page is complete, in its own order.
+// nothing. Without it the page is complete, in its own order. The class docs-wait (docs.css) hides the text until the
+// order is right, so that nothing moves under the reader's finger.
 (() => {
   // Codes that browsers send for a language that the site names otherwise.
   const SAME = { no: "nb", nn: "nb", iw: "he", in: "id" };
@@ -42,6 +43,17 @@
     if (top && lang) top.prepend(notes.get(lang));
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arrange);
-  else arrange();
+  const root = document.documentElement;
+  function start() {
+    try {
+      arrange();
+    } finally {
+      root.classList.remove("docs-wait");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    root.classList.add("docs-wait");
+    document.addEventListener("DOMContentLoaded", start);
+  } else start();
 })();

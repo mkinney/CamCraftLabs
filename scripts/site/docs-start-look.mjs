@@ -49,6 +49,8 @@ function look(links) {
       return { text: e.textContent, left: r.left, right: r.right, width: r.width, height: r.height, contrast: (hi + 0.05) / (lo + 0.05) };
     }),
     langs: [...document.querySelectorAll(".docs-pick a")].map((a) => a.hreflang),
+    end: document.querySelector(".docs-pick a")?.getBoundingClientRect().bottom,
+    docs: Math.max(0, (document.querySelector('a.tool[href="docs/guide/"]')?.getBoundingClientRect().top ?? 0) + scrollY - 80),
     marked: document.querySelectorAll(".docs-pick .docs-yours").length,
     above: above.map((p) => p.lang),
     below: [...document.querySelectorAll("#docs-others p[lang]")].map((p) => p.lang),
@@ -75,7 +77,7 @@ function judge(what, seen, width) {
   }
 }
 
-// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height)` writes a file.
+// `open(path)` loads a page, `run(fn, ...args)` runs a function in it, `picture(name, width, height, y)` writes a file.
 export async function startPages({ api, open, run, picture, size, scripts }) {
   const failed = [];
   const attempt = async (what, f) => {
@@ -96,7 +98,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
       await attempt(`/${path} ${width} px ${tone}`, async () => {
         await open(path);
         const seen = await run(look, LINKS);
-        await picture(`${name}-${width}-${tone}`, width, height);
+        await picture(`${name}-${width}-${tone}`, width, path ? height : 480, path ? 0 : seen.docs); // home: its docs part
         judge(`/${path} ${width} px ${tone}`, seen, width);
         if (!path) return;
         plain[path] = seen;
@@ -133,6 +135,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
         judge(what, seen, 360);
         const rest = plain[path].langs.filter((l) => !first.includes(l));
         assert.deepEqual(seen.langs, [...first, ...rest], `${what}: the order of the languages`);
+        if (path === "docs/guide/") assert.ok(seen.end <= 740, `${what}: no language on the first screen of a phone`);
         assert.equal(seen.marked, first.length, `${what}: languages marked`);
         assert.deepEqual(seen.above, [...first.slice(0, 1), "en"], `${what}: the warnings before the languages`);
         assert.equal(seen.below.includes(first[0]), false, `${what}: a warning twice`);

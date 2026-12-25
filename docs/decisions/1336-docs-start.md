@@ -11,7 +11,8 @@ summary: "The full CamCraft guide replaces the CamCraft pilot pages on the Labs 
   address holds a small page with `http-equiv="refresh"` and a link. It keeps the warning, the "not reviewed" notice,
   noindex and "Suggest a change".
 - `/docs/` and `/docs/guide/` show the work-in-progress warning in English on top and in the other languages below the list
-  of the languages. A script moves the line in the language of the reader's browser to the top. On every other page the
+  of the languages. The full "Unofficial" notice is below that list too, because on a phone it filled the first screen; the
+  line above the list says "Unofficial and machine translated. No native speaker has reviewed it." A script moves the line in the language of the reader's browser to the top. On every other page the
   rule of [768-docs-site.md](768-docs-site.md) stays: the banner first, in the language of the page and in English.
 - The script reads `navigator.languages` in the browser. It opens no page, stores nothing and sends nothing.
 

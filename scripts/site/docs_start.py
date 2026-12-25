@@ -3,7 +3,7 @@
 Provenance: our own code. docs_full.py calls it with the pages of pilot/docs-full; docs_site.py wrote /docs/ before.
 
 Both pages: the work-in-progress banner in English first, then the languages as large links in their own names, and the
-banner in the other languages below them. docs-lang.js puts the languages of the reader's browser first, with the
+notice "Unofficial" and the banner in the other languages below them. docs-lang.js puts the languages of the reader's browser first, with the
 banner in that language; without scripts the pages are complete, in the order of docs_lib.LANGS.
 """
 
@@ -59,10 +59,9 @@ def start_page(pages: list[fl.FullPage], langs: list[str], total: int, commit: s
     commits = sorted({pg.commit for pg in pages})
     made = ", ".join(f'<a href="{fl.REPO}/tree/{c}"><code>{c[:10]}</code></a>' for c in commits)
     html = "\n".join([
-        dl.banner_html([dl.BANNER_EN.format(url=fl.REPO)], [], here), fp.unofficial(commit),
-        fp.crumbs(here, fp.top()[:1], " docs-big"), f"<h1>{title}</h1>",
-        f'<p class="docs-review">Machine translated. {fp.review(pages)}</p>',
-        picks(pages, langs, total, ""),
+        dl.banner_html([dl.BANNER_EN.format(url=fl.REPO)], [], here), f"<h1>{title}</h1>",
+        f'<p class="docs-review">Unofficial and machine translated. {fp.review(pages)}</p>',
+        picks(pages, langs, total, ""), fp.unofficial(commit), fp.crumbs(here, fp.top()[:1], " docs-big"),
         "<h2>About this guide</h2>",
         f"<p>CamCraft's documentation (its website and its user guide), translated by a model for CamCraft Labs. "
         f'It is not a page of the <a href="{fl.REPO}">CamCraft project</a>. '
@@ -93,7 +92,7 @@ def front(out: Path, pages: list[fl.FullPage], langs: list[str], total: int, mov
     native = {**{lang: dl.line_html(line, dl.SITE) for lang, line in native_lines(pages, langs)}, **known}
     box = dl.others_box([(lang, native[lang]) for lang in dl.LANGS if lang in native])
     part = (f'<section class="docs-guide">\n<h2 id="guide"><a href="guide/">{fl.guide_title(len(langs))}</a></h2>\n'
-            f'<p class="docs-review">CamCraft\'s website and user guide. Machine translated. {fp.review(pages)}</p>\n'
+            f'<p class="docs-review">CamCraft\'s website and user guide. Unofficial and machine translated. {fp.review(pages)}</p>\n'
             f'{picks(pages, langs, total, "guide/")}\n</section>\n')
     text = text[:at] + part + text[at:others.start()] + box + text[others.end():]
     index.write_text(text.replace("</head>", '\n<link rel="stylesheet" href="guide/guide.css"></head>', 1),
