@@ -33,6 +33,8 @@ Esta página lista as teclas e os gestos do ponteiro que o CamCraft associa hoje
 
 Novo, abrir, salvar, pós-processar, sair, copiar, colar e excluir não fazem nada enquanto um campo de texto está com o foco do teclado, portanto uma letra digitada nunca abre uma caixa de diálogo. Desfazer e refazer funcionam em qualquer lugar.
 
+As teclas que alteram o documento atrás de uma janela (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P e I) também não fazem nada enquanto está aberta uma janela de biblioteca, de editor, de configurações ou de pergunta, como a Tool library, e a linha de status informa qual janela está retendo a tecla; as teclas de arquivo (New, Open, Save, Post, Quit) continuam funcionando.
+
 ## Janelas e avisos
 
 Escape fecha a janela superior de uma pilha: **Tips**, **Keyboard shortcuts**, **Panel setups**, a entrada **Set API key** e janelas semelhantes. Cada pressionamento fecha uma janela, nunca a que está abaixo dela, e Escape aguarda enquanto um aviso está aberto. Fechar a entrada **Set API key** não armazena nada.
@@ -152,7 +154,7 @@ Em um painel Properties estreito, por exemplo em 1280 x 720, o botão **Set** do
 Estes ainda não têm atalho de teclado ou de mouse no aplicativo:
 
 - Ctrl com as teclas de seta para deslocar a vista (pan).
-- Um atalho para Paths e Deviate da faixa de opções, ou para os grupos de Setup (Setups, Stock, Origin, Tools).
+- Um atalho para Paths e Deviate, ou para os comandos do grupo Setup (Setup, Stock, Origin, Tools).
 - Selecionar tudo (Cmd+A ou Ctrl+A) fora de um campo de texto.
 - No mapeamento padrão do mouse: deslocar a vista (pan) arrastando com Ctrl, Shift ou Alt, ou somente com o botão do meio. Outros mapeamentos têm esses recursos.
 - Escape ou Enter no editor de máquina e no editor de formato de ferramenta. Os dois mantêm um rascunho que você digita, por isso nenhuma tecla o aplica nem o descarta: use **Apply**, **Revert to mounted** ou o botão de fechar.
@@ -160,4 +162,4 @@ Estes ainda não têm atalho de teclado ou de mouse no aplicativo:
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).

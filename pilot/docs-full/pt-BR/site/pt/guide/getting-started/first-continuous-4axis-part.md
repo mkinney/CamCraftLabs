@@ -46,7 +46,7 @@ O eixo da barra é o eixo X, porque o microARC 4 gira em torno de X. O deslocame
 
 1. **Monte a máquina.** No navegador, clique na linha **Machine**. Na lista **Library**, escolha `Tormach 770MX + microARC 4`.
 2. **Escolha o pós-processador.** No navegador, clique na linha **Post** e escolha `Tormach PathPilot` na lista.
-3. **Defina a unidade.** Clique em {{ <icon name="tree-stock" /> }} **Stock** na faixa de opções. Na linha **Units**, escolha **Inches**. Este programa começa com `G20`.
+3. **Defina a unidade.** Na mesma página, na linha **Program units**, escolha **Inches**. Este programa começa com `G20`.
 
 O arquivo de máquina declara quatro coisas sobre o eixo A. Compare cada uma delas com a sua máquina antes de confiar em um programa:
 
@@ -61,8 +61,8 @@ A velocidade de A de 360 graus por minuto é a velocidade que o simulador PathPi
 
 ## Modelo, matéria-prima e deslocamento de ponto zero
 
-1. **Importe o modelo.** Clique em {{ <icon name="folder-open" /> }} **Model** e escolha `examples/models/first-continuous-4axis-part.obj`. Um arquivo OBJ não tem unidade, e o CamCraft lê os números dele como milímetros. O eixo do modelo é o eixo X. A extremidade livre dele está em X 0, e o eixo passa por Y 0, Z 0.
-2. **Defina a matéria-prima.** Na página Stock, escolha **Box**. Digite **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, depois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Clique em **Apply**. A caixa é o trecho de 2 in da barra que está para fora das castanhas. Uma matéria-prima Cylinder sempre fica ao longo de Z, portanto não pode ser uma barra ao longo de X.
+1. **Importe o modelo.** Escolha **File** > **Import model…** e selecione `examples/models/first-continuous-4axis-part.obj`. Um arquivo OBJ não tem unidade, e o CamCraft lê os números dele como milímetros. O eixo do modelo é o eixo X. A extremidade livre dele está em X 0, e o eixo passa por Y 0, Z 0.
+2. **Defina a matéria-prima.** Abra o menu do grupo **Setup** (clique no nome dele abaixo dos botões) e escolha {{ <icon name="tree-stock" /> }} **Stock**. Escolha **Box**. Digite **Length (X)** 2, **Width (Y)** 0.75 e **Height (Z)** 0.75, depois **X center** -1, **Y center** 0 e **Z bottom** -0.375. Clique em **Apply**. A caixa é o trecho de 2 in da barra que está para fora das castanhas. Uma matéria-prima Cylinder sempre fica ao longo de Z, portanto não pode ser uma barra ao longo de X.
 3. **Verifique o deslocamento de ponto zero.** Clique em {{ <icon name="tree-wcs" /> }} **Origin**. Mantenha **X origin**, **Y origin** e **Z origin** em 0.
 
 Você não informa ao CamCraft onde está o eixo rotativo. Uma operação rotativa ajusta o eixo de revolução a partir do modelo, e esse eixo precisa estar na linha do eixo A da máquina. O pós-processador então gira cada ponto em torno do deslocamento de ponto zero. Por isso, G54 Y0 e Z0 precisam estar na linha em torno da qual a mesa gira. Na máquina:
@@ -94,7 +94,7 @@ O canal é mais longo que o raio da barra, 0.375 in, porque a ferramenta desce p
 
 ## A operação
 
-Adicione uma operação {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** pela aba de fluxo de trabalho **Multi-axis**. Defina o campo **Tool** dela como `BN 1/8`, a fresa esférica, e o campo **Source** como o modelo, `first-continuous-4axis-part`. Clique em **Rename**, digite `Journal` e escolha **Apply name**. Depois, defina estes valores:
+Adicione uma operação {{ <icon name="op-rotary-parallel" /> }} **Rotary Parallel** pelo grupo **Multi-axis** da faixa de opções. Defina o campo **Tool** dela como `BN 1/8`, a fresa esférica, e o campo **Source** como o modelo, `first-continuous-4axis-part`. Clique em **Rename**, digite `Journal` e escolha **Apply name**. Depois, defina estes valores:
 
 | Aba | Configuração | Valor |
 |---|---|---|
@@ -323,4 +323,4 @@ O programa deixa sem usinar a face de topo do lado da placa, portanto o corte n�
 
 ---
 
-**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pt&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Sugira uma alteração:** [corrija a tradução](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pt%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c) ou [corrija o texto em inglês](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Ffirst-continuous-4axis-part.md%20%28pt%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Ffirst-continuous-4axis-part.md&language=pt&commit=c39e07785e426121553c175251da5c02a643dd0c).
