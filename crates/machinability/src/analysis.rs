@@ -10,8 +10,8 @@ use crate::settings::{Settings, label, setups_text};
 use crate::text::{sentences, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hints,
-    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, radii, sheet,
-    sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
+    hold, holdways, hole_cross, hole_edge, hole_small, holes, material, plan, questions, radii,
+    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -100,6 +100,9 @@ pub struct Analysis {
     /// or feature-named threads that were checked.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tapped: Vec<tapped::Tapped>,
+    /// What the file cannot say and the drawing must (CamCraftLabs#1293): threads, fits, edges, a
+    /// later treatment. The shop report ends with these questions; no finding and no points.
+    pub questions: Vec<questions::Question>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -293,6 +296,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         .collect();
     let checks = summary::checks(&rules, s);
     let problems = groups::summary(&groups);
+    let questions = questions::ask(brep, s, &tapped, (&mat_id, &mat))?;
     Ok(Analysis {
         summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
         checks,
@@ -321,6 +325,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         groups,
         envelope: near::drawn(size, s, travel_failed),
         machine: spec,
+        questions,
         tapped,
     })
 }

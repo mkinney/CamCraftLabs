@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "Een ander proces, en de markering is mogelijk minder duurzaam.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "Behoud de breedte en voorzie een microvingerfrees of een V-vormig graveergereedschap, met een geringe diepte.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "Een speciaal gereedschap, een hoog spiltoerental en lage voedingen; de diepte is klein.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "Maak de dunne pen als eigen onderdeel: boor op die plaats een gat en pers er een geslepen pen in.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "Een onderdeel meer, en een verbinding die los kan komen: geef op de tekening de passing en hoe diep de pen zit.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "Maak het kenmerk minstens even breed als het kleinste gereedschap (de diameter is twee keer de kleinste gereedschapsradius in de instellingen).",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "Het uiterlijk of de passing van het kenmerk verandert.",
   "machinability.rule.MACH-SMALL-FEATURE.title": "Kenmerk smaller dan het kleinste gereedschap",
@@ -162,6 +164,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "Een andere machine en hogere kosten.",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "Het kenmerk zo openen dat een rechte gereedschapsbaan het vanuit een van de richtingen bereikt (een doorlopende sleuf of een schuinte).",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "De vorm van het onderdeel verandert.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "Maak de dunne pen als eigen onderdeel: boor op die plaats een gat en pers er een geslepen pen in.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "Een onderdeel meer, en een verbinding die los kan komen: geef op de tekening de passing en hoe diep de pen zit.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "Het onderdeel splitsen in twee onderdelen die na het bewerken worden verbonden.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "Een samenstelstap, en de naadlijn.",
   "machinability.rule.MACH-UNDERCUT.title": "Vlak dat het gereedschap niet kan bereiken",
@@ -170,6 +174,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "Een speciale vorm van ruw materiaal of een leverancier daarvoor.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "Het onderdeel op een andere manier maken: gebogen uit plaat, gelast uit dikke platen, of opgesplitst in eenvoudigere onderdelen die worden verbonden.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "Een ander proces, en verbindingen of buigingen die het ontwerp moet toelaten.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "Maak de dunne pen als eigen onderdeel: boor op die plaats een gat en pers er een geslepen pen in.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "Een onderdeel meer, en een verbinding die los kan komen: geef op de tekening de passing en hoe diep de pen zit.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "Maak het hoge blok als eigen onderdeel en schroef of pers het op de rest.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "Een onderdeel meer, en een verbinding die los kan komen of iets verschoven kan zitten.",
   "machinability.rule.MACH-WASTE.title": "Het grootste deel van het blok wordt spanen",
   "machinability.rule.MACH-WASTE.why": "Een gefreesd onderdeel wordt gesneden uit een blok dat minstens zo groot is als zijn omhullende kader. Als het onderdeel maar een klein deel van dat blok behoudt, wordt bijna al het materiaal gekocht en dan weggesneden: lang voorbewerken, slijtage van het gereedschap en spanen om af te voeren. De bevinding vergelijkt het volume van het onderdeel met zijn omhullende kader en wordt onder 15 % gemeld."
 }

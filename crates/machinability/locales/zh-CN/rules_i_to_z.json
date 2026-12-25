@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "工艺不同，且标记可能不够耐久。",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "保留该宽度，计划使用微型立铣刀或 V 形雕刻刀具，采用浅深度。",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "需要专用刀具、高主轴转速和慢进给；深度较小。",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "把细柱做成单独的零件：在其位置钻孔，并压入磨制销。",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "多一个零件，且连接可能松动：在图纸上注明配合以及销的压入深度。",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "将特征的宽度做到至少等于最小刀具（直径为设置中最小刀具半径的两倍）。",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "特征的外观或配合会改变。",
   "machinability.rule.MACH-SMALL-FEATURE.title": "特征窄于最小刀具",
@@ -162,6 +164,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "需要换一台机床，成本更高。",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "敞开该特征（贯穿槽或斜面），使其处于某一方向上直线刀具路径的可达范围内。",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "零件形状改变。",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "把细柱做成单独的零件：在其位置钻孔，并压入磨制销。",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "多一个零件，且连接可能松动：在图纸上注明配合以及销的压入深度。",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "将零件分割为两个零件，加工后再连接。",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "增加一道装配步骤，并留下接缝线。",
   "machinability.rule.MACH-UNDERCUT.title": "超出刀具可达范围的面",
@@ -170,6 +174,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "需要特殊形式的毛坯，或其供应商。",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "换一种方式制造零件：用板材折弯、用钢板焊接，或分割成较简单的零件再连接起来。",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "需要另一种工艺，并且设计必须允许有接头或折弯。",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "把细柱做成单独的零件：在其位置钻孔，并压入磨制销。",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "多一个零件，且连接可能松动：在图纸上注明配合以及销的压入深度。",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "把高的方块做成单独的零件，再用螺钉固定或压装到其余部分上。",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "多一个零件，且连接可能松动或位置略有偏移。",
   "machinability.rule.MACH-WASTE.title": "大部分毛坯变成切屑",
   "machinability.rule.MACH-WASTE.why": "铣削零件是从至少与其包围盒一样大的毛坯上切出的。当零件只保留该毛坯的一小部分时，几乎所有材料都是买来后又被切除：粗加工时间长、刀具磨损，还有切屑要清理。该检查发现将零件体积与其包围盒比较，低于 15 % 时报出。"
 }

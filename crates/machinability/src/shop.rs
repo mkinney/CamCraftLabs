@@ -80,5 +80,10 @@ pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
     if !taps.is_empty() {
         report.add_section(&tr!("shop.taps"), taps);
     }
+    // What the file cannot say (CamCraftLabs#1293) comes last: the findings are first.
+    if !a.questions.is_empty() {
+        let all = a.questions.iter().map(|q| q.text.clone()).collect();
+        report.add_closing(&tr!("shop.questions"), all);
+    }
     report
 }

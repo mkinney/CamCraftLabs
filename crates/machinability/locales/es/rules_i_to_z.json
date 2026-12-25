@@ -82,6 +82,8 @@
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.0c9c5e3b.trade_off": "Un proceso distinto, y la marca puede no ser tan duradera.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.fix": "Mantenga la anchura y prevea una microfresa de vástago o una herramienta de grabado en V, con poca profundidad.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.46f0b845.trade_off": "Una herramienta especial, una velocidad del husillo alta y avances lentos; la profundidad es pequeña.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.fix": "Haga el poste delgado como pieza aparte: taladre un agujero en su lugar e introduzca a presión un pasador rectificado.",
+  "machinability.rule.MACH-SMALL-FEATURE.suggestions.8dd009da.trade_off": "Una pieza más y una unión que puede soltarse: indique en el plano el ajuste y la profundidad a la que entra el pasador.",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.fix": "Haga la característica al menos tan ancha como la herramienta más pequeña (el diámetro es el doble del radio mínimo de herramienta de los ajustes).",
   "machinability.rule.MACH-SMALL-FEATURE.suggestions.a162baec.trade_off": "El aspecto o el ajuste de la característica cambian.",
   "machinability.rule.MACH-SMALL-FEATURE.title": "Característica más estrecha que la herramienta más pequeña",
@@ -162,6 +164,8 @@
   "machinability.rule.MACH-UNDERCUT.suggestions.2de25888.trade_off": "Otra máquina y un coste mayor.",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.fix": "Abra la característica de modo que una trayectoria de la herramienta recta llegue a ella desde una de las direcciones (una ranura pasante o una pendiente).",
   "machinability.rule.MACH-UNDERCUT.suggestions.35a2e6c2.trade_off": "La forma de la pieza cambia.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.fix": "Haga el poste delgado como pieza aparte: taladre un agujero en su lugar e introduzca a presión un pasador rectificado.",
+  "machinability.rule.MACH-UNDERCUT.suggestions.8dd009da.trade_off": "Una pieza más y una unión que puede soltarse: indique en el plano el ajuste y la profundidad a la que entra el pasador.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.fix": "Divida la pieza en dos piezas que se unen después del mecanizado.",
   "machinability.rule.MACH-UNDERCUT.suggestions.acb55da3.trade_off": "Un paso de ensamble y la línea de unión.",
   "machinability.rule.MACH-UNDERCUT.title": "Cara que la herramienta no puede alcanzar",
@@ -170,6 +174,10 @@
   "machinability.rule.MACH-WASTE.suggestions.086b18f9.trade_off": "Una forma especial de pieza en bruto o un proveedor para ella.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.fix": "Fabrique la pieza de otra forma: plegada a partir de chapa, soldada a partir de placas o dividida en piezas más sencillas que luego se unen.",
   "machinability.rule.MACH-WASTE.suggestions.4e64b36a.trade_off": "Otro proceso, y uniones o plegados que el diseño debe permitir.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.fix": "Haga el poste delgado como pieza aparte: taladre un agujero en su lugar e introduzca a presión un pasador rectificado.",
+  "machinability.rule.MACH-WASTE.suggestions.8dd009da.trade_off": "Una pieza más y una unión que puede soltarse: indique en el plano el ajuste y la profundidad a la que entra el pasador.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.fix": "Haga el bloque alto como pieza aparte y atorníllelo o móntelo a presión sobre el resto.",
+  "machinability.rule.MACH-WASTE.suggestions.a66962e9.trade_off": "Una pieza más y una unión que puede soltarse o quedar un poco desplazada.",
   "machinability.rule.MACH-WASTE.title": "La mayor parte del bloque acaba en viruta",
   "machinability.rule.MACH-WASTE.why": "Una pieza fresada se corta de un bloque al menos tan grande como su caja envolvente. Cuando la pieza conserva solo una pequeña parte de ese bloque, casi todo el material se compra y después se elimina por corte: un desbaste largo, desgaste de la herramienta y viruta que retirar. El hallazgo compara el volumen de la pieza con su caja envolvente y se genera por debajo del 15 %."
 }
