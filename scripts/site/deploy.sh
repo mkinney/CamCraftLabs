@@ -114,14 +114,28 @@ if [ -n "$single" ]; then
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
   cp "$single" "$stage/.htaccess"
-  # CamCraftLabs#1280: the server sometimes does not answer ssh for a while. rsync ends with 255 when
-  # ssh itself failed; then the same file is sent again (safe: a second copy changes nothing). Any
-  # other error ends the run at once, and the last failed try ends it with 255.
+  # CamCraftLabs#1280: the server sometimes does not answer ssh for a while. ssh ends with 255 when
+  # the connection fails; then the same file is sent again (safe: a second copy changes nothing).
+  # rsync's own exit code does not tell: for the same fault it is 255 or 12, as it happens. So rsync
+  # starts ssh through a small script that writes down the exit code of ssh. It has the pipes to rsync
+  # open until it ends, so the code is in the file before rsync sees the end of ssh. The eval reads
+  # quotes in RSYNC_RSH, as rsync does. Any other error ends the run at once.
+  cat > "$stage/ssh.sh" <<'WRAPPER'
+code=0
+eval "$DEPLOY_SSH \"\$@\"" || code=$?
+echo "$code" > "$DEPLOY_SSH_CODE"
+exit "$code"
+WRAPPER
+  DEPLOY_SSH=${RSYNC_RSH:-ssh}
+  DEPLOY_SSH_CODE=$stage/ssh-code
+  RSYNC_RSH="sh $stage/ssh.sh"
+  export DEPLOY_SSH DEPLOY_SSH_CODE RSYNC_RSH
   for wait in $waits last; do
     code=0
+    echo none > "$DEPLOY_SSH_CODE"
     # shellcheck disable=SC2086
     rsync -t $dry -- "$stage/.htaccess" "$dest" || code=$?
-    if [ "$code" -ne 255 ] || [ "$wait" = last ]; then
+    if [ "$code" -eq 0 ] || [ "$(cat "$DEPLOY_SSH_CODE")" != 255 ] || [ "$wait" = last ]; then
       exit "$code"
     fi
     echo "deploy.sh: ssh failed; the next try is in $wait s" >&2
