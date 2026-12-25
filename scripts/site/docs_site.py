@@ -35,6 +35,7 @@ sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the p
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_report as dr  # noqa: E402
+import suggest  # noqa: E402
 
 SITE = dl.SITE
 CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_site.py. System fonts only. */
@@ -56,7 +57,7 @@ html:lang(zh-CN) body,.docs [lang="zh-CN"]{font-family:system-ui,"PingFang SC","
 "Noto Sans CJK SC","Source Han Sans SC",sans-serif;line-height:1.7}
 html[data-labs-page] .docs blockquote,html[data-labs-page] .docs-unofficial{border-color:var(--labs-border)}
 @media (max-width:40rem){body{padding:0 .6rem;margin-top:.6rem}h1{font-size:1.5rem}.docs pre{font-size:12px}}
-""" + dr.CSS
+""" + dr.CSS + suggest.CSS
 
 
 def nav(here: str, crumbs: list[tuple[str, str]], others: list[tuple[str, str, str]]) -> str:

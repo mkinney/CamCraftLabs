@@ -10,21 +10,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import page_feedback as pf  # noqa: E402
+import small_glossary  # noqa: E402
 import termbase as tb  # noqa: E402
 
 HEAD = pf.TITLE + '\nName: A Reader\nNative speaker: yes\n'
 DAY = '2026-12-24'
+GLOSSARY = small_glossary.shared()
 
 
 def word(lang, term):
-    return next(r['native_term'] for r in tb.language_rows(tb.GLOSSARY, lang) if r['term'] == term)
+    return next(r['native_term'] for r in tb.language_rows(GLOSSARY, lang) if r['term'] == term)
 
 
 class FeedbackTests(unittest.TestCase):
     def setUp(self):
         self.sv, self.mold = word('sv', 'chuck'), word('sv', 'mold')
 
-    def convert(self, text, glossary=tb.GLOSSARY):
+    def convert(self, text, glossary=GLOSSARY):
         return pf.convert(text, glossary, DAY)
 
     def test_the_rows_go_into_the_file_of_the_term_and_termbase_reads_them(self):
@@ -33,7 +35,7 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(sorted(files), ['sv-products-review.tsv', 'sv-review.tsv'])
         with tempfile.TemporaryDirectory() as tmp:
             gdir = os.path.join(tmp, 'g')
-            shutil.copytree(tb.GLOSSARY, gdir)
+            shutil.copytree(GLOSSARY, gdir)
             for name, (cols, rows) in files.items():
                 Path(gdir, name).write_text('\n'.join('\t'.join(r) for r in [cols, *rows]) + '\n', encoding='utf-8')
             best = {r['term']: r for r in tb.best_rows(tb.language_rows(gdir, 'sv'))}
@@ -45,9 +47,9 @@ class FeedbackTests(unittest.TestCase):
                 self.convert(text, gdir)
 
     def test_an_existing_file_keeps_its_columns(self):
-        term = next(r['term'] for r in tb.language_rows(tb.GLOSSARY, 'ro')
+        term = next(r['term'] for r in tb.language_rows(GLOSSARY, 'ro')
                     if r['origin'] == 'books' and int(r['rank']) < 300
-                    and r['term'] not in {x['term'] for x in tb.tsv(os.path.join(tb.GLOSSARY, 'ro-review.tsv'))})
+                    and r['term'] not in {x['term'] for x in tb.tsv(os.path.join(GLOSSARY, 'ro-review.tsv'))})
         cols, rows = self.convert(HEAD + 'ro | %s | - | better: altul' % term)['ro-review.tsv']
         self.assertNotIn('reviewer_source', cols)
         self.assertEqual(len(rows[0]), len(cols))
@@ -69,20 +71,20 @@ class FeedbackTests(unittest.TestCase):
                     self.convert(text)
 
     def test_the_command_prints_a_whole_new_file_and_writes_nothing(self):
-        before = sorted(os.listdir(tb.GLOSSARY))
+        before = sorted(os.listdir(GLOSSARY))
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp, 'text')
             f.write_text(HEAD + 'sv | chuck | %s | right\n' % self.sv, encoding='utf-8')
             out = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
             with contextlib.redirect_stdout(out):
-                self.assertEqual(pf.main(['--date', DAY, str(f)]), 0)
+                self.assertEqual(pf.main(['--glossary', GLOSSARY, '--date', DAY, str(f)]), 0)
             out.seek(0)
             lines = out.read().splitlines()
             with contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(pf.main(['--date', '24.12.2026', str(f)]), 1)
+                self.assertEqual(pf.main(['--glossary', GLOSSARY, '--date', '24.12.2026', str(f)]), 1)
         self.assertEqual(lines[0], '== data/glossary/sv-review.tsv (a new file)')
         self.assertEqual(lines[2].split('\t'), pf.COLUMNS)
-        self.assertEqual(sorted(os.listdir(tb.GLOSSARY)), before)
+        self.assertEqual(sorted(os.listdir(GLOSSARY)), before)
 
 
 if __name__ == '__main__':

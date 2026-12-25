@@ -21,6 +21,10 @@ use crate::text::{f1, tr};
 const LOW: f64 = 4.0;
 /// Two faces that share this much of the box round their contact share that box, in the reason.
 const FULL: f64 = 0.95;
+/// Lands that count together and reach over this much of the height hold the part over all of it: what
+/// they leave free at the ends, such as an edge break, is no more than `pair::SMALL` of the height. Our
+/// own number (docs/decisions/1202-hold-ways-tipping.md).
+const REACH: f64 = 1.0 - pair::SMALL;
 /// One screw lets the part turn: a plate needs this many of the part's own holes.
 const HOLES: usize = 2;
 /// Axes within about 1 degree count as the same direction.
@@ -130,11 +134,17 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
                 w = w,
                 vise = vise
             );
-            // The lands between the grooves of one side count together.
-            if p.high >= pair::SMALL * f.height {
+            // The words are for a grip that reaches over little of the part (CamCraftLabs#1202): the
+            // jaws touch these two faces alone, and a land far away that counts with them in the
+            // choice of the pair does not steady the part. No words when the lands that count
+            // together reach over the height (`REACH`), as the lands between the grooves of one side
+            // do, nor when the contact of the two faces is over the fifth of the height by more than
+            // a tolerance: the mesh of a round face sits a hair either side of it.
+            let own = p.shared().0[1];
+            if p.stretch >= REACH * f.height - TOL || own >= pair::SMALL * f.height + TOL {
                 return reason;
             }
-            let (h, t) = (f1(p.high), f1(f.height));
+            let (h, t) = (f1(own), f1(f.height));
             tr!("holdways.reason.vise_small", reason = reason, h = h, t = t)
         }),
         ways::STEP_JAWS => gripped
@@ -171,23 +181,36 @@ pub fn offer(when: &str, s: &Settings, f: &Facts) -> Option<String> {
         }),
         ways::PLATE_CLAMPS => f.seat.filter(|_| gripped.is_none()).and_then(|face| {
             // The clamps press on the top or on two edges: this setup must leave one of them.
-            if f.across > limit && (f.outline.top || f.outline.opposite) {
+            let reason = if f.across > limit && (f.outline.top || f.outline.opposite) {
                 let [w, vise] = apart(f.across, s.vise_width);
-                return Some(tr!(
+                tr!(
                     "holdways.reason.plate_clamps",
                     face = face,
                     w = w,
                     vise = vise
+                )
+            } else {
+                // Narrow enough, but the setup cuts the near sides and leaves the far ones.
+                let [w, vise] = apart(f.outline.jaws.filter(|w| *w > limit)?, s.vise_width);
+                tr!(
+                    "holdways.reason.plate_sides",
+                    face = face,
+                    w = w,
+                    vise = vise
+                )
+            };
+            // A part that stands high on a narrow foot may tip, as the words of the vise say
+            // (CamCraftLabs#1202).
+            if f.across < pair::SMALL * f.height + TOL {
+                let (t, h) = (f1(f.height), f1(f.across));
+                return Some(tr!(
+                    "holdways.reason.plate_tips",
+                    reason = reason,
+                    t = t,
+                    h = h
                 ));
             }
-            // Narrow enough, but the setup cuts the near sides and leaves the far ones.
-            let [w, vise] = apart(f.outline.jaws.filter(|w| *w > limit)?, s.vise_width);
-            Some(tr!(
-                "holdways.reason.plate_sides",
-                face = face,
-                w = w,
-                vise = vise
-            ))
+            Some(reason)
         }),
         ways::RAW_STOCK => {
             // The jaws open at least this far: the stock is no smaller than the part.

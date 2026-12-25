@@ -43,6 +43,7 @@
   "holdways.reason.own_holes": "los amarres anteriores a este hicieron {n} agujeros pasantes en la dirección de este amarre, el menor de D{d} mm: tornillos que quepan en ellos sujetan la pieza sobre su cara plana {face}, con las cabezas en una cara que este amarre no corta",
   "holdways.reason.plate_clamps": "una cara plana bajo toda la pieza (cara {face}), y la pieza mide {w} mm en su parte más estrecha, más que un tornillo de banco de {vise} mm",
   "holdways.reason.plate_sides": "una cara plana bajo toda la pieza (cara {face}), y los dos lados opuestos que este amarre no corta están a {w} mm uno de otro, más que un tornillo de banco de {vise} mm",
+  "holdways.reason.plate_tips": "{reason}; la pieza tiene {t} mm de alto sobre una base de {h} mm de fondo: comprobar que no pueda volcar",
   "holdways.reason.raw_stock": "un amarre posterior corta los lados que las mordazas podrían sujetar, así que en este amarre todavía tienen el material en bruto",
   "holdways.reason.soft_jaws": "no hay dos caras paralelas que sujetar dentro del tornillo de banco, pero sí dos lados opuestos que este amarre no corta; la pieza mide {w} mm entre ellos, frente a un tornillo de banco de {vise} mm",
   "holdways.reason.step_jaws": "la pieza solo tiene {h} mm de alto: los escalones la llevan en lo alto de las mordazas",
