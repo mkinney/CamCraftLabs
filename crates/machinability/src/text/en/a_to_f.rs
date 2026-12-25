@@ -5,6 +5,12 @@ use findings::catalog::Entries;
 
 #[rustfmt::skip]
 pub const ENTRIES: Entries = &[
+    // Hints about a part that is clamped again (CamCraftLabs#1294), as `hints.*`; `{side}` is a side
+    // of the part (`top`).
+    ("again.mark_corner", "This part also fits in the wrong way round in the {side} setup, and most of it then looks right. Mark the zero corner before you take the part out."),
+    ("again.one_line", "Two bores on one line ({faces}) are cut from two sides, so they can end up out of line."),
+    ("again.one_line_design", "If they must line up, change the part so that both are bored from one side: nothing between them, and the wider one towards the tool."),
+    ("again.one_line_same", "Bore both in the {side} setup."),
     // Faces and hole axes at an odd angle to the part's axes (`{axis}` is `+Z`, `-X` ...).
     ("angle.compound.what", "{thing} at a compound angle, {deg} deg from {axis}"),
     ("angle.compound.why", "It needs a compound sine plate, a tilting rotary table, or a 3+2 or 5-axis machine."),

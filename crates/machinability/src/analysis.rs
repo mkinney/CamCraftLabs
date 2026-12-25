@@ -227,7 +227,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         specs::cite(&mut hits, m);
         hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
     }
-    crate::advice::add(&rules, brep, &mesh, s, &round.floor, &mut hits);
+    let seen = (&round.floor[..], &setup_plan[..]);
+    crate::advice::add(&rules, (brep, &mesh), s, seen, &mut hits);
     // The one tight spot (CamCraftLabs#1292) is silent beside some findings, so it comes last.
     let part = (brep, &mesh, &acc);
     crate::one_tool::add(&mut setup_hints, part, &setup_plan, &hits, s);

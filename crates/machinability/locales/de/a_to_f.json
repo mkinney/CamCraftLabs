@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Dieses Teil passt in der Aufspannung {side} auch falsch herum hinein, und das meiste sieht dann richtig aus. Die Nullpunktecke markieren, bevor das Teil herausgenommen wird.",
+  "again.one_line": "Zwei Bohrungen auf einer Linie ({faces}) werden von zwei Seiten geschnitten und können daher am Ende nicht fluchten.",
+  "again.one_line_design": "Wenn sie fluchten müssen, das Teil so ändern, dass beide von einer Seite ausgedreht werden: nichts dazwischen und die weitere zum Werkzeug hin.",
+  "again.one_line_same": "Beide in der Aufspannung {side} ausdrehen.",
   "angle.compound.what": "{thing} unter einem zusammengesetzten Winkel, {deg}° zu {axis}",
   "angle.compound.why": "Dafür ist eine Sinusplatte für zusammengesetzte Winkel, ein schwenkbarer Drehtisch oder eine 3+2- oder 5-Achs-Maschine nötig.",
   "angle.face.why": "Dafür ist eine Sinusplatte oder ein Sinus-Maschinenschraubstock, eine Winkelplatte, ein schwenkbarer Maschinentisch oder eine 4. Achse nötig, oder eine 3D-Werkzeugbahn zum Schlichten mit einem Kugelfräser.",

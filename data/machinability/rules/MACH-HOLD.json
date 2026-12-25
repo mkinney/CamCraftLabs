@@ -27,6 +27,11 @@
     {
       "fix": "Use a 4th axis or a 3+2 machine (a rotary table), so that the part is clamped once for several sides.",
       "trade_off": "A machine with a rotary axis."
+    },
+    {
+      "fix": "In the setup from the other side, cut a small flat with a threaded hole in the underside. Then bolt the part down by it, through a plate.",
+      "trade_off": "The part keeps the hole and the flat. It can turn on one screw: add a pin or a second screw, or take light cuts.",
+      "when": "bolt_down"
     }
   ],
   "seeded_by": "hold.rs"

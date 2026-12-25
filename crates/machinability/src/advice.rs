@@ -11,8 +11,10 @@ use crate::geom::{Mesh, cross, dot, scale, unit};
 use crate::harden;
 use crate::holes;
 use crate::own_piece::{self, Kind};
+use crate::plan::Setup;
 use crate::rules::{Hit, Rules};
 use crate::settings::Settings;
+use crate::{bolt_down, both_ends, saw_slot, slanted_end};
 use findings::{Confidence, Suggestion};
 
 /// The conditions of the fixes that wait for this pass.
@@ -25,6 +27,10 @@ pub const CONDITIONS: &[&str] = &[
     DRILL_FIRST,
     OWN_PIN,
     OWN_BLOCK,
+    BOTH_ENDS,
+    SAW_SLOT,
+    SLANTED_END,
+    BOLT_DOWN,
 ];
 /// MACH-DEEP-RADIUS: an upright corner of a pocket or a window, not the foot of an open step.
 pub const WALLED_CORNER: &str = "walled_corner";
@@ -44,8 +50,26 @@ pub const DRILL_FIRST: &str = "drill_first";
 pub const OWN_PIN: &str = "own_pin";
 /// MACH-WASTE: a tall block on the part causes the finding.
 pub const OWN_BLOCK: &str = "own_block";
+/// MACH-TRAVEL: the work lies near the two ends of a part that is too long (`both_ends`,
+/// CamCraftLabs#1294, as the three below).
+pub const BOTH_ENDS: &str = "both_ends";
+/// MACH-DEEP-NARROW, MACH-SMALL-FEATURE: a straight slot that is open at both ends (`saw_slot`).
+pub const SAW_SLOT: &str = "saw_slot";
+/// MACH-ODD-ANGLE: an end of the part that lies level when the part is tilted in the vise
+/// (`slanted_end`).
+pub const SLANTED_END: &str = "slanted_end";
+/// MACH-HOLD: an earlier setup from the other side can make a thread to bolt the part down by
+/// (`bolt_down`).
+pub const BOLT_DOWN: &str = "bolt_down";
 /// The conditions that must hold for each place of a problem.
-const FOR_ALL: [&str; 3] = [DRILL_FIRST, OWN_PIN, OWN_BLOCK];
+const FOR_ALL: [&str; 6] = [
+    DRILL_FIRST,
+    OWN_PIN,
+    OWN_BLOCK,
+    SAW_SLOT,
+    SLANTED_END,
+    BOLT_DOWN,
+];
 
 /// Axes within about 1 degree count as the same direction (as in holdgeo.rs).
 const ALIGN: f64 = 0.9998;
@@ -56,10 +80,9 @@ const ALIGN: f64 = 0.9998;
 /// `floor`: the faces of the rounds that are floor edges, which get no advice for a corner.
 pub fn add(
     rules: &Rules,
-    brep: &Brep,
-    mesh: &Mesh,
+    (brep, mesh): (&Brep, &Mesh),
     s: &Settings,
-    floor: &[usize],
+    (floor, plan): (&[usize], &[Setup]),
     hits: &mut [Hit],
 ) {
     let groups = cyl::groups(brep);
@@ -95,9 +118,14 @@ pub fn add(
                 match own_piece::helps((brep, mesh), s, h) {
                     Some(Kind::Pin) => vec![OWN_PIN],
                     Some(Kind::Block) => vec![OWN_BLOCK],
+                    None if is_small(h) && saw_slot::helps((brep, mesh), h) => vec![SAW_SLOT],
                     None => Vec::new(),
                 }
             }
+            saw_slot::DEEP if saw_slot::helps((brep, mesh), h) => vec![SAW_SLOT],
+            both_ends::RULE if both_ends::helps(brep, s, plan) => vec![BOTH_ENDS],
+            slanted_end::RULE if slanted_end::helps(brep, s, h) => vec![SLANTED_END],
+            bolt_down::RULE if bolt_down::helps(mesh, brep, s, plan, h) => vec![BOLT_DOWN],
             _ => Vec::new(),
         })
         .collect();
@@ -125,6 +153,10 @@ pub fn add(
             confidence: Confidence::Sure,
         }));
     }
+}
+
+fn is_small(h: &Hit) -> bool {
+    h.finding.rule_id == own_piece::SMALL
 }
 
 /// The two findings are places of one problem (as `groups::group` joins them).

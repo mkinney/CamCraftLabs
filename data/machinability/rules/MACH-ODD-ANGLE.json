@@ -22,6 +22,11 @@
     {
       "fix": "For a sloped face that needs no exact flatness, finish it with a ball end mill in a 3D path.",
       "trade_off": "A longer cycle and a scalloped surface."
+    },
+    {
+      "fix": "Tilt the part in the vise until this end lies level, with an angle block under it: the jaws still close on two flat sides.",
+      "trade_off": "One more setup, and the end is only as true as the block and the way the part sits on it.",
+      "when": "slanted_end"
     }
   ]
 }

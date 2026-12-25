@@ -10,6 +10,8 @@ use crate::find_again;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
 use crate::holdways::{self, Way};
 use crate::loose;
+use crate::mark_corner;
+use crate::one_line;
 use crate::pair::{self, Pair};
 use crate::plan::{self, Setup};
 use crate::room_below;
@@ -109,6 +111,13 @@ fn setup(
     }
     if let Some(text) = find_again::text(brep, mesh, (before, rest), s) {
         out.push(hint("find_again", text));
+    }
+    // Two bores on one line, and the zero corner (CamCraftLabs#1294).
+    if let Some(text) = one_line::text(brep, mesh, (before, rest), s) {
+        out.push(hint("one_line", text));
+    }
+    if let Some(text) = mark_corner::text(brep, mesh, (before, rest), s) {
+        out.push(hint("mark_corner", text));
     }
     // The room below the holes (CamCraftLabs#1291): over the parallels, or over a plate.
     let below = if held.is_some() || PLATES.iter().any(|id| has(id)) {

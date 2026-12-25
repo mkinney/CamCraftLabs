@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "この部品は{side}の段取りで逆向きにも収まり、その場合もほとんどの部分は正しく見えます。部品を外す前に、原点の角に印を付けます。",
+  "again.one_line": "一直線上の二つの中ぐり穴（{faces}）を二つの側から削るため、心がずれることがあります。",
+  "again.one_line_design": "心をそろえる必要がある場合は、両方を一つの側から中ぐりできるように部品を変更します。間に何も置かず、大きいほうの穴を工具側にします。",
+  "again.one_line_same": "両方を{side}の段取りで中ぐりします。",
   "angle.compound.what": "複合角度の{thing}、{axis} から {deg}度",
   "angle.compound.why": "複合サインプレート、傾斜式の回転テーブル、または3+2軸か5軸の加工機が必要です。",
   "angle.face.why": "サインプレートかサインバイス、アングルプレート、傾斜テーブルか第4軸、またはボールエンドミルによる3Dの仕上げ工具経路が必要です。",

@@ -1,5 +1,9 @@
 {
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue. An id in _reviewed was read by a native speaker.",
+  "again.mark_corner": "Esta pieza también entra al revés en el amarre {side}, y entonces la mayor parte parece correcta. Marque la esquina del cero antes de sacar la pieza.",
+  "again.one_line": "Dos agujeros mandrinados en una misma línea ({faces}) se cortan desde dos lados, así que pueden quedar desalineados.",
+  "again.one_line_design": "Si deben estar alineados, cambie la pieza para mandrinar los dos desde un lado: nada entre ellos, y el más ancho hacia la herramienta.",
+  "again.one_line_same": "Mandrine los dos en el amarre {side}.",
   "angle.compound.what": "{thing} en ángulo compuesto, a {deg} grados del eje {axis}",
   "angle.compound.why": "Necesita una placa de senos compuesta, una mesa giratoria basculante o una máquina 3+2 o de 5 ejes.",
   "angle.face.why": "Necesita una placa de senos o un tornillo de banco de senos, una placa angular, una mesa basculante o un 4.º eje, o una trayectoria de la herramienta de acabado 3D con una fresa de punta esférica.",
