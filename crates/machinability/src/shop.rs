@@ -13,9 +13,14 @@ fn hold_bullets(a: &Analysis) -> Vec<String> {
     a.setup_plan
         .iter()
         .zip(&a.hold_ways)
-        .map(|(p, ways)| {
+        .zip(&a.setup_hints)
+        .flat_map(|((p, ways), hints)| {
             let ways = crate::holdways::lines_or_plan(p, ways);
-            tr!("holdways.bullet", side = &p.side, ways = ways)
+            let ways = tr!("holdways.bullet", side = &p.side, ways = ways);
+            // A report on paper opens nothing: it has every hint (CamCraftLabs#1290).
+            let hints = crate::hints::line(hints, None);
+            let hints = hints.map(|h| tr!("hints.panel", side = &p.side, line = h));
+            std::iter::once(ways).chain(hints)
         })
         .collect()
 }

@@ -19,6 +19,16 @@
     {
       "fix": "Use a necked long-reach tool with light passes.",
       "trade_off": "A special tool and a long cycle time."
+    },
+    {
+      "fix": "Drill most of it away first, with a drill that is smaller than the opening, and stop above the floor if there is one.",
+      "trade_off": "One more tool; the end mill still cuts the walls and the floor.",
+      "when": "walled_corner"
+    },
+    {
+      "fix": "Where it goes right through, cut half from each side.",
+      "trade_off": "One more setup when the part has only one, and a small step where the cuts meet.",
+      "when": "open_both_ends"
     }
   ]
 }

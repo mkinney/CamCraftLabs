@@ -21,6 +21,8 @@ const DEEP: &str = "MACH-DEEP-RADIUS";
 pub struct Radii {
     pub hits: Vec<Hit>,
     pub tools: Vec<ToolLine>,
+    /// The faces of all floor edges.
+    pub floor: Vec<usize>,
 }
 
 type Round = (CylGroup, Fit);
@@ -63,6 +65,8 @@ pub fn check(
     let mut plain: Vec<(f64, Vec<usize>)> = Vec::new();
     for c in &clusters {
         let found = findings(rules, c, s);
+        let floor = c.iter().filter(|r| is_floor(r));
+        out.floor.extend(floor.flat_map(|r| r.0.faces.clone()));
         if let ([], Some(first)) = (
             found.as_slice(),
             c.first().filter(|r| is_floor(r) && r.1.reached),

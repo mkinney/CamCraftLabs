@@ -269,6 +269,7 @@ fn check_fixes(id: &str, r: &Rule) -> Vec<String> {
         }
         if let Some(w) = &g.when
             && !CONDITIONS.contains(&w.as_str())
+            && !crate::advice::CONDITIONS.contains(&w.as_str())
         {
             out.push(tr!("rule.check.when", id = id, n = n, condition = w));
         }

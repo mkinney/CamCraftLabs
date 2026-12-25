@@ -345,3 +345,22 @@ fn the_reason_names_the_tools_that_have_room() {
     assert!(common.contains(room), "{common}");
     assert!(!common.contains("twice the radius, and it"), "{common}");
 }
+
+/// The advice for an upright corner (drill it out first, cut half from each side) is not for a floor
+/// edge, also when a tool of the settings comes along it.
+#[test]
+fn a_floor_edge_gets_no_advice_for_an_upright_corner() {
+    let fixes = |p: Pocket, what: &str| -> Vec<String> {
+        let a = rate(&part(p), Some(&six_axes()));
+        let mut all = a.report.findings.iter();
+        let f = all.find(|f| f.rule_id == "MACH-DEEP-RADIUS" && f.what.contains(what));
+        let f = f.expect("a deep finding");
+        f.suggestions.iter().map(|s| s.fix.clone()).collect()
+    };
+    let drill = |all: &[String]| all.iter().any(|f| f.starts_with("Drill most of it away"));
+    let deep = Pocket { deep: 20.0, ..WIDE };
+    let edge = fixes(Pocket { r: 1.0, ..deep }, "floor edge");
+    assert_eq!(edge.len(), 2, "{edge:?}");
+    let corner = fixes(Pocket { rc: 1.0, ..deep }, "inside radius");
+    assert!(drill(&corner) && !drill(&edge), "{corner:?}");
+}

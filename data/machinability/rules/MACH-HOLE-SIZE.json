@@ -17,6 +17,15 @@
     {
       "fix": "Keep the diameter and make the hole by circular milling or boring.",
       "trade_off": "More cycle time."
+    },
+    {
+      "fix": "If the hole must be exact, drill it a little smaller, then ream it to size.",
+      "trade_off": "A reamer of this size, which may be a special one."
+    },
+    {
+      "fix": "If a pin goes in this blind hole, make the hole deeper than the pin.",
+      "trade_off": "Check the material that is left below the hole.",
+      "when": "blind_hole"
     }
   ]
 }
