@@ -58,11 +58,16 @@ function look(links) {
   };
 }
 
+// Runs in the page: each layout shift so far, with its time and what moved from where to where (CSS px).
 function shifts() {
+  const box = (r) => `${r.x},${r.y} ${r.width}x${r.height}`;
+  const name = (n) => (n ? `${n.nodeName.toLowerCase()}${n.id ? `#${n.id}` : ""}${n.className ? `.${n.className}` : ""}` : "?");
   return new Promise((ok) => {
-    let sum = 0;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += e.value))).observe({ type: "layout-shift", buffered: true });
-    setTimeout(() => ok(sum), 200);
+    const seen = [];
+    const keep = (l) => l.getEntries().forEach((e) => seen.push(
+      `${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${e.sources.map((s) => `${name(s.node)} ${box(s.previousRect)} -> ${box(s.currentRect)}`).join("; ")}`));
+    new PerformanceObserver(keep).observe({ type: "layout-shift", buffered: true });
+    setTimeout(() => ok(seen), 200);
   });
 }
 
@@ -129,6 +134,7 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
     for (const path of ["docs/", "docs/guide/"]) {
       await attempt(`/${path} for a browser in ${wanted.join(", ")}`, async () => {
         await open(path);
+        const early = await run(shifts);
         const seen = await run(look, LINKS);
         const what = `/${path} for ${wanted.join(", ")}`;
         await picture(`${path.replaceAll("/", "-")}browser-${wanted[0]}`, 360, 740);
@@ -141,7 +147,10 @@ export async function startPages({ api, open, run, picture, size, scripts }) {
         assert.equal(seen.below.includes(first[0]), false, `${what}: a warning twice`);
         assert.equal(seen.path, `/${path}`, `${what}: it opened another page`);
         assert.equal(seen.stored, 0, `${what}: it stored something`);
-        assert.equal(await run(shifts), 0, `${what}: the page moves while it loads`);
+        const late = await run(shifts);
+        const marks = await run(() => JSON.stringify([...performance.getEntriesByType("paint").map((e) => [e.name, e.startTime]), performance.getEntriesByType("navigation").map((e) => [e.domInteractive, e.domContentLoadedEventEnd, e.loadEventEnd]), innerWidth, innerHeight, scrollY]));
+        console.log(`DIAG ${what} early=${early.length} late=${late.length} ${marks}`);
+        assert.deepEqual([early, late], [[], []], `${what}: the page moves while it loads`);
       });
     }
   }

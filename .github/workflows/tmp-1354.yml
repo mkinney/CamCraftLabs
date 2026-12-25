@@ -1,0 +1,42 @@
+name: tmp-1354
+on:
+  push:
+    branches: [labs/1354-shift]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  shift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the docs part
+        run: |
+          c=$(git rev-parse HEAD)
+          python3 -I scripts/site/fetch_gh.py gh.json
+          python3 -I scripts/site/build_site.py --out out --gh gh.json --commit $c
+          python3 -I scripts/site/docs_site.py out --commit $c --gh gh.json
+          python3 -I scripts/site/docs_full.py out --commit $c --gh gh.json
+          python3 -I scripts/site/topbar.py out
+          python3 -I scripts/site/versions.py out
+      - name: Loop
+        run: |
+          google-chrome --version
+          for i in $(seq 1 25); do
+            for j in 1 2 3; do node scripts/site/docs-phone-test.mjs out pics$j > log-$i-$j.txt 2>&1 & done
+            wait
+          done
+          cat log-*.txt | grep -c DIAG || true
+          cat log-*.txt | grep DIAG | sed -E 's/\[\[.*//' | sort | uniq -c
+          grep -h -A 30 "moves while it loads" log-*.txt | head -300 || true
+          grep -h "DIAG.*late=[1-9]" log-*.txt | head -40 || true
+          grep -h "DIAG.*late=0" log-*.txt | head -20 || true
+          tail -30 log-1-1.txt
