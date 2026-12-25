@@ -8,7 +8,7 @@ mod shapes;
 
 use common::data;
 use machinability::brep::Brep;
-use machinability::geom::{V, dot};
+use machinability::geom::{Mesh, V, dot};
 use machinability::plan::{Hold, hold, hold_before};
 use machinability::settings::six_axes;
 use machinability::{Analysis, Settings, analyze, reader, shop};
@@ -123,12 +123,15 @@ fn a_small_boss_is_no_way_out() {
         .filter(|f| f.normal[1].abs() > 0.999 && f.area > 1000.0);
     let sides: Vec<usize> = long.map(|f| f.id).collect();
     assert_eq!(sides.len(), 2);
-    let wide = hold(&b, RIGHT, &[], 3.0, 101.6);
+    let wide = hold(&b, &Mesh::from_brep(&b), RIGHT, &[], 3.0, 101.6);
     assert!(
         matches!(wide, Hold::WideVise { gap, .. } if (gap - 120.0).abs() < 1e-6),
         "{wide:?}"
     );
-    let first = hold_before(&b, RIGHT, (&[], &sides), 3.0, 101.6);
+    let first = hold_before(&b, &Mesh::from_brep(&b), RIGHT, (&[], &sides), 3.0, 101.6);
+    // The 120 mm pair is wider than the vise, but the outline still finds two sides for the jaws
+    // within it, so the stock holds this setup with this vise, as the advice says
+    // (CamCraftLabs#1264): the plan and the advice give one answer.
     assert_eq!(first, Hold::Stock);
     // No soft jaws on the boss either, and the clamps name the sides.
     let a = from(&part("machinability_demo"), &six_axes()[2..], 101.6);
@@ -138,7 +141,7 @@ fn a_small_boss_is_no_way_out() {
         assert!(!ids(&a, i).contains(&"soft_jaws"), "{:?}", ids(&a, i));
     }
     // MACH-HOLD keeps its meaning: with the sides cut in this setup, the boss is still a pair.
-    let left = hold(&b, RIGHT, &sides, 3.0, 101.6);
+    let left = hold(&b, &Mesh::from_brep(&b), RIGHT, &sides, 3.0, 101.6);
     assert!(gripped_along(&b, &left, Z), "{left:?}");
 }
 
@@ -146,7 +149,7 @@ fn a_small_boss_is_no_way_out() {
 #[test]
 fn a_boss_nearly_as_wide_as_the_plate_is_gripped() {
     let b = shapes::bossed((100.0, 60.0, 15.0), (50.0, 10.0));
-    let held = hold(&b, RIGHT, &[], 3.0, 101.6);
+    let held = hold(&b, &Mesh::from_brep(&b), RIGHT, &[], 3.0, 101.6);
     assert!(gripped_along(&b, &held, Z), "{held:?}");
 }
 

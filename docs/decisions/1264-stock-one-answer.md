@@ -1,0 +1,18 @@
+---
+issue: 1264
+summary: "the plan and the advice ask one function, `stockhold::holds`, whether the raw stock holds a setup, and stock wider than the vise is `Hold::WideStock`, so the two cannot disagree"
+---
+
+## CamCraftLabs#1264 - The plan said that nothing holds a setup while the advice says that the raw stock holds it
+
+**Decided.** One function answers the stock question for both sides: `stockhold::holds` (`src/stockhold.rs`) takes the brep, the mesh, the tool direction, the faces the setup cuts and the ones later setups cut, the grip, the vise width, and whether a vise pair was found. The plan's line (`plan::hold_before`) and the advice (`holdgeo::offer` for the raw-stock way) ask it, so they give one answer by construction; `tests/hold_ways_stock.rs` checks the agreement on all 181 stored B-reps over the sweep space of CamCraftLabs#1205 (nine side sets, stock faces on and off, vises of 60 and 101.6 mm, 21 720 setups). The stock sides are the plane faces a later setup cuts (`pair::stock_gap`), the sides of the outline that the mesh finds (`outline.stock_jaws`), or the round stock that this setup leaves (`holdgeo::round_stock`); the same way the advice has always used. The plan now takes the mesh, because the outline needs it. Stock that is there but wider than the vise is the new `Hold::WideStock { gap }`: the line says how far a vise must open, as `WideVise` does for a pair, and there is no MACH-HOLD, as for `WideVise`.
+
+**Why.** The issue's sweep found both directions of the disagreement. 70 setups on 28 parts (140 rows over the two vise widths) said `none` or `seat` in the plan while the advice offered the raw stock: the plan asked `pair::stock_gap` alone, which sees only two plane faces that face apart, while the advice also sees the outline and the round stock, on round, drafted and freeform sides (`no_clamp` at +x and -x, `float`, `cup`, `rubber_ring_round_020`, ...). 60 setups on 12 parts said `stock` in the plan with no raw-stock advice: the stock is there but wider than the vise, and the advice asks that (`opens`) while the plan did not. The fix changes the advice not at all: over all 21 720 setups the raw-stock advice is exactly what it was before, and the plan comes to it. 124 MACH-HOLD findings go away (62 setups on 25 parts: 122 rows where the plan said `none` and the stock holds, 2 rows where it said `none` and the stock is too wide for the vise, `keychain`), none is added, and the seeded cases still fire (`tests/hold.rs`).
+
+**Dropped.**
+- Making the advice ask the plan's plane-faces-only question instead: it would lose the outline and the round-stock sides that CamCraftLabs#1084 put there for round, drafted and freeform parts, and the advice is what the user acts on.
+- Reporting stock wider than the vise as `Hold::None`, with a MACH-HOLD: CamCraftLabs#1084 dropped a finding for a part too wide for the vise (a larger vise is a way to hold, as `WideVise` says for a pair), so `WideStock` says the opening and stays out of MACH-HOLD.
+- Reporting it as `Hold::Stock` whatever the vise: that would hide the one thing the advice knew and the plan did not, how far the vise must open.
+- A test that only compares the two texts: the two sides would stay two computations that can drift again; the fix is one predicate, and the test checks what the predicate promises.
+
+**Cost to change.** `WideStock` is a new `hold` tag in the `setup_plan` JSON and a new text key in ten locales; no consumer branches on it today (checked `machinability-plugin` and `machinability-web`). Folding it back into `Stock` would drop the variant, its text and the tolerance arm of `tests/hold_ways_seat.rs`. Splitting `stockhold::holds` again would need the agreement test to stay green, which is the point of the change.

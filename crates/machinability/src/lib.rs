@@ -9,6 +9,7 @@ mod collected {
 }
 
 pub mod access;
+pub mod advice;
 pub mod analysis;
 pub mod angles;
 pub mod apply;
@@ -36,10 +37,12 @@ pub mod engage;
 pub mod finish;
 pub mod fix;
 mod foot;
+mod frame;
 pub mod freeform;
 pub mod geom;
 pub mod groups;
 pub mod harden;
+pub mod hints;
 pub mod hold;
 pub mod holdgeo;
 pub mod holdways;
@@ -84,6 +87,7 @@ pub mod slotfix;
 pub mod small;
 pub mod specs;
 pub mod stock;
+mod stockhold;
 pub mod summary;
 pub mod table;
 pub mod tapdrills;
@@ -96,6 +100,7 @@ pub mod through;
 pub mod tubes;
 mod verdict;
 pub mod walls;
+mod weighed;
 pub mod workhold;
 
 pub use analysis::{Analysis, analyze};

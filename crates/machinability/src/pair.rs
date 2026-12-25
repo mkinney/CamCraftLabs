@@ -10,11 +10,12 @@ use crate::overlap::{Between, Overlap, overlap};
 use crate::plan::{all_vertices, planes, range, seat};
 use crate::reach::{merged, reach};
 use crate::sizes::extent;
+use crate::weighed::{Weighed, When, best};
 
 /// Normals within about 1 degree count as the same direction.
 const ALIGN: f64 = 0.9998;
 /// Positions within this (mm) count as the same.
-const TOL: f64 = 1e-3;
+pub(crate) const TOL: f64 = 1e-3;
 /// Jaws that touch this much of the part along their length, low on it, hold all of it: not a boss on
 /// it, nor a rib across it. This and the numbers below are our own
 /// (docs/decisions/1084-hold-ways.md).
@@ -31,17 +32,6 @@ const UNBROKEN: f64 = 1.0 / 3.0;
 pub const SMALL: f64 = 0.2;
 /// Jaws that touch less than this much of its length do not keep the part from turning.
 const SOME: f64 = 0.2;
-/// A pair that holds all of the part gives way only to one with more than this many times its contact,
-/// and so does a firm pair (see `Weighed`) to one that is not firm.
-const WHOLE: f64 = 2.0;
-/// A pair low on the part that touches `SOME` of it gives way to one that this vise cannot take now
-/// (it is too far apart, or a later setup cuts it) only when that one has more than this many times
-/// its contact.
-const AWAY: f64 = 4.0;
-/// Any other pair gives way to one that a later setup cuts only for more than this many times its
-/// contact: the stock is still on that one.
-const STOCK: f64 = 2.0;
-
 /// Two faces that vise jaws could close on.
 #[derive(Debug, Clone)]
 pub struct Pair {
@@ -89,6 +79,12 @@ impl Pair {
         self
     }
 
+    /// The jaws press on two thin walls or fins with air between them (CamCraftLabs#1290).
+    pub(crate) fn is_hollow(&self, brep: &Brep, d: V) -> bool {
+        let pair = self.clone().measured(brep, d);
+        pair.contact(std::slice::from_ref(&pair)).hollow
+    }
+
     /// The contact of the jaws when they close on this pair and on those of `all` that lie near it in
     /// the same two planes (a slot parts one side of a block into several faces).
     fn contact(&self, all: &[Pair]) -> Contact {
@@ -103,7 +99,7 @@ impl Pair {
         let ups = lands.iter().map(|q| q.meet.up).collect();
         let ([from, to], high) = reach(ups, self.meet.up, self.gap);
         let (mut area, mut air, mut unbroken) = (0.0, 0.0, 0.0);
-        let mut touched = Vec::new();
+        let (mut touched, mut beside) = (Vec::new(), Vec::new());
         for q in lands {
             if q.meet.up[0] > to + TOL || q.meet.up[1] < from - TOL {
                 continue;
@@ -113,18 +109,14 @@ impl Pair {
             unbroken += q.between.unbroken;
             // The direction along the jaws turns with the normal.
             touched.extend(q.meet.low.iter().map(|low| turn(q, *low)));
+            beside.push(turn(q, q.meet.along));
         }
         let long = merged(touched).iter().map(|[a, b]| b - a).sum();
         let solid = area >= SOLID * long * (to - from);
         let backed = area - air / self.gap;
-        let [alo, ahi] = self.meet.along;
-        let [ulo, uhi] = self.meet.up;
-        let room: f64 = (ahi - alo) * (uhi - ulo);
-        let fill = if room > TOL {
-            (area / room).min(1.0)
-        } else {
-            1.0
-        };
+        // The box round the same lands: the gaps along the jaws are no part of it, as in `solid`.
+        let room = merged(beside).iter().map(|[a, b]| b - a).sum::<f64>() * (to - from);
+        let fill = if room > TOL { area / room } else { 1.0 };
         Contact {
             backed,
             hollow: backed < FILLED * area && unbroken < UNBROKEN * area,
@@ -150,65 +142,8 @@ struct Contact {
     /// The stretch from the lowest to the highest land that counts, the gaps included.
     stretch: f64,
     solid: bool,
-    /// How much of the box round the contact (the one the reason gives) it fills: low is a rim.
+    /// How much of the box round the lands that count they fill: little is a rim (CamCraftLabs#1262).
     fill: f64,
-}
-
-/// When jaws can close on a pair: in this vise, only in a larger one, or not in this setup, because
-/// a later one cuts it.
-#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
-enum When {
-    Now,
-    Larger,
-    Later,
-}
-
-/// A pair with its contact, to compare with the others.
-struct Weighed<'a> {
-    pair: &'a Pair,
-    when: When,
-    /// The contact that has material behind it.
-    area: f64,
-    /// The height that the jaws touch.
-    high: f64,
-    /// The stretch the lands that count together reach over, the gaps included.
-    stretch: f64,
-    /// No higher above the end that the part stands on than the jaws are apart, they touch `SOME` of
-    /// the part along them.
-    low: bool,
-    /// There they touch `SPAN` of the part, and `SMALL` of its height, and the contact is solid.
-    whole: bool,
-    hollow: bool,
-    /// This vise takes it, it is low, over `SMALL` of the height, and not hollow.
-    firm: bool,
-    /// How much of the box round its contact the contact fills (CamCraftLabs#1262).
-    fill: f64,
-}
-
-impl Weighed<'_> {
-    /// `other` has so much more contact that the jaws do not belong on this pair.
-    fn gives_way(&self, other: &Weighed) -> bool {
-        // Of two pairs of the same class, one firm and one not, the contact of the firm one counts
-        // `WHOLE` times: it stays, or wins, unless the other has more than that (CamCraftLabs#1202).
-        // The count is the firm pair's only while its contact fills at least as much of the box round
-        // it as the other's: a pair that fills its box better and has more contact is the better grip,
-        // firm or not (CamCraftLabs#1262).
-        if self.when == other.when && self.firm != other.firm {
-            let worth = |p: &Weighed, against: &Weighed| {
-                let firm = p.firm && p.fill >= against.fill;
-                p.area * if firm { WHOLE } else { 1.0 }
-            };
-            return worth(other, self) > worth(self, other) + TOL;
-        }
-        let times = match (other.when > self.when, self.whole, self.low) {
-            (true, true, _) => return false,
-            (true, _, true) => AWAY,
-            (true, _, false) if other.when == When::Later => STOCK,
-            (false, true, _) => WHOLE,
-            _ => 1.0,
-        };
-        other.area > times * self.area + TOL
-    }
 }
 
 /// Two plane faces square to the jaws' closing direction (both parallel to `d`), facing apart,
@@ -281,11 +216,10 @@ pub fn narrowest_pair(
     [When::Now, When::Larger].into_iter().find_map(|when| {
         let stays = |p: &&Weighed| {
             let mut away = pairs.iter().filter(|q| q.when > when);
-            p.when == when && !away.any(|q| p.gives_way(q))
+            p.when == when && !away.any(|q| p.gives_way(q, true))
         };
         let left: Vec<&Weighed> = pairs.iter().filter(stays).collect();
-        let held = left.iter().find(|p| !left.iter().any(|q| p.gives_way(q)));
-        held.map(|p| Pair {
+        best(&left).map(|p| Pair {
             high: p.high,
             stretch: p.stretch,
             ..p.pair.clone()
