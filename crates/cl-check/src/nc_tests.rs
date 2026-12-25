@@ -177,11 +177,35 @@ fn rotary_words_set_the_tool_axis_and_the_turning_move_starts_unknown() {
 }
 
 #[test]
-fn rotary_words_are_ignored_without_rotary_axes_and_arcs_need_axis_z() {
+fn a_turned_part_is_refused_without_rotary_axes_and_arcs_need_axis_z() {
     let one = ["Front".to_string()];
-    let plain = read("(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A90.\n", &one).expect("reads");
+    let plain = read("(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A0.\n", &one).expect("reads");
     assert_eq!(plain[0].axis, [0.0, 0.0, 1.0]);
+    let e = read("(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A90.\n", &one).expect_err("turned");
+    assert!(e.contains("line 2") && e.contains("the word A"), "{e}");
     let arc = "(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A90. B0.\nG03 X1 Y1 I1 J0 F100\n";
     let e = read_indexed(arc, &one, &tilt_head()).expect_err("refused");
     assert!(e.contains("line 3") && e.contains("arc"), "{e}");
+}
+
+#[test]
+fn an_arc_with_a_centre_and_no_end_point_is_a_full_circle() {
+    let start = "(OPERATION: Rough - X)\nG90 G17 G00 X0 Y0 Z0\n";
+    let m = read(&format!("{start}G02 I5. F100.\nJ2.\n"), &ops()).expect("reads");
+    assert_eq!(m.len(), 3);
+    assert_eq!((m[1].from, m[1].to), ([0.0; 3], [0.0; 3]));
+    assert_eq!(m[1].arc.map(|a| a.center), Some([5.0, 0.0]));
+    assert_eq!(m[2].arc.map(|a| a.center), Some([0.0, 2.0]));
+    for bad in ["G02 R5. F100.", "G01 I5. F100."] {
+        assert!(read(&format!("{start}{bad}\n"), &ops()).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn the_moves_before_a_refused_line_are_read() {
+    let nc = "(OPERATION: Rough - X)\nG54 G00 X0 Y0 Z0\nG01 X1 F100\nG55\nG01 X2\n";
+    let (m, why) = read_until(nc, &ops(), &[]);
+    assert_eq!(m.iter().map(|m| m.line).collect::<Vec<_>>(), [2, 3]);
+    assert!(why.is_some_and(|e| e.starts_with("line 4:")));
+    assert!(read(nc, &ops()).is_err());
 }

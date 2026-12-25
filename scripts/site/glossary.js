@@ -9,7 +9,10 @@
   const SIGN = { 4: "★", 3: "●", 2: "◐", 1: "○" };
   const SURE = { 4: "checked by a native reader", 3: "book, termbase, maker or catalog", 2: "weak source", 1: "model only" };
   const LANGS_KEY = "labs-glossary-langs", MARKS_KEY = "labs-glossary-marks";
-  const LINK_MAX = 7000; // characters of an issue link; GitHub refuses a much longer address
+  // Characters of an issue link inside the address of GitHub's sign-in page, where a reader who is signed out lands: it
+  // is encoded once more there, and over about 7000 GitHub gives an error or forgets the form (CamCraftLabs#1256).
+  const LINK_MAX = 6600;
+  const size = (url) => encodeURIComponent(url).length;
   const FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?";
 
   function el(tag, cls, text) {
@@ -51,7 +54,11 @@
     return own.length ? own : known(["sv", "nl", "ro", "zh-CN"]);
   }
   let on = firstChoice();
-  const address = () => history.replaceState(null, "", `?lang=${on.join(",")}${location.hash}`);
+  $("gl-search").value = (new URLSearchParams(location.search).get("q") ?? "").slice(0, 80); // a link to one word
+  function address() {
+    const q = $("gl-search").value.trim();
+    history.replaceState(null, "", `?lang=${on.join(",")}${q ? `&q=${encodeURIComponent(q)}` : ""}${location.hash}`);
+  }
 
   // The marks: "lang|term" -> {w: the present word, b: the better word or "" for right, n: note}
   const marks = new Map();
@@ -70,6 +77,7 @@
         keep(LANGS_KEY, on);
         address();
         draw();
+        refresh();
       });
       b.title = `${own}: ${have} of ${D.terms.length} terms, ${good} with a good source, ${native} checked by a native reader`;
       b.setAttribute("aria-pressed", String(on.includes(l)));
@@ -167,6 +175,9 @@
         return p;
       });
       if (!top || !top[0]) parts.push(actions(""));
+      const say = el("p", "", "Opens a form on GitHub. This page sends nothing.");
+      say.prepend(ideas(lang, term[0], top ? top[0] : ""), " ");
+      parts.push(say);
       body.replaceChildren(...parts);
     }
     title();
@@ -209,7 +220,7 @@
       if (own) {
         const o = el("div", "gl-small", own);
         o.lang = lang;
-        th.append(o);
+        th.append(o, ideas(lang, "", ""));
       }
       head.append(th);
     }
@@ -236,10 +247,40 @@
       paragraph: `\`\`\`\n${text(list)}\n\`\`\``, suggestion: "The words are in the list above.",
     });
   }
+  // "Got suggestions?" (CamCraftLabs#1256): the form with what the page knows. LANG and TERM are "" when none is chosen.
+  // The ids are those of .github/ISSUE_TEMPLATE/translation-feedback.yml; scripts/glossary/suggestions.py reads the issue.
+  function suggestion(lang, term, word) {
+    const list = lines().filter((l) => !lang || l.startsWith(`${lang} | `));
+    const marked = [...new Set(list.map((l) => l.split(" | ")[0]))];
+    const langs = lang ? [lang] : marked.length ? marked : on.length === 1 ? on : []; // several columns: the reader says it
+    const names = langs.map((l) => `${D.langs[l][0]} (${l})`).join(", ");
+    const url = (more) => FORM + new URLSearchParams(Object.entries({
+      template: "translation-feedback.yml",
+      title: `translation feedback: ${names.length > 120 ? `${langs.length} languages` : names}`,
+      language: names, about: term ? `word: ${term}` : "page: docs/glossary/", now: word.slice(0, 200),
+      native: $("gl-native").checked ? "Yes" : "", thanks: clean($("gl-name").value), marks: more,
+    }).filter(([, v]) => v));
+    const cut = (n) => `+ ${n} more marks did not fit. "Copy as text" on the glossary page has them all.`;
+    let room = LINK_MAX - size(url(cut(list.length))), n = 0;
+    while (n < list.length && (room -= size(new URLSearchParams({ m: `${list[n]}\n` }))) >= 0) n += 1;
+    return url([...list.slice(0, n), ...(n < list.length ? [cut(list.length - n)] : [])].join("\n"));
+  }
+  const places = new WeakMap(); // a link -> its language, term and word: the marks can change after it is drawn
+  function ideas(...place) {
+    const a = el("a", "gl-suggest", "Got suggestions?");
+    Object.assign(a, { target: "_blank", rel: "noopener", title: "Opens a form on GitHub. This page sends nothing." });
+    a.setAttribute("aria-label", `Got suggestions? ${D.langs[place[0]][0]}${place[1] ? `, ${place[1]}` : ""}`);
+    places.set(a, place);
+    a.href = suggestion(...place);
+    return a;
+  }
+  function refresh() {
+    for (const a of document.querySelectorAll("a.gl-suggest")) a.href = suggestion(...(places.get(a) ?? ["", "", ""]));
+  }
   function parts(list) {
     const out = [[]];
     for (const l of list) {
-      if (out.at(-1).length && link([...out.at(-1), l]).length > LINK_MAX) out.push([]);
+      if (out.at(-1).length && size(link([...out.at(-1), l])) > LINK_MAX) out.push([]);
       out.at(-1).push(l);
     }
     return out;
@@ -256,6 +297,7 @@
       Object.assign(a, { href: link(p), target: "_blank", rel: "noopener" });
       return a;
     }));
+    refresh();
   }
   $("gl-copy").addEventListener("click", async () => {
     const t = text(lines());

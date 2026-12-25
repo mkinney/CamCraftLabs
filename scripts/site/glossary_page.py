@@ -7,7 +7,8 @@ Provenance: our own code. The words are those of data/glossary (glossary_data.py
 
 writes OUT/docs/glossary/ (index.html, glossary.css, glossary.js, glossary-data.js) and links it from the pages that
 the two docs builds wrote: /docs/, /docs/review/, and each page of a guide, there with the guide's language chosen.
-The home page (home.py) and the top bar (topbar.py) have their own link.
+The home page (home.py) and the top bar (topbar.py) have their own link. Each page of a guide also gets the button
+"Got suggestions?" (suggest.py, CamCraftLabs#1256).
 
 The page works without a server: its script draws the table from glossary-data.js, and the CSP allows no request to
 another site. What a reader marks stays in the browser until the reader copies it or opens the issue form.
@@ -27,6 +28,7 @@ import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import glossary_data as gd  # noqa: E402
 import sitelib as sl  # noqa: E402
+import suggest  # noqa: E402
 
 SITE = f"{dl.SITE}/glossary"
 FILES = ("glossary.css", "glossary.js")
@@ -84,6 +86,8 @@ def page(data: dict, commit: str) -> str:
 language has a word yet. Choose languages; the number is the share of the terms with a good source. Tap a word for
 its source, its page and the other words, and to say that it is right or that you know a better one. Tap a – to
 suggest a word.</p>
+<p><a id="gl-ideas" class="gl-suggest" href="{escape(suggest.link(SITE))}" target="_blank"
+rel="noopener">{suggest.LABEL}</a> {suggest.SAYS}</p>
 <ul class="gl-legend" aria-label="How sure a word is">{legend}</ul>
 <noscript><p>The table needs JavaScript. The same words are in the files of
 <a href="{dl.LABS}/tree/main/data/glossary">data/glossary</a>.</p></noscript>
@@ -147,7 +151,8 @@ def add_links(out: Path, langs) -> int:
         at = nav.end() if lang and nav else text.rfind(FOOT)
         if at < 0 or LINK in text:
             raise dl.DocsError(f"{here}: no place for the link to the glossary, or it has one already")
-        f.write_text(f"{text[:at]}\n{link(here, lang, langs)}\n{text[at:]}", encoding="utf-8")
+        added = link(here, lang, langs) + (f"\n{suggest.button(here, lang)}" if lang else "")
+        f.write_text(f"{text[:at]}\n{added}\n{text[at:]}", encoding="utf-8")
     return len(done)
 
 
@@ -168,7 +173,7 @@ def problems(out: Path) -> list[str]:
     html = index.read_text(encoding="utf-8")
     bad = [f"{SITE}: the page lacks {what}" for what in (
         '<meta name="robots" content="noindex">', "<strong>Unofficial.</strong>", sl.BANNER, 'id="sources"',
-        'class="gl-legend"', FOOT) if what not in html]
+        'class="gl-legend"', 'id="gl-ideas"', suggest.SAYS, FOOT) if what not in html]
     for m in re.findall(r"<script\b([^>]*)>", html):
         if not re.search(r'src="(?:glossary(?:-data)?|(?:\.\./)+labs-bar)\.js', m):
             bad.append(f"{SITE}: a script that is not of this page or the top bar: <script{m}>")
@@ -177,9 +182,11 @@ def problems(out: Path) -> list[str]:
     size = sum(f.stat().st_size for f in (out / SITE).iterdir())
     if size >= MAX_BYTES:
         bad.append(f"{SITE}: {size} bytes, more than {MAX_BYTES}")
-    for f, here, _ in targets(out):
-        if f.read_text(encoding="utf-8").count(LINK) != 1:
+    for f, here, lang in targets(out):
+        text = f.read_text(encoding="utf-8")
+        if text.count(LINK) != 1:
             bad.append(f"{here}: not one link to the glossary")
+        bad += suggest.problems(here, lang, text)
     return bad
 
 

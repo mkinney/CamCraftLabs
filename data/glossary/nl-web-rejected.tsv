@@ -1,0 +1,15 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for nl on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+16	feed	nl	toevoer	NL-KENTEQ-ONDERSTEUNEND p. 8	supply of coolant, not a cutting feed
+35	draft	nl	aanzet	NL-TUD-VERSPANEN p. 20	thickness of the layer that the tool takes off, not a mould taper
+41	index	nl	indexeertafel	NL-MIKRONIEK-1992-2 PDF p. 33	the indexing table itself, not the motion
+62	air	nl	lege snede	NL-HEIDENHAIN-TNC7 p. 621	spring pass at the finished thread depth, not a move in empty space
+118	holder	nl	beitelhouder	NL-KENTEQ-DRAAIEN-1 p. 15	holder of a turning tool on the slide of a lathe
+127	trunnion	nl	tap	NL-PFERD-BOREN PDF p. 22	guide pin of a counterbore tool, not a rotary table
+232	overlap	nl	overlapping	NL-HEIDENHAIN-TNC7 p. 299	stepover factor between neighbouring passes, not running past the start
+248	counterbore	nl	verzinkboor	NL-HOFFMANN-VERZINKBOOR PDF p. 1	the cutting tool, not the hole
+248	counterbore	nl	vlakverzinkboor	NL-HOFFMANN-VERZINKBOOR PDF p. 1	the cutting tool, not the hole
+290	end mill	nl	stiftfrees	NL-HOFFMANN-STIFTFREES section Tyrolit hardmetaal stiftfrees 52RBF PREMIUM	rotary burr for a straight die grinder, not a CNC end mill
+291	grooving	nl	insteekdraaien	NL-SANDVIK-GROEF section Insteekdraaien	plunge turning, one way to make a wide groove, not grooving in general
+476	tap drill	nl	kerngatboor	NL-SANDVIK-BOREN section Boren	trepanning drill that leaves a solid core, not the drill before a tap
+560	skeleton	nl	restplaat	NL-BYSTRONIC-NIEUWS section ByTrans Modular	remnant sheet that goes back to the store (the page does not define it)

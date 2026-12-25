@@ -68,6 +68,7 @@ pub mod pair;
 pub mod pictures;
 pub mod plan;
 pub mod raygrid;
+mod reach;
 pub mod reader;
 pub mod render;
 mod roundstock;

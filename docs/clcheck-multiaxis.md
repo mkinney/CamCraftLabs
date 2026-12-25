@@ -19,7 +19,27 @@ cargo run --release -p cl-check -- multiaxis-catalog \
 ```
 
 Exit status is 0 with no finding (or, for the catalog, with every finding
-triaged), 1 with a finding or an untriaged/stale triage entry, 2 on an error.
+triaged), 1 with a finding or an untriaged/stale triage entry, 2 on an error,
+and for one case 3 when there is no finding but a part was not checked: the
+reader refused a line, or no move was read. In a catalog run such a case fails
+the run (1). The moves before a refused line are checked and their findings are
+shown; the output names the line from which nothing is checked.
+
+The readers (this one, the 3-axis one and the lathe one) know a list of codes
+and refuse every other by its line, because a code that is passed over in
+silence can change the path: G10, G16, G41 and G42, G52, G92, macro and
+subprogram calls (G65, G66, M97, M98, M198), a change from one work offset to
+another, an address given twice, a corner radius or a chamfer in a straight
+move, a letter that the reader does not use, also as the only one in its block
+(`G01 W-5.`, a rotary word of an axis that the case does not have, except zero
+in the 3-axis reader), and a line that ends with CR alone. A dwell (G4) is not a move: its X or
+U is a time (`camcraft-clcheck/src/guard.rs`).
+
+The readers do not know the control. A code that moves nothing on one control
+is read only when it changes no path on the others in `data/ncfacts`: M10, M11,
+M88 and G187 with no word but P1 to P3, and for a lathe also M41, M42 and M89.
+In a milling program M41 and M42 (mirror image on GSK 218M) and M89 (a modal
+cycle call on Heidenhain) are refused; this is a known limit.
 
 ## What it does
 

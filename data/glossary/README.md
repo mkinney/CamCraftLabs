@@ -50,7 +50,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
-| `<lang>-review.tsv` | a native speaker's review of the terms (ro, nl): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
+| `<lang>-review.tsv` | a native speaker's review of the terms (ro, nl): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note. `<lang>-reader.tsv`: words of readers who are no native readers, always `low` ([how both get here](../../docs/glossary-page.md#got-suggestions)) |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
 | `<lang>-vendor.tsv` | a machine maker's own translation of its manual, aligned with the English edition by section, figure and table (pl, it: the 2025 Haas NGC mill and lathe manuals); same columns as `<lang>-books.tsv`, the note starts with the section (`§ 7.1.43`); always `low`, read after the books and before Wikidata |
@@ -60,7 +60,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv, and de fa fr ko no pt uk vi from the third pass) |
 | `rejected-senses.tsv` | words read on a page and not accepted, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file, and a test fails when any file but the app UI strings offers such a word for that term |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
-| `<lang>-web*.tsv`, `<lang>-web.md` | terms read on open public pages, their sources and the result for the language: [web-sources.md](web-sources.md) |
+| `<lang>-web*.tsv`, `<lang>-web.md` | terms read on open public pages, their sources and the result for the language: [web-sources.md](web-sources.md); the cards for a native reader: [questions/README.md](questions/README.md) |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg. Book-only languages (no IATE or TERMIUM coverage, so no `<lang>.tsv`): el fa he id th vi; they have
 `<lang>-books.tsv`, and a Wikidata or catalog file where one exists.

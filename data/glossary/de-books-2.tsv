@@ -83,7 +83,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 220	soft jaws	machinable jaws cut to fit the part	de	weiche Backen	DE-SCHOENHERR-2002 p. 138	medium	
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	de	Schnittwerte	DE-FACHKUNDE-2014 p. 143	medium	
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	NC-Anbohrer	DE-SCHOENHERR-2002 p. 150	medium	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	Zentrierbohrer	WFT-2-2004 p. 120	high	sense: centre drill (close)
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	Zentrierbohrer	WFT-2-2004 p. 120	low	sense: centre drill (close); was high until 2026-12-24 (CamCraftLabs#1244): NC-Anbohrer has two publishers in de-web.tsv
 223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	WFT-2-2004 p. 18	high	
 223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	DE-SCHOENHERR-2002 p. 295	medium	
 225	weldment	frame or structure made of welded members	de	Schweißkonstruktion	DE-FACHKUNDE-2014 p. 237	medium	differs from termbase: geschweisstes Werkstück; near catalog: Schweißteil

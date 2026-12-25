@@ -1,6 +1,6 @@
 # provenance: shop-term glossary (CamCraftLabs#593), book pass for nl: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
 rank	term	meaning	language	native_term	source	confidence	note
-1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	snijgereedschap	MARKOV-1984 p. 327	high	entry T265; also: beitel (turning tool), werktuigmachine (machine tool sense)
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	snijgereedschap	MARKOV-1984 p. 327	low	entry T265; also: beitel (turning tool), werktuigmachine (machine tool sense); was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	nl	gereedschap	EURLEX-2023-1230-NL p. 47	medium	general sense
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	nl	vlakdraaien	MARKOV-1984 p. 122	high	sense: facing operation on a lathe (entry F7 facing); CAD face sense not found
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	nl	opspanning	NL-INDPROD-5E p. 13	high	first pass 2026-12-19; sense: clamping; word read in 25 documents
@@ -8,7 +8,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 7	sheet	one page of an engineering drawing, or sheet metal stock	nl	plaatijzer	MARKOV-1984 p. 291	medium	sense: thin sheet metal (entry S217, (dun) plaatijzer)
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	nl	gereedschapslengtecorrectie	SIEMENS-840D-PGA-NL-2012 p. 504	high	sense: tool length offset; first pass 2026-12-19; word read in 12 documents
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	nl	lengtecorrectie	SIEMENS-840D-PGA-NL-2012 p. 448	high	sense: tool length offset; first pass 2026-12-19; word read in 11 documents
-11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	nl	eindbewerking	MARKOV-1984 p. 126	high	entry F129 finishing; also: nabewerking
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	nl	eindbewerking	MARKOV-1984 p. 126	low	entry F129 finishing; also: nabewerking; was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	nl	passing	MARKOV-1984 p. 127	high	confirms termbase; entry F165; also: losse passing = clearance fit (p. 61)
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	nl	tekening	MARKOV-1984 p. 101	high	confirms termbase; entry D415 sense 3; also EURLEX-2023-1230-NL p. 60
 16	feed	the speed at which the tool moves through the material while cutting	nl	voeding	MARKOV-1984 p. 123	medium	entry F49; also: aanvoer, toevoer; general feed/supply sense, termbase empty
@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 48	rapid	fastest non-cutting move (G0)	nl	ijlgang	SIEMENS-840D-PG-NL-2011 p. 210	medium	third pass 2026-12-19
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	nl	groef	MARKOV-1984 p. 130	medium	entry F242 sense 1; termbase has spaangroef
 55	flank	side surface of a cutting edge or tooth	nl	tandflank	MARKOV-1984 p. 128	high	entry F187 sense 1; sense 2 (tool) = hulpvrijloopvlak; termbase vrijloopvlak
-56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508 roughing-out; x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
+56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	low	entry R508 roughing-out; x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken; was high until 2026-12-24 (CamCraftLabs#1244): refused by the native reader, see nl-review.tsv
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	nl	flens	MARKOV-1984 p. 128	high	confirms termbase; also SCHLOMANN-I-NL-1921 PDF p. 21
 59	jaws	the gripping parts of a vise or chuck	nl	bekken	SCHLOMANN-I-NL-1921 PDF p. 26	low	old; differs from termbase: klauw
 60	chip	piece of material removed by the cutting edge	nl	spaan	MARKOV-1984 p. 59	high	entry C239; termbase has spaander; also: spaanbreker = chip breaker
@@ -46,14 +46,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 71	lead-in	approach move that brings the tool onto the cut smoothly	nl	contour benaderen	HEIDENHAIN-TNC7-PROG-NL p. 113	medium	third pass 2026-12-19
 72	tap	tool that cuts an internal thread in a drilled hole	nl	tap	MARKOV-1984 p. 318	high	entry T18 sense 1; tapping = tappen (entry T27)
 73	allowance	material left on a surface for a later operation	nl	toegave	MARKOV-1984 p. 23	high	entry A223; differs from termbase: overmaat
-74	finishing	final cutting to size with a light cut	nl	eindbewerking	MARKOV-1984 p. 126	high	entry F129; also: nabewerking; differs from termbase: afwerking
+74	finishing	final cutting to size with a light cut	nl	eindbewerking	MARKOV-1984 p. 126	low	entry F129; also: nabewerking; differs from termbase: afwerking; was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	nl	klauwplaat	MARKOV-1984 p. 59	high	entry C262; termbase has spanklauwplaat
 80	stepover	sideways distance between neighbouring passes	nl	zijdelingse aanzet	SIEMENS-840D-MILL-NL-2021 p. 465	medium	first pass 2026-12-19
 80	stepover	sideways distance between neighbouring passes	nl	zijdelingse verplaatsing	HEIDENHAIN-TNC640-CYC-NL p. 212	medium	third pass 2026-12-19
 82	wear	small correction entered on the control for tool wear	nl	slijtage	MARKOV-1984 p. 349	high	confirms termbase; entry W51
 89	axis	straight reference line, or a machine axis	nl	as	MARKOV-1984 p. 35	high	confirms termbase; entry A583
 93	profile	outline of a part or the operation that cuts along that outline	nl	profiel	MARKOV-1984 p. 255	high	entry P594
-94	cut	one cutting action or the material removed by it	nl	snede	MARKOV-1984 p. 83	high	entry C878; also: snijding; differs from termbase: snijden
+94	cut	one cutting action or the material removed by it	nl	snede	MARKOV-1984 p. 83	low	entry C878; also: snijding; differs from termbase: snijden; was high until 2026-12-24 (CamCraftLabs#1244): refused in the rules from the native reader, tools/docs-i18n/rules.d/nl.md
 96	lead-out	exit move that takes the tool off the cut smoothly	nl	contour verlaten	HEIDENHAIN-TNC7-PROG-NL p. 113	medium	third pass 2026-12-19
 99	surface	zero-thickness face geometry	nl	oppervlakte	MARKOV-1984 p. 314	high	also: vlak
 100	dwell	pause of the tool at a position (G4)	nl	stilstandtijd	HEIDENHAIN-ITNC530-KT-NL p. 507	medium	third pass 2026-12-19
@@ -65,7 +65,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	nl	beitelhouder	MARKOV-1984 p. 327	high	tool post / tool holder (entry T276, T267)
 119	program	the NC program the machine runs	nl	programma	MARKOV-1984 p. 256	high	confirms termbase; entry P604
 120	collet	slotted sleeve that grips a tool or bar when tightened	nl	tangvormige klauwplaat	MARKOV-1984 p. 64	medium	collet chuck (entry C370); termbase spantang
-125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508; also: voorschaafdraaibank = roughing lathe (R507); x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	low	entry R508; also: voorschaafdraaibank = roughing lathe (R507); x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken; was high until 2026-12-24 (CamCraftLabs#1244): refused by the native reader, see nl-review.tsv
 127	trunnion	tilting rotary table supported on both sides	nl	tap	MARKOV-1984 p. 334	medium	entry T452; also: taats; pivot sense, not tilting table
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spil	EURLEX-2023-1230-NL p. 41	medium	spillen; termbase has hoofdspil
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spindel	MARKOV-1984 p. 290	medium	under shaft (entry S188: as, spindel)

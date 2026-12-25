@@ -114,6 +114,10 @@ pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
     if run.outcome == Outcome::Accepted && run.moves.is_empty() {
         not_simulated.push("the program has no move, so nothing was checked".to_string());
     }
+    let no_units = run.moves_without_units > 0;
+    if no_units {
+        not_simulated.push("the program moves before G20 or G21".to_string());
+    }
     for (name, present) in [
         ("table", geometry.table.is_some()),
         ("column", geometry.column.is_some()),
@@ -147,7 +151,7 @@ pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
     match (fits, spec, offset) {
         (Err(e), _, _) => not_simulated.push(e),
         (Ok(()), Some(spec), Some(offset))
-            if run.outcome == Outcome::Accepted && !solids.is_empty() =>
+            if run.outcome == Outcome::Accepted && !solids.is_empty() && !no_units =>
         {
             let placer = Placer::new(machine, offset, setup.start, spec);
             let (hits, left, tested) = walk(run, machine, spec, placer);

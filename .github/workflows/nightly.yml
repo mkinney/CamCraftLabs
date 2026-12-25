@@ -156,8 +156,15 @@ jobs:
       - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts
         run: |
           label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+          status=0
           target/release/nc-lint lane camcraft --partial --rules-dir rules/generated \
-            --report lane-report.md --label "$label"
+            --report lane-report.md --label "$label" || status=$?
+          # 3: no error, but a program or a part of one was not checked; the report lists each.
+          if [ "$status" = 3 ]; then
+            echo "::notice::nc-lint lane: no error, and parts not checked (see lane-report.md)"
+          else
+            exit "$status"
+          fi
       - name: Generated rules are fresh and no fact has drifted
         run: |
           for s in rules/generated/spec/*.toml; do
@@ -175,10 +182,11 @@ jobs:
           # The line comes from the file: CamCraft `main` may add or drop a block above it.
           n=$(grep -n -m1 '^G73 X20\. Y10\. Z-24\. R0\. F60\.' "$f" | cut -d: -f1)
           [ -n "$n" ] || { echo "fault not applied"; exit 1; }
-          if target/release/nc-lint lane faulty --partial --rules-dir rules/generated > faulty-run.txt; then
-            cat faulty-run.txt; echo "the lane passed on a faulty golden"; exit 1
-          fi
+          status=0
+          target/release/nc-lint lane faulty --partial --rules-dir rules/generated > faulty-run.txt || status=$?
           cat faulty-run.txt
+          # 3 (a part not checked) is not enough: the fault is an error, so the lane exits 1.
+          [ "$status" = 1 ] || { echo "the lane exits $status on a faulty golden, not 1"; exit 1; }
           grep -q "golden/nc/drill_peck.nc:$n: error\[FANUC-0IF-MC-06\]" faulty-run.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -284,7 +292,13 @@ jobs:
       - name: Simulate, read back with rs274, check the seeded faults
         run: |
           LABEL="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)" \
-            sh lane/nc-sim.sh camcraft nc-sim-out -
+            sh lane/nc-sim.sh camcraft nc-sim-out - || status=$?
+          # 3: nothing failed, but a program was not simulated to its end; the report lists each.
+          if [ "${status:-0}" = 3 ]; then
+            echo "::notice::nc-sim lane: nothing failed, and programs not simulated to the end (see report.md)"
+          else
+            exit "${status:-0}"
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

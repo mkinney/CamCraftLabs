@@ -5,7 +5,7 @@
 
 use std::borrow::Cow;
 
-use camcraft_nclint::token::{Block, tokenize};
+use camcraft_nclint::token::{Block, lines, tokenize};
 
 /// The blocks of `program`. With `semicolon_ends`, one line can hold more than one block; each has
 /// the number of its line.
@@ -14,7 +14,7 @@ pub(crate) fn read(program: &str, semicolon_ends: bool) -> Vec<Block> {
         return tokenize(program);
     }
     let mut out = Vec::new();
-    for (n, line) in program.lines().enumerate() {
+    for (n, line) in lines(program).enumerate() {
         let mut comment = false;
         let parts = line.split(|c| {
             match c {
