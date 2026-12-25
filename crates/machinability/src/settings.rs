@@ -193,7 +193,7 @@ fn default_vise_width() -> f64 {
     DEFAULT_VISE_WIDTH
 }
 
-fn default_grip() -> f64 {
+pub(crate) fn default_grip() -> f64 {
     // At least 1/8 inch (3.2 mm) in the jaws (MIT LEAP machining FAQ); a 3 mm clamping depth
     // (LANG Technik Makro-Grip). See rules.json, MACH-THIN-PART.
     3.0

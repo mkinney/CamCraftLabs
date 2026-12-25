@@ -14,6 +14,7 @@ use crate::text::{f1, f2, faces_near, tr};
 /// with the void closed on at least three sides across that axis.
 pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
     let mut out = Vec::new();
+    let frame = brep.frame();
     for e in &brep.edges {
         let [fa, fb] = match e.faces.as_slice() {
             [a, b] => [*a, *b],
@@ -37,7 +38,7 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         }) else {
             continue;
         };
-        if !enclosed(mesh, e.mid, a.normal, b.normal, *axis) {
+        if !enclosed(frame, mesh, e.mid, a.normal, b.normal, *axis) {
             continue;
         }
         out.push(hit(
@@ -68,12 +69,14 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
 
 /// True when the void beside the corner is closed on at least three of four sides in the
 /// plane across the tool axis: a pocket, slot end or window, not a rib or a step.
-fn enclosed(mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> bool {
+fn enclosed(frame: Option<V>, mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> bool {
     let p = add(mid, scale(unit(add(n1, n2)), 0.05));
+    // The four sides lie square to the tool along the part's own directions, not along the
+    // axes of the file (CamCraftLabs#1212).
     let reference = if axis[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
     } else {
-        [1.0, 0.0, 0.0]
+        frame.unwrap_or([1.0, 0.0, 0.0])
     };
     let u = unit(cross(axis, reference));
     let v = cross(axis, u);
