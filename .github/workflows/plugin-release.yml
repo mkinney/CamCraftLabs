@@ -195,7 +195,7 @@ jobs:
     timeout-minutes: 45
     env:
       # The nc2sc commit and version to rehearse. The next release raises both with its notes file.
-      NC2SC_COMMIT: "0000000000000000000000000000000000000000" # TODO: the merge commit of the second nc2sc PR for 0.2.0 (mkinney/nc2sc#162), not of #163
+      NC2SC_COMMIT: "5b8c802c05733c24f5318e73d7e0355e9c0d5d00"
       NC2SC_VERSION: 0.2.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
