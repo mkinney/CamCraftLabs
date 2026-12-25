@@ -131,6 +131,21 @@ class Translate(unittest.TestCase):
                           ("mold", "a.few", "{n} cavities, pull {pull}", "few"),
                           ("mold", "a.many", "{n} cavities, pull {pull}", "many")])
 
+    def test_a_reviewed_form_whose_english_changed_is_named(self):
+        answers = {"mold/a.one": "1 гніздо", "mold/a.other": "{n} гнізд", "mold/b.other": "{n} отворів",
+                   "mold/a.few": "{n} гнізда", "mold/a.many": "{n} гнізд"}
+        (self.root / "answer-01.json").write_text(json.dumps(answers), encoding="utf-8")
+        translate.merge(RU_TEXTS, "ru", self.root, "a model, 2026-12-25", self.root)
+        path = translate.locale("mold", "ru", self.root)
+        catalog = translate.read(path)
+        catalog["a.few"].update({"from": "99999999", "reviewed": "2026-12-25"})
+        catalog["a.many"]["reviewed"] = "2026-12-25"  # reviewed, and its English is the same
+        translate.write(path, catalog)
+        self.assertEqual(translate.outdated(RU_TEXTS, "ru", self.root), ["mold/a.few"])
+        self.assertEqual(translate.wanted(RU_TEXTS, "ru", self.root), [])
+        translate.merge(RU_TEXTS, "ru", self.root, "", self.root)
+        self.assertEqual(translate.read(path)["a.few"]["text"], "{n} гнізда")
+
     def test_a_warning_is_read_twice(self):
         for text in ("Do not cast wet", "it tears", "only one", "at least 2 mm", "the core breaks"):
             self.assertTrue(translate.WARNS.search(text), text)

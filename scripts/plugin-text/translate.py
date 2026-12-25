@@ -116,11 +116,14 @@ def wanted(texts, lang, root=ROOT):
 
 
 def outdated(texts, lang, root=ROOT):
-    """crate/id of each reviewed text whose English has changed: a person must read it again."""
-    out = []
+    """crate/id of each reviewed text whose English has changed: a person must read it again. The
+    English of a derived `x.few` or `x.many` is that of `x.other`."""
+    out, pairs = [], counted_pairs(texts, lang)
     for crate, entries in texts.items():
         have = read(locale(crate, lang, root))
-        out += [f"{crate}/{k}" for k, t in entries.items() if have.get(k, {}).get("reviewed") and have[k]["from"] != t["from"]]
+        forms = {f"{b}.{form}": entries[f"{b}.other"] for c, b in pairs if c == crate for form in ("few", "many")}
+        out += [f"{crate}/{k}" for k, t in (entries | forms).items()
+                if have.get(k, {}).get("reviewed") and have[k]["from"] != t["from"]]
     return out
 
 
