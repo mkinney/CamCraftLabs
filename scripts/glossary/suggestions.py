@@ -35,20 +35,23 @@ NO_SPACES = ('ja', 'zh-CN', 'th', 'lo')  # a sentence looks like one word: only 
 TALK = frozenset('a all bad correct fine good great hello hi is it no nice not ok okay right test thank thanks that the this '
                  'very what why word wrong yes you better worse incorrect strange weird nonsense idea know sure unsure '
                  "maybe should think don't isn't it's would say bra stämmer".split())
-# Of TALK, but words of other languages in the glossary have them too: in a phrase they are no remark, and alone they
-# are no word either, so the reader is asked.
+# Of TALK, but words of other languages in the glossary have them too: `fine corsa` is a word. A text of nothing but
+# opinion words, `is fine`, is a remark all the same.
 IN_WORDS = frozenset(('a', 'bad', 'fine', 'is', 'no', 'test'))
+FILLER = frozenset('by for me one to too translation'.split())  # beside an opinion, `bad translation`; no opinion by themselves
 CUT = re.compile(r'\+ \d+ more marks did not fit\b')
 # The last two signs are the full-width ones of a Chinese or Japanese keyboard; a dash with a space on each side is a
 # separator too, and a hyphen inside a word is not
 LINE = re.compile(r'(.+?)\s*(?:[-=\u2013\u2014]+>|[=:\u2192\uff1d\uff1a]|\s[-\u2013\u2014]\s)\s*(.+)')
-BRACKET = re.compile(r'\s*\([^()]*\)\s*$')  # a note in brackets at the end of a word is not part of the word
+BRACKET = re.compile(r'\s*\([^()]*\)\s*\.?$')  # a note in brackets at the end of a word is not part of the word
+NOTE = re.compile(r'\([^()]*\)')
 BULLET = re.compile(r'(?:[-*+\u2022\u00b7]|\d{1,2}[.)])\s+')
 QUOTES = ('""', "''", '\u201c\u201d', '\u201e\u201c', '\u201e\u201d', '\u201d\u201d', '\u2018\u2019', '\u00ab\u00bb',
           '\u00bb\u00ab', '\u300c\u300d')
 
 # better: '' when the reader says that PRESENT is right; free: taken from the free text, so it can be a remark
 Idea = namedtuple('Idea', 'lang term present better free')
+# native: True, False, or None when the reader says Yes and it is not clear for which language
 Result = namedtuple('Result', 'number day native rows person question')
 
 
@@ -60,11 +63,21 @@ def bare(text):
     return text
 
 
-def remark(text):
-    """TEXT, given as the word for a term, has a word of an English opinion: `this is wrong`. `not` alone is a Danish
-    word, and `no.` is a remark: a full stop at the end of a word is the end of the reader's sentence."""
-    words = [w.rstrip('.') for w in text.casefold().replace('\u2019', "'").split()]
-    return words == ['no'] or words != ['not'] and bool(set(words) & (TALK - IN_WORDS))
+def remark(text, lang):
+    """TEXT, given as the word for a term, is an English opinion: `this is wrong`, `is fine`, `bad translation`. `not` alone
+    is a Danish word and `Bad` a German one. A full stop at the end of a word is the end of the reader's sentence."""
+    words = {w.rstrip('.') for w in text.casefold().replace('\u2019', "'").split()}
+    if words == {'not'} or (words == {'bad'} and lang == 'de'):
+        return False
+    return bool(words & (TALK - IN_WORDS)) or words <= TALK | FILLER and bool(words & {'bad', 'fine', 'is', 'no'})
+
+
+def without_notes(text, lang, words):
+    """TEXT without the notes in brackets at its end. A bracket of a word that the glossary has, WORDS, is no note."""
+    have = {word_case.lower(w, lang) for w in words}
+    while word_case.lower(form.word(text), lang) not in have and (plain := BRACKET.sub('', text).strip()) not in ('', text):
+        text = plain
+    return text
 
 
 def ideas(given, langs, term, terms):
@@ -94,7 +107,7 @@ def ideas(given, langs, term, terms):
         m = LINE.fullmatch(line)
         left, right = (bare(m.group(1)).casefold(), bare(m.group(2))) if m else ('', '')
         named = terms.get(left) or (term if left == 'better' else '')
-        if lang and named and remark(right):
+        if lang and named and (remark(right, lang) or remark(NOTE.sub(' ', right), lang)):
             loose += 1
             unread.append('%s | %s: the text after the term reads like a remark, not a word: read it on the issue' % (lang, named))
         elif lang and named:
@@ -135,7 +148,8 @@ def row_of(idea, base, words, reviewed, native, number, day, name, gdir, rejecte
     source = '%s, issue %d' % ('native reader' if native else 'reader suggestion', number)
     if not native:
         if not better:
-            raise ValueError('the word is in the glossary, and the reader is no native reader: nothing to add')
+            raise ValueError('the word is in the glossary, and the reader is no native reader: nothing to add' if native is False
+                             else 'the reader says that the word is right: a star only when this is their native language')
         row = dict(rank=base['rank'], term=idea.term, meaning=base['meaning'], language=idea.lang, native_term=better,
                    source='; '.join(filter(None, ['%s, %s' % (source, day), name])), confidence='low', note=READER_NOTE)
         return '%s-reader.tsv' % idea.lang, READER_COLUMNS, [row[c] for c in READER_COLUMNS]
@@ -175,8 +189,9 @@ def result(data, glossary=tb.GLOSSARY):
     found, person = ideas(given, langs, term, terms)
     # The star is for the languages that the reader named beside "native language", not for each language of a mark.
     # With more than one language in the field there is no star: ask which language is the reader's own.
-    native_in = langs if given['native'] == 'Yes' and len(langs) == 1 else []
-    if given['native'] == 'Yes' and len(langs) > 1:
+    yes = given['native'] == 'Yes'
+    native_in = langs if yes and len(langs) == 1 else []
+    if yes and len(langs) > 1:
         person.append('the reader called %s all native: no star; ask on the issue which one is theirs' % ', '.join(langs))
     name = form.name(given['thanks'])
     if given['thanks'] and not name:
@@ -200,20 +215,16 @@ def result(data, glossary=tb.GLOSSARY):
                 cache[idea.lang].setdefault(r['term'], []).append(r)
         have = cache[idea.lang].get(idea.term, [])
         words = [r['native_term'] for r in have if r['native_term']]
-        # A note in brackets at the end of a word is not part of the word, unless the glossary has the whole text.
-        bracket = False
-        if idea.free and idea.better:
-            plain = BRACKET.sub('', idea.better).strip()
-            if plain and plain != idea.better and word_case.lower(idea.better, idea.lang) \
-                    not in {word_case.lower(w, idea.lang) for w in words}:
-                idea = idea._replace(better=plain)
-                bracket = True
+        plain = without_notes(idea.better, idea.lang, words) if idea.free else idea.better
+        bracket = plain != idea.better
+        idea = idea._replace(better=plain)
+        native = idea.lang in native_in or (None if yes and len(langs) > 1 and idea.lang in langs else False)
         try:
             if any(re.search(r'\bissue %d\b' % number, r['source'] + ' ' + r['note']) for r in have):
                 raise ValueError('the glossary has the word of this issue already')
             file, cols, row = row_of(idea, base[idea.term], words,
-                                     any(r['origin'] == 'native-review' for r in have), idea.lang in native_in, number, day,
-                                     name, gdir, rejected)
+                                     any(r['origin'] == 'native-review' for r in have), native, number, day, name,
+                                     gdir, rejected)
         except ValueError as error:
             person.append('%s: %s' % (where, error))
             continue
@@ -226,7 +237,7 @@ def result(data, glossary=tb.GLOSSARY):
     if guide and not found:
         person.append('it is about a page of a guide: read it; a better sentence goes in with tools/docs-i18n/README.md')
     ask = '' if found or guide else question(langs, term)
-    return Result(number, day, bool(native_in), rows, list(dict.fromkeys(person)), ask)
+    return Result(number, day, bool(native_in) or (None if yes else False), rows, list(dict.fromkeys(person)), ask)
 
 
 def put(path, cols, rows):
@@ -264,7 +275,9 @@ def readers(issues):
 
 
 def show(r, glossary):
-    print('issue %d, %s, %s' % (r.number, r.day, 'a native reader, as they say' if r.native else 'not a native reader'))
+    says = {True: 'a native reader, as they say', False: 'not a native reader',
+            None: 'a native reader, as they say, but it is not clear of which language: no star'}
+    print('issue %d, %s, %s' % (r.number, r.day, says[r.native]))
     for file, (cols, rows) in sorted(r.rows.items()):
         print('\n== data/glossary/%s (%s)' % (file, 'add' if (Path(glossary) / file).exists() else 'a new file'))
         print('\n'.join('\t'.join(row) for row in [cols, *rows]))
