@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#1296 test part 'thick_outline': an L outline 400 x 400 mm cut from plate of 60 mm: too thick for a laser and a plasma torch. Our own design.",
+  "commands": [
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Outline"}},
+    {"command": "sketch.line", "params": {"points": [[0, 0], [400, 0], [400, 150], [150, 150], [150, 400], [0, 400]], "closed": true}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 60, "name": "Outline"}}
+  ]
+}

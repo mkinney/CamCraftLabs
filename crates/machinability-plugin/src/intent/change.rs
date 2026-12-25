@@ -80,7 +80,10 @@ pub fn change(params: &Value) -> Result<Change, String> {
             .transpose()?,
         stock: None,
         hardened: given_text(params, "hardened")?
-            .map(|t| yes_no(&t))
+            .map(|t| yes_no("hardened", &t))
+            .transpose()?,
+        square_fit: given_text(params, "square_fit")?
+            .map(|t| yes_no("square_fit", &t))
             .transpose()?,
     };
     let xyz = [

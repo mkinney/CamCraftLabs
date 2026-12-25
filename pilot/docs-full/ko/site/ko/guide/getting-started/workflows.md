@@ -15,13 +15,13 @@ aliases = ["guide/workflows/"]
 
 이 작업 방법들은 샘플 부품 하나를 사용합니다. 저장소에 있는 작은 STEP 모델인 `testdata/models/Milling-test.step`입니다. 사용자의 STEP 부품도 같은 방식으로 작업할 수 있습니다.
 
-모든 작업 방법은 같은 순서로 시작합니다. {{ <icon name="folder-open" /> }} **Model**로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
+모든 작업 방법은 같은 순서로 시작합니다. **File > Import model…**로 부품을 가져오고, {{ <icon name="tree-stock" /> }} **Stock**로 블록을 정의하고, {{ <icon name="tree-wcs" /> }} **Origin**로 공작물 좌표계 오프셋을 배치하고, {{ <icon name="tools" /> }} **Tools** > **New tool…** 항목으로 커터를 만듭니다([첫 실행](@/guide/getting-started/first-run.md)).
 
 ## 소재 윗면 페이스 가공
 
 1. **Stock** 페이지에서 Box를 선택하고, 블록이 부품을 덮도록 **Fit to Models**를 사용합니다. Fit to Models는 먼저 페이지에서 입력해 둔 소재의 축, 형상, 위치, 회전을 적용하므로 그 전에 Apply를 클릭할 필요가 없습니다. 상자의 각 면에는 자체 여유량이 있습니다. 윗면에는 페이스 가공으로 깎아낼 추가 재료만큼을 지정합니다.
 2. **Tools** > **New tool…** 항목에서 원하는 패스 폭보다 큰 플랫 엔드밀 또는 페이스 밀을 만듭니다.
-3. **2D** 탭에서 **Face**를 추가합니다. 이 작업은 소재 윗면에서 부품 윗면까지 0.5 mm 단위로 절삭합니다. 이를 변경하려면 **Cut Z**를 사용하고, **Heights**의 **Levels** 아래에 있는 **Stepdown**를 사용합니다. **Passes**에서 **Stepover (Y spacing)** 값을 설정합니다.
+3. **2D** 탭에서 **Face**를 추가합니다. 이 작업은 소재 윗면에서 부품 윗면까지 단계적으로 절삭합니다. 이를 변경하려면 **Cut Z**를 사용하고, **Heights**의 **Levels** 아래에 있는 **Stepdown**를 사용합니다. **Passes**에서 **Stepover**를 설정합니다.
 4. **Generate**를 클릭한 다음 **Simulate**를 클릭합니다. 공구가 소재 윗면 전체를 빠짐없이 가공해야 합니다. **Deviate**는 남아 있는 재료를 보여 줍니다.
 
 자세히 보기: [작업](@/guide/operations/_index.md).
@@ -40,34 +40,34 @@ aliases = ["guide/workflows/"]
 ## 2D 부품의 포켓 및 윤곽 가공
 
 1. STEP 모델을 가져오고 위와 같이 소재를 설정합니다.
-2. **2D** 탭에서 **Pocket**을 추가합니다. **Geometry**에서 뷰포트의 포켓 바닥면 또는 그 루프를 선택합니다(한 번 클릭하면 면 전체가 선택됩니다).
+2. 2D 그룹에서 **Pocket**을 추가합니다. **Geometry**에서 뷰포트의 포켓 바닥면 또는 그 루프를 선택합니다(한 번 클릭하면 면 전체가 선택됩니다).
 3. **Heights**에서 **Bottom Z**를 포켓 바닥면에 설정하고, **Levels** 아래의 **Stepdown**을 설정합니다. **Passes**에서는 황삭이 정삭 패스용 재료를 남기도록 **Stepover**와 **Stock to leave**를 설정합니다.
 4. **Generate**를 클릭합니다. 정삭 패스를 위해 같은 형상에 **Stock to leave** 값을 영으로 설정한 두 번째 **Pocket** 또는 **Contour**를 추가하고, 바깥 둘레에도 같은 방식으로 **Contour**(윤곽 작업)를 추가합니다. 공구 하나로 벽을 정삭하는 경우에는 두 번째 작업을 추가하는 대신 **2D Contour**에서 **Finish in this operation**을 켤 수도 있습니다(**Passes** -> **Finish allowance**, **Finishing passes**, **Spring passes**). 다른 공구, 다른 진입 전략 또는 별도의 **Pocket** 정삭 패스가 필요한 경우에는 황삭 작업과 정삭 작업을 따로 유지하십시오.
 5. **Simulate**와 **Deviate**를 실행합니다. **Frame gouge** 및 **Frame rest** 버튼은 뷰를 가장 문제가 큰 위치로 이동합니다.
 
 ## 구멍 패턴 드릴 및 탭 가공
 
-1. **Drill** 탭에서 **Drill**을 추가합니다. **Detect holes**를 클릭하여 모델의 구멍을 찾거나 직접 구멍을 선택합니다. Geometry 탭에서 **Pick holes**를 클릭한 다음, 뷰에서 구멍의 벽이나 원형 모서리를 클릭하여 추가하고, 목록에 있는 구멍을 클릭하여 제외합니다. 선택할 때마다 실행 취소 단계 하나가 생깁니다. 이 클릭은 기본 Models 선택 모드에서 작동하며, 더블 클릭의 두 번째 클릭은 구멍을 다시 제외하지 않습니다. 완료하면 **Stop picking holes**를 클릭합니다. Bore(보링)와 Thread(나사)에도 같은 버튼이 있으며, MCP에서는 `add_picked_hole`와 `remove_picked_hole`가 같은 기능을 합니다.
+1. Drill(드릴) 그룹에서 **Drill**을 추가합니다. **Detect holes**를 클릭하여 모델의 구멍을 찾거나 직접 구멍을 선택합니다. Geometry 탭에서 **Pick holes**를 클릭한 다음, 뷰에서 구멍의 벽이나 원형 모서리를 클릭하여 추가하고, 목록에 있는 구멍을 클릭하여 제외합니다. 선택할 때마다 실행 취소 단계 하나가 생깁니다. 이 클릭은 기본 Models 선택 모드에서 작동하며, 더블 클릭의 두 번째 클릭은 구멍을 다시 제외하지 않습니다. 완료하면 **Stop picking holes**를 클릭합니다. Bore(보링)와 Thread(나사)에도 같은 버튼이 있으며, MCP에서는 `add_picked_hole`와 `remove_picked_hole`가 같은 기능을 합니다.
 2. 사이클(**Cycle**)을 선택합니다: spot, drill(드릴), peck(펙 드릴), deep 또는 tap(탭). peck의 경우 **Peck depth**를 설정합니다.
-3. 공구마다 작업을 하나씩 추가하십시오. 먼저 스폿 드릴, 다음에 드릴, 그다음에 탭(또는 나사 밀링을 하려면 **2D** 탭의 **Thread** 작업)을 추가합니다.
+3. 공구마다 작업을 하나씩 추가하십시오. 먼저 스폿 드릴, 다음에 드릴, 그다음에 탭(또는 나사 밀링을 하려면 역시 Drill 그룹에 있는 **Thread** 작업)을 추가합니다.
 4. 각각 **Generate**를 실행하고 **Simulate**, **Post**를 차례로 실행하십시오. 리지드 태핑에는 이를 지원한다고 명시한 기계가 필요합니다. 지원하지 않는 기계는 해당 기계의 이름을 알려 주며 거부됩니다.
 
 ## 모서리 모따기 및 디버링
 
-1. 직접 선택한 모서리에는 **2D** 탭에서 **Chamfer**를 추가하고, 모든 모서리를 다듬으려면 **3D** 탭에서 **Deburr**를 추가하십시오.
+1. 직접 선택한 모서리에는 2D 그룹에서 **Chamfer**를 추가하고, 모든 모서리를 다듬으려면 3D 그룹에서 **Deburr**를 추가하십시오.
 2. 모따기 공구나 작은 볼 밀을 사용하고, **Tools**에서 그 크기를 설정하십시오.
 3. **Generate**를 실행한 다음 **Deviate**로 모서리를 다듬은 상태를 모델과 비교하여 확인하십시오.
 
 ## 표면 3D 황삭 및 정삭
 
-1. **2D** 탭에서 **Adaptive**를 추가하거나 **3D Pocket**에서 3D 황삭 전략을 추가하고, 정삭을 위해 **Passes**에서 **Stock to leave**를 지정하십시오.
+1. 2D 그룹에서 **Adaptive**를 추가하거나 **3D Pocket** 아래에서 3D 황삭 전략을 추가하고, 정삭을 위해 **Passes**에서 **Stock to leave**를 지정하십시오.
 2. **3D Finish**를 추가하고 전략(평행, 스캘럽, 워터라인, 펜슬 등)을 선택하십시오. 볼 밀을 사용하십시오.
 3. 잔삭 가공에는 황삭 작업에서 **Rest roughing** 설정을 사용하여, 이전 작업이 남긴 부분을 가공하도록 하십시오.
 4. 각각 **Generate**를 실행하고 **Simulate**, **Deviate**를 실행하십시오. 먼저 과절삭을 확인하고, 그다음 미절삭 잔량을 확인하십시오.
 
 ## 선반에서 간단한 부품 선삭하기
 
-1. 리본 탭 옆의 기계 모드 버튼을 클릭하고 **Turning**을 선택하십시오. 이제 리본에 **Turn** 탭이 나타납니다.
+1. 셋업 페이지의 Machine 그룹에서 선반을 선택합니다. 이제 리본에 Turning(선삭) 그룹이 표시됩니다.
 2. 소재를 원통으로 설정하고, 공작물 좌표계 오프셋을 척 또는 끝면에 설정하십시오.
 3. **Facing**, **Profile Rough**, **Profile Finish**, **Groove Rough**, **Threading**, **Part**를 이 순서대로 추가하고, 각각에 고유한 공구를 지정하십시오.
 4. 순서대로 각각 **Generate**를 실행하고 **Simulate**를 실행한 다음, Fanuc Lathe 포스트 프로세서로 **Post**를 실행하십시오.
@@ -106,4 +106,4 @@ aliases = ["guide/workflows/"]
 
 ---
 
-**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=97e7fdadf53e4e8cf4f4b11aa8395f0f7533d93a).
+**수정 제안:** [번역 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f) 또는 [영어 원문 수정](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fworkflows.md%20%28ko%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fworkflows.md&language=ko&commit=e2ef5d822b9e0d76d27c03c2c00e5b5a09748d1f).

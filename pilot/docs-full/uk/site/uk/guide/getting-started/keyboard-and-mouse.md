@@ -33,6 +33,8 @@ aliases = ["guide/keyboard-and-mouse/"]
 
 Створення, відкриття, збереження, постпроцесування, вихід, копіювання, вставляння та видалення не діють, поки клавіатурне введення належить текстовому полю, тому набрана літера ніколи не відкриває діалогове вікно. Скасування та повторення дії працюють усюди.
 
+Клавіші, які змінюють документ за вікном (Delete, Copy, Paste, Ctrl+G, Ctrl+M, F, P та I), також нічого не роблять, поки відкрито вікно бібліотеки, редактора, налаштувань або запиту, наприклад Tool library (бібліотека інструментів), а рядок стану повідомляє, яке вікно утримує клавішу; клавіші меню File (New, Open, Save, Post, Quit) і далі працюють.
+
 ## Вікна та запити
 
 Escape закриває верхнє вікно в стосі: **Tips**, **Keyboard shortcuts**, **Panel setups**, поле введення **Set API key** та подібні вікна. Одне натискання закриває одне вікно й ніколи не закриває вікно під ним, а поки відкрито запит, Escape чекає. Якщо закрити поле введення **Set API key**, нічого не зберігається.
@@ -152,7 +154,7 @@ Enter ніколи не відповідає на запит, який вима�
 Для цього в застосунку поки що немає прив'язки до клавіатури чи миші:
 
 - Ctrl зі стрілками для панорамування.
-- Клавіатурне скорочення для Paths і Deviate на стрічці або для груп установу Setup (Setups, Stock, Origin, Tools).
+- Клавіатурне скорочення для Paths і Deviate або для команд групи установу Setup (Setup, Stock, Origin, Tools).
 - Вибрати все (Cmd+A або Ctrl+A) поза текстовим полем.
 - У типовій схемі миші: панорамування перетягуванням із Ctrl, Shift або Alt чи самою лише середньою кнопкою. В інших схемах це є.
 - Escape або Enter у редакторі верстата та редакторі форми інструмента. Обидва містять чернетку, яку ви вводите, тому жодна клавіша не застосовує й не відкидає її: скористайтеся **Apply**, **Revert to mounted** або кнопкою закриття.
@@ -160,4 +162,4 @@ Enter ніколи не відповідає на запит, який вима�
 
 ---
 
-**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=uk&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Запропонувати зміну:** [виправити переклад](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28uk%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c) або [виправити англійський текст](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fgetting-started%2Fkeyboard-and-mouse.md%20%28uk%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fgetting-started%2Fkeyboard-and-mouse.md&language=uk&commit=c39e07785e426121553c175251da5c02a643dd0c).

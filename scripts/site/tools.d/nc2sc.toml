@@ -1,9 +1,11 @@
-# External tool entry; owner request CamCraftLabs#994.
+# External tool entry; owner request CamCraftLabs#994. People know it as nc2sc (CamCraftLabs#1258).
 [[tool]]
 id = "nc2sc"
-row = "G-code to SolidCraft"
-label = "G-code to SolidCraft"
+row = "nc2sc"
+label = "nc2sc"
+title = "G-code to SolidCraft"
 group = "check"
+menu = "program"
 web = true
 url = "https://mkinney.github.io/nc2sc/"
 description = "Simulate G-code and reconstruct a SolidCraft model; independent of Tangency Labs."

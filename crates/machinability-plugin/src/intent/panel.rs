@@ -44,12 +44,31 @@ pub fn line(i: &Intent) -> String {
             .to_string(),
         );
     }
+    if let Some(q) = i.square_fit {
+        parts.push(
+            t(if q {
+                "intent.square_fit"
+            } else {
+                "intent.no_square_fit"
+            })
+            .to_string(),
+        );
+    }
     tf("intent.rated", &[("intent", &parts.join(", "))])
 }
 
 /// The panel's sentence of a rating: the design's intent, or that it keeps none.
 pub fn sentence(design: Option<&Intent>) -> String {
     design.map_or_else(|| t("intent.none").to_string(), line)
+}
+
+/// The dialog's word for a yes or no that may be left out.
+fn word(v: Option<bool>) -> &'static str {
+    match v {
+        Some(true) => "yes",
+        Some(false) => "no",
+        None => "",
+    }
 }
 
 /// The `set-intent` dialog values of intent `i`: a field it leaves out is empty or 0 (keep).
@@ -60,7 +79,7 @@ fn values(i: &Intent) -> Value {
            "finish_ra": i.finish_ra.unwrap_or(0.0),
            "tool_min_diameter": i.tool_min_diameter.unwrap_or(0.0),
            "stock_x": x, "stock_y": y, "stock_z": z,
-           "hardened": match i.hardened { Some(true) => "yes", Some(false) => "no", None => "" },
+           "hardened": word(i.hardened), "square_fit": word(i.square_fit),
            "remove": ""})
 }
 
@@ -90,6 +109,8 @@ pub fn dialog(design: Option<&Intent>, saved: &Value) -> Value {
         tool_min_diameter: Some(2.0 * s.tool_min_radius),
         stock: s.stock,
         hardened: Some(s.hardened),
+        // The settings say nothing about it.
+        square_fit: None,
     })
 }
 

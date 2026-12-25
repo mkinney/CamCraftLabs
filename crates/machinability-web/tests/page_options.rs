@@ -304,3 +304,27 @@ fn the_example_part_gives_a_score_with_the_page_defaults() {
         .count();
     assert_eq!(undercuts, 10);
 }
+
+/// CamCraftLabs#1296: the page's answer has another way to make the part, in sentences, and takes
+/// the machines that are there and a first try; a part that is right to mill has none.
+#[test]
+fn the_page_says_another_way_to_make_the_part() {
+    let ways = |name: &str, options: &str| -> Vec<String> {
+        let a = answer(&part(name), options);
+        assert_eq!(a["ok"], true, "{a}");
+        assert_eq!(a["other_ways"]["heading"], "Another way to make it");
+        let list = a["other_ways"]["ways"].as_array().expect("ways");
+        let text = |w: &Value| format!("{} {}", w["what"], w["rest"]);
+        list.iter().map(text).collect()
+    };
+    let leaf = ways("../other-ways/hinge_leaf", "");
+    assert_eq!(leaf.len(), 1, "{leaf:?}");
+    assert!(leaf[0].contains("3.0 x 40.0 x 84.8 mm") && leaf[0].contains("springs back"));
+    let own = r#"{"own":["lathe"],"prototype":true}"#;
+    let own = ways("../other-ways/hinge_leaf", own);
+    assert!(own[0].contains("a shop can do it"), "{own:?}");
+    assert!(ways("clean", "").is_empty());
+    let bad = answer(&part("clean"), r#"{"own":["anvil"]}"#);
+    let error = bad["error"].as_str().unwrap_or_default();
+    assert!(error.contains("'anvil'"), "{bad}");
+}

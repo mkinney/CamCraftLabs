@@ -15,6 +15,7 @@
   "status.jaws": "Bacuri {kind} desenate pe {side}, acoperă fețele {faces}; prindere {height} mm înălțime, {length} mm lungime.",
   "status.no_faces": "SolidCraft nu a găsit nicio față din acest rând; locurile din rând le numesc.",
   "status.no_fix": "Fără remediere automată pentru observația aleasă ({reason}); modificările sugerate sunt deasupra listei de observații.",
+  "status.not_drawn": "Nu au fost desenate, proiectul a rămas cum era. {problem} {todo}",
   "status.not_fixed": "Neremediat, proiectul a rămas cum era. {problem} {todo}",
   "status.not_rated": "Neevaluat: evaluarea nu s-a terminat.",
   "status.not_rated_yet": "Acest proiect nu este încă evaluat: apăsați Evaluează din nou în partea de sus a acestui panou.",

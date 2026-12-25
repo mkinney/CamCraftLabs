@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1296 test part 'neck_blocks': two blocks in one piece, joined by a thin neck. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 30, "corner": [0, 0, 0], "name": "Block A"}},
+    {"command": "solid.box", "params": {"length": 50, "width": 8, "height": 8, "corner": [40, 16, 11], "name": "Neck", "operation": "join"}},
+    {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 30, "corner": [90, 0, 0], "name": "Block B", "operation": "join"}}
+  ]
+}

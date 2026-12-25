@@ -49,7 +49,7 @@
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.fix": "내부 반경을 늘리거나, 코너의 깊이를 줄이십시오.",
   "machinability.rule.MACH-DEEP-RADIUS.suggestions.bd4d1080.trade_off": "형상이 바뀝니다.",
   "machinability.rule.MACH-DEEP-RADIUS.title": "큰 깊이에서의 작은 내부 반경",
-  "machinability.rule.MACH-DEEP-RADIUS.why": "이 반경에 맞는 공구의 직경은 반경의 두 배이고, 전체 깊이까지 닿아야 합니다. 유효장이 직경의 약 4배를 넘으면 엔드밀이 휘고 채터가 생깁니다.",
+  "machinability.rule.MACH-DEEP-RADIUS.why": "공구는 전체 깊이까지 닿아야 하고, 수직 코너에서는 공구 직경이 반경의 두 배를 넘을 수 없습니다. 유효장이 직경의 약 4배를 넘으면 엔드밀이 휘고 채터가 생깁니다.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.fix": "구배가 필요 없으면(성형이나 주조가 아니라 절삭 가공하는 파트), 벽을 구배 없이 공구축과 나란하게 만드십시오.",
   "machinability.rule.MACH-DRAFT.suggestions.b040a50a.trade_off": "설계가 바뀝니다. 그러면 일반 엔드밀로 벽을 절삭합니다.",
   "machinability.rule.MACH-DRAFT.suggestions.f2595566.fix": "지적 사항에 나온 공구 방향에서, 한쪽당 각도가 구배 각도와 같은 테이퍼 엔드밀로 구배 벽을 절삭하십시오.",

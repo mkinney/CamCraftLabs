@@ -8,7 +8,9 @@ use super::{
 };
 use crate::analysis::Analysis;
 use crate::brep::Brep;
+use crate::fix::{Pick, SHARP_CORNER};
 use crate::geom::{Mesh, V, add, scale, sub};
+use crate::relief;
 use crate::settings::Settings;
 use crate::text::{f2, tr};
 use serde::Serialize;
@@ -73,6 +75,7 @@ pub fn plan(
             return Err(tr!("fix.chamfer.by_feature"));
         }
         Action::Widen => return crate::slotfix::widen(brep, a, mesh, number, s),
+        Action::RelieveDiagonal | Action::RelieveSide => return relief(brep, a, number, action, s),
         _ => {}
     }
     let h = hole(brep, a, mesh, number)?;
@@ -164,9 +167,40 @@ pub fn plan(
             e.near = r.max(new_r) + 0.5;
             e.text = tr!("fix.size.done", d = f2(h.d), to = f2(new_d));
         }
-        Action::GrowRadius | Action::Chamfer | Action::Widen => {}
+        _ => {}
     }
     Ok(e)
+}
+
+/// The corner relief of finding `number` alone, in a design of one body (CamCraftLabs#1285;
+/// relief.rs plans several corners and bodies at once).
+fn relief(
+    brep: &Brep,
+    a: &Analysis,
+    number: usize,
+    action: Action,
+    s: &Settings,
+) -> Result<Edit, String> {
+    let shape = action.relief().ok_or_else(|| tr!("fix.no_faces"))?;
+    let o = relief::Options::new(shape);
+    let mut plan = relief::plan(brep, a, &Pick::Numbers(vec![number]), &o, s)?;
+    let Some(r) = plan.reliefs.pop() else {
+        let why = plan.left.pop().map(|l| l.why);
+        return Err(why.unwrap_or_else(|| tr!("fix.no_edge", n = number)));
+    };
+    Ok(Edit {
+        action,
+        number,
+        rule: SHARP_CORNER.into(),
+        gone_rule: SHARP_CORNER.into(),
+        at: r.at,
+        axis: None,
+        near: 0.01,
+        commands: vec![relief::command(&r, None)],
+        volume_change: -r.removed,
+        volume_most: None,
+        text: relief::words(&r),
+    })
 }
 
 /// The edit of a [`Round`] once the plugin knows the Fillet feature that made it.

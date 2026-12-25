@@ -4,6 +4,7 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
+use super::relieve::{Of, relieve};
 use super::{
     bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, stored,
     token,
@@ -47,6 +48,29 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
     crate::saved::button(&row, like, saved)
         .map(Some)
         .map_err(|e| invalid("row", e))
+}
+
+/// The findings a panel button takes ([`clicked`]), or the reply of a refusal that the panel
+/// already shows.
+pub(super) fn row_pick(params: &Value, like: bool) -> Result<Result<Pick, Value>, PluginError> {
+    Ok(match clicked(params, like)? {
+        Some(Button::Take(pick)) => Ok(pick),
+        // The rating is of another shape: nothing is changed, and the panel says so.
+        None => Err(refuse(crate::rated::stale_refusal(), t("error.stale_row"))?),
+        Some(Button::Refuse(text)) => {
+            let reply = json!({"applied": false, "corners": 0, "status": text});
+            Err(refuse(reply, &text)?)
+        }
+    })
+}
+
+/// The `model.faces` replies of `bodies`; best effort, as in a rating.
+pub(super) fn model_faces(bodies: &[String]) -> Vec<Value> {
+    bodies
+        .iter()
+        .take(crate::MAX_NAMED_BODIES)
+        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
+        .collect()
 }
 
 /// A fix that applies nothing: the panel says why, and the call succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
@@ -110,17 +134,9 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     let (s, used, design) = super::intent::settings(&options::merged(&saved, params))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like } => match clicked(params, *like)? {
-            // The rating is of another shape: nothing is changed, and the panel says so.
-            None => {
-                let reply = refuse(crate::rated::stale_refusal(), t("error.stale_row"))?;
-                return Ok(Ready::Refused(reply));
-            }
-            Some(Button::Refuse(text)) => {
-                let reply = json!({"applied": false, "corners": 0, "status": text});
-                return Ok(Ready::Refused(refuse(reply, &text)?));
-            }
-            Some(Button::Take(pick)) => pick,
+        FixFrom::Row { like } => match row_pick(params, *like)? {
+            Ok(pick) => pick,
+            Err(reply) => return Ok(Ready::Refused(reply)),
         },
         FixFrom::All => Pick::All,
     };
@@ -200,12 +216,8 @@ fn checked(p: &Prepared) -> Result<(Outcome, crate::Rated), PluginError> {
     let after = export(crate::fix::FIXED_FILE, &p.all, &p.bodies)?;
     let outcome = crate::fix::check(&p.plan, &after, &p.s).map_err(PluginError::Unsupported)?;
     control::progress(0.75, t("progress.rating_again"));
-    let model_faces: Vec<Value> = p
-        .bodies
-        .iter()
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
-        .collect();
-    let rated = crate::rate_within(&after, &p.s, &p.bodies, &model_faces, Some(memory()))
+    let faces = model_faces(&p.bodies);
+    let rated = crate::rate_within(&after, &p.s, &p.bodies, &faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     Ok((outcome, rated))
 }
@@ -221,6 +233,14 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         err,
         changed: false,
     };
+    // A shape other than the round is a corner relief (CamCraftLabs#1285).
+    let shape = match from {
+        FixFrom::Params => crate::relieve::options(params, None),
+        _ => Ok(None),
+    };
+    if let Some(o) = shape.map_err(|e| unchanged(invalid("shape", e)))? {
+        return relieve(params, Of::Fix(from), o);
+    }
     let mut p = match prepare(params, &from).map_err(unchanged)? {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
@@ -241,7 +261,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // On the part's body alone, as its test: a fixture may share the corner's edge (onbody.rs).
     let fillet = crate::fix::fillet(&p.plan.targets, radius, &p.bodies[0]);
     let made = run("solid.fillet", &fillet)?;
-    let (outcome, mut rated) = match checked(&p) {
+    let (outcome, rated) = match checked(&p) {
         Ok(done) => done,
         Err(e @ PluginError::Cancelled) => return Err(e.into()),
         Err(e) => {
@@ -252,19 +272,32 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     let Prepared {
         used, design, left, ..
     } = p;
+    let text = crate::partial::status(&outcome, &left);
+    let reply = crate::partial::reply(&outcome, &left);
+    Ok(show_fixed(rated, used, design.as_ref(), reply, &text)?)
+}
+
+/// Keeps and shows the rating of the fixed design with the status `text`, and completes the fix's
+/// `reply` with it.
+pub(super) fn show_fixed(
+    mut rated: crate::Rated,
+    used: Value,
+    design: Option<&crate::intent::Intent>,
+    mut reply: Value,
+    text: &str,
+) -> Result<Value, PluginError> {
     // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
     crate::requirement::add(&mut rated, requirement.as_deref());
-    crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
-    let text = crate::partial::status(&outcome, &left);
+    crate::intent::add(&mut rated, used, design); // under the score (#396)
     let now = token()?;
     super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
     let saved = crate::list::Saved {
         model: rated.model,
         view: Default::default(),
         chosen: None,
-        status: text.clone(),
+        status: text.to_string(),
     };
     keep(&now, &saved)?;
     draw(&saved)?;
@@ -273,11 +306,9 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // The panel now shows the rating of the fixed design, so it is stored with the fixed
     // design's shape; the token SolidCraft gives the design when it commits this call is not
     // known yet, so only the design is stored and `changed` compares the shape (rated.rs).
-    remember(&crate::rated::design_only(&now), &text)?;
-    let status = text;
-    let mut reply = crate::partial::reply(&outcome, &left);
+    remember(&crate::rated::design_only(&now), text)?;
     reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
-    say(log::Level::Info, &format!("machinability: {status}"));
+    say(log::Level::Info, &format!("machinability: {text}"));
     Ok(reply)
 }

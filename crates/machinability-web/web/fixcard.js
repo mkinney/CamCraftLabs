@@ -20,6 +20,19 @@ export function outcomeBox() {
   return box;
 }
 
+// The fixes of a card that the page does not make, as text (list.js `fixTexts`): the SolidCraft
+// plugin makes them as undoable edits. `rounds`: the page has a round button for this card.
+export function fixTextBox(texts, rounds) {
+  const box = el("div", "fix-text");
+  const ul = el("ul", "fix");
+  for (const t of texts) ul.append(el("li", "", t));
+  const here = rounds
+    ? "The page only rounds sharp inside corners; relieve them in SolidCraft or with the command line."
+    : "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD.";
+  box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"), ul, el("p", "", here));
+  return box;
+}
+
 // Shows `box`, scrolls it into the window and focuses it.
 export function reveal(box) {
   box.hidden = false;

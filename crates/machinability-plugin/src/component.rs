@@ -4,7 +4,7 @@
 //! `fix-<action>` (CamCraftLabs#312), `set-intent`, `intent` (#395), `intent-edit` (#396) and
 //! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`:
-//! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
+//! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`, `relieve.rs`), list and log clicks
 //! (`clicks.rs`), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -185,7 +185,13 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
         shown(&now)?;
         "rated"
     } else {
-        status(&failure::fix_status(&plain))?;
+        // The words of the status: a fix that did not run, or jaws not drawn (#1273).
+        let line = if entry == crate::jaws::ENTRY {
+            failure::jaws_status(&plain)
+        } else {
+            failure::fix_status(&plain)
+        };
+        status(&line)?;
         "applied"
     };
     ui::show_panel(PANEL, true)?;
@@ -323,7 +329,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let result = match entry.as_str() {
             "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
-            crate::jaws::ENTRY => show_jaws::show(&p).map_err(FixFailed::from),
+            crate::jaws::ENTRY => show_jaws::show(&p),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
@@ -348,8 +354,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // panel (CamCraftLabs#315); every other failure fails the call as before. Export report
         // rates first, so its failure is a rating's (clicks::rating_of).
         let rating = clicks::rating_of(&entry);
-        // Show jaws (CamCraftLabs#1085) is a panel button like the fixes: a press that fails
-        // ends without error and the panel says why (CamCraftLabs#315).
+        // Show jaws (#1085) is a panel button like the fixes: a press that refuses before the
+        // first drawing command ends without error and the panel says why (#1273, #315); a
+        // failure while the jaws are drawn fails the call, so SolidCraft takes them back.
         let shown = options::is_panel_event(&p)
             && (logged(rating) || rating == crate::jaws::ENTRY)
             && !matches!(
@@ -382,6 +389,7 @@ mod clicks;
 mod intent;
 mod limits;
 mod panel;
+mod relieve;
 mod requirement;
 mod show_jaws;
 mod tapped;

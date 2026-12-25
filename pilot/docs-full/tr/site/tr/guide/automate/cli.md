@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Dosya | İçerik |
 |---|---|
 | `setup.json` | manifest, iş parçası sıfır noktasının orijini ve kutu veya silindir için analitik ham parça |
-| `tools.json` | operasyonların aletleri: kesici, sap ve takım tutucu |
+| `tools.json` | operasyonların aletleri: tür, kesici, sap ve takım tutucu ile matkabın tam uç açısı (`tip_angle_deg`) |
 | `part.stl` | bağlamanın tuttuğu yöne döndürülmüş parça |
 | `stock.stl` | eksenlere paralel bir kutu veya dik duran bir silindir olmadığında ham parça |
 | `workholding/NN.stl` | bağlamanın bağlama aparatları ve tezgah tablası |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Planın Z yükseklikleri dahil tüm uzunluklar, bağlama koordinat sisteminde milimetre cinsindendir. Program koordinatı, bağlama koordinatından iş parçası sıfır noktasının orijini çıkarılarak elde edilir.
 
-İş gerçek durumu ifade edemediğinde `sim-job` hiçbir şey yazmaz ve nedenini belirtir: eskimiş veya eksik bir takım yolu, ham parçanın veya parçanın olmaması, önceki bir bağlamanın bıraktığı ham parça, parmak, küresel veya köşe radyüslü freze dışında bir alet, torna, sac, tel, eğik veya döner eksen operasyonu, post edilmiş bir dizi ya da döndürülmüş veya ters çevrilmiş bir iş parçası sıfır noktası. Bir iş, geometriyi ve yolları belirtir. Programda çarpışma olmadığının kanıtı değildir.
+İş gerçek durumu ifade edemediğinde `sim-job` hiçbir şey yazmaz ve nedenini belirtir: eskimiş veya eksik bir takım yolu, ham parçanın veya parçanın olmaması, önceki bir bağlamanın bıraktığı ham parça, düz parmak freze, bilye frezesi, köşe radyüslü freze veya sivri uçlu matkap dışında bir alet (punta matkabı, düz tabanlı matkap, kılavuz ve diğer delik aletleri reddedilir), torna, sac, tel, eğik veya döner eksen operasyonu, post edilmiş bir dizi ya da döndürülmüş veya ters çevrilmiş bir iş parçası sıfır noktası. Bir iş, geometriyi ve yolları belirtir. Programda çarpışma olmadığının kanıtı değildir.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` her bağımsız değişkeni ayrı bir satıra yazdırır.) `importTools`; `"add"`, `"update"` veya `"replace"` modunu, isteğe bağlı `holders`, isteğe bağlı `format` (`"auto"`, `"camtools"`, `"pathpilot"` veya `"hurco"`) ve isteğe bağlı `units` (`"mm"` veya `"inch"`) alır. `exportTools` de isteğe bağlı `format` ve `units` alır (veya yol uzantısından PathPilot `.csv` ve Hurco `.TCM` biçimlerini algılar). Sonucunda `warnings` bulunur: Hurco `.TCM` dosyasında gauge uzunluğu dışarıda bırakılan her alet. Bir kütüphaneyi değiştirmeden önce [Aletler ve alet kütüphaneleri](@/guide/set-up/tools.md) sayfasını okuyun. Bu sayfa desteklenen biçimleri, alet numaralarını ve içe aktarma retlerini açıklar. Mevcut kütüphaneyi saklamanız gerekiyorsa değiştirmeden önce bir kopyasını dışa aktarın.
+(`cam.log` her bağımsız değişkeni ayrı bir satıra yazdırır.) `importTools`; `"add"`, `"update"` veya `"replace"` modunu, isteğe bağlı `holders`, isteğe bağlı `format` (`"auto"`, `"camtools"`, `"pathpilot"` veya `"hurco"`) ve isteğe bağlı `units` (`"mm"` veya `"inch"`) alır. `exportTools` de isteğe bağlı `format` ve `units` alır (veya yol uzantısından PathPilot `.csv` ve Hurco `.TCM` biçimlerini algılar). Hurco `.TCM` dışa aktarımı, takım tutucusunda gauge uzunluğu belirtilmemiş bir aleti reddeder (böyle bir aleti `.camtools` biçiminde dışa aktarın). Bir kütüphaneyi değiştirmeden önce [Aletler ve alet kütüphaneleri](@/guide/set-up/tools.md) sayfasını okuyun. Bu sayfa desteklenen biçimleri, alet numaralarını ve içe aktarma retlerini açıklar. Mevcut kütüphaneyi saklamanız gerekiyorsa değiştirmeden önce bir kopyasını dışa aktarın.
 
 Bir proje için takım yolu oluşturun ve post işlemi yapın (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ Yol verilmeden `cam.save()`, `cam.load` ile açılan dosyanın üzerine kaydeder
 | 3 | yalnızca `--ui`: çalışan hiçbir pencere yanıt vermedi (veya bağlantı dosyaları eskimiş ya da doğrulanmamış); hiçbir şey çalıştırılmadı | canlı pencere hattı |
 | 4 | yalnızca `--ui`: pencere başka bir çağrıyla meşgul; hiçbir şey çalıştırılmadı | canlı pencere hattı |
 
-Ret mesajları stderr'e yazdırılır ve reddedilen bir post işlemi hiçbir dosya yazmaz.
+Ret mesajları stderr'e yazdırılır ve reddedilen bir post işlemi hiçbir dosya yazmaz. Post işlemini program denetim kapısı veya bir uyarı reddettiğinde stdout'a ayrıca tek bir JSON satırı yazılır: `reason` (stderr'deki metin) ve `findings`. Her bulguda, `verify` aracının verdiği şekilde `op`, `move`, `kind`, `message` ve `blocks_post` bulunur; denetim kapısının bulduğu bir sorunda ayrıca `gate_kind` bulunur. Post betiğinden gelen bir metinde `kind` değeri `null` olur. Aşağıdakiler gibi yalnızca metinden oluşan bir ret, JSON yazdırmaz.
+
+`-o` kullanıldığında `process` komutunun JSON yanıtında `post_findings` bulunur: yazılan postun, hiçbir şeyi engellemeyen uyarıları. Bir iş betiğinde `cam.post` bunları `findings` olarak döndürür; reddedilen bir `cam.post` çağrısının hatasında da `findings` bulunur.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` ve her `--fixture`, programın ilk iş parçası sıfır noktasının koordinat sisteminde, mm cinsinden bir `x0,y0,z0,x1,y1,z1` kutusu alır. `--tools` her alet numarasını mm cinsinden çapıyla eşleştirir; isteğe bağlı sözcükler `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` ve `holder=<diameter>x<length>` kullanılabilir, örneğin `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Mil denetimi, mil dururken (başlangıçtan beri `M3` veya `M4` olmaması, bir `M5` veya bir alet değişimi) ham parçayı kesen her ilerleme, yay veya döngü hareketini başarısız sayar; `probe`, ham parçadan malzeme kaldırmayan dokunmalı bir tarama sistemini işaretler ve o aleti bu denetimden muaf tutar. Mil dururken, malzemeye yaklaşık iki ham parça hücresi kadar mesafe içinde, ham parça ızgarasının gösterebileceği bir kesim yapmadan ilerleyen bir hareket, değerlendirilmedi olarak belirtilir. `--wcs G54=x,y,z` bir iş parçası sıfır noktasının tezgah konumunu verir; G54 ile G59 arasındaki her sıfır noktası için bir tane kullanılır. Hiçbir `--wcs` tarafından verilmeyen bir sıfır noktasının tezgah konumuna ihtiyaç duyan denetim, değerlendirilmedi olarak belirtilir. `--cell <mm>` ham parça ızgarasının hücresini ayarlar; bu olmadan hücre en küçük aletten belirlenir. `--passive-m 10,11` (veya `M10,M11`), sıkma tertibatı veya kapı gibi hiçbir ekseni hareket ettirmeyen tezgah M kodlarını belirtir: her biri korunur ve hiçbir şeyi hareket ettirmez. Okuyucunun zaten bildiği bir kod (M0 ile M9 arası, M30, M88, M89) ile M98 veya M99 reddedilir.
+`--stock` ve her `--fixture`, programın ilk iş parçası sıfır noktasının koordinat sisteminde, mm cinsinden bir `x0,y0,z0,x1,y1,z1` kutusu alır. `--tools` her alet numarasını mm cinsinden çapıyla eşleştirir; isteğe bağlı sözcükler `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` ve `holder=<diameter>x<length>` kullanılabilir, örneğin `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Mil denetimi, mil dururken (başlangıçtan beri `M3` veya `M4` olmaması, bir `M5` veya bir alet değişimi) ham parçayı kesen her ilerleme, yay veya döngü hareketini başarısız sayar; `--dialect haas` ile, devri sıfırdan büyük olan bir `G84` kılavuz çekme döngüsü mili kendisi başlatır, bu nedenle döngünün hareketleri mili döndürür ve döngüden sonra mil yeniden durur (`S` sözcüğü olmayan veya `S0` içeren bir `G84` ve bir `G74` ise yine mil dururken yapılan kesim sayılır); `probe`, ham parçadan malzeme kaldırmayan dokunmalı bir tarama sistemini işaretler ve o aleti bu denetimden muaf tutar. Mil dururken, malzemeye yaklaşık iki ham parça hücresi kadar mesafe içinde, ham parça ızgarasının gösterebileceği bir kesim yapmadan ilerleyen bir hareket, değerlendirilmedi olarak belirtilir. `--wcs G54=x,y,z` bir iş parçası sıfır noktasının tezgah konumunu verir; G54 ile G59 arasındaki her sıfır noktası için bir tane kullanılır. Hiçbir `--wcs` tarafından verilmeyen bir sıfır noktasının tezgah konumuna ihtiyaç duyan denetim, değerlendirilmedi olarak belirtilir. `--cell <mm>` ham parça ızgarasının hücresini ayarlar; bu olmadan hücre en küçük aletten belirlenir. `--passive-m 10,11` (veya `M10,M11`), sıkma tertibatı veya kapı gibi hiçbir ekseni hareket ettirmeyen tezgah M kodlarını belirtir: her biri korunur ve hiçbir şeyi hareket ettirmez. Okuyucunun zaten bildiği bir kod (M0 ile M9 arası, M30, M88, M89) ile M98 veya M99 reddedilir.
+
+**Düz dalmalar.** `entry` denetimi, ham parçanın içine doğru aşağı yönde yapılan her düz ilerleme hareketini okur. Aletin merkezinde kesici ağız yoksa veya delik, aletin kesici ağız boyundan daha derinse denetim, NC satırını belirterek başarısız olur. Aleti `--tools` içinde `center-cut` veya `no-center-cut` ile ve ayrıca `flute=` ile tanımlayın, örneğin `T1=10:flute=20:no-center-cut`; bir `ball` aleti için sözcük gerekmez. Bunları belirtmeyen bir aletle yapılan dalma, değerlendirilmedi olarak belirtilir. Ham parça ızgarasının boşluktan ayırt edemediği ince bir taban, kenar veya cidardaki dalma da, alet bu dalmayı yapamayacaksa aynı şekilde belirtilir; daha küçük bir `--cell` daha ayrıntılı okur. İndekslenmiş bir A konumundaki dalma veya böyle bir konumda yapılan kesimden sonraki dalma da değerlendirilmez.
+
+Aşağı yönde yapılan, düz olmayan bir ilerleme hareketi yalnızca tek bir durumda okunur: hareket yatayla 30 dereceden daha dik bir açı yapar ve aleti `no-center-cut` sözcüğünü belirtir veya iki sözcükten hiçbirini belirtmez. Bu, böyle bir alet için rampa değildir; düz dalma da değildir. Malzemeye girdiği veya malzemeye ham parça ızgarasının ayırt edemeyeceği kadar yakın olduğu yerde, NC satırı verilerek değerlendirilmedi olarak belirtilir. Birkaç derecelik bir rampa ve bir G2 veya G3 helisi okunmaz; denetimin PASS satırı bunu bildirir.
+
+Denetim, Z boyunca yapılan bir ilerleme hareketinin başladığı konumu bilmelidir: X, Y ve Z. `--start` verilmediğinde ilk hareketten önce ve `--wcs` verilmemiş bir iş parçası sıfır noktasında G28, G30 veya G53 hareketinden sonra bu üçünden hiçbirini bilmez. Bir eksen, G90 modunda onu belirten bir G0 veya G1 satırından sonra yeniden bilinir; konum ise üç eksen de bilindiğinde bilinir. Bundan önce Z boyunca yapılan bir ilerleme hareketi, NC satırı verilerek değerlendirilmedi olarak belirtilir; `--wcs` ve `--start` verin veya dalmadan önce X, Y ve Z değerlerini hızlı hareketlerde belirtin. Malzemeye düz ilerleyen dokunmalı bir tarama sistemi (`probe`) de değerlendirilmedi olarak belirtilir ve `center-cut` veya `flute=` sözcüğünü gerektirmez.
+
+### Bir simülasyon işine göre denetleme
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+`--job` kullanıldığında ham parça, aletler, bağlama aparatları ve iş parçası sıfır noktası tek bir bağlamanın simülasyon işinden gelir; bu nedenle `--stock`, `--tools` ve `--fixture` reddedilir. `--job`, `.cc` veya `.camproj` projesinin kendisini de alır; projede birden fazla bağlama varsa `--setup` ile birlikte kullanılır: `camcraft-sim` ile aynı klasördeki `camcraft-cli`, işi geçici bir klasöre yazar ve bu klasör silinir.
+
+Denetim, işinkinden başka bir iş parçası sıfır noktası ya da `G10`, `G52` veya `G92` kullanan bir programı reddeder. İşin kesin olarak belirtmediği şeyleri değerlendirmez ve bunu bildirir: ağ olarak verilen bir ham parça, takım tutucusu eksiksiz tanımlanmamış bir alet ve bağlama aparatı olmayan ya da bağlama aparatı listesi eksik olan bir iş (bağlama aparatı modeli olmayan bir tezgah tablası böyle bir listedir). Ağı kapalı olmayan bir bağlama aparatı, sınır kutusu olarak değerlendirilir.
+
+Matkabın kesimi, hazır döngüsünün her gagalamalı delik delme adımında uç konisiyle yapılır. Düz yukarı giden bir hızlı hareket, matkabı bu koniyle okur; bu nedenle delikten geri çıkış engelsizdir. Diğer her hızlı hareket, matkabı ucuna kadar tam çapıyla okur; bu nedenle matkap ucunun değmeyeceği malzemeyi bildirebilir, örneğin delinmiş bir deliğe hızlı hareketle geri inerken. Mil dururken delinmiş bir deliğe yalnızca dokunma durumu değerlendirilmez. `tools.json` içinde türü belirtilmemiş bir alet, düz parmak freze, bilye frezesi veya köşe radyüslü freze olarak değerlendirilir ve bir not bu aleti adıyla belirtir.
+
+`entry` denetimi bir iş üzerinde de çalışır. İşteki bir matkap, merkezinde kesim yapar. İş, başka türden bir alet için bunu belirtmez; bu nedenle o aletin malzemeye düz dalması, değerlendirilmedi olarak belirtilir.
+
+Denetimin geçmesi, programın işin planlanan takım yollarıyla eşleştiği veya parçaya zarar vermediği anlamına **gelmez**: bunların hiçbiri karşılaştırılmaz.
 
 Bir CLFile için eski arayüzsüz ham parça simülasyonu artık `camcraft-sim cl` komutudur. `camcraft-sim cl --help` ve `camcraft-sim check --help` her birinin seçeneklerini yazdırır.
 
@@ -285,4 +311,4 @@ Bir CLFile için eski arayüzsüz ham parça simülasyonu artık `camcraft-sim c
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

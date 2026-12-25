@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#1296 test part 'block_with_boss': the look-alike of a turned part: a square block with a round boss and a bore. Our own design.",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 60, "width": 60, "height": 15, "corner": [-30, -30, 0], "name": "Block"}},
+    {"command": "solid.cylinder", "params": {"diameter": 30, "height": 15, "base": [0, 0, 15], "name": "Boss", "operation": "join"}},
+    {"command": "solid.cylinder", "params": {"diameter": 12, "height": 32, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}}
+  ]
+}

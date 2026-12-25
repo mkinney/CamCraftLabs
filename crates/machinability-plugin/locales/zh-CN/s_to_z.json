@@ -15,6 +15,7 @@
   "status.jaws": "{kind} 钳口绘在 {side}，覆盖面 {faces}；夹持 {height} mm 高、{length} mm 长。",
   "status.no_faces": "SolidCraft 未找到此行的任何面；该行的各处位置列出了这些面的名称。",
   "status.no_fix": "所选检查发现没有自动修正措施（{reason}）；其建议的更改位于检查发现列表上方。",
+  "status.not_drawn": "未绘制，设计保持原样。{problem} {todo}",
   "status.not_fixed": "未修正，设计保持原样。{problem} {todo}",
   "status.not_rated": "未评级：评级未完成。",
   "status.not_rated_yet": "此设计尚未评级：请按此面板顶部的“重新评级”。",

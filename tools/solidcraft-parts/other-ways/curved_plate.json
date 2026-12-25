@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1296 test part 'curved_plate': a plate of 5 mm curved over its whole length, inside radius 195 mm, 30 degrees, 120 mm wide. It is rolled, not bent in a vise. Our own design.",
+  "commands": [
+    {"command": "solid.cylinder", "params": {"diameter": 400, "height": 120, "base": [0, 0, 0], "name": "Round"}},
+    {"command": "solid.cylinder", "params": {"diameter": 390, "height": 122, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Slice"}},
+    {"command": "sketch.line", "params": {"points": [[0, 0], [386.3703, -103.5276], [386.3703, 103.5276]], "closed": true}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 120, "operation": "intersect", "name": "Slice"}}
+  ]
+}

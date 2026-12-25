@@ -4,6 +4,8 @@
 use crate::apply::{apply_file, is_design};
 use crate::fix::{Pick, SHARP_CORNER};
 use crate::mcp::settings_from;
+use crate::relief::{Options, ROUND, Shape};
+use crate::relief_apply::relieve_file;
 use crate::text::{t, tr};
 use serde_json::{Value, json};
 
@@ -15,6 +17,8 @@ pub fn apply_fix_def(mut d: Value) -> Value {
     p["rule"] =
         json!({ "type": "string", "enum": [SHARP_CORNER], "description": t("mcp.apply_fix.rule") });
     p["radius"] = json!({ "type": "number", "description": t("mcp.apply_fix.radius") });
+    p["shape"] = json!({ "type": "string", "enum": [ROUND, Shape::Diagonal.id(), Shape::Side.id()], "description": t("mcp.apply_fix.shape") });
+    p["wall"] = json!({ "type": "string", "description": t("mcp.apply_fix.wall") });
     p["findings"] = json!({ "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": t("mcp.apply_fix.findings") });
     p["like"] = json!({ "type": "integer", "minimum": 1, "description": t("mcp.apply_fix.like") });
     p["out"] = json!({ "type": "string", "description": t("mcp.apply_fix.out") });
@@ -72,11 +76,16 @@ pub fn apply_fix(args: &Value) -> Result<String, String> {
             format!("{stem}.sc")
         })
     });
-    let done = apply_file(&path, &s, &rule, &pick, radius, save.is_some())?;
+    let (shape, wall) = (text(args, "shape"), text(args, "wall"));
+    let relief = Options::parse(shape.as_deref(), wall.as_deref(), radius)?;
+    let done = match relief.filter(|_| rule == SHARP_CORNER) {
+        Some(o) => relieve_file(&path, &s, &pick, &o, save.is_some())?,
+        None => apply_file(&path, &s, &rule, &pick, radius, save.is_some())?,
+    };
     std::fs::write(&out, &done.step).map_err(|e| format!("{out}: {e}"))?;
     if let (Some(p), Some(bytes)) = (&save, &done.design) {
         std::fs::write(p, bytes).map_err(|e| format!("{p}: {e}"))?;
     }
-    let v = json!({ "out": out, "save": save, "outcome": done.outcome, "script": done.script });
+    let v = json!({ "out": out, "save": save, "outcome": done.outcome, "left": done.left, "script": done.script });
     serde_json::to_string_pretty(&v).map_err(|e| tr!("mcp.error.result", error = e))
 }

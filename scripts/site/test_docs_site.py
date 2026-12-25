@@ -20,6 +20,7 @@ import build_site as bs  # noqa: E402
 import check_site as cs  # noqa: E402
 import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
+import docs_report as dr  # noqa: E402
 import docs_site as ds  # noqa: E402
 import home  # noqa: E402
 import sitelib as sl  # noqa: E402
@@ -202,14 +203,16 @@ class PilotSiteTests(unittest.TestCase):
                 self.assertIn(f"docs/index.html: {what}", cs.check(self.out))
 
     def test_the_front_page_links_the_docs(self):
-        html = home.render([], {}, {}, {}, [("de", "Deutsch")], "owner/labs", COMMIT)
-        self.assertIn('<a class="tool" href="docs/">Translated docs</a>', html)
+        html = home.render([], {}, {}, {}, home.Docs(3, [("de", "Deutsch")]), "owner/labs", COMMIT)
+        self.assertIn('<a class="tool" href="docs/guide/">The CamCraft guide in 3 languages</a>', html)
+        self.assertIn('<a href="docs/">All translated docs</a>', html)
 
 
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."
 
 
 DE_FOOTER = "**Vorschlag:** [die Übersetzung]({t}) oder [den englischen Text]({c})."
+DE_NOTICE = "Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft."
 SRC = "fedcba9876543210fedcba9876543210fedcba98"  # the commit of the English pages of the test pilot (check.json)
 
 
@@ -220,7 +223,7 @@ def form(what: str, name: str = "a.md", **change: str) -> str:
     return dl.FORM + "&".join(f"{k}={quote(v, safe='')}" for k, v in fields.items())
 
 
-def pilot(root: Path, page: str = "", index: str = "") -> None:
+def pilot(root: Path, page: str = "", index: str = "", notice: str = f"> {DE_NOTICE}\n\n") -> None:
     """A CamCraft pilot with one German page `a.md` (PAGE replaces it), its index.md, its memory and check.json."""
     folder = root / dl.CAMCRAFT.pages
     (folder / "de").mkdir(parents=True)
@@ -231,11 +234,12 @@ def pilot(root: Path, page: str = "", index: str = "") -> None:
     marks = {"t": "{{translation}}", "c": "{{content}}"}
     (memory / "a.jsonl").write_text("".join(json.dumps({"source": s, "text": t}) + "\n" for s, t in (
         (dl.BANNER_EN.format(url="{{url}}"), DE_BANNER.format(url="{{url}}")),
-        (dl.FOOTER_EN.format(**marks), DE_FOOTER.format(**marks)))))
+        (dl.FOOTER_EN.format(**marks), DE_FOOTER.format(**marks)),
+        (dr.I18N["camcraft"].notice, DE_NOTICE))))
     (folder / "de" / "a.md").write_text(page or (
         f"> {DE_BANNER.format(url=url)}\n>\n> "
         f"{dl.BANNER_EN.format(url=url)}\n\n"
-        "# Titel\n\nText.\n\n---\n\n"
+        f"# Titel\n\n{notice}Text.\n\n---\n\n"
         f"{DE_FOOTER.format(t=form('translation'), c=form('English text'))}\n"))
     (folder / "index.md").write_text(index or (
         f"> {DE_BANNER.format(url=home)}\n>\n> "

@@ -34,6 +34,7 @@ mod rises;
 mod skin;
 mod solid;
 mod taper;
+mod wheel;
 
 use drafted::drafted;
 pub use regions::regions;

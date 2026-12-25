@@ -1,0 +1,18 @@
+# An entry of the page /plugins/ (CamCraftLabs#1258). Its words come from the plugin's README and docs/workshop.md
+# in release/solidcraft-moldability/repo/. Version, date, SolidCraft version and permissions are never written here.
+order = 20
+name = "Moldability"
+what = "Checks whether the open design can be molded or cast, and where not: draft, undercuts, walls, corners, ribs, bosses and holes. Click a finding and its faces are selected. Buttons add missing draft and round sharp inside corners, and Make mold cuts a simple mold."
+who = "People who design parts for injection molding, rotational molding, molded rubber or gravity casting."
+web = "moldability"
+source = "https://github.com/mkinney/CamCraftLabs/tree/main/crates/moldability-plugin"
+folder = "moldability-work"
+after = "The Moldability button is then on the Inspect tab."
+
+[[asks]]
+permissions = ["commands:file"]
+text = "the file commands, to export the open design to a STEP file"
+
+[[asks]]
+permissions = ["files:read", "files:write"]
+text = "one folder that you choose, to write that STEP file and read it back, and to save the report when you click Export report"

@@ -9,6 +9,7 @@ use crate::analysis::Analysis;
 use crate::card;
 use crate::groups;
 use crate::holdways::plan_lines;
+use crate::other_ways;
 use crate::table::{self, Paint, points, wrap};
 use crate::text::{f0, f1, one_or, t, tr};
 use findings::{Finding, Severity};
@@ -192,6 +193,7 @@ pub fn text(a: &Analysis, o: Options) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
     let _ = writeln!(s, "{}", facts(a));
+    s += &other_ways::paragraphs(&a.other_ways, TEXT_WIDTH);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "  {line}");
     }
@@ -298,6 +300,7 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         head_line(a, &md(file_name(a))),
         md(&facts(a))
     );
+    s += &other_ways::markdown(&a.other_ways, &md);
     for line in plan_lines(&a.setup_plan, &a.hold_ways, &a.setup_hints, o.all) {
         let _ = writeln!(s, "- {}", md(&line));
     }
