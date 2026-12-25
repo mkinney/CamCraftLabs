@@ -52,7 +52,8 @@ layout, and run `docs_check.py` (every link inside the site) and `docs_full_chec
   the project.
 - The notice "machine translation, not checked by a native speaker" in the page's language. tools/docs-i18n puts it
   at the start of a page while a segment is unreviewed; the build takes it out of the text into the head of the page.
-  A page with no notice is reviewed and shows none. The notice is the text that the translation memory has for
+  A page with no notice is reviewed and shows none; `docs_check.py` fails when the translation memory does not say so
+  ([how](docs-previews.md#checks)). The notice is the text that the translation memory has for
   the language, or else the first quote that at least two pages share. Any other quote at the start of a page stays in
   the text. The start and contents pages say "No native speaker has reviewed it" only when every page has the notice.
 - Its title once: from the front matter (website) or from its `# Title` (user guide). `docs_full_check.py` counts it.
