@@ -1,0 +1,1 @@
+- The width of a pocket or slot is now measured across the pocket's own walls, not along the axes of the file: a pocket or slot turned in its plate keeps its width, its depth and its findings however it is turned, and a narrow turned slot is no longer missed (CamCraftLabs#1253).

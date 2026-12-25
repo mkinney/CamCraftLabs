@@ -3,7 +3,7 @@
 
 use crate::access::Access;
 use crate::brep::Brep;
-use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
+use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use crate::text::{f1, f2, face_near, tr};
@@ -218,7 +218,7 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let p = acc.samples[i].p;
-            probes.extend(across(mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
+            probes.extend(across(brep, mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
@@ -236,9 +236,11 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 }
 
 /// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
-/// floor (square to `d`) that have a wall on both sides, the narrower one: depth over width, the
-/// width, the depth (the lower wall) and the two wall faces.
-pub fn across(mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
+/// floor that have a wall on both sides, the narrower one: depth over width, the width, the depth
+/// (the lower wall) and the two wall faces. Each direction starts square to `d`, then follows the
+/// wall the ray hits when that wall is a plane, so a pocket turned in its plate is measured across
+/// its own walls and not along a slanted line (CamCraftLabs#1253).
+pub fn across(brep: &Brep, mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
     let reference = if d[2].abs() < 0.9 {
         [0.0, 0.0, 1.0]
     } else {
@@ -249,24 +251,50 @@ pub fn across(mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
     let o = add(p, scale(d, 0.05));
     let mut best: Option<(f64, f64, f64, [usize; 2])> = None;
     for axis in [u, v] {
-        let (Some(a), Some(b)) = (wall(mesh, o, axis, d), wall(mesh, o, scale(axis, -1.0), d))
-        else {
+        let Some((width, depth, walls, n)) = measure(mesh, o, axis, d) else {
             continue;
         };
-        let (width, depth) = (a.0 + b.0, a.1.min(b.1));
+        // A plane wall gives the direction across the pocket, square to the wall itself and not
+        // to the axes of the file: the width of a turned pocket is its own width
+        // (CamCraftLabs#1253). A curved wall keeps the measure along the axis: the chord at the
+        // probe is the width of a round floor. When the wall gives no direction square to the
+        // floor, or the ray along it finds no wall, the measure along the axis stands.
+        let square = unit(sub(n, scale(d, dot(n, d))));
+        let planar = walls
+            .first()
+            .is_some_and(|&w| brep.faces.get(w).is_some_and(|f| f.kind == "plane"));
+        let refined = if len(square) > 1e-9 && planar {
+            measure(mesh, o, square, d)
+        } else {
+            None
+        };
+        let (width, depth, walls) = match refined {
+            Some((w, dp, ws, _)) => (w, dp, ws),
+            None => (width, depth, walls),
+        };
         if width > 1e-6 && best.is_none_or(|w| width < w.1) {
-            best = Some((depth / width, width, depth, [a.2, b.2]));
+            best = Some((depth / width, width, depth, walls));
         }
     }
     best
 }
 
-/// Distance from `o` to the wall along `dir`, the height of that wall along `up`, and the wall face.
-fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize)> {
+/// The width across the floor from `o` along ±`dir`: the distance to the two walls, the depth
+/// (the lower wall), the two wall faces, and the normal of the wall in front of `o`.
+fn measure(mesh: &Mesh, o: V, dir: V, d: V) -> Option<(f64, f64, [usize; 2], V)> {
+    let a = wall(mesh, o, dir, d)?;
+    let b = wall(mesh, o, scale(dir, -1.0), d)?;
+    Some((a.0 + b.0, a.1.min(b.1), [a.2, b.2], a.3))
+}
+
+/// Distance from `o` to the wall along `dir`, the height of that wall along `up`, the wall face
+/// and the normal of the wall.
+fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize, V)> {
     let (t, tri) = mesh.hit(o, dir)?;
+    let tri = mesh.tris.get(tri)?;
     let inside = add(o, add(scale(dir, t), scale(dir, 0.01)));
     let (h, _) = mesh.hit(inside, up)?;
-    Some((t, h + 0.05, mesh.tris.get(tri)?.face))
+    Some((t, h + 0.05, tri.face, tri.n))
 }
 
 #[cfg(test)]
