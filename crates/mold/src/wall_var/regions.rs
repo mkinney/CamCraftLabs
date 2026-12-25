@@ -3,8 +3,8 @@
 //! Provenance: our own geometry.
 
 use super::{
-    LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, drafted, near, on, pair,
-    rises, solid, taper, wheel, with_nominal,
+    LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, drafted, foot_ring,
+    near, on, pair, solid, taper, wheel, with_nominal,
 };
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -60,7 +60,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     // rims and ledges, and count them in the share over all measures.
     common.rings = by_the_ball
         .iter()
-        .filter(|&&(i, t)| rises::is_ring_measure(p, i, t, &common.pairs))
+        .filter(|&&(i, t)| foot_ring::is_ring_measure(p, i, t, &common.pairs))
         .map(|&(i, _)| i)
         .collect();
     let mut earlier = regions_by(p, &common, By::Earlier, by_the_ball);
@@ -69,7 +69,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     if let Some(all) = taper::for_the_added(p, &mut common) {
         // A ring measure the ball rejects is no measure of the added rule either.
         for &(i, t) in &all {
-            if !common.rings.contains(&i) && rises::is_ring_measure(p, i, t, &common.pairs) {
+            if !common.rings.contains(&i) && foot_ring::is_ring_measure(p, i, t, &common.pairs) {
                 common.rings.insert(i);
             }
         }
@@ -131,7 +131,7 @@ pub(super) struct Common {
     pub(super) out_of_it: BTreeSet<usize>,
     pub(super) pairs: taper::Pairs,
     /// The samples whose measure is the width of a low foot ring under a cup
-    /// (`rises::is_ring_measure`, CamCraftLabs#1284).
+    /// (`foot_ring::is_ring_measure`, CamCraftLabs#1284).
     pub(super) rings: BTreeSet<usize>,
 }
 

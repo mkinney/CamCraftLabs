@@ -172,3 +172,70 @@ fn a_thick_floor_with_a_groove_keeps_its_finding() {
         );
     }
 }
+
+/// Nor is it when the groove is so near the middle that the wall does begin over the land: the land is
+/// then 11 to 13 mm wide under a wall of 1.5 mm.
+#[test]
+fn a_thick_floor_with_a_groove_near_the_middle_keeps_its_finding() {
+    for (at, deep, tall) in [(6.0, 0.3, 25.0), (8.0, 0.5, 25.0), (8.0, 0.5, 40.0)] {
+        let floor = [
+            [3.0, 0.0],
+            [at, 0.0],
+            [at, deep],
+            [at + 1.0, deep],
+            [at + 1.0, 0.0],
+            [20.0, 0.0],
+            [20.0, tall],
+            [18.5, tall],
+            [18.5, 3.0],
+            [3.0, 3.0],
+        ];
+        for spacing in [1.0, 2.0] {
+            let what = format!("groove at {at}, cup {tall} tall");
+            assert_found(&what, &floor, spacing, "3.00");
+        }
+    }
+}
+
+/// Nor is the floor round a recess in the middle of the underside.
+#[test]
+fn a_thick_floor_with_a_recessed_underside_keeps_its_finding() {
+    let floor = [
+        [3.0, 1.0],
+        [8.0, 1.0],
+        [8.0, 0.0],
+        [20.0, 0.0],
+        [20.0, 15.0],
+        [18.5, 15.0],
+        [18.5, 2.5],
+        [3.0, 2.5],
+    ];
+    for spacing in [1.0, 2.0] {
+        assert_found("recessed underside", &floor, spacing, "2.50");
+    }
+}
+
+/// The raised face of a tube flange is no foot ring of an even cup: the flange is thicker than the
+/// tube, and that is the finding.
+#[test]
+fn a_raised_face_on_a_thick_flange_keeps_its_finding() {
+    for wide in [4.0, 5.0] {
+        let flange = [
+            [10.0, -1.0],
+            [10.0 + wide, -1.0],
+            [10.0 + wide, 0.0],
+            [28.0, 0.0],
+            [28.0, 3.0],
+            [12.0, 3.0],
+            [12.0, 30.0],
+            [10.0, 30.0],
+        ];
+        for spacing in [1.0, 2.0] {
+            let all = ranges(&flange, spacing);
+            assert!(
+                all.iter().all(|f| f.len() == 1),
+                "raised face {wide} wide at {spacing}: {all:?}"
+            );
+        }
+    }
+}

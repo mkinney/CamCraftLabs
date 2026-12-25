@@ -8,7 +8,7 @@ mod turned_parts;
 
 use machinability::brep::Brep;
 use mold::Settings;
-use turned_parts::turned;
+use turned_parts::{prism, turned};
 
 /// The cup of wall `wall`: the ring twice as wide as the wall and 0.4 of that high, plain or with
 /// sides sloping in by 0.12 of the ring's width, and the inner fillet `f` times the wall drawn as
@@ -83,4 +83,50 @@ fn the_even_cups_give_no_wall_variance_on_the_fine_mesh() {
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// The base of a deep channel with side flanges a little above it is no foot ring: it is 16 mm wide
+/// under walls of 1.5 mm, and twice as thick as they are.
+#[test]
+fn the_thick_base_of_a_flanged_channel_keeps_its_finding() {
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for up in [1.0, 5.0] {
+        let outline = [
+            [-8.0, 0.0],
+            [8.0, 0.0],
+            [8.0, up],
+            [16.0, up],
+            [16.0, up + 1.5],
+            [8.0, up + 1.5],
+            [8.0, 25.0],
+            [6.5, 25.0],
+            [6.5, 3.0],
+            [-6.5, 3.0],
+            [-6.5, 25.0],
+            [-8.0, 25.0],
+            [-8.0, up + 1.5],
+            [-16.0, up + 1.5],
+            [-16.0, up],
+            [-8.0, up],
+        ];
+        let part = prism(&outline, 40.0);
+        for pull in [[0.0, 0.0, 1.0], [half, 0.0, half]] {
+            for spacing in [1.0, 2.0] {
+                let s = Settings {
+                    spacing,
+                    pull,
+                    ..Settings::default()
+                };
+                let c = mold::check("part", &part, &s).expect("check");
+                let found: Vec<_> = (c.report.findings.iter())
+                    .filter(|f| f.rule_id == "MOLD-WALL-VAR")
+                    .map(|f| f.why.measured.clone().unwrap_or_default())
+                    .collect();
+                assert!(
+                    found.len() == 1 && found[0].contains("to 3.00 mm"),
+                    "flanges {up} up, {pull:?} at {spacing}: {found:?}"
+                );
+            }
+        }
+    }
 }

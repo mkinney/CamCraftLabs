@@ -1,16 +1,14 @@
-//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183, #1194, #1203, #1230, #1284): tells the thick edge behind
-//! a taper, whichever way the pull is, from the foot of a low rim that has a thinner tip, and the
-//! measures of a low foot ring under a cup from the walls of the part.
+//! MOLD-WALL-VAR (CamCraftLabs#1177, #1183, #1194, #1203, #1230): tells the thick edge behind a taper,
+//! whichever way the pull is, from the foot of a low rim that has a thinner tip.
 //! Provenance: our own geometry; the shares are our own choices.
 
-use super::rim;
-use super::skin::{Skins, Width};
+use super::skin::Skins;
 use super::solid::{END_SECTION, through};
 use super::taper::Pairs;
 use super::{ALONG, LIKE_MOST, LIKE_SHARE, PARALLEL, Part, SAME_LENGTH};
 use crate::sample::dist;
 use crate::topo::middle;
-use machinability::geom::{V, add, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The part past a plate is followed over at most this many steps of LIKE_SHARE of the rim's thickness:
@@ -18,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 const PAST_STEPS: usize = 40;
 
 /// One skin of a wall measure: the skin, the point on it and the outward normal there.
-type Side = (usize, V, V);
+pub(super) type Side = (usize, V, V);
 
 /// True when a taper leads up to the region from a thinner wall, whichever way the pull is: from the
 /// two skins of a measure, runs of skins that lean against them (`Skins::leaning_run`) come to the two
@@ -166,7 +164,7 @@ pub(super) fn past_a_plate(p: &Part, a: Side, b: Side, on: V) -> Option<f64> {
 }
 
 /// What stands on the far face of a plate that is thinner than the rim on its near face.
-enum Past {
+pub(super) enum Past {
     /// The rim goes on: the same wall, or a short half.
     Rim,
     /// A thinner and taller wall of its own, as that of a cup over its foot ring. `near` is the way from
@@ -206,7 +204,7 @@ pub(super) fn is_foot_ring(p: &Part, region: &[(usize, f64)], pairs: &Pairs) -> 
 /// What stands past the plate at which the side `a` of the rim between `a` and `b` ends on the way `on`:
 /// None when no plate is there, it is as thick as the rim, or no more than a lip that is low and thinner
 /// than the plate stands on its far face.
-fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
+pub(super) fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
     let t = dist(a.1, b.1);
     let leaves = |from: V, way: V| {
         let (d, tri) = p.mesh.hit(from, way)?;
@@ -256,143 +254,4 @@ fn past(p: &Part, a: Side, b: Side, on: V) -> Option<Past> {
         return Some(Past::Rim);
     }
     (!short).then_some(Past::Wall { near })
-}
-
-/// True when the wall measure at sample `i` (thickness `t`) is the width of a low foot ring under a
-/// cup, at whichever pull the part is read (CamCraftLabs#1284): the ring stands on the plate that is
-/// its floor, and past the plate comes a thinner and taller wall of its own, the cup's. Either the
-/// measure is across the side of the ring (`ring_side`, what `is_foot_ring` asks of a region at one
-/// measure), or it is up through the tip of the ring (`ring_column`), from the tip face or from the
-/// floor over the ring down to the tip. The rim of a wheel and the thick end of a plate are no such
-/// ring: the rim of a wheel goes on through the plate as the same wall (`Past::Rim`), and past the
-/// end of a plate there is no recess and plate for the ray to read.
-pub(super) fn is_ring_measure(p: &Part, i: usize, t: f64, pairs: &Pairs) -> bool {
-    let f = p.field;
-    let Some(g) = pairs.far[i] else {
-        return false;
-    };
-    let s = &f.samples[i];
-    let a = (pairs.own[i], s.p, s.n);
-    let b = (g, sub(s.p, scale(s.n, t)), f.back[i]);
-    let wa = pairs.skins.width(p.mesh, a.0, a.1, a.2);
-    let wb = pairs.skins.width(p.mesh, b.0, b.1, b.2);
-    ring_side(p, t, &pairs.skins, (a, wa), (b, wb))
-        || ring_column(p, a, b, wa)
-        || ring_column(p, b, a, wb)
-}
-
-/// True when the measure is across the side of a low foot ring: the ring stands on the plate that
-/// is its floor, and past the plate comes a thinner and taller wall of its own (`Past::Wall`, as
-/// `is_foot_ring` asks of a region), the ring lower than it is thick. The way to the plate is the
-/// least chord of the skin the measure stands on, both ways: it is square to the side of the ring
-/// and does not turn with the pull (CamCraftLabs#1284).
-fn ring_side(
-    p: &Part,
-    t: f64,
-    skins: &Skins,
-    a: (Side, Option<Width>),
-    b: (Side, Option<Width>),
-) -> bool {
-    let low = |land: Side, across: Side, on: V| {
-        let Some(Past::Wall { near }) = past(p, land, across, on) else {
-            return false;
-        };
-        // From the plate down to the tip.
-        let down = p.mesh.hit(middle(&[land.1, across.1]), scale(on, -1.0));
-        down.is_some_and(|(d, _)| near + d < t - SAME_LENGTH)
-    };
-    // The way from the side of the ring to the skins beside it: the floor above and the tip below
-    // are flat skins square to the side, so the way to them is their normal. The least chord of a
-    // round side can slant off that way near an edge of the side, where it leaves the flat strip
-    // of the mesh it stands on (CamCraftLabs#1284). The land must be lower than the measure is
-    // thick -- the ring is lower than it is wide -- and the way must end within the measure: a
-    // wall that stands tall is no ring's side.
-    let beside_ways = |land: Side, across: Side| {
-        skins.beside(land.0).any(|h| {
-            let sum = skins
-                .tris(p.mesh, h)
-                .fold([0.0; 3], |acc, tri| add(acc, tri.n));
-            len(sum) >= SAME_LENGTH && {
-                let n = unit(sum);
-                [n, scale(n, -1.0)].into_iter().any(|on| {
-                    dot(on, land.2).abs() <= 0.5
-                        && skins
-                            .chord(p.mesh, land.0, land.1, on)
-                            .is_some_and(|(lo, hi)| hi - lo < t - SAME_LENGTH)
-                        && low(land, across, on)
-                })
-            }
-        })
-    };
-    let asked = |(land, across): (&Side, &Side), w: &Option<Width>| {
-        let Some((wide, d, _)) = w else {
-            return false;
-        };
-        low(*land, *across, *d)
-            || low(*land, *across, scale(*d, -1.0))
-            || (*wide < t - SAME_LENGTH && beside_ways(*land, *across))
-    };
-    asked((&a.0, &b.0), &a.1) || asked((&b.0, &a.0), &b.1)
-}
-
-/// True when the measure is up through the tip of the ring: the ray goes through the ring and the
-/// plate that it stands on, from the tip face (`a` is the ring's tip) or from the floor over the
-/// ring down to the tip (`b` is), to the wall of the cup above. At each end of the least chord of
-/// the tip face the part ends into the recess air beside the ring; up from the recess the ray meets
-/// the plate, the ring is lower than it is wide, and beyond the plate -- read above any fillet at
-/// the floor -- stands a wall at most as wide as the ring and at least END_SECTION times as high as
-/// it is thick (CamCraftLabs#1284). The wheel's rim is no such column: above its tip face there is
-/// nothing for the way to meet. Nor is the thick end of a plate: past its end the part does not end
-/// into a recess with a plate beyond it. Nor is a pad under the floor, or the floor beside a groove:
-/// the wall does not begin over it.
-fn ring_column(p: &Part, a: Side, b: Side, wa: Option<Width>) -> bool {
-    let Some((w, d, (lo, hi))) = wa else {
-        return false;
-    };
-    // Up from the tip face into the part, as the ray goes.
-    let up = scale(a.2, -1.0);
-    let past_end = 0.05 * w + SAME_LENGTH;
-    let end = |x: f64| {
-        // Out of the ring past the end of the chord, the way back across it, and how far it goes there.
-        let (off, way, over) = if x <= 0.0 {
-            (-1.0, d, hi)
-        } else {
-            (1.0, scale(d, -1.0), -lo)
-        };
-        // The point just past the end of the tip face, in its plane: the recess air beside the ring.
-        let q = add(a.1, scale(d, x + off * past_end));
-        if rim::inside(p.mesh, q, way) {
-            return false;
-        }
-        // Up from the recess the ray meets the plate the ring stands on, and the ring is low.
-        let Some((h, _)) = p.mesh.hit(q, up) else {
-            return false;
-        };
-        if h < SAME_LENGTH || h >= w - SAME_LENGTH {
-            return false;
-        }
-        // The wall beyond the plate, read above any fillet at the floor: its inner face is met
-        // across the way, over the ring and not past it, and it is at most as wide as the ring.
-        let c = add(b.1, scale(up, w + SAME_LENGTH));
-        let Some((u, k)) = p.mesh.hit(c, way) else {
-            return false;
-        };
-        if u >= over || (p.mesh.tris.get(k)).is_none_or(|tri| dot(tri.n, way) >= 0.0) {
-            return false;
-        }
-        let Some((wall_t, m)) = p.mesh.hit(add(c, scale(way, u + SAME_LENGTH)), way) else {
-            return false;
-        };
-        if p.mesh.tris.get(m).is_none_or(|tri| dot(tri.n, way) <= 0.0) {
-            return false;
-        }
-        if wall_t >= w + SAME_LENGTH {
-            return false;
-        }
-        // The wall stands above the plate at least END_SECTION times as high as it is thick.
-        let mid = add(b.1, scale(way, u + wall_t / 2.0));
-        let height = p.mesh.hit(mid, up).map_or(0.0, |(dd, _)| dd);
-        height >= END_SECTION * wall_t - SAME_LENGTH
-    };
-    end(lo) || end(hi)
 }
