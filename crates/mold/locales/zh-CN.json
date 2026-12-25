@@ -1770,6 +1770,7 @@
   "source.none": {"from": "d5afb563", "text": "没有来源"},
   "stretch.inside.what": {"from": "483d6f47", "text": "在孔、凹腔或其他凹入处，零件沿 {out} 脱出时，这些面会卡住硅胶"},
   "stretch.inside.why": {"from": "4efed9e5", "text": "未测量硅胶在该处必须变形多少。"},
+  "stretch.inside.why.unmeasured": {"from": "e26c72a0", "text": "未测量硅胶在该处必须变形多少。在圆弧面端部或棱边处，面的列表不完整：只列出硅胶位于零件两壁之间的面。"},
   "stretch.limit": {"from": "681dc5b2", "text": "断裂伸长率 {pct} %（{silicone}；{source}）"},
   "stretch.limit.missing": {"from": "52367c13", "text": "{silicone} 的断裂伸长率未知：请给出 --elongation"},
   "stretch.limit.none": {"from": "f31b5818", "text": "未比较：请给出硅胶 (--silicone) 或其断裂伸长率 (--elongation)"},

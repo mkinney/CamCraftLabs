@@ -23,6 +23,7 @@ pub const ENTRIES: Entries = &[
     ("cli.stretch.your_silicone", "your silicone"),
     ("stretch.inside.what", "in a hole, a pocket or a hollow these faces hold the silicone when the part leaves along {out}"),
     ("stretch.inside.why", "How far the silicone must give way there is not measured."),
+    ("stretch.inside.why.unmeasured", "How far the silicone must give way there is not measured. On a round end or an edge the list of faces is not complete: only the faces where the silicone stands between two walls of the part are named."),
     ("stretch.limit", "elongation at break {pct} % ({silicone}; {source})"),
     ("stretch.limit.missing", "no elongation at break is known for {silicone}: give --elongation"),
     ("stretch.limit.none", "not compared: give the silicone (--silicone) or its elongation at break (--elongation)"),

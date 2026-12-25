@@ -285,10 +285,16 @@ fn neck_hit(rules: &Rules, n: &Neck, s: &StretchSettings) -> Hit {
     )
 }
 
-/// The faces that hold the silicone in a place that no loop round the outside measures.
-fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
+/// The faces that hold the silicone in a place that no loop round the outside measures. On a round end
+/// the list of faces is not complete, and the text says so (CamCraftLabs#1275).
+fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V, measured: bool) -> Hit {
     let first = brep.faces.iter().find(|f| faces.first() == Some(&f.id));
     let at = first.map_or([0.0; 3], |f| brep.centre(f));
+    let why = if measured {
+        "stretch.inside.why"
+    } else {
+        "stretch.inside.why.unmeasured"
+    };
     hit(
         rules,
         HitSpec {
@@ -297,7 +303,7 @@ fn inside_hit(rules: &Rules, brep: &Brep, faces: &[usize], out: V) -> Hit {
             what: tr!("stretch.inside.what", out = label(out)),
             detail: faces_near(faces, at),
             measure: None,
-            extra: t("stretch.inside.why").into(),
+            extra: t(why).into(),
             first_fix: None,
             faces: faces.to_vec(),
             at,
@@ -354,7 +360,7 @@ pub fn stretch(rules: &Rules, brep: &Brep, s: &StretchSettings) -> Result<Stretc
     hits.extend(necks.iter().map(|n| neck_hit(rules, n, s)));
     // The faces inside are held whatever the part stands on.
     if !not_measured.is_empty() {
-        hits.push(inside_hit(rules, brep, &not_measured, s.out));
+        hits.push(inside_hit(rules, brep, &not_measured, s.out, measured));
     }
     let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
     Ok(Stretch {

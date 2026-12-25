@@ -1770,6 +1770,7 @@
   "source.none": {"from": "d5afb563", "text": "sin fuente"},
   "stretch.inside.what": {"from": "483d6f47", "text": "en un agujero, una cajera o un hueco, estas caras retienen la silicona cuando la pieza sale a lo largo de {out}"},
   "stretch.inside.why": {"from": "4efed9e5", "text": "No se mide cuánto debe ceder ahí la silicona."},
+  "stretch.inside.why.unmeasured": {"from": "e26c72a0", "text": "No se mide cuánto debe ceder ahí la silicona. En un extremo redondeado o una arista la lista de caras no está completa: solo se nombran las caras donde la silicona está entre dos paredes de la pieza."},
   "stretch.limit": {"from": "681dc5b2", "text": "alargamiento a la rotura {pct} % ({silicone}; {source})"},
   "stretch.limit.missing": {"from": "52367c13", "text": "no se conoce el alargamiento a la rotura de {silicone}: indique --elongation"},
   "stretch.limit.none": {"from": "f31b5818", "text": "no comparado: indique la silicona (--silicone) o su alargamiento a la rotura (--elongation)"},

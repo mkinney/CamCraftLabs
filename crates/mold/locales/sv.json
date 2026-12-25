@@ -1770,6 +1770,7 @@
   "source.none": {"from": "d5afb563", "text": "ingen källa"},
   "stretch.inside.what": {"from": "483d6f47", "text": "i ett hål, en ficka eller en urtagning håller dessa ytor fast silikonet när detaljen går ut längs {out}"},
   "stretch.inside.why": {"from": "4efed9e5", "text": "Hur mycket silikonet måste ge efter där mäts inte."},
+  "stretch.inside.why.unmeasured": {"from": "e26c72a0", "text": "Hur mycket silikonet måste ge efter där mäts inte. På en rund ände eller en kant är listan över ytor inte fullständig: endast de ytor där silikonet står mellan två väggar i detaljen namnges."},
   "stretch.limit": {"from": "681dc5b2", "text": "brottöjning {pct} % ({silicone}; {source})"},
   "stretch.limit.missing": {"from": "52367c13", "text": "ingen brottöjning är känd för {silicone}: ange --elongation"},
   "stretch.limit.none": {"from": "f31b5818", "text": "inte jämförd: ange silikonet (--silicone) eller dess brottöjning (--elongation)"},

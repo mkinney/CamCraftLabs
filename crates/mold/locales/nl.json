@@ -1770,6 +1770,7 @@
   "source.none": {"from": "d5afb563", "text": "geen bron"},
   "stretch.inside.what": {"from": "483d6f47", "text": "in een gat, een kamer of een holte houden deze vlakken de silicone vast wanneer het werkstuk langs {out} naar buiten gaat"},
   "stretch.inside.why": {"from": "4efed9e5", "text": "Hoe ver de silicone daar moet meegeven, wordt niet gemeten."},
+  "stretch.inside.why.unmeasured": {"from": "e26c72a0", "text": "Hoe ver de silicone daar moet meegeven, wordt niet gemeten. Bij een rond uiteinde of een rand is de lijst van vlakken niet volledig: alleen de vlakken waarop de silicone tussen twee wanden van het werkstuk staat, worden genoemd."},
   "stretch.limit": {"from": "681dc5b2", "text": "rek bij breuk {pct} % ({silicone}; {source})"},
   "stretch.limit.missing": {"from": "52367c13", "text": "voor {silicone} is geen rek bij breuk bekend: geef --elongation op"},
   "stretch.limit.none": {"from": "f31b5818", "text": "niet vergeleken: geef de silicone (--silicone) of de rek bij breuk ervan (--elongation) op"},
