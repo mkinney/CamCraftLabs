@@ -31,18 +31,34 @@ def fetch() -> dict:
         "pr", "list", "--state", "merged", "--limit", "1000",
         "--json", "number,title,body,mergedAt",
     )
-    return {"repo": repo, "issues": issues, "pulls": pulls, "releases": releases(home.plugin_repos())}
+    plugins = plugin_releases(home.plugin_repos())
+    return {"repo": repo, "issues": issues, "pulls": pulls,
+            "releases": {r: p["tag"] for r, p in plugins.items()}, "plugins": plugins}
 
 
-def releases(repos: list[str]) -> dict[str, str]:
-    """owner/repo -> the tag of its latest release, for the plugin versions of the home page
-    (CamCraftLabs#997). A plugin with no release yet is left out, with a warning."""
+def plugin_releases(repos: list[str], ask=gh) -> dict[str, dict]:
+    """owner/repo -> its latest release, for the home page (CamCraftLabs#997) and the page of the plugins
+    (CamCraftLabs#1258): `tag`, `published`, and `listing`, the solidcraft-workshop.json at that tag. The release makes
+    that file from the package's plugin.json (release/solidcraft-machinability/workshop.py), so it has the version, the
+    permissions and the oldest SolidCraft version. What cannot be read is left out, with a warning."""
     out = {}
     for repo in repos:
         try:
-            out[repo] = gh("release", "view", "--repo", repo, "--json", "tagName")["tagName"]
+            release = ask("release", "view", "--repo", repo, "--json", "tagName,publishedAt")
         except subprocess.CalledProcessError as e:
-            print(f"fetch_gh: warning: no latest release of {repo}: {e.stderr.strip()}", file=sys.stderr)
+            print(f"fetch_gh: warning: no latest release of {repo}: {(e.stderr or '').strip()}", file=sys.stderr)
+            continue
+        tag = release["tagName"]
+        out[repo] = {"tag": tag, "published": release.get("publishedAt")}
+        if not home.TAG.fullmatch(tag):
+            print(f"fetch_gh: warning: odd release tag of {repo}: {tag!r}", file=sys.stderr)
+            continue
+        try:
+            out[repo]["listing"] = ask("api", "-H", "Accept: application/vnd.github.raw",
+                                       f"repos/{repo}/contents/solidcraft-workshop.json?ref={tag}")
+        except (subprocess.CalledProcessError, ValueError) as e:
+            why = getattr(e, "stderr", None) or str(e)
+            print(f"fetch_gh: warning: no listing of {repo} at {tag}: {why.strip()}", file=sys.stderr)
     return out
 
 

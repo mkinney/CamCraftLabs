@@ -48,6 +48,10 @@ pub struct Material {
     /// for plastics, wood and composites, which give no finding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub thread_engage: Option<crate::engage::Engage>,
+    /// Its chips are short or fine (cast iron, free-machining brass), so a spiral-flute tap does
+    /// not lift them (MACH-THREAD, CamCraftLabs#1288; the source is in the rule).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub short_chips: bool,
     /// Sheet metals: the least inside bend radius by thickness, thinnest first (MACH-SHEET-BEND,
     /// CamCraftLabs#642). Empty: no value from a source, so the bends are not checked.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

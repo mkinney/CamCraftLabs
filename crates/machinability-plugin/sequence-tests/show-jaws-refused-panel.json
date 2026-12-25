@@ -1,0 +1,27 @@
+{
+  "description": "CamCraftLabs#1273: a press of the Show jaws button that refuses before any jaw is drawn (the V jaws need round stock) ends without error, the panel says why, and the design stays as it was.",
+  "design": "clean.sc",
+  "steps": [
+    {
+      "entry": "show-jaws",
+      "params": {
+        "panel": "machinability",
+        "event": "press",
+        "jaws": "v"
+      },
+      "expect": {
+        "applied": false,
+        "error": "The V jaws need round stock, and this part is not round stock."
+      },
+      "absent": [
+        "jaws"
+      ]
+    },
+    {
+      "command": "inspect.measure",
+      "expect": {
+        "body_count": 1
+      }
+    }
+  ]
+}

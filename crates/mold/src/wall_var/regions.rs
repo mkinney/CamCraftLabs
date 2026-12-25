@@ -4,7 +4,7 @@
 
 use super::{
     LIKE_MOST, LIKE_SHARE, LIKE_SLOPE, NEAR, PARALLEL, Part, RULE, Region, drafted, near, on, pair,
-    solid, taper, with_nominal,
+    solid, taper, wheel, with_nominal,
 };
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -54,7 +54,8 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .filter(|&i| field.facing[i] <= PARALLEL && !on(field, i, &common.out_of_it))
         .filter_map(|i| field.wall(i).filter(|t| *t <= common.top).map(|t| (i, t)))
         .collect();
-    let earlier = regions_by(p, &common, By::Earlier, by_the_ball);
+    let mut earlier = regions_by(p, &common, By::Earlier, by_the_ball);
+    earlier.extend(wheel::rims(p, &common, &earlier));
     let mut out = Vec::new();
     if let Some(all) = taper::for_the_added(p, &mut common) {
         let every: Vec<usize> = (0..all.len()).collect();
@@ -69,16 +70,16 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
 }
 
 /// The wall measures of a rule, for the groups of like thickness.
-struct Walls {
+pub(super) struct Walls {
     /// (sample, thickness, the point across the wall)
-    at: Vec<(usize, f64, V)>,
+    pub(super) at: Vec<(usize, f64, V)>,
     /// The two points of each measure.
     points: Vec<(V, V)>,
     near: f64,
 }
 
 impl Walls {
-    fn new(p: &Part, all: &[(usize, f64)]) -> Walls {
+    pub(super) fn new(p: &Part, all: &[(usize, f64)]) -> Walls {
         let of = |i: usize| &p.field.samples[i];
         let across = |i: usize, t: f64| sub(of(i).p, scale(of(i).n, t));
         let at: Vec<_> = all.iter().map(|&(i, t)| (i, t, across(i, t))).collect();
@@ -99,7 +100,7 @@ impl Walls {
     }
 
     /// The groups of like thickness among the measures `of`, as places in that list.
-    fn groups(&self, of: &[usize]) -> Vec<Vec<usize>> {
+    pub(super) fn groups(&self, of: &[usize]) -> Vec<Vec<usize>> {
         let points: Vec<(V, V)> = of.iter().map(|&k| self.points[k]).collect();
         near::cluster_near(&points, self.near, |a, b| self.like(of[a], of[b]))
     }
@@ -111,7 +112,7 @@ impl Walls {
 /// end of a wall behind a taper.
 pub(super) struct Common {
     pub(super) top: f64,
-    pad: f64,
+    pub(super) pad: f64,
     pub(super) out_of_it: BTreeSet<usize>,
     pub(super) pairs: taper::Pairs,
 }

@@ -25,6 +25,7 @@ pub mod jaws;
 pub mod list;
 pub mod listen;
 pub mod manifest;
+pub mod onbody;
 pub mod options;
 pub mod panel;
 pub mod partial;
