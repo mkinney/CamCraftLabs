@@ -43,7 +43,7 @@ Her madde, CamCraft'ın terimi nasıl kullandığını belirtir ve onu ayrıntı
 
 **Mill-turn.** CamCraft'ta, genellikle bir C ekseninde tahrikli aletlerle frezeleme de yapan, böylece tek bir bağlamada hem frezeleme hem tornalama yapan bir torna (çok görevli tornalama merkezi). Setup grubundaki Mill-turning hem frezeleme hem de tornalama operasyon gruplarını gösterir. Yerleşik tezgah `millturn.mch` dosyasıdır (Multitasking 5-axis). Aynı sözcük bazen freze tezgahında tornalama için de kullanılır; bu farklı bir bağlamadır: o maddeye bakın. Bkz. [Bağlamalar](@/guide/set-up/setups.md#machines).
 
-**Model.** Parçayı tanımlayan, içe aktarılmış bir 3D ağ, STEP dosyası veya SolidCraft tasarımı (STL, OBJ, STEP, `.sc` veya `.solidcraft`). File grubundaki **Model** ile içe aktarın. Bkz. [İlk çalıştırma](@/guide/getting-started/first-run.md#a-first-toolpath).
+**Model.** Parçayı tanımlayan, içe aktarılmış bir 3D ağ, STEP dosyası veya SolidCraft tasarımı (STL, OBJ, STEP, `.sc` veya `.solidcraft`). **File > Import model…** ile içe aktarın. Bkz. [İlk çalıştırma](@/guide/getting-started/first-run.md#a-first-toolpath).
 
 **Yerel dosya.** Bir CAD programının, düzenlenebilir özellik geçmişini içeren kendi dosyası (`.f3d`, `.sldprt`). CamCraft bunu açmaz: STEP olarak dışa aktarın veya Dutchman ile dönüştürün. Bkz. [Modelden Tezgaha](@/guide/model-to-machine.md#design-files-native-and-neutral).
 
@@ -97,4 +97,4 @@ Her madde, CamCraft'ın terimi nasıl kullandığını belirtir ve onu ayrıntı
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Freference%2Fglossary.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Freference%2Fglossary.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).

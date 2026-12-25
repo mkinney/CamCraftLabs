@@ -45,6 +45,7 @@ Kayıtlı **Taban ek ölçüsü** değeri olmayan eski projeler ve kesim reçete
 **Örnek vakalar**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -69,7 +70,9 @@ Bir yüz seçtiğinizde, görünüm penceresindeki yükseklik göstergesi **Cut*
 
 **Do not touch** ayarı, sınırlama bölümünde **Geometry > Boundary > Boundaries** altındadır. **Pick protected** seçeneğini seçin, model yüzlerini veya kenar zincirlerini seçin, ardından **Done** ve **Apply** seçeneklerini seçin. **Clearance**, tam alet montajının (kesici ağızlar, sap ve tutucu) çevresine güvenlik mesafesi ekler. Her seviyede güvenli yer kalıyorsa yüzey frezeleme sıraları korunan öğelere varmadan durur; oradaki malzemenin yüzeyi işlenmeden kalır. Korunan bir öğe bir veya daha fazla alt yüzey frezeleme seviyesini engellediğinde ve bu yüzden satıh frezeleme **Cut Z** seviyesinin üstünde duracak olduğunda, CamCraft yalnızca bir notla yetinip erken durmak yerine operasyonu, öğelerin adını veren bir mesajla (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`) reddeder. Hiçbir seviyede güvenli yüzey frezeleme yeri yoksa CamCraft `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains` mesajıyla reddeder. Operasyon seçiliyken korunan öğeler vurgulu kalır.
 
-**En geniş yanal adım.** Satıh frezeleme, aletinin tek sırada temizlediğinden daha geniş bir yanal adımı reddeder: iki sıra arasında bir nervür kalırdı. Parmak freze kendi çapı kadar temizler. Köşe radyüslü freze (bull-nose) düz kısmı kadar, yani çaptan iki köşe radyüsü çıkarıldığında kalan kadar temizler: 1 mm köşe radyüslü 10 mm bir köşe radyüslü freze en fazla 8 mm alır. Değiştirilebilir uçlu bir satıh frezeleme aleti, kesiminin üst kısmındaki daha geniş çap kadar değil, uçtaki kesme çapından (DC) iki burun radyüsü çıkarıldığında kalan kadar temizler: DC 50 ve 0.8 mm burun radyüslü, 45 derecelik bir freze en fazla 48.4 mm alır. Bir cidarın yanında böyle bir freze erişemediği bir şerit bırakır ve operasyon bunu bildirir. Yeni bir satıh frezeleme her alet için 3 mm ile başlar; bu nedenle 2 mm bir parmak freze için daha küçük bir yanal adım ayarlayın. Yalnızca tek sıra süren bir satıh frezeleme yanal adımı okumaz.
+**En geniş yanal adım.** Face (satıh frezeleme), aletinin tek sırada temizlediğinden daha geniş bir yanal adımı reddeder: iki sıra arasında bir nervür kalırdı. Parmak freze kendi çapı kadar temizler. Köşe radyüslü freze (bull-nose) düz kısmı kadar, yani çaptan iki köşe radyüsü çıkarıldığında kalan kadar temizler: 1 mm köşe radyüsü olan 10 mm bir köşe radyüslü freze en fazla 8 mm alır. Değiştirilebilir uçlu bir satıh frezeleme aleti, kesiminin üst kısmındaki daha geniş çap kadar değil, uçtaki kesme çapından (DC) iki burun radyüsü çıkarıldığında kalan kadar temizler: DC 50 ve 0.8 mm burun radyüslü, 45 derecelik bir freze en fazla 48.4 mm alır. Yeni bir Face operasyonu her alet için 3 mm ile başlar; bu nedenle 2 mm bir parmak freze için daha küçük bir yanal adım ayarlayın. Yalnızca tek sıra süren bir satıh frezeleme yanal adımı okumaz.
+
+**Düz kısmın erişemediği yerler.** Köşe radyüslü freze (bull-nose) veya yanaşma açısı olan bir freze, düz kısmının erişemediği yerlerde Cut Z (kesim Z) seviyesinin üstünde malzeme bırakır: bir cidar boyunca, düz kısımdan daha geniş olup tek sırada işlenen bir satıh frezeleme alanının kenarları boyunca ve üzerinden köprülenerek geçilen bir deliğin yanında. Bu durumda operasyon eksik (incomplete) olarak görünür ve notu boyutu verir: bir şeridin genişliği, bir köşe sırtının yüksekliği ve genişliği veya deliklerin yanındaki alan. Düz parmak freze böyle bir sırt bırakmaz.
 
 **Sık görülen ret mesajları:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (yanal adım, aletin erişemediği şeritler bırakıyor); "staged facing needs a positive stepdown" (kademeli yüzey frezeleme pozitif bir talaş derinliği gerektirir); "Top Z (first cut level) is below Cut Z" (ilk kesim seviyesi Cut Z'nin altında); "clearance plane not above the first cut level" (güvenlik mesafesi düzlemi ilk kesim seviyesinin üstünde değil); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (korunan öğelerden uzak kalarak Cut Z'ye kadar satıh frezeleme yapılamıyor).
 
@@ -81,6 +84,7 @@ Bir yüz seçtiğinizde, görünüm penceresindeki yükseklik göstergesi **Cut*
 **Örnek vakalar**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Bir cidar boyunca izlenen tek bir ofsetlenmiş profilin üstten görünümü.](../../../operation-paths.svg#Contour)
@@ -179,6 +183,7 @@ Tek bir seçim listesi, kapalı halkaları açık dizilerle birlikte içerebilir
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +473,9 @@ A ve B alanları Geometry sekmesinde kendilerine ait **Manual** bölümünde yer
 
 Her derinlikte alet bir giriş deliği açar ve yiv boyunca üst üste binen döngüler keser. Microlift dönüşü, az önce kestiği yayı biraz daha yüksek bir Z değerinde geri izler. Kesim bu sırayla ilerler, böylece her döngü bir önceki kesimin boşalttığı malzemeden başlar.
 
-**Sık görülen retler:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanal, aletin döngü yapması için fazla dar - düz Yiv olarak kesin); "a loop width of ... leaves the channel" (döngü genişliği kanalın dışına çıkıyor); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (microlift dönüşü güvenlik mesafesi düzleminin üzerinde ilerleme hızıyla hareket ettirirdi - daha yükseğe çıkmak için geri çekme dönüşünü kullanın).
+**En uzun ileri adım.** İki döngü arasında cidarda küçük bir tepecik kalır; giriş deliğinden ilk döngüye kadar olan aralık ise daha da geniştir: geniş bir kanalda bir alet yarıçapından daha geniştir. Operasyon, tepecikleri alet çapının 6.7 % değerinden (10 mm bir alet için 0.67 mm) yüksek olan bir ileri adımı reddeder ve uygun olan en uzun adımı belirtir. Bir alet yarıçapı kadar bir adım dar bir kanala uygundur; geniş bir kanal daha kısa bir adım gerektirir ve çok geniş bir kanalda hiçbir ileri adım uygun olmaz - ret mesajı daha büyük bir alet ya da bir Pocket (cep) veya Adaptive operasyonu önerir. Varsayılan 90 derecelik takım kavraması sınırı, daha uzun bir adımı kısaltır. Ayrı bir finiş paso konturu yapmak zahmete değecekse bir not tepeciği belirtir.
+
+**Sık görülen retler:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanal, aletin döngü yapması için fazla dar - kesimini düz bir Slot (yiv) operasyonu olarak yapın); "a loop width of ... leaves the channel" (döngü genişliği kanalın dışına çıkıyor); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (ileri adım, aletin erişemediği bantlar bırakıyor; bu alet ve kanal için tepecik yasası en fazla belirtilen adıma kadar sağlanır; çok geniş bir kanalda hiçbir ileri adım bunu sağlamaz - kesimi daha büyük bir alet ya da bir Pocket (cep) veya Adaptive operasyonu yapar); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (microlift, dönüşü güvenlik mesafesi düzleminin üzerinde ilerleme hızıyla hareket ettirirdi - daha yükseğe çıkmak için Retract (geri çekme) dönüşünü kullanın).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Henüz katalog vakası yok.
 
 Serbest kesme genişliği, kesicinin en geniş noktasında ölçülür: T yivi veya kama yuvası kesicisinin çevre kenarı, kırlangıç kuyruğu kesicinin uç köşesi, lolipop kesicinin ekvatoru. İlk paso merkez çizgisinde ilerler. Sonrasındaki her paso çifti, serbest kesmeyi yanal adım kadar genişletir.
 
+**En geniş yanal adım.** Slot Undercut (yiv serbest kesme), iki paso arasında bir şerit bırakan yanal adımı reddeder. T kanal veya kama kanalı frezesi, tabanındaki düz kısım kadar, yani kafa çapından iki köşe radyüsü çıkarıldığında kalan kadar temizler; bu nedenle 1 mm köşe radyüslü 10 mm bir freze en fazla 8 mm alır. Kırlangıç kuyruğu frezesi, kafasının dar ucu kadar temizler: kafa yüksekliği 5 mm olan 20 mm, 60 derecelik bir kırlangıç kuyruğu frezesi en fazla 14.226 mm alır. Lolipop frezesi en fazla bilye çapı kadar alır; bilye tabanda sırtlar bırakır ve bu sırtlar yüksek olduğunda bir not bunları belirtir. Şerit kalamayacak kadar dar bir yiv her yanal adımı kabul eder.
+
 Giriş yaklaşma mesafesi, A noktasından yivin çizgisi boyunca geriye doğru, kesicinin aşağı inip yukarı çıktığı noktaya kadar olan mesafedir. Bu noktayı ham parçanın dışına veya önceki bir operasyonun kestiği bir cebin içine yerleştirin.
 
 Önce bir Yiv operasyonuyla boyun için yivi kesin ve genişliğini boyun yivi genişliği olarak girin. Üstü açık olan bir kırlangıç kuyruğu veya kama yuvası için boyun yivi gerekmez.
 
 **Post işlemini engelleyen kontroller:** malzeme kesicinin kafasının içinde veya üzerinde dururken yapılan bir Z hareketi ("moves the undercut cutter in Z with material in or over its head"); kafanın üzerindeki malzemenin içinde kalan boyun veya takım tutucu ("shank/ holder ... collides with the uncut stock"); eksik veya fazla dar bir boyun yivi buna yol açar; parçanın içine giren kafa veya boyun.
 
-**Sık görülen retler:** "entry slot ... mm is too narrow for the ... mm cutter neck" (giriş yivi kesici boynu için fazla dar); "undercut width ... mm is narrower than the ... mm cutter head" (serbest kesme genişliği kesici kafasından dar); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (yiv serbest kesme, T yivi, kama yuvası, kırlangıç kuyruğu veya lolipop kesiciyle kesim yapar).
+**Sık görülen ret mesajları:** "entry slot ... mm is too narrow for the ... mm cutter neck" (giriş yivi kesici boynu için fazla dar); "undercut width ... mm is narrower than the ... mm cutter head" (serbest kesme genişliği kesici kafasından dar); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (yanal adım, aletin erişemediği şeritler bırakıyor); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (Slot Undercut - yiv serbest kesme; T kanal, kama kanalı, kırlangıç kuyruğu veya lolipop frezesiyle kesim yapar).
 
 **Simülasyon:** ham parça görünümü kafanın ve boynun gerçek şeklini kaldırır, böylece serbest kesme tavanının altında görünür. Post işleminden önce çalışan program kontrolü ham parçayı yukarıdan okur ve bir serbest kesmenin ham parçasını olduğu gibi bırakır; serbest kesmeyi bunun yerine yukarıdaki kontroller değerlendirir.
 
@@ -586,7 +595,9 @@ Merkez çizgisi, **medial eksen**dir: ana hattın içine sığan ve cidarlarına
 
 Şeklin en büyük derinlikteki koniden daha geniş olduğu yerlerde uç Bottom Z değerinde durur. Bu durumda Flat clearing, o tabanı taban yanal adımıyla keserek düzlem haline getirir; kapalı olduğunda, geniş yerlerde koninin ulaşamadığı malzeme kalır.
 
-**Sık karşılaşılan retler:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve, kesimi V uçlu bir aletin konisiyle yapar; bir pah frezesi gerektirir); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (koninin kesici ağız boyu bu V-Carve işleminin en büyük derinliğine yetmiyor); "V-Carve needs Top of Part Z: set the height" (V-Carve için parça üstü Z gerekir: yüksekliği ayarlayın).
+**En geniş taban yanal adımı.** Düz taban boşaltma, tam derinlikte bir nervür bırakabilecek taban yanal adımını reddeder. Sınır, koninin en büyük derinlikte yaptığı kesim genişliğinin yarısıdır: 2 mm derinlikteki 90 derecelik bir V uçlu alet en fazla 1.990 mm alır. Sivri uç her yanal adımda küçük sırtlar bırakır; bu sırtlar yüksek olduğunda bir not bunları belirtir.
+
+**Sık görülen ret mesajları:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve, kesimi V uçlu bir aletin konisiyle yapar; bir pah frezesi gerektirir); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (koninin kesici ağız boyu bu V-Carve işleminin en büyük derinliğine yetmiyor); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (taban yanal adımı, aletin erişemediği şeritler bırakıyor); "V-Carve needs Top of Part Z: set the height" (V-Carve için parça üstü Z gerekir: yüksekliği ayarlayın).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +607,7 @@ Merkez çizgisi, **medial eksen**dir: ana hattın içine sığan ve cidarlarına
 **Örnek vakalar**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Pah yüzeyi boyunca yatan pah aleti konisinin kesit görünüşü.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +679,8 @@ Model kaynaklı kapalı bir pasoda 2D Chamfer pah operasyonu, eğri uydurmanın 
 
 Düz tabanlı bir Circular, bir seviyenin tüm halkalarını derinlikte tek bir turda keser; her seviye için, **Pass starts at** sırasının ilk halkasında tek bir giriş yapılır. Bir halkadan sonrakine bağlantı, kesim düzleminde radyal bir ilerleme hareketidir ve yolunun boş olduğu halka kuralıyla kanıtlanır; bu nedenle alet her halkada yukarı çıkıp yeniden giriş yapmaz. Boş olduğu kanıtlanamayan bir bağlantı ise yukarı kalkar ve takım yolundaki bir not nedenini belirtir. Halka yarıçapları ve her halkanın yayları değişmez.
 
+Düz bir Circular (dairesel) operasyonu, bir başlangıç noktası ve bir çıkış noktası kabul eder (Geometry sekmesi veya görünüm penceresinde bir tıklama). Her nokta, dairenin ortasından çıkan bir ışın olarak okunur; yalnızca X ve Y değerleri dikkate alınır. **Pass starts at** sırasındaki ilk halka başlangıç ışınında, sonraki her halka ise karşı ışında başlar. Son seviyede son halka tam bir tur kesim yapar, ardından kesim yönünde çıkış ışınına kadar devam eder. Ortadaki veya dairenin dışındaki bir nokta ile tonoz (vault) biçimli veya eğik bir Circular operasyonundaki nokta, adı belirtilerek reddedilir. Hiçbir nokta ayarlanmadığında yol değişmez.
+
 **Perpendicular** çıkış hareketi (lead-out) ile her seviyenin son halkası, alet kalkmadan önce cidardan kesme ilerleme hızıyla, doğrudan dairenin ortasına doğru ayrılır. Çıkış hareketi için çok küçük bir halkada yana doğru ayrılacak yer yoktur: orada alet kendi kesiminden ilerleme hızıyla dik yukarı çıkar ve takım yolu bunu belirtir. Çıkış hareketi ayarlanmamışsa takım yolu değişmez.
 
 Yukarı kaldırılan bir bağlantı, seçtiğiniz Ramp veya Helix ile geri iner. Bunun mümkün olmadığı yerde alet bunun yerine dalma yapar. Bu dalma, daha önceki hiçbir kesimin boşaltmadığı bir sütuna giriyorsa takım yolu `EntryStandIn` ile uyarır (bu tür her dalmayı sayar) ve notta "plunged into material at the plunge feed" (dalma ilerleme hızıyla malzemeye dalındı) yazar. Uyarı yalnızca bilgilendirme amaçlıdır: post engellenmez. Merkezden kesmeyen bir alet bu dalmayı asla yapmaz; onun yukarı kaldırılan bağlantıları helisle geri iner. Mikron ızgarasından bir mikronun kesri kadar sapan bir merkez, halkalarını diğerleri gibi düzlemde bağlar.
@@ -707,6 +721,7 @@ Yukarı kaldırılan bir bağlantı, seçtiğiniz Ramp veya Helix ile geri iner.
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Eksenel bir delme strokunun ve geri çekme hareketinin yandan görünümü.](../../../operation-paths.svg#Drill)
@@ -797,4 +812,4 @@ Merkezden kesmeyen bir kesicinin ekseninde kesmeyen bir çekirdek bölgesi vard�
 
 ---
 
-**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=tr&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Değişiklik önerin:** [çeviriyi düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28tr%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c) veya [İngilizce metni düzeltin](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28tr%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=tr&commit=c39e07785e426121553c175251da5c02a643dd0c).
