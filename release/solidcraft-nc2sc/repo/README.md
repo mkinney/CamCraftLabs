@@ -100,8 +100,12 @@ way, from the `.zip`.
   that is the first line of the report.
 - For a very long program the design shows a coarser part and fewer points of the path, so that
   SolidCraft can open it. The report says so, and the checks use every move.
-- A long program can take a minute or more, and **Cancel** does not stop the cutting step while it
-  runs.
+- A long program can take a minute or more. **Cancel** works during the cut too. A cut that would take
+  hours ends with an error that says so.
+- An M code that nc2sc does not know, such as one that the builder of your machine added, is an error,
+  also in a right program: look it up in the manual of the machine.
+- A rapid in two or more axes is also looked at as if each axis ran at the same rate. A machine with
+  other rates takes another way.
 
 The full list is in
 [nc2sc's README](https://github.com/mkinney/nc2sc#what-the-converter-does-not-do-not-bugs).
