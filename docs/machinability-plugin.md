@@ -95,6 +95,10 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
 
 - **After an update of the plugin with SolidCraft left open**, the first ratings say in the status "Plugin updated: restart SolidCraft to finish the update if "could not refresh" still shows above." (CamCraftLabs#462). The banner above the panel, "The plugin could not refresh after the design changed", is SolidCraft's, from the old version's last failed check. Installing an update does not clear it, and neither does **Rate**, which changes no design; a restart does, and so does the next change of the design, which runs the new version's check. A plugin cannot clear it itself. The line shows on each **Rate** until the design changes, also when there is no banner, because a plugin cannot see whether SolidCraft shows one. After an update and a restart it shows until the first design change too.
 
+### Another way to make it
+
+Some parts should not be milled at all (CamCraftLabs#1296). When the plugin sees one, the rows right under the score and the status say "Another way to make it: …", above the setups and the findings: a bent strip with the size of the flat piece to cut and bend, a round part for the lathe, a flat outline to cut from plate, simple pieces to make apart and join, a part to print first, or how much of the block becomes chips. Each says what that way costs. It is advice, takes no points, and is not there when milling is right. **Settings** has **Machines you have**, which puts a way that you can do first, and **First try with little load**. The reply of `rate` has it in `other_ways`. What it looks for and where its numbers are from: [machinability.md](machinability.md#another-way-to-make-it-camcraftlabs1296).
+
 ### Apply fix: round sharp inside corners
 
 A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your smallest tool (CamCraftLabs#264). The plugin can round it in the open design with SolidCraft's own fillet, as a fillet step of the design:
@@ -139,6 +143,8 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | coolant | As the machine | Coolant: as the picked machine says (flood when it does not), or flood, mist, air or dry |
 | directions | Top only (+Z) | Directions a setup may face: top only, six sides (±X, ±Y, ±Z), or six sides and the 45 degree directions (3+2) |
 | hardened | off | The part is hardened after machining (steels only): turns on MACH-HARDEN (sharp inside edges with floor edges, blind holes, a thin section beside a thick one) |
+| own (Machines you have) | empty | The machines that are there, for example `lathe, vise`, of mill, lathe, press, vise, saw, waterjet, laser and printer: another way to make the part that these can do comes first |
+| prototype (First try with little load) | off | The advice can say to print the part first |
 | tool_min_radius | 3 mm | Smallest end mill radius you have (0 < r ≤ 100 mm) |
 | stock | No limit | Stock size: **No limit**, or **Enter the stock size** for the X, Y and Z fields |
 | travel (Machine) | No limit | Machine travel: **No limit**, a machine from the shared list (its travel and coolant), or **Enter the travel** for the X, Y and Z fields |

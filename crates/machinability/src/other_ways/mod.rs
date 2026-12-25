@@ -79,7 +79,7 @@ impl OtherWay {
     }
 
     /// What follows `what`: the numbers, whether the machine is there, the cost and the sources.
-    fn rest(&self) -> String {
+    pub fn rest(&self) -> String {
         let have = match self.have {
             Some(true) => t("way.have").to_string(),
             Some(false) => t("way.have_not").to_string(),

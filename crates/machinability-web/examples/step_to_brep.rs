@@ -10,9 +10,7 @@ use std::process::ExitCode;
 fn run() -> Result<(), String> {
     let mut text = String::new();
     let mut input = std::io::stdin().lock();
-    input
-        .read_to_string(&mut text)
-        .map_err(|e| e.to_string())?;
+    input.read_to_string(&mut text).map_err(|e| e.to_string())?;
     let brep = machinability_web::step::read(&text)?;
     let json = serde_json::to_string(&brep).map_err(|e| e.to_string())?;
     let mut out = std::io::stdout().lock();
