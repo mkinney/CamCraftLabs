@@ -23,11 +23,7 @@ fn export(name: &str) -> String {
 fn walls(step: &str, body: &str, spacings: &[f64]) -> Vec<(String, Vec<String>)> {
     let half = std::f64::consts::FRAC_1_SQRT_2;
     let mut out = Vec::new();
-    for pull in [
-        [0.0, 0.0, 1.0],
-        [0.34202, 0.0, 0.93969],
-        [half, 0.0, half],
-    ] {
+    for pull in [[0.0, 0.0, 1.0], [0.34202, 0.0, 0.93969], [half, 0.0, half]] {
         for &spacing in spacings {
             let s = Settings {
                 pull,
