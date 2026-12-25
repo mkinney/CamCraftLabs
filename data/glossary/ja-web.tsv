@@ -1,0 +1,202 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for ja: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in ja-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ja	ポストプロセッサ	JA-JBM section CAMにおけるポストプロセッサ	high	agrees with JA-JSPE entry ポストプロセッサ
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ja	ポストプロセッサ	JA-JSPE entry ポストプロセッサ	high	agrees with JA-JBM section CAMにおけるポストプロセッサ
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ja	ポスト	JA-ONSHAPE section マシンの作成	low	publisher's text in the language, a translation
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ja	ポストプロセッサ	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 130	low	publisher's text in the language, a translation
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ja	パス	JA-TUNGALOY section 4.総切込み量、パス回数、１パス毎の切込み量の決め方（例）	medium	
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ja	加工パス	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	medium	
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ja	リンク	JA-ONSHAPE section ツールパスの作成	low	publisher's text in the language, a translation; near sense: name of the linking settings group of a toolpath (clearance area, first entry, ramp)
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ja	接続移動	JA-CAMCRAFT section 接続移動	low	near sense: smooth S-shaped connecting move between offset roughing passes
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ja	固定用タブ	JA-LEFIXEA section 固定方法3：捨て代と固定用タブで重要面への接触を避ける	medium	
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja	NC装置	JA-MONOTO section NC装置について	high	agrees with JA-TAKAMAZ section ②NC装置
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja	NC装置	JA-TAKAMAZ section ②NC装置	high	agrees with JA-MONOTO section NC装置について
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja	数値制御装置	JA-MITSUBISHIELECTRIC section サービス	medium	
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja	制御装置	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 605	low	publisher's text in the language, a translation
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ja	使用長さ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 188	low	publisher's text in the language, a translation; near sense: usable length LU of any tool in the tool table
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ja	実有効長	JA-NS-TOOL p. 9	low	near sense: actual effective length of a necked tool for a given wall draft angle
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ja	首下長	JA-NS-TOOL p. 9	low	near sense: under-neck length, a catalogue dimension of a long-neck end mill
+26	clearance	safe height or gap for rapid moves above the work and clamps	ja	クリアランスエリア	JA-ONSHAPE section ツールパスの作成	low	publisher's text in the language, a translation; near sense: clearance area to which the tool retracts and from which it approaches
+26	clearance	safe height or gap for rapid moves above the work and clamps	ja	クリアランス点	JA-SHIBAURA-MACHINE section 基本的な指令方法	low	near sense: the R point of a canned cycle, where rapid changes to feed
+26	clearance	safe height or gap for rapid moves above the work and clamps	ja	安全な高さ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 118	low	publisher's text in the language, a translation
+26	clearance	safe height or gap for rapid moves above the work and clamps	ja	安全高さ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 155	low	publisher's text in the language, a translation
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja	棒材	JA-CITIZEN section 給材機（材料供給装置）	high	agrees with JA-MIRAIAL-TOHOKU section バーフィーダー(自動棒材供給機)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja	棒材	JA-MIRAIAL-TOHOKU section バーフィーダー(自動棒材供給機)	high	agrees with JA-CITIZEN section 給材機（材料供給装置）
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ja	タブ	JA-LEFIXEA section 固定方法3：捨て代と固定用タブで重要面への接触を避ける	medium	
+41	index	to rotate the work to a fixed angle	ja	割り出し	JA-CUTTING-NAVI section 3次元曲面の加工には非対応	low	near sense: indexed (positional) 5-axis machining: rotate and tilt to a position, then cut in 3 axes
+41	index	to rotate the work to a fixed angle	ja	割り出し加工	JA-NAKAMURA-TOME section 同時加工と割り出し加工	low	near sense: indexed machining: cutting after the rotary axes are positioned
+41	index	to rotate the work to a fixed angle	ja	割出し装置	JA-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 552	low	publisher's text in the language, a translation; near sense: indexing head (the device)
+42	rest	material left by an earlier tool (as in rest machining)	ja	削り残り部	JA-KAKOU-CONSUL section 金型加工用のCAMに求める機能	medium	
+42	rest	material left by an earlier tool (as in rest machining)	ja	取り残し部分	JA-CAMCRAFT section 取り残し加工	medium	
+42	rest	material left by an earlier tool (as in rest machining)	ja	残材	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 367	low	publisher's text in the language, a translation
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	ja	放電加工	JA-MITSUBISHIELECTRIC-2 section 放電加工と、その長所	low	near sense: electrical discharge machining, the process in general
+55	flank	side surface of a cutting edge or tooth	ja	フランク摩耗	JA-MMC-CARBIDE section 逃げ面摩耗（=フランク摩耗）	low	publisher's text in the language, perhaps a translation; near sense: flank wear
+55	flank	side surface of a cutting edge or tooth	ja	歯面	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 854	low	publisher's text in the language, a translation; near sense: flank of a gear tooth on the workpiece
+55	flank	side surface of a cutting edge or tooth	ja	逃げ面	JA-MMC-CARBIDE section 逃げ面摩耗（=フランク摩耗）	low	publisher's text in the language, perhaps a translation
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ja	シェル	JA-ADRISE entry シェル	high	agrees with JA-ONSHAPE-2 section シェル
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ja	シェル	JA-ONSHAPE-2 section シェル	low	publisher's text in the language, a translation
+62	air	tool moving at feed in empty space	ja	エアカット	JA-CAMCRAFT section エアカット削除機能（最適化機能）	high	agrees with JA-SEIBUSHOKO section エアカットとは
+62	air	tool moving at feed in empty space	ja	エアカット	JA-SEIBUSHOKO section エアカットとは	high	agrees with JA-CAMCRAFT section エアカット削除機能（最適化機能）
+62	air	tool moving at feed in empty space	ja	エア加工	JA-SEIBUSHOKO section エアカットとは	medium	
+62	air	tool moving at feed in empty space	ja	エアカット	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 198	low	publisher's text in the language, a translation
+63	cusp	ridge height left between passes	ja	カスプハイト	JA-NS-TOOL-2 p. 872	medium	
+63	cusp	ridge height left between passes	ja	カスプ	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	low	near sense: cusp as a pointed part; a remark on the origin of the word
+63	cusp	ridge height left between passes	ja	カスプハイト	JA-LSV section カスプハイトとは一体なにか？具体的な計算方法を解説!	low	weak source: a private page or blog with no company, school or publisher behind it
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja	ランピング加工	JA-TUNGALOY-2 section 3. ヘリカル加工での工具選定のポイント	low	near sense: ramping, as a capability of a milling cutter
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja	ランピング角	JA-NAKAMURA-TOME-2 section 3.ヘリカル補間の考え方	low	near sense: ramp angle
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja	ランプ	JA-ONSHAPE section ツールパスの作成	low	publisher's text in the language, a translation; near sense: ramp entry of a toolpath
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja	傾斜	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 241	low	publisher's text in the language, a translation
+75	scallop	ridge left between neighbouring ball-end passes	ja	カスプ	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	low	near sense: cusp, pointed part; a remark on the origin of the word
+75	scallop	ridge left between neighbouring ball-end passes	ja	スキャロップ	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	low	near sense: alone: the scallop shell, as the origin of the name; in スキャロップハイト: the ridges or their height
+75	scallop	ridge left between neighbouring ball-end passes	ja	スキャロップハイト	JA-NS-TOOL-2 p. 872	low	near sense: scallop height
+77	nest	arrange parts on a sheet to save material	ja	ネスティング	JA-N-BANKIN section 先を見たネスティングで歩留りを向上させる技術	medium	
+77	nest	arrange parts on a sheet to save material	ja	ネスティング	JA-CAD-KENKYUJO section ネスティングとは？	low	near sense: technique of cutting many parts from one sheet
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	ja	ピアシング	JA-AMADA section 6-3. ピアスとアプローチ	high	agrees with HYPERTHERM-PMX-JA p. 33
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	ja	ピアス	JA-AMADA section 6-3. ピアスとアプローチ	medium	
+80	stepover	sideways distance between neighbouring passes	ja	ピックフィード	JA-NS-TOOL-2 p. 872	high	agrees with JA-MMC-CARBIDE-2 section ピックフィードとカスプハイト
+80	stepover	sideways distance between neighbouring passes	ja	ピックフィード	JA-MMC-CARBIDE-2 section ピックフィードとカスプハイト	low	publisher's text in the language, perhaps a translation
+80	stepover	sideways distance between neighbouring passes	ja	側面切込み	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 280	low	publisher's text in the language, a translation
+87	envelope	working volume of the machine	ja	作業空間	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 768	low	publisher's text in the language, a translation
+87	envelope	working volume of the machine	ja	加工領域	JA-MAZAK section 広い加工領域とテーブルサイズ	low	publisher's text in the language, perhaps a translation
+89	axis	straight reference line, or a machine axis	ja	軸	JA-BROTHER section 5軸加工機	high	agrees with TW-DEJ-2002 p. 6
+89	axis	straight reference line, or a machine axis	ja	直線軸	JA-DMGMORI section 5軸加工機の特長	low	near sense: linear machine axis (X, Y, Z), one kind of axis
+90	operation	one machining step with one tool and one strategy	ja	工程	JA-CGSYS section グループ管理／加工テンプレート	medium	
+90	operation	one machining step with one tool and one strategy	ja	加工ステップ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 443	low	publisher's text in the language, a translation; near sense: partial steps into which the control splits the finishing inside one cycle
+90	operation	one machining step with one tool and one strategy	ja	加工工程	JA-BIPROGY-UEL section 加工工程（プロセス）の設計	low	near sense: the machining process or sequence: the order in which the part is cut
+91	cavity	mould half or recess that forms the part shape	ja	キャビティ	JA-FISA section キャビコア（キャビティとコア）	high	agrees with JA-SHIBAURA-MACHINE-2 entry キャビティ
+91	cavity	mould half or recess that forms the part shape	ja	キャビティ	JA-SHIBAURA-MACHINE-2 entry キャビティ	high	agrees with JA-FISA section キャビコア（キャビティとコア）
+92	skim	light finishing pass in wire EDM	ja	セカンドカット	JA-KUMAMOTO-PCT PDF p. 2	medium	
+94	cut	one cutting action or the material removed by it	ja	切り取る	JA-KYOTO p. 1	low	near sense: to cut the part out of a larger plate by wire EDM
+94	cut	one cutting action or the material removed by it	ja	切削	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 491	low	publisher's text in the language, a translation
+94	cut	one cutting action or the material removed by it	ja	切削加工	JA-BROTHER section マシニングセンタは「各種切削加工を1台で行える工作機械」	low	near sense: cutting (machining) as a kind of process, such as drilling and milling
+95	gouge	the tool cutting into the part where it should not	ja	過切削	JA-BIPROGY-UEL section シミュレーション（干渉チェック）	medium	
+95	gouge	the tool cutting into the part where it should not	ja	食い込み	JA-MAKINO section 加工形状への食込み検出機能の追加	medium	
+96	lead-out	exit move that takes the tool off the cut smoothly	ja	リードアウト	JA-LASER-CADCAM entry リードイン/リードアウト	low	near sense: lead-out line in laser cutting
+96	lead-out	exit move that takes the tool off the cut smoothly	ja	退避	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 257	low	publisher's text in the language, a translation
+99	surface	zero-thickness face geometry	ja	サーフェス	JA-OTSUKA-SHOKAI section 1．「ソリッド」と「サーフェス」を理解しよう	low	near sense: surface modelling, the method that makes zero-thickness faces; the face itself is called 面 here
+99	surface	zero-thickness face geometry	ja	曲面	JA-CGSYS section 基準面オフセット加工	low	near sense: CAD surface chosen as the base surface for a toolpath
+108	flush	flow of dielectric fluid through the cut	ja	フラッシング	JA-ORIST PDF p. 1	medium	
+108	flush	flow of dielectric fluid through the cut	ja	噴流	JA-NAGOYA-U PDF p. 1	medium	
+111	spring pass	repeat finishing pass at the same depth to remove deflection	ja	ゼロカット	JA-SHOKUNIN-TENSHOKU section 切込量を減らす	low	weak source: no company, school or publisher is named: the pages read show only the site name キカイネット
+112	start hole	pre-drilled hole the wire is threaded through	ja	スタート穴	JA-HATTA section 細穴放電加工とは？	high	agrees with JA-NAMU-TECHNO section 受注について
+112	start hole	pre-drilled hole the wire is threaded through	ja	スタート穴	JA-NAMU-TECHNO section 受注について	high	agrees with JA-HATTA section 細穴放電加工とは？
+115	feature	one modelling step (extrude, hole, fillet)	ja	フィーチャー	JA-MYNAVI section 3D CADで必ず遭遇する「フィーチャーベースモデリング」とは	high	agrees with JA-OTSUKA-SHOKAI-2 section 1．フィーチャーの「履歴」とは？
+115	feature	one modelling step (extrude, hole, fillet)	ja	フィーチャー	JA-OTSUKA-SHOKAI-2 section 1．フィーチャーの「履歴」とは？	high	agrees with JA-MYNAVI section 3D CADで必ず遭遇する「フィーチャーベースモデリング」とは
+115	feature	one modelling step (extrude, hole, fillet)	ja	フィーチャ	JA-DOKUGAKU-JUKU section フィーチャで立体を作るにはどうする？	low	weak source: private page: the site says it is run by an individual (個人が運営する無料の学習サイト)
+122	island	raised area inside a pocket that must not be cut	ja	島	JA-CGSYS-2 section ポケット加工	medium	
+122	island	raised area inside a pocket that must not be cut	ja	アイランド	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 100	low	publisher's text in the language, a translation
+122	island	raised area inside a pocket that must not be cut	ja	島残し	JA-JBM-2 section ツールパスの種類 2D編	low	near sense: leaving an island standing: a setting of the pocket toolpath
+128	waterline	toolpath of constant-Z contours around a 3D shape	ja	等高線加工	JA-BIPROGY-UEL section ツールパス（工具経路）の作成	high	agrees with JA-CGSYS section 基準面オフセット加工
+128	waterline	toolpath of constant-Z contours around a 3D shape	ja	等高線加工	JA-CGSYS section 基準面オフセット加工	high	agrees with JA-BIPROGY-UEL section ツールパス（工具経路）の作成
+128	waterline	toolpath of constant-Z contours around a 3D shape	ja	ウォーターライン	JA-JBM-2 section ツールパスの種類 3D編	medium	
+134	bull nose	end mill with flat bottom and radiused corners	ja	ラジアスエンドミル	JA-SAKUSAKUEC section 4.ラジアスエンドミル	high	agrees with JA-TOOLREMAKE section ラジアスエンドミル
+134	bull nose	end mill with flat bottom and radiused corners	ja	ラジアスエンドミル	JA-TOOLREMAKE section ラジアスエンドミル	high	agrees with JA-SAKUSAKUEC section 4.ラジアスエンドミル
+134	bull nose	end mill with flat bottom and radiused corners	ja	トーラスカッター	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 429	low	publisher's text in the language, a translation
+136	gauge length	tool length measured from the spindle gauge line	ja	ゲージライン	JA-KOUSAKUKIKAISEKKEI section ゲージラインとは？	low	near sense: gauge line: the large end of the holder taper, the reference from which the length is measured
+136	gauge length	tool length measured from the spindle gauge line	ja	工具長	JA-METROL section ゲージライン基準での工具長補正とは？機械共通化に便利な設定法	low	near sense: tool length in general; in this method it is measured from the gauge line
+136	gauge length	tool length measured from the spindle gauge line	ja	工具長さ	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 430	low	publisher's text in the language, a translation; near sense: overall tool length from the tool carrier reference point to the tool tip
+143	containment	boundary that keeps the toolpath inside a region	ja	境界	JA-SYSTEMCREATE-INC section 「境界」機能で、3D仕上げパスを明確に当てて”表面品質”を追求！	medium	
+143	containment	boundary that keeps the toolpath inside a region	ja	加工範囲	JA-CGSYS-2 section アウトカット	low	near sense: machining range that is limited; the limiting contour is called ストック輪郭 here
+143	containment	boundary that keeps the toolpath inside a region	ja	加工領域	JA-CAMCRAFT section 加工領域（加工面指示）	low	near sense: machining region to which the toolpath is limited
+144	core	mould half forming the inside shape	ja	コア	JA-HEXAGON-TECHBEE section 射出成形における金型設計の重要性	high	agrees with JA-MSGROUP section この記事のポイント
+144	core	mould half forming the inside shape	ja	コア	JA-MSGROUP section この記事のポイント	high	agrees with JA-HEXAGON-TECHBEE section 射出成形における金型設計の重要性
+147	parallels	precision ground bars that raise the work in a vise	ja	パラレルブロック	JA-MONOTO-2 section マシンバイスとは｜工作物を固定する工具	medium	
+147	parallels	precision ground bars that raise the work in a vise	ja	平行台	JA-SAITAMA-U PDF p. 1	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	ja	取り残し加工	JA-CAMCRAFT section 取り残し加工	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	ja	取り残し加工	JA-CGSYS-3 section バイク・サイドカバー（ミニチュア）	medium	
+148	rest machining	cutting only the material that the previous larger tool could not reach	ja	削残し加工	JA-IPROS section 簡単操作で削り残しを除去して品質向上！『圧倒的低価格＆充実機能 BobCAD-CAM』の「削り残し加工」について解説	low	publisher's text in the language, perhaps a translation
+148	rest machining	cutting only the material that the previous larger tool could not reach	ja	残材の加工	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 367	low	publisher's text in the language, a translation
+149	setup sheet	printed sheet telling the operator how to set the job	ja	加工指示書	JA-GODO section 加工指示書機能：フォーマット	high	agrees with JA-JBM-3 section 加工指示書
+149	setup sheet	printed sheet telling the operator how to set the job	ja	加工指示書	JA-JBM-3 section 加工指示書	high	agrees with JA-GODO section 加工指示書機能：フォーマット
+149	setup sheet	printed sheet telling the operator how to set the job	ja	加工指示書	JA-CGSYS section 加工指示書	low	near sense: a sheet of machining instructions made together with the NC output; its content is not told; weak source: the word stands there without anything that shows its sense, beyond that it is made with the NC output
+150	spark gap	gap between electrode and work during EDM	ja	放電ギャップ	JA-FA-PARTS-MACHINING section 型彫放電加工の原理・仕組み	high	agrees with JA-ITMEDIA section 火花のエネルギーで金属を非接触加工する「放電加工」の技術
+150	spark gap	gap between electrode and work during EDM	ja	放電ギャップ	JA-ITMEDIA section 火花のエネルギーで金属を非接触加工する「放電加工」の技術	high	agrees with JA-FA-PARTS-MACHINING section 型彫放電加工の原理・仕組み
+150	spark gap	gap between electrode and work during EDM	ja	放電ギャップ	JA-SODICK section 放電加工技術って？	low	near sense: figure of the discharge gap, beside a text on sparks between electrode and metal; weak source: the word stands there without anything that shows its sense: only the alt text of a picture
+151	solid	closed volume body	ja	ソリッドボディ	JA-CGSYS-3 section 2D / HOLE	medium	
+151	solid	closed volume body	ja	ソリッド	JA-ZWSOFT section ソリッド	low	publisher's text in the language, perhaps a translation
+151	solid	closed volume body	ja	ソリッドモデル	JA-3DCAD-PRODUCTIONTECH section ソリッドモデルとは	low	near sense: solid model: the kind of 3D model that has volume and mass
+157	vise	machine vise: two jaws that clamp the work on the table	ja	マシンバイス	JA-KOBE-KOSEN section 立フライス盤における工作物の固定方法	high	agrees with JA-MONOTO-2 section マシンバイスとは｜工作物を固定する工具
+157	vise	machine vise: two jaws that clamp the work on the table	ja	マシンバイス	JA-MONOTO-2 section マシンバイスとは｜工作物を固定する工具	high	agrees with JA-KOBE-KOSEN section 立フライス盤における工作物の固定方法
+157	vise	machine vise: two jaws that clamp the work on the table	ja	バイス	JA-SAITAMA-U PDF p. 1	medium	
+157	vise	machine vise: two jaws that clamp the work on the table	ja	万力	JA-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 262	low	publisher's text in the language, a translation
+167	limits	maximum travel of the machine axes	ja	ソフトウェアストロークリミット	JA-MITSUBISHIELECTRIC-3 section [Pr.15:ソフトウェアストロークリミット有効/無効設定]	low	near sense: software stroke limit: upper and lower limit parameter of an axis in a positioning controller
+167	limits	maximum travel of the machine axes	ja	移動限界	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 565	low	publisher's text in the language, a translation
+173	op	short for operation	ja	工程	JA-GODO section 工程編集	high	agrees with JA-JBM-3 section 工程ソートは対話で確認するだけでなくアンドゥ処理や最初への復元も可能
+173	op	short for operation	ja	工程	JA-JBM-3 section 工程ソートは対話で確認するだけでなくアンドゥ処理や最初への復元も可能	high	agrees with JA-GODO section 工程編集
+173	op	short for operation	ja	加工工程	JA-CGSYS-2 section 加工定義	medium	
+174	exit	how the tool leaves the material	ja	退避	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 111	low	publisher's text in the language, a translation; near sense: departure of the tool from the contour
+182	trace	operation that follows a curve with the tool tip	ja	カーブ切削	JA-CAMCRAFT section カーブ切削	medium	
+182	trace	operation that follows a curve with the tool tip	ja	カーブ加工	JA-CGSYS-3 section 3D CAM	medium	
+184	engagement	how much of the cutter is in contact with the material	ja	介入角度	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 380	low	publisher's text in the language, a translation; near sense: strategy with constant contact angle
+184	engagement	how much of the cutter is in contact with the material	ja	圧力角	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 366	low	publisher's text in the language, a translation; near sense: contact angle of the tool, up to about 180 degrees, set through the path overlap
+184	engagement	how much of the cutter is in contact with the material	ja	接触弧長さ	JA-JST section エンドミルを用いたポケット加工隅Rの高精度加工に関する一考察	low	near sense: length of the contact arc between end mill and work
+196	teeth	cutting edges of a tool, or the teeth of a gear	ja	切れ刃	JA-SAIKENMA section エンドミルは刃数の違いで何が違う？	medium	
+196	teeth	cutting edges of a tool, or the teeth of a gear	ja	刃	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 417	low	publisher's text in the language, a translation
+196	teeth	cutting edges of a tool, or the teeth of a gear	ja	歯	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 417	low	publisher's text in the language, a translation
+199	tool library	stored list of available tools with their data	ja	工具ライブラリ	JA-CADJAPAN section テクノロジーデータベースの定義	high	agrees with JA-JBM-3 section 主なセレクト画面
+199	tool library	stored list of available tools with their data	ja	工具ライブラリ	JA-JBM-3 section 主なセレクト画面	high	agrees with JA-CADJAPAN section テクノロジーデータベースの定義
+199	tool library	stored list of available tools with their data	ja	工具データベース	JA-CGSYS-3 section 最適化 / パスシミュレーション	low	near sense: tool database linked to the cutting simulation; its content is not told
+199	tool library	stored list of available tools with their data	ja	工具ライブラリ	JA-IPROS-2 section CAM連携｜WinTool 工具管理ソフトウェア	low	publisher's text in the language, perhaps a translation
+201	chord	straight segment approximating an arc	ja	弦	JA-KAZUBAN section トレランス以内で円弧を直線分割	low	weak source: a private page or blog with no company, school or publisher behind it
+201	chord	straight segment approximating an arc	ja	弦誤差	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 547	low	publisher's text in the language, a translation; near sense: chord error: the deviation between chord and curve
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ja	刃	JA-SAIKENMA section エンドミルは刃数の違いで何が違う？	high	agrees with JA-YAMAZEN section 送り（F／fr／fz）｜工具とワークの相対移動量
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ja	刃	JA-YAMAZEN section 送り（F／fr／fz）｜工具とワークの相対移動量	high	agrees with JA-SAIKENMA section エンドミルは刃数の違いで何が違う？
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ja	歯	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 417	low	publisher's text in the language, a translation
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ja	切削データ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 842	low	publisher's text in the language, a translation; near sense: cutting data worked out from material and tool
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ja	切削条件	JA-NIPPON-KOSAKU section 切削条件について	low	near sense: cutting conditions: cutting speed, spindle speed, feed, depth of cut and so on
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ja	切削条件	JA-YAMAZEN section 切削条件とは｜加工の良し悪しを決める4つの数値	low	near sense: cutting conditions: the whole set of four values, wider than speed and feed
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ja	スポットドリル	JA-MURAKI-LTD section 0.5×Dのセンターモミツケ加工	low	publisher's text in the language, perhaps a translation
+228	dowel	precision pin for locating parts	ja	ダウエルピン	JA-NC-NET section 特注位置決めピン JIS B1354平行ピン JIS B1355ノックピン,ダウエルピン JIS B1506針状ころ	medium	
+228	dowel	precision pin for locating parts	ja	ノックピン	JA-NC-NET section 特注位置決めピン JIS B1354平行ピン JIS B1355ノックピン,ダウエルピン JIS B1506針状ころ	medium	
+228	dowel	precision pin for locating parts	ja	ノックピン	JA-MECHANICAL-ENGINEER48 section ①ノックピン（ダウエルピン）の特徴と形状・公差	low	weak source: a private page or blog with no company, school or publisher behind it
+228	dowel	precision pin for locating parts	ja	平行ピン	JA-NC-NET section 特注位置決めピン JIS B1354平行ピン JIS B1355ノックピン,ダウエルピン JIS B1506針状ころ	low	near sense: parallel pin: unhardened locating pin for rough locating, easy to remove
+244	start point	where a toolpath begins	ja	始点	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 112	low	publisher's text in the language, a translation
+244	start point	where a toolpath begins	ja	始点	JA-S-PROJECTS section G02, G03｜円弧補間	low	near sense: start point of an arc move; weak source: a private page or blog with no company, school or publisher behind it
+244	start point	where a toolpath begins	ja	始点	JA-SHIBAURA-MACHINE-3 entry G02/G03	low	near sense: start point of an arc move
+244	start point	where a toolpath begins	ja	輪郭開始点	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 694	low	publisher's text in the language, a translation; near sense: contour starting point chosen in the graphic contour editor
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	切削速度	JA-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 214	low	publisher's text in the language, a translation
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	周速	JA-APPBANK entry 周速（切削速度）	low	weak source: No company, school or publisher is named as operator on the pages opened
+266	insert grade	carbide grade of an insert	ja	インサート材種	JA-KYOCERA section 他のインサート材種を見る	medium	
+266	insert grade	carbide grade of an insert	ja	材種	JA-SHARINGFACTORY section 被削材別の材種選定	medium	
+288	controller	the CNC control unit	ja	NC装置	JA-KIKAI-HANBAI section NC装置とは何か	medium	
+288	controller	the CNC control unit	ja	数値制御装置	JA-MITSUBISHIELECTRIC-4 section 数値制御装置（CNC）	medium	
+288	controller	the CNC control unit	ja	コントローラ	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 50	low	publisher's text in the language, a translation
+291	grooving	cutting narrow recesses on a lathe	ja	溝入れ	JA-SHARINGFACTORY-2 section 3. タレット旋盤	medium	
+291	grooving	cutting narrow recesses on a lathe	ja	溝入れ加工	JA-PROTEG section 溝入れ加工（突切り）	medium	
+291	grooving	cutting narrow recesses on a lathe	ja	溝加工	JA-SHARINGFACTORY-2 section 5. 溝加工・突っ切り加工	medium	
+291	grooving	cutting narrow recesses on a lathe	ja	溝切り	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 566	low	publisher's text in the language, a translation
+297	boring bar	single-point tool for enlarging and truing a hole	ja	ボーリングバー	JA-OGIC-LATHE section 中ぐり加工	high	agrees with JA-SHARINGFACTORY-2 section 2. 内径加工（中ぐり加工）
+297	boring bar	single-point tool for enlarging and truing a hole	ja	ボーリングバー	JA-SHARINGFACTORY-2 section 2. 内径加工（中ぐり加工）	high	agrees with JA-OGIC-LATHE section 中ぐり加工
+297	boring bar	single-point tool for enlarging and truing a hole	ja	ボーリングバー	JA-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 224	low	publisher's text in the language, a translation; near sense: reverse boring bar, a special bar for counterboring from the underside
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ja	皿ざぐり	JA-NEJI-TRIVIA section 皿もみ・座ぐりに雑学（第８８号）	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ja	皿もみ	JA-NEJI-TRIVIA section 皿もみ・座ぐりに雑学（第８８号）	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ja	皿穴	JA-AMADA-2 section 9-1. 皿もみ加工	medium	
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	ja	押し切り	JA-2SYOKUSEIKEI section 2色成形の金型に「見切り」を付ける理由	low	near sense: flat shut-off in two-shot molding, sealing against leakage on a face perpendicular to clamping
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	ja	押し切り面	JA-MOLD-SUPPORT section 射出成形金型における「押し切り面」とはどのようなものですか？	low	near sense: flat shut-off face: core and cavity meet on a face perpendicular to the opening direction
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	ja	食い切り	JA-2SYOKUSEIKEI section 食い切りとは	low	near sense: standing-wall mold faces that mesh and meet; the page also calls it a sloped face that stops leakage
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	ja	食い切り	JA-MOLD-SUPPORT section 射出成形金型における「食い切り」とはどのようなものですか？	low	near sense: sliding shut-off: core and cavity meet on faces that run along the opening direction
+414	side action	mold piece that moves sideways before opening, to free an undercut	ja	スライドコア	JA-MIYUKI-MOLD section スライドコア（横スライド）	high	agrees with JA-TAIYOPARTS section アンダーカット処理の種類～外側スライドコア方式～
+414	side action	mold piece that moves sideways before opening, to free an undercut	ja	スライドコア	JA-TAIYOPARTS section アンダーカット処理の種類～外側スライドコア方式～	high	agrees with JA-MIYUKI-MOLD section スライドコア（横スライド）
+414	side action	mold piece that moves sideways before opening, to free an undercut	ja	スライド機構	JA-MIYUKI-MOLD section 機構の選び方	low	near sense: the slide mechanism as a whole, counted as a cost item
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ja	固定側取付板	JA-MITSU-RI section 2プレートの金型の構造	low	near sense: fixed-side clamping plate that mounts the cavity plate on the machine's fixed platen
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ja	固定側取付板	JA-PURA-KK section 金型の構造	low	near sense: first plate named in a list of the plates of a three-plate mold; weak source: The word stands only in a list of plates; the page does not explain what this plate does
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	ja	ヒケ	JA-KEYENCE section ヒケをすばやく正確に測定する方法	high	agrees with JA-PLABASE section 量産のための製品設計その2 肉厚
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	ja	ヒケ	JA-PLABASE section 量産のための製品設計その2 肉厚	high	agrees with JA-KEYENCE section ヒケをすばやく正確に測定する方法
+466	pour spout	funnel-like opening where liquid is poured into a mold	ja	湯口	JA-MARUSANK entry 湯口	medium	
+466	pour spout	funnel-like opening where liquid is poured into a mold	ja	受け口	JA-SANWAKEIGOUKIN section 湯溜り（ゆだまり）	low	near sense: pouring basin set above the sprue, which holds the melt for a moment and floats off dross
+466	pour spout	funnel-like opening where liquid is poured into a mold	ja	注ぎ口	JA-FUUGADO section 注ぎ口の位置に注意！形によっては空気が抜けずに成形不良になることも	low	weak source: Private hobby blog with no company, school or publisher behind it
+466	pour spout	funnel-like opening where liquid is poured into a mold	ja	湯口	JA-YZPHOUSE section 湯口とパーツを繋げる	low	weak source: Hobby site; no company or publisher could be found behind it on the pages opened
+473	junction	place where walls or ribs meet	ja	交差する部分	JA-PLABASE section 量産のための製品設計その2 肉厚	medium	
+473	junction	place where walls or ribs meet	ja	付け根	JA-INJECTION-FUCHU-2 section 局所的な肉厚増加と冷却速度の不均衡	low	near sense: the root of a rib or boss on the wall
+473	junction	place where walls or ribs meet	ja	接合部	JA-INJECTION-FUCHU-2 section ボス設計の基本：「肉抜き」「底抜け」でヒケの根源を断つ	low	near sense: the bottom of a boss where it joins the base wall, in one molded piece
+512	flood coolant	generous stream of cutting fluid over the cut	ja	フラッディング	JA-HASEGAWA-KAKOSHO section ① フラッディング（Flooding）	medium	
+512	flood coolant	generous stream of cutting fluid over the cut	ja	フラッド供給	JA-ALUMI-MILLING section フラッド供給（大量供給）	medium	
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	ja	伸び代	JA-ROBOIN-FA section 伸び代法：直線部に曲げ部の長さを足す	medium	
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	ja	ベンドアローワンス	JA-MURATEC section 板厚・曲げによる伸びを考慮する理由	low	near sense: the change in length of the sheet through bending, treated as 伸び代 and said to correspond to bend allowance
+536	control dialect	the particular variant of G-code that one maker's control accepts	ja	方言	JA-KEZURIBA section 機種差の早見表	low	near sense: 'ISO dialect', the name of the FANUC-compatible G-code mode on Siemens controls; weak source: The site names only an editorial team (ケズリバ編集部), with no company, school or publisher
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	ja	ミクロジョイント	JA-MONOTO-3 entry ミクロジョイント	high	agrees with JA-TAKAHASI-K section 板金加工：レーザタレパン複合機について
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	ja	ミクロジョイント	JA-TAKAHASI-K section 板金加工：レーザタレパン複合機について	high	agrees with JA-MONOTO-3 entry ミクロジョイント
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	ja	マイクロジョイント	JA-LASER-MACHINE section ジョイントとは	medium	
+561	slug	piece that drops out when a closed contour is cut	ja	スクラップ	JA-NC-NET-2 section 説明	medium	
+561	slug	piece that drops out when a closed contour is cut	ja	スラグ	JA-CONIC section ２－３）抜き加工におけるカス上がり対策	low	near sense: slug punched out by a turret punch press, same thing as 抜きカス on this page
+561	slug	piece that drops out when a closed contour is cut	ja	抜きカス	JA-CONIC section ２－３）抜き加工におけるカス上がり対策	low	near sense: slug punched out by a turret punch press

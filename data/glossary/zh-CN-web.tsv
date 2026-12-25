@@ -1,0 +1,69 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for zh-CN: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in zh-CN-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	平动	ZH-CIMTSHOW section （5）专用电源升级	medium	
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	摇动	ZH-CIMTSHOW section （1）提升智能化自动化水平。	medium	
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	旋转	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 80	low	publisher's text in the language, a translation
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	旋转视图	ZH-ONSHAPE section 3D 旋转锁定：iOS 和 Android	low	publisher's text in the language, a translation
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	zh-CN	进退刀	ZH-ZWSOFT section 中望3D：CAM加工刀轨编辑在制造业的高效应用	medium	
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	zh-CN	导程	ZH-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 1012	low	publisher's text in the language, a translation; near sense: thread pitch; the English edition says '1/3 of a thread pitch', which equals the lead only on a single-start thread
+64	true	running without wobble; to make concentric	zh-CN	找正	ZH-HEIDENHAIN-TNC7-MEASURING-CYCLES PDF p. 149	low	publisher's text in the language, a translation; near sense: align the workpiece angularly by turning the rotary table, not make it concentric
+67	ramp	sloped entry move that lets the tool reach depth gradually	zh-CN	坡走	ZH-TUNGALOY section 坡走角不要设得太大	low	publisher's text in the language, perhaps a translation; near sense: ramping: the cutter goes down at an angle; here as ramp angle, elsewhere on the page as ramping ability (坡走加工能力)
+67	ramp	sloped entry move that lets the tool reach depth gradually	zh-CN	往复切入	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 258	low	publisher's text in the language, a translation; near sense: reciprocating plunge: back-and-forth ramping, one kind of ramp entry
+70	land	narrow flat behind a cutting edge	zh-CN	刃带	ZH-MISUMI section 外周刃带、底刀形状概要	low	publisher's text in the language, perhaps a translation; near sense: cylindrical margin on the periphery without relief angle, a kind of land
+70	land	narrow flat behind a cutting edge	zh-CN	刃带	ZH-MMC-CARBIDE section 各部位的名称与作用	low	publisher's text in the language, perhaps a translation; near sense: land width of an end mill taken over the primary and secondary relief together, not only the narrow strip at the edge
+71	lead-in	approach move that brings the tool onto the cut smoothly	zh-CN	进刀	ZH-ZWSOFT-2 section 第六步：设置连接和进退刀。	high	agrees with ZH-JI-CAXA-2008 p. 227
+71	lead-in	approach move that brings the tool onto the cut smoothly	zh-CN	接近	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 241	low	publisher's text in the language, a translation
+81	chip load	material thickness removed by each tooth per revolution	zh-CN	每刃进给量	ZH-MISUMI-2 section 提高平坦部分的加工效率	low	publisher's text in the language, perhaps a translation
+81	chip load	material thickness removed by each tooth per revolution	zh-CN	每齿进给量	ZH-COROMANT section 切削参数和刀具路径编程	low	publisher's text in the language, a translation
+81	chip load	material thickness removed by each tooth per revolution	zh-CN	每齿进给量	ZH-TUNGALOY section 坡走角和螺距计算器	low	publisher's text in the language, perhaps a translation
+96	lead-out	exit move that takes the tool off the cut smoothly	zh-CN	离开	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 241	low	publisher's text in the language, a translation
+96	lead-out	exit move that takes the tool off the cut smoothly	zh-CN	退刀	ZH-ZWSOFT-2 section 第七步：设置高级参数。	low	near sense: lead-in and lead-out together; the lead-out is the 退刀 part of 进退刀
+104	stick-out	length the tool projects from the holder	zh-CN	伸出量	ZH-MISUMI-3 section 标准伸出量	low	publisher's text in the language, perhaps a translation
+104	stick-out	length the tool projects from the holder	zh-CN	伸出长度	ZH-MISUMI-3 section 问题	low	publisher's text in the language, perhaps a translation
+104	stick-out	length the tool projects from the holder	zh-CN	悬伸	ZH-COROMANT section Silent Tools™减振铣刀	low	publisher's text in the language, a translation
+104	stick-out	length the tool projects from the holder	zh-CN	悬伸量	ZH-MMC-CARBIDE-2 section 切削刃长度	low	publisher's text in the language, perhaps a translation
+108	flush	flow of dielectric fluid through the cut	zh-CN	冲液	ZH-CIMTSHOW section （2）优化脉冲电源和加工工艺，持续提升加工效率。	medium	
+122	island	raised area inside a pocket that must not be cut	zh-CN	孤岛	ZH-BUAA section 含孤岛型腔铣削加工的螺旋刀轨生成算法	medium	
+122	island	raised area inside a pocket that must not be cut	zh-CN	凸台	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 93	low	publisher's text in the language, a translation
+127	trunnion	tilting rotary table supported on both sides	zh-CN	摇篮转台	ZH-CATOCNC section A15L五轴卧式摇篮加工中心	low	near sense: A-axis trunnion table of a five-axis horizontal machining center
+128	waterline	toolpath of constant-Z contours around a 3D shape	zh-CN	等高刀路	ZH-ZWSOFT-3 section 中望3D角度限制精加工技巧	medium	
+128	waterline	toolpath of constant-Z contours around a 3D shape	zh-CN	等高外形加工	ZH-CUG section 数控雕刻的走刀方式对比及加工特点	medium	
+128	waterline	toolpath of constant-Z contours around a 3D shape	zh-CN	等高线切削	ZH-ZWSOFT-2 section 三维CAD/CAM高级教程：中望3D等高线切削实现高速加工	medium	
+136	gauge length	tool length measured from the spindle gauge line	zh-CN	刀具长度	ZH-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 415	low	publisher's text in the language, a translation; near sense: tool length in general, here measured from the tool carrier reference point
+154	entry	how the tool enters the material	zh-CN	切入	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 258	low	publisher's text in the language, a translation
+154	entry	how the tool enters the material	zh-CN	切入	ZH-TUNGALOY section 1. 什么是螺旋铣削？	low	publisher's text in the language, perhaps a translation
+154	entry	how the tool enters the material	zh-CN	进刀	ZH-ZWSOFT-2 section 第六步：设置连接和进退刀。	low	near sense: lead-in settings of the toolpath, a neighbour of entry into the material
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	平口钳	ZH-DGFENGBAO section (2) 安装铣床用平口钳	medium	
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	机床虎钳	ZH-ROEHM-PRODUCT-OVERVIEW-CLAMPING-AND-GRIP PDF p. 9	low	publisher's text in the language, a translation; near sense: by its position in the list, 'Drill vises' in the English edition: one kind of machine vise; weak source: the word stands there without anything that shows its sense
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	虎钳	ZH-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 241	low	publisher's text in the language, a translation
+174	exit	how the tool leaves the material	zh-CN	退出	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 209	low	publisher's text in the language, a translation; near sense: retracting the tool axially out of a bored hole
+177	plunge	straight axial move of the tool into the material	zh-CN	插铣下刀	ZH-CNC-SCHOOL section 3.区域内	medium	
+177	plunge	straight axial move of the tool into the material	zh-CN	切入	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 173	low	publisher's text in the language, a translation
+184	engagement	how much of the cutter is in contact with the material	zh-CN	啮合弧度	ZH-COROMANT-2 section 内圆角铣削	low	publisher's text in the language, a translation; near sense: arc of engagement of the cutter
+201	chord	straight segment approximating an arc	zh-CN	弦差	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 515	low	publisher's text in the language, a translation; near sense: chord error: deviation between the chord and the true contour
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	刀齿	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 179	low	publisher's text in the language, a translation
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 374	low	publisher's text in the language, a translation
+251	torch	the plasma or flame cutting head	zh-CN	机用割炬	ZH-HYPERTHERM section 可选割炬	low	publisher's text in the language, a translation; near sense: machine torch: the mechanized kind of plasma cutting torch
+256	corner relief	extra material removed at inside corners for clearance	zh-CN	避空位	ZH-JLC-CNC section 一、最小R角注意事项	medium	
+256	corner relief	extra material removed at inside corners for clearance	zh-CN	退刀槽	ZH-ZHENGNATECH section 一、直角内角——铣刀是圆的，切不出直角	low	near sense: relief groove at the bottom of a corner that has to be cleared
+269	stay down	linking that keeps the tool at depth between passes	zh-CN	不作抬刀	ZH-CNC-SCHOOL section 3.区域内	medium	
+269	stay down	linking that keeps the tool at depth between passes	zh-CN	不提刀	ZH-CNC-SCHOOL section 2.区域之间	medium	
+287	uncut stock	material still left after the planned cuts	zh-CN	残料	ZH-CNC-SCHOOL-2 section UG编程中残料开粗的干货分享	medium	
+287	uncut stock	material still left after the planned cuts	zh-CN	剩余材料	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 337	low	publisher's text in the language, a translation
+289	cross hole	hole drilled across a cylindrical part	zh-CN	交叉孔	ZH-COROMANT-3 section 稳定性、刀具装夹	low	publisher's text in the language, a translation; near sense: named beside irregular and inclined surfaces as a case needing the right feed; the page does not say which holes are meant; weak source: the word stands there without anything that shows its sense
+322	tip angle	angle of a drill or engraving point	zh-CN	刀尖角	ZH-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 420	low	publisher's text in the language, a translation
+332	kinematics	how the machine axes are arranged and move	zh-CN	运动特性	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 298	low	publisher's text in the language, a translation
+349	clearance height	height at which the tool moves fast between areas	zh-CN	安全高度	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 336	low	publisher's text in the language, a translation; near sense: set-up clearance Q200: the small distance between tool tip and workpiece surface
+349	clearance height	height at which the tool moves fast between areas	zh-CN	第二安全高度	ZH-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 109	low	publisher's text in the language, a translation
+356	feature control frame	box holding a geometric tolerance	zh-CN	公差框格	ZH-GSTARCAD section 一、局部限制的标注方法	medium	
+356	feature control frame	box holding a geometric tolerance	zh-CN	形位公差框格	ZH-GSTARCAD section 一、形位公差框格	medium	
+380	linear	straight-line move (G1)	zh-CN	直线运动	ZH-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 666	low	publisher's text in the language, a translation
+380	linear	straight-line move (G1)	zh-CN	线性运动	ZH-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 135	low	publisher's text in the language, a translation
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	zh-CN	喷嘴接触部位	ZH-MISUMI-4 section 浇口套的喷嘴接触部位形状	low	publisher's text in the language, perhaps a translation
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	zh-CN	孔间壁	ZH-SINBO-MACHINING section 边距与孔距	low	publisher's text in the language, perhaps a translation; near sense: The wall of material left between two holes
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	zh-CN	薄壁	ZH-SINBO-MACHINING section 边距与孔距	low	publisher's text in the language, perhaps a translation; near sense: Any thin wall; here the one between a hole and a pocket
+509	angle plate	right-angled block that holds work square to the table	zh-CN	角铁	ZH-GYMF section 2、在卧式铣床上用角铁装夹进行铣削	medium	
+509	angle plate	right-angled block that holds work square to the table	zh-CN	直角弯板	ZH-PINGTAI section 铸铁弯板系列产品	low	near sense: Cast-iron right-angle plate, here mainly a reference for checking squareness and marking out
+546	colour map	part view coloured by how far each place differs from the model	zh-CN	偏差云图	ZH-TAKETOW section 一、全尺寸比对怎么工作	medium	
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	zh-CN	过切	ZH-LASERFAIR section 三、工艺设置	low	near sense: A lead-in/lead-out setting in laser cutting software, listed beside gap and seal; the page does not explain it; weak source: the word stands there without anything that shows its sense
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	zh-CN	中间板	ZH-FANSTARMOLD section 双分型面注射模工作原理	medium	

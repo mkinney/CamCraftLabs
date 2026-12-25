@@ -1,0 +1,136 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), web check for ko: native terms read on open public pages for the shop sense by one reader and checked at the same place by a second one (ids in ko-web-sources.tsv); one native term and its place per row, no text copied; no native speaker has reviewed them.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ko	패스	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 221	low	publisher's text in the language, a translation
+9	fixture	custom device that locates and clamps the work	ko	고정구	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 107	low	publisher's text in the language, a translation
+9	fixture	custom device that locates and clamps the work	ko	치공구	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 241	low	publisher's text in the language, a translation
+9	fixture	custom device that locates and clamps the work	ko	픽스처	KO-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 962	low	publisher's text in the language, a translation
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ko	오프셋	KO-KOREASCIENCE section 포켓가공을 위한 오프셋 공구경로 연결 알고리즘	medium	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ko	오프셋	KO-KOREASCIENCE-2 section 평면곡선과 오프셋곡선의 점열화	medium	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ko	공구 길이 보정	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 61	low	publisher's text in the language, a translation; near sense: tool length compensation, one kind of tool correction
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ko	정삭	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 351	low	publisher's text in the language, a translation
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ko	링크	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 588	low	publisher's text in the language, a translation; near sense: hyperlink to a website; only the secondary UI sense, no support for the CAM sense
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ko	링크	KO-ONSHAPE section CAM Studio	low	publisher's text in the language, a translation; near sense: toolpath link settings: retract, clearance, approach and ramp between cuts
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ko	마이크로조인트	KO-BYSTRONIC section 레이저 가공 프로세스의 안정성 향상	low	publisher's text in the language, a translation; near sense: micro joint that keeps laser-cut parts from tilting
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ko	탭	KO-ONSHAPE section CAM Studio	low	publisher's text in the language, a translation; near sense: document tab in the user interface; only the secondary UI sense, never a material bridge on this page
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ko	인서트	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 59	low	publisher's text in the language, a translation
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ko	라운딩	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 170	low	publisher's text in the language, a translation
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ko	필렛	KO-ONSHAPE-2 section 필렛	low	publisher's text in the language, a translation; near sense: fillet feature for inside and outside edges alike, so wider than a convex round
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ko	사용 가능한 공구의 길이	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 430	low	publisher's text in the language, a translation
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ko	유효 길이	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 105	low	publisher's text in the language, a translation
+25	jaw	gripping part of a vise or chuck	ko	조	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 257	low	publisher's text in the language, a translation
+25	jaw	gripping part of a vise or chuck	ko	죠	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 247	low	publisher's text in the language, a translation
+28	wire	the thin electrode wire of a wire EDM machine	ko	와이어	KO-KOREASCIENCE-3 section 코팅와이어가 와이어 방전가공 특성에 미치는 영향	medium	
+32	table	machine table the work is mounted on (also a data table or plasma table)	ko	기계 테이블	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 107	low	publisher's text in the language, a translation
+32	table	machine table the work is mounted on (also a data table or plasma table)	ko	테이블	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 529	low	publisher's text in the language, a translation; near sense: data table with columns; only the secondary sense
+33	nose	tip of a turning insert or of a ball/bull cutter	ko	노오즈	KO-KOREASCIENCE-4 section CNC선반가공에서 노오즈 반경과 냉각방법에 따른 알루미늄7075의 표면 거칠기에 관한 연구	medium	
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ko	가공조건	KO-KOREASCIENCE-5 section 와이어방전 가공시 최적 가공조건 선정에 관한 연구	low	near sense: process conditions of wire EDM to be optimized (no-load voltage, pulse on/off time, wire tension); not said to be a stored set
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ko	방전조건	KO-KOREASCIENCE-6 section 금형강의 와이어 컷 방전가공시 방전조건과 가공 특성	low	near sense: discharge conditions: pulse on time, pulse off time and peak voltage varied in a test; not said to be a stored set
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ko	마이크로조인트	KO-BYSTRONIC section 레이저 가공 프로세스의 안정성 향상	low	publisher's text in the language, a translation; near sense: micro joints that hold laser-cut parts in the sheet
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ko	탭	KO-ONSHAPE section CAM Studio	low	publisher's text in the language, a translation; near sense: document tab in the user interface; only the secondary UI sense
+41	index	to rotate the work to a fixed angle	ko	인덱싱	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 529	low	publisher's text in the language, a translation; near sense: indexing head, a machine unit; 인덱싱 only as a modifier
+42	rest	material left by an earlier tool (as in rest machining)	ko	잔삭	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 350	low	publisher's text in the language, a translation
+42	rest	material left by an earlier tool (as in rest machining)	ko	잔여 재료	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 328	low	publisher's text in the language, a translation; near sense: residual material on the contour that is accepted up to a limit; not tied to an earlier tool
+43	travel	how far an axis can move	ko	이송 범위	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 133	low	publisher's text in the language, a translation
+52	home	machine reference position	ko	기준점	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 168	low	publisher's text in the language, a translation; near sense: Reference point: the fixed machine point that the axes cross after start-up to initialise the encoders
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	ko	방전가공	KO-KOREASCIENCE-8 section 전극 소재에 따른 방전가공 특성에 관한 연구	low	near sense: EDM as a process ('characteristics of EDM with the electrode materials')
+55	flank	side surface of a cutting edge or tooth	ko	플랭크	KO-KOREASCIENCE-9 section 선삭에서 컴퓨터비젼을 이용한 플랭크 마모 측정에 관한 연구	medium	
+56	rough	the roughing (bulk removal) stage or operation	ko	황삭	KO-GITHUB section 황삭계획 및 가공허용공차지정	low	weak source: private blog (Zerohertz) with no company, school or publisher behind it
+56	rough	the roughing (bulk removal) stage or operation	ko	황삭	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 169	low	publisher's text in the language, a translation
+59	jaws	the gripping parts of a vise or chuck	ko	죠	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 247	low	publisher's text in the language, a translation
+59	jaws	the gripping parts of a vise or chuck	ko	척 죠	KO-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 1243	low	publisher's text in the language, a translation
+63	cusp	ridge height left between passes	ko	커습	KO-KOREASCIENCE-10 section 볼엔드밀 중삭가공시 커습에 의한 절삭특성과 공구마모	medium	
+63	cusp	ridge height left between passes	ko	cusp높이	KO-GITHUB section 경로간 간격(Path interval)의 계산	low	weak source: private blog (Zerohertz) with no company, school or publisher behind it
+64	true	running without wobble; to make concentric	ko	동심도	KO-KIDD-3 section [TECH] 기계 가공 생산, 절삭공구·기계스핀들(툴 홀더) 연결 중요	low	publisher's text in the language, perhaps a translation; near sense: Concentricity as a measured quality of a tool holder
+64	true	running without wobble; to make concentric	ko	런아웃	KO-KIDD section [인터뷰] 하이머코리아, 공구 준비부터 데이터 관리까지…‘미래형 공구실’로 제조 자동화 영역 확대	low	near sense: Runout, the error itself: the opposite of running true
+64	true	running without wobble; to make concentric	ko	흔들림	KO-KIDD-2 section [심토스 2022] 공구의 진동을 잡는 기술	low	near sense: Shake or wobble of tool and holder during cutting: the opposite of running true
+70	land	narrow flat behind a cutting edge	ko	랜드	KO-JJTOOLS section 엔드밀(ENDMILL)의 구성	medium	
+70	land	narrow flat behind a cutting edge	ko	랜드	KO-JJTOOLS-2 section 드릴의 구성	low	near sense: Drill land: the whole surface from behind the lip to the flute
+75	scallop	ridge left between neighbouring ball-end passes	ko	커습	KO-KOREASCIENCE-10 section 볼엔드밀 중삭가공시 커습에 의한 절삭특성과 공구마모	medium	
+75	scallop	ridge left between neighbouring ball-end passes	ko	스칼럽	KO-ENCYCADCAM section 스칼럽 마감	low	publisher's text in the language, perhaps a translation; near sense: Scallop height left by the steps between passes; also in the heading 스칼럽 마감 (scallop finishing)
+77	nest	arrange parts on a sheet to save material	ko	네스팅	KO-BLUESYSTEM section 블루 네스트	high	agrees with KO-KOREASCIENCE-11 section 판재 절단의 최적화를 위한 네스팅 프로그램 개발
+77	nest	arrange parts on a sheet to save material	ko	네스팅	KO-KOREASCIENCE-11 section 판재 절단의 최적화를 위한 네스팅 프로그램 개발	high	agrees with KO-BLUESYSTEM section 블루 네스트
+77	nest	arrange parts on a sheet to save material	ko	배치	KO-KOREASCIENCE-12 section 2차원 공간에서의 휴리스틱 배치 알고리즘 및 구현에 관한 연구	low	near sense: Layout or placement in general, here used for 2D autonesting
+81	chip load	material thickness removed by each tooth per revolution	ko	날당 이송	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 202	low	publisher's text in the language, a translation
+81	chip load	material thickness removed by each tooth per revolution	ko	잇날당 이송	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 305	low	publisher's text in the language, a translation
+85	infeed	how the tool steps into a thread or groove pass by pass	ko	인피드	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 633	low	publisher's text in the language, a translation
+85	infeed	how the tool steps into a thread or groove pass by pass	ko	절입	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 633	low	publisher's text in the language, a translation
+85	infeed	how the tool steps into a thread or groove pass by pass	ko	진입	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 631	low	publisher's text in the language, a translation
+87	envelope	working volume of the machine	ko	작업공간	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 248	low	publisher's text in the language, a translation; near sense: Working space of the machine, as the place where a vise is mounted
+91	cavity	mould half or recess that forms the part shape	ko	캐비티	KO-KIDD-4 section [기고] 사출성형 중 3단 금형에 대하여	medium	
+92	skim	light finishing pass in wire EDM	ko	2차 가공	KO-KOREASCIENCE-13 section 2차 가공이 와이어 컷 방전가공면 표면조도 분포에 미치는 영향에 관한 연구	medium	
+93	profile	outline of a part or the operation that cuts along that outline	ko	윤곽	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 278	low	publisher's text in the language, a translation
+93	profile	outline of a part or the operation that cuts along that outline	ko	프로파일	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 411	low	publisher's text in the language, a translation; near sense: Profile (form) of a gear tooth flank
+93	profile	outline of a part or the operation that cuts along that outline	ko	프로필	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 672	low	publisher's text in the language, a translation; near sense: Profile (outline) of a grinding wheel, programmed as a closed contour for dressing
+95	gouge	the tool cutting into the part where it should not	ko	과절삭	KO-IGPNET section 그림으로 보는 CAM-TOOL 5축 가공효과 ^^	medium	
+95	gouge	the tool cutting into the part where it should not	ko	가우징	KO-ENCYCADCAM section 고급 시뮬레이션 및 충돌 방지	low	publisher's text in the language, perhaps a translation
+97	neck	reduced diameter behind the cutting part of a tool	ko	넥	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 105	low	publisher's text in the language, a translation
+100	dwell	pause of the tool at a position (G4)	ko	드웰	KO-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 946	low	publisher's text in the language, a translation; near sense: Dwell depth: the drilling depth at which the tool dwells
+100	dwell	pause of the tool at a position (G4)	ko	정지 시간	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 77	low	publisher's text in the language, a translation
+101	rapids	rapid (G0) positioning moves	ko	급속 이동	KO-GITHUB section 준비 기능(Preparatory function : G code)	low	weak source: private blog (Zerohertz) with no company, school or publisher behind it
+101	rapids	rapid (G0) positioning moves	ko	급속 이송	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 120	low	publisher's text in the language, a translation
+104	stick-out	length the tool projects from the holder	ko	돌출 길이	KO-IGPNET-2 section 각도 쉐이딩,빼기 구배 정보,형상의 필렛	low	publisher's text in the language, perhaps a translation
+107	balloon	circled item number pointing to a part	ko	부품 번호	KO-153LAB section 부품 번호 (Balloon)	low	weak source: a private page or blog with no company, school or publisher behind it
+107	balloon	circled item number pointing to a part	ko	풍선	KO-ONSHAPE-3 section 설명선(풍선)	low	publisher's text in the language, a translation
+109	flutes	number of cutting edges (helical grooves) of a cutter	ko	날 수	KO-JJTOOLS section ② 엔드밀(End mill) 날 수의 선택사항	high	agrees with KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 105
+109	flutes	number of cutting edges (helical grooves) of a cutter	ko	날 수	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 105	low	publisher's text in the language, a translation
+111	spring pass	repeat finishing pass at the same depth to remove deflection	ko	공회전 스트로크	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 707	low	publisher's text in the language, a translation; near sense: idle strokes of a grinding wheel after the last lateral infeed, without material removal
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ko	공구 홀더	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 170	low	publisher's text in the language, a translation
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ko	툴 홀더	KO-INDUSTRYJOURNAL section [기술기고] 가공 생산성 중추적 역할하는 '툴 홀더'	low	publisher's text in the language, perhaps a translation
+120	collet	slotted sleeve that grips a tool or bar when tightened	ko	콜렛	KO-INDUSTRYJOURNAL section 비용 및 기타 고려 사항	low	publisher's text in the language, perhaps a translation
+122	island	raised area inside a pocket that must not be cut	ko	아일랜드	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 307	low	publisher's text in the language, a translation
+127	trunnion	tilting rotary table supported on both sides	ko	트러니언 테이블	KO-HELLOT section 5축 제어 수직형 머시닝센터 ‘MU-6300V’	low	publisher's text in the language, a translation
+127	trunnion	tilting rotary table supported on both sides	ko	트러니언 테이블	KO-OKUMA section 고정도 5축 가공을 지지하는 고강성 트러니언 테이블	low	publisher's text in the language, perhaps a translation
+128	waterline	toolpath of constant-Z contours around a 3D shape	ko	등고선 가공	KO-CADGRAPHICS section (2) 등고선 황삭/정삭가공(Z-level Machining)	medium	
+128	waterline	toolpath of constant-Z contours around a 3D shape	ko	등고선 정삭	KO-IGPNET-2 section 등고선 정삭	low	publisher's text in the language, perhaps a translation; near sense: contour (Z-level) finishing, the finishing kind of waterline machining
+128	waterline	toolpath of constant-Z contours around a 3D shape	ko	워터라인	KO-ENCYCADCAM section 언더컷 가공	low	publisher's text in the language, perhaps a translation; near sense: name of a milling operation (undercut waterline); constant Z is not explained; weak source: the word stands there without anything that shows its sense
+134	bull nose	end mill with flat bottom and radiused corners	ko	토로이드 커터	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 417	low	publisher's text in the language, a translation
+143	containment	boundary that keeps the toolpath inside a region	ko	바운더리	KO-CADGRAPHICS-2 section NCG CAM에서 제공하는 기본 바운더리 Ⅱ	medium	
+143	containment	boundary that keeps the toolpath inside a region	ko	경계	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 307	low	publisher's text in the language, a translation; near sense: open boundary: a contour that, with an island, forms an open pocket
+143	containment	boundary that keeps the toolpath inside a region	ko	바운더리	KO-HD-SOLUTIONS section 5. 잔삭 바운더리 없이, 잔삭 영역 지정 가능	low	near sense: rest-area boundary, one kind of machining boundary
+144	core	mould half forming the inside shape	ko	코어	KO-SGMOLD section 2.2 코어(Core)란?	low	publisher's text in the language, perhaps a translation
+146	optional stop	program stop active only when switched on (M1)	ko	m1에서 일시정지	KO-HEIDENHAIN-TNC7-SETUP-AND-PROGRAM-RUN PDF p. 387	low	publisher's text in the language, a translation; near sense: Pause at M1: the switch that makes the control stop at every block with M1
+147	parallels	precision ground bars that raise the work in a vise	ko	파라렐 블럭	KO-NAVIMRO section 정밀 파라렐 블럭 세트	low	weak source: a list of goods in a web shop with no text
+148	rest machining	cutting only the material that the previous larger tool could not reach	ko	잔삭 가공	KO-ETCSOFT section 하이퍼밀(hyperMILL) 고급 5축 밀링 및 선반 CAM 솔루션	low	publisher's text in the language, perhaps a translation; near sense: named as an operation beside roughing and finishing; most likely rest machining, but not explained; weak source: the word stands there without anything that shows its sense
+148	rest machining	cutting only the material that the previous larger tool could not reach	ko	잔삭 가공	KO-IGPNET-2 section 오토 잔삭 가공	low	publisher's text in the language, perhaps a translation
+149	setup sheet	printed sheet telling the operator how to set the job	ko	가공지시서	KO-OKUMA-2 section CAM 사양	low	publisher's text in the language, perhaps a translation; near sense: machining instruction sheet put out by the CAM: operation sequence table, tool list, machining drawing
+150	spark gap	gap between electrode and work during EDM	ko	방전갭	KO-KOREASCIENCE-14 section 와이어 방전가공에서 가공조건에 대한 방전갭 크기 고찰	medium	
+184	engagement	how much of the cutter is in contact with the material	ko	절입율	KO-KIDD-5 section [Tech Trends]밀링 공정 기계적 부하 제어	low	publisher's text in the language, perhaps a translation; near sense: radial engagement as a ratio, ae divided by cutter diameter
+184	engagement	how much of the cutter is in contact with the material	ko	접촉각	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 322	low	publisher's text in the language, a translation; near sense: tool contact angle, i.e. engagement given as an angle
+202	construction line	helper line not used to build geometry	ko	보조선	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 502	low	publisher's text in the language, a translation; near sense: auxiliary lines on a layer of a CAD file, only listed; weak source: the word stands there without anything that shows its sense
+202	construction line	helper line not used to build geometry	ko	보조선	KO-ONSHAPE-4 section 보조선	low	publisher's text in the language, a translation
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ko	볼 엔드밀	KO-BARO-ORDER section 다양한 엔드밀 종류와 특징	medium	
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ko	볼 커터	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 428	low	publisher's text in the language, a translation
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ko	볼-노즈 커터	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 480	low	publisher's text in the language, a translation
+255	center mark	cross marking the centre of a circle on a drawing	ko	센터마크	KO-ONSHAPE-5 section 센터마크	low	publisher's text in the language, a translation
+255	center mark	cross marking the centre of a circle on a drawing	ko	중심표시	KO-ONSHAPE-5 section 센터마크	low	publisher's text in the language, a translation
+272	multi-axis	machining with more than three axes moving or indexed	ko	다중 축 가공	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 430	low	publisher's text in the language, a translation
+272	multi-axis	machining with more than three axes moving or indexed	ko	다축 가공	KO-CIMATRON section Cimatron CAM 5X	low	publisher's text in the language, perhaps a translation
+272	multi-axis	machining with more than three axes moving or indexed	ko	다축가공	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 430	low	publisher's text in the language, a translation
+293	section view	view of the part cut by a plane	ko	단면도	KO-ITWIKI section 단면도	low	weak source: a private page with no company, school or publisher behind it (open wiki, no operator or source named)
+293	section view	view of the part cut by a plane	ko	단면도	KO-ONSHAPE-6 section 단면도 그리기	low	publisher's text in the language, a translation
+315	smoothing	rounding a toolpath to reduce sharp direction changes	ko	스무딩	KO-JKSPE section 2.2 5축 공구 경로의 스무딩 곡선	medium	
+315	smoothing	rounding a toolpath to reduce sharp direction changes	ko	평활화	KO-JKSPE section 2.1 공구 자세의 조정	low	near sense: evening out the tool orientation vector between neighbouring positions
+365	outside diameter	outer diameter of a turned part	ko	외경	KO-CREALLO section 주요 선반 가공 유형	low	near sense: 외경 절삭 = outside turning, cutting the outer surface of turned parts
+365	outside diameter	outer diameter of a turned part	ko	외경	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 490	low	publisher's text in the language, a translation; near sense: 외경 가공 = outside machining in turning, as against inside machining
+365	outside diameter	outer diameter of a turned part	ko	외부 직경	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 507	low	publisher's text in the language, a translation; near sense: outside diameter of a gear (addendum circle) in the hobbing cycle
+381	mirror	copy reflected about a plane	ko	대칭 복사	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 309	low	publisher's text in the language, a translation; near sense: mirroring of the workpiece coordinate system on the control; no copy is made
+381	mirror	copy reflected about a plane	ko	대칭 복사	KO-ONSHAPE-7 section 대칭 복사	low	publisher's text in the language, a translation
+381	mirror	copy reflected about a plane	ko	미러링	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 327	low	publisher's text in the language, a translation; near sense: modal mirroring of contours or positions about the datum in an NC program
+393	metric	millimetre units (G21)	ko	메트릭	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 309	low	publisher's text in the language, a translation
+393	metric	millimetre units (G21)	ko	미터법	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 591	low	publisher's text in the language, a translation
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ko	고정측 설치판	KO-KIDD-4 section [기고] 사출성형 중 3단 금형에 대하여	low	near sense: fixed-side clamping plate, named only as the neighbour of the runner stripper plate; weak source: the word stands there without anything that shows its sense
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ko	고정측 설치판	KO-PLASTICKOREA section 사출성형 금형에 대하여 - 3단 금형	low	near sense: fixed-side clamping plate, named only as the neighbour of the runner stripper plate; weak source: the word stands there without anything that shows its sense
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ko	상고정판	KO-KIDD-6 section [기술기고] 스프루, 로케이트링의 역할과 이젝팅 기구의 종류	low	near sense: top clamping plate on the fixed side, with the seat for the locating ring
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	ko	플로리더	KO-SIDOHAJA section 미성형	low	publisher's text in the language, perhaps a translation; near sense: flow leader, something added to improve resin flow against short shots; weak source: a private page or blog with no company, school or publisher behind it
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	ko	압탕	KO-KOREASCIENCE-15 section 진공흡입주형 주조법에서 주강의 압탕 방안 설계	medium	
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	ko	압탕	KO-KOREASCIENCE-16 section 주형의 전산기 원용 설계(I) -목형과 압탕부의 설계-	medium	
+475	porosity	many small holes left inside a casting by gas or shrinkage	ko	기공	KO-KOREASCIENCE-17 section 다이캐스팅 모바일 기기의 기공결함 감소를 위한 유동구조 설계	medium	
+498	material left	material still standing above the model surface after cutting	ko	미절삭 체적	KO-KOREASCIENCE-7 section 곡면 경계부 미절삭 체적의 잔삭 가공에 관한 연구	medium	
+498	material left	material still standing above the model surface after cutting	ko	잔삭	KO-HEIDENHAIN-TNC640-MACHINING-CYCLES PDF p. 309	low	publisher's text in the language, a translation
+498	material left	material still standing above the model surface after cutting	ko	잔여 재료	KO-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 328	low	publisher's text in the language, a translation
+512	flood coolant	generous stream of cutting fluid over the cut	ko	일반 쿨런트 분사	KO-KORLOY section [KHP] 난삭재 가공에 특화된 KHP Coolant	low	near sense: ordinary coolant spraying over a wide area, as against high-pressure coolant at the edge
+529	relation	rule that links one value to others	ko	관계식	KO-CADGRAPHICS-3 section 패밀리 테이블 생성과 편집	medium	
+529	relation	rule that links one value to others	ko	관계식	KO-E3PS section Advanced Modeling & Assembly using Creo Parametric	low	near sense: A course topic, 'relations and parameters', in a Creo Parametric course. It fits the given meaning, but the page explains nothing; weak source: the word stands there without anything that shows its sense
+529	relation	rule that links one value to others	ko	수식	KO-BLOGSPOT section CATIA V5 Knowledge 기초 2	low	weak source: a private page or blog with no company, school or publisher behind it
+529	relation	rule that links one value to others	ko	수식	KO-HEIDENHAIN-TNC640-KLARTEXT-PROGRAMMING PDF p. 272	low	publisher's text in the language, a translation; near sense: A mathematical formula typed into the NC program to calculate a Q parameter; the English edition has 'Entering formulas directly' (PDF p. 292)
+536	control dialect	the particular variant of G-code that one maker's control accepts	ko	NC 구문	KO-HEIDENHAIN-TNC7-PROGRAMMING-AND-TESTING PDF p. 680	low	publisher's text in the language, a translation; near sense: NC syntax in general: the English edition has 'The ISO 6983 standard defines a universal NC syntax' (PDF p. 698). This is the common standard, not one maker's variant

@@ -1,0 +1,11 @@
+# provenance: shop-term glossary (CamCraftLabs#1244), words read for es on the cited place and not offered, because the page uses them in another sense; a record of the page, not a ban on the word.
+rank	term	language	rejected_word	source	actual_sense
+16	feed	es	alimentación	ES-HEIDENHAIN-TNC-ERROR-MESSAGES PDF p. 481	electrical power supply
+26	clearance	es	juego	ES-HEIDENHAIN-TNC7-MEASURING-CYCLES PDF p. 436	mechanical play, backlash of a rotary axis
+128	waterline	es	desbaste z constante	ES-INTEREMPRESAS-25 section VISI-Machining 3D, trayectorias de herramienta 3D rápidas e inteligentes	constant-Z roughing, not the waterline contour path in general
+190	clamp	es	brida	ES-ROEHM-FORTO-H-POWER-CHUCK-OPERATING-MANU PDF p. 52	flange: English edition 'Assemble actuating cylinder on the cylinder flange'
+204	sheet metal	es	chapa	ES-INSST section Características Generales	sheet metal as the material that is bent, not the finished bent parts
+282	mill-turn	es	fresado-torneado	ES-HEIDENHAIN-TNC7-MACHINING-CYCLES PDF p. 59	mill-turning as a process and software option, not the machine
+300	deburr	es	rebaba	ES-EUS section Desbarbado	the burr itself, the thing that is removed
+447	hinge land	es	bisagra flexible	ES-PROTOLABS-3 entry Bisagra flexible	the living hinge itself, not the length of its web
+447	hinge land	es	bisagra integral	ES-EURECATACADEMY section 8. GEOMETRÍAS BÁSICAS FUNCIONALES	integral hinges of a plastic part, probably living hinges; not the length of the web
