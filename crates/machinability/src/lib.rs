@@ -85,6 +85,7 @@ pub mod slotfix;
 pub mod small;
 pub mod specs;
 pub mod stock;
+mod stockhold;
 pub mod summary;
 pub mod table;
 pub mod tapdrills;

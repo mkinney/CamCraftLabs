@@ -97,13 +97,14 @@ fn a_drafted_tray_is_gripped_by_its_raw_stock_first() {
 #[test]
 fn the_plan_says_when_only_the_stock_holds_a_setup() {
     let b = shapes::block(60.0, 40.0, 20.0, 8.0);
+    let mesh = Mesh::from_brep(&b);
     let up = [0.0, 0.0, 1.0];
     // The sides are the faces 1 to 4; the pocket is cut first, the sides after it.
-    let first = plan::hold_before(&b, up, (&[], &[1, 2, 3, 4]), 3.0, 101.6);
+    let first = plan::hold_before(&b, &mesh, up, (&[], &[1, 2, 3, 4]), 3.0, 101.6);
     assert_eq!(first, Hold::Stock);
     assert!(plan::hold_text(&first).contains("held by the stock"));
     // One pair is left alone: the jaws close on it, although it is the wider one.
-    let first = plan::hold_before(&b, up, (&[], &[1, 3]), 3.0, 101.6);
+    let first = plan::hold_before(&b, &mesh, up, (&[], &[1, 3]), 3.0, 101.6);
     assert_eq!(first, Hold::Vise { faces: [2, 4] });
 }
 
@@ -131,7 +132,7 @@ fn no_setup_of_a_stored_part_grips_a_face_that_is_still_to_be_cut() {
             };
             let acc = access::compute(&mesh, &s);
             for set in sets {
-                let setups = plan::plan(b, &acc, set, &s);
+                let setups = plan::plan(b, &mesh, &acc, set, &s);
                 let all = holdways::advices(b, &mesh, &setups, &s).expect("advices");
                 for (i, (p, ways)) in setups.iter().zip(&all).enumerate() {
                     let what = format!("{name} {} of {set:?}: {:?} {ways:?}", p.side, p.hold);
@@ -145,7 +146,8 @@ fn no_setup_of_a_stored_part_grips_a_face_that_is_still_to_be_cut() {
                         let jaws = ["step_jaws", "stock_left"];
                         assert!(!ways.iter().any(|w| jaws.contains(&&*w.id)), "{what}");
                     }
-                    let alone = plan::hold(b, p.direction, &p.faces, s.min_grip, s.vise_width);
+                    let alone =
+                        plan::hold(b, &mesh, p.direction, &p.faces, s.min_grip, s.vise_width);
                     assert!(p.hold != Hold::None || alone == Hold::None, "{what}");
                 }
             }

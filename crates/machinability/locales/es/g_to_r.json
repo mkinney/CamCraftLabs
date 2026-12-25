@@ -239,6 +239,7 @@
   "plan.hold.stock": "sujeta por el material en bruto que aún la rodea: sus lados acabados todavía no existen",
   "plan.hold.vise": "sujeta en un tornillo de banco por las caras {a} y {b}",
   "plan.hold.wide": "sujeta por sus caras paralelas necesita un tornillo de banco que abra hasta {gap} mm, para las caras {a} y {b}",
+  "plan.hold.wide_stock": "sujeta por el material en bruto que aún la rodea: un tornillo de banco que abra hasta {gap} mm o más",
   "plan.setup": "{side}: mecaniza {faces}; {hold}",
   "pocket.measure": "profundidad {ratio} x anchura",
   "pocket.what": "el fondo de cajera o ranura (cara {face}) tiene {depth} mm de profundidad y {width} mm de anchura",
