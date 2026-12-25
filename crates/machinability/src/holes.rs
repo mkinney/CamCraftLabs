@@ -63,12 +63,26 @@ pub fn is_blind(brep: &Brep, g: &CylGroup) -> bool {
     !is_through(brep, g)
 }
 
+/// True when a face of the part closes an end of the hole, so the hole is proved blind and not
+/// merely not proved through (CamCraftLabs#1290: advice for a blind hole must stay silent on a
+/// through hole whose open ends the file does not prove, as [`is_blind`] reads them).
+pub fn has_closed_end(brep: &Brep, g: &CylGroup) -> bool {
+    ends_open(brep, g).iter().any(|&(_, closes)| closes)
+}
+
 /// True only when both ends of the hole open onto the outside: at each end, every face that
 /// meets the hole wall faces away from the hole (a plane whose normal points out of the hole,
 /// or a face that reaches past the wall radius, such as a countersink). A flat or drill-point
 /// floor, a filleted or ball floor, or the step of a counterbore closes an end.
 pub fn is_through(brep: &Brep, g: &CylGroup) -> bool {
-    // [low end, high end]: (a face opens it, a face closes it)
+    ends_open(brep, g)
+        .iter()
+        .all(|&(opens, closes)| opens && !closes)
+}
+
+/// [low end, high end]: (a face opens it, a face closes it), read from the edges at the two ends
+/// of the hole wall.
+fn ends_open(brep: &Brep, g: &CylGroup) -> [(bool, bool); 2] {
     let mut end = [(false, false); 2];
     let slack = 1e-3 * (1.0 + g.depth);
     for e in &brep.edges {
@@ -108,7 +122,7 @@ pub fn is_through(brep: &Brep, g: &CylGroup) -> bool {
             end[i].1 = true;
         }
     }
-    end.iter().all(|&(opens, closes)| opens && !closes)
+    end
 }
 
 /// The walls that open the side of a drilled hole: MACH-HOLE-CROSS reports them, so they are not a
