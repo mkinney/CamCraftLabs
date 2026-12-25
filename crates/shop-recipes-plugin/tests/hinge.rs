@@ -214,7 +214,7 @@ fn wrong_sizes_are_refused_at_their_field() {
         (json!({"pin": "1 in"}), "pin", "in to 0.708 in"),
         (json!({"with_own_knuckles": 4}), "with_own_knuckles", "odd"),
         (
-            json!({"with_own_knuckles": 31}),
+            json!({"length": "25 mm", "with_own_knuckles": 15}),
             "with_own_knuckles",
             "fewer",
         ),
@@ -227,6 +227,11 @@ fn wrong_sizes_are_refused_at_their_field() {
             json!({"with_own_gap": "2.9 mm"}),
             "with_own_gap",
             "smaller gap",
+        ),
+        (
+            json!({"how": "milled", "width": "40 mm", "thickness": "5 mm", "pin": "1 mm", "with_own_gap": "1.5 mm"}),
+            "pin",
+            "thicker pin",
         ),
         (json!({"how": "cast"}), "how", "not one of"),
         (json!({"material": "wood"}), "material", "not one of"),
@@ -376,4 +381,14 @@ fn a_page_warns_of_the_work_that_its_steps_ask_for() {
             }
         }
     }
+}
+
+#[test]
+fn the_pin_of_a_tight_bend_leaves_room_for_the_tab_too() {
+    let mut form = json!({"how": "welded", "length": "100 mm", "width": "60 mm", "thickness": "2 mm",
+        "pin": "2 mm", "with_own_gap": "2.5 mm"});
+    let (field, reason) = refused(form.clone());
+    assert_eq!(field, "pin", "{reason}");
+    form["pin"] = json!(named(&reason, "Take a pin of ").expect("a pin"));
+    read(&form);
 }

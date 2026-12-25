@@ -10,7 +10,7 @@
     "opening": 200,
     "with_holes": 10,
     "with_holes_size": "6.5 mm",
-    "with_own_knuckles": 31
+    "with_own_knuckles": 15
   },
   "expect": {
     "reply": {

@@ -59,17 +59,34 @@ def eval_faults(commands, volumes, path):
     return bad
 
 
-def motion_faults(commands, motion, path):
+def measure(commands, motion, places, path):
+    """The clearance reply of each (angle, pair) of `places`."""
     steps, asked = list(commands), []
-    for value in motion["values"]:
+    for value, pair in places:
         steps.append({"command": "parameters.change", "params": {
             "name": motion["parameter"], "expression": f"{value} {motion['unit']}"}})
-        for pair in motion["pairs"]:
-            asked.append((len(steps), value, pair))
-            steps.append({"command": "inspect.clearance", "params": pair["call"]})
-    got, bad = replies(steps, path), []
-    for index, value, pair in asked:
-        reply = got[index].get("result", got[index])
+        asked.append(len(steps))
+        steps.append({"command": "inspect.clearance", "params": pair["call"]})
+    got = replies(steps, path)
+    return [got[k].get("result", got[k]) for k in asked]
+
+
+def motion_faults(commands, motion, path):
+    places = [(v, p) for v in motion["values"] for p in motion["pairs"]]
+    found = list(zip(places, measure(commands, motion, places, path)))
+    end = max(motion["values"])
+    # Where SolidCraft's kernel gives up, the places beside it count, as in the plugin
+    # (check::beside). At least one of them must be measured, and none may be a collision.
+    for (value, pair), reply in [f for f in found if f[1]["unchecked_count"]]:
+        beside = [(v, pair) for v in (value - 0.5, value + 0.5, value - 1, value + 1)
+                  if 0 <= v <= end]
+        near = list(zip(beside, measure(commands, motion, beside, path)))
+        good = [f for f in near if not f[1]["unchecked_count"]]
+        if good:
+            found.remove(((value, pair), reply))
+            found += good
+    bad = []
+    for (value, pair), reply in found:
         names = " and ".join(pair["call"]["pairs"][0])
         if reply["overlaps"] or reply["unchecked_count"] or reply["bodies"] != 2:
             bad.append(f"{names} at {value}: {json.dumps(reply)[:300]}")

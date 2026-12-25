@@ -64,7 +64,7 @@ pub struct Sizes {
 
 /// The smallest and the largest value of each length, mm. Our own limits: each one is the size of a
 /// hinge in ci/design-cases.json that SolidCraft draws and measures (a test holds them to it), and
-/// the largest hinge is drawn and checked well within the plugin's time (manifest::DEADLINE_MS).
+/// the largest hinge is a package test, which must end within manifest::DEADLINE_MS.
 pub const LIMITS: [(&str, f64, f64); 7] = [
     ("length", 10.0, 300.0),
     ("width", 5.0, 150.0),
@@ -75,7 +75,8 @@ pub const LIMITS: [(&str, f64, f64); 7] = [
     ("with_holes_size", 1.0, 30.0),
 ];
 pub const OPENING: (f64, f64) = (30.0, 270.0);
-pub const KNUCKLES: (u32, u32) = (3, 31);
+/// The number of knuckles costs the most time when the drawn hinge is measured.
+pub const KNUCKLES: (u32, u32) = (3, 15);
 pub const HOLES: u32 = 10;
 
 /// The play of a pin of `pin` mm when none is typed, from the fit H11/c11: the upper limit of H11 plus
@@ -214,7 +215,11 @@ impl Sizes {
                     Unit::Mm => 0.1,
                     Unit::Inch => 0.01 * crate::length::MM_PER_INCH,
                 };
-                let pin = ((2.0 * least - self.play.mm) / step).ceil() * step;
+                let mut pin = ((2.0 * least - self.play.mm) / step).ceil() * step;
+                if self.way.folded() {
+                    // The strip on the leaf needs its room too (`hinge.no.tab`).
+                    pin = pin.max(self.t() + self.gap.mm);
+                }
                 let words = [
                     ("r", &*show(self.r())),
                     ("least", &show(least)),
@@ -253,6 +258,9 @@ impl Sizes {
             return Err(Refusal::new("with_holes", t("hinge.no.holes")));
         }
         let free_to = sweep::opens_to(self);
+        if free_to < OPENING.0 {
+            return Err(Refusal::new("pin", t("hinge.no.open")));
+        }
         if free_to < self.opening {
             let words = [("max", &*number(free_to.floor(), 0))];
             return Err(Refusal::new("opening", tf("hinge.no.turn", &words)));

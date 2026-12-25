@@ -39,7 +39,8 @@ fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// Turns the drawn design through `m` and measures each pair at each place. Leaves it at rest.
+/// Turns the drawn design through `m` and measures each pair at each place, or just beside it where
+/// SolidCraft cannot. The page names the places that were measured. Leaves the design at rest.
 /// Gives the lines that the page prints, with the lengths in `unit`.
 fn turn(m: &Motion, unit: Unit) -> Result<Vec<String>, PluginError> {
     let set = |v: f64| {
@@ -50,17 +51,33 @@ fn turn(m: &Motion, unit: Unit) -> Result<Vec<String>, PluginError> {
         )
     };
     let mut smallest = vec![f64::INFINITY; m.pairs.len()];
+    let end = m.values.iter().copied().fold(0.0, f64::max);
+    let mut places: Vec<f64> = Vec::new();
     for v in &m.values {
         set(*v)?;
-        let at = format!("{} {}", number(*v, 1), m.unit);
         for (pair, least) in m.pairs.iter().zip(&mut smallest) {
-            let reply = run(CHECK_COMMAND, &check::clearance_call(pair))?;
+            let call = check::clearance_call(pair);
+            let (mut reply, mut place) = (run(CHECK_COMMAND, &call)?, *v);
+            if !check::measured(&reply) {
+                for near in check::beside(*v, end) {
+                    set(near)?;
+                    (reply, place) = (run(CHECK_COMMAND, &call)?, near);
+                    if check::measured(&reply) {
+                        break;
+                    }
+                }
+                set(*v)?;
+            }
+            places.push(place);
+            let at = format!("{} {}", number(place, 1), m.unit);
             let gap = check::clearance(&reply, pair, &at).map_err(|e| invalid(m.parameter, e))?;
             *least = least.min(gap);
         }
     }
     set(m.rest)?;
-    let places: Vec<String> = m.values.iter().map(|v| number(*v, 1)).collect();
+    places.sort_by(f64::total_cmp);
+    places.dedup();
+    let places: Vec<String> = places.iter().map(|v| number(*v, 1)).collect();
     let words = [("places", &*places.join(", ")), ("unit", m.unit)];
     let mut lines = vec![tf("check.turned", &words)];
     lines.extend(m.pairs.iter().zip(&smallest).map(|(pair, least)| {

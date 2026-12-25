@@ -251,3 +251,16 @@ fn files_are_short_and_say_where_they_come_from() {
         }
     }
 }
+
+#[test]
+fn a_place_that_cannot_be_measured_is_measured_beside_it_inside_the_movement() {
+    assert!(check::measured(&json!({"unchecked_count": 0})));
+    assert!(!check::measured(&json!({"unchecked_count": 1})));
+    assert!(
+        !check::measured(&json!({})),
+        "no answer is not a measured gap"
+    );
+    assert_eq!(check::beside(45.0, 180.0), [44.5, 45.5, 44.0, 46.0]);
+    assert_eq!(check::beside(0.0, 180.0), [0.5, 1.0]);
+    assert_eq!(check::beside(180.0, 180.0), [179.5, 179.0]);
+}

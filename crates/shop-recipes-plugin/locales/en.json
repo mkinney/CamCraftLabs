@@ -21,7 +21,7 @@
   "check.turned": "The drawn parts were turned to {places} {unit} and measured. Nothing touches.",
   "check.gap": "Smallest gap between {a} and {b}: {gap}.",
   "check.volume": "The drawn body {body} has a volume of {got} mm³ in place of {want} mm³. Nothing was kept.",
-  "check.unread": "SolidCraft did not measure the gap between {a} and {b} at {at}, so the movement is not checked. Nothing was kept.",
+  "check.unread": "SolidCraft did not measure the gap between {a} and {b} at {at}, or just beside it, so the movement is not checked. Nothing was kept. Change a size a little, for example the holes or the number of knuckles, and try again.",
   "check.overlap": "{a} and {b} run into each other at {at}. Nothing was kept.",
   "check.near": "{a} and {b} are {got} mm apart at {at} in place of {want} mm. Nothing was kept."
 }

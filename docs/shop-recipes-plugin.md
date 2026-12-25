@@ -30,7 +30,8 @@ cargo run -p shop-recipes-plugin --bin shop-recipe -- hinge '{"thickness": "1/8 
 1. The recipe reads the form. A size that cannot work is refused at its field, with what to type.
 2. The plugin draws the design from the recipe's list of commands, in one undo step.
 3. It compares the volume of each body with the calculated one, turns the thing through its movement
-   and measures the gaps at each place.
+   and measures the gaps at each place. Where SolidCraft cannot measure a place, it takes one half a
+   degree or a degree beside it, and the page names that one.
 4. If all is right it writes the page into the approved folder. If not, it says what is wrong, and
    SolidCraft takes the drawing back.
 

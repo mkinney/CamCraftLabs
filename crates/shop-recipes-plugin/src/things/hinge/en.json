@@ -29,7 +29,7 @@
   "hinge.no.count": "Type a whole number from 0 to {high}.",
   "hinge.no.choice": "\"{typed}\" is not one of the choices.",
   "hinge.no.opening": "Type an angle from 30 to 270 degrees. 180 is flat.",
-  "hinge.no.odd": "Type an odd number from 3 to 31, or 0 to have it chosen.",
+  "hinge.no.odd": "Type an odd number from 3 to 15, or 0 to have it chosen.",
   "hinge.no.bend": "There is no bend radius on record for {material} of {t}. Choose a thinner strip, another material, or the milled hinge.",
   "hinge.no.tight": "The bend is too tight: {material} of {t} needs an inner radius of {least} or more, and this pin gives {r}. Take a pin of {pin} or thicker, or a thinner strip.",
   "hinge.no.gap": "The gap must be smaller than the eye's inner radius, {r}. Type a smaller gap or a thicker pin.",
@@ -37,6 +37,7 @@
   "hinge.no.finger": "With {n} knuckles each finger is only {finger} wide. Type fewer knuckles, or make the hinge longer.",
   "hinge.no.narrow": "The leaf is too narrow for its eye and its holes. Make it {least} wide or wider, or the holes smaller, or type 0 holes.",
   "hinge.no.holes": "The holes are too near to each other. Type fewer or smaller holes, or make the hinge longer.",
+  "hinge.no.open": "The leaves would meet before the hinge is open. Take a thicker pin, or type a smaller gap.",
   "hinge.no.turn": "This hinge opens to {max} degrees before its leaves meet. Type that angle or a smaller one.",
 
   "hinge.title.rolled": "Hinge, {length} long, rolled from {t} strip",

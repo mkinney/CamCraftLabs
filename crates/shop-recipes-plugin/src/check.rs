@@ -44,6 +44,21 @@ pub fn clearance_call(pair: &Pair) -> Value {
     json!({"pairs": [[pair.a, pair.b]], "clearance": pair.gap * 2.0, "min_volume": 0.0})
 }
 
+/// Whether an `inspect.clearance` reply has measured its pair. SolidCraft's kernel gives up at some
+/// places of a movement and says so (`unchecked_count`): that is no gap and no collision.
+pub fn measured(reply: &Value) -> bool {
+    reply.get("unchecked_count").and_then(Value::as_u64) == Some(0)
+}
+
+/// Where to measure instead when the kernel gave up at `at`: half a degree and one degree beside it,
+/// inside the movement from 0 to `end`.
+pub fn beside(at: f64, end: f64) -> Vec<f64> {
+    let near = [at - 0.5, at + 0.5, at - 1.0, at + 1.0];
+    near.into_iter()
+        .filter(|v| (0.0..=end).contains(v))
+        .collect()
+}
+
 /// The smallest gap of an `inspect.clearance` reply for `pair`, or what is wrong. `at` says where
 /// in the movement.
 pub fn clearance(reply: &Value, pair: &Pair, at: &str) -> Result<f64, String> {
