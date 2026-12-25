@@ -182,6 +182,11 @@ button { padding: 0.4rem 0.9rem; cursor: pointer; background: var(--button-bg); 
 button:disabled { cursor: default; opacity: 0.6; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
 .score p { margin: 0.25rem 0; }
+/* Another way to make the part (CamCraftLabs#1296): above the findings, marked but no warning. */
+.other-ways { background: var(--panel); border-left: 4px solid var(--accent); padding: 0.4rem 0.8rem; margin: 0.6rem 0; }
+.other-ways h3 { font-size: 1rem; margin: 0.2rem 0; }
+.other-ways p { margin: 0.4rem 0; }
+.own { border: 1px solid var(--border); border-radius: 4px; margin: 0.6rem 0 0; padding: 0.3rem 0.6rem; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
 th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
 /* The score table (CamCraftLabs#282): numbers right-aligned in figures of one width, the rule id

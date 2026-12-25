@@ -3,6 +3,7 @@
 // page's control of that id ({value, checked}), so the rules can be tested without a browser.
 
 import { directionsValue } from "./directions.js";
+import { ownWords } from "./otherways.js";
 
 // The list group of the materials that MACH-HARDEN checks: ISO group P, as harden::applies
 // (options.test.mjs compares the two with materials.json).
@@ -30,6 +31,9 @@ const directions = (get) => directionsValue(get("directions").value, get("rotary
 export function readOptions(get) {
   const o = { directions: directions(get), tool_min_radius: Number(get("radius").value), material: get("material").value, coolant: get("coolant").value, finish: get("finish").value };
   if (get("hardened").checked && !get("hardened").disabled) o.hardened = true;
+  const own = ownWords(get);
+  if (own.length) o.own = own;
+  if (get("prototype").checked) o.prototype = true;
   const threads = get("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple(get, "stock", "Stock size");

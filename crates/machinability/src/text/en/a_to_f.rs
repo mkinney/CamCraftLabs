@@ -102,7 +102,10 @@ pub const ENTRIES: Entries = &[
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
-                        [--hardened] (a steel part hardened after machining: MACH-HARDEN) [--all] [--sources]
+                        [--hardened] (a steel part hardened after machining: MACH-HARDEN)
+                        [--own lathe,vise,..] (the machines you have, of mill|lathe|press|vise|saw|waterjet|laser|printer:
+                        another way to make the part that they can do comes first)
+                        [--prototype] (a first try with little load: a 3D print can come first) [--all] [--sources]
                         text and markdown: the score table, then one card per problem; --all lists
                         every place of a problem, --sources prints the sources [n] in full; colour
                         on a terminal only (not when piped or with NO_COLOR); json: everything;
@@ -194,6 +197,7 @@ pub const ENTRIES: Entries = &[
     ("data.machines", "machinability machines.json: {error}"),
     ("data.machines_json", "machines json: {error}"),
     ("data.materials", "machinability materials.json: {error}"),
+    ("data.other_ways", "machinability other-ways.json: {error}"),
     ("data.own_file", "{table}: {id} belongs in its own file"),
     ("data.rule", "{rule}.json: {error}"),
     ("data.rules", "machinability rules"),

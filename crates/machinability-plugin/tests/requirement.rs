@@ -255,10 +255,11 @@ fn the_slot_plate_fails_and_says_which_terms() {
         "{summary}"
     );
     assert!(r.model.rating[0].starts_with("Failed. Score "));
-    // The whole sentence of the failed terms fits its rows, with nothing cut.
+    // The whole sentence of the failed terms fits its rows, with nothing cut; the other way to make
+    // the plate (CamCraftLabs#1296) follows it.
     let rows: Vec<&String> = r.model.rating[1..]
         .iter()
-        .take_while(|t| !t.ends_with("(score x 1.00)."))
+        .take_while(|t| !t.starts_with("Another way to make it: "))
         .collect();
     let joined = rows
         .iter()

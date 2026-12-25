@@ -17,7 +17,7 @@ Plik maszyny (`.mch`) deklaruje **typ**: `mill`, `router`, `lathe`, `mill-turn`,
 |---|---|---|---|
 | Frezarka | Frezowanie 2D, frezowanie 3D, wiercenie, obróbka wieloosiowa | każdy postprocesor do frezowania | VMC 3-osiowa, 5-osiowa z uchylną głowicą, Tormach, Carvera |
 | Ploter frezujący | te same operacje co dla frezarki, z opcjami plotera frezującego | każdy postprocesor do frezowania | Tormach 24R, xsTECH, Sienci AltMill |
-| Tokarka | Toczenie oraz osiowe wiercenie (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Centroid CNC12 Lathe (wersja robocza) | Centrum do toczenia 2-osiowe, Tormach 8L, 15L, 15LX |
+| Tokarka | Toczenie oraz osiowe wiercenie (Drill) | Fanuc Lathe, Haas Lathe, Tormach PathPilot Lathe, Siemens Sinumerik Lathe (808D i 801T, wersja robocza), Centroid CNC12 Lathe (wersja robocza), Doosan Puma Lathe (wersja robocza) | Centrum do toczenia 2-osiowe, Tormach 8L, 15L, 15LX |
 | Frezarko-tokarka (narzędzia napędzane) | frezowanie i toczenie | każdy postprocesor do frezowania i do tokarek, z wyjątkiem Heidenhain Klartext | Wielozadaniowa 5-osiowa |
 | Plazma | Tylko profil plazmowy (Plasma Profile) | Tormach PathPilot Plasma | Tormach 1300PL |
 | EDM drutowe / wgłębne | Zarys drutowy (Wire Contour) (EDM drutowe); drążenie wgłębne (Sinker Burn), drążenie boczne (Side Burn) (EDM wgłębne) | Generic ISO Wire EDM, Sodick Wire EDM (Mark 21), Sodick Wire EDM (LN2W), Agie Wire EDM (AgieVision), G-EDM Wire EDM, Brother HS Wire EDM; Sinker EDM (ISO) | Sodick ALC400G, Sodick AQ600L (uzupełnij ich dane EDM), AGIECUT Classic 2S (szablon, tylko dla postprocesora Agie Wire EDM (AgieVision)), G-EDM Wire EDM (szablon, dla postprocesora G-EDM Wire EDM; wprowadź swoje przesuwy i warunki obróbki), Brother HS-70A (wprowadź jej przesuwy; zastąp przykładowe warunki obróbki); dla drążarki wgłębnej dostarcz plik maszyny |
@@ -30,7 +30,7 @@ Lista wyboru pokazuje postprocesory dla typu maszyny z danego zamocowania. Wczyt
 
 ## Frezarka
 
-Typ domyślny. Wstążka pokazuje sekcje frezowania (2D, 3D, wiercenie, obróbka wieloosiowa). Osie obrotowe w pliku odblokowują operacje z osią obrotową i operacje obróbki wieloosiowej; oś, która deklaruje kierunek pochylenia (uchylna głowica lub kołyska), pochyla frez, natomiast stół C tylko obraca część. Program, który żąda wychylenia niemożliwego do utrzymania przez maszynę, jest odrzucany, a komunikat podaje jego nazwę.
+Typ domyślny. Wstążka pokazuje grupy frezowania (2D, wiercenie, 3D, sonda impulsowa). Osie obrotowe w pliku dodają grupę obróbki wieloosiowej z operacjami z osią obrotową i operacjami obróbki wieloosiowej; oś, która deklaruje kierunek pochylenia (uchylna głowica lub kołyska), pochyla frez, natomiast stół C tylko obraca część. Program, który żąda wychylenia niemożliwego do utrzymania przez maszynę, jest odrzucany, a komunikat podaje jego nazwę.
 
 Jak przygotować obróbkę 3+2 oraz ciągłą obróbkę 4-osiową i 5-osiową, które maszyny i postprocesory na nią pozwalają i co jest sprawdzane, opisuje strona [Obróbka 4-osiowa i 5-osiowa](@/guide/multi-axis/_index.md).
 
@@ -56,6 +56,7 @@ Postprocesor odczytuje z pliku maszyny następujące ustawienia sterowania i opr
 
 - `controller.haas_control` wybiera `classic` lub `ngc` dla postprocesora Haas, gdy opcja **Control generation** jest ustawiona na **From machine**. Szablon Haas VF-7 Classic wybiera `classic`. Jeśli tego pola brakuje, postprocesor używa NGC.
 - `controller.work_offset_max` to ostatni wiersz tabeli preset w sterowaniu. Postprocesor odrzuca przesunięcie punktu zerowego o wyższym numerze i podaje nazwę zamocowania.
+- `general.pallet_changer` ma wartość true lub false. True oznacza, że maszyna ma dwupaletowy zmieniacz wahadłowy. Postprocesor LinuxCNC zapisuje wtedy M60 między dwiema sekcjami, które wskazują różne palety, po powrocie, i tylko dla tych dwóch nazw. Wartość inna niż true lub false jest odrzucana, a komunikat ją wymienia. Program, który wskazuje trzecią paletę albo wskazuje paletę tylko w niektórych sekcjach, jest odrzucany, a komunikat go wymienia. Postprocesor odczytuje paletę ze strumienia programu.
 - `tooling.marking_head` określa głowicę znakującą maszyny plazmowej, waterjet lub laserowej: `{ "dx": 2.0, "dy": -1.0, "on_code": 110, "off_code": 111 }`. `dx` i `dy` to położenie głowicy znakującej względem głowicy tnącej, w jednostce długości pliku. `on_code` i `off_code` to numery kodów M od 1 do 999. Kod, którego sterowanie już używa (M0-M9, M30, M60, M200-M213), jest odrzucany, a komunikat podaje ten kod; tak samo odrzucane są dwa jednakowe kody, zerowe przesunięcie głowicy znakującej względem głowicy tnącej oraz głowica znakująca na maszynie innego rodzaju. Center Punch, który znakuje głowicą znakującą, wymaga tego bloku.
 - `tooling.max_tool_number` to najwyższy numer narzędzia w tabeli narzędzi. Każdy postprocesor odrzuca wyższy numer narzędzia, zanim zapisze program, a komunikat go podaje: "tool number ... is above the machine tool table maximum ...". Zmień numer narzędzia albo podaj rzeczywisty limit sterowania w pliku maszyny. Maszyna, która nie podaje limitu, zachowuje własną regułę postprocesora. Dostarczane frezarki Tormach PathPilot podają 1000, a tokarki PathPilot 99.
 - `tooling.d_number: "tool-number"` sprawia, że postprocesor Siemens 840D zapisuje ostrze D równe numerowi narzędzia T.
@@ -95,13 +96,13 @@ Biblioteka dostarcza także maszyny **Sienci AltMill 2x4**, **4x4** i **4x8**, p
 
 ## Tokarka
 
-Wrzeciono przedmiotu obraca część; X oznacza średnicę. Wstążka zawiera wiercenie (osiową operację Drill) i toczenie. Operacje frezowania są na tokarce odrzucane, a operacja Drill jest dopuszczona tylko dlatego, że otwór w osi wrzeciona to najprostszy otwór dla głowicy rewolwerowej: otwór poza osią jest odrzucany z komunikatem, który go wymienia.
+Wrzeciono przedmiotu obraca część; X oznacza średnicę. Wstążka pokazuje toczenie i wiercenie (osiową operację Drill). Operacje frezowania są na tokarce odrzucane, a operacja Drill jest dopuszczona tylko dlatego, że otwór w osi wrzeciona to najprostszy otwór dla głowicy rewolwerowej: otwór poza osią jest odrzucany z komunikatem, który go wymienia.
 
 Zamocowanie na tokarce może określać **limit obr./min mocowania przedmiotu**, czyli znamionową wartość maksymalną uchwytu lub tulei zaciskowej. Przy stałej prędkości skrawania (G96) górną granicą obr./min w kodzie z postprocesora jest najniższy z limitów: maszyny, narzędzia i mocowania przedmiotu. Przy stałych obrotach (G97) operacja przekraczająca limit jest odrzucana na bramce programu i nigdy nie jest po cichu ograniczana. Skoki suportów są oceniane na torze z postprocesora.
 
 Pliki Tormach 8L, 15L Slant-PRO i 15LX Slant-PRO deklarują gwintowanie sztywne (na podstawie ich instrukcji obsługi), dlatego okno Machines pokazuje dla nich **yes**. W oknie widoku oś wrzeciona tokarki biegnie od lewej do prawej, a jej przestrzeń robocza jest walcem wokół tej osi.
 
-Postprocesory: Fanuc Lathe (domyślny dla tokarki) i Tormach PathPilot Lathe.
+Postprocesory: Fanuc Lathe (domyślny dla tokarki), Tormach PathPilot Lathe oraz Siemens Sinumerik Lathe (808D i 801T, wersja robocza — użytkownik, który ma tę maszynę, musi wykonać puste przejście i przesłać **Machine support report**, zanim w wierszu pojawi się status **obsługiwany**).
 
 Częste odmowy: `a Drill operation would be posted on the work spindle with a hole off the spindle axis (X.. Y.. from the work offset)`, `turns the work at <rpm> rpm (G97), over setup '<name>''s workholding maximum of <limit> rpm`, `move <i> reaches <v> in <axis>, the stroke is <lo>..<hi>` oraz `<post> does not serve <machine>, a turning machine` (postprocesor frezowania w zamocowaniu na tokarce).
 
@@ -160,4 +161,4 @@ Operacje są oceniane względem maszyny przy postprocesowaniu, więc przełącze
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fcheck-and-post%2Fmachines.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fcheck-and-post%2Fmachines.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

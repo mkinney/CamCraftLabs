@@ -1,0 +1,13 @@
+{
+  "note": "CamCraftLabs#1296 test part 'hinge_leaf': one leaf of a hinge, a strip of 3 mm sheet, 40 mm wide, with an eye rolled at one end for a 6 mm pin (inside radius 3 mm, two bends of 135 degrees one after the other). Our own design. The K-factor 0.445 is the neutral axis that data/machinability/other-ways.json names.",
+  "commands": [
+    {"command": "sheet.manage_rules", "params": {"name": "Strip", "thickness": "3 mm", "k_factor": 0.445, "bend_radius": "3 mm", "active": true}},
+    {"command": "sketch.create", "params": {"plane": "XZ", "name": "Contour"}},
+    {"command": "sketch.line", "params": {"points": [[0, 0], [78.485281, 0], [57.858579, -20.626703], [57.858579, -5.941421]], "ids": ["c1", "c2", "c3"]}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "sheet.flange", "params": {"type": "contour", "sketch": "Contour", "curves": ["c1", "c2", "c3"], "distance": 40, "orientation": "side1", "body_name": "Strip"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5, "height": 5, "base": [12, 10, -1], "operation": "cut", "name": "Hole 5 at 12 10"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5, "height": 5, "base": [12, 30, -1], "operation": "cut", "name": "Hole 5 at 12 30"}},
+    {"command": "solid.cylinder", "params": {"diameter": 5, "height": 5, "base": [44, 20, -1], "operation": "cut", "name": "Hole 5 at 44 20"}}
+  ]
+}

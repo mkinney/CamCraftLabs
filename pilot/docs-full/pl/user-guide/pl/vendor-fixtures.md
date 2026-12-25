@@ -12,7 +12,7 @@ Producenci płyt mocujących, płyt podstawowych i imadeł modułowych publikuj�
 
 1. Wybierz **File > Model** (Ctrl+O) i wskaż plik `.step` (lub `.stp`).
 2. Plik STEP, który deklaruje cale, jest odczytywany w calach i wyświetlany w milimetrach. Sprawdź jeden znany wymiar z rysunkiem producenta (na przykład całkowitą długość płyty). Jeśli różni się on 25.4 raza, jednostka w pliku nie jest taka, jak podaje rysunek; zanim przejdziesz dalej, poproś producenta o model metryczny lub poprawiony.
-3. **Setup > Stock** ma wybór **Units**: **Millimeters** lub **Inches**. Zmienia on tylko sposób wyświetlania i wpisywania liczb. Sam model jest zawsze przechowywany w milimetrach.
+3. Strona **Post** zamocowania ma wybór **Program units**: **Millimeters** lub **Inches**. Zmienia on sposób wyświetlania i wpisywania liczb oraz jednostkę programu generowanego przez postprocesor. Sam model jest zawsze przechowywany w milimetrach.
 4. Złożenie STEP, które przez swoje wystąpienia przesuwa, obraca lub powiela część, jest odrzucane, a komunikat podaje nazwę bryły. CamCraft nie stosuje jeszcze rozmieszczeń ze złożeń (#6707). Przed #6707 taka część była wczytywana w niewłaściwym miejscu albo tylko w jednym egzemplarzu. Poproś producenta o model w postaci jednej części albo wyeksportuj go z programu CAD jako jedną część bez struktury złożenia.
 
 ## 2. Ustaw go tak, aby stał na stole
@@ -49,4 +49,4 @@ Model musi stać na stole maszyny powierzchnią montażową w dół.
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28pl%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28pl%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28pl%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28pl%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

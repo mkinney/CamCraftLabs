@@ -76,7 +76,8 @@ USAGE:
     camcraft-cli version
 ...
 A clean run prints its logs, then the last verb's JSON answer on
-stdout; refusals print on stderr. Exit: 0 stood, 1 refused, 2 usage.
+stdout; refusals print on stderr. A refused post also prints its
+findings as one JSON line on stdout. Exit: 0 stood, 1 refused, 2 usage.
 $ echo $?
 2
 ```
@@ -128,7 +129,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 | Plik | Zawartość |
 |---|---|
 | `setup.json` | manifest, początek przesunięcia punktu zerowego oraz, dla prostopadłościanu lub walca, analityczny opis półfabrykatu |
-| `tools.json` | narzędzia operacji: część skrawająca, chwyt i oprawka narzędziowa |
+| `tools.json` | narzędzia operacji: rodzaj, część skrawająca, chwyt i oprawka oraz pełny kąt wierzchołkowy wiertła (`tip_angle_deg`) |
 | `part.stl` | część, obrócona tak, jak jest trzymana w zamocowaniu |
 | `stock.stl` | półfabrykat, gdy nie jest prostopadłościanem o bokach równoległych do osi ani pionowym walcem |
 | `workholding/NN.stl` | uchwyty obróbkowe zamocowania i stół maszyny |
@@ -136,7 +137,7 @@ camcraft-cli sim-job <job.cc> [--setup <name>] -o <directory>
 
 Wszystkie długości są w milimetrach w układzie zamocowania, łącznie z wysokościami Z planu. Współrzędna programu to współrzędna zamocowania pomniejszona o początek przesunięcia punktu zerowego.
 
-`sim-job` niczego nie zapisuje i podaje przyczynę, gdy zadanie nie może wiernie oddać stanu faktycznego: nieaktualna lub brakująca ścieżka narzędzia, brak półfabrykatu lub części, półfabrykat pozostały po wcześniejszym zamocowaniu, narzędzie inne niż frez walcowo-czołowy, kulisty lub torusowy, operacja tokarska, na blasze, drutowa, pochylona lub z osią obrotową, wzór rozwijany przez postprocesor albo obrócone lub odwrócone przesunięcie punktu zerowego. Zadanie podaje geometrię i tory. Nie jest dowodem, że w programie nie ma kolizji.
+`sim-job` niczego nie zapisuje i podaje przyczynę, gdy zadanie nie może wiernie oddać stanu faktycznego: nieaktualny lub brakujący tor narzędzia, brak półfabrykatu lub części, półfabrykat pozostały po wcześniejszym zamocowaniu, narzędzie inne niż frez walcowo-czołowy, kulisty lub torusowy albo wiertło ze stożkowym wierzchołkiem (wiertło punktowe, wiertło z płaskim czołem, gwintownik i pozostałe narzędzia do otworów są odrzucane), operacja tokarska, na blasze, drutowa, pochylona lub z osią obrotową, wzór rozwijany przez postprocesor albo obrócone lub odwrócone przesunięcie punktu zerowego. Zadanie podaje geometrię i tory. Nie jest dowodem, że w programie nie ma kolizji.
 
 <a id="run-a-script"></a>
 
@@ -166,7 +167,7 @@ $ echo $?
 0
 ```
 
-(`cam.log` wypisuje każdy argument w osobnym wierszu.) `importTools` przyjmuje tryb `"add"`, `"update"` lub `"replace"`, opcjonalnie `holders`, opcjonalnie `format` (`"auto"`, `"camtools"`, `"pathpilot"` lub `"hurco"`) oraz opcjonalnie `units` (`"mm"` lub `"inch"`). `exportTools` również przyjmuje opcjonalnie `format` i `units` (lub rozpoznaje PathPilot `.csv` i Hurco `.TCM` po rozszerzeniu w ścieżce). Jego wynik zawiera `warnings`: każde narzędzie, dla którego plik Hurco `.TCM` pomija długość pomiarową. Przed zastąpieniem biblioteki przeczytaj [Narzędzia i biblioteki narzędzi](@/guide/set-up/tools.md). Ta strona opisuje obsługiwane formaty, numery narzędzi i przypadki odrzucenia importu. Jeśli chcesz zachować bieżącą bibliotekę, przed jej zastąpieniem wyeksportuj kopię.
+(`cam.log` wypisuje każdy argument w osobnym wierszu.) `importTools` przyjmuje tryb `"add"`, `"update"` lub `"replace"`, opcjonalnie `holders`, opcjonalnie `format` (`"auto"`, `"camtools"`, `"pathpilot"` lub `"hurco"`) oraz opcjonalnie `units` (`"mm"` lub `"inch"`). `exportTools` również przyjmuje opcjonalnie `format` i `units` (lub rozpoznaje PathPilot `.csv` i Hurco `.TCM` po rozszerzeniu w ścieżce). Eksport do formatu Hurco `.TCM` odrzuca narzędzie, którego oprawka nie podaje długości pomiarowej (takie narzędzie wyeksportuj do `.camtools`). Przed zastąpieniem biblioteki przeczytaj [Narzędzia i biblioteki narzędzi](@/guide/set-up/tools.md). Ta strona opisuje obsługiwane formaty, numery narzędzi i przypadki odrzucenia importu. Jeśli chcesz zachować bieżącą bibliotekę, przed jej zastąpieniem wyeksportuj kopię.
 
 Generowanie i postprocesowanie projektu (`scratch/job.js`):
 
@@ -201,7 +202,9 @@ $ echo $?
 | 3 | tylko `--ui`: żadne działające okno nie odpowiedziało (lub pliki łącza są nieaktualne albo niepotwierdzone); nic nie zostało wykonane | tryb działającego okna |
 | 4 | tylko `--ui`: okno jest zajęte innym wywołaniem; nic nie zostało wykonane | tryb działającego okna |
 
-Komunikaty o odrzuceniu są wypisywane na stderr, a odrzucone postprocesowanie nie zapisuje żadnego pliku.
+Komunikaty o odrzuceniu są wypisywane na stderr, a odrzucone postprocesowanie nie zapisuje żadnego pliku. Gdy bramka programu lub ostrzeżenie powoduje odrzucenie postprocesowania, na stdout trafia też jeden wiersz JSON: `reason` (tekst ze stderr) i `findings`. Każde zgłoszenie zawiera `op`, `move`, `kind`, `message` i `blocks_post`, tak jak podaje je narzędzie `verify`; problem z bramki zawiera także `gate_kind`. `kind` ma wartość `null` w przypadku tekstu ze skryptu postprocesora. Odrzucenie zawierające sam tekst, takie jak poniższe, nie wypisuje JSON.
+
+Z opcją `-o` odpowiedź JSON polecenia `process` zawiera `post_findings`: ostrzeżenia z postprocesowania, którego wynik zapisano; niczego one nie blokują. W skrypcie zadania `cam.post` zwraca je jako `findings`, a błąd odrzuconego `cam.post` również zawiera `findings`.
 
 ```sh
 # posting a document with no operations (scratch/refuse.js: import box.step, then cam.post)
@@ -266,7 +269,30 @@ camcraft-sim check part.nc --stock -50,-50,-20,50,50,0 --tools T1=6 \
     --dialect linuxcnc --start 0,0,25
 ```
 
-`--stock` i każde `--fixture` przyjmują prostopadłościan `x0,y0,z0,x1,y1,z1` w mm, w układzie pierwszego przesunięcia punktu zerowego programu. `--tools` przypisuje każdemu numerowi narzędzia jego średnicę w mm, z opcjonalnymi słowami: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` i `holder=<diameter>x<length>`, na przykład `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Kontrola wrzeciona uznaje za błąd każdy ruch posuwem, ruch po łuku lub ruch cyklu, który skrawa półfabrykat, gdy wrzeciono jest zatrzymane (brak `M3` lub `M4` od startu, `M5` albo zmiana narzędzia); `probe` oznacza sondę impulsową, która nie usuwa półfabrykatu, i wyłącza to narzędzie z tej kontroli. Ruch przy zatrzymanym wrzecionie, który przebiega w odległości nie większej niż około dwie komórki siatki półfabrykatu od materiału, ale bez skrawania, które siatka półfabrykatu mogłaby pokazać, jest wskazywany jako nieoceniony. `--wcs G54=x,y,z` podaje pozycję maszynową przesunięcia punktu zerowego, po jednym dla każdego przesunięcia od G54 do G59. Kontrola wymagająca pozycji maszynowej przesunięcia, którego nie podaje żadne `--wcs`, jest wskazywana jako nieoceniona. `--cell <mm>` ustawia rozmiar komórki siatki półfabrykatu; bez niego rozmiar komórki wynika z najmniejszego narzędzia. `--passive-m 10,11` (lub `M10,M11`) wskazuje maszynowe kody M, które nie poruszają żadnej osi, np. docisk lub drzwi: każdy z nich jest zachowywany i niczym nie porusza. Kod, który czytnik już zna (M0 do M9, M30, M88, M89), oraz M98 i M99 są odrzucane.
+`--stock` i każde `--fixture` przyjmują prostopadłościan `x0,y0,z0,x1,y1,z1` w mm, w układzie pierwszego przesunięcia punktu zerowego programu. `--tools` przypisuje każdemu numerowi narzędzia jego średnicę w mm, z opcjonalnymi słowami: `ball`, `probe`, `flute=<length>`, `shank=<diameter>x<length>` i `holder=<diameter>x<length>`, na przykład `T1=6,T2=10:ball,T3=8:flute=20:holder=40x50:shank=8x30,T4=6:probe`. Kontrola wrzeciona uznaje za błąd każdy ruch posuwem, ruch po łuku lub ruch cyklu, który skrawa półfabrykat, gdy wrzeciono jest zatrzymane (brak `M3` lub `M4` od startu, `M5` albo zmiana narzędzia); przy `--dialect haas` cykl gwintowania `G84` z prędkością obrotową większą od zera sam uruchamia wrzeciono, więc podczas jego ruchów wrzeciono się obraca, a po cyklu jest ponownie zatrzymane (`G84` bez słowa `S` lub z `S0` oraz `G74` nadal liczą się jako przejścia przy zatrzymanym wrzecionie); `probe` oznacza sondę impulsową, która nie usuwa półfabrykatu, i wyłącza to narzędzie z tej kontroli. Ruch przy zatrzymanym wrzecionie, który przebiega w odległości nie większej niż około dwie komórki siatki półfabrykatu od materiału, ale bez przejścia, które siatka półfabrykatu mogłaby pokazać, jest wskazywany jako nieoceniony. `--wcs G54=x,y,z` podaje pozycję maszynową przesunięcia punktu zerowego, po jednym dla każdego przesunięcia od G54 do G59. Kontrola wymagająca pozycji maszynowej przesunięcia punktu zerowego, którego nie podaje żadne `--wcs`, jest wskazywana jako nieoceniona. `--cell <mm>` ustawia rozmiar komórki siatki półfabrykatu; bez niego rozmiar komórki wynika z najmniejszego narzędzia. `--passive-m 10,11` (lub `M10,M11`) wskazuje maszynowe kody M, które nie poruszają żadnej osi, np. docisk lub drzwi: każdy z nich jest zachowywany i niczym nie porusza. Kod, który czytnik już zna (M0 do M9, M30, M88, M89), oraz M98 i M99 są odrzucane.
+
+**Proste zagłębianie.** Kontrola `entry` czyta każdy prostoliniowy ruch posuwem w dół w półfabrykat. Zgłasza błąd, ze wskazaniem wiersza NC, gdy narzędzie nie ma ostrza w osi lub gdy otwór jest głębszy niż długość ostrzy. Określ narzędzie za pomocą `center-cut` lub `no-center-cut` oraz `flute=` w `--tools`, na przykład `T1=10:flute=20:no-center-cut`; narzędzie `ball` nie wymaga żadnego słowa. Zagłębianie narzędziem, które tego nie określa, jest wskazywane jako nieocenione. Tak samo wskazywane jest zagłębianie przy cienkim dnie, obrzeżu lub ściance, których siatka półfabrykatu nie odróżnia od pustej przestrzeni, gdy narzędzie nie mogłoby go wykonać; mniejsza wartość `--cell` daje dokładniejszy odczyt. Zagłębianie przy indeksowanej osi A lub po przejściu wykonanym przy takiej osi również nie jest oceniane.
+
+Ruch posuwem w dół, który nie jest pionowo prosty, jest czytany tylko w jednym przypadku: gdy jest nachylony do poziomu bardziej stromo niż 30 stopni, a jego narzędzie ma słowo `no-center-cut` lub żadnego z tych dwóch słów. Dla takiego narzędzia nie jest to zagłębianie po rampie i nie jest to też proste zagłębianie. Tam, gdzie wchodzi on w materiał lub zbliża się do niego za bardzo, by siatka półfabrykatu mogła to rozróżnić, jest wskazywany jako nieoceniony, z podaniem wiersza NC. Rampa o kilku stopniach i ruch śrubowy G2 lub G3 nie są czytane, o czym informuje wiersz PASS tej kontroli.
+
+Kontrola musi znać pozycję, z której zaczyna się ruch posuwem wzdłuż Z: X, Y i Z. Bez `--start` nie zna żadnej z tych trzech przed pierwszym ruchem, a także po ruchu G28, G30 lub G53 w przesunięciu punktu zerowego, dla którego nie ma `--wcs`. Oś jest ponownie znana po wierszu G0 lub G1 w G90, który ją podaje, a pozycja jest znana, gdy znane są wszystkie trzy. Wcześniejszy ruch posuwem wzdłuż Z jest wskazywany jako nieoceniony, z podaniem wiersza NC; podaj `--wcs` i `--start` albo zapisz X, Y i Z w ruchach szybkich przed rozpoczęciem zagłębiania. Sonda impulsowa (`probe`), która ruchem posuwowym wchodzi prosto w materiał, również jest wskazywana jako nieoceniona i nie wymaga słowa `center-cut` ani `flute=`.
+
+### Kontrola względem zadania symulacji
+
+```sh
+camcraft-cli sim-job part.camproj --setup Setup1 -o part-job
+camcraft-sim check part.nc --job part-job --dialect linuxcnc --start 0,0,25
+```
+
+Przy `--job` półfabrykat, narzędzia, uchwyty obróbkowe i przesunięcie punktu zerowego pochodzą z zadania symulacji jednego zamocowania, więc `--stock`, `--tools` i `--fixture` są odrzucane. `--job` przyjmuje także sam projekt `.cc` lub `.camproj`, z `--setup`, gdy projekt ma kilka zamocowań: `camcraft-cli` z tego samego folderu co `camcraft-sim` zapisuje zadanie do folderu tymczasowego, który jest potem usuwany.
+
+Kontrola odrzuca program, który używa innego przesunięcia punktu zerowego niż zadanie albo używa `G10`, `G52` lub `G92`. Nie ocenia tego, czego zadanie nie określa dokładnie, i informuje o tym: półfabrykatu podanego jako siatka, narzędzia bez kompletnej oprawki oraz zadania bez uchwytów obróbkowych lub z niekompletną listą uchwytów (taką listą jest stół maszyny bez modelu uchwytu). Uchwyt, którego siatka nie jest zamknięta, jest oceniany jako jego prostopadłościan otaczający.
+
+Przejścia wiertłem są wyznaczane z uwzględnieniem stożka jego wierzchołka, przy każdym zagłębieniu jego cyklu stałego z łamaniem lub usuwaniem wióra. Przy szybkim ruchu prosto w górę wiertło jest uwzględniane z tym stożkiem, więc wycofanie z otworu nie jest zgłaszane. Przy każdym innym szybkim ruchu uwzględniana jest pełna średnica wiertła aż po sam koniec, więc może zostać zgłoszony materiał, w który wierzchołek by nie trafił, na przykład przy szybkim ruchu z powrotem w dół do wywierconego otworu. Zatrzymane wrzeciono, gdy narzędzie jedynie dotyka wywierconego otworu, nie jest oceniane. Narzędzie bez podanego rodzaju w `tools.json` jest oceniane jako frez walcowo-czołowy, kulisty lub torusowy, a uwaga wskazuje je z nazwy.
+
+Kontrola `entry` działa także dla zadania. Wiertło z zadania skrawa w swojej osi. Dla narzędzia innego rodzaju zadanie tego nie określa, więc jego proste zagłębianie w materiał jest wskazywane jako nieocenione.
+
+Pozytywny wynik **nie** oznacza, że program jest zgodny z zaplanowanymi torami narzędzia z zadania ani że nie narusza części: ani jedno, ani drugie nie jest porównywane.
 
 Starsza symulacja półfabrykatu bez interfejsu na podstawie pliku CLFile to teraz `camcraft-sim cl`. `camcraft-sim cl --help` i `camcraft-sim check --help` wypisują opcje każdego z tych poleceń.
 
@@ -285,4 +311,4 @@ Starsza symulacja półfabrykatu bez interfejsu na podstawie pliku CLFile to ter
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Fautomate%2Fcli.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Fautomate%2Fcli.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

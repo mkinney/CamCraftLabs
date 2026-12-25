@@ -67,6 +67,7 @@ pub mod mcp;
 pub mod mcp_fix;
 pub mod near;
 mod one_tool;
+pub mod other_ways;
 mod outline;
 mod overlap;
 mod own_piece;

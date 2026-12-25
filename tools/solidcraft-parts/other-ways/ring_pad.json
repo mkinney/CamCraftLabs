@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#1296 test part 'ring_pad': the look-alike of a turned part: a slice of 25 degrees of a ring, 200 mm outside radius and 180 mm inside, 80 mm long. A lathe would need a bar of 400 mm for it. Our own design.",
+  "commands": [
+    {"command": "solid.cylinder", "params": {"diameter": 400, "height": 80, "base": [0, 0, 0], "name": "Round"}},
+    {"command": "solid.cylinder", "params": {"diameter": 360, "height": 82, "base": [0, 0, -1], "name": "Bore", "operation": "cut"}},
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Slice"}},
+    {"command": "sketch.line", "params": {"points": [[0, 0], [390.5184, -86.5758], [390.5184, 86.5758]], "closed": true}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": 80, "operation": "intersect", "name": "Slice"}}
+  ]
+}

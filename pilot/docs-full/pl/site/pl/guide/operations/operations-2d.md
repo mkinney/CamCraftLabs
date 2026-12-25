@@ -45,6 +45,7 @@ Starsze projekty i receptury skrawania bez zapisanego **Floor stock (naddatek na
 **Przykłady**
 
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [probing/probe-face](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/probing/probe-face)
 <!-- catalog:examples:end -->
 
@@ -69,7 +70,9 @@ Na karcie **Passes** należy włączyć **Arc turns at row ends**, aby zaokrągl
 
 Opcja **Do not touch** znajduje się w **Geometry > Boundary > Boundaries**. Wybierz **Pick protected**, wskaż ściany modelu lub łańcuchy krawędzi, a następnie wybierz **Done** i naciśnij **Apply**. **Clearance** dodaje odstęp bezpieczeństwa wokół całego zespołu narzędzia (rowki wiórowe, chwyt i oprawka). Rzędy frezowania planowego kończą się przed elementami chronionymi, gdy na każdym poziomie zostaje bezpieczne miejsce; materiał w tym obszarze pozostaje nieobrobiony. Gdy element chroniony blokuje jeden lub więcej niższych poziomów frezowania planowego, tak że frezowanie planowe zatrzymałoby się powyżej **Cut Z**, CamCraft odrzuca operację, podając jej nazwę w komunikacie (`cannot face down to Cut Z <floor> clear of protected 'Do not touch' <names>: <n> lower facing level(s) have no safe room, so the face would stop at Z <reached> - set Cut Z to <reached>, use a smaller clearance, or remove the item`), zamiast zakończyć ją wcześniej z samą uwagą. Gdy na żadnym poziomie nie ma bezpiecznego miejsca na frezowanie planowe, CamCraft odmawia z komunikatem `cannot face clear of protected 'Do not touch' <names>: no safe facing room remains`. Elementy chronione pozostają podświetlone, dopóki operacja jest zaznaczona.
 
-**Największa szerokość frezowania.** Operacja frezowania planowego odrzuca szerokość frezowania większą niż ta, którą jej narzędzie czyści w jednym rzędzie: między dwoma rzędami zostałoby żebro. Frez trzpieniowy czyści pas o szerokości swojej średnicy. Frez toroidalny czyści swoją płaską część, czyli średnicę pomniejszoną o dwa promienie naroża: frez toroidalny 10 mm o promieniu naroża 1 mm dopuszcza najwyżej 8 mm. Głowica do frezowania planowego z płytkami wymiennymi czyści swoją średnicę skrawania na czubku (DC) pomniejszoną o dwa promienie wierzchołka, a nie większą średnicę u góry przejścia: głowica 45 stopni o DC 50 i promieniu wierzchołka 0.8 mm dopuszcza najwyżej 48.4 mm. Przy ściance taka głowica zostawia pas, do którego nie może sięgnąć, i operacja o tym informuje. Nowa operacja frezowania planowego zaczyna od 3 mm dla każdego narzędzia, dlatego dla freza trzpieniowego 2 mm ustaw mniejszą szerokość frezowania. Frezowanie planowe, które wymaga tylko jednego rzędu, nie odczytuje szerokości frezowania.
+**Największa szerokość frezowania.** Operacja frezowania planowego odrzuca szerokość frezowania większą niż ta, którą jej narzędzie czyści w jednym rzędzie: między dwoma rzędami zostałoby żebro. Frez trzpieniowy czyści pas o szerokości swojej średnicy. Frez toroidalny czyści swoją płaską część, czyli średnicę pomniejszoną o dwa promienie naroża: frez toroidalny 10 mm o promieniu naroża 1 mm dopuszcza najwyżej 8 mm. Głowica do frezowania planowego z płytkami wymiennymi czyści swoją średnicę skrawania na czubku (DC) pomniejszoną o dwa promienie wierzchołka, a nie większą średnicę u góry przejścia: głowica 45 stopni o DC 50 i promieniu wierzchołka 0.8 mm dopuszcza najwyżej 48.4 mm. Nowa operacja frezowania planowego zaczyna od 3 mm dla każdego narzędzia, dlatego dla freza trzpieniowego 2 mm ustaw mniejszą szerokość frezowania. Frezowanie planowe, które wymaga tylko jednego rzędu, nie odczytuje szerokości frezowania.
+
+**Czego nie sięga płaska część.** Frez toroidalny lub frez o kącie przystawienia mniejszym niż kąt prosty zostawia materiał powyżej Cut Z tam, gdzie jego płaska część nie sięga: wzdłuż ścianki, wzdłuż krawędzi powierzchni obrabianej w jednym rzędzie i szerszej niż płaska część freza oraz obok otworu, nad którym narzędzie przechodzi bez podnoszenia. Operacja jest wtedy oznaczona jako niekompletna, a jej uwaga podaje wymiar: szerokość pasa, wysokość i szerokość grzbietu w narożu albo pole powierzchni obok otworów. Płaski frez trzpieniowy nie zostawia takiego grzbietu.
 
 **Częste odmowy:** "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool)" (szerokość frezowania zostawia pasy, do których narzędzie nie sięga; podana jest największa wartość dla tego narzędzia); "staged facing needs a positive stepdown" (etapowe frezowanie planowe wymaga dodatniej głębokości skrawania); "Top Z (first cut level) is below Cut Z" (Top Z, czyli poziom pierwszego przejścia, leży poniżej Cut Z); "clearance plane not above the first cut level" (płaszczyzna odstępu bezpieczeństwa nie leży powyżej poziomu pierwszego przejścia); "cannot face down to Cut Z ... clear of protected 'Do not touch' ..." (nie można wykonać frezowania planowego do Cut Z z ominięciem elementów chronionych).
 
@@ -81,6 +84,7 @@ Opcja **Do not touch** znajduje się w **Geometry > Boundary > Boundaries**. Wyb
 **Przykłady**
 
 - [2d/contour-tabs](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/contour-tabs)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-contour" /> }} ![Widok z góry na jeden profil z korekcją, prowadzony wokół ścianki.](../../../operation-paths.svg#Contour)
@@ -179,6 +183,7 @@ Jedna lista wskazań może zawierać zamknięte pierścienie razem z otwartymi c
 
 - [2d/adaptive-pocket](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/adaptive-pocket)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 - [multiaxis/indexed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/multiaxis/indexed)
 <!-- catalog:examples:end -->
 
@@ -468,7 +473,9 @@ Gdy włączone jest **Entry positions (pre-drilled)**, operacja Slot wykonuje za
 
 Na każdej głębokości narzędzie wykonuje otwór wejściowy, a następnie skrawa nakładające się pętle wzdłuż rowka. Powrót Microlift przebiega z powrotem po właśnie wykonanym łuku na nieco wyższym Z. Przejście postępuje w tej kolejności, dzięki czemu każda pętla zaczyna się od materiału usuniętego przez poprzednie przejście.
 
-**Częste odmowy:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanał jest zbyt wąski, aby narzędzie mogło wykonywać w nim pętle – wykonaj go jako przejście zwykłą operacją Slot); "a loop width of ... leaves the channel" (pętla o tej szerokości wychodzi poza kanał); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (przy takim mikrouniesieniu powrót odbywałby się posuwem powyżej płaszczyzny odstępu bezpieczeństwa – aby przeskoczyć wyżej, użyj powrotu Retract).
+**Najdłuższy krok do przodu.** Między dwiema pętlami na ściance zostaje mały grzbiet, a odstęp od otworu wejściowego do pierwszej pętli jest jeszcze większy: w szerokim kanale jest większy niż jeden promień narzędzia. Operacja odrzuca krok do przodu, którego grzbiety są wyższe niż 6.7 % średnicy narzędzia (0.67 mm dla narzędzia 10 mm), i podaje najdłuższy krok, który się mieści. Krok o długości jednego promienia narzędzia mieści się w wąskim kanale; szeroki kanał wymaga krótszego kroku, a w bardzo szerokim kanale żaden krok do przodu się nie mieści – komunikat odmowy wskazuje większe narzędzie albo operację kieszeni (Pocket) lub Adaptive. Domyślny limit opasania 90 stopni skraca dłuższy krok. Uwaga podaje grzbiet, gdy warto wykonać obróbkę wykańczającą po zarysie.
+
+**Częste odmowy:** "the channel ... is too narrow for a ... tool to loop in - cut it as a plain Slot" (kanał jest zbyt wąski, aby narzędzie mogło wykonywać w nim pętle – wykonaj go jako zwykły rowek operacją Slot); "a loop width of ... leaves the channel" (pętla o tej szerokości wychodzi poza kanał); "forward step ... mm leaves bands the tool cannot reach (the cusp law holds at steps of at most ... mm for this tool and channel; in a very wide channel: no forward step holds - a larger tool, or a Pocket or an Adaptive, cuts it)" (przy tym kroku do przodu zostają pasy, do których narzędzie nie sięga; warunek dotyczący grzbietu jest spełniony tylko do podanej długości kroku dla tego narzędzia i kanału; w bardzo szerokim kanale żaden krok do przodu go nie spełnia – taki kanał wytnie większe narzędzie albo operacja kieszeni Pocket lub Adaptive); "a ... mm microlift would feed the return above the clearance plane ... use the Retract return to hop higher" (przy takim mikrouniesieniu powrót odbywałby się posuwem powyżej płaszczyzny odstępu bezpieczeństwa – aby przeskoczyć wyżej, użyj powrotu Retract).
 
 <a id="slot-undercut"></a>
 
@@ -500,13 +507,15 @@ Brak jeszcze przykładu w katalogu.
 
 Szerokość podcięcia mierzy się w najszerszym punkcie frezu: na obwodzie frezu do rowków teowych lub pod wpust, na narożu wierzchołkowym frezu do jaskółczego ogona, na równiku frezu lizakowego. Pierwsze przejście biegnie po linii środkowej. Każda kolejna para przejść poszerza podcięcie o wartość Stepover.
 
+**Największa szerokość frezowania.** Operacja Slot Undercut (podcięcie rowka) odrzuca szerokość frezowania, która pozostawia pasek materiału między dwoma przejściami. Frez do rowków teowych lub pod wpust czyści płaski pas na swoim dnie: średnicę głowicy minus dwa promienie naroża, więc frez 10 mm o promieniu naroża 1 mm przyjmuje najwyżej 8 mm. Frez do jaskółczego ogona czyści węższy koniec swojej głowicy: frez 20 mm, 60 stopni, z głowicą o wysokości 5 mm, przyjmuje najwyżej 14.226 mm. Frez lizakowy przyjmuje najwyżej średnicę swojej kulki; kulka pozostawia grzbiety na dnie, a gdy są wysokie, wymienia je uwaga. Rowek zbyt wąski, aby mógł w nim powstać pasek, przyjmuje dowolną szerokość frezowania.
+
 Dobieg wejścia to odległość od A, wstecz wzdłuż linii rowka, do punktu, w którym frez schodzi w dół i wychodzi w górę. Umieść ten punkt poza półfabrykatem albo w kieszeni wykonanej przez wcześniejszą operację.
 
 Najpierw wykonaj rowek pod szyjkę operacją Slot i podaj jego szerokość jako szerokość rowka pod szyjkę. Jaskółczy ogon lub rowek pod wpust otwarty od góry nie wymaga rowka pod szyjkę.
 
 **Kontrole wstrzymujące postprocesowanie:** ruch w Z, gdy materiał znajduje się w głowicy frezu lub nad nią ("moves the undercut cutter in Z with material in or over its head" – ruch frezu do podcięć w Z z materiałem w głowicy lub nad nią); szyjka lub oprawka w materiale powyżej głowicy ("shank/ holder ... collides with the uncut stock" – chwyt lub oprawka koliduje z nieobrobionym półfabrykatem), co jest skutkiem braku rowka pod szyjkę lub zbyt wąskiego rowka; głowica lub szyjka wewnątrz części.
 
-**Częste odmowy:** "entry slot ... mm is too narrow for the ... mm cutter neck" (rowek wejściowy jest zbyt wąski dla szyjki frezu); "undercut width ... mm is narrower than the ... mm cutter head" (szerokość podcięcia jest mniejsza niż głowica frezu); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (operacja Podcięcie rowka wykonuje przejścia frezem do rowków teowych, pod wpust, do jaskółczego ogona lub lizakowym).
+**Częste odmowy:** "entry slot ... mm is too narrow for the ... mm cutter neck" (rowek wejściowy jest zbyt wąski dla szyjki frezu); "undercut width ... mm is narrower than the ... mm cutter head" (szerokość podcięcia jest mniejsza niż głowica frezu); "stepover ... mm leaves bands the tool cannot reach (at most ... mm for this tool, ...)" (szerokość frezowania pozostawia pasy, których narzędzie nie może dosięgnąć); "Slot Undercut cuts with a T-slot, keyseat, dovetail or lollipop cutter" (operacja Podcięcie rowka wykonuje przejścia frezem do rowków teowych, pod wpust, do jaskółczego ogona lub lizakowym).
 
 **Symulacja:** widok półfabrykatu usuwa rzeczywisty kształt głowicy i szyjki, więc podcięcie jest widoczne pod stropem. Kontrola programu, wykonywana przed postprocesowaniem, odczytuje półfabrykat od góry i pozostawia półfabrykat w miejscu podcięcia bez zmian; podcięcie oceniają zamiast niej powyższe kontrole.
 
@@ -586,7 +595,9 @@ Linia środkowa to **oś środkowa**: środki okręgów, które mieszczą się w
 
 Tam, gdzie kształt jest szerszy niż stożek na maksymalnej głębokości, wierzchołek zatrzymuje się na Bottom Z. Czyszczenie płaskie wykonuje wtedy przejścia wyrównujące to dno na płasko, z szerokością frezowania dna; gdy jest wyłączone, w szerokich miejscach zostaje materiał, do którego stożek nie sięga.
 
-**Częste odmowy:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve wykonuje przejścia stożkiem freza V i wymaga freza do fazowania); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (część skrawająca stożka jest krótsza niż maksymalna głębokość tej operacji V-Carve); "V-Carve needs Top of Part Z: set the height" (V-Carve wymaga wysokości góry części: należy ją ustawić).
+**Największa szerokość frezowania na dnie.** Czyszczenie płaskiego dna odrzuca szerokość frezowania na dnie, która może pozostawić żebro o pełnej głębokości. Limit to połowa szerokości przejścia, jaką stożek skrawa na maksymalnej głębokości: frez V 90 stopni na głębokości 2 mm przyjmuje najwyżej 1.990 mm. Ostra końcówka pozostawia małe grzbiety przy każdym kroku bocznym; gdy są wysokie, wymienia je uwaga.
+
+**Częste odmowy:** "V-Carve cuts with the cone of a V-bit - it needs a chamfer mill (V-bit)" (V-Carve wykonuje przejścia stożkiem freza V i wymaga freza do fazowania); "the cone of ... has ... mm of flute, short of the ... mm maximum depth of this V-Carve" (część skrawająca stożka jest krótsza niż maksymalna głębokość tej operacji V-Carve); "floor stepover ... mm leaves bands the tool cannot reach (at most ... mm for this carving: ...)" (szerokość frezowania na dnie pozostawia pasy, których narzędzie nie może dosięgnąć); "V-Carve needs Top of Part Z: set the height" (V-Carve wymaga wysokości góry części: należy ją ustawić).
 
 <a id="2d-chamfer"></a>
 
@@ -596,6 +607,7 @@ Tam, gdzie kształt jest szerszy niż stożek na maksymalnej głębokości, wier
 **Przykłady**
 
 - [2d/edge-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/edge-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-chamfer2d" /> }} ![Przekrój: stożek narzędzia do fazowania przylegający do powierzchni fazowania.](../../../operation-paths.svg#Chamfer2D)
@@ -667,6 +679,8 @@ Przy zamkniętym przejściu ze źródła z modelu operacja 2D Chamfer (fazowanie
 
 Płaska operacja Circular wykonuje wszystkie pierścienie jednego poziomu w jednym przejściu na głębokości, z jednym wejściem na każdy poziom, na pierwszym pierścieniu w kolejności ustawionej w **Pass starts at**. Łącznik z jednego pierścienia do następnego to posuw radialny w płaszczyźnie przejścia, którego bezpieczeństwo potwierdza reguła pierścieni, więc narzędzie nie unosi się i nie wchodzi ponownie przy każdym pierścieniu. Łącznik, którego bezpieczeństwa nie można potwierdzić, jest zamiast tego wykonywany z uniesieniem, a uwaga przy torze podaje przyczynę. Promienie pierścieni i łuki każdego pierścienia nie zmieniają się.
 
+Płaska operacja Circular przyjmuje punkt początkowy i punkt wyjścia (karta Geometry albo kliknięcie w oknie widoku). Każdy punkt jest odczytywany jako półprosta od środka okręgu; liczą się tylko jego X i Y. Pierwszy pierścień w kolejności **Pass starts at** zaczyna się na półprostej początkowej, a każdy następny pierścień zaczyna się na półprostej przeciwnej. Na ostatnim poziomie ostatni pierścień skrawa pełny obrót, a następnie biegnie dalej, w kierunku przejścia, do półprostej wyjścia. Punkt w środku, poza okręgiem, w sklepieniowej operacji Circular lub w wychylonej operacji Circular powoduje odmowę, która wymienia ten punkt z nazwy. Gdy żaden punkt nie jest ustawiony, tor się nie zmienia.
+
 Przy wybiegu **Perpendicular** ostatni pierścień każdego poziomu odchodzi od ścianki z posuwem skrawania, prosto ku środkowi okręgu, zanim narzędzie się uniesie. W pierścieniu zbyt małym na wybieg nie ma miejsca na odejście w bok: narzędzie wysuwa się wtedy z posuwem prosto w górę z własnego przejścia, a tor to sygnalizuje. Gdy wybieg nie jest ustawiony, tor się nie zmienia.
 
 Łącznik z uniesieniem wraca w dół za pomocą wybranego wejścia Ramp lub Helix. Gdy nie jest to możliwe, narzędzie wykonuje zamiast tego zagłębianie. Jeśli to zagłębianie trafia w słup materiału, którego nie usunęło żadne wcześniejsze przejście, tor ostrzega komunikatem `EntryStandIn` (zliczając każde takie zagłębianie), a uwaga brzmi "plunged into material at the plunge feed" (zagłębienie w materiał z posuwem zagłębiania). Ostrzeżenie ma charakter informacyjny: postprocesowanie nie jest wstrzymywane. Narzędzie, które nie skrawa w osi, nigdy nie wykonuje takiego zagłębiania; jego łączniki z uniesieniem wracają w dół ruchem śrubowym. Środek odbiegający od siatki mikrometrowej o ułamek mikrometra łączy swoje pierścienie w płaszczyźnie tak jak każdy inny.
@@ -707,6 +721,7 @@ Dno **Vault** zachowuje kolejność pierścień po pierścieniu: każdy pierści
 - [2d/drill-overfeed](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/drill-overfeed)
 - [2d/first-part](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/first-part)
 - [2d/hole-work](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/hole-work)
+- [2d/qa-q01-plate](https://github.com/NeoTech/Camcraft/tree/main/examples/catalog/2d/qa-q01-plate)
 <!-- catalog:examples:end -->
 
 {{ <icon name="op-drill" /> }} ![Widok z boku na osiowy ruch wiercenia i powrót.](../../../operation-paths.svg#Drill)
@@ -797,4 +812,4 @@ Przykład: pogłębianie walcowe pod M6, Ø11 x 7 głębokości, płaskim frezem
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-2d.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-2d.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).

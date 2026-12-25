@@ -170,7 +170,7 @@ fn a_turned_or_mirrored_part_gives_the_same_findings() {
     for p in [turned, mirrored] {
         let mesh = Mesh::from_brep(&p);
         let acc = access::compute(&mesh, &Settings::default());
-        let sh = sheet::detect(&p, &mesh, &acc).expect("a sheet part");
+        let sh = sheet::detect(&p, &mesh, &acc, sheet::SHEET_THIN).expect("a sheet part");
         let (_, m) = material::lookup(material::DEFAULT).expect("material");
         let hits = sheet_holes::check(&rules().expect("rules"), &p, &mesh, &sh, &m);
         let mut got: Vec<&str> = hits
@@ -187,7 +187,7 @@ fn the_legs_have_their_outline_and_their_own_holes() {
     let b = load("sheet_holes_channel");
     let mesh = Mesh::from_brep(&b);
     let acc = access::compute(&mesh, &Settings::default());
-    let sh = sheet::detect(&b, &mesh, &acc).expect("a sheet part");
+    let sh = sheet::detect(&b, &mesh, &acc, sheet::SHEET_THIN).expect("a sheet part");
     let legs = sheet_flat::legs(&b, &mesh, &sh);
     assert_eq!(legs.len(), 3);
     for leg in &legs {

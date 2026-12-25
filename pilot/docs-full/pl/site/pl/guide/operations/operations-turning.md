@@ -15,7 +15,7 @@ Ta strona opisuje rodzaje operacji z grupy **Turning** na wstążce [operacji](@
 
 > **Dwa znaczenia terminu „mill-turn”.**
 >
-> - **Mill-turn (z narzędziami napędzanymi)**: tokarka lub wielozadaniowe centrum do toczenia, które również frezuje narzędziami napędzanymi w głowicy rewolwerowej, zwykle z osią C, a czasem z osią Y. Jest to rodzaj maszyny, który CamCraft nazywa **Mill-turn**: wbudowany plik `millturn.mch` (Multitasking 5-axis) oraz karta **Mill-turning** na wstążce.
+> - **Mill-turn (z narzędziami napędzanymi)**: tokarka lub wielozadaniowe centrum do toczenia, które również frezuje narzędziami napędzanymi w głowicy rewolwerowej, zwykle z osią C, a czasem z osią Y. Jest to rodzaj maszyny, który CamCraft nazywa **Mill-turn**: wbudowany plik `millturn.mch` (Multitasking 5-axis) oraz typ maszyny **Mill-turning**.
 > - **Toczenie na frezarce**: frezarka używana jako tokarka. Część obraca się we wrzecionie frezarki, noże tokarskie stoją na stole, a każde narzędzie ma własne przesunięcie punktu zerowego. Ten tryb zamocowania jest dostępny przez MCP, zgodnie z badaniami z #2580. Pozwala na toczenie i wiercenie (Drill) w osi, ale odmawia frezowania i wiercenia otworów poprzecznych. Pełny przebieg pracy w interfejsie i postprocesowaniu nie jest jeszcze dostępny.
 >
 > W tym przewodniku „mill-turn” zawsze oznacza rodzaj z napędzanymi narzędziami.
@@ -339,4 +339,4 @@ Wymiar, który utrzymuje otwór, wynika z promienia wierzchołka wytaczadła, us
 
 ---
 
-**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=pl&commit=8384d13d6b021992e901fd94d44e89c5d7c2e122).
+**Zaproponuj zmianę:** [popraw tłumaczenie](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28pl%29&what=translation&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c) lub [popraw tekst angielski](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20guide%2Foperations%2Foperations-turning.md%20%28pl%29&what=English%20text&page=camcraft%3A%20site%2Fcontent%2Fguide%2Foperations%2Foperations-turning.md&language=pl&commit=c39e07785e426121553c175251da5c02a643dd0c).
