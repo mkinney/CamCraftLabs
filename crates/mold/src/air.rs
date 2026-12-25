@@ -5,9 +5,10 @@
 //! Provenance: our own geometry (`air_columns`). The size of the trapped air under pressure is
 //! Boyle's law, with the standard atmosphere of 101325 Pa (ISO 2533).
 
-use crate::air_columns::{Columns, Side, open_share};
+use crate::air_columns::{ASIDE_MM, Columns, Side, open_share};
 use crate::air_crowns::{Crown, Near, crowns, join_corners};
 use crate::air_mesh::join;
+use crate::air_width::{NARROW_STEPS, typical_width};
 use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::hit::{HitSpec, hit};
 use crate::mesh::frame;
@@ -64,6 +65,12 @@ pub struct Pocket {
     /// From the level at which the liquid closes the way out up to the highest point.
     pub height_mm: f64,
     pub volume_cm3: f64,
+    /// How wide the pocket is, mm, when at least half of its air stands where the part is narrower
+    /// than two steps of the grid. None for a wider pocket (CamCraftLabs#1218).
+    pub width_mm: Option<f64>,
+    /// True when `width_mm` is given: the grid cannot measure so narrow a pocket, so its volume is
+    /// not reliable.
+    pub grid_limited: bool,
 }
 
 /// One of the two pours.
@@ -213,11 +220,20 @@ fn pour(brep: &Brep, up: V, side: Side) -> Result<Pour, String> {
         let out = members.iter().map(|s| c.spans[*s].out);
         let air = |s: &usize| c.spans[*s].hi - c.spans[*s].out.max(c.spans[*s].lo);
         let faces: BTreeSet<usize> = members.iter().filter_map(|s| c.spans[*s].roof).collect();
+        // Half way up the air of each column, moved off a wall that the column runs along.
+        let places = members.iter().map(|s| {
+            let ([x, y, top], air) = (c.top(*s), air(s));
+            ([x + ASIDE_MM[0], y + ASIDE_MM[1], top - air / 2.0], air)
+        });
+        let width = typical_width(&near, c.step, places);
+        let width = width.filter(|w| *w < NARROW_STEPS * c.step);
         pockets.push(Pocket {
             at: back(peak),
             faces: faces.into_iter().collect(),
             height_mm: peak[2] - out.fold(f64::MAX, f64::min),
             volume_cm3: members.iter().map(air).sum::<f64>() * cell,
+            width_mm: width,
+            grid_limited: width.is_some(),
         });
     }
     pockets.sort_by(|a, b| b.volume_cm3.total_cmp(&a.volume_cm3));
@@ -268,6 +284,10 @@ pub fn air(rules: &Rules, brep: &Brep, s: &AirSettings) -> Result<Air, String> {
         for p in &one.pockets {
             let volume = volume_text(p.volume_cm3);
             let mut extra = t("air.why").to_string();
+            if let Some(w) = p.width_mm {
+                let thin = tr!("air.thin", width = f2(w), step = f2(one.step_mm));
+                extra = format!("{extra} {thin}");
+            }
             if let Some(bar) = s.pressure_bar {
                 let left = volume_text(pressed(p.volume_cm3, bar));
                 extra = format!("{extra} {}", tr!("air.pressed", bar = bar, left = left));
