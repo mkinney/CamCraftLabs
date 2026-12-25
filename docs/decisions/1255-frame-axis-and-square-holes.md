@@ -32,9 +32,10 @@ MACH-ODD-ANGLE from the frame, and the tests of this PR show none at every turn.
 of the three snap-root parts and of the hexagon plate is now the same at every turn, which the
 earlier PR of this issue could only promise for its two rules. The straight answers of the stored
 parts do not change: the suites that pin them (`expected.json`, the score table, the cards) pass
-unchanged, and the whole machinability suite passes but one test that was already failing on
-`main` before this change (the ko locale lacks eight texts of CamCraftLabs#1290 and #1291; it is
-left to its own issue, not this PR).
+unchanged, and the whole machinability suite passes on this branch. One test of the suite, the
+translations check, was already failing on `main` when this work began: the ko locale lacked eight
+texts of CamCraftLabs#1290 and #1291. The texts arrived on `main` under CamCraftLabs#1106 while
+this branch ran, and the merge of `main` carries them, so the suite is green here.
 
 **Dropped.** Turning the frame back to the legs of the gusset or to another pair of flats of the
 polygons: the hold the frame found is the one a vise would use, the issue accepts it, and changing
