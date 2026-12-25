@@ -27,7 +27,9 @@ class FeedbackTests(unittest.TestCase):
         self.sv, self.mold = word('sv', 'chuck'), word('sv', 'mold')
 
     def convert(self, text, glossary=GLOSSARY):
-        return pf.convert(text, glossary, DAY)
+        files, skipped = pf.convert(text, glossary, DAY)
+        self.assertEqual(skipped, [])
+        return files
 
     def test_the_rows_go_into_the_file_of_the_term_and_termbase_reads_them(self):
         text = HEAD + 'sv | chuck | %s | right\nsv | mold | %s | better: annat | why\n' % (self.sv, self.mold)
@@ -43,8 +45,8 @@ class FeedbackTests(unittest.TestCase):
                 self.assertEqual((best[term]['native_term'], best[term]['confidence'], best[term]['origin']),
                                  (native, status, 'native-review'))
                 self.assertEqual(best[term]['source'], 'native review %s; A Reader' % DAY)
-            with self.assertRaisesRegex(ValueError, 'review already'):
-                self.convert(text, gdir)
+            _, skipped = pf.convert(text, gdir, DAY)  # a review that is there already is skipped, not fatal
+            self.assertTrue(any('review already' in line for line in skipped), skipped)
 
     def test_an_existing_file_keeps_its_columns(self):
         term = next(r['term'] for r in tb.language_rows(GLOSSARY, 'ro')
@@ -59,16 +61,41 @@ class FeedbackTests(unittest.TestCase):
         cols, rows = self.convert('Native speaker: yes\nsv | chuck | %s | right' % self.sv)['sv-review.tsv']
         self.assertEqual(rows[0][cols.index('reviewer_source')], '')
 
-    def test_what_does_not_fit_is_refused(self):
+    def test_a_text_that_is_not_a_review_is_refused(self):
         line = 'sv | chuck | %s | right' % self.sv
         for text, why in ((HEAD, 'no marked word'), (line, 'native speaker'),
-                          (line + '\nNative speaker: no', 'native speaker'), (HEAD + 'xx | chuck | a | right', 'unknown language'),
-                          (HEAD + 'sv | nothing | a | right', 'unknown term'), (HEAD + line + '\n' + line, 'two lines'),
-                          (HEAD + 'sv | chuck | qqq | right', 'not a word of the glossary'), (HEAD + 'hello', 'line 4'),
-                          (HEAD + 'sv | chuck | %s | better:' % self.sv, 'line 4'), (HEAD + 'sv | chuck | - | right', 'no word')):
+                          (line + '\nNative speaker: no', 'native speaker'), (HEAD + 'hello', 'line 4'),
+                          (HEAD + 'sv | chuck | %s | better:' % self.sv, 'line 4')):
             with self.subTest(why=why, text=text[-40:]):
                 with self.assertRaisesRegex(ValueError, why):
-                    self.convert(text)
+                    pf.convert(text, GLOSSARY, DAY)
+
+    def test_one_line_that_does_not_fit_is_skipped_and_the_rest_converted(self):
+        # CamCraftLabs#1242: one old mark used to stop the whole text.
+        ro = next(r['term'] for r in tb.language_rows(GLOSSARY, 'ro')
+                  if r['origin'] == 'books' and int(r['rank']) < 300
+                  and r['term'] not in {x['term'] for x in tb.tsv(os.path.join(GLOSSARY, 'ro-review.tsv'))})
+        text = (HEAD + 'sv | chuck | qqq | right\n'          # a word that is not of the glossary
+                'sv | mold | %s | right\n' % self.mold +
+                'xx | chuck | a | right\n' +                  # an unknown language
+                'sv | nothing | a | right\n' +               # an unknown term
+                'ro | %s | - | better: altul' % ro)
+        files, skipped = pf.convert(text, GLOSSARY, DAY)
+        self.assertEqual(len(skipped), 3)
+        for why in ('not a word of the glossary', 'unknown language', 'unknown term'):
+            self.assertTrue(any(why in line for line in skipped), skipped)
+        self.assertEqual(sorted(files), ['ro-review.tsv', 'sv-products-review.tsv'])
+        cols, rows = files['sv-products-review.tsv']
+        self.assertEqual(rows[0][cols.index('term')], 'mold')
+
+    def test_what_does_not_fit_is_listed_and_skipped(self):
+        line = 'sv | chuck | %s | right' % self.sv
+        for text, why in ((HEAD + line + '\n' + line, 'two lines'),
+                          (HEAD + 'sv | chuck | - | right', 'no word')):
+            with self.subTest(why=why, text=text[-40:]):
+                files, skipped = pf.convert(text, GLOSSARY, DAY)
+                self.assertTrue(any(why in line for line in skipped), skipped)
+
 
     def test_the_command_prints_a_whole_new_file_and_writes_nothing(self):
         before = sorted(os.listdir(GLOSSARY))

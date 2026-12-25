@@ -43,7 +43,8 @@ python3 -I scripts/glossary/page_feedback.py --date 2026-12-24 feedback.txt
 
 It prints the rows for `data/glossary/<lang>-review.tsv` (terms of the products: `<lang>-products-review.tsv`), which
 `termbase.py` reads as `native-review`. It writes nothing. It refuses the text when the reader did not say that they
-are a native speaker, when a line has a term or a word that the glossary lacks, or when the term has a review already.
+are a native speaker, or when a line does not fit the form. A line whose term or word the glossary lacks, or whose term
+has a review already, is listed on standard error and skipped, and the other lines are converted (CamCraftLabs#1242).
 Read the notes and the name before you commit them: the repository is public.
 
 ## Got suggestions?

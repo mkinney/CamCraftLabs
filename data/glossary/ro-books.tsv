@@ -16,7 +16,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro	finisare	RO-VOICU-1989 pp. 28-29	medium	sense: the finishing pass, opposite of degroșare
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro	ajustaj	RO-BELCIN-2011 p. 39	high	also in RO-HUSEIN-1989 pp. 4-5
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ro	desen de execuție	RO-BELCIN-2011 p. 303	high	also: desen tehnic; RO-NEGOMIREANU-1984 pp. 4-5
-16	feed	the speed at which the tool moves through the material while cutting	ro	avans	RO-VOICU-1989 pp. 6-7	high	also in RO-BELCIN-2011 p. 141 and EURLEX-2023-1230-RO p. L 165/40
+16	feed	the speed at which the tool moves through the material while cutting	ro	avans	RO-VOICU-1989 pp. 6-7	high	also in RO-BELCIN-2011 p. 141
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ro	plăcuță din carburi metalice	RO-VOICU-1989 pp. 68-69	medium	sense: carbide tip on a turning tool; short form plăcuță
 19	joint	relation that places components and allows motion between them; also a weld joint	ro	îmbinare	RO-BELCIN-2011 p. 319	high	sense: weld or fixed joint (îmbinare sudată); also RO-DROBOTA-1989 pp. 32-33
 19	joint	relation that places components and allows motion between them; also a weld joint	ro	articulație	RO-BELCIN-2011 p. 40	medium	sense: a joint that allows motion
@@ -31,7 +31,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 29	block	one line of an NC program; also a jaw block, title block or solid block	ro	frază	RO-VOICU-1989 pp. 152-153	medium	sense: one NC program line; also: bloc (same page)
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	ro	linie ajutătoare	RO-NEGOMIREANU-1990 pp. 90-91	medium	sense: construction line on a drawing
 31	pitch	distance between neighbouring thread crests or teeth	ro	pas	RO-BELCIN-2011 p. 43	high	sense: pasul filetului (thread pitch); also RO-VOICU-1989 pp. 44-45
-32	table	machine table the work is mounted on (also a data table or plasma table)	ro	masa mașinii	RO-VOICU-1989 pp. 88-89	medium	also: pp. 62-63; EURLEX-2023-1230-RO p. L 165/40 uses masă for a machine bed
+32	table	machine table the work is mounted on (also a data table or plasma table)	ro	masa mașinii	RO-VOICU-1989 pp. 88-89	medium	also: pp. 62-63
 33	nose	tip of a turning insert or of a ball/bull cutter	ro	vârful cuțitului	RO-VOICU-1989 pp. 48-49	medium	old spelling vîrful; sense: tip of a turning tool
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ro	regim de așchiere	RO-VOICU-1989 pp. 8-9	low	sense: cutting conditions; the EDM generator setting is not in the books
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ro	pasul elicei	RO-BELCIN-2011 p. 69	high	sense: thread lead; also RO-VOICU-1989 pp. 42-43; lead-in move: no source
