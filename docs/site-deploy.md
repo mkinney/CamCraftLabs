@@ -41,7 +41,7 @@ The project is not made by hand: the first run of the `pages` job makes it, and 
 To turn it on, the owner sets the repository variable **`LABS_PAGES_REDIRECT`** to `on` (Settings, Secrets and variables, Actions, Variables, New repository variable). Then the owner runs `labs-site` by hand (Actions, `labs-site`, "Run workflow", branch `main`). From then on, `labs-site.yml` runs the `redirect` job and never the `deploy` job:
 
 1. `redirect_check.py live`: the new name answers 200 for the index, every web tool and the machinability examples. If not, the job stops and nothing is uploaded, so no old address ever points to a name that does not answer.
-2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server).
+2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server). When ssh fails (rsync exit code 255), the script tries again after 30 and then 90 seconds, here and in step 4. After the third failure the job is red.
 3. `redirect_check.py moved --retry 30`: each old address answers 301 to its new one. A failed pass is checked once more after 30 seconds, and only that second pass counts, so a brief 5xx or network error does not start step 4.
 4. Only when step 3 fails after step 2 went up (for example, the host refuses the rule and answers 500): `deploy.sh --rrsync <host>: cache-rules` puts the cache rules (`scripts/site/htaccess`) back as the labs folder's `.htaccess`, and `redirect_check.py restored` checks that each old address answers 200 itself again. The old site's files are still there (nothing is deleted), so the old addresses work as before. The job stays red so the owner sees it; the variable is still `on`, so the next run tries the redirect again.
 
@@ -177,6 +177,7 @@ The workflow tests read the text of `labs-site.yml`. They fail if a `pull_reques
 ## When a run fails
 
 - **Host key error.** `KNOWN_HOSTS` does not match the server. Get the line again and check it.
+- **`Connection timed out` in the `redirect` job.** The old host did not answer ssh in three tries, so the `.htaccess` that was there before stays. Run the failed job again when the host answers.
 - **`Permission denied`.** The key or the `authorized_keys` line is wrong, or `DEPLOY_HOST` has the wrong user.
 - **rsync error about the destination.** `rrsync` refused a path. Look at its log on the server. The workflow sends only `./` and `<tool>/`.
 - **Smoke test fails with HTTP 404 or a wrong content type.** The upload went to a folder that the web server does not serve at `SITE_URL`, or the server does not know `application/wasm`. Add the type on the server (for example `AddType application/wasm .wasm`).

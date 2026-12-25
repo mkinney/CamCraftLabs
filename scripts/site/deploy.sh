@@ -20,6 +20,8 @@
 #   [site-dir]  the folder that build.sh wrote (default: target/site)
 # Set SITE_DRY_RUN=1 to list what would change. SITE_DEPLOY_PART=assets or pages sends only the files
 # other than pages, or only the pages (.html) (default all: assets, then pages; see below).
+# SITE_DEPLOY_WAITS (default "30 90"): the seconds to wait before each new try of "redirect" and
+# "cache-rules" when ssh fails (CamCraftLabs#1280); the tests set zeros.
 #
 # Safety: nothing outside camcraft/labs is written. The script never deletes on the target (no rsync
 # delete option): a file that the build no longer makes stays on the server until the owner removes it.
@@ -102,15 +104,29 @@ case "$item" in
   cache-rules) single=$here/htaccess ;;
 esac
 if [ -n "$single" ]; then
+  waits=${SITE_DEPLOY_WAITS-30 90}
+  case "$waits" in
+    *[!0-9\ ]*) refuse "SITE_DEPLOY_WAITS is a list of seconds, not: $waits" ;;
+  esac
   [ -z "$tool" ] || [ "$mode" = rrsync ] || refuse "the item '$item' goes to .../camcraft/labs, not to a tool folder"
   dest=$labs/
   [ "$mode" != rrsync ] || dest=$labs./
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
   cp "$single" "$stage/.htaccess"
-  # shellcheck disable=SC2086
-  rsync -t $dry -- "$stage/.htaccess" "$dest"
-  exit 0
+  # CamCraftLabs#1280: the server sometimes does not answer ssh for a while. rsync ends with 255 when
+  # ssh itself failed; then the same file is sent again (safe: a second copy changes nothing). Any
+  # other error ends the run at once, and the last failed try ends it with 255.
+  for wait in $waits last; do
+    code=0
+    # shellcheck disable=SC2086
+    rsync -t $dry -- "$stage/.htaccess" "$dest" || code=$?
+    if [ "$code" -ne 255 ] || [ "$wait" = last ]; then
+      exit "$code"
+    fi
+    echo "deploy.sh: ssh failed; the next try is in $wait s" >&2
+    sleep "$wait"
+  done
 fi
 
 if [ ! -f "$site/index.html" ]; then
