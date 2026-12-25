@@ -9,8 +9,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 96 |
 |---|---|
 | have a word from two publishers (`high`) | 12 |
-| from one publisher (`medium`) | 30 |
-| only a translated page, a near sense or a weak page (`low`) | 47 |
+| from one publisher (`medium`) | 25 |
+| only a translated page, a near sense or a weak page (`low`) | 52 |
 | nothing found | 7 |
 | pages and documents cited | 108 |
 
@@ -70,11 +70,11 @@ The verdict is that of the second reader; where the first one saw it in another 
 | flute length | largo de la acanaladura | longitud de corte (high), longitud de la cuchilla (low) | The phrase was not met for cutters. Interempresas and HEIDENHAIN say 'longitud de corte', and HEIDENHAIN also 'longitud de la cuchilla'; 'longitud de hélice' was not met. |
 | cut-off | cortar | trocear (low), tronzado (low) | Mexico Industry and Dassault both name the operation 'tronzado', which is clearly better. 'Cortar' was not met for parting, but nothing read shows that it is wrong. |
 | mill-turn | centro de torneado | máquina multifunción (medium), centro de mecanizado multitarea (low), centro de torneado (low) | The EU text classes 'centros de torneado' as lathes and does not mention milling, so it is too wide or beside the point. But the Interempresas article calls the multifunction VTC-6000 a 'centro de torneado', so it is not plainly wrong; 'máquina multifunción' says it better. (First reader: right.) |
-| core pin | pin de núcleo | macho (medium), núcleo (low) | No page opened has 'pin de núcleo', but none shows it is wrong; Moldblade says 'macho' and the Protolabs glossary 'Pivote del núcleo'. |
+| core pin | pin de núcleo | macho (low), núcleo (low) | No page opened has 'pin de núcleo', but none shows it is wrong; Moldblade says 'macho' and the Protolabs glossary 'Pivote del núcleo'. |
 | lifter | levantador | expulsor inclinado (medium), elevador (low) | 'Never used' does not hold: ZWSOFT uses it in this sense, though on a weak page; 'expulsor inclinado' has the better support. (First reader: wrong.) |
 | void | vacío | hueco (low), vacuola (low) | GTPOL uses 'vacío' for this defect, but in a poor text that also uses it for vacuum; Protolabs says 'hueco'. Nothing read shows it is wrong. (First reader: wrong.) |
 | snap fit | unión a presión | cierre a presión (low), clip (low), unión mediante presilla (low) | No page opened has 'unión a presión' in either sense; Formlabs says 'cierre a presión' and 'unión mediante presilla'. The clash with press fit was not shown. |
-| vent land | labio del respiradero | longitud de la salida de gases (medium), longitud del canal de ventilación (medium), respiradero (low) | The two trade articles have no 'labio' and say 'longitud de la salida de gases' or 'del canal de ventilación' for land length; nothing read shows 'labio' is wrong. |
+| vent land | labio del respiradero | longitud de la salida de gases (low), longitud del canal de ventilación (low), respiradero (low) | The two trade articles have no 'labio' and say 'longitud de la salida de gases' or 'del canal de ventilación' for land length; nothing read shows 'labio' is wrong. |
 | thread engagement | longitud de rosca engranada | longitud de acoplamiento de la rosca (low), longitud roscada de enganche (low) | The pages opened say 'longitud de acoplamiento de la rosca' and 'longitud roscada de enganche'; none has 'engranada' or shows it is wrong. |
 | finding | hallazgo | aviso (low), hallazgo (low) | The page opened does use 'hallazgo' for formal audits, as the hint says, but it still means the result of a check; HEIDENHAIN's 'aviso' is a warning, which is narrower. |
 | bend relief | alivio de plegado | alivio de curvatura (low), desahogo (low), liberación de pliegue (low) | 'Alivio' is in use for this (Xometry: 'alivio de curvatura'), so that reason fails; TRG says 'desahogos' and Onshape 'liberación de pliegue'. The exact phrase 'alivio de plegado' was not met. |
@@ -130,6 +130,10 @@ These terms have no row: no usable page, or only a word that the page uses in an
 ## Notes
 
 - The sentences that the readers saw are not committed, only the word and its place.
+- Rows that are `low` because the word is narrower than the term, or one spelling of it, and would be the only word that the
+  check accepts: condition *régimen* (one article), core pin *macho*
+  (perhaps too wide), tab *pestaña de sujeción* and tabs *pestañas de sujeción* (the bare word would be an error), vent land
+  *longitud de la salida de gases*, *longitud del canal de ventilación* (the length of the land, not the land).
 - No row rests on a site that refuses automated readers. The robots.txt files were compared after the reading: some pages of
   such sites had been opened by then. Their claims were removed, and the sites are named below.
 - The text of a maker in several languages is mostly a translation. Such a page alone is `low`; it counts only as the second

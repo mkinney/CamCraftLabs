@@ -8,11 +8,11 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 
 | Terms looked up | 108 |
 |---|---|
-| have a word from two publishers (`high`) | 32 |
-| from one publisher (`medium`) | 21 |
-| only a translated page, a near sense or a weak page (`low`) | 47 |
+| have a word from two publishers (`high`) | 29 |
+| from one publisher (`medium`) | 19 |
+| only a translated page, a near sense or a weak page (`low`) | 52 |
 | nothing found | 8 |
-| pages and documents cited | 116 |
+| pages and documents cited | 115 |
 
 ## What changed in the older rows
 
@@ -79,6 +79,10 @@ These terms have no row: no usable page, or only a word that the page uses in an
 ## Notes
 
 - The sentences that the readers saw are not committed, only the word and its place.
+- Rows that are `low` because the word is narrower than the term, or one spelling of it, and would be the only word that the
+  check accepts: bore *alesatura* (the operation, not the hole),
+  orbit *orbitazione* (EDM, not the view), reach *lunghezza utile* (the tool, not the axis), square *squadratura* (squaring a
+  block, not "at 90 degrees"), true *centraggio*, *centrato* (centring, not running without wobble).
 - No row rests on a site that refuses automated readers. The robots.txt files were compared after the reading: some pages of
   such sites had been opened by then. Their claims were removed, and the sites are named below.
 - The text of a maker in several languages is mostly a translation. Such a page alone is `low`; it counts only as the second
@@ -89,10 +93,12 @@ These terms have no row: no usable page, or only a word that the page uses in an
 - Left out: `calibropro.com`, *Tornitura CNC: come funziona, operazioni, parametri e tolleranze*: a private page or blog with no company, school or publisher behind it; the page also shows signs of machine writing.
 - Left out: `cncfacile.it`, *Velocità di Avanzamento in Fresatura*: the page shows signs of machine writing.
 - Left out: `help.graphisoft.com`, *Orbita (Navigazione in 3D)*: robots.txt refuses automated reading.
+- Left out: `mapal.com`, *Alesatura, barenatura*: robots.txt refuses automated reading.
 - Left out: `patents.google.com`, *Utensile a troncare con inserto tagliente*: put online by a third party, or a site for anybody's posts.
 - Left out: `www.cad3d.it`, *Raccordo vs smusso: una guida tecnica completa*: the page shows signs of machine writing.
 - Left out: `www.paulettabruno.it`, *Tecniche di Elettroerosione: Processi, Applicazioni e Vantaggi*: the page shows signs of machine writing.
 - Left out: `www.tecnoedm.com`, *Quando conviene l’elettroerosione a tuffo per stampi e particolari complessi*: the page shows signs of machine writing.
 - Left out: `www.tecnoutensilidecca.it`, *HSM e fresatura trocoidale: quando usarle*: the page shows signs of machine writing.
 - Left out: `www.tormeccanica.com`, *Elettroerosione a Tuffo: Precisione e Finitura Superficiale nella Realizzazione di Stampi *: the page shows signs of machine writing.
-- The robots.txt of these cited sites did not answer (time-out or closed connection), so it is not known whether they refuse robots: `www.formame.it`, `www.panozzonline.it`, `mapal.com`.
+- The robots.txt files of `www.formame.it` and `www.panozzonline.it` did not answer on the day of the reading. They were read on
+  2026-12-25, and they allow the cited pages.

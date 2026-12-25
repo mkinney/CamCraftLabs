@@ -9,8 +9,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 78 |
 |---|---|
 | have a word from two publishers (`high`) | 24 |
-| from one publisher (`medium`) | 27 |
-| only a translated page, a near sense or a weak page (`low`) | 25 |
+| from one publisher (`medium`) | 26 |
+| only a translated page, a near sense or a weak page (`low`) | 26 |
 | nothing found | 2 |
 | pages and documents cited | 124 |
 
@@ -118,6 +118,8 @@ These terms have no row: no usable page, or only a word that the page uses in an
 ## Notes
 
 - The sentences that the readers saw are not committed, only the word and its place.
+- Rows that are `low` because the word is narrower than the term, or one spelling of it, and would be the only word that the
+  check accepts: tab *固定用タブ* (the bare word would be an error).
 - No row rests on a site that refuses automated readers. The robots.txt files were compared after the reading: some pages of
   such sites had been opened by then. Their claims were removed, and the sites are named below.
 - The text of a maker in several languages is mostly a translation. Such a page alone is `low`; it counts only as the second

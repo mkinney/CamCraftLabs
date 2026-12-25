@@ -9,8 +9,8 @@ place and checked the sense. Rules: [web-sources.md](web-sources.md) and
 | Terms looked up | 83 |
 |---|---|
 | have a word from two publishers (`high`) | 2 |
-| from one publisher (`medium`) | 19 |
-| only a translated page, a near sense or a weak page (`low`) | 52 |
+| from one publisher (`medium`) | 17 |
+| only a translated page, a near sense or a weak page (`low`) | 54 |
 | nothing found | 10 |
 | pages and documents cited | 69 |
 
@@ -81,6 +81,9 @@ These terms have no row: no usable page, or only a word that the page uses in an
 ## Notes
 
 - The sentences that the readers saw are not committed, only the word and its place.
+- Rows that are `low` because the word is narrower than the term, or one spelling of it, and would be the only word that the
+  check accepts: nose *노오즈* (the other spelling is 노즈), spark gap
+  *방전갭* (the other spelling is 방전 갭). Each was read in one paper title.
 - No row rests on a site that refuses automated readers. The robots.txt files were compared after the reading: some pages of
   such sites had been opened by then. Their claims were removed, and the sites are named below.
 - The text of a maker in several languages is mostly a translation. Such a page alone is `low`; it counts only as the second
@@ -101,4 +104,5 @@ These terms have no row: no usable page, or only a word that the page uses in an
 - Left out: `www.prism21.co.kr`, *주조 불량은 왜 일어날까? 20가지의 원인과 방법 1*: the page shows signs of machine writing (reads like a machine translation from English).
 - Left out: `yellowit.co.kr`, *NX CAM 가공 기능 총정리｜2.5축·3축·5축 밀링 라이선스 및 NX11부터 NX2606까지*: signs of machine writing (repeated boilerplate, garbled captions, formulaic FAQ) on a blog-like site, 노랗IT월드.
 - The table of hints names patents by their number (KR...). The readers saw them on Google Patents, a third party's copy, so no row rests on them. That is why this language has few words from two publishers.
-- The robots.txt of these cited sites did not answer (time-out or closed connection), so it is not known whether they refuse robots: `koreascience.kr`, `koreascience.or.kr`, `www.osg.co.kr`, `bluesystem.kr`.
+- The robots.txt files of `koreascience.kr`, `koreascience.or.kr`, `bluesystem.kr` and `www.osg.co.kr` did not answer on the day of
+  the reading. On 2026-12-25 the first three were read, and they allow the cited pages; `www.osg.co.kr` has no such file (404).

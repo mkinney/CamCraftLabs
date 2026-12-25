@@ -8,7 +8,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ja	加工パス	JA-ULTRAPRECISION-NANOMACHINING-CENTER section カスプハイトとは？	medium	
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ja	リンク	JA-ONSHAPE section ツールパスの作成	low	publisher's text in the language, a translation; near sense: name of the linking settings group of a toolpath (clearance area, first entry, ramp)
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ja	接続移動	JA-CAMCRAFT section 接続移動	low	near sense: smooth S-shaped connecting move between offset roughing passes
-14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ja	固定用タブ	JA-LEFIXEA section 固定方法3：捨て代と固定用タブで重要面への接触を避ける	medium	
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ja	固定用タブ	JA-LEFIXEA section 固定方法3：捨て代と固定用タブで重要面への接触を避ける	low	near sense: the holding tab only, with its qualifier; the bare word would be an error; it would be the only word that the check accepts
 21	control	the CNC control unit of the machine (also UI: a control widget)	ja	NC装置	JA-MONOTO section NC装置について	high	agrees with JA-TAKAMAZ section ②NC装置
 21	control	the CNC control unit of the machine (also UI: a control widget)	ja	NC装置	JA-TAKAMAZ section ②NC装置	high	agrees with JA-MONOTO section NC装置について
 21	control	the CNC control unit of the machine (also UI: a control widget)	ja	数値制御装置	JA-MITSUBISHIELECTRIC section サービス	medium	
