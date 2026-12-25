@@ -40,7 +40,7 @@ pub(crate) fn text(
     };
     for q in before.iter().filter(|q| dot(q.direction, d) < -ALIGN) {
         for a in all.iter().filter(|b| only(b, q)) {
-            for b in all.iter().filter(|b| only(b, p) && on_line(a, b)) {
+            if let Some(b) = all.iter().find(|b| only(b, p) && on_line(a, b)) {
                 let mut faces = [&a.faces[..], &b.faces[..]].concat();
                 faces.sort_unstable();
                 let side = if clear(mesh, a, d) {
