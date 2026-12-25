@@ -48,6 +48,10 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
 /// Behind a taper the part may be thicker across than END_SECTION: the plate runs on that way under
 /// the taper, and the taper tells that the region is the end of that plate (CamCraftLabs#1177), but
 /// not when it only leads to the thinner tip of a low rim (`rises`, CamCraftLabs#1183).
+/// The section alone does not make a region the width of a rim a wall either: on the foot ring of
+/// a cup the section under the ball is the width of the ring's foot, where the measures are of its
+/// thinner tip, and the region is of narrow skins that stand out of the part (`is_rim_width`,
+/// CamCraftLabs#1230).
 pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
     let f = p.field;
     let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
@@ -80,10 +84,19 @@ pub(super) fn is_wall_earlier(p: &Part, region: &[(usize, f64)], pairs: &taper::
                 // then the long side of a block, and not much thicker, as under a low rim.
                 let section = least_across(p, c, s.n);
                 section >= (1.0 - LIKE_SHARE) * t
-                    && (section <= END_SECTION * t
+                    && ((section <= END_SECTION * t && !is_rim_width(region, pairs))
                         || *tapered.get_or_init(|| rises::rises_to(p, region, least, pairs)))
             }
         })
+}
+
+/// True when the region is the width of a rim: every measure of it is of a skin that is narrower
+/// than the nominal wall and stands out of the part (`taper::Pairs::narrow`, CamCraftLabs#1068).
+/// The end of a plate is not such a region: its skins are as wide as the end is thick. The tip of
+/// a low foot ring is: the ring stands out of the part beside the floor, and the skin of its side
+/// is narrower than the wall, so every measure of the tip band is of such a skin (CamCraftLabs#1230).
+fn is_rim_width(region: &[(usize, f64)], pairs: &taper::Pairs) -> bool {
+    !region.is_empty() && region.iter().all(|r| pairs.narrow[r.0])
 }
 
 /// The length of the part through `c` along `n`, from skin to skin.
