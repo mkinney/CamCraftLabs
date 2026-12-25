@@ -203,4 +203,4 @@ Third meaning read: no. Rule: when read 2 makes more than 1 class A correction i
 | read2 | 102 | 408 | 2335637 | 3051551 | 117015 | 21.64 | 20 |
 | retry | 27 | 110 | 197667 | 425028 | 21291 | 1.05 | 3 |
 
-Wall time: 2026-12-23 09:54 PST to 2026-12-23 10:53 PST. List price is what the tokens would cost on the API; the run used a subscription.
+Wall time: 2026-12-23 09:54 PST to 2026-12-25 08:34 PST. List price is what the tokens would cost on the API; the run used a subscription.
