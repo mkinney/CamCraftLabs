@@ -3,6 +3,10 @@
 For languages with no book in the library and no IATE or TERMIUM file. The ranks 1 to 150 are looked up on open public
 pages: national termbases, curricula and teaching texts of schools and universities, journals, makers' pages.
 
+Languages that have books get these files too, for the words that were doubtful (CamCraftLabs#1244): terms of any rank, and an
+older row may become `low` when two publishers have another word. The rules that differ are in
+[the decision](../../docs/decisions/1244-web-check.md); there, `<lang>-web.md` lists the terms looked up, not the top 150.
+
 | File | What it has |
 |---|---|
 | `<lang>-web.tsv` | native terms read on those pages, with the place; same columns as `<lang>-books.tsv` |

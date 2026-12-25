@@ -15,7 +15,7 @@ import termbase as tb  # noqa: E402
 
 CELLS = ('native_term', 'shown_term', 'reviewer_term')  # the cells that hold a word of the language; a note is a quote
 # The exceptions: abbreviations and codes, then what comes from a name (Shore, Morse) as its languages write it.
-KEEP = frozenset('BOM CAM CN CNC EDM ER GD GPS HSS MKR NC PDF RPM WCS XY СОЖ ЧПК ЧПУ '
+KEEP = frozenset('BOM CAM CN CNC EDM ER GD GPS HSS KE MKR NC PDF RPM WCS XY СОЖ ЧПК ЧПУ '
                  'D G R T Z Т '  # 2D, G-code, corner R, T-slot (Latin and Cyrillic), constant Z
                  'Morse Shore Шор Шором Шору'.split())
 # A run of letters of a script with capitals: not Thai, Lao, kana, Chinese or Korean, so 「T溝」 gives T.
