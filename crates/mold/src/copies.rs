@@ -143,7 +143,7 @@ pub(crate) enum Place {
 }
 
 /// How far (mm) a wall at a turned place may be from the wall of the step to be the same one.
-fn wall_tol(step: &Step) -> f64 {
+pub(crate) fn wall_tol(step: &Step) -> f64 {
     WALL_TOL_MM + CHANGE_PART * step.2
 }
 

@@ -38,13 +38,39 @@ rows as "two or three steps of one feature", and two rows is that.
 - A group with one place is no partial row. Its steps go on as failed steps, so the row is on the
   faces they were found on. It was marked on every copy, with a text that named no places.
 - Other samples of the same step join the row: a failed step, whatever way it failed, and a row of a
-  smaller pattern. Such a sample is within `reach` of the step at a place the row counts, as
-  `walls.rs` joins failed steps, and is no larger than the row says (`copies::square_change`, so a
-  slanted reading on a ramp is not taken for a larger step). A step at a place that the row does not
-  count, or a larger one, keeps a row of its own, so no reading is lost.
+  smaller pattern (see the second change below for how far a sample reaches).
 - A copy whose wall is off by exactly the tolerance of `copies::place` is taken as under it in this
   look (`TIE_MM`), so that rounding does not choose per position. The search of the full patterns is
   as it was.
+
+**Changed after the second review of CamCraftLabs#1184.** The rows were right on arms 10 mm wide
+and not on other widths: a sample joined only within `reach` (5 mm) of a sample that was in the group
+from the start, but a step runs along the whole width of its feature.
+- The row follows the step. Each sample that joins is turned onto every place that the row counts
+  and is a place of the step there too, until nothing more joins, as `walls.rs` chains failed steps.
+  The turn comes from the faces of the sample, so a sample on a copy that the row does not count adds
+  no place.
+- Two partial rows are one when each place of the smaller one is a place of the larger one. The
+  places are compared, not their number: the same number does not prove the same arms. A row of a
+  whole smaller pattern (every second arm) joins in the same way, and brings its faces.
+- A gap of up to 15 mm between two samples (`GAP`) does not split a step when the step is measured
+  between them, at least once in each millimetre: the same faces, the same walls, over the tolerance.
+  A longer reach without the measure would join two steps that stand side by side.
+- A sample that is a little larger than the row says joins it (`same_change`, as `ring.rs` does for a
+  whole pattern), and the row then shows that sample and its range goes up to it. Before, a step read
+  as 0.34 and 0.35 mm kept a row for each reading. A step with a larger change keeps its own row.
+
+On a sweep of 6048 generated parts (3 to 6 arms, 4 to 40 mm wide, one low arm at each position, two
+walls, four pairs of heights, two ramps, the low arm's ramp 0 to 0.2 mm later) `main` gives 22 876
+rows and this 10 804. No part has more rows than on `main`, no face that `main` marks is lost and no
+low arm is marked. Of the 1512 parts whose arms are one step by `copies::place`, 1475 give one row (1
+on `main`).
+
+**Left as on `main`.** A part with no round face takes the middle of its surface as the axis
+(`axis::Axis::of`), and one low arm moves that middle. On four arms 8 mm wide the turned step then
+stands on the ramp of another arm, reads as `Place::Differs`, and gives a row per arm. The other 32
+of the 1512 parts that keep more than one row are also narrow (4 to 12 mm); they were not measured
+one by one. The axis serves every row of this rule, so it is not changed here.
 
 **Why.** The issue's audit: the readings are real, but a user reads nine rows for what is two or
 three steps of one feature. The mechanism: since CamCraftLabs#1061 a step whose ends stand on the
